@@ -3,7 +3,7 @@
 ## Current state
 Gerstner ocean wave simulation and multi-ring LOD mesh rendering mod on NeoForge 1.21.1.
 Features custom vertex displacement, Iris shader support, and Sable physics sublevel integration.
-Includes vanilla boat wave synchronization, bottom face culling, and contact-based shoreline calm falloff with chamfer distance transform.
+Includes vanilla boat wave synchronization, seamless shoreline culling, and contact-based calm falloff right at coasts.
 
 ## Done
 - M0.1 Safe light sampling helper: OceanRenderer.java
@@ -12,9 +12,10 @@ Includes vanilla boat wave synchronization, bottom face culling, and contact-bas
 - M0.4 Underwater bottom face culling above surface: OceanRenderer.java
 - M1.1 Shore factor helper and tests: OceanEnvironment.java, ShoreFactorTest.java
 - M1.2 Chunk factor contact column rule & chamfer distance transform: OceanEnvironment.java
+- M1.3 Shoreline seamless culling & open ocean wave consistency: OceanRenderer.java, OceanEnvironment.java
 
 ## Known problems
 - Shoreline water vertices in LOD Rings 1 and 2 still lack alpha smoothing.
 
 ## Next step
-M1.3
+M1.4
