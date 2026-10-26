@@ -257,11 +257,11 @@ public class OceanRenderer {
                     vertY0[idx] = (float) baseWaterLevel;
                     foamVal0[idx] = 0.0f;
                     factorVal0[idx] = 0.0f;
-                    vertLight0[idx] = 0;
+                    vertLight0[idx] = sampleWaterLight(level, wx, wz, (float) baseWaterLevel, (int) seaLevel);
                     vertR0[idx] = baseRed;
                     vertG0[idx] = baseGreen;
                     vertB0[idx] = baseBlue;
-                    vertA0[idx] = WATER_ALPHA;
+                    vertA0[idx] = 0.0f;
                     continue;
                 }
 
@@ -271,11 +271,11 @@ public class OceanRenderer {
                 if (factor <= 0.05f) {
                     vertY0[idx] = (float) baseWaterLevel;
                     foamVal0[idx] = 0.0f;
-                    vertLight0[idx] = 0;
+                    vertLight0[idx] = sampleWaterLight(level, wx, wz, (float) baseWaterLevel, (int) seaLevel);
                     vertR0[idx] = baseRed;
                     vertG0[idx] = baseGreen;
                     vertB0[idx] = baseBlue;
-                    vertA0[idx] = WATER_ALPHA;
+                    vertA0[idx] = 0.0f;
                     continue;
                 }
 
@@ -284,21 +284,22 @@ public class OceanRenderer {
                 double swell = GerstnerOcean.smoothSwell(sample.displacedY() - seaLevel, weather);
                 vertY0[idx] = (float) (baseWaterLevel + swell * factor);
 
-                int lightY = Math.max((int) Math.ceil(vertY0[idx] + 0.5f), (int) seaLevel + 1);
-                mutPos.set(wx, lightY, wz);
-                vertLight0[idx] = LevelRenderer.getLightColor(level, mutPos);
+                vertLight0[idx] = sampleWaterLight(level, wx, wz, vertY0[idx], (int) seaLevel);
+
+                float boundaryAlpha = (factor < 0.20f) ? (factor / 0.20f) : 1.0f;
+                float finalAlpha = WATER_ALPHA * boundaryAlpha;
 
                 if (texturedFoam) {
                     vertR0[idx] = baseRed;
                     vertG0[idx] = baseGreen;
                     vertB0[idx] = baseBlue;
-                    vertA0[idx] = WATER_ALPHA;
+                    vertA0[idx] = finalAlpha;
                 } else {
                     computeFoamVertexColor(baseRed, baseGreen, baseBlue, foamVal0[idx], wx, wz, vertY0[idx] - (float) baseWaterLevel, timeSec, colorBuffer);
                     vertR0[idx] = colorBuffer[0];
                     vertG0[idx] = colorBuffer[1];
                     vertB0[idx] = colorBuffer[2];
-                    vertA0[idx] = colorBuffer[3];
+                    vertA0[idx] = colorBuffer[3] * boundaryAlpha;
                 }
             }
         }
