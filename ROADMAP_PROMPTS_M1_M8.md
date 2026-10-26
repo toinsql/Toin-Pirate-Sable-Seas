@@ -132,6 +132,7 @@ Goal: with the new rule, columns touching an island have factor 0 (vanilla flat 
 1. isOpenOceanWaterSurface still returns false for contact columns and true for the first non-contact columns. If the 0.05 threshold causes a 1-block gap or overlap between vanilla water and the dynamic mesh, adjust only that threshold constant (keep the same value in OceanRenderer, VanillaFluidRenderMixin and SodiumFluidRenderMixin; grep for "0.05f").
 2. Wave height at factor 0 columns equals the vanilla resting height (DEFAULT_SEA_LEVEL - 1 + 8/9) exactly, as before.
 3. Do NOT change wave formulas.
+4. If M9 (biome water color blend) was already implemented before this task, remember that vertex colors use sampleWaterColor(wx, wz) instead of a single baseRed/baseGreen/baseBlue.
 Only edit what is needed. Run ./gradlew compileJava --no-daemon. Report which lines you changed and why (or "no change needed" with evidence).
 ```
 
@@ -195,7 +196,7 @@ File: src/main/java/com/toin/piratesableseas/client/OceanRenderer.java (M2.2 alr
 Do:
 1. Ring 1: keep STEP_1 = 4. Add MAX_RADIUS_1 = 128 and size vertY1/factorVal1/vertLight1/isWaterCol1 for it. Use per-frame locals radius1 = SableSeasConfig.Resolved.midRadius() rounded to a multiple of 16 and >= radius0 + 16, steps1/count1 computed from it. The hole left for Ring 0 and the seam with Ring 2 must use radius0/radius1.
 2. Ring 2: keep step 16 and MAX_STEPS_2 = 64. The effective radius is min(SableSeasConfig.Resolved.farDistance(), mc render distance in blocks, 512), rounded to a multiple of 16; compute steps2 from it (<= MAX_STEPS_2). The far fog taper must use this effective radius.
-3. Far octaves: find where Rings 1 and 2 evaluate the wave height (fast Gerstner path). If GerstnerOcean has a method that accepts an octave limit, use farOctaves for Ring 2 (and half way between for Ring 1). If it does not, add an overload `GerstnerOcean.getHeightFast(x, z, time, octaveLimit)` or the nearest-equivalent that only sums the FIRST octaveLimit octaves (the largest wavelengths), without changing the existing full method. Parity note: this only affects distant visual LOD, physics keeps using all octaves.
+3. Far octaves: find where Rings 1 and 2 evaluate the wave height (fast Gerstner path). If GerstnerOcean has a method that accepts an octave limit, use farOctaves for Ring 2 (and half way between for Ring 1). If it does not, add an overload `GerstnerOcean.getHeightFast(x, z, time, octaveLimit)` or the nearest-equivalent that only sums the FIRST octaveLimit octaves (the largest wavelengths), without changing the existing full method. Parity note: this only affects distant visual LOD, physics keeps using all octaves. (Note on M10: if M10 peaked waves was already implemented before this task, ensure any loop in getHeightFast preserves the WaveProfileMath.peakedCos call when oct.sharpness > 1.001).
 4. No allocations in loops. Do not change wave math of the full evaluation.
 Run ./gradlew compileJava test --no-daemon. Report.
 ```
@@ -608,7 +609,7 @@ Task M7.6: In OceanRenderer, skip ocean surface quads that lie inside a dry hull
 Read: client/OceanRenderer.java: the quad emission loops of Ring 0 and Ring 1 (renderQuadTop / foam quad emission), and hull/HullInteriorQuery.java. Respect the project rules: NO allocations in vertex loops.
 Do:
 1. Add a pre-allocated boolean array interior0 (and interior1) sized like isWaterCol0/1 (max sizes). Per frame, BEFORE the quad loops, if HullInteriorQuery has any sublevel near the camera (add `HullInteriorQuery.hasNearbySubLevels(Level, camX, camZ, radius)` cached per tick), fill interior0[idx] for each vertex of Ring 0 (and Ring 1) = HullInteriorQuery.isDryInterior(level, wx, vertY, wz) where vertY is the vertex's water surface Y. Otherwise skip the whole step (fast path: zero cost when no ships).
-2. In the quad loops: omit the top quad (and its foam quad, and the bottom face) when ALL FOUR corner vertices have interior=true. Quads with some interior corners are still drawn (conservative so no gaps appear outside the hull).
+2. In the quad loops: omit the top quad (and any foam quads, including storm foam if M11 is present, and the bottom face) when ALL FOUR corner vertices have interior=true. Quads with some interior corners are still drawn (conservative so no gaps appear outside the hull).
 3. Ring 2 is never culled.
 4. Also skip foam injection into FoamField and wake/splash particles whose position is a dry interior: find where SableSubLevelHandler.spawnDropSplash/spawnBowSplash/spawnImpactEffects and FoamField.injectFoam are called for hull points and add `if (HullInteriorQuery.isDryInterior(level, x, y, z)) return;` at the top of the spawn functions.
 Run ./gradlew compileJava --no-daemon. Report.
@@ -952,7 +953,7 @@ Do:
    If !stormActive: set `stormFoam0[idx] = 0.0f;`
    If stormActive and factor > 0.0f:
      `stormFoam0[idx] = StormFoamMath.computeStormFoamIntensity(vertY0[idx] - baseWaterLevel, heightMultiplier, GerstnerOcean.getConfig().windSpeed(), timeSec, wx, wz, 2.5) * factor;`
-4. In Ring 1 sampling pass: do the same for `stormFoam1[idx]`.
+4. In Ring 1 sampling pass: if M3 is already implemented, do the same for `stormFoam1[idx]` and emit storm quads in Ring 1; if M3 is not yet implemented, applying storm foam to Ring 0 is sufficient.
 Run ./gradlew compileJava --no-daemon. Report.
 ```
 
