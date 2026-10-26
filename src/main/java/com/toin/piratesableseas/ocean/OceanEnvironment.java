@@ -32,11 +32,11 @@ import net.minecraft.world.level.material.FluidState;
  */
 public final class OceanEnvironment {
 
-    public static final double DEFAULT_SHORELINE_RADIUS = 4.0;
+    public static final double DEFAULT_SHORELINE_RADIUS = 16.0;
     public static final double DEFAULT_FLAT_RADIUS = 0.5;
-    public static final double DEFAULT_BLEND_WIDTH = 1.0;
-    public static final double DEFAULT_MIN_FACTOR = 0.9;
-    public static final double DEFAULT_FALLOFF_RADIUS = 4.0;
+    public static final double DEFAULT_BLEND_WIDTH = 2.0;
+    public static final double DEFAULT_MIN_FACTOR = 0.0;
+    public static final double DEFAULT_FALLOFF_RADIUS = 16.0;
     public static final int MIN_OCEAN_DEPTH = 1;
 
     private static final TagKey<Biome> C_OCEAN =
@@ -194,7 +194,7 @@ public final class OceanEnvironment {
             ResourceLocation key = biome.unwrapKey().map(ResourceKey::location).orElse(null);
             if (key != null) {
                 String path = key.getPath();
-                if (path.contains("ocean") || path.contains("beach") || path.contains("shore")) {
+                if (path.contains("ocean") || path.contains("beach") || path.contains("shore") || path.contains("river")) {
                     return true;
                 }
             }
@@ -270,7 +270,7 @@ public final class OceanEnvironment {
             return false;
         }
         int seaY = (int) Math.round(GerstnerOcean.getSeaLevel());
-        if (y != seaY - 1 || !isLoaded(level, x, z)) {
+        if (y < seaY - 3 || y > seaY || !isLoaded(level, x, z)) {
             return false;
         }
         BlockPos.MutableBlockPos pos = THREAD_POS.get();
@@ -280,7 +280,7 @@ public final class OceanEnvironment {
         }
         BlockState state = level.getBlockState(pos);
         FluidState fluid = state.getFluidState();
-        if (!fluid.is(FluidTags.WATER) || !fluid.isSource() || !canReplaceWaterSurface(state)) {
+        if (!fluid.is(FluidTags.WATER) || !canReplaceWaterSurface(state)) {
             return false;
         }
         return getWaveFactor(level, x + 0.5, z + 0.5) > 0.05f;
@@ -389,13 +389,25 @@ public final class OceanEnvironment {
 
         BlockPos.MutableBlockPos pos = THREAD_POS.get();
 
-        // Biome probe on a 5x5 lattice across the chunk and immediate neighborhood
+        // Biome probe across the chunk; if not found inside, check the surrounding 2-chunk radius
         int oceanProbes = 0;
-        for (int px = -8; px <= 24; px += 8) {
-            for (int pz = -8; pz <= 24; pz += 8) {
-                pos.set(originX + px, seaY - 1, originZ + pz);
+        for (int px = 0; px <= 16; px += 4) {
+            int qx = Math.min(15, px);
+            for (int pz = 0; pz <= 16; pz += 4) {
+                int qz = Math.min(15, pz);
+                pos.set(originX + qx, seaY - 1, originZ + qz);
                 if (isOceanBiome(level, pos)) {
                     oceanProbes++;
+                }
+            }
+        }
+        if (oceanProbes == 0) {
+            for (int px = -16; px <= 32; px += 16) {
+                for (int pz = -16; pz <= 32; pz += 16) {
+                    pos.set(originX + px, seaY - 1, originZ + pz);
+                    if (isOceanBiome(level, pos)) {
+                        oceanProbes++;
+                    }
                 }
             }
         }
@@ -404,7 +416,7 @@ public final class OceanEnvironment {
         }
 
         // Contact mask around (and slightly beyond) the chunk:
-        // A column is a contact column if unloaded, no water at seaY-1, solid at seaY, or solid roof at seaY+1.
+        // A column is a contact column if physical solid coast: no water at seaY-1, solid at seaY, or solid roof at seaY+1.
         int size = 16 + 2 * scanDist;
         boolean[] boundary = new boolean[size * size];
         boolean anyContact = false;
@@ -417,8 +429,6 @@ public final class OceanEnvironment {
                 int wz = originZ - scanDist + mz;
 
                 if (!isLoaded(level, wx, wz)) {
-                    boundary[mx * size + mz] = true;
-                    anyContact = true;
                     continue;
                 }
 
