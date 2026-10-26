@@ -517,18 +517,21 @@ public class OceanRenderer {
                             u0, u1, v0, v1, camX, camY, camZ
                     );
 
-                    // Bottom Face (visible when underwater near surface)
-                    renderQuadBottom(
-                            consumer, poseMatrix, irisBuilder, waterBlockId,
-                            x0, x1, z0, z1,
-                            vertY0[idx00], vertY0[idx01], vertY0[idx11], vertY0[idx10],
-                            vertLight0[idx00], vertLight0[idx01], vertLight0[idx11], vertLight0[idx10],
-                            vertR0[idx00], vertG0[idx00], vertB0[idx00], vertA0[idx00],
-                            vertR0[idx01], vertG0[idx01], vertB0[idx01], vertA0[idx01],
-                            vertR0[idx11], vertG0[idx11], vertB0[idx11], vertA0[idx11],
-                            vertR0[idx10], vertG0[idx10], vertB0[idx10], vertA0[idx10],
-                            u0, u1, v0, v1, camX, camY, camZ
-                    );
+                    // Bottom Face: only render when player camera is underwater beneath the quad surface
+                    float maxQuadY0 = Math.max(Math.max(vertY0[idx00], vertY0[idx01]), Math.max(vertY0[idx11], vertY0[idx10]));
+                    if (camY < maxQuadY0 + 0.25) {
+                        renderQuadBottom(
+                                consumer, poseMatrix, irisBuilder, waterBlockId,
+                                x0, x1, z0, z1,
+                                vertY0[idx00], vertY0[idx01], vertY0[idx11], vertY0[idx10],
+                                vertLight0[idx00], vertLight0[idx01], vertLight0[idx11], vertLight0[idx10],
+                                vertR0[idx00], vertG0[idx00], vertB0[idx00], vertA0[idx00],
+                                vertR0[idx01], vertG0[idx01], vertB0[idx01], vertA0[idx01],
+                                vertR0[idx11], vertG0[idx11], vertB0[idx11], vertA0[idx11],
+                                vertR0[idx10], vertG0[idx10], vertB0[idx10], vertA0[idx10],
+                                u0, u1, v0, v1, camX, camY, camZ
+                        );
+                    }
 
                     // Textured foam overlay
                     if (foamConsumer != null
