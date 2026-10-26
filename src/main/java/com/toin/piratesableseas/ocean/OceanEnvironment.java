@@ -1,6 +1,10 @@
 package com.toin.piratesableseas.ocean;
 
 import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -32,11 +36,11 @@ import net.minecraft.world.level.material.FluidState;
  */
 public final class OceanEnvironment {
 
-    public static final double DEFAULT_SHORELINE_RADIUS = 16.0;
+    public static final double DEFAULT_SHORELINE_RADIUS = 4.0;
     public static final double DEFAULT_FLAT_RADIUS = 0.5;
-    public static final double DEFAULT_BLEND_WIDTH = 2.0;
+    public static final double DEFAULT_BLEND_WIDTH = 1.5;
     public static final double DEFAULT_MIN_FACTOR = 0.0;
-    public static final double DEFAULT_FALLOFF_RADIUS = 16.0;
+    public static final double DEFAULT_FALLOFF_RADIUS = 4.0;
     public static final int MIN_OCEAN_DEPTH = 1;
 
     private static final TagKey<Biome> C_OCEAN =
@@ -46,7 +50,7 @@ public final class OceanEnvironment {
     private static volatile double blendWidth = DEFAULT_BLEND_WIDTH;
     private static volatile double minFactor = DEFAULT_MIN_FACTOR;
     private static volatile double falloffRadius = DEFAULT_FALLOFF_RADIUS;
-    private static volatile double shorelineRadius = DEFAULT_FALLOFF_RADIUS;
+    private static volatile double shorelineRadius = DEFAULT_SHORELINE_RADIUS;
 
     private static final byte[] ALL_ZERO = new byte[256];
     private static final byte[] ALL_ONE = new byte[256];
@@ -141,9 +145,34 @@ public final class OceanEnvironment {
      * 1. Biome & Open Ocean Verification
      * ========================================================================= */
 
+    private static final MethodHandle LEVEL_SLICE_LEVEL_GETTER;
+    private static final MethodHandle LEVEL_SLICE_BIOME_GETTER;
+    static {
+        MethodHandle levelGetter = null;
+        MethodHandle biomeGetter = null;
+        try {
+            Class<?> cls = Class.forName("net.caffeinemc.mods.sodium.client.world.LevelSlice");
+            Field f = cls.getDeclaredField("level");
+            f.setAccessible(true);
+            levelGetter = MethodHandles.lookup().unreflectGetter(f);
+            Method m = cls.getMethod("getBiomeFabric", BlockPos.class);
+            biomeGetter = MethodHandles.lookup().unreflect(m);
+        } catch (Throwable ignored) {}
+        LEVEL_SLICE_LEVEL_GETTER = levelGetter;
+        LEVEL_SLICE_BIOME_GETTER = biomeGetter;
+    }
+
     public static Level getLevel(BlockGetter getter) {
         if (getter instanceof Level l) {
             return l;
+        }
+        if (getter != null && LEVEL_SLICE_LEVEL_GETTER != null) {
+            try {
+                Object obj = LEVEL_SLICE_LEVEL_GETTER.invoke(getter);
+                if (obj instanceof Level l) {
+                    return l;
+                }
+            } catch (Throwable ignored) {}
         }
         return ClientLevelHolder.get();
     }
@@ -159,15 +188,19 @@ public final class OceanEnvironment {
         }
     }
 
-    private static boolean isLoaded(BlockGetter getter, int x, int z) {
-        if (getter instanceof LevelReader lr) {
-            return lr.hasChunk(x >> 4, z >> 4);
-        }
+    public static boolean isLoaded(BlockGetter getter, int x, int z) {
+        int cx = x >> 4;
+        int cz = z >> 4;
         Level l = getLevel(getter);
         if (l != null) {
-            return l.hasChunk(x >> 4, z >> 4);
+            try {
+                return l.getChunkSource().hasChunk(cx, cz);
+            } catch (Throwable ignored) {}
         }
-        return false;
+        if (getter instanceof LevelReader lr) {
+            return lr.hasChunk(cx, cz);
+        }
+        return true;
     }
 
     public static boolean isOceanBiome(BlockGetter level, BlockPos pos) {
@@ -176,13 +209,26 @@ public final class OceanEnvironment {
         }
         try {
             Holder<Biome> biome = null;
-            if (level instanceof LevelReader lr) {
-                biome = lr.getBiome(pos);
+            if (LEVEL_SLICE_BIOME_GETTER != null) {
+                try {
+                    Object b = LEVEL_SLICE_BIOME_GETTER.invoke(level, pos);
+                    if (b instanceof Holder<?> h) {
+                        //noinspection unchecked
+                        biome = (Holder<Biome>) h;
+                    }
+                } catch (Throwable ignored) {}
+            }
+            if (biome == null && level instanceof LevelReader lr) {
+                try {
+                    biome = lr.getBiome(pos);
+                } catch (Throwable ignored) {}
             }
             if (biome == null) {
                 Level l = getLevel(level);
-                if (l != null) {
-                    biome = l.getBiome(pos);
+                if (l != null && isLoaded(l, pos.getX(), pos.getZ())) {
+                    try {
+                        biome = l.getBiome(pos);
+                    } catch (Throwable ignored) {}
                 }
             }
             if (biome == null) {
@@ -325,10 +371,12 @@ public final class OceanEnvironment {
             chunkData = local.data;
         } else {
             chunkData = null;
+            Entry entry = null;
             synchronized (CACHE_LOCK) {
                 Entry e = CHUNK_CACHE.getAndMoveToLast(chunkKey);
                 if (e != null && now < e.expiresAtNanos()) {
                     chunkData = e.data();
+                    entry = e;
                 }
             }
 
@@ -351,7 +399,7 @@ public final class OceanEnvironment {
                 local.epoch = cacheEpoch;
                 local.chunkKey = chunkKey;
                 local.data = chunkData;
-                local.expiresAtNanos = now + PARTIAL_TTL_NANOS;
+                local.expiresAtNanos = entry != null ? entry.expiresAtNanos() : (now + PARTIAL_TTL_NANOS);
             }
         }
 
@@ -374,12 +422,15 @@ public final class OceanEnvironment {
         double falloff = falloffRadius;
         int scanDist = (int) Math.ceil(falloff);
 
+        Level world = getLevel(level);
+        BlockGetter queryLevel = (world != null) ? world : level;
+
         // Neighbouring chunks within the scan radius must be loaded to give a trustworthy answer.
         boolean neighboursLoaded = true;
         int chunkRadius = (int) Math.ceil(scanDist / 16.0);
         for (int cx = -chunkRadius; cx <= chunkRadius && neighboursLoaded; cx++) {
             for (int cz = -chunkRadius; cz <= chunkRadius; cz++) {
-                if (!isLoaded(level, originX + (cx << 4), originZ + (cz << 4))) {
+                if (!isLoaded(queryLevel, originX + (cx << 4), originZ + (cz << 4))) {
                     neighboursLoaded = false;
                     break;
                 }
@@ -396,7 +447,7 @@ public final class OceanEnvironment {
             for (int pz = 0; pz <= 16; pz += 4) {
                 int qz = Math.min(15, pz);
                 pos.set(originX + qx, seaY - 1, originZ + qz);
-                if (isOceanBiome(level, pos)) {
+                if (isOceanBiome(level, pos) || isOceanBiome(queryLevel, pos)) {
                     oceanProbes++;
                 }
             }
@@ -405,10 +456,27 @@ public final class OceanEnvironment {
             for (int px = -16; px <= 32; px += 16) {
                 for (int pz = -16; pz <= 32; pz += 16) {
                     pos.set(originX + px, seaY - 1, originZ + pz);
-                    if (isOceanBiome(level, pos)) {
+                    if (isOceanBiome(level, pos) || isOceanBiome(queryLevel, pos)) {
                         oceanProbes++;
                     }
                 }
+            }
+        }
+        if (oceanProbes == 0) {
+            // Failsafe: if water is present across the probe lattice at sea level in the Overworld, treat as ocean
+            int waterProbes = 0;
+            for (int px = 0; px <= 16; px += 4) {
+                int qx = Math.min(15, px);
+                for (int pz = 0; pz <= 16; pz += 4) {
+                    int qz = Math.min(15, pz);
+                    pos.set(originX + qx, seaY - 1, originZ + qz);
+                    if (queryLevel.getBlockState(pos).getFluidState().is(FluidTags.WATER)) {
+                        waterProbes++;
+                    }
+                }
+            }
+            if (waterProbes >= 15) {
+                oceanProbes = waterProbes;
             }
         }
         if (oceanProbes == 0) {
@@ -420,15 +488,13 @@ public final class OceanEnvironment {
         int size = 16 + 2 * scanDist;
         boolean[] boundary = new boolean[size * size];
         boolean anyContact = false;
-        Level world = getLevel(level);
-        BlockGetter queryLevel = (world != null) ? world : level;
 
         for (int mx = 0; mx < size; mx++) {
             for (int mz = 0; mz < size; mz++) {
                 int wx = originX - scanDist + mx;
                 int wz = originZ - scanDist + mz;
 
-                if (!isLoaded(level, wx, wz)) {
+                if (!isLoaded(queryLevel, wx, wz)) {
                     continue;
                 }
 
@@ -441,16 +507,16 @@ public final class OceanEnvironment {
                 }
 
                 pos.set(wx, seaY, wz);
-                BlockState stateY = queryLevel.getBlockState(pos);
-                if (stateY.blocksMotion() && !stateY.getFluidState().is(FluidTags.WATER)) {
+                BlockState stateSea = queryLevel.getBlockState(pos);
+                if (stateSea.blocksMotion() && !stateSea.getFluidState().is(FluidTags.WATER)) {
                     boundary[mx * size + mz] = true;
                     anyContact = true;
                     continue;
                 }
 
                 pos.set(wx, seaY + 1, wz);
-                BlockState stateYPlus1 = queryLevel.getBlockState(pos);
-                if (stateYPlus1.blocksMotion() && !stateYPlus1.getFluidState().is(FluidTags.WATER)) {
+                BlockState stateRoof = queryLevel.getBlockState(pos);
+                if (stateRoof.blocksMotion() && !stateRoof.getFluidState().is(FluidTags.WATER)) {
                     boundary[mx * size + mz] = true;
                     anyContact = true;
                     continue;
