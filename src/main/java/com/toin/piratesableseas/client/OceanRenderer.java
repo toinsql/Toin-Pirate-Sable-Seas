@@ -360,7 +360,7 @@ public class OceanRenderer {
                     if (!water) {
                         vertY1[idx] = (float) baseWaterLevel;
                         factorVal1[idx] = 0.0f;
-                        vertLight1[idx] = 0;
+                        vertLight1[idx] = sampleWaterLight(level, wx, wz, (float) baseWaterLevel, (int) seaLevel);
                         continue;
                     }
 
@@ -369,7 +369,7 @@ public class OceanRenderer {
 
                     if (factor <= 0.05f) {
                         vertY1[idx] = (float) baseWaterLevel;
-                        vertLight1[idx] = 0;
+                        vertLight1[idx] = sampleWaterLight(level, wx, wz, (float) baseWaterLevel, (int) seaLevel);
                         continue;
                     }
 
@@ -377,9 +377,7 @@ public class OceanRenderer {
                     double swell = GerstnerOcean.smoothSwell(sample.displacedY() - seaLevel, weather);
                     vertY1[idx] = (float) (baseWaterLevel + swell * factor);
 
-                    int lightY = Math.max((int) Math.ceil(vertY1[idx] + 0.5f), (int) seaLevel + 1);
-                    mutPos.set(wx, lightY, wz);
-                    vertLight1[idx] = LevelRenderer.getLightColor(level, mutPos);
+                    vertLight1[idx] = sampleWaterLight(level, wx, wz, vertY1[idx], (int) seaLevel);
                 }
             }
 
@@ -445,7 +443,7 @@ public class OceanRenderer {
                     if (!water) {
                         vertY2[idx] = (float) baseWaterLevel;
                         factorVal2[idx] = 0.0f;
-                        vertLight2[idx] = 0;
+                        vertLight2[idx] = sampleWaterLight(level, wx, wz, (float) baseWaterLevel, (int) seaLevel);
                         continue;
                     }
 
@@ -454,7 +452,7 @@ public class OceanRenderer {
 
                     if (factor <= 0.05f) {
                         vertY2[idx] = (float) baseWaterLevel;
-                        vertLight2[idx] = 0;
+                        vertLight2[idx] = sampleWaterLight(level, wx, wz, (float) baseWaterLevel, (int) seaLevel);
                         continue;
                     }
 
@@ -474,9 +472,7 @@ public class OceanRenderer {
                     double swell = GerstnerOcean.smoothSwell(rawWaveY - seaLevel, weather);
                     vertY2[idx] = (float) (baseWaterLevel + swell * factor * fogFade);
 
-                    int lightY = Math.max((int) Math.ceil(vertY2[idx] + 0.5f), (int) seaLevel + 1);
-                    mutPos.set(wx, lightY, wz);
-                    vertLight2[idx] = LevelRenderer.getLightColor(level, mutPos);
+                    vertLight2[idx] = sampleWaterLight(level, wx, wz, vertY2[idx], (int) seaLevel);
                 }
             }
         }
