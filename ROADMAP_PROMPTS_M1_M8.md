@@ -1,4 +1,4 @@
-# Sable Seas – Roadmap de Prompts (M1 … M8)
+# Sable Seas – Roadmap de Prompts (M1 … M11)
 
 Prompts prontos para copiar, em inglês, pensados para um modelo fraco (3.8 Flash). Cada bloco ```text é **um prompt independente** – cole **P0 (Preâmbulo)** + o prompt da tarefa.
 
@@ -20,6 +20,9 @@ Prompts prontos para copiar, em inglês, pensados para um modelo fraco (3.8 Flas
 | 6 | **M6** Âncoras + corda de aço | M5 (opcional) | Primeiro registro de blocos/itens do mod |
 | 7 | **M7** 🔴 Oclusão de água no casco | – | Base do M8 |
 | 8 | **M8** 🔴 Alagamento + balde | M6.1, M7 | Usa registro de entidades/itens e o mapa de interior do M7 |
+| 9 | **M9** Transição de cor de biomas | – | Independente; mexe em `OceanRenderer` |
+| 10 | **M10** Ondas pontudas seletivas | – | Mexe em `GerstnerOcean` / `WaveOctave` mantendo paridade física/render |
+| 11 | **M11** Espuma de tempestade (>2.5x) | M3 (opcional) | Nova camada de espuma opaca/brilhante para ondas altas |
 
 ## Contexto técnico levantado do projeto (resumo para você)
 
