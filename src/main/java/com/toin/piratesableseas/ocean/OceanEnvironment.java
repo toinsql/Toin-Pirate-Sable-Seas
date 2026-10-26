@@ -28,10 +28,10 @@ import net.minecraft.world.level.material.FluidState;
 public final class OceanEnvironment {
 
     public static final double DEFAULT_SHORELINE_RADIUS = 4.0;
-    public static final double DEFAULT_FLAT_RADIUS = 1.5;
-    public static final double DEFAULT_BLEND_WIDTH = 2.0;
-    public static final double DEFAULT_MIN_FACTOR = 0.45;
-    public static final double DEFAULT_FALLOFF_RADIUS = 24.0;
+    public static final double DEFAULT_FLAT_RADIUS = 0.5;
+    public static final double DEFAULT_BLEND_WIDTH = 1.5;
+    public static final double DEFAULT_MIN_FACTOR = 0.8;
+    public static final double DEFAULT_FALLOFF_RADIUS = 4.0;
     public static final int MIN_OCEAN_DEPTH = 1;
 
     private static volatile double flatRadius = DEFAULT_FLAT_RADIUS;
@@ -375,6 +375,8 @@ public final class OceanEnvironment {
         int size = 16 + 2 * scanDist;
         boolean[] boundary = new boolean[size * size];
         boolean anyContact = false;
+        Level world = getLevel(level);
+        BlockGetter queryLevel = (world != null) ? world : level;
 
         for (int mx = 0; mx < size; mx++) {
             for (int mz = 0; mz < size; mz++) {
@@ -382,8 +384,6 @@ public final class OceanEnvironment {
                 int wz = originZ - scanDist + mz;
 
                 if (!isLoaded(level, wx, wz)) {
-                    boundary[mx * size + mz] = true;
-                    anyContact = true;
                     continue;
                 }
 
@@ -394,7 +394,7 @@ public final class OceanEnvironment {
                     continue;
                 }
 
-                BlockState stateYMinus1 = level.getBlockState(pos);
+                BlockState stateYMinus1 = queryLevel.getBlockState(pos);
                 if (!stateYMinus1.getFluidState().is(FluidTags.WATER)) {
                     boundary[mx * size + mz] = true;
                     anyContact = true;
@@ -402,7 +402,7 @@ public final class OceanEnvironment {
                 }
 
                 pos.set(wx, seaY, wz);
-                BlockState stateY = level.getBlockState(pos);
+                BlockState stateY = queryLevel.getBlockState(pos);
                 if (stateY.blocksMotion() && !stateY.getFluidState().is(FluidTags.WATER)) {
                     boundary[mx * size + mz] = true;
                     anyContact = true;
@@ -410,7 +410,7 @@ public final class OceanEnvironment {
                 }
 
                 pos.set(wx, seaY + 1, wz);
-                BlockState stateYPlus1 = level.getBlockState(pos);
+                BlockState stateYPlus1 = queryLevel.getBlockState(pos);
                 if (stateYPlus1.blocksMotion() && !stateYPlus1.getFluidState().is(FluidTags.WATER)) {
                     boundary[mx * size + mz] = true;
                     anyContact = true;

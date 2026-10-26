@@ -275,7 +275,7 @@ public class OceanRenderer {
                     vertR0[idx] = baseRed;
                     vertG0[idx] = baseGreen;
                     vertB0[idx] = baseBlue;
-                    vertA0[idx] = 0.0f;
+                    vertA0[idx] = WATER_ALPHA;
                     continue;
                 }
 
@@ -286,20 +286,17 @@ public class OceanRenderer {
 
                 vertLight0[idx] = sampleWaterLight(level, wx, wz, vertY0[idx], (int) seaLevel);
 
-                float boundaryAlpha = (factor < 0.20f) ? (factor / 0.20f) : 1.0f;
-                float finalAlpha = WATER_ALPHA * boundaryAlpha;
-
                 if (texturedFoam) {
                     vertR0[idx] = baseRed;
                     vertG0[idx] = baseGreen;
                     vertB0[idx] = baseBlue;
-                    vertA0[idx] = finalAlpha;
+                    vertA0[idx] = WATER_ALPHA;
                 } else {
                     computeFoamVertexColor(baseRed, baseGreen, baseBlue, foamVal0[idx], wx, wz, vertY0[idx] - (float) baseWaterLevel, timeSec, colorBuffer);
                     vertR0[idx] = colorBuffer[0];
                     vertG0[idx] = colorBuffer[1];
                     vertB0[idx] = colorBuffer[2];
-                    vertA0[idx] = colorBuffer[3] * boundaryAlpha;
+                    vertA0[idx] = colorBuffer[3];
                 }
             }
         }
@@ -494,15 +491,15 @@ public class OceanRenderer {
                     int idx10 = (i + 1) * COUNT_0_1D + j;
                     int idx11 = (i + 1) * COUNT_0_1D + (j + 1);
 
+                    double z0 = minZ0 + j * STEP_0;
+                    double z1 = z0 + STEP_0;
+
                     if (!isWaterCol0[idx00] && !isWaterCol0[idx10] && !isWaterCol0[idx11] && !isWaterCol0[idx01]) {
                         continue;
                     }
-                    if (factorVal0[idx00] <= 0.05f && factorVal0[idx01] <= 0.05f && factorVal0[idx10] <= 0.05f && factorVal0[idx11] <= 0.05f) {
+                    if (OceanEnvironment.getWaveFactor(level, x0 + 0.5, z0 + 0.5) <= 0.05f) {
                         continue;
                     }
-
-                    double z0 = minZ0 + j * STEP_0;
-                    double z1 = z0 + STEP_0;
 
                     // Top Face
                     renderQuadTop(
