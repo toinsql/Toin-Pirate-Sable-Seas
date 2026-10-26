@@ -15,7 +15,7 @@ Includes vanilla boat wave synchronization, seamless shoreline culling, and cont
 - M1.3 Shoreline seamless culling & open ocean wave consistency: OceanRenderer.java, OceanEnvironment.java
 
 ## Known problems
-- Shoreline water vertices in LOD Rings 1 and 2 still lack alpha smoothing.
+none
 
 ## Next step
 M1.4
