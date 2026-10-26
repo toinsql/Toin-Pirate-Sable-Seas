@@ -1,0 +1,79 @@
+package com.toin.piratesableseas.client;
+
+import com.toin.piratesableseas.compat.aeronautics.SableSubLevelHandler;
+import com.toin.piratesableseas.ocean.GerstnerOcean;
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
+import net.neoforged.neoforge.common.NeoForge;
+
+/**
+ * Client-only event handler for Toin Pirate Sable Seas.
+ * <p>
+ * Eliminates separate mesh rendering completely: vanilla water blocks themselves
+ * undulate into 3D waves directly in place (Physics Mod parity).
+ */
+public class SableSeasClient {
+
+    public static void init(net.neoforged.bus.api.IEventBus modEventBus) {
+        modEventBus.addListener(OceanFoamRenderType::onRegisterShaders);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, OceanRenderer::onRenderLevelStage);
+        NeoForge.EVENT_BUS.addListener(SableSeasClient::onComputeFogColor);
+        NeoForge.EVENT_BUS.addListener(SableSeasClient::onRenderFog);
+        NeoForge.EVENT_BUS.addListener(SableSeasClient::onClientTick);
+    }
+
+
+    /**
+     * Continuously synchronizes client world game time for chunk meshing and fluid displacement.
+     */
+    public static void onClientTick(ClientTickEvent.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level != null) {
+            GerstnerOcean.setCurrentWorldTime(mc.level.getGameTime());
+            SableSubLevelHandler.onClientTick(mc.level);
+        }
+    }
+
+    /**
+     * Tints fog to marine underwater blue whenever camera eye is below dynamic wave surface.
+     */
+    public static void onComputeFogColor(ViewportEvent.ComputeFogColor event) {
+        Minecraft mc = Minecraft.getInstance();
+        ClientLevel level = mc.level;
+        if (level == null) {
+            return;
+        }
+
+        Camera camera = event.getCamera();
+        Vec3 pos = camera.getPosition();
+        double seaLevel = GerstnerOcean.getSeaLevel();
+
+        if (pos.y <= seaLevel + 30.0 && pos.y >= seaLevel - 40.0) {
+            float partialTick = (float) event.getPartialTick();
+            GerstnerOcean.setCurrentPartialTick(partialTick);
+            float waveHeight = GerstnerOcean.getVisualSurfaceHeight(pos.x, pos.z, level.getGameTime(), partialTick);
+            if (pos.y < waveHeight) {
+                // Marine blue underwater fog
+                event.setRed(0.04f);
+                event.setGreen(0.22f);
+                event.setBlue(0.38f);
+            }
+        }
+    }
+
+    /**
+     * Adjusts fog render distance for realistic underwater immersion when camera is submerged in waves.
+     */
+    public static void onRenderFog(ViewportEvent.RenderFog event) {
+        Camera camera = event.getCamera();
+        if (camera.getFluidInCamera() == net.minecraft.world.level.material.FogType.WATER) {
+            event.setNearPlaneDistance(-8.0f);
+            event.setFarPlaneDistance(96.0f);
+            event.setCanceled(true);
+        }
+    }
+}

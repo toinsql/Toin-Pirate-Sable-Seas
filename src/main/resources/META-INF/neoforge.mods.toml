@@ -1,0 +1,32 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+issueTrackerURL = "https://github.com/example/Toin-Pirate-Sable-Seas/issues"
+
+[[mods]]
+modId = "sableseas"
+version = "1.0.0"
+displayName = "Toin Pirate Sable Seas"
+description = '''
+Production-grade, zero-network-overhead ocean wave physics and rendering mod for Minecraft NeoForge 1.21.1.
+Features analytical Gerstner wave spectrum, player & boat hydrodynamics, Create: Aeronautics rigid-body integration,
+and Sodium/Iris-compatible GPU displacement shaders.
+'''
+authors = "Toin"
+
+[[mixins]]
+config = "sableseas.mixins.json"
+
+[[dependencies.sableseas]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.sableseas]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,)"
+ordering = "NONE"
+side = "BOTH"

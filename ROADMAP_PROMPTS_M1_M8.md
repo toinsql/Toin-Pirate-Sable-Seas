@@ -1,0 +1,787 @@
+# Sable Seas – Roadmap de Prompts (M1 … M8)
+
+Prompts prontos para copiar, em inglês, pensados para um modelo fraco (3.8 Flash). Cada bloco ```text é **um prompt independente** – cole **P0 (Preâmbulo)** + o prompt da tarefa.
+
+> [!IMPORTANT]
+> - Rode **uma tarefa por vez**, na ordem recomendada. Faça `git commit` depois de cada subtarefa que compilar.
+> - Se a tarefa falhar 3 vezes, pare e peça ajuda (regra do projeto).
+> - Tarefas marcadas **🔴 COMPLEXA** (M7, M8) devem ser feitas com o modelo mais forte, ou pelo menos revisadas por ele. Os prompts delas continuam divididos para o modelo fraco poder tentar.
+> - Tarefas marcadas **🔎 INVESTIGAÇÃO** só leem código/jars e escrevem um relatório `docs/notes/*.md`; a próxima subtarefa usa esse relatório.
+
+## Ordem recomendada e dependências
+
+| Ordem | Meta | Depende de | Observação |
+|---|---|---|---|
+| 1 | **M2** Config de qualidade | – | Cria `SableSeasConfig`; vários M depois adicionam opções nele |
+| 2 | **M1** Calmaria só no bloco da ilha | M2.1 (opcional) | Mexe só em `OceanEnvironment` |
+| 3 | **M3** Espuma à distância | M2 | Mexe em `OceanRenderer` / shader de espuma |
+| 4 | **M4** Tilt do barco vanilla | – | `BoatWaveMixin` / `BoatRenderMixin` |
+| 5 | **M5** Correntes marítimas | M2.1 | Física de barco, jogador e sublevels |
+| 6 | **M6** Âncoras + corda de aço | M5 (opcional) | Primeiro registro de blocos/itens do mod |
+| 7 | **M7** 🔴 Oclusão de água no casco | – | Base do M8 |
+| 8 | **M8** 🔴 Alagamento + balde | M6.1, M7 | Usa registro de entidades/itens e o mapa de interior do M7 |
+
+## Contexto técnico levantado do projeto (resumo para você)
+
+- Mod NeoForge 1.21.1, Java 21, pacote `com.toin.piratesableseas`. **Ainda não registra blocos/itens/entidades** (só mixins, payloads `OceanConfigSyncPayload` / `FoamConfigSyncPayload`, comandos em `WaveCommands`).
+- Sable e Aeronautics ficam em `run/mods/*.jar` como `compileOnly`; o código atual acessa muita coisa do Sable **por reflection** (`SableSubLevelHandler`: `getPose`, `getRigidBodyHandle`, `applyImpulseToPhysicsHandle`, `generateHullData`, `getMass`). Só `OceanEnvironment.isInSubLevel` usa a API direta `dev.ryanhcode.sable.Sable.HELPER.getContaining(level, pos)`.
+- `OceanEnvironment.getWaveFactor(level,x,z)` é a **única fonte** do fator de onda para render **e** física (paridade determinística). Hoje: fator 0 em tudo que não é oceano aberto (profundidade < 2, teto, bioma não-oceano) e `smoothstep` em `shorelineRadius` (4.0) ao redor de sólidos.
+- `OceanRenderer` usa 3 anéis com arrays pré-alocados (`vertY0/1/2`…), constantes `RADIUS_0=24/STEP_0=1`, `RADIUS_1=64/STEP_1=4`, `MAX_STEPS_2=64` (step 16). **Espuma texturizada só é desenhada no anel 0.** (O Javadoc do topo do arquivo e o `AGENTS.md` citam 32/80m – estão desatualizados.)
+- `BoatWaveMixin` (barco vanilla) guarda `wavePitch/waveRoll/isAirborne/isInOceanWaves` (interface `WaveBoatAccess`); `BoatRenderMixin` só aplica tilt quando `isInOceanWaves()`.
+- Testes JUnit em `src/test/java/...`; só matemática pura é testável sem Minecraft.
+
+---
+
+## P0 – Preâmbulo (cole no INÍCIO de TODO prompt)
+
+```text
+You are working on "Sable Seas", a NeoForge 1.21.1 (Java 21) Minecraft mod in the folder c:\Projetos\Mod\Toin-Pirate-Sable-Seas. It renders and simulates Gerstner ocean waves and integrates with the mods Sable (physics "sublevels" = moving ships/airships) and Create Aeronautics (jars in run/mods, compileOnly).
+
+RULES (mandatory):
+1. First READ the files named in the task. Do not guess APIs: grep the codebase for existing patterns before writing code.
+2. Make the SMALLEST change that solves the task. No extra features, no refactors of unrelated code, no renaming, keep existing comments/Javadoc and code style (4 spaces, existing naming).
+3. Wave height math in OceanRenderer.java, GerstnerOcean.java and LevelWaveMixin.java must stay identical (render/physics parity). Never allocate objects inside OceanRenderer vertex loops (use the pre-allocated arrays). Respect MAX_CACHE_SIZE/TTL in OceanEnvironment.
+4. Sable classes are mostly accessed by REFLECTION in this project (see compat/aeronautics/SableSubLevelHandler.java). Follow the same reflection style unless the task says otherwise. Wrap reflection in try/catch(Throwable) and fail silently/safely.
+5. Put pure math in small static helper classes so it can be unit tested in src/test/java (JUnit 5). Add/extend tests when the task asks.
+6. Build/verify (PowerShell, from project root):
+   $env:JAVA_HOME="C:\Program Files\Eclipse Adoptium\jdk-21.0.12.101-hotspot"
+   ./gradlew compileJava --no-daemon      (and ./gradlew test --no-daemon when tests were added)
+   If the sandbox blocks Gradle, run with BypassSandbox: true.
+7. If you fail to fix the same compile/test error 3 times, STOP and report: the error, what you tried, what blocks you.
+8. When done, reply ONLY with: Status (done|partial|blocked), Files changed (one line each), Verification (command + result), Issues.
+```
+
+---
+
+# M1 – Calmaria só no bloco encostado na ilha (ondas diminuem um pouco antes)
+
+**Objetivo:** a água só fica **totalmente reta (fator 0) nas colunas coladas em um bloco sólido no nível do mar**. Antes disso, as ondas só **diminuem um pouco** (ex.: de 100% para ~45%) conforme chega perto da ilha. Profundidade rasa e o relevo submerso **deixam de achatar** a água; só contam blocos ao nível do mar (y = `seaY-1` e `seaY`).
+
+**Regras definidas para o modelo (decisão de design):**
+- *Coluna de contato* = coluna cujo bloco em `seaY-1` ou `seaY` é sólido (`blocksMotion()`) e não é água, **ou** coluna não-oceano (bioma não-oceano/rio), **ou** chunk não carregado, **ou** com teto sólido sobre a água.
+- `d` = distância (em blocos) até a coluna de contato mais próxima.
+- `d <= flatRadius` (padrão **1.5**) → fator **0**.
+- Depois de `flatRadius` → fator sobe suavemente até `attenuated(d) = minFactor + (1 - minFactor) * smoothstep(0, falloffRadius, d)`, usando uma rampa curta (`blendWidth` = 2.0) para não haver degrau: `factor = smoothstep(flatRadius, flatRadius+blendWidth, d) * attenuated(d)`.
+- Padrões: `minFactor = 0.45`, `falloffRadius = 24.0`.
+
+### M1.1 – Função pura do fator + parâmetros + testes
+
+```text
+Task M1.1: Add the new shoreline factor function and its tunable parameters, with unit tests. Do NOT change computeChunkFactors yet.
+
+Files to read: src/main/java/com/toin/piratesableseas/ocean/OceanEnvironment.java (fields shorelineRadius, DEFAULT_SHORELINE_RADIUS, setShorelineRadius, smoothstep) and src/test/java/com/toin/piratesableseas/ocean/GerstnerOceanTest.java (test style).
+
+Do:
+1. In OceanEnvironment add public static constants: DEFAULT_FLAT_RADIUS = 1.5, DEFAULT_BLEND_WIDTH = 2.0, DEFAULT_MIN_FACTOR = 0.45, DEFAULT_FALLOFF_RADIUS = 24.0.
+2. Add private static volatile fields flatRadius, blendWidth, minFactor, falloffRadius initialised to those defaults, plus public getters and setters. Each setter clamps (flatRadius 0.5..4, blendWidth 0.5..8, minFactor 0..1, falloffRadius 4..64) and calls clearCache().
+3. Keep the old getShorelineRadius()/setShorelineRadius() methods working (other code and commands use them) but make getShorelineRadius() return falloffRadius and setShorelineRadius(r) call setFalloffRadius(r) (note: its old clamp was 1..16; keep it compatible by delegating).
+4. Add `public static float shoreFactorForDistance(double dist, double flat, double blend, double min, double falloff)` as a PURE static method implementing:
+     attenuated = min + (1-min) * smoothstep(0, falloff, dist)
+     ramp = smoothstep(flat, flat + blend, dist)
+     return clamp(ramp * attenuated, 0, 1)
+   (use the existing private smoothstep). Also add a convenience overload without parameters that uses the current static fields.
+5. Create src/test/java/com/toin/piratesableseas/ocean/ShoreFactorTest.java with JUnit 5 tests: factor is 0 at dist 0 and at dist == flat; factor is monotonic non-decreasing over dist 0..40; factor at dist 100 equals 1.0 (within 1e-4); factor at dist = flat+blend is approximately min + (1-min)*smoothstep(0,falloff,dist) (within 1e-3); with min=0.45 the factor never drops below 0.4 once dist >= flat + blend.
+Run ./gradlew test --no-daemon and report.
+```
+
+### M1.2 – Reescrever o cálculo por chunk (máscara de contato + distância)
+
+```text
+Task M1.2: Rewrite OceanEnvironment.computeChunkFactors to use the new "contact column" rule and shoreFactorForDistance (added in M1.1).
+
+File: src/main/java/com/toin/piratesableseas/ocean/OceanEnvironment.java (read the whole file first).
+
+Current behaviour: a column is a "boundary" if it is not isOpenOcean() (which requires depth >= MIN_OCEAN_DEPTH=2 and open sky) or has solid blocks at seaY-1..seaY+1; the factor is smoothstep(0, shorelineRadius, minDistance). We want a NEW rule:
+
+A column (wx,wz) is a CONTACT column if ANY of these is true:
+  a) its chunk is not loaded,
+  b) its biome at (wx, seaY-1, wz) is not BiomeTags.IS_OCEAN,
+  c) the block at seaY-1 is not water AND blocksMotion() (land/dock/beach top),
+  d) the block at seaY is solid (blocksMotion() and not water) (pillars, docks, hull-less structures, cliffs),
+  e) the block at seaY-1 is not water at all (land with a non-solid top like grass/flowers/air),
+  f) a solid roof (blocksMotion and not water) at seaY+1 (caves / covered water).
+Important: seabed depth is IGNORED now. Shallow water (depth 1) far from land is NOT a contact column. Do not look below seaY-1.
+
+Implementation steps:
+1. Let scanDist = (int) Math.ceil(falloffRadius). The boundary mask size is 16 + 2*scanDist per side (it is already built like that; reuse the layout and the `boundary[]` array, filling it with the new contact rule).
+2. Replace the O(n^2) brute-force nearest-boundary search with a two-pass chamfer distance transform over the whole mask (forward pass + backward pass, using weights 1 for 4-neighbours and 1.4142 for diagonals) to compute distance-to-nearest-contact `dist[]` (float array). Contact cells have dist 0; initialise others to a large number.
+3. For each of the 256 columns of the chunk: factor = shoreFactorForDistance(dist, flatRadius, blendWidth, minFactor, falloffRadius); store (byte) Math.clamp((int)(factor*255), 0, 255). Keep the ALL_ZERO (no ocean probes) early exit, the ALL_ONE fast path (no contact anywhere in mask AND factor would be 1), and ALL_ONE_IF_UNIFORM.
+4. "complete" flag: neighbouring chunks that must be loaded now span ceil(scanDist/16) chunks in every direction (not just 1). Update the loop so partial data keeps the short PARTIAL_TTL.
+5. Cache bytes: 255 = 1.0. minFactor means most open-ocean columns near but not touching an island have factor ~0.45..1, never 0.
+6. Keep isOpenOcean(...) public and unchanged in signature (other code calls it), but change the constant MIN_OCEAN_DEPTH from 2 to 1 so a single water block at seaY-1 is enough. Do not use isOpenOcean inside computeChunkFactors anymore.
+7. Do not allocate per-column; allocate the mask/dist arrays once per chunk computation only (that is OK, it is cached for 15 seconds).
+Run ./gradlew compileJava --no-daemon and ./gradlew test --no-daemon. Report.
+```
+
+### M1.3 – Consistência com os mixins de culling e com o renderer
+
+```text
+Task M1.3: Verify and adapt consumers of the wave factor so the new rule has no visual seams.
+
+Read: OceanEnvironment.isOpenOceanWaterSurface (threshold factor > 0.05f), mixin/client/VanillaFluidRenderMixin.java, SodiumFluidRenderMixin.java, client/OceanRenderer.java (search for "0.05f", "factor", "water", "vertLight"), PROMPTS_FIX_SHORELINE_BLACK_WATER.md (shoreline black water fixes: do not undo them).
+
+Goal: with the new rule, columns touching an island have factor 0 (vanilla flat water, UP face NOT culled) and everything beyond ~3.5 blocks has factor >= ~0.1 (UP face culled, dynamic mesh). Make sure:
+1. isOpenOceanWaterSurface still returns false for contact columns and true for the first non-contact columns. If the 0.05 threshold causes a 1-block gap or overlap between vanilla water and the dynamic mesh, adjust only that threshold constant (keep the same value in OceanRenderer, VanillaFluidRenderMixin and SodiumFluidRenderMixin; grep for "0.05f").
+2. Wave height at factor 0 columns equals the vanilla resting height (DEFAULT_SEA_LEVEL - 1 + 8/9) exactly, as before.
+3. Do NOT change wave formulas.
+Only edit what is needed. Run ./gradlew compileJava --no-daemon. Report which lines you changed and why (or "no change needed" with evidence).
+```
+
+### M1.4 – Comandos para ajustar e checklist manual
+
+```text
+Task M1.4: Expose the new shoreline parameters in the existing /sableseas wave commands.
+
+Read: src/main/java/com/toin/piratesableseas/command/WaveCommands.java. Find the existing command that calls OceanEnvironment.setShorelineRadius (grep "shoreline").
+Do: following EXACTLY the same style (argument types, permission level, feedback messages), add sub-commands under the same parent: "shore flat <double>", "shore blend <double>", "shore min <double>", "shore falloff <double>" that call the matching OceanEnvironment setters (flatRadius, blendWidth, minFactor, falloffRadius) and print the new value. Add a "shore status" sub-command that prints all four current values. Keep the old command working.
+Also add a short test in src/test/java/com/toin/piratesableseas/ocean/OceanSpectrumAndCommandsTest.java ONLY if that file already tests command registration; otherwise skip tests.
+Run ./gradlew compileJava --no-daemon. Report.
+Finally, write the following manual QA checklist into docs/notes/M1_manual_qa.md: (1) stand on a beach: only the water block touching sand is flat; (2) 6 blocks away waves are ~50-60% height; (3) 30+ blocks away full height; (4) a 1x1 dock pillar flattens only the 8 blocks around it; (5) a sand bar at depth 1 in open ocean does NOT flatten the water; (6) rivers/lakes remain flat; (7) no black/dark water at the transition.
+```
+
+---
+
+# M2 – Opções de qualidade gráfica (distância até baixa qualidade, etc.)
+
+**Objetivo:** configuração (arquivo TOML + tela de configuração do NeoForge) com presets LOW/MEDIUM/HIGH/ULTRA/CUSTOM controlando: raio do anel 0 (alta qualidade), raio do anel 1 (média), distância máxima do anel 2 (baixa), distância da espuma texturizada e quantidade de oitavas de onda no anel distante.
+
+### M2.1 – Classe de configuração (ModConfigSpec)
+
+```text
+Task M2.1: Create the mod's client config with graphics quality options. No renderer changes yet.
+
+Read: SableSeasMod.java (constructor takes IEventBus), client/SableSeasClient.java, ocean/FoamSettings.java (existing settings style).
+Do:
+1. Create src/main/java/com/toin/piratesableseas/client/GraphicsPreset.java: enum GraphicsPreset { LOW, MEDIUM, HIGH, ULTRA, CUSTOM } where each non-custom preset exposes public final int fields: nearRadius, midRadius, farDistance, foamDistance, farOctaves. Values:
+   LOW:    nearRadius 8,  midRadius 24,  farDistance 128, foamDistance 24,  farOctaves 3
+   MEDIUM: nearRadius 16, midRadius 48,  farDistance 256, foamDistance 64,  farOctaves 4
+   HIGH:   nearRadius 24, midRadius 64,  farDistance 384, foamDistance 128, farOctaves 6   (this equals today's look)
+   ULTRA:  nearRadius 32, midRadius 96,  farDistance 512, foamDistance 256, farOctaves 8
+   CUSTOM uses the user's raw values (give it the HIGH values as placeholders).
+2. Create src/main/java/com/toin/piratesableseas/SableSeasConfig.java using net.neoforged.neoforge.common.ModConfigSpec (CLIENT type). Fields: EnumValue<GraphicsPreset> preset (default HIGH); IntValue nearRadius (8..48), midRadius (nearRadius..128), farDistance (64..512), foamDistance (0..512), farOctaves (1..16), BooleanValue texturedFoam (default true). Comments describing each. Expose `public static final ModConfigSpec CLIENT_SPEC` and a static helper class `SableSeasConfig.Resolved` with static methods nearRadius(), midRadius(), farDistance(), foamDistance(), farOctaves() that return the preset values unless preset == CUSTOM (then the raw config values), always clamped so nearRadius < midRadius < farDistance.
+3. Register it: change the SableSeasMod constructor to also accept `ModContainer modContainer` (net.neoforged.fml.ModContainer) and call modContainer.registerConfig(ModConfig.Type.CLIENT, SableSeasConfig.CLIENT_SPEC). Only register when FMLEnvironment.dist == Dist.CLIENT is NOT required (client config is fine on both), keep the rest identical.
+4. Add a pure unit test src/test/java/com/toin/piratesableseas/client/GraphicsPresetTest.java: for all presets, nearRadius < midRadius < farDistance.
+Do not touch OceanRenderer. Run ./gradlew compileJava test --no-daemon. Report.
+```
+
+### M2.2 – Renderer: tornar anel 0 configurável
+
+```text
+Task M2.2: Make Ring 0 radius of OceanRenderer runtime-configurable.
+
+File: src/main/java/com/toin/piratesableseas/client/OceanRenderer.java (read lines 1-330 and every usage of RADIUS_0, STEP_0, STEPS_0, COUNT_0_1D, TOTAL_VERT_0).
+Do:
+1. Keep STEP_0 = 1 constant. Add MAX_RADIUS_0 = 48 and size the pre-allocated Ring 0 arrays (vertY0, foamVal0, factorVal0, vertLight0, vertR0..vertA0, isWaterCol0) for MAX_RADIUS_0 (TOTAL_VERT_0_MAX = (2*48+1)^2).
+2. Replace the uses of the compile-time RADIUS_0/STEPS_0/COUNT_0_1D/TOTAL_VERT_0 inside the render method with local ints computed ONCE per frame at the start: radius0 = SableSeasConfig.Resolved.nearRadius() (rounded down to a multiple of 4 so it stays aligned with the 16-block snapping and with Ring 1 step 4), steps0, count0 = steps0 + 1. Index arrays with count0 (so the flat index math must use count0, not the max).
+3. Make sure the hole that Ring 1 leaves for Ring 0 and the C0 border interpolation (search for "border", "C0", "interp") use radius0 instead of the constant.
+4. No allocations in loops, no change to wave math.
+Run ./gradlew compileJava --no-daemon. Report the list of places changed. If any place is ambiguous (ring seams), describe it instead of guessing.
+```
+
+### M2.3 – Renderer: anéis 1 e 2 configuráveis
+
+```text
+Task M2.3: Make Ring 1 radius and Ring 2 max distance of OceanRenderer runtime-configurable, and use farOctaves.
+
+File: src/main/java/com/toin/piratesableseas/client/OceanRenderer.java (M2.2 already made Ring 0 dynamic; follow the same pattern).
+Do:
+1. Ring 1: keep STEP_1 = 4. Add MAX_RADIUS_1 = 128 and size vertY1/factorVal1/vertLight1/isWaterCol1 for it. Use per-frame locals radius1 = SableSeasConfig.Resolved.midRadius() rounded to a multiple of 16 and >= radius0 + 16, steps1/count1 computed from it. The hole left for Ring 0 and the seam with Ring 2 must use radius0/radius1.
+2. Ring 2: keep step 16 and MAX_STEPS_2 = 64. The effective radius is min(SableSeasConfig.Resolved.farDistance(), mc render distance in blocks, 512), rounded to a multiple of 16; compute steps2 from it (<= MAX_STEPS_2). The far fog taper must use this effective radius.
+3. Far octaves: find where Rings 1 and 2 evaluate the wave height (fast Gerstner path). If GerstnerOcean has a method that accepts an octave limit, use farOctaves for Ring 2 (and half way between for Ring 1). If it does not, add an overload `GerstnerOcean.getHeightFast(x, z, time, octaveLimit)` or the nearest-equivalent that only sums the FIRST octaveLimit octaves (the largest wavelengths), without changing the existing full method. Parity note: this only affects distant visual LOD, physics keeps using all octaves.
+4. No allocations in loops. Do not change wave math of the full evaluation.
+Run ./gradlew compileJava test --no-daemon. Report.
+```
+
+### M2.4 – Tela de configuração + recarga em tempo real
+
+```text
+Task M2.4: Add the in-game config screen and live reload.
+
+Read: client/SableSeasClient.java, SableSeasConfig.java.
+Do:
+1. In SableSeasClient.init (it receives the mod event bus) register `modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new)` (NeoForge 21.1: net.neoforged.neoforge.client.gui.IConfigScreenFactory and net.neoforged.neoforge.client.gui.ConfigurationScreen). If init() has no ModContainer, add a parameter and pass it from SableSeasMod (which already has it from M2.1).
+2. Add English entries in src/main/resources/assets/sableseas/lang/en_us.json (create the file if missing) for the config screen: "sableseas.configuration.title", and translation keys NeoForge uses for each config value ("sableseas.configuration.preset" etc. – the key pattern is "<modid>.configuration.<configPath>"). Check how the keys are formed by looking at the ConfigurationScreen sources in the NeoForge jar if needed; if you cannot verify them, add the lang keys you believe are right and mention it in Issues.
+3. Config changes must take effect immediately: because OceanRenderer reads SableSeasConfig.Resolved every frame (M2.2/M2.3) no extra event is needed. Just confirm there is no caching of radii in static fields; fix if there is.
+4. Add a client command /sableseas quality <low|medium|high|ultra> in WaveCommands (client-side if there is a client command registration; otherwise skip this step and say so) that sets the preset value and saves the spec.
+Run ./gradlew compileJava --no-daemon. Report.
+```
+
+---
+
+# M3 – Espuma visível mesmo com onda longe / baixa qualidade
+
+**Contexto:** hoje a espuma texturizada só existe no anel 0 e depende do `FoamField` (grade centrada na câmera, tamanho limitado). Precisamos de espuma analítica nos anéis 1 e 2 (crista da onda), com a mesma textura, que continue visível e sem moiré à distância.
+
+### M3.1 – 🔎 Investigação do pipeline de espuma
+
+```text
+Task M3.1 (INVESTIGATION ONLY, do not edit code): Map the foam pipeline and write docs/notes/M3_foam_findings.md.
+
+Read: client/OceanRenderer.java (everything that mentions foam/Foam/texturedFoam/foamConsumer/computeFoamVertexColor), client/OceanFoamRenderType.java, ocean/FoamField.java, ocean/FoamSettings.java, resources/assets/sableseas/shaders/core/ocean_foam.vsh/.fsh/.json.
+Answer in the notes file (max 60 lines, bullet points with file:line):
+1. Which ring(s) emit foam quads and where is the condition (line numbers)?
+2. What is the physical extent (in blocks) of the FoamField grid around the camera, and what does getFoam() return outside it?
+3. How is the per-vertex foam value computed (formula) in Ring 0, and is a Jacobian/crest term used? Where?
+4. Which vertex format/attributes does the foam RenderType use; does the fragment shader take any distance/fade uniform?
+5. What happens when an Iris shader pack is active (texturedFoam=false)? How does computeFoamVertexColor fake foam?
+6. List the exact functions you would extend to emit foam in Ring 1 and Ring 2 without allocations.
+```
+
+### M3.2 – Função analítica de espuma de crista
+
+```text
+Task M3.2: Add an analytic crest-foam function independent of FoamField, with tests.
+
+Read: docs/notes/M3_foam_findings.md, ocean/GerstnerOcean.java (find the Jacobian / displacement derivative code used for foam or normals), ocean/FoamField.java (how crest foam is computed in update()).
+Do:
+1. In GerstnerOcean add `public static float getCrestFoam(double x, double z, double time, int octaveLimit)` that returns 0..1: use the horizontal-displacement Jacobian determinant J of the Gerstner sum over the first octaveLimit octaves (same formula FoamField already uses; reuse a shared private helper instead of duplicating if possible). foam = smoothstep(jMax, jMin, J) with jMin/jMax chosen so that foam is 0 on calm sea and 1 on sharp crests; multiply by the existing weather/steepness scaling used by FoamField so storms produce more foam. Do not allocate objects (return float, no WaveVec3).
+2. Add a unit test in src/test/java/com/toin/piratesableseas/ocean/FoamAndWakeTest.java (extend, keep existing tests): crest foam is within [0,1] across a 64x64 sample grid; it is > 0 for at least some points with heightScale 3.0 (storm); it is 0 everywhere when heightScale = 0.0.
+Run ./gradlew test --no-daemon. Report.
+```
+
+### M3.3 – Espuma nos anéis 1 e 2
+
+```text
+Task M3.3: Emit textured foam quads for Ring 1 and Ring 2 (distant waves) in OceanRenderer.
+
+Read: docs/notes/M3_foam_findings.md and OceanRenderer.java (Ring 0 foam pass for the exact quad emission pattern, renderQuadTop, foam UV scale FOAM_UV_SCALE, FOAM_Y_OFFSET).
+Do:
+1. Add pre-allocated float arrays foamVal1 and foamVal2 sized like vertY1/vertY2 (max sizes).
+2. In the Ring 1 and Ring 2 sampling passes compute foamVal = GerstnerOcean.getCrestFoam(wx, wz, time, octaves) * factor. Ring 1 may additionally blend FOAM_FIELD.getFoam(wx,wz) when the position is inside the FoamField extent (see findings) using max(). Use the same octave limit as the height evaluation of that ring (SableSeasConfig.Resolved.farOctaves()).
+3. Emit foam quads for these rings using the SAME foamConsumer and the same renderQuad* helper as Ring 0, only for quads whose 4 corner foam values are not all < 0.05 (skip empty quads). Respect SableSeasConfig.Resolved.foamDistance(): do not emit foam quads whose centre is farther than that distance from the camera, and fade the vertex alpha linearly to 0 over the last 25% of that distance so there is no pop.
+4. Quads of Ring 1 and 2 are bigger (4m and 16m): scale the foam UVs so that the texel density in world space stays the same as Ring 0 (FOAM_UV_SCALE is per world unit, so this should already hold; verify) and raise FOAM_Y_OFFSET proportionally with distance (offset = 0.02 + dist*0.0004) to avoid z-fighting.
+5. If an Iris shader pack is active (texturedFoam == false) keep the existing computeFoamVertexColor fallback and apply it to rings 1 and 2 using foamVal1/foamVal2.
+6. Do not change Ring 0 behaviour. No allocations in loops.
+Run ./gradlew compileJava --no-daemon. Report.
+```
+
+### M3.4 – Fade por distância no shader (sem moiré)
+
+```text
+Task M3.4: Reduce texture aliasing of foam at long distance in the foam shader.
+
+Read: resources/assets/sableseas/shaders/core/ocean_foam.fsh/.vsh/.json and client/OceanFoamRenderType.java.
+Do: in ocean_foam.fsh, derive the camera distance from the already-available view-space position (add a varying from the vertex shader if needed: `out float vDist = length(viewPos)`), then (a) sample the foam texture with a mip bias that grows with distance: textureLod-equivalent via `texture(Sampler0, uv, bias)` with bias = clamp(dist / 64.0, 0.0, 4.0) (the stochastic/tiling sampling code stays), and (b) lerp the sampled texture value toward its average brightness (use 0.6 as constant average) by smoothstep(80.0, 200.0, dist). Do not add new uniforms (JSON shader definitions need matching uniform entries; avoid that). Keep the shader compatible with the existing JSON.
+Run ./gradlew compileJava --no-daemon (shader compile errors only appear in game: re-read the GLSL carefully for syntax, `#version` consistency and varying names matching between .vsh and .fsh). Report.
+```
+
+---
+
+# M4 – Tilt do barco vanilla persistente ao sair da água
+
+**Objetivo:** ao se desconectar da água (voando por cima de uma crista), o barco **mantém o pitch/roll** que tinha, sem endireitar nem "alinhar com a trajetória", até encostar na água de novo; ao reencostar, o tilt faz transição suave (sem snap). Se o barco estiver em terra firme, aí sim volta ao reto suavemente.
+
+### M4.1 – Helper puro de tilt + testes
+
+```text
+Task M4.1: Create a pure helper for boat tilt holding/blending, with tests.
+
+Create src/main/java/com/toin/piratesableseas/ocean/BoatTiltMath.java (final class, static methods only, no Minecraft imports):
+ - `static float holdTilt(float current)`  -> returns current unchanged (documented intent: no decay while airborne over ocean).
+ - `static float decayToLevel(float current, float rate)` -> current * (1 - rate) clamped so that |result| < 0.01 returns 0.
+ - `static float blendToTarget(float held, float target, int ticksSinceContact, int blendTicks)` -> smoothstep blend from held to target: t = clamp(ticksSinceContact / (float) blendTicks, 0, 1); s = t*t*(3-2*t); return held + (target - held) * s.
+ - `static float clampTilt(float deg, float maxDeg)`.
+Create src/test/java/com/toin/piratesableseas/ocean/BoatTiltMathTest.java (JUnit 5): holdTilt identity; decayToLevel reaches exactly 0 after a few hundred iterations with rate 0.1; blendToTarget returns held at tick 0 and target at tick >= blendTicks and is monotonic in between; clampTilt bounds.
+Run ./gradlew test --no-daemon. Report.
+```
+
+### M4.2 – Lógica no BoatWaveMixin (manter tilt no ar)
+
+```text
+Task M4.2: Make BoatWaveMixin keep the wave tilt while airborne instead of straightening/aligning it.
+
+Read: src/main/java/com/toin/piratesableseas/mixin/BoatWaveMixin.java (focus on the fields sableSeas$wavePitch/waveRoll/isAirborne and the tick logic around lines 260-560: search for "isAirborne", "aerodynamically", "decay", "trajectory"), ocean/WaveBoatAccess.java, ocean/BoatTiltMath.java (M4.1).
+Current behaviour: when airborne the code decays roll and aligns pitch with the flight trajectory ("While airborne, aerodynamically decay roll and align pitch with flight trajectory").
+Do:
+1. Replace that airborne branch so pitch and roll are HELD (BoatTiltMath.holdTilt) for as long as the boat is airborne over an ocean-wave column (OceanEnvironment.getWaveFactor > 0.05 at the boat position). Keep prevWavePitch/prevWaveRoll updated every tick (set prev = current before changing) so client interpolation stays smooth.
+2. Add @Unique int sableSeas$ticksSinceContact (reset to 0 on the tick the boat re-enters water after being airborne; incremented otherwise) and @Unique boolean sableSeas$tiltHeld (true while airborne with a held tilt). Expose them through WaveBoatAccess with default-free abstract getters/setters following the existing naming (sableSeas$getTicksSinceContact, sableSeas$isTiltHeld, ...). The mixin class already implements WaveBoatAccess; add the implementations.
+3. On re-contact, do NOT snap: the physics target tilt computed in water must be reached through BoatTiltMath.blendToTarget(heldPitch, targetPitch, ticksSinceContact, 10) (same for roll) for the first 10 ticks. Store heldPitch/heldRoll at the moment of leaving the water.
+4. If the boat is on solid ground (onGround and not in water) or over a column with wave factor <= 0.05, decay the tilt to 0 with BoatTiltMath.decayToLevel(value, 0.12f) per tick, and set tiltHeld=false.
+5. Keep server/client symmetry: the logic must run on both sides exactly as the existing tilt computation does (look at how the existing code guards with level().isClientSide()).
+Run ./gradlew compileJava test --no-daemon (existing BoatWavePhysicsTest must still pass). Report.
+```
+
+### M4.3 – Render do tilt mantido
+
+```text
+Task M4.3: Make BoatRenderMixin render the held tilt while the boat is out of the water.
+
+Read: src/main/java/com/toin/piratesableseas/mixin/client/BoatRenderMixin.java (lines 40-150). It currently applies pitch/roll only if waveBoat.sableSeas$isInOceanWaves(), and when airborne it lerps prev/current values; when not airborne it also blends toward targetPitch/targetRoll with factor 0.85.
+Do:
+1. Apply the tilt when `isInOceanWaves() || sableSeas$isTiltHeld()` (all three places in the file that gate on isInOceanWaves for rotation; do NOT change the ones that gate sinking/bobbing Y offsets unless the boat would visibly snap in Y: in that case keep the last wave Y offset while tilt is held).
+2. While airborne/tiltHeld use ONLY Mth.lerp(partialTicks, prev, current) of the mixin's stored tilt (no target blending), so the visual equals the physics tilt.
+3. Do not touch rider rendering (BoatRiderRenderMixin) except if it duplicates the same gate – then apply the same condition there.
+Run ./gradlew compileJava --no-daemon. Report. Then write docs/notes/M4_manual_qa.md with: launch off a wave crest and watch the tilt stay frozen mid-air; land on water and see a 0.5s smooth blend; beach the boat on sand and see it settle flat in ~1s; boat in a river stays flat.
+```
+
+---
+
+# M5 – Correntes marítimas
+
+**Objetivo:** campo de correntes determinístico (sem rede por tick), que empurra barcos vanilla, jogadores na água e navios Sable. Baseado em ruído de baixa frequência + semente do oceano; some perto de ilhas (fator de onda) e é configurável.
+
+### M5.1 – Campo de corrente puro + testes
+
+```text
+Task M5.1: Create the deterministic current field with unit tests (pure math, no Minecraft imports).
+
+Read: ocean/OceanNoise.java (public API), ocean/GerstnerOcean.java (how seed and world time are obtained: getConfig().seed(), getCurrentWorldTime()).
+Create src/main/java/com/toin/piratesableseas/ocean/OceanCurrents.java:
+ - public record Current(double vx, double vz) with `double speed()`.
+ - private static volatile fields: enabled=true, strength=0.06 (blocks/tick at full strength, = 1.2 b/s), scale=600.0 (metres per noise feature), timeScale=1/6000.0 (slow drift).
+ - public static getters/setters with clamps (strength 0..0.3, scale 100..4000, timeScale 0..1/600).
+ - `public static Current sample(long seed, double x, double z, double timeTicks)`: build a 2D vector field from two decorrelated low-frequency noise samples (OceanNoise) -> angle = noiseA * 2*PI, magnitude = 0.35 + 0.65*abs(noiseB) (range 0.35..1) ; result = (cos(angle), sin(angle)) * magnitude * strength; return (0,0) when disabled. Divergence-free is NOT required. The result must be deterministic and continuous in x, z and time.
+ - `public static Current sampleWithShore(long seed, double x, double z, double timeTicks, float waveFactor)`: sample(...) multiplied by smoothstep(0, 0.5, waveFactor) so current dies next to land.
+Create src/test/java/com/toin/piratesableseas/ocean/OceanCurrentsTest.java: deterministic for same inputs; speed <= strength + 1e-9 everywhere on a 100x100 grid; continuity (|sample(x)-sample(x+0.5)| < 0.2*strength); returns zero when disabled; waveFactor 0 gives zero.
+Run ./gradlew test --no-daemon. Report.
+```
+
+### M5.2 – Sincronização de config (servidor → clientes)
+
+```text
+Task M5.2: Sync the current settings from server to clients, so client prediction matches the server.
+
+Read: network/FoamConfigSyncPayload.java (copy its structure), SableSeasMod.registerPayloads and onPlayerLoggedIn, command/WaveCommands.java (how FoamConfigSyncPayload is broadcast after a command change).
+Do:
+1. Create network/CurrentConfigSyncPayload.java mirroring FoamConfigSyncPayload with fields: boolean enabled, double strength, double scale, double timeScale. Its handle() applies OceanCurrents setters on the client main thread (copy how FoamConfigSyncPayload handles threading).
+2. Register it in SableSeasMod.registerPayloads (playToClient) and send it in onPlayerLoggedIn next to the other two payloads.
+3. Add commands in WaveCommands: "/sableseas current on|off", "current strength <double>", "current scale <double>", "current status" (prints the sampled vector at the executor position using OceanCurrents.sampleWithShore). After each change broadcast the payload to all players exactly like the foam command does.
+Run ./gradlew compileJava --no-daemon. Report.
+```
+
+### M5.3 – Barcos vanilla
+
+```text
+Task M5.3: Apply the current to vanilla boats.
+
+Read: mixin/BoatWaveMixin.java (find where horizontal motion / deltaMovement is updated while the status is IN_WATER and the boat is in ocean waves; see injectWaveBoatStatus and the tick injection).
+Do: when the boat is in ocean waves (sableSeas$isInOceanWaves() and not airborne), compute `OceanCurrents.sampleWithShore(seed, x, z, level.getGameTime(), OceanEnvironment.getWaveFactor(level, x, z))` once per tick and add to deltaMovement: dv = (current - horizontalVelocity) * 0.04 (a gentle pull toward the water velocity; per-tick), but only the horizontal components. Scale dv by the submerged fraction if the mixin already computes one (otherwise by 1). Do not apply when a player-controlled input is stronger than the current (it will naturally be, since the pull is gentle). Must run identically on client and server (same guards as existing code). Add no new fields unless needed.
+Run ./gradlew compileJava test --no-daemon. Report.
+```
+
+### M5.4 – Jogador
+
+```text
+Task M5.4: Apply the current to players/living entities swimming in ocean water.
+
+Read: mixin/PlayerWaveMixin.java (injectWaveHydrodynamics at travel HEAD) and mixin/EntityWaveMixin.java (isInsideOceanWaterColumn).
+Do: inside the existing travel injection, after the code decides the entity is in ocean water (use the same condition the file already uses for "in ocean water", do not add a new one), add the current: entity.setDeltaMovement(dm.add(cx * k, 0, cz * k)) where (cx,cz) = OceanCurrents.sampleWithShore(...) and k = 0.15 for entities with isSwimming()/in water, 0.08 for entities merely standing in waves; never apply for creative-flying players, spectators, or when entity is passenger of a boat (getVehicle() != null). Must be identical on client and server for prediction.
+Run ./gradlew compileJava --no-daemon. Report.
+```
+
+### M5.5 – Navios Sable (sublevels)
+
+```text
+Task M5.5: Apply the current to Sable ship sublevels through the hydrodynamics solver.
+
+Read: compat/aeronautics/AeronauticsHydrodynamicsHandler.java (computeHydrodynamics and the drag computation: look for velocity used in drag/damping) and compat/aeronautics/SableSubLevelHandler.java (simulateSubLevelHydrodynamics, around lines 581-970: where the point velocity is computed and passed in).
+Goal: drag must act on the velocity RELATIVE to the moving water, so a hull in a current is dragged along with it.
+Do: in the place where the point/body velocity is passed to the drag computation, subtract the current vector (cx, cz, 0 for y) sampled at the hull point (OceanCurrents.sampleWithShore, converted blocks/tick to the unit that velocity uses there: inspect the code: if velocity is in blocks/second multiply by 20). Apply only for hull points that are submerged (the existing code has a submersion/depth value). Do not alter buoyancy. Add a unit test in src/test/java/com/toin/piratesableseas/compat/aeronautics/AeronauticsHydrodynamicsHandlerTest.java: a body at rest in a current of 1 m/s receives a net force along the current direction; with current = 0 behaviour is unchanged (existing tests still pass).
+Run ./gradlew test --no-daemon. Report.
+```
+
+### M5.6 – Feedback visual (opcional, simples)
+
+```text
+Task M5.6: Add subtle visual feedback for currents: surface foam streaks drifting with the current.
+
+Read: ocean/FoamField.java (advectAndMix and FoamSettings drift fields) and client/OceanRenderer.java (where FOAM_FIELD.update is called).
+Do: make the FoamField advection drift include the local current vector: in advectAndMix add OceanCurrents.sample(...) at the grid centre to the existing drift velocity (convert blocks/tick to the grid's dt units). Keep it a single global vector for the whole grid (no per-cell sampling). Respect OceanCurrents.enabled. No other visual changes.
+Run ./gradlew compileJava test --no-daemon (FoamAndWakeTest must still pass). Report.
+```
+
+---
+
+# M6 – Âncoras + corda de aço
+
+**Objetivo:** bloco de âncora no navio (sublevel Sable) ligado a uma **corda de aço** (variação da corda do Create Aeronautics). Clique direito/redstone **solta** a âncora: ela desce até tocar o chão (mundo) e, travada, **segura o navio** (tração elástica + amortecimento horizontal). Clique/redstone de novo **recolhe**.
+
+> [!WARNING]
+> Eu não consegui confirmar no código atual como o Aeronautics expõe a corda (classes/blocos). Por isso a primeira subtarefa é uma **investigação nos jars**. Se o Aeronautics não oferecer API reutilizável, o prompt M6.2 manda criar uma corda própria visualmente parecida.
+
+### M6.1 – Infraestrutura de registro (primeiros blocos/itens do mod)
+
+```text
+Task M6.1: Create the registry infrastructure (the mod registers nothing yet).
+
+Read: SableSeasMod.java, src/main/resources/META-INF/neoforge.mods.toml.
+Do:
+1. Create package com.toin.piratesableseas.registry with: ModBlocks (DeferredRegister.Blocks), ModItems (DeferredRegister.Items), ModBlockEntities (DeferredRegister<BlockEntityType<?>>), ModCreativeTabs (DeferredRegister<CreativeModeTab>) each with `public static void register(IEventBus bus)`. Use net.neoforged.neoforge.registries.DeferredRegister; mod id = SableSeasMod.MOD_ID.
+2. Add one placeholder creative tab "sableseas_tab" with title key "itemGroup.sableseas" and icon = Items.ANCHOR_PLACEHOLDER? -> use Items.IRON_CHAIN? NO: use `Items.HEART_OF_THE_SEA` as icon for now. Items add themselves to the tab through the `displayItems` lambda reading a static `List<Supplier<? extends ItemLike>> TAB_ITEMS` in ModItems.
+3. Call the four register() methods in the SableSeasMod constructor (modEventBus).
+4. Create src/main/resources/assets/sableseas/lang/en_us.json with {"itemGroup.sableseas": "Sable Seas"} if it does not exist; if it exists add only the key.
+Do not add real blocks yet. Run ./gradlew compileJava --no-daemon. Report.
+```
+
+### M6.0 – 🔎 Investigação da corda do Aeronautics
+
+```text
+Task M6.0 (INVESTIGATION ONLY, no code edits). Write docs/notes/M6_rope_research.md (max 80 lines).
+
+Inspect the jars in run/mods: create-aeronautics-bundled-1.21.1-1.3.2.jar, sable-neoforge-1.21.1-2.0.5.jar, sable-companion-common-1.21.1-1.6.0.jar. Use PowerShell: `& "C:\Program Files\Eclipse Adoptium\jdk-21.0.12.101-hotspot\bin\jar.exe" tf <jar> | Select-String -Pattern "rope|Rope|winch|Winch|constraint|Constraint"` and `javap -cp <jar> -public <class>` to list public members.
+Report:
+1. Class names (fully qualified) of rope-related blocks, items, block entities, renderers and registries, and the registry ids (look in assets/*/blockstates, items, lang files inside the jar: `jar xf` the lang en_us.json into a temp folder under build/tmp, do not commit it).
+2. Whether there is a public API/class to create a rope/constraint between a sublevel and a world point (Sable rope/constraint classes).
+3. How Sable exposes a sublevel pose (position, orientation) both server and client and a sublevel's unique id; the exact class/method names (compare with the reflection code in SableSubLevelHandler.getPose/getRigidBodyHandle).
+4. Whether the jars contain textures for ropes we can reference from our own models (path inside the jar) – we may not copy them, only reference by ResourceLocation.
+5. A clear recommendation: (A) subclass/reuse Aeronautics rope classes, or (B) build our own steel-rope item/renderer. Justify in 3 lines.
+```
+
+### M6.2 – Item "Steel Rope"
+
+```text
+Task M6.2: Add the Steel Rope item.
+
+Read: docs/notes/M6_rope_research.md (follow its recommendation A or B), registry/ModItems.java.
+Do:
+1. Register item `steel_rope` (stack size 16) in ModItems and add it to the creative tab list.
+2. Model: src/main/resources/assets/sableseas/models/item/steel_rope.json (parent "item/generated", texture "sableseas:item/steel_rope"). Create a simple 16x16 placeholder texture src/main/resources/assets/sableseas/textures/item/steel_rope.png (a grey diagonal rope; generate with a tiny PowerShell/System.Drawing script or any minimal valid PNG).
+3. Shaped recipe src/main/resources/data/sableseas/recipe/steel_rope.json: 3 iron ingots in a column + 1 string on each side? Use pattern ["I","S","I"] with I = minecraft:iron_ingot, S = minecraft:string, result 2x sableseas:steel_rope. (NeoForge 1.21.1 uses the folder name "recipe" singular.)
+4. Lang key item.sableseas.steel_rope = "Steel Rope".
+If recommendation A is chosen, also make the item behave as a longer/stronger variant by exposing constants MAX_LENGTH = 48 and BREAK_FORCE = very high in a class SteelRopeStats (pure constants).
+Run ./gradlew compileJava --no-daemon. Report.
+```
+
+### M6.3 – Matemática pura da âncora/tether + testes
+
+```text
+Task M6.3: Create the pure math for the anchor tether and test it.
+
+Create src/main/java/com/toin/piratesableseas/anchor/AnchorTetherMath.java (no Minecraft imports; use plain doubles or org.joml Vector3d which is already on the classpath via Sable usage, prefer plain doubles).
+Static methods:
+ - `static double[] tetherForce(double ax, double ay, double az, double px, double py, double pz, double vx, double vy, double vz, double ropeLength, double stiffness, double damping)`: anchor point A, ship attach point P, ship point velocity V. If |P-A| <= ropeLength return {0,0,0} (slack rope). Else stretch = |P-A| - ropeLength; direction d = (A-P)/|A-P|; force = d*stretch*stiffness - damping * (V·(-d) clamped >=0) * d_toward... Implement as: spring along d, plus damping only on the velocity component moving AWAY from the anchor (v_away = V·(-d), if v_away>0 force += d * (-?)...). Document the formula in Javadoc; result must pull the ship toward A and oppose outward velocity, never push it away.
+ - `static double[] horizontalDrag(double vx, double vz, double coefficient)` -> returns {-vx*coefficient, -vz*coefficient} (anchor "brake" when grounded).
+ - `static double nextRopeLength(double current, double max, double speed, boolean lowering)` -> clamps to [0,max].
+Create src/test/java/com/toin/piratesableseas/anchor/AnchorTetherMathTest.java: slack rope gives zero force; taut rope gives force pointing toward the anchor; outward velocity increases the force magnitude, inward velocity does not reduce it below the pure spring; horizontalDrag opposes velocity; nextRopeLength clamps.
+Run ./gradlew test --no-daemon. Report.
+```
+
+### M6.4 – Bloco âncora + BlockEntity (estado, sem física)
+
+```text
+Task M6.4: Add the Anchor block and block entity with state only (no physics, no rendering yet).
+
+Read: registry/ModBlocks.java, ModItems.java, ModBlockEntities.java (M6.1), anchor/AnchorTetherMath.java (M6.3).
+Do:
+1. Block `anchor` (class anchor/AnchorBlock extends BaseEntityBlock, hardness 4, requires tool, sound METAL, properties via BlockBehaviour.Properties.of()). Implement codec(), getRenderShape -> MODEL (renderer comes later), newBlockEntity.
+2. BlockEntity anchor/AnchorBlockEntity with fields: enum State {RAISED, LOWERING, GROUNDED, RAISING}, double ropeLength (current), double maxRopeLength = 32, double headWorldX/Y/Z (only valid when GROUNDED), boolean powered. Save/load with saveAdditional/loadAdditional (1.21.1 signatures take HolderLookup.Provider) and sync to clients with getUpdateTag/getUpdatePacket (ClientboundBlockEntityDataPacket.create(this)).
+3. Interaction: AnchorBlock.useWithoutItem (server side): toggle: RAISED/RAISING -> LOWERING, LOWERING/GROUNDED -> RAISING; send a chat actionbar message "Anchor lowering"/"Anchor raising". neighborChanged: on redstone rising edge do the same toggle.
+4. A static ticker (BlockEntityTicker server side only) that: when LOWERING: ropeLength = AnchorTetherMath.nextRopeLength(ropeLength, max, 0.25, true); when RAISING: decrease to 0 then state RAISED. NO ground detection yet. setChanged + sendBlockUpdated when state changes.
+5. Register block, BlockItem (add to creative tab), BlockEntityType. Add blockstates/anchor.json, models/block/anchor.json (use a simple cube_all with a placeholder texture textures/block/anchor.png you generate), models/item/anchor.json (parent block), loot table data/sableseas/loot_table/blocks/anchor.json (drops itself), lang "block.sableseas.anchor" = "Anchor", recipe data/sableseas/recipe/anchor.json (shaped: 5 iron ingots in a V + 1 sableseas:steel_rope on top centre, result 1 anchor).
+Run ./gradlew compileJava --no-daemon. Report.
+```
+
+### M6.5 – Detecção de chão (mundo) com Sable
+
+```text
+Task M6.5: Make the anchor detect the ground in WORLD space even when the block sits on a moving sublevel.
+
+Read: docs/notes/M6_rope_research.md (pose access), compat/aeronautics/SableSubLevelHandler.java (getPose, getPositionFromPose, getOrientationFromPose, transformVector, how it finds the sublevel containing a block position: grep "getContaining").
+Do:
+1. In SableSubLevelHandler add PUBLIC static helpers (reflection style of the file): `Vector3d localToWorld(Level level, Vec3 localPos)` and `Vector3d worldToLocal(Level level, Vec3 worldPos, BlockPos referenceLocalBlock)` and `Quaterniond getOrientationFor(Level level, BlockPos localBlock)` (return null when the block is not in a sublevel; then the block position is already world space: callers must handle null by using the position as is). Use the existing private helpers; do not duplicate reflection code.
+2. In AnchorBlockEntity ticker (server): compute world start S = localToWorld(block centre). The anchor head falls straight DOWN in WORLD space (0,-1,0). While LOWERING each tick: headY = S.y - ropeLength; check the block at (S.x, headY - 0.5, S.z) with level.getBlockState: if it is solid (blocksMotion) OR below the min build height, OR is a water/lava fluid block whose block below is solid, then state = GROUNDED and store head world X/Y/Z (X,Z = S.x,S.z at the moment of grounding; Y = ground top). Also stop at maxRopeLength: state = GROUNDED with the head hanging free is NOT allowed; instead set state RAISING and send the player an actionbar "Anchor cannot reach the seabed".
+3. When RAISING the head world position is irrelevant. When block removed or sublevel destroyed nothing else is needed.
+Run ./gradlew compileJava --no-daemon. Report.
+```
+
+### M6.6 – Força de tração no navio
+
+```text
+Task M6.6: Apply the tether force to the ship when the anchor is GROUNDED.
+
+Read: SableSubLevelHandler.applyImpulseToPhysicsHandle (private; lines ~1063-1100), getRigidBodyHandle, getVelocities, getMass; anchor/AnchorBlockEntity.java; anchor/AnchorTetherMath.java.
+Do:
+1. Make a PUBLIC wrapper in SableSubLevelHandler: `public static void applyForceAtWorldPoint(ServerLevel level, BlockPos localBlock, double fx, double fy, double fz, double px, double py, double pz, double dt)` that finds the sublevel containing localBlock, its handle, and calls applyImpulseToPhysicsHandle with impulse = force*dt (reuse the existing method signature; read how other callers use it).
+2. In AnchorBlockEntity server ticker, when state == GROUNDED: P = world position of the block; V = point velocity of the ship at P (use getVelocities and v + omega x r if the file already has such code; otherwise use linear velocity only); F = AnchorTetherMath.tetherForce(head, P, V, ropeLength, stiffness = 4.0 * mass, damping = 1.5 * mass) ; add horizontal brake AnchorTetherMath.horizontalDrag(V.x, V.z, 0.6 * mass) only when the ship is within 1 block of the rope length. Call applyForceAtWorldPoint with dt = 1/20.
+3. Mass: use SableSubLevelHandler.getMass(subLevel) (make a small public accessor if needed). Cap |F| at 40 * mass per tick to avoid instability.
+4. If more than one anchor is grounded on the same ship, both apply (no special handling).
+Run ./gradlew compileJava test --no-daemon. Report.
+```
+
+### M6.7 – Render da corda e da âncora
+
+```text
+Task M6.7: Render the anchor head and the steel rope.
+
+Read: docs/notes/M6_rope_research.md, anchor/AnchorBlockEntity.java, an example of BlockEntityRenderer in the NeoForge jar is not needed: implement BlockEntityRenderer<AnchorBlockEntity>.
+Do:
+1. Create client/AnchorRenderer implements BlockEntityRenderer<AnchorBlockEntity>. Register it with EntityRenderersEvent.RegisterRenderers on the mod event bus inside SableSeasClient.init.
+2. The rope is a camera-facing or 2-crossed-quad ribbon (width 0.08 m) drawn from the block centre to the head. Head position (client): if state is GROUNDED use the stored head world position converted to the block's local space with SableSubLevelHandler.worldToLocal (null sublevel -> same space); otherwise head = block centre + (0, -ropeLength, 0) in WORLD down converted likewise. Use RenderType.entityCutout with a steel-rope texture (reuse textures/item/steel_rope.png for now) or RenderType.lines if the texture path is a problem. Light = LevelRenderer.getLightColor at the block.
+3. The head: draw a small iron-block-like cube (0.5 m) at the head using the existing block model of `minecraft:iron_block` through Minecraft.getInstance().getBlockRenderer().renderSingleBlock.
+4. getRenderBoundingBox: expand to include the head (so the renderer is not culled when the block itself is off screen) – override `getRenderBoundingBox(AnchorBlockEntity)` returning an AABB from block to head.
+Run ./gradlew compileJava --no-daemon. Report. Then add docs/notes/M6_manual_qa.md: place anchor on a Sable ship; right click lowers; head touches seabed; ship stops drifting with M5 currents on; right click again raises; save/reload world keeps GROUNDED state.
+```
+
+---
+
+# M7 – 🔴 Oclusão da água dentro do casco
+
+**Objetivo:** com o casco abaixo do nível do mar, **nem a malha do oceano, nem a física/efeitos de água** devem existir dentro do navio (mesmo oco). O jogador anda livremente por dentro sem nadar, sem tela azul e sem ver ondas.
+
+**Design adotado (para o modelo fraco seguir):**
+- Cada sublevel tem um **`HullInteriorMap`**: um bitset de células locais (x,y,z do bloco no espaço do sublevel) classificadas como **interior**.
+- Classificação por **leque de raios** por célula não-sólida: dispara raios axiais horizontais (±X, ±Z) e diagonais (4) até `maxRayLength` (32). Se **≥ 6 de 8** raios acertam sólido **e** existe sólido abaixo na mesma coluna (piso/quilha) → célula **interior**. Isso tolera buracos pequenos/portas e convés aberto sem exigir selamento perfeito (um buraco de 1 bloco ainda é "interior" – o alagamento do M8 cuida da entrada d'água).
+- Consulta mundo→local usa a pose do sublevel (reflection existente).
+- Visual: no `OceanRenderer`, **quads cujos 4 cantos + centro caem em células interiores são omitidos**; opcional (M7.8) refinamento no shader.
+- Física/efeitos: mixins consultam `HullInteriorQuery.isDryInterior(level, x, y, z)`.
+
+### M7.1 – Mapa de interior puro + testes
+
+```text
+Task M7.1: Create HullInteriorMap (pure Java, unit-tested). No Sable/Minecraft imports.
+
+Create src/main/java/com/toin/piratesableseas/hull/HullInteriorMap.java:
+ - `@FunctionalInterface public interface SolidQuery { boolean isSolid(int x, int y, int z); }` (nested).
+ - Constructor-less factory: `public static HullInteriorMap compute(SolidQuery solid, int minX, int minY, int minZ, int maxX, int maxY, int maxZ, int maxRayLength, int minRayHits)` building a BitSet over the box [min..max] (inclusive) where bit index = ((y-minY)*sizeZ + (z-minZ))*sizeX + (x-minX).
+ - For each NON-solid cell: count hits among 8 horizontal rays (dirs: +x,-x,+z,-z,+x+z,+x-z,-x+z,-x-z; step through integer cells, diagonal steps move both coordinates) that reach a solid cell within maxRayLength (stop when leaving the box: no hit). Cell is interior if hits >= minRayHits AND there is a solid cell somewhere below it in the same column inside the box. Default values used by callers: maxRayLength 32, minRayHits 6.
+ - Accessors: `boolean isInterior(int x, int y, int z)` (false outside the box), `int interiorCount()`, box getters, `long version` field set from a constructor argument `long version` (callers pass game time).
+ - Complexity note in Javadoc; computing must be O(cells * 8 * maxRayLength) worst-case; optimise by skipping columns that have no solid cell at all in the box.
+Create src/test/java/com/toin/piratesableseas/hull/HullInteriorMapTest.java with synthetic ships built from a boolean 3D array: (a) closed 9x4x5 hull with floor and walls and NO roof -> cells inside are interior, cells outside are not; (b) same hull with a 1-block hole in a wall -> inner cells still interior; (c) a hull without floor -> no interior; (d) a flat plank (no walls) -> no interior; (e) two separated rooms both interior.
+Run ./gradlew test --no-daemon. Report.
+```
+
+### M7.2 – Gerenciador por sublevel (cache + recomputação)
+
+```text
+Task M7.2: Create HullInteriorManager that owns a HullInteriorMap per sublevel and refreshes it when blocks change. Works on server AND client.
+
+Read: compat/aeronautics/SableSubLevelHandler.java: generateHullData (lines ~1493-1666: how it reads the sublevel's blocks, bounding box, caching by gameTime), CachedHullData, getAllSubLevels, isValidBoundingBox; docs/notes/M6_rope_research.md section 3 (sublevel unique id and pose).
+Do:
+1. Create hull/HullInteriorManager.java with `public static HullInteriorMap getOrCompute(Level level, Object subLevel, long gameTime)`; cache in a ConcurrentHashMap keyed by the sublevel's unique id (or System.identityHashCode if no id) with a recompute interval of 40 ticks (and immediately when the bounding box changed). Use the same SolidQuery source as generateHullData (the sublevel's plot blocks: BlockState.blocksMotion()). Run the compute on the calling thread only if the box has <= 20_000 cells; otherwise submit to a single daemon background thread and keep returning the previous map (or null) until ready.
+2. Remove entries for removed sublevels (use isRemoved(subLevel)) in a `cleanup(Level)` method called from SableSubLevelHandler.onServerLevelTick and onClientTick every 200 ticks.
+3. Memory: cap the cache at 64 maps (LRU eviction).
+4. Never throw: wrap in try/catch(Throwable) and return null on failure.
+Do not use it anywhere yet. Run ./gradlew compileJava --no-daemon. Report.
+```
+
+### M7.3 – API de consulta mundo → célula
+
+```text
+Task M7.3: Create the world-space query API and its pure math test.
+
+Read: hull/HullInteriorManager.java, hull/HullInteriorMap.java, SableSubLevelHandler public helpers added in M6.5 (localToWorld, worldToLocal, getOrientationFor) – if M6.5 was not done, add equivalent PUBLIC reflection helpers `worldToLocal(Object subLevel, double x, double y, double z)` into SableSubLevelHandler using getPose.
+Do:
+1. Create hull/HullInteriorQuery.java: `public static boolean isDryInterior(Level level, double x, double y, double z)`: (a) quick reject if no sublevels exist in level (cache a boolean per tick); (b) iterate sublevels whose world-space bounding sphere/AABB (from CachedHullData or pose position + radius) contains the point (use preallocated Vector3d via ThreadLocal, NO allocation per call); (c) convert point to the sublevel local space; (d) look up HullInteriorMap.isInterior(floor(lx), floor(ly), floor(lz)). Also `isDryInteriorAabb(Level, AABB)` returning true only if the entity's centre and eye points are both interior.
+2. Pure helper hull/HullTransformMath.java (no Minecraft imports): `static void worldToLocal(double px,py,pz, double ox,oy,oz, double qx,qy,qz,qw, double[] out)` inverse-rotating (p - o) by quaternion q. Unit test hull/HullTransformMathTest.java: identity pose; 90° yaw rotation; round trip with a known forward transform.
+3. Performance rule: the whole isDryInterior call must cost ~O(number of nearby sublevels) with zero allocations; add a comment on that.
+Run ./gradlew test --no-daemon. Report.
+```
+
+### M7.4 – Física: entidades dentro do casco não ficam na água
+
+```text
+Task M7.4: Entities inside a dry hull interior must not be in water physically.
+
+Read: mixin/EntityWaveMixin.java (injections: isInWater, isEyeInFluid, getFluidHeight, updateFluidHeightAndDoFluidPushing), mixin/PlayerWaveMixin.java (injectWaveHydrodynamics, travel), mixin/BoatWaveMixin.java (getStatus, checkInWater, isUnderwater injection).
+Important: the REAL water source blocks of the ocean physically exist in the world where the ship hull is, so vanilla fluid checks would say "in water" too. We must also override vanilla.
+Do:
+1. In each injection above that returns/sets a fluid state for an entity, add an EARLY RETURN at HEAD: if HullInteriorQuery.isDryInterior(level, x, feetY + 0.1, z) (use eye position for isEyeInFluid) then: isInWater -> false, isEyeInFluid(water) -> false, getFluidHeight(water) -> 0.0, updateFluidHeightAndDoFluidPushing(water) -> false (and set the entity's fluidHeight map entry for water to 0 if the mixin has access, mimic what vanilla does when not in fluid), PlayerWaveMixin travel: skip the hydrodynamics code, BoatWaveMixin: treat as not in ocean waves (boats are not inside hulls normally; only guard to avoid crashes).
+2. Only apply to FluidTags.WATER queries; lava untouched.
+3. Make the check cheap: do the interior query only if entity.level() has sublevels (HullInteriorQuery does the quick reject) and only on both sides identically.
+4. Also add `@Inject` into Entity#isInWaterOrBubble / isInWaterRainOrBubble ONLY if they do not already call isInWater() internally (check Minecraft 1.21.1 source behaviour by reasoning; if they call isInWater() skip).
+Run ./gradlew compileJava test --no-daemon. Report.
+```
+
+### M7.5 – Câmera, neblina e overlay azul
+
+```text
+Task M7.5: No underwater camera effects (fog tint, blue overlay, bobbing) while the camera is in a dry hull interior.
+
+Read: mixin/client/CameraWaveMixin.java, client/SableSeasClient.java (onComputeFogColor, onRenderFog), mixin/client/LevelWaveMixin.java.
+Do: in CameraWaveMixin and the two fog handlers, return early (leave the vanilla/default values untouched, i.e. treat the camera as NOT underwater) when HullInteriorQuery.isDryInterior(level, cam.x, cam.y, cam.z). Also, vanilla's underwater screen overlay uses player.isEyeInFluid(WATER), already handled by M7.4; verify by reading how ScreenEffectRenderer is hooked (if there is a mixin for the overlay in this project, add the check there too). Also check Camera#getFluidInCamera/FogType: if CameraWaveMixin overrides it, add the same guard.
+Run ./gradlew compileJava --no-daemon. Report.
+```
+
+### M7.6 – Visual: omitir malha do oceano dentro do casco
+
+```text
+Task M7.6: In OceanRenderer, skip ocean surface quads that lie inside a dry hull interior (CPU culling, conservative).
+
+Read: client/OceanRenderer.java: the quad emission loops of Ring 0 and Ring 1 (renderQuadTop / foam quad emission), and hull/HullInteriorQuery.java. Respect the project rules: NO allocations in vertex loops.
+Do:
+1. Add a pre-allocated boolean array interior0 (and interior1) sized like isWaterCol0/1 (max sizes). Per frame, BEFORE the quad loops, if HullInteriorQuery has any sublevel near the camera (add `HullInteriorQuery.hasNearbySubLevels(Level, camX, camZ, radius)` cached per tick), fill interior0[idx] for each vertex of Ring 0 (and Ring 1) = HullInteriorQuery.isDryInterior(level, wx, vertY, wz) where vertY is the vertex's water surface Y. Otherwise skip the whole step (fast path: zero cost when no ships).
+2. In the quad loops: omit the top quad (and its foam quad, and the bottom face) when ALL FOUR corner vertices have interior=true. Quads with some interior corners are still drawn (conservative so no gaps appear outside the hull).
+3. Ring 2 is never culled.
+4. Also skip foam injection into FoamField and wake/splash particles whose position is a dry interior: find where SableSubLevelHandler.spawnDropSplash/spawnBowSplash/spawnImpactEffects and FoamField.injectFoam are called for hull points and add `if (HullInteriorQuery.isDryInterior(level, x, y, z)) return;` at the top of the spawn functions.
+Run ./gradlew compileJava --no-daemon. Report.
+```
+
+### M7.7 – Vanilla/Sodium: faces de água reais dentro do casco
+
+```text
+Task M7.7: Make sure vanilla/Sodium water blocks do not show inside the hull either.
+
+Read: mixin/client/VanillaFluidRenderMixin.java, SodiumFluidRenderMixin.java and OceanEnvironment.isOpenOceanWaterSurface.
+Context: UP faces of ocean water at seaY-1 are already culled in open ocean. But inside a hull that is partially outside the "open ocean" classification (e.g. a hull in shallow/coastal water where factor is 0) vanilla flat water would render inside the ship.
+Do: in both mixins, additionally cull ALL faces of a water block whose centre is a dry hull interior (HullInteriorQuery.isDryInterior(level, x+0.5, y+0.5, z+0.5)). Careful: chunk meshing runs on worker threads; HullInteriorQuery must be thread-safe (it reads cached maps only; make sure it never calls into Minecraft main-thread-only state – if it does, add a thread-safe path using only the cached HullInteriorMap and pose snapshot stored in a volatile field updated each client tick). Mark clearly with comments.
+Additionally, chunk meshes are cached: when interior maps change or the ship moves, meshes are NOT rebuilt, so this step only helps for static hulls. Add a TODO comment documenting this limitation and do NOT attempt re-meshing.
+Run ./gradlew compileJava --no-daemon. Report; if thread-safety cannot be guaranteed, revert your changes and report why.
+```
+
+### M7.8 – (Opcional) Refinamento no shader
+
+```text
+Task M7.8 (OPTIONAL, only if CPU quad culling leaves visible jagged water edges inside hulls): Per-fragment discard in the ocean shaders.
+
+Read: client/OceanRenderer.java (RenderType setup), client/OceanFoamRenderType.java, shaders core/ocean_wave.* and ocean_foam.* (.json uniform lists), client/IrisCompat.java.
+Do:
+1. Choose the simplest approach: pass ONE uniform array of up to 4 oriented boxes (center vec3, inverse-rotation mat3, half-extents vec3) describing the nearest sublevels' hull BOUNDING boxes shrunk by 0.5 block, plus `HullCount`. Declare them in both .json files (type float, count) – look at how existing uniforms are declared there.
+2. In the fragment shaders: transform the fragment WORLD position (camera-relative + camera pos uniform; add what is missing) into each box local space; if inside the shrunk box AND below sea level + 2 -> `discard`.
+3. Set the uniforms from OceanRenderer each frame using the pre-allocated arrays (Shader.getUniform(...).set(...)).
+4. With an Iris shader pack active, this path is unavailable: keep relying on CPU culling.
+Because this uses a bounding box (not the real room shapes) the result is only correct for convex ships. State this limitation in a comment. Run ./gradlew compileJava --no-daemon. Report.
+```
+
+### M7.9 – Checklist manual M7
+
+```text
+Task M7.9: Write docs/notes/M7_manual_qa.md (no code). Contents, as a checkbox list: (1) Build a hollow wooden hull with a floor, walls and open deck on a Sable ship, float it: ocean surface does not appear inside; (2) walk inside while the keel is 3 blocks under the sea: no swimming, no blue overlay, no bubbles; (3) stand at the open deck edge: normal behaviour; (4) enter water outside the hull: swimming works; (5) hull with a 1-block hole is still "dry" visually (flooding comes in M8); (6) move the ship at speed and rotate it: culled quads follow without flicker; (7) a plain raft (no walls) shows normal water between planks; (8) 20 ships nearby do not drop FPS below 80% of baseline. List any failures as TODOs.
+```
+
+---
+
+# M8 – 🔴 Alagamento do casco + balde
+
+**Objetivo:** buraco no casco abaixo do nível do mar → a água **entra aos poucos** (camadas finas por célula, estilo Flowing Fluids, nunca um bloco cheio de uma vez), o peso extra faz o navio **afundar**. O jogador **retira a água com balde vazio** e **joga a água do balde longe com Shift + botão direito**.
+
+**Design adotado:**
+- `FloodGrid` por navio: `byte[]/float[]` por célula **interior** (mesmo box do `HullInteriorMap`), valor 0..1 de preenchimento. Gravidade = **eixo −Y local do navio** (simplificação: ignora inclinação; documentado).
+- **Aberturas**: célula interior vizinha (face a face) de célula **não-sólida e não-interior** (= exterior) cujo centro (em mundo) está **abaixo da superfície do mar** naquele ponto (altura Gerstner). Vazão `q = k * sqrt(head)` por abertura, limitada à capacidade; fluxo inverso se a água interna estiver mais alta que a externa (navio drena).
+- Simulação servidor a cada 2 ticks; **peso** = soma da água × massa por célula, aplicado como força para baixo no centro de massa; sincronização por **deltas** para clientes.
+- Render: quads finos (altura = nível da célula) no espaço do sublevel.
+
+### M8.1 – FloodGrid puro + testes
+
+```text
+Task M8.1: Create the pure flooding simulation (no Minecraft/Sable imports) with tests.
+
+Create src/main/java/com/toin/piratesableseas/flood/FloodGrid.java:
+ - Constructor `FloodGrid(HullInteriorMap interior)` (read-only reference to hull/HullInteriorMap from M7.1). Water storage: float[] level (0..1 per cell, same indexing as the map; expose `int index(x,y,z)`; public `float get(int x,int y,int z)`, `void set(...)`, `float totalVolume()` = sum of levels).
+ - `public interface InflowSource { double headAt(int x, int y, int z); }` : for an EXTERIOR non-solid neighbour cell returns the water head in blocks (>0 means that outside cell is under sea water by that many blocks, <=0 dry). Also `public interface SolidQuery` reuse HullInteriorMap.SolidQuery.
+ - `public boolean step(HullInteriorMap.SolidQuery solid, InflowSource sea, double dt, double k)`: one simulation step, returns true if any level changed by > 0.001:
+     1. For each interior cell with an exterior non-solid face neighbour with head h > 0 (opening): inflow = min(1 - level, k * sqrt(h) * dt). If the interior level (in blocks above the cell bottom) + cell Y exceeds the outside surface, outflow instead. Openings are only horizontal and vertical (6-neighbourhood).
+     2. Vertical settling: each cell with water and a non-solid interior cell below with free capacity moves water down: move = min(level, 1 - below.level, 0.5).
+     3. Horizontal equalisation: for each of the 4 horizontal interior non-solid neighbours of a cell whose level is higher by more than 0.02 and whose cell below is full or solid: move = (diff) * 0.25 (conserve mass; process in a deterministic order, use a second buffer to avoid order bias).
+   Conservation: aside from openings, total volume must be conserved within 1e-4.
+ - `float[] snapshot()` / `void load(float[] data)` for persistence.
+Tests src/test/java/com/toin/piratesableseas/flood/FloodGridTest.java using the synthetic hull of M7.1 tests: (a) sealed hull with no openings, no water ever appears; (b) 1-block hole under sea (head 2.0): after N steps the total volume grows monotonic and slowly (< 0.5 cell/s at dt=0.1,k=0.3) and the lowest cells fill first; (c) water spreads horizontally across the floor, not stacked in one column; (d) conservation with openings disabled (pre-fill then step); (e) with sea head <= 0 at the hole, water drains out.
+Run ./gradlew test --no-daemon. Report.
+```
+
+### M8.2 – Gerenciador servidor (por navio) + peso
+
+```text
+Task M8.2: Server-side flood manager per sublevel + weight.
+
+Read: flood/FloodGrid.java, hull/HullInteriorManager.java, hull/HullTransformMath.java, compat/aeronautics/SableSubLevelHandler.java (onServerLevelTick, processSubLevels, applyImpulseToPhysicsHandle, getMass, getCenterOfMass, getPose), ocean/GerstnerOcean.java (how SableSubLevelHandler.sampleHullPointWater gets the sea height at a world x,z).
+Do:
+1. Create flood/ShipFloodManager.java (static): `Map<id, ShipFlood>` where ShipFlood holds FloodGrid, the HullInteriorMap version it was built for, a tick counter. `public static void tick(ServerLevel level, Object subLevel, long gameTime)` called from SableSubLevelHandler.processSubLevels for each sublevel: every 2 ticks run FloodGrid.step with dt = 0.1, k from config. If the HullInteriorMap instance changed (new version), create a new FloodGrid and copy over levels for cells that still are interior (water in cells that stopped being interior is dropped).
+2. InflowSource implementation: for an exterior cell (local x,y,z) compute its WORLD centre with the pose (HullTransformMath inverse in reverse: write the forward transform helper `localToWorld` if missing, pure and tested in HullTransformMathTest), sample the sea surface height there with the same sampler as hydrodynamics (GerstnerOcean wave height at world x,z, wave factor included) and return head = surfaceY - cellWorldCentreY (+0.5 if centre is above the cell bottom, keep it simple: head = surfaceY - (centreY - 0.5)).
+3. Weight: totalVolume * WATER_MASS_PER_CELL (config default 1000.0 mass units/cell; SableSubLevelHandler.getMass defines the unit: read it and adapt so that a fully flooded 100-cell hull adds roughly the hull's own mass * 0.5, document the formula) as a constant DOWNWARD force at the world position of the water's centre of mass (average of cell centres weighted by level, transformed to world). Apply with applyImpulseToPhysicsHandle every tick using impulse = force * (1/20).
+4. Config: add to SableSeasConfig a COMMON/SERVER ModConfigSpec section? Use a separate static SERVER spec `SableSeasConfig.SERVER_SPEC` with floodingEnabled (true), floodRate k (0.3), waterMassPerCell (1000.0), registered with ModConfig.Type.SERVER in SableSeasMod.
+5. Persistence: create flood/FloodSavedData extends SavedData keyed in ServerLevel.getDataStorage() holding a Map<UUID-or-string id, float[] levels> (store as byte[] quantised to 0..255 to keep NBT small); load on first access, save on level save by marking dirty every 100 ticks when changed.
+Do not sync to clients yet. Run ./gradlew compileJava test --no-daemon. Report.
+```
+
+### M8.3 – Sincronização com clientes
+
+```text
+Task M8.3: Network sync of flood levels.
+
+Read: network/FoamConfigSyncPayload.java (payload structure), SableSeasMod.registerPayloads, flood/ShipFloodManager.java.
+Do:
+1. Create network/FloodSyncPayload implements CustomPacketPayload: fields: String shipId, int boxMinX/Y/Z, int sizeX/Y/Z, boolean full, int[] indices (changed cells; empty when full), byte[] values (0..255 quantised levels; for a full snapshot values.length == sizeX*sizeY*sizeZ). STREAM_CODEC with ByteBufCodecs; limit arrays to 65536 entries.
+2. Server side in ShipFloodManager: after each step, compute the cells whose quantised value changed since the last sent state; every 4 ticks send a delta payload to players tracking/near the ship (use PacketDistributor.sendToPlayersInDimension if there is no tracking helper, limiting to players within 128 blocks). Send a full snapshot to a player when they log in (onPlayerLoggedIn) or when the box dimensions changed.
+3. Client: create flood/ClientFloodCache with a Map<String, ClientFlood> (box + float[] levels) updated by the payload handler (enqueueWork on main thread); clear it when the level changes (hook ClientPlayerNetworkEvent.LoggingOut). Expose `static ClientFlood get(String shipId)`.
+4. Register the payload in SableSeasMod.registerPayloads (playToClient).
+Run ./gradlew compileJava --no-daemon. Report.
+```
+
+### M8.4 – Render: água fina no chão do casco
+
+```text
+Task M8.4: Render the thin flood water layers inside ships on the client.
+
+Read: flood/ClientFloodCache.java, client/OceanRenderer.java (RenderLevelStageEvent usage, renderQuadTop for the vertex format and biome water tint), compat/aeronautics/SableSubLevelHandler (client pose: processClientSubLevel, getPose), mixin/client/CameraWaveMixin.
+Do:
+1. Create client/FloodRenderer.java, registered on the NeoForge event bus in SableSeasClient.init for RenderLevelStageEvent at Stage.AFTER_TRANSLUCENT_BLOCKS (same stage OceanRenderer uses).
+2. For each sublevel near the camera that has a ClientFlood: push the pose (translate by the interpolated sublevel position relative to the camera, rotate by its orientation quaternion; use the same pose source the project already has for client sublevels), then for every cell with level > 0.03 whose cell below is solid OR full (level >= 0.98) draw ONE horizontal quad at height = cellY + min(level, 0.95) * 0.9 (thin layer) using the water sprite (minecraft:block/water_still) via RenderType.translucent(), the biome water colour (reuse OceanRenderer's colour code) at ~0.8 alpha, light from the level at the cell (fallback full-bright 15 if unavailable). Add small vertical side quads only when the neighbour cell is dry-but-not-solid to avoid hover-looking edges? NO: skip sides (keep it simple).
+3. Zero allocation per cell: reuse a single PoseStack frame and loop over primitive arrays. Cap at 4096 quads per ship per frame.
+4. Cull ships farther than 96 blocks.
+Run ./gradlew compileJava --no-daemon. Report.
+```
+
+### M8.5 – Interação: vadear, nadar e overlay dentro da água do navio
+
+```text
+Task M8.5: Make flood water affect entities (wading, swimming, eye overlay) – server and client identically.
+
+Read: hull/HullInteriorQuery.java, flood/ShipFloodManager.java (server levels) and flood/ClientFloodCache.java (client levels), mixin/EntityWaveMixin.java and PlayerWaveMixin.java (M7.4 early returns added there).
+Do:
+1. Add `public static float HullInteriorQuery.floodLevelAt(Level level, double x, double y, double z)` returning the flood level (0..1) of the cell containing the point (server: ShipFloodManager; client: ClientFloodCache; 0 if not in a ship or no water). Zero allocation.
+2. In the M7.4 early-return blocks: instead of returning "not in water" unconditionally for dry interiors, compute `f = floodLevelAt(feet)`. If f < 0.4 -> keep "not in water" but apply wading slow-down: multiply horizontal deltaMovement by (1 - 0.35*f) in PlayerWaveMixin travel. If f >= 0.4 and the cell above is also flooded or f >= 0.9 -> behave as in water: isInWater true, getFluidHeight = f (cell-local) so swimming works. isEyeInFluid(water) = true only if floodLevelAt(eye) >= 0.7.
+3. Keep the ocean water (outside) logic untouched.
+Run ./gradlew compileJava --no-daemon. Report.
+```
+
+### M8.6 – Balde: retirar a água do casco
+
+```text
+Task M8.6: Let players scoop flood water with an empty bucket.
+
+Read: flood/ShipFloodManager.java, hull/HullInteriorQuery.java, network/FloodSyncPayload (sync is automatic after server changes).
+Do:
+1. In a new class flood/FloodBucketEvents (register on NeoForge.EVENT_BUS in SableSeasMod) handle PlayerInteractEvent.RightClickItem and RightClickBlock (server side only) when the player's held item is Items.BUCKET (empty) AND the player is standing inside a ship hull interior (HullInteriorQuery.isDryInterior at the player's position).
+2. Find the target cell: ray trace the player's look vector up to 4.5 blocks in WORLD space ignoring fluids; convert the hit point (or the cell at the player's feet if nothing hit) to the ship's local cell via SableSubLevelHandler worldToLocal. Collect water from cells within a 5x3x5 box around that cell (nearest first) into an accumulator until it reaches 1.0.
+3. If the collected total >= 1.0: remove exactly that amount from those cells (clamp each to >= 0), mark the FloodGrid dirty for sync, replace the empty bucket with a minecraft:water_bucket (respect creative mode: do not consume; give the water bucket via ItemUtils.createFilledResult), play SoundEvents.BUCKET_FILL, cancel the event (so vanilla does not also act), swing arm. Else send an actionbar message "Not enough water here" and do nothing.
+4. Add a public method ShipFloodManager.drain(ServerLevel, String shipId, int cellIndex, float amount) used by the above.
+Run ./gradlew compileJava --no-daemon. Report.
+```
+
+### M8.7 – Balde: jogar a água longe (Shift + botão direito)
+
+```text
+Task M8.7: Throw the water of a water bucket far away with Shift + right click.
+
+Read: registry/ModItems.java and ModBlocks.java (registries from M6.1; add a new DeferredRegister<EntityType<?>> ModEntities following the same pattern and call its register() in the SableSeasMod constructor).
+Do:
+1. Create entity/ThrownWaterEntity extends ThrowableProjectile (net.minecraft.world.entity.projectile.ThrowableProjectile): getDefaultGravity() = 0.06, tick: spawn WATER_SPLASH or DRIPPING_WATER particles each tick on the client. onHit (server): spawn 20 SPLASH particles at the hit location via ServerLevel.sendParticles, play SoundEvents.GENERIC_SPLASH, extinguish fire at the hit block position (if the block at hitPos or its neighbour is Blocks.FIRE, set it to air), then discard. It does NOT place any water block and does NOT add water to ships (the user wants the water thrown away).
+2. Register EntityType `thrown_water` (MobCategory.MISC, size 0.25x0.25, clientTrackingRange 4, updateInterval 10) in ModEntities, and register the renderer with EntityRenderersEvent.RegisterRenderers in SableSeasClient using ThrownItemRenderer<ThrownWaterEntity> (implement ItemSupplier: getItem() returns new ItemStack(Items.WATER_BUCKET)). Make the entity implement net.minecraft.world.entity.projectile.ItemSupplier.
+3. Event handler in a new class entity/ThrowWaterEvents (register on NeoForge.EVENT_BUS in SableSeasMod): on PlayerInteractEvent.RightClickItem AND PlayerInteractEvent.RightClickBlock, server side, when player.isShiftKeyDown() and the held item is Items.WATER_BUCKET: cancel the event (setCancellationResult(InteractionResult.SUCCESS)), spawn a ThrownWaterEntity at the eye position with shootFromRotation(player, xRot, yRot, 0.0F, 1.2F, 1.0F), replace the bucket with Items.BUCKET (not in creative), play SoundEvents.SPLASH_POTION_THROW, set item cooldown 10 ticks. Do not intercept when the player is NOT sneaking (vanilla water placing stays).
+4. Lang key entity.sableseas.thrown_water = "Thrown Water".
+Run ./gradlew compileJava --no-daemon. Report.
+```
+
+### M8.8 – Reparo: tampar o buraco e recomputar
+
+```text
+Task M8.8: Make sure plugging a hole and breaking hull blocks behave sensibly with flooding.
+
+Read: hull/HullInteriorManager.java (refresh interval 40 ticks), flood/ShipFloodManager.java.
+Do:
+1. Expose `HullInteriorManager.invalidate(Level, Object subLevel)` that forces recompute on the next call. Call it from a NeoForge BlockEvent.EntityPlaceEvent and BlockEvent.BreakEvent handler (server side) when the block position belongs to a sublevel (Sable.HELPER.getContaining(level, pos) != null; this API is already used in OceanEnvironment.isInSubLevel).
+2. In ShipFloodManager, when the new interior map differs, drop water only from cells that are no longer interior (already implemented in M8.2: verify with a unit test of the pure copy function `FloodGrid.remap(oldMap, oldLevels, newMap)` – add it to FloodGrid and test: levels preserved for cells interior in both maps, zero for the rest, total volume never increases).
+3. Verify that after plugging the hole (no more openings) water stays in the hull and can be scooped (M8.6).
+Run ./gradlew test --no-daemon. Report.
+```
+
+### M8.9 – Comandos de debug e checklist final
+
+```text
+Task M8.9: Add debug commands and the final QA checklist.
+
+Read: command/WaveCommands.java style.
+Do:
+1. Add under /sableseas (permission level 2): "flood fill <amount 0..1>" fills all interior cells of the nearest ship (within 32 blocks) to that level; "flood clear" empties it; "flood status" prints the nearest ship's id, interior cell count, total volume and number of detected openings; "flood rate <double>" and "flood weight <double>" set the SERVER config values at runtime.
+2. Write docs/notes/M8_manual_qa.md checklist: (1) sealed hull never floods; (2) punch a 1-block hole 2 blocks below sea level: water appears slowly as a thin film on the floor, not a full block; (3) ship gets visibly heavier and sinks lower over ~1-2 minutes; (4) plugging the hole stops the inflow; (5) empty bucket right click scoops water (needs >= 1.0 volume nearby); (6) Shift + right click with water bucket throws it ~8-12 blocks with splash particles; normal right click (no shift) still places water; (7) ocean water never appears inside the hull (M7) except the thin flood layer; (8) save/quit/reload keeps flood levels; (9) multiplayer: second player sees the same water layer.
+Run ./gradlew compileJava --no-daemon. Report.
+```
+
+---
+
+## Observações finais / riscos
+
+- **M7/M8** dependem de leitura de blocos do plot do Sable por reflection; se M6.0 mostrar que a API direta é melhor, atualize os prompts M7.2/M7.3 antes de executar.
+- A gravidade do alagamento usa o eixo −Y **local** do navio (simplificação): quando o navio inclina muito, a água não "escorre" para o lado baixo. Evolução futura: usar a gravidade em mundo.
+- A detecção de interior por leque de raios é heurística: salões muito grandes abertos ao lado (ex.: convés sem muretas) podem ser classificados como exterior – isso é aceitável e ajustável por `minRayHits`/`maxRayLength`.
+- Shift + clique direito com balde de água também intercepta o clique em blocos (conforme pedido). Se atrapalhar a construção, restrinja a só `RightClickItem` (ar).

@@ -1,0 +1,112 @@
+package com.toin.piratesableseas.client;
+
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.toin.piratesableseas.ocean.FoamSettings;
+import com.toin.piratesableseas.ocean.GerstnerOcean;
+import com.toin.piratesableseas.ocean.OceanConfig;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.client.event.RegisterShadersEvent;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+
+/**
+ * Textured ocean foam overlay render type, using Physics Mod's foam texture and foam material shader
+ * (see {@code ocean_foam.fsh}).
+ */
+public final class OceanFoamRenderType extends RenderType {
+
+    public static final ResourceLocation FOAM_TEXTURE =
+            ResourceLocation.fromNamespaceAndPath("sableseas", "textures/ocean/foam.png");
+
+    private static ShaderInstance foamShader;
+
+    private static final RenderType FOAM = RenderType.create(
+            "sableseas_ocean_foam",
+            DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP,
+            VertexFormat.Mode.QUADS,
+            262144,
+            false,
+            false,
+            RenderType.CompositeState.builder()
+                    .setShaderState(new ShaderStateShard(() -> foamShader))
+                    .setTextureState(new TextureStateShard(FOAM_TEXTURE, true, false))
+                    .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                    .setLightmapState(LIGHTMAP)
+                    .setDepthTestState(LEQUAL_DEPTH_TEST)
+                    .setCullState(NO_CULL)
+                    .setLayeringState(POLYGON_OFFSET_LAYERING)
+                    .setWriteMaskState(COLOR_WRITE)
+                    .createCompositeState(false));
+
+    private OceanFoamRenderType(String name, VertexFormat format, VertexFormat.Mode mode, int bufferSize,
+                                boolean affectsCrumbling, boolean sortOnUpload, Runnable setup, Runnable clear) {
+        super(name, format, mode, bufferSize, affectsCrumbling, sortOnUpload, setup, clear);
+    }
+
+    public static RenderType get() {
+        return FOAM;
+    }
+
+    public static boolean isReady() {
+        return foamShader != null;
+    }
+
+    public static void onRegisterShaders(RegisterShadersEvent event) {
+        try {
+            event.registerShader(
+                    new ShaderInstance(event.getResourceProvider(),
+                            ResourceLocation.fromNamespaceAndPath("sableseas", "ocean_foam"),
+                            DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP),
+                    shader -> foamShader = shader);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Failed to load sableseas ocean_foam shader", e);
+        }
+    }
+
+    /** Pushes per-frame uniforms; call before flushing the foam buffer. */
+    public static void updateUniforms(float timeSec) {
+        updateUniforms(timeSec, 0.0, 63.0, 0.0);
+    }
+
+    public static void updateUniforms(float timeSec, double camX, double camY, double camZ) {
+        if (foamShader == null) return;
+        if (foamShader.getUniform("FoamTime") != null) {
+            foamShader.getUniform("FoamTime").set(timeSec);
+        }
+        if (foamShader.getUniform("CameraPosition") != null) {
+            foamShader.getUniform("CameraPosition").set((float) camX, (float) camY, (float) camZ);
+        }
+        if (foamShader.getUniform("SeaLevel") != null) {
+            foamShader.getUniform("SeaLevel").set((float) GerstnerOcean.getSeaLevel());
+        }
+        OceanConfig cfg = GerstnerOcean.getConfig();
+        if (foamShader.getUniform("WaveDirection") != null) {
+            foamShader.getUniform("WaveDirection").set(
+                    (float) cfg.windDirX(),
+                    (float) cfg.windDirZ(),
+                    (float) cfg.windSpeed()
+            );
+        }
+        FoamSettings fs = FoamSettings.get();
+        if (foamShader.getUniform("FoamParams") != null) {
+            foamShader.getUniform("FoamParams").set(
+                    (float) fs.density(),
+                    (float) fs.opacity(),
+                    (float) fs.contrast(),
+                    (float) fs.textureScale()
+            );
+        }
+        if (foamShader.getUniform("FoamDynamics") != null) {
+            foamShader.getUniform("FoamDynamics").set(
+                    (float) fs.drift(),
+                    (float) fs.mixing(),
+                    (float) fs.stretch(),
+                    (float) fs.heightGain()
+            );
+        }
+    }
+}

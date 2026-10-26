@@ -1,0 +1,650 @@
+package com.toin.piratesableseas.mixin;
+
+import com.toin.piratesableseas.ocean.GerstnerOcean;
+import com.toin.piratesableseas.ocean.WaveBoatAccess;
+import com.toin.piratesableseas.ocean.WaveVec3;
+import net.minecraft.core.BlockPos;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+/**
+ * Hydrodynamic wave integration mixin for vanilla Boat entities in NeoForge 1.21.1.
+ * <p>
+ * Replicates Physics Mod Ocean boat dynamics:
+ * <ul>
+ *   <li><b>Wave Ride & Detachment:</b> When cresting over waves or riding down steep faces,
+ *       the boat detaches into ballistic flight and re-attaches upon touching the wave surface.</li>
+ *   <li><b>Glued when in Contact:</b> Physical position and hitbox track wave elevation directly.</li>
+ *   <li><b>Always Tilt:</b> Responsive pitch and roll matching wave slope when attached,
+ *       and flight trajectory when airborne.</li>
+ *   <li><b>Elevated Hull:</b> Draft lifted slightly above wave surface so water never clips into boat.</li>
+ *   <li><b>Rider Seat Alignment:</b> Passenger attachment points rotate with hull pitch and roll.</li>
+ * </ul>
+ */
+@Mixin(Boat.class)
+public abstract class BoatWaveMixin extends Entity implements WaveBoatAccess {
+
+    @Shadow private Boat.Status status;
+    @Shadow private double waterLevel;
+    @Shadow private float outOfControlTicks;
+    @Shadow private float invFriction;
+    @Shadow private float deltaRotation;
+    @Shadow public abstract float getGroundFriction();
+    @Shadow protected abstract float getSinglePassengerXOffset();
+    @Shadow public abstract Boat.Type getVariant();
+
+    @Unique private float sableSeas$currentRoll = 0.0f;
+    @Unique private float sableSeas$prevRoll = 0.0f;
+    @Unique private float sableSeas$currentPitch = 0.0f;
+    @Unique private float sableSeas$prevPitch = 0.0f;
+    @Unique private double sableSeas$targetWaveY = 63.0;
+    @Unique private boolean sableSeas$inWaves = false;
+    @Unique private boolean sableSeas$isAirborne = false;
+    @Unique private double sableSeas$velocityY = 0.0;
+    @Unique private double sableSeas$velocityRoll = 0.0;
+    @Unique private double sableSeas$velocityPitch = 0.0;
+    @Unique private long sableSeas$lastSampleTick = -1L;
+    @Unique private float sableSeas$cachedTargetPitch = 0.0f;
+    @Unique private float sableSeas$cachedTargetRoll = 0.0f;
+    @Unique private double sableSeas$cachedTargetWaterY = 63.0;
+
+    // Physical hull dimensions (meters/blocks)
+    @Unique private static final double HULL_HALF_LENGTH = 0.85;  // Bow / Stern offset
+    @Unique private static final double HULL_HALF_WIDTH = 0.55;   // Port / Starboard offset
+    @Unique private static final double EQUILIBRIUM_DRAFT = -0.06; // Lifted slightly above wave surface
+    @Unique private static final double WAVE_DRIFT_FACTOR = 0.15; // Horizontal flow current coupling
+
+    public BoatWaveMixin(EntityType<?> entityType, Level level) {
+        super(entityType, level);
+    }
+
+    /* =========================================================================
+     * WaveBoatAccess Interface Implementation
+     * ========================================================================= */
+
+    @Override
+    public float sableSeas$getWaveRoll() {
+        return sableSeas$currentRoll;
+    }
+
+    @Override
+    public void sableSeas$setWaveRoll(float roll) {
+        this.sableSeas$currentRoll = roll;
+    }
+
+    @Override
+    public float sableSeas$getPrevWaveRoll() {
+        return sableSeas$prevRoll;
+    }
+
+    @Override
+    public void sableSeas$setPrevWaveRoll(float prevRoll) {
+        this.sableSeas$prevRoll = prevRoll;
+    }
+
+    @Override
+    public float sableSeas$getWavePitch() {
+        return sableSeas$currentPitch;
+    }
+
+    @Override
+    public void sableSeas$setWavePitch(float pitch) {
+        this.sableSeas$currentPitch = pitch;
+    }
+
+    @Override
+    public float sableSeas$getPrevWavePitch() {
+        return sableSeas$prevPitch;
+    }
+
+    @Override
+    public void sableSeas$setPrevWavePitch(float prevPitch) {
+        this.sableSeas$prevPitch = prevPitch;
+    }
+
+    @Override
+    public boolean sableSeas$isInOceanWaves() {
+        return sableSeas$inWaves;
+    }
+
+    @Override
+    public void sableSeas$setInOceanWaves(boolean inWaves) {
+        this.sableSeas$inWaves = inWaves;
+    }
+
+    @Override
+    public double sableSeas$getTargetWaveY() {
+        return sableSeas$targetWaveY;
+    }
+
+    @Override
+    public void sableSeas$setTargetWaveY(double y) {
+        this.sableSeas$targetWaveY = y;
+    }
+
+    @Override
+    public boolean sableSeas$isAirborne() {
+        return sableSeas$isAirborne;
+    }
+
+    @Override
+    public void sableSeas$setAirborne(boolean airborne) {
+        this.sableSeas$isAirborne = airborne;
+    }
+
+    /* =========================================================================
+     * Ocean Water Column Verification
+     * ========================================================================= */
+
+    @Unique
+    private boolean sableSeas$isInsideOceanWaterColumn() {
+        Level world = this.level();
+        if (world == null || world.dimension() != Level.OVERWORLD) {
+            return false;
+        }
+        if (!GerstnerOcean.isWaveColumn(world, this.getX(), this.getZ())) {
+            return false;
+        }
+        double boatY = this.getY();
+        double seaLevel = GerstnerOcean.getSeaLevel();
+        if (boatY > seaLevel + 35.0 || boatY < seaLevel - 40.0) {
+            return false;
+        }
+        BlockPos checkPos = BlockPos.containing(this.getX(), seaLevel - 1.0, this.getZ());
+        if (!world.hasChunk(checkPos.getX() >> 4, checkPos.getZ() >> 4)) {
+            return false;
+        }
+        return world.getFluidState(checkPos).is(FluidTags.WATER);
+    }
+
+    /* =========================================================================
+     * Status, Interaction & Water Submersion Overrides
+     * ========================================================================= */
+
+    /**
+     * Prevents outOfControlTicks from blocking mounting or causing passenger ejection.
+     */
+    @Inject(method = "interact", at = @At("HEAD"))
+    private void injectWaveBoatInteract(Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResult> cir) {
+        if (this.sableSeas$inWaves) {
+            this.outOfControlTicks = 0.0F;
+        }
+    }
+
+    /**
+     * Replaces vanilla flat block checks with analytical Gerstner wave elevation.
+     * Prevents the boat from being erroneously marked as IN_AIR on wave peaks or
+     * UNDER_WATER in wave troughs.
+     */
+    @Inject(method = "getStatus", at = @At("HEAD"), cancellable = true)
+    private void injectWaveBoatStatus(CallbackInfoReturnable<Boat.Status> cir) {
+        if (!sableSeas$isInsideOceanWaterColumn()) {
+            this.sableSeas$inWaves = false;
+            return;
+        }
+
+        Level world = this.level();
+        long worldTime = world.getGameTime();
+        double boatX = this.getX();
+        double boatY = this.getY();
+        double boatZ = this.getZ();
+
+        float waveHeight = GerstnerOcean.getVisualSurfaceHeight(this.level(), boatX, boatZ, worldTime, 0.0f);
+
+        // Ground check: if supported by solid land/dock above the wave surface
+        float groundFriction = this.getGroundFriction();
+        if (groundFriction > 0.0F && boatY >= waveHeight - 0.05) {
+            this.sableSeas$inWaves = false;
+            return; // Let vanilla handle ON_LAND
+        }
+
+        // Air check: if in free fall high above the waves (e.g. falling from a cliff)
+        if (boatY > waveHeight + 0.35 && this.status == Boat.Status.IN_AIR && !this.sableSeas$inWaves) {
+            return; // Let vanilla apply air gravity until touching wave
+        }
+
+        // Floating / Riding on ocean waves:
+        this.sableSeas$inWaves = true;
+        this.waterLevel = waveHeight;
+        this.outOfControlTicks = 0.0F; // Guarantee player can mount
+        cir.setReturnValue(Boat.Status.IN_WATER);
+    }
+
+    /**
+     * Prevents vanilla checkInWater from failing when boat is lifted above Y=63 by a wave.
+     */
+    @Inject(method = "checkInWater", at = @At("HEAD"), cancellable = true)
+    private void injectWaveCheckInWater(CallbackInfoReturnable<Boolean> cir) {
+        if (sableSeas$isInsideOceanWaterColumn()) {
+            float waveHeight = GerstnerOcean.getVisualSurfaceHeight(this.level(), this.getX(), this.getZ(), this.level().getGameTime(), 0.0f);
+            if (this.getY() <= waveHeight + 0.35) {
+                this.waterLevel = waveHeight;
+                cir.setReturnValue(true);
+            }
+        }
+    }
+
+    /**
+     * Ensures isUnderwater returns null while riding wave troughs, preventing player ejection.
+     */
+    @Inject(method = "isUnderwater", at = @At("HEAD"), cancellable = true)
+    private void injectWaveIsUnderwater(CallbackInfoReturnable<Boat.Status> cir) {
+        if (sableSeas$isInsideOceanWaterColumn()) {
+            float waveHeight = GerstnerOcean.getVisualSurfaceHeight(this.level(), this.getX(), this.getZ(), this.level().getGameTime(), 0.0f);
+            if (this.getBoundingBox().maxY >= waveHeight - 0.2) {
+                cir.setReturnValue(null);
+            }
+        }
+    }
+
+    /* =========================================================================
+     * Glued Wave Heave & Ballistic Detachment Physics (Overrides floatBoat)
+     * ========================================================================= */
+
+    /**
+     * Overrides vanilla floatBoat():
+     * Detaches into airborne free fall when launching over crests or riding down steep faces,
+     * and attaches back to the wave surface upon touch with water splash effects.
+     */
+    @Inject(method = "floatBoat", at = @At("HEAD"), cancellable = true)
+    private void injectWaveFloatBoat(CallbackInfo ci) {
+        if (!this.sableSeas$inWaves || this.status != Boat.Status.IN_WATER) {
+            return;
+        }
+
+        Level world = this.level();
+        long worldTime = world.getGameTime();
+        double boatX = this.getX();
+        double boatY = this.getY();
+        double boatZ = this.getZ();
+        float yawRadians = (float) Math.toRadians(this.getYRot());
+
+        double forwardX = -Math.sin(yawRadians);
+        double forwardZ = Math.cos(yawRadians);
+        double starboardX = Math.cos(yawRadians);
+        double starboardZ = Math.sin(yawRadians);
+
+        this.invFriction = 0.9F;
+        this.deltaRotation = this.deltaRotation * this.invFriction;
+        Vec3 motion = this.getDeltaMovement();
+
+        // 1. Water flow velocity & horizontal current drift
+        WaveVec3 flowVel = GerstnerOcean.getWaterFlowVelocity(this.level(), boatX, boatZ, worldTime, 0.0f);
+        double flowTickX = flowVel.x() / GerstnerOcean.TICKS_PER_SECOND;
+        double flowTickZ = flowVel.z() / GerstnerOcean.TICKS_PER_SECOND;
+
+        double driftDeltaX = (flowTickX - motion.x) * WAVE_DRIFT_FACTOR;
+        double driftDeltaZ = (flowTickZ - motion.z) * WAVE_DRIFT_FACTOR;
+        double newMotionX = motion.x * this.invFriction + driftDeltaX;
+        double newMotionZ = motion.z * this.invFriction + driftDeltaZ;
+
+        // 2. Wave height at next tick T + 1:
+        double nextX = boatX + newMotionX;
+        double nextZ = boatZ + newMotionZ;
+        long nextTime = worldTime + 1L;
+
+        double bowX = nextX + forwardX * HULL_HALF_LENGTH;
+        double bowZ = nextZ + forwardZ * HULL_HALF_LENGTH;
+        double sternX = nextX - forwardX * HULL_HALF_LENGTH;
+        double sternZ = nextZ - forwardZ * HULL_HALF_LENGTH;
+        double stbdX = nextX + starboardX * HULL_HALF_WIDTH;
+        double stbdZ = nextZ + starboardZ * HULL_HALF_WIDTH;
+        double portX = nextX - starboardX * HULL_HALF_WIDTH;
+        double portZ = nextZ - starboardZ * HULL_HALF_WIDTH;
+
+        float yBow = GerstnerOcean.getVisualSurfaceHeightFast(this.level(), bowX, bowZ, nextTime, 0.0f);
+        float yStern = GerstnerOcean.getVisualSurfaceHeightFast(this.level(), sternX, sternZ, nextTime, 0.0f);
+        float yStbd = GerstnerOcean.getVisualSurfaceHeightFast(this.level(), stbdX, stbdZ, nextTime, 0.0f);
+        float yPort = GerstnerOcean.getVisualSurfaceHeightFast(this.level(), portX, portZ, nextTime, 0.0f);
+
+        double targetWaterLevel = (yBow + yStern + yStbd + yPort) * 0.25;
+        double targetY = targetWaterLevel - EQUILIBRIUM_DRAFT;
+        this.sableSeas$targetWaveY = targetY;
+
+        // Compute and cache target pitch and roll
+        double deltaYPitch = yBow - yStern;
+        float targetPitchDegrees = (float) Math.toDegrees(Math.atan2(deltaYPitch, HULL_HALF_LENGTH * 2.0));
+        double deltaYRoll = yPort - yStbd;
+        float targetRollDegrees = (float) Math.toDegrees(Math.atan2(deltaYRoll, HULL_HALF_WIDTH * 2.0));
+
+        this.sableSeas$cachedTargetPitch = targetPitchDegrees;
+        this.sableSeas$cachedTargetRoll = targetRollDegrees;
+        this.sableSeas$cachedTargetWaterY = targetY;
+        this.sableSeas$lastSampleTick = worldTime;
+
+        double currentY = this.getY();
+        double absDistance = Math.abs(targetY - currentY);
+        double dynamicDamping = Math.min(1.0, absDistance / 0.5);
+
+        // Physics Mod spring-damper vertical heave model:
+        if (targetY >= currentY) {
+            this.sableSeas$velocityY += 0.241 * dynamicDamping;
+            this.sableSeas$velocityY *= 0.6;
+        } else {
+            this.sableSeas$velocityY += -0.041 * dynamicDamping;
+            this.sableSeas$velocityY *= 0.95;
+        }
+
+        // Air detachment threshold:
+        if (currentY - targetY > 0.075) {
+            this.sableSeas$isAirborne = true;
+        }
+
+        double nextY;
+        if (this.sableSeas$isAirborne) {
+            // Ballistic flight under gravity
+            double gravity = 0.04;
+            this.sableSeas$velocityY -= gravity;
+            nextY = currentY + this.sableSeas$velocityY;
+
+            // Touchdown when meeting wave surface
+            if (nextY <= targetY) {
+                this.sableSeas$isAirborne = false;
+                nextY = targetY;
+                if (this.sableSeas$velocityY < -0.11) {
+                    sableSeas$spawnTouchdownEffects(nextX, targetY, nextZ);
+                }
+                this.sableSeas$velocityY = 0.0;
+            }
+        } else {
+            nextY = currentY + this.sableSeas$velocityY;
+            // Bound hull safely above trough clipping and runaway cresting
+            if (nextY < targetY - 0.12) {
+                nextY = targetY - 0.12;
+                if (this.sableSeas$velocityY < 0.0) {
+                    this.sableSeas$velocityY = 0.0;
+                }
+            } else if (nextY > targetY + 0.30) {
+                nextY = targetY + 0.30;
+            }
+        }
+
+        this.setPos(nextX, nextY, nextZ);
+        this.setDeltaMovement(newMotionX, this.sableSeas$velocityY, newMotionZ);
+        this.resetFallDistance();
+        ci.cancel();
+    }
+
+    /* =========================================================================
+     * Dynamic Wave Pitch & Roll Computation & Hitbox Synchronization
+     * ========================================================================= */
+
+    @Inject(method = "tick", at = @At("HEAD"))
+    private void injectOceanWaveBoatTick(CallbackInfo ci) {
+        this.sableSeas$prevRoll = this.sableSeas$currentRoll;
+        this.sableSeas$prevPitch = this.sableSeas$currentPitch;
+
+        if (!sableSeas$isInsideOceanWaterColumn()) {
+            this.sableSeas$inWaves = false;
+            this.sableSeas$isAirborne = false;
+            this.sableSeas$currentRoll = Mth.lerp(0.2f, this.sableSeas$currentRoll, 0.0f);
+            this.sableSeas$currentPitch = Mth.lerp(0.2f, this.sableSeas$currentPitch, 0.0f);
+            this.sableSeas$velocityRoll *= 0.8;
+            this.sableSeas$velocityPitch *= 0.8;
+            return;
+        }
+
+        Level world = this.level();
+        long worldTime = world.getGameTime();
+        double boatX = this.getX();
+        double boatZ = this.getZ();
+
+        float targetPitchDegrees;
+        float targetRollDegrees;
+        double targetBoatY;
+
+        // Reuse cached probe heights if sampled in this tick:
+        if (this.sableSeas$lastSampleTick == worldTime) {
+            targetPitchDegrees = this.sableSeas$cachedTargetPitch;
+            targetRollDegrees = this.sableSeas$cachedTargetRoll;
+            targetBoatY = this.sableSeas$cachedTargetWaterY;
+        } else {
+            float yawRadians = (float) Math.toRadians(this.getYRot());
+            double forwardX = -Math.sin(yawRadians);
+            double forwardZ = Math.cos(yawRadians);
+            double starboardX = Math.cos(yawRadians);
+            double starboardZ = Math.sin(yawRadians);
+
+            double bowX = boatX + forwardX * HULL_HALF_LENGTH;
+            double bowZ = boatZ + forwardZ * HULL_HALF_LENGTH;
+            double sternX = boatX - forwardX * HULL_HALF_LENGTH;
+            double sternZ = boatZ - forwardZ * HULL_HALF_LENGTH;
+            double stbdX = boatX + starboardX * HULL_HALF_WIDTH;
+            double stbdZ = boatZ + starboardZ * HULL_HALF_WIDTH;
+            double portX = boatX - starboardX * HULL_HALF_WIDTH;
+            double portZ = boatZ - starboardZ * HULL_HALF_WIDTH;
+
+            float yBow = GerstnerOcean.getVisualSurfaceHeightFast(this.level(), bowX, bowZ, worldTime, 0.0f);
+            float yStern = GerstnerOcean.getVisualSurfaceHeightFast(this.level(), sternX, sternZ, worldTime, 0.0f);
+            float yStbd = GerstnerOcean.getVisualSurfaceHeightFast(this.level(), stbdX, stbdZ, worldTime, 0.0f);
+            float yPort = GerstnerOcean.getVisualSurfaceHeightFast(this.level(), portX, portZ, worldTime, 0.0f);
+
+            double targetWaterLevel = (yBow + yStern + yStbd + yPort) * 0.25;
+            targetBoatY = targetWaterLevel - EQUILIBRIUM_DRAFT;
+            this.sableSeas$targetWaveY = targetBoatY;
+
+            double deltaYPitch = yBow - yStern;
+            targetPitchDegrees = (float) Math.toDegrees(Math.atan2(deltaYPitch, HULL_HALF_LENGTH * 2.0));
+            double deltaYRoll = yPort - yStbd;
+            targetRollDegrees = (float) Math.toDegrees(Math.atan2(deltaYRoll, HULL_HALF_WIDTH * 2.0));
+
+            this.sableSeas$cachedTargetPitch = targetPitchDegrees;
+            this.sableSeas$cachedTargetRoll = targetRollDegrees;
+            this.sableSeas$cachedTargetWaterY = targetBoatY;
+            this.sableSeas$lastSampleTick = worldTime;
+        }
+
+        // When in ocean waves:
+        if (this.sableSeas$inWaves) {
+            this.outOfControlTicks = 0.0F; // Guarantee player can mount
+
+            // When boat is unpiloted / remote:
+            if (!this.isControlledByLocalInstance()) {
+                double currentY = this.getY();
+                double absDistance = Math.abs(targetBoatY - currentY);
+                double dynamicDamping = Math.min(1.0, absDistance / 0.5);
+
+                if (targetBoatY >= currentY) {
+                    this.sableSeas$velocityY += 0.241 * dynamicDamping;
+                    this.sableSeas$velocityY *= 0.6;
+                } else {
+                    this.sableSeas$velocityY += -0.041 * dynamicDamping;
+                    this.sableSeas$velocityY *= 0.95;
+                }
+
+                if (currentY - targetBoatY > 0.075) {
+                    this.sableSeas$isAirborne = true;
+                }
+
+                double nextY;
+                if (this.sableSeas$isAirborne) {
+                    double gravity = 0.04;
+                    this.sableSeas$velocityY -= gravity;
+                    nextY = currentY + this.sableSeas$velocityY;
+
+                    if (nextY <= targetBoatY) {
+                        this.sableSeas$isAirborne = false;
+                        nextY = targetBoatY;
+                        if (this.sableSeas$velocityY < -0.11) {
+                            sableSeas$spawnTouchdownEffects(this.getX(), targetBoatY, this.getZ());
+                        }
+                        this.sableSeas$velocityY = 0.0;
+                    }
+                } else {
+                    nextY = currentY + this.sableSeas$velocityY;
+                    if (nextY < targetBoatY - 0.12) {
+                        nextY = targetBoatY - 0.12;
+                        if (this.sableSeas$velocityY < 0.0) this.sableSeas$velocityY = 0.0;
+                    } else if (nextY > targetBoatY + 0.30) {
+                        nextY = targetBoatY + 0.30;
+                    }
+                }
+
+                this.setPos(this.getX(), nextY, this.getZ());
+                this.setDeltaMovement(this.getDeltaMovement().x, this.sableSeas$velocityY, this.getDeltaMovement().z);
+                this.resetFallDistance();
+                this.hasImpulse = true;
+            }
+        }
+
+        // Angular velocity and damping adapting Physics Mod IRigidBody / MixinEntity
+        double dampingAdjusterRoll = 1.0 - Math.pow(Math.min(1.0, Math.abs(this.sableSeas$currentRoll) / 130.0), 3.0);
+        double dampingAdjusterPitch = 1.0 - Math.pow(Math.min(1.0, Math.abs(this.sableSeas$currentPitch) / 130.0), 3.0);
+
+        if (this.sableSeas$isAirborne) {
+            // While airborne, aerodynamically decay roll and align pitch with flight trajectory
+            double horizSpeed = Math.hypot(this.getDeltaMovement().x, this.getDeltaMovement().z);
+            float flightPitch = (float) Math.toDegrees(-Math.atan2(this.getDeltaMovement().y, Math.max(0.1, horizSpeed)));
+            this.sableSeas$velocityPitch += (flightPitch - this.sableSeas$prevPitch) * 0.1;
+            this.sableSeas$velocityPitch *= 0.95 * dampingAdjusterPitch;
+            this.sableSeas$velocityRoll *= 0.95 * dampingAdjusterRoll;
+        } else {
+            this.sableSeas$velocityRoll += (targetRollDegrees - this.sableSeas$prevRoll) * 0.2;
+            this.sableSeas$velocityPitch += (targetPitchDegrees - this.sableSeas$prevPitch) * 0.2;
+            this.sableSeas$velocityRoll *= 0.6 * dampingAdjusterRoll;
+            this.sableSeas$velocityPitch *= 0.6 * dampingAdjusterPitch;
+        }
+
+        this.sableSeas$currentRoll += (float) this.sableSeas$velocityRoll;
+        this.sableSeas$currentPitch += (float) this.sableSeas$velocityPitch;
+
+        // Clamp to prevent unnatural rollover
+        this.sableSeas$currentRoll = Mth.clamp(this.sableSeas$currentRoll, -85.0f, 85.0f);
+        this.sableSeas$currentPitch = Mth.clamp(this.sableSeas$currentPitch, -85.0f, 85.0f);
+
+        this.setXRot(this.sableSeas$currentPitch);
+
+        // Update bow spray particle effects
+        this.sableSeas$updateBowSpray();
+    }
+
+    @Unique
+    private void sableSeas$updateBowSpray() {
+        if (!this.level().isClientSide() || this.sableSeas$isAirborne || this.status != Boat.Status.IN_WATER) {
+            return;
+        }
+        Vec3 motion = this.getDeltaMovement();
+        double speed = Math.hypot(motion.x, motion.z);
+        if (speed < 0.15) {
+            return;
+        }
+
+        float yawRad = (float) Math.toRadians(this.getYRot());
+        double forwardX = -Math.sin(yawRad);
+        double forwardZ = Math.cos(yawRad);
+        double sideX = Math.cos(yawRad);
+        double sideZ = Math.sin(yawRad);
+
+        // Port and starboard bow spray emitter positions
+        double bowDist = HULL_HALF_LENGTH * 0.8;
+        double sideDist = HULL_HALF_WIDTH * 0.9;
+        double stbdX = this.getX() + forwardX * bowDist + sideX * sideDist;
+        double stbdZ = this.getZ() + forwardZ * bowDist + sideZ * sideDist;
+        double portX = this.getX() + forwardX * bowDist - sideX * sideDist;
+        double portZ = this.getZ() + forwardZ * bowDist - sideZ * sideDist;
+        double emitY = this.getY() + 0.25;
+
+        // Velocity directed outwards from bow
+        double spraySpeed = speed * 0.35;
+        this.level().addParticle(
+                ParticleTypes.SPLASH,
+                stbdX + (this.random.nextDouble() - 0.5) * 0.2,
+                emitY,
+                stbdZ + (this.random.nextDouble() - 0.5) * 0.2,
+                sideX * spraySpeed + (this.random.nextDouble() - 0.5) * 0.1,
+                0.1 + this.random.nextDouble() * 0.1,
+                sideZ * spraySpeed + (this.random.nextDouble() - 0.5) * 0.1
+        );
+        this.level().addParticle(
+                ParticleTypes.SPLASH,
+                portX + (this.random.nextDouble() - 0.5) * 0.2,
+                emitY,
+                portZ + (this.random.nextDouble() - 0.5) * 0.2,
+                -sideX * spraySpeed + (this.random.nextDouble() - 0.5) * 0.1,
+                0.1 + this.random.nextDouble() * 0.1,
+                -sideZ * spraySpeed + (this.random.nextDouble() - 0.5) * 0.1
+        );
+    }
+
+    @Unique
+    private void sableSeas$spawnTouchdownEffects(double x, double y, double z) {
+        Level world = this.level();
+        world.playSound(null, x, y, z, SoundEvents.BOAT_PADDLE_WATER, SoundSource.NEUTRAL, 1.2F, 0.9F + 0.2F * this.random.nextFloat());
+        if (world instanceof ServerLevel serverLevel) {
+            serverLevel.sendParticles(ParticleTypes.SPLASH, x, y + 0.1, z, 14, 0.4, 0.1, 0.4, 0.12);
+        } else if (world.isClientSide()) {
+            for (int i = 0; i < 8; i++) {
+                world.addParticle(
+                        ParticleTypes.SPLASH,
+                        x + (this.random.nextDouble() - 0.5) * 0.8,
+                        y + 0.1,
+                        z + (this.random.nextDouble() - 0.5) * 0.8,
+                        (this.random.nextDouble() - 0.5) * 0.2,
+                        0.15 + this.random.nextDouble() * 0.1,
+                        (this.random.nextDouble() - 0.5) * 0.2
+                );
+            }
+        }
+    }
+
+    /* =========================================================================
+     * Passenger Attachment Point Tilt Transformation
+     * ========================================================================= */
+
+    @Inject(method = "getPassengerAttachmentPoint", at = @At("HEAD"), cancellable = true)
+    private void injectWavePassengerAttachmentPoint(Entity passenger, EntityDimensions dimensions, float scale, CallbackInfoReturnable<Vec3> cir) {
+        if (this.sableSeas$inWaves) {
+            float f = this.getSinglePassengerXOffset();
+            if (this.getPassengers().size() > 1) {
+                int i = this.getPassengers().indexOf(passenger);
+                f = (i == 0) ? 0.2F : -0.6F;
+                if (passenger instanceof Animal) {
+                    f += 0.2F;
+                }
+            }
+
+            double heightOffset = this.getVariant().isRaft()
+                    ? (double) (dimensions.height() * 0.8888889F)
+                    : (double) (dimensions.height() / 3.0F);
+
+            // Local passenger seat position: (0, heightOffset, f)
+            // Transform by hull pitch (around X) and roll (around Z)
+            float pitchRad = (float) Math.toRadians(this.sableSeas$currentPitch);
+            float rollRad = (float) Math.toRadians(this.sableSeas$currentRoll);
+
+            // Pitch around X:
+            double y1 = heightOffset * Math.cos(pitchRad) + f * Math.sin(pitchRad);
+            double z1 = -heightOffset * Math.sin(pitchRad) + f * Math.cos(pitchRad);
+
+            // Roll around Z:
+            double x2 = -y1 * Math.sin(rollRad);
+            double y2 = y1 * Math.cos(rollRad);
+            double z2 = z1;
+
+            // Finally rotate by yaw around Y (vanilla convention)
+            Vec3 transformed = new Vec3(x2, y2, z2).yRot(-this.getYRot() * (float) (Math.PI / 180.0));
+            cir.setReturnValue(transformed);
+        }
+    }
+}

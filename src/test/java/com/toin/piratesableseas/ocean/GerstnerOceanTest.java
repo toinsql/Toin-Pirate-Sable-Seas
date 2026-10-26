@@ -1,0 +1,270 @@
+package com.toin.piratesableseas.ocean;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * Automated test suite for GerstnerOcean math core.
+ * Verifies mathematical parity, analytical derivatives, normal orthogonality,
+ * and Banach fixed-point inverse solver convergence.
+ */
+public class GerstnerOceanTest {
+
+    private static final double EPSILON = 1e-4;
+
+    @BeforeEach
+    public void setup() {
+        GerstnerOcean.resetToDefaultOctaves();
+    }
+
+    @Test
+    @DisplayName("Wave height is bounded by the total sum of octave amplitudes")
+    public void testWaveHeightBounds() {
+        WaveOctave[] octaves = GerstnerOcean.getActiveOctaves();
+        double maxTheoreticalAmplitude = 0.0;
+        for (WaveOctave oct : octaves) {
+            maxTheoreticalAmplitude += oct.amplitude;
+        }
+
+        double seaLevel = GerstnerOcean.getSeaLevel();
+        double minFound = Double.MAX_VALUE;
+        double maxFound = -Double.MAX_VALUE;
+
+        // Sample across a wide spatial and temporal domain
+        for (double x = -100.0; x <= 100.0; x += 17.5) {
+            for (double z = -100.0; z <= 100.0; z += 17.5) {
+                for (long tick = 0; tick < 200; tick += 25) {
+                    float height = GerstnerOcean.getWaveHeight(x, z, tick, 0.0f);
+                    minFound = Math.min(minFound, height);
+                    maxFound = Math.max(maxFound, height);
+
+                    assertTrue(height <= seaLevel + maxTheoreticalAmplitude + EPSILON,
+                            "Wave peak exceeded maximum theoretical amplitude: " + height);
+                    assertTrue(height >= seaLevel - maxTheoreticalAmplitude - EPSILON,
+                            "Wave trough exceeded minimum theoretical amplitude: " + height);
+                }
+            }
+        }
+
+        assertTrue(maxFound > seaLevel + 0.5, "Ocean should produce visible swells above sea level");
+        assertTrue(minFound < seaLevel - 0.5, "Ocean should produce visible troughs below sea level");
+    }
+
+    @Test
+    @DisplayName("Surface normal is unit length and points generally upwards")
+    public void testSurfaceNormalProperties() {
+        for (double x = -50.0; x <= 50.0; x += 13.0) {
+            for (double z = -50.0; z <= 50.0; z += 13.0) {
+                WaveVec3 normal = GerstnerOcean.getSurfaceNormal(x, z, 42, 0.5f);
+
+                // Check unit length: ||N|| == 1.0
+                assertEquals(1.0, normal.length(), 1e-5, "Normal vector must be unit length");
+
+                // Check upward orientation: N_y > 0 (ocean surface cannot fold completely upside down)
+                assertTrue(normal.y() > 0.3, "Normal must have a dominant positive upward component: " + normal.y());
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("Surface normal is strictly orthogonal to both Tangent and Binormal")
+    public void testNormalOrthogonality() {
+        double t = 12.34;
+        for (double x = -30.0; x <= 30.0; x += 15.0) {
+            for (double z = -30.0; z <= 30.0; z += 15.0) {
+                GerstnerOcean.WaveSample sample = GerstnerOcean.sampleRest(x, z, t);
+
+                WaveVec3 N = sample.normal();
+                WaveVec3 T = sample.tangent();
+                WaveVec3 B = sample.binormal();
+
+                // N dot T == 0
+                double dotNT = N.dot(T);
+                assertEquals(0.0, dotNT, 1e-4, "Normal must be orthogonal to Tangent (N dot T = 0)");
+
+                // N dot B == 0
+                double dotNB = N.dot(B);
+                assertEquals(0.0, dotNB, 1e-4, "Normal must be orthogonal to Binormal (N dot B = 0)");
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("Fixed-point inverse solver converges to sub-millimeter accuracy within 3 iterations")
+    public void testInverseSolverConvergence() {
+        double time = 5.67;
+
+        for (double targetX = -45.0; targetX <= 45.0; targetX += 15.0) {
+            for (double targetZ = -45.0; targetZ <= 45.0; targetZ += 15.0) {
+                // Solve for rest coordinate (x0, z0) corresponding to target (targetX, targetZ)
+                double[] rest = GerstnerOcean.solveRestCoordinates(targetX, targetZ, time);
+
+                // Forward evaluate displaced position from rest coordinate
+                GerstnerOcean.WaveSample sample = GerstnerOcean.sampleRest(rest[0], rest[1], time);
+
+                double errX = Math.abs(sample.displacedX() - targetX);
+                double errZ = Math.abs(sample.displacedZ() - targetZ);
+
+                assertTrue(errX < 1e-3, "Inverse solver X residual must be < 1mm, got: " + errX);
+                assertTrue(errZ < 1e-3, "Inverse solver Z residual must be < 1mm, got: " + errZ);
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("Fluid orbital velocity corresponds to physical wave motion")
+    public void testFluidOrbitalVelocity() {
+        WaveVec3 vel = GerstnerOcean.getWaterFlowVelocity(10.0, 20.0, 100, 0.0f);
+        assertNotNull(vel);
+
+        // Flow velocities in ocean swell should be realistic (0.1 - 4.0 m/s)
+        double speed = vel.length();
+        assertTrue(speed > 0.0, "Fluid orbital speed should be non-zero during wave propagation");
+        assertTrue(speed < 10.0, "Fluid orbital speed should remain physical and bounded (< 10 m/s)");
+    }
+
+    @Test
+    @DisplayName("Weather intensity modulates wave elevation dynamically")
+    public void testWeatherIntensityScaling() {
+        GerstnerOcean.setWeatherIntensity(1.0);
+        GerstnerOcean.WaveSample normalSample = GerstnerOcean.sampleRest(0.0, 0.0, 0.0);
+
+        GerstnerOcean.setWeatherIntensity(2.0);
+        GerstnerOcean.WaveSample stormySample = GerstnerOcean.sampleRest(0.0, 0.0, 0.0);
+
+        double seaLevel = GerstnerOcean.getSeaLevel();
+        double normalOffset = Math.abs(normalSample.displacedY() - seaLevel);
+        double stormyOffset = Math.abs(stormySample.displacedY() - seaLevel);
+
+        // At rest coordinate, y' - seaLevel = intensity * sum(A_i * cos(theta_i))
+        // Hence stormy offset must scale exactly 2x with weather intensity
+        assertEquals(normalOffset * 2.0, stormyOffset, 1e-4,
+                "Stormy wave elevation offset should scale proportionally with weather intensity");
+    }
+
+    @Test
+    @DisplayName("Octave directional spreading produces varied wave directions")
+    public void testDirectionalSpreading() {
+        WaveOctave[] octaves = GerstnerOcean.getActiveOctaves();
+        assertEquals(8, octaves.length, "Should have 8 spectrum octaves");
+
+        // Verify all direction vectors are unit length
+        for (WaveOctave oct : octaves) {
+            double len = Math.hypot(oct.dirX, oct.dirZ);
+            assertEquals(1.0, len, 1e-4, "Octave direction must be normalized");
+        }
+
+        // Verify directions are not all identical (spread across angles)
+        boolean hasVariation = false;
+        double firstDirX = octaves[0].dirX;
+        double firstDirZ = octaves[0].dirZ;
+        for (int i = 1; i < octaves.length; i++) {
+            if (Math.abs(octaves[i].dirX - firstDirX) > 0.05 || Math.abs(octaves[i].dirZ - firstDirZ) > 0.05) {
+                hasVariation = true;
+                break;
+            }
+        }
+        assertTrue(hasVariation, "Wave octaves must possess varied directional spreading");
+    }
+
+    @Test
+    @DisplayName("Steepness sum budget ceiling is strictly bounded below 1.0 to prevent self-intersection")
+    public void testSteepnessSumBudgetCeiling() {
+        WaveOctave[] octaves = GerstnerOcean.getActiveOctaves();
+        double steepnessSum = 0.0;
+        for (WaveOctave oct : octaves) {
+            steepnessSum += oct.kQA;
+        }
+
+        // Must stay <= 0.40 < 1.0 to guarantee Banach contraction and gentle rounded crests without sharp spikes
+        assertTrue(steepnessSum <= 0.40, "Total steepness budget sum must not exceed 0.40, got: " + steepnessSum);
+        assertTrue(steepnessSum >= 0.10, "Total steepness budget should be positive for gentle rolling crests, got: " + steepnessSum);
+    }
+
+    @Test
+    @DisplayName("Octaves possess randomized phase offsets eliminating origin symmetry")
+    public void testPhaseOffsets() {
+        WaveOctave[] octaves = GerstnerOcean.getActiveOctaves();
+        boolean hasNonZeroPhase = false;
+        for (WaveOctave oct : octaves) {
+            if (Math.abs(oct.phaseOffset) > 1e-3) {
+                hasNonZeroPhase = true;
+            }
+            assertTrue(oct.phaseOffset >= 0.0 && oct.phaseOffset <= 2.0 * Math.PI + 1e-4,
+                    "Phase offset must be in [0, 2pi), got: " + oct.phaseOffset);
+        }
+        assertTrue(hasNonZeroPhase, "At least some octaves must have non-zero phase offsets");
+    }
+
+    @Test
+    @DisplayName("Wind direction dynamically modulates active octave directional distribution")
+    public void testWindModulation() {
+        // Change wind to blow purely in -X direction
+        GerstnerOcean.setWind(-1.0, 0.0);
+        WaveOctave[] octaves = GerstnerOcean.getActiveOctaves();
+
+        // Primary swell (index 0) must align closely with wind (-1, 0)
+        WaveOctave primary = octaves[0];
+        assertTrue(primary.dirX < -0.8, "Primary swell should align with wind direction (-1, 0), got: " + primary.dirX);
+
+        // Reset to default
+        GerstnerOcean.resetToDefaultOctaves();
+    }
+
+    @Test
+    @DisplayName("Domain warping produces smooth bounded spatial coordinate perturbation")
+    public void testDomainWarping() {
+        double x = 42.0;
+        double z = -17.0;
+
+        double wx = GerstnerOcean.getWarpedX(x, z);
+        double wz = GerstnerOcean.getWarpedZ(x, z);
+
+        // Perturbation should be non-zero
+        assertNotEquals(x, wx);
+        assertNotEquals(z, wz);
+
+        // Perturbation must be bounded by WARP_STRENGTH (8.0m)
+        assertTrue(Math.abs(wx - x) <= 8.01, "Warped X deviation must be <= WARP_STRENGTH");
+        assertTrue(Math.abs(wz - z) <= 8.01, "Warped Z deviation must be <= WARP_STRENGTH");
+    }
+
+    @Test
+    @DisplayName("Shoreline attenuation smoothly transitions surface height to rest level without bulges")
+    public void testShorelineAttenuationAndRestLevel() {
+        double rest = GerstnerOcean.getRestSurfaceHeight();
+        assertEquals(62.0 + 8.0 / 9.0, rest, EPSILON, "Rest surface height must equal vanilla water surface (62.889)");
+
+        // At factor 0.0 (land / inland water), visual surface is exactly flat rest height
+        double peakRaw = 65.5;
+        double troughRaw = 61.2;
+        assertEquals(rest, GerstnerOcean.toVisualSurfaceHeight(peakRaw, 0.0), EPSILON);
+        assertEquals(rest, GerstnerOcean.toVisualSurfaceHeight(troughRaw, 0.0), EPSILON);
+
+        // Continuous monotonic falloff: as factor drops from 1.0 to 0.0, wave displacement scales down cleanly
+        float prevHeight = GerstnerOcean.toVisualSurfaceHeight(peakRaw, 1.0);
+        for (double f = 0.9; f >= 0.0; f -= 0.1) {
+            float h = GerstnerOcean.toVisualSurfaceHeight(peakRaw, f);
+            assertTrue(h <= prevHeight + EPSILON, "Peak height must monotonically decrease towards rest level");
+            assertTrue(h >= rest - EPSILON, "Wave height should not dip below rest level for positive swell");
+            prevHeight = h;
+        }
+    }
+
+    @Test
+    @DisplayName("Damped sample returns flat water physics when factor is 0")
+    public void testDampedSampleFlatAtZeroFactor() {
+        GerstnerOcean.WaveSample raw = GerstnerOcean.sampleWave(100.0, -50.0, 42L, 0.0f);
+        GerstnerOcean.WaveSample damped = GerstnerOcean.dampSample(raw, 0.0);
+
+        assertEquals(GerstnerOcean.getRestSurfaceHeight(), damped.displacedY(), EPSILON);
+        assertEquals(0.0, damped.normal().x(), EPSILON);
+        assertEquals(1.0, damped.normal().y(), EPSILON);
+        assertEquals(0.0, damped.normal().z(), EPSILON);
+        assertEquals(0.0, damped.velocity().length(), EPSILON);
+        assertEquals(0.0, damped.foamFactor(), EPSILON);
+    }
+}

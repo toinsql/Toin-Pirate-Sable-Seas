@@ -1,0 +1,177 @@
+package com.toin.piratesableseas.mixin;
+
+import com.toin.piratesableseas.ocean.GerstnerOcean;
+import com.toin.piratesableseas.ocean.WaveVec3;
+import net.minecraft.core.BlockPos;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+/**
+ * Core hydrodynamics mixin for all Entity instances in Minecraft NeoForge 1.21.1.
+ * <p>
+ * Replaces vanilla flat block-based water detection with the analytical Gerstner wave spectrum:
+ * <ul>
+ *   <li><b>isInWater:</b> True when entity is below the local dynamic wave height.</li>
+ *   <li><b>isEyeInFluid:</b> True when eye position is submerged beneath the wave height.</li>
+ *   <li><b>getFluidHeight:</b> Submersion height relative to the dynamic wave surface.</li>
+ *   <li><b>updateFluidHeightAndDoFluidPushing:</b> Gentle Archimedean buoyancy and lateral swell drift.</li>
+ * </ul>
+ * <b>100% vanilla swimming freedom:</b> Zero artificial elevator pushes. Entities can dive,
+ * swim, and tread water naturally like Physics Mod Ocean.
+ */
+@Mixin(Entity.class)
+public abstract class EntityWaveMixin {
+
+    @Shadow public abstract Level level();
+    @Shadow public abstract double getX();
+    @Shadow public abstract double getY();
+    @Shadow public abstract double getZ();
+    @Shadow public abstract double getEyeY();
+    @Shadow public abstract Vec3 getDeltaMovement();
+    @Shadow public abstract void setDeltaMovement(Vec3 motion);
+    @Shadow public abstract void resetFallDistance();
+    @Shadow public abstract void clearFire();
+    @Shadow public abstract AABB getBoundingBox();
+
+    /**
+     * Checks if the entity is within the sea-level ocean water column.
+     */
+    private boolean isInsideOceanWaterColumn(double posY) {
+        Level world = this.level();
+        if (world == null || world.dimension() != Level.OVERWORLD) {
+            return false;
+        }
+        if (!GerstnerOcean.isWaveColumn(world, this.getX(), this.getZ())) {
+            return false;
+        }
+        double seaLevel = GerstnerOcean.getSeaLevel();
+        if (posY > seaLevel + 30.0 || posY < seaLevel - 40.0) {
+            return false;
+        }
+        BlockPos checkPos = BlockPos.containing(this.getX(), seaLevel - 1.0, this.getZ());
+        if (!world.hasChunk(checkPos.getX() >> 4, checkPos.getZ() >> 4)) {
+            return false;
+        }
+        return world.getFluidState(checkPos).is(FluidTags.WATER);
+    }
+
+    private float getSyncedWaveHeight(double x, double z) {
+        Level world = this.level();
+        long worldTime = world != null ? world.getGameTime() : 0L;
+        if (world != null && world.isClientSide()) {
+            return GerstnerOcean.getVisualSurfaceHeight(world, x, z, worldTime, GerstnerOcean.getCurrentPartialTick());
+        }
+        return GerstnerOcean.getVisualSurfaceHeightFast(world, x, z, worldTime, 0.0f);
+    }
+
+    /**
+     * Returns true when the entity's body is below the dynamic Gerstner wave height.
+     */
+    @Inject(method = "isInWater", at = @At("HEAD"), cancellable = true)
+    private void injectDynamicOceanIsInWater(CallbackInfoReturnable<Boolean> cir) {
+        double posY = this.getY();
+        if (isInsideOceanWaterColumn(posY)) {
+            float waveHeight = getSyncedWaveHeight(this.getX(), this.getZ());
+            if (posY < waveHeight) {
+                cir.setReturnValue(true);
+            } else {
+                cir.setReturnValue(false);
+            }
+        }
+    }
+
+    /**
+     * Prevents drowning when head is in the air trough of a wave, and ensures drowning begins
+     * only when the head is actually submerged below the dynamic wave surface.
+     */
+    @Inject(method = "isEyeInFluid", at = @At("HEAD"), cancellable = true)
+    private void injectDynamicOceanIsEyeInFluid(TagKey<Fluid> fluidTag, CallbackInfoReturnable<Boolean> cir) {
+        if (fluidTag == FluidTags.WATER) {
+            double eyeY = this.getEyeY();
+            if (isInsideOceanWaterColumn(eyeY)) {
+                float waveHeight = getSyncedWaveHeight(this.getX(), this.getZ());
+                if (eyeY < waveHeight) {
+                    cir.setReturnValue(true);
+                } else {
+                    cir.setReturnValue(false);
+                }
+            }
+        }
+    }
+
+    /**
+     * Accurately reports fluid submersion height based on the dynamic wave surface.
+     */
+    @Inject(method = "getFluidHeight", at = @At("HEAD"), cancellable = true)
+    private void injectDynamicOceanFluidHeight(TagKey<Fluid> fluidTag, CallbackInfoReturnable<Double> cir) {
+        if (fluidTag == FluidTags.WATER) {
+            double posY = this.getY();
+            if (isInsideOceanWaterColumn(posY)) {
+                float waveHeight = getSyncedWaveHeight(this.getX(), this.getZ());
+                double submersion = waveHeight - posY;
+                if (submersion > 0.0) {
+                    double maxSubmersion = this.getBoundingBox().getYsize();
+                    cir.setReturnValue(Math.min(submersion, maxSubmersion));
+                } else {
+                    cir.setReturnValue(0.0);
+                }
+            }
+        }
+    }
+
+    /**
+     * Hooks fluid pushing to apply realistic Archimedean buoyancy at the surface and lateral
+     * swell drift along wave gradients.
+     */
+    @Inject(method = "updateFluidHeightAndDoFluidPushing", at = @At("HEAD"), cancellable = true)
+    private void injectDynamicOceanFluidPhysics(TagKey<Fluid> fluidTag, double motionScale, CallbackInfoReturnable<Boolean> cir) {
+        if (fluidTag == FluidTags.WATER) {
+            double posY = this.getY();
+            if (isInsideOceanWaterColumn(posY)) {
+                Level world = this.level();
+                long worldTime = world.getGameTime();
+                double posX = this.getX();
+                double posZ = this.getZ();
+
+                float waveHeight = getSyncedWaveHeight(posX, posZ);
+                double submersion = waveHeight - posY;
+
+                if (submersion > 0.0) {
+                    this.resetFallDistance();
+                    this.clearFire();
+
+                    Vec3 motion = this.getDeltaMovement();
+
+                    // Subtle horizontal wave current along surface gradient with depth attenuation
+                    float partialTick = (world != null && world.isClientSide()) ? GerstnerOcean.getCurrentPartialTick() : 0.0f;
+                    WaveVec3 normal = GerstnerOcean.getSurfaceNormal(world, posX, posZ, worldTime, partialTick);
+                    double depthWarp = GerstnerOcean.getDepthWarp(posY);
+                    double driftScale = Math.min(submersion, 1.0) * 0.012 * depthWarp;
+                    double driftX = -normal.x() * driftScale;
+                    double driftZ = -normal.z() * driftScale;
+
+                    // ZERO vertical forces: motion.y is preserved 100% as-is.
+                    // Allows complete vanilla swimming freedom to dive down to seabed without elevator pull.
+                    this.setDeltaMovement(new Vec3(
+                            motion.x + driftX,
+                            motion.y,
+                            motion.z + driftZ
+                    ));
+
+                    cir.setReturnValue(true);
+                }
+            }
+        }
+    }
+}
+

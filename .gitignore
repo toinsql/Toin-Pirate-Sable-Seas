@@ -1,0 +1,58 @@
+.gradle
+build/
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/main/**/build/
+!**/src/test/**/build/
+.kotlin
+
+### IDE ###
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+!**/src/main/**/out/
+!**/src/test/**/out/
+.vscode/
+
+### NetBeans & Eclipse ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+bin/
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+### Minecraft runtime & logs ###
+run/*
+!run/mods/
+run/mods/*
+!run/mods/*.jar
+logs/
+*.log
+
+### Temporary / Scratch / Decompiled ###
+PhysicsModDecompiled/
+scratch/
+brain_*.txt
+*_raw.txt
+*_temp.java
+SableCompat.java
+wakes.mixins.json
+wakes.sable.mixins.json
+
+### Binaries & archives ###
+*.exe
+*.zip
+*.tar.gz
+
+### OS ###
+.DS_Store
+Thumbs.db

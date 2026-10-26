@@ -1,0 +1,858 @@
+package com.toin.piratesableseas.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.toin.piratesableseas.ocean.FoamField;
+import com.toin.piratesableseas.ocean.FoamSettings;
+import com.toin.piratesableseas.ocean.GerstnerOcean;
+import com.toin.piratesableseas.ocean.OceanConfig;
+import com.toin.piratesableseas.ocean.OceanEnvironment;
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import org.joml.Matrix4f;
+
+/**
+ * Dynamic ocean wave renderer replicating Physics Mod Ocean.
+ * <p>
+ * - Renders continuous undulating 3D wave geometry matching Physics Mod visuals.
+ * - Dynamically matches the player's full render distance via 3 concentric snap-aligned LOD rings:
+ *     Ring 0 (0..32m): fine 1m step, full wakes, foam overlay, underside face, C0 border continuity.
+ *     Ring 1 (32..80m): 2m step, wave crests, top face, C0 border continuity.
+ *     Ring 2 (80..renderDistance): 4m step, fast Gerstner evaluation, smooth horizon fog taper.
+ * - Uses authentic animated Minecraft water texture from the block texture atlas.
+ * - Tints all vertices with the local biome water color.
+ * - Troughs sit at sea level ensuring flat vanilla water never cuts through.
+ * - Uses standard RenderType.translucent() for 100% Sodium/Iris/Veil compatibility.
+ */
+public class OceanRenderer {
+
+    // Ring 0 (Near LOD): radius 24m, step 1m -> 48x48m area, 49x49 vertices
+    private static final int RADIUS_0 = 24;
+    private static final int STEP_0 = 1;
+    private static final int STEPS_0 = (RADIUS_0 * 2) / STEP_0; // 48
+    private static final int COUNT_0_1D = STEPS_0 + 1;          // 49
+    private static final int TOTAL_VERT_0 = COUNT_0_1D * COUNT_0_1D; // 2401
+
+    // Ring 1 (Mid LOD): radius 64m, step 4m -> 128x128m area, 33x33 vertices
+    private static final int RADIUS_1 = 64;
+    private static final int STEP_1 = 4;
+    private static final int STEPS_1 = (RADIUS_1 * 2) / STEP_1; // 32
+    private static final int COUNT_1_1D = STEPS_1 + 1;          // 33
+    private static final int TOTAL_VERT_1 = COUNT_1_1D * COUNT_1_1D; // 1089
+
+    // Ring 2 (Far LOD): max radius up to 512m, step 16m -> max 64 steps, 65x65 vertices
+    private static final int MAX_STEPS_2 = 64;
+    private static final int COUNT_2_1D = MAX_STEPS_2 + 1;      // 65
+    private static final int TOTAL_VERT_2 = COUNT_2_1D * COUNT_2_1D; // 4225
+
+    private static final float WATER_ALPHA = 1.0f;
+    private static final double FOAM_UV_SCALE = 0.05; // matches Physics Mod: world * 0.05 * textureScale
+    private static final float FOAM_Y_OFFSET = 0.02f; // lifts foam overlay above the water quad (z-fighting)
+
+    // Pre-allocated flat buffers for Ring 0
+    private static final float[] vertY0 = new float[TOTAL_VERT_0];
+    private static final float[] foamVal0 = new float[TOTAL_VERT_0];
+    private static final float[] factorVal0 = new float[TOTAL_VERT_0];
+    private static final int[] vertLight0 = new int[TOTAL_VERT_0];
+    private static final float[] vertR0 = new float[TOTAL_VERT_0];
+    private static final float[] vertG0 = new float[TOTAL_VERT_0];
+    private static final float[] vertB0 = new float[TOTAL_VERT_0];
+    private static final float[] vertA0 = new float[TOTAL_VERT_0];
+    private static final boolean[] isWaterCol0 = new boolean[TOTAL_VERT_0];
+
+    // Pre-allocated flat buffers for Ring 1
+    private static final float[] vertY1 = new float[TOTAL_VERT_1];
+    private static final float[] factorVal1 = new float[TOTAL_VERT_1];
+    private static final int[] vertLight1 = new int[TOTAL_VERT_1];
+    private static final boolean[] isWaterCol1 = new boolean[TOTAL_VERT_1];
+
+    // Pre-allocated flat buffers for Ring 2
+    private static final float[] vertY2 = new float[TOTAL_VERT_2];
+    private static final float[] factorVal2 = new float[TOTAL_VERT_2];
+    private static final int[] vertLight2 = new int[TOTAL_VERT_2];
+    private static final boolean[] isWaterCol2 = new boolean[TOTAL_VERT_2];
+
+    private static final BlockPos.MutableBlockPos mutPos = new BlockPos.MutableBlockPos();
+    private static final FoamField FOAM_FIELD = new FoamField();
+    private static final float[] colorBuffer = new float[4];
+    private static long lastGameTime = -1;
+    private static float lastPartialTick = 0.0f;
+    private static TextureAtlasSprite cachedWaterSprite = null;
+
+    public static void onRenderLevelStage(RenderLevelStageEvent event) {
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) {
+            return;
+        }
+
+        Minecraft mc = Minecraft.getInstance();
+        ClientLevel level = mc.level;
+        if (level == null) {
+            return;
+        }
+
+        Camera camera = event.getCamera();
+        Vec3 camPos = camera.getPosition();
+        double seaLevel = GerstnerOcean.getSeaLevel();
+
+        // Only render when camera is within ocean altitude range
+        if (camPos.y < seaLevel - 30.0 || camPos.y > seaLevel + 100.0) {
+            return;
+        }
+
+        // Fast check: verify water exists near player (radius 48m, covers beaches, cliffs, docks, and boats)
+        mutPos.set(camPos.x, seaLevel - 1.0, camPos.z);
+        if (!level.getFluidState(mutPos).is(FluidTags.WATER)) {
+            boolean hasWaterNearby = false;
+            for (int dx = -48; dx <= 48; dx += 16) {
+                for (int dz = -48; dz <= 48; dz += 16) {
+                    mutPos.set(camPos.x + dx, seaLevel - 1.0, camPos.z + dz);
+                    if (level.getFluidState(mutPos).is(FluidTags.WATER)) {
+                        hasWaterNearby = true;
+                        break;
+                    }
+                }
+                if (hasWaterNearby) break;
+            }
+            if (!hasWaterNearby) return;
+        }
+
+        PoseStack poseStack = event.getPoseStack();
+        MultiBufferSource.BufferSource bufferSource = mc.renderBuffers().bufferSource();
+        VertexConsumer consumer = bufferSource.getBuffer(RenderType.translucent());
+
+        Matrix4f poseMatrix = poseStack.last().pose();
+
+        // Retrieve authentic animated water sprite from block texture atlas
+        TextureAtlasSprite waterSprite = cachedWaterSprite;
+        if (waterSprite == null) {
+            try {
+                waterSprite = mc.getModelManager().getAtlas(TextureAtlas.LOCATION_BLOCKS)
+                        .getSprite(ResourceLocation.withDefaultNamespace("block/water_still"));
+                if (waterSprite != null && !waterSprite.contents().name().getPath().contains("missing")) {
+                    cachedWaterSprite = waterSprite;
+                }
+            } catch (Throwable ignored) {
+                waterSprite = null;
+            }
+        }
+        if (waterSprite == null) {
+            try {
+                waterSprite = mc.getTextureAtlas(TextureAtlas.LOCATION_BLOCKS)
+                        .apply(ResourceLocation.withDefaultNamespace("block/water_still"));
+                if (waterSprite != null && !waterSprite.contents().name().getPath().contains("missing")) {
+                    cachedWaterSprite = waterSprite;
+                }
+            } catch (Throwable ignored) {
+                waterSprite = null;
+            }
+        }
+
+        // Failsafe: if water sprite cannot be resolved, abort to never render the entire atlas sheet
+        if (waterSprite == null) {
+            return;
+        }
+
+        float u0 = waterSprite.getU0();
+        float u1 = waterSprite.getU1();
+        float v0 = waterSprite.getV0();
+        float v1 = waterSprite.getV1();
+
+        // Biome water color at camera
+        mutPos.set(camPos.x, seaLevel - 1.0, camPos.z);
+        int waterColor = level.getBiome(mutPos).value().getWaterColor();
+        float baseRed = ((waterColor >> 16) & 0xFF) / 255.0f;
+        float baseGreen = ((waterColor >> 8) & 0xFF) / 255.0f;
+        float baseBlue = (waterColor & 0xFF) / 255.0f;
+
+        float partialTick = mc.getTimer().getGameTimeDeltaPartialTick(false);
+        GerstnerOcean.setCurrentPartialTick(partialTick);
+        long gameTime = level.getGameTime();
+
+        // Update foam field accumulation, exponential decay, and active turbulence bubble particles
+        double dt = (lastGameTime < 0) ? 0.05 : ((gameTime - lastGameTime) * 0.05 + (partialTick - lastPartialTick) * 0.05);
+        if (dt < 0.001 || dt > 0.2) dt = 0.05;
+        lastGameTime = gameTime;
+        lastPartialTick = partialTick;
+
+        FOAM_FIELD.update(camPos.x, camPos.z, dt, gameTime);
+
+        // Shared 16-block grid snap center to eliminate mesh jitter and swimming during camera motion
+        int snapX = (int) Math.floor(camPos.x / 16.0) * 16;
+        int snapZ = (int) Math.floor(camPos.z / 16.0) * 16;
+        double camX = camPos.x;
+        double camY = camPos.y;
+        double camZ = camPos.z;
+
+        // Wave render distance strictly follows player's render distance setting
+        int renderChunks = mc.options.getEffectiveRenderDistance();
+        int maxRenderDist = Math.max(32, renderChunks * 16);
+
+        double weather = GerstnerOcean.getWeatherIntensity();
+        double timeSec = (gameTime + partialTick) / GerstnerOcean.TICKS_PER_SECOND;
+        double baseWaterLevel = GerstnerOcean.getRestSurfaceHeight() + 0.015;
+
+        // Iris shaderpack water detection
+        Object irisBuilder = IrisCompat.findBlockSensitiveBuilder(consumer);
+        int waterBlockId = (irisBuilder != null) ? IrisCompat.getWaterBlockId(gameTime) : 11102;
+
+        // Textured foam overlay (Physics Mod foam)
+        boolean texturedFoam = !IrisCompat.isShaderPackActive(gameTime) && OceanFoamRenderType.isReady();
+        VertexConsumer foamConsumer = texturedFoam ? bufferSource.getBuffer(OceanFoamRenderType.get()) : null;
+
+        /* =====================================================================
+         * PASS 1: Sample Ring 0 (Near LOD, 0..24m, 1m step)
+         * ===================================================================== */
+        int minX0 = snapX - RADIUS_0;
+        int minZ0 = snapZ - RADIUS_0;
+
+        for (int i = 0; i <= STEPS_0; i++) {
+            double wx = minX0 + i * STEP_0;
+            for (int j = 0; j <= STEPS_0; j++) {
+                int idx = i * COUNT_0_1D + j;
+                double wz = minZ0 + j * STEP_0;
+
+                mutPos.set(wx, (int) (seaLevel - 1), wz);
+                boolean water = level.getFluidState(mutPos).is(FluidTags.WATER);
+                isWaterCol0[idx] = water;
+
+                if (!water) {
+                    vertY0[idx] = (float) baseWaterLevel;
+                    foamVal0[idx] = 0.0f;
+                    factorVal0[idx] = 0.0f;
+                    vertLight0[idx] = 0;
+                    vertR0[idx] = baseRed;
+                    vertG0[idx] = baseGreen;
+                    vertB0[idx] = baseBlue;
+                    vertA0[idx] = WATER_ALPHA;
+                    continue;
+                }
+
+                float factor = OceanEnvironment.getWaveFactor(level, wx, wz);
+                factorVal0[idx] = factor;
+
+                if (factor <= 0.05f) {
+                    vertY0[idx] = (float) baseWaterLevel;
+                    foamVal0[idx] = 0.0f;
+                    vertLight0[idx] = 0;
+                    vertR0[idx] = baseRed;
+                    vertG0[idx] = baseGreen;
+                    vertB0[idx] = baseBlue;
+                    vertA0[idx] = WATER_ALPHA;
+                    continue;
+                }
+
+                foamVal0[idx] = FOAM_FIELD.getFoam(wx, wz) * factor;
+                GerstnerOcean.WaveSample sample = GerstnerOcean.sampleWave(wx, wz, gameTime, partialTick);
+                double swell = GerstnerOcean.smoothSwell(sample.displacedY() - seaLevel, weather);
+                vertY0[idx] = (float) (baseWaterLevel + swell * factor);
+
+                int lightY = Math.max((int) Math.ceil(vertY0[idx] + 0.5f), (int) seaLevel + 1);
+                mutPos.set(wx, lightY, wz);
+                vertLight0[idx] = LevelRenderer.getLightColor(level, mutPos);
+
+                if (texturedFoam) {
+                    vertR0[idx] = baseRed;
+                    vertG0[idx] = baseGreen;
+                    vertB0[idx] = baseBlue;
+                    vertA0[idx] = WATER_ALPHA;
+                } else {
+                    computeFoamVertexColor(baseRed, baseGreen, baseBlue, foamVal0[idx], wx, wz, vertY0[idx] - (float) baseWaterLevel, timeSec, colorBuffer);
+                    vertR0[idx] = colorBuffer[0];
+                    vertG0[idx] = colorBuffer[1];
+                    vertB0[idx] = colorBuffer[2];
+                    vertA0[idx] = colorBuffer[3];
+                }
+            }
+        }
+
+        // Ring 0 Outer Border Sealing: linearly interpolate vertices between multiples of 4 (STEP_1)
+        // to mathematically guarantee 100% C0 seam closure against Ring 1's 4m quad edges
+        for (int j = 0; j < STEPS_0; j += 4) {
+            int j0 = j;
+            int j1 = j + 4;
+            float yTop0 = vertY0[j0];
+            float yTop1 = vertY0[j1];
+            int lastRow = STEPS_0 * COUNT_0_1D;
+            float yBot0 = vertY0[lastRow + j0];
+            float yBot1 = vertY0[lastRow + j1];
+
+            for (int d = 1; d < 4; d++) {
+                float t = d * 0.25f;
+                vertY0[j0 + d] = (1.0f - t) * yTop0 + t * yTop1;
+                vertY0[lastRow + j0 + d] = (1.0f - t) * yBot0 + t * yBot1;
+            }
+        }
+        for (int i = 0; i < STEPS_0; i += 4) {
+            int i0 = i;
+            int i1 = i + 4;
+            float yLeft0 = vertY0[i0 * COUNT_0_1D];
+            float yLeft1 = vertY0[i1 * COUNT_0_1D];
+            int lastCol = STEPS_0;
+            float yRight0 = vertY0[i0 * COUNT_0_1D + lastCol];
+            float yRight1 = vertY0[i1 * COUNT_0_1D + lastCol];
+
+            for (int d = 1; d < 4; d++) {
+                float t = d * 0.25f;
+                vertY0[(i0 + d) * COUNT_0_1D] = (1.0f - t) * yLeft0 + t * yLeft1;
+                vertY0[(i0 + d) * COUNT_0_1D + lastCol] = (1.0f - t) * yRight0 + t * yRight1;
+            }
+        }
+
+        /* =====================================================================
+         * PASS 2: Sample Ring 1 (Mid LOD, 24..64m, 4m step)
+         * ===================================================================== */
+        int r1 = Math.min(RADIUS_1, maxRenderDist);
+        int steps1 = (r1 * 2) / STEP_1;
+        int count1 = steps1 + 1;
+        int minX1 = snapX - r1;
+        int minZ1 = snapZ - r1;
+
+        if (maxRenderDist > RADIUS_0) {
+            for (int i = 0; i <= steps1; i++) {
+                double wx = minX1 + i * STEP_1;
+                for (int j = 0; j <= steps1; j++) {
+                    int idx = i * count1 + j;
+                    double wz = minZ1 + j * STEP_1;
+
+                    mutPos.set(wx, (int) (seaLevel - 1), wz);
+                    boolean water = level.hasChunk((int) wx >> 4, (int) wz >> 4) && level.getFluidState(mutPos).is(FluidTags.WATER);
+                    isWaterCol1[idx] = water;
+
+                    if (!water) {
+                        vertY1[idx] = (float) baseWaterLevel;
+                        factorVal1[idx] = 0.0f;
+                        vertLight1[idx] = 0;
+                        continue;
+                    }
+
+                    float factor = OceanEnvironment.getWaveFactor(level, wx, wz);
+                    factorVal1[idx] = factor;
+
+                    if (factor <= 0.05f) {
+                        vertY1[idx] = (float) baseWaterLevel;
+                        vertLight1[idx] = 0;
+                        continue;
+                    }
+
+                    GerstnerOcean.WaveSample sample = GerstnerOcean.sampleWave(wx, wz, gameTime, partialTick);
+                    double swell = GerstnerOcean.smoothSwell(sample.displacedY() - seaLevel, weather);
+                    vertY1[idx] = (float) (baseWaterLevel + swell * factor);
+
+                    int lightY = Math.max((int) Math.ceil(vertY1[idx] + 0.5f), (int) seaLevel + 1);
+                    mutPos.set(wx, lightY, wz);
+                    vertLight1[idx] = LevelRenderer.getLightColor(level, mutPos);
+                }
+            }
+
+            // Ring 1 Outer Border Sealing: linearly interpolate vertices between multiples of 16 (STEP_2)
+            // to mathematically guarantee 100% C0 seam closure against Ring 2's 16m quad edges
+            if (maxRenderDist > RADIUS_1) {
+                for (int j = 0; j < steps1; j += 4) {
+                    int j0 = j;
+                    int j1 = j + 4;
+                    float yTop0 = vertY1[j0];
+                    float yTop1 = vertY1[j1];
+                    int lastRow = steps1 * count1;
+                    float yBot0 = vertY1[lastRow + j0];
+                    float yBot1 = vertY1[lastRow + j1];
+
+                    for (int d = 1; d < 4; d++) {
+                        float t = d * 0.25f;
+                        vertY1[j0 + d] = (1.0f - t) * yTop0 + t * yTop1;
+                        vertY1[lastRow + j0 + d] = (1.0f - t) * yBot0 + t * yBot1;
+                    }
+                }
+                for (int i = 0; i < steps1; i += 4) {
+                    int i0 = i;
+                    int i1 = i + 4;
+                    float yLeft0 = vertY1[i0 * count1];
+                    float yLeft1 = vertY1[i1 * count1];
+                    int lastCol = steps1;
+                    float yRight0 = vertY1[i0 * count1 + lastCol];
+                    float yRight1 = vertY1[i1 * count1 + lastCol];
+
+                    for (int d = 1; d < 4; d++) {
+                        float t = d * 0.25f;
+                        vertY1[(i0 + d) * count1] = (1.0f - t) * yLeft0 + t * yLeft1;
+                        vertY1[(i0 + d) * count1 + lastCol] = (1.0f - t) * yRight0 + t * yRight1;
+                    }
+                }
+            }
+        }
+
+        /* =====================================================================
+         * PASS 3: Sample Ring 2 (Far LOD, 64..maxRenderDist, 16m step)
+         * ===================================================================== */
+        int r2 = maxRenderDist;
+        int step2 = 16;
+        int steps2 = Math.min(MAX_STEPS_2, (r2 * 2) / step2);
+        int count2 = steps2 + 1;
+        int minX2 = snapX - (steps2 / 2) * step2;
+        int minZ2 = snapZ - (steps2 / 2) * step2;
+
+        if (maxRenderDist > RADIUS_1) {
+            double fogFadeStart = Math.max(RADIUS_1, r2 - 32.0);
+
+            for (int i = 0; i <= steps2; i++) {
+                double wx = minX2 + i * step2;
+                for (int j = 0; j <= steps2; j++) {
+                    int idx = i * count2 + j;
+                    double wz = minZ2 + j * step2;
+
+                    mutPos.set(wx, (int) (seaLevel - 1), wz);
+                    boolean water = level.hasChunk((int) wx >> 4, (int) wz >> 4) && level.getFluidState(mutPos).is(FluidTags.WATER);
+                    isWaterCol2[idx] = water;
+
+                    if (!water) {
+                        vertY2[idx] = (float) baseWaterLevel;
+                        factorVal2[idx] = 0.0f;
+                        vertLight2[idx] = 0;
+                        continue;
+                    }
+
+                    float factor = OceanEnvironment.getWaveFactor(level, wx, wz);
+                    factorVal2[idx] = factor;
+
+                    if (factor <= 0.05f) {
+                        vertY2[idx] = (float) baseWaterLevel;
+                        vertLight2[idx] = 0;
+                        continue;
+                    }
+
+                    // Smooth horizon fog taper over the last 32 meters of render distance
+                    double dist = Math.hypot(wx - camX, wz - camZ);
+                    double fogFade;
+                    if (dist >= r2) {
+                        fogFade = 0.0;
+                    } else if (dist > fogFadeStart) {
+                        double t = (dist - fogFadeStart) / (r2 - fogFadeStart);
+                        fogFade = 1.0 - (t * t * (3.0 - 2.0 * t)); // smoothstep fade into fog
+                    } else {
+                        fogFade = 1.0;
+                    }
+
+                    float rawWaveY = GerstnerOcean.getWaveHeightFast(wx, wz, gameTime, partialTick);
+                    double swell = GerstnerOcean.smoothSwell(rawWaveY - seaLevel, weather);
+                    vertY2[idx] = (float) (baseWaterLevel + swell * factor * fogFade);
+
+                    int lightY = Math.max((int) Math.ceil(vertY2[idx] + 0.5f), (int) seaLevel + 1);
+                    mutPos.set(wx, lightY, wz);
+                    vertLight2[idx] = LevelRenderer.getLightColor(level, mutPos);
+                }
+            }
+        }
+
+        // Disable Iris flat face normal overwrite for smooth vertex normals
+        boolean prevFaceNormalOverwrite = IrisCompat.disableFaceNormalOverwrite();
+
+        try {
+            /* =================================================================
+             * PASS 4: Render Ring 0 (Near LOD) Quads
+             * ================================================================= */
+            for (int i = 0; i < STEPS_0; i++) {
+                double x0 = minX0 + i * STEP_0;
+                double x1 = x0 + STEP_0;
+
+                for (int j = 0; j < STEPS_0; j++) {
+                    int idx00 = i * COUNT_0_1D + j;
+                    int idx01 = i * COUNT_0_1D + (j + 1);
+                    int idx10 = (i + 1) * COUNT_0_1D + j;
+                    int idx11 = (i + 1) * COUNT_0_1D + (j + 1);
+
+                    if (!isWaterCol0[idx00] && !isWaterCol0[idx10] && !isWaterCol0[idx11] && !isWaterCol0[idx01]) {
+                        continue;
+                    }
+                    if (factorVal0[idx00] <= 0.05f && factorVal0[idx01] <= 0.05f && factorVal0[idx10] <= 0.05f && factorVal0[idx11] <= 0.05f) {
+                        continue;
+                    }
+
+                    double z0 = minZ0 + j * STEP_0;
+                    double z1 = z0 + STEP_0;
+
+                    // Top Face
+                    renderQuadTop(
+                            consumer, poseMatrix, irisBuilder, waterBlockId,
+                            x0, x1, z0, z1,
+                            vertY0[idx00], vertY0[idx01], vertY0[idx11], vertY0[idx10],
+                            vertLight0[idx00], vertLight0[idx01], vertLight0[idx11], vertLight0[idx10],
+                            vertR0[idx00], vertG0[idx00], vertB0[idx00], vertA0[idx00],
+                            vertR0[idx01], vertG0[idx01], vertB0[idx01], vertA0[idx01],
+                            vertR0[idx11], vertG0[idx11], vertB0[idx11], vertA0[idx11],
+                            vertR0[idx10], vertG0[idx10], vertB0[idx10], vertA0[idx10],
+                            u0, u1, v0, v1, camX, camY, camZ
+                    );
+
+                    // Bottom Face (visible when underwater near surface)
+                    renderQuadBottom(
+                            consumer, poseMatrix, irisBuilder, waterBlockId,
+                            x0, x1, z0, z1,
+                            vertY0[idx00], vertY0[idx01], vertY0[idx11], vertY0[idx10],
+                            vertLight0[idx00], vertLight0[idx01], vertLight0[idx11], vertLight0[idx10],
+                            vertR0[idx00], vertG0[idx00], vertB0[idx00], vertA0[idx00],
+                            vertR0[idx01], vertG0[idx01], vertB0[idx01], vertA0[idx01],
+                            vertR0[idx11], vertG0[idx11], vertB0[idx11], vertA0[idx11],
+                            vertR0[idx10], vertG0[idx10], vertB0[idx10], vertA0[idx10],
+                            u0, u1, v0, v1, camX, camY, camZ
+                    );
+
+                    // Textured foam overlay
+                    if (foamConsumer != null
+                            && (foamVal0[idx00] > 0.01f || foamVal0[idx01] > 0.01f
+                            || foamVal0[idx10] > 0.01f || foamVal0[idx11] > 0.01f)) {
+                        float fu0 = (float) (x0 * FOAM_UV_SCALE);
+                        float fu1 = (float) (x1 * FOAM_UV_SCALE);
+                        float fv0 = (float) (z0 * FOAM_UV_SCALE);
+                        float fv1 = (float) (z1 * FOAM_UV_SCALE);
+                        float yOff = FOAM_Y_OFFSET - (float) camY;
+                        float relX0 = (float) (x0 - camX);
+                        float relX1 = (float) (x1 - camX);
+                        float relZ0 = (float) (z0 - camZ);
+                        float relZ1 = (float) (z1 - camZ);
+
+                        foamConsumer.addVertex(poseMatrix, relX0, vertY0[idx00] + yOff, relZ0)
+                                .setColor(1.0f, 1.0f, 1.0f, foamVal0[idx00])
+                                .setUv(fu0, fv0)
+                                .setLight(vertLight0[idx00]);
+                        foamConsumer.addVertex(poseMatrix, relX0, vertY0[idx01] + yOff, relZ1)
+                                .setColor(1.0f, 1.0f, 1.0f, foamVal0[idx01])
+                                .setUv(fu0, fv1)
+                                .setLight(vertLight0[idx01]);
+                        foamConsumer.addVertex(poseMatrix, relX1, vertY0[idx11] + yOff, relZ1)
+                                .setColor(1.0f, 1.0f, 1.0f, foamVal0[idx11])
+                                .setUv(fu1, fv1)
+                                .setLight(vertLight0[idx11]);
+                        foamConsumer.addVertex(poseMatrix, relX1, vertY0[idx10] + yOff, relZ0)
+                                .setColor(1.0f, 1.0f, 1.0f, foamVal0[idx10])
+                                .setUv(fu1, fv0)
+                                .setLight(vertLight0[idx10]);
+                    }
+                }
+            }
+
+            /* =================================================================
+             * PASS 5: Render Ring 1 (Mid LOD) Quads
+             * ================================================================= */
+            if (maxRenderDist > RADIUS_0) {
+                int r0MinX = minX0;
+                int r0MaxX = minX0 + RADIUS_0 * 2;
+                int r0MinZ = minZ0;
+                int r0MaxZ = minZ0 + RADIUS_0 * 2;
+
+                for (int i = 0; i < steps1; i++) {
+                    double x0 = minX1 + i * STEP_1;
+                    double x1 = x0 + STEP_1;
+
+                    for (int j = 0; j < steps1; j++) {
+                        double z0 = minZ1 + j * STEP_1;
+                        double z1 = z0 + STEP_1;
+
+                        // Skip quads falling entirely inside Ring 0
+                        if (x0 >= r0MinX && x1 <= r0MaxX && z0 >= r0MinZ && z1 <= r0MaxZ) {
+                            continue;
+                        }
+
+                        int idx00 = i * count1 + j;
+                        int idx01 = i * count1 + (j + 1);
+                        int idx10 = (i + 1) * count1 + j;
+                        int idx11 = (i + 1) * count1 + (j + 1);
+
+                        if (!isWaterCol1[idx00] && !isWaterCol1[idx10] && !isWaterCol1[idx11] && !isWaterCol1[idx01]) {
+                            continue;
+                        }
+                        if (factorVal1[idx00] <= 0.05f && factorVal1[idx01] <= 0.05f && factorVal1[idx10] <= 0.05f && factorVal1[idx11] <= 0.05f) {
+                            continue;
+                        }
+
+                        renderQuadTopUniformColor(
+                                consumer, poseMatrix, irisBuilder, waterBlockId,
+                                x0, x1, z0, z1,
+                                vertY1[idx00], vertY1[idx01], vertY1[idx11], vertY1[idx10],
+                                vertLight1[idx00], vertLight1[idx01], vertLight1[idx11], vertLight1[idx10],
+                                baseRed, baseGreen, baseBlue, WATER_ALPHA,
+                                u0, u1, v0, v1, camX, camY, camZ
+                        );
+                    }
+                }
+            }
+
+            /* =================================================================
+             * PASS 6: Render Ring 2 (Far LOD, out to Horizon Fog) Quads
+             * ================================================================= */
+            if (maxRenderDist > RADIUS_1) {
+                int r1MinX = minX1;
+                int r1MaxX = minX1 + r1 * 2;
+                int r1MinZ = minZ1;
+                int r1MaxZ = minZ1 + r1 * 2;
+
+                for (int i = 0; i < steps2; i++) {
+                    double x0 = minX2 + i * step2;
+                    double x1 = x0 + step2;
+
+                    for (int j = 0; j < steps2; j++) {
+                        double z0 = minZ2 + j * step2;
+                        double z1 = z0 + step2;
+
+                        // Skip quads falling entirely inside Ring 1
+                        if (x0 >= r1MinX && x1 <= r1MaxX && z0 >= r1MinZ && z1 <= r1MaxZ) {
+                            continue;
+                        }
+
+                        int idx00 = i * count2 + j;
+                        int idx01 = i * count2 + (j + 1);
+                        int idx10 = (i + 1) * count2 + j;
+                        int idx11 = (i + 1) * count2 + (j + 1);
+
+                        if (!isWaterCol2[idx00] && !isWaterCol2[idx10] && !isWaterCol2[idx11] && !isWaterCol2[idx01]) {
+                            continue;
+                        }
+                        if (factorVal2[idx00] <= 0.05f && factorVal2[idx01] <= 0.05f && factorVal2[idx10] <= 0.05f && factorVal2[idx11] <= 0.05f) {
+                            continue;
+                        }
+
+                        renderQuadTopUniformColor(
+                                consumer, poseMatrix, irisBuilder, waterBlockId,
+                                x0, x1, z0, z1,
+                                vertY2[idx00], vertY2[idx01], vertY2[idx11], vertY2[idx10],
+                                vertLight2[idx00], vertLight2[idx01], vertLight2[idx11], vertLight2[idx10],
+                                baseRed, baseGreen, baseBlue, WATER_ALPHA,
+                                u0, u1, v0, v1, camX, camY, camZ
+                        );
+                    }
+                }
+            }
+        } finally {
+            if (irisBuilder != null) {
+                IrisCompat.endWaterBlock(irisBuilder);
+            }
+            IrisCompat.restoreFaceNormalOverwrite(prevFaceNormalOverwrite);
+        }
+
+        // Flush translucent buffer
+        bufferSource.endBatch(RenderType.translucent());
+
+        if (foamConsumer != null) {
+            OceanFoamRenderType.updateUniforms((float) timeSec, camX, camY, camZ);
+            bufferSource.endBatch(OceanFoamRenderType.get());
+        }
+    }
+
+    private static void renderQuadTop(
+            VertexConsumer consumer, Matrix4f poseMatrix, Object irisBuilder, int waterBlockId,
+            double x0, double x1, double z0, double z1,
+            float y00, float y01, float y11, float y10,
+            int light00, int light01, int light11, int light10,
+            float r0, float g0, float b0, float a0,
+            float r1, float g1, float b1, float a1,
+            float r2, float g2, float b2, float a2,
+            float r3, float g3, float b3, float a3,
+            float u0, float u1, float v0, float v1,
+            double camX, double camY, double camZ
+    ) {
+        float relX0 = (float) (x0 - camX);
+        float relX1 = (float) (x1 - camX);
+        float relZ0 = (float) (z0 - camZ);
+        float relZ1 = (float) (z1 - camZ);
+
+        if (irisBuilder != null) {
+            IrisCompat.beginWaterBlock(irisBuilder, waterBlockId, (int) Math.floor(relX0), (int) Math.floor(y00 - camY), (int) Math.floor(relZ0));
+        }
+
+        consumer.addVertex(poseMatrix, relX0, y00 - (float) camY, relZ0)
+                .setColor(r0, g0, b0, a0)
+                .setUv(u0, v0)
+                .setLight(light00)
+                .setNormal(0.0f, 1.0f, 0.0f);
+
+        consumer.addVertex(poseMatrix, relX0, y01 - (float) camY, relZ1)
+                .setColor(r1, g1, b1, a1)
+                .setUv(u0, v1)
+                .setLight(light01)
+                .setNormal(0.0f, 1.0f, 0.0f);
+
+        consumer.addVertex(poseMatrix, relX1, y11 - (float) camY, relZ1)
+                .setColor(r2, g2, b2, a2)
+                .setUv(u1, v1)
+                .setLight(light11)
+                .setNormal(0.0f, 1.0f, 0.0f);
+
+        consumer.addVertex(poseMatrix, relX1, y10 - (float) camY, relZ0)
+                .setColor(r3, g3, b3, a3)
+                .setUv(u1, v0)
+                .setLight(light10)
+                .setNormal(0.0f, 1.0f, 0.0f);
+
+        if (irisBuilder != null) {
+            IrisCompat.endWaterBlock(irisBuilder);
+        }
+    }
+
+    private static void renderQuadTopUniformColor(
+            VertexConsumer consumer, Matrix4f poseMatrix, Object irisBuilder, int waterBlockId,
+            double x0, double x1, double z0, double z1,
+            float y00, float y01, float y11, float y10,
+            int light00, int light01, int light11, int light10,
+            float r, float g, float b, float a,
+            float u0, float u1, float v0, float v1,
+            double camX, double camY, double camZ
+    ) {
+        renderQuadTop(
+                consumer, poseMatrix, irisBuilder, waterBlockId,
+                x0, x1, z0, z1,
+                y00, y01, y11, y10,
+                light00, light01, light11, light10,
+                r, g, b, a,
+                r, g, b, a,
+                r, g, b, a,
+                r, g, b, a,
+                u0, u1, v0, v1,
+                camX, camY, camZ
+        );
+    }
+
+    private static void renderQuadBottom(
+            VertexConsumer consumer, Matrix4f poseMatrix, Object irisBuilder, int waterBlockId,
+            double x0, double x1, double z0, double z1,
+            float y00, float y01, float y11, float y10,
+            int light00, int light01, int light11, int light10,
+            float r0, float g0, float b0, float a0,
+            float r1, float g1, float b1, float a1,
+            float r2, float g2, float b2, float a2,
+            float r3, float g3, float b3, float a3,
+            float u0, float u1, float v0, float v1,
+            double camX, double camY, double camZ
+    ) {
+        float relX0 = (float) (x0 - camX);
+        float relX1 = (float) (x1 - camX);
+        float relZ0 = (float) (z0 - camZ);
+        float relZ1 = (float) (z1 - camZ);
+
+        if (irisBuilder != null) {
+            IrisCompat.beginWaterBlock(irisBuilder, waterBlockId, (int) Math.floor(relX0), (int) Math.floor(y00 - camY), (int) Math.floor(relZ0));
+        }
+
+        consumer.addVertex(poseMatrix, relX1, y10 - (float) camY, relZ0)
+                .setColor(r3, g3, b3, a3)
+                .setUv(u1, v0)
+                .setLight(light10)
+                .setNormal(0.0f, -1.0f, 0.0f);
+
+        consumer.addVertex(poseMatrix, relX1, y11 - (float) camY, relZ1)
+                .setColor(r2, g2, b2, a2)
+                .setUv(u1, v1)
+                .setLight(light11)
+                .setNormal(0.0f, -1.0f, 0.0f);
+
+        consumer.addVertex(poseMatrix, relX0, y01 - (float) camY, relZ1)
+                .setColor(r1, g1, b1, a1)
+                .setUv(u0, v1)
+                .setLight(light01)
+                .setNormal(0.0f, -1.0f, 0.0f);
+
+        consumer.addVertex(poseMatrix, relX0, y00 - (float) camY, relZ0)
+                .setColor(r0, g0, b0, a0)
+                .setUv(u0, v0)
+                .setLight(light00)
+                .setNormal(0.0f, -1.0f, 0.0f);
+
+        if (irisBuilder != null) {
+            IrisCompat.endWaterBlock(irisBuilder);
+        }
+    }
+
+    /**
+     * Evaluates dynamic foam blending at world position (wx, wz).
+     * Synchronized with wave propagation direction, wave orbital deformation, and crest height.
+     */
+    private static void computeFoamVertexColor(
+            float baseR, float baseG, float baseB, float foamAmount,
+            double wx, double wz, float crestHeight, double timeSec, float[] out
+    ) {
+        // Below threshold: 100% natural transparent biome water with zero white film
+        if (foamAmount <= 0.020f) {
+            out[0] = baseR;
+            out[1] = baseG;
+            out[2] = baseB;
+            out[3] = WATER_ALPHA;
+            return;
+        }
+
+        OceanConfig cfg = GerstnerOcean.getConfig();
+        FoamSettings fs = FoamSettings.get();
+
+        // 1. Foam travel / drift along wave propagation direction
+        double waveDirX = cfg.windDirX();
+        double waveDirZ = cfg.windDirZ();
+        double perpX = -waveDirZ;
+        double perpZ = waveDirX;
+        double waveTravelSpeed = (0.50 + 0.03 * cfg.windSpeed()) * fs.drift();
+        double driftX = waveDirX * (timeSec * waveTravelSpeed);
+        double driftZ = waveDirZ * (timeSec * waveTravelSpeed);
+        double advectedX = wx - driftX;
+        double advectedZ = wz - driftZ;
+
+        // 2. Anisotropic stretch along wave surge (wind streaks)
+        double par = advectedX * waveDirX + advectedZ * waveDirZ;
+        double perp = advectedX * perpX + advectedZ * perpZ;
+        double stretchRatio = 1.0 + 0.40 * Mth.clamp((float) fs.stretch(), 0.0f, 3.0f);
+        double stretchedX = (par / stretchRatio) * waveDirX + (perp * stretchRatio) * perpX;
+        double stretchedZ = (par / stretchRatio) * waveDirZ + (perp * stretchRatio) * perpZ;
+
+        // 3. Wave harmonic orbital distortion ripples and curls foam shape
+        double wavePhase = (wx * waveDirX + wz * waveDirZ) * 0.22 - timeSec * 1.1;
+        double distortX = waveDirX * (Math.sin(wavePhase) * 0.40 * fs.stretch()) + perpX * (Math.cos(wavePhase * 0.8) * 0.25 * fs.stretch());
+        double distortZ = waveDirZ * (Math.sin(wavePhase) * 0.40 * fs.stretch()) + perpZ * (Math.cos(wavePhase * 0.8) * 0.25 * fs.stretch());
+        double posX = stretchedX + distortX;
+        double posZ = stretchedZ + distortZ;
+
+        // 4. Height-dependent shape modulation: thick on crests, thinning to lace in troughs
+        float crestFactor = Mth.clamp((crestHeight + 0.15f) * (float) fs.heightGain() * 0.85f, -0.6f, 2.0f);
+        float heightMaskMod = Mth.clamp(0.80f + 0.50f * crestFactor, 0.20f, 2.20f);
+
+        // Smooth cubic S-curve response modulated by height
+        float tFoam = Mth.clamp((foamAmount * heightMaskMod - 0.020f) / (0.65f - 0.020f), 0.0f, 1.0f);
+        float smoothFoam = tFoam * tFoam * (3.0f - 2.0f * tFoam);
+
+        // 5. Cellular bubble froth with dynamic coordinates
+        double bu1 = posX * 2.2 + timeSec * 0.05 * fs.mixing();
+        double bv1 = posZ * 2.2 + timeSec * 0.04 * fs.mixing();
+        double bu2 = posX * 4.4 - timeSec * 0.03 * fs.mixing();
+        double bv2 = posZ * 4.4 - timeSec * 0.05 * fs.mixing();
+
+        double c1 = Math.sin(bu1) * Math.cos(bv1);
+        double c2 = Math.cos(bu2) * Math.sin(bv2);
+        double bubbleDist = Math.sqrt(c1 * c1 + c2 * c2) * 1.35;
+        double bubbleCells = Math.max(0.0, 1.0 - Math.min(1.0, bubbleDist));
+        double bubbleFroth = Math.pow(bubbleCells, 1.8);
+
+        // 6. Macro clumping envelope with sheared flow for turbulent mixing
+        double uMacro = advectedX * 0.15 + timeSec * 0.02 * fs.drift();
+        double vMacro = advectedZ * 0.15 + timeSec * 0.015 * fs.drift();
+        double macroClump = Math.sin(uMacro * 3.14159 + Math.cos(vMacro * 3.14159)) * 0.35 + 0.65;
+
+        // Composite froth factor
+        float frothPattern = (float) (0.25 + 0.75 * (bubbleFroth * 0.75 + macroClump * 0.25));
+        float finalFoam = Mth.clamp(smoothFoam * frothPattern, 0.0f, 1.0f);
+
+        // Aerated bubble white with sparkling highlight on thick froth
+        float foamR = Mth.lerp(finalFoam, 0.94f, 1.0f);
+        float foamG = Mth.lerp(finalFoam, 0.97f, 1.0f);
+        float foamB = 1.0f;
+
+        out[0] = Mth.lerp(finalFoam * 0.88f, baseR, foamR);
+        out[1] = Mth.lerp(finalFoam * 0.88f, baseG, foamG);
+        out[2] = Mth.lerp(finalFoam * 0.88f, baseB, foamB);
+        out[3] = 1.0f;
+    }
+}

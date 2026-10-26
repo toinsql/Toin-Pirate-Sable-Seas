@@ -1,0 +1,29 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.toin.piratesableseas.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "BoatItemWaveMixin",
+    "BoatWaveMixin",
+    "EntityWaveMixin",
+    "PlayerWaveMixin",
+    "RegistrateDevFixMixin"
+  ],
+  "client": [
+    "client.BoatRenderMixin",
+    "client.BoatRiderRenderMixin",
+    "client.CameraWaveMixin",
+    "client.LevelWaveMixin",
+    "client.ParticleAccessor",
+    "client.SodiumFluidRenderMixin",
+    "client.VanillaFluidRenderMixin",
+    "client.WakeNodeMixin",
+    "client.WakeRendererMixin",
+    "client.WakesSableCompatMixin",
+    "client.WakesUtilsMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
