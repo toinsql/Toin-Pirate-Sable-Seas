@@ -10,19 +10,24 @@ Prompts prontos para copiar, em inglês, pensados para um modelo fraco (3.8 Flas
 
 ## Ordem recomendada e dependências
 
+A ordem abaixo foi organizada em fases progressivas. As tarefas visuais e matemáticas (M2, M10, M9, M1, M3, M11) foram priorizadas no início porque são mais leves para o modelo 3.8 Flash e não dependem de sistemas complexos de navios ou registro de blocos.
+
 | Ordem | Meta | Depende de | Observação |
 |---|---|---|---|
-| 1 | **M2** Config de qualidade | – | Cria `SableSeasConfig`; vários M depois adicionam opções nele |
-| 2 | **M1** Calmaria só no bloco da ilha | M2.1 (opcional) | Mexe só em `OceanEnvironment` |
-| 3 | **M3** Espuma à distância | M2 | Mexe em `OceanRenderer` / shader de espuma |
-| 4 | **M4** Tilt do barco vanilla | – | `BoatWaveMixin` / `BoatRenderMixin` |
-| 5 | **M5** Correntes marítimas | M2.1 | Física de barco, jogador e sublevels |
-| 6 | **M6** Âncoras + corda de aço | M5 (opcional) | Primeiro registro de blocos/itens do mod |
-| 7 | **M7** 🔴 Oclusão de água no casco | – | Base do M8 |
-| 8 | **M8** 🔴 Alagamento + balde | M6.1, M7 | Usa registro de entidades/itens e o mapa de interior do M7 |
-| 9 | **M9** Transição de cor de biomas | – | Independente; mexe em `OceanRenderer` |
-| 10 | **M10** Ondas pontudas seletivas | – | Mexe em `GerstnerOcean` / `WaveOctave` mantendo paridade física/render |
-| 11 | **M11** Espuma de tempestade (>2.5x) | M3 (opcional) | Nova camada de espuma opaca/brilhante para ondas altas |
+| **1** | **M2** Config de qualidade | – | Cria `SableSeasConfig`; fornece a base de configurações para os demais |
+| **2** | **M10** Ondas pontudas seletivas | – | **Pode ser feita a qualquer momento!** Mexe só em `GerstnerOcean`/`WaveOctave` mantendo paridade física/render |
+| **3** | **M9** Transição de cor de biomas | – | **Pode ser feita a qualquer momento!** Mexe só em `OceanRenderer` |
+| **4** | **M1** Calmaria só no bloco da ilha | M2.1 (opcional) | Mexe só em `OceanEnvironment` (águas calmas encostadas em terra) |
+| **5** | **M3** Espuma à distância | M2 | Espuma analítica nos anéis 1 e 2 do `OceanRenderer` + shader |
+| **6** | **M11** Espuma de tempestade (>2.5x) | M3 (recomendado) | Feita logo após M3 para aproveitar o contexto de espuma no `OceanRenderer` |
+| **7** | **M4** Tilt do barco vanilla | – | `BoatWaveMixin` / `BoatRenderMixin` (mantém inclinação suave no ar) |
+| **8** | **M5** Correntes marítimas | M2.1 | Campo determinístico que afeta jogadores, barcos e navios Sable |
+| **9** | **M6** Âncoras + corda de aço | M5 (opcional) | Primeiro registro de blocos/itens do mod + física de amarração |
+| **10** | **M7** 🔴 Oclusão de água no casco | – | Base do M8; culling da água dentro do casco oco de navios Sable |
+| **11** | **M8** 🔴 Alagamento + balde | M6.1, M7 | Simulação de água fina entrando no casco + mecânica de balde |
+
+> [!TIP]
+> **Flexibilidade para o 3.8 Flash:** Se quiser testar melhorias visuais imediatas, você pode rodar **M10**, **M9** ou **M1** antes de qualquer outra tarefa, pois são totalmente autocontidas e não tocam em sistemas de blocos, entidades ou física do Sable.
 
 ## Contexto técnico levantado do projeto (resumo para você)
 
