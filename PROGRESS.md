@@ -1,9 +1,10 @@
 # Sable Seas - Progress
 
 ## Current state
-Gerstner ocean wave simulation and multi-ring LOD mesh rendering mod on NeoForge 1.21.1.
-Features custom vertex displacement, Iris shader support, and Sable physics sublevel integration.
-Includes vanilla boat wave synchronization, seamless shoreline culling, and contact-based calm falloff right at coasts with zero double water layer.
+Gerstner ocean wave simulation with 3-ring LOD mesh rendering (1m, 4m, 16m) on NeoForge 1.21.1.
+Supports Iris shaders (custom G-buffer material IDs), Sable physics sublevels, and vanilla boat wave sync.
+Features smooth coastal wave attenuation decaying gradually to resting sea level with seamless block culling.
+Open ocean renders purely dynamic waves with zero double water layer or shoreline mesh tears.
 
 ## Done
 - M0.1 Safe light sampling helper: OceanRenderer.java
@@ -12,9 +13,7 @@ Includes vanilla boat wave synchronization, seamless shoreline culling, and cont
 - M0.4 Underwater bottom face culling above surface: OceanRenderer.java
 - M1.1 Shore factor helper and tests: OceanEnvironment.java, ShoreFactorTest.java
 - M1.2 Chunk factor contact column rule & chamfer distance transform: OceanEnvironment.java
-- M1.3 Shoreline seamless culling & open ocean wave consistency: OceanRenderer.java, OceanEnvironment.java
-- Sodium LevelSlice thread-safe biome & chunk loading resolution: OceanEnvironment.java
-- Continuous shoreline wave attenuation without abrupt cutoff: OceanRenderer.java, OceanEnvironment.java
+- M1.3 Smooth shoreline wave decay & seamless water culling: OceanRenderer.java, OceanEnvironment.java
 
 ## Known problems
 none
