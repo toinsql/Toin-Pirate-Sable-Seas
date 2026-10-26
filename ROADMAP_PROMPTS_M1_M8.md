@@ -815,3 +815,172 @@ Run ./gradlew compileJava test --no-daemon. Report which lines changed.
 ```text
 Task M9.2: Write docs/notes/M9_manual_qa.md (no code) with this checklist: (1) fly/sail toward a border between a warm ocean and a cold ocean: the colour changes gradually over ~8-16 blocks and is visible from far away; (2) standing exactly on the border, the left and right waves have different colours; (3) no flicker or colour jumps while moving the camera; (4) the seam between the dynamic mesh and vanilla flat water near an island has no visible colour step; (5) FPS cost is under 1 ms per frame (compare with the previous build); (6) with an Iris shader pack nothing is broken.
 ```
+
+---
+
+# M10 – Ondas pontudas / cristas agudas seletivas (Sharp / Peaked Crests)
+
+**Contexto:** atualmente todas as ondas usam perfil harmônico suave ($\cos\theta$), fazendo com que todas as cristas sejam arredondadas de maneira uniforme. Queremos que **algumas ondas** tenham cristas visivelmente **pontudas e agudas** (estilo *peaked trochoidal waves*), enquanto outras permanecem arredondadas e suaves, gerando variedade orgânica no oceano.
+**Regra obrigatória de paridade (Regra 3):** a matemática de altura e normais em `OceanRenderer.java`, `GerstnerOcean.java` e `LevelWaveMixin.java` precisa ser idêntica. A função de perfil deve ser executada igualmente em `sampleRest` e em `getWaveHeightFast`.
+
+### M10.1 – Helper puro de perfil de crista pontuda + testes
+
+```text
+Task M10.1: Create WaveProfileMath pure static helper and unit tests. No Minecraft imports.
+
+Create src/main/java/com/toin/piratesableseas/ocean/WaveProfileMath.java:
+ - Pure static mathematical helper for crest sharpening.
+ - `public static double peakedCos(double cosTheta, double sharpness)`:
+   When sharpness <= 1.0: returns cosTheta unmodified.
+   When sharpness > 1.0 (clamped max 3.0): applies a smooth crest-peaking transformation that sharpens positive peaks (crests) while keeping troughs smooth and ensuring f(theta=0) == 1.0, f(theta=PI) == -1.0. Formula:
+     normalized = (cosTheta + 1.0) * 0.5; // in [0, 1]
+     peaked = Math.pow(normalized, sharpness);
+     return peaked * 2.0 - 1.0;
+ - `public static double peakedDerivativeFactor(double cosTheta, double sharpness)`:
+   Derivative factor d(peakedCos)/d(theta) / (-sinTheta).
+   When sharpness <= 1.0: returns 1.0.
+   When sharpness > 1.0:
+     normalized = Math.max(1e-6, (cosTheta + 1.0) * 0.5);
+     return sharpness * Math.pow(normalized, sharpness - 1.0);
+   (so d(peakedCos)/d(theta) = -sinTheta * peakedDerivativeFactor(cosTheta, sharpness)).
+Create src/test/java/com/toin/piratesableseas/ocean/WaveProfileMathTest.java (JUnit 5):
+ - Identity check: with sharpness = 1.0, peakedCos(c, 1.0) equals c for all c in [-1, 1].
+ - Peak check: peakedCos(1.0, s) == 1.0 and peakedCos(-1.0, s) == -1.0 for s in [1.0, 2.5].
+ - Sharpness check: for theta in (0, PI/4), peakedCos(cos(theta), 2.0) is strictly lower than cos(theta), meaning the crest falls off steeper (pointed peak).
+ - Derivative continuity check: compare analytical derivative (-sin(theta) * peakedDerivativeFactor) against numerical differentiation (peakedCos(cos(theta+h)) - peakedCos(cos(theta-h))) / (2h) for h = 1e-5 across [0, 2*PI]; maximum absolute difference must be < 1e-4.
+Run ./gradlew test --no-daemon. Report.
+```
+
+### M10.2 – Integração nas oitavas de onda (GerstnerOcean & WaveOctave)
+
+```text
+Task M10.2: Integrate selective wave sharpness into WaveOctave and GerstnerOcean.
+
+Read: src/main/java/com/toin/piratesableseas/ocean/WaveOctave.java (constructors, fields) and src/main/java/com/toin/piratesableseas/ocean/GerstnerOcean.java (generateOctaves, sampleRest around line 360-410, getWaveHeightFast).
+Do:
+1. In WaveOctave, add `public final double sharpness;` (default 1.0 in existing constructors for backwards compatibility). Add an overload accepting `double sharpness`.
+2. In GerstnerOcean.generateOctaves: select a subset of octaves to be sharp/peaked while leaving others rounded. For example: octave index 0 (primary swell) and index 2 (cross swell) receive sharpness = 1.8 * config.sharpnessScale(), while octave 1 and smaller ripple octaves (i >= 3) receive sharpness = 1.0 (smooth). Clamp octave sharpness to [1.0, 2.8].
+3. In GerstnerOcean.sampleRest: inside the octave loop, when `oct.sharpness > 1.001`:
+   - Evaluate `cosSharp = WaveProfileMath.peakedCos(cosTheta, oct.sharpness)`.
+   - Displace Y: `dispY += a * cosSharp;` (instead of `a * cosTheta`).
+   - Evaluate `sharpDeriv = WaveProfileMath.peakedDerivativeFactor(cosTheta, oct.sharpness)`.
+   - Multiply `dY_dx_sum` and `dY_dz_sum` and vertical velocity `velY` contributions by `sharpDeriv`.
+   - Horizontal displacements (dispX, dispZ) and their derivatives stay unchanged (Gerstner trochoidal horizontal shift).
+4. In GerstnerOcean.getWaveHeightFast: apply the exact same `WaveProfileMath.peakedCos` when `oct.sharpness > 1.001` so that LOD rings 1 and 2 and fast height queries match sampleRest exactly (Rule 3: render/physics parity).
+5. Existing tests in GerstnerOceanTest and BoatWavePhysicsTest must pass or be updated to match the selective sharpness.
+Run ./gradlew test --no-daemon. Report.
+```
+
+### M10.3 – Configuração e comando /sableseas wave sharpness
+
+```text
+Task M10.3: Expose wave sharpness in OceanConfig and /sableseas commands.
+
+Read: src/main/java/com/toin/piratesableseas/ocean/OceanConfig.java, src/main/java/com/toin/piratesableseas/network/OceanConfigSyncPayload.java, src/main/java/com/toin/piratesableseas/command/WaveCommands.java.
+Do:
+1. In OceanConfig: add `double sharpnessScale` (default 1.0, clamped [0.5, 3.0]) to the record fields. Update existing constructors to default sharpnessScale to 1.0 for backwards compatibility. Add `withSharpnessScale(double)`.
+2. Update OceanConfigSyncPayload STREAM_CODEC to read/write the sharpnessScale double.
+3. In WaveCommands: add command `/sableseas wave sharpness <double>` (permission level 2) which updates the config, triggers GerstnerOcean.resetToDefaultOctaves() / config update, and broadcasts OceanConfigSyncPayload to players. Add sharpness to the `/sableseas wave status` output.
+Run ./gradlew compileJava --no-daemon. Report.
+```
+
+### M10.4 – Checklist manual M10
+
+```text
+Task M10.4: Write docs/notes/M10_manual_qa.md (no code) with this checklist: (1) ocean surface exhibits visible sharp/peaked crests on dominant swells instead of uniformly rounded hills; (2) smaller ripples between swells remain rounded, creating natural visual contrast; (3) /sableseas wave sharpness 2.2 produces noticeably sharper wave peaks without mesh self-intersection or visual tears; (4) boats and ships pitch and roll convincingly over sharp crests without physics jitter (test in F5 view); (5) parity: boat contact height matches visible water surface exactly at the sharp peaks; (6) /sableseas wave sharpness 1.0 restores smoother waves.
+```
+
+---
+
+# M11 – Espuma de tempestade e alta energia (Whitecaps para ondas > 2.5x)
+
+**Contexto:** queremos uma camada adicional de espuma que utiliza a **mesma textura** (`textures/ocean/foam.png` / `ocean_foam.png`), mas possui **comportamento e aparência bem distintos**:
+- Aparece **exclusivamente** quando as ondas estão muito fortes, rápidas e altas (altura/intensidade efetiva **acima de 2.5x**, como durante tempestades, furacões ou ventos fortes).
+- É **bem mais clara (branco puro intenso 1.0)** e **muito mais opaca (alpha alto ~0.85-0.95)** do que a espuma comum de esteira/marola.
+- Apresenta um **padrão diferente**: faixas turbulentas e rasgadas pelo vento (*crest-tearing wind streaks* e borrifos rápidos) concentradas especificamente nos topos das cristas das ondas quebrando.
+
+### M11.1 – Helper puro de espuma de tempestade + testes
+
+```text
+Task M11.1: Create StormFoamMath pure static helper and unit tests. No Minecraft imports.
+
+Create src/main/java/com/toin/piratesableseas/ocean/StormFoamMath.java:
+ - Pure static mathematical helper for high-energy storm whitecap calculation.
+ - `public static final double DEFAULT_TRIGGER_THRESHOLD = 2.5;`
+ - `public static float computeStormFoamIntensity(double crestElevationAboveRest, double heightMultiplier, double windSpeed, double timeSec, double wx, double wz, double threshold)`:
+   1. Inactive check: if `heightMultiplier < threshold`, returns 0.0f immediately (dormant during calm/normal seas).
+   2. Crest height gate: only crests sufficiently above sea level receive storm foam:
+      excess = crestElevationAboveRest - (threshold * 0.7);
+      if (excess <= 0.0) return 0.0f;
+   3. Wind-sheared high-frequency turbulent pattern:
+      Generate high-frequency streaks aligned with the wind direction (e.g. coordinates stretched 3x along wind, scaled at frequency 0.45, drifting with time). Combine with high-frequency harmonic ripple noise.
+   4. Intensity calculation:
+      baseIntensity = smoothstep(0.0, 1.8, excess) * smoothstep(threshold, threshold + 1.0, heightMultiplier);
+      pattern = smoothstep(0.35, 0.75, turbulenceNoise);
+      alpha = clamp(baseIntensity * pattern * 1.25, 0.0, 0.95);
+      return alpha;
+ - `public static boolean isStormActive(double heightMultiplier, double threshold)` returns heightMultiplier >= threshold.
+Create src/test/java/com/toin/piratesableseas/ocean/StormFoamMathTest.java (JUnit 5):
+ - Threshold gate: with heightMultiplier = 1.0 or 2.0 (below 2.5), returns strictly 0.0f for any crest elevation.
+ - Trough gate: with heightMultiplier = 3.0 but negative or near-zero crest elevation (troughs), returns strictly 0.0f.
+ - Trigger check: with heightMultiplier = 3.0 and high crest elevation (3.5m above rest), returns values > 0.70f at crest peaks.
+ - High opacity ceiling: returned values never exceed 0.95f.
+ - Deterministic: identical inputs yield identical output.
+Run ./gradlew test --no-daemon. Report.
+```
+
+### M11.2 – Arrays pré-alocados e amostragem no OceanRenderer
+
+```text
+Task M11.2: Add pre-allocated storm foam buffers and sampling passes in OceanRenderer.
+
+Read: src/main/java/com/toin/piratesableseas/client/OceanRenderer.java: pre-allocated arrays (vertY0, foamVal0, TOTAL_VERT_0_MAX from M2.2), sampling pass of Ring 0 (lines ~240-300) and Ring 1. Respect Rule 3: ZERO allocations in render loops.
+Do:
+1. In OceanRenderer, add static final pre-allocated arrays:
+   `private static final float[] stormFoam0 = new float[TOTAL_VERT_0];`
+   `private static final float[] stormFoam1 = new float[TOTAL_VERT_1];`
+   (or sized to the MAX constants if M2 is already implemented).
+2. At the start of onRenderLevelStage, evaluate:
+   `double heightMultiplier = GerstnerOcean.getConfig().heightScale() * GerstnerOcean.getWeatherIntensity();`
+   `boolean stormActive = StormFoamMath.isStormActive(heightMultiplier, 2.5);`
+3. In Ring 0 sampling pass:
+   If !stormActive: set `stormFoam0[idx] = 0.0f;`
+   If stormActive and factor > 0.0f:
+     `stormFoam0[idx] = StormFoamMath.computeStormFoamIntensity(vertY0[idx] - baseWaterLevel, heightMultiplier, GerstnerOcean.getConfig().windSpeed(), timeSec, wx, wz, 2.5) * factor;`
+4. In Ring 1 sampling pass: do the same for `stormFoam1[idx]`.
+Run ./gradlew compileJava --no-daemon. Report.
+```
+
+### M11.3 – Emissão de quads e suporte a shaders / fallback
+
+```text
+Task M11.3: Render storm foam quads with high brightness and high opacity using the existing foam texture.
+
+Read: src/main/java/com/toin/piratesableseas/client/OceanRenderer.java (textured foam quad emission in Ring 0 and Ring 1, computeFoamVertexColor around line 800) and src/main/resources/assets/sableseas/shaders/core/ocean_foam.fsh.
+Do:
+1. In the quad emission loop of Ring 0 (and Ring 1):
+   When `foamConsumer != null` and any of the 4 quad corners has `stormFoam0 > 0.02f`:
+   Emit storm foam vertices into `foamConsumer` (the SAME OceanFoamRenderType):
+   - Position: same (wx, wz), height = vertY0 + (FOAM_Y_OFFSET + 0.015f) - camY (raised slightly above regular foam to avoid z-fighting).
+   - Vertex Color: pure radiant white with high opacity:
+     `consumer.addVertex(...).setColor(1.0f, 1.0f, 1.0f, stormFoam0[cornerIdx])`
+   - UVs: use scaled coordinates with high-speed offset so the storm whitecap texture flows with wave surge.
+2. In fallback path without textured shaders (`computeFoamVertexColor`):
+   When `stormFoamAmount > 0.05f`:
+   Blend the water color strongly toward pure bright white `(1.0f, 1.0f, 1.0f)` with weight `clamp(stormFoamAmount * 1.4f, 0.0f, 0.95f)`, overriding dark biome water on violent crests.
+3. No allocations in loops; maintain identical behavior when storm is inactive (heightMultiplier < 2.5).
+Run ./gradlew compileJava --no-daemon. Report.
+```
+
+### M11.4 – Comando de teste e checklist manual M11
+
+```text
+Task M11.4: Add /sableseas foam storm command and manual QA checklist.
+
+Read: src/main/java/com/toin/piratesableseas/command/WaveCommands.java.
+Do:
+1. In WaveCommands: add sub-command `/sableseas foam storm <threshold>` (default 2.5, permission level 2) allowing players/testers to lower the threshold (e.g. to 1.0 or 1.5) to test the storm foam visual effect under gentle seas, or raise it to 3.0.
+2. Write docs/notes/M11_manual_qa.md (no code) with this checklist: (1) on normal/calm sea (height scale 1.0), storm foam is completely absent; (2) run `/sableseas preset stormy` or `/sableseas wave height 2.8`: intense, brilliant white, opaque foam patches appear along the breaking crests; (3) storm foam is visibly whiter, brighter, and more opaque (~90% opacity) than the regular advecting foam trails; (4) storm foam pattern features wind-sheared turbulent streaks rather than gentle floating bubbles; (5) when weather clears or height returns below 2.5x, storm foam vanishes smoothly; (6) no frame rate drop or memory spikes during heavy storms.
+Run ./gradlew compileJava --no-daemon. Report.
+```
+
