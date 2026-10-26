@@ -268,7 +268,7 @@ public class OceanRenderer {
                 float factor = OceanEnvironment.getWaveFactor(level, wx, wz);
                 factorVal0[idx] = factor;
 
-                if (factor <= 0.05f) {
+                if (factor <= 0.0f) {
                     vertY0[idx] = (float) baseWaterLevel;
                     foamVal0[idx] = 0.0f;
                     vertLight0[idx] = sampleWaterLight(level, wx, wz, (float) baseWaterLevel, (int) seaLevel);
@@ -364,7 +364,7 @@ public class OceanRenderer {
                     float factor = OceanEnvironment.getWaveFactor(level, wx, wz);
                     factorVal1[idx] = factor;
 
-                    if (factor <= 0.05f) {
+                    if (factor <= 0.0f) {
                         vertY1[idx] = (float) baseWaterLevel;
                         vertLight1[idx] = sampleWaterLight(level, wx, wz, (float) baseWaterLevel, (int) seaLevel);
                         continue;
@@ -447,7 +447,7 @@ public class OceanRenderer {
                     float factor = OceanEnvironment.getWaveFactor(level, wx, wz);
                     factorVal2[idx] = factor;
 
-                    if (factor <= 0.05f) {
+                    if (factor <= 0.0f) {
                         vertY2[idx] = (float) baseWaterLevel;
                         vertLight2[idx] = sampleWaterLight(level, wx, wz, (float) baseWaterLevel, (int) seaLevel);
                         continue;
@@ -497,7 +497,7 @@ public class OceanRenderer {
                     if (!isWaterCol0[idx00] && !isWaterCol0[idx10] && !isWaterCol0[idx11] && !isWaterCol0[idx01]) {
                         continue;
                     }
-                    if (OceanEnvironment.getWaveFactor(level, x0 + 0.5, z0 + 0.5) <= 0.05f) {
+                    if (OceanEnvironment.getWaveFactor(level, x0 + 0.5, z0 + 0.5) <= 0.0f) {
                         continue;
                     }
 
@@ -594,7 +594,7 @@ public class OceanRenderer {
                         if (!isWaterCol1[idx00] && !isWaterCol1[idx10] && !isWaterCol1[idx11] && !isWaterCol1[idx01]) {
                             continue;
                         }
-                        if (factorVal1[idx00] <= 0.05f && factorVal1[idx01] <= 0.05f && factorVal1[idx10] <= 0.05f && factorVal1[idx11] <= 0.05f) {
+                        if (factorVal1[idx00] <= 0.0f && factorVal1[idx01] <= 0.0f && factorVal1[idx10] <= 0.0f && factorVal1[idx11] <= 0.0f) {
                             continue;
                         }
 
@@ -640,7 +640,7 @@ public class OceanRenderer {
                         if (!isWaterCol2[idx00] && !isWaterCol2[idx10] && !isWaterCol2[idx11] && !isWaterCol2[idx01]) {
                             continue;
                         }
-                        if (factorVal2[idx00] <= 0.05f && factorVal2[idx01] <= 0.05f && factorVal2[idx10] <= 0.05f && factorVal2[idx11] <= 0.05f) {
+                        if (factorVal2[idx00] <= 0.0f && factorVal2[idx01] <= 0.0f && factorVal2[idx10] <= 0.0f && factorVal2[idx11] <= 0.0f) {
                             continue;
                         }
 

@@ -36,11 +36,11 @@ import net.minecraft.world.level.material.FluidState;
  */
 public final class OceanEnvironment {
 
-    public static final double DEFAULT_SHORELINE_RADIUS = 4.0;
+    public static final double DEFAULT_SHORELINE_RADIUS = 16.0;
     public static final double DEFAULT_FLAT_RADIUS = 0.5;
-    public static final double DEFAULT_BLEND_WIDTH = 1.5;
+    public static final double DEFAULT_BLEND_WIDTH = 2.0;
     public static final double DEFAULT_MIN_FACTOR = 0.0;
-    public static final double DEFAULT_FALLOFF_RADIUS = 4.0;
+    public static final double DEFAULT_FALLOFF_RADIUS = 16.0;
     public static final int MIN_OCEAN_DEPTH = 1;
 
     private static final TagKey<Biome> C_OCEAN =
@@ -329,7 +329,7 @@ public final class OceanEnvironment {
         if (!fluid.is(FluidTags.WATER) || !canReplaceWaterSurface(state)) {
             return false;
         }
-        return getWaveFactor(level, x + 0.5, z + 0.5) > 0.05f;
+        return getWaveFactor(level, x + 0.5, z + 0.5) > 0.0f;
     }
 
     public static boolean isOpenOceanWaterSurface(BlockGetter level, BlockPos pos) {
@@ -609,7 +609,11 @@ public final class OceanEnvironment {
                 int cmz = lz + scanDist;
                 float d = dist[cmx * size + cmz];
                 float factor = shoreFactorForDistance(d, curFlat, curBlend, curMin, falloff);
-                factors[idx] = (byte) Math.clamp((int) (factor * 255.0f), 0, 255);
+                int bVal = (int) Math.round(factor * 255.0);
+                if (bVal == 0 && factor > 0.0f) {
+                    bVal = 1;
+                }
+                factors[idx] = (byte) Math.clamp(bVal, 0, 255);
             }
         }
 

@@ -14,6 +14,7 @@ Includes vanilla boat wave synchronization, seamless shoreline culling, and cont
 - M1.2 Chunk factor contact column rule & chamfer distance transform: OceanEnvironment.java
 - M1.3 Shoreline seamless culling & open ocean wave consistency: OceanRenderer.java, OceanEnvironment.java
 - Sodium LevelSlice thread-safe biome & chunk loading resolution: OceanEnvironment.java
+- Continuous shoreline wave attenuation without abrupt cutoff: OceanRenderer.java, OceanEnvironment.java
 
 ## Known problems
 none
