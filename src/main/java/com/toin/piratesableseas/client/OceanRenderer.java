@@ -91,6 +91,32 @@ public class OceanRenderer {
     private static float lastPartialTick = 0.0f;
     private static TextureAtlasSprite cachedWaterSprite = null;
 
+    /**
+     * Safely samples water surface lighting at world position (wx, wz).
+     * Steps upward if inside solid beach/cliff terrain to sample open air light,
+     * and ensures vertices never receive 0 light or full torch block-light at night.
+     */
+    private static int sampleWaterLight(ClientLevel level, double wx, double wz, float surfaceY, int seaLevel) {
+        int targetY = Math.max((int) Math.ceil(surfaceY + 0.25f), seaLevel);
+        mutPos.set(wx, targetY, wz);
+        int maxSteps = 6;
+        while (maxSteps-- > 0 && targetY < seaLevel + 16 && level.getBlockState(mutPos).canOcclude()) {
+            targetY++;
+            mutPos.set(wx, targetY, wz);
+        }
+        int light = LevelRenderer.getLightColor(level, mutPos);
+        if (light == 0) {
+            mutPos.set(wx, seaLevel, wz);
+            light = LevelRenderer.getLightColor(level, mutPos);
+            if (light == 0) {
+                // Natural sky light fallback (sky=15, block=0).
+                // Do NOT use 0x00F000F0 here: that has blockLight=15 which makes water glow like torches at night!
+                light = 0x00F00000;
+            }
+        }
+        return light;
+    }
+
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) {
             return;
