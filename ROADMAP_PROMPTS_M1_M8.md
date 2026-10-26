@@ -785,3 +785,30 @@ Run ./gradlew compileJava --no-daemon. Report.
 - A gravidade do alagamento usa o eixo −Y **local** do navio (simplificação): quando o navio inclina muito, a água não "escorre" para o lado baixo. Evolução futura: usar a gravidade em mundo.
 - A detecção de interior por leque de raios é heurística: salões muito grandes abertos ao lado (ex.: convés sem muretas) podem ser classificados como exterior – isso é aceitável e ajustável por `minRayHits`/`maxRayLength`.
 - Shift + clique direito com balde de água também intercepta o clique em blocos (conforme pedido). Se atrapalhar a construção, restrinja a só `RightClickItem` (ar).
+
+---
+
+# M9 – Transição suave de cor entre biomas aquáticos
+
+**Contexto:** em `OceanRenderer.java` (~linha 200) a cor da água é lida UMA vez do bioma da câmera (`level.getBiome(mutPos).value().getWaterColor()` → `baseRed/baseGreen/baseBlue`) e aplicada a todos os vértices dos anéis. Por isso todas as ondas mudam de cor de uma vez e não dá para ver o próximo bioma de longe. Pode ser feita a qualquer momento (independente das outras metas).
+
+### M9.1 – Cor por vértice com mistura entre biomas
+
+```text
+Task M9.1: Make the ocean water colour depend on the biome at each vertex, blended smoothly, instead of one colour for the whole ocean.
+
+Read: src/main/java/com/toin/piratesableseas/client/OceanRenderer.java: the lines that compute `waterColor/baseRed/baseGreen/baseBlue` (~line 200), every use of baseRed/baseGreen/baseBlue in the Ring 0, Ring 1 and Ring 2 sampling passes, computeFoamVertexColor, and the vertex colour arrays (vertR0.. vertA0). Also check how Ring 1/2 currently get their colour (grep renderQuadTopUniformColor).
+Do:
+1. Add a small pure helper class src/main/java/com/toin/piratesableseas/client/WaterColorBlend.java (no Minecraft imports): `static int lerpRgb(int a, int b, float t)` and `static void smoothBlend(int[] colors, int count, ...)` is NOT needed; keep only lerpRgb plus a unit test src/test/java/com/toin/piratesableseas/client/WaterColorBlendTest.java (t=0 gives a, t=1 gives b, t=0.5 is the per-channel average, channels never overflow).
+2. Add a pre-allocated int[] biomeColorGrid sized for a coarse grid: one sample per 8x8 blocks covering Ring 2's maximum extent (compute size from the existing max radius constants; allocate once as static final). Every frame (or every 10 frames if the camera moved less than 4 blocks since the last fill; keep lastFillX/Z fields) fill it with `level.getBiome(mutPos).value().getWaterColor()` using the existing mutPos at y = sea level - 1. Use the vanilla-style BLENDED colour is not required.
+3. Add `private static int sampleWaterColor(float wx, float wz)`: bilinear interpolation of the 4 nearest grid cells using WaterColorBlend.lerpRgb (no allocations; return packed RGB int). Then write the result into the vertex colour: replace the single baseRed/Green/Blue by per-vertex values derived from sampleWaterColor(wx, wz) in Ring 0, Ring 1 and Ring 2 (including the arguments passed to computeFoamVertexColor and renderQuadTopUniformColor; if a ring uses one colour per quad, use the quad centre).
+4. Because wave factor 0 columns near land are rendered by vanilla water (vanilla tints by its own biome blend), keep the grid sampling at sea level so the colours match at the seam; do not change anything else.
+5. Rules: NO allocations in the vertex loops, wave height math untouched, shader packs path (Iris) unchanged.
+Run ./gradlew compileJava test --no-daemon. Report which lines changed.
+```
+
+### M9.2 – Verificação manual
+
+```text
+Task M9.2: Write docs/notes/M9_manual_qa.md (no code) with this checklist: (1) fly/sail toward a border between a warm ocean and a cold ocean: the colour changes gradually over ~8-16 blocks and is visible from far away; (2) standing exactly on the border, the left and right waves have different colours; (3) no flicker or colour jumps while moving the camera; (4) the seam between the dynamic mesh and vanilla flat water near an island has no visible colour step; (5) FPS cost is under 1 ms per frame (compare with the previous build); (6) with an Iris shader pack nothing is broken.
+```
