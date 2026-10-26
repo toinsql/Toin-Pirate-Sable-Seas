@@ -32,7 +32,7 @@ public final class OceanEnvironment {
     public static final double DEFAULT_BLEND_WIDTH = 2.0;
     public static final double DEFAULT_MIN_FACTOR = 0.45;
     public static final double DEFAULT_FALLOFF_RADIUS = 24.0;
-    public static final int MIN_OCEAN_DEPTH = 2;
+    public static final int MIN_OCEAN_DEPTH = 1;
 
     private static volatile double flatRadius = DEFAULT_FLAT_RADIUS;
     private static volatile double blendWidth = DEFAULT_BLEND_WIDTH;
@@ -336,13 +336,14 @@ public final class OceanEnvironment {
         int originX = chunkX << 4;
         int originZ = chunkZ << 4;
         int seaY = (int) Math.round(GerstnerOcean.getSeaLevel());
-        double r = shorelineRadius;
-        int scanDist = (int) Math.ceil(r);
+        double falloff = falloffRadius;
+        int scanDist = (int) Math.ceil(falloff);
 
         // Neighbouring chunks within the scan radius must be loaded to give a trustworthy answer.
         boolean neighboursLoaded = true;
-        for (int cx = -1; cx <= 1 && neighboursLoaded; cx++) {
-            for (int cz = -1; cz <= 1; cz++) {
+        int chunkRadius = (int) Math.ceil(scanDist / 16.0);
+        for (int cx = -chunkRadius; cx <= chunkRadius && neighboursLoaded; cx++) {
+            for (int cz = -chunkRadius; cz <= chunkRadius; cz++) {
                 if (!isLoaded(level, originX + (cx << 4), originZ + (cz << 4))) {
                     neighboursLoaded = false;
                     break;
@@ -369,100 +370,148 @@ public final class OceanEnvironment {
             return ALL_ZERO;
         }
 
-        // Boundary mask around (and slightly beyond) the chunk:
-        // Any column that is solid, non-water, or NOT open ocean is a boundary obstacle.
+        // Contact mask around (and slightly beyond) the chunk:
+        // A column is a contact column if unloaded, non-ocean biome, no water at seaY-1, solid at seaY, or solid roof at seaY+1.
         int size = 16 + 2 * scanDist;
         boolean[] boundary = new boolean[size * size];
-        boolean anyBoundary = false;
+        boolean anyContact = false;
 
         for (int mx = 0; mx < size; mx++) {
             for (int mz = 0; mz < size; mz++) {
                 int wx = originX - scanDist + mx;
                 int wz = originZ - scanDist + mz;
+
                 if (!isLoaded(level, wx, wz)) {
                     boundary[mx * size + mz] = true;
-                    anyBoundary = true;
+                    anyContact = true;
                     continue;
                 }
 
-                // If not open ocean (e.g. river, inland lake, flooded cave, or shallow depth < 2):
-                if (!isOpenOcean(level, wx, wz)) {
+                pos.set(wx, seaY - 1, wz);
+                if (!isOceanBiome(level, pos)) {
                     boundary[mx * size + mz] = true;
-                    anyBoundary = true;
+                    anyContact = true;
                     continue;
                 }
 
-                // Check for motion-blocking solid geometry at/around sea level (docks, cliffs, beaches)
-                boolean s = false;
-                for (int dy = -1; dy <= 1 && !s; dy++) {
-                    pos.set(wx, seaY + dy, wz);
-                    BlockState state = level.getBlockState(pos);
-                    if (state.blocksMotion() && !state.getFluidState().is(FluidTags.WATER)) {
-                        s = true;
-                    }
-                }
-                if (!s) {
-                    pos.set(wx, seaY - 1, wz);
-                    BlockState surface = level.getBlockState(pos);
-                    if (!surface.getFluidState().is(FluidTags.WATER)) {
-                        s = surface.blocksMotion();
-                    }
+                BlockState stateYMinus1 = level.getBlockState(pos);
+                if (!stateYMinus1.getFluidState().is(FluidTags.WATER)) {
+                    boundary[mx * size + mz] = true;
+                    anyContact = true;
+                    continue;
                 }
 
-                boundary[mx * size + mz] = s;
-                anyBoundary |= s;
+                pos.set(wx, seaY, wz);
+                BlockState stateY = level.getBlockState(pos);
+                if (stateY.blocksMotion() && !stateY.getFluidState().is(FluidTags.WATER)) {
+                    boundary[mx * size + mz] = true;
+                    anyContact = true;
+                    continue;
+                }
+
+                pos.set(wx, seaY + 1, wz);
+                BlockState stateYPlus1 = level.getBlockState(pos);
+                if (stateYPlus1.blocksMotion() && !stateYPlus1.getFluidState().is(FluidTags.WATER)) {
+                    boundary[mx * size + mz] = true;
+                    anyContact = true;
+                    continue;
+                }
             }
         }
 
-        boolean allOcean = (oceanProbes == 25);
-        if (allOcean && !anyBoundary) {
-            return ALL_ONE;
+        double curFlat = flatRadius;
+        double curBlend = blendWidth;
+        double curMin = minFactor;
+
+        // Fast path: if no contact anywhere in mask and factor at scanDist is 1
+        if (!anyContact) {
+            float f = shoreFactorForDistance(scanDist, curFlat, curBlend, curMin, falloff);
+            if (f >= 1.0f - 1e-4f) {
+                return ALL_ONE;
+            }
+            byte b = (byte) Math.clamp((int) (f * 255.0f), 0, 255);
+            byte[] factors = new byte[256];
+            java.util.Arrays.fill(factors, b);
+            return ALL_ONE_IF_UNIFORM(factors);
+        }
+
+        // Two-pass chamfer distance transform
+        float[] dist = new float[size * size];
+        float INF = 1e6f;
+        for (int i = 0; i < boundary.length; i++) {
+            dist[i] = boundary[i] ? 0.0f : INF;
+        }
+
+        float W_ORTHO = 1.0f;
+        float W_DIAG = 1.4142f;
+
+        // Forward pass: propagate from top-left to bottom-right
+        for (int mx = 0; mx < size; mx++) {
+            int rowBase = mx * size;
+            int prevRowBase = (mx - 1) * size;
+            for (int mz = 0; mz < size; mz++) {
+                float d = dist[rowBase + mz];
+                if (d == 0.0f) {
+                    continue;
+                }
+                if (mx > 0) {
+                    if (mz > 0) {
+                        float v = dist[prevRowBase + mz - 1] + W_DIAG;
+                        if (v < d) d = v;
+                    }
+                    float v = dist[prevRowBase + mz] + W_ORTHO;
+                    if (v < d) d = v;
+                    if (mz + 1 < size) {
+                        float v2 = dist[prevRowBase + mz + 1] + W_DIAG;
+                        if (v2 < d) d = v2;
+                    }
+                }
+                if (mz > 0) {
+                    float v = dist[rowBase + mz - 1] + W_ORTHO;
+                    if (v < d) d = v;
+                }
+                dist[rowBase + mz] = d;
+            }
+        }
+
+        // Backward pass: propagate from bottom-right to top-left
+        for (int mx = size - 1; mx >= 0; mx--) {
+            int rowBase = mx * size;
+            int nextRowBase = (mx + 1) * size;
+            for (int mz = size - 1; mz >= 0; mz--) {
+                float d = dist[rowBase + mz];
+                if (d == 0.0f) {
+                    continue;
+                }
+                if (mx + 1 < size) {
+                    if (mz + 1 < size) {
+                        float v = dist[nextRowBase + mz + 1] + W_DIAG;
+                        if (v < d) d = v;
+                    }
+                    float v = dist[nextRowBase + mz] + W_ORTHO;
+                    if (v < d) d = v;
+                    if (mz > 0) {
+                        float v2 = dist[nextRowBase + mz - 1] + W_DIAG;
+                        if (v2 < d) d = v2;
+                    }
+                }
+                if (mz + 1 < size) {
+                    float v = dist[rowBase + mz + 1] + W_ORTHO;
+                    if (v < d) d = v;
+                }
+                dist[rowBase + mz] = d;
+            }
         }
 
         byte[] factors = new byte[256];
-        double rSq = r * r;
-
         for (int lz = 0; lz < 16; lz++) {
             for (int lx = 0; lx < 16; lx++) {
                 int idx = (lz << 4) | lx;
                 int cmx = lx + scanDist;
                 int cmz = lz + scanDist;
-
-                // If this column itself is a boundary (land, river, lake, or shallow), factor is strictly 0
-                if (boundary[cmx * size + cmz]) {
-                    factors[idx] = 0;
-                    continue;
-                }
-
-                if (!anyBoundary) {
-                    factors[idx] = (byte) 255;
-                    continue;
-                }
-
-                // Find minimum distance to the nearest boundary column within scanDist
-                double minDistanceSq = rSq;
-                boolean foundBoundary = false;
-
-                for (int dx = -scanDist; dx <= scanDist; dx++) {
-                    double distXSq = (double) dx * dx;
-                    if (distXSq >= minDistanceSq) continue;
-                    int rowBase = (cmx + dx) * size;
-                    for (int dz = -scanDist; dz <= scanDist; dz++) {
-                        double distSq = distXSq + (double) dz * dz;
-                        if (distSq >= minDistanceSq) continue;
-                        if (boundary[rowBase + cmz + dz]) {
-                            minDistanceSq = distSq;
-                            foundBoundary = true;
-                        }
-                    }
-                }
-
-                if (!foundBoundary) {
-                    factors[idx] = (byte) 255;
-                } else {
-                    float factor = smoothstep(0.0f, (float) r, (float) Math.sqrt(minDistanceSq));
-                    factors[idx] = (byte) Math.clamp((int) (factor * 255.0f), 0, 255);
-                }
+                float d = dist[cmx * size + cmz];
+                float factor = shoreFactorForDistance(d, curFlat, curBlend, curMin, falloff);
+                factors[idx] = (byte) Math.clamp((int) (factor * 255.0f), 0, 255);
             }
         }
 

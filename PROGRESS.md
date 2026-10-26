@@ -11,9 +11,10 @@ Includes vanilla boat wave synchronization, bottom face culling, and tunable sho
 - M0.3 Shoreline light sampling in LOD Ring 1 and Ring 2: OceanRenderer.java
 - M0.4 Underwater bottom face culling above surface: OceanRenderer.java
 - M1.1 Shore factor helper and tests: OceanEnvironment.java, ShoreFactorTest.java
+- M1.2 Chunk factor contact column rule & chamfer distance transform: OceanEnvironment.java
 
 ## Known problems
 - Shoreline water vertices in LOD Rings 1 and 2 still lack alpha smoothing.
 
 ## Next step
-M1.2
+M1.3
