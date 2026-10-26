@@ -3,11 +3,16 @@ package com.toin.piratesableseas.ocean;
 import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -29,10 +34,13 @@ public final class OceanEnvironment {
 
     public static final double DEFAULT_SHORELINE_RADIUS = 4.0;
     public static final double DEFAULT_FLAT_RADIUS = 0.5;
-    public static final double DEFAULT_BLEND_WIDTH = 1.5;
-    public static final double DEFAULT_MIN_FACTOR = 0.8;
+    public static final double DEFAULT_BLEND_WIDTH = 1.0;
+    public static final double DEFAULT_MIN_FACTOR = 0.9;
     public static final double DEFAULT_FALLOFF_RADIUS = 4.0;
     public static final int MIN_OCEAN_DEPTH = 1;
+
+    private static final TagKey<Biome> C_OCEAN =
+            TagKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath("c", "is_ocean"));
 
     private static volatile double flatRadius = DEFAULT_FLAT_RADIUS;
     private static volatile double blendWidth = DEFAULT_BLEND_WIDTH;
@@ -152,6 +160,9 @@ public final class OceanEnvironment {
     }
 
     private static boolean isLoaded(BlockGetter getter, int x, int z) {
+        if (getter instanceof LevelReader lr) {
+            return lr.hasChunk(x >> 4, z >> 4);
+        }
         Level l = getLevel(getter);
         if (l != null) {
             return l.hasChunk(x >> 4, z >> 4);
@@ -164,15 +175,33 @@ public final class OceanEnvironment {
             return false;
         }
         try {
-            Level l = getLevel(level);
-            if (l != null) {
-                Holder<Biome> biome = l.getBiome(pos);
-                return biome != null && biome.is(BiomeTags.IS_OCEAN);
+            Holder<Biome> biome = null;
+            if (level instanceof LevelReader lr) {
+                biome = lr.getBiome(pos);
             }
+            if (biome == null) {
+                Level l = getLevel(level);
+                if (l != null) {
+                    biome = l.getBiome(pos);
+                }
+            }
+            if (biome == null) {
+                return false;
+            }
+            if (biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_DEEP_OCEAN) || biome.is(BiomeTags.IS_BEACH)) {
+                return true;
+            }
+            ResourceLocation key = biome.unwrapKey().map(ResourceKey::location).orElse(null);
+            if (key != null) {
+                String path = key.getPath();
+                if (path.contains("ocean") || path.contains("beach") || path.contains("shore")) {
+                    return true;
+                }
+            }
+            return biome.is(C_OCEAN);
         } catch (Throwable ignored) {
             return false;
         }
-        return false;
     }
 
     /**
@@ -236,14 +265,16 @@ public final class OceanEnvironment {
         return false;
     }
 
-    public static boolean isOpenOceanWaterSurface(BlockGetter level, BlockPos pos) {
-        if (level == null || pos == null) {
+    public static boolean isOpenOceanWaterSurface(BlockGetter level, int x, int y, int z) {
+        if (level == null) {
             return false;
         }
         int seaY = (int) Math.round(GerstnerOcean.getSeaLevel());
-        if (pos.getY() != seaY - 1 || !isLoaded(level, pos.getX(), pos.getZ())) {
+        if (y != seaY - 1 || !isLoaded(level, x, z)) {
             return false;
         }
+        BlockPos.MutableBlockPos pos = THREAD_POS.get();
+        pos.set(x, y, z);
         if (isInSubLevel(level, pos)) {
             return false;
         }
@@ -252,10 +283,14 @@ public final class OceanEnvironment {
         if (!fluid.is(FluidTags.WATER) || !fluid.isSource() || !canReplaceWaterSurface(state)) {
             return false;
         }
-        if (!isOceanBiome(level, pos)) {
+        return getWaveFactor(level, x + 0.5, z + 0.5) > 0.05f;
+    }
+
+    public static boolean isOpenOceanWaterSurface(BlockGetter level, BlockPos pos) {
+        if (level == null || pos == null) {
             return false;
         }
-        return getWaveFactor(level, pos.getX() + 0.5, pos.getZ() + 0.5) > 0.05f;
+        return isOpenOceanWaterSurface(level, pos.getX(), pos.getY(), pos.getZ());
     }
 
     /* =========================================================================
@@ -354,13 +389,11 @@ public final class OceanEnvironment {
 
         BlockPos.MutableBlockPos pos = THREAD_POS.get();
 
-        // Biome probe on a 5x5 lattice across the chunk
+        // Biome probe on a 5x5 lattice across the chunk and immediate neighborhood
         int oceanProbes = 0;
-        for (int px = 0; px <= 16; px += 4) {
-            int qx = Math.min(15, px);
-            for (int pz = 0; pz <= 16; pz += 4) {
-                int qz = Math.min(15, pz);
-                pos.set(originX + qx, seaY - 1, originZ + qz);
+        for (int px = -8; px <= 24; px += 8) {
+            for (int pz = -8; pz <= 24; pz += 8) {
+                pos.set(originX + px, seaY - 1, originZ + pz);
                 if (isOceanBiome(level, pos)) {
                     oceanProbes++;
                 }
@@ -371,7 +404,7 @@ public final class OceanEnvironment {
         }
 
         // Contact mask around (and slightly beyond) the chunk:
-        // A column is a contact column if unloaded, non-ocean biome, no water at seaY-1, solid at seaY, or solid roof at seaY+1.
+        // A column is a contact column if unloaded, no water at seaY-1, solid at seaY, or solid roof at seaY+1.
         int size = 16 + 2 * scanDist;
         boolean[] boundary = new boolean[size * size];
         boolean anyContact = false;
@@ -384,16 +417,12 @@ public final class OceanEnvironment {
                 int wz = originZ - scanDist + mz;
 
                 if (!isLoaded(level, wx, wz)) {
-                    continue;
-                }
-
-                pos.set(wx, seaY - 1, wz);
-                if (!isOceanBiome(level, pos)) {
                     boundary[mx * size + mz] = true;
                     anyContact = true;
                     continue;
                 }
 
+                pos.set(wx, seaY - 1, wz);
                 BlockState stateYMinus1 = queryLevel.getBlockState(pos);
                 if (!stateYMinus1.getFluidState().is(FluidTags.WATER)) {
                     boundary[mx * size + mz] = true;
@@ -423,16 +452,9 @@ public final class OceanEnvironment {
         double curBlend = blendWidth;
         double curMin = minFactor;
 
-        // Fast path: if no contact anywhere in mask and factor at scanDist is 1
+        // Fast path: if no contact anywhere in mask, open ocean is guaranteed 100% full waves
         if (!anyContact) {
-            float f = shoreFactorForDistance(scanDist, curFlat, curBlend, curMin, falloff);
-            if (f >= 1.0f - 1e-4f) {
-                return ALL_ONE;
-            }
-            byte b = (byte) Math.clamp((int) (f * 255.0f), 0, 255);
-            byte[] factors = new byte[256];
-            java.util.Arrays.fill(factors, b);
-            return ALL_ONE_IF_UNIFORM(factors);
+            return ALL_ONE;
         }
 
         // Two-pass chamfer distance transform

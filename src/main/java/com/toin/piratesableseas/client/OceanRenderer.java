@@ -261,7 +261,7 @@ public class OceanRenderer {
                     vertR0[idx] = baseRed;
                     vertG0[idx] = baseGreen;
                     vertB0[idx] = baseBlue;
-                    vertA0[idx] = 0.0f;
+                    vertA0[idx] = WATER_ALPHA;
                     continue;
                 }
 
