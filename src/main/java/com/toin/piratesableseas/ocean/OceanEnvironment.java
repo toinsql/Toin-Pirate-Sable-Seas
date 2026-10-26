@@ -28,9 +28,17 @@ import net.minecraft.world.level.material.FluidState;
 public final class OceanEnvironment {
 
     public static final double DEFAULT_SHORELINE_RADIUS = 4.0;
+    public static final double DEFAULT_FLAT_RADIUS = 1.5;
+    public static final double DEFAULT_BLEND_WIDTH = 2.0;
+    public static final double DEFAULT_MIN_FACTOR = 0.45;
+    public static final double DEFAULT_FALLOFF_RADIUS = 24.0;
     public static final int MIN_OCEAN_DEPTH = 2;
 
-    private static volatile double shorelineRadius = DEFAULT_SHORELINE_RADIUS;
+    private static volatile double flatRadius = DEFAULT_FLAT_RADIUS;
+    private static volatile double blendWidth = DEFAULT_BLEND_WIDTH;
+    private static volatile double minFactor = DEFAULT_MIN_FACTOR;
+    private static volatile double falloffRadius = DEFAULT_FALLOFF_RADIUS;
+    private static volatile double shorelineRadius = DEFAULT_FALLOFF_RADIUS;
 
     private static final byte[] ALL_ZERO = new byte[256];
     private static final byte[] ALL_ONE = new byte[256];
@@ -57,13 +65,49 @@ public final class OceanEnvironment {
 
     private OceanEnvironment() {}
 
+    public static double getFlatRadius() {
+        return flatRadius;
+    }
+
+    public static void setFlatRadius(double radius) {
+        flatRadius = Math.clamp(radius, 0.5, 4.0);
+        clearCache();
+    }
+
+    public static double getBlendWidth() {
+        return blendWidth;
+    }
+
+    public static void setBlendWidth(double width) {
+        blendWidth = Math.clamp(width, 0.5, 8.0);
+        clearCache();
+    }
+
+    public static double getMinFactor() {
+        return minFactor;
+    }
+
+    public static void setMinFactor(double factor) {
+        minFactor = Math.clamp(factor, 0.0, 1.0);
+        clearCache();
+    }
+
+    public static double getFalloffRadius() {
+        return falloffRadius;
+    }
+
+    public static void setFalloffRadius(double radius) {
+        falloffRadius = Math.clamp(radius, 4.0, 64.0);
+        shorelineRadius = falloffRadius;
+        clearCache();
+    }
+
     public static double getShorelineRadius() {
-        return shorelineRadius;
+        return falloffRadius;
     }
 
     public static void setShorelineRadius(double radius) {
-        shorelineRadius = Math.max(1.0, Math.min(16.0, radius));
-        clearCache();
+        setFalloffRadius(radius);
     }
 
     private static final class ThreadChunkCache {
@@ -432,6 +476,16 @@ public final class OceanEnvironment {
             }
         }
         return ALL_ONE;
+    }
+
+    public static float shoreFactorForDistance(double dist, double flat, double blend, double min, double falloff) {
+        double attenuated = min + (1.0 - min) * smoothstep(0.0f, (float) falloff, (float) dist);
+        double ramp = smoothstep((float) flat, (float) (flat + blend), (float) dist);
+        return (float) Math.clamp(ramp * attenuated, 0.0, 1.0);
+    }
+
+    public static float shoreFactorForDistance(double dist) {
+        return shoreFactorForDistance(dist, flatRadius, blendWidth, minFactor, falloffRadius);
     }
 
     private static float smoothstep(float edge0, float edge1, float x) {
