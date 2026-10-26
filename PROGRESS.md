@@ -3,7 +3,7 @@
 ## Current state
 Gerstner ocean wave simulation and multi-ring LOD mesh rendering mod on NeoForge 1.21.1.
 Features custom vertex displacement, Iris shader support, and Sable physics sublevel integration.
-Includes vanilla boat wave synchronization, bottom face culling, and tunable shoreline calm falloff functions.
+Includes vanilla boat wave synchronization, bottom face culling, and contact-based shoreline calm falloff with chamfer distance transform.
 
 ## Done
 - M0.1 Safe light sampling helper: OceanRenderer.java
