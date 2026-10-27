@@ -1,9 +1,9 @@
 # Sable Seas - Progress
 
 ## Current state
-Gerstner ocean wave simulation with dynamic 3-ring LOD mesh (1m, 4m, 16m), continuous geomorphic blending, selective peaked wave crest sharpening, and dry-land wake/splash suppression on NeoForge 1.21.1.
-Supports runtime graphics presets (Low to Ultra), octave LOD distance scaling, seamless C0 border closure across all 4 boundaries, /sableseas wave sharpness control, Iris shaders, and in-game config GUI.
-Physics syncs seamlessly with Sable sublevels and vanilla boats, with shoreline wave decay, exact render/physics crest parity, zero water tears, and full wake/splash suppression on dry terrain.
+Gerstner ocean wave simulation with dynamic 3-ring LOD mesh (1m, 4m, 16m), continuous geomorphic blending, selective peaked wave crest sharpening, and smooth biome water color blending on NeoForge 1.21.1.
+Features coarse 8x8 grid biome water tinting with bilinear vertex interpolation, exact render/physics crest parity, dry-land wake/splash suppression, runtime graphics presets (Low to Ultra), and Iris shader support.
+Physics syncs seamlessly with Sable sublevels and vanilla boats, with shoreline wave decay, zero water tears, and continuous color seams against vanilla shoreline water.
 
 ## Done
 - M0 (M0.1-M0.4) Shoreline light sampling & underwater bottom face culling: OceanRenderer.java
@@ -17,4 +17,4 @@ Physics syncs seamlessly with Sable sublevels and vanilla boats, with shoreline 
 none
 
 ## Next step
-M3 (or M11)
+M1.1
