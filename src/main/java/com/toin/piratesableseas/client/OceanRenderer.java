@@ -56,7 +56,7 @@ public class OceanRenderer {
     private static final int COUNT_2_1D = MAX_STEPS_2 + 1;      // 65
     private static final int TOTAL_VERT_2 = COUNT_2_1D * COUNT_2_1D; // 4225
 
-    private static final float WATER_ALPHA = 0.88f;
+    private static final float WATER_ALPHA = 0.95f;
     private static final double FOAM_UV_SCALE = 0.05; // matches Physics Mod: world * 0.05 * textureScale
     private static final float FOAM_Y_OFFSET = 0.02f; // lifts foam overlay above the water quad (z-fighting)
 
@@ -1215,10 +1215,10 @@ public class OceanRenderer {
         double d2 = Math.hypot(x1 - camX, z1 - camZ);
         double d3 = Math.hypot(x1 - camX, z0 - camZ);
 
-        float f0 = (float) Math.min(1.0, d0 / (d0 + Math.abs(y00 - camY) * 2.0 + 1.0));
-        float f1 = (float) Math.min(1.0, d1 / (d1 + Math.abs(y01 - camY) * 2.0 + 1.0));
-        float f2 = (float) Math.min(1.0, d2 / (d2 + Math.abs(y11 - camY) * 2.0 + 1.0));
-        float f3 = (float) Math.min(1.0, d3 / (d3 + Math.abs(y10 - camY) * 2.0 + 1.0));
+        float f0 = (float) Math.min(1.0, d0 / (d0 + Math.abs(y00 - camY) * 2.2 + 0.8));
+        float f1 = (float) Math.min(1.0, d1 / (d1 + Math.abs(y01 - camY) * 2.2 + 0.8));
+        float f2 = (float) Math.min(1.0, d2 / (d2 + Math.abs(y11 - camY) * 2.2 + 0.8));
+        float f3 = (float) Math.min(1.0, d3 / (d3 + Math.abs(y10 - camY) * 2.2 + 0.8));
 
         float br0 = OceanMeshMath.balanceWaterColor(r0, 0.20f, 0.45f, f0);
         float bg0 = OceanMeshMath.balanceWaterColor(g0, 0.32f, 0.60f, f0);

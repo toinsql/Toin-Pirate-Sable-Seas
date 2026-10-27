@@ -97,15 +97,15 @@ public final class OceanMeshMath {
     }
 
     /**
-     * Calculates Fresnel factor and modulates water alpha based on grazing angle from camera.
-     * Horizontal grazing view: alpha scales to ~0.88 - 0.92.
+     * Calculates grazing factor and modulates water alpha based on viewing angle from camera.
+     * Horizontal grazing view: alpha scales to ~0.94 - 0.97 (~0.95).
      * Overhead view (looking straight down): alpha stays at natural water transparency (~0.60).
      */
     public static float computeFresnelAlpha(double wx, double wz, float vertY, double camX, double camY, double camZ) {
         double horizDist = Math.hypot(wx - camX, wz - camZ);
         double dy = Math.abs(vertY - camY);
-        float fresnel = (float) Math.min(1.0, horizDist / (horizDist + dy * 2.0 + 1.0));
-        return 0.60f + fresnel * (0.92f - 0.60f);
+        float grazingFactor = (float) Math.min(1.0, horizDist / (horizDist + dy * 2.2 + 0.8));
+        return 0.60f + grazingFactor * (0.95f - 0.60f);
     }
 
     /**

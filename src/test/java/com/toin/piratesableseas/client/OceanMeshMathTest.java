@@ -188,7 +188,7 @@ class OceanMeshMathTest {
     }
 
     @Test
-    @DisplayName("computeFresnelAlpha scales smoothly from overhead (0.60) to grazing (0.92)")
+    @DisplayName("computeFresnelAlpha scales smoothly from overhead (0.60) to grazing (0.95)")
     void testFresnelAlpha() {
         // Overhead view: player directly above water (dx=0, dz=0, dy=10)
         float overheadAlpha = OceanMeshMath.computeFresnelAlpha(100.0, 100.0, 63.0f, 100.0, 73.0, 100.0);
@@ -196,14 +196,14 @@ class OceanMeshMathTest {
 
         // Grazing angle: player far horizontally (dx=200, dz=0, dy=2)
         float grazingAlpha = OceanMeshMath.computeFresnelAlpha(300.0, 100.0, 63.0f, 100.0, 65.0, 100.0);
-        assertEquals(0.92f, grazingAlpha, 0.02f);
+        assertEquals(0.95f, grazingAlpha, 0.02f);
 
         // Monotonicity: alpha increases with horizontal distance
         float prev = 0.0f;
         for (double dist = 0.0; dist <= 200.0; dist += 20.0) {
             float a = OceanMeshMath.computeFresnelAlpha(100.0 + dist, 100.0, 63.0f, 100.0, 65.0, 100.0);
             assertTrue(a >= prev, "Alpha should be monotonically increasing with distance");
-            assertTrue(a >= 0.60f && a <= 0.92f, "Alpha must stay within [0.60, 0.92]");
+            assertTrue(a >= 0.60f && a <= 0.95f, "Alpha must stay within [0.60, 0.95]");
             prev = a;
         }
     }
