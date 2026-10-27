@@ -8,6 +8,7 @@ import com.toin.piratesableseas.ocean.FoamSettings;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
 import com.toin.piratesableseas.ocean.OceanConfig;
 import com.toin.piratesableseas.ocean.OceanEnvironment;
+import com.toin.piratesableseas.ocean.StormFoamMath;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -61,6 +62,7 @@ public class OceanRenderer {
     // Pre-allocated flat buffers for Ring 0
     private static final float[] vertY0 = new float[TOTAL_VERT_0_MAX];
     private static final float[] foamVal0 = new float[TOTAL_VERT_0_MAX];
+    private static final float[] stormFoam0 = new float[TOTAL_VERT_0_MAX];
     private static final float[] factorVal0 = new float[TOTAL_VERT_0_MAX];
     private static final int[] vertLight0 = new int[TOTAL_VERT_0_MAX];
     private static final float[] vertR0 = new float[TOTAL_VERT_0_MAX];
@@ -72,6 +74,7 @@ public class OceanRenderer {
     // Pre-allocated flat buffers for Ring 1
     private static final float[] vertY1 = new float[TOTAL_VERT_1_MAX];
     private static final float[] foamVal1 = new float[TOTAL_VERT_1_MAX];
+    private static final float[] stormFoam1 = new float[TOTAL_VERT_1_MAX];
     private static final float[] factorVal1 = new float[TOTAL_VERT_1_MAX];
     private static final int[] vertLight1 = new int[TOTAL_VERT_1_MAX];
     private static final boolean[] isWaterCol1 = new boolean[TOTAL_VERT_1_MAX];
@@ -333,6 +336,10 @@ public class OceanRenderer {
         double timeSec = (gameTime + partialTick) / GerstnerOcean.TICKS_PER_SECOND;
         double baseWaterLevel = GerstnerOcean.getRestSurfaceHeight() + 0.015;
 
+        double heightMultiplier = GerstnerOcean.getConfig().heightScale() * GerstnerOcean.getWeatherIntensity();
+        boolean stormActive = StormFoamMath.isStormActive(heightMultiplier, 2.5);
+        double sharpness = GerstnerOcean.getConfig().sharpnessScale();
+
         // Iris shaderpack water detection
         Object irisBuilder = IrisCompat.findBlockSensitiveBuilder(consumer);
         int waterBlockId = (irisBuilder != null) ? IrisCompat.getWaterBlockId(gameTime) : 11102;
@@ -426,6 +433,7 @@ public class OceanRenderer {
                         vertY1[idx] = (float) baseWaterLevel;
                         factorVal1[idx] = 0.0f;
                         foamVal1[idx] = 0.0f;
+                        stormFoam1[idx] = 0.0f;
                         vertLight1[idx] = sampleWaterLight(level, wx, wz, (float) baseWaterLevel, (int) seaLevel);
                         continue;
                     }
@@ -436,6 +444,7 @@ public class OceanRenderer {
                     if (factor <= 0.0f) {
                         vertY1[idx] = (float) baseWaterLevel;
                         foamVal1[idx] = 0.0f;
+                        stormFoam1[idx] = 0.0f;
                         vertLight1[idx] = sampleWaterLight(level, wx, wz, (float) baseWaterLevel, (int) seaLevel);
                         continue;
                     }
@@ -455,6 +464,12 @@ public class OceanRenderer {
                         vertY1[idx] = OceanMeshMath.morphToFace(midY, faceY2, cDist, blendStart1, blendWidth1);
                     } else {
                         vertY1[idx] = midY;
+                    }
+
+                    if (!stormActive) {
+                        stormFoam1[idx] = 0.0f;
+                    } else {
+                        stormFoam1[idx] = StormFoamMath.computeStormFoamIntensity(vertY1[idx] - baseWaterLevel, heightMultiplier, sharpness, GerstnerOcean.getConfig().windSpeed(), timeSec, wx, wz, 2.5) * factor;
                     }
 
                     vertLight1[idx] = sampleWaterLight(level, wx, wz, vertY1[idx], (int) seaLevel);
@@ -583,6 +598,7 @@ public class OceanRenderer {
                 if (!water) {
                     vertY0[idx] = (float) baseWaterLevel;
                     foamVal0[idx] = 0.0f;
+                    stormFoam0[idx] = 0.0f;
                     factorVal0[idx] = 0.0f;
                     vertLight0[idx] = sampleWaterLight(level, wx, wz, (float) baseWaterLevel, (int) seaLevel);
                     vertR0[idx] = vr;
@@ -598,6 +614,7 @@ public class OceanRenderer {
                 if (factor <= 0.0f) {
                     vertY0[idx] = (float) baseWaterLevel;
                     foamVal0[idx] = 0.0f;
+                    stormFoam0[idx] = 0.0f;
                     vertLight0[idx] = sampleWaterLight(level, wx, wz, (float) baseWaterLevel, (int) seaLevel);
                     vertR0[idx] = vr;
                     vertG0[idx] = vg;
@@ -618,6 +635,12 @@ public class OceanRenderer {
                     vertY0[idx] = OceanMeshMath.morphToFace(fineY, faceY1, cDist, blendStart0, blendWidth0);
                 } else {
                     vertY0[idx] = fineY;
+                }
+
+                if (!stormActive) {
+                    stormFoam0[idx] = 0.0f;
+                } else {
+                    stormFoam0[idx] = StormFoamMath.computeStormFoamIntensity(vertY0[idx] - baseWaterLevel, heightMultiplier, sharpness, GerstnerOcean.getConfig().windSpeed(), timeSec, wx, wz, 2.5) * factor;
                 }
 
                 vertLight0[idx] = sampleWaterLight(level, wx, wz, vertY0[idx], (int) seaLevel);
