@@ -811,11 +811,13 @@ public class OceanRenderer {
                 int r1MinZ = minZ1;
                 int r1MaxZ = minZ1 + radius1 * 2;
 
-                for (int i = 0; i < steps2; i++) {
+                for (int rawI = 0; rawI < steps2; rawI++) {
+                    int i = invI ? rawI : (steps2 - 1 - rawI);
                     double x0 = minX2 + i * step2;
                     double x1 = x0 + step2;
 
-                    for (int j = 0; j < steps2; j++) {
+                    for (int rawJ = 0; rawJ < steps2; rawJ++) {
+                        int j = invJ ? rawJ : (steps2 - 1 - rawJ);
                         double z0 = minZ2 + j * step2;
                         double z1 = z0 + step2;
 
