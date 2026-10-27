@@ -2,6 +2,7 @@ package com.toin.piratesableseas.compat.aeronautics;
 
 import com.mojang.logging.LogUtils;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
+import com.toin.piratesableseas.ocean.OceanEnvironment;
 import com.toin.piratesableseas.ocean.WaveVec3;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
@@ -366,7 +367,7 @@ public final class SableSubLevelHandler {
         }
         lastProcessedClientTick.put(subLevel, gameTime);
 
-        if (!isNearWater(subLevel, level.getSeaLevel())) {
+        if (!isNearWater(subLevel, level, level.getSeaLevel())) {
             return;
         }
 
@@ -592,7 +593,7 @@ public final class SableSubLevelHandler {
             }
 
             // Spatial filter: airships high in the sky or deep underground skip hydrodynamics immediately
-            if (!isNearWater(subLevel, level.getSeaLevel())) {
+            if (!isNearWater(subLevel, level, level.getSeaLevel())) {
                 return;
             }
 
@@ -967,6 +968,8 @@ public final class SableSubLevelHandler {
      * dynamically scaling with object weight (mass/blocks), fall height (closing speed), and tallness.
      */
     private static void spawnDropSplash(ServerLevel level, WaveVec3 pos, double excess, double mass, double spanY) {
+        if (level == null || pos == null) return;
+        if (OceanEnvironment.getWaveFactor(level, pos.x(), pos.z()) <= 0.02f && !level.getFluidState(BlockPos.containing(pos.x(), pos.y(), pos.z())).is(FluidTags.WATER)) return;
         try {
             double blockEstimate = Math.max(25.0, mass / 300.0);
             double massScale = Math.min(4.0, Math.max(0.7, Math.pow(blockEstimate / 150.0, 0.38)));
@@ -1011,6 +1014,8 @@ public final class SableSubLevelHandler {
      * dynamically scaling with vessel mass and dimensions.
      */
     private static void spawnBowSplash(ServerLevel level, WaveVec3 pos, double excess, WaveVec3 impactDir, double mass, double spanY) {
+        if (level == null || pos == null) return;
+        if (OceanEnvironment.getWaveFactor(level, pos.x(), pos.z()) <= 0.02f && !level.getFluidState(BlockPos.containing(pos.x(), pos.y(), pos.z())).is(FluidTags.WATER)) return;
         try {
             double blockEstimate = Math.max(25.0, mass / 300.0);
             double massScale = Math.min(3.5, Math.max(0.7, Math.pow(blockEstimate / 150.0, 0.35)));
@@ -1199,7 +1204,33 @@ public final class SableSubLevelHandler {
                 new WaveVec3(1.0, 0.0, 0.0), new WaveVec3(0.0, 0.0, 1.0), WaveVec3.ZERO, 1.0, 0.0);
     }
 
+    private static Level getLevelFromSubLevel(Object subLevel) {
+        if (subLevel instanceof dev.ryanhcode.sable.sublevel.SubLevel sl) {
+            try {
+                return sl.getLevel();
+            } catch (Throwable ignored) {}
+        }
+        if (subLevel != null) {
+            try {
+                Method m = subLevel.getClass().getMethod("getLevel");
+                Object res = m.invoke(subLevel);
+                if (res instanceof Level l) return l;
+            } catch (Throwable ignored) {}
+            try {
+                Field f = subLevel.getClass().getDeclaredField("level");
+                f.setAccessible(true);
+                Object res = f.get(subLevel);
+                if (res instanceof Level l) return l;
+            } catch (Throwable ignored) {}
+        }
+        return null;
+    }
+
     private static boolean isNearWater(Object subLevel, double seaLevel) {
+        return isNearWater(subLevel, getLevelFromSubLevel(subLevel), seaLevel);
+    }
+
+    private static boolean isNearWater(Object subLevel, Level level, double seaLevel) {
         if (subLevel == null) return false;
         try {
             Object pose = getPose(subLevel);
@@ -1210,6 +1241,16 @@ public final class SableSubLevelHandler {
                     double effectiveSeaLevel = (oceanSeaLevel > 0.0) ? oceanSeaLevel : seaLevel;
                     if (pos.y > effectiveSeaLevel + 50.0 || pos.y < effectiveSeaLevel - 50.0) {
                         return false;
+                    }
+                    if (level == null) {
+                        level = getLevelFromSubLevel(subLevel);
+                    }
+                    if (level != null) {
+                        if (OceanEnvironment.getWaveFactor(level, pos.x, pos.z) <= 0.001f
+                                && !level.getFluidState(BlockPos.containing(pos.x, effectiveSeaLevel, pos.z)).is(FluidTags.WATER)
+                                && !level.getFluidState(BlockPos.containing(pos.x, pos.y, pos.z)).is(FluidTags.WATER)) {
+                            return false;
+                        }
                     }
                     return true;
                 }
