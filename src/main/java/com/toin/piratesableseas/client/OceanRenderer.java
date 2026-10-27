@@ -81,6 +81,20 @@ public class OceanRenderer {
     private static final int[] vertLight2 = new int[TOTAL_VERT_2];
     private static final boolean[] isWaterCol2 = new boolean[TOTAL_VERT_2];
 
+    // Coarse biome water color grid: 8x8 block spacing covering Ring 2's maximum extent (1024m = 128 steps)
+    private static final int BIOME_GRID_STEP = 8;
+    private static final int BIOME_GRID_STEPS = (MAX_STEPS_2 * 16) / BIOME_GRID_STEP; // 128
+    private static final int BIOME_GRID_COUNT = BIOME_GRID_STEPS + 1;                  // 129
+    private static final int TOTAL_BIOME_GRID = BIOME_GRID_COUNT * BIOME_GRID_COUNT;  // 16641
+    private static final int[] biomeColorGrid = new int[TOTAL_BIOME_GRID];
+
+    private static ClientLevel lastFillLevel = null;
+    private static double lastFillX = Double.NaN;
+    private static double lastFillZ = Double.NaN;
+    private static int framesSinceLastFill = 0;
+    private static int gridOriginX = 0;
+    private static int gridOriginZ = 0;
+
     private static final BlockPos.MutableBlockPos mutPos = new BlockPos.MutableBlockPos();
     private static final FoamField FOAM_FIELD = new FoamField();
     private static final float[] colorBuffer = new float[4];
@@ -112,6 +126,52 @@ public class OceanRenderer {
             }
         }
         return light;
+    }
+
+    /**
+     * Bilinearly interpolates the 4 nearest biome color grid cells for world coordinate (wx, wz).
+     * Zero allocations. Returns packed RGB int (0xRRGGBB).
+     */
+    private static int sampleWaterColor(float wx, float wz) {
+        float cellX = (wx - gridOriginX) / (float) BIOME_GRID_STEP;
+        float cellZ = (wz - gridOriginZ) / (float) BIOME_GRID_STEP;
+
+        int i0 = (int) Math.floor(cellX);
+        int j0 = (int) Math.floor(cellZ);
+
+        float tx = cellX - i0;
+        float tz = cellZ - j0;
+
+        if (i0 < 0) {
+            i0 = 0;
+            tx = 0.0f;
+        } else if (i0 >= BIOME_GRID_STEPS) {
+            i0 = BIOME_GRID_STEPS - 1;
+            tx = 1.0f;
+        }
+
+        if (j0 < 0) {
+            j0 = 0;
+            tz = 0.0f;
+        } else if (j0 >= BIOME_GRID_STEPS) {
+            j0 = BIOME_GRID_STEPS - 1;
+            tz = 1.0f;
+        }
+
+        int i1 = i0 + 1;
+        int j1 = j0 + 1;
+
+        int idx0 = i0 * BIOME_GRID_COUNT;
+        int idx1 = i1 * BIOME_GRID_COUNT;
+
+        int c00 = biomeColorGrid[idx0 + j0];
+        int c01 = biomeColorGrid[idx0 + j1];
+        int c10 = biomeColorGrid[idx1 + j0];
+        int c11 = biomeColorGrid[idx1 + j1];
+
+        int c0 = WaterColorBlend.lerpRgb(c00, c01, tz);
+        int c1 = WaterColorBlend.lerpRgb(c10, c11, tz);
+        return WaterColorBlend.lerpRgb(c0, c1, tx);
     }
 
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
@@ -192,13 +252,6 @@ public class OceanRenderer {
         float v0 = waterSprite.getV0();
         float v1 = waterSprite.getV1();
 
-        // Biome water color at camera
-        mutPos.set(camPos.x, seaLevel - 1.0, camPos.z);
-        int waterColor = level.getBiome(mutPos).value().getWaterColor();
-        float baseRed = ((waterColor >> 16) & 0xFF) / 255.0f;
-        float baseGreen = ((waterColor >> 8) & 0xFF) / 255.0f;
-        float baseBlue = (waterColor & 0xFF) / 255.0f;
-
         float partialTick = mc.getTimer().getGameTimeDeltaPartialTick(false);
         GerstnerOcean.setCurrentPartialTick(partialTick);
         long gameTime = level.getGameTime();
@@ -217,6 +270,36 @@ public class OceanRenderer {
         double camX = camPos.x;
         double camY = camPos.y;
         double camZ = camPos.z;
+
+        // Update biome water color grid if camera moved >= 4 blocks, level changed, or 10 frames elapsed
+        double dFillX = camPos.x - lastFillX;
+        double dFillZ = camPos.z - lastFillZ;
+        boolean moved = (lastFillLevel != level) || Double.isNaN(lastFillX) || (dFillX * dFillX + dFillZ * dFillZ) >= 16.0;
+        framesSinceLastFill++;
+
+        if (moved || framesSinceLastFill >= 10) {
+            lastFillLevel = level;
+            lastFillX = camPos.x;
+            lastFillZ = camPos.z;
+            framesSinceLastFill = 0;
+
+            gridOriginX = snapX - (BIOME_GRID_STEPS / 2) * BIOME_GRID_STEP;
+            gridOriginZ = snapZ - (BIOME_GRID_STEPS / 2) * BIOME_GRID_STEP;
+            int sampleY = (int) (seaLevel - 1);
+
+            for (int i = 0; i <= BIOME_GRID_STEPS; i++) {
+                int gx = gridOriginX + i * BIOME_GRID_STEP;
+                int rowIdx = i * BIOME_GRID_COUNT;
+                for (int j = 0; j <= BIOME_GRID_STEPS; j++) {
+                    int gz = gridOriginZ + j * BIOME_GRID_STEP;
+                    mutPos.set(gx, sampleY, gz);
+                    var biomeHolder = level.getBiome(mutPos);
+                    biomeColorGrid[rowIdx + j] = (biomeHolder != null && biomeHolder.value() != null)
+                            ? biomeHolder.value().getWaterColor()
+                            : 0x3F76E4;
+                }
+            }
+        }
 
         // Wave render distance strictly follows player's render distance setting
         int renderChunks = mc.options.getEffectiveRenderDistance();
@@ -460,14 +543,19 @@ public class OceanRenderer {
                 boolean water = level.getFluidState(mutPos).is(FluidTags.WATER);
                 isWaterCol0[idx] = water;
 
+                int vColor = sampleWaterColor((float) wx, (float) wz);
+                float vr = ((vColor >> 16) & 0xFF) / 255.0f;
+                float vg = ((vColor >> 8) & 0xFF) / 255.0f;
+                float vb = (vColor & 0xFF) / 255.0f;
+
                 if (!water) {
                     vertY0[idx] = (float) baseWaterLevel;
                     foamVal0[idx] = 0.0f;
                     factorVal0[idx] = 0.0f;
                     vertLight0[idx] = sampleWaterLight(level, wx, wz, (float) baseWaterLevel, (int) seaLevel);
-                    vertR0[idx] = baseRed;
-                    vertG0[idx] = baseGreen;
-                    vertB0[idx] = baseBlue;
+                    vertR0[idx] = vr;
+                    vertG0[idx] = vg;
+                    vertB0[idx] = vb;
                     vertA0[idx] = WATER_ALPHA;
                     continue;
                 }
@@ -479,9 +567,9 @@ public class OceanRenderer {
                     vertY0[idx] = (float) baseWaterLevel;
                     foamVal0[idx] = 0.0f;
                     vertLight0[idx] = sampleWaterLight(level, wx, wz, (float) baseWaterLevel, (int) seaLevel);
-                    vertR0[idx] = baseRed;
-                    vertG0[idx] = baseGreen;
-                    vertB0[idx] = baseBlue;
+                    vertR0[idx] = vr;
+                    vertG0[idx] = vg;
+                    vertB0[idx] = vb;
                     vertA0[idx] = WATER_ALPHA;
                     continue;
                 }
@@ -503,12 +591,12 @@ public class OceanRenderer {
                 vertLight0[idx] = sampleWaterLight(level, wx, wz, vertY0[idx], (int) seaLevel);
 
                 if (texturedFoam) {
-                    vertR0[idx] = baseRed;
-                    vertG0[idx] = baseGreen;
-                    vertB0[idx] = baseBlue;
+                    vertR0[idx] = vr;
+                    vertG0[idx] = vg;
+                    vertB0[idx] = vb;
                     vertA0[idx] = WATER_ALPHA;
                 } else {
-                    computeFoamVertexColor(baseRed, baseGreen, baseBlue, foamVal0[idx], wx, wz, vertY0[idx] - (float) baseWaterLevel, timeSec, colorBuffer);
+                    computeFoamVertexColor(vr, vg, vb, foamVal0[idx], wx, wz, vertY0[idx] - (float) baseWaterLevel, timeSec, colorBuffer);
                     vertR0[idx] = colorBuffer[0];
                     vertG0[idx] = colorBuffer[1];
                     vertB0[idx] = colorBuffer[2];
@@ -716,12 +804,17 @@ public class OceanRenderer {
                             continue;
                         }
 
+                        int quadCol1 = sampleWaterColor((float) ((x0 + x1) * 0.5), (float) ((z0 + z1) * 0.5));
+                        float q1r = ((quadCol1 >> 16) & 0xFF) / 255.0f;
+                        float q1g = ((quadCol1 >> 8) & 0xFF) / 255.0f;
+                        float q1b = (quadCol1 & 0xFF) / 255.0f;
+
                         renderQuadTopUniformColor(
                                 consumer, poseMatrix, irisBuilder, waterBlockId,
                                 x0, x1, z0, z1,
                                 vertY1[idx00], vertY1[idx01], vertY1[idx11], vertY1[idx10],
                                 vertLight1[idx00], vertLight1[idx01], vertLight1[idx11], vertLight1[idx10],
-                                baseRed, baseGreen, baseBlue, WATER_ALPHA,
+                                q1r, q1g, q1b, WATER_ALPHA,
                                 u0, u1, v0, v1, camX, camY, camZ
                         );
                     }
@@ -762,12 +855,17 @@ public class OceanRenderer {
                             continue;
                         }
 
+                        int quadCol2 = sampleWaterColor((float) ((x0 + x1) * 0.5), (float) ((z0 + z1) * 0.5));
+                        float q2r = ((quadCol2 >> 16) & 0xFF) / 255.0f;
+                        float q2g = ((quadCol2 >> 8) & 0xFF) / 255.0f;
+                        float q2b = (quadCol2 & 0xFF) / 255.0f;
+
                         renderQuadTopUniformColor(
                                 consumer, poseMatrix, irisBuilder, waterBlockId,
                                 x0, x1, z0, z1,
                                 vertY2[idx00], vertY2[idx01], vertY2[idx11], vertY2[idx10],
                                 vertLight2[idx00], vertLight2[idx01], vertLight2[idx11], vertLight2[idx10],
-                                baseRed, baseGreen, baseBlue, WATER_ALPHA,
+                                q2r, q2g, q2b, WATER_ALPHA,
                                 u0, u1, v0, v1, camX, camY, camZ
                         );
                     }
