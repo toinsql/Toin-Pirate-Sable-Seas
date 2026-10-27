@@ -13,9 +13,10 @@ Physics syncs seamlessly with Sable sublevels and vanilla boats, with shoreline 
 - M10 (M10.1-M10.4) Peaked wave crest math, selective octave sharpness, config & QA: WaveProfileMath.java, WaveOctave.java, GerstnerOcean.java, OceanConfig.java, WaveCommands.java, M10_manual_qa.md
 - M9 (M9.1-M9.2) Biome water color blending, coarse grid sampling & manual QA: WaterColorBlend.java, WaterColorBlendTest.java, OceanRenderer.java, M9_manual_qa.md
 - M12 (M12.1) Water enclosure pure static helper & unit tests: EnclosureMath.java, EnclosureMathTest.java
+- M12 (M12.2) Server-side 4-direction land raycasting & enclosure detector: WaterEnclosureDetector.java
 
 ## Known problems
 none
 
 ## Next step
-M12.2
+M12.3
