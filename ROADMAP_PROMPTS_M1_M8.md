@@ -1,4 +1,4 @@
-# Sable Seas – Roadmap de Prompts (M1 … M12)
+# Sable Seas – Roadmap de Prompts (M0 … M12)
 
 Prompts prontos para copiar, em inglês, pensados para um modelo fraco (3.8 Flash). Cada bloco ```text é **um prompt independente** – cole **P0 (Preâmbulo)** + o prompt da tarefa.
 
@@ -10,25 +10,26 @@ Prompts prontos para copiar, em inglês, pensados para um modelo fraco (3.8 Flas
 
 ## Ordem recomendada e dependências
 
-A ordem abaixo foi organizada em fases progressivas. As tarefas visuais e espaciais (M2, M10, M9, M1, M12, M3, M11) foram priorizadas no início porque são mais leves para o modelo 3.8 Flash e não dependem de sistemas complexos de navios ou registro de blocos.
+A ordem abaixo foi organizada em fases progressivas. As tarefas visuais e espaciais (M0, M2, M10, M9, M1, M12, M3, M11) foram priorizadas no início porque são mais leves para o modelo 3.8 Flash e não dependem de sistemas complexos de navios ou registro de blocos.
 
 | Ordem | Meta | Depende de | Observação |
 |---|---|---|---|
+| **0** | **M0** 🐛 Fix: Espuma de navio em terra | – | **Pode ser feito imediatamente!** Corrige navios Sable gerando esteiras e borrifos em terra firme ou no ar (`SableClientWakeHelper` e `SableSubLevelHandler`). |
 | **1** | **M2** Config de qualidade | – | Cria `SableSeasConfig`; fornece a base de configurações para os demais |
 | **2** | **M10** Ondas pontudas seletivas | – | **Pode ser feita a qualquer momento!** Mexe só em `GerstnerOcean`/`WaveOctave` mantendo paridade física/render |
 | **3** | **M9** Transição de cor de biomas | – | **Pode ser feita a qualquer momento!** Mexe só em `OceanRenderer` |
 | **4** | **M1** Calmaria só no bloco da ilha | M2.1 (opcional) | Mexe só em `OceanEnvironment` (micro-escala: ondas diminuem perto da praia) |
 | **5** | **M12** Amortecimento de lagos, baías e estreitos | M1 (recomendado) | Raycast 4 direções (até 500m) em `OceanEnvironment`; amortece ondas em baías (25-80%), estreitos (50%) e lagos (95%) |
 | **6** | **M3** Espuma à distância | M2 | Espuma analítica nos anéis 1 e 2 do `OceanRenderer` + shader |
-| **7** | **M11** Espuma de tempestade (>2.5x) | M3 (recomendado) | Feita logo após M3 para aproveitar o contexto de espuma no `OceanRenderer` |
+| **7** | **M11** Espuma de tempestade (>2.5x) | M3, M10 (recomendado) | Feita após M3 e M10; whitecaps concentrados **nas ondas mais pontudas e maiores** |
 | **8** | **M4** Tilt do barco vanilla | – | `BoatWaveMixin` / `BoatRenderMixin` (mantém inclinação suave no ar) |
 | **9** | **M5** Correntes marítimas | M2.1 | Campo determinístico que afeta jogadores, barcos e navios Sable |
-| **10** | **M6** Âncoras + corda de aço | M5 (opcional) | Primeiro registro de blocos/itens do mod + física de amarração |
+| **10** | **M6** Âncoras + corda de aço | M5 (opcional) | Bloco/item usando a mecânica do `rope_coupling` do Create: Simulated |
 | **11** | **M7** 🔴 Oclusão de água no casco | – | Base do M8; culling da água dentro do casco oco de navios Sable |
 | **12** | **M8** 🔴 Alagamento + balde | M6.1, M7 | Simulação de água fina entrando no casco + mecânica de balde |
 
 > [!TIP]
-> **Flexibilidade para o 3.8 Flash:** Se quiser testar melhorias visuais e de costa imediatas, você pode rodar **M10**, **M9**, **M1** e **M12** antes de qualquer outra tarefa, pois são focadas em matemática e ambiente aquático e não tocam em sistemas de blocos, entidades ou física do Sable.
+> **Flexibilidade para o 3.8 Flash:** Se quiser testar correções imediatas e melhorias visuais/costeiras, você pode rodar **M0**, **M10**, **M9**, **M1** e **M12** antes de qualquer outra tarefa, pois são focadas em correções cirúrgicas, matemática e ambiente aquático, sem depender de registro de novos blocos ou entidades.
 
 ## Contexto técnico levantado do projeto (resumo para você)
 
@@ -58,6 +59,68 @@ RULES (mandatory):
    If the sandbox blocks Gradle, run with BypassSandbox: true.
 7. If you fail to fix the same compile/test error 3 times, STOP and report: the error, what you tried, what blocks you.
 8. When done, reply ONLY with: Status (done|partial|blocked), Files changed (one line each), Verification (command + result), Issues.
+```
+
+---
+
+# M0 – 🐛 Fix: Navios gerando esteiras e espuma em terra firme
+
+**Problema:** Atualmente, navios do Sable (`SableClientWakeHelper.java` e `SableSubLevelHandler.java`) calculam a altura da água através de `GerstnerOcean.getVisualSurfaceHeight(worldPos.x, worldPos.z, ...)`. Como a função matemática de onda do Gerstner existe de forma contínua em qualquer coordenada `(X, Z)` do mundo, um navio ou veículo que se move sobre terra firme (grama, areia, pedra) na altura do nível do mar (Y=64) detecta `deltaY = worldPos.y - waveY` entre -2.0 e 1.8, gerando esteiras no chão, borrifos de proa e sons de água (`GENERIC_SPLASH`) em terra seca.
+**Objetivo:** Garantir que esteiras, partículas de borrifo de proa, splash ao cair e sons de impacto ocorram **estritamente quando houver água real ou oceano** na posição.
+
+### M0.1 – Filtro de presença de água no cliente (`SableClientWakeHelper`)
+
+```text
+Task M0.1: Prevent ship wake trails and bow splash clouds from appearing on dry land.
+
+Files to read:
+- src/main/java/com/toin/piratesableseas/compat/aeronautics/SableClientWakeHelper.java (around lines 220-310: cachedHullBlocks loop, touchingBlocks, deltaY check, generateFallbackPerimeter, spawnBowSplashClouds).
+- src/main/java/com/toin/piratesableseas/ocean/OceanEnvironment.java (getWaveFactor).
+
+Context:
+Currently, SableClientWakeHelper checks `deltaY = worldPos.y - waveY` where waveY is GerstnerOcean.getVisualSurfaceHeight. But GerstnerOcean is a mathematical formula that returns heights across the entire world, even over dry mountains, plains, or deserts! When a ship moves on land around Y=64, deltaY falls within [-2.0, 1.8], causing hull blocks to register into touchingBlocks, emitting bow splash particles and wake trails across grass and sand.
+
+Do:
+1. In SableClientWakeHelper.java, inside the cachedHullBlocks loop:
+   Before adding a block to touchingBlocks and currentWaterlinePositions, verify that the column actually contains ocean water:
+   - Check `float factor = OceanEnvironment.getWaveFactor(level, worldPos.x, worldPos.z);`
+   - If `factor <= 0.02f`, also check if the block or fluid at that position is water:
+     `BlockPos fluidPos = BlockPos.containing(worldPos.x, waveY, worldPos.z);`
+     `boolean hasWater = level.getFluidState(fluidPos).is(FluidTags.WATER) || level.getFluidState(BlockPos.containing(worldPos)).is(FluidTags.WATER);`
+   - If `factor <= 0.02f && !hasWater`, SKIP this block (do not add to touchingBlocks or currentWaterlinePositions).
+2. In the fallback branch (generateFallbackPerimeter):
+   Apply the same check: if `OceanEnvironment.getWaveFactor(level, pt.x, pt.z) <= 0.02f` and neither `level.getFluidState(BlockPos.containing(pt.x, waveY, pt.z)).is(FluidTags.WATER)` nor the fluid at `BlockPos.containing(pt)` is water, skip adding to fallbackWaterline.
+3. In spawnBowSplashClouds:
+   Ensure splash particles only spawn if the position is actually over water: verify `OceanEnvironment.getWaveFactor(level, pos.x, pos.z) > 0.02f || level.getFluidState(BlockPos.containing(pos.x, pos.y, pos.z)).is(FluidTags.WATER)`.
+4. Keep all existing reflection, performance optimizations, and pre-allocated/zero-allocation patterns untouched.
+
+Run ./gradlew compileJava --no-daemon and report.
+```
+
+### M0.2 – Filtro de água no servidor e sons de impacto (`SableSubLevelHandler`)
+
+```text
+Task M0.2: Prevent ship impact splash sounds and drop splashes from triggering on dry land, and add manual QA checklist.
+
+Files to read:
+- src/main/java/com/toin/piratesableseas/compat/aeronautics/SableSubLevelHandler.java (isNearWater, spawnDropSplash, spawnBowSplash, simulateSubLevelHydrodynamics).
+- src/main/java/com/toin/piratesableseas/ocean/OceanEnvironment.java (getWaveFactor).
+
+Context:
+In SableSubLevelHandler, `isNearWater` currently only checks vertical Y coordinates (`pos.y` within +/-50 blocks of seaLevel). When an airship or land vehicle moves on dry ground, `spawnDropSplash` or `spawnBowSplash` can trigger generic water splash sounds on solid terrain.
+
+Do:
+1. In SableSubLevelHandler.java:
+   - In `spawnDropSplash(ServerLevel level, WaveVec3 pos, ...)`: add an early return at the top:
+     `if (OceanEnvironment.getWaveFactor(level, pos.x(), pos.z()) <= 0.02f && !level.getFluidState(BlockPos.containing(pos.x(), pos.y(), pos.z())).is(FluidTags.WATER)) return;`
+   - In `spawnBowSplash(ServerLevel level, WaveVec3 pos, ...)`: add the exact same early return.
+   - In `isNearWater(Object subLevel, double seaLevel)`: if the sublevel's position has `OceanEnvironment.getWaveFactor(level, pos.x, pos.z) <= 0.001f` and the fluid at `BlockPos.containing(pos.x, effectiveSeaLevel, pos.z)` is not water, return false so land sublevels bypass hydrodynamics and splash logic entirely.
+2. Verify with ./gradlew compileJava test --no-daemon.
+3. Create docs/notes/M0_manual_qa.md with a manual test checklist:
+   - Assemble a Sable ship on land (grass/stone/sand) at Y=64 and drive it forward: no wake trails, no bow spray clouds, and no splash sounds occur.
+   - Drive or drop the ship into an ocean or water body: normal wakes, bow spray, and water splashes appear as expected.
+   - Fly an airship over land at Y=64: no wakes appear on the ground underneath.
+4. Also, at the end of your response, provide a brief summary and a mini-tutorial (how the land-foam bug was resolved, what conditions gate ship water interactions, and verification steps) covering everything added and modified in milestone M0.
 ```
 
 ---
@@ -407,12 +470,18 @@ Also, at the end of your response, provide a brief summary and a mini-tutorial (
 
 ---
 
-# M6 – Âncoras + corda de aço
+# M6 – Âncoras + corda de aço (Integrado com Create: Simulated)
 
-**Objetivo:** bloco de âncora no navio (sublevel Sable) ligado a uma **corda de aço** (variação da corda do Create Aeronautics). Clique direito/redstone **solta** a âncora: ela desce até tocar o chão (mundo) e, travada, **segura o navio** (tração elástica + amortecimento horizontal). Clique/redstone de novo **recolhe**.
+**Objetivo:** bloco de âncora no navio (sublevel Sable) acoplado a uma **corda de aço** baseada no sistema de `rope_coupling` do Create: Simulated. Clique direito com a corda ou redstone **solta** a âncora: ela desce em direção ao fundo do mar até tocar o chão (mundo) e, travada, **segura o navio** (tração elástica + amortecimento horizontal via `SableSubLevelHandler.applyImpulseToPhysicsHandle`). Clique/redstone de novo **recolhe**.
 
-> [!WARNING]
-> Eu não consegui confirmar no código atual como o Aeronautics expõe a corda (classes/blocos). Por isso a primeira subtarefa é uma **investigação nos jars**. Se o Aeronautics não oferecer API reutilizável, o prompt M6.2 manda criar uma corda própria visualmente parecida.
+> [!NOTE]
+> O código-fonte completo do Create: Simulated já está **decompilado na raiz do projeto** na pasta `create-aeronautics-1.3.2-decompiled/simulated/`!
+> Ele contém a implementação de referência completa:
+> - Item Rope Coupling: `dev/simulated_team/simulated/content/items/rope/RopeItem/RopeItem.java`
+> - Bloco e Tile Connector: `dev/simulated_team/simulated/content/blocks/rope/rope_connector/RopeConnectorBlock.java` e `RopeConnectorBlockEntity.java`
+> - Física de filamento de corda: `dev/simulated_team/simulated/content/blocks/rope/strand/server/ServerRopeStrand.java`
+> - Renderização de corda: `dev/simulated_team/simulated/content/blocks/rope/strand/client/RopeStrandRenderer.java` e `RopeConnectorRenderer.java`
+> - Modelos e Texturas: `assets/simulated/models/item/rope_coupling.json`, `assets/simulated/textures/item/rope_coupling.png`, `assets/simulated/textures/block/launched_rope.png`
 
 ### M6.1 – Infraestrutura de registro (primeiros blocos/itens do mod)
 
@@ -422,38 +491,39 @@ Task M6.1: Create the registry infrastructure (the mod registers nothing yet).
 Read: SableSeasMod.java, src/main/resources/META-INF/neoforge.mods.toml.
 Do:
 1. Create package com.toin.piratesableseas.registry with: ModBlocks (DeferredRegister.Blocks), ModItems (DeferredRegister.Items), ModBlockEntities (DeferredRegister<BlockEntityType<?>>), ModCreativeTabs (DeferredRegister<CreativeModeTab>) each with `public static void register(IEventBus bus)`. Use net.neoforged.neoforge.registries.DeferredRegister; mod id = SableSeasMod.MOD_ID.
-2. Add one placeholder creative tab "sableseas_tab" with title key "itemGroup.sableseas" and icon = Items.ANCHOR_PLACEHOLDER? -> use Items.IRON_CHAIN? NO: use `Items.HEART_OF_THE_SEA` as icon for now. Items add themselves to the tab through the `displayItems` lambda reading a static `List<Supplier<? extends ItemLike>> TAB_ITEMS` in ModItems.
+2. Add one creative tab "sableseas_tab" with title key "itemGroup.sableseas" and icon = Items.HEART_OF_THE_SEA. Items add themselves to the tab through the `displayItems` lambda reading a static `List<Supplier<? extends ItemLike>> TAB_ITEMS` in ModItems.
 3. Call the four register() methods in the SableSeasMod constructor (modEventBus).
 4. Create src/main/resources/assets/sableseas/lang/en_us.json with {"itemGroup.sableseas": "Sable Seas"} if it does not exist; if it exists add only the key.
 Do not add real blocks yet. Run ./gradlew compileJava --no-daemon. Report.
 ```
 
-### M6.0 – 🔎 Investigação da corda e sublevels do Sable
+### M6.0 – 🔎 Estudo do Rope Coupling do Create: Simulated e Sublevels Sable
 
 ```text
 Task M6.0 (INVESTIGATION ONLY, no code edits). Write docs/notes/M6_rope_research.md (max 80 lines).
 
-Note on mod jars: create-aeronautics-bundled does NOT contain rope blocks (it only contains propellers). The rope pulley system belongs to base Create (com.simibubi.create.content.contraptions.pulley.PulleyBlock$RopeBlock), which is tied to rotational kinetic networks. Sable handles rigid-body physics via SableSubLevelHandler (applyImpulseToPhysicsHandle).
-Inspect run/mods/sable-neoforge-1.21.1-2.0.5.jar and run/mods/create-1.21.1-6.0.10.jar.
-Report:
-1. Confirm that building an independent steel rope item (sableseas:steel_rope) and anchor block (sableseas:anchor) with its own tether physics (Recommendation B) is the cleanest approach, avoiding tight coupling to Create's stress/kinetics.
-2. How Sable exposes a sublevel pose (position, orientation) both server and client and a sublevel's unique id; verify class/method names against SableSubLevelHandler reflection methods (getPose, getRigidBodyHandle, getMass).
-3. Check if base Create or Sable exposes a rope texture asset (e.g. assets/create/textures/block/rope.png) that we can reference in our anchor renderer or model.
-4. Summary confirming Recommendation B: independent anchor and steel rope powered by Sable's impulse physics.
+Explore the decompiled source of Create: Simulated in create-aeronautics-1.3.2-decompiled/simulated/ and compat/aeronautics/SableSubLevelHandler.java.
+Investigate:
+1. Create: Simulated's Rope Coupling (`RopeItem.java` in `content/items/rope/RopeItem/RopeItem.java`): how right-click interaction validates attachments (`isValidRopeAttachment`), retrieves behaviors (`RopeStrandHolderBehavior`), and spawns rope strands.
+2. `RopeConnectorBlock.java`, `RopeConnectorBlockEntity.java`, and `RopeConnectorRenderer.java` in `content/blocks/rope/rope_connector/`: how attachment points (`getAttachmentPoint`, `getVisualAttachmentPoint`), state, and render bounding box are implemented.
+3. Assets in `create-aeronautics-1.3.2-decompiled/simulated/assets/simulated/`: locate `rope_coupling.json`, `rope_coupling.png`, and `launched_rope.png` so we can reuse and adapt them for `sableseas:steel_rope` and anchor rendering.
+4. Sable sublevel integration: how `SableSubLevelHandler.java` accesses poses (position, orientation) and applies forces via `applyImpulseToPhysicsHandle(handle, linearImpulse, angularImpulse, ...)`.
+Report: a concise integration plan for `sableseas:anchor` (the mount block) and `sableseas:steel_rope` (the coupling item) connected to Sable's physics handle.
 ```
 
-### M6.2 – Item "Steel Rope"
+### M6.2 – Item "Steel Rope" (Corda de Aço baseada no Rope Coupling)
 
 ```text
-Task M6.2: Add the Steel Rope item.
+Task M6.2: Add the Steel Rope item based on Create Simulated's rope coupling.
 
-Read: docs/notes/M6_rope_research.md (follow its recommendation A or B), registry/ModItems.java.
+Read: docs/notes/M6_rope_research.md, create-aeronautics-1.3.2-decompiled/simulated/dev/simulated_team/simulated/content/items/rope/RopeItem/RopeItem.java, registry/ModItems.java.
 Do:
-1. Register item `steel_rope` (stack size 16) in ModItems and add it to the creative tab list.
-2. Model: src/main/resources/assets/sableseas/models/item/steel_rope.json (parent "item/generated", texture "sableseas:item/steel_rope"). Create a simple 16x16 placeholder texture src/main/resources/assets/sableseas/textures/item/steel_rope.png (a grey diagonal rope; generate with a tiny PowerShell/System.Drawing script or any minimal valid PNG).
-3. Shaped recipe src/main/resources/data/sableseas/recipe/steel_rope.json: 3 iron ingots in a column + 1 string on each side? Use pattern ["I","S","I"] with I = minecraft:iron_ingot, S = minecraft:string, result 2x sableseas:steel_rope. (NeoForge 1.21.1 uses the folder name "recipe" singular.)
-4. Lang key item.sableseas.steel_rope = "Steel Rope".
-If recommendation A is chosen, also make the item behave as a longer/stronger variant by exposing constants MAX_LENGTH = 48 and BREAK_FORCE = very high in a class SteelRopeStats (pure constants).
+1. Register item `steel_rope` (class SteelRopeItem extends Item, stack size 16) in ModItems and add it to the creative tab list.
+2. Model: src/main/resources/assets/sableseas/models/item/steel_rope.json (parent "item/generated", texture "sableseas:item/steel_rope").
+3. Texture: copy or adapt `create-aeronautics-1.3.2-decompiled/simulated/assets/simulated/textures/item/rope_coupling.png` to src/main/resources/assets/sableseas/textures/item/steel_rope.png (or generate a steel/dark-grey shaded variant of the rope coupling).
+4. Shaped recipe src/main/resources/data/sableseas/recipe/steel_rope.json: 3 iron ingots in a column + 2 strings (pattern [" S ","ISI"," S "] with I = c:ingots/iron, S = c:strings, result 2x sableseas:steel_rope).
+5. Lang key: item.sableseas.steel_rope = "Steel Rope".
+6. Expose constants MAX_ROPE_LENGTH = 48.0 and BREAK_FORCE = 120_000.0 in a helper class SteelRopeStats.
 Run ./gradlew compileJava --no-daemon. Report.
 ```
 
@@ -474,15 +544,15 @@ Run ./gradlew test --no-daemon. Report.
 ### M6.4 – Bloco âncora + BlockEntity (estado, sem física)
 
 ```text
-Task M6.4: Add the Anchor block and block entity with state only (no physics, no rendering yet).
+Task M6.4: Add the Anchor block and block entity inspired by RopeConnectorBlock.
 
-Read: registry/ModBlocks.java, ModItems.java, ModBlockEntities.java (M6.1), anchor/AnchorTetherMath.java (M6.3).
+Read: registry/ModBlocks.java, ModItems.java, ModBlockEntities.java (M6.1), anchor/AnchorTetherMath.java (M6.3), create-aeronautics-1.3.2-decompiled/simulated/dev/simulated_team/simulated/content/blocks/rope/rope_connector/RopeConnectorBlock.java, RopeConnectorBlockEntity.java.
 Do:
-1. Block `anchor` (class anchor/AnchorBlock extends BaseEntityBlock, hardness 4, requires tool, sound METAL, properties via BlockBehaviour.Properties.of()). Implement codec(), getRenderShape -> MODEL (renderer comes later), newBlockEntity.
-2. BlockEntity anchor/AnchorBlockEntity with fields: enum State {RAISED, LOWERING, GROUNDED, RAISING}, double ropeLength (current), double maxRopeLength = 32, double headWorldX/Y/Z (only valid when GROUNDED), boolean powered. Save/load with saveAdditional/loadAdditional (1.21.1 signatures take HolderLookup.Provider) and sync to clients with getUpdateTag/getUpdatePacket (ClientboundBlockEntityDataPacket.create(this)).
-3. Interaction: AnchorBlock.useWithoutItem (server side): toggle: RAISED/RAISING -> LOWERING, LOWERING/GROUNDED -> RAISING; send a chat actionbar message "Anchor lowering"/"Anchor raising". neighborChanged: on redstone rising edge do the same toggle.
+1. Block `anchor` (class anchor/AnchorBlock extends BaseEntityBlock, hardness 4, requires tool, sound METAL, properties via BlockBehaviour.Properties.of()). Implement codec(), getRenderShape -> MODEL, newBlockEntity.
+2. BlockEntity anchor/AnchorBlockEntity with fields: enum State {RAISED, LOWERING, GROUNDED, RAISING}, double ropeLength (current), double maxRopeLength = 48, double headWorldX/Y/Z (only valid when GROUNDED), boolean powered. Save/load with saveAdditional/loadAdditional (1.21.1 signatures take HolderLookup.Provider) and sync to clients with getUpdateTag/getUpdatePacket (ClientboundBlockEntityDataPacket.create(this)).
+3. Interaction: AnchorBlock.useWithoutItem (server side): toggle: RAISED/RAISING -> LOWERING, LOWERING/GROUNDED -> RAISING; send a chat actionbar message "Anchor lowering"/"Anchor raising". neighborChanged: on redstone rising edge do the same toggle. If player right-clicks with sableseas:steel_rope, link or adjust rope length.
 4. A static ticker (BlockEntityTicker server side only) that: when LOWERING: ropeLength = AnchorTetherMath.nextRopeLength(ropeLength, max, 0.25, true); when RAISING: decrease to 0 then state RAISED. NO ground detection yet. setChanged + sendBlockUpdated when state changes.
-5. Register block, BlockItem (add to creative tab), BlockEntityType. Add blockstates/anchor.json, models/block/anchor.json (use a simple cube_all with a placeholder texture textures/block/anchor.png you generate), models/item/anchor.json (parent block), loot table data/sableseas/loot_table/blocks/anchor.json (drops itself), lang "block.sableseas.anchor" = "Anchor", recipe data/sableseas/recipe/anchor.json (shaped: 5 iron ingots in a V + 1 sableseas:steel_rope on top centre, result 1 anchor).
+5. Register block, BlockItem (add to creative tab), BlockEntityType. Add blockstates/anchor.json, models/block/anchor.json (use a simple model or placeholder cube with textures/block/anchor.png), models/item/anchor.json (parent block), loot table data/sableseas/loot_table/blocks/anchor.json (drops itself), lang "block.sableseas.anchor" = "Anchor", recipe data/sableseas/recipe/anchor.json (shaped: 5 iron ingots in a V + 1 sableseas:steel_rope on top centre, result 1 anchor).
 Run ./gradlew compileJava --no-daemon. Report.
 ```
 
@@ -513,17 +583,18 @@ Do:
 Run ./gradlew compileJava test --no-daemon. Report.
 ```
 
-### M6.7 – Render da corda e da âncora
+### M6.7 – Render da corda e da âncora (Adaptado de RopeStrandRenderer)
 
 ```text
-Task M6.7: Render the anchor head and the steel rope.
+Task M6.7: Render the anchor head and the steel rope strand.
 
-Read: docs/notes/M6_rope_research.md, anchor/AnchorBlockEntity.java, an example of BlockEntityRenderer in the NeoForge jar is not needed: implement BlockEntityRenderer<AnchorBlockEntity>.
+Read: docs/notes/M6_rope_research.md, anchor/AnchorBlockEntity.java, create-aeronautics-1.3.2-decompiled/simulated/dev/simulated_team/simulated/content/blocks/rope/strand/client/RopeStrandRenderer.java, RopeConnectorRenderer.java.
 Do:
 1. Create client/AnchorRenderer implements BlockEntityRenderer<AnchorBlockEntity>. Register it with EntityRenderersEvent.RegisterRenderers on the mod event bus inside SableSeasClient.init.
-2. The rope is a camera-facing or 2-crossed-quad ribbon (width 0.08 m) drawn from the block centre to the head. Head position (client): if state is GROUNDED use the stored head world position converted to the block's local space with SableSubLevelHandler.worldToLocal (null sublevel -> same space); otherwise head = block centre + (0, -ropeLength, 0) in WORLD down converted likewise. Use RenderType.entityCutout with a steel-rope texture (reuse textures/item/steel_rope.png for now) or RenderType.lines if the texture path is a problem. Light = LevelRenderer.getLightColor at the block.
-3. The head: draw a small iron-block-like cube (0.5 m) at the head using the existing block model of `minecraft:iron_block` through Minecraft.getInstance().getBlockRenderer().renderSingleBlock.
-4. getRenderBoundingBox: expand to include the head (so the renderer is not culled when the block itself is off screen) – override `getRenderBoundingBox(AnchorBlockEntity)` returning an AABB from block to head.
+2. The rope is rendered as a ribbon or strand (width 0.08 m) drawn from the block attachment point to the anchor head in world space, following the quad ribbon techniques from RopeStrandRenderer.
+3. Head position (client): if state is GROUNDED use the stored head world position converted to the block's local space with SableSubLevelHandler.worldToLocal (null sublevel -> same space); otherwise head = block centre + (0, -ropeLength, 0) in WORLD down converted likewise. Use RenderType.entityCutout with the steel rope texture (sableseas:textures/item/steel_rope.png or textures/block/steel_rope.png) or RenderType.lines if needed. Light = LevelRenderer.getLightColor at the block.
+4. The head: draw a small iron anchor weight (0.5 m) at the head using Minecraft.getInstance().getBlockRenderer().renderSingleBlock with `minecraft:iron_block`.
+5. getRenderBoundingBox: override `getRenderBoundingBox(AnchorBlockEntity)` returning an AABB expanding from the block to the anchor head, ensuring it is never culled off-screen.
 Run ./gradlew compileJava --no-daemon. Report. Then add docs/notes/M6_manual_qa.md: place anchor on a Sable ship; right click lowers; head touches seabed; ship stops drifting with M5 currents on; right click again raises; save/reload world keeps GROUNDED state.
 Also, at the end of your response, provide a brief summary and a mini-tutorial (anchor crafting recipes, how to place and operate the anchor on a ship, redstone integration, controls) covering everything added and modified in milestone M6.
 ```
@@ -909,38 +980,43 @@ Also, at the end of your response, provide a brief summary and a mini-tutorial (
 
 ---
 
-# M11 – Espuma de tempestade e alta energia (Whitecaps para ondas > 2.5x)
+# M11 – Espuma de tempestade e alta energia (Whitecaps nas ondas mais pontudas e maiores)
 
 **Contexto:** queremos uma camada adicional de espuma que utiliza a **mesma textura** (`textures/ocean/foam.png` / `ocean_foam.png`), mas possui **comportamento e aparência bem distintos**:
-- Aparece **exclusivamente** quando as ondas estão muito fortes, rápidas e altas (altura/intensidade efetiva **acima de 2.5x**, como durante tempestades, furacões ou ventos fortes).
+- Aparece **principalmente nas ondas mais pontudas e maiores**: ondas suaves e arredondadas (mesmo que altas) não quebram e não geram carneirinhos; já ondas com cristas pontudas/agudas (`waveSharpness >= 1.3`, trocoidal de M10) e grande altura quebram violentamente sob o vento.
+- Requer tempestade / alta energia: altura/intensidade efetiva **acima de 2.5x** (tempestades, furacões ou ventos fortes).
 - É **bem mais clara (branco puro intenso 1.0)** e **muito mais opaca (alpha alto ~0.85-0.95)** do que a espuma comum de esteira/marola.
-- Apresenta um **padrão diferente**: faixas turbulentas e rasgadas pelo vento (*crest-tearing wind streaks* e borrifos rápidos) concentradas especificamente nos topos das cristas das ondas quebrando.
+- Apresenta um **padrão rasgado pelo vento**: faixas turbulentas (*crest-tearing wind streaks* e borrifos rápidos) concentradas especificamente nas pontas das cristas mais agudas.
 
 ### M11.1 – Helper puro de espuma de tempestade + testes
 
 ```text
-Task M11.1: Create StormFoamMath pure static helper and unit tests. No Minecraft imports.
+Task M11.1: Create StormFoamMath pure static helper focusing whitecaps on the sharpest and largest waves. No Minecraft imports.
 
 Create src/main/java/com/toin/piratesableseas/ocean/StormFoamMath.java:
  - Pure static mathematical helper for high-energy storm whitecap calculation.
  - `public static final double DEFAULT_TRIGGER_THRESHOLD = 2.5;`
- - `public static float computeStormFoamIntensity(double crestElevationAboveRest, double heightMultiplier, double windSpeed, double timeSec, double wx, double wz, double threshold)`:
+ - `public static float computeStormFoamIntensity(double crestElevationAboveRest, double heightMultiplier, double waveSharpness, double windSpeed, double timeSec, double wx, double wz, double threshold)`:
    1. Inactive check: if `heightMultiplier < threshold`, returns 0.0f immediately (dormant during calm/normal seas).
-   2. Crest height gate: only crests sufficiently above sea level receive storm foam:
+   2. Sharpness gate (whitecaps only on sharp/peaked waves):
+      if (waveSharpness <= 1.05) return 0.0f; // Rounded swells do not break into whitecaps
+      sharpnessFactor = smoothstep(1.1, 1.6, waveSharpness); // Scales from 0 to 1 as crest sharpens
+   3. Crest height gate: only crests sufficiently above sea level receive storm foam:
       excess = crestElevationAboveRest - (threshold * 0.7);
       if (excess <= 0.0) return 0.0f;
-   3. Wind-sheared high-frequency turbulent pattern:
+   4. Wind-sheared high-frequency turbulent pattern:
       Generate high-frequency streaks aligned with the wind direction (e.g. coordinates stretched 3x along wind, scaled at frequency 0.45, drifting with time). Combine with high-frequency harmonic ripple noise.
-   4. Intensity calculation:
+   5. Intensity calculation:
       baseIntensity = smoothstep(0.0, 1.8, excess) * smoothstep(threshold, threshold + 1.0, heightMultiplier);
       pattern = smoothstep(0.35, 0.75, turbulenceNoise);
-      alpha = clamp(baseIntensity * pattern * 1.25, 0.0, 0.95);
-      return alpha;
+      alpha = clamp(baseIntensity * sharpnessFactor * pattern * 1.35, 0.0, 0.95);
+      return (float) alpha;
  - `public static boolean isStormActive(double heightMultiplier, double threshold)` returns heightMultiplier >= threshold.
 Create src/test/java/com/toin/piratesableseas/ocean/StormFoamMathTest.java (JUnit 5):
  - Threshold gate: with heightMultiplier = 1.0 or 2.0 (below 2.5), returns strictly 0.0f for any crest elevation.
- - Trough gate: with heightMultiplier = 3.0 but negative or near-zero crest elevation (troughs), returns strictly 0.0f.
- - Trigger check: with heightMultiplier = 3.0 and high crest elevation (3.5m above rest), returns values > 0.70f at crest peaks.
+ - Rounded swell gate: with heightMultiplier = 3.0 and high elevation, but waveSharpness = 1.0 (smooth swell), returns strictly 0.0f.
+ - Sharp peaked crest trigger: with heightMultiplier = 3.0, high elevation (3.5m), and waveSharpness = 1.8, returns values > 0.70f at crest peaks.
+ - Trough gate: with heightMultiplier = 3.0 and waveSharpness = 1.8, but negative or near-zero crest elevation (troughs), returns strictly 0.0f.
  - High opacity ceiling: returned values never exceed 0.95f.
  - Deterministic: identical inputs yield identical output.
 Run ./gradlew test --no-daemon. Report.
@@ -949,7 +1025,7 @@ Run ./gradlew test --no-daemon. Report.
 ### M11.2 – Arrays pré-alocados e amostragem no OceanRenderer
 
 ```text
-Task M11.2: Add pre-allocated storm foam buffers and sampling passes in OceanRenderer.
+Task M11.2: Add pre-allocated storm foam buffers and sampling passes in OceanRenderer, passing wave sharpness.
 
 Read: src/main/java/com/toin/piratesableseas/client/OceanRenderer.java: pre-allocated arrays (vertY0, foamVal0, TOTAL_VERT_0_MAX from M2.2), sampling pass of Ring 0 (lines ~240-300) and Ring 1. Respect Rule 3: ZERO allocations in render loops.
 Do:
@@ -960,10 +1036,11 @@ Do:
 2. At the start of onRenderLevelStage, evaluate:
    `double heightMultiplier = GerstnerOcean.getConfig().heightScale() * GerstnerOcean.getWeatherIntensity();`
    `boolean stormActive = StormFoamMath.isStormActive(heightMultiplier, 2.5);`
+   `double sharpness = GerstnerOcean.getConfig().sharpnessScale();` (or 1.6 during storms if M10 is not yet done).
 3. In Ring 0 sampling pass:
    If !stormActive: set `stormFoam0[idx] = 0.0f;`
    If stormActive and factor > 0.0f:
-     `stormFoam0[idx] = StormFoamMath.computeStormFoamIntensity(vertY0[idx] - baseWaterLevel, heightMultiplier, GerstnerOcean.getConfig().windSpeed(), timeSec, wx, wz, 2.5) * factor;`
+     `stormFoam0[idx] = StormFoamMath.computeStormFoamIntensity(vertY0[idx] - baseWaterLevel, heightMultiplier, sharpness, GerstnerOcean.getConfig().windSpeed(), timeSec, wx, wz, 2.5) * factor;`
 4. In Ring 1 sampling pass: if M3 is already implemented, do the same for `stormFoam1[idx]` and emit storm quads in Ring 1; if M3 is not yet implemented, applying storm foam to Ring 0 is sufficient.
 Run ./gradlew compileJava --no-daemon. Report.
 ```
@@ -971,7 +1048,7 @@ Run ./gradlew compileJava --no-daemon. Report.
 ### M11.3 – Emissão de quads e suporte a shaders / fallback
 
 ```text
-Task M11.3: Render storm foam quads with high brightness and high opacity using the existing foam texture.
+Task M11.3: Render storm foam quads with high brightness and high opacity on sharpest wave crests.
 
 Read: src/main/java/com/toin/piratesableseas/client/OceanRenderer.java (textured foam quad emission in Ring 0 and Ring 1, computeFoamVertexColor around line 800) and src/main/resources/assets/sableseas/shaders/core/ocean_foam.fsh.
 Do:
@@ -979,7 +1056,7 @@ Do:
    When `foamConsumer != null` and any of the 4 quad corners has `stormFoam0 > 0.02f`:
    Emit storm foam vertices into `foamConsumer` (the SAME OceanFoamRenderType):
    - Position: same (wx, wz), height = vertY0 + (FOAM_Y_OFFSET + 0.015f) - camY (raised slightly above regular foam to avoid z-fighting).
-   - Vertex Color: pure radiant white with high opacity:
+   - Vertex Color: pure radiant white with high opacity on sharp peaked crests:
      `consumer.addVertex(...).setColor(1.0f, 1.0f, 1.0f, stormFoam0[cornerIdx])`
    - UVs: use scaled coordinates with high-speed offset so the storm whitecap texture flows with wave surge.
 2. In fallback path without textured shaders (`computeFoamVertexColor`):
@@ -997,9 +1074,9 @@ Task M11.4: Add /sableseas foam storm command and manual QA checklist.
 Read: src/main/java/com/toin/piratesableseas/command/WaveCommands.java.
 Do:
 1. In WaveCommands: add sub-command `/sableseas foam storm <threshold>` (default 2.5, permission level 2) allowing players/testers to lower the threshold (e.g. to 1.0 or 1.5) to test the storm foam visual effect under gentle seas, or raise it to 3.0.
-2. Write docs/notes/M11_manual_qa.md (no code) with this checklist: (1) on normal/calm sea (height scale 1.0), storm foam is completely absent; (2) run `/sableseas preset stormy` or `/sableseas wave height 2.8`: intense, brilliant white, opaque foam patches appear along the breaking crests; (3) storm foam is visibly whiter, brighter, and more opaque (~90% opacity) than the regular advecting foam trails; (4) storm foam pattern features wind-sheared turbulent streaks rather than gentle floating bubbles; (5) when weather clears or height returns below 2.5x, storm foam vanishes smoothly; (6) no frame rate drop or memory spikes during heavy storms.
+2. Write docs/notes/M11_manual_qa.md (no code) with this checklist: (1) on normal/calm sea (height scale 1.0), storm foam is completely absent; (2) run `/sableseas preset stormy` or `/sableseas wave height 2.8` with sharp waves: intense, brilliant white, opaque foam patches appear predominantly on the sharpest, peaked wave crests; (3) rounded swells remain relatively clear of whitecaps, showing realistic selective wave breaking; (4) storm foam is visibly whiter, brighter, and more opaque (~90% opacity) than regular advecting foam trails; (5) storm foam pattern features wind-sheared turbulent streaks rather than gentle floating bubbles; (6) when weather clears or height returns below 2.5x, storm foam vanishes smoothly; (7) no frame rate drop or memory spikes during heavy storms.
 Run ./gradlew compileJava --no-daemon. Report.
-Also, at the end of your response, provide a brief summary and a mini-tutorial (commands to trigger or test storm whitecaps, height thresholds, and visual appearance in stormy vs calm weather) covering everything added and modified in milestone M11.
+Also, at the end of your response, provide a brief summary and a mini-tutorial (commands to trigger or test storm whitecaps, height thresholds, and visual appearance on sharp peaked waves vs rounded swells) covering everything added and modified in milestone M11.
 ```
 
 ---
