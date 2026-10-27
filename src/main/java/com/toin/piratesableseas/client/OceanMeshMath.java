@@ -95,4 +95,27 @@ public final class OceanMeshMath {
         double alpha = smoothstep(blendStart, blendStart + blendWidth, cDist);
         return (float) ((1.0 - alpha) * fineY + alpha * faceY);
     }
+
+    /**
+     * Calculates Fresnel factor and modulates water alpha based on grazing angle from camera.
+     * Horizontal grazing view: alpha scales to ~0.88 - 0.92.
+     * Overhead view (looking straight down): alpha stays at natural water transparency (~0.60).
+     */
+    public static float computeFresnelAlpha(double wx, double wz, float vertY, double camX, double camY, double camZ) {
+        double horizDist = Math.hypot(wx - camX, wz - camZ);
+        double dy = Math.abs(vertY - camY);
+        float fresnel = (float) Math.min(1.0, horizDist / (horizDist + dy * 2.0 + 1.0));
+        return 0.60f + fresnel * (0.92f - 0.60f);
+    }
+
+    /**
+     * Clamps and balances RGB tinting based on grazing angle to prevent over-saturation
+     * and pitch-dark blue on overlapping wave crests.
+     */
+    public static float balanceWaterColor(float val, float minFloor, float skyTarget, float fresnel) {
+        if (val >= 0.95f) return val; // preserve foam white
+        float lift = fresnel * 0.22f;
+        float balanced = val + lift * (skyTarget - val);
+        return Math.max(minFloor, Math.min(1.0f, balanced));
+    }
 }

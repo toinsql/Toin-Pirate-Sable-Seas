@@ -186,4 +186,45 @@ class OceanMeshMathTest {
             }
         }
     }
+
+    @Test
+    @DisplayName("computeFresnelAlpha scales smoothly from overhead (0.60) to grazing (0.92)")
+    void testFresnelAlpha() {
+        // Overhead view: player directly above water (dx=0, dz=0, dy=10)
+        float overheadAlpha = OceanMeshMath.computeFresnelAlpha(100.0, 100.0, 63.0f, 100.0, 73.0, 100.0);
+        assertEquals(0.60f, overheadAlpha, 0.02f);
+
+        // Grazing angle: player far horizontally (dx=200, dz=0, dy=2)
+        float grazingAlpha = OceanMeshMath.computeFresnelAlpha(300.0, 100.0, 63.0f, 100.0, 65.0, 100.0);
+        assertEquals(0.92f, grazingAlpha, 0.02f);
+
+        // Monotonicity: alpha increases with horizontal distance
+        float prev = 0.0f;
+        for (double dist = 0.0; dist <= 200.0; dist += 20.0) {
+            float a = OceanMeshMath.computeFresnelAlpha(100.0 + dist, 100.0, 63.0f, 100.0, 65.0, 100.0);
+            assertTrue(a >= prev, "Alpha should be monotonically increasing with distance");
+            assertTrue(a >= 0.60f && a <= 0.92f, "Alpha must stay within [0.60, 0.92]");
+            prev = a;
+        }
+    }
+
+    @Test
+    @DisplayName("balanceWaterColor preserves foam white and lifts dark channels at grazing angles")
+    void testBalanceWaterColor() {
+        // Foam white (1.0) is preserved untouched
+        assertEquals(1.0f, OceanMeshMath.balanceWaterColor(1.0f, 0.20f, 0.45f, 0.8f), 1e-5f);
+
+        // Overhead view (fresnel = 0): returns original value if above floor
+        float originalR = 0.247f;
+        assertEquals(originalR, OceanMeshMath.balanceWaterColor(originalR, 0.20f, 0.45f, 0.0f), 1e-5f);
+
+        // Floor clamping: very dark value is lifted to minFloor
+        float veryDarkR = 0.05f;
+        assertEquals(0.20f, OceanMeshMath.balanceWaterColor(veryDarkR, 0.20f, 0.45f, 0.0f), 1e-5f);
+
+        // Grazing view (fresnel = 1.0): channel is lifted towards skyTarget
+        float grazingR = OceanMeshMath.balanceWaterColor(originalR, 0.20f, 0.45f, 1.0f);
+        assertTrue(grazingR > originalR, "Grazing angle should lift red channel to prevent crushing to dark navy");
+        assertTrue(grazingR <= 0.45f, "Lifted channel should not overshoot sky target");
+    }
 }
