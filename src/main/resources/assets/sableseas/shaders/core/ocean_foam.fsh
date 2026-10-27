@@ -62,8 +62,8 @@ vec2 foamHash2D(vec2 value) {
     return fract(sin(hlslFmod) * 43758.5453);
 }
 
-// Stochastic (non-repeating) texture sampling over a triangular grid
-float foamStochasticTexture(vec2 uv) {
+// Stochastic (non-repeating) texture sampling over a triangular grid with distance mip bias
+float foamStochasticTexture(vec2 uv, float bias) {
     mat2 triangular = mat2(1.0, -0.57735027, 0.0, 1.15470054);
     vec2 skewUv = triangular * (uv * 3.464);
     vec2 vertexId = floor(skewUv);
@@ -85,11 +85,9 @@ float foamStochasticTexture(vec2 uv) {
         v2 = vertexId + vec2(0.0, 1.0);
         weights = vec3(-bary.z, 1.0 - bary.y, 1.0 - bary.x);
     }
-    vec2 dx = dFdx(uv);
-    vec2 dy = dFdy(uv);
-    float s0 = textureGrad(Sampler0, uv + foamHash2D(v0), dx, dy).r;
-    float s1 = textureGrad(Sampler0, uv + foamHash2D(v1), dx, dy).r;
-    float s2 = textureGrad(Sampler0, uv + foamHash2D(v2), dx, dy).r;
+    float s0 = texture(Sampler0, uv + foamHash2D(v0), bias).r;
+    float s1 = texture(Sampler0, uv + foamHash2D(v1), bias).r;
+    float s2 = texture(Sampler0, uv + foamHash2D(v2), bias).r;
     return s0 * weights.x + s1 * weights.y + s2 * weights.z;
 }
 
@@ -150,9 +148,14 @@ void main() {
     float heightMaskMultiplier = clamp(0.80 + 0.50 * crestFactor, 0.20, 2.20);
     float dynamicContrast = FoamParams.z * clamp(1.0 - 0.22 * crestFactor, 0.50, 1.60);
 
-    // 6. Stochastic foam texture evaluation with dynamic UVs
+    // 6. Stochastic foam texture evaluation with dynamic UVs and distance mip bias
     vec2 foamUv = dynamicPos * 0.05 * FoamParams.w;
-    float textureFoam = foamStochasticTexture(foamUv);
+    float dist = vertexDistance;
+    float mipBias = clamp(dist / 64.0, 0.0, 4.0);
+    float textureFoam = foamStochasticTexture(foamUv, mipBias);
+
+    // Anti-aliasing at long distances: lerp sampled texture toward average brightness 0.6
+    textureFoam = mix(textureFoam, 0.6, smoothstep(80.0, 200.0, dist));
 
     // 7. Composite foam mask & material
     float foamAmount = max(FoamParams.x, 0.0) * 1.25;
