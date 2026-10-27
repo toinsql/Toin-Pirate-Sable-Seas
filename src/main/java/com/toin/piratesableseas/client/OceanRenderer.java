@@ -408,7 +408,7 @@ public class OceanRenderer {
                     int idx2LeftA = i2A * count2 + j2Min;
                     int idx2LeftB = i2B * count2 + j2Min;
                     int idx2RightA = i2A * count2 + j2Max;
-                    int idx2RightB = i2A * count2 + j2Max;
+                    int idx2RightB = i2B * count2 + j2Max;
 
                     float yLeftA = vertY2[idx2LeftA];
                     float yLeftB = vertY2[idx2LeftB];
@@ -560,7 +560,7 @@ public class OceanRenderer {
                 int idx1LeftA = i1A * count1 + j1Min;
                 int idx1LeftB = i1B * count1 + j1Min;
                 int idx1RightA = i1A * count1 + j1Max;
-                int idx1RightB = i1A * count1 + j1Max;
+                int idx1RightB = i1B * count1 + j1Max;
 
                 float yLeftA = vertY1[idx1LeftA];
                 float yLeftB = vertY1[idx1LeftB];

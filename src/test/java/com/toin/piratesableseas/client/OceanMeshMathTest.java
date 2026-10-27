@@ -128,4 +128,62 @@ class OceanMeshMathTest {
         assertEquals(65.0f, mid, 1e-4f); // Hermite smoothstep at midpoint is exactly 0.5
         assertTrue(mid < fineY && mid > faceY);
     }
+
+    @Test
+    @DisplayName("South border seam interpolation matches coarse edge across all sub-steps")
+    void testSouthBorderSeamStitch() {
+        int radius0 = 16;
+        int radius1 = 48;
+        int count0 = (radius0 * 2) + 1;
+        int steps0 = radius0 * 2;
+        int count1 = (radius1 * 2 / 4) + 1;
+
+        int segs0 = steps0 / 4;
+        int i1Min = (radius1 - radius0) / 4;
+        int j1Max = (radius1 + radius0) / 4;
+
+        float[] vertY0 = new float[count0 * count0];
+        float[] vertY1 = new float[count1 * count1];
+
+        // Assign different wave heights along Ring 1's south boundary (j = j1Max)
+        for (int k = 0; k <= segs0; k++) {
+            int i1 = i1Min + k;
+            vertY1[i1 * count1 + j1Max] = 60.0f + k * 2.5f;
+        }
+
+        // Simulate South border stitching in OceanRenderer
+        for (int k = 0; k < segs0; k++) {
+            int i0Start = k * 4;
+            int i1A = i1Min + k;
+            int i1B = i1Min + k + 1;
+
+            int idx1RightA = i1A * count1 + j1Max;
+            int idx1RightB = i1B * count1 + j1Max;
+
+            float yRightA = vertY1[idx1RightA];
+            float yRightB = vertY1[idx1RightB];
+
+            vertY0[i0Start * count0 + steps0] = yRightA;
+            for (int d = 1; d < 4; d++) {
+                float t = d * 0.25f;
+                vertY0[(i0Start + d) * count0 + steps0] = (1.0f - t) * yRightA + t * yRightB;
+            }
+        }
+
+        // Verify that every single vertex along the South border matches the linear coarse edge
+        for (int k = 0; k < segs0; k++) {
+            int i0Start = k * 4;
+            int i1A = i1Min + k;
+            int i1B = i1Min + k + 1;
+            float yA = vertY1[i1A * count1 + j1Max];
+            float yB = vertY1[i1B * count1 + j1Max];
+
+            for (int d = 0; d < 4; d++) {
+                float t = d * 0.25f;
+                float expected = (1.0f - t) * yA + t * yB;
+                float actual = vertY0[(i0Start + d) * count0 + steps0];
+                assertEquals(expected, actual, 1e-5f, "Mismatch at segment " + k + " sub-step " + d);
+            }
+        }
+    }
 }
