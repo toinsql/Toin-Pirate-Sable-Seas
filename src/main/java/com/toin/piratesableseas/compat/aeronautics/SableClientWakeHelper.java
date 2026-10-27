@@ -5,6 +5,7 @@ import com.leclowndu93150.wakes.particle.ModParticles;
 import com.leclowndu93150.wakes.simulation.WakeHandler;
 import com.leclowndu93150.wakes.simulation.WakeNode;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
+import com.toin.piratesableseas.ocean.OceanEnvironment;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.companion.ClientSubLevelAccess;
 import dev.ryanhcode.sable.companion.math.BoundingBox3dc;
@@ -19,6 +20,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import com.toin.piratesableseas.mixin.client.ParticleAccessor;
 import net.minecraft.core.BlockPos;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -240,6 +242,15 @@ public final class SableClientWakeHelper {
 
                 // Block is at the waterline touching / cutting the waves
                 if (deltaY >= -2.0 && deltaY <= 1.8) {
+                    float factor = OceanEnvironment.getWaveFactor(level, worldPos.x, worldPos.z);
+                    if (factor <= 0.02f) {
+                        BlockPos fluidPos = BlockPos.containing(worldPos.x, waveY, worldPos.z);
+                        boolean hasWater = level.getFluidState(fluidPos).is(FluidTags.WATER) || level.getFluidState(BlockPos.containing(worldPos)).is(FluidTags.WATER);
+                        if (!hasWater) {
+                            continue;
+                        }
+                    }
+
                     touchingBlocks.put(plotBlock, worldPos);
                     currentWaterlinePositions.put(plotBlock, worldPos);
 
@@ -275,6 +286,15 @@ public final class SableClientWakeHelper {
 
             for (Vec3 pt : perimeter) {
                 float waveY = GerstnerOcean.getVisualSurfaceHeight((float) pt.x, (float) pt.z, gameTime, 1.0f);
+                float factor = OceanEnvironment.getWaveFactor(level, pt.x, pt.z);
+                if (factor <= 0.02f) {
+                    BlockPos fluidPos = BlockPos.containing(pt.x, waveY, pt.z);
+                    boolean hasWater = level.getFluidState(fluidPos).is(FluidTags.WATER) || level.getFluidState(BlockPos.containing(pt)).is(FluidTags.WATER);
+                    if (!hasWater) {
+                        continue;
+                    }
+                }
+
                 Vec3 wavePt = new Vec3(pt.x, waveY, pt.z);
                 fallbackWaterline.add(wavePt);
                 BlockPos fakePos = new BlockPos(idx++, 0, 0);
@@ -441,13 +461,21 @@ public final class SableClientWakeHelper {
             float waveY = GerstnerOcean.getVisualSurfaceHeight((float) inFront.x, (float) inFront.z, gameTime, 1.0f);
             double heightOffset = 0.20 + rand.nextDouble() * 0.16;
             double spawnY = waveY + heightOffset;
+            Vec3 pos = new Vec3(inFront.x, spawnY, inFront.z);
+
+            boolean overWater = OceanEnvironment.getWaveFactor(level, pos.x, pos.z) > 0.02f
+                    || level.getFluidState(BlockPos.containing(pos.x, pos.y, pos.z)).is(FluidTags.WATER)
+                    || level.getFluidState(BlockPos.containing(pos.x, waveY, pos.z)).is(FluidTags.WATER);
+            if (!overWater) {
+                continue;
+            }
 
             // Spawn with zero velocity (0.0, 0.0, 0.0):
             // In SplashCloudParticle, xd == 0.0 sets isFromPaddles = true.
             // This disables wind drift, drag, and gravity while applying smooth alpha fade over full lifetime.
             Particle p = particleEngine.createParticle(
                     ModParticles.SPLASH_CLOUD.get(),
-                    inFront.x, spawnY, inFront.z,
+                    pos.x, pos.y, pos.z,
                     0.0, 0.0, 0.0
             );
 
@@ -457,14 +485,13 @@ public final class SableClientWakeHelper {
                     sqp.scale(baseScale + rand.nextFloat() * 0.35f);
                 }
 
-                Vec3 spawnPos = new Vec3(inFront.x, spawnY, inFront.z);
-                Vec3 localPlotPos = (pose != null) ? pose.transformPositionInverse(spawnPos) : spawnPos;
+                Vec3 localPlotPos = (pose != null) ? pose.transformPositionInverse(pos) : pos;
 
                 state.activeFollowers.add(new BowSplashFollower(
                         p,
                         localPlotPos,
                         heightOffset,
-                        inFront.x, spawnY, inFront.z,
+                        pos.x, pos.y, pos.z,
                         PARTICLE_LIFETIME
                 ));
             }
