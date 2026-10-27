@@ -15,9 +15,10 @@ Open ocean renders purely dynamic waves with zero double water layer or shorelin
 - M1.2 Chunk factor contact column rule & chamfer distance transform: OceanEnvironment.java
 - M1.3 Smooth shoreline wave decay & seamless water culling: OceanRenderer.java, OceanEnvironment.java
 - M2.1 Graphics quality presets & client configuration: GraphicsPreset.java, SableSeasConfig.java, SableSeasMod.java, GraphicsPresetTest.java
+- M2.2 Runtime-configurable Ring 0 radius: OceanRenderer.java
 
 ## Known problems
 none
 
 ## Next step
-M2.2
+M2.3

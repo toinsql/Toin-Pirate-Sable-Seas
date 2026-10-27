@@ -2,6 +2,7 @@ package com.toin.piratesableseas.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.toin.piratesableseas.SableSeasConfig;
 import com.toin.piratesableseas.ocean.FoamField;
 import com.toin.piratesableseas.ocean.FoamSettings;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
@@ -38,12 +39,10 @@ import org.joml.Matrix4f;
  */
 public class OceanRenderer {
 
-    // Ring 0 (Near LOD): radius 24m, step 1m -> 48x48m area, 49x49 vertices
-    private static final int RADIUS_0 = 24;
+    // Ring 0 (Near LOD): runtime-configurable radius up to 48m, step 1m -> max 97x97 vertices
+    private static final int MAX_RADIUS_0 = 48;
     private static final int STEP_0 = 1;
-    private static final int STEPS_0 = (RADIUS_0 * 2) / STEP_0; // 48
-    private static final int COUNT_0_1D = STEPS_0 + 1;          // 49
-    private static final int TOTAL_VERT_0 = COUNT_0_1D * COUNT_0_1D; // 2401
+    private static final int TOTAL_VERT_0_MAX = (MAX_RADIUS_0 * 2 + 1) * (MAX_RADIUS_0 * 2 + 1); // (2*48+1)^2 = 9409
 
     // Ring 1 (Mid LOD): radius 64m, step 4m -> 128x128m area, 33x33 vertices
     private static final int RADIUS_1 = 64;
@@ -62,15 +61,15 @@ public class OceanRenderer {
     private static final float FOAM_Y_OFFSET = 0.02f; // lifts foam overlay above the water quad (z-fighting)
 
     // Pre-allocated flat buffers for Ring 0
-    private static final float[] vertY0 = new float[TOTAL_VERT_0];
-    private static final float[] foamVal0 = new float[TOTAL_VERT_0];
-    private static final float[] factorVal0 = new float[TOTAL_VERT_0];
-    private static final int[] vertLight0 = new int[TOTAL_VERT_0];
-    private static final float[] vertR0 = new float[TOTAL_VERT_0];
-    private static final float[] vertG0 = new float[TOTAL_VERT_0];
-    private static final float[] vertB0 = new float[TOTAL_VERT_0];
-    private static final float[] vertA0 = new float[TOTAL_VERT_0];
-    private static final boolean[] isWaterCol0 = new boolean[TOTAL_VERT_0];
+    private static final float[] vertY0 = new float[TOTAL_VERT_0_MAX];
+    private static final float[] foamVal0 = new float[TOTAL_VERT_0_MAX];
+    private static final float[] factorVal0 = new float[TOTAL_VERT_0_MAX];
+    private static final int[] vertLight0 = new int[TOTAL_VERT_0_MAX];
+    private static final float[] vertR0 = new float[TOTAL_VERT_0_MAX];
+    private static final float[] vertG0 = new float[TOTAL_VERT_0_MAX];
+    private static final float[] vertB0 = new float[TOTAL_VERT_0_MAX];
+    private static final float[] vertA0 = new float[TOTAL_VERT_0_MAX];
+    private static final boolean[] isWaterCol0 = new boolean[TOTAL_VERT_0_MAX];
 
     // Pre-allocated flat buffers for Ring 1
     private static final float[] vertY1 = new float[TOTAL_VERT_1];
@@ -225,6 +224,11 @@ public class OceanRenderer {
         int renderChunks = mc.options.getEffectiveRenderDistance();
         int maxRenderDist = Math.max(32, renderChunks * 16);
 
+        int rawRadius0 = SableSeasConfig.Resolved.nearRadius();
+        int radius0 = Math.max(4, Math.min(MAX_RADIUS_0, (rawRadius0 / 4) * 4));
+        int steps0 = (radius0 * 2) / STEP_0;
+        int count0 = steps0 + 1;
+
         double weather = GerstnerOcean.getWeatherIntensity();
         double timeSec = (gameTime + partialTick) / GerstnerOcean.TICKS_PER_SECOND;
         double baseWaterLevel = GerstnerOcean.getRestSurfaceHeight() + 0.015;
@@ -238,15 +242,15 @@ public class OceanRenderer {
         VertexConsumer foamConsumer = texturedFoam ? bufferSource.getBuffer(OceanFoamRenderType.get()) : null;
 
         /* =====================================================================
-         * PASS 1: Sample Ring 0 (Near LOD, 0..24m, 1m step)
+         * PASS 1: Sample Ring 0 (Near LOD, 0..radius0, 1m step)
          * ===================================================================== */
-        int minX0 = snapX - RADIUS_0;
-        int minZ0 = snapZ - RADIUS_0;
+        int minX0 = snapX - radius0;
+        int minZ0 = snapZ - radius0;
 
-        for (int i = 0; i <= STEPS_0; i++) {
+        for (int i = 0; i <= steps0; i++) {
             double wx = minX0 + i * STEP_0;
-            for (int j = 0; j <= STEPS_0; j++) {
-                int idx = i * COUNT_0_1D + j;
+            for (int j = 0; j <= steps0; j++) {
+                int idx = i * count0 + j;
                 double wz = minZ0 + j * STEP_0;
 
                 mutPos.set(wx, (int) (seaLevel - 1), wz);
@@ -303,12 +307,12 @@ public class OceanRenderer {
 
         // Ring 0 Outer Border Sealing: linearly interpolate vertices between multiples of 4 (STEP_1)
         // to mathematically guarantee 100% C0 seam closure against Ring 1's 4m quad edges
-        for (int j = 0; j < STEPS_0; j += 4) {
+        for (int j = 0; j < steps0; j += 4) {
             int j0 = j;
             int j1 = j + 4;
             float yTop0 = vertY0[j0];
             float yTop1 = vertY0[j1];
-            int lastRow = STEPS_0 * COUNT_0_1D;
+            int lastRow = steps0 * count0;
             float yBot0 = vertY0[lastRow + j0];
             float yBot1 = vertY0[lastRow + j1];
 
@@ -318,19 +322,19 @@ public class OceanRenderer {
                 vertY0[lastRow + j0 + d] = (1.0f - t) * yBot0 + t * yBot1;
             }
         }
-        for (int i = 0; i < STEPS_0; i += 4) {
+        for (int i = 0; i < steps0; i += 4) {
             int i0 = i;
             int i1 = i + 4;
-            float yLeft0 = vertY0[i0 * COUNT_0_1D];
-            float yLeft1 = vertY0[i1 * COUNT_0_1D];
-            int lastCol = STEPS_0;
-            float yRight0 = vertY0[i0 * COUNT_0_1D + lastCol];
-            float yRight1 = vertY0[i1 * COUNT_0_1D + lastCol];
+            float yLeft0 = vertY0[i0 * count0];
+            float yLeft1 = vertY0[i1 * count0];
+            int lastCol = steps0;
+            float yRight0 = vertY0[i0 * count0 + lastCol];
+            float yRight1 = vertY0[i1 * count0 + lastCol];
 
             for (int d = 1; d < 4; d++) {
                 float t = d * 0.25f;
-                vertY0[(i0 + d) * COUNT_0_1D] = (1.0f - t) * yLeft0 + t * yLeft1;
-                vertY0[(i0 + d) * COUNT_0_1D + lastCol] = (1.0f - t) * yRight0 + t * yRight1;
+                vertY0[(i0 + d) * count0] = (1.0f - t) * yLeft0 + t * yLeft1;
+                vertY0[(i0 + d) * count0 + lastCol] = (1.0f - t) * yRight0 + t * yRight1;
             }
         }
 
@@ -343,7 +347,7 @@ public class OceanRenderer {
         int minX1 = snapX - r1;
         int minZ1 = snapZ - r1;
 
-        if (maxRenderDist > RADIUS_0) {
+        if (maxRenderDist > radius0) {
             for (int i = 0; i <= steps1; i++) {
                 double wx = minX1 + i * STEP_1;
                 for (int j = 0; j <= steps1; j++) {
@@ -481,15 +485,15 @@ public class OceanRenderer {
             /* =================================================================
              * PASS 4: Render Ring 0 (Near LOD) Quads
              * ================================================================= */
-            for (int i = 0; i < STEPS_0; i++) {
+            for (int i = 0; i < steps0; i++) {
                 double x0 = minX0 + i * STEP_0;
                 double x1 = x0 + STEP_0;
 
-                for (int j = 0; j < STEPS_0; j++) {
-                    int idx00 = i * COUNT_0_1D + j;
-                    int idx01 = i * COUNT_0_1D + (j + 1);
-                    int idx10 = (i + 1) * COUNT_0_1D + j;
-                    int idx11 = (i + 1) * COUNT_0_1D + (j + 1);
+                for (int j = 0; j < steps0; j++) {
+                    int idx00 = i * count0 + j;
+                    int idx01 = i * count0 + (j + 1);
+                    int idx10 = (i + 1) * count0 + j;
+                    int idx11 = (i + 1) * count0 + (j + 1);
 
                     double z0 = minZ0 + j * STEP_0;
                     double z1 = z0 + STEP_0;
@@ -567,11 +571,11 @@ public class OceanRenderer {
             /* =================================================================
              * PASS 5: Render Ring 1 (Mid LOD) Quads
              * ================================================================= */
-            if (maxRenderDist > RADIUS_0) {
+            if (maxRenderDist > radius0) {
                 int r0MinX = minX0;
-                int r0MaxX = minX0 + RADIUS_0 * 2;
+                int r0MaxX = minX0 + radius0 * 2;
                 int r0MinZ = minZ0;
-                int r0MaxZ = minZ0 + RADIUS_0 * 2;
+                int r0MaxZ = minZ0 + radius0 * 2;
 
                 for (int i = 0; i < steps1; i++) {
                     double x0 = minX1 + i * STEP_1;
