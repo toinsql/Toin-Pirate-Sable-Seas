@@ -11,6 +11,7 @@ import com.toin.piratesableseas.ocean.GerstnerOcean;
 import com.toin.piratesableseas.ocean.OceanEnvironment;
 import com.toin.piratesableseas.compat.aeronautics.SableSubLevelHandler;
 import java.util.Arrays;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ChunkPos;
@@ -100,7 +101,7 @@ public class SableSeasMod {
         }
     }
 
-    private void syncChunksToPlayer(ServerPlayer player, ServerLevel level, int centerX, int centerZ, int radius) {
+    public static void syncChunksToPlayer(ServerPlayer player, ServerLevel level, int centerX, int centerZ, int radius) {
         if (player == null || level == null) {
             return;
         }
@@ -128,6 +129,19 @@ public class SableSeasMod {
             try {
                 PacketDistributor.sendToPlayer(player, new LakeEnclosureSyncPayload(keys, amps));
             } catch (Throwable ignored) {}
+        }
+    }
+
+    public static void resyncAllPlayers(MinecraftServer server) {
+        if (server == null) {
+            return;
+        }
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            if (player.level() instanceof ServerLevel serverLevel) {
+                int pcx = player.chunkPosition().x;
+                int pcz = player.chunkPosition().z;
+                syncChunksToPlayer(player, serverLevel, pcx, pcz, 2);
+            }
         }
     }
 

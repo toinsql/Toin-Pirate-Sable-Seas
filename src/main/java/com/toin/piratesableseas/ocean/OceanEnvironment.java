@@ -54,6 +54,7 @@ public final class OceanEnvironment {
     private static volatile double minFactor = DEFAULT_MIN_FACTOR;
     private static volatile double falloffRadius = DEFAULT_FALLOFF_RADIUS;
     private static volatile double shorelineRadius = DEFAULT_SHORELINE_RADIUS;
+    private static volatile float maxLakeReduction = EnclosureMath.DEFAULT_MAX_REDUCTION;
 
     private static final byte[] ALL_ZERO = new byte[256];
     private static final byte[] ALL_ONE = new byte[256];
@@ -130,6 +131,15 @@ public final class OceanEnvironment {
 
     public static void setShorelineRadius(double radius) {
         setFalloffRadius(radius);
+    }
+
+    public static float getMaxLakeReduction() {
+        return maxLakeReduction;
+    }
+
+    public static void setMaxLakeReduction(double reduction) {
+        maxLakeReduction = (float) Math.clamp(reduction, 0.90, 1.00);
+        clearCache();
     }
 
     private static final class ThreadChunkCache {
@@ -465,7 +475,7 @@ public final class OceanEnvironment {
         }
 
         WaterEnclosureDetector.EnclosureResult result =
-                WaterEnclosureDetector.evaluateChunkEnclosure(level, chunkX, chunkZ);
+                WaterEnclosureDetector.evaluateChunkEnclosure(level, chunkX, chunkZ, maxLakeReduction);
         float amp = result.amplitude();
         synchronized (CACHE_LOCK) {
             SERVER_LAKE_CACHE.put(key, amp);

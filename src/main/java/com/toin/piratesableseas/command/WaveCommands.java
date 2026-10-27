@@ -6,22 +6,30 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.toin.piratesableseas.SableSeasConfig;
+import com.toin.piratesableseas.SableSeasMod;
 import com.toin.piratesableseas.client.GraphicsPreset;
 import com.toin.piratesableseas.network.FoamConfigSyncPayload;
 import com.toin.piratesableseas.network.OceanConfigSyncPayload;
+import com.toin.piratesableseas.ocean.EnclosureMath;
 import com.toin.piratesableseas.ocean.FoamSettings;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
 import com.toin.piratesableseas.ocean.OceanConfig;
+import com.toin.piratesableseas.ocean.OceanEnvironment;
+import com.toin.piratesableseas.ocean.WaterEnclosureDetector;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 import java.util.Random;
 
@@ -151,6 +159,19 @@ public final class WaveCommands {
                             .executes(ctx -> setFoam(ctx.getSource(), key, DoubleArgumentType.getDouble(ctx, "value")))));
         }
         root.then(foam);
+
+        // /sableseas lake <maxreduction|status|clear>
+        LiteralArgumentBuilder<CommandSourceStack> lake = Commands.literal("lake")
+                .requires(src -> src.hasPermission(2));
+        lake.then(Commands.literal("status")
+                .executes(ctx -> showLakeStatus(ctx.getSource())));
+        lake.then(Commands.literal("clear")
+                .executes(ctx -> clearLakeCache(ctx.getSource())));
+        lake.then(Commands.literal("maxreduction")
+                .then(Commands.argument("value", DoubleArgumentType.doubleArg(0.90, 1.00))
+                        .executes(ctx -> setMaxLakeReduction(ctx.getSource(), DoubleArgumentType.getDouble(ctx, "value")))));
+        root.then(lake);
+
         dispatcher.register(root);
     }
 
@@ -379,6 +400,57 @@ public final class WaveCommands {
         if (normalized < 247.5) return "NW";
         if (normalized < 292.5) return "N";
         return "NE";
+    }
+
+    private static int setMaxLakeReduction(CommandSourceStack src, double value) {
+        OceanEnvironment.setMaxLakeReduction(value);
+        SableSeasMod.resyncAllPlayers(src.getServer());
+        float applied = OceanEnvironment.getMaxLakeReduction();
+        float multiplier = EnclosureMath.amplitudeMultiplier(applied);
+        src.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
+                "§a[SableSeas] Lake enclosure maximum reduction set to §f%.1f%% §7(amplitude multiplier: §f%.2fx§7). Resynced to clients.",
+                applied * 100.0f, multiplier)), true);
+        return 1;
+    }
+
+    private static int clearLakeCache(CommandSourceStack src) {
+        OceanEnvironment.clearCache();
+        SableSeasMod.resyncAllPlayers(src.getServer());
+        src.sendSuccess(() -> Component.literal(
+                "§a[SableSeas] Lake enclosure cache cleared and resynced to clients."), true);
+        return 1;
+    }
+
+    private static int showLakeStatus(CommandSourceStack src) {
+        ServerLevel level = src.getLevel();
+        Vec3 pos = src.getPosition();
+        int chunkX = ((int) Math.floor(pos.x)) >> 4;
+        int chunkZ = ((int) Math.floor(pos.z)) >> 4;
+
+        WaterEnclosureDetector.EnclosureResult result =
+                WaterEnclosureDetector.evaluateChunkEnclosure(level, chunkX, chunkZ, OceanEnvironment.getMaxLakeReduction());
+
+        int count = (result.north() ? 1 : 0) + (result.south() ? 1 : 0) + (result.east() ? 1 : 0) + (result.west() ? 1 : 0);
+        List<String> hitList = new ArrayList<>();
+        if (result.north()) hitList.add("North");
+        if (result.south()) hitList.add("South");
+        if (result.east()) hitList.add("East");
+        if (result.west()) hitList.add("West");
+        String dirText = hitList.isEmpty() ? "None (Open Ocean)" : String.join(", ", hitList);
+
+        src.sendSuccess(() -> Component.literal("=== Lake Enclosure Status ===")
+                .withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD), false);
+        src.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
+                " §7Chunk: §f[%d, %d]  §7Position: §f(%.1f, %.1f)",
+                chunkX, chunkZ, pos.x, pos.z)), false);
+        src.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
+                " §7Directions with land: §f%d / 4 §7[%s]",
+                count, dirText)), false);
+        src.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
+                " §7Detected Reduction: §f%.1f%%  §7Wave Amplitude Multiplier: §f%.2fx",
+                result.reduction() * 100.0f, result.amplitude())), false);
+
+        return 1;
     }
 
     public static void onRegisterClientCommands(RegisterClientCommandsEvent event) {
