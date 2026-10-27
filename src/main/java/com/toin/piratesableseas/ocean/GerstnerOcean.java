@@ -117,6 +117,10 @@ public final class GerstnerOcean {
         return activeOctaves.clone();
     }
 
+    public static int getActiveOctaveCount() {
+        return activeOctaves.length;
+    }
+
     public static void setActiveOctaves(WaveOctave[] octaves) {
         if (octaves == null || octaves.length == 0) {
             throw new IllegalArgumentException("Octaves array cannot be null or empty");
@@ -680,6 +684,47 @@ public final class GerstnerOcean {
         double wz = getWarpedZ(x, z);
         WaveSample sample = sampleRest(wx, wz, t);
         return (float) sample.displacedY();
+    }
+
+    /**
+     * Fast approximation of wave height evaluating only the first {@code octaveLimit} octaves
+     * (the largest wavelengths / primary swells).
+     * Distant visual LOD optimization: avoids inverse iteration solver and derivative sums.
+     */
+    public static float getHeightFast(double x, double z, double time, int octaveLimit) {
+        double wx = getWarpedX(x, z);
+        double wz = getWarpedZ(x, z);
+        WaveOctave[] octaves = activeOctaves;
+        double intensity = weatherIntensity;
+        double speedMultiplier = currentConfig.speedScale();
+        double effT = time * speedMultiplier;
+
+        double dispY = seaLevel;
+        int limit = Math.min(octaves.length, Math.max(1, octaveLimit));
+        for (int i = 0; i < limit; i++) {
+            WaveOctave oct = octaves[i];
+            double a = oct.amplitude * intensity;
+            double theta = oct.waveNumber * (oct.dirX * wx + oct.dirZ * wz) + oct.frequency * effT + oct.phaseOffset;
+            double cosTheta;
+            if (Math.abs(oct.widthBeta) > 1e-5) {
+                double sinRaw = Math.sin(theta);
+                double cosRaw = Math.cos(theta);
+                double thetaStar = theta + oct.widthBeta * sinRaw * (1.0 - cosRaw);
+                cosTheta = Math.cos(thetaStar);
+            } else {
+                cosTheta = Math.cos(theta);
+            }
+            dispY += a * cosTheta;
+        }
+        return (float) dispY;
+    }
+
+    /**
+     * Fast approximation of wave height with an octave limit for game tick / partial tick queries.
+     */
+    public static float getWaveHeightFast(double x, double z, long worldTime, float partialTick, int octaveLimit) {
+        double t = (worldTime + partialTick) / TICKS_PER_SECOND;
+        return getHeightFast(x, z, t, octaveLimit);
     }
 
     /**

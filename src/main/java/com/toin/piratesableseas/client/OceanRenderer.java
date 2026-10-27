@@ -44,12 +44,10 @@ public class OceanRenderer {
     private static final int STEP_0 = 1;
     private static final int TOTAL_VERT_0_MAX = (MAX_RADIUS_0 * 2 + 1) * (MAX_RADIUS_0 * 2 + 1); // (2*48+1)^2 = 9409
 
-    // Ring 1 (Mid LOD): radius 64m, step 4m -> 128x128m area, 33x33 vertices
-    private static final int RADIUS_1 = 64;
+    // Ring 1 (Mid LOD): runtime-configurable radius up to 128m, step 4m -> max 64 steps, 65x65 vertices
+    private static final int MAX_RADIUS_1 = 128;
     private static final int STEP_1 = 4;
-    private static final int STEPS_1 = (RADIUS_1 * 2) / STEP_1; // 32
-    private static final int COUNT_1_1D = STEPS_1 + 1;          // 33
-    private static final int TOTAL_VERT_1 = COUNT_1_1D * COUNT_1_1D; // 1089
+    private static final int TOTAL_VERT_1_MAX = ((MAX_RADIUS_1 * 2) / STEP_1 + 1) * ((MAX_RADIUS_1 * 2) / STEP_1 + 1); // 65 * 65 = 4225
 
     // Ring 2 (Far LOD): max radius up to 512m, step 16m -> max 64 steps, 65x65 vertices
     private static final int MAX_STEPS_2 = 64;
@@ -72,10 +70,10 @@ public class OceanRenderer {
     private static final boolean[] isWaterCol0 = new boolean[TOTAL_VERT_0_MAX];
 
     // Pre-allocated flat buffers for Ring 1
-    private static final float[] vertY1 = new float[TOTAL_VERT_1];
-    private static final float[] factorVal1 = new float[TOTAL_VERT_1];
-    private static final int[] vertLight1 = new int[TOTAL_VERT_1];
-    private static final boolean[] isWaterCol1 = new boolean[TOTAL_VERT_1];
+    private static final float[] vertY1 = new float[TOTAL_VERT_1_MAX];
+    private static final float[] factorVal1 = new float[TOTAL_VERT_1_MAX];
+    private static final int[] vertLight1 = new int[TOTAL_VERT_1_MAX];
+    private static final boolean[] isWaterCol1 = new boolean[TOTAL_VERT_1_MAX];
 
     // Pre-allocated flat buffers for Ring 2
     private static final float[] vertY2 = new float[TOTAL_VERT_2];
@@ -222,12 +220,29 @@ public class OceanRenderer {
 
         // Wave render distance strictly follows player's render distance setting
         int renderChunks = mc.options.getEffectiveRenderDistance();
-        int maxRenderDist = Math.max(32, renderChunks * 16);
+        int mcRenderDistBlocks = renderChunks * 16;
 
         int rawRadius0 = SableSeasConfig.Resolved.nearRadius();
         int radius0 = Math.max(4, Math.min(MAX_RADIUS_0, (rawRadius0 / 4) * 4));
         int steps0 = (radius0 * 2) / STEP_0;
         int count0 = steps0 + 1;
+
+        int rawRadius1 = SableSeasConfig.Resolved.midRadius();
+        int minR1 = ((radius0 + 16 + 15) / 16) * 16;
+        int radius1 = Math.min(MAX_RADIUS_1, Math.max(minR1, (rawRadius1 / 16) * 16));
+        int steps1 = (radius1 * 2) / STEP_1;
+        int count1 = steps1 + 1;
+
+        int rawFarDist = SableSeasConfig.Resolved.farDistance();
+        int effectiveFar = Math.min(rawFarDist, Math.min(mcRenderDistBlocks, 512));
+        int r2 = Math.max(16, (effectiveFar / 16) * 16);
+        int step2 = 16;
+        int steps2 = Math.min(MAX_STEPS_2, (r2 * 2) / step2);
+        int count2 = steps2 + 1;
+
+        int totalOctaves = GerstnerOcean.getActiveOctaveCount();
+        int farOctaves = Math.max(1, Math.min(totalOctaves, SableSeasConfig.Resolved.farOctaves()));
+        int midOctaves = Math.max(farOctaves, (totalOctaves + farOctaves) / 2);
 
         double weather = GerstnerOcean.getWeatherIntensity();
         double timeSec = (gameTime + partialTick) / GerstnerOcean.TICKS_PER_SECOND;
@@ -339,15 +354,12 @@ public class OceanRenderer {
         }
 
         /* =====================================================================
-         * PASS 2: Sample Ring 1 (Mid LOD, 24..64m, 4m step)
+         * PASS 2: Sample Ring 1 (Mid LOD, radius0..radius1, 4m step)
          * ===================================================================== */
-        int r1 = Math.min(RADIUS_1, maxRenderDist);
-        int steps1 = (r1 * 2) / STEP_1;
-        int count1 = steps1 + 1;
-        int minX1 = snapX - r1;
-        int minZ1 = snapZ - r1;
+        int minX1 = snapX - radius1;
+        int minZ1 = snapZ - radius1;
 
-        if (maxRenderDist > radius0) {
+        if (r2 > radius0) {
             for (int i = 0; i <= steps1; i++) {
                 double wx = minX1 + i * STEP_1;
                 for (int j = 0; j <= steps1; j++) {
@@ -374,8 +386,8 @@ public class OceanRenderer {
                         continue;
                     }
 
-                    GerstnerOcean.WaveSample sample = GerstnerOcean.sampleWave(wx, wz, gameTime, partialTick);
-                    double swell = GerstnerOcean.smoothSwell(sample.displacedY() - seaLevel, weather);
+                    float rawWaveY = GerstnerOcean.getWaveHeightFast(wx, wz, gameTime, partialTick, midOctaves);
+                    double swell = GerstnerOcean.smoothSwell(rawWaveY - seaLevel, weather);
                     vertY1[idx] = (float) (baseWaterLevel + swell * factor);
 
                     vertLight1[idx] = sampleWaterLight(level, wx, wz, vertY1[idx], (int) seaLevel);
@@ -384,7 +396,7 @@ public class OceanRenderer {
 
             // Ring 1 Outer Border Sealing: linearly interpolate vertices between multiples of 16 (STEP_2)
             // to mathematically guarantee 100% C0 seam closure against Ring 2's 16m quad edges
-            if (maxRenderDist > RADIUS_1) {
+            if (r2 > radius1) {
                 for (int j = 0; j < steps1; j += 4) {
                     int j0 = j;
                     int j1 = j + 4;
@@ -419,17 +431,13 @@ public class OceanRenderer {
         }
 
         /* =====================================================================
-         * PASS 3: Sample Ring 2 (Far LOD, 64..maxRenderDist, 16m step)
+         * PASS 3: Sample Ring 2 (Far LOD, radius1..r2, 16m step)
          * ===================================================================== */
-        int r2 = maxRenderDist;
-        int step2 = 16;
-        int steps2 = Math.min(MAX_STEPS_2, (r2 * 2) / step2);
-        int count2 = steps2 + 1;
         int minX2 = snapX - (steps2 / 2) * step2;
         int minZ2 = snapZ - (steps2 / 2) * step2;
 
-        if (maxRenderDist > RADIUS_1) {
-            double fogFadeStart = Math.max(RADIUS_1, r2 - 32.0);
+        if (r2 > radius1) {
+            double fogFadeStart = Math.max(radius1, r2 - 32.0);
 
             for (int i = 0; i <= steps2; i++) {
                 double wx = minX2 + i * step2;
@@ -469,7 +477,7 @@ public class OceanRenderer {
                         fogFade = 1.0;
                     }
 
-                    float rawWaveY = GerstnerOcean.getWaveHeightFast(wx, wz, gameTime, partialTick);
+                    float rawWaveY = GerstnerOcean.getWaveHeightFast(wx, wz, gameTime, partialTick, farOctaves);
                     double swell = GerstnerOcean.smoothSwell(rawWaveY - seaLevel, weather);
                     vertY2[idx] = (float) (baseWaterLevel + swell * factor * fogFade);
 
@@ -571,7 +579,7 @@ public class OceanRenderer {
             /* =================================================================
              * PASS 5: Render Ring 1 (Mid LOD) Quads
              * ================================================================= */
-            if (maxRenderDist > radius0) {
+            if (r2 > radius0) {
                 int r0MinX = minX0;
                 int r0MaxX = minX0 + radius0 * 2;
                 int r0MinZ = minZ0;
@@ -617,11 +625,11 @@ public class OceanRenderer {
             /* =================================================================
              * PASS 6: Render Ring 2 (Far LOD, out to Horizon Fog) Quads
              * ================================================================= */
-            if (maxRenderDist > RADIUS_1) {
+            if (r2 > radius1) {
                 int r1MinX = minX1;
-                int r1MaxX = minX1 + r1 * 2;
+                int r1MaxX = minX1 + radius1 * 2;
                 int r1MinZ = minZ1;
-                int r1MaxZ = minZ1 + r1 * 2;
+                int r1MaxZ = minZ1 + radius1 * 2;
 
                 for (int i = 0; i < steps2; i++) {
                     double x0 = minX2 + i * step2;

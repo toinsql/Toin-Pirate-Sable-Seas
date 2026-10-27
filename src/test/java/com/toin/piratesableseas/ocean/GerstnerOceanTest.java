@@ -267,4 +267,38 @@ public class GerstnerOceanTest {
         assertEquals(0.0, damped.velocity().length(), EPSILON);
         assertEquals(0.0, damped.foamFactor(), EPSILON);
     }
+
+    @Test
+    @DisplayName("Fast wave height with octave limit produces stable bounded elevations")
+    public void testFastHeightWithOctaveLimit() {
+        assertEquals(8, GerstnerOcean.getActiveOctaveCount(), "Default active octaves count must be 8");
+
+        double seaLevel = GerstnerOcean.getSeaLevel();
+        double time = 10.0;
+        long tick = 200L;
+        float partial = 0.0f;
+
+        for (double x = -60.0; x <= 60.0; x += 30.0) {
+            for (double z = -60.0; z <= 60.0; z += 30.0) {
+                float hFull = GerstnerOcean.getHeightFast(x, z, time, 8);
+                float hTickFull = GerstnerOcean.getWaveHeightFast(x, z, tick, partial, 8);
+                assertEquals(hFull, hTickFull, 1e-4, "Time and tick-based overloads must yield identical values");
+
+                // Evaluate with varying octave limits (e.g. 1, 3, 4, 6, 8)
+                float h1 = GerstnerOcean.getHeightFast(x, z, time, 1);
+                float h3 = GerstnerOcean.getHeightFast(x, z, time, 3);
+                float h6 = GerstnerOcean.getHeightFast(x, z, time, 6);
+
+                // Heights should stay reasonably close to sea level within valid ocean bounds
+                assertTrue(Math.abs(h1 - seaLevel) < 20.0, "Octave limit 1 must stay bounded");
+                assertTrue(Math.abs(h3 - seaLevel) < 20.0, "Octave limit 3 must stay bounded");
+                assertTrue(Math.abs(h6 - seaLevel) < 20.0, "Octave limit 6 must stay bounded");
+
+                // Edge cases: 0 / negative clamped to 1, large number clamped to active octaves length
+                assertEquals(h1, GerstnerOcean.getHeightFast(x, z, time, 0), EPSILON);
+                assertEquals(h1, GerstnerOcean.getHeightFast(x, z, time, -5), EPSILON);
+                assertEquals(hFull, GerstnerOcean.getHeightFast(x, z, time, 100), EPSILON);
+            }
+        }
+    }
 }
