@@ -146,6 +146,7 @@ Do: following EXACTLY the same style (argument types, permission level, feedback
 Also add a short test in src/test/java/com/toin/piratesableseas/ocean/OceanSpectrumAndCommandsTest.java ONLY if that file already tests command registration; otherwise skip tests.
 Run ./gradlew compileJava --no-daemon. Report.
 Finally, write the following manual QA checklist into docs/notes/M1_manual_qa.md: (1) stand on a beach: only the water block touching sand is flat; (2) 6 blocks away waves are ~50-60% height; (3) 30+ blocks away full height; (4) a 1x1 dock pillar flattens only the 8 blocks around it; (5) a sand bar at depth 1 in open ocean does NOT flatten the water; (6) rivers/lakes remain flat; (7) no black/dark water at the transition.
+Also, at the end of your response, provide a brief summary and a mini-tutorial (commands, test locations, and what to observe) covering everything added and modified in milestone M1.
 ```
 
 ---
@@ -213,6 +214,7 @@ Do:
 3. Config changes must take effect immediately: because OceanRenderer reads SableSeasConfig.Resolved every frame (M2.2/M2.3) no extra event is needed. Just confirm there is no caching of radii in static fields; fix if there is.
 4. Add a client command /sableseas quality <low|medium|high|ultra> in WaveCommands (client-side if there is a client command registration; otherwise skip this step and say so) that sets the preset value and saves the spec.
 Run ./gradlew compileJava --no-daemon. Report.
+Also, at the end of your response, provide a brief summary and a mini-tutorial (how to open the config screen, available quality presets, configuration file location, and options) covering everything added and modified in milestone M2.
 ```
 
 ---
@@ -272,6 +274,7 @@ Task M3.4: Reduce texture aliasing of foam at long distance in the foam shader.
 Read: resources/assets/sableseas/shaders/core/ocean_foam.fsh/.vsh/.json and client/OceanFoamRenderType.java.
 Do: in ocean_foam.fsh, derive the camera distance from the already-available view-space position (add a varying from the vertex shader if needed: `out float vDist = length(viewPos)`), then (a) sample the foam texture with a mip bias that grows with distance: textureLod-equivalent via `texture(Sampler0, uv, bias)` with bias = clamp(dist / 64.0, 0.0, 4.0) (the stochastic/tiling sampling code stays), and (b) lerp the sampled texture value toward its average brightness (use 0.6 as constant average) by smoothstep(80.0, 200.0, dist). Do not add new uniforms (JSON shader definitions need matching uniform entries; avoid that). Keep the shader compatible with the existing JSON.
 Run ./gradlew compileJava --no-daemon (shader compile errors only appear in game: re-read the GLSL carefully for syntax, `#version` consistency and varying names matching between .vsh and .fsh). Report.
+Also, at the end of your response, provide a brief summary and a mini-tutorial (how distance foam behaves, shader changes, what to look for at long distances) covering everything added and modified in milestone M3.
 ```
 
 ---
@@ -321,6 +324,7 @@ Do:
 2. While airborne/tiltHeld use ONLY Mth.lerp(partialTicks, prev, current) of the mixin's stored tilt (no target blending), so the visual equals the physics tilt.
 3. Do not touch rider rendering (BoatRiderRenderMixin) except if it duplicates the same gate – then apply the same condition there.
 Run ./gradlew compileJava --no-daemon. Report. Then write docs/notes/M4_manual_qa.md with: launch off a wave crest and watch the tilt stay frozen mid-air; land on water and see a 0.5s smooth blend; beach the boat on sand and see it settle flat in ~1s; boat in a river stays flat.
+Also, at the end of your response, provide a brief summary and a mini-tutorial (how the new boat tilt physics works, how to test launching off waves, visual expectations) covering everything added and modified in milestone M4.
 ```
 
 ---
@@ -397,6 +401,7 @@ Task M5.6: Add subtle visual feedback for currents: surface foam streaks driftin
 Read: ocean/FoamField.java (advectAndMix and FoamSettings drift fields) and client/OceanRenderer.java (where FOAM_FIELD.update is called).
 Do: make the FoamField advection drift include the local current vector: in advectAndMix add OceanCurrents.sample(...) at the grid centre to the existing drift velocity (convert blocks/tick to the grid's dt units). Keep it a single global vector for the whole grid (no per-cell sampling). Respect OceanCurrents.enabled. No other visual changes.
 Run ./gradlew compileJava test --no-daemon (FoamAndWakeTest must still pass). Report.
+Also, at the end of your response, provide a brief summary and a mini-tutorial (commands to toggle/tune currents, how players, boats, and ships are affected in-game) covering everything added and modified in milestone M5.
 ```
 
 ---
@@ -519,6 +524,7 @@ Do:
 3. The head: draw a small iron-block-like cube (0.5 m) at the head using the existing block model of `minecraft:iron_block` through Minecraft.getInstance().getBlockRenderer().renderSingleBlock.
 4. getRenderBoundingBox: expand to include the head (so the renderer is not culled when the block itself is off screen) – override `getRenderBoundingBox(AnchorBlockEntity)` returning an AABB from block to head.
 Run ./gradlew compileJava --no-daemon. Report. Then add docs/notes/M6_manual_qa.md: place anchor on a Sable ship; right click lowers; head touches seabed; ship stops drifting with M5 currents on; right click again raises; save/reload world keeps GROUNDED state.
+Also, at the end of your response, provide a brief summary and a mini-tutorial (anchor crafting recipes, how to place and operate the anchor on a ship, redstone integration, controls) covering everything added and modified in milestone M6.
 ```
 
 ---
@@ -645,6 +651,7 @@ Because this uses a bounding box (not the real room shapes) the result is only c
 
 ```text
 Task M7.9: Write docs/notes/M7_manual_qa.md (no code). Contents, as a checkbox list: (1) Build a hollow wooden hull with a floor, walls and open deck on a Sable ship, float it: ocean surface does not appear inside; (2) walk inside while the keel is 3 blocks under the sea: no swimming, no blue overlay, no bubbles; (3) stand at the open deck edge: normal behaviour; (4) enter water outside the hull: swimming works; (5) hull with a 1-block hole is still "dry" visually (flooding comes in M8); (6) move the ship at speed and rotate it: culled quads follow without flicker; (7) a plain raft (no walls) shows normal water between planks; (8) 20 ships nearby do not drop FPS below 80% of baseline. List any failures as TODOs.
+Also, at the end of your response, provide a brief summary and a mini-tutorial (how to build a sealed ship hull, what to expect when walking inside below sea level, limitations) covering everything added and modified in milestone M7.
 ```
 
 ---
@@ -784,6 +791,7 @@ Do:
 1. Add under /sableseas (permission level 2): "flood fill <amount 0..1>" fills all interior cells of the nearest ship (within 32 blocks) to that level; "flood clear" empties it; "flood status" prints the nearest ship's id, interior cell count, total volume and number of detected openings; "flood rate <double>" and "flood weight <double>" set the SERVER config values at runtime.
 2. Write docs/notes/M8_manual_qa.md checklist: (1) sealed hull never floods; (2) punch a 1-block hole 2 blocks below sea level: water appears slowly as a thin film on the floor, not a full block; (3) ship gets visibly heavier and sinks lower over ~1-2 minutes; (4) plugging the hole stops the inflow; (5) empty bucket right click scoops water (needs >= 1.0 volume nearby); (6) Shift + right click with water bucket throws it ~8-12 blocks with splash particles; normal right click (no shift) still places water; (7) ocean water never appears inside the hull (M7) except the thin flood layer; (8) save/quit/reload keeps flood levels; (9) multiplayer: second player sees the same water layer.
 Run ./gradlew compileJava --no-daemon. Report.
+Also, at the end of your response, provide a brief summary and a mini-tutorial (how flooding works, debug commands, how to scoop water with a bucket and throw it far with Shift + Right Click) covering everything added and modified in milestone M8.
 ```
 
 ---
@@ -820,6 +828,7 @@ Run ./gradlew compileJava test --no-daemon. Report which lines changed.
 
 ```text
 Task M9.2: Write docs/notes/M9_manual_qa.md (no code) with this checklist: (1) fly/sail toward a border between a warm ocean and a cold ocean: the colour changes gradually over ~8-16 blocks and is visible from far away; (2) standing exactly on the border, the left and right waves have different colours; (3) no flicker or colour jumps while moving the camera; (4) the seam between the dynamic mesh and vanilla flat water near an island has no visible colour step; (5) FPS cost is under 1 ms per frame (compare with the previous build); (6) with an Iris shader pack nothing is broken.
+Also, at the end of your response, provide a brief summary and a mini-tutorial (how biome water color blending works, how to observe the smooth color gradient across ocean biome boundaries) covering everything added and modified in milestone M9.
 ```
 
 ---
@@ -894,6 +903,7 @@ Run ./gradlew compileJava --no-daemon. Report.
 
 ```text
 Task M10.4: Write docs/notes/M10_manual_qa.md (no code) with this checklist: (1) ocean surface exhibits visible sharp/peaked crests on dominant swells instead of uniformly rounded hills; (2) smaller ripples between swells remain rounded, creating natural visual contrast; (3) /sableseas wave sharpness 2.2 produces noticeably sharper wave peaks without mesh self-intersection or visual tears; (4) boats and ships pitch and roll convincingly over sharp crests without physics jitter (test in F5 view); (5) parity: boat contact height matches visible water surface exactly at the sharp peaks; (6) /sableseas wave sharpness 1.0 restores smoother waves.
+Also, at the end of your response, provide a brief summary and a mini-tutorial (how to use /sableseas wave sharpness, visual difference between sharp and rounded swells, recommended values) covering everything added and modified in milestone M10.
 ```
 
 ---
@@ -988,5 +998,6 @@ Do:
 1. In WaveCommands: add sub-command `/sableseas foam storm <threshold>` (default 2.5, permission level 2) allowing players/testers to lower the threshold (e.g. to 1.0 or 1.5) to test the storm foam visual effect under gentle seas, or raise it to 3.0.
 2. Write docs/notes/M11_manual_qa.md (no code) with this checklist: (1) on normal/calm sea (height scale 1.0), storm foam is completely absent; (2) run `/sableseas preset stormy` or `/sableseas wave height 2.8`: intense, brilliant white, opaque foam patches appear along the breaking crests; (3) storm foam is visibly whiter, brighter, and more opaque (~90% opacity) than the regular advecting foam trails; (4) storm foam pattern features wind-sheared turbulent streaks rather than gentle floating bubbles; (5) when weather clears or height returns below 2.5x, storm foam vanishes smoothly; (6) no frame rate drop or memory spikes during heavy storms.
 Run ./gradlew compileJava --no-daemon. Report.
+Also, at the end of your response, provide a brief summary and a mini-tutorial (commands to trigger or test storm whitecaps, height thresholds, and visual appearance in stormy vs calm weather) covering everything added and modified in milestone M11.
 ```
 
