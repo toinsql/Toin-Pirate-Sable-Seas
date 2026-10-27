@@ -309,4 +309,31 @@ public class FoamAndWakeTest {
 
         assertEquals(0, countDuplicateTick[0], "Calling spawnWaveCollisionParticles on the same tick must be rate limited");
     }
+
+    @Test
+    @DisplayName("Analytic crest foam is bounded in [0, 1], positive during storms, and zero when heightScale = 0")
+    public void testAnalyticCrestFoam() {
+        // 1. With heightScale = 0.0, crest foam must be 0 everywhere across a 64x64 sample grid
+        GerstnerOcean.setConfig(OceanConfig.DEFAULT.withHeightScale(0.0));
+        for (int x = -32; x < 32; x++) {
+            for (int z = -32; z < 32; z++) {
+                float foam = GerstnerOcean.getCrestFoam(x, z, 5.0, 6);
+                assertEquals(0.0f, foam, 1e-6f, "Crest foam must be 0 everywhere when heightScale = 0.0");
+            }
+        }
+
+        // 2. With heightScale = 3.0 (storm), crest foam must be within [0, 1] across a 64x64 sample grid, and > 0 for at least some points
+        GerstnerOcean.setConfig(OceanConfig.DEFAULT.withHeightScale(3.0));
+        float maxFoam = 0.0f;
+        for (int x = -32; x < 32; x++) {
+            for (int z = -32; z < 32; z++) {
+                float foam = GerstnerOcean.getCrestFoam(x, z, 5.0, 6);
+                assertTrue(foam >= 0.0f && foam <= 1.0f, "Crest foam must be within [0, 1], got: " + foam);
+                if (foam > maxFoam) {
+                    maxFoam = foam;
+                }
+            }
+        }
+        assertTrue(maxFoam > 0.0f, "Crest foam must be > 0 for at least some points with heightScale 3.0 (storm)");
+    }
 }

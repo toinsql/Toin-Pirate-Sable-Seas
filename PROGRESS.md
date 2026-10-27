@@ -11,9 +11,10 @@ Features 4-direction cardinal land raycasting, server-to-client enclosure sync, 
 - M10 (M10.1-M10.4) Peaked wave crest math, selective octave sharpness, config & QA: WaveProfileMath.java, WaveOctave.java, GerstnerOcean.java, WaveCommands.java, M10_manual_qa.md
 - M9 (M9.1-M9.2) Biome water color blending, coarse grid sampling & manual QA: WaterColorBlend.java, WaterColorBlendTest.java, OceanRenderer.java, M9_manual_qa.md
 - M12 (M12.1-M12.4) Water enclosure dampening (lakes/bays/straits), raycasting, sync, commands & QA: EnclosureMath.java, WaterEnclosureDetector.java, LakeEnclosureSyncPayload.java, OceanEnvironment.java, WaveCommands.java, M12_manual_qa.md
+- M3 (M3.1-M3.2) Foam pipeline investigation & analytic crest foam function: M3_foam_findings.md, GerstnerOcean.java, FoamAndWakeTest.java
 
 ## Known problems
 none
 
 ## Next step
-M3.1
+M3.3

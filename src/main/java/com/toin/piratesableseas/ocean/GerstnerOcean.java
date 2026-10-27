@@ -750,6 +750,111 @@ public final class GerstnerOcean {
     }
 
     /**
+     * Evaluates the horizontal-displacement Jacobian determinant J of the Gerstner sum over the first
+     * {@code octaveLimit} octaves at world position (x, z) and time {@code time}.
+     * Returns 1.0 on flat/calm water; values &lt; 1.0 indicate fluid compression / surface folding.
+     */
+    public static double getJacobianFast(double x, double z, double time, int octaveLimit) {
+        return computeJacobianFast(x, z, time, octaveLimit);
+    }
+
+    private static double computeJacobianFast(double x, double z, double time, int octaveLimit) {
+        if (weatherIntensity <= 1e-5) {
+            return 1.0;
+        }
+        double wx = getWarpedX(x, z);
+        double wz = getWarpedZ(x, z);
+        WaveOctave[] octaves = activeOctaves;
+        double intensity = weatherIntensity;
+        double speedMultiplier = currentConfig.speedScale();
+        double effT = time * speedMultiplier;
+
+        double dX_dx_sum = 0.0;
+        double dX_dz_sum = 0.0;
+        double dZ_dz_sum = 0.0;
+
+        int limit = Math.min(octaves.length, Math.max(1, octaveLimit));
+        for (int i = 0; i < limit; i++) {
+            WaveOctave oct = octaves[i];
+            double kqa = oct.kQA * intensity;
+            double theta = oct.waveNumber * (oct.dirX * wx + oct.dirZ * wz) + oct.frequency * effT + oct.phaseOffset;
+            double cosTheta, mFactor;
+            if (Math.abs(oct.widthBeta) > 1e-5) {
+                double sinRaw = Math.sin(theta);
+                double cosRaw = Math.cos(theta);
+                double thetaStar = theta + oct.widthBeta * sinRaw * (1.0 - cosRaw);
+                cosTheta = Math.cos(thetaStar);
+                double cos2Theta = 2.0 * cosRaw * cosRaw - 1.0;
+                mFactor = 1.0 + oct.widthBeta * (cosRaw - cos2Theta);
+            } else {
+                cosTheta = Math.cos(theta);
+                mFactor = 1.0;
+            }
+
+            double cosFactor = kqa * cosTheta * mFactor;
+            dX_dx_sum += cosFactor * oct.dirX * oct.dirX;
+            dX_dz_sum += cosFactor * oct.dirX * oct.dirZ;
+            dZ_dz_sum += cosFactor * oct.dirZ * oct.dirZ;
+        }
+
+        double jXX = 1.0 - dX_dx_sum;
+        double jZZ = 1.0 - dZ_dz_sum;
+        double jXZ = -dX_dz_sum;
+        return jXX * jZZ - (jXZ * jXZ);
+    }
+
+    private static double smoothstep(double edge0, double edge1, double x) {
+        if (Math.abs(edge1 - edge0) < 1e-9) {
+            return x <= edge1 ? 1.0 : 0.0;
+        }
+        double t = Math.max(0.0, Math.min(1.0, (x - edge0) / (edge1 - edge0)));
+        return t * t * (3.0 - 2.0 * t);
+    }
+
+    /**
+     * Evaluates analytic crest foam in [0.0, 1.0] independent of {@link FoamField}, suitable for
+     * mid-to-far LOD rings (Rings 1 and 2) or particle spawning without spatial grid bounds.
+     * <p>
+     * Uses the horizontal-displacement Jacobian determinant J = (1 - dX/dx)(1 - dZ/dz) - (dX/dz)^2
+     * over the first {@code octaveLimit} octaves, mapping compression to foam via smoothstep(jMax, jMin, J)
+     * and scaling with weather intensity, steepness, and heightScale.
+     *
+     * @param x           World X coordinate
+     * @param z           World Z coordinate
+     * @param time        Time in seconds
+     * @param octaveLimit Maximum number of octaves to evaluate
+     * @return Foam intensity in [0.0, 1.0], zero on calm water or when heightScale = 0
+     */
+    public static float getCrestFoam(double x, double z, double time, int octaveLimit) {
+        double heightScale = currentConfig.heightScale();
+        if (heightScale <= 1e-5 || weatherIntensity <= 0.05) {
+            return 0.0f;
+        }
+
+        double j = computeJacobianFast(x, z, time, octaveLimit);
+        double jMax = 0.985;
+        double jMin = 0.850;
+        double foam = smoothstep(jMax, jMin, j);
+        if (foam <= 0.0) {
+            return 0.0f;
+        }
+
+        // Weather, steepness, and height scaling so storms produce richer foam
+        FoamSettings fs = FoamSettings.get();
+        double stormScale = (0.90 + 0.40 * weatherIntensity) * currentConfig.steepnessScale()
+                * Math.min(2.0, heightScale) * fs.strength();
+        return (float) Math.max(0.0, Math.min(1.0, foam * stormScale));
+    }
+
+    /**
+     * Convenience overload for world time and partial tick queries.
+     */
+    public static float getCrestFoam(double x, double z, long worldTime, float partialTick, int octaveLimit) {
+        double t = (worldTime + partialTick) / TICKS_PER_SECOND;
+        return getCrestFoam(x, z, t, octaveLimit);
+    }
+
+    /**
      * Evaluates exact surface normal at world coordinate (x, z).
      *
      * @param x           World X coordinate
