@@ -17,9 +17,10 @@ Open ocean renders purely dynamic waves with zero double water layer or shorelin
 - M2.1 Graphics quality presets & client configuration: GraphicsPreset.java, SableSeasConfig.java, SableSeasMod.java, GraphicsPresetTest.java
 - M2.2 Runtime-configurable Ring 0 radius: OceanRenderer.java
 - M2.3 Runtime-configurable Ring 1 & Ring 2 distance with octave LOD: OceanRenderer.java, GerstnerOcean.java, GerstnerOceanTest.java
+- M2.4 In-game configuration screen & live client command: SableSeasClient.java, SableSeasMod.java, WaveCommands.java, en_us.json
 
 ## Known problems
 none
 
 ## Next step
-M2.4
+M3.1

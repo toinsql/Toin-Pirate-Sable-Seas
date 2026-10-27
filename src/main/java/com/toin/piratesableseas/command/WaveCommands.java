@@ -5,6 +5,8 @@ import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.toin.piratesableseas.SableSeasConfig;
+import com.toin.piratesableseas.client.GraphicsPreset;
 import com.toin.piratesableseas.network.FoamConfigSyncPayload;
 import com.toin.piratesableseas.network.OceanConfigSyncPayload;
 import com.toin.piratesableseas.ocean.FoamSettings;
@@ -15,6 +17,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
+import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -363,5 +366,36 @@ public final class WaveCommands {
         if (normalized < 247.5) return "NW";
         if (normalized < 292.5) return "N";
         return "NE";
+    }
+
+    public static void onRegisterClientCommands(RegisterClientCommandsEvent event) {
+        LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("sableseas");
+        root.then(Commands.literal("quality")
+                .then(Commands.argument("preset", StringArgumentType.word())
+                        .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(new String[]{"low", "medium", "high", "ultra"}, builder))
+                        .executes(ctx -> setQuality(ctx.getSource(), StringArgumentType.getString(ctx, "preset")))));
+        event.getDispatcher().register(root);
+    }
+
+    private static int setQuality(CommandSourceStack src, String name) {
+        GraphicsPreset preset;
+        try {
+            preset = GraphicsPreset.valueOf(name.toUpperCase(Locale.ROOT));
+            if (preset == GraphicsPreset.CUSTOM) {
+                src.sendFailure(Component.literal("§c[SableSeas] Use low, medium, high, or ultra for quality preset."));
+                return 0;
+            }
+        } catch (IllegalArgumentException e) {
+            src.sendFailure(Component.literal("§c[SableSeas] Unknown quality preset: " + name + ". Available: low, medium, high, ultra."));
+            return 0;
+        }
+
+        SableSeasConfig.preset.set(preset);
+        try {
+            SableSeasConfig.CLIENT_SPEC.save();
+        } catch (Throwable ignored) {}
+
+        src.sendSuccess(() -> Component.literal("§a[SableSeas] Graphics quality preset set to §e" + preset.name()), false);
+        return 1;
     }
 }

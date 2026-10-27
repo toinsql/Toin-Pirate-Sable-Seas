@@ -1,13 +1,18 @@
 package com.toin.piratesableseas.client;
 
+import com.toin.piratesableseas.command.WaveCommands;
 import com.toin.piratesableseas.compat.aeronautics.SableSubLevelHandler;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
+import net.neoforged.neoforge.client.gui.ConfigurationScreen;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
 
 /**
@@ -18,12 +23,15 @@ import net.neoforged.neoforge.common.NeoForge;
  */
 public class SableSeasClient {
 
-    public static void init(net.neoforged.bus.api.IEventBus modEventBus) {
+    public static void init(IEventBus modEventBus, ModContainer modContainer) {
+        modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+
         modEventBus.addListener(OceanFoamRenderType::onRegisterShaders);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, OceanRenderer::onRenderLevelStage);
         NeoForge.EVENT_BUS.addListener(SableSeasClient::onComputeFogColor);
         NeoForge.EVENT_BUS.addListener(SableSeasClient::onRenderFog);
         NeoForge.EVENT_BUS.addListener(SableSeasClient::onClientTick);
+        NeoForge.EVENT_BUS.addListener(WaveCommands::onRegisterClientCommands);
     }
 
 

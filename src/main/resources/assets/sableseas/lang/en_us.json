@@ -1,0 +1,31 @@
+{
+  "sableseas.configuration.title": "Sable Seas Configuration",
+  "sableseas.configuration.section.sableseas.client.toml": "Client Graphics Configuration",
+  "sableseas.configuration.section.sableseas.client.toml.button": "Edit",
+
+  "sableseas.configuration.preset": "Graphics Preset",
+  "sableseas.configuration.preset.tooltip": "Overall graphics quality preset (LOW, MEDIUM, HIGH, ULTRA, CUSTOM). CUSTOM allows manual radius and octave tweaking below.",
+  "sableseas.configuration.preset.low": "Low",
+  "sableseas.configuration.preset.medium": "Medium",
+  "sableseas.configuration.preset.high": "High",
+  "sableseas.configuration.preset.ultra": "Ultra",
+  "sableseas.configuration.preset.custom": "Custom",
+
+  "sableseas.configuration.nearRadius": "Ring 0 Radius",
+  "sableseas.configuration.nearRadius.tooltip": "Radius of Ring 0 in blocks (fine 1m LOD grid, near camera). Used when preset is CUSTOM.",
+
+  "sableseas.configuration.midRadius": "Ring 1 Radius",
+  "sableseas.configuration.midRadius.tooltip": "Radius of Ring 1 in blocks (medium 4m LOD grid). Must be greater than Ring 0 radius. Used when preset is CUSTOM.",
+
+  "sableseas.configuration.farDistance": "Far Render Distance",
+  "sableseas.configuration.farDistance.tooltip": "Maximum ocean render distance in blocks (far 16m LOD grid). Capped by player render distance. Used when preset is CUSTOM.",
+
+  "sableseas.configuration.foamDistance": "Foam Render Distance",
+  "sableseas.configuration.foamDistance.tooltip": "Maximum distance in blocks from the camera where dynamic ocean wave foam is rendered. Used when preset is CUSTOM.",
+
+  "sableseas.configuration.farOctaves": "Far Wave Octaves",
+  "sableseas.configuration.farOctaves.tooltip": "Number of wave octaves evaluated for distant LOD mesh vertices. Used when preset is CUSTOM.",
+
+  "sableseas.configuration.texturedFoam": "Textured Foam",
+  "sableseas.configuration.texturedFoam.tooltip": "Enables textured foam overlays on breaking wave crests."
+}

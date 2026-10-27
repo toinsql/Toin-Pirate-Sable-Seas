@@ -38,7 +38,7 @@ public class SableSeasMod {
 
         // Register client listeners safely only on physical client
         if (FMLEnvironment.dist == Dist.CLIENT) {
-            SableSeasClient.init(modEventBus);
+            SableSeasClient.init(modEventBus, modContainer);
         }
 
         // Register gameplay level tick listener for deterministic weather modulation and hydrodynamics
