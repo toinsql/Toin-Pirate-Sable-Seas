@@ -1,8 +1,8 @@
 # Sable Seas - Progress
 
 ## Current state
-Gerstner ocean wave simulation with dynamic 3-ring LOD mesh, peaked crest sharpening, smooth biome water tinting, macro water enclosure dampening, and multi-ring textured foam on NeoForge 1.21.1.
-Features analytic crest foam evaluation across Rings 1 and 2 with distance alpha fade, long-range foam texture anti-aliasing via distance mip bias and brightness blending, 4-direction land raycast enclosure sync (lakes/bays/straits), shoreline decay, and runtime commands with full render/physics parity.
+Gerstner ocean wave simulation with dynamic 3-ring LOD mesh, peaked crest sharpening, smooth biome water tinting, water enclosure dampening, multi-ring textured foam, and high-energy storm whitecaps on NeoForge 1.21.1.
+Features selective hydrodynamic wave breaking on sharp peaked crests during storms (height >= 2.5x), surge-advected high-opacity foam quads with shader fallback, runtime tuning commands (/sableseas foam storm), distance anti-aliased foam, shoreline decay, and full render/physics parity.
 
 ## Done
 - M0 (M0.1-M0.4) Shoreline light sampling, bottom culling, and dry-land wake/splash/sound suppression: OceanRenderer.java, SableClientWakeHelper.java, SableSubLevelHandler.java, M0_manual_qa.md
@@ -12,9 +12,10 @@ Features analytic crest foam evaluation across Rings 1 and 2 with distance alpha
 - M9 (M9.1-M9.2) Biome water color blending, coarse grid sampling & manual QA: WaterColorBlend.java, WaterColorBlendTest.java, OceanRenderer.java, M9_manual_qa.md
 - M12 (M12.1-M12.4) Water enclosure dampening (lakes/bays/straits), raycasting, sync, commands & QA: EnclosureMath.java, WaterEnclosureDetector.java, LakeEnclosureSyncPayload.java, OceanEnvironment.java, WaveCommands.java, M12_manual_qa.md
 - M3 (M3.1-M3.4) Foam pipeline mapping, analytic crest foam, distant textured foam quads (Rings 1 & 2), and texture anti-aliasing: M3_foam_findings.md, GerstnerOcean.java, FoamAndWakeTest.java, OceanRenderer.java, ocean_foam.fsh
+- M11 (M11.1-M11.4) High-energy storm foam whitecaps, selective sharpness gating, surge-advected quads, commands & QA: StormFoamMath.java, StormFoamMathTest.java, OceanRenderer.java, WaveCommands.java, M11_manual_qa.md
 
 ## Known problems
 none
 
 ## Next step
-M11.1
+M4.1
