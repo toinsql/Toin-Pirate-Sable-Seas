@@ -1,5 +1,6 @@
 package com.toin.piratesableseas.ocean;
 
+import it.unimi.dsi.fastutil.longs.Long2FloatOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
@@ -10,11 +11,13 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.biome.Biome;
@@ -71,6 +74,13 @@ public final class OceanEnvironment {
 
     private static final Object CACHE_LOCK = new Object();
     private static final Long2ObjectLinkedOpenHashMap<Entry> CHUNK_CACHE = new Long2ObjectLinkedOpenHashMap<>(512);
+    private static final Long2FloatOpenHashMap SERVER_LAKE_CACHE = new Long2FloatOpenHashMap();
+    private static final Long2FloatOpenHashMap CLIENT_LAKE_CACHE = new Long2FloatOpenHashMap();
+
+    static {
+        SERVER_LAKE_CACHE.defaultReturnValue(1.0f);
+        CLIENT_LAKE_CACHE.defaultReturnValue(1.0f);
+    }
 
     private static final ThreadLocal<BlockPos.MutableBlockPos> THREAD_POS =
             ThreadLocal.withInitial(BlockPos.MutableBlockPos::new);
@@ -137,6 +147,8 @@ public final class OceanEnvironment {
     public static void clearCache() {
         synchronized (CACHE_LOCK) {
             CHUNK_CACHE.clear();
+            SERVER_LAKE_CACHE.clear();
+            CLIENT_LAKE_CACHE.clear();
             cacheEpoch++;
         }
     }
@@ -404,7 +416,95 @@ public final class OceanEnvironment {
         }
 
         int val = chunkData[((bz & 15) << 4) | (bx & 15)] & 0xFF;
-        return val / 255.0f;
+        float shore = val / 255.0f;
+        if (shore <= 0.0f) {
+            return 0.0f;
+        }
+
+        float macroFactor = getMacroEnclosureFactor(level, x, z);
+        return shore * macroFactor;
+    }
+
+    /**
+     * Stores received lake enclosure amplitudes from the server into the client-side cache.
+     */
+    public static void putClientLakeEnclosures(long[] keys, byte[] amplitudes) {
+        if (keys == null || amplitudes == null) {
+            return;
+        }
+        int len = Math.min(keys.length, amplitudes.length);
+        synchronized (CACHE_LOCK) {
+            for (int i = 0; i < len; i++) {
+                CLIENT_LAKE_CACHE.put(keys[i], EnclosureMath.byteToFactor(amplitudes[i]));
+            }
+        }
+    }
+
+    /**
+     * Looks up the client-side cached lake amplitude for chunk (chunkX, chunkZ). Default 1.0f.
+     */
+    public static float getClientLakeAmplitude(int chunkX, int chunkZ) {
+        long key = ChunkPos.asLong(chunkX, chunkZ);
+        synchronized (CACHE_LOCK) {
+            return CLIENT_LAKE_CACHE.get(key);
+        }
+    }
+
+    /**
+     * Looks up or computes the server-side lake amplitude for chunk (chunkX, chunkZ). Default 1.0f.
+     */
+    public static float getServerLakeAmplitude(ServerLevel level, int chunkX, int chunkZ) {
+        if (level == null) {
+            return 1.0f;
+        }
+        long key = ChunkPos.asLong(chunkX, chunkZ);
+        synchronized (CACHE_LOCK) {
+            if (SERVER_LAKE_CACHE.containsKey(key)) {
+                return SERVER_LAKE_CACHE.get(key);
+            }
+        }
+
+        WaterEnclosureDetector.EnclosureResult result =
+                WaterEnclosureDetector.evaluateChunkEnclosure(level, chunkX, chunkZ);
+        float amp = result.amplitude();
+        synchronized (CACHE_LOCK) {
+            SERVER_LAKE_CACHE.put(key, amp);
+        }
+        return amp;
+    }
+
+    /**
+     * Returns the lake amplitude for chunk (chunkX, chunkZ) depending on client vs server environment.
+     */
+    public static float getLakeAmplitude(BlockGetter level, int chunkX, int chunkZ) {
+        Level world = getLevel(level);
+        if (world instanceof ServerLevel serverLevel) {
+            return getServerLakeAmplitude(serverLevel, chunkX, chunkZ);
+        }
+        return getClientLakeAmplitude(chunkX, chunkZ);
+    }
+
+    /**
+     * Evaluates the macro water body enclosure factor at world coordinates (x, z)
+     * using bilinear interpolation across the 4 surrounding chunk centers.
+     */
+    public static float getMacroEnclosureFactor(BlockGetter level, double x, double z) {
+        double shiftedX = x - 8.0;
+        double shiftedZ = z - 8.0;
+        int c0x = (int) Math.floor(shiftedX / 16.0);
+        int c0z = (int) Math.floor(shiftedZ / 16.0);
+
+        float tx = (float) ((shiftedX - c0x * 16.0) / 16.0);
+        float tz = (float) ((shiftedZ - c0z * 16.0) / 16.0);
+        tx = Math.clamp(tx, 0.0f, 1.0f);
+        tz = Math.clamp(tz, 0.0f, 1.0f);
+
+        float c00 = getLakeAmplitude(level, c0x, c0z);
+        float c10 = getLakeAmplitude(level, c0x + 1, c0z);
+        float c01 = getLakeAmplitude(level, c0x, c0z + 1);
+        float c11 = getLakeAmplitude(level, c0x + 1, c0z + 1);
+
+        return EnclosureMath.interpolateBilinear(c00, c10, c01, c11, tx, tz);
     }
 
     private static long dimensionSalt(BlockGetter level) {
