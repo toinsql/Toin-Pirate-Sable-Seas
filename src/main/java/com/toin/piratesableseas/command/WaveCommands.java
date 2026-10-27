@@ -452,17 +452,29 @@ public final class WaveCommands {
 
         int count = (result.north() ? 1 : 0) + (result.south() ? 1 : 0) + (result.east() ? 1 : 0) + (result.west() ? 1 : 0);
         List<String> hitList = new ArrayList<>();
-        if (result.north()) hitList.add("North");
-        if (result.south()) hitList.add("South");
-        if (result.east()) hitList.add("East");
-        if (result.west()) hitList.add("West");
+        if (result.north()) hitList.add(result.distNorth() >= 0 ? "North (" + result.distNorth() + "m)" : "North");
+        if (result.south()) hitList.add(result.distSouth() >= 0 ? "South (" + result.distSouth() + "m)" : "South");
+        if (result.east()) hitList.add(result.distEast() >= 0 ? "East (" + result.distEast() + "m)" : "East");
+        if (result.west()) hitList.add(result.distWest() >= 0 ? "West (" + result.distWest() + "m)" : "West");
         String dirText = hitList.isEmpty() ? "None (Open Ocean)" : String.join(", ", hitList);
+
+        String depthText;
+        if (result.waterDepth() < 0) {
+            depthText = "Unknown";
+        } else if (result.waterDepth() <= EnclosureMath.SHALLOW_WATER_DEPTH_THRESHOLD) {
+            depthText = String.format(Locale.ROOT, "%d blocks (Shallow <= 15m -> 95%% dampening)", result.waterDepth());
+        } else {
+            depthText = String.format(Locale.ROOT, "%d blocks (Deep > 15m)", result.waterDepth());
+        }
 
         src.sendSuccess(() -> Component.literal("=== Lake Enclosure Status ===")
                 .withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD), false);
         src.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
                 " §7Chunk: §f[%d, %d]  §7Position: §f(%.1f, %.1f)",
                 chunkX, chunkZ, pos.x, pos.z)), false);
+        src.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
+                " §7Water Depth: §f%s",
+                depthText)), false);
         src.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
                 " §7Directions with land: §f%d / 4 §7[%s]",
                 count, dirText)), false);

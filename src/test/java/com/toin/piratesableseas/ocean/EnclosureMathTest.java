@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class EnclosureMathTest {
 
     @Test
-    @DisplayName("Direction combinations: 0 directions returns 0.0f; 1 returns 0.10f; N+E returns 0.20f; N+S returns 0.50f; E+W returns 0.50f; 3 directions returns 0.75f; 4 directions returns 0.95f")
+    @DisplayName("Direction combinations: 0 directions returns 0.0f; 1 returns 0.10f; N+E returns 0.20f; N+S returns 0.70f; E+W returns 0.70f; 3 directions returns 0.75f; 4 directions returns 0.95f")
     public void testDirectionCombinations() {
         // 0 directions: open ocean
         assertEquals(0.0f, EnclosureMath.calculateReduction(false, false, false, false), 1e-6f);
@@ -29,9 +29,9 @@ public class EnclosureMathTest {
         assertEquals(0.20f, EnclosureMath.calculateReduction(false, true, true, false), 1e-6f); // S + E
         assertEquals(0.20f, EnclosureMath.calculateReduction(false, true, false, true), 1e-6f); // S + W
 
-        // 2 directions opposite: strait/channel
-        assertEquals(0.50f, EnclosureMath.calculateReduction(true, true, false, false), 1e-6f); // N + S
-        assertEquals(0.50f, EnclosureMath.calculateReduction(false, false, true, true), 1e-6f); // E + W
+        // 2 directions opposite: strait/channel default 70% reduction
+        assertEquals(0.70f, EnclosureMath.calculateReduction(true, true, false, false), 1e-6f); // N + S
+        assertEquals(0.70f, EnclosureMath.calculateReduction(false, false, true, true), 1e-6f); // E + W
 
         // 3 directions: enclosed bay
         assertEquals(0.75f, EnclosureMath.calculateReduction(true, true, true, false), 1e-6f);
@@ -47,6 +47,49 @@ public class EnclosureMathTest {
         assertEquals(0.90f, EnclosureMath.calculateReduction(true, true, true, true, 0.80f), 1e-6f);
         assertEquals(0.92f, EnclosureMath.calculateReduction(true, true, true, true, 0.92f), 1e-6f);
         assertEquals(1.00f, EnclosureMath.calculateReduction(true, true, true, true, 1.10f), 1e-6f);
+    }
+
+    @Test
+    @DisplayName("Opposite passage distance: <= 150m yields 95% reduction, > 150m yields 70% reduction")
+    public void testOppositePassageDistanceClassification() {
+        // Deep water (depth = 30 > 15), so depth does not trigger 95%
+        int deep = 30;
+
+        // Narrow strait: North 80m, South 60m (<= 150m) -> 95% reduction
+        assertEquals(0.95f, EnclosureMath.calculateReduction(true, true, false, false, 80, 60, -1, -1, deep), 1e-6f);
+
+        // Narrow strait boundary: North 150m, South 150m (<= 150m) -> 95% reduction
+        assertEquals(0.95f, EnclosureMath.calculateReduction(true, true, false, false, 150, 150, -1, -1, deep), 1e-6f);
+
+        // East-West narrow strait: East 100m, West 40m -> 95% reduction
+        assertEquals(0.95f, EnclosureMath.calculateReduction(false, false, true, true, -1, -1, 100, 40, deep), 1e-6f);
+
+        // Wide strait: North 200m, South 250m (> 150m) -> 70% reduction
+        assertEquals(0.70f, EnclosureMath.calculateReduction(true, true, false, false, 200, 250, -1, -1, deep), 1e-6f);
+
+        // Wide strait: North 40m, South 300m (sum > 150m and south > 150m) -> 70% reduction
+        assertEquals(0.70f, EnclosureMath.calculateReduction(true, true, false, false, 40, 300, -1, -1, deep), 1e-6f);
+    }
+
+    @Test
+    @DisplayName("Block depth classification: depth <= 15 blocks is automatically 95% reduction")
+    public void testBlockDepthClassification() {
+        // In open ocean (0 directions), depth <= 15 yields 95% reduction
+        assertEquals(0.95f, EnclosureMath.calculateReduction(false, false, false, false, -1, -1, -1, -1, 10), 1e-6f);
+        assertEquals(0.95f, EnclosureMath.calculateReduction(false, false, false, false, -1, -1, -1, -1, 15), 1e-6f);
+        assertEquals(0.95f, EnclosureMath.calculateReduction(false, false, false, false, -1, -1, -1, -1, 0), 1e-6f);
+
+        // In open ocean, depth > 15 remains 0% reduction
+        assertEquals(0.0f, EnclosureMath.calculateReduction(false, false, false, false, -1, -1, -1, -1, 16), 1e-6f);
+        assertEquals(0.0f, EnclosureMath.calculateReduction(false, false, false, false, -1, -1, -1, -1, 30), 1e-6f);
+
+        // On open coast (1 direction): depth <= 15 is 95%, depth > 15 is 10%
+        assertEquals(0.95f, EnclosureMath.calculateReduction(true, false, false, false, 200, -1, -1, -1, 5), 1e-6f);
+        assertEquals(0.10f, EnclosureMath.calculateReduction(true, false, false, false, 200, -1, -1, -1, 20), 1e-6f);
+
+        // In wide strait (2 opposite directions): depth <= 15 is 95%, depth > 15 is 70%
+        assertEquals(0.95f, EnclosureMath.calculateReduction(true, true, false, false, 300, 300, -1, -1, 12), 1e-6f);
+        assertEquals(0.70f, EnclosureMath.calculateReduction(true, true, false, false, 300, 300, -1, -1, 20), 1e-6f);
     }
 
     @Test

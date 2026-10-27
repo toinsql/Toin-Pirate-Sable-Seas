@@ -16,6 +16,11 @@ public final class EnclosureMath {
     public static final int MAX_SEARCH_DEPTH = 32;
     public static final int MAX_QUEUE_SIZE = 32;
 
+    public static final int SHALLOW_WATER_DEPTH_THRESHOLD = 15;
+    public static final int NARROW_PASSAGE_DISTANCE_THRESHOLD = 150;
+    public static final float OPPOSITE_REDUCTION_DEFAULT = 0.70f;
+    public static final float OPPOSITE_REDUCTION_NARROW = 0.95f;
+
     private EnclosureMath() {
         // Pure static utility class
     }
@@ -35,7 +40,7 @@ public final class EnclosureMath {
         return switch (count) {
             case 0 -> 0.0f; // open ocean
             case 1 -> 0.10f; // open coast
-            case 2 -> ((north && south) || (east && west)) ? 0.50f : 0.20f; // strait/channel vs adjacent bay corner
+            case 2 -> ((north && south) || (east && west)) ? OPPOSITE_REDUCTION_DEFAULT : 0.20f; // strait/channel vs adjacent bay corner
             case 3 -> 0.75f; // enclosed bay
             case 4 -> Math.clamp(maxReduction, 0.90f, 1.00f); // enclosed lake
             default -> 0.0f;
@@ -47,6 +52,80 @@ public final class EnclosureMath {
      */
     public static float calculateReduction(boolean north, boolean south, boolean east, boolean west) {
         return calculateReduction(north, south, east, west, DEFAULT_MAX_REDUCTION);
+    }
+
+    /**
+     * Calculates water body reduction incorporating land distances in 4 directions and water depth.
+     *
+     * @param north        whether land is detected to the north
+     * @param south        whether land is detected to the south
+     * @param east         whether land is detected to the east
+     * @param west         whether land is detected to the west
+     * @param distNorth    distance to land north in blocks (-1 if none)
+     * @param distSouth    distance to land south in blocks (-1 if none)
+     * @param distEast     distance to land east in blocks (-1 if none)
+     * @param distWest     distance to land west in blocks (-1 if none)
+     * @param depth        water depth in blocks (-1 if unknown)
+     * @param maxReduction maximum reduction factor applied (clamped [0.90, 1.00])
+     * @return wave height reduction factor in [0.0, 1.0]
+     */
+    public static float calculateReduction(
+            boolean north,
+            boolean south,
+            boolean east,
+            boolean west,
+            int distNorth,
+            int distSouth,
+            int distEast,
+            int distWest,
+            int depth,
+            float maxReduction) {
+        float maxClamped = Math.clamp(maxReduction, 0.90f, 1.00f);
+
+        // Water depth classification: <= 15 blocks is automatically 95% reduction
+        if (depth >= 0 && depth <= SHALLOW_WATER_DEPTH_THRESHOLD) {
+            return maxClamped;
+        }
+
+        int count = (north ? 1 : 0) + (south ? 1 : 0) + (east ? 1 : 0) + (west ? 1 : 0);
+        return switch (count) {
+            case 0 -> 0.0f; // open ocean
+            case 1 -> 0.10f; // open coast
+            case 2 -> {
+                if (north && south) {
+                    boolean narrow = (distNorth >= 0 && distSouth >= 0) &&
+                            ((distNorth <= NARROW_PASSAGE_DISTANCE_THRESHOLD && distSouth <= NARROW_PASSAGE_DISTANCE_THRESHOLD)
+                            || (distNorth + distSouth <= NARROW_PASSAGE_DISTANCE_THRESHOLD));
+                    yield narrow ? maxClamped : OPPOSITE_REDUCTION_DEFAULT;
+                }
+                if (east && west) {
+                    boolean narrow = (distEast >= 0 && distWest >= 0) &&
+                            ((distEast <= NARROW_PASSAGE_DISTANCE_THRESHOLD && distWest <= NARROW_PASSAGE_DISTANCE_THRESHOLD)
+                            || (distEast + distWest <= NARROW_PASSAGE_DISTANCE_THRESHOLD));
+                    yield narrow ? maxClamped : OPPOSITE_REDUCTION_DEFAULT;
+                }
+                yield 0.20f; // adjacent bay corner
+            }
+            case 3 -> 0.75f; // enclosed bay
+            case 4 -> maxClamped; // enclosed lake
+            default -> 0.0f;
+        };
+    }
+
+    /**
+     * Calculates water body reduction incorporating land distances and water depth using default max reduction (0.95f).
+     */
+    public static float calculateReduction(
+            boolean north,
+            boolean south,
+            boolean east,
+            boolean west,
+            int distNorth,
+            int distSouth,
+            int distEast,
+            int distWest,
+            int depth) {
+        return calculateReduction(north, south, east, west, distNorth, distSouth, distEast, distWest, depth, DEFAULT_MAX_REDUCTION);
     }
 
     /**
