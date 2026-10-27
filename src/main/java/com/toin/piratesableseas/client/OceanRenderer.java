@@ -257,181 +257,7 @@ public class OceanRenderer {
         VertexConsumer foamConsumer = texturedFoam ? bufferSource.getBuffer(OceanFoamRenderType.get()) : null;
 
         /* =====================================================================
-         * PASS 1: Sample Ring 0 (Near LOD, 0..radius0, 1m step)
-         * ===================================================================== */
-        int minX0 = snapX - radius0;
-        int minZ0 = snapZ - radius0;
-
-        for (int i = 0; i <= steps0; i++) {
-            double wx = minX0 + i * STEP_0;
-            for (int j = 0; j <= steps0; j++) {
-                int idx = i * count0 + j;
-                double wz = minZ0 + j * STEP_0;
-
-                mutPos.set(wx, (int) (seaLevel - 1), wz);
-                boolean water = level.getFluidState(mutPos).is(FluidTags.WATER);
-                isWaterCol0[idx] = water;
-
-                if (!water) {
-                    vertY0[idx] = (float) baseWaterLevel;
-                    foamVal0[idx] = 0.0f;
-                    factorVal0[idx] = 0.0f;
-                    vertLight0[idx] = sampleWaterLight(level, wx, wz, (float) baseWaterLevel, (int) seaLevel);
-                    vertR0[idx] = baseRed;
-                    vertG0[idx] = baseGreen;
-                    vertB0[idx] = baseBlue;
-                    vertA0[idx] = WATER_ALPHA;
-                    continue;
-                }
-
-                float factor = OceanEnvironment.getWaveFactor(level, wx, wz);
-                factorVal0[idx] = factor;
-
-                if (factor <= 0.0f) {
-                    vertY0[idx] = (float) baseWaterLevel;
-                    foamVal0[idx] = 0.0f;
-                    vertLight0[idx] = sampleWaterLight(level, wx, wz, (float) baseWaterLevel, (int) seaLevel);
-                    vertR0[idx] = baseRed;
-                    vertG0[idx] = baseGreen;
-                    vertB0[idx] = baseBlue;
-                    vertA0[idx] = WATER_ALPHA;
-                    continue;
-                }
-
-                foamVal0[idx] = FOAM_FIELD.getFoam(wx, wz) * factor;
-                GerstnerOcean.WaveSample sample = GerstnerOcean.sampleWave(wx, wz, gameTime, partialTick);
-                double swell = GerstnerOcean.smoothSwell(sample.displacedY() - seaLevel, weather);
-                vertY0[idx] = (float) (baseWaterLevel + swell * factor);
-
-                vertLight0[idx] = sampleWaterLight(level, wx, wz, vertY0[idx], (int) seaLevel);
-
-                if (texturedFoam) {
-                    vertR0[idx] = baseRed;
-                    vertG0[idx] = baseGreen;
-                    vertB0[idx] = baseBlue;
-                    vertA0[idx] = WATER_ALPHA;
-                } else {
-                    computeFoamVertexColor(baseRed, baseGreen, baseBlue, foamVal0[idx], wx, wz, vertY0[idx] - (float) baseWaterLevel, timeSec, colorBuffer);
-                    vertR0[idx] = colorBuffer[0];
-                    vertG0[idx] = colorBuffer[1];
-                    vertB0[idx] = colorBuffer[2];
-                    vertA0[idx] = colorBuffer[3];
-                }
-            }
-        }
-
-        // Ring 0 Outer Border Sealing: linearly interpolate vertices between multiples of 4 (STEP_1)
-        // to mathematically guarantee 100% C0 seam closure against Ring 1's 4m quad edges
-        for (int j = 0; j < steps0; j += 4) {
-            int j0 = j;
-            int j1 = j + 4;
-            float yTop0 = vertY0[j0];
-            float yTop1 = vertY0[j1];
-            int lastRow = steps0 * count0;
-            float yBot0 = vertY0[lastRow + j0];
-            float yBot1 = vertY0[lastRow + j1];
-
-            for (int d = 1; d < 4; d++) {
-                float t = d * 0.25f;
-                vertY0[j0 + d] = (1.0f - t) * yTop0 + t * yTop1;
-                vertY0[lastRow + j0 + d] = (1.0f - t) * yBot0 + t * yBot1;
-            }
-        }
-        for (int i = 0; i < steps0; i += 4) {
-            int i0 = i;
-            int i1 = i + 4;
-            float yLeft0 = vertY0[i0 * count0];
-            float yLeft1 = vertY0[i1 * count0];
-            int lastCol = steps0;
-            float yRight0 = vertY0[i0 * count0 + lastCol];
-            float yRight1 = vertY0[i1 * count0 + lastCol];
-
-            for (int d = 1; d < 4; d++) {
-                float t = d * 0.25f;
-                vertY0[(i0 + d) * count0] = (1.0f - t) * yLeft0 + t * yLeft1;
-                vertY0[(i0 + d) * count0 + lastCol] = (1.0f - t) * yRight0 + t * yRight1;
-            }
-        }
-
-        /* =====================================================================
-         * PASS 2: Sample Ring 1 (Mid LOD, radius0..radius1, 4m step)
-         * ===================================================================== */
-        int minX1 = snapX - radius1;
-        int minZ1 = snapZ - radius1;
-
-        if (r2 > radius0) {
-            for (int i = 0; i <= steps1; i++) {
-                double wx = minX1 + i * STEP_1;
-                for (int j = 0; j <= steps1; j++) {
-                    int idx = i * count1 + j;
-                    double wz = minZ1 + j * STEP_1;
-
-                    mutPos.set(wx, (int) (seaLevel - 1), wz);
-                    boolean water = level.hasChunk((int) wx >> 4, (int) wz >> 4) && level.getFluidState(mutPos).is(FluidTags.WATER);
-                    isWaterCol1[idx] = water;
-
-                    if (!water) {
-                        vertY1[idx] = (float) baseWaterLevel;
-                        factorVal1[idx] = 0.0f;
-                        vertLight1[idx] = sampleWaterLight(level, wx, wz, (float) baseWaterLevel, (int) seaLevel);
-                        continue;
-                    }
-
-                    float factor = OceanEnvironment.getWaveFactor(level, wx, wz);
-                    factorVal1[idx] = factor;
-
-                    if (factor <= 0.0f) {
-                        vertY1[idx] = (float) baseWaterLevel;
-                        vertLight1[idx] = sampleWaterLight(level, wx, wz, (float) baseWaterLevel, (int) seaLevel);
-                        continue;
-                    }
-
-                    float rawWaveY = GerstnerOcean.getWaveHeightFast(wx, wz, gameTime, partialTick, midOctaves);
-                    double swell = GerstnerOcean.smoothSwell(rawWaveY - seaLevel, weather);
-                    vertY1[idx] = (float) (baseWaterLevel + swell * factor);
-
-                    vertLight1[idx] = sampleWaterLight(level, wx, wz, vertY1[idx], (int) seaLevel);
-                }
-            }
-
-            // Ring 1 Outer Border Sealing: linearly interpolate vertices between multiples of 16 (STEP_2)
-            // to mathematically guarantee 100% C0 seam closure against Ring 2's 16m quad edges
-            if (r2 > radius1) {
-                for (int j = 0; j < steps1; j += 4) {
-                    int j0 = j;
-                    int j1 = j + 4;
-                    float yTop0 = vertY1[j0];
-                    float yTop1 = vertY1[j1];
-                    int lastRow = steps1 * count1;
-                    float yBot0 = vertY1[lastRow + j0];
-                    float yBot1 = vertY1[lastRow + j1];
-
-                    for (int d = 1; d < 4; d++) {
-                        float t = d * 0.25f;
-                        vertY1[j0 + d] = (1.0f - t) * yTop0 + t * yTop1;
-                        vertY1[lastRow + j0 + d] = (1.0f - t) * yBot0 + t * yBot1;
-                    }
-                }
-                for (int i = 0; i < steps1; i += 4) {
-                    int i0 = i;
-                    int i1 = i + 4;
-                    float yLeft0 = vertY1[i0 * count1];
-                    float yLeft1 = vertY1[i1 * count1];
-                    int lastCol = steps1;
-                    float yRight0 = vertY1[i0 * count1 + lastCol];
-                    float yRight1 = vertY1[i1 * count1 + lastCol];
-
-                    for (int d = 1; d < 4; d++) {
-                        float t = d * 0.25f;
-                        vertY1[(i0 + d) * count1] = (1.0f - t) * yLeft0 + t * yLeft1;
-                        vertY1[(i0 + d) * count1 + lastCol] = (1.0f - t) * yRight0 + t * yRight1;
-                    }
-                }
-            }
-        }
-
-        /* =====================================================================
-         * PASS 3: Sample Ring 2 (Far LOD, radius1..r2, 16m step)
+         * PASS 1: Sample Ring 2 (Far LOD, radius1..r2, 16m step)
          * ===================================================================== */
         int minX2 = snapX - (steps2 / 2) * step2;
         int minZ2 = snapZ - (steps2 / 2) * step2;
@@ -484,6 +310,296 @@ public class OceanRenderer {
                     vertLight2[idx] = sampleWaterLight(level, wx, wz, vertY2[idx], (int) seaLevel);
                 }
             }
+        }
+
+        /* =====================================================================
+         * PASS 2: Sample Ring 1 (Mid LOD, radius0..radius1, 4m step)
+         * ===================================================================== */
+        int minX1 = snapX - radius1;
+        int minZ1 = snapZ - radius1;
+
+        if (r2 > radius0) {
+            double blendWidth1 = 16.0;
+            double blendStart1 = radius1 - blendWidth1;
+
+            for (int i = 0; i <= steps1; i++) {
+                double wx = minX1 + i * STEP_1;
+                for (int j = 0; j <= steps1; j++) {
+                    int idx = i * count1 + j;
+                    double wz = minZ1 + j * STEP_1;
+
+                    mutPos.set(wx, (int) (seaLevel - 1), wz);
+                    boolean water = level.hasChunk((int) wx >> 4, (int) wz >> 4) && level.getFluidState(mutPos).is(FluidTags.WATER);
+                    isWaterCol1[idx] = water;
+
+                    if (!water) {
+                        vertY1[idx] = (float) baseWaterLevel;
+                        factorVal1[idx] = 0.0f;
+                        vertLight1[idx] = sampleWaterLight(level, wx, wz, (float) baseWaterLevel, (int) seaLevel);
+                        continue;
+                    }
+
+                    float factor = OceanEnvironment.getWaveFactor(level, wx, wz);
+                    factorVal1[idx] = factor;
+
+                    if (factor <= 0.0f) {
+                        vertY1[idx] = (float) baseWaterLevel;
+                        vertLight1[idx] = sampleWaterLight(level, wx, wz, (float) baseWaterLevel, (int) seaLevel);
+                        continue;
+                    }
+
+                    float rawMid = GerstnerOcean.getWaveHeightFast(wx, wz, gameTime, partialTick, midOctaves);
+                    double swellMid = GerstnerOcean.smoothSwell(rawMid - seaLevel, weather);
+                    double swell;
+
+                    // Smooth octave blend towards Ring 2 in outer 16m zone
+                    double cDist = Math.max(Math.abs(wx - snapX), Math.abs(wz - snapZ));
+                    if (r2 > radius1 && cDist > blendStart1) {
+                        double u = Math.min(1.0, (cDist - blendStart1) / blendWidth1);
+                        double blend = u * u * (3.0 - 2.0 * u);
+                        float rawFar = GerstnerOcean.getWaveHeightFast(wx, wz, gameTime, partialTick, farOctaves);
+                        double swellFar = GerstnerOcean.smoothSwell(rawFar - seaLevel, weather);
+                        swell = (1.0 - blend) * swellMid + blend * swellFar;
+                    } else {
+                        swell = swellMid;
+                    }
+
+                    vertY1[idx] = (float) (baseWaterLevel + swell * factor);
+
+                    vertLight1[idx] = sampleWaterLight(level, wx, wz, vertY1[idx], (int) seaLevel);
+                }
+            }
+
+            // Ring 1 Outer Border Sealing: linearly interpolate vertices along Ring 2's 16m quad edges
+            // to mathematically guarantee 100% C0 seam closure against Ring 2
+            if (r2 > radius1) {
+                int segs1 = steps1 / 4;
+                int i2Min = (r2 - radius1) / 16;
+                int i2Max = (r2 + radius1) / 16;
+                int j2Min = (r2 - radius1) / 16;
+                int j2Max = (r2 + radius1) / 16;
+
+                for (int k = 0; k < segs1; k++) {
+                    int j1Start = k * 4;
+                    int j2A = j2Min + k;
+                    int j2B = j2Min + k + 1;
+                    int idx2TopA = i2Min * count2 + j2A;
+                    int idx2TopB = i2Min * count2 + j2B;
+                    int idx2BotA = i2Max * count2 + j2A;
+                    int idx2BotB = i2Max * count2 + j2B;
+
+                    float yTopA = vertY2[idx2TopA];
+                    float yTopB = vertY2[idx2TopB];
+                    float yBotA = vertY2[idx2BotA];
+                    float yBotB = vertY2[idx2BotB];
+                    int lightTopA = vertLight2[idx2TopA];
+                    int lightBotA = vertLight2[idx2BotA];
+
+                    vertY1[j1Start] = yTopA;
+                    vertLight1[j1Start] = lightTopA;
+                    int lastRow1 = steps1 * count1;
+                    vertY1[lastRow1 + j1Start] = yBotA;
+                    vertLight1[lastRow1 + j1Start] = lightBotA;
+
+                    for (int d = 1; d < 4; d++) {
+                        float t = d * 0.25f;
+                        vertY1[j1Start + d] = (1.0f - t) * yTopA + t * yTopB;
+                        vertY1[lastRow1 + j1Start + d] = (1.0f - t) * yBotA + t * yBotB;
+                    }
+
+                    int i1Start = k * 4;
+                    int i2A = i2Min + k;
+                    int i2B = i2Min + k + 1;
+                    int idx2LeftA = i2A * count2 + j2Min;
+                    int idx2LeftB = i2B * count2 + j2Min;
+                    int idx2RightA = i2A * count2 + j2Max;
+                    int idx2RightB = i2A * count2 + j2Max;
+
+                    float yLeftA = vertY2[idx2LeftA];
+                    float yLeftB = vertY2[idx2LeftB];
+                    float yRightA = vertY2[idx2RightA];
+                    float yRightB = vertY2[idx2RightB];
+                    int lightLeftA = vertLight2[idx2LeftA];
+                    int lightRightA = vertLight2[idx2RightA];
+
+                    vertY1[i1Start * count1] = yLeftA;
+                    vertLight1[i1Start * count1] = lightLeftA;
+                    vertY1[i1Start * count1 + steps1] = yRightA;
+                    vertLight1[i1Start * count1 + steps1] = lightRightA;
+
+                    for (int d = 1; d < 4; d++) {
+                        float t = d * 0.25f;
+                        vertY1[(i1Start + d) * count1] = (1.0f - t) * yLeftA + t * yLeftB;
+                        vertY1[(i1Start + d) * count1 + steps1] = (1.0f - t) * yRightA + t * yRightB;
+                    }
+                }
+
+                // Close the final corners of Ring 1
+                vertY1[steps1] = vertY2[i2Min * count2 + j2Max];
+                vertLight1[steps1] = vertLight2[i2Min * count2 + j2Max];
+
+                vertY1[steps1 * count1 + steps1] = vertY2[i2Max * count2 + j2Max];
+                vertLight1[steps1 * count1 + steps1] = vertLight2[i2Max * count2 + j2Max];
+
+                vertY1[steps1 * count1] = vertY2[i2Max * count2 + j2Min];
+                vertLight1[steps1 * count1] = vertLight2[i2Max * count2 + j2Min];
+            }
+        }
+
+        /* =====================================================================
+         * PASS 3: Sample Ring 0 (Near LOD, 0..radius0, 1m step)
+         * ===================================================================== */
+        int minX0 = snapX - radius0;
+        int minZ0 = snapZ - radius0;
+
+        double blendWidth0 = Math.min(12.0, radius0 * 0.5);
+        double blendStart0 = radius0 - blendWidth0;
+
+        for (int i = 0; i <= steps0; i++) {
+            double wx = minX0 + i * STEP_0;
+            for (int j = 0; j <= steps0; j++) {
+                int idx = i * count0 + j;
+                double wz = minZ0 + j * STEP_0;
+
+                mutPos.set(wx, (int) (seaLevel - 1), wz);
+                boolean water = level.getFluidState(mutPos).is(FluidTags.WATER);
+                isWaterCol0[idx] = water;
+
+                if (!water) {
+                    vertY0[idx] = (float) baseWaterLevel;
+                    foamVal0[idx] = 0.0f;
+                    factorVal0[idx] = 0.0f;
+                    vertLight0[idx] = sampleWaterLight(level, wx, wz, (float) baseWaterLevel, (int) seaLevel);
+                    vertR0[idx] = baseRed;
+                    vertG0[idx] = baseGreen;
+                    vertB0[idx] = baseBlue;
+                    vertA0[idx] = WATER_ALPHA;
+                    continue;
+                }
+
+                float factor = OceanEnvironment.getWaveFactor(level, wx, wz);
+                factorVal0[idx] = factor;
+
+                if (factor <= 0.0f) {
+                    vertY0[idx] = (float) baseWaterLevel;
+                    foamVal0[idx] = 0.0f;
+                    vertLight0[idx] = sampleWaterLight(level, wx, wz, (float) baseWaterLevel, (int) seaLevel);
+                    vertR0[idx] = baseRed;
+                    vertG0[idx] = baseGreen;
+                    vertB0[idx] = baseBlue;
+                    vertA0[idx] = WATER_ALPHA;
+                    continue;
+                }
+
+                foamVal0[idx] = FOAM_FIELD.getFoam(wx, wz) * factor;
+                GerstnerOcean.WaveSample sample = GerstnerOcean.sampleWave(wx, wz, gameTime, partialTick);
+                double swellFull = GerstnerOcean.smoothSwell(sample.displacedY() - seaLevel, weather);
+                double swell;
+
+                // Smooth blend towards Ring 1 near the boundary to eliminate wave desync
+                double cDist = Math.max(Math.abs(wx - snapX), Math.abs(wz - snapZ));
+                if (r2 > radius0 && cDist > blendStart0) {
+                    double u = Math.min(1.0, (cDist - blendStart0) / blendWidth0);
+                    double blend = u * u * (3.0 - 2.0 * u);
+                    float rawMid = GerstnerOcean.getWaveHeightFast(wx, wz, gameTime, partialTick, midOctaves);
+                    double swellMid = GerstnerOcean.smoothSwell(rawMid - seaLevel, weather);
+                    swell = (1.0 - blend) * swellFull + blend * swellMid;
+                } else {
+                    swell = swellFull;
+                }
+
+                vertY0[idx] = (float) (baseWaterLevel + swell * factor);
+
+                vertLight0[idx] = sampleWaterLight(level, wx, wz, vertY0[idx], (int) seaLevel);
+
+                if (texturedFoam) {
+                    vertR0[idx] = baseRed;
+                    vertG0[idx] = baseGreen;
+                    vertB0[idx] = baseBlue;
+                    vertA0[idx] = WATER_ALPHA;
+                } else {
+                    computeFoamVertexColor(baseRed, baseGreen, baseBlue, foamVal0[idx], wx, wz, vertY0[idx] - (float) baseWaterLevel, timeSec, colorBuffer);
+                    vertR0[idx] = colorBuffer[0];
+                    vertG0[idx] = colorBuffer[1];
+                    vertB0[idx] = colorBuffer[2];
+                    vertA0[idx] = colorBuffer[3];
+                }
+            }
+        }
+
+        // Ring 0 Outer Border Sealing: linearly interpolate vertices along Ring 1's 4m quad edges
+        // to mathematically guarantee 100% C0 seam closure against Ring 1
+        if (r2 > radius0) {
+            int segs0 = steps0 / 4;
+            int i1Min = (radius1 - radius0) / 4;
+            int i1Max = (radius1 + radius0) / 4;
+            int j1Min = (radius1 - radius0) / 4;
+            int j1Max = (radius1 + radius0) / 4;
+
+            for (int k = 0; k < segs0; k++) {
+                int j0Start = k * 4;
+                int j1A = j1Min + k;
+                int j1B = j1Min + k + 1;
+                int idx1TopA = i1Min * count1 + j1A;
+                int idx1TopB = i1Min * count1 + j1B;
+                int idx1BotA = i1Max * count1 + j1A;
+                int idx1BotB = i1Max * count1 + j1B;
+
+                float yTopA = vertY1[idx1TopA];
+                float yTopB = vertY1[idx1TopB];
+                float yBotA = vertY1[idx1BotA];
+                float yBotB = vertY1[idx1BotB];
+                int lightTopA = vertLight1[idx1TopA];
+                int lightBotA = vertLight1[idx1BotA];
+
+                vertY0[j0Start] = yTopA;
+                vertLight0[j0Start] = lightTopA;
+                int lastRow0 = steps0 * count0;
+                vertY0[lastRow0 + j0Start] = yBotA;
+                vertLight0[lastRow0 + j0Start] = lightBotA;
+
+                for (int d = 1; d < 4; d++) {
+                    float t = d * 0.25f;
+                    vertY0[j0Start + d] = (1.0f - t) * yTopA + t * yTopB;
+                    vertY0[lastRow0 + j0Start + d] = (1.0f - t) * yBotA + t * yBotB;
+                }
+
+                int i0Start = k * 4;
+                int i1A = i1Min + k;
+                int i1B = i1Min + k + 1;
+                int idx1LeftA = i1A * count1 + j1Min;
+                int idx1LeftB = i1B * count1 + j1Min;
+                int idx1RightA = i1A * count1 + j1Max;
+                int idx1RightB = i1A * count1 + j1Max;
+
+                float yLeftA = vertY1[idx1LeftA];
+                float yLeftB = vertY1[idx1LeftB];
+                float yRightA = vertY1[idx1RightA];
+                float yRightB = vertY1[idx1RightB];
+                int lightLeftA = vertLight1[idx1LeftA];
+                int lightRightA = vertLight1[idx1RightA];
+
+                vertY0[i0Start * count0] = yLeftA;
+                vertLight0[i0Start * count0] = lightLeftA;
+                vertY0[i0Start * count0 + steps0] = yRightA;
+                vertLight0[i0Start * count0 + steps0] = lightRightA;
+
+                for (int d = 1; d < 4; d++) {
+                    float t = d * 0.25f;
+                    vertY0[(i0Start + d) * count0] = (1.0f - t) * yLeftA + t * yLeftB;
+                    vertY0[(i0Start + d) * count0 + steps0] = (1.0f - t) * yRightA + t * yRightB;
+                }
+            }
+
+            // Close the final corners of Ring 0
+            vertY0[steps0] = vertY1[i1Min * count1 + j1Max];
+            vertLight0[steps0] = vertLight1[i1Min * count1 + j1Max];
+
+            vertY0[steps0 * count0 + steps0] = vertY1[i1Max * count1 + j1Max];
+            vertLight0[steps0 * count0 + steps0] = vertLight1[i1Max * count1 + j1Max];
+
+            vertY0[steps0 * count0] = vertY1[i1Max * count1 + j1Min];
+            vertLight0[steps0 * count0] = vertLight1[i1Max * count1 + j1Min];
         }
 
         // Disable Iris flat face normal overwrite for smooth vertex normals
