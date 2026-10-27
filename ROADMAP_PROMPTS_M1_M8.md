@@ -22,7 +22,7 @@ A ordem abaixo foi organizada em fases progressivas. As tarefas visuais e espaci
 | **5** | **M12** Amortecimento de lagos, baías e estreitos | M1 (recomendado) | Raycast 4 direções (até 500m) em `OceanEnvironment`; amortece ondas em baías (25-80%), estreitos (50%) e lagos (95%) |
 | **6** | **M3** Espuma à distância | M2 | Espuma analítica nos anéis 1 e 2 do `OceanRenderer` + shader |
 | **7** | **M11** Espuma de tempestade (>2.5x) | M3, M10 (recomendado) | Feita após M3 e M10; whitecaps concentrados **nas ondas mais pontudas e maiores** |
-| **8** | **M13** 🐛 Fix: Transparência e perda de espuma entre ondas | M3, M11 | Ordenação back-to-front dos anéis/quads + desacoplamento da máscara de profundidade (evita que a onda da frente oculte o foam e textura da de trás) |
+| **8** | **M13** 🐛 Fix: Renderização de face única na onda | M3, M11 | Elimina visão simultânea dos dois lados do mesh (culling estrito de renderQuadBottom acima d'água + opacidade de face frontal em ângulo rasante) |
 | **9** | **M4** Tilt do barco vanilla | – | `BoatWaveMixin` / `BoatRenderMixin` (mantém inclinação suave no ar) |
 | **10** | **M5** Correntes marítimas | M2.1 | Campo determinístico que afeta jogadores, barcos e navios Sable |
 | **11** | **M6** Âncoras + corda de aço | M5 (opcional) | Bloco/item usando a mecânica do `rope_coupling` do Create: Simulated |
@@ -1221,142 +1221,129 @@ Also, at the end of your response, provide a brief summary and a mini-tutorial (
 
 ---
 
-# M13 – 🐛 Fix: Transparência entre ondas (Onda de trás sem textura, azul escuro e perda de espuma)
+# M13 – 🐛 Fix: Renderização de face única na onda (Eliminar visão dos dois lados do mesh e acúmulo de opacidade)
 
-**Problema:** Quando o jogador olha horizontalmente através da transparência de uma onda da frente para outra crista de onda atrás:
-1. A onda de trás fica sem textura e perde suas marolas e reflexos.
-2. A onda de trás fica com um tom azul-escuro artificial e saturado.
-3. A espuma (*foam*) e os *whitecaps* da onda de trás simplesmente desaparecem ao serem vistos através da água da frente.
+**Problema e Ideia Central:** Como a malha da onda é transparente, quando o jogador olha para uma onda alta, ele acaba vendo **tanto um lado quanto o outro do mesh** (o topo e o verso/inferior da onda, ou o declive frontal e o declive traseiro). Isso acumula as opacidades das duas superfícies em uma só, escurecendo a água em um azul saturado e esquisito, lavando a textura e fazendo a espuma sumir.
+**Solução (Face Única Visível):** O jogador deve ver **apenas um dos lados da onda** — estritamente a face frontal visível à sua frente —, eliminando completamente o acúmulo de duas camadas translúcidas sobrepostas.
 
-**Causas Raízes Identificadas:**
-1. **Oclusão de Profundidade entre Passes Separados (Água vs Espuma):**
-   - O `OceanRenderer.java` renderiza toda a água translúcida via `RenderType.translucent()` e finaliza o lote com `bufferSource.endBatch(RenderType.translucent())`.
-   - Como `RenderType.translucent()` grava no Depth Buffer (`COLOR_DEPTH_WRITE`), a onda da frente grava seu valor de profundidade $Z_{\text{frente}}$.
-   - Logo depois, o `OceanRenderer` renderiza a espuma via `OceanFoamRenderType` e finaliza com `bufferSource.endBatch(OceanFoamRenderType.get())`.
-   - Como o `OceanFoamRenderType` usa `LEQUAL_DEPTH_TEST`, qualquer espuma da onda de trás ($Z_{\text{trás}}$) que esteja na linha de visão da água da frente é **descartada pelo teste de profundidade** ($Z_{\text{trás}} > Z_{\text{frente}}$). A espuma da crista de trás é cortada e some!
-2. **Ordem de Renderização Front-to-Back sem Ordenação dos Quads:**
-   - O `OceanRenderer` renderiza os anéis de perto para longe: Ring 0 (0..48m) ➔ Ring 1 (48..128m) ➔ Ring 2 (128..512m).
-   - E dentro de cada anel, itera em ordem fixa de coordenadas `(i, j)` (Oeste ➔ Leste e Norte ➔ Sul).
-   - Quando a câmera olha no sentido de avanço do loop, os quads da frente são desenhados **antes** dos quads de trás.
-   - A água da frente grava no Z-buffer. Quando os quads da onda de trás chegam para serem desenhados, falham no teste de profundidade ($Z_{\text{trás}} > Z_{\text{frente}}$) e são **descartados pelo GPU**!
-   - Com o descarte do quad de trás, o jogador enxerga através da transparência da água da frente o fundo pré-existente (água vanilla estática ou névoa/céu azul sem textura nem ondas a Y=63).
-3. **Double-Tinting e Transparência Excessiva em Ângulos Rasantes:**
-   - A textura vanilla `block/water_still` tem alfa embutido de ~53%. Em ângulos rasantes (olhando o mar de lado), a água de verdade é reflexiva e quase opaca (Fresnel), mas na renderização atual ela se comporta como um celofane azul fino (53% alfa em qualquer ângulo).
-   - Quando duas camadas translúcidas se sobrepõem, o azul do bioma é multiplicado duas vezes, gerando o tom escuro/saturado ("fica mais azul que a da frente").
+**Causas Raízes no Código:**
+1. **O bug do `renderQuadBottom` acima da água:**
+   - No `OceanRenderer.java` (linha ~785), havia a condição:
+     `if (camY < maxQuadY0 + 0.25) { renderQuadBottom(...); }`
+   - `maxQuadY0` é a crista mais alta daquele quad. Quando uma onda tem crista a Y=66 e o jogador está num barco a Y=64, `camY < 66.25` é VERDADEIRO!
+   - O código desenhava **ao mesmo tempo** a face superior (`renderQuadTop`) e a face inferior invertida (`renderQuadBottom`) da mesma onda! O jogador via os dois lados do mesh ao mesmo tempo, dobrando a opacidade e gerando o aspecto escuro e sem textura.
+2. **Transparência excessiva através da própria onda:**
+   - A textura vanilla `water_still` tem 53% de alfa fixo. Sem Fresnel na face frontal, a crista da onda funciona como celofane fino, revelando o declive traseiro e a onda de trás, acumulando opacidade.
+   - Em ângulos rasantes (olhando para a onda de frente), a face frontal deve ser substancialmente opaca ($\alpha \approx 0.94-0.96$), mostrando apenas a superfície da frente com sua textura e espuma nítidas, enquanto a visão vertical de cima para baixo mantém a transparência suave (~0.55) para enxergar o fundo do mar.
+3. **Occlusão de profundidade da espuma no Z-buffer:**
+   - O lote de água gravava no Depth Buffer antes do lote de espuma, fazendo com que a espuma sofresse descarte precoce.
 
 ---
 
-### M13.1 – Ordenação Back-to-Front dos Anéis e Quads no OceanRenderer
+### M13.1 – Culling estrito do verso da malha (renderQuadBottom exclusivo para mergulho)
 
 ```text
-Task M13.1: Invert ocean ring rendering order and iterate quads back-to-front relative to camera.
+Task M13.1: Strictly cull the underside face (renderQuadBottom) so it is NEVER rendered when the player camera is above water.
 
 Files to read:
-- src/main/java/com/toin/piratesableseas/client/OceanRenderer.java (passes 4, 5, 6 where Ring 0, Ring 1, and Ring 2 quads are emitted).
+- src/main/java/com/toin/piratesableseas/client/OceanRenderer.java (around lines 780-800: where renderQuadBottom is checked and called).
+- src/main/java/com/toin/piratesableseas/ocean/GerstnerOcean.java (getVisualSurfaceHeight).
 
 Context:
-Currently, OceanRenderer renders Ring 0 (Near) first, Ring 1 (Mid) second, and Ring 2 (Far) third. Within each ring, it loops in static coordinate order from min to max. In transparent blending, rendering front-to-back causes closer quads to occlude farther quads in the depth buffer. Reversing to back-to-front ensures farther waves are rasterized first.
+Currently in OceanRenderer, renderQuadBottom is invoked with `if (camY < maxQuadY0 + 0.25)`.
+When a wave crest rises to Y=66 and the player is standing on a boat or beach at Y=64 (breathing air), this condition evaluates to TRUE! As a result, OceanRenderer renders BOTH the top face (renderQuadTop) AND the underside face (renderQuadBottom) of the wave at the exact same location!
+Because both faces are translucent, the player sees both sides of the mesh simultaneously, their opacities combine into a dark, murky blue, and the texture and foam are degraded.
 
 Do:
-1. In OceanRenderer.java, re-order the ring rendering passes:
-   - PASS 4: Render Ring 2 (Far LOD, radius1..r2) FIRST.
-   - PASS 5: Render Ring 1 (Mid LOD, radius0..radius1) SECOND.
-   - PASS 6: Render Ring 0 (Near LOD, 0..radius0) THIRD.
-2. Inside Ring 0 and Ring 1 quad loops:
-   Determine iteration direction based on camera position relative to grid center:
-   - Calculate `boolean invI = camX > snapX;` (if camera is East of center, iterate X from West to East: 0 to steps-1; if camera is West, iterate X from East to West: steps-1 down to 0).
-   - Calculate `boolean invJ = camZ > snapZ;` (same for Z: iterate from farthest edge toward nearest edge relative to camera).
-   - Use primitive loop index mapping: `int i = invI ? rawI : (steps - 1 - rawI);` and `int j = invJ ? rawJ : (steps - 1 - rawJ);`.
-3. Respect project Rule 3: ZERO heap allocations in render loops. Keep pre-allocated arrays and primitive variables only.
-4. Keep IrisCompat hooks and quad culling untouched.
+1. In OceanRenderer.java:
+   At the start of onRenderLevelStage, evaluate if the camera is truly submerged underwater:
+   `boolean isCameraUnderwater = (camera.getFluidInCamera() == net.minecraft.world.level.material.FogType.WATER);`
+   If getFluidInCamera is not water, do a secondary physical check at the camera's world position:
+   `if (!isCameraUnderwater) {`
+   `    float waveYAtCam = GerstnerOcean.getVisualSurfaceHeight((float) camPos.x, (float) camPos.z, gameTime, partialTick);`
+   `    isCameraUnderwater = (camPos.y < waveYAtCam - 0.05);`
+   `}`
+2. In the quad rendering loops:
+   - When `!isCameraUnderwater`: ONLY call `renderQuadTop`. DO NOT call `renderQuadBottom` under any circumstance! 100% of underside quads are skipped!
+   - When `isCameraUnderwater`: ONLY call `renderQuadBottom` (the underside view looking up at the sky/surface from inside the water) and SKIP `renderQuadTop`.
+3. Mutual exclusion: under no circumstances should BOTH renderQuadTop and renderQuadBottom be rendered for the same quad in the same frame.
+4. Keep all existing zero-allocation performance rules.
 
 Run ./gradlew compileJava --no-daemon and report.
 ```
 
-### M13.2 – Desacoplamento da Máscara de Profundidade (OceanWaterRenderType)
+### M13.2 – Opacidade da face frontal da onda (Fresnel rasante vs visão de topo)
 
 ```text
-Task M13.2: Create OceanWaterRenderType with depth write disabled during wave translucent pass, preventing water from occluding background wave foam and quads.
+Task M13.2: Make the front-facing wave surface nearly opaque at grazing viewing angles, eliminating see-through double-layer mesh artifacts.
 
 Files to read:
-- src/main/java/com/toin/piratesableseas/client/OceanRenderer.java (lines where bufferSource.getBuffer is called and endBatch is flushed).
+- src/main/java/com/toin/piratesableseas/client/OceanRenderer.java (where vertA0, vertA1, vertA2 are calculated, and renderQuadTop).
+
+Context:
+Real ocean water viewed horizontally across waves exhibits strong Fresnel reflection: the front slope of a wave crest facing the viewer is nearly opaque (alpha ~0.94-0.96). Only when looking down vertically into the water does it become transparent (alpha ~0.55-0.65) to reveal the seabed.
+Currently, the mesh uses uniform ~53% alpha from water_still everywhere, allowing the player to see right through the front slope into the back slope of the wave, compounding opacities into an unnatural dark blue.
+
+Do:
+1. In OceanRenderer.java vertex sampling loops (Ring 0, Ring 1, Ring 2):
+   - For each vertex at (wx, wz, vertY), evaluate grazing angle relative to camera:
+     `double horizDist = Math.hypot(wx - camX, wz - camZ);`
+     `double dy = Math.abs(vertY - camY);`
+     `float grazingFactor = (float) Math.min(1.0, horizDist / (horizDist + dy * 2.2 + 0.8));`
+   - Modulate vertex alpha smoothly:
+     At horizontal grazing view (looking directly at wave crests from boat/shore): alpha = 0.94f - 0.97f (nearly opaque front face; completely blocks seeing the back slope or interior of the wave).
+     At vertical overhead view (looking straight down into water): alpha = 0.58f - 0.65f (gentle natural water translucency).
+     `vertA0[idx] = Mth.lerp(grazingFactor, 0.60f, 0.95f);`
+2. In renderQuadTop:
+   - Ensure the front-most quad receives the full, vibrant water texture and biome color. Because alpha is ~0.95 at grazing angles, the wave looks solid and crisp, without double-tinting or see-through mesh artifacts.
+3. Zero allocation: compute using local primitive variables only.
+
+Run ./gradlew compileJava --no-daemon and report.
+```
+
+### M13.3 – Desacoplamento da profundidade e ordem de renderização (Proteção da Espuma)
+
+```text
+Task M13.3: Use OceanWaterRenderType with COLOR_WRITE and back-to-front pass ordering so wave water never occludes foam.
+
+Files to read:
+- src/main/java/com/toin/piratesableseas/client/OceanRenderer.java (bufferSource, endBatch calls, and ring pass order).
 - src/main/java/com/toin/piratesableseas/client/OceanFoamRenderType.java.
 - src/main/java/com/toin/piratesableseas/client/IrisCompat.java.
 
 Context:
-Currently, OceanRenderer draws water into RenderType.translucent() which has COLOR_DEPTH_WRITE enabled. When endBatch(translucent) flushes, the foreground wave writes its depth. When endBatch(OceanFoamRenderType) flushes next, any foam on a background wave has Z_back > Z_front and fails LEQUAL_DEPTH_TEST, completely disappearing!
-By using a dedicated RenderType with COLOR_WRITE (depth test enabled, but depth write disabled during the wave pass), ocean water quads test against existing terrain, ship hulls, and docks (rendered in earlier stages), but will NEVER occlude other ocean water quads or ocean foam!
+Currently, OceanRenderer renders Ring 0 (near) before Ring 1 and Ring 2, and draws water with COLOR_DEPTH_WRITE enabled. When endBatch(translucent) finishes, the water has written depth, which causes the subsequent OceanFoamRenderType pass to discard foam on overlapping crests.
+By inverting ring order (Ring 2 -> Ring 1 -> Ring 0) and using COLOR_WRITE for ocean water, ocean quads test against existing terrain, ship hulls, and docks, but never write a depth buffer that occludes ocean foam!
 
 Do:
 1. Create src/main/java/com/toin/piratesableseas/client/OceanWaterRenderType.java extending RenderType:
-   - Define `private static final RenderType OCEAN_WATER`:
-     - Format: DefaultVertexFormat.BLOCK (same as translucent).
-     - Mode: VertexFormat.Mode.QUADS.
-     - Buffer size: 262144 (or 2097152).
-     - Shader: RENDERTYPE_TRANSLUCENT_SHADER (GameRenderer.getRendertypeTranslucentShader).
-     - Texture: TextureAtlas.LOCATION_BLOCKS (with mipmap).
-     - Transparency: TRANSLUCENT_TRANSPARENCY.
-     - Lightmap: LIGHTMAP.
-     - Depth test: LEQUAL_DEPTH_TEST.
-     - Cull: CULL.
-     - Write mask: COLOR_WRITE (disables depth writing for water so waves and foam do not occlude each other).
+   - Mode QUADS, format DefaultVertexFormat.BLOCK, shader RENDERTYPE_TRANSLUCENT_SHADER, texture BLOCK_SHEET_MIPPED, depth test LEQUAL_DEPTH_TEST, cull CULL, write mask COLOR_WRITE.
    - Expose `public static RenderType get()`.
 2. In OceanRenderer.java:
-   - When resolving the water VertexConsumer:
-     `RenderType waterType = IrisCompat.isShaderPackActive(gameTime) ? RenderType.translucent() : OceanWaterRenderType.get();`
-     `VertexConsumer consumer = bufferSource.getBuffer(waterType);`
-   - At the end of onRenderLevelStage:
-     `bufferSource.endBatch(waterType);`
-     `if (foamConsumer != null) { ... bufferSource.endBatch(OceanFoamRenderType.get()); }`
-3. With depth write disabled during the water pass, foam from background waves passes the depth test and remains visible through the front wave. Terrain and ship hulls remain fully occluded because they were rendered into the depth buffer in earlier stages.
+   - Render rings in back-to-front order: Ring 2 (Far) first, Ring 1 (Mid) second, Ring 0 (Near) third.
+   - Use OceanWaterRenderType.get() when no Iris shaderpack is active (when Iris shaderpack is active, use RenderType.translucent() so Iris intercepts).
+   - Flush water buffer, then flush foam buffer.
+3. Result: foam on wave crests renders brightly on the front surface without premature depth clipping or z-fighting.
 
 Run ./gradlew compileJava --no-daemon and report.
 ```
 
-### M13.3 – Fresnel Suave e Prevenção de Double-Tinting
+### M13.4 – Checklist Manual de Validação M13
 
 ```text
-Task M13.3: Implement grazing angle Fresnel opacity and prevent double-tinting color degradation on overlapping wave crests.
-
-Files to read:
-- src/main/java/com/toin/piratesableseas/client/OceanRenderer.java (vertR0/vertG0/vertB0/vertA0 assignments, renderQuadTop, and computeFoamVertexColor).
-
-Context:
-In nature, ocean water viewed horizontally across wave crests is not 50% see-through cellophane: Fresnel reflection makes water at grazing angles nearly opaque (alpha ~0.85-0.95), preventing waves from looking like hollow blue shells. Meanwhile, looking down vertically into shallow water retains natural transparency (~0.55-0.65). Furthermore, when two waves overlap, multiplying the biome color tint twice makes the background wave artificially dark and saturated blue.
-
-Do:
-1. In OceanRenderer.java vertex sampling loops (Ring 0, Ring 1, Ring 2):
-   - For each vertex at (wx, wz, vertY), evaluate grazing angle / distance from camera:
-     `double horizDist = Math.hypot(wx - camX, wz - camZ);`
-     `double dy = Math.abs(vertY - camY);`
-     `float fresnel = (float) Math.min(1.0, horizDist / (horizDist + dy * 2.0 + 1.0));`
-   - Modulate vertex alpha smoothly:
-     At horizontal grazing view (looking across waves from a boat or shore): alpha scales to ~0.88f - 0.94f.
-     At overhead view (looking straight down into water): alpha stays at natural water transparency (~0.60f).
-     `vertA0[idx] = Mth.lerp(fresnel, 0.60f, 0.92f);`
-2. In renderQuadTop / quad colors:
-   - Ensure RGB color does not over-saturate when viewed at angles: clamp and balance RGB tinting so overlapping waves do not turn pitch dark blue.
-3. Zero allocation: compute using local float/double variables only.
-
-Run ./gradlew compileJava --no-daemon and report.
-```
-
-### M13.4 – Verificação e Checklist Manual M13
-
-```text
-Task M13.4: Write docs/notes/M13_manual_qa.md with a manual test checklist.
+Task M13.4: Write docs/notes/M13_manual_qa.md with manual QA checklist.
 
 Contents of docs/notes/M13_manual_qa.md:
-1. (Wave Transparency): Stand on a ship deck or beach looking horizontally across ocean swells: the wave crest behind is fully rendered with its undulating surface and animated water texture, never a hollow, textureless cutout.
-2. (Foam Continuity): Watch breaking wave crests and foam trails through the translucent body of a foreground wave: foam and storm whitecaps on the background wave remain clearly visible and continue drifting naturally without vanishing.
-3. (Color Parity): Background wave water maintains natural biome water coloring and brightness without turning dark navy or over-saturated blue.
-4. (World Occlusion): Islands, beaches, docks, and Sable ship hulls are properly occluded by waves in front of them and occlude waves behind them without leaking or z-fighting.
-5. (Vertical Transparency): Look straight down into shallow water near the shore: seabed, sand, and kelp are clearly visible with gentle transparency.
-6. (Iris Shaders Compatibility): Toggle Iris shaders on and off: in both states, waves render cleanly without visual artifacts.
-7. (Performance): No FPS drop or garbage collection stutter (zero allocations in render loops).
+1. (Single-Face Mesh Check): Stand on a boat or beach with waves rising above eye level. Verify that you ONLY see the front surface of the wave. The underside face (renderQuadBottom) is NEVER drawn while the camera is in the air.
+2. (No Opacity Stacking): Waves do NOT turn dark, muddy blue or gain excessive stacked opacity. The wave crest has crisp, clean water texture and bright foam.
+3. (Grazing Angle Opacity): Looking horizontally across swells shows solid, vibrant water (alpha ~0.95). Looking straight down into water near your feet retains transparency (alpha ~0.60) showing the seabed and marine life.
+4. (Underwater Transition): Jump underwater: the view smoothly transitions to underwater fog, and now ONLY the underside surface (renderQuadBottom) is rendered looking up at the sky.
+5. (Foam Visibility): Wave crest foam and storm whitecaps remain 100% visible, bright, and continuous, with zero z-fighting or flickering.
+6. (Dock and Ship Occlusion): Solid blocks (docks, ship hulls, terrain) are cleanly occluded by waves in front and occlude waves behind them without artifacts.
+7. (Zero Allocations): FPS remains stable with no garbage collection stutter.
 
 Run ./gradlew compileJava --no-daemon. Report.
-Also, at the end of your response, provide a brief summary and a mini-tutorial (how wave-through-wave transparency was fixed, back-to-front rendering order, and what visual improvements to expect) covering everything added and modified in milestone M13.
+Also, at the end of your response, provide a brief summary and a mini-tutorial (how single-face rendering eliminated mesh double-layering, how grazing opacity works, and how to verify in-game) covering everything added and modified in milestone M13.
 ```
 
 
