@@ -336,9 +336,13 @@ public class OceanRenderer {
         double timeSec = (gameTime + partialTick) / GerstnerOcean.TICKS_PER_SECOND;
         double baseWaterLevel = GerstnerOcean.getRestSurfaceHeight() + 0.015;
 
-        double heightMultiplier = GerstnerOcean.getConfig().heightScale() * GerstnerOcean.getWeatherIntensity();
+        OceanConfig cfg = GerstnerOcean.getConfig();
+        double heightMultiplier = cfg.heightScale() * weather;
         boolean stormActive = StormFoamMath.isStormActive(heightMultiplier, 2.5);
-        double sharpness = GerstnerOcean.getConfig().sharpnessScale();
+        double sharpness = cfg.sharpnessScale();
+        double stormSurgeSpeed = 1.50 + 0.05 * cfg.windSpeed();
+        double stormDriftX = cfg.windDirX() * (timeSec * stormSurgeSpeed);
+        double stormDriftZ = cfg.windDirZ() * (timeSec * stormSurgeSpeed);
 
         // Iris shaderpack water detection
         Object irisBuilder = IrisCompat.findBlockSensitiveBuilder(consumer);
@@ -651,7 +655,7 @@ public class OceanRenderer {
                     vertB0[idx] = vb;
                     vertA0[idx] = WATER_ALPHA;
                 } else {
-                    computeFoamVertexColor(vr, vg, vb, foamVal0[idx], wx, wz, vertY0[idx] - (float) baseWaterLevel, timeSec, colorBuffer);
+                    computeFoamVertexColor(vr, vg, vb, foamVal0[idx], stormFoam0[idx], wx, wz, vertY0[idx] - (float) baseWaterLevel, timeSec, colorBuffer);
                     vertR0[idx] = colorBuffer[0];
                     vertG0[idx] = colorBuffer[1];
                     vertB0[idx] = colorBuffer[2];
@@ -822,6 +826,24 @@ public class OceanRenderer {
                                 .setUv(fu1, fv0)
                                 .setLight(vertLight0[idx10]);
                     }
+
+                    // Storm foam overlay (brilliant whitecaps on sharp peaked crests)
+                    float sf00 = stormFoam0[idx00];
+                    float sf01 = stormFoam0[idx01];
+                    float sf11 = stormFoam0[idx11];
+                    float sf10 = stormFoam0[idx10];
+                    if (foamConsumer != null && (sf00 > 0.02f || sf01 > 0.02f || sf11 > 0.02f || sf10 > 0.02f)) {
+                        float stormYOff = FOAM_Y_OFFSET + 0.015f;
+                        renderStormFoamQuad(
+                                foamConsumer, poseMatrix,
+                                x0, x1, z0, z1,
+                                vertY0[idx00], vertY0[idx01], vertY0[idx11], vertY0[idx10],
+                                vertLight0[idx00], vertLight0[idx01], vertLight0[idx11], vertLight0[idx10],
+                                sf00, sf01, sf11, sf10,
+                                stormYOff, stormDriftX, stormDriftZ,
+                                camX, camY, camZ
+                        );
+                    }
                 }
             }
 
@@ -869,26 +891,32 @@ public class OceanRenderer {
                         float f11 = foamVal1[idx11];
                         float f10 = foamVal1[idx10];
 
-                        if (!texturedFoam && (f00 > 0.020f || f01 > 0.020f || f11 > 0.020f || f10 > 0.020f)) {
+                        float sf00 = stormFoam1[idx00];
+                        float sf01 = stormFoam1[idx01];
+                        float sf11 = stormFoam1[idx11];
+                        float sf10 = stormFoam1[idx10];
+
+                        if (!texturedFoam && (f00 > 0.020f || f01 > 0.020f || f11 > 0.020f || f10 > 0.020f
+                                || sf00 > 0.020f || sf01 > 0.020f || sf11 > 0.020f || sf10 > 0.020f)) {
                             float cr0 = q1r, cg0 = q1g, cb0 = q1b, ca0 = WATER_ALPHA;
                             float cr1 = q1r, cg1 = q1g, cb1 = q1b, ca1 = WATER_ALPHA;
                             float cr2 = q1r, cg2 = q1g, cb2 = q1b, ca2 = WATER_ALPHA;
                             float cr3 = q1r, cg3 = q1g, cb3 = q1b, ca3 = WATER_ALPHA;
 
-                            if (f00 > 0.020f) {
-                                computeFoamVertexColor(q1r, q1g, q1b, f00, x0, z0, vertY1[idx00] - (float) baseWaterLevel, timeSec, colorBuffer);
+                            if (f00 > 0.020f || sf00 > 0.020f) {
+                                computeFoamVertexColor(q1r, q1g, q1b, f00, sf00, x0, z0, vertY1[idx00] - (float) baseWaterLevel, timeSec, colorBuffer);
                                 cr0 = colorBuffer[0]; cg0 = colorBuffer[1]; cb0 = colorBuffer[2]; ca0 = colorBuffer[3];
                             }
-                            if (f01 > 0.020f) {
-                                computeFoamVertexColor(q1r, q1g, q1b, f01, x0, z1, vertY1[idx01] - (float) baseWaterLevel, timeSec, colorBuffer);
+                            if (f01 > 0.020f || sf01 > 0.020f) {
+                                computeFoamVertexColor(q1r, q1g, q1b, f01, sf01, x0, z1, vertY1[idx01] - (float) baseWaterLevel, timeSec, colorBuffer);
                                 cr1 = colorBuffer[0]; cg1 = colorBuffer[1]; cb1 = colorBuffer[2]; ca1 = colorBuffer[3];
                             }
-                            if (f11 > 0.020f) {
-                                computeFoamVertexColor(q1r, q1g, q1b, f11, x1, z1, vertY1[idx11] - (float) baseWaterLevel, timeSec, colorBuffer);
+                            if (f11 > 0.020f || sf11 > 0.020f) {
+                                computeFoamVertexColor(q1r, q1g, q1b, f11, sf11, x1, z1, vertY1[idx11] - (float) baseWaterLevel, timeSec, colorBuffer);
                                 cr2 = colorBuffer[0]; cg2 = colorBuffer[1]; cb2 = colorBuffer[2]; ca2 = colorBuffer[3];
                             }
-                            if (f10 > 0.020f) {
-                                computeFoamVertexColor(q1r, q1g, q1b, f10, x1, z0, vertY1[idx10] - (float) baseWaterLevel, timeSec, colorBuffer);
+                            if (f10 > 0.020f || sf10 > 0.020f) {
+                                computeFoamVertexColor(q1r, q1g, q1b, f10, sf10, x1, z0, vertY1[idx10] - (float) baseWaterLevel, timeSec, colorBuffer);
                                 cr3 = colorBuffer[0]; cg3 = colorBuffer[1]; cb3 = colorBuffer[2]; ca3 = colorBuffer[3];
                             }
 
@@ -933,6 +961,31 @@ public class OceanRenderer {
                                             vertLight1[idx00], vertLight1[idx01], vertLight1[idx11], vertLight1[idx10],
                                             f00 * fFade, f01 * fFade, f11 * fFade, f10 * fFade,
                                             yOffset, camX, camY, camZ
+                                    );
+                                }
+                            }
+                        }
+
+                        // Storm foam overlay (brilliant whitecaps on sharp peaked crests)
+                        if (foamConsumer != null && (sf00 > 0.02f || sf01 > 0.02f || sf11 > 0.02f || sf10 > 0.02f)) {
+                            double cx = (x0 + x1) * 0.5;
+                            double cz = (z0 + z1) * 0.5;
+                            double distToCam = Math.hypot(cx - camX, cz - camZ);
+                            if (distToCam <= foamDist) {
+                                double fade = (distToCam > foamFadeStart)
+                                        ? Math.max(0.0, (foamDist - distToCam) / (foamDist - foamFadeStart))
+                                        : 1.0;
+                                if (fade > 0.001) {
+                                    float fFade = (float) fade;
+                                    float stormYOffset = (float) (0.02 + distToCam * 0.0004 + 0.015);
+                                    renderStormFoamQuad(
+                                            foamConsumer, poseMatrix,
+                                            x0, x1, z0, z1,
+                                            vertY1[idx00], vertY1[idx01], vertY1[idx11], vertY1[idx10],
+                                            vertLight1[idx00], vertLight1[idx01], vertLight1[idx11], vertLight1[idx10],
+                                            sf00 * fFade, sf01 * fFade, sf11 * fFade, sf10 * fFade,
+                                            stormYOffset, stormDriftX, stormDriftZ,
+                                            camX, camY, camZ
                                     );
                                 }
                             }
@@ -1181,6 +1234,43 @@ public class OceanRenderer {
                 .setLight(light10);
     }
 
+    private static void renderStormFoamQuad(
+            VertexConsumer foamConsumer, Matrix4f poseMatrix,
+            double x0, double x1, double z0, double z1,
+            float y00, float y01, float y11, float y10,
+            int light00, int light01, int light11, int light10,
+            float a00, float a01, float a11, float a10,
+            float yOffset, double stormDriftX, double stormDriftZ,
+            double camX, double camY, double camZ
+    ) {
+        float su0 = (float) ((x0 - stormDriftX) * (FOAM_UV_SCALE * 1.5));
+        float su1 = (float) ((x1 - stormDriftX) * (FOAM_UV_SCALE * 1.5));
+        float sv0 = (float) ((z0 - stormDriftZ) * (FOAM_UV_SCALE * 1.5));
+        float sv1 = (float) ((z1 - stormDriftZ) * (FOAM_UV_SCALE * 1.5));
+        float yOff = yOffset - (float) camY;
+        float relX0 = (float) (x0 - camX);
+        float relX1 = (float) (x1 - camX);
+        float relZ0 = (float) (z0 - camZ);
+        float relZ1 = (float) (z1 - camZ);
+
+        foamConsumer.addVertex(poseMatrix, relX0, y00 + yOff, relZ0)
+                .setColor(1.0f, 1.0f, 1.0f, a00)
+                .setUv(su0, sv0)
+                .setLight(light00);
+        foamConsumer.addVertex(poseMatrix, relX0, y01 + yOff, relZ1)
+                .setColor(1.0f, 1.0f, 1.0f, a01)
+                .setUv(su0, sv1)
+                .setLight(light01);
+        foamConsumer.addVertex(poseMatrix, relX1, y11 + yOff, relZ1)
+                .setColor(1.0f, 1.0f, 1.0f, a11)
+                .setUv(su1, sv1)
+                .setLight(light11);
+        foamConsumer.addVertex(poseMatrix, relX1, y10 + yOff, relZ0)
+                .setColor(1.0f, 1.0f, 1.0f, a10)
+                .setUv(su1, sv0)
+                .setLight(light10);
+    }
+
     private static void renderQuadBottom(
             VertexConsumer consumer, Matrix4f poseMatrix, Object irisBuilder, int waterBlockId,
             double x0, double x1, double z0, double z1,
@@ -1239,8 +1329,15 @@ public class OceanRenderer {
             float baseR, float baseG, float baseB, float foamAmount,
             double wx, double wz, float crestHeight, double timeSec, float[] out
     ) {
+        computeFoamVertexColor(baseR, baseG, baseB, foamAmount, 0.0f, wx, wz, crestHeight, timeSec, out);
+    }
+
+    private static void computeFoamVertexColor(
+            float baseR, float baseG, float baseB, float foamAmount, float stormFoamAmount,
+            double wx, double wz, float crestHeight, double timeSec, float[] out
+    ) {
         // Below threshold: 100% natural transparent biome water with zero white film
-        if (foamAmount <= 0.020f) {
+        if (foamAmount <= 0.020f && stormFoamAmount <= 0.05f) {
             out[0] = baseR;
             out[1] = baseG;
             out[2] = baseB;
@@ -1248,71 +1345,89 @@ public class OceanRenderer {
             return;
         }
 
-        OceanConfig cfg = GerstnerOcean.getConfig();
-        FoamSettings fs = FoamSettings.get();
+        if (foamAmount <= 0.020f) {
+            out[0] = baseR;
+            out[1] = baseG;
+            out[2] = baseB;
+            out[3] = WATER_ALPHA;
+        } else {
+            OceanConfig cfg = GerstnerOcean.getConfig();
+            FoamSettings fs = FoamSettings.get();
 
-        // 1. Foam travel / drift along wave propagation direction
-        double waveDirX = cfg.windDirX();
-        double waveDirZ = cfg.windDirZ();
-        double perpX = -waveDirZ;
-        double perpZ = waveDirX;
-        double waveTravelSpeed = (0.50 + 0.03 * cfg.windSpeed()) * fs.drift();
-        double driftX = waveDirX * (timeSec * waveTravelSpeed);
-        double driftZ = waveDirZ * (timeSec * waveTravelSpeed);
-        double advectedX = wx - driftX;
-        double advectedZ = wz - driftZ;
+            // 1. Foam travel / drift along wave propagation direction
+            double waveDirX = cfg.windDirX();
+            double waveDirZ = cfg.windDirZ();
+            double perpX = -waveDirZ;
+            double perpZ = waveDirX;
+            double waveTravelSpeed = (0.50 + 0.03 * cfg.windSpeed()) * fs.drift();
+            double driftX = waveDirX * (timeSec * waveTravelSpeed);
+            double driftZ = waveDirZ * (timeSec * waveTravelSpeed);
+            double advectedX = wx - driftX;
+            double advectedZ = wz - driftZ;
 
-        // 2. Anisotropic stretch along wave surge (wind streaks)
-        double par = advectedX * waveDirX + advectedZ * waveDirZ;
-        double perp = advectedX * perpX + advectedZ * perpZ;
-        double stretchRatio = 1.0 + 0.40 * Mth.clamp((float) fs.stretch(), 0.0f, 3.0f);
-        double stretchedX = (par / stretchRatio) * waveDirX + (perp * stretchRatio) * perpX;
-        double stretchedZ = (par / stretchRatio) * waveDirZ + (perp * stretchRatio) * perpZ;
+            // 2. Anisotropic stretch along wave surge (wind streaks)
+            double par = advectedX * waveDirX + advectedZ * waveDirZ;
+            double perp = advectedX * perpX + advectedZ * perpZ;
+            double stretchRatio = 1.0 + 0.40 * Mth.clamp((float) fs.stretch(), 0.0f, 3.0f);
+            double stretchedX = (par / stretchRatio) * waveDirX + (perp * stretchRatio) * perpX;
+            double stretchedZ = (par / stretchRatio) * waveDirZ + (perp * stretchRatio) * perpZ;
 
-        // 3. Wave harmonic orbital distortion ripples and curls foam shape
-        double wavePhase = (wx * waveDirX + wz * waveDirZ) * 0.22 - timeSec * 1.1;
-        double distortX = waveDirX * (Math.sin(wavePhase) * 0.40 * fs.stretch()) + perpX * (Math.cos(wavePhase * 0.8) * 0.25 * fs.stretch());
-        double distortZ = waveDirZ * (Math.sin(wavePhase) * 0.40 * fs.stretch()) + perpZ * (Math.cos(wavePhase * 0.8) * 0.25 * fs.stretch());
-        double posX = stretchedX + distortX;
-        double posZ = stretchedZ + distortZ;
+            // 3. Wave harmonic orbital distortion ripples and curls foam shape
+            double wavePhase = (wx * waveDirX + wz * waveDirZ) * 0.22 - timeSec * 1.1;
+            double distortX = waveDirX * (Math.sin(wavePhase) * 0.40 * fs.stretch()) + perpX * (Math.cos(wavePhase * 0.8) * 0.25 * fs.stretch());
+            double distortZ = waveDirZ * (Math.sin(wavePhase) * 0.40 * fs.stretch()) + perpZ * (Math.cos(wavePhase * 0.8) * 0.25 * fs.stretch());
+            double posX = stretchedX + distortX;
+            double posZ = stretchedZ + distortZ;
 
-        // 4. Height-dependent shape modulation: thick on crests, thinning to lace in troughs
-        float crestFactor = Mth.clamp((crestHeight + 0.15f) * (float) fs.heightGain() * 0.85f, -0.6f, 2.0f);
-        float heightMaskMod = Mth.clamp(0.80f + 0.50f * crestFactor, 0.20f, 2.20f);
+            // 4. Height-dependent shape modulation: thick on crests, thinning to lace in troughs
+            float crestFactor = Mth.clamp((crestHeight + 0.15f) * (float) fs.heightGain() * 0.85f, -0.6f, 2.0f);
+            float heightMaskMod = Mth.clamp(0.80f + 0.50f * crestFactor, 0.20f, 2.20f);
 
-        // Smooth cubic S-curve response modulated by height
-        float tFoam = Mth.clamp((foamAmount * heightMaskMod - 0.020f) / (0.65f - 0.020f), 0.0f, 1.0f);
-        float smoothFoam = tFoam * tFoam * (3.0f - 2.0f * tFoam);
+            // Smooth cubic S-curve response modulated by height
+            float tFoam = Mth.clamp((foamAmount * heightMaskMod - 0.020f) / (0.65f - 0.020f), 0.0f, 1.0f);
+            float smoothFoam = tFoam * tFoam * (3.0f - 2.0f * tFoam);
 
-        // 5. Cellular bubble froth with dynamic coordinates
-        double bu1 = posX * 2.2 + timeSec * 0.05 * fs.mixing();
-        double bv1 = posZ * 2.2 + timeSec * 0.04 * fs.mixing();
-        double bu2 = posX * 4.4 - timeSec * 0.03 * fs.mixing();
-        double bv2 = posZ * 4.4 - timeSec * 0.05 * fs.mixing();
+            // 5. Cellular bubble froth with dynamic coordinates
+            double bu1 = posX * 2.2 + timeSec * 0.05 * fs.mixing();
+            double bv1 = posZ * 2.2 + timeSec * 0.04 * fs.mixing();
+            double bu2 = posX * 4.4 - timeSec * 0.03 * fs.mixing();
+            double bv2 = posZ * 4.4 - timeSec * 0.05 * fs.mixing();
 
-        double c1 = Math.sin(bu1) * Math.cos(bv1);
-        double c2 = Math.cos(bu2) * Math.sin(bv2);
-        double bubbleDist = Math.sqrt(c1 * c1 + c2 * c2) * 1.35;
-        double bubbleCells = Math.max(0.0, 1.0 - Math.min(1.0, bubbleDist));
-        double bubbleFroth = Math.pow(bubbleCells, 1.8);
+            double c1 = Math.sin(bu1) * Math.cos(bv1);
+            double c2 = Math.cos(bu2) * Math.sin(bv2);
+            double bubbleDist = Math.sqrt(c1 * c1 + c2 * c2) * 1.35;
+            double bubbleCells = Math.max(0.0, 1.0 - Math.min(1.0, bubbleDist));
+            double bubbleFroth = Math.pow(bubbleCells, 1.8);
 
-        // 6. Macro clumping envelope with sheared flow for turbulent mixing
-        double uMacro = advectedX * 0.15 + timeSec * 0.02 * fs.drift();
-        double vMacro = advectedZ * 0.15 + timeSec * 0.015 * fs.drift();
-        double macroClump = Math.sin(uMacro * 3.14159 + Math.cos(vMacro * 3.14159)) * 0.35 + 0.65;
+            // 6. Macro clumping envelope with sheared flow for turbulent mixing
+            double uMacro = advectedX * 0.15 + timeSec * 0.02 * fs.drift();
+            double vMacro = advectedZ * 0.15 + timeSec * 0.015 * fs.drift();
+            double macroClump = Math.sin(uMacro * 3.14159 + Math.cos(vMacro * 3.14159)) * 0.35 + 0.65;
 
-        // Composite froth factor
-        float frothPattern = (float) (0.25 + 0.75 * (bubbleFroth * 0.75 + macroClump * 0.25));
-        float finalFoam = Mth.clamp(smoothFoam * frothPattern, 0.0f, 1.0f);
+            // Composite froth factor
+            float frothPattern = (float) (0.25 + 0.75 * (bubbleFroth * 0.75 + macroClump * 0.25));
+            float finalFoam = Mth.clamp(smoothFoam * frothPattern, 0.0f, 1.0f);
 
-        // Aerated bubble white with sparkling highlight on thick froth
-        float foamR = Mth.lerp(finalFoam, 0.94f, 1.0f);
-        float foamG = Mth.lerp(finalFoam, 0.97f, 1.0f);
-        float foamB = 1.0f;
+            // Aerated bubble white with sparkling highlight on thick froth
+            float foamR = Mth.lerp(finalFoam, 0.94f, 1.0f);
+            float foamG = Mth.lerp(finalFoam, 0.97f, 1.0f);
+            float foamB = 1.0f;
 
-        out[0] = Mth.lerp(finalFoam * 0.88f, baseR, foamR);
-        out[1] = Mth.lerp(finalFoam * 0.88f, baseG, foamG);
-        out[2] = Mth.lerp(finalFoam * 0.88f, baseB, foamB);
-        out[3] = 1.0f;
+            out[0] = Mth.lerp(finalFoam * 0.88f, baseR, foamR);
+            out[1] = Mth.lerp(finalFoam * 0.88f, baseG, foamG);
+            out[2] = Mth.lerp(finalFoam * 0.88f, baseB, foamB);
+            out[3] = 1.0f;
+        }
+
+        // When stormFoamAmount > 0.05f:
+        // Blend the water color strongly toward pure bright white (1.0f, 1.0f, 1.0f)
+        // with weight clamp(stormFoamAmount * 1.4f, 0.0f, 0.95f), overriding dark biome water on violent crests.
+        if (stormFoamAmount > 0.05f) {
+            float stormWeight = Mth.clamp(stormFoamAmount * 1.4f, 0.0f, 0.95f);
+            out[0] = Mth.lerp(stormWeight, out[0], 1.0f);
+            out[1] = Mth.lerp(stormWeight, out[1], 1.0f);
+            out[2] = Mth.lerp(stormWeight, out[2], 1.0f);
+            out[3] = 1.0f;
+        }
     }
 }
