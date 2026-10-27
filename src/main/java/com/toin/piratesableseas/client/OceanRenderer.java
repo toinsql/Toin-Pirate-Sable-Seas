@@ -350,21 +350,16 @@ public class OceanRenderer {
 
                     float rawMid = GerstnerOcean.getWaveHeightFast(wx, wz, gameTime, partialTick, midOctaves);
                     double swellMid = GerstnerOcean.smoothSwell(rawMid - seaLevel, weather);
-                    double swell;
+                    float midY = (float) (baseWaterLevel + swellMid * factor);
 
-                    // Smooth octave blend towards Ring 2 in outer 16m zone
-                    double cDist = Math.max(Math.abs(wx - snapX), Math.abs(wz - snapZ));
-                    if (r2 > radius1 && cDist > blendStart1) {
-                        double u = Math.min(1.0, (cDist - blendStart1) / blendWidth1);
-                        double blend = u * u * (3.0 - 2.0 * u);
-                        float rawFar = GerstnerOcean.getWaveHeightFast(wx, wz, gameTime, partialTick, farOctaves);
-                        double swellFar = GerstnerOcean.smoothSwell(rawFar - seaLevel, weather);
-                        swell = (1.0 - blend) * swellMid + blend * swellFar;
+                    // Morph Ring 1 vertices in outer transition band directly to connect to Ring 2 faces
+                    if (r2 > radius1) {
+                        double cDist = Math.max(Math.abs(wx - snapX), Math.abs(wz - snapZ));
+                        float faceY2 = OceanMeshMath.sampleFaceHeight(vertY2, wx, wz, minX2, minZ2, step2, steps2, count2);
+                        vertY1[idx] = OceanMeshMath.morphToFace(midY, faceY2, cDist, blendStart1, blendWidth1);
                     } else {
-                        swell = swellMid;
+                        vertY1[idx] = midY;
                     }
-
-                    vertY1[idx] = (float) (baseWaterLevel + swell * factor);
 
                     vertLight1[idx] = sampleWaterLight(level, wx, wz, vertY1[idx], (int) seaLevel);
                 }
@@ -452,7 +447,7 @@ public class OceanRenderer {
         int minX0 = snapX - radius0;
         int minZ0 = snapZ - radius0;
 
-        double blendWidth0 = Math.min(12.0, radius0 * 0.5);
+        double blendWidth0 = Math.min(16.0, Math.max(4.0, (radius0 / 8) * 4.0));
         double blendStart0 = radius0 - blendWidth0;
 
         for (int i = 0; i <= steps0; i++) {
@@ -494,21 +489,16 @@ public class OceanRenderer {
                 foamVal0[idx] = FOAM_FIELD.getFoam(wx, wz) * factor;
                 GerstnerOcean.WaveSample sample = GerstnerOcean.sampleWave(wx, wz, gameTime, partialTick);
                 double swellFull = GerstnerOcean.smoothSwell(sample.displacedY() - seaLevel, weather);
-                double swell;
+                float fineY = (float) (baseWaterLevel + swellFull * factor);
 
-                // Smooth blend towards Ring 1 near the boundary to eliminate wave desync
-                double cDist = Math.max(Math.abs(wx - snapX), Math.abs(wz - snapZ));
-                if (r2 > radius0 && cDist > blendStart0) {
-                    double u = Math.min(1.0, (cDist - blendStart0) / blendWidth0);
-                    double blend = u * u * (3.0 - 2.0 * u);
-                    float rawMid = GerstnerOcean.getWaveHeightFast(wx, wz, gameTime, partialTick, midOctaves);
-                    double swellMid = GerstnerOcean.smoothSwell(rawMid - seaLevel, weather);
-                    swell = (1.0 - blend) * swellFull + blend * swellMid;
+                // Morph Ring 0 vertices in border/transition zone directly to connect to Ring 1 faces
+                if (r2 > radius0) {
+                    double cDist = Math.max(Math.abs(wx - snapX), Math.abs(wz - snapZ));
+                    float faceY1 = OceanMeshMath.sampleFaceHeight(vertY1, wx, wz, minX1, minZ1, STEP_1, steps1, count1);
+                    vertY0[idx] = OceanMeshMath.morphToFace(fineY, faceY1, cDist, blendStart0, blendWidth0);
                 } else {
-                    swell = swellFull;
+                    vertY0[idx] = fineY;
                 }
-
-                vertY0[idx] = (float) (baseWaterLevel + swell * factor);
 
                 vertLight0[idx] = sampleWaterLight(level, wx, wz, vertY0[idx], (int) seaLevel);
 
