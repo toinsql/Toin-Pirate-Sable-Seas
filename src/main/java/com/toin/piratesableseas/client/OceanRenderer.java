@@ -21,6 +21,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.joml.Matrix4f;
@@ -260,6 +261,12 @@ public class OceanRenderer {
         float partialTick = mc.getTimer().getGameTimeDeltaPartialTick(false);
         GerstnerOcean.setCurrentPartialTick(partialTick);
         long gameTime = level.getGameTime();
+
+        boolean isCameraUnderwater = (camera.getFluidInCamera() == FogType.WATER);
+        if (!isCameraUnderwater) {
+            float waveYAtCam = GerstnerOcean.getVisualSurfaceHeight((float) camPos.x, (float) camPos.z, gameTime, partialTick);
+            isCameraUnderwater = (camPos.y < waveYAtCam - 0.05);
+        }
 
         // Update foam field accumulation, exponential decay, and active turbulence bubble particles
         double dt = (lastGameTime < 0) ? 0.05 : ((gameTime - lastGameTime) * 0.05 + (partialTick - lastPartialTick) * 0.05);
@@ -798,7 +805,7 @@ public class OceanRenderer {
             /* =================================================================
              * PASS 4: Render Ring 2 (Far LOD, radius1..r2) Quads
              * ================================================================= */
-            if (r2 > radius1) {
+            if (r2 > radius1 && !isCameraUnderwater) {
                 int r1MinX = minX1;
                 int r1MaxX = minX1 + radius1 * 2;
                 int r1MinZ = minZ1;
@@ -917,7 +924,7 @@ public class OceanRenderer {
             /* =================================================================
              * PASS 5: Render Ring 1 (Mid LOD, radius0..radius1) Quads
              * ================================================================= */
-            if (r2 > radius0) {
+            if (r2 > radius0 && !isCameraUnderwater) {
                 int r0MinX = minX0;
                 int r0MaxX = minX0 + radius0 * 2;
                 int r0MinZ = minZ0;
@@ -1091,23 +1098,22 @@ public class OceanRenderer {
                         continue;
                     }
 
-                    // Top Face
-                    renderQuadTop(
-                            consumer, poseMatrix, irisBuilder, waterBlockId,
-                            x0, x1, z0, z1,
-                            vertY0[idx00], vertY0[idx01], vertY0[idx11], vertY0[idx10],
-                            vertLight0[idx00], vertLight0[idx01], vertLight0[idx11], vertLight0[idx10],
-                            vertR0[idx00], vertG0[idx00], vertB0[idx00], vertA0[idx00],
-                            vertR0[idx01], vertG0[idx01], vertB0[idx01], vertA0[idx01],
-                            vertR0[idx11], vertG0[idx11], vertB0[idx11], vertA0[idx11],
-                            vertR0[idx10], vertG0[idx10], vertB0[idx10], vertA0[idx10],
-                            u0, u1, v0, v1, camX, camY, camZ
-                    );
-
-                    // Bottom Face: only render when player camera is underwater beneath the quad surface
-                    float maxQuadY0 = Math.max(Math.max(vertY0[idx00], vertY0[idx01]), Math.max(vertY0[idx11], vertY0[idx10]));
-                    if (camY < maxQuadY0 + 0.25) {
+                    if (isCameraUnderwater) {
+                        // Bottom Face: underside view looking up at the sky/surface from inside the water
                         renderQuadBottom(
+                                consumer, poseMatrix, irisBuilder, waterBlockId,
+                                x0, x1, z0, z1,
+                                vertY0[idx00], vertY0[idx01], vertY0[idx11], vertY0[idx10],
+                                vertLight0[idx00], vertLight0[idx01], vertLight0[idx11], vertLight0[idx10],
+                                vertR0[idx00], vertG0[idx00], vertB0[idx00], vertA0[idx00],
+                                vertR0[idx01], vertG0[idx01], vertB0[idx01], vertA0[idx01],
+                                vertR0[idx11], vertG0[idx11], vertB0[idx11], vertA0[idx11],
+                                vertR0[idx10], vertG0[idx10], vertB0[idx10], vertA0[idx10],
+                                u0, u1, v0, v1, camX, camY, camZ
+                        );
+                    } else {
+                        // Top Face: visible only when player camera is above water
+                        renderQuadTop(
                                 consumer, poseMatrix, irisBuilder, waterBlockId,
                                 x0, x1, z0, z1,
                                 vertY0[idx00], vertY0[idx01], vertY0[idx11], vertY0[idx10],
@@ -1120,8 +1126,8 @@ public class OceanRenderer {
                         );
                     }
 
-                    // Textured foam overlay
-                    if (foamConsumer != null
+                    // Textured foam overlay (only when looking from above water)
+                    if (!isCameraUnderwater && foamConsumer != null
                             && (foamVal0[idx00] > 0.01f || foamVal0[idx01] > 0.01f
                             || foamVal0[idx10] > 0.01f || foamVal0[idx11] > 0.01f)) {
                         float fu0 = (float) (x0 * FOAM_UV_SCALE);
@@ -1157,7 +1163,7 @@ public class OceanRenderer {
                     float sf01 = stormFoam0[idx01];
                     float sf11 = stormFoam0[idx11];
                     float sf10 = stormFoam0[idx10];
-                    if (foamConsumer != null && (sf00 > 0.02f || sf01 > 0.02f || sf11 > 0.02f || sf10 > 0.02f)) {
+                    if (!isCameraUnderwater && foamConsumer != null && (sf00 > 0.02f || sf01 > 0.02f || sf11 > 0.02f || sf10 > 0.02f)) {
                         float stormYOff = FOAM_Y_OFFSET + 0.015f;
                         renderStormFoamQuad(
                                 foamConsumer, poseMatrix,
