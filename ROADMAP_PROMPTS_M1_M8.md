@@ -1016,10 +1016,11 @@ Also, at the end of your response, provide a brief summary and a mini-tutorial (
   - 2 direções opostas (Norte + Sul ou Leste + Oeste): canal/estreito (50% redução = fator 0.50).
   - 3 direções com terra: baía protegida (75% redução = fator 0.25).
   - 4 direções com terra: lago fechado (95% redução = fator 0.05, configurável entre 90% e 100%, água praticamente lisa sem movimento).
-- **Paridade e Desempenho:**
-  - Aplica-se à amplitude da onda no `OceanEnvironment.getWaveFactor` (multiplicando pelo fator fino de praia do M1). A água de descanso e o bloco em si não são alterados.
-  - Interpolação gradual contínua entre chunks vizinhos para evitar qualquer degrau visual.
-  - Cache regional por chunk recalculado em intervalo longo ou quando blocos próximos mudam, nunca a cada tick, preservando FPS e TPS.
+- **Arquitetura Server-Side + Network Sync (Funciona com qualquer Render Distance):**
+  - O raycast de 500m é computado **no servidor** (ServerLevel / chunk cache) sem travar a thread.
+  - O servidor envia os fatores calculados para o cliente através do payload leve `LakeEnclosureSyncPayload` (1 byte por chunk).
+  - O cliente **NÃO** roda raycast pesado a 500m (preservando FPS); ele apenas consulta o cache sincronizado recebido do servidor e faz interpolação bilinear contínua.
+  - Isso garante **paridade visual/física total** mesmo que o jogador jogue com 6 ou 8 chunks de render distance!
 
 ### M12.1 – Helper puro de cálculo de confinamento e cluster de terra + testes
 
@@ -1037,6 +1038,9 @@ Create src/main/java/com/toin/piratesableseas/ocean/EnclosureMath.java:
      count == 3 -> 0.75f (enclosed bay)
      count == 4 -> Math.clamp(maxReduction, 0.90f, 1.00f) (enclosed lake)
  - `public static float amplitudeMultiplier(float reduction)`: returns Math.clamp(1.0f - reduction, 0.0f, 1.0f).
+ - Byte quantization for network sync:
+   `public static byte factorToByte(float factor)` -> (byte) Math.clamp((int)(factor * 255.0f), 0, 255).
+   `public static float byteToFactor(byte b)` -> (b & 0xFF) / 255.0f.
  - `public static float interpolateBilinear(float c00, float c10, float c01, float c11, float tx, float tz)`:
    Standard bilinear interpolation across normalized coordinates [0, 1] x [0, 1].
  - `@FunctionalInterface public interface SolidGridQuery { boolean isSolid(int x, int z); }`
@@ -1047,30 +1051,31 @@ Create src/main/java/com/toin/piratesableseas/ocean/EnclosureMath.java:
 Create src/test/java/com/toin/piratesableseas/ocean/EnclosureMathTest.java (JUnit 5):
  - Direction combinations: 0 directions returns 0.0f; 1 returns 0.10f; N+E returns 0.20f; N+S returns 0.50f; E+W returns 0.50f; 3 directions returns 0.75f; 4 directions returns 0.95f.
  - Multiplier check: 0.95f reduction yields 0.05f amplitude multiplier.
+ - Network byte round-trip: factorToByte and byteToFactor roundtrip within 0.005 for values in [0, 1].
  - Cluster checker: a single 1x1 block returns false (< 9); a 2x2 platform (4 blocks) returns false; a 3x3 platform (9 blocks) returns true; a line of 9 blocks returns true; empty space returns false.
  - Bilinear interpolation: tx=0, tz=0 returns c00; tx=1, tz=1 returns c11; tx=0.5, tz=0.5 returns average of 4 corners.
 Run ./gradlew test --no-daemon. Report.
 ```
 
-### M12.2 – Raycaster de 4 direções e detector de terra
+### M12.2 – Raycaster de 4 direções e detector de terra no servidor
 
 ```text
-Task M12.2: Create WaterEnclosureDetector for 4-direction land raycasting.
+Task M12.2: Create WaterEnclosureDetector for server-side 4-direction land raycasting.
 
-Read: src/main/java/com/toin/piratesableseas/ocean/EnclosureMath.java (M12.1) and src/main/java/com/toin/piratesableseas/ocean/OceanEnvironment.java (how seaLevel, getLevel, and isLoaded are handled).
+Read: src/main/java/com/toin/piratesableseas/ocean/EnclosureMath.java (M12.1) and src/main/java/com/toin/piratesableseas/ocean/OceanEnvironment.java.
 Create src/main/java/com/toin/piratesableseas/ocean/WaterEnclosureDetector.java:
- - Public static class performing cardinal raycasts at sea level up to 500 blocks.
+ - Public static class performing cardinal raycasts at sea level up to 500 blocks on ServerLevel.
  - `public static final int MAX_RAY_DISTANCE = 500;`
  - `public static final int WATER_STEP = 16;` // coarse step across open water for high performance
  - `public static final int MIN_CLUSTER_SIZE = 9;`
  - `public record EnclosureResult(boolean north, boolean south, boolean east, boolean west, float reduction, float amplitude)` {}
- - `public static EnclosureResult evaluateChunkEnclosure(BlockGetter level, int chunkX, int chunkZ, float maxReduction)`:
+ - `public static EnclosureResult evaluateChunkEnclosure(ServerLevel level, int chunkX, int chunkZ, float maxReduction)`:
    1. Origin world coordinates = chunk center: cx = (chunkX << 4) + 8, cz = (chunkZ << 4) + 8, seaY = (int) Math.round(GerstnerOcean.getSeaLevel()) - 1.
    2. For each of the 4 cardinal directions:
       Vector dirs: North (0, -1), South (0, 1), East (1, 0), West (-1, 0).
       March along direction up to MAX_RAY_DISTANCE:
       - First step in chunks/16-block intervals (`WATER_STEP`) while blocks are loaded water.
-      - If an unloaded chunk is reached: stop ray and treat direction as NOT hitting solid land (protects against forcing chunk generation/lag).
+      - Check if the target coordinate is in a loaded chunk via `level.hasChunk(targetX >> 4, targetZ >> 4)`. If not loaded, stop ray safely to avoid triggering synchronous disk generation lag.
       - When a non-water block is detected: back up by WATER_STEP and march in 1-block steps to find the exact first solid block at sea level.
       - Check if the hit block is motion-blocking and non-fluid (`state.blocksMotion() && !state.getFluidState().is(FluidTags.WATER)`).
       - If solid: run BFS cluster check using EnclosureMath.hasConnectedCluster (check 4-neighbors at sea level, verifying at least MIN_CLUSTER_SIZE=9 connected solid blocks resting on ground). If cluster >= 9, mark this direction as TRUE (land hit) and break ray.
@@ -1081,29 +1086,33 @@ Create src/main/java/com/toin/piratesableseas/ocean/WaterEnclosureDetector.java:
 Run ./gradlew compileJava --no-daemon. Report.
 ```
 
-### M12.3 – Cache regional por chunk e integração no OceanEnvironment
+### M12.3 – Sincronização de rede (Server -> Client) e integração no OceanEnvironment
 
 ```text
-Task M12.3: Integrate water enclosure dampening into OceanEnvironment with chunk-level caching and bilinear blending.
+Task M12.3: Create LakeEnclosureSyncPayload, server-to-client sync, and integrate with OceanEnvironment.
 
-Read: src/main/java/com/toin/piratesableseas/ocean/OceanEnvironment.java (CHUNK_CACHE, getWaveFactor, computeChunkFactors), ocean/EnclosureMath.java, ocean/WaterEnclosureDetector.java.
+Read: src/main/java/com/toin/piratesableseas/network/OceanConfigSyncPayload.java (codec structure), SableSeasMod.java (registerPayloads, onPlayerLoggedIn), and ocean/OceanEnvironment.java.
 Do:
-1. In OceanEnvironment, add a regional cache for enclosure results:
-   `private static final Long2ObjectLinkedOpenHashMap<Float> ENCLOSURE_CHUNK_CACHE = new Long2ObjectLinkedOpenHashMap<>(1024);`
-   and a volatile field `private static volatile float maxLakeReduction = EnclosureMath.DEFAULT_MAX_REDUCTION;` with public getter/setter (clamping 0.90f..1.00f and clearing enclosure cache).
-2. Add helper `public static float getChunkEnclosureAmplitude(BlockGetter level, int chunkX, int chunkZ)`:
-   Key = (((long) chunkX) << 32) ^ (chunkZ & 0xFFFFFFFFL);
-   Cached lookup under synchronized lock. If absent, compute via WaterEnclosureDetector.evaluateChunkEnclosure(level, chunkX, chunkZ, maxLakeReduction).amplitude(), store in cache with LRU eviction (max 1024 chunks).
-3. Add `public static float getMacroEnclosureFactor(BlockGetter level, double x, double z)`:
-   Sample the 4 nearest chunk centers surrounding (x, z) using getChunkEnclosureAmplitude, and interpolate bilinearly across the chunk grid with EnclosureMath.interpolateBilinear. This provides seamless, continuous transitions between open ocean, bays, and lakes without visual chunk seams.
-4. Integrate with wave factor:
-   In `OceanEnvironment.getWaveFactor(BlockGetter level, double x, double z)`:
-   After computing/looking up the shoreline factor (from M1), multiply by the macro enclosure factor:
-     float shoreline = ...; // existing factor in [0, 1]
-     float macro = getMacroEnclosureFactor(level, x, z);
-     return shoreline * macro;
-   (When macro <= 0.05f in a 4-direction closed lake, wave height drops to ~0, leaving flat resting water).
-5. Ensure clearCache() also clears ENCLOSURE_CHUNK_CACHE.
+1. Create network/LakeEnclosureSyncPayload.java implements CustomPacketPayload:
+   - Fields: `long[] chunkKeys`, `byte[] amplitudes` (1 byte per chunk using EnclosureMath.factorToByte).
+   - STREAM_CODEC with ByteBufCodecs.
+   - On client handle (enqueueWork): stores entries into a client-side `Long2FloatOpenHashMap CLIENT_LAKE_CACHE` in OceanEnvironment.
+2. Register LakeEnclosureSyncPayload in SableSeasMod.registerPayloads (playToClient).
+3. Server side:
+   - In OceanEnvironment, add server cache `Long2FloatOpenHashMap SERVER_LAKE_CACHE` (thread-safe with CACHE_LOCK).
+   - In SableSeasMod, listen to `net.neoforged.neoforge.event.level.ChunkWatchEvent.Watch`: when a player watches a chunk, if the chunk's enclosure is cached or computed via WaterEnclosureDetector, send a LakeEnclosureSyncPayload for that chunk (and immediate neighbors) to the player.
+   - On player logged in (onPlayerLoggedIn), send the initial batch for chunks surrounding the spawn/player position.
+4. Integrate with `OceanEnvironment.getWaveFactor(BlockGetter level, double x, double z)`:
+   - Calculate macro enclosure factor via bilinear interpolation:
+     Sample the 4 nearest chunk centers surrounding (x, z):
+     On client side: look up in `CLIENT_LAKE_CACHE` (default 1.0f if not yet received).
+     On server side: look up in `SERVER_LAKE_CACHE` (or evaluate via WaterEnclosureDetector).
+     Interpolate between the 4 chunk amplitudes with EnclosureMath.interpolateBilinear.
+   - Multiply macro factor by shoreline factor:
+     `float shore = ...; // existing factor in [0, 1]`
+     `return shore * macroFactor;`
+     (In a 4-direction closed lake, macroFactor = 0.05f, dropping waves to ~0 leaving resting vanilla water).
+5. Ensure clearCache() resets both server and client lake caches.
 Run ./gradlew compileJava test --no-daemon. Report.
 ```
 
@@ -1117,7 +1126,7 @@ Do:
 1. In WaveCommands: add sub-commands under /sableseas (permission level 2):
    - `/sableseas lake maxreduction <double>`: sets OceanEnvironment.setMaxLakeReduction (0.90 to 1.00), broadcasts to clients, prints new value.
    - `/sableseas lake status`: evaluates WaterEnclosureDetector at player's current position and prints: number of directions with land (0-4), which cardinal directions hit land, detected reduction percentage, and final wave amplitude multiplier.
-   - `/sableseas lake clear`: clears the enclosure chunk cache to force re-evaluation.
+   - `/sableseas lake clear`: clears the enclosure chunk cache on server and triggers a resync to clients.
 2. Write docs/notes/M12_manual_qa.md (no code) with this checklist:
    - (1) Open Ocean: standing in the middle of a vast ocean, `/sableseas lake status` reports 0 directions, 0% reduction (full waves).
    - (2) Open Coastline: standing near an open ocean coast, status reports 1 direction (land), 10% reduction.
@@ -1126,7 +1135,8 @@ Do:
    - (5) Enclosed Bay: deep bay flanked on 3 sides, status reports 75% reduction.
    - (6) Enclosed Lake: standing in an inland lake enclosed on all 4 sides within 500m, status reports 95% reduction (virtually flat water).
    - (7) Small Island Filter: a small 2x2 rock or single pillar in the ocean does NOT trigger land detection (ignored because < 9 connected blocks).
-   - (8) Smooth Transitions: sailing from open ocean into a bay and then into an inland lake shows smooth, continuous wave height reduction without jarring steps at chunk boundaries.
+   - (8) Low Render Distance Parity: set render distance to 8 chunks; inland lakes still remain flat and ocean waves remain full, matching physics and visuals with zero desync.
+   - (9) Smooth Transitions: sailing from open ocean into a bay and then into an inland lake shows smooth, continuous wave height reduction without jarring steps at chunk boundaries.
 Run ./gradlew compileJava --no-daemon. Report.
 Also, at the end of your response, provide a brief summary and a mini-tutorial (commands, explanation of the 0 to 4 direction classification, and how to verify lake vs open ocean wave damping) covering everything added and modified in milestone M12.
 ```
