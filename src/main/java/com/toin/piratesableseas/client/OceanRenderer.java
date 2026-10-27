@@ -744,112 +744,127 @@ public class OceanRenderer {
         boolean prevFaceNormalOverwrite = IrisCompat.disableFaceNormalOverwrite();
 
         try {
+            boolean invI = camX > snapX;
+            boolean invJ = camZ > snapZ;
+
             /* =================================================================
-             * PASS 4: Render Ring 0 (Near LOD) Quads
+             * PASS 4: Render Ring 2 (Far LOD, radius1..r2) Quads
              * ================================================================= */
-            for (int i = 0; i < steps0; i++) {
-                double x0 = minX0 + i * STEP_0;
-                double x1 = x0 + STEP_0;
+            if (r2 > radius1) {
+                int r1MinX = minX1;
+                int r1MaxX = minX1 + radius1 * 2;
+                int r1MinZ = minZ1;
+                int r1MaxZ = minZ1 + radius1 * 2;
 
-                for (int j = 0; j < steps0; j++) {
-                    int idx00 = i * count0 + j;
-                    int idx01 = i * count0 + (j + 1);
-                    int idx10 = (i + 1) * count0 + j;
-                    int idx11 = (i + 1) * count0 + (j + 1);
+                for (int i = 0; i < steps2; i++) {
+                    double x0 = minX2 + i * step2;
+                    double x1 = x0 + step2;
 
-                    double z0 = minZ0 + j * STEP_0;
-                    double z1 = z0 + STEP_0;
+                    for (int j = 0; j < steps2; j++) {
+                        double z0 = minZ2 + j * step2;
+                        double z1 = z0 + step2;
 
-                    if (!isWaterCol0[idx00] && !isWaterCol0[idx10] && !isWaterCol0[idx11] && !isWaterCol0[idx01]) {
-                        continue;
-                    }
-                    if (OceanEnvironment.getWaveFactor(level, x0 + 0.5, z0 + 0.5) <= 0.0f) {
-                        continue;
-                    }
+                        // Skip quads falling entirely inside Ring 1
+                        if (x0 >= r1MinX && x1 <= r1MaxX && z0 >= r1MinZ && z1 <= r1MaxZ) {
+                            continue;
+                        }
 
-                    // Top Face
-                    renderQuadTop(
-                            consumer, poseMatrix, irisBuilder, waterBlockId,
-                            x0, x1, z0, z1,
-                            vertY0[idx00], vertY0[idx01], vertY0[idx11], vertY0[idx10],
-                            vertLight0[idx00], vertLight0[idx01], vertLight0[idx11], vertLight0[idx10],
-                            vertR0[idx00], vertG0[idx00], vertB0[idx00], vertA0[idx00],
-                            vertR0[idx01], vertG0[idx01], vertB0[idx01], vertA0[idx01],
-                            vertR0[idx11], vertG0[idx11], vertB0[idx11], vertA0[idx11],
-                            vertR0[idx10], vertG0[idx10], vertB0[idx10], vertA0[idx10],
-                            u0, u1, v0, v1, camX, camY, camZ
-                    );
+                        int idx00 = i * count2 + j;
+                        int idx01 = i * count2 + (j + 1);
+                        int idx10 = (i + 1) * count2 + j;
+                        int idx11 = (i + 1) * count2 + (j + 1);
 
-                    // Bottom Face: only render when player camera is underwater beneath the quad surface
-                    float maxQuadY0 = Math.max(Math.max(vertY0[idx00], vertY0[idx01]), Math.max(vertY0[idx11], vertY0[idx10]));
-                    if (camY < maxQuadY0 + 0.25) {
-                        renderQuadBottom(
-                                consumer, poseMatrix, irisBuilder, waterBlockId,
-                                x0, x1, z0, z1,
-                                vertY0[idx00], vertY0[idx01], vertY0[idx11], vertY0[idx10],
-                                vertLight0[idx00], vertLight0[idx01], vertLight0[idx11], vertLight0[idx10],
-                                vertR0[idx00], vertG0[idx00], vertB0[idx00], vertA0[idx00],
-                                vertR0[idx01], vertG0[idx01], vertB0[idx01], vertA0[idx01],
-                                vertR0[idx11], vertG0[idx11], vertB0[idx11], vertA0[idx11],
-                                vertR0[idx10], vertG0[idx10], vertB0[idx10], vertA0[idx10],
-                                u0, u1, v0, v1, camX, camY, camZ
-                        );
-                    }
+                        if (!isWaterCol2[idx00] && !isWaterCol2[idx10] && !isWaterCol2[idx11] && !isWaterCol2[idx01]) {
+                            continue;
+                        }
+                        if (factorVal2[idx00] <= 0.0f && factorVal2[idx01] <= 0.0f && factorVal2[idx10] <= 0.0f && factorVal2[idx11] <= 0.0f) {
+                            continue;
+                        }
 
-                    // Textured foam overlay
-                    if (foamConsumer != null
-                            && (foamVal0[idx00] > 0.01f || foamVal0[idx01] > 0.01f
-                            || foamVal0[idx10] > 0.01f || foamVal0[idx11] > 0.01f)) {
-                        float fu0 = (float) (x0 * FOAM_UV_SCALE);
-                        float fu1 = (float) (x1 * FOAM_UV_SCALE);
-                        float fv0 = (float) (z0 * FOAM_UV_SCALE);
-                        float fv1 = (float) (z1 * FOAM_UV_SCALE);
-                        float yOff = FOAM_Y_OFFSET - (float) camY;
-                        float relX0 = (float) (x0 - camX);
-                        float relX1 = (float) (x1 - camX);
-                        float relZ0 = (float) (z0 - camZ);
-                        float relZ1 = (float) (z1 - camZ);
+                        int quadCol2 = sampleWaterColor((float) ((x0 + x1) * 0.5), (float) ((z0 + z1) * 0.5));
+                        float q2r = ((quadCol2 >> 16) & 0xFF) / 255.0f;
+                        float q2g = ((quadCol2 >> 8) & 0xFF) / 255.0f;
+                        float q2b = (quadCol2 & 0xFF) / 255.0f;
 
-                        foamConsumer.addVertex(poseMatrix, relX0, vertY0[idx00] + yOff, relZ0)
-                                .setColor(1.0f, 1.0f, 1.0f, foamVal0[idx00])
-                                .setUv(fu0, fv0)
-                                .setLight(vertLight0[idx00]);
-                        foamConsumer.addVertex(poseMatrix, relX0, vertY0[idx01] + yOff, relZ1)
-                                .setColor(1.0f, 1.0f, 1.0f, foamVal0[idx01])
-                                .setUv(fu0, fv1)
-                                .setLight(vertLight0[idx01]);
-                        foamConsumer.addVertex(poseMatrix, relX1, vertY0[idx11] + yOff, relZ1)
-                                .setColor(1.0f, 1.0f, 1.0f, foamVal0[idx11])
-                                .setUv(fu1, fv1)
-                                .setLight(vertLight0[idx11]);
-                        foamConsumer.addVertex(poseMatrix, relX1, vertY0[idx10] + yOff, relZ0)
-                                .setColor(1.0f, 1.0f, 1.0f, foamVal0[idx10])
-                                .setUv(fu1, fv0)
-                                .setLight(vertLight0[idx10]);
-                    }
+                        float f00 = foamVal2[idx00];
+                        float f01 = foamVal2[idx01];
+                        float f11 = foamVal2[idx11];
+                        float f10 = foamVal2[idx10];
 
-                    // Storm foam overlay (brilliant whitecaps on sharp peaked crests)
-                    float sf00 = stormFoam0[idx00];
-                    float sf01 = stormFoam0[idx01];
-                    float sf11 = stormFoam0[idx11];
-                    float sf10 = stormFoam0[idx10];
-                    if (foamConsumer != null && (sf00 > 0.02f || sf01 > 0.02f || sf11 > 0.02f || sf10 > 0.02f)) {
-                        float stormYOff = FOAM_Y_OFFSET + 0.015f;
-                        renderStormFoamQuad(
-                                foamConsumer, poseMatrix,
-                                x0, x1, z0, z1,
-                                vertY0[idx00], vertY0[idx01], vertY0[idx11], vertY0[idx10],
-                                vertLight0[idx00], vertLight0[idx01], vertLight0[idx11], vertLight0[idx10],
-                                sf00, sf01, sf11, sf10,
-                                stormYOff, stormDriftX, stormDriftZ,
-                                camX, camY, camZ
-                        );
+                        if (!texturedFoam && (f00 > 0.020f || f01 > 0.020f || f11 > 0.020f || f10 > 0.020f)) {
+                            float cr0 = q2r, cg0 = q2g, cb0 = q2b, ca0 = WATER_ALPHA;
+                            float cr1 = q2r, cg1 = q2g, cb1 = q2b, ca1 = WATER_ALPHA;
+                            float cr2 = q2r, cg2 = q2g, cb2 = q2b, ca2 = WATER_ALPHA;
+                            float cr3 = q2r, cg3 = q2g, cb3 = q2b, ca3 = WATER_ALPHA;
+
+                            if (f00 > 0.020f) {
+                                computeFoamVertexColor(q2r, q2g, q2b, f00, x0, z0, vertY2[idx00] - (float) baseWaterLevel, timeSec, colorBuffer);
+                                cr0 = colorBuffer[0]; cg0 = colorBuffer[1]; cb0 = colorBuffer[2]; ca0 = colorBuffer[3];
+                            }
+                            if (f01 > 0.020f) {
+                                computeFoamVertexColor(q2r, q2g, q2b, f01, x0, z1, vertY2[idx01] - (float) baseWaterLevel, timeSec, colorBuffer);
+                                cr1 = colorBuffer[0]; cg1 = colorBuffer[1]; cb1 = colorBuffer[2]; ca1 = colorBuffer[3];
+                            }
+                            if (f11 > 0.020f) {
+                                computeFoamVertexColor(q2r, q2g, q2b, f11, x1, z1, vertY2[idx11] - (float) baseWaterLevel, timeSec, colorBuffer);
+                                cr2 = colorBuffer[0]; cg2 = colorBuffer[1]; cb2 = colorBuffer[2]; ca2 = colorBuffer[3];
+                            }
+                            if (f10 > 0.020f) {
+                                computeFoamVertexColor(q2r, q2g, q2b, f10, x1, z0, vertY2[idx10] - (float) baseWaterLevel, timeSec, colorBuffer);
+                                cr3 = colorBuffer[0]; cg3 = colorBuffer[1]; cb3 = colorBuffer[2]; ca3 = colorBuffer[3];
+                            }
+
+                            renderQuadTop(
+                                    consumer, poseMatrix, irisBuilder, waterBlockId,
+                                    x0, x1, z0, z1,
+                                    vertY2[idx00], vertY2[idx01], vertY2[idx11], vertY2[idx10],
+                                    vertLight2[idx00], vertLight2[idx01], vertLight2[idx11], vertLight2[idx10],
+                                    cr0, cg0, cb0, ca0,
+                                    cr1, cg1, cb1, ca1,
+                                    cr2, cg2, cb2, ca2,
+                                    cr3, cg3, cb3, ca3,
+                                    u0, u1, v0, v1, camX, camY, camZ
+                            );
+                        } else {
+                            renderQuadTopUniformColor(
+                                    consumer, poseMatrix, irisBuilder, waterBlockId,
+                                    x0, x1, z0, z1,
+                                    vertY2[idx00], vertY2[idx01], vertY2[idx11], vertY2[idx10],
+                                    vertLight2[idx00], vertLight2[idx01], vertLight2[idx11], vertLight2[idx10],
+                                    q2r, q2g, q2b, WATER_ALPHA,
+                                    u0, u1, v0, v1, camX, camY, camZ
+                            );
+                        }
+
+                        // Textured foam overlay
+                        if (foamConsumer != null && (f00 >= 0.05f || f01 >= 0.05f || f11 >= 0.05f || f10 >= 0.05f)) {
+                            double cx = (x0 + x1) * 0.5;
+                            double cz = (z0 + z1) * 0.5;
+                            double distToCam = Math.hypot(cx - camX, cz - camZ);
+                            if (distToCam <= foamDist) {
+                                double fade = (distToCam > foamFadeStart)
+                                        ? Math.max(0.0, (foamDist - distToCam) / (foamDist - foamFadeStart))
+                                        : 1.0;
+                                if (fade > 0.001) {
+                                    float fFade = (float) fade;
+                                    float yOffset = (float) (0.02 + distToCam * 0.0004);
+                                    renderFoamQuad(
+                                            foamConsumer, poseMatrix,
+                                            x0, x1, z0, z1,
+                                            vertY2[idx00], vertY2[idx01], vertY2[idx11], vertY2[idx10],
+                                            vertLight2[idx00], vertLight2[idx01], vertLight2[idx11], vertLight2[idx10],
+                                            f00 * fFade, f01 * fFade, f11 * fFade, f10 * fFade,
+                                            yOffset, camX, camY, camZ
+                                    );
+                                }
+                            }
+                        }
                     }
                 }
             }
 
             /* =================================================================
-             * PASS 5: Render Ring 1 (Mid LOD) Quads
+             * PASS 5: Render Ring 1 (Mid LOD, radius0..radius1) Quads
              * ================================================================= */
             if (r2 > radius0) {
                 int r0MinX = minX0;
@@ -857,11 +872,13 @@ public class OceanRenderer {
                 int r0MinZ = minZ0;
                 int r0MaxZ = minZ0 + radius0 * 2;
 
-                for (int i = 0; i < steps1; i++) {
+                for (int rawI = 0; rawI < steps1; rawI++) {
+                    int i = invI ? rawI : (steps1 - 1 - rawI);
                     double x0 = minX1 + i * STEP_1;
                     double x1 = x0 + STEP_1;
 
-                    for (int j = 0; j < steps1; j++) {
+                    for (int rawJ = 0; rawJ < steps1; rawJ++) {
+                        int j = invJ ? rawJ : (steps1 - 1 - rawJ);
                         double z0 = minZ1 + j * STEP_1;
                         double z1 = z0 + STEP_1;
 
@@ -996,117 +1013,107 @@ public class OceanRenderer {
             }
 
             /* =================================================================
-             * PASS 6: Render Ring 2 (Far LOD, out to Horizon Fog) Quads
+             * PASS 6: Render Ring 0 (Near LOD, 0..radius0) Quads
              * ================================================================= */
-            if (r2 > radius1) {
-                int r1MinX = minX1;
-                int r1MaxX = minX1 + radius1 * 2;
-                int r1MinZ = minZ1;
-                int r1MaxZ = minZ1 + radius1 * 2;
+            for (int rawI = 0; rawI < steps0; rawI++) {
+                int i = invI ? rawI : (steps0 - 1 - rawI);
+                double x0 = minX0 + i * STEP_0;
+                double x1 = x0 + STEP_0;
 
-                for (int i = 0; i < steps2; i++) {
-                    double x0 = minX2 + i * step2;
-                    double x1 = x0 + step2;
+                for (int rawJ = 0; rawJ < steps0; rawJ++) {
+                    int j = invJ ? rawJ : (steps0 - 1 - rawJ);
+                    int idx00 = i * count0 + j;
+                    int idx01 = i * count0 + (j + 1);
+                    int idx10 = (i + 1) * count0 + j;
+                    int idx11 = (i + 1) * count0 + (j + 1);
 
-                    for (int j = 0; j < steps2; j++) {
-                        double z0 = minZ2 + j * step2;
-                        double z1 = z0 + step2;
+                    double z0 = minZ0 + j * STEP_0;
+                    double z1 = z0 + STEP_0;
 
-                        // Skip quads falling entirely inside Ring 1
-                        if (x0 >= r1MinX && x1 <= r1MaxX && z0 >= r1MinZ && z1 <= r1MaxZ) {
-                            continue;
-                        }
+                    if (!isWaterCol0[idx00] && !isWaterCol0[idx10] && !isWaterCol0[idx11] && !isWaterCol0[idx01]) {
+                        continue;
+                    }
+                    if (OceanEnvironment.getWaveFactor(level, x0 + 0.5, z0 + 0.5) <= 0.0f) {
+                        continue;
+                    }
 
-                        int idx00 = i * count2 + j;
-                        int idx01 = i * count2 + (j + 1);
-                        int idx10 = (i + 1) * count2 + j;
-                        int idx11 = (i + 1) * count2 + (j + 1);
+                    // Top Face
+                    renderQuadTop(
+                            consumer, poseMatrix, irisBuilder, waterBlockId,
+                            x0, x1, z0, z1,
+                            vertY0[idx00], vertY0[idx01], vertY0[idx11], vertY0[idx10],
+                            vertLight0[idx00], vertLight0[idx01], vertLight0[idx11], vertLight0[idx10],
+                            vertR0[idx00], vertG0[idx00], vertB0[idx00], vertA0[idx00],
+                            vertR0[idx01], vertG0[idx01], vertB0[idx01], vertA0[idx01],
+                            vertR0[idx11], vertG0[idx11], vertB0[idx11], vertA0[idx11],
+                            vertR0[idx10], vertG0[idx10], vertB0[idx10], vertA0[idx10],
+                            u0, u1, v0, v1, camX, camY, camZ
+                    );
 
-                        if (!isWaterCol2[idx00] && !isWaterCol2[idx10] && !isWaterCol2[idx11] && !isWaterCol2[idx01]) {
-                            continue;
-                        }
-                        if (factorVal2[idx00] <= 0.0f && factorVal2[idx01] <= 0.0f && factorVal2[idx10] <= 0.0f && factorVal2[idx11] <= 0.0f) {
-                            continue;
-                        }
+                    // Bottom Face: only render when player camera is underwater beneath the quad surface
+                    float maxQuadY0 = Math.max(Math.max(vertY0[idx00], vertY0[idx01]), Math.max(vertY0[idx11], vertY0[idx10]));
+                    if (camY < maxQuadY0 + 0.25) {
+                        renderQuadBottom(
+                                consumer, poseMatrix, irisBuilder, waterBlockId,
+                                x0, x1, z0, z1,
+                                vertY0[idx00], vertY0[idx01], vertY0[idx11], vertY0[idx10],
+                                vertLight0[idx00], vertLight0[idx01], vertLight0[idx11], vertLight0[idx10],
+                                vertR0[idx00], vertG0[idx00], vertB0[idx00], vertA0[idx00],
+                                vertR0[idx01], vertG0[idx01], vertB0[idx01], vertA0[idx01],
+                                vertR0[idx11], vertG0[idx11], vertB0[idx11], vertA0[idx11],
+                                vertR0[idx10], vertG0[idx10], vertB0[idx10], vertA0[idx10],
+                                u0, u1, v0, v1, camX, camY, camZ
+                        );
+                    }
 
-                        int quadCol2 = sampleWaterColor((float) ((x0 + x1) * 0.5), (float) ((z0 + z1) * 0.5));
-                        float q2r = ((quadCol2 >> 16) & 0xFF) / 255.0f;
-                        float q2g = ((quadCol2 >> 8) & 0xFF) / 255.0f;
-                        float q2b = (quadCol2 & 0xFF) / 255.0f;
+                    // Textured foam overlay
+                    if (foamConsumer != null
+                            && (foamVal0[idx00] > 0.01f || foamVal0[idx01] > 0.01f
+                            || foamVal0[idx10] > 0.01f || foamVal0[idx11] > 0.01f)) {
+                        float fu0 = (float) (x0 * FOAM_UV_SCALE);
+                        float fu1 = (float) (x1 * FOAM_UV_SCALE);
+                        float fv0 = (float) (z0 * FOAM_UV_SCALE);
+                        float fv1 = (float) (z1 * FOAM_UV_SCALE);
+                        float yOff = FOAM_Y_OFFSET - (float) camY;
+                        float relX0 = (float) (x0 - camX);
+                        float relX1 = (float) (x1 - camX);
+                        float relZ0 = (float) (z0 - camZ);
+                        float relZ1 = (float) (z1 - camZ);
 
-                        float f00 = foamVal2[idx00];
-                        float f01 = foamVal2[idx01];
-                        float f11 = foamVal2[idx11];
-                        float f10 = foamVal2[idx10];
+                        foamConsumer.addVertex(poseMatrix, relX0, vertY0[idx00] + yOff, relZ0)
+                                .setColor(1.0f, 1.0f, 1.0f, foamVal0[idx00])
+                                .setUv(fu0, fv0)
+                                .setLight(vertLight0[idx00]);
+                        foamConsumer.addVertex(poseMatrix, relX0, vertY0[idx01] + yOff, relZ1)
+                                .setColor(1.0f, 1.0f, 1.0f, foamVal0[idx01])
+                                .setUv(fu0, fv1)
+                                .setLight(vertLight0[idx01]);
+                        foamConsumer.addVertex(poseMatrix, relX1, vertY0[idx11] + yOff, relZ1)
+                                .setColor(1.0f, 1.0f, 1.0f, foamVal0[idx11])
+                                .setUv(fu1, fv1)
+                                .setLight(vertLight0[idx11]);
+                        foamConsumer.addVertex(poseMatrix, relX1, vertY0[idx10] + yOff, relZ0)
+                                .setColor(1.0f, 1.0f, 1.0f, foamVal0[idx10])
+                                .setUv(fu1, fv0)
+                                .setLight(vertLight0[idx10]);
+                    }
 
-                        if (!texturedFoam && (f00 > 0.020f || f01 > 0.020f || f11 > 0.020f || f10 > 0.020f)) {
-                            float cr0 = q2r, cg0 = q2g, cb0 = q2b, ca0 = WATER_ALPHA;
-                            float cr1 = q2r, cg1 = q2g, cb1 = q2b, ca1 = WATER_ALPHA;
-                            float cr2 = q2r, cg2 = q2g, cb2 = q2b, ca2 = WATER_ALPHA;
-                            float cr3 = q2r, cg3 = q2g, cb3 = q2b, ca3 = WATER_ALPHA;
-
-                            if (f00 > 0.020f) {
-                                computeFoamVertexColor(q2r, q2g, q2b, f00, x0, z0, vertY2[idx00] - (float) baseWaterLevel, timeSec, colorBuffer);
-                                cr0 = colorBuffer[0]; cg0 = colorBuffer[1]; cb0 = colorBuffer[2]; ca0 = colorBuffer[3];
-                            }
-                            if (f01 > 0.020f) {
-                                computeFoamVertexColor(q2r, q2g, q2b, f01, x0, z1, vertY2[idx01] - (float) baseWaterLevel, timeSec, colorBuffer);
-                                cr1 = colorBuffer[0]; cg1 = colorBuffer[1]; cb1 = colorBuffer[2]; ca1 = colorBuffer[3];
-                            }
-                            if (f11 > 0.020f) {
-                                computeFoamVertexColor(q2r, q2g, q2b, f11, x1, z1, vertY2[idx11] - (float) baseWaterLevel, timeSec, colorBuffer);
-                                cr2 = colorBuffer[0]; cg2 = colorBuffer[1]; cb2 = colorBuffer[2]; ca2 = colorBuffer[3];
-                            }
-                            if (f10 > 0.020f) {
-                                computeFoamVertexColor(q2r, q2g, q2b, f10, x1, z0, vertY2[idx10] - (float) baseWaterLevel, timeSec, colorBuffer);
-                                cr3 = colorBuffer[0]; cg3 = colorBuffer[1]; cb3 = colorBuffer[2]; ca3 = colorBuffer[3];
-                            }
-
-                            renderQuadTop(
-                                    consumer, poseMatrix, irisBuilder, waterBlockId,
-                                    x0, x1, z0, z1,
-                                    vertY2[idx00], vertY2[idx01], vertY2[idx11], vertY2[idx10],
-                                    vertLight2[idx00], vertLight2[idx01], vertLight2[idx11], vertLight2[idx10],
-                                    cr0, cg0, cb0, ca0,
-                                    cr1, cg1, cb1, ca1,
-                                    cr2, cg2, cb2, ca2,
-                                    cr3, cg3, cb3, ca3,
-                                    u0, u1, v0, v1, camX, camY, camZ
-                            );
-                        } else {
-                            renderQuadTopUniformColor(
-                                    consumer, poseMatrix, irisBuilder, waterBlockId,
-                                    x0, x1, z0, z1,
-                                    vertY2[idx00], vertY2[idx01], vertY2[idx11], vertY2[idx10],
-                                    vertLight2[idx00], vertLight2[idx01], vertLight2[idx11], vertLight2[idx10],
-                                    q2r, q2g, q2b, WATER_ALPHA,
-                                    u0, u1, v0, v1, camX, camY, camZ
-                            );
-                        }
-
-                        // Textured foam overlay
-                        if (foamConsumer != null && (f00 >= 0.05f || f01 >= 0.05f || f11 >= 0.05f || f10 >= 0.05f)) {
-                            double cx = (x0 + x1) * 0.5;
-                            double cz = (z0 + z1) * 0.5;
-                            double distToCam = Math.hypot(cx - camX, cz - camZ);
-                            if (distToCam <= foamDist) {
-                                double fade = (distToCam > foamFadeStart)
-                                        ? Math.max(0.0, (foamDist - distToCam) / (foamDist - foamFadeStart))
-                                        : 1.0;
-                                if (fade > 0.001) {
-                                    float fFade = (float) fade;
-                                    float yOffset = (float) (0.02 + distToCam * 0.0004);
-                                    renderFoamQuad(
-                                            foamConsumer, poseMatrix,
-                                            x0, x1, z0, z1,
-                                            vertY2[idx00], vertY2[idx01], vertY2[idx11], vertY2[idx10],
-                                            vertLight2[idx00], vertLight2[idx01], vertLight2[idx11], vertLight2[idx10],
-                                            f00 * fFade, f01 * fFade, f11 * fFade, f10 * fFade,
-                                            yOffset, camX, camY, camZ
-                                    );
-                                }
-                            }
-                        }
+                    // Storm foam overlay (brilliant whitecaps on sharp peaked crests)
+                    float sf00 = stormFoam0[idx00];
+                    float sf01 = stormFoam0[idx01];
+                    float sf11 = stormFoam0[idx11];
+                    float sf10 = stormFoam0[idx10];
+                    if (foamConsumer != null && (sf00 > 0.02f || sf01 > 0.02f || sf11 > 0.02f || sf10 > 0.02f)) {
+                        float stormYOff = FOAM_Y_OFFSET + 0.015f;
+                        renderStormFoamQuad(
+                                foamConsumer, poseMatrix,
+                                x0, x1, z0, z1,
+                                vertY0[idx00], vertY0[idx01], vertY0[idx11], vertY0[idx10],
+                                vertLight0[idx00], vertLight0[idx01], vertLight0[idx11], vertLight0[idx10],
+                                sf00, sf01, sf11, sf10,
+                                stormYOff, stormDriftX, stormDriftZ,
+                                camX, camY, camZ
+                        );
                     }
                 }
             }
