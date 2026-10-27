@@ -15,6 +15,7 @@ import com.toin.piratesableseas.ocean.FoamSettings;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
 import com.toin.piratesableseas.ocean.OceanConfig;
 import com.toin.piratesableseas.ocean.OceanEnvironment;
+import com.toin.piratesableseas.ocean.StormFoamMath;
 import com.toin.piratesableseas.ocean.WaterEnclosureDetector;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
@@ -143,6 +144,7 @@ public final class WaveCommands {
         root.then(wave);
 
         // /sableseas foam <density|opacity|contrast|scale|height|concentration|spacing|lifetime|strength> <value>
+        // /sableseas foam storm <threshold>
         // /sableseas foam reset | status
         LiteralArgumentBuilder<CommandSourceStack> foam = Commands.literal("foam")
                 .executes(ctx -> showFoam(ctx.getSource()));
@@ -150,9 +152,19 @@ public final class WaveCommands {
         foam.then(Commands.literal("reset").requires(src -> src.hasPermission(2))
                 .executes(ctx -> {
                     broadcastFoam(FoamSettings.DEFAULT);
+                    StormFoamMath.resetTriggerThreshold();
                     ctx.getSource().sendSuccess(() -> Component.literal("§a[SableSeas] Ocean foam settings reset to default."), true);
                     return 1;
                 }));
+        foam.then(Commands.literal("storm").requires(src -> src.hasPermission(2))
+                .executes(ctx -> {
+                    double current = StormFoamMath.getTriggerThreshold();
+                    ctx.getSource().sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
+                            "§a[SableSeas] Storm whitecap trigger threshold is §f%.2fx §7(default 2.50x)", current)), false);
+                    return 1;
+                })
+                .then(Commands.argument("threshold", DoubleArgumentType.doubleArg(0.1, 10.0))
+                        .executes(ctx -> setStormThreshold(ctx.getSource(), DoubleArgumentType.getDouble(ctx, "threshold")))));
         for (String key : FoamSettings.KEYS) {
             foam.then(Commands.literal(key).requires(src -> src.hasPermission(2))
                     .then(Commands.argument("value", DoubleArgumentType.doubleArg(0.0))
@@ -191,6 +203,14 @@ public final class WaveCommands {
         return 1;
     }
 
+    private static int setStormThreshold(CommandSourceStack src, double value) {
+        StormFoamMath.setTriggerThreshold(value);
+        src.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
+                "§a[SableSeas] Storm foam trigger threshold set to §f%.2fx §7(active when heightMultiplier >= %.2fx)",
+                value, value)), true);
+        return 1;
+    }
+
     private static int showFoam(CommandSourceStack src) {
         FoamSettings f = FoamSettings.get();
         src.sendSuccess(() -> Component.literal("=== Ocean Foam ===").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD), false);
@@ -201,8 +221,8 @@ public final class WaveCommands {
                 " §7Height gain: §f%.2f  §7Concentration: §f%.2f  §7Patch spacing: §f%.1f blocks  §7Lifetime: §f%.2fx  §7Strength: §f%.2fx",
                 f.heightGain(), f.concentration(), f.spacing(), f.lifetime(), f.strength())), false);
         src.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
-                " §7Wave drift: §f%.2fx  §7Foam mixing: §f%.2fx  §7Wave stretch: §f%.2fx",
-                f.drift(), f.mixing(), f.stretch())), false);
+                " §7Wave drift: §f%.2fx  §7Foam mixing: §f%.2fx  §7Wave stretch: §f%.2fx  §7Storm threshold: §f%.2fx",
+                f.drift(), f.mixing(), f.stretch(), StormFoamMath.getTriggerThreshold())), false);
         return 1;
     }
 

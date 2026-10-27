@@ -25,8 +25,33 @@ public final class StormFoamMath {
     /** Maximum allowed opacity ceiling for storm foam whitecaps. */
     public static final float MAX_STORM_FOAM_OPACITY = 0.95f;
 
+    private static volatile double triggerThreshold = DEFAULT_TRIGGER_THRESHOLD;
+
     private StormFoamMath() {
         // Pure static utility class
+    }
+
+    /**
+     * Gets the active wave height multiplier threshold required to trigger storm whitecaps.
+     */
+    public static double getTriggerThreshold() {
+        return triggerThreshold;
+    }
+
+    /**
+     * Sets the active wave height multiplier threshold required to trigger storm whitecaps.
+     *
+     * @param threshold new threshold (clamped between 0.1 and 10.0)
+     */
+    public static void setTriggerThreshold(double threshold) {
+        triggerThreshold = Math.clamp(threshold, 0.1, 10.0);
+    }
+
+    /**
+     * Resets the storm whitecap trigger threshold to its default value (2.5).
+     */
+    public static void resetTriggerThreshold() {
+        triggerThreshold = DEFAULT_TRIGGER_THRESHOLD;
     }
 
     /**
@@ -41,13 +66,13 @@ public final class StormFoamMath {
     }
 
     /**
-     * Checks whether high-energy storm whitecap calculation should be active using the default threshold (2.5).
+     * Checks whether high-energy storm whitecap calculation should be active using the active trigger threshold.
      *
      * @param heightMultiplier effective wave height multiplier (including weather intensity)
      * @return true if storm whitecaps are active
      */
     public static boolean isStormActive(double heightMultiplier) {
-        return isStormActive(heightMultiplier, DEFAULT_TRIGGER_THRESHOLD);
+        return isStormActive(heightMultiplier, triggerThreshold);
     }
 
     /**
@@ -160,7 +185,7 @@ public final class StormFoamMath {
     }
 
     /**
-     * Computes the storm whitecap foam opacity using default threshold (2.5) and default wind direction.
+     * Computes the storm whitecap foam opacity using active threshold and default wind direction.
      */
     public static float computeStormFoamIntensity(
             double crestElevationAboveRest,
@@ -179,7 +204,7 @@ public final class StormFoamMath {
                 timeSec,
                 wx,
                 wz,
-                DEFAULT_TRIGGER_THRESHOLD,
+                triggerThreshold,
                 DEFAULT_WIND_DIR_X,
                 DEFAULT_WIND_DIR_Z
         );

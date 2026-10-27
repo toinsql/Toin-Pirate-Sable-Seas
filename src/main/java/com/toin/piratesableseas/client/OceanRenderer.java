@@ -338,7 +338,8 @@ public class OceanRenderer {
 
         OceanConfig cfg = GerstnerOcean.getConfig();
         double heightMultiplier = cfg.heightScale() * weather;
-        boolean stormActive = StormFoamMath.isStormActive(heightMultiplier, 2.5);
+        double stormThreshold = StormFoamMath.getTriggerThreshold();
+        boolean stormActive = StormFoamMath.isStormActive(heightMultiplier, stormThreshold);
         double sharpness = cfg.sharpnessScale();
         double stormSurgeSpeed = 1.50 + 0.05 * cfg.windSpeed();
         double stormDriftX = cfg.windDirX() * (timeSec * stormSurgeSpeed);
@@ -473,7 +474,7 @@ public class OceanRenderer {
                     if (!stormActive) {
                         stormFoam1[idx] = 0.0f;
                     } else {
-                        stormFoam1[idx] = StormFoamMath.computeStormFoamIntensity(vertY1[idx] - baseWaterLevel, heightMultiplier, sharpness, GerstnerOcean.getConfig().windSpeed(), timeSec, wx, wz, 2.5) * factor;
+                        stormFoam1[idx] = StormFoamMath.computeStormFoamIntensity(vertY1[idx] - baseWaterLevel, heightMultiplier, sharpness, GerstnerOcean.getConfig().windSpeed(), timeSec, wx, wz, stormThreshold) * factor;
                     }
 
                     vertLight1[idx] = sampleWaterLight(level, wx, wz, vertY1[idx], (int) seaLevel);
@@ -644,7 +645,7 @@ public class OceanRenderer {
                 if (!stormActive) {
                     stormFoam0[idx] = 0.0f;
                 } else {
-                    stormFoam0[idx] = StormFoamMath.computeStormFoamIntensity(vertY0[idx] - baseWaterLevel, heightMultiplier, sharpness, GerstnerOcean.getConfig().windSpeed(), timeSec, wx, wz, 2.5) * factor;
+                    stormFoam0[idx] = StormFoamMath.computeStormFoamIntensity(vertY0[idx] - baseWaterLevel, heightMultiplier, sharpness, GerstnerOcean.getConfig().windSpeed(), timeSec, wx, wz, stormThreshold) * factor;
                 }
 
                 vertLight0[idx] = sampleWaterLight(level, wx, wz, vertY0[idx], (int) seaLevel);
