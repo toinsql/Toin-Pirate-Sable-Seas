@@ -5,10 +5,11 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.renderer.RenderType;
 
 /**
- * Dedicated ocean water render type with depth writing disabled (COLOR_WRITE).
+ * Dedicated ocean water render type with depth writing enabled (COLOR_DEPTH_WRITE).
  * <p>
  * Ensures ocean water quads test against terrain, docks, and ship hulls (depth tested),
- * but do not occlude other wave quads or background wave foam in the translucent pass.
+ * and write depth so front wave slopes properly occlude back wave slopes and prevent
+ * wave meshes from mixing or double-tinting.
  */
 public final class OceanWaterRenderType extends RenderType {
 
@@ -26,7 +27,7 @@ public final class OceanWaterRenderType extends RenderType {
                     .setLightmapState(LIGHTMAP)
                     .setDepthTestState(LEQUAL_DEPTH_TEST)
                     .setCullState(CULL)
-                    .setWriteMaskState(COLOR_WRITE)
+                    .setWriteMaskState(COLOR_DEPTH_WRITE)
                     .createCompositeState(false));
 
     private OceanWaterRenderType(String name, VertexFormat format, VertexFormat.Mode mode, int bufferSize,
