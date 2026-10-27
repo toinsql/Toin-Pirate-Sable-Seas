@@ -427,18 +427,18 @@ Do:
 Do not add real blocks yet. Run ./gradlew compileJava --no-daemon. Report.
 ```
 
-### M6.0 – 🔎 Investigação da corda do Aeronautics
+### M6.0 – 🔎 Investigação da corda e sublevels do Sable
 
 ```text
 Task M6.0 (INVESTIGATION ONLY, no code edits). Write docs/notes/M6_rope_research.md (max 80 lines).
 
-Inspect the jars in run/mods: create-aeronautics-bundled-1.21.1-1.3.2.jar, sable-neoforge-1.21.1-2.0.5.jar, sable-companion-common-1.21.1-1.6.0.jar. Use PowerShell: `& "C:\Program Files\Eclipse Adoptium\jdk-21.0.12.101-hotspot\bin\jar.exe" tf <jar> | Select-String -Pattern "rope|Rope|winch|Winch|constraint|Constraint"` and `javap -cp <jar> -public <class>` to list public members.
+Note on mod jars: create-aeronautics-bundled does NOT contain rope blocks (it only contains propellers). The rope pulley system belongs to base Create (com.simibubi.create.content.contraptions.pulley.PulleyBlock$RopeBlock), which is tied to rotational kinetic networks. Sable handles rigid-body physics via SableSubLevelHandler (applyImpulseToPhysicsHandle).
+Inspect run/mods/sable-neoforge-1.21.1-2.0.5.jar and run/mods/create-1.21.1-6.0.10.jar.
 Report:
-1. Class names (fully qualified) of rope-related blocks, items, block entities, renderers and registries, and the registry ids (look in assets/*/blockstates, items, lang files inside the jar: `jar xf` the lang en_us.json into a temp folder under build/tmp, do not commit it).
-2. Whether there is a public API/class to create a rope/constraint between a sublevel and a world point (Sable rope/constraint classes).
-3. How Sable exposes a sublevel pose (position, orientation) both server and client and a sublevel's unique id; the exact class/method names (compare with the reflection code in SableSubLevelHandler.getPose/getRigidBodyHandle).
-4. Whether the jars contain textures for ropes we can reference from our own models (path inside the jar) – we may not copy them, only reference by ResourceLocation.
-5. A clear recommendation: (A) subclass/reuse Aeronautics rope classes, or (B) build our own steel-rope item/renderer. Justify in 3 lines.
+1. Confirm that building an independent steel rope item (sableseas:steel_rope) and anchor block (sableseas:anchor) with its own tether physics (Recommendation B) is the cleanest approach, avoiding tight coupling to Create's stress/kinetics.
+2. How Sable exposes a sublevel pose (position, orientation) both server and client and a sublevel's unique id; verify class/method names against SableSubLevelHandler reflection methods (getPose, getRigidBodyHandle, getMass).
+3. Check if base Create or Sable exposes a rope texture asset (e.g. assets/create/textures/block/rope.png) that we can reference in our anchor renderer or model.
+4. Summary confirming Recommendation B: independent anchor and steel rope powered by Sable's impulse physics.
 ```
 
 ### M6.2 – Item "Steel Rope"
