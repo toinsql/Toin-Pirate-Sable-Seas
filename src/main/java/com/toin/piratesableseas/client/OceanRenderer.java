@@ -218,8 +218,6 @@ public class OceanRenderer {
 
         PoseStack poseStack = event.getPoseStack();
         MultiBufferSource.BufferSource bufferSource = mc.renderBuffers().bufferSource();
-        VertexConsumer consumer = bufferSource.getBuffer(RenderType.translucent());
-
         Matrix4f poseMatrix = poseStack.last().pose();
 
         // Retrieve authentic animated water sprite from block texture atlas
@@ -344,6 +342,9 @@ public class OceanRenderer {
         double stormSurgeSpeed = 1.50 + 0.05 * cfg.windSpeed();
         double stormDriftX = cfg.windDirX() * (timeSec * stormSurgeSpeed);
         double stormDriftZ = cfg.windDirZ() * (timeSec * stormSurgeSpeed);
+
+        RenderType waterType = IrisCompat.isShaderPackActive(gameTime) ? RenderType.translucent() : OceanWaterRenderType.get();
+        VertexConsumer consumer = bufferSource.getBuffer(waterType);
 
         // Iris shaderpack water detection
         Object irisBuilder = IrisCompat.findBlockSensitiveBuilder(consumer);
@@ -1125,7 +1126,7 @@ public class OceanRenderer {
         }
 
         // Flush translucent buffer
-        bufferSource.endBatch(RenderType.translucent());
+        bufferSource.endBatch(waterType);
 
         if (foamConsumer != null) {
             OceanFoamRenderType.updateUniforms((float) timeSec, camX, camY, camZ);
