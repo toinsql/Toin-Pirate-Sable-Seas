@@ -18,6 +18,7 @@ public final class WaveOctave {
     public final double phaseOffset;    // phi (radians)
     public final double speed;          // c = omega / k = sqrt(g / k) (deep-water dispersion)
     public final double widthBeta;      // Asymmetric trough width shaping factor beta in [-0.35, 0.42]
+    public final double sharpness;      // Crest sharpening exponent in [1.0, 3.0]
 
     // Precomputed optimization constants for physics and shader parity
     public final double qA;             // Q * A
@@ -27,9 +28,9 @@ public final class WaveOctave {
     public final double qaOmega;        // Q * A * omega
 
     /**
-     * Constructs a Gerstner octave with normalized direction, phase offset, widthBeta, and precalculated terms.
+     * Constructs a Gerstner octave with normalized direction, phase offset, widthBeta, sharpness, and precalculated terms.
      */
-    public WaveOctave(double amplitude, double wavelength, double dirX, double dirZ, double steepness, double phaseOffset, double widthBeta) {
+    public WaveOctave(double amplitude, double wavelength, double dirX, double dirZ, double steepness, double phaseOffset, double widthBeta, double sharpness) {
         this.amplitude = amplitude;
         this.wavelength = wavelength;
         this.waveNumber = (2.0 * Math.PI) / wavelength;
@@ -48,11 +49,19 @@ public final class WaveOctave {
         this.steepness = steepness;
         this.phaseOffset = phaseOffset;
         this.widthBeta = widthBeta;
+        this.sharpness = sharpness;
         this.qA = steepness * amplitude;
         this.kA = this.waveNumber * amplitude;
         this.kQA = this.waveNumber * this.qA;
         this.aOmega = amplitude * this.frequency;
         this.qaOmega = this.qA * this.frequency;
+    }
+
+    /**
+     * Backwards-compatible constructor without sharpness (defaults to 1.0, standard crest profile).
+     */
+    public WaveOctave(double amplitude, double wavelength, double dirX, double dirZ, double steepness, double phaseOffset, double widthBeta) {
+        this(amplitude, wavelength, dirX, dirZ, steepness, phaseOffset, widthBeta, 1.0);
     }
 
     /**
@@ -79,9 +88,9 @@ public final class WaveOctave {
     }
 
     /**
-     * Helper to construct an octave using an angle in degrees, phase offset, and widthBeta.
+     * Helper to construct an octave using an angle in degrees, phase offset, widthBeta, and sharpness.
      */
-    public static WaveOctave fromAngle(double amplitude, double wavelength, double angleDegrees, double steepnessFactor, int totalOctaves, double phaseOffset, double widthBeta) {
+    public static WaveOctave fromAngle(double amplitude, double wavelength, double angleDegrees, double steepnessFactor, int totalOctaves, double phaseOffset, double widthBeta, double sharpness) {
         double rad = Math.toRadians(angleDegrees);
         double dx = Math.cos(rad);
         double dz = Math.sin(rad);
@@ -89,7 +98,14 @@ public final class WaveOctave {
         // Bound steepness to prevent self-intersection: Q <= 1 / (k * A * N)
         double qMax = 1.0 / Math.max(1e-4, k * amplitude * totalOctaves);
         double q = steepnessFactor * qMax;
-        return new WaveOctave(amplitude, wavelength, dx, dz, q, phaseOffset, widthBeta);
+        return new WaveOctave(amplitude, wavelength, dx, dz, q, phaseOffset, widthBeta, sharpness);
+    }
+
+    /**
+     * Helper to construct an octave using an angle in degrees, phase offset, and widthBeta.
+     */
+    public static WaveOctave fromAngle(double amplitude, double wavelength, double angleDegrees, double steepnessFactor, int totalOctaves, double phaseOffset, double widthBeta) {
+        return fromAngle(amplitude, wavelength, angleDegrees, steepnessFactor, totalOctaves, phaseOffset, widthBeta, 1.0);
     }
 
     /**

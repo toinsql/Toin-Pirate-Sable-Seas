@@ -131,6 +131,10 @@ public record OceanConfig(
         widthScale = Math.max(0.5, Math.min(3.0, widthScale));
     }
 
+    public double sharpnessScale() {
+        return 1.0;
+    }
+
     public double windDirX() {
         return Math.cos(Math.toRadians(windAngle));
     }

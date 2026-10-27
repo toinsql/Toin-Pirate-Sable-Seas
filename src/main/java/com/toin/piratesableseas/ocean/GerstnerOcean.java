@@ -264,7 +264,16 @@ public final class GerstnerOcean {
             // Q = octaveBudget / (k * A) ensures k * Q * A == octaveBudget exactly
             double q = octaveBudget / Math.max(1e-4, k * amplitudes[i]);
 
-            result[i] = new WaveOctave(amplitudes[i], wavelengths[i], dirXs[i], dirZs[i], q, phaseOffsets[i], widthBeta);
+            // Selective wave sharpness: primary swell (i=0) and cross swell (i=2) are peaked; others smooth
+            double sharpness;
+            if (i == 0 || i == 2) {
+                double rawSharpness = 1.8 * config.sharpnessScale();
+                sharpness = Math.min(2.8, Math.max(1.0, rawSharpness));
+            } else {
+                sharpness = 1.0;
+            }
+
+            result[i] = new WaveOctave(amplitudes[i], wavelengths[i], dirXs[i], dirZs[i], q, phaseOffsets[i], widthBeta, sharpness);
         }
 
         return result;
@@ -391,13 +400,23 @@ public final class GerstnerOcean {
                 mFactor = 1.0;
             }
 
+            double cosSharp;
+            double sharpDeriv;
+            if (oct.sharpness > 1.001) {
+                cosSharp = WaveProfileMath.peakedCos(cosTheta, oct.sharpness);
+                sharpDeriv = WaveProfileMath.peakedDerivativeFactor(cosTheta, oct.sharpness);
+            } else {
+                cosSharp = cosTheta;
+                sharpDeriv = 1.0;
+            }
+
             // Gerstner displacements:
             // x' = x - sum(Q * A * D_x * sin(theta*))
             // z' = z - sum(Q * A * D_z * sin(theta*))
-            // y' = seaLevel + sum(A * cos(theta*))
+            // y' = seaLevel + sum(A * cosSharp)
             dispX -= qa * oct.dirX * sinTheta;
             dispZ -= qa * oct.dirZ * sinTheta;
-            dispY += a * cosTheta;
+            dispY += a * cosSharp;
 
             // Partial derivatives scaled by phase derivative mFactor
             double cosFactor = kqa * cosTheta * mFactor;
@@ -405,14 +424,14 @@ public final class GerstnerOcean {
             dX_dz_sum += cosFactor * oct.dirX * oct.dirZ; // same as dZ/dx
             dZ_dz_sum += cosFactor * oct.dirZ * oct.dirZ;
 
-            double sinFactor = ka * sinTheta * mFactor;
+            double sinFactor = ka * sinTheta * mFactor * sharpDeriv;
             dY_dx_sum += sinFactor * oct.dirX;
             dY_dz_sum += sinFactor * oct.dirZ;
 
             // Fluid orbital velocity (dP/dt) scaled by mFactor
             velX -= qaW * oct.dirX * cosTheta * mFactor * speedMultiplier;
             velZ -= qaW * oct.dirZ * cosTheta * mFactor * speedMultiplier;
-            velY -= aW * sinTheta * mFactor * speedMultiplier;
+            velY -= aW * sinTheta * mFactor * speedMultiplier * sharpDeriv;
         }
 
         // Tangent vector T = dP/dx
@@ -713,6 +732,9 @@ public final class GerstnerOcean {
                 cosTheta = Math.cos(thetaStar);
             } else {
                 cosTheta = Math.cos(theta);
+            }
+            if (oct.sharpness > 1.001) {
+                cosTheta = WaveProfileMath.peakedCos(cosTheta, oct.sharpness);
             }
             dispY += a * cosTheta;
         }

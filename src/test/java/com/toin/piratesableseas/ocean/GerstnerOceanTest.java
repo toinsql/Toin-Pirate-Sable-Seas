@@ -301,4 +301,37 @@ public class GerstnerOceanTest {
             }
         }
     }
+
+    @Test
+    @DisplayName("Selective wave sharpness assigns peaked profile to primary and cross swells")
+    public void testSelectiveWaveSharpness() {
+        WaveOctave[] octaves = GerstnerOcean.getActiveOctaves();
+        assertTrue(octaves.length >= 4, "Should have at least 4 spectrum octaves");
+
+        // Primary swell (index 0) and cross swell (index 2) have sharpness 1.8
+        assertEquals(1.8, octaves[0].sharpness, 1e-4, "Primary swell (index 0) must have sharpness 1.8");
+        assertEquals(1.8, octaves[2].sharpness, 1e-4, "Cross swell (index 2) must have sharpness 1.8");
+
+        // Secondary swell (index 1) and higher ripple octaves (index >= 3) have smooth sharpness 1.0
+        assertEquals(1.0, octaves[1].sharpness, 1e-4, "Octave 1 must have smooth sharpness 1.0");
+        for (int i = 3; i < octaves.length; i++) {
+            assertEquals(1.0, octaves[i].sharpness, 1e-4, "Octave " + i + " must have smooth sharpness 1.0");
+        }
+    }
+
+    @Test
+    @DisplayName("Wave height fast evaluates peaked profiles matching sampleRest parity")
+    public void testSharpWaveHeightParity() {
+        double time = 15.0;
+        for (double x = -30.0; x <= 30.0; x += 15.0) {
+            for (double z = -30.0; z <= 30.0; z += 15.0) {
+                double wx = GerstnerOcean.getWarpedX(x, z);
+                double wz = GerstnerOcean.getWarpedZ(x, z);
+                GerstnerOcean.WaveSample sample = GerstnerOcean.sampleRest(wx, wz, time);
+                float hFast = GerstnerOcean.getHeightFast(x, z, time, 8);
+                assertEquals((float) sample.displacedY(), hFast, 1e-4,
+                        "sampleRest and getHeightFast must match exactly with selective sharpness");
+            }
+        }
+    }
 }
