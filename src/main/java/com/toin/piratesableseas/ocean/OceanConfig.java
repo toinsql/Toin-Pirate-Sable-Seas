@@ -16,6 +16,7 @@ public record OceanConfig(
         double randomness,
         double distance,
         double widthScale,
+        double sharpnessScale,
         long seed
 ) {
 
@@ -25,13 +26,32 @@ public record OceanConfig(
     public static final int DEFAULT_OCTAVES = 8;
     public static final double DEFAULT_DISTANCE = 32.0;
     public static final double DEFAULT_WIDTH_SCALE = 1.0;
+    public static final double DEFAULT_SHARPNESS_SCALE = 1.0;
 
     public static final OceanConfig DEFAULT = new OceanConfig(
-            1.0, 1.0, 1.0, DEFAULT_WIND_ANGLE, DEFAULT_WIND_SPEED, DEFAULT_OCTAVES, 1.0, DEFAULT_DISTANCE, DEFAULT_WIDTH_SCALE, DEFAULT_SEED
+            1.0, 1.0, 1.0, DEFAULT_WIND_ANGLE, DEFAULT_WIND_SPEED, DEFAULT_OCTAVES, 1.0, DEFAULT_DISTANCE, DEFAULT_WIDTH_SCALE, DEFAULT_SHARPNESS_SCALE, DEFAULT_SEED
     );
 
     /**
-     * Backwards-compatible 9-parameter constructor defaulting widthScale to DEFAULT_WIDTH_SCALE.
+     * Backwards-compatible 10-parameter constructor defaulting sharpnessScale to DEFAULT_SHARPNESS_SCALE.
+     */
+    public OceanConfig(
+            double heightScale,
+            double speedScale,
+            double steepnessScale,
+            double windAngle,
+            double windSpeed,
+            int octaves,
+            double randomness,
+            double distance,
+            double widthScale,
+            long seed
+    ) {
+        this(heightScale, speedScale, steepnessScale, windAngle, windSpeed, octaves, randomness, distance, widthScale, DEFAULT_SHARPNESS_SCALE, seed);
+    }
+
+    /**
+     * Backwards-compatible 9-parameter constructor defaulting widthScale and sharpnessScale to defaults.
      */
     public OceanConfig(
             double heightScale,
@@ -44,11 +64,11 @@ public record OceanConfig(
             double distance,
             long seed
     ) {
-        this(heightScale, speedScale, steepnessScale, windAngle, windSpeed, octaves, randomness, distance, DEFAULT_WIDTH_SCALE, seed);
+        this(heightScale, speedScale, steepnessScale, windAngle, windSpeed, octaves, randomness, distance, DEFAULT_WIDTH_SCALE, DEFAULT_SHARPNESS_SCALE, seed);
     }
 
     /**
-     * Backwards-compatible 8-parameter constructor defaulting distance to DEFAULT_DISTANCE and widthScale to DEFAULT_WIDTH_SCALE.
+     * Backwards-compatible 8-parameter constructor defaulting distance, widthScale, and sharpnessScale to defaults.
      */
     public OceanConfig(
             double heightScale,
@@ -60,7 +80,7 @@ public record OceanConfig(
             double randomness,
             long seed
     ) {
-        this(heightScale, speedScale, steepnessScale, windAngle, windSpeed, octaves, randomness, DEFAULT_DISTANCE, DEFAULT_WIDTH_SCALE, seed);
+        this(heightScale, speedScale, steepnessScale, windAngle, windSpeed, octaves, randomness, DEFAULT_DISTANCE, DEFAULT_WIDTH_SCALE, DEFAULT_SHARPNESS_SCALE, seed);
     }
 
     public enum Preset {
@@ -110,6 +130,7 @@ public record OceanConfig(
                     this.randomness,
                     this.distance,
                     this.widthScale,
+                    current.sharpnessScale(), // preserve custom sharpness when changing preset
                     current.seed()
             );
         }
@@ -129,10 +150,8 @@ public record OceanConfig(
         distance = Math.max(2.0, Math.min(500.0, distance));
         // Width scale controls base/trough width without altering crest sharpness
         widthScale = Math.max(0.5, Math.min(3.0, widthScale));
-    }
-
-    public double sharpnessScale() {
-        return 1.0;
+        // Sharpness scale controls crest sharpening exponent multiplier
+        sharpnessScale = Math.max(0.5, Math.min(3.0, sharpnessScale));
     }
 
     public double windDirX() {
@@ -144,42 +163,46 @@ public record OceanConfig(
     }
 
     public OceanConfig withHeightScale(double newHeight) {
-        return new OceanConfig(newHeight, speedScale, steepnessScale, windAngle, windSpeed, octaves, randomness, distance, widthScale, seed);
+        return new OceanConfig(newHeight, speedScale, steepnessScale, windAngle, windSpeed, octaves, randomness, distance, widthScale, sharpnessScale, seed);
     }
 
     public OceanConfig withSpeedScale(double newSpeed) {
-        return new OceanConfig(heightScale, newSpeed, steepnessScale, windAngle, windSpeed, octaves, randomness, distance, widthScale, seed);
+        return new OceanConfig(heightScale, newSpeed, steepnessScale, windAngle, windSpeed, octaves, randomness, distance, widthScale, sharpnessScale, seed);
     }
 
     public OceanConfig withSteepnessScale(double newSteepness) {
-        return new OceanConfig(heightScale, speedScale, newSteepness, windAngle, windSpeed, octaves, randomness, distance, widthScale, seed);
+        return new OceanConfig(heightScale, speedScale, newSteepness, windAngle, windSpeed, octaves, randomness, distance, widthScale, sharpnessScale, seed);
     }
 
     public OceanConfig withWindAngle(double newAngle) {
-        return new OceanConfig(heightScale, speedScale, steepnessScale, newAngle, windSpeed, octaves, randomness, distance, widthScale, seed);
+        return new OceanConfig(heightScale, speedScale, steepnessScale, newAngle, windSpeed, octaves, randomness, distance, widthScale, sharpnessScale, seed);
     }
 
     public OceanConfig withWindSpeed(double newWindSpeed) {
-        return new OceanConfig(heightScale, speedScale, steepnessScale, windAngle, newWindSpeed, octaves, randomness, distance, widthScale, seed);
+        return new OceanConfig(heightScale, speedScale, steepnessScale, windAngle, newWindSpeed, octaves, randomness, distance, widthScale, sharpnessScale, seed);
     }
 
     public OceanConfig withOctaves(int newOctaves) {
-        return new OceanConfig(heightScale, speedScale, steepnessScale, windAngle, windSpeed, newOctaves, randomness, distance, widthScale, seed);
+        return new OceanConfig(heightScale, speedScale, steepnessScale, windAngle, windSpeed, newOctaves, randomness, distance, widthScale, sharpnessScale, seed);
     }
 
     public OceanConfig withRandomness(double newRandomness) {
-        return new OceanConfig(heightScale, speedScale, steepnessScale, windAngle, windSpeed, octaves, newRandomness, distance, widthScale, seed);
+        return new OceanConfig(heightScale, speedScale, steepnessScale, windAngle, windSpeed, octaves, newRandomness, distance, widthScale, sharpnessScale, seed);
     }
 
     public OceanConfig withDistance(double newDistance) {
-        return new OceanConfig(heightScale, speedScale, steepnessScale, windAngle, windSpeed, octaves, randomness, newDistance, widthScale, seed);
+        return new OceanConfig(heightScale, speedScale, steepnessScale, windAngle, windSpeed, octaves, randomness, newDistance, widthScale, sharpnessScale, seed);
     }
 
     public OceanConfig withWidthScale(double newWidthScale) {
-        return new OceanConfig(heightScale, speedScale, steepnessScale, windAngle, windSpeed, octaves, randomness, distance, newWidthScale, seed);
+        return new OceanConfig(heightScale, speedScale, steepnessScale, windAngle, windSpeed, octaves, randomness, distance, newWidthScale, sharpnessScale, seed);
+    }
+
+    public OceanConfig withSharpnessScale(double newSharpnessScale) {
+        return new OceanConfig(heightScale, speedScale, steepnessScale, windAngle, windSpeed, octaves, randomness, distance, widthScale, newSharpnessScale, seed);
     }
 
     public OceanConfig withSeed(long newSeed) {
-        return new OceanConfig(heightScale, speedScale, steepnessScale, windAngle, windSpeed, octaves, randomness, distance, widthScale, newSeed);
+        return new OceanConfig(heightScale, speedScale, steepnessScale, windAngle, windSpeed, octaves, randomness, distance, widthScale, sharpnessScale, newSeed);
     }
 }

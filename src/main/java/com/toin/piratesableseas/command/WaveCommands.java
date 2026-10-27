@@ -121,6 +121,11 @@ public final class WaveCommands {
                 .then(Commands.argument("value", DoubleArgumentType.doubleArg(0.5, 3.0))
                         .executes(ctx -> setWidth(ctx.getSource(), DoubleArgumentType.getDouble(ctx, "value")))));
 
+        // /sableseas wave sharpness <0.5 - 3.0> (sharpens crests)
+        wave.then(Commands.literal("sharpness")
+                .then(Commands.argument("value", DoubleArgumentType.doubleArg(0.5, 3.0))
+                        .executes(ctx -> setSharpness(ctx.getSource(), DoubleArgumentType.getDouble(ctx, "value")))));
+
         // /sableseas wave seed <number | random>
         wave.then(Commands.literal("seed")
                 .then(Commands.argument("value", StringArgumentType.word())
@@ -200,8 +205,8 @@ public final class WaveCommands {
                 " §7Wind Heading: §f%.1f° (%s)  §7Wind Speed: §f%.1f m/s",
                 cfg.windAngle(), cardinal, cfg.windSpeed())), false);
         src.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
-                " §7Octaves: §f%d  §7Randomness: §f%.2fx  §7Distance: §f%.1f blocks  §7Width: §f%.2fx",
-                cfg.octaves(), cfg.randomness(), cfg.distance(), cfg.widthScale())), false);
+                " §7Octaves: §f%d  §7Randomness: §f%.2fx  §7Distance: §f%.1f blocks  §7Width: §f%.2fx  §7Sharpness: §f%.2fx",
+                cfg.octaves(), cfg.randomness(), cfg.distance(), cfg.widthScale(), cfg.sharpnessScale())), false);
         src.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
                 " §7Seed: §f0x%X  §7Weather Factor: §f%.2fx  §7Sea Level: §fY=%.1f",
                 cfg.seed(), GerstnerOcean.getWeatherIntensity(), GerstnerOcean.getSeaLevel())), false);
@@ -270,6 +275,14 @@ public final class WaveCommands {
         broadcast(next);
         src.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
                 "§a[SableSeas] Ocean wave base/trough width set to §f%.2fx §7(crest curvature preserved)", value)), true);
+        return 1;
+    }
+
+    private static int setSharpness(CommandSourceStack src, double value) {
+        OceanConfig next = GerstnerOcean.getConfig().withSharpnessScale(value);
+        broadcast(next);
+        src.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
+                "§a[SableSeas] Ocean wave crest sharpness scale set to §f%.2fx", next.sharpnessScale())), true);
         return 1;
     }
 

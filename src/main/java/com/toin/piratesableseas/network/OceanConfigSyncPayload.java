@@ -31,6 +31,7 @@ public record OceanConfigSyncPayload(OceanConfig config) implements CustomPacket
                 buf.readDouble(),
                 buf.readDouble(), // distance
                 buf.readDouble(), // widthScale
+                buf.readDouble(), // sharpnessScale
                 buf.readLong()
         ));
     }
@@ -45,6 +46,7 @@ public record OceanConfigSyncPayload(OceanConfig config) implements CustomPacket
         buf.writeDouble(config.randomness());
         buf.writeDouble(config.distance());
         buf.writeDouble(config.widthScale());
+        buf.writeDouble(config.sharpnessScale());
         buf.writeLong(config.seed());
     }
 

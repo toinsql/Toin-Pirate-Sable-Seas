@@ -65,6 +65,13 @@ public class OceanSpectrumAndCommandsTest {
         assertEquals(16, clampedHigh.octaves());
         assertEquals(8.5, clampedHigh.randomness(), EPSILON, "Randomness must have no upper limit");
         assertEquals(500.0, clampedHigh.distance(), EPSILON);
+
+        // Test sharpness scale clamping [0.5, 3.0]
+        OceanConfig sharpLow = OceanConfig.DEFAULT.withSharpnessScale(0.1);
+        assertEquals(0.5, sharpLow.sharpnessScale(), EPSILON, "Sharpness scale must be clamped to min 0.5");
+
+        OceanConfig sharpHigh = OceanConfig.DEFAULT.withSharpnessScale(5.0);
+        assertEquals(3.0, sharpHigh.sharpnessScale(), EPSILON, "Sharpness scale must be clamped to max 3.0");
     }
 
     @Test
