@@ -1,4 +1,4 @@
-# Sable Seas – Roadmap de Prompts (M0 … M16)
+# Sable Seas – Roadmap de Prompts (M0 … M17)
 
 Prompts prontos para copiar, em inglês, pensados para um modelo fraco (3.8 Flash). Cada bloco ```text é **um prompt independente** – cole **P0 (Preâmbulo)** + o prompt da tarefa.
 
@@ -10,7 +10,7 @@ Prompts prontos para copiar, em inglês, pensados para um modelo fraco (3.8 Flas
 
 ## Ordem recomendada e dependências
 
-A ordem abaixo foi organizada em fases progressivas. As tarefas visuais e espaciais (M0, M2, M10, M9, M1, M12, M3, M11, M13, M14, M15, M16) foram priorizadas no início porque são mais leves para o modelo 3.8 Flash e não dependem de sistemas complexos de navios ou registro de blocos.
+A ordem abaixo foi organizada em fases progressivas. As tarefas visuais e espaciais (M0, M2, M10, M9, M1, M12, M3, M11, M13, M14, M15, M16, M17) foram priorizadas no início porque são mais leves para o modelo 3.8 Flash e não dependem de sistemas complexos de navios ou registro de blocos.
 
 | Ordem | Meta | Depende de | Observação |
 |---|---|---|---|
@@ -26,14 +26,15 @@ A ordem abaixo foi organizada em fases progressivas. As tarefas visuais e espaci
 | **9** | **M14** Espuma avançada, cáusticas e whitecaps | M3, M11, M13 | Camadas dinâmicas usando as texturas de FoamTextures (cáusticas pós-onda, carneirinhos estocásticos e cristas agudas) |
 | **10** | **M15** Textura d'água animada e direcionada | – | Animação do fluxo da textura d'água vanilla na direção da onda (apenas no anel de alta qualidade Ring 0) |
 | **11** | **M16** Ressaca e empurrão dinâmico de ondas grandes | – | Puxa o jogador no sentido inverso quando uma onda grande está vindo (ressaca) e empurra pra frente após passar a crista |
-| **12** | **M4** Tilt do barco vanilla | – | `BoatWaveMixin` / `BoatRenderMixin` (mantém inclinação suave no ar) |
-| **13** | **M5** Correntes marítimas | M2.1 | Campo determinístico que afeta jogadores, barcos e navios Sable |
-| **14** | **M6** Âncoras + corda de aço | M5 (opcional) | Bloco/item usando a mecânica do `rope_coupling` do Create: Simulated |
-| **15** | **M7** 🔴 Oclusão de água no casco | – | Base do M8; culling da água dentro do casco oco de navios Sable |
-| **16** | **M8** 🔴 Alagamento + balde | M6.1, M7 | Simulação de água fina entrando no casco + mecânica de balde |
+| **12** | **M17** Refração costeira de ondas em direção à praia (raio 35m) | M1, M12 (recomendado) | Ondas a menos de 35m de terra firme viram em direção à costa para levar jogadores, barcos e náufragos à praia |
+| **13** | **M4** Tilt do barco vanilla | – | `BoatWaveMixin` / `BoatRenderMixin` (mantém inclinação suave no ar) |
+| **14** | **M5** Correntes marítimas | M2.1 | Campo determinístico que afeta jogadores, barcos e navios Sable |
+| **15** | **M6** Âncoras + corda de aço | M5 (opcional) | Bloco/item usando a mecânica do `rope_coupling` do Create: Simulated |
+| **16** | **M7** 🔴 Oclusão de água no casco | – | Base do M8; culling da água dentro do casco oco de navios Sable |
+| **17** | **M8** 🔴 Alagamento + balde | M6.1, M7 | Simulação de água fina entrando no casco + mecânica de balde |
 
 > [!TIP]
-> **Flexibilidade para o 3.8 Flash:** Se quiser testar correções imediatas e melhorias visuais/costeiras, você pode rodar **M0**, **M10**, **M9**, **M1**, **M12**, **M13**, **M14**, **M15** e **M16** antes de qualquer outra tarefa, pois são focadas em correções cirúrgicas, matemática e ambiente aquático, sem depender de registro de novos blocos ou entidades.
+> **Flexibilidade para o 3.8 Flash:** Se quiser testar correções imediatas e melhorias visuais/costeiras, você pode rodar **M0**, **M10**, **M9**, **M1**, **M12**, **M13**, **M14**, **M15**, **M16** e **M17** antes de qualquer outra tarefa, pois são focadas em correções cirúrgicas, matemática e ambiente aquático, sem depender de registro de novos blocos ou entidades.
 
 ## Contexto técnico levantado do projeto (resumo para você)
 
@@ -1743,6 +1744,88 @@ Do:
 Run ./gradlew compileJava --no-daemon and report.
 Also, at the end of your response, provide a brief summary and a mini-tutorial (how wave undertow vs crest surge is determined by surface slope, how it affects swimming and boats, and how to adjust strength in config) covering everything added and modified in milestone M16.
 ```
+
+---
+
+# M17 – Refração Costeira de Ondas em Direção à Terra Firme (Raio 35m)
+
+**Objetivo:** Fazer com que as ondas a menos de 35 blocos de distância de uma terra firme mudem suavemente de direção para apontar diretamente para a praia/costa:
+1. **Regra de Terra Firme:** Apenas blocos sólidos ao nível do mar pertencentes a um grupo conectado de pelo menos 9 blocos sólidos (`MIN_CLUSTER_SIZE = 9`) e conectados ao fundo/chão contam. Blocos isolados, vitórias-régias, cercas ou destroços pequenos não contam.
+2. **Refração Contínua:** No mar aberto (> 35m de distância), as ondas seguem o vento global. Conforme se aproxima da terra firme (35m -> 0m), o vetor de propagação da onda gira suavemente (`smoothstep`) para apontar para a praia mais próxima.
+3. **Efeito Físico e Visual:** Jogadores nadando, barcos e náufragos são levados naturalmente em direção à terra pelas ondas e corrente costeira, e as cristas visuais quebram alinhadas à praia.
+
+---
+
+### M17.1 – Refração Costeira de Ondas em Direção à Praia
+
+```text
+Task M17.1: Implement coastal wave refraction within 35 blocks of solid land to steer waves, swimming players, and boats towards shore.
+
+Files to read:
+- src/main/java/com/toin/piratesableseas/ocean/WaterEnclosureDetector.java (connected solid land cluster check MIN_CLUSTER_SIZE=9, isGroundBlock).
+- src/main/java/com/toin/piratesableseas/ocean/EnclosureMath.java (hasConnectedCluster).
+- src/main/java/com/toin/piratesableseas/ocean/OceanEnvironment.java (distance transform and shoreline cache).
+- src/main/java/com/toin/piratesableseas/mixin/PlayerWaveMixin.java (lines 90-112).
+- src/main/java/com/toin/piratesableseas/mixin/BoatWaveMixin.java.
+- src/main/java/com/toin/piratesableseas/config/SableSeasConfig.java.
+
+Context:
+In coastal oceanography, as ocean waves approach shallow beaches and islands, they refract and bend so that wave crests roll directly towards the shoreline.
+The user wants waves within 35 blocks of solid land to steer towards the island, naturally washing players, boats, and drift ashore onto the beach.
+Solid land rule (same as M12):
+- Must be solid blocks at sea level (seaY - 1 and seaY) resting on ground blocks (isGroundBlock down to seabed).
+- Must belong to a connected cluster of at least 9 solid blocks (EnclosureMath.hasConnectedCluster >= 9).
+- Single isolated blocks, floating posts, fences, or tiny reefs (< 9 blocks) do NOT count as solid land.
+
+Do:
+1. Create src/main/java/com/toin/piratesableseas/ocean/CoastalRefractionMath.java (pure Java, zero Minecraft imports):
+   - Record: public record RefractedDirection(double dirX, double dirZ, double shoreWeight, double distanceToLand) {}
+   - Method: public static RefractedDirection computeRefractedDirection(
+         double windDirX, double windDirZ, double toLandDirX, double toLandDirZ,
+         double distanceToLand, double maxRadius
+     ):
+     * If distanceToLand >= maxRadius or distanceToLand < 0.0:
+       return new RefractedDirection(windDirX, windDirZ, 0.0, distanceToLand);
+     * Compute shoreWeight = smoothstep(maxRadius, 0.0, distanceToLand).
+     * Blend directions:
+       double bx = (1.0 - shoreWeight) * windDirX + shoreWeight * toLandDirX;
+       double bz = (1.0 - shoreWeight) * windDirZ + shoreWeight * toLandDirZ;
+       double len = Math.hypot(bx, bz);
+       if (len < 1e-6) return new RefractedDirection(windDirX, windDirZ, 0.0, distanceToLand);
+       return new RefractedDirection(bx / len, bz / len, shoreWeight, distanceToLand);
+   - Unit tests in src/test/java/com/toin/piratesableseas/ocean/CoastalRefractionMathTest.java (JUnit 5):
+     * testOpenOceanReturnsPureWind: distance 40m -> weight 0.0, exact wind vector.
+     * testBeachReturnsPureShore: distance 0m -> weight 1.0, exact shore vector.
+     * testMidpointBlends: distance 17.5m -> weight ~0.5, normalized intermediate vector.
+     * testNormalizedOutput: assert length is always 1.0 +- 1e-6.
+2. In OceanEnvironment.java:
+   - Expose public static RefractedDirection getRefractedWaveDirection(BlockGetter level, double x, double z):
+     * Queries distance to nearest valid solid land cluster within 35 blocks.
+       (Valid land: solid block at sea level, connected to ground, cluster >= 9 using WaterEnclosureDetector / EnclosureMath checks).
+     * If nearest land found within 35 blocks:
+       Vector towards land: toLandDirX = landX - x, toLandDirZ = landZ - z (normalized).
+       Calls CoastalRefractionMath.computeRefractedDirection(windDirX, windDirZ, toLandDirX, toLandDirZ, dist, 35.0).
+     * Cache results in chunk distance cache to avoid repeated raycasting or block scans per tick.
+3. In PlayerWaveMixin.java & BoatWaveMixin.java:
+   - When in ocean water near an island, use the refracted wave direction from OceanEnvironment.getRefractedWaveDirection(world, posX, posZ) when applying wave flow and surge drift:
+     * Swimming players near an island are naturally steered and carried towards the nearest beach/coastline!
+     * Small boats drifting near the shore are washed directly onto the sand.
+4. In SableSeasConfig.java:
+   - Add configs:
+     * enableCoastalRefraction (boolean, default: true)
+     * coastalRefractionRadius (double 10.0 to 64.0, default: 35.0)
+5. Create docs/notes/M17_manual_qa.md:
+   - Checklist for in-game verification:
+     1. (35m Coastal Refraction): Swim 30 blocks away from an island beach. Observe the waves and water currents turning towards the island.
+     2. (Carried to Beach): Stop moving (idle in water) within 35 blocks of the coast. Confirm the water naturally carries your character all the way to dry sand.
+     3. (Cluster Size Check): Place a single 1x1 pillar or 3-block floating raft in open ocean. Verify waves do NOT turn towards it (ignored because cluster < 9).
+     4. (Open Ocean Wind Preserved): Swim 40+ blocks away into open ocean. Verify waves travel 100% in the global wind direction.
+     5. (Zero GC lag): Verify smooth frame rates with no allocation stutter.
+
+Run ./gradlew test --no-daemon and ./gradlew compileJava --no-daemon. Report.
+Also, at the end of your response, provide a brief summary and a mini-tutorial (how coastal refraction detects valid land clusters >= 9, blends directions using smoothstep over 35m, and how to verify in-game) covering everything added and modified in milestone M17.
+```
+
 
 
 
