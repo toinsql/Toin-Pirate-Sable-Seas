@@ -97,15 +97,24 @@ public final class OceanMeshMath {
     }
 
     /**
+     * Water surface opacity configuration (Alpha range: 0.0f = fully transparent, 1.0f = 100% solid/opaque).
+     * You can adjust these values here:
+     * - WATER_MIN_OPACITY: Opacity when looking straight down vertically into the water.
+     * - WATER_MAX_OPACITY: Opacity when looking horizontally across waves at grazing angles.
+     */
+    public static final float WATER_MIN_OPACITY = 0.85f;
+    public static final float WATER_MAX_OPACITY = 0.98f;
+
+    /**
      * Calculates grazing factor and modulates water alpha based on viewing angle from camera.
-     * Horizontal grazing view: alpha scales to ~0.94 - 0.97 (~0.95).
-     * Overhead view (looking straight down): alpha stays at natural water transparency (~0.60).
+     * Horizontal grazing view: alpha scales towards WATER_MAX_OPACITY.
+     * Overhead view (looking straight down): alpha stays at WATER_MIN_OPACITY.
      */
     public static float computeFresnelAlpha(double wx, double wz, float vertY, double camX, double camY, double camZ) {
         double horizDist = Math.hypot(wx - camX, wz - camZ);
         double dy = Math.abs(vertY - camY);
         float grazingFactor = (float) Math.min(1.0, horizDist / (horizDist + dy * 2.2 + 0.8));
-        return 0.60f + grazingFactor * (0.95f - 0.60f);
+        return WATER_MIN_OPACITY + grazingFactor * (WATER_MAX_OPACITY - WATER_MIN_OPACITY);
     }
 
     /**

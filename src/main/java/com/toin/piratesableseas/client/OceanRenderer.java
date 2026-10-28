@@ -56,7 +56,7 @@ public class OceanRenderer {
     private static final int COUNT_2_1D = MAX_STEPS_2 + 1;      // 65
     private static final int TOTAL_VERT_2 = COUNT_2_1D * COUNT_2_1D; // 4225
 
-    private static final float WATER_ALPHA = 0.95f;
+    private static final float WATER_ALPHA = OceanMeshMath.WATER_MAX_OPACITY;
     private static final double FOAM_UV_SCALE = 0.05; // matches Physics Mod: world * 0.05 * textureScale
     private static final float FOAM_Y_OFFSET = 0.02f; // lifts foam overlay above the water quad (z-fighting)
 
