@@ -828,73 +828,166 @@ public class OceanRenderer {
 
         try {
             /* =================================================================
-             * PASS 4: Render Ring 0 (Near LOD, 0..radius0) Quads (Front-to-Back)
+             * PASS 4: Render Ring 0 (Near LOD, 0..radius0) Quads (Front-to-Back from Camera)
              * ================================================================= */
-            int c0 = steps0 / 2;
-            for (int r = 1; r <= c0; r++) {
-                int minI = c0 - r;
-                int maxI = c0 + r - 1;
-                int minJ = c0 - r;
-                int maxJ = c0 + r - 1;
+            int camI0 = (int) Math.floor((camX - minX0) / STEP_0);
+            int camJ0 = (int) Math.floor((camZ - minZ0) / STEP_0);
+            camI0 = Math.max(0, Math.min(steps0 - 1, camI0));
+            camJ0 = Math.max(0, Math.min(steps0 - 1, camJ0));
+
+            // Shell 0: quad directly containing the camera
+            renderRing0Quad(camI0, camJ0, consumer, foamConsumer, poseMatrix, irisBuilder, waterBlockId, level, count0, minX0, minZ0, u0, u1, v0, v1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
+
+            int maxR0 = Math.max(Math.max(camI0, steps0 - 1 - camI0), Math.max(camJ0, steps0 - 1 - camJ0));
+            for (int r = 1; r <= maxR0; r++) {
+                int minI = camI0 - r;
+                int maxI = camI0 + r;
+                int minJ = camJ0 - r;
+                int maxJ = camJ0 + r;
+
+                int clampedMinI = Math.max(0, minI);
+                int clampedMaxI = Math.min(steps0 - 1, maxI);
 
                 // Top & Bottom edges
-                for (int i = minI; i <= maxI; i++) {
-                    renderRing0Quad(i, minJ, consumer, foamConsumer, poseMatrix, irisBuilder, waterBlockId, level, count0, minX0, minZ0, u0, u1, v0, v1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
-                    renderRing0Quad(i, maxJ, consumer, foamConsumer, poseMatrix, irisBuilder, waterBlockId, level, count0, minX0, minZ0, u0, u1, v0, v1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
+                if (minJ >= 0 && minJ < steps0) {
+                    for (int i = clampedMinI; i <= clampedMaxI; i++) {
+                        renderRing0Quad(i, minJ, consumer, foamConsumer, poseMatrix, irisBuilder, waterBlockId, level, count0, minX0, minZ0, u0, u1, v0, v1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
+                    }
                 }
-                // Left & Right edges (excluding corners)
-                for (int j = minJ + 1; j < maxJ; j++) {
-                    renderRing0Quad(minI, j, consumer, foamConsumer, poseMatrix, irisBuilder, waterBlockId, level, count0, minX0, minZ0, u0, u1, v0, v1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
-                    renderRing0Quad(maxI, j, consumer, foamConsumer, poseMatrix, irisBuilder, waterBlockId, level, count0, minX0, minZ0, u0, u1, v0, v1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
+                if (maxJ >= 0 && maxJ < steps0) {
+                    for (int i = clampedMinI; i <= clampedMaxI; i++) {
+                        renderRing0Quad(i, maxJ, consumer, foamConsumer, poseMatrix, irisBuilder, waterBlockId, level, count0, minX0, minZ0, u0, u1, v0, v1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
+                    }
+                }
+                // Left & Right edges (excluding corners already rendered in Top/Bottom)
+                int leftStartJ = Math.max(0, minJ + 1);
+                int leftEndJ = Math.min(steps0 - 1, maxJ - 1);
+                if (minI >= 0 && minI < steps0) {
+                    for (int j = leftStartJ; j <= leftEndJ; j++) {
+                        renderRing0Quad(minI, j, consumer, foamConsumer, poseMatrix, irisBuilder, waterBlockId, level, count0, minX0, minZ0, u0, u1, v0, v1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
+                    }
+                }
+                if (maxI >= 0 && maxI < steps0) {
+                    for (int j = leftStartJ; j <= leftEndJ; j++) {
+                        renderRing0Quad(maxI, j, consumer, foamConsumer, poseMatrix, irisBuilder, waterBlockId, level, count0, minX0, minZ0, u0, u1, v0, v1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
+                    }
                 }
             }
 
             /* =================================================================
-             * PASS 5: Render Ring 1 (Mid LOD, radius0..radius1) Quads (Front-to-Back)
+             * PASS 5: Render Ring 1 (Mid LOD, radius0..radius1) Quads (Front-to-Back from Camera)
              * ================================================================= */
             if (r2 > radius0) {
-                int c1 = steps1 / 2;
-                int rIn1 = radius0 / STEP_1;
-                for (int r = rIn1 + 1; r <= c1; r++) {
-                    int minI = c1 - r;
-                    int maxI = c1 + r - 1;
-                    int minJ = c1 - r;
-                    int maxJ = c1 + r - 1;
+                int camI1 = (int) Math.floor((camX - minX1) / STEP_1);
+                int camJ1 = (int) Math.floor((camZ - minZ1) / STEP_1);
+                camI1 = Math.max(0, Math.min(steps1 - 1, camI1));
+                camJ1 = Math.max(0, Math.min(steps1 - 1, camJ1));
+
+                int r0InnerI0 = (radius1 - radius0) / STEP_1;
+                int r0InnerI1 = (radius1 + radius0) / STEP_1;
+                int r0InnerJ0 = (radius1 - radius0) / STEP_1;
+                int r0InnerJ1 = (radius1 + radius0) / STEP_1;
+
+                if (camI1 < r0InnerI0 || camI1 >= r0InnerI1 || camJ1 < r0InnerJ0 || camJ1 >= r0InnerJ1) {
+                    renderRing1Quad(camI1, camJ1, consumer, foamConsumer, poseMatrix, irisBuilder, waterBlockId, count1, minX1, minZ1, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
+                }
+
+                int maxR1 = Math.max(Math.max(camI1, steps1 - 1 - camI1), Math.max(camJ1, steps1 - 1 - camJ1));
+                for (int r = 1; r <= maxR1; r++) {
+                    int minI = camI1 - r;
+                    int maxI = camI1 + r;
+                    int minJ = camJ1 - r;
+                    int maxJ = camJ1 + r;
+
+                    int clampedMinI = Math.max(0, minI);
+                    int clampedMaxI = Math.min(steps1 - 1, maxI);
 
                     // Top & Bottom edges
-                    for (int i = minI; i <= maxI; i++) {
-                        renderRing1Quad(i, minJ, consumer, foamConsumer, poseMatrix, irisBuilder, waterBlockId, count1, minX1, minZ1, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
-                        renderRing1Quad(i, maxJ, consumer, foamConsumer, poseMatrix, irisBuilder, waterBlockId, count1, minX1, minZ1, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
+                    if (minJ >= 0 && minJ < steps1) {
+                        for (int i = clampedMinI; i <= clampedMaxI; i++) {
+                            if (i >= r0InnerI0 && i < r0InnerI1 && minJ >= r0InnerJ0 && minJ < r0InnerJ1) continue;
+                            renderRing1Quad(i, minJ, consumer, foamConsumer, poseMatrix, irisBuilder, waterBlockId, count1, minX1, minZ1, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
+                        }
                     }
-                    // Left & Right edges (excluding corners)
-                    for (int j = minJ + 1; j < maxJ; j++) {
-                        renderRing1Quad(minI, j, consumer, foamConsumer, poseMatrix, irisBuilder, waterBlockId, count1, minX1, minZ1, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
-                        renderRing1Quad(maxI, j, consumer, foamConsumer, poseMatrix, irisBuilder, waterBlockId, count1, minX1, minZ1, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
+                    if (maxJ >= 0 && maxJ < steps1) {
+                        for (int i = clampedMinI; i <= clampedMaxI; i++) {
+                            if (i >= r0InnerI0 && i < r0InnerI1 && maxJ >= r0InnerJ0 && maxJ < r0InnerJ1) continue;
+                            renderRing1Quad(i, maxJ, consumer, foamConsumer, poseMatrix, irisBuilder, waterBlockId, count1, minX1, minZ1, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
+                        }
+                    }
+                    // Left & Right edges (excluding corners already rendered in Top/Bottom)
+                    int leftStartJ = Math.max(0, minJ + 1);
+                    int leftEndJ = Math.min(steps1 - 1, maxJ - 1);
+                    if (minI >= 0 && minI < steps1) {
+                        for (int j = leftStartJ; j <= leftEndJ; j++) {
+                            if (minI >= r0InnerI0 && minI < r0InnerI1 && j >= r0InnerJ0 && j < r0InnerJ1) continue;
+                            renderRing1Quad(minI, j, consumer, foamConsumer, poseMatrix, irisBuilder, waterBlockId, count1, minX1, minZ1, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
+                        }
+                    }
+                    if (maxI >= 0 && maxI < steps1) {
+                        for (int j = leftStartJ; j <= leftEndJ; j++) {
+                            if (maxI >= r0InnerI0 && maxI < r0InnerI1 && j >= r0InnerJ0 && j < r0InnerJ1) continue;
+                            renderRing1Quad(maxI, j, consumer, foamConsumer, poseMatrix, irisBuilder, waterBlockId, count1, minX1, minZ1, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
+                        }
                     }
                 }
             }
 
             /* =================================================================
-             * PASS 6: Render Ring 2 (Far LOD, radius1..r2) Quads (Front-to-Back)
+             * PASS 6: Render Ring 2 (Far LOD, radius1..r2) Quads (Front-to-Back from Camera)
              * ================================================================= */
             if (r2 > radius1) {
-                int c2 = steps2 / 2;
-                int rIn2 = radius1 / step2;
-                for (int r = rIn2 + 1; r <= c2; r++) {
-                    int minI = c2 - r;
-                    int maxI = c2 + r - 1;
-                    int minJ = c2 - r;
-                    int maxJ = c2 + r - 1;
+                int camI2 = (int) Math.floor((camX - minX2) / step2);
+                int camJ2 = (int) Math.floor((camZ - minZ2) / step2);
+                camI2 = Math.max(0, Math.min(steps2 - 1, camI2));
+                camJ2 = Math.max(0, Math.min(steps2 - 1, camJ2));
+
+                int r1InnerI0 = (steps2 / 2) - (radius1 / step2);
+                int r1InnerI1 = (steps2 / 2) + (radius1 / step2);
+                int r1InnerJ0 = (steps2 / 2) - (radius1 / step2);
+                int r1InnerJ1 = (steps2 / 2) + (radius1 / step2);
+
+                if (camI2 < r1InnerI0 || camI2 >= r1InnerI1 || camJ2 < r1InnerJ0 || camJ2 >= r1InnerJ1) {
+                    renderRing2Quad(camI2, camJ2, consumer, foamConsumer, poseMatrix, irisBuilder, waterBlockId, count2, minX2, minZ2, step2, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, r2, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
+                }
+
+                int maxR2 = Math.max(Math.max(camI2, steps2 - 1 - camI2), Math.max(camJ2, steps2 - 1 - camJ2));
+                for (int r = 1; r <= maxR2; r++) {
+                    int minI = camI2 - r;
+                    int maxI = camI2 + r;
+                    int minJ = camJ2 - r;
+                    int maxJ = camJ2 + r;
+
+                    int clampedMinI = Math.max(0, minI);
+                    int clampedMaxI = Math.min(steps2 - 1, maxI);
 
                     // Top & Bottom edges
-                    for (int i = minI; i <= maxI; i++) {
-                        renderRing2Quad(i, minJ, consumer, foamConsumer, poseMatrix, irisBuilder, waterBlockId, count2, minX2, minZ2, step2, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, r2, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
-                        renderRing2Quad(i, maxJ, consumer, foamConsumer, poseMatrix, irisBuilder, waterBlockId, count2, minX2, minZ2, step2, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, r2, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
+                    if (minJ >= 0 && minJ < steps2) {
+                        for (int i = clampedMinI; i <= clampedMaxI; i++) {
+                            if (i >= r1InnerI0 && i < r1InnerI1 && minJ >= r1InnerJ0 && minJ < r1InnerJ1) continue;
+                            renderRing2Quad(i, minJ, consumer, foamConsumer, poseMatrix, irisBuilder, waterBlockId, count2, minX2, minZ2, step2, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, r2, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
+                        }
                     }
-                    // Left & Right edges (excluding corners)
-                    for (int j = minJ + 1; j < maxJ; j++) {
-                        renderRing2Quad(minI, j, consumer, foamConsumer, poseMatrix, irisBuilder, waterBlockId, count2, minX2, minZ2, step2, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, r2, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
-                        renderRing2Quad(maxI, j, consumer, foamConsumer, poseMatrix, irisBuilder, waterBlockId, count2, minX2, minZ2, step2, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, r2, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
+                    if (maxJ >= 0 && maxJ < steps2) {
+                        for (int i = clampedMinI; i <= clampedMaxI; i++) {
+                            if (i >= r1InnerI0 && i < r1InnerI1 && maxJ >= r1InnerJ0 && maxJ < r1InnerJ1) continue;
+                            renderRing2Quad(i, maxJ, consumer, foamConsumer, poseMatrix, irisBuilder, waterBlockId, count2, minX2, minZ2, step2, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, r2, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
+                        }
+                    }
+                    // Left & Right edges (excluding corners already rendered in Top/Bottom)
+                    int leftStartJ = Math.max(0, minJ + 1);
+                    int leftEndJ = Math.min(steps2 - 1, maxJ - 1);
+                    if (minI >= 0 && minI < steps2) {
+                        for (int j = leftStartJ; j <= leftEndJ; j++) {
+                            if (minI >= r1InnerI0 && minI < r1InnerI1 && j >= r1InnerJ0 && j < r1InnerJ1) continue;
+                            renderRing2Quad(minI, j, consumer, foamConsumer, poseMatrix, irisBuilder, waterBlockId, count2, minX2, minZ2, step2, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, r2, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
+                        }
+                    }
+                    if (maxI >= 0 && maxI < steps2) {
+                        for (int j = leftStartJ; j <= leftEndJ; j++) {
+                            if (maxI >= r1InnerI0 && maxI < r1InnerI1 && j >= r1InnerJ0 && j < r1InnerJ1) continue;
+                            renderRing2Quad(maxI, j, consumer, foamConsumer, poseMatrix, irisBuilder, waterBlockId, count2, minX2, minZ2, step2, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, r2, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
+                        }
                     }
                 }
             }
