@@ -2,6 +2,7 @@ package com.toin.piratesableseas.mixin;
 
 import com.toin.piratesableseas.ocean.BoatTiltMath;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
+import com.toin.piratesableseas.ocean.OceanCurrents;
 import com.toin.piratesableseas.ocean.OceanEnvironment;
 import com.toin.piratesableseas.ocean.WaveBoatAccess;
 import com.toin.piratesableseas.ocean.WaveVec3;
@@ -336,6 +337,22 @@ public abstract class BoatWaveMixin extends Entity implements WaveBoatAccess {
         double driftDeltaZ = (flowTickZ - motion.z) * WAVE_DRIFT_FACTOR;
         double newMotionX = motion.x * invFric + driftDeltaX;
         double newMotionZ = motion.z * invFric + driftDeltaZ;
+
+        // Macro ocean current drift (when in ocean waves and not airborne)
+        if (!this.sableSeas$isAirborne) {
+            long seed = GerstnerOcean.getConfig().seed();
+            float waveFactor = OceanEnvironment.getWaveFactor(world, boatX, boatZ);
+            OceanCurrents.Current current = OceanCurrents.sampleWithShore(seed, boatX, boatZ, worldTime, waveFactor);
+            if (current.speed() > 0.0) {
+                double playerThrust = (this.inputUp ? 0.055 : 0.0) + (this.inputDown ? 0.015 : 0.0);
+                if (playerThrust <= current.speed()) {
+                    double currentDvX = (current.vx() - motion.x) * 0.04;
+                    double currentDvZ = (current.vz() - motion.z) * 0.04;
+                    newMotionX += currentDvX;
+                    newMotionZ += currentDvZ;
+                }
+            }
+        }
 
         // Player forward propulsion boost on ocean waves
         if (this.inputUp) {
