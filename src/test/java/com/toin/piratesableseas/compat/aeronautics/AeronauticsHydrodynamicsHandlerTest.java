@@ -1,7 +1,9 @@
 package com.toin.piratesableseas.compat.aeronautics;
 
 import com.toin.piratesableseas.ocean.GerstnerOcean;
+import com.toin.piratesableseas.ocean.OceanCurrents;
 import com.toin.piratesableseas.ocean.WaveVec3;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -19,6 +21,12 @@ public class AeronauticsHydrodynamicsHandlerTest {
     @BeforeEach
     public void setup() {
         GerstnerOcean.resetToDefaultOctaves();
+        OceanCurrents.resetToDefaults();
+    }
+
+    @AfterEach
+    public void tearDown() {
+        OceanCurrents.resetToDefaults();
     }
 
     @Test
@@ -112,5 +120,55 @@ public class AeronauticsHydrodynamicsHandlerTest {
         // Drag along Z should be negative (opposing positive Z velocity)
         assertTrue(result.totalForce().z() < 0.0,
                 "Hydrodynamic drag force along Z must oppose forward motion: " + result.totalForce().z());
+    }
+
+    @Test
+    @DisplayName("Body at rest in a current of 1 m/s receives a net force along the current direction")
+    public void testBodyAtRestInCurrentReceivesNetForce() {
+        List<AeronauticsHydrodynamicsHandler.HullContactPoint> hull =
+                AeronauticsHydrodynamicsHandler.generateHullGrid(-2.0, 2.0, -2.0, 2.0, 0.0, 1.0, 1.0);
+
+        double seaLevel = GerstnerOcean.getSeaLevel();
+        double bargeY = seaLevel - 0.5;
+        double[][] identityRotation = AeronauticsHydrodynamicsHandler.createRotationMatrix(0.0, 0.0, 0.0);
+
+        AeronauticsHydrodynamicsHandler.ContraptionBodyState state =
+                new AeronauticsHydrodynamicsHandler.ContraptionBodyState(
+                        new WaveVec3(0.0, bargeY, 0.0),
+                        identityRotation,
+                        WaveVec3.ZERO, // Body at rest
+                        WaveVec3.ZERO,
+                        5000.0
+                );
+
+        try {
+            // Configure current to 1 m/s (1 m/s / 20 ticks/sec = 0.05 blocks/tick)
+            OceanCurrents.setEnabled(true);
+            OceanCurrents.setStrength(0.05);
+
+            long seed = GerstnerOcean.getConfig().seed();
+            OceanCurrents.Current current = OceanCurrents.sampleWithShore(seed, 0.0, 0.0, 0, 1.0f);
+            double currentSpeed = current.speed() * GerstnerOcean.TICKS_PER_SECOND;
+            assertTrue(currentSpeed > 0.0, "Sampled current speed must be non-zero");
+
+            AeronauticsHydrodynamicsHandler.HydrodynamicResult resultWithCurrent =
+                    AeronauticsHydrodynamicsHandler.computeHydrodynamics(state, hull, 0, 0.0f);
+
+            // Net horizontal force must have a positive projection (dot product) along the current direction
+            WaveVec3 forceWithCurrent = resultWithCurrent.totalForce();
+            double dotCurrent = forceWithCurrent.x() * current.vx() + forceWithCurrent.z() * current.vz();
+            assertTrue(dotCurrent > 0.0, "Net horizontal force must act along the current direction");
+
+            // With current = 0 (disabled), behaviour is unchanged
+            OceanCurrents.setEnabled(false);
+            AeronauticsHydrodynamicsHandler.HydrodynamicResult resultZeroCurrent =
+                    AeronauticsHydrodynamicsHandler.computeHydrodynamics(state, hull, 0, 0.0f);
+
+            WaveVec3 forceZeroCurrent = resultZeroCurrent.totalForce();
+            double dotZero = forceZeroCurrent.x() * current.vx() + forceZeroCurrent.z() * current.vz();
+            assertTrue(dotCurrent > dotZero, "Active current must produce greater force in current direction than zero current");
+        } finally {
+            OceanCurrents.resetToDefaults();
+        }
     }
 }

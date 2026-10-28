@@ -2,6 +2,7 @@ package com.toin.piratesableseas.compat.aeronautics;
 
 import com.mojang.logging.LogUtils;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
+import com.toin.piratesableseas.ocean.OceanCurrents;
 import com.toin.piratesableseas.ocean.OceanEnvironment;
 import com.toin.piratesableseas.ocean.WaveVec3;
 import net.minecraft.core.BlockPos;
@@ -669,6 +670,7 @@ public final class SableSubLevelHandler {
             WaveVec3 netTorque = WaveVec3.ZERO;
             WaveVec3 groundTruthWaveNormal = WaveVec3.ZERO;
             double shipSpeed = vLin.length();
+            long seed = GerstnerOcean.getConfig().seed();
 
             for (DynamicHullPoint hp : hullData.points()) {
                 // Transform local offset r_local to world offset r_world = R * r_local
@@ -693,7 +695,17 @@ public final class SableSubLevelHandler {
 
                 // Hull point velocity in world space: v_point = v_lin + (v_ang x r_world)
                 WaveVec3 pointVel = vLin.add(vAng.cross(rWorld));
-                WaveVec3 relVel = flowVel.subtract(pointVel);
+
+                // Macro ocean current (converted from blocks/tick to m/s: 20 ticks/sec)
+                float waveFactor = OceanEnvironment.getWaveFactor(level, worldPoint.x(), worldPoint.z());
+                OceanCurrents.Current current = OceanCurrents.sampleWithShore(seed, worldPoint.x(), worldPoint.z(), gameTime, waveFactor);
+                WaveVec3 currentVel = new WaveVec3(
+                        current.vx() * GerstnerOcean.TICKS_PER_SECOND,
+                        0.0,
+                        current.vz() * GerstnerOcean.TICKS_PER_SECOND
+                );
+                WaveVec3 effectivePointVel = submerged ? pointVel.subtract(currentVel) : pointVel;
+                WaveVec3 relVel = flowVel.subtract(effectivePointVel);
 
                 // Outward hull surface normal in world space: n_world = R * n_local
                 WaveVec3 nLocal = new WaveVec3(hp.normLocalX, hp.normLocalY, hp.normLocalZ);
@@ -886,9 +898,13 @@ public final class SableSubLevelHandler {
             double fHeaveDamp = -relHeaveVel * mass * heaveDampCoeff * downwardLockFactor;
             netForce = netForce.add(0.0, fHeaveDamp, 0.0);
 
-            // Horizontal drift damping (water resistance)
+            // Horizontal drift damping (water resistance relative to moving water)
             double driftDampCoeff = 0.5 * subFrac;
-            netForce = netForce.add(-vLin.x() * mass * driftDampCoeff, 0.0, -vLin.z() * mass * driftDampCoeff);
+            float comWaveFactor = OceanEnvironment.getWaveFactor(level, comWorld.x(), comWorld.z());
+            OceanCurrents.Current comCurrent = OceanCurrents.sampleWithShore(seed, comWorld.x(), comWorld.z(), gameTime, comWaveFactor);
+            double relLinX = vLin.x() - comCurrent.vx() * GerstnerOcean.TICKS_PER_SECOND;
+            double relLinZ = vLin.z() - comCurrent.vz() * GerstnerOcean.TICKS_PER_SECOND;
+            netForce = netForce.add(-relLinX * mass * driftDampCoeff, 0.0, -relLinZ * mass * driftDampCoeff);
 
             // 9. World Impulse Calculation: J = F * dt
             double jWorldX = netForce.x() * deltaTime;

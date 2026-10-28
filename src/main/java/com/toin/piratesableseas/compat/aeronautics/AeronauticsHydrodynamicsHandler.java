@@ -1,6 +1,7 @@
 package com.toin.piratesableseas.compat.aeronautics;
 
 import com.toin.piratesableseas.ocean.GerstnerOcean;
+import com.toin.piratesableseas.ocean.OceanCurrents;
 import com.toin.piratesableseas.ocean.WaveVec3;
 
 import java.util.ArrayList;
@@ -128,8 +129,18 @@ public final class AeronauticsHydrodynamicsHandler {
                 // Wave orbital flow velocity v_flow at surface
                 WaveVec3 waveVelocity = GerstnerOcean.getWaterFlowVelocity(worldPos.x(), worldPos.z(), worldTimeTicks, partialTick);
 
-                // Relative velocity between fluid and hull point: v_rel = v_wave - v_point
-                WaveVec3 relativeVelocity = waveVelocity.subtract(pointVelocity);
+                // Ocean macro current velocity (converted from blocks/tick to m/s: 20 ticks/sec)
+                long seed = GerstnerOcean.getConfig().seed();
+                OceanCurrents.Current current = OceanCurrents.sampleWithShore(seed, worldPos.x(), worldPos.z(), worldTimeTicks, 1.0f);
+                WaveVec3 currentVelocity = new WaveVec3(
+                        current.vx() * GerstnerOcean.TICKS_PER_SECOND,
+                        0.0,
+                        current.vz() * GerstnerOcean.TICKS_PER_SECOND
+                );
+                WaveVec3 effectivePointVelocity = pointVelocity.subtract(currentVelocity);
+
+                // Relative velocity between fluid and hull point: v_rel = v_wave - (v_point - v_current)
+                WaveVec3 relativeVelocity = waveVelocity.subtract(effectivePointVelocity);
                 double relSpeed = relativeVelocity.length();
 
                 // Quadratic Form Drag: F_drag = 0.5 * rho * C_d * A * |v_rel| * v_rel + C_viscous * v_rel
