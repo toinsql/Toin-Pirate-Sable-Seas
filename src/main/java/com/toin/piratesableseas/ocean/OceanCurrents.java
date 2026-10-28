@@ -111,6 +111,7 @@ public final class OceanCurrents {
 
     /**
      * Samples the unattenuated ocean current vector at given world coordinates and game time.
+     * Aligns with the dominant ocean wave propagation direction.
      *
      * @param seed      world ocean seed
      * @param x         world coordinate X
@@ -119,6 +120,21 @@ public final class OceanCurrents {
      * @return current velocity vector in blocks/tick, or (0,0) if disabled
      */
     public static Current sample(long seed, double x, double z, double timeTicks) {
+        double waveAngle = Math.toRadians(GerstnerOcean.getConfig().windAngle());
+        return sample(seed, x, z, timeTicks, waveAngle);
+    }
+
+    /**
+     * Samples the unattenuated ocean current vector aligned to a specified base wave heading angle.
+     *
+     * @param seed      world ocean seed
+     * @param x         world coordinate X
+     * @param z         world coordinate Z
+     * @param timeTicks world elapsed time in ticks
+     * @param waveAngle base wave propagation heading angle in radians
+     * @return current velocity vector in blocks/tick, or (0,0) if disabled
+     */
+    public static Current sample(long seed, double x, double z, double timeTicks, double waveAngle) {
         if (!enabled) {
             return Current.ZERO;
         }
@@ -146,7 +162,8 @@ public final class OceanCurrents {
         double noiseA = OceanNoise.noise2D(uA, vA);
         double noiseB = OceanNoise.noise2D(uB, vB);
 
-        double angle = noiseA * (2.0 * Math.PI);
+        // Align current to wave propagation direction with subtle natural meander (+/- 36 degrees)
+        double angle = waveAngle + noiseA * (Math.PI * 0.20);
         double magnitude = 0.35 + 0.65 * Math.clamp(Math.abs(noiseB), 0.0, 1.0);
 
         double effectiveSpeed = magnitude * curStrength;
@@ -168,11 +185,27 @@ public final class OceanCurrents {
      * @return shore-attenuated current velocity vector in blocks/tick
      */
     public static Current sampleWithShore(long seed, double x, double z, double timeTicks, float waveFactor) {
+        double waveAngle = Math.toRadians(GerstnerOcean.getConfig().windAngle());
+        return sampleWithShore(seed, x, z, timeTicks, waveFactor, waveAngle);
+    }
+
+    /**
+     * Samples the ocean current modulated by proximity to shorelines and aligned to a wave heading angle.
+     *
+     * @param seed       world ocean seed
+     * @param x          world coordinate X
+     * @param z          world coordinate Z
+     * @param timeTicks  world elapsed time in ticks
+     * @param waveFactor ocean wave factor (0.0 at shore / land / river, 1.0 in deep open ocean)
+     * @param waveAngle  base wave propagation heading angle in radians
+     * @return shore-attenuated current velocity vector in blocks/tick
+     */
+    public static Current sampleWithShore(long seed, double x, double z, double timeTicks, float waveFactor, double waveAngle) {
         if (Float.isNaN(waveFactor) || waveFactor <= 0.0f) {
             return Current.ZERO;
         }
 
-        Current base = sample(seed, x, z, timeTicks);
+        Current base = sample(seed, x, z, timeTicks, waveAngle);
         if (base.vx() == 0.0 && base.vz() == 0.0) {
             return Current.ZERO;
         }

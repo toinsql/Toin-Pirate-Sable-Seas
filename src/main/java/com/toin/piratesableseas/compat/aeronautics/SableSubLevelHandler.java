@@ -70,9 +70,19 @@ public final class SableSubLevelHandler {
     private static Method handleGetAngVelMethod = null;
     private static Method getAllSubLevelsMethod = null;
     private static Method getLastNetworkedStoppedMethod = null;
+    private static Method getQueuedForceGroupsMethod = null;
     private static Field subLevelsArrayField = null;
     private static Field activeTicketsField = null;
     private static Field allSubLevelsField = null;
+
+    // Dynamics state per sublevel to track external forces and 2-second idle activation delay for ocean currents
+    public static final class SubLevelDynamicsState {
+        public Vector3d lastLinVel = null;
+        public WaveVec3 lastWaveForce = null;
+        public long lastOtherForceTick = -1L;
+    }
+
+    private static final Map<Object, SubLevelDynamicsState> dynamicsState = new ConcurrentHashMap<>();
 
     // Tracking set for logging active ships once
     private static final Set<Object> loggedShips = Collections.newSetFromMap(new WeakHashMap<>());
@@ -269,6 +279,7 @@ public final class SableSubLevelHandler {
         // Periodic cache eviction for removed sublevels
         if (level.getGameTime() % 100 == 0) {
             hullCache.keySet().removeIf(SableSubLevelHandler::isRemoved);
+            dynamicsState.keySet().removeIf(SableSubLevelHandler::isRemoved);
         }
 
         try {
@@ -591,6 +602,7 @@ public final class SableSubLevelHandler {
             // Guard: Check if sublevel is already marked removed / dismantled
             if (isRemoved(subLevel)) {
                 hullCache.remove(subLevel);
+                dynamicsState.remove(subLevel);
                 return;
             }
 
@@ -671,18 +683,43 @@ public final class SableSubLevelHandler {
             WaveVec3 netTorque = WaveVec3.ZERO;
             WaveVec3 groundTruthWaveNormal = WaveVec3.ZERO;
             double shipSpeed = vLin.length();
+            SubLevelDynamicsState dynamics = dynamicsState.computeIfAbsent(subLevel, k -> new SubLevelDynamicsState());
+            if (dynamics.lastOtherForceTick < 0L) {
+                dynamics.lastOtherForceTick = gameTime;
+            }
+
+            // Calculation: Check if other force than waves force is pushing the Sable sublevel
+            boolean otherForcePushing = hasActiveQueuedForces(subLevel);
+            if (!otherForcePushing && dynamics.lastLinVel != null && dynamics.lastWaveForce != null) {
+                double otherAcc = calculateOtherAcceleration(
+                        vLin.x(), vLin.z(),
+                        dynamics.lastLinVel.x, dynamics.lastLinVel.z,
+                        deltaTime,
+                        dynamics.lastWaveForce.x(), dynamics.lastWaveForce.z(),
+                        mass
+                );
+                if (otherAcc > 0.15) {
+                    otherForcePushing = true;
+                }
+            }
+
+            if (otherForcePushing) {
+                dynamics.lastOtherForceTick = gameTime;
+            }
+
+            // If no other force than waves is pushing, the current will work after 2 seconds (40 ticks at 20 tps)
+            long idleDurationTicks = gameTime - dynamics.lastOtherForceTick;
+            boolean currentWorks = !otherForcePushing && (idleDurationTicks >= 40L) && OceanCurrents.isEnabled();
+
             long seed = GerstnerOcean.getConfig().seed();
             float comWaveFactor = OceanEnvironment.getWaveFactor(level, comWorld.x(), comWorld.z());
-            OceanCurrents.Current comCurrent = OceanCurrents.sampleWithShore(seed, comWorld.x(), comWorld.z(), gameTime, comWaveFactor);
+            OceanCurrents.Current comCurrent = currentWorks
+                    ? OceanCurrents.sampleWithShore(seed, comWorld.x(), comWorld.z(), gameTime, comWaveFactor)
+                    : OceanCurrents.Current.ZERO;
             double comCurrentMpsX = comCurrent.vx() * GerstnerOcean.TICKS_PER_SECOND;
             double comCurrentMpsZ = comCurrent.vz() * GerstnerOcean.TICKS_PER_SECOND;
             double relLinX = vLin.x() - comCurrentMpsX;
             double relLinZ = vLin.z() - comCurrentMpsZ;
-            double relHorizSpeedSq = relLinX * relLinX + relLinZ * relLinZ;
-            boolean isStopped = isSubLevelStopped(subLevel);
-            boolean isIdle = isStopped || (horizSpeedSq < 4.0) || (relHorizSpeedSq < 2.0)
-                    || (Math.sqrt(horizSpeedSq) <= (comCurrent.speed() * GerstnerOcean.TICKS_PER_SECOND + 0.5));
-            boolean hasCurrent = OceanCurrents.isEnabled() && comCurrent.speed() > 0.0;
 
             for (DynamicHullPoint hp : hullData.points()) {
                 // Transform local offset r_local to world offset r_world = R * r_local
@@ -708,15 +745,13 @@ public final class SableSubLevelHandler {
                 // Hull point velocity in world space: v_point = v_lin + (v_ang x r_world)
                 WaveVec3 pointVel = vLin.add(vAng.cross(rWorld));
 
-                // Macro ocean current (converted from blocks/tick to m/s: 20 ticks/sec)
-                float waveFactor = OceanEnvironment.getWaveFactor(level, worldPoint.x(), worldPoint.z());
-                OceanCurrents.Current current = OceanCurrents.sampleWithShore(seed, worldPoint.x(), worldPoint.z(), gameTime, waveFactor);
-                WaveVec3 currentVel = new WaveVec3(
-                        current.vx() * GerstnerOcean.TICKS_PER_SECOND,
+                // Macro ocean current (active only when currentWorks is true)
+                WaveVec3 currentVel = currentWorks ? new WaveVec3(
+                        OceanCurrents.sampleWithShore(seed, worldPoint.x(), worldPoint.z(), gameTime, OceanEnvironment.getWaveFactor(level, worldPoint.x(), worldPoint.z())).vx() * GerstnerOcean.TICKS_PER_SECOND,
                         0.0,
-                        current.vz() * GerstnerOcean.TICKS_PER_SECOND
-                );
-                WaveVec3 effectivePointVel = (submerged || isIdle) ? pointVel.subtract(currentVel) : pointVel;
+                        OceanCurrents.sampleWithShore(seed, worldPoint.x(), worldPoint.z(), gameTime, OceanEnvironment.getWaveFactor(level, worldPoint.x(), worldPoint.z())).vz() * GerstnerOcean.TICKS_PER_SECOND
+                ) : WaveVec3.ZERO;
+                WaveVec3 effectivePointVel = currentWorks ? pointVel.subtract(currentVel) : pointVel;
                 WaveVec3 relVel = flowVel.subtract(effectivePointVel);
 
                 // Outward hull surface normal in world space: n_world = R * n_local
@@ -819,8 +854,10 @@ public final class SableSubLevelHandler {
 
             // Submersion fraction of total hull [0.0, 1.0]
             double subFrac = Math.min(1.0, sumImmersionWeight);
-            if (subFrac < 1e-4 && netForce.lengthSquared() < 1e-6 && !(isIdle && hasCurrent)) {
-                // Not in water, no active impulses, and not an idle sublevel affected by ocean current
+            if (subFrac < 1e-4 && netForce.lengthSquared() < 1e-6 && !(currentWorks && comCurrent.speed() > 0.0)) {
+                // Not in water, no active impulses, and current not active on this idle vessel
+                dynamics.lastLinVel = new Vector3d(vLin.x(), vLin.y(), vLin.z());
+                dynamics.lastWaveForce = WaveVec3.ZERO;
                 return;
             }
 
@@ -912,7 +949,7 @@ public final class SableSubLevelHandler {
             }
 
             // Horizontal drift damping (water resistance relative to moving water)
-            double driftDampCoeff = Math.max(0.5 * subFrac, (isIdle && hasCurrent) ? 0.4 : 0.0);
+            double driftDampCoeff = Math.max(0.5 * subFrac, currentWorks ? 0.4 : 0.0);
             netForce = netForce.add(-relLinX * mass * driftDampCoeff, 0.0, -relLinZ * mass * driftDampCoeff);
 
             // 9. World Impulse Calculation: J = F * dt
@@ -990,6 +1027,9 @@ public final class SableSubLevelHandler {
                     dvWorldX, dvWorldY, dvWorldZ,
                     dwWorldX, dwWorldY, dwWorldZ
             );
+
+            dynamics.lastLinVel = new Vector3d(vLin.x(), vLin.y(), vLin.z());
+            dynamics.lastWaveForce = netForce;
 
         } catch (Throwable ignored) {}
     }
@@ -1215,6 +1255,84 @@ public final class SableSubLevelHandler {
             }
         } catch (Throwable ignored) {}
         return false;
+    }
+
+    private static boolean hasActiveQueuedForces(Object subLevel) {
+        if (subLevel == null) return false;
+        try {
+            if (subLevel instanceof dev.ryanhcode.sable.sublevel.ServerSubLevel ssl) {
+                var groups = ssl.getQueuedForceGroups();
+                if (groups != null && !groups.isEmpty()) {
+                    for (var entry : groups.entrySet()) {
+                        var qfg = entry.getValue();
+                        if (qfg != null) {
+                            var ft = qfg.getForceTotal();
+                            if (ft != null) {
+                                var lf = ft.getLocalForce();
+                                if (lf != null && lf.lengthSquared() > 1e-2) return true;
+                                var lt = ft.getLocalTorque();
+                                if (lt != null && lt.lengthSquared() > 1e-2) return true;
+                            }
+                        }
+                    }
+                }
+            } else {
+                if (getQueuedForceGroupsMethod == null) {
+                    Class<?> c = subLevel.getClass();
+                    while (c != null && c != Object.class) {
+                        try {
+                            Method m = c.getDeclaredMethod("getQueuedForceGroups");
+                            m.setAccessible(true);
+                            getQueuedForceGroupsMethod = m;
+                            break;
+                        } catch (Throwable ignored) {}
+                        c = c.getSuperclass();
+                    }
+                }
+                if (getQueuedForceGroupsMethod != null) {
+                    Object map = getQueuedForceGroupsMethod.invoke(subLevel);
+                    if (map instanceof Map<?, ?> m && !m.isEmpty()) {
+                        for (Object val : m.values()) {
+                            if (val != null) {
+                                Method ftM = val.getClass().getMethod("getForceTotal");
+                                Object ft = ftM.invoke(val);
+                                if (ft != null) {
+                                    Method lfM = ft.getClass().getMethod("getLocalForce");
+                                    Object lf = lfM.invoke(ft);
+                                    if (lf instanceof org.joml.Vector3d v && v.lengthSquared() > 1e-2) return true;
+                                    Method ltM = ft.getClass().getMethod("getLocalTorque");
+                                    Object lt = ltM.invoke(ft);
+                                    if (lt instanceof org.joml.Vector3d v && v.lengthSquared() > 1e-2) return true;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (Throwable ignored) {}
+        return false;
+    }
+
+    /**
+     * Calculates the horizontal acceleration magnitude attributable to forces other than the wave forces.
+     * <p>
+     * other_acceleration = | actual_a_horiz - wave_a_horiz |
+     */
+    public static double calculateOtherAcceleration(
+            double currVx, double currVz,
+            double prevVx, double prevVz,
+            double deltaTime,
+            double waveFx, double waveFz,
+            double mass
+    ) {
+        if (deltaTime <= 1e-4 || mass <= 1e-4) return 0.0;
+        double actualAx = (currVx - prevVx) / deltaTime;
+        double actualAz = (currVz - prevVz) / deltaTime;
+        double waveAx = waveFx / mass;
+        double waveAz = waveFz / mass;
+        double otherAx = actualAx - waveAx;
+        double otherAz = actualAz - waveAz;
+        return Math.hypot(otherAx, otherAz);
     }
 
     /**

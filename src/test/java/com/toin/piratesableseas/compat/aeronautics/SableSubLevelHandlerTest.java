@@ -450,7 +450,7 @@ public class SableSubLevelHandlerTest {
     }
 
     @Test
-    @DisplayName("Idle Sable sublevel drift: Idle body receives horizontal drift force from ocean current even when not submerged")
+    @DisplayName("Idle Sable sublevel drift: Idle body receives horizontal drift force from ocean current after 2 seconds")
     public void testIdleSubLevelCurrentDriftWhenNotSubmerged() {
         // Ocean current: 1.0 m/s eastward (+X)
         double currentMpsX = 1.0;
@@ -464,11 +464,21 @@ public class SableSubLevelHandlerTest {
 
         // Hull is NOT submerged: subFrac = 0.0
         double subFrac = 0.0;
-        boolean isIdle = true;
-        boolean hasCurrent = true;
 
-        double driftDampCoeff = Math.max(0.5 * subFrac, (isIdle && hasCurrent) ? 0.4 : 0.0);
-        assertEquals(0.4, driftDampCoeff, 1e-6, "Idle sublevel in ocean current must have non-zero drift damping even when subFrac == 0");
+        // When other force stopped 30 ticks ago (< 40 ticks / 2 seconds): current does NOT work yet
+        long idleTicksEarly = 30L;
+        boolean currentWorksEarly = (idleTicksEarly >= 40L);
+        assertFalse(currentWorksEarly, "Current must not work before 2 seconds (40 ticks) have elapsed");
+        double driftDampCoeffEarly = Math.max(0.5 * subFrac, currentWorksEarly ? 0.4 : 0.0);
+        assertEquals(0.0, driftDampCoeffEarly, 1e-6);
+
+        // When other force stopped 45 ticks ago (>= 40 ticks / 2 seconds): current activates!
+        long idleTicksReady = 45L;
+        boolean currentWorksReady = (idleTicksReady >= 40L);
+        assertTrue(currentWorksReady, "Current must work after 2 seconds have elapsed with no other force");
+
+        double driftDampCoeff = Math.max(0.5 * subFrac, currentWorksReady ? 0.4 : 0.0);
+        assertEquals(0.4, driftDampCoeff, 1e-6, "Idle sublevel in ocean current must have non-zero drift damping after 2 seconds");
 
         double forceX = -relLinX * mass * driftDampCoeff;
         double forceZ = -relLinZ * mass * driftDampCoeff;
@@ -476,10 +486,33 @@ public class SableSubLevelHandlerTest {
         assertTrue(forceX > 0.0, "Drift force must pull the idle vessel eastward with the current");
         assertEquals(4000.0, forceX, 1e-6);
         assertEquals(0.0, forceZ, 1e-6);
+    }
 
-        // When actively cruising at high speed (not idle), drift damping without submersion is zero
-        boolean isCruising = false; // isIdle == false
-        double cruiseDriftCoeff = Math.max(0.5 * subFrac, (isCruising && hasCurrent) ? 0.4 : 0.0);
-        assertEquals(0.0, cruiseDriftCoeff, 1e-6, "Non-idle airborne vessel must not experience water current drift");
+    @Test
+    @DisplayName("calculateOtherAcceleration: Identifies external engine/propulsion forces above wave forces")
+    public void testCalculateOtherAcceleration() {
+        double mass = 10000.0; // 10,000 kg
+        double dt = 0.05; // 20 ticks/sec
+
+        // Case 1: Only wave force acting (e.g., 2000 N wave force in X)
+        double waveFx = 2000.0;
+        double waveFz = 0.0;
+        double waveAx = waveFx / mass; // 0.2 m/s^2
+        double prevVx = 0.0;
+        double currVx = prevVx + waveAx * dt; // exactly matches wave acceleration
+
+        double otherAccPureWave = SableSubLevelHandler.calculateOtherAcceleration(
+                currVx, 0.0, prevVx, 0.0, dt, waveFx, waveFz, mass);
+        assertEquals(0.0, otherAccPureWave, 1e-6, "Pure wave force must yield zero other acceleration");
+
+        // Case 2: Additional engine thrust of 5,000 N pushing the vessel
+        double engineFx = 5000.0;
+        double totalAx = (waveFx + engineFx) / mass; // 0.7 m/s^2
+        double currVxWithEngine = prevVx + totalAx * dt;
+
+        double otherAccWithEngine = SableSubLevelHandler.calculateOtherAcceleration(
+                currVxWithEngine, 0.0, prevVx, 0.0, dt, waveFx, waveFz, mass);
+        assertEquals(0.5, otherAccWithEngine, 1e-6, "Other acceleration must detect exactly the 5000 N / 10000 kg = 0.5 m/s^2 engine thrust");
+        assertTrue(otherAccWithEngine > 0.15, "Engine acceleration must exceed the 0.15 m/s^2 threshold");
     }
 }

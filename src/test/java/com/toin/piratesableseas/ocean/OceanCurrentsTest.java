@@ -175,4 +175,31 @@ public class OceanCurrentsTest {
         OceanCurrents.setTimeScale(1.0 / 3000.0);
         assertEquals(1.0 / 3000.0, OceanCurrents.getTimeScale(), 1e-9);
     }
+
+    @Test
+    @DisplayName("current flows to the same side that waves are going across all cardinal angles")
+    public void testCurrentAlignsWithWaveDirection() {
+        long seed = 0x5EAE_5EA5L;
+        double[] testAnglesDeg = {0.0, 45.0, 90.0, 135.0, 180.0, 225.0, 270.0, 315.0};
+
+        for (double angleDeg : testAnglesDeg) {
+            double waveAngleRad = Math.toRadians(angleDeg);
+            double waveDirX = Math.cos(waveAngleRad);
+            double waveDirZ = Math.sin(waveAngleRad);
+
+            // Sample across a wide area: dot product with wave direction must be strictly positive (> 0.5)
+            for (double x = -100.0; x <= 100.0; x += 50.0) {
+                final double fx = x;
+                for (double z = -100.0; z <= 100.0; z += 50.0) {
+                    final double fz = z;
+                    OceanCurrents.Current c = OceanCurrents.sample(seed, fx, fz, 500.0, waveAngleRad);
+                    assertTrue(c.speed() > 0.0, "Current speed must be positive");
+
+                    double dot = (c.vx() * waveDirX + c.vz() * waveDirZ) / c.speed();
+                    assertTrue(dot > 0.5,
+                            () -> String.format("Current at (%f, %f) with wave angle %f° had dot product %f <= 0.5 (must align with wave direction)", fx, fz, angleDeg, dot));
+                }
+            }
+        }
+    }
 }
