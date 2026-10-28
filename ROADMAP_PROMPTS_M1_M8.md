@@ -1351,7 +1351,7 @@ Also, at the end of your response, provide a brief summary and a mini-tutorial (
 
 # M14 – Espuma Avançada, Cáusticas e Whitecaps Estocásticos (FoamTextures)
 
-**Objetivo:** Elevar o realismo visual do oceano integrando as novas texturas de alta fidelidade da pasta `FoamTextures`:
+**Objetivo:** Elevar o realismo visual do oceano integrando as novas texturas de alta fidelidade da pasta `FoamTextures` como **camadas puramente adicionais** (as espumas já existentes de cristas, esteiras de navios e tempestade M11 são 100% mantidas e **NUNCA removidas ou substituídas**):
 1. **Trailing Caustics / Dissolving Foam Lace (`water_caustics`):** Padrão rendado de cáusticas e espuma residual que persiste nos vales (*troughs*) por 3.5 a 5.0 segundos logo após a passagem de uma crista energética.
 2. **Ambient Stochastic Whitecaps (`whitecaps`):** Carneirinhos orgânicos transitórios que surgem e dissipam suavemente na água aberta em mar aberto/agitado, dando vida e dinamismo contínuo ao horizonte.
 3. **Sharp Wave Peak Whitecaps (`wave_peak_white`):** Destaque de espuma branca pura e nítida no ápice das maiores ondas geradas por Gerstner.
@@ -1375,6 +1375,9 @@ The folder FoamTextures/ in the project root contains high quality textures:
 - whitecaps.png, whitecaps_minecraft.png, whitecaps_transparent.png
 We need to copy these into src/main/resources/assets/sableseas/textures/ocean/ so Minecraft can bind them, and expose dedicated RenderTypes in OceanFoamRenderType.java.
 
+CRITICAL REQUIREMENT (STRICTLY ADDITIVE):
+NEVER remove, rename, or replace existing textures (foam.png) or the existing FOAM RenderType. The existing foam system remains 100% untouched. You are ONLY adding new texture files and new RenderType helper methods.
+
 Do:
 1. Copy textures from FoamTextures/ to src/main/resources/assets/sableseas/textures/ocean/:
    - water_caustics_transparent.png (and water_caustics_minecraft.png)
@@ -1393,7 +1396,7 @@ Do:
      public static RenderType getCaustics()
      public static RenderType getWhitecaps()
      public static RenderType getWavePeak()
-   - Keep existing get() returning base foam overlay.
+   - Keep existing get() returning base foam overlay intact.
 
 Run ./gradlew compileJava --no-daemon and report.
 ```
@@ -1482,6 +1485,9 @@ To prevent z-fighting between multiple transparent layers, we use staggered Y-of
 - Base foam & wakes: y + 0.018f (FOAM_Y_OFFSET)
 - Ambient whitecaps: y + 0.024f
 - Sharp wave peak: y + 0.030f
+
+CRITICAL REQUIREMENT (STRICTLY ADDITIVE):
+NEVER remove, rename, or replace any existing foam arrays (foamVal0/1/2, stormFoam0/1/2) or rendering calls (foamConsumer, renderFoamQuad, renderStormFoamQuad). The existing foam for wave crests, storm waves (M11), and ship wakes is completely preserved. You are ONLY adding new arrays, samplers, and quad passes for caustics, whitecaps, and wave peaks.
 
 Do:
 1. In OceanRenderer.java:
