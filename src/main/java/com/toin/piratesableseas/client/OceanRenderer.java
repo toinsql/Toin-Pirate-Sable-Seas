@@ -365,6 +365,9 @@ public class OceanRenderer {
         double maxAmplitude = Math.max(0.5, heightMultiplier * 1.35);
         float foamDensity = (float) FoamSettings.get().density();
         double windSpeed = cfg.windSpeed();
+        float causticsIntensity = (float) SableSeasConfig.Resolved.causticsIntensity();
+        float whitecapsDensity = (float) (foamDensity * SableSeasConfig.Resolved.whitecapsDensity());
+        float peakIntensity = (float) SableSeasConfig.Resolved.wavePeakIntensity();
 
         RenderType waterType = IrisCompat.isShaderPackActive(gameTime) ? RenderType.translucent() : OceanWaterRenderType.get();
         VertexConsumer consumer = bufferSource.getBuffer(waterType);
@@ -376,9 +379,9 @@ public class OceanRenderer {
         // Textured foam overlay (Physics Mod foam)
         boolean texturedFoam = !IrisCompat.isShaderPackActive(gameTime) && OceanFoamRenderType.isReady();
         VertexConsumer foamConsumer = texturedFoam ? bufferSource.getBuffer(OceanFoamRenderType.get()) : null;
-        VertexConsumer causticsConsumer = texturedFoam ? bufferSource.getBuffer(OceanFoamRenderType.getCaustics()) : null;
-        VertexConsumer whitecapsConsumer = texturedFoam ? bufferSource.getBuffer(OceanFoamRenderType.getWhitecaps()) : null;
-        VertexConsumer peakConsumer = texturedFoam ? bufferSource.getBuffer(OceanFoamRenderType.getWavePeak()) : null;
+        VertexConsumer causticsConsumer = (texturedFoam && SableSeasConfig.Resolved.enableCaustics()) ? bufferSource.getBuffer(OceanFoamRenderType.getCaustics()) : null;
+        VertexConsumer whitecapsConsumer = (texturedFoam && SableSeasConfig.Resolved.enableWhitecaps()) ? bufferSource.getBuffer(OceanFoamRenderType.getWhitecaps()) : null;
+        VertexConsumer peakConsumer = (texturedFoam && SableSeasConfig.Resolved.enableWavePeaks()) ? bufferSource.getBuffer(OceanFoamRenderType.getWavePeak()) : null;
         int foamDist = SableSeasConfig.Resolved.foamDistance();
         double foamFadeStart = foamDist * 0.75;
 
@@ -452,9 +455,9 @@ public class OceanRenderer {
                         stormFoam2[idx] = StormFoamMath.computeStormFoamIntensity(vertY2[idx] - baseWaterLevel, heightMultiplier, sharpness, GerstnerOcean.getConfig().windSpeed(), timeSec, wx, wz, stormThreshold) * factor;
                     }
 
-                    causticsVal2[idx] = FOAM_FIELD.getCaustics(wx, wz) * factor;
-                    whitecapVal2[idx] = OceanFoamMath.sampleAmbientWhitecap(wx, wz, (float) timeSec, windSpeed, factor, foamDensity);
-                    peakFoam2[idx] = OceanFoamMath.computePeakFoamFactor(vertY2[idx] - baseWaterLevel, maxAmplitude, sharpness, factor);
+                    causticsVal2[idx] = (causticsConsumer != null) ? FOAM_FIELD.getCaustics(wx, wz) * factor * causticsIntensity : 0.0f;
+                    whitecapVal2[idx] = (whitecapsConsumer != null) ? OceanFoamMath.sampleAmbientWhitecap(wx, wz, (float) timeSec, windSpeed, factor, whitecapsDensity) : 0.0f;
+                    peakFoam2[idx] = (peakConsumer != null) ? OceanFoamMath.computePeakFoamFactor(vertY2[idx] - baseWaterLevel, maxAmplitude, sharpness, factor) * peakIntensity : 0.0f;
 
                     vertLight2[idx] = sampleWaterLight(level, wx, wz, vertY2[idx], (int) seaLevel);
                     vertA2[idx] = OceanMeshMath.computeFresnelAlpha(wx, wz, vertY2[idx], camX, camY, camZ);
@@ -533,9 +536,9 @@ public class OceanRenderer {
                         stormFoam1[idx] = StormFoamMath.computeStormFoamIntensity(vertY1[idx] - baseWaterLevel, heightMultiplier, sharpness, GerstnerOcean.getConfig().windSpeed(), timeSec, wx, wz, stormThreshold) * factor;
                     }
 
-                    causticsVal1[idx] = FOAM_FIELD.getCaustics(wx, wz) * factor;
-                    whitecapVal1[idx] = OceanFoamMath.sampleAmbientWhitecap(wx, wz, (float) timeSec, windSpeed, factor, foamDensity);
-                    peakFoam1[idx] = OceanFoamMath.computePeakFoamFactor(vertY1[idx] - baseWaterLevel, maxAmplitude, sharpness, factor);
+                    causticsVal1[idx] = (causticsConsumer != null) ? FOAM_FIELD.getCaustics(wx, wz) * factor * causticsIntensity : 0.0f;
+                    whitecapVal1[idx] = (whitecapsConsumer != null) ? OceanFoamMath.sampleAmbientWhitecap(wx, wz, (float) timeSec, windSpeed, factor, whitecapsDensity) : 0.0f;
+                    peakFoam1[idx] = (peakConsumer != null) ? OceanFoamMath.computePeakFoamFactor(vertY1[idx] - baseWaterLevel, maxAmplitude, sharpness, factor) * peakIntensity : 0.0f;
 
                     vertLight1[idx] = sampleWaterLight(level, wx, wz, vertY1[idx], (int) seaLevel);
                     vertA1[idx] = OceanMeshMath.computeFresnelAlpha(wx, wz, vertY1[idx], camX, camY, camZ);
@@ -753,9 +756,9 @@ public class OceanRenderer {
                     stormFoam0[idx] = StormFoamMath.computeStormFoamIntensity(vertY0[idx] - baseWaterLevel, heightMultiplier, sharpness, GerstnerOcean.getConfig().windSpeed(), timeSec, wx, wz, stormThreshold) * factor;
                 }
 
-                causticsVal0[idx] = FOAM_FIELD.getCaustics(wx, wz) * factor;
-                whitecapVal0[idx] = OceanFoamMath.sampleAmbientWhitecap(wx, wz, (float) timeSec, windSpeed, factor, foamDensity);
-                peakFoam0[idx] = OceanFoamMath.computePeakFoamFactor(vertY0[idx] - baseWaterLevel, maxAmplitude, sharpness, factor);
+                causticsVal0[idx] = (causticsConsumer != null) ? FOAM_FIELD.getCaustics(wx, wz) * factor * causticsIntensity : 0.0f;
+                whitecapVal0[idx] = (whitecapsConsumer != null) ? OceanFoamMath.sampleAmbientWhitecap(wx, wz, (float) timeSec, windSpeed, factor, whitecapsDensity) : 0.0f;
+                peakFoam0[idx] = (peakConsumer != null) ? OceanFoamMath.computePeakFoamFactor(vertY0[idx] - baseWaterLevel, maxAmplitude, sharpness, factor) * peakIntensity : 0.0f;
 
                 vertLight0[idx] = sampleWaterLight(level, wx, wz, vertY0[idx], (int) seaLevel);
 
