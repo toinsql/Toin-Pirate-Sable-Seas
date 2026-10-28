@@ -1,4 +1,4 @@
-# Sable Seas – Roadmap de Prompts (M0 … M14)
+# Sable Seas – Roadmap de Prompts (M0 … M15)
 
 Prompts prontos para copiar, em inglês, pensados para um modelo fraco (3.8 Flash). Cada bloco ```text é **um prompt independente** – cole **P0 (Preâmbulo)** + o prompt da tarefa.
 
@@ -10,7 +10,7 @@ Prompts prontos para copiar, em inglês, pensados para um modelo fraco (3.8 Flas
 
 ## Ordem recomendada e dependências
 
-A ordem abaixo foi organizada em fases progressivas. As tarefas visuais e espaciais (M0, M2, M10, M9, M1, M12, M3, M11, M13, M14) foram priorizadas no início porque são mais leves para o modelo 3.8 Flash e não dependem de sistemas complexos de navios ou registro de blocos.
+A ordem abaixo foi organizada em fases progressivas. As tarefas visuais e espaciais (M0, M2, M10, M9, M1, M12, M3, M11, M13, M14, M15) foram priorizadas no início porque são mais leves para o modelo 3.8 Flash e não dependem de sistemas complexos de navios ou registro de blocos.
 
 | Ordem | Meta | Depende de | Observação |
 |---|---|---|---|
@@ -24,14 +24,15 @@ A ordem abaixo foi organizada em fases progressivas. As tarefas visuais e espaci
 | **7** | **M11** Espuma de tempestade (>2.5x) | M3, M10 (recomendado) | Feita após M3 e M10; whitecaps concentrados **nas ondas mais pontudas e maiores** |
 | **8** | **M13** 🐛 Fix: Renderização de face única na onda | M3, M11 | Elimina visão simultânea dos dois lados do mesh (culling estrito de renderQuadBottom acima d'água + opacidade de face frontal em ângulo rasante) |
 | **9** | **M14** Espuma avançada, cáusticas e whitecaps | M3, M11, M13 | Camadas dinâmicas usando as texturas de FoamTextures (cáusticas pós-onda, carneirinhos estocásticos e cristas agudas) |
-| **10** | **M4** Tilt do barco vanilla | – | `BoatWaveMixin` / `BoatRenderMixin` (mantém inclinação suave no ar) |
-| **11** | **M5** Correntes marítimas | M2.1 | Campo determinístico que afeta jogadores, barcos e navios Sable |
-| **12** | **M6** Âncoras + corda de aço | M5 (opcional) | Bloco/item usando a mecânica do `rope_coupling` do Create: Simulated |
-| **13** | **M7** 🔴 Oclusão de água no casco | – | Base do M8; culling da água dentro do casco oco de navios Sable |
-| **14** | **M8** 🔴 Alagamento + balde | M6.1, M7 | Simulação de água fina entrando no casco + mecânica de balde |
+| **10** | **M15** Textura d'água animada e direcionada | – | Animação do fluxo da textura d'água vanilla na direção da onda (apenas no anel de alta qualidade Ring 0) |
+| **11** | **M4** Tilt do barco vanilla | – | `BoatWaveMixin` / `BoatRenderMixin` (mantém inclinação suave no ar) |
+| **12** | **M5** Correntes marítimas | M2.1 | Campo determinístico que afeta jogadores, barcos e navios Sable |
+| **13** | **M6** Âncoras + corda de aço | M5 (opcional) | Bloco/item usando a mecânica do `rope_coupling` do Create: Simulated |
+| **14** | **M7** 🔴 Oclusão de água no casco | – | Base do M8; culling da água dentro do casco oco de navios Sable |
+| **15** | **M8** 🔴 Alagamento + balde | M6.1, M7 | Simulação de água fina entrando no casco + mecânica de balde |
 
 > [!TIP]
-> **Flexibilidade para o 3.8 Flash:** Se quiser testar correções imediatas e melhorias visuais/costeiras, você pode rodar **M0**, **M10**, **M9**, **M1**, **M12**, **M13** e **M14** antes de qualquer outra tarefa, pois são focadas em correções cirúrgicas, matemática e ambiente aquático, sem depender de registro de novos blocos ou entidades.
+> **Flexibilidade para o 3.8 Flash:** Se quiser testar correções imediatas e melhorias visuais/costeiras, você pode rodar **M0**, **M10**, **M9**, **M1**, **M12**, **M13**, **M14** e **M15** antes de qualquer outra tarefa, pois são focadas em correções cirúrgicas, matemática e ambiente aquático, sem depender de registro de novos blocos ou entidades.
 
 ## Contexto técnico levantado do projeto (resumo para você)
 
@@ -1562,6 +1563,84 @@ Do:
 Run ./gradlew compileJava --no-daemon and report.
 Also, at the end of your response, provide a brief summary and a mini-tutorial (how each of the 3 new foam layers works, how the staggered Y-offsets prevent z-fighting, and how to tune them in config) covering everything added and modified in milestone M14.
 ```
+
+---
+
+# M15 – Textura d'Água Animada na Direção da Onda (Alta Qualidade / Ring 0)
+
+**Objetivo:** Fazer com que a textura d'água vanilla nas ondas de alta qualidade (Ring 0 / ondas próximas) flua dinamicamente na exata direção em que a onda está se propagando no momento (`windDirX`, `windDirZ`), mantendo a textura estática original de água parada nos anéis distantes (Ring 1 e Ring 2) para preservar performance.
+
+### M15.1 – Animação Direcional da Textura de Água nas Ondas de Alta Qualidade
+
+```text
+Task M15.1: Animate water texture flowing along the wave propagation direction exclusively on high-quality waves (Ring 0).
+
+Files to read:
+- src/main/java/com/toin/piratesableseas/client/OceanRenderer.java (cachedWaterSprite, renderRing0Quad, renderQuadTop).
+- src/main/java/com/toin/piratesableseas/ocean/GerstnerOcean.java (getConfig().windDirX(), getConfig().windDirZ()).
+- src/main/java/com/toin/piratesableseas/config/SableSeasConfig.java (client configs).
+
+Context:
+Currently, OceanRenderer renders ocean wave quads using Minecraft's default animated water sprite ("block/water_still").
+However, the UV coordinates on every 1x1m quad are static corner coordinates (u0, v0, u1, v1), so the water texture ripples in place without flowing in the direction the waves are traveling.
+The user wants the water texture on high-quality waves (Ring 0, closest to the player, 1m step) to flow in the exact direction the wave swell is currently moving, while distant LOD waves (Ring 1 and Ring 2) remain simple and standard to save performance.
+
+How Minecraft flowing liquid UV rotation works:
+1. In Minecraft's block atlas, "block/water_flow" is the vanilla animated flowing water texture.
+2. When liquid flows in a direction (dirX, dirZ), vanilla computes the heading angle:
+   flowAngle = Math.atan2(dirZ, dirX) - Math.PI / 2.0.
+3. Vanilla rotates the 4 corner UV coordinates around the sprite center.
+   To ensure the rotated square never bleeds into adjacent textures on the block atlas sheet, scale the half-dimensions by 0.35355f (which is (u1 - u0) * 0.5f * (1 / sqrt(2))):
+   float uMid = (u0 + u1) * 0.5f;
+   float vMid = (v0 + v1) * 0.5f;
+   float du = (u1 - u0) * 0.35355f;
+   float dv = (v1 - v0) * 0.35355f;
+   float cos = (float) Math.cos(flowAngle);
+   float sin = (float) Math.sin(flowAngle);
+
+   // 4 rotated corners:
+   float rU0 = uMid + (-cos + sin) * du;
+   float rV0 = vMid + (-sin - cos) * dv;
+   float rU1 = uMid + (-cos - sin) * du;
+   float rV1 = vMid + (-sin + cos) * dv;
+   float rU2 = uMid + ( cos - sin) * du;
+   float rV2 = vMid + ( sin + cos) * dv;
+   float rU3 = uMid + ( cos + sin) * du;
+   float rV3 = vMid + ( sin - cos) * dv;
+
+Do:
+1. In OceanRenderer.java:
+   - Add cachedWaterFlowSprite:
+     Resolve "block/water_flow" from TextureAtlas.LOCATION_BLOCKS (cached similarly to cachedWaterSprite; fallback to cachedWaterSprite if unavailable).
+   - In renderOcean(...):
+     * Query wave propagation direction:
+       OceanConfig cfg = GerstnerOcean.getConfig();
+       double dirX = cfg.windDirX();
+       double dirZ = cfg.windDirZ();
+     * Compute flowAngle:
+       float flowAngle = (float) Math.atan2(dirZ, dirX) - (float) (Math.PI / 2.0);
+     * Compute rotated UVs (rU0, rV0, rU1, rV1, rU2, rV2, rU3, rV3) for waterFlowSprite using the safe 0.35355f diagonal factor.
+     * Pass these rotated UVs to renderRing0Quad (high-quality ring).
+     * Keep passing standard (u0, u1, v0, v1) of water_still to renderRing1Quad and renderRing2Quad (mid and far rings) so lower-quality distant waves do NOT do extra calculations.
+   - Update renderQuadTop in OceanRenderer.java:
+     * Support per-vertex UV coordinates:
+       Vertex 0: (rU0, rV0)
+       Vertex 1: (rU1, rV1)
+       Vertex 2: (rU2, rV2)
+       Vertex 3: (rU3, rV3)
+     * For backward compatibility with helper methods, keep an overload renderQuadTop(...) that takes standard (u0, u1, v0, v1) and maps to (u0, v0), (u0, v1), (u1, v1), (u1, v0).
+   - Also apply rotated UVs to renderQuadBottom when camera is underwater in Ring 0.
+2. In SableSeasConfig.java:
+   - Add client boolean config: enableFlowingWaterTexture (default: true).
+   - If false, Ring 0 uses standard water_still UVs.
+3. Verification:
+   - In-game, stand near ocean waves with high quality. Observe the water ripple surface visibly streaming in the direction the waves are heading.
+   - Look into the distance (Ring 1 and 2): water renders normally without artifacts or atlas bleeding.
+
+Run ./gradlew compileJava --no-daemon and report.
+Also, at the end of your response, provide a brief summary and a mini-tutorial (how directional UV rotation works without atlas bleeding, and how to verify in-game) covering everything added and modified.
+```
+
 
 
 
