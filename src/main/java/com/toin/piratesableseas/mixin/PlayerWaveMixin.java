@@ -1,6 +1,8 @@
 package com.toin.piratesableseas.mixin;
 
 import com.toin.piratesableseas.ocean.GerstnerOcean;
+import com.toin.piratesableseas.ocean.OceanCurrents;
+import com.toin.piratesableseas.ocean.OceanEnvironment;
 import com.toin.piratesableseas.ocean.WaveVec3;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
@@ -48,7 +50,7 @@ public abstract class PlayerWaveMixin extends Entity {
             return;
         }
 
-        if (self.isSpectator() || self.isDeadOrDying() || self.isFallFlying()) {
+        if (self.isSpectator() || self.isDeadOrDying() || self.isFallFlying() || self.getVehicle() != null) {
             return;
         }
 
@@ -93,11 +95,21 @@ public abstract class PlayerWaveMixin extends Entity {
 
             // Apply GENTLE horizontal orbital current drift (0.02)
             // motion.y is completely UNTOUCHED: no upward pushes, no elevator effect!
-            self.setDeltaMovement(
+            Vec3 updatedMotion = new Vec3(
                     motion.x + flowTickX * 0.02,
                     motion.y,
                     motion.z + flowTickZ * 0.02
             );
+
+            if (OceanCurrents.isEnabled()) {
+                long seed = GerstnerOcean.getConfig().seed();
+                float waveFactor = OceanEnvironment.getWaveFactor(world, posX, posZ);
+                OceanCurrents.Current current = OceanCurrents.sampleWithShore(seed, posX, posZ, worldTime, waveFactor);
+                double k = (self.isSwimming() || !self.onGround()) ? 0.15 : 0.08;
+                updatedMotion = updatedMotion.add(current.vx() * k, 0.0, current.vz() * k);
+            }
+
+            self.setDeltaMovement(updatedMotion);
 
             // Dynamic sprint swimming transition: ONLY when sufficiently submerged in deep water
             // Prevents swimming on beaches, shallow water, or when running along the coast!
