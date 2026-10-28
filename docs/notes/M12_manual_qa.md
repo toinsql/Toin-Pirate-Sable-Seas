@@ -24,9 +24,9 @@ This document provides a comprehensive manual QA verification protocol for the m
     - If the opposing lands are > 150 blocks away: status reports `70.0%` reduction (`0.30x` amplitude multiplier).
     - If the opposing lands are 150 blocks or less (`<= 150m`): status reports `95.0%` reduction (`0.05x` amplitude multiplier, virtually flat water).
 
-- [ ] **5. Shallow Water Depth Classification (<= 15 Blocks)**
-  - **Procedure:** Stand in shallow coastal water, a sandbank, or a reef where the water column depth is 15 blocks or less (`depth <= 15`). Run `/sableseas lake status`.
-  - **Expected Result:** Status reports `Water Depth: X blocks (Shallow <= 15m -> 95% dampening)`, with reduction automatically set to `95.0%` (`0.05x` amplitude multiplier), calming the water over shoals and shallow shores regardless of surrounding land distances.
+- [ ] **5. Shallow Water Depth Classification (<= 10 Blocks)**
+  - **Procedure:** Stand in shallow coastal water, a sandbank, or a reef where the water column depth is 10 blocks or less down to seabed ground blocks (`depth <= 10`). Seabed detection whitelists ground blocks (Dirt, Sand, Gravel, Clay, Magma block, Obsidian) and ignores marine vegetation, kelp, seagrass, corals, and sea pickles. Run `/sableseas lake status`.
+  - **Expected Result:** Status reports `Water Depth: X blocks (Shallow <= 10m -> 95% dampening)`, with reduction automatically set to `95.0%` (`0.05x` amplitude multiplier), calming the water over shoals, sandbanks, and shallow shores regardless of surrounding land distances.
 
 - [ ] **6. Enclosed Bay / Fjord**
   - **Procedure:** Stand in a deep bay or natural harbour surrounded on three sides by mountains or cliffs (e.g. North, South, and West, open only to the East). Run `/sableseas lake status`.

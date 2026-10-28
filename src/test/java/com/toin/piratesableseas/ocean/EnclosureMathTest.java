@@ -72,24 +72,25 @@ public class EnclosureMathTest {
     }
 
     @Test
-    @DisplayName("Block depth classification: depth <= 15 blocks is automatically 95% reduction")
+    @DisplayName("Block depth classification: depth <= 10 blocks is automatically 95% reduction")
     public void testBlockDepthClassification() {
-        // In open ocean (0 directions), depth <= 15 yields 95% reduction
+        // In open ocean (0 directions), depth <= 10 yields 95% reduction
+        assertEquals(0.95f, EnclosureMath.calculateReduction(false, false, false, false, -1, -1, -1, -1, 5), 1e-6f);
         assertEquals(0.95f, EnclosureMath.calculateReduction(false, false, false, false, -1, -1, -1, -1, 10), 1e-6f);
-        assertEquals(0.95f, EnclosureMath.calculateReduction(false, false, false, false, -1, -1, -1, -1, 15), 1e-6f);
         assertEquals(0.95f, EnclosureMath.calculateReduction(false, false, false, false, -1, -1, -1, -1, 0), 1e-6f);
 
-        // In open ocean, depth > 15 remains 0% reduction
-        assertEquals(0.0f, EnclosureMath.calculateReduction(false, false, false, false, -1, -1, -1, -1, 16), 1e-6f);
+        // In open ocean, depth > 10 remains 0% reduction
+        assertEquals(0.0f, EnclosureMath.calculateReduction(false, false, false, false, -1, -1, -1, -1, 11), 1e-6f);
+        assertEquals(0.0f, EnclosureMath.calculateReduction(false, false, false, false, -1, -1, -1, -1, 15), 1e-6f);
         assertEquals(0.0f, EnclosureMath.calculateReduction(false, false, false, false, -1, -1, -1, -1, 30), 1e-6f);
 
-        // On open coast (1 direction): depth <= 15 is 95%, depth > 15 is 10%
+        // On open coast (1 direction): depth <= 10 is 95%, depth > 10 is 10%
         assertEquals(0.95f, EnclosureMath.calculateReduction(true, false, false, false, 200, -1, -1, -1, 5), 1e-6f);
-        assertEquals(0.10f, EnclosureMath.calculateReduction(true, false, false, false, 200, -1, -1, -1, 20), 1e-6f);
+        assertEquals(0.10f, EnclosureMath.calculateReduction(true, false, false, false, 200, -1, -1, -1, 15), 1e-6f);
 
-        // In wide strait (2 opposite directions): depth <= 15 is 95%, depth > 15 is 70%
-        assertEquals(0.95f, EnclosureMath.calculateReduction(true, true, false, false, 300, 300, -1, -1, 12), 1e-6f);
-        assertEquals(0.70f, EnclosureMath.calculateReduction(true, true, false, false, 300, 300, -1, -1, 20), 1e-6f);
+        // In wide strait (2 opposite directions): depth <= 10 is 95%, depth > 10 is 70%
+        assertEquals(0.95f, EnclosureMath.calculateReduction(true, true, false, false, 300, 300, -1, -1, 8), 1e-6f);
+        assertEquals(0.70f, EnclosureMath.calculateReduction(true, true, false, false, 300, 300, -1, -1, 15), 1e-6f);
     }
 
     @Test

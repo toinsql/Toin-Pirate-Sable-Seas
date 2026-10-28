@@ -2,7 +2,9 @@ package com.toin.piratesableseas.ocean;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -133,32 +135,47 @@ public final class WaterEnclosureDetector {
         return evaluateChunkEnclosure(level, chunkX, chunkZ, EnclosureMath.DEFAULT_MAX_REDUCTION);
     }
 
+    public static final int MAX_DEPTH_SCAN = 32;
+
+    /**
+     * Checks whether a block state is considered a valid seabed/ground block.
+     * Only ground blocks (Dirt, sand, gravel, clay, magma block, obsidian) count;
+     * marine vegetation, corals, kelp, sea pickles and any other blocks are ignored.
+     */
+    public static boolean isGroundBlock(BlockState state) {
+        if (state == null) {
+            return false;
+        }
+        return state.is(BlockTags.DIRT)
+                || state.is(BlockTags.SAND)
+                || state.is(Blocks.GRAVEL)
+                || state.is(Blocks.SUSPICIOUS_GRAVEL)
+                || state.is(Blocks.CLAY)
+                || state.is(Blocks.MAGMA_BLOCK)
+                || state.is(Blocks.OBSIDIAN)
+                || state.is(Blocks.CRYING_OBSIDIAN);
+    }
+
     /**
      * Measures the water column depth in blocks downwards starting at sea level.
-     * Capped to {@link EnclosureMath#SHALLOW_WATER_DEPTH_THRESHOLD} + 1 for performance.
+     * Counts only valid ground blocks (Dirt, sand, gravel, clay, magma block, obsidian)
+     * as the seabed, ignoring marine vegetation, corals, kelp, sea pickles, etc.
      *
-     * @return water column depth in blocks, or -1 if the chunk is not loaded
+     * @return water column depth in blocks down to the first ground block, or -1 if chunk is not loaded
      */
     public static int measureWaterDepth(ServerLevel level, int x, int z, int seaY, BlockPos.MutableBlockPos pos) {
         if (!level.hasChunk(x >> 4, z >> 4)) {
             return -1;
         }
-        pos.set(x, seaY, z);
-        BlockState surfaceState = level.getBlockState(pos);
-        if (!surfaceState.getFluidState().is(FluidTags.WATER)) {
-            return 0; // Solid ground or air at sea level
-        }
 
-        int depth = 0;
-        while (depth <= EnclosureMath.SHALLOW_WATER_DEPTH_THRESHOLD + 1) {
+        for (int depth = 0; depth <= MAX_DEPTH_SCAN; depth++) {
             pos.set(x, seaY - depth, z);
             BlockState st = level.getBlockState(pos);
-            if (!st.getFluidState().is(FluidTags.WATER) || st.blocksMotion()) {
-                break;
+            if (isGroundBlock(st)) {
+                return depth;
             }
-            depth++;
         }
-        return depth;
+        return MAX_DEPTH_SCAN + 1;
     }
 
     private static int rayMarch(

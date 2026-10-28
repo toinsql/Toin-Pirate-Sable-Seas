@@ -16,7 +16,7 @@ public final class EnclosureMath {
     public static final int MAX_SEARCH_DEPTH = 32;
     public static final int MAX_QUEUE_SIZE = 32;
 
-    public static final int SHALLOW_WATER_DEPTH_THRESHOLD = 15;
+    public static final int SHALLOW_WATER_DEPTH_THRESHOLD = 10;
     public static final int NARROW_PASSAGE_DISTANCE_THRESHOLD = 150;
     public static final float OPPOSITE_REDUCTION_DEFAULT = 0.70f;
     public static final float OPPOSITE_REDUCTION_NARROW = 0.95f;
@@ -82,7 +82,7 @@ public final class EnclosureMath {
             float maxReduction) {
         float maxClamped = Math.clamp(maxReduction, 0.90f, 1.00f);
 
-        // Water depth classification: <= 15 blocks is automatically 95% reduction
+        // Water depth classification: <= 10 blocks is automatically 95% reduction
         if (depth >= 0 && depth <= SHALLOW_WATER_DEPTH_THRESHOLD) {
             return maxClamped;
         }

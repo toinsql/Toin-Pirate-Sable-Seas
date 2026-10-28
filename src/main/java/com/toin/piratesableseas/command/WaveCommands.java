@@ -462,9 +462,9 @@ public final class WaveCommands {
         if (result.waterDepth() < 0) {
             depthText = "Unknown";
         } else if (result.waterDepth() <= EnclosureMath.SHALLOW_WATER_DEPTH_THRESHOLD) {
-            depthText = String.format(Locale.ROOT, "%d blocks (Shallow <= 15m -> 95%% dampening)", result.waterDepth());
+            depthText = String.format(Locale.ROOT, "%d blocks (Shallow <= %dm -> 95%% dampening)", result.waterDepth(), EnclosureMath.SHALLOW_WATER_DEPTH_THRESHOLD);
         } else {
-            depthText = String.format(Locale.ROOT, "%d blocks (Deep > 15m)", result.waterDepth());
+            depthText = String.format(Locale.ROOT, "%d blocks (Deep > %dm)", result.waterDepth(), EnclosureMath.SHALLOW_WATER_DEPTH_THRESHOLD);
         }
 
         src.sendSuccess(() -> Component.literal("=== Lake Enclosure Status ===")
