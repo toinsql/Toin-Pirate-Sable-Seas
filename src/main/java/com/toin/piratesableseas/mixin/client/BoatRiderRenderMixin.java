@@ -25,7 +25,7 @@ public abstract class BoatRiderRenderMixin<T extends LivingEntity, M extends Ent
             at = @At("RETURN")
     )
     private void injectBoatWaveRiderRotations(T entity, PoseStack poseStack, float bob, float bodyYaw, float partialTick, float scale, CallbackInfo ci) {
-        if (entity.isPassenger() && entity.getVehicle() instanceof Boat boat && boat instanceof WaveBoatAccess waveBoat && waveBoat.sableSeas$isInOceanWaves()) {
+        if (entity.isPassenger() && entity.getVehicle() instanceof Boat boat && boat instanceof WaveBoatAccess waveBoat && (waveBoat.sableSeas$isInOceanWaves() || waveBoat.sableSeas$isTiltHeld())) {
             float pitch = Mth.lerp(partialTick, waveBoat.sableSeas$getPrevWavePitch(), waveBoat.sableSeas$getWavePitch());
             float roll = Mth.lerp(partialTick, waveBoat.sableSeas$getPrevWaveRoll(), waveBoat.sableSeas$getWaveRoll());
             poseStack.mulPose(Axis.XP.rotationDegrees(pitch));

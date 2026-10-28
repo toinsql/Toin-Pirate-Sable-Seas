@@ -47,7 +47,7 @@ public abstract class BoatRenderMixin {
             ordinal = 0
     )
     private int ensureBoatBrightLight(int packedLight, Boat boat) {
-        if (boat instanceof WaveBoatAccess waveBoat && waveBoat.sableSeas$isInOceanWaves()) {
+        if (boat instanceof WaveBoatAccess waveBoat && (waveBoat.sableSeas$isInOceanWaves() || waveBoat.sableSeas$isTiltHeld())) {
             BlockPos probePos = BlockPos.containing(boat.getX(), GerstnerOcean.getSeaLevel() + 5.0, boat.getZ());
             int blockLight = boat.level().getBrightness(LightLayer.BLOCK, probePos);
             int skyLight = Math.max(boat.level().getBrightness(LightLayer.SKY, probePos), 15);
@@ -66,7 +66,7 @@ public abstract class BoatRenderMixin {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/vehicle/Boat;isUnderWater()Z")
     )
     private boolean redirectIsUnderWater(Boat boat) {
-        if (boat instanceof WaveBoatAccess waveBoat && waveBoat.sableSeas$isInOceanWaves()) {
+        if (boat instanceof WaveBoatAccess waveBoat && (waveBoat.sableSeas$isInOceanWaves() || waveBoat.sableSeas$isTiltHeld())) {
             return true; // Bypass waterMask rendering
         }
         return boat.isUnderWater();
@@ -83,7 +83,7 @@ public abstract class BoatRenderMixin {
             require = 1
     )
     private void injectWaveRollAndPitch(Boat boat, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight, CallbackInfo ci) {
-        if (boat instanceof WaveBoatAccess waveBoat && waveBoat.sableSeas$isInOceanWaves()) {
+        if (boat instanceof WaveBoatAccess waveBoat && (waveBoat.sableSeas$isInOceanWaves() || waveBoat.sableSeas$isTiltHeld())) {
             double renderX = Mth.lerp(partialTicks, boat.xOld, boat.getX());
             double renderY = Mth.lerp(partialTicks, boat.yOld, boat.getY());
             double renderZ = Mth.lerp(partialTicks, boat.zOld, boat.getZ());
@@ -110,6 +110,7 @@ public abstract class BoatRenderMixin {
             float yPort = GerstnerOcean.getVisualSurfaceHeightRaw(portX, portZ, worldTime, partialTicks);
 
             boolean isAirborne = waveBoat.sableSeas$isAirborne();
+            boolean isTiltHeld = waveBoat.sableSeas$isTiltHeld();
 
             // Sub-tick vertical glue alignment: only when attached to the water!
             if (!isAirborne) {
@@ -121,7 +122,7 @@ public abstract class BoatRenderMixin {
 
             float pitch;
             float roll;
-            if (isAirborne) {
+            if (isAirborne || isTiltHeld) {
                 pitch = Mth.lerp(partialTicks, waveBoat.sableSeas$getPrevWavePitch(), waveBoat.sableSeas$getWavePitch());
                 roll = Mth.lerp(partialTicks, waveBoat.sableSeas$getPrevWaveRoll(), waveBoat.sableSeas$getWaveRoll());
             } else {
