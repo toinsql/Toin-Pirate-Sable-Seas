@@ -84,6 +84,7 @@ public class OceanRenderer {
     // Pre-allocated flat buffers for Ring 2
     private static final float[] vertY2 = new float[TOTAL_VERT_2];
     private static final float[] foamVal2 = new float[TOTAL_VERT_2];
+    private static final float[] stormFoam2 = new float[TOTAL_VERT_2];
     private static final float[] factorVal2 = new float[TOTAL_VERT_2];
     private static final int[] vertLight2 = new int[TOTAL_VERT_2];
     private static final float[] vertA2 = new float[TOTAL_VERT_2];
@@ -388,6 +389,7 @@ public class OceanRenderer {
                         vertY2[idx] = (float) baseWaterLevel;
                         factorVal2[idx] = 0.0f;
                         foamVal2[idx] = 0.0f;
+                        stormFoam2[idx] = 0.0f;
                         vertLight2[idx] = sampleWaterLight(level, wx, wz, (float) baseWaterLevel, (int) seaLevel);
                         vertA2[idx] = OceanMeshMath.computeFresnelAlpha(wx, wz, (float) baseWaterLevel, camX, camY, camZ);
                         continue;
@@ -399,6 +401,7 @@ public class OceanRenderer {
                     if (factor <= 0.0f) {
                         vertY2[idx] = (float) baseWaterLevel;
                         foamVal2[idx] = 0.0f;
+                        stormFoam2[idx] = 0.0f;
                         vertLight2[idx] = sampleWaterLight(level, wx, wz, (float) baseWaterLevel, (int) seaLevel);
                         vertA2[idx] = OceanMeshMath.computeFresnelAlpha(wx, wz, (float) baseWaterLevel, camX, camY, camZ);
                         continue;
@@ -419,7 +422,13 @@ public class OceanRenderer {
                     float rawWaveY = GerstnerOcean.getWaveHeightFast(wx, wz, gameTime, partialTick, farOctaves);
                     double swell = GerstnerOcean.smoothSwell(rawWaveY - seaLevel, weather);
                     vertY2[idx] = (float) (baseWaterLevel + swell * factor * fogFade);
-                    foamVal2[idx] = GerstnerOcean.getCrestFoam(wx, wz, timeSec, farOctaves) * factor;
+                    foamVal2[idx] = GerstnerOcean.getCrestFoam(wx, wz, timeSec, totalOctaves) * factor;
+
+                    if (!stormActive) {
+                        stormFoam2[idx] = 0.0f;
+                    } else {
+                        stormFoam2[idx] = StormFoamMath.computeStormFoamIntensity(vertY2[idx] - baseWaterLevel, heightMultiplier, sharpness, GerstnerOcean.getConfig().windSpeed(), timeSec, wx, wz, stormThreshold) * factor;
+                    }
 
                     vertLight2[idx] = sampleWaterLight(level, wx, wz, vertY2[idx], (int) seaLevel);
                     vertA2[idx] = OceanMeshMath.computeFresnelAlpha(wx, wz, vertY2[idx], camX, camY, camZ);
@@ -473,7 +482,7 @@ public class OceanRenderer {
                     double swellMid = GerstnerOcean.smoothSwell(rawMid - seaLevel, weather);
                     float midY = (float) (baseWaterLevel + swellMid * factor);
 
-                    float crestFoam1 = GerstnerOcean.getCrestFoam(wx, wz, timeSec, midOctaves);
+                    float crestFoam1 = GerstnerOcean.getCrestFoam(wx, wz, timeSec, totalOctaves);
                     float fieldFoam1 = FOAM_FIELD.getFoam(wx, wz);
                     foamVal1[idx] = Math.max(crestFoam1, fieldFoam1) * factor;
 
@@ -525,6 +534,10 @@ public class OceanRenderer {
                     float foamTopB = foamVal2[idx2TopB];
                     float foamBotA = foamVal2[idx2BotA];
                     float foamBotB = foamVal2[idx2BotB];
+                    float sfTopA = stormFoam2[idx2TopA];
+                    float sfTopB = stormFoam2[idx2TopB];
+                    float sfBotA = stormFoam2[idx2BotA];
+                    float sfBotB = stormFoam2[idx2BotB];
                     float aTopA = vertA2[idx2TopA];
                     float aTopB = vertA2[idx2TopB];
                     float aBotA = vertA2[idx2BotA];
@@ -533,11 +546,13 @@ public class OceanRenderer {
                     vertY1[j1Start] = yTopA;
                     vertLight1[j1Start] = lightTopA;
                     foamVal1[j1Start] = foamTopA;
+                    stormFoam1[j1Start] = sfTopA;
                     vertA1[j1Start] = aTopA;
                     int lastRow1 = steps1 * count1;
                     vertY1[lastRow1 + j1Start] = yBotA;
                     vertLight1[lastRow1 + j1Start] = lightBotA;
                     foamVal1[lastRow1 + j1Start] = foamBotA;
+                    stormFoam1[lastRow1 + j1Start] = sfBotA;
                     vertA1[lastRow1 + j1Start] = aBotA;
 
                     for (int d = 1; d < 4; d++) {
@@ -546,6 +561,8 @@ public class OceanRenderer {
                         vertY1[lastRow1 + j1Start + d] = (1.0f - t) * yBotA + t * yBotB;
                         foamVal1[j1Start + d] = (1.0f - t) * foamTopA + t * foamTopB;
                         foamVal1[lastRow1 + j1Start + d] = (1.0f - t) * foamBotA + t * foamBotB;
+                        stormFoam1[j1Start + d] = (1.0f - t) * sfTopA + t * sfTopB;
+                        stormFoam1[lastRow1 + j1Start + d] = (1.0f - t) * sfBotA + t * sfBotB;
                         vertA1[j1Start + d] = (1.0f - t) * aTopA + t * aTopB;
                         vertA1[lastRow1 + j1Start + d] = (1.0f - t) * aBotA + t * aBotB;
                     }
@@ -568,6 +585,10 @@ public class OceanRenderer {
                     float foamLeftB = foamVal2[idx2LeftB];
                     float foamRightA = foamVal2[idx2RightA];
                     float foamRightB = foamVal2[idx2RightB];
+                    float sfLeftA = stormFoam2[idx2LeftA];
+                    float sfLeftB = stormFoam2[idx2LeftB];
+                    float sfRightA = stormFoam2[idx2RightA];
+                    float sfRightB = stormFoam2[idx2RightB];
                     float aLeftA = vertA2[idx2LeftA];
                     float aLeftB = vertA2[idx2LeftB];
                     float aRightA = vertA2[idx2RightA];
@@ -576,10 +597,12 @@ public class OceanRenderer {
                     vertY1[i1Start * count1] = yLeftA;
                     vertLight1[i1Start * count1] = lightLeftA;
                     foamVal1[i1Start * count1] = foamLeftA;
+                    stormFoam1[i1Start * count1] = sfLeftA;
                     vertA1[i1Start * count1] = aLeftA;
                     vertY1[i1Start * count1 + steps1] = yRightA;
                     vertLight1[i1Start * count1 + steps1] = lightRightA;
                     foamVal1[i1Start * count1 + steps1] = foamRightA;
+                    stormFoam1[i1Start * count1 + steps1] = sfRightA;
                     vertA1[i1Start * count1 + steps1] = aRightA;
 
                     for (int d = 1; d < 4; d++) {
@@ -588,6 +611,8 @@ public class OceanRenderer {
                         vertY1[(i1Start + d) * count1 + steps1] = (1.0f - t) * yRightA + t * yRightB;
                         foamVal1[(i1Start + d) * count1] = (1.0f - t) * foamLeftA + t * foamLeftB;
                         foamVal1[(i1Start + d) * count1 + steps1] = (1.0f - t) * foamRightA + t * foamRightB;
+                        stormFoam1[(i1Start + d) * count1] = (1.0f - t) * sfLeftA + t * sfLeftB;
+                        stormFoam1[(i1Start + d) * count1 + steps1] = (1.0f - t) * sfRightA + t * sfRightB;
                         vertA1[(i1Start + d) * count1] = (1.0f - t) * aLeftA + t * aLeftB;
                         vertA1[(i1Start + d) * count1 + steps1] = (1.0f - t) * aRightA + t * aRightB;
                     }
@@ -597,16 +622,19 @@ public class OceanRenderer {
                 vertY1[steps1] = vertY2[i2Min * count2 + j2Max];
                 vertLight1[steps1] = vertLight2[i2Min * count2 + j2Max];
                 foamVal1[steps1] = foamVal2[i2Min * count2 + j2Max];
+                stormFoam1[steps1] = stormFoam2[i2Min * count2 + j2Max];
                 vertA1[steps1] = vertA2[i2Min * count2 + j2Max];
 
                 vertY1[steps1 * count1 + steps1] = vertY2[i2Max * count2 + j2Max];
                 vertLight1[steps1 * count1 + steps1] = vertLight2[i2Max * count2 + j2Max];
                 foamVal1[steps1 * count1 + steps1] = foamVal2[i2Max * count2 + j2Max];
+                stormFoam1[steps1 * count1 + steps1] = stormFoam2[i2Max * count2 + j2Max];
                 vertA1[steps1 * count1 + steps1] = vertA2[i2Max * count2 + j2Max];
 
                 vertY1[steps1 * count1] = vertY2[i2Max * count2 + j2Min];
                 vertLight1[steps1 * count1] = vertLight2[i2Max * count2 + j2Min];
                 foamVal1[steps1 * count1] = foamVal2[i2Max * count2 + j2Min];
+                stormFoam1[steps1 * count1] = stormFoam2[i2Max * count2 + j2Min];
                 vertA1[steps1 * count1] = vertA2[i2Max * count2 + j2Min];
             }
         }
@@ -824,7 +852,7 @@ public class OceanRenderer {
             /* =================================================================
              * PASS 5: Render Ring 1 (Mid LOD, radius0..radius1) Quads (Front-to-Back)
              * ================================================================= */
-            if (r2 > radius0 && !isCameraUnderwater) {
+            if (r2 > radius0) {
                 int c1 = steps1 / 2;
                 int rIn1 = radius0 / STEP_1;
                 for (int r = rIn1 + 1; r <= c1; r++) {
@@ -835,13 +863,13 @@ public class OceanRenderer {
 
                     // Top & Bottom edges
                     for (int i = minI; i <= maxI; i++) {
-                        renderRing1Quad(i, minJ, consumer, foamConsumer, poseMatrix, irisBuilder, waterBlockId, count1, minX1, minZ1, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, foamFadeStart, stormDriftX, stormDriftZ, camX, camY, camZ);
-                        renderRing1Quad(i, maxJ, consumer, foamConsumer, poseMatrix, irisBuilder, waterBlockId, count1, minX1, minZ1, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, foamFadeStart, stormDriftX, stormDriftZ, camX, camY, camZ);
+                        renderRing1Quad(i, minJ, consumer, foamConsumer, poseMatrix, irisBuilder, waterBlockId, count1, minX1, minZ1, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
+                        renderRing1Quad(i, maxJ, consumer, foamConsumer, poseMatrix, irisBuilder, waterBlockId, count1, minX1, minZ1, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
                     }
                     // Left & Right edges (excluding corners)
                     for (int j = minJ + 1; j < maxJ; j++) {
-                        renderRing1Quad(minI, j, consumer, foamConsumer, poseMatrix, irisBuilder, waterBlockId, count1, minX1, minZ1, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, foamFadeStart, stormDriftX, stormDriftZ, camX, camY, camZ);
-                        renderRing1Quad(maxI, j, consumer, foamConsumer, poseMatrix, irisBuilder, waterBlockId, count1, minX1, minZ1, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, foamFadeStart, stormDriftX, stormDriftZ, camX, camY, camZ);
+                        renderRing1Quad(minI, j, consumer, foamConsumer, poseMatrix, irisBuilder, waterBlockId, count1, minX1, minZ1, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
+                        renderRing1Quad(maxI, j, consumer, foamConsumer, poseMatrix, irisBuilder, waterBlockId, count1, minX1, minZ1, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
                     }
                 }
             }
@@ -849,7 +877,7 @@ public class OceanRenderer {
             /* =================================================================
              * PASS 6: Render Ring 2 (Far LOD, radius1..r2) Quads (Front-to-Back)
              * ================================================================= */
-            if (r2 > radius1 && !isCameraUnderwater) {
+            if (r2 > radius1) {
                 int c2 = steps2 / 2;
                 int rIn2 = radius1 / step2;
                 for (int r = rIn2 + 1; r <= c2; r++) {
@@ -860,13 +888,13 @@ public class OceanRenderer {
 
                     // Top & Bottom edges
                     for (int i = minI; i <= maxI; i++) {
-                        renderRing2Quad(i, minJ, consumer, foamConsumer, poseMatrix, irisBuilder, waterBlockId, count2, minX2, minZ2, step2, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, foamFadeStart, camX, camY, camZ);
-                        renderRing2Quad(i, maxJ, consumer, foamConsumer, poseMatrix, irisBuilder, waterBlockId, count2, minX2, minZ2, step2, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, foamFadeStart, camX, camY, camZ);
+                        renderRing2Quad(i, minJ, consumer, foamConsumer, poseMatrix, irisBuilder, waterBlockId, count2, minX2, minZ2, step2, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, r2, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
+                        renderRing2Quad(i, maxJ, consumer, foamConsumer, poseMatrix, irisBuilder, waterBlockId, count2, minX2, minZ2, step2, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, r2, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
                     }
                     // Left & Right edges (excluding corners)
                     for (int j = minJ + 1; j < maxJ; j++) {
-                        renderRing2Quad(minI, j, consumer, foamConsumer, poseMatrix, irisBuilder, waterBlockId, count2, minX2, minZ2, step2, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, foamFadeStart, camX, camY, camZ);
-                        renderRing2Quad(maxI, j, consumer, foamConsumer, poseMatrix, irisBuilder, waterBlockId, count2, minX2, minZ2, step2, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, foamFadeStart, camX, camY, camZ);
+                        renderRing2Quad(minI, j, consumer, foamConsumer, poseMatrix, irisBuilder, waterBlockId, count2, minX2, minZ2, step2, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, r2, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
+                        renderRing2Quad(maxI, j, consumer, foamConsumer, poseMatrix, irisBuilder, waterBlockId, count2, minX2, minZ2, step2, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, r2, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
                     }
                 }
             }
@@ -995,7 +1023,8 @@ public class OceanRenderer {
             int count1, int minX1, int minZ1,
             float baseWaterLevel, double timeSec,
             float u0, float u1, float v0, float v1,
-            boolean texturedFoam, int foamDist, double foamFadeStart,
+            boolean texturedFoam, int foamDist, int radius1,
+            boolean isCameraUnderwater,
             double stormDriftX, double stormDriftZ,
             double camX, double camY, double camZ
     ) {
@@ -1031,7 +1060,19 @@ public class OceanRenderer {
         float sf11 = stormFoam1[idx11];
         float sf10 = stormFoam1[idx10];
 
-        if (!texturedFoam && (f00 > 0.020f || f01 > 0.020f || f11 > 0.020f || f10 > 0.020f
+        if (isCameraUnderwater) {
+            renderQuadBottom(
+                    consumer, poseMatrix, irisBuilder, waterBlockId,
+                    x0, x1, z0, z1,
+                    vertY1[idx00], vertY1[idx01], vertY1[idx11], vertY1[idx10],
+                    vertLight1[idx00], vertLight1[idx01], vertLight1[idx11], vertLight1[idx10],
+                    q1r, q1g, q1b, vertA1[idx00],
+                    q1r, q1g, q1b, vertA1[idx01],
+                    q1r, q1g, q1b, vertA1[idx11],
+                    q1r, q1g, q1b, vertA1[idx10],
+                    u0, u1, v0, v1, camX, camY, camZ
+            );
+        } else if (!texturedFoam && (f00 > 0.020f || f01 > 0.020f || f11 > 0.020f || f10 > 0.020f
                 || sf00 > 0.020f || sf01 > 0.020f || sf11 > 0.020f || sf10 > 0.020f)) {
             float cr0 = q1r, cg0 = q1g, cb0 = q1b, ca0 = vertA1[idx00];
             float cr1 = q1r, cg1 = q1g, cb1 = q1b, ca1 = vertA1[idx01];
@@ -1081,13 +1122,15 @@ public class OceanRenderer {
         }
 
         // Textured foam overlay
-        if (foamConsumer != null && (f00 >= 0.05f || f01 >= 0.05f || f11 >= 0.05f || f10 >= 0.05f)) {
+        if (!isCameraUnderwater && foamConsumer != null && (f00 >= 0.05f || f01 >= 0.05f || f11 >= 0.05f || f10 >= 0.05f)) {
             double cx = (x0 + x1) * 0.5;
             double cz = (z0 + z1) * 0.5;
             double distToCam = Math.hypot(cx - camX, cz - camZ);
-            if (distToCam <= foamDist) {
-                double fade = (distToCam > foamFadeStart)
-                        ? Math.max(0.0, (foamDist - distToCam) / (foamDist - foamFadeStart))
+            double maxDist1 = Math.max(foamDist, radius1);
+            double fadeStart1 = maxDist1 * 0.75;
+            if (distToCam <= maxDist1) {
+                double fade = (distToCam > fadeStart1)
+                        ? Math.max(0.0, (maxDist1 - distToCam) / (maxDist1 - fadeStart1))
                         : 1.0;
                 if (fade > 0.001) {
                     float fFade = (float) fade;
@@ -1105,13 +1148,15 @@ public class OceanRenderer {
         }
 
         // Storm foam overlay (brilliant whitecaps on sharp peaked crests)
-        if (foamConsumer != null && (sf00 > 0.02f || sf01 > 0.02f || sf11 > 0.02f || sf10 > 0.02f)) {
+        if (!isCameraUnderwater && foamConsumer != null && (sf00 > 0.02f || sf01 > 0.02f || sf11 > 0.02f || sf10 > 0.02f)) {
             double cx = (x0 + x1) * 0.5;
             double cz = (z0 + z1) * 0.5;
             double distToCam = Math.hypot(cx - camX, cz - camZ);
-            if (distToCam <= foamDist) {
-                double fade = (distToCam > foamFadeStart)
-                        ? Math.max(0.0, (foamDist - distToCam) / (foamDist - foamFadeStart))
+            double maxDist1 = Math.max(foamDist, radius1);
+            double fadeStart1 = maxDist1 * 0.75;
+            if (distToCam <= maxDist1) {
+                double fade = (distToCam > fadeStart1)
+                        ? Math.max(0.0, (maxDist1 - distToCam) / (maxDist1 - fadeStart1))
                         : 1.0;
                 if (fade > 0.001) {
                     float fFade = (float) fade;
@@ -1136,7 +1181,9 @@ public class OceanRenderer {
             int count2, int minX2, int minZ2, int step2,
             float baseWaterLevel, double timeSec,
             float u0, float u1, float v0, float v1,
-            boolean texturedFoam, int foamDist, double foamFadeStart,
+            boolean texturedFoam, int foamDist, int radius1, int r2,
+            boolean isCameraUnderwater,
+            double stormDriftX, double stormDriftZ,
             double camX, double camY, double camZ
     ) {
         int idx00 = i * count2 + j;
@@ -1166,26 +1213,44 @@ public class OceanRenderer {
         float f11 = foamVal2[idx11];
         float f10 = foamVal2[idx10];
 
-        if (!texturedFoam && (f00 > 0.020f || f01 > 0.020f || f11 > 0.020f || f10 > 0.020f)) {
+        float sf00 = stormFoam2[idx00];
+        float sf01 = stormFoam2[idx01];
+        float sf11 = stormFoam2[idx11];
+        float sf10 = stormFoam2[idx10];
+
+        if (isCameraUnderwater) {
+            renderQuadBottom(
+                    consumer, poseMatrix, irisBuilder, waterBlockId,
+                    x0, x1, z0, z1,
+                    vertY2[idx00], vertY2[idx01], vertY2[idx11], vertY2[idx10],
+                    vertLight2[idx00], vertLight2[idx01], vertLight2[idx11], vertLight2[idx10],
+                    q2r, q2g, q2b, vertA2[idx00],
+                    q2r, q2g, q2b, vertA2[idx01],
+                    q2r, q2g, q2b, vertA2[idx11],
+                    q2r, q2g, q2b, vertA2[idx10],
+                    u0, u1, v0, v1, camX, camY, camZ
+            );
+        } else if (!texturedFoam && (f00 > 0.020f || f01 > 0.020f || f11 > 0.020f || f10 > 0.020f
+                || sf00 > 0.020f || sf01 > 0.020f || sf11 > 0.020f || sf10 > 0.020f)) {
             float cr0 = q2r, cg0 = q2g, cb0 = q2b, ca0 = vertA2[idx00];
             float cr1 = q2r, cg1 = q2g, cb1 = q2b, ca1 = vertA2[idx01];
             float cr2 = q2r, cg2 = q2g, cb2 = q2b, ca2 = vertA2[idx11];
             float cr3 = q2r, cg3 = q2g, cb3 = q2b, ca3 = vertA2[idx10];
 
-            if (f00 > 0.020f) {
-                computeFoamVertexColor(q2r, q2g, q2b, f00, x0, z0, vertY2[idx00] - baseWaterLevel, timeSec, colorBuffer);
+            if (f00 > 0.020f || sf00 > 0.020f) {
+                computeFoamVertexColor(q2r, q2g, q2b, f00, sf00, x0, z0, vertY2[idx00] - baseWaterLevel, timeSec, colorBuffer);
                 cr0 = colorBuffer[0]; cg0 = colorBuffer[1]; cb0 = colorBuffer[2]; ca0 = colorBuffer[3];
             }
-            if (f01 > 0.020f) {
-                computeFoamVertexColor(q2r, q2g, q2b, f01, x0, z1, vertY2[idx01] - baseWaterLevel, timeSec, colorBuffer);
+            if (f01 > 0.020f || sf01 > 0.020f) {
+                computeFoamVertexColor(q2r, q2g, q2b, f01, sf01, x0, z1, vertY2[idx01] - baseWaterLevel, timeSec, colorBuffer);
                 cr1 = colorBuffer[0]; cg1 = colorBuffer[1]; cb1 = colorBuffer[2]; ca1 = colorBuffer[3];
             }
-            if (f11 > 0.020f) {
-                computeFoamVertexColor(q2r, q2g, q2b, f11, x1, z1, vertY2[idx11] - baseWaterLevel, timeSec, colorBuffer);
+            if (f11 > 0.020f || sf11 > 0.020f) {
+                computeFoamVertexColor(q2r, q2g, q2b, f11, sf11, x1, z1, vertY2[idx11] - baseWaterLevel, timeSec, colorBuffer);
                 cr2 = colorBuffer[0]; cg2 = colorBuffer[1]; cb2 = colorBuffer[2]; ca2 = colorBuffer[3];
             }
-            if (f10 > 0.020f) {
-                computeFoamVertexColor(q2r, q2g, q2b, f10, x1, z0, vertY2[idx10] - baseWaterLevel, timeSec, colorBuffer);
+            if (f10 > 0.020f || sf10 > 0.020f) {
+                computeFoamVertexColor(q2r, q2g, q2b, f10, sf10, x1, z0, vertY2[idx10] - baseWaterLevel, timeSec, colorBuffer);
                 cr3 = colorBuffer[0]; cg3 = colorBuffer[1]; cb3 = colorBuffer[2]; ca3 = colorBuffer[3];
             }
 
@@ -1215,13 +1280,15 @@ public class OceanRenderer {
         }
 
         // Textured foam overlay
-        if (foamConsumer != null && (f00 >= 0.05f || f01 >= 0.05f || f11 >= 0.05f || f10 >= 0.05f)) {
+        if (!isCameraUnderwater && foamConsumer != null && (f00 >= 0.05f || f01 >= 0.05f || f11 >= 0.05f || f10 >= 0.05f)) {
             double cx = (x0 + x1) * 0.5;
             double cz = (z0 + z1) * 0.5;
             double distToCam = Math.hypot(cx - camX, cz - camZ);
-            if (distToCam <= foamDist) {
-                double fade = (distToCam > foamFadeStart)
-                        ? Math.max(0.0, (foamDist - distToCam) / (foamDist - foamFadeStart))
+            double maxDist2 = Math.max(foamDist, r2);
+            double fadeStart2 = Math.max(radius1, maxDist2 - 32.0);
+            if (distToCam <= maxDist2) {
+                double fade = (distToCam > fadeStart2)
+                        ? Math.max(0.0, (maxDist2 - distToCam) / (maxDist2 - fadeStart2))
                         : 1.0;
                 if (fade > 0.001) {
                     float fFade = (float) fade;
@@ -1233,6 +1300,33 @@ public class OceanRenderer {
                             vertLight2[idx00], vertLight2[idx01], vertLight2[idx11], vertLight2[idx10],
                             f00 * fFade, f01 * fFade, f11 * fFade, f10 * fFade,
                             yOffset, camX, camY, camZ
+                    );
+                }
+            }
+        }
+
+        // Storm foam overlay (brilliant whitecaps on sharp peaked crests)
+        if (!isCameraUnderwater && foamConsumer != null && (sf00 > 0.02f || sf01 > 0.02f || sf11 > 0.02f || sf10 > 0.02f)) {
+            double cx = (x0 + x1) * 0.5;
+            double cz = (z0 + z1) * 0.5;
+            double distToCam = Math.hypot(cx - camX, cz - camZ);
+            double maxDist2 = Math.max(foamDist, r2);
+            double fadeStart2 = Math.max(radius1, maxDist2 - 32.0);
+            if (distToCam <= maxDist2) {
+                double fade = (distToCam > fadeStart2)
+                        ? Math.max(0.0, (maxDist2 - distToCam) / (maxDist2 - fadeStart2))
+                        : 1.0;
+                if (fade > 0.001) {
+                    float fFade = (float) fade;
+                    float stormYOffset = (float) (0.02 + distToCam * 0.0004 + 0.015);
+                    renderStormFoamQuad(
+                            foamConsumer, poseMatrix,
+                            x0, x1, z0, z1,
+                            vertY2[idx00], vertY2[idx01], vertY2[idx11], vertY2[idx10],
+                            vertLight2[idx00], vertLight2[idx01], vertLight2[idx11], vertLight2[idx10],
+                            sf00 * fFade, sf01 * fFade, sf11 * fFade, sf10 * fFade,
+                            stormYOffset, stormDriftX, stormDriftZ,
+                            camX, camY, camZ
                     );
                 }
             }
