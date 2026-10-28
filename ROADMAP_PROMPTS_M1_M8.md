@@ -1,4 +1,4 @@
-# Sable Seas – Roadmap de Prompts (M0 … M15)
+# Sable Seas – Roadmap de Prompts (M0 … M16)
 
 Prompts prontos para copiar, em inglês, pensados para um modelo fraco (3.8 Flash). Cada bloco ```text é **um prompt independente** – cole **P0 (Preâmbulo)** + o prompt da tarefa.
 
@@ -10,7 +10,7 @@ Prompts prontos para copiar, em inglês, pensados para um modelo fraco (3.8 Flas
 
 ## Ordem recomendada e dependências
 
-A ordem abaixo foi organizada em fases progressivas. As tarefas visuais e espaciais (M0, M2, M10, M9, M1, M12, M3, M11, M13, M14, M15) foram priorizadas no início porque são mais leves para o modelo 3.8 Flash e não dependem de sistemas complexos de navios ou registro de blocos.
+A ordem abaixo foi organizada em fases progressivas. As tarefas visuais e espaciais (M0, M2, M10, M9, M1, M12, M3, M11, M13, M14, M15, M16) foram priorizadas no início porque são mais leves para o modelo 3.8 Flash e não dependem de sistemas complexos de navios ou registro de blocos.
 
 | Ordem | Meta | Depende de | Observação |
 |---|---|---|---|
@@ -25,14 +25,15 @@ A ordem abaixo foi organizada em fases progressivas. As tarefas visuais e espaci
 | **8** | **M13** 🐛 Fix: Renderização de face única na onda | M3, M11 | Elimina visão simultânea dos dois lados do mesh (culling estrito de renderQuadBottom acima d'água + opacidade de face frontal em ângulo rasante) |
 | **9** | **M14** Espuma avançada, cáusticas e whitecaps | M3, M11, M13 | Camadas dinâmicas usando as texturas de FoamTextures (cáusticas pós-onda, carneirinhos estocásticos e cristas agudas) |
 | **10** | **M15** Textura d'água animada e direcionada | – | Animação do fluxo da textura d'água vanilla na direção da onda (apenas no anel de alta qualidade Ring 0) |
-| **11** | **M4** Tilt do barco vanilla | – | `BoatWaveMixin` / `BoatRenderMixin` (mantém inclinação suave no ar) |
-| **12** | **M5** Correntes marítimas | M2.1 | Campo determinístico que afeta jogadores, barcos e navios Sable |
-| **13** | **M6** Âncoras + corda de aço | M5 (opcional) | Bloco/item usando a mecânica do `rope_coupling` do Create: Simulated |
-| **14** | **M7** 🔴 Oclusão de água no casco | – | Base do M8; culling da água dentro do casco oco de navios Sable |
-| **15** | **M8** 🔴 Alagamento + balde | M6.1, M7 | Simulação de água fina entrando no casco + mecânica de balde |
+| **11** | **M16** Ressaca e empurrão dinâmico de ondas grandes | – | Puxa o jogador no sentido inverso quando uma onda grande está vindo (ressaca) e empurra pra frente após passar a crista |
+| **12** | **M4** Tilt do barco vanilla | – | `BoatWaveMixin` / `BoatRenderMixin` (mantém inclinação suave no ar) |
+| **13** | **M5** Correntes marítimas | M2.1 | Campo determinístico que afeta jogadores, barcos e navios Sable |
+| **14** | **M6** Âncoras + corda de aço | M5 (opcional) | Bloco/item usando a mecânica do `rope_coupling` do Create: Simulated |
+| **15** | **M7** 🔴 Oclusão de água no casco | – | Base do M8; culling da água dentro do casco oco de navios Sable |
+| **16** | **M8** 🔴 Alagamento + balde | M6.1, M7 | Simulação de água fina entrando no casco + mecânica de balde |
 
 > [!TIP]
-> **Flexibilidade para o 3.8 Flash:** Se quiser testar correções imediatas e melhorias visuais/costeiras, você pode rodar **M0**, **M10**, **M9**, **M1**, **M12**, **M13**, **M14** e **M15** antes de qualquer outra tarefa, pois são focadas em correções cirúrgicas, matemática e ambiente aquático, sem depender de registro de novos blocos ou entidades.
+> **Flexibilidade para o 3.8 Flash:** Se quiser testar correções imediatas e melhorias visuais/costeiras, você pode rodar **M0**, **M10**, **M9**, **M1**, **M12**, **M13**, **M14**, **M15** e **M16** antes de qualquer outra tarefa, pois são focadas em correções cirúrgicas, matemática e ambiente aquático, sem depender de registro de novos blocos ou entidades.
 
 ## Contexto técnico levantado do projeto (resumo para você)
 
@@ -1640,6 +1641,109 @@ Do:
 Run ./gradlew compileJava --no-daemon and report.
 Also, at the end of your response, provide a brief summary and a mini-tutorial (how directional UV rotation works without atlas bleeding, and how to verify in-game) covering everything added and modified.
 ```
+
+---
+
+# M16 – Ressaca e Empurrão Dinâmico de Ondas Grandes (Wave Undertow & Crest Surge)
+
+**Objetivo:** Adicionar a física realista de orbital/ressaca nas ondas grandes:
+1. **Ressaca / Sucção de aproximação:** Quando uma onda grande está vindo em direção ao jogador (parede de água subindo à frente), a água puxa o jogador e barcos **no sentido inverso** ao avanço da onda.
+2. **Empurrão da Crista (Surge):** Assim que a crista passa pelo jogador (o jogador atinge o topo e o vale fica para trás), o fluxo acelera e empurra o jogador **para a frente**, na mesma direção da onda.
+3. Em ondas pequenas (< 1.0m de altura) ou águas calmas (baías/lagos), o efeito é nulo para preservar a navegabilidade tranquila.
+
+---
+
+### M16.1 – Matemática Pura de Ressaca/Surge (`WaveSurgeMath.java` + Testes JUnit 5)
+
+```text
+Task M16.1: Implement WaveSurgeMath.java pure math helper and comprehensive JUnit 5 unit tests in WaveSurgeMathTest.java.
+
+Files to read:
+- src/main/java/com/toin/piratesableseas/ocean/StormFoamMath.java (pure math reference).
+- src/main/java/com/toin/piratesableseas/ocean/OceanCurrents.java.
+- src/test/java/com/toin/piratesableseas/ocean/ (existing JUnit 5 tests).
+
+Do:
+1. Create src/main/java/com/toin/piratesableseas/ocean/WaveSurgeMath.java (pure Java, zero Minecraft imports):
+   - Record: public record SurgeVelocity(double vx, double vz) { public static final SurgeVelocity ZERO = new SurgeVelocity(0.0, 0.0); }
+   - Constants:
+     public static final double MIN_WAVE_HEIGHT_THRESHOLD = 1.2; // meters; only large waves create noticeable undertow/surge
+     public static final double MAX_UNDERTOW_SPEED = 0.08;       // blocks/tick backward pull
+     public static final double MAX_SURGE_SPEED = 0.12;          // blocks/tick forward push
+   - Method:
+     public static SurgeVelocity computeSurge(
+             double waveHeight, double waveHeightAhead, double seaLevel,
+             double windDirX, double windDirZ, double waveFactor, double strengthMultiplier
+     ):
+     * If waveFactor <= 0.05 or strengthMultiplier <= 0.0: return SurgeVelocity.ZERO.
+     * Calculate wave amplitude: double waveAmp = Math.max(waveHeight - seaLevel, waveHeightAhead - seaLevel).
+     * If waveAmp < MIN_WAVE_HEIGHT_THRESHOLD: return SurgeVelocity.ZERO (gentle ripples have no undertow).
+     * Calculate slope along wave direction: double slope = (waveHeightAhead - waveHeight) / 1.5.
+     * Size scale factor: double sizeFactor = Math.min(1.0, (waveAmp - MIN_WAVE_HEIGHT_THRESHOLD) / 2.5);
+     * If slope > 0.05 (wave wall rising ahead -> wave is approaching):
+       Undertow pulls in the OPPOSITE direction of wave travel (-windDirX, -windDirZ).
+       double pullFactor = Math.min(1.0, slope / 0.8) * sizeFactor;
+       double speed = -pullFactor * MAX_UNDERTOW_SPEED * waveFactor * strengthMultiplier;
+       return new SurgeVelocity(windDirX * speed, windDirZ * speed);
+     * If slope < -0.05 (wave crest is passing/descending ahead -> crest pushes player):
+       Surge pushes in the SAME direction of wave travel (+windDirX, +windDirZ).
+       double pushFactor = Math.min(1.0, -slope / 0.8) * sizeFactor;
+       double speed = pushFactor * MAX_SURGE_SPEED * waveFactor * strengthMultiplier;
+       return new SurgeVelocity(windDirX * speed, windDirZ * speed);
+     * If |slope| <= 0.05 (crest peak or flat trough):
+       Return SurgeVelocity.ZERO (smooth transition).
+2. Create src/test/java/com/toin/piratesableseas/ocean/WaveSurgeMathTest.java (JUnit 5):
+   - testUndertowOnApproachingWave: when waveHeightAhead > waveHeight + 0.5 (large wave approaching), verify returned velocity vector opposes windDir.
+   - testSurgeOnPassingCrest: when waveHeightAhead < waveHeight - 0.5 (crest passing), verify returned velocity vector aligns with windDir.
+   - testSmallWaveZero: when waveAmp < 1.2m, verify returns ZERO.
+   - testCalmWaterZero: when waveFactor == 0.0, verify returns ZERO.
+   - testSafetyBounds: verify output never exceeds MAX_SURGE_SPEED under extreme wave inputs.
+
+Run ./gradlew test --no-daemon and report.
+```
+
+### M16.2 – Integração no Jogador e Barcos (`PlayerWaveMixin` & `BoatWaveMixin`)
+
+```text
+Task M16.2: Apply wave undertow and surge forces to swimming players and boats, add config toggles, and write manual QA checklist.
+
+Files to read:
+- src/main/java/com/toin/piratesableseas/mixin/PlayerWaveMixin.java (lines 90-112 where motion is updated).
+- src/main/java/com/toin/piratesableseas/mixin/BoatWaveMixin.java.
+- src/main/java/com/toin/piratesableseas/ocean/WaveSurgeMath.java.
+- src/main/java/com/toin/piratesableseas/config/SableSeasConfig.java.
+
+Do:
+1. In SableSeasConfig.java:
+   - Add Server/Common config:
+     * enableWaveSurge (boolean, default: true)
+     * waveSurgeMultiplier (double 0.0 to 2.0, default: 1.0)
+   - Expose in SableSeasConfig.Resolved helper methods.
+2. In PlayerWaveMixin.java:
+   - In water wave handling (where inWater && waveColumn):
+     * Query cfg = GerstnerOcean.getConfig().
+     * Query waveHeight = GerstnerOcean.getVisualSurfaceHeight(world, posX, posZ, worldTime, partialTick).
+     * Query waveHeightAhead = GerstnerOcean.getVisualSurfaceHeight(world, posX + cfg.windDirX() * 1.5, posZ + cfg.windDirZ() * 1.5, worldTime, partialTick).
+     * Call WaveSurgeMath.computeSurge(waveHeight, waveHeightAhead, GerstnerOcean.getSeaLevel(), cfg.windDirX(), cfg.windDirZ(), waveFactor, SableSeasConfig.Resolved.waveSurgeMultiplier()).
+     * Apply horizontal force to updatedMotion:
+       updatedMotion = updatedMotion.add(surge.vx(), 0.0, surge.vz());
+     * (Do NOT touch motion.y - vertical position remains governed by buoyancy and waves without flinging the player).
+3. In BoatWaveMixin.java:
+   - When boat isInOceanWaves():
+     * Also sample WaveSurgeMath.computeSurge(...) and apply 0.75x force to boat motion.
+     * Gives boats the realistic physical sensation of being sucked back while climbing a giant wave face and surfing forward over the crest.
+4. Create docs/notes/M16_manual_qa.md:
+   - Checklist for in-game verification:
+     1. (Approaching Wave Undertow): Swim in stormy or high waves. When a huge swell rises ahead, observe your character being pulled backwards into the trough.
+     2. (Passing Crest Surge): Once the crest reaches you and rolls past, feel the water surging you forward in the direction of the wave travel.
+     3. (Calm Water Safety): Swim near an island beach or enclosed lake (M1/M12). Verify no undertow or surge occurs (water remains calm).
+     4. (Boat Surfing): Paddle a vanilla boat over large waves. Verify that climbing a steep swell feels heavier due to undertow, and surfing down the crest gives a forward burst.
+     5. (No Vertical Teleportation): Confirm player and boat never get launched into the air or dragged through the ocean floor.
+
+Run ./gradlew compileJava --no-daemon and report.
+Also, at the end of your response, provide a brief summary and a mini-tutorial (how wave undertow vs crest surge is determined by surface slope, how it affects swimming and boats, and how to adjust strength in config) covering everything added and modified in milestone M16.
+```
+
 
 
 
