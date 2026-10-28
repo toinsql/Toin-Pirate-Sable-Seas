@@ -202,4 +202,26 @@ public class OceanCurrentsTest {
             }
         }
     }
+
+    @Test
+    @DisplayName("sample() automatically aligns with Gerstner wave propagation direction")
+    public void testSampleAlignsWithGerstnerWavePropagation() {
+        long seed = 0x5EAE_5EA5L;
+        // In GerstnerOcean, waves propagate opposite to windDir vector (-cos(windAngle), -sin(windAngle))
+        double windAngle = GerstnerOcean.getConfig().windAngle();
+        double wavePropX = -Math.cos(Math.toRadians(windAngle));
+        double wavePropZ = -Math.sin(Math.toRadians(windAngle));
+
+        for (double x = -100.0; x <= 100.0; x += 50.0) {
+            final double fx = x;
+            for (double z = -100.0; z <= 100.0; z += 50.0) {
+                final double fz = z;
+                OceanCurrents.Current c = OceanCurrents.sample(seed, fx, fz, 100.0);
+                assertTrue(c.speed() > 0.0);
+                double dot = (c.vx() * wavePropX + c.vz() * wavePropZ) / c.speed();
+                assertTrue(dot > 0.5,
+                        () -> String.format("Current at (%f, %f) had dot product %f with wave propagation direction <= 0.5", fx, fz, dot));
+            }
+        }
+    }
 }

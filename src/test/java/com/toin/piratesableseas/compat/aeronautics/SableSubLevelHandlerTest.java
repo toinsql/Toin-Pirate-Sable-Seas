@@ -513,6 +513,13 @@ public class SableSubLevelHandlerTest {
         double otherAccWithEngine = SableSubLevelHandler.calculateOtherAcceleration(
                 currVxWithEngine, 0.0, prevVx, 0.0, dt, waveFx, waveFz, mass);
         assertEquals(0.5, otherAccWithEngine, 1e-6, "Other acceleration must detect exactly the 5000 N / 10000 kg = 0.5 m/s^2 engine thrust");
-        assertTrue(otherAccWithEngine > 0.15, "Engine acceleration must exceed the 0.15 m/s^2 threshold");
+        assertTrue(otherAccWithEngine > 0.40, "Engine acceleration (0.5 m/s^2) must exceed the 0.40 m/s^2 threshold");
+
+        // Case 3: Minor physical solver damping / wave fluctuation of 0.2 m/s^2 (should not trigger engine force)
+        double minorNoiseVx = prevVx + (waveAx + 0.20) * dt;
+        double noiseAcc = SableSubLevelHandler.calculateOtherAcceleration(
+                minorNoiseVx, 0.0, prevVx, 0.0, dt, waveFx, waveFz, mass);
+        assertEquals(0.20, noiseAcc, 1e-6);
+        assertFalse(noiseAcc > 0.40, "Minor noise of 0.20 m/s^2 must not trigger external engine push detection");
     }
 }

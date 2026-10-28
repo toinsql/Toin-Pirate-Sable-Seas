@@ -685,21 +685,25 @@ public final class SableSubLevelHandler {
             double shipSpeed = vLin.length();
             SubLevelDynamicsState dynamics = dynamicsState.computeIfAbsent(subLevel, k -> new SubLevelDynamicsState());
             if (dynamics.lastOtherForceTick < 0L) {
-                dynamics.lastOtherForceTick = gameTime;
+                dynamics.lastOtherForceTick = gameTime - 40L;
             }
 
             // Calculation: Check if other force than waves force is pushing the Sable sublevel
-            boolean otherForcePushing = hasActiveQueuedForces(subLevel);
-            if (!otherForcePushing && dynamics.lastLinVel != null && dynamics.lastWaveForce != null) {
-                double otherAcc = calculateOtherAcceleration(
-                        vLin.x(), vLin.z(),
-                        dynamics.lastLinVel.x, dynamics.lastLinVel.z,
-                        deltaTime,
-                        dynamics.lastWaveForce.x(), dynamics.lastWaveForce.z(),
-                        mass
-                );
-                if (otherAcc > 0.15) {
+            boolean otherForcePushing = false;
+            if (!isSubLevelStopped(subLevel)) {
+                if (hasActiveQueuedForces(subLevel)) {
                     otherForcePushing = true;
+                } else if (dynamics.lastLinVel != null && dynamics.lastWaveForce != null) {
+                    double otherAcc = calculateOtherAcceleration(
+                            vLin.x(), vLin.z(),
+                            dynamics.lastLinVel.x, dynamics.lastLinVel.z,
+                            deltaTime,
+                            dynamics.lastWaveForce.x(), dynamics.lastWaveForce.z(),
+                            mass
+                    );
+                    if (otherAcc > 0.40) {
+                        otherForcePushing = true;
+                    }
                 }
             }
 
@@ -1029,7 +1033,7 @@ public final class SableSubLevelHandler {
             );
 
             dynamics.lastLinVel = new Vector3d(vLin.x(), vLin.y(), vLin.z());
-            dynamics.lastWaveForce = netForce;
+            dynamics.lastWaveForce = new WaveVec3(jWorldX / deltaTime, 0.0, jWorldZ / deltaTime);
 
         } catch (Throwable ignored) {}
     }
@@ -1269,9 +1273,7 @@ public final class SableSubLevelHandler {
                             var ft = qfg.getForceTotal();
                             if (ft != null) {
                                 var lf = ft.getLocalForce();
-                                if (lf != null && lf.lengthSquared() > 1e-2) return true;
-                                var lt = ft.getLocalTorque();
-                                if (lt != null && lt.lengthSquared() > 1e-2) return true;
+                                if (lf != null && lf.lengthSquared() > 100.0) return true;
                             }
                         }
                     }
@@ -1299,10 +1301,7 @@ public final class SableSubLevelHandler {
                                 if (ft != null) {
                                     Method lfM = ft.getClass().getMethod("getLocalForce");
                                     Object lf = lfM.invoke(ft);
-                                    if (lf instanceof org.joml.Vector3d v && v.lengthSquared() > 1e-2) return true;
-                                    Method ltM = ft.getClass().getMethod("getLocalTorque");
-                                    Object lt = ltM.invoke(ft);
-                                    if (lt instanceof org.joml.Vector3d v && v.lengthSquared() > 1e-2) return true;
+                                    if (lf instanceof org.joml.Vector3d v && v.lengthSquared() > 100.0) return true;
                                 }
                             }
                         }

@@ -120,7 +120,8 @@ public final class OceanCurrents {
      * @return current velocity vector in blocks/tick, or (0,0) if disabled
      */
     public static Current sample(long seed, double x, double z, double timeTicks) {
-        double waveAngle = Math.toRadians(GerstnerOcean.getConfig().windAngle());
+        // Waves propagate opposite to the wave vector (+omega*t moves toward -k), so heading is windAngle + PI
+        double waveAngle = Math.toRadians(GerstnerOcean.getConfig().windAngle()) + Math.PI;
         return sample(seed, x, z, timeTicks, waveAngle);
     }
 
@@ -185,7 +186,8 @@ public final class OceanCurrents {
      * @return shore-attenuated current velocity vector in blocks/tick
      */
     public static Current sampleWithShore(long seed, double x, double z, double timeTicks, float waveFactor) {
-        double waveAngle = Math.toRadians(GerstnerOcean.getConfig().windAngle());
+        // Waves propagate opposite to the wave vector (+omega*t moves toward -k), so heading is windAngle + PI
+        double waveAngle = Math.toRadians(GerstnerOcean.getConfig().windAngle()) + Math.PI;
         return sampleWithShore(seed, x, z, timeTicks, waveFactor, waveAngle);
     }
 
