@@ -71,8 +71,10 @@ public final class FoamField {
         float decayFactor = Math.max(0.0f, 1.0f - DECAY_RATE / (float) settings.lifetime() * (float) dt);
         float spawnRate = SPAWN_RATE * (float) settings.strength();
 
-        // Move foam with the wave direction and blend neighbouring foam patches together
-        advectAndMix((float) dt, settings);
+        // Move foam with the wave direction and current drift, and blend neighbouring foam patches together
+        double centerX = originX + GRID_SIZE * 0.5;
+        double centerZ = originZ + GRID_SIZE * 0.5;
+        advectAndMix((float) dt, settings, centerX, centerZ, worldTime);
 
         for (int gx = 0; gx < GRID_SIZE; gx++) {
             double worldX = originX + gx;
@@ -114,12 +116,21 @@ public final class FoamField {
      * Semi-Lagrangian advection of foam along the wave/wind direction plus diffusion that
      * blends neighbouring foam patches together (foam clumps merge and smear as they travel).
      */
-    private void advectAndMix(float dt, FoamSettings settings) {
+    private void advectAndMix(float dt, FoamSettings settings, double centerX, double centerZ, long worldTime) {
         OceanConfig cfg = GerstnerOcean.getConfig();
         float weather = (float) Math.min(1.0, GerstnerOcean.getWeatherIntensity());
         float speed = (float) ((0.30 + 0.03 * cfg.windSpeed()) * settings.drift() * weather); // blocks per second
         float vx = (float) cfg.windDirX() * speed;
         float vz = (float) cfg.windDirZ() * speed;
+
+        if (OceanCurrents.isEnabled()) {
+            long seed = cfg.seed();
+            OceanCurrents.Current current = OceanCurrents.sample(seed, centerX, centerZ, worldTime);
+            float driftScale = (float) (settings.drift() * weather);
+            vx += (float) (current.vx() * GerstnerOcean.TICKS_PER_SECOND * driftScale);
+            vz += (float) (current.vz() * GerstnerOcean.TICKS_PER_SECOND * driftScale);
+        }
+
         float mix = Math.min(0.5f, 0.9f * (float) settings.mixing() * dt * weather);
 
         for (int gx = 0; gx < GRID_SIZE; gx++) {
