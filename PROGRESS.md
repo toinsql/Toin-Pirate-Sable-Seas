@@ -15,10 +15,10 @@ Features selective hydrodynamic wave breaking on sharp peaked crests during stor
 - M3 (M3.1-M3.4) Foam pipeline mapping, analytic crest foam, distant textured foam quads (Rings 1 & 2), and texture anti-aliasing: M3_foam_findings.md, GerstnerOcean.java, FoamAndWakeTest.java, OceanRenderer.java, ocean_foam.fsh
 - M11 (M11.1-M11.4) High-energy storm foam whitecaps, selective sharpness gating, surge-advected quads, commands & QA: StormFoamMath.java, StormFoamMathTest.java, OceanRenderer.java, WaveCommands.java, M11_manual_qa.md
 - M13 (M13.1-M13.4) Wave-through-wave transparency, back-to-front rendering order, OceanWaterRenderType COLOR_WRITE, grazing Fresnel opacity & color balancing: OceanRenderer.java, OceanWaterRenderType.java, OceanMeshMath.java, OceanMeshMathTest.java, M13_manual_qa.md
-- M4 (M4.1) Boat tilt holding/blending pure helper and unit tests: BoatTiltMath.java, BoatTiltMathTest.java
+- M4 (M4.1-M4.2) Boat tilt holding/blending pure helper and airborne wave tilt persistence: BoatTiltMath.java, BoatTiltMathTest.java, BoatWaveMixin.java, WaveBoatAccess.java
 
 ## Known problems
 none
 
 ## Next step
-M4.2
+M4.3

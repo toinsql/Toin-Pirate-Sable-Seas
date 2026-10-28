@@ -33,4 +33,12 @@ public interface WaveBoatAccess {
     boolean sableSeas$isAirborne();
 
     void sableSeas$setAirborne(boolean airborne);
+
+    int sableSeas$getTicksSinceContact();
+
+    void sableSeas$setTicksSinceContact(int ticks);
+
+    boolean sableSeas$isTiltHeld();
+
+    void sableSeas$setTiltHeld(boolean held);
 }

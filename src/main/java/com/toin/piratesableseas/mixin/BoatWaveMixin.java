@@ -1,6 +1,8 @@
 package com.toin.piratesableseas.mixin;
 
+import com.toin.piratesableseas.ocean.BoatTiltMath;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
+import com.toin.piratesableseas.ocean.OceanEnvironment;
 import com.toin.piratesableseas.ocean.WaveBoatAccess;
 import com.toin.piratesableseas.ocean.WaveVec3;
 import net.minecraft.core.BlockPos;
@@ -61,6 +63,10 @@ public abstract class BoatWaveMixin extends Entity implements WaveBoatAccess {
     @Unique private double sableSeas$targetWaveY = 63.0;
     @Unique private boolean sableSeas$inWaves = false;
     @Unique private boolean sableSeas$isAirborne = false;
+    @Unique private boolean sableSeas$tiltHeld = false;
+    @Unique private int sableSeas$ticksSinceContact = 0;
+    @Unique private float sableSeas$heldPitch = 0.0f;
+    @Unique private float sableSeas$heldRoll = 0.0f;
     @Unique private double sableSeas$velocityY = 0.0;
     @Unique private double sableSeas$velocityRoll = 0.0;
     @Unique private double sableSeas$velocityPitch = 0.0;
@@ -150,7 +156,35 @@ public abstract class BoatWaveMixin extends Entity implements WaveBoatAccess {
 
     @Override
     public void sableSeas$setAirborne(boolean airborne) {
+        if (airborne && !this.sableSeas$isAirborne) {
+            this.sableSeas$heldPitch = this.sableSeas$currentPitch;
+            this.sableSeas$heldRoll = this.sableSeas$currentRoll;
+            this.sableSeas$tiltHeld = true;
+        } else if (!airborne && this.sableSeas$isAirborne) {
+            this.sableSeas$ticksSinceContact = 0;
+            this.sableSeas$tiltHeld = false;
+        }
         this.sableSeas$isAirborne = airborne;
+    }
+
+    @Override
+    public int sableSeas$getTicksSinceContact() {
+        return this.sableSeas$ticksSinceContact;
+    }
+
+    @Override
+    public void sableSeas$setTicksSinceContact(int ticks) {
+        this.sableSeas$ticksSinceContact = ticks;
+    }
+
+    @Override
+    public boolean sableSeas$isTiltHeld() {
+        return this.sableSeas$tiltHeld;
+    }
+
+    @Override
+    public void sableSeas$setTiltHeld(boolean held) {
+        this.sableSeas$tiltHeld = held;
     }
 
     /* =========================================================================
@@ -187,7 +221,7 @@ public abstract class BoatWaveMixin extends Entity implements WaveBoatAccess {
      */
     @Inject(method = "interact", at = @At("HEAD"))
     private void injectWaveBoatInteract(Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResult> cir) {
-        if (this.sableSeas$inWaves) {
+        if (this.sableSeas$inWaves || this.sableSeas$tiltHeld) {
             this.outOfControlTicks = 0.0F;
         }
     }
@@ -348,7 +382,12 @@ public abstract class BoatWaveMixin extends Entity implements WaveBoatAccess {
 
         // Air detachment threshold:
         if (currentY - targetY > 0.075) {
+            if (!this.sableSeas$isAirborne) {
+                this.sableSeas$heldPitch = this.sableSeas$currentPitch;
+                this.sableSeas$heldRoll = this.sableSeas$currentRoll;
+            }
             this.sableSeas$isAirborne = true;
+            this.sableSeas$tiltHeld = true;
         }
 
         double nextY;
@@ -360,7 +399,11 @@ public abstract class BoatWaveMixin extends Entity implements WaveBoatAccess {
 
             // Touchdown when meeting wave surface
             if (nextY <= targetY) {
+                if (this.sableSeas$isAirborne) {
+                    this.sableSeas$ticksSinceContact = 0;
+                }
                 this.sableSeas$isAirborne = false;
+                this.sableSeas$tiltHeld = false;
                 nextY = targetY;
                 if (this.sableSeas$velocityY < -0.11) {
                     sableSeas$spawnTouchdownEffects(nextX, targetY, nextZ);
@@ -395,17 +438,27 @@ public abstract class BoatWaveMixin extends Entity implements WaveBoatAccess {
         this.sableSeas$prevRoll = this.sableSeas$currentRoll;
         this.sableSeas$prevPitch = this.sableSeas$currentPitch;
 
-        if (!sableSeas$isInsideOceanWaterColumn()) {
+        Level world = this.level();
+        float waveFactor = (world != null && world.dimension() == Level.OVERWORLD)
+                ? OceanEnvironment.getWaveFactor(world, this.getX(), this.getZ())
+                : 0.0f;
+        boolean onSolidGround = this.onGround() && this.status != Boat.Status.IN_WATER;
+
+        if (onSolidGround || waveFactor <= 0.05f || !sableSeas$isInsideOceanWaterColumn()) {
             this.sableSeas$inWaves = false;
             this.sableSeas$isAirborne = false;
-            this.sableSeas$currentRoll = Mth.lerp(0.2f, this.sableSeas$currentRoll, 0.0f);
-            this.sableSeas$currentPitch = Mth.lerp(0.2f, this.sableSeas$currentPitch, 0.0f);
+            this.sableSeas$tiltHeld = false;
+            this.sableSeas$currentRoll = BoatTiltMath.decayToLevel(this.sableSeas$currentRoll, 0.12f);
+            this.sableSeas$currentPitch = BoatTiltMath.decayToLevel(this.sableSeas$currentPitch, 0.12f);
             this.sableSeas$velocityRoll *= 0.8;
             this.sableSeas$velocityPitch *= 0.8;
+            this.setXRot(this.sableSeas$currentPitch);
+            if (this.sableSeas$ticksSinceContact < 1000) {
+                this.sableSeas$ticksSinceContact++;
+            }
             return;
         }
 
-        Level world = this.level();
         long worldTime = world.getGameTime();
         double boatX = this.getX();
         double boatZ = this.getZ();
@@ -456,7 +509,7 @@ public abstract class BoatWaveMixin extends Entity implements WaveBoatAccess {
         }
 
         // When in ocean waves:
-        if (this.sableSeas$inWaves) {
+        if (this.sableSeas$inWaves || this.sableSeas$tiltHeld) {
             this.outOfControlTicks = 0.0F; // Guarantee player can mount
 
             // When boat is unpiloted / remote:
@@ -474,7 +527,12 @@ public abstract class BoatWaveMixin extends Entity implements WaveBoatAccess {
                 }
 
                 if (currentY - targetBoatY > 0.075) {
+                    if (!this.sableSeas$isAirborne) {
+                        this.sableSeas$heldPitch = this.sableSeas$currentPitch;
+                        this.sableSeas$heldRoll = this.sableSeas$currentRoll;
+                    }
                     this.sableSeas$isAirborne = true;
+                    this.sableSeas$tiltHeld = true;
                 }
 
                 double nextY;
@@ -484,7 +542,11 @@ public abstract class BoatWaveMixin extends Entity implements WaveBoatAccess {
                     nextY = currentY + this.sableSeas$velocityY;
 
                     if (nextY <= targetBoatY) {
+                        if (this.sableSeas$isAirborne) {
+                            this.sableSeas$ticksSinceContact = 0;
+                        }
                         this.sableSeas$isAirborne = false;
+                        this.sableSeas$tiltHeld = false;
                         nextY = targetBoatY;
                         if (this.sableSeas$velocityY < -0.11) {
                             sableSeas$spawnTouchdownEffects(this.getX(), targetBoatY, this.getZ());
@@ -513,25 +575,47 @@ public abstract class BoatWaveMixin extends Entity implements WaveBoatAccess {
         double dampingAdjusterPitch = 1.0 - Math.pow(Math.min(1.0, Math.abs(this.sableSeas$currentPitch) / 130.0), 3.0);
 
         if (this.sableSeas$isAirborne) {
-            // While airborne, aerodynamically decay roll and align pitch with flight trajectory
-            double horizSpeed = Math.hypot(this.getDeltaMovement().x, this.getDeltaMovement().z);
-            float flightPitch = (float) Math.toDegrees(-Math.atan2(this.getDeltaMovement().y, Math.max(0.1, horizSpeed)));
-            this.sableSeas$velocityPitch += (flightPitch - this.sableSeas$prevPitch) * 0.1;
-            this.sableSeas$velocityPitch *= 0.95 * dampingAdjusterPitch;
-            this.sableSeas$velocityRoll *= 0.95 * dampingAdjusterRoll;
+            // While airborne over an ocean-wave column (waveFactor > 0.05), hold tilt
+            if (waveFactor > 0.05f) {
+                if (!this.sableSeas$tiltHeld) {
+                    this.sableSeas$heldPitch = this.sableSeas$currentPitch;
+                    this.sableSeas$heldRoll = this.sableSeas$currentRoll;
+                    this.sableSeas$tiltHeld = true;
+                }
+                this.sableSeas$currentPitch = BoatTiltMath.holdTilt(this.sableSeas$currentPitch);
+                this.sableSeas$currentRoll = BoatTiltMath.holdTilt(this.sableSeas$currentRoll);
+                this.sableSeas$velocityPitch = 0.0;
+                this.sableSeas$velocityRoll = 0.0;
+            } else {
+                this.sableSeas$tiltHeld = false;
+                this.sableSeas$currentPitch = BoatTiltMath.decayToLevel(this.sableSeas$currentPitch, 0.12f);
+                this.sableSeas$currentRoll = BoatTiltMath.decayToLevel(this.sableSeas$currentRoll, 0.12f);
+                this.sableSeas$velocityPitch = 0.0;
+                this.sableSeas$velocityRoll = 0.0;
+            }
         } else {
-            this.sableSeas$velocityRoll += (targetRollDegrees - this.sableSeas$prevRoll) * 0.2;
-            this.sableSeas$velocityPitch += (targetPitchDegrees - this.sableSeas$prevPitch) * 0.2;
-            this.sableSeas$velocityRoll *= 0.6 * dampingAdjusterRoll;
-            this.sableSeas$velocityPitch *= 0.6 * dampingAdjusterPitch;
+            this.sableSeas$tiltHeld = false;
+            if (this.sableSeas$ticksSinceContact < 10) {
+                this.sableSeas$currentPitch = BoatTiltMath.blendToTarget(this.sableSeas$heldPitch, targetPitchDegrees, this.sableSeas$ticksSinceContact, 10);
+                this.sableSeas$currentRoll = BoatTiltMath.blendToTarget(this.sableSeas$heldRoll, targetRollDegrees, this.sableSeas$ticksSinceContact, 10);
+                this.sableSeas$velocityPitch = 0.0;
+                this.sableSeas$velocityRoll = 0.0;
+            } else {
+                this.sableSeas$velocityRoll += (targetRollDegrees - this.sableSeas$prevRoll) * 0.2;
+                this.sableSeas$velocityPitch += (targetPitchDegrees - this.sableSeas$prevPitch) * 0.2;
+                this.sableSeas$velocityRoll *= 0.6 * dampingAdjusterRoll;
+                this.sableSeas$velocityPitch *= 0.6 * dampingAdjusterPitch;
+                this.sableSeas$currentRoll += (float) this.sableSeas$velocityRoll;
+                this.sableSeas$currentPitch += (float) this.sableSeas$velocityPitch;
+            }
+            if (this.sableSeas$ticksSinceContact < 1000) {
+                this.sableSeas$ticksSinceContact++;
+            }
         }
 
-        this.sableSeas$currentRoll += (float) this.sableSeas$velocityRoll;
-        this.sableSeas$currentPitch += (float) this.sableSeas$velocityPitch;
-
         // Clamp to prevent unnatural rollover
-        this.sableSeas$currentRoll = Mth.clamp(this.sableSeas$currentRoll, -85.0f, 85.0f);
-        this.sableSeas$currentPitch = Mth.clamp(this.sableSeas$currentPitch, -85.0f, 85.0f);
+        this.sableSeas$currentRoll = BoatTiltMath.clampTilt(this.sableSeas$currentRoll, 85.0f);
+        this.sableSeas$currentPitch = BoatTiltMath.clampTilt(this.sableSeas$currentPitch, 85.0f);
 
         this.setXRot(this.sableSeas$currentPitch);
 
@@ -614,7 +698,7 @@ public abstract class BoatWaveMixin extends Entity implements WaveBoatAccess {
 
     @Inject(method = "getPassengerAttachmentPoint", at = @At("HEAD"), cancellable = true)
     private void injectWavePassengerAttachmentPoint(Entity passenger, EntityDimensions dimensions, float scale, CallbackInfoReturnable<Vec3> cir) {
-        if (this.sableSeas$inWaves) {
+        if (this.sableSeas$inWaves || this.sableSeas$tiltHeld) {
             float f = this.getSinglePassengerXOffset();
             if (this.getPassengers().size() > 1) {
                 int i = this.getPassengers().indexOf(passenger);
