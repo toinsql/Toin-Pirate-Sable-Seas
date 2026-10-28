@@ -69,6 +69,7 @@ public final class SableSubLevelHandler {
     private static Method handleGetLinVelMethod = null;
     private static Method handleGetAngVelMethod = null;
     private static Method getAllSubLevelsMethod = null;
+    private static Method getLastNetworkedStoppedMethod = null;
     private static Field subLevelsArrayField = null;
     private static Field activeTicketsField = null;
     private static Field allSubLevelsField = null;
@@ -671,6 +672,17 @@ public final class SableSubLevelHandler {
             WaveVec3 groundTruthWaveNormal = WaveVec3.ZERO;
             double shipSpeed = vLin.length();
             long seed = GerstnerOcean.getConfig().seed();
+            float comWaveFactor = OceanEnvironment.getWaveFactor(level, comWorld.x(), comWorld.z());
+            OceanCurrents.Current comCurrent = OceanCurrents.sampleWithShore(seed, comWorld.x(), comWorld.z(), gameTime, comWaveFactor);
+            double comCurrentMpsX = comCurrent.vx() * GerstnerOcean.TICKS_PER_SECOND;
+            double comCurrentMpsZ = comCurrent.vz() * GerstnerOcean.TICKS_PER_SECOND;
+            double relLinX = vLin.x() - comCurrentMpsX;
+            double relLinZ = vLin.z() - comCurrentMpsZ;
+            double relHorizSpeedSq = relLinX * relLinX + relLinZ * relLinZ;
+            boolean isStopped = isSubLevelStopped(subLevel);
+            boolean isIdle = isStopped || (horizSpeedSq < 4.0) || (relHorizSpeedSq < 2.0)
+                    || (Math.sqrt(horizSpeedSq) <= (comCurrent.speed() * GerstnerOcean.TICKS_PER_SECOND + 0.5));
+            boolean hasCurrent = OceanCurrents.isEnabled() && comCurrent.speed() > 0.0;
 
             for (DynamicHullPoint hp : hullData.points()) {
                 // Transform local offset r_local to world offset r_world = R * r_local
@@ -704,7 +716,7 @@ public final class SableSubLevelHandler {
                         0.0,
                         current.vz() * GerstnerOcean.TICKS_PER_SECOND
                 );
-                WaveVec3 effectivePointVel = submerged ? pointVel.subtract(currentVel) : pointVel;
+                WaveVec3 effectivePointVel = (submerged || isIdle) ? pointVel.subtract(currentVel) : pointVel;
                 WaveVec3 relVel = flowVel.subtract(effectivePointVel);
 
                 // Outward hull surface normal in world space: n_world = R * n_local
@@ -807,8 +819,8 @@ public final class SableSubLevelHandler {
 
             // Submersion fraction of total hull [0.0, 1.0]
             double subFrac = Math.min(1.0, sumImmersionWeight);
-            if (subFrac < 1e-4 && netForce.lengthSquared() < 1e-6) {
-                // Not in water and no active impulses
+            if (subFrac < 1e-4 && netForce.lengthSquared() < 1e-6 && !(isIdle && hasCurrent)) {
+                // Not in water, no active impulses, and not an idle sublevel affected by ocean current
                 return;
             }
 
@@ -822,88 +834,85 @@ public final class SableSubLevelHandler {
             double vAngLocalY = rMat[0][1] * vAng.x() + rMat[1][1] * vAng.y() + rMat[2][1] * vAng.z();
             double vAngLocalZ = rMat[0][2] * vAng.x() + rMat[1][2] * vAng.y() + rMat[2][2] * vAng.z();
 
-            double tauLocalX = rMat[0][0] * netTorque.x() + rMat[1][0] * netTorque.y() + rMat[2][0] * netTorque.z();
-            double tauLocalY = rMat[0][1] * netTorque.x() + rMat[1][1] * netTorque.y() + rMat[2][1] * netTorque.z();
-            double tauLocalZ = rMat[0][2] * netTorque.x() + rMat[1][2] * netTorque.y() + rMat[2][2] * netTorque.z();
+            double tauLocalX = (subFrac >= 1e-4) ? (rMat[0][0] * netTorque.x() + rMat[1][0] * netTorque.y() + rMat[2][0] * netTorque.z()) : 0.0;
+            double tauLocalY = (subFrac >= 1e-4) ? (rMat[0][1] * netTorque.x() + rMat[1][1] * netTorque.y() + rMat[2][1] * netTorque.z()) : 0.0;
+            double tauLocalZ = (subFrac >= 1e-4) ? (rMat[0][2] * netTorque.x() + rMat[1][2] * netTorque.y() + rMat[2][2] * netTorque.z()) : 0.0;
 
             // Moments of inertia including hydrodynamic added mass/inertia of entrained water:
             double iLocalX = (mass / 12.0) * (spanY * spanY + spanZ * spanZ + (lengthIsZ ? 0.0 : 0.35 * spanX * spanX)) * (1.0 + 0.5 * subFrac);
             double iLocalY = (mass / 12.0) * (spanX * spanX + spanZ * spanZ) * (1.0 + 0.5 * subFrac);
             double iLocalZ = (mass / 12.0) * (spanX * spanX + spanY * spanY + (lengthIsZ ? 0.35 * spanZ * spanZ : 0.0)) * (1.0 + 0.5 * subFrac);
 
-            // Channel A: Authoritative Wave-Surface Tilt Alignment (Rule 1 & Rule 4):
-            // The ocean surface is ALWAYS the ground truth for hull orientation.
-            // Thrust-induced pitch/roll is resolved through the torque system and never bypasses it.
-            WaveVec3 normTargetWave = groundTruthWaveNormal.lengthSquared() > 1e-6
-                    ? groundTruthWaveNormal.normalize()
-                    : WaveVec3.UP;
-
-            double nLocalX = rMat[0][0] * normTargetWave.x() + rMat[1][0] * normTargetWave.y() + rMat[2][0] * normTargetWave.z();
-            double nLocalY = rMat[0][1] * normTargetWave.x() + rMat[1][1] * normTargetWave.y() + rMat[2][1] * normTargetWave.z();
-            double nLocalZ = rMat[0][2] * normTargetWave.x() + rMat[1][2] * normTargetWave.y() + rMat[2][2] * normTargetWave.z();
-
-            // Speed-dependent authority factor: scales dynamically with speed (up to 4.0x)
-            // so high-speed thrust or momentum cannot override wave tilt.
             double speedAuthority = 1.0 + Math.min(3.0, shipSpeed / 5.5);
-
-            // Orientation channel is active even when vertical adherence is detached or airborne (Rule 4)
             double orientProximity = Math.max(0.40, subFrac);
-            double alignFactor = orientProximity * speedAuthority;
 
-            if (lengthIsZ) {
-                double pitchAlignStiffness = mass * GRAVITY * spanZ * 0.40 * alignFactor;
-                double rollAlignStiffness  = mass * GRAVITY * spanX * 0.40 * alignFactor;
-                tauLocalX += nLocalZ * pitchAlignStiffness;
-                tauLocalZ += -nLocalX * rollAlignStiffness;
+            if (subFrac >= 1e-4) {
+                // Channel A: Authoritative Wave-Surface Tilt Alignment (Rule 1 & Rule 4):
+                // The ocean surface is ALWAYS the ground truth for hull orientation.
+                // Thrust-induced pitch/roll is resolved through the torque system and never bypasses it.
+                WaveVec3 normTargetWave = groundTruthWaveNormal.lengthSquared() > 1e-6
+                        ? groundTruthWaveNormal.normalize()
+                        : WaveVec3.UP;
 
-                // Thrust-conflict suppression: if ship is rotating away from target wave slope,
-                // apply active opposing angular torque to enforce water authority
-                if (nLocalZ > 0.02 && vAngLocalX < 0.0) {
-                    tauLocalX += -vAngLocalX * iLocalX * 4.0 * speedAuthority;
-                } else if (nLocalZ < -0.02 && vAngLocalX > 0.0) {
-                    tauLocalX += -vAngLocalX * iLocalX * 4.0 * speedAuthority;
+                double nLocalX = rMat[0][0] * normTargetWave.x() + rMat[1][0] * normTargetWave.y() + rMat[2][0] * normTargetWave.z();
+                double nLocalY = rMat[0][1] * normTargetWave.x() + rMat[1][1] * normTargetWave.y() + rMat[2][1] * normTargetWave.z();
+                double nLocalZ = rMat[0][2] * normTargetWave.x() + rMat[1][2] * normTargetWave.y() + rMat[2][2] * normTargetWave.z();
+
+                // Speed-dependent authority factor: scales dynamically with speed (up to 4.0x)
+                // so high-speed thrust or momentum cannot override wave tilt.
+                double alignFactor = orientProximity * speedAuthority;
+
+                if (lengthIsZ) {
+                    double pitchAlignStiffness = mass * GRAVITY * spanZ * 0.40 * alignFactor;
+                    double rollAlignStiffness  = mass * GRAVITY * spanX * 0.40 * alignFactor;
+                    tauLocalX += nLocalZ * pitchAlignStiffness;
+                    tauLocalZ += -nLocalX * rollAlignStiffness;
+
+                    // Thrust-conflict suppression: if ship is rotating away from target wave slope,
+                    // apply active opposing angular torque to enforce water authority
+                    if (nLocalZ > 0.02 && vAngLocalX < 0.0) {
+                        tauLocalX += -vAngLocalX * iLocalX * 4.0 * speedAuthority;
+                    } else if (nLocalZ < -0.02 && vAngLocalX > 0.0) {
+                        tauLocalX += -vAngLocalX * iLocalX * 4.0 * speedAuthority;
+                    }
+
+                    if (nLocalX > 0.02 && vAngLocalZ > 0.0) {
+                        tauLocalZ += -vAngLocalZ * iLocalZ * 4.0 * speedAuthority;
+                    } else if (nLocalX < -0.02 && vAngLocalZ < 0.0) {
+                        tauLocalZ += -vAngLocalZ * iLocalZ * 4.0 * speedAuthority;
+                    }
+                } else {
+                    double pitchAlignStiffness = mass * GRAVITY * spanX * 0.40 * alignFactor;
+                    double rollAlignStiffness  = mass * GRAVITY * spanZ * 0.40 * alignFactor;
+                    tauLocalZ += -nLocalX * pitchAlignStiffness;
+                    tauLocalX += nLocalZ * rollAlignStiffness;
+
+                    if (nLocalX < -0.02 && vAngLocalZ < 0.0) {
+                        tauLocalZ += -vAngLocalZ * iLocalZ * 4.0 * speedAuthority;
+                    } else if (nLocalX > 0.02 && vAngLocalZ > 0.0) {
+                        tauLocalZ += -vAngLocalZ * iLocalZ * 4.0 * speedAuthority;
+                    }
+
+                    if (nLocalZ > 0.02 && vAngLocalX < 0.0) {
+                        tauLocalX += -vAngLocalX * iLocalX * 4.0 * speedAuthority;
+                    } else if (nLocalZ < -0.02 && vAngLocalX > 0.0) {
+                        tauLocalX += -vAngLocalX * iLocalX * 4.0 * speedAuthority;
+                    }
                 }
 
-                if (nLocalX > 0.02 && vAngLocalZ > 0.0) {
-                    tauLocalZ += -vAngLocalZ * iLocalZ * 4.0 * speedAuthority;
-                } else if (nLocalX < -0.02 && vAngLocalZ < 0.0) {
-                    tauLocalZ += -vAngLocalZ * iLocalZ * 4.0 * speedAuthority;
-                }
-            } else {
-                double pitchAlignStiffness = mass * GRAVITY * spanX * 0.40 * alignFactor;
-                double rollAlignStiffness  = mass * GRAVITY * spanZ * 0.40 * alignFactor;
-                tauLocalZ += -nLocalX * pitchAlignStiffness;
-                tauLocalX += nLocalZ * rollAlignStiffness;
-
-                if (nLocalX < -0.02 && vAngLocalZ < 0.0) {
-                    tauLocalZ += -vAngLocalZ * iLocalZ * 4.0 * speedAuthority;
-                } else if (nLocalX > 0.02 && vAngLocalZ > 0.0) {
-                    tauLocalZ += -vAngLocalZ * iLocalZ * 4.0 * speedAuthority;
-                }
-
-                if (nLocalZ > 0.02 && vAngLocalX < 0.0) {
-                    tauLocalX += -vAngLocalX * iLocalX * 4.0 * speedAuthority;
-                } else if (nLocalZ < -0.02 && vAngLocalX > 0.0) {
-                    tauLocalX += -vAngLocalX * iLocalX * 4.0 * speedAuthority;
-                }
+                // Channel B: Relative heave damping (vertical position lock)
+                // When descent adherence is detached, downward pull is suppressed (freefall gravity).
+                double avgWaveVelY = sumWaveVelWeight > 1e-4 ? (sumWaveVel / sumWaveVelWeight) : 0.0;
+                double relHeaveVel = vLin.y() - avgWaveVelY;
+                double heaveDampCoeff = (relHeaveVel > 0.0 ? 2.5 : 1.8) * subFrac;
+                double heaveAdherence = sumImmersionWeight > 1e-4 ? (sumAdhereImmersionWeight / sumImmersionWeight) : 1.0;
+                double downwardLockFactor = (relHeaveVel > 0.0) ? heaveAdherence : 1.0;
+                double fHeaveDamp = -relHeaveVel * mass * heaveDampCoeff * downwardLockFactor;
+                netForce = netForce.add(0.0, fHeaveDamp, 0.0);
             }
 
-            // Channel B: Relative heave damping (vertical position lock)
-            // When descent adherence is detached, downward pull is suppressed (freefall gravity).
-            double avgWaveVelY = sumWaveVelWeight > 1e-4 ? (sumWaveVel / sumWaveVelWeight) : 0.0;
-            double relHeaveVel = vLin.y() - avgWaveVelY;
-            double heaveDampCoeff = (relHeaveVel > 0.0 ? 2.5 : 1.8) * subFrac;
-            double heaveAdherence = sumImmersionWeight > 1e-4 ? (sumAdhereImmersionWeight / sumImmersionWeight) : 1.0;
-            double downwardLockFactor = (relHeaveVel > 0.0) ? heaveAdherence : 1.0;
-            double fHeaveDamp = -relHeaveVel * mass * heaveDampCoeff * downwardLockFactor;
-            netForce = netForce.add(0.0, fHeaveDamp, 0.0);
-
             // Horizontal drift damping (water resistance relative to moving water)
-            double driftDampCoeff = 0.5 * subFrac;
-            float comWaveFactor = OceanEnvironment.getWaveFactor(level, comWorld.x(), comWorld.z());
-            OceanCurrents.Current comCurrent = OceanCurrents.sampleWithShore(seed, comWorld.x(), comWorld.z(), gameTime, comWaveFactor);
-            double relLinX = vLin.x() - comCurrent.vx() * GerstnerOcean.TICKS_PER_SECOND;
-            double relLinZ = vLin.z() - comCurrent.vz() * GerstnerOcean.TICKS_PER_SECOND;
+            double driftDampCoeff = Math.max(0.5 * subFrac, (isIdle && hasCurrent) ? 0.4 : 0.0);
             netForce = netForce.add(-relLinX * mass * driftDampCoeff, 0.0, -relLinZ * mass * driftDampCoeff);
 
             // 9. World Impulse Calculation: J = F * dt
@@ -923,17 +932,23 @@ public final class SableSubLevelHandler {
             jWorldX = Math.max(-0.65 * mass, Math.min(0.65 * mass, jWorldX));
             jWorldZ = Math.max(-0.65 * mass, Math.min(0.65 * mass, jWorldZ));
 
-            // Rotational damping in local frame aligned with principal inertia axes
-            tauLocalX += -vAngLocalX * iLocalX * 2.2 * orientProximity;
-            tauLocalY += -vAngLocalY * iLocalY * 1.2 * orientProximity;
-            tauLocalZ += -vAngLocalZ * iLocalZ * 2.2 * orientProximity;
+            if (subFrac >= 1e-4) {
+                // Rotational damping in local frame aligned with principal inertia axes
+                tauLocalX += -vAngLocalX * iLocalX * 2.2 * orientProximity;
+                tauLocalY += -vAngLocalY * iLocalY * 1.2 * orientProximity;
+                tauLocalZ += -vAngLocalZ * iLocalZ * 2.2 * orientProximity;
 
-            // Clamping in local frame: allow crisp, responsive angular acceleration scaled by speed authority
-            double maxAccPitch = 0.50 * speedAuthority;
-            double maxAccRoll  = 0.50 * speedAuthority;
-            tauLocalX = Math.max(-iLocalX * maxAccPitch, Math.min(iLocalX * maxAccPitch, tauLocalX * deltaTime));
-            tauLocalY = Math.max(-iLocalY * 0.25, Math.min(iLocalY * 0.25, tauLocalY * deltaTime));
-            tauLocalZ = Math.max(-iLocalZ * maxAccRoll, Math.min(iLocalZ * maxAccRoll, tauLocalZ * deltaTime));
+                // Clamping in local frame: allow crisp, responsive angular acceleration scaled by speed authority
+                double maxAccPitch = 0.50 * speedAuthority;
+                double maxAccRoll  = 0.50 * speedAuthority;
+                tauLocalX = Math.max(-iLocalX * maxAccPitch, Math.min(iLocalX * maxAccPitch, tauLocalX * deltaTime));
+                tauLocalY = Math.max(-iLocalY * 0.25, Math.min(iLocalY * 0.25, tauLocalY * deltaTime));
+                tauLocalZ = Math.max(-iLocalZ * maxAccRoll, Math.min(iLocalZ * maxAccRoll, tauLocalZ * deltaTime));
+            } else {
+                tauLocalX = 0.0;
+                tauLocalY = 0.0;
+                tauLocalZ = 0.0;
+            }
 
             // Linear & Angular Impulse in WORLD space (Rapier physics operates in world coordinates)
             Vector3d linearImpulse = new Vector3d(jWorldX, jWorldY, jWorldZ);
@@ -1175,6 +1190,29 @@ public final class SableSubLevelHandler {
         try {
             Method m = subLevel.getClass().getMethod("isRemoved");
             return (Boolean) m.invoke(subLevel);
+        } catch (Throwable ignored) {}
+        return false;
+    }
+
+    private static boolean isSubLevelStopped(Object subLevel) {
+        if (subLevel == null) return false;
+        try {
+            if (getLastNetworkedStoppedMethod == null) {
+                Class<?> c = subLevel.getClass();
+                while (c != null && c != Object.class) {
+                    try {
+                        Method m = c.getDeclaredMethod("getLastNetworkedStopped");
+                        m.setAccessible(true);
+                        getLastNetworkedStoppedMethod = m;
+                        break;
+                    } catch (Throwable ignored) {}
+                    c = c.getSuperclass();
+                }
+            }
+            if (getLastNetworkedStoppedMethod != null) {
+                Object res = getLastNetworkedStoppedMethod.invoke(subLevel);
+                if (res instanceof Boolean b) return b;
+            }
         } catch (Throwable ignored) {}
         return false;
     }

@@ -448,4 +448,38 @@ public class SableSubLevelHandlerTest {
         boolean isSternBow = projStern > 0.25 * halfLength;
         assertFalse(isSternBow, "Aft block (-8m) must NOT be identified as bow region");
     }
+
+    @Test
+    @DisplayName("Idle Sable sublevel drift: Idle body receives horizontal drift force from ocean current even when not submerged")
+    public void testIdleSubLevelCurrentDriftWhenNotSubmerged() {
+        // Ocean current: 1.0 m/s eastward (+X)
+        double currentMpsX = 1.0;
+        double currentMpsZ = 0.0;
+        double mass = 10000.0; // 10 tons
+
+        // Sublevel at rest: vLin = (0, 0, 0)
+        WaveVec3 vLin = WaveVec3.ZERO;
+        double relLinX = vLin.x() - currentMpsX; // -1.0
+        double relLinZ = vLin.z() - currentMpsZ; // 0.0
+
+        // Hull is NOT submerged: subFrac = 0.0
+        double subFrac = 0.0;
+        boolean isIdle = true;
+        boolean hasCurrent = true;
+
+        double driftDampCoeff = Math.max(0.5 * subFrac, (isIdle && hasCurrent) ? 0.4 : 0.0);
+        assertEquals(0.4, driftDampCoeff, 1e-6, "Idle sublevel in ocean current must have non-zero drift damping even when subFrac == 0");
+
+        double forceX = -relLinX * mass * driftDampCoeff;
+        double forceZ = -relLinZ * mass * driftDampCoeff;
+
+        assertTrue(forceX > 0.0, "Drift force must pull the idle vessel eastward with the current");
+        assertEquals(4000.0, forceX, 1e-6);
+        assertEquals(0.0, forceZ, 1e-6);
+
+        // When actively cruising at high speed (not idle), drift damping without submersion is zero
+        boolean isCruising = false; // isIdle == false
+        double cruiseDriftCoeff = Math.max(0.5 * subFrac, (isCruising && hasCurrent) ? 0.4 : 0.0);
+        assertEquals(0.0, cruiseDriftCoeff, 1e-6, "Non-idle airborne vessel must not experience water current drift");
+    }
 }
