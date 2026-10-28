@@ -1,4 +1,4 @@
-# Sable Seas – Roadmap de Prompts (M0 … M13)
+# Sable Seas – Roadmap de Prompts (M0 … M14)
 
 Prompts prontos para copiar, em inglês, pensados para um modelo fraco (3.8 Flash). Cada bloco ```text é **um prompt independente** – cole **P0 (Preâmbulo)** + o prompt da tarefa.
 
@@ -10,7 +10,7 @@ Prompts prontos para copiar, em inglês, pensados para um modelo fraco (3.8 Flas
 
 ## Ordem recomendada e dependências
 
-A ordem abaixo foi organizada em fases progressivas. As tarefas visuais e espaciais (M0, M2, M10, M9, M1, M12, M3, M11, M13) foram priorizadas no início porque são mais leves para o modelo 3.8 Flash e não dependem de sistemas complexos de navios ou registro de blocos.
+A ordem abaixo foi organizada em fases progressivas. As tarefas visuais e espaciais (M0, M2, M10, M9, M1, M12, M3, M11, M13, M14) foram priorizadas no início porque são mais leves para o modelo 3.8 Flash e não dependem de sistemas complexos de navios ou registro de blocos.
 
 | Ordem | Meta | Depende de | Observação |
 |---|---|---|---|
@@ -23,14 +23,15 @@ A ordem abaixo foi organizada em fases progressivas. As tarefas visuais e espaci
 | **6** | **M3** Espuma à distância | M2 | Espuma analítica nos anéis 1 e 2 do `OceanRenderer` + shader |
 | **7** | **M11** Espuma de tempestade (>2.5x) | M3, M10 (recomendado) | Feita após M3 e M10; whitecaps concentrados **nas ondas mais pontudas e maiores** |
 | **8** | **M13** 🐛 Fix: Renderização de face única na onda | M3, M11 | Elimina visão simultânea dos dois lados do mesh (culling estrito de renderQuadBottom acima d'água + opacidade de face frontal em ângulo rasante) |
-| **9** | **M4** Tilt do barco vanilla | – | `BoatWaveMixin` / `BoatRenderMixin` (mantém inclinação suave no ar) |
-| **10** | **M5** Correntes marítimas | M2.1 | Campo determinístico que afeta jogadores, barcos e navios Sable |
-| **11** | **M6** Âncoras + corda de aço | M5 (opcional) | Bloco/item usando a mecânica do `rope_coupling` do Create: Simulated |
-| **12** | **M7** 🔴 Oclusão de água no casco | – | Base do M8; culling da água dentro do casco oco de navios Sable |
-| **13** | **M8** 🔴 Alagamento + balde | M6.1, M7 | Simulação de água fina entrando no casco + mecânica de balde |
+| **9** | **M14** Espuma avançada, cáusticas e whitecaps | M3, M11, M13 | Camadas dinâmicas usando as texturas de FoamTextures (cáusticas pós-onda, carneirinhos estocásticos e cristas agudas) |
+| **10** | **M4** Tilt do barco vanilla | – | `BoatWaveMixin` / `BoatRenderMixin` (mantém inclinação suave no ar) |
+| **11** | **M5** Correntes marítimas | M2.1 | Campo determinístico que afeta jogadores, barcos e navios Sable |
+| **12** | **M6** Âncoras + corda de aço | M5 (opcional) | Bloco/item usando a mecânica do `rope_coupling` do Create: Simulated |
+| **13** | **M7** 🔴 Oclusão de água no casco | – | Base do M8; culling da água dentro do casco oco de navios Sable |
+| **14** | **M8** 🔴 Alagamento + balde | M6.1, M7 | Simulação de água fina entrando no casco + mecânica de balde |
 
 > [!TIP]
-> **Flexibilidade para o 3.8 Flash:** Se quiser testar correções imediatas e melhorias visuais/costeiras, você pode rodar **M0**, **M10**, **M9**, **M1**, **M12** e **M13** antes de qualquer outra tarefa, pois são focadas em correções cirúrgicas, matemática e ambiente aquático, sem depender de registro de novos blocos ou entidades.
+> **Flexibilidade para o 3.8 Flash:** Se quiser testar correções imediatas e melhorias visuais/costeiras, você pode rodar **M0**, **M10**, **M9**, **M1**, **M12**, **M13** e **M14** antes de qualquer outra tarefa, pois são focadas em correções cirúrgicas, matemática e ambiente aquático, sem depender de registro de novos blocos ou entidades.
 
 ## Contexto técnico levantado do projeto (resumo para você)
 
@@ -1345,5 +1346,216 @@ Contents of docs/notes/M13_manual_qa.md:
 Run ./gradlew compileJava --no-daemon. Report.
 Also, at the end of your response, provide a brief summary and a mini-tutorial (how single-face rendering eliminated mesh double-layering, how grazing opacity works, and how to verify in-game) covering everything added and modified in milestone M13.
 ```
+
+---
+
+# M14 – Espuma Avançada, Cáusticas e Whitecaps Estocásticos (FoamTextures)
+
+**Objetivo:** Elevar o realismo visual do oceano integrando as novas texturas de alta fidelidade da pasta `FoamTextures`:
+1. **Trailing Caustics / Dissolving Foam Lace (`water_caustics`):** Padrão rendado de cáusticas e espuma residual que persiste nos vales (*troughs*) por 3.5 a 5.0 segundos logo após a passagem de uma crista energética.
+2. **Ambient Stochastic Whitecaps (`whitecaps`):** Carneirinhos orgânicos transitórios que surgem e dissipam suavemente na água aberta em mar aberto/agitado, dando vida e dinamismo contínuo ao horizonte.
+3. **Sharp Wave Peak Whitecaps (`wave_peak_white`):** Destaque de espuma branca pura e nítida no ápice das maiores ondas geradas por Gerstner.
+
+---
+
+### M14.1 – Instalação de Texturas e Novos RenderTypes (`OceanFoamRenderType.java`)
+
+```text
+Task M14.1: Copy ocean foam textures from FoamTextures/ to assets and register custom RenderTypes in OceanFoamRenderType.java.
+
+Files to read:
+- FoamTextures/ (list of files).
+- src/main/java/com/toin/piratesableseas/client/OceanFoamRenderType.java.
+- src/main/resources/assets/sableseas/textures/ocean/ (existing foam.png).
+
+Context:
+The folder FoamTextures/ in the project root contains high quality textures:
+- water_caustics.png, water_caustics_minecraft.png, water_caustics_transparent.png
+- wave_peak_white.png, wave_peak_white_minecraft.png, wave_peak_white_transparent.png
+- whitecaps.png, whitecaps_minecraft.png, whitecaps_transparent.png
+We need to copy these into src/main/resources/assets/sableseas/textures/ocean/ so Minecraft can bind them, and expose dedicated RenderTypes in OceanFoamRenderType.java.
+
+Do:
+1. Copy textures from FoamTextures/ to src/main/resources/assets/sableseas/textures/ocean/:
+   - water_caustics_transparent.png (and water_caustics_minecraft.png)
+   - wave_peak_white_transparent.png (and wave_peak_white_minecraft.png)
+   - whitecaps_transparent.png (and whitecaps_minecraft.png)
+2. In OceanFoamRenderType.java:
+   - Define ResourceLocations:
+     CAUSTICS_TEXTURE = ResourceLocation.fromNamespaceAndPath("sableseas", "textures/ocean/water_caustics_transparent.png");
+     WHITECAPS_TEXTURE = ResourceLocation.fromNamespaceAndPath("sableseas", "textures/ocean/whitecaps_transparent.png");
+     WAVE_PEAK_TEXTURE = ResourceLocation.fromNamespaceAndPath("sableseas", "textures/ocean/wave_peak_white_transparent.png");
+   - Create RenderTypes using RenderType.create(...):
+     Mode QUADS, format DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP, bufferSize 262144,
+     TRANSLUCENT_TRANSPARENCY, LIGHTMAP, LEQUAL_DEPTH_TEST, CULL, POLYGON_OFFSET_LAYERING, COLOR_WRITE.
+     Use the existing foamShader (or translucent block shader if foamShader is uninitialized).
+   - Expose public static methods:
+     public static RenderType getCaustics()
+     public static RenderType getWhitecaps()
+     public static RenderType getWavePeak()
+   - Keep existing get() returning base foam overlay.
+
+Run ./gradlew compileJava --no-daemon and report.
+```
+
+### M14.2 – Matemática Pura e Testes Unitários (`OceanFoamMath.java` + Testes JUnit 5)
+
+```text
+Task M14.2: Implement pure math helper OceanFoamMath.java and comprehensive JUnit 5 unit tests in OceanFoamMathTest.java.
+
+Files to read:
+- src/main/java/com/toin/piratesableseas/ocean/StormFoamMath.java (reference for pure math helpers).
+- src/main/java/com/toin/piratesableseas/ocean/GerstnerOcean.java.
+- src/test/java/com/toin/piratesableseas/ocean/ (existing JUnit 5 tests).
+
+Do:
+1. Create src/main/java/com/toin/piratesableseas/ocean/OceanFoamMath.java (pure Java, zero Minecraft imports):
+   - public static float sampleAmbientWhitecap(double wx, double wz, float timeSec, double windSpeed, double waveFactor, float densityMultiplier):
+     * Evaluates a deterministic 2-frequency continuous procedural noise function with temporal drift:
+       Offset coordinates with wind direction and drift: nx = (wx + windDirX * timeSec * 0.5) * 0.08, nz = (wz + windDirZ * timeSec * 0.5) * 0.08.
+     * Generates smooth transient whitecap pulses that last ~2.5 to 3.8 seconds using smoothstep / bell curve over periodic time.
+     * Returns 0.0f when waveFactor == 0.0 (beaches, calm lakes, bays).
+     * Returns float in [0.0f, 1.0f], scaling with windSpeed and densityMultiplier.
+   - public static float computeTrailingCausticFactor(double waveHeightRel, double previousCrestEnergy, double waveFactor):
+     * Activates in troughs / depressions behind passing wave crests (where waveHeightRel < -0.1 and previousCrestEnergy > 0.05).
+     * Smoothly scales between 0.0f and 1.0f.
+     * Returns 0.0f when waveFactor == 0.0.
+   - public static float computePeakFoamFactor(double waveHeightRel, double maxAmplitude, double sharpness, double waveFactor):
+     * Activates strictly at the highest 12-15% apex of Gerstner crests (waveHeightRel > maxAmplitude * 0.85).
+     * Boosted when sharpness > 0.6.
+     * Smoothstep transition to prevent harsh clipping; returns float in [0.0f, 1.0f].
+2. Create src/test/java/com/toin/piratesableseas/ocean/OceanFoamMathTest.java (JUnit 5):
+   - testRangeBounds: test across grid of 1000 points; assert all returned values are within [0.0f, 1.0f] and never NaN or infinite.
+   - testDeterminism: same coordinates and time return identical results.
+   - testCalmWaterZero: verify waveFactor == 0.0 yields 0.0f for all 3 functions.
+   - testPeakFoamOnlyAtCrest: verify crest gets > 0.0f while trough gets 0.0f.
+   - testCausticsInTrough: verify trough with energy gets > 0.0f while crest gets 0.0f.
+   - testWhitecapTemporalLifecycle: verify whitecap intensity rises smoothly and fades away over 4 seconds.
+
+Run ./gradlew test --no-daemon and report.
+```
+
+### M14.3 – Buffer de Cáusticas e Renda Residual em `FoamField.java`
+
+```text
+Task M14.3: Add persistent trailing caustics and dissolving foam lace simulation grid to FoamField.java.
+
+Files to read:
+- src/main/java/com/toin/piratesableseas/ocean/FoamField.java.
+- src/main/java/com/toin/piratesableseas/ocean/FoamSettings.java.
+
+Context:
+When waves break and pass by, they leave behind dissolving lace and water caustics in the trough. FoamField already has a 64x64 foamGrid with camera-scrolling and decay. We add a causticsGrid[GRID_SIZE][GRID_SIZE] that decays slightly slower (lingering ~4.5 seconds) to simulate realistic trailing sea-lace.
+
+Do:
+1. In FoamField.java:
+   - Add field: private final float[][] causticsGrid = new float[GRID_SIZE][GRID_SIZE];
+   - In shiftGrid(int shiftX, int shiftZ):
+     * Also shift causticsGrid alongside foamGrid when player/camera moves across block boundaries.
+     * Clear causticsGrid when moving completely beyond grid size.
+   - In update(double centerWorldX, double centerWorldZ, double deltaTime, long worldTime):
+     * Caustics decay factor: slower dissipation (half-life ~4.0s; decay rate ~0.22f).
+     * If a cell has active crest foam or totalInput > 0.05, inject trailing caustic energy into causticsGrid.
+     * Advect caustics slightly with wind drift and decay exponentially.
+   - Add method: public float getCaustics(double worldX, double worldZ):
+     * Bilinear interpolation sampling over causticsGrid (matching getFoam style), returning [0.0f, 1.0f].
+     * Returns 0.0f outside grid bounds or when uninitialized.
+
+Run ./gradlew compileJava --no-daemon and report.
+```
+
+### M14.4 – Renderização Multicamada com Zero Alocações em `OceanRenderer.java`
+
+```text
+Task M14.4: Add pre-allocated buffers and emit layered foam quads (caustics, whitecaps, wave peaks) in OceanRenderer.java with zero allocations.
+
+Files to read:
+- src/main/java/com/toin/piratesableseas/client/OceanRenderer.java.
+- src/main/java/com/toin/piratesableseas/client/OceanFoamRenderType.java.
+- src/main/java/com/toin/piratesableseas/ocean/OceanFoamMath.java.
+
+Context:
+OceanRenderer renders water and foam across 3 rings. Rule 3 strictly forbids object allocations in vertex loops. We pre-allocate arrays at class load and reuse them per frame.
+To prevent z-fighting between multiple transparent layers, we use staggered Y-offsets:
+- Water surface: y + 0.000f
+- Caustics lace: y + 0.012f
+- Base foam & wakes: y + 0.018f (FOAM_Y_OFFSET)
+- Ambient whitecaps: y + 0.024f
+- Sharp wave peak: y + 0.030f
+
+Do:
+1. In OceanRenderer.java:
+   - Add pre-allocated static arrays:
+     private static final float[] causticsVal0 = new float[TOTAL_VERT_0_MAX];
+     private static final float[] causticsVal1 = new float[TOTAL_VERT_1_MAX];
+     private static final float[] causticsVal2 = new float[TOTAL_VERT_2];
+     private static final float[] whitecapVal0 = new float[TOTAL_VERT_0_MAX];
+     private static final float[] whitecapVal1 = new float[TOTAL_VERT_1_MAX];
+     private static final float[] whitecapVal2 = new float[TOTAL_VERT_2];
+     private static final float[] peakFoam0 = new float[TOTAL_VERT_0_MAX];
+     private static final float[] peakFoam1 = new float[TOTAL_VERT_1_MAX];
+     private static final float[] peakFoam2 = new float[TOTAL_VERT_2];
+   - In ring calculations (Ring 2, Ring 1, Ring 0):
+     * Sample caustics from FOAM_FIELD.getCaustics(wx, wz).
+     * Sample ambient whitecaps from OceanFoamMath.sampleAmbientWhitecap(wx, wz, timeSec, windSpeed, factor, density).
+     * Sample sharp peak foam from OceanFoamMath.computePeakFoamFactor(vertY - baseWaterLevel, maxAmplitude, sharpness, factor).
+     * Store in pre-allocated arrays; zero out outside ocean or underwater.
+   - Add dedicated quad emission helpers:
+     * renderCausticsQuad(VertexConsumer consumer, Matrix4f poseMatrix, ... yOffset + 0.012f, ...)
+     * renderWhitecapsQuad(VertexConsumer consumer, Matrix4f poseMatrix, ... yOffset + 0.024f, ...)
+     * renderWavePeakQuad(VertexConsumer consumer, Matrix4f poseMatrix, ... yOffset + 0.030f, ...)
+     * Each helper checks if at least one corner > 0.02f before adding vertices to avoid redundant quad overhead.
+   - In renderOcean(...):
+     * Obtain VertexConsumers from bufferSource:
+       VertexConsumer causticsConsumer = texturedFoam ? bufferSource.getBuffer(OceanFoamRenderType.getCaustics()) : null;
+       VertexConsumer whitecapsConsumer = texturedFoam ? bufferSource.getBuffer(OceanFoamRenderType.getWhitecaps()) : null;
+       VertexConsumer peakConsumer = texturedFoam ? bufferSource.getBuffer(OceanFoamRenderType.getWavePeak()) : null;
+     * Pass consumers to renderRing0Quad, renderRing1Quad, renderRing2Quad.
+     * Flush causticsConsumer, whitecapsConsumer, and peakConsumer after water and foam.
+     * Strictly zero heap allocations inside the vertex loops.
+
+Run ./gradlew compileJava --no-daemon and report.
+```
+
+### M14.5 – Configuração, Comandos de Depuração e Checklist Manual QA
+
+```text
+Task M14.5: Add config toggles, chat debug commands, and write docs/notes/M14_manual_qa.md.
+
+Files to read:
+- src/main/java/com/toin/piratesableseas/config/SableSeasConfig.java.
+- src/main/java/com/toin/piratesableseas/command/WaveCommands.java.
+- src/main/java/com/toin/piratesableseas/client/OceanRenderer.java.
+
+Do:
+1. In SableSeasConfig.java:
+   - Add Client configs:
+     * enableCaustics (default: true)
+     * causticsIntensity (double 0.0 to 2.0, default: 1.0)
+     * enableWhitecaps (default: true)
+     * whitecapsDensity (double 0.0 to 2.0, default: 1.0)
+     * enableWavePeaks (default: true)
+     * wavePeakIntensity (double 0.0 to 2.0, default: 1.0)
+     * useMinecraftRetroTextures (boolean, default: false; when true, uses _minecraft.png texture variants)
+   - Expose in SableSeasConfig.Resolved helper methods.
+2. In WaveCommands.java:
+   - Add subcommands under /sableseas foam:
+     * /sableseas foam caustics <true|false>
+     * /sableseas foam whitecaps <true|false>
+     * /sableseas foam peaks <true|false>
+     * /sableseas foam retro <true|false>
+3. Create docs/notes/M14_manual_qa.md:
+   - Checklist for in-game verification:
+     1. (Trailing Caustics): Watch a large wave pass. In its wake/trough, observe the dissolving caustic lace pattern lingering for ~4 seconds before fading into deep water.
+     2. (Ambient Whitecaps): Look at the open ocean during normal/windy weather. Observe transient organic whitecap patches appearing and fading smoothly across the swells.
+     3. (Sharp Wave Peaks): In stormy or large waves, inspect the sharp crests. The top 15% apex displays crisp, bright white foam highlighting the wave ridge.
+     4. (Calm Water & Bays): Fly into a bay, enclosed lake (M12) or shore (M1). Verify that whitecaps, caustics, and peak foam naturally vanish as wave amplitude dampens to zero.
+     5. (Zero Z-Fighting): Look at overlapping foam layers from all camera angles (standing on boat, flying high, grazing water level). Confirm no flickering or z-fighting occurs due to staggered Y-offsets.
+     6. (Performance): Toggle F3 and verify stable frame rates with no GC spikes or memory leaks.
+
+Run ./gradlew compileJava --no-daemon and report.
+Also, at the end of your response, provide a brief summary and a mini-tutorial (how each of the 3 new foam layers works, how the staggered Y-offsets prevent z-fighting, and how to tune them in config) covering everything added and modified in milestone M14.
+```
+
 
 
