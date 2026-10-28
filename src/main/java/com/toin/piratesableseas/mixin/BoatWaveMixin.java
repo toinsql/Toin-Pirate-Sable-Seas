@@ -52,6 +52,8 @@ public abstract class BoatWaveMixin extends Entity implements WaveBoatAccess {
     @Shadow private float outOfControlTicks;
     @Shadow private float invFriction;
     @Shadow private float deltaRotation;
+    @Shadow private boolean inputUp;
+    @Shadow private boolean inputDown;
     @Shadow public abstract float getGroundFriction();
     @Shadow protected abstract float getSinglePassengerXOffset();
     @Shadow public abstract Boat.Type getVariant();
@@ -319,8 +321,10 @@ public abstract class BoatWaveMixin extends Entity implements WaveBoatAccess {
         double starboardX = Math.cos(yawRadians);
         double starboardZ = Math.sin(yawRadians);
 
-        this.invFriction = 0.9F;
-        this.deltaRotation = this.deltaRotation * this.invFriction;
+        // Speed boost: higher forward momentum retention (0.935 in water, 0.98 in air)
+        float invFric = this.sableSeas$isAirborne ? 0.98F : 0.935F;
+        this.invFriction = invFric;
+        this.deltaRotation = this.deltaRotation * 0.92F;
         Vec3 motion = this.getDeltaMovement();
 
         // 1. Water flow velocity & horizontal current drift
@@ -330,8 +334,20 @@ public abstract class BoatWaveMixin extends Entity implements WaveBoatAccess {
 
         double driftDeltaX = (flowTickX - motion.x) * WAVE_DRIFT_FACTOR;
         double driftDeltaZ = (flowTickZ - motion.z) * WAVE_DRIFT_FACTOR;
-        double newMotionX = motion.x * this.invFriction + driftDeltaX;
-        double newMotionZ = motion.z * this.invFriction + driftDeltaZ;
+        double newMotionX = motion.x * invFric + driftDeltaX;
+        double newMotionZ = motion.z * invFric + driftDeltaZ;
+
+        // Player forward propulsion boost on ocean waves
+        if (this.inputUp) {
+            double thrust = 0.055;
+            newMotionX += forwardX * thrust;
+            newMotionZ += forwardZ * thrust;
+        }
+        if (this.inputDown) {
+            double reverseThrust = 0.015;
+            newMotionX -= forwardX * reverseThrust;
+            newMotionZ -= forwardZ * reverseThrust;
+        }
 
         // 2. Wave height at next tick T + 1:
         double nextX = boatX + newMotionX;
@@ -368,26 +384,18 @@ public abstract class BoatWaveMixin extends Entity implements WaveBoatAccess {
         this.sableSeas$lastSampleTick = worldTime;
 
         double currentY = this.getY();
-        double absDistance = Math.abs(targetY - currentY);
-        double dynamicDamping = Math.min(1.0, absDistance / 0.5);
+        double heightAboveWater = currentY - targetY;
 
-        // Physics Mod spring-damper vertical heave model:
-        if (targetY >= currentY) {
-            this.sableSeas$velocityY += 0.241 * dynamicDamping;
-            this.sableSeas$velocityY *= 0.6;
-        } else {
-            this.sableSeas$velocityY += -0.041 * dynamicDamping;
-            this.sableSeas$velocityY *= 0.95;
-        }
-
-        // Air detachment threshold:
-        if (currentY - targetY > 0.075) {
+        // Air detachment threshold: requires genuine upward heave launch or being high above water,
+        // with hysteresis to prevent fluttering on touchdown
+        boolean launchCondition = (heightAboveWater > 0.15 && this.sableSeas$velocityY > 0.08) || (heightAboveWater > 0.35);
+        if (launchCondition && this.sableSeas$ticksSinceContact >= 6) {
             if (!this.sableSeas$isAirborne) {
                 this.sableSeas$heldPitch = this.sableSeas$currentPitch;
                 this.sableSeas$heldRoll = this.sableSeas$currentRoll;
+                this.sableSeas$tiltHeld = true;
             }
             this.sableSeas$isAirborne = true;
-            this.sableSeas$tiltHeld = true;
         }
 
         double nextY;
@@ -399,9 +407,7 @@ public abstract class BoatWaveMixin extends Entity implements WaveBoatAccess {
 
             // Touchdown when meeting wave surface
             if (nextY <= targetY) {
-                if (this.sableSeas$isAirborne) {
-                    this.sableSeas$ticksSinceContact = 0;
-                }
+                this.sableSeas$ticksSinceContact = 0;
                 this.sableSeas$isAirborne = false;
                 this.sableSeas$tiltHeld = false;
                 nextY = targetY;
@@ -411,20 +417,33 @@ public abstract class BoatWaveMixin extends Entity implements WaveBoatAccess {
                 this.sableSeas$velocityY = 0.0;
             }
         } else {
+            double absDistance = Math.abs(targetY - currentY);
+            double dynamicDamping = Math.min(1.0, absDistance / 0.5);
+
+            // Physics Mod spring-damper vertical heave model:
+            if (targetY >= currentY) {
+                this.sableSeas$velocityY += 0.241 * dynamicDamping;
+                this.sableSeas$velocityY *= 0.6;
+            } else {
+                this.sableSeas$velocityY += -0.041 * dynamicDamping;
+                this.sableSeas$velocityY *= 0.95;
+            }
+
             nextY = currentY + this.sableSeas$velocityY;
             // Bound hull safely above trough clipping and runaway cresting
-            if (nextY < targetY - 0.12) {
-                nextY = targetY - 0.12;
+            if (nextY < targetY - 0.10) {
+                nextY = targetY - 0.10;
                 if (this.sableSeas$velocityY < 0.0) {
                     this.sableSeas$velocityY = 0.0;
                 }
-            } else if (nextY > targetY + 0.30) {
-                nextY = targetY + 0.30;
+            } else if (nextY > targetY + 0.25) {
+                nextY = targetY + 0.25;
             }
         }
 
-        this.setPos(nextX, nextY, nextZ);
-        this.setDeltaMovement(newMotionX, this.sableSeas$velocityY, newMotionZ);
+        // Apply movement velocity smoothly to deltaMovement without double teleportation
+        double moveVy = nextY - currentY;
+        this.setDeltaMovement(newMotionX, moveVy, newMotionZ);
         this.resetFallDistance();
         ci.cancel();
     }
@@ -526,13 +545,15 @@ public abstract class BoatWaveMixin extends Entity implements WaveBoatAccess {
                     this.sableSeas$velocityY *= 0.95;
                 }
 
-                if (currentY - targetBoatY > 0.075) {
+                double heightAboveUnpiloted = currentY - targetBoatY;
+                boolean launchCondition = (heightAboveUnpiloted > 0.15 && this.sableSeas$velocityY > 0.08) || (heightAboveUnpiloted > 0.35);
+                if (launchCondition && this.sableSeas$ticksSinceContact >= 6) {
                     if (!this.sableSeas$isAirborne) {
                         this.sableSeas$heldPitch = this.sableSeas$currentPitch;
                         this.sableSeas$heldRoll = this.sableSeas$currentRoll;
+                        this.sableSeas$tiltHeld = true;
                     }
                     this.sableSeas$isAirborne = true;
-                    this.sableSeas$tiltHeld = true;
                 }
 
                 double nextY;

@@ -112,31 +112,23 @@ public abstract class BoatRenderMixin {
             boolean isAirborne = waveBoat.sableSeas$isAirborne();
             boolean isTiltHeld = waveBoat.sableSeas$isTiltHeld();
 
-            // Sub-tick vertical glue alignment: only when attached to the water!
-            if (!isAirborne) {
+            // Sub-tick vertical glue alignment: smoothly ease in upon water contact
+            if (!isAirborne && !isTiltHeld) {
                 double targetWaterLevel = (yBow + yStern + yStbd + yPort) * 0.25;
                 double targetBoatY = targetWaterLevel - EQUILIBRIUM_DRAFT;
                 double deltaY = targetBoatY - renderY;
+                int ticksSince = waveBoat.sableSeas$getTicksSinceContact();
+                if (ticksSince < 10) {
+                    float t = Math.max(0.0f, Math.min(1.0f, (ticksSince + partialTicks) / 10.0f));
+                    float s = t * t * (3.0f - 2.0f * t);
+                    deltaY *= s;
+                }
                 poseStack.translate(0.0F, (float) deltaY, 0.0F);
             }
 
-            float pitch;
-            float roll;
-            if (isAirborne || isTiltHeld) {
-                pitch = Mth.lerp(partialTicks, waveBoat.sableSeas$getPrevWavePitch(), waveBoat.sableSeas$getWavePitch());
-                roll = Mth.lerp(partialTicks, waveBoat.sableSeas$getPrevWaveRoll(), waveBoat.sableSeas$getWaveRoll());
-            } else {
-                // Longitudinal pitch: bow higher -> nose up
-                double deltaYPitch = yBow - yStern;
-                float targetPitch = (float) Math.toDegrees(Math.atan2(deltaYPitch, HULL_HALF_LENGTH * 2.0));
-
-                // Transverse roll: starboard higher -> tilt right; port higher -> tilt left
-                double deltaYRoll = yPort - yStbd;
-                float targetRoll = (float) Math.toDegrees(Math.atan2(deltaYRoll, HULL_HALF_WIDTH * 2.0));
-
-                pitch = Mth.lerp(0.85f, Mth.lerp(partialTicks, waveBoat.sableSeas$getPrevWavePitch(), waveBoat.sableSeas$getWavePitch()), targetPitch);
-                roll = Mth.lerp(0.85f, Mth.lerp(partialTicks, waveBoat.sableSeas$getPrevWaveRoll(), waveBoat.sableSeas$getWaveRoll()), targetRoll);
-            }
+            // Always render smoothly interpolated physics tilt (no discontinuous target snapping)
+            float pitch = Mth.lerp(partialTicks, waveBoat.sableSeas$getPrevWavePitch(), waveBoat.sableSeas$getWavePitch());
+            float roll = Mth.lerp(partialTicks, waveBoat.sableSeas$getPrevWaveRoll(), waveBoat.sableSeas$getWaveRoll());
 
             poseStack.mulPose(Axis.XP.rotationDegrees(pitch));
             poseStack.mulPose(Axis.ZP.rotationDegrees(roll));
