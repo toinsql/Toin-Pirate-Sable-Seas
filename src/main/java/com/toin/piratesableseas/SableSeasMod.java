@@ -2,6 +2,7 @@ package com.toin.piratesableseas;
 
 import com.toin.piratesableseas.client.SableSeasClient;
 import com.toin.piratesableseas.command.WaveCommands;
+import com.toin.piratesableseas.network.CurrentConfigSyncPayload;
 import com.toin.piratesableseas.network.FoamConfigSyncPayload;
 import com.toin.piratesableseas.network.LakeEnclosureSyncPayload;
 import com.toin.piratesableseas.network.OceanConfigSyncPayload;
@@ -74,6 +75,11 @@ public class SableSeasMod {
                 LakeEnclosureSyncPayload.STREAM_CODEC,
                 LakeEnclosureSyncPayload::handle
         );
+        registrar.playToClient(
+                CurrentConfigSyncPayload.TYPE,
+                CurrentConfigSyncPayload.STREAM_CODEC,
+                CurrentConfigSyncPayload::handle
+        );
     }
 
     private void onPlayerLoggedIn(final PlayerEvent.PlayerLoggedInEvent event) {
@@ -83,6 +89,9 @@ public class SableSeasMod {
             } catch (Throwable ignored) {}
             try {
                 PacketDistributor.sendToPlayer(player, new OceanConfigSyncPayload(GerstnerOcean.getConfig()));
+            } catch (Throwable ignored) {}
+            try {
+                PacketDistributor.sendToPlayer(player, CurrentConfigSyncPayload.current());
             } catch (Throwable ignored) {}
             try {
                 if (player.level() instanceof ServerLevel serverLevel) {

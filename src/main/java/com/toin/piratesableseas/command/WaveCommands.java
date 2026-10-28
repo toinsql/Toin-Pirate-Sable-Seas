@@ -8,12 +8,14 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.toin.piratesableseas.SableSeasConfig;
 import com.toin.piratesableseas.SableSeasMod;
 import com.toin.piratesableseas.client.GraphicsPreset;
+import com.toin.piratesableseas.network.CurrentConfigSyncPayload;
 import com.toin.piratesableseas.network.FoamConfigSyncPayload;
 import com.toin.piratesableseas.network.OceanConfigSyncPayload;
 import com.toin.piratesableseas.ocean.EnclosureMath;
 import com.toin.piratesableseas.ocean.FoamSettings;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
 import com.toin.piratesableseas.ocean.OceanConfig;
+import com.toin.piratesableseas.ocean.OceanCurrents;
 import com.toin.piratesableseas.ocean.OceanEnvironment;
 import com.toin.piratesableseas.ocean.StormFoamMath;
 import com.toin.piratesableseas.ocean.WaterEnclosureDetector;
@@ -184,6 +186,35 @@ public final class WaveCommands {
                         .executes(ctx -> setMaxLakeReduction(ctx.getSource(), DoubleArgumentType.getDouble(ctx, "value")))));
         root.then(lake);
 
+        // /sableseas current <on|off|strength|scale|status>
+        LiteralArgumentBuilder<CommandSourceStack> current = Commands.literal("current")
+                .executes(ctx -> showCurrentStatus(ctx.getSource()));
+        current.then(Commands.literal("status")
+                .executes(ctx -> showCurrentStatus(ctx.getSource())));
+        current.then(Commands.literal("on").requires(src -> src.hasPermission(2))
+                .executes(ctx -> setCurrentEnabled(ctx.getSource(), true)));
+        current.then(Commands.literal("off").requires(src -> src.hasPermission(2))
+                .executes(ctx -> setCurrentEnabled(ctx.getSource(), false)));
+        current.then(Commands.literal("strength").requires(src -> src.hasPermission(2))
+                .executes(ctx -> {
+                    ctx.getSource().sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
+                            "§a[SableSeas] Ocean current strength is §f%.3f b/t §7(range 0.00..0.30)",
+                            OceanCurrents.getStrength())), false);
+                    return 1;
+                })
+                .then(Commands.argument("value", DoubleArgumentType.doubleArg(0.0, 0.3))
+                        .executes(ctx -> setCurrentStrength(ctx.getSource(), DoubleArgumentType.getDouble(ctx, "value")))));
+        current.then(Commands.literal("scale").requires(src -> src.hasPermission(2))
+                .executes(ctx -> {
+                    ctx.getSource().sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
+                            "§a[SableSeas] Ocean current scale is §f%.1f blocks §7(range 100..4000)",
+                            OceanCurrents.getScale())), false);
+                    return 1;
+                })
+                .then(Commands.argument("value", DoubleArgumentType.doubleArg(100.0, 4000.0))
+                        .executes(ctx -> setCurrentScale(ctx.getSource(), DoubleArgumentType.getDouble(ctx, "value")))));
+        root.then(current);
+
         dispatcher.register(root);
     }
 
@@ -223,6 +254,67 @@ public final class WaveCommands {
         src.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
                 " §7Wave drift: §f%.2fx  §7Foam mixing: §f%.2fx  §7Wave stretch: §f%.2fx  §7Storm threshold: §f%.2fx",
                 f.drift(), f.mixing(), f.stretch(), StormFoamMath.getTriggerThreshold())), false);
+        return 1;
+    }
+
+    private static void broadcastCurrent() {
+        try {
+            PacketDistributor.sendToAllPlayers(CurrentConfigSyncPayload.current());
+        } catch (Throwable ignored) {}
+    }
+
+    private static int setCurrentEnabled(CommandSourceStack src, boolean enabled) {
+        OceanCurrents.setEnabled(enabled);
+        broadcastCurrent();
+        src.sendSuccess(() -> Component.literal(
+                "§a[SableSeas] Ocean currents " + (enabled ? "enabled" : "disabled") + "."), true);
+        return 1;
+    }
+
+    private static int setCurrentStrength(CommandSourceStack src, double value) {
+        OceanCurrents.setStrength(value);
+        broadcastCurrent();
+        double applied = OceanCurrents.getStrength();
+        src.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
+                "§a[SableSeas] Ocean current strength set to §f%.3f b/t §7(~%.1f m/s)",
+                applied, applied * 20.0)), true);
+        return 1;
+    }
+
+    private static int setCurrentScale(CommandSourceStack src, double value) {
+        OceanCurrents.setScale(value);
+        broadcastCurrent();
+        double applied = OceanCurrents.getScale();
+        src.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
+                "§a[SableSeas] Ocean current scale set to §f%.1f blocks",
+                applied)), true);
+        return 1;
+    }
+
+    private static int showCurrentStatus(CommandSourceStack src) {
+        ServerLevel level = src.getLevel();
+        Vec3 pos = src.getPosition();
+        long seed = GerstnerOcean.getConfig().seed();
+        double timeTicks = level != null ? level.getGameTime() : GerstnerOcean.getCurrentWorldTime();
+        float waveFactor = level != null ? OceanEnvironment.getWaveFactor(level, pos.x, pos.z) : 1.0f;
+        OceanCurrents.Current c = OceanCurrents.sampleWithShore(seed, pos.x, pos.z, timeTicks, waveFactor);
+        double speed = c.speed();
+        double speedMps = speed * 20.0;
+        double headingDeg = (Math.toDegrees(Math.atan2(c.vz(), c.vx())) + 360.0) % 360.0;
+
+        src.sendSuccess(() -> Component.literal("=== Ocean Current Status ===")
+                .withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD), false);
+        src.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
+                " §7Enabled: %s  §7Strength: §f%.3f b/t §7(~%.1f m/s)  §7Scale: §f%.1f blocks  §7TimeScale: §f%.6f",
+                OceanCurrents.isEnabled() ? "§aON" : "§cOFF",
+                OceanCurrents.getStrength(), OceanCurrents.getStrength() * 20.0,
+                OceanCurrents.getScale(), OceanCurrents.getTimeScale())), false);
+        src.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
+                " §7Position: §f(%.1f, %.1f)  §7Wave factor: §f%.2f",
+                pos.x, pos.z, waveFactor)), false);
+        src.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
+                " §7Current Vector: §f(%.4f, %.4f) b/t  §7Speed: §f%.3f b/t §7(§f%.2f m/s§7)  §7Heading: §f%.1f°",
+                c.vx(), c.vz(), speed, speedMps, headingDeg)), false);
         return 1;
     }
 
