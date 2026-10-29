@@ -12,7 +12,7 @@ This document outlines the in-game manual quality assurance protocol for verifyi
     - High-frequency, finely textured whitecap patches (`foam.png` with 4x UV density `WHITECAPS_UV_SCALE = 0.25`) appear at random stochastic locations across ocean swells.
     - Each patch features a tiny, dense concentrated core (~1.1m radius) with rapid quadratic/quartic falloff, accompanied by 2–3 smaller delicate satellite flecks on the flanks outside the main concentration.
     - Each cluster smoothly rises, pulses, and dissolves over ~3.2-second active lifecycles. No popping, flickering, or abrupt snapping.
-  - **Toggle Test:** Run `/sableseas foam whitecaps false` (whitecaps disappear immediately) and `/sableseas foam whitecaps true` (whitecaps resume rendering).
+  - **Toggle & Density Test:** Run `/sableseas foam whitecaps false` (whitecaps disappear immediately) and `/sableseas foam whitecaps true` (whitecaps resume rendering). Run `/sableseas foam whitecaps density 2.0` (denser, more frequent clusters) and `/sableseas foam whitecaps density 0.5` (sparser clusters).
 
 - [ ] **2. Calm Water, Bays & Enclosed Lakes (M1 / M12 Parity)**
   - **Procedure:** Fly from the deep open ocean into a shallow coast, enclosed bay, or lake enclosure (M12).
@@ -35,8 +35,10 @@ This document outlines the in-game manual quality assurance protocol for verifyi
 
 | Command | Arguments | Description |
 | :--- | :--- | :--- |
-| `/sableseas foam status` | None | Displays active foam multipliers, thresholds, and whitecaps toggle. |
+| `/sableseas foam status` | None | Displays active foam multipliers, thresholds, and whitecaps settings. |
+| `/sableseas foam whitecaps` | None | Displays current ambient whitecaps state and density multiplier. |
 | `/sableseas foam whitecaps <true\|false>` | `true` or `false` | Enables/disables ambient concentrated whitecaps on swells. |
+| `/sableseas foam whitecaps density <0.0..2.0>` | `value` | Sets the ambient whitecaps density multiplier (range 0.00 to 2.00). |
 | `/sableseas foam reset` | None | Resets all foam physics and procedural settings to mod defaults. |
 
 ---
