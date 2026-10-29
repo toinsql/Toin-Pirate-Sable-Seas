@@ -59,15 +59,14 @@ public class OceanRenderer {
 
     private static final float WATER_ALPHA = OceanMeshMath.WATER_MAX_OPACITY;
     private static final double FOAM_UV_SCALE = 0.05; // matches Physics Mod: world * 0.05 * textureScale
+    private static final double WHITECAPS_UV_SCALE = 0.25; // small tight foam pattern for whitecaps
     private static final float FOAM_Y_OFFSET = 0.018f; // lifts base foam overlay above the water quad
 
     // Pre-allocated flat buffers for Ring 0
     private static final float[] vertY0 = new float[TOTAL_VERT_0_MAX];
     private static final float[] foamVal0 = new float[TOTAL_VERT_0_MAX];
     private static final float[] stormFoam0 = new float[TOTAL_VERT_0_MAX];
-    private static final float[] causticsVal0 = new float[TOTAL_VERT_0_MAX];
     private static final float[] whitecapVal0 = new float[TOTAL_VERT_0_MAX];
-    private static final float[] peakFoam0 = new float[TOTAL_VERT_0_MAX];
     private static final float[] factorVal0 = new float[TOTAL_VERT_0_MAX];
     private static final int[] vertLight0 = new int[TOTAL_VERT_0_MAX];
     private static final float[] vertR0 = new float[TOTAL_VERT_0_MAX];
@@ -80,9 +79,7 @@ public class OceanRenderer {
     private static final float[] vertY1 = new float[TOTAL_VERT_1_MAX];
     private static final float[] foamVal1 = new float[TOTAL_VERT_1_MAX];
     private static final float[] stormFoam1 = new float[TOTAL_VERT_1_MAX];
-    private static final float[] causticsVal1 = new float[TOTAL_VERT_1_MAX];
     private static final float[] whitecapVal1 = new float[TOTAL_VERT_1_MAX];
-    private static final float[] peakFoam1 = new float[TOTAL_VERT_1_MAX];
     private static final float[] factorVal1 = new float[TOTAL_VERT_1_MAX];
     private static final int[] vertLight1 = new int[TOTAL_VERT_1_MAX];
     private static final float[] vertA1 = new float[TOTAL_VERT_1_MAX];
@@ -92,9 +89,7 @@ public class OceanRenderer {
     private static final float[] vertY2 = new float[TOTAL_VERT_2];
     private static final float[] foamVal2 = new float[TOTAL_VERT_2];
     private static final float[] stormFoam2 = new float[TOTAL_VERT_2];
-    private static final float[] causticsVal2 = new float[TOTAL_VERT_2];
     private static final float[] whitecapVal2 = new float[TOTAL_VERT_2];
-    private static final float[] peakFoam2 = new float[TOTAL_VERT_2];
     private static final float[] factorVal2 = new float[TOTAL_VERT_2];
     private static final int[] vertLight2 = new int[TOTAL_VERT_2];
     private static final float[] vertA2 = new float[TOTAL_VERT_2];
@@ -365,9 +360,7 @@ public class OceanRenderer {
         double maxAmplitude = Math.max(0.5, heightMultiplier * 1.35);
         float foamDensity = (float) FoamSettings.get().density();
         double windSpeed = cfg.windSpeed();
-        float causticsIntensity = (float) SableSeasConfig.Resolved.causticsIntensity();
         float whitecapsDensity = (float) (foamDensity * SableSeasConfig.Resolved.whitecapsDensity());
-        float peakIntensity = (float) SableSeasConfig.Resolved.wavePeakIntensity();
 
         RenderType waterType = IrisCompat.isShaderPackActive(gameTime) ? RenderType.translucent() : OceanWaterRenderType.get();
         VertexConsumer consumer = bufferSource.getBuffer(waterType);
@@ -379,9 +372,7 @@ public class OceanRenderer {
         // Textured foam overlay (Physics Mod foam)
         boolean texturedFoam = !IrisCompat.isShaderPackActive(gameTime) && OceanFoamRenderType.isReady();
         VertexConsumer foamConsumer = texturedFoam ? bufferSource.getBuffer(OceanFoamRenderType.get()) : null;
-        VertexConsumer causticsConsumer = (texturedFoam && SableSeasConfig.Resolved.enableCaustics()) ? bufferSource.getBuffer(OceanFoamRenderType.getCaustics()) : null;
         VertexConsumer whitecapsConsumer = (texturedFoam && SableSeasConfig.Resolved.enableWhitecaps()) ? bufferSource.getBuffer(OceanFoamRenderType.getWhitecaps()) : null;
-        VertexConsumer peakConsumer = (texturedFoam && SableSeasConfig.Resolved.enableWavePeaks()) ? bufferSource.getBuffer(OceanFoamRenderType.getWavePeak()) : null;
         int foamDist = SableSeasConfig.Resolved.foamDistance();
         double foamFadeStart = foamDist * 0.75;
 
@@ -409,9 +400,7 @@ public class OceanRenderer {
                         factorVal2[idx] = 0.0f;
                         foamVal2[idx] = 0.0f;
                         stormFoam2[idx] = 0.0f;
-                        causticsVal2[idx] = 0.0f;
                         whitecapVal2[idx] = 0.0f;
-                        peakFoam2[idx] = 0.0f;
                         vertLight2[idx] = sampleWaterLight(level, wx, wz, (float) baseWaterLevel, (int) seaLevel);
                         vertA2[idx] = OceanMeshMath.computeFresnelAlpha(wx, wz, (float) baseWaterLevel, camX, camY, camZ);
                         continue;
@@ -424,9 +413,7 @@ public class OceanRenderer {
                         vertY2[idx] = (float) baseWaterLevel;
                         foamVal2[idx] = 0.0f;
                         stormFoam2[idx] = 0.0f;
-                        causticsVal2[idx] = 0.0f;
                         whitecapVal2[idx] = 0.0f;
-                        peakFoam2[idx] = 0.0f;
                         vertLight2[idx] = sampleWaterLight(level, wx, wz, (float) baseWaterLevel, (int) seaLevel);
                         vertA2[idx] = OceanMeshMath.computeFresnelAlpha(wx, wz, (float) baseWaterLevel, camX, camY, camZ);
                         continue;
@@ -455,9 +442,7 @@ public class OceanRenderer {
                         stormFoam2[idx] = StormFoamMath.computeStormFoamIntensity(vertY2[idx] - baseWaterLevel, heightMultiplier, sharpness, GerstnerOcean.getConfig().windSpeed(), timeSec, wx, wz, stormThreshold) * factor;
                     }
 
-                    causticsVal2[idx] = (causticsConsumer != null) ? FOAM_FIELD.getCaustics(wx, wz) * factor * causticsIntensity : 0.0f;
                     whitecapVal2[idx] = (whitecapsConsumer != null) ? OceanFoamMath.sampleAmbientWhitecap(wx, wz, (float) timeSec, windSpeed, factor, whitecapsDensity) : 0.0f;
-                    peakFoam2[idx] = (peakConsumer != null) ? OceanFoamMath.computePeakFoamFactor(vertY2[idx] - baseWaterLevel, maxAmplitude, sharpness, factor) * peakIntensity : 0.0f;
 
                     vertLight2[idx] = sampleWaterLight(level, wx, wz, vertY2[idx], (int) seaLevel);
                     vertA2[idx] = OceanMeshMath.computeFresnelAlpha(wx, wz, vertY2[idx], camX, camY, camZ);
@@ -490,9 +475,7 @@ public class OceanRenderer {
                         factorVal1[idx] = 0.0f;
                         foamVal1[idx] = 0.0f;
                         stormFoam1[idx] = 0.0f;
-                        causticsVal1[idx] = 0.0f;
                         whitecapVal1[idx] = 0.0f;
-                        peakFoam1[idx] = 0.0f;
                         vertLight1[idx] = sampleWaterLight(level, wx, wz, (float) baseWaterLevel, (int) seaLevel);
                         vertA1[idx] = OceanMeshMath.computeFresnelAlpha(wx, wz, (float) baseWaterLevel, camX, camY, camZ);
                         continue;
@@ -505,9 +488,7 @@ public class OceanRenderer {
                         vertY1[idx] = (float) baseWaterLevel;
                         foamVal1[idx] = 0.0f;
                         stormFoam1[idx] = 0.0f;
-                        causticsVal1[idx] = 0.0f;
                         whitecapVal1[idx] = 0.0f;
-                        peakFoam1[idx] = 0.0f;
                         vertLight1[idx] = sampleWaterLight(level, wx, wz, (float) baseWaterLevel, (int) seaLevel);
                         vertA1[idx] = OceanMeshMath.computeFresnelAlpha(wx, wz, (float) baseWaterLevel, camX, camY, camZ);
                         continue;
@@ -536,9 +517,7 @@ public class OceanRenderer {
                         stormFoam1[idx] = StormFoamMath.computeStormFoamIntensity(vertY1[idx] - baseWaterLevel, heightMultiplier, sharpness, GerstnerOcean.getConfig().windSpeed(), timeSec, wx, wz, stormThreshold) * factor;
                     }
 
-                    causticsVal1[idx] = (causticsConsumer != null) ? FOAM_FIELD.getCaustics(wx, wz) * factor * causticsIntensity : 0.0f;
                     whitecapVal1[idx] = (whitecapsConsumer != null) ? OceanFoamMath.sampleAmbientWhitecap(wx, wz, (float) timeSec, windSpeed, factor, whitecapsDensity) : 0.0f;
-                    peakFoam1[idx] = (peakConsumer != null) ? OceanFoamMath.computePeakFoamFactor(vertY1[idx] - baseWaterLevel, maxAmplitude, sharpness, factor) * peakIntensity : 0.0f;
 
                     vertLight1[idx] = sampleWaterLight(level, wx, wz, vertY1[idx], (int) seaLevel);
                     vertA1[idx] = OceanMeshMath.computeFresnelAlpha(wx, wz, vertY1[idx], camX, camY, camZ);
@@ -706,9 +685,7 @@ public class OceanRenderer {
                     vertY0[idx] = (float) baseWaterLevel;
                     foamVal0[idx] = 0.0f;
                     stormFoam0[idx] = 0.0f;
-                    causticsVal0[idx] = 0.0f;
                     whitecapVal0[idx] = 0.0f;
-                    peakFoam0[idx] = 0.0f;
                     factorVal0[idx] = 0.0f;
                     vertLight0[idx] = sampleWaterLight(level, wx, wz, (float) baseWaterLevel, (int) seaLevel);
                     vertR0[idx] = vr;
@@ -725,9 +702,7 @@ public class OceanRenderer {
                     vertY0[idx] = (float) baseWaterLevel;
                     foamVal0[idx] = 0.0f;
                     stormFoam0[idx] = 0.0f;
-                    causticsVal0[idx] = 0.0f;
                     whitecapVal0[idx] = 0.0f;
-                    peakFoam0[idx] = 0.0f;
                     vertLight0[idx] = sampleWaterLight(level, wx, wz, (float) baseWaterLevel, (int) seaLevel);
                     vertR0[idx] = vr;
                     vertG0[idx] = vg;
@@ -756,9 +731,7 @@ public class OceanRenderer {
                     stormFoam0[idx] = StormFoamMath.computeStormFoamIntensity(vertY0[idx] - baseWaterLevel, heightMultiplier, sharpness, GerstnerOcean.getConfig().windSpeed(), timeSec, wx, wz, stormThreshold) * factor;
                 }
 
-                causticsVal0[idx] = (causticsConsumer != null) ? FOAM_FIELD.getCaustics(wx, wz) * factor * causticsIntensity : 0.0f;
                 whitecapVal0[idx] = (whitecapsConsumer != null) ? OceanFoamMath.sampleAmbientWhitecap(wx, wz, (float) timeSec, windSpeed, factor, whitecapsDensity) : 0.0f;
-                peakFoam0[idx] = (peakConsumer != null) ? OceanFoamMath.computePeakFoamFactor(vertY0[idx] - baseWaterLevel, maxAmplitude, sharpness, factor) * peakIntensity : 0.0f;
 
                 vertLight0[idx] = sampleWaterLight(level, wx, wz, vertY0[idx], (int) seaLevel);
 
@@ -885,7 +858,7 @@ public class OceanRenderer {
             camJ0 = Math.max(0, Math.min(steps0 - 1, camJ0));
 
             // Shell 0: quad directly containing the camera
-            renderRing0Quad(camI0, camJ0, consumer, foamConsumer, causticsConsumer, whitecapsConsumer, peakConsumer, poseMatrix, irisBuilder, waterBlockId, level, count0, minX0, minZ0, u0, u1, v0, v1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
+            renderRing0Quad(camI0, camJ0, consumer, foamConsumer, whitecapsConsumer, poseMatrix, irisBuilder, waterBlockId, level, count0, minX0, minZ0, u0, u1, v0, v1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
 
             int maxR0 = Math.max(Math.max(camI0, steps0 - 1 - camI0), Math.max(camJ0, steps0 - 1 - camJ0));
             for (int r = 1; r <= maxR0; r++) {
@@ -900,12 +873,12 @@ public class OceanRenderer {
                 // Top & Bottom edges
                 if (minJ >= 0 && minJ < steps0) {
                     for (int i = clampedMinI; i <= clampedMaxI; i++) {
-                        renderRing0Quad(i, minJ, consumer, foamConsumer, causticsConsumer, whitecapsConsumer, peakConsumer, poseMatrix, irisBuilder, waterBlockId, level, count0, minX0, minZ0, u0, u1, v0, v1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
+                        renderRing0Quad(i, minJ, consumer, foamConsumer, whitecapsConsumer, poseMatrix, irisBuilder, waterBlockId, level, count0, minX0, minZ0, u0, u1, v0, v1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
                     }
                 }
                 if (maxJ >= 0 && maxJ < steps0) {
                     for (int i = clampedMinI; i <= clampedMaxI; i++) {
-                        renderRing0Quad(i, maxJ, consumer, foamConsumer, causticsConsumer, whitecapsConsumer, peakConsumer, poseMatrix, irisBuilder, waterBlockId, level, count0, minX0, minZ0, u0, u1, v0, v1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
+                        renderRing0Quad(i, maxJ, consumer, foamConsumer, whitecapsConsumer, poseMatrix, irisBuilder, waterBlockId, level, count0, minX0, minZ0, u0, u1, v0, v1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
                     }
                 }
                 // Left & Right edges (excluding corners already rendered in Top/Bottom)
@@ -913,12 +886,12 @@ public class OceanRenderer {
                 int leftEndJ = Math.min(steps0 - 1, maxJ - 1);
                 if (minI >= 0 && minI < steps0) {
                     for (int j = leftStartJ; j <= leftEndJ; j++) {
-                        renderRing0Quad(minI, j, consumer, foamConsumer, causticsConsumer, whitecapsConsumer, peakConsumer, poseMatrix, irisBuilder, waterBlockId, level, count0, minX0, minZ0, u0, u1, v0, v1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
+                        renderRing0Quad(minI, j, consumer, foamConsumer, whitecapsConsumer, poseMatrix, irisBuilder, waterBlockId, level, count0, minX0, minZ0, u0, u1, v0, v1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
                     }
                 }
                 if (maxI >= 0 && maxI < steps0) {
                     for (int j = leftStartJ; j <= leftEndJ; j++) {
-                        renderRing0Quad(maxI, j, consumer, foamConsumer, causticsConsumer, whitecapsConsumer, peakConsumer, poseMatrix, irisBuilder, waterBlockId, level, count0, minX0, minZ0, u0, u1, v0, v1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
+                        renderRing0Quad(maxI, j, consumer, foamConsumer, whitecapsConsumer, poseMatrix, irisBuilder, waterBlockId, level, count0, minX0, minZ0, u0, u1, v0, v1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
                     }
                 }
             }
@@ -938,7 +911,7 @@ public class OceanRenderer {
                 int r0InnerJ1 = (radius1 + radius0) / STEP_1;
 
                 if (camI1 < r0InnerI0 || camI1 >= r0InnerI1 || camJ1 < r0InnerJ0 || camJ1 >= r0InnerJ1) {
-                    renderRing1Quad(camI1, camJ1, consumer, foamConsumer, causticsConsumer, whitecapsConsumer, peakConsumer, poseMatrix, irisBuilder, waterBlockId, count1, minX1, minZ1, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
+                    renderRing1Quad(camI1, camJ1, consumer, foamConsumer, whitecapsConsumer, poseMatrix, irisBuilder, waterBlockId, count1, minX1, minZ1, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
                 }
 
                 int maxR1 = Math.max(Math.max(camI1, steps1 - 1 - camI1), Math.max(camJ1, steps1 - 1 - camJ1));
@@ -955,13 +928,13 @@ public class OceanRenderer {
                     if (minJ >= 0 && minJ < steps1) {
                         for (int i = clampedMinI; i <= clampedMaxI; i++) {
                             if (i >= r0InnerI0 && i < r0InnerI1 && minJ >= r0InnerJ0 && minJ < r0InnerJ1) continue;
-                            renderRing1Quad(i, minJ, consumer, foamConsumer, causticsConsumer, whitecapsConsumer, peakConsumer, poseMatrix, irisBuilder, waterBlockId, count1, minX1, minZ1, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
+                            renderRing1Quad(i, minJ, consumer, foamConsumer, whitecapsConsumer, poseMatrix, irisBuilder, waterBlockId, count1, minX1, minZ1, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
                         }
                     }
                     if (maxJ >= 0 && maxJ < steps1) {
                         for (int i = clampedMinI; i <= clampedMaxI; i++) {
                             if (i >= r0InnerI0 && i < r0InnerI1 && maxJ >= r0InnerJ0 && maxJ < r0InnerJ1) continue;
-                            renderRing1Quad(i, maxJ, consumer, foamConsumer, causticsConsumer, whitecapsConsumer, peakConsumer, poseMatrix, irisBuilder, waterBlockId, count1, minX1, minZ1, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
+                            renderRing1Quad(i, maxJ, consumer, foamConsumer, whitecapsConsumer, poseMatrix, irisBuilder, waterBlockId, count1, minX1, minZ1, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
                         }
                     }
                     // Left & Right edges (excluding corners already rendered in Top/Bottom)
@@ -970,13 +943,13 @@ public class OceanRenderer {
                     if (minI >= 0 && minI < steps1) {
                         for (int j = leftStartJ; j <= leftEndJ; j++) {
                             if (minI >= r0InnerI0 && minI < r0InnerI1 && j >= r0InnerJ0 && j < r0InnerJ1) continue;
-                            renderRing1Quad(minI, j, consumer, foamConsumer, causticsConsumer, whitecapsConsumer, peakConsumer, poseMatrix, irisBuilder, waterBlockId, count1, minX1, minZ1, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
+                            renderRing1Quad(minI, j, consumer, foamConsumer, whitecapsConsumer, poseMatrix, irisBuilder, waterBlockId, count1, minX1, minZ1, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
                         }
                     }
                     if (maxI >= 0 && maxI < steps1) {
                         for (int j = leftStartJ; j <= leftEndJ; j++) {
                             if (maxI >= r0InnerI0 && maxI < r0InnerI1 && j >= r0InnerJ0 && j < r0InnerJ1) continue;
-                            renderRing1Quad(maxI, j, consumer, foamConsumer, causticsConsumer, whitecapsConsumer, peakConsumer, poseMatrix, irisBuilder, waterBlockId, count1, minX1, minZ1, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
+                            renderRing1Quad(maxI, j, consumer, foamConsumer, whitecapsConsumer, poseMatrix, irisBuilder, waterBlockId, count1, minX1, minZ1, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
                         }
                     }
                 }
@@ -997,7 +970,7 @@ public class OceanRenderer {
                 int r1InnerJ1 = (steps2 / 2) + (radius1 / step2);
 
                 if (camI2 < r1InnerI0 || camI2 >= r1InnerI1 || camJ2 < r1InnerJ0 || camJ2 >= r1InnerJ1) {
-                    renderRing2Quad(camI2, camJ2, consumer, foamConsumer, causticsConsumer, whitecapsConsumer, peakConsumer, poseMatrix, irisBuilder, waterBlockId, count2, minX2, minZ2, step2, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, r2, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
+                    renderRing2Quad(camI2, camJ2, consumer, foamConsumer, whitecapsConsumer, poseMatrix, irisBuilder, waterBlockId, count2, minX2, minZ2, step2, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, r2, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
                 }
 
                 int maxR2 = Math.max(Math.max(camI2, steps2 - 1 - camI2), Math.max(camJ2, steps2 - 1 - camJ2));
@@ -1014,13 +987,13 @@ public class OceanRenderer {
                     if (minJ >= 0 && minJ < steps2) {
                         for (int i = clampedMinI; i <= clampedMaxI; i++) {
                             if (i >= r1InnerI0 && i < r1InnerI1 && minJ >= r1InnerJ0 && minJ < r1InnerJ1) continue;
-                            renderRing2Quad(i, minJ, consumer, foamConsumer, causticsConsumer, whitecapsConsumer, peakConsumer, poseMatrix, irisBuilder, waterBlockId, count2, minX2, minZ2, step2, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, r2, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
+                            renderRing2Quad(i, minJ, consumer, foamConsumer, whitecapsConsumer, poseMatrix, irisBuilder, waterBlockId, count2, minX2, minZ2, step2, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, r2, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
                         }
                     }
                     if (maxJ >= 0 && maxJ < steps2) {
                         for (int i = clampedMinI; i <= clampedMaxI; i++) {
                             if (i >= r1InnerI0 && i < r1InnerI1 && maxJ >= r1InnerJ0 && maxJ < r1InnerJ1) continue;
-                            renderRing2Quad(i, maxJ, consumer, foamConsumer, causticsConsumer, whitecapsConsumer, peakConsumer, poseMatrix, irisBuilder, waterBlockId, count2, minX2, minZ2, step2, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, r2, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
+                            renderRing2Quad(i, maxJ, consumer, foamConsumer, whitecapsConsumer, poseMatrix, irisBuilder, waterBlockId, count2, minX2, minZ2, step2, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, r2, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
                         }
                     }
                     // Left & Right edges (excluding corners already rendered in Top/Bottom)
@@ -1029,13 +1002,13 @@ public class OceanRenderer {
                     if (minI >= 0 && minI < steps2) {
                         for (int j = leftStartJ; j <= leftEndJ; j++) {
                             if (minI >= r1InnerI0 && minI < r1InnerI1 && j >= r1InnerJ0 && j < r1InnerJ1) continue;
-                            renderRing2Quad(minI, j, consumer, foamConsumer, causticsConsumer, whitecapsConsumer, peakConsumer, poseMatrix, irisBuilder, waterBlockId, count2, minX2, minZ2, step2, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, r2, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
+                            renderRing2Quad(minI, j, consumer, foamConsumer, whitecapsConsumer, poseMatrix, irisBuilder, waterBlockId, count2, minX2, minZ2, step2, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, r2, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
                         }
                     }
                     if (maxI >= 0 && maxI < steps2) {
                         for (int j = leftStartJ; j <= leftEndJ; j++) {
                             if (maxI >= r1InnerI0 && maxI < r1InnerI1 && j >= r1InnerJ0 && j < r1InnerJ1) continue;
-                            renderRing2Quad(maxI, j, consumer, foamConsumer, causticsConsumer, whitecapsConsumer, peakConsumer, poseMatrix, irisBuilder, waterBlockId, count2, minX2, minZ2, step2, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, r2, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
+                            renderRing2Quad(maxI, j, consumer, foamConsumer, whitecapsConsumer, poseMatrix, irisBuilder, waterBlockId, count2, minX2, minZ2, step2, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, r2, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
                         }
                     }
                 }
@@ -1054,21 +1027,15 @@ public class OceanRenderer {
             OceanFoamRenderType.updateUniforms((float) timeSec, camX, camY, camZ);
             bufferSource.endBatch(OceanFoamRenderType.get());
         }
-        if (causticsConsumer != null) {
-            bufferSource.endBatch(OceanFoamRenderType.getCaustics());
-        }
         if (whitecapsConsumer != null) {
             bufferSource.endBatch(OceanFoamRenderType.getWhitecaps());
-        }
-        if (peakConsumer != null) {
-            bufferSource.endBatch(OceanFoamRenderType.getWavePeak());
         }
     }
 
     private static void renderRing0Quad(
             int i, int j,
             VertexConsumer consumer, VertexConsumer foamConsumer,
-            VertexConsumer causticsConsumer, VertexConsumer whitecapsConsumer, VertexConsumer peakConsumer,
+            VertexConsumer whitecapsConsumer,
             Matrix4f poseMatrix, Object irisBuilder, int waterBlockId,
             ClientLevel level, int count0, int minX0, int minZ0,
             float u0, float u1, float v0, float v1,
@@ -1169,22 +1136,6 @@ public class OceanRenderer {
             );
         }
 
-        // Trailing caustics overlay (dissolving sea lace in wave troughs)
-        float c00 = causticsVal0[idx00];
-        float c01 = causticsVal0[idx01];
-        float c11 = causticsVal0[idx11];
-        float c10 = causticsVal0[idx10];
-        if (!isCameraUnderwater && causticsConsumer != null && (c00 > 0.02f || c01 > 0.02f || c11 > 0.02f || c10 > 0.02f)) {
-            renderCausticsQuad(
-                    causticsConsumer, poseMatrix,
-                    x0, x1, z0, z1,
-                    vertY0[idx00], vertY0[idx01], vertY0[idx11], vertY0[idx10],
-                    vertLight0[idx00], vertLight0[idx01], vertLight0[idx11], vertLight0[idx10],
-                    c00, c01, c11, c10,
-                    0.0f, camX, camY, camZ
-            );
-        }
-
         // Ambient whitecaps overlay
         float wc00 = whitecapVal0[idx00];
         float wc01 = whitecapVal0[idx01];
@@ -1200,28 +1151,12 @@ public class OceanRenderer {
                     0.0f, camX, camY, camZ
             );
         }
-
-        // Sharp wave peak overlay
-        float pf00 = peakFoam0[idx00];
-        float pf01 = peakFoam0[idx01];
-        float pf11 = peakFoam0[idx11];
-        float pf10 = peakFoam0[idx10];
-        if (!isCameraUnderwater && peakConsumer != null && (pf00 > 0.02f || pf01 > 0.02f || pf11 > 0.02f || pf10 > 0.02f)) {
-            renderWavePeakQuad(
-                    peakConsumer, poseMatrix,
-                    x0, x1, z0, z1,
-                    vertY0[idx00], vertY0[idx01], vertY0[idx11], vertY0[idx10],
-                    vertLight0[idx00], vertLight0[idx01], vertLight0[idx11], vertLight0[idx10],
-                    pf00, pf01, pf11, pf10,
-                    0.0f, camX, camY, camZ
-            );
-        }
     }
 
     private static void renderRing1Quad(
             int i, int j,
             VertexConsumer consumer, VertexConsumer foamConsumer,
-            VertexConsumer causticsConsumer, VertexConsumer whitecapsConsumer, VertexConsumer peakConsumer,
+            VertexConsumer whitecapsConsumer,
             Matrix4f poseMatrix, Object irisBuilder, int waterBlockId,
             int count1, int minX1, int minZ1,
             float baseWaterLevel, double timeSec,
@@ -1263,20 +1198,10 @@ public class OceanRenderer {
         float sf11 = stormFoam1[idx11];
         float sf10 = stormFoam1[idx10];
 
-        float c00 = causticsVal1[idx00];
-        float c01 = causticsVal1[idx01];
-        float c11 = causticsVal1[idx11];
-        float c10 = causticsVal1[idx10];
-
         float wc00 = whitecapVal1[idx00];
         float wc01 = whitecapVal1[idx01];
         float wc11 = whitecapVal1[idx11];
         float wc10 = whitecapVal1[idx10];
-
-        float pf00 = peakFoam1[idx00];
-        float pf01 = peakFoam1[idx01];
-        float pf11 = peakFoam1[idx11];
-        float pf10 = peakFoam1[idx10];
 
         if (isCameraUnderwater) {
             renderQuadBottom(
@@ -1392,32 +1317,6 @@ public class OceanRenderer {
             }
         }
 
-        // Trailing caustics overlay
-        if (!isCameraUnderwater && causticsConsumer != null && (c00 > 0.02f || c01 > 0.02f || c11 > 0.02f || c10 > 0.02f)) {
-            double cx = (x0 + x1) * 0.5;
-            double cz = (z0 + z1) * 0.5;
-            double distToCam = Math.hypot(cx - camX, cz - camZ);
-            double maxDist1 = Math.max(foamDist, radius1);
-            double fadeStart1 = maxDist1 * 0.75;
-            if (distToCam <= maxDist1) {
-                double fade = (distToCam > fadeStart1)
-                        ? Math.max(0.0, (maxDist1 - distToCam) / (maxDist1 - fadeStart1))
-                        : 1.0;
-                if (fade > 0.001) {
-                    float fFade = (float) fade;
-                    float distYOffset = (float) (distToCam * 0.0004);
-                    renderCausticsQuad(
-                            causticsConsumer, poseMatrix,
-                            x0, x1, z0, z1,
-                            vertY1[idx00], vertY1[idx01], vertY1[idx11], vertY1[idx10],
-                            vertLight1[idx00], vertLight1[idx01], vertLight1[idx11], vertLight1[idx10],
-                            c00 * fFade, c01 * fFade, c11 * fFade, c10 * fFade,
-                            distYOffset, camX, camY, camZ
-                    );
-                }
-            }
-        }
-
         // Ambient whitecaps overlay
         if (!isCameraUnderwater && whitecapsConsumer != null && (wc00 > 0.02f || wc01 > 0.02f || wc11 > 0.02f || wc10 > 0.02f)) {
             double cx = (x0 + x1) * 0.5;
@@ -1443,38 +1342,12 @@ public class OceanRenderer {
                 }
             }
         }
-
-        // Sharp wave peak overlay
-        if (!isCameraUnderwater && peakConsumer != null && (pf00 > 0.02f || pf01 > 0.02f || pf11 > 0.02f || pf10 > 0.02f)) {
-            double cx = (x0 + x1) * 0.5;
-            double cz = (z0 + z1) * 0.5;
-            double distToCam = Math.hypot(cx - camX, cz - camZ);
-            double maxDist1 = Math.max(foamDist, radius1);
-            double fadeStart1 = maxDist1 * 0.75;
-            if (distToCam <= maxDist1) {
-                double fade = (distToCam > fadeStart1)
-                        ? Math.max(0.0, (maxDist1 - distToCam) / (maxDist1 - fadeStart1))
-                        : 1.0;
-                if (fade > 0.001) {
-                    float fFade = (float) fade;
-                    float distYOffset = (float) (distToCam * 0.0004);
-                    renderWavePeakQuad(
-                            peakConsumer, poseMatrix,
-                            x0, x1, z0, z1,
-                            vertY1[idx00], vertY1[idx01], vertY1[idx11], vertY1[idx10],
-                            vertLight1[idx00], vertLight1[idx01], vertLight1[idx11], vertLight1[idx10],
-                            pf00 * fFade, pf01 * fFade, pf11 * fFade, pf10 * fFade,
-                            distYOffset, camX, camY, camZ
-                    );
-                }
-            }
-        }
     }
 
     private static void renderRing2Quad(
             int i, int j,
             VertexConsumer consumer, VertexConsumer foamConsumer,
-            VertexConsumer causticsConsumer, VertexConsumer whitecapsConsumer, VertexConsumer peakConsumer,
+            VertexConsumer whitecapsConsumer,
             Matrix4f poseMatrix, Object irisBuilder, int waterBlockId,
             int count2, int minX2, int minZ2, int step2,
             float baseWaterLevel, double timeSec,
@@ -1516,20 +1389,10 @@ public class OceanRenderer {
         float sf11 = stormFoam2[idx11];
         float sf10 = stormFoam2[idx10];
 
-        float c00 = causticsVal2[idx00];
-        float c01 = causticsVal2[idx01];
-        float c11 = causticsVal2[idx11];
-        float c10 = causticsVal2[idx10];
-
         float wc00 = whitecapVal2[idx00];
         float wc01 = whitecapVal2[idx01];
         float wc11 = whitecapVal2[idx11];
         float wc10 = whitecapVal2[idx10];
-
-        float pf00 = peakFoam2[idx00];
-        float pf01 = peakFoam2[idx01];
-        float pf11 = peakFoam2[idx11];
-        float pf10 = peakFoam2[idx10];
 
         if (isCameraUnderwater) {
             renderQuadBottom(
@@ -1645,32 +1508,6 @@ public class OceanRenderer {
             }
         }
 
-        // Trailing caustics overlay
-        if (!isCameraUnderwater && causticsConsumer != null && (c00 > 0.02f || c01 > 0.02f || c11 > 0.02f || c10 > 0.02f)) {
-            double cx = (x0 + x1) * 0.5;
-            double cz = (z0 + z1) * 0.5;
-            double distToCam = Math.hypot(cx - camX, cz - camZ);
-            double maxDist2 = Math.max(foamDist, r2);
-            double fadeStart2 = Math.max(radius1, maxDist2 - 32.0);
-            if (distToCam <= maxDist2) {
-                double fade = (distToCam > fadeStart2)
-                        ? Math.max(0.0, (maxDist2 - distToCam) / (maxDist2 - fadeStart2))
-                        : 1.0;
-                if (fade > 0.001) {
-                    float fFade = (float) fade;
-                    float distYOffset = (float) (distToCam * 0.0004);
-                    renderCausticsQuad(
-                            causticsConsumer, poseMatrix,
-                            x0, x1, z0, z1,
-                            vertY2[idx00], vertY2[idx01], vertY2[idx11], vertY2[idx10],
-                            vertLight2[idx00], vertLight2[idx01], vertLight2[idx11], vertLight2[idx10],
-                            c00 * fFade, c01 * fFade, c11 * fFade, c10 * fFade,
-                            distYOffset, camX, camY, camZ
-                    );
-                }
-            }
-        }
-
         // Ambient whitecaps overlay
         if (!isCameraUnderwater && whitecapsConsumer != null && (wc00 > 0.02f || wc01 > 0.02f || wc11 > 0.02f || wc10 > 0.02f)) {
             double cx = (x0 + x1) * 0.5;
@@ -1691,32 +1528,6 @@ public class OceanRenderer {
                             vertY2[idx00], vertY2[idx01], vertY2[idx11], vertY2[idx10],
                             vertLight2[idx00], vertLight2[idx01], vertLight2[idx11], vertLight2[idx10],
                             wc00 * fFade, wc01 * fFade, wc11 * fFade, wc10 * fFade,
-                            distYOffset, camX, camY, camZ
-                    );
-                }
-            }
-        }
-
-        // Sharp wave peak overlay
-        if (!isCameraUnderwater && peakConsumer != null && (pf00 > 0.02f || pf01 > 0.02f || pf11 > 0.02f || pf10 > 0.02f)) {
-            double cx = (x0 + x1) * 0.5;
-            double cz = (z0 + z1) * 0.5;
-            double distToCam = Math.hypot(cx - camX, cz - camZ);
-            double maxDist2 = Math.max(foamDist, r2);
-            double fadeStart2 = Math.max(radius1, maxDist2 - 32.0);
-            if (distToCam <= maxDist2) {
-                double fade = (distToCam > fadeStart2)
-                        ? Math.max(0.0, (maxDist2 - distToCam) / (maxDist2 - fadeStart2))
-                        : 1.0;
-                if (fade > 0.001) {
-                    float fFade = (float) fade;
-                    float distYOffset = (float) (distToCam * 0.0004);
-                    renderWavePeakQuad(
-                            peakConsumer, poseMatrix,
-                            x0, x1, z0, z1,
-                            vertY2[idx00], vertY2[idx01], vertY2[idx11], vertY2[idx10],
-                            vertLight2[idx00], vertLight2[idx01], vertLight2[idx11], vertLight2[idx10],
-                            pf00 * fFade, pf01 * fFade, pf11 * fFade, pf10 * fFade,
                             distYOffset, camX, camY, camZ
                     );
                 }
@@ -1896,45 +1707,6 @@ public class OceanRenderer {
                 .setLight(light10);
     }
 
-    private static void renderCausticsQuad(
-            VertexConsumer consumer, Matrix4f poseMatrix,
-            double x0, double x1, double z0, double z1,
-            float y00, float y01, float y11, float y10,
-            int light00, int light01, int light11, int light10,
-            float a00, float a01, float a11, float a10,
-            float yOffset, double camX, double camY, double camZ
-    ) {
-        if (consumer == null || (a00 <= 0.02f && a01 <= 0.02f && a11 <= 0.02f && a10 <= 0.02f)) {
-            return;
-        }
-        float fu0 = (float) (x0 * FOAM_UV_SCALE);
-        float fu1 = (float) (x1 * FOAM_UV_SCALE);
-        float fv0 = (float) (z0 * FOAM_UV_SCALE);
-        float fv1 = (float) (z1 * FOAM_UV_SCALE);
-        float yOff = (yOffset + 0.012f) - (float) camY;
-        float relX0 = (float) (x0 - camX);
-        float relX1 = (float) (x1 - camX);
-        float relZ0 = (float) (z0 - camZ);
-        float relZ1 = (float) (z1 - camZ);
-
-        consumer.addVertex(poseMatrix, relX0, y00 + yOff, relZ0)
-                .setColor(1.0f, 1.0f, 1.0f, a00)
-                .setUv(fu0, fv0)
-                .setLight(light00);
-        consumer.addVertex(poseMatrix, relX0, y01 + yOff, relZ1)
-                .setColor(1.0f, 1.0f, 1.0f, a01)
-                .setUv(fu0, fv1)
-                .setLight(light01);
-        consumer.addVertex(poseMatrix, relX1, y11 + yOff, relZ1)
-                .setColor(1.0f, 1.0f, 1.0f, a11)
-                .setUv(fu1, fv1)
-                .setLight(light11);
-        consumer.addVertex(poseMatrix, relX1, y10 + yOff, relZ0)
-                .setColor(1.0f, 1.0f, 1.0f, a10)
-                .setUv(fu1, fv0)
-                .setLight(light10);
-    }
-
     private static void renderWhitecapsQuad(
             VertexConsumer consumer, Matrix4f poseMatrix,
             double x0, double x1, double z0, double z1,
@@ -1946,50 +1718,11 @@ public class OceanRenderer {
         if (consumer == null || (a00 <= 0.02f && a01 <= 0.02f && a11 <= 0.02f && a10 <= 0.02f)) {
             return;
         }
-        float fu0 = (float) (x0 * FOAM_UV_SCALE);
-        float fu1 = (float) (x1 * FOAM_UV_SCALE);
-        float fv0 = (float) (z0 * FOAM_UV_SCALE);
-        float fv1 = (float) (z1 * FOAM_UV_SCALE);
+        float fu0 = (float) (x0 * WHITECAPS_UV_SCALE);
+        float fu1 = (float) (x1 * WHITECAPS_UV_SCALE);
+        float fv0 = (float) (z0 * WHITECAPS_UV_SCALE);
+        float fv1 = (float) (z1 * WHITECAPS_UV_SCALE);
         float yOff = (yOffset + 0.024f) - (float) camY;
-        float relX0 = (float) (x0 - camX);
-        float relX1 = (float) (x1 - camX);
-        float relZ0 = (float) (z0 - camZ);
-        float relZ1 = (float) (z1 - camZ);
-
-        consumer.addVertex(poseMatrix, relX0, y00 + yOff, relZ0)
-                .setColor(1.0f, 1.0f, 1.0f, a00)
-                .setUv(fu0, fv0)
-                .setLight(light00);
-        consumer.addVertex(poseMatrix, relX0, y01 + yOff, relZ1)
-                .setColor(1.0f, 1.0f, 1.0f, a01)
-                .setUv(fu0, fv1)
-                .setLight(light01);
-        consumer.addVertex(poseMatrix, relX1, y11 + yOff, relZ1)
-                .setColor(1.0f, 1.0f, 1.0f, a11)
-                .setUv(fu1, fv1)
-                .setLight(light11);
-        consumer.addVertex(poseMatrix, relX1, y10 + yOff, relZ0)
-                .setColor(1.0f, 1.0f, 1.0f, a10)
-                .setUv(fu1, fv0)
-                .setLight(light10);
-    }
-
-    private static void renderWavePeakQuad(
-            VertexConsumer consumer, Matrix4f poseMatrix,
-            double x0, double x1, double z0, double z1,
-            float y00, float y01, float y11, float y10,
-            int light00, int light01, int light11, int light10,
-            float a00, float a01, float a11, float a10,
-            float yOffset, double camX, double camY, double camZ
-    ) {
-        if (consumer == null || (a00 <= 0.02f && a01 <= 0.02f && a11 <= 0.02f && a10 <= 0.02f)) {
-            return;
-        }
-        float fu0 = (float) (x0 * FOAM_UV_SCALE);
-        float fu1 = (float) (x1 * FOAM_UV_SCALE);
-        float fv0 = (float) (z0 * FOAM_UV_SCALE);
-        float fv1 = (float) (z1 * FOAM_UV_SCALE);
-        float yOff = (yOffset + 0.030f) - (float) camY;
         float relX0 = (float) (x0 - camX);
         float relX1 = (float) (x1 - camX);
         float relZ0 = (float) (z0 - camZ);

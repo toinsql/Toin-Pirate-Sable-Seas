@@ -28,10 +28,8 @@ public final class FoamField {
     public static final int GRID_SIZE = 64; // 64x64 meter coverage (~16 KB heap)
     public static final float SPAWN_RATE = 3.0f; // Intensity injection per second
     public static final float DECAY_RATE = 0.45f; // Exponential decay per second (~1.8s lingering half-life)
-    public static final float CAUSTICS_DECAY_RATE = 0.22f; // Slower dissipation (half-life ~4.0s)
 
     private final float[][] foamGrid = new float[GRID_SIZE][GRID_SIZE];
-    private final float[][] causticsGrid = new float[GRID_SIZE][GRID_SIZE];
     private final float[][] rateOfIncrease = new float[GRID_SIZE][GRID_SIZE];
     private final Random rng = new Random();
 
@@ -71,7 +69,6 @@ public final class FoamField {
 
         FoamSettings settings = FoamSettings.get();
         float decayFactor = Math.max(0.0f, 1.0f - DECAY_RATE / (float) settings.lifetime() * (float) dt);
-        float causticsDecayFactor = Math.max(0.0f, 1.0f - CAUSTICS_DECAY_RATE / (float) settings.lifetime() * (float) dt);
         float spawnRate = SPAWN_RATE * (float) settings.strength();
 
         // Move foam with the wave direction and current drift, and blend neighbouring foam patches together
@@ -109,20 +106,6 @@ public final class FoamField {
                 // Rate of increase (rising turbulence) drives bubble generation
                 float rate = Math.max(0.0f, (current - prev) / (float) dt);
                 rateOfIncrease[gx][gz] = rate;
-
-                // 2. Trailing caustics and dissolving foam lace
-                float prevCaustic = causticsGrid[gx][gz];
-                float currentCaustic = prevCaustic;
-
-                if (totalInput > 0.05) {
-                    currentCaustic = Math.min(1.0f, currentCaustic + (float) (totalInput * spawnRate * dt));
-                }
-
-                currentCaustic *= causticsDecayFactor;
-                if (currentCaustic < 1e-3f) {
-                    currentCaustic = 0.0f;
-                }
-                causticsGrid[gx][gz] = currentCaustic;
             }
         }
     }
@@ -165,23 +148,6 @@ public final class FoamField {
         for (int i = 0; i < GRID_SIZE; i++) {
             System.arraycopy(scratch[i], 0, foamGrid[i], 0, GRID_SIZE);
         }
-
-        // Advect trailing caustics slightly with wind and current drift
-        for (int gx = 0; gx < GRID_SIZE; gx++) {
-            for (int gz = 0; gz < GRID_SIZE; gz++) {
-                float sx = gx - vx * dt;
-                float sz = gz - vz * dt;
-                float advected = sampleCausticsGrid(sx, sz);
-                if (mix > 0.0f) {
-                    float avg = 0.25f * (causticsCell(gx - 1, gz) + causticsCell(gx + 1, gz) + causticsCell(gx, gz - 1) + causticsCell(gx, gz + 1));
-                    advected += (avg - advected) * (mix * 0.5f);
-                }
-                scratch[gx][gz] = advected;
-            }
-        }
-        for (int i = 0; i < GRID_SIZE; i++) {
-            System.arraycopy(scratch[i], 0, causticsGrid[i], 0, GRID_SIZE);
-        }
     }
 
     private float cell(int x, int z) {
@@ -200,22 +166,6 @@ public final class FoamField {
         return top * (1.0f - fz) + btm * fz;
     }
 
-    private float causticsCell(int x, int z) {
-        int cx = Math.max(0, Math.min(GRID_SIZE - 1, x));
-        int cz = Math.max(0, Math.min(GRID_SIZE - 1, z));
-        return causticsGrid[cx][cz];
-    }
-
-    private float sampleCausticsGrid(float x, float z) {
-        int x0 = (int) Math.floor(x);
-        int z0 = (int) Math.floor(z);
-        float fx = x - x0;
-        float fz = z - z0;
-        float top = causticsCell(x0, z0) * (1.0f - fx) + causticsCell(x0 + 1, z0) * fx;
-        float btm = causticsCell(x0, z0 + 1) * (1.0f - fx) + causticsCell(x0 + 1, z0 + 1) * fx;
-        return top * (1.0f - fz) + btm * fz;
-    }
-
     /**
      * Shifts existing grid values when the camera/player moves to preserve world-space coordinates.
      */
@@ -225,7 +175,6 @@ public final class FoamField {
             for (int i = 0; i < GRID_SIZE; i++) {
                 for (int j = 0; j < GRID_SIZE; j++) {
                     foamGrid[i][j] = 0.0f;
-                    causticsGrid[i][j] = 0.0f;
                     rateOfIncrease[i][j] = 0.0f;
                 }
             }
@@ -233,7 +182,6 @@ public final class FoamField {
         }
 
         float[][] tempFoam = new float[GRID_SIZE][GRID_SIZE];
-        float[][] tempCaustics = new float[GRID_SIZE][GRID_SIZE];
         for (int x = 0; x < GRID_SIZE; x++) {
             int srcX = x + shiftX;
             if (srcX < 0 || srcX >= GRID_SIZE) continue;
@@ -241,13 +189,11 @@ public final class FoamField {
                 int srcZ = z + shiftZ;
                 if (srcZ < 0 || srcZ >= GRID_SIZE) continue;
                 tempFoam[x][z] = foamGrid[srcX][srcZ];
-                tempCaustics[x][z] = causticsGrid[srcX][srcZ];
             }
         }
 
         for (int i = 0; i < GRID_SIZE; i++) {
             System.arraycopy(tempFoam[i], 0, foamGrid[i], 0, GRID_SIZE);
-            System.arraycopy(tempCaustics[i], 0, causticsGrid[i], 0, GRID_SIZE);
         }
     }
 
@@ -276,38 +222,6 @@ public final class FoamField {
         float v10 = foamGrid[x1][z0];
         float v01 = foamGrid[x0][z1];
         float v11 = foamGrid[x1][z1];
-
-        float top = v00 * (1.0f - fx) + v10 * fx;
-        float btm = v01 * (1.0f - fx) + v11 * fx;
-
-        return top * (1.0f - fz) + btm * fz;
-    }
-
-    /**
-     * Samples bilinear interpolated caustics intensity [0.0, 1.0] at world coordinate (worldX, worldZ).
-     */
-    public float getCaustics(double worldX, double worldZ) {
-        if (!initialized) return 0.0f;
-
-        double localX = worldX - originX;
-        double localZ = worldZ - originZ;
-
-        if (localX < 0.0 || localX >= GRID_SIZE - 1 || localZ < 0.0 || localZ >= GRID_SIZE - 1) {
-            return 0.0f;
-        }
-
-        int x0 = (int) localX;
-        int z0 = (int) localZ;
-        int x1 = x0 + 1;
-        int z1 = z0 + 1;
-
-        float fx = (float) (localX - x0);
-        float fz = (float) (localZ - z0);
-
-        float v00 = causticsGrid[x0][z0];
-        float v10 = causticsGrid[x1][z0];
-        float v01 = causticsGrid[x0][z1];
-        float v11 = causticsGrid[x1][z1];
 
         float top = v00 * (1.0f - fx) + v10 * fx;
         float btm = v01 * (1.0f - fx) + v11 * fx;
@@ -434,24 +348,6 @@ public final class FoamField {
 
         if (gx >= 0 && gx < GRID_SIZE && gz >= 0 && gz < GRID_SIZE) {
             foamGrid[gx][gz] = Math.min(1.0f, foamGrid[gx][gz] + amount);
-        }
-    }
-
-    /**
-     * Directly injects caustics intensity into the grid (e.g. for unit tests or scripted events).
-     */
-    public void injectCaustics(double worldX, double worldZ, float amount) {
-        if (!initialized) {
-            originX = (int) Math.floor(worldX) - GRID_SIZE / 2;
-            originZ = (int) Math.floor(worldZ) - GRID_SIZE / 2;
-            initialized = true;
-        }
-
-        int gx = (int) Math.floor(worldX) - originX;
-        int gz = (int) Math.floor(worldZ) - originZ;
-
-        if (gx >= 0 && gx < GRID_SIZE && gz >= 0 && gz < GRID_SIZE) {
-            causticsGrid[gx][gz] = Math.min(1.0f, causticsGrid[gx][gz] + amount);
         }
     }
 }

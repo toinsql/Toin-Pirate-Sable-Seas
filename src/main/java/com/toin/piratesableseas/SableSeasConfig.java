@@ -17,13 +17,8 @@ public class SableSeasConfig {
     public static final ModConfigSpec.IntValue foamDistance;
     public static final ModConfigSpec.IntValue farOctaves;
     public static final ModConfigSpec.BooleanValue texturedFoam;
-    public static final ModConfigSpec.BooleanValue enableCaustics;
-    public static final ModConfigSpec.DoubleValue causticsIntensity;
     public static final ModConfigSpec.BooleanValue enableWhitecaps;
     public static final ModConfigSpec.DoubleValue whitecapsDensity;
-    public static final ModConfigSpec.BooleanValue enableWavePeaks;
-    public static final ModConfigSpec.DoubleValue wavePeakIntensity;
-    public static final ModConfigSpec.BooleanValue useMinecraftRetroTextures;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -64,14 +59,6 @@ public class SableSeasConfig {
                 .comment("Whether textured foam is rendered on ocean wave crests.")
                 .define("texturedFoam", true);
 
-        enableCaustics = builder
-                .comment("Whether trailing caustics and dissolving sea lace are rendered behind passing wave crests.")
-                .define("enableCaustics", true);
-
-        causticsIntensity = builder
-                .comment("Intensity multiplier for trailing caustics. Range: 0.0 to 2.0.")
-                .defineInRange("causticsIntensity", 1.0, 0.0, 2.0);
-
         enableWhitecaps = builder
                 .comment("Whether ambient transient whitecaps are rendered across open ocean swells.")
                 .define("enableWhitecaps", true);
@@ -79,18 +66,6 @@ public class SableSeasConfig {
         whitecapsDensity = builder
                 .comment("Density / frequency multiplier for ambient whitecaps. Range: 0.0 to 2.0.")
                 .defineInRange("whitecapsDensity", 1.0, 0.0, 2.0);
-
-        enableWavePeaks = builder
-                .comment("Whether sharp apex foam is rendered on peaked wave crests.")
-                .define("enableWavePeaks", true);
-
-        wavePeakIntensity = builder
-                .comment("Intensity multiplier for sharp wave peak apex foam. Range: 0.0 to 2.0.")
-                .defineInRange("wavePeakIntensity", 1.0, 0.0, 2.0);
-
-        useMinecraftRetroTextures = builder
-                .comment("Whether to use pixelated Minecraft retro textures (_minecraft.png) instead of smooth transparent textures.")
-                .define("useMinecraftRetroTextures", false);
 
         CLIENT_SPEC = builder.build();
     }
@@ -176,28 +151,6 @@ public class SableSeasConfig {
             }
         }
 
-        public static boolean enableCaustics() {
-            if (CLIENT_SPEC == null || !CLIENT_SPEC.isLoaded()) {
-                return true;
-            }
-            try {
-                return SableSeasConfig.enableCaustics.get();
-            } catch (Throwable ignored) {
-                return true;
-            }
-        }
-
-        public static double causticsIntensity() {
-            if (CLIENT_SPEC == null || !CLIENT_SPEC.isLoaded()) {
-                return 1.0;
-            }
-            try {
-                return Math.max(0.0, Math.min(2.0, SableSeasConfig.causticsIntensity.get()));
-            } catch (Throwable ignored) {
-                return 1.0;
-            }
-        }
-
         public static boolean enableWhitecaps() {
             if (CLIENT_SPEC == null || !CLIENT_SPEC.isLoaded()) {
                 return true;
@@ -217,39 +170,6 @@ public class SableSeasConfig {
                 return Math.max(0.0, Math.min(2.0, SableSeasConfig.whitecapsDensity.get()));
             } catch (Throwable ignored) {
                 return 1.0;
-            }
-        }
-
-        public static boolean enableWavePeaks() {
-            if (CLIENT_SPEC == null || !CLIENT_SPEC.isLoaded()) {
-                return true;
-            }
-            try {
-                return SableSeasConfig.enableWavePeaks.get();
-            } catch (Throwable ignored) {
-                return true;
-            }
-        }
-
-        public static double wavePeakIntensity() {
-            if (CLIENT_SPEC == null || !CLIENT_SPEC.isLoaded()) {
-                return 1.0;
-            }
-            try {
-                return Math.max(0.0, Math.min(2.0, SableSeasConfig.wavePeakIntensity.get()));
-            } catch (Throwable ignored) {
-                return 1.0;
-            }
-        }
-
-        public static boolean useMinecraftRetroTextures() {
-            if (CLIENT_SPEC == null || !CLIENT_SPEC.isLoaded()) {
-                return false;
-            }
-            try {
-                return SableSeasConfig.useMinecraftRetroTextures.get();
-            } catch (Throwable ignored) {
-                return false;
             }
         }
 

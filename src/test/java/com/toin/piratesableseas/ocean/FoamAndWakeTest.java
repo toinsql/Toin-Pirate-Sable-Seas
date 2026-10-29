@@ -336,37 +336,4 @@ public class FoamAndWakeTest {
         }
         assertTrue(maxFoam > 0.0f, "Crest foam must be > 0 for at least some points with heightScale 3.0 (storm)");
     }
-
-    @Test
-    @DisplayName("CausticsGrid accumulates, decays slower than foam, shifts with camera, and samples bilinearly")
-    public void testCausticsGridPersistenceAndDecay() {
-        FoamField field = new FoamField();
-
-        // 1. Initial state at (0, 0)
-        field.update(0.0, 0.0, 0.05, 0);
-        field.injectFoam(0.0, 0.0, 0.90f);
-        field.injectCaustics(0.0, 0.0, 0.90f);
-
-        float initialCaustics = field.getCaustics(0.0, 0.0);
-        float initialFoam = field.getFoam(0.0, 0.0);
-        assertTrue(initialCaustics >= 0.85f, "Injected caustics must register in FoamField");
-
-        // Out of bounds check
-        assertEquals(0.0f, field.getCaustics(500.0, 500.0), 1e-6f, "Out of bounds caustics must be 0.0f");
-
-        // 2. Advance time with calm water (decay should occur)
-        GerstnerOcean.setWeatherIntensity(0.0);
-
-        for (int i = 0; i < 20; i++) { // ~1 second of simulation
-            field.update(0.0, 0.0, 0.05, i);
-        }
-
-        float decayedCaustics = field.getCaustics(0.0, 0.0);
-        float decayedFoam = field.getFoam(0.0, 0.0);
-
-        assertTrue(decayedCaustics < initialCaustics, "Caustics must decay over time");
-        assertTrue(decayedCaustics > 0.0f, "Caustics must persist naturally");
-        assertTrue(decayedCaustics > decayedFoam,
-                "Caustics must decay slower (linger longer) than foam: caustics=" + decayedCaustics + ", foam=" + decayedFoam);
-    }
 }

@@ -173,18 +173,9 @@ public final class WaveCommands {
                     .then(Commands.argument("value", DoubleArgumentType.doubleArg(0.0))
                             .executes(ctx -> setFoam(ctx.getSource(), key, DoubleArgumentType.getDouble(ctx, "value")))));
         }
-        foam.then(Commands.literal("caustics")
-                .then(Commands.argument("enabled", BoolArgumentType.bool())
-                        .executes(ctx -> setFoamCaustics(ctx.getSource(), BoolArgumentType.getBool(ctx, "enabled")))));
         foam.then(Commands.literal("whitecaps")
                 .then(Commands.argument("enabled", BoolArgumentType.bool())
                         .executes(ctx -> setFoamWhitecaps(ctx.getSource(), BoolArgumentType.getBool(ctx, "enabled")))));
-        foam.then(Commands.literal("peaks")
-                .then(Commands.argument("enabled", BoolArgumentType.bool())
-                        .executes(ctx -> setFoamPeaks(ctx.getSource(), BoolArgumentType.getBool(ctx, "enabled")))));
-        foam.then(Commands.literal("retro")
-                .then(Commands.argument("enabled", BoolArgumentType.bool())
-                        .executes(ctx -> setFoamRetro(ctx.getSource(), BoolArgumentType.getBool(ctx, "enabled")))));
         root.then(foam);
 
         // /sableseas lake <maxreduction|status|clear>
@@ -268,21 +259,8 @@ public final class WaveCommands {
                 " §7Wave drift: §f%.2fx  §7Foam mixing: §f%.2fx  §7Wave stretch: §f%.2fx  §7Storm threshold: §f%.2fx",
                 f.drift(), f.mixing(), f.stretch(), StormFoamMath.getTriggerThreshold())), false);
         src.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
-                " §7Caustics: §f%s  §7Whitecaps: §f%s  §7Peaks: §f%s  §7Retro textures: §f%s",
-                SableSeasConfig.Resolved.enableCaustics() ? "ON" : "OFF",
-                SableSeasConfig.Resolved.enableWhitecaps() ? "ON" : "OFF",
-                SableSeasConfig.Resolved.enableWavePeaks() ? "ON" : "OFF",
-                SableSeasConfig.Resolved.useMinecraftRetroTextures() ? "ON" : "OFF")), false);
-        return 1;
-    }
-
-    private static int setFoamCaustics(CommandSourceStack src, boolean enabled) {
-        SableSeasConfig.enableCaustics.set(enabled);
-        try {
-            SableSeasConfig.CLIENT_SPEC.save();
-        } catch (Throwable ignored) {}
-        src.sendSuccess(() -> Component.literal(
-                "§a[SableSeas] Trailing ocean caustics " + (enabled ? "enabled" : "disabled") + "."), true);
+                " §7Ambient whitecaps: §f%s",
+                SableSeasConfig.Resolved.enableWhitecaps() ? "ON" : "OFF")), false);
         return 1;
     }
 
@@ -293,26 +271,6 @@ public final class WaveCommands {
         } catch (Throwable ignored) {}
         src.sendSuccess(() -> Component.literal(
                 "§a[SableSeas] Ambient whitecaps " + (enabled ? "enabled" : "disabled") + "."), true);
-        return 1;
-    }
-
-    private static int setFoamPeaks(CommandSourceStack src, boolean enabled) {
-        SableSeasConfig.enableWavePeaks.set(enabled);
-        try {
-            SableSeasConfig.CLIENT_SPEC.save();
-        } catch (Throwable ignored) {}
-        src.sendSuccess(() -> Component.literal(
-                "§a[SableSeas] Sharp wave peak foam " + (enabled ? "enabled" : "disabled") + "."), true);
-        return 1;
-    }
-
-    private static int setFoamRetro(CommandSourceStack src, boolean enabled) {
-        SableSeasConfig.useMinecraftRetroTextures.set(enabled);
-        try {
-            SableSeasConfig.CLIENT_SPEC.save();
-        } catch (Throwable ignored) {}
-        src.sendSuccess(() -> Component.literal(
-                "§a[SableSeas] Minecraft retro foam textures " + (enabled ? "enabled" : "disabled") + "."), true);
         return 1;
     }
 
@@ -644,18 +602,9 @@ public final class WaveCommands {
                         .executes(ctx -> setQuality(ctx.getSource(), StringArgumentType.getString(ctx, "preset")))));
 
         LiteralArgumentBuilder<CommandSourceStack> clientFoam = Commands.literal("foam");
-        clientFoam.then(Commands.literal("caustics")
-                .then(Commands.argument("enabled", BoolArgumentType.bool())
-                        .executes(ctx -> setFoamCaustics(ctx.getSource(), BoolArgumentType.getBool(ctx, "enabled")))));
         clientFoam.then(Commands.literal("whitecaps")
                 .then(Commands.argument("enabled", BoolArgumentType.bool())
                         .executes(ctx -> setFoamWhitecaps(ctx.getSource(), BoolArgumentType.getBool(ctx, "enabled")))));
-        clientFoam.then(Commands.literal("peaks")
-                .then(Commands.argument("enabled", BoolArgumentType.bool())
-                        .executes(ctx -> setFoamPeaks(ctx.getSource(), BoolArgumentType.getBool(ctx, "enabled")))));
-        clientFoam.then(Commands.literal("retro")
-                .then(Commands.argument("enabled", BoolArgumentType.bool())
-                        .executes(ctx -> setFoamRetro(ctx.getSource(), BoolArgumentType.getBool(ctx, "enabled")))));
         root.then(clientFoam);
 
         event.getDispatcher().register(root);

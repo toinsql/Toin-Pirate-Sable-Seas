@@ -16,7 +16,7 @@ Currents synchronize across clients and gently drift vanilla boats, swimming ent
 - M13 (M13.1-M13.4) Wave transparency, back-to-front rendering & Fresnel opacity: OceanRenderer.java, OceanWaterRenderType.java, OceanMeshMath.java
 - M4 (M4.1-M4.3) Boat tilt holding, airborne persistence & touchdown blend: BoatTiltMath.java, BoatWaveMixin.java, BoatRenderMixin.java, BoatRiderRenderMixin.java
 - M5 (M5.1-M5.6) Deterministic ocean currents, networking sync, boat/entity drift, foam advection & Sable ship idle drift: OceanCurrents.java, CurrentConfigSyncPayload.java, BoatWaveMixin.java, PlayerWaveMixin.java, SableSubLevelHandler.java, FoamField.java
-- M14 (M14.1-M14.5) Multi-layered ocean foam rendering (trailing caustics, ambient whitecaps, sharp wave peaks, zero-allocation buffers, configs & QA notes): OceanFoamRenderType.java, OceanFoamMath.java, FoamField.java, OceanRenderer.java, SableSeasConfig.java, WaveCommands.java, M14_manual_qa.md
+- M14 (M14.1-M14.5) Refined ambient ocean whitecaps with concentrated core & satellite flecks, zero-allocation buffers, configs & QA notes: OceanFoamRenderType.java, OceanFoamMath.java, OceanRenderer.java, SableSeasConfig.java, WaveCommands.java, M14_manual_qa.md
 
 ## Known problems
 none

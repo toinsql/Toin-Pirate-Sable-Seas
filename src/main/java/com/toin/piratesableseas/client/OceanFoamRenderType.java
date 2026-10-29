@@ -2,7 +2,6 @@ package com.toin.piratesableseas.client;
 
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import com.toin.piratesableseas.SableSeasConfig;
 import com.toin.piratesableseas.ocean.FoamSettings;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
 import com.toin.piratesableseas.ocean.OceanConfig;
@@ -23,18 +22,6 @@ public final class OceanFoamRenderType extends RenderType {
 
     public static final ResourceLocation FOAM_TEXTURE =
             ResourceLocation.fromNamespaceAndPath("sableseas", "textures/ocean/foam.png");
-    public static final ResourceLocation CAUSTICS_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath("sableseas", "textures/ocean/water_caustics_transparent.png");
-    public static final ResourceLocation WHITECAPS_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath("sableseas", "textures/ocean/whitecaps_transparent.png");
-    public static final ResourceLocation WAVE_PEAK_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath("sableseas", "textures/ocean/wave_peak_white_transparent.png");
-    public static final ResourceLocation CAUSTICS_MINECRAFT_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath("sableseas", "textures/ocean/water_caustics_minecraft.png");
-    public static final ResourceLocation WHITECAPS_MINECRAFT_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath("sableseas", "textures/ocean/whitecaps_minecraft.png");
-    public static final ResourceLocation WAVE_PEAK_MINECRAFT_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath("sableseas", "textures/ocean/wave_peak_white_minecraft.png");
 
     private static ShaderInstance foamShader;
 
@@ -56,42 +43,6 @@ public final class OceanFoamRenderType extends RenderType {
                     .setWriteMaskState(COLOR_WRITE)
                     .createCompositeState(false));
 
-    private static final RenderType CAUSTICS = RenderType.create(
-            "sableseas_ocean_caustics",
-            DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP,
-            VertexFormat.Mode.QUADS,
-            262144,
-            false,
-            false,
-            RenderType.CompositeState.builder()
-                    .setShaderState(new ShaderStateShard(() -> foamShader != null ? foamShader : GameRenderer.getRendertypeTranslucentShader()))
-                    .setTextureState(new TextureStateShard(CAUSTICS_TEXTURE, true, false))
-                    .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
-                    .setLightmapState(LIGHTMAP)
-                    .setDepthTestState(LEQUAL_DEPTH_TEST)
-                    .setCullState(CULL)
-                    .setLayeringState(POLYGON_OFFSET_LAYERING)
-                    .setWriteMaskState(COLOR_WRITE)
-                    .createCompositeState(false));
-
-    private static final RenderType CAUSTICS_RETRO = RenderType.create(
-            "sableseas_ocean_caustics_retro",
-            DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP,
-            VertexFormat.Mode.QUADS,
-            262144,
-            false,
-            false,
-            RenderType.CompositeState.builder()
-                    .setShaderState(new ShaderStateShard(() -> foamShader != null ? foamShader : GameRenderer.getRendertypeTranslucentShader()))
-                    .setTextureState(new TextureStateShard(CAUSTICS_MINECRAFT_TEXTURE, true, false))
-                    .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
-                    .setLightmapState(LIGHTMAP)
-                    .setDepthTestState(LEQUAL_DEPTH_TEST)
-                    .setCullState(CULL)
-                    .setLayeringState(POLYGON_OFFSET_LAYERING)
-                    .setWriteMaskState(COLOR_WRITE)
-                    .createCompositeState(false));
-
     private static final RenderType WHITECAPS = RenderType.create(
             "sableseas_ocean_whitecaps",
             DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP,
@@ -101,61 +52,7 @@ public final class OceanFoamRenderType extends RenderType {
             false,
             RenderType.CompositeState.builder()
                     .setShaderState(new ShaderStateShard(() -> foamShader != null ? foamShader : GameRenderer.getRendertypeTranslucentShader()))
-                    .setTextureState(new TextureStateShard(WHITECAPS_TEXTURE, true, false))
-                    .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
-                    .setLightmapState(LIGHTMAP)
-                    .setDepthTestState(LEQUAL_DEPTH_TEST)
-                    .setCullState(CULL)
-                    .setLayeringState(POLYGON_OFFSET_LAYERING)
-                    .setWriteMaskState(COLOR_WRITE)
-                    .createCompositeState(false));
-
-    private static final RenderType WHITECAPS_RETRO = RenderType.create(
-            "sableseas_ocean_whitecaps_retro",
-            DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP,
-            VertexFormat.Mode.QUADS,
-            262144,
-            false,
-            false,
-            RenderType.CompositeState.builder()
-                    .setShaderState(new ShaderStateShard(() -> foamShader != null ? foamShader : GameRenderer.getRendertypeTranslucentShader()))
-                    .setTextureState(new TextureStateShard(WHITECAPS_MINECRAFT_TEXTURE, true, false))
-                    .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
-                    .setLightmapState(LIGHTMAP)
-                    .setDepthTestState(LEQUAL_DEPTH_TEST)
-                    .setCullState(CULL)
-                    .setLayeringState(POLYGON_OFFSET_LAYERING)
-                    .setWriteMaskState(COLOR_WRITE)
-                    .createCompositeState(false));
-
-    private static final RenderType WAVE_PEAK = RenderType.create(
-            "sableseas_ocean_wave_peak",
-            DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP,
-            VertexFormat.Mode.QUADS,
-            262144,
-            false,
-            false,
-            RenderType.CompositeState.builder()
-                    .setShaderState(new ShaderStateShard(() -> foamShader != null ? foamShader : GameRenderer.getRendertypeTranslucentShader()))
-                    .setTextureState(new TextureStateShard(WAVE_PEAK_TEXTURE, true, false))
-                    .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
-                    .setLightmapState(LIGHTMAP)
-                    .setDepthTestState(LEQUAL_DEPTH_TEST)
-                    .setCullState(CULL)
-                    .setLayeringState(POLYGON_OFFSET_LAYERING)
-                    .setWriteMaskState(COLOR_WRITE)
-                    .createCompositeState(false));
-
-    private static final RenderType WAVE_PEAK_RETRO = RenderType.create(
-            "sableseas_ocean_wave_peak_retro",
-            DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP,
-            VertexFormat.Mode.QUADS,
-            262144,
-            false,
-            false,
-            RenderType.CompositeState.builder()
-                    .setShaderState(new ShaderStateShard(() -> foamShader != null ? foamShader : GameRenderer.getRendertypeTranslucentShader()))
-                    .setTextureState(new TextureStateShard(WAVE_PEAK_MINECRAFT_TEXTURE, true, false))
+                    .setTextureState(new TextureStateShard(FOAM_TEXTURE, true, false))
                     .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
                     .setLightmapState(LIGHTMAP)
                     .setDepthTestState(LEQUAL_DEPTH_TEST)
@@ -173,16 +70,8 @@ public final class OceanFoamRenderType extends RenderType {
         return FOAM;
     }
 
-    public static RenderType getCaustics() {
-        return SableSeasConfig.Resolved.useMinecraftRetroTextures() ? CAUSTICS_RETRO : CAUSTICS;
-    }
-
     public static RenderType getWhitecaps() {
-        return SableSeasConfig.Resolved.useMinecraftRetroTextures() ? WHITECAPS_RETRO : WHITECAPS;
-    }
-
-    public static RenderType getWavePeak() {
-        return SableSeasConfig.Resolved.useMinecraftRetroTextures() ? WAVE_PEAK_RETRO : WAVE_PEAK;
+        return WHITECAPS;
     }
 
     public static boolean isReady() {

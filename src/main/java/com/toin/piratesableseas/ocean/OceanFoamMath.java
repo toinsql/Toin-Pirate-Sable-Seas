@@ -1,8 +1,10 @@
 package com.toin.piratesableseas.ocean;
 
 /**
- * Pure static mathematical helper for ocean surface foam, whitecaps, caustics, and peak highlights.
+ * Pure static mathematical helper for ocean surface whitecaps.
  * <p>
+ * Evaluates transient, concentrated whitecap clusters featuring a dense compact core
+ * flanked by smaller satellite flecks at randomized ocean locations.
  * Zero Minecraft or NeoForge dependencies: evaluates identically across client rendering,
  * server physics, and pure JUnit 5 unit tests.
  */
@@ -17,18 +19,24 @@ public final class OceanFoamMath {
     /** Pre-computed default wind unit vector Z component. */
     public static final double DEFAULT_WIND_DIR_Z = Math.sin(Math.toRadians(DEFAULT_WIND_ANGLE));
 
-    /** Whitecap pulse period in seconds. */
-    public static final double WHITECAP_PERIOD = 4.0;
+    /** Grid cell size in meters for stochastic whitecap distribution. */
+    public static final double CELL_SIZE = 16.0;
 
-    /** Transient whitecap active pulse duration in seconds (~2.5 to 3.8 seconds). */
-    public static final double WHITECAP_PULSE_DURATION = 3.2;
+    /** Periodic time cycle in seconds per cell. */
+    public static final double CYCLE_PERIOD = 14.0;
+
+    /** Active whitecap lifespan in seconds (~3.2 seconds). */
+    public static final double ACTIVE_DURATION = 3.2;
+
+    /** Radius of the central concentrated whitecap core in meters. */
+    public static final double CORE_RADIUS = 1.1;
 
     private OceanFoamMath() {
         // Pure static utility
     }
 
     /**
-     * Evaluates ambient transient whitecaps using continuous procedural noise with temporal drift.
+     * Evaluates transient whitecap clusters at world coordinates.
      *
      * @param wx                world X coordinate
      * @param wz                world Z coordinate
@@ -59,7 +67,7 @@ public final class OceanFoamMath {
     }
 
     /**
-     * Evaluates ambient transient whitecaps with explicit wind direction.
+     * Evaluates transient whitecap clusters with explicit wind direction.
      */
     public static float sampleAmbientWhitecap(
             double wx,
@@ -75,103 +83,119 @@ public final class OceanFoamMath {
             return 0.0f;
         }
 
-        // 1. Offset coordinates with wind direction and temporal drift
-        double drift = timeSec * 0.5;
-        double nx = (wx + windDirX * drift) * 0.08;
-        double nz = (wz + windDirZ * drift) * 0.08;
+        int baseCellX = (int) Math.floor(wx / CELL_SIZE);
+        int baseCellZ = (int) Math.floor(wz / CELL_SIZE);
 
-        // 2. Continuous 2-frequency procedural noise in [0.0, 1.0]
-        double n1 = (OceanNoise.noise2D(nx, nz) + 1.0) * 0.5;
-        double n2 = (OceanNoise.noise2D(nx * 2.15 + 1.37, nz * 2.15 + 2.81) + 1.0) * 0.5;
-        double noiseVal = 0.65 * n1 + 0.35 * n2;
+        float maxIntensity = 0.0f;
 
-        // 3. Smooth transient whitecap pulse lasting ~3.2 seconds over periodic time
-        double localTime = (timeSec + (wx * 0.04 + wz * 0.03)) % WHITECAP_PERIOD;
-        if (localTime < 0.0) {
-            localTime += WHITECAP_PERIOD;
+        // Check 3x3 neighborhood around current position so clusters near cell edges are continuous
+        for (int dx = -1; dx <= 1; dx++) {
+            int cx = baseCellX + dx;
+            for (int dz = -1; dz <= 1; dz++) {
+                int cz = baseCellZ + dz;
+
+                long h = hashCell(cx, cz);
+
+                // Temporal phase offset for this cell
+                double phase = ((h & 0xFFFF) / 65535.0) * CYCLE_PERIOD;
+                double t = (timeSec + phase) % CYCLE_PERIOD;
+                if (t < 0.0) {
+                    t += CYCLE_PERIOD;
+                }
+                if (t >= ACTIVE_DURATION) {
+                    continue; // Currently dormant
+                }
+
+                // Smooth bell curve lifecycle over ACTIVE_DURATION
+                double progress = t / ACTIVE_DURATION;
+                double life = Math.sin(progress * Math.PI);
+                life = life * life; // smooth attack and decay
+
+                // Center position inside cell (with padding so it doesn't bunch at the border)
+                double cellOffsetX = (((h >>> 16) & 0xFF) / 255.0) * (CELL_SIZE - 6.0) + 3.0;
+                double cellOffsetZ = (((h >>> 24) & 0xFF) / 255.0) * (CELL_SIZE - 6.0) + 3.0;
+
+                // Drift with wind over time
+                double drift = t * (0.25 + 0.02 * windSpeed);
+                double clusterX = cx * CELL_SIZE + cellOffsetX + windDirX * drift;
+                double clusterZ = cz * CELL_SIZE + cellOffsetZ + windDirZ * drift;
+
+                double relX = wx - clusterX;
+                double relZ = wz - clusterZ;
+                double distSq = relX * relX + relZ * relZ;
+
+                // Bounding distance check: beyond 4 meters from cluster center, contribution is 0
+                if (distSq > 16.0) {
+                    continue;
+                }
+
+                double dist = Math.sqrt(distSq);
+
+                // 1. Central concentrated core ("so so small and concentrated")
+                float core = 0.0f;
+                if (dist < CORE_RADIUS) {
+                    float u = (float) (dist / CORE_RADIUS);
+                    float falloff = 1.0f - u * u;
+                    core = falloff * falloff; // concentrated quadratic falloff
+                }
+
+                // 2. Smaller satellite flecks on the side ("with smaller ones out of the concentration on the side")
+                double satAngle = (((h >>> 32) & 0xFF) / 255.0) * 2.0 * Math.PI;
+                double satSpread = 1.3 + (((h >>> 40) & 0xFF) / 255.0) * 0.7; // 1.3m to 2.0m from center
+
+                float satellites = 0.0f;
+
+                // Satellite 1: forward-side
+                double s1X = Math.cos(satAngle) * satSpread;
+                double s1Z = Math.sin(satAngle) * satSpread;
+                satellites = Math.max(satellites, sampleFleck(relX - s1X, relZ - s1Z, 0.40, 0.75f));
+
+                // Satellite 2: opposite side
+                double s2X = Math.cos(satAngle + 2.1) * (satSpread * 1.1);
+                double s2Z = Math.sin(satAngle + 2.1) * (satSpread * 1.1);
+                satellites = Math.max(satellites, sampleFleck(relX - s2X, relZ - s2Z, 0.32, 0.65f));
+
+                // Satellite 3: lateral trailing fleck
+                double s3X = Math.cos(satAngle - 1.9) * (satSpread * 0.85);
+                double s3Z = Math.sin(satAngle - 1.9) * (satSpread * 0.85);
+                satellites = Math.max(satellites, sampleFleck(relX - s3X, relZ - s3Z, 0.28, 0.60f));
+
+                float clusterSpatial = Math.max(core, satellites);
+                float clusterTotal = clusterSpatial * (float) life;
+
+                if (clusterTotal > maxIntensity) {
+                    maxIntensity = clusterTotal;
+                }
+            }
         }
 
-        double pulse = 0.0;
-        if (localTime < WHITECAP_PULSE_DURATION) {
-            double progress = localTime / WHITECAP_PULSE_DURATION; // 0.0 to 1.0
-            double bell = Math.sin(progress * Math.PI);
-            pulse = smoothstep(0.0, 1.0, bell);
+        if (maxIntensity <= 0.0f) {
+            return 0.0f;
         }
 
-        // 4. Scaling with wind speed, density multiplier, and wave factor
-        double windScale = Math.clamp(windSpeed / 15.0, 0.0, 1.5);
+        double windScale = Math.clamp(windSpeed / 12.0, 0.0, 1.5);
         double densityScale = Math.max(0.0, (double) densityMultiplier);
         double waveScale = Math.clamp(waveFactor, 0.0, 1.0);
 
-        double result = noiseVal * pulse * windScale * densityScale * waveScale;
+        double result = maxIntensity * windScale * densityScale * waveScale;
         return (float) Math.clamp(result, 0.0, 1.0);
     }
 
-    /**
-     * Computes trailing water caustics factor in wave troughs / depressions behind passing wave crests.
-     *
-     * @param waveHeightRel       relative wave height elevation (elevation above sea level)
-     * @param previousCrestEnergy accumulated energy/height of the preceding crest
-     * @param waveFactor          wave damping factor in [0.0, 1.0]
-     * @return caustic factor in [0.0f, 1.0f]
-     */
-    public static float computeTrailingCausticFactor(
-            double waveHeightRel,
-            double previousCrestEnergy,
-            double waveFactor
-    ) {
-        if (waveFactor <= 0.0 || waveHeightRel >= -0.1 || previousCrestEnergy <= 0.05) {
+    private static float sampleFleck(double dx, double dz, double radius, float peakAlpha) {
+        double dSq = dx * dx + dz * dz;
+        if (dSq >= radius * radius) {
             return 0.0f;
         }
-
-        // Activates in depressions (waveHeightRel < -0.1) and ramps smoothly as depth increases
-        double depth = -0.1 - waveHeightRel;
-        double depthFactor = smoothstep(0.0, 0.7, depth);
-
-        // Scales with residual energy of the passing crest
-        double energyFactor = smoothstep(0.05, 0.4, previousCrestEnergy);
-
-        double waveScale = Math.clamp(waveFactor, 0.0, 1.0);
-        double caustic = depthFactor * energyFactor * waveScale;
-
-        return (float) Math.clamp(caustic, 0.0, 1.0);
+        float u = (float) (Math.sqrt(dSq) / radius);
+        float falloff = 1.0f - u * u;
+        return falloff * falloff * peakAlpha;
     }
 
-    /**
-     * Computes high-apex wave peak foam highlight factor strictly at the highest crest apex.
-     *
-     * @param waveHeightRel relative wave elevation
-     * @param maxAmplitude  maximum expected Gerstner amplitude
-     * @param sharpness     crest peaking / trochoidal sharpness
-     * @param waveFactor    wave damping factor in [0.0, 1.0]
-     * @return peak foam factor in [0.0f, 1.0f]
-     */
-    public static float computePeakFoamFactor(
-            double waveHeightRel,
-            double maxAmplitude,
-            double sharpness,
-            double waveFactor
-    ) {
-        if (waveFactor <= 0.0 || maxAmplitude <= 0.0) {
-            return 0.0f;
-        }
-
-        // Activates strictly at the highest 12-15% apex (waveHeightRel > maxAmplitude * 0.85)
-        double threshold = maxAmplitude * 0.85;
-        if (waveHeightRel <= threshold) {
-            return 0.0f;
-        }
-
-        // Smoothstep transition to prevent harsh clipping
-        double crestProgress = (waveHeightRel - threshold) / (maxAmplitude - threshold);
-        double basePeak = smoothstep(0.0, 1.0, crestProgress);
-
-        // Boosted when sharpness > 0.6
-        double sharpnessBoost = 1.0 + (sharpness > 0.6 ? (sharpness - 0.6) * 0.5 : 0.0);
-        double waveScale = Math.clamp(waveFactor, 0.0, 1.0);
-
-        double peakFoam = basePeak * sharpnessBoost * waveScale;
-        return (float) Math.clamp(peakFoam, 0.0, 1.0);
+    private static long hashCell(int cx, int cz) {
+        long h = (long) cx * 73856093L ^ (long) cz * 19349663L;
+        h = (h ^ (h >>> 16)) * 0x45d9f3bL;
+        h = (h ^ (h >>> 16)) * 0x45d9f3bL;
+        return h ^ (h >>> 16);
     }
 
     /**
