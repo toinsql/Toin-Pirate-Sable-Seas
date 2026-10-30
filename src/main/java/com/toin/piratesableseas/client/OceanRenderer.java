@@ -361,6 +361,9 @@ public class OceanRenderer {
         float foamDensity = (float) FoamSettings.get().density();
         double windSpeed = cfg.windSpeed();
         float whitecapsDensity = (float) (foamDensity * SableSeasConfig.Resolved.whitecapsDensity());
+        float whitecapsQuantity = (float) SableSeasConfig.Resolved.whitecapsQuantity();
+        float whitecapsConcentration = (float) SableSeasConfig.Resolved.whitecapsConcentration();
+        float whitecapsSeparation = (float) SableSeasConfig.Resolved.whitecapsSeparation();
 
         RenderType waterType = IrisCompat.isShaderPackActive(gameTime) ? RenderType.translucent() : OceanWaterRenderType.get();
         VertexConsumer consumer = bufferSource.getBuffer(waterType);
@@ -442,7 +445,7 @@ public class OceanRenderer {
                         stormFoam2[idx] = StormFoamMath.computeStormFoamIntensity(vertY2[idx] - baseWaterLevel, heightMultiplier, sharpness, GerstnerOcean.getConfig().windSpeed(), timeSec, wx, wz, stormThreshold) * factor;
                     }
 
-                    whitecapVal2[idx] = (whitecapsConsumer != null) ? OceanFoamMath.sampleAmbientWhitecap(wx, wz, (float) timeSec, windSpeed, factor, whitecapsDensity) : 0.0f;
+                    whitecapVal2[idx] = (whitecapsConsumer != null) ? OceanFoamMath.sampleAmbientWhitecap(wx, wz, (float) timeSec, windSpeed, factor, whitecapsDensity, whitecapsQuantity, whitecapsConcentration, whitecapsSeparation) : 0.0f;
 
                     vertLight2[idx] = sampleWaterLight(level, wx, wz, vertY2[idx], (int) seaLevel);
                     vertA2[idx] = OceanMeshMath.computeFresnelAlpha(wx, wz, vertY2[idx], camX, camY, camZ);
@@ -517,7 +520,7 @@ public class OceanRenderer {
                         stormFoam1[idx] = StormFoamMath.computeStormFoamIntensity(vertY1[idx] - baseWaterLevel, heightMultiplier, sharpness, GerstnerOcean.getConfig().windSpeed(), timeSec, wx, wz, stormThreshold) * factor;
                     }
 
-                    whitecapVal1[idx] = (whitecapsConsumer != null) ? OceanFoamMath.sampleAmbientWhitecap(wx, wz, (float) timeSec, windSpeed, factor, whitecapsDensity) : 0.0f;
+                    whitecapVal1[idx] = (whitecapsConsumer != null) ? OceanFoamMath.sampleAmbientWhitecap(wx, wz, (float) timeSec, windSpeed, factor, whitecapsDensity, whitecapsQuantity, whitecapsConcentration, whitecapsSeparation) : 0.0f;
 
                     vertLight1[idx] = sampleWaterLight(level, wx, wz, vertY1[idx], (int) seaLevel);
                     vertA1[idx] = OceanMeshMath.computeFresnelAlpha(wx, wz, vertY1[idx], camX, camY, camZ);
@@ -731,7 +734,7 @@ public class OceanRenderer {
                     stormFoam0[idx] = StormFoamMath.computeStormFoamIntensity(vertY0[idx] - baseWaterLevel, heightMultiplier, sharpness, GerstnerOcean.getConfig().windSpeed(), timeSec, wx, wz, stormThreshold) * factor;
                 }
 
-                whitecapVal0[idx] = (whitecapsConsumer != null) ? OceanFoamMath.sampleAmbientWhitecap(wx, wz, (float) timeSec, windSpeed, factor, whitecapsDensity) : 0.0f;
+                whitecapVal0[idx] = (whitecapsConsumer != null) ? OceanFoamMath.sampleAmbientWhitecap(wx, wz, (float) timeSec, windSpeed, factor, whitecapsDensity, whitecapsQuantity, whitecapsConcentration, whitecapsSeparation) : 0.0f;
 
                 vertLight0[idx] = sampleWaterLight(level, wx, wz, vertY0[idx], (int) seaLevel);
 

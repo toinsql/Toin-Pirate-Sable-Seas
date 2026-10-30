@@ -19,6 +19,9 @@ public class SableSeasConfig {
     public static final ModConfigSpec.BooleanValue texturedFoam;
     public static final ModConfigSpec.BooleanValue enableWhitecaps;
     public static final ModConfigSpec.DoubleValue whitecapsDensity;
+    public static final ModConfigSpec.DoubleValue whitecapsQuantity;
+    public static final ModConfigSpec.DoubleValue whitecapsConcentration;
+    public static final ModConfigSpec.DoubleValue whitecapsSeparation;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -66,6 +69,18 @@ public class SableSeasConfig {
         whitecapsDensity = builder
                 .comment("Density / frequency multiplier for ambient whitecaps. Range: 0.0 to 2.0.")
                 .defineInRange("whitecapsDensity", 1.0, 0.0, 2.0);
+
+        whitecapsQuantity = builder
+                .comment("Quantity / frequency multiplier for ambient whitecaps. Range: 0.0 to 3.0.")
+                .defineInRange("whitecapsQuantity", 1.0, 0.0, 3.0);
+
+        whitecapsConcentration = builder
+                .comment("Concentration / compactness multiplier for ambient whitecaps core. Range: 0.1 to 3.0.")
+                .defineInRange("whitecapsConcentration", 1.0, 0.1, 3.0);
+
+        whitecapsSeparation = builder
+                .comment("Separation / spacing multiplier for ambient whitecaps. Range: 0.2 to 3.0.")
+                .defineInRange("whitecapsSeparation", 1.0, 0.2, 3.0);
 
         CLIENT_SPEC = builder.build();
     }
@@ -168,6 +183,39 @@ public class SableSeasConfig {
             }
             try {
                 return Math.max(0.0, Math.min(2.0, SableSeasConfig.whitecapsDensity.get()));
+            } catch (Throwable ignored) {
+                return 1.0;
+            }
+        }
+
+        public static double whitecapsQuantity() {
+            if (CLIENT_SPEC == null || !CLIENT_SPEC.isLoaded()) {
+                return 1.0;
+            }
+            try {
+                return Math.max(0.0, Math.min(3.0, SableSeasConfig.whitecapsQuantity.get()));
+            } catch (Throwable ignored) {
+                return 1.0;
+            }
+        }
+
+        public static double whitecapsConcentration() {
+            if (CLIENT_SPEC == null || !CLIENT_SPEC.isLoaded()) {
+                return 1.0;
+            }
+            try {
+                return Math.max(0.1, Math.min(3.0, SableSeasConfig.whitecapsConcentration.get()));
+            } catch (Throwable ignored) {
+                return 1.0;
+            }
+        }
+
+        public static double whitecapsSeparation() {
+            if (CLIENT_SPEC == null || !CLIENT_SPEC.isLoaded()) {
+                return 1.0;
+            }
+            try {
+                return Math.max(0.2, Math.min(3.0, SableSeasConfig.whitecapsSeparation.get()));
             } catch (Throwable ignored) {
                 return 1.0;
             }

@@ -36,16 +36,19 @@ This document outlines the in-game manual quality assurance protocol for verifyi
 | Command | Arguments | Description |
 | :--- | :--- | :--- |
 | `/sableseas foam status` | None | Displays active foam multipliers, thresholds, and whitecaps settings. |
-| `/sableseas foam whitecaps` | None | Displays current ambient whitecaps state and density multiplier. |
+| `/sableseas foam whitecaps` | None | Displays current ambient whitecaps state (density, quantity, concentration, separation). |
 | `/sableseas foam whitecaps <true\|false>` | `true` or `false` | Enables/disables ambient concentrated whitecaps on swells. |
-| `/sableseas foam whitecaps density <0.0..2.0>` | `value` | Sets the ambient whitecaps density multiplier (range 0.00 to 2.00). |
-| `/sableseas foam reset` | None | Resets all foam physics and procedural settings to mod defaults. |
+| `/sableseas foam whitecaps density <0.0..2.0>` | `value` | Sets the ambient whitecaps density / opacity multiplier. |
+| `/sableseas foam whitecaps quantity <0.0..3.0>` | `value` | Sets the ambient whitecaps occurrence quantity / frequency multiplier. |
+| `/sableseas foam whitecaps concentration <0.1..3.0>` | `value` | Sets the whitecap core compactness / sharpness multiplier. |
+| `/sableseas foam whitecaps separation <0.2..3.0>` | `value` | Sets the separation / spacing multiplier for clusters and side flecks. |
+| `/sableseas foam reset` | None | Resets all foam physics and whitecaps settings to mod defaults. |
 
 ---
 
 ## Configuration File Settings (`sableseas-client.toml`)
 
-The client configuration file exposes granular controls for whitecaps activation and intensity:
+The client configuration file exposes granular controls for whitecaps activation and dynamics:
 
 ```toml
 # Whether ambient transient whitecaps are rendered across open ocean swells.
@@ -53,4 +56,13 @@ enableWhitecaps = true
 
 # Density / frequency multiplier for ambient whitecaps. Range: 0.0 to 2.0.
 whitecapsDensity = 1.0
+
+# Quantity / frequency multiplier for ambient whitecaps. Range: 0.0 to 3.0.
+whitecapsQuantity = 1.0
+
+# Concentration / compactness multiplier for ambient whitecaps core. Range: 0.1 to 3.0.
+whitecapsConcentration = 1.0
+
+# Separation / spacing multiplier for ambient whitecaps. Range: 0.2 to 3.0.
+whitecapsSeparation = 1.0
 ```

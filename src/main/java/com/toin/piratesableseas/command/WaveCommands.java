@@ -156,6 +156,14 @@ public final class WaveCommands {
                 .executes(ctx -> {
                     broadcastFoam(FoamSettings.DEFAULT);
                     StormFoamMath.resetTriggerThreshold();
+                    SableSeasConfig.whitecapsDensity.set(1.0);
+                    SableSeasConfig.whitecapsQuantity.set(1.0);
+                    SableSeasConfig.whitecapsConcentration.set(1.0);
+                    SableSeasConfig.whitecapsSeparation.set(1.0);
+                    SableSeasConfig.enableWhitecaps.set(true);
+                    try {
+                        SableSeasConfig.CLIENT_SPEC.save();
+                    } catch (Throwable ignored) {}
                     ctx.getSource().sendSuccess(() -> Component.literal("§a[SableSeas] Ocean foam settings reset to default."), true);
                     return 1;
                 }));
@@ -173,29 +181,26 @@ public final class WaveCommands {
                     .then(Commands.argument("value", DoubleArgumentType.doubleArg(0.0))
                             .executes(ctx -> setFoam(ctx.getSource(), key, DoubleArgumentType.getDouble(ctx, "value")))));
         }
-        LiteralArgumentBuilder<CommandSourceStack> whitecaps = Commands.literal("whitecaps")
-                .executes(ctx -> showWhitecaps(ctx.getSource()))
-                .then(Commands.literal("density")
-                        .executes(ctx -> showWhitecapsDensity(ctx.getSource()))
-                        .then(Commands.argument("value", DoubleArgumentType.doubleArg(0.0, 2.0))
-                                .executes(ctx -> setWhitecapsDensity(ctx.getSource(), DoubleArgumentType.getDouble(ctx, "value")))))
-                .then(Commands.argument("enabled", BoolArgumentType.bool())
-                        .executes(ctx -> setFoamWhitecaps(ctx.getSource(), BoolArgumentType.getBool(ctx, "enabled"))));
-        foam.then(whitecaps);
+        foam.then(buildWhitecapsCommand());
 
         foam.then(Commands.literal("whitecapsdensity")
                 .executes(ctx -> showWhitecapsDensity(ctx.getSource()))
                 .then(Commands.argument("value", DoubleArgumentType.doubleArg(0.0, 2.0))
                         .executes(ctx -> setWhitecapsDensity(ctx.getSource(), DoubleArgumentType.getDouble(ctx, "value")))));
+        foam.then(Commands.literal("whitecapsquantity")
+                .executes(ctx -> showWhitecapsQuantity(ctx.getSource()))
+                .then(Commands.argument("value", DoubleArgumentType.doubleArg(0.0, 3.0))
+                        .executes(ctx -> setWhitecapsQuantity(ctx.getSource(), DoubleArgumentType.getDouble(ctx, "value")))));
+        foam.then(Commands.literal("whitecapsconcentration")
+                .executes(ctx -> showWhitecapsConcentration(ctx.getSource()))
+                .then(Commands.argument("value", DoubleArgumentType.doubleArg(0.1, 3.0))
+                        .executes(ctx -> setWhitecapsConcentration(ctx.getSource(), DoubleArgumentType.getDouble(ctx, "value")))));
+        foam.then(Commands.literal("whitecapsseparation")
+                .executes(ctx -> showWhitecapsSeparation(ctx.getSource()))
+                .then(Commands.argument("value", DoubleArgumentType.doubleArg(0.2, 3.0))
+                        .executes(ctx -> setWhitecapsSeparation(ctx.getSource(), DoubleArgumentType.getDouble(ctx, "value")))));
 
-        root.then(Commands.literal("whitecaps")
-                .executes(ctx -> showWhitecaps(ctx.getSource()))
-                .then(Commands.literal("density")
-                        .executes(ctx -> showWhitecapsDensity(ctx.getSource()))
-                        .then(Commands.argument("value", DoubleArgumentType.doubleArg(0.0, 2.0))
-                                .executes(ctx -> setWhitecapsDensity(ctx.getSource(), DoubleArgumentType.getDouble(ctx, "value")))))
-                .then(Commands.argument("enabled", BoolArgumentType.bool())
-                        .executes(ctx -> setFoamWhitecaps(ctx.getSource(), BoolArgumentType.getBool(ctx, "enabled")))));
+        root.then(buildWhitecapsCommand());
         root.then(foam);
 
         // /sableseas lake <maxreduction|status|clear>
@@ -279,18 +284,47 @@ public final class WaveCommands {
                 " §7Wave drift: §f%.2fx  §7Foam mixing: §f%.2fx  §7Wave stretch: §f%.2fx  §7Storm threshold: §f%.2fx",
                 f.drift(), f.mixing(), f.stretch(), StormFoamMath.getTriggerThreshold())), false);
         src.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
-                " §7Ambient whitecaps: §f%s  §7Density: §f%.2fx",
+                " §7Ambient whitecaps: §f%s  §7Density: §f%.2fx  §7Quantity: §f%.2fx  §7Concentration: §f%.2fx  §7Separation: §f%.2fx",
                 SableSeasConfig.Resolved.enableWhitecaps() ? "ON" : "OFF",
-                SableSeasConfig.Resolved.whitecapsDensity())), false);
+                SableSeasConfig.Resolved.whitecapsDensity(),
+                SableSeasConfig.Resolved.whitecapsQuantity(),
+                SableSeasConfig.Resolved.whitecapsConcentration(),
+                SableSeasConfig.Resolved.whitecapsSeparation())), false);
         return 1;
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> buildWhitecapsCommand() {
+        return Commands.literal("whitecaps")
+                .executes(ctx -> showWhitecaps(ctx.getSource()))
+                .then(Commands.literal("density")
+                        .executes(ctx -> showWhitecapsDensity(ctx.getSource()))
+                        .then(Commands.argument("value", DoubleArgumentType.doubleArg(0.0, 2.0))
+                                .executes(ctx -> setWhitecapsDensity(ctx.getSource(), DoubleArgumentType.getDouble(ctx, "value")))))
+                .then(Commands.literal("quantity")
+                        .executes(ctx -> showWhitecapsQuantity(ctx.getSource()))
+                        .then(Commands.argument("value", DoubleArgumentType.doubleArg(0.0, 3.0))
+                                .executes(ctx -> setWhitecapsQuantity(ctx.getSource(), DoubleArgumentType.getDouble(ctx, "value")))))
+                .then(Commands.literal("concentration")
+                        .executes(ctx -> showWhitecapsConcentration(ctx.getSource()))
+                        .then(Commands.argument("value", DoubleArgumentType.doubleArg(0.1, 3.0))
+                                .executes(ctx -> setWhitecapsConcentration(ctx.getSource(), DoubleArgumentType.getDouble(ctx, "value")))))
+                .then(Commands.literal("separation")
+                        .executes(ctx -> showWhitecapsSeparation(ctx.getSource()))
+                        .then(Commands.argument("value", DoubleArgumentType.doubleArg(0.2, 3.0))
+                                .executes(ctx -> setWhitecapsSeparation(ctx.getSource(), DoubleArgumentType.getDouble(ctx, "value")))))
+                .then(Commands.argument("enabled", BoolArgumentType.bool())
+                        .executes(ctx -> setFoamWhitecaps(ctx.getSource(), BoolArgumentType.getBool(ctx, "enabled"))));
     }
 
     private static int showWhitecaps(CommandSourceStack src) {
         boolean enabled = SableSeasConfig.Resolved.enableWhitecaps();
         double density = SableSeasConfig.Resolved.whitecapsDensity();
+        double quantity = SableSeasConfig.Resolved.whitecapsQuantity();
+        double concentration = SableSeasConfig.Resolved.whitecapsConcentration();
+        double separation = SableSeasConfig.Resolved.whitecapsSeparation();
         src.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
-                "§a[SableSeas] Ambient whitecaps are §f%s §7(density: §f%.2fx§7, range 0.00..2.00)",
-                enabled ? "ENABLED" : "DISABLED", density)), false);
+                "§a[SableSeas] Ambient whitecaps are §f%s §7(density: §f%.2fx§7, quantity: §f%.2fx§7, concentration: §f%.2fx§7, separation: §f%.2fx§7)",
+                enabled ? "ENABLED" : "DISABLED", density, quantity, concentration, separation)), false);
         return 1;
     }
 
@@ -310,6 +344,66 @@ public final class WaveCommands {
         } catch (Throwable ignored) {}
         src.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
                 "§a[SableSeas] Ambient whitecaps density set to §f%.2fx §7(range 0.00..2.00)",
+                clamped)), true);
+        return 1;
+    }
+
+    private static int showWhitecapsQuantity(CommandSourceStack src) {
+        double current = SableSeasConfig.Resolved.whitecapsQuantity();
+        src.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
+                "§a[SableSeas] Ambient whitecaps quantity is §f%.2fx §7(range 0.00..3.00, default 1.00x)",
+                current)), false);
+        return 1;
+    }
+
+    private static int setWhitecapsQuantity(CommandSourceStack src, double quantity) {
+        double clamped = Math.max(0.0, Math.min(3.0, quantity));
+        SableSeasConfig.whitecapsQuantity.set(clamped);
+        try {
+            SableSeasConfig.CLIENT_SPEC.save();
+        } catch (Throwable ignored) {}
+        src.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
+                "§a[SableSeas] Ambient whitecaps quantity set to §f%.2fx §7(range 0.00..3.00)",
+                clamped)), true);
+        return 1;
+    }
+
+    private static int showWhitecapsConcentration(CommandSourceStack src) {
+        double current = SableSeasConfig.Resolved.whitecapsConcentration();
+        src.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
+                "§a[SableSeas] Ambient whitecaps concentration is §f%.2fx §7(range 0.10..3.00, default 1.00x)",
+                current)), false);
+        return 1;
+    }
+
+    private static int setWhitecapsConcentration(CommandSourceStack src, double concentration) {
+        double clamped = Math.max(0.1, Math.min(3.0, concentration));
+        SableSeasConfig.whitecapsConcentration.set(clamped);
+        try {
+            SableSeasConfig.CLIENT_SPEC.save();
+        } catch (Throwable ignored) {}
+        src.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
+                "§a[SableSeas] Ambient whitecaps concentration set to §f%.2fx §7(range 0.10..3.00)",
+                clamped)), true);
+        return 1;
+    }
+
+    private static int showWhitecapsSeparation(CommandSourceStack src) {
+        double current = SableSeasConfig.Resolved.whitecapsSeparation();
+        src.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
+                "§a[SableSeas] Ambient whitecaps separation is §f%.2fx §7(range 0.20..3.00, default 1.00x)",
+                current)), false);
+        return 1;
+    }
+
+    private static int setWhitecapsSeparation(CommandSourceStack src, double separation) {
+        double clamped = Math.max(0.2, Math.min(3.0, separation));
+        SableSeasConfig.whitecapsSeparation.set(clamped);
+        try {
+            SableSeasConfig.CLIENT_SPEC.save();
+        } catch (Throwable ignored) {}
+        src.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
+                "§a[SableSeas] Ambient whitecaps separation set to §f%.2fx §7(range 0.20..3.00)",
                 clamped)), true);
         return 1;
     }
@@ -652,30 +746,27 @@ public final class WaveCommands {
                         .executes(ctx -> setQuality(ctx.getSource(), StringArgumentType.getString(ctx, "preset")))));
 
         LiteralArgumentBuilder<CommandSourceStack> clientFoam = Commands.literal("foam");
-        LiteralArgumentBuilder<CommandSourceStack> clientWhitecaps = Commands.literal("whitecaps")
-                .executes(ctx -> showWhitecaps(ctx.getSource()))
-                .then(Commands.literal("density")
-                        .executes(ctx -> showWhitecapsDensity(ctx.getSource()))
-                        .then(Commands.argument("value", DoubleArgumentType.doubleArg(0.0, 2.0))
-                                .executes(ctx -> setWhitecapsDensity(ctx.getSource(), DoubleArgumentType.getDouble(ctx, "value")))))
-                .then(Commands.argument("enabled", BoolArgumentType.bool())
-                        .executes(ctx -> setFoamWhitecaps(ctx.getSource(), BoolArgumentType.getBool(ctx, "enabled"))));
-        clientFoam.then(clientWhitecaps);
+        clientFoam.then(buildWhitecapsCommand());
 
         clientFoam.then(Commands.literal("whitecapsdensity")
                 .executes(ctx -> showWhitecapsDensity(ctx.getSource()))
                 .then(Commands.argument("value", DoubleArgumentType.doubleArg(0.0, 2.0))
                         .executes(ctx -> setWhitecapsDensity(ctx.getSource(), DoubleArgumentType.getDouble(ctx, "value")))));
+        clientFoam.then(Commands.literal("whitecapsquantity")
+                .executes(ctx -> showWhitecapsQuantity(ctx.getSource()))
+                .then(Commands.argument("value", DoubleArgumentType.doubleArg(0.0, 3.0))
+                        .executes(ctx -> setWhitecapsQuantity(ctx.getSource(), DoubleArgumentType.getDouble(ctx, "value")))));
+        clientFoam.then(Commands.literal("whitecapsconcentration")
+                .executes(ctx -> showWhitecapsConcentration(ctx.getSource()))
+                .then(Commands.argument("value", DoubleArgumentType.doubleArg(0.1, 3.0))
+                        .executes(ctx -> setWhitecapsConcentration(ctx.getSource(), DoubleArgumentType.getDouble(ctx, "value")))));
+        clientFoam.then(Commands.literal("whitecapsseparation")
+                .executes(ctx -> showWhitecapsSeparation(ctx.getSource()))
+                .then(Commands.argument("value", DoubleArgumentType.doubleArg(0.2, 3.0))
+                        .executes(ctx -> setWhitecapsSeparation(ctx.getSource(), DoubleArgumentType.getDouble(ctx, "value")))));
         root.then(clientFoam);
 
-        root.then(Commands.literal("whitecaps")
-                .executes(ctx -> showWhitecaps(ctx.getSource()))
-                .then(Commands.literal("density")
-                        .executes(ctx -> showWhitecapsDensity(ctx.getSource()))
-                        .then(Commands.argument("value", DoubleArgumentType.doubleArg(0.0, 2.0))
-                                .executes(ctx -> setWhitecapsDensity(ctx.getSource(), DoubleArgumentType.getDouble(ctx, "value")))))
-                .then(Commands.argument("enabled", BoolArgumentType.bool())
-                        .executes(ctx -> setFoamWhitecaps(ctx.getSource(), BoolArgumentType.getBool(ctx, "enabled")))));
+        root.then(buildWhitecapsCommand());
 
         event.getDispatcher().register(root);
     }

@@ -36,7 +36,7 @@ public final class OceanFoamMath {
     }
 
     /**
-     * Evaluates transient whitecap clusters at world coordinates.
+     * Evaluates transient whitecap clusters at world coordinates with default quantity, concentration, and separation.
      *
      * @param wx                world X coordinate
      * @param wz                world Z coordinate
@@ -61,13 +61,56 @@ public final class OceanFoamMath {
                 windSpeed,
                 waveFactor,
                 densityMultiplier,
+                1.0f,
+                1.0f,
+                1.0f,
                 DEFAULT_WIND_DIR_X,
                 DEFAULT_WIND_DIR_Z
         );
     }
 
     /**
-     * Evaluates transient whitecap clusters with explicit wind direction.
+     * Evaluates transient whitecap clusters at world coordinates with custom quantity, concentration, and separation.
+     *
+     * @param wx                      world X coordinate
+     * @param wz                      world Z coordinate
+     * @param timeSec                 current animation time in seconds
+     * @param windSpeed               wind speed in m/s
+     * @param waveFactor              enclosure/shore wave damping factor in [0.0, 1.0]
+     * @param densityMultiplier       foam density / opacity multiplier
+     * @param quantityMultiplier      frequency / count multiplier of whitecap occurrences
+     * @param concentrationMultiplier compactness / sharpness multiplier of the whitecap core
+     * @param separationMultiplier    spacing / spread multiplier between whitecaps and satellite flecks
+     * @return whitecap intensity in [0.0f, 1.0f]
+     */
+    public static float sampleAmbientWhitecap(
+            double wx,
+            double wz,
+            float timeSec,
+            double windSpeed,
+            double waveFactor,
+            float densityMultiplier,
+            float quantityMultiplier,
+            float concentrationMultiplier,
+            float separationMultiplier
+    ) {
+        return sampleAmbientWhitecap(
+                wx,
+                wz,
+                timeSec,
+                windSpeed,
+                waveFactor,
+                densityMultiplier,
+                quantityMultiplier,
+                concentrationMultiplier,
+                separationMultiplier,
+                DEFAULT_WIND_DIR_X,
+                DEFAULT_WIND_DIR_Z
+        );
+    }
+
+    /**
+     * Evaluates transient whitecap clusters with explicit wind direction and default multipliers.
      */
     public static float sampleAmbientWhitecap(
             double wx,
@@ -79,12 +122,59 @@ public final class OceanFoamMath {
             double windDirX,
             double windDirZ
     ) {
-        if (waveFactor <= 0.0 || windSpeed <= 0.0 || densityMultiplier <= 0.0f) {
+        return sampleAmbientWhitecap(
+                wx,
+                wz,
+                timeSec,
+                windSpeed,
+                waveFactor,
+                densityMultiplier,
+                1.0f,
+                1.0f,
+                1.0f,
+                windDirX,
+                windDirZ
+        );
+    }
+
+    /**
+     * Evaluates transient whitecap clusters with explicit wind direction and full multiplier controls.
+     */
+    public static float sampleAmbientWhitecap(
+            double wx,
+            double wz,
+            float timeSec,
+            double windSpeed,
+            double waveFactor,
+            float densityMultiplier,
+            float quantityMultiplier,
+            float concentrationMultiplier,
+            float separationMultiplier,
+            double windDirX,
+            double windDirZ
+    ) {
+        if (waveFactor <= 0.0 || windSpeed <= 0.0 || densityMultiplier <= 0.0f || quantityMultiplier <= 0.0f) {
             return 0.0f;
         }
 
-        int baseCellX = (int) Math.floor(wx / CELL_SIZE);
-        int baseCellZ = (int) Math.floor(wz / CELL_SIZE);
+        double cellSize = Math.max(6.0, CELL_SIZE * separationMultiplier);
+        int baseCellX = (int) Math.floor(wx / cellSize);
+        int baseCellZ = (int) Math.floor(wz / cellSize);
+
+        // Quantity scales repetition frequency: cycle period shortens as quantity rises
+        double cyclePeriod = Math.max(2.0, CYCLE_PERIOD / Math.max(0.05, (double) quantityMultiplier));
+
+        // Concentration tightens the central core and sharpens falloff
+        double coreRadius = CORE_RADIUS / Math.max(0.3, Math.sqrt(concentrationMultiplier));
+        float coreFalloffPower = (float) Math.max(1.0, 1.0 + concentrationMultiplier);
+        double fleckRadiusScale = 1.0 / Math.max(0.5, Math.sqrt(concentrationMultiplier));
+
+        // Separation scales distance between core and lateral satellite flecks
+        double satSeparation = Math.max(0.1, (double) separationMultiplier);
+
+        // Bounding distance around cluster center
+        double maxBound = Math.max(4.0, 3.5 * satSeparation + 1.5);
+        double maxBoundSq = maxBound * maxBound;
 
         float maxIntensity = 0.0f;
 
@@ -97,10 +187,10 @@ public final class OceanFoamMath {
                 long h = hashCell(cx, cz);
 
                 // Temporal phase offset for this cell
-                double phase = ((h & 0xFFFF) / 65535.0) * CYCLE_PERIOD;
-                double t = (timeSec + phase) % CYCLE_PERIOD;
+                double phase = ((h & 0xFFFF) / 65535.0) * cyclePeriod;
+                double t = (timeSec + phase) % cyclePeriod;
                 if (t < 0.0) {
-                    t += CYCLE_PERIOD;
+                    t += cyclePeriod;
                 }
                 if (t >= ACTIVE_DURATION) {
                     continue; // Currently dormant
@@ -112,20 +202,20 @@ public final class OceanFoamMath {
                 life = life * life; // smooth attack and decay
 
                 // Center position inside cell (with padding so it doesn't bunch at the border)
-                double cellOffsetX = (((h >>> 16) & 0xFF) / 255.0) * (CELL_SIZE - 6.0) + 3.0;
-                double cellOffsetZ = (((h >>> 24) & 0xFF) / 255.0) * (CELL_SIZE - 6.0) + 3.0;
+                double cellOffsetX = (((h >>> 16) & 0xFF) / 255.0) * (cellSize - 6.0) + 3.0;
+                double cellOffsetZ = (((h >>> 24) & 0xFF) / 255.0) * (cellSize - 6.0) + 3.0;
 
                 // Drift with wind over time
                 double drift = t * (0.25 + 0.02 * windSpeed);
-                double clusterX = cx * CELL_SIZE + cellOffsetX + windDirX * drift;
-                double clusterZ = cz * CELL_SIZE + cellOffsetZ + windDirZ * drift;
+                double clusterX = cx * cellSize + cellOffsetX + windDirX * drift;
+                double clusterZ = cz * cellSize + cellOffsetZ + windDirZ * drift;
 
                 double relX = wx - clusterX;
                 double relZ = wz - clusterZ;
                 double distSq = relX * relX + relZ * relZ;
 
-                // Bounding distance check: beyond 4 meters from cluster center, contribution is 0
-                if (distSq > 16.0) {
+                // Bounding distance check
+                if (distSq > maxBoundSq) {
                     continue;
                 }
 
@@ -133,32 +223,32 @@ public final class OceanFoamMath {
 
                 // 1. Central concentrated core ("so so small and concentrated")
                 float core = 0.0f;
-                if (dist < CORE_RADIUS) {
-                    float u = (float) (dist / CORE_RADIUS);
+                if (dist < coreRadius) {
+                    float u = (float) (dist / coreRadius);
                     float falloff = 1.0f - u * u;
-                    core = falloff * falloff; // concentrated quadratic falloff
+                    core = (float) Math.pow(falloff, coreFalloffPower);
                 }
 
                 // 2. Smaller satellite flecks on the side ("with smaller ones out of the concentration on the side")
                 double satAngle = (((h >>> 32) & 0xFF) / 255.0) * 2.0 * Math.PI;
-                double satSpread = 1.3 + (((h >>> 40) & 0xFF) / 255.0) * 0.7; // 1.3m to 2.0m from center
+                double satSpread = (1.3 + (((h >>> 40) & 0xFF) / 255.0) * 0.7) * satSeparation;
 
                 float satellites = 0.0f;
 
                 // Satellite 1: forward-side
                 double s1X = Math.cos(satAngle) * satSpread;
                 double s1Z = Math.sin(satAngle) * satSpread;
-                satellites = Math.max(satellites, sampleFleck(relX - s1X, relZ - s1Z, 0.40, 0.75f));
+                satellites = Math.max(satellites, sampleFleck(relX - s1X, relZ - s1Z, 0.40 * fleckRadiusScale, 0.75f, coreFalloffPower));
 
                 // Satellite 2: opposite side
                 double s2X = Math.cos(satAngle + 2.1) * (satSpread * 1.1);
                 double s2Z = Math.sin(satAngle + 2.1) * (satSpread * 1.1);
-                satellites = Math.max(satellites, sampleFleck(relX - s2X, relZ - s2Z, 0.32, 0.65f));
+                satellites = Math.max(satellites, sampleFleck(relX - s2X, relZ - s2Z, 0.32 * fleckRadiusScale, 0.65f, coreFalloffPower));
 
                 // Satellite 3: lateral trailing fleck
                 double s3X = Math.cos(satAngle - 1.9) * (satSpread * 0.85);
                 double s3Z = Math.sin(satAngle - 1.9) * (satSpread * 0.85);
-                satellites = Math.max(satellites, sampleFleck(relX - s3X, relZ - s3Z, 0.28, 0.60f));
+                satellites = Math.max(satellites, sampleFleck(relX - s3X, relZ - s3Z, 0.28 * fleckRadiusScale, 0.60f, coreFalloffPower));
 
                 float clusterSpatial = Math.max(core, satellites);
                 float clusterTotal = clusterSpatial * (float) life;
@@ -181,14 +271,14 @@ public final class OceanFoamMath {
         return (float) Math.clamp(result, 0.0, 1.0);
     }
 
-    private static float sampleFleck(double dx, double dz, double radius, float peakAlpha) {
+    private static float sampleFleck(double dx, double dz, double radius, float peakAlpha, float falloffPower) {
         double dSq = dx * dx + dz * dz;
         if (dSq >= radius * radius) {
             return 0.0f;
         }
         float u = (float) (Math.sqrt(dSq) / radius);
         float falloff = 1.0f - u * u;
-        return falloff * falloff * peakAlpha;
+        return (float) Math.pow(falloff, falloffPower) * peakAlpha;
     }
 
     private static long hashCell(int cx, int cz) {
