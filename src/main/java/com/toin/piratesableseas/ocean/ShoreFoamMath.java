@@ -21,8 +21,9 @@ public final class ShoreFoamMath {
         double birth = 1.0 - CoastalWaveMath.smooth(18.5, 20.0, distance);
         // Move foam bands shoreward through distance space, independent of wave phase/height.
         double phase = CoastalWaveMath.WAVE_NUMBER * (distance + FOAM_SPEED * Math.max(0.0, speedScale) * tick);
-        double pulse = 0.5 + 0.5 * Math.cos(phase);
-        double foam = pulse * pulse * birth * edge * survival * (1.0 - CoastalWaveMath.smooth(0.0, 0.5, highWall))
+        // Keep a strong baseline so the moving band never flashes fully off between crests.
+        double pulse = 0.8 + 0.2 * Math.cos(phase);
+        double foam = pulse * birth * edge * survival * (1.0 - CoastalWaveMath.smooth(0.0, 0.5, highWall))
                 * Math.sqrt(Math.clamp(confidence, 0.0, 1.0)) * Math.clamp(strength, 0.0, 1.0);
         return (float) Math.clamp(foam, 0.0, 1.0);
     }
