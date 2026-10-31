@@ -24,6 +24,8 @@ class ReturnCurrentMathTest {
         assertEquals(0.0, ReturnCurrentMath.speed(10, CoastalWaveMath.LOW_SHORE, 0, 0));
         assertEquals(1.0, ReturnCurrentMath.m17Scale(10, CoastalWaveMath.HIGH_WALL));
         assertEquals(1.0, ReturnCurrentMath.m17Scale(10, CoastalWaveMath.UNKNOWN));
+        assertTrue(ReturnCurrentMath.speed(10, CoastalWaveMath.LOW_SHORE, 0.05, 0) > 0.003,
+                "The default shallow-water enclosure should not make return drift imperceptible");
     }
 
     @Test

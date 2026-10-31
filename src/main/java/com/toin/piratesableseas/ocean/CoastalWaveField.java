@@ -39,12 +39,14 @@ public final class CoastalWaveField {
     private static final Map<Level, State> STATES = new WeakHashMap<>();
 
     private record Terrain(short[] flags, byte[] supportDepth, byte[] waterDepth, long expiresAtNanos) {}
+    private record EnclosureEntry(float amplitude, long expiresAtNanos) {}
     private record Snapshot(int[] nodes, long revision, long activeFrom, long expiresAt,
                             boolean complete, boolean hasWaves) {}
 
     private static final class State implements CoastalWaveMath.GridQuery {
         final int seaLevel;
         final Long2ObjectLinkedOpenHashMap<Terrain> terrain = new Long2ObjectLinkedOpenHashMap<>();
+        final Long2ObjectLinkedOpenHashMap<EnclosureEntry> coastalEnclosure = new Long2ObjectLinkedOpenHashMap<>();
         final Long2ObjectLinkedOpenHashMap<Snapshot> fields = new Long2ObjectLinkedOpenHashMap<>();
         final LongLinkedOpenHashSet rawQueue = new LongLinkedOpenHashSet();
         final LongLinkedOpenHashSet fieldQueue = new LongLinkedOpenHashSet();
@@ -52,6 +54,8 @@ public final class CoastalWaveField {
         final int[] candidateX = new int[MAX_CANDIDATES];
         final int[] candidateZ = new int[MAX_CANDIDATES];
         final int[] candidateType = new int[MAX_CANDIDATES];
+        final int[] missingX = new int[100];
+        final int[] missingZ = new int[100];
         final EnclosureMath.SolidGridQuery baseQuery = (x, z) -> (flags(x, z) & (VALID | BASE)) == (VALID | BASE);
         final EnclosureMath.SolidGridQuery supportQuery = (x, z) -> (flags(x, z) & (VALID | SUPPORT)) == (VALID | SUPPORT);
         final EnclosureMath.SolidGridQuery waterQuery = (x, z) ->
@@ -133,6 +137,21 @@ public final class CoastalWaveField {
         }
     }
 
+    /** Read-only diagnostics for the server command; never starts a scan. */
+    public static String describe(Level level, double x, double z) {
+        State state = level == null ? null : state(level, false);
+        if (state == null) return "no coastal cache for this world";
+        synchronized (state) {
+            long key = ChunkPos.asLong(((int) Math.floor(x)) >> 4, ((int) Math.floor(z)) >> 4);
+            Snapshot snapshot = state.fields.get(key);
+            String field = snapshot == null ? "waiting" : snapshot.nodes().length == 0 ? "invalidated"
+                    : snapshot.complete() ? "complete" : "partial";
+            long left = snapshot == null ? 0 : Math.max(0, snapshot.expiresAt() - level.getGameTime());
+            return "field=" + field + ", expires=" + left + " ticks, terrain queue=" + state.rawQueue.size()
+                    + ", field queue=" + state.fieldQueue.size();
+        }
+    }
+
     /** No terrain reads, cache fills, task creation, or allocations on this path. */
     public static void sample(Level level, double x, double z, double tick, double amplitude,
                               double speedScale, double[] out) {
@@ -200,6 +219,7 @@ public final class CoastalWaveField {
             for (int i = 0; i < 8 && !state.dirty.isEmpty(); i++) {
                 long key = state.dirty.removeFirstLong();
                 state.terrain.remove(key);
+                state.coastalEnclosure.clear();
                 int cx = ChunkPos.getX(key);
                 int cz = ChunkPos.getZ(key);
                 for (var it = state.fields.long2ObjectEntrySet().iterator(); it.hasNext();) {
@@ -231,19 +251,16 @@ public final class CoastalWaveField {
             }
             for (var entry : state.fields.long2ObjectEntrySet()) {
                 Snapshot s = entry.getValue();
-                if ((s.hasWaves() || !s.complete()) && tick >= s.expiresAt() - (s.complete() ? 20 : 0)) {
+                if ((s.hasWaves() || !s.complete()) && tick >= s.expiresAt() - (s.complete() || s.hasWaves() ? 20 : 0)) {
                     addBounded(state.fieldQueue, entry.getLongKey(), false);
                 }
             }
             // Discover dependencies before scanning any blocks. No missing chunk is loaded here.
-            int attempts = Math.min(16, state.fieldQueue.size());
-            for (int i = 0; i < attempts; i++) {
-                long key = state.fieldQueue.removeFirstLong();
+            CoastalPreparationQueue.prepare(state.fieldQueue, 16, key -> {
                 if (level.hasChunk(ChunkPos.getX(key), ChunkPos.getZ(key))) {
                     dependencies(level, state, key);
-                    addBounded(state.fieldQueue, key, false);
                 }
-            }
+            });
             for (int i = 0; i < RAW_CHUNKS_PER_TICK && !state.rawQueue.isEmpty(); i++) {
                 long key = state.rawQueue.removeFirstLong();
                 if (level.hasChunk(ChunkPos.getX(key), ChunkPos.getZ(key))) {
@@ -251,7 +268,7 @@ public final class CoastalWaveField {
                 }
             }
             int built = 0;
-            attempts = Math.min(16, state.fieldQueue.size());
+            int attempts = Math.min(16, state.fieldQueue.size());
             for (int i = 0; i < attempts && built < FIELDS_PER_TICK; i++) {
                 long key = state.fieldQueue.removeFirstLong();
                 if (!level.hasChunk(ChunkPos.getX(key), ChunkPos.getZ(key))) continue;
@@ -270,7 +287,7 @@ public final class CoastalWaveField {
 
     private static void request(State state, long key, long tick, boolean priority) {
         Snapshot snapshot = state.fields.get(key);
-        if (snapshot == null || tick >= snapshot.expiresAt() - (snapshot.complete() ? 20 : 0)) {
+        if (snapshot == null || tick >= snapshot.expiresAt() - (snapshot.complete() || snapshot.hasWaves() ? 20 : 0)) {
             addBounded(state.fieldQueue, key, priority);
         }
     }
@@ -286,6 +303,7 @@ public final class CoastalWaveField {
             for (int cz = (oz - HALO) >> 4; cz <= (oz + 15 + HALO) >> 4; cz++) {
                 if (!level.hasChunk(cx, cz)) {
                     complete = false;
+                    state.terrain.remove(ChunkPos.asLong(cx, cz));
                     continue;
                 }
                 long dependency = ChunkPos.asLong(cx, cz);
@@ -362,7 +380,18 @@ public final class CoastalWaveField {
         int oz = ChunkPos.getZ(key) << 4;
         int count = 0;
         int r = CoastalWaveMath.SEARCH_RADIUS;
-        if (complete) {
+        int missingCount = 0;
+        if (!complete) {
+            for (int cx = (ox - HALO) >> 4; cx <= (ox + 15 + HALO) >> 4; cx++) {
+                for (int cz = (oz - HALO) >> 4; cz <= (oz + 15 + HALO) >> 4; cz++) {
+                    if (!level.hasChunk(cx, cz)) {
+                        state.missingX[missingCount] = cx;
+                        state.missingZ[missingCount++] = cz;
+                    }
+                }
+            }
+        }
+        {
             for (int z = oz - r; z <= oz + 15 + r; z++) {
                 for (int x = ox - r; x <= ox + 15 + r; x++) {
                     int flags = state.flags(x, z);
@@ -387,7 +416,7 @@ public final class CoastalWaveField {
             }
         }
         boolean hasWaves = false;
-        if (complete) {
+        {
             for (int z = 0; z < 16; z++) {
                 for (int x = 0; x < 16; x++) {
                     int wx = ox + x;
@@ -411,13 +440,16 @@ public final class CoastalWaveField {
                         }
                     }
                     int type = CoastalWaveMath.NONE;
-                    if (nearest >= 0) {
+                    if (!complete && CoastalCoverageMath.missingCouldBeCloser(wx + 0.5, wz + 0.5, best,
+                            state.missingX, state.missingZ, missingCount)) {
+                        type = CoastalWaveMath.UNKNOWN;
+                    } else if (nearest >= 0) {
                         type = ambiguous || !CoastalWaveMath.clearWaterPath(state.waterQuery, wx, wz,
                                 state.candidateX[nearest], state.candidateZ[nearest])
                                 ? CoastalWaveMath.UNKNOWN : state.candidateType[nearest];
                     }
                     double macro = type == CoastalWaveMath.LOW_SHORE || type == CoastalWaveMath.HIGH_WALL
-                            ? OceanEnvironment.getMacroEnclosureFactor(level, wx + 0.5, wz + 0.5) : 0.0;
+                            ? coastalEnclosure(level, state, wx + 0.5, wz + 0.5) : 0.0;
                     nodes[(z << 4) | x] = CoastalWaveMath.pack(best, type, macro);
                     hasWaves |= type == CoastalWaveMath.LOW_SHORE || type == CoastalWaveMath.HIGH_WALL;
                 }
@@ -425,7 +457,32 @@ public final class CoastalWaveField {
         }
         Snapshot old = state.fields.get(key);
         long activeFrom = old != null && Arrays.equals(old.nodes(), nodes) ? old.activeFrom() : tick + 5;
-        return new Snapshot(nodes, ++state.revision, activeFrom, tick + (complete ? LAND_TTL_TICKS : 15), complete, hasWaves);
+        return new Snapshot(nodes, ++state.revision, activeFrom, tick + (complete || hasWaves ? LAND_TTL_TICKS : 15), complete, hasWaves);
+    }
+
+    private static float coastalEnclosure(ServerLevel level, State state, double x, double z) {
+        double shiftedX = x - 8.0;
+        double shiftedZ = z - 8.0;
+        int cx = (int) Math.floor(shiftedX / 16.0);
+        int cz = (int) Math.floor(shiftedZ / 16.0);
+        float tx = (float) Math.clamp((shiftedX - cx * 16.0) / 16.0, 0.0, 1.0);
+        float tz = (float) Math.clamp((shiftedZ - cz * 16.0) / 16.0, 0.0, 1.0);
+        return EnclosureMath.interpolateBilinear(coastalChunkEnclosure(level, state, cx, cz),
+                coastalChunkEnclosure(level, state, cx + 1, cz), coastalChunkEnclosure(level, state, cx, cz + 1),
+                coastalChunkEnclosure(level, state, cx + 1, cz + 1), tx, tz);
+    }
+
+    private static float coastalChunkEnclosure(ServerLevel level, State state, int cx, int cz) {
+        long key = ChunkPos.asLong(cx, cz);
+        long now = System.nanoTime();
+        EnclosureEntry cached = state.coastalEnclosure.getAndMoveToLast(key);
+        if (cached != null && now < cached.expiresAtNanos()) return cached.amplitude();
+        WaterEnclosureDetector.EnclosureResult result = WaterEnclosureDetector.evaluateChunkEnclosure(
+                level, cx, cz, OceanEnvironment.getMaxLakeReduction());
+        float amplitude = EnclosureMath.coastalAmplitude(result.north(), result.south(), result.east(), result.west(),
+                result.distNorth(), result.distSouth(), result.distEast(), result.distWest(), OceanEnvironment.getMaxLakeReduction());
+        putBounded(state.coastalEnclosure, key, new EnclosureEntry(amplitude, now + STABLE_TTL_NANOS));
+        return amplitude;
     }
 
     private static CoastalWaveSyncPayload payload(ServerLevel level, long key, Snapshot snapshot) {

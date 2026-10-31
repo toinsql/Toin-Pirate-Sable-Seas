@@ -13,6 +13,10 @@ import com.toin.piratesableseas.network.CurrentConfigSyncPayload;
 import com.toin.piratesableseas.network.FoamConfigSyncPayload;
 import com.toin.piratesableseas.network.OceanConfigSyncPayload;
 import com.toin.piratesableseas.ocean.EnclosureMath;
+import com.toin.piratesableseas.ocean.CoastalWaveField;
+import com.toin.piratesableseas.ocean.CoastalWaveMath;
+import com.toin.piratesableseas.ocean.ReturnCurrentMath;
+import com.toin.piratesableseas.ocean.ShoreFoamMath;
 import com.toin.piratesableseas.ocean.FoamSettings;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
 import com.toin.piratesableseas.ocean.OceanConfig;
@@ -67,6 +71,7 @@ public final class WaveCommands {
         // /sableseas info | status
         root.then(Commands.literal("info").executes(ctx -> showStatus(ctx.getSource())));
         root.then(Commands.literal("status").executes(ctx -> showStatus(ctx.getSource())));
+        root.then(Commands.literal("coastal").executes(ctx -> showCoastalStatus(ctx.getSource())));
 
         // /sableseas preset <calm|gentle|normal|rough|stormy|hurricane>
         root.then(Commands.literal("preset")
@@ -245,6 +250,23 @@ public final class WaveCommands {
         root.then(current);
 
         dispatcher.register(root);
+    }
+
+    private static int showCoastalStatus(CommandSourceStack src) {
+        Vec3 pos = src.getPosition();
+        ServerLevel level = src.getLevel();
+        double[] sample = new double[CoastalWaveMath.SAMPLE_SIZE];
+        GerstnerOcean.sampleCoastalSurface(level, pos.x, pos.z, level.getGameTime(), 0.0f, sample);
+        String type = switch ((int) sample[13]) {
+            case CoastalWaveMath.LOW_SHORE -> "low shore";
+            case CoastalWaveMath.HIGH_WALL -> "high wall";
+            default -> "unknown / no eligible shore";
+        };
+        src.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
+                "[SableSeas] Coast: %s, distance=%.2f, activity=%.3f, height=%.3f, confidence=%.3f, return=%.4f blocks/tick; %s",
+                type, sample[10], sample[4], sample[0], sample[12], ReturnCurrentMath.speed(sample),
+                CoastalWaveField.describe(level, pos.x, pos.z))), false);
+        return 1;
     }
 
     private static void broadcastFoam(FoamSettings settings) {
@@ -740,6 +762,7 @@ public final class WaveCommands {
 
     public static void onRegisterClientCommands(RegisterClientCommandsEvent event) {
         LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("sableseas");
+        root.then(Commands.literal("coastclient").executes(ctx -> showClientCoastalStatus(ctx.getSource())));
         root.then(Commands.literal("quality")
                 .then(Commands.argument("preset", StringArgumentType.word())
                         .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(new String[]{"low", "medium", "high", "ultra"}, builder))
@@ -769,6 +792,25 @@ public final class WaveCommands {
         root.then(buildWhitecapsCommand());
 
         event.getDispatcher().register(root);
+    }
+
+    private static int showClientCoastalStatus(CommandSourceStack src) {
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+        if (mc.level == null || mc.player == null) return 0;
+        Vec3 pos = mc.player.position();
+        long tick = mc.level.getGameTime();
+        float partial = GerstnerOcean.getCurrentPartialTick();
+        double[] sample = new double[CoastalWaveMath.SAMPLE_SIZE];
+        GerstnerOcean.sampleCoastalSurface(mc.level, pos.x, pos.z, tick, partial, sample);
+        float foam = (int) sample[13] == CoastalWaveMath.LOW_SHORE
+                ? ShoreFoamMath.sample(pos.x, pos.z, sample[10], sample[11], sample[12], sample[5], sample[6],
+                        tick + partial, GerstnerOcean.getConfig().speedScale(),
+                        GerstnerOcean.getConfig().heightScale() * GerstnerOcean.getWeatherIntensity()) : 0.0f;
+        src.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
+                "[SableSeas] Client coast: type=%d, distance=%.2f, activity=%.3f, height=%.3f, foam=%.3f; %s",
+                (int) sample[13], sample[10], sample[4], sample[0], foam,
+                CoastalWaveField.describe(mc.level, pos.x, pos.z))), false);
+        return 1;
     }
 
     private static int setQuality(CommandSourceStack src, String name) {

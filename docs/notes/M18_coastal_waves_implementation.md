@@ -1,5 +1,7 @@
 # M18.2 - Directed coastal wave surface
 
+**Runtime follow-up:** the queue, partial coverage, coastal-only shallow-water behavior and current strength were corrected after this original implementation. See `M18_runtime_fix.md` for current behavior and actual checks; this document otherwise preserves the original M18.2 history.
+
 Date: 2026-10-31. Implemented directly, without subagents, using the M18.1 findings. Three diagnose/implement/verify cycles maximum; first targeted verification passed, second full verification passed, final integration verification is recorded below. No in-game QA is claimed.
 
 ## Result and distances
