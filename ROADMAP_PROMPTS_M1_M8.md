@@ -16,7 +16,7 @@ TASK: Update PROGRESS.md based on what we just did. Do not change any code.
 
 Cada bloco de tarefa é independente: selecione o modelo e effort do título e cole P0 seguido da tarefa. Execute uma subtarefa por vez. As escolhas são estimativas, sem garantia de custo ou qualidade; disponibilidade e franquia dependem da conta. Ciclos são instruções no prompt, não repetição automática. Use Goal apenas se disponível e necessário para um trabalho longo e incerto, com orçamento definido.
 
-**Perfil ChatGPT Plus:** priorize um agente e o menor effort indicado. Subagentes consomem recursos adicionais; use-os apenas quando a tarefa pedir explicitamente ou quando você autorizar uma investigação independente necessária. Os títulos são recomendações, não promessa de consumo: limites, modelos e ferramentas disponíveis variam. Se faltar um modelo, use outro disponível e relate a troca. Escale somente diante de dificuldades concretas e reaproveite os resultados já verificados.
+**Perfil ChatGPT Plus:** priorize um agente e o menor effort indicado. Subagentes consomem recursos adicionais; use-os apenas quando a tarefa pedir explicitamente ou quando você autorizar uma investigação independente necessária. Os títulos são recomendações, não promessa de consumo: limites, modelos e ferramentas disponíveis variam. Se faltar um modelo, use outro disponível e relate a troca. Escale para GPT-6.1 Sol High somente se o modelo inicial não conseguir resolver um problema complexo comprovado, como paridade, concorrência ou integração, usando as evidências e verificações já obtidas; não há garantia de que a alternativa escolhida consumirá menos franquia.
 
 Confira o código e os commits antes de cada tarefa: o roadmap é histórico e várias funcionalidades podem existir. Se os critérios já estiverem satisfeitos, apresente evidências e não reimplemente. Relate conflitos relevantes entre prompt e código. Investigações só produzem os relatórios solicitados. Faça commit das suas alterações quando permitido, sem incluir alterações anteriores do usuário.
 
@@ -544,7 +544,7 @@ Also, at the end of your response, provide a brief summary and a mini-tutorial (
 
 # OPT1 – Otimização intermediária após M18
 
-### OPT1 – Medir e otimizar o oceano antes de M6 — **GPT-6.1 Sol · High · sem subagentes · até 3 ciclos**
+### OPT1 – Medir e otimizar o oceano antes de M6 — **GPT-6.1 Terra · High · sem subagentes · até 3 ciclos**
 
 ```text
 Do not create subagents. Work in at most three evidence-driven diagnose/change/verify cycles, stopping early when no justified improvement remains. If the same failure persists for three attempts, stop and report the evidence. Read CONTEXT.md, PROGRESS.md, the latest M18 results and existing performance/QA notes first. Preserve unrelated user changes.
@@ -591,10 +591,10 @@ Do:
 Do not add real blocks yet. Run ./gradlew compileJava --no-daemon. Report.
 ```
 
-### M6.0 – 🔎 Estudo do Rope Coupling do Create: Simulated e Sublevels Sable — **GPT-6.1 Sol · High · até 1 Luna se necessário · ciclos**
+### M6.0 – 🔎 Estudo do Rope Coupling do Create: Simulated e Sublevels Sable — **GPT-6.1 Terra · Medium · sem subagentes · até 3 ciclos**
 
 ```text
-Work directly first. If an independent, bounded investigation is necessary, delegate at most one read-only task to a luna_scout, give it a specific scope, and review its evidence yourself. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+Do not create subagents. Investigate directly, using existing findings and code. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
 
 Task M6.0 (INVESTIGATION ONLY, no code edits). Write docs/notes/M6_rope_research.md (max 80 lines).
 
@@ -607,7 +607,7 @@ Investigate:
 Report: a concise integration plan for `sableseas:anchor` (the mount block) and `sableseas:steel_rope` (the coupling item) connected to Sable's physics handle.
 ```
 
-### M6.2 – Item "Steel Rope" (Corda de Aço baseada no Rope Coupling) — **GPT-6.1 Sol · High · sem subagentes · ciclos**
+### M6.2 – Item "Steel Rope" (Corda de Aço baseada no Rope Coupling) — **GPT-6.1 Terra · Medium · sem subagentes · até 3 ciclos**
 
 ```text
 Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
@@ -662,10 +662,10 @@ Do:
 Run ./gradlew compileJava --no-daemon. Report.
 ```
 
-### M6.5 – Detecção de chão (mundo) com Sable — **GPT-6.1 Sol · High · até 1 Luna se necessário · ciclos**
+### M6.5 – Detecção de chão (mundo) com Sable — **GPT-6.1 Terra · High · sem subagentes · até 3 ciclos**
 
 ```text
-Work directly first. If an independent, bounded investigation is necessary, delegate at most one read-only task to a luna_scout, give it a specific scope, and review its evidence yourself. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+Do not create subagents. Investigate directly, using existing findings and code. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
 
 Task M6.5: Make the anchor detect the ground in WORLD space even when the block sits on a moving sublevel.
 
@@ -677,10 +677,10 @@ Do:
 Run ./gradlew compileJava --no-daemon. Report.
 ```
 
-### M6.6 – Força de tração no navio — **GPT-6.1 Sol · High · até 1 Luna se necessário · ciclos**
+### M6.6 – Força de tração no navio — **GPT-6.1 Terra · High · sem subagentes · até 3 ciclos**
 
 ```text
-Work directly first. If an independent, bounded investigation is necessary, delegate at most one read-only task to a luna_scout, give it a specific scope, and review its evidence yourself. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+Do not create subagents. Investigate directly, using existing findings and code. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
 
 Task M6.6: Apply the tether force to the ship when the anchor is GROUNDED.
 
@@ -693,10 +693,10 @@ Do:
 Run ./gradlew compileJava test --no-daemon. Report.
 ```
 
-### M6.7 – Render da corda e da âncora (Adaptado de RopeStrandRenderer) — **GPT-6.1 Sol · High · até 1 Luna se necessário · ciclos**
+### M6.7 – Render da corda e da âncora (Adaptado de RopeStrandRenderer) — **GPT-6.1 Terra · High · sem subagentes · até 3 ciclos**
 
 ```text
-Work directly first. If an independent, bounded investigation is necessary, delegate at most one read-only task to a luna_scout, give it a specific scope, and review its evidence yourself. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+Do not create subagents. Investigate directly, using existing findings and code. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
 
 Task M6.7: Render the anchor head and the steel rope strand.
 
@@ -743,10 +743,10 @@ Create src/test/java/com/toin/piratesableseas/hull/HullInteriorMapTest.java with
 Run ./gradlew test --no-daemon. Report.
 ```
 
-### M7.2 – Gerenciador por sublevel (cache + recomputação) — **GPT-6.1 Sol · High · até 1 Luna se necessário · ciclos**
+### M7.2 – Gerenciador por sublevel (cache + recomputação) — **GPT-6.1 Terra · High · sem subagentes · até 3 ciclos**
 
 ```text
-Work directly first. If an independent, bounded investigation is necessary, delegate at most one read-only task to a luna_scout, give it a specific scope, and review its evidence yourself. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+Do not create subagents. Investigate directly, using existing findings and code. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
 
 Task M7.2: Create HullInteriorManager that owns a HullInteriorMap per sublevel and refreshes it when blocks change. Works on server AND client.
 
@@ -759,7 +759,7 @@ Do:
 Do not use it anywhere yet. Run ./gradlew compileJava --no-daemon. Report.
 ```
 
-### M7.3 – API de consulta mundo → célula — **GPT-6.1 Sol · High · sem subagentes · ciclos**
+### M7.3 – API de consulta mundo → célula — **GPT-6.1 Terra · High · sem subagentes · até 3 ciclos**
 
 ```text
 Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
@@ -774,10 +774,10 @@ Do:
 Run ./gradlew test --no-daemon. Report.
 ```
 
-### M7.4 – Física: entidades dentro do casco não ficam na água — **GPT-6.1 Sol · High · até 1 Luna se necessário · ciclos**
+### M7.4 – Física: entidades dentro do casco não ficam na água — **GPT-6.1 Terra · High · sem subagentes · até 3 ciclos**
 
 ```text
-Work directly first. If an independent, bounded investigation is necessary, delegate at most one read-only task to a luna_scout, give it a specific scope, and review its evidence yourself. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+Do not create subagents. Investigate directly, using existing findings and code. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
 
 Task M7.4: Entities inside a dry hull interior must not be in water physically.
 
@@ -803,10 +803,10 @@ Do: in CameraWaveMixin and the two fog handlers, return early (leave the vanilla
 Run ./gradlew compileJava --no-daemon. Report.
 ```
 
-### M7.6 – Visual: omitir malha do oceano dentro do casco — **GPT-6.1 Sol · High · até 1 Luna se necessário · ciclos**
+### M7.6 – Visual: omitir malha do oceano dentro do casco — **GPT-6.1 Terra · High · sem subagentes · até 3 ciclos**
 
 ```text
-Work directly first. If an independent, bounded investigation is necessary, delegate at most one read-only task to a luna_scout, give it a specific scope, and review its evidence yourself. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+Do not create subagents. Investigate directly, using existing findings and code. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
 
 Task M7.6: In OceanRenderer, skip ocean surface quads that lie inside a dry hull interior (CPU culling, conservative).
 
@@ -819,10 +819,10 @@ Do:
 Run ./gradlew compileJava --no-daemon. Report.
 ```
 
-### M7.7 – Vanilla/Sodium: faces de água reais dentro do casco — **GPT-6.1 Sol · High · até 1 Luna se necessário · ciclos**
+### M7.7 – Vanilla/Sodium: faces de água reais dentro do casco — **GPT-6.1 Terra · High · sem subagentes · até 3 ciclos**
 
 ```text
-Work directly first. If an independent, bounded investigation is necessary, delegate at most one read-only task to a luna_scout, give it a specific scope, and review its evidence yourself. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+Do not create subagents. Investigate directly, using existing findings and code. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
 
 Task M7.7: Make sure vanilla/Sodium water blocks do not show inside the hull either.
 
@@ -833,7 +833,7 @@ Additionally, chunk meshes are cached: when interior maps change or the ship mov
 Run ./gradlew compileJava --no-daemon. Report; if thread-safety cannot be guaranteed, revert your changes and report why.
 ```
 
-### M7.8 – (Opcional) Refinamento no shader — **GPT-6.1 Sol · High · sem subagentes · ciclos**
+### M7.8 – (Opcional) Refinamento no shader — **GPT-6.1 Terra · High · sem subagentes · até 3 ciclos**
 
 ```text
 Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
@@ -890,10 +890,10 @@ Tests src/test/java/com/toin/piratesableseas/flood/FloodGridTest.java using the 
 Run ./gradlew test --no-daemon. Report.
 ```
 
-### M8.2 – Gerenciador servidor (por navio) + peso — **GPT-6.1 Sol · High · até 1 Luna se necessário · ciclos**
+### M8.2 – Gerenciador servidor (por navio) + peso — **GPT-6.1 Terra · High · sem subagentes · até 3 ciclos**
 
 ```text
-Work directly first. If an independent, bounded investigation is necessary, delegate at most one read-only task to a luna_scout, give it a specific scope, and review its evidence yourself. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+Do not create subagents. Investigate directly, using existing findings and code. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
 
 Task M8.2: Server-side flood manager per sublevel + weight.
 
@@ -907,10 +907,10 @@ Do:
 Do not sync to clients yet. Run ./gradlew compileJava test --no-daemon. Report.
 ```
 
-### M8.3 – Sincronização com clientes — **GPT-6.1 Sol · High · até 1 Luna se necessário · ciclos**
+### M8.3 – Sincronização com clientes — **GPT-6.1 Terra · High · sem subagentes · até 3 ciclos**
 
 ```text
-Work directly first. If an independent, bounded investigation is necessary, delegate at most one read-only task to a luna_scout, give it a specific scope, and review its evidence yourself. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+Do not create subagents. Investigate directly, using existing findings and code. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
 
 Task M8.3: Network sync of flood levels.
 
@@ -923,10 +923,10 @@ Do:
 Run ./gradlew compileJava --no-daemon. Report.
 ```
 
-### M8.4 – Render: água fina no chão do casco — **GPT-6.1 Sol · High · até 1 Luna se necessário · ciclos**
+### M8.4 – Render: água fina no chão do casco — **GPT-6.1 Terra · High · sem subagentes · até 3 ciclos**
 
 ```text
-Work directly first. If an independent, bounded investigation is necessary, delegate at most one read-only task to a luna_scout, give it a specific scope, and review its evidence yourself. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+Do not create subagents. Investigate directly, using existing findings and code. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
 
 Task M8.4: Render the thin flood water layers inside ships on the client.
 
@@ -939,10 +939,10 @@ Do:
 Run ./gradlew compileJava --no-daemon. Report.
 ```
 
-### M8.5 – Interação: vadear, nadar e overlay dentro da água do navio — **GPT-6.1 Sol · High · até 1 Luna se necessário · ciclos**
+### M8.5 – Interação: vadear, nadar e overlay dentro da água do navio — **GPT-6.1 Terra · High · sem subagentes · até 3 ciclos**
 
 ```text
-Work directly first. If an independent, bounded investigation is necessary, delegate at most one read-only task to a luna_scout, give it a specific scope, and review its evidence yourself. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+Do not create subagents. Investigate directly, using existing findings and code. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
 
 Task M8.5: Make flood water affect entities (wading, swimming, eye overlay) – server and client identically.
 
@@ -986,7 +986,7 @@ Do:
 Run ./gradlew compileJava --no-daemon. Report.
 ```
 
-### M8.8 – Reparo: tampar o buraco e recomputar — **GPT-6.1 Sol · High · sem subagentes · ciclos**
+### M8.8 – Reparo: tampar o buraco e recomputar — **GPT-6.1 Terra · High · sem subagentes · até 3 ciclos**
 
 ```text
 Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
@@ -1953,10 +1953,10 @@ Also, at the end of your response, provide a brief summary and a mini-tutorial (
 
 ---
 
-### M17.1 – Refração Costeira de Ondas em Direção à Praia — **GPT-6.1 Sol · High · até 1 Luna se necessário · ciclos**
+### M17.1 – Refração Costeira de Ondas em Direção à Praia — **GPT-6.1 Terra · High · sem subagentes · até 3 ciclos**
 
 ```text
-Work directly first. If an independent, bounded investigation is necessary, delegate at most one read-only task to a luna_scout, give it a specific scope, and review its evidence yourself. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+Do not create subagents. Investigate directly, using existing findings and code. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
 
 Task M17.1: Implement coastal wave refraction within 35 blocks of solid land to steer waves, swimming players, and boats towards shore.
 
@@ -2045,7 +2045,7 @@ Task M18.1: Inspect the existing shoreline, enclosure, coastal refraction, wave,
 Define a geometry-based classification using the existing valid land/connected-ground rules where appropriate: low shore is land meeting the water at sea level; a high wall has solid land extending at least four blocks above sea level at the relevant water-facing shoreline column. Do not use biome names or specific block types. Describe how to handle missing, obstructed or ambiguous samples safely and how to reuse bounded caches and invalidation. Verify the plan preserves render/physics parity and does not scan blocks or allocate per rendered vertex. Report findings, remaining uncertainties, a brief summary and a mini-tutorial explaining the classification.
 ```
 
-### M18.2 – Ondas direcionadas à costa — **GPT-6.1 Sol · High · sem subagentes · até 3 ciclos**
+### M18.2 – Ondas direcionadas à costa — **GPT-6.1 Terra · High · sem subagentes · até 3 ciclos**
 
 ```text
 Do not create subagents. Use the M18.1 findings and investigate any missing details directly. Use at most three diagnose/implement/verify cycles and stop early on success.
@@ -2083,10 +2083,10 @@ Resolve interaction with M17's shoreward drift explicitly so the net coastal for
 
 Este prompt é sempre a última etapa. Ao adicionar tarefas, atualize seu escopo com os novos sistemas e preserve a ordem final de OPT2 nas duas tabelas e no prompt de progresso.
 
-### OPT2 – Otimização suprema, baseada em medições — **GPT-6.1 Sol · High · até 1 Luna se necessário · até 3 ciclos**
+### OPT2 – Otimização suprema, baseada em medições — **GPT-6.1 Terra · High · sem subagentes · até 3 ciclos**
 
 ```text
-Work directly first. Only if a separate, bounded investigation would materially help, delegate at most one read-only task to a luna_scout and review its evidence. Use at most three evidence-driven diagnose/change/verify cycles, stopping early when no justified improvement remains. If the same failure persists for three attempts, stop and report evidence. Read CONTEXT.md, PROGRESS.md, docs/notes/OPT1_performance.md, the current roadmap, existing QA/performance notes, and relevant code first; account for every feature actually implemented, including tasks added after this prompt was written. Preserve unrelated user changes.
+Do not create subagents. Investigate directly and use existing findings. Use at most three evidence-driven diagnose/change/verify cycles, stopping early when no justified improvement remains. If the same failure persists for three attempts, stop and report evidence. Read CONTEXT.md, PROGRESS.md, docs/notes/OPT1_performance.md, the current roadmap, existing QA/performance notes, and relevant code first; account for every feature actually implemented, including tasks added after this prompt was written. Preserve unrelated user changes.
 
 TASK OPT2: Perform the final, comprehensive performance optimization of the completed Sable Seas project. Aim for the smoothest practical gameplay on the measured hardware while preserving the intended visuals, behavior, physics and compatibility. Measure before changing anything, rank observed bottlenecks by impact, and implement the highest-value safe improvements. “Supreme” means thorough investigation and evidence-based work, not a promise of unlimited FPS or an instruction to rewrite the project.
 
