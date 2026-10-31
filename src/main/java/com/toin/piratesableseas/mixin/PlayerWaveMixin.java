@@ -125,8 +125,8 @@ public abstract class PlayerWaveMixin extends Entity {
                         waveHeight,
                         waveHeightAhead,
                         GerstnerOcean.getSeaLevel(),
-                        cfg.windDirX(),
-                        cfg.windDirZ(),
+                        -cfg.windDirX(), // waves travel opposite to the wind vector (see OceanCurrents)
+                        -cfg.windDirZ(),
                         waveFactor,
                         SableSeasConfig.Resolved.waveSurgeMultiplier()
                 );
