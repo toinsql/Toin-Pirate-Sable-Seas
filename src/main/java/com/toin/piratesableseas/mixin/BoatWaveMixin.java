@@ -510,7 +510,7 @@ public abstract class BoatWaveMixin extends Entity implements WaveBoatAccess {
 
         Level world = this.level();
         float waveFactor = (world != null && world.dimension() == Level.OVERWORLD)
-                ? OceanEnvironment.getWaveFactor(world, this.getX(), this.getZ())
+                ? GerstnerOcean.getSurfaceActivity(world, this.getX(), this.getZ())
                 : 0.0f;
         boolean onSolidGround = this.onGround() && this.status != Boat.Status.IN_WATER;
 

@@ -3,13 +3,16 @@ package com.toin.piratesableseas;
 import com.toin.piratesableseas.client.SableSeasClient;
 import com.toin.piratesableseas.command.WaveCommands;
 import com.toin.piratesableseas.network.CurrentConfigSyncPayload;
+import com.toin.piratesableseas.network.CoastalWaveSyncPayload;
 import com.toin.piratesableseas.network.FoamConfigSyncPayload;
 import com.toin.piratesableseas.network.LakeEnclosureSyncPayload;
 import com.toin.piratesableseas.network.OceanConfigSyncPayload;
 import com.toin.piratesableseas.ocean.EnclosureMath;
+import com.toin.piratesableseas.ocean.CoastalWaveField;
 import com.toin.piratesableseas.ocean.FoamSettings;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
 import com.toin.piratesableseas.ocean.OceanEnvironment;
+import com.toin.piratesableseas.ocean.WaterEnclosureDetector;
 import com.toin.piratesableseas.compat.aeronautics.SableSubLevelHandler;
 import java.util.Arrays;
 import net.minecraft.server.MinecraftServer;
@@ -27,6 +30,9 @@ import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.ChunkWatchEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.level.ChunkEvent;
+import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -57,10 +63,36 @@ public class SableSeasMod {
         NeoForge.EVENT_BUS.addListener(WaveCommands::onRegisterCommands);
         NeoForge.EVENT_BUS.addListener(this::onPlayerLoggedIn);
         NeoForge.EVENT_BUS.addListener(this::onChunkWatch);
+        NeoForge.EVENT_BUS.addListener((LevelTickEvent.Pre event) -> {
+            if (event.getLevel() instanceof ServerLevel level) CoastalWaveField.tick(level);
+        });
+        NeoForge.EVENT_BUS.addListener((LevelEvent.Unload event) -> {
+            if (event.getLevel() instanceof Level level) CoastalWaveField.unload(level);
+        });
+        NeoForge.EVENT_BUS.addListener((ChunkEvent.Load event) -> {
+            if (event.getLevel() instanceof ServerLevel level) {
+                ChunkPos pos = event.getChunk().getPos();
+                CoastalWaveField.terrainChanged(level, pos.x, pos.z);
+            }
+        });
+        NeoForge.EVENT_BUS.addListener((ChunkEvent.Unload event) -> {
+            if (event.getLevel() instanceof ServerLevel level) {
+                ChunkPos pos = event.getChunk().getPos();
+                CoastalWaveField.terrainChanged(level, pos.x, pos.z);
+            }
+        });
+        NeoForge.EVENT_BUS.addListener((BlockEvent.NeighborNotifyEvent event) -> {
+            if (event.getLevel() instanceof ServerLevel level
+                    && event.getPos().getY() >= level.getSeaLevel() - 1 - WaterEnclosureDetector.MAX_DEPTH_SCAN
+                    && event.getPos().getY() <= level.getSeaLevel() + 3) {
+                CoastalWaveField.terrainChanged(level, event.getPos().getX() >> 4, event.getPos().getZ() >> 4);
+            }
+        });
     }
 
     private void registerPayloads(final RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(MOD_ID);
+        registrar.playToClient(CoastalWaveSyncPayload.TYPE, CoastalWaveSyncPayload.STREAM_CODEC, CoastalWaveSyncPayload::handle);
         registrar.playToClient(
                 OceanConfigSyncPayload.TYPE,
                 OceanConfigSyncPayload.STREAM_CODEC,
@@ -108,6 +140,7 @@ public class SableSeasMod {
         if (event.getLevel() != null && event.getPlayer() != null) {
             ChunkPos pos = event.getPos();
             syncChunksToPlayer(event.getPlayer(), event.getLevel(), pos.x, pos.z, 1);
+            CoastalWaveField.watch(event.getPlayer(), event.getLevel(), pos.x, pos.z);
         }
     }
 

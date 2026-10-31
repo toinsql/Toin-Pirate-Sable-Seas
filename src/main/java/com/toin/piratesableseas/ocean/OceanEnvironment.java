@@ -155,6 +155,7 @@ public final class OceanEnvironment {
     private static volatile long cacheEpoch = 0L;
 
     public static void clearCache() {
+        CoastalWaveField.clearCache();
         synchronized (CACHE_LOCK) {
             CHUNK_CACHE.clear();
             LAND_CACHE.clear();

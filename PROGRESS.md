@@ -3,6 +3,7 @@
 ## Current state
 Gerstner ocean waves with peaked crests, water tinting, enclosure dampening, multi-ring foam, storm and ambient whitecaps, wave transparency, persistent boat tilt/touchdown hydrodynamics, and deterministic macro ocean currents aligned with wave propagation.
 Currents synchronize across clients and gently drift vanilla boats, swimming entities, surface foam, and idle Sable ship sublevels. Large waves now also apply horizontal undertow (pull against wave travel while a swell rises 8 blocks ahead) and crest surge (push along wave travel, stronger on higher waves) to swimmers (1.0x) and boats (0.75x), never touching motion.y. Toggles live in the common config (enableWaveSurge, waveSurgeMultiplier 0-2). NeoForge 1.21.1.
+An additive server-sampled coastal surface now travels towards geometrically valid land: low-shore waves form inside 50 blocks and vanish at 20; high-wall waves form inside 25 and retain their envelope to contact. Rendering, fluid/entity height queries, boats and Sable hull sampling share the contribution; M12 enclosure still scales it.
 
 ## Done
 - M0 (M0.1-M0.4) Shoreline light sampling, bottom culling & wake suppression: OceanRenderer.java, SableClientWakeHelper.java, SableSubLevelHandler.java, M0_manual_qa.md
@@ -19,13 +20,15 @@ Currents synchronize across clients and gently drift vanilla boats, swimming ent
 - M14 (M14.1-M14.5) Refined ambient ocean whitecaps with concentrated core & satellite flecks, zero-allocation buffers, configs & QA notes: OceanFoamRenderType.java, OceanFoamMath.java, OceanRenderer.java, SableSeasConfig.java, WaveCommands.java, M14_manual_qa.md
 - M16 (M16.1-M16.2) Wave undertow & crest surge hydrodynamics for swimming players and boats, config toggles & QA checklist: WaveSurgeMath.java, WaveSurgeMathTest.java, PlayerWaveMixin.java, BoatWaveMixin.java, SableSeasConfig.java, M16_manual_qa.md
 - M16 follow-up: surge sampled 8 blocks ahead, MAX_SURGE_SPEED 0.18, crest-height boost, push direction fixed to true wave travel (-windDir): WaveSurgeMath.java, WaveSurgeMathTest.java, PlayerWaveMixin.java, BoatWaveMixin.java
+- M18.1-M18.2: coastal investigation, geometry-only shore/wall classification, bounded server preparation and geometry sync, shared additive surface and analytic derivatives, allocation-free near-ring ambient height, boat/Sable activity integration, pure math tests and implementation/QA notes: CoastalWaveMath.java, CoastalWaveField.java, CoastalWaveSyncPayload.java, GerstnerOcean.java, OceanRenderer.java, M18_coastal_waves_findings.md, M18_coastal_waves_implementation.md (compile and full unit suite pass; not verified in game).
 
 ## Known problems
 - M16 surge/undertow is not verified in game (docs/notes/M16_manual_qa.md checklist not run); strengths and the 8-block range are untuned.
 - Last full ./gradlew test (all passing) ran before the direction fix; the fix only changed mixin arguments and was checked with compileJava only. Mixins have no unit tests.
 - GEMINI.md does not exist in the repo root (was referenced in the task prompt).
+- M18.2 manual gameplay/performance/multiplayer QA is pending. Late geometry packets and preparation backlog can temporarily suppress the coastal contribution; distant 16-block mesh sampling can undersample its wavelength. Existing M1 render cache-miss scans and M14's attenuation-independent whitecaps remain. See docs/notes/M18_coastal_waves_implementation.md for integration adjustments and limits.
 
 ## Next step
-M17.1
+M18.3
 
 - M17 (M17.1) Coastal wave refraction within 35 blocks of valid land (cluster >= 9) steering swimmers and boats ashore: CoastalRefractionMath.java, CoastalRefractionMathTest.java, OceanEnvironment.java, PlayerWaveMixin.java, BoatWaveMixin.java, SableSeasConfig.java, M17_manual_qa.md (not verified in game; drift strengths 0.005/0.004 untuned)

@@ -21,6 +21,28 @@ public class GerstnerOceanTest {
     }
 
     @Test
+    void allocationFreeRenderHeightMatchesFullPhysicsSolver() {
+        double[] rest = new double[2];
+        for (double intensity : new double[]{0.5, 1.0, 1.85}) {
+            GerstnerOcean.setWeatherIntensity(intensity);
+            for (double x = -40.0; x <= 40.0; x += 7.25) {
+                for (double z = -30.0; z <= 30.0; z += 9.5) {
+                    for (long tick : new long[]{0, 37, 10000}) {
+                        float raw = GerstnerOcean.getWaveHeightNoAlloc(x, z, tick, 0.375f, rest);
+                        assertEquals(GerstnerOcean.getWaveHeight(x, z, tick, 0.375f), raw, 1e-5);
+                        var full = GerstnerOcean.sampleWave(x, z, tick, 0.375f);
+                        for (double factor : new double[]{0.0, 0.05, 0.5, 1.0}) {
+                            assertEquals(GerstnerOcean.dampSample(full, factor).displacedY(),
+                                    GerstnerOcean.toVisualSurfaceHeight(raw, factor), 1e-5);
+                        }
+                    }
+                }
+            }
+        }
+        GerstnerOcean.setWeatherIntensity(1.0);
+    }
+
+    @Test
     @DisplayName("Wave height is bounded by the total sum of octave amplitudes")
     public void testWaveHeightBounds() {
         WaveOctave[] octaves = GerstnerOcean.getActiveOctaves();

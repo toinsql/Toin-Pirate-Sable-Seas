@@ -3,6 +3,7 @@ package com.toin.piratesableseas.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.toin.piratesableseas.SableSeasConfig;
+import com.toin.piratesableseas.ocean.CoastalWaveMath;
 import com.toin.piratesableseas.ocean.FoamField;
 import com.toin.piratesableseas.ocean.FoamSettings;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
@@ -112,6 +113,8 @@ public class OceanRenderer {
     private static final BlockPos.MutableBlockPos mutPos = new BlockPos.MutableBlockPos();
     private static final FoamField FOAM_FIELD = new FoamField();
     private static final float[] colorBuffer = new float[4];
+    private static final double[] coastalSample = new double[CoastalWaveMath.SAMPLE_SIZE];
+    private static final double[] restCoordinates = new double[2];
     private static long lastGameTime = -1;
     private static float lastPartialTick = 0.0f;
     private static TextureAtlasSprite cachedWaterSprite = null;
@@ -415,9 +418,10 @@ public class OceanRenderer {
                             : 0.0f;
 
                     float factor = OceanEnvironment.getWaveFactor(level, wx, wz);
-                    factorVal2[idx] = factor;
+                    GerstnerOcean.sampleCoastalSurface(level, wx, wz, gameTime, partialTick, coastalSample);
+                    factorVal2[idx] = Math.max(factor, (float) coastalSample[4]);
 
-                    if (factor <= 0.0f) {
+                    if (factorVal2[idx] <= 0.0f) {
                         vertY2[idx] = (float) baseWaterLevel;
                         foamVal2[idx] = 0.0f;
                         stormFoam2[idx] = 0.0f;
@@ -439,8 +443,7 @@ public class OceanRenderer {
                     }
 
                     float rawWaveY = GerstnerOcean.getWaveHeightFast(wx, wz, gameTime, partialTick, farOctaves);
-                    double swell = GerstnerOcean.smoothSwell(rawWaveY - seaLevel, weather);
-                    vertY2[idx] = (float) (baseWaterLevel + swell * factor * fogFade);
+                    vertY2[idx] = GerstnerOcean.toVisualSurfaceHeight(rawWaveY, factor * fogFade, coastalSample[0]) + 0.015f;
                     foamVal2[idx] = GerstnerOcean.getCrestFoam(wx, wz, timeSec, totalOctaves) * factor;
 
                     if (!stormActive) {
@@ -492,9 +495,10 @@ public class OceanRenderer {
                             : 0.0f;
 
                     float factor = OceanEnvironment.getWaveFactor(level, wx, wz);
-                    factorVal1[idx] = factor;
+                    GerstnerOcean.sampleCoastalSurface(level, wx, wz, gameTime, partialTick, coastalSample);
+                    factorVal1[idx] = Math.max(factor, (float) coastalSample[4]);
 
-                    if (factor <= 0.0f) {
+                    if (factorVal1[idx] <= 0.0f) {
                         vertY1[idx] = (float) baseWaterLevel;
                         foamVal1[idx] = 0.0f;
                         stormFoam1[idx] = 0.0f;
@@ -504,8 +508,7 @@ public class OceanRenderer {
                     }
 
                     float rawMid = GerstnerOcean.getWaveHeightFast(wx, wz, gameTime, partialTick, midOctaves);
-                    double swellMid = GerstnerOcean.smoothSwell(rawMid - seaLevel, weather);
-                    float midY = (float) (baseWaterLevel + swellMid * factor);
+                    float midY = GerstnerOcean.toVisualSurfaceHeight(rawMid, factor, coastalSample[0]) + 0.015f;
 
                     float crestFoam1 = GerstnerOcean.getCrestFoam(wx, wz, timeSec, totalOctaves);
                     float fieldFoam1 = FOAM_FIELD.getFoam(wx, wz);
@@ -727,9 +730,10 @@ public class OceanRenderer {
                         : 0.0f;
 
                 float factor = OceanEnvironment.getWaveFactor(level, wx, wz);
-                factorVal0[idx] = factor;
+                GerstnerOcean.sampleCoastalSurface(level, wx, wz, gameTime, partialTick, coastalSample);
+                factorVal0[idx] = Math.max(factor, (float) coastalSample[4]);
 
-                if (factor <= 0.0f) {
+                if (factorVal0[idx] <= 0.0f) {
                     vertY0[idx] = (float) baseWaterLevel;
                     foamVal0[idx] = 0.0f;
                     stormFoam0[idx] = 0.0f;
@@ -744,9 +748,8 @@ public class OceanRenderer {
                 float crestFoam0 = GerstnerOcean.getCrestFoam(wx, wz, timeSec, totalOctaves);
                 float fieldFoam0 = FOAM_FIELD.getFoam(wx, wz);
                 foamVal0[idx] = Math.max(crestFoam0, fieldFoam0) * factor;
-                GerstnerOcean.WaveSample sample = GerstnerOcean.sampleWave(wx, wz, gameTime, partialTick);
-                double swellFull = GerstnerOcean.smoothSwell(sample.displacedY() - seaLevel, weather);
-                float fineY = (float) (baseWaterLevel + swellFull * factor);
+                float rawNear = GerstnerOcean.getWaveHeightNoAlloc(wx, wz, gameTime, partialTick, restCoordinates);
+                float fineY = GerstnerOcean.toVisualSurfaceHeight(rawNear, factor, coastalSample[0]) + 0.015f;
 
                 // Morph Ring 0 vertices in border/transition zone directly to connect to Ring 1 faces
                 if (r2 > radius0) {
@@ -1150,7 +1153,8 @@ public class OceanRenderer {
         float wc10 = whitecapVal0[idx10];
         boolean hasWhitecaps0 = !isCameraUnderwater && whitecapsConsumer != null && (wc00 > 0.02f || wc01 > 0.02f || wc11 > 0.02f || wc10 > 0.02f);
 
-        if (OceanEnvironment.getWaveFactor(level, x0 + 0.5, z0 + 0.5) <= 0.0f) {
+        if (factorVal0[idx00] <= 0.0f && factorVal0[idx01] <= 0.0f
+                && factorVal0[idx11] <= 0.0f && factorVal0[idx10] <= 0.0f) {
             if (hasWhitecaps0) {
                 double cx = (x0 + x1) * 0.5;
                 double cz = (z0 + z1) * 0.5;

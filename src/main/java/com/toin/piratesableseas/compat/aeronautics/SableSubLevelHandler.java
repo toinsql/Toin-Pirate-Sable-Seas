@@ -1341,7 +1341,7 @@ public final class SableSubLevelHandler {
     private static GerstnerOcean.WaveSample sampleHullPointWater(ServerLevel level, WaveVec3 p, long gameTime) {
         double x = p.x();
         double z = p.z();
-        if (GerstnerOcean.getWaveFactor(level, x, z) > 0.02f) {
+        if (GerstnerOcean.isWaveColumn(level, x, z)) {
             return GerstnerOcean.dampedSample(level, x, z, gameTime, 0.0f);
         }
         int bx = Mth.floor(x);

@@ -1,0 +1,447 @@
+package com.toin.piratesableseas.ocean;
+
+import com.toin.piratesableseas.network.CoastalWaveSyncPayload;
+import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet;
+import java.util.Arrays;
+import java.util.Map;
+import java.util.WeakHashMap;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/** Bounded server terrain prepass and lookup-only client/physics coastal field. */
+public final class CoastalWaveField {
+
+    private static final int MAX_CACHE_SIZE = 2048;
+    private static final long STABLE_TTL_NANOS = 15_000_000_000L;
+    private static final long PARTIAL_TTL_NANOS = 750_000_000L;
+    private static final int LAND_TTL_TICKS = 100;
+    private static final int RAW_CHUNKS_PER_TICK = 4;
+    private static final int FIELDS_PER_TICK = 2;
+    private static final int HALO = CoastalWaveMath.SEARCH_RADIUS + 9;
+    private static final int MAX_CANDIDATES = (16 + 2 * CoastalWaveMath.SEARCH_RADIUS)
+            * (16 + 2 * CoastalWaveMath.SEARCH_RADIUS);
+    private static final int WATER = 1;
+    private static final int BASE = 2;
+    private static final int SUPPORT = 4;
+    private static final int AMBIGUOUS = 128;
+    private static final int VALID = 256;
+    private static final int HEIGHT_MASK = 15 << 3;
+    private static final int UNKNOWN_NODE = CoastalWaveMath.pack(CoastalWaveMath.SEARCH_RADIUS,
+            CoastalWaveMath.UNKNOWN, 0.0);
+    private static final int[] NO_NODES = new int[0];
+    private static final Map<Level, State> STATES = new WeakHashMap<>();
+
+    private record Terrain(short[] flags, byte[] supportDepth, byte[] waterDepth, long expiresAtNanos) {}
+    private record Snapshot(int[] nodes, long revision, long activeFrom, long expiresAt,
+                            boolean complete, boolean hasWaves) {}
+
+    private static final class State implements CoastalWaveMath.GridQuery {
+        final int seaLevel;
+        final Long2ObjectLinkedOpenHashMap<Terrain> terrain = new Long2ObjectLinkedOpenHashMap<>();
+        final Long2ObjectLinkedOpenHashMap<Snapshot> fields = new Long2ObjectLinkedOpenHashMap<>();
+        final LongLinkedOpenHashSet rawQueue = new LongLinkedOpenHashSet();
+        final LongLinkedOpenHashSet fieldQueue = new LongLinkedOpenHashSet();
+        final LongLinkedOpenHashSet dirty = new LongLinkedOpenHashSet();
+        final int[] candidateX = new int[MAX_CANDIDATES];
+        final int[] candidateZ = new int[MAX_CANDIDATES];
+        final int[] candidateType = new int[MAX_CANDIDATES];
+        final EnclosureMath.SolidGridQuery baseQuery = (x, z) -> (flags(x, z) & (VALID | BASE)) == (VALID | BASE);
+        final EnclosureMath.SolidGridQuery supportQuery = (x, z) -> (flags(x, z) & (VALID | SUPPORT)) == (VALID | SUPPORT);
+        final EnclosureMath.SolidGridQuery waterQuery = (x, z) ->
+                (flags(x, z) & (VALID | WATER | AMBIGUOUS | HEIGHT_MASK)) == (VALID | WATER);
+        long revision;
+        int sweep;
+
+        State(int seaLevel) {
+            this.seaLevel = seaLevel;
+        }
+
+        int flags(int x, int z) {
+            Terrain entry = terrain.get(ChunkPos.asLong(x >> 4, z >> 4));
+            return entry == null ? 0 : entry.flags()[((z & 15) << 4) | (x & 15)];
+        }
+
+        int depth(int x, int z, boolean water) {
+            Terrain entry = terrain.get(ChunkPos.asLong(x >> 4, z >> 4));
+            return entry == null ? 0 : (water ? entry.waterDepth() : entry.supportDepth())[((z & 15) << 4) | (x & 15)];
+        }
+
+        boolean hasCoastalWater(double x, double z, double tick) {
+            int bx = (int) Math.floor(x);
+            int bz = (int) Math.floor(z);
+            Snapshot snapshot = fields.get(ChunkPos.asLong(bx >> 4, bz >> 4));
+            if (snapshot == null || tick >= snapshot.expiresAt() || snapshot.nodes().length != 256) return false;
+            int type = (snapshot.nodes()[((bz & 15) << 4) | (bx & 15)] >>> 13) & 3;
+            return type == CoastalWaveMath.LOW_SHORE || type == CoastalWaveMath.HIGH_WALL;
+        }
+
+        @Override
+        public long node(int x, int z, double tick) {
+            Snapshot snapshot = fields.get(ChunkPos.asLong(x >> 4, z >> 4));
+            if (snapshot == null || tick >= snapshot.expiresAt() || snapshot.nodes().length != 256) {
+                return CoastalWaveMath.readyNode(UNKNOWN_NODE, 0.0f);
+            }
+            double fade = CoastalWaveMath.smooth(snapshot.activeFrom(), snapshot.activeFrom() + 8.0, tick)
+                    * (1.0 - CoastalWaveMath.smooth(snapshot.expiresAt() - 10.0, snapshot.expiresAt(), tick));
+            return CoastalWaveMath.readyNode(snapshot.nodes()[((z & 15) << 4) | (x & 15)], (float) fade);
+        }
+
+        @Override
+        public double readinessDerivative(int x, int z, double tick) {
+            Snapshot snapshot = fields.get(ChunkPos.asLong(x >> 4, z >> 4));
+            if (snapshot == null || tick >= snapshot.expiresAt() || snapshot.nodes().length != 256) return 0.0;
+            double a = CoastalWaveMath.smooth(snapshot.activeFrom(), snapshot.activeFrom() + 8.0, tick);
+            double b = CoastalWaveMath.smooth(snapshot.expiresAt() - 10.0, snapshot.expiresAt(), tick);
+            return 20.0 * (CoastalWaveMath.slope(snapshot.activeFrom(), snapshot.activeFrom() + 8.0, tick) * (1.0 - b)
+                    - a * CoastalWaveMath.slope(snapshot.expiresAt() - 10.0, snapshot.expiresAt(), tick));
+        }
+    }
+
+    private CoastalWaveField() {}
+
+    private static State state(Level level, boolean create) {
+        synchronized (STATES) {
+            State state = STATES.get(level);
+            if (state != null && state.seaLevel != level.getSeaLevel()) {
+                STATES.remove(level);
+                state = null;
+            }
+            if (state == null && create) {
+                state = new State(level.getSeaLevel());
+                STATES.put(level, state);
+            }
+            return state;
+        }
+    }
+
+    public static void clearCache() {
+        synchronized (STATES) {
+            STATES.clear();
+        }
+    }
+
+    public static void unload(Level level) {
+        synchronized (STATES) {
+            STATES.remove(level);
+        }
+    }
+
+    /** No terrain reads, cache fills, task creation, or allocations on this path. */
+    public static void sample(Level level, double x, double z, double tick, double amplitude,
+                              double speedScale, double[] out) {
+        State state = level == null || level.dimension() != Level.OVERWORLD ? null : state(level, false);
+        if (state == null) {
+            for (int i = 0; i < CoastalWaveMath.SAMPLE_SIZE; i++) out[i] = 0.0;
+            return;
+        }
+        synchronized (state) {
+            if (state.hasCoastalWater(x, z, tick)) {
+                CoastalWaveMath.sample(state, x, z, tick, amplitude, speedScale, out);
+            } else {
+                for (int i = 0; i < CoastalWaveMath.SAMPLE_SIZE; i++) out[i] = 0.0;
+            }
+        }
+    }
+
+    public static void accept(Level level, CoastalWaveSyncPayload payload) {
+        if (level == null || !level.isClientSide() || !level.dimension().location().equals(payload.dimension())
+                || level.getSeaLevel() != payload.seaLevel()
+                || (payload.nodes().length != 0 && payload.nodes().length != 256)) return;
+        State state = state(level, true);
+        synchronized (state) {
+            Snapshot old = state.fields.get(payload.chunkKey());
+            if (old != null && old.revision() >= payload.revision()) return;
+            putBounded(state.fields, payload.chunkKey(), new Snapshot(payload.nodes(), payload.revision(),
+                    payload.activeFrom(), payload.expiresAt(), true, true));
+        }
+    }
+
+    public static void watch(ServerPlayer player, ServerLevel level, int chunkX, int chunkZ) {
+        if (level.dimension() != Level.OVERWORLD) return;
+        State state = state(level, true);
+        synchronized (state) {
+            // Interpolation at chunk edges also needs the adjacent authoritative nodes.
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    long key = ChunkPos.asLong(chunkX + dx, chunkZ + dz);
+                    request(state, key, level.getGameTime(), false);
+                    Snapshot snapshot = state.fields.get(key);
+                    if (snapshot != null && snapshot.expiresAt() > level.getGameTime()) {
+                        PacketDistributor.sendToPlayer(player, payload(level, key, snapshot));
+                    }
+                }
+            }
+        }
+    }
+
+    public static void terrainChanged(ServerLevel level, int chunkX, int chunkZ) {
+        State state = state(level, false);
+        if (state == null) return;
+        synchronized (state) {
+            addBounded(state.dirty, ChunkPos.asLong(chunkX, chunkZ), false);
+        }
+    }
+
+    /** Runs on the owning server thread before entity physics, with fixed work limits. */
+    public static void tick(ServerLevel level) {
+        if (level.dimension() != Level.OVERWORLD) return;
+        State state = state(level, true);
+        synchronized (state) {
+            long tick = level.getGameTime();
+            for (int i = 0; i < 8 && !state.dirty.isEmpty(); i++) {
+                long key = state.dirty.removeFirstLong();
+                state.terrain.remove(key);
+                int cx = ChunkPos.getX(key);
+                int cz = ChunkPos.getZ(key);
+                for (var it = state.fields.long2ObjectEntrySet().iterator(); it.hasNext();) {
+                    var entry = it.next();
+                    if (Math.abs(ChunkPos.getX(entry.getLongKey()) - cx) <= 4
+                            && Math.abs(ChunkPos.getZ(entry.getLongKey()) - cz) <= 4
+                            && entry.getValue().nodes().length != 0) {
+                        Snapshot empty = new Snapshot(NO_NODES, ++state.revision, tick, tick + 15, false, false);
+                        entry.setValue(empty);
+                        send(level, entry.getLongKey(), empty);
+                        addBounded(state.fieldQueue, entry.getLongKey(), true);
+                    }
+                }
+            }
+            int radius = Math.min(32, level.getServer().getPlayerList().getViewDistance());
+            int side = radius * 2 + 1;
+            for (ServerPlayer player : level.players()) {
+                int pcx = player.chunkPosition().x;
+                int pcz = player.chunkPosition().z;
+                for (int i = 0; i < 16; i++) {
+                    int index = Math.floorMod(state.sweep++, side * side);
+                    request(state, ChunkPos.asLong(pcx + index % side - radius, pcz + index / side - radius), tick, false);
+                }
+                for (int dx = -1; dx <= 1; dx++) {
+                    for (int dz = -1; dz <= 1; dz++) {
+                        request(state, ChunkPos.asLong(pcx + dx, pcz + dz), tick, true);
+                    }
+                }
+            }
+            for (var entry : state.fields.long2ObjectEntrySet()) {
+                Snapshot s = entry.getValue();
+                if ((s.hasWaves() || !s.complete()) && tick >= s.expiresAt() - (s.complete() ? 20 : 0)) {
+                    addBounded(state.fieldQueue, entry.getLongKey(), false);
+                }
+            }
+            // Discover dependencies before scanning any blocks. No missing chunk is loaded here.
+            int attempts = Math.min(16, state.fieldQueue.size());
+            for (int i = 0; i < attempts; i++) {
+                long key = state.fieldQueue.removeFirstLong();
+                if (level.hasChunk(ChunkPos.getX(key), ChunkPos.getZ(key))) {
+                    dependencies(level, state, key);
+                    addBounded(state.fieldQueue, key, false);
+                }
+            }
+            for (int i = 0; i < RAW_CHUNKS_PER_TICK && !state.rawQueue.isEmpty(); i++) {
+                long key = state.rawQueue.removeFirstLong();
+                if (level.hasChunk(ChunkPos.getX(key), ChunkPos.getZ(key))) {
+                    putBounded(state.terrain, key, scanChunk(level, key));
+                }
+            }
+            int built = 0;
+            attempts = Math.min(16, state.fieldQueue.size());
+            for (int i = 0; i < attempts && built < FIELDS_PER_TICK; i++) {
+                long key = state.fieldQueue.removeFirstLong();
+                if (!level.hasChunk(ChunkPos.getX(key), ChunkPos.getZ(key))) continue;
+                int readiness = dependencies(level, state, key);
+                if (readiness == 0) {
+                    addBounded(state.fieldQueue, key, false);
+                    continue;
+                }
+                Snapshot snapshot = build(level, state, key, readiness == 1);
+                putBounded(state.fields, key, snapshot);
+                send(level, key, snapshot);
+                built++;
+            }
+        }
+    }
+
+    private static void request(State state, long key, long tick, boolean priority) {
+        Snapshot snapshot = state.fields.get(key);
+        if (snapshot == null || tick >= snapshot.expiresAt() - (snapshot.complete() ? 20 : 0)) {
+            addBounded(state.fieldQueue, key, priority);
+        }
+    }
+
+    /** 0 = pending loaded terrain, 1 = complete, 2 = missing world coverage. */
+    private static int dependencies(ServerLevel level, State state, long key) {
+        int ox = ChunkPos.getX(key) << 4;
+        int oz = ChunkPos.getZ(key) << 4;
+        long now = System.nanoTime();
+        boolean pending = false;
+        boolean complete = true;
+        for (int cx = (ox - HALO) >> 4; cx <= (ox + 15 + HALO) >> 4; cx++) {
+            for (int cz = (oz - HALO) >> 4; cz <= (oz + 15 + HALO) >> 4; cz++) {
+                if (!level.hasChunk(cx, cz)) {
+                    complete = false;
+                    continue;
+                }
+                long dependency = ChunkPos.asLong(cx, cz);
+                Terrain terrain = state.terrain.getAndMoveToLast(dependency);
+                if (terrain == null || now >= terrain.expiresAtNanos()) {
+                    addBounded(state.rawQueue, dependency, false);
+                    pending = true;
+                }
+            }
+        }
+        return pending ? 0 : complete ? 1 : 2;
+    }
+
+    private static Terrain scanChunk(ServerLevel level, long key) {
+        short[] data = new short[256];
+        byte[] supportDepth = new byte[256];
+        byte[] waterDepth = new byte[256];
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        int sea = level.getSeaLevel();
+        if (sea - 2 < level.getMinBuildHeight() || sea + 3 >= level.getMaxBuildHeight()) {
+            return new Terrain(data, supportDepth, waterDepth, System.nanoTime() + PARTIAL_TTL_NANOS);
+        }
+        int ox = ChunkPos.getX(key) << 4;
+        int oz = ChunkPos.getZ(key) << 4;
+        for (int z = 0; z < 16; z++) {
+            for (int x = 0; x < 16; x++) {
+                int flags = VALID;
+                for (int dy = -2; dy <= 3; dy++) {
+                    pos.set(ox + x, sea + dy, oz + z);
+                    BlockState block = level.getBlockState(pos);
+                    boolean water = block.getFluidState().is(FluidTags.WATER);
+                    boolean solid = block.blocksMotion() && !water && block.isCollisionShapeFullBlock(level, pos);
+                    if (dy == -1) {
+                        if (water && block.getCollisionShape(level, pos).isEmpty()) flags |= WATER;
+                        if (solid) flags |= BASE;
+                    } else if (dy == -2) {
+                        if (solid) flags |= SUPPORT;
+                    } else if (solid) {
+                        flags |= 1 << (dy + 3);
+                    } else if (water || !block.getCollisionShape(level, pos).isEmpty()) {
+                        flags |= AMBIGUOUS;
+                    }
+                }
+                int index = (z << 4) | x;
+                data[index] = (short) flags;
+                // Geometry-only grounding: connect the boundary down to its adjacent seabed depth.
+                if ((flags & (WATER | BASE)) != 0) {
+                    boolean land = (flags & BASE) != 0;
+                    for (int depth = 1; depth <= WaterEnclosureDetector.MAX_DEPTH_SCAN; depth++) {
+                        if (sea - 1 - depth < level.getMinBuildHeight()) break;
+                        pos.set(ox + x, sea - 1 - depth, oz + z);
+                        BlockState block = level.getBlockState(pos);
+                        boolean solid = block.blocksMotion() && !block.getFluidState().is(FluidTags.WATER)
+                                && block.isCollisionShapeFullBlock(level, pos);
+                        if (land) {
+                            if (!solid) break;
+                            supportDepth[index] = (byte) depth;
+                        } else if (solid || depth == WaterEnclosureDetector.MAX_DEPTH_SCAN) {
+                            waterDepth[index] = (byte) depth;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+        return new Terrain(data, supportDepth, waterDepth, System.nanoTime() + STABLE_TTL_NANOS);
+    }
+
+    private static Snapshot build(ServerLevel level, State state, long key, boolean complete) {
+        int[] nodes = new int[256];
+        Arrays.fill(nodes, UNKNOWN_NODE);
+        long tick = level.getGameTime();
+        int ox = ChunkPos.getX(key) << 4;
+        int oz = ChunkPos.getZ(key) << 4;
+        int count = 0;
+        int r = CoastalWaveMath.SEARCH_RADIUS;
+        if (complete) {
+            for (int z = oz - r; z <= oz + 15 + r; z++) {
+                for (int x = ox - r; x <= ox + 15 + r; x++) {
+                    int flags = state.flags(x, z);
+                    if ((flags & (BASE | SUPPORT | VALID)) != (BASE | SUPPORT | VALID)
+                            || (flags & AMBIGUOUS) != 0) continue;
+                    if (!state.waterQuery.isSolid(x - 1, z) && !state.waterQuery.isSolid(x + 1, z)
+                            && !state.waterQuery.isSolid(x, z - 1) && !state.waterQuery.isSolid(x, z + 1)) continue;
+                    int requiredDepth = 0;
+                    if (state.waterQuery.isSolid(x - 1, z)) requiredDepth = Math.max(requiredDepth, state.depth(x - 1, z, true));
+                    if (state.waterQuery.isSolid(x + 1, z)) requiredDepth = Math.max(requiredDepth, state.depth(x + 1, z, true));
+                    if (state.waterQuery.isSolid(x, z - 1)) requiredDepth = Math.max(requiredDepth, state.depth(x, z - 1, true));
+                    if (state.waterQuery.isSolid(x, z + 1)) requiredDepth = Math.max(requiredDepth, state.depth(x, z + 1, true));
+                    if (!CoastalWaveMath.isSupported(state.depth(x, z, false), requiredDepth)) continue;
+                    boolean cluster = EnclosureMath.hasConnectedCluster(state.baseQuery, x, z, WaterEnclosureDetector.MIN_CLUSTER_SIZE)
+                            && EnclosureMath.hasConnectedCluster(state.supportQuery, x, z, WaterEnclosureDetector.MIN_CLUSTER_SIZE);
+                    int type = CoastalWaveMath.classify(true, cluster, true, (flags >> 3) & 15);
+                    if (type != CoastalWaveMath.LOW_SHORE && type != CoastalWaveMath.HIGH_WALL) continue;
+                    state.candidateX[count] = x;
+                    state.candidateZ[count] = z;
+                    state.candidateType[count++] = type;
+                }
+            }
+        }
+        boolean hasWaves = false;
+        if (complete) {
+            for (int z = 0; z < 16; z++) {
+                for (int x = 0; x < 16; x++) {
+                    int wx = ox + x;
+                    int wz = oz + z;
+                    if (!state.waterQuery.isSolid(wx, wz)) {
+                        nodes[(z << 4) | x] = CoastalWaveMath.pack(0.0, CoastalWaveMath.NONE, 0.0);
+                        continue;
+                    }
+                    double best = r;
+                    int nearest = -1;
+                    boolean ambiguous = false;
+                    for (int c = 0; c < count; c++) {
+                        double d = CoastalWaveMath.distanceToColumn(wx + 0.5, wz + 0.5, state.candidateX[c], state.candidateZ[c]);
+                        if (d < best - 1e-6) {
+                            best = d;
+                            nearest = c;
+                            ambiguous = false;
+                        } else if (Math.abs(d - best) < 1e-6 && nearest >= 0
+                                && state.candidateType[c] != state.candidateType[nearest]) {
+                            ambiguous = true;
+                        }
+                    }
+                    int type = CoastalWaveMath.NONE;
+                    if (nearest >= 0) {
+                        type = ambiguous || !CoastalWaveMath.clearWaterPath(state.waterQuery, wx, wz,
+                                state.candidateX[nearest], state.candidateZ[nearest])
+                                ? CoastalWaveMath.UNKNOWN : state.candidateType[nearest];
+                    }
+                    double macro = type == CoastalWaveMath.LOW_SHORE || type == CoastalWaveMath.HIGH_WALL
+                            ? OceanEnvironment.getMacroEnclosureFactor(level, wx + 0.5, wz + 0.5) : 0.0;
+                    nodes[(z << 4) | x] = CoastalWaveMath.pack(best, type, macro);
+                    hasWaves |= type == CoastalWaveMath.LOW_SHORE || type == CoastalWaveMath.HIGH_WALL;
+                }
+            }
+        }
+        Snapshot old = state.fields.get(key);
+        long activeFrom = old != null && Arrays.equals(old.nodes(), nodes) ? old.activeFrom() : tick + 5;
+        return new Snapshot(nodes, ++state.revision, activeFrom, tick + (complete ? LAND_TTL_TICKS : 15), complete, hasWaves);
+    }
+
+    private static CoastalWaveSyncPayload payload(ServerLevel level, long key, Snapshot snapshot) {
+        return new CoastalWaveSyncPayload(level.dimension().location(), level.getSeaLevel(), key, snapshot.revision(),
+                snapshot.activeFrom(), snapshot.expiresAt(), snapshot.nodes());
+    }
+
+    private static void send(ServerLevel level, long key, Snapshot snapshot) {
+        PacketDistributor.sendToPlayersTrackingChunk(level, new ChunkPos(key), payload(level, key, snapshot));
+    }
+
+    private static void addBounded(LongLinkedOpenHashSet queue, long key, boolean priority) {
+        if (!queue.contains(key) && queue.size() >= MAX_CACHE_SIZE) queue.removeFirstLong();
+        if (priority) queue.addAndMoveToFirst(key); else queue.add(key);
+    }
+
+    private static <T> void putBounded(Long2ObjectLinkedOpenHashMap<T> cache, long key, T value) {
+        if (!cache.containsKey(key) && cache.size() >= MAX_CACHE_SIZE) cache.removeFirst();
+        cache.putAndMoveToLast(key, value);
+    }
+}
