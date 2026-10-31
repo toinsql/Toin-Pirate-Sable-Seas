@@ -559,6 +559,10 @@ public class OceanRenderer {
                     float sfTopB = stormFoam2[idx2TopB];
                     float sfBotA = stormFoam2[idx2BotA];
                     float sfBotB = stormFoam2[idx2BotB];
+                    float wcTopA = whitecapVal2[idx2TopA];
+                    float wcTopB = whitecapVal2[idx2TopB];
+                    float wcBotA = whitecapVal2[idx2BotA];
+                    float wcBotB = whitecapVal2[idx2BotB];
                     float aTopA = vertA2[idx2TopA];
                     float aTopB = vertA2[idx2TopB];
                     float aBotA = vertA2[idx2BotA];
@@ -568,12 +572,14 @@ public class OceanRenderer {
                     vertLight1[j1Start] = lightTopA;
                     foamVal1[j1Start] = foamTopA;
                     stormFoam1[j1Start] = sfTopA;
+                    whitecapVal1[j1Start] = wcTopA;
                     vertA1[j1Start] = aTopA;
                     int lastRow1 = steps1 * count1;
                     vertY1[lastRow1 + j1Start] = yBotA;
                     vertLight1[lastRow1 + j1Start] = lightBotA;
                     foamVal1[lastRow1 + j1Start] = foamBotA;
                     stormFoam1[lastRow1 + j1Start] = sfBotA;
+                    whitecapVal1[lastRow1 + j1Start] = wcBotA;
                     vertA1[lastRow1 + j1Start] = aBotA;
 
                     for (int d = 1; d < 4; d++) {
@@ -584,6 +590,8 @@ public class OceanRenderer {
                         foamVal1[lastRow1 + j1Start + d] = (1.0f - t) * foamBotA + t * foamBotB;
                         stormFoam1[j1Start + d] = (1.0f - t) * sfTopA + t * sfTopB;
                         stormFoam1[lastRow1 + j1Start + d] = (1.0f - t) * sfBotA + t * sfBotB;
+                        whitecapVal1[j1Start + d] = (1.0f - t) * wcTopA + t * wcTopB;
+                        whitecapVal1[lastRow1 + j1Start + d] = (1.0f - t) * wcBotA + t * wcBotB;
                         vertA1[j1Start + d] = (1.0f - t) * aTopA + t * aTopB;
                         vertA1[lastRow1 + j1Start + d] = (1.0f - t) * aBotA + t * aBotB;
                     }
@@ -610,6 +618,10 @@ public class OceanRenderer {
                     float sfLeftB = stormFoam2[idx2LeftB];
                     float sfRightA = stormFoam2[idx2RightA];
                     float sfRightB = stormFoam2[idx2RightB];
+                    float wcLeftA = whitecapVal2[idx2LeftA];
+                    float wcLeftB = whitecapVal2[idx2LeftB];
+                    float wcRightA = whitecapVal2[idx2RightA];
+                    float wcRightB = whitecapVal2[idx2RightB];
                     float aLeftA = vertA2[idx2LeftA];
                     float aLeftB = vertA2[idx2LeftB];
                     float aRightA = vertA2[idx2RightA];
@@ -619,11 +631,13 @@ public class OceanRenderer {
                     vertLight1[i1Start * count1] = lightLeftA;
                     foamVal1[i1Start * count1] = foamLeftA;
                     stormFoam1[i1Start * count1] = sfLeftA;
+                    whitecapVal1[i1Start * count1] = wcLeftA;
                     vertA1[i1Start * count1] = aLeftA;
                     vertY1[i1Start * count1 + steps1] = yRightA;
                     vertLight1[i1Start * count1 + steps1] = lightRightA;
                     foamVal1[i1Start * count1 + steps1] = foamRightA;
                     stormFoam1[i1Start * count1 + steps1] = sfRightA;
+                    whitecapVal1[i1Start * count1 + steps1] = wcRightA;
                     vertA1[i1Start * count1 + steps1] = aRightA;
 
                     for (int d = 1; d < 4; d++) {
@@ -634,6 +648,8 @@ public class OceanRenderer {
                         foamVal1[(i1Start + d) * count1 + steps1] = (1.0f - t) * foamRightA + t * foamRightB;
                         stormFoam1[(i1Start + d) * count1] = (1.0f - t) * sfLeftA + t * sfLeftB;
                         stormFoam1[(i1Start + d) * count1 + steps1] = (1.0f - t) * sfRightA + t * sfRightB;
+                        whitecapVal1[(i1Start + d) * count1] = (1.0f - t) * wcLeftA + t * wcLeftB;
+                        whitecapVal1[(i1Start + d) * count1 + steps1] = (1.0f - t) * wcRightA + t * wcRightB;
                         vertA1[(i1Start + d) * count1] = (1.0f - t) * aLeftA + t * aLeftB;
                         vertA1[(i1Start + d) * count1 + steps1] = (1.0f - t) * aRightA + t * aRightB;
                     }
@@ -644,18 +660,21 @@ public class OceanRenderer {
                 vertLight1[steps1] = vertLight2[i2Min * count2 + j2Max];
                 foamVal1[steps1] = foamVal2[i2Min * count2 + j2Max];
                 stormFoam1[steps1] = stormFoam2[i2Min * count2 + j2Max];
+                whitecapVal1[steps1] = whitecapVal2[i2Min * count2 + j2Max];
                 vertA1[steps1] = vertA2[i2Min * count2 + j2Max];
 
                 vertY1[steps1 * count1 + steps1] = vertY2[i2Max * count2 + j2Max];
                 vertLight1[steps1 * count1 + steps1] = vertLight2[i2Max * count2 + j2Max];
                 foamVal1[steps1 * count1 + steps1] = foamVal2[i2Max * count2 + j2Max];
                 stormFoam1[steps1 * count1 + steps1] = stormFoam2[i2Max * count2 + j2Max];
+                whitecapVal1[steps1 * count1 + steps1] = whitecapVal2[i2Max * count2 + j2Max];
                 vertA1[steps1 * count1 + steps1] = vertA2[i2Max * count2 + j2Max];
 
                 vertY1[steps1 * count1] = vertY2[i2Max * count2 + j2Min];
                 vertLight1[steps1 * count1] = vertLight2[i2Max * count2 + j2Min];
                 foamVal1[steps1 * count1] = foamVal2[i2Max * count2 + j2Min];
                 stormFoam1[steps1 * count1] = stormFoam2[i2Max * count2 + j2Min];
+                whitecapVal1[steps1 * count1] = whitecapVal2[i2Max * count2 + j2Min];
                 vertA1[steps1 * count1] = vertA2[i2Max * count2 + j2Min];
             }
         }
@@ -714,7 +733,9 @@ public class OceanRenderer {
                     continue;
                 }
 
-                foamVal0[idx] = FOAM_FIELD.getFoam(wx, wz) * factor;
+                float crestFoam0 = GerstnerOcean.getCrestFoam(wx, wz, timeSec, totalOctaves);
+                float fieldFoam0 = FOAM_FIELD.getFoam(wx, wz);
+                foamVal0[idx] = Math.max(crestFoam0, fieldFoam0) * factor;
                 GerstnerOcean.WaveSample sample = GerstnerOcean.sampleWave(wx, wz, gameTime, partialTick);
                 double swellFull = GerstnerOcean.smoothSwell(sample.displacedY() - seaLevel, weather);
                 float fineY = (float) (baseWaterLevel + swellFull * factor);
@@ -778,6 +799,18 @@ public class OceanRenderer {
                 float yBotB = vertY1[idx1BotB];
                 int lightTopA = vertLight1[idx1TopA];
                 int lightBotA = vertLight1[idx1BotA];
+                float foamTopA = foamVal1[idx1TopA];
+                float foamTopB = foamVal1[idx1TopB];
+                float foamBotA = foamVal1[idx1BotA];
+                float foamBotB = foamVal1[idx1BotB];
+                float sfTopA = stormFoam1[idx1TopA];
+                float sfTopB = stormFoam1[idx1TopB];
+                float sfBotA = stormFoam1[idx1BotA];
+                float sfBotB = stormFoam1[idx1BotB];
+                float wcTopA = whitecapVal1[idx1TopA];
+                float wcTopB = whitecapVal1[idx1TopB];
+                float wcBotA = whitecapVal1[idx1BotA];
+                float wcBotB = whitecapVal1[idx1BotB];
                 float aTopA0 = vertA1[idx1TopA];
                 float aTopB0 = vertA1[idx1TopB];
                 float aBotA0 = vertA1[idx1BotA];
@@ -785,16 +818,28 @@ public class OceanRenderer {
 
                 vertY0[j0Start] = yTopA;
                 vertLight0[j0Start] = lightTopA;
+                foamVal0[j0Start] = foamTopA;
+                stormFoam0[j0Start] = sfTopA;
+                whitecapVal0[j0Start] = wcTopA;
                 vertA0[j0Start] = aTopA0;
                 int lastRow0 = steps0 * count0;
                 vertY0[lastRow0 + j0Start] = yBotA;
                 vertLight0[lastRow0 + j0Start] = lightBotA;
+                foamVal0[lastRow0 + j0Start] = foamBotA;
+                stormFoam0[lastRow0 + j0Start] = sfBotA;
+                whitecapVal0[lastRow0 + j0Start] = wcBotA;
                 vertA0[lastRow0 + j0Start] = aBotA0;
 
                 for (int d = 1; d < 4; d++) {
                     float t = d * 0.25f;
                     vertY0[j0Start + d] = (1.0f - t) * yTopA + t * yTopB;
                     vertY0[lastRow0 + j0Start + d] = (1.0f - t) * yBotA + t * yBotB;
+                    foamVal0[j0Start + d] = (1.0f - t) * foamTopA + t * foamTopB;
+                    foamVal0[lastRow0 + j0Start + d] = (1.0f - t) * foamBotA + t * foamBotB;
+                    stormFoam0[j0Start + d] = (1.0f - t) * sfTopA + t * sfTopB;
+                    stormFoam0[lastRow0 + j0Start + d] = (1.0f - t) * sfBotA + t * sfBotB;
+                    whitecapVal0[j0Start + d] = (1.0f - t) * wcTopA + t * wcTopB;
+                    whitecapVal0[lastRow0 + j0Start + d] = (1.0f - t) * wcBotA + t * wcBotB;
                     vertA0[j0Start + d] = (1.0f - t) * aTopA0 + t * aTopB0;
                     vertA0[lastRow0 + j0Start + d] = (1.0f - t) * aBotA0 + t * aBotB0;
                 }
@@ -813,6 +858,18 @@ public class OceanRenderer {
                 float yRightB = vertY1[idx1RightB];
                 int lightLeftA = vertLight1[idx1LeftA];
                 int lightRightA = vertLight1[idx1RightA];
+                float foamLeftA = foamVal1[idx1LeftA];
+                float foamLeftB = foamVal1[idx1LeftB];
+                float foamRightA = foamVal1[idx1RightA];
+                float foamRightB = foamVal1[idx1RightB];
+                float sfLeftA = stormFoam1[idx1LeftA];
+                float sfLeftB = stormFoam1[idx1LeftB];
+                float sfRightA = stormFoam1[idx1RightA];
+                float sfRightB = stormFoam1[idx1RightB];
+                float wcLeftA = whitecapVal1[idx1LeftA];
+                float wcLeftB = whitecapVal1[idx1LeftB];
+                float wcRightA = whitecapVal1[idx1RightA];
+                float wcRightB = whitecapVal1[idx1RightB];
                 float aLeftA0 = vertA1[idx1LeftA];
                 float aLeftB0 = vertA1[idx1LeftB];
                 float aRightA0 = vertA1[idx1RightA];
@@ -820,15 +877,27 @@ public class OceanRenderer {
 
                 vertY0[i0Start * count0] = yLeftA;
                 vertLight0[i0Start * count0] = lightLeftA;
+                foamVal0[i0Start * count0] = foamLeftA;
+                stormFoam0[i0Start * count0] = sfLeftA;
+                whitecapVal0[i0Start * count0] = wcLeftA;
                 vertA0[i0Start * count0] = aLeftA0;
                 vertY0[i0Start * count0 + steps0] = yRightA;
                 vertLight0[i0Start * count0 + steps0] = lightRightA;
+                foamVal0[i0Start * count0 + steps0] = foamRightA;
+                stormFoam0[i0Start * count0 + steps0] = sfRightA;
+                whitecapVal0[i0Start * count0 + steps0] = wcRightA;
                 vertA0[i0Start * count0 + steps0] = aRightA0;
 
                 for (int d = 1; d < 4; d++) {
                     float t = d * 0.25f;
                     vertY0[(i0Start + d) * count0] = (1.0f - t) * yLeftA + t * yLeftB;
                     vertY0[(i0Start + d) * count0 + steps0] = (1.0f - t) * yRightA + t * yRightB;
+                    foamVal0[(i0Start + d) * count0] = (1.0f - t) * foamLeftA + t * foamLeftB;
+                    foamVal0[(i0Start + d) * count0 + steps0] = (1.0f - t) * foamRightA + t * foamRightB;
+                    stormFoam0[(i0Start + d) * count0] = (1.0f - t) * sfLeftA + t * sfLeftB;
+                    stormFoam0[(i0Start + d) * count0 + steps0] = (1.0f - t) * sfRightA + t * sfRightB;
+                    whitecapVal0[(i0Start + d) * count0] = (1.0f - t) * wcLeftA + t * wcLeftB;
+                    whitecapVal0[(i0Start + d) * count0 + steps0] = (1.0f - t) * wcRightA + t * wcRightB;
                     vertA0[(i0Start + d) * count0] = (1.0f - t) * aLeftA0 + t * aLeftB0;
                     vertA0[(i0Start + d) * count0 + steps0] = (1.0f - t) * aRightA0 + t * aRightB0;
                 }
@@ -837,14 +906,23 @@ public class OceanRenderer {
             // Close the final corners of Ring 0
             vertY0[steps0] = vertY1[i1Min * count1 + j1Max];
             vertLight0[steps0] = vertLight1[i1Min * count1 + j1Max];
+            foamVal0[steps0] = foamVal1[i1Min * count1 + j1Max];
+            stormFoam0[steps0] = stormFoam1[i1Min * count1 + j1Max];
+            whitecapVal0[steps0] = whitecapVal1[i1Min * count1 + j1Max];
             vertA0[steps0] = vertA1[i1Min * count1 + j1Max];
 
             vertY0[steps0 * count0 + steps0] = vertY1[i1Max * count1 + j1Max];
             vertLight0[steps0 * count0 + steps0] = vertLight1[i1Max * count1 + j1Max];
+            foamVal0[steps0 * count0 + steps0] = foamVal1[i1Max * count1 + j1Max];
+            stormFoam0[steps0 * count0 + steps0] = stormFoam1[i1Max * count1 + j1Max];
+            whitecapVal0[steps0 * count0 + steps0] = whitecapVal1[i1Max * count1 + j1Max];
             vertA0[steps0 * count0 + steps0] = vertA1[i1Max * count1 + j1Max];
 
             vertY0[steps0 * count0] = vertY1[i1Max * count1 + j1Min];
             vertLight0[steps0 * count0] = vertLight1[i1Max * count1 + j1Min];
+            foamVal0[steps0 * count0] = foamVal1[i1Max * count1 + j1Min];
+            stormFoam0[steps0 * count0] = stormFoam1[i1Max * count1 + j1Min];
+            whitecapVal0[steps0 * count0] = whitecapVal1[i1Max * count1 + j1Min];
             vertA0[steps0 * count0] = vertA1[i1Max * count1 + j1Min];
         }
 
@@ -1093,11 +1171,15 @@ public class OceanRenderer {
         if (!isCameraUnderwater && foamConsumer != null
                 && (foamVal0[idx00] > 0.01f || foamVal0[idx01] > 0.01f
                 || foamVal0[idx10] > 0.01f || foamVal0[idx11] > 0.01f)) {
+            double cx = (x0 + x1) * 0.5;
+            double cz = (z0 + z1) * 0.5;
+            double distToCam = Math.hypot(cx - camX, cz - camZ);
+            float distYOffset = (float) (distToCam * 0.0004);
             float fu0 = (float) (x0 * FOAM_UV_SCALE);
             float fu1 = (float) (x1 * FOAM_UV_SCALE);
             float fv0 = (float) (z0 * FOAM_UV_SCALE);
             float fv1 = (float) (z1 * FOAM_UV_SCALE);
-            float yOff = FOAM_Y_OFFSET - (float) camY;
+            float yOff = (FOAM_Y_OFFSET + distYOffset) - (float) camY;
             float relX0 = (float) (x0 - camX);
             float relX1 = (float) (x1 - camX);
             float relZ0 = (float) (z0 - camZ);
@@ -1127,7 +1209,11 @@ public class OceanRenderer {
         float sf11 = stormFoam0[idx11];
         float sf10 = stormFoam0[idx10];
         if (!isCameraUnderwater && foamConsumer != null && (sf00 > 0.02f || sf01 > 0.02f || sf11 > 0.02f || sf10 > 0.02f)) {
-            float stormYOff = FOAM_Y_OFFSET + 0.015f;
+            double cx = (x0 + x1) * 0.5;
+            double cz = (z0 + z1) * 0.5;
+            double distToCam = Math.hypot(cx - camX, cz - camZ);
+            float distYOffset = (float) (distToCam * 0.0004);
+            float stormYOff = FOAM_Y_OFFSET + 0.015f + distYOffset;
             renderStormFoamQuad(
                     foamConsumer, poseMatrix,
                     x0, x1, z0, z1,
@@ -1145,13 +1231,17 @@ public class OceanRenderer {
         float wc11 = whitecapVal0[idx11];
         float wc10 = whitecapVal0[idx10];
         if (!isCameraUnderwater && whitecapsConsumer != null && (wc00 > 0.02f || wc01 > 0.02f || wc11 > 0.02f || wc10 > 0.02f)) {
+            double cx = (x0 + x1) * 0.5;
+            double cz = (z0 + z1) * 0.5;
+            double distToCam = Math.hypot(cx - camX, cz - camZ);
+            float distYOffset = (float) (distToCam * 0.0004);
             renderWhitecapsQuad(
                     whitecapsConsumer, poseMatrix,
                     x0, x1, z0, z1,
                     vertY0[idx00], vertY0[idx01], vertY0[idx11], vertY0[idx10],
                     vertLight0[idx00], vertLight0[idx01], vertLight0[idx11], vertLight0[idx10],
                     wc00, wc01, wc11, wc10,
-                    0.0f, camX, camY, camZ
+                    distYOffset, camX, camY, camZ
             );
         }
     }
@@ -1268,7 +1358,7 @@ public class OceanRenderer {
         }
 
         // Textured foam overlay
-        if (!isCameraUnderwater && foamConsumer != null && (f00 >= 0.05f || f01 >= 0.05f || f11 >= 0.05f || f10 >= 0.05f)) {
+        if (!isCameraUnderwater && foamConsumer != null && (f00 > 0.01f || f01 > 0.01f || f11 > 0.01f || f10 > 0.01f)) {
             double cx = (x0 + x1) * 0.5;
             double cz = (z0 + z1) * 0.5;
             double distToCam = Math.hypot(cx - camX, cz - camZ);
@@ -1280,7 +1370,7 @@ public class OceanRenderer {
                         : 1.0;
                 if (fade > 0.001) {
                     float fFade = (float) fade;
-                    float yOffset = (float) (0.02 + distToCam * 0.0004);
+                    float yOffset = (float) (FOAM_Y_OFFSET + distToCam * 0.0004);
                     renderFoamQuad(
                             foamConsumer, poseMatrix,
                             x0, x1, z0, z1,
@@ -1306,7 +1396,7 @@ public class OceanRenderer {
                         : 1.0;
                 if (fade > 0.001) {
                     float fFade = (float) fade;
-                    float stormYOffset = (float) (0.02 + distToCam * 0.0004 + 0.015);
+                    float stormYOffset = (float) (FOAM_Y_OFFSET + 0.015f + distToCam * 0.0004);
                     renderStormFoamQuad(
                             foamConsumer, poseMatrix,
                             x0, x1, z0, z1,
@@ -1459,7 +1549,7 @@ public class OceanRenderer {
         }
 
         // Textured foam overlay
-        if (!isCameraUnderwater && foamConsumer != null && (f00 >= 0.05f || f01 >= 0.05f || f11 >= 0.05f || f10 >= 0.05f)) {
+        if (!isCameraUnderwater && foamConsumer != null && (f00 > 0.01f || f01 > 0.01f || f11 > 0.01f || f10 > 0.01f)) {
             double cx = (x0 + x1) * 0.5;
             double cz = (z0 + z1) * 0.5;
             double distToCam = Math.hypot(cx - camX, cz - camZ);
@@ -1471,7 +1561,7 @@ public class OceanRenderer {
                         : 1.0;
                 if (fade > 0.001) {
                     float fFade = (float) fade;
-                    float yOffset = (float) (0.02 + distToCam * 0.0004);
+                    float yOffset = (float) (FOAM_Y_OFFSET + distToCam * 0.0004);
                     renderFoamQuad(
                             foamConsumer, poseMatrix,
                             x0, x1, z0, z1,
@@ -1497,7 +1587,7 @@ public class OceanRenderer {
                         : 1.0;
                 if (fade > 0.001) {
                     float fFade = (float) fade;
-                    float stormYOffset = (float) (0.02 + distToCam * 0.0004 + 0.015);
+                    float stormYOffset = (float) (FOAM_Y_OFFSET + 0.015f + distToCam * 0.0004);
                     renderStormFoamQuad(
                             foamConsumer, poseMatrix,
                             x0, x1, z0, z1,
