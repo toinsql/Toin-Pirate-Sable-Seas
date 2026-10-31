@@ -334,9 +334,8 @@ public final class OceanEnvironment {
         if (aboveState.blocksMotion() && !aboveState.getFluidState().is(FluidTags.WATER)) {
             return false;
         }
-        pos.set(x, seaY + 1, z);
-        BlockState above2 = level.getBlockState(pos);
-        return !(above2.blocksMotion() && !above2.getFluidState().is(FluidTags.WATER));
+        return true;
+
     }
 
     /* =========================================================================
@@ -731,7 +730,7 @@ public final class OceanEnvironment {
         }
 
         // Contact mask around (and slightly beyond) the chunk:
-        // A column is a contact column if physical solid coast: no water at seaY-1, solid at seaY, or solid roof at seaY+1.
+        // A column is a contact column if physical solid coast: no water at seaY-1, or solid at seaY (blocks higher above the water do not flatten it).
         int size = 16 + 2 * scanDist;
         boolean[] boundary = new boolean[size * size];
         boolean anyContact = false;
@@ -761,13 +760,6 @@ public final class OceanEnvironment {
                     continue;
                 }
 
-                pos.set(wx, seaY + 1, wz);
-                BlockState stateRoof = queryLevel.getBlockState(pos);
-                if (stateRoof.blocksMotion() && !stateRoof.getFluidState().is(FluidTags.WATER)) {
-                    boundary[mx * size + mz] = true;
-                    anyContact = true;
-                    continue;
-                }
             }
         }
 
