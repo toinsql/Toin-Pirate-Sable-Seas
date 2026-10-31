@@ -588,6 +588,8 @@ Do not create subagents. Inspect and implement this scoped task directly. Before
 
 Task M6.2: Add the Steel Rope item based on Create Simulated's rope coupling.
 
+Use the Blockbench MCP to inspect and prepare the Minecraft Java item model and its texture where appropriate. Keep the generated-item format if a flat icon is sufficient. Visually inspect the result and export the game-ready assets; if the MCP or Blockbench is unavailable, report the blocker and do not claim the asset was inspected.
+
 Read: docs/notes/M6_rope_research.md, create-aeronautics-1.3.2-decompiled/simulated/dev/simulated_team/simulated/content/items/rope/RopeItem/RopeItem.java, registry/ModItems.java.
 Do:
 1. Register item `steel_rope` (class SteelRopeItem extends Item, stack size 16) in ModItems and add it to the creative tab list.
@@ -622,13 +624,15 @@ Do not create subagents. Inspect and implement this scoped task directly. Before
 
 Task M6.4: Add the Anchor block and block entity inspired by RopeConnectorBlock.
 
+Use the Blockbench MCP to create, texture, inspect and export a Minecraft Java block model for the anchor mechanism, compatible with the existing asset conventions. Use the exported model in the mod. If the MCP or Blockbench is unavailable, report the blocker; do not claim visual inspection was performed.
+
 Read: registry/ModBlocks.java, ModItems.java, ModBlockEntities.java (M6.1), anchor/AnchorTetherMath.java (M6.3), create-aeronautics-1.3.2-decompiled/simulated/dev/simulated_team/simulated/content/blocks/rope/rope_connector/RopeConnectorBlock.java, RopeConnectorBlockEntity.java.
 Do:
 1. Block `anchor` (class anchor/AnchorBlock extends BaseEntityBlock, hardness 4, requires tool, sound METAL, properties via BlockBehaviour.Properties.of()). Implement codec(), getRenderShape -> MODEL, newBlockEntity.
 2. BlockEntity anchor/AnchorBlockEntity with fields: enum State {RAISED, LOWERING, GROUNDED, RAISING}, double ropeLength (current), double maxRopeLength = 48, double headWorldX/Y/Z (only valid when GROUNDED), boolean powered. Save/load with saveAdditional/loadAdditional (1.21.1 signatures take HolderLookup.Provider) and sync to clients with getUpdateTag/getUpdatePacket (ClientboundBlockEntityDataPacket.create(this)).
 3. Interaction: AnchorBlock.useWithoutItem (server side): toggle: RAISED/RAISING -> LOWERING, LOWERING/GROUNDED -> RAISING; send a chat actionbar message "Anchor lowering"/"Anchor raising". neighborChanged: on redstone rising edge do the same toggle. If player right-clicks with sableseas:steel_rope, link or adjust rope length.
 4. A static ticker (BlockEntityTicker server side only) that: when LOWERING: ropeLength = AnchorTetherMath.nextRopeLength(ropeLength, max, 0.25, true); when RAISING: decrease to 0 then state RAISED. NO ground detection yet. setChanged + sendBlockUpdated when state changes.
-5. Register block, BlockItem (add to creative tab), BlockEntityType. Add blockstates/anchor.json, models/block/anchor.json (use a simple model or placeholder cube with textures/block/anchor.png), models/item/anchor.json (parent block), loot table data/sableseas/loot_table/blocks/anchor.json (drops itself), lang "block.sableseas.anchor" = "Anchor", recipe data/sableseas/recipe/anchor.json (shaped: 5 iron ingots in a V + 1 sableseas:steel_rope on top centre, result 1 anchor).
+5. Register block, BlockItem (add to creative tab), BlockEntityType. Add blockstates/anchor.json, the exported models/block/anchor.json and its textures, models/item/anchor.json (parent block), loot table data/sableseas/loot_table/blocks/anchor.json (drops itself), lang "block.sableseas.anchor" = "Anchor", recipe data/sableseas/recipe/anchor.json (shaped: 5 iron ingots in a V + 1 sableseas:steel_rope on top centre, result 1 anchor).
 Run ./gradlew compileJava --no-daemon. Report.
 ```
 
@@ -670,12 +674,14 @@ Start by delegating up to two independent read-only investigations to luna_scout
 
 Task M6.7: Render the anchor head and the steel rope strand.
 
+Use the Blockbench MCP to create, texture, visually inspect and export a Minecraft-compatible anchor-head model. Integrate it with the moving head renderer, checking scale and orientation in game. Keep the variable-length rope procedural. If the MCP or Blockbench is unavailable, report the blocker and do not claim visual checks were performed.
+
 Read: docs/notes/M6_rope_research.md, anchor/AnchorBlockEntity.java, create-aeronautics-1.3.2-decompiled/simulated/dev/simulated_team/simulated/content/blocks/rope/strand/client/RopeStrandRenderer.java, RopeConnectorRenderer.java.
 Do:
 1. Create client/AnchorRenderer implements BlockEntityRenderer<AnchorBlockEntity>. Register it with EntityRenderersEvent.RegisterRenderers on the mod event bus inside SableSeasClient.init.
 2. The rope is rendered as a ribbon or strand (width 0.08 m) drawn from the block attachment point to the anchor head in world space, following the quad ribbon techniques from RopeStrandRenderer.
 3. Head position (client): if state is GROUNDED use the stored head world position converted to the block's local space with SableSubLevelHandler.worldToLocal (null sublevel -> same space); otherwise head = block centre + (0, -ropeLength, 0) in WORLD down converted likewise. Use RenderType.entityCutout with the steel rope texture (sableseas:textures/item/steel_rope.png or textures/block/steel_rope.png) or RenderType.lines if needed. Light = LevelRenderer.getLightColor at the block.
-4. The head: draw a small iron anchor weight (0.5 m) at the head using Minecraft.getInstance().getBlockRenderer().renderSingleBlock with `minecraft:iron_block`.
+4. The head: render the exported anchor-head model at the head position, approximately 0.5 m in size, using the appropriate existing Minecraft rendering APIs.
 5. getRenderBoundingBox: override `getRenderBoundingBox(AnchorBlockEntity)` returning an AABB expanding from the block to the anchor head, ensuring it is never culled off-screen.
 Run ./gradlew compileJava --no-daemon. Report. Then add docs/notes/M6_manual_qa.md: place anchor on a Sable ship; right click lowers; head touches seabed; ship stops drifting with M5 currents on; right click again raises; save/reload world keeps GROUNDED state.
 Also, at the end of your response, provide a brief summary and a mini-tutorial (anchor crafting recipes, how to place and operate the anchor on a ship, redstone integration, controls) covering everything added and modified in milestone M6.
