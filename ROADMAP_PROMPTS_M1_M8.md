@@ -1,4 +1,4 @@
-# Sable Seas – Roadmap de Prompts (M0 … M17)
+# Sable Seas – Roadmap de Prompts (M0 … M18)
 
 Cada bloco de tarefa é independente: selecione o modelo e effort do título e cole P0 seguido da tarefa. Execute uma subtarefa por vez. As escolhas são estimativas, sem garantia de custo ou qualidade; disponibilidade e franquia dependem da conta. Ciclos são instruções no prompt, não repetição automática. Use Goal apenas se disponível e necessário para um trabalho longo e incerto, com orçamento definido.
 
@@ -19,6 +19,7 @@ Use esta tabela como sequência de conversas. Cada linha é um chat novo; faça 
 | **7 — Oclusão do casco** | M7.1 → M7.2 → M7.3 → M7.4 → M7.5 → M7.6 → M7.7 → M7.8 → M7.9 | M7.8 é opcional; faça apenas se o culling de CPU deixar bordas visíveis. |
 | **8 — Alagamento do casco** | M8.1 → M8.2 → M8.3 → M8.4 → M8.5 → M8.6 → M8.7 → M8.8 → M8.9 | Requer M7 e M6.1. Por ser um fluxo integrado complexo, mantenha um chat próprio para este marco. |
 | **9 — Refração costeira** | M17.1 | Requer M1 e M12 recomendados; independente dos marcos de casco. |
+| **10 — Ondas costeiras e retorno ao mar** | M18.1 → M18.2 → M18.3 → M18.4 | Após M1, M12, M14 e M17; use os resultados reais dessas tarefas como base. |
 
 Dentro de cada chat, continue na mesma conversa para corrigir uma subtarefa. Ao trocar de modelo ou retomar depois de uma interrupção, passe um resumo curto e peça para conferir o estado atual no código e no Git. Se Luna não concluir em até três ciclos, encaminhe erros e evidências para Terra; use Sol para dificuldades de arquitetura ou paridade.
 
@@ -48,6 +49,7 @@ A ordem abaixo foi organizada em fases progressivas. As tarefas visuais e espaci
 | **15** | **M6** Âncoras + corda de aço | M5 (opcional) | Bloco/item usando a mecânica do `rope_coupling` do Create: Simulated |
 | **16** | **M7** 🔴 Oclusão de água no casco | – | Base do M8; culling da água dentro do casco oco de navios Sable |
 | **17** | **M8** 🔴 Alagamento + balde | M6.1, M7 | Simulação de água fina entrando no casco + mecânica de balde |
+| **18** | **M18** Ondas costeiras, espuma e corrente de retorno | M1, M12, M14, M17 | Ondas junto à terra, com comportamento distinto para costa baixa e parede alta. |
 
 ## Estado do projeto
 
@@ -1982,3 +1984,49 @@ Also, at the end of your response, provide a brief summary and a mini-tutorial (
 
 
 
+
+# M18 – Ondas costeiras, espuma e corrente de retorno
+
+**Objetivo:** Criar ondas direcionadas à terra, espuma que avança após a quebra e uma corrente de retorno. A classificação depende da geometria da terra, sem exigir bioma de praia ou blocos específicos. Distâncias são horizontais, em blocos, até a costa válida mais próxima. As regras abaixo descrevem o comportamento desejado; confirme como integrá-las aos sistemas existentes antes de alterar a matemática das ondas.
+
+### M18.1 – Investigação e classificação da costa — **GPT-6.1 Sol · High · até 2 subagentes Luna · ciclos**
+
+```text
+Start with up to two independent read-only luna_scout investigations: one for shoreline detection, caching and wave parity, and one for foam, currents and entity forces. Review their findings yourself. If unavailable, investigate directly and report it. Use at most three diagnose/implement/verify cycles and stop early on success.
+
+Task M18.1: Inspect the existing shoreline, enclosure, coastal refraction, wave, foam and current systems. Document an integration plan in docs/notes/M18_coastal_waves_findings.md. Identify actual APIs, existing behavior, performance risks, affected entities and conflicts with M1, M12, M14 and M17. Do not change gameplay code.
+
+Define a geometry-based classification using the existing valid land/connected-ground rules where appropriate: low shore is land meeting the water at sea level; a high wall has solid land extending at least four blocks above sea level at the relevant water-facing shoreline column. Do not use biome names or specific block types. Describe how to handle missing, obstructed or ambiguous samples safely and how to reuse bounded caches and invalidation. Verify the plan preserves render/physics parity and does not scan blocks or allocate per rendered vertex. Report findings, remaining uncertainties, a brief summary and a mini-tutorial explaining the classification.
+```
+
+### M18.2 – Ondas direcionadas à costa — **GPT-6.1 Sol · High · até 2 subagentes Luna · ciclos**
+
+```text
+Use up to two luna_scout agents for independent read-only investigation only if needed to resolve wave parity and shoreline caching; review their evidence. Otherwise work directly. Use at most three diagnose/implement/verify cycles and stop early on success.
+
+Task M18.2: Using the M18.1 findings and current code, implement coastal waves directed towards the nearest valid land, with the same surface used by rendering and physics.
+
+For low shore, coastal waves form at a horizontal distance of 50 blocks, travel towards land, progressively decrease in size between 50 and 20 blocks, and disappear at 20 blocks. For high walls, coastal waves form at 25 blocks, travel towards the wall and retain their size until they hit it; do not apply the low-shore fade. Blend at boundaries to avoid visible discontinuities while retaining these distances. This is a coastal wave contribution; preserve unrelated open-ocean waves and existing enclosure behavior unless integration requires an explicitly documented adjustment.
+
+Do not infer shore from biome or a specific block material. Reuse existing cached land direction and classification where feasible; respect cache limits and TTL, preserve render/physics parity, and avoid per-vertex allocations or block scans. Add meaningful pure-math tests for distances, direction, classification boundaries and continuity; run the relevant tests and compile. Report verification, a brief summary and a mini-tutorial.
+```
+
+### M18.3 – Espuma após a quebra — **GPT-6.1 Terra · High · sem subagentes · ciclos**
+
+```text
+Do not create subagents. Inspect existing foam and M18.1–M18.2 first. Use at most three diagnose/implement/verify cycles and stop early on success.
+
+Task M18.3: When a low-shore coastal wave disappears at 20 blocks from land, generate foam that travels towards that land. Its travel distance varies naturally: some foam reaches the water's edge and some dissipates earlier. Keep the foam oriented towards the shore throughout its movement, including on irregular coastlines. Use bounded, stable variation and the existing foam rendering/simulation infrastructure where practical; avoid per-vertex allocations, unbounded state, floating foam on dry blocks and abrupt changes. High-wall waves do not use the low-shore disappearance rule.
+
+Add meaningful tests for any extracted pure motion or decay math, and a manual QA checklist for varied shore shapes and distances. Run relevant tests and compile. Report actual checks, a brief summary and a mini-tutorial.
+```
+
+### M18.4 – Corrente de retorno e validação — **GPT-6.1 Sol · High · até 2 subagentes Luna · ciclos**
+
+```text
+Use up to two luna_scout agents for independent read-only investigation of existing entity/current integration and client/server behavior if needed. Review their findings yourself. Use at most three diagnose/implement/verify cycles and stop early on success.
+
+Task M18.4: Within 25 horizontal blocks of a low shore, water pulls floating objects away from land towards the sea, even while foam visually moves shoreward. Integrate with the existing server-authoritative current and entity systems, covering existing supported floating entities such as items, boats and Sable ships where their integration supports it. Identify any unsupported object types rather than claiming universal coverage. Blend the force smoothly at the 25-block boundary, bound its strength and avoid applying it twice or introducing vertical launches. Preserve normal movement beyond this zone. For high walls, retain existing current behavior; the specified return current applies to low shores.
+
+Resolve interaction with M17's shoreward drift explicitly so the net coastal force in the low-shore return zone points seaward. Add meaningful tests for direction, threshold, blending and interaction with existing forces. Add docs/notes/M18_manual_qa.md covering low shore at 50, 25 and 20 blocks, foam reaching or failing to reach shore, a four-block wall, mixed terrain, different solid materials and biomes, floating objects, multiplayer parity and performance. Run relevant tests and compile; distinguish checklist instructions from actual in-game results. Finish with status, changed files, verification, issues, a brief summary and a mini-tutorial.
+```
