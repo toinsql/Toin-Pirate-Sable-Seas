@@ -1,8 +1,8 @@
 # Sable Seas - Progress
 
 ## Current state
-Gerstner ocean waves with peaked crests, water tinting, enclosure dampening, multi-ring foam, storm whitecaps, wave transparency, persistent boat tilt/touchdown hydrodynamics, and deterministic macro ocean currents aligned with wave propagation.
-Currents synchronize across clients and gently drift vanilla boats, swimming entities, surface foam, and idle Sable ship sublevels (gated by a 2s external force check), with full physics/render parity on NeoForge 1.21.1.
+Gerstner ocean waves with peaked crests, water tinting, enclosure dampening, multi-ring foam, storm and ambient whitecaps, wave transparency, persistent boat tilt/touchdown hydrodynamics, and deterministic macro ocean currents aligned with wave propagation.
+Currents synchronize across clients and gently drift vanilla boats, swimming entities, surface foam, and idle Sable ship sublevels. Large waves now also apply horizontal undertow (pull against wave travel while a swell rises 8 blocks ahead) and crest surge (push along wave travel, stronger on higher waves) to swimmers (1.0x) and boats (0.75x), never touching motion.y. Toggles live in the common config (enableWaveSurge, waveSurgeMultiplier 0-2). NeoForge 1.21.1.
 
 ## Done
 - M0 (M0.1-M0.4) Shoreline light sampling, bottom culling & wake suppression: OceanRenderer.java, SableClientWakeHelper.java, SableSubLevelHandler.java, M0_manual_qa.md
@@ -18,9 +18,12 @@ Currents synchronize across clients and gently drift vanilla boats, swimming ent
 - M5 (M5.1-M5.6) Deterministic ocean currents, networking sync, boat/entity drift, foam advection & Sable ship idle drift: OceanCurrents.java, CurrentConfigSyncPayload.java, BoatWaveMixin.java, PlayerWaveMixin.java, SableSubLevelHandler.java, FoamField.java
 - M14 (M14.1-M14.5) Refined ambient ocean whitecaps with concentrated core & satellite flecks, zero-allocation buffers, configs & QA notes: OceanFoamRenderType.java, OceanFoamMath.java, OceanRenderer.java, SableSeasConfig.java, WaveCommands.java, M14_manual_qa.md
 - M16 (M16.1-M16.2) Wave undertow & crest surge hydrodynamics for swimming players and boats, config toggles & QA checklist: WaveSurgeMath.java, WaveSurgeMathTest.java, PlayerWaveMixin.java, BoatWaveMixin.java, SableSeasConfig.java, M16_manual_qa.md
+- M16 follow-up: surge sampled 8 blocks ahead, MAX_SURGE_SPEED 0.18, crest-height boost, push direction fixed to true wave travel (-windDir): WaveSurgeMath.java, WaveSurgeMathTest.java, PlayerWaveMixin.java, BoatWaveMixin.java
 
 ## Known problems
-none
+- M16 surge/undertow is not verified in game (docs/notes/M16_manual_qa.md checklist not run); strengths and the 8-block range are untuned.
+- Last full ./gradlew test (all passing) ran before the direction fix; the fix only changed mixin arguments and was checked with compileJava only. Mixins have no unit tests.
+- GEMINI.md does not exist in the repo root (was referenced in the task prompt).
 
 ## Next step
-M6.0
+M17.1
