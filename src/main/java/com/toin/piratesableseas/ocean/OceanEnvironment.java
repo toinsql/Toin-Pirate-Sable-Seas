@@ -157,6 +157,7 @@ public final class OceanEnvironment {
     public static void clearCache() {
         synchronized (CACHE_LOCK) {
             CHUNK_CACHE.clear();
+            LAND_CACHE.clear();
             SERVER_LAKE_CACHE.clear();
             CLIENT_LAKE_CACHE.clear();
             cacheEpoch++;
@@ -542,6 +543,115 @@ public final class OceanEnvironment {
         float c11 = getLakeAmplitude(level, c0x + 1, c0z + 1);
 
         return EnclosureMath.interpolateBilinear(c00, c10, c01, c11, tx, tz);
+    }
+
+    /* =========================================================================
+     * 4. Coastal wave refraction (nearest valid land, cached per 8x8 cell)
+     * ========================================================================= */
+
+    private static final int REFRACTION_CELL_SHIFT = 3;
+    private static final long NO_LAND = Long.MIN_VALUE;
+    private static final long REFRACTION_TTL_NANOS = 5_000_000_000L;
+
+    private record LandEntry(long packedLand, long expiresAtNanos) {}
+
+    private static final Long2ObjectLinkedOpenHashMap<LandEntry> LAND_CACHE = new Long2ObjectLinkedOpenHashMap<>(256);
+
+    /**
+     * Wave travel direction at (x, z), bent towards the nearest valid solid land (cluster of at least
+     * {@link WaterEnclosureDetector#MIN_CLUSTER_SIZE} blocks) within the configured radius.
+     * Open ocean returns the pure global wave travel direction (opposite the wind vector).
+     */
+    public static CoastalRefractionMath.RefractedDirection getRefractedWaveDirection(BlockGetter level, double x, double z) {
+        OceanConfig cfg = GerstnerOcean.getConfig();
+        double travelX = -cfg.windDirX();
+        double travelZ = -cfg.windDirZ();
+        double radius = com.toin.piratesableseas.SableSeasConfig.Resolved.coastalRefractionRadius();
+        if (level == null || !com.toin.piratesableseas.SableSeasConfig.Resolved.enableCoastalRefraction()
+                || !isLoaded(level, Mth.floor(x), Mth.floor(z))) {
+            return new CoastalRefractionMath.RefractedDirection(travelX, travelZ, 0.0, -1.0);
+        }
+
+        int cellX = Mth.floor(x) >> REFRACTION_CELL_SHIFT;
+        int cellZ = Mth.floor(z) >> REFRACTION_CELL_SHIFT;
+        long key = (((long) cellX) << 32) ^ (cellZ & 0xFFFFFFFFL) ^ (dimensionSalt(level) * 0x9E3779B97F4A7C15L);
+        long now = System.nanoTime();
+
+        long packed;
+        synchronized (CACHE_LOCK) {
+            LandEntry e = LAND_CACHE.getAndMoveToLast(key);
+            packed = (e != null && now < e.expiresAtNanos()) ? e.packedLand() : Long.MAX_VALUE;
+        }
+        if (packed == Long.MAX_VALUE) {
+            packed = findNearestLand(level,
+                    (cellX << REFRACTION_CELL_SHIFT) + 4, (cellZ << REFRACTION_CELL_SHIFT) + 4, radius + 6.0);
+            synchronized (CACHE_LOCK) {
+                while (LAND_CACHE.size() >= MAX_CACHE_SIZE) {
+                    LAND_CACHE.removeFirst();
+                }
+                LAND_CACHE.putAndMoveToLast(key, new LandEntry(packed, now + REFRACTION_TTL_NANOS));
+            }
+        }
+        if (packed == NO_LAND) {
+            return new CoastalRefractionMath.RefractedDirection(travelX, travelZ, 0.0, -1.0);
+        }
+
+        double dx = (int) (packed >> 32) + 0.5 - x;
+        double dz = (int) packed + 0.5 - z;
+        double dist = Math.hypot(dx, dz);
+        if (dist < 1e-6) {
+            return new CoastalRefractionMath.RefractedDirection(travelX, travelZ, 0.0, dist);
+        }
+        return CoastalRefractionMath.computeRefractedDirection(travelX, travelZ, dx / dist, dz / dist, dist, radius);
+    }
+
+    private static long findNearestLand(BlockGetter level, int centerX, int centerZ, double scanRadius) {
+        int seaY = (int) Math.round(GerstnerOcean.getSeaLevel()) - 1;
+        int r = (int) Math.ceil(scanRadius);
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        EnclosureMath.SolidGridQuery query = (qx, qz) -> {
+            if (!isLoaded(level, qx, qz)) {
+                return false;
+            }
+            pos.set(qx, seaY, qz);
+            BlockState st = level.getBlockState(pos);
+            return st.blocksMotion() && !st.getFluidState().is(FluidTags.WATER);
+        };
+
+        double bestSq = scanRadius * scanRadius;
+        long best = NO_LAND;
+        for (int dx = -r; dx <= r; dx++) {
+            for (int dz = -r; dz <= r; dz++) {
+                double sq = (double) dx * dx + (double) dz * dz;
+                if (sq >= bestSq) {
+                    continue;
+                }
+                int wx = centerX + dx;
+                int wz = centerZ + dz;
+                if (!query.isSolid(wx, wz) || !isGroundedLand(level, wx, wz, seaY, pos)
+                        || !EnclosureMath.hasConnectedCluster(query, wx, wz, WaterEnclosureDetector.MIN_CLUSTER_SIZE)) {
+                    continue;
+                }
+                bestSq = sq;
+                best = (((long) wx) << 32) | (wz & 0xFFFFFFFFL);
+            }
+        }
+        return best;
+    }
+
+    /** Solid at seaY - 1 and resting on a ground block somewhere below (down to the seabed scan limit). */
+    private static boolean isGroundedLand(BlockGetter level, int x, int z, int seaY, BlockPos.MutableBlockPos pos) {
+        for (int depth = 1; depth <= WaterEnclosureDetector.MAX_DEPTH_SCAN; depth++) {
+            pos.set(x, seaY - depth, z);
+            BlockState st = level.getBlockState(pos);
+            if (WaterEnclosureDetector.isGroundBlock(st)) {
+                return true;
+            }
+            if (!st.blocksMotion()) {
+                return false;
+            }
+        }
+        return false;
     }
 
     private static long dimensionSalt(BlockGetter level) {

@@ -1,6 +1,7 @@
 package com.toin.piratesableseas.mixin;
 
 import com.toin.piratesableseas.SableSeasConfig;
+import com.toin.piratesableseas.ocean.CoastalRefractionMath;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
 import com.toin.piratesableseas.ocean.OceanConfig;
 import com.toin.piratesableseas.ocean.OceanCurrents;
@@ -113,11 +114,17 @@ public abstract class PlayerWaveMixin extends Entity {
                 updatedMotion = updatedMotion.add(current.vx() * k, 0.0, current.vz() * k);
             }
 
+            CoastalRefractionMath.RefractedDirection wave = OceanEnvironment.getRefractedWaveDirection(world, posX, posZ);
+            if (wave.shoreWeight() > 0.0) {
+                // Refracted waves carry swimmers towards the nearest beach
+                updatedMotion = updatedMotion.add(wave.dirX() * wave.shoreWeight() * 0.005, 0.0, wave.dirZ() * wave.shoreWeight() * 0.005);
+            }
+
             if (SableSeasConfig.Resolved.enableWaveSurge()) {
                 float waveHeightAhead = GerstnerOcean.getVisualSurfaceHeight(
                         world,
-                        posX + cfg.windDirX() * WaveSurgeMath.SAMPLE_DISTANCE_AHEAD,
-                        posZ + cfg.windDirZ() * WaveSurgeMath.SAMPLE_DISTANCE_AHEAD,
+                        posX - wave.dirX() * WaveSurgeMath.SAMPLE_DISTANCE_AHEAD,
+                        posZ - wave.dirZ() * WaveSurgeMath.SAMPLE_DISTANCE_AHEAD,
                         worldTime,
                         partialTick
                 );
@@ -125,8 +132,8 @@ public abstract class PlayerWaveMixin extends Entity {
                         waveHeight,
                         waveHeightAhead,
                         GerstnerOcean.getSeaLevel(),
-                        -cfg.windDirX(), // waves travel opposite to the wind vector (see OceanCurrents)
-                        -cfg.windDirZ(),
+                        wave.dirX(), // refracted wave travel direction (opposite the wind vector in open ocean)
+                        wave.dirZ(),
                         waveFactor,
                         SableSeasConfig.Resolved.waveSurgeMultiplier()
                 );

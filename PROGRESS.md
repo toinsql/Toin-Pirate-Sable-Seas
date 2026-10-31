@@ -27,3 +27,5 @@ Currents synchronize across clients and gently drift vanilla boats, swimming ent
 
 ## Next step
 M17.1
+
+- M17 (M17.1) Coastal wave refraction within 35 blocks of valid land (cluster >= 9) steering swimmers and boats ashore: CoastalRefractionMath.java, CoastalRefractionMathTest.java, OceanEnvironment.java, PlayerWaveMixin.java, BoatWaveMixin.java, SableSeasConfig.java, M17_manual_qa.md (not verified in game; drift strengths 0.005/0.004 untuned)

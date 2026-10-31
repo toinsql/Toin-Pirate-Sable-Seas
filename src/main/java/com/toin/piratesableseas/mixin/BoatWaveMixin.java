@@ -2,6 +2,7 @@ package com.toin.piratesableseas.mixin;
 
 import com.toin.piratesableseas.SableSeasConfig;
 import com.toin.piratesableseas.ocean.BoatTiltMath;
+import com.toin.piratesableseas.ocean.CoastalRefractionMath;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
 import com.toin.piratesableseas.ocean.OceanConfig;
 import com.toin.piratesableseas.ocean.OceanCurrents;
@@ -357,12 +358,19 @@ public abstract class BoatWaveMixin extends Entity implements WaveBoatAccess {
                 }
             }
 
+            CoastalRefractionMath.RefractedDirection wave = OceanEnvironment.getRefractedWaveDirection(world, boatX, boatZ);
+            if (wave.shoreWeight() > 0.0) {
+                // Refracted waves wash drifting boats onto the beach
+                newMotionX += wave.dirX() * wave.shoreWeight() * 0.004;
+                newMotionZ += wave.dirZ() * wave.shoreWeight() * 0.004;
+            }
+
             if (SableSeasConfig.Resolved.enableWaveSurge()) {
                 float waveHeight = GerstnerOcean.getVisualSurfaceHeight(world, boatX, boatZ, worldTime, 0.0f);
                 float waveHeightAhead = GerstnerOcean.getVisualSurfaceHeight(
                         world,
-                        boatX + cfg.windDirX() * WaveSurgeMath.SAMPLE_DISTANCE_AHEAD,
-                        boatZ + cfg.windDirZ() * WaveSurgeMath.SAMPLE_DISTANCE_AHEAD,
+                        boatX - wave.dirX() * WaveSurgeMath.SAMPLE_DISTANCE_AHEAD,
+                        boatZ - wave.dirZ() * WaveSurgeMath.SAMPLE_DISTANCE_AHEAD,
                         worldTime,
                         0.0f
                 );
@@ -370,8 +378,8 @@ public abstract class BoatWaveMixin extends Entity implements WaveBoatAccess {
                         waveHeight,
                         waveHeightAhead,
                         GerstnerOcean.getSeaLevel(),
-                        -cfg.windDirX(), // waves travel opposite to the wind vector (see OceanCurrents)
-                        -cfg.windDirZ(),
+                        wave.dirX(), // refracted wave travel direction (opposite the wind vector in open ocean)
+                        wave.dirZ(),
                         waveFactor,
                         SableSeasConfig.Resolved.waveSurgeMultiplier()
                 );

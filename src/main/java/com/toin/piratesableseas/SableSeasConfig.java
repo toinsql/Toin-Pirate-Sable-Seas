@@ -26,6 +26,8 @@ public class SableSeasConfig {
 
     public static final ModConfigSpec.BooleanValue enableWaveSurge;
     public static final ModConfigSpec.DoubleValue waveSurgeMultiplier;
+    public static final ModConfigSpec.BooleanValue enableCoastalRefraction;
+    public static final ModConfigSpec.DoubleValue coastalRefractionRadius;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -98,6 +100,14 @@ public class SableSeasConfig {
         waveSurgeMultiplier = commonBuilder
                 .comment("Strength multiplier for wave undertow and crest surge forces. Range: 0.0 to 2.0.")
                 .defineInRange("waveSurgeMultiplier", 1.0, 0.0, 2.0);
+
+        enableCoastalRefraction = commonBuilder
+                .comment("Whether waves near solid land (clusters of >= 9 blocks) bend towards the shore, steering swimmers and boats onto the beach.")
+                .define("enableCoastalRefraction", true);
+
+        coastalRefractionRadius = commonBuilder
+                .comment("Distance in blocks from solid land within which waves refract towards shore. Range: 10.0 to 64.0.")
+                .defineInRange("coastalRefractionRadius", 35.0, 10.0, 64.0);
 
         COMMON_SPEC = commonBuilder.build();
     }
@@ -260,6 +270,28 @@ public class SableSeasConfig {
                 return Math.max(0.0, Math.min(2.0, SableSeasConfig.waveSurgeMultiplier.get()));
             } catch (Throwable ignored) {
                 return 1.0;
+            }
+        }
+
+        public static boolean enableCoastalRefraction() {
+            if (COMMON_SPEC == null || !COMMON_SPEC.isLoaded()) {
+                return true;
+            }
+            try {
+                return SableSeasConfig.enableCoastalRefraction.get();
+            } catch (Throwable ignored) {
+                return true;
+            }
+        }
+
+        public static double coastalRefractionRadius() {
+            if (COMMON_SPEC == null || !COMMON_SPEC.isLoaded()) {
+                return 35.0;
+            }
+            try {
+                return Math.max(10.0, Math.min(64.0, SableSeasConfig.coastalRefractionRadius.get()));
+            } catch (Throwable ignored) {
+                return 35.0;
             }
         }
 
