@@ -4,12 +4,23 @@ Cada bloco de tarefa é independente: selecione o modelo e effort do título e c
 
 Confira o código e os commits antes de cada tarefa: o roadmap é histórico e várias funcionalidades podem existir. Se os critérios já estiverem satisfeitos, apresente evidências e não reimplemente. Relate conflitos relevantes entre prompt e código. Investigações só produzem os relatórios solicitados. Faça commit das suas alterações quando permitido, sem incluir alterações anteriores do usuário.
 
-## Como organizar os chats
+## Ordem dos chats e tarefas
 
-- Use um chat por marco e execute as subtarefas relacionadas em sequência. M6.0 deve preceder integrações que dependem da pesquisa. Consulte código e commits como fonte de verdade.
-- Inicie novos chats para M6, M7 e M8; divida novamente em fronteiras de subtarefas concluídas se o histórico ficar longo ou confuso. No novo chat informe marco, subtarefa, último commit, relatórios relevantes e pendências; cole P0 e a tarefa.
-- Continue no mesmo chat para corrigir falhas da mesma subtarefa. Ao trocar de modelo ou retomar, forneça um resumo e peça para conferir o estado atual. Um chat novo não elimina erros: revise e verifique o resultado.
-- Se Luna não concluir após até três ciclos ou a coordenação ficar complexa, passe erros e evidências para Terra High; escale a Sol High para dificuldades de arquitetura ou paridade. Não refaça verificações já concluídas sem necessidade.
+Use esta tabela como sequência de conversas. Cada linha é um chat novo; faça as tarefas listadas na ordem e só avance depois de verificar e registrar as alterações da tarefa anterior. As dependências ainda valem mesmo se você reorganizar a ordem. Se uma sessão ficar longa, abra outro chat na fronteira entre subtarefas concluídas e leve o último commit, relatórios e pendências.
+
+| Chat | Tarefas neste chat (nesta ordem) | Pré-requisitos / observações |
+|---|---|---|
+| **1 — Base do oceano** | M0.1 → M0.2 → M2.1 → M2.2 → M2.3 → M2.4 | M0 é independente. M2.4 fecha a configuração antes de seguir. |
+| **2 — Ondas e costa** | M10.1 → M10.2 → M10.3 → M10.4 → M1.1 → M1.2 → M1.3 → M1.4 → M12.1 → M12.2 → M12.3 → M12.4 | M1 antes de M12. M10 é independente e prepara M11. |
+| **3 — Espuma e renderização** | M3.1 → M3.2 → M3.3 → M3.4 → M11.1 → M11.2 → M11.3 → M11.4 → M13.1 → M13.2 → M13.3 → M13.4 → M14.1 → M14.2 → M14.3 → M14.4 → M14.5 | M3, M11 e M13 precedem M14. M3.1 é pesquisa sem edição de código. |
+| **4 — Cor, textura e dinâmica das ondas** | M9.1 → M9.2 → M15.1 → M16.1 → M16.2 | M16.1 precede sua integração M16.2. As demais são independentes. |
+| **5 — Barcos e correntes** | M4.1 → M4.2 → M4.3 → M5.1 → M5.2 → M5.3 → M5.4 → M5.5 → M5.6 | M5.1 e M5.2 antes de integrar correntes. M5.6 é opcional. |
+| **6 — Âncora e corda de aço** | M6.1 → M6.0 → M6.2 → M6.3 → M6.4 → M6.5 → M6.6 → M6.7 | M6.1 prepara o registro; M6.0 pesquisa a integração antes do código dependente. M6.5–M6.7 exigem revisão cuidadosa da integração Sable. |
+| **7 — Oclusão do casco** | M7.1 → M7.2 → M7.3 → M7.4 → M7.5 → M7.6 → M7.7 → M7.8 → M7.9 | M7.8 é opcional; faça apenas se o culling de CPU deixar bordas visíveis. |
+| **8 — Alagamento do casco** | M8.1 → M8.2 → M8.3 → M8.4 → M8.5 → M8.6 → M8.7 → M8.8 → M8.9 | Requer M7 e M6.1. Por ser um fluxo integrado complexo, mantenha um chat próprio para este marco. |
+| **9 — Refração costeira** | M17.1 | Requer M1 e M12 recomendados; independente dos marcos de casco. |
+
+Dentro de cada chat, continue na mesma conversa para corrigir uma subtarefa. Ao trocar de modelo ou retomar depois de uma interrupção, passe um resumo curto e peça para conferir o estado atual no código e no Git. Se Luna não concluir em até três ciclos, encaminhe erros e evidências para Terra; use Sol para dificuldades de arquitetura ou paridade.
 
 Estas indicações seguem a orientação geral de [seleção de modelos](https://developers.openai.com/api/docs/guides/model-selection). [Subagentes](https://developers.openai.com/api/docs/guides/responses-multi-agent) podem aumentar o consumo e ajudam mais em investigações independentes. Preços da API não equivalem diretamente à franquia do Plus; avalie consumo e resultados no seu uso.
 
@@ -46,21 +57,12 @@ As descrições e caminhos são hipóteses históricas. Consulte CONTEXT.md, as 
 
 ## P0 – Preâmbulo (cole no INÍCIO de TODO prompt)
 
-```text
-You are working on "Sable Seas", a NeoForge 1.21.1 (Java 21) Minecraft mod in the folder c:\Projetos\Mod\Toin-Pirate-Sable-Seas. It renders and simulates Gerstner ocean waves and integrates with the mods Sable (physics "sublevels" = moving ships/airships) and Create Aeronautics (jars in run/mods, compileOnly).
+O `CONTEXT.md` já contém o contexto estável do projeto e suas regras gerais. Mantenha-o atualizado e disponível no workspace; não duplique seu conteúdo aqui. Cole este P0 antes de cada tarefa para direcionar a leitura do contexto e aplicar as regras ao escopo específico.
 
-RULES (mandatory):
-1. First READ the files named in the task. Do not guess APIs: grep the codebase for existing patterns before writing code.
-2. Make the SMALLEST change that solves the task. No extra features, no refactors of unrelated code, no renaming, keep existing comments/Javadoc and code style (4 spaces, existing naming).
-3. Wave height math in OceanRenderer.java, GerstnerOcean.java and LevelWaveMixin.java must stay identical (render/physics parity). Never allocate objects inside OceanRenderer vertex loops (use the pre-allocated arrays). Respect MAX_CACHE_SIZE/TTL in OceanEnvironment.
-4. Sable classes are mostly accessed by REFLECTION in this project (see compat/aeronautics/SableSubLevelHandler.java). Follow the same reflection style unless the task says otherwise. Wrap reflection in try/catch(Throwable) and fail silently/safely.
-5. Put pure math in small static helper classes so it can be unit tested in src/test/java (JUnit 5). Add/extend tests when the task asks.
-6. Build/verify (PowerShell, from project root):
-   $env:JAVA_HOME="C:\Program Files\Eclipse Adoptium\jdk-21.0.12.101-hotspot"
-   ./gradlew compileJava --no-daemon      (and ./gradlew test --no-daemon when tests were added)
-   If the environment blocks Gradle, report the blocker and use the available approval mechanism when appropriate.
-7. If you fail to fix the same compile/test error 3 times, STOP and report: the error, what you tried, what blocks you.
-8. When done, reply with Status (done|partial|blocked), Files changed, Verification, Issues, plus a brief summary and mini-tutorial. Distinguish manual QA instructions from checks actually performed. Commit only your own changes when permitted.
+```text
+Read `CONTEXT.md` and follow its project rules, invariants, verification commands, stop condition, and final report format. Then read every file named in this task and inspect current code/API patterns before editing; treat paths, line numbers, and assumptions in this historical roadmap as leads to verify, not facts.
+
+Implement only this task's smallest necessary change. Preserve unrelated user work. Follow its verification instructions and report what actually ran, including blockers; do not claim manual QA you did not perform. Commit only your own changes when permitted. If this prompt conflicts with `CONTEXT.md` or current code, preserve project invariants and explain the conflict before making a risky change.
 ```
 
 ---
