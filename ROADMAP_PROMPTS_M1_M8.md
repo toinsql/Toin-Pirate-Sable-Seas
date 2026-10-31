@@ -1,16 +1,21 @@
 # Sable Seas – Roadmap de Prompts (M0 … M17)
 
-Prompts prontos para copiar, em inglês, pensados para um modelo fraco (3.8 Flash). Cada bloco ```text é **um prompt independente** – cole **P0 (Preâmbulo)** + o prompt da tarefa.
+Cada bloco de tarefa é independente: selecione o modelo e effort do título e cole P0 seguido da tarefa. Execute uma subtarefa por vez. As escolhas são estimativas, sem garantia de custo ou qualidade; disponibilidade e franquia dependem da conta. Ciclos são instruções no prompt, não repetição automática. Use Goal apenas se disponível e necessário para um trabalho longo e incerto, com orçamento definido.
 
-> [!IMPORTANT]
-> - Rode **uma tarefa por vez**, na ordem recomendada. Faça `git commit` depois de cada subtarefa que compilar.
-> - Se a tarefa falhar 3 vezes, pare e peça ajuda (regra do projeto).
-> - Tarefas marcadas **🔴 COMPLEXA** (M7, M8) devem ser feitas com o modelo mais forte, ou pelo menos revisadas por ele. Os prompts delas continuam divididos para o modelo fraco poder tentar.
-> - Tarefas marcadas **🔎 INVESTIGAÇÃO** só leem código/jars e escrevem um relatório `docs/notes/*.md`; a próxima subtarefa usa esse relatório.
+Confira o código e os commits antes de cada tarefa: o roadmap é histórico e várias funcionalidades podem existir. Se os critérios já estiverem satisfeitos, apresente evidências e não reimplemente. Relate conflitos relevantes entre prompt e código. Investigações só produzem os relatórios solicitados. Faça commit das suas alterações quando permitido, sem incluir alterações anteriores do usuário.
+
+## Como organizar os chats
+
+- Use um chat por marco e execute as subtarefas relacionadas em sequência. M6.0 deve preceder integrações que dependem da pesquisa. Consulte código e commits como fonte de verdade.
+- Inicie novos chats para M6, M7 e M8; divida novamente em fronteiras de subtarefas concluídas se o histórico ficar longo ou confuso. No novo chat informe marco, subtarefa, último commit, relatórios relevantes e pendências; cole P0 e a tarefa.
+- Continue no mesmo chat para corrigir falhas da mesma subtarefa. Ao trocar de modelo ou retomar, forneça um resumo e peça para conferir o estado atual. Um chat novo não elimina erros: revise e verifique o resultado.
+- Se Luna não concluir após até três ciclos ou a coordenação ficar complexa, passe erros e evidências para Terra High; escale a Sol High para dificuldades de arquitetura ou paridade. Não refaça verificações já concluídas sem necessidade.
+
+Estas indicações seguem a orientação geral de [seleção de modelos](https://developers.openai.com/api/docs/guides/model-selection). [Subagentes](https://developers.openai.com/api/docs/guides/responses-multi-agent) podem aumentar o consumo e ajudam mais em investigações independentes. Preços da API não equivalem diretamente à franquia do Plus; avalie consumo e resultados no seu uso.
 
 ## Ordem recomendada e dependências
 
-A ordem abaixo foi organizada em fases progressivas. As tarefas visuais e espaciais (M0, M2, M10, M9, M1, M12, M3, M11, M13, M14, M15, M16, M17) foram priorizadas no início porque são mais leves para o modelo 3.8 Flash e não dependem de sistemas complexos de navios ou registro de blocos.
+A ordem abaixo foi organizada em fases progressivas. As tarefas visuais e espaciais (M0, M2, M10, M9, M1, M12, M3, M11, M13, M14, M15, M16, M17) foram priorizadas no início; confirme as dependências e o estado atual antes de executar.
 
 | Ordem | Meta | Depende de | Observação |
 |---|---|---|---|
@@ -33,17 +38,9 @@ A ordem abaixo foi organizada em fases progressivas. As tarefas visuais e espaci
 | **16** | **M7** 🔴 Oclusão de água no casco | – | Base do M8; culling da água dentro do casco oco de navios Sable |
 | **17** | **M8** 🔴 Alagamento + balde | M6.1, M7 | Simulação de água fina entrando no casco + mecânica de balde |
 
-> [!TIP]
-> **Flexibilidade para o 3.8 Flash:** Se quiser testar correções imediatas e melhorias visuais/costeiras, você pode rodar **M0**, **M10**, **M9**, **M1**, **M12**, **M13**, **M14**, **M15**, **M16** e **M17** antes de qualquer outra tarefa, pois são focadas em correções cirúrgicas, matemática e ambiente aquático, sem depender de registro de novos blocos ou entidades.
+## Estado do projeto
 
-## Contexto técnico levantado do projeto (resumo para você)
-
-- Mod NeoForge 1.21.1, Java 21, pacote `com.toin.piratesableseas`. **Ainda não registra blocos/itens/entidades** (só mixins, payloads `OceanConfigSyncPayload` / `FoamConfigSyncPayload`, comandos em `WaveCommands`).
-- Sable e Aeronautics ficam em `run/mods/*.jar` como `compileOnly`; o código atual acessa muita coisa do Sable **por reflection** (`SableSubLevelHandler`: `getPose`, `getRigidBodyHandle`, `applyImpulseToPhysicsHandle`, `generateHullData`, `getMass`). Só `OceanEnvironment.isInSubLevel` usa a API direta `dev.ryanhcode.sable.Sable.HELPER.getContaining(level, pos)`.
-- `OceanEnvironment.getWaveFactor(level,x,z)` é a **única fonte** do fator de onda para render **e** física (paridade determinística). Hoje: fator 0 em tudo que não é oceano aberto (profundidade < 2, teto, bioma não-oceano) e `smoothstep` em `shorelineRadius` (4.0) ao redor de sólidos.
-- `OceanRenderer` usa 3 anéis com arrays pré-alocados (`vertY0/1/2`…), constantes `RADIUS_0=24/STEP_0=1`, `RADIUS_1=64/STEP_1=4`, `MAX_STEPS_2=64` (step 16). **Espuma texturizada só é desenhada no anel 0.** (O Javadoc do topo do arquivo e o `AGENTS.md` citam 32/80m – estão desatualizados.)
-- `BoatWaveMixin` (barco vanilla) guarda `wavePitch/waveRoll/isAirborne/isInOceanWaves` (interface `WaveBoatAccess`); `BoatRenderMixin` só aplica tilt quando `isInOceanWaves()`.
-- Testes JUnit em `src/test/java/...`; só matemática pura é testável sem Minecraft.
+As descrições e caminhos são hipóteses históricas. Consulte CONTEXT.md, as regras em vigor e o código atual antes de alterar qualquer coisa.
 
 ---
 
@@ -61,9 +58,9 @@ RULES (mandatory):
 6. Build/verify (PowerShell, from project root):
    $env:JAVA_HOME="C:\Program Files\Eclipse Adoptium\jdk-21.0.12.101-hotspot"
    ./gradlew compileJava --no-daemon      (and ./gradlew test --no-daemon when tests were added)
-   If the sandbox blocks Gradle, run with BypassSandbox: true.
+   If the environment blocks Gradle, report the blocker and use the available approval mechanism when appropriate.
 7. If you fail to fix the same compile/test error 3 times, STOP and report: the error, what you tried, what blocks you.
-8. When done, reply ONLY with: Status (done|partial|blocked), Files changed (one line each), Verification (command + result), Issues.
+8. When done, reply with Status (done|partial|blocked), Files changed, Verification, Issues, plus a brief summary and mini-tutorial. Distinguish manual QA instructions from checks actually performed. Commit only your own changes when permitted.
 ```
 
 ---
@@ -73,9 +70,11 @@ RULES (mandatory):
 **Problema:** Atualmente, navios do Sable (`SableClientWakeHelper.java` e `SableSubLevelHandler.java`) calculam a altura da água através de `GerstnerOcean.getVisualSurfaceHeight(worldPos.x, worldPos.z, ...)`. Como a função matemática de onda do Gerstner existe de forma contínua em qualquer coordenada `(X, Z)` do mundo, um navio ou veículo que se move sobre terra firme (grama, areia, pedra) na altura do nível do mar (Y=64) detecta `deltaY = worldPos.y - waveY` entre -2.0 e 1.8, gerando esteiras no chão, borrifos de proa e sons de água (`GENERIC_SPLASH`) em terra seca.
 **Objetivo:** Garantir que esteiras, partículas de borrifo de proa, splash ao cair e sons de impacto ocorram **estritamente quando houver água real ou oceano** na posição.
 
-### M0.1 – Filtro de presença de água no cliente (`SableClientWakeHelper`)
+### M0.1 – Filtro de presença de água no cliente (`SableClientWakeHelper`) — **GPT-6 Luna · Medium · sem subagentes · até 3 ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M0.1: Prevent ship wake trails and bow splash clouds from appearing on dry land.
 
 Files to read:
@@ -102,9 +101,11 @@ Do:
 Run ./gradlew compileJava --no-daemon and report.
 ```
 
-### M0.2 – Filtro de água no servidor e sons de impacto (`SableSubLevelHandler`)
+### M0.2 – Filtro de água no servidor e sons de impacto (`SableSubLevelHandler`) — **GPT-6 Luna · Medium · sem subagentes · até 3 ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M0.2: Prevent ship impact splash sounds and drop splashes from triggering on dry land, and add manual QA checklist.
 
 Files to read:
@@ -141,9 +142,11 @@ Do:
 - Depois de `flatRadius` → fator sobe suavemente até `attenuated(d) = minFactor + (1 - minFactor) * smoothstep(0, falloffRadius, d)`, usando uma rampa curta (`blendWidth` = 2.0) para não haver degrau: `factor = smoothstep(flatRadius, flatRadius+blendWidth, d) * attenuated(d)`.
 - Padrões: `minFactor = 0.45`, `falloffRadius = 24.0`.
 
-### M1.1 – Função pura do fator + parâmetros + testes
+### M1.1 – Função pura do fator + parâmetros + testes — **GPT-6 Luna · Medium · sem subagentes · até 3 ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M1.1: Add the new shoreline factor function and its tunable parameters, with unit tests. Do NOT change computeChunkFactors yet.
 
 Files to read: src/main/java/com/toin/piratesableseas/ocean/OceanEnvironment.java (fields shorelineRadius, DEFAULT_SHORELINE_RADIUS, setShorelineRadius, smoothstep) and src/test/java/com/toin/piratesableseas/ocean/GerstnerOceanTest.java (test style).
@@ -161,9 +164,11 @@ Do:
 Run ./gradlew test --no-daemon and report.
 ```
 
-### M1.2 – Reescrever o cálculo por chunk (máscara de contato + distância)
+### M1.2 – Reescrever o cálculo por chunk (máscara de contato + distância) — **GPT-6.1 Terra · High · sem subagentes · ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M1.2: Rewrite OceanEnvironment.computeChunkFactors to use the new "contact column" rule and shoreFactorForDistance (added in M1.1).
 
 File: src/main/java/com/toin/piratesableseas/ocean/OceanEnvironment.java (read the whole file first).
@@ -190,9 +195,11 @@ Implementation steps:
 Run ./gradlew compileJava --no-daemon and ./gradlew test --no-daemon. Report.
 ```
 
-### M1.3 – Consistência com os mixins de culling e com o renderer
+### M1.3 – Consistência com os mixins de culling e com o renderer — **GPT-6.1 Terra · High · sem subagentes · ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M1.3: Verify and adapt consumers of the wave factor so the new rule has no visual seams.
 
 Read: OceanEnvironment.isOpenOceanWaterSurface (threshold factor > 0.05f), mixin/client/VanillaFluidRenderMixin.java, SodiumFluidRenderMixin.java, client/OceanRenderer.java (search for "0.05f", "factor", "water", "vertLight"), PROMPTS_FIX_SHORELINE_BLACK_WATER.md (shoreline black water fixes: do not undo them).
@@ -205,9 +212,11 @@ Goal: with the new rule, columns touching an island have factor 0 (vanilla flat 
 Only edit what is needed. Run ./gradlew compileJava --no-daemon. Report which lines you changed and why (or "no change needed" with evidence).
 ```
 
-### M1.4 – Comandos para ajustar e checklist manual
+### M1.4 – Comandos para ajustar e checklist manual — **GPT-6 Luna · Medium · sem subagentes · até 3 ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M1.4: Expose the new shoreline parameters in the existing /sableseas wave commands.
 
 Read: src/main/java/com/toin/piratesableseas/command/WaveCommands.java. Find the existing command that calls OceanEnvironment.setShorelineRadius (grep "shoreline").
@@ -224,9 +233,11 @@ Also, at the end of your response, provide a brief summary and a mini-tutorial (
 
 **Objetivo:** configuração (arquivo TOML + tela de configuração do NeoForge) com presets LOW/MEDIUM/HIGH/ULTRA/CUSTOM controlando: raio do anel 0 (alta qualidade), raio do anel 1 (média), distância máxima do anel 2 (baixa), distância da espuma texturizada e quantidade de oitavas de onda no anel distante.
 
-### M2.1 – Classe de configuração (ModConfigSpec)
+### M2.1 – Classe de configuração (ModConfigSpec) — **GPT-6 Luna · Medium · sem subagentes · até 3 ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M2.1: Create the mod's client config with graphics quality options. No renderer changes yet.
 
 Read: SableSeasMod.java (constructor takes IEventBus), client/SableSeasClient.java, ocean/FoamSettings.java (existing settings style).
@@ -243,9 +254,11 @@ Do:
 Do not touch OceanRenderer. Run ./gradlew compileJava test --no-daemon. Report.
 ```
 
-### M2.2 – Renderer: tornar anel 0 configurável
+### M2.2 – Renderer: tornar anel 0 configurável — **GPT-6 Luna · Medium · sem subagentes · até 3 ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M2.2: Make Ring 0 radius of OceanRenderer runtime-configurable.
 
 File: src/main/java/com/toin/piratesableseas/client/OceanRenderer.java (read lines 1-330 and every usage of RADIUS_0, STEP_0, STEPS_0, COUNT_0_1D, TOTAL_VERT_0).
@@ -257,9 +270,11 @@ Do:
 Run ./gradlew compileJava --no-daemon. Report the list of places changed. If any place is ambiguous (ring seams), describe it instead of guessing.
 ```
 
-### M2.3 – Renderer: anéis 1 e 2 configuráveis
+### M2.3 – Renderer: anéis 1 e 2 configuráveis — **GPT-6 Luna · Medium · sem subagentes · até 3 ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M2.3: Make Ring 1 radius and Ring 2 max distance of OceanRenderer runtime-configurable, and use farOctaves.
 
 File: src/main/java/com/toin/piratesableseas/client/OceanRenderer.java (M2.2 already made Ring 0 dynamic; follow the same pattern).
@@ -271,9 +286,11 @@ Do:
 Run ./gradlew compileJava test --no-daemon. Report.
 ```
 
-### M2.4 – Tela de configuração + recarga em tempo real
+### M2.4 – Tela de configuração + recarga em tempo real — **GPT-6.1 Terra · High · sem subagentes · ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M2.4: Add the in-game config screen and live reload.
 
 Read: client/SableSeasClient.java, SableSeasConfig.java.
@@ -292,9 +309,11 @@ Also, at the end of your response, provide a brief summary and a mini-tutorial (
 
 **Contexto:** hoje a espuma texturizada só existe no anel 0 e depende do `FoamField` (grade centrada na câmera, tamanho limitado). Precisamos de espuma analítica nos anéis 1 e 2 (crista da onda), com a mesma textura, que continue visível e sem moiré à distância.
 
-### M3.1 – 🔎 Investigação do pipeline de espuma
+### M3.1 – 🔎 Investigação do pipeline de espuma — **GPT-6 Luna · Medium · sem subagentes · até 3 ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M3.1 (INVESTIGATION ONLY, do not edit code): Map the foam pipeline and write docs/notes/M3_foam_findings.md.
 
 Read: client/OceanRenderer.java (everything that mentions foam/Foam/texturedFoam/foamConsumer/computeFoamVertexColor), client/OceanFoamRenderType.java, ocean/FoamField.java, ocean/FoamSettings.java, resources/assets/sableseas/shaders/core/ocean_foam.vsh/.fsh/.json.
@@ -307,9 +326,11 @@ Answer in the notes file (max 60 lines, bullet points with file:line):
 6. List the exact functions you would extend to emit foam in Ring 1 and Ring 2 without allocations.
 ```
 
-### M3.2 – Função analítica de espuma de crista
+### M3.2 – Função analítica de espuma de crista — **GPT-6 Luna · Medium · sem subagentes · até 3 ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M3.2: Add an analytic crest-foam function independent of FoamField, with tests.
 
 Read: docs/notes/M3_foam_findings.md, ocean/GerstnerOcean.java (find the Jacobian / displacement derivative code used for foam or normals), ocean/FoamField.java (how crest foam is computed in update()).
@@ -319,9 +340,11 @@ Do:
 Run ./gradlew test --no-daemon. Report.
 ```
 
-### M3.3 – Espuma nos anéis 1 e 2
+### M3.3 – Espuma nos anéis 1 e 2 — **GPT-6.1 Terra · High · sem subagentes · ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M3.3: Emit textured foam quads for Ring 1 and Ring 2 (distant waves) in OceanRenderer.
 
 Read: docs/notes/M3_foam_findings.md and OceanRenderer.java (Ring 0 foam pass for the exact quad emission pattern, renderQuadTop, foam UV scale FOAM_UV_SCALE, FOAM_Y_OFFSET).
@@ -335,9 +358,11 @@ Do:
 Run ./gradlew compileJava --no-daemon. Report.
 ```
 
-### M3.4 – Fade por distância no shader (sem moiré)
+### M3.4 – Fade por distância no shader (sem moiré) — **GPT-6 Luna · Medium · sem subagentes · até 3 ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M3.4: Reduce texture aliasing of foam at long distance in the foam shader.
 
 Read: resources/assets/sableseas/shaders/core/ocean_foam.fsh/.vsh/.json and client/OceanFoamRenderType.java.
@@ -352,9 +377,11 @@ Also, at the end of your response, provide a brief summary and a mini-tutorial (
 
 **Objetivo:** ao se desconectar da água (voando por cima de uma crista), o barco **mantém o pitch/roll** que tinha, sem endireitar nem "alinhar com a trajetória", até encostar na água de novo; ao reencostar, o tilt faz transição suave (sem snap). Se o barco estiver em terra firme, aí sim volta ao reto suavemente.
 
-### M4.1 – Helper puro de tilt + testes
+### M4.1 – Helper puro de tilt + testes — **GPT-6 Luna · Medium · sem subagentes · até 3 ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M4.1: Create a pure helper for boat tilt holding/blending, with tests.
 
 Create src/main/java/com/toin/piratesableseas/ocean/BoatTiltMath.java (final class, static methods only, no Minecraft imports):
@@ -366,9 +393,11 @@ Create src/test/java/com/toin/piratesableseas/ocean/BoatTiltMathTest.java (JUnit
 Run ./gradlew test --no-daemon. Report.
 ```
 
-### M4.2 – Lógica no BoatWaveMixin (manter tilt no ar)
+### M4.2 – Lógica no BoatWaveMixin (manter tilt no ar) — **GPT-6 Luna · Medium · sem subagentes · até 3 ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M4.2: Make BoatWaveMixin keep the wave tilt while airborne instead of straightening/aligning it.
 
 Read: src/main/java/com/toin/piratesableseas/mixin/BoatWaveMixin.java (focus on the fields sableSeas$wavePitch/waveRoll/isAirborne and the tick logic around lines 260-560: search for "isAirborne", "aerodynamically", "decay", "trajectory"), ocean/WaveBoatAccess.java, ocean/BoatTiltMath.java (M4.1).
@@ -382,9 +411,11 @@ Do:
 Run ./gradlew compileJava test --no-daemon (existing BoatWavePhysicsTest must still pass). Report.
 ```
 
-### M4.3 – Render do tilt mantido
+### M4.3 – Render do tilt mantido — **GPT-6 Luna · Medium · sem subagentes · até 3 ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M4.3: Make BoatRenderMixin render the held tilt while the boat is out of the water.
 
 Read: src/main/java/com/toin/piratesableseas/mixin/client/BoatRenderMixin.java (lines 40-150). It currently applies pitch/roll only if waveBoat.sableSeas$isInOceanWaves(), and when airborne it lerps prev/current values; when not airborne it also blends toward targetPitch/targetRoll with factor 0.85.
@@ -402,9 +433,11 @@ Also, at the end of your response, provide a brief summary and a mini-tutorial (
 
 **Objetivo:** campo de correntes determinístico (sem rede por tick), que empurra barcos vanilla, jogadores na água e navios Sable. Baseado em ruído de baixa frequência + semente do oceano; some perto de ilhas (fator de onda) e é configurável.
 
-### M5.1 – Campo de corrente puro + testes
+### M5.1 – Campo de corrente puro + testes — **GPT-6 Luna · Medium · sem subagentes · até 3 ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M5.1: Create the deterministic current field with unit tests (pure math, no Minecraft imports).
 
 Read: ocean/OceanNoise.java (public API), ocean/GerstnerOcean.java (how seed and world time are obtained: getConfig().seed(), getCurrentWorldTime()).
@@ -418,9 +451,11 @@ Create src/test/java/com/toin/piratesableseas/ocean/OceanCurrentsTest.java: dete
 Run ./gradlew test --no-daemon. Report.
 ```
 
-### M5.2 – Sincronização de config (servidor → clientes)
+### M5.2 – Sincronização de config (servidor → clientes) — **GPT-6.1 Terra · High · sem subagentes · ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M5.2: Sync the current settings from server to clients, so client prediction matches the server.
 
 Read: network/FoamConfigSyncPayload.java (copy its structure), SableSeasMod.registerPayloads and onPlayerLoggedIn, command/WaveCommands.java (how FoamConfigSyncPayload is broadcast after a command change).
@@ -431,9 +466,11 @@ Do:
 Run ./gradlew compileJava --no-daemon. Report.
 ```
 
-### M5.3 – Barcos vanilla
+### M5.3 – Barcos vanilla — **GPT-6 Luna · Medium · sem subagentes · até 3 ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M5.3: Apply the current to vanilla boats.
 
 Read: mixin/BoatWaveMixin.java (find where horizontal motion / deltaMovement is updated while the status is IN_WATER and the boat is in ocean waves; see injectWaveBoatStatus and the tick injection).
@@ -441,9 +478,11 @@ Do: when the boat is in ocean waves (sableSeas$isInOceanWaves() and not airborne
 Run ./gradlew compileJava test --no-daemon. Report.
 ```
 
-### M5.4 – Jogador
+### M5.4 – Jogador — **GPT-6 Luna · Medium · sem subagentes · até 3 ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M5.4: Apply the current to players/living entities swimming in ocean water.
 
 Read: mixin/PlayerWaveMixin.java (injectWaveHydrodynamics at travel HEAD) and mixin/EntityWaveMixin.java (isInsideOceanWaterColumn).
@@ -451,9 +490,11 @@ Do: inside the existing travel injection, after the code decides the entity is i
 Run ./gradlew compileJava --no-daemon. Report.
 ```
 
-### M5.5 – Navios Sable (sublevels)
+### M5.5 – Navios Sable (sublevels) — **GPT-6.1 Terra · High · sem subagentes · ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M5.5: Apply the current to Sable ship sublevels through the hydrodynamics solver.
 
 Read: compat/aeronautics/AeronauticsHydrodynamicsHandler.java (computeHydrodynamics and the drag computation: look for velocity used in drag/damping) and compat/aeronautics/SableSubLevelHandler.java (simulateSubLevelHydrodynamics, around lines 581-970: where the point velocity is computed and passed in).
@@ -462,9 +503,11 @@ Do: in the place where the point/body velocity is passed to the drag computation
 Run ./gradlew test --no-daemon. Report.
 ```
 
-### M5.6 – Feedback visual (opcional, simples)
+### M5.6 – Feedback visual (opcional, simples) — **GPT-6 Luna · Medium · sem subagentes · até 3 ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M5.6: Add subtle visual feedback for currents: surface foam streaks drifting with the current.
 
 Read: ocean/FoamField.java (advectAndMix and FoamSettings drift fields) and client/OceanRenderer.java (where FOAM_FIELD.update is called).
@@ -488,9 +531,11 @@ Also, at the end of your response, provide a brief summary and a mini-tutorial (
 > - Renderização de corda: `dev/simulated_team/simulated/content/blocks/rope/strand/client/RopeStrandRenderer.java` e `RopeConnectorRenderer.java`
 > - Modelos e Texturas: `assets/simulated/models/item/rope_coupling.json`, `assets/simulated/textures/item/rope_coupling.png`, `assets/simulated/textures/block/launched_rope.png`
 
-### M6.1 – Infraestrutura de registro (primeiros blocos/itens do mod)
+### M6.1 – Infraestrutura de registro (primeiros blocos/itens do mod) — **GPT-6 Luna · Medium · sem subagentes · até 3 ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M6.1: Create the registry infrastructure (the mod registers nothing yet).
 
 Read: SableSeasMod.java, src/main/resources/META-INF/neoforge.mods.toml.
@@ -502,9 +547,11 @@ Do:
 Do not add real blocks yet. Run ./gradlew compileJava --no-daemon. Report.
 ```
 
-### M6.0 – 🔎 Estudo do Rope Coupling do Create: Simulated e Sublevels Sable
+### M6.0 – 🔎 Estudo do Rope Coupling do Create: Simulated e Sublevels Sable — **GPT-6.1 Sol · High · até 2 subagentes Luna · ciclos**
 
 ```text
+Start by delegating up to two independent read-only investigations to luna_scout agents: identify integration points and existing APIs in distinct areas. Assign explicit scopes, wait for evidence, and review findings yourself. Do not delegate overlapping writes. If unavailable, investigate directly and report it. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M6.0 (INVESTIGATION ONLY, no code edits). Write docs/notes/M6_rope_research.md (max 80 lines).
 
 Explore the decompiled source of Create: Simulated in create-aeronautics-1.3.2-decompiled/simulated/ and compat/aeronautics/SableSubLevelHandler.java.
@@ -516,9 +563,11 @@ Investigate:
 Report: a concise integration plan for `sableseas:anchor` (the mount block) and `sableseas:steel_rope` (the coupling item) connected to Sable's physics handle.
 ```
 
-### M6.2 – Item "Steel Rope" (Corda de Aço baseada no Rope Coupling)
+### M6.2 – Item "Steel Rope" (Corda de Aço baseada no Rope Coupling) — **GPT-6.1 Sol · High · sem subagentes · ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M6.2: Add the Steel Rope item based on Create Simulated's rope coupling.
 
 Read: docs/notes/M6_rope_research.md, create-aeronautics-1.3.2-decompiled/simulated/dev/simulated_team/simulated/content/items/rope/RopeItem/RopeItem.java, registry/ModItems.java.
@@ -532,9 +581,11 @@ Do:
 Run ./gradlew compileJava --no-daemon. Report.
 ```
 
-### M6.3 – Matemática pura da âncora/tether + testes
+### M6.3 – Matemática pura da âncora/tether + testes — **GPT-6 Luna · Medium · sem subagentes · até 3 ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M6.3: Create the pure math for the anchor tether and test it.
 
 Create src/main/java/com/toin/piratesableseas/anchor/AnchorTetherMath.java (no Minecraft imports; use plain doubles or org.joml Vector3d which is already on the classpath via Sable usage, prefer plain doubles).
@@ -546,9 +597,11 @@ Create src/test/java/com/toin/piratesableseas/anchor/AnchorTetherMathTest.java: 
 Run ./gradlew test --no-daemon. Report.
 ```
 
-### M6.4 – Bloco âncora + BlockEntity (estado, sem física)
+### M6.4 – Bloco âncora + BlockEntity (estado, sem física) — **GPT-6.1 Terra · High · sem subagentes · ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M6.4: Add the Anchor block and block entity inspired by RopeConnectorBlock.
 
 Read: registry/ModBlocks.java, ModItems.java, ModBlockEntities.java (M6.1), anchor/AnchorTetherMath.java (M6.3), create-aeronautics-1.3.2-decompiled/simulated/dev/simulated_team/simulated/content/blocks/rope/rope_connector/RopeConnectorBlock.java, RopeConnectorBlockEntity.java.
@@ -561,9 +614,11 @@ Do:
 Run ./gradlew compileJava --no-daemon. Report.
 ```
 
-### M6.5 – Detecção de chão (mundo) com Sable
+### M6.5 – Detecção de chão (mundo) com Sable — **GPT-6.1 Sol · High · até 2 subagentes Luna · ciclos**
 
 ```text
+Start by delegating up to two independent read-only investigations to luna_scout agents: identify integration points and existing APIs in distinct areas. Assign explicit scopes, wait for evidence, and review findings yourself. Do not delegate overlapping writes. If unavailable, investigate directly and report it. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M6.5: Make the anchor detect the ground in WORLD space even when the block sits on a moving sublevel.
 
 Read: docs/notes/M6_rope_research.md (pose access), compat/aeronautics/SableSubLevelHandler.java (getPose, getPositionFromPose, getOrientationFromPose, transformVector, how it finds the sublevel containing a block position: grep "getContaining").
@@ -574,9 +629,11 @@ Do:
 Run ./gradlew compileJava --no-daemon. Report.
 ```
 
-### M6.6 – Força de tração no navio
+### M6.6 – Força de tração no navio — **GPT-6.1 Sol · High · até 2 subagentes Luna · ciclos**
 
 ```text
+Start by delegating up to two independent read-only investigations to luna_scout agents: identify integration points and existing APIs in distinct areas. Assign explicit scopes, wait for evidence, and review findings yourself. Do not delegate overlapping writes. If unavailable, investigate directly and report it. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M6.6: Apply the tether force to the ship when the anchor is GROUNDED.
 
 Read: SableSubLevelHandler.applyImpulseToPhysicsHandle (private; lines ~1063-1100), getRigidBodyHandle, getVelocities, getMass; anchor/AnchorBlockEntity.java; anchor/AnchorTetherMath.java.
@@ -588,9 +645,11 @@ Do:
 Run ./gradlew compileJava test --no-daemon. Report.
 ```
 
-### M6.7 – Render da corda e da âncora (Adaptado de RopeStrandRenderer)
+### M6.7 – Render da corda e da âncora (Adaptado de RopeStrandRenderer) — **GPT-6.1 Sol · High · até 2 subagentes Luna · ciclos**
 
 ```text
+Start by delegating up to two independent read-only investigations to luna_scout agents: identify integration points and existing APIs in distinct areas. Assign explicit scopes, wait for evidence, and review findings yourself. Do not delegate overlapping writes. If unavailable, investigate directly and report it. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M6.7: Render the anchor head and the steel rope strand.
 
 Read: docs/notes/M6_rope_research.md, anchor/AnchorBlockEntity.java, create-aeronautics-1.3.2-decompiled/simulated/dev/simulated_team/simulated/content/blocks/rope/strand/client/RopeStrandRenderer.java, RopeConnectorRenderer.java.
@@ -617,9 +676,11 @@ Also, at the end of your response, provide a brief summary and a mini-tutorial (
 - Visual: no `OceanRenderer`, **quads cujos 4 cantos + centro caem em células interiores são omitidos**; opcional (M7.8) refinamento no shader.
 - Física/efeitos: mixins consultam `HullInteriorQuery.isDryInterior(level, x, y, z)`.
 
-### M7.1 – Mapa de interior puro + testes
+### M7.1 – Mapa de interior puro + testes — **GPT-6.1 Terra · High · sem subagentes · ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M7.1: Create HullInteriorMap (pure Java, unit-tested). No Sable/Minecraft imports.
 
 Create src/main/java/com/toin/piratesableseas/hull/HullInteriorMap.java:
@@ -632,9 +693,11 @@ Create src/test/java/com/toin/piratesableseas/hull/HullInteriorMapTest.java with
 Run ./gradlew test --no-daemon. Report.
 ```
 
-### M7.2 – Gerenciador por sublevel (cache + recomputação)
+### M7.2 – Gerenciador por sublevel (cache + recomputação) — **GPT-6.1 Sol · High · até 2 subagentes Luna · ciclos**
 
 ```text
+Start by delegating up to two independent read-only investigations to luna_scout agents: identify integration points and existing APIs in distinct areas. Assign explicit scopes, wait for evidence, and review findings yourself. Do not delegate overlapping writes. If unavailable, investigate directly and report it. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M7.2: Create HullInteriorManager that owns a HullInteriorMap per sublevel and refreshes it when blocks change. Works on server AND client.
 
 Read: compat/aeronautics/SableSubLevelHandler.java: generateHullData (lines ~1493-1666: how it reads the sublevel's blocks, bounding box, caching by gameTime), CachedHullData, getAllSubLevels, isValidBoundingBox; docs/notes/M6_rope_research.md section 3 (sublevel unique id and pose).
@@ -646,9 +709,11 @@ Do:
 Do not use it anywhere yet. Run ./gradlew compileJava --no-daemon. Report.
 ```
 
-### M7.3 – API de consulta mundo → célula
+### M7.3 – API de consulta mundo → célula — **GPT-6.1 Sol · High · sem subagentes · ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M7.3: Create the world-space query API and its pure math test.
 
 Read: hull/HullInteriorManager.java, hull/HullInteriorMap.java, SableSubLevelHandler public helpers added in M6.5 (localToWorld, worldToLocal, getOrientationFor) – if M6.5 was not done, add equivalent PUBLIC reflection helpers `worldToLocal(Object subLevel, double x, double y, double z)` into SableSubLevelHandler using getPose.
@@ -659,9 +724,11 @@ Do:
 Run ./gradlew test --no-daemon. Report.
 ```
 
-### M7.4 – Física: entidades dentro do casco não ficam na água
+### M7.4 – Física: entidades dentro do casco não ficam na água — **GPT-6.1 Sol · High · até 2 subagentes Luna · ciclos**
 
 ```text
+Start by delegating up to two independent read-only investigations to luna_scout agents: identify integration points and existing APIs in distinct areas. Assign explicit scopes, wait for evidence, and review findings yourself. Do not delegate overlapping writes. If unavailable, investigate directly and report it. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M7.4: Entities inside a dry hull interior must not be in water physically.
 
 Read: mixin/EntityWaveMixin.java (injections: isInWater, isEyeInFluid, getFluidHeight, updateFluidHeightAndDoFluidPushing), mixin/PlayerWaveMixin.java (injectWaveHydrodynamics, travel), mixin/BoatWaveMixin.java (getStatus, checkInWater, isUnderwater injection).
@@ -674,9 +741,11 @@ Do:
 Run ./gradlew compileJava test --no-daemon. Report.
 ```
 
-### M7.5 – Câmera, neblina e overlay azul
+### M7.5 – Câmera, neblina e overlay azul — **GPT-6.1 Terra · High · sem subagentes · ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M7.5: No underwater camera effects (fog tint, blue overlay, bobbing) while the camera is in a dry hull interior.
 
 Read: mixin/client/CameraWaveMixin.java, client/SableSeasClient.java (onComputeFogColor, onRenderFog), mixin/client/LevelWaveMixin.java.
@@ -684,9 +753,11 @@ Do: in CameraWaveMixin and the two fog handlers, return early (leave the vanilla
 Run ./gradlew compileJava --no-daemon. Report.
 ```
 
-### M7.6 – Visual: omitir malha do oceano dentro do casco
+### M7.6 – Visual: omitir malha do oceano dentro do casco — **GPT-6.1 Sol · High · até 2 subagentes Luna · ciclos**
 
 ```text
+Start by delegating up to two independent read-only investigations to luna_scout agents: identify integration points and existing APIs in distinct areas. Assign explicit scopes, wait for evidence, and review findings yourself. Do not delegate overlapping writes. If unavailable, investigate directly and report it. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M7.6: In OceanRenderer, skip ocean surface quads that lie inside a dry hull interior (CPU culling, conservative).
 
 Read: client/OceanRenderer.java: the quad emission loops of Ring 0 and Ring 1 (renderQuadTop / foam quad emission), and hull/HullInteriorQuery.java. Respect the project rules: NO allocations in vertex loops.
@@ -698,9 +769,11 @@ Do:
 Run ./gradlew compileJava --no-daemon. Report.
 ```
 
-### M7.7 – Vanilla/Sodium: faces de água reais dentro do casco
+### M7.7 – Vanilla/Sodium: faces de água reais dentro do casco — **GPT-6.1 Sol · High · até 2 subagentes Luna · ciclos**
 
 ```text
+Start by delegating up to two independent read-only investigations to luna_scout agents: identify integration points and existing APIs in distinct areas. Assign explicit scopes, wait for evidence, and review findings yourself. Do not delegate overlapping writes. If unavailable, investigate directly and report it. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M7.7: Make sure vanilla/Sodium water blocks do not show inside the hull either.
 
 Read: mixin/client/VanillaFluidRenderMixin.java, SodiumFluidRenderMixin.java and OceanEnvironment.isOpenOceanWaterSurface.
@@ -710,9 +783,11 @@ Additionally, chunk meshes are cached: when interior maps change or the ship mov
 Run ./gradlew compileJava --no-daemon. Report; if thread-safety cannot be guaranteed, revert your changes and report why.
 ```
 
-### M7.8 – (Opcional) Refinamento no shader
+### M7.8 – (Opcional) Refinamento no shader — **GPT-6.1 Sol · High · sem subagentes · ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M7.8 (OPTIONAL, only if CPU quad culling leaves visible jagged water edges inside hulls): Per-fragment discard in the ocean shaders.
 
 Read: client/OceanRenderer.java (RenderType setup), client/OceanFoamRenderType.java, shaders core/ocean_wave.* and ocean_foam.* (.json uniform lists), client/IrisCompat.java.
@@ -724,9 +799,11 @@ Do:
 Because this uses a bounding box (not the real room shapes) the result is only correct for convex ships. State this limitation in a comment. Run ./gradlew compileJava --no-daemon. Report.
 ```
 
-### M7.9 – Checklist manual M7
+### M7.9 – Checklist manual M7 — **GPT-6 Luna · Medium · sem subagentes · até 3 ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M7.9: Write docs/notes/M7_manual_qa.md (no code). Contents, as a checkbox list: (1) Build a hollow wooden hull with a floor, walls and open deck on a Sable ship, float it: ocean surface does not appear inside; (2) walk inside while the keel is 3 blocks under the sea: no swimming, no blue overlay, no bubbles; (3) stand at the open deck edge: normal behaviour; (4) enter water outside the hull: swimming works; (5) hull with a 1-block hole is still "dry" visually (flooding comes in M8); (6) move the ship at speed and rotate it: culled quads follow without flicker; (7) a plain raft (no walls) shows normal water between planks; (8) 20 ships nearby do not drop FPS below 80% of baseline. List any failures as TODOs.
 Also, at the end of your response, provide a brief summary and a mini-tutorial (how to build a sealed ship hull, what to expect when walking inside below sea level, limitations) covering everything added and modified in milestone M7.
 ```
@@ -743,9 +820,11 @@ Also, at the end of your response, provide a brief summary and a mini-tutorial (
 - Simulação servidor a cada 2 ticks; **peso** = soma da água × massa por célula, aplicado como força para baixo no centro de massa; sincronização por **deltas** para clientes.
 - Render: quads finos (altura = nível da célula) no espaço do sublevel.
 
-### M8.1 – FloodGrid puro + testes
+### M8.1 – FloodGrid puro + testes — **GPT-6.1 Terra · High · sem subagentes · ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M8.1: Create the pure flooding simulation (no Minecraft/Sable imports) with tests.
 
 Create src/main/java/com/toin/piratesableseas/flood/FloodGrid.java:
@@ -761,9 +840,11 @@ Tests src/test/java/com/toin/piratesableseas/flood/FloodGridTest.java using the 
 Run ./gradlew test --no-daemon. Report.
 ```
 
-### M8.2 – Gerenciador servidor (por navio) + peso
+### M8.2 – Gerenciador servidor (por navio) + peso — **GPT-6.1 Sol · High · até 2 subagentes Luna · ciclos**
 
 ```text
+Start by delegating up to two independent read-only investigations to luna_scout agents: identify integration points and existing APIs in distinct areas. Assign explicit scopes, wait for evidence, and review findings yourself. Do not delegate overlapping writes. If unavailable, investigate directly and report it. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M8.2: Server-side flood manager per sublevel + weight.
 
 Read: flood/FloodGrid.java, hull/HullInteriorManager.java, hull/HullTransformMath.java, compat/aeronautics/SableSubLevelHandler.java (onServerLevelTick, processSubLevels, applyImpulseToPhysicsHandle, getMass, getCenterOfMass, getPose), ocean/GerstnerOcean.java (how SableSubLevelHandler.sampleHullPointWater gets the sea height at a world x,z).
@@ -776,9 +857,11 @@ Do:
 Do not sync to clients yet. Run ./gradlew compileJava test --no-daemon. Report.
 ```
 
-### M8.3 – Sincronização com clientes
+### M8.3 – Sincronização com clientes — **GPT-6.1 Sol · High · até 2 subagentes Luna · ciclos**
 
 ```text
+Start by delegating up to two independent read-only investigations to luna_scout agents: identify integration points and existing APIs in distinct areas. Assign explicit scopes, wait for evidence, and review findings yourself. Do not delegate overlapping writes. If unavailable, investigate directly and report it. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M8.3: Network sync of flood levels.
 
 Read: network/FoamConfigSyncPayload.java (payload structure), SableSeasMod.registerPayloads, flood/ShipFloodManager.java.
@@ -790,9 +873,11 @@ Do:
 Run ./gradlew compileJava --no-daemon. Report.
 ```
 
-### M8.4 – Render: água fina no chão do casco
+### M8.4 – Render: água fina no chão do casco — **GPT-6.1 Sol · High · até 2 subagentes Luna · ciclos**
 
 ```text
+Start by delegating up to two independent read-only investigations to luna_scout agents: identify integration points and existing APIs in distinct areas. Assign explicit scopes, wait for evidence, and review findings yourself. Do not delegate overlapping writes. If unavailable, investigate directly and report it. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M8.4: Render the thin flood water layers inside ships on the client.
 
 Read: flood/ClientFloodCache.java, client/OceanRenderer.java (RenderLevelStageEvent usage, renderQuadTop for the vertex format and biome water tint), compat/aeronautics/SableSubLevelHandler (client pose: processClientSubLevel, getPose), mixin/client/CameraWaveMixin.
@@ -804,9 +889,11 @@ Do:
 Run ./gradlew compileJava --no-daemon. Report.
 ```
 
-### M8.5 – Interação: vadear, nadar e overlay dentro da água do navio
+### M8.5 – Interação: vadear, nadar e overlay dentro da água do navio — **GPT-6.1 Sol · High · até 2 subagentes Luna · ciclos**
 
 ```text
+Start by delegating up to two independent read-only investigations to luna_scout agents: identify integration points and existing APIs in distinct areas. Assign explicit scopes, wait for evidence, and review findings yourself. Do not delegate overlapping writes. If unavailable, investigate directly and report it. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M8.5: Make flood water affect entities (wading, swimming, eye overlay) – server and client identically.
 
 Read: hull/HullInteriorQuery.java, flood/ShipFloodManager.java (server levels) and flood/ClientFloodCache.java (client levels), mixin/EntityWaveMixin.java and PlayerWaveMixin.java (M7.4 early returns added there).
@@ -817,9 +904,11 @@ Do:
 Run ./gradlew compileJava --no-daemon. Report.
 ```
 
-### M8.6 – Balde: retirar a água do casco
+### M8.6 – Balde: retirar a água do casco — **GPT-6.1 Terra · High · sem subagentes · ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M8.6: Let players scoop flood water with an empty bucket.
 
 Read: flood/ShipFloodManager.java, hull/HullInteriorQuery.java, network/FloodSyncPayload (sync is automatic after server changes).
@@ -831,9 +920,11 @@ Do:
 Run ./gradlew compileJava --no-daemon. Report.
 ```
 
-### M8.7 – Balde: jogar a água longe (Shift + botão direito)
+### M8.7 – Balde: jogar a água longe (Shift + botão direito) — **GPT-6.1 Terra · High · sem subagentes · ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M8.7: Throw the water of a water bucket far away with Shift + right click.
 
 Read: registry/ModItems.java and ModBlocks.java (registries from M6.1; add a new DeferredRegister<EntityType<?>> ModEntities following the same pattern and call its register() in the SableSeasMod constructor).
@@ -845,9 +936,11 @@ Do:
 Run ./gradlew compileJava --no-daemon. Report.
 ```
 
-### M8.8 – Reparo: tampar o buraco e recomputar
+### M8.8 – Reparo: tampar o buraco e recomputar — **GPT-6.1 Sol · High · sem subagentes · ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M8.8: Make sure plugging a hole and breaking hull blocks behave sensibly with flooding.
 
 Read: hull/HullInteriorManager.java (refresh interval 40 ticks), flood/ShipFloodManager.java.
@@ -858,9 +951,11 @@ Do:
 Run ./gradlew test --no-daemon. Report.
 ```
 
-### M8.9 – Comandos de debug e checklist final
+### M8.9 – Comandos de debug e checklist final — **GPT-6 Luna · Medium · sem subagentes · até 3 ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M8.9: Add debug commands and the final QA checklist.
 
 Read: command/WaveCommands.java style.
@@ -886,9 +981,11 @@ Also, at the end of your response, provide a brief summary and a mini-tutorial (
 
 **Contexto:** em `OceanRenderer.java` (~linha 200) a cor da água é lida UMA vez do bioma da câmera (`level.getBiome(mutPos).value().getWaterColor()` → `baseRed/baseGreen/baseBlue`) e aplicada a todos os vértices dos anéis. Por isso todas as ondas mudam de cor de uma vez e não dá para ver o próximo bioma de longe. Pode ser feita a qualquer momento (independente das outras metas).
 
-### M9.1 – Cor por vértice com mistura entre biomas
+### M9.1 – Cor por vértice com mistura entre biomas — **GPT-6.1 Terra · High · sem subagentes · ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M9.1: Make the ocean water colour depend on the biome at each vertex, blended smoothly, instead of one colour for the whole ocean.
 
 Read: src/main/java/com/toin/piratesableseas/client/OceanRenderer.java: the lines that compute `waterColor/baseRed/baseGreen/baseBlue` (~line 200), every use of baseRed/baseGreen/baseBlue in the Ring 0, Ring 1 and Ring 2 sampling passes, computeFoamVertexColor, and the vertex colour arrays (vertR0.. vertA0). Also check how Ring 1/2 currently get their colour (grep renderQuadTopUniformColor).
@@ -901,9 +998,11 @@ Do:
 Run ./gradlew compileJava test --no-daemon. Report which lines changed.
 ```
 
-### M9.2 – Verificação manual
+### M9.2 – Verificação manual — **GPT-6 Luna · Medium · sem subagentes · até 3 ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M9.2: Write docs/notes/M9_manual_qa.md (no code) with this checklist: (1) fly/sail toward a border between a warm ocean and a cold ocean: the colour changes gradually over ~8-16 blocks and is visible from far away; (2) standing exactly on the border, the left and right waves have different colours; (3) no flicker or colour jumps while moving the camera; (4) the seam between the dynamic mesh and vanilla flat water near an island has no visible colour step; (5) FPS cost is under 1 ms per frame (compare with the previous build); (6) with an Iris shader pack nothing is broken.
 Also, at the end of your response, provide a brief summary and a mini-tutorial (how biome water color blending works, how to observe the smooth color gradient across ocean biome boundaries) covering everything added and modified in milestone M9.
 ```
@@ -915,9 +1014,11 @@ Also, at the end of your response, provide a brief summary and a mini-tutorial (
 **Contexto:** atualmente todas as ondas usam perfil harmônico suave ($\cos\theta$), fazendo com que todas as cristas sejam arredondadas de maneira uniforme. Queremos que **algumas ondas** tenham cristas visivelmente **pontudas e agudas** (estilo *peaked trochoidal waves*), enquanto outras permanecem arredondadas e suaves, gerando variedade orgânica no oceano.
 **Regra obrigatória de paridade (Regra 3):** a matemática de altura e normais em `OceanRenderer.java`, `GerstnerOcean.java` e `LevelWaveMixin.java` precisa ser idêntica. A função de perfil deve ser executada igualmente em `sampleRest` e em `getWaveHeightFast`.
 
-### M10.1 – Helper puro de perfil de crista pontuda + testes
+### M10.1 – Helper puro de perfil de crista pontuda + testes — **GPT-6 Luna · Medium · sem subagentes · até 3 ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M10.1: Create WaveProfileMath pure static helper and unit tests. No Minecraft imports.
 
 Create src/main/java/com/toin/piratesableseas/ocean/WaveProfileMath.java:
@@ -943,9 +1044,11 @@ Create src/test/java/com/toin/piratesableseas/ocean/WaveProfileMathTest.java (JU
 Run ./gradlew test --no-daemon. Report.
 ```
 
-### M10.2 – Integração nas oitavas de onda (GerstnerOcean & WaveOctave)
+### M10.2 – Integração nas oitavas de onda (GerstnerOcean & WaveOctave) — **GPT-6.1 Terra · High · sem subagentes · ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M10.2: Integrate selective wave sharpness into WaveOctave and GerstnerOcean.
 
 Read: src/main/java/com/toin/piratesableseas/ocean/WaveOctave.java (constructors, fields) and src/main/java/com/toin/piratesableseas/ocean/GerstnerOcean.java (generateOctaves, sampleRest around line 360-410, getWaveHeightFast).
@@ -963,9 +1066,11 @@ Do:
 Run ./gradlew test --no-daemon. Report.
 ```
 
-### M10.3 – Configuração e comando /sableseas wave sharpness
+### M10.3 – Configuração e comando /sableseas wave sharpness — **GPT-6 Luna · Medium · sem subagentes · até 3 ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M10.3: Expose wave sharpness in OceanConfig and /sableseas commands.
 
 Read: src/main/java/com/toin/piratesableseas/ocean/OceanConfig.java, src/main/java/com/toin/piratesableseas/network/OceanConfigSyncPayload.java, src/main/java/com/toin/piratesableseas/command/WaveCommands.java.
@@ -976,9 +1081,11 @@ Do:
 Run ./gradlew compileJava --no-daemon. Report.
 ```
 
-### M10.4 – Checklist manual M10
+### M10.4 – Checklist manual M10 — **GPT-6 Luna · Medium · sem subagentes · até 3 ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M10.4: Write docs/notes/M10_manual_qa.md (no code) with this checklist: (1) ocean surface exhibits visible sharp/peaked crests on dominant swells instead of uniformly rounded hills; (2) smaller ripples between swells remain rounded, creating natural visual contrast; (3) /sableseas wave sharpness 2.2 produces noticeably sharper wave peaks without mesh self-intersection or visual tears; (4) boats and ships pitch and roll convincingly over sharp crests without physics jitter (test in F5 view); (5) parity: boat contact height matches visible water surface exactly at the sharp peaks; (6) /sableseas wave sharpness 1.0 restores smoother waves.
 Also, at the end of your response, provide a brief summary and a mini-tutorial (how to use /sableseas wave sharpness, visual difference between sharp and rounded swells, recommended values) covering everything added and modified in milestone M10.
 ```
@@ -993,9 +1100,11 @@ Also, at the end of your response, provide a brief summary and a mini-tutorial (
 - É **bem mais clara (branco puro intenso 1.0)** e **muito mais opaca (alpha alto ~0.85-0.95)** do que a espuma comum de esteira/marola.
 - Apresenta um **padrão rasgado pelo vento**: faixas turbulentas (*crest-tearing wind streaks* e borrifos rápidos) concentradas especificamente nas pontas das cristas mais agudas.
 
-### M11.1 – Helper puro de espuma de tempestade + testes
+### M11.1 – Helper puro de espuma de tempestade + testes — **GPT-6 Luna · Medium · sem subagentes · até 3 ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M11.1: Create StormFoamMath pure static helper focusing whitecaps on the sharpest and largest waves. No Minecraft imports.
 
 Create src/main/java/com/toin/piratesableseas/ocean/StormFoamMath.java:
@@ -1027,9 +1136,11 @@ Create src/test/java/com/toin/piratesableseas/ocean/StormFoamMathTest.java (JUni
 Run ./gradlew test --no-daemon. Report.
 ```
 
-### M11.2 – Arrays pré-alocados e amostragem no OceanRenderer
+### M11.2 – Arrays pré-alocados e amostragem no OceanRenderer — **GPT-6.1 Terra · High · sem subagentes · ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M11.2: Add pre-allocated storm foam buffers and sampling passes in OceanRenderer, passing wave sharpness.
 
 Read: src/main/java/com/toin/piratesableseas/client/OceanRenderer.java: pre-allocated arrays (vertY0, foamVal0, TOTAL_VERT_0_MAX from M2.2), sampling pass of Ring 0 (lines ~240-300) and Ring 1. Respect Rule 3: ZERO allocations in render loops.
@@ -1050,9 +1161,11 @@ Do:
 Run ./gradlew compileJava --no-daemon. Report.
 ```
 
-### M11.3 – Emissão de quads e suporte a shaders / fallback
+### M11.3 – Emissão de quads e suporte a shaders / fallback — **GPT-6.1 Terra · High · sem subagentes · ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M11.3: Render storm foam quads with high brightness and high opacity on sharpest wave crests.
 
 Read: src/main/java/com/toin/piratesableseas/client/OceanRenderer.java (textured foam quad emission in Ring 0 and Ring 1, computeFoamVertexColor around line 800) and src/main/resources/assets/sableseas/shaders/core/ocean_foam.fsh.
@@ -1071,9 +1184,11 @@ Do:
 Run ./gradlew compileJava --no-daemon. Report.
 ```
 
-### M11.4 – Comando de teste e checklist manual M11
+### M11.4 – Comando de teste e checklist manual M11 — **GPT-6 Luna · Medium · sem subagentes · até 3 ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M11.4: Add /sableseas foam storm command and manual QA checklist.
 
 Read: src/main/java/com/toin/piratesableseas/command/WaveCommands.java.
@@ -1104,9 +1219,11 @@ Also, at the end of your response, provide a brief summary and a mini-tutorial (
   - O cliente **NÃO** roda raycast pesado a 500m (preservando FPS); ele apenas consulta o cache sincronizado recebido do servidor e faz interpolação bilinear contínua.
   - Isso garante **paridade visual/física total** mesmo que o jogador jogue com 6 ou 8 chunks de render distance!
 
-### M12.1 – Helper puro de cálculo de confinamento e cluster de terra + testes
+### M12.1 – Helper puro de cálculo de confinamento e cluster de terra + testes — **GPT-6 Luna · Medium · sem subagentes · até 3 ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M12.1: Create EnclosureMath pure static helper and unit tests. No Minecraft imports.
 
 Create src/main/java/com/toin/piratesableseas/ocean/EnclosureMath.java:
@@ -1139,9 +1256,11 @@ Create src/test/java/com/toin/piratesableseas/ocean/EnclosureMathTest.java (JUni
 Run ./gradlew test --no-daemon. Report.
 ```
 
-### M12.2 – Raycaster de 4 direções e detector de terra no servidor
+### M12.2 – Raycaster de 4 direções e detector de terra no servidor — **GPT-6.1 Terra · High · sem subagentes · ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M12.2: Create WaterEnclosureDetector for server-side 4-direction land raycasting.
 
 Read: src/main/java/com/toin/piratesableseas/ocean/EnclosureMath.java (M12.1) and src/main/java/com/toin/piratesableseas/ocean/OceanEnvironment.java.
@@ -1168,9 +1287,11 @@ Create src/main/java/com/toin/piratesableseas/ocean/WaterEnclosureDetector.java:
 Run ./gradlew compileJava --no-daemon. Report.
 ```
 
-### M12.3 – Sincronização de rede (Server -> Client) e integração no OceanEnvironment
+### M12.3 – Sincronização de rede (Server -> Client) e integração no OceanEnvironment — **GPT-6.1 Terra · High · sem subagentes · ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M12.3: Create LakeEnclosureSyncPayload, server-to-client sync, and integrate with OceanEnvironment.
 
 Read: src/main/java/com/toin/piratesableseas/network/OceanConfigSyncPayload.java (codec structure), SableSeasMod.java (registerPayloads, onPlayerLoggedIn), and ocean/OceanEnvironment.java.
@@ -1198,9 +1319,11 @@ Do:
 Run ./gradlew compileJava test --no-daemon. Report.
 ```
 
-### M12.4 – Configuração, comandos e checklist manual M12
+### M12.4 – Configuração, comandos e checklist manual M12 — **GPT-6 Luna · Medium · sem subagentes · até 3 ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M12.4: Expose lake enclosure dampening commands and write manual QA checklist.
 
 Read: src/main/java/com/toin/piratesableseas/command/WaveCommands.java and src/main/java/com/toin/piratesableseas/ocean/OceanEnvironment.java.
@@ -1244,9 +1367,11 @@ Also, at the end of your response, provide a brief summary and a mini-tutorial (
 
 ---
 
-### M13.1 – Culling estrito do verso da malha (renderQuadBottom exclusivo para mergulho)
+### M13.1 – Culling estrito do verso da malha (renderQuadBottom exclusivo para mergulho) — **GPT-6 Luna · Medium · sem subagentes · até 3 ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M13.1: Strictly cull the underside face (renderQuadBottom) so it is NEVER rendered when the player camera is above water.
 
 Files to read:
@@ -1276,9 +1401,11 @@ Do:
 Run ./gradlew compileJava --no-daemon and report.
 ```
 
-### M13.2 – Opacidade da face frontal da onda (Fresnel rasante vs visão de topo)
+### M13.2 – Opacidade da face frontal da onda (Fresnel rasante vs visão de topo) — **GPT-6.1 Terra · High · sem subagentes · ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M13.2: Make the front-facing wave surface nearly opaque at grazing viewing angles, eliminating see-through double-layer mesh artifacts.
 
 Files to read:
@@ -1305,9 +1432,11 @@ Do:
 Run ./gradlew compileJava --no-daemon and report.
 ```
 
-### M13.3 – Desacoplamento da profundidade e ordem de renderização (Proteção da Espuma)
+### M13.3 – Desacoplamento da profundidade e ordem de renderização (Proteção da Espuma) — **GPT-6.1 Terra · High · sem subagentes · ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M13.3: Use OceanWaterRenderType with COLOR_WRITE and back-to-front pass ordering so wave water never occludes foam.
 
 Files to read:
@@ -1332,9 +1461,11 @@ Do:
 Run ./gradlew compileJava --no-daemon and report.
 ```
 
-### M13.4 – Checklist Manual de Validação M13
+### M13.4 – Checklist Manual de Validação M13 — **GPT-6 Luna · Medium · sem subagentes · até 3 ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M13.4: Write docs/notes/M13_manual_qa.md with manual QA checklist.
 
 Contents of docs/notes/M13_manual_qa.md:
@@ -1361,9 +1492,11 @@ Also, at the end of your response, provide a brief summary and a mini-tutorial (
 
 ---
 
-### M14.1 – Instalação de Texturas e Novos RenderTypes (`OceanFoamRenderType.java`)
+### M14.1 – Instalação de Texturas e Novos RenderTypes (`OceanFoamRenderType.java`) — **GPT-6 Luna · Medium · sem subagentes · até 3 ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M14.1: Copy ocean foam textures from FoamTextures/ to assets and register custom RenderTypes in OceanFoamRenderType.java.
 
 Files to read:
@@ -1404,9 +1537,11 @@ Do:
 Run ./gradlew compileJava --no-daemon and report.
 ```
 
-### M14.2 – Matemática Pura e Testes Unitários (`OceanFoamMath.java` + Testes JUnit 5)
+### M14.2 – Matemática Pura e Testes Unitários (`OceanFoamMath.java` + Testes JUnit 5) — **GPT-6 Luna · Medium · sem subagentes · até 3 ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M14.2: Implement pure math helper OceanFoamMath.java and comprehensive JUnit 5 unit tests in OceanFoamMathTest.java.
 
 Files to read:
@@ -1441,9 +1576,11 @@ Do:
 Run ./gradlew test --no-daemon and report.
 ```
 
-### M14.3 – Buffer de Cáusticas e Renda Residual em `FoamField.java`
+### M14.3 – Buffer de Cáusticas e Renda Residual em `FoamField.java` — **GPT-6.1 Terra · High · sem subagentes · ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M14.3: Add persistent trailing caustics and dissolving foam lace simulation grid to FoamField.java.
 
 Files to read:
@@ -1470,9 +1607,11 @@ Do:
 Run ./gradlew compileJava --no-daemon and report.
 ```
 
-### M14.4 – Renderização Multicamada com Zero Alocações em `OceanRenderer.java`
+### M14.4 – Renderização Multicamada com Zero Alocações em `OceanRenderer.java` — **GPT-6.1 Terra · High · sem subagentes · ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M14.4: Add pre-allocated buffers and emit layered foam quads (caustics, whitecaps, wave peaks) in OceanRenderer.java with zero allocations.
 
 Files to read:
@@ -1526,9 +1665,11 @@ Do:
 Run ./gradlew compileJava --no-daemon and report.
 ```
 
-### M14.5 – Configuração, Comandos de Depuração e Checklist Manual QA
+### M14.5 – Configuração, Comandos de Depuração e Checklist Manual QA — **GPT-6 Luna · Medium · sem subagentes · até 3 ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M14.5: Add config toggles, chat debug commands, and write docs/notes/M14_manual_qa.md.
 
 Files to read:
@@ -1572,9 +1713,11 @@ Also, at the end of your response, provide a brief summary and a mini-tutorial (
 
 **Objetivo:** Fazer com que a textura d'água vanilla nas ondas de alta qualidade (Ring 0 / ondas próximas) flua dinamicamente na exata direção em que a onda está se propagando no momento (`windDirX`, `windDirZ`), mantendo a textura estática original de água parada nos anéis distantes (Ring 1 e Ring 2) para preservar performance.
 
-### M15.1 – Animação Direcional da Textura de Água nas Ondas de Alta Qualidade
+### M15.1 – Animação Direcional da Textura de Água nas Ondas de Alta Qualidade — **GPT-6.1 Terra · High · sem subagentes · ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M15.1: Animate water texture flowing along the wave propagation direction exclusively on high-quality waves (Ring 0).
 
 Files to read:
@@ -1654,9 +1797,11 @@ Also, at the end of your response, provide a brief summary and a mini-tutorial (
 
 ---
 
-### M16.1 – Matemática Pura de Ressaca/Surge (`WaveSurgeMath.java` + Testes JUnit 5)
+### M16.1 – Matemática Pura de Ressaca/Surge (`WaveSurgeMath.java` + Testes JUnit 5) — **GPT-6 Luna · Medium · sem subagentes · até 3 ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M16.1: Implement WaveSurgeMath.java pure math helper and comprehensive JUnit 5 unit tests in WaveSurgeMathTest.java.
 
 Files to read:
@@ -1703,9 +1848,11 @@ Do:
 Run ./gradlew test --no-daemon and report.
 ```
 
-### M16.2 – Integração no Jogador e Barcos (`PlayerWaveMixin` & `BoatWaveMixin`)
+### M16.2 – Integração no Jogador e Barcos (`PlayerWaveMixin` & `BoatWaveMixin`) — **GPT-6.1 Terra · High · sem subagentes · ciclos**
 
 ```text
+Do not create subagents. Inspect and implement this scoped task directly. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M16.2: Apply wave undertow and surge forces to swimming players and boats, add config toggles, and write manual QA checklist.
 
 Files to read:
@@ -1756,9 +1903,11 @@ Also, at the end of your response, provide a brief summary and a mini-tutorial (
 
 ---
 
-### M17.1 – Refração Costeira de Ondas em Direção à Praia
+### M17.1 – Refração Costeira de Ondas em Direção à Praia — **GPT-6.1 Sol · High · até 2 subagentes Luna · ciclos**
 
 ```text
+Start by delegating up to two independent read-only investigations to luna_scout agents: identify integration points and existing APIs in distinct areas. Assign explicit scopes, wait for evidence, and review findings yourself. Do not delegate overlapping writes. If unavailable, investigate directly and report it. Before changing anything, check the current implementation and dependencies against the acceptance criteria. If already satisfied, report evidence and stop without reimplementing. Treat paths and APIs below as hypotheses. Work in at most three diagnose/implement/verify cycles; stop early on success. After three failed attempts at the same error, report evidence and escalate. Do not claim manual in-game checks were run unless actually performed.
+
 Task M17.1: Implement coastal wave refraction within 35 blocks of solid land to steer waves, swimming players, and boats towards shore.
 
 Files to read:
