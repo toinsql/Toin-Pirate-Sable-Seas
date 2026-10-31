@@ -1,8 +1,11 @@
 package com.toin.piratesableseas.mixin;
 
+import com.toin.piratesableseas.SableSeasConfig;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
+import com.toin.piratesableseas.ocean.OceanConfig;
 import com.toin.piratesableseas.ocean.OceanCurrents;
 import com.toin.piratesableseas.ocean.OceanEnvironment;
+import com.toin.piratesableseas.ocean.WaveSurgeMath;
 import com.toin.piratesableseas.ocean.WaveVec3;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
@@ -101,12 +104,33 @@ public abstract class PlayerWaveMixin extends Entity {
                     motion.z + flowTickZ * 0.02
             );
 
+            float waveFactor = OceanEnvironment.getWaveFactor(world, posX, posZ);
+            OceanConfig cfg = GerstnerOcean.getConfig();
             if (OceanCurrents.isEnabled()) {
-                long seed = GerstnerOcean.getConfig().seed();
-                float waveFactor = OceanEnvironment.getWaveFactor(world, posX, posZ);
+                long seed = cfg.seed();
                 OceanCurrents.Current current = OceanCurrents.sampleWithShore(seed, posX, posZ, worldTime, waveFactor);
                 double k = (self.isSwimming() || !self.onGround()) ? 0.15 : 0.08;
                 updatedMotion = updatedMotion.add(current.vx() * k, 0.0, current.vz() * k);
+            }
+
+            if (SableSeasConfig.Resolved.enableWaveSurge()) {
+                float waveHeightAhead = GerstnerOcean.getVisualSurfaceHeight(
+                        world,
+                        posX + cfg.windDirX() * 1.5,
+                        posZ + cfg.windDirZ() * 1.5,
+                        worldTime,
+                        partialTick
+                );
+                WaveSurgeMath.SurgeVelocity surge = WaveSurgeMath.computeSurge(
+                        waveHeight,
+                        waveHeightAhead,
+                        GerstnerOcean.getSeaLevel(),
+                        cfg.windDirX(),
+                        cfg.windDirZ(),
+                        waveFactor,
+                        SableSeasConfig.Resolved.waveSurgeMultiplier()
+                );
+                updatedMotion = updatedMotion.add(surge.vx(), 0.0, surge.vz());
             }
 
             self.setDeltaMovement(updatedMotion);

@@ -42,6 +42,7 @@ public class SableSeasMod {
 
     public SableSeasMod(IEventBus modEventBus, ModContainer modContainer) {
         modContainer.registerConfig(ModConfig.Type.CLIENT, SableSeasConfig.CLIENT_SPEC);
+        modContainer.registerConfig(ModConfig.Type.COMMON, SableSeasConfig.COMMON_SPEC);
 
         modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(this::registerPayloads);

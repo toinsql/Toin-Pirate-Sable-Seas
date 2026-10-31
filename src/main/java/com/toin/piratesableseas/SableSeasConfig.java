@@ -9,6 +9,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 public class SableSeasConfig {
 
     public static final ModConfigSpec CLIENT_SPEC;
+    public static final ModConfigSpec COMMON_SPEC;
 
     public static final ModConfigSpec.EnumValue<GraphicsPreset> preset;
     public static final ModConfigSpec.IntValue nearRadius;
@@ -22,6 +23,9 @@ public class SableSeasConfig {
     public static final ModConfigSpec.DoubleValue whitecapsQuantity;
     public static final ModConfigSpec.DoubleValue whitecapsConcentration;
     public static final ModConfigSpec.DoubleValue whitecapsSeparation;
+
+    public static final ModConfigSpec.BooleanValue enableWaveSurge;
+    public static final ModConfigSpec.DoubleValue waveSurgeMultiplier;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -83,6 +87,19 @@ public class SableSeasConfig {
                 .defineInRange("whitecapsSeparation", 1.0, 0.2, 3.0);
 
         CLIENT_SPEC = builder.build();
+
+        ModConfigSpec.Builder commonBuilder = new ModConfigSpec.Builder();
+        commonBuilder.comment("Server and common physics configuration for Sable Seas.");
+
+        enableWaveSurge = commonBuilder
+                .comment("Whether large ocean waves apply horizontal undertow (pulling back on approaching swells) and crest surge (pushing forward on passing crests).")
+                .define("enableWaveSurge", true);
+
+        waveSurgeMultiplier = commonBuilder
+                .comment("Strength multiplier for wave undertow and crest surge forces. Range: 0.0 to 2.0.")
+                .defineInRange("waveSurgeMultiplier", 1.0, 0.0, 2.0);
+
+        COMMON_SPEC = commonBuilder.build();
     }
 
     /**
@@ -216,6 +233,31 @@ public class SableSeasConfig {
             }
             try {
                 return Math.max(0.2, Math.min(3.0, SableSeasConfig.whitecapsSeparation.get()));
+            } catch (Throwable ignored) {
+                return 1.0;
+            }
+        }
+
+        public static boolean enableWaveSurge() {
+            if (COMMON_SPEC == null || !COMMON_SPEC.isLoaded()) {
+                return true;
+            }
+            try {
+                return SableSeasConfig.enableWaveSurge.get();
+            } catch (Throwable ignored) {
+                return true;
+            }
+        }
+
+        public static double waveSurgeMultiplier() {
+            if (!enableWaveSurge()) {
+                return 0.0;
+            }
+            if (COMMON_SPEC == null || !COMMON_SPEC.isLoaded()) {
+                return 1.0;
+            }
+            try {
+                return Math.max(0.0, Math.min(2.0, SableSeasConfig.waveSurgeMultiplier.get()));
             } catch (Throwable ignored) {
                 return 1.0;
             }

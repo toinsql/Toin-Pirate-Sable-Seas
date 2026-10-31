@@ -1,10 +1,13 @@
 package com.toin.piratesableseas.mixin;
 
+import com.toin.piratesableseas.SableSeasConfig;
 import com.toin.piratesableseas.ocean.BoatTiltMath;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
+import com.toin.piratesableseas.ocean.OceanConfig;
 import com.toin.piratesableseas.ocean.OceanCurrents;
 import com.toin.piratesableseas.ocean.OceanEnvironment;
 import com.toin.piratesableseas.ocean.WaveBoatAccess;
+import com.toin.piratesableseas.ocean.WaveSurgeMath;
 import com.toin.piratesableseas.ocean.WaveVec3;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
@@ -340,7 +343,8 @@ public abstract class BoatWaveMixin extends Entity implements WaveBoatAccess {
 
         // Macro ocean current drift (when in ocean waves and not airborne)
         if (!this.sableSeas$isAirborne) {
-            long seed = GerstnerOcean.getConfig().seed();
+            OceanConfig cfg = GerstnerOcean.getConfig();
+            long seed = cfg.seed();
             float waveFactor = OceanEnvironment.getWaveFactor(world, boatX, boatZ);
             OceanCurrents.Current current = OceanCurrents.sampleWithShore(seed, boatX, boatZ, worldTime, waveFactor);
             if (current.speed() > 0.0) {
@@ -351,6 +355,28 @@ public abstract class BoatWaveMixin extends Entity implements WaveBoatAccess {
                     newMotionX += currentDvX;
                     newMotionZ += currentDvZ;
                 }
+            }
+
+            if (SableSeasConfig.Resolved.enableWaveSurge()) {
+                float waveHeight = GerstnerOcean.getVisualSurfaceHeight(world, boatX, boatZ, worldTime, 0.0f);
+                float waveHeightAhead = GerstnerOcean.getVisualSurfaceHeight(
+                        world,
+                        boatX + cfg.windDirX() * 1.5,
+                        boatZ + cfg.windDirZ() * 1.5,
+                        worldTime,
+                        0.0f
+                );
+                WaveSurgeMath.SurgeVelocity surge = WaveSurgeMath.computeSurge(
+                        waveHeight,
+                        waveHeightAhead,
+                        GerstnerOcean.getSeaLevel(),
+                        cfg.windDirX(),
+                        cfg.windDirZ(),
+                        waveFactor,
+                        SableSeasConfig.Resolved.waveSurgeMultiplier()
+                );
+                newMotionX += surge.vx() * 0.75;
+                newMotionZ += surge.vz() * 0.75;
             }
         }
 

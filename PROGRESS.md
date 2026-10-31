@@ -17,6 +17,7 @@ Currents synchronize across clients and gently drift vanilla boats, swimming ent
 - M4 (M4.1-M4.3) Boat tilt holding, airborne persistence & touchdown blend: BoatTiltMath.java, BoatWaveMixin.java, BoatRenderMixin.java, BoatRiderRenderMixin.java
 - M5 (M5.1-M5.6) Deterministic ocean currents, networking sync, boat/entity drift, foam advection & Sable ship idle drift: OceanCurrents.java, CurrentConfigSyncPayload.java, BoatWaveMixin.java, PlayerWaveMixin.java, SableSubLevelHandler.java, FoamField.java
 - M14 (M14.1-M14.5) Refined ambient ocean whitecaps with concentrated core & satellite flecks, zero-allocation buffers, configs & QA notes: OceanFoamRenderType.java, OceanFoamMath.java, OceanRenderer.java, SableSeasConfig.java, WaveCommands.java, M14_manual_qa.md
+- M16 (M16.1-M16.2) Wave undertow & crest surge hydrodynamics for swimming players and boats, config toggles & QA checklist: WaveSurgeMath.java, WaveSurgeMathTest.java, PlayerWaveMixin.java, BoatWaveMixin.java, SableSeasConfig.java, M16_manual_qa.md
 
 ## Known problems
 none
