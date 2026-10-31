@@ -15,11 +15,11 @@ Use esta tabela como sequência de conversas. Cada linha é um chat novo; faça 
 | **3 — Espuma e renderização** | M3.1 → M3.2 → M3.3 → M3.4 → M11.1 → M11.2 → M11.3 → M11.4 → M13.1 → M13.2 → M13.3 → M13.4 → M14.1 → M14.2 → M14.3 → M14.4 → M14.5 | M3, M11 e M13 precedem M14. M3.1 é pesquisa sem edição de código. |
 | **4 — Cor, textura e dinâmica das ondas** | M9.1 → M9.2 → M15.1 → M16.1 → M16.2 | M16.1 precede sua integração M16.2. As demais são independentes. |
 | **5 — Barcos e correntes** | M4.1 → M4.2 → M4.3 → M5.1 → M5.2 → M5.3 → M5.4 → M5.5 → M5.6 | M5.1 e M5.2 antes de integrar correntes. M5.6 é opcional. |
-| **6 — Âncora e corda de aço** | M6.1 → M6.0 → M6.2 → M6.3 → M6.4 → M6.5 → M6.6 → M6.7 | M6.1 prepara o registro; M6.0 pesquisa a integração antes do código dependente. M6.5–M6.7 exigem revisão cuidadosa da integração Sable. |
-| **7 — Oclusão do casco** | M7.1 → M7.2 → M7.3 → M7.4 → M7.5 → M7.6 → M7.7 → M7.8 → M7.9 | M7.8 é opcional; faça apenas se o culling de CPU deixar bordas visíveis. |
-| **8 — Alagamento do casco** | M8.1 → M8.2 → M8.3 → M8.4 → M8.5 → M8.6 → M8.7 → M8.8 → M8.9 | Requer M7 e M6.1. Por ser um fluxo integrado complexo, mantenha um chat próprio para este marco. |
-| **9 — Refração costeira** | M17.1 | Requer M1 e M12 recomendados; independente dos marcos de casco. |
-| **10 — Ondas costeiras e retorno ao mar** | M18.1 → M18.2 → M18.3 → M18.4 | Após M1, M12, M14 e M17; use os resultados reais dessas tarefas como base. |
+| **6 — Refração costeira** | M17.1 | M1 e M12 são recomendados; independente dos marcos de casco. |
+| **7 — Ondas costeiras e retorno ao mar** | M18.1 → M18.2 → M18.3 → M18.4 | Após M1, M12, M14 e M17; M5 prepara a integração com correntes. |
+| **8 — Âncora e corda de aço** | M6.1 → M6.0 → M6.2 → M6.3 → M6.4 → M6.5 → M6.6 → M6.7 | M6.1 prepara o registro; M6.0 pesquisa a integração antes do código dependente. M6.5–M6.7 exigem revisão cuidadosa da integração Sable. |
+| **9 — Oclusão do casco** | M7.1 → M7.2 → M7.3 → M7.4 → M7.5 → M7.6 → M7.7 → M7.8 → M7.9 | M7.8 é opcional; faça apenas se o culling de CPU deixar bordas visíveis. |
+| **10 — Alagamento do casco** | M8.1 → M8.2 → M8.3 → M8.4 → M8.5 → M8.6 → M8.7 → M8.8 → M8.9 | Requer M7 e M6.1. Por ser um fluxo integrado complexo, mantenha um chat próprio para este marco. |
 
 Dentro de cada chat, continue na mesma conversa para corrigir uma subtarefa. Ao trocar de modelo ou retomar depois de uma interrupção, passe um resumo curto e peça para conferir o estado atual no código e no Git. Se Luna não concluir em até três ciclos, encaminhe erros e evidências para Terra; use Sol para dificuldades de arquitetura ou paridade.
 
@@ -34,22 +34,22 @@ A ordem abaixo foi organizada em fases progressivas. As tarefas visuais e espaci
 | **0** | **M0** 🐛 Fix: Espuma de navio em terra | – | **Pode ser feito imediatamente!** Corrige navios Sable gerando esteiras e borrifos em terra firme ou no ar (`SableClientWakeHelper` e `SableSubLevelHandler`). |
 | **1** | **M2** Config de qualidade | – | Cria `SableSeasConfig`; fornece a base de configurações para os demais |
 | **2** | **M10** Ondas pontudas seletivas | – | **Pode ser feita a qualquer momento!** Mexe só em `GerstnerOcean`/`WaveOctave` mantendo paridade física/render |
-| **3** | **M9** Transição de cor de biomas | – | **Pode ser feita a qualquer momento!** Mexe só em `OceanRenderer` |
-| **4** | **M1** Calmaria só no bloco da ilha | M2.1 (opcional) | Mexe só em `OceanEnvironment` (micro-escala: ondas diminuem perto da praia) |
-| **5** | **M12** Amortecimento de lagos, baías e estreitos | M1 (recomendado) | Raycast 4 direções (até 500m) em `OceanEnvironment`; amortece ondas em baías (25-80%), estreitos (50%) e lagos (95%) |
-| **6** | **M3** Espuma à distância | M2 | Espuma analítica nos anéis 1 e 2 do `OceanRenderer` + shader |
-| **7** | **M11** Espuma de tempestade (>2.5x) | M3, M10 (recomendado) | Feita após M3 e M10; whitecaps concentrados **nas ondas mais pontudas e maiores** |
-| **8** | **M13** 🐛 Fix: Renderização de face única na onda | M3, M11 | Elimina visão simultânea dos dois lados do mesh (culling estrito de renderQuadBottom acima d'água + opacidade de face frontal em ângulo rasante) |
-| **9** | **M14** Espuma avançada, cáusticas e whitecaps | M3, M11, M13 | Camadas dinâmicas usando as texturas de FoamTextures (cáusticas pós-onda, carneirinhos estocásticos e cristas agudas) |
+| **3** | **M1** Calmaria só no bloco da ilha | M2.1 (opcional) | Mexe só em `OceanEnvironment` (micro-escala: ondas diminuem perto da praia) |
+| **4** | **M12** Amortecimento de lagos, baías e estreitos | M1 (recomendado) | Raycast 4 direções (até 500m) em `OceanEnvironment`; amortece ondas em baías (25-80%), estreitos (50%) e lagos (95%) |
+| **5** | **M3** Espuma à distância | M2 | Espuma analítica nos anéis 1 e 2 do `OceanRenderer` + shader |
+| **6** | **M11** Espuma de tempestade (>2.5x) | M3, M10 (recomendado) | Feita após M3 e M10; whitecaps concentrados **nas ondas mais pontudas e maiores** |
+| **7** | **M13** 🐛 Fix: Renderização de face única na onda | M3, M11 | Elimina visão simultânea dos dois lados do mesh (culling estrito de renderQuadBottom acima d'água + opacidade de face frontal em ângulo rasante) |
+| **8** | **M14** Espuma avançada, cáusticas e whitecaps | M3, M11, M13 | Camadas dinâmicas usando as texturas de FoamTextures (cáusticas pós-onda, carneirinhos estocásticos e cristas agudas) |
+| **9** | **M9** Transição de cor de biomas | – | **Pode ser feita a qualquer momento!** Mexe só em `OceanRenderer` |
 | **10** | **M15** Textura d'água animada e direcionada | – | Animação do fluxo da textura d'água vanilla na direção da onda (apenas no anel de alta qualidade Ring 0) |
 | **11** | **M16** Ressaca e empurrão dinâmico de ondas grandes | – | Puxa o jogador no sentido inverso quando uma onda grande está vindo (ressaca) e empurra pra frente após passar a crista |
-| **12** | **M17** Refração costeira de ondas em direção à praia (raio 35m) | M1, M12 (recomendado) | Ondas a menos de 35m de terra firme viram em direção à costa para levar jogadores, barcos e náufragos à praia |
-| **13** | **M4** Tilt do barco vanilla | – | `BoatWaveMixin` / `BoatRenderMixin` (mantém inclinação suave no ar) |
-| **14** | **M5** Correntes marítimas | M2.1 | Campo determinístico que afeta jogadores, barcos e navios Sable |
-| **15** | **M6** Âncoras + corda de aço | M5 (opcional) | Bloco/item usando a mecânica do `rope_coupling` do Create: Simulated |
-| **16** | **M7** 🔴 Oclusão de água no casco | – | Base do M8; culling da água dentro do casco oco de navios Sable |
-| **17** | **M8** 🔴 Alagamento + balde | M6.1, M7 | Simulação de água fina entrando no casco + mecânica de balde |
-| **18** | **M18** Ondas costeiras, espuma e corrente de retorno | M1, M12, M14, M17 | Ondas junto à terra, com comportamento distinto para costa baixa e parede alta. |
+| **12** | **M4** Tilt do barco vanilla | – | `BoatWaveMixin` / `BoatRenderMixin` (mantém inclinação suave no ar) |
+| **13** | **M5** Correntes marítimas | M2.1 | Campo determinístico que afeta jogadores, barcos e navios Sable |
+| **14** | **M17** Refração costeira de ondas em direção à praia (raio 35m) | M1, M12 (recomendado) | Ondas a menos de 35m de terra firme viram em direção à costa para levar jogadores, barcos e náufragos à praia |
+| **15** | **M18** Ondas costeiras, espuma e corrente de retorno | M1, M12, M14, M17; M5 recomendado | Ondas junto à terra, com comportamento distinto para costa baixa e parede alta. |
+| **16** | **M6** Âncoras + corda de aço | M5 (opcional) | Bloco/item usando a mecânica do `rope_coupling` do Create: Simulated |
+| **17** | **M7** 🔴 Oclusão de água no casco | – | Base do M8; culling da água dentro do casco oco de navios Sable |
+| **18** | **M8** 🔴 Alagamento + balde | M6.1, M7 | Simulação de água fina entrando no casco + mecânica de balde |
 
 ## Estado do projeto
 
