@@ -225,9 +225,9 @@ public final class OceanEnvironment {
         return true;
     }
 
-    public static boolean isOceanBiome(BlockGetter level, BlockPos pos) {
+    public static Holder<Biome> getBiomeSafely(BlockGetter level, BlockPos pos) {
         if (level == null || pos == null) {
-            return false;
+            return null;
         }
         try {
             Holder<Biome> biome = null;
@@ -253,23 +253,50 @@ public final class OceanEnvironment {
                     } catch (Throwable ignored) {}
                 }
             }
-            if (biome == null) {
-                return false;
-            }
-            if (biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_DEEP_OCEAN) || biome.is(BiomeTags.IS_BEACH)) {
-                return true;
-            }
-            ResourceLocation key = biome.unwrapKey().map(ResourceKey::location).orElse(null);
-            if (key != null) {
-                String path = key.getPath();
-                if (path.contains("ocean") || path.contains("beach") || path.contains("shore") || path.contains("river")) {
-                    return true;
-                }
-            }
-            return biome.is(C_OCEAN);
+            return biome;
         } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    /**
+     * Strictly verifies if the biome is an ocean biome (IS_OCEAN, IS_DEEP_OCEAN, c:is_ocean,
+     * or contains 'ocean' in resource path). Excludes beaches, rivers, and shores.
+     */
+    public static boolean isStrictOceanBiome(Holder<Biome> biome) {
+        if (biome == null) {
             return false;
         }
+        if (biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_DEEP_OCEAN) || biome.is(C_OCEAN)) {
+            return true;
+        }
+        ResourceLocation key = biome.unwrapKey().map(ResourceKey::location).orElse(null);
+        return key != null && key.getPath().contains("ocean");
+    }
+
+    /**
+     * Strictly verifies if (level, pos) is an ocean biome. Excludes beaches, rivers, and shores.
+     */
+    public static boolean isStrictOceanBiome(BlockGetter level, BlockPos pos) {
+        return isStrictOceanBiome(getBiomeSafely(level, pos));
+    }
+
+    public static boolean isOceanBiome(BlockGetter level, BlockPos pos) {
+        Holder<Biome> biome = getBiomeSafely(level, pos);
+        if (biome == null) {
+            return false;
+        }
+        if (biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_DEEP_OCEAN) || biome.is(BiomeTags.IS_BEACH)) {
+            return true;
+        }
+        ResourceLocation key = biome.unwrapKey().map(ResourceKey::location).orElse(null);
+        if (key != null) {
+            String path = key.getPath();
+            if (path.contains("ocean") || path.contains("beach") || path.contains("shore") || path.contains("river")) {
+                return true;
+            }
+        }
+        return biome.is(C_OCEAN);
     }
 
     /**

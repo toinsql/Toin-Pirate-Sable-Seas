@@ -41,8 +41,8 @@ public final class OceanFoamMath {
      * @param wx                world X coordinate
      * @param wz                world Z coordinate
      * @param timeSec           current animation time in seconds
-     * @param windSpeed         wind speed in m/s
-     * @param waveFactor        enclosure/shore wave damping factor in [0.0, 1.0]
+     * @param windSpeed         unused (kept for signature compatibility)
+     * @param waveFactor        unused (kept for signature compatibility)
      * @param densityMultiplier user-configured foam density multiplier
      * @return whitecap intensity in [0.0f, 1.0f]
      */
@@ -54,34 +54,12 @@ public final class OceanFoamMath {
             double waveFactor,
             float densityMultiplier
     ) {
-        return sampleAmbientWhitecap(
-                wx,
-                wz,
-                timeSec,
-                windSpeed,
-                waveFactor,
-                densityMultiplier,
-                1.0f,
-                1.0f,
-                1.0f,
-                DEFAULT_WIND_DIR_X,
-                DEFAULT_WIND_DIR_Z
-        );
+        return sampleAmbientWhitecap(wx, wz, timeSec, densityMultiplier, 1.0f, 1.0f, 1.0f);
     }
 
     /**
      * Evaluates transient whitecap clusters at world coordinates with custom quantity, concentration, and separation.
-     *
-     * @param wx                      world X coordinate
-     * @param wz                      world Z coordinate
-     * @param timeSec                 current animation time in seconds
-     * @param windSpeed               wind speed in m/s
-     * @param waveFactor              enclosure/shore wave damping factor in [0.0, 1.0]
-     * @param densityMultiplier       foam density / opacity multiplier
-     * @param quantityMultiplier      frequency / count multiplier of whitecap occurrences
-     * @param concentrationMultiplier compactness / sharpness multiplier of the whitecap core
-     * @param separationMultiplier    spacing / spread multiplier between whitecaps and satellite flecks
-     * @return whitecap intensity in [0.0f, 1.0f]
+     * Completely independent of wind speed, wave factor, wave height, strength, or weather.
      */
     public static float sampleAmbientWhitecap(
             double wx,
@@ -94,19 +72,7 @@ public final class OceanFoamMath {
             float concentrationMultiplier,
             float separationMultiplier
     ) {
-        return sampleAmbientWhitecap(
-                wx,
-                wz,
-                timeSec,
-                windSpeed,
-                waveFactor,
-                densityMultiplier,
-                quantityMultiplier,
-                concentrationMultiplier,
-                separationMultiplier,
-                DEFAULT_WIND_DIR_X,
-                DEFAULT_WIND_DIR_Z
-        );
+        return sampleAmbientWhitecap(wx, wz, timeSec, densityMultiplier, quantityMultiplier, concentrationMultiplier, separationMultiplier);
     }
 
     /**
@@ -122,19 +88,7 @@ public final class OceanFoamMath {
             double windDirX,
             double windDirZ
     ) {
-        return sampleAmbientWhitecap(
-                wx,
-                wz,
-                timeSec,
-                windSpeed,
-                waveFactor,
-                densityMultiplier,
-                1.0f,
-                1.0f,
-                1.0f,
-                windDirX,
-                windDirZ
-        );
+        return sampleAmbientWhitecap(wx, wz, timeSec, densityMultiplier, 1.0f, 1.0f, 1.0f);
     }
 
     /**
@@ -153,7 +107,33 @@ public final class OceanFoamMath {
             double windDirX,
             double windDirZ
     ) {
-        if (waveFactor <= 0.0 || windSpeed <= 0.0 || densityMultiplier <= 0.0f || quantityMultiplier <= 0.0f) {
+        return sampleAmbientWhitecap(wx, wz, timeSec, densityMultiplier, quantityMultiplier, concentrationMultiplier, separationMultiplier);
+    }
+
+    /**
+     * Core evaluation of transient whitecap clusters at world coordinates.
+     * Generates a small, concentrated core flanked by smaller satellite flecks at random positions.
+     * Completely independent of wave strength, speed, height, weather, or wave factor.
+     *
+     * @param wx                      world X coordinate
+     * @param wz                      world Z coordinate
+     * @param timeSec                 current animation time in seconds
+     * @param densityMultiplier       foam density / opacity multiplier
+     * @param quantityMultiplier      frequency / count multiplier of whitecap occurrences
+     * @param concentrationMultiplier compactness / sharpness multiplier of the whitecap core
+     * @param separationMultiplier    spacing / spread multiplier between whitecaps and satellite flecks
+     * @return whitecap intensity in [0.0f, 1.0f]
+     */
+    public static float sampleAmbientWhitecap(
+            double wx,
+            double wz,
+            float timeSec,
+            float densityMultiplier,
+            float quantityMultiplier,
+            float concentrationMultiplier,
+            float separationMultiplier
+    ) {
+        if (densityMultiplier <= 0.0f || quantityMultiplier <= 0.0f) {
             return 0.0f;
         }
 
@@ -205,10 +185,10 @@ public final class OceanFoamMath {
                 double cellOffsetX = (((h >>> 16) & 0xFF) / 255.0) * (cellSize - 6.0) + 3.0;
                 double cellOffsetZ = (((h >>> 24) & 0xFF) / 255.0) * (cellSize - 6.0) + 3.0;
 
-                // Drift with wind over time
-                double drift = t * (0.25 + 0.02 * windSpeed);
-                double clusterX = cx * cellSize + cellOffsetX + windDirX * drift;
-                double clusterZ = cz * cellSize + cellOffsetZ + windDirZ * drift;
+                // Drift smoothly over time (independent of wind speed)
+                double drift = t * 0.45;
+                double clusterX = cx * cellSize + cellOffsetX + DEFAULT_WIND_DIR_X * drift;
+                double clusterZ = cz * cellSize + cellOffsetZ + DEFAULT_WIND_DIR_Z * drift;
 
                 double relX = wx - clusterX;
                 double relZ = wz - clusterZ;
@@ -221,7 +201,7 @@ public final class OceanFoamMath {
 
                 double dist = Math.sqrt(distSq);
 
-                // 1. Central concentrated core ("so so small and concentrated")
+                // 1. Central concentrated core
                 float core = 0.0f;
                 if (dist < coreRadius) {
                     float u = (float) (dist / coreRadius);
@@ -229,7 +209,7 @@ public final class OceanFoamMath {
                     core = (float) Math.pow(falloff, coreFalloffPower);
                 }
 
-                // 2. Smaller satellite flecks on the side ("with smaller ones out of the concentration on the side")
+                // 2. Smaller satellite flecks on the side
                 double satAngle = (((h >>> 32) & 0xFF) / 255.0) * 2.0 * Math.PI;
                 double satSpread = (1.3 + (((h >>> 40) & 0xFF) / 255.0) * 0.7) * satSeparation;
 
@@ -263,11 +243,8 @@ public final class OceanFoamMath {
             return 0.0f;
         }
 
-        double windScale = Math.clamp(windSpeed / 12.0, 0.0, 1.5);
         double densityScale = Math.max(0.0, (double) densityMultiplier);
-        double waveScale = Math.clamp(waveFactor, 0.0, 1.0);
-
-        double result = maxIntensity * windScale * densityScale * waveScale;
+        double result = maxIntensity * densityScale;
         return (float) Math.clamp(result, 0.0, 1.0);
     }
 

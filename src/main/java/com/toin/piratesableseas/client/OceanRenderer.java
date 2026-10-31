@@ -409,6 +409,11 @@ public class OceanRenderer {
                         continue;
                     }
 
+                    boolean isOcean2 = OceanEnvironment.isStrictOceanBiome(level, mutPos);
+                    whitecapVal2[idx] = (isOcean2 && whitecapsConsumer != null)
+                            ? OceanFoamMath.sampleAmbientWhitecap(wx, wz, (float) timeSec, whitecapsDensity, whitecapsQuantity, whitecapsConcentration, whitecapsSeparation)
+                            : 0.0f;
+
                     float factor = OceanEnvironment.getWaveFactor(level, wx, wz);
                     factorVal2[idx] = factor;
 
@@ -416,7 +421,6 @@ public class OceanRenderer {
                         vertY2[idx] = (float) baseWaterLevel;
                         foamVal2[idx] = 0.0f;
                         stormFoam2[idx] = 0.0f;
-                        whitecapVal2[idx] = 0.0f;
                         vertLight2[idx] = sampleWaterLight(level, wx, wz, (float) baseWaterLevel, (int) seaLevel);
                         vertA2[idx] = OceanMeshMath.computeFresnelAlpha(wx, wz, (float) baseWaterLevel, camX, camY, camZ);
                         continue;
@@ -444,8 +448,6 @@ public class OceanRenderer {
                     } else {
                         stormFoam2[idx] = StormFoamMath.computeStormFoamIntensity(vertY2[idx] - baseWaterLevel, heightMultiplier, sharpness, GerstnerOcean.getConfig().windSpeed(), timeSec, wx, wz, stormThreshold) * factor;
                     }
-
-                    whitecapVal2[idx] = (whitecapsConsumer != null) ? OceanFoamMath.sampleAmbientWhitecap(wx, wz, (float) timeSec, windSpeed, factor, whitecapsDensity, whitecapsQuantity, whitecapsConcentration, whitecapsSeparation) : 0.0f;
 
                     vertLight2[idx] = sampleWaterLight(level, wx, wz, vertY2[idx], (int) seaLevel);
                     vertA2[idx] = OceanMeshMath.computeFresnelAlpha(wx, wz, vertY2[idx], camX, camY, camZ);
@@ -484,6 +486,11 @@ public class OceanRenderer {
                         continue;
                     }
 
+                    boolean isOcean1 = OceanEnvironment.isStrictOceanBiome(level, mutPos);
+                    whitecapVal1[idx] = (isOcean1 && whitecapsConsumer != null)
+                            ? OceanFoamMath.sampleAmbientWhitecap(wx, wz, (float) timeSec, whitecapsDensity, whitecapsQuantity, whitecapsConcentration, whitecapsSeparation)
+                            : 0.0f;
+
                     float factor = OceanEnvironment.getWaveFactor(level, wx, wz);
                     factorVal1[idx] = factor;
 
@@ -491,7 +498,6 @@ public class OceanRenderer {
                         vertY1[idx] = (float) baseWaterLevel;
                         foamVal1[idx] = 0.0f;
                         stormFoam1[idx] = 0.0f;
-                        whitecapVal1[idx] = 0.0f;
                         vertLight1[idx] = sampleWaterLight(level, wx, wz, (float) baseWaterLevel, (int) seaLevel);
                         vertA1[idx] = OceanMeshMath.computeFresnelAlpha(wx, wz, (float) baseWaterLevel, camX, camY, camZ);
                         continue;
@@ -519,8 +525,6 @@ public class OceanRenderer {
                     } else {
                         stormFoam1[idx] = StormFoamMath.computeStormFoamIntensity(vertY1[idx] - baseWaterLevel, heightMultiplier, sharpness, GerstnerOcean.getConfig().windSpeed(), timeSec, wx, wz, stormThreshold) * factor;
                     }
-
-                    whitecapVal1[idx] = (whitecapsConsumer != null) ? OceanFoamMath.sampleAmbientWhitecap(wx, wz, (float) timeSec, windSpeed, factor, whitecapsDensity, whitecapsQuantity, whitecapsConcentration, whitecapsSeparation) : 0.0f;
 
                     vertLight1[idx] = sampleWaterLight(level, wx, wz, vertY1[idx], (int) seaLevel);
                     vertA1[idx] = OceanMeshMath.computeFresnelAlpha(wx, wz, vertY1[idx], camX, camY, camZ);
@@ -717,6 +721,11 @@ public class OceanRenderer {
                     continue;
                 }
 
+                boolean isOcean0 = OceanEnvironment.isStrictOceanBiome(level, mutPos);
+                whitecapVal0[idx] = (isOcean0 && whitecapsConsumer != null)
+                        ? OceanFoamMath.sampleAmbientWhitecap(wx, wz, (float) timeSec, whitecapsDensity, whitecapsQuantity, whitecapsConcentration, whitecapsSeparation)
+                        : 0.0f;
+
                 float factor = OceanEnvironment.getWaveFactor(level, wx, wz);
                 factorVal0[idx] = factor;
 
@@ -724,7 +733,6 @@ public class OceanRenderer {
                     vertY0[idx] = (float) baseWaterLevel;
                     foamVal0[idx] = 0.0f;
                     stormFoam0[idx] = 0.0f;
-                    whitecapVal0[idx] = 0.0f;
                     vertLight0[idx] = sampleWaterLight(level, wx, wz, (float) baseWaterLevel, (int) seaLevel);
                     vertR0[idx] = vr;
                     vertG0[idx] = vg;
@@ -754,8 +762,6 @@ public class OceanRenderer {
                 } else {
                     stormFoam0[idx] = StormFoamMath.computeStormFoamIntensity(vertY0[idx] - baseWaterLevel, heightMultiplier, sharpness, GerstnerOcean.getConfig().windSpeed(), timeSec, wx, wz, stormThreshold) * factor;
                 }
-
-                whitecapVal0[idx] = (whitecapsConsumer != null) ? OceanFoamMath.sampleAmbientWhitecap(wx, wz, (float) timeSec, windSpeed, factor, whitecapsDensity, whitecapsQuantity, whitecapsConcentration, whitecapsSeparation) : 0.0f;
 
                 vertLight0[idx] = sampleWaterLight(level, wx, wz, vertY0[idx], (int) seaLevel);
 
@@ -1137,7 +1143,28 @@ public class OceanRenderer {
         if (!isWaterCol0[idx00] && !isWaterCol0[idx10] && !isWaterCol0[idx11] && !isWaterCol0[idx01]) {
             return;
         }
+
+        float wc00 = whitecapVal0[idx00];
+        float wc01 = whitecapVal0[idx01];
+        float wc11 = whitecapVal0[idx11];
+        float wc10 = whitecapVal0[idx10];
+        boolean hasWhitecaps0 = !isCameraUnderwater && whitecapsConsumer != null && (wc00 > 0.02f || wc01 > 0.02f || wc11 > 0.02f || wc10 > 0.02f);
+
         if (OceanEnvironment.getWaveFactor(level, x0 + 0.5, z0 + 0.5) <= 0.0f) {
+            if (hasWhitecaps0) {
+                double cx = (x0 + x1) * 0.5;
+                double cz = (z0 + z1) * 0.5;
+                double distToCam = Math.hypot(cx - camX, cz - camZ);
+                float distYOffset = (float) (distToCam * 0.0004);
+                renderWhitecapsQuad(
+                        whitecapsConsumer, poseMatrix,
+                        x0, x1, z0, z1,
+                        vertY0[idx00], vertY0[idx01], vertY0[idx11], vertY0[idx10],
+                        vertLight0[idx00], vertLight0[idx01], vertLight0[idx11], vertLight0[idx10],
+                        wc00, wc01, wc11, wc10,
+                        distYOffset, camX, camY, camZ
+                );
+            }
             return;
         }
 
@@ -1226,11 +1253,7 @@ public class OceanRenderer {
         }
 
         // Ambient whitecaps overlay
-        float wc00 = whitecapVal0[idx00];
-        float wc01 = whitecapVal0[idx01];
-        float wc11 = whitecapVal0[idx11];
-        float wc10 = whitecapVal0[idx10];
-        if (!isCameraUnderwater && whitecapsConsumer != null && (wc00 > 0.02f || wc01 > 0.02f || wc11 > 0.02f || wc10 > 0.02f)) {
+        if (hasWhitecaps0) {
             double cx = (x0 + x1) * 0.5;
             double cz = (z0 + z1) * 0.5;
             double distToCam = Math.hypot(cx - camX, cz - camZ);
@@ -1272,7 +1295,38 @@ public class OceanRenderer {
         if (!isWaterCol1[idx00] && !isWaterCol1[idx10] && !isWaterCol1[idx11] && !isWaterCol1[idx01]) {
             return;
         }
+
+        float wc00 = whitecapVal1[idx00];
+        float wc01 = whitecapVal1[idx01];
+        float wc11 = whitecapVal1[idx11];
+        float wc10 = whitecapVal1[idx10];
+        boolean hasWhitecaps1 = !isCameraUnderwater && whitecapsConsumer != null && (wc00 > 0.02f || wc01 > 0.02f || wc11 > 0.02f || wc10 > 0.02f);
+
         if (factorVal1[idx00] <= 0.0f && factorVal1[idx01] <= 0.0f && factorVal1[idx10] <= 0.0f && factorVal1[idx11] <= 0.0f) {
+            if (hasWhitecaps1) {
+                double cx = (x0 + x1) * 0.5;
+                double cz = (z0 + z1) * 0.5;
+                double distToCam = Math.hypot(cx - camX, cz - camZ);
+                double maxDist1 = Math.max(foamDist, radius1);
+                double fadeStart1 = maxDist1 * 0.75;
+                if (distToCam <= maxDist1) {
+                    double fade = (distToCam > fadeStart1)
+                            ? Math.max(0.0, (maxDist1 - distToCam) / (maxDist1 - fadeStart1))
+                            : 1.0;
+                    if (fade > 0.001) {
+                        float fFade = (float) fade;
+                        float distYOffset = (float) (distToCam * 0.0004);
+                        renderWhitecapsQuad(
+                                whitecapsConsumer, poseMatrix,
+                                x0, x1, z0, z1,
+                                vertY1[idx00], vertY1[idx01], vertY1[idx11], vertY1[idx10],
+                                vertLight1[idx00], vertLight1[idx01], vertLight1[idx11], vertLight1[idx10],
+                                wc00 * fFade, wc01 * fFade, wc11 * fFade, wc10 * fFade,
+                                distYOffset, camX, camY, camZ
+                        );
+                    }
+                }
+            }
             return;
         }
 
@@ -1290,11 +1344,6 @@ public class OceanRenderer {
         float sf01 = stormFoam1[idx01];
         float sf11 = stormFoam1[idx11];
         float sf10 = stormFoam1[idx10];
-
-        float wc00 = whitecapVal1[idx00];
-        float wc01 = whitecapVal1[idx01];
-        float wc11 = whitecapVal1[idx11];
-        float wc10 = whitecapVal1[idx10];
 
         if (isCameraUnderwater) {
             renderQuadBottom(
@@ -1463,7 +1512,38 @@ public class OceanRenderer {
         if (!isWaterCol2[idx00] && !isWaterCol2[idx10] && !isWaterCol2[idx11] && !isWaterCol2[idx01]) {
             return;
         }
+
+        float wc00 = whitecapVal2[idx00];
+        float wc01 = whitecapVal2[idx01];
+        float wc11 = whitecapVal2[idx11];
+        float wc10 = whitecapVal2[idx10];
+        boolean hasWhitecaps2 = !isCameraUnderwater && whitecapsConsumer != null && (wc00 > 0.02f || wc01 > 0.02f || wc11 > 0.02f || wc10 > 0.02f);
+
         if (factorVal2[idx00] <= 0.0f && factorVal2[idx01] <= 0.0f && factorVal2[idx10] <= 0.0f && factorVal2[idx11] <= 0.0f) {
+            if (hasWhitecaps2) {
+                double cx = (x0 + x1) * 0.5;
+                double cz = (z0 + z1) * 0.5;
+                double distToCam = Math.hypot(cx - camX, cz - camZ);
+                double maxDist2 = Math.max(foamDist, r2);
+                double fadeStart2 = Math.max(radius1, maxDist2 - 32.0);
+                if (distToCam <= maxDist2) {
+                    double fade = (distToCam > fadeStart2)
+                            ? Math.max(0.0, (maxDist2 - distToCam) / (maxDist2 - fadeStart2))
+                            : 1.0;
+                    if (fade > 0.001) {
+                        float fFade = (float) fade;
+                        float distYOffset = (float) (distToCam * 0.0004);
+                        renderWhitecapsQuad(
+                                whitecapsConsumer, poseMatrix,
+                                x0, x1, z0, z1,
+                                vertY2[idx00], vertY2[idx01], vertY2[idx11], vertY2[idx10],
+                                vertLight2[idx00], vertLight2[idx01], vertLight2[idx11], vertLight2[idx10],
+                                wc00 * fFade, wc01 * fFade, wc11 * fFade, wc10 * fFade,
+                                distYOffset, camX, camY, camZ
+                        );
+                    }
+                }
+            }
             return;
         }
 
@@ -1481,11 +1561,6 @@ public class OceanRenderer {
         float sf01 = stormFoam2[idx01];
         float sf11 = stormFoam2[idx11];
         float sf10 = stormFoam2[idx10];
-
-        float wc00 = whitecapVal2[idx00];
-        float wc01 = whitecapVal2[idx01];
-        float wc11 = whitecapVal2[idx11];
-        float wc10 = whitecapVal2[idx10];
 
         if (isCameraUnderwater) {
             renderQuadBottom(

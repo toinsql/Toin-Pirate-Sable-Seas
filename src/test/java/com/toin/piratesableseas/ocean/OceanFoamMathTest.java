@@ -53,12 +53,15 @@ public class OceanFoamMathTest {
     }
 
     @Test
-    @DisplayName("Calm water zero: verify waveFactor == 0.0 yields 0.0f")
-    public void testCalmWaterZero() {
+    @DisplayName("Wave & wind independence: verify whitecaps are independent of windSpeed and waveFactor")
+    public void testWaveAndWindIndependence() {
         double[] coordinates = {-50.0, 0.0, 15.3, 100.0};
         for (double coord : coordinates) {
-            float whitecap = OceanFoamMath.sampleAmbientWhitecap(coord, coord, 1.6f, 20.0, 0.0, 1.0f);
-            assertEquals(0.0f, whitecap, 0.0f, "waveFactor == 0.0 must yield 0.0f whitecap");
+            float wCalm = OceanFoamMath.sampleAmbientWhitecap(coord, coord, 1.6f, 0.0, 0.0, 1.0f);
+            float wStorm = OceanFoamMath.sampleAmbientWhitecap(coord, coord, 1.6f, 35.0, 1.0, 1.0f);
+            float wDirect = OceanFoamMath.sampleAmbientWhitecap(coord, coord, 1.6f, 1.0f, 1.0f, 1.0f, 1.0f);
+            assertEquals(wCalm, wStorm, 0.0f, "Whitecap must be independent of windSpeed and waveFactor");
+            assertEquals(wCalm, wDirect, 0.0f, "Overload must match direct evaluation");
         }
     }
 
