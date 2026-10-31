@@ -164,6 +164,10 @@ public final class CoastalWaveField {
             int type = state.coastalWaterType(x, z, tick);
             if (type == CoastalWaveMath.LOW_SHORE || type == CoastalWaveMath.HIGH_WALL) {
                 CoastalWaveMath.sample(state, x, z, tick, amplitude, speedScale, out);
+                // M18 contributes shore foam only. Preserve synchronized shoreline data
+                // for foam/current consumers while existing ocean waves own the surface.
+                for (int i = 0; i <= 4; i++) out[i] = 0.0;
+                out[7] = 0.0;
                 out[13] = type;
             } else {
                 for (int i = 0; i < CoastalWaveMath.SAMPLE_SIZE; i++) out[i] = 0.0;

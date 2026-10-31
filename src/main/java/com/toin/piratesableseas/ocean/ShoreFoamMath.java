@@ -1,7 +1,9 @@
 package com.toin.piratesableseas.ocean;
 
-/** Stateless shore foam advected along the coastal distance field. */
+/** Shore foam moving towards low shores along the synchronized coastal distance field. */
 public final class ShoreFoamMath {
+    private static final double FOAM_SPEED = 0.045;
+
     private ShoreFoamMath() {}
 
     /** The footprint coordinate is held on the nearby shore, keeping the variation stable as foam advances. */
@@ -17,8 +19,8 @@ public final class ShoreFoamMath {
                 : CoastalWaveMath.smooth(cutoff, cutoff + Math.min(2.0, cutoff * 2.0), distance);
         double edge = CoastalWaveMath.smooth(0.0, 1.0, distance);
         double birth = 1.0 - CoastalWaveMath.smooth(18.5, 20.0, distance);
-        double phase = CoastalWaveMath.WAVE_NUMBER * distance
-                + CoastalWaveMath.FREQUENCY * speedScale * tick / 20.0;
+        // Move foam bands shoreward through distance space, independent of wave phase/height.
+        double phase = CoastalWaveMath.WAVE_NUMBER * (distance + FOAM_SPEED * Math.max(0.0, speedScale) * tick);
         double pulse = 0.5 + 0.5 * Math.cos(phase);
         double foam = pulse * pulse * birth * edge * survival * (1.0 - CoastalWaveMath.smooth(0.0, 0.5, highWall))
                 * Math.sqrt(Math.clamp(confidence, 0.0, 1.0)) * Math.clamp(strength, 0.0, 1.0);
