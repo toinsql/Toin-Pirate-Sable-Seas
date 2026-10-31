@@ -4,6 +4,8 @@
 
 **Foam stability follow-up:** reduced temporal modulation to a high continuous baseline, so moving foam bands do not fade fully between pattern peaks and appear to blink.
 
+**Transient sample follow-up:** the near renderer now smooths shore-foam intensity in a bounded world-position keyed buffer. Missing samples decay over at most ten ticks instead of vanishing in one frame; dry columns clear their entries immediately and changing worlds clears the buffer. This only addresses temporary data gaps; visual verification is still required to rule out rendering or shader causes.
+
 The previous pure-math tests did not exercise the production preparation queue. The player-near requests were moved to the tail during dependency preparation, before the build pass. In a reproduction with 441 watched chunks, 1,200 ticks built 2,237 fields but never built the player's center chunk. Dependency preparation now inspects without reordering; a regression test retains the player-near requests at the head and checks progress under a deep backlog.
 
 The prior implementation also discarded the entire field when any chunk in its 61-block halo was unloaded. A partial field now uses loaded terrain only and returns UNKNOWN where an absent chunk could contain a closer shoreline. Unloaded terrain is removed from the raw cache and never loaded for the query. Partial fields with valid coast retain the normal field lifetime; unknown samples remain neutral. Caches and queues remain bounded, and no new block reads or allocations occur in the coastal render-vertex path.

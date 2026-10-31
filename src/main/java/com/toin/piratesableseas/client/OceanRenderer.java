@@ -115,6 +115,8 @@ public class OceanRenderer {
     private static final FoamField FOAM_FIELD = new FoamField();
     private static final float[] colorBuffer = new float[4];
     private static final double[] coastalSample = new double[CoastalWaveMath.SAMPLE_SIZE];
+    private static final ShoreFoamStabilizer SHORE_FOAM_STABILIZER = new ShoreFoamStabilizer();
+    private static ClientLevel shoreFoamLevel;
     private static final double[] restCoordinates = new double[2];
     private static long lastGameTime = -1;
     private static float lastPartialTick = 0.0f;
@@ -201,6 +203,10 @@ public class OceanRenderer {
         ClientLevel level = mc.level;
         if (level == null) {
             return;
+        }
+        if (shoreFoamLevel != level) {
+            SHORE_FOAM_STABILIZER.clear();
+            shoreFoamLevel = level;
         }
 
         Camera camera = event.getCamera();
@@ -712,6 +718,7 @@ public class OceanRenderer {
                 float vb = (vColor & 0xFF) / 255.0f;
 
                 if (!water) {
+                    SHORE_FOAM_STABILIZER.forget((int) wx, (int) wz);
                     vertY0[idx] = (float) baseWaterLevel;
                     foamVal0[idx] = 0.0f;
                     stormFoam0[idx] = 0.0f;
@@ -736,6 +743,7 @@ public class OceanRenderer {
                         ? ShoreFoamMath.sample(wx, wz, coastalSample[10], coastalSample[11], coastalSample[12],
                                 coastalSample[5], coastalSample[6], gameTime + partialTick, cfg.speedScale(), heightMultiplier)
                         : 0.0f;
+                shoreFoam = SHORE_FOAM_STABILIZER.sample((int) wx, (int) wz, gameTime + (double) partialTick, shoreFoam);
                 factorVal0[idx] = Math.max(Math.max(factor, (float) coastalSample[4]), shoreFoam);
 
                 if (factorVal0[idx] <= 0.0f) {
