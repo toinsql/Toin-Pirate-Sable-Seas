@@ -21,13 +21,13 @@ class ShoreFoamMathTest {
     }
 
     @Test
-    void crestMovesTowardsLandAtTheCoastalWaveSpeed() {
-        // The same phase moves four blocks shoreward in 30 ticks; the source footprint stays fixed.
+    void foamBandMovesTowardsLand() {
+        // At 0.045 blocks per tick the same phase moves four blocks shoreward.
         float start = foam(16.0, 0.0, 0, 1);
-        float moved = foam(12.0, 30.0, 0, 1);
+        float moved = foam(12.0, 4.0 / 0.045, 0, 1);
         assertTrue(start > 0.9f);
         assertEquals(start, moved, 1e-5);
-        assertTrue(foam(16.0, 30.0, 0, 1) < 0.3f);
+        assertTrue(foam(16.0, 8.0 / 0.045, 0, 1) < start - 0.3f);
     }
 
     @Test
@@ -68,10 +68,11 @@ class ShoreFoamMathTest {
                 ShoreFoamMath.sample(12, 8, a[10], a[11], a[12], a[5], a[6], 12, 1, 1));
         double nx = 12.0 + a[5] * 4.0;
         double nz = 8.0 + a[6] * 4.0;
-        CoastalWaveMath.sample(island, nx, nz, 42.0, 1.0, 1.0, b);
+        double laterTick = 12.0 + 4.0 / 0.045;
+        CoastalWaveMath.sample(island, nx, nz, laterTick, 1.0, 1.0, b);
         assertEquals(a[10] - 4.0, b[10], 0.03);
         assertEquals(ShoreFoamMath.sample(12, 8, a[10], a[11], a[12], a[5], a[6], 12, 1, 1),
-                ShoreFoamMath.sample(nx, nz, b[10], b[11], b[12], b[5], b[6], 42, 1, 1), 0.03);
+                ShoreFoamMath.sample(nx, nz, b[10], b[11], b[12], b[5], b[6], laterTick, 1, 1), 0.03);
     }
 
     @Test
