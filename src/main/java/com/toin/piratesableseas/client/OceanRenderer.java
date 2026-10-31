@@ -11,6 +11,7 @@ import com.toin.piratesableseas.ocean.OceanConfig;
 import com.toin.piratesableseas.ocean.OceanEnvironment;
 import com.toin.piratesableseas.ocean.OceanFoamMath;
 import com.toin.piratesableseas.ocean.StormFoamMath;
+import com.toin.piratesableseas.ocean.ShoreFoamMath;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -731,7 +732,11 @@ public class OceanRenderer {
 
                 float factor = OceanEnvironment.getWaveFactor(level, wx, wz);
                 GerstnerOcean.sampleCoastalSurface(level, wx, wz, gameTime, partialTick, coastalSample);
-                factorVal0[idx] = Math.max(factor, (float) coastalSample[4]);
+                float shoreFoam = (int) coastalSample[13] == CoastalWaveMath.LOW_SHORE
+                        ? ShoreFoamMath.sample(wx, wz, coastalSample[10], coastalSample[11], coastalSample[12],
+                                coastalSample[5], coastalSample[6], gameTime + partialTick, cfg.speedScale(), heightMultiplier)
+                        : 0.0f;
+                factorVal0[idx] = Math.max(Math.max(factor, (float) coastalSample[4]), shoreFoam);
 
                 if (factorVal0[idx] <= 0.0f) {
                     vertY0[idx] = (float) baseWaterLevel;
@@ -747,7 +752,7 @@ public class OceanRenderer {
 
                 float crestFoam0 = GerstnerOcean.getCrestFoam(wx, wz, timeSec, totalOctaves);
                 float fieldFoam0 = FOAM_FIELD.getFoam(wx, wz);
-                foamVal0[idx] = Math.max(crestFoam0, fieldFoam0) * factor;
+                foamVal0[idx] = Math.max(Math.max(crestFoam0, fieldFoam0) * factor, shoreFoam);
                 float rawNear = GerstnerOcean.getWaveHeightNoAlloc(wx, wz, gameTime, partialTick, restCoordinates);
                 float fineY = GerstnerOcean.toVisualSurfaceHeight(rawNear, factor, coastalSample[0]) + 0.015f;
 
@@ -1199,7 +1204,8 @@ public class OceanRenderer {
         }
 
         // Textured foam overlay (only when looking from above water)
-        if (!isCameraUnderwater && foamConsumer != null
+        if (!isCameraUnderwater && foamConsumer != null && isWaterCol0[idx00] && isWaterCol0[idx01]
+                && isWaterCol0[idx11] && isWaterCol0[idx10]
                 && (foamVal0[idx00] > 0.01f || foamVal0[idx01] > 0.01f
                 || foamVal0[idx10] > 0.01f || foamVal0[idx11] > 0.01f)) {
             double cx = (x0 + x1) * 0.5;

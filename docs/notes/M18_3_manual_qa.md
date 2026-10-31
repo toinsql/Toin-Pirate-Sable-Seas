@@ -1,6 +1,6 @@
 # M18.3 - Shore foam manual QA
 
-Not yet executed. M18.3 gameplay implementation is still pending.
+Not yet executed. The shore-foam contribution uses the near ring, cached coastal distance/direction, stable shoreline variation and the existing foam buffers. The near ring requires all four corners to be water for textured foam; coarser rings are deliberately excluded from the new contribution because their quads can span dry land between sampled corners.
 
 - [ ] On a straight, connected low shore, observe foam forming as successive coastal crests disappear at 20 blocks; confirm it moves towards land.
 - [ ] Track several patches: some should reach the water's edge, while others fade smoothly at varied distances. Repeat to check that variation is bounded and stable rather than flickering.

@@ -73,13 +73,13 @@ public final class CoastalWaveField {
             return entry == null ? 0 : (water ? entry.waterDepth() : entry.supportDepth())[((z & 15) << 4) | (x & 15)];
         }
 
-        boolean hasCoastalWater(double x, double z, double tick) {
+        int coastalWaterType(double x, double z, double tick) {
             int bx = (int) Math.floor(x);
             int bz = (int) Math.floor(z);
             Snapshot snapshot = fields.get(ChunkPos.asLong(bx >> 4, bz >> 4));
-            if (snapshot == null || tick >= snapshot.expiresAt() || snapshot.nodes().length != 256) return false;
+            if (snapshot == null || tick >= snapshot.expiresAt() || snapshot.nodes().length != 256) return CoastalWaveMath.UNKNOWN;
             int type = (snapshot.nodes()[((bz & 15) << 4) | (bx & 15)] >>> 13) & 3;
-            return type == CoastalWaveMath.LOW_SHORE || type == CoastalWaveMath.HIGH_WALL;
+            return type;
         }
 
         @Override
@@ -142,8 +142,10 @@ public final class CoastalWaveField {
             return;
         }
         synchronized (state) {
-            if (state.hasCoastalWater(x, z, tick)) {
+            int type = state.coastalWaterType(x, z, tick);
+            if (type == CoastalWaveMath.LOW_SHORE || type == CoastalWaveMath.HIGH_WALL) {
                 CoastalWaveMath.sample(state, x, z, tick, amplitude, speedScale, out);
+                out[13] = type;
             } else {
                 for (int i = 0; i < CoastalWaveMath.SAMPLE_SIZE; i++) out[i] = 0.0;
             }

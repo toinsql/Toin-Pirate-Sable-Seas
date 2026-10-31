@@ -8,7 +8,7 @@ public final class CoastalWaveMath {
     public static final int HIGH_WALL = 2;
     public static final int NONE = 3;
     public static final int SEARCH_RADIUS = 52;
-    public static final int SAMPLE_SIZE = 10;
+    public static final int SAMPLE_SIZE = 14;
     public static final double WAVE_NUMBER = 2.0 * Math.PI / 16.0;
     public static final double FREQUENCY = 2.0 * Math.PI / 6.0;
 
@@ -141,6 +141,9 @@ public final class CoastalWaveMath {
         double dZ = out[2];
         double high = out[3];
         double confidence = out[6];
+        out[10] = d;
+        out[11] = high;
+        out[12] = confidence;
         double low = smooth(20.0, 50.0, d) * (1.0 - smooth(48.0, 50.0, d));
         double lowSlope = slope(20.0, 50.0, d) * (1.0 - smooth(48.0, 50.0, d))
                 - smooth(20.0, 50.0, d) * slope(48.0, 50.0, d);
