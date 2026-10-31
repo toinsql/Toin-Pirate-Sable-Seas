@@ -114,4 +114,23 @@ public class WaveSurgeMathTest {
             }
         }
     }
+
+    @Test
+    @DisplayName("High wave crest boost: object on a higher wave crest experiences stronger push than on a lower wave")
+    public void testHighWavePushStrength() {
+        double seaLevel = 63.0;
+        double windDirX = 1.0;
+        double windDirZ = 0.0;
+
+        // Same downward slope (-1.2m over 8m ahead), but different current wave height above seaLevel
+        SurgeVelocity lowerCrest = WaveSurgeMath.computeSurge(
+                64.5, 63.3, seaLevel, windDirX, windDirZ, 1.0, 1.0
+        );
+        SurgeVelocity higherCrest = WaveSurgeMath.computeSurge(
+                66.5, 65.3, seaLevel, windDirX, windDirZ, 1.0, 1.0
+        );
+
+        assertTrue(higherCrest.vx() > lowerCrest.vx(),
+                "Expected stronger push on higher wave crest (" + higherCrest.vx() + " vs " + lowerCrest.vx() + ")");
+    }
 }

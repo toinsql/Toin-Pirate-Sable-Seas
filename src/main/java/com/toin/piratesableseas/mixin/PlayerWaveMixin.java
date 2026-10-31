@@ -116,8 +116,8 @@ public abstract class PlayerWaveMixin extends Entity {
             if (SableSeasConfig.Resolved.enableWaveSurge()) {
                 float waveHeightAhead = GerstnerOcean.getVisualSurfaceHeight(
                         world,
-                        posX + cfg.windDirX() * 1.5,
-                        posZ + cfg.windDirZ() * 1.5,
+                        posX + cfg.windDirX() * WaveSurgeMath.SAMPLE_DISTANCE_AHEAD,
+                        posZ + cfg.windDirZ() * WaveSurgeMath.SAMPLE_DISTANCE_AHEAD,
                         worldTime,
                         partialTick
                 );

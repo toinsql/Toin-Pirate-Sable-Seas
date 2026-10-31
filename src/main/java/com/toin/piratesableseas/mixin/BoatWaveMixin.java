@@ -361,8 +361,8 @@ public abstract class BoatWaveMixin extends Entity implements WaveBoatAccess {
                 float waveHeight = GerstnerOcean.getVisualSurfaceHeight(world, boatX, boatZ, worldTime, 0.0f);
                 float waveHeightAhead = GerstnerOcean.getVisualSurfaceHeight(
                         world,
-                        boatX + cfg.windDirX() * 1.5,
-                        boatZ + cfg.windDirZ() * 1.5,
+                        boatX + cfg.windDirX() * WaveSurgeMath.SAMPLE_DISTANCE_AHEAD,
+                        boatZ + cfg.windDirZ() * WaveSurgeMath.SAMPLE_DISTANCE_AHEAD,
                         worldTime,
                         0.0f
                 );
