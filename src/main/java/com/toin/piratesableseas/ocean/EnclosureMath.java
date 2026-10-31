@@ -16,6 +16,8 @@ public final class EnclosureMath {
     public static final int MAX_SEARCH_DEPTH = 32;
     public static final int MAX_QUEUE_SIZE = 32;
 
+    private static final int[][] CARDINAL_DIRECTIONS = {{0, -1}, {0, 1}, {1, 0}, {-1, 0}};
+
     public static final int SHALLOW_WATER_DEPTH_THRESHOLD = 10;
     public static final int NARROW_PASSAGE_DISTANCE_THRESHOLD = 150;
     public static final float OPPOSITE_REDUCTION_DEFAULT = 0.70f;
@@ -206,7 +208,6 @@ public final class EnclosureMath {
         queue.add(new int[]{startX, startZ, 0});
 
         int count = 1;
-        final int[][] dirs = {{0, -1}, {0, 1}, {1, 0}, {-1, 0}};
 
         while (!queue.isEmpty()) {
             int[] curr = queue.poll();
@@ -218,7 +219,7 @@ public final class EnclosureMath {
                 continue;
             }
 
-            for (int[] d : dirs) {
+            for (int[] d : CARDINAL_DIRECTIONS) {
                 int nx = cx + d[0];
                 int nz = cz + d[1];
                 long key = (((long) nx) << 32) | (nz & 0xFFFFFFFFL);
