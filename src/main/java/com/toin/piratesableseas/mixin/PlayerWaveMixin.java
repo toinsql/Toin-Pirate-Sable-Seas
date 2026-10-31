@@ -6,6 +6,7 @@ import com.toin.piratesableseas.ocean.GerstnerOcean;
 import com.toin.piratesableseas.ocean.OceanConfig;
 import com.toin.piratesableseas.ocean.OceanCurrents;
 import com.toin.piratesableseas.ocean.OceanEnvironment;
+import com.toin.piratesableseas.ocean.ReturnCurrentMath;
 import com.toin.piratesableseas.ocean.WaveSurgeMath;
 import com.toin.piratesableseas.ocean.WaveVec3;
 import net.minecraft.core.BlockPos;
@@ -84,6 +85,14 @@ public abstract class PlayerWaveMixin extends Entity {
             }
         }
 
+        double[] coastal = ReturnCurrentMath.sample(world, posX, posZ, worldTime, partialTick);
+        if (inWater && !world.isClientSide() && posY >= seaLevel - 3.0) {
+            double speed = ReturnCurrentMath.speed(coastal);
+            if (speed > 0.0) {
+                self.setDeltaMovement(self.getDeltaMovement().add(-coastal[5] * speed, 0.0, -coastal[6] * speed));
+            }
+        }
+
         // Stop stale swimming state when not actually in water (e.g. running on a beach)
         if (!inWater && self.isSwimming()) {
             self.setSwimming(false);
@@ -117,7 +126,8 @@ public abstract class PlayerWaveMixin extends Entity {
             CoastalRefractionMath.RefractedDirection wave = OceanEnvironment.getRefractedWaveDirection(world, posX, posZ);
             if (wave.shoreWeight() > 0.0) {
                 // Refracted waves carry swimmers towards the nearest beach
-                updatedMotion = updatedMotion.add(wave.dirX() * wave.shoreWeight() * 0.005, 0.0, wave.dirZ() * wave.shoreWeight() * 0.005);
+                double m17 = ReturnCurrentMath.m17Scale(coastal);
+                updatedMotion = updatedMotion.add(wave.dirX() * wave.shoreWeight() * 0.005 * m17, 0.0, wave.dirZ() * wave.shoreWeight() * 0.005 * m17);
             }
 
             if (SableSeasConfig.Resolved.enableWaveSurge()) {

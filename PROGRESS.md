@@ -22,6 +22,7 @@ An additive server-sampled coastal surface now travels towards geometrically val
 - M16 follow-up: surge sampled 8 blocks ahead, MAX_SURGE_SPEED 0.18, crest-height boost, push direction fixed to true wave travel (-windDir): WaveSurgeMath.java, WaveSurgeMathTest.java, PlayerWaveMixin.java, BoatWaveMixin.java
 - M18.1-M18.2: coastal investigation, geometry-only shore/wall classification, bounded server preparation and geometry sync, shared additive surface and analytic derivatives, allocation-free near-ring ambient height, boat/Sable activity integration, pure math tests and implementation/QA notes: CoastalWaveMath.java, CoastalWaveField.java, CoastalWaveSyncPayload.java, GerstnerOcean.java, OceanRenderer.java, M18_coastal_waves_findings.md, M18_coastal_waves_implementation.md (compile and full unit suite pass; not verified in game).
 - M18.3: near-ring low-shore foam follows the cached coastal distance field from 20 blocks, with stable shoreline-varying dissipation and water-corner clipping: ShoreFoamMath.java, CoastalWaveMath.java, OceanRenderer.java, ShoreFoamMathTest.java, M18_3_manual_qa.md (manual QA pending).
+- M18.4: server-side low-shore return impulse for eligible living entities, dropped items and boats, plus submerged idle Sable hull response through its existing global damping force; M17 is tapered over 30..25 blocks as explicitly authorized. The M17/return components are seaward inside 25; macro currents, surge and propulsion remain separate. ReturnCurrentMath.java and ReturnCurrentMathTest.java; M18_manual_qa.md (manual/multiplayer/performance QA pending).
 
 ## Known problems
 - M16 surge/undertow is not verified in game (docs/notes/M16_manual_qa.md checklist not run); strengths and the 8-block range are untuned.
@@ -30,6 +31,6 @@ An additive server-sampled coastal surface now travels towards geometrically val
 - M18.2 manual gameplay/performance/multiplayer QA is pending. Late geometry packets and preparation backlog can temporarily suppress the coastal contribution; distant 16-block mesh sampling can undersample its wavelength. Existing M1 render cache-miss scans and M14's attenuation-independent whitecaps remain. See docs/notes/M18_coastal_waves_implementation.md for integration adjustments and limits.
 
 ## Next step
-M18.4
+M18 manual QA
 
 - M17 (M17.1) Coastal wave refraction within 35 blocks of valid land (cluster >= 9) steering swimmers and boats ashore: CoastalRefractionMath.java, CoastalRefractionMathTest.java, OceanEnvironment.java, PlayerWaveMixin.java, BoatWaveMixin.java, SableSeasConfig.java, M17_manual_qa.md (not verified in game; drift strengths 0.005/0.004 untuned)

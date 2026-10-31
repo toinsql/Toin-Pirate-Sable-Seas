@@ -7,6 +7,7 @@ import com.toin.piratesableseas.ocean.GerstnerOcean;
 import com.toin.piratesableseas.ocean.OceanConfig;
 import com.toin.piratesableseas.ocean.OceanCurrents;
 import com.toin.piratesableseas.ocean.OceanEnvironment;
+import com.toin.piratesableseas.ocean.ReturnCurrentMath;
 import com.toin.piratesableseas.ocean.WaveBoatAccess;
 import com.toin.piratesableseas.ocean.WaveSurgeMath;
 import com.toin.piratesableseas.ocean.WaveVec3;
@@ -361,8 +362,9 @@ public abstract class BoatWaveMixin extends Entity implements WaveBoatAccess {
             CoastalRefractionMath.RefractedDirection wave = OceanEnvironment.getRefractedWaveDirection(world, boatX, boatZ);
             if (wave.shoreWeight() > 0.0) {
                 // Refracted waves wash drifting boats onto the beach
-                newMotionX += wave.dirX() * wave.shoreWeight() * 0.004;
-                newMotionZ += wave.dirZ() * wave.shoreWeight() * 0.004;
+                double m17 = ReturnCurrentMath.m17Scale(ReturnCurrentMath.sample(world, boatX, boatZ, worldTime, 0.0f));
+                newMotionX += wave.dirX() * wave.shoreWeight() * 0.004 * m17;
+                newMotionZ += wave.dirZ() * wave.shoreWeight() * 0.004 * m17;
             }
 
             if (SableSeasConfig.Resolved.enableWaveSurge()) {
@@ -509,6 +511,13 @@ public abstract class BoatWaveMixin extends Entity implements WaveBoatAccess {
         this.sableSeas$prevPitch = this.sableSeas$currentPitch;
 
         Level world = this.level();
+        if (world != null && !world.isClientSide() && world.dimension() == Level.OVERWORLD
+                && !this.sableSeas$isAirborne && this.isInWater()
+                && this.getY() >= GerstnerOcean.getSeaLevel() - 3.0) {
+            double[] coastal = ReturnCurrentMath.sample(world, this.getX(), this.getZ(), world.getGameTime(), 0.0f);
+            double speed = ReturnCurrentMath.speed(coastal);
+            if (speed > 0.0) this.setDeltaMovement(this.getDeltaMovement().add(-coastal[5] * speed, 0.0, -coastal[6] * speed));
+        }
         float waveFactor = (world != null && world.dimension() == Level.OVERWORLD)
                 ? GerstnerOcean.getSurfaceActivity(world, this.getX(), this.getZ())
                 : 0.0f;

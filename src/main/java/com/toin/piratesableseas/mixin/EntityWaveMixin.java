@@ -1,11 +1,13 @@
 package com.toin.piratesableseas.mixin;
 
 import com.toin.piratesableseas.ocean.GerstnerOcean;
+import com.toin.piratesableseas.ocean.ReturnCurrentMath;
 import com.toin.piratesableseas.ocean.WaveVec3;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.AABB;
@@ -15,6 +17,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Core hydrodynamics mixin for all Entity instances in Minecraft NeoForge 1.21.1.
@@ -31,6 +34,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(Entity.class)
 public abstract class EntityWaveMixin {
+
+    @Inject(method = "tick", at = @At("HEAD"))
+    private void sableseas$returnCurrent(CallbackInfo ci) {
+        Entity self = (Entity) (Object) this;
+        Level world = self.level();
+        if (!(self instanceof ItemEntity) || world.isClientSide() || world.dimension() != Level.OVERWORLD
+                || !self.isInWater() || self.getY() < GerstnerOcean.getSeaLevel() - 3.0) return;
+        double[] coastal = ReturnCurrentMath.sample(world, self.getX(), self.getZ(), world.getGameTime(), 0.0f);
+        double speed = ReturnCurrentMath.speed(coastal);
+        if (speed > 0.0) self.setDeltaMovement(self.getDeltaMovement().add(-coastal[5] * speed, 0.0, -coastal[6] * speed));
+    }
 
     @Shadow public abstract Level level();
     @Shadow public abstract double getX();

@@ -13,14 +13,15 @@ public final class ShoreFoamMath {
         double shoreZ = z + travelZ * distance;
         double variation = Math.clamp(OceanNoise.noise2D(shoreX * 0.035, shoreZ * 0.035), -1.0, 1.0);
         double cutoff = Math.max(0.0, 7.0 - 16.0 * (variation + 1.0) * 0.5);
-        double survival = CoastalWaveMath.smooth(cutoff, cutoff + 2.0, distance);
+        double survival = cutoff <= 1e-6 ? 1.0
+                : CoastalWaveMath.smooth(cutoff, cutoff + Math.min(2.0, cutoff * 2.0), distance);
         double edge = CoastalWaveMath.smooth(0.0, 1.0, distance);
         double birth = 1.0 - CoastalWaveMath.smooth(18.5, 20.0, distance);
         double phase = CoastalWaveMath.WAVE_NUMBER * distance
                 + CoastalWaveMath.FREQUENCY * speedScale * tick / 20.0;
         double pulse = 0.5 + 0.5 * Math.cos(phase);
         double foam = pulse * pulse * birth * edge * survival * (1.0 - CoastalWaveMath.smooth(0.0, 0.5, highWall))
-                * Math.clamp(confidence, 0.0, 1.0) * Math.clamp(strength, 0.0, 1.0);
+                * Math.sqrt(Math.clamp(confidence, 0.0, 1.0)) * Math.clamp(strength, 0.0, 1.0);
         return (float) Math.clamp(foam, 0.0, 1.0);
     }
 }
