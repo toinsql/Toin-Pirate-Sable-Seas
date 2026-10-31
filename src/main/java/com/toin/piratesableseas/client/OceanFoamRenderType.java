@@ -115,6 +115,9 @@ public final class OceanFoamRenderType extends RenderType {
             );
         }
         FoamSettings fs = FoamSettings.get();
+        if (foamShader.getUniform("FoamBrightness") != null) {
+            foamShader.getUniform("FoamBrightness").set((float) fs.brightness());
+        }
         if (foamShader.getUniform("FoamParams") != null) {
             foamShader.getUniform("FoamParams").set(
                     (float) fs.density(),

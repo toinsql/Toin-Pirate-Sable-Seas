@@ -21,13 +21,16 @@ class ShoreFoamMathTest {
     }
 
     @Test
-    void foamBandMovesTowardsLand() {
-        // At 0.045 blocks per tick the same phase moves four blocks shoreward.
-        float start = foam(16.0, 0.0, 0, 1);
-        float moved = foam(12.0, 4.0 / 0.045, 0, 1);
-        assertTrue(start > 0.9f);
-        assertEquals(start, moved, 1e-5);
-        assertTrue(foam(16.0, 8.0 / 0.045, 0, 1) < start - 0.3f);
+    void foamIsSparseAndChangesSmoothlyOverTime() {
+        int empty = 0, visible = 0;
+        for (int z = -100; z <= 100; z++) {
+            float a = ShoreFoamMath.sample(12, z, 12, 0, 1, -1, 0, 120, 1, 1);
+            float b = ShoreFoamMath.sample(12, z, 12, 0, 1, -1, 0, 121, 1, 1);
+            assertTrue(Math.abs(a - b) < 0.1f);
+            if (a < 0.001f) empty++; else visible++;
+        }
+        assertTrue(empty > visible);
+        assertTrue(visible > 0);
     }
 
     @Test
@@ -87,9 +90,11 @@ class ShoreFoamMathTest {
     @Test
     void longLivedFoamRemainsDrawableNearShoreWithShallowWaterDamping() {
         double distance = 0.25;
-        double crestTick = -distance * CoastalWaveMath.WAVE_NUMBER / CoastalWaveMath.FREQUENCY * 20.0;
-        float visible = ShoreFoamMath.sample(distance, 0, distance, 0, 0.05, -1, 0, crestTick, 1, 1);
-        assertTrue(visible > 0.01f, "Long-lived foam should exceed the renderer's emission threshold");
-        assertEquals(0.0f, ShoreFoamMath.sample(distance, 0, distance, 0, 0, -1, 0, crestTick, 1, 1));
+        float max = 0.0f;
+        for (int z = -500; z <= 500; z++) {
+            max = Math.max(max, ShoreFoamMath.sample(distance, z, distance, 0, 0.05, -1, 0, 120, 1, 1));
+        }
+        assertTrue(max > 0.01f);
+        assertEquals(0.0f, ShoreFoamMath.sample(distance, 0, distance, 0, 0, -1, 0, 120, 1, 1));
     }
 }

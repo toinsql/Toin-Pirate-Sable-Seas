@@ -297,8 +297,8 @@ public final class WaveCommands {
         FoamSettings f = FoamSettings.get();
         src.sendSuccess(() -> Component.literal("=== Ocean Foam ===").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD), false);
         src.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
-                " §7Density: §f%.2f  §7Opacity: §f%.2f  §7Contrast: §f%.2f  §7Texture scale: §f%.2f",
-                f.density(), f.opacity(), f.contrast(), f.textureScale())), false);
+                " §7Density: §f%.2f  §7Opacity: §f%.2f  §7Brightness: §f%.2f  §7Contrast: §f%.2f  §7Texture scale: §f%.2f",
+                f.density(), f.opacity(), f.brightness(), f.contrast(), f.textureScale())), false);
         src.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
                 " §7Height gain: §f%.2f  §7Concentration: §f%.2f  §7Patch spacing: §f%.1f blocks  §7Lifetime: §f%.2fx  §7Strength: §f%.2fx",
                 f.heightGain(), f.concentration(), f.spacing(), f.lifetime(), f.strength())), false);

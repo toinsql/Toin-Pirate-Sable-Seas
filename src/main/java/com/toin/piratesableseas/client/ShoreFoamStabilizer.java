@@ -5,7 +5,7 @@ import java.util.Arrays;
 /** Bounded, world-position keyed smoothing for transient gaps in coastal samples. */
 final class ShoreFoamStabilizer {
     private static final int SIZE = 256;
-    private static final double FADE_TICKS = 10.0;
+    private static final double FADE_TICKS = 24.0;
     private final long[] keys = new long[SIZE * SIZE];
     private final double[] times = new double[SIZE * SIZE];
     private final float[] values = new float[SIZE * SIZE];

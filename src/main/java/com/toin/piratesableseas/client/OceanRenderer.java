@@ -2087,12 +2087,12 @@ public class OceanRenderer {
 
             // Composite froth factor
             float frothPattern = (float) (0.25 + 0.75 * (bubbleFroth * 0.75 + macroClump * 0.25));
-            float finalFoam = Mth.clamp(smoothFoam * frothPattern, 0.0f, 1.0f);
+            float finalFoam = Mth.clamp(smoothFoam * frothPattern * (float) (fs.opacity() / 0.75), 0.0f, 1.0f);
 
             // Aerated bubble white with sparkling highlight on thick froth
-            float foamR = Mth.lerp(finalFoam, 0.94f, 1.0f);
-            float foamG = Mth.lerp(finalFoam, 0.97f, 1.0f);
-            float foamB = 1.0f;
+            float foamR = Mth.clamp(Mth.lerp(finalFoam, 0.94f, 1.0f) * (float) fs.brightness(), 0.0f, 1.0f);
+            float foamG = Mth.clamp(Mth.lerp(finalFoam, 0.97f, 1.0f) * (float) fs.brightness(), 0.0f, 1.0f);
+            float foamB = Mth.clamp((float) fs.brightness(), 0.0f, 1.0f);
 
             out[0] = Mth.lerp(finalFoam * 0.88f, baseR, foamR);
             out[1] = Mth.lerp(finalFoam * 0.88f, baseG, foamG);

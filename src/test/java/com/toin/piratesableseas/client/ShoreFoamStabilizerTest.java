@@ -10,7 +10,8 @@ class ShoreFoamStabilizerTest {
         assertEquals(0.8f, foam.sample(10, -4, 100, 0.8f));
         assertTrue(foam.sample(10, -4, 100.1, 0) > 0.78f);
         assertEquals(0.8f, foam.sample(10, -4, 100.2, 0.8f));
-        assertEquals(0.0f, foam.sample(10, -4, 110.2, 0));
+        assertTrue(foam.sample(10, -4, 110.2, 0) > 0.0f);
+        assertEquals(0.0f, foam.sample(10, -4, 125.2, 0));
     }
 
     @Test
