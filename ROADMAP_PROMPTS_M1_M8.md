@@ -614,7 +614,7 @@ Do not create subagents. Inspect and implement this scoped task directly. Before
 
 Task M6.2: Add the Steel Rope item based on Create Simulated's rope coupling.
 
-Use the Blockbench MCP to inspect and prepare the Minecraft Java item model and its texture where appropriate. Keep the generated-item format if a flat icon is sufficient. Visually inspect the result and export the game-ready assets; if the MCP or Blockbench is unavailable, report the blocker and do not claim the asset was inspected.
+Use the configured Blockbench desktop MCP from https://github.com/jasonjgardner/blockbench-mcp-plugin. Discover the tools exposed in the current session and confirm the connection before creating or editing assets; do not assume tool names or APIs from another Blockbench MCP. Use the available tools to inspect and prepare the Minecraft Java item model and texture where appropriate. Keep the generated-item format if a flat icon is sufficient. Save editable source where appropriate, visually inspect the result using an available preview or screenshot tool, and export game-ready assets. If the plugin or a required capability is unavailable, report the blocker and do not claim visual inspection was performed.
 
 Read: docs/notes/M6_rope_research.md, create-aeronautics-1.3.2-decompiled/simulated/dev/simulated_team/simulated/content/items/rope/RopeItem/RopeItem.java, registry/ModItems.java.
 Do:
@@ -650,7 +650,7 @@ Do not create subagents. Inspect and implement this scoped task directly. Before
 
 Task M6.4: Add the Anchor block and block entity inspired by RopeConnectorBlock.
 
-Use the Blockbench MCP to create, texture, inspect and export a Minecraft Java block model for the anchor mechanism, compatible with the existing asset conventions. Use the exported model in the mod. If the MCP or Blockbench is unavailable, report the blocker; do not claim visual inspection was performed.
+Use the configured Blockbench desktop MCP from https://github.com/jasonjgardner/blockbench-mcp-plugin. Discover the tools exposed in the current session and confirm the connection; do not assume tool names or APIs from another Blockbench MCP. Create and texture a Minecraft Java block model for the anchor mechanism, compatible with the existing asset conventions. Save an editable source, visually inspect it with an available preview or screenshot tool, export the model and textures, and integrate the game-ready assets. If the plugin or a required capability is unavailable, report the blocker; do not claim visual inspection was performed.
 
 Read: registry/ModBlocks.java, ModItems.java, ModBlockEntities.java (M6.1), anchor/AnchorTetherMath.java (M6.3), create-aeronautics-1.3.2-decompiled/simulated/dev/simulated_team/simulated/content/blocks/rope/rope_connector/RopeConnectorBlock.java, RopeConnectorBlockEntity.java.
 Do:
@@ -700,7 +700,7 @@ Do not create subagents. Investigate directly, using existing findings and code.
 
 Task M6.7: Render the anchor head and the steel rope strand.
 
-Use the Blockbench MCP to create, texture, visually inspect and export a Minecraft-compatible anchor-head model. Integrate it with the moving head renderer, checking scale and orientation in game. Keep the variable-length rope procedural. If the MCP or Blockbench is unavailable, report the blocker and do not claim visual checks were performed.
+Use the configured Blockbench desktop MCP from https://github.com/jasonjgardner/blockbench-mcp-plugin. Discover the tools exposed in the current session and confirm the connection; do not assume tool names or APIs from another Blockbench MCP. Create and texture a Minecraft-compatible anchor-head model, save an editable source, visually inspect it with an available preview or screenshot tool, and export game-ready assets. Integrate it with the moving head renderer, checking scale and orientation in game. Keep the variable-length rope procedural. If the plugin or a required capability is unavailable, report the blocker and do not claim visual checks were performed.
 
 Read: docs/notes/M6_rope_research.md, anchor/AnchorBlockEntity.java, create-aeronautics-1.3.2-decompiled/simulated/dev/simulated_team/simulated/content/blocks/rope/strand/client/RopeStrandRenderer.java, RopeConnectorRenderer.java.
 Do:
