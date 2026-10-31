@@ -3,7 +3,7 @@
 ## Current state
 Gerstner ocean waves with peaked crests, water tinting, enclosure dampening, multi-ring foam, storm and ambient whitecaps, wave transparency, persistent boat tilt/touchdown hydrodynamics, and deterministic macro ocean currents aligned with wave propagation.
 Currents synchronize across clients and gently drift vanilla boats, swimming entities, surface foam, and idle Sable ship sublevels. Large waves now also apply horizontal undertow (pull against wave travel while a swell rises 8 blocks ahead) and crest surge (push along wave travel, stronger on higher waves) to swimmers (1.0x) and boats (0.75x), never touching motion.y. Toggles live in the common config (enableWaveSurge, waveSurgeMultiplier 0-2). NeoForge 1.21.1.
-An additive server-sampled coastal surface now travels towards geometrically valid land: low-shore waves form inside 50 blocks and vanish at 20; high-wall waves form inside 25 and retain their envelope to contact. Rendering, fluid/entity height queries, boats and Sable hull sampling share the contribution; M12 enclosure still scales it.
+The M18 coastal wave contribution was removed after runtime review. A low-shore foam band now moves towards geometrically valid land using the existing foam texture; ambient ocean waves remain unchanged.
 
 ## Done
 - M0 (M0.1-M0.4) Shoreline light sampling, bottom culling & wake suppression: OceanRenderer.java, SableClientWakeHelper.java, SableSubLevelHandler.java, M0_manual_qa.md
