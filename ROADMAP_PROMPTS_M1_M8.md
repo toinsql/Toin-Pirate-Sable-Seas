@@ -2,7 +2,7 @@
 
 ## Atualização de progresso após uma tarefa
 
-Depois de cada subtarefa, peça a atualização abaixo no mesmo chat. Ao acrescentar, remover ou reorganizar tarefas, atualize também a sequência neste prompt e as tabelas de ordem e de chats. Para tarefas opcionais ignoradas, registre a decisão e siga para a próxima aplicável.
+Depois de cada subtarefa, peça a atualização abaixo no mesmo chat. Ao acrescentar, remover ou reorganizar tarefas, atualize também a sequência neste prompt e as tabelas de ordem e de chats. Atualize o escopo de OPT2 com os novos sistemas e mantenha OPT2 como a última tarefa, depois de todos os outros marcos. Para tarefas opcionais ignoradas, registre a decisão e siga para a próxima aplicável.
 
 ```text
 TASK: Update PROGRESS.md based on what we just did. Do not change any code.
@@ -10,7 +10,7 @@ TASK: Update PROGRESS.md based on what we just did. Do not change any code.
 1. Add one line to "Done" with the prompt ID, a few words about the completed work, and the main files created or changed. If the task was partial or skipped, record that honestly instead of claiming it was completed.
 2. Rewrite "Current state" to reflect the project now; replace the old text rather than appending. Use available evidence and do not assume unverified behavior.
 3. Update "Known problems": remove what was fixed, add anything still failing or skipped, and identify tests or manual checks that were not run or did not pass. Write "none" if empty.
-4. Set "Next step" to the next applicable prompt in this order: M0.1, M0.2, M2.1–M2.4, M10.1–M10.4, M1.1–M1.4, M12.1–M12.4, M3.1–M3.4, M11.1–M11.4, M13.1–M13.4, M14.1–M14.5, M9.1, M9.2, M15.1, M16.1, M16.2, M4.1–M4.3, M5.1–M5.6, M17.1, M18.1–M18.4, M6.1, M6.0, M6.2–M6.7, M7.1–M7.9, M8.1–M8.9. If the current task is incomplete, keep it as the next step. Respect optional tasks and record any decision to skip them. If all applicable tasks are complete, say so.
+4. Set "Next step" to the next applicable prompt in this order: M0.1, M0.2, M2.1–M2.4, M10.1–M10.4, M1.1–M1.4, M12.1–M12.4, M3.1–M3.4, M11.1–M11.4, M13.1–M13.4, M14.1–M14.5, M9.1, M9.2, M15.1, M16.1, M16.2, M4.1–M4.3, M5.1–M5.6, M17.1, M18.1–M18.4, OPT1, M6.1, M6.0, M6.2–M6.7, M7.1–M7.9, M8.1–M8.9, OPT2. If the current task is incomplete, keep it as the next step. Respect optional tasks and record any decision to skip them. If all applicable tasks are complete, say so.
 5. Keep the entire file under 40 lines. If "Done" gets long, merge older entries into one line per milestone without losing important unresolved information.
 ```
 
@@ -33,9 +33,11 @@ Use esta tabela como sequência de conversas. Cada linha é um chat novo; faça 
 | **5 — Barcos e correntes** | M4.1 → M4.2 → M4.3 → M5.1 → M5.2 → M5.3 → M5.4 → M5.5 → M5.6 | M5.1 e M5.2 antes de integrar correntes. M5.6 é opcional. |
 | **6 — Refração costeira** | M17.1 | M1 e M12 são recomendados; independente dos marcos de casco. |
 | **7 — Ondas costeiras e retorno ao mar** | M18.1 → M18.2 → M18.3 → M18.4 | Após M1, M12, M14 e M17; M5 prepara a integração com correntes. |
-| **8 — Âncora e corda de aço** | M6.1 → M6.0 → M6.2 → M6.3 → M6.4 → M6.5 → M6.6 → M6.7 | M6.1 prepara o registro; M6.0 pesquisa a integração antes do código dependente. M6.5–M6.7 exigem revisão cuidadosa da integração Sable. |
-| **9 — Oclusão do casco** | M7.1 → M7.2 → M7.3 → M7.4 → M7.5 → M7.6 → M7.7 → M7.8 → M7.9 | M7.8 é opcional; faça apenas se o culling de CPU deixar bordas visíveis. |
-| **10 — Alagamento do casco** | M8.1 → M8.2 → M8.3 → M8.4 → M8.5 → M8.6 → M8.7 → M8.8 → M8.9 | Requer M7 e M6.1. Por ser um fluxo integrado complexo, mantenha um chat próprio para este marco. |
+| **8 — Otimização intermediária** | OPT1 | Após M18 e antes de M6; registre medições e limitações. |
+| **9 — Âncora e corda de aço** | M6.1 → M6.0 → M6.2 → M6.3 → M6.4 → M6.5 → M6.6 → M6.7 | M6.1 prepara o registro; M6.0 pesquisa a integração antes do código dependente. M6.5–M6.7 exigem revisão cuidadosa da integração Sable. |
+| **10 — Oclusão do casco** | M7.1 → M7.2 → M7.3 → M7.4 → M7.5 → M7.6 → M7.7 → M7.8 → M7.9 | M7.8 é opcional; faça apenas se o culling de CPU deixar bordas visíveis. |
+| **11 — Alagamento do casco** | M8.1 → M8.2 → M8.3 → M8.4 → M8.5 → M8.6 → M8.7 → M8.8 → M8.9 | Requer M7 e M6.1. Por ser um fluxo integrado complexo, mantenha um chat próprio para este marco. |
+| **12 — Otimização suprema** | OPT2 | Sempre por último, depois de todos os marcos atuais e futuros. |
 
 Dentro de cada chat, continue na mesma conversa para corrigir uma subtarefa. Ao trocar de modelo ou retomar depois de uma interrupção, passe um resumo curto e peça para conferir o estado atual no código e no Git. Se Luna não concluir em até três ciclos, encaminhe erros e evidências para Terra; use Sol para dificuldades de arquitetura ou paridade.
 
@@ -63,9 +65,11 @@ A ordem abaixo foi organizada em fases progressivas. As tarefas visuais e espaci
 | **13** | **M5** Correntes marítimas | M2.1 | Campo determinístico que afeta jogadores, barcos e navios Sable |
 | **14** | **M17** Refração costeira de ondas em direção à praia (raio 35m) | M1, M12 (recomendado) | Ondas a menos de 35m de terra firme viram em direção à costa para levar jogadores, barcos e náufragos à praia |
 | **15** | **M18** Ondas costeiras, espuma e corrente de retorno | M1, M12, M14, M17; M5 recomendado | Ondas junto à terra, com comportamento distinto para costa baixa e parede alta. |
-| **16** | **M6** Âncoras + corda de aço | M5 (opcional) | Bloco/item usando a mecânica do `rope_coupling` do Create: Simulated |
-| **17** | **M7** 🔴 Oclusão de água no casco | – | Base do M8; culling da água dentro do casco oco de navios Sable |
-| **18** | **M8** 🔴 Alagamento + balde | M6.1, M7 | Simulação de água fina entrando no casco + mecânica de balde |
+| **16** | **OPT1** Otimização intermediária | M18 | Medir e otimizar o estado anterior à integração de âncora e casco. |
+| **17** | **M6** Âncoras + corda de aço | M5 (opcional) | Bloco/item usando a mecânica do `rope_coupling` do Create: Simulated |
+| **18** | **M7** 🔴 Oclusão de água no casco | – | Base do M8; culling da água dentro do casco oco de navios Sable |
+| **19** | **M8** 🔴 Alagamento + balde | M6.1, M7 | Simulação de água fina entrando no casco + mecânica de balde |
+| **20** | **OPT2** Otimização suprema | Todos os marcos aplicáveis | Última tarefa do projeto; revisar o escopo quando surgirem novos marcos. |
 
 ## Estado do projeto
 
@@ -534,6 +538,26 @@ Read: ocean/FoamField.java (advectAndMix and FoamSettings drift fields) and clie
 Do: make the FoamField advection drift include the local current vector: in advectAndMix add OceanCurrents.sample(...) at the grid centre to the existing drift velocity (convert blocks/tick to the grid's dt units). Keep it a single global vector for the whole grid (no per-cell sampling). Respect OceanCurrents.enabled. No other visual changes.
 Run ./gradlew compileJava test --no-daemon (FoamAndWakeTest must still pass). Report.
 Also, at the end of your response, provide a brief summary and a mini-tutorial (commands to toggle/tune currents, how players, boats, and ships are affected in-game) covering everything added and modified in milestone M5.
+```
+
+---
+
+# OPT1 – Otimização intermediária após M18
+
+### OPT1 – Medir e otimizar o oceano antes de M6 — **GPT-6.1 Sol · High · sem subagentes · até 3 ciclos**
+
+```text
+Do not create subagents. Work in at most three evidence-driven diagnose/change/verify cycles, stopping early when no justified improvement remains. If the same failure persists for three attempts, stop and report the evidence. Read CONTEXT.md, PROGRESS.md, the latest M18 results and existing performance/QA notes first. Preserve unrelated user changes.
+
+TASK OPT1: Measure and improve performance of the implemented mod after M18 and before M6. Inspect the actual code and enabled features first; do not assume a roadmap feature exists. Prioritize bottlenecks by measured impact, and implement the smallest safe improvements instead of speculative rewrites.
+
+Investigate as relevant: OceanRenderer's mesh rings, sampling, biome colors and water/foam passes; GerstnerOcean and LevelWaveMixin surface sampling; FoamField and wakes; OceanEnvironment shoreline/refraction caches, WaterEnclosureDetector and M18 coastal work; player/boat currents and surge; SableSubLevelHandler, AeronauticsHydrodynamicsHandler and SableClientWakeHelper. Check allocation and GC pressure, repeated computations, cache misses and expiration, GPU/render cost, client frame time and server tick time. These are investigation candidates, not presumed bottlenecks.
+
+Before changes, record a reproducible baseline where feasible: build/commit, hardware, Java, game and mod versions, quality preset, resolution, render distance, shader/Sodium/Iris state, world/seed, weather, camera/route, duration and warm-up. Compare matched scenarios: open ocean, moving along complex coasts/enclosures, dense foam and wakes, swimming/vanilla boats, and Sable ships where available. Capture frame-time median and p95/p99 or 1% lows, server tick time/TPS, allocations/GC and relevant CPU/GPU profiler evidence where tools allow. Repeat comparable runs after changes; identify bottlenecks and quantify results, variability and regressions. Do not infer a real-world FPS gain from code inspection or microbenchmarks alone.
+
+Preserve wave render/physics parity, feature behavior, visual quality and server authority; do not secretly reduce wave/foam quality, distances or simulation frequency to claim a win. Never allocate inside OceanRenderer vertex loops; preserve cache size/TTL, invalidation, world isolation and thread safety. Keep compatibility with Sable, Sodium and Iris where applicable. Do not introduce permanent expensive profiling or new dependencies without a demonstrated need. Reuse data only when correctness and invalidation are established.
+
+Add or adapt meaningful tests for changed math and cache behavior. Run Java 21 compileJava and test, plus the relevant targeted checks. Create docs/notes/OPT1_performance.md with setup, exact reproducible scenarios, before/after evidence and units, changes, trade-offs, tests, unmeasured claims and remaining bottlenecks. If the game, profiler, representative world or hardware is unavailable, do the safe code and test work supported by evidence, mark game measurements and visual/multiplayer checks as not run, and provide a manual checklist; do not invent numbers or promise a particular FPS. Commit only your changes and push as requested by the user. Finish with Status, Files changed, Verification, Issues, a short summary and a mini-tutorial explaining how to repeat the measurements.
 ```
 
 ---
@@ -2051,4 +2075,26 @@ Do not create subagents. Use the existing M18.1 findings and inspect the remaini
 Task M18.4: Within 25 horizontal blocks of a low shore, water pulls floating objects away from land towards the sea, even while foam visually moves shoreward. Integrate with the existing server-authoritative current and entity systems, covering existing supported floating entities such as items, boats and Sable ships where their integration supports it. Identify any unsupported object types rather than claiming universal coverage. Blend the force smoothly at the 25-block boundary, bound its strength and avoid applying it twice or introducing vertical launches. Preserve normal movement beyond this zone. For high walls, retain existing current behavior; the specified return current applies to low shores.
 
 Resolve interaction with M17's shoreward drift explicitly so the net coastal force in the low-shore return zone points seaward. Add meaningful tests for direction, threshold, blending and interaction with existing forces. Add docs/notes/M18_manual_qa.md covering low shore at 50, 25 and 20 blocks, foam reaching or failing to reach shore, a four-block wall, mixed terrain, different solid materials and biomes, floating objects, multiplayer parity and performance. Run relevant tests and compile; distinguish checklist instructions from actual in-game results. Finish with status, changed files, verification, issues, a brief summary and a mini-tutorial.
+```
+
+---
+
+# OPT2 – Otimização suprema do projeto completo
+
+Este prompt é sempre a última etapa. Ao adicionar tarefas, atualize seu escopo com os novos sistemas e preserve a ordem final de OPT2 nas duas tabelas e no prompt de progresso.
+
+### OPT2 – Otimização suprema, baseada em medições — **GPT-6.1 Sol · High · até 1 Luna se necessário · até 3 ciclos**
+
+```text
+Work directly first. Only if a separate, bounded investigation would materially help, delegate at most one read-only task to a luna_scout and review its evidence. Use at most three evidence-driven diagnose/change/verify cycles, stopping early when no justified improvement remains. If the same failure persists for three attempts, stop and report evidence. Read CONTEXT.md, PROGRESS.md, docs/notes/OPT1_performance.md, the current roadmap, existing QA/performance notes, and relevant code first; account for every feature actually implemented, including tasks added after this prompt was written. Preserve unrelated user changes.
+
+TASK OPT2: Perform the final, comprehensive performance optimization of the completed Sable Seas project. Aim for the smoothest practical gameplay on the measured hardware while preserving the intended visuals, behavior, physics and compatibility. Measure before changing anything, rank observed bottlenecks by impact, and implement the highest-value safe improvements. “Supreme” means thorough investigation and evidence-based work, not a promise of unlimited FPS or an instruction to rewrite the project.
+
+Cover the whole implemented system, including M0–M18, future milestones present in the roadmap, and the interactions between them. Investigate the ocean mesh and shaders, Gerstner sampling and render/physics parity, coastal detection/enclosure/refraction and M18 waves, foam and wakes, currents, surge, vanilla entities and boats, Sable sublevels and hydrodynamics, M6 anchors and dynamic ropes, M7 hull detection/occlusion, M8 flooding/buckets, synchronization and rendering. Inspect the actual files and feature availability rather than assuming planned work is complete. Include world transitions, cache invalidation, long sessions, varying ship/entity counts and multiplayer where available.
+
+Establish a reproducible before/after baseline using the same build conditions, hardware, Java/game/mod versions, settings, quality preset, resolution, render distance, world/seed, weather, camera route, warm-up and sampling duration. Cover open ocean, complex coasts, large waves and foam, ship movement/wakes, multiple ships with anchors, dry and flooded hulls, and client plus dedicated server when available. Measure frame-time median and p95/p99 or 1% lows, server tick times/TPS, allocations/GC, CPU/GPU bottlenecks and memory growth as tools permit; repeat comparable runs and record variability. Compare with OPT1 only where conditions truly match. Never claim an improvement without comparable evidence.
+
+Preserve wave height parity across render and physics, server authority and client sync, existing gameplay, appearance and configuration semantics. Do not hide costs by silently lowering quality, visibility, simulation fidelity or update frequency. Preserve the renderer's zero-allocation vertex-loop rule, bounded cache sizes and TTL, invalidation, dimension isolation and thread safety. Check compatibility paths for Sable/Create, vanilla, Sodium and Iris as applicable. Avoid speculative rewrites, new dependencies and permanent profiling overhead. Validate each optimization against the measured bottleneck; revert only your own changes if they regress results or correctness.
+
+Run Java 21 compileJava and the full test suite; add meaningful regression tests for changed math, caching, synchronization and physics as applicable. Create docs/notes/OPT2_performance.md containing exact setup, profiling tools and commands, scenarios, before/after results with units and variability, changes, quality/behavior checks, trade-offs, remaining bottlenecks and any unavailable measurements. If a game, profiler, dedicated server or representative workload is unavailable, complete the safe work supported by evidence, mark unrun checks clearly and provide a reproducible in-game and multiplayer checklist. Do not fabricate performance results, claim untested compatibility or guarantee smoothness on every machine. Commit only your changes and push as requested by the user. Finish with Status, Files changed, Verification, Issues, a concise summary and a mini-tutorial for repeating the measurements.
 ```
