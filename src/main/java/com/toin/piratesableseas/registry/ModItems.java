@@ -19,10 +19,13 @@ public final class ModItems {
             ITEMS.register("steel_rope", () -> new SteelRopeItem(new Item.Properties().stacksTo(16)));
     public static final DeferredItem<BlockItem> ANCHOR =
             ITEMS.register("anchor", () -> new BlockItem(ModBlocks.ANCHOR.get(), new Item.Properties()));
+    public static final DeferredItem<BlockItem> ANCHOR_HEAD =
+            ITEMS.register("anchor_head", () -> new BlockItem(ModBlocks.ANCHOR_HEAD.get(), new Item.Properties()));
 
     static {
         TAB_ITEMS.add(STEEL_ROPE);
         TAB_ITEMS.add(ANCHOR);
+        TAB_ITEMS.add(ANCHOR_HEAD);
     }
 
     private ModItems() {}

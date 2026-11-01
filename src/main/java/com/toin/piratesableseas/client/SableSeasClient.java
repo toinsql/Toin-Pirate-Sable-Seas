@@ -44,7 +44,7 @@ public class SableSeasClient {
     }
 
     private static void registerAnchorModel(ModelEvent.RegisterAdditional event) {
-        event.register(AnchorRenderer.HEAD_MODEL);
+        event.register(AnchorRenderer.ROTOR_MODEL);
     }
 
 

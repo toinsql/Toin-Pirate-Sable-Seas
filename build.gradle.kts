@@ -41,6 +41,12 @@ neoForge {
 
 dependencies {
     compileOnly(fileTree("run/mods") { include("*.jar") })
+    compileOnly(zipTree("run/mods/create-aeronautics-bundled-1.21.1-1.3.2.jar").matching {
+        include("META-INF/jarjar/*simulated*.jar")
+    })
+    compileOnly(zipTree("run/mods/create-1.21.1-6.0.10.jar").matching {
+        include("META-INF/jarjar/*ponder*.jar")
+    })
 
     // JUnit 5 Testing
     testImplementation(platform("org.junit:junit-bom:5.10.2"))

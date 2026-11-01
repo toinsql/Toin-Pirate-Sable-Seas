@@ -1,11 +1,26 @@
 # M6 anchor manual QA
 
-Status: pending; no checks below have been performed as part of this checklist.
+Status: partial. The full moving-ship and multiplayer checks below remain pending.
 
-Development-client observation: a separate creative test world displayed the
-head upright below a fixed mount after setting its lowering state by command.
-The mount was also assembled into a one-block Sable sublevel, but visual behavior
-on a moving or rotating ship has not yet been verified.
+Development-client observations in the separate creative test world:
+- The mount and head were placed separately and connected with Steel Rope.
+  The head fell as a Sable body and remained connected by a Simulated strand.
+- Saving and reopening the world preserved the visible connection.
+- A click released the rope; a later click approached an available handle.
+- A controlled teleport around the mount reduced RopeLength from 7.153 to 6.898.
+  This verifies angular tracking, not ordinary walking or multiplayer control.
+- The current native Simulated strand renders brown; it is not steel-colored.
+- Collision with a handle approach was observed before selecting the nearest
+  free handle; the same approach succeeded after that correction and restart.
+- Assembling the connected mount into its own Sable body made it fall and rotate;
+  the strand visibly remained attached to the mount and the separate head.
+  The support accepted interaction after the move, but approach failed against
+  the uneven ground. This does not test operation on a ship's open deck.
+- On a separate 7x7 deck assembled as a Sable sublevel with physics paused,
+  interaction approached a handle without the ground obstruction. A controlled
+  teleport around it shortened RopeLength from 16.159 to 15.905. Physics was
+  resumed afterwards. Normal walking and a moving deck remain unverified.
+- Visual behavior on a moving or rotating ship has not yet been verified.
 
 Prerequisites: run a development client and server with Sable, enable M5 currents,
 and use a test world with a navigable ocean and a Sable ship. Use creative items
