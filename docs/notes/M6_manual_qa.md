@@ -33,12 +33,17 @@ Development-client observations in the separate creative test world:
   world blocks and transformed collision shapes of intersecting sublevels. If
   the area is occupied or the rope is already active, alignment is skipped and
   the player is told to clear the area and reconnect. The user confirmed that
-  the head and rope appeared below the mount with clear space; descent and
-  obstructed-area behavior have not yet been confirmed in this setup.
+  the head and rope appeared and descended below the mount with clear space;
+  obstructed-area behavior has not yet been confirmed in this setup.
 - The placement uses conservative transformed bounds for the exported head,
   preserves the body's orientation and velocity, and resets the inactive rope
   to two vertical points. Collision accuracy on rotating ships and the physics
   transition have not been verified in-game.
+- The visible head model extends beyond its single block, while the head's
+  collision shape is smaller. Sable 2.0.5's Rapier voxel collider bakery clamps
+  ordinary collision boxes to the block's [0,1] coordinates, so simply using
+  the full model shape will not give the physical body an accurate collider.
+  The physical head's contact with the seabed needs further investigation.
 - Collision with a handle approach was observed before selecting the nearest
   free handle; the same approach succeeded after that correction and restart.
 - Assembling the connected mount into its own Sable body made it fall and rotate;
@@ -71,3 +76,4 @@ if recipes or tags are unavailable during setup.
 Recipes: Steel Rope produces two from pattern ` S ` / `ISI` / ` S `, where
 `I` is an iron ingot and `S` is string. Anchor uses `IRI` / `I I` / ` I `,
 where `R` is Steel Rope and `I` is an iron ingot.
+
