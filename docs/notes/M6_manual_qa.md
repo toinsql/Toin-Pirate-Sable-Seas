@@ -13,6 +13,8 @@ Development-client observations in the separate creative test world:
   fell from 48.0 to 1.0. The user reported that the rotor animation was jerky.
   The head remained on the platform and the loose rope piled up there during
   lowering, so that setup did not demonstrate the head dropping overboard.
+- After the client interpolation update, the user reported that the support's
+  rotation while raising the anchor was smooth.
 - Code inspection: lowering feeds the native Simulated strand, but the current
   `groundHead` check uses the mount position and paid-out length rather than
   the physical head's position. If the head rests on a deck or swings sideways,
