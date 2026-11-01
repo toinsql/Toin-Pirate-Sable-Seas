@@ -24,6 +24,19 @@ Development-client observations in the separate creative test world:
   are seeded 0.125 blocks below that point in world space. Sable reattaches the
   first point to the mount after insertion, so the seed alone does not guarantee
   a vertical trajectory. In-game behavior has not yet been checked.
+- Sable 2.0.5 `RopePhysicsObject.addPoint` inserts at START and then calls
+  `setAttachment(START, ...)` again; it does not constrain the next segment
+  to point down. Simulated `createRope` initially lays every segment along the
+  line between the two existing endpoints. A head placed to the side therefore
+  cannot be made vertical merely by changing the insertion seed.
+- A new connection attempts to move the head below the mount, after checking
+  world blocks and transformed collision shapes of intersecting sublevels. If
+  the area is occupied or the rope is already active, alignment is skipped and
+  the player is told to clear the area and reconnect. This is untested in-game.
+- The placement uses conservative transformed bounds for the exported head,
+  preserves the body's orientation and velocity, and resets the inactive rope
+  to two vertical points. Collision accuracy on rotating ships and the physics
+  transition have not been verified in-game.
 - Collision with a handle approach was observed before selecting the nearest
   free handle; the same approach succeeded after that correction and restart.
 - Assembling the connected mount into its own Sable body made it fall and rotate;

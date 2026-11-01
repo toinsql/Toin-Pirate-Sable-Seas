@@ -2,6 +2,7 @@ package com.toin.piratesableseas.item;
 
 import com.toin.piratesableseas.anchor.AnchorBlockEntity;
 import com.toin.piratesableseas.anchor.AnchorHeadBlockEntity;
+import com.toin.piratesableseas.anchor.AnchorReleasePlacement;
 import dev.ryanhcode.sable.api.SubLevelAssemblyHelper;
 import dev.ryanhcode.sable.companion.math.BoundingBox3i;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
@@ -67,9 +68,11 @@ public class SteelRopeItem extends Item {
             BlockPos headPos = head.getBlockPos();
             ServerSubLevel body = SubLevelAssemblyHelper.assembleBlocks(level, headPos, List.of(headPos), new BoundingBox3i(headPos, headPos));
             if (body == null) throw new IllegalStateException("Anchor head assembly failed");
+            boolean aligned = AnchorReleasePlacement.align(level, mount, body, holder.getOwnedStrand());
             mount.onRopeConnected();
             if (!player.hasInfiniteMaterials()) stack.shrink(1);
-            player.displayClientMessage(Component.literal("Anchor head connected"), true);
+            player.displayClientMessage(Component.literal(aligned ? "Anchor head connected below the mount"
+                    : "Anchor connected; clear space below the mount and reconnect to align"), true);
         } catch (Throwable ignored) {
             holder.destroyRope(null, null, false);
             player.displayClientMessage(Component.literal("Could not create the physical anchor head"), true);
