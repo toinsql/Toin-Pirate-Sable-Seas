@@ -62,5 +62,10 @@ class CapstanMathTest {
             combined += work;
         }
         assertEquals(0.4, combined, 1e-9);
+        double one = CapstanMath.ropeReeledForWork(0.1);
+        double four = CapstanMath.ropeReeledForWork(combined);
+        assertEquals(one * 4.0, four, 1e-9);
+        assertEquals(10.0 - four, AnchorTetherMath.nextRopeLength(10.0, 48.0, four, false), 1e-9);
+        assertEquals(0.0, AnchorTetherMath.nextRopeLength(0.1, 48.0, four, false), 1e-9);
     }
 }

@@ -300,7 +300,7 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
             }
         } else if (anchor.state == State.RAISING && level instanceof ServerLevel server) {
             double work = anchor.collectOperatorWork(server);
-            if (work > 0.0) anchor.moveRope(strand, -work / (Math.PI / 4.0));
+            if (work > 0.0) anchor.moveRope(strand, -CapstanMath.ropeReeledForWork(work));
             if (anchor.ropeLength <= 1.0) {
                 anchor.state = State.RAISED;
                 anchor.operators.clear();

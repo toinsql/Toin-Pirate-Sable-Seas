@@ -29,6 +29,10 @@ final class CapstanMath {
         return Math.min(0.2, Math.max(0.0, -angleDifference(angle, previousAngle)));
     }
 
+    static double ropeReeledForWork(double angularWork) {
+        return angularWork / (Math.PI / 4.0);
+    }
+
     static double smoothVisualLength(double current, double target) {
         double difference = target - current;
         return Math.abs(difference) < 1.0e-4 ? target : current + difference * 0.45;
