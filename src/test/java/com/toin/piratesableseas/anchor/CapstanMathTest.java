@@ -32,6 +32,18 @@ class CapstanMathTest {
     }
 
     @Test
+    void visualLengthApproachesUpdatesWithoutReversingOrOvershooting() {
+        double visual = 10.0;
+        for (int i = 0; i < 40; i++) {
+            double next = CapstanMath.smoothVisualLength(visual, 8.0);
+            org.junit.jupiter.api.Assertions.assertTrue(next <= visual && next >= 8.0);
+            visual = next;
+        }
+        assertEquals(8.0, visual, 1e-4);
+        assertEquals(3.0, CapstanMath.smoothVisualLength(3.0, 3.0), 0.0);
+    }
+
+    @Test
     void onlyForwardMovementContributesWithinPerTickLimit() {
         double single = CapstanMath.forwardWork(0.1, 0.0);
         assertEquals(0.1, single, 1e-9);

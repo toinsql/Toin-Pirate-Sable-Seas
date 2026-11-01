@@ -29,6 +29,11 @@ final class CapstanMath {
         return Math.min(0.2, Math.max(0.0, -angleDifference(angle, previousAngle)));
     }
 
+    static double smoothVisualLength(double current, double target) {
+        double difference = target - current;
+        return Math.abs(difference) < 1.0e-4 ? target : current + difference * 0.45;
+    }
+
     static double approachAngle(double currentAngle, double targetAngle, double radius) {
         double turn = angleDifference(targetAngle, currentAngle);
         if (radius > 0.9 && Math.abs(turn) > Math.PI / 3.0) {

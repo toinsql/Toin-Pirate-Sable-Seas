@@ -38,6 +38,10 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
     private RopeStrandHolderBehavior ropeHolder;
     private final Map<UUID, Operator> operators = new LinkedHashMap<>();
     private double reelDelta;
+    private double visualRopeLength;
+    private double previousVisualRopeLength;
+    private boolean visualLengthInitialized;
+    private boolean visualPacketReceived;
 
     private static final class Operator {
         final int slot;
@@ -62,6 +66,10 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
     public State getAnchorState() { return state; }
     public double getRopeLength() { return ropeLength; }
     public double getReelDelta() { return reelDelta; }
+    public double getVisualRopeLength(float partialTick) {
+        if (!visualLengthInitialized) return ropeLength;
+        return previousVisualRopeLength + (visualRopeLength - previousVisualRopeLength) * partialTick;
+    }
     public Vec3 getHeadWorldPosition() { return new Vec3(headWorldX, headWorldY, headWorldZ); }
 
     public boolean toggle() {
@@ -257,7 +265,16 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
 
     public static void tick(Level level, BlockPos pos, BlockState blockState, AnchorBlockEntity anchor) {
         anchor.tick();
-        if (level.isClientSide || !anchor.hasRope()) return;
+        if (level.isClientSide) {
+            if (!anchor.visualLengthInitialized) {
+                anchor.visualRopeLength = anchor.ropeLength;
+                anchor.visualLengthInitialized = true;
+            }
+            anchor.previousVisualRopeLength = anchor.visualRopeLength;
+            anchor.visualRopeLength = CapstanMath.smoothVisualLength(anchor.visualRopeLength, anchor.ropeLength);
+            return;
+        }
+        if (!anchor.hasRope()) return;
         ServerRopeStrand strand = anchor.ropeHolder.getOwnedStrand();
         if (strand == null) return;
         double previousLength = anchor.ropeLength;
@@ -315,6 +332,12 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
         super.read(tag, registries, clientPacket);
         try { state = State.valueOf(tag.getString("State")); } catch (IllegalArgumentException e) { state = State.RAISED; }
         ropeLength = tag.getDouble("RopeLength");
+        if (clientPacket && !visualPacketReceived) {
+            visualRopeLength = ropeLength;
+            previousVisualRopeLength = ropeLength;
+            visualLengthInitialized = true;
+            visualPacketReceived = true;
+        }
         maxRopeLength = tag.contains("MaxRopeLength") ? tag.getDouble("MaxRopeLength") : 48.0;
         headWorldX = tag.getDouble("HeadWorldX");
         headWorldY = tag.getDouble("HeadWorldY");

@@ -30,7 +30,7 @@ public class AnchorRenderer implements BlockEntityRenderer<AnchorBlockEntity> {
         int worldLight = LevelRenderer.getLightColor(anchor.getLevel(), anchor.getBlockPos());
         pose.pushPose();
         pose.translate(0.5, 0.0, 0.5);
-        float angle = (float) ((anchor.getRopeLength() - anchor.getReelDelta() * (1.0 - partialTick)) * 45.0);
+        float angle = (float) (anchor.getVisualRopeLength(partialTick) * 45.0);
         pose.mulPose(Axis.YP.rotationDegrees(-angle));
         pose.translate(-0.5, 0.0, -0.5);
         BakedModel rotor = mc.getModelManager().getModel(ROTOR_MODEL);

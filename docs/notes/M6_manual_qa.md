@@ -9,6 +9,10 @@ Development-client observations in the separate creative test world:
 - A click released the rope; a later click approached an available handle.
 - A controlled teleport around the mount reduced RopeLength from 7.153 to 6.898.
   This verifies angular tracking, not ordinary walking or multiplayer control.
+- On a stationary test platform, the user walked around the handle; RopeLength
+  fell from 48.0 to 1.0. The user reported that the rotor animation was jerky.
+  The head remained on the platform and the loose rope piled up there during
+  lowering, so that setup did not demonstrate the head dropping overboard.
 - The current native Simulated strand renders brown; it is not steel-colored.
 - Collision with a handle approach was observed before selecting the nearest
   free handle; the same approach succeeded after that correction and restart.
