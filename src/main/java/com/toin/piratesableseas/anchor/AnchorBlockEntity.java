@@ -150,7 +150,7 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
             Vec3 local = getAttachmentPoint(worldPosition, getBlockState());
             Vector3d world = SableSubLevelHandler.localToWorld(level, local);
             if (world == null) world = new Vector3d(local.x, local.y, local.z);
-            // New slack leaves the underside in world-down, including on a tilted sublevel.
+            // Seed the new point below the mount; the physics solver determines its final path.
             world.add(0.0, -0.125, 0.0);
             strand.addPoint(world);
             extension -= 1.0;

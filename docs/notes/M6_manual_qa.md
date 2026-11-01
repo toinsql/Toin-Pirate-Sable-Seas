@@ -21,8 +21,9 @@ Development-client observations in the separate creative test world:
   the current setup to let gravity take it down without an obstruction.
 - The current native Simulated strand renders brown; it is not steel-colored.
 - The mount attachment now uses its bottom center; newly paid-out strand points
-  start 0.125 blocks below that point in world space. These changes compile,
-  but their visual and physical behavior has not yet been checked in game.
+  are seeded 0.125 blocks below that point in world space. Sable reattaches the
+  first point to the mount after insertion, so the seed alone does not guarantee
+  a vertical trajectory. In-game behavior has not yet been checked.
 - Collision with a handle approach was observed before selecting the nearest
   free handle; the same approach succeeded after that correction and restart.
 - Assembling the connected mount into its own Sable body made it fall and rotate;
