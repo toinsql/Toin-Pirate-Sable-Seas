@@ -32,7 +32,9 @@ Development-client observations in the separate creative test world:
 - A new connection attempts to move the head below the mount, after checking
   world blocks and transformed collision shapes of intersecting sublevels. If
   the area is occupied or the rope is already active, alignment is skipped and
-  the player is told to clear the area and reconnect. This is untested in-game.
+  the player is told to clear the area and reconnect. The user confirmed that
+  the head and rope appeared below the mount with clear space; descent and
+  obstructed-area behavior have not yet been confirmed in this setup.
 - The placement uses conservative transformed bounds for the exported head,
   preserves the body's orientation and velocity, and resets the inactive rope
   to two vertical points. Collision accuracy on rotating ships and the physics

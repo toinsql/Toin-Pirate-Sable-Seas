@@ -3,9 +3,11 @@ package com.toin.piratesableseas.item;
 import com.toin.piratesableseas.anchor.AnchorBlockEntity;
 import com.toin.piratesableseas.anchor.AnchorHeadBlockEntity;
 import com.toin.piratesableseas.anchor.AnchorReleasePlacement;
+import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.SubLevelAssemblyHelper;
 import dev.ryanhcode.sable.companion.math.BoundingBox3i;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
+import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.simulated_team.simulated.content.blocks.rope.RopeStrandHolderBehavior;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -66,7 +68,14 @@ public class SteelRopeItem extends Item {
         }
         try {
             BlockPos headPos = head.getBlockPos();
-            ServerSubLevel body = SubLevelAssemblyHelper.assembleBlocks(level, headPos, List.of(headPos), new BoundingBox3i(headPos, headPos));
+            SubLevel containing = Sable.HELPER.getContaining(level, headPos);
+            var bounds = containing == null ? null : containing.getPlot().getBoundingBox();
+            boolean standalone = containing instanceof ServerSubLevel && bounds != null
+                    && bounds.minX() == headPos.getX() && bounds.maxX() == headPos.getX()
+                    && bounds.minY() == headPos.getY() && bounds.maxY() == headPos.getY()
+                    && bounds.minZ() == headPos.getZ() && bounds.maxZ() == headPos.getZ();
+            ServerSubLevel body = standalone ? (ServerSubLevel) containing
+                    : SubLevelAssemblyHelper.assembleBlocks(level, headPos, List.of(headPos), new BoundingBox3i(headPos, headPos));
             if (body == null) throw new IllegalStateException("Anchor head assembly failed");
             boolean aligned = AnchorReleasePlacement.align(level, mount, body, holder.getOwnedStrand());
             mount.onRopeConnected();
