@@ -3,6 +3,7 @@ package com.toin.piratesableseas.client;
 import com.toin.piratesableseas.command.WaveCommands;
 import com.toin.piratesableseas.compat.aeronautics.SableSubLevelHandler;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
+import com.toin.piratesableseas.registry.ModBlockEntities;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -11,6 +12,8 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
@@ -27,11 +30,21 @@ public class SableSeasClient {
         modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
 
         modEventBus.addListener(OceanFoamRenderType::onRegisterShaders);
+        modEventBus.addListener(SableSeasClient::registerAnchorRenderer);
+        modEventBus.addListener(SableSeasClient::registerAnchorModel);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, OceanRenderer::onRenderLevelStage);
         NeoForge.EVENT_BUS.addListener(SableSeasClient::onComputeFogColor);
         NeoForge.EVENT_BUS.addListener(SableSeasClient::onRenderFog);
         NeoForge.EVENT_BUS.addListener(SableSeasClient::onClientTick);
         NeoForge.EVENT_BUS.addListener(WaveCommands::onRegisterClientCommands);
+    }
+
+    private static void registerAnchorRenderer(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(ModBlockEntities.ANCHOR.get(), AnchorRenderer::new);
+    }
+
+    private static void registerAnchorModel(ModelEvent.RegisterAdditional event) {
+        event.register(AnchorRenderer.HEAD_MODEL);
     }
 
 

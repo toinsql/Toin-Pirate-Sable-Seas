@@ -32,6 +32,10 @@ public class AnchorBlockEntity extends BlockEntity {
         super(ModBlockEntities.ANCHOR.get(), pos, state);
     }
 
+    public State getAnchorState() { return state; }
+    public double getRopeLength() { return ropeLength; }
+    public Vec3 getHeadWorldPosition() { return new Vec3(headWorldX, headWorldY, headWorldZ); }
+
     public boolean toggle() {
         return toggle(null);
     }
@@ -57,7 +61,7 @@ public class AnchorBlockEntity extends BlockEntity {
     public static void tick(Level level, BlockPos pos, BlockState blockState, AnchorBlockEntity anchor) {
         if (anchor.state == State.LOWERING) {
             double next = AnchorTetherMath.nextRopeLength(anchor.ropeLength, anchor.maxRopeLength, 0.25, true);
-            if (next != anchor.ropeLength) { anchor.ropeLength = next; anchor.setChanged(); }
+            if (next != anchor.ropeLength) { anchor.ropeLength = next; anchor.sync(); }
             Vec3 localStart = Vec3.atCenterOf(pos);
             Vector3d start = SableSubLevelHandler.localToWorld(level, localStart);
             if (start == null) start = new Vector3d(localStart.x, localStart.y, localStart.z);
@@ -121,7 +125,7 @@ public class AnchorBlockEntity extends BlockEntity {
         } else if (anchor.state == State.RAISING) {
             anchor.ropeLength = AnchorTetherMath.nextRopeLength(anchor.ropeLength, anchor.maxRopeLength, 0.25, false);
             if (anchor.ropeLength == 0.0) { anchor.state = State.RAISED; anchor.sync(); }
-            else anchor.setChanged();
+            else anchor.sync();
         }
     }
 
