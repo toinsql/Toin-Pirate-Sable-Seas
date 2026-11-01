@@ -43,7 +43,13 @@ Development-client observations in the separate creative test world:
   collision shape is smaller. Sable 2.0.5's Rapier voxel collider bakery clamps
   ordinary collision boxes to the block's [0,1] coordinates, so simply using
   the full model shape will not give the physical body an accurate collider.
-  The physical head's contact with the seabed needs further investigation.
+  The user confirmed that the head visually touches the ground in their test;
+  contact when the head is tilted or rotates remains unverified.
+- `BlockSubLevelDynamicCollider` exists in Sable 2.0.5 but no implementation
+  or call site was found in the installed Sable and Rapier classes. The physics
+  API can create independent box bodies and fixed constraints, but those would
+  need explicit lifecycle, synchronization and persistence handling before
+  they could safely represent the oversized head.
 - Collision with a handle approach was observed before selecting the nearest
   free handle; the same approach succeeded after that correction and restart.
 - Assembling the connected mount into its own Sable body made it fall and rotate;
