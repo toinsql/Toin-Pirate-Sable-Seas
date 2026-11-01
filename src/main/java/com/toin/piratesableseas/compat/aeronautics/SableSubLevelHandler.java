@@ -17,6 +17,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaterniond;
+import org.joml.Matrix3dc;
 import org.joml.Vector3d;
 import org.joml.Vector3dc;
 import org.slf4j.Logger;
@@ -1187,6 +1188,67 @@ public final class SableSubLevelHandler {
                 }
             } catch (Throwable ignored) {}
         }
+    }
+
+    /** Returns the containing ship's mass, or zero if there is no active ship. */
+    public static double getSubLevelMass(ServerLevel level, BlockPos localBlock) {
+        Object subLevel = containingSubLevel(level, localBlock);
+        if (subLevel == null || isRemoved(subLevel)) return 0.0;
+        double mass = getMass(subLevel);
+        return Double.isFinite(mass) && mass > 0.0 ? mass : 0.0;
+    }
+
+    private static Vector3d worldCenterOfMass(Level level, BlockPos localBlock, Object subLevel) {
+        Vector3d localCom = getCenterOfMass(subLevel);
+        if (localCom == null || !localCom.isFinite()) return null;
+        return transformPosition(level, new Vec3(localCom.x, localCom.y, localCom.z), localBlock, false);
+    }
+
+    /** Returns world-space velocity at a world-space point, or null without a usable ship. */
+    public static Vector3d getVelocityAtWorldPoint(ServerLevel level, BlockPos localBlock, Vector3d point) {
+        if (!initialized) init();
+        Object subLevel = containingSubLevel(level, localBlock);
+        if (subLevel == null || isRemoved(subLevel) || point == null || !point.isFinite()) return null;
+        Object handle = getRigidBodyHandle(subLevel, level);
+        Vector3d center = worldCenterOfMass(level, localBlock, subLevel);
+        if (handle == null || !isHandleValid(handle) || center == null || !center.isFinite()) return null;
+        Vector3d linear = new Vector3d();
+        Vector3d angular = new Vector3d();
+        getVelocities(handle, subLevel, linear, angular);
+        Vector3d result = angular.cross(new Vector3d(point).sub(center)).add(linear);
+        return result.isFinite() ? result : null;
+    }
+
+    /** Applies force at a world-space point, including the resulting angular impulse. */
+    public static void applyForceAtWorldPoint(ServerLevel level, BlockPos localBlock,
+            double fx, double fy, double fz, double px, double py, double pz, double dt) {
+        if (!initialized) init();
+        if (!Double.isFinite(dt) || dt <= 0.0) return;
+        Vector3d force = new Vector3d(fx, fy, fz);
+        Vector3d point = new Vector3d(px, py, pz);
+        if (!force.isFinite() || !point.isFinite()) return;
+        Object subLevel = containingSubLevel(level, localBlock);
+        if (subLevel == null || isRemoved(subLevel)) return;
+        Object handle = getRigidBodyHandle(subLevel, level);
+        double mass = getMass(subLevel);
+        Vector3d center = worldCenterOfMass(level, localBlock, subLevel);
+        Quaterniond orientation = getOrientationFromPose(getPose(subLevel));
+        if (handle == null || !isHandleValid(handle) || !Double.isFinite(mass) || mass <= 0.0
+                || center == null || !center.isFinite() || orientation == null) return;
+        try {
+            Object tracker = subLevel.getClass().getMethod("getMassTracker").invoke(subLevel);
+            Object inverse = tracker.getClass().getMethod("getInverseInertiaTensor").invoke(tracker);
+            if (!(inverse instanceof Matrix3dc inverseInertia)) return;
+            Vector3d impulse = force.mul(dt);
+            Vector3d torqueImpulse = new Vector3d(point).sub(center).cross(impulse);
+            Vector3d localTorque = orientation.transformInverse(new Vector3d(torqueImpulse));
+            Vector3d angularDelta = orientation.transform(inverseInertia.transform(localTorque));
+            Vector3d linearDelta = new Vector3d(impulse).div(mass);
+            if (!impulse.isFinite() || !torqueImpulse.isFinite() || !linearDelta.isFinite() || !angularDelta.isFinite()) return;
+            applyImpulseToPhysicsHandle(handle, impulse, torqueImpulse,
+                    linearDelta.x, linearDelta.y, linearDelta.z,
+                    angularDelta.x, angularDelta.y, angularDelta.z);
+        } catch (Throwable ignored) {}
     }
 
     private static Object getRigidBodyHandle(Object subLevel, ServerLevel level) {

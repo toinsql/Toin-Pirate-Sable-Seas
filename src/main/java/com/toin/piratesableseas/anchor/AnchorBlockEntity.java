@@ -94,6 +94,30 @@ public class AnchorBlockEntity extends BlockEntity {
                 anchor.loweringPlayer = null;
                 anchor.sync();
             }
+        } else if (anchor.state == State.GROUNDED && level instanceof ServerLevel server) {
+            double mass = SableSubLevelHandler.getSubLevelMass(server, pos);
+            if (mass <= 0.0) return;
+            Vector3d point = SableSubLevelHandler.localToWorld(level, Vec3.atCenterOf(pos));
+            if (point == null || !point.isFinite()) return;
+            Vector3d velocity = SableSubLevelHandler.getVelocityAtWorldPoint(server, pos, point);
+            if (velocity == null) return;
+            double[] force = AnchorTetherMath.tetherForce(anchor.headWorldX, anchor.headWorldY, anchor.headWorldZ,
+                    point.x, point.y, point.z, velocity.x, velocity.y, velocity.z,
+                    anchor.ropeLength, 4.0 * mass, 1.5 * mass);
+            double distance = point.distance(anchor.headWorldX, anchor.headWorldY, anchor.headWorldZ);
+            if (Math.abs(distance - anchor.ropeLength) <= 1.0) {
+                double[] drag = AnchorTetherMath.horizontalDrag(velocity.x, velocity.z, 0.6 * mass);
+                force[0] += drag[0];
+                force[2] += drag[1];
+            }
+            Vector3d total = new Vector3d(force[0], force[1], force[2]);
+            if (!total.isFinite()) return;
+            double magnitude = total.length();
+            double limit = 40.0 * mass;
+            if (!Double.isFinite(magnitude) || !Double.isFinite(limit)) return;
+            if (magnitude > limit) total.mul(limit / magnitude);
+            SableSubLevelHandler.applyForceAtWorldPoint(server, pos, total.x, total.y, total.z,
+                    point.x, point.y, point.z, 1.0 / 20.0);
         } else if (anchor.state == State.RAISING) {
             anchor.ropeLength = AnchorTetherMath.nextRopeLength(anchor.ropeLength, anchor.maxRopeLength, 0.25, false);
             if (anchor.ropeLength == 0.0) { anchor.state = State.RAISED; anchor.sync(); }
