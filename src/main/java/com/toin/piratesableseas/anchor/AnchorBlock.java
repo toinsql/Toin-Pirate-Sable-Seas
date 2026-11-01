@@ -34,7 +34,7 @@ public class AnchorBlock extends BaseEntityBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof AnchorBlockEntity anchor) {
-            player.displayClientMessage(Component.literal(anchor.toggle() ? "Anchor lowering" : "Anchor raising"), true);
+            player.displayClientMessage(Component.literal(anchor.toggle(player) ? "Anchor lowering" : "Anchor raising"), true);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

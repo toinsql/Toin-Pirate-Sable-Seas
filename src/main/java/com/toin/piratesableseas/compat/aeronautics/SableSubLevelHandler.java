@@ -15,6 +15,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Quaterniond;
 import org.joml.Vector3d;
 import org.joml.Vector3dc;
@@ -1467,6 +1468,44 @@ public final class SableSubLevelHandler {
     /* =========================================================================
      * Reflection & Geometric Extraction Helpers
      * ========================================================================= */
+
+    private static Object containingSubLevel(Level level, BlockPos localBlock) {
+        try {
+            Class<?> sable = Class.forName("dev.ryanhcode.sable.Sable");
+            Object helper = sable.getField("HELPER").get(null);
+            Method method = helper.getClass().getMethod("getContaining", Level.class, net.minecraft.core.Vec3i.class);
+            return method.invoke(helper, level, localBlock);
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    private static Vector3d transformPosition(Level level, Vec3 position, BlockPos localBlock, boolean inverse) {
+        try {
+            Object subLevel = containingSubLevel(level, localBlock);
+            if (subLevel == null) return null;
+            Object pose = getPose(subLevel);
+            if (pose == null) return null;
+            Method transform = pose.getClass().getMethod(inverse ? "transformPositionInverse" : "transformPosition", Vec3.class);
+            Vec3 result = (Vec3) transform.invoke(pose, position);
+            return new Vector3d(result.x, result.y, result.z);
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    public static Vector3d localToWorld(Level level, Vec3 localPos) {
+        return transformPosition(level, localPos, BlockPos.containing(localPos), false);
+    }
+
+    public static Vector3d worldToLocal(Level level, Vec3 worldPos, BlockPos referenceLocalBlock) {
+        return transformPosition(level, worldPos, referenceLocalBlock, true);
+    }
+
+    public static Quaterniond getOrientationFor(Level level, BlockPos localBlock) {
+        Object subLevel = containingSubLevel(level, localBlock);
+        return subLevel == null ? null : getOrientationFromPose(getPose(subLevel));
+    }
 
     private static Object getPose(Object subLevel) {
         if (subLevel == null) return null;

@@ -1,13 +1,22 @@
 package com.toin.piratesableseas.anchor;
 
 import com.toin.piratesableseas.registry.ModBlockEntities;
+import com.toin.piratesableseas.compat.aeronautics.SableSubLevelHandler;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3d;
 
 public class AnchorBlockEntity extends BlockEntity {
     public enum State { RAISED, LOWERING, GROUNDED, RAISING }
@@ -17,14 +26,20 @@ public class AnchorBlockEntity extends BlockEntity {
     private double maxRopeLength = 48.0;
     private double headWorldX, headWorldY, headWorldZ;
     private boolean powered;
+    private UUID loweringPlayer;
 
     public AnchorBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.ANCHOR.get(), pos, state);
     }
 
     public boolean toggle() {
+        return toggle(null);
+    }
+
+    public boolean toggle(Player player) {
         boolean lowering = state == State.RAISED || state == State.RAISING;
         state = lowering ? State.LOWERING : State.RAISING;
+        loweringPlayer = lowering && player != null ? player.getUUID() : null;
         sync();
         return lowering;
     }
@@ -43,6 +58,42 @@ public class AnchorBlockEntity extends BlockEntity {
         if (anchor.state == State.LOWERING) {
             double next = AnchorTetherMath.nextRopeLength(anchor.ropeLength, anchor.maxRopeLength, 0.25, true);
             if (next != anchor.ropeLength) { anchor.ropeLength = next; anchor.setChanged(); }
+            Vec3 localStart = Vec3.atCenterOf(pos);
+            Vector3d start = SableSubLevelHandler.localToWorld(level, localStart);
+            if (start == null) start = new Vector3d(localStart.x, localStart.y, localStart.z);
+            double headY = start.y - anchor.ropeLength;
+            BlockPos sample = BlockPos.containing(start.x, headY - 0.5, start.z);
+            double groundY = Double.NaN;
+            if (sample.getY() < level.getMinBuildHeight()) {
+                groundY = level.getMinBuildHeight();
+            } else if (level.hasChunkAt(sample) && !sample.equals(pos)) {
+                BlockState sampleState = level.getBlockState(sample);
+                if (sampleState.blocksMotion()) {
+                    groundY = sample.getY() + 1.0;
+                } else if ((sampleState.getFluidState().is(FluidTags.WATER) || sampleState.getFluidState().is(FluidTags.LAVA))
+                        && sample.below().getY() >= level.getMinBuildHeight()
+                        && level.getBlockState(sample.below()).blocksMotion()) {
+                    groundY = sample.getY();
+                }
+            } else if (!level.hasChunkAt(sample)) {
+                return;
+            }
+            if (!Double.isNaN(groundY)) {
+                anchor.headWorldX = start.x;
+                anchor.headWorldY = groundY;
+                anchor.headWorldZ = start.z;
+                anchor.state = State.GROUNDED;
+                anchor.loweringPlayer = null;
+                anchor.sync();
+            } else if (anchor.ropeLength >= anchor.maxRopeLength) {
+                anchor.state = State.RAISING;
+                if (level instanceof ServerLevel server && anchor.loweringPlayer != null) {
+                    ServerPlayer player = server.getServer().getPlayerList().getPlayer(anchor.loweringPlayer);
+                    if (player != null) player.displayClientMessage(Component.literal("Anchor cannot reach the seabed"), true);
+                }
+                anchor.loweringPlayer = null;
+                anchor.sync();
+            }
         } else if (anchor.state == State.RAISING) {
             anchor.ropeLength = AnchorTetherMath.nextRopeLength(anchor.ropeLength, anchor.maxRopeLength, 0.25, false);
             if (anchor.ropeLength == 0.0) { anchor.state = State.RAISED; anchor.sync(); }
