@@ -51,4 +51,16 @@ class CapstanMathTest {
         assertEquals(0.2, CapstanMath.forwardWork(0.3, 0.0), 1e-9);
         assertEquals(0.1, CapstanMath.forwardWork(-Math.PI + 0.05, Math.PI - 0.05), 1e-9);
     }
+
+    @Test
+    void forwardWorkIsConsistentAcrossAllFourHandleAngles() {
+        double combined = 0.0;
+        for (int slot = 0; slot < CapstanMath.HANDLES; slot++) {
+            double previous = CapstanMath.handleAngle(0.0, slot);
+            double work = CapstanMath.forwardWork(previous, previous - 0.1);
+            assertEquals(0.1, work, 1e-9);
+            combined += work;
+        }
+        assertEquals(0.4, combined, 1e-9);
+    }
 }

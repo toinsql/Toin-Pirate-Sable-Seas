@@ -15,6 +15,8 @@ Development-client observations in the separate creative test world:
   lowering, so that setup did not demonstrate the head dropping overboard.
 - After the client interpolation update, the user reported that the support's
   rotation while raising the anchor was smooth.
+- The user confirmed that the updated head and rope have the intended visual
+  size in game.
 - Code inspection: lowering feeds the native Simulated strand, but the current
   `groundHead` check uses the mount position and paid-out length rather than
   the physical head's position. If the head rests on a deck or swings sideways,
@@ -84,4 +86,3 @@ if recipes or tags are unavailable during setup.
 Recipes: Steel Rope produces two from pattern ` S ` / `ISI` / ` S `, where
 `I` is an iron ingot and `S` is string. Anchor uses `IRI` / `I I` / ` I `,
 where `R` is Steel Rope and `I` is an iron ingot.
-
