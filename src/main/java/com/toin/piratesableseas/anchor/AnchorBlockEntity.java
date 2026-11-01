@@ -60,7 +60,9 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
     }
 
     @Override public RopeStrandHolderBehavior getBehavior() { return ropeHolder; }
-    @Override public Vec3 getAttachmentPoint(BlockPos pos, BlockState state) { return Vec3.atCenterOf(pos); }
+    @Override public Vec3 getAttachmentPoint(BlockPos pos, BlockState state) {
+        return Vec3.atBottomCenterOf(pos);
+    }
     public boolean hasRope() { return ropeHolder != null && ropeHolder.isAttached(); }
 
     public State getAnchorState() { return state; }
@@ -148,6 +150,8 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
             Vec3 local = getAttachmentPoint(worldPosition, getBlockState());
             Vector3d world = SableSubLevelHandler.localToWorld(level, local);
             if (world == null) world = new Vector3d(local.x, local.y, local.z);
+            // New slack leaves the underside in world-down, including on a tilted sublevel.
+            world.add(0.0, -0.125, 0.0);
             strand.addPoint(world);
             extension -= 1.0;
         }

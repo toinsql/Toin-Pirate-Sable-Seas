@@ -13,7 +13,16 @@ Development-client observations in the separate creative test world:
   fell from 48.0 to 1.0. The user reported that the rotor animation was jerky.
   The head remained on the platform and the loose rope piled up there during
   lowering, so that setup did not demonstrate the head dropping overboard.
+- Code inspection: lowering feeds the native Simulated strand, but the current
+  `groundHead` check uses the mount position and paid-out length rather than
+  the physical head's position. If the head rests on a deck or swings sideways,
+  the recorded grounded point can therefore differ from the actual head.
+  This remains unresolved; placing the head beyond the deck is necessary for
+  the current setup to let gravity take it down without an obstruction.
 - The current native Simulated strand renders brown; it is not steel-colored.
+- The mount attachment now uses its bottom center; newly paid-out strand points
+  start 0.125 blocks below that point in world space. These changes compile,
+  but their visual and physical behavior has not yet been checked in game.
 - Collision with a handle approach was observed before selecting the nearest
   free handle; the same approach succeeded after that correction and restart.
 - Assembling the connected mount into its own Sable body made it fall and rotate;
