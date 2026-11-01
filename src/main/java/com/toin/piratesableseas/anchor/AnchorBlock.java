@@ -24,12 +24,31 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 public class AnchorBlock extends BaseEntityBlock implements RopeHolderBlock<AnchorBlockEntity> {
     public static final MapCodec<AnchorBlock> CODEC = simpleCodec(AnchorBlock::new);
-    private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 15, 15);
+    // Fixed base and column from the exported model. The rotating handles stay
+    // non-colliding so operators can walk around the capstan.
+    private static final VoxelShape SHAPE = Shapes.or(
+            Block.box(2, 0, 3, 14, 1, 13),
+            Block.box(3, 0, 2, 13, 1, 3),
+            Block.box(3, 0, 13, 13, 1, 14),
+            Block.box(4, 1, 4, 12, 10, 12),
+            Block.box(3.5, 1.75, 3.5, 12.5, 2.25, 12.5),
+            Block.box(3.5, 2.5, 3.5, 12.5, 3, 12.5),
+            Block.box(3, 6.5, 4, 13, 15, 12),
+            Block.box(4, 6.5, 3, 12, 15, 13),
+            Block.box(2.75, 11, 3.75, 13.25, 12, 12.25),
+            Block.box(3.75, 11, 2.75, 12.25, 12, 13.25),
+            Block.box(7, 5, 2.8, 9, 15, 4.1),
+            Block.box(7, 5, 11.9, 9, 15, 13.2),
+            Block.box(2.8, 5, 7, 4.1, 15, 9),
+            Block.box(11.9, 5, 7, 13.2, 15, 9),
+            Block.box(3.5, 3.25, 3.5, 12.5, 3.75, 12.5),
+            Block.box(3.5, 4, 3.5, 12.5, 4.5, 12.5)).optimize();
 
     public AnchorBlock(Properties properties) { super(properties); }
 
@@ -79,3 +98,4 @@ public class AnchorBlock extends BaseEntityBlock implements RopeHolderBlock<Anch
         IBE.onRemove(state, level, pos, next);
     }
 }
+
