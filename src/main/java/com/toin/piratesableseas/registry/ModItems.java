@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.ItemLike;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -16,9 +17,12 @@ public final class ModItems {
     public static final List<Supplier<? extends ItemLike>> TAB_ITEMS = new ArrayList<>();
     public static final DeferredItem<SteelRopeItem> STEEL_ROPE =
             ITEMS.register("steel_rope", () -> new SteelRopeItem(new Item.Properties().stacksTo(16)));
+    public static final DeferredItem<BlockItem> ANCHOR =
+            ITEMS.register("anchor", () -> new BlockItem(ModBlocks.ANCHOR.get(), new Item.Properties()));
 
     static {
         TAB_ITEMS.add(STEEL_ROPE);
+        TAB_ITEMS.add(ANCHOR);
     }
 
     private ModItems() {}
