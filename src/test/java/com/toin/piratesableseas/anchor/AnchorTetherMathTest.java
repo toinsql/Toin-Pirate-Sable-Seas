@@ -1,0 +1,52 @@
+package com.toin.piratesableseas.anchor;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Test;
+
+class AnchorTetherMathTest {
+    @Test
+    void slackRopeProducesNoForce() {
+        assertArrayEquals(new double[] {0.0, 0.0, 0.0},
+                AnchorTetherMath.tetherForce(0, 0, 0, 3, 0, 0, 5, 0, 0, 4, 10, 2));
+    }
+
+    @Test
+    void tautRopePullsTowardAnchor() {
+        double[] force = AnchorTetherMath.tetherForce(0, 0, 0, 5, 0, 0, 0, 0, 0, 2, 10, 2);
+        assertTrue(force[0] < 0.0);
+        assertEquals(0.0, force[1], 1e-9);
+        assertEquals(0.0, force[2], 1e-9);
+    }
+
+    @Test
+    void outwardVelocityAddsDampingAndInwardVelocityDoesNotReduceSpring() {
+        double[] spring = AnchorTetherMath.tetherForce(0, 0, 0, 5, 0, 0, 0, 0, 0, 2, 10, 2);
+        double[] outward = AnchorTetherMath.tetherForce(0, 0, 0, 5, 0, 0, 3, 0, 0, 2, 10, 2);
+        double[] inward = AnchorTetherMath.tetherForce(0, 0, 0, 5, 0, 0, -3, 0, 0, 2, 10, 2);
+        assertTrue(Math.abs(outward[0]) > Math.abs(spring[0]));
+        assertEquals(spring[0], inward[0], 1e-9);
+    }
+
+    @Test
+    void horizontalDragOpposesVelocity() {
+        double[] drag = AnchorTetherMath.horizontalDrag(4.0, -3.0, 0.5);
+        assertEquals(-2.0, drag[0], 1e-9);
+        assertEquals(1.5, drag[1], 1e-9);
+    }
+
+    @Test
+    void nextRopeLengthClampsAtBothEnds() {
+        assertEquals(10.0, AnchorTetherMath.nextRopeLength(8.0, 10.0, 3.0, true), 1e-9);
+        assertEquals(0.0, AnchorTetherMath.nextRopeLength(1.0, 10.0, 3.0, false), 1e-9);
+        assertEquals(7.0, AnchorTetherMath.nextRopeLength(5.0, 10.0, 2.0, true), 1e-9);
+    }
+
+    private static void assertArrayEquals(double[] expected, double[] actual) {
+        assertEquals(expected.length, actual.length);
+        for (int i = 0; i < expected.length; i++) {
+            assertEquals(expected[i], actual[i], 1e-9);
+        }
+    }
+}
