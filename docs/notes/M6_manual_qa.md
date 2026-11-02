@@ -64,19 +64,30 @@ Development-client observations in the separate creative test world:
   teleport around it shortened RopeLength from 16.159 to 15.905. Physics was
   resumed afterwards. Normal walking and a moving deck remain unverified.
 - Visual behavior on a moving or rotating ship has not yet been verified.
+- In the latest LAN session, the logs confirmed separate placement of the mount
+  and head, but no evidence confirmed the Steel Rope connection or release. The
+  session ended before the deployed rope or loose head could be checked.
 
 Prerequisites: run a development client and server with Sable, enable M5 currents,
 and use a test world with a navigable ocean and a Sable ship. Use creative items
 if recipes or tags are unavailable during setup.
 
 - [ ] Place the anchor mount on a Sable ship and assemble the ship.
-- [ ] Move over a seabed within 48 blocks; right-click the mount with an empty hand.
+- [ ] Place the anchor head separately and connect both blocks with Steel Rope:
+  click one endpoint, then the other; confirm the connection action-bar message.
+- [ ] Move over a seabed within 48 blocks; right-click the mount with an empty hand
+  to release the connected head.
 - [ ] Observe the rope and head descend, including scale, upright orientation and
   attachment position while the ship moves and rotates.
 - [ ] Confirm the head touches the seabed, remains fixed in world space, and the
   ship stops drifting with M5 currents enabled. Check from distant camera angles.
 - [ ] Save and reload the world; confirm the grounded state and head location persist.
-- [ ] Right-click again; confirm the head and rope rise and the ship can drift again.
+- [ ] Right-click to enter raising; let the player approach a handle, hold W to
+  push it, and use Shift to leave. Confirm rotation and rope shortening are smooth.
+- [ ] Repeat with one, two, and four operators; confirm their input accumulates and
+  a fifth operator is refused. Check release by Shift and by disconnecting a player.
+- [ ] Put the mount and head beside opaque blocks; confirm every neighboring block
+  face remains visible. Repeat after placing/removing the anchor blocks.
 - [ ] Trigger the mount with a redstone rising edge; verify one toggle per edge.
 - [ ] Verify the head reverses without grounding when the seabed is beyond 48 blocks.
 - [ ] Check more than one grounded anchor on a ship and verify each contributes.
@@ -85,3 +96,4 @@ if recipes or tags are unavailable during setup.
 Recipes: Steel Rope produces two from pattern ` S ` / `ISI` / ` S `, where
 `I` is an iron ingot and `S` is string. Anchor uses `IRI` / `I I` / ` I `,
 where `R` is Steel Rope and `I` is an iron ingot.
+
