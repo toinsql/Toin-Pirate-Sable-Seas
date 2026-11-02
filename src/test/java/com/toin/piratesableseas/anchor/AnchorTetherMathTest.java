@@ -51,6 +51,22 @@ class AnchorTetherMathTest {
         assertEquals(48.0, AnchorTetherMath.freeFallLength(47.0, 48.0, 49.0, 10.0), 1e-9);
     }
 
+    @Test
+    void freeFallPayoutAnticipatesGravityUntilTheRopeLimit() {
+        double distance = 1.0;
+        double speed = 0.0;
+        double rope = 1.0;
+        for (int tick = 0; tick < 100 && distance < 48.0; tick++) {
+            rope = AnchorTetherMath.freeFallLength(rope, 48.0, distance, speed);
+            speed += 9.81 / 20.0;
+            double nextDistance = distance + speed / 20.0;
+            assertTrue(rope + 1e-9 >= Math.min(nextDistance, 48.0));
+            assertTrue(rope <= 48.0);
+            distance = nextDistance;
+        }
+        assertEquals(48.0, rope, 1e-9);
+    }
+
     private static void assertArrayEquals(double[] expected, double[] actual) {
         assertEquals(expected.length, actual.length);
         for (int i = 0; i < expected.length; i++) {
@@ -58,3 +74,4 @@ class AnchorTetherMathTest {
         }
     }
 }
+
