@@ -6,6 +6,7 @@ import com.toin.piratesableseas.SableSeasMod;
 import com.toin.piratesableseas.anchor.AnchorBlockEntity;
 import dev.simulated_team.simulated.content.blocks.rope.strand.client.ClientRopeStrand;
 import dev.simulated_team.simulated.content.blocks.rope.strand.client.RopeStrandRenderer;
+import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -18,10 +19,21 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.AABB;
 
 public class AnchorRenderer implements BlockEntityRenderer<AnchorBlockEntity> {
+    private static final ThreadLocal<Boolean> STEEL_ROPE_RENDER = ThreadLocal.withInitial(() -> false);
+    public static final PartialModel STEEL_SEGMENT = PartialModel.of(
+            ResourceLocation.fromNamespaceAndPath(SableSeasMod.MOD_ID, "block/steel_rope_segment"));
+    public static final PartialModel STEEL_KNOT = PartialModel.of(
+            ResourceLocation.fromNamespaceAndPath(SableSeasMod.MOD_ID, "block/steel_rope_knot"));
     public static final ModelResourceLocation ROTOR_MODEL = ModelResourceLocation.standalone(
             ResourceLocation.fromNamespaceAndPath(SableSeasMod.MOD_ID, "block/anchor_rotor"));
 
     public AnchorRenderer(BlockEntityRendererProvider.Context context) {}
+
+    public static void registerPartials() {
+        // Force initialization before Flywheel collects models to bake.
+    }
+
+    public static boolean renderingSteelRope() { return STEEL_ROPE_RENDER.get(); }
 
     @Override
     public void render(AnchorBlockEntity anchor, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
@@ -39,7 +51,12 @@ public class AnchorRenderer implements BlockEntityRenderer<AnchorBlockEntity> {
         pose.popPose();
 
         if (anchor.getBehavior() != null) {
-            RopeStrandRenderer.render(anchor, anchor.getBehavior(), partialTick, pose, buffers);
+            STEEL_ROPE_RENDER.set(true);
+            try {
+                RopeStrandRenderer.render(anchor, anchor.getBehavior(), partialTick, pose, buffers);
+            } finally {
+                STEEL_ROPE_RENDER.remove();
+            }
         }
     }
 

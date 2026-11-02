@@ -46,6 +46,7 @@ dependencies {
     })
     compileOnly(zipTree("run/mods/create-1.21.1-6.0.10.jar").matching {
         include("META-INF/jarjar/*ponder*.jar")
+        include("META-INF/jarjar/*flywheel*.jar")
     })
 
     // JUnit 5 Testing

@@ -20,7 +20,8 @@ Development-client observations in the separate creative test world:
 - The earlier ground check estimated the head position from paid-out length.
   It now checks the detached head's transformed collision bounds and velocity;
   the revised contact detection has not been verified in-game.
-- The current native Simulated strand renders brown; it is not steel-colored.
+- The strand used to render brown. The anchor renderer now selects grey models
+  using the edited capstan's iron texture; in-game appearance is unverified.
 - The mount attachment now uses its bottom center; newly paid-out strand points
   are seeded 0.125 blocks below that point in world space. Sable reattaches the
   first point to the mount after insertion, so the seed alone does not guarantee

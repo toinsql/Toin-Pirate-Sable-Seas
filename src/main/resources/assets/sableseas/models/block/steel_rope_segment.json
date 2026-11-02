@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": { "steel": "sableseas:block/user_capstan_iron", "particle": "sableseas:block/user_capstan_iron" },
+  "elements": [{
+    "from": [6.5, 0, 6.5], "to": [9.5, 16, 9.5],
+    "faces": {
+      "north": { "texture": "#steel" }, "south": { "texture": "#steel" },
+      "east": { "texture": "#steel" }, "west": { "texture": "#steel" },
+      "up": { "texture": "#steel" }, "down": { "texture": "#steel" }
+    }
+  }]
+}

@@ -31,6 +31,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public class SableSeasClient {
 
     public static void init(IEventBus modEventBus, ModContainer modContainer) {
+        AnchorRenderer.registerPartials();
         modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
 
         modEventBus.addListener(OceanFoamRenderType::onRegisterShaders);
@@ -71,6 +72,7 @@ public class SableSeasClient {
             PacketDistributor.sendToServer(new CapstanInputPayload(mc.screen == null && mc.options.keyUp.isDown()));
         }
         if (mc.level != null) {
+            SteelRopeSelection.tick(mc);
             GerstnerOcean.setCurrentWorldTime(mc.level.getGameTime());
             SableSubLevelHandler.onClientTick(mc.level);
         }
