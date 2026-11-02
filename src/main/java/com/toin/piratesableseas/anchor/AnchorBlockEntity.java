@@ -189,6 +189,15 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
         }
         if (strand.getPoints().size() == 2 && extension < 1.0) extension = 1.0;
         strand.updateFirstSegmentExtension(extension);
+        strand.wakeUp();
+        if (level instanceof ServerLevel server) {
+            RopeAttachment end = strand.getAttachment(RopeAttachmentPoint.END);
+            SubLevel body = end == null ? null : Sable.HELPER.getContaining(server, end.blockAttachment());
+            if (body instanceof dev.ryanhcode.sable.sublevel.ServerSubLevel serverBody) {
+                dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem.require(server)
+                        .getPipeline().wakeUp(serverBody);
+            }
+        }
         double next = extension + Math.max(0, strand.getPoints().size() - 2);
         if (next != ropeLength) {
             reelDelta = next - ropeLength;
@@ -359,6 +368,11 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
             BlockPos headPos = end == null ? null : end.blockAttachment();
             SubLevel body = headPos == null ? null : Sable.HELPER.getContaining(level, headPos);
             if (body == null || !(level.getBlockEntity(headPos) instanceof AnchorHeadBlockEntity head)) return;
+            strand.wakeUp();
+            if (body instanceof dev.ryanhcode.sable.sublevel.ServerSubLevel serverBody) {
+                dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem.require(server)
+                        .getPipeline().wakeUp(serverBody);
+            }
             Vec3 localEye = head.getAttachmentPoint(headPos, head.getBlockState());
             Vector3d eye = body.logicalPose().transformPosition(new Vector3d(localEye.x, localEye.y, localEye.z));
             Vec3 startPos = anchor.worldFromLocal(anchor.getAttachmentPoint(pos, blockState));
@@ -439,3 +453,4 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
     }
 
 }
+
