@@ -8,15 +8,18 @@
     "BoatWaveMixin",
     "EntityWaveMixin",
     "PlayerWaveMixin",
+    "SteelRopeFreeFallMixin",
     "RegistrateDevFixMixin"
   ],
   "client": [
+    "client.CapstanCameraMixin",
     "client.BoatRenderMixin",
     "client.BoatRiderRenderMixin",
     "client.CameraWaveMixin",
     "client.LevelWaveMixin",
     "client.ParticleAccessor",
     "client.SodiumFluidRenderMixin",
+    "client.SteelRopeRenderMixin",
     "client.VanillaFluidRenderMixin",
     "client.WakeNodeMixin",
     "client.WakeRendererMixin",

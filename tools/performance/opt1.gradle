@@ -1,0 +1,22 @@
+// Opt-in only: ./gradlew -I tools/performance/opt1.gradle opt1Benchmark --no-daemon
+allprojects {
+    afterEvaluate { project ->
+        def compileBenchmark = tasks.register('compileOpt1Benchmark', JavaCompile) {
+            dependsOn tasks.named('testClasses')
+            source = fileTree('tools/performance') { include 'Opt1Benchmark.java' }
+            classpath = sourceSets.test.runtimeClasspath
+            destinationDirectory = layout.buildDirectory.dir('opt1-benchmark')
+            javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(21) }
+        }
+        tasks.register('opt1Benchmark', JavaExec) {
+            dependsOn compileBenchmark
+            classpath = files(compileBenchmark.map { it.destinationDirectory }) + sourceSets.test.runtimeClasspath
+            if (project.hasProperty('opt1BaselineClasses')) {
+                classpath = files(project.property('opt1BaselineClasses')) + classpath
+            }
+            mainClass = 'Opt1Benchmark'
+            javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+            jvmArgs '-Xms256m', '-Xmx256m'
+        }
+    }
+}

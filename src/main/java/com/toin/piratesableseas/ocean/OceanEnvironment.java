@@ -190,7 +190,8 @@ public final class OceanEnvironment {
         if (getter instanceof Level l) {
             return l;
         }
-        if (getter != null && LEVEL_SLICE_LEVEL_GETTER != null) {
+        if (getter != null && LEVEL_SLICE_LEVEL_GETTER != null
+                && LEVEL_SLICE_LEVEL_GETTER.type().parameterType(0).isInstance(getter)) {
             try {
                 Object obj = LEVEL_SLICE_LEVEL_GETTER.invoke(getter);
                 if (obj instanceof Level l) {
@@ -233,7 +234,8 @@ public final class OceanEnvironment {
         }
         try {
             Holder<Biome> biome = null;
-            if (LEVEL_SLICE_BIOME_GETTER != null) {
+            if (LEVEL_SLICE_BIOME_GETTER != null
+                    && LEVEL_SLICE_BIOME_GETTER.type().parameterType(0).isInstance(level)) {
                 try {
                     Object b = LEVEL_SLICE_BIOME_GETTER.invoke(level, pos);
                     if (b instanceof Holder<?> h) {

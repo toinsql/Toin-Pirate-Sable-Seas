@@ -27,20 +27,68 @@ neoForge {
     }
 
     runs {
+        val serverDir = layout.projectDirectory.dir("run/multiplayer/server")
+        val prepareLocalServer = tasks.register<Copy>("prepareAnchorTestServer") {
+            from("run/mods") { into("mods") }
+            from("run/config") { into("config") }
+            into(serverDir)
+            doLast {
+                val properties = serverDir.file("server.properties").asFile
+                if (!properties.exists()) {
+                    properties.writeText("server-ip=127.0.0.1\nserver-port=25565\nonline-mode=false\n")
+                }
+            }
+        }
+
         create("client") {
             client()
             systemProperty("neoforged.enabledGameTestNamespaces", "sableseas")
         }
         create("server") {
             server()
+            gameDirectory.set(serverDir)
             programArgument("--nogui")
             systemProperty("neoforged.enabledGameTestNamespaces", "sableseas")
+            taskBefore(prepareLocalServer)
+        }
+
+        listOf(
+            "client2" to "AnchorTester2",
+            "client3" to "AnchorTester3",
+            "client4" to "AnchorTester4"
+        ).forEach { (runName, username) ->
+            val gameDir = layout.projectDirectory.dir("run/multiplayer/" + runName)
+            val prepareRun = tasks.register<Copy>("prepare" + runName.replaceFirstChar(Char::uppercase)) {
+                from("run/mods") { into("mods") }
+                from("run/config") { into("config") }
+                into(gameDir)
+            }
+
+            create(runName) {
+                client()
+                gameDirectory.set(gameDir)
+                programArgument("--username")
+                programArgument(username)
+                programArgument("--server")
+                programArgument("127.0.0.1")
+                programArgument("--port")
+                programArgument("25565")
+                systemProperty("neoforged.enabledGameTestNamespaces", "sableseas")
+                taskBefore(prepareRun)
+            }
         }
     }
 }
 
 dependencies {
     compileOnly(fileTree("run/mods") { include("*.jar") })
+    compileOnly(zipTree("run/mods/create-aeronautics-bundled-1.21.1-1.3.2.jar").matching {
+        include("META-INF/jarjar/*simulated*.jar")
+    })
+    compileOnly(zipTree("run/mods/create-1.21.1-6.0.10.jar").matching {
+        include("META-INF/jarjar/*ponder*.jar")
+        include("META-INF/jarjar/*flywheel*.jar")
+    })
 
     // JUnit 5 Testing
     testImplementation(platform("org.junit:junit-bom:5.10.2"))

@@ -13,6 +13,10 @@ import com.toin.piratesableseas.ocean.FoamSettings;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
 import com.toin.piratesableseas.ocean.OceanEnvironment;
 import com.toin.piratesableseas.ocean.WaterEnclosureDetector;
+import com.toin.piratesableseas.registry.ModBlockEntities;
+import com.toin.piratesableseas.registry.ModBlocks;
+import com.toin.piratesableseas.registry.ModCreativeTabs;
+import com.toin.piratesableseas.registry.ModItems;
 import com.toin.piratesableseas.compat.aeronautics.SableSubLevelHandler;
 import java.util.Arrays;
 import net.minecraft.server.MinecraftServer;
@@ -47,6 +51,11 @@ public class SableSeasMod {
     public static final String MOD_ID = "sableseas";
 
     public SableSeasMod(IEventBus modEventBus, ModContainer modContainer) {
+        ModBlocks.register(modEventBus);
+        ModItems.register(modEventBus);
+        ModBlockEntities.register(modEventBus);
+        ModCreativeTabs.register(modEventBus);
+
         modContainer.registerConfig(ModConfig.Type.CLIENT, SableSeasConfig.CLIENT_SPEC);
         modContainer.registerConfig(ModConfig.Type.COMMON, SableSeasConfig.COMMON_SPEC);
 
@@ -92,6 +101,12 @@ public class SableSeasMod {
 
     private void registerPayloads(final RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(MOD_ID);
+        registrar.playToClient(com.toin.piratesableseas.network.CapstanControlPayload.TYPE,
+                com.toin.piratesableseas.network.CapstanControlPayload.STREAM_CODEC,
+                com.toin.piratesableseas.network.CapstanControlPayload::handle);
+        registrar.playToServer(com.toin.piratesableseas.network.CapstanInputPayload.TYPE,
+                com.toin.piratesableseas.network.CapstanInputPayload.STREAM_CODEC,
+                com.toin.piratesableseas.network.CapstanInputPayload::handle);
         registrar.playToClient(CoastalWaveSyncPayload.TYPE, CoastalWaveSyncPayload.STREAM_CODEC, CoastalWaveSyncPayload::handle);
         registrar.playToClient(
                 OceanConfigSyncPayload.TYPE,

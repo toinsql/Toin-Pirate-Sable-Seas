@@ -6,6 +6,7 @@ import com.toin.piratesableseas.ocean.OceanCurrents;
 import com.toin.piratesableseas.ocean.OceanEnvironment;
 import com.toin.piratesableseas.ocean.ReturnCurrentMath;
 import com.toin.piratesableseas.ocean.WaveVec3;
+import com.toin.piratesableseas.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
@@ -15,7 +16,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Quaterniond;
+import org.joml.Matrix3dc;
 import org.joml.Vector3d;
 import org.joml.Vector3dc;
 import org.slf4j.Logger;
@@ -612,6 +615,9 @@ public final class SableSubLevelHandler {
                 return;
             }
 
+            // A detached anchor is a dense individual object, not a floating hull.
+            if (isDetachedAnchorHead(level, subLevel)) return;
+
             // 1. Obtain current Pose: position & orientation quaternion
             Object pose = getPose(subLevel);
             if (pose == null) return;
@@ -1046,6 +1052,24 @@ public final class SableSubLevelHandler {
         } catch (Throwable ignored) {}
     }
 
+    private static boolean isDetachedAnchorHead(ServerLevel level, Object subLevel) {
+        try {
+            Object plot = subLevel.getClass().getMethod("getPlot").invoke(subLevel);
+            Object bounds = plot.getClass().getMethod("getBoundingBox").invoke(plot);
+            if (bounds == null) return false;
+            double minX = readRawBoundCoord(bounds, "minX");
+            double minY = readRawBoundCoord(bounds, "minY");
+            double minZ = readRawBoundCoord(bounds, "minZ");
+            if (minX != readRawBoundCoord(bounds, "maxX") || minY != readRawBoundCoord(bounds, "maxY")
+                    || minZ != readRawBoundCoord(bounds, "maxZ")) return false;
+            BlockPos pos = BlockPos.containing(minX, minY, minZ);
+            return level.hasChunkAt(pos) && level.getBlockState(pos).is(ModBlocks.ANCHOR_HEAD.get());
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+
     /**
      * Spawns a single unified big splash for the entire ship falling/dropping into water from air,
      * dynamically scaling with object weight (mass/blocks), fall height (closing speed), and tallness.
@@ -1186,6 +1210,67 @@ public final class SableSubLevelHandler {
                 }
             } catch (Throwable ignored) {}
         }
+    }
+
+    /** Returns the containing ship's mass, or zero if there is no active ship. */
+    public static double getSubLevelMass(ServerLevel level, BlockPos localBlock) {
+        Object subLevel = containingSubLevel(level, localBlock);
+        if (subLevel == null || isRemoved(subLevel)) return 0.0;
+        double mass = getMass(subLevel);
+        return Double.isFinite(mass) && mass > 0.0 ? mass : 0.0;
+    }
+
+    private static Vector3d worldCenterOfMass(Level level, BlockPos localBlock, Object subLevel) {
+        Vector3d localCom = getCenterOfMass(subLevel);
+        if (localCom == null || !localCom.isFinite()) return null;
+        return transformPosition(level, new Vec3(localCom.x, localCom.y, localCom.z), localBlock, false);
+    }
+
+    /** Returns world-space velocity at a world-space point, or null without a usable ship. */
+    public static Vector3d getVelocityAtWorldPoint(ServerLevel level, BlockPos localBlock, Vector3d point) {
+        if (!initialized) init();
+        Object subLevel = containingSubLevel(level, localBlock);
+        if (subLevel == null || isRemoved(subLevel) || point == null || !point.isFinite()) return null;
+        Object handle = getRigidBodyHandle(subLevel, level);
+        Vector3d center = worldCenterOfMass(level, localBlock, subLevel);
+        if (handle == null || !isHandleValid(handle) || center == null || !center.isFinite()) return null;
+        Vector3d linear = new Vector3d();
+        Vector3d angular = new Vector3d();
+        getVelocities(handle, subLevel, linear, angular);
+        Vector3d result = angular.cross(new Vector3d(point).sub(center)).add(linear);
+        return result.isFinite() ? result : null;
+    }
+
+    /** Applies force at a world-space point, including the resulting angular impulse. */
+    public static void applyForceAtWorldPoint(ServerLevel level, BlockPos localBlock,
+            double fx, double fy, double fz, double px, double py, double pz, double dt) {
+        if (!initialized) init();
+        if (!Double.isFinite(dt) || dt <= 0.0) return;
+        Vector3d force = new Vector3d(fx, fy, fz);
+        Vector3d point = new Vector3d(px, py, pz);
+        if (!force.isFinite() || !point.isFinite()) return;
+        Object subLevel = containingSubLevel(level, localBlock);
+        if (subLevel == null || isRemoved(subLevel)) return;
+        Object handle = getRigidBodyHandle(subLevel, level);
+        double mass = getMass(subLevel);
+        Vector3d center = worldCenterOfMass(level, localBlock, subLevel);
+        Quaterniond orientation = getOrientationFromPose(getPose(subLevel));
+        if (handle == null || !isHandleValid(handle) || !Double.isFinite(mass) || mass <= 0.0
+                || center == null || !center.isFinite() || orientation == null) return;
+        try {
+            Object tracker = subLevel.getClass().getMethod("getMassTracker").invoke(subLevel);
+            Object inverse = tracker.getClass().getMethod("getInverseInertiaTensor").invoke(tracker);
+            if (!(inverse instanceof Matrix3dc inverseInertia)) return;
+            Vector3d impulse = force.mul(dt);
+            Vector3d torqueImpulse = new Vector3d(point).sub(center).cross(impulse);
+            Vector3d localTorque = orientation.transformInverse(new Vector3d(torqueImpulse));
+            Vector3d angularDelta = orientation.transform(inverseInertia.transform(localTorque));
+            Vector3d linearDelta = new Vector3d(impulse).div(mass);
+            if (!impulse.isFinite() || !torqueImpulse.isFinite() || !linearDelta.isFinite() || !angularDelta.isFinite()) return;
+            applyImpulseToPhysicsHandle(handle, impulse, torqueImpulse,
+                    linearDelta.x, linearDelta.y, linearDelta.z,
+                    angularDelta.x, angularDelta.y, angularDelta.z);
+        } catch (Throwable ignored) {}
     }
 
     private static Object getRigidBodyHandle(Object subLevel, ServerLevel level) {
@@ -1467,6 +1552,44 @@ public final class SableSubLevelHandler {
     /* =========================================================================
      * Reflection & Geometric Extraction Helpers
      * ========================================================================= */
+
+    private static Object containingSubLevel(Level level, BlockPos localBlock) {
+        try {
+            Class<?> sable = Class.forName("dev.ryanhcode.sable.Sable");
+            Object helper = sable.getField("HELPER").get(null);
+            Method method = helper.getClass().getMethod("getContaining", Level.class, net.minecraft.core.Vec3i.class);
+            return method.invoke(helper, level, localBlock);
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    private static Vector3d transformPosition(Level level, Vec3 position, BlockPos localBlock, boolean inverse) {
+        try {
+            Object subLevel = containingSubLevel(level, localBlock);
+            if (subLevel == null) return null;
+            Object pose = getPose(subLevel);
+            if (pose == null) return null;
+            Method transform = pose.getClass().getMethod(inverse ? "transformPositionInverse" : "transformPosition", Vec3.class);
+            Vec3 result = (Vec3) transform.invoke(pose, position);
+            return new Vector3d(result.x, result.y, result.z);
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    public static Vector3d localToWorld(Level level, Vec3 localPos) {
+        return transformPosition(level, localPos, BlockPos.containing(localPos), false);
+    }
+
+    public static Vector3d worldToLocal(Level level, Vec3 worldPos, BlockPos referenceLocalBlock) {
+        return transformPosition(level, worldPos, referenceLocalBlock, true);
+    }
+
+    public static Quaterniond getOrientationFor(Level level, BlockPos localBlock) {
+        Object subLevel = containingSubLevel(level, localBlock);
+        return subLevel == null ? null : getOrientationFromPose(getPose(subLevel));
+    }
 
     private static Object getPose(Object subLevel) {
         if (subLevel == null) return null;
