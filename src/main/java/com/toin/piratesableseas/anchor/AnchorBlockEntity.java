@@ -400,6 +400,36 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
                 anchor.loweringPlayer = null;
                 anchor.sync();
             }
+        } else if (anchor.state == State.GROUNDED && level instanceof ServerLevel server) {
+            Vec3 localPoint = new Vec3(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
+            Vec3 worldPoint = anchor.worldFromLocal(localPoint);
+            Vector3d shipPoint = new Vector3d(worldPoint.x, worldPoint.y, worldPoint.z);
+            Vector3d shipVelocity = SableSubLevelHandler.getVelocityAtWorldPoint(server, pos, shipPoint);
+            double mass = SableSubLevelHandler.getSubLevelMass(server, pos);
+            if (shipVelocity != null && mass > 0.0 && Double.isFinite(mass)) {
+                Vec3 headPosition = anchor.getHeadWorldPosition();
+                double[] force = AnchorTetherMath.tetherForce(
+                        headPosition.x, headPosition.y, headPosition.z,
+                        shipPoint.x, shipPoint.y, shipPoint.z,
+                        shipVelocity.x, shipVelocity.y, shipVelocity.z,
+                        anchor.ropeLength, 4.0 * mass, 1.5 * mass);
+                double distance = headPosition.distanceTo(worldPoint);
+                if (Math.abs(distance - anchor.ropeLength) <= 1.0) {
+                    double[] drag = AnchorTetherMath.horizontalDrag(shipVelocity.x, shipVelocity.z, 0.6 * mass);
+                    force[0] += drag[0];
+                    force[2] += drag[1];
+                }
+                double magnitude = Math.sqrt(force[0] * force[0] + force[1] * force[1] + force[2] * force[2]);
+                double maximum = 40.0 * mass;
+                if (magnitude > maximum && magnitude > 0.0) {
+                    double scale = maximum / magnitude;
+                    force[0] *= scale;
+                    force[1] *= scale;
+                    force[2] *= scale;
+                }
+                SableSubLevelHandler.applyForceAtWorldPoint(server, pos,
+                        force[0], force[1], force[2], shipPoint.x, shipPoint.y, shipPoint.z, 1.0 / 20.0);
+            }
         } else if (anchor.state == State.RAISING && level instanceof ServerLevel server) {
             double work = anchor.collectOperatorWork(server);
             if (work > 0.0) anchor.moveRope(strand, -CapstanMath.ropeReeledForWork(work));
