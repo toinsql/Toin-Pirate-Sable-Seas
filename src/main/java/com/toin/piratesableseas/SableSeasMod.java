@@ -101,6 +101,9 @@ public class SableSeasMod {
 
     private void registerPayloads(final RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(MOD_ID);
+        registrar.playToClient(com.toin.piratesableseas.network.CapstanAnimationPayload.TYPE,
+                com.toin.piratesableseas.network.CapstanAnimationPayload.STREAM_CODEC,
+                com.toin.piratesableseas.network.CapstanAnimationPayload::handle);
         registrar.playToClient(com.toin.piratesableseas.network.CapstanControlPayload.TYPE,
                 com.toin.piratesableseas.network.CapstanControlPayload.STREAM_CODEC,
                 com.toin.piratesableseas.network.CapstanControlPayload::handle);

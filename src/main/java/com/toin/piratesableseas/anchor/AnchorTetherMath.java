@@ -42,6 +42,11 @@ public final class AnchorTetherMath {
         return Math.max(0.0, Math.min(upperBound, next));
     }
 
+    /** Release once the rope lifts against the joint, or the strand reaches its minimum length. */
+    static boolean canLiftGroundedHead(double upwardJointImpulse, double current, double max, double reelAmount) {
+        return upwardJointImpulse > 1.0e-4 || nextRopeLength(current, max, reelAmount, false) <= 1.0;
+    }
+
     /** Pays out enough slack for the current separation and the next physics tick. */
     public static double freeFallLength(double current, double max, double distance, double outwardSpeed) {
         double required = distance + Math.max(0.0, outwardSpeed) / 20.0 + 0.35;

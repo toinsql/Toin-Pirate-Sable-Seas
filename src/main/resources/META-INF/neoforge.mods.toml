@@ -37,3 +37,10 @@ type = "required"
 versionRange = "[1.3.2,)"
 ordering = "AFTER"
 side = "BOTH"
+
+[[dependencies.sableseas]]
+modId = "playeranimator"
+type = "required"
+versionRange = "[2.0.4,)"
+ordering = "AFTER"
+side = "CLIENT"

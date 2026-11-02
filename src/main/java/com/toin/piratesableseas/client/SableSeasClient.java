@@ -32,6 +32,7 @@ public class SableSeasClient {
 
     public static void init(IEventBus modEventBus, ModContainer modContainer) {
         AnchorRenderer.registerPartials();
+        CapstanPlayerAnimation.register();
         modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
 
         modEventBus.addListener(OceanFoamRenderType::onRegisterShaders);
@@ -66,6 +67,7 @@ public class SableSeasClient {
      */
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
+        CapstanAnimation.tick(mc);
         if (mc.player == null || mc.level == null) {
             CapstanControlPayload.clientActive = false;
         } else if (CapstanControlPayload.clientActive && mc.player.tickCount % 2 == 0) {

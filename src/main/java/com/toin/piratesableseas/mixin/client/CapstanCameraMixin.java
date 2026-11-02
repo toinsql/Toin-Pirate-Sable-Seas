@@ -13,6 +13,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class CapstanCameraMixin {
     @Inject(method = "turn", at = @At("HEAD"), cancellable = true)
     private void sableseas$lockOperatorLook(double yaw, double pitch, CallbackInfo callback) {
-        if (CapstanControlPayload.clientActive && (Object) this == Minecraft.getInstance().player) callback.cancel();
+        var mc = Minecraft.getInstance();
+        if (!CapstanControlPayload.clientActive || (Object) this != mc.player) return;
+        if (CapstanControlPayload.clientApproaching || mc.options.keyUp.isDown()) {
+            callback.cancel();
+            return;
+        }
+        float body = com.toin.piratesableseas.client.CapstanAnimation.bodyYaw;
+        float offset = net.minecraft.util.Mth.wrapDegrees(mc.player.getYRot() + (float) yaw * 0.15F - body);
+        mc.player.setYRot(body + net.minecraft.util.Mth.clamp(offset, -65.0F, 65.0F));
+        mc.player.setXRot(net.minecraft.util.Mth.clamp(mc.player.getXRot() + (float) pitch * 0.15F, -45.0F, 55.0F));
+        callback.cancel();
     }
 }
