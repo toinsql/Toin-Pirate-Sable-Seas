@@ -17,12 +17,9 @@ Development-client observations in the separate creative test world:
   rotation while raising the anchor was smooth.
 - The user confirmed that the updated head and rope have the intended visual
   size in game.
-- Code inspection: lowering feeds the native Simulated strand, but the current
-  `groundHead` check uses the mount position and paid-out length rather than
-  the physical head's position. If the head rests on a deck or swings sideways,
-  the recorded grounded point can therefore differ from the actual head.
-  This remains unresolved; placing the head beyond the deck is necessary for
-  the current setup to let gravity take it down without an obstruction.
+- The earlier ground check estimated the head position from paid-out length.
+  It now checks the detached head's transformed collision bounds and velocity;
+  the revised contact detection has not been verified in-game.
 - The current native Simulated strand renders brown; it is not steel-colored.
 - The mount attachment now uses its bottom center; newly paid-out strand points
   are seeded 0.125 blocks below that point in world space. Sable reattaches the
@@ -37,8 +34,9 @@ Development-client observations in the separate creative test world:
   world blocks and transformed collision shapes of intersecting sublevels. If
   the area is occupied or the rope is already active, alignment is skipped and
   the player is told to clear the area and reconnect. The user confirmed that
-  the head and rope appeared and descended below the mount with clear space;
-  obstructed-area behavior has not yet been confirmed in this setup.
+  the head and rope appeared and descended below the mount with clear space.
+  That observation predates the new free-fall payout; its behavior and the
+  obstructed-area case have not yet been confirmed in-game.
 - The placement uses conservative transformed bounds for the exported head,
   preserves the body's orientation and velocity, and resets the inactive rope
   to two vertical points. Collision accuracy on rotating ships and the physics

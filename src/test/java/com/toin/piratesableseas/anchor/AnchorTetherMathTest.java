@@ -43,6 +43,14 @@ class AnchorTetherMathTest {
         assertEquals(7.0, AnchorTetherMath.nextRopeLength(5.0, 10.0, 2.0, true), 1e-9);
     }
 
+    @Test
+    void freeFallPaysOutAheadOfTheMovingHeadWithoutReelingIn() {
+        assertEquals(1.35, AnchorTetherMath.freeFallLength(1.0, 48.0, 1.0, 0.0), 1e-9);
+        assertEquals(5.85, AnchorTetherMath.freeFallLength(3.0, 48.0, 5.0, 10.0), 1e-9);
+        assertEquals(8.0, AnchorTetherMath.freeFallLength(8.0, 48.0, 5.0, -10.0), 1e-9);
+        assertEquals(48.0, AnchorTetherMath.freeFallLength(47.0, 48.0, 49.0, 10.0), 1e-9);
+    }
+
     private static void assertArrayEquals(double[] expected, double[] actual) {
         assertEquals(expected.length, actual.length);
         for (int i = 0; i < expected.length; i++) {

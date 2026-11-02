@@ -25,6 +25,17 @@ class CapstanMathTest {
     }
 
     @Test
+    void operatorUsesNearestPositionBehindAnAvailableHandle() {
+        boolean[] occupied = new boolean[CapstanMath.HANDLES];
+        double angle = CapstanMath.operatorAngle(2.0, 2);
+        assertEquals(2, CapstanMath.nearestFreeSlot(occupied, 2.0, angle - CapstanMath.BEHIND_HANDLE_ANGLE));
+        occupied[2] = true;
+        int next = CapstanMath.nearestFreeSlot(occupied, 2.0, angle - CapstanMath.BEHIND_HANDLE_ANGLE);
+        org.junit.jupiter.api.Assertions.assertTrue(Math.abs(CapstanMath.angleDifference(
+                CapstanMath.operatorAngle(2.0, next), angle)) <= Math.PI / 2.0 + 1e-9);
+    }
+
+    @Test
     void approachGoesAroundTheSupportForAnOppositeHandle() {
         assertEquals(0.15, CapstanMath.approachAngle(0.0, Math.PI, 1.2), 1e-9);
         assertEquals(-0.15, CapstanMath.approachAngle(0.0, -Math.PI / 2.0, 1.2), 1e-9);
@@ -44,28 +55,17 @@ class CapstanMathTest {
     }
 
     @Test
-    void onlyForwardMovementContributesWithinPerTickLimit() {
-        double single = CapstanMath.forwardWork(0.1, 0.0);
-        assertEquals(0.1, single, 1e-9);
-        assertEquals(0.0, CapstanMath.forwardWork(0.0, 0.1), 1e-9);
-        assertEquals(0.2, CapstanMath.forwardWork(0.3, 0.0), 1e-9);
-        assertEquals(0.1, CapstanMath.forwardWork(-Math.PI + 0.05, Math.PI - 0.05), 1e-9);
-    }
-
-    @Test
-    void forwardWorkIsConsistentAcrossAllFourHandleAngles() {
-        double combined = 0.0;
-        for (int slot = 0; slot < CapstanMath.HANDLES; slot++) {
-            double previous = CapstanMath.handleAngle(0.0, slot);
-            double work = CapstanMath.forwardWork(previous, previous - 0.1);
-            assertEquals(0.1, work, 1e-9);
-            combined += work;
-        }
-        assertEquals(0.4, combined, 1e-9);
-        double one = CapstanMath.ropeReeledForWork(0.1);
-        double four = CapstanMath.ropeReeledForWork(combined);
+    void coordinatedPushReelsSlowlyAndTurnsWithTheRope() {
+        double one = CapstanMath.ropeReeledForWork(CapstanMath.WORK_PER_TICK);
+        double four = CapstanMath.ropeReeledForWork(CapstanMath.WORK_PER_TICK * CapstanMath.HANDLES);
+        org.junit.jupiter.api.Assertions.assertTrue(one > 0.0 && one < 0.01);
         assertEquals(one * 4.0, four, 1e-9);
+        for (int slot = 0; slot < CapstanMath.HANDLES; slot++) {
+            assertEquals(-CapstanMath.WORK_PER_TICK,
+                    CapstanMath.angleDifference(CapstanMath.operatorAngle(10.0 - one, slot),
+                            CapstanMath.operatorAngle(10.0, slot)), 1e-9);
+        }
         assertEquals(10.0 - four, AnchorTetherMath.nextRopeLength(10.0, 48.0, four, false), 1e-9);
-        assertEquals(0.0, AnchorTetherMath.nextRopeLength(0.1, 48.0, four, false), 1e-9);
+        assertEquals(0.0, AnchorTetherMath.nextRopeLength(0.01, 48.0, four, false), 1e-9);
     }
 }

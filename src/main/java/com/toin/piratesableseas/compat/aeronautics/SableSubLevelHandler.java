@@ -6,6 +6,7 @@ import com.toin.piratesableseas.ocean.OceanCurrents;
 import com.toin.piratesableseas.ocean.OceanEnvironment;
 import com.toin.piratesableseas.ocean.ReturnCurrentMath;
 import com.toin.piratesableseas.ocean.WaveVec3;
+import com.toin.piratesableseas.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
@@ -614,6 +615,9 @@ public final class SableSubLevelHandler {
                 return;
             }
 
+            // A detached anchor is a dense individual object, not a floating hull.
+            if (isDetachedAnchorHead(level, subLevel)) return;
+
             // 1. Obtain current Pose: position & orientation quaternion
             Object pose = getPose(subLevel);
             if (pose == null) return;
@@ -1047,6 +1051,24 @@ public final class SableSubLevelHandler {
 
         } catch (Throwable ignored) {}
     }
+
+    private static boolean isDetachedAnchorHead(ServerLevel level, Object subLevel) {
+        try {
+            Object plot = subLevel.getClass().getMethod("getPlot").invoke(subLevel);
+            Object bounds = plot.getClass().getMethod("getBoundingBox").invoke(plot);
+            if (bounds == null) return false;
+            double minX = readRawBoundCoord(bounds, "minX");
+            double minY = readRawBoundCoord(bounds, "minY");
+            double minZ = readRawBoundCoord(bounds, "minZ");
+            if (minX != readRawBoundCoord(bounds, "maxX") || minY != readRawBoundCoord(bounds, "maxY")
+                    || minZ != readRawBoundCoord(bounds, "maxZ")) return false;
+            BlockPos pos = BlockPos.containing(minX, minY, minZ);
+            return level.hasChunkAt(pos) && level.getBlockState(pos).is(ModBlocks.ANCHOR_HEAD.get());
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
 
     /**
      * Spawns a single unified big splash for the entire ship falling/dropping into water from air,

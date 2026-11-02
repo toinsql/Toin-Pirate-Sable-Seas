@@ -2,11 +2,19 @@ package com.toin.piratesableseas.anchor;
 
 import com.toin.piratesableseas.registry.ModBlockEntities;
 import com.toin.piratesableseas.compat.aeronautics.SableSubLevelHandler;
+import com.toin.piratesableseas.network.CapstanControlPayload;
+import com.toin.piratesableseas.network.CapstanInputPayload;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import dev.simulated_team.simulated.content.blocks.rope.RopeStrandHolderBehavior;
 import dev.simulated_team.simulated.content.blocks.rope.RopeStrandHolderBlockEntity;
 import dev.simulated_team.simulated.content.blocks.rope.strand.server.ServerRopeStrand;
+import dev.simulated_team.simulated.content.blocks.rope.strand.server.RopeAttachment;
+import dev.simulated_team.simulated.content.blocks.rope.strand.server.RopeAttachmentPoint;
+import dev.ryanhcode.sable.Sable;
+import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
+import dev.ryanhcode.sable.companion.math.BoundingBox3d;
+import dev.ryanhcode.sable.sublevel.SubLevel;
 import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -18,16 +26,17 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.AABB;
 import org.joml.Vector3d;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHolderBlockEntity {
-    public enum State { RAISED, LOWERING, GROUNDED, RAISING }
+    public enum State { RAISED, LOWERING, GROUNDED, HANGING, RAISING }
 
     private State state = State.RAISED;
     private double ropeLength;
@@ -46,7 +55,6 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
     private static final class Operator {
         final int slot;
         boolean approaching = true;
-        double lastAngle;
         Operator(int slot) { this.slot = slot; }
     }
 
@@ -81,7 +89,7 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
     public boolean toggle(Player player) {
         boolean lowering = state == State.RAISED || state == State.RAISING;
         state = lowering ? State.LOWERING : State.RAISING;
-        operators.clear();
+        releaseOperators();
         loweringPlayer = lowering && player != null ? player.getUUID() : null;
         sync();
         return lowering;
@@ -102,7 +110,7 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
         if (strand != null) ropeLength = strand.getExtension() + Math.max(0, strand.getPoints().size() - 2);
         state = State.RAISED;
         loweringPlayer = null;
-        operators.clear();
+        releaseOperators();
         reelDelta = 0.0;
         sync();
     }
@@ -113,15 +121,16 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
         if (state == State.RAISED) {
             state = State.LOWERING;
             loweringPlayer = player.getUUID();
-            operators.clear();
+            releaseOperators();
             sync();
             return "Anchor released";
         }
         if (state != State.RAISING) {
             state = State.RAISING;
-            operators.clear();
+            releaseOperators();
         }
         if (operators.remove(player.getUUID()) != null) {
+            releaseOperator(player);
             sync();
             return "Released capstan handle";
         }
@@ -131,10 +140,33 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
         Vec3 playerLocal = localFromPlayer(player);
         double playerAngle = Math.atan2(playerLocal.z - (worldPosition.getZ() + 0.5),
                 playerLocal.x - (worldPosition.getX() + 0.5));
-        int slot = CapstanMath.nearestFreeSlot(occupied, ropeLength, playerAngle);
+        int slot = CapstanMath.nearestFreeSlot(occupied, ropeLength, playerAngle - CapstanMath.BEHIND_HANDLE_ANGLE);
         operators.put(player.getUUID(), new Operator(slot));
+        CapstanInputPayload.clear(player);
+        PacketDistributor.sendToPlayer(player, new CapstanControlPayload(true));
         sync();
-        return "Approaching capstan handle; walk around it to raise the anchor";
+        return "Approaching capstan handle; hold W to raise the anchor, Shift to release";
+    }
+
+    private void releaseOperator(ServerPlayer player) {
+        CapstanInputPayload.clear(player);
+        PacketDistributor.sendToPlayer(player, new CapstanControlPayload(false));
+    }
+
+    private void releaseOperators() {
+        if (level instanceof ServerLevel server) {
+            for (UUID id : operators.keySet()) {
+                ServerPlayer player = server.getServer().getPlayerList().getPlayer(id);
+                if (player != null) releaseOperator(player);
+            }
+        }
+        operators.clear();
+    }
+
+    @Override
+    public void invalidate() {
+        releaseOperators();
+        super.invalidate();
     }
 
     private void moveRope(ServerRopeStrand strand, double movement) {
@@ -186,6 +218,7 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
             ServerPlayer player = server.getServer().getPlayerList().getPlayer(entry.getKey());
             if (player == null || player.level() != server || !player.isAlive() || player.isSpectator() || player.isPassenger() || player.isShiftKeyDown()) {
                 iterator.remove();
+                if (player != null) releaseOperator(player);
                 continue;
             }
             Operator operator = entry.getValue();
@@ -195,15 +228,16 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
             double radius = Math.sqrt(dx * dx + dz * dz);
             if (radius > 4.5 || Math.abs(local.y - worldPosition.getY()) > 3.0) {
                 iterator.remove();
+                releaseOperator(player);
                 continue;
             }
             if (operator.approaching) {
-                double targetAngle = CapstanMath.handleAngle(ropeLength, operator.slot);
+                double targetAngle = CapstanMath.operatorAngle(ropeLength, operator.slot);
                 double currentAngle = Math.atan2(dz, dx);
                 double turn = CapstanMath.angleDifference(targetAngle, currentAngle);
-                double targetRadius = 1.1;
+                double targetRadius = CapstanMath.HANDLE_RADIUS;
                 if (radius > 0.9 && Math.abs(turn) > Math.PI / 3.0) {
-                    targetRadius = Math.max(radius, 1.1);
+                    targetRadius = Math.max(radius, CapstanMath.HANDLE_RADIUS);
                 }
                 targetAngle = CapstanMath.approachAngle(currentAngle, targetAngle, radius);
                 Vec3 targetLocal = new Vec3(worldPosition.getX() + 0.5 + Math.cos(targetAngle) * targetRadius,
@@ -216,11 +250,11 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
                 double distance = diff.length();
                 if (distance <= 0.18 && Math.abs(turn) <= Math.PI / 3.0) {
                     operator.approaching = false;
-                    operator.lastAngle = Math.atan2(dz, dx);
                 } else {
                     Vec3 step = diff.scale(Math.min(0.10, distance) / distance);
                     if (!server.noCollision(player, player.getBoundingBox().move(step))) {
                         iterator.remove();
+                        releaseOperator(player);
                         player.displayClientMessage(Component.literal("Cannot reach the capstan handle"), true);
                         continue;
                     }
@@ -231,39 +265,61 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
             }
             if (radius < 0.7 || radius > 2.1) {
                 iterator.remove();
+                releaseOperator(player);
                 continue;
             }
-            double angle = Math.atan2(dz, dx);
-            double playerWork = CapstanMath.forwardWork(operator.lastAngle, angle);
-            operator.lastAngle = angle;
-            work += playerWork;
+            double handleAngle = CapstanMath.operatorAngle(ropeLength, operator.slot);
+            Vec3 targetLocal = new Vec3(worldPosition.getX() + 0.5 + Math.cos(handleAngle) * CapstanMath.HANDLE_RADIUS,
+                    local.y, worldPosition.getZ() + 0.5 + Math.sin(handleAngle) * CapstanMath.HANDLE_RADIUS);
+            Vec3 target = worldFromLocal(targetLocal);
+            Vector3d projected = SableSubLevelHandler.worldToLocal(level, target, player.blockPosition());
+            Vec3 playerTarget = projected == null ? target : new Vec3(projected.x, projected.y, projected.z);
+            Vec3 step = playerTarget.subtract(player.position());
+            if (step.lengthSqr() > 1.0e-6) {
+                if (!server.noCollision(player, player.getBoundingBox().move(step))) {
+                    iterator.remove();
+                    releaseOperator(player);
+                    player.displayClientMessage(Component.literal("Capstan handle is obstructed"), true);
+                    continue;
+                }
+                player.connection.teleport(playerTarget.x, playerTarget.y, playerTarget.z, player.getYRot(), player.getXRot());
+            }
+            if (CapstanInputPayload.isForward(player)) work += CapstanMath.WORK_PER_TICK;
         }
         return work;
     }
 
-    private boolean groundHead() {
-        Vec3 local = Vec3.atCenterOf(worldPosition);
-        Vector3d start = SableSubLevelHandler.localToWorld(level, local);
-        if (start == null) start = new Vector3d(local.x, local.y, local.z);
-        BlockPos ground = BlockPos.containing(start.x, start.y - ropeLength - 0.5, start.z);
-        double groundTop;
-        if (ground.getY() < level.getMinBuildHeight()) {
-            groundTop = level.getMinBuildHeight();
-        } else {
-            if (!level.hasChunkAt(ground)) return false;
-            BlockState state = level.getBlockState(ground);
-            if (state.blocksMotion()) {
-                groundTop = ground.getY() + 1.0;
-            } else if ((state.getFluidState().is(FluidTags.WATER) || state.getFluidState().is(FluidTags.LAVA))
-                    && level.getBlockState(ground.below()).blocksMotion()) {
-                groundTop = ground.getY();
-            } else {
-                return false;
+    private boolean groundHead(ServerLevel server, BlockPos headPos, SubLevel headBody, Vector3d headVelocity) {
+        if (headVelocity == null || Math.abs(headVelocity.y) > 0.5) return false;
+        var shape = server.getBlockState(headPos).getCollisionShape(server, headPos);
+        if (shape.isEmpty()) return false;
+        AABB local = shape.bounds().move(headPos);
+        BoundingBox3d bounds = new BoundingBox3d(local).transform(headBody.logicalPose());
+        AABB feet = new AABB(bounds.minX + 0.01, bounds.minY - 0.08, bounds.minZ + 0.01,
+                bounds.maxX - 0.01, bounds.minY + 0.03, bounds.maxZ - 0.01);
+        if (!server.hasChunkAt(BlockPos.containing(feet.minX, feet.minY, feet.minZ))
+                || !server.hasChunkAt(BlockPos.containing(feet.maxX, feet.minY, feet.maxZ))) return false;
+        boolean touching = feet.minY < server.getMinBuildHeight()
+                || server.getBlockCollisions(null, feet).iterator().hasNext();
+        if (!touching) {
+            var container = SubLevelContainer.getContainer(server);
+            if (container != null) {
+                for (SubLevel other : container.queryIntersecting(new BoundingBox3d(feet))) {
+                    if (other == headBody || other.isRemoved()) continue;
+                    BoundingBox3d localFeet = new BoundingBox3d(feet).transformInverse(other.logicalPose());
+                    AABB localBox = new AABB(localFeet.minX, localFeet.minY, localFeet.minZ,
+                            localFeet.maxX, localFeet.maxY, localFeet.maxZ);
+                    if (server.getBlockCollisions(null, localBox).iterator().hasNext()) {
+                        touching = true;
+                        break;
+                    }
+                }
             }
         }
-        headWorldX = start.x;
-        headWorldY = groundTop;
-        headWorldZ = start.z;
+        if (!touching) return false;
+        headWorldX = (bounds.minX + bounds.maxX) * 0.5;
+        headWorldY = bounds.minY;
+        headWorldZ = (bounds.minZ + bounds.maxZ) * 0.5;
         return true;
     }
 
@@ -278,23 +334,42 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
             anchor.visualRopeLength = CapstanMath.smoothVisualLength(anchor.visualRopeLength, anchor.ropeLength);
             return;
         }
-        if (!anchor.hasRope()) return;
+        if (!anchor.hasRope()) {
+            if (!anchor.operators.isEmpty()) anchor.releaseOperators();
+            return;
+        }
         ServerRopeStrand strand = anchor.ropeHolder.getOwnedStrand();
         if (strand == null) return;
         double previousLength = anchor.ropeLength;
-        if (anchor.state == State.LOWERING) {
-            if (anchor.ropeLength < anchor.maxRopeLength) anchor.moveRope(strand, 0.25);
-            if (anchor.groundHead()) {
+        if (anchor.state == State.LOWERING && level instanceof ServerLevel server) {
+            RopeAttachment end = strand.getAttachment(RopeAttachmentPoint.END);
+            BlockPos headPos = end == null ? null : end.blockAttachment();
+            SubLevel body = headPos == null ? null : Sable.HELPER.getContaining(level, headPos);
+            if (body == null || !(level.getBlockEntity(headPos) instanceof AnchorHeadBlockEntity head)) return;
+            Vec3 localEye = head.getAttachmentPoint(headPos, head.getBlockState());
+            Vector3d eye = body.logicalPose().transformPosition(new Vector3d(localEye.x, localEye.y, localEye.z));
+            Vec3 startPos = anchor.worldFromLocal(anchor.getAttachmentPoint(pos, blockState));
+            Vector3d start = new Vector3d(startPos.x, startPos.y, startPos.z);
+            Vector3d difference = new Vector3d(eye).sub(start);
+            double distance = difference.length();
+            Vector3d headVelocity = SableSubLevelHandler.getVelocityAtWorldPoint(server, headPos, eye);
+            Vector3d mountVelocity = SableSubLevelHandler.getVelocityAtWorldPoint(server, pos, start);
+            double outwardSpeed = 0.0;
+            if (headVelocity != null && distance > 1.0e-6) {
+                Vector3d relative = new Vector3d(headVelocity);
+                if (mountVelocity != null) relative.sub(mountVelocity);
+                outwardSpeed = relative.dot(difference) / distance;
+            }
+            double wanted = AnchorTetherMath.freeFallLength(anchor.ropeLength, anchor.maxRopeLength, distance, outwardSpeed);
+            if (wanted > anchor.ropeLength) anchor.moveRope(strand, wanted - anchor.ropeLength);
+            if (anchor.groundHead(server, headPos, body, headVelocity)) {
                 anchor.state = State.GROUNDED;
                 anchor.loweringPlayer = null;
                 anchor.sync();
             }
-            if (anchor.state == State.LOWERING && anchor.ropeLength >= anchor.maxRopeLength) {
-                anchor.state = State.RAISING;
-                if (anchor.loweringPlayer != null && level instanceof ServerLevel server) {
-                    ServerPlayer player = server.getServer().getPlayerList().getPlayer(anchor.loweringPlayer);
-                    if (player != null) player.displayClientMessage(Component.literal("Anchor cannot reach the seabed"), true);
-                }
+            if (anchor.state == State.LOWERING && anchor.ropeLength >= anchor.maxRopeLength
+                    && distance >= anchor.maxRopeLength - 0.1) {
+                anchor.state = State.HANGING;
                 anchor.loweringPlayer = null;
                 anchor.sync();
             }
@@ -303,7 +378,7 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
             if (work > 0.0) anchor.moveRope(strand, -CapstanMath.ropeReeledForWork(work));
             if (anchor.ropeLength <= 1.0) {
                 anchor.state = State.RAISED;
-                anchor.operators.clear();
+                anchor.releaseOperators();
                 anchor.sync();
             }
         }

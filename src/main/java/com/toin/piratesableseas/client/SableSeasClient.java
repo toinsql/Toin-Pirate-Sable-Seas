@@ -4,6 +4,8 @@ import com.toin.piratesableseas.command.WaveCommands;
 import com.toin.piratesableseas.compat.aeronautics.SableSubLevelHandler;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
 import com.toin.piratesableseas.registry.ModBlockEntities;
+import com.toin.piratesableseas.network.CapstanControlPayload;
+import com.toin.piratesableseas.network.CapstanInputPayload;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -14,9 +16,11 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Client-only event handler for Toin Pirate Sable Seas.
@@ -36,6 +40,7 @@ public class SableSeasClient {
         NeoForge.EVENT_BUS.addListener(SableSeasClient::onComputeFogColor);
         NeoForge.EVENT_BUS.addListener(SableSeasClient::onRenderFog);
         NeoForge.EVENT_BUS.addListener(SableSeasClient::onClientTick);
+        NeoForge.EVENT_BUS.addListener(SableSeasClient::onMovementInput);
         NeoForge.EVENT_BUS.addListener(WaveCommands::onRegisterClientCommands);
     }
 
@@ -47,12 +52,24 @@ public class SableSeasClient {
         event.register(AnchorRenderer.ROTOR_MODEL);
     }
 
+    private static void onMovementInput(MovementInputUpdateEvent event) {
+        if (!CapstanControlPayload.clientActive) return;
+        event.getInput().forwardImpulse = 0.0F;
+        event.getInput().leftImpulse = 0.0F;
+        event.getInput().jumping = false;
+    }
+
 
     /**
      * Continuously synchronizes client world game time for chunk meshing and fluid displacement.
      */
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.level == null) {
+            CapstanControlPayload.clientActive = false;
+        } else if (CapstanControlPayload.clientActive && mc.player.tickCount % 2 == 0) {
+            PacketDistributor.sendToServer(new CapstanInputPayload(mc.screen == null && mc.options.keyUp.isDown()));
+        }
         if (mc.level != null) {
             GerstnerOcean.setCurrentWorldTime(mc.level.getGameTime());
             SableSubLevelHandler.onClientTick(mc.level);

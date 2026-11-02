@@ -41,4 +41,10 @@ public final class AnchorTetherMath {
         double next = current + (lowering ? speed : -speed);
         return Math.max(0.0, Math.min(upperBound, next));
     }
+
+    /** Pays out enough slack for the current separation and the next physics tick. */
+    public static double freeFallLength(double current, double max, double distance, double outwardSpeed) {
+        double required = distance + Math.max(0.0, outwardSpeed) / 20.0 + 0.35;
+        return Math.min(Math.max(0.0, max), Math.max(current, required));
+    }
 }

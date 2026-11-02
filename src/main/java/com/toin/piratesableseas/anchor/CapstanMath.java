@@ -3,11 +3,18 @@ package com.toin.piratesableseas.anchor;
 /** Small, coordinate-independent calculations for the four capstan handles. */
 final class CapstanMath {
     static final int HANDLES = 4;
+    static final double HANDLE_RADIUS = 1.30;
+    static final double BEHIND_HANDLE_ANGLE = 0.25;
+    static final double WORK_PER_TICK = 0.005;
 
     private CapstanMath() {}
 
     static double handleAngle(double ropeLength, int slot) {
         return ropeLength * Math.PI / 4.0 + slot * Math.PI / 2.0;
+    }
+
+    static double operatorAngle(double ropeLength, int slot) {
+        return handleAngle(ropeLength, slot) + BEHIND_HANDLE_ANGLE;
     }
 
     static double angleDifference(double to, double from) {
@@ -23,10 +30,6 @@ final class CapstanMath {
             if (turn < smallestTurn) { smallestTurn = turn; nearest = i; }
         }
         return nearest;
-    }
-
-    static double forwardWork(double previousAngle, double angle) {
-        return Math.min(0.2, Math.max(0.0, -angleDifference(angle, previousAngle)));
     }
 
     static double ropeReeledForWork(double angularWork) {

@@ -101,6 +101,12 @@ public class SableSeasMod {
 
     private void registerPayloads(final RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(MOD_ID);
+        registrar.playToClient(com.toin.piratesableseas.network.CapstanControlPayload.TYPE,
+                com.toin.piratesableseas.network.CapstanControlPayload.STREAM_CODEC,
+                com.toin.piratesableseas.network.CapstanControlPayload::handle);
+        registrar.playToServer(com.toin.piratesableseas.network.CapstanInputPayload.TYPE,
+                com.toin.piratesableseas.network.CapstanInputPayload.STREAM_CODEC,
+                com.toin.piratesableseas.network.CapstanInputPayload::handle);
         registrar.playToClient(CoastalWaveSyncPayload.TYPE, CoastalWaveSyncPayload.STREAM_CODEC, CoastalWaveSyncPayload::handle);
         registrar.playToClient(
                 OceanConfigSyncPayload.TYPE,
