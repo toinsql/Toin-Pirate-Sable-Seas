@@ -70,11 +70,6 @@ public class AnchorBlock extends BaseEntityBlock implements RopeHolderBlock<Anch
     }
 
     @Override
-    protected VoxelShape getOcclusionShape(BlockState state, BlockGetter level, BlockPos pos) {
-        return Shapes.empty();
-    }
-
-    @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide && player instanceof ServerPlayer serverPlayer
                 && level.getBlockEntity(pos) instanceof AnchorBlockEntity anchor) {
@@ -107,4 +102,3 @@ public class AnchorBlock extends BaseEntityBlock implements RopeHolderBlock<Anch
         IBE.onRemove(state, level, pos, next);
     }
 }
-
