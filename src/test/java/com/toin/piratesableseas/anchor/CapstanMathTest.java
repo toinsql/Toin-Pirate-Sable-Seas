@@ -58,7 +58,7 @@ class CapstanMathTest {
     void coordinatedPushReelsSlowlyAndTurnsWithTheRope() {
         double one = CapstanMath.ropeReeledForWork(CapstanMath.WORK_PER_TICK);
         double four = CapstanMath.ropeReeledForWork(CapstanMath.WORK_PER_TICK * CapstanMath.HANDLES);
-        org.junit.jupiter.api.Assertions.assertTrue(one > 0.0 && one < 0.01);
+        org.junit.jupiter.api.Assertions.assertTrue(one > 0.0 && one < 0.04);
         assertEquals(one * 4.0, four, 1e-9);
         for (int slot = 0; slot < CapstanMath.HANDLES; slot++) {
             assertEquals(-CapstanMath.WORK_PER_TICK,

@@ -282,7 +282,11 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
                     player.displayClientMessage(Component.literal("Capstan handle is obstructed"), true);
                     continue;
                 }
-                player.connection.teleport(playerTarget.x, playerTarget.y, playerTarget.z, player.getYRot(), player.getXRot());
+                Vec3 facing = worldFromLocal(targetLocal.add(Math.sin(handleAngle), 0.0, -Math.cos(handleAngle))).subtract(target);
+                float yaw = (float) Math.toDegrees(Math.atan2(-facing.x, facing.z));
+                player.connection.teleport(playerTarget.x, playerTarget.y, playerTarget.z,
+                        net.minecraft.util.Mth.rotLerp(0.25F, player.getYRot(), yaw),
+                        net.minecraft.util.Mth.lerp(0.25F, player.getXRot(), 10.0F));
             }
             if (CapstanInputPayload.isForward(player)) work += CapstanMath.WORK_PER_TICK;
         }
@@ -299,8 +303,16 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
                 bounds.maxX - 0.01, bounds.minY + 0.03, bounds.maxZ - 0.01);
         if (!server.hasChunkAt(BlockPos.containing(feet.minX, feet.minY, feet.minZ))
                 || !server.hasChunkAt(BlockPos.containing(feet.maxX, feet.minY, feet.maxZ))) return false;
-        boolean touching = feet.minY < server.getMinBuildHeight()
-                || server.getBlockCollisions(null, feet).iterator().hasNext();
+        boolean touching = feet.minY < server.getMinBuildHeight();
+        // Query world blocks explicitly: Sable's collision query can include the
+        // head's own moving collider and incorrectly report contact in midair.
+        for (BlockPos block : BlockPos.betweenClosed(BlockPos.containing(feet.minX, feet.minY, feet.minZ),
+                BlockPos.containing(feet.maxX, feet.maxY, feet.maxZ))) {
+            var groundShape = server.getBlockState(block).getCollisionShape(server, block);
+            for (AABB box : groundShape.toAabbs()) {
+                if (box.move(block).intersects(feet)) touching = true;
+            }
+        }
         if (!touching) {
             var container = SubLevelContainer.getContainer(server);
             if (container != null) {
@@ -309,7 +321,8 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
                     BoundingBox3d localFeet = new BoundingBox3d(feet).transformInverse(other.logicalPose());
                     AABB localBox = new AABB(localFeet.minX, localFeet.minY, localFeet.minZ,
                             localFeet.maxX, localFeet.maxY, localFeet.maxZ);
-                    if (server.getBlockCollisions(null, localBox).iterator().hasNext()) {
+                    if (other != Sable.HELPER.getContaining(server, worldPosition)
+                            && server.getBlockCollisions(null, localBox).iterator().hasNext()) {
                         touching = true;
                         break;
                     }

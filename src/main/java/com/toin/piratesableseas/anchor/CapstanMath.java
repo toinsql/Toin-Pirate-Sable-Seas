@@ -5,7 +5,8 @@ final class CapstanMath {
     static final int HANDLES = 4;
     static final double HANDLE_RADIUS = 1.30;
     static final double BEHIND_HANDLE_ANGLE = 0.25;
-    static final double WORK_PER_TICK = 0.005;
+    /** Angular push per tick contributed by one player holding W. */
+    static final double WORK_PER_TICK = 0.02;
 
     private CapstanMath() {}
 

@@ -12,6 +12,7 @@
     "RegistrateDevFixMixin"
   ],
   "client": [
+    "client.CapstanCameraMixin",
     "client.BoatRenderMixin",
     "client.BoatRiderRenderMixin",
     "client.CameraWaveMixin",
