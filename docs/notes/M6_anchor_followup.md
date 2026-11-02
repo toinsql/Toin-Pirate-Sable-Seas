@@ -16,10 +16,10 @@ slower reel is intended to reduce rope instability. These changes need runtime
 verification; in particular, the rope solver and moving-sublevel interaction
 have not been checked in-game after these changes.
 
-Simulated's body-to-body joint normally applies linear damping even with a
-slack strand. For anchor-owned strands, that damping is disabled while the head
-is being released and restored to Simulated's default afterward. The strand
-and its physics remain owned by Simulated; runtime behavior remains unverified.
+The user reported rotation around a fixed pivot at the head's block base.
+Anchor-owned strands now omit Simulated's auxiliary block-centre joint entirely;
+the native rope's endpoint attachments still provide the physical tether.
+This replaces the earlier damping-only adjustment and needs runtime confirmation.
 
 The anchor rope now requests steel-grey partial models during Simulated's
 existing strand renderer, and Steel Rope selection shows endpoint markers and

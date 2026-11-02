@@ -1,44 +1,28 @@
 package com.toin.piratesableseas.mixin;
 
 import com.toin.piratesableseas.anchor.AnchorBlockEntity;
-import dev.ryanhcode.sable.api.physics.constraint.ConstraintJointAxis;
-import dev.ryanhcode.sable.api.physics.constraint.PhysicsConstraintHandle;
-import dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem;
 import dev.simulated_team.simulated.content.blocks.rope.strand.server.RopeAttachment;
 import dev.simulated_team.simulated.content.blocks.rope.strand.server.RopeAttachmentPoint;
 import dev.simulated_team.simulated.content.blocks.rope.strand.server.ServerRopeStrand;
 import net.minecraft.server.level.ServerLevel;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Keeps Simulated's rope while releasing its body-to-body damping during free fall. */
+/** Keeps the native rope without a second joint at the head's block centre. */
 @Mixin(value = ServerRopeStrand.class, remap = false)
 public abstract class SteelRopeFreeFallMixin {
-    @Shadow private PhysicsConstraintHandle constraint;
     @Shadow public abstract RopeAttachment getAttachment(RopeAttachmentPoint point);
-    @Unique private PhysicsConstraintHandle sableseas$configuredConstraint;
-    @Unique private boolean sableseas$wasLowering;
+    @Shadow public abstract void removeConstraints();
 
-    @Inject(method = "prePhysicsTick", at = @At("TAIL"), require = 0)
-    private void sableseas$updateAnchorDamping(SubLevelPhysicsSystem system, ServerLevel level,
-            double timeStep, CallbackInfo callback) {
+    @Inject(method = "reattachConstraints", at = @At("HEAD"), cancellable = true)
+    private void sableseas$omitAnchorCentreJoint(ServerLevel level, CallbackInfo callback) {
         RopeAttachment start = getAttachment(RopeAttachmentPoint.START);
-        if (start == null || !(level.getBlockEntity(start.blockAttachment()) instanceof AnchorBlockEntity anchor)
-                || constraint == null || !constraint.isValid()) {
-            sableseas$configuredConstraint = null;
-            return;
+        if (start != null && level.getBlockEntity(start.blockAttachment()) instanceof AnchorBlockEntity) {
+            removeConstraints();
+            callback.cancel();
         }
-        boolean lowering = anchor.getAnchorState() == AnchorBlockEntity.State.LOWERING;
-        if (constraint == sableseas$configuredConstraint && lowering == sableseas$wasLowering) return;
-        double damping = lowering ? 0.0 : 0.25;
-        for (ConstraintJointAxis axis : ConstraintJointAxis.LINEAR) {
-            constraint.setMotor(axis, 0.0, 0.0, damping, false, 0.0);
-        }
-        sableseas$configuredConstraint = constraint;
-        sableseas$wasLowering = lowering;
     }
 }
