@@ -22,7 +22,6 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
@@ -38,7 +37,6 @@ public class AnchorHeadBlock extends BaseEntityBlock implements RopeHolderBlock<
     @Override public BlockEntityType<? extends AnchorHeadBlockEntity> getBlockEntityType() { return ModBlockEntities.ANCHOR_HEAD.get(); }
     @Override protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) { return SHAPE; }
     @Override protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) { return SHAPE; }
-    @Override protected VoxelShape getOcclusionShape(BlockState state, BlockGetter level, BlockPos pos) { return Shapes.empty(); }
 
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
@@ -59,4 +57,3 @@ public class AnchorHeadBlock extends BaseEntityBlock implements RopeHolderBlock<
         return createTickerHelper(type, ModBlockEntities.ANCHOR_HEAD.get(), (world, pos, blockState, head) -> head.tick());
     }
 }
-
