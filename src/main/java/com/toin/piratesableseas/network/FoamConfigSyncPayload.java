@@ -36,7 +36,8 @@ public record FoamConfigSyncPayload(FoamSettings settings) implements CustomPack
         double drift = buf.readableBytes() >= 8 ? buf.readDouble() : 1.0;
         double mixing = buf.readableBytes() >= 8 ? buf.readDouble() : 1.0;
         double stretch = buf.readableBytes() >= 8 ? buf.readDouble() : 1.0;
-        return new FoamSettings(density, opacity, contrast, scale, height, concentration, spacing, lifetime, strength, drift, mixing, stretch);
+        double brightness = buf.readableBytes() >= 8 ? buf.readDouble() : 1.0;
+        return new FoamSettings(density, opacity, contrast, scale, height, concentration, spacing, lifetime, strength, drift, mixing, stretch, brightness);
     }
 
     public void write(FriendlyByteBuf buf) {
@@ -52,6 +53,7 @@ public record FoamConfigSyncPayload(FoamSettings settings) implements CustomPack
         buf.writeDouble(settings.drift());
         buf.writeDouble(settings.mixing());
         buf.writeDouble(settings.stretch());
+        buf.writeDouble(settings.brightness());
     }
 
     @Override

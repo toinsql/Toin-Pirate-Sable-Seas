@@ -1,6 +1,7 @@
 package com.toin.piratesableseas.anchor;
 
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
+import dev.ryanhcode.sable.Sable;
 import com.toin.piratesableseas.registry.ModItems;
 import dev.simulated_team.simulated.content.blocks.rope.RopeStrandHolderBehavior;
 import dev.simulated_team.simulated.content.blocks.rope.strand.server.ServerRopeStrand;
@@ -26,12 +27,11 @@ public class SteelRopeHolderBehavior extends RopeStrandHolderBehavior {
             location = new Vec3(point.x, point.y, point.z);
         }
         Level level = blockEntity.getLevel();
+        if (location != null && level != null) location = Sable.HELPER.projectOutOfSubLevel(level, location);
         super.destroyRope(player, dropPos, false);
         if (!drop || level == null || level.isClientSide) return;
         ItemStack stack = new ItemStack(ModItems.STEEL_ROPE.get());
-        if (player != null) {
-            if (!player.hasInfiniteMaterials() || !player.getInventory().contains(stack)) player.getInventory().placeItemBackInInventory(stack);
-        } else if (location != null) {
+        if (location != null) {
             level.addFreshEntity(new ItemEntity(level, location.x, location.y, location.z, stack));
         }
     }

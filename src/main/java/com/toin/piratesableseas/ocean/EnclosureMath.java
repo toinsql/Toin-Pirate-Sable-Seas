@@ -140,6 +140,14 @@ public final class EnclosureMath {
         return Math.clamp(1.0f - reduction, 0.0f, 1.0f);
     }
 
+    /** Coastal breakers retain bay/strait/lake protection without the separate shallow-water override. */
+    public static float coastalAmplitude(boolean north, boolean south, boolean east, boolean west,
+                                         int distNorth, int distSouth, int distEast, int distWest,
+                                         float maxReduction) {
+        return amplitudeMultiplier(calculateReduction(north, south, east, west,
+                distNorth, distSouth, distEast, distWest, -1, maxReduction));
+    }
+
     /**
      * Quantizes a normalized factor [0.0, 1.0] into a byte [0, 255] for network synchronization.
      */

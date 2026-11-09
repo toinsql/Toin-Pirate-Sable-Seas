@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "axis=y,connected_first=false,connected_second=false": {
+      "model": "sableseas:block/cable_guide"
+    },
+    "axis=z,connected_first=false,connected_second=false": {
+      "model": "sableseas:block/cable_guide",
+      "x": 90
+    },
+    "axis=x,connected_first=false,connected_second=false": {
+      "model": "sableseas:block/cable_guide",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y,connected_first=true,connected_second=false": {
+      "model": "sableseas:block/cable_guide_connected_first"
+    },
+    "axis=z,connected_first=true,connected_second=false": {
+      "model": "sableseas:block/cable_guide_connected_first",
+      "x": 90
+    },
+    "axis=x,connected_first=true,connected_second=false": {
+      "model": "sableseas:block/cable_guide_connected_first",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y,connected_first=false,connected_second=true": {
+      "model": "sableseas:block/cable_guide_connected_second"
+    },
+    "axis=z,connected_first=false,connected_second=true": {
+      "model": "sableseas:block/cable_guide_connected_second",
+      "x": 90
+    },
+    "axis=x,connected_first=false,connected_second=true": {
+      "model": "sableseas:block/cable_guide_connected_second",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y,connected_first=true,connected_second=true": {
+      "model": "sableseas:block/cable_guide_connected_both"
+    },
+    "axis=z,connected_first=true,connected_second=true": {
+      "model": "sableseas:block/cable_guide_connected_both",
+      "x": 90
+    },
+    "axis=x,connected_first=true,connected_second=true": {
+      "model": "sableseas:block/cable_guide_connected_both",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

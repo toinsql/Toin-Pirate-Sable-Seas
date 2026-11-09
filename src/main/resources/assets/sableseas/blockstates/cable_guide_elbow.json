@@ -1,0 +1,148 @@
+{
+  "variants": {
+    "facing=north,half=top,connected_first=false,connected_second=false": {
+      "model": "sableseas:block/cable_guide_elbow",
+      "y": 0
+    },
+    "facing=north,half=bottom,connected_first=false,connected_second=false": {
+      "model": "sableseas:block/cable_guide_elbow",
+      "x": 180,
+      "y": 180
+    },
+    "facing=east,half=top,connected_first=false,connected_second=false": {
+      "model": "sableseas:block/cable_guide_elbow",
+      "y": 90
+    },
+    "facing=east,half=bottom,connected_first=false,connected_second=false": {
+      "model": "sableseas:block/cable_guide_elbow",
+      "x": 180,
+      "y": 270
+    },
+    "facing=south,half=top,connected_first=false,connected_second=false": {
+      "model": "sableseas:block/cable_guide_elbow",
+      "y": 180
+    },
+    "facing=south,half=bottom,connected_first=false,connected_second=false": {
+      "model": "sableseas:block/cable_guide_elbow",
+      "x": 180,
+      "y": 0
+    },
+    "facing=west,half=top,connected_first=false,connected_second=false": {
+      "model": "sableseas:block/cable_guide_elbow",
+      "y": 270
+    },
+    "facing=west,half=bottom,connected_first=false,connected_second=false": {
+      "model": "sableseas:block/cable_guide_elbow",
+      "x": 180,
+      "y": 90
+    },
+    "facing=north,half=top,connected_first=true,connected_second=false": {
+      "model": "sableseas:block/cable_guide_elbow_connected_first",
+      "y": 0
+    },
+    "facing=north,half=bottom,connected_first=true,connected_second=false": {
+      "model": "sableseas:block/cable_guide_elbow_connected_first",
+      "x": 180,
+      "y": 180
+    },
+    "facing=east,half=top,connected_first=true,connected_second=false": {
+      "model": "sableseas:block/cable_guide_elbow_connected_first",
+      "y": 90
+    },
+    "facing=east,half=bottom,connected_first=true,connected_second=false": {
+      "model": "sableseas:block/cable_guide_elbow_connected_first",
+      "x": 180,
+      "y": 270
+    },
+    "facing=south,half=top,connected_first=true,connected_second=false": {
+      "model": "sableseas:block/cable_guide_elbow_connected_first",
+      "y": 180
+    },
+    "facing=south,half=bottom,connected_first=true,connected_second=false": {
+      "model": "sableseas:block/cable_guide_elbow_connected_first",
+      "x": 180,
+      "y": 0
+    },
+    "facing=west,half=top,connected_first=true,connected_second=false": {
+      "model": "sableseas:block/cable_guide_elbow_connected_first",
+      "y": 270
+    },
+    "facing=west,half=bottom,connected_first=true,connected_second=false": {
+      "model": "sableseas:block/cable_guide_elbow_connected_first",
+      "x": 180,
+      "y": 90
+    },
+    "facing=north,half=top,connected_first=false,connected_second=true": {
+      "model": "sableseas:block/cable_guide_elbow_connected_second",
+      "y": 0
+    },
+    "facing=north,half=bottom,connected_first=false,connected_second=true": {
+      "model": "sableseas:block/cable_guide_elbow_connected_second",
+      "x": 180,
+      "y": 180
+    },
+    "facing=east,half=top,connected_first=false,connected_second=true": {
+      "model": "sableseas:block/cable_guide_elbow_connected_second",
+      "y": 90
+    },
+    "facing=east,half=bottom,connected_first=false,connected_second=true": {
+      "model": "sableseas:block/cable_guide_elbow_connected_second",
+      "x": 180,
+      "y": 270
+    },
+    "facing=south,half=top,connected_first=false,connected_second=true": {
+      "model": "sableseas:block/cable_guide_elbow_connected_second",
+      "y": 180
+    },
+    "facing=south,half=bottom,connected_first=false,connected_second=true": {
+      "model": "sableseas:block/cable_guide_elbow_connected_second",
+      "x": 180,
+      "y": 0
+    },
+    "facing=west,half=top,connected_first=false,connected_second=true": {
+      "model": "sableseas:block/cable_guide_elbow_connected_second",
+      "y": 270
+    },
+    "facing=west,half=bottom,connected_first=false,connected_second=true": {
+      "model": "sableseas:block/cable_guide_elbow_connected_second",
+      "x": 180,
+      "y": 90
+    },
+    "facing=north,half=top,connected_first=true,connected_second=true": {
+      "model": "sableseas:block/cable_guide_elbow_connected_both",
+      "y": 0
+    },
+    "facing=north,half=bottom,connected_first=true,connected_second=true": {
+      "model": "sableseas:block/cable_guide_elbow_connected_both",
+      "x": 180,
+      "y": 180
+    },
+    "facing=east,half=top,connected_first=true,connected_second=true": {
+      "model": "sableseas:block/cable_guide_elbow_connected_both",
+      "y": 90
+    },
+    "facing=east,half=bottom,connected_first=true,connected_second=true": {
+      "model": "sableseas:block/cable_guide_elbow_connected_both",
+      "x": 180,
+      "y": 270
+    },
+    "facing=south,half=top,connected_first=true,connected_second=true": {
+      "model": "sableseas:block/cable_guide_elbow_connected_both",
+      "y": 180
+    },
+    "facing=south,half=bottom,connected_first=true,connected_second=true": {
+      "model": "sableseas:block/cable_guide_elbow_connected_both",
+      "x": 180,
+      "y": 0
+    },
+    "facing=west,half=top,connected_first=true,connected_second=true": {
+      "model": "sableseas:block/cable_guide_elbow_connected_both",
+      "y": 270
+    },
+    "facing=west,half=bottom,connected_first=true,connected_second=true": {
+      "model": "sableseas:block/cable_guide_elbow_connected_both",
+      "x": 180,
+      "y": 90
+    }
+  }
+}

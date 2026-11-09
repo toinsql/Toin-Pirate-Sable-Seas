@@ -15,7 +15,7 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AnchorBlockEntity>> ANCHOR =
             BLOCK_ENTITIES.register("anchor", () -> BlockEntityType.Builder.of(AnchorBlockEntity::new, ModBlocks.ANCHOR.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AnchorHeadBlockEntity>> ANCHOR_HEAD =
-            BLOCK_ENTITIES.register("anchor_head", () -> BlockEntityType.Builder.of(AnchorHeadBlockEntity::new, ModBlocks.ANCHOR_HEAD.get()).build(null));
+            BLOCK_ENTITIES.register("anchor_head", () -> BlockEntityType.Builder.of(AnchorHeadBlockEntity::new, ModBlocks.ANCHOR_HEAD.get(), ModBlocks.ANCHOR_HEAD_SMALL.get(), ModBlocks.ANCHOR_HEAD_LARGE.get()).build(null));
 
     private ModBlockEntities() {}
 

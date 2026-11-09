@@ -53,6 +53,7 @@ public class SableSeasMod {
     public SableSeasMod(IEventBus modEventBus, ModContainer modContainer) {
         ModBlocks.register(modEventBus);
         ModItems.register(modEventBus);
+        com.toin.piratesableseas.registry.ModSounds.register(modEventBus);
         ModBlockEntities.register(modEventBus);
         ModCreativeTabs.register(modEventBus);
 
@@ -101,6 +102,12 @@ public class SableSeasMod {
 
     private void registerPayloads(final RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(MOD_ID);
+        registrar.playToClient(com.toin.piratesableseas.network.AnchorImpactPayload.TYPE,
+                com.toin.piratesableseas.network.AnchorImpactPayload.STREAM_CODEC,
+                com.toin.piratesableseas.network.AnchorImpactPayload::handle);
+        registrar.playToClient(com.toin.piratesableseas.network.CapstanAnimationPayload.TYPE,
+                com.toin.piratesableseas.network.CapstanAnimationPayload.STREAM_CODEC,
+                com.toin.piratesableseas.network.CapstanAnimationPayload::handle);
         registrar.playToClient(com.toin.piratesableseas.network.CapstanControlPayload.TYPE,
                 com.toin.piratesableseas.network.CapstanControlPayload.STREAM_CODEC,
                 com.toin.piratesableseas.network.CapstanControlPayload::handle);

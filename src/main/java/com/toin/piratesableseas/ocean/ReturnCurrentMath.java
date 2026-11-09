@@ -4,7 +4,7 @@ import net.minecraft.world.level.Level;
 
 /** Low-shore return current. The M17 transition extends to 30 blocks by explicit choice. */
 public final class ReturnCurrentMath {
-    public static final double MAX_SPEED = 0.006;
+    public static final double MAX_SPEED = 0.018;
     private static final ThreadLocal<double[]> SAMPLE =
             ThreadLocal.withInitial(() -> new double[CoastalWaveMath.SAMPLE_SIZE]);
 
@@ -19,7 +19,7 @@ public final class ReturnCurrentMath {
     public static double speed(double distance, int type, double confidence, double highWall) {
         if (type != CoastalWaveMath.LOW_SHORE || !Double.isFinite(distance) || distance < 0.0) return 0.0;
         return MAX_SPEED * (1.0 - CoastalWaveMath.smooth(20.0, 25.0, distance))
-                * Math.clamp(confidence, 0.0, 1.0) * (1.0 - CoastalWaveMath.smooth(0.0, 0.5, highWall));
+                * Math.sqrt(Math.clamp(confidence, 0.0, 1.0)) * (1.0 - CoastalWaveMath.smooth(0.0, 0.5, highWall));
     }
 
     public static double speed(double[] coastal) {

@@ -115,6 +115,10 @@ public class OceanRenderer {
     private static final FoamField FOAM_FIELD = new FoamField();
     private static final float[] colorBuffer = new float[4];
     private static final double[] coastalSample = new double[CoastalWaveMath.SAMPLE_SIZE];
+    private static final ShoreFoamStabilizer SHORE_FOAM_STABILIZER = new ShoreFoamStabilizer();
+    private static final ShoreFoamStabilizer MID_SHORE_FOAM_STABILIZER = new ShoreFoamStabilizer();
+    private static final ShoreFoamStabilizer FAR_SHORE_FOAM_STABILIZER = new ShoreFoamStabilizer();
+    private static ClientLevel shoreFoamLevel;
     private static final double[] restCoordinates = new double[2];
     private static long lastGameTime = -1;
     private static float lastPartialTick = 0.0f;
@@ -201,6 +205,12 @@ public class OceanRenderer {
         ClientLevel level = mc.level;
         if (level == null) {
             return;
+        }
+        if (shoreFoamLevel != level) {
+            SHORE_FOAM_STABILIZER.clear();
+            MID_SHORE_FOAM_STABILIZER.clear();
+            FAR_SHORE_FOAM_STABILIZER.clear();
+            shoreFoamLevel = level;
         }
 
         Camera camera = event.getCamera();
@@ -403,6 +413,7 @@ public class OceanRenderer {
                     isWaterCol2[idx] = water;
 
                     if (!water) {
+                        FAR_SHORE_FOAM_STABILIZER.forget((int) wx >> 4, (int) wz >> 4);
                         vertY2[idx] = (float) baseWaterLevel;
                         factorVal2[idx] = 0.0f;
                         foamVal2[idx] = 0.0f;
@@ -420,7 +431,12 @@ public class OceanRenderer {
 
                     float factor = OceanEnvironment.getWaveFactor(level, wx, wz);
                     GerstnerOcean.sampleCoastalSurface(level, wx, wz, gameTime, partialTick, coastalSample);
-                    factorVal2[idx] = Math.max(factor, (float) coastalSample[4]);
+                    float shoreFoam = (int) coastalSample[13] == CoastalWaveMath.LOW_SHORE
+                            ? ShoreFoamMath.sample(wx, wz, coastalSample[10], coastalSample[11], coastalSample[12],
+                                    coastalSample[5], coastalSample[6], gameTime + partialTick, cfg.speedScale(), heightMultiplier)
+                            : 0.0f;
+                    shoreFoam = FAR_SHORE_FOAM_STABILIZER.sample((int) wx >> 4, (int) wz >> 4, gameTime + (double) partialTick, shoreFoam);
+                    factorVal2[idx] = Math.max(Math.max(factor, (float) coastalSample[4]), shoreFoam);
 
                     if (factorVal2[idx] <= 0.0f) {
                         vertY2[idx] = (float) baseWaterLevel;
@@ -445,7 +461,7 @@ public class OceanRenderer {
 
                     float rawWaveY = GerstnerOcean.getWaveHeightFast(wx, wz, gameTime, partialTick, farOctaves);
                     vertY2[idx] = GerstnerOcean.toVisualSurfaceHeight(rawWaveY, factor * fogFade, coastalSample[0]) + 0.015f;
-                    foamVal2[idx] = GerstnerOcean.getCrestFoam(wx, wz, timeSec, totalOctaves) * factor;
+                    foamVal2[idx] = Math.max(GerstnerOcean.getCrestFoam(wx, wz, timeSec, totalOctaves) * factor, shoreFoam);
 
                     if (!stormActive) {
                         stormFoam2[idx] = 0.0f;
@@ -480,6 +496,7 @@ public class OceanRenderer {
                     isWaterCol1[idx] = water;
 
                     if (!water) {
+                        MID_SHORE_FOAM_STABILIZER.forget((int) wx >> 2, (int) wz >> 2);
                         vertY1[idx] = (float) baseWaterLevel;
                         factorVal1[idx] = 0.0f;
                         foamVal1[idx] = 0.0f;
@@ -497,7 +514,12 @@ public class OceanRenderer {
 
                     float factor = OceanEnvironment.getWaveFactor(level, wx, wz);
                     GerstnerOcean.sampleCoastalSurface(level, wx, wz, gameTime, partialTick, coastalSample);
-                    factorVal1[idx] = Math.max(factor, (float) coastalSample[4]);
+                    float shoreFoam = (int) coastalSample[13] == CoastalWaveMath.LOW_SHORE
+                            ? ShoreFoamMath.sample(wx, wz, coastalSample[10], coastalSample[11], coastalSample[12],
+                                    coastalSample[5], coastalSample[6], gameTime + partialTick, cfg.speedScale(), heightMultiplier)
+                            : 0.0f;
+                    shoreFoam = MID_SHORE_FOAM_STABILIZER.sample((int) wx >> 2, (int) wz >> 2, gameTime + (double) partialTick, shoreFoam);
+                    factorVal1[idx] = Math.max(Math.max(factor, (float) coastalSample[4]), shoreFoam);
 
                     if (factorVal1[idx] <= 0.0f) {
                         vertY1[idx] = (float) baseWaterLevel;
@@ -513,7 +535,7 @@ public class OceanRenderer {
 
                     float crestFoam1 = GerstnerOcean.getCrestFoam(wx, wz, timeSec, totalOctaves);
                     float fieldFoam1 = FOAM_FIELD.getFoam(wx, wz);
-                    foamVal1[idx] = Math.max(crestFoam1, fieldFoam1) * factor;
+                    foamVal1[idx] = Math.max(Math.max(crestFoam1, fieldFoam1) * factor, shoreFoam);
 
                     // Morph Ring 1 vertices in outer transition band directly to connect to Ring 2 faces
                     if (r2 > radius1) {
@@ -712,6 +734,7 @@ public class OceanRenderer {
                 float vb = (vColor & 0xFF) / 255.0f;
 
                 if (!water) {
+                    SHORE_FOAM_STABILIZER.forget((int) wx, (int) wz);
                     vertY0[idx] = (float) baseWaterLevel;
                     foamVal0[idx] = 0.0f;
                     stormFoam0[idx] = 0.0f;
@@ -736,6 +759,7 @@ public class OceanRenderer {
                         ? ShoreFoamMath.sample(wx, wz, coastalSample[10], coastalSample[11], coastalSample[12],
                                 coastalSample[5], coastalSample[6], gameTime + partialTick, cfg.speedScale(), heightMultiplier)
                         : 0.0f;
+                shoreFoam = SHORE_FOAM_STABILIZER.sample((int) wx, (int) wz, gameTime + (double) partialTick, shoreFoam);
                 factorVal0[idx] = Math.max(Math.max(factor, (float) coastalSample[4]), shoreFoam);
 
                 if (factorVal0[idx] <= 0.0f) {
@@ -1417,7 +1441,9 @@ public class OceanRenderer {
         }
 
         // Textured foam overlay
-        if (!isCameraUnderwater && foamConsumer != null && (f00 > 0.01f || f01 > 0.01f || f11 > 0.01f || f10 > 0.01f)) {
+        if (!isCameraUnderwater && foamConsumer != null && isWaterCol1[idx00] && isWaterCol1[idx01]
+                && isWaterCol1[idx11] && isWaterCol1[idx10]
+                && (f00 > 0.01f || f01 > 0.01f || f11 > 0.01f || f10 > 0.01f)) {
             double cx = (x0 + x1) * 0.5;
             double cz = (z0 + z1) * 0.5;
             double distToCam = Math.hypot(cx - camX, cz - camZ);
@@ -1634,7 +1660,9 @@ public class OceanRenderer {
         }
 
         // Textured foam overlay
-        if (!isCameraUnderwater && foamConsumer != null && (f00 > 0.01f || f01 > 0.01f || f11 > 0.01f || f10 > 0.01f)) {
+        if (!isCameraUnderwater && foamConsumer != null && isWaterCol2[idx00] && isWaterCol2[idx01]
+                && isWaterCol2[idx11] && isWaterCol2[idx10]
+                && (f00 > 0.01f || f01 > 0.01f || f11 > 0.01f || f10 > 0.01f)) {
             double cx = (x0 + x1) * 0.5;
             double cz = (z0 + z1) * 0.5;
             double distToCam = Math.hypot(cx - camX, cz - camZ);
@@ -2059,12 +2087,12 @@ public class OceanRenderer {
 
             // Composite froth factor
             float frothPattern = (float) (0.25 + 0.75 * (bubbleFroth * 0.75 + macroClump * 0.25));
-            float finalFoam = Mth.clamp(smoothFoam * frothPattern, 0.0f, 1.0f);
+            float finalFoam = Mth.clamp(smoothFoam * frothPattern * (float) (fs.opacity() / 0.75), 0.0f, 1.0f);
 
             // Aerated bubble white with sparkling highlight on thick froth
-            float foamR = Mth.lerp(finalFoam, 0.94f, 1.0f);
-            float foamG = Mth.lerp(finalFoam, 0.97f, 1.0f);
-            float foamB = 1.0f;
+            float foamR = Mth.clamp(Mth.lerp(finalFoam, 0.94f, 1.0f) * (float) fs.brightness(), 0.0f, 1.0f);
+            float foamG = Mth.clamp(Mth.lerp(finalFoam, 0.97f, 1.0f) * (float) fs.brightness(), 0.0f, 1.0f);
+            float foamB = Mth.clamp((float) fs.brightness(), 0.0f, 1.0f);
 
             out[0] = Mth.lerp(finalFoam * 0.88f, baseR, foamR);
             out[1] = Mth.lerp(finalFoam * 0.88f, baseG, foamG);

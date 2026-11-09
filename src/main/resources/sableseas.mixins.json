@@ -9,10 +9,12 @@
     "EntityWaveMixin",
     "PlayerWaveMixin",
     "SteelRopeFreeFallMixin",
+    "SteelRopeCutParticlesMixin",
     "RegistrateDevFixMixin"
   ],
   "client": [
     "client.CapstanCameraMixin",
+    "client.CapstanBodyRenderMixin",
     "client.BoatRenderMixin",
     "client.BoatRiderRenderMixin",
     "client.CameraWaveMixin",

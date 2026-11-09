@@ -32,6 +32,7 @@ public class SableSeasClient {
 
     public static void init(IEventBus modEventBus, ModContainer modContainer) {
         AnchorRenderer.registerPartials();
+        CapstanPlayerAnimation.register();
         modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
 
         modEventBus.addListener(OceanFoamRenderType::onRegisterShaders);
@@ -39,6 +40,7 @@ public class SableSeasClient {
         modEventBus.addListener(SableSeasClient::registerAnchorModel);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, OceanRenderer::onRenderLevelStage);
         NeoForge.EVENT_BUS.addListener(SableSeasClient::onComputeFogColor);
+        NeoForge.EVENT_BUS.addListener(SableSeasClient::onAnchorImpactCamera);
         NeoForge.EVENT_BUS.addListener(SableSeasClient::onRenderFog);
         NeoForge.EVENT_BUS.addListener(SableSeasClient::onClientTick);
         NeoForge.EVENT_BUS.addListener(SableSeasClient::onMovementInput);
@@ -47,10 +49,24 @@ public class SableSeasClient {
 
     private static void registerAnchorRenderer(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(ModBlockEntities.ANCHOR.get(), AnchorRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.ANCHOR_HEAD.get(), AnchorHeadRenderer::new);
     }
 
     private static void registerAnchorModel(ModelEvent.RegisterAdditional event) {
         event.register(AnchorRenderer.ROTOR_MODEL);
+        event.register(AnchorHeadRenderer.LARGE_MODEL);
+    }
+
+    private static void onAnchorImpactCamera(ViewportEvent.ComputeCameraAngles event) {
+        long started = com.toin.piratesableseas.network.AnchorImpactPayload.clientStartNanos;
+        int ticks = com.toin.piratesableseas.network.AnchorImpactPayload.clientDurationTicks;
+        if (started == 0 || ticks <= 0) return;
+        double elapsed = (System.nanoTime() - started) / 1_000_000_000.0;
+        double duration = ticks / 20.0;
+        if (elapsed < 0 || elapsed >= duration) return;
+        double strength = com.toin.piratesableseas.network.AnchorImpactPayload.clientAmplitude * (1.0 - elapsed / duration);
+        event.setPitch(event.getPitch() + (float) (strength * Math.sin(elapsed * 30.0)));
+        event.setRoll(event.getRoll() + (float) (strength * 0.55 * Math.sin(elapsed * 23.0)));
     }
 
     private static void onMovementInput(MovementInputUpdateEvent event) {
@@ -66,6 +82,7 @@ public class SableSeasClient {
      */
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
+        CapstanAnimation.tick(mc);
         if (mc.player == null || mc.level == null) {
             CapstanControlPayload.clientActive = false;
         } else if (CapstanControlPayload.clientActive && mc.player.tickCount % 2 == 0) {

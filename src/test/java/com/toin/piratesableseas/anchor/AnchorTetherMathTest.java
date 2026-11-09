@@ -52,6 +52,14 @@ class AnchorTetherMathTest {
     }
 
     @Test
+    void reelingKeepsHeadFixedUntilUpwardPullOrMinimumRopeLength() {
+        assertTrue(!AnchorTetherMath.canLiftGroundedHead(-24.5, 10.0, 48.0, 0.025));
+        assertTrue(!AnchorTetherMath.canLiftGroundedHead(0.0, 10.0, 48.0, 0.025));
+        assertTrue(AnchorTetherMath.canLiftGroundedHead(1.38, 10.0, 48.0, 0.025));
+        assertTrue(AnchorTetherMath.canLiftGroundedHead(-1.0, 1.01, 48.0, 0.025));
+    }
+
+    @Test
     void freeFallPayoutAnticipatesGravityUntilTheRopeLimit() {
         double distance = 1.0;
         double speed = 0.0;
@@ -74,4 +82,3 @@ class AnchorTetherMathTest {
         }
     }
 }
-

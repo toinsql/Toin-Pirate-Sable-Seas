@@ -12,6 +12,15 @@ import static org.junit.jupiter.api.Assertions.*;
 public class EnclosureMathTest {
 
     @Test
+    void coastalBreakersKeepGeometricEnclosureWithoutShallowWaterOverride() {
+        assertEquals(0.9f, EnclosureMath.coastalAmplitude(true, false, false, false, 50, -1, -1, -1, 0.95f), 1e-6f);
+        assertEquals(0.05f, EnclosureMath.coastalAmplitude(true, true, true, true, 80, 80, 80, 80, 0.95f), 1e-6f);
+        assertEquals(0.30f, EnclosureMath.coastalAmplitude(true, true, false, false, 200, 250, -1, -1, 0.95f), 1e-6f);
+        assertEquals(0.05f, EnclosureMath.amplitudeMultiplier(EnclosureMath.calculateReduction(
+                true, false, false, false, 50, -1, -1, -1, 5, 0.95f)), 1e-6f);
+    }
+
+    @Test
     @DisplayName("Direction combinations: 0 directions returns 0.0f; 1 returns 0.10f; N+E returns 0.20f; N+S returns 0.70f; E+W returns 0.70f; 3 directions returns 0.75f; 4 directions returns 0.95f")
     public void testDirectionCombinations() {
         // 0 directions: open ocean

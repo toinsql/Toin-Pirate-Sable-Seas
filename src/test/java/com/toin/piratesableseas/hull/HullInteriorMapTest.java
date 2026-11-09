@@ -1,0 +1,93 @@
+package com.toin.piratesableseas.hull;
+
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class HullInteriorMapTest {
+    private static final int OX = -3, OY = 4, OZ = -2;
+
+    private static boolean[][][] grid() {
+        return new boolean[15][5][9];
+    }
+
+    private static void hull(boolean[][][] blocks, int startX, boolean floor) {
+        for (int x = startX; x < startX + 9; x++) {
+            for (int z = 2; z < 7; z++) {
+                if (floor) blocks[x][0][z] = true;
+                for (int y = 1; y < 4; y++) {
+                    if (x == startX || x == startX + 8 || z == 2 || z == 6) blocks[x][y][z] = true;
+                }
+            }
+        }
+    }
+
+    private static HullInteriorMap map(boolean[][][] blocks, int length, int hits, long version) {
+        return HullInteriorMap.compute((x, y, z) -> blocks[x - OX][y - OY][z - OZ],
+                OX, OY, OZ, OX + 14, OY + 4, OZ + 8, length, hits, version);
+    }
+
+    @Test void openRoofHullHasInteriorAndOutsideIsExcluded() {
+        boolean[][][] blocks = grid();
+        hull(blocks, 3, true);
+        HullInteriorMap map = map(blocks, 32, 6, 123L);
+        assertEquals(63, map.interiorCount());
+        for (int x = 4; x <= 10; x++) for (int y = 1; y <= 3; y++) for (int z = 3; z <= 5; z++) {
+            assertTrue(map.isInterior(OX + x, OY + y, OZ + z));
+        }
+        assertFalse(map.isInterior(OX + 2, OY + 1, OZ + 4));
+        assertFalse(map.isInterior(OX + 4, OY, OZ + 3));
+        assertFalse(map.isInterior(OX + 4, OY + 4, OZ + 3));
+        assertFalse(map.isInterior(OX - 1, OY + 1, OZ + 3));
+        assertFalse(map.isInterior(OX + 15, OY + 1, OZ + 3));
+        assertEquals(OX, map.minX());
+        assertEquals(OY, map.minY());
+        assertEquals(OZ, map.minZ());
+        assertEquals(OX + 14, map.maxX());
+        assertEquals(OY + 4, map.maxY());
+        assertEquals(OZ + 8, map.maxZ());
+        assertEquals(123L, map.version());
+    }
+
+    @Test void singleWallHoleStillAllowsInterior() {
+        boolean[][][] blocks = grid();
+        hull(blocks, 3, true);
+        blocks[7][2][2] = false;
+        HullInteriorMap map = map(blocks, 32, 6, 0);
+        for (int x = 4; x <= 10; x++) for (int y = 1; y <= 3; y++) for (int z = 3; z <= 5; z++) {
+            assertTrue(map.isInterior(OX + x, OY + y, OZ + z));
+        }
+    }
+
+    @Test void hullWithoutFloorHasNoInterior() {
+        boolean[][][] blocks = grid();
+        hull(blocks, 3, false);
+        assertEquals(0, map(blocks, 32, 6, 0).interiorCount());
+    }
+
+    @Test void flatPlankHasNoInterior() {
+        boolean[][][] blocks = grid();
+        for (int x = 3; x < 12; x++) for (int z = 2; z < 7; z++) blocks[x][0][z] = true;
+        assertEquals(0, map(blocks, 32, 6, 0).interiorCount());
+    }
+
+    @Test void separatedRoomsAreBothInterior() {
+        boolean[][][] blocks = grid();
+        hull(blocks, 3, true);
+        for (int y = 1; y < 4; y++) for (int z = 2; z < 7; z++) blocks[7][y][z] = true;
+        HullInteriorMap map = map(blocks, 32, 6, 0);
+        assertEquals(54, map.interiorCount());
+        assertTrue(map.isInterior(OX + 5, OY + 2, OZ + 4));
+        assertTrue(map.isInterior(OX + 9, OY + 2, OZ + 4));
+    }
+
+    @Test void raysRespectLengthAndBoxAndRequireSolidBelow() {
+        boolean[][][] blocks = grid();
+        hull(blocks, 3, true);
+        assertFalse(map(blocks, 1, 6, 0).isInterior(OX + 7, OY + 2, OZ + 4));
+        assertFalse(map(blocks, 32, 8, 0).isInterior(OX + 7, OY + 4, OZ + 4));
+        HullInteriorMap noVersion = HullInteriorMap.compute((x, y, z) -> false, 0, 0, 0, 0, 0, 0, 32, 6);
+        assertEquals(0L, noVersion.version);
+        assertEquals(0, noVersion.interiorCount());
+    }
+}

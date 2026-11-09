@@ -1,7 +1,9 @@
 {
   "itemGroup.sableseas": "Sable Seas",
-  "block.sableseas.anchor": "Anchor",
+  "block.sableseas.anchor": "Capstan",
   "block.sableseas.anchor_head": "Anchor Head",
+  "block.sableseas.anchor_head_small": "Small Anchor",
+  "block.sableseas.anchor_head_large": "Large Anchor",
   "item.sableseas.steel_rope": "Steel Rope",
   "sableseas.configuration.title": "Sable Seas Configuration",
   "sableseas.configuration.section.sableseas.client.toml": "Client Graphics Configuration",
@@ -31,5 +33,7 @@
   "sableseas.configuration.farOctaves.tooltip": "Number of wave octaves evaluated for distant LOD mesh vertices. Used when preset is CUSTOM.",
 
   "sableseas.configuration.texturedFoam": "Textured Foam",
-  "sableseas.configuration.texturedFoam.tooltip": "Enables textured foam overlays on breaking wave crests."
+  "sableseas.configuration.texturedFoam.tooltip": "Enables textured foam overlays on breaking wave crests.",
+  "block.sableseas.cable_guide": "Straight Cable Guide",
+  "block.sableseas.cable_guide_elbow": "Elbow Cable Guide"
 }

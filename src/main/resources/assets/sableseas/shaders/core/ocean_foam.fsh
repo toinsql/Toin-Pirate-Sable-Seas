@@ -21,6 +21,7 @@ uniform float FogStart;
 uniform float FogEnd;
 uniform vec4 FogColor;
 uniform float FoamTime;
+uniform float FoamBrightness;
 // x = foam density, y = foam opacity, z = texture contrast, w = texture scale
 uniform vec4 FoamParams;
 // x = windDirX, y = windDirZ, z = windSpeed
@@ -166,7 +167,7 @@ void main() {
         discard;
     }
 
-    vec3 foamColor = vec3(0.96, 0.98, 1.0) * vertexColor.rgb * ColorModulator.rgb;
+    vec3 foamColor = clamp(vec3(0.96, 0.98, 1.0) * vertexColor.rgb * ColorModulator.rgb * FoamBrightness, 0.0, 1.0);
 
     // Linear fog
     float fogFactor = (vertexDistance <= FogStart) ? 0.0 : clamp((vertexDistance - FogStart) / max(FogEnd - FogStart, 0.0001), 0.0, 1.0);
