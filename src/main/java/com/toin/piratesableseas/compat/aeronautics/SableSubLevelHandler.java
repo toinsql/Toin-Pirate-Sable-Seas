@@ -1,6 +1,7 @@
 package com.toin.piratesableseas.compat.aeronautics;
 
 import com.mojang.logging.LogUtils;
+import com.toin.piratesableseas.hull.HullInteriorManager;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
 import com.toin.piratesableseas.ocean.OceanCurrents;
 import com.toin.piratesableseas.ocean.OceanEnvironment;
@@ -275,6 +276,7 @@ public final class SableSubLevelHandler {
      * Server level tick driver. Evaluates and applies hydrodynamics to all active sublevels.
      */
     public static void onServerLevelTick(ServerLevel level) {
+        if (level != null && level.getGameTime() % 200 == 0) HullInteriorManager.cleanup(level);
         if (!initialized) {
             init();
         }
@@ -339,6 +341,7 @@ public final class SableSubLevelHandler {
      * Client level tick driver. Keeps ship wakes, foam, and water deformation smoothly synchronized on the client.
      */
     public static void onClientTick(net.minecraft.client.multiplayer.ClientLevel level) {
+        if (level != null && level.getGameTime() % 200 == 0) HullInteriorManager.cleanup(level);
         if (!initialized) {
             init();
         }
@@ -1321,7 +1324,7 @@ public final class SableSubLevelHandler {
         return true;
     }
 
-    private static boolean isRemoved(Object subLevel) {
+    public static boolean isRemoved(Object subLevel) {
         if (subLevel == null) return true;
         try {
             Method m = subLevel.getClass().getMethod("isRemoved");
