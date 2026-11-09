@@ -2,6 +2,7 @@ package com.toin.piratesableseas.compat.aeronautics;
 
 import com.mojang.logging.LogUtils;
 import com.toin.piratesableseas.hull.HullInteriorManager;
+import com.toin.piratesableseas.hull.HullInteriorQuery;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
 import com.toin.piratesableseas.ocean.OceanCurrents;
 import com.toin.piratesableseas.ocean.OceanEnvironment;
@@ -280,6 +281,7 @@ public final class SableSubLevelHandler {
         if (!initialized) {
             init();
         }
+        if (level != null && sableAvailable) refreshInteriorQuery(level, serverContainerMethod);
         if (!sableAvailable || level == null || level.dimension() != Level.OVERWORLD) return;
 
         // Periodic cache eviction for removed sublevels
@@ -345,6 +347,7 @@ public final class SableSubLevelHandler {
         if (!initialized) {
             init();
         }
+        if (level != null && sableAvailable) refreshInteriorQuery(level, clientContainerMethod);
         if (!sableAvailable || level == null || level.dimension() != Level.OVERWORLD) return;
         if (clientContainerMethod == null) return;
 
@@ -1591,6 +1594,46 @@ public final class SableSubLevelHandler {
     public static Quaterniond getOrientationFor(Level level, BlockPos localBlock) {
         Object subLevel = containingSubLevel(level, localBlock);
         return subLevel == null ? null : getOrientationFromPose(getPose(subLevel));
+    }
+
+    /** Converts a world point into this sublevel's plot coordinates, including its pose pivot. */
+    public static Vector3d worldToLocal(Object subLevel, double x, double y, double z) {
+        try {
+            Object pose = getPose(subLevel);
+            if (pose == null) return null;
+            Vec3 result = (Vec3) pose.getClass().getMethod("transformPositionInverse", Vec3.class)
+                    .invoke(pose, new Vec3(x, y, z));
+            return new Vector3d(result.x, result.y, result.z);
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    /** Copies the pose's transformed plot origin and orientation into the supplied array. */
+    public static boolean getInteriorTransform(Object subLevel, double[] out) {
+        try {
+            Object pose = getPose(subLevel);
+            if (pose == null) return false;
+            Vec3 origin = (Vec3) pose.getClass().getMethod("transformPosition", Vec3.class).invoke(pose, Vec3.ZERO);
+            Quaterniond q = getOrientationFromPose(pose);
+            Object scale = pose.getClass().getMethod("scale").invoke(pose);
+            if (origin == null || q == null || !(scale instanceof Vector3dc s)) return false;
+            out[0] = origin.x; out[1] = origin.y; out[2] = origin.z;
+            out[3] = q.x; out[4] = q.y; out[5] = q.z; out[6] = q.w;
+            out[7] = s.x(); out[8] = s.y(); out[9] = s.z();
+            return true;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    private static void refreshInteriorQuery(Level level, Method containerMethod) {
+        try {
+            Object container = containerMethod == null ? null : containerMethod.invoke(null, level);
+            HullInteriorQuery.update(level, getAllSubLevels(container), level.getGameTime());
+        } catch (Throwable ignored) {
+            HullInteriorQuery.update(level, Collections.emptyList(), level.getGameTime());
+        }
     }
 
     private static Object getPose(Object subLevel) {
