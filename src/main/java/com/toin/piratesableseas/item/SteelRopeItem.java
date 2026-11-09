@@ -62,6 +62,16 @@ public class SteelRopeItem extends Item {
             return InteractionResult.CONSUME;
         }
         RopeStrandHolderBehavior holder = mount.getBehavior();
+        if (!mount.getGuideRoute().valid()) {
+            player.displayClientMessage(Component.literal("Align the cable guide openings; the route must fit within 48 blocks"), true);
+            return InteractionResult.CONSUME;
+        }
+        var outlet = Sable.HELPER.projectOutOfSubLevel(level, mount.getAttachmentPoint(mount.getBlockPos(), mount.getBlockState()));
+        var headEye = Sable.HELPER.projectOutOfSubLevel(level, head.getAttachmentPoint(head.getBlockPos(), head.getBlockState()));
+        if (outlet.distanceTo(headEye) + mount.getGuideRoute().length() > SteelRopeStats.MAX_ROPE_LENGTH) {
+            player.displayClientMessage(Component.literal("The cable route exceeds the Steel Rope's 48-block limit"), true);
+            return InteractionResult.CONSUME;
+        }
         if (!holder.createRope(head.getBehavior(), !player.hasInfiniteMaterials())) {
             player.displayClientMessage(Component.literal("Anchor components are too far apart or cannot be connected"), true);
             return InteractionResult.CONSUME;

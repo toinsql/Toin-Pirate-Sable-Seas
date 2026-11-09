@@ -57,8 +57,8 @@ neoForge {
             "client3" to "AnchorTester3",
             "client4" to "AnchorTester4"
         ).forEach { (runName, username) ->
-            val gameDir = layout.projectDirectory.dir("run/multiplayer/" + runName)
-            val prepareRun = tasks.register<Copy>("prepare" + runName.replaceFirstChar(Char::uppercase)) {
+            val gameDir = layout.projectDirectory.dir("run/multiplayer/$runName")
+            val prepareRun = tasks.register<Copy>("prepare${runName.replaceFirstChar(Char::uppercase)}") {
                 from("run/mods") { into("mods") }
                 from("run/config") { into("config") }
                 into(gameDir)

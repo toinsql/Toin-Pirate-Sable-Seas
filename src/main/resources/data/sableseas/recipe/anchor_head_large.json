@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["BBB", "BAB", "BBB"],
+  "key": {
+    "B": {"item": "minecraft:iron_block"},
+    "A": {"item": "sableseas:anchor_head"}
+  },
+  "result": {"id": "sableseas:anchor_head_large", "count": 1}
+}

@@ -1063,12 +1063,11 @@ public final class SableSubLevelHandler {
             if (minX != readRawBoundCoord(bounds, "maxX") || minY != readRawBoundCoord(bounds, "maxY")
                     || minZ != readRawBoundCoord(bounds, "maxZ")) return false;
             BlockPos pos = BlockPos.containing(minX, minY, minZ);
-            return level.hasChunkAt(pos) && level.getBlockState(pos).is(ModBlocks.ANCHOR_HEAD.get());
+            return level.hasChunkAt(pos) && level.getBlockState(pos).getBlock() instanceof com.toin.piratesableseas.anchor.AnchorHeadBlock;
         } catch (Throwable ignored) {
             return false;
         }
     }
-
 
     /**
      * Spawns a single unified big splash for the entire ship falling/dropping into water from air,

@@ -24,8 +24,13 @@ public class AnchorHeadBlockEntity extends SmartBlockEntity implements RopeStran
 
     @Override public RopeStrandHolderBehavior getBehavior() { return ropeHolder; }
 
+    public AnchorSize getAnchorSize() {
+        return getBlockState().getBlock() instanceof AnchorHeadBlock head ? head.getAnchorSize() : AnchorSize.MEDIUM;
+    }
+
     @Override
     public Vec3 getAttachmentPoint(BlockPos pos, BlockState state) {
-        return Vec3.atLowerCornerOf(pos).add(0.5, 29.5 / 16.0, 0.5);
+        AnchorSize size = state.getBlock() instanceof AnchorHeadBlock head ? head.getAnchorSize() : AnchorSize.MEDIUM;
+        return Vec3.atLowerCornerOf(pos).add(0.5, size.eyeHeight(), 0.5);
     }
 }

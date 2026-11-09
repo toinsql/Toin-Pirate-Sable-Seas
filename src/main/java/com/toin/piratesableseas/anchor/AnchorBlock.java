@@ -5,7 +5,6 @@ import com.simibubi.create.foundation.block.IBE;
 import com.toin.piratesableseas.registry.ModBlockEntities;
 import com.toin.piratesableseas.registry.ModItems;
 import dev.simulated_team.simulated.content.blocks.rope.RopeHolderBlock;
-import dev.simulated_team.simulated.index.SimTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -14,6 +13,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
@@ -80,8 +80,16 @@ public class AnchorBlock extends BaseEntityBlock implements RopeHolderBlock<Anch
 
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (stack.getItem() instanceof net.minecraft.world.item.BlockItem blockItem
+                && blockItem.getBlock() instanceof AnchorHeadBlock) {
+            if (level instanceof net.minecraft.server.level.ServerLevel server
+                    && level.getBlockEntity(pos) instanceof AnchorBlockEntity anchor) {
+                player.displayClientMessage(Component.literal(AnchorAutoConnection.connect(server, anchor, player, stack)), true);
+            }
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
         if (stack.is(ModItems.STEEL_ROPE.get())) return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
-        if (!level.isClientSide && player instanceof ServerPlayer serverPlayer && stack.is(SimTags.Items.DESTROYS_ROPE)) {
+        if (!level.isClientSide && player instanceof ServerPlayer serverPlayer && stack.is(ItemTags.AXES)) {
             return RopeHolderBlock.shearRope(this, level, pos, serverPlayer);
         }
         return super.useItemOn(stack, state, level, pos, player, hand, hit);

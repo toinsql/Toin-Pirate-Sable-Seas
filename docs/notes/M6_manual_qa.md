@@ -96,4 +96,3 @@ if recipes or tags are unavailable during setup.
 Recipes: Steel Rope produces two from pattern ` S ` / `ISI` / ` S `, where
 `I` is an iron ingot and `S` is string. Anchor uses `IRI` / `I I` / ` I `,
 where `R` is Steel Rope and `I` is an iron ingot.
-
