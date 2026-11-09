@@ -1,6 +1,7 @@
 package com.toin.piratesableseas.mixin;
 
 import com.toin.piratesableseas.SableSeasConfig;
+import com.toin.piratesableseas.hull.HullInteriorQuery;
 import com.toin.piratesableseas.ocean.BoatTiltMath;
 import com.toin.piratesableseas.ocean.CoastalRefractionMath;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
@@ -202,6 +203,7 @@ public abstract class BoatWaveMixin extends Entity implements WaveBoatAccess {
     @Unique
     private boolean sableSeas$isInsideOceanWaterColumn() {
         Level world = this.level();
+        if (HullInteriorQuery.isDryInterior(world, this.getX(), this.getY() + 0.1, this.getZ())) return false;
         if (world == null || world.dimension() != Level.OVERWORLD) {
             return false;
         }
@@ -241,6 +243,10 @@ public abstract class BoatWaveMixin extends Entity implements WaveBoatAccess {
      */
     @Inject(method = "getStatus", at = @At("HEAD"), cancellable = true)
     private void injectWaveBoatStatus(CallbackInfoReturnable<Boat.Status> cir) {
+        if (HullInteriorQuery.isDryInterior(this.level(), this.getX(), this.getY() + 0.1, this.getZ())) {
+            this.sableSeas$inWaves = false;
+            return;
+        }
         if (!sableSeas$isInsideOceanWaterColumn()) {
             this.sableSeas$inWaves = false;
             return;
@@ -278,6 +284,10 @@ public abstract class BoatWaveMixin extends Entity implements WaveBoatAccess {
      */
     @Inject(method = "checkInWater", at = @At("HEAD"), cancellable = true)
     private void injectWaveCheckInWater(CallbackInfoReturnable<Boolean> cir) {
+        if (HullInteriorQuery.isDryInterior(this.level(), this.getX(), this.getY() + 0.1, this.getZ())) {
+            cir.setReturnValue(false);
+            return;
+        }
         if (sableSeas$isInsideOceanWaterColumn()) {
             float waveHeight = GerstnerOcean.getVisualSurfaceHeight(this.level(), this.getX(), this.getZ(), this.level().getGameTime(), 0.0f);
             if (this.getY() <= waveHeight + 0.35) {
@@ -292,6 +302,10 @@ public abstract class BoatWaveMixin extends Entity implements WaveBoatAccess {
      */
     @Inject(method = "isUnderwater", at = @At("HEAD"), cancellable = true)
     private void injectWaveIsUnderwater(CallbackInfoReturnable<Boat.Status> cir) {
+        if (HullInteriorQuery.isDryInterior(this.level(), this.getX(), this.getY() + 0.1, this.getZ())) {
+            cir.setReturnValue(null);
+            return;
+        }
         if (sableSeas$isInsideOceanWaterColumn()) {
             float waveHeight = GerstnerOcean.getVisualSurfaceHeight(this.level(), this.getX(), this.getZ(), this.level().getGameTime(), 0.0f);
             if (this.getBoundingBox().maxY >= waveHeight - 0.2) {
@@ -311,6 +325,10 @@ public abstract class BoatWaveMixin extends Entity implements WaveBoatAccess {
      */
     @Inject(method = "floatBoat", at = @At("HEAD"), cancellable = true)
     private void injectWaveFloatBoat(CallbackInfo ci) {
+        if (HullInteriorQuery.isDryInterior(this.level(), this.getX(), this.getY() + 0.1, this.getZ())) {
+            this.sableSeas$inWaves = false;
+            return;
+        }
         if (!this.sableSeas$inWaves || this.status != Boat.Status.IN_WATER) {
             return;
         }

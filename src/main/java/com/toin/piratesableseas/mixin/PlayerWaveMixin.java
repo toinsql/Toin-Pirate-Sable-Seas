@@ -1,6 +1,7 @@
 package com.toin.piratesableseas.mixin;
 
 import com.toin.piratesableseas.SableSeasConfig;
+import com.toin.piratesableseas.hull.HullInteriorQuery;
 import com.toin.piratesableseas.ocean.CoastalRefractionMath;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
 import com.toin.piratesableseas.ocean.OceanConfig;
@@ -54,6 +55,7 @@ public abstract class PlayerWaveMixin extends Entity {
         if (world == null || world.dimension() != Level.OVERWORLD) {
             return;
         }
+        if (HullInteriorQuery.isDryInterior(world, self.getX(), self.getY() + 0.1, self.getZ())) return;
 
         if (self.isSpectator() || self.isDeadOrDying() || self.isFallFlying() || self.getVehicle() != null) {
             return;
@@ -193,7 +195,7 @@ public abstract class PlayerWaveMixin extends Entity {
         }
 
         boolean inWater = self.isInWater();
-        if (!inWater) {
+        if (!inWater && !HullInteriorQuery.isDryInterior(world, self.getX(), self.getY() + 0.1, self.getZ())) {
             double seaLevel = GerstnerOcean.getSeaLevel();
             double py = self.getY();
             if (py <= seaLevel + 6.0 && py >= seaLevel - 30.0 && GerstnerOcean.isWaveColumn(world, self.getX(), self.getZ())) {

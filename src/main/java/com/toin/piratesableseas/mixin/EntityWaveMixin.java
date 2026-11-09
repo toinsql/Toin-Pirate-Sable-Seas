@@ -1,5 +1,6 @@
 package com.toin.piratesableseas.mixin;
 
+import com.toin.piratesableseas.hull.HullInteriorQuery;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
 import com.toin.piratesableseas.ocean.ReturnCurrentMath;
 import com.toin.piratesableseas.ocean.WaveVec3;
@@ -10,12 +11,18 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import it.unimi.dsi.fastutil.objects.Object2DoubleMap;
+import net.neoforged.neoforge.common.NeoForgeMod;
+import net.neoforged.neoforge.fluids.FluidType;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
@@ -56,6 +63,13 @@ public abstract class EntityWaveMixin {
     @Shadow public abstract void resetFallDistance();
     @Shadow public abstract void clearFire();
     @Shadow public abstract AABB getBoundingBox();
+    @Shadow protected Object2DoubleMap<TagKey<Fluid>> fluidHeight;
+    @Shadow(remap = false) protected Object2DoubleMap<FluidType> forgeFluidTypeHeight;
+
+    @Unique
+    private boolean sableSeas$isDryAt(double y) {
+        return HullInteriorQuery.isDryInterior(this.level(), this.getX(), y, this.getZ());
+    }
 
     /**
      * Checks if the entity is within the sea-level ocean water column.
@@ -93,6 +107,10 @@ public abstract class EntityWaveMixin {
      */
     @Inject(method = "isInWater", at = @At("HEAD"), cancellable = true)
     private void injectDynamicOceanIsInWater(CallbackInfoReturnable<Boolean> cir) {
+        if (sableSeas$isDryAt(this.getY() + 0.1)) {
+            cir.setReturnValue(false);
+            return;
+        }
         double posY = this.getY();
         if (isInsideOceanWaterColumn(posY)) {
             float waveHeight = getSyncedWaveHeight(this.getX(), this.getZ());
@@ -112,6 +130,10 @@ public abstract class EntityWaveMixin {
     private void injectDynamicOceanIsEyeInFluid(TagKey<Fluid> fluidTag, CallbackInfoReturnable<Boolean> cir) {
         if (fluidTag == FluidTags.WATER) {
             double eyeY = this.getEyeY();
+            if (sableSeas$isDryAt(eyeY)) {
+                cir.setReturnValue(false);
+                return;
+            }
             if (isInsideOceanWaterColumn(eyeY)) {
                 float waveHeight = getSyncedWaveHeight(this.getX(), this.getZ());
                 if (eyeY < waveHeight) {
@@ -129,6 +151,10 @@ public abstract class EntityWaveMixin {
     @Inject(method = "getFluidHeight", at = @At("HEAD"), cancellable = true)
     private void injectDynamicOceanFluidHeight(TagKey<Fluid> fluidTag, CallbackInfoReturnable<Double> cir) {
         if (fluidTag == FluidTags.WATER) {
+            if (sableSeas$isDryAt(this.getY() + 0.1)) {
+                cir.setReturnValue(0.0);
+                return;
+            }
             double posY = this.getY();
             if (isInsideOceanWaterColumn(posY)) {
                 float waveHeight = getSyncedWaveHeight(this.getX(), this.getZ());
@@ -147,9 +173,17 @@ public abstract class EntityWaveMixin {
      * Hooks fluid pushing to apply realistic Archimedean buoyancy at the surface and lateral
      * swell drift along wave gradients.
      */
-    @Inject(method = "updateFluidHeightAndDoFluidPushing", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "updateFluidHeightAndDoFluidPushing(Lnet/minecraft/tags/TagKey;D)Z", at = @At("HEAD"), cancellable = true)
     private void injectDynamicOceanFluidPhysics(TagKey<Fluid> fluidTag, double motionScale, CallbackInfoReturnable<Boolean> cir) {
         if (fluidTag == FluidTags.WATER) {
+            if (sableSeas$isDryAt(this.getY() + 0.1)) {
+                // NeoForge computes all fluid types in the no-argument overload: retain lava and other fluids.
+                ((Entity) (Object) this).updateFluidHeightAndDoFluidPushing();
+                this.fluidHeight.put(FluidTags.WATER, 0.0);
+                this.forgeFluidTypeHeight.removeDouble(NeoForgeMod.WATER_TYPE.value());
+                cir.setReturnValue(false);
+                return;
+            }
             double posY = this.getY();
             if (isInsideOceanWaterColumn(posY)) {
                 Level world = this.level();
@@ -186,6 +220,29 @@ public abstract class EntityWaveMixin {
                 }
             }
         }
+    }
+
+    @Inject(method = "updateFluidHeightAndDoFluidPushing()V", at = @At("HEAD"))
+    private void sableSeas$clearDryWaterType(CallbackInfo ci) {
+        if (sableSeas$isDryAt(this.getY() + 0.1)) {
+            this.fluidHeight.put(FluidTags.WATER, 0.0);
+            this.forgeFluidTypeHeight.removeDouble(NeoForgeMod.WATER_TYPE.value());
+        }
+    }
+
+    // NeoForge scans all fluid types together; exclude only water before flow and height are accumulated.
+    @Redirect(method = "updateFluidHeightAndDoFluidPushing()V", at = @At(value = "INVOKE", remap = false,
+            target = "Lnet/minecraft/world/level/material/FluidState;getFluidType()Lnet/neoforged/neoforge/fluids/FluidType;"))
+    private FluidType sableSeas$dryBodyFluidType(FluidState state) {
+        if (state.is(FluidTags.WATER) && sableSeas$isDryAt(this.getY() + 0.1)) return NeoForgeMod.EMPTY_TYPE.value();
+        return state.getFluidType();
+    }
+
+    @Redirect(method = "updateFluidOnEyes", at = @At(value = "INVOKE", remap = false,
+            target = "Lnet/minecraft/world/level/material/FluidState;getFluidType()Lnet/neoforged/neoforge/fluids/FluidType;"))
+    private FluidType sableSeas$dryEyeFluidType(FluidState state) {
+        if (state.is(FluidTags.WATER) && sableSeas$isDryAt(this.getEyeY())) return NeoForgeMod.EMPTY_TYPE.value();
+        return state.getFluidType();
     }
 }
 
