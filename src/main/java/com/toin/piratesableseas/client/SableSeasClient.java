@@ -94,6 +94,7 @@ public class SableSeasClient {
             GerstnerOcean.setCurrentWorldTime(mc.level.getGameTime());
             SableSubLevelHandler.onClientTick(mc.level);
         }
+        HullInteriorQuery.publishClientSnapshot(mc.level);
     }
 
     /**

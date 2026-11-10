@@ -16,6 +16,7 @@ import org.joml.Vector3d;
 public final class HullInteriorQuery {
     private static final double CELL_SIZE = 64.0;
     private static final Map<Level, Snapshot> SNAPSHOTS = Collections.synchronizedMap(new WeakHashMap<>());
+    private static volatile ClientSnapshot clientSnapshot;
     private static final ThreadLocal<Scratch> SCRATCH = ThreadLocal.withInitial(Scratch::new);
 
     private HullInteriorQuery() {}
@@ -28,6 +29,8 @@ public final class HullInteriorQuery {
     private record Candidate(HullInteriorMap map, double ox, double oy, double oz,
             double qx, double qy, double qz, double qw, double sx, double sy, double sz,
             double cx, double cy, double cz, double radiusSquared) {}
+
+    private record ClientSnapshot(Level level, Snapshot snapshot) {}
 
     private static final class Snapshot {
         final long[] keys;
@@ -127,7 +130,22 @@ public final class HullInteriorQuery {
      */
     public static boolean isDryInterior(Level level, double x, double y, double z) {
         if (level == null || !Double.isFinite(x) || !Double.isFinite(y) || !Double.isFinite(z)) return false;
-        Snapshot snapshot = SNAPSHOTS.get(level);
+        return isDryInterior(SNAPSHOTS.get(level), x, y, z);
+    }
+
+    /** Publishes the current client tick's already-built snapshot to chunk workers. */
+    public static void publishClientSnapshot(Level level) {
+        clientSnapshot = level == null ? null : new ClientSnapshot(level, SNAPSHOTS.get(level));
+    }
+
+    /** Reads only an immutable snapshot and thread-local scratch; safe on chunk workers. */
+    public static boolean isDryInteriorClientSnapshot(Level level, double x, double y, double z) {
+        if (!Double.isFinite(x) || !Double.isFinite(y) || !Double.isFinite(z)) return false;
+        ClientSnapshot published = clientSnapshot;
+        return published != null && published.level == level && isDryInterior(published.snapshot, x, y, z);
+    }
+
+    private static boolean isDryInterior(Snapshot snapshot, double x, double y, double z) {
         if (snapshot == null || !snapshot.hasSublevels) return false;
         long key = key(cell(x), cell(z));
         int mask = snapshot.keys.length - 1;
