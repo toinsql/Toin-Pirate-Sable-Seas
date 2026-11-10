@@ -138,6 +138,13 @@ public final class HullInteriorQuery {
         clientSnapshot = level == null ? null : new ClientSnapshot(level, SNAPSHOTS.get(level));
     }
 
+    /** Releases snapshots on both logical sides when a level is unloaded. */
+    public static void unload(Level level) {
+        SNAPSHOTS.remove(level);
+        ClientSnapshot published = clientSnapshot;
+        if (published != null && published.level == level) clientSnapshot = null;
+    }
+
     /** Reads only an immutable snapshot and thread-local scratch; safe on chunk workers. */
     public static boolean isDryInteriorClientSnapshot(Level level, double x, double y, double z) {
         if (!Double.isFinite(x) || !Double.isFinite(y) || !Double.isFinite(z)) return false;

@@ -77,7 +77,11 @@ public class SableSeasMod {
             if (event.getLevel() instanceof ServerLevel level) CoastalWaveField.tick(level);
         });
         NeoForge.EVENT_BUS.addListener((LevelEvent.Unload event) -> {
-            if (event.getLevel() instanceof Level level) CoastalWaveField.unload(level);
+            if (event.getLevel() instanceof Level level) {
+                CoastalWaveField.unload(level);
+                com.toin.piratesableseas.hull.HullInteriorManager.unload(level);
+                com.toin.piratesableseas.hull.HullInteriorQuery.unload(level);
+            }
         });
         NeoForge.EVENT_BUS.addListener((ChunkEvent.Load event) -> {
             if (event.getLevel() instanceof ServerLevel level) {
@@ -237,7 +241,7 @@ public class SableSeasMod {
             GerstnerOcean.setCurrentWorldTime(level.getGameTime());
         }
 
-        if (level.dimension() == Level.OVERWORLD && level instanceof ServerLevel serverLevel) {
+        if (level instanceof ServerLevel serverLevel) {
             SableSubLevelHandler.onServerLevelTick(serverLevel);
         }
     }

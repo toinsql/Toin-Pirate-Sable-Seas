@@ -2,6 +2,7 @@ package com.toin.piratesableseas.hull;
 
 import java.util.BitSet;
 import java.util.Objects;
+import java.util.concurrent.CancellationException;
 
 /**
  * Immutable interior classification for an inclusive block-coordinate box.
@@ -64,6 +65,7 @@ public final class HullInteriorMap {
         BitSet bits = new BitSet((int) (sx * sz * sy));
         for (int z = 0; z < sizeZ; z++) {
             for (int x = 0; x < sizeX; x++) {
+                if (Thread.currentThread().isInterrupted()) throw new CancellationException("Hull computation cancelled");
                 boolean solidBelow = false;
                 for (int y = 0; y < sizeY; y++) {
                     if (solid.isSolid(minX + x, minY + y, minZ + z)) {

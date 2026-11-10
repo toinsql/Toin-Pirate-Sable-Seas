@@ -287,7 +287,7 @@ public class OceanRenderer {
         long gameTime = level.getGameTime();
 
         boolean isCameraUnderwater = (camera.getFluidInCamera() == FogType.WATER);
-        if (!isCameraUnderwater) {
+        if (!isCameraUnderwater && !HullInteriorQuery.isDryInterior(level, camPos.x, camPos.y, camPos.z)) {
             float waveYAtCam = GerstnerOcean.getVisualSurfaceHeight((float) camPos.x, (float) camPos.z, gameTime, partialTick);
             isCameraUnderwater = (camPos.y < waveYAtCam - 0.05);
         }

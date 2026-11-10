@@ -80,7 +80,7 @@ public final class HullInteriorManager {
                         && gameTime - entry.map.version < REFRESH_TICKS;
                 if (fresh && entry.pending == null) return entry.map;
                 if (entry.pending != null && bounds.equals(entry.pendingBounds)) return entry.map;
-                if (entry.pending != null) entry.pending.cancel(false);
+                if (entry.pending != null) entry.pending.cancel(true);
                 entry.pending = null;
                 entry.pendingBounds = null;
                 long generation = ++entry.generation;
@@ -122,6 +122,17 @@ public final class HullInteriorManager {
         } catch (Throwable ignored) {}
     }
 
+    /** Cancels queued/running work and drops strong references to an unloaded level. */
+    public static void unload(Level level) {
+        try {
+            synchronized (CACHE) {
+                for (Map.Entry<Key, Entry> item : CACHE.entrySet()) {
+                    if (item.getValue().level == level) remove(item.getKey(), item.getValue());
+                }
+            }
+        } catch (Throwable ignored) {}
+    }
+
     private static int coord(Object bounds, String name) throws ReflectiveOperationException {
         return ((Number) bounds.getClass().getMethod(name).invoke(bounds)).intValue();
     }
@@ -155,13 +166,17 @@ public final class HullInteriorManager {
         BitSet solids = new BitSet((int) b.cells());
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         int sx = b.maxX - b.minX + 1, sz = b.maxZ - b.minZ + 1;
-        for (int z = b.minZ; z <= b.maxZ; z++) for (int x = b.minX; x <= b.maxX; x++) {
-            LevelChunk chunk = chunks.get(new ChunkPos(x >> 4, z >> 4));
-            if (chunk == null) continue;
-            for (int y = b.minY; y <= b.maxY; y++) {
-                if (y >= chunk.getMinBuildHeight() && y < chunk.getMaxBuildHeight()
-                        && chunk.getBlockState(pos.set(x, y, z)).blocksMotion()) {
-                    solids.set(((y - b.minY) * sz + z - b.minZ) * sx + x - b.minX);
+        for (Map.Entry<ChunkPos, LevelChunk> item : chunks.entrySet()) {
+            LevelChunk chunk = item.getValue();
+            ChunkPos cp = item.getKey();
+            int minX = Math.max(b.minX, cp.getMinBlockX()), maxX = Math.min(b.maxX, cp.getMaxBlockX());
+            int minZ = Math.max(b.minZ, cp.getMinBlockZ()), maxZ = Math.min(b.maxZ, cp.getMaxBlockZ());
+            int minY = Math.max(b.minY, chunk.getMinBuildHeight()), maxY = Math.min(b.maxY, chunk.getMaxBuildHeight() - 1);
+            for (int z = minZ; z <= maxZ; z++) for (int x = minX; x <= maxX; x++) {
+                for (int y = minY; y <= maxY; y++) {
+                    if (chunk.getBlockState(pos.set(x, y, z)).blocksMotion()) {
+                        solids.set(((y - b.minY) * sz + z - b.minZ) * sx + x - b.minX);
+                    }
                 }
             }
         }
@@ -185,6 +200,6 @@ public final class HullInteriorManager {
     private static void remove(Key key, Entry entry) {
         CACHE.remove(key, entry);
         entry.generation++;
-        if (entry.pending != null) entry.pending.cancel(false);
+        if (entry.pending != null) entry.pending.cancel(true);
     }
 }

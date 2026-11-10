@@ -5,6 +5,19 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class HullInteriorMapTest {
+    @Test void interruptedWorkStopsBeforeQueryingBlocks() {
+        Thread.currentThread().interrupt();
+        try {
+            assertThrows(java.util.concurrent.CancellationException.class,
+                    () -> HullInteriorMap.compute((x, y, z) -> {
+                        fail("Cancelled work must not scan blocks");
+                        return false;
+                    }, 0, 0, 0, 8, 3, 4, 32, 6));
+        } finally {
+            Thread.interrupted();
+        }
+    }
+
     private static final int OX = -3, OY = 4, OZ = -2;
 
     private static boolean[][][] grid() {
