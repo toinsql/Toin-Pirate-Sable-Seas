@@ -2,6 +2,7 @@ package com.toin.piratesableseas.client;
 
 import com.toin.piratesableseas.command.WaveCommands;
 import com.toin.piratesableseas.compat.aeronautics.SableSubLevelHandler;
+import com.toin.piratesableseas.hull.HullInteriorQuery;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
 import com.toin.piratesableseas.registry.ModBlockEntities;
 import com.toin.piratesableseas.network.CapstanControlPayload;
@@ -107,6 +108,7 @@ public class SableSeasClient {
 
         Camera camera = event.getCamera();
         Vec3 pos = camera.getPosition();
+        if (HullInteriorQuery.isDryInterior(level, pos.x, pos.y, pos.z)) return;
         double seaLevel = GerstnerOcean.getSeaLevel();
 
         if (pos.y <= seaLevel + 30.0 && pos.y >= seaLevel - 40.0) {
@@ -127,6 +129,8 @@ public class SableSeasClient {
      */
     public static void onRenderFog(ViewportEvent.RenderFog event) {
         Camera camera = event.getCamera();
+        Vec3 pos = camera.getPosition();
+        if (HullInteriorQuery.isDryInterior(Minecraft.getInstance().level, pos.x, pos.y, pos.z)) return;
         if (camera.getFluidInCamera() == net.minecraft.world.level.material.FogType.WATER) {
             event.setNearPlaneDistance(-8.0f);
             event.setFarPlaneDistance(96.0f);

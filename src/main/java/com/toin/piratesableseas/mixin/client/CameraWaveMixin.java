@@ -1,5 +1,6 @@
 package com.toin.piratesableseas.mixin.client;
 
+import com.toin.piratesableseas.hull.HullInteriorQuery;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
 import net.minecraft.client.Camera;
 import net.minecraft.core.BlockPos;
@@ -53,6 +54,9 @@ public abstract class CameraWaveMixin {
         }
 
         Vec3 pos = this.getPosition();
+        if (HullInteriorQuery.isDryInterior(level, pos.x, pos.y, pos.z)) {
+            return;
+        }
         double seaLevel = GerstnerOcean.getSeaLevel();
 
         // Check if camera is in the vertical envelope of ocean waves
@@ -76,6 +80,17 @@ public abstract class CameraWaveMixin {
 
         if (pos.y < waveHeight) {
             cir.setReturnValue(FogType.WATER);
+        }
+    }
+
+    @Inject(method = "getFluidInCamera", at = @At("RETURN"), cancellable = true)
+    private void sableSeas$dryHullCamera(CallbackInfoReturnable<FogType> cir) {
+        if (cir.getReturnValue() != FogType.WATER || !this.isInitialized()) return;
+        Entity entity = this.getEntity();
+        if (entity == null) return;
+        Vec3 pos = this.getPosition();
+        if (HullInteriorQuery.isDryInterior(entity.level(), pos.x, pos.y, pos.z)) {
+            cir.setReturnValue(FogType.NONE);
         }
     }
 }
