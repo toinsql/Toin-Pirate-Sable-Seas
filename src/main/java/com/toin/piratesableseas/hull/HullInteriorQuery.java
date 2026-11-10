@@ -29,7 +29,23 @@ public final class HullInteriorQuery {
             double qx, double qy, double qz, double qw, double sx, double sy, double sz,
             double cx, double cy, double cz, double radiusSquared) {}
 
-    private record Snapshot(long[] keys, Candidate[][] buckets, Candidate[] large, boolean hasSublevels) {}
+    private static final class Snapshot {
+        final long[] keys;
+        final Candidate[][] buckets;
+        final Candidate[] large;
+        final Candidate[] candidates;
+        final boolean hasSublevels;
+        double lastX = Double.NaN, lastZ, lastRadius;
+        boolean lastNearby;
+
+        Snapshot(long[] keys, Candidate[][] buckets, Candidate[] large, Candidate[] candidates, boolean hasSublevels) {
+            this.keys = keys;
+            this.buckets = buckets;
+            this.large = large;
+            this.candidates = candidates;
+            this.hasSublevels = hasSublevels;
+        }
+    }
 
     /** Rebuilds the spatial index and pose snapshots once per level tick. */
     public static void update(Level level, List<Object> sublevels, long gameTime) {
@@ -37,6 +53,7 @@ public final class HullInteriorQuery {
         try {
             Map<Long, List<Candidate>> cells = new HashMap<>();
             List<Candidate> large = new ArrayList<>();
+            List<Candidate> candidates = new ArrayList<>();
             for (Object sublevel : sublevels) {
                 HullInteriorMap map = HullInteriorManager.getOrCompute(level, sublevel, gameTime);
                 if (map == null) continue;
@@ -44,6 +61,7 @@ public final class HullInteriorQuery {
                 if (!SableSubLevelHandler.getInteriorTransform(sublevel, pose)) continue;
                 Candidate candidate = candidate(map, pose);
                 if (candidate == null) continue;
+                candidates.add(candidate);
                 double radius = Math.sqrt(candidate.radiusSquared);
                 int minX = cell(candidate.cx - radius), maxX = cell(candidate.cx + radius);
                 int minZ = cell(candidate.cz - radius), maxZ = cell(candidate.cz + radius);
@@ -67,9 +85,38 @@ public final class HullInteriorQuery {
                 keys[slot] = key;
                 buckets[slot] = item.getValue().toArray(Candidate[]::new);
             }
-            SNAPSHOTS.put(level, new Snapshot(keys, buckets, large.toArray(Candidate[]::new), !sublevels.isEmpty()));
+            SNAPSHOTS.put(level, new Snapshot(keys, buckets, large.toArray(Candidate[]::new),
+                    candidates.toArray(Candidate[]::new), !sublevels.isEmpty()));
         } catch (Throwable ignored) {
             SNAPSHOTS.remove(level);
+        }
+    }
+
+    /** Uses the tick snapshot and caches the result for identical camera coordinates and radius. */
+    public static boolean hasNearbySubLevels(Level level, double x, double z, double radius) {
+        if (level == null || !Double.isFinite(x) || !Double.isFinite(z) || !Double.isFinite(radius) || radius < 0) return false;
+        Snapshot snapshot = SNAPSHOTS.get(level);
+        if (snapshot == null || !snapshot.hasSublevels || snapshot.candidates.length == 0) return false;
+        synchronized (snapshot) {
+            if (snapshot.lastX == x && snapshot.lastZ == z && snapshot.lastRadius == radius) {
+                if (snapshot.lastNearby) SCRATCH.get();
+                return snapshot.lastNearby;
+            }
+            boolean nearby = false;
+            for (Candidate candidate : snapshot.candidates) {
+                double dx = candidate.cx - x, dz = candidate.cz - z;
+                double reach = radius + Math.sqrt(candidate.radiusSquared);
+                if (dx * dx + dz * dz <= reach * reach) {
+                    nearby = true;
+                    break;
+                }
+            }
+            snapshot.lastX = x;
+            snapshot.lastZ = z;
+            snapshot.lastRadius = radius;
+            snapshot.lastNearby = nearby;
+            if (nearby) SCRATCH.get();
+            return nearby;
         }
     }
 

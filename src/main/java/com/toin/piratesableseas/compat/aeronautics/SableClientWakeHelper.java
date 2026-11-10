@@ -4,6 +4,7 @@ import com.leclowndu93150.wakes.config.WakesConfig;
 import com.leclowndu93150.wakes.particle.ModParticles;
 import com.leclowndu93150.wakes.simulation.WakeHandler;
 import com.leclowndu93150.wakes.simulation.WakeNode;
+import com.toin.piratesableseas.hull.HullInteriorQuery;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
 import com.toin.piratesableseas.ocean.OceanEnvironment;
 import dev.ryanhcode.sable.Sable;
@@ -204,6 +205,11 @@ public final class SableClientWakeHelper {
 
             float waveY = GerstnerOcean.getVisualSurfaceHeight((float) currentWorld.x, (float) currentWorld.z, gameTime, 1.0f);
             double currentY = waveY + follower.heightOffset;
+            if (HullInteriorQuery.isDryInterior(level, currentWorld.x, currentY, currentWorld.z)) {
+                follower.particle.remove();
+                it.remove();
+                continue;
+            }
 
             if (follower.particle instanceof ParticleAccessor accessor) {
                 accessor.setXo(follower.prevX);
@@ -363,7 +369,9 @@ public final class SableClientWakeHelper {
                 double speed = Math.max(0.1, horizSpeed);
                 try {
                     for (WakeNode node : WakeNode.Factory.thickNodeTrails(sweptTrails, simY, strength, speed, HULL_WAKE_WIDTH)) {
-                        wakeHandler.insert(node);
+                        if (!HullInteriorQuery.isDryInterior(level, node.x + 0.5, node.y + 0.5, node.z + 0.5)) {
+                            wakeHandler.insert(node);
+                        }
                     }
                 } catch (Throwable ignored) {}
             }
@@ -462,6 +470,7 @@ public final class SableClientWakeHelper {
             double heightOffset = 0.20 + rand.nextDouble() * 0.16;
             double spawnY = waveY + heightOffset;
             Vec3 pos = new Vec3(inFront.x, spawnY, inFront.z);
+            if (HullInteriorQuery.isDryInterior(level, pos.x, pos.y, pos.z)) continue;
 
             boolean overWater = OceanEnvironment.getWaveFactor(level, pos.x, pos.z) > 0.02f
                     || level.getFluidState(BlockPos.containing(pos.x, pos.y, pos.z)).is(FluidTags.WATER)

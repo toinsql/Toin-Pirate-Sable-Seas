@@ -3,6 +3,7 @@ package com.toin.piratesableseas.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.toin.piratesableseas.SableSeasConfig;
+import com.toin.piratesableseas.hull.HullInteriorQuery;
 import com.toin.piratesableseas.ocean.CoastalWaveMath;
 import com.toin.piratesableseas.ocean.FoamField;
 import com.toin.piratesableseas.ocean.FoamSettings;
@@ -76,6 +77,7 @@ public class OceanRenderer {
     private static final float[] vertB0 = new float[TOTAL_VERT_0_MAX];
     private static final float[] vertA0 = new float[TOTAL_VERT_0_MAX];
     private static final boolean[] isWaterCol0 = new boolean[TOTAL_VERT_0_MAX];
+    private static final boolean[] interior0 = new boolean[TOTAL_VERT_0_MAX];
 
     // Pre-allocated flat buffers for Ring 1
     private static final float[] vertY1 = new float[TOTAL_VERT_1_MAX];
@@ -86,6 +88,8 @@ public class OceanRenderer {
     private static final int[] vertLight1 = new int[TOTAL_VERT_1_MAX];
     private static final float[] vertA1 = new float[TOTAL_VERT_1_MAX];
     private static final boolean[] isWaterCol1 = new boolean[TOTAL_VERT_1_MAX];
+    private static final boolean[] interior1 = new boolean[TOTAL_VERT_1_MAX];
+    private static boolean cullInteriors;
 
     // Pre-allocated flat buffers for Ring 2
     private static final float[] vertY2 = new float[TOTAL_VERT_2];
@@ -964,6 +968,27 @@ public class OceanRenderer {
             vertA0[steps0 * count0] = vertA1[i1Max * count1 + j1Min];
         }
 
+        // Border stitching is complete, so these are the final surface heights used by the quads.
+        cullInteriors = HullInteriorQuery.hasNearbySubLevels(level, camX, camZ, (radius1 + 16.0) * Math.sqrt(2.0));
+        if (cullInteriors) {
+            for (int i = 0; i <= steps0; i++) {
+                double wx = minX0 + i * STEP_0;
+                for (int j = 0; j <= steps0; j++) {
+                    int idx = i * count0 + j;
+                    interior0[idx] = HullInteriorQuery.isDryInterior(level, wx, vertY0[idx], minZ0 + j * STEP_0);
+                }
+            }
+            if (r2 > radius0) {
+                for (int i = 0; i <= steps1; i++) {
+                    double wx = minX1 + i * STEP_1;
+                    for (int j = 0; j <= steps1; j++) {
+                        int idx = i * count1 + j;
+                        interior1[idx] = HullInteriorQuery.isDryInterior(level, wx, vertY1[idx], minZ1 + j * STEP_1);
+                    }
+                }
+            }
+        }
+
         // Disable Iris flat face normal overwrite for smooth vertex normals
         boolean prevFaceNormalOverwrite = IrisCompat.disableFaceNormalOverwrite();
 
@@ -1166,6 +1191,7 @@ public class OceanRenderer {
         int idx01 = i * count0 + (j + 1);
         int idx10 = (i + 1) * count0 + j;
         int idx11 = (i + 1) * count0 + (j + 1);
+        if (cullInteriors && interior0[idx00] && interior0[idx01] && interior0[idx10] && interior0[idx11]) return;
 
         double x0 = minX0 + i * STEP_0;
         double x1 = x0 + STEP_0;
@@ -1320,6 +1346,7 @@ public class OceanRenderer {
         int idx01 = i * count1 + (j + 1);
         int idx10 = (i + 1) * count1 + j;
         int idx11 = (i + 1) * count1 + (j + 1);
+        if (cullInteriors && interior1[idx00] && interior1[idx01] && interior1[idx10] && interior1[idx11]) return;
 
         double x0 = minX1 + i * STEP_1;
         double x1 = x0 + STEP_1;

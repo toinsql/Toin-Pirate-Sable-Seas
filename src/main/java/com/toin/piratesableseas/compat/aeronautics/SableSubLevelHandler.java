@@ -1081,6 +1081,7 @@ public final class SableSubLevelHandler {
      */
     private static void spawnDropSplash(ServerLevel level, WaveVec3 pos, double excess, double mass, double spanY) {
         if (level == null || pos == null) return;
+        if (HullInteriorQuery.isDryInterior(level, pos.x(), pos.y(), pos.z())) return;
         if (OceanEnvironment.getWaveFactor(level, pos.x(), pos.z()) <= 0.02f && !level.getFluidState(BlockPos.containing(pos.x(), pos.y(), pos.z())).is(FluidTags.WATER)) return;
         try {
             double blockEstimate = Math.max(25.0, mass / 300.0);
@@ -1127,6 +1128,7 @@ public final class SableSubLevelHandler {
      */
     private static void spawnBowSplash(ServerLevel level, WaveVec3 pos, double excess, WaveVec3 impactDir, double mass, double spanY) {
         if (level == null || pos == null) return;
+        if (HullInteriorQuery.isDryInterior(level, pos.x(), pos.y(), pos.z())) return;
         if (OceanEnvironment.getWaveFactor(level, pos.x(), pos.z()) <= 0.02f && !level.getFluidState(BlockPos.containing(pos.x(), pos.y(), pos.z())).is(FluidTags.WATER)) return;
         try {
             double blockEstimate = Math.max(25.0, mass / 300.0);
@@ -1170,6 +1172,7 @@ public final class SableSubLevelHandler {
      * Legacy adapter for directional impact effects.
      */
     private static void spawnImpactEffects(ServerLevel level, WaveVec3 pos, double excess, WaveVec3 impactDir) {
+        if (level == null || pos == null || HullInteriorQuery.isDryInterior(level, pos.x(), pos.y(), pos.z())) return;
         spawnBowSplash(level, pos, excess, impactDir, 10000.0, 3.0);
     }
 
