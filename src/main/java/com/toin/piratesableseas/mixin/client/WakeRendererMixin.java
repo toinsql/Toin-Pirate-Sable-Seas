@@ -11,6 +11,7 @@ import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import com.toin.piratesableseas.client.HullSurfaceMask;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.GameRenderer;
@@ -62,6 +63,7 @@ import org.spongepowered.asm.mixin.Unique;
  */
 @Mixin(targets = "com.leclowndu93150.wakes.render.WakeRenderer", remap = false)
 public abstract class WakeRendererMixin {
+    @Unique private static final HullSurfaceMask SABLESEAS$HULL_MASK = new HullSurfaceMask();
 
     /**
      * Returns the corrected world-space Y for a single quad corner at world coordinates
@@ -154,6 +156,7 @@ public abstract class WakeRendererMixin {
             int steps = Math.min(8, Math.max(1, dim / 2));
             double stepSize = (double) dim / steps;
             double invSteps = 1.0 / steps;
+            float wakeOffset = 0.20f + ShaderWaterHeight.offset();
 
             for (int ix = 0; ix < steps; ix++) {
                 double u0 = ix * invSteps;
@@ -176,6 +179,28 @@ public abstract class WakeRendererMixin {
                     float y11 = sableseas$cornerY(level, brick, x1, z1, gameTime, partialTick);
                     float y10 = sableseas$cornerY(level, brick, x1, z0, gameTime, partialTick);
 
+                    if (level.dimension() == Level.OVERWORLD) {
+                        HullSurfaceMask mask = SABLESEAS$HULL_MASK;
+                        mask.sample(level, x0, x1, z0, z1,
+                                y00 - wakeOffset, y01 - wakeOffset, y11 - wakeOffset, y10 - wakeOffset);
+                        if (mask.isEmpty()) continue;
+                        if (!mask.isFull()) {
+                            int pieces = mask.steps();
+                            for (int i = 0; i < pieces; i++) {
+                                for (int j = 0; j < pieces; j++) {
+                                    if (!mask.isVisible(i, j)) continue;
+                                    float a = (float) i / pieces, b = (float) (i + 1) / pieces;
+                                    float c = (float) j / pieces, d = (float) (j + 1) / pieces;
+                                    sableseas$wakeVertex(buffer, matrix, rx0, rx1, rz0, rz1, y00, y01, y11, y10, cy, u0, v0, invSteps, a, c);
+                                    sableseas$wakeVertex(buffer, matrix, rx0, rx1, rz0, rz1, y00, y01, y11, y10, cy, u0, v0, invSteps, a, d);
+                                    sableseas$wakeVertex(buffer, matrix, rx0, rx1, rz0, rz1, y00, y01, y11, y10, cy, u0, v0, invSteps, b, d);
+                                    sableseas$wakeVertex(buffer, matrix, rx0, rx1, rz0, rz1, y00, y01, y11, y10, cy, u0, v0, invSteps, b, c);
+                                }
+                            }
+                            continue;
+                        }
+                    }
+
                     buffer.addVertex(matrix, rx0, y00 - (float) cy, rz0).setColor(1f, 1f, 1f, 1f).setUv((float) u0, (float) v0);
                     buffer.addVertex(matrix, rx0, y01 - (float) cy, rz1).setColor(1f, 1f, 1f, 1f).setUv((float) u0, (float) v1);
                     buffer.addVertex(matrix, rx1, y11 - (float) cy, rz1).setColor(1f, 1f, 1f, 1f).setUv((float) u1, (float) v1);
@@ -189,5 +214,16 @@ public abstract class WakeRendererMixin {
             BufferUploader.drawWithShader(mesh);
         }
         RenderSystem.enableCull();
+    }
+
+    @Unique
+    private static void sableseas$wakeVertex(BufferBuilder buffer, Matrix4f matrix,
+            float x0, float x1, float z0, float z1, float y00, float y01, float y11, float y10,
+            double camY, double u0, double v0, double uvStep, float u, float v) {
+        buffer.addVertex(matrix, x0 + (x1 - x0) * u,
+                        HullSurfaceMask.interpolate(y00, y01, y11, y10, u, v) - (float) camY,
+                        z0 + (z1 - z0) * v)
+                .setColor(1f, 1f, 1f, 1f)
+                .setUv((float) (u0 + u * uvStep), (float) (v0 + v * uvStep));
     }
 }

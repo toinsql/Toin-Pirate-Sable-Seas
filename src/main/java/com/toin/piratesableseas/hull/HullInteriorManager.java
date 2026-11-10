@@ -40,12 +40,18 @@ public final class HullInteriorManager {
     private static final class Entry {
         final Level level;
         final Object subLevel;
+        final Object plot;
         HullInteriorMap map;
+        boolean dirty;
         Bounds pendingBounds;
         Future<?> pending;
         long generation;
         long access;
-        Entry(Level level, Object subLevel) { this.level = level; this.subLevel = subLevel; }
+        Entry(Level level, Object subLevel, Object plot) {
+            this.level = level;
+            this.subLevel = subLevel;
+            this.plot = plot;
+        }
     }
 
     /** Returns the latest completed map, scheduling larger computations on a daemon thread. */
@@ -71,14 +77,14 @@ public final class HullInteriorManager {
                 }
                 if (entry == null) {
                     if (CACHE.size() >= MAX_MAPS) evictLeastRecent();
-                    entry = new Entry(level, subLevel);
+                    entry = new Entry(level, subLevel, plot);
                     CACHE.put(key, entry);
                 }
                 entry.access = ++accessSequence;
                 boolean sameMapBounds = matches(entry.map, bounds);
                 boolean fresh = sameMapBounds && gameTime >= entry.map.version
                         && gameTime - entry.map.version < REFRESH_TICKS;
-                if (fresh && entry.pending == null) return entry.map;
+                if (fresh && !entry.dirty && entry.pending == null) return entry.map;
                 if (entry.pending != null && bounds.equals(entry.pendingBounds)) return entry.map;
                 if (entry.pending != null) entry.pending.cancel(true);
                 entry.pending = null;
@@ -88,6 +94,7 @@ public final class HullInteriorManager {
                 if (solids == null) return null;
                 if (bounds.cells() <= ASYNC_THRESHOLD) {
                     entry.map = compute(solids, bounds, gameTime);
+                    entry.dirty = false;
                     return entry.map;
                 }
                 Entry target = entry;
@@ -97,7 +104,10 @@ public final class HullInteriorManager {
                     try { result = compute(solids, bounds, gameTime); } catch (Throwable ignored) {}
                     synchronized (CACHE) {
                         if (CACHE.get(key) == target && target.generation == generation) {
-                            if (result != null) target.map = result;
+                            if (result != null) {
+                                target.map = result;
+                                target.dirty = false;
+                            }
                             target.pending = null;
                             target.pendingBounds = null;
                         }
@@ -107,6 +117,20 @@ public final class HullInteriorManager {
             }
         } catch (Throwable ignored) {
             return null;
+        }
+    }
+
+    /** Coalesces plot edits until the next level tick. */
+    public static void plotChanged(Object plot) {
+        synchronized (CACHE) {
+            for (Entry entry : CACHE.values()) {
+                if (entry.plot != plot) continue;
+                entry.dirty = true;
+                entry.generation++;
+                if (entry.pending != null) entry.pending.cancel(true);
+                entry.pending = null;
+                entry.pendingBounds = null;
+            }
         }
     }
 

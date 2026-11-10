@@ -62,14 +62,25 @@ class HullInteriorMapTest {
         assertEquals(123L, map.version());
     }
 
-    @Test void singleWallHoleStillAllowsInterior() {
+    @Test void singleWallHoleOpensItsLayerAndAbove() {
         boolean[][][] blocks = grid();
         hull(blocks, 3, true);
         blocks[7][2][2] = false;
         HullInteriorMap map = map(blocks, 32, 6, 0);
-        for (int x = 4; x <= 10; x++) for (int y = 1; y <= 3; y++) for (int z = 3; z <= 5; z++) {
-            assertTrue(map.isInterior(OX + x, OY + y, OZ + z));
-        }
+        assertEquals(21, map.interiorCount());
+        assertTrue(map.isInterior(OX + 7, OY + 1, OZ + 4));
+        assertFalse(map.isInterior(OX + 7, OY + 2, OZ + 4));
+        assertFalse(map.isInterior(OX + 7, OY + 3, OZ + 4));
+    }
+
+    @Test void floorHoleOpensOnlyTheConnectedCompartment() {
+        boolean[][][] blocks = grid();
+        hull(blocks, 3, true);
+        for (int y = 1; y < 4; y++) for (int z = 2; z < 7; z++) blocks[7][y][z] = true;
+        blocks[5][0][4] = false;
+        HullInteriorMap map = map(blocks, 32, 6, 0);
+        assertFalse(map.isInterior(OX + 5, OY + 2, OZ + 4));
+        assertTrue(map.isInterior(OX + 9, OY + 2, OZ + 4));
     }
 
     @Test void hullWithoutFloorHasNoInterior() {

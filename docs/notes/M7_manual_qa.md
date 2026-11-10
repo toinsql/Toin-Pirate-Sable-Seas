@@ -1,6 +1,6 @@
 # M7 hull interior verification
 
-Automated validation: Java 21 `./gradlew compileJava test --no-daemon` passed after the follow-up corrections. No manual in-game checks have been performed for M7.
+The first player test confirmed dry movement and camera behavior. It reproduced water and Wakes rendering inside the hull, water ambience, an opening that stayed dry, and a delay after breaking blocks. Repeat those cases after the follow-up changes.
 
 ## Corrections verified by code review and compilation
 
@@ -15,12 +15,12 @@ Automated validation: Java 21 `./gradlew compileJava test --no-daemon` passed af
 - Test a hull with floor and walls, no roof; compare standing inside, outside and crossing the wall or deck boundary on client and server.
 - Below ocean level, check swimming, drowning, fluid pushing, fog, screen overlay and camera behavior. Repeat near the coast and with lava to check water-only filtering.
 - Move and rotate the ship; inspect ocean water, foam, whitecaps, wakes and bow splashes inside and around the hull. Repeat with an Iris shader pack and with vanilla/Sodium rendering where available.
-- Edit the floor/walls and resize the bounds. Changes within unchanged bounds may take 40 ticks to refresh; large maps may take longer while a background computation completes.
+- Break and replace one side block at the waterline, then open the floor in one of two compartments. Confirm exterior access opens the affected layers and that a closed adjacent compartment stays dry. Edit an internal block and check for a brief water flash. Plot edits now request a refresh on the next tick; large maps may take longer to compute.
 - Try a large vessel, removed vessels, dimension changes, leaving/rejoining the world, and dedicated multiplayer. Measure frame time and tick time rather than assuming a performance improvement.
 
 ## Known design limitations
 
 - Chunk meshes are cached. Their interior water-face culling changes only when those chunks are rebuilt normally; no automatic remeshing is implemented for moving hulls or map edits.
-- Ocean CPU culling removes a quad only when all four vertices are interior. Partially intersecting quads remain visible. M7.8 is deferred until visible jagged edges are confirmed.
+- Ocean CPU culling subdivides quads in the two closest rings near the hull. Overworld Wakes quads use the same mask, including trails created before the ship moved over them. The sampled boundary is approximate and still needs visual verification. M7.8 remains out of scope.
 - `isDryInteriorAabb` uses the top-center point as an eye approximation because an AABB carries no entity eye height. Entity and camera hooks use actual eye/camera positions.
-- Interior classification is a ray-based heuristic, not a watertight flood simulation. The remaining M6/M16/M17/M18 and OPT1 runtime checks in PROGRESS.md still require gameplay or profiling evidence.
+- Interior classification combines ray tests with exterior access across each layer and upward from lower openings. It does not model time-dependent flooding or water entering over the rim.

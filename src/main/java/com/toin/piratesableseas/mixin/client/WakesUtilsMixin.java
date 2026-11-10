@@ -1,5 +1,6 @@
 package com.toin.piratesableseas.mixin.client;
 
+import com.toin.piratesableseas.hull.HullInteriorQuery;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
@@ -23,6 +24,9 @@ public abstract class WakesUtilsMixin {
     private static boolean sableseas$isEntityUnderwater(Level world, Entity entity) {
         if (entity == null || world == null) {
             return false;
+        }
+        if (HullInteriorQuery.isDryInterior(world, entity.getX(), entity.getY() + 0.1, entity.getZ())) {
+            return true;
         }
         double maxY = entity.getBoundingBox().maxY;
 

@@ -123,6 +123,20 @@ public final class HullInteriorQuery {
         }
     }
 
+    /** Broad phase for render quads. Does not replace the cached camera proximity query. */
+    public static boolean mayOverlap(Level level, double minX, double maxX, double minY, double maxY,
+            double minZ, double maxZ) {
+        Snapshot snapshot = SNAPSHOTS.get(level);
+        if (snapshot == null) return false;
+        for (Candidate candidate : snapshot.candidates) {
+            double dx = Math.max(0, Math.max(minX - candidate.cx, candidate.cx - maxX));
+            double dy = Math.max(0, Math.max(minY - candidate.cy, candidate.cy - maxY));
+            double dz = Math.max(0, Math.max(minZ - candidate.cz, candidate.cz - maxZ));
+            if (dx * dx + dy * dy + dz * dz <= candidate.radiusSquared) return true;
+        }
+        return false;
+    }
+
     /**
      * The indexed broad phase visits only sublevels whose sphere overlaps the point's
      * horizontal cell, plus exceptionally large sublevels. After thread-local

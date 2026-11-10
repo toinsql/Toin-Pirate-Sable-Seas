@@ -77,7 +77,6 @@ public class OceanRenderer {
     private static final float[] vertB0 = new float[TOTAL_VERT_0_MAX];
     private static final float[] vertA0 = new float[TOTAL_VERT_0_MAX];
     private static final boolean[] isWaterCol0 = new boolean[TOTAL_VERT_0_MAX];
-    private static final boolean[] interior0 = new boolean[TOTAL_VERT_0_MAX];
 
     // Pre-allocated flat buffers for Ring 1
     private static final float[] vertY1 = new float[TOTAL_VERT_1_MAX];
@@ -88,8 +87,11 @@ public class OceanRenderer {
     private static final int[] vertLight1 = new int[TOTAL_VERT_1_MAX];
     private static final float[] vertA1 = new float[TOTAL_VERT_1_MAX];
     private static final boolean[] isWaterCol1 = new boolean[TOTAL_VERT_1_MAX];
-    private static final boolean[] interior1 = new boolean[TOTAL_VERT_1_MAX];
     private static boolean cullInteriors;
+    private static final HullSurfaceMask HULL_MASK = new HullSurfaceMask();
+    private static final HullClippedQuadConsumer CLIPPED_WATER = new HullClippedQuadConsumer(true);
+    private static final HullClippedQuadConsumer CLIPPED_FOAM = new HullClippedQuadConsumer(false);
+    private static final HullClippedQuadConsumer CLIPPED_WHITECAPS = new HullClippedQuadConsumer(false);
 
     // Pre-allocated flat buffers for Ring 2
     private static final float[] vertY2 = new float[TOTAL_VERT_2];
@@ -968,26 +970,7 @@ public class OceanRenderer {
             vertA0[steps0 * count0] = vertA1[i1Max * count1 + j1Min];
         }
 
-        // Border stitching is complete, so these are the final surface heights used by the quads.
         cullInteriors = HullInteriorQuery.hasNearbySubLevels(level, camX, camZ, (radius1 + 16.0) * Math.sqrt(2.0));
-        if (cullInteriors) {
-            for (int i = 0; i <= steps0; i++) {
-                double wx = minX0 + i * STEP_0;
-                for (int j = 0; j <= steps0; j++) {
-                    int idx = i * count0 + j;
-                    interior0[idx] = HullInteriorQuery.isDryInterior(level, wx, vertY0[idx], minZ0 + j * STEP_0);
-                }
-            }
-            if (r2 > radius0) {
-                for (int i = 0; i <= steps1; i++) {
-                    double wx = minX1 + i * STEP_1;
-                    for (int j = 0; j <= steps1; j++) {
-                        int idx = i * count1 + j;
-                        interior1[idx] = HullInteriorQuery.isDryInterior(level, wx, vertY1[idx], minZ1 + j * STEP_1);
-                    }
-                }
-            }
-        }
 
         // Disable Iris flat face normal overwrite for smooth vertex normals
         boolean prevFaceNormalOverwrite = IrisCompat.disableFaceNormalOverwrite();
@@ -1055,7 +1038,7 @@ public class OceanRenderer {
                 int r0InnerJ1 = (radius1 + radius0) / STEP_1;
 
                 if (camI1 < r0InnerI0 || camI1 >= r0InnerI1 || camJ1 < r0InnerJ0 || camJ1 >= r0InnerJ1) {
-                    renderRing1Quad(camI1, camJ1, consumer, foamConsumer, whitecapsConsumer, poseMatrix, irisBuilder, waterBlockId, count1, minX1, minZ1, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
+                    renderRing1Quad(level, camI1, camJ1, consumer, foamConsumer, whitecapsConsumer, poseMatrix, irisBuilder, waterBlockId, count1, minX1, minZ1, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
                 }
 
                 int maxR1 = Math.max(Math.max(camI1, steps1 - 1 - camI1), Math.max(camJ1, steps1 - 1 - camJ1));
@@ -1072,13 +1055,13 @@ public class OceanRenderer {
                     if (minJ >= 0 && minJ < steps1) {
                         for (int i = clampedMinI; i <= clampedMaxI; i++) {
                             if (i >= r0InnerI0 && i < r0InnerI1 && minJ >= r0InnerJ0 && minJ < r0InnerJ1) continue;
-                            renderRing1Quad(i, minJ, consumer, foamConsumer, whitecapsConsumer, poseMatrix, irisBuilder, waterBlockId, count1, minX1, minZ1, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
+                            renderRing1Quad(level, i, minJ, consumer, foamConsumer, whitecapsConsumer, poseMatrix, irisBuilder, waterBlockId, count1, minX1, minZ1, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
                         }
                     }
                     if (maxJ >= 0 && maxJ < steps1) {
                         for (int i = clampedMinI; i <= clampedMaxI; i++) {
                             if (i >= r0InnerI0 && i < r0InnerI1 && maxJ >= r0InnerJ0 && maxJ < r0InnerJ1) continue;
-                            renderRing1Quad(i, maxJ, consumer, foamConsumer, whitecapsConsumer, poseMatrix, irisBuilder, waterBlockId, count1, minX1, minZ1, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
+                            renderRing1Quad(level, i, maxJ, consumer, foamConsumer, whitecapsConsumer, poseMatrix, irisBuilder, waterBlockId, count1, minX1, minZ1, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
                         }
                     }
                     // Left & Right edges (excluding corners already rendered in Top/Bottom)
@@ -1087,13 +1070,13 @@ public class OceanRenderer {
                     if (minI >= 0 && minI < steps1) {
                         for (int j = leftStartJ; j <= leftEndJ; j++) {
                             if (minI >= r0InnerI0 && minI < r0InnerI1 && j >= r0InnerJ0 && j < r0InnerJ1) continue;
-                            renderRing1Quad(minI, j, consumer, foamConsumer, whitecapsConsumer, poseMatrix, irisBuilder, waterBlockId, count1, minX1, minZ1, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
+                            renderRing1Quad(level, minI, j, consumer, foamConsumer, whitecapsConsumer, poseMatrix, irisBuilder, waterBlockId, count1, minX1, minZ1, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
                         }
                     }
                     if (maxI >= 0 && maxI < steps1) {
                         for (int j = leftStartJ; j <= leftEndJ; j++) {
                             if (maxI >= r0InnerI0 && maxI < r0InnerI1 && j >= r0InnerJ0 && j < r0InnerJ1) continue;
-                            renderRing1Quad(maxI, j, consumer, foamConsumer, whitecapsConsumer, poseMatrix, irisBuilder, waterBlockId, count1, minX1, minZ1, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
+                            renderRing1Quad(level, maxI, j, consumer, foamConsumer, whitecapsConsumer, poseMatrix, irisBuilder, waterBlockId, count1, minX1, minZ1, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
                         }
                     }
                 }
@@ -1191,7 +1174,6 @@ public class OceanRenderer {
         int idx01 = i * count0 + (j + 1);
         int idx10 = (i + 1) * count0 + j;
         int idx11 = (i + 1) * count0 + (j + 1);
-        if (cullInteriors && interior0[idx00] && interior0[idx01] && interior0[idx10] && interior0[idx11]) return;
 
         double x0 = minX0 + i * STEP_0;
         double x1 = x0 + STEP_0;
@@ -1200,6 +1182,17 @@ public class OceanRenderer {
 
         if (!isWaterCol0[idx00] && !isWaterCol0[idx10] && !isWaterCol0[idx11] && !isWaterCol0[idx01]) {
             return;
+        }
+
+        if (cullInteriors) {
+            HULL_MASK.sample(level, x0, x1, z0, z1, vertY0[idx00], vertY0[idx01],
+                    vertY0[idx11], vertY0[idx10]);
+            if (HULL_MASK.isEmpty()) return;
+            if (!HULL_MASK.isFull()) {
+                consumer = CLIPPED_WATER.bind(consumer, HULL_MASK, isCameraUnderwater);
+                if (foamConsumer != null) foamConsumer = CLIPPED_FOAM.bind(foamConsumer, HULL_MASK, false);
+                if (whitecapsConsumer != null) whitecapsConsumer = CLIPPED_WHITECAPS.bind(whitecapsConsumer, HULL_MASK, false);
+            }
         }
 
         float wc00 = whitecapVal0[idx00];
@@ -1330,6 +1323,7 @@ public class OceanRenderer {
     }
 
     private static void renderRing1Quad(
+            ClientLevel level,
             int i, int j,
             VertexConsumer consumer, VertexConsumer foamConsumer,
             VertexConsumer whitecapsConsumer,
@@ -1346,7 +1340,6 @@ public class OceanRenderer {
         int idx01 = i * count1 + (j + 1);
         int idx10 = (i + 1) * count1 + j;
         int idx11 = (i + 1) * count1 + (j + 1);
-        if (cullInteriors && interior1[idx00] && interior1[idx01] && interior1[idx10] && interior1[idx11]) return;
 
         double x0 = minX1 + i * STEP_1;
         double x1 = x0 + STEP_1;
@@ -1355,6 +1348,17 @@ public class OceanRenderer {
 
         if (!isWaterCol1[idx00] && !isWaterCol1[idx10] && !isWaterCol1[idx11] && !isWaterCol1[idx01]) {
             return;
+        }
+
+        if (cullInteriors) {
+            HULL_MASK.sample(level, x0, x1, z0, z1, vertY1[idx00], vertY1[idx01],
+                    vertY1[idx11], vertY1[idx10]);
+            if (HULL_MASK.isEmpty()) return;
+            if (!HULL_MASK.isFull()) {
+                consumer = CLIPPED_WATER.bind(consumer, HULL_MASK, isCameraUnderwater);
+                if (foamConsumer != null) foamConsumer = CLIPPED_FOAM.bind(foamConsumer, HULL_MASK, false);
+                if (whitecapsConsumer != null) whitecapsConsumer = CLIPPED_WHITECAPS.bind(whitecapsConsumer, HULL_MASK, false);
+            }
         }
 
         float wc00 = whitecapVal1[idx00];
