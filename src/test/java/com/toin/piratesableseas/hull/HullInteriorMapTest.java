@@ -73,6 +73,23 @@ class HullInteriorMapTest {
         assertFalse(map.isInterior(OX + 7, OY + 3, OZ + 4));
     }
 
+    @Test void visualMaskCoversTheDeckUnderAFixture() {
+        boolean[][][] blocks = grid();
+        hull(blocks, 3, true);
+        blocks[7][1][4] = true;
+        HullInteriorMap map = map(blocks, 32, 6, 0);
+        double x = OX + 7, z = OZ + 4;
+        // A sloping wave crosses the deck/fixture boundary within one render quad.
+        double[][] wave = {{x, OY + 0.9, z}, {x, OY + 1.1, z + 1},
+                {x + 1, OY + 1.2, z + 1}, {x + 1, OY + 0.8, z}};
+        HullQuadClip clip = new HullQuadClip();
+        clip.reset();
+        for (var box : map.renderBoxes()) clip.subtract(wave, box);
+        assertTrue(clip.isEmpty());
+        assertFalse(map.isInterior((int) x, OY, (int) z));
+        assertFalse(map.isInterior((int) x, OY + 1, (int) z));
+    }
+
     @Test void floorHoleOpensOnlyTheConnectedCompartment() {
         boolean[][][] blocks = grid();
         hull(blocks, 3, true);

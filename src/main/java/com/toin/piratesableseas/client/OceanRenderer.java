@@ -1836,6 +1836,13 @@ public class OceanRenderer {
                 .setLight(light11)
                 .setNormal(0.0f, 1.0f, 0.0f);
 
+        // Reverse the winding around corner 00 so both faces use the 00–11 diagonal.
+        consumer.addVertex(poseMatrix, relX0, y00 - (float) camY, relZ0)
+                .setColor(r0, g0, b0, a0)
+                .setUv(u0, v0)
+                .setLight(light00)
+                .setNormal(0.0f, -1.0f, 0.0f);
+
         consumer.addVertex(poseMatrix, relX1, y10 - (float) camY, relZ0)
                 .setColor(br3, bg3, bb3, a3)
                 .setUv(u1, v0)
@@ -2019,12 +2026,6 @@ public class OceanRenderer {
                 .setColor(r1, g1, b1, a1)
                 .setUv(u0, v1)
                 .setLight(light01)
-                .setNormal(0.0f, -1.0f, 0.0f);
-
-        consumer.addVertex(poseMatrix, relX0, y00 - (float) camY, relZ0)
-                .setColor(r0, g0, b0, a0)
-                .setUv(u0, v0)
-                .setLight(light00)
                 .setNormal(0.0f, -1.0f, 0.0f);
 
         if (irisBuilder != null) {

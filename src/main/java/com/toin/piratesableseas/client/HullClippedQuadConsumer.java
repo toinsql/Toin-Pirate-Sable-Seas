@@ -35,7 +35,7 @@ final class HullClippedQuadConsumer implements VertexConsumer {
 
     @Override
     public VertexConsumer addVertex(float x, float y, float z) {
-        corner = underside ? 3 - next : next;
+        corner = underside ? (4 - next) & 3 : next;
         next++;
         float[] vertex = corners[corner];
         vertex[0] = x;

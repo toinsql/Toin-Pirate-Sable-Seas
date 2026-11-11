@@ -15,6 +15,8 @@ The first player test confirmed dry movement and camera behavior. It reproduced 
 - Opened copies of `New World` on the same saved camera, with the `stormy` preset and Wakes installed. Captured five wave phases on `c9dfa90`, five with the new CPU clipping, and five with Iris and Super Duper Vanilla enabled.
 - The blue triangles along the inside wall disappeared at the compared camera angle when the crest stayed below the rim. Crests above the hull still render across the opening. Audio and the submerged compartment were not checked in this run.
 - `compileJava test --no-daemon` passed with 233 tests. The clipping tests cover straight and rotated cuts, overlapping boxes, coplanar boundaries and sloped wave triangles.
+- The follow-up covers the deck block under a solid fixture and uses the same triangle diagonal on both water faces. The suite passed with 234 tests, including a sloped wave crossing the fixture-to-deck boundary.
+- Splash emission checks the current pose of the entity's tracked hull when needed. The client filters both local and server-sent sounds. Retest water entry and exit from inside a moving hull and then repeat in exterior water.
 
 ## In-game checks still required
 

@@ -218,6 +218,11 @@ public abstract class PlayerWaveMixin extends Entity {
 
         // Player water entry splash: scales with fall height and entity tallness, with fixed standard human weight
         if (!wasInWater && inWater) {
+            if (HullInteriorQuery.isDryForWaterTransition(self, false)) {
+                this.pirate_sable_seas$wasInWater = false;
+                this.pirate_sable_seas$maxAirborneFall = 0.0;
+                return;
+            }
             double entryVy = this.pirate_sable_seas$prevMotionY;
             double fallDist = Math.max((double) this.pirate_sable_seas$prevFallDistance, this.pirate_sable_seas$maxAirborneFall);
             double fallFromVel = (entryVy < 0.0) ? (entryVy * entryVy) / (2.0 * 0.08 * 9.81) : 0.0;
@@ -246,7 +251,7 @@ public abstract class PlayerWaveMixin extends Entity {
                 if (world instanceof net.minecraft.server.level.ServerLevel serverLevel) {
                     serverLevel.playSound(
                             null,
-                            self.getX(), splashY, self.getZ(),
+                            self.getX(), self.getY() + 0.1, self.getZ(),
                             net.minecraft.sounds.SoundEvents.PLAYER_SPLASH,
                             net.minecraft.sounds.SoundSource.PLAYERS,
                             volume, pitch
@@ -254,7 +259,7 @@ public abstract class PlayerWaveMixin extends Entity {
                     if (fallHeight > 2.5) {
                         serverLevel.playSound(
                                 null,
-                                self.getX(), splashY, self.getZ(),
+                                self.getX(), self.getY() + 0.1, self.getZ(),
                                 net.minecraft.sounds.SoundEvents.GENERIC_SPLASH,
                                 net.minecraft.sounds.SoundSource.PLAYERS,
                                 volume * 0.85f, pitch * 0.90f
@@ -262,7 +267,7 @@ public abstract class PlayerWaveMixin extends Entity {
                     }
                 } else if (world.isClientSide()) {
                     world.playLocalSound(
-                            self.getX(), splashY, self.getZ(),
+                            self.getX(), self.getY() + 0.1, self.getZ(),
                             net.minecraft.sounds.SoundEvents.PLAYER_SPLASH,
                             net.minecraft.sounds.SoundSource.PLAYERS,
                             volume, pitch, false

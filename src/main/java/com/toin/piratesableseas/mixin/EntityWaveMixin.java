@@ -71,6 +71,11 @@ public abstract class EntityWaveMixin {
         return HullInteriorQuery.isDryInterior(this.level(), this.getX(), y, this.getZ());
     }
 
+    @Inject(method = "doWaterSplashEffect", at = @At("HEAD"), cancellable = true)
+    private void sableSeas$skipDrySplash(CallbackInfo ci) {
+        if (HullInteriorQuery.isDryForWaterTransition((Entity) (Object) this, false)) ci.cancel();
+    }
+
     /**
      * Checks if the entity is within the sea-level ocean water column.
      */

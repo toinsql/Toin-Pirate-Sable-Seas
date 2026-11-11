@@ -121,6 +121,14 @@ public final class HullInteriorMap {
             if (y > 0 && solid.isSolid(ox + x, oy + y - 1, oz + z)) pending.set(i - layer);
             if (y + 1 < sy && solid.isSolid(ox + x, oy + y + 1, oz + z)) pending.set(i + layer);
         }
+        // The deck under a fixture can be two cells away from dry air. Include
+        // its solid support as well, without extending the mask into open water.
+        for (int i = pending.nextSetBit(layer); i >= 0; i = pending.nextSetBit(i + 1)) {
+            if (interior.get(i)) continue;
+            int support = i - layer;
+            int x = support % sx, z = (support / sx) % sz, y = support / layer;
+            if (solid.isSolid(ox + x, oy + y, oz + z)) pending.set(support);
+        }
         List<Box> boxes = new ArrayList<>();
         for (int i = pending.nextSetBit(0); i >= 0; i = pending.nextSetBit(i)) {
             if (Thread.currentThread().isInterrupted()) throw new CancellationException("Hull computation cancelled");

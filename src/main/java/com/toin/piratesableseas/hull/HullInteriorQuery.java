@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import org.joml.Vector3d;
@@ -197,6 +198,17 @@ public final class HullInteriorQuery {
     public static boolean isDryInterior(Level level, double x, double y, double z) {
         if (level == null || !Double.isFinite(x) || !Double.isFinite(y) || !Double.isFinite(z)) return false;
         return isDryInterior(SNAPSHOTS.get(level), x, y, z);
+    }
+
+    /** Level-thread sound/particle transitions can occur before the end-of-tick pose snapshot. */
+    public static boolean isDryForWaterTransition(Entity entity, boolean includeEyes) {
+        Level level = entity.level();
+        Snapshot snapshot = SNAPSHOTS.get(level);
+        if (snapshot == null || snapshot.candidates.length == 0) return false;
+        double x = entity.getX(), feet = entity.getY() + 0.1, z = entity.getZ();
+        return isDryInterior(snapshot, x, feet, z)
+                || (includeEyes && isDryInterior(snapshot, x, entity.getEyeY(), z))
+                || SableSubLevelHandler.isDryOnTrackedHull(entity, includeEyes);
     }
 
     /** Publishes the current client tick's already-built snapshot to chunk workers. */

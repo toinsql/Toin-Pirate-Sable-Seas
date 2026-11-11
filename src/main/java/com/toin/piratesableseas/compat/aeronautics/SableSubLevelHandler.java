@@ -1612,6 +1612,26 @@ public final class SableSubLevelHandler {
         }
     }
 
+    /** Uses the current pose of the ship carrying the entity when a fluid transition fires. */
+    public static boolean isDryOnTrackedHull(net.minecraft.world.entity.Entity entity, boolean includeEyes) {
+        if (!sableAvailable) return false;
+        try {
+            var sublevel = dev.ryanhcode.sable.Sable.HELPER.getTrackingOrVehicleSubLevel(entity);
+            if (sublevel == null) return false;
+            Level level = entity.level();
+            var map = HullInteriorManager.getOrCompute(level, sublevel, level.getGameTime());
+            if (map == null) return false;
+            var pose = sublevel.logicalPose();
+            var feet = pose.transformPositionInverse(new Vec3(entity.getX(), entity.getY() + 0.1, entity.getZ()));
+            if (map.isInterior(Mth.floor(feet.x), Mth.floor(feet.y), Mth.floor(feet.z))) return true;
+            if (!includeEyes) return false;
+            var eyes = pose.transformPositionInverse(entity.getEyePosition());
+            return map.isInterior(Mth.floor(eyes.x), Mth.floor(eyes.y), Mth.floor(eyes.z));
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
     /** Copies the pose's transformed plot origin and orientation into the supplied array. */
     public static boolean getInteriorTransform(Object subLevel, double[] out) {
         return getInteriorTransform(subLevel, Float.NaN, out);
