@@ -17,6 +17,7 @@ The first player test confirmed dry movement and camera behavior. It reproduced 
 - `compileJava test --no-daemon` passed with 233 tests. The clipping tests cover straight and rotated cuts, overlapping boxes, coplanar boundaries and sloped wave triangles.
 - The follow-up covers the deck block under a solid fixture and uses the same triangle diagonal on both water faces. The suite passed with 234 tests, including a sloped wave crossing the fixture-to-deck boundary.
 - Splash emission checks the current pose of the entity's tracked hull when needed. The client filters both local and server-sent sounds. Retest water entry and exit from inside a moving hull and then repeat in exterior water.
+- Fixed a follow-up regression that emitted five vertices for the top water face and three for the bottom face. A recording consumer now verifies both winding orders and the four-vertex counts. The full suite passed with 235 tests. Four captures on the copied ship showed continuous exterior water. With subtitles enabled, a server `playsound` splash produced a subtitle above the hull and no subtitle when its source was below the rim inside the dry volume.
 
 ## In-game checks still required
 

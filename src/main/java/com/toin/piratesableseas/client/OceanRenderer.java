@@ -1771,7 +1771,7 @@ public class OceanRenderer {
         }
     }
 
-    private static void renderQuadTop(
+    static void renderQuadTop(
             VertexConsumer consumer, Matrix4f poseMatrix, Object irisBuilder, int waterBlockId,
             double x0, double x1, double z0, double z1,
             float y00, float y01, float y11, float y10,
@@ -1835,13 +1835,6 @@ public class OceanRenderer {
                 .setUv(u1, v1)
                 .setLight(light11)
                 .setNormal(0.0f, 1.0f, 0.0f);
-
-        // Reverse the winding around corner 00 so both faces use the 00–11 diagonal.
-        consumer.addVertex(poseMatrix, relX0, y00 - (float) camY, relZ0)
-                .setColor(r0, g0, b0, a0)
-                .setUv(u0, v0)
-                .setLight(light00)
-                .setNormal(0.0f, -1.0f, 0.0f);
 
         consumer.addVertex(poseMatrix, relX1, y10 - (float) camY, relZ0)
                 .setColor(br3, bg3, bb3, a3)
@@ -1989,7 +1982,7 @@ public class OceanRenderer {
                 .setLight(light10);
     }
 
-    private static void renderQuadBottom(
+    static void renderQuadBottom(
             VertexConsumer consumer, Matrix4f poseMatrix, Object irisBuilder, int waterBlockId,
             double x0, double x1, double z0, double z1,
             float y00, float y01, float y11, float y10,
@@ -2009,6 +2002,13 @@ public class OceanRenderer {
         if (irisBuilder != null) {
             IrisCompat.beginWaterBlock(irisBuilder, waterBlockId, (int) Math.floor(relX0), (int) Math.floor(y00 - camY), (int) Math.floor(relZ0));
         }
+
+        // Reverse the winding around corner 00 so both faces use the 00–11 diagonal.
+        consumer.addVertex(poseMatrix, relX0, y00 - (float) camY, relZ0)
+                .setColor(r0, g0, b0, a0)
+                .setUv(u0, v0)
+                .setLight(light00)
+                .setNormal(0.0f, -1.0f, 0.0f);
 
         consumer.addVertex(poseMatrix, relX1, y10 - (float) camY, relZ0)
                 .setColor(r3, g3, b3, a3)
