@@ -10,6 +10,12 @@ The first player test confirmed dry movement and camera behavior. It reproduced 
 - Obsolete background computations are interrupted and check cancellation before scanning each column. A unit test checks cancellation before the block query runs.
 - Block snapshots iterate loaded plot chunks and avoid allocating a ChunkPos for every column.
 
+## Visual regression check
+
+- Opened copies of `New World` on the same saved camera, with the `stormy` preset and Wakes installed. Captured five wave phases on `c9dfa90`, five with the new CPU clipping, and five with Iris and Super Duper Vanilla enabled.
+- The blue triangles along the inside wall disappeared at the compared camera angle when the crest stayed below the rim. Crests above the hull still render across the opening. Audio and the submerged compartment were not checked in this run.
+- `compileJava test --no-daemon` passed with 233 tests. The clipping tests cover straight and rotated cuts, overlapping boxes, coplanar boundaries and sloped wave triangles.
+
 ## In-game checks still required
 
 - Test a hull with floor and walls, no roof; compare standing inside, outside and crossing the wall or deck boundary on client and server.
@@ -21,6 +27,6 @@ The first player test confirmed dry movement and camera behavior. It reproduced 
 ## Known design limitations
 
 - Chunk meshes are cached. Their interior water-face culling changes only when those chunks are rebuilt normally; no automatic remeshing is implemented for moving hulls or map edits.
-- Ocean CPU culling subdivides quads in the two closest rings near the hull. Overworld Wakes quads use the same mask, including trails created before the ship moved over them. The sampled boundary is approximate and still needs visual verification. M7.8 remains out of scope.
+- Ocean CPU clipping subtracts boxes merged from dry cells and adjacent solid blocks from the two closest rings and Overworld Wakes quads, using the interpolated render pose. The scratch space is reused, and exceptionally complex intersections fall back to drawing the original quad. M7.8 remains out of scope.
 - `isDryInteriorAabb` uses the top-center point as an eye approximation because an AABB carries no entity eye height. Entity and camera hooks use actual eye/camera positions.
 - Interior classification combines ray tests with exterior access across each layer and upward from lower openings. It does not model time-dependent flooding or water entering over the rim.

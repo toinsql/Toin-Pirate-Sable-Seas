@@ -87,7 +87,7 @@ public class OceanRenderer {
     private static final int[] vertLight1 = new int[TOTAL_VERT_1_MAX];
     private static final float[] vertA1 = new float[TOTAL_VERT_1_MAX];
     private static final boolean[] isWaterCol1 = new boolean[TOTAL_VERT_1_MAX];
-    private static boolean cullInteriors;
+    private static HullInteriorQuery.RenderHulls renderHulls;
     private static final HullSurfaceMask HULL_MASK = new HullSurfaceMask();
     private static final HullClippedQuadConsumer CLIPPED_WATER = new HullClippedQuadConsumer(true);
     private static final HullClippedQuadConsumer CLIPPED_FOAM = new HullClippedQuadConsumer(false);
@@ -970,7 +970,7 @@ public class OceanRenderer {
             vertA0[steps0 * count0] = vertA1[i1Max * count1 + j1Min];
         }
 
-        cullInteriors = HullInteriorQuery.hasNearbySubLevels(level, camX, camZ, (radius1 + 16.0) * Math.sqrt(2.0));
+        renderHulls = HullInteriorQuery.renderHulls(level, partialTick);
 
         // Disable Iris flat face normal overwrite for smooth vertex normals
         boolean prevFaceNormalOverwrite = IrisCompat.disableFaceNormalOverwrite();
@@ -1038,7 +1038,7 @@ public class OceanRenderer {
                 int r0InnerJ1 = (radius1 + radius0) / STEP_1;
 
                 if (camI1 < r0InnerI0 || camI1 >= r0InnerI1 || camJ1 < r0InnerJ0 || camJ1 >= r0InnerJ1) {
-                    renderRing1Quad(level, camI1, camJ1, consumer, foamConsumer, whitecapsConsumer, poseMatrix, irisBuilder, waterBlockId, count1, minX1, minZ1, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
+                    renderRing1Quad(camI1, camJ1, consumer, foamConsumer, whitecapsConsumer, poseMatrix, irisBuilder, waterBlockId, count1, minX1, minZ1, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
                 }
 
                 int maxR1 = Math.max(Math.max(camI1, steps1 - 1 - camI1), Math.max(camJ1, steps1 - 1 - camJ1));
@@ -1055,13 +1055,13 @@ public class OceanRenderer {
                     if (minJ >= 0 && minJ < steps1) {
                         for (int i = clampedMinI; i <= clampedMaxI; i++) {
                             if (i >= r0InnerI0 && i < r0InnerI1 && minJ >= r0InnerJ0 && minJ < r0InnerJ1) continue;
-                            renderRing1Quad(level, i, minJ, consumer, foamConsumer, whitecapsConsumer, poseMatrix, irisBuilder, waterBlockId, count1, minX1, minZ1, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
+                            renderRing1Quad(i, minJ, consumer, foamConsumer, whitecapsConsumer, poseMatrix, irisBuilder, waterBlockId, count1, minX1, minZ1, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
                         }
                     }
                     if (maxJ >= 0 && maxJ < steps1) {
                         for (int i = clampedMinI; i <= clampedMaxI; i++) {
                             if (i >= r0InnerI0 && i < r0InnerI1 && maxJ >= r0InnerJ0 && maxJ < r0InnerJ1) continue;
-                            renderRing1Quad(level, i, maxJ, consumer, foamConsumer, whitecapsConsumer, poseMatrix, irisBuilder, waterBlockId, count1, minX1, minZ1, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
+                            renderRing1Quad(i, maxJ, consumer, foamConsumer, whitecapsConsumer, poseMatrix, irisBuilder, waterBlockId, count1, minX1, minZ1, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
                         }
                     }
                     // Left & Right edges (excluding corners already rendered in Top/Bottom)
@@ -1070,13 +1070,13 @@ public class OceanRenderer {
                     if (minI >= 0 && minI < steps1) {
                         for (int j = leftStartJ; j <= leftEndJ; j++) {
                             if (minI >= r0InnerI0 && minI < r0InnerI1 && j >= r0InnerJ0 && j < r0InnerJ1) continue;
-                            renderRing1Quad(level, minI, j, consumer, foamConsumer, whitecapsConsumer, poseMatrix, irisBuilder, waterBlockId, count1, minX1, minZ1, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
+                            renderRing1Quad(minI, j, consumer, foamConsumer, whitecapsConsumer, poseMatrix, irisBuilder, waterBlockId, count1, minX1, minZ1, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
                         }
                     }
                     if (maxI >= 0 && maxI < steps1) {
                         for (int j = leftStartJ; j <= leftEndJ; j++) {
                             if (maxI >= r0InnerI0 && maxI < r0InnerI1 && j >= r0InnerJ0 && j < r0InnerJ1) continue;
-                            renderRing1Quad(level, maxI, j, consumer, foamConsumer, whitecapsConsumer, poseMatrix, irisBuilder, waterBlockId, count1, minX1, minZ1, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
+                            renderRing1Quad(maxI, j, consumer, foamConsumer, whitecapsConsumer, poseMatrix, irisBuilder, waterBlockId, count1, minX1, minZ1, (float) baseWaterLevel, timeSec, u0, u1, v0, v1, texturedFoam, foamDist, radius1, isCameraUnderwater, stormDriftX, stormDriftZ, camX, camY, camZ);
                         }
                     }
                 }
@@ -1184,8 +1184,8 @@ public class OceanRenderer {
             return;
         }
 
-        if (cullInteriors) {
-            HULL_MASK.sample(level, x0, x1, z0, z1, vertY0[idx00], vertY0[idx01],
+        if (!renderHulls.isEmpty()) {
+            HULL_MASK.sample(renderHulls, x0, x1, z0, z1, vertY0[idx00], vertY0[idx01],
                     vertY0[idx11], vertY0[idx10]);
             if (HULL_MASK.isEmpty()) return;
             if (!HULL_MASK.isFull()) {
@@ -1323,7 +1323,6 @@ public class OceanRenderer {
     }
 
     private static void renderRing1Quad(
-            ClientLevel level,
             int i, int j,
             VertexConsumer consumer, VertexConsumer foamConsumer,
             VertexConsumer whitecapsConsumer,
@@ -1350,8 +1349,8 @@ public class OceanRenderer {
             return;
         }
 
-        if (cullInteriors) {
-            HULL_MASK.sample(level, x0, x1, z0, z1, vertY1[idx00], vertY1[idx01],
+        if (!renderHulls.isEmpty()) {
+            HULL_MASK.sample(renderHulls, x0, x1, z0, z1, vertY1[idx00], vertY1[idx01],
                     vertY1[idx11], vertY1[idx10]);
             if (HULL_MASK.isEmpty()) return;
             if (!HULL_MASK.isFull()) {

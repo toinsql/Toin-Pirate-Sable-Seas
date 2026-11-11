@@ -26,7 +26,7 @@ public final class HullInteriorQuery {
         final double[] local = new double[3];
     }
 
-    private record Candidate(HullInteriorMap map, double ox, double oy, double oz,
+    private record Candidate(Object sublevel, HullInteriorMap map, double ox, double oy, double oz,
             double qx, double qy, double qz, double qw, double sx, double sy, double sz,
             double cx, double cy, double cz, double radiusSquared) {}
 
@@ -40,6 +40,8 @@ public final class HullInteriorQuery {
         final boolean hasSublevels;
         double lastX = Double.NaN, lastZ, lastRadius;
         boolean lastNearby;
+        RenderHulls renderHulls;
+        float renderPartialTick = Float.NaN;
 
         Snapshot(long[] keys, Candidate[][] buckets, Candidate[] large, Candidate[] candidates, boolean hasSublevels) {
             this.keys = keys;
@@ -62,7 +64,7 @@ public final class HullInteriorQuery {
                 if (map == null) continue;
                 double[] pose = new double[10];
                 if (!SableSubLevelHandler.getInteriorTransform(sublevel, pose)) continue;
-                Candidate candidate = candidate(map, pose);
+                Candidate candidate = candidate(sublevel, map, pose);
                 if (candidate == null) continue;
                 candidates.add(candidate);
                 double radius = Math.sqrt(candidate.radiusSquared);
@@ -123,18 +125,68 @@ public final class HullInteriorQuery {
         }
     }
 
-    /** Broad phase for render quads. Does not replace the cached camera proximity query. */
-    public static boolean mayOverlap(Level level, double minX, double maxX, double minY, double maxY,
-            double minZ, double maxZ) {
+    /** Render-thread only: prepare displayed poses once per tick snapshot and partial tick. */
+    public static RenderHulls renderHulls(Level level, float partialTick) {
         Snapshot snapshot = SNAPSHOTS.get(level);
-        if (snapshot == null) return false;
-        for (Candidate candidate : snapshot.candidates) {
-            double dx = Math.max(0, Math.max(minX - candidate.cx, candidate.cx - maxX));
-            double dy = Math.max(0, Math.max(minY - candidate.cy, candidate.cy - maxY));
-            double dz = Math.max(0, Math.max(minZ - candidate.cz, candidate.cz - maxZ));
-            if (dx * dx + dy * dy + dz * dz <= candidate.radiusSquared) return true;
+        if (snapshot == null || snapshot.candidates.length == 0) return RenderHulls.EMPTY;
+        if (snapshot.renderHulls != null && snapshot.renderPartialTick == partialTick) return snapshot.renderHulls;
+        Candidate[] poses = new Candidate[snapshot.candidates.length];
+        double[] transform = new double[10];
+        for (int i = 0; i < poses.length; i++) {
+            Candidate current = snapshot.candidates[i];
+            Candidate render = SableSubLevelHandler.getInteriorTransform(current.sublevel, partialTick, transform)
+                    ? candidate(current.sublevel, current.map, transform) : null;
+            poses[i] = render != null ? render : current;
         }
-        return false;
+        snapshot.renderPartialTick = partialTick;
+        snapshot.renderHulls = new RenderHulls(poses);
+        return snapshot.renderHulls;
+    }
+
+    public static final class RenderHulls {
+        private static final RenderHulls EMPTY = new RenderHulls(new Candidate[0]);
+        private final Candidate[] candidates;
+        private final double[][] local = new double[4][3];
+
+        private RenderHulls(Candidate[] candidates) { this.candidates = candidates; }
+
+        public boolean isEmpty() { return candidates.length == 0; }
+
+        /** Cheap world rejection, then exact clipping against cached plot-space boxes. */
+        public void clip(HullQuadClip clip, double[][] corners,
+                double minX, double maxX, double minY, double maxY, double minZ, double maxZ) {
+            for (Candidate c : candidates) {
+                List<HullInteriorMap.Box> boxes = c.map.renderBoxes();
+                if (boxes.isEmpty()) continue;
+                double dx = Math.max(0, Math.max(minX - c.cx, c.cx - maxX));
+                double dy = Math.max(0, Math.max(minY - c.cy, c.cy - maxY));
+                double dz = Math.max(0, Math.max(minZ - c.cz, c.cz - maxZ));
+                if (dx * dx + dy * dy + dz * dz > c.radiusSquared) continue;
+                double lx0 = Double.POSITIVE_INFINITY, ly0 = lx0, lz0 = lx0;
+                double lx1 = Double.NEGATIVE_INFINITY, ly1 = lx1, lz1 = lx1;
+                for (int i = 0; i < 4; i++) {
+                    double[] point = local[i];
+                    HullTransformMath.worldToLocal(corners[i][0], corners[i][1], corners[i][2],
+                            c.ox, c.oy, c.oz, c.qx, c.qy, c.qz, c.qw, point);
+                    point[0] /= c.sx;
+                    point[1] /= c.sy;
+                    point[2] /= c.sz;
+                    lx0 = Math.min(lx0, point[0]);
+                    ly0 = Math.min(ly0, point[1]);
+                    lz0 = Math.min(lz0, point[2]);
+                    lx1 = Math.max(lx1, point[0]);
+                    ly1 = Math.max(ly1, point[1]);
+                    lz1 = Math.max(lz1, point[2]);
+                }
+                for (int i = 0; i < boxes.size(); i++) {
+                    HullInteriorMap.Box box = boxes.get(i);
+                    if (lx1 < box.minX() || lx0 >= box.maxX() || ly1 < box.minY() || ly0 >= box.maxY()
+                            || lz1 < box.minZ() || lz0 >= box.maxZ()) continue;
+                    clip.subtract(local, box);
+                    if (clip.isEmpty()) return;
+                }
+            }
+        }
     }
 
     /**
@@ -200,7 +252,7 @@ public final class HullInteriorQuery {
                 && isDryInterior(level, x, Math.nextDown(box.maxY), z);
     }
 
-    private static Candidate candidate(HullInteriorMap map, double[] p) {
+    private static Candidate candidate(Object sublevel, HullInteriorMap map, double[] p) {
         for (double value : p) if (!Double.isFinite(value)) return null;
         double norm = Math.sqrt(p[3] * p[3] + p[4] * p[4] + p[5] * p[5] + p[6] * p[6]);
         if (!(norm > 0.0) || !Double.isFinite(norm) || p[7] == 0 || p[8] == 0 || p[9] == 0) return null;
@@ -219,7 +271,7 @@ public final class HullInteriorQuery {
                 || Math.abs(cx) > 30_000_000 || Math.abs(cz) > 30_000_000) return null;
         double radiusSquared = hx * hx + hy * hy + hz * hz;
         if (!Double.isFinite(radiusSquared)) return null;
-        return new Candidate(map, p[0], p[1], p[2], qx, qy, qz, qw, p[7], p[8], p[9], cx, cy, cz, radiusSquared);
+        return new Candidate(sublevel, map, p[0], p[1], p[2], qx, qy, qz, qw, p[7], p[8], p[9], cx, cy, cz, radiusSquared);
     }
 
     private static int cell(double coordinate) { return (int) Math.floor(coordinate / CELL_SIZE); }

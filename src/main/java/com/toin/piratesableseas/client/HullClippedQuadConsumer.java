@@ -1,6 +1,7 @@
 package com.toin.piratesableseas.client;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.toin.piratesableseas.hull.HullQuadClip;
 import org.joml.Matrix4f;
 
 /** Captures four ocean vertices, then emits only the visible pieces using their interpolated attributes. */
@@ -80,23 +81,18 @@ final class HullClippedQuadConsumer implements VertexConsumer {
     }
 
     private void emit() {
-        int steps = mask.steps();
-        for (int i = 0; i < steps; i++) {
-            float u0 = (float) i / steps, u1 = (float) (i + 1) / steps;
-            for (int j = 0; j < steps; j++) {
-                if (!mask.isVisible(i, j)) continue;
-                float v0 = (float) j / steps, v1 = (float) (j + 1) / steps;
-                if (underside) {
-                    emitVertex(u1, v0);
-                    emitVertex(u1, v1);
-                    emitVertex(u0, v1);
-                    emitVertex(u0, v0);
-                } else {
-                    emitVertex(u0, v0);
-                    emitVertex(u0, v1);
-                    emitVertex(u1, v1);
-                    emitVertex(u1, v0);
-                }
+        HullQuadClip clip = mask.clip();
+        for (int polygon = 0; polygon < clip.polygonCount(); polygon++) {
+            float u = clip.u(polygon, 0), v = clip.v(polygon, 0);
+            for (int i = 1; i + 1 < clip.vertexCount(polygon); i++) {
+                int second = underside ? i + 1 : i;
+                int third = underside ? i : i + 1;
+                emitVertex(u, v);
+                emitVertex(clip.u(polygon, second), clip.v(polygon, second));
+                float endU = clip.u(polygon, third), endV = clip.v(polygon, third);
+                emitVertex(endU, endV);
+                // The buffers use QUADS. The repeated corner makes the second triangle degenerate.
+                emitVertex(endU, endV);
             }
         }
         next = 0;

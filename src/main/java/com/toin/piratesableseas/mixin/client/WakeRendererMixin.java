@@ -12,6 +12,8 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.toin.piratesableseas.client.HullSurfaceMask;
+import com.toin.piratesableseas.hull.HullInteriorQuery;
+import com.toin.piratesableseas.hull.HullQuadClip;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.GameRenderer;
@@ -157,6 +159,7 @@ public abstract class WakeRendererMixin {
             double stepSize = (double) dim / steps;
             double invSteps = 1.0 / steps;
             float wakeOffset = 0.20f + ShaderWaterHeight.offset();
+            HullInteriorQuery.RenderHulls hulls = HullInteriorQuery.renderHulls(level, partialTick);
 
             for (int ix = 0; ix < steps; ix++) {
                 double u0 = ix * invSteps;
@@ -179,22 +182,22 @@ public abstract class WakeRendererMixin {
                     float y11 = sableseas$cornerY(level, brick, x1, z1, gameTime, partialTick);
                     float y10 = sableseas$cornerY(level, brick, x1, z0, gameTime, partialTick);
 
-                    if (level.dimension() == Level.OVERWORLD) {
+                    if (!hulls.isEmpty() && level.dimension() == Level.OVERWORLD) {
                         HullSurfaceMask mask = SABLESEAS$HULL_MASK;
-                        mask.sample(level, x0, x1, z0, z1,
+                        mask.sample(hulls, x0, x1, z0, z1,
                                 y00 - wakeOffset, y01 - wakeOffset, y11 - wakeOffset, y10 - wakeOffset);
                         if (mask.isEmpty()) continue;
                         if (!mask.isFull()) {
-                            int pieces = mask.steps();
-                            for (int i = 0; i < pieces; i++) {
-                                for (int j = 0; j < pieces; j++) {
-                                    if (!mask.isVisible(i, j)) continue;
-                                    float a = (float) i / pieces, b = (float) (i + 1) / pieces;
-                                    float c = (float) j / pieces, d = (float) (j + 1) / pieces;
-                                    sableseas$wakeVertex(buffer, matrix, rx0, rx1, rz0, rz1, y00, y01, y11, y10, cy, u0, v0, invSteps, a, c);
-                                    sableseas$wakeVertex(buffer, matrix, rx0, rx1, rz0, rz1, y00, y01, y11, y10, cy, u0, v0, invSteps, a, d);
-                                    sableseas$wakeVertex(buffer, matrix, rx0, rx1, rz0, rz1, y00, y01, y11, y10, cy, u0, v0, invSteps, b, d);
-                                    sableseas$wakeVertex(buffer, matrix, rx0, rx1, rz0, rz1, y00, y01, y11, y10, cy, u0, v0, invSteps, b, c);
+                            HullQuadClip clip = mask.clip();
+                            for (int polygon = 0; polygon < clip.polygonCount(); polygon++) {
+                                float a = clip.u(polygon, 0), b = clip.v(polygon, 0);
+                                for (int i = 1; i + 1 < clip.vertexCount(polygon); i++) {
+                                    float c = clip.u(polygon, i), d = clip.v(polygon, i);
+                                    float e = clip.u(polygon, i + 1), f = clip.v(polygon, i + 1);
+                                    sableseas$wakeVertex(buffer, matrix, rx0, rx1, rz0, rz1, y00, y01, y11, y10, cy, u0, v0, invSteps, a, b);
+                                    sableseas$wakeVertex(buffer, matrix, rx0, rx1, rz0, rz1, y00, y01, y11, y10, cy, u0, v0, invSteps, c, d);
+                                    sableseas$wakeVertex(buffer, matrix, rx0, rx1, rz0, rz1, y00, y01, y11, y10, cy, u0, v0, invSteps, e, f);
+                                    sableseas$wakeVertex(buffer, matrix, rx0, rx1, rz0, rz1, y00, y01, y11, y10, cy, u0, v0, invSteps, e, f);
                                 }
                             }
                             continue;

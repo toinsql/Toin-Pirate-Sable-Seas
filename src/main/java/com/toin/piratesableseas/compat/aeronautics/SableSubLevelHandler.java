@@ -1614,8 +1614,14 @@ public final class SableSubLevelHandler {
 
     /** Copies the pose's transformed plot origin and orientation into the supplied array. */
     public static boolean getInteriorTransform(Object subLevel, double[] out) {
+        return getInteriorTransform(subLevel, Float.NaN, out);
+    }
+
+    /** Uses the displayed pose for the render thread and the logical pose for gameplay. */
+    public static boolean getInteriorTransform(Object subLevel, float partialTick, double[] out) {
         try {
-            Object pose = getPose(subLevel);
+            Object pose = Float.isFinite(partialTick) && subLevel instanceof dev.ryanhcode.sable.companion.ClientSubLevelAccess client
+                    ? client.renderPose(partialTick) : getPose(subLevel);
             if (pose == null) return false;
             Vec3 origin = (Vec3) pose.getClass().getMethod("transformPosition", Vec3.class).invoke(pose, Vec3.ZERO);
             Quaterniond q = getOrientationFromPose(pose);

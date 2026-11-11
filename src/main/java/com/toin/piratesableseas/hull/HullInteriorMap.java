@@ -1,6 +1,8 @@
 package com.toin.piratesableseas.hull;
 
 import java.util.BitSet;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CancellationException;
 
@@ -22,10 +24,11 @@ public final class HullInteriorMap {
 
     private final int minX, minY, minZ, maxX, maxY, maxZ, sizeX, sizeZ;
     private final BitSet interior;
+    private final List<Box> renderBoxes;
     public final long version;
 
     private HullInteriorMap(int minX, int minY, int minZ, int maxX, int maxY, int maxZ,
-            int sizeX, int sizeZ, BitSet interior, long version) {
+            int sizeX, int sizeZ, BitSet interior, List<Box> renderBoxes, long version) {
         this.minX = minX;
         this.minY = minY;
         this.minZ = minZ;
@@ -35,6 +38,7 @@ public final class HullInteriorMap {
         this.sizeX = sizeX;
         this.sizeZ = sizeZ;
         this.interior = interior;
+        this.renderBoxes = renderBoxes;
         this.version = version;
     }
 
@@ -92,7 +96,54 @@ public final class HullInteriorMap {
             }
         }
         if (!bits.isEmpty()) removeOpenCells(solid, minX, minY, minZ, sizeX, sizeY, sizeZ, bits);
-        return new HullInteriorMap(minX, minY, minZ, maxX, maxY, maxZ, sizeX, sizeZ, bits, version);
+        return new HullInteriorMap(minX, minY, minZ, maxX, maxY, maxZ, sizeX, sizeZ, bits,
+                buildRenderBoxes(solid, bits, minX, minY, minZ, sizeX, sizeY, sizeZ), version);
+    }
+
+    /** Half-open plot-space box. */
+    public record Box(double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {}
+
+    public List<Box> renderBoxes() { return renderBoxes; }
+
+    private static List<Box> buildRenderBoxes(SolidQuery solid, BitSet interior, int ox, int oy, int oz,
+            int sx, int sy, int sz) {
+        if (interior.isEmpty()) return List.of();
+        BitSet pending = (BitSet) interior.clone();
+        int layer = sx * sz;
+        for (int i = interior.nextSetBit(0); i >= 0; i = interior.nextSetBit(i + 1)) {
+            int x = i % sx, z = (i / sx) % sz, y = i / layer;
+            // Include bordering solids in the visual mask. Their occupied cells are not
+            // dry air, but water must not render through machinery or inside wall thickness.
+            if (x > 0 && solid.isSolid(ox + x - 1, oy + y, oz + z)) pending.set(i - 1);
+            if (x + 1 < sx && solid.isSolid(ox + x + 1, oy + y, oz + z)) pending.set(i + 1);
+            if (z > 0 && solid.isSolid(ox + x, oy + y, oz + z - 1)) pending.set(i - sx);
+            if (z + 1 < sz && solid.isSolid(ox + x, oy + y, oz + z + 1)) pending.set(i + sx);
+            if (y > 0 && solid.isSolid(ox + x, oy + y - 1, oz + z)) pending.set(i - layer);
+            if (y + 1 < sy && solid.isSolid(ox + x, oy + y + 1, oz + z)) pending.set(i + layer);
+        }
+        List<Box> boxes = new ArrayList<>();
+        for (int i = pending.nextSetBit(0); i >= 0; i = pending.nextSetBit(i)) {
+            if (Thread.currentThread().isInterrupted()) throw new CancellationException("Hull computation cancelled");
+            int x = i % sx, z = (i / sx) % sz, y = i / layer;
+            int width = Math.min(sx - x, pending.nextClearBit(i) - i);
+            int endZ = z + 1;
+            while (endZ < sz && pending.nextClearBit(i + (endZ - z) * sx) >= i + (endZ - z) * sx + width) endZ++;
+            int endY = y + 1;
+            layers: while (endY < sy) {
+                for (int row = z; row < endZ; row++) {
+                    int start = (endY * sz + row) * sx + x;
+                    if (pending.nextClearBit(start) < start + width) break layers;
+                }
+                endY++;
+            }
+            for (int yy = y; yy < endY; yy++) for (int zz = z; zz < endZ; zz++) {
+                int start = (yy * sz + zz) * sx + x;
+                pending.clear(start, start + width);
+            }
+            boxes.add(new Box((double) ox + x, (double) oy + y, (double) oz + z,
+                    (double) ox + x + width, (double) oy + endY, (double) oz + endZ));
+        }
+        return List.copyOf(boxes);
     }
 
     // Exterior access spreads across a layer and up from lower openings. Air over an
