@@ -21,7 +21,10 @@ void main() {
     gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);
     vertexDistance = length((ModelViewMat * vec4(Position, 1.0)).xyz);
     // rgb = lightmap light, alpha = accumulated foam amount (temporal foam)
-    vertexColor = Color * texelFetch(Sampler2, UV2 / 16, 0);
+    // Clipping inserts vertices between block-light levels. Sample between texel
+    // centres instead of snapping those vertices down to a darker lightmap cell.
+    vec2 lightUv = clamp((vec2(UV2) + 8.0) / 256.0, vec2(0.5 / 16.0), vec2(15.5 / 16.0));
+    vertexColor = Color * texture(Sampler2, lightUv);
     texCoord0 = UV0;
 
     // Exact world position of displaced surface vertex:

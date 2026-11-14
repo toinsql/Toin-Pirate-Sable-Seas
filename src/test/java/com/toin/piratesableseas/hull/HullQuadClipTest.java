@@ -61,6 +61,22 @@ class HullQuadClipTest {
         assertEquals(1, visibleArea(clip), 1e-6);
     }
 
+    @Test void overlayCutsDoNotAccumulateAcrossLayersOrAlterTheWaterMesh() {
+        HullQuadClip water = new HullQuadClip();
+        water.reset();
+        water.subtract(FLAT, new HullInteriorMap.Box(-1, -1, -1, 0.2, 1, 2));
+        HullQuadClip foam = new HullQuadClip();
+        foam.copyFrom(water);
+        foam.subtract(FLAT, new HullInteriorMap.Box(-1, -1, -1, 0.7, 1, 2));
+        assertEquals(0.3, visibleArea(foam), 1e-6);
+        assertEquals(0.8, visibleArea(water), 1e-6);
+
+        foam.copyFrom(water);
+        foam.subtract(FLAT, new HullInteriorMap.Box(-1, -1, -1, 0.3, 1, 2));
+        assertEquals(0.7, visibleArea(foam), 1e-6);
+        assertEquals(0.8, visibleArea(water), 1e-6);
+    }
+
     @Test void raisedOverlayAlsoClipsItsShiftedBoundaryOnATiltedHull() {
         HullQuadClip clip = new HullQuadClip();
         clip.reset();

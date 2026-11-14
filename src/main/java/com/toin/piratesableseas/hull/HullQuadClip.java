@@ -44,6 +44,18 @@ public final class HullQuadClip {
     }
 
     public boolean isFull() { return !changed || overflow; }
+
+    /** Copies a clipping result into preallocated storage for an independent overlay pass. */
+    public void copyFrom(HullQuadClip source) {
+        if (source == this) return;
+        result = first;
+        result.count = 0;
+        changed = source.changed;
+        overflow = source.overflow;
+        for (int i = 0; i < source.result.count; i++) {
+            first.add(source.result.uv[i], source.result.size[i], source.result.triangle[i]);
+        }
+    }
     public boolean isEmpty() { return !overflow && result.count == 0; }
     public int polygonCount() { return result.count; }
     public int vertexCount(int polygon) { return result.size[polygon] / 2; }
