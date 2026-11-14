@@ -163,7 +163,7 @@ public final class HullInteriorQuery {
             for (Candidate c : candidates) {
                 HullTransformMath.worldToLocal(x, y, z, c.ox, c.oy, c.oz, c.qx, c.qy, c.qz, c.qw, point);
                 double lx = point[0] / c.sx, ly = point[1] / c.sy, lz = point[2] / c.sz;
-                if (c.map.excludesWater(Mth.floor(lx), Mth.floor(ly), Mth.floor(lz))) {
+                if (c.map.excludesWater(lx, ly, lz)) {
                     return new WaterView(c.map, lx - c.map.minX(), ly - c.map.minY(), lz - c.map.minZ(),
                             c.qx, c.qy, c.qz, c.qw, c.sx, c.sy, c.sz);
                 }
@@ -259,6 +259,30 @@ public final class HullInteriorQuery {
         return published != null && published.level == level && isDryInterior(published.snapshot, x, y, z);
     }
 
+    /** Chunk workers cull whole fluid faces only when the complete block is in full dry cells. */
+    public static boolean isDryBlockClientSnapshot(Level level, int x, int y, int z) {
+        ClientSnapshot published = clientSnapshot;
+        if (published == null || published.level != level
+                || !isDryInterior(published.snapshot, x + 0.5, y + 0.5, z + 0.5)) return false;
+        double[] local = SCRATCH.get().local;
+        for (Candidate c : published.snapshot.candidates) {
+            double dx = x + 0.5 - c.cx, dy = y + 0.5 - c.cy, dz = z + 0.5 - c.cz;
+            if (dx * dx + dy * dy + dz * dz > c.radiusSquared) continue;
+            double ax = Double.POSITIVE_INFINITY, ay = ax, az = ax;
+            double bx = Double.NEGATIVE_INFINITY, by = bx, bz = bx;
+            for (int corner = 0; corner < 8; corner++) {
+                HullTransformMath.worldToLocal(x + ((corner & 1) == 0 ? 0 : 1),
+                        y + ((corner & 2) == 0 ? 0 : 1), z + ((corner & 4) == 0 ? 0 : 1),
+                        c.ox, c.oy, c.oz, c.qx, c.qy, c.qz, c.qw, local);
+                double lx = local[0] / c.sx, ly = local[1] / c.sy, lz = local[2] / c.sz;
+                ax = Math.min(ax, lx); ay = Math.min(ay, ly); az = Math.min(az, lz);
+                bx = Math.max(bx, lx); by = Math.max(by, ly); bz = Math.max(bz, lz);
+            }
+            if (c.map.coversFullBox(ax, ay, az, bx, by, bz)) return true;
+        }
+        return false;
+    }
+
     private static boolean isDryInterior(Snapshot snapshot, double x, double y, double z) {
         if (snapshot == null || !snapshot.hasSublevels) return false;
         long key = key(cell(x), cell(z));
@@ -280,7 +304,7 @@ public final class HullInteriorQuery {
             if (dx * dx + dy * dy + dz * dz > c.radiusSquared) continue;
             HullTransformMath.worldToLocal(point.x, point.y, point.z, c.ox, c.oy, c.oz,
                     c.qx, c.qy, c.qz, c.qw, local);
-            if (c.map.excludesWater(Mth.floor(local[0] / c.sx), Mth.floor(local[1] / c.sy), Mth.floor(local[2] / c.sz))) return true;
+            if (c.map.excludesWater(local[0] / c.sx, local[1] / c.sy, local[2] / c.sz)) return true;
         }
         return false;
     }

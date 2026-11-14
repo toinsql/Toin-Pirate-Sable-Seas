@@ -39,8 +39,8 @@ public abstract class VanillaFluidRenderMixin {
                 : blockGetter instanceof RenderChunkRegionAccessor region ? region.sableseas$getLevel()
                 : blockGetter instanceof SodiumLevelSliceAccessor slice ? slice.sableseas$getLevel() : null;
         if (level != null && blockGetter.getFluidState(blockPos).is(FluidTags.WATER)
-                && HullInteriorQuery.isDryInteriorClientSnapshot(
-                        level, blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5)) {
+                && HullInteriorQuery.isDryBlockClientSnapshot(
+                        level, blockPos.getX(), blockPos.getY(), blockPos.getZ())) {
             info.setReturnValue(true);
             return;
         }

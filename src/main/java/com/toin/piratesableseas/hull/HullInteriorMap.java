@@ -4,12 +4,17 @@ import java.util.BitSet;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Map;
+import java.util.HashMap;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.concurrent.CancellationException;
 
 /**
  * Immutable interior classification for an inclusive block-coordinate box.
  * Computation takes O(cells * (1 + 8 * maxRayLength)) time in the worst case;
  * columns with no solid cell below the current cell skip the ray checks.
+ * Optional shape components add O(parts * log(parts)) preparation work only.
  */
 public final class HullInteriorMap {
     @FunctionalInterface
@@ -26,10 +31,12 @@ public final class HullInteriorMap {
     private final BitSet interior;
     private final BitSet waterExcluded;
     private final List<Box> renderBoxes;
+    private final int[] partialKeys;
+    private final List<Box>[] partialBoxes;
     public final long version;
 
     private HullInteriorMap(int minX, int minY, int minZ, int maxX, int maxY, int maxZ,
-            int sizeX, int sizeZ, BitSet interior, List<Box> renderBoxes, long version) {
+            int sizeX, int sizeZ, BitSet interior, RenderMask mask, long version) {
         this.minX = minX;
         this.minY = minY;
         this.minZ = minZ;
@@ -39,14 +46,12 @@ public final class HullInteriorMap {
         this.sizeX = sizeX;
         this.sizeZ = sizeZ;
         this.interior = interior;
-        this.renderBoxes = renderBoxes;
-        this.waterExcluded = new BitSet();
-        for (Box box : renderBoxes) {
-            for (int y = (int) box.minY; y < box.maxY; y++) for (int z = (int) box.minZ; z < box.maxZ; z++) {
-                int start = ((y - minY) * sizeZ + z - minZ) * sizeX;
-                waterExcluded.set(start + (int) box.minX - minX, start + (int) box.maxX - minX);
-            }
-        }
+        this.renderBoxes = mask.boxes;
+        this.waterExcluded = mask.full;
+        this.partialKeys = mask.partial.keySet().stream().mapToInt(Integer::intValue).sorted().toArray();
+        @SuppressWarnings("unchecked") List<Box>[] indexed = (List<Box>[]) new List<?>[partialKeys.length];
+        for (int i = 0; i < partialKeys.length; i++) indexed[i] = mask.partial.get(partialKeys[i]);
+        this.partialBoxes = indexed;
         this.version = version;
     }
 
@@ -59,6 +64,13 @@ public final class HullInteriorMap {
     /** Computes a map with the supplied version, normally the current game time. */
     public static HullInteriorMap compute(SolidQuery solid, int minX, int minY, int minZ,
             int maxX, int maxY, int maxZ, int maxRayLength, int minRayHits, long version) {
+        return compute(solid, minX, minY, minZ, maxX, maxY, maxZ, maxRayLength, minRayHits, version, Map.of());
+    }
+
+    /** Partial shapes are immutable plot-space boxes keyed by the cell's standard bit index. */
+    public static HullInteriorMap compute(SolidQuery solid, int minX, int minY, int minZ,
+            int maxX, int maxY, int maxZ, int maxRayLength, int minRayHits, long version,
+            Map<Integer, List<Box>> partialShapes) {
         Objects.requireNonNull(solid, "solid");
         long sx = (long) maxX - minX + 1;
         long sy = (long) maxY - minY + 1;
@@ -105,7 +117,7 @@ public final class HullInteriorMap {
         }
         if (!bits.isEmpty()) removeOpenCells(solid, minX, minY, minZ, sizeX, sizeY, sizeZ, bits);
         return new HullInteriorMap(minX, minY, minZ, maxX, maxY, maxZ, sizeX, sizeZ, bits,
-                buildRenderBoxes(solid, bits, minX, minY, minZ, sizeX, sizeY, sizeZ), version);
+                buildRenderBoxes(solid, bits, minX, minY, minZ, sizeX, sizeY, sizeZ, partialShapes), version);
     }
 
     /** Half-open plot-space box. */
@@ -126,9 +138,11 @@ public final class HullInteriorMap {
         return false;
     }
 
-    private static List<Box> buildRenderBoxes(SolidQuery solid, BitSet interior, int ox, int oy, int oz,
-            int sx, int sy, int sz) {
-        if (interior.isEmpty()) return List.of();
+    private record RenderMask(List<Box> boxes, BitSet full, Map<Integer, List<Box>> partial) {}
+
+    private static RenderMask buildRenderBoxes(SolidQuery solid, BitSet interior, int ox, int oy, int oz,
+            int sx, int sy, int sz, Map<Integer, List<Box>> partialShapes) {
+        if (interior.isEmpty()) return new RenderMask(List.of(), new BitSet(), Map.of());
         BitSet pending = (BitSet) interior.clone();
         int layer = sx * sz;
         for (int i = interior.nextSetBit(0); i >= 0; i = interior.nextSetBit(i + 1)) {
@@ -151,6 +165,22 @@ public final class HullInteriorMap {
             if (solid.isSolid(ox + x, oy + y, oz + z)) pending.set(support);
         }
         List<Box> boxes = new ArrayList<>();
+        Map<Integer, List<Box>> partial = new HashMap<>();
+        for (var entry : partialShapes.entrySet()) {
+            int index = entry.getKey();
+            if (!pending.get(index) || interior.get(index)) continue;
+            int x = index % sx, z = (index / sx) % sz;
+            // A fixture surrounded by the same dry room must not reintroduce water
+            // into the air around its base. Boundary pieces retain their exact shape.
+            if ((x > 0 && x + 1 < sx && interior.get(index - 1) && interior.get(index + 1))
+                    || (z > 0 && z + 1 < sz && interior.get(index - sx) && interior.get(index + sx))) continue;
+            pending.clear(index);
+            List<Box> shape = List.copyOf(entry.getValue());
+            partial.put(index, shape);
+            boxes.addAll(shape);
+        }
+        mergeShapeBoxes(boxes);
+        BitSet full = (BitSet) pending.clone();
         for (int i = pending.nextSetBit(0); i >= 0; i = pending.nextSetBit(i)) {
             if (Thread.currentThread().isInterrupted()) throw new CancellationException("Hull computation cancelled");
             int x = i % sx, z = (i / sx) % sz, y = i / layer;
@@ -172,8 +202,40 @@ public final class HullInteriorMap {
             boxes.add(new Box((double) ox + x, (double) oy + y, (double) oz + z,
                     (double) ox + x + width, (double) oy + endY, (double) oz + endZ));
         }
-        return List.copyOf(boxes);
+        return new RenderMask(List.copyOf(boxes), full, partial);
     }
+
+    // Only at map refresh: coalesce exact neighbours, retaining every fractional edge.
+    // A deck of identical slabs should cost a few boxes, rather than one per block.
+    private static void mergeShapeBoxes(List<Box> boxes) {
+        for (int axis = 0; axis < 3 && boxes.size() > 1; axis++) {
+            final int a = axis, b = (axis + 1) % 3, c = (axis + 2) % 3;
+            boxes.sort(Comparator.comparingDouble((Box box) -> min(box, b))
+                    .thenComparingDouble(box -> max(box, b)).thenComparingDouble(box -> min(box, c))
+                    .thenComparingDouble(box -> max(box, c)).thenComparingDouble(box -> min(box, a)));
+            int write = 0;
+            Box previous = boxes.get(0);
+            for (int i = 1; i < boxes.size(); i++) {
+                Box next = boxes.get(i);
+                if (min(previous, b) == min(next, b) && max(previous, b) == max(next, b)
+                        && min(previous, c) == min(next, c) && max(previous, c) == max(next, c)
+                        && min(next, a) <= max(previous, a)) {
+                    previous = new Box(previous.minX, previous.minY, previous.minZ,
+                            a == 0 ? Math.max(previous.maxX, next.maxX) : previous.maxX,
+                            a == 1 ? Math.max(previous.maxY, next.maxY) : previous.maxY,
+                            a == 2 ? Math.max(previous.maxZ, next.maxZ) : previous.maxZ);
+                } else {
+                    boxes.set(write++, previous);
+                    previous = next;
+                }
+            }
+            boxes.set(write++, previous);
+            boxes.subList(write, boxes.size()).clear();
+        }
+    }
+
+    private static double min(Box box, int axis) { return axis == 0 ? box.minX : axis == 1 ? box.minY : box.minZ; }
+    private static double max(Box box, int axis) { return axis == 0 ? box.maxX : axis == 1 ? box.maxY : box.maxZ; }
 
     // Exterior access spreads across a layer and up from lower openings. Air over an
     // open deck cannot mark the protected layers below it as open.
@@ -230,8 +292,37 @@ public final class HullInteriorMap {
 
     /** Includes the solid border cells used by the rendered water mask. */
     public boolean excludesWater(int x, int y, int z) {
-        if (x < minX || x > maxX || y < minY || y > maxY || z < minZ || z > maxZ) return false;
-        return waterExcluded.get(((y - minY) * sizeZ + z - minZ) * sizeX + x - minX);
+        return excludesWater(x + 0.5, y + 0.5, z + 0.5);
+    }
+
+    /** Constant-time full-cell lookup, with allocation-free binary search only at partial cells. */
+    public boolean excludesWater(double x, double y, double z) {
+        int bx = (int) Math.floor(x), by = (int) Math.floor(y), bz = (int) Math.floor(z);
+        if (bx < minX || bx > maxX || by < minY || by > maxY || bz < minZ || bz > maxZ) return false;
+        int index = ((by - minY) * sizeZ + bz - minZ) * sizeX + bx - minX;
+        if (waterExcluded.get(index)) return true;
+        int slot = Arrays.binarySearch(partialKeys, index);
+        if (slot < 0) return false;
+        List<Box> boxes = partialBoxes[slot];
+        for (int i = 0; i < boxes.size(); i++) {
+            Box box = boxes.get(i);
+            if (x >= box.minX && x < box.maxX && y >= box.minY && y < box.maxY
+                    && z >= box.minZ && z < box.maxZ) return true;
+        }
+        return false;
+    }
+
+    /** Conservative whole-face meshing guard: partial cells cannot hide an entire world fluid block. */
+    public boolean coversFullBox(double x0, double y0, double z0, double x1, double y1, double z1) {
+        int ax = (int) Math.floor(x0), ay = (int) Math.floor(y0), az = (int) Math.floor(z0);
+        int bx = (int) Math.floor(Math.nextDown(x1)), by = (int) Math.floor(Math.nextDown(y1)),
+                bz = (int) Math.floor(Math.nextDown(z1));
+        if (ax < minX || ay < minY || az < minZ || bx > maxX || by > maxY || bz > maxZ) return false;
+        for (int y = ay; y <= by; y++) for (int z = az; z <= bz; z++) {
+            int start = ((y - minY) * sizeZ + z - minZ) * sizeX + ax - minX;
+            if (waterExcluded.nextClearBit(start) < start + bx - ax + 1) return false;
+        }
+        return true;
     }
 
     public int interiorCount() { return interior.cardinality(); }

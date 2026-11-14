@@ -1623,10 +1623,10 @@ public final class SableSubLevelHandler {
             if (map == null) return false;
             var pose = sublevel.logicalPose();
             var feet = pose.transformPositionInverse(new Vec3(entity.getX(), entity.getY() + 0.1, entity.getZ()));
-            if (map.isInterior(Mth.floor(feet.x), Mth.floor(feet.y), Mth.floor(feet.z))) return true;
+            if (map.excludesWater(feet.x, feet.y, feet.z)) return true;
             if (!includeEyes) return false;
             var eyes = pose.transformPositionInverse(entity.getEyePosition());
-            return map.isInterior(Mth.floor(eyes.x), Mth.floor(eyes.y), Mth.floor(eyes.z));
+            return map.excludesWater(eyes.x, eyes.y, eyes.z);
         } catch (Throwable ignored) {
             return false;
         }

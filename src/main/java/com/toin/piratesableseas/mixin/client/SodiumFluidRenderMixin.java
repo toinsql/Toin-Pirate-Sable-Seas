@@ -44,7 +44,7 @@ public abstract class SodiumFluidRenderMixin {
                 : world instanceof SodiumLevelSliceAccessor slice ? slice.sableseas$getLevel()
                 : world instanceof RenderChunkRegionAccessor region ? region.sableseas$getLevel() : null;
         if (level != null && world.getFluidState(SABLESEAS$POS.get().set(x, y, z)).is(FluidTags.WATER)
-                && HullInteriorQuery.isDryInteriorClientSnapshot(level, x + 0.5, y + 0.5, z + 0.5)) {
+                && HullInteriorQuery.isDryBlockClientSnapshot(level, x, y, z)) {
             info.setReturnValue(false);
             return;
         }

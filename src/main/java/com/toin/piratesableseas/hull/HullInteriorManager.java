@@ -4,13 +4,20 @@ import com.toin.piratesableseas.compat.aeronautics.SableSubLevelHandler;
 import java.util.BitSet;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.List;
+import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Future;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Caches interior maps independently for each level and sublevel. */
 public final class HullInteriorManager {
@@ -90,7 +97,7 @@ public final class HullInteriorManager {
                 entry.pending = null;
                 entry.pendingBounds = null;
                 long generation = ++entry.generation;
-                BitSet solids = snapshot(plot, bounds);
+                BlockSnapshot solids = snapshot(plot, bounds);
                 if (solids == null) return null;
                 if (bounds.cells() <= ASYNC_THRESHOLD) {
                     entry.map = compute(solids, bounds, gameTime);
@@ -175,7 +182,9 @@ public final class HullInteriorManager {
                 && map.maxX() == b.maxX && map.maxY() == b.maxY && map.maxZ() == b.maxZ;
     }
 
-    private static BitSet snapshot(Object plot, Bounds b) throws ReflectiveOperationException {
+    private record BlockSnapshot(BitSet solids, Map<Integer, List<HullInteriorMap.Box>> partialShapes) {}
+
+    private static BlockSnapshot snapshot(Object plot, Bounds b) throws ReflectiveOperationException {
         Object holders = plot.getClass().getMethod("getLoadedChunks").invoke(plot);
         if (!(holders instanceof Iterable<?> iterable)) return null;
         Map<ChunkPos, LevelChunk> chunks = new HashMap<>();
@@ -188,6 +197,9 @@ public final class HullInteriorManager {
         }
         if (chunks.isEmpty()) return null;
         BitSet solids = new BitSet((int) b.cells());
+        Map<Integer, List<HullInteriorMap.Box>> partial = new HashMap<>();
+        // Cache decompositions by actual shape identity, including neighbour-dependent shapes.
+        Map<VoxelShape, List<net.minecraft.world.phys.AABB>> decomposed = new IdentityHashMap<>();
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         int sx = b.maxX - b.minX + 1, sz = b.maxZ - b.minZ + 1;
         for (Map.Entry<ChunkPos, LevelChunk> item : chunks.entrySet()) {
@@ -198,19 +210,45 @@ public final class HullInteriorManager {
             int minY = Math.max(b.minY, chunk.getMinBuildHeight()), maxY = Math.min(b.maxY, chunk.getMaxBuildHeight() - 1);
             for (int z = minZ; z <= maxZ; z++) for (int x = minX; x <= maxX; x++) {
                 for (int y = minY; y <= maxY; y++) {
-                    if (chunk.getBlockState(pos.set(x, y, z)).blocksMotion()) {
-                        solids.set(((y - b.minY) * sz + z - b.minZ) * sx + x - b.minX);
+                    var state = chunk.getBlockState(pos.set(x, y, z));
+                    if (state.blocksMotion()) {
+                        int index = ((y - b.minY) * sz + z - b.minZ) * sx + x - b.minX;
+                        solids.set(index);
+                        // Read all Minecraft geometry on the level thread; workers receive only numbers.
+                        VoxelShape shape = blockShape(state, chunk.getLevel(), pos);
+                        if (Block.isShapeFullBlock(shape)) continue;
+                        var parts = decomposed.computeIfAbsent(shape, VoxelShape::toAabbs);
+                        List<HullInteriorMap.Box> boxes = new ArrayList<>(parts.size());
+                        // The cell index and broad phase cover this cell. Geometry projecting
+                        // into other cells is depth-tested normally instead of overcutting water.
+                        for (var part : parts) {
+                            double ax = Math.max(0, part.minX), ay = Math.max(0, part.minY), az = Math.max(0, part.minZ);
+                            double bx = Math.min(1, part.maxX), by = Math.min(1, part.maxY), bz = Math.min(1, part.maxZ);
+                            if (ax < bx && ay < by && az < bz) boxes.add(new HullInteriorMap.Box(
+                                    x + ax, y + ay, z + az, x + bx, y + by, z + bz));
+                        }
+                        partial.put(index, List.copyOf(boxes));
                     }
                 }
             }
         }
-        return solids;
+        return new BlockSnapshot(solids, Map.copyOf(partial));
     }
 
-    private static HullInteriorMap compute(BitSet solids, Bounds b, long gameTime) {
+    static VoxelShape blockShape(BlockState state, BlockGetter blocks, BlockPos pos) {
+        VoxelShape shape = state.getCollisionShape(blocks, pos);
+        if (shape.isEmpty() || Block.isShapeFullBlock(shape)) {
+            // Some machines expose a full collision cube but a precise static outline.
+            VoxelShape outline = state.getShape(blocks, pos);
+            if (!outline.isEmpty()) shape = outline;
+        }
+        return shape;
+    }
+
+    private static HullInteriorMap compute(BlockSnapshot snapshot, Bounds b, long gameTime) {
         int sx = b.maxX - b.minX + 1, sz = b.maxZ - b.minZ + 1;
-        return HullInteriorMap.compute((x, y, z) -> solids.get(((y - b.minY) * sz + z - b.minZ) * sx + x - b.minX),
-                b.minX, b.minY, b.minZ, b.maxX, b.maxY, b.maxZ, 32, 6, gameTime);
+        return HullInteriorMap.compute((x, y, z) -> snapshot.solids.get(((y - b.minY) * sz + z - b.minZ) * sx + x - b.minX),
+                b.minX, b.minY, b.minZ, b.maxX, b.maxY, b.maxZ, 32, 6, gameTime, snapshot.partialShapes);
     }
 
     private static void evictLeastRecent() {
