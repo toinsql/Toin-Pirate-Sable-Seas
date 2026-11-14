@@ -26,6 +26,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.material.FogType;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.joml.Matrix4f;
@@ -44,6 +45,14 @@ import org.joml.Matrix4f;
  * - Uses standard RenderType.translucent() for 100% Sodium/Iris/Veil compatibility.
  */
 public class OceanRenderer {
+
+    /** The ocean grid uses stored terrain water; dry hulls are clipped only after wave sampling. */
+    static boolean hasSourceWaterColumn(LevelReader level, BlockPos pos) {
+        int chunkX = pos.getX() >> 4, chunkZ = pos.getZ() >> 4;
+        if (!level.hasChunk(chunkX, chunkZ)) return false;
+        var chunk = level.getChunkForCollisions(chunkX, chunkZ);
+        return chunk != null && chunk.getFluidState(pos).is(FluidTags.WATER);
+    }
 
     // Ring 0 (Near LOD): runtime-configurable radius up to 48m, step 1m -> max 97x97 vertices
     private static final int MAX_RADIUS_0 = 48;
@@ -231,12 +240,12 @@ public class OceanRenderer {
 
         // Fast check: verify water exists near player (radius 48m, covers beaches, cliffs, docks, and boats)
         mutPos.set(camPos.x, seaLevel - 1.0, camPos.z);
-        if (!level.getFluidState(mutPos).is(FluidTags.WATER)) {
+        if (!hasSourceWaterColumn(level, mutPos)) {
             boolean hasWaterNearby = false;
             for (int dx = -48; dx <= 48; dx += 16) {
                 for (int dz = -48; dz <= 48; dz += 16) {
                     mutPos.set(camPos.x + dx, seaLevel - 1.0, camPos.z + dz);
-                    if (level.getFluidState(mutPos).is(FluidTags.WATER)) {
+                    if (hasSourceWaterColumn(level, mutPos)) {
                         hasWaterNearby = true;
                         break;
                     }
@@ -416,7 +425,7 @@ public class OceanRenderer {
                     double wz = minZ2 + j * step2;
 
                     mutPos.set(wx, (int) (seaLevel - 1), wz);
-                    boolean water = level.hasChunk((int) wx >> 4, (int) wz >> 4) && level.getFluidState(mutPos).is(FluidTags.WATER);
+                    boolean water = hasSourceWaterColumn(level, mutPos);
                     isWaterCol2[idx] = water;
 
                     if (!water) {
@@ -499,7 +508,7 @@ public class OceanRenderer {
                     double wz = minZ1 + j * STEP_1;
 
                     mutPos.set(wx, (int) (seaLevel - 1), wz);
-                    boolean water = level.hasChunk((int) wx >> 4, (int) wz >> 4) && level.getFluidState(mutPos).is(FluidTags.WATER);
+                    boolean water = hasSourceWaterColumn(level, mutPos);
                     isWaterCol1[idx] = water;
 
                     if (!water) {
@@ -732,7 +741,7 @@ public class OceanRenderer {
                 double wz = minZ0 + j * STEP_0;
 
                 mutPos.set(wx, (int) (seaLevel - 1), wz);
-                boolean water = level.getFluidState(mutPos).is(FluidTags.WATER);
+                boolean water = hasSourceWaterColumn(level, mutPos);
                 isWaterCol0[idx] = water;
 
                 int vColor = sampleWaterColor((float) wx, (float) wz);
