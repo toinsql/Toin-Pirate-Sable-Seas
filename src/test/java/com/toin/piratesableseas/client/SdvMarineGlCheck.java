@@ -64,7 +64,7 @@ public final class SdvMarineGlCheck {
             Properties options = new Properties();
             try (var stream = Files.newInputStream(Path.of("run/shaderpacks/superDuperVanilla (1).zip.txt"))) { options.load(stream); }
             try (ZipFile zip = new ZipFile("run/shaderpacks/superDuperVanilla (1).zip")) {
-                for (boolean low : new boolean[]{false, true}) for (String name : new String[]{"deferred1", "composite", "gbuffers_water", "gbuffers_entities"}) {
+                for (boolean low : new boolean[]{false, true}) for (String name : new String[]{"deferred1", "composite", "gbuffers_water", "gbuffers_entities", "gbuffers_block"}) {
                     String fragment = SdvMarineShaderTest.expand(zip, "shaders/world0/" + name + ".fsh");
                     String adapted = SdvMarineShader.patch("/world0/" + name + ".fsh", fragment);
                     if (fragment.equals(adapted)) throw new AssertionError("Unexpected adapter scope " + name);
@@ -88,13 +88,24 @@ public final class SdvMarineGlCheck {
         String body = "// Super Duper Vanilla v1.3.8\n#ifdef VERTEX\nflat out float vertexAlpha;\n"
                 + "void main(){ vertexAlpha = gl_Color.a; gl_Position=gl_Vertex; }\n#endif\n"
                 + "#ifdef FRAGMENT\nflat in float vertexAlpha;\nstruct Material { vec4 albedo; }; out vec4 color;\n"
-                + "void main(){ Material material; material.albedo=vec4(1);\n"
+                + "void main(){ Material material; material.albedo=vec4(1,1,1,0.5);\n"
                 + "if(vertexAlpha >= 0.24 && vertexAlpha < 0.255) material.albedo.a *= vertexAlpha;\ncolor=material.albedo; }\n#endif\n";
-        String patched = SdvMarineShader.patch("/world0/gbuffers_entities.fsh", body);
+        checkFoamFade("/world0/gbuffers_entities.fsh", body);
+        String block = "// Super Duper Vanilla v1.3.8\n#ifdef VERTEX\nout vec3 vertexColor;\n"
+                + "void main(){ vertexColor = gl_Color.rgb; gl_Position=gl_Vertex; }\n#endif\n"
+                + "#ifdef FRAGMENT\nin vec3 vertexColor;\nstruct Material { vec4 albedo; }; out vec4 color;\n"
+                + "uniform int blockEntityId; void getPBR(out Material material, int id){ material.albedo=vec4(1,1,1,0.5); }\n"
+                + "void main(){ Material material; getPBR(material, blockEntityId); color=material.albedo; }\n#endif\n";
+        checkFoamFade("/world0/gbuffers_block.fsh", block);
+    }
+
+    private static void checkFoamFade(String path, String body) throws Exception {
+        String patched = SdvMarineShader.patch(path, body);
         int p = program(preprocess("#version 330 compatibility\n#define VERTEX\n" + patched),
                 preprocess("#version 330 compatibility\n#define FRAGMENT\n" + patched));
         glBindFramebuffer(GL_FRAMEBUFFER, 0); glViewport(0, 0, 16, 1); glUseProgram(p); glDisable(GL_BLEND);
         for (int pass : new int[]{1, 0}) {
+            glClearColor(0, 0, 0, 0); glClear(GL_COLOR_BUFFER_BIT);
             glUniform1i(glGetUniformLocation(p, "sableseasSurfacePass"), pass);
             org.lwjgl.opengl.GL11.glBegin(org.lwjgl.opengl.GL11.GL_QUADS);
             org.lwjgl.opengl.GL11.glColor4f(1, 1, 1, 0); org.lwjgl.opengl.GL11.glVertex2f(-1, -1);
@@ -104,12 +115,12 @@ public final class SdvMarineGlCheck {
             org.lwjgl.opengl.GL11.glEnd();
             for (int x : new int[]{3, 12}) {
                 var pixel = BufferUtils.createFloatBuffer(4); glReadPixels(x, 0, 1, 1, GL_RGBA, GL_FLOAT, pixel);
-                float expected = pass == 1 ? (x + 0.5f) / 16 : 1;
+                float expected = pass == 1 ? ShaderFoamMath.coveredAlpha(0.5f, (x + 0.5f) / 16) : 0.5f;
                 if (Math.abs(pixel.get(3) - expected) > 0.02) throw new AssertionError("Flat foam fade / affected entity: " + pixel.get(3));
             }
         }
         glUseProgram(0); glDeleteProgram(p);
-        System.out.println("PASS smooth foam gradient and unchanged ordinary entity alpha");
+        System.out.println("PASS bounded foam coverage and unchanged native alpha: " + path);
     }
 
     private static void foamChecks() throws Exception {

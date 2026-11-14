@@ -66,7 +66,7 @@ class SdvMarineShaderTest {
             assertTrue(patched.contains("in float sableseasFoamAlpha;"));
             assertTrue(patched.contains("flat in float vertexAlpha;"));
             assertTrue(patched.contains("sableseasSurfacePass == 1 ? sableseasFoamLight : lmCoord;"));
-            assertTrue(patched.contains("if (sableseasSurfacePass == 1) { material.albedo.a *= sableseasFoamAlpha;"));
+            assertTrue(patched.contains("material.albedo.a - (1.0 - sableseasFoamAlpha)"));
             assertTrue(patched.contains("if (material.albedo.a <= 0.003) discard;"));
             assertTrue(patched.contains("else if(vertexAlpha >= 0.24"));
             assertEquals(patched, SdvMarineShader.patch("/world0/gbuffers_entities.fsh", patched));
@@ -74,6 +74,12 @@ class SdvMarineShaderTest {
             String surface = SdvMarineShader.patch("/world0/gbuffers_water.vsh", water);
             assertTrue(surface.contains("if (sableseasSurfacePass != 2) vertexFeetPlayerPos = getWaterWave"));
             assertEquals(surface, SdvMarineShader.patch("/world0/gbuffers_water.vsh", surface));
+            String block = expand(zip, "shaders/world0/gbuffers_block.fsh");
+            String blockPatched = SdvMarineShader.patch("/world0/gbuffers_block.fsh", block);
+            assertNotEquals(block, blockPatched);
+            assertTrue(blockPatched.contains("out float sableseasFoamAlpha;"));
+            assertTrue(blockPatched.contains("if (sableseasSurfacePass == 1)"));
+            assertTrue(blockPatched.contains("material.albedo.a - (1.0 - sableseasFoamAlpha)"));
         }
     }
 

@@ -22,6 +22,14 @@ A dynamic per-draw Iris uniform marks foam and ocean batches and is restored in 
 
 ## Verification
 
+### White-ocean regression correction
+
+The user reported a white blanket after the opacity/cut follow-up. Its expanded texture curve and boosted vertex mask spread coverage too far, and the adapter only covered `gbuffers_entities`. Iris can choose `gbuffers_block` during the block-entity rendering phase; that program does not consume vertex alpha at all. The source adapter now covers both vertex/fragment pairs, gated to the foam batch. Normal entities and block entities retain their original material behavior.
+
+The texture stores its contrast-adjusted coverage without the broadening smoothstep. Simulated coverage is subtracted from that texture before a final opacity gain: `clamp((texture - (1 - mask)) * 3, 0, 1)`. The gain cannot create positive coverage when the mask is zero. The vertex mask's previous saturation boost was removed. Dense covered cores remain opaque, while weak background foam no longer produces a white sheet. This remains an approximation of the custom shader, whose additional stochastic/noise mixing is not reproduced exactly.
+
+The corrected suite passed with **265 JUnit tests**. Actual-texture tests require zero coverage for an empty mask and less than 3% mean coverage for a weak simulated field. Ten real SDV program variants compiled/linked, including the newly adapted block-entity program. Both entity and block-entity minimal fixtures were rasterized through the same source adapter and checked for bounded coverage, rejected empty regions and unchanged pass-zero alpha. No in-game check was performed for this correction; the user's reported angle still needs a visual retest.
+
 Java 21:
 
 ```

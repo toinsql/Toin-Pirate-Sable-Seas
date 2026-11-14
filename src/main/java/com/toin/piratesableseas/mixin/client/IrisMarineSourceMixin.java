@@ -23,7 +23,8 @@ public abstract class IrisMarineSourceMixin {
         String name = path.getPathString();
         if ((!name.equals("/world0/deferred1.fsh") && !name.equals("/world0/composite.fsh")
                 && !name.equals("/world0/gbuffers_water.fsh") && !name.equals("/world0/gbuffers_water.vsh")
-                && !name.equals("/world0/gbuffers_entities.fsh") && !name.equals("/world0/gbuffers_entities.vsh")) || cir.getReturnValue() == null) return;
+                && !name.equals("/world0/gbuffers_entities.fsh") && !name.equals("/world0/gbuffers_entities.vsh")
+                && !name.equals("/world0/gbuffers_block.fsh") && !name.equals("/world0/gbuffers_block.vsh")) || cir.getReturnValue() == null) return;
         String source = String.join("\n", cir.getReturnValue());
         String patched = SdvMarineShader.patch(name, source);
         if (!patched.equals(source)) {

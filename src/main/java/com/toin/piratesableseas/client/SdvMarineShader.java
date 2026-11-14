@@ -14,6 +14,7 @@ public final class SdvMarineShader {
     private SdvMarineShader() {}
 
     public static String patch(String path, String source) {
+        if (path.equals("/world0/gbuffers_block.fsh") || path.equals("/world0/gbuffers_block.vsh")) return patchBlockFoam(source);
         if (path.equals("/world0/gbuffers_entities.fsh") || path.equals("/world0/gbuffers_entities.vsh")) return patchFoam(source);
         if (path.equals("/world0/gbuffers_water.vsh")) return patchSurface(source);
         if (path.equals("/world0/gbuffers_water.fsh")) return patchWater(source);
@@ -63,7 +64,7 @@ public final class SdvMarineShader {
         String patched = source.replace("flat out float vertexAlpha;", "flat out float vertexAlpha;\nout float sableseasFoamAlpha;")
                 .replace("flat in float vertexAlpha;", "flat in float vertexAlpha;\nin float sableseasFoamAlpha;\nuniform int sableseasSurfacePass;")
                 .replace("vertexAlpha = gl_Color.a;", "vertexAlpha = gl_Color.a;\nsableseasFoamAlpha = gl_Color.a;")
-                .replace(fade, "if (sableseasSurfacePass == 1) { material.albedo.a *= sableseasFoamAlpha;\n"
+                .replace(fade, "if (sableseasSurfacePass == 1) { material.albedo.a = clamp((material.albedo.a - (1.0 - sableseasFoamAlpha)) * 3.0, 0.0, 1.0);\n"
                         + "if (material.albedo.a <= 0.003) discard; }\nelse " + fade);
         // Entity lightmaps are flat too. Retain them for normal entities while
         // smoothly lighting foam across the ocean's per-vertex light samples.
@@ -76,6 +77,22 @@ public final class SdvMarineShader {
                     .replace("dataPBR material;", "sableseasLightmap = sableseasSurfacePass == 1 ? sableseasFoamLight : lmCoord;\ndataPBR material;");
         }
         return patched;
+    }
+
+    private static String patchBlockFoam(String source) {
+        String material = "getPBR(material, blockEntityId);";
+        if (source == null || !source.contains("Super Duper Vanilla v1.3.8") || source.contains("sableseasSurfacePass")
+                || !source.contains("out vec3 vertexColor;") || !source.contains("in vec3 vertexColor;")
+                || !source.contains("vertexColor = gl_Color.rgb;") || !source.contains(material)) return source;
+        // AFTER_BLOCK_ENTITIES may select this program instead of gbuffers_entities.
+        // It has no vertex-alpha varying at all, so an unadapted pass paints every
+        // emitted foam quad regardless of the simulation's coverage.
+        return source.replace("out vec3 vertexColor;", "out vec3 vertexColor;\nout float sableseasFoamAlpha;")
+                .replace("in vec3 vertexColor;", "in vec3 vertexColor;\nin float sableseasFoamAlpha;\nuniform int sableseasSurfacePass;")
+                .replace("vertexColor = gl_Color.rgb;", "vertexColor = gl_Color.rgb;\nsableseasFoamAlpha = gl_Color.a;")
+                .replace(material, material + "\nif (sableseasSurfacePass == 1) {\n"
+                        + "material.albedo.a = clamp((material.albedo.a - (1.0 - sableseasFoamAlpha)) * 3.0, 0.0, 1.0);\n"
+                        + "if (material.albedo.a <= 0.003) discard; }\n");
     }
 
     private static String patchSurface(String source) {

@@ -29,14 +29,21 @@ class ShaderFoamTest {
         try (var stream = getClass().getResourceAsStream("/assets/sableseas/textures/ocean/foam.png")) {
             var image = ImageIO.read(stream);
             int holes = 0, visible = 0;
+            double weak = 0, strong = 0;
+            int samples = 0;
             for (int y = 0; y < image.getHeight(); y += 4) for (int x = 0; x < image.getWidth(); x += 4) {
                 int red = (image.getRGB(x, y) >> 16) & 255;
                 int alpha = ShaderFoamMath.texturePixel(red, FoamSettings.DEFAULT.contrast()) >>> 24;
                 if (alpha == 0) holes++;
                 if (alpha > 128) visible++;
+                weak += ShaderFoamMath.coveredAlpha(alpha / 255f, ShaderFoamMath.vertexAlpha(0.01f, 1, 0.75, 0, 1));
+                strong += ShaderFoamMath.coveredAlpha(alpha / 255f, ShaderFoamMath.vertexAlpha(0.9f, 1, 0.75, 0, 1));
+                samples++;
             }
             assertTrue(holes > 100, "A translucent rectangular sheet must not replace the lace");
             assertTrue(visible > 100, "Foam must remain visible");
+            assertTrue(weak / samples < 0.03, "Weak simulation must not whiten the whole texture");
+            assertTrue(strong > weak * 3, "Strong foam remains distinct from weak background coverage");
         }
     }
 
@@ -49,10 +56,18 @@ class ShaderFoamTest {
     }
 
     @Test void denseFoamCoresAreOpaqueWhileEmptyTextureGapsRemainClear() {
-        assertEquals(255, ShaderFoamMath.texturePixel(192, 2.25) >>> 24);
+        assertEquals(255, ShaderFoamMath.texturePixel(255, 2.25) >>> 24);
         assertEquals(0, ShaderFoamMath.texturePixel(0, 2.25) >>> 24);
-        assertEquals(1, ShaderFoamMath.vertexAlpha(0.9f, 1, 0.75, 1, 1));
-        assertTrue(ShaderFoamMath.vertexAlpha(0.001f, 1, 0.75, 1, 1) < 0.01);
+        assertEquals(1, ShaderFoamMath.coveredAlpha(1, ShaderFoamMath.vertexAlpha(0.9f, 1, 0.75, 1, 1)));
+        assertEquals(0, ShaderFoamMath.coveredAlpha(0.5f, ShaderFoamMath.vertexAlpha(0.001f, 1, 0.75, 1, 1)));
+    }
+
+    @Test void opacityBoostCannotCreateFoamOutsideTheCoverageMask() {
+        for (int red = 0; red < 256; red++) {
+            float texture = (ShaderFoamMath.texturePixel(red, 2.25) >>> 24) / 255f;
+            assertEquals(0, ShaderFoamMath.coveredAlpha(texture, 0));
+            if (texture <= 0.75f) assertEquals(0, ShaderFoamMath.coveredAlpha(texture, 0.25f));
+        }
     }
 
     @Test void clippedFoamStillSuppliesNativeLightingNormalAndNeutralOverlay() {
