@@ -103,6 +103,7 @@ public class OceanRenderer {
     private static final HullClippedQuadConsumer CLIPPED_WHITECAPS = new HullClippedQuadConsumer(false);
     private static final ShaderFoamConsumer SHADER_FOAM = new ShaderFoamConsumer();
     private static final ShaderFoamConsumer SHADER_WHITECAPS = new ShaderFoamConsumer();
+    private static boolean shaderOceanPending, shaderFoamPending, shaderWhitecapsPending;
 
     // Pre-allocated flat buffers for Ring 2
     private static final float[] vertY2 = new float[TOTAL_VERT_2];
@@ -1176,18 +1177,38 @@ public class OceanRenderer {
             IrisCompat.restoreFaceNormalOverwrite(prevFaceNormalOverwrite);
         }
 
+        if (shaderPack) {
+            // Iris has not copied opaque depth or run deferred lighting yet at
+            // AFTER_BLOCK_ENTITIES. Keep the already-built geometry, then draw
+            // after beginTranslucents and before glass, without another mesh pass.
+            shaderOceanPending = true;
+            shaderFoamPending = foamConsumer != null;
+            shaderWhitecapsPending = whitecapsConsumer != null;
+            return;
+        }
+        bufferSource.endBatch(waterType);
+        if (foamConsumer != null) {
+            OceanFoamRenderType.updateUniforms((float) timeSec, camX, camY, camZ);
+            foamBuffers.endBatch(foamType);
+        }
+        if (whitecapsConsumer != null) foamBuffers.endBatch(whitecapsType);
+        MarineViewRenderer.captureOceanDepth();
+    }
+
+    /** Iris render thread: opaque depth and deferred lighting are ready; glass is still undrawn. */
+    public static void flushShaderOcean() {
+        if (!shaderOceanPending) return;
+        shaderOceanPending = false;
+        var buffers = OceanFoamRenderType.shaderBuffers();
         try {
-            if (shaderPack) OceanShaderPass.set(2);
-            bufferSource.endBatch(waterType);
-            if (shaderPack) OceanShaderPass.set(1);
-            if (foamConsumer != null) {
-                if (!shaderPack) OceanFoamRenderType.updateUniforms((float) timeSec, camX, camY, camZ);
-                foamBuffers.endBatch(foamType);
-            }
-            if (whitecapsConsumer != null) foamBuffers.endBatch(whitecapsType);
+            OceanShaderPass.set(2);
+            buffers.endBatch(RenderType.translucent());
+            OceanShaderPass.set(1);
+            if (shaderFoamPending) buffers.endBatch(OceanFoamRenderType.shaderFoam());
+            if (shaderWhitecapsPending) buffers.endBatch(OceanFoamRenderType.shaderWhitecaps());
         } finally {
-            if (shaderPack) ShaderFoamBlend.end();
-            if (shaderPack) OceanShaderPass.set(0);
+            ShaderFoamBlend.end();
+            OceanShaderPass.set(0);
         }
         MarineViewRenderer.captureOceanDepth();
     }

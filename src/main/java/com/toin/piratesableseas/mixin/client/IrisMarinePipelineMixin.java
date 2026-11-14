@@ -1,6 +1,7 @@
 package com.toin.piratesableseas.mixin.client;
 
 import com.toin.piratesableseas.client.SdvMarineView;
+import com.toin.piratesableseas.client.OceanRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
@@ -12,6 +13,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class IrisMarinePipelineMixin {
     @Inject(method = "beginLevelRendering", at = @At("HEAD"), require = 0)
     private void sableseas$prepare(CallbackInfo ci) { SdvMarineView.prepare(); }
+
+    @Inject(method = "beginTranslucents", at = @At("RETURN"), require = 0)
+    private void sableseas$ocean(CallbackInfo ci) { OceanRenderer.flushShaderOcean(); }
 
     @Inject(method = "destroy", at = @At("HEAD"), require = 0)
     private void sableseas$clear(CallbackInfo ci) { SdvMarineView.PARAMETERS.zero(); }

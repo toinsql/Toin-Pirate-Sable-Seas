@@ -32,7 +32,19 @@ The first version missed two constant `vec3` assignments in the block shader's E
 
 Java 21 `compileJava test -I tools/verify-sdv-marine.gradle sdvMarineCheck --no-daemon` passed with 265 JUnit tests and ten real SDV shader pairs. The new four-target GPU regression reproduces the native overwrite and verifies that 5% foam over material value 0.1 yields 0.145 instead of 1; empty coverage preserves water and blend enable states are restored. An initial corrected in-game launch loaded the pack without GLSL errors but subsequently crashed in native `glfw.dll` before a comparison capture.
 
-A second automated launch successfully loaded SDV in `M7FoamLiveQA`, captured the engine framebuffer after 160 client ticks and shut down cleanly (`BUILD SUCCESSFUL`). `run/screenshots/M7FoamFixedQA.png` still shows the white-ocean appearance compared with `build/qa/foam-live/before.png`. **The reported moving-block compilation failure is fixed; the white-foam visual regression is not resolved.** The isolated MRT test is not proof of correct final pack compositing. The original world was not used for these launches, and the temporary capture hook was removed.
+A second automated launch successfully loaded SDV in `M7FoamLiveQA`, captured the engine framebuffer after 160 client ticks and shut down cleanly (`BUILD SUCCESSFUL`). `run/screenshots/M7FoamFixedQA.png` still shows the white-ocean appearance compared with `build/qa/foam-live/before.png`. The moving-block compilation failure was fixed, but the white appearance was not resolved by the material-buffer change. The isolated MRT test was not proof of correct final pack compositing. The original world was not used for these launches, and the temporary capture hook was removed.
+
+### Render phase correction: verified in the copied world
+
+The decisive test drew the same ocean first with the native foam overlay, then with both foam consumers disabled while retaining the unmodified water colours. Both captures still showed the pale blanket. The real foam draw had the correct pass uniform, blending enabled on all four targets and a 1024x1024 coverage texture with alpha ranging from 0 to 255. Foam alpha was therefore not the remaining cause.
+
+Iris 1.8.14's `beginTranslucents()` copies opaque depth to `depthtex1` and runs the deferred composites. Our fixed-buffer immediate draw at `AFTER_BLOCK_ENTITIES` preceded both operations. SDV's water shader uses that depth for water attenuation and edge brightness. Water drawn before the deferred boundary also entered the wrong lighting stage.
+
+OceanRenderer still builds and clips geometry once at the existing event, but queues its fixed buffers. The existing optional pipeline mixin flushes water, foam and whitecaps at `beginTranslucents` RETURN, after the depth/deferred preparation and before translucent glass. Pass uniforms and blend restoration bracket the actual draw. No second mesh pass, extra full-screen depth copy or vertex-loop allocations were added. The non-Iris path retains its previous draw timing.
+
+Automated engine captures in `M7FoamLiveQA` confirm that the blanket is gone: `run/screenshots/M7FoamQueued.png` shows localized lit foam over transparent native water; `M7FoamQueuedWaterOnly.png` shows the same water without the overlay. Baselines are saved in `build/qa/foam-live/before-normal.png` and `before-water-only.png`. The original world was not opened. Temporary capture/probe/disable code was removed. The QA process exited with native status `0xC0000409` after saving both captures, so this run is not recorded as a clean shutdown or a stability test.
+
+`compileJava test -I tools/verify-sdv-marine.gradle sdvMarineCheck --no-daemon` passed with 265 tests, ten actual SDV program pairs and the existing GPU fixtures. This verifies the pictured sunset view with the installed SDV pack; other packs, long sessions and performance measurements are outside this visual check.
 
 ### White-ocean regression correction
 
