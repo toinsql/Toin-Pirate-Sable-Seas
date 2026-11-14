@@ -37,9 +37,11 @@ public class SableSeasClient {
         modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
 
         modEventBus.addListener(OceanFoamRenderType::onRegisterShaders);
+        modEventBus.addListener(MarineViewRenderer::registerShader);
         modEventBus.addListener(SableSeasClient::registerAnchorRenderer);
         modEventBus.addListener(SableSeasClient::registerAnchorModel);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, OceanRenderer::onRenderLevelStage);
+        NeoForge.EVENT_BUS.addListener(MarineViewRenderer::render);
         NeoForge.EVENT_BUS.addListener(SableSeasClient::onComputeFogColor);
         NeoForge.EVENT_BUS.addListener(SableSeasClient::onAnchorImpactCamera);
         NeoForge.EVENT_BUS.addListener(SableSeasClient::onRenderFog);
@@ -83,6 +85,7 @@ public class SableSeasClient {
      */
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) MarineViewRenderer.release();
         CapstanAnimation.tick(mc);
         if (mc.player == null || mc.level == null) {
             CapstanControlPayload.clientActive = false;

@@ -154,6 +154,23 @@ public final class HullInteriorQuery {
 
         public boolean isEmpty() { return candidates.length == 0; }
 
+        public record WaterView(HullInteriorMap map, double x, double y, double z,
+                double qx, double qy, double qz, double qw, double sx, double sy, double sz) {}
+
+        /** Render-pose camera coordinates, relative to the plot bounds to retain float precision. */
+        public WaterView waterView(double x, double y, double z) {
+            double[] point = local[0];
+            for (Candidate c : candidates) {
+                HullTransformMath.worldToLocal(x, y, z, c.ox, c.oy, c.oz, c.qx, c.qy, c.qz, c.qw, point);
+                double lx = point[0] / c.sx, ly = point[1] / c.sy, lz = point[2] / c.sz;
+                if (c.map.excludesWater(Mth.floor(lx), Mth.floor(ly), Mth.floor(lz))) {
+                    return new WaterView(c.map, lx - c.map.minX(), ly - c.map.minY(), lz - c.map.minZ(),
+                            c.qx, c.qy, c.qz, c.qw, c.sx, c.sy, c.sz);
+                }
+            }
+            return null;
+        }
+
         /** Cheap world rejection, then exact clipping against cached plot-space boxes. */
         public void clip(HullQuadClip clip, double[][] corners,
                 double minX, double maxX, double minY, double maxY, double minZ, double maxZ) {

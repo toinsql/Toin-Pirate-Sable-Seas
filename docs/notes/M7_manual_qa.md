@@ -34,6 +34,9 @@ The first player test confirmed dry movement and camera behavior. It reproduced 
 
 ## Known design limitations
 
+- Marine view uses opaque scene depth to apply RGB absorption and biome-coloured scattering only to submerged ray segments outside the camera hull. Opaque depth is captured before translucent glass and waves. A cached 33x33 wave field interpolates adjacent tick heights, and a 32-step ray integration covers up to 96 metres, with sampled ocean columns within 64 metres horizontally. It is an optical approximation. Runtime visual tuning, Fabulous and Iris shader-pack combinations remain unverified.
+- Marine view validation ran without launching Minecraft. The standalone hidden OpenGL check compiled and linked the actual shader and verified marine absorption, unchanged air, unchanged dry hull walls and unchanged non-water columns. Java tests verify the 16-bit coordinate packing. The full Java suite passed.
+
 - Chunk meshes are cached. Their interior water-face culling changes only when those chunks are rebuilt normally; no automatic remeshing is implemented for moving hulls or map edits.
 - Ocean CPU clipping subtracts boxes merged from dry cells and adjacent solid blocks from the two closest rings and Overworld Wakes quads, using the interpolated render pose. The scratch space is reused, and exceptionally complex intersections fall back to drawing the original quad. M7.8 remains out of scope.
 - `isDryInteriorAabb` uses the top-center point as an eye approximation because an AABB carries no entity eye height. Entity and camera hooks use actual eye/camera positions.

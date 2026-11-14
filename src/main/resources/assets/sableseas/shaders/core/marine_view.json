@@ -1,0 +1,21 @@
+{
+  "vertex": "sableseas:marine_view",
+  "fragment": "sableseas:marine_view",
+  "attributes": ["Position"],
+  "samplers": [
+    {"name": "SceneColor"}, {"name": "SceneDepth"},
+    {"name": "HullBoxes"}, {"name": "WaveField"}
+  ],
+  "uniforms": [
+    {"name":"InverseView","type":"matrix4x4","count":16,"values":[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]},
+    {"name":"ToHull","type":"matrix4x4","count":16,"values":[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]},
+    {"name":"HullCamera","type":"float","count":3,"values":[0,0,0]},
+    {"name":"HullSize","type":"float","count":3,"values":[1,1,1]},
+    {"name":"CameraPosition","type":"float","count":3,"values":[0,0,0]},
+    {"name":"GridOrigin","type":"float","count":2,"values":[0,0]},
+    {"name":"SeaLevel","type":"float","count":1,"values":[63]},
+    {"name":"PartialTick","type":"float","count":1,"values":[0]},
+    {"name":"WaterColor","type":"float","count":3,"values":[0.05,0.10,0.25]},
+    {"name":"BoxCount","type":"int","count":1,"values":[0]}
+  ]
+}
