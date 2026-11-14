@@ -299,9 +299,11 @@ public class OceanRenderer {
         long gameTime = level.getGameTime();
 
         boolean isCameraUnderwater = (camera.getFluidInCamera() == FogType.WATER);
-        if (!isCameraUnderwater && !HullInteriorQuery.isDryInterior(level, camPos.x, camPos.y, camPos.z)) {
+        // This flag selects mesh winding/overlays only. A dry camera below the
+        // waves must see their underside too; camera fluid/fog state stays dry.
+        if (!isCameraUnderwater) {
             float waveYAtCam = GerstnerOcean.getVisualSurfaceHeight((float) camPos.x, (float) camPos.z, gameTime, partialTick);
-            isCameraUnderwater = (camPos.y < waveYAtCam - 0.05);
+            isCameraUnderwater = OceanMeshMath.isViewBelowSurface(false, camPos.y, waveYAtCam);
         }
 
         // Update foam field accumulation, exponential decay, and active turbulence bubble particles

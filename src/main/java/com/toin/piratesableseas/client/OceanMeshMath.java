@@ -10,6 +10,11 @@ public final class OceanMeshMath {
         // Static utility class
     }
 
+    /** Geometric face selection, independent of a dry hull's camera fluid state. */
+    public static boolean isViewBelowSurface(boolean cameraInWater, double cameraY, double surfaceY) {
+        return cameraInWater || cameraY < surfaceY - 0.05;
+    }
+
     /**
      * Standard cubic Hermite smoothstep interpolation [0.0, 1.0].
      */

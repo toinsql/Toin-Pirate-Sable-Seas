@@ -21,7 +21,8 @@ public abstract class IrisMarineSourceMixin {
     @Inject(method = "getIncludedFile", at = @At("RETURN"), cancellable = true, require = 0)
     private void sableseas$marine(AbsolutePackPath path, CallbackInfoReturnable<ImmutableList<String>> cir) {
         String name = path.getPathString();
-        if ((!name.equals("/world0/deferred1.fsh") && !name.equals("/world0/composite.fsh")) || cir.getReturnValue() == null) return;
+        if ((!name.equals("/world0/deferred1.fsh") && !name.equals("/world0/composite.fsh")
+                && !name.equals("/world0/gbuffers_water.fsh")) || cir.getReturnValue() == null) return;
         String source = String.join("\n", cir.getReturnValue());
         String patched = SdvMarineShader.patch(name, source);
         if (!patched.equals(source)) {

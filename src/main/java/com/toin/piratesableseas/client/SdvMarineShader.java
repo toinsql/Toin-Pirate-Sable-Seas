@@ -14,6 +14,7 @@ public final class SdvMarineShader {
     private SdvMarineShader() {}
 
     public static String patch(String path, String source) {
+        if (path.equals("/world0/gbuffers_water.fsh")) return patchWater(source);
         boolean composite = path.equals("/world0/composite.fsh");
         if ((!composite && !path.equals("/world0/deferred1.fsh")) || source == null
                 || !source.contains("Super Duper Vanilla v1.3.8") || source.contains("sableseasMarine")
@@ -48,6 +49,22 @@ public final class SdvMarineShader {
                     + "(mat3(shadowModelView) * normalize(sableseasRayEndpoint)) * sableseasPath.y;\n");
         }
         return patched;
+    }
+
+    private static String patchWater(String source) {
+        if (source == null || !source.contains("Super Duper Vanilla v1.3.8") || !source.contains(EYE)
+                || !source.contains("if(blockId == 11102){") || source.contains("sableseasMarine")) return source;
+        String patched = source.replaceAll("\\bisEyeInWater\\b", "sableseasEyeWater")
+                .replace("uniform int sableseasEyeWater;", EYE + "\nint sableseasEyeWater;\nuniform vec4 sableseasMarine;");
+        int main = patched.lastIndexOf(MAIN);
+        if (main < 0) return source;
+        main += MAIN.length();
+        // SDV's above-water absorption can give alpha zero at a thin surface.
+        // Only the already hull-clipped WATER material gets the underwater branch;
+        // glass and the real camera uniform retain their normal air behavior.
+        return patched.substring(0, main) + "\nsableseasEyeWater = isEyeInWater;\n"
+                + "if (sableseasMarine.x > 0.5 && isEyeInWater == 0 && blockId == 11102) sableseasEyeWater = 1;\n"
+                + patched.substring(main);
     }
 
     private static String helpers() {

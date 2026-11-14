@@ -34,16 +34,17 @@ public final class SdvMarineView {
     public static void patched(String path) {
         if (path.equals("/world0/deferred1.fsh")) patched |= 1;
         if (path.equals("/world0/composite.fsh")) patched |= 2;
+        if (path.equals("/world0/gbuffers_water.fsh")) patched |= 4;
     }
 
-    public static boolean isActive() { return patched == 3 && PARAMETERS.x > 0.5f; }
+    public static boolean isActive() { return patched == 7 && PARAMETERS.x > 0.5f; }
 
     /** Called before Iris starts the level, before either deferred program reads uniforms. */
     public static void prepare() {
         PARAMETERS.zero();
         try {
             Minecraft mc = Minecraft.getInstance();
-            if (patched != 3 || !uniformsReady || !samplersReady || mc.level == null || mc.level.dimension() != Level.OVERWORLD
+            if (patched != 7 || !uniformsReady || !samplersReady || mc.level == null || mc.level.dimension() != Level.OVERWORLD
                     || ModList.get().isLoaded("distanthorizons")) return;
             var camera = mc.gameRenderer.getMainCamera().getPosition();
             float partial = mc.getTimer().getGameTimeDeltaPartialTick(false);

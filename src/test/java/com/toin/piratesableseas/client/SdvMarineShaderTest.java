@@ -44,11 +44,24 @@ class SdvMarineShaderTest {
         assertEquals(fixture(), SdvMarineShader.patch("/world0/composite.fsh", fixture()));
     }
 
+    @Test void surfaceWaterModeDoesNotOverrideGlassOrTheRealCameraUniform() {
+        String source = "// Super Duper Vanilla v1.3.8\nuniform int isEyeInWater;\n"
+                + "void main(){ if(blockId == 11102){ if(isEyeInWater == 0){ alpha = 0; } } }";
+        String patched = SdvMarineShader.patch("/world0/gbuffers_water.fsh", source);
+        assertNotEquals(source, patched);
+        assertTrue(patched.contains("uniform int isEyeInWater;"));
+        assertTrue(patched.contains("sableseasMarine.x > 0.5 && isEyeInWater == 0 && blockId == 11102"));
+        assertTrue(patched.contains("if(sableseasEyeWater == 0)"));
+        assertEquals(source, SdvMarineShader.patch("/world0/gbuffers_hand.fsh", source));
+        String unknown = source.replace("1.3.8", "2.0");
+        assertEquals(unknown, SdvMarineShader.patch("/world0/gbuffers_water.fsh", unknown));
+    }
+
     @Test void installedPackUsesOpaqueDepthBehindGlassAndNativeVolumetrics() throws Exception {
         Path pack = Path.of("run/shaderpacks/superDuperVanilla (1).zip");
         org.junit.jupiter.api.Assumptions.assumeTrue(Files.isRegularFile(pack), "Local shader pack is optional on CI");
         try (ZipFile zip = new ZipFile(pack.toFile())) {
-            for (String program : new String[]{"deferred1", "composite"}) {
+            for (String program : new String[]{"deferred1", "composite", "gbuffers_water"}) {
                 String source = expand(zip, "shaders/world0/" + program + ".fsh");
                 String patched = SdvMarineShader.patch("/world0/" + program + ".fsh", source);
                 assertNotEquals(source, patched, program);
@@ -56,6 +69,10 @@ class SdvMarineShaderTest {
                     assertTrue(patched.contains("texelFetch(depthtex1, screenTexelCoord, 0).r"));
                     assertTrue(patched.contains("sableseasPath.y;"));
                     assertTrue(patched.contains("getVolumetricLight(sableseasPath.x"));
+                } else if (program.equals("gbuffers_water")) {
+                    assertTrue(patched.contains("isEyeInWater == 0 && blockId == 11102"));
+                    assertTrue(patched.contains("if(sableseasEyeWater == 0){"));
+                    assertEquals(patched, SdvMarineShader.patch("/world0/gbuffers_water.fsh", patched));
                 }
             }
         }

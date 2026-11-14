@@ -64,7 +64,7 @@ public final class SdvMarineGlCheck {
             Properties options = new Properties();
             try (var stream = Files.newInputStream(Path.of("run/shaderpacks/superDuperVanilla (1).zip.txt"))) { options.load(stream); }
             try (ZipFile zip = new ZipFile("run/shaderpacks/superDuperVanilla (1).zip")) {
-                for (boolean low : new boolean[]{false, true}) for (String name : new String[]{"deferred1", "composite"}) {
+                for (boolean low : new boolean[]{false, true}) for (String name : new String[]{"deferred1", "composite", "gbuffers_water"}) {
                     String fragment = SdvMarineShaderTest.expand(zip, "shaders/world0/" + name + ".fsh");
                     String adapted = SdvMarineShader.patch("/world0/" + name + ".fsh", fragment);
                     if (fragment.equals(adapted)) throw new AssertionError("Adapter did not match " + name);
