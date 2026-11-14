@@ -4,13 +4,21 @@
 
 OceanRenderer explicitly disabled its textured foam and whitecaps whenever an Iris shader pack was active. Its fallback tinted the water vertices, which did not preserve the detailed foam texture through the pack's water shading.
 
-The shader-pack path now draws foam, storm foam and whitecaps with a separate standard **entity-translucent** material. Iris replaces that standard shader with the pack's native lit program; foam is not tagged as water or emissive. The existing custom `ocean_foam` shader remains the path without a shader pack. No shader-pack ZIP or third-party shader source is modified by this foam change.
+The shader-pack path now draws foam, storm foam and whitecaps with a separate standard **entity-translucent** material. Iris replaces that standard shader with the pack's native lit program; foam is not tagged as water or emissive. The existing custom `ocean_foam` shader remains the path without a shader pack. The shader-pack ZIP is unchanged; the SDV-specific corrections below adapt expanded sources in memory.
 
 The source texture's red channel is coverage; its original alpha is nearly opaque. A cached RGBA derivative turns that coverage into transparency and uses white RGB even in transparent pixels, preserving lace gaps without dark filtering fringes. Contrast changes or resource reloads rebuild the derivative. A mip chain and trilinear filtering reduce distance aliasing. This generic material conversion approximates the custom foam shader's coverage: it does not reproduce its stochastic sampling and per-fragment noise mixing exactly.
 
 The reusable vertex adapters supply normal, neutral overlay and the original block/sky light to the native material. Density, opacity, brightness, height response, scale, wind advection and stretch use the existing settings. UV transformation is calculated once per frame; the vertex loops allocate no objects. The pack controls final lighting, shadows, fog, HDR and exposure, so the foam is not a fullbright post overlay.
 
-Hull clipping runs before these adapters, including raised foam/storm/whitecap layers. Separate reusable fixed buffers retain the interleaved overlay geometry until water has been drawn. Overlay passes test depth but do not write depth. Textures and buffers are released on resource reload, shader disable or level unload. Missing source resources fall back to the existing vertex-colour path and are not reopened every frame.
+Hull clipping runs before these adapters, including raised foam/storm/whitecap layers. Separate reusable fixed buffers retain the interleaved geometry and draw water before overlays: Iris's global fully-buffered source can defer `endBatch(RenderType)`. Overlay passes test depth but do not write depth. Textures and buffers are released on resource reload, shader disable or level unload. Missing source resources fall back to the existing vertex-colour path and are not reopened every frame.
+
+## Opacity and square-cut follow-up
+
+The user's first runtime check found transparent foam and grid-shaped cuts. SDV 1.3.8's native entity shader uses flat vertex alpha/lightmap varyings and only applies vertex alpha in a nametag special case. Its water vertex shader also adds a separate 0.05-block current animation, making the Gerstner water intersect the separately drawn foam.
+
+The SDV adapter now adds smooth coverage and lightmap varyings exclusively for the mod's foam batch. Ordinary entities retain the original flat values and nametag branch. Near-zero resulting foam alpha is discarded before MRT outputs. Dense texture cores and strong simulated foam now reach full opacity at default settings; empty lace gaps remain transparent and low-density edges still fade to zero.
+
+A dynamic per-draw Iris uniform marks foam and ocean batches and is restored in a `finally` block. Only the mod's ocean mesh skips SDV's additional water displacement; ordinary water retains the pack's animation. No Gerstner height calculation, hull mask, shader-pack ZIP or per-vertex allocation was changed. Other packs receive the denser generic material and controlled draw order, but the smooth-varying/displacement adapter is specific to SDV 1.3.8.
 
 ## Verification
 
@@ -20,8 +28,8 @@ Java 21:
 .\gradlew compileJava test -I tools/verify-sdv-marine.gradle sdvMarineCheck --no-daemon
 ```
 
-Passed: **262 JUnit tests**, zero failures/errors. New cases check actual source-texture holes/visible coverage, monotonic alpha conversion and white transparent texels, disabled foam controls, camera-independent wind advection, and light/overlay/normal attributes after hull clipping.
+Passed: **264 JUnit tests**, zero failures/errors. Cases check actual source-texture holes/visible coverage, opaque dense cores, monotonic alpha conversion and white transparent texels, disabled foam controls, camera-independent wind advection, light/overlay/normal attributes after hull clipping, and the SDV source adapter's gated changes.
 
-The hidden OpenGL check compiled/linked eight actual Super Duper Vanilla programs (the native entity material plus the three existing marine-view programs, with saved settings and with volumetric shadow mapping disabled). It also built a real `NEW_ENTITY` BufferBuilder quad to verify all required attributes, uploaded the converted source texture and generated/read its mip chain. The five existing GPU marine-mask cases passed. Driver: AMD Radeon(TM) Graphics.
+The hidden OpenGL check compiled/linked eight actual Super Duper Vanilla programs, including the adapted vertex/fragment pairs (the native entity material plus the three existing marine-view programs, with saved settings and with volumetric shadow mapping disabled). It also built a real `NEW_ENTITY` BufferBuilder quad, uploaded the converted texture and generated/read its mip chain. A minimal fixture passed through the same entity-source adapter was rasterized: measured quarter/three-quarter alpha matched the smooth gradient, while pass zero retained ordinary entity alpha. The five existing GPU marine-mask cases passed. Driver: AMD Radeon(TM) Graphics.
 
 These checks do not launch Minecraft. Final runtime appearance, resource/shader toggles, night/shadows and other packs remain unverified. No frame-time/FPS gain is claimed: the textured overlay restores GPU work that was previously disabled. Retest the existing ship from outside in daylight and shadow/night, checking storm foam, whitecaps and the dry hull boundary, then toggle the shader pack off/on.

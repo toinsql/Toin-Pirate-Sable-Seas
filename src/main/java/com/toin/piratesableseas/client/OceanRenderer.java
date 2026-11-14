@@ -401,6 +401,9 @@ public class OceanRenderer {
 
         boolean shaderPack = IrisCompat.isShaderPackActive(gameTime);
         if (!shaderPack) OceanFoamRenderType.releaseShaderResources();
+        // Iris's global fully-buffered source defers endBatch(RenderType). Keep
+        // ocean/foam ordered here so water cannot be blended over the foam later.
+        if (shaderPack) bufferSource = OceanFoamRenderType.shaderBuffers();
         RenderType waterType = shaderPack ? RenderType.translucent() : OceanWaterRenderType.get();
         VertexConsumer consumer = bufferSource.getBuffer(waterType);
 
@@ -1173,15 +1176,17 @@ public class OceanRenderer {
             IrisCompat.restoreFaceNormalOverwrite(prevFaceNormalOverwrite);
         }
 
-        // Flush translucent buffer
-        bufferSource.endBatch(waterType);
-
-        if (foamConsumer != null) {
-            if (!shaderPack) OceanFoamRenderType.updateUniforms((float) timeSec, camX, camY, camZ);
-            foamBuffers.endBatch(foamType);
-        }
-        if (whitecapsConsumer != null) {
-            foamBuffers.endBatch(whitecapsType);
+        try {
+            if (shaderPack) OceanShaderPass.set(2);
+            bufferSource.endBatch(waterType);
+            if (shaderPack) OceanShaderPass.set(1);
+            if (foamConsumer != null) {
+                if (!shaderPack) OceanFoamRenderType.updateUniforms((float) timeSec, camX, camY, camZ);
+                foamBuffers.endBatch(foamType);
+            }
+            if (whitecapsConsumer != null) foamBuffers.endBatch(whitecapsType);
+        } finally {
+            if (shaderPack) OceanShaderPass.set(0);
         }
         MarineViewRenderer.captureOceanDepth();
     }

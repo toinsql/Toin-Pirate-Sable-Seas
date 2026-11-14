@@ -67,9 +67,10 @@ public final class SdvMarineGlCheck {
                 for (boolean low : new boolean[]{false, true}) for (String name : new String[]{"deferred1", "composite", "gbuffers_water", "gbuffers_entities"}) {
                     String fragment = SdvMarineShaderTest.expand(zip, "shaders/world0/" + name + ".fsh");
                     String adapted = SdvMarineShader.patch("/world0/" + name + ".fsh", fragment);
-                    if (fragment.equals(adapted) != name.equals("gbuffers_entities")) throw new AssertionError("Unexpected adapter scope " + name);
+                    if (fragment.equals(adapted)) throw new AssertionError("Unexpected adapter scope " + name);
                     String fs = preprocess(settings(adapted, options, low));
-                    String vs = preprocess(settings(SdvMarineShaderTest.expand(zip, "shaders/world0/" + name + ".vsh"), options, low));
+                    String vertex = SdvMarineShaderTest.expand(zip, "shaders/world0/" + name + ".vsh");
+                    String vs = preprocess(settings(SdvMarineShader.patch("/world0/" + name + ".vsh", vertex), options, low));
                     Files.writeString(output.resolve(name + (low ? "-low" : "") + ".fsh"), fs);
                     if (low && fs.contains("volumeData += getShdCol")) throw new AssertionError("Low variant still has shadow integration");
                     int p = program(vs, fs); glDeleteProgram(p);
@@ -78,8 +79,37 @@ public final class SdvMarineGlCheck {
             }
             maskChecks();
             foamChecks();
+            foamFadeCheck();
             System.out.println("PASS driver " + glGetString(GL_RENDERER));
         } finally { glfwDestroyWindow(window); glfwTerminate(); }
+    }
+
+    private static void foamFadeCheck() throws Exception {
+        String body = "// Super Duper Vanilla v1.3.8\n#ifdef VERTEX\nflat out float vertexAlpha;\n"
+                + "void main(){ vertexAlpha = gl_Color.a; gl_Position=gl_Vertex; }\n#endif\n"
+                + "#ifdef FRAGMENT\nflat in float vertexAlpha;\nstruct Material { vec4 albedo; }; out vec4 color;\n"
+                + "void main(){ Material material; material.albedo=vec4(1);\n"
+                + "if(vertexAlpha >= 0.24 && vertexAlpha < 0.255) material.albedo.a *= vertexAlpha;\ncolor=material.albedo; }\n#endif\n";
+        String patched = SdvMarineShader.patch("/world0/gbuffers_entities.fsh", body);
+        int p = program(preprocess("#version 330 compatibility\n#define VERTEX\n" + patched),
+                preprocess("#version 330 compatibility\n#define FRAGMENT\n" + patched));
+        glBindFramebuffer(GL_FRAMEBUFFER, 0); glViewport(0, 0, 16, 1); glUseProgram(p); glDisable(GL_BLEND);
+        for (int pass : new int[]{1, 0}) {
+            glUniform1i(glGetUniformLocation(p, "sableseasSurfacePass"), pass);
+            org.lwjgl.opengl.GL11.glBegin(org.lwjgl.opengl.GL11.GL_QUADS);
+            org.lwjgl.opengl.GL11.glColor4f(1, 1, 1, 0); org.lwjgl.opengl.GL11.glVertex2f(-1, -1);
+            org.lwjgl.opengl.GL11.glColor4f(1, 1, 1, 1); org.lwjgl.opengl.GL11.glVertex2f(1, -1);
+            org.lwjgl.opengl.GL11.glColor4f(1, 1, 1, 1); org.lwjgl.opengl.GL11.glVertex2f(1, 1);
+            org.lwjgl.opengl.GL11.glColor4f(1, 1, 1, 0); org.lwjgl.opengl.GL11.glVertex2f(-1, 1);
+            org.lwjgl.opengl.GL11.glEnd();
+            for (int x : new int[]{3, 12}) {
+                var pixel = BufferUtils.createFloatBuffer(4); glReadPixels(x, 0, 1, 1, GL_RGBA, GL_FLOAT, pixel);
+                float expected = pass == 1 ? (x + 0.5f) / 16 : 1;
+                if (Math.abs(pixel.get(3) - expected) > 0.02) throw new AssertionError("Flat foam fade / affected entity: " + pixel.get(3));
+            }
+        }
+        glUseProgram(0); glDeleteProgram(p);
+        System.out.println("PASS smooth foam gradient and unchanged ordinary entity alpha");
     }
 
     private static void foamChecks() throws Exception {

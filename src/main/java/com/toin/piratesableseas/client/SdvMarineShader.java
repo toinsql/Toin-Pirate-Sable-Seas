@@ -14,6 +14,8 @@ public final class SdvMarineShader {
     private SdvMarineShader() {}
 
     public static String patch(String path, String source) {
+        if (path.equals("/world0/gbuffers_entities.fsh") || path.equals("/world0/gbuffers_entities.vsh")) return patchFoam(source);
+        if (path.equals("/world0/gbuffers_water.vsh")) return patchSurface(source);
         if (path.equals("/world0/gbuffers_water.fsh")) return patchWater(source);
         boolean composite = path.equals("/world0/composite.fsh");
         if ((!composite && !path.equals("/world0/deferred1.fsh")) || source == null
@@ -49,6 +51,41 @@ public final class SdvMarineShader {
                     + "(mat3(shadowModelView) * normalize(sableseasRayEndpoint)) * sableseasPath.y;\n");
         }
         return patched;
+    }
+
+    private static String patchFoam(String source) {
+        String fade = "if(vertexAlpha >= 0.24 && vertexAlpha < 0.255) material.albedo.a *= vertexAlpha;";
+        if (source == null || !source.contains("Super Duper Vanilla v1.3.8") || source.contains("sableseasSurfacePass")
+                || !source.contains("flat out float vertexAlpha;") || !source.contains("flat in float vertexAlpha;")
+                || !source.contains("vertexAlpha = gl_Color.a;") || !source.contains(fade)) return source;
+        // Preserve the pack's flat entity varyings and nametag special case. Only
+        // our own foam batch uses the extra smooth coverage varying.
+        String patched = source.replace("flat out float vertexAlpha;", "flat out float vertexAlpha;\nout float sableseasFoamAlpha;")
+                .replace("flat in float vertexAlpha;", "flat in float vertexAlpha;\nin float sableseasFoamAlpha;\nuniform int sableseasSurfacePass;")
+                .replace("vertexAlpha = gl_Color.a;", "vertexAlpha = gl_Color.a;\nsableseasFoamAlpha = gl_Color.a;")
+                .replace(fade, "if (sableseasSurfacePass == 1) { material.albedo.a *= sableseasFoamAlpha;\n"
+                        + "if (material.albedo.a <= 0.003) discard; }\nelse " + fade);
+        // Entity lightmaps are flat too. Retain them for normal entities while
+        // smoothly lighting foam across the ocean's per-vertex light samples.
+        if (source.contains("flat out vec2 lmCoord;") && source.contains("flat in vec2 lmCoord;")
+                && source.contains("gl_Position.w = -vertexViewPos.z;") && source.contains("dataPBR material;")) {
+            patched = patched.replaceAll("\\blmCoord\\b", "sableseasLightmap")
+                    .replace("flat out vec2 sableseasLightmap;", "flat out vec2 lmCoord;\nout vec2 sableseasFoamLight;\nvec2 sableseasLightmap;")
+                    .replace("flat in vec2 sableseasLightmap;", "flat in vec2 lmCoord;\nin vec2 sableseasFoamLight;\nvec2 sableseasLightmap;")
+                    .replace("gl_Position.w = -vertexViewPos.z;", "gl_Position.w = -vertexViewPos.z;\nlmCoord = sableseasLightmap;\nsableseasFoamLight = sableseasLightmap;")
+                    .replace("dataPBR material;", "sableseasLightmap = sableseasSurfacePass == 1 ? sableseasFoamLight : lmCoord;\ndataPBR material;");
+        }
+        return patched;
+    }
+
+    private static String patchSurface(String source) {
+        String wave = "vertexFeetPlayerPos = getWaterWave(vertexFeetPlayerPos, vertexWorldPos.xz, mc_Entity.x, vertexFrameTime);";
+        if (source == null || !source.contains("Super Duper Vanilla v1.3.8") || !source.contains(wave)
+                || source.contains("sableseasSurfacePass")) return source;
+        // Gerstner already displaced these vertices. A second pack displacement
+        // makes the separately drawn foam intersect the water in square patches.
+        return source.replace("uniform vec3 cameraPosition;", "uniform vec3 cameraPosition;\nuniform int sableseasSurfacePass;")
+                .replace(wave, "if (sableseasSurfacePass != 2) " + wave);
     }
 
     private static String patchWater(String source) {

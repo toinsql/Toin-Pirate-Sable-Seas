@@ -44,8 +44,15 @@ class ShaderFoamTest {
         assertEquals(0, ShaderFoamMath.vertexAlpha(0, 1, 1, 1, 1));
         assertEquals(0, ShaderFoamMath.vertexAlpha(1, 0, 1, 1, 1));
         assertEquals(0, ShaderFoamMath.vertexAlpha(1, 1, 0, 1, 1));
-        assertTrue(ShaderFoamMath.vertexAlpha(0.5f, 1, 1, 2, 1)
-                > ShaderFoamMath.vertexAlpha(0.5f, 1, 1, -1, 1));
+        assertTrue(ShaderFoamMath.vertexAlpha(0.2f, 1, 0.75, 2, 1)
+                > ShaderFoamMath.vertexAlpha(0.2f, 1, 0.75, -1, 1));
+    }
+
+    @Test void denseFoamCoresAreOpaqueWhileEmptyTextureGapsRemainClear() {
+        assertEquals(255, ShaderFoamMath.texturePixel(192, 2.25) >>> 24);
+        assertEquals(0, ShaderFoamMath.texturePixel(0, 2.25) >>> 24);
+        assertEquals(1, ShaderFoamMath.vertexAlpha(0.9f, 1, 0.75, 1, 1));
+        assertTrue(ShaderFoamMath.vertexAlpha(0.001f, 1, 0.75, 1, 1) < 0.01);
     }
 
     @Test void clippedFoamStillSuppliesNativeLightingNormalAndNeutralOverlay() {

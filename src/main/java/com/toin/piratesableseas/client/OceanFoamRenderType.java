@@ -39,7 +39,7 @@ public final class OceanFoamRenderType extends RenderType {
     private static double shaderContrast = Double.NaN;
     private static boolean shaderTextureFailed;
     private static MultiBufferSource.BufferSource shaderBuffers;
-    private static ByteBufferBuilder shaderFoamBuffer, shaderWhitecapsBuffer, shaderSharedBuffer;
+    private static ByteBufferBuilder shaderFoamBuffer, shaderWhitecapsBuffer, shaderWaterBuffer, shaderSharedBuffer;
     private static final RenderType SHADER_FOAM = shaderMaterial("sableseas_shader_foam");
     private static final RenderType SHADER_WHITECAPS = shaderMaterial("sableseas_shader_whitecaps");
 
@@ -65,9 +65,11 @@ public final class OceanFoamRenderType extends RenderType {
             shaderFoamBuffer = new ByteBufferBuilder(262144);
             shaderWhitecapsBuffer = new ByteBufferBuilder(262144);
             shaderSharedBuffer = new ByteBufferBuilder(256);
+            shaderWaterBuffer = new ByteBufferBuilder(262144);
             var fixed = new LinkedHashMap<RenderType, ByteBufferBuilder>();
             fixed.put(SHADER_FOAM, shaderFoamBuffer);
             fixed.put(SHADER_WHITECAPS, shaderWhitecapsBuffer);
+            fixed.put(RenderType.translucent(), shaderWaterBuffer);
             shaderBuffers = MultiBufferSource.immediateWithBuffers(fixed, shaderSharedBuffer);
         }
         return shaderBuffers;
@@ -114,8 +116,9 @@ public final class OceanFoamRenderType extends RenderType {
             shaderFoamBuffer.close();
             shaderWhitecapsBuffer.close();
             shaderSharedBuffer.close();
+            shaderWaterBuffer.close();
             shaderBuffers = null;
-            shaderFoamBuffer = shaderWhitecapsBuffer = shaderSharedBuffer = null;
+            shaderFoamBuffer = shaderWhitecapsBuffer = shaderWaterBuffer = shaderSharedBuffer = null;
         }
     }
 

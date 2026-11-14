@@ -34,6 +34,8 @@ The first player test confirmed dry movement and camera behavior. It reproduced 
 
 ## Known design limitations
 
+- The user rejected the first shader-foam appearance (transparent lace/grid cuts). The follow-up adds opaque dense cores, smooth per-vertex SDV foam alpha/light, skips the pack's extra water animation only on the mod mesh, and draws water before overlays in fixed buffers. Java tests (264), eight adapted program pairs and a GPU smooth-alpha fixture passed; no in-game visual check was performed for this correction. Retest the pictured sunset/coastal angle and hull edge. See `M7_shader_foam.md` for the specific causes and scope.
+
 - Shader foam now uses a lit native translucent material and cached alpha-coverage texture instead of disabling the overlay with Iris. Tests cover lace holes, native vertex attributes, wind UVs and hull clipping; the SDV native material and actual texture mip chain passed hidden-driver checks. No in-game run was performed for this change. Retest day/night, storm/whitecap layers, shader toggles and the existing dry hull edge. The generic conversion approximates the custom shader's stochastic/noise pattern; other packs' final appearance is unverified. See `M7_shader_foam.md`.
 
 - SDV surface follow-up removes the dry-camera guard from mesh face selection and adapts the water material's native underwater branch. The surface is still hull-clipped and the real camera stays dry. Ring 0 emission tests cover both viewpoints; six actual SDV shader variants compiled/linked. This follow-up was not tested in game: compare the upper water surface through the same glass and open window, then check the ordinary above-water view.

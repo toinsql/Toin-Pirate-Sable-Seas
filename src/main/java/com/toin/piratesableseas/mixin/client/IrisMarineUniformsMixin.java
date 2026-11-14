@@ -1,6 +1,9 @@
 package com.toin.piratesableseas.mixin.client;
 
 import com.toin.piratesableseas.client.SdvMarineView;
+import com.toin.piratesableseas.client.OceanShaderPass;
+import net.irisshaders.iris.gl.uniform.DynamicUniformHolder;
+import net.irisshaders.iris.gl.state.FogMode;
 import net.irisshaders.iris.gl.uniform.UniformHolder;
 import net.irisshaders.iris.gl.uniform.UniformUpdateFrequency;
 import net.irisshaders.iris.shaderpack.IdMap;
@@ -15,6 +18,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Pseudo
 @Mixin(targets = "net.irisshaders.iris.uniforms.CommonUniforms", remap = false)
 public abstract class IrisMarineUniformsMixin {
+    @Inject(method = "addDynamicUniforms", at = @At("TAIL"), require = 0)
+    private static void sableseas$surfacePass(DynamicUniformHolder holder, FogMode fog, CallbackInfo ci) {
+        holder.uniform1i("sableseasSurfacePass", OceanShaderPass::get, OceanShaderPass::listen);
+    }
+
     @Inject(method = "addNonDynamicUniforms", at = @At("TAIL"), require = 0)
     private static void sableseas$uniforms(UniformHolder holder, IdMap ids, PackDirectives directives,
             FrameUpdateNotifier notifier, CallbackInfo ci) {
