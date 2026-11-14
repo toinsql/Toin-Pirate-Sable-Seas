@@ -73,6 +73,18 @@ class HullInteriorMapTest {
         assertFalse(map.isInterior(OX + 7, OY + 3, OZ + 4));
     }
 
+    @Test void fallingOntoDryDeckDoesNotSplashAboveTheRim() {
+        boolean[][][] blocks = grid();
+        hull(blocks, 3, true);
+        HullInteriorMap map = map(blocks, 32, 6, 0);
+        assertTrue(map.occludesSplash(OX + 7.5, OY + 12, OZ + 4.5));
+        assertTrue(map.occludesSplash(OX + 7.5, OY + 1.1, OZ + 4.5));
+        assertFalse(map.occludesSplash(OX + 7.5, OY - 0.1, OZ + 4.5));
+        assertFalse(map.occludesSplash(OX + 2.5, OY + 12, OZ + 4.5));
+        blocks[7][0][4] = false;
+        assertFalse(map(blocks, 32, 6, 0).occludesSplash(OX + 7.5, OY + 12, OZ + 4.5));
+    }
+
     @Test void visualMaskCoversTheDeckUnderAFixture() {
         boolean[][][] blocks = grid();
         hull(blocks, 3, true);

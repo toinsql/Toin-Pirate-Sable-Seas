@@ -25,6 +25,7 @@ public final class HullInteriorQuery {
     private static final class Scratch {
         final Vector3d point = new Vector3d();
         final double[] local = new double[3];
+        final double[] transform = new double[10];
     }
 
     private record Candidate(Object sublevel, HullInteriorMap map, double ox, double oy, double oz,
@@ -206,9 +207,20 @@ public final class HullInteriorQuery {
         Snapshot snapshot = SNAPSHOTS.get(level);
         if (snapshot == null || snapshot.candidates.length == 0) return false;
         double x = entity.getX(), feet = entity.getY() + 0.1, z = entity.getZ();
-        return isDryInterior(snapshot, x, feet, z)
+        if (isDryInterior(snapshot, x, feet, z)
                 || (includeEyes && isDryInterior(snapshot, x, entity.getEyeY(), z))
-                || SableSubLevelHandler.isDryOnTrackedHull(entity, includeEyes);
+                || SableSubLevelHandler.isDryOnTrackedHull(entity, includeEyes)) return true;
+        // Entry effects may fire before Sable starts tracking the landing entity.
+        // Only the rare transition path reads live poses, on the level thread.
+        Scratch scratch = SCRATCH.get();
+        for (Candidate candidate : snapshot.candidates) {
+            double[] p = scratch.transform;
+            if (!SableSubLevelHandler.getInteriorTransform(candidate.sublevel, p)) continue;
+            HullTransformMath.worldToLocal(x, feet, z, p[0], p[1], p[2], p[3], p[4], p[5], p[6], scratch.local);
+            if (candidate.map.occludesSplash(scratch.local[0] / p[7], scratch.local[1] / p[8],
+                    scratch.local[2] / p[9])) return true;
+        }
+        return false;
     }
 
     /** Publishes the current client tick's already-built snapshot to chunk workers. */

@@ -79,6 +79,13 @@ public abstract class DryHullAmbientMixin {
         if (sableseas$isSplash(sound.value()) && HullInteriorQuery.isDryForWaterTransition(entity, false)) ci.cancel();
     }
 
+    @Inject(method = "playLocalSound(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundSource;FF)V",
+            at = @At("HEAD"), cancellable = true)
+    private void sableseas$filterLocalEntitySplash(Entity entity, SoundEvent sound,
+            SoundSource source, float volume, float pitch, CallbackInfo ci) {
+        if (sableseas$isSplash(sound) && HullInteriorQuery.isDryForWaterTransition(entity, false)) ci.cancel();
+    }
+
     @Unique
     private static boolean sableseas$isSplash(SoundEvent sound) {
         return sound == SoundEvents.PLAYER_SPLASH || sound == SoundEvents.PLAYER_SPLASH_HIGH_SPEED

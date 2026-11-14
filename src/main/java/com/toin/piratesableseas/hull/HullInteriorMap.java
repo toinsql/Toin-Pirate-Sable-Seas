@@ -105,6 +105,19 @@ public final class HullInteriorMap {
 
     public List<Box> renderBoxes() { return renderBoxes; }
 
+    /**
+     * A falling entity can touch a wave above the rim before reaching dry air.
+     * Suppress that entry splash when the same plot column contains protected
+     * hull volume beneath it. Points below the hull and breached columns remain wet.
+     */
+    public boolean occludesSplash(double x, double y, double z) {
+        for (int i = 0; i < renderBoxes.size(); i++) {
+            Box box = renderBoxes.get(i);
+            if (x >= box.minX && x < box.maxX && z >= box.minZ && z < box.maxZ && y >= box.minY) return true;
+        }
+        return false;
+    }
+
     private static List<Box> buildRenderBoxes(SolidQuery solid, BitSet interior, int ox, int oy, int oz,
             int sx, int sy, int sz) {
         if (interior.isEmpty()) return List.of();
