@@ -4,9 +4,16 @@ package com.toin.piratesableseas.client;
 public final class OceanShaderPass {
     private static int value;
     private static Runnable listener;
+    private static int materialBuffers;
     private OceanShaderPass() {}
     public static int get() { return value; }
     public static void listen(Runnable next) { listener = next; }
+    public static void resetMaterials() { materialBuffers = 0; }
+    public static void materialPatched(String path) {
+        if (path.equals("/world0/gbuffers_entities.fsh")) materialBuffers |= 1;
+        if (path.equals("/world0/gbuffers_block.fsh")) materialBuffers |= 2;
+    }
+    public static boolean materialBuffersReady() { return materialBuffers == 3; }
     public static void set(int next) {
         if (value == next) return;
         value = next;

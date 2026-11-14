@@ -3,6 +3,7 @@ package com.toin.piratesableseas.mixin.client;
 import com.google.common.collect.ImmutableList;
 import com.toin.piratesableseas.client.SdvMarineShader;
 import com.toin.piratesableseas.client.SdvMarineView;
+import com.toin.piratesableseas.client.OceanShaderPass;
 import net.irisshaders.iris.shaderpack.include.AbsolutePackPath;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
@@ -16,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(targets = "net.irisshaders.iris.shaderpack.include.IncludeProcessor", remap = false)
 public abstract class IrisMarineSourceMixin {
     @Inject(method = "<init>", at = @At("RETURN"), require = 0)
-    private void sableseas$reset(CallbackInfo ci) { SdvMarineView.reset(); }
+    private void sableseas$reset(CallbackInfo ci) { SdvMarineView.reset(); OceanShaderPass.resetMaterials(); }
 
     @Inject(method = "getIncludedFile", at = @At("RETURN"), cancellable = true, require = 0)
     private void sableseas$marine(AbsolutePackPath path, CallbackInfoReturnable<ImmutableList<String>> cir) {
@@ -29,6 +30,7 @@ public abstract class IrisMarineSourceMixin {
         String patched = SdvMarineShader.patch(name, source);
         if (!patched.equals(source)) {
             SdvMarineView.patched(name);
+            if (patched.contains("out vec4 materialDataOut;")) OceanShaderPass.materialPatched(name);
             cir.setReturnValue(ImmutableList.copyOf(patched.split("\n", -1)));
         }
     }

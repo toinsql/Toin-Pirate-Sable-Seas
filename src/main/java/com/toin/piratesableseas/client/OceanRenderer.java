@@ -1186,6 +1186,7 @@ public class OceanRenderer {
             }
             if (whitecapsConsumer != null) foamBuffers.endBatch(whitecapsType);
         } finally {
+            if (shaderPack) ShaderFoamBlend.end();
             if (shaderPack) OceanShaderPass.set(0);
         }
         MarineViewRenderer.captureOceanDepth();

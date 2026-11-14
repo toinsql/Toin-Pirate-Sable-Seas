@@ -76,7 +76,7 @@ public final class SdvMarineShader {
                     .replace("gl_Position.w = -vertexViewPos.z;", "gl_Position.w = -vertexViewPos.z;\nlmCoord = sableseasLightmap;\nsableseasFoamLight = sableseasLightmap;")
                     .replace("dataPBR material;", "sableseasLightmap = sableseasSurfacePass == 1 ? sableseasFoamLight : lmCoord;\ndataPBR material;");
         }
-        return patched;
+        return blendFoamOutputs(patched);
     }
 
     private static String patchBlockFoam(String source) {
@@ -87,12 +87,29 @@ public final class SdvMarineShader {
         // AFTER_BLOCK_ENTITIES may select this program instead of gbuffers_entities.
         // It has no vertex-alpha varying at all, so an unadapted pass paints every
         // emitted foam quad regardless of the simulation's coverage.
-        return source.replace("out vec3 vertexColor;", "out vec3 vertexColor;\nout float sableseasFoamAlpha;")
+        return blendFoamOutputs(source.replace("out vec3 vertexColor;", "out vec3 vertexColor;\nout float sableseasFoamAlpha;")
                 .replace("in vec3 vertexColor;", "in vec3 vertexColor;\nin float sableseasFoamAlpha;\nuniform int sableseasSurfacePass;")
                 .replace("vertexColor = gl_Color.rgb;", "vertexColor = gl_Color.rgb;\nsableseasFoamAlpha = gl_Color.a;")
                 .replace(material, material + "\nif (sableseasSurfacePass == 1) {\n"
                         + "material.albedo.a = clamp((material.albedo.a - (1.0 - sableseasFoamAlpha)) * 3.0, 0.0, 1.0);\n"
-                        + "if (material.albedo.a <= 0.003) discard; }\n");
+                        + "if (material.albedo.a <= 0.003) discard; }\n"));
+    }
+
+    private static String blendFoamOutputs(String source) {
+        String normal = "normalDataOut = material.normal;";
+        String albedo = "albedoDataOut = material.albedo.rgb;";
+        String material = "materialDataOut = vec3(material.metallic, material.smoothness, 0.5);";
+        if (!source.contains(normal) || !source.contains(albedo) || !source.contains(material)) return source;
+        String alpha = "sableseasSurfacePass == 1 ? material.albedo.a : 1.0";
+        // Vec3 outputs implicitly have alpha one. The pack disables blending on
+        // these MRTs, which made even nearly transparent foam overwrite water's
+        // albedo/normal/material and whiten the entire quad during composite.
+        return source.replace("out vec3 normalDataOut;", "out vec4 normalDataOut;")
+                .replace("out vec3 albedoDataOut;", "out vec4 albedoDataOut;")
+                .replace("out vec3 materialDataOut;", "out vec4 materialDataOut;")
+                .replace(normal, "normalDataOut = vec4(material.normal, " + alpha + ");")
+                .replace(albedo, "albedoDataOut = vec4(material.albedo.rgb, " + alpha + ");")
+                .replace(material, "materialDataOut = vec4(material.metallic, material.smoothness, 0.5, " + alpha + ");");
     }
 
     private static String patchSurface(String source) {
