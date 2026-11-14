@@ -86,7 +86,10 @@ public class SableSeasClient {
      */
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null) MarineViewRenderer.release();
+        if (mc.level == null) {
+            MarineViewRenderer.release();
+            OceanFoamRenderType.releaseShaderResources();
+        }
         CapstanAnimation.tick(mc);
         if (mc.player == null || mc.level == null) {
             CapstanControlPayload.clientActive = false;

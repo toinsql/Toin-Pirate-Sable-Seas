@@ -34,6 +34,8 @@ The first player test confirmed dry movement and camera behavior. It reproduced 
 
 ## Known design limitations
 
+- Shader foam now uses a lit native translucent material and cached alpha-coverage texture instead of disabling the overlay with Iris. Tests cover lace holes, native vertex attributes, wind UVs and hull clipping; the SDV native material and actual texture mip chain passed hidden-driver checks. No in-game run was performed for this change. Retest day/night, storm/whitecap layers, shader toggles and the existing dry hull edge. The generic conversion approximates the custom shader's stochastic/noise pattern; other packs' final appearance is unverified. See `M7_shader_foam.md`.
+
 - SDV surface follow-up removes the dry-camera guard from mesh face selection and adapts the water material's native underwater branch. The surface is still hull-clipped and the real camera stays dry. Ring 0 emission tests cover both viewpoints; six actual SDV shader variants compiled/linked. This follow-up was not tested in game: compare the upper water surface through the same glass and open window, then check the ordinary above-water view.
 
 - Native shader marine view now has a specific Super Duper Vanilla 1.3.8 / Iris 1.8.14 adapter. Both actual adapted programs and the ray-mask cases passed hidden-driver checks, without launching Minecraft. Retest the user's glass window, walls/hand, above-water view and shader reload in game. This targets native fog/volumetric scattering, not all global underwater-camera effects. Other packs, changed source layouts and Distant Horizons use the existing generic path. See `M7_sdv_marine_view.md` for scope and commands.

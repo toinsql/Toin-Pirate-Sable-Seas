@@ -101,6 +101,8 @@ public class OceanRenderer {
     private static final HullClippedQuadConsumer CLIPPED_WATER = new HullClippedQuadConsumer(true);
     private static final HullClippedQuadConsumer CLIPPED_FOAM = new HullClippedQuadConsumer(false);
     private static final HullClippedQuadConsumer CLIPPED_WHITECAPS = new HullClippedQuadConsumer(false);
+    private static final ShaderFoamConsumer SHADER_FOAM = new ShaderFoamConsumer();
+    private static final ShaderFoamConsumer SHADER_WHITECAPS = new ShaderFoamConsumer();
 
     // Pre-allocated flat buffers for Ring 2
     private static final float[] vertY2 = new float[TOTAL_VERT_2];
@@ -397,7 +399,9 @@ public class OceanRenderer {
         float whitecapsConcentration = (float) SableSeasConfig.Resolved.whitecapsConcentration();
         float whitecapsSeparation = (float) SableSeasConfig.Resolved.whitecapsSeparation();
 
-        RenderType waterType = IrisCompat.isShaderPackActive(gameTime) ? RenderType.translucent() : OceanWaterRenderType.get();
+        boolean shaderPack = IrisCompat.isShaderPackActive(gameTime);
+        if (!shaderPack) OceanFoamRenderType.releaseShaderResources();
+        RenderType waterType = shaderPack ? RenderType.translucent() : OceanWaterRenderType.get();
         VertexConsumer consumer = bufferSource.getBuffer(waterType);
 
         // Iris shaderpack water detection
@@ -405,9 +409,19 @@ public class OceanRenderer {
         int waterBlockId = (irisBuilder != null) ? IrisCompat.getWaterBlockId(gameTime) : 11102;
 
         // Textured foam overlay (Physics Mod foam)
-        boolean texturedFoam = !IrisCompat.isShaderPackActive(gameTime) && OceanFoamRenderType.isReady();
-        VertexConsumer foamConsumer = texturedFoam ? bufferSource.getBuffer(OceanFoamRenderType.get()) : null;
-        VertexConsumer whitecapsConsumer = (texturedFoam && SableSeasConfig.Resolved.enableWhitecaps()) ? bufferSource.getBuffer(OceanFoamRenderType.getWhitecaps()) : null;
+        boolean texturedFoam = shaderPack ? OceanFoamRenderType.prepareShaderTexture() : OceanFoamRenderType.isReady();
+        RenderType foamType = shaderPack ? OceanFoamRenderType.shaderFoam() : OceanFoamRenderType.get();
+        RenderType whitecapsType = shaderPack ? OceanFoamRenderType.shaderWhitecaps() : OceanFoamRenderType.getWhitecaps();
+        MultiBufferSource.BufferSource foamBuffers = shaderPack && texturedFoam ? OceanFoamRenderType.shaderBuffers() : bufferSource;
+        VertexConsumer foamConsumer = texturedFoam ? foamBuffers.getBuffer(foamType) : null;
+        VertexConsumer whitecapsConsumer = (texturedFoam && SableSeasConfig.Resolved.enableWhitecaps()) ? foamBuffers.getBuffer(whitecapsType) : null;
+        if (shaderPack && texturedFoam) {
+            FoamSettings settings = FoamSettings.get();
+            foamConsumer = SHADER_FOAM.bind(foamConsumer, settings, timeSec, cfg.windDirX(), cfg.windDirZ(),
+                    cfg.windSpeed(), FOAM_UV_SCALE, camY, seaLevel);
+            if (whitecapsConsumer != null) whitecapsConsumer = SHADER_WHITECAPS.bind(whitecapsConsumer, settings,
+                    timeSec, cfg.windDirX(), cfg.windDirZ(), cfg.windSpeed(), WHITECAPS_UV_SCALE, camY, seaLevel);
+        }
         int foamDist = SableSeasConfig.Resolved.foamDistance();
         double foamFadeStart = foamDist * 0.75;
 
@@ -1163,11 +1177,11 @@ public class OceanRenderer {
         bufferSource.endBatch(waterType);
 
         if (foamConsumer != null) {
-            OceanFoamRenderType.updateUniforms((float) timeSec, camX, camY, camZ);
-            bufferSource.endBatch(OceanFoamRenderType.get());
+            if (!shaderPack) OceanFoamRenderType.updateUniforms((float) timeSec, camX, camY, camZ);
+            foamBuffers.endBatch(foamType);
         }
         if (whitecapsConsumer != null) {
-            bufferSource.endBatch(OceanFoamRenderType.getWhitecaps());
+            foamBuffers.endBatch(whitecapsType);
         }
         MarineViewRenderer.captureOceanDepth();
     }

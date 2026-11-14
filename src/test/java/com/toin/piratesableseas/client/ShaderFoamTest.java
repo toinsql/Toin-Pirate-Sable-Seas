@@ -1,0 +1,110 @@
+package com.toin.piratesableseas.client;
+
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.toin.piratesableseas.hull.HullInteriorMap;
+import com.toin.piratesableseas.hull.HullInteriorQuery;
+import com.toin.piratesableseas.ocean.FoamSettings;
+import java.util.ArrayList;
+import java.util.List;
+import javax.imageio.ImageIO;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import org.joml.Matrix4f;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+class ShaderFoamTest {
+    @Test void coverageBecomesWhiteAlphaWithRealHolesAndNoDarkFilterBorders() {
+        int previous = -1;
+        for (int red = 0; red < 256; red++) {
+            int pixel = ShaderFoamMath.texturePixel(red, 2.25), alpha = pixel >>> 24;
+            assertEquals(0xffffff, pixel & 0xffffff);
+            assertTrue(alpha >= previous);
+            previous = alpha;
+        }
+        assertEquals(0, ShaderFoamMath.texturePixel(0, 2.25) >>> 24);
+        assertEquals(255, ShaderFoamMath.texturePixel(255, 2.25) >>> 24);
+    }
+
+    @Test void actualFoamTextureHasVisibleLaceAndTransparentGapsAfterConversion() throws Exception {
+        try (var stream = getClass().getResourceAsStream("/assets/sableseas/textures/ocean/foam.png")) {
+            var image = ImageIO.read(stream);
+            int holes = 0, visible = 0;
+            for (int y = 0; y < image.getHeight(); y += 4) for (int x = 0; x < image.getWidth(); x += 4) {
+                int red = (image.getRGB(x, y) >> 16) & 255;
+                int alpha = ShaderFoamMath.texturePixel(red, FoamSettings.DEFAULT.contrast()) >>> 24;
+                if (alpha == 0) holes++;
+                if (alpha > 128) visible++;
+            }
+            assertTrue(holes > 100, "A translucent rectangular sheet must not replace the lace");
+            assertTrue(visible > 100, "Foam must remain visible");
+        }
+    }
+
+    @Test void emptyFoamAndDisabledControlsRemainInvisible() {
+        assertEquals(0, ShaderFoamMath.vertexAlpha(0, 1, 1, 1, 1));
+        assertEquals(0, ShaderFoamMath.vertexAlpha(1, 0, 1, 1, 1));
+        assertEquals(0, ShaderFoamMath.vertexAlpha(1, 1, 0, 1, 1));
+        assertTrue(ShaderFoamMath.vertexAlpha(0.5f, 1, 1, 2, 1)
+                > ShaderFoamMath.vertexAlpha(0.5f, 1, 1, -1, 1));
+    }
+
+    @Test void clippedFoamStillSuppliesNativeLightingNormalAndNeutralOverlay() {
+        var target = new Recording();
+        var nativeFoam = new ShaderFoamConsumer();
+        var adapted = nativeFoam.bind(target, FoamSettings.DEFAULT, 0, 1, 0, 8, 0.05, 0, 0);
+        var mask = new HullSurfaceMask();
+        mask.sample(HullInteriorQuery.renderHulls(null, 0), 0, 1, 0, 1, 0, 0, 0, 0);
+        double[][] corners = {{0, 0, 0}, {0, 0, 1}, {1, 0, 1}, {1, 0, 0}};
+        mask.clip().subtract(corners, new HullInteriorMap.Box(-1, -1, -1, 0.5, 1, 2));
+        var clipped = new HullClippedQuadConsumer(false).bind(adapted, mask, false, 0);
+        for (double[] corner : corners) {
+            clipped.addVertex(new Matrix4f(), (float) corner[0], 0, (float) corner[2])
+                    .setColor(1f, 1f, 1f, 0.8f).setUv((float) corner[0], (float) corner[2]).setLight(0x400020);
+        }
+        assertFalse(target.vertices.isEmpty());
+        for (var vertex : target.vertices) {
+            assertTrue(vertex.x >= 0.5f - 1e-6);
+            assertEquals(32, vertex.blockLight);
+            assertEquals(64, vertex.skyLight);
+            assertEquals(OverlayTexture.NO_OVERLAY & 65535, vertex.overlayU);
+            assertEquals(OverlayTexture.NO_OVERLAY >> 16, vertex.overlayV);
+            assertEquals(1, vertex.normalY);
+            assertTrue(vertex.alpha > 0);
+        }
+    }
+
+    @Test void advectionIsStableAcrossCameraMovementAndFollowsTheWind() {
+        var target = new Recording();
+        var adapted = new ShaderFoamConsumer().bind(target, FoamSettings.DEFAULT, 0, 1, 0, 8, 0.05, 10, 63);
+        adapted.addVertex(1, 53, 2).setColor(255, 255, 255, 200).setUv(0.1f, 0.2f).setLight(0);
+        var first = target.vertices.getFirst();
+        adapted = new ShaderFoamConsumer().bind(target, FoamSettings.DEFAULT, 0, 1, 0, 8, 0.05, 20, 63);
+        adapted.addVertex(1, 43, 2).setColor(255, 255, 255, 200).setUv(0.1f, 0.2f).setLight(0);
+        var moved = target.vertices.get(1);
+        assertEquals(first.u, moved.u);
+        assertEquals(first.v, moved.v);
+        assertEquals(first.alpha, moved.alpha);
+        adapted = new ShaderFoamConsumer().bind(target, FoamSettings.DEFAULT, 10, 1, 0, 8, 0.05, 20, 63);
+        adapted.addVertex(1, 43, 2).setColor(255, 255, 255, 200).setUv(0.1f, 0.2f).setLight(0);
+        assertTrue(target.vertices.get(2).u < first.u);
+        assertEquals(first.v, target.vertices.get(2).v);
+    }
+
+    private static final class Vertex {
+        float x, u, v, normalY;
+        int alpha, blockLight, skyLight, overlayU, overlayV;
+    }
+
+    private static final class Recording implements VertexConsumer {
+        final List<Vertex> vertices = new ArrayList<>();
+        private Vertex vertex;
+        @Override public VertexConsumer addVertex(float x, float y, float z) {
+            vertex = new Vertex(); vertex.x = x; vertices.add(vertex); return this;
+        }
+        @Override public VertexConsumer setColor(int r, int g, int b, int a) { vertex.alpha = a; return this; }
+        @Override public VertexConsumer setUv(float u, float v) { vertex.u = u; vertex.v = v; return this; }
+        @Override public VertexConsumer setUv1(int u, int v) { vertex.overlayU = u; vertex.overlayV = v; return this; }
+        @Override public VertexConsumer setUv2(int u, int v) { vertex.blockLight = u; vertex.skyLight = v; return this; }
+        @Override public VertexConsumer setNormal(float x, float y, float z) { vertex.normalY = y; return this; }
+    }
+}

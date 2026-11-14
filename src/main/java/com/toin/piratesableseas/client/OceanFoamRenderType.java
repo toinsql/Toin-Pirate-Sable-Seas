@@ -2,10 +2,15 @@ package com.toin.piratesableseas.client;
 
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.ByteBufferBuilder;
+import com.mojang.blaze3d.platform.NativeImage;
 import com.toin.piratesableseas.ocean.FoamSettings;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
 import com.toin.piratesableseas.ocean.OceanConfig;
 import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.resources.ResourceLocation;
@@ -13,6 +18,10 @@ import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL12;
+import org.lwjgl.opengl.GL30;
+import java.util.LinkedHashMap;
 
 /**
  * Textured ocean foam overlay render type, using Physics Mod's foam texture and foam material shader
@@ -24,6 +33,91 @@ public final class OceanFoamRenderType extends RenderType {
             ResourceLocation.fromNamespaceAndPath("sableseas", "textures/ocean/foam.png");
 
     private static ShaderInstance foamShader;
+    private static final ResourceLocation SHADER_TEXTURE =
+            ResourceLocation.fromNamespaceAndPath("sableseas", "dynamic/shader_foam");
+    private static DynamicTexture shaderTexture;
+    private static double shaderContrast = Double.NaN;
+    private static boolean shaderTextureFailed;
+    private static MultiBufferSource.BufferSource shaderBuffers;
+    private static ByteBufferBuilder shaderFoamBuffer, shaderWhitecapsBuffer, shaderSharedBuffer;
+    private static final RenderType SHADER_FOAM = shaderMaterial("sableseas_shader_foam");
+    private static final RenderType SHADER_WHITECAPS = shaderMaterial("sableseas_shader_whitecaps");
+
+    private static RenderType shaderMaterial(String name) {
+        return RenderType.create(name, DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 262144, false, true,
+                RenderType.CompositeState.builder()
+                        // Iris replaces this standard shader with the pack's native lit material.
+                        .setShaderState(new ShaderStateShard(GameRenderer::getRendertypeEntityTranslucentShader))
+                        .setTextureState(new TextureStateShard(SHADER_TEXTURE, true, true))
+                        .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                        .setLightmapState(LIGHTMAP).setOverlayState(OVERLAY)
+                        .setDepthTestState(LEQUAL_DEPTH_TEST).setCullState(CULL)
+                        .setLayeringState(POLYGON_OFFSET_LAYERING).setWriteMaskState(COLOR_WRITE)
+                        .createCompositeState(false));
+    }
+
+    public static RenderType shaderFoam() { return SHADER_FOAM; }
+    public static RenderType shaderWhitecaps() { return SHADER_WHITECAPS; }
+
+    /** Separate fixed buffers keep interleaved overlay vertices alive until the water is flushed. */
+    public static MultiBufferSource.BufferSource shaderBuffers() {
+        if (shaderBuffers == null) {
+            shaderFoamBuffer = new ByteBufferBuilder(262144);
+            shaderWhitecapsBuffer = new ByteBufferBuilder(262144);
+            shaderSharedBuffer = new ByteBufferBuilder(256);
+            var fixed = new LinkedHashMap<RenderType, ByteBufferBuilder>();
+            fixed.put(SHADER_FOAM, shaderFoamBuffer);
+            fixed.put(SHADER_WHITECAPS, shaderWhitecapsBuffer);
+            shaderBuffers = MultiBufferSource.immediateWithBuffers(fixed, shaderSharedBuffer);
+        }
+        return shaderBuffers;
+    }
+
+    /** Render-thread only, before vertex loops. Rebuilds only on reload or contrast changes. */
+    public static boolean prepareShaderTexture() {
+        double contrast = FoamSettings.get().contrast();
+        if (shaderTexture != null && shaderContrast == contrast) return true;
+        if (shaderTextureFailed) return false;
+        Minecraft mc = Minecraft.getInstance();
+        try (var stream = mc.getResourceManager().open(FOAM_TEXTURE)) {
+            NativeImage image = NativeImage.read(stream);
+            try {
+                int[] palette = new int[256];
+                for (int i = 0; i < palette.length; i++) palette[i] = ShaderFoamMath.texturePixel(i, contrast);
+                for (int y = 0; y < image.getHeight(); y++) for (int x = 0; x < image.getWidth(); x++) {
+                    image.setPixelRGBA(x, y, palette[image.getPixelRGBA(x, y) & 255]);
+                }
+                if (shaderTexture != null) mc.getTextureManager().release(SHADER_TEXTURE);
+                shaderTexture = new DynamicTexture(image);
+                image = null; // DynamicTexture owns this image until the next reload.
+                mc.getTextureManager().register(SHADER_TEXTURE, shaderTexture);
+                shaderTexture.bind();
+                int levels = 31 - Integer.numberOfLeadingZeros(Math.max(shaderTexture.getPixels().getWidth(), shaderTexture.getPixels().getHeight()));
+                GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL12.GL_TEXTURE_MAX_LEVEL, levels);
+                GL30.glGenerateMipmap(GL11.GL_TEXTURE_2D);
+                shaderTexture.setFilter(true, true);
+                shaderContrast = contrast;
+                return true;
+            } finally { if (image != null) image.close(); }
+        } catch (IOException ex) {
+            shaderTextureFailed = true;
+            return false;
+        }
+    }
+
+    public static void releaseShaderResources() {
+        if (shaderTexture != null) Minecraft.getInstance().getTextureManager().release(SHADER_TEXTURE);
+        shaderTexture = null;
+        shaderContrast = Double.NaN;
+        shaderTextureFailed = false;
+        if (shaderBuffers != null) {
+            shaderFoamBuffer.close();
+            shaderWhitecapsBuffer.close();
+            shaderSharedBuffer.close();
+            shaderBuffers = null;
+            shaderFoamBuffer = shaderWhitecapsBuffer = shaderSharedBuffer = null;
+        }
+    }
 
     private static final RenderType FOAM = RenderType.create(
             "sableseas_ocean_foam",
@@ -84,7 +178,7 @@ public final class OceanFoamRenderType extends RenderType {
                     new ShaderInstance(event.getResourceProvider(),
                             ResourceLocation.fromNamespaceAndPath("sableseas", "ocean_foam"),
                             DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP),
-                    shader -> foamShader = shader);
+                    shader -> { foamShader = shader; releaseShaderResources(); });
         } catch (IOException e) {
             throw new UncheckedIOException("Failed to load sableseas ocean_foam shader", e);
         }

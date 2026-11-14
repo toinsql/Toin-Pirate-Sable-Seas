@@ -64,10 +64,10 @@ public final class SdvMarineGlCheck {
             Properties options = new Properties();
             try (var stream = Files.newInputStream(Path.of("run/shaderpacks/superDuperVanilla (1).zip.txt"))) { options.load(stream); }
             try (ZipFile zip = new ZipFile("run/shaderpacks/superDuperVanilla (1).zip")) {
-                for (boolean low : new boolean[]{false, true}) for (String name : new String[]{"deferred1", "composite", "gbuffers_water"}) {
+                for (boolean low : new boolean[]{false, true}) for (String name : new String[]{"deferred1", "composite", "gbuffers_water", "gbuffers_entities"}) {
                     String fragment = SdvMarineShaderTest.expand(zip, "shaders/world0/" + name + ".fsh");
                     String adapted = SdvMarineShader.patch("/world0/" + name + ".fsh", fragment);
-                    if (fragment.equals(adapted)) throw new AssertionError("Adapter did not match " + name);
+                    if (fragment.equals(adapted) != name.equals("gbuffers_entities")) throw new AssertionError("Unexpected adapter scope " + name);
                     String fs = preprocess(settings(adapted, options, low));
                     String vs = preprocess(settings(SdvMarineShaderTest.expand(zip, "shaders/world0/" + name + ".vsh"), options, low));
                     Files.writeString(output.resolve(name + (low ? "-low" : "") + ".fsh"), fs);
@@ -77,8 +77,44 @@ public final class SdvMarineGlCheck {
                 }
             }
             maskChecks();
+            foamChecks();
             System.out.println("PASS driver " + glGetString(GL_RENDERER));
         } finally { glfwDestroyWindow(window); glfwTerminate(); }
+    }
+
+    private static void foamChecks() throws Exception {
+        // An actual NEW_ENTITY BufferBuilder rejects missing normals/overlay/light attributes.
+        try (var bytes = new com.mojang.blaze3d.vertex.ByteBufferBuilder(4096)) {
+            var builder = new com.mojang.blaze3d.vertex.BufferBuilder(bytes,
+                    com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, com.mojang.blaze3d.vertex.DefaultVertexFormat.NEW_ENTITY);
+            var consumer = new ShaderFoamConsumer().bind(builder, com.toin.piratesableseas.ocean.FoamSettings.DEFAULT,
+                    0, 1, 0, 8, 0.05, 0, 0);
+            for (int i = 0; i < 4; i++) consumer.addVertex(i & 1, 0, i >> 1)
+                    .setColor(255, 255, 255, 200).setUv(0, 0).setLight(0x400020);
+            try (var mesh = builder.buildOrThrow()) {
+                if (mesh.drawState().vertexCount() != 4) throw new AssertionError("Incomplete native foam quad");
+            }
+        }
+        java.awt.image.BufferedImage image;
+        try (var stream = SdvMarineGlCheck.class.getResourceAsStream("/assets/sableseas/textures/ocean/foam.png")) {
+            image = javax.imageio.ImageIO.read(stream);
+        }
+        var pixels = BufferUtils.createByteBuffer(image.getWidth() * image.getHeight() * 4).order(ByteOrder.nativeOrder());
+        for (int y = 0; y < image.getHeight(); y++) for (int x = 0; x < image.getWidth(); x++) {
+            pixels.putInt(ShaderFoamMath.texturePixel(image.getRGB(x, y) >> 16 & 255, 2.25));
+        }
+        pixels.flip(); int texture = texture(0, image.getWidth(), image.getHeight(), pixels);
+        int levels = 31 - Integer.numberOfLeadingZeros(Math.max(image.getWidth(), image.getHeight()));
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, levels);
+        glGenerateMipmap(GL_TEXTURE_2D);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+        var mip = BufferUtils.createByteBuffer(4);
+        glGetTexImage(GL_TEXTURE_2D, levels, GL_RGBA, GL_UNSIGNED_BYTE, mip);
+        if ((mip.get(0) & 255) != 255 || (mip.get(3) & 255) == 0 || (mip.get(3) & 255) == 255)
+            throw new AssertionError("Foam mip lost white albedo or lace coverage");
+        if (glGetError() != GL_NO_ERROR) throw new AssertionError("Foam GL error");
+        glDeleteTextures(texture);
+        System.out.println("PASS native foam vertex layout and real texture mip chain");
     }
 
     private static int texture(int unit, int width, int height, ByteBuffer data) {
