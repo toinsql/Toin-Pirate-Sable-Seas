@@ -1,6 +1,30 @@
 # M7: textured foam with Iris shader packs
 
-## Wave-normal lighting follow-up
+## Shared coverage and native water integration
+
+The user reported that foam still covered the sun's reflection and density 1 with SDV looked much stronger than density 1 without shaders. The generic material conversion approximated the standalone shader: it omitted the macro/noise envelope, transformed opacity/density before interpolation, and added a final 3x alpha gain. Its separate material also replaced water's reflection inputs where foam overlapped.
+
+The standalone shader and the SDV adapter now call the same `foam_coverage.glsl` functions. Noise, stochastic texture sampling, transport, mixing, stretch, height sensitivity, contrast, density and opacity retain the original standalone formula. SDV uses the original texture's red channel rather than a pre-converted coverage image. Temporal masks stay raw until fragment evaluation; no density multiplier calibrates one mode to the other. The generic fallback for other packs remains approximate.
+
+For generated ocean quads, SDV receives regular foam in the otherwise unused vertex alpha and storm/whitecap masks in normal x/z. Its vertex adapter restores the original up/down normal before computing TBN. Only the recognized, fully bound Overworld adapter enables this transport. Existing clipping interpolates the masks, and near/mid/far fade and whitecap controls remain applied. Base coverage has the original 8-bit precision; the two masks transported by normalized signed normal bytes have 1/127 precision. This is a small quantization difference, not a density-scale conversion.
+
+The fragment shader evaluates the shared pattern once for all three layers and blends their pigment into the WATER albedo before native lighting. Water's normal, smoothness, dielectric reflectance and reflection outputs are retained, so native sunlight/SSR is evaluated together with foam instead of hidden by a second matte material. Pigment composition happens in linear space with premultiplied alpha; it is equivalent to overlay coverage on translucent water without attenuating the foam twice. Each layer respects the original discard threshold and saturates its blend coverage before combining.
+
+Separate overlays remain for whitecaps outside the generated ocean surface (for example static coastal water), with the shared SDV coverage formula. Other packs/dimensions use their existing generic path. The source ZIP is unchanged. Sampler filtering matches the standalone source texture, and pipeline destruction clears the native transport and shader-state cache. The implementation reuses existing mask arrays/vertex fields and adds no per-frame foam texture upload, wave evaluation, vertex-loop allocation or full-screen pass. No FPS gain is claimed.
+
+Verification on Java 21:
+
+```
+.\gradlew compileJava test -I tools/verify-sdv-marine.gradle sdvMarineCheck --no-daemon
+```
+
+Passed: 271 Java tests, ten actual SDV program pairs, the existing marine/alpha/MRT GPU checks, 192 coverage cases comparing the ORIGINAL standalone fragment shader with both shared and native-helper paths (pixel alpha tolerance 0.00005), and 20 transparent-water/pigment composition cases. Density 0.1 and 1, disabled controls, opacity/contrast, crests/troughs, clipping interpolation, raw-mask transport and underside normal preservation are covered. The original shader is retained only as an independent test fixture.
+
+Automated captures on the copied `M7FoamLiveQA` world used density 1 and confirmed native integration active with SDV, inactive with shaders off and active again after re-enabling. `run/screenshots/M7FoamIntegratedSDV.png`, `M7FoamMatchedVanilla.png` and `M7FoamIntegratedSun.png` show the corresponding views and preserved sunlight. The wave/foam fields advanced between captures, so these images are not a pixel-parity assertion; the controlled GPU fixtures provide that comparison. The confirmed run and its shader toggle completed successfully. An earlier run with shaders disabled by saved configuration was rejected as a native-path check. Temporary time/rotation/settings/capture controls were removed, the original world was not opened, and `iris.properties` was restored with an identical SHA-256 hash. This is not a storm/ship-shadow stress test or a benchmark. The existing Veil dynamic `marine_view` recompile warning also occurred; no native SDV or `ocean_foam` compile failure occurred.
+
+## Earlier wave-normal lighting follow-up (fallback overlays)
+
+The native water integration above supersedes this separate material on generated ocean quads. Smooth foam normals and the rough dielectric material remain for fallback overlays outside that surface.
 
 The user confirmed the render-phase correction and requested sunlight/shader interaction for foam. Previously its adapter always supplied an upward normal; SDV used its default entity material and flat TBN. Foam therefore lacked the changing surface orientation of the displaced waves.
 
@@ -16,7 +40,7 @@ An automated launch on the copied `M7FoamLiveQA` world switched that copy to day
 
 OceanRenderer explicitly disabled its textured foam and whitecaps whenever an Iris shader pack was active. Its fallback tinted the water vertices, which did not preserve the detailed foam texture through the pack's water shading.
 
-The shader-pack path now draws foam, storm foam and whitecaps with a separate standard **entity-translucent** material. Iris replaces that standard shader with the pack's native lit program; foam is not tagged as water or emissive. The existing custom `ocean_foam` shader remains the path without a shader pack. The shader-pack ZIP is unchanged; the SDV-specific corrections below adapt expanded sources in memory.
+The generic shader-pack fallback draws foam, storm foam and whitecaps with a separate standard **entity-translucent** material. Iris replaces that standard shader with the pack's native lit program; foam is not tagged as water or emissive. The existing custom `ocean_foam` shader remains the path without a shader pack. SDV now uses the water integration above for generated ocean geometry. The shader-pack ZIP is unchanged; the SDV-specific corrections adapt expanded sources in memory.
 
 The source texture's red channel is coverage; its original alpha is nearly opaque. A cached RGBA derivative turns that coverage into transparency and uses white RGB even in transparent pixels, preserving lace gaps without dark filtering fringes. Contrast changes or resource reloads rebuild the derivative. A mip chain and trilinear filtering reduce distance aliasing. This generic material conversion approximates the custom foam shader's coverage: it does not reproduce its stochastic sampling and per-fragment noise mixing exactly.
 

@@ -80,6 +80,8 @@ public final class IrisCompat {
         return cachedShaderPack;
     }
 
+    public static void invalidateShaderPackCache() { lastShaderCheckTick = -1; }
+
     /**
      * Unwraps a VertexConsumer / BufferBuilder to find the underlying object implementing BlockSensitiveBufferBuilder.
      */

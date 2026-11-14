@@ -36,19 +36,27 @@ public final class OceanFoamRenderType extends RenderType {
     private static final ResourceLocation SHADER_TEXTURE =
             ResourceLocation.fromNamespaceAndPath("sableseas", "dynamic/shader_foam");
     private static DynamicTexture shaderTexture;
+    private static net.minecraft.client.renderer.texture.AbstractTexture exactSource;
     private static double shaderContrast = Double.NaN;
     private static boolean shaderTextureFailed;
     private static MultiBufferSource.BufferSource shaderBuffers;
     private static ByteBufferBuilder shaderFoamBuffer, shaderWhitecapsBuffer, shaderWaterBuffer, shaderSharedBuffer;
+    private static ByteBufferBuilder exactFoamBuffer, exactWhitecapsBuffer;
     private static final RenderType SHADER_FOAM = shaderMaterial("sableseas_shader_foam");
     private static final RenderType SHADER_WHITECAPS = shaderMaterial("sableseas_shader_whitecaps");
+    private static final RenderType EXACT_FOAM = shaderMaterial("sableseas_exact_foam", FOAM_TEXTURE, false);
+    private static final RenderType EXACT_WHITECAPS = shaderMaterial("sableseas_exact_whitecaps", FOAM_TEXTURE, false);
 
     private static RenderType shaderMaterial(String name) {
+        return shaderMaterial(name, SHADER_TEXTURE, true);
+    }
+
+    private static RenderType shaderMaterial(String name, ResourceLocation texture, boolean mipmap) {
         return RenderType.create(name, DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 262144, false, true,
                 RenderType.CompositeState.builder()
                         // Iris replaces this standard shader with the pack's native lit material.
                         .setShaderState(new ShaderStateShard(GameRenderer::getRendertypeEntityTranslucentShader))
-                        .setTextureState(new TextureStateShard(SHADER_TEXTURE, true, true))
+                        .setTextureState(new TextureStateShard(texture, true, mipmap))
                         .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
                         .setLightmapState(LIGHTMAP).setOverlayState(OVERLAY)
                         .setDepthTestState(LEQUAL_DEPTH_TEST).setCullState(CULL)
@@ -56,8 +64,8 @@ public final class OceanFoamRenderType extends RenderType {
                         .createCompositeState(false));
     }
 
-    public static RenderType shaderFoam() { return SHADER_FOAM; }
-    public static RenderType shaderWhitecaps() { return SHADER_WHITECAPS; }
+    public static RenderType shaderFoam() { return SdvFoam.active() ? EXACT_FOAM : SHADER_FOAM; }
+    public static RenderType shaderWhitecaps() { return SdvFoam.active() ? EXACT_WHITECAPS : SHADER_WHITECAPS; }
 
     /** Separate fixed buffers keep interleaved overlay vertices alive until the water is flushed. */
     public static MultiBufferSource.BufferSource shaderBuffers() {
@@ -66,9 +74,13 @@ public final class OceanFoamRenderType extends RenderType {
             shaderWhitecapsBuffer = new ByteBufferBuilder(262144);
             shaderSharedBuffer = new ByteBufferBuilder(256);
             shaderWaterBuffer = new ByteBufferBuilder(262144);
+            exactFoamBuffer = new ByteBufferBuilder(262144);
+            exactWhitecapsBuffer = new ByteBufferBuilder(262144);
             var fixed = new LinkedHashMap<RenderType, ByteBufferBuilder>();
             fixed.put(SHADER_FOAM, shaderFoamBuffer);
             fixed.put(SHADER_WHITECAPS, shaderWhitecapsBuffer);
+            fixed.put(EXACT_FOAM, exactFoamBuffer);
+            fixed.put(EXACT_WHITECAPS, exactWhitecapsBuffer);
             fixed.put(RenderType.translucent(), shaderWaterBuffer);
             shaderBuffers = MultiBufferSource.immediateWithBuffers(fixed, shaderSharedBuffer);
         }
@@ -77,6 +89,11 @@ public final class OceanFoamRenderType extends RenderType {
 
     /** Render-thread only, before vertex loops. Rebuilds only on reload or contrast changes. */
     public static boolean prepareShaderTexture() {
+        if (SdvFoam.active()) {
+            var texture = Minecraft.getInstance().getTextureManager().getTexture(FOAM_TEXTURE);
+            if (exactSource != texture) { texture.setFilter(true, false); exactSource = texture; }
+            return true;
+        }
         double contrast = FoamSettings.get().contrast();
         if (shaderTexture != null && shaderContrast == contrast) return true;
         if (shaderTextureFailed) return false;
@@ -108,6 +125,7 @@ public final class OceanFoamRenderType extends RenderType {
     }
 
     public static void releaseShaderResources() {
+        exactSource = null;
         if (shaderTexture != null) Minecraft.getInstance().getTextureManager().release(SHADER_TEXTURE);
         shaderTexture = null;
         shaderContrast = Double.NaN;
@@ -117,6 +135,8 @@ public final class OceanFoamRenderType extends RenderType {
             shaderWhitecapsBuffer.close();
             shaderSharedBuffer.close();
             shaderWaterBuffer.close();
+            exactFoamBuffer.close();
+            exactWhitecapsBuffer.close();
             shaderBuffers = null;
             shaderFoamBuffer = shaderWhitecapsBuffer = shaderWaterBuffer = shaderSharedBuffer = null;
         }

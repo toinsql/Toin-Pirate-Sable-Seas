@@ -3,6 +3,7 @@ package com.toin.piratesableseas.mixin.client;
 import com.google.common.collect.ImmutableSet;
 import com.toin.piratesableseas.client.MarineViewRenderer;
 import com.toin.piratesableseas.client.SdvMarineView;
+import com.toin.piratesableseas.client.SdvFoam;
 import java.util.function.Supplier;
 import net.irisshaders.iris.gl.sampler.SamplerHolder;
 import net.irisshaders.iris.pipeline.WorldRenderingPipeline;
@@ -20,6 +21,7 @@ public abstract class IrisMarineSamplersMixin {
     private static void sableseas$samplers(SamplerHolder holder, Supplier<ImmutableSet<Integer>> flipped,
             RenderTargets targets, boolean full, WorldRenderingPipeline pipeline, CallbackInfo ci) {
         boolean boxes = holder.addDynamicSampler(MarineViewRenderer::nativeBoxesTexture, "sableseasHullBoxes");
+        if (holder.addDynamicSampler(SdvFoam::texture, "sableseasFoamTexture")) SdvFoam.samplerReady();
         boolean waves = holder.addDynamicSampler(MarineViewRenderer::nativeWavesTexture, "sableseasWaveField");
         if (boxes && waves) SdvMarineView.samplersReady();
     }

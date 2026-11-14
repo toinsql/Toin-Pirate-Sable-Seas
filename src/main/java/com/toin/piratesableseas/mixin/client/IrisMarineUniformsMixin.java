@@ -2,6 +2,7 @@ package com.toin.piratesableseas.mixin.client;
 
 import com.toin.piratesableseas.client.SdvMarineView;
 import com.toin.piratesableseas.client.OceanShaderPass;
+import com.toin.piratesableseas.client.SdvFoam;
 import net.irisshaders.iris.gl.uniform.DynamicUniformHolder;
 import net.irisshaders.iris.gl.state.FogMode;
 import net.irisshaders.iris.gl.uniform.UniformHolder;
@@ -27,6 +28,11 @@ public abstract class IrisMarineUniformsMixin {
     private static void sableseas$uniforms(UniformHolder holder, IdMap ids, PackDirectives directives,
             FrameUpdateNotifier notifier, CallbackInfo ci) {
         var frequency = UniformUpdateFrequency.PER_FRAME;
+        holder.uniform4f(frequency, "sableseasFoamParams", () -> SdvFoam.PARAMS);
+        holder.uniform4f(frequency, "sableseasFoamDynamics", () -> SdvFoam.DYNAMICS);
+        holder.uniform4f(frequency, "sableseasFoamState", () -> SdvFoam.STATE);
+        holder.uniform3f(frequency, "sableseasFoamWind", () -> SdvFoam.WIND);
+        SdvFoam.uniformsReady();
         holder.uniform4f(frequency, "sableseasMarine", () -> SdvMarineView.PARAMETERS);
         holder.uniform3f(frequency, "sableseasHullCamera", () -> SdvMarineView.CAMERA);
         holder.uniform3f(frequency, "sableseasHullSize", () -> SdvMarineView.SIZE);

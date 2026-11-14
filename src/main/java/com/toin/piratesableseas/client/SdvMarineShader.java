@@ -10,6 +10,9 @@ public final class SdvMarineShader {
     private static final String POSITION = "vec3 eyePlayerPos = mat3(gbufferModelViewInverse) * viewPos;";
     private static final String MAIN = "void main(){";
     private static final String HELPERS = helpers();
+    private static final String FOAM = resource("/assets/sableseas/shaders/include/foam_coverage.glsl");
+    private static final String FOAM_UNIFORMS = "uniform vec4 sableseasFoamParams;\nuniform vec4 sableseasFoamDynamics;\n"
+            + "uniform vec4 sableseasFoamState;\nuniform vec3 sableseasFoamWind;\n";
 
     private SdvMarineShader() {}
 
@@ -76,7 +79,7 @@ public final class SdvMarineShader {
                     .replace("gl_Position.w = -vertexViewPos.z;", "gl_Position.w = -vertexViewPos.z;\nlmCoord = sableseasLightmap;\nsableseasFoamLight = sableseasLightmap;")
                     .replace("dataPBR material;", "sableseasLightmap = sableseasSurfacePass == 1 ? sableseasFoamLight : lmCoord;\ndataPBR material;");
         }
-        return blendFoamOutputs(foamLighting(patched, "getPBR(material, entityId);"));
+        return exactFoam(blendFoamOutputs(foamLighting(patched, "getPBR(material, entityId);")));
     }
 
     private static String patchBlockFoam(String source) {
@@ -87,12 +90,28 @@ public final class SdvMarineShader {
         // AFTER_BLOCK_ENTITIES may select this program instead of gbuffers_entities.
         // It has no vertex-alpha varying at all, so an unadapted pass paints every
         // emitted foam quad regardless of the simulation's coverage.
-        return blendFoamOutputs(foamLighting(source.replace("out vec3 vertexColor;", "out vec3 vertexColor;\nout float sableseasFoamAlpha;")
+        return exactFoam(blendFoamOutputs(foamLighting(source.replace("out vec3 vertexColor;", "out vec3 vertexColor;\nout float sableseasFoamAlpha;")
                 .replace("in vec3 vertexColor;", "in vec3 vertexColor;\nin float sableseasFoamAlpha;\nuniform int sableseasSurfacePass;")
                 .replace("vertexColor = gl_Color.rgb;", "vertexColor = gl_Color.rgb;\nsableseasFoamAlpha = gl_Color.a;")
                 .replace(material, material + "\nif (sableseasSurfacePass == 1) {\n"
                         + "material.albedo.a = clamp((material.albedo.a - (1.0 - sableseasFoamAlpha)) * 3.0, 0.0, 1.0);\n"
-                        + "if (material.albedo.a <= 0.003) discard; }\n"), material));
+                        + "if (material.albedo.a <= 0.003) discard; }\n"), material)));
+    }
+
+    private static String exactFoam(String source) {
+        if (FOAM.isEmpty() || !source.contains("in vec3 vertexFeetPlayerPos;")) return source;
+        String old = "material.albedo.a = clamp((material.albedo.a - (1.0 - sableseasFoamAlpha)) * 3.0, 0.0, 1.0);";
+        String coverage = "if (sableseasFoamAlpha <= 0.002) discard;\nvec3 foamWorld = vertexFeetPlayerPos + cameraPosition;\n"
+                + "vec2 foamPattern = sableFoamPattern(gtexture, foamWorld, length(vertexFeetPlayerPos), sableseasFoamState.x, sableseasFoamParams, sableseasFoamWind, sableseasFoamDynamics);\n"
+                + "material.albedo.a = sableFoamAlpha(foamPattern, sableseasFoamAlpha, foamWorld.y - sableseasFoamState.y, sableseasFoamParams, sableseasFoamDynamics);\n"
+                + "material.albedo.rgb = vertexColor;";
+        source = source.replace(old, "if (sableseasFoamState.w > 0.5) {\n" + coverage + "\n} else { " + old + " }\n");
+        return insertFragment(source, FOAM_UNIFORMS + "uniform vec3 cameraPosition;\n" + FOAM);
+    }
+
+    private static String insertFragment(String source, String code) {
+        int main = source.lastIndexOf(MAIN);
+        return main < 0 ? source : source.substring(0, main) + code + "\n" + source.substring(main);
     }
 
     private static String foamLighting(String source, String material) {
@@ -137,8 +156,16 @@ public final class SdvMarineShader {
                 || source.contains("sableseasSurfacePass")) return source;
         // Gerstner already displaced these vertices. A second pack displacement
         // makes the separately drawn foam intersect the water in square patches.
-        return source.replace("uniform vec3 cameraPosition;", "uniform vec3 cameraPosition;\nuniform int sableseasSurfacePass;")
+        String patched = source.replace("uniform vec3 cameraPosition;", "uniform vec3 cameraPosition;\nuniform int sableseasSurfacePass;")
                 .replace(wave, "if (sableseasSurfacePass != 2) " + wave);
+        if (!FOAM.isEmpty() && source.contains("out mat3 TBN;") && source.contains("gl_Position.w = -vertexViewPos.z;")) {
+            // Alpha is unused by native SDV water. Normal x/z carry storm/whitecap
+            // masks only for our batch; restore its original up normal before TBN.
+            patched = patched.replaceAll("\\bgl_Normal\\b", "(sableseasSurfacePass == 2 ? vec3(0, sign(gl_Normal.y), 0) : gl_Normal)")
+                    .replace("out mat3 TBN;", "out mat3 TBN;\nout vec3 sableseasFoamMasks;")
+                    .replace("gl_Position.w = -vertexViewPos.z;", "gl_Position.w = -vertexViewPos.z;\nsableseasFoamMasks = vec3(gl_Color.a, max(gl_Normal.x, 0.0), max(gl_Normal.z, 0.0));");
+        }
+        return patched;
     }
 
     private static String patchWater(String source) {
@@ -152,9 +179,31 @@ public final class SdvMarineShader {
         // SDV's above-water absorption can give alpha zero at a thin surface.
         // Only the already hull-clipped WATER material gets the underwater branch;
         // glass and the real camera uniform retain their normal air behavior.
-        return patched.substring(0, main) + "\nsableseasEyeWater = isEyeInWater;\n"
+        patched = patched.substring(0, main) + "\nsableseasEyeWater = isEyeInWater;\n"
                 + "if (sableseasMarine.x > 0.5 && isEyeInWater == 0 && blockId == 11102) sableseasEyeWater = 1;\n"
                 + patched.substring(main);
+        String linear = "material.albedo.rgb = toLinear(material.albedo.rgb);";
+        if (FOAM.isEmpty() || !source.contains("in mat3 TBN;") || !source.contains(linear)) return patched;
+        patched = patched.replace("in mat3 TBN;", "in mat3 TBN;\nin vec3 sableseasFoamMasks;")
+                .replace(linear, linear + "\nif (sableseasSurfacePass == 2 && sableseasFoamState.w > 0.5 && sableseasFoamParams.x > 0.0 && sableseasFoamParams.y > 0.0 && blockId == 11102 && max(sableseasFoamMasks.x, max(sableseasFoamMasks.y, sableseasFoamMasks.z)) > 0.002) {\n"
+                        + "float dist = length(vertexFeetPlayerPos);\nfloat lift = dist * 0.0004;\n"
+                        + "vec2 pattern = sableFoamPattern(sableseasFoamTexture, vertexWorldPos, dist, sableseasFoamState.x, sableseasFoamParams, sableseasFoamWind, sableseasFoamDynamics);\n"
+                        + "float crest = vertexWorldPos.y - sableseasFoamState.y;\n"
+                        + "float a = sableFoamAlpha(pattern, sableseasFoamMasks.x, crest + lift + 0.018, sableseasFoamParams, sableseasFoamDynamics);\n"
+                        + "float b = sableFoamAlpha(pattern, sableseasFoamMasks.y, crest + lift + 0.033, sableseasFoamParams, sableseasFoamDynamics);\n"
+                        + "float c = sableFoamAlpha(pattern, sableseasFoamMasks.z, crest + lift + 0.024, sableseasFoamParams, sableseasFoamDynamics);\n"
+                        + "a = a <= 0.003 ? 0.0 : clamp(a, 0.0, 1.0); b = b <= 0.003 ? 0.0 : clamp(b, 0.0, 1.0); c = c <= 0.003 ? 0.0 : clamp(c, 0.0, 1.0);\n"
+                        + "float foam = 1.0 - (1.0-a)*(1.0-b)*(1.0-c);\n"
+                        + "material.albedo = sableFoamBlend(material.albedo, toLinear(clamp(vec3(0.96, 0.98, 1.0) * sableseasFoamState.z, 0.0, 1.0)), foam);\n}\n");
+        // Foam changes the water's pigment/coverage, not its normal or reflection
+        // buffers. Native GGX and deferred sunlight are evaluated once, together.
+        return insertFragment(patched, FOAM_UNIFORMS + "uniform int sableseasSurfacePass;\nuniform sampler2D sableseasFoamTexture;\n" + FOAM);
+    }
+
+    private static String resource(String name) {
+        try (var stream = SdvMarineShader.class.getResourceAsStream(name)) {
+            return stream == null ? "" : new String(stream.readAllBytes(), StandardCharsets.UTF_8);
+        } catch (IOException ignored) { return ""; }
     }
 
     private static String helpers() {

@@ -103,6 +103,8 @@ public class OceanRenderer {
     private static final HullClippedQuadConsumer CLIPPED_WHITECAPS = new HullClippedQuadConsumer(false);
     private static final ShaderFoamConsumer SHADER_FOAM = new ShaderFoamConsumer();
     private static final ShaderFoamConsumer SHADER_WHITECAPS = new ShaderFoamConsumer();
+    private static final ShaderWaterFoamConsumer SHADER_WATER_FOAM = new ShaderWaterFoamConsumer();
+    private static boolean integratedFoam;
     private static final FoamSurfaceNormals FOAM_NORMALS0 = new FoamSurfaceNormals(TOTAL_VERT_0_MAX);
     private static final FoamSurfaceNormals FOAM_NORMALS1 = new FoamSurfaceNormals(TOTAL_VERT_1_MAX);
     private static final FoamSurfaceNormals FOAM_NORMALS2 = new FoamSurfaceNormals(TOTAL_VERT_2);
@@ -410,6 +412,8 @@ public class OceanRenderer {
         if (shaderPack) bufferSource = OceanFoamRenderType.shaderBuffers();
         RenderType waterType = shaderPack ? RenderType.translucent() : OceanWaterRenderType.get();
         VertexConsumer consumer = bufferSource.getBuffer(waterType);
+        integratedFoam = shaderPack && SdvFoam.active();
+        if (integratedFoam) consumer = SHADER_WATER_FOAM.bind(consumer, camX, camZ);
 
         // Iris shaderpack water detection
         Object irisBuilder = IrisCompat.findBlockSensitiveBuilder(consumer);
@@ -1292,6 +1296,13 @@ public class OceanRenderer {
             return;
         }
 
+        if (integratedFoam) {
+            SHADER_WATER_FOAM.quad(x0, z0, STEP_0, foamVal0, stormFoam0, whitecapVal0,
+                    idx00, idx01, idx11, idx10, 1, isWaterCol0[idx00] && isWaterCol0[idx01] && isWaterCol0[idx11] && isWaterCol0[idx10],
+                    whitecapsConsumer != null, !isCameraUnderwater);
+            foamConsumer = null;
+            whitecapsConsumer = null;
+        }
         if (isCameraUnderwater) {
             renderQuadBottom(
                     consumer, poseMatrix, irisBuilder, waterBlockId,
@@ -1467,6 +1478,16 @@ public class OceanRenderer {
         }
 
         int quadCol1 = sampleWaterColor((float) ((x0 + x1) * 0.5), (float) ((z0 + z1) * 0.5));
+        if (integratedFoam) {
+            double distance = Math.hypot((x0 + x1) * 0.5 - camX, (z0 + z1) * 0.5 - camZ);
+            double limit = Math.max(foamDist, radius1);
+            float fade = (float) Math.clamp((limit - distance) / (limit * 0.25), 0, 1);
+            SHADER_WATER_FOAM.quad(x0, z0, STEP_1, foamVal1, stormFoam1, whitecapVal1,
+                    idx00, idx01, idx11, idx10, fade, isWaterCol1[idx00] && isWaterCol1[idx01] && isWaterCol1[idx11] && isWaterCol1[idx10],
+                    whitecapsConsumer != null, !isCameraUnderwater);
+            foamConsumer = null;
+            whitecapsConsumer = null;
+        }
         float q1r = ((quadCol1 >> 16) & 0xFF) / 255.0f;
         float q1g = ((quadCol1 >> 8) & 0xFF) / 255.0f;
         float q1b = (quadCol1 & 0xFF) / 255.0f;
@@ -1686,6 +1707,17 @@ public class OceanRenderer {
         }
 
         int quadCol2 = sampleWaterColor((float) ((x0 + x1) * 0.5), (float) ((z0 + z1) * 0.5));
+        if (integratedFoam) {
+            double distance = Math.hypot((x0 + x1) * 0.5 - camX, (z0 + z1) * 0.5 - camZ);
+            double limit = Math.max(foamDist, r2);
+            double start = Math.max(radius1, limit - 32);
+            float fade = (float) Math.clamp((limit - distance) / (limit - start), 0, 1);
+            SHADER_WATER_FOAM.quad(x0, z0, step2, foamVal2, stormFoam2, whitecapVal2,
+                    idx00, idx01, idx11, idx10, fade, isWaterCol2[idx00] && isWaterCol2[idx01] && isWaterCol2[idx11] && isWaterCol2[idx10],
+                    whitecapsConsumer != null, !isCameraUnderwater);
+            foamConsumer = null;
+            whitecapsConsumer = null;
+        }
         float q2r = ((quadCol2 >> 16) & 0xFF) / 255.0f;
         float q2g = ((quadCol2 >> 8) & 0xFF) / 255.0f;
         float q2b = (quadCol2 & 0xFF) / 255.0f;

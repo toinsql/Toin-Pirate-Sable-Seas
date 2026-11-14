@@ -13,6 +13,7 @@ final class ShaderFoamConsumer implements VertexConsumer {
     private FoamSurfaceNormals surface;
     private double camX, camZ, vertexX, vertexZ;
     private final float[] normal = new float[3];
+    private boolean exactCoverage;
 
     void surface(FoamSurfaceNormals surface, double camX, double camZ) {
         this.surface = surface;
@@ -26,6 +27,7 @@ final class ShaderFoamConsumer implements VertexConsumer {
         this.settings = settings;
         this.camY = camY;
         this.seaLevel = seaLevel;
+        exactCoverage = SdvFoam.active();
         surface = null;
         double length = Math.hypot(windX, windZ);
         if (length < 0.001) { windX = 0.8480481; windZ = 0.5299193; }
@@ -61,11 +63,12 @@ final class ShaderFoamConsumer implements VertexConsumer {
         target.setColor((int) Math.clamp(Math.round(r * brightness * 0.96), 0, 255),
                 (int) Math.clamp(Math.round(g * brightness * 0.98), 0, 255),
                 (int) Math.clamp(Math.round(b * brightness), 0, 255),
-                Math.round(255 * ShaderFoamMath.vertexAlpha(a / 255f, settings.density(), settings.opacity(), crest, settings.heightGain())));
+                exactCoverage ? a : Math.round(255 * ShaderFoamMath.vertexAlpha(a / 255f, settings.density(), settings.opacity(), crest, settings.heightGain())));
         return this;
     }
 
     @Override public VertexConsumer setUv(float u, float v) {
+        if (exactCoverage) { target.setUv(u, v); return this; }
         double x = u - du, z = v - dv;
         target.setUv((float) (x * m00 + z * m01), (float) (x * m01 + z * m11));
         return this;

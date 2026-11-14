@@ -81,8 +81,79 @@ public final class SdvMarineGlCheck {
             foamChecks();
             foamFadeCheck();
             materialBlendCheck();
+            coverageParityCheck();
             System.out.println("PASS driver " + glGetString(GL_RENDERER));
         } finally { glfwDestroyWindow(window); glfwTerminate(); }
+    }
+
+    private static String resource(String path) throws Exception {
+        try (var stream = SdvMarineGlCheck.class.getResourceAsStream(path)) {
+            return new String(stream.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        }
+    }
+
+    private static void coverageParityCheck() throws Exception {
+        String helper = resource("/assets/sableseas/shaders/include/foam_coverage.glsl");
+        String vertex = "#version 150\nout float vertexDistance; out vec4 vertexColor; out vec2 texCoord0; out float crestHeight; out vec3 worldPos; uniform float mask; uniform float crest;"
+                + "void main(){ vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2); gl_Position=vec4(p*2-1,0,1); worldPos=vec3(p.x*80-40,63+crest,p.y*80-40); vertexDistance=40; vertexColor=vec4(1,1,1,mask); texCoord0=p; crestHeight=crest; }";
+        String standalone = resource("/assets/sableseas/shaders/core/ocean_foam.fsh").replace("#moj_import <sableseas:foam_coverage.glsl>", helper);
+        int[] programs = {program(vertex, resource("/assets/sableseas/shaders/test/foam_reference.fsh")), program(vertex, standalone),
+                program(vertex, "#version 150\nuniform sampler2D Sampler0; uniform float FoamTime; uniform vec4 FoamParams; uniform vec3 WaveDirection; uniform vec4 FoamDynamics;"
+                        + "in float vertexDistance; in vec4 vertexColor; in vec3 worldPos; in float crestHeight; out vec4 result;\n" + helper
+                        + "\nvoid main(){ vec2 pattern=sableFoamPattern(Sampler0,worldPos,vertexDistance,FoamTime,FoamParams,WaveDirection,FoamDynamics); float a=sableFoamAlpha(pattern,vertexColor.a,crestHeight,FoamParams,FoamDynamics); if(a<=0.003)discard; result=vec4(1,1,1,a); }")};
+        int fbo = glGenFramebuffers(), target = glGenTextures(), vao = glGenVertexArrays();
+        glBindFramebuffer(GL_FRAMEBUFFER, fbo); glBindVertexArray(vao);
+        glBindTexture(GL_TEXTURE_2D, target); glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA32F, 32, 32, 0, GL_RGBA, GL_FLOAT, (ByteBuffer) null);
+        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, target, 0);
+        glDrawBuffer(GL_COLOR_ATTACHMENT0); glReadBuffer(GL_COLOR_ATTACHMENT0); glViewport(0,0,32,32); glDisable(GL_BLEND);
+        java.awt.image.BufferedImage image;
+        try (var stream = SdvMarineGlCheck.class.getResourceAsStream("/assets/sableseas/textures/ocean/foam.png")) { image=javax.imageio.ImageIO.read(stream); }
+        var data=BufferUtils.createByteBuffer(image.getWidth()*image.getHeight()*4);
+        for(int y=0;y<image.getHeight();y++)for(int x=0;x<image.getWidth();x++) {
+            int pixel=image.getRGB(x,y); data.put((byte)(pixel>>16)).put((byte)(pixel>>8)).put((byte)pixel).put((byte)(pixel>>>24));
+        }
+        data.flip(); int texture=texture(0,image.getWidth(),image.getHeight(),data);
+        glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_LINEAR); glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_LINEAR);
+        float[] reference=new float[1024]; int cases=0;
+        for(float density:new float[]{0,0.1f,1,2})for(float opacity:new float[]{0,0.75f,1})for(float contrast:new float[]{1,2.25f})for(float crest:new float[]{-1,1})for(float mask:new float[]{0,0.05f,0.4f,1}) {
+            for(int n=0;n<programs.length;n++) {
+                int p=programs[n]; glUseProgram(p);
+                glUniform1i(glGetUniformLocation(p,"Sampler0"),0); glUniform1f(glGetUniformLocation(p,"FoamTime"),37);
+                glUniform4f(glGetUniformLocation(p,"FoamParams"),density,opacity,contrast,1); glUniform3f(glGetUniformLocation(p,"WaveDirection"),0.8f,0.6f,12);
+                glUniform4f(glGetUniformLocation(p,"FoamDynamics"),1,1,1,1); glUniform1f(glGetUniformLocation(p,"mask"),mask); glUniform1f(glGetUniformLocation(p,"crest"),crest);
+                glUniform4f(glGetUniformLocation(p,"ColorModulator"),1,1,1,1); glUniform1f(glGetUniformLocation(p,"FoamBrightness"),1);
+                glUniform1f(glGetUniformLocation(p,"FogStart"),1000); glUniform1f(glGetUniformLocation(p,"FogEnd"),2000);
+                glClearColor(0,0,0,0); glClear(GL_COLOR_BUFFER_BIT); glDrawArrays(GL_TRIANGLES,0,3);
+                var pixels=BufferUtils.createFloatBuffer(4096); glReadPixels(0,0,32,32,GL_RGBA,GL_FLOAT,pixels);
+                for(int i=0;i<1024;i++) {
+                    float alpha=pixels.get(i*4+3);
+                    if(n==0) reference[i]=alpha;
+                    else if(!Float.isFinite(alpha) || Math.abs(reference[i]-alpha)>0.00005) throw new AssertionError("Foam controls drift: "+density+","+opacity+","+contrast+","+crest+","+mask+" expected="+reference[i]+" actual="+alpha);
+                }
+            }
+            cases++;
+        }
+        int blend = program("#version 150\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2-1,0,1);}",
+                "#version 150\nuniform vec4 base; uniform float amount; out vec4 result;\n" + helper
+                        + "\nvoid main(){vec4 material=sableFoamBlend(base,vec3(0.9,0.95,1),amount);result=vec4(material.rgb*material.a+vec3(0.1)*(1-material.a),material.a);}");
+        glUseProgram(blend);
+        for(float waterAlpha:new float[]{0,0.2f,0.8f,1})for(float amount:new float[]{0,0.01f,0.2f,0.75f,1}) {
+            glUniform4f(glGetUniformLocation(blend,"base"),0.05f,0.2f,0.4f,waterAlpha);
+            glUniform1f(glGetUniformLocation(blend,"amount"),amount); glDrawArrays(GL_TRIANGLES,0,3);
+            var pixel=BufferUtils.createFloatBuffer(4); glReadPixels(0,0,1,1,GL_RGBA,GL_FLOAT,pixel);
+            float[] water={0.05f,0.2f,0.4f}, pigment={0.9f,0.95f,1};
+            for(int channel=0;channel<3;channel++) {
+                float expected=pigment[channel]*amount+water[channel]*waterAlpha*(1-amount)+0.1f*(1-waterAlpha)*(1-amount);
+                if(Math.abs(pixel.get(channel)-expected)>0.00001)throw new AssertionError("Foam opacity attenuated twice over transparent water");
+            }
+            if(Math.abs(pixel.get(3)-(amount+waterAlpha*(1-amount)))>0.00001)throw new AssertionError("Combined foam opacity drift");
+        }
+        glDeleteProgram(blend);
+        for(int p:programs)glDeleteProgram(p);
+        glUseProgram(0); glBindFramebuffer(GL_FRAMEBUFFER,0); glDeleteFramebuffers(fbo); glDeleteTextures(target); glDeleteTextures(texture); glDeleteVertexArrays(vao);
+        if(glGetError()!=GL_NO_ERROR)throw new AssertionError("Coverage parity GL error");
+        System.out.println("PASS exact shared/native coverage vs original shader: "+cases+" density/opacity/contrast/crest/mask cases");
+        System.out.println("PASS integrated pigment vs separate alpha composition: 20 transparent-water/foam cases");
     }
 
     private static void materialBlendCheck() {

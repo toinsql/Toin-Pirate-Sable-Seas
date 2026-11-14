@@ -13,6 +13,44 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ShaderFoamTest {
+    @Test void recognizedNativePathPassesRawMaskAndUvsWithoutASecondDensityGain() {
+        try {
+            SdvFoam.reset();
+            for (String path : new String[]{"water.vsh", "water.fsh", "entities.fsh", "block.fsh"}) SdvFoam.patched("/world0/gbuffers_" + path);
+            SdvFoam.uniformsReady(); SdvFoam.samplerReady();
+            assertTrue(SdvFoam.ready());
+            assertFalse(SdvFoam.active());
+            SdvFoam.STATE.w = 1;
+            assertTrue(SdvFoam.active());
+            var target = new Recording();
+            var adapted = new ShaderFoamConsumer().bind(target, FoamSettings.DEFAULT, 100, 1, 0, 8, 0.05, 0, 63);
+            adapted.addVertex(0,63,0).setColor(255,255,255,25).setUv(0.2f,0.3f).setLight(0);
+            var vertex = target.vertices.getFirst();
+            assertEquals(25, vertex.alpha);
+            assertEquals(0.2f, vertex.u);
+            assertEquals(0.3f, vertex.v);
+        } finally { SdvFoam.reset(); }
+    }
+
+    @Test void waterTransportRetainsAllMasksOnClippedWorldCoordinatesAndClearsUndersides() {
+        var target = new Recording();
+        var water = new ShaderWaterFoamConsumer();
+        water.bind(target,100,200);
+        float[] base={0,0.25f,1,0.5f}, storm={0.2f,0.2f,0.2f,0.2f}, caps={0.7f,0.7f,0.7f,0.7f};
+        water.quad(100,200,1,base,storm,caps,0,1,2,3,0.5f,true,true,true);
+        water.addVertex(new Matrix4f(),0.25f,63,0.5f).setColor(10,20,30,255).setUv(0,0).setLight(0).setNormal(0,1,0);
+        var vertex=target.vertices.getFirst();
+        assertEquals(0.3125*0.5,vertex.alpha/255f,0.005);
+        assertEquals(0.1,vertex.normalX,0.005);
+        assertEquals(1,vertex.normalY);
+        assertEquals(0.35,vertex.normalZ,0.005);
+        water.quad(100,200,1,base,storm,caps,0,1,2,3,1,true,true,false);
+        water.addVertex(0,63,0).setColor(10,20,30,255).setUv(0,0).setLight(0).setNormal(0,-1,0);
+        vertex=target.vertices.getLast();
+        assertEquals(0,vertex.alpha); assertEquals(0,vertex.normalX); assertEquals(0,vertex.normalZ);
+        assertEquals(-1,vertex.normalY);
+    }
+
     @Test void coverageBecomesWhiteAlphaWithRealHolesAndNoDarkFilterBorders() {
         int previous = -1;
         for (int red = 0; red < 256; red++) {
