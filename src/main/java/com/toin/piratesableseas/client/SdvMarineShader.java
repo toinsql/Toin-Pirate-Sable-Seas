@@ -76,7 +76,7 @@ public final class SdvMarineShader {
                     .replace("gl_Position.w = -vertexViewPos.z;", "gl_Position.w = -vertexViewPos.z;\nlmCoord = sableseasLightmap;\nsableseasFoamLight = sableseasLightmap;")
                     .replace("dataPBR material;", "sableseasLightmap = sableseasSurfacePass == 1 ? sableseasFoamLight : lmCoord;\ndataPBR material;");
         }
-        return blendFoamOutputs(patched);
+        return blendFoamOutputs(foamLighting(patched, "getPBR(material, entityId);"));
     }
 
     private static String patchBlockFoam(String source) {
@@ -87,12 +87,27 @@ public final class SdvMarineShader {
         // AFTER_BLOCK_ENTITIES may select this program instead of gbuffers_entities.
         // It has no vertex-alpha varying at all, so an unadapted pass paints every
         // emitted foam quad regardless of the simulation's coverage.
-        return blendFoamOutputs(source.replace("out vec3 vertexColor;", "out vec3 vertexColor;\nout float sableseasFoamAlpha;")
+        return blendFoamOutputs(foamLighting(source.replace("out vec3 vertexColor;", "out vec3 vertexColor;\nout float sableseasFoamAlpha;")
                 .replace("in vec3 vertexColor;", "in vec3 vertexColor;\nin float sableseasFoamAlpha;\nuniform int sableseasSurfacePass;")
                 .replace("vertexColor = gl_Color.rgb;", "vertexColor = gl_Color.rgb;\nsableseasFoamAlpha = gl_Color.a;")
                 .replace(material, material + "\nif (sableseasSurfacePass == 1) {\n"
                         + "material.albedo.a = clamp((material.albedo.a - (1.0 - sableseasFoamAlpha)) * 3.0, 0.0, 1.0);\n"
-                        + "if (material.albedo.a <= 0.003) discard; }\n"));
+                        + "if (material.albedo.a <= 0.003) discard; }\n"), material));
+    }
+
+    private static String foamLighting(String source, String material) {
+        if (!source.contains("flat out mat3 TBN;") || !source.contains("flat in mat3 TBN;")
+                || !source.contains("gl_Position.w = -vertexViewPos.z;") || !source.contains(material)) return source;
+        // Keep normal entities' flat TBN and material. Foam is a rough wet dielectric,
+        // not emissive paint or a second glassy water layer. Native lighting/shadows,
+        // GGX sunlight and composite reflections consume this same smooth normal.
+        return source.replace("flat out mat3 TBN;", "flat out mat3 TBN;\nout vec3 sableseasFoamNormal;")
+                .replace("flat in mat3 TBN;", "flat in mat3 TBN;\nin vec3 sableseasFoamNormal;")
+                .replace("gl_Position.w = -vertexViewPos.z;", "gl_Position.w = -vertexViewPos.z;\nsableseasFoamNormal = TBN[2];")
+                .replace(material, material + "\nif (sableseasSurfacePass == 1) {\n"
+                        + "material.normal = normalize(sableseasFoamNormal);\n"
+                        + "material.smoothness = 0.28; material.metallic = 0.02;\n"
+                        + "material.emissive = 0.0; material.ss = 0.12;\n}\n");
     }
 
     private static String blendFoamOutputs(String source) {

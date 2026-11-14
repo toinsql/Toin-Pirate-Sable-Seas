@@ -103,6 +103,9 @@ public class OceanRenderer {
     private static final HullClippedQuadConsumer CLIPPED_WHITECAPS = new HullClippedQuadConsumer(false);
     private static final ShaderFoamConsumer SHADER_FOAM = new ShaderFoamConsumer();
     private static final ShaderFoamConsumer SHADER_WHITECAPS = new ShaderFoamConsumer();
+    private static final FoamSurfaceNormals FOAM_NORMALS0 = new FoamSurfaceNormals(TOTAL_VERT_0_MAX);
+    private static final FoamSurfaceNormals FOAM_NORMALS1 = new FoamSurfaceNormals(TOTAL_VERT_1_MAX);
+    private static final FoamSurfaceNormals FOAM_NORMALS2 = new FoamSurfaceNormals(TOTAL_VERT_2);
     private static boolean shaderOceanPending, shaderFoamPending, shaderWhitecapsPending;
 
     // Pre-allocated flat buffers for Ring 2
@@ -1001,6 +1004,13 @@ public class OceanRenderer {
         }
 
         renderHulls = HullInteriorQuery.renderHulls(level, partialTick);
+        if (shaderPack && texturedFoam) {
+            FOAM_NORMALS0.update(vertY0, count0, minX0, minZ0, STEP_0);
+            if (r2 > radius0) FOAM_NORMALS1.update(vertY1, count1, minX1, minZ1, STEP_1);
+            if (r2 > radius1) FOAM_NORMALS2.update(vertY2, count2, minX2, minZ2, step2);
+            SHADER_FOAM.surface(FOAM_NORMALS0, camX, camZ);
+            SHADER_WHITECAPS.surface(FOAM_NORMALS0, camX, camZ);
+        }
 
         // Disable Iris flat face normal overwrite for smooth vertex normals
         boolean prevFaceNormalOverwrite = IrisCompat.disableFaceNormalOverwrite();
@@ -1057,6 +1067,10 @@ public class OceanRenderer {
              * PASS 5: Render Ring 1 (Mid LOD, radius0..radius1) Quads (Front-to-Back from Camera)
              * ================================================================= */
             if (r2 > radius0) {
+                if (shaderPack && texturedFoam) {
+                    SHADER_FOAM.surface(FOAM_NORMALS1, camX, camZ);
+                    SHADER_WHITECAPS.surface(FOAM_NORMALS1, camX, camZ);
+                }
                 int camI1 = (int) Math.floor((camX - minX1) / STEP_1);
                 int camJ1 = (int) Math.floor((camZ - minZ1) / STEP_1);
                 camI1 = Math.max(0, Math.min(steps1 - 1, camI1));
@@ -1116,6 +1130,10 @@ public class OceanRenderer {
              * PASS 6: Render Ring 2 (Far LOD, radius1..r2) Quads (Front-to-Back from Camera)
              * ================================================================= */
             if (r2 > radius1) {
+                if (shaderPack && texturedFoam) {
+                    SHADER_FOAM.surface(FOAM_NORMALS2, camX, camZ);
+                    SHADER_WHITECAPS.surface(FOAM_NORMALS2, camX, camZ);
+                }
                 int camI2 = (int) Math.floor((camX - minX2) / step2);
                 int camJ2 = (int) Math.floor((camZ - minZ2) / step2);
                 camI2 = Math.max(0, Math.min(steps2 - 1, camI2));

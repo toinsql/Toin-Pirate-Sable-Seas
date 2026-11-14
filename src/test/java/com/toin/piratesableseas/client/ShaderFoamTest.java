@@ -112,8 +112,23 @@ class ShaderFoamTest {
         assertEquals(first.v, target.vertices.get(2).v);
     }
 
+    @Test void nativeNormalSamplesFractionalWorldPositionAndRetainsWaveSlope() {
+        var normals = new FoamSurfaceNormals(9);
+        normals.update(new float[]{63, 63.25f, 64, 63.5f, 63.75f, 64.5f, 65, 65.25f, 66}, 3, 100, 200, 1);
+        var target = new Recording();
+        var adapted = new ShaderFoamConsumer();
+        adapted.bind(target, FoamSettings.DEFAULT, 0, 1, 0, 8, 0.05, 10, 63);
+        adapted.surface(normals, 100, 200);
+        adapted.addVertex(new Matrix4f(), 0.25f, 53, 0.5f).setColor(255, 255, 255, 200).setUv(0, 0).setLight(0);
+        var vertex = target.vertices.getFirst();
+        double length = Math.sqrt(1.53125);
+        assertEquals(-0.625 / length, vertex.normalX, 1e-6);
+        assertEquals(1 / length, vertex.normalY, 1e-6);
+        assertEquals(-0.375 / length, vertex.normalZ, 1e-6);
+    }
+
     private static final class Vertex {
-        float x, u, v, normalY;
+        float x, u, v, normalX, normalY, normalZ;
         int alpha, blockLight, skyLight, overlayU, overlayV;
     }
 
@@ -127,6 +142,6 @@ class ShaderFoamTest {
         @Override public VertexConsumer setUv(float u, float v) { vertex.u = u; vertex.v = v; return this; }
         @Override public VertexConsumer setUv1(int u, int v) { vertex.overlayU = u; vertex.overlayV = v; return this; }
         @Override public VertexConsumer setUv2(int u, int v) { vertex.blockLight = u; vertex.skyLight = v; return this; }
-        @Override public VertexConsumer setNormal(float x, float y, float z) { vertex.normalY = y; return this; }
+        @Override public VertexConsumer setNormal(float x, float y, float z) { vertex.normalX = x; vertex.normalY = y; vertex.normalZ = z; return this; }
     }
 }

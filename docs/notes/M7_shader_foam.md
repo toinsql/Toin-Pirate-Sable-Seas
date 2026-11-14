@@ -1,5 +1,17 @@
 # M7: textured foam with Iris shader packs
 
+## Wave-normal lighting follow-up
+
+The user confirmed the render-phase correction and requested sunlight/shader interaction for foam. Previously its adapter always supplied an upward normal; SDV used its default entity material and flat TBN. Foam therefore lacked the changing surface orientation of the displaced waves.
+
+`FoamSurfaceNormals` caches central finite-difference slopes from the final stitched height grids, with one-sided differences at grid edges. ShaderFoamConsumer samples those slopes at the emitted world position, including fractional vertices produced by hull clipping, and supplies a normalized upward-facing normal. The three grids reuse about 140 KiB at maximum configured sizes, update only for textured shader foam, and add no wave evaluations, block queries or vertex-loop allocations. Normals are computed from existing geometry, so Gerstner height/physics math is unchanged. No frame-time improvement is claimed.
+
+The SDV source adapter retains ordinary entities' flat TBN and material but gives foam a separate smooth normal varying. Foam uses smoothness 0.28, dielectric reflectance 0.02, no emissive light and modest native subsurface scattering (0.12). These are an optical approximation for wet porous foam: a broad highlight with diffuse light, rather than the glassy water material. Native sun/moon illumination, shadow maps, GGX highlights, composite reflections, fog and exposure remain responsible for the result. Texture coverage/opacity, hull masks and the corrected post-deferred draw phase are unchanged. Other packs receive the mesh normals through their native entity material; the specific material adaptation targets SDV 1.3.8.
+
+Java 21 `compileJava test -I tools/verify-sdv-marine.gradle sdvMarineCheck --no-daemon` passed with 269 tests and ten real SDV program pairs. New regressions cover flat/tilted surfaces at each LOD spacing, continuous normals across quad edges, fractional sampling with a nonzero camera origin, grid recentering and the smooth foam-only source adaptation. Existing alpha/MRT/marine GPU checks passed.
+
+An automated launch on the copied `M7FoamLiveQA` world switched that copy to day and night and saved engine framebuffers at `run/screenshots/M7FoamSunlight.png` and `M7FoamMoonlight.png`. They show the foam adapting to bright daytime light and darker blue nighttime light without restoring the white blanket. `runClient` completed successfully, including world saving. The original world was not opened or changed, and the temporary capture/time-control code was removed. This was not a dedicated ship-shadow, storm, shader-toggle or performance benchmark.
+
 ## Cause and change
 
 OceanRenderer explicitly disabled its textured foam and whitecaps whenever an Iris shader pack was active. Its fallback tinted the water vertices, which did not preserve the detailed foam texture through the pack's water shading.

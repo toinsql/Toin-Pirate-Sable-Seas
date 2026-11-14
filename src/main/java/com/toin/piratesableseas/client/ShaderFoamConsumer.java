@@ -10,6 +10,15 @@ final class ShaderFoamConsumer implements VertexConsumer {
     private VertexConsumer target;
     private double m00, m01, m11, du, dv, camY, seaLevel, crest;
     private FoamSettings settings;
+    private FoamSurfaceNormals surface;
+    private double camX, camZ, vertexX, vertexZ;
+    private final float[] normal = new float[3];
+
+    void surface(FoamSurfaceNormals surface, double camX, double camZ) {
+        this.surface = surface;
+        this.camX = camX;
+        this.camZ = camZ;
+    }
 
     VertexConsumer bind(VertexConsumer target, FoamSettings settings, double time, double windX, double windZ,
             double windSpeed, double uvScale, double camY, double seaLevel) {
@@ -17,6 +26,7 @@ final class ShaderFoamConsumer implements VertexConsumer {
         this.settings = settings;
         this.camY = camY;
         this.seaLevel = seaLevel;
+        surface = null;
         double length = Math.hypot(windX, windZ);
         if (length < 0.001) { windX = 0.8480481; windZ = 0.5299193; }
         else { windX /= length; windZ /= length; }
@@ -32,12 +42,16 @@ final class ShaderFoamConsumer implements VertexConsumer {
 
     @Override public VertexConsumer addVertex(Matrix4f matrix, float x, float y, float z) {
         crest = y + camY - seaLevel;
+        vertexX = x + camX;
+        vertexZ = z + camZ;
         target.addVertex(matrix, x, y, z);
         return this;
     }
 
     @Override public VertexConsumer addVertex(float x, float y, float z) {
         crest = y + camY - seaLevel;
+        vertexX = x + camX;
+        vertexZ = z + camZ;
         target.addVertex(x, y, z);
         return this;
     }
@@ -59,7 +73,12 @@ final class ShaderFoamConsumer implements VertexConsumer {
 
     @Override public VertexConsumer setUv1(int u, int v) { return this; }
     @Override public VertexConsumer setUv2(int u, int v) {
-        target.setUv2(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setNormal(0, 1, 0);
+        target.setUv2(u, v).setOverlay(OverlayTexture.NO_OVERLAY);
+        if (surface == null) target.setNormal(0, 1, 0);
+        else {
+            surface.sample(vertexX, vertexZ, normal);
+            target.setNormal(normal[0], normal[1], normal[2]);
+        }
         return this;
     }
     @Override public VertexConsumer setNormal(float x, float y, float z) { return this; }

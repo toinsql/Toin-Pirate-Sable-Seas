@@ -68,6 +68,13 @@ class SdvMarineShaderTest {
             assertTrue(patched.contains("sableseasSurfacePass == 1 ? sableseasFoamLight : lmCoord;"));
             assertTrue(patched.contains("material.albedo.a - (1.0 - sableseasFoamAlpha)"));
             assertTrue(patched.contains("if (material.albedo.a <= 0.003) discard;"));
+            assertTrue(patched.contains("out vec3 sableseasFoamNormal;"));
+            assertTrue(patched.contains("in vec3 sableseasFoamNormal;"));
+            assertTrue(patched.contains("flat in mat3 TBN;"));
+            assertTrue(patched.contains("sableseasFoamNormal = TBN[2];"));
+            assertTrue(patched.contains("material.normal = normalize(sableseasFoamNormal);"));
+            assertTrue(patched.contains("material.smoothness = 0.28; material.metallic = 0.02;"));
+            assertTrue(patched.contains("material.emissive = 0.0; material.ss = 0.12;"));
             assertTrue(patched.contains("else if(vertexAlpha >= 0.24"));
             assertEquals(patched, SdvMarineShader.patch("/world0/gbuffers_entities.fsh", patched));
             String water = expand(zip, "shaders/world0/gbuffers_water.vsh");
@@ -84,6 +91,7 @@ class SdvMarineShaderTest {
             assertTrue(blockPatched.contains("materialDataOut = vec4(0, 0, 0.5, 1);"));
             assertFalse(blockPatched.contains("normalDataOut = vec3("));
             assertFalse(blockPatched.contains("materialDataOut = vec3("));
+            assertTrue(blockPatched.contains("material.normal = normalize(sableseasFoamNormal);"));
         }
     }
 

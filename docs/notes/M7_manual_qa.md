@@ -34,6 +34,8 @@ The first player test confirmed dry movement and camera behavior. It reproduced 
 
 ## Known design limitations
 
+- Shader foam lighting follow-up: native normals now follow the existing displaced mesh, and SDV gets smooth foam-only normals plus a rough non-emissive wet dielectric material. Automated day/night captures on M7FoamLiveQA and its clean shutdown passed; 269 Java tests and ten actual SDV pairs passed. Dedicated ship-shadow, storm/toggle and performance checks were not run. Other packs receive the normals but do not receive the SDV-specific material adaptation. See the wave-normal lighting section of M7_shader_foam.md.
+
 - The white-ocean appearance survived the initial auxiliary MRT change and a diagnostic with foam drawing disabled. The subsequent render-phase correction queues the fixed native buffers until Iris has prepared opaque depth/deferred lighting, before glass. Automated same-view captures in M7FoamLiveQA show the blanket gone and localized foam over transparent pack-lit water. Java tests (265), ten actual SDV pairs and GPU fixtures passed. The copied QA client had a native exit failure after both corrected captures; no clean-shutdown/stability claim is made. Temporary probes were removed. See the render-phase section in M7_shader_foam.md.
 
 - The opacity follow-up caused a white-ocean regression in the user's runtime check. The correction now handles SDV's block-entity program too and subtracts uncovered simulated mask before opacity gain. Java tests (265), ten real program variants and both native-path GPU fixtures passed. No in-game run was performed for this correction; compare the pictured angle and calm water with shaders on/off. See the white-ocean correction in `M7_shader_foam.md`.
