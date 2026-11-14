@@ -1,0 +1,9 @@
+# M7 distant underwater background
+
+Transparent water could show sky where distant underwater chunks were missing. OceanDistanceFog draws a depth-tested underwater skirt and bottom behind the existing water. It follows the nearer ocean/terrain render radius, offset outward by one chunk so it does not replace the loaded foreground at the boundary. There is no ceiling: its highest vertices lie at the rest sea surface, and opacity starts at zero there and approaches full coverage below it. Biome water/fog colour and the existing day/night approximation determine its colour.
+
+This is a distant optical background, not a camera-wide fog change or fluid/physics change. Foreground opaque terrain, docks and hulls depth-test in front of it. Colour-only writes preserve water, glass and marine-view depth. Vanilla draws it before flushing water; Iris draws it after preparing deferred/depth data and before native water. The fixed skirt uses 96 side vertices and four bottom vertices, with reused matrix/constant bands and no per-vertex allocations, new wave sampling, chunk loads or full-screen passes. No FPS claim is made.
+
+Java 21 `./gradlew compileJava test --no-daemon` passed with 273 tests. New pure math cases cover zero opacity in air/at the surface, increasing underwater opacity and render-boundary selection. An automated engine capture at `run/screenshots/M7DistanceFog.png` in the copied M7FoamLiveQA world shows the distant underwater background while sky remains visible. The client saved and exited normally. The original world/configuration were not changed, and the temporary capture hook was removed.
+
+The implementation approximates absorption at the draw boundary, rather than integrating exact water distance per ray. Shader-pack appearance, arbitrary render distances, underwater windows and performance have not been visually stress-tested in this change. Fog does not synthesize unloaded seabed, extend the wave mesh or reconstruct distant objects.

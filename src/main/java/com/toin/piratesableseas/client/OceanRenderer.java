@@ -380,6 +380,10 @@ public class OceanRenderer {
         int step2 = 16;
         int steps2 = Math.min(MAX_STEPS_2, (r2 * 2) / step2);
         int count2 = steps2 + 1;
+        var fogBiome = level.getBiome(mutPos.set(camX, seaLevel - 1, camZ)).value();
+        float fogDaylight = 0.18f + 0.82f * Math.max(0, (float) Math.cos(level.getTimeOfDay(partialTick) * Math.PI * 2));
+        OceanDistanceFog.prepare(poseMatrix, camY, GerstnerOcean.getRestSurfaceHeight(), r2, mcRenderDistBlocks,
+                fogBiome.getWaterFogColor(), fogBiome.getWaterColor(), fogDaylight);
 
         int totalOctaves = GerstnerOcean.getActiveOctaveCount();
         int farOctaves = Math.max(1, Math.min(totalOctaves, SableSeasConfig.Resolved.farOctaves()));
@@ -1208,6 +1212,7 @@ public class OceanRenderer {
             shaderWhitecapsPending = whitecapsConsumer != null;
             return;
         }
+        OceanDistanceFog.draw();
         bufferSource.endBatch(waterType);
         if (foamConsumer != null) {
             OceanFoamRenderType.updateUniforms((float) timeSec, camX, camY, camZ);
@@ -1223,6 +1228,7 @@ public class OceanRenderer {
         shaderOceanPending = false;
         var buffers = OceanFoamRenderType.shaderBuffers();
         try {
+            OceanDistanceFog.draw();
             OceanShaderPass.set(2);
             buffers.endBatch(RenderType.translucent());
             OceanShaderPass.set(1);
