@@ -1,0 +1,32 @@
+package com.toin.piratesableseas.mixin.client;
+
+import com.google.common.collect.ImmutableList;
+import com.toin.piratesableseas.client.SdvMarineShader;
+import com.toin.piratesableseas.client.SdvMarineView;
+import net.irisshaders.iris.shaderpack.include.AbsolutePackPath;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Pseudo;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+/** Adapt the expanded source before Iris preprocesses it. The user's pack ZIP is untouched. */
+@Pseudo
+@Mixin(targets = "net.irisshaders.iris.shaderpack.include.IncludeProcessor", remap = false)
+public abstract class IrisMarineSourceMixin {
+    @Inject(method = "<init>", at = @At("RETURN"), require = 0)
+    private void sableseas$reset(CallbackInfo ci) { SdvMarineView.reset(); }
+
+    @Inject(method = "getIncludedFile", at = @At("RETURN"), cancellable = true, require = 0)
+    private void sableseas$marine(AbsolutePackPath path, CallbackInfoReturnable<ImmutableList<String>> cir) {
+        String name = path.getPathString();
+        if ((!name.equals("/world0/deferred1.fsh") && !name.equals("/world0/composite.fsh")) || cir.getReturnValue() == null) return;
+        String source = String.join("\n", cir.getReturnValue());
+        String patched = SdvMarineShader.patch(name, source);
+        if (!patched.equals(source)) {
+            SdvMarineView.patched(name);
+            cir.setReturnValue(ImmutableList.copyOf(patched.split("\n", -1)));
+        }
+    }
+}

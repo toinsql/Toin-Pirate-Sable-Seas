@@ -1,0 +1,80 @@
+package com.toin.piratesableseas.client;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.regex.Pattern;
+import java.util.zip.ZipFile;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+class SdvMarineShaderTest {
+    private static final String POSITION = "vec3 eyePlayerPos = mat3(gbufferModelViewInverse) * viewPos;";
+    private static String fixture() {
+        return "// Super Duper Vanilla v1.3.8\nuniform int isEyeInWater;\nuniform vec3 fogColor;\n"
+                + "float getFogFactor(float d) { return isEyeInWater == 1 ? d : 0; }\n"
+                + "void main(){" + POSITION + "getFogFactor(viewDist, 0, 0);}";
+    }
+
+    @Test void adaptsOnlyTheRecognizedOverworldPasses() {
+        String source = fixture();
+        assertEquals(source, SdvMarineShader.patch("/world-1/deferred1.fsh", source));
+        assertEquals(source, SdvMarineShader.patch("/world0/deferred1.vsh", source));
+        assertEquals(source, SdvMarineShader.patch("/world0/gbuffers_hand.fsh", source));
+        assertEquals(source.replace("1.3.8", "2.0"), SdvMarineShader.patch("/world0/deferred1.fsh", source.replace("1.3.8", "2.0")));
+    }
+
+    @Test void cameraUniformRemainsDryAndPrivateModeIsInitializedBeforeUse() {
+        String patched = SdvMarineShader.patch("/world0/deferred1.fsh", fixture());
+        assertNotEquals(fixture(), patched);
+        assertTrue(patched.contains("uniform int isEyeInWater;"));
+        assertTrue(patched.contains("sableseasFogColor = fogColor;"));
+        assertTrue(patched.contains("sableseasFogColor = sableseasWaterFog;"));
+        assertTrue(patched.contains("return sableseasEyeWater == 1"));
+        assertTrue(patched.indexOf("sableseasEyeWater = isEyeInWater;") < patched.indexOf(POSITION));
+        assertTrue(patched.contains("if (isEyeInWater == 0)")); // Lava and real swimming retain native behavior.
+        assertTrue(patched.contains("getFogFactor(sableseasPath.x > 0.001 ? sableseasPath.x : viewDist,"));
+        assertEquals(patched, SdvMarineShader.patch("/world0/deferred1.fsh", patched));
+    }
+
+    @Test void missingAnchorsLeaveTheOriginalProgramUntouched() {
+        String source = fixture().replace(POSITION, "");
+        assertEquals(source, SdvMarineShader.patch("/world0/deferred1.fsh", source));
+        assertEquals(fixture(), SdvMarineShader.patch("/world0/composite.fsh", fixture()));
+    }
+
+    @Test void installedPackUsesOpaqueDepthBehindGlassAndNativeVolumetrics() throws Exception {
+        Path pack = Path.of("run/shaderpacks/superDuperVanilla (1).zip");
+        org.junit.jupiter.api.Assumptions.assumeTrue(Files.isRegularFile(pack), "Local shader pack is optional on CI");
+        try (ZipFile zip = new ZipFile(pack.toFile())) {
+            for (String program : new String[]{"deferred1", "composite"}) {
+                String source = expand(zip, "shaders/world0/" + program + ".fsh");
+                String patched = SdvMarineShader.patch("/world0/" + program + ".fsh", source);
+                assertNotEquals(source, patched, program);
+                if (program.equals("composite")) {
+                    assertTrue(patched.contains("texelFetch(depthtex1, screenTexelCoord, 0).r"));
+                    assertTrue(patched.contains("sableseasPath.y;"));
+                    assertTrue(patched.contains("getVolumetricLight(sableseasPath.x"));
+                }
+            }
+        }
+    }
+
+    static String expand(ZipFile zip, String name) throws IOException {
+        var entry = zip.getEntry(name);
+        if (entry == null) throw new IOException("Missing shader include " + name);
+        String source;
+        try (var stream = zip.getInputStream(entry)) { source = new String(stream.readAllBytes(), StandardCharsets.UTF_8).replace("\r", ""); }
+        var matcher = Pattern.compile("(?m)^\\s*#include\\s+\"([^\"]+)\"[^\\n]*$").matcher(source);
+        StringBuilder expanded = new StringBuilder();
+        while (matcher.find()) {
+            String include = matcher.group(1);
+            String target = include.startsWith("/") ? "shaders" + include
+                    : Path.of(name).getParent().resolve(include).normalize().toString().replace('\\', '/');
+            matcher.appendReplacement(expanded, java.util.regex.Matcher.quoteReplacement(expand(zip, target)));
+        }
+        matcher.appendTail(expanded);
+        return expanded.toString();
+    }
+}

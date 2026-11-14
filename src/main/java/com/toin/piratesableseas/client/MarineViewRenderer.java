@@ -60,6 +60,7 @@ public final class MarineViewRenderer {
                 && stage != RenderLevelStageEvent.Stage.AFTER_LEVEL) return;
         Minecraft mc = Minecraft.getInstance();
         if (sampledLevel != null && sampledLevel != mc.level) release();
+        if (SdvMarineView.isActive()) { captured = false; return; }
         if (mc.level == null || shader == null || mc.level.dimension() != Level.OVERWORLD) return;
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         var camera = event.getCamera().getPosition();
@@ -168,6 +169,17 @@ public final class MarineViewRenderer {
         uploadedMap = map;
     }
 
+    static void prepareNativeTextures(HullInteriorMap map, ClientLevel level, double x, double z) {
+        if (sampledLevel != null && sampledLevel != level) release();
+        uploadBoxes(map);
+        sampleWaves(level, x, z);
+    }
+
+    public static int nativeBoxesTexture() { return boxes == null ? 0 : boxes.getId(); }
+    public static int nativeWavesTexture() { return waves == null ? 0 : waves.getId(); }
+    static int nativeGridX() { return gridX; }
+    static int nativeGridZ() { return gridZ; }
+
     private static int putCorner(NativeImage image, int index, double x, double y, double z, double sx, double sy, double sz) {
         int a = MarineViewMath.encode(x, sx), b = MarineViewMath.encode(y, sy), c = MarineViewMath.encode(z, sz);
         image.setPixelRGBA(index % 256, index / 256, MarineViewMath.pack(a, b, c, true));
@@ -218,5 +230,6 @@ public final class MarineViewRenderer {
         uploadedMap = null;
         sampledLevel = null;
         captured = false;
+        SdvMarineView.PARAMETERS.zero();
     }
 }

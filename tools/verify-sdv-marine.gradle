@@ -1,0 +1,21 @@
+// ./gradlew -I tools/verify-sdv-marine.gradle sdvMarineCheck --no-daemon
+gradle.projectsEvaluated {
+    def natives = rootProject.configurations.create('sdvMarineNatives')
+    ['lwjgl', 'lwjgl-glfw', 'lwjgl-opengl'].each {
+        rootProject.dependencies.add(natives.name, "org.lwjgl:${it}:3.3.3:natives-windows")
+    }
+    rootProject.tasks.register('sdvMarineCheck', JavaExec) {
+        dependsOn rootProject.tasks.named('testClasses')
+        classpath = rootProject.sourceSets.test.runtimeClasspath + natives + rootProject.files(
+                'run/mods/iris-neoforge-1.8.14-beta.1+mc1.21.1.jar',
+                rootProject.zipTree('run/mods/iris-neoforge-1.8.14-beta.1+mc1.21.1.jar').matching {
+                    include 'META-INF/jarjar/jcpp-*.jar'
+                })
+        mainClass = 'com.toin.piratesableseas.client.SdvMarineGlCheck'
+        // Avoid unrelated invalid PATH entries (e.g. a literal <graalvm> placeholder).
+        systemProperty 'java.library.path', ''
+        javaLauncher = rootProject.javaToolchains.launcherFor {
+            languageVersion = JavaLanguageVersion.of(21)
+        }
+    }
+}

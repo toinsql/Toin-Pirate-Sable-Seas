@@ -1,0 +1,147 @@
+package com.toin.piratesableseas.client;
+
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Properties;
+import java.util.zip.ZipFile;
+import org.lwjgl.BufferUtils;
+import org.lwjgl.opengl.GL;
+import static org.lwjgl.glfw.GLFW.*;
+import static org.lwjgl.opengl.GL33C.*;
+
+/** Standalone hidden-driver check, not a Minecraft or in-game visual test. */
+public final class SdvMarineGlCheck {
+    private static int shader(int type, String source) {
+        int id = glCreateShader(type);
+        glShaderSource(id, source);
+        glCompileShader(id);
+        if (glGetShaderi(id, GL_COMPILE_STATUS) == 0) throw new AssertionError(glGetShaderInfoLog(id));
+        return id;
+    }
+
+    private static int program(String vertex, String fragment) {
+        int v = shader(GL_VERTEX_SHADER, vertex), f = shader(GL_FRAGMENT_SHADER, fragment), p = glCreateProgram();
+        glAttachShader(p, v); glAttachShader(p, f); glLinkProgram(p);
+        if (glGetProgrami(p, GL_LINK_STATUS) == 0) throw new AssertionError(glGetProgramInfoLog(p));
+        glDeleteShader(v); glDeleteShader(f);
+        return p;
+    }
+
+    private static String preprocess(String source) throws Exception {
+        Class<?> pair = Class.forName("net.irisshaders.iris.helpers.StringPair");
+        List<Object> macros = new ArrayList<>();
+        for (String[] macro : new String[][]{{"MC_VERSION", "12101"}, {"MC_GL_VERSION", "460"},
+                {"MC_OS_WINDOWS", "1"}, {"MC_RENDER_QUALITY", "1.0"}, {"MC_SHADOW_QUALITY", "1.0"}}) {
+            macros.add(pair.getConstructor(String.class, String.class).newInstance(macro[0], macro[1]));
+        }
+        return (String) Class.forName("net.irisshaders.iris.shaderpack.preprocessor.JcppProcessor")
+                .getMethod("glslPreprocessSource", String.class, Iterable.class).invoke(null, source + "\n", macros);
+    }
+
+    private static String settings(String source, Properties options, boolean low) {
+        for (String key : options.stringPropertyNames()) {
+            source = source.replaceAll("(?m)^(\\s*#define\\s+" + java.util.regex.Pattern.quote(key) + "\\s+)\\S+",
+                    "$1" + options.getProperty(key));
+        }
+        if (low) source = source.replaceAll("(?m)^[ \\t]*#define (VOLUMETRIC_LIGHTING|SHADOW_MAPPING)(?:[ \\t]+//[^\\n]*)?[ \\t]*$", "");
+        return source;
+    }
+
+    public static void main(String[] args) throws Exception {
+        if (!glfwInit()) throw new AssertionError("GLFW unavailable");
+        glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
+        glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3); glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
+        glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_COMPAT_PROFILE);
+        long window = glfwCreateWindow(16, 16, "SDV marine shader verification", 0, 0);
+        if (window == 0) throw new AssertionError("OpenGL compatibility context unavailable");
+        try {
+            glfwMakeContextCurrent(window); GL.createCapabilities();
+            Path output = Path.of("build/qa/sdv-marine"); Files.createDirectories(output);
+            Properties options = new Properties();
+            try (var stream = Files.newInputStream(Path.of("run/shaderpacks/superDuperVanilla (1).zip.txt"))) { options.load(stream); }
+            try (ZipFile zip = new ZipFile("run/shaderpacks/superDuperVanilla (1).zip")) {
+                for (boolean low : new boolean[]{false, true}) for (String name : new String[]{"deferred1", "composite"}) {
+                    String fragment = SdvMarineShaderTest.expand(zip, "shaders/world0/" + name + ".fsh");
+                    String adapted = SdvMarineShader.patch("/world0/" + name + ".fsh", fragment);
+                    if (fragment.equals(adapted)) throw new AssertionError("Adapter did not match " + name);
+                    String fs = preprocess(settings(adapted, options, low));
+                    String vs = preprocess(settings(SdvMarineShaderTest.expand(zip, "shaders/world0/" + name + ".vsh"), options, low));
+                    Files.writeString(output.resolve(name + (low ? "-low" : "") + ".fsh"), fs);
+                    if (low && fs.contains("volumeData += getShdCol")) throw new AssertionError("Low variant still has shadow integration");
+                    int p = program(vs, fs); glDeleteProgram(p);
+                    System.out.println("PASS actual SDV " + name + (low ? " without shadow/volumetric mapping" : " with saved settings"));
+                }
+            }
+            maskChecks();
+            System.out.println("PASS driver " + glGetString(GL_RENDERER));
+        } finally { glfwDestroyWindow(window); glfwTerminate(); }
+    }
+
+    private static int texture(int unit, int width, int height, ByteBuffer data) {
+        glActiveTexture(GL_TEXTURE0 + unit);
+        int id = glGenTextures(); glBindTexture(GL_TEXTURE_2D, id);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
+        return id;
+    }
+
+    private static void maskChecks() throws Exception {
+        String helper;
+        try (var stream = SdvMarineGlCheck.class.getResourceAsStream("/assets/sableseas/shaders/compat/sdv_marine.glsl")) {
+            helper = new String(stream.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        }
+        int p = program("#version 330 core\nvoid main(){ vec2 v=vec2((gl_VertexID<<1)&2, gl_VertexID&2); gl_Position=vec4(v*2-1,0,1); }",
+                "#version 330 core\n" + helper + "\nuniform vec3 endpoint; out vec4 result; void main(){ vec2 path=sableseasWaterRay(endpoint); result=vec4(path.x>0.001 ? 1:0, path, 1); }");
+        int vao = glGenVertexArrays(); glBindVertexArray(vao);
+        int fbo = glGenFramebuffers(); glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+        int target = glGenTextures(); glBindTexture(GL_TEXTURE_2D, target);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA32F, 1, 1, 0, GL_RGBA, GL_FLOAT, (ByteBuffer) null);
+        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, target, 0);
+        if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) throw new AssertionError("FBO incomplete");
+        ByteBuffer boxes = BufferUtils.createByteBuffer(256 * 4).order(ByteOrder.nativeOrder());
+        boxes.putInt(0xff000000).putInt(0xff000000).putInt(0xffffffff).putInt(0xffffffff).position(0);
+        int b = texture(0, 256, 1, boxes);
+        ByteBuffer waves = BufferUtils.createByteBuffer(33 * 66 * 4).order(ByteOrder.nativeOrder());
+        int height = MarineViewMath.encode(64, 128);
+        for (int i = 0; i < 33 * 66; i++) waves.putInt(0xffff0000 | (height & 255) << 8 | height >> 8);
+        waves.flip(); int w = texture(1, 33, 66, waves);
+        glUseProgram(p); glViewport(0, 0, 1, 1);
+        glUniform1i(glGetUniformLocation(p, "sableseasHullBoxes"), 0);
+        glUniform1i(glGetUniformLocation(p, "sableseasWaveField"), 1);
+        glUniform1i(glGetUniformLocation(p, "sableseasBoxCount"), 1);
+        glUniform3f(glGetUniformLocation(p, "sableseasHullSize"), 4, 4, 4);
+        glUniform3f(glGetUniformLocation(p, "sableseasHullCamera"), 2, 2, 2);
+        glUniform2f(glGetUniformLocation(p, "sableseasGridOrigin"), -64, -64);
+        glUniformMatrix4fv(glGetUniformLocation(p, "sableseasToHull"), false,
+                new org.joml.Matrix4f().get(BufferUtils.createFloatBuffer(16)));
+        glUniform4f(glGetUniformLocation(p, "sableseasMarine"), 1, 63, 0, 61);
+        ray(p, 0, 0, -20, true, "exterior submerged ray");
+        ray(p, 0, 0, -1, false, "dry wall/hand ray");
+        ray(p, 0, 20, 0, false, "above-water window ray");
+        glUniform4f(glGetUniformLocation(p, "sableseasMarine"), 0, 63, 0, 61);
+        ray(p, 0, 0, -20, false, "disabled path");
+        glUniform4f(glGetUniformLocation(p, "sableseasMarine"), 1, 63, 0, 61);
+        waves.clear();
+        for (int i = 0; i < 33 * 66; i++) waves.putInt(0xff000000 | (height & 255) << 8 | height >> 8);
+        waves.flip(); glActiveTexture(GL_TEXTURE1); glBindTexture(GL_TEXTURE_2D, w);
+        glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, 33, 66, GL_RGBA, GL_UNSIGNED_BYTE, waves);
+        ray(p, 0, 0, -20, false, "non-ocean column");
+        if (glGetError() != GL_NO_ERROR) throw new AssertionError("OpenGL error");
+        glDeleteTextures(b); glDeleteTextures(w); glDeleteTextures(target);
+        glDeleteFramebuffers(fbo); glDeleteVertexArrays(vao); glDeleteProgram(p);
+    }
+
+    private static void ray(int program, float x, float y, float z, boolean wet, String name) {
+        glUniform3f(glGetUniformLocation(program, "endpoint"), x, y, z);
+        glDrawArrays(GL_TRIANGLES, 0, 3);
+        var pixel = BufferUtils.createFloatBuffer(4);
+        glReadPixels(0, 0, 1, 1, GL_RGBA, GL_FLOAT, pixel);
+        if ((pixel.get(0) > 0.5f) != wet || !Float.isFinite(pixel.get(1))) throw new AssertionError(name + "=" + pixel.get(0));
+        System.out.println("PASS mask " + name);
+    }
+}
