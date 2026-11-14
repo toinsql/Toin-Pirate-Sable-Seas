@@ -22,6 +22,18 @@ A dynamic per-draw Iris uniform marks foam and ocean batches and is restored in 
 
 ## Verification
 
+### Native material buffers and moving-block compilation
+
+A runtime probe on the copied `M7FoamLiveQA` world reproduced the white ocean and identified a second cause: SDV blended scene colour but disabled blending on its three auxiliary normal/albedo/material outputs. Their `vec3` outputs implicitly supplied alpha one. Even faint foam therefore replaced water's material data before the composite pass.
+
+The adapter now supplies coverage alpha on all three outputs. A narrow Iris shader-bind hook enables indexed alpha blending for those buffers only during the adapted foam batch, after the pack's own blend overrides. Shader clear and the renderer's `finally` restore the captured states. This adds no vertex-loop allocations and does not alter the shader-pack ZIP.
+
+The first version missed two constant `vec3` assignments in the block shader's End-portal branch, producing the reported `moving_block.fsh` compiler error. Both assignments now supply explicit alpha one with `vec4`, preserving ordinary portal behavior. The actual block shader and the source regression assertions cover that branch.
+
+Java 21 `compileJava test -I tools/verify-sdv-marine.gradle sdvMarineCheck --no-daemon` passed with 265 JUnit tests and ten real SDV shader pairs. The new four-target GPU regression reproduces the native overwrite and verifies that 5% foam over material value 0.1 yields 0.145 instead of 1; empty coverage preserves water and blend enable states are restored. An initial corrected in-game launch loaded the pack without GLSL errors but subsequently crashed in native `glfw.dll` before a comparison capture.
+
+A second automated launch successfully loaded SDV in `M7FoamLiveQA`, captured the engine framebuffer after 160 client ticks and shut down cleanly (`BUILD SUCCESSFUL`). `run/screenshots/M7FoamFixedQA.png` still shows the white-ocean appearance compared with `build/qa/foam-live/before.png`. **The reported moving-block compilation failure is fixed; the white-foam visual regression is not resolved.** The isolated MRT test is not proof of correct final pack compositing. The original world was not used for these launches, and the temporary capture hook was removed.
+
 ### White-ocean regression correction
 
 The user reported a white blanket after the opacity/cut follow-up. Its expanded texture curve and boosted vertex mask spread coverage too far, and the adapter only covered `gbuffers_entities`. Iris can choose `gbuffers_block` during the block-entity rendering phase; that program does not consume vertex alpha at all. The source adapter now covers both vertex/fragment pairs, gated to the foam batch. Normal entities and block entities retain their original material behavior.

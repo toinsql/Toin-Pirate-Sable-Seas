@@ -80,8 +80,56 @@ public final class SdvMarineGlCheck {
             maskChecks();
             foamChecks();
             foamFadeCheck();
+            materialBlendCheck();
             System.out.println("PASS driver " + glGetString(GL_RENDERER));
         } finally { glfwDestroyWindow(window); glfwTerminate(); }
+    }
+
+    private static void materialBlendCheck() {
+        int p = program("#version 330 core\nvoid main(){ vec2 v=vec2((gl_VertexID<<1)&2,gl_VertexID&2); gl_Position=vec4(v*2-1,0,1); }",
+                "#version 330 core\nlayout(location=0) out vec4 a; layout(location=1) out vec4 b;"
+                        + "layout(location=2) out vec4 c; layout(location=3) out vec4 d; uniform float opacity;"
+                        + "void main(){a=b=c=d=vec4(vec3(1),opacity);}");
+        int fbo = glGenFramebuffers(), vao = glGenVertexArrays();
+        int[] textures = new int[4];
+        glBindFramebuffer(GL_FRAMEBUFFER, fbo); glBindVertexArray(vao); glViewport(0, 0, 1, 1);
+        for (int i = 0; i < 4; i++) {
+            textures[i] = glGenTextures(); glBindTexture(GL_TEXTURE_2D, textures[i]);
+            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA32F, 1, 1, 0, GL_RGBA, GL_FLOAT, (ByteBuffer) null);
+            glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0 + i, GL_TEXTURE_2D, textures[i], 0);
+        }
+        glDrawBuffers(new int[]{GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1, GL_COLOR_ATTACHMENT2, GL_COLOR_ATTACHMENT3});
+        if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) throw new AssertionError("MRT framebuffer incomplete");
+        OceanShaderPass.materialPatched("/world0/gbuffers_entities.fsh");
+        OceanShaderPass.materialPatched("/world0/gbuffers_block.fsh");
+        glUseProgram(p);
+        try {
+            for (int pass : new int[]{0, 1}) for (float alpha : new float[]{0, 0.05f, 1}) {
+                for (int i = 0; i < 4; i++) {
+                    glClearBufferfv(GL_COLOR, i, new float[]{0.1f, 0.1f, 0.1f, 1});
+                    glDisablei(GL_BLEND, i);
+                }
+                OceanShaderPass.set(pass);
+                ShaderFoamBlend.begin();
+                glUniform1f(glGetUniformLocation(p, "opacity"), alpha);
+                glDrawArrays(GL_TRIANGLES, 0, 3);
+                ShaderFoamBlend.end();
+                for (int i = 1; i < 4; i++) {
+                    if (glIsEnabledi(GL_BLEND, i)) throw new AssertionError("MRT blend state leaked");
+                    glReadBuffer(GL_COLOR_ATTACHMENT0 + i);
+                    var pixel = BufferUtils.createFloatBuffer(4); glReadPixels(0, 0, 1, 1, GL_RGBA, GL_FLOAT, pixel);
+                    float expected = pass == 1 ? 0.1f * (1 - alpha) + alpha : 1;
+                    if (Math.abs(pixel.get(0) - expected) > 0.001) throw new AssertionError("Opaque foam material buffer " + i + ": " + pixel.get(0));
+                }
+            }
+            if (glGetError() != GL_NO_ERROR) throw new AssertionError("MRT blend GL error");
+            System.out.println("PASS MRT regression: native overwrites=1, corrected thin foam=0.145, empty foam preserves water; states restored");
+        } finally {
+            ShaderFoamBlend.end(); OceanShaderPass.set(0); OceanShaderPass.resetMaterials();
+            glUseProgram(0); glBindFramebuffer(GL_FRAMEBUFFER, 0);
+            for (int texture : textures) glDeleteTextures(texture);
+            glDeleteFramebuffers(fbo); glDeleteVertexArrays(vao); glDeleteProgram(p);
+        }
     }
 
     private static void foamFadeCheck() throws Exception {

@@ -34,6 +34,8 @@ The first player test confirmed dry movement and camera behavior. It reproduced 
 
 ## Known design limitations
 
+- The auxiliary MRT blending follow-up fixed an isolated material-buffer overwrite, but its final in-game capture still shows the white-ocean regression. The reported moving_block.fsh compile failure was caused by two End-portal vec3 constants left behind after changing output declarations to vec4; both are corrected. The real SDV pack loaded in the copied M7FoamLiveQA world and an automated framebuffer capture completed successfully. Java tests (265), ten actual SDV pairs and the four-target GPU blend regression passed. The foam appearance is still unresolved; see the native-buffer section in M7_shader_foam.md. Temporary capture code was removed.
+
 - The opacity follow-up caused a white-ocean regression in the user's runtime check. The correction now handles SDV's block-entity program too and subtracts uncovered simulated mask before opacity gain. Java tests (265), ten real program variants and both native-path GPU fixtures passed. No in-game run was performed for this correction; compare the pictured angle and calm water with shaders on/off. See the white-ocean correction in `M7_shader_foam.md`.
 
 - The user rejected the first shader-foam appearance (transparent lace/grid cuts). The follow-up adds opaque dense cores, smooth per-vertex SDV foam alpha/light, skips the pack's extra water animation only on the mod mesh, and draws water before overlays in fixed buffers. Java tests (264), eight adapted program pairs and a GPU smooth-alpha fixture passed; no in-game visual check was performed for this correction. Retest the pictured sunset/coastal angle and hull edge. See `M7_shader_foam.md` for the specific causes and scope.

@@ -107,6 +107,10 @@ public final class SdvMarineShader {
         return source.replace("out vec3 normalDataOut;", "out vec4 normalDataOut;")
                 .replace("out vec3 albedoDataOut;", "out vec4 albedoDataOut;")
                 .replace("out vec3 materialDataOut;", "out vec4 materialDataOut;")
+                // The end-portal branch is also compiled for moving blocks. Its
+                // constant outputs must retain the implicit alpha-one behavior.
+                .replace("normalDataOut = vec3(0);", "normalDataOut = vec4(0, 0, 0, 1);")
+                .replace("materialDataOut = vec3(0, 0, 0.5);", "materialDataOut = vec4(0, 0, 0.5, 1);")
                 .replace(normal, "normalDataOut = vec4(material.normal, " + alpha + ");")
                 .replace(albedo, "albedoDataOut = vec4(material.albedo.rgb, " + alpha + ");")
                 .replace(material, "materialDataOut = vec4(material.metallic, material.smoothness, 0.5, " + alpha + ");");

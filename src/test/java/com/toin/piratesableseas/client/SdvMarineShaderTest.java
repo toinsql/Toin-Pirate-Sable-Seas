@@ -80,6 +80,10 @@ class SdvMarineShaderTest {
             assertTrue(blockPatched.contains("out float sableseasFoamAlpha;"));
             assertTrue(blockPatched.contains("if (sableseasSurfacePass == 1)"));
             assertTrue(blockPatched.contains("material.albedo.a - (1.0 - sableseasFoamAlpha)"));
+            assertTrue(blockPatched.contains("normalDataOut = vec4(0, 0, 0, 1);"));
+            assertTrue(blockPatched.contains("materialDataOut = vec4(0, 0, 0.5, 1);"));
+            assertFalse(blockPatched.contains("normalDataOut = vec3("));
+            assertFalse(blockPatched.contains("materialDataOut = vec3("));
         }
     }
 
