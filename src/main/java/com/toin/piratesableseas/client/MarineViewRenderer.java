@@ -67,6 +67,12 @@ public final class MarineViewRenderer {
             captured = false;
             return;
         }
+        float viewDepth = GerstnerOcean.getVisualSurfaceHeight(mc.level, camera.x, camera.z,
+                mc.level.getGameTime(), partial) - (float) camera.y;
+        if (viewDepth <= 0) {
+            captured = false;
+            return;
+        }
         var view = HullInteriorQuery.renderHulls(mc.level, partial).waterView(camera.x, camera.y, camera.z);
         if (view == null) {
             captured = false;
@@ -79,7 +85,7 @@ public final class MarineViewRenderer {
             captured = false;
         }
         if (stage == RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES) {
-            // Preserve opaque depth before glass, water and foam write their nearer depths.
+            // Start with opaque depth. The ocean pass refreshes this before glass is drawn.
             scene.copyDepthFrom(main);
             main.bindWrite(true);
             captured = true;
@@ -115,6 +121,7 @@ public final class MarineViewRenderer {
         shader.getUniform("GridOrigin").set(gridX - (float) camera.x, gridZ - (float) camera.z);
         shader.getUniform("SeaLevel").set((float) GerstnerOcean.getSeaLevel());
         shader.getUniform("PartialTick").set(partial);
+        shader.getUniform("ViewDepth").set(viewDepth);
         shader.getUniform("WaterColor").set(
                 (((fog >> 16) & 255) * 0.8f + ((tint >> 16) & 255) * 0.2f) / 255f * daylight,
                 (((fog >> 8) & 255) * 0.8f + ((tint >> 8) & 255) * 0.2f) / 255f * daylight,
@@ -136,6 +143,14 @@ public final class MarineViewRenderer {
             RenderSystem.enableDepthTest();
             RenderSystem.enableCull();
         }
+    }
+
+    /** Include the visible wave surface as the ray endpoint, while excluding front window depth. */
+    public static void captureOceanDepth() {
+        if (!captured || scene == null) return;
+        RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
+        scene.copyDepthFrom(main);
+        main.bindWrite(true);
     }
 
     private static void uploadBoxes(HullInteriorMap map) {
@@ -185,6 +200,8 @@ public final class MarineViewRenderer {
             }
         }
         waves.upload();
+        // NativeImage.upload resets texture filtering; restore interpolation after every upload.
+        waves.setFilter(true, false);
         gridX = originX;
         gridZ = originZ;
         sampledLevel = level;

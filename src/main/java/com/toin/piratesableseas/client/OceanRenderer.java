@@ -203,7 +203,8 @@ public class OceanRenderer {
     }
 
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) {
+        // Draw before glass writes its depth, so the water remains visible behind windows.
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES) {
             return;
         }
 
@@ -1157,6 +1158,7 @@ public class OceanRenderer {
         if (whitecapsConsumer != null) {
             bufferSource.endBatch(OceanFoamRenderType.getWhitecaps());
         }
+        MarineViewRenderer.captureOceanDepth();
     }
 
     private static void renderRing0Quad(

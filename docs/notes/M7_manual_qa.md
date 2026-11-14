@@ -34,6 +34,8 @@ The first player test confirmed dry movement and camera behavior. It reproduced 
 
 ## Known design limitations
 
+- Marine-view follow-up restores linear wave-field filtering after each upload, since NativeImage upload changes filtering. Ocean geometry now renders after opaque block entities and before translucent glass. Its completed surface depth refreshes the marine ray endpoint before glass writes its nearer depth. Marine view skips cameras above the sampled wave height and rays that first leave the hull into air, preserving the above-water surface through a window. The standalone OpenGL check additionally verifies the above-water bypass; runtime glass/Fabulous/Iris combinations still need visual validation.
+
 - Marine view uses opaque scene depth to apply RGB absorption and biome-coloured scattering only to submerged ray segments outside the camera hull. Opaque depth is captured before translucent glass and waves. A cached 33x33 wave field interpolates adjacent tick heights, and a 32-step ray integration covers up to 96 metres, with sampled ocean columns within 64 metres horizontally. It is an optical approximation. Runtime visual tuning, Fabulous and Iris shader-pack combinations remain unverified.
 - Marine view validation ran without launching Minecraft. The standalone hidden OpenGL check compiled and linked the actual shader and verified marine absorption, unchanged air, unchanged dry hull walls and unchanged non-water columns. Java tests verify the 16-bit coordinate packing. The full Java suite passed.
 

@@ -40,8 +40,9 @@ public class SableSeasClient {
         modEventBus.addListener(MarineViewRenderer::registerShader);
         modEventBus.addListener(SableSeasClient::registerAnchorRenderer);
         modEventBus.addListener(SableSeasClient::registerAnchorModel);
-        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, OceanRenderer::onRenderLevelStage);
-        NeoForge.EVENT_BUS.addListener(MarineViewRenderer::render);
+        // Capture opaque depth before the ocean pass, then composite marine view after the world.
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, MarineViewRenderer::render);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGH, OceanRenderer::onRenderLevelStage);
         NeoForge.EVENT_BUS.addListener(SableSeasClient::onComputeFogColor);
         NeoForge.EVENT_BUS.addListener(SableSeasClient::onAnchorImpactCamera);
         NeoForge.EVENT_BUS.addListener(SableSeasClient::onRenderFog);

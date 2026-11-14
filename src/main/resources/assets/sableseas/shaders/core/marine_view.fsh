@@ -11,6 +11,7 @@ uniform vec3 CameraPosition;
 uniform vec2 GridOrigin;
 uniform float SeaLevel;
 uniform float PartialTick;
+uniform float ViewDepth;
 uniform vec3 WaterColor;
 uniform int BoxCount;
 in vec2 screenUv;
@@ -36,6 +37,7 @@ vec2 wave(vec2 relativeXZ) {
 
 void main() {
     vec4 scene = texture(SceneColor, screenUv);
+    if (ViewDepth <= 0.0) { fragColor = scene; return; }
     float depth = texture(SceneDepth, screenUv).r;
     vec4 projected = InverseView * vec4(screenUv * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0);
     vec3 endpoint = projected.xyz / projected.w;
@@ -73,12 +75,20 @@ void main() {
     }
     if (dry == 0xffffffffu) { fragColor = scene; return; }
     float waterLength = 0.0, depthSum = 0.0;
+    bool leftHull = false;
     for (int i = 0; i < 32; i++) {
         if ((dry & (1u << uint(i))) != 0u) continue;
         vec3 relative = direction * ((float(i) + 0.5) * stepLength);
         vec2 surface = wave(relative.xz);
         float submersion = surface.x - (CameraPosition.y + relative.y);
-        float amount = smoothstep(-0.08, 0.08, submersion) * surface.y;
+        // Seeing air immediately outside the hull is an above-water view, including
+        // the top of the ocean behind glass. Keep its rendered reflections and foam.
+        if (!leftHull) {
+            if (submersion <= 0.0 || surface.y <= 0.0) { fragColor = scene; return; }
+            leftHull = true;
+        }
+        float transition = max(0.16, abs(direction.y) * stepLength);
+        float amount = clamp(0.5 + submersion / transition, 0.0, 1.0) * surface.y;
         waterLength += amount * stepLength;
         depthSum += max(0.0, submersion) * amount * stepLength;
     }
@@ -87,5 +97,6 @@ void main() {
     vec3 transmission = exp(-vec3(0.135, 0.065, 0.035) * waterLength);
     float averageDepth = depthSum / max(waterLength, 0.001);
     vec3 scattered = WaterColor * (0.25 + 0.75 * exp(-averageDepth * 0.025));
-    fragColor = vec4(scene.rgb * transmission + scattered * (1.0 - transmission), scene.a);
+    vec3 marine = scene.rgb * transmission + scattered * (1.0 - transmission);
+    fragColor = vec4(mix(scene.rgb, marine, smoothstep(0.0, 0.25, ViewDepth)), scene.a);
 }
