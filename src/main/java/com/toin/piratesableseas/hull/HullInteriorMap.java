@@ -24,6 +24,7 @@ public final class HullInteriorMap {
 
     private final int minX, minY, minZ, maxX, maxY, maxZ, sizeX, sizeZ;
     private final BitSet interior;
+    private final BitSet waterExcluded;
     private final List<Box> renderBoxes;
     public final long version;
 
@@ -39,6 +40,13 @@ public final class HullInteriorMap {
         this.sizeZ = sizeZ;
         this.interior = interior;
         this.renderBoxes = renderBoxes;
+        this.waterExcluded = new BitSet();
+        for (Box box : renderBoxes) {
+            for (int y = (int) box.minY; y < box.maxY; y++) for (int z = (int) box.minZ; z < box.maxZ; z++) {
+                int start = ((y - minY) * sizeZ + z - minZ) * sizeX;
+                waterExcluded.set(start + (int) box.minX - minX, start + (int) box.maxX - minX);
+            }
+        }
         this.version = version;
     }
 
@@ -218,6 +226,12 @@ public final class HullInteriorMap {
     public boolean isInterior(int x, int y, int z) {
         if (x < minX || x > maxX || y < minY || y > maxY || z < minZ || z > maxZ) return false;
         return interior.get(((y - minY) * sizeZ + (z - minZ)) * sizeX + (x - minX));
+    }
+
+    /** Includes the solid border cells used by the rendered water mask. */
+    public boolean excludesWater(int x, int y, int z) {
+        if (x < minX || x > maxX || y < minY || y > maxY || z < minZ || z > maxZ) return false;
+        return waterExcluded.get(((y - minY) * sizeZ + z - minZ) * sizeX + x - minX);
     }
 
     public int interiorCount() { return interior.cardinality(); }

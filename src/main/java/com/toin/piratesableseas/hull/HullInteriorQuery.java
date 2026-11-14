@@ -263,7 +263,7 @@ public final class HullInteriorQuery {
             if (dx * dx + dy * dy + dz * dz > c.radiusSquared) continue;
             HullTransformMath.worldToLocal(point.x, point.y, point.z, c.ox, c.oy, c.oz,
                     c.qx, c.qy, c.qz, c.qw, local);
-            if (c.map.isInterior(Mth.floor(local[0] / c.sx), Mth.floor(local[1] / c.sy), Mth.floor(local[2] / c.sz))) return true;
+            if (c.map.excludesWater(Mth.floor(local[0] / c.sx), Mth.floor(local[1] / c.sy), Mth.floor(local[2] / c.sz))) return true;
         }
         return false;
     }

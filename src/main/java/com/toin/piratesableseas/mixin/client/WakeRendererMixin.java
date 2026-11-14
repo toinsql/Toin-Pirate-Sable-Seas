@@ -186,6 +186,7 @@ public abstract class WakeRendererMixin {
                         HullSurfaceMask mask = SABLESEAS$HULL_MASK;
                         mask.sample(hulls, x0, x1, z0, z1,
                                 y00 - wakeOffset, y01 - wakeOffset, y11 - wakeOffset, y10 - wakeOffset);
+                        mask.includeRaisedSurface(wakeOffset);
                         if (mask.isEmpty()) continue;
                         if (!mask.isFull()) {
                             HullQuadClip clip = mask.clip();

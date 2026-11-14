@@ -61,6 +61,20 @@ class HullQuadClipTest {
         assertEquals(1, visibleArea(clip), 1e-6);
     }
 
+    @Test void raisedOverlayAlsoClipsItsShiftedBoundaryOnATiltedHull() {
+        HullQuadClip clip = new HullQuadClip();
+        clip.reset();
+        var box = new HullInteriorMap.Box(-1, -1, -1, 0.5, 1, 2);
+        clip.subtract(FLAT, box);
+        double[][] raisedInHullSpace = {{-0.2, 0.2, 0}, {-0.2, 0.2, 1},
+                {0.8, 0.2, 1}, {0.8, 0.2, 0}};
+        clip.subtract(raisedInHullSpace, box);
+        assertEquals(0.3, visibleArea(clip), 1e-6);
+        for (int p = 0; p < clip.polygonCount(); p++) {
+            for (int v = 0; v < clip.vertexCount(p); v++) assertTrue(clip.u(p, v) >= 0.7 - 1e-6);
+        }
+    }
+
     private static double visibleArea(HullQuadClip clip) {
         double area = 0;
         for (int i = 0; i < clip.polygonCount(); i++) {

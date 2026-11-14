@@ -1189,10 +1189,10 @@ public class OceanRenderer {
                     vertY0[idx11], vertY0[idx10]);
             if (HULL_MASK.isEmpty()) return;
             if (!HULL_MASK.isFull()) {
-                consumer = CLIPPED_WATER.bind(consumer, HULL_MASK, isCameraUnderwater);
-                if (foamConsumer != null) foamConsumer = CLIPPED_FOAM.bind(foamConsumer, HULL_MASK, false);
-                if (whitecapsConsumer != null) whitecapsConsumer = CLIPPED_WHITECAPS.bind(whitecapsConsumer, HULL_MASK, false);
+                consumer = CLIPPED_WATER.bind(consumer, HULL_MASK, isCameraUnderwater, camY);
             }
+            if (foamConsumer != null) foamConsumer = CLIPPED_FOAM.bind(foamConsumer, HULL_MASK, false, camY);
+            if (whitecapsConsumer != null) whitecapsConsumer = CLIPPED_WHITECAPS.bind(whitecapsConsumer, HULL_MASK, false, camY);
         }
 
         float wc00 = whitecapVal0[idx00];
@@ -1354,10 +1354,10 @@ public class OceanRenderer {
                     vertY1[idx11], vertY1[idx10]);
             if (HULL_MASK.isEmpty()) return;
             if (!HULL_MASK.isFull()) {
-                consumer = CLIPPED_WATER.bind(consumer, HULL_MASK, isCameraUnderwater);
-                if (foamConsumer != null) foamConsumer = CLIPPED_FOAM.bind(foamConsumer, HULL_MASK, false);
-                if (whitecapsConsumer != null) whitecapsConsumer = CLIPPED_WHITECAPS.bind(whitecapsConsumer, HULL_MASK, false);
+                consumer = CLIPPED_WATER.bind(consumer, HULL_MASK, isCameraUnderwater, camY);
             }
+            if (foamConsumer != null) foamConsumer = CLIPPED_FOAM.bind(foamConsumer, HULL_MASK, false, camY);
+            if (whitecapsConsumer != null) whitecapsConsumer = CLIPPED_WHITECAPS.bind(whitecapsConsumer, HULL_MASK, false, camY);
         }
 
         float wc00 = whitecapVal1[idx00];

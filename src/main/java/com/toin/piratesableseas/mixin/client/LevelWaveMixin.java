@@ -1,6 +1,7 @@
 package com.toin.piratesableseas.mixin.client;
 
 import com.toin.piratesableseas.ocean.GerstnerOcean;
+import com.toin.piratesableseas.hull.HullInteriorQuery;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.Level;
@@ -41,6 +42,14 @@ public abstract class LevelWaveMixin {
         int chunkX = pos.getX() >> 4;
         int chunkZ = pos.getZ() >> 4;
         if (!self.hasChunk(chunkX, chunkZ)) {
+            return;
+        }
+
+        // Match the visual hull mask before synthesizing any wave fluid; preserve lava.
+        if (HullInteriorQuery.isDryInteriorClientSnapshot(self, pos.getX() + 0.5,
+                pos.getY() + 0.5, pos.getZ() + 0.5)) {
+            FluidState existing = self.getChunk(chunkX, chunkZ).getFluidState(pos);
+            if (existing.is(FluidTags.WATER) || existing.isEmpty()) cir.setReturnValue(Fluids.EMPTY.defaultFluidState());
             return;
         }
 

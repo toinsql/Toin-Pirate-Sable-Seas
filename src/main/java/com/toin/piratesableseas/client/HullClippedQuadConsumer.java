@@ -14,15 +14,17 @@ final class HullClippedQuadConsumer implements VertexConsumer {
     private int next;
     private int corner;
     private boolean underside;
+    private double camY;
 
     HullClippedQuadConsumer(boolean water) {
         this.water = water;
     }
 
-    VertexConsumer bind(VertexConsumer consumer, HullSurfaceMask mask, boolean underside) {
+    VertexConsumer bind(VertexConsumer consumer, HullSurfaceMask mask, boolean underside, double camY) {
         this.target = consumer;
         this.mask = mask;
         this.underside = underside;
+        this.camY = camY;
         this.next = 0;
         return this;
     }
@@ -81,7 +83,16 @@ final class HullClippedQuadConsumer implements VertexConsumer {
     }
 
     private void emit() {
+        if (!water) mask.includeRaisedSurface(corners[0][1] + camY - mask.surfaceY());
         HullQuadClip clip = mask.clip();
+        if (clip.isFull()) {
+            emitVertex(0, 0);
+            emitVertex(underside ? 1 : 0, underside ? 0 : 1);
+            emitVertex(1, 1);
+            emitVertex(underside ? 0 : 1, underside ? 1 : 0);
+            next = 0;
+            return;
+        }
         for (int polygon = 0; polygon < clip.polygonCount(); polygon++) {
             float u = clip.u(polygon, 0), v = clip.v(polygon, 0);
             for (int i = 1; i + 1 < clip.vertexCount(polygon); i++) {

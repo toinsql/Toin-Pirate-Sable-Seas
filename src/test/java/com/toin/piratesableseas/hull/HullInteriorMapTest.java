@@ -100,6 +100,9 @@ class HullInteriorMapTest {
         assertTrue(clip.isEmpty());
         assertFalse(map.isInterior((int) x, OY, (int) z));
         assertFalse(map.isInterior((int) x, OY + 1, (int) z));
+        assertTrue(map.excludesWater((int) x, OY, (int) z));
+        assertTrue(map.excludesWater((int) x, OY + 1, (int) z));
+        assertFalse(map.excludesWater(OX + 2, OY + 1, OZ + 4));
     }
 
     @Test void floorHoleOpensOnlyTheConnectedCompartment() {
