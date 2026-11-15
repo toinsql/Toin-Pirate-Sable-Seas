@@ -1,0 +1,94 @@
+package com.toin.piratesableseas.flood;
+
+import com.toin.piratesableseas.hull.HullInteriorMap;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+class FloodGridTest {
+    // Same dimensions and offset as the M7 synthetic hull.
+    private static final int OX = -3, OY = 4, OZ = -2;
+    private final boolean[][][] blocks = new boolean[15][5][9];
+    private final HullInteriorMap.SolidQuery solid = (x, y, z) -> {
+        int a = x - OX, b = y - OY, c = z - OZ;
+        return a >= 0 && a < 15 && b >= 0 && b < 5 && c >= 0 && c < 9 && blocks[a][b][c];
+    };
+
+    private FloodGrid hull() {
+        for (int x = 3; x < 12; x++) for (int z = 2; z < 7; z++) {
+            blocks[x][0][z] = true;
+            for (int y = 1; y < 4; y++)
+                if (x == 3 || x == 11 || z == 2 || z == 6) blocks[x][y][z] = true;
+        }
+        HullInteriorMap map = HullInteriorMap.compute(solid, OX, OY, OZ,
+                OX + 14, OY + 4, OZ + 8, 32, 6);
+        assertEquals(63, map.interiorCount());
+        return new FloodGrid(map);
+    }
+
+    private void hole() { blocks[7][2][2] = false; }
+    private double head(int x, int y, int z) {
+        return x == OX + 7 && y == OY + 2 && z == OZ + 2 ? 2 : 0;
+    }
+
+    @Test void sealedHullStaysDry() {
+        FloodGrid grid = hull();
+        for (int i = 0; i < 100; i++) assertFalse(grid.step(solid, this::head, 0.1, 0.3));
+        assertEquals(0, grid.totalVolume());
+    }
+
+    @Test void holeFillsSlowlyAndSettlesToFloor() {
+        FloodGrid grid = hull();
+        hole();
+        float previous = 0;
+        for (int i = 0; i < 50; i++) {
+            grid.step(solid, this::head, 0.1, 0.3);
+            float now = grid.totalVolume();
+            assertTrue(now >= previous - 0.00001);
+            assertTrue(now - previous < 0.05);
+            previous = now;
+        }
+        assertTrue(previous > 1);
+        float floor = 0, upper = 0;
+        for (int x = 4; x <= 10; x++) for (int z = 3; z <= 5; z++) {
+            floor += grid.get(OX + x, OY + 1, OZ + z);
+            upper += grid.get(OX + x, OY + 2, OZ + z);
+        }
+        assertTrue(floor > upper);
+        assertTrue(grid.get(OX + 6, OY + 1, OZ + 3) > 0);
+    }
+
+    @Test void spreadsAndConservesWithoutOpenings() {
+        FloodGrid grid = hull();
+        grid.set(OX + 7, OY + 3, OZ + 4, 1);
+        grid.set(OX + 7, OY + 2, OZ + 4, 1);
+        float initial = grid.totalVolume();
+        for (int i = 0; i < 100; i++) grid.step(solid, (x, y, z) -> 0, 0.1, 0.3);
+        assertEquals(initial, grid.totalVolume(), 0.0001);
+        assertTrue(grid.get(OX + 6, OY + 1, OZ + 4) > 0);
+        assertTrue(grid.get(OX + 8, OY + 1, OZ + 4) > 0);
+        assertEquals(grid.get(OX + 6, OY + 1, OZ + 4), grid.get(OX + 8, OY + 1, OZ + 4), 0.000001);
+    }
+
+    @Test void dryHoleDrains() {
+        for (double head : new double[] {0, -1}) {
+            FloodGrid grid = hull();
+            grid.set(OX + 7, OY + 2, OZ + 3, 1);
+            hole();
+            float initial = grid.totalVolume();
+            grid.step(solid, (x, y, z) -> head, 0.1, 0.3);
+            assertTrue(grid.totalVolume() < initial);
+        }
+    }
+
+    @Test void snapshotsAreIndependentAndValidated() {
+        FloodGrid grid = hull();
+        grid.set(OX + 7, OY + 1, OZ + 4, 0.75f);
+        float[] saved = grid.snapshot();
+        grid.set(OX + 7, OY + 1, OZ + 4, 0);
+        grid.load(saved);
+        saved[grid.index(OX + 7, OY + 1, OZ + 4)] = 0;
+        assertEquals(0.75f, grid.get(OX + 7, OY + 1, OZ + 4));
+        assertThrows(IllegalArgumentException.class, () -> grid.load(new float[1]));
+        assertThrows(IllegalArgumentException.class, () -> grid.set(OX + 7, OY + 1, OZ + 4, Float.NaN));
+    }
+}
