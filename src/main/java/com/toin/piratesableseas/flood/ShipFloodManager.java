@@ -38,6 +38,19 @@ public final class ShipFloodManager {
 
     private ShipFloodManager() {}
 
+    public static boolean hasShip(ServerLevel level, String id) {
+        Map<String, ShipFlood> ships = LEVELS.get(level);
+        return ships != null && ships.containsKey(id);
+    }
+
+    /** Server-thread lookup in plot coordinates; never builds or copies a grid. */
+    public static float levelAt(ServerLevel level, String id, int x, int y, int z) {
+        Map<String, ShipFlood> ships = LEVELS.get(level);
+        ShipFlood ship = ships == null ? null : ships.get(id);
+        if (ship == null || !ship.map.isInterior(x, y, z)) return 0;
+        return ship.grid.get(x, y, z);
+    }
+
     public static void tick(ServerLevel level, Object subLevel, long gameTime) {
         if (!SableSeasConfig.floodingEnabled.get() || SableSubLevelHandler.isRemoved(subLevel)) return;
         try {

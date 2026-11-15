@@ -14,6 +14,14 @@ public final class ClientFloodCache {
     public static ClientFlood get(String shipId) { return SHIPS.get(shipId); }
     public static void clear() { SHIPS.clear(); }
 
+    public static float levelAt(String shipId, int x, int y, int z) {
+        ClientFlood flood = SHIPS.get(shipId);
+        if (flood == null) return 0;
+        int a = x - flood.minX(), b = y - flood.minY(), c = z - flood.minZ();
+        if (a < 0 || b < 0 || c < 0 || a >= flood.sizeX() || b >= flood.sizeY() || c >= flood.sizeZ()) return 0;
+        return flood.levels()[(b * flood.sizeZ() + c) * flood.sizeX() + a];
+    }
+
     public static void accept(FloodSyncPayload payload) {
         ClientFlood state = SHIPS.get(payload.shipId());
         if (payload.full()) {

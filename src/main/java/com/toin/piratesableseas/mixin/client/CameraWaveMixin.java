@@ -1,6 +1,7 @@
 package com.toin.piratesableseas.mixin.client;
 
 import com.toin.piratesableseas.hull.HullInteriorQuery;
+import com.toin.piratesableseas.flood.FloodEntityMath;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
 import net.minecraft.client.Camera;
 import net.minecraft.core.BlockPos;
@@ -54,7 +55,12 @@ public abstract class CameraWaveMixin {
         }
 
         Vec3 pos = this.getPosition();
-        if (HullInteriorQuery.isDryInterior(level, pos.x, pos.y, pos.z)) {
+        if (FloodEntityMath.eyesInWater(HullInteriorQuery.floodLevelAt(level, pos.x, pos.y, pos.z))) {
+            cir.setReturnValue(FogType.WATER);
+            return;
+        }
+        if (HullInteriorQuery.isDryInterior(level, pos.x, pos.y, pos.z)
+                || HullInteriorQuery.isFloodInterior(level, pos.x, pos.y, pos.z)) {
             return;
         }
         double seaLevel = GerstnerOcean.getSeaLevel();
@@ -89,7 +95,9 @@ public abstract class CameraWaveMixin {
         Entity entity = this.getEntity();
         if (entity == null) return;
         Vec3 pos = this.getPosition();
-        if (HullInteriorQuery.isDryInterior(entity.level(), pos.x, pos.y, pos.z)) {
+        if ((HullInteriorQuery.isDryInterior(entity.level(), pos.x, pos.y, pos.z)
+                || HullInteriorQuery.isFloodInterior(entity.level(), pos.x, pos.y, pos.z))
+                && !FloodEntityMath.eyesInWater(HullInteriorQuery.floodLevelAt(entity.level(), pos.x, pos.y, pos.z))) {
             cir.setReturnValue(FogType.NONE);
         }
     }

@@ -1,6 +1,7 @@
 package com.toin.piratesableseas.mixin;
 
 import com.toin.piratesableseas.hull.HullInteriorQuery;
+import com.toin.piratesableseas.flood.FloodEntityMath;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
 import com.toin.piratesableseas.ocean.ReturnCurrentMath;
 import com.toin.piratesableseas.ocean.WaveVec3;
@@ -48,6 +49,7 @@ public abstract class EntityWaveMixin {
         Level world = self.level();
         if (!(self instanceof ItemEntity) || world.isClientSide() || world.dimension() != Level.OVERWORLD
                 || !self.isInWater() || self.getY() < GerstnerOcean.getSeaLevel() - 3.0) return;
+        if (HullInteriorQuery.isFloodInterior(world, self.getX(), self.getY() + 0.1, self.getZ())) return;
         double[] coastal = ReturnCurrentMath.sample(world, self.getX(), self.getZ(), world.getGameTime(), 0.0f);
         double speed = ReturnCurrentMath.speed(coastal);
         if (speed > 0.0) self.setDeltaMovement(self.getDeltaMovement().add(-coastal[5] * speed, 0.0, -coastal[6] * speed));
@@ -68,7 +70,17 @@ public abstract class EntityWaveMixin {
 
     @Unique
     private boolean sableSeas$isDryAt(double y) {
-        return HullInteriorQuery.isDryInterior(this.level(), this.getX(), y, this.getZ());
+        return HullInteriorQuery.isDryInterior(this.level(), this.getX(), y, this.getZ())
+                || HullInteriorQuery.isFloodInterior(this.level(), this.getX(), y, this.getZ());
+    }
+
+    @Unique private float sableSeas$floodFeet() {
+        return HullInteriorQuery.floodLevelAt(this.level(), this.getX(), this.getY() + 0.1, this.getZ());
+    }
+
+    @Unique private boolean sableSeas$floodSwimming(float feet) {
+        return FloodEntityMath.swimming(feet, HullInteriorQuery.floodLevelAboveAt(
+                this.level(), this.getX(), this.getY() + 0.1, this.getZ()));
     }
 
     @Inject(method = "doWaterSplashEffect", at = @At("HEAD"), cancellable = true)
@@ -113,7 +125,7 @@ public abstract class EntityWaveMixin {
     @Inject(method = "isInWater", at = @At("HEAD"), cancellable = true)
     private void injectDynamicOceanIsInWater(CallbackInfoReturnable<Boolean> cir) {
         if (sableSeas$isDryAt(this.getY() + 0.1)) {
-            cir.setReturnValue(false);
+            cir.setReturnValue(sableSeas$floodSwimming(sableSeas$floodFeet()));
             return;
         }
         double posY = this.getY();
@@ -136,7 +148,8 @@ public abstract class EntityWaveMixin {
         if (fluidTag == FluidTags.WATER) {
             double eyeY = this.getEyeY();
             if (sableSeas$isDryAt(eyeY)) {
-                cir.setReturnValue(false);
+                cir.setReturnValue(FloodEntityMath.eyesInWater(
+                        HullInteriorQuery.floodLevelAt(this.level(), this.getX(), eyeY, this.getZ())));
                 return;
             }
             if (isInsideOceanWaterColumn(eyeY)) {
@@ -157,7 +170,8 @@ public abstract class EntityWaveMixin {
     private void injectDynamicOceanFluidHeight(TagKey<Fluid> fluidTag, CallbackInfoReturnable<Double> cir) {
         if (fluidTag == FluidTags.WATER) {
             if (sableSeas$isDryAt(this.getY() + 0.1)) {
-                cir.setReturnValue(0.0);
+                float feet = sableSeas$floodFeet();
+                cir.setReturnValue(sableSeas$floodSwimming(feet) ? (double) feet : 0.0);
                 return;
             }
             double posY = this.getY();
@@ -184,9 +198,12 @@ public abstract class EntityWaveMixin {
             if (sableSeas$isDryAt(this.getY() + 0.1)) {
                 // NeoForge computes all fluid types in the no-argument overload: retain lava and other fluids.
                 ((Entity) (Object) this).updateFluidHeightAndDoFluidPushing();
-                this.fluidHeight.put(FluidTags.WATER, 0.0);
-                this.forgeFluidTypeHeight.removeDouble(NeoForgeMod.WATER_TYPE.value());
-                cir.setReturnValue(false);
+                float feet = sableSeas$floodFeet();
+                boolean swimming = sableSeas$floodSwimming(feet);
+                this.fluidHeight.put(FluidTags.WATER, swimming ? feet : 0.0);
+                if (swimming) this.forgeFluidTypeHeight.put(NeoForgeMod.WATER_TYPE.value(), feet);
+                else this.forgeFluidTypeHeight.removeDouble(NeoForgeMod.WATER_TYPE.value());
+                cir.setReturnValue(swimming);
                 return;
             }
             double posY = this.getY();
@@ -232,6 +249,16 @@ public abstract class EntityWaveMixin {
         if (sableSeas$isDryAt(this.getY() + 0.1)) {
             this.fluidHeight.put(FluidTags.WATER, 0.0);
             this.forgeFluidTypeHeight.removeDouble(NeoForgeMod.WATER_TYPE.value());
+        }
+    }
+
+    @Inject(method = "updateFluidHeightAndDoFluidPushing()V", at = @At("RETURN"))
+    private void sableSeas$setFloodWaterType(CallbackInfo ci) {
+        if (!sableSeas$isDryAt(this.getY() + 0.1)) return;
+        float feet = sableSeas$floodFeet();
+        if (sableSeas$floodSwimming(feet)) {
+            this.fluidHeight.put(FluidTags.WATER, feet);
+            this.forgeFluidTypeHeight.put(NeoForgeMod.WATER_TYPE.value(), feet);
         }
     }
 

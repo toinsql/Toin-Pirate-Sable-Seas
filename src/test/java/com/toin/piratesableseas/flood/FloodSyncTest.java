@@ -19,6 +19,8 @@ class FloodSyncTest {
             FloodSyncPayload decoded = FloodSyncPayload.STREAM_CODEC.decode(buffer);
             ClientFloodCache.accept(decoded);
             assertEquals(128 / 255.0f, ClientFloodCache.get("ship").levels()[2]);
+            assertEquals(128 / 255.0f, ClientFloodCache.levelAt("ship", -3, 4, 6));
+            assertEquals(0, ClientFloodCache.levelAt("ship", -4, 4, 5));
             ClientFloodCache.accept(new FloodSyncPayload("ship", -3, 4, 5, 2, 1, 2, false,
                     new int[] {0, 3}, new byte[] {(byte) 255, 0}));
             assertArrayEquals(new float[] {1, 1 / 255.0f, 128 / 255.0f, 0}, ClientFloodCache.get("ship").levels());
