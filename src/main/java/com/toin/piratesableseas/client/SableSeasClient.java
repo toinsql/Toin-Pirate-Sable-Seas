@@ -39,6 +39,7 @@ public class SableSeasClient {
         modEventBus.addListener(OceanFoamRenderType::onRegisterShaders);
         modEventBus.addListener(MarineViewRenderer::registerShader);
         modEventBus.addListener(SableSeasClient::registerAnchorRenderer);
+        modEventBus.addListener(SableSeasClient::registerThrownWaterRenderer);
         modEventBus.addListener(SableSeasClient::registerAnchorModel);
         // Capture opaque depth before the ocean pass, then composite marine view after the world.
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, MarineViewRenderer::render);
@@ -60,6 +61,11 @@ public class SableSeasClient {
     private static void registerAnchorRenderer(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(ModBlockEntities.ANCHOR.get(), AnchorRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.ANCHOR_HEAD.get(), AnchorHeadRenderer::new);
+    }
+
+    private static void registerThrownWaterRenderer(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(com.toin.piratesableseas.registry.ModEntities.THROWN_WATER.get(),
+                net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
     }
 
     private static void registerAnchorModel(ModelEvent.RegisterAdditional event) {

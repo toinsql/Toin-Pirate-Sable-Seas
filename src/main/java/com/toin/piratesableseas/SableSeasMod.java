@@ -17,6 +17,7 @@ import com.toin.piratesableseas.registry.ModBlockEntities;
 import com.toin.piratesableseas.registry.ModBlocks;
 import com.toin.piratesableseas.registry.ModCreativeTabs;
 import com.toin.piratesableseas.registry.ModItems;
+import com.toin.piratesableseas.registry.ModEntities;
 import com.toin.piratesableseas.compat.aeronautics.SableSubLevelHandler;
 import java.util.Arrays;
 import net.minecraft.server.MinecraftServer;
@@ -53,6 +54,7 @@ public class SableSeasMod {
     public SableSeasMod(IEventBus modEventBus, ModContainer modContainer) {
         ModBlocks.register(modEventBus);
         ModItems.register(modEventBus);
+        ModEntities.register(modEventBus);
         com.toin.piratesableseas.registry.ModSounds.register(modEventBus);
         ModBlockEntities.register(modEventBus);
         ModCreativeTabs.register(modEventBus);
@@ -75,6 +77,8 @@ public class SableSeasMod {
         NeoForge.EVENT_BUS.addListener(this::onPlayerLoggedIn);
         NeoForge.EVENT_BUS.addListener(com.toin.piratesableseas.flood.FloodBucketEvents::onRightClickItem);
         NeoForge.EVENT_BUS.addListener(com.toin.piratesableseas.flood.FloodBucketEvents::onRightClickBlock);
+        NeoForge.EVENT_BUS.addListener(com.toin.piratesableseas.entity.ThrowWaterEvents::onRightClickItem);
+        NeoForge.EVENT_BUS.addListener(com.toin.piratesableseas.entity.ThrowWaterEvents::onRightClickBlock);
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerChangedDimensionEvent event) -> {
             if (event.getEntity() instanceof ServerPlayer player)
                 com.toin.piratesableseas.flood.ShipFloodManager.syncPlayer(player);
