@@ -1,0 +1,39 @@
+package com.toin.piratesableseas.flood;
+
+import com.toin.piratesableseas.hull.HullInteriorMap;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+class FloodBucketMathTest {
+    private static HullInteriorMap hull() {
+        return HullInteriorMap.compute((x, y, z) -> y == 0 || (y < 4 && (x == 0 || x == 6 || z == 0 || z == 6)),
+                0, 0, 0, 6, 4, 6, 32, 6);
+    }
+
+    @Test void insufficientWaterLeavesTheGridUntouched() {
+        HullInteriorMap map = hull();
+        FloodGrid grid = new FloodGrid(map);
+        grid.set(3, 1, 3, 0.5f);
+        grid.set(4, 1, 3, 0.49f);
+        float[] before = grid.snapshot();
+        assertNull(FloodBucketMath.plan(grid, map, 3, 1, 3));
+        assertArrayEquals(before, grid.snapshot());
+    }
+
+    @Test void planUsesNearestCellsAndDrainsOneBucket() {
+        HullInteriorMap map = hull();
+        FloodGrid grid = new FloodGrid(map);
+        grid.set(3, 1, 3, 0.75f);
+        grid.set(4, 1, 3, 0.4f);
+        grid.set(5, 1, 3, 0.9f);
+        int[] plan = FloodBucketMath.plan(grid, map, 3, 1, 3);
+        assertNotNull(plan);
+        assertArrayEquals(new int[] {grid.index(3, 1, 3), grid.index(4, 1, 3)}, plan);
+        float before = grid.totalVolume(), remaining = 1;
+        for (int cell : plan) remaining -= grid.drain(cell, remaining);
+        assertEquals(0, remaining, 0.000001);
+        assertEquals(before - 1, grid.totalVolume(), 0.000001);
+        assertEquals(0.15f, grid.get(4, 1, 3), 0.000001);
+        assertEquals(0.9f, grid.get(5, 1, 3));
+    }
+}

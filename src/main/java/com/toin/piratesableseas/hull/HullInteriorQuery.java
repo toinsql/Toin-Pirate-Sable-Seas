@@ -226,6 +226,24 @@ public final class HullInteriorQuery {
         return isDryInterior(SNAPSHOTS.get(level), x, y, z);
     }
 
+    public record FloodShip(Object sublevel, String shipId) {}
+
+    /** Identifies the dry hull and its active flood grid for an infrequent server interaction. */
+    public static FloodShip findFloodShip(ServerLevel level, double x, double y, double z) {
+        Snapshot snapshot = SNAPSHOTS.get(level);
+        if (snapshot == null) return null;
+        double[] local = SCRATCH.get().local;
+        for (Candidate c : snapshot.candidates) {
+            if (c.shipId == null || !ShipFloodManager.hasShip(level, c.shipId)) continue;
+            double dx = x - c.cx, dy = y - c.cy, dz = z - c.cz;
+            if (dx * dx + dy * dy + dz * dz > c.radiusSquared) continue;
+            HullTransformMath.worldToLocal(x, y, z, c.ox, c.oy, c.oz, c.qx, c.qy, c.qz, c.qw, local);
+            if (c.map.excludesWater(local[0] / c.sx, local[1] / c.sy, local[2] / c.sz))
+                return new FloodShip(c.sublevel, c.shipId);
+        }
+        return null;
+    }
+
     /** Flood height in the plot cell containing the world point, without per-query allocation. */
     public static float floodLevelAt(Level level, double x, double y, double z) {
         return floodAt(level, x, y, z, 0, false);

@@ -73,6 +73,8 @@ public class SableSeasMod {
         NeoForge.EVENT_BUS.addListener(this::onLevelTick);
         NeoForge.EVENT_BUS.addListener(WaveCommands::onRegisterCommands);
         NeoForge.EVENT_BUS.addListener(this::onPlayerLoggedIn);
+        NeoForge.EVENT_BUS.addListener(com.toin.piratesableseas.flood.FloodBucketEvents::onRightClickItem);
+        NeoForge.EVENT_BUS.addListener(com.toin.piratesableseas.flood.FloodBucketEvents::onRightClickBlock);
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerChangedDimensionEvent event) -> {
             if (event.getEntity() instanceof ServerPlayer player)
                 com.toin.piratesableseas.flood.ShipFloodManager.syncPlayer(player);

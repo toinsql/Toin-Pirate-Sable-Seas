@@ -47,6 +47,15 @@ public final class FloodGrid {
 
     public float[] snapshot() { return level.clone(); }
 
+    /** Removes up to amount from a cell by its map index and returns the amount removed. */
+    public float drain(int cellIndex, float amount) {
+        if (cellIndex < 0 || cellIndex >= level.length) throw new IndexOutOfBoundsException();
+        if (!Float.isFinite(amount) || amount < 0) throw new IllegalArgumentException("Invalid drain amount");
+        float removed = Math.min(level[cellIndex], amount);
+        level[cellIndex] -= removed;
+        return removed;
+    }
+
     public void load(float[] data) {
         Objects.requireNonNull(data, "data");
         if (data.length != level.length) throw new IllegalArgumentException("Incorrect grid size");
