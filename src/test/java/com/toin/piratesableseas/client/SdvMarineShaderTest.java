@@ -80,7 +80,7 @@ class SdvMarineShaderTest {
             assertEquals(patched, SdvMarineShader.patch("/world0/gbuffers_entities.fsh", patched));
             String water = expand(zip, "shaders/world0/gbuffers_water.vsh");
             String surface = SdvMarineShader.patch("/world0/gbuffers_water.vsh", water);
-            assertTrue(surface.contains("if (sableseasSurfacePass != 2) vertexFeetPlayerPos = getWaterWave"));
+            assertTrue(surface.contains("if (sableseasSurfacePass != 2 && sableseasSurfacePass != 3) vertexFeetPlayerPos = getWaterWave"));
             assertEquals(surface, SdvMarineShader.patch("/world0/gbuffers_water.vsh", surface));
             assertTrue(surface.contains("sableseasFoamMasks = vec3(gl_Color.a"));
             assertTrue(surface.contains("sableseasSurfacePass == 2 ? vec3(0, sign(gl_Normal.y), 0) : gl_Normal"));

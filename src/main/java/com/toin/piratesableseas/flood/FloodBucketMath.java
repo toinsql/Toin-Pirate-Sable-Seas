@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-/** Builds an all-or-nothing, nearest-first plan for collecting one bucket. */
+/** Collects up to one bucket, accepting any positive amount nearby. */
 final class FloodBucketMath {
     private record Offset(int x, int y, int z) {}
     private static final List<Offset> OFFSETS = offsets();
@@ -32,6 +32,6 @@ final class FloodBucketMath {
             available += amount;
             if (available >= 1.0) return java.util.Arrays.copyOf(cells, count);
         }
-        return null;
+        return count == 0 ? null : java.util.Arrays.copyOf(cells, count);
     }
 }

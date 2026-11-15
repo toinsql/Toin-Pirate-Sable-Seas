@@ -107,8 +107,9 @@ public final class HullInteriorManager {
                 long generation = ++entry.generation;
                 BlockSnapshot solids = snapshot(plot, bounds);
                 if (solids == null) return null;
+                HullInteriorMap previous = entry.map;
                 if (bounds.cells() <= ASYNC_THRESHOLD) {
-                    entry.map = compute(solids, bounds, gameTime, flooding);
+                    entry.map = compute(solids, bounds, gameTime, flooding, previous);
                     entry.dirty = false;
                     return entry.map;
                 }
@@ -116,7 +117,7 @@ public final class HullInteriorManager {
                 target.pendingBounds = bounds;
                 target.pending = EXECUTOR.submit(() -> {
                     HullInteriorMap result = null;
-                    try { result = compute(solids, bounds, gameTime, flooding); } catch (Throwable ignored) {}
+                    try { result = compute(solids, bounds, gameTime, flooding, previous); } catch (Throwable ignored) {}
                     synchronized (CACHE) {
                         if (CACHE.get(key) == target && target.generation == generation) {
                             if (result != null) {
@@ -257,7 +258,7 @@ public final class HullInteriorManager {
         return new BlockSnapshot(solids, Map.copyOf(partial));
     }
 
-    static VoxelShape blockShape(BlockState state, BlockGetter blocks, BlockPos pos) {
+    public static VoxelShape blockShape(BlockState state, BlockGetter blocks, BlockPos pos) {
         VoxelShape shape = state.getCollisionShape(blocks, pos);
         if (shape.isEmpty() || Block.isShapeFullBlock(shape)) {
             // Some machines expose a full collision cube but a precise static outline.
@@ -267,13 +268,10 @@ public final class HullInteriorManager {
         return shape;
     }
 
-    private static HullInteriorMap compute(BlockSnapshot snapshot, Bounds b, long gameTime, boolean flooding) {
+    private static HullInteriorMap compute(BlockSnapshot snapshot, Bounds b, long gameTime, boolean flooding, HullInteriorMap previous) {
         int sx = b.maxX - b.minX + 1, sz = b.maxZ - b.minZ + 1;
-        if (flooding) return HullInteriorMap.computeFloodInterior(
-                (x, y, z) -> snapshot.solids.get(((y - b.minY) * sz + z - b.minZ) * sx + x - b.minX),
-                b.minX, b.minY, b.minZ, b.maxX, b.maxY, b.maxZ, 32, 6, gameTime);
-        return HullInteriorMap.compute((x, y, z) -> snapshot.solids.get(((y - b.minY) * sz + z - b.minZ) * sx + x - b.minX),
-                b.minX, b.minY, b.minZ, b.maxX, b.maxY, b.maxZ, 32, 6, gameTime, snapshot.partialShapes);
+        return HullInteriorMap.computeStructural((x, y, z) -> snapshot.solids.get(((y - b.minY) * sz + z - b.minZ) * sx + x - b.minX),
+                b.minX, b.minY, b.minZ, b.maxX, b.maxY, b.maxZ, gameTime, snapshot.partialShapes, previous);
     }
 
     private static void evictLeastRecent() {

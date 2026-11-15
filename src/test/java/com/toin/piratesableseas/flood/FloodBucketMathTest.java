@@ -10,14 +10,17 @@ class FloodBucketMathTest {
                 0, 0, 0, 6, 4, 6, 32, 6);
     }
 
-    @Test void insufficientWaterLeavesTheGridUntouched() {
+    @Test void partialBucketCollectsAvailableWater() {
         HullInteriorMap map = hull();
         FloodGrid grid = new FloodGrid(map);
         grid.set(3, 1, 3, 0.5f);
         grid.set(4, 1, 3, 0.49f);
         float[] before = grid.snapshot();
-        assertNull(FloodBucketMath.plan(grid, map, 3, 1, 3));
+        int[] plan = FloodBucketMath.plan(grid, map, 3, 1, 3);
+        assertNotNull(plan);
         assertArrayEquals(before, grid.snapshot());
+        for (int cell : plan) grid.drain(cell, 1);
+        assertEquals(0, grid.totalVolume());
     }
 
     @Test void planUsesNearestCellsAndDrainsOneBucket() {

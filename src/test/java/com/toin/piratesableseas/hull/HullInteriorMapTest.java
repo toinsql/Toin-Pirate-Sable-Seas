@@ -62,15 +62,16 @@ class HullInteriorMapTest {
         assertEquals(123L, map.version());
     }
 
-    @Test void singleWallHoleOpensItsLayerAndAbove() {
+    @Test void singleWallHoleKeepsInteriorButLeavesAperture() {
         boolean[][][] blocks = grid();
         hull(blocks, 3, true);
         blocks[7][2][2] = false;
         HullInteriorMap map = map(blocks, 32, 6, 0);
-        assertEquals(21, map.interiorCount());
+        assertEquals(63, map.interiorCount());
         assertTrue(map.isInterior(OX + 7, OY + 1, OZ + 4));
-        assertFalse(map.isInterior(OX + 7, OY + 2, OZ + 4));
-        assertFalse(map.isInterior(OX + 7, OY + 3, OZ + 4));
+        assertTrue(map.isInterior(OX + 7, OY + 2, OZ + 4));
+        assertTrue(map.isInterior(OX + 7, OY + 3, OZ + 4));
+        assertFalse(map.excludesWater(OX + 7, OY + 2, OZ + 2));
     }
 
     @Test void floodClassificationKeepsCompartmentAtWallHole() {
@@ -81,6 +82,19 @@ class HullInteriorMapTest {
                 OX, OY, OZ, OX + 14, OY + 4, OZ + 8, 32, 6, 0);
         assertTrue(map.isInterior(OX + 7, OY + 2, OZ + 3));
         assertFalse(map.isInterior(OX + 7, OY + 2, OZ + 2));
+    }
+
+    @Test void structuralRefreshPreservesAirAfterLargerBreach() {
+        boolean[][][] blocks = grid();
+        hull(blocks, 3, true);
+        HullInteriorMap original = map(blocks, 32, 6, 0);
+        for (int x = 3; x <= 11; x++) for (int y = 1; y <= 3; y++) blocks[x][y][2] = false;
+        HullInteriorMap damaged = HullInteriorMap.computeStructural(
+                (x, y, z) -> blocks[x - OX][y - OY][z - OZ], OX, OY, OZ,
+                OX + 14, OY + 4, OZ + 8, 1, java.util.Map.of(), original);
+        for (int x = 4; x <= 10; x++) for (int y = 1; y <= 3; y++) for (int z = 3; z <= 5; z++)
+            assertTrue(damaged.isInterior(OX + x, OY + y, OZ + z));
+        assertFalse(damaged.excludesWater(OX + 7, OY + 2, OZ + 2));
     }
 
     @Test void floodClassificationKeepsCellAboveFloorHole() {
@@ -102,7 +116,7 @@ class HullInteriorMapTest {
         assertFalse(map.occludesSplash(OX + 7.5, OY - 0.1, OZ + 4.5));
         assertFalse(map.occludesSplash(OX + 2.5, OY + 12, OZ + 4.5));
         blocks[7][0][4] = false;
-        assertFalse(map(blocks, 32, 6, 0).occludesSplash(OX + 7.5, OY + 12, OZ + 4.5));
+        assertTrue(map(blocks, 32, 6, 0).occludesSplash(OX + 7.5, OY + 12, OZ + 4.5));
     }
 
     @Test void visualMaskCoversTheDeckUnderAFixture() {
@@ -131,7 +145,7 @@ class HullInteriorMapTest {
         for (int y = 1; y < 4; y++) for (int z = 2; z < 7; z++) blocks[7][y][z] = true;
         blocks[5][0][4] = false;
         HullInteriorMap map = map(blocks, 32, 6, 0);
-        assertFalse(map.isInterior(OX + 5, OY + 2, OZ + 4));
+        assertTrue(map.isInterior(OX + 5, OY + 2, OZ + 4));
         assertTrue(map.isInterior(OX + 9, OY + 2, OZ + 4));
     }
 

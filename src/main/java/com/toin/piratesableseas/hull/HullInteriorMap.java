@@ -72,7 +72,7 @@ public final class HullInteriorMap {
             int maxX, int maxY, int maxZ, int maxRayLength, int minRayHits, long version,
             Map<Integer, List<Box>> partialShapes) {
         return compute(solid, minX, minY, minZ, maxX, maxY, maxZ, maxRayLength, minRayHits,
-                version, partialShapes, true);
+                version, partialShapes, false);
     }
 
     /** Classifies hull volume even when a breach connects it to the exterior. */
@@ -80,6 +80,23 @@ public final class HullInteriorMap {
             int maxX, int maxY, int maxZ, int maxRayLength, int minRayHits, long version) {
         return compute(solid, minX, minY, minZ, maxX, maxY, maxZ, maxRayLength, minRayHits,
                 version, Map.of(), false);
+    }
+
+    /** Keeps previously managed air after damage; a former wall cell remains an aperture. */
+    public static HullInteriorMap computeStructural(SolidQuery solid, int minX, int minY, int minZ,
+            int maxX, int maxY, int maxZ, long version, Map<Integer, List<Box>> partialShapes, HullInteriorMap previous) {
+        HullInteriorMap fresh = compute(solid, minX, minY, minZ, maxX, maxY, maxZ, 32, 6, version, partialShapes, false);
+        if (previous == null) return fresh;
+        BitSet bits = (BitSet) fresh.interior.clone();
+        int sx = maxX - minX + 1, sz = maxZ - minZ + 1;
+        for (int y = Math.max(minY, previous.minY); y <= Math.min(maxY, previous.maxY); y++)
+            for (int z = Math.max(minZ, previous.minZ); z <= Math.min(maxZ, previous.maxZ); z++)
+                for (int x = Math.max(minX, previous.minX); x <= Math.min(maxX, previous.maxX); x++)
+                    if (previous.isInterior(x, y, z) && !solid.isSolid(x, y, z))
+                        bits.set(((y - minY) * sz + z - minZ) * sx + x - minX);
+        if (bits.equals(fresh.interior)) return fresh;
+        return new HullInteriorMap(minX, minY, minZ, maxX, maxY, maxZ, sx, sz, bits,
+                buildRenderBoxes(solid, bits, minX, minY, minZ, sx, maxY - minY + 1, sz, partialShapes), version);
     }
 
     private static HullInteriorMap compute(SolidQuery solid, int minX, int minY, int minZ,
@@ -112,7 +129,7 @@ public final class HullInteriorMap {
                     }
                     // A small breach in the floor must not erase the compartment
                     // immediately above it in the flooding classification.
-                    if (!solidBelow && !removeOpen && y > 0) {
+                    if (!solidBelow && !removeOpen && y == 1) {
                         int by = minY + y - 1;
                         solidBelow = (x > 0 && solid.isSolid(minX + x - 1, by, minZ + z))
                                 || (x + 1 < sizeX && solid.isSolid(minX + x + 1, by, minZ + z))

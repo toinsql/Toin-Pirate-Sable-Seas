@@ -25,16 +25,33 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import com.mojang.blaze3d.vertex.ByteBufferBuilder;
+import com.toin.piratesableseas.hull.HullQuadClip;
+import com.toin.piratesableseas.hull.HullInteriorMap;
+import com.toin.piratesableseas.hull.HullInteriorManager;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.level.block.Block;
+import java.util.IdentityHashMap;
+import java.util.List;
 
-/** Draws the synchronized, ship-local flood surface after translucent terrain. */
+/** Draws ship-local flood surfaces before glass, using an isolated water batch. */
 public final class FloodRenderer {
     private static final int MAX_QUADS = 4096;
     private static final ResourceLocation WATER = ResourceLocation.withDefaultNamespace("block/water_still");
+    private static final MultiBufferSource.BufferSource BUFFERS = MultiBufferSource.immediate(new ByteBufferBuilder(262144));
+    private static boolean pending;
+
+    public static void flushShaderWater() {
+        if (!pending) return;
+        pending = false;
+        try { OceanShaderPass.set(3); BUFFERS.endBatch(RenderType.translucent()); }
+        finally { OceanShaderPass.set(0); }
+    }
 
     private FloodRenderer() {}
 
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) return;
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES) return;
         Minecraft mc = Minecraft.getInstance();
         ClientLevel level = mc.level;
         if (level == null) return;
@@ -42,8 +59,11 @@ public final class FloodRenderer {
         if (sprite == null || sprite.contents().name().getPath().contains("missing")) return;
         Vec3 camera = event.getCamera().getPosition();
         float partialTick = mc.getTimer().getGameTimeDeltaPartialTick(false);
-        MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
-        VertexConsumer consumer = buffers.getBuffer(RenderType.translucent());
+        MultiBufferSource.BufferSource buffers = BUFFERS;
+        boolean shaders = IrisCompat.isShaderPackActive(level.getGameTime());
+        RenderType type = shaders ? RenderType.translucent() : OceanWaterRenderType.get();
+        VertexConsumer consumer = buffers.getBuffer(type);
+        Object iris = IrisCompat.findBlockSensitiveBuilder(consumer);
         boolean drawn = false;
         for (Object object : SableSubLevelHandler.getClientSubLevels(level)) {
             if (!(object instanceof SubLevel ship) || SableSubLevelHandler.isRemoved(ship)) continue;
@@ -71,10 +91,15 @@ public final class FloodRenderer {
                 stack.translate(world[0] - camera.x, world[1] - camera.y, world[2] - camera.z);
                 stack.mulPose(new Quaternionf((float) pose[3], (float) pose[4], (float) pose[5], (float) pose[6]));
                 stack.scale((float) pose[7], (float) pose[8], (float) pose[9]);
-                drawn |= renderShip(level, flood, chunks, pose, stack.last(), consumer, sprite);
+                if (iris != null) IrisCompat.beginWaterBlock(iris, IrisCompat.getWaterBlockId(level.getGameTime()), 0, 0, 0);
+                try { drawn |= renderShip(level, flood, chunks, pose, stack.last(), consumer, sprite); }
+                finally { if (iris != null) IrisCompat.endWaterBlock(iris); }
             } finally { stack.popPose(); }
         }
-        if (drawn) buffers.endBatch(RenderType.translucent());
+        if (drawn) {
+            if (shaders) pending = true;
+            else buffers.endBatch(type);
+        }
     }
 
     private static boolean renderShip(ClientLevel level, ClientFloodCache.ClientFlood flood,
@@ -87,18 +112,33 @@ public final class FloodRenderer {
         frame.transformNormal(0, 1, 0, normal);
         double[] world = new double[3];
         Matrix4f matrix = frame.pose();
+        HullQuadClip clip = new HullQuadClip();
+        double[][] corners = new double[4][3];
+        IdentityHashMap<VoxelShape, List<HullInteriorMap.Box>> shapes = new IdentityHashMap<>();
         for (int y = 0; y < flood.sizeY() && count < MAX_QUADS; y++)
             for (int z = 0; z < sz && count < MAX_QUADS; z++)
                 for (int x = 0; x < sx && count < MAX_QUADS; x++) {
                     int index = (y * sz + z) * sx + x;
                     float amount = levels[index];
-                    if (amount <= 0.03f) continue;
                     int bx = flood.minX() + x, by = flood.minY() + y, bz = flood.minZ() + z;
                     LevelChunk chunk = chunks.get(ChunkPos.asLong(bx >> 4, bz >> 4));
                     if (chunk == null) continue;
+                    local.set(bx, by, bz);
+                    var state = chunk.getBlockState(local);
+                    VoxelShape shape = HullInteriorManager.blockShape(state, level, local);
+                    if (Block.isShapeFullBlock(shape)) continue;
+                    // Flood data stores solid fixtures as zero; draw around their actual shape.
+                    if (amount <= 0.03f && !shape.isEmpty()) {
+                        if (x > 0) amount = Math.max(amount, levels[index - 1]);
+                        if (x + 1 < sx) amount = Math.max(amount, levels[index + 1]);
+                        if (z > 0) amount = Math.max(amount, levels[index - sx]);
+                        if (z + 1 < sz) amount = Math.max(amount, levels[index + sx]);
+                    }
+                    if (amount <= 0.03f || (y + 1 < flood.sizeY() && levels[index + layer] > 0.03f)) continue;
                     boolean belowFull = y > 0 && levels[index - layer] >= 0.98f;
                     local.set(bx, by - 1, bz);
-                    if (!belowFull && !chunk.getBlockState(local).blocksMotion()) continue;
+                    VoxelShape support = HullInteriorManager.blockShape(chunk.getBlockState(local), level, local);
+                    if (!belowFull && support.isEmpty()) continue;
                     local.set(bx, by, bz);
                     int light = level.hasChunk(bx >> 4, bz >> 4) ? LevelRenderer.getLightColor(level, local) : LightTexture.FULL_BRIGHT;
                     transform(pose, bx + 0.5, by + 0.5, bz + 0.5, world);
@@ -107,11 +147,29 @@ public final class FloodRenderer {
                             ? level.getBiome(biome).value().getWaterColor() : 0x3F76E4;
                     float r = ((color >> 16) & 255) / 255.0f, g = ((color >> 8) & 255) / 255.0f, b = (color & 255) / 255.0f;
                     float height = y + Math.min(amount, 0.95f) * 0.9f;
-                    add(consumer, matrix, vertex, normal, x, height, z, r, g, b, sprite.getU0(), sprite.getV0(), light);
-                    add(consumer, matrix, vertex, normal, x, height, z + 1, r, g, b, sprite.getU0(), sprite.getV1(), light);
-                    add(consumer, matrix, vertex, normal, x + 1, height, z + 1, r, g, b, sprite.getU1(), sprite.getV1(), light);
-                    add(consumer, matrix, vertex, normal, x + 1, height, z, r, g, b, sprite.getU1(), sprite.getV0(), light);
-                    count++;
+                    clip.reset();
+                    corners[0][0] = corners[0][2] = corners[1][0] = corners[3][2] = 0;
+                    corners[1][2] = corners[2][0] = corners[2][2] = corners[3][0] = 1;
+                    for (int c = 0; c < 4; c++) corners[c][1] = height - y;
+                    if (!shape.isEmpty()) {
+                        List<HullInteriorMap.Box> boxes = shapes.get(shape);
+                        if (boxes == null) {
+                            boxes = shape.toAabbs().stream().map(a -> new HullInteriorMap.Box(a.minX, a.minY, a.minZ, a.maxX, a.maxY, a.maxZ)).toList();
+                            shapes.put(shape, boxes);
+                        }
+                        for (var box : boxes) clip.subtract(corners, box);
+                    }
+                    for (int p = 0; p < clip.polygonCount() && count < MAX_QUADS; p++) {
+                        for (int t = 1; t + 1 < clip.vertexCount(p) && count < MAX_QUADS; t++) {
+                            for (int corner = 0; corner < 4; corner++) {
+                                int c = corner == 0 ? 0 : corner == 1 ? t : t + 1;
+                                float u = clip.u(p, c), v = clip.v(p, c);
+                                add(consumer, matrix, vertex, normal, x + u, height, z + v, r, g, b,
+                                        sprite.getU0() + u * (sprite.getU1() - sprite.getU0()), sprite.getV0() + v * (sprite.getV1() - sprite.getV0()), light);
+                            }
+                            count++;
+                        }
+                    }
                 }
         return count > 0;
     }

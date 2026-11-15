@@ -8,10 +8,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.projectile.ItemSupplier;
 import net.minecraft.world.entity.projectile.ThrowableProjectile;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
@@ -19,17 +16,26 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /** Water thrown away as a projectile; impacts never place or create fluid. */
-public final class ThrownWaterEntity extends ThrowableProjectile implements ItemSupplier {
+public final class ThrownWaterEntity extends ThrowableProjectile {
     public ThrownWaterEntity(EntityType<? extends ThrownWaterEntity> type, Level level) { super(type, level); }
 
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {}
     @Override protected double getDefaultGravity() { return 0.06; }
-    @Override public ItemStack getItem() { return new ItemStack(Items.WATER_BUCKET); }
 
     @Override public void tick() {
         super.tick();
-        if (level().isClientSide && isAlive())
-            level().addParticle(ParticleTypes.SPLASH, getX(), getY(), getZ(), 0, 0, 0);
+        if (level().isClientSide && isAlive()) {
+            Vec3 motion = getDeltaMovement();
+            for (int i = 0; i < 12; i++) {
+                double t = i / 12.0;
+                double spread = 0.025 + tickCount * 0.003;
+                level().addParticle(ParticleTypes.SPLASH,
+                        getX() - motion.x * t, getY() - motion.y * t, getZ() - motion.z * t,
+                        motion.x * 0.15 + random.nextGaussian() * spread,
+                        motion.y * 0.15 + random.nextGaussian() * spread,
+                        motion.z * 0.15 + random.nextGaussian() * spread);
+            }
+        }
     }
 
     @Override protected void onHit(HitResult hit) {

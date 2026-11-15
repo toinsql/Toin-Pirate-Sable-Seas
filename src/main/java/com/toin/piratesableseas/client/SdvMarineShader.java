@@ -157,7 +157,7 @@ public final class SdvMarineShader {
         // Gerstner already displaced these vertices. A second pack displacement
         // makes the separately drawn foam intersect the water in square patches.
         String patched = source.replace("uniform vec3 cameraPosition;", "uniform vec3 cameraPosition;\nuniform int sableseasSurfacePass;")
-                .replace(wave, "if (sableseasSurfacePass != 2) " + wave);
+                .replace(wave, "if (sableseasSurfacePass != 2 && sableseasSurfacePass != 3) " + wave);
         if (!FOAM.isEmpty() && source.contains("out mat3 TBN;") && source.contains("gl_Position.w = -vertexViewPos.z;")) {
             // Alpha is unused by native SDV water. Normal x/z carry storm/whitecap
             // masks only for our batch; restore its original up normal before TBN.

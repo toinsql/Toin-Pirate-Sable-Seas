@@ -238,7 +238,8 @@ public final class HullInteriorQuery {
             double dx = x - c.cx, dy = y - c.cy, dz = z - c.cz;
             if (dx * dx + dy * dy + dz * dz > c.radiusSquared) continue;
             HullTransformMath.worldToLocal(x, y, z, c.ox, c.oy, c.oz, c.qx, c.qy, c.qz, c.qw, local);
-            if (c.map.excludesWater(local[0] / c.sx, local[1] / c.sy, local[2] / c.sz))
+            if (c.map.excludesWater(local[0] / c.sx, local[1] / c.sy, local[2] / c.sz)
+                    || (c.floodMap != null && c.floodMap.isInterior(Mth.floor(local[0] / c.sx), Mth.floor(local[1] / c.sy), Mth.floor(local[2] / c.sz))))
                 return new FloodShip(c.sublevel, c.shipId);
         }
         return null;

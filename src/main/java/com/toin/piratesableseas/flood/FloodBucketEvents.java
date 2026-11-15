@@ -43,7 +43,7 @@ public final class FloodBucketEvents {
                 || !player.getItemInHand(event.getHand()).is(Items.BUCKET)) return false;
         ServerLevel level = player.serverLevel();
         double x = player.getX(), y = player.getY() + 0.1, z = player.getZ();
-        if (!HullInteriorQuery.isDryInterior(level, x, y, z)) return false;
+        if (!HullInteriorQuery.isDryInterior(level, x, y, z) && !HullInteriorQuery.isFloodInterior(level, x, y, z)) return false;
         HullInteriorQuery.FloodShip ship = HullInteriorQuery.findFloodShip(level, x, y, z);
         if (ship == null) return false;
 
@@ -55,7 +55,7 @@ public final class FloodBucketEvents {
         if (local == null || !local.isFinite()) return false;
         BlockPos cell = BlockPos.containing(local.x, local.y, local.z);
         if (!ShipFloodManager.scoop(level, ship.shipId(), cell.getX(), cell.getY(), cell.getZ())) {
-            player.displayClientMessage(Component.literal("Not enough water here"), true);
+            player.displayClientMessage(Component.literal("No water here"), true);
             return true;
         }
 

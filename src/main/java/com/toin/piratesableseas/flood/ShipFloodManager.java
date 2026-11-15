@@ -63,7 +63,7 @@ public final class ShipFloodManager {
         return removed;
     }
 
-    /** Only removes water after the complete bucket is known to be available. */
+    /** Collects up to one cell-volume, including a partially filled neighbourhood. */
     public static boolean scoop(ServerLevel level, String shipId, int x, int y, int z) {
         Map<String, ShipFlood> ships = LEVELS.get(level);
         ShipFlood ship = ships == null ? null : ships.get(shipId);
@@ -112,15 +112,30 @@ public final class ShipFloodManager {
             if (gameTime % 2 == 0) {
                 BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
                 double[] world = new double[3];
+                double[] opening = new double[3];
+                boolean[] wetOpening = {false};
+                float volumeBefore = ship.grid.totalVolume();
                 float[] before = ship.grid.snapshot();
                 ship.grid.step((x, y, z) -> !level.hasChunk(x >> 4, z >> 4)
                                 || level.getBlockState(pos.set(x, y, z)).blocksMotion(),
                         (x, y, z) -> {
                             transform(pose, x + 0.5, y + 0.5, z + 0.5, world);
-                            return Math.max(0, SableSubLevelHandler.floodWaterSurface(level, world[0], world[1], world[2], gameTime)
+                            double head = Math.max(0, SableSubLevelHandler.floodWaterSurface(level, world[0], world[1], world[2], gameTime)
                                     - (world[1] - 0.5));
+                            if (head > 0 && !wetOpening[0]) {
+                                System.arraycopy(world, 0, opening, 0, 3);
+                                wetOpening[0] = true;
+                            }
+                            return head;
                         }, 0.1, SableSeasConfig.floodRate.get());
                 current.changed |= !Arrays.equals(before, ship.grid.snapshot());
+                if (gameTime % 4 == 0 && wetOpening[0] && ship.grid.totalVolume() > volumeBefore + 0.00001f) {
+                    double vx = ship.worldX - opening[0], vy = ship.worldY - opening[1], vz = ship.worldZ - opening[2];
+                    double distance = Math.max(0.001, Math.sqrt(vx * vx + vy * vy + vz * vz));
+                    for (int i = 0; i < 8; i++) level.sendParticles(net.minecraft.core.particles.ParticleTypes.SPLASH,
+                            opening[0], opening[1], opening[2], 0, vx / distance * 0.3,
+                            vy / distance * 0.15 + 0.1, vz / distance * 0.3, 1);
+                }
             }
             if (gameTime % 4 == 0) syncNearby(level, id, ship);
             double volume = 0, cx = 0, cy = 0, cz = 0;

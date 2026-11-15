@@ -65,7 +65,7 @@ public class SableSeasClient {
 
     private static void registerThrownWaterRenderer(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(com.toin.piratesableseas.registry.ModEntities.THROWN_WATER.get(),
-                net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
+                net.minecraft.client.renderer.entity.NoopRenderer::new);
     }
 
     private static void registerAnchorModel(ModelEvent.RegisterAdditional event) {

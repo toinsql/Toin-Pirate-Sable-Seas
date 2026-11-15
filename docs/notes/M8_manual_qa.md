@@ -1,6 +1,6 @@
 # M8 flooding: manual QA checklist
 
-Status: **not run**. Record the mod build, game mode, hull, location, shader pack and results for each run. Use a backup or disposable world and grant permission level 2 for the debug commands. M7 currently removes its visual occlusion immediately after a breach; treat any resulting ocean intrusion as a known failure, not a successful flooding result.
+Status: user tested commands, gradual inflow, repair retention and bucket collection. User reported flickering/displaced surfaces and lost occlusion; the corrective build needs a retest. Record the mod build, hull and shader pack for each run. Use a backup or disposable world and grant permission level 2 for the debug commands.
 
 ## Setup
 
@@ -14,9 +14,9 @@ Status: **not run**. Record the mod build, game mode, hull, location, shader pac
 - [ ] Break one hull block about two blocks below sea level. Water appears slowly as a thin floor layer, not as a full block. Record elapsed time and volume.
 - [ ] Leave the hole open for approximately 1–2 minutes. Observe whether the ship becomes visibly heavier and sinks lower; record time, volume and change in waterline.
 - [ ] Plug the hole. Confirm the volume stops increasing and water already inside remains available.
-- [ ] With at least one cell-volume of water near the target, right-click with an empty bucket. One bucket fills and approximately 1.0 volume disappears. With less than 1.0 available, confirm the action-bar message and no water loss.
-- [ ] Shift + right-click with a water bucket: water travels approximately 8–12 blocks, splashes, and leaves an empty bucket in survival. Confirm creative retains the bucket. Without Shift, confirm the vanilla bucket still places water.
-- [ ] Look through the breach and around the hull: outside ocean waves stay outside the managed interior; only the thin internal flood layer appears inside. Note the known M7 occlusion issue if it fails.
+- [ ] With any positive water volume near the target, right-click with an empty bucket. One bucket fills and up to 1.0 volume disappears; smaller puddles are emptied completely. A completely dry target reports no water.
+- [ ] Shift + right-click with a water bucket: a directed droplet stream appears without a flying bucket, splashes at impact, and leaves an empty bucket in survival. Judge spread, trajectory and appearance. Confirm creative retains the bucket. Without Shift, confirm vanilla still places water.
+- [ ] Look through the breach and around the hull: outside ocean waves remain visible in the aperture, not throughout the interior. Inward splash appears while water enters. The internal layer stays attached to the hull and respects partial block shapes.
 - [ ] Save and quit, then reload. Confirm flood levels and their position persist within 8-bit quantisation tolerance.
 - [ ] In multiplayer, join with a second player and approach the ship. Confirm both players see the same flood layer and bucket changes propagate; note timing and any mismatch.
 
