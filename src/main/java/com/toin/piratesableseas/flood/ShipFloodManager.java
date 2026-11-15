@@ -31,6 +31,8 @@ public final class ShipFloodManager {
         byte[] sent;
         int minX, minY, minZ, sizeX, sizeY, sizeZ;
         double worldX, worldY, worldZ;
+        final double[] pose = new double[10];
+        boolean hasPose;
         final Set<UUID> receivers = new HashSet<>();
         boolean tooLargeReported;
         ShipFlood(HullInteriorMap map) { this.map = map; grid = new FloodGrid(map); }
@@ -98,8 +100,9 @@ public final class ShipFloodManager {
                 ship.changed = true;
             }
             ship.lastSeen = gameTime;
-            double[] pose = new double[10];
-            if (!SableSubLevelHandler.getInteriorTransform(subLevel, pose)) return;
+            double[] pose = ship.pose;
+            ship.hasPose = SableSubLevelHandler.getInteriorTransform(subLevel, pose);
+            if (!ship.hasPose) return;
             double[] center = new double[3];
             transform(pose, ((double) map.minX() + map.maxX() + 1) * 0.5,
                     ((double) map.minY() + map.maxY() + 1) * 0.5,
@@ -142,6 +145,53 @@ public final class ShipFloodManager {
                 ships.entrySet().removeIf(e -> gameTime - e.getValue().lastSeen > 200);
             }
         } catch (Throwable ignored) {}
+    }
+
+    public record DebugStatus(String id, int interiorCells, float volume, int openings) {}
+
+    /** Closest active ship by distance to its oriented plot box. */
+    public static String nearest(ServerLevel level, double x, double y, double z, double range) {
+        Map<String, ShipFlood> ships = LEVELS.get(level);
+        if (ships == null || !Double.isFinite(range) || range < 0) return null;
+        String closest = null;
+        double best = range * range;
+        double[] local = new double[3];
+        for (var entry : ships.entrySet()) {
+            ShipFlood ship = entry.getValue();
+            if (!ship.hasPose || ship.map.interiorCount() == 0 || level.getGameTime() - ship.lastSeen > 2) continue;
+            double[] p = ship.pose;
+            HullTransformMath.worldToLocal(x, y, z, p[0], p[1], p[2], p[3], p[4], p[5], p[6], local);
+            HullInteriorMap m = ship.map;
+            double dx = outside(local[0], m.minX() * p[7], ((double) m.maxX() + 1) * p[7]);
+            double dy = outside(local[1], m.minY() * p[8], ((double) m.maxY() + 1) * p[8]);
+            double dz = outside(local[2], m.minZ() * p[9], ((double) m.maxZ() + 1) * p[9]);
+            double distance = dx * dx + dy * dy + dz * dz;
+            if (distance <= best) { closest = entry.getKey(); best = distance; }
+        }
+        return closest;
+    }
+
+    private static double outside(double value, double a, double b) {
+        return Math.max(0, Math.max(Math.min(a, b) - value, value - Math.max(a, b)));
+    }
+
+    public static boolean fill(ServerLevel level, String id, float amount) {
+        Map<String, ShipFlood> ships = LEVELS.get(level);
+        ShipFlood ship = ships == null ? null : ships.get(id);
+        if (ship == null) return false;
+        ship.grid.fill(amount);
+        ship.changed = true;
+        return true;
+    }
+
+    public static DebugStatus status(ServerLevel level, String id) {
+        Map<String, ShipFlood> ships = LEVELS.get(level);
+        ShipFlood ship = ships == null ? null : ships.get(id);
+        if (ship == null) return null;
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        int openings = ship.grid.countOpenings((x, y, z) -> !level.hasChunk(x >> 4, z >> 4)
+                || level.getBlockState(pos.set(x, y, z)).blocksMotion());
+        return new DebugStatus(id, ship.map.interiorCount(), ship.grid.totalVolume(), openings);
     }
 
     public static void unload(ServerLevel level) {

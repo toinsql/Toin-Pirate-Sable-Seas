@@ -15,6 +15,8 @@ M8.7 adds a thrown-water projectile on Shift-right-click with a water bucket. Im
 
 M8.8 invalidates both hull maps on server block placement/breaking and preserves water only in cells shared by the old and new interior maps. `./gradlew test --no-daemon` passed, including changed-bounds remapping and a synthetic sequence that closes a hole, conserves the water and drains a bucket. Server block events, actual hole repair and bucket use have not been tested in game. M7's independent visual occlusion behaviour after a breach remains unresolved.
 
+M8.9 adds permission-level-2 debug commands for fill, clear, status, flood rate and water mass scale, plus `docs/notes/M8_manual_qa.md`. `./gradlew compileJava test --no-daemon` passed, including grid fill and open-face counting tests. Commands and the QA checklist have not been exercised in game. The milestone remains pending gameplay and multiplayer validation; see the known issues below.
+
 ## Done
 - M7 handoff to M8: user-approved hull occlusion, fractional block shapes, dry-interior handling, marine view (including Super Duper Vanilla) and the final shader foam appearance/control integration are retained. User feedback accepted the foam reflection and density synchronization before the distance-fog experiment. That experiment was reverted; no visual-success claim from it applies to the current code.
 - M7 foam reflection/control parity: SDV ocean foam is now pigment/coverage in the native WATER material before lighting, retaining its normal, smoothness and reflection buffers. Regular/storm/whitecap masks reuse existing vertex attributes and hull clipping, with a shared GLSL coverage function instead of the approximate density/opacity boosts. Linear premultiplied pigment composition avoids double attenuation on transparent water. Java tests (271), ten actual SDV pairs, 192 original/shared/native coverage cases and 20 composition cases passed. Automated density-1 captures with SDV on/off/on confirmed the integrated path, sunlight and clean shutdown; Iris configuration was restored byte-for-byte. Other packs retain the generic fallback.
@@ -48,6 +50,6 @@ M8.8 invalidates both hull maps on server block placement/breaking and preserves
 - M7 cached chunk meshes do not automatically rebuild when a hull moves or its map changes. Crests above an open hull still render. AABB-only queries approximate the eyes at the top of the box; entity and camera checks use their actual positions. These limitations and gameplay checks are tracked in `docs/notes/M7_manual_qa.md`.
 
 ## Next step
-Validate M8 server and multiplayer behaviour, reconcile the independent performance-branch changes, and plan gradual M7/M8 occlusion and internal-water rendering; do not reopen the rejected distance-fog work.
+Run the M8 checklist, validate server and multiplayer behaviour, reconcile the independent performance-branch changes, and address gradual M7/M8 occlusion and internal-water rendering; do not reopen the rejected distance-fog work.
 
 Deferred backlog: the remaining compatibility/manual scenarios in `docs/notes/M7_manual_qa.md` and OPT1 measurements in `docs/notes/OPT1_performance.md` remain documented separately; they do not block the user's move to M8.

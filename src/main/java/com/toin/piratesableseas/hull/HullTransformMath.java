@@ -4,7 +4,7 @@ package com.toin.piratesableseas.hull;
 public final class HullTransformMath {
     private HullTransformMath() {}
 
-    static void worldToLocal(double px, double py, double pz, double ox, double oy, double oz,
+    public static void worldToLocal(double px, double py, double pz, double ox, double oy, double oz,
             double qx, double qy, double qz, double qw, double[] out) {
         double x = px - ox, y = py - oy, z = pz - oz;
         double tx = 2.0 * (-qy * z + qz * y);

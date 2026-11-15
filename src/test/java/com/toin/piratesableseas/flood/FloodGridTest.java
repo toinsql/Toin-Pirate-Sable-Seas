@@ -36,6 +36,18 @@ class FloodGridTest {
         assertEquals(0, grid.totalVolume());
     }
 
+    @Test void debugFillAndOpeningCountUseInteriorFaces() {
+        FloodGrid grid = hull();
+        assertEquals(21, grid.countOpenings(solid)); // Open deck, despite watertight walls.
+        hole();
+        assertEquals(22, grid.countOpenings(solid));
+        grid.fill(0.5f);
+        assertEquals(31.5f, grid.totalVolume());
+        grid.fill(0);
+        assertEquals(0, grid.totalVolume());
+        assertThrows(IllegalArgumentException.class, () -> grid.fill(1.01f));
+    }
+
     @Test void holeFillsSlowlyAndSettlesToFloor() {
         FloodGrid grid = hull();
         hole();

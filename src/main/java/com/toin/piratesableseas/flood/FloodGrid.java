@@ -45,6 +45,31 @@ public final class FloodGrid {
         return (float) sum;
     }
 
+    /** Sets all interior cells to the requested level. */
+    public void fill(float value) {
+        if (!Float.isFinite(value) || value < 0 || value > 1) throw new IllegalArgumentException("Invalid water level");
+        for (int y = interior.minY(); y <= interior.maxY(); y++)
+            for (int z = interior.minZ(); z <= interior.maxZ(); z++)
+                for (int x = interior.minX(); x <= interior.maxX(); x++)
+                    if (interior.isInterior(x, y, z)) level[index(x, y, z)] = value;
+    }
+
+    /** Counts exposed interior faces, including dry openings and an open deck. */
+    public int countOpenings(HullInteriorMap.SolidQuery solid) {
+        Objects.requireNonNull(solid, "solid");
+        int count = 0;
+        for (int y = interior.minY(); y <= interior.maxY(); y++)
+            for (int z = interior.minZ(); z <= interior.maxZ(); z++)
+                for (int x = interior.minX(); x <= interior.maxX(); x++) {
+                    if (!interior.isInterior(x, y, z) || solid.isSolid(x, y, z)) continue;
+                    for (int[] d : FACES) {
+                        int nx = x + d[0], ny = y + d[1], nz = z + d[2];
+                        if (!interior.isInterior(nx, ny, nz) && !solid.isSolid(nx, ny, nz)) count++;
+                    }
+                }
+        return count;
+    }
+
     public float[] snapshot() { return level.clone(); }
 
     /** Copies levels at coordinates that remain interior in both maps. */

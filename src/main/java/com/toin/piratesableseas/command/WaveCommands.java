@@ -73,6 +73,7 @@ public final class WaveCommands {
         root.then(Commands.literal("status").executes(ctx -> showStatus(ctx.getSource())));
         root.then(Commands.literal("coastal").executes(ctx -> showCoastalStatus(ctx.getSource())));
         root.then(SubLevelDebugCommand.build());
+        root.then(FloodDebugCommand.build());
 
         // /sableseas preset <calm|gentle|normal|rough|stormy|hurricane>
         root.then(Commands.literal("preset")
