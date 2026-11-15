@@ -37,13 +37,17 @@ public class SableSeasClient {
         modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
 
         modEventBus.addListener(OceanFoamRenderType::onRegisterShaders);
+        modEventBus.addListener(OceanWaterRenderType::registerShader);
+        modEventBus.addListener(OceanDistanceFog::registerShader);
         modEventBus.addListener(MarineViewRenderer::registerShader);
         modEventBus.addListener(SableSeasClient::registerAnchorRenderer);
         modEventBus.addListener(SableSeasClient::registerAnchorModel);
         // Capture opaque depth before the ocean pass, then composite marine view after the world.
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, MarineViewRenderer::render);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGH, OceanRenderer::onRenderLevelStage);
+        NeoForge.EVENT_BUS.addListener(OceanDistanceFog::renderHorizon);
         NeoForge.EVENT_BUS.addListener(SableSeasClient::onComputeFogColor);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, OceanDistanceFog::captureAir);
         NeoForge.EVENT_BUS.addListener(SableSeasClient::onAnchorImpactCamera);
         NeoForge.EVENT_BUS.addListener(SableSeasClient::onRenderFog);
         NeoForge.EVENT_BUS.addListener(SableSeasClient::onClientTick);
@@ -87,6 +91,7 @@ public class SableSeasClient {
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) {
+            OceanDistanceFog.release();
             MarineViewRenderer.release();
             OceanFoamRenderType.releaseShaderResources();
         }
@@ -142,6 +147,22 @@ public class SableSeasClient {
         if (camera.getFluidInCamera() == net.minecraft.world.level.material.FogType.WATER) {
             event.setNearPlaneDistance(-8.0f);
             event.setFarPlaneDistance(96.0f);
+            event.setCanceled(true);
+        } else if (event.getType() == net.minecraft.world.level.material.FogType.NONE
+                && event.getMode() == net.minecraft.client.renderer.FogRenderer.FogMode.FOG_TERRAIN
+                && event.getFarPlaneDistance() > 32) {
+            var level = Minecraft.getInstance().level;
+            double height = pos.y - GerstnerOcean.getSeaLevel();
+            if (level == null || level.dimension() != net.minecraft.world.level.Level.OVERWORLD
+                    || height <= 0 || IrisCompat.isShaderPackActive(level.getGameTime())) return;
+            if (!OceanDistanceFog.nearOcean(level, pos.x, pos.z)) return;
+            // Sphere distance includes altitude. Project the same horizontal
+            // chunk boundary into that sphere for BOTH land and ocean material.
+            double radius = Math.min(event.getFarPlaneDistance(), OceanDistanceFogMath.radius(512,
+                    Minecraft.getInstance().options.getEffectiveRenderDistance() * 16));
+            event.setNearPlaneDistance(OceanDistanceFogMath.aerialDistance(OceanDistanceFogMath.fogStart(radius),height));
+            event.setFarPlaneDistance(OceanDistanceFogMath.aerialDistance(OceanDistanceFogMath.fogEnd(radius),height));
+            event.setFogShape(com.mojang.blaze3d.shaders.FogShape.SPHERE);
             event.setCanceled(true);
         }
     }

@@ -12,6 +12,15 @@ import net.minecraft.client.renderer.RenderType;
  * wave meshes from mixing or double-tinting.
  */
 public final class OceanWaterRenderType extends RenderType {
+    private static net.minecraft.client.renderer.ShaderInstance shader;
+
+    public static void registerShader(net.neoforged.neoforge.client.event.RegisterShadersEvent event) {
+        try {
+            event.registerShader(new net.minecraft.client.renderer.ShaderInstance(event.getResourceProvider(),
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("sableseas", "ocean_translucent"), DefaultVertexFormat.BLOCK), loaded -> shader = loaded);
+        } catch (java.io.IOException ex) { throw new java.io.UncheckedIOException(ex); }
+    }
+    static void updateFog() { if (shader != null) OceanDistanceFog.apply(shader); }
 
     private static final RenderType OCEAN_WATER = RenderType.create(
             "sableseas_ocean_water",
@@ -21,7 +30,7 @@ public final class OceanWaterRenderType extends RenderType {
             false,
             false,
             RenderType.CompositeState.builder()
-                    .setShaderState(RENDERTYPE_TRANSLUCENT_SHADER)
+                    .setShaderState(new ShaderStateShard(() -> shader))
                     .setTextureState(BLOCK_SHEET_MIPPED)
                     .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
                     .setLightmapState(LIGHTMAP)
