@@ -241,13 +241,27 @@ public class OceanRenderer {
         Vec3 camPos = camera.getPosition();
         double seaLevel = GerstnerOcean.getSeaLevel();
 
-        // Deep underwater views are outside the surface mesh's vertical range.
-        if (camPos.y < seaLevel - 30.0) {
+        // Only render when camera is within ocean altitude range
+        if (camPos.y < seaLevel - 30.0 || camPos.y > seaLevel + 100.0) {
             return;
         }
 
         // Fast check: verify water exists near player (radius 48m, covers beaches, cliffs, docks, and boats)
-        if (!OceanDistanceFog.nearOcean(level, camPos.x, camPos.z)) return;
+        mutPos.set(camPos.x, seaLevel - 1.0, camPos.z);
+        if (!hasSourceWaterColumn(level, mutPos)) {
+            boolean hasWaterNearby = false;
+            for (int dx = -48; dx <= 48; dx += 16) {
+                for (int dz = -48; dz <= 48; dz += 16) {
+                    mutPos.set(camPos.x + dx, seaLevel - 1.0, camPos.z + dz);
+                    if (hasSourceWaterColumn(level, mutPos)) {
+                        hasWaterNearby = true;
+                        break;
+                    }
+                }
+                if (hasWaterNearby) break;
+            }
+            if (!hasWaterNearby) return;
+        }
 
         PoseStack poseStack = event.getPoseStack();
         MultiBufferSource.BufferSource bufferSource = mc.renderBuffers().bufferSource();
@@ -363,10 +377,6 @@ public class OceanRenderer {
         int rawFarDist = SableSeasConfig.Resolved.farDistance();
         int effectiveFar = Math.min(rawFarDist, Math.min(mcRenderDistBlocks, 512));
         int r2 = Math.max(16, (effectiveFar / 16) * 16);
-        // The near-water search above already established the ocean context;
-        // the camera column itself may contain a dock or a ship's mechanism.
-        boolean distantOcean = !IrisCompat.isShaderPackActive(gameTime);
-        r2 = OceanDistanceFogMath.horizonRadius(r2, mcRenderDistBlocks, distantOcean);
         int step2 = 16;
         int steps2 = Math.min(MAX_STEPS_2, (r2 * 2) / step2);
         int count2 = steps2 + 1;
@@ -378,7 +388,6 @@ public class OceanRenderer {
         double weather = GerstnerOcean.getWeatherIntensity();
         double timeSec = (gameTime + partialTick) / GerstnerOcean.TICKS_PER_SECOND;
         double baseWaterLevel = GerstnerOcean.getRestSurfaceHeight() + 0.015;
-        int horizonLight = distantOcean ? sampleWaterLight(level, camX, camZ, (float) baseWaterLevel, (int) seaLevel) & 0xFFFF0000 : 0;
 
         OceanConfig cfg = GerstnerOcean.getConfig();
         double heightMultiplier = cfg.heightScale() * weather;
@@ -445,18 +454,6 @@ public class OceanRenderer {
                     mutPos.set(wx, (int) (seaLevel - 1), wz);
                     boolean water = hasSourceWaterColumn(level, mutPos);
                     isWaterCol2[idx] = water;
-
-                    // Optical continuation only in unknown distant chunks of an
-                    // open ocean. Never loads chunks or overwrites known land.
-                    if (!water && distantOcean && level.getChunkSource().getChunkNow((int) Math.floor(wx) >> 4, (int) Math.floor(wz) >> 4) == null) {
-                        isWaterCol2[idx] = true;
-                        vertY2[idx] = (float) baseWaterLevel;
-                        factorVal2[idx] = 1;
-                        foamVal2[idx] = stormFoam2[idx] = whitecapVal2[idx] = 0;
-                        vertLight2[idx] = horizonLight;
-                        vertA2[idx] = 1;
-                        continue;
-                    }
 
                     if (!water) {
                         FAR_SHORE_FOAM_STABILIZER.forget((int) wx >> 4, (int) wz >> 4);
@@ -540,18 +537,6 @@ public class OceanRenderer {
                     mutPos.set(wx, (int) (seaLevel - 1), wz);
                     boolean water = hasSourceWaterColumn(level, mutPos);
                     isWaterCol1[idx] = water;
-
-                    // Missing chunks can begin inside this LOD as well as Ring 2.
-                    // Fill only unknown cells; loaded coast/land keeps its source-water mask.
-                    if (!water && distantOcean && level.getChunkSource().getChunkNow((int) Math.floor(wx) >> 4, (int) Math.floor(wz) >> 4) == null) {
-                        isWaterCol1[idx] = true;
-                        vertY1[idx] = (float) baseWaterLevel;
-                        factorVal1[idx] = 1;
-                        foamVal1[idx] = stormFoam1[idx] = whitecapVal1[idx] = 0;
-                        vertLight1[idx] = horizonLight;
-                        vertA1[idx] = 1;
-                        continue;
-                    }
 
                     if (!water) {
                         MID_SHORE_FOAM_STABILIZER.forget((int) wx >> 2, (int) wz >> 2);
@@ -1023,7 +1008,6 @@ public class OceanRenderer {
         }
 
         renderHulls = HullInteriorQuery.renderHulls(level, partialTick);
-        OceanDistanceFog.prepare(level, camX, camZ, r2, mcRenderDistBlocks, partialTick);
         if (shaderPack && texturedFoam) {
             FOAM_NORMALS0.update(vertY0, count0, minX0, minZ0, STEP_0);
             if (r2 > radius0) FOAM_NORMALS1.update(vertY1, count1, minX1, minZ1, STEP_1);
@@ -1224,7 +1208,6 @@ public class OceanRenderer {
             shaderWhitecapsPending = whitecapsConsumer != null;
             return;
         }
-        OceanWaterRenderType.updateFog();
         bufferSource.endBatch(waterType);
         if (foamConsumer != null) {
             OceanFoamRenderType.updateUniforms((float) timeSec, camX, camY, camZ);
