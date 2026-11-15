@@ -373,6 +373,17 @@ public final class SableSubLevelHandler {
         }
     }
 
+    /** Active client sublevels, using the same container lookup as the wake renderer. */
+    public static List<Object> getClientSubLevels(net.minecraft.client.multiplayer.ClientLevel level) {
+        if (!initialized) init();
+        if (!sableAvailable || level == null || clientContainerMethod == null) return Collections.emptyList();
+        try {
+            return getAllSubLevels(clientContainerMethod.invoke(null, level));
+        } catch (Throwable ignored) {
+            return Collections.emptyList();
+        }
+    }
+
     /**
      * Processes client hydrodynamics, visual wakes, splash particles, and Wakes mod node injection for a single SubLevel.
      */
