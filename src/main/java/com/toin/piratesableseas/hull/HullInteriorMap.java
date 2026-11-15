@@ -71,6 +71,20 @@ public final class HullInteriorMap {
     public static HullInteriorMap compute(SolidQuery solid, int minX, int minY, int minZ,
             int maxX, int maxY, int maxZ, int maxRayLength, int minRayHits, long version,
             Map<Integer, List<Box>> partialShapes) {
+        return compute(solid, minX, minY, minZ, maxX, maxY, maxZ, maxRayLength, minRayHits,
+                version, partialShapes, true);
+    }
+
+    /** Classifies hull volume even when a breach connects it to the exterior. */
+    public static HullInteriorMap computeFloodInterior(SolidQuery solid, int minX, int minY, int minZ,
+            int maxX, int maxY, int maxZ, int maxRayLength, int minRayHits, long version) {
+        return compute(solid, minX, minY, minZ, maxX, maxY, maxZ, maxRayLength, minRayHits,
+                version, Map.of(), false);
+    }
+
+    private static HullInteriorMap compute(SolidQuery solid, int minX, int minY, int minZ,
+            int maxX, int maxY, int maxZ, int maxRayLength, int minRayHits, long version,
+            Map<Integer, List<Box>> partialShapes, boolean removeOpen) {
         Objects.requireNonNull(solid, "solid");
         long sx = (long) maxX - minX + 1;
         long sy = (long) maxY - minY + 1;
@@ -96,6 +110,15 @@ public final class HullInteriorMap {
                         solidBelow = true;
                         continue;
                     }
+                    // A small breach in the floor must not erase the compartment
+                    // immediately above it in the flooding classification.
+                    if (!solidBelow && !removeOpen && y > 0) {
+                        int by = minY + y - 1;
+                        solidBelow = (x > 0 && solid.isSolid(minX + x - 1, by, minZ + z))
+                                || (x + 1 < sizeX && solid.isSolid(minX + x + 1, by, minZ + z))
+                                || (z > 0 && solid.isSolid(minX + x, by, minZ + z - 1))
+                                || (z + 1 < sizeZ && solid.isSolid(minX + x, by, minZ + z + 1));
+                    }
                     if (!solidBelow) continue;
                     int hits = 0;
                     for (int[] direction : DIRECTIONS) {
@@ -115,7 +138,7 @@ public final class HullInteriorMap {
                 }
             }
         }
-        if (!bits.isEmpty()) removeOpenCells(solid, minX, minY, minZ, sizeX, sizeY, sizeZ, bits);
+        if (removeOpen && !bits.isEmpty()) removeOpenCells(solid, minX, minY, minZ, sizeX, sizeY, sizeZ, bits);
         return new HullInteriorMap(minX, minY, minZ, maxX, maxY, maxZ, sizeX, sizeZ, bits,
                 buildRenderBoxes(solid, bits, minX, minY, minZ, sizeX, sizeY, sizeZ, partialShapes), version);
     }

@@ -314,6 +314,7 @@ public final class SableSubLevelHandler {
 
             for (Object subLevel : subLevels) {
                 if (subLevel == null) continue;
+                com.toin.piratesableseas.flood.ShipFloodManager.tick(level, subLevel, gameTime);
                 simulateSubLevelHydrodynamics(level, subLevel, gameTime, deltaTime);
             }
         } catch (Throwable t) {
@@ -1470,6 +1471,37 @@ public final class SableSubLevelHandler {
         return new GerstnerOcean.WaveSample(x, surface, z, WaveVec3.UP,
                 new WaveVec3(1.0, 0.0, 0.0), new WaveVec3(0.0, 0.0, 1.0), WaveVec3.ZERO, 1.0, 0.0);
     }
+
+    public static double floodWaterSurface(ServerLevel level, double x, double y, double z, long gameTime) {
+        return sampleHullPointWater(level, new WaveVec3(x, y, z), gameTime).displacedY();
+    }
+
+    /** Applies flood weight at its world centre, using the same impulse path as other forces. */
+    public static void applyFloodWeight(ServerLevel level, Object subLevel, double waterMass,
+            double x, double y, double z) {
+        Object handle = getRigidBodyHandle(subLevel, level);
+        double mass = getMass(subLevel);
+        Vector3d com = getCenterOfMass(subLevel);
+        Quaterniond orientation = getOrientationFromPose(getPose(subLevel));
+        if (handle == null || !isHandleValid(handle) || com == null || orientation == null || mass <= 0) return;
+        try {
+            Object pose = getPose(subLevel);
+            Vec3 worldCom = (Vec3) pose.getClass().getMethod("transformPosition", Vec3.class)
+                    .invoke(pose, new Vec3(com.x, com.y, com.z));
+            Object tracker = subLevel.getClass().getMethod("getMassTracker").invoke(subLevel);
+            Object inverse = tracker.getClass().getMethod("getInverseInertiaTensor").invoke(tracker);
+            if (!(inverse instanceof Matrix3dc inertia)) return;
+            Vector3d impulse = new Vector3d(0, -waterMass * GRAVITY / 20.0, 0);
+            Vector3d torque = new Vector3d(x - worldCom.x, y - worldCom.y, z - worldCom.z).cross(impulse);
+            Vector3d angular = orientation.transform(inertia.transform(orientation.transformInverse(new Vector3d(torque))));
+            Vector3d linear = new Vector3d(impulse).div(mass);
+            if (!impulse.isFinite() || !torque.isFinite() || !angular.isFinite() || !linear.isFinite()) return;
+            applyImpulseToPhysicsHandle(handle, impulse, torque, linear.x, linear.y, linear.z,
+                    angular.x, angular.y, angular.z);
+        } catch (Throwable ignored) {}
+    }
+
+    public static double floodHullMass(Object subLevel) { return getMass(subLevel); }
 
     private static GerstnerOcean.WaveSample noWaterSample(double x, double y, double z) {
         return new GerstnerOcean.WaveSample(x, y - 5.0, z, WaveVec3.UP,

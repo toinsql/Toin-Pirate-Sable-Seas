@@ -20,6 +20,8 @@ class HullTransformMathTest {
     @Test void knownForwardTransformRoundTrips() {
         double[] out = new double[3];
         // A 120-degree rotation around (1,1,1) cycles (x,y,z) to (z,x,y).
+        HullTransformMath.localToWorld(2, 4, 3, 10, -4, 5, 0.5, 0.5, 0.5, 0.5, out);
+        assertArrayEquals(new double[] {13, -2, 9}, out, 1e-10);
         HullTransformMath.worldToLocal(13, -2, 9, 10, -4, 5, 0.5, 0.5, 0.5, 0.5, out);
         assertArrayEquals(new double[] {2, 4, 3}, out, 1e-10);
     }

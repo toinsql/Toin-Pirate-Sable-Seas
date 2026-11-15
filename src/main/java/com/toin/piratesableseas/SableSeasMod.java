@@ -59,6 +59,7 @@ public class SableSeasMod {
 
         modContainer.registerConfig(ModConfig.Type.CLIENT, SableSeasConfig.CLIENT_SPEC);
         modContainer.registerConfig(ModConfig.Type.COMMON, SableSeasConfig.COMMON_SPEC);
+        modContainer.registerConfig(ModConfig.Type.SERVER, SableSeasConfig.SERVER_SPEC);
 
         modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(this::registerPayloads);
@@ -78,6 +79,7 @@ public class SableSeasMod {
         });
         NeoForge.EVENT_BUS.addListener((LevelEvent.Unload event) -> {
             if (event.getLevel() instanceof Level level) {
+                if (level instanceof ServerLevel server) com.toin.piratesableseas.flood.ShipFloodManager.unload(server);
                 CoastalWaveField.unload(level);
                 com.toin.piratesableseas.hull.HullInteriorManager.unload(level);
                 com.toin.piratesableseas.hull.HullInteriorQuery.unload(level);

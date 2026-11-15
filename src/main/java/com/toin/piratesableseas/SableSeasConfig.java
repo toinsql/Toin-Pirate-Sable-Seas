@@ -10,6 +10,10 @@ public class SableSeasConfig {
 
     public static final ModConfigSpec CLIENT_SPEC;
     public static final ModConfigSpec COMMON_SPEC;
+    public static final ModConfigSpec SERVER_SPEC;
+    public static final ModConfigSpec.BooleanValue floodingEnabled;
+    public static final ModConfigSpec.DoubleValue floodRate;
+    public static final ModConfigSpec.DoubleValue waterMassPerCell;
 
     public static final ModConfigSpec.EnumValue<GraphicsPreset> preset;
     public static final ModConfigSpec.IntValue nearRadius;
@@ -110,6 +114,15 @@ public class SableSeasConfig {
                 .defineInRange("coastalRefractionRadius", 35.0, 10.0, 64.0);
 
         COMMON_SPEC = commonBuilder.build();
+
+        ModConfigSpec.Builder serverBuilder = new ModConfigSpec.Builder();
+        serverBuilder.push("flooding");
+        floodingEnabled = serverBuilder.define("enabled", true);
+        floodRate = serverBuilder.defineInRange("rate", 0.3, 0.0, 10.0);
+        waterMassPerCell = serverBuilder.comment("Mass scale: 1000 gives 100 flooded cells half the ship mass.")
+                .defineInRange("waterMassPerCell", 1000.0, 0.0, 1000000.0);
+        serverBuilder.pop();
+        SERVER_SPEC = serverBuilder.build();
     }
 
     /**

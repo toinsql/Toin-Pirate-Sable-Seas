@@ -73,6 +73,26 @@ class HullInteriorMapTest {
         assertFalse(map.isInterior(OX + 7, OY + 3, OZ + 4));
     }
 
+    @Test void floodClassificationKeepsCompartmentAtWallHole() {
+        boolean[][][] blocks = grid();
+        hull(blocks, 3, true);
+        blocks[7][2][2] = false;
+        HullInteriorMap map = HullInteriorMap.computeFloodInterior((x, y, z) -> blocks[x - OX][y - OY][z - OZ],
+                OX, OY, OZ, OX + 14, OY + 4, OZ + 8, 32, 6, 0);
+        assertTrue(map.isInterior(OX + 7, OY + 2, OZ + 3));
+        assertFalse(map.isInterior(OX + 7, OY + 2, OZ + 2));
+    }
+
+    @Test void floodClassificationKeepsCellAboveFloorHole() {
+        boolean[][][] blocks = grid();
+        hull(blocks, 3, true);
+        blocks[7][0][4] = false;
+        HullInteriorMap map = HullInteriorMap.computeFloodInterior((x, y, z) -> blocks[x - OX][y - OY][z - OZ],
+                OX, OY, OZ, OX + 14, OY + 4, OZ + 8, 32, 6, 0);
+        assertTrue(map.isInterior(OX + 7, OY + 1, OZ + 4));
+        assertFalse(map.isInterior(OX + 7, OY, OZ + 4));
+    }
+
     @Test void fallingOntoDryDeckDoesNotSplashAboveTheRim() {
         boolean[][][] blocks = grid();
         hull(blocks, 3, true);

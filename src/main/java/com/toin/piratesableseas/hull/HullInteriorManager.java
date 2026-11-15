@@ -36,7 +36,7 @@ public final class HullInteriorManager {
 
     private HullInteriorManager() {}
 
-    private record Key(Level level, Object id) {}
+    private record Key(Level level, Object id, boolean flooding) {}
     private record Identity(Object value) {
         @Override public boolean equals(Object other) { return other instanceof Identity i && i.value == value; }
         @Override public int hashCode() { return System.identityHashCode(value); }
@@ -63,6 +63,14 @@ public final class HullInteriorManager {
 
     /** Returns the latest completed map, scheduling larger computations on a daemon thread. */
     public static HullInteriorMap getOrCompute(Level level, Object subLevel, long gameTime) {
+        return getOrCompute(level, subLevel, gameTime, false);
+    }
+
+    public static HullInteriorMap getOrComputeFloodInterior(Level level, Object subLevel, long gameTime) {
+        return getOrCompute(level, subLevel, gameTime, true);
+    }
+
+    private static HullInteriorMap getOrCompute(Level level, Object subLevel, long gameTime, boolean flooding) {
         try {
             if (level == null || subLevel == null || SableSubLevelHandler.isRemoved(subLevel)) return null;
             Object plot = subLevel.getClass().getMethod("getPlot").invoke(subLevel);
@@ -75,7 +83,7 @@ public final class HullInteriorManager {
             Object id;
             try { id = subLevel.getClass().getMethod("getUniqueId").invoke(subLevel); }
             catch (Throwable ignored) { id = null; }
-            Key key = new Key(level, id != null ? id : new Identity(subLevel));
+            Key key = new Key(level, id != null ? id : new Identity(subLevel), flooding);
             synchronized (CACHE) {
                 Entry entry = CACHE.get(key);
                 if (entry != null && entry.subLevel != subLevel) {
@@ -100,7 +108,7 @@ public final class HullInteriorManager {
                 BlockSnapshot solids = snapshot(plot, bounds);
                 if (solids == null) return null;
                 if (bounds.cells() <= ASYNC_THRESHOLD) {
-                    entry.map = compute(solids, bounds, gameTime);
+                    entry.map = compute(solids, bounds, gameTime, flooding);
                     entry.dirty = false;
                     return entry.map;
                 }
@@ -108,7 +116,7 @@ public final class HullInteriorManager {
                 target.pendingBounds = bounds;
                 target.pending = EXECUTOR.submit(() -> {
                     HullInteriorMap result = null;
-                    try { result = compute(solids, bounds, gameTime); } catch (Throwable ignored) {}
+                    try { result = compute(solids, bounds, gameTime, flooding); } catch (Throwable ignored) {}
                     synchronized (CACHE) {
                         if (CACHE.get(key) == target && target.generation == generation) {
                             if (result != null) {
@@ -245,8 +253,11 @@ public final class HullInteriorManager {
         return shape;
     }
 
-    private static HullInteriorMap compute(BlockSnapshot snapshot, Bounds b, long gameTime) {
+    private static HullInteriorMap compute(BlockSnapshot snapshot, Bounds b, long gameTime, boolean flooding) {
         int sx = b.maxX - b.minX + 1, sz = b.maxZ - b.minZ + 1;
+        if (flooding) return HullInteriorMap.computeFloodInterior(
+                (x, y, z) -> snapshot.solids.get(((y - b.minY) * sz + z - b.minZ) * sx + x - b.minX),
+                b.minX, b.minY, b.minZ, b.maxX, b.maxY, b.maxZ, 32, 6, gameTime);
         return HullInteriorMap.compute((x, y, z) -> snapshot.solids.get(((y - b.minY) * sz + z - b.minZ) * sx + x - b.minX),
                 b.minX, b.minY, b.minZ, b.maxX, b.maxY, b.maxZ, 32, 6, gameTime, snapshot.partialShapes);
     }

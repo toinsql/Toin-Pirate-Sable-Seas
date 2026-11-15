@@ -91,4 +91,14 @@ class FloodGridTest {
         assertThrows(IllegalArgumentException.class, () -> grid.load(new float[1]));
         assertThrows(IllegalArgumentException.class, () -> grid.set(OX + 7, OY + 1, OZ + 4, Float.NaN));
     }
+
+    @Test void floodingStillWorksAfterMapIsRecomputedWithHole() {
+        hull();
+        hole();
+        HullInteriorMap map = HullInteriorMap.computeFloodInterior(solid, OX, OY, OZ,
+                OX + 14, OY + 4, OZ + 8, 32, 6, 1);
+        FloodGrid grid = new FloodGrid(map);
+        for (int i = 0; i < 20; i++) grid.step(solid, this::head, 0.1, 0.3);
+        assertTrue(grid.totalVolume() > 0);
+    }
 }
