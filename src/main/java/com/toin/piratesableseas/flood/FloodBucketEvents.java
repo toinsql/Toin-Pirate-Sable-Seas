@@ -25,36 +25,50 @@ public final class FloodBucketEvents {
     private FloodBucketEvents() {}
 
     public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
-        if (tryScoop(event)) {
+        if (tryScoop(event, null)) {
             event.setCancellationResult(InteractionResult.SUCCESS);
             event.setCanceled(true);
         }
     }
 
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
-        if (tryScoop(event)) {
+        if (tryScoop(event, event.getHitVec())) {
             event.setCancellationResult(InteractionResult.SUCCESS);
             event.setCanceled(true);
         }
     }
 
-    private static boolean tryScoop(PlayerInteractEvent event) {
+    private static boolean tryScoop(PlayerInteractEvent event, BlockHitResult clicked) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.isSpectator()
                 || !player.getItemInHand(event.getHand()).is(Items.BUCKET)) return false;
         ServerLevel level = player.serverLevel();
         double x = player.getX(), y = player.getY() + 0.1, z = player.getZ();
-        if (!HullInteriorQuery.isDryInterior(level, x, y, z) && !HullInteriorQuery.isFloodInterior(level, x, y, z)) return false;
-        HullInteriorQuery.FloodShip ship = HullInteriorQuery.findFloodShip(level, x, y, z);
-        if (ship == null) return false;
-
         Vec3 start = player.getEyePosition();
         Vec3 end = start.add(player.getViewVector(1.0f).scale(4.5));
-        BlockHitResult hit = level.clip(new ClipContext(start, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
-        Vec3 target = hit.getType() == HitResult.Type.MISS ? player.position() : hit.getLocation();
-        Vector3d local = SableSubLevelHandler.worldToLocal(ship.sublevel(), target.x, target.y, target.z);
-        if (local == null || !local.isFinite()) return false;
-        BlockPos cell = BlockPos.containing(local.x, local.y, local.z);
-        if (!ShipFloodManager.scoop(level, ship.shipId(), cell.getX(), cell.getY(), cell.getZ())) {
+        BlockHitResult hit = clicked != null ? clicked : level.clip(new ClipContext(start, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
+        Object targetShip = null;
+        String id = null;
+        BlockPos cell = null;
+        if (hit.getType() == HitResult.Type.BLOCK) {
+            try {
+                var containing = dev.ryanhcode.sable.Sable.HELPER.getContaining(level, hit.getBlockPos());
+                if (containing != null) {
+                    targetShip = containing;
+                    id = containing.getUniqueId().toString();
+                    // Sable's block hit position and direction are already plot-local.
+                    cell = hit.getBlockPos().relative(hit.getDirection());
+                }
+            } catch (Throwable ignored) {}
+        }
+        if (targetShip == null) {
+            HullInteriorQuery.FloodShip ship = HullInteriorQuery.findFloodShip(level, x, y, z);
+            if (ship == null) return false;
+            Vector3d local = SableSubLevelHandler.worldToLocal(ship.sublevel(), x, y, z);
+            if (local == null || !local.isFinite()) return false;
+            id = ship.shipId();
+            cell = BlockPos.containing(local.x, local.y, local.z);
+        }
+        if (!ShipFloodManager.scoop(level, id, cell.getX(), cell.getY(), cell.getZ())) {
             player.displayClientMessage(Component.literal("No water here"), true);
             return true;
         }

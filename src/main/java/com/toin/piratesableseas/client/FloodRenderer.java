@@ -5,7 +5,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.toin.piratesableseas.compat.aeronautics.SableSubLevelHandler;
 import com.toin.piratesableseas.flood.ClientFloodCache;
 import com.toin.piratesableseas.hull.HullTransformMath;
-import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.ryanhcode.sable.sublevel.plot.PlotChunkHolder;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.client.Minecraft;
@@ -23,7 +22,7 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.joml.Matrix4f;
-import org.joml.Quaternionf;
+import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import org.joml.Vector3f;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.toin.piratesableseas.hull.HullQuadClip;
@@ -58,7 +57,6 @@ public final class FloodRenderer {
         TextureAtlasSprite sprite = mc.getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(WATER);
         if (sprite == null || sprite.contents().name().getPath().contains("missing")) return;
         Vec3 camera = event.getCamera().getPosition();
-        float partialTick = mc.getTimer().getGameTimeDeltaPartialTick(false);
         MultiBufferSource.BufferSource buffers = BUFFERS;
         boolean shaders = IrisCompat.isShaderPackActive(level.getGameTime());
         RenderType type = shaders ? RenderType.translucent() : OceanWaterRenderType.get();
@@ -66,11 +64,17 @@ public final class FloodRenderer {
         Object iris = IrisCompat.findBlockSensitiveBuilder(consumer);
         boolean drawn = false;
         for (Object object : SableSubLevelHandler.getClientSubLevels(level)) {
-            if (!(object instanceof SubLevel ship) || SableSubLevelHandler.isRemoved(ship)) continue;
+            if (!(object instanceof ClientSubLevel ship) || SableSubLevelHandler.isRemoved(ship)) continue;
             ClientFloodCache.ClientFlood flood = ClientFloodCache.get(ship.getUniqueId().toString());
             if (flood == null) continue;
             double[] pose = new double[10], world = new double[3];
-            if (!SableSubLevelHandler.getInteriorTransform(ship, partialTick, pose)) continue;
+            // Use Sable's already prepared render pose, without changing its partial-tick cache.
+            var displayed = ship.renderPose();
+            Vec3 origin = displayed.transformPosition(Vec3.ZERO);
+            pose[0] = origin.x; pose[1] = origin.y; pose[2] = origin.z;
+            var q = displayed.orientation(); var scale = displayed.scale();
+            pose[3] = q.x(); pose[4] = q.y(); pose[5] = q.z(); pose[6] = q.w();
+            pose[7] = scale.x(); pose[8] = scale.y(); pose[9] = scale.z();
             transform(pose, flood.minX() + flood.sizeX() * 0.5, flood.minY() + flood.sizeY() * 0.5,
                     flood.minZ() + flood.sizeZ() * 0.5, world);
             double dx = world[0] - camera.x, dy = world[1] - camera.y, dz = world[2] - camera.z;
@@ -86,11 +90,11 @@ public final class FloodRenderer {
             PoseStack stack = event.getPoseStack();
             stack.pushPose();
             try {
-                // Anchor close to the plot to preserve precision for large plot coordinates.
-                transform(pose, flood.minX(), flood.minY(), flood.minZ(), world);
-                stack.translate(world[0] - camera.x, world[1] - camera.y, world[2] - camera.z);
-                stack.mulPose(new Quaternionf((float) pose[3], (float) pose[4], (float) pose[5], (float) pose[6]));
-                stack.scale((float) pose[7], (float) pose[8], (float) pose[9]);
+                // Identical matrix and pivot-relative coordinates to Sable's hull renderer.
+                if (ship.getRenderData() == null) continue;
+                var pivot = displayed.rotationPoint();
+                stack.mulPose(FloodRenderMath.anchored(ship.getRenderData().getTransformation(camera.x, camera.y, camera.z),
+                        flood.minX(), flood.minY(), flood.minZ(), pivot.x(), pivot.y(), pivot.z()));
                 if (iris != null) IrisCompat.beginWaterBlock(iris, IrisCompat.getWaterBlockId(level.getGameTime()), 0, 0, 0);
                 try { drawn |= renderShip(level, flood, chunks, pose, stack.last(), consumer, sprite); }
                 finally { if (iris != null) IrisCompat.endWaterBlock(iris); }
