@@ -140,13 +140,27 @@ public final class HullInteriorManager {
         synchronized (CACHE) {
             for (Entry entry : CACHE.values()) {
                 if (entry.plot != plot) continue;
-                entry.dirty = true;
-                entry.generation++;
-                if (entry.pending != null) entry.pending.cancel(true);
-                entry.pending = null;
-                entry.pendingBounds = null;
+                invalidateEntry(entry);
             }
         }
+    }
+
+    /** Invalidates both occlusion and flooding maps and cancels obsolete work. */
+    public static void invalidate(Level level, Object subLevel) {
+        if (level == null || subLevel == null) return;
+        synchronized (CACHE) {
+            for (Entry entry : CACHE.values()) {
+                if (entry.level == level && entry.subLevel == subLevel) invalidateEntry(entry);
+            }
+        }
+    }
+
+    private static void invalidateEntry(Entry entry) {
+        entry.dirty = true;
+        entry.generation++;
+        if (entry.pending != null) entry.pending.cancel(true);
+        entry.pending = null;
+        entry.pendingBounds = null;
     }
 
     /** Removes maps whose sublevels have been removed from the given level. */

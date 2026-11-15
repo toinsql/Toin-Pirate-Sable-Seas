@@ -84,6 +84,8 @@ public class SableSeasMod {
                 com.toin.piratesableseas.flood.ShipFloodManager.syncPlayer(player);
         });
         NeoForge.EVENT_BUS.addListener(this::onChunkWatch);
+        NeoForge.EVENT_BUS.addListener((BlockEvent.EntityPlaceEvent event) -> invalidateHull(event));
+        NeoForge.EVENT_BUS.addListener((BlockEvent.BreakEvent event) -> invalidateHull(event));
         NeoForge.EVENT_BUS.addListener((LevelTickEvent.Pre event) -> {
             if (event.getLevel() instanceof ServerLevel level) CoastalWaveField.tick(level);
         });
@@ -114,6 +116,14 @@ public class SableSeasMod {
                 CoastalWaveField.terrainChanged(level, event.getPos().getX() >> 4, event.getPos().getZ() >> 4);
             }
         });
+    }
+
+    private static void invalidateHull(BlockEvent event) {
+        if (!(event.getLevel() instanceof ServerLevel level)) return;
+        try {
+            Object sublevel = dev.ryanhcode.sable.Sable.HELPER.getContaining(level, event.getPos());
+            if (sublevel != null) com.toin.piratesableseas.hull.HullInteriorManager.invalidate(level, sublevel);
+        } catch (Throwable ignored) {}
     }
 
     private void registerPayloads(final RegisterPayloadHandlersEvent event) {

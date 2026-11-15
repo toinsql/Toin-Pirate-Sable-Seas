@@ -101,4 +101,56 @@ class FloodGridTest {
         for (int i = 0; i < 20; i++) grid.step(solid, this::head, 0.1, 0.3);
         assertTrue(grid.totalVolume() > 0);
     }
+
+    @Test void remapPreservesOnlySharedInteriorAcrossChangedBounds() {
+        hull();
+        blocks[5][1][4] = true;
+        HullInteriorMap oldMap = HullInteriorMap.computeFloodInterior(solid, OX, OY, OZ,
+                OX + 14, OY + 4, OZ + 8, 32, 6, 1);
+        FloodGrid oldGrid = new FloodGrid(oldMap);
+        oldGrid.set(OX + 7, OY + 1, OZ + 4, 0.7f);
+        oldGrid.set(OX + 6, OY + 1, OZ + 3, 0.8f);
+        oldGrid.set(OX + 8, OY + 1, OZ + 4, 0.4f);
+        float[] original = oldGrid.snapshot();
+        blocks[5][1][4] = false;
+        blocks[6][1][3] = true;
+        HullInteriorMap nextMap = HullInteriorMap.computeFloodInterior(solid, OX + 1, OY, OZ,
+                OX + 13, OY + 4, OZ + 8, 32, 6, 2);
+        assertTrue(nextMap.isInterior(OX + 5, OY + 1, OZ + 4));
+        assertFalse(nextMap.isInterior(OX + 6, OY + 1, OZ + 3));
+        FloodGrid next = new FloodGrid(nextMap);
+        next.load(FloodGrid.remap(oldMap, original, nextMap));
+        assertArrayEquals(original, oldGrid.snapshot());
+        assertEquals(0.7f, next.get(OX + 7, OY + 1, OZ + 4));
+        assertEquals(0.4f, next.get(OX + 8, OY + 1, OZ + 4));
+        assertEquals(0, next.get(OX + 5, OY + 1, OZ + 4));
+        assertEquals(0, next.get(OX + 6, OY + 1, OZ + 3));
+        assertEquals(1.1f, next.totalVolume(), 0.000001);
+        assertTrue(next.totalVolume() <= oldGrid.totalVolume());
+        assertThrows(IllegalArgumentException.class, () -> FloodGrid.remap(oldMap, new float[1], nextMap));
+    }
+
+    @Test void pluggedHoleKeepsWaterAndAllowsBucketCollection() {
+        hull();
+        hole();
+        HullInteriorMap broken = HullInteriorMap.computeFloodInterior(solid, OX, OY, OZ,
+                OX + 14, OY + 4, OZ + 8, 32, 6, 1);
+        FloodGrid water = new FloodGrid(broken);
+        water.set(OX + 7, OY + 1, OZ + 4, 1);
+        water.set(OX + 6, OY + 1, OZ + 4, 1);
+        blocks[7][2][2] = true;
+        HullInteriorMap repaired = HullInteriorMap.computeFloodInterior(solid, OX, OY, OZ,
+                OX + 14, OY + 4, OZ + 8, 32, 6, 2);
+        FloodGrid after = new FloodGrid(repaired);
+        after.load(FloodGrid.remap(broken, water.snapshot(), repaired));
+        assertEquals(2, after.totalVolume(), 0.00001);
+        for (int i = 0; i < 2; i++) after.step(solid, this::head, 0.1, 0.3);
+        assertEquals(2, after.totalVolume(), 0.00001);
+        int[] plan = FloodBucketMath.plan(after, repaired, OX + 7, OY + 1, OZ + 4);
+        assertNotNull(plan);
+        float remaining = 1;
+        for (int cell : plan) remaining -= after.drain(cell, remaining);
+        assertEquals(0, remaining, 0.000001);
+        assertEquals(1, after.totalVolume(), 0.00001);
+    }
 }

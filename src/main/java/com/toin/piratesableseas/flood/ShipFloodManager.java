@@ -92,11 +92,7 @@ public final class ShipFloodManager {
                 ships.put(id, ship);
             } else if (ship.map != map) {
                 FloodGrid next = new FloodGrid(map);
-                for (int y = map.minY(); y <= map.maxY(); y++)
-                    for (int z = map.minZ(); z <= map.maxZ(); z++)
-                        for (int x = map.minX(); x <= map.maxX(); x++)
-                            if (map.isInterior(x, y, z) && ship.map.isInterior(x, y, z))
-                                next.set(x, y, z, ship.grid.get(x, y, z));
+                next.load(FloodGrid.remap(ship.map, ship.grid.snapshot(), map));
                 ship.grid = next;
                 ship.map = map;
                 ship.changed = true;

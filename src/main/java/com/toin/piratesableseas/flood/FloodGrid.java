@@ -47,6 +47,29 @@ public final class FloodGrid {
 
     public float[] snapshot() { return level.clone(); }
 
+    /** Copies levels at coordinates that remain interior in both maps. */
+    public static float[] remap(HullInteriorMap oldMap, float[] oldLevels, HullInteriorMap newMap) {
+        Objects.requireNonNull(oldMap, "oldMap");
+        Objects.requireNonNull(newMap, "newMap");
+        Objects.requireNonNull(oldLevels, "oldLevels");
+        int oldX = oldMap.maxX() - oldMap.minX() + 1, oldZ = oldMap.maxZ() - oldMap.minZ() + 1;
+        int newX = newMap.maxX() - newMap.minX() + 1, newZ = newMap.maxZ() - newMap.minZ() + 1;
+        if (oldLevels.length != oldX * oldZ * (oldMap.maxY() - oldMap.minY() + 1))
+            throw new IllegalArgumentException("Incorrect grid size");
+        for (float value : oldLevels)
+            if (!Float.isFinite(value) || value < 0 || value > 1) throw new IllegalArgumentException("Invalid water level");
+        float[] result = new float[newX * newZ * (newMap.maxY() - newMap.minY() + 1)];
+        for (int y = Math.max(oldMap.minY(), newMap.minY()); y <= Math.min(oldMap.maxY(), newMap.maxY()); y++)
+            for (int z = Math.max(oldMap.minZ(), newMap.minZ()); z <= Math.min(oldMap.maxZ(), newMap.maxZ()); z++)
+                for (int x = Math.max(oldMap.minX(), newMap.minX()); x <= Math.min(oldMap.maxX(), newMap.maxX()); x++)
+                    if (oldMap.isInterior(x, y, z) && newMap.isInterior(x, y, z)) {
+                        int oldIndex = ((y - oldMap.minY()) * oldZ + z - oldMap.minZ()) * oldX + x - oldMap.minX();
+                        int newIndex = ((y - newMap.minY()) * newZ + z - newMap.minZ()) * newX + x - newMap.minX();
+                        result[newIndex] = oldLevels[oldIndex];
+                    }
+        return result;
+    }
+
     /** Removes up to amount from a cell by its map index and returns the amount removed. */
     public float drain(int cellIndex, float amount) {
         if (cellIndex < 0 || cellIndex >= level.length) throw new IndexOutOfBoundsException();
