@@ -5,12 +5,19 @@ import com.toin.piratesableseas.compat.aeronautics.SableSubLevelHandler;
 import com.toin.piratesableseas.hull.HullInteriorManager;
 import com.toin.piratesableseas.hull.HullInteriorMap;
 import com.toin.piratesableseas.hull.HullTransformMath;
+import com.toin.piratesableseas.network.FloodSyncPayload;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 import java.util.WeakHashMap;
 import java.util.Arrays;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /** Server-thread flood state, isolated by dimension and persistent sublevel id. */
 public final class ShipFloodManager {
@@ -21,6 +28,11 @@ public final class ShipFloodManager {
         FloodGrid grid;
         boolean changed;
         long lastSeen;
+        byte[] sent;
+        int minX, minY, minZ, sizeX, sizeY, sizeZ;
+        double worldX, worldY, worldZ;
+        final Set<UUID> receivers = new HashSet<>();
+        boolean tooLargeReported;
         ShipFlood(HullInteriorMap map) { this.map = map; grid = new FloodGrid(map); }
     }
 
@@ -54,6 +66,11 @@ public final class ShipFloodManager {
             ship.lastSeen = gameTime;
             double[] pose = new double[10];
             if (!SableSubLevelHandler.getInteriorTransform(subLevel, pose)) return;
+            double[] center = new double[3];
+            transform(pose, ((double) map.minX() + map.maxX() + 1) * 0.5,
+                    ((double) map.minY() + map.maxY() + 1) * 0.5,
+                    ((double) map.minZ() + map.maxZ() + 1) * 0.5, center);
+            ship.worldX = center[0]; ship.worldY = center[1]; ship.worldZ = center[2];
             ShipFlood current = ship;
             if (gameTime % 2 == 0) {
                 BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
@@ -68,6 +85,7 @@ public final class ShipFloodManager {
                         }, 0.1, SableSeasConfig.floodRate.get());
                 current.changed |= !Arrays.equals(before, ship.grid.snapshot());
             }
+            if (gameTime % 4 == 0) syncNearby(level, id, ship);
             double volume = 0, cx = 0, cy = 0, cz = 0;
             for (int y = map.minY(); y <= map.maxY(); y++) for (int z = map.minZ(); z <= map.maxZ(); z++)
                 for (int x = map.minX(); x <= map.maxX(); x++) {
@@ -96,6 +114,84 @@ public final class ShipFloodManager {
         Map<String, ShipFlood> ships = LEVELS.remove(level);
         if (ships != null) for (var entry : ships.entrySet())
             if (entry.getValue().changed) FloodSavedData.get(level).put(entry.getKey(), snapshot(entry.getValue()));
+    }
+
+    /** Existing ships are sent on login; ships loaded later are sent when they become nearby. */
+    public static void syncPlayer(ServerPlayer player) {
+        Map<String, ShipFlood> ships = LEVELS.get(player.serverLevel());
+        if (ships == null) return;
+        for (var entry : ships.entrySet()) {
+            ShipFlood ship = entry.getValue();
+            if (!near(player, ship)) continue;
+            FloodSavedData.Snapshot data = snapshot(ship);
+            if (data.levels().length > FloodSyncPayload.MAX_CELLS) continue;
+            try {
+                PacketDistributor.sendToPlayer(player, payload(entry.getKey(), data, true, new int[0], data.levels()));
+                // The next periodic update sends a full snapshot as well if bounds changed.
+                if (sameBounds(ship, data)) ship.receivers.add(player.getUUID());
+            } catch (Throwable ignored) { ship.receivers.remove(player.getUUID()); }
+        }
+    }
+
+    private static void syncNearby(ServerLevel level, String id, ShipFlood ship) {
+        FloodSavedData.Snapshot data = snapshot(ship);
+        byte[] values = data.levels();
+        if (values.length > FloodSyncPayload.MAX_CELLS) {
+            if (!ship.tooLargeReported) {
+                com.mojang.logging.LogUtils.getLogger().warn("Flood sync skipped for ship {}: {} cells exceeds {}",
+                        id, values.length, FloodSyncPayload.MAX_CELLS);
+                ship.tooLargeReported = true;
+            }
+            ship.sent = null;
+            ship.receivers.clear();
+            return;
+        }
+        ship.tooLargeReported = false;
+        boolean reset = !sameBounds(ship, data) || ship.sent == null;
+        int[] indices = new int[values.length];
+        byte[] changedValues = new byte[values.length];
+        int count = 0;
+        if (!reset) for (int i = 0; i < values.length; i++) if (values[i] != ship.sent[i]) {
+            indices[count] = i;
+            changedValues[count++] = values[i];
+        }
+        FloodSyncPayload full = payload(id, data, true, new int[0], values);
+        FloodSyncPayload delta = count == 0 ? null : payload(id, data, false,
+                Arrays.copyOf(indices, count), Arrays.copyOf(changedValues, count));
+        Set<UUID> nearby = new HashSet<>();
+        for (ServerPlayer player : level.players()) {
+            if (!near(player, ship)) continue;
+            UUID playerId = player.getUUID();
+            nearby.add(playerId);
+            try {
+                if (reset || !ship.receivers.contains(playerId)) PacketDistributor.sendToPlayer(player, full);
+                else if (delta != null) PacketDistributor.sendToPlayer(player, delta);
+                ship.receivers.add(playerId);
+            } catch (Throwable ignored) { ship.receivers.remove(playerId); }
+        }
+        ship.receivers.retainAll(nearby);
+        ship.sent = values;
+        ship.minX = data.minX(); ship.minY = data.minY(); ship.minZ = data.minZ();
+        ship.sizeX = data.sizeX(); ship.sizeY = data.sizeY(); ship.sizeZ = data.sizeZ();
+    }
+
+    private static boolean sameBounds(ShipFlood ship, FloodSavedData.Snapshot data) {
+        return ship.minX == data.minX() && ship.minY == data.minY() && ship.minZ == data.minZ()
+                && ship.sizeX == data.sizeX() && ship.sizeY == data.sizeY() && ship.sizeZ == data.sizeZ();
+    }
+
+    private static boolean near(ServerPlayer player, ShipFlood ship) {
+        Vec3 position = player.position();
+        try { position = dev.ryanhcode.sable.Sable.HELPER.projectOutOfSubLevel(player.serverLevel(), position); }
+        catch (Throwable ignored) {}
+        double x = position.x - ship.worldX, y = position.y - ship.worldY, z = position.z - ship.worldZ;
+        return x * x + y * y + z * z <= 128.0 * 128.0;
+    }
+
+    private static FloodSyncPayload payload(String id, FloodSavedData.Snapshot data,
+            boolean full, int[] indices, byte[] values) {
+        return new FloodSyncPayload(id, data.minX(), data.minY(), data.minZ(), data.sizeX(), data.sizeY(),
+                data.sizeZ(), full, indices, values);
     }
 
     private static void transform(double[] p, double x, double y, double z, double[] out) {

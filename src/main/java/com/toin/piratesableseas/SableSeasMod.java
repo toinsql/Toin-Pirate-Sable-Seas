@@ -73,6 +73,10 @@ public class SableSeasMod {
         NeoForge.EVENT_BUS.addListener(this::onLevelTick);
         NeoForge.EVENT_BUS.addListener(WaveCommands::onRegisterCommands);
         NeoForge.EVENT_BUS.addListener(this::onPlayerLoggedIn);
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerChangedDimensionEvent event) -> {
+            if (event.getEntity() instanceof ServerPlayer player)
+                com.toin.piratesableseas.flood.ShipFloodManager.syncPlayer(player);
+        });
         NeoForge.EVENT_BUS.addListener(this::onChunkWatch);
         NeoForge.EVENT_BUS.addListener((LevelTickEvent.Pre event) -> {
             if (event.getLevel() instanceof ServerLevel level) CoastalWaveField.tick(level);
@@ -108,6 +112,9 @@ public class SableSeasMod {
 
     private void registerPayloads(final RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(MOD_ID);
+        registrar.playToClient(com.toin.piratesableseas.network.FloodSyncPayload.TYPE,
+                com.toin.piratesableseas.network.FloodSyncPayload.STREAM_CODEC,
+                com.toin.piratesableseas.network.FloodSyncPayload::handle);
         registrar.playToClient(com.toin.piratesableseas.network.AnchorImpactPayload.TYPE,
                 com.toin.piratesableseas.network.AnchorImpactPayload.STREAM_CODEC,
                 com.toin.piratesableseas.network.AnchorImpactPayload::handle);
@@ -145,6 +152,7 @@ public class SableSeasMod {
 
     private void onPlayerLoggedIn(final PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            com.toin.piratesableseas.flood.ShipFloodManager.syncPlayer(player);
             try {
                 PacketDistributor.sendToPlayer(player, new FoamConfigSyncPayload(FoamSettings.get()));
             } catch (Throwable ignored) {}

@@ -48,6 +48,11 @@ public class SableSeasClient {
         NeoForge.EVENT_BUS.addListener(SableSeasClient::onRenderFog);
         NeoForge.EVENT_BUS.addListener(SableSeasClient::onClientTick);
         NeoForge.EVENT_BUS.addListener(SableSeasClient::onMovementInput);
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) ->
+                com.toin.piratesableseas.flood.ClientFloodCache.clear());
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.LevelEvent.Unload event) -> {
+            if (event.getLevel().isClientSide()) com.toin.piratesableseas.flood.ClientFloodCache.clear();
+        });
         NeoForge.EVENT_BUS.addListener(WaveCommands::onRegisterClientCommands);
     }
 
