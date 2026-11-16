@@ -30,20 +30,23 @@ vec2 sableseasWave(vec2 relativeXZ) {
 
 // Returns water distance and the dry distance to its entry. The existing packed hull
 // and wave textures are reused; no additional scene render or GPU readback is needed.
-vec2 sableseasWaterRay(vec3 endpoint, vec3 oceanEndpoint) {
+vec2 sableseasWaterRay(vec3 endpoint, vec3 oceanEndpoint, bool oceanReady) {
     if (sableseasMarine.x < 0.5) return vec2(0);
     #ifdef DISTANT_HORIZONS
         return vec2(0); // Its separate depth projection needs its own adapter.
     #endif
     // Compare opaque scenery with the actual ocean pass, captured before glass.
     // Depth alone cannot distinguish a wave top from its transparent underside.
-    ivec2 pixel = ivec2(gl_FragCoord.xy);
-    float opaqueDepth = texelFetch(depthtex1, pixel, 0).r;
-    if (opaqueDepth >= 1.0) return vec2(0);
-    if (texelFetch(sableseasOceanDepth, pixel, 0).r < opaqueDepth - 1e-7) {
-        vec3 approach = oceanEndpoint - normalize(oceanEndpoint) * 0.15;
-        vec2 surface = sableseasWave(approach.xz);
-        if (surface.y <= 0.0 || sableseasMarine.w + approach.y >= surface.x - 0.02) return vec2(0);
+    if (oceanReady) {
+        ivec2 pixel = ivec2(gl_FragCoord.xy);
+        float opaqueDepth = texelFetch(depthtex1, pixel, 0).r;
+        // Sky beyond loaded scenery is still water when the glass/ray intervals
+        // below say so. Do not bypass the marine mask solely because depth is one.
+        if (texelFetch(sableseasOceanDepth, pixel, 0).r < opaqueDepth - 1e-7) {
+            vec3 approach = oceanEndpoint - normalize(oceanEndpoint) * 0.15;
+            vec2 surface = sableseasWave(approach.xz);
+            if (surface.y <= 0.0 || sableseasMarine.w + approach.y >= surface.x - 0.02) return vec2(0);
+        }
     }
     float rayLength = min(length(endpoint), 96.0);
     if (rayLength < 0.001) return vec2(0);
@@ -107,4 +110,8 @@ vec2 sableseasWaterRay(vec3 endpoint, vec3 oceanEndpoint) {
         wet += clamp(0.5 + submerged / max(0.16, abs(direction.y) * stepLength), 0.0, 1.0) * surface.y * stepLength;
     }
     return vec2(wet, max(0.0, entry));
+}
+
+vec2 sableseasWaterRay(vec3 endpoint, vec3 oceanEndpoint) {
+    return sableseasWaterRay(endpoint, oceanEndpoint, true);
 }

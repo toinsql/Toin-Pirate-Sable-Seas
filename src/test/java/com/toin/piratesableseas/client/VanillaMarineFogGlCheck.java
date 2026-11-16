@@ -36,8 +36,14 @@ public final class VanillaMarineFogGlCheck {
             try (var stream = VanillaMarineFogGlCheck.class.getResourceAsStream("/assets/sableseas/shaders/core/marine_view.fsh")) {
                 fragment = new String(stream.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
             }
-            int program = (int) compiler.invoke(null,
-                    "#version 150\nout vec2 screenUv; void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);screenUv=p;gl_Position=vec4(p*2-1,0,1);}", fragment);
+            var parser = Class.forName("io.github.ocelot.glslprocessor.api.GlslParser");
+            var tree = parser.getMethod("preprocessParse", String.class, java.util.Map.class).invoke(null, fragment, new java.util.HashMap<>());
+            String roundTrip = (String) tree.getClass().getMethod("toSourceString").invoke(tree);
+            java.nio.file.Files.createDirectories(java.nio.file.Path.of("build/qa/m7"));
+            java.nio.file.Files.writeString(java.nio.file.Path.of("build/qa/m7/marine_view-veil.fsh"), roundTrip);
+            int veilProgram = (int) compiler.invoke(null,
+                    "#version 150\nout vec2 screenUv; void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);screenUv=p;gl_Position=vec4(p*2-1,0,1);}", roundTrip);
+            int program = veilProgram;
             int vao = glGenVertexArrays(); glBindVertexArray(vao);
             int fbo = glGenFramebuffers(), target = glGenTextures();
             glBindFramebuffer(GL_FRAMEBUFFER, fbo); glBindTexture(GL_TEXTURE_2D, target);
@@ -83,7 +89,7 @@ public final class VanillaMarineFogGlCheck {
             if (glGetError()!=GL_NO_ERROR) throw new AssertionError("OpenGL error");
             for (int id : new int[]{b,w,c,d,o,target}) glDeleteTextures(id);
             glDeleteFramebuffers(fbo); glDeleteVertexArrays(vao); glDeleteProgram(program);
-            System.out.println("PASS vanilla marine fog: 5 distance colours, dry wall, open aperture, above-water air and submerged sky");
+            System.out.println("PASS Veil-rewritten vanilla marine fog: 5 distance colours, dry wall, open aperture, above-water air and submerged sky");
         } finally { glfwDestroyWindow(window); glfwTerminate(); }
     }
     private static float[] draw(int program,float distance) {

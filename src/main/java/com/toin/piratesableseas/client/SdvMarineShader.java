@@ -43,11 +43,13 @@ public final class SdvMarineShader {
         String endpoint = composite
                 ? "mat3(gbufferModelViewInverse) * getViewPos(gbufferProjectionInverse, vec3(texCoord, texelFetch(depthtex1, screenTexelCoord, 0).r))"
                 : "eyePlayerPos";
-        // Deferred runs before ocean geometry. Select marine optics only in
-        // composite, when pre-glass ocean depth can distinguish wave tops and undersides.
-        if (composite) patched = patched.replace(POSITION, POSITION + "\nsableseasRayEndpoint = " + endpoint + ";\n"
-                + "if (isEyeInWater == 0) { sableseasPath = sableseasWaterRay(sableseasRayEndpoint, "
-                + "mat3(gbufferModelViewInverse) * getViewPos(gbufferProjectionInverse, vec3(texCoord, texelFetch(sableseasOceanDepth, screenTexelCoord, 0).r)));\n"
+        // Restore the M7 native underwater branch in deferred too, but never
+        // consult ocean depth there: the current frame's ocean is not drawn yet.
+        String waterRay = composite
+                ? "sableseasWaterRay(sableseasRayEndpoint, mat3(gbufferModelViewInverse) * getViewPos(gbufferProjectionInverse, vec3(texCoord, texelFetch(sableseasOceanDepth, screenTexelCoord, 0).r)))"
+                : "sableseasWaterRay(sableseasRayEndpoint, vec3(0), false)";
+        patched = patched.replace(POSITION, POSITION + "\nsableseasRayEndpoint = " + endpoint + ";\n"
+                + "if (isEyeInWater == 0) { sableseasPath = " + waterRay + ";\n"
                 + "if (sableseasPath.x > 0.001) { sableseasEyeWater = 1; sableseasFogColor = sableseasWaterFog; } }\n");
         patched = patched.replace("getFogFactor(viewDist,", "getFogFactor(sableseasPath.x > 0.001 ? sableseasPath.x : viewDist,");
         if (composite) {

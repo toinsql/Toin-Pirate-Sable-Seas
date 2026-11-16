@@ -5,7 +5,11 @@ gradle.projectsEvaluated {
     }
     rootProject.tasks.register('vanillaMarineFogCheck', JavaExec) {
         dependsOn rootProject.tasks.named('testClasses')
-        classpath = rootProject.sourceSets.test.runtimeClasspath + natives
+        def veil = rootProject.zipTree('run/mods/sable-neoforge-1.21.1-2.0.5.jar').matching {
+            include 'META-INF/jarjar/veil-*.jar'
+        }.singleFile
+        def parser = rootProject.zipTree(veil).matching { include 'META-INF/jarjar/glsl-processor-*.jar' }
+        classpath = rootProject.sourceSets.test.runtimeClasspath + natives + parser
         mainClass = 'com.toin.piratesableseas.client.VanillaMarineFogGlCheck'
         systemProperty 'java.library.path', ''
         javaLauncher = rootProject.javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }

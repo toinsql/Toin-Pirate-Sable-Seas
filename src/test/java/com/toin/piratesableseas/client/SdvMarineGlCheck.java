@@ -298,7 +298,7 @@ public final class SdvMarineGlCheck {
             helper = new String(stream.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         }
         int p = program("#version 330 core\nvoid main(){ vec2 v=vec2((gl_VertexID<<1)&2, gl_VertexID&2); gl_Position=vec4(v*2-1,0,1); }",
-                "#version 330 core\n" + helper + "\nuniform vec3 endpoint; uniform vec3 oceanEndpoint; out vec4 result; void main(){ vec2 path=sableseasWaterRay(endpoint, oceanEndpoint); result=vec4(path.x>0.001 ? 1:0, path, 1); }");
+                "#version 330 core\n" + helper + "\nuniform vec3 endpoint; uniform vec3 oceanEndpoint; uniform bool earlyPass; out vec4 result; void main(){ vec2 path=earlyPass ? sableseasWaterRay(endpoint, vec3(0), false) : sableseasWaterRay(endpoint, oceanEndpoint); result=vec4(path.x>0.001 ? 1:0, path, 1); }");
         int vao = glGenVertexArrays(); glBindVertexArray(vao);
         int fbo = glGenFramebuffers(); glBindFramebuffer(GL_FRAMEBUFFER, fbo);
         int target = glGenTextures(); glBindTexture(GL_TEXTURE_2D, target);
@@ -364,6 +364,25 @@ public final class SdvMarineGlCheck {
         glUniform1i(glGetUniformLocation(p, "sableseasGlassCount"), 1);
         waveField(w, waves, height);
         ray(p, 0, 0, -20, false, "crest recedes above horizontal view");
+        glUniform4f(glGetUniformLocation(p, "sableseasMarine"), 1, 63, 0, 61);
+        oceanPixel(oceanDepth, 0); // Stale depth must never influence deferred.
+        glUniform3f(glGetUniformLocation(p, "oceanEndpoint"), 0, 10, -1);
+        glUniform1i(glGetUniformLocation(p, "earlyPass"), 1);
+        ray(p, 0, 0, -20, true, "deferred underwater window ignores stale ocean depth");
+        glUniform1i(glGetUniformLocation(p, "sableseasGlassCount"), 0);
+        ray(p, 0, 0, -20, false, "deferred preserves open aperture");
+        glUniform1i(glGetUniformLocation(p, "sableseasGlassCount"), 1);
+        glUniform1i(glGetUniformLocation(p, "earlyPass"), 0);
+        oceanPixel(oceanDepth, 255);
+        glActiveTexture(GL_TEXTURE3); glBindTexture(GL_TEXTURE_2D, depth);
+        glTexSubImage2D(GL_TEXTURE_2D,0,0,0,1,1,GL_RGBA,GL_UNSIGNED_BYTE,
+                BufferUtils.createByteBuffer(4).putInt(0xffffffff).flip());
+        ray(p, 0, 0, -20, true, "submerged sky through glass retains native marine optics");
+        ray(p, 0, 20, 0, false, "above-water sky stays unchanged");
+        glActiveTexture(GL_TEXTURE3); glBindTexture(GL_TEXTURE_2D, depth);
+        glTexSubImage2D(GL_TEXTURE_2D,0,0,0,1,1,GL_RGBA,GL_UNSIGNED_BYTE,
+                BufferUtils.createByteBuffer(4).putInt(0xff808080).flip());
+        oceanPixel(oceanDepth, 128);
         glUniform4f(glGetUniformLocation(p, "sableseasMarine"), 0, 63, 0, 61);
         ray(p, 0, 0, -20, false, "disabled path");
         glUniform4f(glGetUniformLocation(p, "sableseasMarine"), 1, 63, 0, 61);

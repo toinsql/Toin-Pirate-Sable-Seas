@@ -15,5 +15,6 @@ public abstract class HullPlotMixin {
     @Inject(method = "onBlockChange", at = @At("TAIL"), remap = false)
     private void sableseas$refreshInteriorAfterEdit(BlockPos pos, BlockState state, CallbackInfo ci) {
         HullInteriorManager.plotChanged(this);
+        com.toin.piratesableseas.hull.HullGlassRevision.changed(this);
     }
 }

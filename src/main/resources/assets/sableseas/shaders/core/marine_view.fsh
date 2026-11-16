@@ -21,7 +21,7 @@ out vec4 fragColor;
 
 vec3 boxCorner(int index) {
     vec3 high = texelFetch(HullBoxes, ivec2(index % 256, index / 256), 0).rgb;
-    index++;
+    index += 1; // GLSL processor 0.2.3 drops ';' after a standalone increment.
     vec3 low = texelFetch(HullBoxes, ivec2(index % 256, index / 256), 0).rgb;
     return (high * 65280.0 + low * 255.0) / 65535.0 * HullSize;
 }

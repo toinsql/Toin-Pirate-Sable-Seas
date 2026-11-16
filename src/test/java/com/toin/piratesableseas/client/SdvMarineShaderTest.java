@@ -30,11 +30,11 @@ class SdvMarineShaderTest {
         assertNotEquals(fixture(), patched);
         assertTrue(patched.contains("uniform int isEyeInWater;"));
         assertTrue(patched.contains("sableseasFogColor = fogColor;"));
-        // The early pass has no ocean depth yet and must preserve normal lighting.
-        assertFalse(patched.contains("sableseasPath = sableseasWaterRay(sableseasRayEndpoint,"));
+        // Native submerged lighting must work before current-frame ocean depth exists.
+        assertTrue(patched.contains("sableseasPath = sableseasWaterRay(sableseasRayEndpoint, vec3(0), false)"));
         assertTrue(patched.contains("return sableseasEyeWater == 1"));
         assertTrue(patched.indexOf("sableseasEyeWater = isEyeInWater;") < patched.indexOf(POSITION));
-        assertTrue(patched.contains("sableseasEyeWater = isEyeInWater;")); // Early lighting retains native fluid state.
+        assertTrue(patched.contains("sableseasEyeWater = isEyeInWater;")); // The actual camera uniform remains unchanged.
         assertTrue(patched.contains("getFogFactor(sableseasPath.x > 0.001 ? sableseasPath.x : viewDist,"));
         assertEquals(patched, SdvMarineShader.patch("/world0/deferred1.fsh", patched));
     }

@@ -33,8 +33,11 @@ public final class MarineViewRenderer {
     private static RenderTarget scene, oceanDepth;
     private static DynamicTexture boxes, waves;
     private static HullInteriorMap uploadedMap;
+    private static java.util.List<HullInteriorMap.Box> uploadedGlass;
     private static int glassCount;
-    private static final java.util.Map<HullInteriorMap, java.util.List<HullInteriorMap.Box>> glassCache = new java.util.WeakHashMap<>();
+    private record GlassShapes(long revision, long chunks, int minX, int minY, int minZ,
+            int maxX, int maxY, int maxZ, java.util.List<HullInteriorMap.Box> boxes) {}
+    private static final java.util.Map<Object, GlassShapes> glassCache = new java.util.WeakHashMap<>();
     private static ClientLevel sampledLevel;
     private static long sampledTick = Long.MIN_VALUE;
     private static int gridX, gridZ;
@@ -50,7 +53,11 @@ public final class MarineViewRenderer {
         try {
             event.registerShader(new ShaderInstance(event.getResourceProvider(),
                     ResourceLocation.fromNamespaceAndPath("sableseas", "marine_view"), DefaultVertexFormat.POSITION),
-                    loaded -> shader = loaded);
+                    loaded -> {
+                        shader = loaded;
+                        glassCache.clear();
+                        uploadedGlass = null;
+                    });
         } catch (IOException ex) {
             throw new UncheckedIOException(ex);
         }
@@ -165,16 +172,25 @@ public final class MarineViewRenderer {
     }
 
     private static void uploadBoxes(HullInteriorMap map, Object sublevel) {
-        if (uploadedMap == map) return;
         var glass = glassBoxes(map, sublevel);
+        if (uploadedMap == map && uploadedGlass == glass) return;
         uploadBoxes(map, glass);
+        uploadedGlass = glass;
     }
 
     static java.util.List<HullInteriorMap.Box> glassBoxes(HullInteriorMap map, Object sublevel) {
-        var cached = glassCache.get(map);
-        if (cached != null) return cached;
+        if (!(sublevel instanceof dev.ryanhcode.sable.sublevel.SubLevel ship) || ship.getPlot() == null) return java.util.List.of();
+        var plot = ship.getPlot();
+        long revision = com.toin.piratesableseas.hull.HullGlassRevision.get(plot);
+        // Chunk loads/unloads can change available glass without an ordinary edit.
+        long chunks = 1;
+        for (var holder : plot.getLoadedChunks()) chunks = 31 * chunks + System.identityHashCode(holder.getChunk());
+        var cached = glassCache.get(plot);
+        if (cached != null && cached.revision == revision && cached.chunks == chunks
+                && cached.minX == map.minX() && cached.minY == map.minY() && cached.minZ == map.minZ()
+                && cached.maxX == map.maxX() && cached.maxY == map.maxY() && cached.maxZ == map.maxZ()) return cached.boxes;
         var glass = new java.util.ArrayList<HullInteriorMap.Box>();
-        if (sublevel instanceof dev.ryanhcode.sable.sublevel.SubLevel ship && ship.getPlot() != null) {
+        {
             BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
             for (var holder : ship.getPlot().getLoadedChunks()) {
                 var chunk = holder.getChunk();
@@ -193,7 +209,8 @@ public final class MarineViewRenderer {
             }
         }
         var result = java.util.List.copyOf(glass);
-        glassCache.put(map, result);
+        glassCache.put(plot, new GlassShapes(revision, chunks, map.minX(), map.minY(), map.minZ(),
+                map.maxX(), map.maxY(), map.maxZ(), result));
         return result;
     }
 
@@ -279,6 +296,7 @@ public final class MarineViewRenderer {
         boxes = null;
         waves = null;
         uploadedMap = null;
+        uploadedGlass = null;
         glassCache.clear();
         sampledLevel = null;
         captured = false;
