@@ -41,7 +41,8 @@ void main() {
     vec4 scene = texture(SceneColor, screenUv);
     if (ViewDepth <= 0.0) { fragColor = scene; return; }
     float depth = texture(SceneDepth, screenUv).r;
-    if (depth >= 1.0) { fragColor = scene; return; }
+    // Sky depth can also be seen through submerged glass beyond loaded scenery.
+    // The glass/hull/water intervals below decide the medium, not depth alone.
     float oceanDepth = texture(OceanDepth, screenUv).r;
     if (oceanDepth < depth - 1e-7) {
         // A surface approached through water is the underside, not a wave top.
@@ -121,11 +122,17 @@ void main() {
         waterLength += amount * stepLength;
         depthSum += max(0.0, submersion) * amount * stepLength;
     }
-    // Beer-Lambert absorption removes red first; scattering approaches biome
-    // underwater colour with distance and dims naturally at depth.
-    vec3 transmission = exp(-vec3(0.135, 0.065, 0.035) * waterLength);
+    // Match SableSeasClient's submerged-camera blue, retaining a small biome
+    // contribution. The previous dark biome colour made this look like a cave.
+    // SDV uses its native marine path and does not execute this compositor.
+    vec3 fogColour = mix(WaterColor, vec3(0.04, 0.22, 0.38), 0.9);
+    vec3 transmission = exp(-vec3(0.04, 0.015, 0.008) * waterLength);
     float averageDepth = depthSum / max(waterLength, 0.001);
-    vec3 scattered = WaterColor * (0.25 + 0.75 * exp(-averageDepth * 0.025));
+    vec3 scattered = fogColour * (0.8 + 0.2 * exp(-averageDepth * 0.02));
     vec3 marine = scene.rgb * transmission + scattered * (1.0 - transmission);
+    // Same -8..96 fog range as the submerged camera, but integrate only water
+    // beyond the pane. No water means exactly the original room/air colour.
+    float fogAmount = smoothstep(-8.0, 96.0, waterLength) * smoothstep(0.0, 0.5, waterLength);
+    marine = mix(marine, fogColour, fogAmount);
     fragColor = vec4(mix(scene.rgb, marine, smoothstep(0.0, 0.25, ViewDepth)), scene.a);
 }
