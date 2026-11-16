@@ -1,5 +1,16 @@
 # Sable Seas - Progress
 
+## Consolidated handoff — 2026-11-16
+- Published branch: `codex/m8-flooding` on `origin` (GitHub); includes M8 corrections `db287c5` and M7 repair `1de9002`. Earlier notes saying M8 is unpushed are historical and superseded here.
+- M8 flooding .1–.9 is implemented. The current work now moves to user-directed visual improvements; do not infer or implement the next feature before it is specified.
+- Ownership: M8's independent `ship_window_view` handles cameras at/above mean sea level, visible unobstructed glass within 20 world blocks, regardless of relative pane height. M7 handles cameras below mean sea level inside actively occluded hull interiors. Keep their shaders separate.
+- M8 palette follows the waves' blended biome tint, darkened to 62% with daylight scaling. Nearest-window composition prevents duplicate fog; scoped GL restoration covers allocation/uploads/drawing and exceptional exits.
+- M7 repair restores native deferred water selection, underwater sky handling and edit-based glass caching. Veil parser failure was reproduced and corrected with equivalent `index += 1` syntax. Its colour/fog baseline is retained.
+- Final combined verification passed: 292 JUnit tests, ten SDV programs, nine Veil-rewritten pixel cases, and M8 selection/range/palette/composition/GL regressions. See `docs/notes/M7_marine_regressions.md` and `docs/notes/M8_ship_window_view.md`.
+- Earlier limited in-world captures exist, but these last review corrections have no new in-game or FPS validation. Multiplayer, other angles and visual tuning still need feedback.
+- Preserve the existing deletion of `run/mods/aero_cam_sync-1.4.0.jar` outside milestone commits. No merge into main or reconciliation with the independent performance branch has been performed.
+
+The detailed entries below preserve history; this consolidated handoff takes precedence where their status differs.
 ## Current state
 M8 review corrections (2026-11-16): aligned ship windows no longer repeatedly fog already-modified pixels. Every candidate reads the same original scene; a separate depth target selects the closest eligible glass when multiple ships are visible. The one-ship path avoids the additional target/copies. A scoped GL guard now covers allocation, uploads, capture and drawing, restoring Minecraft binding caches and raw state even after failure or a retired shared-cache texture. Palette, clipping, 20m range and M7/M8 sea-level separation are preserved. compileJava/test plus the independent shipWindowCheck passed, including both ship orders, duplicate windows, existing selection/colour regressions, simulated failure and retired texture. No new in-game/FPS check was run. M7 corrections and their final combined verification remain with the M7 chat.
 
