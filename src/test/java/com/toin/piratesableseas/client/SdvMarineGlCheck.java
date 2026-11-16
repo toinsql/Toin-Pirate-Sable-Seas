@@ -297,7 +297,7 @@ public final class SdvMarineGlCheck {
             helper = new String(stream.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         }
         int p = program("#version 330 core\nvoid main(){ vec2 v=vec2((gl_VertexID<<1)&2, gl_VertexID&2); gl_Position=vec4(v*2-1,0,1); }",
-                "#version 330 core\n" + helper + "\nuniform vec3 endpoint; out vec4 result; void main(){ vec2 path=sableseasWaterRay(endpoint); result=vec4(path.x>0.001 ? 1:0, path, 1); }");
+                "#version 330 core\n" + helper + "\nuniform vec3 endpoint; uniform vec3 oceanEndpoint; out vec4 result; void main(){ vec2 path=sableseasWaterRay(endpoint, oceanEndpoint); result=vec4(path.x>0.001 ? 1:0, path, 1); }");
         int vao = glGenVertexArrays(); glBindVertexArray(vao);
         int fbo = glGenFramebuffers(); glBindFramebuffer(GL_FRAMEBUFFER, fbo);
         int target = glGenTextures(); glBindTexture(GL_TEXTURE_2D, target);
@@ -348,7 +348,14 @@ public final class SdvMarineGlCheck {
         ray(p, 0, 0, -20, true, "below crest through glass with camera above mean sea");
         ray(p, 0, 1, -20, true, "upward seabed ray under high crest");
         oceanPixel(oceanDepth, 64);
-        ray(p, 0, 0, -20, false, "same pixel sees rendered wave mesh instead of seabed");
+        glUniform3f(glGetUniformLocation(p, "oceanEndpoint"), 0, 2, -8);
+        ray(p, 0, 1, -20, true, "transparent underside preserves underwater seabed view");
+        glUniform3f(glGetUniformLocation(p, "oceanEndpoint"), 0, 2, -4);
+        ray(p, 0, 0, -20, true, "horizontal underwater ray is not rejected by mesh depth");
+        glUniform3f(glGetUniformLocation(p, "oceanEndpoint"), 0, -2, -8);
+        waveField(w, waves, height);
+        ray(p, 0, -10, -20, false, "wave top approached from air stays unchanged");
+        waveField(w, waves, MarineViewMath.encode(68, 128));
         oceanPixel(oceanDepth, 128);
         ray(p, 0, 0, -20, true, "adjacent seabed pixel keeps marine optics");
         glUniform1i(glGetUniformLocation(p, "sableseasGlassCount"), 0);
@@ -396,7 +403,7 @@ public final class SdvMarineGlCheck {
         fallbackRay(fallback, 0, true);
         fallbackRay(fallback, 1, true);
         oceanPixel(oceanDepth, 64);
-        fallbackRay(fallback, 0, false); // Visible mesh, same submerged ray.
+        fallbackRay(fallback, 0, true); // Transparent underside must not suppress seabed optics.
         oceanPixel(oceanDepth, 128);
         fallbackRay(fallback, 0, true);
         glUniform1i(glGetUniformLocation(fallback, "GlassCount"), 0);

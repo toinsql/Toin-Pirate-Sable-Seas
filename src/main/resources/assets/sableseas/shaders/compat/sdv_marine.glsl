@@ -30,16 +30,21 @@ vec2 sableseasWave(vec2 relativeXZ) {
 
 // Returns water distance and the dry distance to its entry. The existing packed hull
 // and wave textures are reused; no additional scene render or GPU readback is needed.
-vec2 sableseasWaterRay(vec3 endpoint) {
+vec2 sableseasWaterRay(vec3 endpoint, vec3 oceanEndpoint) {
     if (sableseasMarine.x < 0.5) return vec2(0);
     #ifdef DISTANT_HORIZONS
         return vec2(0); // Its separate depth projection needs its own adapter.
     #endif
     // Compare opaque scenery with the actual ocean pass, captured before glass.
-    // A closer ocean fragment means this pixel sees the mesh, not the seabed.
+    // Depth alone cannot distinguish a wave top from its transparent underside.
     ivec2 pixel = ivec2(gl_FragCoord.xy);
     float opaqueDepth = texelFetch(depthtex1, pixel, 0).r;
-    if (opaqueDepth >= 1.0 || texelFetch(sableseasOceanDepth, pixel, 0).r < opaqueDepth - 1e-7) return vec2(0);
+    if (opaqueDepth >= 1.0) return vec2(0);
+    if (texelFetch(sableseasOceanDepth, pixel, 0).r < opaqueDepth - 1e-7) {
+        vec3 approach = oceanEndpoint - normalize(oceanEndpoint) * 0.15;
+        vec2 surface = sableseasWave(approach.xz);
+        if (surface.y <= 0.0 || sableseasMarine.w + approach.y >= surface.x - 0.02) return vec2(0);
+    }
     float rayLength = min(length(endpoint), 96.0);
     if (rayLength < 0.001) return vec2(0);
     vec3 direction = normalize(endpoint);

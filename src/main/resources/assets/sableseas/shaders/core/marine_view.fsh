@@ -41,9 +41,16 @@ void main() {
     vec4 scene = texture(SceneColor, screenUv);
     if (ViewDepth <= 0.0) { fragColor = scene; return; }
     float depth = texture(SceneDepth, screenUv).r;
-    // Glass is absent from both depths. Only pixels without a visible ocean
-    // fragment may receive the underwater view of the opaque scenery behind it.
-    if (depth >= 1.0 || texture(OceanDepth, screenUv).r < depth - 1e-7) { fragColor = scene; return; }
+    if (depth >= 1.0) { fragColor = scene; return; }
+    float oceanDepth = texture(OceanDepth, screenUv).r;
+    if (oceanDepth < depth - 1e-7) {
+        // A surface approached through water is the underside, not a wave top.
+        vec4 oceanProjected = InverseView * vec4(screenUv * 2.0 - 1.0, oceanDepth * 2.0 - 1.0, 1.0);
+        vec3 oceanEndpoint = oceanProjected.xyz / oceanProjected.w;
+        vec3 approach = oceanEndpoint - normalize(oceanEndpoint) * 0.15;
+        vec2 surface = wave(approach.xz);
+        if (surface.y <= 0.0 || CameraPosition.y + approach.y >= surface.x - 0.02) { fragColor = scene; return; }
+    }
     vec4 projected = InverseView * vec4(screenUv * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0);
     vec3 endpoint = projected.xyz / projected.w;
     float distance = min(length(endpoint), 96.0);

@@ -31,7 +31,7 @@ class SdvMarineShaderTest {
         assertTrue(patched.contains("uniform int isEyeInWater;"));
         assertTrue(patched.contains("sableseasFogColor = fogColor;"));
         // The early pass has no ocean depth yet and must preserve normal lighting.
-        assertFalse(patched.contains("sableseasPath = sableseasWaterRay(sableseasRayEndpoint);"));
+        assertFalse(patched.contains("sableseasPath = sableseasWaterRay(sableseasRayEndpoint,"));
         assertTrue(patched.contains("return sableseasEyeWater == 1"));
         assertTrue(patched.indexOf("sableseasEyeWater = isEyeInWater;") < patched.indexOf(POSITION));
         assertTrue(patched.contains("sableseasEyeWater = isEyeInWater;")); // Early lighting retains native fluid state.
@@ -117,7 +117,7 @@ class SdvMarineShaderTest {
                 assertNotEquals(source, patched, program);
                 if (program.equals("composite")) {
                     assertTrue(patched.contains("texelFetch(depthtex1, screenTexelCoord, 0).r"));
-                    assertTrue(patched.contains("sableseasPath = sableseasWaterRay(sableseasRayEndpoint);"));
+                    assertTrue(patched.contains("sableseasPath = sableseasWaterRay(sableseasRayEndpoint,"));
                     assertTrue(patched.contains("texelFetch(sableseasOceanDepth, pixel, 0).r < opaqueDepth"));
                     assertTrue(patched.contains("sableseasPath.y;"));
                     assertTrue(patched.contains("getVolumetricLight(sableseasPath.x"));
