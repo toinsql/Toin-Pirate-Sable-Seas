@@ -48,8 +48,7 @@ public final class SdvMarineView {
                     || ModList.get().isLoaded("distanthorizons")) return;
             var camera = mc.gameRenderer.getMainCamera().getPosition();
             float partial = mc.getTimer().getGameTimeDeltaPartialTick(false);
-            if (camera.y > GerstnerOcean.getSeaLevel() + 96 || camera.y >= GerstnerOcean.getVisualSurfaceHeight(
-                    mc.level, camera.x, camera.z, mc.level.getGameTime(), partial)) return;
+            if (camera.y > GerstnerOcean.getSeaLevel() + 96) return;
             var view = HullInteriorQuery.renderHulls(mc.level, partial).waterView(camera.x, camera.y, camera.z);
             if (view == null) return;
             MarineViewRenderer.prepareNativeTextures(view.map(), mc.level, camera.x, camera.z);

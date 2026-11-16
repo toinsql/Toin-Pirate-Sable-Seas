@@ -36,6 +36,10 @@ vec2 sableseasWaterRay(vec3 endpoint) {
     float rayLength = min(length(endpoint), 96.0);
     if (rayLength < 0.001) return vec2(0);
     vec3 direction = normalize(endpoint);
+    // Air/sky and the visible top of a wave retain their normal rendering.
+    vec3 rayEnd = direction * rayLength;
+    vec2 endSurface = sableseasWave(rayEnd.xz);
+    if (sableseasMarine.w + rayEnd.y >= endSurface.x - 0.02) return vec2(0);
     vec3 localDirection = mat3(sableseasToHull) * direction;
     float stepLength = rayLength / 32.0;
     uint dry = 0u;
@@ -70,8 +74,8 @@ vec2 sableseasWaterRay(vec3 endpoint) {
         vec2 surface = sableseasWave(relative.xz);
         float submerged = surface.x - (sableseasMarine.w + relative.y);
         if (entry < 0.0) {
-            // Rays leaving a window above the waves keep their ordinary air view.
-            if (submerged <= 0.0 || surface.y <= 0.0) return vec2(0);
+            // A dry camera can look through air before the ray enters exterior water.
+            if (submerged <= 0.0 || surface.y <= 0.0) continue;
             entry = float(i) * stepLength;
         }
         wet += clamp(0.5 + submerged / max(0.16, abs(direction.y) * stepLength), 0.0, 1.0) * surface.y * stepLength;

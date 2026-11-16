@@ -287,6 +287,11 @@ public final class SdvMarineGlCheck {
     }
 
     private static void maskChecks() throws Exception {
+        int actualFallback = program(resource("/assets/sableseas/shaders/core/marine_view.vsh"),
+                resource("/assets/sableseas/shaders/core/marine_view.fsh"));
+        glDeleteProgram(actualFallback);
+        int fallback = program("#version 150\nout vec2 screenUv; void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);screenUv=p;gl_Position=vec4(p*2-1,0,1);}",
+                resource("/assets/sableseas/shaders/core/marine_view.fsh"));
         String helper;
         try (var stream = SdvMarineGlCheck.class.getResourceAsStream("/assets/sableseas/shaders/compat/sdv_marine.glsl")) {
             helper = new String(stream.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
@@ -319,6 +324,10 @@ public final class SdvMarineGlCheck {
         ray(p, 0, 0, -20, true, "exterior submerged ray");
         ray(p, 0, 0, -1, false, "dry wall/hand ray");
         ray(p, 0, 20, 0, false, "above-water window ray");
+        glUniform4f(glGetUniformLocation(p, "sableseasMarine"), 1, 63, 0, 65);
+        ray(p, 0, -10, -20, true, "camera above sea looking into water through aperture");
+        ray(p, 0, -2, -20, false, "camera above sea viewing wave surface");
+        ray(p, 0, 10, -20, false, "camera above sea viewing air");
         glUniform4f(glGetUniformLocation(p, "sableseasMarine"), 0, 63, 0, 61);
         ray(p, 0, 0, -20, false, "disabled path");
         glUniform4f(glGetUniformLocation(p, "sableseasMarine"), 1, 63, 0, 61);
@@ -327,9 +336,45 @@ public final class SdvMarineGlCheck {
         waves.flip(); glActiveTexture(GL_TEXTURE1); glBindTexture(GL_TEXTURE_2D, w);
         glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, 33, 66, GL_RGBA, GL_UNSIGNED_BYTE, waves);
         ray(p, 0, 0, -20, false, "non-ocean column");
+        // Restore the ocean field and exercise the standalone fallback on the same driver.
+        waves.clear();
+        for (int i = 0; i < 33 * 66; i++) waves.putInt(0xffff0000 | (height & 255) << 8 | height >> 8);
+        waves.flip(); glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, 33, 66, GL_RGBA, GL_UNSIGNED_BYTE, waves);
+        int color = texture(2, 1, 1, BufferUtils.createByteBuffer(4).putInt(0xff808080).flip());
+        int depth = texture(3, 1, 1, BufferUtils.createByteBuffer(4).putInt(0xff808080).flip());
+        glUseProgram(fallback);
+        glUniform1i(glGetUniformLocation(fallback, "SceneColor"), 2);
+        glUniform1i(glGetUniformLocation(fallback, "SceneDepth"), 3);
+        glUniform1i(glGetUniformLocation(fallback, "HullBoxes"), 0);
+        glUniform1i(glGetUniformLocation(fallback, "WaveField"), 1);
+        glUniform1i(glGetUniformLocation(fallback, "BoxCount"), 1);
+        glUniform3f(glGetUniformLocation(fallback, "HullSize"), 4, 4, 4);
+        glUniform3f(glGetUniformLocation(fallback, "HullCamera"), 2, 2, 2);
+        glUniform3f(glGetUniformLocation(fallback, "CameraPosition"), 0, 65, 0);
+        glUniform3f(glGetUniformLocation(fallback, "WaterColor"), 0.02f, 0.12f, 0.22f);
+        glUniform2f(glGetUniformLocation(fallback, "GridOrigin"), -64, -64);
+        glUniform1f(glGetUniformLocation(fallback, "SeaLevel"), 63);
+        glUniform1f(glGetUniformLocation(fallback, "ViewDepth"), 1);
+        glUniformMatrix4fv(glGetUniformLocation(fallback, "ToHull"), false,
+                new org.joml.Matrix4f().get(BufferUtils.createFloatBuffer(16)));
+        fallbackRay(fallback, -10, true);
+        fallbackRay(fallback, -2, false);
+        fallbackRay(fallback, 10, false);
+        glDeleteTextures(color); glDeleteTextures(depth); glDeleteProgram(fallback);
         if (glGetError() != GL_NO_ERROR) throw new AssertionError("OpenGL error");
         glDeleteTextures(b); glDeleteTextures(w); glDeleteTextures(target);
         glDeleteFramebuffers(fbo); glDeleteVertexArrays(vao); glDeleteProgram(p);
+    }
+
+    private static void fallbackRay(int program, float y, boolean wet) {
+        glUniformMatrix4fv(glGetUniformLocation(program, "InverseView"), false,
+                new org.joml.Matrix4f().translation(0, y, -20).get(BufferUtils.createFloatBuffer(16)));
+        glDrawArrays(GL_TRIANGLES, 0, 3);
+        var pixel = BufferUtils.createFloatBuffer(4);
+        glReadPixels(0, 0, 1, 1, GL_RGBA, GL_FLOAT, pixel);
+        boolean affected = Math.abs(pixel.get(0) - 128f / 255f) > 0.01;
+        if (affected != wet) throw new AssertionError("Fallback above-sea ray y=" + y + " red=" + pixel.get(0));
+        System.out.println("PASS fallback above-sea ray y=" + y);
     }
 
     private static void ray(int program, float x, float y, float z, boolean wet, String name) {

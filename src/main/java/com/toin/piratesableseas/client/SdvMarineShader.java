@@ -180,7 +180,7 @@ public final class SdvMarineShader {
         // Only the already hull-clipped WATER material gets the underwater branch;
         // glass and the real camera uniform retain their normal air behavior.
         patched = patched.substring(0, main) + "\nsableseasEyeWater = isEyeInWater;\n"
-                + "if (sableseasMarine.x > 0.5 && isEyeInWater == 0 && blockId == 11102) sableseasEyeWater = 1;\n"
+                + "if (sableseasMarine.x > 0.5 && isEyeInWater == 0 && blockId == 11102 && sableseasMarine.w < sableseasMarine.y) sableseasEyeWater = 1;\n"
                 + patched.substring(main);
         String linear = "material.albedo.rgb = toLinear(material.albedo.rgb);";
         if (FOAM.isEmpty() || !source.contains("in mat3 TBN;") || !source.contains(linear)) return patched;

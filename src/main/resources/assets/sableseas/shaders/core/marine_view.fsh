@@ -44,6 +44,9 @@ void main() {
     float distance = min(length(endpoint), 96.0);
     if (distance < 0.001) { fragColor = scene; return; }
     vec3 direction = normalize(endpoint);
+    vec3 rayEnd = direction * distance;
+    vec2 endSurface = wave(rayEnd.xz);
+    if (CameraPosition.y + rayEnd.y >= endSurface.x - 0.02) { fragColor = scene; return; }
     vec3 localDirection = mat3(ToHull) * direction;
     float stepLength = distance / 32.0;
     uint dry = 0u;
@@ -81,10 +84,9 @@ void main() {
         vec3 relative = direction * ((float(i) + 0.5) * stepLength);
         vec2 surface = wave(relative.xz);
         float submersion = surface.x - (CameraPosition.y + relative.y);
-        // Seeing air immediately outside the hull is an above-water view, including
-        // the top of the ocean behind glass. Keep its rendered reflections and foam.
+        // Continue through exterior air until this ray actually enters water.
         if (!leftHull) {
-            if (submersion <= 0.0 || surface.y <= 0.0) { fragColor = scene; return; }
+            if (submersion <= 0.0 || surface.y <= 0.0) continue;
             leftHull = true;
         }
         float transition = max(0.16, abs(direction.y) * stepLength);

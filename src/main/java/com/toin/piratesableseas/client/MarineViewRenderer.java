@@ -68,12 +68,6 @@ public final class MarineViewRenderer {
             captured = false;
             return;
         }
-        float viewDepth = GerstnerOcean.getVisualSurfaceHeight(mc.level, camera.x, camera.z,
-                mc.level.getGameTime(), partial) - (float) camera.y;
-        if (viewDepth <= 0) {
-            captured = false;
-            return;
-        }
         var view = HullInteriorQuery.renderHulls(mc.level, partial).waterView(camera.x, camera.y, camera.z);
         if (view == null) {
             captured = false;
@@ -122,7 +116,8 @@ public final class MarineViewRenderer {
         shader.getUniform("GridOrigin").set(gridX - (float) camera.x, gridZ - (float) camera.z);
         shader.getUniform("SeaLevel").set((float) GerstnerOcean.getSeaLevel());
         shader.getUniform("PartialTick").set(partial);
-        shader.getUniform("ViewDepth").set(viewDepth);
+        // Eligibility comes from the managed hull; submersion is evaluated per ray.
+        shader.getUniform("ViewDepth").set(1.0f);
         shader.getUniform("WaterColor").set(
                 (((fog >> 16) & 255) * 0.8f + ((tint >> 16) & 255) * 0.2f) / 255f * daylight,
                 (((fog >> 8) & 255) * 0.8f + ((tint >> 8) & 255) * 0.2f) / 255f * daylight,

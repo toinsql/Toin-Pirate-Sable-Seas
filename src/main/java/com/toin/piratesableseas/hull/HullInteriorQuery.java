@@ -171,7 +171,7 @@ public final class HullInteriorQuery {
             for (Candidate c : candidates) {
                 HullTransformMath.worldToLocal(x, y, z, c.ox, c.oy, c.oz, c.qx, c.qy, c.qz, c.qw, point);
                 double lx = point[0] / c.sx, ly = point[1] / c.sy, lz = point[2] / c.sz;
-                if (c.map.excludesWater(lx, ly, lz)) {
+                if (c.map.excludesWater(lx, ly, lz) || c.map.occludesSplash(lx, ly, lz)) {
                     return new WaterView(c.map, lx - c.map.minX(), ly - c.map.minY(), lz - c.map.minZ(),
                             c.qx, c.qy, c.qz, c.qw, c.sx, c.sy, c.sz);
                 }
