@@ -8,6 +8,16 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class FloodSyncTest {
+    @Test void renderingInterpolatesNeighbourUpdatesWithoutChangingGameplaySnapshot() {
+        ClientFloodCache.accept(new FloodSyncPayload("flow", 0, 0, 0, 2, 1, 1, true, new int[0], new byte[]{(byte) 255, 0}));
+        ClientFloodCache.renderLevels("flow", 100);
+        ClientFloodCache.accept(new FloodSyncPayload("flow", 0, 0, 0, 2, 1, 1, false, new int[]{0, 1}, new byte[]{(byte) 128, (byte) 127}));
+        assertEquals(0, ClientFloodCache.renderLevels("flow", 100)[1]);
+        float middle = ClientFloodCache.renderLevels("flow", 102)[1];
+        assertTrue(middle > 0 && middle < 127f / 255);
+        assertEquals(127f / 255, ClientFloodCache.get("flow").levels()[1]);
+        assertEquals(127f / 255, ClientFloodCache.renderLevels("flow", 104)[1]);
+    }
     @AfterEach void clear() { ClientFloodCache.clear(); }
 
     @Test void codecAndCacheHandleFullThenDelta() {

@@ -5,6 +5,19 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class FloodGridTest {
+    @Test void fallingWaterCannotAlsoTravelSidewaysInTheSameStep() {
+        FloodGrid grid = hull();
+        int x = OX + 7, z = OZ + 4;
+        grid.set(x, OY + 2, z, 0.5f);
+        grid.step(solid, (a, b, c) -> 0, 0.1, 0);
+        assertEquals(0.5f, grid.get(x, OY + 1, z));
+        assertEquals(0, grid.get(x + 1, OY + 1, z));
+        assertEquals(0, grid.get(x + 2, OY + 1, z));
+        grid.step(solid, (a, b, c) -> 0, 0.1, 0);
+        assertTrue(grid.get(x + 1, OY + 1, z) > 0);
+        assertEquals(0, grid.get(x + 2, OY + 1, z));
+        assertEquals(0.5f, grid.totalVolume(), 0.0001f);
+    }
     // Same dimensions and offset as the M7 synthetic hull.
     private static final int OX = -3, OY = 4, OZ = -2;
     private final boolean[][][] blocks = new boolean[15][5][9];

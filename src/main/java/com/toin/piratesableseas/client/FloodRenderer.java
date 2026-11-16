@@ -37,6 +37,7 @@ import java.util.List;
 public final class FloodRenderer {
     private static final int MAX_QUADS = 4096;
     private static final ResourceLocation WATER = ResourceLocation.withDefaultNamespace("block/water_still");
+    private static final ResourceLocation FLOW = ResourceLocation.withDefaultNamespace("block/water_flow");
     private static final MultiBufferSource.BufferSource BUFFERS = MultiBufferSource.immediate(new ByteBufferBuilder(262144));
     private static boolean pending;
 
@@ -96,7 +97,13 @@ public final class FloodRenderer {
                 stack.mulPose(FloodRenderMath.anchored(ship.getRenderData().getTransformation(camera.x, camera.y, camera.z),
                         flood.minX(), flood.minY(), flood.minZ(), pivot.x(), pivot.y(), pivot.z()));
                 if (iris != null) IrisCompat.beginWaterBlock(iris, IrisCompat.getWaterBlockId(level.getGameTime()), 0, 0, 0);
-                try { drawn |= renderShip(level, flood, chunks, pose, stack.last(), consumer, sprite); }
+                try {
+                    float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+                    float[] displayedLevels = ClientFloodCache.renderLevels(ship.getUniqueId().toString(), level.getGameTime() + partial);
+                    drawn |= renderShip(level, flood, displayedLevels, chunks, pose, stack.last(), consumer, sprite);
+                    TextureAtlasSprite flow = mc.getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(FLOW);
+                    drawn |= FloodIngressRenderer.render(level, ship, flood, displayedLevels, chunks, pose, stack.last(), consumer, flow, partial);
+                }
                 finally { if (iris != null) IrisCompat.endWaterBlock(iris); }
             } finally { stack.popPose(); }
         }
@@ -106,11 +113,10 @@ public final class FloodRenderer {
         }
     }
 
-    private static boolean renderShip(ClientLevel level, ClientFloodCache.ClientFlood flood,
+    private static boolean renderShip(ClientLevel level, ClientFloodCache.ClientFlood flood, float[] levels,
             Long2ObjectOpenHashMap<LevelChunk> chunks, double[] pose, PoseStack.Pose frame,
             VertexConsumer consumer, TextureAtlasSprite sprite) {
         int sx = flood.sizeX(), sz = flood.sizeZ(), layer = sx * sz, count = 0;
-        float[] levels = flood.levels();
         BlockPos.MutableBlockPos local = new BlockPos.MutableBlockPos(), biome = new BlockPos.MutableBlockPos();
         Vector3f vertex = new Vector3f(), normal = new Vector3f();
         frame.transformNormal(0, 1, 0, normal);
@@ -132,13 +138,13 @@ public final class FloodRenderer {
                     VoxelShape shape = HullInteriorManager.blockShape(state, level, local);
                     if (Block.isShapeFullBlock(shape)) continue;
                     // Flood data stores solid fixtures as zero; draw around their actual shape.
-                    if (amount <= 0.03f && !shape.isEmpty()) {
+                    if (amount <= FloodSurfaceMath.VISIBLE && !shape.isEmpty()) {
                         if (x > 0) amount = Math.max(amount, levels[index - 1]);
                         if (x + 1 < sx) amount = Math.max(amount, levels[index + 1]);
                         if (z > 0) amount = Math.max(amount, levels[index - sx]);
                         if (z + 1 < sz) amount = Math.max(amount, levels[index + sx]);
                     }
-                    if (amount <= 0.03f || (y + 1 < flood.sizeY() && levels[index + layer] > 0.03f)) continue;
+                    if (amount <= FloodSurfaceMath.VISIBLE || (y + 1 < flood.sizeY() && levels[index + layer] > FloodSurfaceMath.VISIBLE)) continue;
                     boolean belowFull = y > 0 && levels[index - layer] >= 0.98f;
                     local.set(bx, by - 1, bz);
                     VoxelShape support = HullInteriorManager.blockShape(chunk.getBlockState(local), level, local);
@@ -150,11 +156,14 @@ public final class FloodRenderer {
                     int color = level.hasChunk(biome.getX() >> 4, biome.getZ() >> 4)
                             ? level.getBiome(biome).value().getWaterColor() : 0x3F76E4;
                     float r = ((color >> 16) & 255) / 255.0f, g = ((color >> 8) & 255) / 255.0f, b = (color & 255) / 255.0f;
-                    float height = y + Math.min(amount, 0.95f) * 0.9f;
+                    float h00 = FloodSurfaceMath.corner(levels, sx, sz, y, x, z);
+                    float h01 = FloodSurfaceMath.corner(levels, sx, sz, y, x, z + 1);
+                    float h11 = FloodSurfaceMath.corner(levels, sx, sz, y, x + 1, z + 1);
+                    float h10 = FloodSurfaceMath.corner(levels, sx, sz, y, x + 1, z);
                     clip.reset();
                     corners[0][0] = corners[0][2] = corners[1][0] = corners[3][2] = 0;
                     corners[1][2] = corners[2][0] = corners[2][2] = corners[3][0] = 1;
-                    for (int c = 0; c < 4; c++) corners[c][1] = height - y;
+                    corners[0][1] = h00; corners[1][1] = h01; corners[2][1] = h11; corners[3][1] = h10;
                     if (!shape.isEmpty()) {
                         List<HullInteriorMap.Box> boxes = shapes.get(shape);
                         if (boxes == null) {
@@ -168,7 +177,7 @@ public final class FloodRenderer {
                             for (int corner = 0; corner < 4; corner++) {
                                 int c = corner == 0 ? 0 : corner == 1 ? t : t + 1;
                                 float u = clip.u(p, c), v = clip.v(p, c);
-                                add(consumer, matrix, vertex, normal, x + u, height, z + v, r, g, b,
+                                add(consumer, matrix, vertex, normal, x + u, y + FloodSurfaceMath.height(h00, h01, h11, h10, u, v), z + v, r, g, b,
                                         sprite.getU0() + u * (sprite.getU1() - sprite.getU0()), sprite.getV0() + v * (sprite.getV1() - sprite.getV0()), light);
                             }
                             count++;

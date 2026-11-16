@@ -124,6 +124,7 @@ public final class FloodGrid {
         if (!Double.isFinite(dt) || !Double.isFinite(k) || dt < 0 || k < 0)
             throw new IllegalArgumentException("Invalid step parameters");
         float[] before = level.clone();
+        float[] available = before.clone(); // A received parcel advances only one face in this step.
         for (int y = interior.minY(); y <= interior.maxY(); y++)
             for (int z = interior.minZ(); z <= interior.maxZ(); z++)
                 for (int x = interior.minX(); x <= interior.maxX(); x++) {
@@ -147,8 +148,9 @@ public final class FloodGrid {
                     if (!interior.isInterior(x, y, z) || !interior.isInterior(x, y - 1, z)
                             || solid.isSolid(x, y, z) || solid.isSolid(x, y - 1, z)) continue;
                     int i = index(x, y, z), below = index(x, y - 1, z);
-                    float move = Math.min(Math.min(level[i], 1 - level[below]), 0.5f);
+                    float move = Math.min(Math.min(available[i], Math.min(level[i], 1 - level[below])), 0.5f);
                     level[i] -= move;
+                    available[i] -= move;
                     level[below] += move;
                 }
         // All horizontal transfers use the same state; scale competing transfers
@@ -179,7 +181,7 @@ public final class FloodGrid {
                         int j = index(nx, y, nz);
                         double diff = level[i] - level[j];
                         if (diff <= 0.02) continue;
-                        double scale = Math.min(1, Math.min(level[i] / outgoing[i], (1 - level[j]) / incoming[j]));
+                        double scale = Math.min(1, Math.min(Math.min(available[i], level[i]) / outgoing[i], (1 - level[j]) / incoming[j]));
                         double move = diff * 0.25 * scale;
                         delta[i] -= move;
                         delta[j] += move;

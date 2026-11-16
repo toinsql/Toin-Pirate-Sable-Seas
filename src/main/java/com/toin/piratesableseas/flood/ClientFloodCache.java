@@ -7,12 +7,30 @@ import java.util.Map;
 /** Client-thread cache; deltas are accepted only after a matching full snapshot. */
 public final class ClientFloodCache {
     private static final Map<String, ClientFlood> SHIPS = new HashMap<>();
+    private static final Map<String, Visual> VISUALS = new HashMap<>();
+    private static double renderTime;
+    private static final class Visual {
+        float[] from, result;
+        double start;
+        Visual(float[] levels) { from = levels.clone(); result = levels.clone(); start = renderTime; }
+    }
     private ClientFloodCache() {}
 
     public record ClientFlood(int minX, int minY, int minZ, int sizeX, int sizeY, int sizeZ, float[] levels) {}
 
     public static ClientFlood get(String shipId) { return SHIPS.get(shipId); }
-    public static void clear() { SHIPS.clear(); }
+    public static void clear() { SHIPS.clear(); VISUALS.clear(); renderTime = 0; }
+
+    /** Render-only interpolation; gameplay queries continue to use the authoritative snapshot. */
+    public static float[] renderLevels(String shipId, double time) {
+        renderTime = time;
+        ClientFlood state = SHIPS.get(shipId);
+        if (state == null) return null;
+        Visual visual = VISUALS.computeIfAbsent(shipId, key -> new Visual(state.levels()));
+        float alpha = (float) Math.max(0, Math.min(1, (time - visual.start) / 4.0));
+        for (int i = 0; i < visual.result.length; i++) visual.result[i] = visual.from[i] + (state.levels()[i] - visual.from[i]) * alpha;
+        return visual.result;
+    }
 
     public static float levelAt(String shipId, int x, int y, int z) {
         ClientFlood flood = SHIPS.get(shipId);
@@ -29,9 +47,13 @@ public final class ClientFloodCache {
             for (int i = 0; i < levels.length; i++) levels[i] = (payload.values()[i] & 255) / 255.0f;
             SHIPS.put(payload.shipId(), new ClientFlood(payload.boxMinX(), payload.boxMinY(), payload.boxMinZ(),
                     payload.sizeX(), payload.sizeY(), payload.sizeZ(), levels));
+            VISUALS.put(payload.shipId(), new Visual(levels));
         } else if (state != null && state.minX() == payload.boxMinX() && state.minY() == payload.boxMinY()
                 && state.minZ() == payload.boxMinZ() && state.sizeX() == payload.sizeX()
                 && state.sizeY() == payload.sizeY() && state.sizeZ() == payload.sizeZ()) {
+            Visual visual = VISUALS.computeIfAbsent(payload.shipId(), key -> new Visual(state.levels()));
+            visual.from = renderLevels(payload.shipId(), renderTime).clone();
+            visual.start = renderTime;
             for (int i = 0; i < payload.indices().length; i++)
                 state.levels()[payload.indices()[i]] = (payload.values()[i] & 255) / 255.0f;
         }
