@@ -32,6 +32,7 @@ vec3 positionAt(float depth) {
 void main() {
     vec4 scene = texture(SceneColor, screenUv);
     fragColor = scene;
+    if (CameraY < SeaLevel) return; // Below-sea occluded interiors belong exclusively to M7.
     float depth = texture(SceneDepth, screenUv).r;
     float oceanDepth = texture(OceanDepth, screenUv).r;
     vec3 oceanPoint = positionAt(oceanDepth);

@@ -60,7 +60,13 @@ public final class ShipWindowViewGlCheck {
         glUniform3f(glGetUniformLocation(p, "HullCamera"), 2, -2, 2);
         glUniform1f(glGetUniformLocation(p, "CameraY"), 61);
         matrix(p, "InverseView", new Matrix4f().translation(0, 30, -20));
-        pixel(true, "camera below hull sees higher glass at an angle");
+        pixel(false, "below-sea camera is left exclusively to M7");
+        glUniform3f(glGetUniformLocation(p, "HullCamera"), 2, 2, 2);
+        matrix(p, "InverseView", new Matrix4f().translation(0, 0, -20));
+        glUniform1f(glGetUniformLocation(p, "CameraY"), 62.99f);
+        pixel(false, "below sea boundary excludes M8 despite visible glass");
+        glUniform1f(glGetUniformLocation(p, "CameraY"), 63.01f);
+        pixel(true, "above sea boundary enables M8 independently of previous frame");
         glUniform1f(glGetUniformLocation(p, "CameraY"), 65);
         glUniform3f(glGetUniformLocation(p, "HullCamera"), 2, 2, 20);
         matrix(p, "InverseView", new Matrix4f().translation(0, 0, -40));

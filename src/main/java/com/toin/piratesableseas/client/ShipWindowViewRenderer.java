@@ -15,7 +15,7 @@ import java.nio.FloatBuffer;
 import java.nio.charset.StandardCharsets;
 import static org.lwjgl.opengl.GL33C.*;
 
-/** Nearby visible-glass compositor; does not use M7's shader or Veil's shader rewriting. */
+/** Above-sea visible-glass compositor; M7 owns occluded hull views below sea level. */
 public final class ShipWindowViewRenderer {
     private static RenderTarget scene, ocean;
     private static int program, vao;
@@ -28,7 +28,7 @@ public final class ShipWindowViewRenderer {
     private ShipWindowViewRenderer() {}
 
     public static boolean handlesCamera(double y) {
-        return y >= GerstnerOcean.getSeaLevel() || !visibleViews.isEmpty();
+        return y >= GerstnerOcean.getSeaLevel();
     }
 
     public static void render(RenderLevelStageEvent event) {
@@ -36,7 +36,9 @@ public final class ShipWindowViewRenderer {
         if (stage != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES && stage != RenderLevelStageEvent.Stage.AFTER_LEVEL) return;
         Minecraft mc = Minecraft.getInstance();
         var camera = event.getCamera().getPosition();
-        if (mc.level == null || mc.level.dimension() != Level.OVERWORLD) { captured = false; visibleViews = java.util.List.of(); return; }
+        if (mc.level == null || mc.level.dimension() != Level.OVERWORLD || !handlesCamera(camera.y)) {
+            captured = false; visibleViews = java.util.List.of(); return;
+        }
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         RenderTarget main = mc.getMainRenderTarget();
         if (stage == RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES) {
@@ -45,7 +47,6 @@ public final class ShipWindowViewRenderer {
                     .windowViews(camera.x, camera.y, camera.z, ShipWindowVisibility.RANGE).stream()
                     .filter(view -> ShipWindowVisibility.visible(view, camera, clip)).toList();
             if (visibleViews.isEmpty() || !prepareProgram()) { captured = false; return; }
-            SdvMarineView.PARAMETERS.zero(); // Select this pass before Iris deferred uniforms are consumed.
             int read = glGetInteger(GL_READ_FRAMEBUFFER_BINDING), draw = glGetInteger(GL_DRAW_FRAMEBUFFER_BINDING);
             if (scene == null || scene.width != main.width || scene.height != main.height) {
                 destroyTargets();
