@@ -30,10 +30,11 @@ class SdvMarineShaderTest {
         assertNotEquals(fixture(), patched);
         assertTrue(patched.contains("uniform int isEyeInWater;"));
         assertTrue(patched.contains("sableseasFogColor = fogColor;"));
-        assertTrue(patched.contains("sableseasFogColor = sableseasWaterFog;"));
+        // The early pass has no ocean depth yet and must preserve normal lighting.
+        assertFalse(patched.contains("sableseasPath = sableseasWaterRay(sableseasRayEndpoint);"));
         assertTrue(patched.contains("return sableseasEyeWater == 1"));
         assertTrue(patched.indexOf("sableseasEyeWater = isEyeInWater;") < patched.indexOf(POSITION));
-        assertTrue(patched.contains("if (isEyeInWater == 0)")); // Lava and real swimming retain native behavior.
+        assertTrue(patched.contains("sableseasEyeWater = isEyeInWater;")); // Early lighting retains native fluid state.
         assertTrue(patched.contains("getFogFactor(sableseasPath.x > 0.001 ? sableseasPath.x : viewDist,"));
         assertEquals(patched, SdvMarineShader.patch("/world0/deferred1.fsh", patched));
     }
@@ -116,6 +117,8 @@ class SdvMarineShaderTest {
                 assertNotEquals(source, patched, program);
                 if (program.equals("composite")) {
                     assertTrue(patched.contains("texelFetch(depthtex1, screenTexelCoord, 0).r"));
+                    assertTrue(patched.contains("sableseasPath = sableseasWaterRay(sableseasRayEndpoint);"));
+                    assertTrue(patched.contains("texelFetch(sableseasOceanDepth, pixel, 0).r < opaqueDepth"));
                     assertTrue(patched.contains("sableseasPath.y;"));
                     assertTrue(patched.contains("getVolumetricLight(sableseasPath.x"));
                 } else if (program.equals("gbuffers_water")) {

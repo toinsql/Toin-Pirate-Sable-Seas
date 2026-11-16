@@ -1,6 +1,7 @@
 #version 150
 uniform sampler2D SceneColor;
 uniform sampler2D SceneDepth;
+uniform sampler2D OceanDepth;
 uniform sampler2D HullBoxes;
 uniform sampler2D WaveField;
 uniform mat4 InverseView;
@@ -40,17 +41,16 @@ void main() {
     vec4 scene = texture(SceneColor, screenUv);
     if (ViewDepth <= 0.0) { fragColor = scene; return; }
     float depth = texture(SceneDepth, screenUv).r;
+    // Glass is absent from both depths. Only pixels without a visible ocean
+    // fragment may receive the underwater view of the opaque scenery behind it.
+    if (depth >= 1.0 || texture(OceanDepth, screenUv).r < depth - 1e-7) { fragColor = scene; return; }
     vec4 projected = InverseView * vec4(screenUv * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0);
     vec3 endpoint = projected.xyz / projected.w;
     float distance = min(length(endpoint), 96.0);
     if (distance < 0.001) { fragColor = scene; return; }
     vec3 direction = normalize(endpoint);
-    vec3 rayEnd = direction * distance;
-    vec2 endSurface = wave(rayEnd.xz);
-    if (CameraPosition.y + rayEnd.y >= endSurface.x - 0.02) { fragColor = scene; return; }
     vec3 localDirection = mat3(ToHull) * direction;
-    if (CameraPosition.y >= SeaLevel && direction.y >= -0.001) { fragColor = scene; return; }
-    bool throughGlass = false;
+    float glassExit = 1e20;
     for (int i = 0; i < GlassCount; i++) {
         vec3 lo = boxCorner((BoxCount + i) * 4) - vec3(0.002);
         vec3 hi = boxCorner((BoxCount + i) * 4 + 2) + vec3(0.002);
@@ -65,9 +65,9 @@ void main() {
                 enter = max(enter, min(a, b)); exit = min(exit, max(a, b));
             }
         }
-        if (hit && exit >= enter && exit > 0.0) { throughGlass = true; break; }
+        if (hit && exit >= enter && exit > 0.0) glassExit = min(glassExit, exit);
     }
-    if (!throughGlass) { fragColor = scene; return; }
+    if (glassExit + 0.03 >= distance) { fragColor = scene; return; }
     float stepLength = distance / 32.0;
     uint dry = 0u;
     // Each disjoint hull box marks sample centres in its ray interval. This costs
@@ -100,7 +100,7 @@ void main() {
     float waterLength = 0.0, depthSum = 0.0;
     bool leftHull = false;
     for (int i = 0; i < 32; i++) {
-        if ((dry & (1u << uint(i))) != 0u) continue;
+        if ((float(i) + 0.5) * stepLength <= glassExit || (dry & (1u << uint(i))) != 0u) continue;
         vec3 relative = direction * ((float(i) + 0.5) * stepLength);
         vec2 surface = wave(relative.xz);
         float submersion = surface.x - (CameraPosition.y + relative.y);

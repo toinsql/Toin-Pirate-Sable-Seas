@@ -317,9 +317,13 @@ public final class SdvMarineGlCheck {
         int height = MarineViewMath.encode(64, 128);
         for (int i = 0; i < 33 * 66; i++) waves.putInt(0xffff0000 | (height & 255) << 8 | height >> 8);
         waves.flip(); int w = texture(1, 33, 66, waves);
+        int depth = texture(3, 1, 1, BufferUtils.createByteBuffer(4).putInt(0xff808080).flip());
+        int oceanDepth = texture(4, 1, 1, BufferUtils.createByteBuffer(4).putInt(0xff808080).flip());
         glUseProgram(p); glViewport(0, 0, 1, 1);
         glUniform1i(glGetUniformLocation(p, "sableseasHullBoxes"), 0);
         glUniform1i(glGetUniformLocation(p, "sableseasWaveField"), 1);
+        glUniform1i(glGetUniformLocation(p, "depthtex1"), 3);
+        glUniform1i(glGetUniformLocation(p, "sableseasOceanDepth"), 4);
         glUniform1i(glGetUniformLocation(p, "sableseasBoxCount"), 1);
         glUniform1i(glGetUniformLocation(p, "sableseasGlassCount"), 1);
         glUniform3f(glGetUniformLocation(p, "sableseasHullSize"), 4, 4, 4);
@@ -339,6 +343,19 @@ public final class SdvMarineGlCheck {
         ray(p, 20, -10, 0, false, "seabed ray missing glass has no marine effect");
         ray(p, 0, -2, -20, false, "camera above sea viewing wave surface");
         ray(p, 0, 10, -20, false, "camera above sea viewing air");
+        // Same camera and glass: high crests cover the horizontal seabed view.
+        waveField(w, waves, MarineViewMath.encode(68, 128)); // sea 63 + crest 4
+        ray(p, 0, 0, -20, true, "below crest through glass with camera above mean sea");
+        ray(p, 0, 1, -20, true, "upward seabed ray under high crest");
+        oceanPixel(oceanDepth, 64);
+        ray(p, 0, 0, -20, false, "same pixel sees rendered wave mesh instead of seabed");
+        oceanPixel(oceanDepth, 128);
+        ray(p, 0, 0, -20, true, "adjacent seabed pixel keeps marine optics");
+        glUniform1i(glGetUniformLocation(p, "sableseasGlassCount"), 0);
+        ray(p, 0, 0, -20, false, "high crest through open hole stays excluded");
+        glUniform1i(glGetUniformLocation(p, "sableseasGlassCount"), 1);
+        waveField(w, waves, height);
+        ray(p, 0, 0, -20, false, "crest recedes above horizontal view");
         glUniform4f(glGetUniformLocation(p, "sableseasMarine"), 0, 63, 0, 61);
         ray(p, 0, 0, -20, false, "disabled path");
         glUniform4f(glGetUniformLocation(p, "sableseasMarine"), 1, 63, 0, 61);
@@ -352,10 +369,10 @@ public final class SdvMarineGlCheck {
         for (int i = 0; i < 33 * 66; i++) waves.putInt(0xffff0000 | (height & 255) << 8 | height >> 8);
         waves.flip(); glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, 33, 66, GL_RGBA, GL_UNSIGNED_BYTE, waves);
         int color = texture(2, 1, 1, BufferUtils.createByteBuffer(4).putInt(0xff808080).flip());
-        int depth = texture(3, 1, 1, BufferUtils.createByteBuffer(4).putInt(0xff808080).flip());
         glUseProgram(fallback);
         glUniform1i(glGetUniformLocation(fallback, "SceneColor"), 2);
         glUniform1i(glGetUniformLocation(fallback, "SceneDepth"), 3);
+        glUniform1i(glGetUniformLocation(fallback, "OceanDepth"), 4);
         glUniform1i(glGetUniformLocation(fallback, "HullBoxes"), 0);
         glUniform1i(glGetUniformLocation(fallback, "WaveField"), 1);
         glUniform1i(glGetUniformLocation(fallback, "BoxCount"), 1);
@@ -375,10 +392,36 @@ public final class SdvMarineGlCheck {
         glUniform1i(glGetUniformLocation(fallback, "GlassCount"), 1);
         fallbackRay(fallback, -2, false);
         fallbackRay(fallback, 10, false);
+        waveField(w, waves, MarineViewMath.encode(68, 128));
+        fallbackRay(fallback, 0, true);
+        fallbackRay(fallback, 1, true);
+        oceanPixel(oceanDepth, 64);
+        fallbackRay(fallback, 0, false); // Visible mesh, same submerged ray.
+        oceanPixel(oceanDepth, 128);
+        fallbackRay(fallback, 0, true);
+        glUniform1i(glGetUniformLocation(fallback, "GlassCount"), 0);
+        fallbackRay(fallback, 0, false);
+        glUniform1i(glGetUniformLocation(fallback, "GlassCount"), 1);
+        waveField(w, waves, height);
+        fallbackRay(fallback, 0, false);
+        glDeleteTextures(oceanDepth);
         glDeleteTextures(color); glDeleteTextures(depth); glDeleteProgram(fallback);
         if (glGetError() != GL_NO_ERROR) throw new AssertionError("OpenGL error");
         glDeleteTextures(b); glDeleteTextures(w); glDeleteTextures(target);
         glDeleteFramebuffers(fbo); glDeleteVertexArrays(vao); glDeleteProgram(p);
+    }
+
+    private static void waveField(int texture, ByteBuffer waves, int height) {
+        waves.clear();
+        for (int i = 0; i < 33 * 66; i++) waves.putInt(0xffff0000 | (height & 255) << 8 | height >> 8);
+        waves.flip(); glActiveTexture(GL_TEXTURE1); glBindTexture(GL_TEXTURE_2D, texture);
+        glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, 33, 66, GL_RGBA, GL_UNSIGNED_BYTE, waves);
+    }
+
+    private static void oceanPixel(int texture, int depth) {
+        glActiveTexture(GL_TEXTURE4); glBindTexture(GL_TEXTURE_2D, texture);
+        glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE,
+                BufferUtils.createByteBuffer(4).putInt(0xff000000 | depth << 16 | depth << 8 | depth).flip());
     }
 
     private static void fallbackRay(int program, float y, boolean wet) {

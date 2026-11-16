@@ -43,7 +43,9 @@ public final class SdvMarineShader {
         String endpoint = composite
                 ? "mat3(gbufferModelViewInverse) * getViewPos(gbufferProjectionInverse, vec3(texCoord, texelFetch(depthtex1, screenTexelCoord, 0).r))"
                 : "eyePlayerPos";
-        patched = patched.replace(POSITION, POSITION + "\nsableseasRayEndpoint = " + endpoint + ";\n"
+        // Deferred runs before ocean geometry. Select marine optics only in
+        // composite, when the pre-glass ocean depth can exclude visible waves.
+        if (composite) patched = patched.replace(POSITION, POSITION + "\nsableseasRayEndpoint = " + endpoint + ";\n"
                 + "if (isEyeInWater == 0) { sableseasPath = sableseasWaterRay(sableseasRayEndpoint);\n"
                 + "if (sableseasPath.x > 0.001) { sableseasEyeWater = 1; sableseasFogColor = sableseasWaterFog; } }\n");
         patched = patched.replace("getFogFactor(viewDist,", "getFogFactor(sableseasPath.x > 0.001 ? sableseasPath.x : viewDist,");

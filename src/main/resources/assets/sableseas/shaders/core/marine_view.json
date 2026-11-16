@@ -3,7 +3,7 @@
   "fragment": "sableseas:marine_view",
   "attributes": ["Position"],
   "samplers": [
-    {"name": "SceneColor"}, {"name": "SceneDepth"},
+    {"name": "SceneColor"}, {"name": "SceneDepth"}, {"name": "OceanDepth"},
     {"name": "HullBoxes"}, {"name": "WaveField"}
   ],
   "uniforms": [

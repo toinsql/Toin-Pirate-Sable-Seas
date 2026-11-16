@@ -10,6 +10,7 @@ uniform int sableseasGlassCount;
 uniform sampler2D sableseasHullBoxes;
 uniform sampler2D sableseasWaveField;
 uniform sampler2D depthtex1;
+uniform sampler2D sableseasOceanDepth;
 
 vec3 sableseasCorner(int index) {
     vec3 high = texelFetch(sableseasHullBoxes, ivec2(index % 256, index / 256), 0).rgb;
@@ -34,16 +35,16 @@ vec2 sableseasWaterRay(vec3 endpoint) {
     #ifdef DISTANT_HORIZONS
         return vec2(0); // Its separate depth projection needs its own adapter.
     #endif
+    // Compare opaque scenery with the actual ocean pass, captured before glass.
+    // A closer ocean fragment means this pixel sees the mesh, not the seabed.
+    ivec2 pixel = ivec2(gl_FragCoord.xy);
+    float opaqueDepth = texelFetch(depthtex1, pixel, 0).r;
+    if (opaqueDepth >= 1.0 || texelFetch(sableseasOceanDepth, pixel, 0).r < opaqueDepth - 1e-7) return vec2(0);
     float rayLength = min(length(endpoint), 96.0);
     if (rayLength < 0.001) return vec2(0);
     vec3 direction = normalize(endpoint);
-    // Air/sky and the visible top of a wave retain their normal rendering.
-    vec3 rayEnd = direction * rayLength;
-    vec2 endSurface = sableseasWave(rayEnd.xz);
-    if (sableseasMarine.w + rayEnd.y >= endSurface.x - 0.02) return vec2(0);
     vec3 localDirection = mat3(sableseasToHull) * direction;
-    if (sableseasMarine.w >= sableseasMarine.y && direction.y >= -0.001) return vec2(0);
-    bool throughGlass = false;
+    float glassExit = 1e20;
     for (int i = 0; i < sableseasGlassCount; i++) {
         vec3 lo = sableseasCorner((sableseasBoxCount + i) * 4) - vec3(0.002);
         vec3 hi = sableseasCorner((sableseasBoxCount + i) * 4 + 2) + vec3(0.002);
@@ -58,9 +59,9 @@ vec2 sableseasWaterRay(vec3 endpoint) {
                 enter = max(enter, min(a, b)); exit = min(exit, max(a, b));
             }
         }
-        if (hit && exit >= enter && exit > 0.0) { throughGlass = true; break; }
+        if (hit && exit >= enter && exit > 0.0) glassExit = min(glassExit, exit);
     }
-    if (!throughGlass) return vec2(0);
+    if (glassExit + 0.03 >= rayLength) return vec2(0);
     float stepLength = rayLength / 32.0;
     uint dry = 0u;
     for (int i = 0; i < sableseasBoxCount; i++) {
@@ -89,7 +90,7 @@ vec2 sableseasWaterRay(vec3 endpoint) {
     }
     float wet = 0.0, entry = -1.0;
     for (int i = 0; i < 32; i++) {
-        if ((dry & (1u << uint(i))) != 0u) continue;
+        if ((float(i) + 0.5) * stepLength <= glassExit || (dry & (1u << uint(i))) != 0u) continue;
         vec3 relative = direction * ((float(i) + 0.5) * stepLength);
         vec2 surface = sableseasWave(relative.xz);
         float submerged = surface.x - (sableseasMarine.w + relative.y);

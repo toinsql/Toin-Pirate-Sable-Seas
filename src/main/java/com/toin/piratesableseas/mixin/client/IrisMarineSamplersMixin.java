@@ -23,6 +23,7 @@ public abstract class IrisMarineSamplersMixin {
         boolean boxes = holder.addDynamicSampler(MarineViewRenderer::nativeBoxesTexture, "sableseasHullBoxes");
         if (holder.addDynamicSampler(SdvFoam::texture, "sableseasFoamTexture")) SdvFoam.samplerReady();
         boolean waves = holder.addDynamicSampler(MarineViewRenderer::nativeWavesTexture, "sableseasWaveField");
-        if (boxes && waves) SdvMarineView.samplersReady();
+        boolean depth = holder.addDynamicSampler(MarineViewRenderer::nativeOceanDepth, "sableseasOceanDepth");
+        if (boxes && waves && depth) SdvMarineView.samplersReady();
     }
 }

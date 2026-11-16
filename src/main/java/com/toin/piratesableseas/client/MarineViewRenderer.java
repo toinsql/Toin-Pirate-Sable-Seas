@@ -30,7 +30,7 @@ public final class MarineViewRenderer {
     private static final int GRID = 33;
     private static final int SPACING = 4;
     private static ShaderInstance shader;
-    private static RenderTarget scene;
+    private static RenderTarget scene, oceanDepth;
     private static DynamicTexture boxes, waves;
     private static HullInteriorMap uploadedMap;
     private static int glassCount;
@@ -61,7 +61,6 @@ public final class MarineViewRenderer {
                 && stage != RenderLevelStageEvent.Stage.AFTER_LEVEL) return;
         Minecraft mc = Minecraft.getInstance();
         if (sampledLevel != null && sampledLevel != mc.level) release();
-        if (SdvMarineView.isActive()) { captured = false; return; }
         if (mc.level == null || shader == null || mc.level.dimension() != Level.OVERWORLD) return;
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         var camera = event.getCamera().getPosition();
@@ -77,20 +76,27 @@ public final class MarineViewRenderer {
         uploadBoxes(view.map(), view.sublevel());
         if (glassCount == 0) { captured = false; return; }
         RenderTarget main = mc.getMainRenderTarget();
+        int readFramebuffer = GL30.glGetInteger(GL30.GL_READ_FRAMEBUFFER_BINDING);
+        int drawFramebuffer = GL30.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING);
         if (scene == null || scene.width != main.width || scene.height != main.height) {
             if (scene != null) scene.destroyBuffers();
+            if (oceanDepth != null) oceanDepth.destroyBuffers();
             scene = new TextureTarget(main.width, main.height, true, Minecraft.ON_OSX);
+            oceanDepth = new TextureTarget(main.width, main.height, true, Minecraft.ON_OSX);
             captured = false;
         }
         if (stage == RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES) {
-            // Start with opaque depth. The ocean pass refreshes this before glass is drawn.
+            // Keep opaque depth separate from the ocean pass; neither includes glass.
             scene.copyDepthFrom(main);
-            main.bindWrite(true);
+            oceanDepth.copyDepthFrom(main);
+            GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, readFramebuffer);
+            GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, drawFramebuffer);
             captured = true;
             return;
         }
         if (!captured) return;
         captured = false;
+        if (SdvMarineView.isActive()) return;
         sampleWaves(mc.level, camera.x, camera.z);
         GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, main.frameBufferId);
         GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, scene.frameBufferId);
@@ -106,6 +112,7 @@ public final class MarineViewRenderer {
         float daylight = 0.18f + 0.82f * Math.max(0, (float) Math.cos(mc.level.getTimeOfDay(partial) * Math.PI * 2));
         shader.setSampler("SceneColor", scene.getColorTextureId());
         shader.setSampler("SceneDepth", scene.getDepthTextureId());
+        shader.setSampler("OceanDepth", oceanDepth.getDepthTextureId());
         shader.setSampler("HullBoxes", boxes.getId());
         shader.setSampler("WaveField", waves.getId());
         shader.getUniform("InverseView").set(inverseView);
@@ -144,12 +151,15 @@ public final class MarineViewRenderer {
         }
     }
 
-    /** Include the visible wave surface as the ray endpoint, while excluding front window depth. */
+    /** Capture visible waves separately from opaque scenery, before front window depth. */
     public static void captureOceanDepth() {
-        if (!captured || scene == null) return;
+        if (!captured || oceanDepth == null) return;
         RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
-        scene.copyDepthFrom(main);
-        main.bindWrite(true);
+        int readFramebuffer = GL30.glGetInteger(GL30.GL_READ_FRAMEBUFFER_BINDING);
+        int drawFramebuffer = GL30.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING);
+        oceanDepth.copyDepthFrom(main);
+        GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, readFramebuffer);
+        GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, drawFramebuffer);
     }
 
     private static void uploadBoxes(HullInteriorMap map, Object sublevel) {
@@ -200,6 +210,7 @@ public final class MarineViewRenderer {
     public static int nativeBoxesTexture() { return boxes == null ? 0 : boxes.getId(); }
     public static int nativeGlassCount() { return glassCount; }
     public static int nativeWavesTexture() { return waves == null ? 0 : waves.getId(); }
+    public static int nativeOceanDepth() { return oceanDepth == null ? 0 : oceanDepth.getDepthTextureId(); }
     static int nativeGridX() { return gridX; }
     static int nativeGridZ() { return gridZ; }
 
@@ -245,9 +256,11 @@ public final class MarineViewRenderer {
 
     public static void release() {
         if (scene != null) scene.destroyBuffers();
+        if (oceanDepth != null) oceanDepth.destroyBuffers();
         if (boxes != null) boxes.close();
         if (waves != null) waves.close();
         scene = null;
+        oceanDepth = null;
         boxes = null;
         waves = null;
         uploadedMap = null;
