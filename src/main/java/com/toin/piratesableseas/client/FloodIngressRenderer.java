@@ -2,15 +2,14 @@ package com.toin.piratesableseas.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.toin.piratesableseas.SableSeasConfig;
 import com.toin.piratesableseas.flood.ClientFloodCache;
 import com.toin.piratesableseas.hull.HullInteriorManager;
 import com.toin.piratesableseas.hull.HullTransformMath;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
-import com.toin.piratesableseas.SableSeasConfig;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
@@ -18,126 +17,132 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.LevelChunk;
 import org.joml.Vector3f;
+import java.util.ArrayList;
+import java.util.List;
 
-/** Short water ribbons join exterior crests through breaches to the receiving floor/pool. */
+/** Ingress is a connected block-sized surface, never a curtain over an open deck. */
 final class FloodIngressRenderer {
-    private static final int[][] FACES = {{1,0,0},{-1,0,0},{0,0,1},{0,0,-1},{0,1,0},{0,-1,0}};
+    private static final int[][] FACES = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+    record Lip(int x, int y, int z, int dx, int dz, float sea, int color, int light) {}
+    static final class Surface {
+        final int sx, sz;
+        final boolean[] cells;
+        final float[] vertices;
+        final List<Lip> lips = new ArrayList<>();
+        Surface(ClientFloodCache.ClientFlood f) {
+            sx = f.sizeX(); sz = f.sizeZ(); cells = new boolean[f.levels().length];
+            vertices = new float[(sx + 1) * (sz + 1) * f.sizeY()];
+        }
+        boolean flowing(int x, int y, int z) { return cells[(y * sz + z) * sx + x]; }
+        float corner(float[] water, int x, int y, int z) {
+            return Math.max(FloodSurfaceMath.corner(water, sx, sz, y, x, z), vertices[(y * (sz + 1) + z) * (sx + 1) + x]);
+        }
+    }
     private FloodIngressRenderer() {}
 
-    static boolean render(ClientLevel level, ClientSubLevel ship, ClientFloodCache.ClientFlood flood, float[] water,
-            Long2ObjectOpenHashMap<LevelChunk> chunks, double[] pose, PoseStack.Pose frame,
-            VertexConsumer consumer, TextureAtlasSprite sprite, float partial) {
-        if (!SableSeasConfig.floodingEnabled.get() || SableSeasConfig.floodRate.get() <= 0) return false;
+    static Surface prepare(ClientLevel level, ClientSubLevel ship, ClientFloodCache.ClientFlood f, float[] water,
+            Long2ObjectOpenHashMap<LevelChunk> chunks, double[] pose, float partial) {
+        Surface result = new Surface(f);
+        if (!SableSeasConfig.floodingEnabled.get() || SableSeasConfig.floodRate.get() <= 0) return result;
         var map = HullInteriorManager.getOrComputeFloodInterior(level, ship, level.getGameTime());
-        if (map == null || sprite == null) return false;
+        if (map == null) return result;
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        double[] world = new double[3], sample = new double[3];
-        Vector3f point = new Vector3f(), normal = new Vector3f();
-        double[][] start = new double[2][3], entry = new double[2][3], end = new double[2][3];
-        int streams = 0;
-        for (int y = 0; y < flood.sizeY() && streams < 32; y++) for (int z = 0; z < flood.sizeZ() && streams < 32; z++)
-            for (int x = 0; x < flood.sizeX() && streams < 32; x++) {
-                int bx = flood.minX() + x, by = flood.minY() + y, bz = flood.minZ() + z;
-                if (!map.isInterior(bx, by, bz) || solid(chunks, pos, bx, by, bz)) continue;
-                for (int[] d : FACES) {
-                    if (streams >= 32) break;
-                    int nx = bx + d[0], ny = by + d[1], nz = bz + d[2];
-                    if (map.isInterior(nx, ny, nz) || solid(chunks, pos, nx, ny, nz)) continue;
-                    double ox = bx + 0.5 + d[0] * 0.55, oz = bz + 0.5 + d[2] * 0.55;
-                    transform(pose, ox, by + 0.5 + d[1] * 0.55, oz, world);
-                    double surface = GerstnerOcean.getVisualSurfaceHeight(level, world[0], world[2], level.getGameTime(), partial);
-                    pos.set(world[0], GerstnerOcean.getSeaLevel() - 1, world[2]);
-                    if (!level.hasChunk(pos.getX() >> 4, pos.getZ() >> 4) || !level.getFluidState(pos).is(FluidTags.WATER)
-                            || surface <= world[1] - 0.5) continue;
-                    int targetY = by;
-                    while (targetY > flood.minY() && !solid(chunks, pos, bx, targetY - 1, bz)
-                            && value(flood, water, bx, targetY - 1, bz) < 0.98f) targetY--;
-                    float amount = value(flood, water, bx, targetY, bz);
-                    if (amount <= FloodSurfaceMath.VISIBLE && targetY > flood.minY()
-                            && value(flood, water, bx, targetY - 1, bz) >= 0.98f
-                            && !solid(chunks, pos, bx, targetY - 1, bz)) {
-                        targetY--;
-                        amount = value(flood, water, bx, targetY, bz);
-                    }
-                    double landing = targetY + Math.min(amount, 0.95f) * 0.9;
-                    if (amount <= FloodSurfaceMath.VISIBLE) {
-                        var support = chunks.get(ChunkPos.asLong(bx >> 4, bz >> 4));
-                        if (support == null) continue;
-                        pos.set(bx, targetY - 1, bz);
-                        var shape = HullInteriorManager.blockShape(support.getBlockState(pos), level, pos);
-                        if (shape.isEmpty()) continue;
-                        landing = targetY - 1 + shape.max(net.minecraft.core.Direction.Axis.Y) + 0.004;
-                    } else {
-                        int yy = targetY - flood.minY();
-                        landing = targetY + FloodSurfaceMath.height(
-                                FloodSurfaceMath.corner(water, flood.sizeX(), flood.sizeZ(), yy, x, z),
-                                FloodSurfaceMath.corner(water, flood.sizeX(), flood.sizeZ(), yy, x, z + 1),
-                                FloodSurfaceMath.corner(water, flood.sizeX(), flood.sizeZ(), yy, x + 1, z + 1),
-                                FloodSurfaceMath.corner(water, flood.sizeX(), flood.sizeZ(), yy, x + 1, z), 0.5f, 0.5f);
-                    }
-                    int color = OceanRenderer.sampleWaterColor((float) world[0], (float) world[2]);
-                    pos.set(world[0], world[1], world[2]);
-                    int light = level.hasChunk(pos.getX() >> 4, pos.getZ() >> 4) ? LevelRenderer.getLightColor(level, pos) : LightTexture.FULL_BRIGHT;
-                    double sideX = d[0] == 0 ? 0.5 : 0, sideZ = d[0] == 0 ? 0 : 0.5;
-                    for (int edge = 0; edge < 2; edge++) {
-                        double sign = edge == 0 ? -1 : 1;
-                        double px = ox + sideX * sign, pz = oz + sideZ * sign;
-                        transform(pose, px, by + 0.5, pz, sample);
-                        sample[1] = GerstnerOcean.getVisualSurfaceHeight(level, sample[0], sample[2], level.getGameTime(), partial) + 0.015;
-                        HullTransformMath.worldToLocal(sample[0], sample[1], sample[2], pose[0], pose[1], pose[2],
-                                pose[3], pose[4], pose[5], pose[6], start[edge]);
-                        start[edge][0] /= pose[7]; start[edge][1] /= pose[8]; start[edge][2] /= pose[9];
-                        entry[edge][0] = bx + 0.5 + d[0] * 0.5 + sideX * sign;
-                        entry[edge][2] = bz + 0.5 + d[2] * 0.5 + sideZ * sign;
-                        entry[edge][1] = Math.max(landing, Math.min(by + 0.98, start[edge][1]));
-                        end[edge][0] = bx + 0.5 + sideX * sign;
-                        end[edge][2] = bz + 0.5 + sideZ * sign;
-                        end[edge][1] = landing;
-                        if (amount > FloodSurfaceMath.VISIBLE) {
-                            int yy = targetY - flood.minY();
-                            end[edge][1] = targetY + FloodSurfaceMath.height(
-                                    FloodSurfaceMath.corner(water, flood.sizeX(), flood.sizeZ(), yy, x, z),
-                                    FloodSurfaceMath.corner(water, flood.sizeX(), flood.sizeZ(), yy, x, z + 1),
-                                    FloodSurfaceMath.corner(water, flood.sizeX(), flood.sizeZ(), yy, x + 1, z + 1),
-                                    FloodSurfaceMath.corner(water, flood.sizeX(), flood.sizeZ(), yy, x + 1, z),
-                                    (float) (0.5 + sideX * sign), (float) (0.5 + sideZ * sign));
+        double[] world = new double[3], local = new double[3];
+        boolean[] free = new boolean[f.sizeX() * f.sizeZ()];
+        int[] distance = new int[free.length], queue = new int[free.length];
+        for (int y = 0; y < f.sizeY() && result.lips.size() < 32; y++)
+            for (int z = 0; z < f.sizeZ() && result.lips.size() < 32; z++)
+                for (int x = 0; x < f.sizeX() && result.lips.size() < 32; x++) {
+                    int bx = f.minX() + x, by = f.minY() + y, bz = f.minZ() + z;
+                    if (!map.isInterior(bx, by, bz) || solid(chunks, pos, bx, by, bz)) continue;
+                    for (int[] d : FACES) {
+                        if (result.lips.size() >= 32) break;
+                        int nx = bx + d[0], nz = bz + d[1];
+                        if (map.isInterior(nx, by, nz) || solid(chunks, pos, nx, by, nz)) continue;
+                        boolean lintel = false;
+                        for (int yy = by + 1; yy <= map.maxY(); yy++) {
+                            if (solid(chunks, pos, nx, yy, nz)) { lintel = true; break; }
                         }
+                        if (!lintel) continue; // Open rim/deck is not a hull breach.
+                        transform(pose, bx + 0.5 + d[0] * 0.54, by + 0.5, bz + 0.5 + d[1] * 0.54, world);
+                        pos.set(world[0], GerstnerOcean.getSeaLevel() - 1, world[2]);
+                        if (!level.hasChunk(pos.getX() >> 4, pos.getZ() >> 4) || !level.getFluidState(pos).is(FluidTags.WATER)) continue;
+                        double sea = GerstnerOcean.getVisualSurfaceHeight(level, world[0], world[2], level.getGameTime(), partial);
+                        HullTransformMath.worldToLocal(world[0], sea, world[2], pose[0], pose[1], pose[2], pose[3], pose[4], pose[5], pose[6], local);
+                        float head = (float) (local[1] / pose[8]);
+                        if (!FloodIngressMath.openingAllowed(head, by, map.maxY() + 1, true)
+                                || head <= by + value(f, water, bx, by, bz) + 0.01) continue;
+                        int floor = by;
+                        while (floor > f.minY() && !solid(chunks, pos, bx, floor - 1, bz)
+                                && value(f, water, bx, floor - 1, bz) < 0.98f) floor--;
+                        if (floor > f.minY() && value(f, water, bx, floor, bz) <= FloodSurfaceMath.VISIBLE
+                                && value(f, water, bx, floor - 1, bz) >= 0.98f && !solid(chunks, pos, bx, floor - 1, bz)) floor--;
+                        int fy = floor - f.minY();
+                        // Build a connected two-face-neighbour fan, without crossing walls/fixtures.
+                        for (int zz = 0; zz < f.sizeZ(); zz++) for (int xx = 0; xx < f.sizeX(); xx++) {
+                            int px = f.minX() + xx, pz = f.minZ() + zz;
+                            boolean clear = Math.abs(xx - x) + Math.abs(zz - z) <= 2 && map.isInterior(px, floor, pz)
+                                    && (solid(chunks, pos, px, floor - 1, pz) || value(f, water, px, floor - 1, pz) >= 0.98f);
+                            for (int yy = floor; clear && yy <= by; yy++) clear = !solid(chunks, pos, px, yy, pz);
+                            free[zz * f.sizeX() + xx] = clear;
+                        }
+                        FloodIngressMath.footprint(free, f.sizeX(), f.sizeZ(), z * f.sizeX() + x, distance, queue);
+                        if (distance[z * f.sizeX() + x] < 0) continue;
+                        for (int i = 0; i < distance.length; i++) if (distance[i] >= 0) result.cells[fy * distance.length + i] = true;
+                        float entry = FloodIngressMath.cellHead(Math.min(head, by + 0.98f), floor);
+                        double ex = x + 0.5 + d[0] * 0.5, ez = z + 0.5 + d[1] * 0.5;
+                        for (int vz = Math.max(0, z - 2); vz <= Math.min(f.sizeZ(), z + 3); vz++)
+                            for (int vx = Math.max(0, x - 2); vx <= Math.min(f.sizeX(), x + 3); vx++) {
+                                boolean touches = false, edge = false;
+                                for (int zz = vz - 1; zz <= vz; zz++) for (int xx = vx - 1; xx <= vx; xx++) {
+                                    if (xx < 0 || zz < 0 || xx >= f.sizeX() || zz >= f.sizeZ()) continue;
+                                    if (distance[zz * f.sizeX() + xx] >= 0) touches = true;
+                                    else edge = true;
+                                }
+                                if (!touches) continue;
+                                double inward = -((vx - ex) * d[0] + (vz - ez) * d[1]);
+                                double lateral = (vx - ex) * d[1] - (vz - ez) * d[0];
+                                if (inward < -0.01) continue;
+                                float height = edge && inward > 0.01 ? 0.004f
+                                        : Math.max(0.004f, FloodIngressMath.head(entry, Math.hypot(inward, lateral)));
+                                int index = (fy * (f.sizeZ() + 1) + vz) * (f.sizeX() + 1) + vx;
+                                result.vertices[index] = Math.max(result.vertices[index], height);
+                            }
+                        pos.set(world[0], world[1], world[2]);
+                        int light = LevelRenderer.getLightColor(level, pos);
+                        result.lips.add(new Lip(x, fy, z, d[0], d[1], Math.min(head - f.minY(), y + 0.98f),
+                                OceanRenderer.sampleWaterColor((float) world[0], (float) world[2]), light));
                     }
-                    if ((start[0][1] + start[1][1]) * 0.5 <= landing + 0.01) continue;
-                    ribbon(consumer, frame, flood, sprite, start, entry, false, level.getGameTime() + partial, color, light, point, normal);
-                    ribbon(consumer, frame, flood, sprite, entry, end, true, level.getGameTime() + partial, color, light, point, normal);
-                    streams++;
                 }
-            }
-        return streams > 0;
+        return result;
     }
 
-    private static void ribbon(VertexConsumer out, PoseStack.Pose frame, ClientFloodCache.ClientFlood f,
-            TextureAtlasSprite sprite, double[][] a, double[][] b, boolean curved, double time, int color, int light,
-            Vector3f point, Vector3f normal) {
-        for (int segment = 0; segment < 8; segment++) {
-            float t0 = segment / 8f, t1 = (segment + 1) / 8f;
-            double dx = b[0][0] - a[0][0], dy = b[0][1] - a[0][1], dz = b[0][2] - a[0][2];
-            if (curved) dy *= t0 + t1;
-            double wx = a[1][0] - a[0][0], wz = a[1][2] - a[0][2];
-            normal.set((float) (-wz * dy), (float) (wz * dx - wx * dz), (float) (wx * dy));
-            if (normal.lengthSquared() < 1e-8f) normal.set(0, 1, 0); else normal.normalize();
-            frame.normal().transform(normal).normalize();
-            for (int face = 0; face < 2; face++) for (int v = 0; v < 4; v++) {
-                int corner = face == 0 ? v : 3 - v;
-                int side = corner == 0 || corner == 1 ? 0 : 1;
-                float t = corner == 0 || corner == 3 ? t0 : t1;
-                double y = curved ? FloodSurfaceMath.fallingHeight(a[side][1], b[side][1], t)
-                        : a[side][1] + (b[side][1] - a[side][1]) * t;
-                frame.pose().transformPosition((float) (a[side][0] + (b[side][0] - a[side][0]) * t - f.minX()),
-                        (float) (y - f.minY()), (float) (a[side][2] + (b[side][2] - a[side][2]) * t - f.minZ()), point);
-                float scroll = (float) ((time * 0.06) % 1);
-                float vv = (t + 1 - scroll) % 1;
-                out.addVertex(point.x, point.y, point.z).setColor((color >> 16 & 255) / 255f, (color >> 8 & 255) / 255f, (color & 255) / 255f, 0.82f)
-                        .setUv(side == 0 ? sprite.getU0() : sprite.getU1(), sprite.getV0() + vv * (sprite.getV1() - sprite.getV0()))
-                        .setLight(light).setNormal(normal.x * (face == 0 ? 1 : -1), normal.y * (face == 0 ? 1 : -1), normal.z * (face == 0 ? 1 : -1));
+    static boolean renderLips(Surface surface, float[] water, PoseStack.Pose frame, VertexConsumer out, TextureAtlasSprite sprite) {
+        Vector3f p = new Vector3f(), normal = new Vector3f();
+        for (Lip lip : surface.lips) {
+            double cx = lip.x + 0.5 + lip.dx * 0.5, cz = lip.z + 0.5 + lip.dz * 0.5;
+            double sideX = lip.dx == 0 ? 0.5 : 0, sideZ = lip.dx == 0 ? 0 : 0.5;
+            frame.transformNormal(-lip.dx, 0, -lip.dz, normal);
+            int bands = Math.max(1, (int) Math.ceil(lip.sea - lip.y));
+            for (int band = 0; band < bands; band++) for (int side = 0; side < 2; side++) for (int v = 0; v < 4; v++) {
+                int c = side == 0 ? v : 3 - v;
+                double sign = c < 2 ? -1 : 1;
+                boolean upper = c == 0 || c == 3;
+                float x = (float) (cx + sideX * sign), z = (float) (cz + sideZ * sign);
+                float h = lip.y + surface.corner(water, Math.round(x), lip.y, Math.round(z));
+                float t = (band + (upper ? 0 : 1f)) / bands;
+                // Each falling strip is at most one block high, on the interior
+                // side of the wall. Only its top lip overlaps the exterior mesh.
+                float offset = band == 0 && upper ? 0.04f : -0.015f;
+                frame.pose().transformPosition(x + lip.dx * offset, lip.sea + (h - lip.sea) * t,
+                        z + lip.dz * offset, p);
+                out.addVertex(p.x, p.y, p.z).setColor((lip.color >> 16 & 255) / 255f, (lip.color >> 8 & 255) / 255f,
+                                (lip.color & 255) / 255f, 0.8f)
+                        .setUv(sign < 0 ? sprite.getU0() : sprite.getU1(), upper ? sprite.getV0() : sprite.getV1())
+                        .setLight(lip.light).setNormal(normal.x * (side == 0 ? 1 : -1), normal.y * (side == 0 ? 1 : -1), normal.z * (side == 0 ? 1 : -1));
             }
         }
+        return !surface.lips.isEmpty();
     }
 
     private static float value(ClientFloodCache.ClientFlood f, float[] water, int x, int y, int z) {
