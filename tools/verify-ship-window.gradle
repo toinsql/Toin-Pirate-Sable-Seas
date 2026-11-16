@@ -1,0 +1,14 @@
+// ./gradlew -I tools/verify-ship-window.gradle shipWindowCheck --no-daemon
+gradle.projectsEvaluated {
+    def natives = rootProject.configurations.create('shipWindowNatives')
+    ['lwjgl', 'lwjgl-glfw', 'lwjgl-opengl'].each {
+        rootProject.dependencies.add(natives.name, "org.lwjgl:${it}:3.3.3:natives-windows")
+    }
+    rootProject.tasks.register('shipWindowCheck', JavaExec) {
+        dependsOn rootProject.tasks.named('testClasses')
+        classpath = rootProject.sourceSets.test.runtimeClasspath + natives
+        mainClass = 'com.toin.piratesableseas.client.ShipWindowViewGlCheck'
+        systemProperty 'java.library.path', ''
+        javaLauncher = rootProject.javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    }
+}

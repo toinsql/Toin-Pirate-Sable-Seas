@@ -31,8 +31,8 @@ vec3 positionAt(float depth) {
 
 void main() {
     vec4 scene = texture(SceneColor, screenUv);
-    fragColor = scene;
-    if (CameraY < SeaLevel) return; // Below-sea occluded interiors belong exclusively to M7.
+
+    if (CameraY < SeaLevel) discard; // Below-sea occluded interiors belong exclusively to M7.
     float depth = texture(SceneDepth, screenUv).r;
     float oceanDepth = texture(OceanDepth, screenUv).r;
     vec3 oceanPoint = positionAt(oceanDepth);
@@ -41,7 +41,7 @@ void main() {
     vec3 oceanNormal = cross(dFdx(oceanPoint), dFdy(oceanPoint));
     vec3 endpoint = positionAt(depth);
     float distance = min(length(endpoint), 96.0);
-    if (distance < 0.01) return;
+    if (distance < 0.01) discard;
     vec3 direction = normalize(endpoint);
     vec3 localDirection = mat3(ToHull) * direction;
     float windowEntry = 1e20, windowExit = 1e20;
@@ -64,7 +64,7 @@ void main() {
             windowExit = exit;
         }
     }
-    if (windowEntry > 20.0 || windowExit + 0.04 >= distance) return;
+    if (windowEntry > 20.0 || windowExit + 0.04 >= distance) discard;
     // A ray can leave the pane through air and then see submerged scenery
     // below a crest farther away. Test the whole exterior path, not just the
     // height at the pane; otherwise that scenery intermittently stays black.
@@ -74,11 +74,11 @@ void main() {
     bool underside = false;
     if (oceanDepth < depth - 1e-7) {
         if (dot(oceanNormal, oceanNormal) > 1e-12 && abs(oceanNormal.y) > 1e-8) {
-            if (oceanNormal.y > 0.0) return;
+            if (oceanNormal.y > 0.0) discard;
             underside = true;
         } else {
             vec3 approach = oceanPoint - normalize(oceanPoint) * 0.15;
-            if (CameraY + approach.y >= surfaceAt(approach.xz).x - 0.02) return;
+            if (CameraY + approach.y >= surfaceAt(approach.xz).x - 0.02) discard;
             underside = true;
         }
     }
@@ -96,6 +96,8 @@ void main() {
     // Seeing a mesh underside proves a water-side path even when a narrow
     // crest falls between height-field samples during this frame.
     if (underside) wetDistance = max(wetDistance, max(0.0, min(distance, length(oceanPoint)) - windowExit));
+    if (wetDistance <= 0.0) discard;
+    gl_FragDepth = windowEntry / 21.0; // Closest eligible window wins, independently of ship order.
     // M7-inspired absorption and distance fog, with the waves' darkened biome
     // palette throughout; no blend toward the player's fixed underwater blue.
     vec3 transmission = exp(-vec3(0.055, 0.035, 0.025) * wetDistance);

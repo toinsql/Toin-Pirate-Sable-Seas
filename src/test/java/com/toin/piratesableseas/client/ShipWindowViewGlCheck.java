@@ -9,6 +9,20 @@ import static org.lwjgl.opengl.GL33C.*;
 
 /** Driver regression for the independent M8 compositor, not an in-game visual check. */
 public final class ShipWindowViewGlCheck {
+    public static void main(String[] args) throws Exception {
+        if (!org.lwjgl.glfw.GLFW.glfwInit()) throw new AssertionError("GLFW unavailable");
+        org.lwjgl.glfw.GLFW.glfwWindowHint(org.lwjgl.glfw.GLFW.GLFW_VISIBLE, 0);
+        long window = org.lwjgl.glfw.GLFW.glfwCreateWindow(16, 16, "M8 window regression", 0, 0);
+        if (window == 0) throw new AssertionError("OpenGL unavailable");
+        try {
+            org.lwjgl.glfw.GLFW.glfwMakeContextCurrent(window);
+            org.lwjgl.opengl.GL.createCapabilities();
+            com.mojang.blaze3d.systems.RenderSystem.initRenderThread();
+            check();
+        } finally {
+            org.lwjgl.glfw.GLFW.glfwDestroyWindow(window); org.lwjgl.glfw.GLFW.glfwTerminate();
+        }
+    }
     private static int shader(int type, String extension) throws Exception {
         int id = glCreateShader(type);
         try (var input = ShipWindowViewGlCheck.class.getResourceAsStream("/assets/sableseas/shaders/core/ship_window_view." + extension)) {
@@ -20,6 +34,7 @@ public final class ShipWindowViewGlCheck {
     }
 
     public static void check() throws Exception {
+        if (!com.mojang.blaze3d.systems.RenderSystem.isOnRenderThread()) com.mojang.blaze3d.systems.RenderSystem.initRenderThread();
         int v = shader(GL_VERTEX_SHADER, "vsh"), f = shader(GL_FRAGMENT_SHADER, "fsh"), p = glCreateProgram();
         glAttachShader(p, v); glAttachShader(p, f); glLinkProgram(p);
         if (glGetProgrami(p, GL_LINK_STATUS) == 0) throw new AssertionError(glGetProgramInfoLog(p));
@@ -128,6 +143,29 @@ public final class ShipWindowViewGlCheck {
             }
         }
         System.out.println("PASS independent window three biome palettes at four fog distances");
+        matrix(p, "InverseView", new Matrix4f().translation(0, 0, -20));
+        glUniform3f(glGetUniformLocation(p, "WaterColor"), 0.04f, 0.22f, 0.38f);
+        int depthBuffer = glGenRenderbuffers(); glBindRenderbuffer(GL_RENDERBUFFER, depthBuffer);
+        glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, 1, 1);
+        glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, depthBuffer);
+        glEnable(GL_DEPTH_TEST); glDepthFunc(GL_LESS); glDepthMask(true);
+        clearPixel();
+        glUniform3f(glGetUniformLocation(p, "HullCamera"), 2, 2, 2);
+        glDrawArrays(GL_TRIANGLES, 0, 3);
+        float[] single = readPixel();
+        glUniform3f(glGetUniformLocation(p, "HullCamera"), 2, 2, 6);
+        glDrawArrays(GL_TRIANGLES, 0, 3);
+        samePixel(single, readPixel(), "near then far window");
+        clearPixel();
+        glDrawArrays(GL_TRIANGLES, 0, 3);
+        glUniform3f(glGetUniformLocation(p, "HullCamera"), 2, 2, 2);
+        glDrawArrays(GL_TRIANGLES, 0, 3);
+        samePixel(single, readPixel(), "far then near window");
+        glDrawArrays(GL_TRIANGLES, 0, 3);
+        samePixel(single, readPixel(), "duplicate window");
+        glDisable(GL_DEPTH_TEST);
+        stateCheck();
+        glDeleteRenderbuffers(depthBuffer);
         if (glGetError() != GL_NO_ERROR) throw new AssertionError("Ship window OpenGL error");
         for (int id : new int[]{color, depth, ocean, hull, waves, target}) glDeleteTextures(id);
         glBindFramebuffer(GL_FRAMEBUFFER, 0); glDeleteFramebuffers(fbo);
@@ -160,10 +198,68 @@ public final class ShipWindowViewGlCheck {
         glUniformMatrix4fv(glGetUniformLocation(p, name), false, value.get(BufferUtils.createFloatBuffer(16)));
     }
     private static void pixel(boolean expected, String name) {
+        clearPixel();
         glDrawArrays(GL_TRIANGLES, 0, 3);
         var rgba = BufferUtils.createFloatBuffer(4); glReadPixels(0, 0, 1, 1, GL_RGBA, GL_FLOAT, rgba);
         boolean changed = Math.abs(rgba.get(0) - 128f / 255f) > 0.01;
         if (changed != expected) throw new AssertionError(name + " red=" + rgba.get(0));
         System.out.println("PASS independent window " + name);
+    }
+
+    private static void clearPixel() {
+        glClearColor(128f / 255f, 128f / 255f, 128f / 255f, 1);
+        glClearDepth(1); glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    }
+    private static float[] readPixel() {
+        var rgba = BufferUtils.createFloatBuffer(4); glReadPixels(0, 0, 1, 1, GL_RGBA, GL_FLOAT, rgba);
+        return new float[]{rgba.get(0), rgba.get(1), rgba.get(2), rgba.get(3)};
+    }
+    private static void samePixel(float[] expected, float[] actual, String name) {
+        for (int i = 0; i < 4; i++) if (Math.abs(expected[i] - actual[i]) > 0.00001f) throw new AssertionError(name);
+        System.out.println("PASS independent window " + name + " preserves single composition");
+    }
+    private static void stateCheck() {
+        int initialProgram = glGetInteger(GL_CURRENT_PROGRAM), initialVao = glGetInteger(GL_VERTEX_ARRAY_BINDING);
+        int initialFbo = glGetInteger(GL_DRAW_FRAMEBUFFER_BINDING);
+        int[] originalTextures = new int[5];
+        for (int i = 0; i < 5; i++) { glActiveTexture(GL_TEXTURE0 + i); originalTextures[i] = glGetInteger(GL_TEXTURE_BINDING_2D); }
+        glViewport(2, 3, 11, 13); glDepthRange(0.2, 0.8);
+        try {
+            try (var state = new ShipWindowGlState()) {
+                glUseProgram(0); glBindVertexArray(0); glBindFramebuffer(GL_FRAMEBUFFER, 0);
+                glViewport(0, 0, 1, 1); glDepthRange(0, 1);
+                for (int i = 0; i < 5; i++) { glActiveTexture(GL_TEXTURE0 + i); glBindTexture(GL_TEXTURE_2D, 0); }
+                glEnable(GL_DEPTH_TEST); glEnable(GL_BLEND); glEnable(GL_CULL_FACE); glEnable(GL_SCISSOR_TEST);
+                glDepthFunc(GL_GREATER); glDepthMask(false); glColorMask(false, false, false, false);
+                glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+                glClearColor(0, 0, 0, 0); glClearDepth(0.3);
+                throw new IllegalStateException("simulated draw failure");
+            }
+        } catch (IllegalStateException expected) { }
+        int[] viewport = new int[4]; glGetIntegerv(GL_VIEWPORT, viewport);
+        if (glGetInteger(GL_CURRENT_PROGRAM) != initialProgram || glGetInteger(GL_VERTEX_ARRAY_BINDING) != initialVao
+                || glGetInteger(GL_DRAW_FRAMEBUFFER_BINDING) != initialFbo || glGetInteger(GL_READ_FRAMEBUFFER_BINDING) != initialFbo
+                || glGetInteger(GL_ACTIVE_TEXTURE) != GL_TEXTURE4 || !java.util.Arrays.equals(viewport, new int[]{2, 3, 11, 13})
+                || glIsEnabled(GL_DEPTH_TEST) || glIsEnabled(GL_BLEND) || glIsEnabled(GL_CULL_FACE) || glIsEnabled(GL_SCISSOR_TEST)
+                || !glGetBoolean(GL_DEPTH_WRITEMASK) || glGetInteger(GL_DEPTH_FUNC) != GL_LESS
+                || glGetInteger(GL_UNPACK_ALIGNMENT) != 4) throw new AssertionError("Window state leaked after exception");
+        double[] range = new double[2]; glGetDoublev(GL_DEPTH_RANGE, range);
+        if (Math.abs(range[0] - 0.2) > 0.00001 || Math.abs(range[1] - 0.8) > 0.00001) throw new AssertionError("Depth range leaked");
+        var mask = BufferUtils.createByteBuffer(4); glGetBooleanv(GL_COLOR_WRITEMASK, mask);
+        for (int i = 0; i < 4; i++) if (mask.get(i) == 0) throw new AssertionError("Colour mask leaked");
+        float[] clear = new float[4]; glGetFloatv(GL_COLOR_CLEAR_VALUE, clear);
+        if (Math.abs(clear[0] - 128f / 255f) > 0.00001 || Math.abs(glGetDouble(GL_DEPTH_CLEAR_VALUE) - 1) > 0.00001) throw new AssertionError("Clear state leaked");
+        for (int i = 0; i < 5; i++) { glActiveTexture(GL_TEXTURE0 + i); if (glGetInteger(GL_TEXTURE_BINDING_2D) != originalTextures[i]) throw new AssertionError("Texture leaked"); }
+        glViewport(0, 0, 1, 1); glDepthRange(0, 1);
+        glActiveTexture(GL_TEXTURE7);
+        int oldTexture = glGetInteger(GL_TEXTURE_BINDING_2D), retired = glGenTextures();
+        glBindTexture(GL_TEXTURE_2D, retired);
+        try (var state = new ShipWindowGlState()) { glDeleteTextures(retired); }
+        if (glGetInteger(GL_ACTIVE_TEXTURE) != GL_TEXTURE7 || glGetInteger(GL_TEXTURE_BINDING_2D) != 0)
+            throw new AssertionError("Deleted cache texture rebound during restoration");
+        com.mojang.blaze3d.platform.GlStateManager._activeTexture(GL_TEXTURE7);
+        com.mojang.blaze3d.platform.GlStateManager._bindTexture(oldTexture); glBindTexture(GL_TEXTURE_2D, oldTexture);
+        com.mojang.blaze3d.platform.GlStateManager._activeTexture(GL_TEXTURE4); glActiveTexture(GL_TEXTURE4);
+        System.out.println("PASS independent window GL state restored after simulated failure");
     }
 }
