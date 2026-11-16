@@ -177,7 +177,7 @@ public class OceanRenderer {
      * Bilinearly interpolates the 4 nearest biome color grid cells for world coordinate (wx, wz).
      * Zero allocations. Returns packed RGB int (0xRRGGBB).
      */
-    private static int sampleWaterColor(float wx, float wz) {
+    static int sampleWaterColor(float wx, float wz) {
         float cellX = (wx - gridOriginX) / (float) BIOME_GRID_STEP;
         float cellZ = (wz - gridOriginZ) / (float) BIOME_GRID_STEP;
 

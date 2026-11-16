@@ -68,6 +68,26 @@ public final class ShipWindowViewGlCheck {
         pixel(true, "transparent underside retains seabed optics");
         matrix(p, "InverseView", new Matrix4f().translation(0, -3, -20).m21(-12));
         pixel(false, "visible wave top through glass excluded");
+        // Seabed colour must follow the supplied biome palette, with increasing
+        // distance fog, instead of converging to a fixed submerged-camera blue.
+        glActiveTexture(GL_TEXTURE2); glBindTexture(GL_TEXTURE_2D, ocean);
+        glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, bytes(0xff808080));
+        for (float[] tint : new float[][]{{0.12f, 0.24f, 0.48f}, {0.10f, 0.38f, 0.16f}, {0.32f, 0.22f, 0.08f}}) {
+            glUniform3f(glGetUniformLocation(p, "WaterColor"), tint[0], tint[1], tint[2]);
+            float previousError = Float.POSITIVE_INFINITY;
+            for (float distance : new float[]{4, 12, 48, 90}) {
+                matrix(p, "InverseView", new Matrix4f().translation(0, 0, -distance));
+                glDrawArrays(GL_TRIANGLES, 0, 3);
+                var rgba = BufferUtils.createFloatBuffer(4); glReadPixels(0, 0, 1, 1, GL_RGBA, GL_FLOAT, rgba);
+                float error = 0;
+                float depthTint = 0.8f + 0.2f * (float) Math.exp(-2 * 0.025);
+                for (int channel = 0; channel < 3; channel++) error += Math.abs(rgba.get(channel) - tint[channel] * depthTint);
+                if (error > previousError + 0.001f) throw new AssertionError("Fog does not approach biome tint with distance");
+                previousError = error;
+                if (distance == 90 && error > 0.005f) throw new AssertionError("Far water loses biome palette");
+            }
+        }
+        System.out.println("PASS independent window three biome palettes at four fog distances");
         if (glGetError() != GL_NO_ERROR) throw new AssertionError("Ship window OpenGL error");
         for (int id : new int[]{color, depth, ocean, hull, waves, target}) glDeleteTextures(id);
         glBindFramebuffer(GL_FRAMEBUFFER, 0); glDeleteFramebuffers(fbo);

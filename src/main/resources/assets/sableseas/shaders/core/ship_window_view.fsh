@@ -69,13 +69,23 @@ void main() {
         vec3 approach = ocean - normalize(ocean) * 0.15;
         if (CameraY + approach.y >= surfaceAt(approach.xz).x - 0.02) return;
     }
-    float wetDistance = 0.0;
+    float wetDistance = 0.0, depthSum = 0.0;
     float stepLength = (distance - windowExit) / 24.0;
     for (int i = 0; i < 24; i++) {
         vec3 p = direction * (windowExit + (float(i) + 0.5) * stepLength);
         vec2 surface = surfaceAt(p.xz);
-        if (surface.y > 0.0 && CameraY + p.y < surface.x) wetDistance += stepLength;
+        float submerged = surface.x - (CameraY + p.y);
+        if (surface.y > 0.0 && submerged > 0.0) {
+            wetDistance += stepLength;
+            depthSum += submerged * stepLength;
+        }
     }
-    vec3 transmission = exp(-vec3(0.14, 0.075, 0.045) * wetDistance);
-    fragColor = vec4(scene.rgb * transmission + WaterColor * (1.0 - transmission), scene.a);
+    // M7-inspired absorption and distance fog, with the waves' darkened biome
+    // palette throughout; no blend toward the player's fixed underwater blue.
+    vec3 transmission = exp(-vec3(0.055, 0.035, 0.025) * wetDistance);
+    float averageDepth = depthSum / max(wetDistance, 0.001);
+    vec3 fogColor = WaterColor * (0.8 + 0.2 * exp(-averageDepth * 0.025));
+    vec3 water = scene.rgb * transmission + fogColor * (1.0 - transmission);
+    float fogAmount = smoothstep(4.0, 64.0, wetDistance);
+    fragColor = vec4(mix(water, fogColor, fogAmount), scene.a);
 }

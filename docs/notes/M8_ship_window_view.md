@@ -2,7 +2,9 @@
 
 M8 uses `ShipWindowViewRenderer` and `ship_window_view.vsh/fsh`, independently compiled as an OpenGL program. It does not execute M7's `marine_view` shader or its Veil recompilation. M7 retains the below-mean-sea camera case; the new compositor handles cameras at or above mean sea level. Only immutable hull/glass/wave textures are shared.
 
-The pass captures opaque depth before ocean rendering, captures ocean depth before glass, and composites the final scene through actual glass geometry. When the crest covers the exterior of the pane, submerged scenery receives water absorption and blue scattering. A visible wave top, foreground interior wall or hole without glass does not receive that effect. Wave undersides do not incorrectly veto the view. The fixed water colour is currently 0.04/0.22/0.38. Wave-field sampling remains an approximation, on the existing 4-block grid.
+The pass captures opaque depth before ocean rendering, captures ocean depth before glass, and composites the final scene through actual glass geometry. When the crest covers the exterior of the pane, submerged scenery receives water absorption and scattering. A visible wave top, foreground interior wall or hole without glass does not receive that effect. Wave undersides do not incorrectly veto the view. Wave-field sampling remains an approximation, on the existing 4-block grid.
+
+The palette now uses `OceanRenderer.sampleWaterColor`, the same bilinearly blended biome tint as the wave vertices. It is darkened to 62%, adjusted for daylight, and dimmed slightly with water depth. M7-inspired absorption and smooth distance fog (4..64 water blocks) converge to that tint, without a fixed submerged-camera blue. The wave renderer's Fresnel reflection colour is not baked into the fog. Driver tests cover blue, green and brown palettes at four water distances. The live screenshots below predate this palette follow-up; its final appearance remains pending a new visual comparison.
 
 ## Verification — 2026-11-15
 

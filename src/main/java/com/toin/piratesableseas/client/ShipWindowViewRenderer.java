@@ -90,7 +90,13 @@ public final class ShipWindowViewRenderer {
             glUniform1f(location("PartialTick"), partial);
             glUniform1i(location("BoxCount"), view.map().renderBoxes().size());
             glUniform1i(location("GlassCount"), MarineViewRenderer.nativeGlassCount());
-            glUniform3f(location("WaterColor"), 0.04f, 0.22f, 0.38f);
+            // Use the same blended biome tint as the wave vertices, darkened for
+            // the water beyond the pane rather than the submerged-camera blue.
+            int tint = OceanRenderer.sampleWaterColor((float) camera.x, (float) camera.z);
+            float daylight = 0.18f + 0.82f * Math.max(0, (float) Math.cos(mc.level.getTimeOfDay(partial) * Math.PI * 2));
+            float brightness = 0.62f * daylight / 255f;
+            glUniform3f(location("WaterColor"), ((tint >> 16) & 255) * brightness,
+                    ((tint >> 8) & 255) * brightness, (tint & 255) * brightness);
             RenderSystem.disableDepthTest(); RenderSystem.depthMask(false);
             RenderSystem.disableBlend(); RenderSystem.disableCull();
             glDrawArrays(GL_TRIANGLES, 0, 3);
