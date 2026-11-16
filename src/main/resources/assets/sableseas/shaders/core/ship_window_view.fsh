@@ -33,7 +33,11 @@ void main() {
     vec4 scene = texture(SceneColor, screenUv);
     fragColor = scene;
     float depth = texture(SceneDepth, screenUv).r;
-    if (depth >= 1.0) return;
+    float oceanDepth = texture(OceanDepth, screenUv).r;
+    vec3 oceanPoint = positionAt(oceanDepth);
+    // Reconstruct the facing of the actual rasterized mesh, rather than infer
+    // it from the coarser wave-height grid at a moving crest.
+    vec3 oceanNormal = cross(dFdx(oceanPoint), dFdy(oceanPoint));
     vec3 endpoint = positionAt(depth);
     float distance = min(length(endpoint), 96.0);
     if (distance < 0.01) return;
@@ -57,17 +61,22 @@ void main() {
         if (hit && exit >= enter && exit > 0.0) windowExit = min(windowExit, exit);
     }
     if (windowExit + 0.04 >= distance) return;
-    vec3 outside = direction * (windowExit + 0.04);
-    vec2 windowSurface = surfaceAt(outside.xz);
-    if (windowSurface.y <= 0.0 || CameraY + outside.y >= windowSurface.x - 0.02) return;
+    // A ray can leave the pane through air and then see submerged scenery
+    // below a crest farther away. Test the whole exterior path, not just the
+    // height at the pane; otherwise that scenery intermittently stays black.
 
     // A wave top drawn in front stays untouched. A clipped crest has no added
     // depth; its exposed seabed gets the optics instead. Undersides are water-side.
-    float oceanDepth = texture(OceanDepth, screenUv).r;
+    bool underside = false;
     if (oceanDepth < depth - 1e-7) {
-        vec3 ocean = positionAt(oceanDepth);
-        vec3 approach = ocean - normalize(ocean) * 0.15;
-        if (CameraY + approach.y >= surfaceAt(approach.xz).x - 0.02) return;
+        if (dot(oceanNormal, oceanNormal) > 1e-12 && abs(oceanNormal.y) > 1e-8) {
+            if (oceanNormal.y > 0.0) return;
+            underside = true;
+        } else {
+            vec3 approach = oceanPoint - normalize(oceanPoint) * 0.15;
+            if (CameraY + approach.y >= surfaceAt(approach.xz).x - 0.02) return;
+            underside = true;
+        }
     }
     float wetDistance = 0.0, depthSum = 0.0;
     float stepLength = (distance - windowExit) / 24.0;
@@ -80,6 +89,9 @@ void main() {
             depthSum += submerged * stepLength;
         }
     }
+    // Seeing a mesh underside proves a water-side path even when a narrow
+    // crest falls between height-field samples during this frame.
+    if (underside) wetDistance = max(wetDistance, max(0.0, min(distance, length(oceanPoint)) - windowExit));
     // M7-inspired absorption and distance fog, with the waves' darkened biome
     // palette throughout; no blend toward the player's fixed underwater blue.
     vec3 transmission = exp(-vec3(0.055, 0.035, 0.025) * wetDistance);

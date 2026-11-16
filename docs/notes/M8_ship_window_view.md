@@ -16,3 +16,11 @@ The palette now uses `OceanRenderer.sampleWaterColor`, the same bilinearly blend
 - Restored `/sableseas wave height 3` and left the world paused.
 
 This is a limited visual check at one window. Other ship orientations, the transition across mean sea level, shader-pack appearance, resource reload and multiplayer remain unverified. Flood-water rendering and bucket interaction were not tested in this sequence.
+
+## Intermittent dark scenery follow-up
+
+The user subsequently reported intermittent black patches. A pane-only submersion gate discarded a ray when a trough was immediately outside the glass, even if submerged scenery lay farther along the ray. That gate is removed; the exterior water-distance integration now decides whether optics are needed. A depth value of 1 no longer discards underwater background beyond the opaque render range.
+
+The first follow-up live run still showed a dark area. Wave-top/underside selection now reconstructs the camera-facing normal from derivatives of the captured ocean positions, rather than relying on the coarse height field. A confirmed underside supplies a minimum water path when a narrow crest falls between grid samples. Degenerate derivatives retain the sampled-height fallback. No palette or M7 resource changes are included.
+
+`compileJava test` and the GPU suite passed, including dry-pane/distant-crest, far background, and deliberately under/overestimated crest heights with rasterized underside/top geometry. The final program was reloaded in `New World` (log ready at 23:32:33) and F2 captures taken at 23:33:04, 23:33:25 and 23:33:54 with waves at 5x. The increasing internal water surface obscured much of the pane, so these captures are not conclusive proof against every intermittent patch. Height was restored to 3x and the world paused. The remaining visual retest should use the same exposed window during several crest/trough transitions; no flood levels were cleared for this check.

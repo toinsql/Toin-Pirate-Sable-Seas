@@ -62,12 +62,30 @@ public final class ShipWindowViewGlCheck {
         glActiveTexture(GL_TEXTURE4); glBindTexture(GL_TEXTURE_2D, waves);
         glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, 33, 66, GL_RGBA, GL_UNSIGNED_BYTE, field(63));
         pixel(false, "crest recedes and window sees air");
+        // The pane is above a trough, but the same pixel sees water beneath a
+        // crest farther away. A pane-only height gate incorrectly discards it.
+        glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, 33, 66, GL_RGBA, GL_UNSIGNED_BYTE, passingCrest());
+        pixel(true, "dry pane with submerged scenery farther along the ray");
+        glUniform1i(glGetUniformLocation(p, "GlassCount"), 0);
+        pixel(false, "passing crest through open hole excluded");
+        glUniform1i(glGetUniformLocation(p, "GlassCount"), 1);
         glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, 33, 66, GL_RGBA, GL_UNSIGNED_BYTE, field(67));
+        glActiveTexture(GL_TEXTURE1); glBindTexture(GL_TEXTURE_2D, depth);
+        glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, bytes(0xffffffff));
+        pixel(true, "submerged view beyond opaque depth range receives fog");
+        glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, bytes(0xff808080));
         glActiveTexture(GL_TEXTURE2); glBindTexture(GL_TEXTURE_2D, ocean);
         glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, bytes(0xff404040));
         pixel(true, "transparent underside retains seabed optics");
         matrix(p, "InverseView", new Matrix4f().translation(0, -3, -20).m21(-12));
         pixel(false, "visible wave top through glass excluded");
+        glActiveTexture(GL_TEXTURE4); glBindTexture(GL_TEXTURE_2D, waves);
+        glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, 33, 66, GL_RGBA, GL_UNSIGNED_BYTE, field(63));
+        matrix(p, "InverseView", new Matrix4f().translation(0, 0, -20).m12(2));
+        pixel(true, "rasterized underside overrides underestimated crest height");
+        glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, 33, 66, GL_RGBA, GL_UNSIGNED_BYTE, field(67));
+        matrix(p, "InverseView", new Matrix4f().translation(0, 0, -20).m12(-2));
+        pixel(false, "rasterized top overrides overestimated crest height");
         // Seabed colour must follow the supplied biome palette, with increasing
         // distance fog, instead of converging to a fixed submerged-camera blue.
         glActiveTexture(GL_TEXTURE2); glBindTexture(GL_TEXTURE_2D, ocean);
@@ -99,6 +117,15 @@ public final class ShipWindowViewGlCheck {
         var data = BufferUtils.createByteBuffer(33 * 66 * 4).order(ByteOrder.nativeOrder());
         int height = MarineViewMath.encode(y - 63 + 64, 128);
         for (int i = 0; i < 33 * 66; i++) data.putInt(0xffff0000 | (height & 255) << 8 | height >> 8);
+        return data.flip();
+    }
+    private static ByteBuffer passingCrest() {
+        var data = BufferUtils.createByteBuffer(33 * 66 * 4).order(ByteOrder.nativeOrder());
+        for (int t = 0; t < 2; t++) for (int z = 0; z < 33; z++) for (int x = 0; x < 33; x++) {
+            int worldZ = -64 + z * 4;
+            int height = MarineViewMath.encode((worldZ <= -8 ? 67 : 63) - 63 + 64, 128);
+            data.putInt(0xffff0000 | (height & 255) << 8 | height >> 8);
+        }
         return data.flip();
     }
     private static int texture(int unit, int width, int height, ByteBuffer data) {
