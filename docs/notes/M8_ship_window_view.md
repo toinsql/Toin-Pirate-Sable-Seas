@@ -1,0 +1,16 @@
+# Above-sea ship window view
+
+M8 uses `ShipWindowViewRenderer` and `ship_window_view.vsh/fsh`, independently compiled as an OpenGL program. It does not execute M7's `marine_view` shader or its Veil recompilation. M7 retains the below-mean-sea camera case; the new compositor handles cameras at or above mean sea level. Only immutable hull/glass/wave textures are shared.
+
+The pass captures opaque depth before ocean rendering, captures ocean depth before glass, and composites the final scene through actual glass geometry. When the crest covers the exterior of the pane, submerged scenery receives water absorption and blue scattering. A visible wave top, foreground interior wall or hole without glass does not receive that effect. Wave undersides do not incorrectly veto the view. The fixed water colour is currently 0.04/0.22/0.38. Wave-field sampling remains an approximation, on the existing 4-block grid.
+
+## Verification — 2026-11-15
+
+- `./gradlew compileJava test -I tools/verify-sdv-marine.gradle sdvMarineCheck --no-daemon`: passed. Includes six dedicated driver cases using the new resources: clipped crest/seabed, no glass, foreground wall, receding crest/air, transparent underside and visible wave top. Existing Java tests and ten SDV variants also passed.
+- Launched `runClient`, entered the user's most recent `New World` at its saved ship/window position, and issued `/sableseas wave height 5`.
+- Client log: `Independent ship window shader ready` at 23:16:40; the new program really compiled in the game. Iris shaders were disabled. The separate Veil failure for the legacy M7 shader remains in the log and does not prevent this program from running.
+- Five F2 screenshots were saved under `run/screenshots`: `2026-11-15_23.17.25.png`, `23.17.33.png`, `23.17.49.png`, `23.18.11.png`, `23.18.42.png` (same date prefix for each).
+- The 23:17:33 capture shows blue submerged kelp scenery through the pane; 23:18:42 shows the visible surface/foam in front. This sequence did not reproduce the near-black window from the user's earlier screenshots. Camera orientation shifted slightly when the client gained mouse focus; no player movement commands were issued.
+- Restored `/sableseas wave height 3` and left the world paused.
+
+This is a limited visual check at one window. Other ship orientations, the transition across mean sea level, shader-pack appearance, resource reload and multiplayer remain unverified. Flood-water rendering and bucket interaction were not tested in this sequence.

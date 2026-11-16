@@ -82,6 +82,7 @@ public final class SdvMarineGlCheck {
             foamFadeCheck();
             materialBlendCheck();
             coverageParityCheck();
+            ShipWindowViewGlCheck.check();
             System.out.println("PASS driver " + glGetString(GL_RENDERER));
         } finally { glfwDestroyWindow(window); glfwTerminate(); }
     }

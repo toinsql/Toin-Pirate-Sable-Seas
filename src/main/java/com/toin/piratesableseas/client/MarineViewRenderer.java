@@ -64,6 +64,7 @@ public final class MarineViewRenderer {
         if (mc.level == null || shader == null || mc.level.dimension() != Level.OVERWORLD) return;
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         var camera = event.getCamera().getPosition();
+        if (ShipWindowViewRenderer.handlesCamera(camera.y)) { captured = false; return; }
         if (camera.y > GerstnerOcean.getSeaLevel() + 96) {
             captured = false;
             return;

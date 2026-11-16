@@ -1215,6 +1215,7 @@ public class OceanRenderer {
         }
         if (whitecapsConsumer != null) foamBuffers.endBatch(whitecapsType);
         MarineViewRenderer.captureOceanDepth();
+        ShipWindowViewRenderer.captureOceanDepth();
     }
 
     /** Iris render thread: opaque depth and deferred lighting are ready; glass is still undrawn. */
@@ -1233,6 +1234,7 @@ public class OceanRenderer {
             OceanShaderPass.set(0);
         }
         MarineViewRenderer.captureOceanDepth();
+        ShipWindowViewRenderer.captureOceanDepth();
     }
 
     private static void renderRing0Quad(
