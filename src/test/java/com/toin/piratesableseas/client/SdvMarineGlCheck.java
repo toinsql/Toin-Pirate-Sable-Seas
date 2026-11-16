@@ -306,6 +306,12 @@ public final class SdvMarineGlCheck {
         if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) throw new AssertionError("FBO incomplete");
         ByteBuffer boxes = BufferUtils.createByteBuffer(256 * 4).order(ByteOrder.nativeOrder());
         boxes.putInt(0xff000000).putInt(0xff000000).putInt(0xffffffff).putInt(0xffffffff).position(0);
+        // A glass pane on the front boundary of the dry test hull.
+        boxes.position(16);
+        boxes.putInt(MarineViewMath.pack(0, 0, 0, true)).putInt(MarineViewMath.pack(0, 0, 0, false));
+        int paneDepth = MarineViewMath.encode(0.125, 4);
+        boxes.putInt(MarineViewMath.pack(65535, 65535, paneDepth, true))
+                .putInt(MarineViewMath.pack(65535, 65535, paneDepth, false)).position(0);
         int b = texture(0, 256, 1, boxes);
         ByteBuffer waves = BufferUtils.createByteBuffer(33 * 66 * 4).order(ByteOrder.nativeOrder());
         int height = MarineViewMath.encode(64, 128);
@@ -315,6 +321,7 @@ public final class SdvMarineGlCheck {
         glUniform1i(glGetUniformLocation(p, "sableseasHullBoxes"), 0);
         glUniform1i(glGetUniformLocation(p, "sableseasWaveField"), 1);
         glUniform1i(glGetUniformLocation(p, "sableseasBoxCount"), 1);
+        glUniform1i(glGetUniformLocation(p, "sableseasGlassCount"), 1);
         glUniform3f(glGetUniformLocation(p, "sableseasHullSize"), 4, 4, 4);
         glUniform3f(glGetUniformLocation(p, "sableseasHullCamera"), 2, 2, 2);
         glUniform2f(glGetUniformLocation(p, "sableseasGridOrigin"), -64, -64);
@@ -326,6 +333,10 @@ public final class SdvMarineGlCheck {
         ray(p, 0, 20, 0, false, "above-water window ray");
         glUniform4f(glGetUniformLocation(p, "sableseasMarine"), 1, 63, 0, 65);
         ray(p, 0, -10, -20, true, "camera above sea looking into water through aperture");
+        glUniform1i(glGetUniformLocation(p, "sableseasGlassCount"), 0);
+        ray(p, 0, -10, -20, false, "same seabed ray through open hole has no marine effect");
+        glUniform1i(glGetUniformLocation(p, "sableseasGlassCount"), 1);
+        ray(p, 20, -10, 0, false, "seabed ray missing glass has no marine effect");
         ray(p, 0, -2, -20, false, "camera above sea viewing wave surface");
         ray(p, 0, 10, -20, false, "camera above sea viewing air");
         glUniform4f(glGetUniformLocation(p, "sableseasMarine"), 0, 63, 0, 61);
@@ -348,6 +359,7 @@ public final class SdvMarineGlCheck {
         glUniform1i(glGetUniformLocation(fallback, "HullBoxes"), 0);
         glUniform1i(glGetUniformLocation(fallback, "WaveField"), 1);
         glUniform1i(glGetUniformLocation(fallback, "BoxCount"), 1);
+        glUniform1i(glGetUniformLocation(fallback, "GlassCount"), 1);
         glUniform3f(glGetUniformLocation(fallback, "HullSize"), 4, 4, 4);
         glUniform3f(glGetUniformLocation(fallback, "HullCamera"), 2, 2, 2);
         glUniform3f(glGetUniformLocation(fallback, "CameraPosition"), 0, 65, 0);
@@ -358,6 +370,9 @@ public final class SdvMarineGlCheck {
         glUniformMatrix4fv(glGetUniformLocation(fallback, "ToHull"), false,
                 new org.joml.Matrix4f().get(BufferUtils.createFloatBuffer(16)));
         fallbackRay(fallback, -10, true);
+        glUniform1i(glGetUniformLocation(fallback, "GlassCount"), 0);
+        fallbackRay(fallback, -10, false);
+        glUniform1i(glGetUniformLocation(fallback, "GlassCount"), 1);
         fallbackRay(fallback, -2, false);
         fallbackRay(fallback, 10, false);
         glDeleteTextures(color); glDeleteTextures(depth); glDeleteProgram(fallback);

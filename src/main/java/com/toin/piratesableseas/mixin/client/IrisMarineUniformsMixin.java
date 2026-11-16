@@ -1,6 +1,7 @@
 package com.toin.piratesableseas.mixin.client;
 
 import com.toin.piratesableseas.client.SdvMarineView;
+import com.toin.piratesableseas.client.MarineViewRenderer;
 import com.toin.piratesableseas.client.OceanShaderPass;
 import com.toin.piratesableseas.client.SdvFoam;
 import net.irisshaders.iris.gl.uniform.DynamicUniformHolder;
@@ -40,6 +41,7 @@ public abstract class IrisMarineUniformsMixin {
         holder.uniform2f(frequency, "sableseasGridOrigin", () -> SdvMarineView.GRID);
         holder.uniformMatrix(frequency, "sableseasToHull", () -> SdvMarineView.TO_HULL);
         holder.uniform1i(frequency, "sableseasBoxCount", () -> SdvMarineView.boxCount);
+        holder.uniform1i(frequency, "sableseasGlassCount", MarineViewRenderer::nativeGlassCount);
         SdvMarineView.uniformsReady();
     }
 }

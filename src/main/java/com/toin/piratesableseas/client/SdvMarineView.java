@@ -51,7 +51,8 @@ public final class SdvMarineView {
             if (camera.y > GerstnerOcean.getSeaLevel() + 96) return;
             var view = HullInteriorQuery.renderHulls(mc.level, partial).waterView(camera.x, camera.y, camera.z);
             if (view == null) return;
-            MarineViewRenderer.prepareNativeTextures(view.map(), mc.level, camera.x, camera.z);
+            MarineViewRenderer.prepareNativeTextures(view.map(), view.sublevel(), mc.level, camera.x, camera.z);
+            if (MarineViewRenderer.nativeGlassCount() == 0) return;
             int fog = mc.level.getBiome(SAMPLE.set(camera.x, camera.y, camera.z)).value().getWaterFogColor();
             WATER_FOG.set(((fog >> 16) & 255) / 255f, ((fog >> 8) & 255) / 255f, (fog & 255) / 255f);
             CAMERA.set((float) view.x(), (float) view.y(), (float) view.z());

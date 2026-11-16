@@ -14,6 +14,7 @@ uniform float PartialTick;
 uniform float ViewDepth;
 uniform vec3 WaterColor;
 uniform int BoxCount;
+uniform int GlassCount;
 in vec2 screenUv;
 out vec4 fragColor;
 
@@ -48,6 +49,25 @@ void main() {
     vec2 endSurface = wave(rayEnd.xz);
     if (CameraPosition.y + rayEnd.y >= endSurface.x - 0.02) { fragColor = scene; return; }
     vec3 localDirection = mat3(ToHull) * direction;
+    if (CameraPosition.y >= SeaLevel && direction.y >= -0.001) { fragColor = scene; return; }
+    bool throughGlass = false;
+    for (int i = 0; i < GlassCount; i++) {
+        vec3 lo = boxCorner((BoxCount + i) * 4) - vec3(0.002);
+        vec3 hi = boxCorner((BoxCount + i) * 4 + 2) + vec3(0.002);
+        float enter = 0.0, exit = distance;
+        bool hit = true;
+        for (int axis = 0; axis < 3; axis++) {
+            if (abs(localDirection[axis]) < 1e-8) {
+                if (HullCamera[axis] < lo[axis] || HullCamera[axis] > hi[axis]) hit = false;
+            } else {
+                float a = (lo[axis] - HullCamera[axis]) / localDirection[axis];
+                float b = (hi[axis] - HullCamera[axis]) / localDirection[axis];
+                enter = max(enter, min(a, b)); exit = min(exit, max(a, b));
+            }
+        }
+        if (hit && exit >= enter && exit > 0.0) { throughGlass = true; break; }
+    }
+    if (!throughGlass) { fragColor = scene; return; }
     float stepLength = distance / 32.0;
     uint dry = 0u;
     // Each disjoint hull box marks sample centres in its ray interval. This costs

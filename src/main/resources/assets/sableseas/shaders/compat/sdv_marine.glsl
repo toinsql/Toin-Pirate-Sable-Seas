@@ -6,6 +6,7 @@ uniform vec3 sableseasWaterFog;
 uniform vec2 sableseasGridOrigin;
 uniform mat4 sableseasToHull;
 uniform int sableseasBoxCount;
+uniform int sableseasGlassCount;
 uniform sampler2D sableseasHullBoxes;
 uniform sampler2D sableseasWaveField;
 uniform sampler2D depthtex1;
@@ -41,6 +42,25 @@ vec2 sableseasWaterRay(vec3 endpoint) {
     vec2 endSurface = sableseasWave(rayEnd.xz);
     if (sableseasMarine.w + rayEnd.y >= endSurface.x - 0.02) return vec2(0);
     vec3 localDirection = mat3(sableseasToHull) * direction;
+    if (sableseasMarine.w >= sableseasMarine.y && direction.y >= -0.001) return vec2(0);
+    bool throughGlass = false;
+    for (int i = 0; i < sableseasGlassCount; i++) {
+        vec3 lo = sableseasCorner((sableseasBoxCount + i) * 4) - vec3(0.002);
+        vec3 hi = sableseasCorner((sableseasBoxCount + i) * 4 + 2) + vec3(0.002);
+        float enter = 0.0, exit = rayLength;
+        bool hit = true;
+        for (int axis = 0; axis < 3; axis++) {
+            if (abs(localDirection[axis]) < 1e-8) {
+                if (sableseasHullCamera[axis] < lo[axis] || sableseasHullCamera[axis] > hi[axis]) hit = false;
+            } else {
+                float a = (lo[axis] - sableseasHullCamera[axis]) / localDirection[axis];
+                float b = (hi[axis] - sableseasHullCamera[axis]) / localDirection[axis];
+                enter = max(enter, min(a, b)); exit = min(exit, max(a, b));
+            }
+        }
+        if (hit && exit >= enter && exit > 0.0) { throughGlass = true; break; }
+    }
+    if (!throughGlass) return vec2(0);
     float stepLength = rayLength / 32.0;
     uint dry = 0u;
     for (int i = 0; i < sableseasBoxCount; i++) {

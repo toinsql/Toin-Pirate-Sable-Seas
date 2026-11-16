@@ -162,7 +162,7 @@ public final class HullInteriorQuery {
 
         public boolean isEmpty() { return candidates.length == 0; }
 
-        public record WaterView(HullInteriorMap map, double x, double y, double z,
+        public record WaterView(HullInteriorMap map, Object sublevel, double x, double y, double z,
                 double qx, double qy, double qz, double qw, double sx, double sy, double sz) {}
 
         /** Render-pose camera coordinates, relative to the plot bounds to retain float precision. */
@@ -171,8 +171,8 @@ public final class HullInteriorQuery {
             for (Candidate c : candidates) {
                 HullTransformMath.worldToLocal(x, y, z, c.ox, c.oy, c.oz, c.qx, c.qy, c.qz, c.qw, point);
                 double lx = point[0] / c.sx, ly = point[1] / c.sy, lz = point[2] / c.sz;
-                if (c.map.excludesWater(lx, ly, lz) || c.map.occludesSplash(lx, ly, lz)) {
-                    return new WaterView(c.map, lx - c.map.minX(), ly - c.map.minY(), lz - c.map.minZ(),
+                if (c.map.excludesWater(lx, ly, lz)) {
+                    return new WaterView(c.map, c.sublevel, lx - c.map.minX(), ly - c.map.minY(), lz - c.map.minZ(),
                             c.qx, c.qy, c.qz, c.qw, c.sx, c.sy, c.sz);
                 }
             }

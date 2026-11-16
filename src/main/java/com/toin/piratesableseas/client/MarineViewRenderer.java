@@ -33,6 +33,7 @@ public final class MarineViewRenderer {
     private static RenderTarget scene;
     private static DynamicTexture boxes, waves;
     private static HullInteriorMap uploadedMap;
+    private static int glassCount;
     private static ClientLevel sampledLevel;
     private static long sampledTick = Long.MIN_VALUE;
     private static int gridX, gridZ;
@@ -73,6 +74,8 @@ public final class MarineViewRenderer {
             captured = false;
             return;
         }
+        uploadBoxes(view.map(), view.sublevel());
+        if (glassCount == 0) { captured = false; return; }
         RenderTarget main = mc.getMainRenderTarget();
         if (scene == null || scene.width != main.width || scene.height != main.height) {
             if (scene != null) scene.destroyBuffers();
@@ -88,7 +91,6 @@ public final class MarineViewRenderer {
         }
         if (!captured) return;
         captured = false;
-        uploadBoxes(view.map());
         sampleWaves(mc.level, camera.x, camera.z);
         GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, main.frameBufferId);
         GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, scene.frameBufferId);
@@ -112,6 +114,7 @@ public final class MarineViewRenderer {
         shader.getUniform("HullSize").set(view.map().maxX() - view.map().minX() + 1f,
                 view.map().maxY() - view.map().minY() + 1f, view.map().maxZ() - view.map().minZ() + 1f);
         shader.getUniform("BoxCount").set(view.map().renderBoxes().size());
+        shader.getUniform("GlassCount").set(glassCount);
         shader.getUniform("CameraPosition").set((float) camera.x, (float) camera.y, (float) camera.z);
         shader.getUniform("GridOrigin").set(gridX - (float) camera.x, gridZ - (float) camera.z);
         shader.getUniform("SeaLevel").set((float) GerstnerOcean.getSeaLevel());
@@ -149,10 +152,30 @@ public final class MarineViewRenderer {
         main.bindWrite(true);
     }
 
-    private static void uploadBoxes(HullInteriorMap map) {
+    private static void uploadBoxes(HullInteriorMap map, Object sublevel) {
         if (uploadedMap == map) return;
+        var glass = new java.util.ArrayList<HullInteriorMap.Box>();
+        if (sublevel instanceof dev.ryanhcode.sable.sublevel.SubLevel ship && ship.getPlot() != null) {
+            BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+            for (var holder : ship.getPlot().getLoadedChunks()) {
+                var chunk = holder.getChunk();
+                if (chunk == null) continue;
+                var cp = chunk.getPos();
+                for (int y = map.minY(); y <= map.maxY(); y++)
+                    for (int z = Math.max(map.minZ(), cp.getMinBlockZ()); z <= Math.min(map.maxZ(), cp.getMaxBlockZ()); z++)
+                        for (int x = Math.max(map.minX(), cp.getMinBlockX()); x <= Math.min(map.maxX(), cp.getMaxBlockX()); x++) {
+                            var state = chunk.getBlockState(pos.set(x, y, z));
+                            if (!state.is(net.neoforged.neoforge.common.Tags.Blocks.GLASS_BLOCKS)
+                                    && !state.is(net.neoforged.neoforge.common.Tags.Blocks.GLASS_PANES)) continue;
+                            for (var box : state.getShape(chunk, pos).toAabbs())
+                                glass.add(new HullInteriorMap.Box(x + box.minX, y + box.minY, z + box.minZ,
+                                        x + box.maxX, y + box.maxY, z + box.maxZ));
+                        }
+            }
+        }
+        glassCount = glass.size();
         if (boxes != null) boxes.close();
-        int texels = Math.max(4, map.renderBoxes().size() * 4);
+        int texels = Math.max(4, (map.renderBoxes().size() + glassCount) * 4);
         var image = new NativeImage(256, (texels + 255) / 256, true);
         int index = 0;
         double sx = map.maxX() - map.minX() + 1.0, sy = map.maxY() - map.minY() + 1.0, sz = map.maxZ() - map.minZ() + 1.0;
@@ -160,17 +183,22 @@ public final class MarineViewRenderer {
             index = putCorner(image, index, box.minX() - map.minX(), box.minY() - map.minY(), box.minZ() - map.minZ(), sx, sy, sz);
             index = putCorner(image, index, box.maxX() - map.minX(), box.maxY() - map.minY(), box.maxZ() - map.minZ(), sx, sy, sz);
         }
+        for (var box : glass) {
+            index = putCorner(image, index, box.minX() - map.minX(), box.minY() - map.minY(), box.minZ() - map.minZ(), sx, sy, sz);
+            index = putCorner(image, index, box.maxX() - map.minX(), box.maxY() - map.minY(), box.maxZ() - map.minZ(), sx, sy, sz);
+        }
         boxes = new DynamicTexture(image);
         uploadedMap = map;
     }
 
-    static void prepareNativeTextures(HullInteriorMap map, ClientLevel level, double x, double z) {
+    static void prepareNativeTextures(HullInteriorMap map, Object sublevel, ClientLevel level, double x, double z) {
         if (sampledLevel != null && sampledLevel != level) release();
-        uploadBoxes(map);
+        uploadBoxes(map, sublevel);
         sampleWaves(level, x, z);
     }
 
     public static int nativeBoxesTexture() { return boxes == null ? 0 : boxes.getId(); }
+    public static int nativeGlassCount() { return glassCount; }
     public static int nativeWavesTexture() { return waves == null ? 0 : waves.getId(); }
     static int nativeGridX() { return gridX; }
     static int nativeGridZ() { return gridZ; }
