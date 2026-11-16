@@ -34,6 +34,7 @@ public final class MarineViewRenderer {
     private static DynamicTexture boxes, waves;
     private static HullInteriorMap uploadedMap;
     private static int glassCount;
+    private static final java.util.Map<HullInteriorMap, java.util.List<HullInteriorMap.Box>> glassCache = new java.util.WeakHashMap<>();
     private static ClientLevel sampledLevel;
     private static long sampledTick = Long.MIN_VALUE;
     private static int gridX, gridZ;
@@ -165,6 +166,13 @@ public final class MarineViewRenderer {
 
     private static void uploadBoxes(HullInteriorMap map, Object sublevel) {
         if (uploadedMap == map) return;
+        var glass = glassBoxes(map, sublevel);
+        uploadBoxes(map, glass);
+    }
+
+    static java.util.List<HullInteriorMap.Box> glassBoxes(HullInteriorMap map, Object sublevel) {
+        var cached = glassCache.get(map);
+        if (cached != null) return cached;
         var glass = new java.util.ArrayList<HullInteriorMap.Box>();
         if (sublevel instanceof dev.ryanhcode.sable.sublevel.SubLevel ship && ship.getPlot() != null) {
             BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
@@ -184,6 +192,12 @@ public final class MarineViewRenderer {
                         }
             }
         }
+        var result = java.util.List.copyOf(glass);
+        glassCache.put(map, result);
+        return result;
+    }
+
+    private static void uploadBoxes(HullInteriorMap map, java.util.List<HullInteriorMap.Box> glass) {
         glassCount = glass.size();
         if (boxes != null) boxes.close();
         int texels = Math.max(4, (map.renderBoxes().size() + glassCount) * 4);
@@ -265,6 +279,7 @@ public final class MarineViewRenderer {
         boxes = null;
         waves = null;
         uploadedMap = null;
+        glassCache.clear();
         sampledLevel = null;
         captured = false;
         SdvMarineView.PARAMETERS.zero();

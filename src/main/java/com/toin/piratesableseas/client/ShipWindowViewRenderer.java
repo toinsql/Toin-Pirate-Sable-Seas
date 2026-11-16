@@ -15,7 +15,7 @@ import java.nio.FloatBuffer;
 import java.nio.charset.StandardCharsets;
 import static org.lwjgl.opengl.GL33C.*;
 
-/** Separate above-sea glass compositor; does not use M7's shader or Veil's shader rewriting. */
+/** Nearby visible-glass compositor; does not use M7's shader or Veil's shader rewriting. */
 public final class ShipWindowViewRenderer {
     private static RenderTarget scene, ocean;
     private static int program, vao;
@@ -23,11 +23,12 @@ public final class ShipWindowViewRenderer {
     private static final Matrix4f inverse = new Matrix4f(), toHull = new Matrix4f();
     private static final Quaternionf rotation = new Quaternionf();
     private static final FloatBuffer matrix = BufferUtils.createFloatBuffer(16);
+    private static java.util.List<HullInteriorQuery.RenderHulls.WaterView> visibleViews = java.util.List.of();
 
     private ShipWindowViewRenderer() {}
 
     public static boolean handlesCamera(double y) {
-        return y >= GerstnerOcean.getSeaLevel() && y <= GerstnerOcean.getSeaLevel() + 96;
+        return y >= GerstnerOcean.getSeaLevel() || !visibleViews.isEmpty();
     }
 
     public static void render(RenderLevelStageEvent event) {
@@ -35,15 +36,16 @@ public final class ShipWindowViewRenderer {
         if (stage != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES && stage != RenderLevelStageEvent.Stage.AFTER_LEVEL) return;
         Minecraft mc = Minecraft.getInstance();
         var camera = event.getCamera().getPosition();
-        if (mc.level == null || mc.level.dimension() != Level.OVERWORLD || !handlesCamera(camera.y)) { captured = false; return; }
+        if (mc.level == null || mc.level.dimension() != Level.OVERWORLD) { captured = false; visibleViews = java.util.List.of(); return; }
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
-        var view = HullInteriorQuery.renderHulls(mc.level, partial).waterView(camera.x, camera.y, camera.z);
-        if (view == null) { captured = false; return; }
-        // Only immutable geometry/wave textures are shared with M7, not its optics.
-        MarineViewRenderer.prepareNativeTextures(view.map(), view.sublevel(), mc.level, camera.x, camera.z);
-        if (MarineViewRenderer.nativeGlassCount() == 0 || !prepareProgram()) { captured = false; return; }
         RenderTarget main = mc.getMainRenderTarget();
         if (stage == RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES) {
+            var clip = new Matrix4f(event.getProjectionMatrix()).mul(event.getModelViewMatrix());
+            visibleViews = HullInteriorQuery.renderHulls(mc.level, partial)
+                    .windowViews(camera.x, camera.y, camera.z, ShipWindowVisibility.RANGE).stream()
+                    .filter(view -> ShipWindowVisibility.visible(view, camera, clip)).toList();
+            if (visibleViews.isEmpty() || !prepareProgram()) { captured = false; return; }
+            SdvMarineView.PARAMETERS.zero(); // Select this pass before Iris deferred uniforms are consumed.
             int read = glGetInteger(GL_READ_FRAMEBUFFER_BINDING), draw = glGetInteger(GL_DRAW_FRAMEBUFFER_BINDING);
             if (scene == null || scene.width != main.width || scene.height != main.height) {
                 destroyTargets();
@@ -58,6 +60,15 @@ public final class ShipWindowViewRenderer {
         }
         if (!captured) return;
         captured = false;
+        for (var view : visibleViews) draw(event, view);
+    }
+
+    private static void draw(RenderLevelStageEvent event, HullInteriorQuery.RenderHulls.WaterView view) {
+        Minecraft mc = Minecraft.getInstance();
+        var camera = event.getCamera().getPosition();
+        float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        RenderTarget main = mc.getMainRenderTarget();
+        MarineViewRenderer.prepareNativeTextures(view.map(), view.sublevel(), mc.level, camera.x, camera.z);
         glBindFramebuffer(GL_READ_FRAMEBUFFER, main.frameBufferId);
         glBindFramebuffer(GL_DRAW_FRAMEBUFFER, scene.frameBufferId);
         glBlitFramebuffer(0, 0, main.width, main.height, 0, 0, main.width, main.height, GL_COLOR_BUFFER_BIT, GL_NEAREST);
@@ -168,5 +179,6 @@ public final class ShipWindowViewRenderer {
         if (program != 0) glDeleteProgram(program);
         if (vao != 0) glDeleteVertexArrays(vao);
         program = vao = 0; captured = failed = false;
+        visibleViews = java.util.List.of();
     }
 }

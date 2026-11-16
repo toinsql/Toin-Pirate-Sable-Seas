@@ -1,5 +1,5 @@
 #version 150
-// Above-sea window view: reveal submerged scenery only where the ocean is clipped.
+// Visible nearby window: reveal submerged scenery only where the ocean is clipped.
 uniform sampler2D SceneColor, SceneDepth, OceanDepth, HullBoxes, WaveField;
 uniform mat4 InverseView, ToHull;
 uniform vec3 HullCamera, HullSize, WaterColor;
@@ -43,7 +43,7 @@ void main() {
     if (distance < 0.01) return;
     vec3 direction = normalize(endpoint);
     vec3 localDirection = mat3(ToHull) * direction;
-    float windowExit = 1e20;
+    float windowEntry = 1e20, windowExit = 1e20;
     for (int i = 0; i < GlassCount; i++) {
         vec3 lo = corner((BoxCount + i) * 4) - 0.002;
         vec3 hi = corner((BoxCount + i) * 4 + 2) + 0.002;
@@ -58,9 +58,12 @@ void main() {
                 enter = max(enter, min(a, b)); exit = min(exit, max(a, b));
             }
         }
-        if (hit && exit >= enter && exit > 0.0) windowExit = min(windowExit, exit);
+        if (hit && exit >= enter && exit > 0.0 && enter < windowEntry) {
+            windowEntry = enter;
+            windowExit = exit;
+        }
     }
-    if (windowExit + 0.04 >= distance) return;
+    if (windowEntry > 20.0 || windowExit + 0.04 >= distance) return;
     // A ray can leave the pane through air and then see submerged scenery
     // below a crest farther away. Test the whole exterior path, not just the
     // height at the pane; otherwise that scenery intermittently stays black.

@@ -165,6 +165,22 @@ public final class HullInteriorQuery {
         public record WaterView(HullInteriorMap map, Object sublevel, double x, double y, double z,
                 double qx, double qy, double qz, double qw, double sx, double sy, double sz) {}
 
+        /** Nearby displayed hulls, including cameras above/outside their interior mask. */
+        public List<WaterView> windowViews(double x, double y, double z, double range) {
+            List<WaterView> views = new ArrayList<>();
+            double[] point = local[0];
+            for (Candidate c : candidates) {
+                double radius = Math.sqrt(c.radiusSquared) + range;
+                double dx = x - c.cx, dy = y - c.cy, dz = z - c.cz;
+                if (dx * dx + dy * dy + dz * dz > radius * radius) continue;
+                HullTransformMath.worldToLocal(x, y, z, c.ox, c.oy, c.oz, c.qx, c.qy, c.qz, c.qw, point);
+                views.add(new WaterView(c.map, c.sublevel, point[0] / c.sx - c.map.minX(),
+                        point[1] / c.sy - c.map.minY(), point[2] / c.sz - c.map.minZ(),
+                        c.qx, c.qy, c.qz, c.qw, c.sx, c.sy, c.sz));
+            }
+            return views;
+        }
+
         /** Render-pose camera coordinates, relative to the plot bounds to retain float precision. */
         public WaterView waterView(double x, double y, double z) {
             double[] point = local[0];

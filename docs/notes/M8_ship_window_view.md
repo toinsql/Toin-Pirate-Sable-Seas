@@ -1,6 +1,6 @@
 # Above-sea ship window view
 
-M8 uses `ShipWindowViewRenderer` and `ship_window_view.vsh/fsh`, independently compiled as an OpenGL program. It does not execute M7's `marine_view` shader or its Veil recompilation. M7 retains the below-mean-sea camera case; the new compositor handles cameras at or above mean sea level. Only immutable hull/glass/wave textures are shared.
+M8 uses `ShipWindowViewRenderer` and `ship_window_view.vsh/fsh`, independently compiled as an OpenGL program. It does not execute M7's `marine_view` shader or its Veil recompilation. The new compositor selects visible nearby glass regardless of camera height or membership in the hull's interior mask. M7 remains the legacy underwater fallback outside this selection. Only immutable hull/glass/wave textures are shared.
 
 The pass captures opaque depth before ocean rendering, captures ocean depth before glass, and composites the final scene through actual glass geometry. When the crest covers the exterior of the pane, submerged scenery receives water absorption and scattering. A visible wave top, foreground interior wall or hole without glass does not receive that effect. Wave undersides do not incorrectly veto the view. Wave-field sampling remains an approximation, on the existing 4-block grid.
 
@@ -22,5 +22,11 @@ This is a limited visual check at one window. Other ship orientations, the trans
 The user subsequently reported intermittent black patches. A pane-only submersion gate discarded a ray when a trough was immediately outside the glass, even if submerged scenery lay farther along the ray. That gate is removed; the exterior water-distance integration now decides whether optics are needed. A depth value of 1 no longer discards underwater background beyond the opaque render range.
 
 The first follow-up live run still showed a dark area. Wave-top/underside selection now reconstructs the camera-facing normal from derivatives of the captured ocean positions, rather than relying on the coarse height field. A confirmed underside supplies a minimum water path when a narrow crest falls between grid samples. Degenerate derivatives retain the sampled-height fallback. No palette or M7 resource changes are included.
+
+## Visibility and range follow-up
+
+Nearby hull candidates no longer require the camera inside a dry interior cell. Cached glass shapes are tested against the screen and up to nine sight rays per shape, ignoring fluids; fully hidden or offscreen panes skip framebuffer capture and compositing. The centre plus inset corners allow partially obstructed panes. These probes are a conservative approximation: extremely narrow visible slivers between probes can still be missed. The shader also rejects foreground opaque geometry per pixel and enforces a 20-block world-space limit at the nearest glass face. Multiple visible nearby ships are composited in sequence. M7 shader resources are unchanged.
+
+`compileJava test` and the GPU suite passed, including camera positions above/below the hull, oblique rays through the pane, foreground walls, and glass inside/outside 20 blocks. No new live-game check or FPS benchmark was run for this follow-up.
 
 `compileJava test` and the GPU suite passed, including dry-pane/distant-crest, far background, and deliberately under/overestimated crest heights with rasterized underside/top geometry. The final program was reloaded in `New World` (log ready at 23:32:33) and F2 captures taken at 23:33:04, 23:33:25 and 23:33:54 with waves at 5x. The increasing internal water surface obscured much of the pane, so these captures are not conclusive proof against every intermittent patch. Height was restored to 3x and the world paused. The remaining visual retest should use the same exposed window during several crest/trough transitions; no flood levels were cleared for this check.
