@@ -103,7 +103,6 @@ public final class FloodRenderer {
                     TextureAtlasSprite flow = mc.getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(FLOW);
                     var ingress = FloodIngressRenderer.prepare(level, ship, flood, displayedLevels, chunks, pose, partial);
                     drawn |= renderShip(level, flood, displayedLevels, ingress, chunks, pose, stack.last(), consumer, sprite, flow);
-                    drawn |= FloodIngressRenderer.renderLips(ingress, displayedLevels, stack.last(), consumer, flow);
                 }
                 finally { if (iris != null) IrisCompat.endWaterBlock(iris); }
             } finally { stack.popPose(); }
@@ -146,7 +145,7 @@ public final class FloodRenderer {
                         if (z > 0) amount = Math.max(amount, levels[index - sx]);
                         if (z + 1 < sz) amount = Math.max(amount, levels[index + sx]);
                     }
-                    if ((!flowing && amount <= FloodSurfaceMath.VISIBLE) || (y + 1 < flood.sizeY() && levels[index + layer] > FloodSurfaceMath.VISIBLE)) continue;
+                    if (!FloodSurfaceMath.visibleSurface(amount, y + 1 < flood.sizeY() ? levels[index + layer] : 0, flowing)) continue;
                     boolean belowFull = y > 0 && levels[index - layer] >= 0.98f;
                     local.set(bx, by - 1, bz);
                     VoxelShape support = HullInteriorManager.blockShape(chunk.getBlockState(local), level, local);
@@ -162,6 +161,8 @@ public final class FloodRenderer {
                     float h01 = ingress.corner(levels, x, y, z + 1);
                     float h11 = ingress.corner(levels, x + 1, y, z + 1);
                     float h10 = ingress.corner(levels, x + 1, y, z);
+                    float alpha = flowing ? FloodIngressMath.visibilityAlpha(amount, Math.max(Math.max(h00, h01), Math.max(h11, h10))) : 1;
+                    if (alpha <= 0) continue;
                     frame.transformNormal((h00 + h01 - h10 - h11) * 0.5f, 1,
                             (h00 + h10 - h01 - h11) * 0.5f, normal);
                     normal.normalize();
@@ -184,7 +185,7 @@ public final class FloodRenderer {
                                 int c = corner == 0 ? 0 : corner == 1 ? t : t + 1;
                                 float u = clip.u(p, c), v = clip.v(p, c);
                                 add(consumer, matrix, vertex, normal, x + u, y + FloodSurfaceMath.height(h00, h01, h11, h10, u, v), z + v, r, g, b,
-                                        texture.getU0() + u * (texture.getU1() - texture.getU0()), texture.getV0() + v * (texture.getV1() - texture.getV0()), light);
+                                        texture.getU0() + u * (texture.getU1() - texture.getU0()), texture.getV0() + v * (texture.getV1() - texture.getV0()), light, alpha);
                             }
                             count++;
                         }
@@ -194,9 +195,9 @@ public final class FloodRenderer {
     }
 
     private static void add(VertexConsumer consumer, Matrix4f matrix, Vector3f vertex, Vector3f normal,
-            float x, float y, float z, float r, float g, float b, float u, float v, int light) {
+            float x, float y, float z, float r, float g, float b, float u, float v, int light, float alpha) {
         matrix.transformPosition(x, y, z, vertex);
-        consumer.addVertex(vertex.x, vertex.y, vertex.z).setColor(r, g, b, 0.8f)
+        consumer.addVertex(vertex.x, vertex.y, vertex.z).setColor(r, g, b, 0.8f * alpha)
                 .setUv(u, v).setLight(light).setNormal(normal.x, normal.y, normal.z);
     }
 

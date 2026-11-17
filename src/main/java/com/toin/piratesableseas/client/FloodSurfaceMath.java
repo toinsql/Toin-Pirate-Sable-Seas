@@ -4,6 +4,9 @@ package com.toin.piratesableseas.client;
 public final class FloodSurfaceMath {
     public static final float VISIBLE = 0.001f;
     private FloodSurfaceMath() {}
+    public static boolean visibleSurface(float amount, float above, boolean flowing) {
+        return flowing || (amount > VISIBLE && above <= VISIBLE);
+    }
 
     public static double fallingHeight(double start, double landing, double t) {
         return start + (landing - start) * t * t;

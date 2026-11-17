@@ -29,11 +29,39 @@ class FloodIngressMathTest {
         assertEquals(1, distance[11]);
     }
     @Test void slopeFadesToFloorWithoutNegativeHeights() {
-        assertEquals(0.85f, FloodIngressMath.cellHead(5, 0));
-        assertEquals(0.25f, FloodIngressMath.cellHead(2.25, 2));
         assertEquals(2, FloodIngressMath.head(2, 0));
         assertTrue(FloodIngressMath.head(2, 1) < 2);
         assertTrue(FloodIngressMath.head(2, 2) < FloodIngressMath.head(2, 1));
         assertEquals(0, FloodIngressMath.head(2, 3));
+    }
+    @Test void beginsImmediatelyAboveTheVisiblePoolOrAdjacentFloor() {
+        assertFalse(FloodIngressMath.openingAllowed(1.4, 1.4, 5, true));
+        assertTrue(FloodIngressMath.openingAllowed(1.401, 1.4, 5, true));
+        assertTrue(FloodIngressMath.openingAllowed(1.001, 1, 5, true));
+    }
+    @Test void slopeTracksWaveHeightAndUsesWholeOpeningWidth() {
+        assertEquals(2.25f, FloodIngressMath.inletHeight(2.25, 1, 2));
+        assertEquals(3, FloodIngressMath.inletHeight(4.5, 1, 2)); // Full hole, not the ship's open top.
+        assertEquals(1.2f, FloodIngressMath.fanHeight(2.2, 1, 1, 0, -0.5), 0.00001f);
+        assertEquals(1.2f, FloodIngressMath.fanHeight(2.2, 1, 1, 0, 0.5), 0.00001f);
+        float low = FloodIngressMath.fanHeight(1.5, 1.2, 1, 1, 0);
+        float high = FloodIngressMath.fanHeight(2.5, 1.2, 1, 1, 0);
+        assertTrue(high > low);
+        assertEquals(0.2f, FloodIngressMath.fanHeight(2.5, 1.2, 1, 3, 0), 0.00001f);
+        assertTrue(FloodIngressMath.fanHeight(2.5, 1.2, 1, 0, 1.5) > 0.2f);
+    }
+    @Test void incomingWaterAboveDoesNotHideTheReceivingSlope() {
+        assertTrue(FloodSurfaceMath.visibleSurface(0, 0.05f, true));
+        assertTrue(FloodSurfaceMath.visibleSurface(0, 0, true));
+        assertFalse(FloodSurfaceMath.visibleSurface(0.1f, 0.05f, false));
+        assertFalse(FloodSurfaceMath.visibleSurface(0, 0, false));
+    }
+    @Test void thinFlowFadesInWithoutChangingExistingPoolOpacity() {
+        assertEquals(0, FloodIngressMath.visibilityAlpha(0, 0.003f));
+        float thin = FloodIngressMath.visibilityAlpha(0, 0.004f);
+        float deeper = FloodIngressMath.visibilityAlpha(0, 0.02f);
+        assertTrue(thin > 0 && thin < deeper && deeper < 1);
+        assertEquals(1, FloodIngressMath.visibilityAlpha(0, 0.1f));
+        assertEquals(1, FloodIngressMath.visibilityAlpha(0.1f, 0.003f));
     }
 }

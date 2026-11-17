@@ -1,5 +1,13 @@
 # Connected ingress and flood surfaces
 
+## Adaptive slope correction — 2026-11-17
+
+The user reported late activation, flickering and a vertical wall at the opening. The separate vertical lip mesh is now removed completely. Only the shared sloping cell surfaces are emitted. Activation compares the wave to the receiving surface (shared pool corners, or adjacent floor when dry), with a 0.0001-block numerical tolerance; it no longer compares against the raw flood amount at the hole. The inlet follows the wave continuously until the actual opening ceiling, without the former 0.85-block floor-head cap. A full opening uses its entire width; excess height fans inward and sideways toward the receiving level. Open decks and waves above the ship top remain excluded.
+
+Another flicker source was the ordinary flood rule hiding a lower cell whenever newly received water existed above it. Active receiving slopes now remain visible during that transfer. Vertices retain a 3mm minimum separation from the receiving floor/pool to avoid coplanar depth flicker; newly wet dry-cell patches fade in over the first 4cm instead of switching to full opacity. Existing pool opacity is preserved. Adjacent cells still read the same vertices, rather than overlapping independent meshes. M7/window shaders, server flooding volume and bucket logic are unchanged.
+
+New automated regressions cover activation just above the floor/pool, wave-driven slope changes, full opening width/ceiling saturation, lateral spread and visibility with newly arriving water above. `compileJava test` and the SDV driver suite passed for the final correction, including the fade-in and inlet-ceiling cases. No client/UI interaction was used for this correction because the user is using the PC. Final appearance in the world remains unverified. The older sections below are implementation history, not current geometry descriptions.
+
 ## Current block-sized ingress correction
 
 User feedback rejected the initial ribbons below: they produced thin wedges ending mid-cell and waterfalls from open decks. The current implementation replaces them with a shared vertex-height field in the existing flood surface pass. Every emitted floor patch covers its complete 1x1 cell. A face-neighbour breadth-first fan reaches two steps from the receiving cell (including reachable diagonal cells via two faces), blocking walls/fixtures. Shared corner heights taper the fan toward the floor/pool; floor patches use the animated Minecraft flowing-water sprite and slope normals. They are not a duplicate overlay on the stored flood mesh.
