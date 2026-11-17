@@ -15,13 +15,12 @@ final class FloodIngressRenderer {
     private static final int[][] FACES = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
     static final class Surface {
         final int sx, sz;
-        final boolean[] cells, sources;
+        final boolean[] cells;
         final float[] vertices;
         int openings;
         Surface(ClientFloodCache.ClientFlood f) {
             sx = f.sizeX(); sz = f.sizeZ(); cells = new boolean[f.levels().length];
             vertices = new float[(sx + 1) * (sz + 1) * f.sizeY()];
-            sources = new boolean[vertices.length];
         }
         boolean flowing(int x, int y, int z) { return cells[(y * sz + z) * sx + x]; }
         float corner(float[] water, int x, int y, int z) {
@@ -67,14 +66,12 @@ final class FloodIngressRenderer {
                         if (!lintel) continue; // Open rim/deck is not a hull breach.
                         double source = OceanRenderer.displayedSurfaceLocalHeight(level, pose, bx + 0.5 + d[0] * 0.54,
                                 by + 0.5, bz + 0.5 + d[1] * 0.54, world);
-                        double sideX = d[0] == 0 ? 0.5 : 0, sideZ = d[0] == 0 ? 0 : 0.5;
-                        double left = OceanRenderer.displayedSurfaceLocalHeight(level, pose, bx + 0.5 + d[0] * 0.54 - sideX,
-                                by + 0.5, bz + 0.5 + d[1] * 0.54 - sideZ, world);
-                        double right = OceanRenderer.displayedSurfaceLocalHeight(level, pose, bx + 0.5 + d[0] * 0.54 + sideX,
-                                by + 0.5, bz + 0.5 + d[1] * 0.54 + sideZ, world);
-                        source = FloodIngressMath.highestContact(source, left, right);
-                        if (!Double.isFinite(source)) continue;
-                        float head = (float) source;
+                        // Match the fan's lateral axis for all four faces.
+                        double left = OceanRenderer.displayedSurfaceLocalHeight(level, pose, bx + 0.5 + d[0] * 0.54 - d[1] * 0.5,
+                                by + 0.5, bz + 0.5 + d[1] * 0.54 + d[0] * 0.5, world);
+                        double right = OceanRenderer.displayedSurfaceLocalHeight(level, pose, bx + 0.5 + d[0] * 0.54 + d[1] * 0.5,
+                                by + 0.5, bz + 0.5 + d[1] * 0.54 - d[0] * 0.5, world);
+                        if (!Double.isFinite(source) && !Double.isFinite(left) && !Double.isFinite(right)) continue;
                         int fy = FloodSurfaceMath.receivingLayer(full, f.sizeX() * f.sizeZ(), z * f.sizeX() + x,
                                 y, f.sizeY(), yy -> solid(chunks, pos, bx, f.minY() + yy, bz));
                         int floor = f.minY() + fy;
@@ -83,7 +80,10 @@ final class FloodIngressRenderer {
                                 FloodSurfaceMath.corner(water, f.sizeX(), f.sizeZ(), fy, x, z + 1),
                                 FloodSurfaceMath.corner(water, f.sizeX(), f.sizeZ(), fy, x + 1, z + 1),
                                 FloodSurfaceMath.corner(water, f.sizeX(), f.sizeZ(), fy, x + 1, z), 0.5f, 0.5f);
-                        if (!FloodIngressMath.openingAllowed(head, receiver, map.maxY() + 1, true)) continue;
+                        float leftInlet = FloodIngressMath.contactInlet(left, receiver, by, map.maxY() + 1);
+                        float centreInlet = FloodIngressMath.contactInlet(source, receiver, by, map.maxY() + 1);
+                        float rightInlet = FloodIngressMath.contactInlet(right, receiver, by, map.maxY() + 1);
+                        if (Math.max(centreInlet, Math.max(leftInlet, rightInlet)) <= receiver + 0.0001f) continue;
                         // Build a connected two-face-neighbour fan, without crossing walls/fixtures.
                         for (int zz = 0; zz < f.sizeZ(); zz++) for (int xx = 0; xx < f.sizeX(); xx++) {
                             int px = f.minX() + xx, pz = f.minZ() + zz;
@@ -97,9 +97,6 @@ final class FloodIngressRenderer {
                         for (int i = 0; i < distance.length; i++) if (distance[i] >= 0) result.cells[fy * distance.length + i] = true;
                         // A submerged opening saturates at its ceiling, not an
                         // arbitrary 0.85-block floor head. No vertical lip is drawn.
-                        float inlet = FloodIngressMath.inletHeight(head, receiver, by);
-                        float fade = FloodIngressMath.topFade(head, map.maxY() + 1);
-                        inlet = receiver + (inlet - receiver) * fade;
                         double ex = x + 0.5 + d[0] * 0.5, ez = z + 0.5 + d[1] * 0.5;
                         for (int vz = Math.max(0, z - 2); vz <= Math.min(f.sizeZ(), z + 3); vz++)
                             for (int vx = Math.max(0, x - 2); vx <= Math.min(f.sizeX(), x + 3); vx++) {
@@ -113,25 +110,18 @@ final class FloodIngressRenderer {
                                 double inward = -((vx - ex) * d[0] + (vz - ez) * d[1]);
                                 double lateral = (vx - ex) * d[1] - (vz - ez) * d[0];
                                 if (inward < -0.01) continue;
+                                float profileHeight = FloodIngressMath.openingFanHeight(leftInlet, centreInlet, rightInlet,
+                                        receiver, floor, inward, lateral);
                                 float height = edge && inward > 0.01 ? receiver - floor + 0.003f
-                                        : Math.max(receiver - floor + 0.003f, FloodIngressMath.fanHeight(inlet, receiver, floor, inward, lateral));
-                                if (inward < 0.01) {
-                                    // Match the actual triangle at each end of the opening,
-                                    // not a flat head sampled only at its centre.
-                                    double edgeSea = OceanRenderer.displayedSurfaceLocalHeight(level, pose, f.minX() + vx + d[0] * 0.04,
-                                            by + 0.5, f.minZ() + vz + d[1] * 0.04, world);
-                                    if (Double.isFinite(edgeSea)) {
-                                        height = Math.min(height, Math.max(0, (float) edgeSea - floor));
-                                    } else height = Math.max(0, receiver - floor);
-                                }
+                                        : Math.max(receiver - floor + 0.003f, profileHeight);
+                                if (inward < 0.01) height = profileHeight;
                                 int index = (fy * (f.sizeZ() + 1) + vz) * (f.sizeX() + 1) + vx;
-                                if (inward < 0.01) result.sources[index] = true;
                                 result.vertices[index] = Math.max(result.vertices[index], height);
                             }
                         result.openings++;
                     }
                 }
-        animation.apply(result.vertices, result.cells, result.sources, water, level.getGameTime() + partial);
+        animation.apply(result.cells, level.getGameTime() + partial);
         return result;
     }
 

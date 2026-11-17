@@ -5,6 +5,40 @@ import java.util.Arrays;
 import static org.junit.jupiter.api.Assertions.*;
 
 class FloodIngressMathTest {
+    @Test void lowSideMustNotClimbTowardTheHullBecauseTheOtherSideHasACrest() {
+        float lowSide = 1.2f;
+        float interior = FloodIngressMath.openingFanHeight(lowSide, 1.4f, 3, 1, 1, 1, -0.5);
+        assertTrue(interior <= lowSide - 1 + 0.00001f);
+        float previous = lowSide - 1;
+        for (int i = 0; i <= 25; i++) {
+            float height = FloodIngressMath.openingFanHeight(lowSide, 1.4f, 3, 1, 1, i / 10.0, -0.5);
+            assertTrue(height <= previous + 0.00001f);
+            previous = height;
+        }
+    }
+    @Test void lateralWallVerticesAreNotAdditionalOceanSources() {
+        for (double lateral : new double[]{-2.5, -1.5, 1.5, 2.5}) {
+            assertEquals(0.2f, FloodIngressMath.openingFanHeight(2, 3, 4, 1.2, 1, 0, lateral), 0.000001f);
+        }
+        assertEquals(1, FloodIngressMath.openingFanHeight(2, 3, 4, 1.2, 1, 0, -0.5), 0.000001f);
+        assertEquals(3, FloodIngressMath.openingFanHeight(2, 3, 4, 1.2, 1, 0, 0.5), 0.000001f);
+        assertTrue(FloodIngressMath.openingFanHeight(2, 3, 4, 1.2, 1, 1, 1.5) > 0.2f);
+    }
+    @Test void crestAboveShipAtOneEndDoesNotDisableTheOtherWetEnd() {
+        float left = FloodIngressMath.contactInlet(2, 1, 1, 3);
+        float right = FloodIngressMath.contactInlet(3.1, 1, 1, 3);
+        assertEquals(2, left);
+        assertEquals(1, right);
+        assertEquals(2, FloodIngressMath.contactProfile(left, 1.5f, right, -0.5));
+    }
+    @Test void currentContactProfileHasNoGeometryHistoryOrOppositeEdgeMaximum() {
+        assertEquals(1.2f, FloodIngressMath.contactProfile(1.2f, 1.4f, 3, -0.5));
+        assertEquals(1.4f, FloodIngressMath.contactProfile(1.2f, 1.4f, 3, 0));
+        assertEquals(3, FloodIngressMath.contactProfile(1.2f, 1.4f, 3, 0.5));
+        float highFrame = FloodIngressMath.openingFanHeight(2, 2, 2, 1, 1, 1, -0.5);
+        float lowFrame = FloodIngressMath.openingFanHeight(1.2f, 1.2f, 1.2f, 1, 1, 1, -0.5);
+        assertEquals(highFrame * 0.2f, lowFrame, 0.000001f);
+    }
     @Test void excludesOpenDeckAndWavesAboveShip() {
         assertFalse(FloodIngressMath.openingAllowed(4, 1, 5, false));
         assertFalse(FloodIngressMath.openingAllowed(6, 1, 5, true));
@@ -76,10 +110,12 @@ class FloodIngressMathTest {
         assertEquals(0, FloodIngressMath.topFade(5.1, 5));
     }
     @Test void partialWaveContactAtAnOpeningEdgeIsNotLost() {
-        assertEquals(1.4, FloodIngressMath.highestContact(0.8, 1.4, 0.7));
-        assertEquals(1.4, FloodIngressMath.highestContact(Double.NaN, 1.4, Double.NaN));
-        assertTrue(Double.isNaN(FloodIngressMath.highestContact(Double.NaN, Double.NaN, Double.NaN)));
-        assertTrue(FloodIngressMath.openingAllowed(FloodIngressMath.highestContact(0.8, 1.4, 0.7), 1, 5, true));
+        float wet = FloodIngressMath.contactInlet(1.4, 1, 1, 5);
+        float dry = FloodIngressMath.contactInlet(Double.NaN, 1, 1, 5);
+        assertEquals(1.4f, wet);
+        assertEquals(1, dry);
+        assertEquals(wet, FloodIngressMath.contactProfile(wet, dry, dry, -0.5));
+        assertEquals(dry, FloodIngressMath.contactProfile(wet, dry, dry, 0.5));
     }
     @Test void tinyIncomingParcelsDoNotToggleFlowToFullOpacity() {
         float dry = FloodIngressMath.visibilityAlpha(0, 0.008f);

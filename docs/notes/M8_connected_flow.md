@@ -1,5 +1,23 @@
 # Connected ingress and flood surfaces
 
+## Aperture sampling and mixed-frame geometry — 2026-11-17
+
+The user rejected further opacity/settling guesses and requested investigation of which waves drive the slope, then explicitly requested every video frame. `ffprobe -count_frames` found 320 decoded video frames in `java_svXWJDSeDy.mp4` and 556 in `java_4ibVCIkCsV.mp4`. Reviewed all 876 in order using 22 full-frame numbered contact sheets (284x160 thumbnails, no interval sampling): `build/qa/m8-contact-investigation/first-all-01.jpg` through `first-all-08.jpg` and `second-all-01.jpg` through `second-all-14.jpg`. The inventory portions are included as well. Rapid inlet/pool changes are visible, for example, in first-clip frames 64–83 and second-clip frames 400–439. A contact sheet establishes visible transitions, not the unique internal cause of every pixel.
+
+Timing audit: `SableSeasClient` registers OceanRenderer at HIGH priority and FloodRenderer at normal priority for the same stage. OceanRenderer invalidates its snapshot, computes/stitches final heights and publishes them before the flood pass. The flood source reads that buffer; it does not request a future Gerstner time or a second hidden ocean layer. A tilted ship still intersects this height field along its local column. No timing or solver change was needed here.
+
+Found three concrete spatial/temporal inconsistencies:
+
+- The previous inlet chose the maximum of left/centre/right contacts for the whole fan, then lowered only the boundary endpoints to their own wave heights. A low edge could therefore rise as water moved inward, forming a false ridge driven by the other edge. Reproduced with receiver 1.0, local left wave 1.2 and right crest 3.0: the old point one block inward was 1.72, above its own inlet.
+- Wall-line vertices across the fan, including lateral offsets 1.5 and 2.5 blocks outside the one-block aperture, independently queried exterior wave heights. They were treated as source vertices despite being outside the hole's width.
+- The last runoff correction retained previous interior excess heights while pinning the boundary to the current wave. A falling contact could therefore leave a temporary interior hump. The new same-frame regression failed on that implementation.
+
+The fix samples only left/centre/right points of the actual opening, with the lateral axis oriented consistently for all four hull faces. Each contact is independently limited by the opening ceiling and overtopping fade; one above-ship edge no longer disables a valid opposite edge. The fan reads the contact profile at its own lateral coordinate, rather than the greatest height anywhere on the opening. Wall-line vertices outside the aperture return to the pool; only vertices inward from the wall spread water sideways. No additional ocean samples occur in the fan-vertex loop.
+
+Removed excess-height history and source-anchor arrays from `FloodIngressAnimation`; its API now accepts only cell activity and time, so it cannot mix old heights into current geometry. Sprite activity continuity remains. Pool support hysteresis, layer alpha composition, flood volume and M7/window resources are unchanged. Existing tests that asserted delayed geometry were replaced because that behaviour is intentionally removed.
+
+Both old-composition regressions failed in `build/qa/m8-contact-investigation/reproduction.log`. Final `./gradlew compileJava test --no-daemon` passed (`verified.log` in the same directory). New cases cover the low-side ridge, monotonic inward slopes, wall-line exclusions, valid contact when the other edge exceeds the ship, current contact profiles and remaining sprite continuity. The supplied videos show the pre-change code; no new client run or FPS measurement was performed. Live visual confirmation is still pending.
+
 ## Residual contact and layer-coverage transitions — 2026-11-17
 
 Inspected `java_NG9zVvN1fp.mp4` (30.04s), its overview and consecutive frames around 17.6s. The inlet/pool region still changes abruptly in some phases. Code inspection found that geometric support hysteresis did not prevent the whole footprint and flow sprite switching on every contact miss. It also did not account for upper-film opacity: hiding the lower surface as soon as an upper parcel existed could expose the scene through a nearly transparent replacement.

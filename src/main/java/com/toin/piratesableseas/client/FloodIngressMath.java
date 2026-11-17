@@ -5,10 +5,20 @@ import java.util.Arrays;
 /** Block-sized, face-connected footprint for a short Minecraft-style inflow fan. */
 public final class FloodIngressMath {
     private FloodIngressMath() {}
-    public static double highestContact(double a, double b, double c) {
-        double highest = Double.NEGATIVE_INFINITY;
-        for (double value : new double[]{a, b, c}) if (Double.isFinite(value)) highest = Math.max(highest, value);
-        return Double.isFinite(highest) ? highest : Double.NaN;
+    public static float contactInlet(double surface, double receiver, int openingY, double shipTop) {
+        if (!Double.isFinite(surface) || !openingAllowed(surface, receiver, shipTop, true)) return (float) receiver;
+        return (float) (receiver + (inletHeight(surface, receiver, openingY) - receiver) * topFade(surface, shipTop));
+    }
+    public static float contactProfile(float left, float centre, float right, double lateral) {
+        double t = Math.max(-0.5, Math.min(0.5, lateral));
+        return t <= 0 ? (float) (left + (centre - left) * (t + 0.5) * 2)
+                : (float) (centre + (right - centre) * t * 2);
+    }
+    public static float openingFanHeight(float left, float centre, float right, double receiver, int floor, double inward, double lateral) {
+        // At the wall, only the actual one-block aperture supplies water.
+        // Lateral fan vertices behind intact wall are not ocean sample points.
+        if (inward < 0.01 && Math.abs(lateral) > 0.5001) return (float) (receiver - floor);
+        return fanHeight(contactProfile(left, centre, right, lateral), receiver, floor, inward, lateral);
     }
     public static float visibilityAlpha(float storedAmount, float highestCorner) {
         // Blend stored water by depth too: crossing VISIBLE used to switch a
@@ -27,8 +37,8 @@ public final class FloodIngressMath {
         return lintel && surface > bottom + 0.0001 && surface <= shipTop;
     }
     public static float fanHeight(double surface, double receiver, int floor, double inward, double lateral) {
-        // The whole one-block opening has the same inlet height. Beyond its
-        // sides, spread the excess head rather than shrinking the opening.
+        // Spread this source column's excess head inward and beyond the sides
+        // without replacing its inlet height with the opposite edge's crest.
         double distance = Math.hypot(inward, Math.max(0, Math.abs(lateral) - 0.5));
         return (float) (receiver - floor + head((float) Math.max(0, surface - receiver), distance));
     }
