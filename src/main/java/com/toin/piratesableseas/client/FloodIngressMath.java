@@ -11,8 +11,10 @@ public final class FloodIngressMath {
         return Double.isFinite(highest) ? highest : Double.NaN;
     }
     public static float visibilityAlpha(float storedAmount, float highestCorner) {
-        if (storedAmount > FloodSurfaceMath.VISIBLE) return 1;
-        return Math.max(0, Math.min(1, (highestCorner - 0.003f) / 0.04f));
+        // Blend stored water by depth too: crossing VISIBLE used to switch a
+        // faint flowing film instantly to full opacity and back on every parcel.
+        float depth = Math.max(storedAmount * 0.9f, highestCorner - 0.003f);
+        return Math.max(0, Math.min(1, depth / 0.04f));
     }
     public static float inletHeight(double surface, double receiver, int openingY) {
         return (float) Math.max(receiver, Math.min(surface, openingY + 1.0));

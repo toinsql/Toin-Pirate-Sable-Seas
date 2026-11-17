@@ -78,4 +78,17 @@ class FloodIngressMathTest {
         assertTrue(Double.isNaN(FloodIngressMath.highestContact(Double.NaN, Double.NaN, Double.NaN)));
         assertTrue(FloodIngressMath.openingAllowed(FloodIngressMath.highestContact(0.8, 1.4, 0.7), 1, 5, true));
     }
+    @Test void tinyIncomingParcelsDoNotToggleFlowToFullOpacity() {
+        float dry = FloodIngressMath.visibilityAlpha(0, 0.008f);
+        for (float amount : new float[]{0.00099f, 0.00101f, 0.0011f, 0}) {
+            assertEquals(dry, FloodIngressMath.visibilityAlpha(amount, 0.008f), 0.001f);
+        }
+        float previous = 0;
+        for (int i = 0; i <= 100; i++) {
+            float alpha = FloodIngressMath.visibilityAlpha(i * 0.001f, 0.003f);
+            assertTrue(alpha >= previous && alpha - previous < 0.03f);
+            previous = alpha;
+        }
+        assertEquals(1, previous);
+    }
 }

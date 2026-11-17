@@ -1,5 +1,11 @@
 # Connected ingress and flood surfaces
 
+## Residual flicker at tiny parcels — 2026-11-17
+
+The user accepted the wave reference and slope but still observed intermittent flicker. Three new regressions reproduced discontinuities in the previous code: a stored level just above 0.001 switched the film to full opacity, while a neighbour crossing that threshold joined the corner average at full weight, abruptly lowering a deep shared corner. Alternating tiny parcels therefore changed opacity and geometry even with a steady wave.
+
+Corner averaging now gives newly wet cells a smooth weight over their first 0.04 volume; zero remains excluded and established wet cells retain equal weights. Opacity blends continuously by depth for flowing and ordinary flood patches, avoiding a second opaque switch when the flow stops. This is render-only smoothing, with no time lag or stored-volume changes. Exact rendered-wave sampling and the ingress fan remain unchanged. The three regressions failed before the fix and passed afterwards; `./gradlew compileJava test --no-daemon` passed for the final code. No in-game visual confirmation or UI control was performed in this follow-up.
+
 ## Current rendered-wave reference — 2026-11-17
 
 The user still observed popping and sources above the visible wave. The previous ingress source called `GerstnerOcean.getVisualSurfaceHeight` independently; the ocean itself draws sampled triangular faces after LOD morphing and border stitching. Ingress now reads the final current-frame height buffers and water-quad flags published by `OceanRenderer`, using its exact triangle interpolation. No independent analytic-wave or sea-column-fluid fallback is used. Snapshots are invalidated at the beginning of ocean rendering and ignored outside their level/covered mesh.

@@ -161,7 +161,9 @@ public final class FloodRenderer {
                     float h01 = ingress.corner(levels, x, y, z + 1);
                     float h11 = ingress.corner(levels, x + 1, y, z + 1);
                     float h10 = ingress.corner(levels, x + 1, y, z);
-                    float alpha = flowing ? FloodIngressMath.visibilityAlpha(amount, Math.max(Math.max(h00, h01), Math.max(h11, h10))) : 1;
+                    // Keep the same depth-based opacity when an opening stops
+                    // flowing; otherwise a thin residual pool flashes opaque.
+                    float alpha = FloodIngressMath.visibilityAlpha(amount, Math.max(Math.max(h00, h01), Math.max(h11, h10)));
                     if (alpha <= 0) continue;
                     frame.transformNormal((h00 + h01 - h10 - h11) * 0.5f, 1,
                             (h00 + h10 - h01 - h11) * 0.5f, normal);
