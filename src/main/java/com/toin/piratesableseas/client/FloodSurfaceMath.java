@@ -1,11 +1,33 @@
 package com.toin.piratesableseas.client;
 
+import java.util.function.IntPredicate;
+
 /** Shared wet-cell corners keep neighbouring flood patches joined without inventing volume. */
 public final class FloodSurfaceMath {
     public static final float VISIBLE = 0.001f;
     private FloodSurfaceMath() {}
-    public static boolean visibleSurface(float amount, float above, boolean flowing) {
-        return flowing || (amount > VISIBLE && above <= VISIBLE);
+    public static boolean visibleSurface(float amount, float above, boolean flowing, boolean full) {
+        // Falling water above cannot replace this pool until it has support.
+        return (flowing || amount > VISIBLE) && (!full || above <= VISIBLE);
+    }
+
+    public static void updateFullCells(float[] levels, boolean[] full) {
+        // Render-only hysteresis: a small transfer around 0.98 must not switch
+        // the pool and its receiving fan between different layers every frame.
+        for (int i = 0; i < levels.length; i++) full[i] = levels[i] >= (full[i] ? 0.95f : 0.995f);
+    }
+
+    public static int receivingLayer(boolean[] full, int layer, int column, int openingY, int height, IntPredicate solid) {
+        int y = openingY;
+        while (y > 0 && !solid.test(y - 1) && !full[(y - 1) * layer + column]) y--;
+        while (y + 1 < height && full[y * layer + column] && !solid.test(y + 1)) y++;
+        return y;
+    }
+
+    public static float depth(float amount) {
+        // Keep thin films, but meet the next cell continuously at full volume
+        // rather than jumping from a capped 0.855 surface to the next block.
+        return amount <= 0.95f ? amount * 0.9f : 0.855f + (amount - 0.95f) * 2.9f;
     }
 
     public static double fallingHeight(double start, double landing, double t) {
@@ -22,7 +44,7 @@ public final class FloodSurfaceMath {
             // neighbour and halve an established pool's shared corner height.
             float weight = Math.min(1, amount / 0.04f);
             weight = weight * weight * (3 - 2 * weight);
-            sum += Math.min(amount, 0.95f) * 0.9f * weight;
+            sum += depth(amount) * weight;
             weightSum += weight;
         }
         return weightSum == 0 ? 0 : sum / weightSum;

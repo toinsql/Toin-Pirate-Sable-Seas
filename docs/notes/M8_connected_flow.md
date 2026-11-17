@@ -1,5 +1,13 @@
 # Connected ingress and flood surfaces
 
+## Pool/inlet layer interaction after video — 2026-11-17
+
+Inspected the user's `java_XHnrPgVaMz.mp4` (14.93s), including consecutive-frame crops at 3.0s and 9.8s. Seams intermittently open at the inlet/pool join. This visual evidence does not prove a unique cause, but code inspection found an additional layer-selection problem: an unsupported parcel above hid the pool below; separate 0.98 checks and the presence of tiny upper parcels moved the receiving fan between layers. Two regression cases reproduced the hidden pool and the 0.145-block height gap at full volume before changes.
+
+Pool drawing, support and inlet selection now share per-snapshot full-cell flags with render-only hysteresis: a cell becomes support at 0.995 and retains support until it falls below 0.95. Flags use weak snapshot keys and are discarded when snapshots retire; bounds/full-snapshot changes start fresh. Selecting a receiving layer ignores transient amounts above that stable support. A lower pool remains drawn beneath unsupported falling parcels; a covered full layer is hidden when an upper pool or supported flow surface replaces it. Thin water retains the existing depth curve up to 0.95; the final 5% rises continuously to the cell top, avoiding the former height gap on a layer transition. Server volume, entity-water queries, buckets, source-wave sampling and M7/window shaders are unchanged.
+
+`./gradlew compileJava test --no-daemon` passed. Regressions cover 240 alternating transfer frames around 0.98 with empty/wet upper cells, support before initial filling, draining releasing support, separate columns, solid ceilings and continuous depth. Logs: `build/qa/m8-video-layer-reproduction.log` and `build/qa/m8-video-layer-verified.log`. Video analysis frames are under `build/qa/m8-video-flicker/`. No new client run or user-PC control was performed. The supplied clip documents the previous defect; visual confirmation of this patch still requires a user retest.
+
 ## Residual flicker at tiny parcels — 2026-11-17
 
 The user accepted the wave reference and slope but still observed intermittent flicker. Three new regressions reproduced discontinuities in the previous code: a stored level just above 0.001 switched the film to full opacity, while a neighbour crossing that threshold joined the corner average at full weight, abruptly lowering a deep shared corner. Alternating tiny parcels therefore changed opacity and geometry even with a steady wave.

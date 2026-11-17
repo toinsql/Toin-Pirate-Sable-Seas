@@ -29,7 +29,7 @@ final class FloodIngressRenderer {
     }
     private FloodIngressRenderer() {}
 
-    static Surface prepare(ClientLevel level, ClientSubLevel ship, ClientFloodCache.ClientFlood f, float[] water,
+    static Surface prepare(ClientLevel level, ClientSubLevel ship, ClientFloodCache.ClientFlood f, float[] water, boolean[] full,
             Long2ObjectOpenHashMap<LevelChunk> chunks, double[] pose, float partial) {
         Surface result = new Surface(f);
         if (!SableSeasConfig.floodingEnabled.get() || SableSeasConfig.floodRate.get() <= 0) return result;
@@ -63,14 +63,9 @@ final class FloodIngressRenderer {
                         source = FloodIngressMath.highestContact(source, left, right);
                         if (!Double.isFinite(source)) continue;
                         float head = (float) source;
-                        int floor = by;
-                        while (floor > f.minY() && !solid(chunks, pos, bx, floor - 1, bz)
-                                && value(f, water, bx, floor - 1, bz) < 0.98f) floor--;
-                        if (floor > f.minY() && value(f, water, bx, floor, bz) <= FloodSurfaceMath.VISIBLE
-                                && value(f, water, bx, floor - 1, bz) >= 0.98f && !solid(chunks, pos, bx, floor - 1, bz)) floor--;
-                        while (floor + 1 < f.minY() + f.sizeY() && value(f, water, bx, floor, bz) >= 0.98f
-                                && value(f, water, bx, floor + 1, bz) > FloodSurfaceMath.VISIBLE) floor++;
-                        int fy = floor - f.minY();
+                        int fy = FloodSurfaceMath.receivingLayer(full, f.sizeX() * f.sizeZ(), z * f.sizeX() + x,
+                                y, f.sizeY(), yy -> solid(chunks, pos, bx, f.minY() + yy, bz));
+                        int floor = f.minY() + fy;
                         float receiver = floor + FloodSurfaceMath.height(
                                 FloodSurfaceMath.corner(water, f.sizeX(), f.sizeZ(), fy, x, z),
                                 FloodSurfaceMath.corner(water, f.sizeX(), f.sizeZ(), fy, x, z + 1),
@@ -81,7 +76,7 @@ final class FloodIngressRenderer {
                         for (int zz = 0; zz < f.sizeZ(); zz++) for (int xx = 0; xx < f.sizeX(); xx++) {
                             int px = f.minX() + xx, pz = f.minZ() + zz;
                             boolean clear = Math.abs(xx - x) + Math.abs(zz - z) <= 2 && map.isInterior(px, floor, pz)
-                                    && (solid(chunks, pos, px, floor - 1, pz) || value(f, water, px, floor - 1, pz) >= 0.98f);
+                                    && (solid(chunks, pos, px, floor - 1, pz) || (fy > 0 && full[((fy - 1) * f.sizeZ() + zz) * f.sizeX() + xx]));
                             for (int yy = floor; clear && yy <= by; yy++) clear = !solid(chunks, pos, px, yy, pz);
                             free[zz * f.sizeX() + xx] = clear;
                         }
@@ -126,10 +121,6 @@ final class FloodIngressRenderer {
         return result;
     }
 
-    private static float value(ClientFloodCache.ClientFlood f, float[] water, int x, int y, int z) {
-        if (y < f.minY() || y >= f.minY() + f.sizeY()) return 0;
-        return water[((y - f.minY()) * f.sizeZ() + z - f.minZ()) * f.sizeX() + x - f.minX()];
-    }
     private static boolean solid(Long2ObjectOpenHashMap<LevelChunk> chunks, BlockPos.MutableBlockPos pos, int x, int y, int z) {
         var chunk = chunks.get(ChunkPos.asLong(x >> 4, z >> 4));
         return chunk == null || chunk.getBlockState(pos.set(x, y, z)).blocksMotion();

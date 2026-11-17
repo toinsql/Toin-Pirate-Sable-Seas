@@ -51,10 +51,12 @@ class FloodIngressMathTest {
         assertTrue(FloodIngressMath.fanHeight(2.5, 1.2, 1, 0, 1.5) > 0.2f);
     }
     @Test void incomingWaterAboveDoesNotHideTheReceivingSlope() {
-        assertTrue(FloodSurfaceMath.visibleSurface(0, 0.05f, true));
-        assertTrue(FloodSurfaceMath.visibleSurface(0, 0, true));
-        assertFalse(FloodSurfaceMath.visibleSurface(0.1f, 0.05f, false));
-        assertFalse(FloodSurfaceMath.visibleSurface(0, 0, false));
+        assertTrue(FloodSurfaceMath.visibleSurface(0, 0.05f, true, false));
+        assertTrue(FloodSurfaceMath.visibleSurface(0, 0, true, false));
+        assertTrue(FloodSurfaceMath.visibleSurface(0.1f, 0.05f, false, false));
+        assertFalse(FloodSurfaceMath.visibleSurface(1, 0.05f, false, true));
+        assertFalse(FloodSurfaceMath.visibleSurface(1, 0.05f, true, true));
+        assertFalse(FloodSurfaceMath.visibleSurface(0, 0, false, false));
     }
     @Test void thinFlowFadesInWithoutChangingExistingPoolOpacity() {
         assertEquals(0, FloodIngressMath.visibilityAlpha(0, 0.003f));

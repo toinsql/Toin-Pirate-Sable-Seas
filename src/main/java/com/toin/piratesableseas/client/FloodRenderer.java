@@ -32,6 +32,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.level.block.Block;
 import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
 
 /** Draws ship-local flood surfaces before glass, using an isolated water batch. */
 public final class FloodRenderer {
@@ -40,6 +42,7 @@ public final class FloodRenderer {
     private static final ResourceLocation FLOW = ResourceLocation.withDefaultNamespace("block/water_flow");
     private static final MultiBufferSource.BufferSource BUFFERS = MultiBufferSource.immediate(new ByteBufferBuilder(262144));
     private static boolean pending;
+    private static final Map<ClientFloodCache.ClientFlood, boolean[]> FULL_CELLS = new WeakHashMap<>();
 
     public static void flushShaderWater() {
         if (!pending) return;
@@ -100,9 +103,11 @@ public final class FloodRenderer {
                 try {
                     float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
                     float[] displayedLevels = ClientFloodCache.renderLevels(ship.getUniqueId().toString(), level.getGameTime() + partial);
+                    boolean[] full = FULL_CELLS.computeIfAbsent(flood, f -> new boolean[f.levels().length]);
+                    FloodSurfaceMath.updateFullCells(displayedLevels, full);
                     TextureAtlasSprite flow = mc.getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(FLOW);
-                    var ingress = FloodIngressRenderer.prepare(level, ship, flood, displayedLevels, chunks, pose, partial);
-                    drawn |= renderShip(level, flood, displayedLevels, ingress, chunks, pose, stack.last(), consumer, sprite, flow);
+                    var ingress = FloodIngressRenderer.prepare(level, ship, flood, displayedLevels, full, chunks, pose, partial);
+                    drawn |= renderShip(level, flood, displayedLevels, full, ingress, chunks, pose, stack.last(), consumer, sprite, flow);
                 }
                 finally { if (iris != null) IrisCompat.endWaterBlock(iris); }
             } finally { stack.popPose(); }
@@ -113,7 +118,7 @@ public final class FloodRenderer {
         }
     }
 
-    private static boolean renderShip(ClientLevel level, ClientFloodCache.ClientFlood flood, float[] levels, FloodIngressRenderer.Surface ingress,
+    private static boolean renderShip(ClientLevel level, ClientFloodCache.ClientFlood flood, float[] levels, boolean[] full, FloodIngressRenderer.Surface ingress,
             Long2ObjectOpenHashMap<LevelChunk> chunks, double[] pose, PoseStack.Pose frame,
             VertexConsumer consumer, TextureAtlasSprite sprite, TextureAtlasSprite flow) {
         int sx = flood.sizeX(), sz = flood.sizeZ(), layer = sx * sz, count = 0;
@@ -145,8 +150,10 @@ public final class FloodRenderer {
                         if (z > 0) amount = Math.max(amount, levels[index - sx]);
                         if (z + 1 < sz) amount = Math.max(amount, levels[index + sx]);
                     }
-                    if (!FloodSurfaceMath.visibleSurface(amount, y + 1 < flood.sizeY() ? levels[index + layer] : 0, flowing)) continue;
-                    boolean belowFull = y > 0 && levels[index - layer] >= 0.98f;
+                    float above = y + 1 < flood.sizeY() ? levels[index + layer] : 0;
+                    if (y + 1 < flood.sizeY() && ingress.flowing(x, y + 1, z)) above = 1;
+                    if (!FloodSurfaceMath.visibleSurface(amount, above, flowing, full[index])) continue;
+                    boolean belowFull = y > 0 && full[index - layer];
                     local.set(bx, by - 1, bz);
                     VoxelShape support = HullInteriorManager.blockShape(chunk.getBlockState(local), level, local);
                     if (!belowFull && support.isEmpty()) continue;
