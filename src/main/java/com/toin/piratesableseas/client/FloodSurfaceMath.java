@@ -5,10 +5,18 @@ import java.util.function.IntPredicate;
 /** Shared wet-cell corners keep neighbouring flood patches joined without inventing volume. */
 public final class FloodSurfaceMath {
     public static final float VISIBLE = 0.001f;
+    public static final float ALPHA = 0.8f;
     private FloodSurfaceMath() {}
-    public static boolean visibleSurface(float amount, float above, boolean flowing, boolean full) {
+    public static boolean visibleSurface(float amount, float aboveAlpha, boolean flowing, boolean full) {
         // Falling water above cannot replace this pool until it has support.
-        return (flowing || amount > VISIBLE) && (!full || above <= VISIBLE);
+        return (flowing || amount > VISIBLE) && (!full || aboveAlpha < 1);
+    }
+
+    public static float remainingAlpha(float aboveAlpha) {
+        float coverage = Math.max(0, Math.min(1, aboveAlpha));
+        // Drawing the lower pool first, this keeps combined water opacity at
+        // ALPHA while the new upper film gradually takes over the surface.
+        return (1 - coverage) / (1 - ALPHA * coverage);
     }
 
     public static void updateFullCells(float[] levels, boolean[] full) {

@@ -4,6 +4,17 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class FloodSurfaceMathTest {
+    @Test void thinUpperFilmTakesOverWithoutMakingTheExistingPoolDisappear() {
+        for (int step = 0; step <= 100; step++) {
+            float coverage = step / 100.0f;
+            float lower = FloodSurfaceMath.ALPHA * FloodSurfaceMath.remainingAlpha(coverage);
+            float upper = FloodSurfaceMath.ALPHA * coverage;
+            assertEquals(FloodSurfaceMath.ALPHA, upper + lower * (1 - upper), 0.000001f);
+            assertEquals(step < 100, FloodSurfaceMath.visibleSurface(1, coverage, false, true));
+        }
+        assertEquals(1, FloodSurfaceMath.remainingAlpha(0));
+        assertEquals(0, FloodSurfaceMath.remainingAlpha(1));
+    }
     @Test void unsupportedParcelAboveDoesNotHideStoredPool() {
         assertTrue(FloodSurfaceMath.visibleSurface(0.6f, 0.03f, false, false));
     }

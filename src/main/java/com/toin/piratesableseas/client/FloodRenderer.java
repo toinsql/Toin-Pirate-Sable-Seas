@@ -42,7 +42,8 @@ public final class FloodRenderer {
     private static final ResourceLocation FLOW = ResourceLocation.withDefaultNamespace("block/water_flow");
     private static final MultiBufferSource.BufferSource BUFFERS = MultiBufferSource.immediate(new ByteBufferBuilder(262144));
     private static boolean pending;
-    private static final Map<ClientFloodCache.ClientFlood, boolean[]> FULL_CELLS = new WeakHashMap<>();
+    private record Visual(boolean[] full, FloodIngressAnimation ingress) {}
+    private static final Map<ClientFloodCache.ClientFlood, Visual> VISUALS = new WeakHashMap<>();
 
     public static void flushShaderWater() {
         if (!pending) return;
@@ -103,10 +104,12 @@ public final class FloodRenderer {
                 try {
                     float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
                     float[] displayedLevels = ClientFloodCache.renderLevels(ship.getUniqueId().toString(), level.getGameTime() + partial);
-                    boolean[] full = FULL_CELLS.computeIfAbsent(flood, f -> new boolean[f.levels().length]);
+                    Visual visual = VISUALS.computeIfAbsent(flood, f -> new Visual(new boolean[f.levels().length],
+                            new FloodIngressAnimation(f.sizeX(), f.sizeY(), f.sizeZ())));
+                    boolean[] full = visual.full();
                     FloodSurfaceMath.updateFullCells(displayedLevels, full);
                     TextureAtlasSprite flow = mc.getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(FLOW);
-                    var ingress = FloodIngressRenderer.prepare(level, ship, flood, displayedLevels, full, chunks, pose, partial);
+                    var ingress = FloodIngressRenderer.prepare(level, ship, flood, displayedLevels, full, visual.ingress(), chunks, pose, partial);
                     drawn |= renderShip(level, flood, displayedLevels, full, ingress, chunks, pose, stack.last(), consumer, sprite, flow);
                 }
                 finally { if (iris != null) IrisCompat.endWaterBlock(iris); }
@@ -150,9 +153,11 @@ public final class FloodRenderer {
                         if (z > 0) amount = Math.max(amount, levels[index - sx]);
                         if (z + 1 < sz) amount = Math.max(amount, levels[index + sx]);
                     }
-                    float above = y + 1 < flood.sizeY() ? levels[index + layer] : 0;
-                    if (y + 1 < flood.sizeY() && ingress.flowing(x, y + 1, z)) above = 1;
-                    if (!FloodSurfaceMath.visibleSurface(amount, above, flowing, full[index])) continue;
+                    float aboveAlpha = 0;
+                    if (full[index] && y + 1 < flood.sizeY()
+                            && (levels[index + layer] > FloodSurfaceMath.VISIBLE || ingress.flowing(x, y + 1, z)))
+                        aboveAlpha = ingress.opacity(levels, x, y + 1, z);
+                    if (!FloodSurfaceMath.visibleSurface(amount, aboveAlpha, flowing, full[index])) continue;
                     boolean belowFull = y > 0 && full[index - layer];
                     local.set(bx, by - 1, bz);
                     VoxelShape support = HullInteriorManager.blockShape(chunk.getBlockState(local), level, local);
@@ -171,6 +176,7 @@ public final class FloodRenderer {
                     // Keep the same depth-based opacity when an opening stops
                     // flowing; otherwise a thin residual pool flashes opaque.
                     float alpha = FloodIngressMath.visibilityAlpha(amount, Math.max(Math.max(h00, h01), Math.max(h11, h10)));
+                    if (full[index]) alpha *= FloodSurfaceMath.remainingAlpha(aboveAlpha);
                     if (alpha <= 0) continue;
                     frame.transformNormal((h00 + h01 - h10 - h11) * 0.5f, 1,
                             (h00 + h10 - h01 - h11) * 0.5f, normal);
@@ -206,7 +212,7 @@ public final class FloodRenderer {
     private static void add(VertexConsumer consumer, Matrix4f matrix, Vector3f vertex, Vector3f normal,
             float x, float y, float z, float r, float g, float b, float u, float v, int light, float alpha) {
         matrix.transformPosition(x, y, z, vertex);
-        consumer.addVertex(vertex.x, vertex.y, vertex.z).setColor(r, g, b, 0.8f * alpha)
+        consumer.addVertex(vertex.x, vertex.y, vertex.z).setColor(r, g, b, FloodSurfaceMath.ALPHA * alpha)
                 .setUv(u, v).setLight(light).setNormal(normal.x, normal.y, normal.z);
     }
 

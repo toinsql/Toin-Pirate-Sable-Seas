@@ -15,26 +15,38 @@ final class FloodIngressRenderer {
     private static final int[][] FACES = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
     static final class Surface {
         final int sx, sz;
-        final boolean[] cells;
+        final boolean[] cells, sources;
         final float[] vertices;
         int openings;
         Surface(ClientFloodCache.ClientFlood f) {
             sx = f.sizeX(); sz = f.sizeZ(); cells = new boolean[f.levels().length];
             vertices = new float[(sx + 1) * (sz + 1) * f.sizeY()];
+            sources = new boolean[vertices.length];
         }
         boolean flowing(int x, int y, int z) { return cells[(y * sz + z) * sx + x]; }
         float corner(float[] water, int x, int y, int z) {
             return Math.max(FloodSurfaceMath.corner(water, sx, sz, y, x, z), vertices[(y * (sz + 1) + z) * (sx + 1) + x]);
         }
+        float opacity(float[] water, int x, int y, int z) {
+            float highest = Math.max(Math.max(corner(water, x, y, z), corner(water, x + 1, y, z)),
+                    Math.max(corner(water, x, y, z + 1), corner(water, x + 1, y, z + 1)));
+            return FloodIngressMath.visibilityAlpha(water[(y * sz + z) * sx + x], highest);
+        }
     }
     private FloodIngressRenderer() {}
 
-    static Surface prepare(ClientLevel level, ClientSubLevel ship, ClientFloodCache.ClientFlood f, float[] water, boolean[] full,
+    static Surface prepare(ClientLevel level, ClientSubLevel ship, ClientFloodCache.ClientFlood f, float[] water, boolean[] full, FloodIngressAnimation animation,
             Long2ObjectOpenHashMap<LevelChunk> chunks, double[] pose, float partial) {
         Surface result = new Surface(f);
-        if (!SableSeasConfig.floodingEnabled.get() || SableSeasConfig.floodRate.get() <= 0) return result;
+        if (!SableSeasConfig.floodingEnabled.get() || SableSeasConfig.floodRate.get() <= 0) {
+            animation.clear();
+            return result;
+        }
         var map = HullInteriorManager.getOrComputeFloodInterior(level, ship, level.getGameTime());
-        if (map == null) return result;
+        if (map == null) {
+            animation.clear();
+            return result;
+        }
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         double[] world = new double[3];
         boolean[] free = new boolean[f.sizeX() * f.sizeZ()];
@@ -113,11 +125,13 @@ final class FloodIngressRenderer {
                                     } else height = Math.max(0, receiver - floor);
                                 }
                                 int index = (fy * (f.sizeZ() + 1) + vz) * (f.sizeX() + 1) + vx;
+                                if (inward < 0.01) result.sources[index] = true;
                                 result.vertices[index] = Math.max(result.vertices[index], height);
                             }
                         result.openings++;
                     }
                 }
+        animation.apply(result.vertices, result.cells, result.sources, water, level.getGameTime() + partial);
         return result;
     }
 

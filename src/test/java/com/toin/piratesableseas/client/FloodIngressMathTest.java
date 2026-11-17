@@ -54,8 +54,9 @@ class FloodIngressMathTest {
         assertTrue(FloodSurfaceMath.visibleSurface(0, 0.05f, true, false));
         assertTrue(FloodSurfaceMath.visibleSurface(0, 0, true, false));
         assertTrue(FloodSurfaceMath.visibleSurface(0.1f, 0.05f, false, false));
-        assertFalse(FloodSurfaceMath.visibleSurface(1, 0.05f, false, true));
-        assertFalse(FloodSurfaceMath.visibleSurface(1, 0.05f, true, true));
+        assertTrue(FloodSurfaceMath.visibleSurface(1, 0.05f, false, true));
+        assertFalse(FloodSurfaceMath.visibleSurface(1, 1, false, true));
+        assertFalse(FloodSurfaceMath.visibleSurface(1, 1, true, true));
         assertFalse(FloodSurfaceMath.visibleSurface(0, 0, false, false));
     }
     @Test void thinFlowFadesInWithoutChangingExistingPoolOpacity() {

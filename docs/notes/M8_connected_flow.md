@@ -1,5 +1,15 @@
 # Connected ingress and flood surfaces
 
+## Residual contact and layer-coverage transitions — 2026-11-17
+
+Inspected `java_NG9zVvN1fp.mp4` (30.04s), its overview and consecutive frames around 17.6s. The inlet/pool region still changes abruptly in some phases. Code inspection found that geometric support hysteresis did not prevent the whole footprint and flow sprite switching on every contact miss. It also did not account for upper-film opacity: hiding the lower surface as soon as an upper parcel existed could expose the scene through a nearly transparent replacement.
+
+`FloodIngressAnimation` keeps only render-time excess above the current pool and footprint activity, with a 1.2-tick (60ms at 20 TPS) exponential response. Interior runoff settles rather than disappearing in one frame. Known ocean-contact vertices bypass this history, so a falling wave immediately lowers the source edge and no old inlet height is retained there. Persistent misses retire the flow sprite after roughly 0.28s; stopped rendering for over 10 ticks, backward time, retired snapshots and disabled flooding reset continuity. Missing maps clear it as well. The existing weak snapshot cache owns both support flags and this animation; primitive arrays are reused without per-cell objects. This is a small visual runoff tail, not new simulation volume.
+
+Upper coverage now uses the actual rendered film opacity. A full lower pool fades only as its supported upper film becomes visible. Because the lower layer is drawn first, its normalized contribution is `(1-u)/(1-0.8*u)` for upper normalized opacity `u`; their combined alpha remains 0.8 throughout the transition. This retains thin-layer transparency without cutting out the pool underneath. Rendering stays in the existing water batch; M7/window shaders and the wave sampler are unchanged.
+
+Final `./gradlew compileJava test --no-daemon` passed (`build/qa/m8-flow-runoff-final-verified.log`). New tests cover one-frame and repeated contact misses, immediate source-height changes, frame-rate-independent settling at 30/120 FPS, reset/clear behaviour, unchanged stored levels and continuous two-layer coverage. Video-analysis frames are in `build/qa/m8-video-residual/`. These tests verify CPU geometry/coverage behaviour, not live GPU appearance or FPS; no new client run or UI control was performed. User visual retest remains necessary.
+
 ## Pool/inlet layer interaction after video — 2026-11-17
 
 Inspected the user's `java_XHnrPgVaMz.mp4` (14.93s), including consecutive-frame crops at 3.0s and 9.8s. Seams intermittently open at the inlet/pool join. This visual evidence does not prove a unique cause, but code inspection found an additional layer-selection problem: an unsupported parcel above hid the pool below; separate 0.98 checks and the presence of tiny upper parcels moved the receiving fan between layers. Two regression cases reproduced the hidden pool and the 0.145-block height gap at full volume before changes.
