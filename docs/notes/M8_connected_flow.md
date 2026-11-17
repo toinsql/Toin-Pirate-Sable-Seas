@@ -1,5 +1,13 @@
 # Connected ingress and flood surfaces
 
+## Current rendered-wave reference — 2026-11-17
+
+The user still observed popping and sources above the visible wave. The previous ingress source called `GerstnerOcean.getVisualSurfaceHeight` independently; the ocean itself draws sampled triangular faces after LOD morphing and border stitching. Ingress now reads the final current-frame height buffers and water-quad flags published by `OceanRenderer`, using its exact triangle interpolation. No independent analytic-wave or sea-column-fluid fallback is used. Snapshots are invalidated at the beginning of ocean rendering and ignored outside their level/covered mesh.
+
+For a pitched/rolled ship, the source is intersected with the rendered wave along the local column rather than projecting a world-vertical sample back into a different local column. Fixed-point iteration has a bounded bracket/bisection fallback for steep crests. Contact uses the centre and both ends of the opening so a wet edge is not rejected merely because the centre is dry. The opening endpoints are independently capped to their local triangle heights. Near the ship-top exclusion, inlet amplitude fades toward zero over 15cm rather than switching a full-height patch off abruptly; it still cannot exceed the current source height or survive above the ship limit. Existing pool geometry remains authoritative.
+
+Automated tests cover nonplanar triangle heights, live final-buffer changes, near/coarse selection, dry/missing mesh rejection, rolled ships, a steep crest requiring the bracket fallback and continuous ship-top fade. Existing flow/pool/visibility, conservation, window and SDV regressions passed. No UI interaction or new in-game visual approval is claimed; extremely tilted/inverted ships and mesh-coverage limits remain unsupported rather than receiving fabricated wave heights.
+
 ## Adaptive slope correction — 2026-11-17
 
 The user reported late activation, flickering and a vertical wall at the opening. The separate vertical lip mesh is now removed completely. Only the shared sloping cell surfaces are emitted. Activation compares the wave to the receiving surface (shared pool corners, or adjacent floor when dry), with a 0.0001-block numerical tolerance; it no longer compares against the raw flood amount at the hole. The inlet follows the wave continuously until the actual opening ceiling, without the former 0.85-block floor-head cap. A full opening uses its entire width; excess height fans inward and sideways toward the receiving level. Open decks and waves above the ship top remain excluded.

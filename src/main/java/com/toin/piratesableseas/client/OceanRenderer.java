@@ -109,6 +109,15 @@ public class OceanRenderer {
     private static final FoamSurfaceNormals FOAM_NORMALS1 = new FoamSurfaceNormals(TOTAL_VERT_1_MAX);
     private static final FoamSurfaceNormals FOAM_NORMALS2 = new FoamSurfaceNormals(TOTAL_VERT_2);
     private static boolean shaderOceanPending, shaderFoamPending, shaderWhitecapsPending;
+    private static final RenderedOceanSurface DISPLAYED_SURFACE = new RenderedOceanSurface();
+    private static ClientLevel displayedSurfaceLevel;
+
+    static double displayedSurfaceHeight(ClientLevel level, double x, double z) {
+        return displayedSurfaceLevel == level ? DISPLAYED_SURFACE.heightAt(x, z) : Double.NaN;
+    }
+    static double displayedSurfaceLocalHeight(ClientLevel level, double[] pose, double x, double y, double z, double[] world) {
+        return displayedSurfaceLevel == level ? DISPLAYED_SURFACE.localHeightAt(pose, x, y, z, world) : Double.NaN;
+    }
 
     // Pre-allocated flat buffers for Ring 2
     private static final float[] vertY2 = new float[TOTAL_VERT_2];
@@ -227,6 +236,8 @@ public class OceanRenderer {
 
         Minecraft mc = Minecraft.getInstance();
         ClientLevel level = mc.level;
+        displayedSurfaceLevel = null;
+        DISPLAYED_SURFACE.clear();
         if (level == null) {
             return;
         }
@@ -1015,6 +1026,11 @@ public class OceanRenderer {
             SHADER_FOAM.surface(FOAM_NORMALS0, camX, camZ);
             SHADER_WHITECAPS.surface(FOAM_NORMALS0, camX, camZ);
         }
+
+        DISPLAYED_SURFACE.set(0, vertY0, isWaterCol0, minX0, minZ0, STEP_0, steps0, count0);
+        if (r2 > radius0) DISPLAYED_SURFACE.set(1, vertY1, isWaterCol1, minX1, minZ1, STEP_1, steps1, count1);
+        if (r2 > radius1) DISPLAYED_SURFACE.set(2, vertY2, isWaterCol2, minX2, minZ2, step2, steps2, count2);
+        displayedSurfaceLevel = level;
 
         // Disable Iris flat face normal overwrite for smooth vertex normals
         boolean prevFaceNormalOverwrite = IrisCompat.disableFaceNormalOverwrite();

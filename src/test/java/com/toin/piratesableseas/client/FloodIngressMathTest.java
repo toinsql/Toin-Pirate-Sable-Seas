@@ -64,4 +64,18 @@ class FloodIngressMathTest {
         assertEquals(1, FloodIngressMath.visibilityAlpha(0, 0.1f));
         assertEquals(1, FloodIngressMath.visibilityAlpha(0.1f, 0.003f));
     }
+    @Test void shipTopLimitFadesContinuouslyInsteadOfSwitchingFullFlowOff() {
+        assertEquals(1, FloodIngressMath.topFade(4, 5));
+        float near = FloodIngressMath.topFade(4.9, 5);
+        float nearer = FloodIngressMath.topFade(4.99, 5);
+        assertTrue(near > nearer && nearer > 0 && near < 1);
+        assertEquals(0, FloodIngressMath.topFade(5, 5));
+        assertEquals(0, FloodIngressMath.topFade(5.1, 5));
+    }
+    @Test void partialWaveContactAtAnOpeningEdgeIsNotLost() {
+        assertEquals(1.4, FloodIngressMath.highestContact(0.8, 1.4, 0.7));
+        assertEquals(1.4, FloodIngressMath.highestContact(Double.NaN, 1.4, Double.NaN));
+        assertTrue(Double.isNaN(FloodIngressMath.highestContact(Double.NaN, Double.NaN, Double.NaN)));
+        assertTrue(FloodIngressMath.openingAllowed(FloodIngressMath.highestContact(0.8, 1.4, 0.7), 1, 5, true));
+    }
 }

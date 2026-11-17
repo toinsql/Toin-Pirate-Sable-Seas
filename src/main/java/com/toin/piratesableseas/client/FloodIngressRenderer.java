@@ -3,13 +3,10 @@ package com.toin.piratesableseas.client;
 import com.toin.piratesableseas.SableSeasConfig;
 import com.toin.piratesableseas.flood.ClientFloodCache;
 import com.toin.piratesableseas.hull.HullInteriorManager;
-import com.toin.piratesableseas.hull.HullTransformMath;
-import com.toin.piratesableseas.ocean.GerstnerOcean;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.LevelChunk;
 
@@ -39,7 +36,7 @@ final class FloodIngressRenderer {
         var map = HullInteriorManager.getOrComputeFloodInterior(level, ship, level.getGameTime());
         if (map == null) return result;
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        double[] world = new double[3], local = new double[3];
+        double[] world = new double[3];
         boolean[] free = new boolean[f.sizeX() * f.sizeZ()];
         int[] distance = new int[free.length], queue = new int[free.length];
         for (int y = 0; y < f.sizeY() && result.openings < 32; y++)
@@ -56,12 +53,16 @@ final class FloodIngressRenderer {
                             if (solid(chunks, pos, nx, yy, nz)) { lintel = true; break; }
                         }
                         if (!lintel) continue; // Open rim/deck is not a hull breach.
-                        transform(pose, bx + 0.5 + d[0] * 0.54, by + 0.5, bz + 0.5 + d[1] * 0.54, world);
-                        pos.set(world[0], GerstnerOcean.getSeaLevel() - 1, world[2]);
-                        if (!level.hasChunk(pos.getX() >> 4, pos.getZ() >> 4) || !level.getFluidState(pos).is(FluidTags.WATER)) continue;
-                        double sea = GerstnerOcean.getVisualSurfaceHeight(level, world[0], world[2], level.getGameTime(), partial);
-                        HullTransformMath.worldToLocal(world[0], sea, world[2], pose[0], pose[1], pose[2], pose[3], pose[4], pose[5], pose[6], local);
-                        float head = (float) (local[1] / pose[8]);
+                        double source = OceanRenderer.displayedSurfaceLocalHeight(level, pose, bx + 0.5 + d[0] * 0.54,
+                                by + 0.5, bz + 0.5 + d[1] * 0.54, world);
+                        double sideX = d[0] == 0 ? 0.5 : 0, sideZ = d[0] == 0 ? 0 : 0.5;
+                        double left = OceanRenderer.displayedSurfaceLocalHeight(level, pose, bx + 0.5 + d[0] * 0.54 - sideX,
+                                by + 0.5, bz + 0.5 + d[1] * 0.54 - sideZ, world);
+                        double right = OceanRenderer.displayedSurfaceLocalHeight(level, pose, bx + 0.5 + d[0] * 0.54 + sideX,
+                                by + 0.5, bz + 0.5 + d[1] * 0.54 + sideZ, world);
+                        source = FloodIngressMath.highestContact(source, left, right);
+                        if (!Double.isFinite(source)) continue;
+                        float head = (float) source;
                         int floor = by;
                         while (floor > f.minY() && !solid(chunks, pos, bx, floor - 1, bz)
                                 && value(f, water, bx, floor - 1, bz) < 0.98f) floor--;
@@ -90,6 +91,8 @@ final class FloodIngressRenderer {
                         // A submerged opening saturates at its ceiling, not an
                         // arbitrary 0.85-block floor head. No vertical lip is drawn.
                         float inlet = FloodIngressMath.inletHeight(head, receiver, by);
+                        float fade = FloodIngressMath.topFade(head, map.maxY() + 1);
+                        inlet = receiver + (inlet - receiver) * fade;
                         double ex = x + 0.5 + d[0] * 0.5, ez = z + 0.5 + d[1] * 0.5;
                         for (int vz = Math.max(0, z - 2); vz <= Math.min(f.sizeZ(), z + 3); vz++)
                             for (int vx = Math.max(0, x - 2); vx <= Math.min(f.sizeX(), x + 3); vx++) {
@@ -105,6 +108,15 @@ final class FloodIngressRenderer {
                                 if (inward < -0.01) continue;
                                 float height = edge && inward > 0.01 ? receiver - floor + 0.003f
                                         : Math.max(receiver - floor + 0.003f, FloodIngressMath.fanHeight(inlet, receiver, floor, inward, lateral));
+                                if (inward < 0.01) {
+                                    // Match the actual triangle at each end of the opening,
+                                    // not a flat head sampled only at its centre.
+                                    double edgeSea = OceanRenderer.displayedSurfaceLocalHeight(level, pose, f.minX() + vx + d[0] * 0.04,
+                                            by + 0.5, f.minZ() + vz + d[1] * 0.04, world);
+                                    if (Double.isFinite(edgeSea)) {
+                                        height = Math.min(height, Math.max(0, (float) edgeSea - floor));
+                                    } else height = Math.max(0, receiver - floor);
+                                }
                                 int index = (fy * (f.sizeZ() + 1) + vz) * (f.sizeX() + 1) + vx;
                                 result.vertices[index] = Math.max(result.vertices[index], height);
                             }
@@ -121,8 +133,5 @@ final class FloodIngressRenderer {
     private static boolean solid(Long2ObjectOpenHashMap<LevelChunk> chunks, BlockPos.MutableBlockPos pos, int x, int y, int z) {
         var chunk = chunks.get(ChunkPos.asLong(x >> 4, z >> 4));
         return chunk == null || chunk.getBlockState(pos.set(x, y, z)).blocksMotion();
-    }
-    private static void transform(double[] p, double x, double y, double z, double[] out) {
-        HullTransformMath.localToWorld(x * p[7], y * p[8], z * p[9], p[0], p[1], p[2], p[3], p[4], p[5], p[6], out);
     }
 }

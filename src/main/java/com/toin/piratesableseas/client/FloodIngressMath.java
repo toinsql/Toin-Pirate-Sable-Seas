@@ -5,12 +5,21 @@ import java.util.Arrays;
 /** Block-sized, face-connected footprint for a short Minecraft-style inflow fan. */
 public final class FloodIngressMath {
     private FloodIngressMath() {}
+    public static double highestContact(double a, double b, double c) {
+        double highest = Double.NEGATIVE_INFINITY;
+        for (double value : new double[]{a, b, c}) if (Double.isFinite(value)) highest = Math.max(highest, value);
+        return Double.isFinite(highest) ? highest : Double.NaN;
+    }
     public static float visibilityAlpha(float storedAmount, float highestCorner) {
         if (storedAmount > FloodSurfaceMath.VISIBLE) return 1;
         return Math.max(0, Math.min(1, (highestCorner - 0.003f) / 0.04f));
     }
     public static float inletHeight(double surface, double receiver, int openingY) {
         return (float) Math.max(receiver, Math.min(surface, openingY + 1.0));
+    }
+    public static float topFade(double surface, double shipTop) {
+        double t = Math.max(0, Math.min(1, (shipTop - surface) / 0.15));
+        return (float) (t * t * (3 - 2 * t));
     }
     public static boolean openingAllowed(double surface, double bottom, double shipTop, boolean lintel) {
         return lintel && surface > bottom + 0.0001 && surface <= shipTop;
