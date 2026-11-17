@@ -5,6 +5,13 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class FloodGridTest {
+    @Test void externalSprayParcelsAreCappedAndDoNotCreateWaterInSolidCells() {
+        FloodGrid grid = hull();
+        grid.set(OX + 7, OY + 1, OZ + 4, 0.9f);
+        assertEquals(0.1f, grid.add(OX + 7, OY + 1, OZ + 4, 0.5f), 0.000001f);
+        assertEquals(0, grid.add(OX + 7, OY, OZ + 4, 0.5f));
+        assertEquals(1, grid.totalVolume(), 0.000001f);
+    }
     @Test void fallingWaterCannotAlsoTravelSidewaysInTheSameStep() {
         FloodGrid grid = hull();
         int x = OX + 7, z = OZ + 4;

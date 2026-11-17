@@ -34,6 +34,7 @@ public final class HullInteriorMap {
     private final int[] partialKeys;
     private final List<Box>[] partialBoxes;
     public final long version;
+    private volatile HullCrestMask crestMask;
 
     private HullInteriorMap(int minX, int minY, int minZ, int maxX, int maxY, int maxZ,
             int sizeX, int sizeZ, BitSet interior, RenderMask mask, long version) {
@@ -164,6 +165,14 @@ public final class HullInteriorMap {
     public record Box(double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {}
 
     public List<Box> renderBoxes() { return renderBoxes; }
+    public HullCrestMask crestMask() {
+        HullCrestMask result = crestMask;
+        if (result == null) synchronized (this) {
+            if (crestMask == null) crestMask = new HullCrestMask(this);
+            result = crestMask;
+        }
+        return result;
+    }
 
     /**
      * A falling entity can touch a wave above the rim before reaching dry air.

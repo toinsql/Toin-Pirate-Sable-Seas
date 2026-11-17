@@ -1690,6 +1690,14 @@ public class OceanRenderer {
             return;
         }
 
+        if (!renderHulls.isEmpty()) {
+            HULL_MASK.sample(renderHulls, x0, x1, z0, z1, vertY2[idx00], vertY2[idx01], vertY2[idx11], vertY2[idx10]);
+            if (HULL_MASK.isEmpty()) return;
+            if (!HULL_MASK.isFull()) consumer = CLIPPED_WATER.bind(consumer, HULL_MASK, isCameraUnderwater, camY);
+            if (foamConsumer != null) foamConsumer = CLIPPED_FOAM.bind(foamConsumer, HULL_MASK, false, camY);
+            if (whitecapsConsumer != null) whitecapsConsumer = CLIPPED_WHITECAPS.bind(whitecapsConsumer, HULL_MASK, false, camY);
+        }
+
         float wc00 = whitecapVal2[idx00];
         float wc01 = whitecapVal2[idx01];
         float wc11 = whitecapVal2[idx11];

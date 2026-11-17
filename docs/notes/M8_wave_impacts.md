@@ -1,0 +1,51 @@
+# Wave impacts above the ship rim
+
+## Requested behaviour
+
+The user specified a low-rising irregular curtain of water that falls inward, with separate droplets. Only water actually arriving inside adds flood volume. Ship hydrodynamic impact/balance remains active, while protected interior/deck entities must not be treated as immersed in the exterior crest. Droplets that hit the floor remain briefly before fading.
+
+The first generated distant splash silhouette and subsequent foam-lace mask were rejected. The Physics Mod foam image was a reference for a properly constructed material texture, not a request to copy its design. The two shipped new generated materials are:
+
+- `assets/sableseas/textures/environment/wave_spray_sheets_v1.png`: torn liquid sheets, elongated strands and larger separate droplets.
+- `assets/sableseas/textures/environment/wave_spray_mist_v1.png`: clustered fine atomized spray, following the user's perfume-spray comparison.
+
+Both original PNGs are 1254x1254 RGB density masks. White means spray density; black means empty. At resource preparation the renderer converts density into white RGB plus alpha, with a mild gamma lift for fine droplets. They are coloured by biome water tint and world lighting at draw time. Neither is a normal map or a static picture of a complete impact. The water curtain and mist volume are formed by geometry and animation. Original generated sources remain in the Codex generated-images directory; the existing ocean foam and Physics Mod reference were not overwritten.
+
+## Implementation
+
+`HullCrestMask` caches a column footprint and exposed rim sites from the immutable structural map. Separate boxes begin at each column's local top and clip crests up to map maximum Y + 2048. This leaves M7's structural map and side apertures below the rim intact. All three ocean LOD draw paths use the mask, including foam/whitecaps. The mask is prepared before vertex loops; its construction merges row runs and creates no per-vertex objects. Boundary columns are block based, so fractional boundary fixtures still need visual checks.
+
+The same column footprint shields entity fluid queries for four local blocks above the rim, covering players standing on the deck. Existing interior/flood queries continue handling lower compartments. Ship buoyancy, drag and impact forces continue sampling the exterior ocean through the existing hydrodynamics path; the wave spectrum and height formulas were not changed. M7 and ship-window shader resources were not modified.
+
+`WaveImpactRenderer` samples the current displayed ocean mesh outside exposed rim sites, selecting faces against the dominant wave/wind direction. It emits bounded ship-local ballistic ribbons using the sheet material, overlaid with fine-mist billboards using the second material. Response scales with head above the rim and fades at birth/death. Limits: 96-block view range, 24 bursts and 128 droplets per ship, 512 droplets across visible states, eight new rim sites per tick and eight-tick per-site cooldown. Two fixed render buffers retain both materials simultaneously; their render types test terrain depth without writing depth, preventing the overlapping spray layers from fighting each other. Resource reload rebuilds their density textures; leaving the world clears active effects.
+
+Droplets use swept collision checks against actual plot voxel shapes. A floor collision leaves a flattened wet spray patch just above the surface for 35–54 ticks (1.75–2.7 seconds), fading over the final 15 ticks. Wall collisions retire the droplet. They use the custom mist material, not vanilla splash sprites. Airborne trajectories remain in ship-local gravity/coordinates, so extreme rolls and fast manoeuvres need manual review.
+
+On the server, `ShipFloodManager` checks exposed rim sites every two ticks with the existing damped hydrodynamic sea sampler. A short ballistic trace finds the first solid landing; only an interior landing queues a bounded flood parcel. Its arrival delay matches the flight time, and the parcel is applied exactly once. Closed roofs and wall hits do not add water to the room below. Accepted water is capped by cell capacity, with excess offered to interior cells above, and participates in the existing sync/persistence/weight pipeline. Airborne pending parcels themselves are transient across quit/unload.
+
+Per-pulse volume is `floodRate * sqrt(clamp(head, 0, 6)) * 0.16` cells. Direct open-top ocean inflow is disabled only for the manager's flooding step, so a crest is not counted once as an exterior water block and again as a spray parcel. The default pure `FloodGrid.step` overload retains its existing behaviour for callers/tests; horizontal/bottom breaches continue to work. Existing persistent flood weight remains active.
+
+Spray visuals are detected locally rather than sent as a new network payload; clients can differ slightly in burst timing because their displayed meshes/partial ticks differ. Flood volume remains server authoritative and uses the existing flood sync. The server trace uses block solidity for the main curtain parcel while client droplets use exact voxel shapes, so partial fixtures are conservative on the server.
+
+## Verification
+
+- `./gradlew compileJava --no-daemon`: passed.
+- `./gradlew compileJava test -I tools/verify-sdv-marine.gradle sdvMarineCheck --no-daemon`: passed, including the existing SDV/window driver regressions.
+- Final `./gradlew compileJava test --no-daemon`: passed after lifecycle/cache cleanup.
+- New tests cover open-hull landing, sealed-roof exclusion, bounded single-count flood parcels, capacity clamping, ballistic rise/fall/fade, crest clipping above the hull, unchanged lower aperture space and mask cache reuse.
+
+Logs are `build/qa/m8-wave-impact-compile.log`, `m8-wave-impact-verified.log` and `m8-wave-impact-final.log`. PNG dimensions/pixel formats were checked with ffprobe. These checks do not validate the new effect's in-world appearance or FPS. No client session was launched or controlled for this change.
+
+## Manual retest
+
+Restart the client to load Java changes, then use the user's existing boat/camera setup:
+
+1. Keep waves below the rim: no large overtopping curtain should appear.
+2. Raise crests above the rim: the exterior mesh must stop covering the protected footprint, and spray must originate at the windward local rim. Check both sheet fragments and dense fine mist without black rectangular backdrops.
+3. Watch falling droplets hit the deck/floor, rest visibly for about two seconds, then fade without entering blocks or floating above them.
+4. With an open hull, inspect flood volume after the curtain lands. With a closed roof, the room below must stay dry. Verify side-hole ingress and bucket removal still work.
+5. Stand inside/on the deck during the crest: the exterior ocean must not trigger swimming or ocean pushes there. The ship must still bob and respond to impacts; swimming outside remains normal.
+6. Check night lighting, glass, partial machines/slabs, moving/rolled ships, the 96-block range edge, shader-off and SDV rendering, and F3+T reload.
+7. In multiplayer, compare flood levels and verify both clients see spray. Exact visual pulse timing may differ. Save/reload should retain arrived flood volume and clear transient droplets.
+
+Visual density, scale, lifetime tuning, complex cross seas, large hull cost and representative multiplayer/FPS measurements remain pending user feedback.

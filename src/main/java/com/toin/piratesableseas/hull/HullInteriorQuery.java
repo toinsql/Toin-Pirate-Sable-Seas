@@ -202,9 +202,8 @@ public final class HullInteriorQuery {
                 List<HullInteriorMap.Box> boxes = c.map.renderBoxes();
                 if (boxes.isEmpty()) continue;
                 double dx = Math.max(0, Math.max(minX - c.cx, c.cx - maxX));
-                double dy = Math.max(0, Math.max(minY - c.cy, c.cy - maxY));
                 double dz = Math.max(0, Math.max(minZ - c.cz, c.cz - maxZ));
-                if (dx * dx + dy * dy + dz * dz > c.radiusSquared) continue;
+                if (dx * dx + dz * dz > c.radiusSquared) continue; // Crests can be above the original hull sphere.
                 double lx0 = Double.POSITIVE_INFINITY, ly0 = lx0, lz0 = lx0;
                 double lx1 = Double.NEGATIVE_INFINITY, ly1 = lx1, lz1 = lx1;
                 for (int i = 0; i < 4; i++) {
@@ -221,12 +220,15 @@ public final class HullInteriorQuery {
                     ly1 = Math.max(ly1, point[1]);
                     lz1 = Math.max(lz1, point[2]);
                 }
-                for (int i = 0; i < boxes.size(); i++) {
-                    HullInteriorMap.Box box = boxes.get(i);
-                    if (lx1 < box.minX() || lx0 >= box.maxX() || ly1 < box.minY() || ly0 >= box.maxY()
-                            || lz1 < box.minZ() || lz0 >= box.maxZ()) continue;
-                    clip.subtract(local, box);
-                    if (clip.isEmpty()) return;
+                for (int pass = 0; pass < 2; pass++) {
+                    List<HullInteriorMap.Box> mask = pass == 0 ? boxes : c.map.crestMask().boxes();
+                    for (int i = 0; i < mask.size(); i++) {
+                        HullInteriorMap.Box box = mask.get(i);
+                        if (lx1 < box.minX() || lx0 >= box.maxX() || ly1 < box.minY() || ly0 >= box.maxY()
+                                || lz1 < box.minZ() || lz0 >= box.maxZ()) continue;
+                        clip.subtract(local, box);
+                        if (clip.isEmpty()) return;
+                    }
                 }
             }
         }
@@ -396,7 +398,8 @@ public final class HullInteriorQuery {
             if (dx * dx + dy * dy + dz * dz > c.radiusSquared) continue;
             HullTransformMath.worldToLocal(point.x, point.y, point.z, c.ox, c.oy, c.oz,
                     c.qx, c.qy, c.qz, c.qw, local);
-            if (c.map.excludesWater(local[0] / c.sx, local[1] / c.sy, local[2] / c.sz)) return true;
+            if (c.map.excludesWater(local[0] / c.sx, local[1] / c.sy, local[2] / c.sz)
+                    || c.map.crestMask().protects(local[0] / c.sx, local[1] / c.sy, local[2] / c.sz)) return true;
         }
         return false;
     }
@@ -426,8 +429,9 @@ public final class HullInteriorQuery {
         double hz = ((double) map.maxZ() - map.minZ() + 1) * 0.5 * p[9];
         if (!Double.isFinite(cx) || !Double.isFinite(cy) || !Double.isFinite(cz)
                 || Math.abs(cx) > 30_000_000 || Math.abs(cz) > 30_000_000) return null;
-        double radiusSquared = hx * hx + hy * hy + hz * hz;
+        double radiusSquared = Math.pow(Math.sqrt(hx * hx + hy * hy + hz * hz) + 4, 2);
         if (!Double.isFinite(radiusSquared)) return null;
+        map.crestMask(); // Prepare immutable columns before any ocean vertex loop or worker lookup.
         return new Candidate(sublevel, map, floodMap, shipId, p[0], p[1], p[2], qx, qy, qz, qw, p[7], p[8], p[9], cx, cy, cz, radiusSquared);
     }
 

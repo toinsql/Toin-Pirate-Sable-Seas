@@ -46,6 +46,12 @@ public class SableSeasClient {
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, MarineViewRenderer::render);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGH, OceanRenderer::onRenderLevelStage);
         NeoForge.EVENT_BUS.addListener(FloodRenderer::onRenderLevelStage);
+        NeoForge.EVENT_BUS.addListener(WaveImpactRenderer::render);
+        modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent event) ->
+                event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) manager -> {
+                    if (com.mojang.blaze3d.systems.RenderSystem.isOnRenderThread()) WaveImpactRenderer.releaseTextures();
+                    else com.mojang.blaze3d.systems.RenderSystem.recordRenderCall(WaveImpactRenderer::releaseTextures);
+                }));
         NeoForge.EVENT_BUS.addListener(SableSeasClient::onComputeFogColor);
         NeoForge.EVENT_BUS.addListener(SableSeasClient::onAnchorImpactCamera);
         NeoForge.EVENT_BUS.addListener(SableSeasClient::onRenderFog);
@@ -100,6 +106,7 @@ public class SableSeasClient {
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) {
+            WaveImpactRenderer.clear();
             MarineViewRenderer.release();
             ShipWindowViewRenderer.release();
             OceanFoamRenderType.releaseShaderResources();

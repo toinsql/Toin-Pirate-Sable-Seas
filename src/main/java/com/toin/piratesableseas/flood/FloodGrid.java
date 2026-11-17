@@ -32,6 +32,15 @@ public final class FloodGrid {
     }
 
     public float get(int x, int y, int z) { return level[index(x, y, z)]; }
+    /** Returns the amount actually retained; a full/non-interior cell accepts nothing. */
+    public float add(int x, int y, int z, float amount) {
+        if (!Float.isFinite(amount) || amount < 0) throw new IllegalArgumentException("Invalid inflow");
+        if (!interior.isInterior(x, y, z)) return 0;
+        int i = index(x, y, z);
+        float accepted = Math.min(amount, Math.max(0, 1 - level[i]));
+        level[i] += accepted;
+        return accepted;
+    }
 
     public void set(int x, int y, int z, float value) {
         if (!Float.isFinite(value) || value < 0 || value > 1 || (!interior.isInterior(x, y, z) && value != 0))
@@ -119,6 +128,10 @@ public final class FloodGrid {
     }
 
     public boolean step(HullInteriorMap.SolidQuery solid, InflowSource sea, double dt, double k) {
+        return step(solid, sea, dt, k, true);
+    }
+
+    public boolean step(HullInteriorMap.SolidQuery solid, InflowSource sea, double dt, double k, boolean openTop) {
         Objects.requireNonNull(solid, "solid");
         Objects.requireNonNull(sea, "sea");
         if (!Double.isFinite(dt) || !Double.isFinite(k) || dt < 0 || k < 0)
@@ -131,6 +144,7 @@ public final class FloodGrid {
                     if (!interior.isInterior(x, y, z) || solid.isSolid(x, y, z)) continue;
                     int i = index(x, y, z);
                     for (int[] d : FACES) {
+                        if (!openTop && d[1] > 0) continue; // Overtopping arrives as bounded spray parcels instead.
                         int nx = x + d[0], ny = y + d[1], nz = z + d[2];
                         if (interior.isInterior(nx, ny, nz) || solid.isSolid(nx, ny, nz)) continue;
                         double head = sea.headAt(nx, ny, nz);
