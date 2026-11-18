@@ -30,8 +30,8 @@ import org.joml.Vector3f;
 public final class WaveImpactRenderer {
     private static final ResourceLocation[] MASKS = {
             id("textures/environment/wave_spray_sheets_v1.png"), id("textures/environment/wave_spray_mist_v1.png")};
-    private static final ResourceLocation[] TEXTURES = {id("dynamic/wave_sheets"), id("dynamic/wave_mist")};
-    private static final RenderType[] TYPES = {SprayType.create(TEXTURES[0]), SprayType.create(TEXTURES[1])};
+    private static final ResourceLocation[] TEXTURES = {id("dynamic/wave_sheets"), id("dynamic/wave_mist_cards"), id("dynamic/wave_wet_cards")};
+    private static final RenderType[] TYPES = {SprayType.create(TEXTURES[0]), SprayType.create(TEXTURES[1]), SprayType.create(TEXTURES[2])};
     private static final MultiBufferSource.BufferSource BUFFERS = buffers();
     private static final Map<ClientSubLevel, State> STATES = new WeakHashMap<>();
     private static ClientLevel lastLevel;
@@ -41,10 +41,10 @@ public final class WaveImpactRenderer {
         final List<Burst> bursts = new ArrayList<>();
         final List<Drop> drops = new ArrayList<>();
     }
-    private record Burst(HullCrestMask.Rim rim, double head, long start, double duration, double floor) {}
+    private record Burst(HullCrestMask.Rim rim, double head, long start, double duration, double floor, int style) {}
     private static final class Drop {
         double x, y, z, px, py, pz, vx, vy, vz;
-        int age, life = 60; boolean grounded; float size;
+        int age, life = 60, style; boolean grounded; float size, angle;
     }
     private WaveImpactRenderer() {}
     public static void clear() { STATES.clear(); lastLevel = null; }
@@ -67,13 +67,25 @@ public final class WaveImpactRenderer {
             for (int i = 0; i < MASKS.length; i++) {
                 try (var stream = mc.getResourceManager().open(MASKS[i])) {
                     NativeImage image = NativeImage.read(stream);
-                    for (int y = 0; y < image.getHeight(); y++) for (int x = 0; x < image.getWidth(); x++) {
-                        int density = (int) (255 * Math.pow((image.getPixelRGBA(x, y) & 255) / 255.0, 0.65));
-                        image.setPixelRGBA(x, y, (density << 24) | 0xffffff); // Density is coverage, never an opaque black backdrop.
+                    // Bake small varied crops with organic transparent perimeters.
+                    // The complete material tile is never stamped onto a droplet/deck patch.
+                    NativeImage cards = new NativeImage(WaveSprayMath.ATLAS, WaveSprayMath.ATLAS, false);
+                    for (int variant = 0; variant < 16; variant++) {
+                        double span = WaveSprayMath.cropSpan(variant);
+                        for (int y = 0; y < WaveSprayMath.TILE; y++) for (int x = 0; x < WaveSprayMath.TILE; x++) {
+                            double u = x / (double) (WaveSprayMath.TILE - 1), v = y / (double) (WaveSprayMath.TILE - 1);
+                            double density = sample(image, WaveSprayMath.cropStart(variant, 0) + u * span,
+                                    WaveSprayMath.cropStart(variant, 1) + v * span);
+                            int alpha = WaveSprayMath.alpha(density, WaveSprayMath.feather(u, v, variant));
+                            cards.setPixelRGBA((variant & 3) * WaveSprayMath.TILE + x, (variant >>> 2) * WaveSprayMath.TILE + y, (alpha << 24) | 0xffffff);
+                        }
                     }
-                    DynamicTexture texture = new DynamicTexture(image);
-                    mc.getTextureManager().register(TEXTURES[i], texture);
-                    texture.setFilter(true, false);
+                    register(mc, TEXTURES[i == 0 ? 2 : 1], cards);
+                    if (i == 0) {
+                        for (int y = 0; y < image.getHeight(); y++) for (int x = 0; x < image.getWidth(); x++)
+                            image.setPixelRGBA(x, y, (WaveSprayMath.alpha((image.getPixelRGBA(x, y) & 255) / 255.0, 1) << 24) | 0xffffff);
+                        register(mc, TEXTURES[0], image);
+                    } else image.close();
                 }
             }
             prepared = true;
@@ -82,6 +94,18 @@ public final class WaveImpactRenderer {
             for (var id : TEXTURES) mc.getTextureManager().release(id);
             return false;
         }
+    }
+    private static void register(Minecraft mc, ResourceLocation id, NativeImage image) {
+        DynamicTexture texture = new DynamicTexture(image);
+        mc.getTextureManager().register(id, texture);
+        texture.setFilter(true, false);
+    }
+    private static double sample(NativeImage image, double u, double v) {
+        double x = u * (image.getWidth() - 1), y = v * (image.getHeight() - 1);
+        int x0 = (int) x, y0 = (int) y, x1 = Math.min(x0 + 1, image.getWidth() - 1), y1 = Math.min(y0 + 1, image.getHeight() - 1);
+        double a = x - x0, b = y - y0;
+        return (((image.getPixelRGBA(x0, y0) & 255) * (1 - a) + (image.getPixelRGBA(x1, y0) & 255) * a) * (1 - b)
+                + ((image.getPixelRGBA(x0, y1) & 255) * (1 - a) + (image.getPixelRGBA(x1, y1) & 255) * a) * b) / 255.0;
     }
     public static void render(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES) return;
@@ -144,7 +168,7 @@ public final class WaveImpactRenderer {
                     state.next[i] = tick + 8; impacts++;
                     var hit = WaveImpactMath.landing(map, solid, rim, head);
                     double duration = hit == null ? 1.2 : hit.time(), floor = hit == null ? rim.y() - 3 : hit.y();
-                    state.bursts.add(new Burst(rim, head, tick, duration, floor));
+                    state.bursts.add(new Burst(rim, head, tick, duration, floor, ((int) tick ^ i * 23) & 15));
                     Random random = new Random(ship.getUniqueId().hashCode() ^ tick ^ (i * 7919L));
                     for (int j = 0; j < 8 && budget > 0 && state.drops.size() < 128; j++, budget--) {
                         Drop d = new Drop();
@@ -156,6 +180,7 @@ public final class WaveImpactRenderer {
                         d.vz = -rim.dz() * WaveImpactMath.speed(head) / 20 + (random.nextDouble() - 0.5) * 0.05;
                         d.vy = WaveImpactMath.lift(head) / 20 + random.nextDouble() * 0.06;
                         d.size = 0.035f + random.nextFloat() * 0.045f;
+                        d.style = random.nextInt(16); d.angle = random.nextFloat() * (float) (Math.PI * 2);
                         state.drops.add(d);
                     }
                 }
@@ -178,38 +203,50 @@ public final class WaveImpactRenderer {
                 Quaternionf localCamera = new Quaternionf((float) q.x(), (float) q.y(), (float) q.z(), (float) q.w()).conjugate().mul(event.getCamera().rotation());
                 Vector3f right = new Vector3f(1, 0, 0).rotate(localCamera), up = new Vector3f(0, 1, 0).rotate(localCamera);
                 Vector3f floorRight = new Vector3f(1, 0, 0), floorUp = new Vector3f(0, 0, 1);
-                var sheets = BUFFERS.getBuffer(TYPES[0]); var mist = BUFFERS.getBuffer(TYPES[1]);
+                var sheets = BUFFERS.getBuffer(TYPES[0]); var mist = BUFFERS.getBuffer(TYPES[1]); var wet = BUFFERS.getBuffer(TYPES[2]);
                 for (Burst burst : state.bursts) {
                     double age = (tick + partial - burst.start) / 20.0;
                     float alpha = WaveImpactMath.fade(age, burst.duration) * (float) Math.min(1, burst.head / 0.3);
                     if (alpha <= 0) continue;
                     var rim = burst.rim;
                     double lo = Math.max(0, age - 0.22), hi = Math.min(age, burst.duration);
-                    for (int strip = 0; strip < 8 && hi > lo; strip++) for (int c = 0; c < 4; c++) {
-                        double t = lo + (hi - lo) * (strip + (c >= 2 ? 1 : 0)) / 8;
-                        double side = (c == 0 || c == 3 ? -1 : 1) * (0.5 + t * 0.35);
+                    for (int strip = 0; strip < 8 && hi > lo; strip++) for (int band = 0; band < 6; band++) for (int c = 0; c < 4; c++) {
+                        double along = (strip + (c >= 2 ? 1 : 0)) / 8.0;
+                        double t = lo + (hi - lo) * along;
+                        double across = -1 + (band + (c == 1 || c == 2 ? 1 : 0)) / 3.0;
+                        double width = (0.5 + t * 0.35) * (0.92 + 0.08 * Math.sin(t * 8 + burst.style));
+                        double side = across * width;
                         double x = rim.x() - rim.dx() * (0.06 + WaveImpactMath.speed(burst.head) * t) + rim.dz() * side;
                         double z = rim.z() - rim.dz() * (0.06 + WaveImpactMath.speed(burst.head) * t) - rim.dx() * side;
                         double y = Math.max(burst.floor + 0.006, WaveImpactMath.height(rim.y() + 0.03, WaveImpactMath.lift(burst.head), t));
-                        add(sheets, frame, n, map, x, y, z, c == 0 || c == 3 ? 0 : 1, (float) (t * 2 - age), r, g, b, alpha * 0.85f, light);
+                        float u = (float) (side / WaveSprayMath.METRES_PER_TILE + burst.style * 0.137);
+                        float v = (float) (WaveSprayMath.pathLength(WaveImpactMath.speed(burst.head), WaveImpactMath.lift(burst.head), WaveImpactMath.GRAVITY, t)
+                                / WaveSprayMath.METRES_PER_TILE - age * 0.2 + burst.style * 0.193);
+                        add(sheets, frame, n, map, x, y, z, u, v, r, g, b, alpha * 0.85f * (float) WaveSprayMath.ribbonFeather(across, along), light);
                     }
-                    double t = Math.min(age, burst.duration);
-                    double x = rim.x() - rim.dx() * WaveImpactMath.speed(burst.head) * t;
-                    double z = rim.z() - rim.dz() * WaveImpactMath.speed(burst.head) * t;
-                    double y = Math.max(burst.floor + 0.12, WaveImpactMath.height(rim.y() + 0.2, WaveImpactMath.lift(burst.head), t));
-                    billboard(mist, frame, n, map, right, up, x, y, z, 0.65 + t * 0.3, 0.4, r, g, b, alpha * 0.65f, light);
+                    for (int piece = 0; piece < 3; piece++) {
+                        double t = Math.max(0, Math.min(age, burst.duration) - piece * 0.035);
+                        double side = (piece - 1) * 0.22;
+                        double x = rim.x() - rim.dx() * WaveImpactMath.speed(burst.head) * t + rim.dz() * side;
+                        double z = rim.z() - rim.dz() * WaveImpactMath.speed(burst.head) * t - rim.dx() * side;
+                        double y = Math.max(burst.floor + 0.12, WaveImpactMath.height(rim.y() + 0.2, WaveImpactMath.lift(burst.head), t));
+                        double radius = 0.32 + t * 0.08;
+                        billboard(mist, frame, n, map, right, up, x, y, z, radius, radius,
+                                (burst.style + piece * 5) & 15, burst.style * 0.71 + piece, r, g, b, alpha * 0.38f, light);
+                    }
                 }
                 for (Drop d : state.drops) {
                     double x = d.px + (d.x - d.px) * partial, y = d.py + (d.y - d.py) * partial, z = d.pz + (d.z - d.pz) * partial;
                     float alpha = Math.min(1, (d.life - d.age - partial) / 15f);
-                    billboard(mist, frame, n, map, d.grounded ? floorRight : right,
+                    double radius = d.size * (d.grounded ? 1.8 : 1);
+                    billboard(d.grounded || d.style % 3 != 0 ? wet : mist, frame, n, map, d.grounded ? floorRight : right,
                             d.grounded ? floorUp : up, x, y, z,
-                            d.size * (d.grounded ? 2.5 : 1), d.size, r, g, b, alpha * 0.85f, light);
+                            radius, radius, d.style, d.angle, r, g, b, alpha * 0.85f, light);
                 }
                 drawn = true;
             } finally { stack.popPose(); }
         }
-        if (drawn) { BUFFERS.endBatch(TYPES[0]); BUFFERS.endBatch(TYPES[1]); }
+        if (drawn) for (var type : TYPES) BUFFERS.endBatch(type);
     }
 
     private static void tickDrops(ClientLevel level, State state, Long2ObjectOpenHashMap<LevelChunk> chunks) {
@@ -244,12 +281,14 @@ public final class WaveImpactRenderer {
     }
     private static void billboard(VertexConsumer out, PoseStack.Pose frame, Vector3f n, HullInteriorMap map,
             Vector3f right, Vector3f up, double x, double y, double z, double width, double height,
-            float r, float g, float b, float alpha, int light) {
+            int variant, double angle, float r, float g, float b, float alpha, int light) {
+        double cos = Math.cos(angle), sin = Math.sin(angle);
         for (int c = 0; c < 4; c++) {
             double u = c == 0 || c == 3 ? -1 : 1, v = c < 2 ? -1 : 1;
-            add(out, frame, n, map, x + right.x * u * width + up.x * v * height,
-                    y + right.y * u * width + up.y * v * height, z + right.z * u * width + up.z * v * height,
-                    (float) ((u + 1) * 0.5), (float) ((v + 1) * 0.5), r, g, b, alpha, light);
+            double a = u * width * cos - v * height * sin, b0 = u * width * sin + v * height * cos;
+            add(out, frame, n, map, x + right.x * a + up.x * b0,
+                    y + right.y * a + up.y * b0, z + right.z * a + up.z * b0,
+                    WaveSprayMath.atlasU(variant, (u + 1) * 0.5), WaveSprayMath.atlasV(variant, (v + 1) * 0.5), r, g, b, alpha, light);
         }
     }
     private static void add(VertexConsumer out, PoseStack.Pose frame, Vector3f n, HullInteriorMap map,
