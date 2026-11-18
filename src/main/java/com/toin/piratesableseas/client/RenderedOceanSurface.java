@@ -7,6 +7,16 @@ final class RenderedOceanSurface {
         float[] heights; boolean[] water;
         int minX, minZ, step, steps, count;
     }
+    double rimHeadAt(double[] pose, com.toin.piratesableseas.hull.HullCrestMask.Rim rim, double[] world) {
+        double head = 0;
+        for (int sample = -1; sample <= 1; sample++) {
+            double side = sample * 0.49;
+            double surface = localHeightAt(pose, rim.x() + rim.dx() * 0.04 + rim.dz() * side, rim.y(),
+                    rim.z() + rim.dz() * 0.04 - rim.dx() * side, world);
+            if (Double.isFinite(surface)) head = Math.max(head, surface - rim.y());
+        }
+        return head;
+    }
     void clear() { for (Grid grid : grids) grid.steps = 0; }
     double localHeightAt(double[] pose, double x, double seedY, double z, double[] world) {
         double vertical = pose[8] * (1 - 2 * (pose[3] * pose[3] + pose[5] * pose[5]));

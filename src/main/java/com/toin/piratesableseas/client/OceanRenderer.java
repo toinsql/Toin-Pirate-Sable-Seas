@@ -118,6 +118,9 @@ public class OceanRenderer {
     static double displayedSurfaceLocalHeight(ClientLevel level, double[] pose, double x, double y, double z, double[] world) {
         return displayedSurfaceLevel == level ? DISPLAYED_SURFACE.localHeightAt(pose, x, y, z, world) : Double.NaN;
     }
+    static double displayedRimHead(ClientLevel level, double[] pose, com.toin.piratesableseas.hull.HullCrestMask.Rim rim, double[] world) {
+        return displayedSurfaceLevel == level ? DISPLAYED_SURFACE.rimHeadAt(pose, rim, world) : 0;
+    }
 
     // Pre-allocated flat buffers for Ring 2
     private static final float[] vertY2 = new float[TOTAL_VERT_2];
@@ -1019,6 +1022,7 @@ public class OceanRenderer {
         }
 
         renderHulls = HullInteriorQuery.renderHulls(level, partialTick);
+        HULL_MASK.viewpoint(camX, camY, camZ);
         if (shaderPack && texturedFoam) {
             FOAM_NORMALS0.update(vertY0, count0, minX0, minZ0, STEP_0);
             if (r2 > radius0) FOAM_NORMALS1.update(vertY1, count1, minX1, minZ1, STEP_1);

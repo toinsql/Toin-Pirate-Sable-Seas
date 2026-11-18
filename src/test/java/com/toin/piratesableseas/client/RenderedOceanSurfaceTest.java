@@ -4,6 +4,18 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class RenderedOceanSurfaceTest {
+    @Test void aCrestTouchingTheEndOfTheRimIsNotMissedByItsDryCentre() {
+        RenderedOceanSurface surface = new RenderedOceanSurface();
+        surface.set(0, new float[]{2, 4, 2, 4}, new boolean[]{true, true, true, true}, 0, 0, 1, 1, 2);
+        double[] pose = {0, 0, 0, 0, 0, 0, 1, 1, 1, 1}, world = new double[3];
+        for (int dx : new int[]{-1, 1}) {
+            var rim = new com.toin.piratesableseas.hull.HullCrestMask.Rim(0.5, 3.1, 0.5, dx, 0);
+            assertEquals(3, surface.localHeightAt(pose, rim.x() + dx * 0.04, rim.y(), rim.z(), world), 0.001);
+            assertEquals(0.88, surface.rimHeadAt(pose, rim, world), 0.001);
+        }
+        surface.clear();
+        assertEquals(0, surface.rimHeadAt(pose, new com.toin.piratesableseas.hull.HullCrestMask.Rim(0.5, 3.1, 0.5, 1, 0), world));
+    }
     @Test void samplesActualTrianglesRatherThanBilinearOrAnalyticWave() {
         RenderedOceanSurface surface = new RenderedOceanSurface();
         surface.set(0, new float[]{2, 2, 2, 6}, new boolean[]{true, true, true, true}, 0, 0, 1, 1, 2);

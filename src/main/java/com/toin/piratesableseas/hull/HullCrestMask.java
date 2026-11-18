@@ -10,6 +10,7 @@ public final class HullCrestMask {
     private final int minX, minZ, sx, sz;
     private final double[] top;
     private final List<HullInteriorMap.Box> boxes;
+    private final List<HullInteriorMap.Box> viewBoxes;
     private final List<Rim> rims;
 
     public HullCrestMask(HullInteriorMap map) {
@@ -28,6 +29,7 @@ public final class HullCrestMask {
                     top[(z - minZ) * sx + x - minX] = Math.max(top[(z - minZ) * sx + x - minX], b.maxY());
         }
         List<HullInteriorMap.Box> built = new ArrayList<>();
+        List<HullInteriorMap.Box> projected = new ArrayList<>();
         List<Rim> edges = new ArrayList<>();
         int[][] faces = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
         for (int z = 0; z < sz; z++) for (int x = 0; x < sx; x++) {
@@ -35,6 +37,13 @@ public final class HullCrestMask {
             if (!Double.isFinite(y)) continue;
             for (int[] d : faces) if (!Double.isFinite(topAt(minX + x + d[0], minZ + z + d[1])))
                 edges.add(new Rim(minX + x + 0.5 + d[0] * 0.5, y, minZ + z + 0.5 + d[1] * 0.5, d[0], d[1]));
+            // Project wall/deck tops too: their visible solid surfaces can safely replace
+            // foreground crests, without an upward cut floating outside the silhouette.
+            if (x == 0 || top[z * sx + x - 1] != y) {
+                int end = x + 1;
+                while (end < sx && top[z * sx + end] == y) end++;
+                projected.add(new HullInteriorMap.Box(minX + x, y, minZ + z, minX + end, map.maxY() + 2048.0, minZ + z + 1));
+            }
             // Only project the protected compartment. Border solids/supports
             // keep their original finite M7 mask; they must not punch exterior holes.
             if (compartment[z * sx + x] && (x == 0 || !compartment[z * sx + x - 1] || top[z * sx + x - 1] != y)) {
@@ -43,7 +52,7 @@ public final class HullCrestMask {
                 built.add(new HullInteriorMap.Box(minX + x, y, minZ + z, minX + end, map.maxY() + 2048.0, minZ + z + 1));
             }
         }
-        boxes = List.copyOf(built); rims = List.copyOf(edges);
+        boxes = List.copyOf(built); viewBoxes = List.copyOf(projected); rims = List.copyOf(edges);
     }
     public double topAt(int x, int z) {
         int a = x - minX, b = z - minZ;
@@ -54,5 +63,6 @@ public final class HullCrestMask {
         return Double.isFinite(rim) && y >= rim && y < rim + 4;
     }
     public List<HullInteriorMap.Box> boxes() { return boxes; }
+    public List<HullInteriorMap.Box> viewBoxes() { return viewBoxes; }
     public List<Rim> rims() { return rims; }
 }

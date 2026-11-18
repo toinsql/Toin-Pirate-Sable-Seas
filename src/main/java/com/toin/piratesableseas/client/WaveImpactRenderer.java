@@ -166,11 +166,9 @@ public final class WaveImpactRenderer {
                     transform(pose, rim.x() + rim.dx(), rim.y(), rim.z() + rim.dz(), normal);
                     var config = GerstnerOcean.getConfig();
                     if (!WaveImpactMath.facesWave(normal[0] - world[0], normal[2] - world[2], config.windDirX(), config.windDirZ())) continue;
-                    double surface = OceanRenderer.displayedSurfaceLocalHeight(level, pose,
-                            rim.x() + rim.dx() * 0.04, rim.y(), rim.z() + rim.dz() * 0.04, world);
-                    double head = surface - rim.y();
+                    double head = OceanRenderer.displayedRimHead(level, pose, rim, world);
                     if (!Double.isFinite(head) || head <= 0.01) continue;
-                    state.next[i] = tick + 8; impacts++;
+                    state.next[i] = tick + WaveImpactMath.COOLDOWN_TICKS; impacts++;
                     var hit = WaveImpactMath.landing(map, solid, rim, head);
                     double duration = hit == null ? 1.2 : hit.time(), floor = hit == null ? rim.y() - 3 : hit.y();
                     state.bursts.add(new Burst(rim, head, tick, duration, floor, ((int) tick ^ i * 23) & 15));

@@ -6,6 +6,7 @@ import com.toin.piratesableseas.hull.HullInteriorMap;
 /** Ballistic spray in blocks/seconds; no Minecraft or Sable dependencies. */
 public final class WaveImpactMath {
     public static final double GRAVITY = 9.8;
+    public static final int COOLDOWN_TICKS = 6;
     public record Landing(int x, int y, int z, double time, boolean interior) {}
     private WaveImpactMath() {}
     /** Gerstner uses k*(D dot P) + omega*t, so crests travel along -D.

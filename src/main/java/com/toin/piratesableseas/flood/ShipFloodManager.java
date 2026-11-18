@@ -154,9 +154,16 @@ public final class ShipFloodManager {
                     transform(pose, rim.x() + rim.dx(), rim.y(), rim.z() + rim.dz(), normal);
                     var config = com.toin.piratesableseas.ocean.GerstnerOcean.getConfig();
                     if (!WaveImpactMath.facesWave(normal[0] - world[0], normal[2] - world[2], config.windDirX(), config.windDirZ())) continue;
-                    double head = SableSubLevelHandler.floodWaterSurface(level, world[0], world[1], world[2], gameTime) - world[1];
+                    double head = 0;
+                    for (int sample = -1; sample <= 1; sample++) {
+                        double side = sample * 0.49;
+                        transform(pose, rim.x() + rim.dx() * 0.04 + rim.dz() * side, rim.y(),
+                                rim.z() + rim.dz() * 0.04 - rim.dx() * side, world);
+                        double surface = SableSubLevelHandler.floodWaterSurface(level, world[0], world[1], world[2], gameTime);
+                        if (Double.isFinite(surface)) head = Math.max(head, surface - world[1]);
+                    }
                     if (head <= 0.01) continue;
-                    ship.nextImpact[i] = gameTime + 8; impacts++;
+                    ship.nextImpact[i] = gameTime + WaveImpactMath.COOLDOWN_TICKS; impacts++;
                     var landing = WaveImpactMath.landing(map, solid, rim, head);
                     if (landing != null && landing.interior() && ship.pours.size() < 256) {
                         ship.pours.add(new Pour(gameTime + Math.max(1, (long) Math.ceil(landing.time() * 20)),

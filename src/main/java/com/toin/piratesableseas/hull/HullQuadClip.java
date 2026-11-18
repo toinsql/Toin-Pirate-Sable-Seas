@@ -9,6 +9,7 @@ public final class HullQuadClip {
     private final Polygons second = new Polygons();
     private final double[] work = new double[MAX_COORDS];
     private final double[] inside = new double[MAX_COORDS];
+    private final double[][] planes = new double[6][4];
     private Polygons result = first;
     private boolean changed;
     private boolean overflow;
@@ -62,8 +63,39 @@ public final class HullQuadClip {
     public float u(int polygon, int vertex) { return (float) result.uv[polygon][vertex * 2]; }
     public float v(int polygon, int vertex) { return (float) result.uv[polygon][vertex * 2 + 1]; }
 
+    public void subtractViewColumn(double[][] corners, HullInteriorMap.Box box, double cameraX, double cameraY, double cameraZ) {
+        double height = cameraY - box.minY();
+        if (!Double.isFinite(height) || height <= 0.01) { subtract(corners, box); return; }
+        // A perspective pyramid from the rim to the eye, not an upward world-space chimney.
+        // Evaluate planes relative to the eye to retain precision in distant plot coordinates.
+        plane(0, height, box.minX() - cameraX, 0, 0);
+        plane(1, -height, cameraX - box.maxX(), 0, 0);
+        plane(2, 0, 1, 0, height);
+        plane(3, 0, -1, 0, 0);
+        plane(4, 0, box.minZ() - cameraZ, height, 0);
+        plane(5, 0, cameraZ - box.maxZ(), -height, 0);
+        subtractPlanes(corners, cameraX, cameraY, cameraZ);
+    }
+
     /** Corner order is 00, 01, 11, 10. Local XYZ is affine on each of the original triangles. */
     public void subtract(double[][] corners, HullInteriorMap.Box box) {
+        plane(0, 1, 0, 0, 0); plane(1, -1, 0, 0, box.maxX() - box.minX());
+        plane(2, 0, 1, 0, 0); plane(3, 0, -1, 0, box.maxY() - box.minY());
+        plane(4, 0, 0, 1, 0); plane(5, 0, 0, -1, box.maxZ() - box.minZ());
+        subtractPlanes(corners, box.minX(), box.minY(), box.minZ());
+    }
+
+    private void plane(int i, double x, double y, double z, double offset) {
+        double length = Math.sqrt(x * x + y * y + z * z);
+        planes[i][0] = x / length; planes[i][1] = y / length;
+        planes[i][2] = z / length; planes[i][3] = offset / length;
+    }
+
+    private double distance(double[] point, double[] plane, double x, double y, double z) {
+        return plane[0] * (point[0] - x) + plane[1] * (point[1] - y) + plane[2] * (point[2] - z) + plane[3];
+    }
+
+    private void subtractPlanes(double[][] corners, double x, double y, double z) {
         if (overflow || result.count == 0) return;
         Polygons next = result == first ? second : first;
         next.count = 0;
@@ -73,22 +105,12 @@ public final class HullQuadClip {
             int checkpoint = next.count;
             System.arraycopy(result.uv[polygon], 0, work, 0, length);
             for (int plane = 0; plane < 6 && length >= 6; plane++) {
-                int axis = plane / 2;
-                double origin = corners[0][axis];
-                double du = side == 0 ? corners[2][axis] - corners[1][axis] : corners[3][axis] - origin;
-                double dv = side == 0 ? corners[1][axis] - origin : corners[2][axis] - corners[3][axis];
-                double offset = switch (plane) {
-                    case 0 -> origin - box.minX();
-                    case 1 -> box.maxX() - origin;
-                    case 2 -> origin - box.minY();
-                    case 3 -> box.maxY() - origin;
-                    case 4 -> origin - box.minZ();
-                    default -> box.maxZ() - origin;
-                };
-                if ((plane & 1) != 0) {
-                    du = -du;
-                    dv = -dv;
-                }
+                double[] coefficients = planes[plane];
+                double offset = distance(corners[0], coefficients, x, y, z);
+                double first = distance(corners[side == 0 ? 1 : 3], coefficients, x, y, z);
+                double opposite = distance(corners[2], coefficients, x, y, z);
+                double du = side == 0 ? opposite - first : first - offset;
+                double dv = side == 0 ? first - offset : opposite - first;
                 if (Math.abs(offset) < EPSILON && Math.abs(du) < EPSILON && Math.abs(dv) < EPSILON) continue;
                 if (length + 2 > MAX_COORDS || next.count == MAX_POLYGONS) {
                     overflow = true;

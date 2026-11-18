@@ -157,6 +157,7 @@ public final class HullInteriorQuery {
         private static final RenderHulls EMPTY = new RenderHulls(new Candidate[0]);
         private final Candidate[] candidates;
         private final double[][] local = new double[4][3];
+        private final double[] eye = new double[3];
 
         private RenderHulls(Candidate[] candidates) { this.candidates = candidates; }
 
@@ -198,12 +199,28 @@ public final class HullInteriorQuery {
         /** Cheap world rejection, then exact clipping against cached plot-space boxes. */
         public void clip(HullQuadClip clip, double[][] corners,
                 double minX, double maxX, double minY, double maxY, double minZ, double maxZ) {
+            clip(clip, corners, minX, maxX, minY, maxY, minZ, maxZ, Double.NaN, Double.NaN, Double.NaN);
+        }
+
+        public void clip(HullQuadClip clip, double[][] corners,
+                double minX, double maxX, double minY, double maxY, double minZ, double maxZ,
+                double cameraX, double cameraY, double cameraZ) {
+            boolean view = Double.isFinite(cameraY);
             for (Candidate c : candidates) {
                 List<HullInteriorMap.Box> boxes = c.map.renderBoxes();
                 if (boxes.isEmpty()) continue;
                 double dx = Math.max(0, Math.max(minX - c.cx, c.cx - maxX));
                 double dz = Math.max(0, Math.max(minZ - c.cz, c.cz - maxZ));
-                if (dx * dx + dz * dz > c.radiusSquared) continue; // Crests can be above the original hull sphere.
+                if (dx * dx + dz * dz > c.radiusSquared) {
+                    if (!view) continue;
+                    double radius = Math.sqrt(c.radiusSquared);
+                    if (maxX < Math.min(c.cx - radius, cameraX) || minX > Math.max(c.cx + radius, cameraX)
+                            || maxZ < Math.min(c.cz - radius, cameraZ) || minZ > Math.max(c.cz + radius, cameraZ)) continue;
+                }
+                if (view) {
+                    HullTransformMath.worldToLocal(cameraX, cameraY, cameraZ, c.ox, c.oy, c.oz, c.qx, c.qy, c.qz, c.qw, eye);
+                    eye[0] /= c.sx; eye[1] /= c.sy; eye[2] /= c.sz;
+                }
                 double lx0 = Double.POSITIVE_INFINITY, ly0 = lx0, lz0 = lx0;
                 double lx1 = Double.NEGATIVE_INFINITY, ly1 = lx1, lz1 = lx1;
                 for (int i = 0; i < 4; i++) {
@@ -221,9 +238,20 @@ public final class HullInteriorQuery {
                     lz1 = Math.max(lz1, point[2]);
                 }
                 for (int pass = 0; pass < 2; pass++) {
-                    List<HullInteriorMap.Box> mask = pass == 0 ? boxes : c.map.crestMask().boxes();
+                    List<HullInteriorMap.Box> mask = pass == 0 ? boxes
+                            : view ? c.map.crestMask().viewBoxes() : c.map.crestMask().boxes();
                     for (int i = 0; i < mask.size(); i++) {
                         HullInteriorMap.Box box = mask.get(i);
+                        if (pass == 1 && view) {
+                            // A crest above the eye cannot lie between it and a lower visible rim.
+                            if (eye[1] <= box.minY() + 0.01) continue;
+                            if (ly1 < box.minY() || ly0 >= eye[1]
+                                    || lx1 < Math.min(box.minX(), eye[0]) || lx0 >= Math.max(box.maxX(), eye[0])
+                                    || lz1 < Math.min(box.minZ(), eye[2]) || lz0 >= Math.max(box.maxZ(), eye[2])) continue;
+                            clip.subtractViewColumn(local, box, eye[0], eye[1], eye[2]);
+                            if (clip.isEmpty()) return;
+                            continue;
+                        }
                         if (lx1 < box.minX() || lx0 >= box.maxX() || ly1 < box.minY() || ly0 >= box.maxY()
                                 || lz1 < box.minZ() || lz0 >= box.maxZ()) continue;
                         clip.subtract(local, box);

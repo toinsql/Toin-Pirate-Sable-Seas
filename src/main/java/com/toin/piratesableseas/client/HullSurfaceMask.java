@@ -11,6 +11,9 @@ public final class HullSurfaceMask {
     private HullQuadClip activeClip = clip;
     private final double[][] raised = new double[4][3];
     private HullInteriorQuery.RenderHulls hulls;
+    private double cameraX = Double.NaN, cameraY = Double.NaN, cameraZ = Double.NaN;
+
+    public void viewpoint(double x, double y, double z) { cameraX = x; cameraY = y; cameraZ = z; }
 
     public void sample(HullInteriorQuery.RenderHulls hulls, double x0, double x1, double z0, double z1,
             float y00, float y01, float y11, float y10) {
@@ -24,7 +27,7 @@ public final class HullSurfaceMask {
         set(3, x1, y10, z0);
         double minY = Math.min(Math.min(y00, y01), Math.min(y11, y10));
         double maxY = Math.max(Math.max(y00, y01), Math.max(y11, y10));
-        hulls.clip(clip, corners, x0, x1, minY, maxY, z0, z1);
+        hulls.clip(clip, corners, x0, x1, minY, maxY, z0, z1, cameraX, cameraY, cameraZ);
     }
 
     public HullQuadClip clip() { return activeClip; }
@@ -47,7 +50,7 @@ public final class HullSurfaceMask {
             minY = Math.min(minY, raised[i][1]);
             maxY = Math.max(maxY, raised[i][1]);
         }
-        hulls.clip(overlayClip, raised, corners[0][0], corners[2][0], minY, maxY, corners[0][2], corners[2][2]);
+        hulls.clip(overlayClip, raised, corners[0][0], corners[2][0], minY, maxY, corners[0][2], corners[2][2], cameraX, cameraY, cameraZ);
     }
 
     public boolean isEmpty() { return activeClip.isEmpty(); }
