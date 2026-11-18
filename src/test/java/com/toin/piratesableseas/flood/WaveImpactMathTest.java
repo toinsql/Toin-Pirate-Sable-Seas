@@ -1,10 +1,39 @@
 package com.toin.piratesableseas.flood;
 
 import com.toin.piratesableseas.hull.*;
+import com.toin.piratesableseas.ocean.GerstnerOcean;
+import com.toin.piratesableseas.ocean.WaveOctave;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class WaveImpactMathTest {
+    @Test void sourceFacingRimsMatchActualGerstnerCrestMotionInEveryQuadrant() {
+        var previous = GerstnerOcean.getActiveOctaves();
+        try {
+            for (double angle : new double[]{0, 45, 90, 160, 225, 310}) {
+                double dx = Math.cos(Math.toRadians(angle)), dz = Math.sin(Math.toRadians(angle));
+                var octave = new WaveOctave(1, 20, dx, dz, 0);
+                GerstnerOcean.setActiveOctaves(new WaveOctave[]{octave});
+                double dt = 0.2, distance = octave.speed * GerstnerOcean.getConfig().speedScale() * dt;
+                double crest = GerstnerOcean.sampleRest(0, 0, 0).displacedY();
+                assertEquals(crest, GerstnerOcean.sampleRest(-dx * distance, -dz * distance, dt).displacedY(), 1e-8);
+                assertTrue(WaveImpactMath.facesWave(dx, dz, dx, dz), "Missing source-facing spray at " + angle);
+                assertFalse(WaveImpactMath.facesWave(-dx, -dz, dx, dz), "Receding side selected at " + angle);
+                assertFalse(WaveImpactMath.facesWave(-dz, dx, dx, dz), "Parallel side selected at " + angle);
+            }
+        } finally { GerstnerOcean.setActiveOctaves(previous); }
+    }
+    @Test void sourceFacingSelectionUsesTheRotatedNormalAndIgnoresShipScale() {
+        double[] normal = new double[3];
+        for (double angle : new double[]{0, 0.7, 2.5, 4.8}) {
+            HullTransformMath.localToWorld(-1, 0, 0, 0, 0, 0, 0, Math.sin(angle / 2), 0, Math.cos(angle / 2), normal);
+            for (double scale : new double[]{0.05, 1, 12}) {
+                assertTrue(WaveImpactMath.facesWave(normal[0] * scale, normal[2] * scale, normal[0], normal[2]));
+                assertFalse(WaveImpactMath.facesWave(normal[0] * scale, normal[2] * scale, -normal[0], -normal[2]));
+            }
+        }
+        assertFalse(WaveImpactMath.facesWave(0, 0, 1, 0));
+    }
     private HullInteriorMap.SolidQuery solid(boolean roof) {
         return (x, y, z) -> x >= 0 && x <= 6 && z >= 0 && z <= 6
                 && (y == 0 || (y >= 1 && y <= 3 && (x == 0 || x == 6 || z == 0 || z == 6)) || (roof && y == 4));

@@ -39,6 +39,7 @@ public final class ShipFloodManager {
         boolean tooLargeReported;
         com.toin.piratesableseas.hull.HullCrestMask impactMask;
         long[] nextImpact;
+        int impactCursor;
         final List<Pour> pours = new ArrayList<>();
         ShipFlood(HullInteriorMap map) { this.map = map; grid = new FloodGrid(map); }
     }
@@ -143,13 +144,16 @@ public final class ShipFloodManager {
                 }
                 int impacts = 0;
                 double[] normal = new double[3];
-                for (int i = 0; i < crest.rims().size() && impacts < 8; i++) {
+                int rimCount = crest.rims().size(), start = ship.impactCursor;
+                for (int visited = 0; visited < rimCount && impacts < 8; visited++) {
+                    int i = (start + visited) % rimCount;
+                    ship.impactCursor = (i + 1) % rimCount;
                     if (gameTime < ship.nextImpact[i]) continue;
                     var rim = crest.rims().get(i);
                     transform(pose, rim.x(), rim.y(), rim.z(), world);
                     transform(pose, rim.x() + rim.dx(), rim.y(), rim.z() + rim.dz(), normal);
                     var config = com.toin.piratesableseas.ocean.GerstnerOcean.getConfig();
-                    if ((normal[0] - world[0]) * config.windDirX() + (normal[2] - world[2]) * config.windDirZ() >= -0.1) continue;
+                    if (!WaveImpactMath.facesWave(normal[0] - world[0], normal[2] - world[2], config.windDirX(), config.windDirZ())) continue;
                     double head = SableSubLevelHandler.floodWaterSurface(level, world[0], world[1], world[2], gameTime) - world[1];
                     if (head <= 0.01) continue;
                     ship.nextImpact[i] = gameTime + 8; impacts++;

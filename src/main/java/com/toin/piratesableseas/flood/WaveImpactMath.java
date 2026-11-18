@@ -8,6 +8,12 @@ public final class WaveImpactMath {
     public static final double GRAVITY = 9.8;
     public record Landing(int x, int y, int z, double time, boolean interior) {}
     private WaveImpactMath() {}
+    /** Gerstner uses k*(D dot P) + omega*t, so crests travel along -D.
+     * The incoming face's outward normal points toward the source, along +D. */
+    public static boolean facesWave(double normalX, double normalZ, double windX, double windZ) {
+        double length = Math.hypot(normalX, normalZ) * Math.hypot(windX, windZ);
+        return length > 1e-9 && normalX * windX + normalZ * windZ > 0.1 * length;
+    }
     public static double speed(double head) { return 2 + Math.min(2, Math.max(0, head) * 0.5); }
     public static double lift(double head) { return 1.5 + Math.min(1, Math.max(0, head) * 0.3); }
     public static double height(double y, double lift, double seconds) { return y + lift * seconds - 0.5 * GRAVITY * seconds * seconds; }

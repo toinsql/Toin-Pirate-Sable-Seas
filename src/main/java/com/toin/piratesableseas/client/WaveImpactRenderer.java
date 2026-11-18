@@ -38,6 +38,7 @@ public final class WaveImpactRenderer {
     private static boolean prepared;
     private static final class State {
         HullCrestMask mask; long[] next; long tick = Long.MIN_VALUE, seen;
+        int rimCursor;
         final List<Burst> bursts = new ArrayList<>();
         final List<Drop> drops = new ArrayList<>();
     }
@@ -154,13 +155,17 @@ public final class WaveImpactRenderer {
                     return c != null && c.getBlockState(pos.set(x, y, z)).blocksMotion();
                 };
                 int impacts = 0;
-                for (int i = 0; i < mask.rims().size() && impacts < 8 && state.bursts.size() < 24; i++) {
+                int rimCount = mask.rims().size(), start = state.rimCursor;
+                // Resume after the previous site when the burst budget fills.
+                for (int visited = 0; visited < rimCount && impacts < 8 && state.bursts.size() < 24; visited++) {
+                    int i = (start + visited) % rimCount;
+                    state.rimCursor = (i + 1) % rimCount;
                     if (tick < state.next[i]) continue;
                     var rim = mask.rims().get(i);
                     transform(pose, rim.x(), rim.y(), rim.z(), world);
                     transform(pose, rim.x() + rim.dx(), rim.y(), rim.z() + rim.dz(), normal);
                     var config = GerstnerOcean.getConfig();
-                    if ((normal[0] - world[0]) * config.windDirX() + (normal[2] - world[2]) * config.windDirZ() >= -0.1) continue;
+                    if (!WaveImpactMath.facesWave(normal[0] - world[0], normal[2] - world[2], config.windDirX(), config.windDirZ())) continue;
                     double surface = OceanRenderer.displayedSurfaceLocalHeight(level, pose,
                             rim.x() + rim.dx() * 0.04, rim.y(), rim.z() + rim.dz() * 0.04, world);
                     double head = surface - rim.y();
