@@ -14,6 +14,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class ModItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(SableSeasMod.MOD_ID);
+    public static final DeferredItem<Item> REPAIR_PLANK = ITEMS.register("repair_plank", () -> new Item(new Item.Properties()));
     public static final List<Supplier<? extends ItemLike>> TAB_ITEMS = new ArrayList<>();
     public static final DeferredItem<BlockItem> CABLE_GUIDE =
             ITEMS.register("cable_guide", () -> new BlockItem(ModBlocks.CABLE_GUIDE.get(), new Item.Properties()));
@@ -31,6 +32,7 @@ public final class ModItems {
             ITEMS.register("anchor_head_large", () -> new BlockItem(ModBlocks.ANCHOR_HEAD_LARGE.get(), new Item.Properties()));
 
     static {
+        TAB_ITEMS.add(REPAIR_PLANK);
         TAB_ITEMS.add(STEEL_ROPE);
         TAB_ITEMS.add(ANCHOR);
         TAB_ITEMS.add(ANCHOR_HEAD);

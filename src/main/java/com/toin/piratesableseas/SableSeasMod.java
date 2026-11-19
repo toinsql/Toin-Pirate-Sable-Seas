@@ -79,9 +79,17 @@ public class SableSeasMod {
         NeoForge.EVENT_BUS.addListener(com.toin.piratesableseas.flood.FloodBucketEvents::onRightClickBlock);
         NeoForge.EVENT_BUS.addListener(com.toin.piratesableseas.entity.ThrowWaterEvents::onRightClickItem);
         NeoForge.EVENT_BUS.addListener(com.toin.piratesableseas.entity.ThrowWaterEvents::onRightClickBlock);
+        NeoForge.EVENT_BUS.addListener(com.toin.piratesableseas.hull.HullDamageManager::repair);
+        NeoForge.EVENT_BUS.addListener(com.toin.piratesableseas.hull.HullDamageManager::projectile);
+        NeoForge.EVENT_BUS.addListener((BlockEvent.BreakEvent event) -> com.toin.piratesableseas.hull.HullDamageManager.edited(event));
+        NeoForge.EVENT_BUS.addListener((BlockEvent.EntityPlaceEvent event) -> com.toin.piratesableseas.hull.HullDamageManager.edited(event));
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerChangedDimensionEvent event) -> {
             if (event.getEntity() instanceof ServerPlayer player)
                 com.toin.piratesableseas.flood.ShipFloodManager.syncPlayer(player);
+            if (event.getEntity() instanceof ServerPlayer player) {
+                com.toin.piratesableseas.flood.SurfaceFloodData.sync(player);
+                com.toin.piratesableseas.hull.HullDamageManager.sync(player);
+            }
         });
         NeoForge.EVENT_BUS.addListener(this::onChunkWatch);
         NeoForge.EVENT_BUS.addListener((BlockEvent.EntityPlaceEvent event) -> invalidateHull(event));
@@ -128,6 +136,12 @@ public class SableSeasMod {
 
     private void registerPayloads(final RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(MOD_ID);
+        registrar.playToClient(com.toin.piratesableseas.network.HullDamagePayload.TYPE,
+                com.toin.piratesableseas.network.HullDamagePayload.STREAM_CODEC, com.toin.piratesableseas.network.HullDamagePayload::handle);
+        registrar.playToClient(com.toin.piratesableseas.network.SurfaceFloodPayload.TYPE,
+                com.toin.piratesableseas.network.SurfaceFloodPayload.STREAM_CODEC, com.toin.piratesableseas.network.SurfaceFloodPayload::handle);
+        registrar.playToClient(com.toin.piratesableseas.network.WaterSprayPayload.TYPE,
+                com.toin.piratesableseas.network.WaterSprayPayload.STREAM_CODEC, com.toin.piratesableseas.network.WaterSprayPayload::handle);
         registrar.playToClient(com.toin.piratesableseas.network.FloodSyncPayload.TYPE,
                 com.toin.piratesableseas.network.FloodSyncPayload.STREAM_CODEC,
                 com.toin.piratesableseas.network.FloodSyncPayload::handle);
@@ -168,6 +182,8 @@ public class SableSeasMod {
 
     private void onPlayerLoggedIn(final PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            com.toin.piratesableseas.flood.SurfaceFloodData.sync(player);
+            com.toin.piratesableseas.hull.HullDamageManager.sync(player);
             com.toin.piratesableseas.flood.ShipFloodManager.syncPlayer(player);
             try {
                 PacketDistributor.sendToPlayer(player, new FoamConfigSyncPayload(FoamSettings.get()));
@@ -269,6 +285,8 @@ public class SableSeasMod {
 
         if (level instanceof ServerLevel serverLevel) {
             SableSubLevelHandler.onServerLevelTick(serverLevel);
+            com.toin.piratesableseas.hull.HullDamageManager.tick(serverLevel);
+            com.toin.piratesableseas.flood.SurfaceFloodData.tick(serverLevel);
         }
     }
 

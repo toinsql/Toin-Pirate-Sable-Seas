@@ -29,9 +29,9 @@ import org.joml.Vector3f;
 /** Two original density materials on ship-local ballistic curtains and settling droplets. */
 public final class WaveImpactRenderer {
     private static final ResourceLocation[] MASKS = {
-            id("textures/environment/wave_spray_sheets_v1.png"), id("textures/environment/wave_spray_mist_v1.png")};
-    private static final ResourceLocation[] TEXTURES = {id("dynamic/wave_sheets"), id("dynamic/wave_mist_cards"), id("dynamic/wave_wet_cards")};
-    private static final RenderType[] TYPES = {SprayType.create(TEXTURES[0]), SprayType.create(TEXTURES[1]), SprayType.create(TEXTURES[2])};
+            id("textures/environment/wave_spray_sheets_v1.png"), id("textures/environment/wave_spray_mist_v1.png"), id("textures/environment/hull_leak_spray_v1.png")};
+    private static final ResourceLocation[] TEXTURES = {id("dynamic/wave_sheets"), id("dynamic/wave_mist_cards"), id("dynamic/wave_wet_cards"), id("dynamic/hull_leak_cards")};
+    private static final RenderType[] TYPES = {SprayType.create(TEXTURES[0]), SprayType.create(TEXTURES[1]), SprayType.create(TEXTURES[2]), SprayType.create(TEXTURES[3])};
     private static final MultiBufferSource.BufferSource BUFFERS = buffers();
     private static final Map<ClientSubLevel, State> STATES = new WeakHashMap<>();
     private static ClientLevel lastLevel;
@@ -55,6 +55,7 @@ public final class WaveImpactRenderer {
         return MultiBufferSource.immediateWithBuffers(fixed, new ByteBufferBuilder(256));
     }
     private static ResourceLocation id(String path) { return ResourceLocation.fromNamespaceAndPath("sableseas", path); }
+    static RenderType sprayType(int material) { return prepareTextures() ? TYPES[material == 2 ? 3 : material == 1 ? 1 : 2] : null; }
 
     /** Called on the render thread by the resource reload listener. */
     public static void releaseTextures() {
@@ -81,7 +82,7 @@ public final class WaveImpactRenderer {
                             cards.setPixelRGBA((variant & 3) * WaveSprayMath.TILE + x, (variant >>> 2) * WaveSprayMath.TILE + y, (alpha << 24) | 0xffffff);
                         }
                     }
-                    register(mc, TEXTURES[i == 0 ? 2 : 1], cards);
+                    register(mc, TEXTURES[i == 0 ? 2 : i == 1 ? 1 : 3], cards);
                     if (i == 0) {
                         for (int y = 0; y < image.getHeight(); y++) for (int x = 0; x < image.getWidth(); x++)
                             image.setPixelRGBA(x, y, (WaveSprayMath.alpha((image.getPixelRGBA(x, y) & 255) / 255.0, 1) << 24) | 0xffffff);

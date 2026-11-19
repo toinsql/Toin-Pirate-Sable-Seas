@@ -62,13 +62,16 @@ public final class FloodBucketEvents {
         }
         if (targetShip == null) {
             HullInteriorQuery.FloodShip ship = HullInteriorQuery.findFloodShip(level, x, y, z);
-            if (ship == null) return false;
-            Vector3d local = SableSubLevelHandler.worldToLocal(ship.sublevel(), x, y, z);
-            if (local == null || !local.isFinite()) return false;
-            id = ship.shipId();
-            cell = BlockPos.containing(local.x, local.y, local.z);
+            if (ship != null) {
+                Vector3d local = SableSubLevelHandler.worldToLocal(ship.sublevel(), x, y, z);
+                if (local == null || !local.isFinite()) return false;
+                id = ship.shipId(); cell = BlockPos.containing(local.x, local.y, local.z);
+            } else cell = hit.getType() == HitResult.Type.BLOCK ? hit.getBlockPos().relative(hit.getDirection()) : player.blockPosition();
         }
-        if (!ShipFloodManager.scoop(level, id, cell.getX(), cell.getY(), cell.getZ())) {
+        boolean scooped = id != null && ShipFloodManager.scoop(level, id, cell.getX(), cell.getY(), cell.getZ());
+        if (!scooped) scooped = SurfaceFloodData.scoop(level, cell);
+        if (!scooped) {
+            if (id == null) return false;
             player.displayClientMessage(Component.literal("No water here"), true);
             return true;
         }

@@ -47,6 +47,10 @@ public class SableSeasClient {
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGH, OceanRenderer::onRenderLevelStage);
         NeoForge.EVENT_BUS.addListener(FloodRenderer::onRenderLevelStage);
         NeoForge.EVENT_BUS.addListener(WaveImpactRenderer::render);
+        NeoForge.EVENT_BUS.addListener(WaterSprayRenderer::render);
+        NeoForge.EVENT_BUS.addListener(WaterSprayRenderer::tick);
+        NeoForge.EVENT_BUS.addListener(HullDamageRenderer::render);
+        NeoForge.EVENT_BUS.addListener(SurfaceFloodRenderer::render);
         modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent event) ->
                 event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) manager -> {
                     if (com.mojang.blaze3d.systems.RenderSystem.isOnRenderThread()) WaveImpactRenderer.releaseTextures();
@@ -58,11 +62,18 @@ public class SableSeasClient {
         NeoForge.EVENT_BUS.addListener(SableSeasClient::onClientTick);
         NeoForge.EVENT_BUS.addListener(SableSeasClient::onMovementInput);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) ->
-                com.toin.piratesableseas.flood.ClientFloodCache.clear());
+                clearFloodEffects());
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.LevelEvent.Unload event) -> {
-            if (event.getLevel().isClientSide()) com.toin.piratesableseas.flood.ClientFloodCache.clear();
+            if (event.getLevel().isClientSide()) clearFloodEffects();
         });
         NeoForge.EVENT_BUS.addListener(WaveCommands::onRegisterClientCommands);
+    }
+
+    private static void clearFloodEffects() {
+        com.toin.piratesableseas.flood.ClientFloodCache.clear();
+        com.toin.piratesableseas.flood.SurfaceFloodData.CLIENT.clear();
+        com.toin.piratesableseas.network.HullDamagePayload.CLIENT.clear();
+        WaterSprayRenderer.clear();
     }
 
     private static void registerAnchorRenderer(EntityRenderersEvent.RegisterRenderers event) {

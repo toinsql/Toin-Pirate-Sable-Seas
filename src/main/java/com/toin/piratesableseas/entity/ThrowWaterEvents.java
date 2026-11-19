@@ -38,11 +38,16 @@ public final class ThrowWaterEvents {
         water.setPos(player.getX(), player.getEyeY(), player.getZ());
         water.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0f, 1.2f, 1.0f);
         if (!level.addFreshEntity(water)) return true;
+        var motion = water.getDeltaMovement();
+        var spray = new com.toin.piratesableseas.network.WaterSprayPayload("", water.getX(), water.getY(), water.getZ(), motion.x, motion.y, motion.z, false);
+        for (ServerPlayer nearby : level.players()) if (nearby.distanceToSqr(player) < 128 * 128)
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(nearby, spray);
         InteractionHand hand = event.getHand();
         if (!player.hasInfiniteMaterials()) player.setItemInHand(hand, new ItemStack(Items.BUCKET));
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SPLASH_POTION_THROW,
                 SoundSource.PLAYERS, 1.0f, 1.0f);
         player.getCooldowns().addCooldown(Items.WATER_BUCKET, 10);
+        player.swing(hand, true);
         return true;
     }
 }

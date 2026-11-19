@@ -47,6 +47,15 @@ public final class ShipFloodManager {
 
     private ShipFloodManager() {}
 
+    public static float addWater(ServerLevel level, String id, int x, int y, int z, float amount) {
+        Map<String, ShipFlood> ships = LEVELS.get(level);
+        ShipFlood ship = ships == null ? null : ships.get(id);
+        if (ship == null) return 0;
+        float added = ship.grid.add(x, y, z, amount);
+        if (added > 0) ship.changed = true;
+        return added;
+    }
+
     public static boolean hasShip(ServerLevel level, String id) {
         Map<String, ShipFlood> ships = LEVELS.get(level);
         return ships != null && ships.containsKey(id);
