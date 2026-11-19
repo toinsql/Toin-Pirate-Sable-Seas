@@ -59,9 +59,9 @@ public abstract class PlayerWaveMixin extends Entity {
         if (HullInteriorQuery.isDryInterior(world, self.getX(), self.getY() + 0.1, self.getZ())
                 || HullInteriorQuery.isFloodInterior(world, self.getX(), self.getY() + 0.1, self.getZ())) {
             float feet = HullInteriorQuery.floodLevelAt(world, self.getX(), self.getY() + 0.1, self.getZ());
-            float above = HullInteriorQuery.floodLevelAboveAt(world, self.getX(), self.getY() + 0.1, self.getZ());
-            if (!FloodEntityMath.swimming(feet, above)) self.setSwimming(false);
-            if (feet > 0 && feet < 0.4f && !self.isSpectator() && !self.isFallFlying()
+            boolean inWater = FloodEntityMath.inWater(feet);
+            if (!inWater) self.setSwimming(false);
+            if (feet > 0 && !inWater && !self.isSpectator() && !self.isFallFlying()
                     && self.getVehicle() == null && !(self instanceof Player player && player.getAbilities().flying)) {
                 Vec3 velocity = self.getDeltaMovement();
                 double factor = FloodEntityMath.wadingFactor(feet);

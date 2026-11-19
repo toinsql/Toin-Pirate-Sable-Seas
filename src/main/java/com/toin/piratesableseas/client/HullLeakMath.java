@@ -24,6 +24,26 @@ final class HullLeakMath {
     static double height(double time) { return -0.5 * GRAVITY * time * time; }
     static double verticalSpeed(double time) { return -GRAVITY * time; }
 
+    /** Finds the first dry-to-wet crossing along the descending stream, up to its first solid obstacle. */
+    static double waterContact(double limit, java.util.function.DoublePredicate submerged) {
+        if (submerged.test(0)) return 0;
+        double dry = 0;
+        for (int i = 1; i <= 24; i++) {
+            double wet = limit * i / 24;
+            if (!submerged.test(wet)) {
+                dry = wet;
+                continue;
+            }
+            for (int refinement = 0; refinement < 7; refinement++) {
+                double middle = (dry + wet) * 0.5;
+                if (submerged.test(middle)) wet = middle;
+                else dry = middle;
+            }
+            return wet;
+        }
+        return Double.POSITIVE_INFINITY;
+    }
+
     static double smooth(double value) {
         double t = Math.clamp(value, 0, 1);
         return t * t * (3 - 2 * t);

@@ -4,12 +4,11 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class FloodEntityMathTest {
-    @Test void swimmingRequiresDepthAndSupportFromAbove() {
-        assertFalse(FloodEntityMath.swimming(0.399f, 1));
-        assertFalse(FloodEntityMath.swimming(0.4f, 0));
-        assertTrue(FloodEntityMath.swimming(0.4f, 0.01f));
-        assertFalse(FloodEntityMath.swimming(0.899f, 0));
-        assertTrue(FloodEntityMath.swimming(0.9f, 0));
+    @Test void normalWaterMovementStartsAtFourTenthsInASingleCell() {
+        assertFalse(FloodEntityMath.inWater(0.399f));
+        assertTrue(FloodEntityMath.inWater(0.4f));
+        assertTrue(FloodEntityMath.inWater(0.6f));
+        assertTrue(FloodEntityMath.inWater(1));
     }
 
     @Test void eyeThresholdAndWadingFactor() {

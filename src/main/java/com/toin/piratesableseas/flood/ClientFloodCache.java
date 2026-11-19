@@ -11,7 +11,7 @@ public final class ClientFloodCache {
     private static double renderTime;
     private static final class Visual {
         float[] from, result;
-        double start;
+        double start, sampledAt = Double.NaN;
         Visual(float[] levels) { from = levels.clone(); result = levels.clone(); start = renderTime; }
     }
     private ClientFloodCache() {}
@@ -27,8 +27,10 @@ public final class ClientFloodCache {
         ClientFlood state = SHIPS.get(shipId);
         if (state == null) return null;
         Visual visual = VISUALS.computeIfAbsent(shipId, key -> new Visual(state.levels()));
+        if (visual.sampledAt == time) return visual.result;
         float alpha = (float) Math.max(0, Math.min(1, (time - visual.start) / 4.0));
         for (int i = 0; i < visual.result.length; i++) visual.result[i] = visual.from[i] + (state.levels()[i] - visual.from[i]) * alpha;
+        visual.sampledAt = time;
         return visual.result;
     }
 
@@ -54,6 +56,7 @@ public final class ClientFloodCache {
             Visual visual = VISUALS.computeIfAbsent(payload.shipId(), key -> new Visual(state.levels()));
             visual.from = renderLevels(payload.shipId(), renderTime).clone();
             visual.start = renderTime;
+            visual.sampledAt = Double.NaN;
             for (int i = 0; i < payload.indices().length; i++)
                 state.levels()[payload.indices()[i]] = (payload.values()[i] & 255) / 255.0f;
         }

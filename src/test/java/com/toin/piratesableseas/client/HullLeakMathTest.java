@@ -5,6 +5,20 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class HullLeakMathTest {
+    @Test void detectsThePoolBeforeTheFloorAndDoesNotSplashPastAnObstacle() {
+        double floor = Math.sqrt(2 * 0.9 / 11);
+        double water = HullLeakMath.waterContact(floor, time -> 0.9 + HullLeakMath.height(time) <= 0.55);
+        assertEquals(Math.sqrt(2 * (0.9 - 0.55) / 11), water, 0.0002);
+        assertTrue(water < floor);
+        assertEquals(Double.POSITIVE_INFINITY, HullLeakMath.waterContact(water * 0.5,
+                time -> 0.9 + HullLeakMath.height(time) <= 0.55));
+    }
+
+    @Test void submergedMouthHasNoAirborneImpact() {
+        assertEquals(0, HullLeakMath.waterContact(0.55, time -> 0.5 + HullLeakMath.height(time) <= 0.5));
+        assertEquals(Double.POSITIVE_INFINITY, HullLeakMath.waterContact(0.15, time -> false));
+    }
+
     @Test void pressureStaysContinuousBetweenSixTickSamplesAndAcrossADelayedSample() {
         var pressure = new HullLeakMath.Pressure(0, 0, 1);
         double now = 6;

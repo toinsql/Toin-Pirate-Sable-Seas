@@ -4,10 +4,12 @@ import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.toin.piratesableseas.compat.aeronautics.SableSubLevelHandler;
+import com.toin.piratesableseas.flood.ClientFloodCache;
 import com.toin.piratesableseas.network.HullDamagePayload;
 import com.toin.piratesableseas.network.HullLeakPayload;
 import com.toin.piratesableseas.registry.ModItems;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
@@ -36,11 +38,17 @@ public final class HullDamageRenderer {
             ResourceLocation.fromNamespaceAndPath("sableseas", "textures/environment/hull_puncture_v1.png"));
     private static final MultiBufferSource.BufferSource BUFFERS = MultiBufferSource.immediate(new ByteBufferBuilder(32768));
     private static final Map<Long, Leak> LEAKS = new HashMap<>();
+    private static final ArrayList<LeakDraw> LEAK_EFFECTS = new ArrayList<>();
     private record Leak(String shipId, HullLeakMath.Pressure pressure) {}
+    private record LeakDraw(PoseStack.Pose frame, ClientSubLevel ship, HullLeakRenderer.Pool pool, Vec3 source,
+                            Direction face, double pressure, double time, float aperture, int light, BlockPos lightPos) {}
 
     private HullDamageRenderer() {}
 
-    public static void clear() { LEAKS.clear(); }
+    public static void clear() {
+        LEAKS.clear();
+        LEAK_EFFECTS.clear();
+    }
 
     public static void refreshLeak(HullLeakPayload packet) {
         var level = Minecraft.getInstance().level;
@@ -56,7 +64,12 @@ public final class HullDamageRenderer {
     }
 
     public static void render(RenderLevelStageEvent event) {
+        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) {
+            renderLeakEffects(event);
+            return;
+        }
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES) return;
+        LEAK_EFFECTS.clear();
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
         double time = mc.level.getGameTime() + event.getPartialTick().getGameTimeDeltaPartialTick(false);
@@ -70,6 +83,7 @@ public final class HullDamageRenderer {
         PoseStack stack = event.getPoseStack();
         Map<String, ClientSubLevel> ships = new HashMap<>();
         Map<String, Matrix4f> matrices = new HashMap<>();
+        Map<String, HullLeakRenderer.Pool> pools = new HashMap<>();
         for (Object candidate : SableSubLevelHandler.getClientSubLevels(mc.level)) {
             if (candidate instanceof ClientSubLevel ship && ship.getPlot() != null && ship.getRenderData() != null
                     && !SableSubLevelHandler.isRemoved(ship)) ships.put(ship.getUniqueId().toString(), ship);
@@ -123,8 +137,12 @@ public final class HullDamageRenderer {
                                 drawHole(stack.last(), width, height, wood, light);
                                 if (side == 1 && leak != null && damage.leaks()) {
                                     Vec3 source = new Vec3(pos.getX() + x, pos.getY() + y, pos.getZ() + z);
-                                    HullLeakRenderer.draw(BUFFERS, stack.last(), mc.level, ship, source, face,
-                                            leak.pressure.at(time), time, Math.min(width, height), light, lightPos);
+                                    var pool = pools.computeIfAbsent(damage.shipId(), id -> {
+                                        var flood = ClientFloodCache.get(id);
+                                        return flood == null ? null : new HullLeakRenderer.Pool(flood, ClientFloodCache.renderLevels(id, time));
+                                    });
+                                    LEAK_EFFECTS.add(new LeakDraw(stack.last().copy(), ship, pool, source, face,
+                                            leak.pressure.at(time), time, Math.min(width, height), light, lightPos));
                                 }
                             }
                         } finally {
@@ -137,6 +155,22 @@ public final class HullDamageRenderer {
             }
         } finally {
             // Do not leave the item or decal queued for another renderer's matrices/state.
+            BUFFERS.endBatch();
+        }
+    }
+
+    private static void renderLeakEffects(RenderLevelStageEvent event) {
+        if (LEAK_EFFECTS.isEmpty()) return;
+        var level = Minecraft.getInstance().level;
+        try {
+            if (level == null) return;
+            Vec3 camera = event.getCamera().getPosition();
+            for (var draw : LEAK_EFFECTS) {
+                HullLeakRenderer.draw(BUFFERS, draw.frame, level, draw.ship, draw.pool, draw.source, draw.face,
+                        draw.pressure, draw.time, draw.aperture, draw.light, draw.lightPos, camera);
+            }
+        } finally {
+            LEAK_EFFECTS.clear();
             BUFFERS.endBatch();
         }
     }

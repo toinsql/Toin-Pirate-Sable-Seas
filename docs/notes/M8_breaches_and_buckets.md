@@ -8,6 +8,10 @@ O furo e o remendo agora usam a matriz com que o Sable desenha o casco e ficam a
 
 Nesta correção, `compileJava test sdvMarineCheck` passou com 369 testes e o servidor dedicado de QA iniciou e se conectou ao subsistema físico do Sable. O teste de servidor foi encerrado após a inicialização. A confirmação visual no cliente continua pendente.
 
+O jato agora termina no primeiro contato com o piso ou com a superfície interpolada do alagamento. O impacto espalha gotículas curtas e forma ondulações quando cai na água. Uma abertura já submersa por dentro deixa de mostrar o jato no ar e o respingo, enquanto a entrada de água continua seguindo a simulação do servidor. O furo e a tábua são desenhados antes da água. O respingo é desenhado depois da superfície, com teste de profundidade. A opacidade máxima do alagamento passou de 80% para 64% para dar mais contraste aos detalhes encobertos.
+
+O movimento normal em água é ativado a partir do nível de alagamento `0.4` na célula dos pés, mesmo com a célula de cima vazia. Uma lâmina mais rasa continua com a desaceleração leve. Para retestar, alterne `/sableseas flood fill 0.39` e `/sableseas flood fill 0.4`, em um piso plano, e compare a caminhada. Para o visual, mire um furo submerso pelo mar e observe o jato no piso seco, na água abaixo do furo e com a água acima dele. Em seguida aplique um remendo e observe de cima, através do alagamento.
+
 ## Como usar
 
 - Shift + botão direito com balde de água lança um jato com os materiais personalizados de lâminas/gotas e névoa dos impactos de ondas. O balde não aparece voando. Sem Shift, continua a colocação vanilla de água.

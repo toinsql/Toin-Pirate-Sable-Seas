@@ -4,9 +4,7 @@ package com.toin.piratesableseas.flood;
 public final class FloodEntityMath {
     private FloodEntityMath() {}
 
-    public static boolean swimming(float feet, float above) {
-        return feet >= 0.4f && (feet >= 0.9f || above > 0);
-    }
+    public static boolean inWater(float feet) { return feet >= 0.4f; }
 
     public static boolean eyesInWater(float eye) { return eye >= 0.7f; }
 

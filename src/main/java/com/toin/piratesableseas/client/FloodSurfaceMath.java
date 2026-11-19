@@ -5,7 +5,7 @@ import java.util.function.IntPredicate;
 /** Shared wet-cell corners keep neighbouring flood patches joined without inventing volume. */
 public final class FloodSurfaceMath {
     public static final float VISIBLE = 0.001f;
-    public static final float ALPHA = 0.8f;
+    public static final float ALPHA = 0.64f;
     private FloodSurfaceMath() {}
     public static boolean visibleSurface(float amount, float aboveAlpha, boolean flowing, boolean full) {
         // Falling water above cannot replace this pool until it has support.
@@ -14,8 +14,7 @@ public final class FloodSurfaceMath {
 
     public static float remainingAlpha(float aboveAlpha) {
         float coverage = Math.max(0, Math.min(1, aboveAlpha));
-        // Drawing the lower pool first, this keeps combined water opacity at
-        // ALPHA while the new upper film gradually takes over the surface.
+        // The upper film takes over without making the hull behind both layers darker.
         return (1 - coverage) / (1 - ALPHA * coverage);
     }
 
@@ -60,5 +59,11 @@ public final class FloodSurfaceMath {
 
     public static float height(float h00, float h01, float h11, float h10, float u, float v) {
         return (h00 * (1 - v) + h01 * v) * (1 - u) + (h10 * (1 - v) + h11 * v) * u;
+    }
+
+    /** Surface between the four corners of the two rendered flood triangles. */
+    static double triangleHeight(float h00, float h01, float h11, float h10, double u, double v) {
+        return (1 - Math.max(u, v)) * h00 + Math.min(u, v) * h11
+                + (u <= v ? (v - u) * h01 : (u - v) * h10);
     }
 }
