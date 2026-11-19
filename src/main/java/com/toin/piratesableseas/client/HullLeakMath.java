@@ -24,6 +24,37 @@ final class HullLeakMath {
     static double height(double time) { return -0.5 * GRAVITY * time * time; }
     static double verticalSpeed(double time) { return -GRAVITY * time; }
 
+    record Droplet(double age, double life, double sideways, double upward, double inward, double size, int style) {}
+
+    /** Short overlapping emissions, with stable timing across frames and pressure updates. */
+    static Droplet nozzleDrop(long opening, int lane, double tick) {
+        double stagger = lane * 1.61;
+        long slot = (long) Math.floor((tick + stagger) / 14);
+        long seed = opening ^ (0x9e3779b97f4a7c15L * (lane + 1));
+        double age = tick - birth(seed, slot, stagger);
+        if (age < 0) {
+            slot--;
+            age = tick - birth(seed, slot, stagger);
+        }
+        seed += slot * 31;
+        age /= 20;
+        // The longest lifetime is shorter than the closest possible pair of releases in a lane.
+        double life = 0.26 + 0.13 * noise(seed + 1);
+        if (age >= life) return null;
+        return new Droplet(age, life, (noise(seed + 2) - 0.5) * 2.1, (noise(seed + 3) - 0.22) * 1.6,
+                0.55 + noise(seed + 4) * 1.05, 0.015 + noise(seed + 5) * 0.014, (int) (16 * noise(seed + 6)));
+    }
+
+    private static double birth(long seed, long slot, double stagger) {
+        return slot * 14.0 - stagger + 6 * noise(seed + slot * 31);
+    }
+
+    private static double noise(long seed) {
+        seed = (seed ^ (seed >>> 30)) * 0xbf58476d1ce4e5b9L;
+        seed = (seed ^ (seed >>> 27)) * 0x94d049bb133111ebL;
+        return ((seed ^ (seed >>> 31)) >>> 11) * 0x1.0p-53;
+    }
+
     /** Finds the first dry-to-wet crossing along the descending stream, up to its first solid obstacle. */
     static double waterContact(double limit, java.util.function.DoublePredicate submerged) {
         if (submerged.test(0)) return 0;

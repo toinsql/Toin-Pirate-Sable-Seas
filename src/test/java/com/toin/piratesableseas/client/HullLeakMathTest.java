@@ -5,6 +5,29 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class HullLeakMathTest {
+    @Test void nozzleDropsHaveIrregularReleasesWithoutChangingCourseBetweenFrames() {
+        var releases = new java.util.TreeSet<Double>();
+        boolean left = false, right = false;
+        for (double tick = 100; tick < 170; tick += 0.25) {
+            var drop = HullLeakMath.nozzleDrop(324987654321L, 0, tick);
+            if (drop == null) continue;
+            releases.add(Math.round((tick - drop.age() * 20) * 1e6) / 1e6);
+            left |= drop.sideways() < 0;
+            right |= drop.sideways() > 0;
+            if (drop.age() + 0.001 < drop.life()) {
+                var next = HullLeakMath.nozzleDrop(324987654321L, 0, tick + 0.02);
+                assertNotNull(next);
+                assertEquals(drop.sideways(), next.sideways());
+                assertEquals(drop.inward(), next.inward());
+                assertEquals(drop.age() + 0.001, next.age(), 1e-9);
+            }
+        }
+        assertTrue(left && right);
+        assertTrue(releases.size() >= 4);
+        double[] gaps = releases.stream().mapToDouble(Double::doubleValue).toArray();
+        assertNotEquals(gaps[1] - gaps[0], gaps[2] - gaps[1], 1e-5);
+    }
+
     @Test void detectsThePoolBeforeTheFloorAndDoesNotSplashPastAnObstacle() {
         double floor = Math.sqrt(2 * 0.9 / 11);
         double water = HullLeakMath.waterContact(floor, time -> 0.9 + HullLeakMath.height(time) <= 0.55);

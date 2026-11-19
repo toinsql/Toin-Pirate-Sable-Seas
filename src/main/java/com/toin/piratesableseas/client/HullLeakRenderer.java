@@ -12,6 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /** A connected, narrowing stream with animated highlights traveling down its arc. */
@@ -45,6 +46,17 @@ final class HullLeakRenderer {
     }
 
     private record Contact(double time, double surfaceY, boolean floor) {}
+
+    private record Billboard(Vec3 right, Vec3 up) {
+        static Billboard facing(Vec3 view) {
+            Vec3 normal = view.normalize();
+            Vec3 right = new Vec3(normal.z, 0, -normal.x).normalize();
+            if (right.lengthSqr() < 0.01) right = new Vec3(1, 0, 0);
+            Vec3 up = normal.cross(right).normalize();
+            if (up.lengthSqr() < 0.01) up = new Vec3(0, 1, 0);
+            return new Billboard(right, up);
+        }
+    }
 
     static {
         for (int i = 0; i < SIDES; i++) {
@@ -94,19 +106,62 @@ final class HullLeakRenderer {
                 vertex(out, frame, a, side + 1, duration, speed, radius, scroll, red, green, blue, opacity, light, splashes);
             }
         }
-        if (!splashes) return;
-        double impact = opacity * HullLeakMath.smooth(-HullLeakMath.verticalSpeed(duration) / 2.5);
-        if (impact <= 0.01) return;
+        double impact = splashes ? opacity * HullLeakMath.smooth(-HullLeakMath.verticalSpeed(duration) / 2.5) : 0;
         double y = (hitsWater ? waterSurface : solid.surfaceY) - source.y + 0.01;
         double z = -OUTSET - speed * duration;
         double phase = age + 0.37 * (Mth.floor(source.x) ^ Mth.floor(source.z) ^ Mth.floor(source.y));
-        if (hitsWater) ripples(out, frame, y, z, phase, impact, red, green, blue, light);
+        if (hitsWater && impact > 0.01) ripples(out, frame, y, z, phase, impact, red, green, blue, light);
+
+        Vec3 localView = ship.renderPose().transformPositionInverse(camera).subtract(source);
+        Vec3 view = new Vec3(localView.z * direction.getStepX() - localView.x * direction.getStepZ(),
+                localView.y, -localView.x * direction.getStepX() - localView.z * direction.getStepZ());
+        Billboard mouthView = Billboard.facing(view);
+        var mist = WaveImpactRenderer.sprayType(1);
+        if (mist != null) nozzleMist(buffers.getBuffer(mist), frame, mouthView, phase, radius, speed * duration, opacity, red, green, blue, light);
+
         var spray = WaveImpactRenderer.sprayType(0);
         if (spray != null) {
-            Vec3 localView = ship.renderPose().transformPositionInverse(camera).subtract(landing);
-            Vec3 view = new Vec3(localView.z * direction.getStepX() - localView.x * direction.getStepZ(),
-                    localView.y, -localView.x * direction.getStepX() - localView.z * direction.getStepZ());
-            droplets(buffers.getBuffer(spray), frame, y, z, phase, impact, view, red, green, blue, light);
+            var drops = buffers.getBuffer(spray);
+            nozzleDrops(drops, frame, mouthView, level, ship, pool, source, direction, age, radius, opacity, red, green, blue, light);
+            if (impact > 0.01) droplets(drops, frame, y, z, phase, impact, view.subtract(0, y, z), red, green, blue, light);
+        }
+    }
+
+    private static void nozzleMist(VertexConsumer out, PoseStack.Pose frame, Billboard facing, double age,
+            double radius, double clearance, float opacity, float r, float g, float b, int light) {
+        for (int layer = 0; layer < 2; layer++) {
+            double pulse = 0.5 + 0.5 * Math.sin(age * (layer == 0 ? 0.73 : 1.17) + layer * 2.2);
+            double size = radius * (0.80 + layer * 0.45 + pulse * 0.18);
+            double distance = Math.min(clearance * 0.6, radius * (0.72 + 0.85 * layer));
+            float alpha = (float) (opacity * (0.37 + 0.23 * pulse) * HullLeakMath.smooth(clearance / 0.10));
+            sprayCard(out, frame, facing, radius * (layer == 0 ? -0.25 : 0.48), size * 0.15, -OUTSET - distance,
+                    size, layer == 0 ? 2 : 11, alpha, r, g, b, light);
+        }
+    }
+
+    private static void nozzleDrops(VertexConsumer out, PoseStack.Pose frame, Billboard facing, ClientLevel level,
+            ClientSubLevel ship, Pool pool, Vec3 source, Direction direction, double tick, double radius,
+            float opacity, float r, float g, float b, int light) {
+        long opening = BlockPos.containing(source).asLong() ^ direction.ordinal();
+        double spread = 0.58 + 0.42 * opacity;
+        for (int lane = 0; lane < 9; lane++) {
+            var drop = HullLeakMath.nozzleDrop(opening, lane, tick);
+            if (drop == null) continue;
+            double age = drop.age();
+            double phase = age / drop.life();
+            float alpha = (float) (opacity * HullLeakMath.smooth(phase * 9) * HullLeakMath.smooth((1 - phase) * 4));
+            if (alpha <= 0.01f) continue;
+            double outset = OUTSET + radius * 0.4;
+            double x = drop.sideways() * spread * age;
+            double rise = drop.upward() * age;
+            double distance = drop.inward() * spread * age;
+            double y = rise + HullLeakMath.height(age);
+            Vec3 start = point(source, direction, outset, 0, 0);
+            Vec3 middle = point(source, direction, outset + distance * 0.5, x * 0.5, rise * 0.5 + HullLeakMath.height(age * 0.5));
+            Vec3 end = point(source, direction, outset + distance, x, y);
+            if (pool != null && (pool.surface(level, ship, middle) >= middle.y || pool.surface(level, ship, end) >= end.y)) continue;
+            if (clipSolid(level, ship, start, middle) != null || clipSolid(level, ship, middle, end) != null) continue;
+            sprayCard(out, frame, facing, x, y, -outset - distance, drop.size() * (1 - 0.2 * phase), drop.style(), alpha, r, g, b, light);
         }
     }
 
@@ -140,11 +195,7 @@ final class HullLeakRenderer {
 
     private static void droplets(VertexConsumer out, PoseStack.Pose frame, double y, double z, double age,
             double strength, Vec3 view, float r, float g, float b, int light) {
-        Vec3 normal = view.normalize();
-        Vec3 right = new Vec3(normal.z, 0, -normal.x).normalize();
-        if (right.lengthSqr() < 0.01) right = new Vec3(1, 0, 0);
-        Vec3 up = normal.cross(right).normalize();
-        if (up.lengthSqr() < 0.01) up = new Vec3(0, 1, 0);
+        Billboard facing = Billboard.facing(view);
         // Stagger trajectories across the whole fan to keep impact spray continuous.
         for (int i = 0; i < 16; i++) {
             double phase = fraction(age / (7 + i % 5) + i * 0.61803398875);
@@ -155,17 +206,22 @@ final class HullLeakRenderer {
             double forward = z + Math.sin(angle) * spread - 0.09 * strength * phase;
             double size = (0.023 + 0.018 * strength + 0.007 * (i % 4)) * (1 - 0.42 * phase);
             float alpha = (float) (strength * 0.9 * HullLeakMath.smooth(phase * 9) * HullLeakMath.smooth((1 - phase) * 3));
-            for (int corner = 0; corner < 4; corner++) {
-                int u = corner < 2 ? 0 : 1;
-                int v = corner == 0 || corner == 3 ? 1 : 0;
-                double a = (u * 2 - 1) * size, b0 = (1 - v * 2) * size * 0.85;
-                out.addVertex(frame.pose(), (float) (x + right.x * a + up.x * b0),
-                                (float) (y + lift + right.y * a + up.y * b0),
-                                (float) (forward + right.z * a + up.z * b0))
-                        .setColor(0.58f + r * 0.42f, 0.58f + g * 0.42f, 0.58f + b * 0.42f, alpha)
-                        .setUv(WaveSprayMath.atlasU(i, u), WaveSprayMath.atlasV(i, v))
-                        .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(frame, 0, 1, 0);
-            }
+            sprayCard(out, frame, facing, x, y + lift, forward, size, i, alpha, r, g, b, light);
+        }
+    }
+
+    private static void sprayCard(VertexConsumer out, PoseStack.Pose frame, Billboard facing, double x, double y, double z,
+            double size, int style, float alpha, float r, float g, float b, int light) {
+        Vec3 right = facing.right(), up = facing.up();
+        for (int corner = 0; corner < 4; corner++) {
+            int u = corner < 2 ? 0 : 1;
+            int v = corner == 0 || corner == 3 ? 1 : 0;
+            double a = (u * 2 - 1) * size, b0 = (1 - v * 2) * size * 0.85;
+            out.addVertex(frame.pose(), (float) (x + right.x * a + up.x * b0),
+                            (float) (y + right.y * a + up.y * b0), (float) (z + right.z * a + up.z * b0))
+                    .setColor(0.58f + r * 0.42f, 0.58f + g * 0.42f, 0.58f + b * 0.42f, alpha)
+                    .setUv(WaveSprayMath.atlasU(style, u), WaveSprayMath.atlasV(style, v))
+                    .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(frame, 0, 1, 0);
         }
     }
 
@@ -196,14 +252,9 @@ final class HullLeakRenderer {
         for (int step = 1; step <= 8; step++) {
             double at = DURATION * step / 8;
             Vec3 to = point(source, direction, speed, at);
-            Vec3 start = from;
-            var hit = BlockGetter.traverseBlocks(start, to, ship, (sublevel, pos) -> {
-                var state = HullDamageRenderer.plotState(sublevel, pos);
-                if (state == null) return null;
-                return state.getCollisionShape(level, pos).clip(start, to, pos);
-            }, ignored -> null);
+            var hit = clipSolid(level, ship, from, to);
             if (hit != null) {
-                double t = before + (at - before) * Math.clamp(start.distanceTo(hit.getLocation()) / start.distanceTo(to), 0, 1);
+                double t = before + (at - before) * Math.clamp(from.distanceTo(hit.getLocation()) / from.distanceTo(to), 0, 1);
                 return new Contact(t, hit.getLocation().y, hit.getDirection() == Direction.UP);
             }
             from = to;
@@ -212,8 +263,19 @@ final class HullLeakRenderer {
         return new Contact(DURATION, 0, false);
     }
 
+    private static BlockHitResult clipSolid(ClientLevel level, ClientSubLevel ship, Vec3 from, Vec3 to) {
+        return BlockGetter.traverseBlocks(from, to, ship, (sublevel, pos) -> {
+            var state = HullDamageRenderer.plotState(sublevel, pos);
+            return state == null ? null : state.getCollisionShape(level, pos).clip(from, to, pos);
+        }, ignored -> null);
+    }
+
     private static Vec3 point(Vec3 source, Direction direction, double speed, double time) {
-        double distance = OUTSET + speed * time;
-        return source.add(direction.getStepX() * distance, HullLeakMath.height(time), direction.getStepZ() * distance);
+        return point(source, direction, OUTSET + speed * time, 0, HullLeakMath.height(time));
+    }
+
+    private static Vec3 point(Vec3 source, Direction direction, double inward, double sideways, double height) {
+        return source.add(direction.getStepX() * inward - direction.getStepZ() * sideways, height,
+                direction.getStepZ() * inward + direction.getStepX() * sideways);
     }
 }
