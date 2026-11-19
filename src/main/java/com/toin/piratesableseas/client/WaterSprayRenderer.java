@@ -2,6 +2,7 @@ package com.toin.piratesableseas.client;
 
 import com.toin.piratesableseas.compat.aeronautics.SableSubLevelHandler;
 import com.toin.piratesableseas.hull.HullTransformMath;
+import com.toin.piratesableseas.flood.BucketPourMath;
 import com.toin.piratesableseas.network.WaterSprayPayload;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import java.util.ArrayList;
@@ -43,6 +44,18 @@ public final class WaterSprayRenderer {
             d.vy = p.vy() * scale + random.nextGaussian() * spread;
             d.vz = p.vz() * scale + random.nextGaussian() * spread;
             d.material = p.leak() ? 2 : i % 3 == 0 ? 1 : 0;
+            if (!p.leak()) {
+                boolean mist = d.material == 1;
+                d.vx = BucketPourMath.initialVelocity(p.vx() * scale, mist) + (mist ? 0 : random.nextGaussian() * 0.006);
+                d.vy = BucketPourMath.initialVelocity(p.vy() * scale, mist);
+                d.vz = BucketPourMath.initialVelocity(p.vz() * scale, mist) + (mist ? 0 : random.nextGaussian() * 0.006);
+                if (mist) {
+                    d.life = BucketPourMath.MIST_LIFETIME;
+                    d.x = d.px += random.nextGaussian() * 0.045;
+                    d.y = d.py += random.nextGaussian() * 0.045;
+                    d.z = d.pz += random.nextGaussian() * 0.045;
+                }
+            }
             d.style = random.nextInt(16); d.angle = random.nextFloat() * 6.283185f;
             d.size = p.leak() ? 0.07f + random.nextFloat() * 0.08f : 0.1f + random.nextFloat() * 0.14f;
             DROPS.add(d);
@@ -55,8 +68,13 @@ public final class WaterSprayRenderer {
         for (var it = DROPS.iterator(); it.hasNext();) {
             Drop d = it.next(); if (++d.age >= d.life) { it.remove(); continue; }
             d.px = d.x; d.py = d.y; d.pz = d.z;
-            if (d.grounded) continue;
-            d.vy -= d.material == 2 ? 0.022 : 0.045;
+            if (d.grounded || d.material == 1) continue;
+            if (d.material == 2) d.vy -= 0.022;
+            else {
+                d.vx = BucketPourMath.horizontal(d.vx, false);
+                d.vy = BucketPourMath.vertical(d.vy, false);
+                d.vz = BucketPourMath.horizontal(d.vz, false);
+            }
             Vec3 from = new Vec3(d.x, d.y, d.z), to = from.add(d.vx, d.vy, d.vz);
             BlockHitResult hit = null;
             if (d.ship.isEmpty()) {

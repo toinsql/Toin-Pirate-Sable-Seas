@@ -75,8 +75,6 @@ public class SableSeasMod {
         NeoForge.EVENT_BUS.addListener(this::onLevelTick);
         NeoForge.EVENT_BUS.addListener(WaveCommands::onRegisterCommands);
         NeoForge.EVENT_BUS.addListener(this::onPlayerLoggedIn);
-        NeoForge.EVENT_BUS.addListener(com.toin.piratesableseas.flood.FloodBucketEvents::onRightClickItem);
-        NeoForge.EVENT_BUS.addListener(com.toin.piratesableseas.flood.FloodBucketEvents::onRightClickBlock);
         NeoForge.EVENT_BUS.addListener(com.toin.piratesableseas.entity.ThrowWaterEvents::onRightClickItem);
         NeoForge.EVENT_BUS.addListener(com.toin.piratesableseas.entity.ThrowWaterEvents::onRightClickBlock);
         NeoForge.EVENT_BUS.addListener(com.toin.piratesableseas.hull.HullDamageManager::repair);

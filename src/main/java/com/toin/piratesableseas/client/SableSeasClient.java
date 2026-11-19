@@ -40,6 +40,12 @@ public class SableSeasClient {
         modEventBus.addListener(MarineViewRenderer::registerShader);
         modEventBus.addListener(SableSeasClient::registerAnchorRenderer);
         modEventBus.addListener(SableSeasClient::registerThrownWaterRenderer);
+        modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Item event) ->
+                event.register((stack, tint) -> {
+                    Minecraft mc = Minecraft.getInstance();
+                    return tint == 0 ? 0xff000000 | (mc.level != null && mc.player != null
+                            ? net.minecraft.client.renderer.BiomeColors.getAverageWaterColor(mc.level, mc.player.blockPosition()) : 0x3f76e4) : -1;
+                }, com.toin.piratesableseas.registry.ModItems.WOODEN_WATER_BUCKET.get()));
         modEventBus.addListener(SableSeasClient::registerAnchorModel);
         // Capture opaque depth before the ocean pass, then composite marine view after the world.
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, ShipWindowViewRenderer::render);

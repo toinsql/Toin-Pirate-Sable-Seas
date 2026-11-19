@@ -30,14 +30,33 @@ public final class HullDamageManager {
         if (!level.hasChunk(pos.getX() >> 4, pos.getZ() >> 4)) return;
         var state = level.getBlockState(pos);
         if (!state.blocksMotion() || !BreachMath.punctures(state.getDestroySpeed(level, pos), state.getBlock().getExplosionResistance(), speed, strength)) return;
+        puncture(level, pos, null, false);
+    }
+
+    /** Debug uses the same saved/synced damage as impacts, bypassing only impact strength. */
+    public static boolean puncture(ServerLevel level, BlockPos pos, Direction preferredFace, boolean reopen) {
+        if (!level.hasChunk(pos.getX() >> 4, pos.getZ() >> 4)) return false;
+        var state = level.getBlockState(pos);
+        if (!state.blocksMotion()) return false;
         try {
             var ship = dev.ryanhcode.sable.Sable.HELPER.getContaining(level, pos);
-            if (ship == null) return;
+            if (ship == null) return false;
             HullDamageData data = HullDamageData.get(level);
-            if (data.damage.containsKey(pos.asLong()) || data.damage.size() >= HullDamageData.LIMIT) return;
+            var previous = data.damage.get(pos.asLong());
+            if (previous != null) {
+                if (!reopen || !previous.shipId().equals(ship.getUniqueId().toString())) return false;
+                data.put(new HullDamageData.Damage(pos.asLong(), previous.shipId(), previous.outside(), 0,
+                        BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString()));
+                return true;
+            }
+            if (data.damage.size() >= HullDamageData.LIMIT) return false;
             var map = HullInteriorManager.getOrComputeFloodInterior(level, ship, level.getGameTime());
-            if (map == null) return;
-            for (Direction outside : Direction.Plane.HORIZONTAL) {
+            if (map == null) return false;
+            // At corners, try the clicked axis first (from either inside or outside).
+            Direction[] faces = preferredFace != null && preferredFace.getAxis().isHorizontal()
+                    ? new Direction[]{preferredFace, preferredFace.getOpposite(), preferredFace.getClockWise(), preferredFace.getCounterClockWise()}
+                    : new Direction[]{Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST};
+            for (Direction outside : faces) {
                 BlockPos inside = pos.relative(outside.getOpposite()), exterior = pos.relative(outside);
                 if (!map.isInterior(inside.getX(), inside.getY(), inside.getZ()) || map.isInterior(exterior.getX(), exterior.getY(), exterior.getZ())) continue;
                 data.put(new HullDamageData.Damage(pos.asLong(), ship.getUniqueId().toString(), outside, 0, BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString()));
@@ -46,9 +65,10 @@ public final class HullDamageManager {
                     transform(p, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, world);
                     level.playSound(null, world[0], world[1], world[2], state.getSoundType().getBreakSound(), SoundSource.BLOCKS, 0.8f, 0.8f);
                 }
-                return; // Only the contacted block, never a radius of artificial damage.
+                return true; // Only the contacted block, never a radius of artificial damage.
             }
         } catch (Throwable ignored) {}
+        return false;
     }
     public static void projectile(ProjectileImpactEvent event) {
         if (!(event.getProjectile().level() instanceof ServerLevel level) || !(event.getRayTraceResult() instanceof BlockHitResult hit)

@@ -160,7 +160,6 @@ public abstract class WakeRendererMixin {
             double invSteps = 1.0 / steps;
             float wakeOffset = 0.20f + ShaderWaterHeight.offset();
             HullInteriorQuery.RenderHulls hulls = HullInteriorQuery.renderHulls(level, partialTick);
-            SABLESEAS$HULL_MASK.viewpoint(cx, cy, cz);
 
             for (int ix = 0; ix < steps; ix++) {
                 double u0 = ix * invSteps;

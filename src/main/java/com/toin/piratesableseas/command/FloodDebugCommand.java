@@ -19,10 +19,28 @@ final class FloodDebugCommand {
                         .executes(ctx -> fill(ctx.getSource(), (float) DoubleArgumentType.getDouble(ctx, "amount")))))
                 .then(Commands.literal("clear").executes(ctx -> fill(ctx.getSource(), 0)))
                 .then(Commands.literal("status").executes(ctx -> status(ctx.getSource())))
+                .then(Commands.literal("puncture").executes(ctx -> puncture(ctx.getSource())))
                 .then(Commands.literal("rate").then(Commands.argument("value", DoubleArgumentType.doubleArg(0, 10))
                         .executes(ctx -> setRate(ctx.getSource(), DoubleArgumentType.getDouble(ctx, "value")))))
                 .then(Commands.literal("weight").then(Commands.argument("value", DoubleArgumentType.doubleArg(0, 1_000_000))
                         .executes(ctx -> setWeight(ctx.getSource(), DoubleArgumentType.getDouble(ctx, "value")))));
+    }
+
+    private static int puncture(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        var player = source.getPlayerOrException();
+        var level = source.getLevel();
+        Vec3 eye = player.getEyePosition();
+        try { eye = dev.ryanhcode.sable.Sable.HELPER.projectOutOfSubLevel(level, eye); } catch (Throwable ignored) {}
+        var hit = level.clip(new net.minecraft.world.level.ClipContext(eye, eye.add(player.getLookAngle().scale(6)),
+                net.minecraft.world.level.ClipContext.Block.OUTLINE, net.minecraft.world.level.ClipContext.Fluid.NONE, player));
+        if (hit.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK
+                || !com.toin.piratesableseas.hull.HullDamageManager.puncture(level, hit.getBlockPos(), hit.getDirection(), true)) {
+            source.sendFailure(Component.literal("[SableSeas] Look at a ship hull wall bordering its interior, within 6 blocks."));
+            return 0;
+        }
+        source.sendSuccess(() -> Component.literal("[SableSeas] Hull punctured at " + hit.getBlockPos().toShortString()
+                + ". Repair with a Hull Repair Plank."), true);
+        return 1;
     }
 
     private static String nearest(CommandSourceStack source) {

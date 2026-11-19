@@ -1022,7 +1022,6 @@ public class OceanRenderer {
         }
 
         renderHulls = HullInteriorQuery.renderHulls(level, partialTick);
-        HULL_MASK.viewpoint(camX, camY, camZ);
         if (shaderPack && texturedFoam) {
             FOAM_NORMALS0.update(vertY0, count0, minX0, minZ0, STEP_0);
             if (r2 > radius0) FOAM_NORMALS1.update(vertY1, count1, minX1, minZ1, STEP_1);

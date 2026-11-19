@@ -81,17 +81,16 @@ public final class ShipFloodManager {
 
     /** Collects up to one cell-volume, including a partially filled neighbourhood. */
     public static boolean scoop(ServerLevel level, String shipId, int x, int y, int z) {
+        return scoopVolume(level, shipId, x, y, z) > 0;
+    }
+
+    public static float scoopVolume(ServerLevel level, String shipId, int x, int y, int z) {
         Map<String, ShipFlood> ships = LEVELS.get(level);
         ShipFlood ship = ships == null ? null : ships.get(shipId);
-        if (ship == null) return false;
-        int[] plan = FloodBucketMath.plan(ship.grid, ship.map, x, y, z);
-        if (plan == null) return false;
-        float remaining = 1;
-        for (int index : plan) {
-            remaining -= drain(level, shipId, index, remaining);
-            if (remaining <= 0) break;
-        }
-        return true;
+        if (ship == null) return 0;
+        float removed = FloodBucketMath.collect(ship.grid, ship.map, x, y, z);
+        if (removed > 0) ship.changed = true;
+        return removed;
     }
 
     public static void tick(ServerLevel level, Object subLevel, long gameTime) {

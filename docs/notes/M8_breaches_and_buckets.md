@@ -2,6 +2,8 @@
 
 Implementação de 2026-11-19, NeoForge 1.21.1 / Java 21.
 
+Atualização: coleta agora é exclusiva do **balde de madeira**, preservando volumes parciais; a névoa do despejo fica parada e a água avança devagar. O comando de furo e a correção do recorte externo estão em [M8_wooden_bucket_and_occlusion.md](M8_wooden_bucket_and_occlusion.md). As instruções históricas abaixo sobre balde vazio referem-se agora ao de madeira.
+
 ## Como usar
 
 - Shift + botão direito com balde de água lança um jato com os materiais personalizados de lâminas/gotas e névoa dos impactos de ondas. O balde não aparece voando. Sem Shift, continua a colocação vanilla de água.

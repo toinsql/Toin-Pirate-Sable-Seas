@@ -11,6 +11,14 @@ final class FloodBucketMath {
     private static final List<Offset> OFFSETS = offsets();
     private FloodBucketMath() {}
 
+    static float collect(FloodGrid grid, HullInteriorMap map, int x, int y, int z) {
+        int[] plan = plan(grid, map, x, y, z);
+        if (plan == null) return 0;
+        float removed = 0;
+        for (int index : plan) { removed += grid.drain(index, 1 - removed); if (removed >= 1) break; }
+        return removed;
+    }
+
     private static List<Offset> offsets() {
         List<Offset> result = new ArrayList<>(75);
         for (int y = -1; y <= 1; y++) for (int z = -2; z <= 2; z++) for (int x = -2; x <= 2; x++)

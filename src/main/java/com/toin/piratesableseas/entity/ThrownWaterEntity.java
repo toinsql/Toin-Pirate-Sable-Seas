@@ -16,11 +16,21 @@ import net.minecraft.world.phys.Vec3;
 
 /** Invisible authoritative bucket parcel; custom spray is rendered separately. */
 public final class ThrownWaterEntity extends ThrowableProjectile {
+    private float floodVolume = 1;
     public ThrownWaterEntity(EntityType<? extends ThrownWaterEntity> type, Level level) { super(type, level); }
 
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {}
     @Override protected double getDefaultGravity() { return 0.06; }
     @Override protected boolean canHitEntity(net.minecraft.world.entity.Entity entity) { return false; }
+    public void setFloodVolume(float volume) { floodVolume = com.toin.piratesableseas.flood.BucketPourMath.volume(volume); }
+    @Override protected void addAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putFloat("FloodVolume", floodVolume);
+    }
+    @Override protected void readAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        setFloodVolume(tag.contains("FloodVolume") ? tag.getFloat("FloodVolume") : 1);
+    }
 
     @Override public void tick() {
         super.tick();
@@ -44,7 +54,7 @@ public final class ThrownWaterEntity extends ThrowableProjectile {
         if (hit instanceof BlockHitResult block) {
             BlockPos target = pos.relative(block.getDirection());
             if (!server.getFluidState(target).is(net.minecraft.tags.FluidTags.WATER)) {
-                float remaining = 1;
+                float remaining = floodVolume;
                 try {
                     var ship = dev.ryanhcode.sable.Sable.HELPER.getContaining(server, pos);
                     if (ship != null) remaining -= com.toin.piratesableseas.flood.ShipFloodManager.addWater(server,
@@ -52,7 +62,7 @@ public final class ThrownWaterEntity extends ThrowableProjectile {
                 } catch (Throwable ignored) {}
                 if (remaining > 0) com.toin.piratesableseas.flood.SurfaceFloodData.add(server, target, remaining);
             }
-        } else com.toin.piratesableseas.flood.SurfaceFloodData.add(server, BlockPos.containing(point), 1);
+        } else com.toin.piratesableseas.flood.SurfaceFloodData.add(server, BlockPos.containing(point), floodVolume);
         extinguish(server, pos);
         for (Direction direction : Direction.values()) extinguish(server, pos.relative(direction));
         discard();

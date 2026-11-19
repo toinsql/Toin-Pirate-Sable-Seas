@@ -30,13 +30,17 @@ public final class SurfaceFloodData extends SavedData {
         if (added > 0) data.changed(); return added;
     }
     public static boolean scoop(ServerLevel level, BlockPos center) {
+        return scoopVolume(level, center) > 0;
+    }
+    public static float scoopVolume(ServerLevel level, BlockPos center) {
         SurfaceFloodData data = get(level);
         var candidates = new java.util.ArrayList<>(data.grid.cells().keySet());
         candidates.removeIf(c -> Math.abs(c.x() - center.getX()) > 2 || Math.abs(c.y() - center.getY()) > 1 || Math.abs(c.z() - center.getZ()) > 2);
         candidates.sort(java.util.Comparator.comparingDouble(c -> pos(c).distSqr(center)));
         float removed = 0;
         for (var c : candidates) { removed += data.grid.drain(c, 1 - removed); if (removed >= 1) break; }
-        if (removed > 0) { data.changed(); return true; } return false;
+        if (removed > 0) data.changed();
+        return removed;
     }
     public static void tick(ServerLevel level) {
         if (level.getGameTime() % 2 != 0) return;

@@ -14,6 +14,10 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class ModItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(SableSeasMod.MOD_ID);
+    public static final DeferredItem<com.toin.piratesableseas.item.WoodenBucketItem> WOODEN_BUCKET = ITEMS.register("wooden_bucket",
+            () -> new com.toin.piratesableseas.item.WoodenBucketItem(false, new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<com.toin.piratesableseas.item.WoodenBucketItem> WOODEN_WATER_BUCKET = ITEMS.register("wooden_water_bucket",
+            () -> new com.toin.piratesableseas.item.WoodenBucketItem(true, new Item.Properties().stacksTo(1)));
     public static final DeferredItem<Item> REPAIR_PLANK = ITEMS.register("repair_plank", () -> new Item(new Item.Properties()));
     public static final List<Supplier<? extends ItemLike>> TAB_ITEMS = new ArrayList<>();
     public static final DeferredItem<BlockItem> CABLE_GUIDE =
@@ -32,6 +36,8 @@ public final class ModItems {
             ITEMS.register("anchor_head_large", () -> new BlockItem(ModBlocks.ANCHOR_HEAD_LARGE.get(), new Item.Properties()));
 
     static {
+        TAB_ITEMS.add(WOODEN_BUCKET);
+        TAB_ITEMS.add(WOODEN_WATER_BUCKET);
         TAB_ITEMS.add(REPAIR_PLANK);
         TAB_ITEMS.add(STEEL_ROPE);
         TAB_ITEMS.add(ANCHOR);

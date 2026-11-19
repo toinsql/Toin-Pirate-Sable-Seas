@@ -63,20 +63,6 @@ public final class HullQuadClip {
     public float u(int polygon, int vertex) { return (float) result.uv[polygon][vertex * 2]; }
     public float v(int polygon, int vertex) { return (float) result.uv[polygon][vertex * 2 + 1]; }
 
-    public void subtractViewColumn(double[][] corners, HullInteriorMap.Box box, double cameraX, double cameraY, double cameraZ) {
-        double height = cameraY - box.minY();
-        if (!Double.isFinite(height) || height <= 0.01) { subtract(corners, box); return; }
-        // A perspective pyramid from the rim to the eye, not an upward world-space chimney.
-        // Evaluate planes relative to the eye to retain precision in distant plot coordinates.
-        plane(0, height, box.minX() - cameraX, 0, 0);
-        plane(1, -height, cameraX - box.maxX(), 0, 0);
-        plane(2, 0, 1, 0, height);
-        plane(3, 0, -1, 0, 0);
-        plane(4, 0, box.minZ() - cameraZ, height, 0);
-        plane(5, 0, cameraZ - box.maxZ(), -height, 0);
-        subtractPlanes(corners, cameraX, cameraY, cameraZ);
-    }
-
     /** Corner order is 00, 01, 11, 10. Local XYZ is affine on each of the original triangles. */
     public void subtract(double[][] corners, HullInteriorMap.Box box) {
         plane(0, 1, 0, 0, 0); plane(1, -1, 0, 0, box.maxX() - box.minX());
