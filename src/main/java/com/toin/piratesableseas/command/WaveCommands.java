@@ -762,6 +762,7 @@ public final class WaveCommands {
         return 1;
     }
 
+    @net.neoforged.api.distmarker.OnlyIn(net.neoforged.api.distmarker.Dist.CLIENT)
     public static void onRegisterClientCommands(RegisterClientCommandsEvent event) {
         LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("sableseas");
         root.then(Commands.literal("coastclient").executes(ctx -> showClientCoastalStatus(ctx.getSource())));
@@ -796,6 +797,7 @@ public final class WaveCommands {
         event.getDispatcher().register(root);
     }
 
+    @net.neoforged.api.distmarker.OnlyIn(net.neoforged.api.distmarker.Dist.CLIENT)
     private static int showClientCoastalStatus(CommandSourceStack src) {
         net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
         if (mc.level == null || mc.player == null) return 0;
@@ -815,6 +817,7 @@ public final class WaveCommands {
         return 1;
     }
 
+    @net.neoforged.api.distmarker.OnlyIn(net.neoforged.api.distmarker.Dist.CLIENT)
     private static int setQuality(CommandSourceStack src, String name) {
         GraphicsPreset preset;
         try {

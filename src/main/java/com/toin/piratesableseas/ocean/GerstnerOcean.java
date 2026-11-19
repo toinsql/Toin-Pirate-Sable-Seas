@@ -1133,11 +1133,15 @@ public final class GerstnerOcean {
     }
 
     private static Level getClientLevelSafely() {
-        try {
-            net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
-            return (mc != null) ? mc.level : null;
-        } catch (Throwable ignored) {
-            return null;
+        return net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT ? ClientLevelAccess.get() : null;
+    }
+
+    private static final class ClientLevelAccess {
+        static Level get() {
+            try {
+                net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+                return (mc != null) ? mc.level : null;
+            } catch (Throwable ignored) { return null; }
         }
     }
 }

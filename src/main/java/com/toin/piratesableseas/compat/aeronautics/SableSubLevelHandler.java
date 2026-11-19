@@ -65,7 +65,7 @@ public final class SableSubLevelHandler {
     private static Class<?> physicsPipelineBodyClass = null;
 
     // Cached reflection methods
-    private static Method serverContainerMethod = null;
+    private static java.lang.invoke.MethodHandle serverContainerMethod = null;
     private static Method clientContainerMethod = null;
     private static Method handleOfSubLevelMethod = null;
     private static Method handleOfLevelBodyMethod = null;
@@ -189,22 +189,13 @@ public final class SableSubLevelHandler {
             } catch (Throwable ignored) {}
 
             // 1. Look for SubLevelContainer.getContainer(ServerLevel)
-            try {
-                serverContainerMethod = subLevelContainerClass.getMethod("getContainer", ServerLevel.class);
-            } catch (Throwable t) {
-                for (Method m : subLevelContainerClass.getMethods()) {
-                    if (m.getName().equals("getContainer") && m.getParameterCount() == 1) {
-                        Class<?> p = m.getParameterTypes()[0];
-                        if (p.equals(ServerLevel.class) || (p.isAssignableFrom(ServerLevel.class) && !p.getName().contains("Client"))) {
-                            serverContainerMethod = m;
-                            break;
-                        }
-                    }
-                }
-            }
+            // Class.getMethod resolves every overload, including ClientLevel on a dedicated server.
+            Class<?> serverContainer = Class.forName("dev.ryanhcode.sable.api.sublevel.ServerSubLevelContainer", false, cl);
+            serverContainerMethod = java.lang.invoke.MethodHandles.publicLookup().findStatic(subLevelContainerClass, "getContainer",
+                    java.lang.invoke.MethodType.methodType(serverContainer, ServerLevel.class));
 
             // 2. Look for SubLevelContainer.getContainer(ClientLevel)
-            try {
+            if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT) try {
                 clientContainerMethod = subLevelContainerClass.getMethod("getContainer", net.minecraft.client.multiplayer.ClientLevel.class);
             } catch (Throwable t) {
                 for (Method m : subLevelContainerClass.getMethods()) {
@@ -256,7 +247,7 @@ public final class SableSubLevelHandler {
             sableAvailable = true;
             initialized = true;
             LOGGER.info("[SableSeas] Successfully linked to Sable SubLevel physics subsystem! (serverContainer: {}, clientContainer: {}, handleOf: {}, addVelocity: {}, applyImpulse: {})",
-                    serverContainerMethod != null ? serverContainerMethod.getName() : "null",
+                    serverContainerMethod != null ? "getContainer" : "null",
                     clientContainerMethod != null ? clientContainerMethod.getName() : "null",
                     handleOfSubLevelMethod != null ? handleOfSubLevelMethod.getName() : "null",
                     handleAddVelocityMethod != null ? handleAddVelocityMethod.getName() : "null",
@@ -304,7 +295,7 @@ public final class SableSubLevelHandler {
         if (serverContainerMethod == null) return;
 
         try {
-            Object container = serverContainerMethod.invoke(null, level);
+            Object container = serverContainerMethod.invoke(level);
             if (container == null) return;
 
             List<Object> subLevels = getAllSubLevels(container);
@@ -325,6 +316,7 @@ public final class SableSubLevelHandler {
     /**
      * Direct per-sublevel client ticker called by Wakes' SubLevelTickMixin or Sable events.
      */
+    @net.neoforged.api.distmarker.OnlyIn(net.neoforged.api.distmarker.Dist.CLIENT)
     public static void onSubLevelClientTick(Object subLevel) {
         if (!initialized) {
             init();
@@ -343,6 +335,7 @@ public final class SableSubLevelHandler {
     /**
      * Client level tick driver. Keeps ship wakes, foam, and water deformation smoothly synchronized on the client.
      */
+    @net.neoforged.api.distmarker.OnlyIn(net.neoforged.api.distmarker.Dist.CLIENT)
     public static void onClientTick(net.minecraft.client.multiplayer.ClientLevel level) {
         if (level != null && level.getGameTime() % 200 == 0) HullInteriorManager.cleanup(level);
         if (!initialized) {
@@ -374,6 +367,7 @@ public final class SableSubLevelHandler {
     }
 
     /** Active client sublevels, using the same container lookup as the wake renderer. */
+    @net.neoforged.api.distmarker.OnlyIn(net.neoforged.api.distmarker.Dist.CLIENT)
     public static List<Object> getClientSubLevels(net.minecraft.client.multiplayer.ClientLevel level) {
         if (!initialized) init();
         if (!sableAvailable || level == null || clientContainerMethod == null) return Collections.emptyList();
@@ -387,6 +381,7 @@ public final class SableSubLevelHandler {
     /**
      * Processes client hydrodynamics, visual wakes, splash particles, and Wakes mod node injection for a single SubLevel.
      */
+    @net.neoforged.api.distmarker.OnlyIn(net.neoforged.api.distmarker.Dist.CLIENT)
     public static void processClientSubLevel(Object subLevel, net.minecraft.client.multiplayer.ClientLevel level, long gameTime) {
         if (subLevel == null || isRemoved(subLevel) || level == null || level.dimension() != Level.OVERWORLD) return;
 
@@ -1699,9 +1694,10 @@ public final class SableSubLevelHandler {
         }
     }
 
-    private static void refreshInteriorQuery(Level level, Method containerMethod) {
+    private static void refreshInteriorQuery(Level level, Object containerMethod) {
         try {
-            Object container = containerMethod == null ? null : containerMethod.invoke(null, level);
+            Object container = containerMethod instanceof java.lang.invoke.MethodHandle handle ? handle.invoke(level)
+                    : containerMethod instanceof Method method ? method.invoke(null, level) : null;
             HullInteriorQuery.update(level, getAllSubLevels(container), level.getGameTime());
         } catch (Throwable ignored) {
             HullInteriorQuery.update(level, Collections.emptyList(), level.getGameTime());
