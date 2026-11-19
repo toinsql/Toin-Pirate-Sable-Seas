@@ -22,7 +22,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.joml.Vector3f;
 
-/** Shared cropped spray materials for buckets and pressure jets, with short-lived floor droplets. */
+/** Cropped bucket spray materials with short-lived floor droplets. */
 public final class WaterSprayRenderer {
     private static final List<Drop> DROPS = new ArrayList<>();
     private static ClientLevel lastLevel;
@@ -32,32 +32,28 @@ public final class WaterSprayRenderer {
     private WaterSprayRenderer() {}
     public static void clear() { DROPS.clear(); lastLevel = null; }
     public static void emit(WaterSprayPayload p) {
+        if (p.leak()) return; // Hull pressure has its own continuous renderer.
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) return;
         if (lastLevel != level) { clear(); lastLevel = level; }
         var random = level.random;
-        for (int i = 0; i < (p.leak() ? 14 : 28) && DROPS.size() < 384; i++) {
+        for (int i = 0; i < 28 && DROPS.size() < 384; i++) {
             Drop d = new Drop(); d.ship = p.shipId();
             d.x = d.px = p.x(); d.y = d.py = p.y(); d.z = d.pz = p.z();
-            double scale = 0.65 + random.nextDouble() * 0.35, spread = p.leak() ? 0.012 : 0.035;
-            d.vx = p.vx() * scale + random.nextGaussian() * spread;
-            d.vy = p.vy() * scale + random.nextGaussian() * spread;
-            d.vz = p.vz() * scale + random.nextGaussian() * spread;
-            d.material = p.leak() ? 2 : i % 3 == 0 ? 1 : 0;
-            if (!p.leak()) {
-                boolean mist = d.material == 1;
-                d.vx = BucketPourMath.initialVelocity(p.vx() * scale, mist) + (mist ? 0 : random.nextGaussian() * 0.006);
-                d.vy = BucketPourMath.initialVelocity(p.vy() * scale, mist);
-                d.vz = BucketPourMath.initialVelocity(p.vz() * scale, mist) + (mist ? 0 : random.nextGaussian() * 0.006);
-                if (mist) {
-                    d.life = BucketPourMath.MIST_LIFETIME;
-                    d.x = d.px += random.nextGaussian() * 0.045;
-                    d.y = d.py += random.nextGaussian() * 0.045;
-                    d.z = d.pz += random.nextGaussian() * 0.045;
-                }
+            double scale = 0.65 + random.nextDouble() * 0.35;
+            boolean mist = i % 3 == 0;
+            d.material = mist ? 1 : 0;
+            d.vx = BucketPourMath.initialVelocity(p.vx() * scale, mist) + (mist ? 0 : random.nextGaussian() * 0.006);
+            d.vy = BucketPourMath.initialVelocity(p.vy() * scale, mist);
+            d.vz = BucketPourMath.initialVelocity(p.vz() * scale, mist) + (mist ? 0 : random.nextGaussian() * 0.006);
+            if (mist) {
+                d.life = BucketPourMath.MIST_LIFETIME;
+                d.x = d.px += random.nextGaussian() * 0.045;
+                d.y = d.py += random.nextGaussian() * 0.045;
+                d.z = d.pz += random.nextGaussian() * 0.045;
             }
             d.style = random.nextInt(16); d.angle = random.nextFloat() * 6.283185f;
-            d.size = p.leak() ? 0.07f + random.nextFloat() * 0.08f : 0.1f + random.nextFloat() * 0.14f;
+            d.size = 0.1f + random.nextFloat() * 0.14f;
             DROPS.add(d);
         }
     }
@@ -69,12 +65,9 @@ public final class WaterSprayRenderer {
             Drop d = it.next(); if (++d.age >= d.life) { it.remove(); continue; }
             d.px = d.x; d.py = d.y; d.pz = d.z;
             if (d.grounded || d.material == 1) continue;
-            if (d.material == 2) d.vy -= 0.022;
-            else {
-                d.vx = BucketPourMath.horizontal(d.vx, false);
-                d.vy = BucketPourMath.vertical(d.vy, false);
-                d.vz = BucketPourMath.horizontal(d.vz, false);
-            }
+            d.vx = BucketPourMath.horizontal(d.vx, false);
+            d.vy = BucketPourMath.vertical(d.vy, false);
+            d.vz = BucketPourMath.horizontal(d.vz, false);
             Vec3 from = new Vec3(d.x, d.y, d.z), to = from.add(d.vx, d.vy, d.vz);
             BlockHitResult hit = null;
             if (d.ship.isEmpty()) {
@@ -123,7 +116,7 @@ public final class WaterSprayRenderer {
         var buffers = mc.renderBuffers().bufferSource(); float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         var poses = new java.util.HashMap<String, double[]>(); double[] centre = new double[3], vertex = new double[3];
         Vector3f right = new Vector3f(1, 0, 0).rotate(event.getCamera().rotation()), up = new Vector3f(0, 1, 0).rotate(event.getCamera().rotation());
-        for (int material = 0; material < 3; material++) {
+        for (int material = 0; material < 2; material++) {
             var type = WaveImpactRenderer.sprayType(material); if (type == null) return;
             var out = buffers.getBuffer(type); boolean drawn = false;
             for (Drop d : DROPS) {

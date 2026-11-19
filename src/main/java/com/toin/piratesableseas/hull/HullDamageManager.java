@@ -4,7 +4,7 @@ import com.toin.piratesableseas.SableSeasConfig;
 import com.toin.piratesableseas.compat.aeronautics.SableSubLevelHandler;
 import com.toin.piratesableseas.flood.ShipFloodManager;
 import com.toin.piratesableseas.network.HullDamagePayload;
-import com.toin.piratesableseas.network.WaterSprayPayload;
+import com.toin.piratesableseas.network.HullLeakPayload;
 import com.toin.piratesableseas.registry.ModItems;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -101,6 +101,12 @@ public final class HullDamageManager {
     }
     public static void tick(ServerLevel level) {
         HullDamageData data = HullDamageData.get(level);
+        if (level.getGameTime() % 4 == 0) {
+            boolean changed = data.syncedRevision != data.revision;
+            for (ServerPlayer player : level.players()) if (changed || !data.receivers.contains(player.getUUID())) sync(player);
+            data.syncedRevision = data.revision;
+            data.receivers.removeIf(id -> level.players().stream().noneMatch(player -> player.getUUID().equals(id)));
+        }
         if (level.getGameTime() % 6 == 0 && SableSeasConfig.floodingEnabled.get()) {
             for (var d : List.copyOf(data.damage.values())) {
                 BlockPos pos = BlockPos.of(d.pos());
@@ -119,17 +125,13 @@ public final class HullDamageManager {
                     BlockPos inside = pos.relative(out.getOpposite());
                     float added = ShipFloodManager.addWater(level, d.shipId(), inside.getX(), inside.getY(), inside.getZ(), BreachMath.inflow(head, SableSeasConfig.floodRate.get()));
                     if (added <= 0) continue;
-                    WaterSprayPayload spray = new WaterSprayPayload(d.shipId(), pos.getX() + 0.5 - out.getStepX() * 0.54,
-                            pos.getY() + 0.45, pos.getZ() + 0.5 - out.getStepZ() * 0.54, -out.getStepX() * 0.15, 0.035, -out.getStepZ() * 0.15, true);
-                    for (ServerPlayer player : level.players()) if (player.distanceToSqr(world[0], world[1], world[2]) < 128 * 128) PacketDistributor.sendToPlayer(player, spray);
+                    var leak = new HullLeakPayload(d.shipId(), d.pos(), (float) Math.min(head, 4));
+                    for (ServerPlayer player : level.players()) {
+                        if (player.distanceToSqr(world[0], world[1], world[2]) < 128 * 128)
+                            PacketDistributor.sendToPlayer(player, leak);
+                    }
                 } catch (Throwable ignored) {}
             }
-        }
-        if (level.getGameTime() % 4 == 0) {
-            boolean changed = data.syncedRevision != data.revision;
-            for (ServerPlayer player : level.players()) if (changed || !data.receivers.contains(player.getUUID())) sync(player);
-            data.syncedRevision = data.revision;
-            data.receivers.removeIf(id -> level.players().stream().noneMatch(player -> player.getUUID().equals(id)));
         }
     }
     private static void transform(double[] p, double x, double y, double z, double[] out) {

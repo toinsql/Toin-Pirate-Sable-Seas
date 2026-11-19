@@ -4,6 +4,10 @@ Implementação de 2026-11-19, NeoForge 1.21.1 / Java 21.
 
 Atualização: coleta agora é exclusiva do **balde de madeira**, preservando volumes parciais; a névoa do despejo fica parada e a água avança devagar. O comando de furo e a correção do recorte externo estão em [M8_wooden_bucket_and_occlusion.md](M8_wooden_bucket_and_occlusion.md). As instruções históricas abaixo sobre balde vazio referem-se agora ao de madeira.
 
+O furo e o remendo agora usam a matriz com que o Sable desenha o casco e ficam ancorados na face do bloco. Cada furo ativo tem um jato curvo e contínuo, com a textura de pressão animada ao longo da água. Confira em movimento, de dentro e de fora, primeiro com o furo submerso e depois com o remendo aplicado. Em multiplayer, atualize o mod no servidor e nos clientes para usar o pacote de pressão.
+
+Nesta correção, `compileJava test sdvMarineCheck` passou com 369 testes e o servidor dedicado de QA iniciou e se conectou ao subsistema físico do Sable. O teste de servidor foi encerrado após a inicialização. A confirmação visual no cliente continua pendente.
+
 ## Como usar
 
 - Shift + botão direito com balde de água lança um jato com os materiais personalizados de lâminas/gotas e névoa dos impactos de ondas. O balde não aparece voando. Sem Shift, continua a colocação vanilla de água.
@@ -13,7 +17,7 @@ Atualização: coleta agora é exclusiva do **balde de madeira**, preservando vo
 - O furo aparece em duas faces horizontais opostas: exterior e interior. É um decal de dano, sem abrir passagem para entidades ou retirar a oclusão do casco. A entrada de água é calculada separadamente.
 - Faça **Tábuas de Remendo** com **três blocos de tábuas de qualquer madeira na diagonal**. Madeiras diferentes podem ser misturadas. A receita produz um item de reparo.
 - Clique com o item na face furada. Consome um item fora do criativo e coloca a peça fina só naquela face. Um remendo veda o vazamento; a outra face mantém o aspecto furado até ser remendada também. Não são colocadas duas peças automaticamente.
-- Gotas dos jatos ficam brevemente na superfície atingida antes de desaparecer. As poças têm persistência independente desses efeitos visuais temporários.
+- Gotas dos baldes ficam brevemente na superfície atingida antes de desaparecer. As poças têm persistência independente desses efeitos visuais temporários.
 
 ## Implementação
 
@@ -27,7 +31,9 @@ Cada seis ticks, um furo não vedado amostra o mar no lado de fora, com a pose l
 
 `SurfaceFloodGrid` conserva o volume fora de absorção por água/remoção por terreno, usando assentamento para baixo e equalização horizontal por buffer secundário. Não carrega chunks para seguir água. `SurfaceFloodData` salva níveis como float para não perder películas muito pequenas por quantização; envia snapshots limitados a cada quatro ticks somente quando mudam, além do login/troca de dimensão. Renderização segue a pose do navio quando a célula pertence a um plot. Água solta só passa a contribuir para o peso existente quando entra no FloodGrid do compartimento; a consulta de nado/câmera existente continua ligada ao compartimento.
 
-`WaterSprayRenderer` usa os mesmos recortes de materiais dos impactos grandes para o balde, mais o novo atlas de vazamentos. Usa quedas balísticas, colisão, rotação de recortes, bordas suaves e resíduos de aproximadamente dois segundos. Limita a 384 gotas e 96 blocos de distância. A parcela física do balde é uma entidade invisível e autoritativa; suas gotas visuais não criam volume individualmente. Jatos são enviados apenas a jogadores em até 128 blocos.
+`HullDamageRenderer` começa no pivô interpolado do Sable e desloca até o bloco antes de emitir os vértices. Para furo e remendo, escolhe uma face da forma do bloco e descarrega os seus lotes no mesmo estágio de renderização. O cliente recebe pressão do servidor enquanto entra água pelo furo, interpola as mudanças e desenha um único jato que afina e curva para baixo. A textura desliza no sentido do fluxo. O jato se limita pela primeira colisão do seu eixo com o casco. Quando a pressão para de chegar, o cliente mantém o último valor por até 12 ticks contados desde a amostra, depois dissipa o jato em 6 ticks. Remendar qualquer lado encerra o desenho assim que a atualização de dano é recebida.
+
+`WaterSprayRenderer` usa os recortes dos impactos grandes para o balde, com colisão e resíduos de aproximadamente dois segundos. Limita a 384 gotas e 96 blocos de distância. A parcela física do balde é uma entidade invisível e autoritativa. A pressão do furo é enviada a jogadores em até 128 blocos.
 
 Os snapshots de dano são enviados quando há alterações (até a cada quatro ticks) e a novos jogadores; reparos não dependem de alteração do BlockState. O cache de dano, poças e gotas é limpo na saída/troca de mundo.
 
@@ -35,7 +41,7 @@ Os snapshots de dano são enviados quando há alterações (até a cada quatro t
 
 - `docs/models/repair_plank.bbmodel`: criado no Blockbench Desktop pelo MCP de Jason J. Gardner, com Computer Use para inspecionar a interface e conferir o resultado. Duas tábuas, travessa e quatro pregos; sete elementos. O plugin já estava instalado (1.10.1); a cópia solicitada foi baixada para `build/qa/hull-breaches/blockbench-mcp.js`. Não foi necessário reinstalar nem modificar a configuração global do Codex. Projeto e modelo foram exportados pelo plugin.
 - `assets/sableseas/models/item/repair_plank.json`: geometria exportada e adaptada para 1.21.1, com referências vanilla de madeira/metal e transformações de exibição do item. Não contém o cabeçalho 26.3 do formato padrão atual do Blockbench.
-- `assets/sableseas/textures/environment/hull_leak_spray_v1.png`: nova máscara original de densidade de água pressurizada, preto/branco, convertida para alpha ao preparar o atlas. Usada em recortes irregulares, não esticada inteira sobre um retângulo.
+- `assets/sableseas/textures/environment/hull_leak_spray_v1.png`: máscara original de densidade de água pressurizada, preto e branco. O renderizador espelha um recorte para gerar a textura contínua que percorre o jato.
 - `assets/sableseas/textures/environment/hull_puncture_v1.png`: novo decal original com centro escuro e perímetro transparente. Tingido conforme madeira/outros materiais.
 
 As duas imagens foram geradas pelo imagegen integrado. Os PNGs anteriores de espuma/espirros não foram substituídos. Repositório do plugin: https://github.com/jasonjgardner/blockbench-mcp-plugin

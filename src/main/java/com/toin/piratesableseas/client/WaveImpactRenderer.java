@@ -30,8 +30,9 @@ import org.joml.Vector3f;
 public final class WaveImpactRenderer {
     private static final ResourceLocation[] MASKS = {
             id("textures/environment/wave_spray_sheets_v1.png"), id("textures/environment/wave_spray_mist_v1.png"), id("textures/environment/hull_leak_spray_v1.png")};
-    private static final ResourceLocation[] TEXTURES = {id("dynamic/wave_sheets"), id("dynamic/wave_mist_cards"), id("dynamic/wave_wet_cards"), id("dynamic/hull_leak_cards")};
-    private static final RenderType[] TYPES = {SprayType.create(TEXTURES[0]), SprayType.create(TEXTURES[1]), SprayType.create(TEXTURES[2]), SprayType.create(TEXTURES[3])};
+    private static final ResourceLocation[] TEXTURES = {id("dynamic/wave_sheets"), id("dynamic/wave_mist_cards"), id("dynamic/wave_wet_cards"), id("dynamic/hull_leak_stream")};
+    private static final RenderType[] TYPES = {SprayType.create(TEXTURES[0], false), SprayType.create(TEXTURES[1], false),
+            SprayType.create(TEXTURES[2], false), SprayType.create(TEXTURES[3], true)};
     private static final MultiBufferSource.BufferSource BUFFERS = buffers();
     private static final Map<ClientSubLevel, State> STATES = new WeakHashMap<>();
     private static ClientLevel lastLevel;
@@ -55,7 +56,8 @@ public final class WaveImpactRenderer {
         return MultiBufferSource.immediateWithBuffers(fixed, new ByteBufferBuilder(256));
     }
     private static ResourceLocation id(String path) { return ResourceLocation.fromNamespaceAndPath("sableseas", path); }
-    static RenderType sprayType(int material) { return prepareTextures() ? TYPES[material == 2 ? 3 : material == 1 ? 1 : 2] : null; }
+    static RenderType sprayType(int material) { return prepareTextures() ? TYPES[material == 1 ? 1 : 2] : null; }
+    static RenderType leakType() { return prepareTextures() ? TYPES[3] : null; }
 
     /** Called on the render thread by the resource reload listener. */
     public static void releaseTextures() {
@@ -69,6 +71,12 @@ public final class WaveImpactRenderer {
             for (int i = 0; i < MASKS.length; i++) {
                 try (var stream = mc.getResourceManager().open(MASKS[i])) {
                     NativeImage image = NativeImage.read(stream);
+                    if (i == 2) {
+                        try (image) {
+                            register(mc, TEXTURES[3], streamTexture(image));
+                        }
+                        continue;
+                    }
                     // Bake small varied crops with organic transparent perimeters.
                     // The complete material tile is never stamped onto a droplet/deck patch.
                     NativeImage cards = new NativeImage(WaveSprayMath.ATLAS, WaveSprayMath.ATLAS, false);
@@ -82,7 +90,7 @@ public final class WaveImpactRenderer {
                             cards.setPixelRGBA((variant & 3) * WaveSprayMath.TILE + x, (variant >>> 2) * WaveSprayMath.TILE + y, (alpha << 24) | 0xffffff);
                         }
                     }
-                    register(mc, TEXTURES[i == 0 ? 2 : i == 1 ? 1 : 3], cards);
+                    register(mc, TEXTURES[i == 0 ? 2 : 1], cards);
                     if (i == 0) {
                         for (int y = 0; y < image.getHeight(); y++) for (int x = 0; x < image.getWidth(); x++)
                             image.setPixelRGBA(x, y, (WaveSprayMath.alpha((image.getPixelRGBA(x, y) & 255) / 255.0, 1) << 24) | 0xffffff);
@@ -101,6 +109,21 @@ public final class WaveImpactRenderer {
         DynamicTexture texture = new DynamicTexture(image);
         mc.getTextureManager().register(id, texture);
         texture.setFilter(true, false);
+    }
+    private static NativeImage streamTexture(NativeImage source) {
+        int size = 128;
+        NativeImage texture = new NativeImage(size, size, false);
+        // Mirror a crop so it tiles around and along the jet without exposing a texture edge.
+        // Keep a translucent core underneath the highlights so the flow stays connected.
+        for (int y = 0; y < size; y++) for (int x = 0; x < size; x++) {
+            double u = 1 - Math.abs(2.0 * x / (size - 1) - 1);
+            double v = 1 - Math.abs(2.0 * y / (size - 1) - 1);
+            double density = sample(source, 0.35 + 0.23 * u, 0.19 + 0.58 * v);
+            int alpha = 107 + WaveSprayMath.alpha(density, 0.58);
+            int brightness = 190 + (int) (65 * density);
+            texture.setPixelRGBA(x, y, (alpha << 24) | (brightness * 0x010101));
+        }
+        return texture;
     }
     private static double sample(NativeImage image, double u, double v) {
         double x = u * (image.getWidth() - 1), y = v * (image.getHeight() - 1);
@@ -305,11 +328,11 @@ public final class WaveImpactRenderer {
     }
     private static final class SprayType extends RenderType {
         private SprayType() { super("unused", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, false, true, () -> {}, () -> {}); }
-        static RenderType create(ResourceLocation texture) {
+        static RenderType create(ResourceLocation texture, boolean cull) {
             return RenderType.create("sableseas_wave_impact_" + texture.getPath(), DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS,
                     262144, false, true, CompositeState.builder().setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_SHADER)
                             .setTextureState(new TextureStateShard(texture, true, false)).setTransparencyState(TRANSLUCENT_TRANSPARENCY)
-                            .setLightmapState(LIGHTMAP).setOverlayState(OVERLAY).setCullState(NO_CULL)
+                            .setLightmapState(LIGHTMAP).setOverlayState(OVERLAY).setCullState(cull ? CULL : NO_CULL)
                             .setDepthTestState(LEQUAL_DEPTH_TEST).setWriteMaskState(COLOR_WRITE).createCompositeState(false));
         }
     }

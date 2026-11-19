@@ -136,6 +136,8 @@ public class SableSeasMod {
         PayloadRegistrar registrar = event.registrar(MOD_ID);
         registrar.playToClient(com.toin.piratesableseas.network.HullDamagePayload.TYPE,
                 com.toin.piratesableseas.network.HullDamagePayload.STREAM_CODEC, com.toin.piratesableseas.network.HullDamagePayload::handle);
+        registrar.playToClient(com.toin.piratesableseas.network.HullLeakPayload.TYPE,
+                com.toin.piratesableseas.network.HullLeakPayload.STREAM_CODEC, com.toin.piratesableseas.network.HullLeakPayload::handle);
         registrar.playToClient(com.toin.piratesableseas.network.SurfaceFloodPayload.TYPE,
                 com.toin.piratesableseas.network.SurfaceFloodPayload.STREAM_CODEC, com.toin.piratesableseas.network.SurfaceFloodPayload::handle);
         registrar.playToClient(com.toin.piratesableseas.network.WaterSprayPayload.TYPE,

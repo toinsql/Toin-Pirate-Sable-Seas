@@ -1,0 +1,30 @@
+package com.toin.piratesableseas.client;
+
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class HullLeakMathTest {
+    @Test void pressureStaysContinuousBetweenSixTickSamplesAndAcrossADelayedSample() {
+        var pressure = new HullLeakMath.Pressure(0, 0, 1);
+        double now = 6;
+        for (int sample = 0; sample < 100; sample++) {
+            double before = pressure.at(now);
+            pressure = pressure.refresh(now, sample % 3 == 0 ? 0.12 : 1.5);
+            assertEquals(before, pressure.at(now), 1e-9);
+            double interval = sample == 2 ? 13 : 6;
+            for (double elapsed = 0; elapsed < interval; elapsed += 0.1) {
+                assertTrue(pressure.at(now + elapsed) > 0, "The jet must not restart between messages");
+            }
+            now += interval;
+        }
+    }
+
+    @Test void stoppedPressureFadesInsteadOfLeavingAStaleJet() {
+        var pressure = new HullLeakMath.Pressure(5, 1, 1);
+        assertEquals(1, pressure.at(17), 1e-9);
+        assertEquals(0.5, pressure.at(20), 1e-9);
+        assertEquals(0, pressure.at(23), 1e-9);
+        assertTrue(pressure.expired(23));
+    }
+}

@@ -79,6 +79,7 @@ public class SableSeasClient {
         com.toin.piratesableseas.flood.ClientFloodCache.clear();
         com.toin.piratesableseas.flood.SurfaceFloodData.CLIENT.clear();
         com.toin.piratesableseas.network.HullDamagePayload.CLIENT.clear();
+        HullDamageRenderer.clear();
         WaterSprayRenderer.clear();
     }
 
