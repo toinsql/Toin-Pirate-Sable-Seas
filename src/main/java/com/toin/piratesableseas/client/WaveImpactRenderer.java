@@ -41,10 +41,12 @@ public final class WaveImpactRenderer {
     private static final class State {
         HullCrestMask mask; long[] next; long tick = Long.MIN_VALUE, seen;
         int rimCursor;
+        final double[] previousPose = new double[10];
+        double previousTime = Double.NaN;
         final List<Burst> bursts = new ArrayList<>();
         final List<Drop> drops = new ArrayList<>();
     }
-    private record Burst(HullCrestMask.Rim rim, double head, long start, double duration, double floor, int style, boolean crestContact) {}
+    private record Burst(HullCrestMask.Rim rim, double head, long start, double duration, double floor, int style, boolean crestContact, double strength) {}
     private static final class Drop {
         double x, y, z, px, py, pz, vx, vy, vz;
         int age, life = 60, style; boolean grounded; float size, angle;
@@ -171,8 +173,10 @@ public final class WaveImpactRenderer {
                 if (state.next == null || state.next.length != mask.rims().size()) state.next = new long[mask.rims().size()];
             }
             if (state.tick != tick) {
+                double elapsed = (tick + partial - state.previousTime) / 20.0;
                 state.tick = tick;
-                state.bursts.removeIf(b -> (tick - b.start) / 20.0 > b.duration + 0.25);
+                state.bursts.removeIf(b -> (tick - b.start) / 20.0 > Math.max(b.duration + 0.25,
+                        b.crestContact ? WaveImpactMath.SPLASH_SECONDS + 0.11 : 0));
                 tickDrops(level, state, chunks);
                 BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
                 HullInteriorMap.SolidQuery solid = (x, y, z) -> {
@@ -190,9 +194,21 @@ public final class WaveImpactRenderer {
                     transform(pose, rim.x(), rim.y(), rim.z(), world);
                     transform(pose, rim.x() + rim.dx(), rim.y(), rim.z() + rim.dz(), normal);
                     var config = GerstnerOcean.getConfig();
-                    if (!WaveImpactMath.facesWave(normal[0] - world[0], normal[2] - world[2], config.windDirX(), config.windDirZ())) continue;
+                    double nx = normal[0] - world[0], ny = normal[1] - world[1], nz = normal[2] - world[2];
+                    double x = world[0], y = world[1], z = world[2];
                     double head = OceanRenderer.displayedRimHead(level, pose, rim, world);
                     if (!Double.isFinite(head) || head <= 0.01) continue;
+                    double vx = 0, vy = 0, vz = 0;
+                    if (elapsed > 0 && elapsed <= 0.15) {
+                        transform(state.previousPose, rim.x(), rim.y(), rim.z(), world);
+                        vx = (x - world[0]) / elapsed;
+                        vy = (y - world[1]) / elapsed;
+                        vz = (z - world[2]) / elapsed;
+                    }
+                    var water = GerstnerOcean.getWaterFlowVelocity(level, x, z, tick, partial);
+                    double closing = WaveImpactMath.closingSpeed(vx - water.x(), vy - water.y(), vz - water.z(), nx, ny, nz);
+                    if (closing < 0.15 && !WaveImpactMath.facesWave(nx, nz, config.windDirX(), config.windDirZ())) continue;
+                    double strength = closing * closing / (9 + closing * closing);
                     boolean crestContact = false;
                     for (int sample = -1; sample <= 1 && !crestContact; sample++) {
                         double side = sample * 0.49;
@@ -203,9 +219,9 @@ public final class WaveImpactRenderer {
                     state.next[i] = tick + WaveImpactMath.COOLDOWN_TICKS; impacts++;
                     var hit = WaveImpactMath.landing(map, solid, rim, head);
                     double duration = hit == null ? 1.2 : hit.time(), floor = hit == null ? rim.y() - 3 : hit.y();
-                    state.bursts.add(new Burst(rim, head, tick, duration, floor, ((int) tick ^ i * 23) & 15, crestContact));
+                    state.bursts.add(new Burst(rim, head, tick, duration, floor, ((int) tick ^ i * 23) & 15, crestContact, strength));
                     Random random = new Random(ship.getUniqueId().hashCode() ^ tick ^ (i * 7919L));
-                    for (int j = 0; j < 8 && budget > 0 && state.drops.size() < 128; j++, budget--) {
+                    for (int j = 0; j < 6 + (int) (18 * strength) && budget > 0 && state.drops.size() < 128; j++, budget--) {
                         Drop d = new Drop();
                         double side = random.nextDouble() - 0.5;
                         d.px = d.x = rim.x() - rim.dx() * 0.06 + rim.dz() * side;
@@ -213,12 +229,14 @@ public final class WaveImpactRenderer {
                         d.pz = d.z = rim.z() - rim.dz() * 0.06 - rim.dx() * side;
                         d.vx = -rim.dx() * WaveImpactMath.speed(head) / 20 + (random.nextDouble() - 0.5) * 0.05;
                         d.vz = -rim.dz() * WaveImpactMath.speed(head) / 20 + (random.nextDouble() - 0.5) * 0.05;
-                        d.vy = WaveImpactMath.lift(head) / 20 + random.nextDouble() * 0.06;
+                        d.vy = WaveImpactMath.lift(head) / 20 + random.nextDouble() * (0.08 + strength * 0.21);
                         d.size = 0.035f + random.nextFloat() * 0.045f;
                         d.style = random.nextInt(16); d.angle = random.nextFloat() * (float) (Math.PI * 2);
                         state.drops.add(d);
                     }
                 }
+                System.arraycopy(pose, 0, state.previousPose, 0, pose.length);
+                state.previousTime = tick + partial;
             }
             if (state.bursts.isEmpty() && state.drops.isEmpty()) continue;
             transform(pose, map.minX() + 0.5, map.maxY() + 1, map.minZ() + 0.5, world);
@@ -243,9 +261,13 @@ public final class WaveImpactRenderer {
                 for (Burst burst : state.bursts) {
                     double age = (tick + partial - burst.start) / 20.0;
                     float alpha = WaveImpactMath.fade(age, burst.duration) * (float) Math.min(1, burst.head / 0.3);
-                    if (alpha <= 0) continue;
                     var rim = burst.rim;
-                    if (burst.crestContact) renderRisingSplash(splash, frame, n, map, burst, age, r, g, b, alpha, light);
+                    if (burst.crestContact) {
+                        int fans = 1 + (int) (burst.strength * 2.9);
+                        for (int fan = 0; fan < fans; fan++)
+                            renderRisingSplash(splash, frame, n, map, burst, age - fan * 0.055, fan, r, g, b, light);
+                    }
+                    if (alpha <= 0) continue;
                     double lo = Math.max(0, age - 0.22), hi = Math.min(age, burst.duration);
                     for (int strip = 0; strip < 8 && hi > lo; strip++) for (int band = 0; band < 6; band++) for (int c = 0; c < 4; c++) {
                         double along = (strip + (c >= 2 ? 1 : 0)) / 8.0;
@@ -287,27 +309,26 @@ public final class WaveImpactRenderer {
     }
 
     private static void renderRisingSplash(VertexConsumer out, PoseStack.Pose frame, Vector3f n, HullInteriorMap map,
-            Burst burst, double age, float red, float green, float blue, float alpha, int light) {
-        double life = 0.42 + (burst.style & 3) * 0.035;
-        double phase = age / life;
-        if (phase >= 1) return;
+            Burst burst, double age, int fan, float red, float green, float blue, int light) {
+        double rise = WaveImpactMath.splashScale(age);
+        if (rise <= 0) return;
+        double phase = age / WaveImpactMath.SPLASH_SECONDS;
         var rim = burst.rim;
-        double rise = Math.sin(Math.PI * phase);
-        double height = (0.25 + 0.8 * Math.sqrt(Math.min(2.5, burst.head))) * rise;
+        double height = (0.48 + 1.12 * Math.sqrt(Math.min(2.5, burst.head))) * (1 + 0.7 * burst.strength) * rise / (1 + 0.35 * fan);
         double width = height * 0.82;
-        float opacity = alpha * (float) (0.84 * (1 - phase * phase));
+        float opacity = (float) (Math.min(1, burst.head / 0.3) * 0.84 * (1 - phase * phase));
         // Curled sheet rooted on the wet outside face. Its lip peels over the rail.
         for (int row = 0; row < 4; row++) for (int col = 0; col < 4; col++) {
             for (int corner = 0; corner < 4; corner++) {
                 double u = (col + (corner == 1 || corner == 2 ? 1 : 0)) * 0.25;
                 double v = (row + (corner >= 2 ? 1 : 0)) * 0.25;
-                double side = (u - 0.5) * width;
+                double side = (u - 0.5) * width + (fan == 0 ? 0 : fan == 1 ? -0.32 : 0.32) * (1 + v);
                 double inward = -0.08 + v * v * height * (0.16 + 0.38 * phase)
                         + (u - 0.5) * (u - 0.5) * width * 0.24;
                 double x = rim.x() - rim.dx() * inward + rim.dz() * side;
                 double z = rim.z() - rim.dz() * inward - rim.dx() * side;
                 double y = rim.y() - HullWaveContact.CLEARANCE + v * height;
-                float texU = (float) ((burst.style & 1) == 0 ? u : 1 - u);
+                float texU = (float) (((burst.style + fan) & 1) == 0 ? u : 1 - u);
                 float edge = (float) Math.min(1, Math.min(v, Math.min(u, 1 - u)) * 8);
                 add(out, frame, n, map, x, y, z, texU, (float) (1 - v), red, green, blue, opacity * edge, light);
             }

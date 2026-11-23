@@ -7,6 +7,23 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class WaveImpactMathTest {
+    @Test void splashPeaksEarlyAndShrinksThroughTheThirtiethTick() {
+        assertEquals(0, WaveImpactMath.splashScale(0));
+        assertEquals(1, WaveImpactMath.splashScale(0.3));
+        double previous = 1;
+        for (int tick = 7; tick < 30; tick++) {
+            double scale = WaveImpactMath.splashScale(tick / 20.0);
+            assertTrue(scale > 0 && scale < previous);
+            previous = scale;
+        }
+        assertEquals(0, WaveImpactMath.splashScale(1.5));
+    }
+    @Test void headOnMotionAddsWhileFollowingAndTangentialMotionProduceLessSpray() {
+        assertEquals(5, WaveImpactMath.closingSpeed(2 - (-3), 0, 0, 2, 0, 0));
+        assertEquals(1, WaveImpactMath.closingSpeed(-2 - (-3), 0, 0, 2, 0, 0));
+        assertEquals(0, WaveImpactMath.closingSpeed(-4 - (-3), 0, 0, 2, 0, 0));
+        assertEquals(0, WaveImpactMath.closingSpeed(0, 1, 4, 2, 0, 0));
+    }
     @Test void sourceFacingRimsMatchActualGerstnerCrestMotionInEveryQuadrant() {
         var previous = GerstnerOcean.getActiveOctaves();
         try {

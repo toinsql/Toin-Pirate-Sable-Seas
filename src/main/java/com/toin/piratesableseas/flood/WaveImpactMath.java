@@ -7,8 +7,20 @@ import com.toin.piratesableseas.hull.HullInteriorMap;
 public final class WaveImpactMath {
     public static final double GRAVITY = 9.8;
     public static final int COOLDOWN_TICKS = 6;
+    public static final double SPLASH_SECONDS = 1.5;
+    public static double splashScale(double age) {
+        if (age <= 0 || age >= SPLASH_SECONDS) return 0;
+        if (age < 0.3) return Math.sin(age / 0.3 * Math.PI * 0.5);
+        double t = (age - 0.3) / (SPLASH_SECONDS - 0.3);
+        return 1 - t * t * (3 - 2 * t);
+    }
     public record Landing(int x, int y, int z, double time, boolean interior) {}
     private WaveImpactMath() {}
+    /** Hull velocity relative to water, projected onto the struck face's outward normal. */
+    public static double closingSpeed(double vx, double vy, double vz, double nx, double ny, double nz) {
+        double length = Math.sqrt(nx * nx + ny * ny + nz * nz);
+        return length > 1e-9 ? Math.max(0, (vx * nx + vy * ny + vz * nz) / length) : 0;
+    }
     /** Gerstner uses k*(D dot P) + omega*t, so crests travel along -D.
      * The incoming face's outward normal points toward the source, along +D. */
     public static boolean facesWave(double normalX, double normalZ, double windX, double windZ) {
