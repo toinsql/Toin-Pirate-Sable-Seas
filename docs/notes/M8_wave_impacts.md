@@ -60,3 +60,12 @@ Restart the client to load Java changes, then use the user's existing boat/camer
 7. In multiplayer, compare flood levels and verify both clients see spray. Exact visual pulse timing may differ. Save/reload should retain arrived flood volume and clear transient droplets.
 
 Visual density, scale, lifetime tuning, complex cross seas, large hull cost and representative multiplayer/FPS measurements remain pending user feedback.
+
+## Connected rim spray
+
+The client connects touching rim edges at the same elevation, including turns around the bow. Each uninterrupted wet run has a single peak. Local head and relative closing speed determine the peak, with a small preference for the existing peak to stabilize ties. Neighboring edge heights meet at their shared endpoint. A dry gap separates active runs, while recently wet edges lose height and opacity over 30 ticks. Drops detach at the peak when the relative closing speed reaches one block per second. Server flood parcels continue to follow their existing landing simulation.
+
+The two transparent materials were generated with built-in ImageGen and stored under `assets/sableseas/textures/environment`. The original prompts were:
+
+- `rim_foam.png` — “Photorealistic natural VFX game material, seamless horizontally tiling flattened ribbon of churning saltwater foam viewed side on. Consistent density across the width, intricate bubbles, silver-white threads and translucent gaps, irregular fading upper and lower borders. Transparent background. Wide landscape material swatch edge to edge horizontally. No objects or text.”
+- `rim_sheet.png` — “Photorealistic natural VFX game material for a curling sheet of seawater. Macro front view of a thin vertically stretched translucent silver sheet pierced by irregular holes and torn into wisps along its upper edge. Even scale across width, tileable left to right, transparent margins vertically, true alpha, monochrome for tinting. No scene, no objects, no text.”

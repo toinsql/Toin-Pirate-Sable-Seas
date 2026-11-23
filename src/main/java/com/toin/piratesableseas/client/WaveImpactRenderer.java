@@ -30,23 +30,23 @@ import org.joml.Vector3f;
 public final class WaveImpactRenderer {
     private static final ResourceLocation[] MASKS = {
             id("textures/environment/wave_spray_sheets_v1.png"), id("textures/environment/wave_spray_mist_v1.png"), id("textures/environment/hull_leak_spray_v1.png")};
-    private static final ResourceLocation[] TEXTURES = {id("dynamic/wave_sheets"), id("dynamic/wave_mist_cards"), id("dynamic/wave_wet_cards"), id("dynamic/hull_leak_stream")};
+    private static final ResourceLocation[] TEXTURES = {id("dynamic/wave_wet_cards"), id("dynamic/wave_mist_cards"), id("dynamic/hull_leak_stream")};
     private static final RenderType[] TYPES = {SprayType.create(TEXTURES[0], false), SprayType.create(TEXTURES[1], false),
-            SprayType.create(TEXTURES[2], false), SprayType.create(TEXTURES[3], true),
-            SprayType.create(id("textures/environment/hull_crest_splash.png"), false)};
+            SprayType.create(TEXTURES[2], true),
+            SprayType.create(id("textures/environment/rim_sheet.png"), false),
+            SprayType.create(id("textures/environment/rim_foam.png"), false)};
     private static final MultiBufferSource.BufferSource BUFFERS = buffers();
     private static final Map<ClientSubLevel, State> STATES = new WeakHashMap<>();
     private static ClientLevel lastLevel;
     private static boolean prepared;
     private static final class State {
-        HullCrestMask mask; long[] next; long tick = Long.MIN_VALUE, seen;
-        int rimCursor;
+        HullCrestMask mask; RimSprayBands bands; long tick = Long.MIN_VALUE, seen;
+
         final double[] previousPose = new double[10];
         double previousTime = Double.NaN;
-        final List<Burst> bursts = new ArrayList<>();
+
         final List<Drop> drops = new ArrayList<>();
     }
-    private record Burst(HullCrestMask.Rim rim, double head, long start, double duration, double floor, int style, boolean crestContact, double strength) {}
     private static final class Drop {
         double x, y, z, px, py, pz, vx, vy, vz;
         int age, life = 60, style; boolean grounded; float size, angle;
@@ -59,8 +59,8 @@ public final class WaveImpactRenderer {
         return MultiBufferSource.immediateWithBuffers(fixed, new ByteBufferBuilder(256));
     }
     private static ResourceLocation id(String path) { return ResourceLocation.fromNamespaceAndPath("sableseas", path); }
-    static RenderType sprayType(int material) { return prepareTextures() ? TYPES[material == 1 ? 1 : 2] : null; }
-    static RenderType leakType() { return prepareTextures() ? TYPES[3] : null; }
+    static RenderType sprayType(int material) { return prepareTextures() ? TYPES[material == 1 ? 1 : 0] : null; }
+    static RenderType leakType() { return prepareTextures() ? TYPES[2] : null; }
 
     /** Called on the render thread by the resource reload listener. */
     public static void releaseTextures() {
@@ -76,7 +76,7 @@ public final class WaveImpactRenderer {
                     NativeImage image = NativeImage.read(stream);
                     if (i == 2) {
                         try (image) {
-                            register(mc, TEXTURES[3], streamTexture(image));
+                            register(mc, TEXTURES[2], streamTexture(image));
                         }
                         continue;
                     }
@@ -93,12 +93,8 @@ public final class WaveImpactRenderer {
                             cards.setPixelRGBA((variant & 3) * WaveSprayMath.TILE + x, (variant >>> 2) * WaveSprayMath.TILE + y, (alpha << 24) | 0xffffff);
                         }
                     }
-                    register(mc, TEXTURES[i == 0 ? 2 : 1], cards);
-                    if (i == 0) {
-                        for (int y = 0; y < image.getHeight(); y++) for (int x = 0; x < image.getWidth(); x++)
-                            image.setPixelRGBA(x, y, (WaveSprayMath.alpha((image.getPixelRGBA(x, y) & 255) / 255.0, 1) << 24) | 0xffffff);
-                        register(mc, TEXTURES[0], image);
-                    } else image.close();
+                    register(mc, TEXTURES[i], cards);
+                    image.close();
                 }
             }
             prepared = true;
@@ -170,32 +166,29 @@ public final class WaveImpactRenderer {
             var mask = map.crestMask();
             if (state.mask != mask) {
                 state.mask = mask;
-                if (state.next == null || state.next.length != mask.rims().size()) state.next = new long[mask.rims().size()];
+                if (state.bands == null || !state.bands.rims.equals(mask.rims())) state.bands = new RimSprayBands(mask.rims());
             }
             if (state.tick != tick) {
                 double elapsed = (tick + partial - state.previousTime) / 20.0;
                 state.tick = tick;
-                state.bursts.removeIf(b -> (tick - b.start) / 20.0 > Math.max(b.duration + 0.25,
-                        b.crestContact ? WaveImpactMath.SPLASH_SECONDS + 0.11 : 0));
                 tickDrops(level, state, chunks);
-                BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-                HullInteriorMap.SolidQuery solid = (x, y, z) -> {
-                    LevelChunk c = chunks.get(ChunkPos.asLong(x >> 4, z >> 4));
-                    return c != null && c.getBlockState(pos.set(x, y, z)).blocksMotion();
-                };
-                int impacts = 0;
-                int rimCount = mask.rims().size(), start = state.rimCursor;
-                // Resume after the previous site when the burst budget fills.
-                for (int visited = 0; visited < rimCount && impacts < 8 && state.bursts.size() < 24; visited++) {
-                    int i = (start + visited) % rimCount;
-                    state.rimCursor = (i + 1) % rimCount;
-                    if (tick < state.next[i]) continue;
-                    var rim = mask.rims().get(i);
+                var config = GerstnerOcean.getConfig();
+                for (var face : state.bands.faces) {
+                    face.head = 0;
+                    var rim = face.rim;
                     transform(pose, rim.x(), rim.y(), rim.z(), world);
                     transform(pose, rim.x() + rim.dx(), rim.y(), rim.z() + rim.dz(), normal);
-                    var config = GerstnerOcean.getConfig();
+
                     double nx = normal[0] - world[0], ny = normal[1] - world[1], nz = normal[2] - world[2];
                     double x = world[0], y = world[1], z = world[2];
+                    boolean crestContact = false;
+                    for (int sample = -1; sample <= 1 && !crestContact; sample++) {
+                        double side = sample * 0.49;
+                        transform(pose, rim.x() + rim.dx() * 0.04 + rim.dz() * side, rim.y(),
+                                rim.z() + rim.dz() * 0.04 - rim.dx() * side, world);
+                        crestContact = OceanRenderer.hasCrestContact(level, world[0], world[2]);
+                    }
+                    if (!crestContact) continue;
                     double head = OceanRenderer.displayedRimHead(level, pose, rim, world);
                     if (!Double.isFinite(head) || head <= 0.01) continue;
                     double vx = 0, vy = 0, vz = 0;
@@ -209,24 +202,21 @@ public final class WaveImpactRenderer {
                     double closing = WaveImpactMath.closingSpeed(vx - water.x(), vy - water.y(), vz - water.z(), nx, ny, nz);
                     if (closing < 0.15 && !WaveImpactMath.facesWave(nx, nz, config.windDirX(), config.windDirZ())) continue;
                     double strength = closing * closing / (9 + closing * closing);
-                    boolean crestContact = false;
-                    for (int sample = -1; sample <= 1 && !crestContact; sample++) {
-                        double side = sample * 0.49;
-                        transform(pose, rim.x() + rim.dx() * 0.04 + rim.dz() * side, rim.y(),
-                                rim.z() + rim.dz() * 0.04 - rim.dx() * side, world);
-                        crestContact = OceanRenderer.hasCrestContact(level, world[0], world[2]);
-                    }
-                    state.next[i] = tick + WaveImpactMath.COOLDOWN_TICKS; impacts++;
-                    var hit = WaveImpactMath.landing(map, solid, rim, head);
-                    double duration = hit == null ? 1.2 : hit.time(), floor = hit == null ? rim.y() - 3 : hit.y();
-                    state.bursts.add(new Burst(rim, head, tick, duration, floor, ((int) tick ^ i * 23) & 15, crestContact, strength));
-                    if (closing < 1.0) continue; // Relative approach speed in blocks per second.
-                    Random random = new Random(ship.getUniqueId().hashCode() ^ tick ^ (i * 7919L));
+                    face.head = head;
+                    face.closing = closing;
+                    face.strength = strength;
+                }
+                state.bands.update(tick);
+                for (var face : state.bands.faces) {
+                    if (!face.emit) continue;
+                    var rim = face.rim;
+                    double head = face.head, strength = face.strength;
+                    Random random = new Random(ship.getUniqueId().hashCode() ^ tick ^ rim.hashCode());
                     for (int j = 0; j < 6 + (int) (18 * strength) && budget > 0 && state.drops.size() < 128; j++, budget--) {
                         Drop d = new Drop();
                         double side = random.nextDouble() - 0.5;
                         d.px = d.x = rim.x() - rim.dx() * 0.06 + rim.dz() * side;
-                        d.py = d.y = rim.y() + 0.04;
+                        d.py = d.y = rim.y() + Math.max(0.04, face.height * 0.7);
                         d.pz = d.z = rim.z() - rim.dz() * 0.06 - rim.dx() * side;
                         d.vx = -rim.dx() * WaveImpactMath.speed(head) / 20 + (random.nextDouble() - 0.5) * 0.05;
                         d.vz = -rim.dz() * WaveImpactMath.speed(head) / 20 + (random.nextDouble() - 0.5) * 0.05;
@@ -239,7 +229,7 @@ public final class WaveImpactRenderer {
                 System.arraycopy(pose, 0, state.previousPose, 0, pose.length);
                 state.previousTime = tick + partial;
             }
-            if (state.bursts.isEmpty() && state.drops.isEmpty()) continue;
+            if (state.drops.isEmpty() && state.bands.faces.stream().noneMatch(f -> f.wetness + f.previousWetness > 0.001)) continue;
             transform(pose, map.minX() + 0.5, map.maxY() + 1, map.minZ() + 0.5, world);
             BlockPos lightPos = BlockPos.containing(world[0], world[1], world[2]);
             int light = level.hasChunk(lightPos.getX() >> 4, lightPos.getZ() >> 4) ? LevelRenderer.getLightColor(level, lightPos) : LightTexture.FULL_BRIGHT;
@@ -257,43 +247,12 @@ public final class WaveImpactRenderer {
                 Quaternionf localCamera = new Quaternionf((float) q.x(), (float) q.y(), (float) q.z(), (float) q.w()).conjugate().mul(event.getCamera().rotation());
                 Vector3f right = new Vector3f(1, 0, 0).rotate(localCamera), up = new Vector3f(0, 1, 0).rotate(localCamera);
                 Vector3f floorRight = new Vector3f(1, 0, 0), floorUp = new Vector3f(0, 0, 1);
-                var sheets = BUFFERS.getBuffer(TYPES[0]); var mist = BUFFERS.getBuffer(TYPES[1]); var wet = BUFFERS.getBuffer(TYPES[2]);
-                var splash = BUFFERS.getBuffer(TYPES[4]);
-                for (Burst burst : state.bursts) {
-                    double age = (tick + partial - burst.start) / 20.0;
-                    float alpha = WaveImpactMath.fade(age, burst.duration) * (float) Math.min(1, burst.head / 0.3);
-                    var rim = burst.rim;
-                    if (burst.crestContact) {
-                        int fans = 1 + (int) (burst.strength * 2.9);
-                        for (int fan = 0; fan < fans; fan++)
-                            renderRisingSplash(splash, frame, n, map, burst, age - fan * 0.055, fan, r, g, b, light);
-                    }
-                    if (alpha <= 0) continue;
-                    double lo = Math.max(0, age - 0.22), hi = Math.min(age, burst.duration);
-                    for (int strip = 0; strip < 8 && hi > lo; strip++) for (int band = 0; band < 6; band++) for (int c = 0; c < 4; c++) {
-                        double along = (strip + (c >= 2 ? 1 : 0)) / 8.0;
-                        double t = lo + (hi - lo) * along;
-                        double across = -1 + (band + (c == 1 || c == 2 ? 1 : 0)) / 3.0;
-                        double width = (0.5 + t * 0.35) * (0.92 + 0.08 * Math.sin(t * 8 + burst.style));
-                        double side = across * width;
-                        double x = rim.x() - rim.dx() * (0.06 + WaveImpactMath.speed(burst.head) * t) + rim.dz() * side;
-                        double z = rim.z() - rim.dz() * (0.06 + WaveImpactMath.speed(burst.head) * t) - rim.dx() * side;
-                        double y = Math.max(burst.floor + 0.006, WaveImpactMath.height(rim.y() + 0.03, WaveImpactMath.lift(burst.head), t));
-                        float u = (float) (side / WaveSprayMath.METRES_PER_TILE + burst.style * 0.137);
-                        float v = (float) (WaveSprayMath.pathLength(WaveImpactMath.speed(burst.head), WaveImpactMath.lift(burst.head), WaveImpactMath.GRAVITY, t)
-                                / WaveSprayMath.METRES_PER_TILE - age * 0.2 + burst.style * 0.193);
-                        add(sheets, frame, n, map, x, y, z, u, v, r, g, b, alpha * 0.85f * (float) WaveSprayMath.ribbonFeather(across, along), light);
-                    }
-                    for (int piece = 0; piece < 3; piece++) {
-                        double t = Math.max(0, Math.min(age, burst.duration) - piece * 0.035);
-                        double side = (piece - 1) * 0.22;
-                        double x = rim.x() - rim.dx() * WaveImpactMath.speed(burst.head) * t + rim.dz() * side;
-                        double z = rim.z() - rim.dz() * WaveImpactMath.speed(burst.head) * t - rim.dx() * side;
-                        double y = Math.max(burst.floor + 0.12, WaveImpactMath.height(rim.y() + 0.2, WaveImpactMath.lift(burst.head), t));
-                        double radius = 0.32 + t * 0.08;
-                        billboard(mist, frame, n, map, right, up, x, y, z, radius, radius,
-                                (burst.style + piece * 5) & 15, burst.style * 0.71 + piece, r, g, b, alpha * 0.38f, light);
-                    }
+                var mist = BUFFERS.getBuffer(TYPES[1]); var wet = BUFFERS.getBuffer(TYPES[0]);
+                var sheet = BUFFERS.getBuffer(TYPES[3]); var foam = BUFFERS.getBuffer(TYPES[4]);
+                for (var face : state.bands.faces) {
+                    if (face.wetness + face.previousWetness <= 0.001) continue;
+                    renderBand(sheet, frame, n, map, face, partial, tick, false, r, g, b, light);
+                    renderBand(foam, frame, n, map, face, partial, tick, true, r, g, b, light);
                 }
                 for (Drop d : state.drops) {
                     double x = d.px + (d.x - d.px) * partial, y = d.py + (d.y - d.py) * partial, z = d.pz + (d.z - d.pz) * partial;
@@ -309,32 +268,38 @@ public final class WaveImpactRenderer {
         if (drawn) for (var type : TYPES) BUFFERS.endBatch(type);
     }
 
-    private static void renderRisingSplash(VertexConsumer out, PoseStack.Pose frame, Vector3f n, HullInteriorMap map,
-            Burst burst, double age, int fan, float red, float green, float blue, int light) {
-        double rise = WaveImpactMath.splashScale(age);
-        if (rise <= 0) return;
-        double phase = age / WaveImpactMath.SPLASH_SECONDS;
-        var rim = burst.rim;
-        double height = (0.48 + 1.12 * Math.sqrt(Math.min(2.5, burst.head))) * (1 + 0.7 * burst.strength) * rise / (1 + 0.35 * fan);
-        double width = height * 0.82;
-        float opacity = (float) (Math.min(1, burst.head / 0.3) * 0.84 * (1 - phase * phase));
-        // Curled sheet rooted on the wet outside face. Its lip peels over the rail.
-        for (int row = 0; row < 4; row++) for (int col = 0; col < 4; col++) {
-            for (int corner = 0; corner < 4; corner++) {
-                double u = (col + (corner == 1 || corner == 2 ? 1 : 0)) * 0.25;
-                double v = (row + (corner >= 2 ? 1 : 0)) * 0.25;
-                double side = (u - 0.5) * width + (fan == 0 ? 0 : fan == 1 ? -0.32 : 0.32) * (1 + v);
-                double inward = -0.08 + v * v * height * (0.16 + 0.38 * phase)
-                        + (u - 0.5) * (u - 0.5) * width * 0.24;
-                double x = rim.x() - rim.dx() * inward + rim.dz() * side;
-                double z = rim.z() - rim.dz() * inward - rim.dx() * side;
-                double y = rim.y() - HullWaveContact.CLEARANCE + v * height;
-                float texU = (float) (((burst.style + fan) & 1) == 0 ? u : 1 - u);
-                float edge = (float) Math.min(1, Math.min(v, Math.min(u, 1 - u)) * 8);
-                add(out, frame, n, map, x, y, z, texU, (float) (1 - v), red, green, blue, opacity * edge, light);
+    private static void renderBand(VertexConsumer out, PoseStack.Pose frame, Vector3f normal, HullInteriorMap map,
+            RimSprayBands.Face f, float partial, long tick, boolean foam, float r, float g, float b, int light) {
+        var rim = f.rim;
+        double time = (tick + partial) / 20.0;
+        double height = lerp(f.previousHeight, f.height, partial);
+        double wet = lerp(f.previousWetness, f.wetness, partial);
+        for (int col = 0; col < 4; col++) for (int row = 0; row < 4; row++) for (int k = 0; k < 4; k++) {
+            double u = (col + (k == 1 || k == 2 ? 1 : 0)) * 0.25;
+            double v = (row + (k >= 2 ? 1 : 0)) * 0.25;
+            var neighbor = u < 0.5 ? f.before : f.after;
+            double weight = Math.abs(u - 0.5);
+            double otherHeight = neighbor == null ? 0 : lerp(neighbor.previousHeight, neighbor.height, partial);
+            double otherWet = neighbor == null ? 0 : lerp(neighbor.previousWetness, neighbor.wetness, partial);
+            double h = lerp(height, otherHeight, weight);
+            double density = lerp(wet, Math.min(wet, otherWet), weight * 2);
+            double nx = rim.dx(), nz = rim.dz();
+            if (neighbor != null) {
+                nx = lerp(nx, neighbor.rim.dx(), weight);
+                nz = lerp(nz, neighbor.rim.dz(), weight);
             }
+            double along = f.uvBlock + u;
+            double travel = foam ? -0.16 + v * 0.08 : -0.08 + v * v * (0.36 + h * 0.95);
+            double rise = foam ? (0.04 + h * 0.23) * v : h * (Math.sin(v * 2.8) - 0.42 * v * v * v);
+            add(out, frame, normal, map, rim.x() + (u - 0.5) * rim.dz() - nx * travel,
+                    rim.y() - HullWaveContact.CLEARANCE + rise,
+                    rim.z() - (u - 0.5) * rim.dx() - nz * travel,
+                    (float) (along * f.uvStep - (time % 1000) * (foam ? 0.08 : 0.04)), (float) (1 - v),
+                    r, g, b, (float) (density * (foam ? 0.78 : 0.82) * Math.min(1, v * 6)), light);
         }
     }
+
+    private static double lerp(double a, double b, double t) { return a + (b - a) * t; }
 
     private static void tickDrops(ClientLevel level, State state, Long2ObjectOpenHashMap<LevelChunk> chunks) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
