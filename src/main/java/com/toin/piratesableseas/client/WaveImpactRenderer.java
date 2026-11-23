@@ -220,6 +220,7 @@ public final class WaveImpactRenderer {
                     var hit = WaveImpactMath.landing(map, solid, rim, head);
                     double duration = hit == null ? 1.2 : hit.time(), floor = hit == null ? rim.y() - 3 : hit.y();
                     state.bursts.add(new Burst(rim, head, tick, duration, floor, ((int) tick ^ i * 23) & 15, crestContact, strength));
+                    if (closing < 1.0) continue; // Relative approach speed in blocks per second.
                     Random random = new Random(ship.getUniqueId().hashCode() ^ tick ^ (i * 7919L));
                     for (int j = 0; j < 6 + (int) (18 * strength) && budget > 0 && state.drops.size() < 128; j++, budget--) {
                         Drop d = new Drop();
