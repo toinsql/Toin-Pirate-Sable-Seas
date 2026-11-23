@@ -9,6 +9,57 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class HullViewMaskTest {
+    @Test void visibleCrestMeetsTheHullWithClearanceButImpactStillReadsTheIncomingHeight() throws Exception {
+        var ocean = new RenderedOceanSurface();
+        ocean.set(2, new float[]{8, 8, 8, 8}, new boolean[]{true, true, true, true}, -4, -4, 16, 1, 2);
+        var pose = identity();
+        var hull = hulls(pose);
+        ocean.contact.prepare(ocean, hull, 0, 10, 0, 32, 1);
+        assertEquals(3.8, ocean.heightAt(-0.04, 3.5), 1e-5);
+        assertEquals(8, ocean.heightAt(12, 3.5));
+        var rim = new com.toin.piratesableseas.hull.HullCrestMask.Rim(0, 4, 3.5, -1, 0);
+        assertEquals(4, ocean.rimHeadAt(pose, rim, new double[3]), 1e-6);
+        // The actual renderer must produce that contact height even between distant LOD vertices.
+        var parent = new HullSurfaceMask();
+        parent.sampleOcean(ocean.contact, hull, 0, 4, 0, 4, 8, 8, 8, 8);
+        assertEquals(4, parent.subdivisions());
+        var cell = new HullSurfaceMask();
+        parent.sampleCell(0, 3, cell);
+        assertEquals(3.8, cell.height(0, 0.5f), 1e-5);
+        assertTrue(cell.isEmpty(), "The displaced solid wall still clips the ocean");
+    }
+
+    @Test void pitchedRimProducesOneContinuousContactPlaneAcrossLodBoundary() {
+        var ocean = new RenderedOceanSurface();
+        var wet = new boolean[]{true, true, true, true};
+        ocean.set(1, new float[]{8, 8, 8, 8}, wet, 0, 0, 16, 1, 2);
+        ocean.set(0, new float[]{8, 8, 8, 8}, wet, 0, 0, 4, 1, 2);
+        ocean.contact.stamp(ocean, new double[]{2, 3, 2}, new double[]{7, 4, 2}, new double[]{2, 3, 3}, 1);
+        for (double x = 2; x <= 7; x += 0.125)
+            assertEquals(2.8 + (x - 2) * 0.2, ocean.heightAt(x, 2.4), 1e-5);
+        double previous = ocean.heightAt(4, 3);
+        for (double z = 3.125; z <= 7; z += 0.125) {
+            double current = ocean.heightAt(4, z);
+            assertTrue(current >= previous - 1e-5 && current <= 8);
+            previous = current;
+        }
+        assertEquals(8, previous);
+    }
+
+    @Test void lowWavesAndFullySubmergedRoofsDoNotDeformTheMesh() throws Exception {
+        var ocean = new RenderedOceanSurface();
+        var wet = new boolean[]{true, true, true, true};
+        var hull = hulls(identity(), true);
+        ocean.set(0, new float[]{2, 2, 2, 2}, wet, 0, 0, 16, 1, 2);
+        ocean.contact.prepare(ocean, hull, 0, 10, 0, 32, 1);
+        assertEquals(2, ocean.heightAt(3, 3));
+        assertFalse(ocean.contact.affects(0, 0, 16));
+        ocean.set(0, new float[]{10, 10, 10, 10}, wet, 0, 0, 16, 1, 2);
+        ocean.contact.prepare(ocean, hull, 0, 10, 0, 32, 9);
+        assertEquals(10, ocean.heightAt(3, 3));
+        assertFalse(ocean.contact.affects(0, 0, 16));
+    }
+
     @Test void ordinaryExteriorWaterInFrontOfAWallMustNeverBeErased() throws Exception {
         var mask = new HullSurfaceMask();
         mask.sample(hulls(identity()), -1.15, -1.10, 3.49, 3.51, 6, 6, 6, 6);

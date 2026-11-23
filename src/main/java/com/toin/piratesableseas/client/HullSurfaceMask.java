@@ -11,17 +11,53 @@ public final class HullSurfaceMask {
     private HullQuadClip activeClip = clip;
     private final double[][] raised = new double[4][3];
     private HullInteriorQuery.RenderHulls hulls;
+    private HullWaveContact contact;
+    private int size;
 
-    public void sample(HullInteriorQuery.RenderHulls hulls, double x0, double x1, double z0, double z1,
-            float y00, float y01, float y11, float y10) {
-        clip.reset();
-        activeClip = clip;
+    void sampleOcean(HullWaveContact field, HullInteriorQuery.RenderHulls hulls, double x0, double x1,
+            double z0, double z1, float y00, float y01, float y11, float y10) {
+        if (!field.affects((int) x0, (int) z0, (int) (x1 - x0))) {
+            sample(hulls, x0, x1, z0, z1, y00, y01, y11, y10);
+            return;
+        }
         this.hulls = hulls;
-        if (hulls.isEmpty()) return;
+        this.contact = field;
+        size = (int) (x1 - x0);
         set(0, x0, y00, z0);
         set(1, x0, y01, z1);
         set(2, x1, y11, z1);
         set(3, x1, y10, z0);
+    }
+
+    int subdivisions() { return size; }
+
+    void sampleCell(int i, int j, HullSurfaceMask cell) {
+        int x = (int) corners[0][0] + i, z = (int) corners[0][2] + j;
+        cell.sample(hulls, x, x + 1, z, z + 1, cellHeight(i, j), cellHeight(i, j + 1),
+                cellHeight(i + 1, j + 1), cellHeight(i + 1, j));
+    }
+
+    private float cellHeight(int i, int j) {
+        return height(i / (float) size, j / (float) size)
+                + contact.at((int) corners[0][0] + i, (int) corners[0][2] + j);
+    }
+
+    float height(float u, float v) {
+        return interpolate((float) corners[0][1], (float) corners[1][1],
+                (float) corners[2][1], (float) corners[3][1], u, v);
+    }
+
+    public void sample(HullInteriorQuery.RenderHulls hulls, double x0, double x1, double z0, double z1,
+            float y00, float y01, float y11, float y10) {
+        size = 0;
+        clip.reset();
+        activeClip = clip;
+        this.hulls = hulls;
+        set(0, x0, y00, z0);
+        set(1, x0, y01, z1);
+        set(2, x1, y11, z1);
+        set(3, x1, y10, z0);
+        if (hulls.isEmpty()) return;
         double minY = Math.min(Math.min(y00, y01), Math.min(y11, y10));
         double maxY = Math.max(Math.max(y00, y01), Math.max(y11, y10));
         hulls.clip(clip, corners, x0, x1, minY, maxY, z0, z1);
@@ -50,8 +86,8 @@ public final class HullSurfaceMask {
         hulls.clip(overlayClip, raised, corners[0][0], corners[2][0], minY, maxY, corners[0][2], corners[2][2]);
     }
 
-    public boolean isEmpty() { return activeClip.isEmpty(); }
-    public boolean isFull() { return activeClip.isFull(); }
+    public boolean isEmpty() { return size == 0 && activeClip.isEmpty(); }
+    public boolean isFull() { return size == 0 && activeClip.isFull(); }
 
     private void set(int corner, double x, double y, double z) {
         double[] point = corners[corner];

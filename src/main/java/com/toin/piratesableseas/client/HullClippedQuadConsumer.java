@@ -10,6 +10,9 @@ final class HullClippedQuadConsumer implements VertexConsumer {
     private final boolean water;
     private VertexConsumer target;
     private HullSurfaceMask mask;
+    private final HullSurfaceMask contactCell = new HullSurfaceMask();
+    private int cellX, cellZ;
+    private double layerOffset;
     private Matrix4f matrix;
     private int next;
     private int corner;
@@ -83,14 +86,27 @@ final class HullClippedQuadConsumer implements VertexConsumer {
     }
 
     private void emit() {
-        if (!water) mask.includeRaisedSurface(corners[0][1] + camY - mask.surfaceY());
-        HullQuadClip clip = mask.clip();
+        layerOffset = water ? 0 : corners[0][1] + camY - mask.surfaceY();
+        int size = mask.subdivisions();
+        if (size == 0) {
+            if (!water) mask.includeRaisedSurface(layerOffset);
+            emitPieces(mask.clip());
+        } else {
+            for (cellX = 0; cellX < size; cellX++) for (cellZ = 0; cellZ < size; cellZ++) {
+                mask.sampleCell(cellX, cellZ, contactCell);
+                if (!water) contactCell.includeRaisedSurface(layerOffset);
+                emitPieces(contactCell.clip());
+            }
+        }
+        next = 0;
+    }
+
+    private void emitPieces(HullQuadClip clip) {
         if (clip.isFull()) {
             emitVertex(0, 0);
             emitVertex(underside ? 1 : 0, underside ? 0 : 1);
             emitVertex(1, 1);
             emitVertex(underside ? 0 : 1, underside ? 1 : 0);
-            next = 0;
             return;
         }
         for (int polygon = 0; polygon < clip.polygonCount(); polygon++) {
@@ -106,11 +122,18 @@ final class HullClippedQuadConsumer implements VertexConsumer {
                 emitVertex(endU, endV);
             }
         }
-        next = 0;
     }
 
     private void emitVertex(float u, float v) {
-        VertexConsumer vertex = target.addVertex(matrix, sample(0, u, v), sample(1, u, v), sample(2, u, v))
+        float y;
+        if (mask.subdivisions() > 0) {
+            y = (float) (contactCell.height(u, v) + layerOffset - camY);
+            u = (cellX + u) / mask.subdivisions();
+            v = (cellZ + v) / mask.subdivisions();
+        } else {
+            y = sample(1, u, v);
+        }
+        VertexConsumer vertex = target.addVertex(matrix, sample(0, u, v), y, sample(2, u, v))
                 .setColor(Math.round(sample(3, u, v)), Math.round(sample(4, u, v)),
                         Math.round(sample(5, u, v)), Math.round(sample(6, u, v)))
                 .setUv(sample(7, u, v), sample(8, u, v))

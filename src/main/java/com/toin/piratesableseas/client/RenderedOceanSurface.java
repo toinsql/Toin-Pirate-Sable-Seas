@@ -3,6 +3,8 @@ package com.toin.piratesableseas.client;
 /** Read-only view of the current frame's final LOD triangles, before hull clipping. */
 final class RenderedOceanSurface {
     private final Grid[] grids = {new Grid(), new Grid(), new Grid()};
+    final HullWaveContact contact = new HullWaveContact();
+    int minX = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
     private static final class Grid {
         float[] heights; boolean[] water;
         int minX, minZ, step, steps, count;
@@ -12,20 +14,28 @@ final class RenderedOceanSurface {
         for (int sample = -1; sample <= 1; sample++) {
             double side = sample * 0.49;
             double surface = localHeightAt(pose, rim.x() + rim.dx() * 0.04 + rim.dz() * side, rim.y(),
-                    rim.z() + rim.dz() * 0.04 - rim.dx() * side, world);
+                    rim.z() + rim.dz() * 0.04 - rim.dx() * side, world, true);
             if (Double.isFinite(surface)) head = Math.max(head, surface - rim.y());
         }
         return head;
     }
-    void clear() { for (Grid grid : grids) grid.steps = 0; }
+    void clear() {
+        for (Grid grid : grids) grid.steps = 0;
+        minX = minZ = Integer.MAX_VALUE;
+        maxX = maxZ = Integer.MIN_VALUE;
+        contact.clear();
+    }
     double localHeightAt(double[] pose, double x, double seedY, double z, double[] world) {
+        return localHeightAt(pose, x, seedY, z, world, false);
+    }
+    private double localHeightAt(double[] pose, double x, double seedY, double z, double[] world, boolean incident) {
         double vertical = pose[8] * (1 - 2 * (pose[3] * pose[3] + pose[5] * pose[5]));
         if (vertical < 0.1) return Double.NaN;
         double y = seedY;
         for (int i = 0; i < 5; i++) {
             com.toin.piratesableseas.hull.HullTransformMath.localToWorld(x * pose[7], y * pose[8], z * pose[9],
                     pose[0], pose[1], pose[2], pose[3], pose[4], pose[5], pose[6], world);
-            double surface = heightAt(world[0], world[2]);
+            double surface = incident ? rawHeightAt(world[0], world[2]) : heightAt(world[0], world[2]);
             if (!Double.isFinite(surface)) break;
             double error = surface - world[1];
             if (Math.abs(error) < 0.001) return y;
@@ -33,17 +43,17 @@ final class RenderedOceanSurface {
         }
         // A steep crest can prevent fixed-point convergence on a rolled ship.
         // Bracket the intersection and bisect instead of dropping that frame.
-        double previousY = seedY, previousError = errorAt(pose, x, seedY, z, world);
+        double previousY = seedY, previousError = errorAt(pose, x, seedY, z, world, incident);
         if (!Double.isFinite(previousError)) return Double.NaN;
         double direction = Math.signum(previousError);
         for (int step = 1; step <= 64; step++) {
             double nextY = seedY + direction * step / vertical;
-            double nextError = errorAt(pose, x, nextY, z, world);
+            double nextError = errorAt(pose, x, nextY, z, world, incident);
             if (!Double.isFinite(nextError)) return Double.NaN;
             if (previousError * nextError <= 0) {
                 double a = previousY, b = nextY, ea = previousError;
                 for (int i = 0; i < 24; i++) {
-                    double mid = (a + b) * 0.5, em = errorAt(pose, x, mid, z, world);
+                    double mid = (a + b) * 0.5, em = errorAt(pose, x, mid, z, world, incident);
                     if (!Double.isFinite(em)) return Double.NaN;
                     if (Math.abs(em) < 0.001) return mid;
                     if (ea * em <= 0) b = mid; else { a = mid; ea = em; }
@@ -54,17 +64,24 @@ final class RenderedOceanSurface {
         }
         return Double.NaN;
     }
-    private double errorAt(double[] pose, double x, double y, double z, double[] world) {
+    private double errorAt(double[] pose, double x, double y, double z, double[] world, boolean incident) {
         com.toin.piratesableseas.hull.HullTransformMath.localToWorld(x * pose[7], y * pose[8], z * pose[9],
                 pose[0], pose[1], pose[2], pose[3], pose[4], pose[5], pose[6], world);
-        return heightAt(world[0], world[2]) - world[1];
+        return (incident ? rawHeightAt(world[0], world[2]) : heightAt(world[0], world[2])) - world[1];
     }
     void set(int ring, float[] heights, boolean[] water, int minX, int minZ, int step, int steps, int count) {
         Grid grid = grids[ring];
         grid.heights = heights; grid.water = water; grid.minX = minX; grid.minZ = minZ;
         grid.step = step; grid.steps = steps; grid.count = count;
+        this.minX = Math.min(this.minX, minX);
+        this.minZ = Math.min(this.minZ, minZ);
+        maxX = Math.max(maxX, minX + step * steps);
+        maxZ = Math.max(maxZ, minZ + step * steps);
     }
     double heightAt(double x, double z) {
+        return rawHeightAt(x, z) + contact.at(x, z);
+    }
+    double rawHeightAt(double x, double z) {
         for (Grid g : grids) {
             if (g.steps <= 0 || x < g.minX || z < g.minZ || x > g.minX + g.step * g.steps || z > g.minZ + g.step * g.steps) continue;
             int i = Math.min(g.steps - 1, (int) ((x - g.minX) / g.step));

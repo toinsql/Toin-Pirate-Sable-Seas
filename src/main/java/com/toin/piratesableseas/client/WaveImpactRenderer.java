@@ -32,7 +32,8 @@ public final class WaveImpactRenderer {
             id("textures/environment/wave_spray_sheets_v1.png"), id("textures/environment/wave_spray_mist_v1.png"), id("textures/environment/hull_leak_spray_v1.png")};
     private static final ResourceLocation[] TEXTURES = {id("dynamic/wave_sheets"), id("dynamic/wave_mist_cards"), id("dynamic/wave_wet_cards"), id("dynamic/hull_leak_stream")};
     private static final RenderType[] TYPES = {SprayType.create(TEXTURES[0], false), SprayType.create(TEXTURES[1], false),
-            SprayType.create(TEXTURES[2], false), SprayType.create(TEXTURES[3], true)};
+            SprayType.create(TEXTURES[2], false), SprayType.create(TEXTURES[3], true),
+            SprayType.create(id("textures/environment/hull_crest_splash.png"), false)};
     private static final MultiBufferSource.BufferSource BUFFERS = buffers();
     private static final Map<ClientSubLevel, State> STATES = new WeakHashMap<>();
     private static ClientLevel lastLevel;
@@ -43,7 +44,7 @@ public final class WaveImpactRenderer {
         final List<Burst> bursts = new ArrayList<>();
         final List<Drop> drops = new ArrayList<>();
     }
-    private record Burst(HullCrestMask.Rim rim, double head, long start, double duration, double floor, int style) {}
+    private record Burst(HullCrestMask.Rim rim, double head, long start, double duration, double floor, int style, boolean crestContact) {}
     private static final class Drop {
         double x, y, z, px, py, pz, vx, vy, vz;
         int age, life = 60, style; boolean grounded; float size, angle;
@@ -192,10 +193,17 @@ public final class WaveImpactRenderer {
                     if (!WaveImpactMath.facesWave(normal[0] - world[0], normal[2] - world[2], config.windDirX(), config.windDirZ())) continue;
                     double head = OceanRenderer.displayedRimHead(level, pose, rim, world);
                     if (!Double.isFinite(head) || head <= 0.01) continue;
+                    boolean crestContact = false;
+                    for (int sample = -1; sample <= 1 && !crestContact; sample++) {
+                        double side = sample * 0.49;
+                        transform(pose, rim.x() + rim.dx() * 0.04 + rim.dz() * side, rim.y(),
+                                rim.z() + rim.dz() * 0.04 - rim.dx() * side, world);
+                        crestContact = OceanRenderer.hasCrestContact(level, world[0], world[2]);
+                    }
                     state.next[i] = tick + WaveImpactMath.COOLDOWN_TICKS; impacts++;
                     var hit = WaveImpactMath.landing(map, solid, rim, head);
                     double duration = hit == null ? 1.2 : hit.time(), floor = hit == null ? rim.y() - 3 : hit.y();
-                    state.bursts.add(new Burst(rim, head, tick, duration, floor, ((int) tick ^ i * 23) & 15));
+                    state.bursts.add(new Burst(rim, head, tick, duration, floor, ((int) tick ^ i * 23) & 15, crestContact));
                     Random random = new Random(ship.getUniqueId().hashCode() ^ tick ^ (i * 7919L));
                     for (int j = 0; j < 8 && budget > 0 && state.drops.size() < 128; j++, budget--) {
                         Drop d = new Drop();
@@ -231,11 +239,13 @@ public final class WaveImpactRenderer {
                 Vector3f right = new Vector3f(1, 0, 0).rotate(localCamera), up = new Vector3f(0, 1, 0).rotate(localCamera);
                 Vector3f floorRight = new Vector3f(1, 0, 0), floorUp = new Vector3f(0, 0, 1);
                 var sheets = BUFFERS.getBuffer(TYPES[0]); var mist = BUFFERS.getBuffer(TYPES[1]); var wet = BUFFERS.getBuffer(TYPES[2]);
+                var splash = BUFFERS.getBuffer(TYPES[4]);
                 for (Burst burst : state.bursts) {
                     double age = (tick + partial - burst.start) / 20.0;
                     float alpha = WaveImpactMath.fade(age, burst.duration) * (float) Math.min(1, burst.head / 0.3);
                     if (alpha <= 0) continue;
                     var rim = burst.rim;
+                    if (burst.crestContact) renderRisingSplash(splash, frame, n, map, burst, age, r, g, b, alpha, light);
                     double lo = Math.max(0, age - 0.22), hi = Math.min(age, burst.duration);
                     for (int strip = 0; strip < 8 && hi > lo; strip++) for (int band = 0; band < 6; band++) for (int c = 0; c < 4; c++) {
                         double along = (strip + (c >= 2 ? 1 : 0)) / 8.0;
@@ -274,6 +284,34 @@ public final class WaveImpactRenderer {
             } finally { stack.popPose(); }
         }
         if (drawn) for (var type : TYPES) BUFFERS.endBatch(type);
+    }
+
+    private static void renderRisingSplash(VertexConsumer out, PoseStack.Pose frame, Vector3f n, HullInteriorMap map,
+            Burst burst, double age, float red, float green, float blue, float alpha, int light) {
+        double life = 0.42 + (burst.style & 3) * 0.035;
+        double phase = age / life;
+        if (phase >= 1) return;
+        var rim = burst.rim;
+        double rise = Math.sin(Math.PI * phase);
+        double height = (0.25 + 0.8 * Math.sqrt(Math.min(2.5, burst.head))) * rise;
+        double width = height * 0.82;
+        float opacity = alpha * (float) (0.84 * (1 - phase * phase));
+        // Curled sheet rooted on the wet outside face. Its lip peels over the rail.
+        for (int row = 0; row < 4; row++) for (int col = 0; col < 4; col++) {
+            for (int corner = 0; corner < 4; corner++) {
+                double u = (col + (corner == 1 || corner == 2 ? 1 : 0)) * 0.25;
+                double v = (row + (corner >= 2 ? 1 : 0)) * 0.25;
+                double side = (u - 0.5) * width;
+                double inward = -0.08 + v * v * height * (0.16 + 0.38 * phase)
+                        + (u - 0.5) * (u - 0.5) * width * 0.24;
+                double x = rim.x() - rim.dx() * inward + rim.dz() * side;
+                double z = rim.z() - rim.dz() * inward - rim.dx() * side;
+                double y = rim.y() - HullWaveContact.CLEARANCE + v * height;
+                float texU = (float) ((burst.style & 1) == 0 ? u : 1 - u);
+                float edge = (float) Math.min(1, Math.min(v, Math.min(u, 1 - u)) * 8);
+                add(out, frame, n, map, x, y, z, texU, (float) (1 - v), red, green, blue, opacity * edge, light);
+            }
+        }
     }
 
     private static void tickDrops(ClientLevel level, State state, Long2ObjectOpenHashMap<LevelChunk> chunks) {

@@ -133,6 +133,30 @@ class ShaderFoamTest {
         }
     }
 
+    @Test void coarseOceanAndFoamEmitTheSameLoweredContactWithTheirOriginalUvs() {
+        var surface = new RenderedOceanSurface();
+        surface.set(2, new float[]{10, 10, 10, 10}, new boolean[]{true, true, true, true}, 0, 0, 16, 1, 2);
+        surface.contact.stamp(surface, new double[]{7, 6, 7}, new double[]{9, 6, 7}, new double[]{7, 6, 8}, 1);
+        var mask = new HullSurfaceMask();
+        mask.sampleOcean(surface.contact, HullInteriorQuery.renderHulls(null, 0), 0, 16, 0, 16, 10, 10, 10, 10);
+        for (boolean water : new boolean[]{true, false}) {
+            var target = new Recording();
+            var consumer = new HullClippedQuadConsumer(water).bind(target, mask, false, 5);
+            float offset = water ? 0 : 0.02f;
+            for (int[] corner : new int[][]{{0, 0}, {0, 16}, {16, 16}, {16, 0}}) {
+                consumer.addVertex(new Matrix4f(), corner[0], 5 + offset, corner[1]).setColor(-1)
+                        .setUv(corner[0] / 16f, corner[1] / 16f).setLight(0xf000f0);
+                if (water) consumer.setNormal(0, 1, 0);
+            }
+            assertEquals(16 * 16 * 4, target.vertices.size());
+            for (var v : target.vertices) {
+                assertEquals(surface.heightAt(v.x, v.z) - 5 + offset, v.y, 1e-5);
+                assertEquals(v.x / 16, v.u, 1e-5);
+                assertEquals(v.z / 16, v.v, 1e-5);
+            }
+        }
+    }
+
     @Test void advectionIsStableAcrossCameraMovementAndFollowsTheWind() {
         var target = new Recording();
         var adapted = new ShaderFoamConsumer().bind(target, FoamSettings.DEFAULT, 0, 1, 0, 8, 0.05, 10, 63);
@@ -166,7 +190,7 @@ class ShaderFoamTest {
     }
 
     private static final class Vertex {
-        float x, u, v, normalX, normalY, normalZ;
+        float x, y, z, u, v, normalX, normalY, normalZ;
         int alpha, blockLight, skyLight, overlayU, overlayV;
     }
 
@@ -174,7 +198,7 @@ class ShaderFoamTest {
         final List<Vertex> vertices = new ArrayList<>();
         private Vertex vertex;
         @Override public VertexConsumer addVertex(float x, float y, float z) {
-            vertex = new Vertex(); vertex.x = x; vertices.add(vertex); return this;
+            vertex = new Vertex(); vertex.x = x; vertex.y = y; vertex.z = z; vertices.add(vertex); return this;
         }
         @Override public VertexConsumer setColor(int r, int g, int b, int a) { vertex.alpha = a; return this; }
         @Override public VertexConsumer setUv(float u, float v) { vertex.u = u; vertex.v = v; return this; }

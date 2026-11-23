@@ -115,11 +115,22 @@ public class OceanRenderer {
     static double displayedSurfaceHeight(ClientLevel level, double x, double z) {
         return displayedSurfaceLevel == level ? DISPLAYED_SURFACE.heightAt(x, z) : Double.NaN;
     }
+    public static double wakeContactHeight(LevelReader level, double x, double z, double fallback) {
+        if (displayedSurfaceLevel != level) return fallback;
+        float delta = DISPLAYED_SURFACE.contact.at(x, z);
+        if (delta == 0) return fallback;
+        double incident = DISPLAYED_SURFACE.rawHeightAt(x, z);
+        double blend = OceanMeshMath.smoothstep(0, HullWaveContact.CLEARANCE, -delta);
+        return Double.isFinite(incident) ? fallback + blend * (incident - fallback) + delta : fallback;
+    }
     static double displayedSurfaceLocalHeight(ClientLevel level, double[] pose, double x, double y, double z, double[] world) {
         return displayedSurfaceLevel == level ? DISPLAYED_SURFACE.localHeightAt(pose, x, y, z, world) : Double.NaN;
     }
     static double displayedRimHead(ClientLevel level, double[] pose, com.toin.piratesableseas.hull.HullCrestMask.Rim rim, double[] world) {
         return displayedSurfaceLevel == level ? DISPLAYED_SURFACE.rimHeadAt(pose, rim, world) : 0;
+    }
+    static boolean hasCrestContact(ClientLevel level, double x, double z) {
+        return displayedSurfaceLevel == level && DISPLAYED_SURFACE.contact.at(x, z) < 0;
     }
 
     // Pre-allocated flat buffers for Ring 2
@@ -319,14 +330,6 @@ public class OceanRenderer {
         float partialTick = mc.getTimer().getGameTimeDeltaPartialTick(false);
         GerstnerOcean.setCurrentPartialTick(partialTick);
         long gameTime = level.getGameTime();
-
-        boolean isCameraUnderwater = (camera.getFluidInCamera() == FogType.WATER);
-        // This flag selects mesh winding/overlays only. A dry camera below the
-        // waves must see their underside too; camera fluid/fog state stays dry.
-        if (!isCameraUnderwater) {
-            float waveYAtCam = GerstnerOcean.getVisualSurfaceHeight((float) camPos.x, (float) camPos.z, gameTime, partialTick);
-            isCameraUnderwater = OceanMeshMath.isViewBelowSurface(false, camPos.y, waveYAtCam);
-        }
 
         // Update foam field accumulation, exponential decay, and active turbulence bubble particles
         double dt = (lastGameTime < 0) ? 0.05 : ((gameTime - lastGameTime) * 0.05 + (partialTick - lastPartialTick) * 0.05);
@@ -1033,7 +1036,18 @@ public class OceanRenderer {
         DISPLAYED_SURFACE.set(0, vertY0, isWaterCol0, minX0, minZ0, STEP_0, steps0, count0);
         if (r2 > radius0) DISPLAYED_SURFACE.set(1, vertY1, isWaterCol1, minX1, minZ1, STEP_1, steps1, count1);
         if (r2 > radius1) DISPLAYED_SURFACE.set(2, vertY2, isWaterCol2, minX2, minZ2, step2, steps2, count2);
+        DISPLAYED_SURFACE.contact.prepare(DISPLAYED_SURFACE, renderHulls, camX, camY, camZ,
+                Math.max(r2, radius0) * Math.sqrt(2) + 20, baseWaterLevel);
         displayedSurfaceLevel = level;
+        // Choose the mesh face from the displayed contact height when the camera crosses the rim.
+        boolean isCameraUnderwater;
+        if (DISPLAYED_SURFACE.contact.at(camX, camZ) < 0) {
+            isCameraUnderwater = OceanMeshMath.isViewBelowSurface(false, camY, DISPLAYED_SURFACE.heightAt(camX, camZ));
+        } else {
+            isCameraUnderwater = camera.getFluidInCamera() == FogType.WATER
+                    || OceanMeshMath.isViewBelowSurface(false, camY, GerstnerOcean.getVisualSurfaceHeight(
+                            (float) camX, (float) camZ, gameTime, partialTick));
+        }
 
         // Disable Iris flat face normal overwrite for smooth vertex normals
         boolean prevFaceNormalOverwrite = IrisCompat.disableFaceNormalOverwrite();
@@ -1282,7 +1296,7 @@ public class OceanRenderer {
         }
 
         if (!renderHulls.isEmpty()) {
-            HULL_MASK.sample(renderHulls, x0, x1, z0, z1, vertY0[idx00], vertY0[idx01],
+            HULL_MASK.sampleOcean(DISPLAYED_SURFACE.contact, renderHulls, x0, x1, z0, z1, vertY0[idx00], vertY0[idx01],
                     vertY0[idx11], vertY0[idx10]);
             if (HULL_MASK.isEmpty()) return;
             if (!HULL_MASK.isFull()) {
@@ -1454,7 +1468,7 @@ public class OceanRenderer {
         }
 
         if (!renderHulls.isEmpty()) {
-            HULL_MASK.sample(renderHulls, x0, x1, z0, z1, vertY1[idx00], vertY1[idx01],
+            HULL_MASK.sampleOcean(DISPLAYED_SURFACE.contact, renderHulls, x0, x1, z0, z1, vertY1[idx00], vertY1[idx01],
                     vertY1[idx11], vertY1[idx10]);
             if (HULL_MASK.isEmpty()) return;
             if (!HULL_MASK.isFull()) {
@@ -1694,7 +1708,7 @@ public class OceanRenderer {
         }
 
         if (!renderHulls.isEmpty()) {
-            HULL_MASK.sample(renderHulls, x0, x1, z0, z1, vertY2[idx00], vertY2[idx01], vertY2[idx11], vertY2[idx10]);
+            HULL_MASK.sampleOcean(DISPLAYED_SURFACE.contact, renderHulls, x0, x1, z0, z1, vertY2[idx00], vertY2[idx01], vertY2[idx11], vertY2[idx10]);
             if (HULL_MASK.isEmpty()) return;
             if (!HULL_MASK.isFull()) consumer = CLIPPED_WATER.bind(consumer, HULL_MASK, isCameraUnderwater, camY);
             if (foamConsumer != null) foamConsumer = CLIPPED_FOAM.bind(foamConsumer, HULL_MASK, false, camY);

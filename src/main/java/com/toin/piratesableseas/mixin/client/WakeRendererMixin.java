@@ -12,6 +12,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.toin.piratesableseas.client.HullSurfaceMask;
+import com.toin.piratesableseas.client.OceanRenderer;
 import com.toin.piratesableseas.hull.HullInteriorQuery;
 import com.toin.piratesableseas.hull.HullQuadClip;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
@@ -82,7 +83,8 @@ public abstract class WakeRendererMixin {
     @Unique
     private static float sableseas$cornerY(Level level, Brick brick, double worldX, double worldZ, long gameTime, float partialTick) {
         if (level != null && level.dimension() == Level.OVERWORLD) {
-            return GerstnerOcean.getVisualSurfaceHeight(worldX, worldZ, gameTime, partialTick)
+            float wave = GerstnerOcean.getVisualSurfaceHeight(worldX, worldZ, gameTime, partialTick);
+            return (float) OceanRenderer.wakeContactHeight(level, worldX, worldZ, wave)
                     + 0.20f
                     + ShaderWaterHeight.offset();
         }

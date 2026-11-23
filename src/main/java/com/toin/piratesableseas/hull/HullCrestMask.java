@@ -11,6 +11,8 @@ public final class HullCrestMask {
     private final double[] top;
     private final List<HullInteriorMap.Box> boxes;
     private final List<Rim> rims;
+    public record TopStrip(int x0, int x1, double y, int z) {}
+    private final List<TopStrip> contactStrips;
 
     public HullCrestMask(HullInteriorMap map) {
         minX = map.minX(); minZ = map.minZ();
@@ -46,6 +48,23 @@ public final class HullCrestMask {
             }
         }
         boxes = List.copyOf(built); rims = List.copyOf(edges);
+        // Exterior walls and roofs meet the wave. Open compartment air is already clipped.
+        for (Rim rim : edges) {
+            int x = (int) Math.floor(rim.x - rim.dx * 0.5) - minX;
+            int z = (int) Math.floor(rim.z - rim.dz * 0.5) - minZ;
+            openTop[z * sx + x] = Double.NEGATIVE_INFINITY;
+        }
+        List<TopStrip> strips = new ArrayList<>();
+        for (int z = 0; z < sz; z++) {
+            for (int x = 0; x < sx;) {
+                int start = x++;
+                double y = top[z * sx + start];
+                if (!Double.isFinite(y) || Double.isFinite(openTop[z * sx + start])) continue;
+                while (x < sx && top[z * sx + x] == y && !Double.isFinite(openTop[z * sx + x])) x++;
+                strips.add(new TopStrip(minX + start, minX + x, y, minZ + z));
+            }
+        }
+        contactStrips = List.copyOf(strips);
     }
     public double topAt(int x, int z) {
         int a = x - minX, b = z - minZ;
@@ -57,4 +76,5 @@ public final class HullCrestMask {
     }
     public List<HullInteriorMap.Box> boxes() { return boxes; }
     public List<Rim> rims() { return rims; }
+    public List<TopStrip> contactStrips() { return contactStrips; }
 }
