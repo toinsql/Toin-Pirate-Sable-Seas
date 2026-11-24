@@ -37,7 +37,7 @@ public final class WaveImpactRenderer {
             SprayType.create(id("textures/environment/rim_sheet.png"), false),
             SprayType.create(id("textures/environment/rim_foam.png"), false),
             SprayType.create(TextureAtlas.LOCATION_BLOCKS, false)};
-    private static final ResourceLocation WATER = ResourceLocation.withDefaultNamespace("block/water_still");
+    private static final ResourceLocation WATER = ResourceLocation.withDefaultNamespace("block/water_flow");
     private static final MultiBufferSource.BufferSource BUFFERS = buffers();
     private static final Map<ClientSubLevel, State> STATES = new WeakHashMap<>();
     private static ClientLevel lastLevel;
@@ -136,7 +136,8 @@ public final class WaveImpactRenderer {
         Minecraft mc = Minecraft.getInstance();
         ClientLevel level = mc.level;
         if (lastLevel != level) { STATES.clear(); lastLevel = level; }
-        if (level == null || !prepareTextures()) return;
+        if (level == null) return;
+        boolean dropTextures = prepareTextures();
         long tick = level.getGameTime();
         STATES.entrySet().removeIf(e -> tick - e.getValue().seen > 100 || SableSubLevelHandler.isRemoved(e.getKey()));
         int budget = Math.max(0, 512 - STATES.values().stream().mapToInt(s -> s.drops.size()).sum());
@@ -167,6 +168,10 @@ public final class WaveImpactRenderer {
             if (state.mask != mask) {
                 state.mask = mask;
                 if (state.bands == null || !state.bands.rims.equals(mask.rims())) state.bands = new RimSprayBands(mask.rims());
+                for (var face : state.bands.faces) {
+                    var lip = WaveImpactMath.overflow(map, face.rim);
+                    face.lipDistance = lip == null ? 0 : lip.lipDistance();
+                }
             }
             var contacts = OceanRenderer.rimContacts(level, ship);
             if (state.tick != tick) {
@@ -179,16 +184,16 @@ public final class WaveImpactRenderer {
                 }
                 state.bands.update(tick);
                 for (var face : state.bands.faces) {
-                    if (!face.emit) continue;
+                    if (!face.emit || !dropTextures) continue;
                     var rim = face.rim;
                     double head = face.head, strength = face.closing / (face.closing + 3);
                     Random random = new Random(ship.getUniqueId().hashCode() ^ tick ^ rim.hashCode());
                     for (int j = 0; j < 6 + (int) (18 * strength) && budget > 0 && state.drops.size() < 128; j++, budget--) {
                         Drop d = new Drop();
                         double side = random.nextDouble() - 0.5;
-                        d.px = d.x = rim.x() - rim.dx() * 0.06 + rim.dz() * side;
+                        d.px = d.x = rim.x() - rim.dx() * (face.lipDistance + 0.06) + rim.dz() * side;
                         d.py = d.y = rim.y() + Math.max(0.04, face.height * 0.7);
-                        d.pz = d.z = rim.z() - rim.dz() * 0.06 - rim.dx() * side;
+                        d.pz = d.z = rim.z() - rim.dz() * (face.lipDistance + 0.06) - rim.dx() * side;
                         d.vx = -rim.dx() * WaveImpactMath.speed(head) / 20 + (random.nextDouble() - 0.5) * 0.05;
                         d.vz = -rim.dz() * WaveImpactMath.speed(head) / 20 + (random.nextDouble() - 0.5) * 0.05;
                         d.vy = WaveImpactMath.lift(head) / 20 + random.nextDouble() * (0.08 + strength * 0.21);
@@ -223,15 +228,15 @@ public final class WaveImpactRenderer {
                 var water = mc.getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(WATER);
                 for (var face : state.bands.faces) {
                     var contact = contacts.get(face.rim);
-                    if (contact != null && contact.overflow()) {
-                        renderOverflow(overflow, frame, n, map, face, contact.head(), pose, world, level, water, colour, light);
+                    if (contact != null && contact.overflow() != null) {
+                        renderOverflow(overflow, frame, n, map, face.rim, contact, water, colour, light);
                     }
                     if (face.wetness + face.previousWetness <= 0.001) continue;
                     double age = state.bands.age(tick, partial);
                     renderBand(sheet, frame, n, map, face, partial, age, false, r, g, b, light);
                     renderBand(foam, frame, n, map, face, partial, age, true, r, g, b, light);
                 }
-                for (Drop d : state.drops) {
+                if (dropTextures) for (Drop d : state.drops) {
                     double x = d.px + (d.x - d.px) * partial, y = d.py + (d.y - d.py) * partial, z = d.pz + (d.z - d.pz) * partial;
                     float alpha = Math.min(1, (d.life - d.age - partial) / 15f);
                     double radius = d.size * (d.grounded ? 1.8 : 1);
@@ -246,36 +251,31 @@ public final class WaveImpactRenderer {
     }
 
     private static void renderOverflow(VertexConsumer out, PoseStack.Pose frame, Vector3f normal, HullInteriorMap map,
-            RimSprayBands.Face face, double head, double[] pose, double[] world, ClientLevel level,
-            TextureAtlasSprite sprite, int colour, int light) {
-        var rim = face.rim;
-        double x = rim.x(), z = rim.z();
-        float r = ((colour >> 16) & 255) / 255f, g = ((colour >> 8) & 255) / 255f, b = (colour & 255) / 255f;
-        double h1 = overflowHead(level, pose, world, rim, x, z, head, 0);
+            HullCrestMask.Rim rim, HullWaveContact.Contact contact, TextureAtlasSprite sprite, int colour, int light) {
+        double lip = contact.overflow().lipDistance();
+        float r = 0.25f + 0.75f * ((colour >> 16) & 255) / 255f;
+        float g = 0.25f + 0.75f * ((colour >> 8) & 255) / 255f;
+        float b = 0.25f + 0.75f * (colour & 255) / 255f;
+        double h1 = contact.headAt(0);
         for (int col = 0; col < 4; col++) {
             float u0 = col * 0.25f, u1 = (col + 1) * 0.25f;
             double h0 = h1;
-            h1 = overflowHead(level, pose, world, rim, x, z, head, u1);
+            h1 = contact.headAt(u1);
             if (Math.max(h0, h1) < 0.002) continue;
             for (int row = 0; row < 4; row++) for (int k = 0; k < 4; k++) {
                 boolean right = k == 1 || k == 2;
                 float u = right ? u1 : u0;
                 float v = (row + (k >= 2 ? 1 : 0)) * 0.25f;
                 double across = v * WaveImpactMath.RIM_OVERFLOW;
-                double y = rim.y() + WaveImpactMath.overflowHeight(right ? h1 : h0, across);
-                float alpha = (float) Math.min(0.78, (right ? h1 : h0) * 12) * (1 - v);
-                add(out, frame, normal, map, x + (u - 0.5) * rim.dz() - across * rim.dx(), y,
-                        z - (u - 0.5) * rim.dx() - across * rim.dz(), sprite.getU(u), sprite.getV(v * 0.2f),
+                double head = right ? h1 : h0;
+                double fall = Math.min(0.65, head * 1.6);
+                double y = rim.y() + WaveImpactMath.overflowHeight(head, across) - fall * v * v * v;
+                float alpha = (float) (Math.min(0.85, head * 10) * (1 - OceanMeshMath.smoothstep(0.55, 1, v)));
+                add(out, frame, normal, map, rim.inwardX(lip + across) + (u - 0.5) * rim.dz(), y,
+                        rim.inwardZ(lip + across) - (u - 0.5) * rim.dx(), sprite.getU(u * 0.5f), sprite.getV(v * 0.55f),
                         r, g, b, alpha, light);
             }
         }
-    }
-
-    private static double overflowHead(ClientLevel level, double[] pose, double[] world, HullCrestMask.Rim rim,
-            double x, double z, double head, double u) {
-        double sampled = OceanRenderer.displayedSurfaceLocalHeight(level, pose,
-                x + (u - 0.5) * rim.dz(), rim.y(), z - (u - 0.5) * rim.dx(), world);
-        return Double.isFinite(sampled) ? Math.clamp(sampled - rim.y(), 0, head) : 0;
     }
 
     private static void renderBand(VertexConsumer out, PoseStack.Pose frame, Vector3f normal, HullInteriorMap map,
@@ -299,11 +299,12 @@ public final class WaveImpactRenderer {
                 nz = lerp(nz, neighbor.rim.dz(), weight);
             }
             double along = f.uvBlock + u;
-            double travel = foam ? -0.16 + v * 0.08 : -0.10 + v * v * (0.22 + h * (0.64 + 0.65 * throwProgress));
+            double travel = foam ? -0.16 + v * 0.08
+                    : f.lipDistance + 0.015 + v * v * (0.22 + h * (0.64 + 0.65 * throwProgress));
             double rise = foam ? (0.04 + h * 0.23) * v : h * (Math.sin(v * 2.8) - 0.42 * v * v * v);
             double highlight = foam ? 0 : 0.44 * v;
             add(out, frame, normal, map, rim.x() + (u - 0.5) * rim.dz() - nx * travel,
-                    rim.y() - HullWaveContact.CLEARANCE + rise,
+                    rim.y() + rise - (foam || f.lipDistance == 0 ? HullWaveContact.CLEARANCE : 0),
                     rim.z() - (u - 0.5) * rim.dx() - nz * travel,
                     (float) (along * f.uvStep - throwProgress * (foam ? 0.33 : 0.22)), (float) (1 - v),
                     (float) lerp(r, 1, highlight), (float) lerp(g, 1, highlight), (float) lerp(b, 1, highlight),

@@ -14,8 +14,8 @@ final class RimSprayBands {
         Face before, after;
         int uvBlock;
         double uvStep;
-        double head, closing, height, previousHeight, wetness, previousWetness, weight;
-        boolean emit;
+        double head, closing, height, previousHeight, wetness, previousWetness, weight, lipDistance;
+        boolean emit, wasStriking;
         Face(Rim rim) { this.rim = rim; }
     }
 
@@ -65,7 +65,9 @@ final class RimSprayBands {
 
     void update(long tick) {
         Face strongest = null;
+        Face newStrike = null;
         double best = 0;
+        double bestNew = 0;
         for (var f : faces) {
             f.previousHeight = f.height;
             f.previousWetness = f.wetness;
@@ -75,9 +77,20 @@ final class RimSprayBands {
                 best = score;
                 strongest = f;
             }
+            if (!f.wasStriking && score > bestNew) {
+                bestNew = score;
+                newStrike = f;
+            }
+            f.wasStriking = score > 0;
         }
         long age = peak == null ? 30 : Math.max(0, tick - pulseTick);
-        if (strongest != null && (peak == null || (age >= 30 && dryTicks >= 4))) {
+        boolean ready = peak == null || (age >= 30 && (dryTicks >= 4 || newStrike != null));
+        if (strongest != null && ready) {
+            // The next crest can strike a different face while the previous one is still wet.
+            if (peak != null && dryTicks < 4) {
+                strongest = newStrike;
+                best = bestNew;
+            }
             peak = strongest;
             pulseTick = tick;
             age = 0;

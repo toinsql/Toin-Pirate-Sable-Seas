@@ -6,7 +6,10 @@ import java.util.List;
 
 /** Columns above the local rim: separate from the structural M7 aperture mask. */
 public final class HullCrestMask {
-    public record Rim(double x, double y, double z, int dx, int dz) {}
+    public record Rim(double x, double y, double z, int dx, int dz) {
+        public double inwardX(double distance) { return x - dx * distance; }
+        public double inwardZ(double distance) { return z - dz * distance; }
+    }
     private final int minX, minZ, sx, sz;
     private final double[] top;
     private final List<HullInteriorMap.Box> boxes;

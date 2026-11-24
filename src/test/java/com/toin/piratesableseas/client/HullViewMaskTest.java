@@ -3,6 +3,7 @@ package com.toin.piratesableseas.client;
 import com.toin.piratesableseas.hull.HullInteriorMap;
 import com.toin.piratesableseas.hull.HullInteriorQuery;
 import com.toin.piratesableseas.hull.HullTransformMath;
+import com.toin.piratesableseas.flood.WaveImpactMath;
 import java.lang.reflect.Array;
 import java.util.Collections;
 import java.util.List;
@@ -88,6 +89,17 @@ class HullViewMaskTest {
         for (int p = 0; p < mask.clip().polygonCount(); p++)
             for (int i = 0; i < mask.clip().vertexCount(p); i++)
                 assertTrue(-0.4 + 1.8 * mask.clip().u(p, i) <= 1e-6, "Only exterior ocean and foam remain");
+    }
+
+    @Test void overflowStartsAtTheInnerLipOfTheWallAndUsesTheIncomingCrest() {
+        var rim = new com.toin.piratesableseas.hull.HullCrestMask.Rim(8, 4, 4.5, 1, 0);
+        var contact = new HullWaveContact.Contact(0, 0.5, 0.2, 0, new WaveImpactMath.Overflow(5, 3, 4, 2));
+        double lip = contact.overflow().lipDistance();
+        assertEquals(6, rim.inwardX(lip));
+        assertEquals(5.8, rim.inwardX(lip + WaveImpactMath.RIM_OVERFLOW), 1e-9);
+        assertEquals(4.5, rim.inwardZ(lip + WaveImpactMath.RIM_OVERFLOW));
+        assertEquals(0.25, contact.headAt(0.25));
+        assertEquals(0.35, contact.headAt(0.75), 1e-9);
     }
     @Test void aClosedRoofDoesNotProjectAHoleIntoTheOceanAboveIt() throws Exception {
         var mask = new HullSurfaceMask();

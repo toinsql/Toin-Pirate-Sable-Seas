@@ -30,7 +30,13 @@ final class HullWaveContact {
     private final Map<Object, List<Box>> overflowCovers = new IdentityHashMap<>();
     private ClientLevel lastLevel;
 
-    record Contact(double head, double speed, boolean overflow) {}
+    record Contact(double leftHead, double centerHead, double rightHead, double speed, WaveImpactMath.Overflow overflow) {
+        double head() { return Math.max(centerHead, Math.max(leftHead, rightHead)); }
+        double headAt(double along) {
+            return along < 0.5 ? leftHead + (centerHead - leftHead) * along * 2
+                    : centerHead + (rightHead - centerHead) * (along * 2 - 1);
+        }
+    }
     private static final class Motion {
         HullInteriorQuery.RenderHulls.WaterView previous, current;
         double px, py, pz, x, y, z, elapsed;
@@ -83,16 +89,12 @@ final class HullWaveContact {
             Map<Rim, Contact> wet = new HashMap<>();
             for (var rim : crest.rims()) {
                 project(view, cx, cy, cz, rim.x(), rim.y(), rim.z(), a);
-                if (a[1] <= rest - CLEARANCE || !ocean.contact.affects((int) Math.floor(a[0]), (int) Math.floor(a[2]), 1)) continue;
-                double head = 0;
-                for (int i = -1; i <= 1; i++) {
-                    double side = i * 0.49;
-                    project(view, cx, cy, cz, rim.x() + 0.04 * rim.dx() + side * rim.dz(), rim.y(),
-                            rim.z() + 0.04 * rim.dz() - side * rim.dx(), b);
-                    double surface = ocean.rawHeightAt(b[0], b[2]);
-                    if (Double.isFinite(surface)) head = Math.max(head, surface - b[1]);
-                }
-                if (head <= 0.01) continue;
+                boolean canDeform = a[1] > rest - CLEARANCE
+                        && affects((int) Math.floor(a[0]), (int) Math.floor(a[2]), 1);
+                double left = incidentHead(ocean, view, cx, cy, cz, rim, -0.5);
+                double center = incidentHead(ocean, view, cx, cy, cz, rim, 0);
+                double right = incidentHead(ocean, view, cx, cy, cz, rim, 0.5);
+                if (Math.max(center, Math.max(left, right)) <= 0.01) continue;
                 project(view, cx, cy, cz, rim.x() + rim.dx(), rim.y(), rim.z() + rim.dz(), b);
                 double vx = 0, vz = 0;
                 if (motion.elapsed > 0 && motion.previous != null) {
@@ -104,7 +106,8 @@ final class HullWaveContact {
                 var water = GerstnerOcean.getWaterFlowVelocity(level, a[0], a[2], tick, partial);
                 double speed = WaveImpactMath.impactSpeed(vx - water.x(), vz - water.z(), b[0] - a[0], b[2] - a[2]);
                 var spill = speed == 0 ? WaveImpactMath.overflow(view.map(), rim) : null;
-                wet.put(rim, new Contact(head, speed, spill != null));
+                wet.put(rim, new Contact(left, center, right, speed, spill));
+                if (!canDeform) continue;
                 if (spill != null) {
                     overflowCovers.computeIfAbsent(view.sublevel(), ignored -> new ArrayList<>())
                             .add(overflowCover(rim, spill.lipDistance(), view.map().maxY() + 2048.0));
@@ -120,10 +123,18 @@ final class HullWaveContact {
         });
     }
 
+    private double incidentHead(RenderedOceanSurface ocean, HullInteriorQuery.RenderHulls.WaterView view,
+            double cx, double cy, double cz, Rim rim, double side) {
+        project(view, cx, cy, cz, rim.x() + 0.04 * rim.dx() + side * rim.dz(), rim.y(),
+                rim.z() + 0.04 * rim.dz() - side * rim.dx(), b);
+        double surface = ocean.rawHeightAt(b[0], b[2]);
+        return Double.isFinite(surface) ? Math.max(0, surface - b[1]) : 0;
+    }
+
     /** Remove the ocean above the supporting wall, starting at its outside edge. */
     static Box overflowCover(Rim rim, double wallWidth, double top) {
-        double innerX = rim.x() - rim.dx() * wallWidth;
-        double innerZ = rim.z() - rim.dz() * wallWidth;
+        double innerX = rim.inwardX(wallWidth);
+        double innerZ = rim.inwardZ(wallWidth);
         double halfX = Math.abs(rim.dz()) * 0.5;
         double halfZ = Math.abs(rim.dx()) * 0.5;
         return new Box(Math.min(rim.x(), innerX) - halfX, rim.y(), Math.min(rim.z(), innerZ) - halfZ,

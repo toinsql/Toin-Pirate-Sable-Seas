@@ -12,7 +12,7 @@
 
 The detailed entries below preserve history; this consolidated handoff takes precedence where their status differs.
 ## Current state
-M8 lateral overflow starts at the outer hull edge. The ocean and foam are clipped above the wall so the only visible spill over the edge is the 0.2-block curved strip.
+M8 lateral overflow and impact visuals. The ocean and foam are clipped above the wall. The animated overflow starts at the inner lip and curves down within the first 0.2 blocks of the compartment. Both lateral overflow and direct impacts read the incoming crest before the occlusion cut. Direct impact spray clears the rail, and a new strike can start once the previous pulse ends even if that previous face is still wet.
 
 M8 direct strikes and lateral overflow (2026-11-23). Fixed the render-thread crash caused by accessing the last element of an already processed rim run. A direct strike now starts one quick splash anchored to the strongest point of contact. Glancing crests can spill inward over a rounded 0.2-block lip and feed the flood grid. Verified 382 automated tests.
 

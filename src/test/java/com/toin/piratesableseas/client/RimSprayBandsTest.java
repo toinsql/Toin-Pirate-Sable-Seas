@@ -53,4 +53,19 @@ class RimSprayBandsTest {
         assertEquals(0, lateral.height);
         assertFalse(bands.faces.stream().anyMatch(f -> f.emit));
     }
+
+    @Test void anotherCrestCanStrikeWhileTheFirstFaceIsStillWet() {
+        var bands = new RimSprayBands(List.of(new Rim(0, 4, 0.5, -1, 0), new Rim(4, 4, 3.5, 1, 0)));
+        var first = bands.faces.getFirst();
+        var second = bands.faces.getLast();
+        first.head = 2;
+        first.closing = 3;
+        for (long tick = 100; tick <= 130; tick++) bands.update(tick);
+        assertEquals(0, first.height, "A sustained contact should not start another splash");
+        second.head = 1;
+        second.closing = 2;
+        bands.update(131);
+        assertTrue(second.emit);
+        assertEquals(0, first.height);
+    }
 }
