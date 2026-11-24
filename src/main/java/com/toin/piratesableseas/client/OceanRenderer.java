@@ -126,11 +126,8 @@ public class OceanRenderer {
     static double displayedSurfaceLocalHeight(ClientLevel level, double[] pose, double x, double y, double z, double[] world) {
         return displayedSurfaceLevel == level ? DISPLAYED_SURFACE.localHeightAt(pose, x, y, z, world) : Double.NaN;
     }
-    static double displayedRimHead(ClientLevel level, double[] pose, com.toin.piratesableseas.hull.HullCrestMask.Rim rim, double[] world) {
-        return displayedSurfaceLevel == level ? DISPLAYED_SURFACE.rimHeadAt(pose, rim, world) : 0;
-    }
-    static boolean hasCrestContact(ClientLevel level, double x, double z) {
-        return displayedSurfaceLevel == level && DISPLAYED_SURFACE.contact.at(x, z) < 0;
+    static java.util.Map<com.toin.piratesableseas.hull.HullCrestMask.Rim, HullWaveContact.Contact> rimContacts(ClientLevel level, Object ship) {
+        return displayedSurfaceLevel == level ? DISPLAYED_SURFACE.contact.contacts(ship) : java.util.Map.of();
     }
 
     // Pre-allocated flat buffers for Ring 2
@@ -1037,7 +1034,7 @@ public class OceanRenderer {
         if (r2 > radius0) DISPLAYED_SURFACE.set(1, vertY1, isWaterCol1, minX1, minZ1, STEP_1, steps1, count1);
         if (r2 > radius1) DISPLAYED_SURFACE.set(2, vertY2, isWaterCol2, minX2, minZ2, step2, steps2, count2);
         DISPLAYED_SURFACE.contact.prepare(DISPLAYED_SURFACE, renderHulls, camX, camY, camZ,
-                Math.max(r2, radius0) * Math.sqrt(2) + 20, baseWaterLevel);
+                Math.max(r2, radius0) * Math.sqrt(2) + 20, baseWaterLevel, level, gameTime, partialTick);
         displayedSurfaceLevel = level;
         // Choose the mesh face from the displayed contact height when the camera crosses the rim.
         boolean isCameraUnderwater;

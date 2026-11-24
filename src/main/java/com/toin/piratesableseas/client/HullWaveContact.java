@@ -2,8 +2,15 @@ package com.toin.piratesableseas.client;
 
 import com.toin.piratesableseas.hull.HullInteriorQuery;
 import com.toin.piratesableseas.hull.HullTransformMath;
+import com.toin.piratesableseas.hull.HullCrestMask.Rim;
+import com.toin.piratesableseas.flood.WaveImpactMath;
+import com.toin.piratesableseas.ocean.GerstnerOcean;
 import it.unimi.dsi.fastutil.longs.Long2FloatOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import java.util.HashMap;
+import java.util.IdentityHashMap;
+import java.util.Map;
+import net.minecraft.client.multiplayer.ClientLevel;
 
 /** Sparse one-block mesh displacement in world space, shared by the three ocean LODs. */
 final class HullWaveContact {
@@ -13,20 +20,121 @@ final class HullWaveContact {
     private final Long2FloatOpenHashMap offsets = new Long2FloatOpenHashMap();
     private final LongOpenHashSet chunks = new LongOpenHashSet();
     private final double[] a = new double[3], b = new double[3], c = new double[3];
+    private final Long2FloatOpenHashMap spillLift = new Long2FloatOpenHashMap();
+    private final Long2FloatOpenHashMap impactCoverage = new Long2FloatOpenHashMap();
+    private final Map<Object, Motion> motions = new IdentityHashMap<>();
+    private final Map<Object, Map<Rim, Contact>> contacts = new IdentityHashMap<>();
+    private ClientLevel lastLevel;
 
-    void clear() { offsets.clear(); chunks.clear(); }
+    record Contact(double head, double speed) {}
+    private static final class Motion {
+        HullInteriorQuery.RenderHulls.WaterView previous, current;
+        double px, py, pz, x, y, z, elapsed;
+        float partial;
+        long tick = Long.MIN_VALUE;
+    }
+
+    void clear() {
+        offsets.clear();
+        chunks.clear();
+        contacts.clear();
+        spillLift.clear();
+        impactCoverage.clear();
+    }
+
+    Map<Rim, Contact> contacts(Object ship) { return contacts.getOrDefault(ship, Map.of()); }
 
     void prepare(RenderedOceanSurface ocean, HullInteriorQuery.RenderHulls hulls,
             double cx, double cy, double cz, double radius, double rest) {
+        prepare(ocean, hulls, cx, cy, cz, radius, rest, null, 0, 0);
+    }
+
+    void prepare(RenderedOceanSurface ocean, HullInteriorQuery.RenderHulls hulls,
+            double cx, double cy, double cz, double radius, double rest, ClientLevel level, long tick, float partial) {
+        if (level != lastLevel) { motions.clear(); lastLevel = level; }
+        motions.values().removeIf(motion -> tick - motion.tick > 40 || tick < motion.tick);
         if (hulls.isEmpty()) return;
         for (var view : hulls.windowViews(cx, cy, cz, radius)) {
-            for (var strip : view.map().crestMask().contactStrips()) {
+            var crest = view.map().crestMask();
+            for (var strip : crest.contactStrips()) {
                 project(view, cx, cy, cz, strip.x0(), strip.y(), strip.z(), a);
                 project(view, cx, cy, cz, strip.x1(), strip.y(), strip.z(), b);
                 project(view, cx, cy, cz, strip.x0(), strip.y(), strip.z() + 1, c);
                 stamp(ocean, a, b, c, rest);
             }
+            if (level == null) continue;
+            Motion motion = motions.computeIfAbsent(view.sublevel(), ignored -> new Motion());
+            if (motion.tick != tick) {
+                motion.previous = motion.current;
+                motion.px = motion.x; motion.py = motion.y; motion.pz = motion.z;
+                long ticks = tick - motion.tick;
+                motion.elapsed = ticks >= 1 && ticks <= 3 ? Math.max(0.025, (ticks + partial - motion.partial) / 20.0) : 0;
+                motion.current = view;
+                motion.x = cx; motion.y = cy; motion.z = cz;
+                motion.tick = tick;
+                motion.partial = partial;
+            }
+            Map<Rim, Contact> wet = new HashMap<>();
+            for (var rim : crest.rims()) {
+                project(view, cx, cy, cz, rim.x(), rim.y(), rim.z(), a);
+                if (a[1] <= rest - CLEARANCE || !ocean.contact.affects((int) Math.floor(a[0]), (int) Math.floor(a[2]), 1)) continue;
+                double head = 0;
+                for (int i = -1; i <= 1; i++) {
+                    double side = i * 0.49;
+                    project(view, cx, cy, cz, rim.x() + 0.04 * rim.dx() + side * rim.dz(), rim.y(),
+                            rim.z() + 0.04 * rim.dz() - side * rim.dx(), b);
+                    double surface = ocean.rawHeightAt(b[0], b[2]);
+                    if (Double.isFinite(surface)) head = Math.max(head, surface - b[1]);
+                }
+                if (head <= 0.01) continue;
+                project(view, cx, cy, cz, rim.x() + rim.dx(), rim.y(), rim.z() + rim.dz(), b);
+                double vx = 0, vz = 0;
+                if (motion.elapsed > 0 && motion.previous != null) {
+                    project(motion.current, motion.x, motion.y, motion.z, rim.x(), rim.y(), rim.z(), c);
+                    vx = c[0]; vz = c[2];
+                    project(motion.previous, motion.px, motion.py, motion.pz, rim.x(), rim.y(), rim.z(), c);
+                    vx = (vx - c[0]) / motion.elapsed; vz = (vz - c[2]) / motion.elapsed;
+                }
+                var water = GerstnerOcean.getWaterFlowVelocity(level, a[0], a[2], tick, partial);
+                double speed = WaveImpactMath.impactSpeed(vx - water.x(), vz - water.z(), b[0] - a[0], b[2] - a[2]);
+                wet.put(rim, new Contact(head, speed));
+                modifyRim(ocean, view, cx, cy, cz, rim, speed > 0);
+            }
+            if (!wet.isEmpty()) contacts.put(view.sublevel(), wet);
         }
+        spillLift.long2FloatEntrySet().fastForEach(entry -> {
+            long key = entry.getLongKey();
+            float lift = entry.getFloatValue() * (1 - impactCoverage.get(key));
+            offsets.put(key, Math.min(0, offsets.get(key) + lift));
+        });
+    }
+
+    private void modifyRim(RenderedOceanSurface ocean, HullInteriorQuery.RenderHulls.WaterView view,
+            double cx, double cy, double cz, Rim rim, boolean impact) {
+        // Lift the existing cap along the actual contact edge. Favor a direct impact at shared corners.
+        project(view, cx, cy, cz, rim.x(), rim.y(), rim.z(), a);
+        project(view, cx, cy, cz, rim.x() - rim.dx(), rim.y(), rim.z() - rim.dz(), b);
+        project(view, cx, cy, cz, rim.x() + rim.dz(), rim.y(), rim.z() - rim.dx(), c);
+        double ux = b[0] - a[0], uz = b[2] - a[2], vx = c[0] - a[0], vz = c[2] - a[2];
+        double det = ux * vz - uz * vx;
+        if (Math.abs(det) < 1e-6) return;
+        for (int x = Math.max(ocean.minX, (int) Math.ceil(a[0] - 4)); x <= Math.min(ocean.maxX, a[0] + 4); x++)
+            for (int z = Math.max(ocean.minZ, (int) Math.ceil(a[2] - 4)); z <= Math.min(ocean.maxZ, a[2] + 4); z++) {
+                long key = key(x, z);
+                if (!offsets.containsKey(key)) continue;
+                double dx = x - a[0], dz = z - a[2];
+                double across = (dx * vz - dz * vx) / det, along = (ux * dz - uz * dx) / det;
+                double side = Math.max(0, Math.abs(along) - 0.5);
+                double distance = Math.hypot(across - Math.clamp(across, 0, 1), side);
+                if (impact) {
+                    float weight = (float) (1 - OceanMeshMath.smoothstep(0.15, 0.7, distance));
+                    if (weight > impactCoverage.get(key)) impactCoverage.put(key, weight);
+                } else {
+                    float lift = (float) ((CLEARANCE + WaveImpactMath.RIM_OVERFLOW)
+                            * (1 - OceanMeshMath.smoothstep(0.9, 2.2, distance)));
+                    if (lift > spillLift.get(key)) spillLift.put(key, lift);
+                }
+            }
     }
 
     private static void project(HullInteriorQuery.RenderHulls.WaterView view, double cx, double cy, double cz,

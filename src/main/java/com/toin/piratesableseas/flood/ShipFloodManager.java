@@ -6,6 +6,7 @@ import com.toin.piratesableseas.hull.HullInteriorManager;
 import com.toin.piratesableseas.hull.HullInteriorMap;
 import com.toin.piratesableseas.hull.HullTransformMath;
 import com.toin.piratesableseas.network.FloodSyncPayload;
+import com.toin.piratesableseas.ocean.GerstnerOcean;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -34,6 +35,8 @@ public final class ShipFloodManager {
         int minX, minY, minZ, sizeX, sizeY, sizeZ;
         double worldX, worldY, worldZ;
         final double[] pose = new double[10];
+        final double[] previousRimPose = new double[10];
+        long lastRimSample = Long.MIN_VALUE;
         boolean hasPose;
         final Set<UUID> receivers = new HashSet<>();
         boolean tooLargeReported;
@@ -152,16 +155,13 @@ public final class ShipFloodManager {
                 }
                 int impacts = 0;
                 double[] normal = new double[3];
+                long elapsed = gameTime - ship.lastRimSample;
                 int rimCount = crest.rims().size(), start = ship.impactCursor;
                 for (int visited = 0; visited < rimCount && impacts < 8; visited++) {
                     int i = (start + visited) % rimCount;
                     ship.impactCursor = (i + 1) % rimCount;
                     if (gameTime < ship.nextImpact[i]) continue;
                     var rim = crest.rims().get(i);
-                    transform(pose, rim.x(), rim.y(), rim.z(), world);
-                    transform(pose, rim.x() + rim.dx(), rim.y(), rim.z() + rim.dz(), normal);
-                    var config = com.toin.piratesableseas.ocean.GerstnerOcean.getConfig();
-                    if (!WaveImpactMath.facesWave(normal[0] - world[0], normal[2] - world[2], config.windDirX(), config.windDirZ())) continue;
                     double head = 0;
                     for (int sample = -1; sample <= 1; sample++) {
                         double side = sample * 0.49;
@@ -171,13 +171,37 @@ public final class ShipFloodManager {
                         if (Double.isFinite(surface)) head = Math.max(head, surface - world[1]);
                     }
                     if (head <= 0.01) continue;
+                    transform(pose, rim.x() + rim.dx(), rim.y(), rim.z() + rim.dz(), normal);
+                    transform(pose, rim.x(), rim.y(), rim.z(), world);
+                    double nx = normal[0] - world[0], nz = normal[2] - world[2];
+                    double vx = 0, vz = 0;
+                    if (elapsed > 0 && elapsed <= 4) {
+                        transform(ship.previousRimPose, rim.x(), rim.y(), rim.z(), normal);
+                        vx = (world[0] - normal[0]) * 20 / elapsed;
+                        vz = (world[2] - normal[2]) * 20 / elapsed;
+                    }
+                    var water = GerstnerOcean.getWaterFlowVelocity(level, world[0], world[2], gameTime, 0);
+                    double speed = WaveImpactMath.impactSpeed(vx - water.x(), vz - water.z(), nx, nz);
                     ship.nextImpact[i] = gameTime + WaveImpactMath.COOLDOWN_TICKS; impacts++;
+                    if (ship.pours.size() >= 256) continue;
+                    if (speed == 0) {
+                        var overflow = WaveImpactMath.overflow(map, rim);
+                        if (overflow != null && !solid.isSolid(overflow.x(), overflow.y(), overflow.z())) {
+                            double fall = Math.max(0, rim.y() - overflow.y());
+                            long delay = Math.max(1, (long) Math.ceil(20 * Math.sqrt(2 * fall / WaveImpactMath.GRAVITY)));
+                            float amount = WaveImpactMath.volume(Math.min(head, WaveImpactMath.RIM_OVERFLOW), SableSeasConfig.floodRate.get());
+                            ship.pours.add(new Pour(gameTime + delay, overflow.x(), overflow.y(), overflow.z(), amount));
+                        }
+                        continue;
+                    }
                     var landing = WaveImpactMath.landing(map, solid, rim, head);
-                    if (landing != null && landing.interior() && ship.pours.size() < 256) {
+                    if (landing != null && landing.interior()) {
                         ship.pours.add(new Pour(gameTime + Math.max(1, (long) Math.ceil(landing.time() * 20)),
                                 landing.x(), landing.y(), landing.z(), WaveImpactMath.volume(head, SableSeasConfig.floodRate.get())));
                     }
                 }
+                System.arraycopy(pose, 0, ship.previousRimPose, 0, pose.length);
+                ship.lastRimSample = gameTime;
                 ship.grid.step(solid,
                         (x, y, z) -> {
                             transform(pose, x + 0.5, y + 0.5, z + 0.5, world);

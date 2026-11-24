@@ -24,6 +24,21 @@ class WaveImpactMathTest {
         assertEquals(0, WaveImpactMath.closingSpeed(-4 - (-3), 0, 0, 2, 0, 0));
         assertEquals(0, WaveImpactMath.closingSpeed(0, 1, 4, 2, 0, 0));
     }
+    @Test void onlyTheHorizontalClosingComponentOfADirectStrikeCreatesSpray() {
+        assertEquals(0, WaveImpactMath.impactSpeed(0.2, 4, 1, 0));
+        assertEquals(0, WaveImpactMath.impactSpeed(1, 5, 1, 0));
+        assertEquals(0, WaveImpactMath.impactSpeed(-3, 0, 1, 0));
+        assertEquals(2, WaveImpactMath.impactSpeed(2, 1, 1, 0));
+    }
+    @Test void lateralOverflowLandsInsideAnOpenHullAndTapersAcrossPointTwoBlocks() {
+        var rim = new HullCrestMask.Rim(0, 4, 3.5, -1, 0);
+        assertEquals(new WaveImpactMath.Overflow(1, 3, 3, 1), WaveImpactMath.overflow(map(false), rim));
+        assertNull(WaveImpactMath.overflow(map(true), new HullCrestMask.Rim(0, 5, 3.5, -1, 0)));
+        assertEquals(0.2, WaveImpactMath.overflowHeight(3, 0));
+        assertEquals(0.1, WaveImpactMath.overflowHeight(3, 0.1));
+        assertEquals(0, WaveImpactMath.overflowHeight(3, 0.2));
+        assertEquals(0.05, WaveImpactMath.overflowHeight(0.05, 0));
+    }
     @Test void sourceFacingRimsMatchActualGerstnerCrestMotionInEveryQuadrant() {
         var previous = GerstnerOcean.getActiveOctaves();
         try {

@@ -2,6 +2,7 @@ package com.toin.piratesableseas.client;
 
 import com.toin.piratesableseas.flood.WaveImpactMath;
 import com.toin.piratesableseas.hull.HullCrestMask.Rim;
+import com.toin.piratesableseas.hull.HullInteriorMap;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -14,15 +15,23 @@ final class RimSprayBands {
         Face before, after;
         int uvBlock;
         double uvStep;
-        double head, closing, strength, height, previousHeight, wetness, previousWetness;
-        long lastWet = Long.MIN_VALUE, lastDrop = -100, visited = Long.MIN_VALUE;
-        boolean peak, emit;
+        double head, closing, height, previousHeight, wetness, previousWetness, weight;
+        boolean emit;
+        WaveImpactMath.Overflow overflow;
         Face(Rim rim) { this.rim = rim; }
     }
 
     final List<Face> faces = new ArrayList<>();
     final List<Rim> rims;
-    private final List<Face> run = new ArrayList<>();
+    private Face peak;
+    private long pulseTick;
+    private double force;
+    private int dryTicks = 4;
+
+    RimSprayBands(HullInteriorMap map) {
+        this(map.crestMask().rims());
+        for (Face face : faces) face.overflow = WaveImpactMath.overflow(map, face.rim);
+    }
 
     RimSprayBands(List<Rim> rims) {
         this.rims = rims;
@@ -39,6 +48,7 @@ final class RimSprayBands {
                 // At a diagonal contact follow the same solid cell around its own corner.
                 if (choices.size() > 1 && (f.rim.x() - 0.5 * f.rim.dx() != next.rim.x() - 0.5 * next.rim.dx()
                         || f.rim.z() - 0.5 * f.rim.dz() != next.rim.z() - 0.5 * next.rim.dz())) continue;
+                if (next.before != null) continue;
                 f.after = next;
                 next.before = f;
                 break;
@@ -61,56 +71,48 @@ final class RimSprayBands {
     }
 
     void update(long tick) {
+        Face strongest = null;
+        double best = 0;
         for (var f : faces) {
             f.previousHeight = f.height;
             f.previousWetness = f.wetness;
             f.emit = false;
-            if (f.head > 0) {
-                f.lastWet = tick;
-            } else {
-                f.peak = false;
-                if (f.lastWet == Long.MIN_VALUE) continue;
-                // Integrate the fade ratio so it reaches zero exactly at the end of the tail.
-                double age = (tick - f.lastWet) / 20.0;
-                double old = WaveImpactMath.splashScale(0.30 + Math.max(0, age - 0.05) * 0.8);
-                double fade = old > 0 ? WaveImpactMath.splashScale(0.30 + age * 0.8) / old : 0;
-                f.height *= fade;
-                f.wetness *= fade;
+            double score = f.closing * Math.sqrt(Math.min(3, f.head));
+            if (score > best) {
+                best = score;
+                strongest = f;
             }
         }
-        for (var f : faces) if (f.head > 0 && (f.before == null || f.before.head <= 0)) updateRun(f, tick);
-        for (var f : faces) if (f.head > 0 && f.visited != tick) updateRun(f, tick);
+        long age = peak == null ? 30 : Math.max(0, tick - pulseTick);
+        if (strongest != null && (peak == null || (age >= 30 && dryTicks >= 4))) {
+            peak = strongest;
+            pulseTick = tick;
+            age = 0;
+            force = best / (best + 3);
+            for (var f : faces) f.weight = 0;
+            peak.weight = 1;
+            Face left = peak.before, right = peak.after;
+            for (int i = 1; i <= 3; i++) {
+                double weight = Math.exp(-0.48 * i * i);
+                if (left != null && left.closing > 0) {
+                    left.weight = Math.max(weight, left.weight);
+                    left = left.before;
+                }
+                if (right != null && right.closing > 0) {
+                    right.weight = Math.max(weight, right.weight);
+                    right = right.after;
+                }
+            }
+            peak.emit = peak.closing >= 1;
+        }
+        dryTicks = peak == null || peak.head <= 0.01 || peak.closing == 0 ? Math.min(4, dryTicks + 1) : 0;
+        double decay = Math.max(0, (30 - age) / 29.0);
+        double envelope = age == 0 ? 0.8 : decay * decay;
+        for (var f : faces) {
+            f.height = (0.55 + 2.7 * force) * f.weight * envelope;
+            f.wetness = Math.sqrt(f.weight) * envelope;
+        }
     }
 
-    private void updateRun(Face first, long tick) {
-        run.clear();
-        int peak = 0;
-        double best = -1;
-        long lastDrop = -100;
-        for (Face f = first; f != null && f.head > 0 && f.visited != tick; f = f.after) {
-            f.visited = tick;
-            double score = Math.sqrt(Math.min(3, f.head)) * (0.3 + f.strength);
-            if (f.peak) score *= 1.10; // Small wave ripples should not move the peak back and forth.
-            if (score > best) { best = score; peak = run.size(); }
-            lastDrop = Math.max(lastDrop, f.lastDrop);
-            run.add(f);
-        }
-        boolean loop = run.getLast().after == first;
-        for (int i = 0; i < run.size(); i++) {
-            var f = run.get(i);
-            f.peak = i == peak;
-            double distance = Math.abs(i - peak);
-            if (loop) distance = Math.min(distance, run.size() - distance);
-            double reach = 0.8 + Math.min(2, run.size() * 0.16);
-            double profile = Math.exp(-distance * distance / (reach * reach));
-            double target = Math.min(1, f.head / 0.2) * (0.20 + (0.55 + 1.65 * best) * profile);
-            f.height += (target - f.height) * 0.32;
-            f.wetness += (Math.min(1, f.head / 0.25) - f.wetness) * 0.35;
-        }
-        var source = run.get(peak);
-        if (source.closing >= 1 && tick - lastDrop >= 6) {
-            source.emit = true;
-            for (var f : run) f.lastDrop = tick;
-        }
-    }
+    double age(long tick, float partial) { return (tick - pulseTick + partial) / 20; }
 }

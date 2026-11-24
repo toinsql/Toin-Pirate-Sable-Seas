@@ -5,7 +5,6 @@ import com.mojang.blaze3d.vertex.*;
 import com.toin.piratesableseas.compat.aeronautics.SableSubLevelHandler;
 import com.toin.piratesableseas.flood.WaveImpactMath;
 import com.toin.piratesableseas.hull.*;
-import com.toin.piratesableseas.ocean.GerstnerOcean;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import dev.ryanhcode.sable.sublevel.plot.PlotChunkHolder;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
@@ -15,6 +14,8 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.*;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
@@ -34,16 +35,15 @@ public final class WaveImpactRenderer {
     private static final RenderType[] TYPES = {SprayType.create(TEXTURES[0], false), SprayType.create(TEXTURES[1], false),
             SprayType.create(TEXTURES[2], true),
             SprayType.create(id("textures/environment/rim_sheet.png"), false),
-            SprayType.create(id("textures/environment/rim_foam.png"), false)};
+            SprayType.create(id("textures/environment/rim_foam.png"), false),
+            SprayType.create(TextureAtlas.LOCATION_BLOCKS, false)};
+    private static final ResourceLocation WATER = ResourceLocation.withDefaultNamespace("block/water_still");
     private static final MultiBufferSource.BufferSource BUFFERS = buffers();
     private static final Map<ClientSubLevel, State> STATES = new WeakHashMap<>();
     private static ClientLevel lastLevel;
     private static boolean prepared;
     private static final class State {
         HullCrestMask mask; RimSprayBands bands; long tick = Long.MIN_VALUE, seen;
-
-        final double[] previousPose = new double[10];
-        double previousTime = Double.NaN;
 
         final List<Drop> drops = new ArrayList<>();
     }
@@ -145,7 +145,7 @@ public final class WaveImpactRenderer {
         boolean drawn = false;
         for (Object object : SableSubLevelHandler.getClientSubLevels(level)) {
             if (!(object instanceof ClientSubLevel ship) || ship.getPlot() == null || ship.getRenderData() == null) continue;
-            double[] pose = new double[10], world = new double[3], normal = new double[3];
+            double[] pose = new double[10], world = new double[3];
             var displayed = ship.renderPose();
             Vec3 origin = displayed.transformPosition(Vec3.ZERO);
             var q = displayed.orientation(); var scale = displayed.scale();
@@ -166,51 +166,23 @@ public final class WaveImpactRenderer {
             var mask = map.crestMask();
             if (state.mask != mask) {
                 state.mask = mask;
-                if (state.bands == null || !state.bands.rims.equals(mask.rims())) state.bands = new RimSprayBands(mask.rims());
+                if (state.bands == null || !state.bands.rims.equals(mask.rims())) state.bands = new RimSprayBands(map);
+                else for (var face : state.bands.faces) face.overflow = WaveImpactMath.overflow(map, face.rim);
             }
+            var contacts = OceanRenderer.rimContacts(level, ship);
             if (state.tick != tick) {
-                double elapsed = (tick + partial - state.previousTime) / 20.0;
                 state.tick = tick;
                 tickDrops(level, state, chunks);
-                var config = GerstnerOcean.getConfig();
                 for (var face : state.bands.faces) {
-                    face.head = 0;
-                    var rim = face.rim;
-                    transform(pose, rim.x(), rim.y(), rim.z(), world);
-                    transform(pose, rim.x() + rim.dx(), rim.y(), rim.z() + rim.dz(), normal);
-
-                    double nx = normal[0] - world[0], ny = normal[1] - world[1], nz = normal[2] - world[2];
-                    double x = world[0], y = world[1], z = world[2];
-                    boolean crestContact = false;
-                    for (int sample = -1; sample <= 1 && !crestContact; sample++) {
-                        double side = sample * 0.49;
-                        transform(pose, rim.x() + rim.dx() * 0.04 + rim.dz() * side, rim.y(),
-                                rim.z() + rim.dz() * 0.04 - rim.dx() * side, world);
-                        crestContact = OceanRenderer.hasCrestContact(level, world[0], world[2]);
-                    }
-                    if (!crestContact) continue;
-                    double head = OceanRenderer.displayedRimHead(level, pose, rim, world);
-                    if (!Double.isFinite(head) || head <= 0.01) continue;
-                    double vx = 0, vy = 0, vz = 0;
-                    if (elapsed > 0 && elapsed <= 0.15) {
-                        transform(state.previousPose, rim.x(), rim.y(), rim.z(), world);
-                        vx = (x - world[0]) / elapsed;
-                        vy = (y - world[1]) / elapsed;
-                        vz = (z - world[2]) / elapsed;
-                    }
-                    var water = GerstnerOcean.getWaterFlowVelocity(level, x, z, tick, partial);
-                    double closing = WaveImpactMath.closingSpeed(vx - water.x(), vy - water.y(), vz - water.z(), nx, ny, nz);
-                    if (closing < 0.15 && !WaveImpactMath.facesWave(nx, nz, config.windDirX(), config.windDirZ())) continue;
-                    double strength = closing * closing / (9 + closing * closing);
-                    face.head = head;
-                    face.closing = closing;
-                    face.strength = strength;
+                    var contact = contacts.get(face.rim);
+                    face.head = contact == null ? 0 : contact.head();
+                    face.closing = contact == null ? 0 : contact.speed();
                 }
                 state.bands.update(tick);
                 for (var face : state.bands.faces) {
                     if (!face.emit) continue;
                     var rim = face.rim;
-                    double head = face.head, strength = face.strength;
+                    double head = face.head, strength = face.closing / (face.closing + 3);
                     Random random = new Random(ship.getUniqueId().hashCode() ^ tick ^ rim.hashCode());
                     for (int j = 0; j < 6 + (int) (18 * strength) && budget > 0 && state.drops.size() < 128; j++, budget--) {
                         Drop d = new Drop();
@@ -226,10 +198,9 @@ public final class WaveImpactRenderer {
                         state.drops.add(d);
                     }
                 }
-                System.arraycopy(pose, 0, state.previousPose, 0, pose.length);
-                state.previousTime = tick + partial;
             }
-            if (state.drops.isEmpty() && state.bands.faces.stream().noneMatch(f -> f.wetness + f.previousWetness > 0.001)) continue;
+            if (contacts.isEmpty() && state.drops.isEmpty()
+                    && state.bands.faces.stream().noneMatch(f -> f.wetness + f.previousWetness > 0.001)) continue;
             transform(pose, map.minX() + 0.5, map.maxY() + 1, map.minZ() + 0.5, world);
             BlockPos lightPos = BlockPos.containing(world[0], world[1], world[2]);
             int light = level.hasChunk(lightPos.getX() >> 4, lightPos.getZ() >> 4) ? LevelRenderer.getLightColor(level, lightPos) : LightTexture.FULL_BRIGHT;
@@ -249,10 +220,17 @@ public final class WaveImpactRenderer {
                 Vector3f floorRight = new Vector3f(1, 0, 0), floorUp = new Vector3f(0, 0, 1);
                 var mist = BUFFERS.getBuffer(TYPES[1]); var wet = BUFFERS.getBuffer(TYPES[0]);
                 var sheet = BUFFERS.getBuffer(TYPES[3]); var foam = BUFFERS.getBuffer(TYPES[4]);
+                var overflow = BUFFERS.getBuffer(TYPES[5]);
+                var water = mc.getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(WATER);
                 for (var face : state.bands.faces) {
+                    var contact = contacts.get(face.rim);
+                    if (contact != null && contact.speed() == 0 && face.overflow != null) {
+                        renderOverflow(overflow, frame, n, map, face, contact.head(), pose, world, level, water, colour, light);
+                    }
                     if (face.wetness + face.previousWetness <= 0.001) continue;
-                    renderBand(sheet, frame, n, map, face, partial, tick, false, r, g, b, light);
-                    renderBand(foam, frame, n, map, face, partial, tick, true, r, g, b, light);
+                    double age = state.bands.age(tick, partial);
+                    renderBand(sheet, frame, n, map, face, partial, age, false, r, g, b, light);
+                    renderBand(foam, frame, n, map, face, partial, age, true, r, g, b, light);
                 }
                 for (Drop d : state.drops) {
                     double x = d.px + (d.x - d.px) * partial, y = d.py + (d.y - d.py) * partial, z = d.pz + (d.z - d.pz) * partial;
@@ -268,10 +246,44 @@ public final class WaveImpactRenderer {
         if (drawn) for (var type : TYPES) BUFFERS.endBatch(type);
     }
 
+    private static void renderOverflow(VertexConsumer out, PoseStack.Pose frame, Vector3f normal, HullInteriorMap map,
+            RimSprayBands.Face face, double head, double[] pose, double[] world, ClientLevel level,
+            TextureAtlasSprite sprite, int colour, int light) {
+        var rim = face.rim;
+        double lip = face.overflow.lipDistance();
+        double x = rim.x() - rim.dx() * lip, z = rim.z() - rim.dz() * lip;
+        float r = ((colour >> 16) & 255) / 255f, g = ((colour >> 8) & 255) / 255f, b = (colour & 255) / 255f;
+        double h1 = overflowHead(level, pose, world, rim, x, z, head, 0);
+        for (int col = 0; col < 4; col++) {
+            float u0 = col * 0.25f, u1 = (col + 1) * 0.25f;
+            double h0 = h1;
+            h1 = overflowHead(level, pose, world, rim, x, z, head, u1);
+            if (Math.max(h0, h1) < 0.002) continue;
+            for (int row = 0; row < 4; row++) for (int k = 0; k < 4; k++) {
+                boolean right = k == 1 || k == 2;
+                float u = right ? u1 : u0;
+                float v = (row + (k >= 2 ? 1 : 0)) * 0.25f;
+                double across = v * WaveImpactMath.RIM_OVERFLOW;
+                double y = rim.y() + WaveImpactMath.overflowHeight(right ? h1 : h0, across);
+                float alpha = (float) Math.min(0.78, (right ? h1 : h0) * 12) * (1 - 0.55f * v);
+                add(out, frame, normal, map, x + (u - 0.5) * rim.dz() - across * rim.dx(), y,
+                        z - (u - 0.5) * rim.dx() - across * rim.dz(), sprite.getU(u), sprite.getV(v * 0.2f),
+                        r, g, b, alpha, light);
+            }
+        }
+    }
+
+    private static double overflowHead(ClientLevel level, double[] pose, double[] world, HullCrestMask.Rim rim,
+            double x, double z, double head, double u) {
+        double sampled = OceanRenderer.displayedSurfaceLocalHeight(level, pose,
+                x + (u - 0.5) * rim.dz(), rim.y(), z - (u - 0.5) * rim.dx(), world);
+        return Double.isFinite(sampled) ? Math.clamp(sampled - rim.y(), 0, head) : 0;
+    }
+
     private static void renderBand(VertexConsumer out, PoseStack.Pose frame, Vector3f normal, HullInteriorMap map,
-            RimSprayBands.Face f, float partial, long tick, boolean foam, float r, float g, float b, int light) {
+            RimSprayBands.Face f, float partial, double age, boolean foam, float r, float g, float b, int light) {
         var rim = f.rim;
-        double time = (tick + partial) / 20.0;
+        double throwProgress = 1 - Math.exp(-6 * age);
         double height = lerp(f.previousHeight, f.height, partial);
         double wet = lerp(f.previousWetness, f.wetness, partial);
         for (int col = 0; col < 4; col++) for (int row = 0; row < 4; row++) for (int k = 0; k < 4; k++) {
@@ -289,13 +301,15 @@ public final class WaveImpactRenderer {
                 nz = lerp(nz, neighbor.rim.dz(), weight);
             }
             double along = f.uvBlock + u;
-            double travel = foam ? -0.16 + v * 0.08 : -0.08 + v * v * (0.36 + h * 0.95);
+            double travel = foam ? -0.16 + v * 0.08 : -0.10 + v * v * (0.22 + h * (0.64 + 0.65 * throwProgress));
             double rise = foam ? (0.04 + h * 0.23) * v : h * (Math.sin(v * 2.8) - 0.42 * v * v * v);
+            double highlight = foam ? 0 : 0.44 * v;
             add(out, frame, normal, map, rim.x() + (u - 0.5) * rim.dz() - nx * travel,
                     rim.y() - HullWaveContact.CLEARANCE + rise,
                     rim.z() - (u - 0.5) * rim.dx() - nz * travel,
-                    (float) (along * f.uvStep - (time % 1000) * (foam ? 0.08 : 0.04)), (float) (1 - v),
-                    r, g, b, (float) (density * (foam ? 0.78 : 0.82) * Math.min(1, v * 6)), light);
+                    (float) (along * f.uvStep - throwProgress * (foam ? 0.33 : 0.22)), (float) (1 - v),
+                    (float) lerp(r, 1, highlight), (float) lerp(g, 1, highlight), (float) lerp(b, 1, highlight),
+                    (float) (density * (foam ? 0.78 : 0.94) * Math.min(1, v * 6)), light);
         }
     }
 
@@ -354,9 +368,10 @@ public final class WaveImpactRenderer {
     private static final class SprayType extends RenderType {
         private SprayType() { super("unused", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, false, true, () -> {}, () -> {}); }
         static RenderType create(ResourceLocation texture, boolean cull) {
+            boolean atlas = texture.equals(TextureAtlas.LOCATION_BLOCKS);
             return RenderType.create("sableseas_wave_impact_" + texture.getPath(), DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS,
                     262144, false, true, CompositeState.builder().setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_SHADER)
-                            .setTextureState(new TextureStateShard(texture, true, false)).setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                            .setTextureState(new TextureStateShard(texture, !atlas, atlas)).setTransparencyState(TRANSLUCENT_TRANSPARENCY)
                             .setLightmapState(LIGHTMAP).setOverlayState(OVERLAY).setCullState(cull ? CULL : NO_CULL)
                             .setDepthTestState(LEQUAL_DEPTH_TEST).setWriteMaskState(COLOR_WRITE).createCompositeState(false));
         }

@@ -6,35 +6,51 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class RimSprayBandsTest {
-    @Test void oneCrestWrapsTheBowAndEmitsDropsOnlyAtItsStrongestContact() {
+    @Test void oneFastPulseStaysAtTheStrongestStrikeAcrossDisconnectedContacts() {
         var bands = new RimSprayBands(List.of(new Rim(0.5, 4, 0, 0, -1),
-                new Rim(0, 4, 0.5, -1, 0), new Rim(0, 4, 1.5, -1, 0)));
+                new Rim(0, 4, 0.5, -1, 0), new Rim(0, 4, 1.5, -1, 0),
+                new Rim(4, 4, 3.5, 1, 0)));
         var bow = bands.faces.getFirst();
-        var side = bands.faces.get(1);
-        assertSame(side, bow.after);
+        var strike = bands.faces.get(1);
+        var otherSide = bands.faces.getLast();
+        assertSame(strike, bow.after);
         for (var face : bands.faces) { face.head = 1; face.closing = 1; }
-        side.strength = 0.9;
+        strike.closing = 3;
+
         bands.update(100);
-        assertTrue(side.peak && side.emit);
-        assertEquals(1, bands.faces.stream().filter(f -> f.peak).count());
-        assertTrue(side.height > bow.height);
+        assertTrue(strike.emit);
+        assertTrue(strike.height > bow.height);
+        assertEquals(0, otherSide.height);
+        double initialHeight = strike.height;
+
+        // Rendering the same tick twice used to try reading the last element of an empty run.
+        assertDoesNotThrow(() -> bands.update(100));
+        assertFalse(strike.emit);
+        assertEquals(initialHeight, strike.height);
+        otherSide.closing = 8;
         bands.update(101);
-        assertFalse(side.emit);
-        side.head = 0;
-        bands.update(102);
-        assertEquals(2, bands.faces.stream().filter(f -> f.peak).count());
-        assertTrue(side.height > 0);
-        bands.update(131);
-        assertEquals(0, side.height, 1e-9);
+        assertTrue(initialHeight > strike.height * 0.75, "The first tick already reaches most of the peak");
+        assertEquals(0, otherSide.height);
+
+        strike.head = 0;
+        for (int tick = 102; tick <= 130; tick++) bands.update(tick);
+        assertEquals(0, strike.height);
+        assertTrue(otherSide.height > 0);
     }
 
-    @Test void disconnectedAndDiagonalContactsDoNotShareTheirSplash() {
+    @Test void tangentialWetRimDoesNotSplashAndSlowDirectImpactHasNoDrops() {
         var bands = new RimSprayBands(List.of(new Rim(0.5, 4, 0, 0, -1),
-                new Rim(0, 4, 0.5, -1, 0), new Rim(-0.5, 4, 0, 0, 1),
-                new Rim(0, 4, -0.5, 1, 0)));
-        for (var face : bands.faces) { face.head = 1; face.closing = 0.99; }
-        bands.update(100);
-        assertEquals(2, bands.faces.stream().filter(f -> f.peak).count());
+                new Rim(0, 4, 0.5, -1, 0)));
+        var lateral = bands.faces.getFirst();
+        var direct = bands.faces.getLast();
+        lateral.head = 2;
+        bands.update(1);
+        assertEquals(0, lateral.height);
+        direct.head = 1;
+        direct.closing = 0.99;
+        bands.update(2);
+        assertTrue(direct.height > 0);
+        assertEquals(0, lateral.height);
         assertFalse(bands.faces.stream().anyMatch(f -> f.emit));
     }
 }

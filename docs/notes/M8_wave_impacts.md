@@ -69,3 +69,9 @@ The two transparent materials were generated with built-in ImageGen and stored u
 
 - `rim_foam.png` — “Photorealistic natural VFX game material, seamless horizontally tiling flattened ribbon of churning saltwater foam viewed side on. Consistent density across the width, intricate bubbles, silver-white threads and translucent gaps, irregular fading upper and lower borders. Transparent background. Wide landscape material swatch edge to edge horizontally. No objects or text.”
 - `rim_sheet.png` — “Photorealistic natural VFX game material for a curling sheet of seawater. Macro front view of a thin vertically stretched translucent silver sheet pierced by irregular holes and torn into wisps along its upper edge. Even scale across width, tileable left to right, transparent margins vertically, true alpha, monochrome for tinting. No scene, no objects, no text.”
+
+## Direct impact and lateral overflow
+
+A direct impact uses the horizontal approach of the hull relative to the local water. It requires at least 0.35 blocks per second of approach along the outward face normal and an approach angle no greater than 60 degrees from that normal. Each ship selects one strike point for the pulse. That point remains fixed while the splash falls away over 1.5 seconds. Drops still require at least one block per second of closing speed.
+
+A crest that passes along a side can rise up to 0.2 blocks above the rim. At the inside lip, a 0.2-block strip curves back down. The server feeds the corresponding open compartment after the fall time, with the incoming head capped to the overflow height. Closed roofs block that path.

@@ -12,6 +12,8 @@
 
 The detailed entries below preserve history; this consolidated handoff takes precedence where their status differs.
 ## Current state
+M8 direct strikes and lateral overflow (2026-11-23). Fixed the render-thread crash caused by accessing the last element of an already processed rim run. A direct strike now starts one quick splash anchored to the strongest point of contact. Glancing crests can spill inward over a rounded 0.2-block lip and feed the flood grid. Verified 382 automated tests.
+
 M8 connected wave impacts (2026-11-23). Adjacent struck rim faces now form one foam band with a single curling peak. The band follows corners and separates across dry gaps. Relative ship/water closing speed gates detached drops at 1 block/s, and the foam settles over 1.5 seconds after contact ends. Added two original ImageGen materials. All 380 tests passed. An isolated copy of New World ran at wave height 5 and speeds 0.5, 2 and 4. The final camera captured nearby peaks at 2 and 4; individual droplets are hard to distinguish from that viewpoint. See `docs/notes/M8_wave_impacts.md`.
 
 M8 impact spray (2026-11-23). The struck rim's interpolated motion, including rotation, is measured against the local water's orbital velocity. Faster closing impacts produce taller plumes, up to two staggered side plumes and more ballistic drops. Each plume peaks at 0.3 seconds and shrinks until 1.5 seconds independently of the inward curtain's landing time. Tested in a copy of New World at height 5 and wave speeds 0.5, 2 and 4. The wider camera captures show the entire vessel; individual drops are difficult to distinguish at that distance. Comparison images and logs are in build/qa/impact-speed.

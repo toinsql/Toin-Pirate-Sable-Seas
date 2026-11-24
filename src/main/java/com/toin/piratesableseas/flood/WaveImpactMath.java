@@ -8,6 +8,7 @@ public final class WaveImpactMath {
     public static final double GRAVITY = 9.8;
     public static final int COOLDOWN_TICKS = 6;
     public static final double SPLASH_SECONDS = 1.5;
+    public static final double RIM_OVERFLOW = 0.2;
     public static double splashScale(double age) {
         if (age <= 0 || age >= SPLASH_SECONDS) return 0;
         if (age < 0.3) return Math.sin(age / 0.3 * Math.PI * 0.5);
@@ -26,6 +27,33 @@ public final class WaveImpactMath {
     public static boolean facesWave(double normalX, double normalZ, double windX, double windZ) {
         double length = Math.hypot(normalX, normalZ) * Math.hypot(windX, windZ);
         return length > 1e-9 && normalX * windX + normalZ * windZ > 0.1 * length;
+    }
+    /** Horizontal approach against the wall. Vertical wave motion alone cannot strike its side. */
+    public static double impactSpeed(double relativeX, double relativeZ, double normalX, double normalZ) {
+        double closing = closingSpeed(relativeX, 0, relativeZ, normalX, 0, normalZ);
+        return closing >= 0.35 && closing >= 0.5 * Math.hypot(relativeX, relativeZ) ? closing : 0;
+    }
+
+    public record Overflow(int x, int y, int z, double lipDistance) {}
+
+    /** Find the inside edge of a level run of rim blocks, stopping at roofs and raised obstacles. */
+    public static Overflow overflow(HullInteriorMap map, HullCrestMask.Rim rim) {
+        int top = (int) Math.ceil(rim.y());
+        for (int distance = 1; ; distance++) {
+            int x = (int) Math.floor(rim.x() - rim.dx() * (distance + 0.5));
+            int z = (int) Math.floor(rim.z() - rim.dz() * (distance + 0.5));
+            double column = map.crestMask().topAt(x, z);
+            if (!Double.isFinite(column) || column > rim.y() + 1e-6) return null;
+            for (int y = top; y >= map.minY(); y--) {
+                if (y + 1 < column - 1e-6) break;
+                if (map.isInterior(x, y, z)) return new Overflow(x, y, z, distance);
+            }
+        }
+    }
+
+    public static double overflowHeight(double head, double across) {
+        double t = Math.clamp(across / RIM_OVERFLOW, 0, 1);
+        return Math.min(head, RIM_OVERFLOW) * (1 - t * t * (3 - 2 * t));
     }
     public static double speed(double head) { return 2 + Math.min(2, Math.max(0, head) * 0.5); }
     public static double lift(double head) { return 1.5 + Math.min(1, Math.max(0, head) * 0.3); }
