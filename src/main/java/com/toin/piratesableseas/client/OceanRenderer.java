@@ -27,6 +27,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.joml.Matrix4f;
@@ -128,6 +129,10 @@ public class OceanRenderer {
     }
     static java.util.Map<com.toin.piratesableseas.hull.HullCrestMask.Rim, HullWaveContact.Contact> rimContacts(ClientLevel level, Object ship) {
         return displayedSurfaceLevel == level ? DISPLAYED_SURFACE.contact.contacts(ship) : java.util.Map.of();
+    }
+
+    public static HullInteriorQuery.RenderHulls wakeRenderHulls(Level level, float partialTick) {
+        return level != null && displayedSurfaceLevel == level ? renderHulls : HullInteriorQuery.renderHulls(level, partialTick);
     }
 
     // Pre-allocated flat buffers for Ring 2
@@ -1035,6 +1040,7 @@ public class OceanRenderer {
         if (r2 > radius1) DISPLAYED_SURFACE.set(2, vertY2, isWaterCol2, minX2, minZ2, step2, steps2, count2);
         DISPLAYED_SURFACE.contact.prepare(DISPLAYED_SURFACE, renderHulls, camX, camY, camZ,
                 Math.max(r2, radius0) * Math.sqrt(2) + 20, baseWaterLevel, level, gameTime, partialTick);
+        renderHulls = renderHulls.withOverflowCovers(DISPLAYED_SURFACE.contact.overflowCovers());
         displayedSurfaceLevel = level;
         // Choose the mesh face from the displayed contact height when the camera crosses the rim.
         boolean isCameraUnderwater;

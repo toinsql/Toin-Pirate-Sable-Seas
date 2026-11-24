@@ -12,6 +12,8 @@
 
 The detailed entries below preserve history; this consolidated handoff takes precedence where their status differs.
 ## Current state
+M8 lateral overflow starts at the outer hull edge. The ocean and foam are clipped above the wall so the only visible spill over the edge is the 0.2-block curved strip.
+
 M8 direct strikes and lateral overflow (2026-11-23). Fixed the render-thread crash caused by accessing the last element of an already processed rim run. A direct strike now starts one quick splash anchored to the strongest point of contact. Glancing crests can spill inward over a rounded 0.2-block lip and feed the flood grid. Verified 382 automated tests.
 
 M8 connected wave impacts (2026-11-23). Adjacent struck rim faces now form one foam band with a single curling peak. The band follows corners and separates across dry gaps. Relative ship/water closing speed gates detached drops at 1 block/s, and the foam settles over 1.5 seconds after contact ends. Added two original ImageGen materials. All 380 tests passed. An isolated copy of New World ran at wave height 5 and speeds 0.5, 2 and 4. The final camera captured nearby peaks at 2 and 4; individual droplets are hard to distinguish from that viewpoint. See `docs/notes/M8_wave_impacts.md`.

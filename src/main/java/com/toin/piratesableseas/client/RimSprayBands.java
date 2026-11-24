@@ -2,7 +2,6 @@ package com.toin.piratesableseas.client;
 
 import com.toin.piratesableseas.flood.WaveImpactMath;
 import com.toin.piratesableseas.hull.HullCrestMask.Rim;
-import com.toin.piratesableseas.hull.HullInteriorMap;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -17,7 +16,6 @@ final class RimSprayBands {
         double uvStep;
         double head, closing, height, previousHeight, wetness, previousWetness, weight;
         boolean emit;
-        WaveImpactMath.Overflow overflow;
         Face(Rim rim) { this.rim = rim; }
     }
 
@@ -27,11 +25,6 @@ final class RimSprayBands {
     private long pulseTick;
     private double force;
     private int dryTicks = 4;
-
-    RimSprayBands(HullInteriorMap map) {
-        this(map.crestMask().rims());
-        for (Face face : faces) face.overflow = WaveImpactMath.overflow(map, face.rim);
-    }
 
     RimSprayBands(List<Rim> rims) {
         this.rims = rims;

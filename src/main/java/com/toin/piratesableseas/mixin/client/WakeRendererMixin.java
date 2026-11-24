@@ -161,7 +161,7 @@ public abstract class WakeRendererMixin {
             double stepSize = (double) dim / steps;
             double invSteps = 1.0 / steps;
             float wakeOffset = 0.20f + ShaderWaterHeight.offset();
-            HullInteriorQuery.RenderHulls hulls = HullInteriorQuery.renderHulls(level, partialTick);
+            HullInteriorQuery.RenderHulls hulls = OceanRenderer.wakeRenderHulls(level, partialTick);
 
             for (int ix = 0; ix < steps; ix++) {
                 double u0 = ix * invSteps;

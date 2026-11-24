@@ -157,8 +157,19 @@ public final class HullInteriorQuery {
         private static final RenderHulls EMPTY = new RenderHulls(new Candidate[0]);
         private final Candidate[] candidates;
         private final double[][] local = new double[4][3];
+        private final Map<Object, List<HullInteriorMap.Box>> overflowCovers;
 
-        private RenderHulls(Candidate[] candidates) { this.candidates = candidates; }
+        private RenderHulls(Candidate[] candidates) { this(candidates, Map.of()); }
+
+        private RenderHulls(Candidate[] candidates, Map<Object, List<HullInteriorMap.Box>> overflowCovers) {
+            this.candidates = candidates;
+            this.overflowCovers = overflowCovers;
+        }
+
+        /** Shares the hull poses with the ocean pass's frame-local cuts over glancing rims. */
+        public RenderHulls withOverflowCovers(Map<Object, List<HullInteriorMap.Box>> covers) {
+            return covers.isEmpty() ? this : new RenderHulls(candidates, covers);
+        }
 
         public boolean isEmpty() { return candidates.length == 0; }
 
@@ -220,8 +231,14 @@ public final class HullInteriorQuery {
                     ly1 = Math.max(ly1, point[1]);
                     lz1 = Math.max(lz1, point[2]);
                 }
-                for (int pass = 0; pass < 2; pass++) {
-                    List<HullInteriorMap.Box> mask = pass == 0 ? boxes : c.map.crestMask().boxes();
+                List<HullInteriorMap.Box> covers = overflowCovers.isEmpty() ? null : overflowCovers.get(c.sublevel);
+                int passes = covers == null ? 2 : 3;
+                for (int pass = 0; pass < passes; pass++) {
+                    List<HullInteriorMap.Box> mask = switch (pass) {
+                        case 0 -> boxes;
+                        case 1 -> c.map.crestMask().boxes();
+                        default -> covers;
+                    };
                     for (int i = 0; i < mask.size(); i++) {
                         HullInteriorMap.Box box = mask.get(i);
                         if (lx1 < box.minX() || lx0 >= box.maxX() || ly1 < box.minY() || ly0 >= box.maxY()

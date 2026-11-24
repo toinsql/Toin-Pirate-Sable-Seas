@@ -1,14 +1,17 @@
 package com.toin.piratesableseas.client;
 
 import com.toin.piratesableseas.hull.HullInteriorQuery;
+import com.toin.piratesableseas.hull.HullInteriorMap.Box;
 import com.toin.piratesableseas.hull.HullTransformMath;
 import com.toin.piratesableseas.hull.HullCrestMask.Rim;
 import com.toin.piratesableseas.flood.WaveImpactMath;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
 import it.unimi.dsi.fastutil.longs.Long2FloatOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Map;
 import net.minecraft.client.multiplayer.ClientLevel;
 
@@ -24,9 +27,10 @@ final class HullWaveContact {
     private final Long2FloatOpenHashMap impactCoverage = new Long2FloatOpenHashMap();
     private final Map<Object, Motion> motions = new IdentityHashMap<>();
     private final Map<Object, Map<Rim, Contact>> contacts = new IdentityHashMap<>();
+    private final Map<Object, List<Box>> overflowCovers = new IdentityHashMap<>();
     private ClientLevel lastLevel;
 
-    record Contact(double head, double speed) {}
+    record Contact(double head, double speed, boolean overflow) {}
     private static final class Motion {
         HullInteriorQuery.RenderHulls.WaterView previous, current;
         double px, py, pz, x, y, z, elapsed;
@@ -38,11 +42,13 @@ final class HullWaveContact {
         offsets.clear();
         chunks.clear();
         contacts.clear();
+        overflowCovers.clear();
         spillLift.clear();
         impactCoverage.clear();
     }
 
     Map<Rim, Contact> contacts(Object ship) { return contacts.getOrDefault(ship, Map.of()); }
+    Map<Object, List<Box>> overflowCovers() { return overflowCovers; }
 
     void prepare(RenderedOceanSurface ocean, HullInteriorQuery.RenderHulls hulls,
             double cx, double cy, double cz, double radius, double rest) {
@@ -97,8 +103,13 @@ final class HullWaveContact {
                 }
                 var water = GerstnerOcean.getWaterFlowVelocity(level, a[0], a[2], tick, partial);
                 double speed = WaveImpactMath.impactSpeed(vx - water.x(), vz - water.z(), b[0] - a[0], b[2] - a[2]);
-                wet.put(rim, new Contact(head, speed));
-                modifyRim(ocean, view, cx, cy, cz, rim, speed > 0);
+                var spill = speed == 0 ? WaveImpactMath.overflow(view.map(), rim) : null;
+                wet.put(rim, new Contact(head, speed, spill != null));
+                if (spill != null) {
+                    overflowCovers.computeIfAbsent(view.sublevel(), ignored -> new ArrayList<>())
+                            .add(overflowCover(rim, spill.lipDistance(), view.map().maxY() + 2048.0));
+                }
+                if (speed > 0 || spill != null) modifyRim(ocean, view, cx, cy, cz, rim, speed > 0);
             }
             if (!wet.isEmpty()) contacts.put(view.sublevel(), wet);
         }
@@ -107,6 +118,16 @@ final class HullWaveContact {
             float lift = entry.getFloatValue() * (1 - impactCoverage.get(key));
             offsets.put(key, Math.min(0, offsets.get(key) + lift));
         });
+    }
+
+    /** Remove the ocean above the supporting wall, starting at its outside edge. */
+    static Box overflowCover(Rim rim, double wallWidth, double top) {
+        double innerX = rim.x() - rim.dx() * wallWidth;
+        double innerZ = rim.z() - rim.dz() * wallWidth;
+        double halfX = Math.abs(rim.dz()) * 0.5;
+        double halfZ = Math.abs(rim.dx()) * 0.5;
+        return new Box(Math.min(rim.x(), innerX) - halfX, rim.y(), Math.min(rim.z(), innerZ) - halfZ,
+                Math.max(rim.x(), innerX) + halfX, top, Math.max(rim.z(), innerZ) + halfZ);
     }
 
     private void modifyRim(RenderedOceanSurface ocean, HullInteriorQuery.RenderHulls.WaterView view,

@@ -166,8 +166,7 @@ public final class WaveImpactRenderer {
             var mask = map.crestMask();
             if (state.mask != mask) {
                 state.mask = mask;
-                if (state.bands == null || !state.bands.rims.equals(mask.rims())) state.bands = new RimSprayBands(map);
-                else for (var face : state.bands.faces) face.overflow = WaveImpactMath.overflow(map, face.rim);
+                if (state.bands == null || !state.bands.rims.equals(mask.rims())) state.bands = new RimSprayBands(mask.rims());
             }
             var contacts = OceanRenderer.rimContacts(level, ship);
             if (state.tick != tick) {
@@ -224,7 +223,7 @@ public final class WaveImpactRenderer {
                 var water = mc.getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(WATER);
                 for (var face : state.bands.faces) {
                     var contact = contacts.get(face.rim);
-                    if (contact != null && contact.speed() == 0 && face.overflow != null) {
+                    if (contact != null && contact.overflow()) {
                         renderOverflow(overflow, frame, n, map, face, contact.head(), pose, world, level, water, colour, light);
                     }
                     if (face.wetness + face.previousWetness <= 0.001) continue;
@@ -250,8 +249,7 @@ public final class WaveImpactRenderer {
             RimSprayBands.Face face, double head, double[] pose, double[] world, ClientLevel level,
             TextureAtlasSprite sprite, int colour, int light) {
         var rim = face.rim;
-        double lip = face.overflow.lipDistance();
-        double x = rim.x() - rim.dx() * lip, z = rim.z() - rim.dz() * lip;
+        double x = rim.x(), z = rim.z();
         float r = ((colour >> 16) & 255) / 255f, g = ((colour >> 8) & 255) / 255f, b = (colour & 255) / 255f;
         double h1 = overflowHead(level, pose, world, rim, x, z, head, 0);
         for (int col = 0; col < 4; col++) {
@@ -265,7 +263,7 @@ public final class WaveImpactRenderer {
                 float v = (row + (k >= 2 ? 1 : 0)) * 0.25f;
                 double across = v * WaveImpactMath.RIM_OVERFLOW;
                 double y = rim.y() + WaveImpactMath.overflowHeight(right ? h1 : h0, across);
-                float alpha = (float) Math.min(0.78, (right ? h1 : h0) * 12) * (1 - 0.55f * v);
+                float alpha = (float) Math.min(0.78, (right ? h1 : h0) * 12) * (1 - v);
                 add(out, frame, normal, map, x + (u - 0.5) * rim.dz() - across * rim.dx(), y,
                         z - (u - 0.5) * rim.dx() - across * rim.dz(), sprite.getU(u), sprite.getV(v * 0.2f),
                         r, g, b, alpha, light);

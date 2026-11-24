@@ -4,6 +4,8 @@ import com.toin.piratesableseas.hull.HullInteriorMap;
 import com.toin.piratesableseas.hull.HullInteriorQuery;
 import com.toin.piratesableseas.hull.HullTransformMath;
 import java.lang.reflect.Array;
+import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
@@ -66,6 +68,26 @@ class HullViewMaskTest {
         assertTrue(mask.isFull(), "Camera projection must not erase ocean outside the physical hull");
         mask.includeRaisedSurface(0.03);
         assertTrue(mask.isFull());
+    }
+
+    @Test void lateralOverflowReplacesTheFullWidthOceanMeshOverTheRim() throws Exception {
+        var hull = hulls(identity());
+        var rim = new com.toin.piratesableseas.hull.HullCrestMask.Rim(0, 4, 3.5, -1, 0);
+        var cover = HullWaveContact.overflowCover(rim, 1, 2048);
+        var glancing = hull.withOverflowCovers(Collections.singletonMap(null, List.of(cover)));
+        var mask = new HullSurfaceMask();
+        // The normal hull cut alone keeps the whole block of ocean above the wall.
+        mask.sample(hull, 0.21, 0.99, 3.01, 3.99, 4.2f, 4.2f, 4.2f, 4.2f);
+        assertTrue(mask.isFull());
+        mask.sample(glancing, 0.21, 0.99, 3.01, 3.99, 4.2f, 4.2f, 4.2f, 4.2f);
+        assertTrue(mask.isEmpty());
+        mask.sample(glancing, -0.4, 1.4, 3.01, 3.99, 4.2f, 4.2f, 4.2f, 4.2f);
+        mask.includeRaisedSurface(0.03);
+        assertFalse(mask.isEmpty());
+        assertFalse(mask.isFull());
+        for (int p = 0; p < mask.clip().polygonCount(); p++)
+            for (int i = 0; i < mask.clip().vertexCount(p); i++)
+                assertTrue(-0.4 + 1.8 * mask.clip().u(p, i) <= 1e-6, "Only exterior ocean and foam remain");
     }
     @Test void aClosedRoofDoesNotProjectAHoleIntoTheOceanAboveIt() throws Exception {
         var mask = new HullSurfaceMask();
