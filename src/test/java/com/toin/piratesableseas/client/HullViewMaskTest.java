@@ -100,6 +100,11 @@ class HullViewMaskTest {
         assertEquals(4.5, rim.inwardZ(lip + WaveImpactMath.RIM_OVERFLOW));
         assertEquals(0.25, contact.headAt(0.25));
         assertEquals(0.35, contact.headAt(0.75), 1e-9);
+        assertEquals(0, WaveSprayMath.overflowAcross(0));
+        assertEquals(0.175, WaveSprayMath.overflowAcross(0.5), 1e-9);
+        assertEquals(0.2, WaveSprayMath.overflowAcross(1), 1e-9);
+        assertEquals(0.2, WaveSprayMath.overflowElevation(3, 0), 1e-9);
+        assertEquals(-0.035, WaveSprayMath.overflowElevation(3, 1), 1e-9);
     }
     @Test void aClosedRoofDoesNotProjectAHoleIntoTheOceanAboveIt() throws Exception {
         var mask = new HullSurfaceMask();

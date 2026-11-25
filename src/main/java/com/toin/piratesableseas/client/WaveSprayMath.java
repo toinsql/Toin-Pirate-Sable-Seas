@@ -1,5 +1,7 @@
 package com.toin.piratesableseas.client;
 
+import com.toin.piratesableseas.flood.WaveImpactMath;
+
 /** Cropped material coordinates and coverage, independent of Minecraft/OpenGL. */
 public final class WaveSprayMath {
     public static final int TILE = 128, GRID = 4, ATLAS = TILE * GRID;
@@ -25,6 +27,14 @@ public final class WaveSprayMath {
         double a = Math.max(0, Math.min(1, (1 - Math.abs(across)) / 0.35));
         double b = Math.max(0, Math.min(1, Math.min(along, 1 - along) / 0.22));
         return a * a * (3 - 2 * a) * b * b * (3 - 2 * b);
+    }
+    static double overflowAcross(double progress) {
+        double remaining = 1 - progress;
+        return WaveImpactMath.RIM_OVERFLOW * (1 - remaining * remaining * remaining);
+    }
+    static double overflowElevation(double head, double progress) {
+        double drop = Math.min(0.035, head * 0.25) * progress * progress * progress;
+        return WaveImpactMath.overflowHeight(head, overflowAcross(progress)) - drop;
     }
     public static int alpha(double density, double feather) {
         double clean = Math.max(0, Math.min(1, (density - 0.025) / 0.975));

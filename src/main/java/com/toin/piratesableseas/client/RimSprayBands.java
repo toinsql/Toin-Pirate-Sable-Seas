@@ -22,6 +22,7 @@ final class RimSprayBands {
     final List<Face> faces = new ArrayList<>();
     final List<Rim> rims;
     private Face peak;
+    private Face newPulse;
     private long pulseTick;
     private double force;
     private int dryTicks = 4;
@@ -64,6 +65,7 @@ final class RimSprayBands {
     }
 
     void update(long tick) {
+        newPulse = null;
         Face strongest = null;
         Face newStrike = null;
         double best = 0;
@@ -92,6 +94,7 @@ final class RimSprayBands {
                 best = bestNew;
             }
             peak = strongest;
+            newPulse = peak;
             pulseTick = tick;
             age = 0;
             force = best / (best + 3);
@@ -121,4 +124,5 @@ final class RimSprayBands {
     }
 
     double age(long tick, float partial) { return (tick - pulseTick + partial) / 20; }
+    Face newPulse() { return newPulse; }
 }

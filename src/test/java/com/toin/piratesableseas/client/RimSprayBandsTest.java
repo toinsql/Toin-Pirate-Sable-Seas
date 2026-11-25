@@ -46,11 +46,13 @@ class RimSprayBandsTest {
         lateral.head = 2;
         bands.update(1);
         assertEquals(0, lateral.height);
+        assertNull(bands.newPulse());
         direct.head = 1;
         direct.closing = 0.99;
         bands.update(2);
         assertTrue(direct.height > 0);
         assertEquals(0, lateral.height);
+        assertSame(direct, bands.newPulse());
         assertFalse(bands.faces.stream().anyMatch(f -> f.emit));
     }
 
