@@ -198,10 +198,21 @@ public final class HullInteriorMap {
             int x = i % sx, z = (i / sx) % sz, y = i / layer;
             // Include bordering solids in the visual mask. Their occupied cells are not
             // dry air, but water must not render through machinery or inside wall thickness.
-            if (x > 0 && solid.isSolid(ox + x - 1, oy + y, oz + z)) pending.set(i - 1);
-            if (x + 1 < sx && solid.isSolid(ox + x + 1, oy + y, oz + z)) pending.set(i + 1);
-            if (z > 0 && solid.isSolid(ox + x, oy + y, oz + z - 1)) pending.set(i - sx);
-            if (z + 1 < sz && solid.isSolid(ox + x, oy + y, oz + z + 1)) pending.set(i + sx);
+            int px = ox + x, py = oy + y, pz = oz + z;
+            boolean west = x > 0 && solid.isSolid(px - 1, py, pz);
+            boolean east = x + 1 < sx && solid.isSolid(px + 1, py, pz);
+            boolean north = z > 0 && solid.isSolid(px, py, pz - 1);
+            boolean south = z + 1 < sz && solid.isSolid(px, py, pz + 1);
+            if (west) pending.set(i - 1);
+            if (east) pending.set(i + 1);
+            if (north) pending.set(i - sx);
+            if (south) pending.set(i + sx);
+            // A joined convex corner borders the air only diagonally. It is still
+            // part of the physical hull and its shape must meet the same crest.
+            if (west && north && solid.isSolid(px - 1, py, pz - 1)) pending.set(i - sx - 1);
+            if (east && north && solid.isSolid(px + 1, py, pz - 1)) pending.set(i - sx + 1);
+            if (west && south && solid.isSolid(px - 1, py, pz + 1)) pending.set(i + sx - 1);
+            if (east && south && solid.isSolid(px + 1, py, pz + 1)) pending.set(i + sx + 1);
             if (y > 0 && solid.isSolid(ox + x, oy + y - 1, oz + z)) pending.set(i - layer);
             if (y + 1 < sy && solid.isSolid(ox + x, oy + y + 1, oz + z)) pending.set(i + layer);
         }

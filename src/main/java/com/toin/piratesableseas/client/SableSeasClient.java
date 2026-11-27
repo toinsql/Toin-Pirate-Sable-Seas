@@ -54,7 +54,6 @@ public class SableSeasClient {
         // Hull fixtures must be in the scene before flood water blends over them and writes depth.
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGH, HullDamageRenderer::render);
         NeoForge.EVENT_BUS.addListener(FloodRenderer::onRenderLevelStage);
-        NeoForge.EVENT_BUS.addListener(WaveImpactRenderer::render);
         NeoForge.EVENT_BUS.addListener(WaterSprayRenderer::render);
         NeoForge.EVENT_BUS.addListener(WaterSprayRenderer::tick);
         NeoForge.EVENT_BUS.addListener(SurfaceFloodRenderer::render);

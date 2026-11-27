@@ -15,6 +15,8 @@ final class RimSprayBands {
         int uvBlock;
         double uvStep;
         double head, closing, height, previousHeight, wetness, previousWetness, weight, lipDistance;
+        WaveImpactMath.Overflow overflow;
+        RimRunoff runoff;
         boolean emit, wasStriking;
         Face(Rim rim) { this.rim = rim; }
     }

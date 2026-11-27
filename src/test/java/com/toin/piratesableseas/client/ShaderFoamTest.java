@@ -136,7 +136,7 @@ class ShaderFoamTest {
     @Test void coarseOceanAndFoamEmitTheSameLoweredContactWithTheirOriginalUvs() {
         var surface = new RenderedOceanSurface();
         surface.set(2, new float[]{10, 10, 10, 10}, new boolean[]{true, true, true, true}, 0, 0, 16, 1, 2);
-        surface.contact.stamp(surface, new double[]{7, 6, 7}, new double[]{9, 6, 7}, new double[]{7, 6, 8}, 1);
+        surface.contact.stamp(surface, new double[]{7, 6, 7}, new double[]{9, 6, 7}, new double[]{7, 6, 8}, 0.2, 1);
         var mask = new HullSurfaceMask();
         mask.sampleOcean(surface.contact, HullInteriorQuery.renderHulls(null, 0), 0, 16, 0, 16, 10, 10, 10, 10);
         for (boolean water : new boolean[]{true, false}) {
@@ -160,6 +160,27 @@ class ShaderFoamTest {
                 assertEquals(v.x / 16, v.u, 1e-5);
                 assertEquals(v.z / 16, v.v, 1e-5);
             }
+        }
+    }
+
+    @Test void aFoldedContactKeepsBothSlopesVisibleWithTerrainFaceCulling() {
+        var target = new Recording();
+        var mask = new HullSurfaceMask();
+        mask.sample(HullInteriorQuery.renderHulls(null, 0), 2, 3, 0, 1, 9, 15, 9, 15);
+        var consumer = new HullClippedQuadConsumer(true).bind(target, mask, false, 10, true);
+        Matrix4f view = new Matrix4f();
+        for (float[] p : new float[][]{{2, -1, 0}, {2, 5, 1}, {3, -1, 1}, {3, 5, 0}}) {
+            consumer.addVertex(view, p[0], p[1], p[2]).setColor(-1).setUv(p[0] - 2, p[2]).setLight(0xf000f0).setNormal(0, 1, 0);
+        }
+        assertEquals(8, target.vertices.size());
+        assertEquals(-1, target.vertices.get(0).normalY);
+        assertEquals(1, target.vertices.get(4).normalY);
+        for (int i : new int[]{0, 4}) {
+            var a = target.vertices.get(i);
+            var b = target.vertices.get(i + 1);
+            var c = target.vertices.get(i + 2);
+            assertTrue(new org.joml.Vector3f(b.x - a.x, b.y - a.y, b.z - a.z)
+                    .cross(c.x - a.x, c.y - a.y, c.z - a.z).dot(-a.x, -a.y, -a.z) > 0);
         }
     }
 

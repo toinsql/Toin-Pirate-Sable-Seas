@@ -17,6 +17,7 @@ final class HullClippedQuadConsumer implements VertexConsumer {
     private int next;
     private int corner;
     private boolean underside;
+    private boolean faceCamera;
     private double camY;
 
     HullClippedQuadConsumer(boolean water) {
@@ -24,9 +25,14 @@ final class HullClippedQuadConsumer implements VertexConsumer {
     }
 
     VertexConsumer bind(VertexConsumer consumer, HullSurfaceMask mask, boolean underside, double camY) {
+        return bind(consumer, mask, underside, camY, false);
+    }
+
+    VertexConsumer bind(VertexConsumer consumer, HullSurfaceMask mask, boolean underside, double camY, boolean faceCamera) {
         this.target = consumer;
         this.mask = mask;
         this.underside = underside;
+        this.faceCamera = faceCamera;
         this.camY = camY;
         this.next = 0;
         return this;
@@ -106,42 +112,68 @@ final class HullClippedQuadConsumer implements VertexConsumer {
 
     private void emitPieces(HullQuadClip clip) {
         if (clip.isFull()) {
-            emitVertex(0, 0);
-            emitVertex(underside ? 1 : 0, underside ? 0 : 1);
-            emitVertex(1, 1);
-            emitVertex(underside ? 0 : 1, underside ? 1 : 0);
+            boolean reverse = underside;
+            if (faceCamera) {
+                reverse = reverseForCamera(0, 0, 0, 1, 1, 1);
+                boolean second = reverseForCamera(0, 0, 1, 1, 1, 0);
+                if (reverse != second) {
+                    emitTriangle(0, 0, 0, 1, 1, 1, reverse);
+                    emitTriangle(0, 0, 1, 1, 1, 0, second);
+                    return;
+                }
+            }
+            emitVertex(0, 0, reverse);
+            emitVertex(reverse ? 1 : 0, reverse ? 0 : 1, reverse);
+            emitVertex(1, 1, reverse);
+            emitVertex(reverse ? 0 : 1, reverse ? 1 : 0, reverse);
             return;
         }
         for (int polygon = 0; polygon < clip.polygonCount(); polygon++) {
             float u = clip.u(polygon, 0), v = clip.v(polygon, 0);
             for (int i = 1; i + 1 < clip.vertexCount(polygon); i++) {
-                int second = underside ? i + 1 : i;
-                int third = underside ? i : i + 1;
-                emitVertex(u, v);
-                emitVertex(clip.u(polygon, second), clip.v(polygon, second));
-                float endU = clip.u(polygon, third), endV = clip.v(polygon, third);
-                emitVertex(endU, endV);
-                // The buffers use QUADS. The repeated corner makes the second triangle degenerate.
-                emitVertex(endU, endV);
+                float bu = clip.u(polygon, i), bv = clip.v(polygon, i);
+                float cu = clip.u(polygon, i + 1), cv = clip.v(polygon, i + 1);
+                emitTriangle(u, v, bu, bv, cu, cv, faceCamera ? reverseForCamera(u, v, bu, bv, cu, cv) : underside);
             }
         }
     }
 
-    private void emitVertex(float u, float v) {
-        float y;
-        if (mask.subdivisions() > 0) {
-            y = (float) (contactCell.height(u, v) + layerOffset - camY);
-            u = (cellX + (fineX + u) / fineSteps) / mask.subdivisions();
-            v = (cellZ + (fineZ + v) / fineSteps) / mask.subdivisions();
-        } else {
-            y = sample(1, u, v);
-        }
+    private void emitTriangle(float u, float v, float bu, float bv, float cu, float cv, boolean reverse) {
+        emitVertex(u, v, reverse);
+        emitVertex(reverse ? cu : bu, reverse ? cv : bv, reverse);
+        float endU = reverse ? bu : cu, endV = reverse ? bv : cv;
+        emitVertex(endU, endV, reverse);
+        // The buffers use QUADS. The repeated corner makes the second triangle degenerate.
+        emitVertex(endU, endV, reverse);
+    }
+
+    // Iris culls the back face of terrain water regardless of the camera's local waterline.
+    private boolean reverseForCamera(float u, float v, float bu, float bv, float cu, float cv) {
+        float x = sample(0, parentU(u), parentV(v)), y = surfaceY(u, v), z = sample(2, parentU(u), parentV(v));
+        float bx = sample(0, parentU(bu), parentV(bv)) - x, by = surfaceY(bu, bv) - y;
+        float bz = sample(2, parentU(bu), parentV(bv)) - z;
+        float cx = sample(0, parentU(cu), parentV(cv)) - x, cy = surfaceY(cu, cv) - y;
+        float cz = sample(2, parentU(cu), parentV(cv)) - z;
+        return (by * cz - bz * cy) * x + (bz * cx - bx * cz) * y + (bx * cy - by * cx) * z > 0;
+    }
+
+    private float parentU(float u) { return mask.subdivisions() == 0 ? u : (cellX + (fineX + u) / fineSteps) / mask.subdivisions(); }
+    private float parentV(float v) { return mask.subdivisions() == 0 ? v : (cellZ + (fineZ + v) / fineSteps) / mask.subdivisions(); }
+
+    private float surfaceY(float u, float v) {
+        return mask.subdivisions() == 0 ? sample(1, u, v) : (float) (contactCell.height(u, v) + layerOffset - camY);
+    }
+
+    private void emitVertex(float u, float v, boolean reverse) {
+        float y = surfaceY(u, v);
+        u = parentU(u);
+        v = parentV(v);
         VertexConsumer vertex = target.addVertex(matrix, sample(0, u, v), y, sample(2, u, v))
                 .setColor(Math.round(sample(3, u, v)), Math.round(sample(4, u, v)),
                         Math.round(sample(5, u, v)), Math.round(sample(6, u, v)))
                 .setUv(sample(7, u, v), sample(8, u, v))
                 .setUv2(Math.round(sample(9, u, v)), Math.round(sample(10, u, v)));
-        if (water) vertex.setNormal(0, underside ? -1 : 1, 0);
+        if (water) vertex.setNormal(0, reverse ? -1 : 1, 0);
     }
 
     private float sample(int attribute, float u, float v) {

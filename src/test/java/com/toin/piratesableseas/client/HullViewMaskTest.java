@@ -16,8 +16,8 @@ class HullViewMaskTest {
         ocean.set(2, new float[]{8, 8, 0, 0}, new boolean[]{true, true, true, true}, -4, -4, 16, 1, 2);
         var pose = identity();
         var hull = hulls(pose);
-        ocean.contact.prepare(ocean, hull, 0, 10, 0, 32, 1);
-        double contactY = 4 - HullWaveContact.SOLID_INSET;
+        ocean.contact.prepare(ocean, hull, 0, 10, 0, 32);
+        double contactY = 4 - HullWaveContact.CLEARANCE;
         assertEquals(contactY, ocean.heightAt(-0.04, 3.5), 1e-5);
         assertTrue(ocean.contact.submerged().isEmpty(), "A crest on one side cannot release the hull cut");
         assertEquals(0, ocean.heightAt(12, 3.5));
@@ -43,18 +43,33 @@ class HullViewMaskTest {
         var hull = hulls(identity());
         var ocean = new RenderedOceanSurface();
         ocean.set(0, new float[]{8, 8, 8, 8}, new boolean[]{true, true, true, true}, -4, -4, 16, 1, 2);
-        ocean.contact.prepare(ocean, hull, 0, 10, 0, 32, 1);
+        ocean.contact.prepare(ocean, hull, 0, 10, 0, 32);
         assertFalse(ocean.contact.submerged().isEmpty(), "Use the actual crest even when the still sea is low");
         assertEquals(8, ocean.heightAt(0.5, 3));
         var mask = new HullSurfaceMask();
-        var submerged = hull.forOcean(ocean.contact.submerged());
-        mask.sampleOcean(ocean.contact, submerged, 0, 7, 2, 3, 8, 8, 8, 8);
+        mask.sampleOcean(ocean.contact, hull, 0, 7, 2, 3, 8, 8, 8, 8);
         assertTrue(mask.isFull());
         mask.includeRaisedSurface(0.2);
         assertTrue(mask.isFull());
         // A marine window still relies on the ordinary finite hull mask.
-        mask.sample(submerged, 2, 3, 2, 3, 2, 2, 2, 2);
+        mask.sample(hull, 2, 3, 2, 3, 2, 2, 2, 2);
         assertTrue(mask.isEmpty());
+    }
+
+    @Test void clearingTheWholeHullRestoresTheCrestWithoutAHeightStep() throws Exception {
+        var hull = hulls(identity());
+        var ocean = new RenderedOceanSurface();
+        double previous = 3.8;
+        for (int i = 0; i <= 40; i++) {
+            float height = 4 + i * 0.01f;
+            ocean.clear();
+            ocean.set(0, new float[]{height, height, height, height}, new boolean[]{true, true, true, true}, -4, -4, 16, 1, 2);
+            ocean.contact.prepare(ocean, hull, 0, 9, 0, 32);
+            double rendered = ocean.heightAt(0, 2);
+            assertTrue(rendered >= previous - 1e-5 && rendered - previous < 0.04);
+            previous = rendered;
+        }
+        assertEquals(4.4, previous, 1e-5);
     }
 
     @Test void pitchedRimProducesOneContinuousContactPlaneAcrossLodBoundary() {
@@ -62,9 +77,9 @@ class HullViewMaskTest {
         var wet = new boolean[]{true, true, true, true};
         ocean.set(1, new float[]{8, 8, 8, 8}, wet, 0, 0, 16, 1, 2);
         ocean.set(0, new float[]{8, 8, 8, 8}, wet, 0, 0, 4, 1, 2);
-        ocean.contact.stamp(ocean, new double[]{2, 3, 2}, new double[]{7, 4, 2}, new double[]{2, 3, 3}, 1);
+        ocean.contact.stamp(ocean, new double[]{2, 3, 2}, new double[]{7, 4, 2}, new double[]{2, 3, 3}, 0.2, 1);
         for (double x = 2; x <= 7; x += 0.125)
-            assertEquals(3 - HullWaveContact.SOLID_INSET + (x - 2) * 0.2, ocean.heightAt(x, 2.4), 1e-5);
+            assertEquals(3 - 0.2 * Math.hypot(1, 0.2) + (x - 2) * 0.2, ocean.heightAt(x, 2.4), 1e-5);
         double previous = ocean.heightAt(4, 3);
         for (double z = 3.125; z <= 7; z += 0.125) {
             double current = ocean.heightAt(4, z);
@@ -79,11 +94,11 @@ class HullViewMaskTest {
         var wet = new boolean[]{true, true, true, true};
         var hull = hulls(identity(), true);
         ocean.set(0, new float[]{2, 2, 2, 2}, wet, 0, 0, 16, 1, 2);
-        ocean.contact.prepare(ocean, hull, 0, 10, 0, 32, 1);
+        ocean.contact.prepare(ocean, hull, 0, 10, 0, 32);
         assertEquals(2, ocean.heightAt(3, 3));
         assertFalse(ocean.contact.affects(0, 0, 16));
         ocean.set(0, new float[]{10, 10, 10, 10}, wet, 0, 0, 16, 1, 2);
-        ocean.contact.prepare(ocean, hull, 0, 10, 0, 32, 9);
+        ocean.contact.prepare(ocean, hull, 0, 10, 0, 32);
         assertEquals(10, ocean.heightAt(3, 3));
         assertFalse(ocean.contact.affects(0, 0, 16));
     }
@@ -104,18 +119,15 @@ class HullViewMaskTest {
                 0, 0, 0, 6, 5, 6, 0, Map.of(index, List.of(pane)), null);
         var supports = map.crestMask().contactSurfaces().stream()
                 .filter(s -> s.minX() < 1 && s.y() == 4 && s.minZ() < 3.5 && s.maxZ() > 3.5).toList();
-        assertEquals(List.of(new com.toin.piratesableseas.hull.HullCrestMask.ContactSurface(0.375, 0.625, 4, 3, 4)), supports);
+        assertEquals(List.of(new com.toin.piratesableseas.hull.HullCrestMask.ContactSurface(0.375, 0.625, 4, 3, 4, 1)), supports);
     }
 
     @Test void overflowStartsAtTheInnerLipOfTheWallAndUsesTheIncomingCrest() {
         var rim = new com.toin.piratesableseas.hull.HullCrestMask.Rim(8, 4, 4.5, 1, 0);
-        var contact = new HullWaveContact.Contact(0, 0.5, 0.2, 0, new WaveImpactMath.Overflow(5, 3, 4, 2));
-        double lip = contact.overflow().lipDistance();
+        double lip = new WaveImpactMath.Overflow(5, 3, 4, 2).lipDistance();
         assertEquals(6, rim.inwardX(lip));
         assertEquals(5.8, rim.inwardX(lip + WaveImpactMath.RIM_OVERFLOW), 1e-9);
         assertEquals(4.5, rim.inwardZ(lip + WaveImpactMath.RIM_OVERFLOW));
-        assertEquals(0.25, contact.headAt(0.25));
-        assertEquals(0.35, contact.headAt(0.75), 1e-9);
         assertEquals(0, WaveSprayMath.overflowAcross(0));
         assertEquals(0.175, WaveSprayMath.overflowAcross(0.5), 1e-9);
         assertEquals(0.2, WaveSprayMath.overflowAcross(1), 1e-9);
@@ -133,7 +145,7 @@ class HullViewMaskTest {
         java.util.Arrays.fill(heights, 8);
         java.util.Arrays.fill(wet, true);
         ocean.set(2, heights, wet, 0, 0, 16, 3, 4);
-        ocean.contact.stamp(ocean, new double[]{25, 4, 7}, new double[]{27, 4, 7}, new double[]{25, 4, 8}, 1);
+        ocean.contact.stamp(ocean, new double[]{25, 4, 7}, new double[]{27, 4, 7}, new double[]{25, 4, 8}, 0.2, 1);
         assertFalse(ocean.contact.affects(0, 0, 16));
         assertTrue(ocean.contact.affects(0, 0, 32));
         assertTrue(ocean.contact.affects(14, 0, 16));
@@ -152,13 +164,18 @@ class HullViewMaskTest {
         mask.sample(hulls(identity(), true), 2, 3, 2, 3, 2, 2, 2, 2);
         assertTrue(mask.isEmpty(), "Normal finite occlusion remains inside the closed room");
     }
-    @Test void openCompartmentsExcludeHighCrestsWhileTheirExteriorKeepsWater() throws Exception {
+    @Test void aPartiallyCoveredShipFoldsTheCrestIntoItsFiniteCompartmentMask() throws Exception {
         var hulls = hulls(identity());
+        var ocean = new RenderedOceanSurface();
+        ocean.set(0, new float[]{8, 8, 0, 0}, new boolean[]{true, true, true, true}, -2, -2, 10, 1, 2);
+        ocean.contact.prepare(ocean, hulls, 0, 10, 0, 32);
         var mask = new HullSurfaceMask();
+        float inside = (float) ocean.heightAt(2, 3);
+        assertEquals(3.8, inside, 1e-5);
+        mask.sample(hulls, 2, 2.01, 3, 3.01, inside, inside, inside, inside);
+        assertTrue(mask.isEmpty(), "The adapted wave is clipped inside the filled hull volume");
         mask.sample(hulls, 2, 3, 2, 3, 6, 6, 6, 6);
-        assertTrue(mask.isEmpty());
-        mask.includeRaisedSurface(0.03);
-        assertTrue(mask.isEmpty());
+        assertTrue(mask.isFull(), "No unbounded footprint cut above the deck");
         mask.sample(hulls, -1, -0.5, 2, 3, 6, 6, 6, 6);
         assertTrue(mask.isFull());
         mask.sample(hulls, 2, 3, 2, 3, 2, 2, 2, 2);
@@ -171,7 +188,7 @@ class HullViewMaskTest {
             var mask = new HullSurfaceMask();
             double[] point = new double[3];
             for (double x : new double[]{-1, 3.5}) {
-                world(pose, x, 6, 3.5, point);
+                world(pose, x, 2, 3.5, point);
                 mask.sample(hulls, point[0] - 0.01, point[0] + 0.01, point[2] - 0.01, point[2] + 0.01,
                         (float) point[1], (float) point[1], (float) point[1], (float) point[1]);
                 assertEquals(x < 0, mask.isFull());

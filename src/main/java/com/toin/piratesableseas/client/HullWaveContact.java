@@ -2,6 +2,7 @@ package com.toin.piratesableseas.client;
 
 import com.toin.piratesableseas.hull.HullInteriorQuery;
 import com.toin.piratesableseas.hull.HullTransformMath;
+import com.toin.piratesableseas.hull.HullCrestMask.ContactSurface;
 import com.toin.piratesableseas.hull.HullCrestMask.Rim;
 import com.toin.piratesableseas.flood.WaveImpactMath;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
@@ -18,8 +19,9 @@ import net.minecraft.client.multiplayer.ClientLevel;
 final class HullWaveContact {
     static final double CLEARANCE = 0.2;
     static final int STEPS = 4;
-    static final double SOLID_INSET = 0.07;
-    private static final double REACH = 2.35;
+    private static final double EDGE = Math.sqrt(2) / STEPS;
+    private static final double REACH = 1.7;
+    private static final double COVER_START = 0.02, COVER_END = 0.28;
     private final Long2FloatOpenHashMap offsets = new Long2FloatOpenHashMap();
     private final LongOpenHashSet chunks = new LongOpenHashSet();
     private final LongOpenHashSet blocks = new LongOpenHashSet();
@@ -29,19 +31,14 @@ final class HullWaveContact {
     private final Set<Object> submerged = Collections.newSetFromMap(new IdentityHashMap<>());
     private ClientLevel lastLevel;
 
-    record Contact(double leftHead, double centerHead, double rightHead, double speed, WaveImpactMath.Overflow overflow) {
+    record Contact(double leftHead, double centerHead, double rightHead, double speed) {
         double head() { return Math.max(centerHead, Math.max(leftHead, rightHead)); }
-        double headAt(double along) {
-            return along < 0.5 ? leftHead + (centerHead - leftHead) * along * 2
-                    : centerHead + (rightHead - centerHead) * (along * 2 - 1);
-        }
     }
     private static final class Motion {
         HullInteriorQuery.RenderHulls.WaterView previous, current;
         double px, py, pz, x, y, z, elapsed;
         float partial;
         long tick = Long.MIN_VALUE;
-        boolean submerged;
     }
 
     void clear() {
@@ -56,29 +53,28 @@ final class HullWaveContact {
     Set<Object> submerged() { return submerged; }
 
     void prepare(RenderedOceanSurface ocean, HullInteriorQuery.RenderHulls hulls,
-            double cx, double cy, double cz, double radius, double rest) {
-        prepare(ocean, hulls, cx, cy, cz, radius, rest, null, 0, 0);
+            double cx, double cy, double cz, double radius) {
+        prepare(ocean, hulls, cx, cy, cz, radius, null, 0, 0);
     }
 
     void prepare(RenderedOceanSurface ocean, HullInteriorQuery.RenderHulls hulls,
-            double cx, double cy, double cz, double radius, double rest, ClientLevel level, long tick, float partial) {
+            double cx, double cy, double cz, double radius, ClientLevel level, long tick, float partial) {
         if (level != lastLevel) { motions.clear(); lastLevel = level; }
         motions.values().removeIf(motion -> tick - motion.tick > 40 || tick < motion.tick);
         if (hulls.isEmpty()) return;
         for (var view : hulls.windowViews(cx, cy, cz, radius)) {
             var crest = view.map().crestMask();
             Motion motion = level == null ? null : motions.computeIfAbsent(view.sublevel(), ignored -> new Motion());
-            double margin = motion != null && motion.submerged ? 0.015 : 0.10;
-            boolean fullySubmerged = fullySubmerged(ocean, view, cx, cy, cz, margin);
-            if (fullySubmerged) submerged.add(view.sublevel());
-            if (!fullySubmerged) for (var support : crest.contactSurfaces()) {
+            double waterAboveHull = leastCover(ocean, view, cx, cy, cz);
+            double strength = 1 - OceanMeshMath.smoothstep(COVER_START, COVER_END, waterAboveHull);
+            if (strength == 0) submerged.add(view.sublevel());
+            if (strength > 0) for (var support : crest.contactSurfaces()) {
                 project(view, cx, cy, cz, support.minX(), support.y(), support.minZ(), a);
                 project(view, cx, cy, cz, support.maxX(), support.y(), support.minZ(), b);
                 project(view, cx, cy, cz, support.minX(), support.y(), support.maxZ(), c);
-                stamp(ocean, a, b, c, rest);
+                stamp(ocean, a, b, c, Math.min(CLEARANCE, support.depth() * 0.5) * view.sy(), strength);
             }
             if (motion == null) continue;
-            motion.submerged = fullySubmerged;
             if (motion.tick != tick) {
                 motion.previous = motion.current;
                 motion.px = motion.x; motion.py = motion.y; motion.pz = motion.z;
@@ -95,7 +91,7 @@ final class HullWaveContact {
                 double left = incidentHead(ocean, view, cx, cy, cz, rim, -0.5);
                 double center = incidentHead(ocean, view, cx, cy, cz, rim, 0);
                 double right = incidentHead(ocean, view, cx, cy, cz, rim, 0.5);
-                if (Math.max(center, Math.max(left, right)) <= 0.01) continue;
+                if (Math.max(center, Math.max(left, right)) <= 0) continue;
                 project(view, cx, cy, cz, rim.x() + rim.dx(), rim.y(), rim.z() + rim.dz(), b);
                 double vx = 0, vz = 0;
                 if (motion.elapsed > 0 && motion.previous != null) {
@@ -106,45 +102,31 @@ final class HullWaveContact {
                 }
                 var water = GerstnerOcean.getWaterFlowVelocity(level, a[0], a[2], tick, partial);
                 double speed = WaveImpactMath.impactSpeed(vx - water.x(), vz - water.z(), b[0] - a[0], b[2] - a[2]);
-                var spill = WaveImpactMath.overflow(view.map(), rim);
-                wet.put(rim, new Contact(left, center, right, speed, spill));
+                wet.put(rim, new Contact(left, center, right, speed));
             }
             if (!wet.isEmpty()) contacts.put(view.sublevel(), wet);
         }
     }
 
-    private boolean fullySubmerged(RenderedOceanSurface ocean, HullInteriorQuery.RenderHulls.WaterView view,
-            double cx, double cy, double cz, double margin) {
-        var crest = view.map().crestMask();
-        if (crest.rims().isEmpty()) return false;
-        // A wave at one end must not release the cut over the dry end. Check
-        // the roof/walls as well as the open footprint against the uncut water.
-        for (var rim : crest.rims()) {
-            if (!covered(ocean, view, cx, cy, cz, rim.x(), rim.y(), rim.z(), margin)) return false;
+    private double leastCover(RenderedOceanSurface ocean, HullInteriorQuery.RenderHulls.WaterView view,
+            double cx, double cy, double cz) {
+        var surfaces = view.map().crestMask().contactSurfaces();
+        if (surfaces.isEmpty()) return 0;
+        double least = Double.POSITIVE_INFINITY;
+        for (ContactSurface surface : surfaces) {
+            int steps = Math.max(1, (int) Math.ceil(2 * (surface.maxX() - surface.minX())));
+            for (int i = 0; i <= steps; i++) for (int j = 0; j <= 2; j++) {
+                project(view, cx, cy, cz, lerp(surface.minX(), surface.maxX(), i / (double) steps), surface.y(),
+                        lerp(surface.minZ(), surface.maxZ(), j * 0.5), b);
+                double cover = ocean.rawHeightAt(b[0], b[2]) - b[1];
+                if (!Double.isFinite(cover) || cover <= COVER_START) return 0;
+                least = Math.min(least, cover);
+            }
         }
-        for (var strip : crest.contactStrips())
-            for (int x = strip.x0(); x < strip.x1(); x++)
-                if (!coveredCell(ocean, view, cx, cy, cz, x, strip.y(), strip.z(), margin)) return false;
-        for (var box : crest.boxes())
-            for (int x = (int) box.minX(); x < box.maxX(); x++)
-                if (!coveredCell(ocean, view, cx, cy, cz, x, box.minY(), box.minZ(), margin)) return false;
-        return true;
+        return least;
     }
 
-    private boolean coveredCell(RenderedOceanSurface ocean, HullInteriorQuery.RenderHulls.WaterView view,
-            double cx, double cy, double cz, double x, double y, double z, double margin) {
-        return covered(ocean, view, cx, cy, cz, x + 0.5, y, z + 0.5, margin)
-                && covered(ocean, view, cx, cy, cz, x, y, z, margin)
-                && covered(ocean, view, cx, cy, cz, x + 1, y, z, margin)
-                && covered(ocean, view, cx, cy, cz, x, y, z + 1, margin)
-                && covered(ocean, view, cx, cy, cz, x + 1, y, z + 1, margin);
-    }
-
-    private boolean covered(RenderedOceanSurface ocean, HullInteriorQuery.RenderHulls.WaterView view,
-            double cx, double cy, double cz, double x, double y, double z, double margin) {
-        project(view, cx, cy, cz, x, y, z, b);
-        return ocean.rawHeightAt(b[0], b[2]) > b[1] + margin;
-    }
+    private static double lerp(double min, double max, double t) { return min + (max - min) * t; }
 
     private double incidentHead(RenderedOceanSurface ocean, HullInteriorQuery.RenderHulls.WaterView view,
             double cx, double cy, double cz, Rim rim, double side) {
@@ -162,17 +144,20 @@ final class HullWaveContact {
                 cx, cy, cz, view.qx(), view.qy(), view.qz(), view.qw(), out);
     }
 
-    void stamp(RenderedOceanSurface ocean, double[] origin, double[] endX, double[] endZ, double rest) {
+    void stamp(RenderedOceanSurface ocean, double[] origin, double[] endX, double[] endZ, double inset, double strength) {
         double ux = endX[0] - origin[0], uz = endX[2] - origin[2], uy = endX[1] - origin[1];
         double vx = endZ[0] - origin[0], vz = endZ[2] - origin[2], vy = endZ[1] - origin[1];
         double det = ux * vz - uz * vx;
-        if (det < 1e-6 || origin[1] + Math.max(0, uy) + Math.max(0, vy) <= rest - CLEARANCE) return;
+        if (det < 1e-6) return;
         int minX = (int) Math.ceil((origin[0] + Math.min(0, ux) + Math.min(0, vx) - REACH) * STEPS);
         int maxX = (int) Math.floor((origin[0] + Math.max(0, ux) + Math.max(0, vx) + REACH) * STEPS);
         int minZ = (int) Math.ceil((origin[2] + Math.min(0, uz) + Math.min(0, vz) - REACH) * STEPS);
         int maxZ = (int) Math.floor((origin[2] + Math.max(0, uz) + Math.max(0, vz) + REACH) * STEPS);
         maxX = Math.min(maxX, ocean.maxX * STEPS);
         maxZ = Math.min(maxZ, ocean.maxZ * STEPS);
+        double nx = uy * vz - vy * uz, nz = ux * vy - vx * uy;
+        double normalY = det / Math.sqrt(det * det + nx * nx + nz * nz);
+        double lowered = inset / Math.max(0.25, normalY);
         for (int x = Math.max(minX, ocean.minX * STEPS); x <= maxX; x++)
             for (int z = Math.max(minZ, ocean.minZ * STEPS); z <= maxZ; z++) {
             double wx = x / (double) STEPS, wz = z / (double) STEPS;
@@ -183,12 +168,11 @@ final class HullWaveContact {
             if (distance >= REACH) continue;
             double rimY = origin[1] + s * uy + t * vy;
             double raw = ocean.rawHeightAt(wx, wz);
-            if (!Double.isFinite(raw) || raw <= rimY - SOLID_INSET) continue;
+            if (!Double.isFinite(raw) || raw <= rimY - lowered) continue;
             // Each fine triangle crossing the solid edge is already under its
             // top face. The unmodified outer wave and the rim share this mesh.
-            double influence = (1 - OceanMeshMath.smoothstep(Math.sqrt(2) / STEPS, REACH, distance))
-                    * OceanMeshMath.smoothstep(rest - CLEARANCE, rest, rimY);
-            float delta = (float) ((rimY - SOLID_INSET - raw) * influence);
+            double influence = (1 - OceanMeshMath.smoothstep(EDGE, REACH, distance)) * strength;
+            float delta = (float) ((rimY - lowered - raw) * influence);
             long key = key(x, z);
             if (delta >= offsets.get(key)) continue;
             offsets.put(key, delta);

@@ -121,14 +121,5 @@ class WaveImpactMathTest {
         assertFalse(crest.protects(3.5, 3, 3.5));
         assertFalse(crest.protects(8, 5, 3.5));
         assertFalse(crest.rims().isEmpty());
-        HullQuadClip clip = new HullQuadClip();
-        double[][] quad = {{2, 6, 2}, {2, 6, 3}, {3, 6, 3}, {3, 6, 2}};
-        clip.reset();
-        for (var box : crest.boxes()) clip.subtract(quad, box);
-        assertTrue(clip.isEmpty());
-        quad[0][1] = quad[1][1] = quad[2][1] = quad[3][1] = 2;
-        clip.reset();
-        for (var box : crest.boxes()) clip.subtract(quad, box);
-        assertTrue(clip.isFull());
     }
 }

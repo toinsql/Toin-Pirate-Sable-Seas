@@ -110,6 +110,7 @@ public class OceanRenderer {
     private static final FoamSurfaceNormals FOAM_NORMALS1 = new FoamSurfaceNormals(TOTAL_VERT_1_MAX);
     private static final FoamSurfaceNormals FOAM_NORMALS2 = new FoamSurfaceNormals(TOTAL_VERT_2);
     private static boolean shaderOceanPending, shaderFoamPending, shaderWhitecapsPending;
+    private static boolean orientContactForCulling;
     private static final RenderedOceanSurface DISPLAYED_SURFACE = new RenderedOceanSurface();
     private static ClientLevel displayedSurfaceLevel;
 
@@ -429,6 +430,7 @@ public class OceanRenderer {
         float whitecapsSeparation = (float) SableSeasConfig.Resolved.whitecapsSeparation();
 
         boolean shaderPack = IrisCompat.isShaderPackActive(gameTime);
+        orientContactForCulling = shaderPack;
         if (!shaderPack) OceanFoamRenderType.releaseShaderResources();
         // Iris's global fully-buffered source defers endBatch(RenderType). Keep
         // ocean/foam ordered here so water cannot be blended over the foam later.
@@ -1043,11 +1045,10 @@ public class OceanRenderer {
         if (r2 > radius0) DISPLAYED_SURFACE.set(1, vertY1, isWaterCol1, minX1, minZ1, STEP_1, steps1, count1);
         if (r2 > radius1) DISPLAYED_SURFACE.set(2, vertY2, isWaterCol2, minX2, minZ2, step2, steps2, count2);
         DISPLAYED_SURFACE.contact.prepare(DISPLAYED_SURFACE, renderHulls, camX, camY, camZ,
-                Math.max(r2, radius0) * Math.sqrt(2) + 20, baseWaterLevel, level, gameTime, partialTick);
-        renderHulls = renderHulls.forOcean(DISPLAYED_SURFACE.contact.submerged());
+                Math.max(r2, radius0) * Math.sqrt(2) + 20, level, gameTime, partialTick);
         displayedSurfaceLevel = level;
-        // Draw the falling sheets before ocean depth when the crest covers the ship.
-        if (!DISPLAYED_SURFACE.contact.submerged().isEmpty()) WaveImpactRenderer.renderSubmerged(event);
+        // Runoff draws before the water surface, including while the crest is covering the deck.
+        WaveImpactRenderer.render(event);
         // Choose the mesh face from the displayed contact height when the camera crosses the rim.
         boolean isCameraUnderwater;
         if (DISPLAYED_SURFACE.contact.at(camX, camZ) < 0) {
@@ -1309,7 +1310,7 @@ public class OceanRenderer {
                     vertY0[idx11], vertY0[idx10]);
             if (HULL_MASK.isEmpty()) return;
             if (!HULL_MASK.isFull()) {
-                consumer = CLIPPED_WATER.bind(consumer, HULL_MASK, isCameraUnderwater, camY);
+                consumer = CLIPPED_WATER.bind(consumer, HULL_MASK, isCameraUnderwater, camY, orientContactForCulling);
             }
             if (foamConsumer != null) foamConsumer = CLIPPED_FOAM.bind(foamConsumer, HULL_MASK, false, camY);
             if (whitecapsConsumer != null) whitecapsConsumer = CLIPPED_WHITECAPS.bind(whitecapsConsumer, HULL_MASK, false, camY);
@@ -1481,7 +1482,7 @@ public class OceanRenderer {
                     vertY1[idx11], vertY1[idx10]);
             if (HULL_MASK.isEmpty()) return;
             if (!HULL_MASK.isFull()) {
-                consumer = CLIPPED_WATER.bind(consumer, HULL_MASK, isCameraUnderwater, camY);
+                consumer = CLIPPED_WATER.bind(consumer, HULL_MASK, isCameraUnderwater, camY, orientContactForCulling);
             }
             if (foamConsumer != null) foamConsumer = CLIPPED_FOAM.bind(foamConsumer, HULL_MASK, false, camY);
             if (whitecapsConsumer != null) whitecapsConsumer = CLIPPED_WHITECAPS.bind(whitecapsConsumer, HULL_MASK, false, camY);
@@ -1719,7 +1720,7 @@ public class OceanRenderer {
         if (!renderHulls.isEmpty()) {
             HULL_MASK.sampleOcean(DISPLAYED_SURFACE.contact, renderHulls, x0, x1, z0, z1, vertY2[idx00], vertY2[idx01], vertY2[idx11], vertY2[idx10]);
             if (HULL_MASK.isEmpty()) return;
-            if (!HULL_MASK.isFull()) consumer = CLIPPED_WATER.bind(consumer, HULL_MASK, isCameraUnderwater, camY);
+            if (!HULL_MASK.isFull()) consumer = CLIPPED_WATER.bind(consumer, HULL_MASK, isCameraUnderwater, camY, orientContactForCulling);
             if (foamConsumer != null) foamConsumer = CLIPPED_FOAM.bind(foamConsumer, HULL_MASK, false, camY);
             if (whitecapsConsumer != null) whitecapsConsumer = CLIPPED_WHITECAPS.bind(whitecapsConsumer, HULL_MASK, false, camY);
         }

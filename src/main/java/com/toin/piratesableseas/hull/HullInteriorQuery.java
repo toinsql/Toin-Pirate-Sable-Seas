@@ -157,18 +157,7 @@ public final class HullInteriorQuery {
         private static final RenderHulls EMPTY = new RenderHulls(new Candidate[0]);
         private final Candidate[] candidates;
         private final double[][] local = new double[4][3];
-        private final java.util.Set<Object> submerged;
-
-        private RenderHulls(Candidate[] candidates) { this(candidates, java.util.Set.of()); }
-
-        private RenderHulls(Candidate[] candidates, java.util.Set<Object> submerged) {
-            this.candidates = candidates;
-            this.submerged = submerged;
-        }
-
-        public RenderHulls forOcean(java.util.Set<Object> submerged) {
-            return submerged.isEmpty() ? this : new RenderHulls(candidates, submerged);
-        }
+        private RenderHulls(Candidate[] candidates) { this.candidates = candidates; }
 
         public boolean isEmpty() { return candidates.length == 0; }
 
@@ -230,16 +219,12 @@ public final class HullInteriorQuery {
                     ly1 = Math.max(ly1, point[1]);
                     lz1 = Math.max(lz1, point[2]);
                 }
-                int passes = !submerged.isEmpty() && submerged.contains(c.sublevel) ? 1 : 2;
-                for (int pass = 0; pass < passes; pass++) {
-                    List<HullInteriorMap.Box> mask = pass == 0 ? boxes : c.map.crestMask().boxes();
-                    for (int i = 0; i < mask.size(); i++) {
-                        HullInteriorMap.Box box = mask.get(i);
-                        if (lx1 < box.minX() || lx0 >= box.maxX() || ly1 < box.minY() || ly0 >= box.maxY()
-                                || lz1 < box.minZ() || lz0 >= box.maxZ()) continue;
-                        clip.subtract(local, box);
-                        if (clip.isEmpty()) return;
-                    }
+                for (int i = 0; i < boxes.size(); i++) {
+                    HullInteriorMap.Box box = boxes.get(i);
+                    if (lx1 < box.minX() || lx0 >= box.maxX() || ly1 < box.minY() || ly0 >= box.maxY()
+                            || lz1 < box.minZ() || lz0 >= box.maxZ()) continue;
+                    clip.subtract(local, box);
+                    if (clip.isEmpty()) return;
                 }
             }
         }

@@ -12,9 +12,13 @@
 
 The detailed entries below preserve history; this consolidated handoff takes precedence where their status differs.
 ## Current state
-M8 block-conforming wave contact. A local quarter-block mesh bends the actual crest into the finite shapes of the exposed hull and shares those vertices with foam. The separate patches over the rails and corners were removed. Runoff narrows at the corners as it curves into the first 0.2 blocks of the compartment.
+M8 crest and runoff continuity. Crest deformation now uses the local hull height even below mean sea level, bends the wave into the finite hull mask, and releases progressively as the full hull goes under. The physical corner blocks take part in the same deformation. Runoff carries water that already crossed the lip down to the receiving surface after the wave recedes.
 
-Verification used a copy of the test world without a shader pack. Two views of the exposed hull showed continuous contact along the rail without the previous dark slit or overlapping corner patches. The submerged views showed the ocean above the hull with runoff still visible. All 389 Java tests passed.
+The automated client run in a copy of the test world covered three angles, a tilted hull, wave height 5, complete submersion, and loss of the incoming flow. The 40 non-shader captures showed the wave meeting the hull, and the runoff draw still changed pixels as it faded after the source went dry. The Iris run with Super Duper Vanilla captured the crest at different angles. The runoff tail was measured in the run without the pack. The Iris client stalled while unloading chunks after the captures and the isolated instance was terminated.
+
+The production build passed all 396 Java tests, including the finite mask, convex corners, shader face culling, and the runoff tail after the source dries.
+
+The quarter-block lattice from the prior M8 pass remains shared with the foam. The earlier two-angle check missed an intermittent slit at the rail and did not cover runoff as its source dried.
 
 M8 top overflow while submerged. The rendered ocean now retains waves, foam, and wakes over a hull covered by the current crest. A continuous sheet follows any open top lip with inward head and reaches the interior pool or floor. The server falls back to spill through that lip if a projected impact misses the deck.
 
