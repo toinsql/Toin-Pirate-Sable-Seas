@@ -20,6 +20,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 /** Sparse one-block mesh displacement in world space, shared by the three ocean LODs. */
 final class HullWaveContact {
     static final double CLEARANCE = 0.2;
+    static final double OUTER_LEDGE = 0.06;
     private static final double CELL_DIAGONAL = Math.sqrt(2);
     private static final double REACH = CELL_DIAGONAL + 2.5;
     private final Long2FloatOpenHashMap offsets = new Long2FloatOpenHashMap();
@@ -33,7 +34,8 @@ final class HullWaveContact {
     private final Set<Object> submerged = Collections.newSetFromMap(new IdentityHashMap<>());
     private ClientLevel lastLevel;
 
-    record Contact(double leftHead, double centerHead, double rightHead, double speed, WaveImpactMath.Overflow overflow) {
+    record Contact(double leftHead, double centerHead, double rightHead, double speed,
+            WaveImpactMath.Overflow overflow, boolean rimCut) {
         double head() { return Math.max(centerHead, Math.max(leftHead, rightHead)); }
         double headAt(double along) {
             return along < 0.5 ? leftHead + (centerHead - leftHead) * along * 2
@@ -99,8 +101,8 @@ final class HullWaveContact {
             Map<Rim, Contact> wet = new HashMap<>();
             for (var rim : crest.rims()) {
                 project(view, cx, cy, cz, rim.x(), rim.y(), rim.z(), a);
-                boolean canDeform = !fullySubmerged && a[1] > rest - CLEARANCE
-                        && affects((int) Math.floor(a[0]), (int) Math.floor(a[2]), 1);
+                boolean nearSurface = !fullySubmerged && a[1] > rest - CLEARANCE;
+                boolean canDeform = nearSurface && affects((int) Math.floor(a[0]), (int) Math.floor(a[2]), 1);
                 double left = incidentHead(ocean, view, cx, cy, cz, rim, -0.5);
                 double center = incidentHead(ocean, view, cx, cy, cz, rim, 0);
                 double right = incidentHead(ocean, view, cx, cy, cz, rim, 0.5);
@@ -116,13 +118,13 @@ final class HullWaveContact {
                 var water = GerstnerOcean.getWaterFlowVelocity(level, a[0], a[2], tick, partial);
                 double speed = WaveImpactMath.impactSpeed(vx - water.x(), vz - water.z(), b[0] - a[0], b[2] - a[2]);
                 var spill = WaveImpactMath.overflow(view.map(), rim);
-                wet.put(rim, new Contact(left, center, right, speed, spill));
-                if (!canDeform) continue;
-                if (speed == 0 && spill != null) {
+                boolean rimCut = nearSurface && spill != null;
+                wet.put(rim, new Contact(left, center, right, speed, spill, rimCut));
+                if (rimCut) {
                     overflowCovers.computeIfAbsent(view.sublevel(), ignored -> new ArrayList<>())
                             .add(overflowCover(rim, spill.lipDistance(), view.map().maxY() + 2048.0));
                 }
-                if (speed > 0 || spill != null) modifyRim(ocean, view, cx, cy, cz, rim, speed > 0);
+                if (canDeform && (speed > 0 || spill != null)) modifyRim(ocean, view, cx, cy, cz, rim, speed > 0);
             }
             if (!wet.isEmpty()) contacts.put(view.sublevel(), wet);
         }
@@ -174,14 +176,16 @@ final class HullWaveContact {
         return Double.isFinite(surface) ? Math.max(0, surface - b[1]) : 0;
     }
 
-    /** Remove the ocean above the supporting wall, starting at its outside edge. */
+    /** Keep an outside ledge of the original ocean to which the rim transition can attach. */
     static Box overflowCover(Rim rim, double wallWidth, double top) {
+        double outerX = rim.inwardX(OUTER_LEDGE);
+        double outerZ = rim.inwardZ(OUTER_LEDGE);
         double innerX = rim.inwardX(wallWidth);
         double innerZ = rim.inwardZ(wallWidth);
         double halfX = Math.abs(rim.dz()) * 0.5;
         double halfZ = Math.abs(rim.dx()) * 0.5;
-        return new Box(Math.min(rim.x(), innerX) - halfX, rim.y(), Math.min(rim.z(), innerZ) - halfZ,
-                Math.max(rim.x(), innerX) + halfX, top, Math.max(rim.z(), innerZ) + halfZ);
+        return new Box(Math.min(outerX, innerX) - halfX, rim.y(), Math.min(outerZ, innerZ) - halfZ,
+                Math.max(outerX, innerX) + halfX, top, Math.max(outerZ, innerZ) + halfZ);
     }
 
     private void modifyRim(RenderedOceanSurface ocean, HullInteriorQuery.RenderHulls.WaterView view,
@@ -256,9 +260,14 @@ final class HullWaveContact {
     }
 
     boolean affects(int x, int z, int size) {
-        if (chunks.isEmpty() || !chunks.contains(key(x >> 4, z >> 4))) return false;
-        return size > 1 || offsets.containsKey(key(x, z)) || offsets.containsKey(key(x + 1, z))
-                || offsets.containsKey(key(x, z + 1)) || offsets.containsKey(key(x + 1, z + 1));
+        if (chunks.isEmpty()) return false;
+        if (size == 1) return chunks.contains(key(x >> 4, z >> 4))
+                && (offsets.containsKey(key(x, z)) || offsets.containsKey(key(x + 1, z))
+                || offsets.containsKey(key(x, z + 1)) || offsets.containsKey(key(x + 1, z + 1)));
+        for (int cx = x >> 4; cx <= (x + size - 1) >> 4; cx++)
+            for (int cz = z >> 4; cz <= (z + size - 1) >> 4; cz++)
+                if (chunks.contains(key(cx, cz))) return true;
+        return false;
     }
 
     float at(int x, int z) { return offsets.get(key(x, z)); }

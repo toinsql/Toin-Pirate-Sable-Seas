@@ -26,7 +26,9 @@ public final class OceanWaterRenderType extends RenderType {
                     .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
                     .setLightmapState(LIGHTMAP)
                     .setDepthTestState(LEQUAL_DEPTH_TEST)
-                    .setCullState(CULL)
+                    // When a crest is between the camera and hull, its exposed
+                    // reverse slope can face the camera regardless of camera depth.
+                    .setCullState(NO_CULL)
                     .setWriteMaskState(COLOR_DEPTH_WRITE)
                     .createCompositeState(false));
 

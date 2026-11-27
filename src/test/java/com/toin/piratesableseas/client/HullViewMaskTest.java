@@ -101,18 +101,21 @@ class HullViewMaskTest {
         assertTrue(mask.isFull());
         mask.sample(glancing, 0.21, 0.99, 3.01, 3.99, 4.2f, 4.2f, 4.2f, 4.2f);
         assertTrue(mask.isEmpty());
+        mask.sample(glancing, 0.005, 0.055, 3.01, 3.99, 4.2f, 4.2f, 4.2f, 4.2f);
+        assertTrue(mask.isFull(), "Preserve the real ocean up to its join with the rail");
         mask.sample(glancing, -0.4, 1.4, 3.01, 3.99, 4.2f, 4.2f, 4.2f, 4.2f);
         mask.includeRaisedSurface(0.03);
         assertFalse(mask.isEmpty());
         assertFalse(mask.isFull());
         for (int p = 0; p < mask.clip().polygonCount(); p++)
             for (int i = 0; i < mask.clip().vertexCount(p); i++)
-                assertTrue(-0.4 + 1.8 * mask.clip().u(p, i) <= 1e-6, "Only exterior ocean and foam remain");
+                assertTrue(-0.4 + 1.8 * mask.clip().u(p, i) <= HullWaveContact.OUTER_LEDGE + 1e-6,
+                        "Exterior water and foam stay connected to the rail transition");
     }
 
     @Test void overflowStartsAtTheInnerLipOfTheWallAndUsesTheIncomingCrest() {
         var rim = new com.toin.piratesableseas.hull.HullCrestMask.Rim(8, 4, 4.5, 1, 0);
-        var contact = new HullWaveContact.Contact(0, 0.5, 0.2, 0, new WaveImpactMath.Overflow(5, 3, 4, 2));
+        var contact = new HullWaveContact.Contact(0, 0.5, 0.2, 0, new WaveImpactMath.Overflow(5, 3, 4, 2), true);
         double lip = contact.overflow().lipDistance();
         assertEquals(6, rim.inwardX(lip));
         assertEquals(5.8, rim.inwardX(lip + WaveImpactMath.RIM_OVERFLOW), 1e-9);
@@ -124,6 +127,27 @@ class HullViewMaskTest {
         assertEquals(0.2, WaveSprayMath.overflowAcross(1), 1e-9);
         assertEquals(0.2, WaveSprayMath.overflowElevation(3, 0), 1e-9);
         assertEquals(-0.035, WaveSprayMath.overflowElevation(3, 1), 1e-9);
+    }
+
+    @Test void coarseOceanQuadSubdividesWhenContactOnlyTouchesItsFarChunk() {
+        var ocean = new RenderedOceanSurface();
+        float[] heights = new float[16];
+        boolean[] wet = new boolean[16];
+        java.util.Arrays.fill(heights, 8);
+        java.util.Arrays.fill(wet, true);
+        ocean.set(2, heights, wet, 0, 0, 16, 3, 4);
+        ocean.contact.stamp(ocean, new double[]{25, 4, 7}, new double[]{27, 4, 7}, new double[]{25, 4, 8}, 1);
+        assertFalse(ocean.contact.affects(0, 0, 16));
+        assertTrue(ocean.contact.affects(0, 0, 32));
+        assertTrue(ocean.contact.affects(14, 0, 16));
+    }
+
+    @Test void railJoinStartsAtOceanHeightAndDescendsToSolidAndRunoffPhaseWraps() {
+        assertEquals(1, WaveSprayMath.railJoinHeight(1));
+        assertEquals(0.75, WaveSprayMath.railJoinHeight(2));
+        assertEquals(0, WaveSprayMath.railJoinHeight(3));
+        assertEquals(0.25, WaveSprayMath.runoffPhase(100_000 / 1.35 + 0.25 / 1.35), 1e-9);
+        assertEquals(0.01, WaveSprayMath.runoffPhase(100_001.01 / 1.35), 1e-9);
     }
     @Test void aClosedRoofDoesNotProjectAHoleIntoTheOceanAboveIt() throws Exception {
         var mask = new HullSurfaceMask();

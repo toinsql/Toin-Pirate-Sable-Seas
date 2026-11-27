@@ -12,6 +12,8 @@
 
 The detailed entries below preserve history; this consolidated handoff takes precedence where their status differs.
 ## Current state
+M8 wave and runoff seams. The exterior crest keeps a thin continuation into the rail transition, reverse slopes remain visible, and coarse ocean quads subdivide across every chunk they cover. Runoff joins the local rendered pool or block shape, with texture speed independent of pressure. In-game captures without shaders confirmed surface coverage over the submerged hull and showed a thin dark line along the far outer rail at an oblique angle.
+
 M8 top overflow while submerged. The rendered ocean now retains waves, foam, and wakes over a hull covered by the current crest. A continuous sheet follows any open top lip with inward head and reaches the interior pool or floor. The server falls back to spill through that lip if a projected impact misses the deck.
 
 M8 rim runoff. Lateral overflow rolls away from the wall within the first 0.2 blocks inside the hull. Direct impacts launch the original textured runoff sheet along a ballistic arc into the compartment.

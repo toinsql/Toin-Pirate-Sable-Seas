@@ -36,6 +36,14 @@ public final class WaveSprayMath {
         double drop = Math.min(0.035, head * 0.25) * progress * progress * progress;
         return WaveImpactMath.overflowHeight(head, overflowAcross(progress)) - drop;
     }
+    static double railJoinHeight(int edge) {
+        return 1 - Math.max(0, edge - 1) * Math.max(0, edge - 1) * 0.25;
+    }
+
+    static double runoffPhase(double time) {
+        double travel = time * 1.35;
+        return travel - Math.floor(travel);
+    }
     public static int alpha(double density, double feather) {
         double clean = Math.max(0, Math.min(1, (density - 0.025) / 0.975));
         return (int) Math.round(255 * Math.pow(clean, 0.65) * feather);

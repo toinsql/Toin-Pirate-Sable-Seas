@@ -245,25 +245,23 @@ public final class WaveImpactRenderer {
                 var water = mc.getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(WATER);
                 double time = (tick + partial) / 20.0;
                 String shipId = ship.getUniqueId().toString();
-                BlockPos.MutableBlockPos block = new BlockPos.MutableBlockPos();
-                HullInteriorMap.SolidQuery solid = (x, y, z) -> {
-                    var chunk = chunks.get(ChunkPos.asLong(x >> 4, z >> 4));
-                    return chunk == null || chunk.getBlockState(block.set(x, y, z)).blocksMotion();
-                };
                 var flood = ClientFloodCache.get(shipId);
-                var floodLevels = flood == null ? null : ClientFloodCache.renderLevels(shipId, tick + partial);
+                var pool = flood == null ? null : new HullLeakRenderer.Pool(flood, ClientFloodCache.renderLevels(shipId, tick + partial));
+                BlockPos.MutableBlockPos block = new BlockPos.MutableBlockPos();
+                double[] receivers = new double[5];
                 for (var face : state.bands.faces) {
                     var contact = contacts.get(face.rim);
                     if (contact != null && contact.overflow() != null) {
                         var rim = face.rim;
-                        var opening = contact.overflow();
-                        double receiver = WaveImpactMath.receivingSurface(map, solid,
-                                (x, y, z) -> floodDepth(flood, floodLevels, x, y, z), opening);
-                        if (runoff != null) renderRunoff(runoff, frame, n, map, rim, contact, receiver, time, r, g, b, light);
+                        if (runoff != null) {
+                            double width = 0.20 + 0.23 * Math.min(1, contact.head() / 0.25);
+                            sampleRunoffReceivers(level, ship, map, chunks, pool, block, rim, contact, width, receivers);
+                            renderRunoff(runoff, frame, n, map, rim, contact, width, receivers, time, r, g, b, light);
+                        }
                         if (!submerged && contact.speed() == 0) {
                             renderOverflow(overflow, frame, n, map, rim, contact, water, colour, light, time);
-                            renderOuterSeam(overflow, frame, n, map, rim, water, colour, light, level, pose, world);
                         }
+                        if (contact.rimCut()) renderOuterSeam(overflow, frame, n, map, rim, contact, water, colour, light, level, pose, world);
                     }
                     if (submerged || face.wetness + face.previousWetness <= 0.001) continue;
                     double age = state.bands.age(tick, partial);
@@ -284,11 +282,31 @@ public final class WaveImpactRenderer {
         if (drawn) for (var type : TYPES) BUFFERS.endBatch(type);
     }
 
-    private static double floodDepth(ClientFloodCache.ClientFlood flood, float[] levels, int x, int y, int z) {
-        if (levels == null) return 0;
-        int a = x - flood.minX(), b = y - flood.minY(), c = z - flood.minZ();
-        if (a < 0 || b < 0 || c < 0 || a >= flood.sizeX() || b >= flood.sizeY() || c >= flood.sizeZ()) return 0;
-        return FloodSurfaceMath.depth(levels[(b * flood.sizeZ() + c) * flood.sizeX() + a]);
+    private static void sampleRunoffReceivers(ClientLevel level, ClientSubLevel ship, HullInteriorMap map,
+            Long2ObjectOpenHashMap<LevelChunk> chunks, HullLeakRenderer.Pool pool, BlockPos.MutableBlockPos block,
+            HullCrestMask.Rim rim, HullWaveContact.Contact contact, double width, double[] receivers) {
+        double inward = contact.overflow().lipDistance() + WaveImpactMath.RIM_OVERFLOW;
+        for (int i = 0; i < receivers.length; i++) {
+            double side = (i * 0.5 - 1) * width * 0.76;
+            double x = rim.inwardX(inward) + rim.dz() * side;
+            double z = rim.inwardZ(inward) - rim.dx() * side;
+            int bx = (int) Math.floor(x), bz = (int) Math.floor(z);
+            LevelChunk chunk = chunks.get(ChunkPos.asLong(bx >> 4, bz >> 4));
+            receivers[i] = chunk == null ? rim.y() : map.minY();
+            if (chunk == null) continue;
+            for (int y = contact.overflow().y(); y >= map.minY(); y--) {
+                block.set(bx, y, bz);
+                var shape = HullInteriorManager.blockShape(chunk.getBlockState(block), level, block);
+                // AxisCycle orders the perpendicular axes of Y as Z, then X.
+                double solid = shape.max(Direction.Axis.Y, z - bz, x - bx);
+                double water = pool == null ? Double.NEGATIVE_INFINITY : pool.surface(level, ship, new Vec3(x, y + 0.5, z));
+                double surface = Math.max(y + solid, water);
+                if (Double.isFinite(surface)) {
+                    receivers[i] = surface;
+                    break;
+                }
+            }
+        }
     }
 
     private static void renderOverflow(VertexConsumer out, PoseStack.Pose frame, Vector3f normal, HullInteriorMap map,
@@ -320,53 +338,71 @@ public final class WaveImpactRenderer {
         }
     }
 
-    /** Close the exposed edge of the clipped crest without putting water over the wall top. */
+    /** Follow the actual ocean edge, then curve down into the rail to close its cross-section. */
     private static void renderOuterSeam(VertexConsumer out, PoseStack.Pose frame, Vector3f normal, HullInteriorMap map,
-            HullCrestMask.Rim rim, TextureAtlasSprite sprite, int colour, int light, ClientLevel level,
+            HullCrestMask.Rim rim, HullWaveContact.Contact contact, TextureAtlasSprite sprite, int colour, int light, ClientLevel level,
             double[] pose, double[] world) {
-        final double outside = -0.003;
+        double cut = HullWaveContact.OUTER_LEDGE;
+        double outside = -0.14;
         float r = ((colour >> 16) & 255) / 255f, g = ((colour >> 8) & 255) / 255f, b = (colour & 255) / 255f;
-        double x = rim.inwardX(outside), z = rim.inwardZ(outside);
-        double previous = 0;
+        double x = rim.inwardX(cut), z = rim.inwardZ(cut);
+        double previous = 0, previousOutside = 0;
         for (int i = 0; i <= 4; i++) {
             float t = i * 0.25f;
+            double alongX = (t - 0.5) * rim.dz(), alongZ = -(t - 0.5) * rim.dx();
             double y = OceanRenderer.displayedSurfaceLocalHeight(level, pose, x + (t - 0.5) * rim.dz(),
                     rim.y(), z - (t - 0.5) * rim.dx(), world);
-            double height = Double.isFinite(y) ? Math.clamp(y - rim.y(), 0, WaveImpactMath.RIM_OVERFLOW) : 0;
-            if (i > 0 && Math.max(previous, height) > 0.004) {
-                for (int k = 0; k < 4; k++) {
+            double height = Double.isFinite(y) ? y - rim.y() : -0.15;
+            double exterior = height;
+            if (height < 0.03) {
+                double sampled = OceanRenderer.displayedSurfaceLocalHeight(level, pose,
+                        rim.inwardX(outside) + alongX, rim.y(), rim.inwardZ(outside) + alongZ, world);
+                if (Double.isFinite(sampled)) exterior = sampled - rim.y();
+            }
+            if (i > 0 && Math.max(contact.headAt(t), contact.headAt(t - 0.25)) > 0.004) {
+                for (int row = 0; row < 3; row++) for (int k = 0; k < 4; k++) {
                     boolean right = k == 1 || k == 2;
                     float along = right ? t : t - 0.25f;
-                    boolean upper = k >= 2;
-                    add(out, frame, normal, map, x + (along - 0.5) * rim.dz(),
-                            rim.y() + (upper ? (right ? height : previous) : 0), z - (along - 0.5) * rim.dx(),
-                            sprite.getU(along * 0.5f), sprite.getV(upper ? 0 : 0.12f), r, g, b, upper ? 0.62f : 0.32f, light);
+                    int edge = row + (k >= 2 ? 1 : 0);
+                    double riseAtRim = right ? height : previous;
+                    double mix = OceanMeshMath.smoothstep(-0.09, 0.03, riseAtRim);
+                    double inset = lerp(outside * (1 - edge / 3.0),
+                            cut + (edge == 0 ? -0.025 : (edge - 1) * 0.052), mix);
+                    double fraction = WaveSprayMath.railJoinHeight(edge);
+                    double rise = lerp(Math.min(0, right ? exterior : previousOutside) * (1 - edge / 3.0),
+                            Math.max(0, riseAtRim) * fraction, mix);
+                    float alpha = (float) (0.84 * OceanMeshMath.smoothstep(0.004, 0.055, contact.headAt(along)));
+                    add(out, frame, normal, map, rim.inwardX(inset) + (along - 0.5) * rim.dz(),
+                            rim.y() + rise + 0.004, rim.inwardZ(inset) - (along - 0.5) * rim.dx(),
+                            sprite.getU(along * 0.5f), sprite.getV(edge * 0.055f), r, g, b,
+                            edge == 0 ? 0 : alpha, light);
                 }
             }
             previous = height;
+            previousOutside = exterior;
         }
     }
 
     /** Moving texture on the falling sheet as long as the top opening is feeding it. */
     private static void renderRunoff(VertexConsumer out, PoseStack.Pose frame, Vector3f n, HullInteriorMap map,
-            HullCrestMask.Rim rim, HullWaveContact.Contact contact, double receiver, double time,
+            HullCrestMask.Rim rim, HullWaveContact.Contact contact, double width, double[] receivers, double time,
             float r, float g, float b, int light) {
-        double head = WaveImpactMath.inflowHead(contact.head(), rim.y(), receiver);
-        if (head <= 0.01 || receiver >= rim.y() - 0.01) return;
         double lip = contact.overflow().lipDistance();
-        double width = 0.20 + 0.23 * Math.min(1, head / 0.25);
-        double phase = (time * (0.9 + Math.min(1, head))) % 1;
+        double phase = WaveSprayMath.runoffPhase(time + (rim.x() * 0.31 + rim.z() * 0.17));
         for (int row = 0; row < 6; row++) for (int col = 0; col < 4; col++) for (int k = 0; k < 4; k++) {
             double t = (row + (k >= 2 ? 1 : 0)) / 6.0;
-            double across = (col + (k == 1 || k == 2 ? 1 : 0)) * 0.5 - 1;
+            int lane = col + (k == 1 || k == 2 ? 1 : 0);
+            double across = lane * 0.5 - 1;
             double side = across * width * (1 - 0.24 * t);
             double incoming = contact.headAt(0.5 + side);
             double start = rim.y() + WaveImpactMath.overflowHeight(incoming, 0.10);
-            double height = FloodSurfaceMath.fallingHeight(start, receiver + 0.01, t);
+            double end = Math.min(start, receivers[lane] + 0.003);
+            double height = FloodSurfaceMath.fallingHeight(start, end, t);
             double inward = lip + 0.10 + 0.10 * (1 - (1 - t) * (1 - t));
             float u = (float) (0.48 + side / WaveSprayMath.METRES_PER_TILE);
             float v = (float) ((start - height) / WaveSprayMath.METRES_PER_TILE - phase);
             float alpha = (float) (0.83 * Math.min(1, incoming / 0.12)
+                    * OceanMeshMath.smoothstep(0.015, 0.10, rim.y() - receivers[lane])
                     * WaveSprayMath.ribbonFeather(across, 0.15 + 0.85 * t));
             add(out, frame, n, map, rim.inwardX(inward) + rim.dz() * side, height,
                     rim.inwardZ(inward) - rim.dx() * side, u, v, r, g, b, alpha, light);
