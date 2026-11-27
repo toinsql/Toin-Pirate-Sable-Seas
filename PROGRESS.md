@@ -12,6 +12,12 @@
 
 The detailed entries below preserve history; this consolidated handoff takes precedence where their status differs.
 ## Current state
+M8 direct wave impact. A fast, direct strike on an exposed hull launches the splash. The splash and droplets draw after the ocean depth pass, and the splash rises and travels twice as far from the impact while spreading across the connected struck rim. The falling runoff continues to draw before the ocean.
+
+The wave keeps its shape around a heavily tilted hull. Local crest deformation fades between 5 and 15 degrees of tilt, and the contact ramp outside a block uses its nearest edge height.
+
+In a copy of the test world without a shader pack, the client recorded six direct splash starts while the hull was exposed and zero during nine submerged samples above the closing-speed threshold. The actual splash draw was visible in 15 exposed frames. Exposed samples at 37 and 39 degrees of tilt had no ocean mesh displacement around the hull.
+
 M8 crest and runoff continuity. Crest deformation now uses the local hull height even below mean sea level, bends the wave into the finite hull mask, and releases progressively as the full hull goes under. The physical corner blocks take part in the same deformation. Runoff carries water that already crossed the lip down to the receiving surface after the wave recedes.
 
 The automated client run in a copy of the test world covered three angles, a tilted hull, wave height 5, complete submersion, and loss of the incoming flow. The 40 non-shader captures showed the wave meeting the hull, and the runoff draw still changed pixels as it faded after the source went dry. The Iris run with Super Duper Vanilla captured the crest at different angles. The runoff tail was measured in the run without the pack. The Iris client stalled while unloading chunks after the captures and the isolated instance was terminated.

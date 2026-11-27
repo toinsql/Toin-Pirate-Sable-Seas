@@ -186,11 +186,11 @@ public final class WaveImpactRenderer {
                 for (var face : state.bands.faces) {
                     var contact = contacts.get(face.rim);
                     face.head = contact == null ? 0 : contact.head();
-                    face.closing = contact == null || submerged ? 0 : contact.speed();
+                    face.closing = contact == null ? 0 : contact.speed();
                     if (face.overflow != null && face.runoff == null && face.head > 0) face.runoff = new RimRunoff();
                     if (face.runoff != null && !face.runoff.advance(tick, contact)) face.runoff = null;
                 }
-                state.bands.update(tick);
+                state.bands.update(tick, submerged);
                 for (var face : state.bands.faces) {
                     if (!face.emit || !dropTextures) continue;
                     var rim = face.rim;
@@ -200,7 +200,7 @@ public final class WaveImpactRenderer {
                         Drop d = new Drop();
                         double side = random.nextDouble() - 0.5;
                         d.px = d.x = rim.x() - rim.dx() * (face.lipDistance + 0.06) + rim.dz() * side;
-                        d.py = d.y = rim.y() + Math.max(0.04, face.height * 0.7);
+                        d.py = d.y = rim.y() + Math.max(0.04, face.height * 0.7 * RimSprayBands.SPLASH_SCALE);
                         d.pz = d.z = rim.z() - rim.dz() * (face.lipDistance + 0.06) - rim.dx() * side;
                         d.vx = -rim.dx() * WaveImpactMath.speed(head) / 20 + (random.nextDouble() - 0.5) * 0.05;
                         d.vz = -rim.dz() * WaveImpactMath.speed(head) / 20 + (random.nextDouble() - 0.5) * 0.05;
@@ -260,7 +260,14 @@ public final class WaveImpactRenderer {
                 drawn = true;
             } finally { stack.popPose(); }
         }
-        if (drawn) for (var type : TYPES) BUFFERS.endBatch(type);
+        if (drawn) BUFFERS.endBatch(TYPES[5]);
+    }
+
+    static void flushImpact() {
+        BUFFERS.endBatch(TYPES[3]);
+        BUFFERS.endBatch(TYPES[4]);
+        BUFFERS.endBatch(TYPES[0]);
+        BUFFERS.endBatch(TYPES[1]);
     }
 
     private static final double RUNOFF_HALF_WIDTH = 0.43;
@@ -344,10 +351,11 @@ public final class WaveImpactRenderer {
                 nz = lerp(nz, neighbor.rim.dz(), weight);
             }
             double along = f.uvBlock + u;
-            double throwDistance = v * v * (0.22 + h * (0.64 + 0.65 * throwProgress));
+            double throwDistance = RimSprayBands.SPLASH_SCALE * v * v * (0.22 + h * (0.64 + 0.65 * throwProgress));
             double travel = foam ? -0.16 + v * 0.08 : f.lipDistance > 0
                     ? f.lipDistance + 0.015 + throwDistance : -0.025 - 0.4 * throwDistance;
-            double rise = foam ? (0.04 + h * 0.23) * v : h * (Math.sin(v * 2.8) - 0.42 * v * v * v);
+            double rise = foam ? (0.04 + h * 0.23) * v
+                    : RimSprayBands.SPLASH_SCALE * h * (Math.sin(v * 2.8) - 0.42 * v * v * v);
             double highlight = foam ? 0 : 0.44 * v;
             add(out, frame, normal, map, rim.x() + (u - 0.5) * rim.dz() - nx * travel,
                     rim.y() + rise - (foam || f.lipDistance == 0 ? HullWaveContact.CLEARANCE : 0),

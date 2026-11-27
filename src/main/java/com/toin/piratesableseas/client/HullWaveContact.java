@@ -22,6 +22,9 @@ final class HullWaveContact {
     private static final double EDGE = Math.sqrt(2) / STEPS;
     private static final double REACH = 1.7;
     private static final double COVER_START = 0.02, COVER_END = 0.28;
+    private static final int MAX_MOTION_SAMPLE_TICKS = 12;
+    private static final double LEVEL_CONTACT_UP = Math.cos(Math.toRadians(5));
+    private static final double TILTED_CONTACT_UP = Math.cos(Math.toRadians(15));
     private final Long2FloatOpenHashMap offsets = new Long2FloatOpenHashMap();
     private final LongOpenHashSet chunks = new LongOpenHashSet();
     private final LongOpenHashSet blocks = new LongOpenHashSet();
@@ -66,8 +69,10 @@ final class HullWaveContact {
             var crest = view.map().crestMask();
             Motion motion = level == null ? null : motions.computeIfAbsent(view.sublevel(), ignored -> new Motion());
             double waterAboveHull = leastCover(ocean, view, cx, cy, cz);
-            double strength = 1 - OceanMeshMath.smoothstep(COVER_START, COVER_END, waterAboveHull);
-            if (strength == 0) submerged.add(view.sublevel());
+            double upY = 1 - 2 * (view.qx() * view.qx() + view.qz() * view.qz());
+            double tiltStrength = OceanMeshMath.smoothstep(TILTED_CONTACT_UP, LEVEL_CONTACT_UP, upY);
+            double strength = tiltStrength * (1 - OceanMeshMath.smoothstep(COVER_START, COVER_END, waterAboveHull));
+            if (waterAboveHull > 0) submerged.add(view.sublevel());
             if (strength > 0) for (var support : crest.contactSurfaces()) {
                 project(view, cx, cy, cz, support.minX(), support.y(), support.minZ(), a);
                 project(view, cx, cy, cz, support.maxX(), support.y(), support.minZ(), b);
@@ -79,7 +84,7 @@ final class HullWaveContact {
                 motion.previous = motion.current;
                 motion.px = motion.x; motion.py = motion.y; motion.pz = motion.z;
                 long ticks = tick - motion.tick;
-                motion.elapsed = ticks >= 1 && ticks <= 3 ? Math.max(0.025, (ticks + partial - motion.partial) / 20.0) : 0;
+                motion.elapsed = motionInterval(ticks, partial, motion.partial);
                 motion.current = view;
                 motion.x = cx; motion.y = cy; motion.z = cz;
                 motion.tick = tick;
@@ -108,6 +113,12 @@ final class HullWaveContact {
         }
     }
 
+    static double motionInterval(long ticks, float partial, float previousPartial) {
+        // Keep the average hull velocity when several game ticks pass between frames.
+        return ticks >= 1 && ticks <= MAX_MOTION_SAMPLE_TICKS
+                ? Math.max(0.025, (ticks + (double) partial - previousPartial) / 20) : 0;
+    }
+
     private double leastCover(RenderedOceanSurface ocean, HullInteriorQuery.RenderHulls.WaterView view,
             double cx, double cy, double cz) {
         var surfaces = view.map().crestMask().contactSurfaces();
@@ -119,7 +130,7 @@ final class HullWaveContact {
                 project(view, cx, cy, cz, lerp(surface.minX(), surface.maxX(), i / (double) steps), surface.y(),
                         lerp(surface.minZ(), surface.maxZ(), j * 0.5), b);
                 double cover = ocean.rawHeightAt(b[0], b[2]) - b[1];
-                if (!Double.isFinite(cover) || cover <= COVER_START) return 0;
+                if (!Double.isFinite(cover) || cover <= 0) return 0;
                 least = Math.min(least, cover);
             }
         }
@@ -163,10 +174,13 @@ final class HullWaveContact {
             double wx = x / (double) STEPS, wz = z / (double) STEPS;
             double dx = wx - origin[0], dz = wz - origin[2];
             double s = (dx * vz - dz * vx) / det, t = (ux * dz - uz * dx) / det;
-            double ds = s - Math.clamp(s, 0, 1), dt = t - Math.clamp(t, 0, 1);
+            double supportX = Math.clamp(s, 0, 1), supportZ = Math.clamp(t, 0, 1);
+            double ds = s - supportX, dt = t - supportZ;
             double distance = Math.hypot(ds * ux + dt * vx, ds * uz + dt * vz);
             if (distance >= REACH) continue;
-            double rimY = origin[1] + s * uy + t * vy;
+            // Outside the actual block use its edge height. Extending the tilted
+            // plane across open sea would make the water lift or sink with the hull.
+            double rimY = origin[1] + supportX * uy + supportZ * vy;
             double raw = ocean.rawHeightAt(wx, wz);
             if (!Double.isFinite(raw) || raw <= rimY - lowered) continue;
             // Each fine triangle crossing the solid edge is already under its

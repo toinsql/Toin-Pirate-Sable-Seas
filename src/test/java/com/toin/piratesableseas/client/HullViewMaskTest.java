@@ -65,6 +65,7 @@ class HullViewMaskTest {
             ocean.clear();
             ocean.set(0, new float[]{height, height, height, height}, new boolean[]{true, true, true, true}, -4, -4, 16, 1, 2);
             ocean.contact.prepare(ocean, hull, 0, 9, 0, 32);
+            assertEquals(i == 0, ocean.contact.submerged().isEmpty(), "A covered hull is submerged before the cap has eased away");
             double rendered = ocean.heightAt(0, 2);
             assertTrue(rendered >= previous - 1e-5 && rendered - previous < 0.04);
             previous = rendered;
@@ -87,6 +88,22 @@ class HullViewMaskTest {
             previous = current;
         }
         assertEquals(8, previous);
+    }
+
+    @Test void theOpenWaveDoesNotFollowAHeavilyTiltedHull() throws Exception {
+        var ocean = new RenderedOceanSurface();
+        var wet = new boolean[]{true, true, true, true};
+        for (double angle : new double[]{0, Math.toRadians(10), Math.toRadians(25), Math.toRadians(65)}) {
+            ocean.clear();
+            ocean.set(0, new float[]{8, 8, -4, -4}, wet, -4, -4, 16, 1, 2);
+            var pose = identity();
+            pose[3] = Math.sin(angle / 2);
+            pose[6] = Math.cos(angle / 2);
+            ocean.contact.prepare(ocean, hulls(pose), 0, 9, 0, 32);
+            assertTrue(ocean.contact.submerged().isEmpty());
+            if (angle < Math.toRadians(15)) assertTrue(ocean.contact.affects(0, 0, 16));
+            else assertFalse(ocean.contact.affects(0, 0, 16));
+        }
     }
 
     @Test void lowWavesAndFullySubmergedRoofsDoNotDeformTheMesh() throws Exception {

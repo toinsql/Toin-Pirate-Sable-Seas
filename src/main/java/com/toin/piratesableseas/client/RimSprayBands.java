@@ -8,6 +8,7 @@ import java.util.List;
 
 /** Directed horizontal rim edges. Shared endpoints let one impact turn a corner at the bow. */
 final class RimSprayBands {
+    static final double SPLASH_SCALE = 2.0;
     private record End(double x, double y, double z) {}
     static final class Face {
         final Rim rim;
@@ -65,7 +66,7 @@ final class RimSprayBands {
         for (Face f = first; f != null && f.uvStep == 0; f = f.after) f.uvStep = step;
     }
 
-    void update(long tick) {
+    void update(long tick, boolean submerged) {
         Face strongest = null;
         Face newStrike = null;
         double best = 0;
@@ -74,7 +75,7 @@ final class RimSprayBands {
             f.previousHeight = f.height;
             f.previousWetness = f.wetness;
             f.emit = false;
-            double score = f.closing * Math.sqrt(Math.min(3, f.head));
+            double score = submerged ? 0 : f.closing * Math.sqrt(Math.min(3, f.head));
             if (score > best) {
                 best = score;
                 strongest = f;
@@ -100,8 +101,9 @@ final class RimSprayBands {
             for (var f : faces) f.weight = 0;
             peak.weight = 1;
             Face left = peak.before, right = peak.after;
-            for (int i = 1; i <= 3; i++) {
-                double weight = Math.exp(-0.48 * i * i);
+            for (int i = 1; i <= 3 * SPLASH_SCALE; i++) {
+                double distance = i / SPLASH_SCALE;
+                double weight = Math.exp(-0.48 * distance * distance);
                 if (left != null && left.closing > 0) {
                     left.weight = Math.max(weight, left.weight);
                     left = left.before;
@@ -113,7 +115,7 @@ final class RimSprayBands {
             }
             peak.emit = peak.closing >= 1;
         }
-        dryTicks = peak == null || peak.head <= 0.01 || peak.closing == 0 ? Math.min(4, dryTicks + 1) : 0;
+        dryTicks = submerged || peak == null || peak.head <= 0.01 || peak.closing == 0 ? Math.min(4, dryTicks + 1) : 0;
         double decay = Math.max(0, (30 - age) / 29.0);
         double envelope = age == 0 ? 0.8 : decay * decay;
         for (var f : faces) {

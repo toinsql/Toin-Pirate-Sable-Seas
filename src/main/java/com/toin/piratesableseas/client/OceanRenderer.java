@@ -1257,6 +1257,7 @@ public class OceanRenderer {
             foamBuffers.endBatch(foamType);
         }
         if (whitecapsConsumer != null) foamBuffers.endBatch(whitecapsType);
+        WaveImpactRenderer.flushImpact();
         MarineViewRenderer.captureOceanDepth();
         ShipWindowViewRenderer.captureOceanDepth();
     }
@@ -1276,6 +1277,7 @@ public class OceanRenderer {
             ShaderFoamBlend.end();
             OceanShaderPass.set(0);
         }
+        WaveImpactRenderer.flushImpact();
         MarineViewRenderer.captureOceanDepth();
         ShipWindowViewRenderer.captureOceanDepth();
     }
