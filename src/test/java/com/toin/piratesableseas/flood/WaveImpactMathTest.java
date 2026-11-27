@@ -39,6 +39,17 @@ class WaveImpactMathTest {
         assertEquals(0, WaveImpactMath.overflowHeight(3, 0.2));
         assertEquals(0.05, WaveImpactMath.overflowHeight(0.05, 0));
     }
+    @Test void topOverflowKeepsFeedingThePoolUntilTheHeadEqualizes() {
+        var hull = map(false);
+        var lip = new HullCrestMask.Rim(0, 4, 3.5, -1, 0);
+        var opening = WaveImpactMath.overflow(hull, lip);
+        assertNotNull(opening);
+        assertEquals(1, WaveImpactMath.receivingSurface(hull, solid(false), (x, y, z) -> 0, opening));
+        assertEquals(2.5, WaveImpactMath.receivingSurface(hull, solid(false), (x, y, z) -> y == 2 ? 0.5 : 0, opening));
+        assertEquals(1.5, WaveImpactMath.inflowHead(1.5, lip.y(), 1));
+        assertEquals(0.5, WaveImpactMath.inflowHead(1.5, lip.y(), 5));
+        assertEquals(0, WaveImpactMath.inflowHead(1.5, lip.y(), 5.5));
+    }
     @Test void sourceFacingRimsMatchActualGerstnerCrestMotionInEveryQuadrant() {
         var previous = GerstnerOcean.getActiveOctaves();
         try {

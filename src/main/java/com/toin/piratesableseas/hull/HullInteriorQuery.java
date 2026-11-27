@@ -158,17 +158,24 @@ public final class HullInteriorQuery {
         private final Candidate[] candidates;
         private final double[][] local = new double[4][3];
         private final Map<Object, List<HullInteriorMap.Box>> overflowCovers;
+        private final java.util.Set<Object> submerged;
 
-        private RenderHulls(Candidate[] candidates) { this(candidates, Map.of()); }
+        private RenderHulls(Candidate[] candidates) { this(candidates, Map.of(), java.util.Set.of()); }
 
-        private RenderHulls(Candidate[] candidates, Map<Object, List<HullInteriorMap.Box>> overflowCovers) {
+        private RenderHulls(Candidate[] candidates, Map<Object, List<HullInteriorMap.Box>> overflowCovers,
+                java.util.Set<Object> submerged) {
             this.candidates = candidates;
             this.overflowCovers = overflowCovers;
+            this.submerged = submerged;
         }
 
         /** Shares the hull poses with the ocean pass's frame-local cuts over glancing rims. */
         public RenderHulls withOverflowCovers(Map<Object, List<HullInteriorMap.Box>> covers) {
-            return covers.isEmpty() ? this : new RenderHulls(candidates, covers);
+            return forOcean(covers, java.util.Set.of());
+        }
+
+        public RenderHulls forOcean(Map<Object, List<HullInteriorMap.Box>> covers, java.util.Set<Object> submerged) {
+            return covers.isEmpty() && submerged.isEmpty() ? this : new RenderHulls(candidates, covers, submerged);
         }
 
         public boolean isEmpty() { return candidates.length == 0; }
@@ -232,7 +239,7 @@ public final class HullInteriorQuery {
                     lz1 = Math.max(lz1, point[2]);
                 }
                 List<HullInteriorMap.Box> covers = overflowCovers.isEmpty() ? null : overflowCovers.get(c.sublevel);
-                int passes = covers == null ? 2 : 3;
+                int passes = !submerged.isEmpty() && submerged.contains(c.sublevel) ? 1 : covers == null ? 2 : 3;
                 for (int pass = 0; pass < passes; pass++) {
                     List<HullInteriorMap.Box> mask = switch (pass) {
                         case 0 -> boxes;

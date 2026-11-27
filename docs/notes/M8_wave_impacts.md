@@ -76,4 +76,6 @@ A direct impact uses the horizontal approach of the hull relative to the local w
 
 A crest that passes along a side can rise up to 0.2 blocks above the rim. The ocean and foam stop at the outer edge of the wall. On the inner lip, a separate textured strip rolls down within the first 0.2 blocks of the compartment. Its height comes from the incoming crest before the ocean is lowered and clipped. A direct strike keeps the exterior foam and throws the textured sheet and drops from the inner lip when there is an open compartment. The server feeds the compartment after the fall time. Closed roofs block lateral inflow.
 
-The lateral strip rolls back to rim height. A narrow surface connects the clipped exterior crest to the outside wall edge. The original runoff texture returns on a separate moving ribbon after each direct splash, following a falling arc from the inner lip to the receiving compartment.
+The lateral strip rolls back to rim height. A narrow surface connects the clipped exterior crest to the outside wall edge. A separate falling sheet uses the original moving runoff texture while water can enter an open top from the current crest. The receiving floor or flood surface sets its end. Direct impacts still animate a splash, and top overflow can continue after it fades.
+
+The above-rim crest cut and the local wave cap release when the unmodified wave covers the whole hull. That frame keeps the ocean mesh, foam and wake geometry above the ship. The submerged falling sheet draws before that ocean surface so it can be seen through the water.

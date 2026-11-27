@@ -35,6 +35,24 @@ public final class WaveImpactMath {
     }
 
     public record Overflow(int x, int y, int z, double lipDistance) {}
+    @FunctionalInterface
+    public interface CellWater { double level(int x, int y, int z); }
+
+    /** Find the first receiving pool or support directly below the inside lip. */
+    public static double receivingSurface(HullInteriorMap map, HullInteriorMap.SolidQuery solid, CellWater water, Overflow spill) {
+        for (int y = spill.y(); y >= map.minY(); y--) {
+            if (solid.isSolid(spill.x(), y, spill.z())) return y + 1.0;
+            if (!map.isInterior(spill.x(), y, spill.z())) return y + 1.0;
+            double depth = water.level(spill.x(), y, spill.z());
+            if (depth > 0.001 || y == map.minY()) return y + Math.clamp(depth, 0, 1);
+        }
+        return spill.y();
+    }
+
+    /** Relative head through the top opening, after the interior pool reaches the lip. */
+    public static double inflowHead(double outsideHead, double lip, double receiver) {
+        return Math.max(0, outsideHead - Math.max(0, receiver - lip));
+    }
 
     /** Find the inside edge of a level run of rim blocks, stopping at roofs and raised obstacles. */
     public static Overflow overflow(HullInteriorMap map, HullCrestMask.Rim rim) {

@@ -14,22 +14,41 @@ import static org.junit.jupiter.api.Assertions.*;
 class HullViewMaskTest {
     @Test void visibleCrestMeetsTheHullWithClearanceButImpactStillReadsTheIncomingHeight() throws Exception {
         var ocean = new RenderedOceanSurface();
-        ocean.set(2, new float[]{8, 8, 8, 8}, new boolean[]{true, true, true, true}, -4, -4, 16, 1, 2);
+        ocean.set(2, new float[]{8, 8, 0, 0}, new boolean[]{true, true, true, true}, -4, -4, 16, 1, 2);
         var pose = identity();
         var hull = hulls(pose);
         ocean.contact.prepare(ocean, hull, 0, 10, 0, 32, 1);
         assertEquals(3.8, ocean.heightAt(-0.04, 3.5), 1e-5);
-        assertEquals(8, ocean.heightAt(12, 3.5));
+        assertTrue(ocean.contact.submerged().isEmpty(), "A crest on one side cannot release the hull cut");
+        assertEquals(0, ocean.heightAt(12, 3.5));
         var rim = new com.toin.piratesableseas.hull.HullCrestMask.Rim(0, 4, 3.5, -1, 0);
-        assertEquals(4, ocean.rimHeadAt(pose, rim, new double[3]), 1e-6);
+        assertEquals(2.02, ocean.rimHeadAt(pose, rim, new double[3]), 1e-6);
         // The actual renderer must produce that contact height even between distant LOD vertices.
         var parent = new HullSurfaceMask();
-        parent.sampleOcean(ocean.contact, hull, 0, 4, 0, 4, 8, 8, 8, 8);
+        parent.sampleOcean(ocean.contact, hull, 0, 4, 0, 4, 6, 6, 4, 4);
         assertEquals(4, parent.subdivisions());
         var cell = new HullSurfaceMask();
         parent.sampleCell(0, 3, cell);
         assertEquals(3.8, cell.height(0, 0.5f), 1e-5);
         assertTrue(cell.isEmpty(), "The displaced solid wall still clips the ocean");
+    }
+
+    @Test void aCrestCoveringAnOpenHullKeepsTheOceanAndFoamAboveIt() throws Exception {
+        var hull = hulls(identity());
+        var ocean = new RenderedOceanSurface();
+        ocean.set(0, new float[]{8, 8, 8, 8}, new boolean[]{true, true, true, true}, -4, -4, 16, 1, 2);
+        ocean.contact.prepare(ocean, hull, 0, 10, 0, 32, 1);
+        assertFalse(ocean.contact.submerged().isEmpty(), "Use the actual crest even when the still sea is low");
+        assertEquals(8, ocean.heightAt(0.5, 3));
+        var mask = new HullSurfaceMask();
+        var submerged = hull.forOcean(ocean.contact.overflowCovers(), ocean.contact.submerged());
+        mask.sampleOcean(ocean.contact, submerged, 0, 7, 2, 3, 8, 8, 8, 8);
+        assertTrue(mask.isFull());
+        mask.includeRaisedSurface(0.2);
+        assertTrue(mask.isFull());
+        // A marine window still relies on the ordinary finite hull mask.
+        mask.sample(submerged, 2, 3, 2, 3, 2, 2, 2, 2);
+        assertTrue(mask.isEmpty());
     }
 
     @Test void pitchedRimProducesOneContinuousContactPlaneAcrossLodBoundary() {

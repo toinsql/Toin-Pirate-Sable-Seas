@@ -11,8 +11,10 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.client.multiplayer.ClientLevel;
 
 /** Sparse one-block mesh displacement in world space, shared by the three ocean LODs. */
@@ -28,6 +30,7 @@ final class HullWaveContact {
     private final Map<Object, Motion> motions = new IdentityHashMap<>();
     private final Map<Object, Map<Rim, Contact>> contacts = new IdentityHashMap<>();
     private final Map<Object, List<Box>> overflowCovers = new IdentityHashMap<>();
+    private final Set<Object> submerged = Collections.newSetFromMap(new IdentityHashMap<>());
     private ClientLevel lastLevel;
 
     record Contact(double leftHead, double centerHead, double rightHead, double speed, WaveImpactMath.Overflow overflow) {
@@ -42,6 +45,7 @@ final class HullWaveContact {
         double px, py, pz, x, y, z, elapsed;
         float partial;
         long tick = Long.MIN_VALUE;
+        boolean submerged;
     }
 
     void clear() {
@@ -49,12 +53,14 @@ final class HullWaveContact {
         chunks.clear();
         contacts.clear();
         overflowCovers.clear();
+        submerged.clear();
         spillLift.clear();
         impactCoverage.clear();
     }
 
     Map<Rim, Contact> contacts(Object ship) { return contacts.getOrDefault(ship, Map.of()); }
     Map<Object, List<Box>> overflowCovers() { return overflowCovers; }
+    Set<Object> submerged() { return submerged; }
 
     void prepare(RenderedOceanSurface ocean, HullInteriorQuery.RenderHulls hulls,
             double cx, double cy, double cz, double radius, double rest) {
@@ -68,14 +74,18 @@ final class HullWaveContact {
         if (hulls.isEmpty()) return;
         for (var view : hulls.windowViews(cx, cy, cz, radius)) {
             var crest = view.map().crestMask();
-            for (var strip : crest.contactStrips()) {
+            Motion motion = level == null ? null : motions.computeIfAbsent(view.sublevel(), ignored -> new Motion());
+            double margin = motion != null && motion.submerged ? 0.015 : 0.10;
+            boolean fullySubmerged = fullySubmerged(ocean, view, cx, cy, cz, margin);
+            if (fullySubmerged) submerged.add(view.sublevel());
+            if (!fullySubmerged) for (var strip : crest.contactStrips()) {
                 project(view, cx, cy, cz, strip.x0(), strip.y(), strip.z(), a);
                 project(view, cx, cy, cz, strip.x1(), strip.y(), strip.z(), b);
                 project(view, cx, cy, cz, strip.x0(), strip.y(), strip.z() + 1, c);
                 stamp(ocean, a, b, c, rest);
             }
-            if (level == null) continue;
-            Motion motion = motions.computeIfAbsent(view.sublevel(), ignored -> new Motion());
+            if (motion == null) continue;
+            motion.submerged = fullySubmerged;
             if (motion.tick != tick) {
                 motion.previous = motion.current;
                 motion.px = motion.x; motion.py = motion.y; motion.pz = motion.z;
@@ -89,7 +99,7 @@ final class HullWaveContact {
             Map<Rim, Contact> wet = new HashMap<>();
             for (var rim : crest.rims()) {
                 project(view, cx, cy, cz, rim.x(), rim.y(), rim.z(), a);
-                boolean canDeform = a[1] > rest - CLEARANCE
+                boolean canDeform = !fullySubmerged && a[1] > rest - CLEARANCE
                         && affects((int) Math.floor(a[0]), (int) Math.floor(a[2]), 1);
                 double left = incidentHead(ocean, view, cx, cy, cz, rim, -0.5);
                 double center = incidentHead(ocean, view, cx, cy, cz, rim, 0);
@@ -105,10 +115,10 @@ final class HullWaveContact {
                 }
                 var water = GerstnerOcean.getWaterFlowVelocity(level, a[0], a[2], tick, partial);
                 double speed = WaveImpactMath.impactSpeed(vx - water.x(), vz - water.z(), b[0] - a[0], b[2] - a[2]);
-                var spill = speed == 0 ? WaveImpactMath.overflow(view.map(), rim) : null;
+                var spill = WaveImpactMath.overflow(view.map(), rim);
                 wet.put(rim, new Contact(left, center, right, speed, spill));
                 if (!canDeform) continue;
-                if (spill != null) {
+                if (speed == 0 && spill != null) {
                     overflowCovers.computeIfAbsent(view.sublevel(), ignored -> new ArrayList<>())
                             .add(overflowCover(rim, spill.lipDistance(), view.map().maxY() + 2048.0));
                 }
@@ -121,6 +131,39 @@ final class HullWaveContact {
             float lift = entry.getFloatValue() * (1 - impactCoverage.get(key));
             offsets.put(key, Math.min(0, offsets.get(key) + lift));
         });
+    }
+
+    private boolean fullySubmerged(RenderedOceanSurface ocean, HullInteriorQuery.RenderHulls.WaterView view,
+            double cx, double cy, double cz, double margin) {
+        var crest = view.map().crestMask();
+        if (crest.rims().isEmpty()) return false;
+        // A wave at one end must not release the cut over the dry end. Check
+        // the roof/walls as well as the open footprint against the uncut water.
+        for (var rim : crest.rims()) {
+            if (!covered(ocean, view, cx, cy, cz, rim.x(), rim.y(), rim.z(), margin)) return false;
+        }
+        for (var strip : crest.contactStrips())
+            for (int x = strip.x0(); x < strip.x1(); x++)
+                if (!coveredCell(ocean, view, cx, cy, cz, x, strip.y(), strip.z(), margin)) return false;
+        for (var box : crest.boxes())
+            for (int x = (int) box.minX(); x < box.maxX(); x++)
+                if (!coveredCell(ocean, view, cx, cy, cz, x, box.minY(), box.minZ(), margin)) return false;
+        return true;
+    }
+
+    private boolean coveredCell(RenderedOceanSurface ocean, HullInteriorQuery.RenderHulls.WaterView view,
+            double cx, double cy, double cz, double x, double y, double z, double margin) {
+        return covered(ocean, view, cx, cy, cz, x + 0.5, y, z + 0.5, margin)
+                && covered(ocean, view, cx, cy, cz, x, y, z, margin)
+                && covered(ocean, view, cx, cy, cz, x + 1, y, z, margin)
+                && covered(ocean, view, cx, cy, cz, x, y, z + 1, margin)
+                && covered(ocean, view, cx, cy, cz, x + 1, y, z + 1, margin);
+    }
+
+    private boolean covered(RenderedOceanSurface ocean, HullInteriorQuery.RenderHulls.WaterView view,
+            double cx, double cy, double cz, double x, double y, double z, double margin) {
+        project(view, cx, cy, cz, x, y, z, b);
+        return ocean.rawHeightAt(b[0], b[2]) > b[1] + margin;
     }
 
     private double incidentHead(RenderedOceanSurface ocean, HullInteriorQuery.RenderHulls.WaterView view,

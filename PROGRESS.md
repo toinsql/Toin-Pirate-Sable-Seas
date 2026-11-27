@@ -12,6 +12,8 @@
 
 The detailed entries below preserve history; this consolidated handoff takes precedence where their status differs.
 ## Current state
+M8 top overflow while submerged. The rendered ocean now retains waves, foam, and wakes over a hull covered by the current crest. A continuous sheet follows any open top lip with inward head and reaches the interior pool or floor. The server falls back to spill through that lip if a projected impact misses the deck.
+
 M8 rim runoff. Lateral overflow rolls away from the wall within the first 0.2 blocks inside the hull. Direct impacts launch the original textured runoff sheet along a ballistic arc into the compartment.
 
 M8 lateral overflow and impact visuals. The ocean and foam are clipped above the wall. The animated overflow starts at the inner lip and curves down within the first 0.2 blocks of the compartment. Both lateral overflow and direct impacts read the incoming crest before the occlusion cut. Direct impact spray clears the rail, and a new strike can start once the previous pulse ends even if that previous face is still wet.

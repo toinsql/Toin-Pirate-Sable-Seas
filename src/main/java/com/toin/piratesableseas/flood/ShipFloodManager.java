@@ -171,6 +171,12 @@ public final class ShipFloodManager {
                         if (Double.isFinite(surface)) head = Math.max(head, surface - world[1]);
                     }
                     if (head <= 0.01) continue;
+                    var overflow = WaveImpactMath.overflow(map, rim);
+                    if (overflow != null) {
+                        double receiver = WaveImpactMath.receivingSurface(map, solid, ship.grid::get, overflow);
+                        head = WaveImpactMath.inflowHead(head, rim.y(), receiver);
+                        if (head <= 0.01) continue;
+                    }
                     transform(pose, rim.x() + rim.dx(), rim.y(), rim.z() + rim.dz(), normal);
                     transform(pose, rim.x(), rim.y(), rim.z(), world);
                     double nx = normal[0] - world[0], nz = normal[2] - world[2];
@@ -184,20 +190,16 @@ public final class ShipFloodManager {
                     double speed = WaveImpactMath.impactSpeed(vx - water.x(), vz - water.z(), nx, nz);
                     ship.nextImpact[i] = gameTime + WaveImpactMath.COOLDOWN_TICKS; impacts++;
                     if (ship.pours.size() >= 256) continue;
-                    if (speed == 0) {
-                        var overflow = WaveImpactMath.overflow(map, rim);
-                        if (overflow != null && !solid.isSolid(overflow.x(), overflow.y(), overflow.z())) {
-                            double fall = Math.max(0, rim.y() - overflow.y());
-                            long delay = Math.max(1, (long) Math.ceil(20 * Math.sqrt(2 * fall / WaveImpactMath.GRAVITY)));
-                            float amount = WaveImpactMath.volume(Math.min(head, WaveImpactMath.RIM_OVERFLOW), SableSeasConfig.floodRate.get());
-                            ship.pours.add(new Pour(gameTime + delay, overflow.x(), overflow.y(), overflow.z(), amount));
-                        }
-                        continue;
-                    }
-                    var landing = WaveImpactMath.landing(map, solid, rim, head);
+                    var landing = speed > 0 ? WaveImpactMath.landing(map, solid, rim, head) : null;
                     if (landing != null && landing.interior()) {
                         ship.pours.add(new Pour(gameTime + Math.max(1, (long) Math.ceil(landing.time() * 20)),
                                 landing.x(), landing.y(), landing.z(), WaveImpactMath.volume(head, SableSeasConfig.floodRate.get())));
+                    } else if (overflow != null && !solid.isSolid(overflow.x(), overflow.y(), overflow.z())) {
+                        // Water still spills over an open lip when the projected splash misses the deck.
+                        double fall = Math.max(0, rim.y() - overflow.y());
+                        long delay = Math.max(1, (long) Math.ceil(20 * Math.sqrt(2 * fall / WaveImpactMath.GRAVITY)));
+                        float amount = WaveImpactMath.volume(Math.min(head, WaveImpactMath.RIM_OVERFLOW), SableSeasConfig.floodRate.get());
+                        ship.pours.add(new Pour(gameTime + delay, overflow.x(), overflow.y(), overflow.z(), amount));
                     }
                 }
                 System.arraycopy(pose, 0, ship.previousRimPose, 0, pose.length);

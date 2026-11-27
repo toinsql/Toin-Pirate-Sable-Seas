@@ -3,6 +3,7 @@ package com.toin.piratesableseas.client;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.*;
 import com.toin.piratesableseas.compat.aeronautics.SableSubLevelHandler;
+import com.toin.piratesableseas.flood.ClientFloodCache;
 import com.toin.piratesableseas.flood.WaveImpactMath;
 import com.toin.piratesableseas.hull.*;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
@@ -45,10 +46,8 @@ public final class WaveImpactRenderer {
     private static boolean prepared;
     private static final class State {
         HullCrestMask mask; RimSprayBands bands; long tick = Long.MIN_VALUE, seen;
-        Runoff runoff;
         final List<Drop> drops = new ArrayList<>();
     }
-    private record Runoff(HullCrestMask.Rim lip, double head, long tick, double duration) {}
     private static final class Drop {
         double x, y, z, px, py, pz, vx, vy, vz;
         int age, life = 60, style; boolean grounded; float size, angle;
@@ -141,6 +140,14 @@ public final class WaveImpactRenderer {
     }
     public static void render(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES) return;
+        render(event, false);
+    }
+
+    static void renderSubmerged(RenderLevelStageEvent event) {
+        render(event, true);
+    }
+
+    private static void render(RenderLevelStageEvent event, boolean submerged) {
         Minecraft mc = Minecraft.getInstance();
         ClientLevel level = mc.level;
         if (lastLevel != level) { STATES.clear(); lastLevel = level; }
@@ -154,6 +161,7 @@ public final class WaveImpactRenderer {
         boolean drawn = false;
         for (Object object : SableSubLevelHandler.getClientSubLevels(level)) {
             if (!(object instanceof ClientSubLevel ship) || ship.getPlot() == null || ship.getRenderData() == null) continue;
+            if (OceanRenderer.isSubmergedHull(level, ship) != submerged) continue;
             double[] pose = new double[10], world = new double[3];
             var displayed = ship.renderPose();
             Vec3 origin = displayed.transformPosition(Vec3.ZERO);
@@ -170,7 +178,7 @@ public final class WaveImpactRenderer {
             for (PlotChunkHolder h : ship.getPlot().getLoadedChunks()) if (h != null && h.getChunk() != null && h.getPos() != null)
                 chunks.put(ChunkPos.asLong(h.getPos().x, h.getPos().z), h.getChunk());
             State state = STATES.computeIfAbsent(ship, ignored -> new State());
-            if (state.tick != Long.MIN_VALUE && tick - state.tick > 3) { state.drops.clear(); state.runoff = null; }
+            if (submerged || (state.tick != Long.MIN_VALUE && tick - state.tick > 3)) state.drops.clear();
             state.seen = tick;
             var mask = map.crestMask();
             if (state.mask != mask) {
@@ -188,22 +196,9 @@ public final class WaveImpactRenderer {
                 for (var face : state.bands.faces) {
                     var contact = contacts.get(face.rim);
                     face.head = contact == null ? 0 : contact.head();
-                    face.closing = contact == null ? 0 : contact.speed();
+                    face.closing = contact == null || submerged ? 0 : contact.speed();
                 }
                 state.bands.update(tick);
-                if (state.runoff != null && (tick - state.runoff.tick()) / 20.0 >= state.runoff.duration() + 0.2) state.runoff = null;
-                var strike = state.bands.newPulse();
-                if (strike != null && strike.lipDistance > 0) {
-                    var rim = strike.rim;
-                    var lip = new HullCrestMask.Rim(rim.inwardX(strike.lipDistance), rim.y(),
-                            rim.inwardZ(strike.lipDistance), rim.dx(), rim.dz());
-                    var block = new BlockPos.MutableBlockPos();
-                    var landing = WaveImpactMath.landing(map, (x, y, z) -> {
-                        var chunk = chunks.get(ChunkPos.asLong(x >> 4, z >> 4));
-                        return chunk == null || chunk.getBlockState(block.set(x, y, z)).blocksMotion();
-                    }, lip, strike.head);
-                    if (landing != null && landing.interior()) state.runoff = new Runoff(lip, strike.head, tick, landing.time());
-                }
                 for (var face : state.bands.faces) {
                     if (!face.emit || !dropTextures) continue;
                     var rim = face.rim;
@@ -224,7 +219,7 @@ public final class WaveImpactRenderer {
                     }
                 }
             }
-            if (contacts.isEmpty() && state.drops.isEmpty() && state.runoff == null
+            if (contacts.isEmpty() && state.drops.isEmpty()
                     && state.bands.faces.stream().noneMatch(f -> f.wetness + f.previousWetness > 0.001)) continue;
             transform(pose, map.minX() + 0.5, map.maxY() + 1, map.minZ() + 0.5, world);
             BlockPos lightPos = BlockPos.containing(world[0], world[1], world[2]);
@@ -246,21 +241,35 @@ public final class WaveImpactRenderer {
                 var mist = BUFFERS.getBuffer(TYPES[1]); var wet = BUFFERS.getBuffer(TYPES[0]);
                 var sheet = BUFFERS.getBuffer(TYPES[3]); var foam = BUFFERS.getBuffer(TYPES[4]);
                 var overflow = BUFFERS.getBuffer(TYPES[5]);
+                var runoff = dropTextures ? BUFFERS.getBuffer(TYPES[6]) : null;
                 var water = mc.getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(WATER);
                 double time = (tick + partial) / 20.0;
+                String shipId = ship.getUniqueId().toString();
+                BlockPos.MutableBlockPos block = new BlockPos.MutableBlockPos();
+                HullInteriorMap.SolidQuery solid = (x, y, z) -> {
+                    var chunk = chunks.get(ChunkPos.asLong(x >> 4, z >> 4));
+                    return chunk == null || chunk.getBlockState(block.set(x, y, z)).blocksMotion();
+                };
+                var flood = ClientFloodCache.get(shipId);
+                var floodLevels = flood == null ? null : ClientFloodCache.renderLevels(shipId, tick + partial);
                 for (var face : state.bands.faces) {
                     var contact = contacts.get(face.rim);
                     if (contact != null && contact.overflow() != null) {
-                        renderOverflow(overflow, frame, n, map, face.rim, contact, water, colour, light, time);
-                        renderOuterSeam(overflow, frame, n, map, face.rim, water, colour, light, level, pose, world);
+                        var rim = face.rim;
+                        var opening = contact.overflow();
+                        double receiver = WaveImpactMath.receivingSurface(map, solid,
+                                (x, y, z) -> floodDepth(flood, floodLevels, x, y, z), opening);
+                        if (runoff != null) renderRunoff(runoff, frame, n, map, rim, contact, receiver, time, r, g, b, light);
+                        if (!submerged && contact.speed() == 0) {
+                            renderOverflow(overflow, frame, n, map, rim, contact, water, colour, light, time);
+                            renderOuterSeam(overflow, frame, n, map, rim, water, colour, light, level, pose, world);
+                        }
                     }
-                    if (face.wetness + face.previousWetness <= 0.001) continue;
+                    if (submerged || face.wetness + face.previousWetness <= 0.001) continue;
                     double age = state.bands.age(tick, partial);
                     renderBand(sheet, frame, n, map, face, partial, age, false, r, g, b, light);
                     renderBand(foam, frame, n, map, face, partial, age, true, r, g, b, light);
                 }
-                if (dropTextures && state.runoff != null) renderRunoff(BUFFERS.getBuffer(TYPES[6]), frame, n, map,
-                        state.runoff, (tick + partial - state.runoff.tick()) / 20, r, g, b, light);
                 if (dropTextures) for (Drop d : state.drops) {
                     double x = d.px + (d.x - d.px) * partial, y = d.py + (d.y - d.py) * partial, z = d.pz + (d.z - d.pz) * partial;
                     float alpha = Math.min(1, (d.life - d.age - partial) / 15f);
@@ -273,6 +282,13 @@ public final class WaveImpactRenderer {
             } finally { stack.popPose(); }
         }
         if (drawn) for (var type : TYPES) BUFFERS.endBatch(type);
+    }
+
+    private static double floodDepth(ClientFloodCache.ClientFlood flood, float[] levels, int x, int y, int z) {
+        if (levels == null) return 0;
+        int a = x - flood.minX(), b = y - flood.minY(), c = z - flood.minZ();
+        if (a < 0 || b < 0 || c < 0 || a >= flood.sizeX() || b >= flood.sizeY() || c >= flood.sizeZ()) return 0;
+        return FloodSurfaceMath.depth(levels[(b * flood.sizeZ() + c) * flood.sizeX() + a]);
     }
 
     private static void renderOverflow(VertexConsumer out, PoseStack.Pose frame, Vector3f normal, HullInteriorMap map,
@@ -331,27 +347,29 @@ public final class WaveImpactRenderer {
         }
     }
 
-    /** The trailing part of the original moving sheet, launched once per direct wave impact. */
+    /** Moving texture on the falling sheet as long as the top opening is feeding it. */
     private static void renderRunoff(VertexConsumer out, PoseStack.Pose frame, Vector3f n, HullInteriorMap map,
-            Runoff runoff, double age, float r, float g, float b, int light) {
-        double start = Math.max(0, age - 0.32), end = Math.min(age, runoff.duration());
-        float opacity = WaveImpactMath.fade(age, runoff.duration()) * (float) Math.min(1, runoff.head() / 0.3);
-        if (start >= end || opacity <= 0) return;
-        var lip = runoff.lip();
-        double speed = WaveImpactMath.speed(runoff.head()), lift = WaveImpactMath.lift(runoff.head());
-        for (int row = 0; row < 8; row++) for (int col = 0; col < 6; col++) for (int k = 0; k < 4; k++) {
-            double along = (row + (k >= 2 ? 1 : 0)) / 8.0;
-            double across = (col + (k == 1 || k == 2 ? 1 : 0)) / 3.0 - 1;
-            double t = lerp(start, end, along);
-            double side = across * Math.min(0.52, 0.30 + 0.25 * t);
-            double inward = 0.06 + speed * t;
-            double height = WaveImpactMath.height(lip.y() + 0.03, lift, t);
-            float u = (float) (0.45 + side / WaveSprayMath.METRES_PER_TILE);
-            float v = (float) (WaveSprayMath.pathLength(speed, lift, WaveImpactMath.GRAVITY, t)
-                    / WaveSprayMath.METRES_PER_TILE - age * 0.2);
-            add(out, frame, n, map, lip.inwardX(inward) + lip.dz() * side, height,
-                    lip.inwardZ(inward) - lip.dx() * side, u, v,
-                    r, g, b, opacity * (float) WaveSprayMath.ribbonFeather(across, along), light);
+            HullCrestMask.Rim rim, HullWaveContact.Contact contact, double receiver, double time,
+            float r, float g, float b, int light) {
+        double head = WaveImpactMath.inflowHead(contact.head(), rim.y(), receiver);
+        if (head <= 0.01 || receiver >= rim.y() - 0.01) return;
+        double lip = contact.overflow().lipDistance();
+        double width = 0.20 + 0.23 * Math.min(1, head / 0.25);
+        double phase = (time * (0.9 + Math.min(1, head))) % 1;
+        for (int row = 0; row < 6; row++) for (int col = 0; col < 4; col++) for (int k = 0; k < 4; k++) {
+            double t = (row + (k >= 2 ? 1 : 0)) / 6.0;
+            double across = (col + (k == 1 || k == 2 ? 1 : 0)) * 0.5 - 1;
+            double side = across * width * (1 - 0.24 * t);
+            double incoming = contact.headAt(0.5 + side);
+            double start = rim.y() + WaveImpactMath.overflowHeight(incoming, 0.10);
+            double height = FloodSurfaceMath.fallingHeight(start, receiver + 0.01, t);
+            double inward = lip + 0.10 + 0.10 * (1 - (1 - t) * (1 - t));
+            float u = (float) (0.48 + side / WaveSprayMath.METRES_PER_TILE);
+            float v = (float) ((start - height) / WaveSprayMath.METRES_PER_TILE - phase);
+            float alpha = (float) (0.83 * Math.min(1, incoming / 0.12)
+                    * WaveSprayMath.ribbonFeather(across, 0.15 + 0.85 * t));
+            add(out, frame, n, map, rim.inwardX(inward) + rim.dz() * side, height,
+                    rim.inwardZ(inward) - rim.dx() * side, u, v, r, g, b, alpha, light);
         }
     }
 

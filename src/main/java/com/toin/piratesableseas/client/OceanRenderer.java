@@ -131,6 +131,10 @@ public class OceanRenderer {
         return displayedSurfaceLevel == level ? DISPLAYED_SURFACE.contact.contacts(ship) : java.util.Map.of();
     }
 
+    static boolean isSubmergedHull(ClientLevel level, Object ship) {
+        return displayedSurfaceLevel == level && DISPLAYED_SURFACE.contact.submerged().contains(ship);
+    }
+
     public static HullInteriorQuery.RenderHulls wakeRenderHulls(Level level, float partialTick) {
         return level != null && displayedSurfaceLevel == level ? renderHulls : HullInteriorQuery.renderHulls(level, partialTick);
     }
@@ -1040,8 +1044,10 @@ public class OceanRenderer {
         if (r2 > radius1) DISPLAYED_SURFACE.set(2, vertY2, isWaterCol2, minX2, minZ2, step2, steps2, count2);
         DISPLAYED_SURFACE.contact.prepare(DISPLAYED_SURFACE, renderHulls, camX, camY, camZ,
                 Math.max(r2, radius0) * Math.sqrt(2) + 20, baseWaterLevel, level, gameTime, partialTick);
-        renderHulls = renderHulls.withOverflowCovers(DISPLAYED_SURFACE.contact.overflowCovers());
+        renderHulls = renderHulls.forOcean(DISPLAYED_SURFACE.contact.overflowCovers(), DISPLAYED_SURFACE.contact.submerged());
         displayedSurfaceLevel = level;
+        // Draw the falling sheets before ocean depth when the crest covers the ship.
+        if (!DISPLAYED_SURFACE.contact.submerged().isEmpty()) WaveImpactRenderer.renderSubmerged(event);
         // Choose the mesh face from the displayed contact height when the camera crosses the rim.
         boolean isCameraUnderwater;
         if (DISPLAYED_SURFACE.contact.at(camX, camZ) < 0) {
