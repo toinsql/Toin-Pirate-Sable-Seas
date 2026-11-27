@@ -32,12 +32,9 @@ public final class WaveSprayMath {
         double remaining = 1 - progress;
         return WaveImpactMath.RIM_OVERFLOW * (1 - remaining * remaining * remaining);
     }
-    static double overflowElevation(double head, double progress) {
-        double drop = Math.min(0.035, head * 0.25) * progress * progress * progress;
-        return WaveImpactMath.overflowHeight(head, overflowAcross(progress)) - drop;
-    }
-    static double railJoinHeight(int edge) {
-        return 1 - Math.max(0, edge - 1) * Math.max(0, edge - 1) * 0.25;
+    /** Leave room for the perpendicular stream at an inside corner. */
+    static double runoffHalfWidth(double width, double progress) {
+        return Math.min(width * (1 - 0.24 * progress), 0.5 - overflowAcross(progress));
     }
 
     static double runoffPhase(double time) {

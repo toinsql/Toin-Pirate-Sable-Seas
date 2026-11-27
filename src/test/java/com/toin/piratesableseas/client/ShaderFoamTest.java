@@ -148,7 +148,13 @@ class ShaderFoamTest {
                         .setUv(corner[0] / 16f, corner[1] / 16f).setLight(0xf000f0);
                 if (water) consumer.setNormal(0, 1, 0);
             }
-            assertEquals(16 * 16 * 4, target.vertices.size());
+            int quads = 0;
+            for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) {
+                int steps = mask.cellSubdivisions(x, z);
+                quads += steps * steps;
+            }
+            assertTrue(quads > 16 * 16 && quads < 16 * 16 * 16);
+            assertEquals(quads * 4, target.vertices.size());
             for (var v : target.vertices) {
                 assertEquals(surface.heightAt(v.x, v.z) - 5 + offset, v.y, 1e-5);
                 assertEquals(v.x / 16, v.u, 1e-5);

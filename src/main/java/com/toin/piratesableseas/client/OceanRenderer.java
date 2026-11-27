@@ -1044,7 +1044,7 @@ public class OceanRenderer {
         if (r2 > radius1) DISPLAYED_SURFACE.set(2, vertY2, isWaterCol2, minX2, minZ2, step2, steps2, count2);
         DISPLAYED_SURFACE.contact.prepare(DISPLAYED_SURFACE, renderHulls, camX, camY, camZ,
                 Math.max(r2, radius0) * Math.sqrt(2) + 20, baseWaterLevel, level, gameTime, partialTick);
-        renderHulls = renderHulls.forOcean(DISPLAYED_SURFACE.contact.overflowCovers(), DISPLAYED_SURFACE.contact.submerged());
+        renderHulls = renderHulls.forOcean(DISPLAYED_SURFACE.contact.submerged());
         displayedSurfaceLevel = level;
         // Draw the falling sheets before ocean depth when the crest covers the ship.
         if (!DISPLAYED_SURFACE.contact.submerged().isEmpty()) WaveImpactRenderer.renderSubmerged(event);

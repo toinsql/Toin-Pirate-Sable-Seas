@@ -5,7 +5,6 @@ import com.toin.piratesableseas.hull.HullInteriorQuery;
 import com.toin.piratesableseas.hull.HullTransformMath;
 import com.toin.piratesableseas.flood.WaveImpactMath;
 import java.lang.reflect.Array;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -18,18 +17,25 @@ class HullViewMaskTest {
         var pose = identity();
         var hull = hulls(pose);
         ocean.contact.prepare(ocean, hull, 0, 10, 0, 32, 1);
-        assertEquals(3.8, ocean.heightAt(-0.04, 3.5), 1e-5);
+        double contactY = 4 - HullWaveContact.SOLID_INSET;
+        assertEquals(contactY, ocean.heightAt(-0.04, 3.5), 1e-5);
         assertTrue(ocean.contact.submerged().isEmpty(), "A crest on one side cannot release the hull cut");
         assertEquals(0, ocean.heightAt(12, 3.5));
         var rim = new com.toin.piratesableseas.hull.HullCrestMask.Rim(0, 4, 3.5, -1, 0);
         assertEquals(2.02, ocean.rimHeadAt(pose, rim, new double[3]), 1e-6);
         // The actual renderer must produce that contact height even between distant LOD vertices.
         var parent = new HullSurfaceMask();
-        parent.sampleOcean(ocean.contact, hull, 0, 4, 0, 4, 6, 6, 4, 4);
+        parent.sampleOcean(ocean.contact, hull, -1, 3, 0, 4, 6.5f, 6.5f, 4.5f, 4.5f);
         assertEquals(4, parent.subdivisions());
         var cell = new HullSurfaceMask();
-        parent.sampleCell(0, 3, cell);
-        assertEquals(3.8, cell.height(0, 0.5f), 1e-5);
+        int steps = HullWaveContact.STEPS;
+        assertEquals(steps, parent.cellSubdivisions(0, 3));
+        assertEquals(steps, parent.cellSubdivisions(1, 3));
+        parent.sampleCell(0, 3, steps - 1, 0, steps, cell);
+        assertEquals(contactY, cell.height(1, 0.5f), 1e-5);
+        assertTrue(cell.isFull(), "The original wave reaches the outside face of the wall");
+        parent.sampleCell(1, 3, 0, 0, steps, cell);
+        assertEquals(contactY, cell.height(0, 0.5f), 1e-5);
         assertTrue(cell.isEmpty(), "The displaced solid wall still clips the ocean");
     }
 
@@ -41,7 +47,7 @@ class HullViewMaskTest {
         assertFalse(ocean.contact.submerged().isEmpty(), "Use the actual crest even when the still sea is low");
         assertEquals(8, ocean.heightAt(0.5, 3));
         var mask = new HullSurfaceMask();
-        var submerged = hull.forOcean(ocean.contact.overflowCovers(), ocean.contact.submerged());
+        var submerged = hull.forOcean(ocean.contact.submerged());
         mask.sampleOcean(ocean.contact, submerged, 0, 7, 2, 3, 8, 8, 8, 8);
         assertTrue(mask.isFull());
         mask.includeRaisedSurface(0.2);
@@ -58,7 +64,7 @@ class HullViewMaskTest {
         ocean.set(0, new float[]{8, 8, 8, 8}, wet, 0, 0, 4, 1, 2);
         ocean.contact.stamp(ocean, new double[]{2, 3, 2}, new double[]{7, 4, 2}, new double[]{2, 3, 3}, 1);
         for (double x = 2; x <= 7; x += 0.125)
-            assertEquals(2.8 + (x - 2) * 0.2, ocean.heightAt(x, 2.4), 1e-5);
+            assertEquals(3 - HullWaveContact.SOLID_INSET + (x - 2) * 0.2, ocean.heightAt(x, 2.4), 1e-5);
         double previous = ocean.heightAt(4, 3);
         for (double z = 3.125; z <= 7; z += 0.125) {
             double current = ocean.heightAt(4, z);
@@ -90,32 +96,20 @@ class HullViewMaskTest {
         assertTrue(mask.isFull());
     }
 
-    @Test void lateralOverflowReplacesTheFullWidthOceanMeshOverTheRim() throws Exception {
-        var hull = hulls(identity());
-        var rim = new com.toin.piratesableseas.hull.HullCrestMask.Rim(0, 4, 3.5, -1, 0);
-        var cover = HullWaveContact.overflowCover(rim, 1, 2048);
-        var glancing = hull.withOverflowCovers(Collections.singletonMap(null, List.of(cover)));
-        var mask = new HullSurfaceMask();
-        // The normal hull cut alone keeps the whole block of ocean above the wall.
-        mask.sample(hull, 0.21, 0.99, 3.01, 3.99, 4.2f, 4.2f, 4.2f, 4.2f);
-        assertTrue(mask.isFull());
-        mask.sample(glancing, 0.21, 0.99, 3.01, 3.99, 4.2f, 4.2f, 4.2f, 4.2f);
-        assertTrue(mask.isEmpty());
-        mask.sample(glancing, 0.005, 0.055, 3.01, 3.99, 4.2f, 4.2f, 4.2f, 4.2f);
-        assertTrue(mask.isFull(), "Preserve the real ocean up to its join with the rail");
-        mask.sample(glancing, -0.4, 1.4, 3.01, 3.99, 4.2f, 4.2f, 4.2f, 4.2f);
-        mask.includeRaisedSurface(0.03);
-        assertFalse(mask.isEmpty());
-        assertFalse(mask.isFull());
-        for (int p = 0; p < mask.clip().polygonCount(); p++)
-            for (int i = 0; i < mask.clip().vertexCount(p); i++)
-                assertTrue(-0.4 + 1.8 * mask.clip().u(p, i) <= HullWaveContact.OUTER_LEDGE + 1e-6,
-                        "Exterior water and foam stay connected to the rail transition");
+    @Test void contactMeshUsesTheActualFootprintOfAPartialRailBlock() {
+        int index = (3 * 7 + 3) * 7;
+        var pane = new HullInteriorMap.Box(0.375, 3, 3, 0.625, 4, 4);
+        var map = HullInteriorMap.computeStructural((x, y, z) -> x >= 0 && x <= 6 && z >= 0 && z <= 6
+                        && (y == 0 || (y >= 1 && y <= 3 && (x == 0 || x == 6 || z == 0 || z == 6))),
+                0, 0, 0, 6, 5, 6, 0, Map.of(index, List.of(pane)), null);
+        var supports = map.crestMask().contactSurfaces().stream()
+                .filter(s -> s.minX() < 1 && s.y() == 4 && s.minZ() < 3.5 && s.maxZ() > 3.5).toList();
+        assertEquals(List.of(new com.toin.piratesableseas.hull.HullCrestMask.ContactSurface(0.375, 0.625, 4, 3, 4)), supports);
     }
 
     @Test void overflowStartsAtTheInnerLipOfTheWallAndUsesTheIncomingCrest() {
         var rim = new com.toin.piratesableseas.hull.HullCrestMask.Rim(8, 4, 4.5, 1, 0);
-        var contact = new HullWaveContact.Contact(0, 0.5, 0.2, 0, new WaveImpactMath.Overflow(5, 3, 4, 2), true);
+        var contact = new HullWaveContact.Contact(0, 0.5, 0.2, 0, new WaveImpactMath.Overflow(5, 3, 4, 2));
         double lip = contact.overflow().lipDistance();
         assertEquals(6, rim.inwardX(lip));
         assertEquals(5.8, rim.inwardX(lip + WaveImpactMath.RIM_OVERFLOW), 1e-9);
@@ -125,8 +119,11 @@ class HullViewMaskTest {
         assertEquals(0, WaveSprayMath.overflowAcross(0));
         assertEquals(0.175, WaveSprayMath.overflowAcross(0.5), 1e-9);
         assertEquals(0.2, WaveSprayMath.overflowAcross(1), 1e-9);
-        assertEquals(0.2, WaveSprayMath.overflowElevation(3, 0), 1e-9);
-        assertEquals(-0.035, WaveSprayMath.overflowElevation(3, 1), 1e-9);
+        for (int i = 0; i <= 32; i++) {
+            double t = i / 32.0;
+            assertTrue(WaveSprayMath.runoffHalfWidth(0.43, t) + WaveSprayMath.overflowAcross(t) <= 0.5 + 1e-9,
+                    "Perpendicular runoff sheets must fit without crossing the adjacent corner");
+        }
     }
 
     @Test void coarseOceanQuadSubdividesWhenContactOnlyTouchesItsFarChunk() {
@@ -142,10 +139,7 @@ class HullViewMaskTest {
         assertTrue(ocean.contact.affects(14, 0, 16));
     }
 
-    @Test void railJoinStartsAtOceanHeightAndDescendsToSolidAndRunoffPhaseWraps() {
-        assertEquals(1, WaveSprayMath.railJoinHeight(1));
-        assertEquals(0.75, WaveSprayMath.railJoinHeight(2));
-        assertEquals(0, WaveSprayMath.railJoinHeight(3));
+    @Test void runoffPhaseWraps() {
         assertEquals(0.25, WaveSprayMath.runoffPhase(100_000 / 1.35 + 0.25 / 1.35), 1e-9);
         assertEquals(0.01, WaveSprayMath.runoffPhase(100_001.01 / 1.35), 1e-9);
     }

@@ -11,7 +11,7 @@ final class HullClippedQuadConsumer implements VertexConsumer {
     private VertexConsumer target;
     private HullSurfaceMask mask;
     private final HullSurfaceMask contactCell = new HullSurfaceMask();
-    private int cellX, cellZ;
+    private int cellX, cellZ, fineX, fineZ, fineSteps;
     private double layerOffset;
     private Matrix4f matrix;
     private int next;
@@ -93,9 +93,12 @@ final class HullClippedQuadConsumer implements VertexConsumer {
             emitPieces(mask.clip());
         } else {
             for (cellX = 0; cellX < size; cellX++) for (cellZ = 0; cellZ < size; cellZ++) {
-                mask.sampleCell(cellX, cellZ, contactCell);
-                if (!water) contactCell.includeRaisedSurface(layerOffset);
-                emitPieces(contactCell.clip());
+                fineSteps = mask.cellSubdivisions(cellX, cellZ);
+                for (fineX = 0; fineX < fineSteps; fineX++) for (fineZ = 0; fineZ < fineSteps; fineZ++) {
+                    mask.sampleCell(cellX, cellZ, fineX, fineZ, fineSteps, contactCell);
+                    if (!water) contactCell.includeRaisedSurface(layerOffset);
+                    emitPieces(contactCell.clip());
+                }
             }
         }
         next = 0;
@@ -128,8 +131,8 @@ final class HullClippedQuadConsumer implements VertexConsumer {
         float y;
         if (mask.subdivisions() > 0) {
             y = (float) (contactCell.height(u, v) + layerOffset - camY);
-            u = (cellX + u) / mask.subdivisions();
-            v = (cellZ + v) / mask.subdivisions();
+            u = (cellX + (fineX + u) / fineSteps) / mask.subdivisions();
+            v = (cellZ + (fineZ + v) / fineSteps) / mask.subdivisions();
         } else {
             y = sample(1, u, v);
         }

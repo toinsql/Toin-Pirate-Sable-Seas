@@ -15,7 +15,9 @@ public final class HullCrestMask {
     private final List<HullInteriorMap.Box> boxes;
     private final List<Rim> rims;
     public record TopStrip(int x0, int x1, double y, int z) {}
+    public record ContactSurface(double minX, double maxX, double y, double minZ, double maxZ) {}
     private final List<TopStrip> contactStrips;
+    private final List<ContactSurface> contactSurfaces;
 
     public HullCrestMask(HullInteriorMap map) {
         minX = map.minX(); minZ = map.minZ();
@@ -68,6 +70,25 @@ public final class HullCrestMask {
             }
         }
         contactStrips = List.copyOf(strips);
+
+        // Keep the actual top footprint of glass panes, stairs and other partial
+        // hull blocks. A broad column outline is only useful for the submersion check.
+        List<ContactSurface> surfaces = new ArrayList<>();
+        for (var box : map.renderBoxes()) {
+            for (int z = Math.max(minZ, (int) Math.floor(box.minZ())); z < Math.min(minZ + sz, box.maxZ()); z++) {
+                int endX = Math.min(minX + sx, (int) Math.ceil(box.maxX()));
+                for (int x = Math.max(minX, (int) Math.floor(box.minX())); x < endX;) {
+                    int start = x++;
+                    int index = (z - minZ) * sx + start - minX;
+                    if (Double.isFinite(openTop[index]) || top[index] != box.maxY()) continue;
+                    while (x < endX && !Double.isFinite(openTop[(z - minZ) * sx + x - minX])
+                            && topAt(x, z) == box.maxY()) x++;
+                    surfaces.add(new ContactSurface(Math.max(start, box.minX()), Math.min(x, box.maxX()),
+                            box.maxY(), Math.max(z, box.minZ()), Math.min(z + 1, box.maxZ())));
+                }
+            }
+        }
+        contactSurfaces = List.copyOf(surfaces);
     }
     public double topAt(int x, int z) {
         int a = x - minX, b = z - minZ;
@@ -80,4 +101,5 @@ public final class HullCrestMask {
     public List<HullInteriorMap.Box> boxes() { return boxes; }
     public List<Rim> rims() { return rims; }
     public List<TopStrip> contactStrips() { return contactStrips; }
+    public List<ContactSurface> contactSurfaces() { return contactSurfaces; }
 }

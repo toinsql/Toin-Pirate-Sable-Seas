@@ -31,15 +31,21 @@ public final class HullSurfaceMask {
 
     int subdivisions() { return size; }
 
-    void sampleCell(int i, int j, HullSurfaceMask cell) {
-        int x = (int) corners[0][0] + i, z = (int) corners[0][2] + j;
-        cell.sample(hulls, x, x + 1, z, z + 1, cellHeight(i, j), cellHeight(i, j + 1),
-                cellHeight(i + 1, j + 1), cellHeight(i + 1, j));
+    int cellSubdivisions(int i, int j) {
+        return contact.affects((int) corners[0][0] + i, (int) corners[0][2] + j, 1) ? HullWaveContact.STEPS : 1;
     }
 
-    private float cellHeight(int i, int j) {
-        return height(i / (float) size, j / (float) size)
-                + contact.at((int) corners[0][0] + i, (int) corners[0][2] + j);
+    void sampleCell(int i, int j, int fineX, int fineZ, int steps, HullSurfaceMask cell) {
+        double u = i + fineX / (double) steps, v = j + fineZ / (double) steps;
+        double step = 1.0 / steps;
+        double x = corners[0][0] + u, z = corners[0][2] + v;
+        cell.sample(hulls, x, x + step, z, z + step, cellHeight(u, v), cellHeight(u, v + step),
+                cellHeight(u + step, v + step), cellHeight(u + step, v));
+    }
+
+    private float cellHeight(double i, double j) {
+        return height((float) (i / size), (float) (j / size))
+                + contact.at(corners[0][0] + i, corners[0][2] + j);
     }
 
     float height(float u, float v) {

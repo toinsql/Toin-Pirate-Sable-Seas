@@ -12,7 +12,9 @@
 
 The detailed entries below preserve history; this consolidated handoff takes precedence where their status differs.
 ## Current state
-M8 wave and runoff seams. The exterior crest keeps a thin continuation into the rail transition, reverse slopes remain visible, and coarse ocean quads subdivide across every chunk they cover. Runoff joins the local rendered pool or block shape, with texture speed independent of pressure. In-game captures without shaders confirmed surface coverage over the submerged hull and showed a thin dark line along the far outer rail at an oblique angle.
+M8 block-conforming wave contact. A local quarter-block mesh bends the actual crest into the finite shapes of the exposed hull and shares those vertices with foam. The separate patches over the rails and corners were removed. Runoff narrows at the corners as it curves into the first 0.2 blocks of the compartment.
+
+Verification used a copy of the test world without a shader pack. Two views of the exposed hull showed continuous contact along the rail without the previous dark slit or overlapping corner patches. The submerged views showed the ocean above the hull with runoff still visible. All 389 Java tests passed.
 
 M8 top overflow while submerged. The rendered ocean now retains waves, foam, and wakes over a hull covered by the current crest. A continuous sheet follows any open top lip with inward head and reaches the interior pool or floor. The server falls back to spill through that lip if a projected impact misses the deck.
 
