@@ -1,5 +1,7 @@
 # Sable Seas - Progress
 
+Para o estado mais recente por chat, decisões e pendências entre branches, consulte [Progresso dos chats do Sable Seas](PROGRESSO_DOS_CHATS.md).
+
 ## Consolidated handoff — 2026-11-16
 - Published branch: `codex/m8-flooding` on `origin` (GitHub); includes M8 corrections `db287c5` and M7 repair `1de9002`. Earlier notes saying M8 is unpushed are historical and superseded here.
 - M8 flooding .1–.9 is implemented. The current work now moves to user-directed visual improvements; do not infer or implement the next feature before it is specified.
