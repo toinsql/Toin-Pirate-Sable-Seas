@@ -37,6 +37,8 @@ Este índice reúne os chats ativos e arquivados do Codex local. Os títulos abr
 
 ## Integração e verificações em aberto
 
+- **Publicação do M8.** A correção da oclusão em cascos flutuantes e inclinados está no commit `4fb05f8` da branch `codex/m8-flooding`. [Commit no GitHub](https://github.com/toinsql/Toin-Pirate-Sable-Seas/commit/4fb05f8)
+
 - **Branches em 28/11/2026.** O checkout de trabalho é `codex/m8-flooding`, com gameplay até `fdabf55`. No GitHub, a ponta dessa branch era `11596e3`, a de M7 era `a140ee3` e a da `main` era `791d100`. As correções de impacto posteriores a `11596e3` estavam locais nesta conferência.
 - **Cabrestante.** A branch remota `codex/opt1-performance` tem `eeb8acc`, com poses, câmera e posição do operador. M7/M8 também alteraram âncora, cliente e rede. Falta conciliar as duas versões e comparar o comportamento no jogo.
 - **Alagamento em multiplayer.** Falta validar o ciclo completo com dois clientes, incluindo entrada tardia, retirada de água e recarga do mundo. O pacote completo tem limite de 65.536 células. Cascos maiores, cascos já muito danificados ao carregar e assentamento pelo eixo vertical local em grande inclinação continuam sendo limites conhecidos.
