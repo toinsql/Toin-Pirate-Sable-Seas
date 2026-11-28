@@ -40,6 +40,7 @@ public final class OceanFoamRenderType extends RenderType {
     private static double shaderContrast = Double.NaN;
     private static boolean shaderTextureFailed;
     private static MultiBufferSource.BufferSource shaderBuffers;
+    private static MultiBufferSource.BufferSource oceanBuffers;
     private static ByteBufferBuilder shaderFoamBuffer, shaderWhitecapsBuffer, shaderWaterBuffer, shaderSharedBuffer;
     private static ByteBufferBuilder exactFoamBuffer, exactWhitecapsBuffer;
     private static final RenderType SHADER_FOAM = shaderMaterial("sableseas_shader_foam");
@@ -66,6 +67,18 @@ public final class OceanFoamRenderType extends RenderType {
 
     public static RenderType shaderFoam() { return SdvFoam.active() ? EXACT_FOAM : SHADER_FOAM; }
     public static RenderType shaderWhitecaps() { return SdvFoam.active() ? EXACT_WHITECAPS : SHADER_WHITECAPS; }
+
+    /** The three unshaded passes are emitted together and flushed in depth/overlay order. */
+    static MultiBufferSource.BufferSource oceanBuffers() {
+        if (oceanBuffers == null) {
+            var fixed = new LinkedHashMap<RenderType, ByteBufferBuilder>();
+            fixed.put(OceanWaterRenderType.get(), new ByteBufferBuilder(262144));
+            fixed.put(FOAM, new ByteBufferBuilder(262144));
+            fixed.put(WHITECAPS, new ByteBufferBuilder(262144));
+            oceanBuffers = MultiBufferSource.immediateWithBuffers(fixed, new ByteBufferBuilder(256));
+        }
+        return oceanBuffers;
+    }
 
     /** Separate fixed buffers keep interleaved overlay vertices alive until the water is flushed. */
     public static MultiBufferSource.BufferSource shaderBuffers() {

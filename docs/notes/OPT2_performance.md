@@ -173,3 +173,44 @@ $jfr = 'build/opt2/runs/after-coast-3/live.jfr'
 `-Gpu` usa pares assíncronos de timestamps OpenGL no início e fim de `GameRenderer.render`, sem forçar espera pelo resultado. Os CSVs de GPU e CPU da thread têm esse escopo e excluem o swap e o restante do loop. A GPU pode ficar ociosa entre os comandos no intervalo medido. O cliente salva a captura do framebuffer ao fim, depois da janela.
 
 Referências de QA [M18](M18_manual_qa.md), [âncora](M6_manual_qa.md), [oclusão e vidro](M7_manual_qa.md), [alagamento](M8_manual_qa.md), [impactos](M8_wave_impacts.md) e [perfurações e balde](M8_breaches_and_buckets.md).
+
+## Continuação rumo aos pisos de FPS — 28/11/2026
+
+Nova linha de base em `bddeb04`, com o mesmo JAR local ausente. O commit documental `9f70842` chegou ao checkout entre as capturas e preservou as fontes medidas. A comparação reaproveitou a enseada, HIGH, 8/8 chunks, 854 × 480, clima, câmera, 35 s de aquecimento, 3 s de transição e 35 s de contagem. Os ensaios `floor-*` estão em `build/opt2/runs/`. A carga média total do computador no JFR subiu de 37,6% numa captura costeira do OPT2 para 80,6%–82,5% nas novas linhas de base. Use os pares desta rodada para comparar o código sob a carga observada.
+
+- Alturas escalares reaproveitam a solução inversa e a elevação da amostragem de renderização. O alagamento usa o valor de precisão integral antes da atenuação, com o mesmo ramo de água vanilla. A flutuação continua amostrando a altura, a normal e a velocidade analíticas.
+- A espuma costeira lê distância, direção, mistura de parede e confiança sem calcular a contribuição de altura desativada do M18. A preparação resolve o chunk já carregado uma vez por varredura, e a luz de cada vértice reaproveita o estado do bloco que já consultou.
+- Água, espuma e whitecaps sem pack têm buffers independentes e são liberadas na ordem existente. A marcação de material Iris roda quando o pack está ativo.
+
+| Par costeiro, JFR e CPU/GPU ativos | FPS médios antes → depois | Mediana de quadro antes → depois (ms) | p95 de quadro antes → depois (ms) | p99 de quadro antes → depois (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| Sodium, shaders desligados | 29,60 → 29,23 | 30,70 → 29,78 | 52,20 → 52,45 | 81,40 → 91,66 |
+| Iris + SDV | 22,57 → 20,69 | 39,77 → 44,06 | 76,78 → 78,82 | 141,42 → 217,67 |
+
+Sem pack, as duas janelas contaram 1.036 e 1.023 quadros. A alocação da thread de renderização caiu de 42,48 para 30,37 MB/s, e a soma das pausas de GC caiu de 225,47 para 148,90 ms. A carga total média foi 80,6% e 84,2%. O custo medido dentro de `GameRenderer.render` teve mediana de 31,25 e 15,62 ms na CPU e 2,30 e 2,33 ms na GPU, com granularidade de 15,625 ms nos contadores de CPU do Windows. O p95 e o p99 de quadro mantiveram o piso aberto.
+
+Com SDV na enseada, as janelas contaram 790 e 724 quadros, a carga média total passou de 82,5% para 85,4% e a alocação da renderização caiu de 42,99 para 33,93 MB/s. A mediana/p95 da CPU de renderização permaneceu 31,25/46,88 ms. A GPU mediu 10,23/11,43 ms na linha de base e 10,69/12,13 ms após o ajuste. As capturas de fim de janela mostram a cor, a espuma e o reflexo com fases diferentes. Este par teve quadros mais lentos após as mudanças.
+
+O perfil sem Sodium/Iris completou o mesmo cenário que antes caía com `Not building!`, terminou o salvamento e registrou 666 quadros na janela de 35 s. A cena costeira com navios ao fundo ficou em 19,03 FPS, com mediana de 40,84 ms e p95 de 153,08 ms. É uma verificação da correção dos buffers. A linha de base desse modo encerrou antes de medir.
+
+O casco com SDV completou a janela com 43,0 blocos³ de enchimento inicial. Foram 246 quadros, 7,03 FPS médios, mediana de quadro de 92,50 ms, p95 de 387,98 ms e p99 de 544,46 ms. CPU/GPU na mediana de renderização mediram 62,50/14,72 ms. O resultado é uma observação desta carga, separada do par anterior, e mantém o casco como cenário prioritário.
+
+### Cadência com instrumentação reduzida
+
+`-TimingOnly` mede quadros e ticks sem abrir JFR ou consultar timestamps de GPU e CPU. Foram duas novas execuções do código final na enseada, com o mesmo aquecimento, transição e janela de 35 s.
+
+| Cenário | Quadros | FPS médios | Mediana (ms) | p95 (ms) | p99 (ms) | Quadros acima do orçamento |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Sodium, shaders desligados | 1.339 | 38,26 | 26,08 | 36,46 | 40,88 | 1.176 / 1.339 acima de 20 ms |
+| Iris + SDV | 1.090 | 31,14 | 31,28 | 43,74 | 50,58 | 369 / 1.090 acima de 33,33 ms |
+
+Os pisos ficam em aberto. O critério é p95 de até 20 ms para 50 FPS, até 16,67 ms para 60 FPS e até 33,33 ms para 30 FPS. O SDV passou de 30 FPS médios nessa captura, com aproximadamente um terço dos quadros acima do orçamento. As capturas de cadência não têm linha de base nem dados de carga total.
+
+```powershell
+./tools/performance/opt2/run.ps1 -Run timing-coast -Scene coast -TimingOnly
+./tools/performance/opt2/run.ps1 -Run timing-sdv -Scene coast -Mode sdv -TimingOnly
+```
+
+No perfil do casco com SDV, `OceanRenderer.onRenderLevelStage` apareceu em 640 de 1.373 amostras da thread de renderização. `OceanEnvironment.getWaveFactor` apareceu em 96, `HullWaveContact.prepare` em 70 e `HullInteriorManager.getOrCompute` em 63. São contagens inclusivas. No servidor integrado, `CoastalWaveField.tick` apareceu em 181 de 1.008 amostras. A GPU teve p95 de 15,94 ms no trecho de renderização instrumentado. O próximo par deve medir esses caminhos de CPU sob a mesma carga, mantendo a cena e a qualidade fixas.
+
+Java 21 compilou e os 412 testes JUnit passaram em 74 suítes. `sdvMarineCheck`, `vanillaMarineFogCheck` e `shipWindowCheck` passaram. A compilação normal deixou a classe `Opt2Capture` fora da saída de produção. Os hashes de `level.dat` dos mundos originais conferem com os iniciais.

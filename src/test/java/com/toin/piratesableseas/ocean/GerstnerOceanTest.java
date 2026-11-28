@@ -29,11 +29,16 @@ public class GerstnerOceanTest {
                 for (double z = -30.0; z <= 30.0; z += 9.5) {
                     for (long tick : new long[]{0, 37, 10000}) {
                         float raw = GerstnerOcean.getWaveHeightNoAlloc(x, z, tick, 0.375f, rest);
-                        assertEquals(GerstnerOcean.getWaveHeight(x, z, tick, 0.375f), raw, 1e-5);
                         var full = GerstnerOcean.sampleWave(x, z, tick, 0.375f);
+                        assertEquals((float) full.displacedY(), raw);
+                        assertEquals(raw, GerstnerOcean.getWaveHeight(x, z, tick, 0.375f));
+                        double time = (tick + 0.375f) / GerstnerOcean.TICKS_PER_SECOND;
+                        var fast = GerstnerOcean.sampleRest(GerstnerOcean.getWarpedX(x, z), GerstnerOcean.getWarpedZ(x, z), time);
+                        assertEquals((float) fast.displacedY(), GerstnerOcean.getWaveHeightFast(x, z, tick, 0.375f));
                         for (double factor : new double[]{0.0, 0.05, 0.5, 1.0}) {
-                            assertEquals(GerstnerOcean.dampSample(full, factor).displacedY(),
-                                    GerstnerOcean.toVisualSurfaceHeight(raw, factor), 1e-5);
+                            double damped = GerstnerOcean.dampSample(full, factor).displacedY();
+                            assertEquals(damped, GerstnerOcean.toVisualSurfaceHeight(raw, factor), 1e-5);
+                            assertEquals(damped, GerstnerOcean.getDampedHeight(x, z, tick, 0.375f, factor));
                         }
                     }
                 }

@@ -3,9 +3,11 @@ param(
     [Parameter(Mandatory=$true)][ValidateSet('coast','ship','ship-flood','sea')][string]$Scene,
     [ValidateSet('sodium','sdv','vanilla')][string]$Mode = 'sodium',
     [switch]$Baseline,
-    [switch]$Gpu
+    [switch]$Gpu,
+    [switch]$TimingOnly
 )
 $ErrorActionPreference='Stop'
+if ($TimingOnly -and $Gpu) { throw 'Choose frame timing or the GPU/JFR profile.' }
 $base = Join-Path (Get-Location) "build/opt2/runs/$Run"
 if (Test-Path $base) { throw "Use a fresh run name: $base" }
 if ($Baseline -and -not (Test-Path 'build/opt2/baseline-java/com/toin/piratesableseas/SableSeasMod.java')) {
@@ -39,5 +41,6 @@ if ($Baseline) {
     }
 }
 if ($Gpu) { $properties += '-Popt2Gpu=true' }
+if ($TimingOnly) { $properties += '-Popt2TimingOnly=true' }
 & ./gradlew.bat -I tools/performance/opt2/live.gradle @properties runClient --no-daemon --console=plain *> "$base/gradle.log"
 exit $LASTEXITCODE

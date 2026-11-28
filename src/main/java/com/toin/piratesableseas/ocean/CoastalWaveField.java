@@ -13,6 +13,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /** Bounded server terrain prepass and lookup-only client/physics coastal field. */
@@ -175,6 +176,22 @@ public final class CoastalWaveField {
         }
     }
 
+    /** Shore foam and currents need the coastal geometry without evaluating the disabled surface contribution. */
+    public static void sampleShore(Level level, double x, double z, double tick, double[] out) {
+        State state = level == null || level.dimension() != Level.OVERWORLD ? null : state(level, false);
+        if (state != null) {
+            synchronized (state) {
+                int type = state.coastalWaterType(x, z, tick);
+                if (type == CoastalWaveMath.LOW_SHORE || type == CoastalWaveMath.HIGH_WALL) {
+                    CoastalWaveMath.sampleShore(state, x, z, tick, out);
+                    out[13] = type;
+                    return;
+                }
+            }
+        }
+        Arrays.fill(out, 0, CoastalWaveMath.SAMPLE_SIZE, 0.0);
+    }
+
     public static void accept(Level level, CoastalWaveSyncPayload payload) {
         if (level == null || !level.isClientSide() || !level.dimension().location().equals(payload.dimension())
                 || level.getSeaLevel() != payload.seaLevel()
@@ -268,7 +285,8 @@ public final class CoastalWaveField {
             for (int i = 0; i < RAW_CHUNKS_PER_TICK && !state.rawQueue.isEmpty(); i++) {
                 long key = state.rawQueue.removeFirstLong();
                 if (level.hasChunk(ChunkPos.getX(key), ChunkPos.getZ(key))) {
-                    putBounded(state.terrain, key, scanChunk(level, key));
+                    LevelChunk chunk = level.getChunkSource().getChunkNow(ChunkPos.getX(key), ChunkPos.getZ(key));
+                    if (chunk != null) putBounded(state.terrain, key, scanChunk(level, chunk, key));
                 }
             }
             int built = 0;
@@ -321,7 +339,7 @@ public final class CoastalWaveField {
         return pending ? 0 : complete ? 1 : 2;
     }
 
-    private static Terrain scanChunk(ServerLevel level, long key) {
+    private static Terrain scanChunk(ServerLevel level, LevelChunk chunk, long key) {
         short[] data = new short[256];
         byte[] supportDepth = new byte[256];
         byte[] waterDepth = new byte[256];
@@ -337,7 +355,7 @@ public final class CoastalWaveField {
                 int flags = VALID;
                 for (int dy = -2; dy <= 3; dy++) {
                     pos.set(ox + x, sea + dy, oz + z);
-                    BlockState block = level.getBlockState(pos);
+                    BlockState block = chunk.getBlockState(pos);
                     boolean water = block.getFluidState().is(FluidTags.WATER);
                     boolean solid = block.blocksMotion() && !water && block.isCollisionShapeFullBlock(level, pos);
                     if (dy == -1) {
@@ -359,7 +377,7 @@ public final class CoastalWaveField {
                     for (int depth = 1; depth <= WaterEnclosureDetector.MAX_DEPTH_SCAN; depth++) {
                         if (sea - 1 - depth < level.getMinBuildHeight()) break;
                         pos.set(ox + x, sea - 1 - depth, oz + z);
-                        BlockState block = level.getBlockState(pos);
+                        BlockState block = chunk.getBlockState(pos);
                         boolean solid = block.blocksMotion() && !block.getFluidState().is(FluidTags.WATER)
                                 && block.isCollisionShapeFullBlock(level, pos);
                         if (land) {

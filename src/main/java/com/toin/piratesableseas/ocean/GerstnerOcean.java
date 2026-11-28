@@ -622,7 +622,7 @@ public final class GerstnerOcean {
      * @return Wave elevation y' at world coordinate (x, z)
      */
     public static float getWaveHeight(double x, double z, long worldTime, float partialTick) {
-        return (float) sampleWave(x, z, worldTime, partialTick).displacedY();
+        return getWaveHeightNoAlloc(x, z, worldTime, partialTick, SCALAR_REST.get());
     }
 
     /**
@@ -711,10 +711,7 @@ public final class GerstnerOcean {
      */
     public static float getWaveHeightFast(double x, double z, long worldTime, float partialTick) {
         double t = (worldTime + partialTick) / TICKS_PER_SECOND;
-        double wx = getWarpedX(x, z);
-        double wz = getWarpedZ(x, z);
-        WaveSample sample = sampleRest(wx, wz, t);
-        return (float) sample.displacedY();
+        return getHeightFast(x, z, t, Integer.MAX_VALUE);
     }
 
     /**
@@ -725,17 +722,21 @@ public final class GerstnerOcean {
     public static float getHeightFast(double x, double z, double time, int octaveLimit) {
         double wx = getWarpedX(x, z);
         double wz = getWarpedZ(x, z);
-        return getHeightAtRest(wx, wz, time, octaveLimit);
+        return (float) getHeightAtRest(wx, wz, time, octaveLimit);
     }
 
     /** Full inverse-mapped height without allocating a WaveSample, vectors or rest array. */
     public static float getWaveHeightNoAlloc(double x, double z, long worldTime, float partialTick, double[] rest) {
-        double time = (worldTime + partialTick) / TICKS_PER_SECOND;
-        solveRestCoordinates(getWarpedX(x, z), getWarpedZ(x, z), time, rest);
-        return getHeightAtRest(rest[0], rest[1], time, activeOctaves.length);
+        return (float) getInverseHeight(x, z, worldTime, partialTick, rest);
     }
 
-    private static float getHeightAtRest(double wx, double wz, double time, int octaveLimit) {
+    private static double getInverseHeight(double x, double z, long worldTime, float partialTick, double[] rest) {
+        double time = (worldTime + partialTick) / TICKS_PER_SECOND;
+        solveRestCoordinates(getWarpedX(x, z), getWarpedZ(x, z), time, rest);
+        return getHeightAtRest(rest[0], rest[1], time, Integer.MAX_VALUE);
+    }
+
+    private static double getHeightAtRest(double wx, double wz, double time, int octaveLimit) {
         WaveOctave[] octaves = activeOctaves;
         double intensity = weatherIntensity;
         double speedMultiplier = currentConfig.speedScale();
@@ -761,7 +762,7 @@ public final class GerstnerOcean {
             }
             dispY += a * cosTheta;
         }
-        return (float) dispY;
+        return dispY;
     }
 
     /**
@@ -952,7 +953,7 @@ public final class GerstnerOcean {
      * Evaluates pure ambient wave elevation without wake displacement.
      */
     public static float getWaveHeightRaw(double x, double z, long worldTime, float partialTick) {
-        return (float) sampleWaveRaw(x, z, worldTime, partialTick).displacedY();
+        return getWaveHeight(x, z, worldTime, partialTick);
     }
 
     /**
@@ -980,14 +981,14 @@ public final class GerstnerOcean {
         return sampleFoamFactor(x, z, worldTime, getWaveFactor(getClientLevelSafely(), x, z));
     }
 
-    private static final ThreadLocal<double[]> FOAM_REST = ThreadLocal.withInitial(() -> new double[2]);
+    private static final ThreadLocal<double[]> SCALAR_REST = ThreadLocal.withInitial(() -> new double[2]);
 
     static double sampleFoamFactor(double x, double z, long worldTime, float factor) {
         if (factor <= 0.0f) return 0.0;
 
         // Match the partial-tick time conversion in sampleWave, including its float rounding.
         double t = (float) worldTime / TICKS_PER_SECOND;
-        double[] rest = FOAM_REST.get();
+        double[] rest = SCALAR_REST.get();
         solveRestCoordinates(getWarpedX(x, z), getWarpedZ(x, z), t, rest);
 
         // dampedSample retains the ambient foam factor even when a coastal contribution is present.
@@ -1048,9 +1049,6 @@ public final class GerstnerOcean {
     /** Wave activity below this factor is treated as "still vanilla water". */
     public static final double MIN_ACTIVE_FACTOR = 0.02;
 
-    private static final ThreadLocal<double[]> COASTAL_SAMPLE =
-            ThreadLocal.withInitial(() -> new double[CoastalWaveMath.SAMPLE_SIZE]);
-
     /** Shared final coastal contribution; geometry lookup only, with caller-owned output. */
     public static void sampleCoastalSurface(Level level, double x, double z, long worldTime, float partialTick, double[] out) {
         CoastalWaveField.sample(level, x, z, worldTime + (double) partialTick,
@@ -1079,10 +1077,8 @@ public final class GerstnerOcean {
     }
 
     public static float getSurfaceActivity(Level level, double x, double z) {
-        float factor = getWaveFactor(level, x, z);
-        double[] coastal = COASTAL_SAMPLE.get();
-        sampleCoastalSurface(level, x, z, currentWorldTime, currentPartialTick, coastal);
-        return Math.max(factor, (float) coastal[4]);
+        // M18 uses this field for shore foam and currents. It adds no physical surface activity.
+        return Math.max(getWaveFactor(level, x, z), 0.0f);
     }
 
     /** Converts a raw Gerstner elevation into the final surface height, scaled by the shoreline factor. */
@@ -1101,26 +1097,24 @@ public final class GerstnerOcean {
 
     public static float getVisualSurfaceHeight(Level level, double x, double z, long worldTime, float partialTick) {
         float factor = getWaveFactor(level, x, z);
-        double[] coastal = COASTAL_SAMPLE.get();
-        sampleCoastalSurface(level, x, z, worldTime, partialTick, coastal);
         double raw = factor <= 0.0f ? seaLevel : getWaveHeight(x, z, worldTime, partialTick);
-        return toVisualSurfaceHeight(raw, factor, coastal[0]);
+        return toVisualSurfaceHeight(raw, factor);
     }
 
     public static float getVisualSurfaceHeightFast(Level level, double x, double z, long worldTime, float partialTick) {
         float factor = getWaveFactor(level, x, z);
-        double[] coastal = COASTAL_SAMPLE.get();
-        sampleCoastalSurface(level, x, z, worldTime, partialTick, coastal);
         double raw = factor <= 0.0f ? seaLevel : getWaveHeightFast(x, z, worldTime, partialTick);
-        return toVisualSurfaceHeight(raw, factor, coastal[0]);
+        return toVisualSurfaceHeight(raw, factor);
     }
 
     public static float getVisualSurfaceHeightRaw(Level level, double x, double z, long worldTime, float partialTick) {
-        float factor = getWaveFactor(level, x, z);
-        double[] coastal = COASTAL_SAMPLE.get();
-        sampleCoastalSurface(level, x, z, worldTime, partialTick, coastal);
-        double raw = factor <= 0.0f ? seaLevel : getWaveHeightRaw(x, z, worldTime, partialTick);
-        return toVisualSurfaceHeight(raw, factor, coastal[0]);
+        return getVisualSurfaceHeight(level, x, z, worldTime, partialTick);
+    }
+
+    /** Height of the damped physics sample, including full precision before shoreline attenuation. */
+    public static float getDampedHeight(double x, double z, long worldTime, float partialTick, double factor) {
+        double raw = factor <= 0.0 ? seaLevel : getInverseHeight(x, z, worldTime, partialTick, SCALAR_REST.get());
+        return toVisualSurfaceHeight(raw, factor);
     }
 
     public static WaveVec3 getSurfaceNormal(Level level, double x, double z, long worldTime, float partialTick) {
@@ -1138,17 +1132,7 @@ public final class GerstnerOcean {
      */
     public static WaveSample dampedSample(Level level, double x, double z, long worldTime, float partialTick) {
         float factor = getWaveFactor(level, x, z);
-        WaveSample ambient = factor <= 0.0f ? flatSample(x, z) : dampSample(sampleWave(x, z, worldTime, partialTick), factor);
-        double[] coastal = COASTAL_SAMPLE.get();
-        sampleCoastalSurface(level, x, z, worldTime, partialTick, coastal);
-        if (coastal[4] <= 0.0) return ambient;
-        double sx = -ambient.normal().x() / Math.max(1e-6, ambient.normal().y()) + coastal[1];
-        double sz = -ambient.normal().z() / Math.max(1e-6, ambient.normal().y()) + coastal[2];
-        return new WaveSample(ambient.displacedX(), ambient.displacedY() + coastal[0], ambient.displacedZ(),
-                new WaveVec3(-sx, 1.0, -sz).normalize(), new WaveVec3(1.0, sx, 0.0).normalize(),
-                new WaveVec3(0.0, sz, 1.0).normalize(),
-                ambient.velocity().add(new WaveVec3(coastal[5] * coastal[7], coastal[3], coastal[6] * coastal[7])),
-                ambient.jacobian(), ambient.foamFactor());
+        return factor <= 0.0f ? flatSample(x, z) : dampSample(sampleWave(x, z, worldTime, partialTick), factor);
     }
 
     /** Same as {@link #dampedSample} but evaluates the ambient wave at the supplied fractional time. */

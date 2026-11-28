@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.toin.piratesableseas.SableSeasConfig;
 import com.toin.piratesableseas.hull.HullInteriorQuery;
+import com.toin.piratesableseas.ocean.CoastalWaveField;
 import com.toin.piratesableseas.ocean.CoastalWaveMath;
 import com.toin.piratesableseas.ocean.FoamField;
 import com.toin.piratesableseas.ocean.FoamSettings;
@@ -185,12 +186,14 @@ public class OceanRenderer {
     private static int sampleWaterLight(ClientLevel level, double wx, double wz, float surfaceY, int seaLevel) {
         int targetY = Math.max((int) Math.ceil(surfaceY + 0.25f), seaLevel);
         mutPos.set(wx, targetY, wz);
+        var state = level.getBlockState(mutPos);
         int maxSteps = 6;
-        while (maxSteps-- > 0 && targetY < seaLevel + 16 && level.getBlockState(mutPos).canOcclude()) {
+        while (maxSteps-- > 0 && targetY < seaLevel + 16 && state.canOcclude()) {
             targetY++;
             mutPos.set(wx, targetY, wz);
+            state = level.getBlockState(mutPos);
         }
-        int light = LevelRenderer.getLightColor(level, mutPos);
+        int light = LevelRenderer.getLightColor(level, state, mutPos);
         if (light == 0) {
             mutPos.set(wx, seaLevel, wz);
             light = LevelRenderer.getLightColor(level, mutPos);
@@ -296,7 +299,6 @@ public class OceanRenderer {
         }
 
         PoseStack poseStack = event.getPoseStack();
-        MultiBufferSource.BufferSource bufferSource = mc.renderBuffers().bufferSource();
         Matrix4f poseMatrix = poseStack.last().pose();
 
         // Retrieve authentic animated water sprite from block texture atlas
@@ -411,6 +413,7 @@ public class OceanRenderer {
 
         double weather = GerstnerOcean.getWeatherIntensity();
         double timeSec = (gameTime + partialTick) / GerstnerOcean.TICKS_PER_SECOND;
+        double coastalTick = gameTime + (double) partialTick;
         double baseWaterLevel = GerstnerOcean.getRestSurfaceHeight() + 0.015;
 
         OceanConfig cfg = GerstnerOcean.getConfig();
@@ -434,23 +437,23 @@ public class OceanRenderer {
         if (!shaderPack) OceanFoamRenderType.releaseShaderResources();
         // Iris's global fully-buffered source defers endBatch(RenderType). Keep
         // ocean/foam ordered here so water cannot be blended over the foam later.
-        if (shaderPack) bufferSource = OceanFoamRenderType.shaderBuffers();
+        MultiBufferSource.BufferSource bufferSource = shaderPack
+                ? OceanFoamRenderType.shaderBuffers() : OceanFoamRenderType.oceanBuffers();
         RenderType waterType = shaderPack ? RenderType.translucent() : OceanWaterRenderType.get();
         VertexConsumer consumer = bufferSource.getBuffer(waterType);
         integratedFoam = shaderPack && SdvFoam.active();
         if (integratedFoam) consumer = SHADER_WATER_FOAM.bind(consumer, camX, camZ);
 
         // Iris shaderpack water detection
-        Object irisBuilder = IrisCompat.findBlockSensitiveBuilder(consumer);
+        Object irisBuilder = shaderPack ? IrisCompat.findBlockSensitiveBuilder(consumer) : null;
         int waterBlockId = (irisBuilder != null) ? IrisCompat.getWaterBlockId(gameTime) : 11102;
 
         // Textured foam overlay (Physics Mod foam)
         boolean texturedFoam = shaderPack ? OceanFoamRenderType.prepareShaderTexture() : OceanFoamRenderType.isReady();
         RenderType foamType = shaderPack ? OceanFoamRenderType.shaderFoam() : OceanFoamRenderType.get();
         RenderType whitecapsType = shaderPack ? OceanFoamRenderType.shaderWhitecaps() : OceanFoamRenderType.getWhitecaps();
-        MultiBufferSource.BufferSource foamBuffers = shaderPack && texturedFoam ? OceanFoamRenderType.shaderBuffers() : bufferSource;
-        VertexConsumer foamConsumer = texturedFoam ? foamBuffers.getBuffer(foamType) : null;
-        VertexConsumer whitecapsConsumer = (texturedFoam && SableSeasConfig.Resolved.enableWhitecaps()) ? foamBuffers.getBuffer(whitecapsType) : null;
+        VertexConsumer foamConsumer = texturedFoam ? bufferSource.getBuffer(foamType) : null;
+        VertexConsumer whitecapsConsumer = (texturedFoam && SableSeasConfig.Resolved.enableWhitecaps()) ? bufferSource.getBuffer(whitecapsType) : null;
         if (shaderPack && texturedFoam) {
             FoamSettings settings = FoamSettings.get();
             foamConsumer = SHADER_FOAM.bind(foamConsumer, settings, timeSec, cfg.windDirX(), cfg.windDirZ(),
@@ -498,13 +501,13 @@ public class OceanRenderer {
                             : 0.0f;
 
                     float factor = OceanEnvironment.getWaveFactor(level, wx, wz);
-                    GerstnerOcean.sampleCoastalSurface(level, wx, wz, gameTime, partialTick, coastalSample);
+                    CoastalWaveField.sampleShore(level, wx, wz, coastalTick, coastalSample);
                     float shoreFoam = (int) coastalSample[13] == CoastalWaveMath.LOW_SHORE
                             ? ShoreFoamMath.sample(wx, wz, coastalSample[10], coastalSample[11], coastalSample[12],
                                     coastalSample[5], coastalSample[6], gameTime + partialTick, cfg.speedScale(), heightMultiplier)
                             : 0.0f;
                     shoreFoam = FAR_SHORE_FOAM_STABILIZER.sample((int) wx >> 4, (int) wz >> 4, gameTime + (double) partialTick, shoreFoam);
-                    factorVal2[idx] = Math.max(Math.max(factor, (float) coastalSample[4]), shoreFoam);
+                    factorVal2[idx] = Math.max(factor, shoreFoam);
 
                     if (factorVal2[idx] <= 0.0f) {
                         vertY2[idx] = (float) baseWaterLevel;
@@ -528,7 +531,7 @@ public class OceanRenderer {
                     }
 
                     float rawWaveY = GerstnerOcean.getWaveHeightFast(wx, wz, gameTime, partialTick, farOctaves);
-                    vertY2[idx] = GerstnerOcean.toVisualSurfaceHeight(rawWaveY, factor * fogFade, coastalSample[0]) + 0.015f;
+                    vertY2[idx] = GerstnerOcean.toVisualSurfaceHeight(rawWaveY, factor * fogFade) + 0.015f;
                     foamVal2[idx] = Math.max(GerstnerOcean.getCrestFoam(wx, wz, timeSec, totalOctaves) * factor, shoreFoam);
 
                     if (!stormActive) {
@@ -581,13 +584,13 @@ public class OceanRenderer {
                             : 0.0f;
 
                     float factor = OceanEnvironment.getWaveFactor(level, wx, wz);
-                    GerstnerOcean.sampleCoastalSurface(level, wx, wz, gameTime, partialTick, coastalSample);
+                    CoastalWaveField.sampleShore(level, wx, wz, coastalTick, coastalSample);
                     float shoreFoam = (int) coastalSample[13] == CoastalWaveMath.LOW_SHORE
                             ? ShoreFoamMath.sample(wx, wz, coastalSample[10], coastalSample[11], coastalSample[12],
                                     coastalSample[5], coastalSample[6], gameTime + partialTick, cfg.speedScale(), heightMultiplier)
                             : 0.0f;
                     shoreFoam = MID_SHORE_FOAM_STABILIZER.sample((int) wx >> 2, (int) wz >> 2, gameTime + (double) partialTick, shoreFoam);
-                    factorVal1[idx] = Math.max(Math.max(factor, (float) coastalSample[4]), shoreFoam);
+                    factorVal1[idx] = Math.max(factor, shoreFoam);
 
                     if (factorVal1[idx] <= 0.0f) {
                         vertY1[idx] = (float) baseWaterLevel;
@@ -599,7 +602,7 @@ public class OceanRenderer {
                     }
 
                     float rawMid = GerstnerOcean.getWaveHeightFast(wx, wz, gameTime, partialTick, midOctaves);
-                    float midY = GerstnerOcean.toVisualSurfaceHeight(rawMid, factor, coastalSample[0]) + 0.015f;
+                    float midY = GerstnerOcean.toVisualSurfaceHeight(rawMid, factor) + 0.015f;
 
                     float crestFoam1 = GerstnerOcean.getCrestFoam(wx, wz, timeSec, totalOctaves);
                     float fieldFoam1 = FOAM_FIELD.getFoam(wx, wz);
@@ -822,13 +825,13 @@ public class OceanRenderer {
                         : 0.0f;
 
                 float factor = OceanEnvironment.getWaveFactor(level, wx, wz);
-                GerstnerOcean.sampleCoastalSurface(level, wx, wz, gameTime, partialTick, coastalSample);
+                CoastalWaveField.sampleShore(level, wx, wz, coastalTick, coastalSample);
                 float shoreFoam = (int) coastalSample[13] == CoastalWaveMath.LOW_SHORE
                         ? ShoreFoamMath.sample(wx, wz, coastalSample[10], coastalSample[11], coastalSample[12],
                                 coastalSample[5], coastalSample[6], gameTime + partialTick, cfg.speedScale(), heightMultiplier)
                         : 0.0f;
                 shoreFoam = SHORE_FOAM_STABILIZER.sample((int) wx, (int) wz, gameTime + (double) partialTick, shoreFoam);
-                factorVal0[idx] = Math.max(Math.max(factor, (float) coastalSample[4]), shoreFoam);
+                factorVal0[idx] = Math.max(factor, shoreFoam);
 
                 if (factorVal0[idx] <= 0.0f) {
                     vertY0[idx] = (float) baseWaterLevel;
@@ -846,7 +849,7 @@ public class OceanRenderer {
                 float fieldFoam0 = FOAM_FIELD.getFoam(wx, wz);
                 foamVal0[idx] = Math.max(Math.max(crestFoam0, fieldFoam0) * factor, shoreFoam);
                 float rawNear = GerstnerOcean.getWaveHeightNoAlloc(wx, wz, gameTime, partialTick, restCoordinates);
-                float fineY = GerstnerOcean.toVisualSurfaceHeight(rawNear, factor, coastalSample[0]) + 0.015f;
+                float fineY = GerstnerOcean.toVisualSurfaceHeight(rawNear, factor) + 0.015f;
 
                 // Morph Ring 0 vertices in border/transition zone directly to connect to Ring 1 faces
                 if (r2 > radius0) {
@@ -1254,9 +1257,9 @@ public class OceanRenderer {
         bufferSource.endBatch(waterType);
         if (foamConsumer != null) {
             OceanFoamRenderType.updateUniforms((float) timeSec, camX, camY, camZ);
-            foamBuffers.endBatch(foamType);
+            bufferSource.endBatch(foamType);
         }
-        if (whitecapsConsumer != null) foamBuffers.endBatch(whitecapsType);
+        if (whitecapsConsumer != null) bufferSource.endBatch(whitecapsType);
         WaveImpactRenderer.flushImpact();
         MarineViewRenderer.captureOceanDepth();
         ShipWindowViewRenderer.captureOceanDepth();

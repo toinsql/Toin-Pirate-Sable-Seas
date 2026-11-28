@@ -27,6 +27,7 @@ import org.lwjgl.opengl.GL33C;
 public final class Opt2Capture {
     private static final String SCENE = System.getProperty("opt2.scene");
     private static final boolean GPU_TIMING = Boolean.getBoolean("opt2.gpu");
+    private static final boolean TIMING_ONLY = Boolean.getBoolean("opt2.timingOnly");
     private static final String FLOOD_SHIP = "766dca7b-aa06-47cf-8584-a4c9be90ea63";
     private static final long WARMUP = TimeUnit.SECONDS.toNanos(35);
     private static final long SAMPLE = TimeUnit.SECONDS.toNanos(35);
@@ -120,24 +121,28 @@ public final class Opt2Capture {
             renderCpuStart = -1;
         }
         if (finished || ready == 0 || client.level == null || client.player == null || now - ready < WARMUP) return;
-        if (recording == null) {
+        if (start == 0) {
             var window = client.getWindow();
             System.out.printf(Locale.ROOT, "OPT2_SAMPLE %dx%d mods=%s heapMaxMiB=%.0f%n",
                     window.getWidth(), window.getHeight(), net.neoforged.fml.ModList.get().getMods().stream()
                     .map(mod -> mod.getModId() + "=" + mod.getVersion()).toList(),
                     Runtime.getRuntime().maxMemory() / 1048576.0);
-            recording = new Recording(Configuration.getConfiguration("profile"));
-            recording.setDestination(Path.of("live.jfr"));
-            recording.setDumpOnExit(true);
-            recording.enable("jdk.ExecutionSample").withPeriod(Duration.ofMillis(5));
-            recording.enable("jdk.NativeMethodSample").withPeriod(Duration.ofMillis(10));
-            recording.start();
+            if (!TIMING_ONLY) {
+                recording = new Recording(Configuration.getConfiguration("profile"));
+                recording.setDestination(Path.of("live.jfr"));
+                recording.setDumpOnExit(true);
+                recording.enable("jdk.ExecutionSample").withPeriod(Duration.ofMillis(5));
+                recording.enable("jdk.NativeMethodSample").withPeriod(Duration.ofMillis(10));
+                recording.start();
+            }
             start = System.nanoTime() + TimeUnit.SECONDS.toNanos(3);
         }
         if (now >= start + SAMPLE + TimeUnit.MILLISECONDS.toNanos(250)) {
             finished = true;
-            recording.stop();
-            recording.close();
+            if (recording != null) {
+                recording.stop();
+                recording.close();
+            }
             write("frames.csv", FRAMES, frames);
             write("ticks.csv", TICKS, ticks);
             write("tick-starts.csv", TICK_STARTS, ticks);

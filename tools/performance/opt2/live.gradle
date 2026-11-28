@@ -12,5 +12,6 @@ gradle.projectsEvaluated {
         jvmArgument '-Xmx3G'
         systemProperty 'opt2.scene', rootProject.property('opt2Scene').toString()
         systemProperty 'opt2.gpu', rootProject.hasProperty('opt2Gpu').toString()
+        systemProperty 'opt2.timingOnly', rootProject.hasProperty('opt2TimingOnly').toString()
     }
 }

@@ -196,6 +196,37 @@ class CoastalWaveMathTest {
     }
 
     @Test
+    void shoreGeometryRetainsFoamInputsWithoutReadingWaveDerivatives() {
+        int[] derivativeLookups = new int[1];
+        CoastalWaveMath.GridQuery grid = new CoastalWaveMath.GridQuery() {
+            @Override
+            public long node(int x, int z, double tick) {
+                int type = x < 16 ? CoastalWaveMath.LOW_SHORE : CoastalWaveMath.HIGH_WALL;
+                return CoastalWaveMath.readyNode(CoastalWaveMath.pack(26.0 + z * 0.5, type, 0.8),
+                        (float) CoastalWaveMath.smooth(0, 8, tick));
+            }
+
+            @Override
+            public double readinessDerivative(int x, int z, double tick) {
+                derivativeLookups[0]++;
+                return 20.0 * CoastalWaveMath.slope(0, 8, tick);
+            }
+        };
+        double[] shore = new double[CoastalWaveMath.SAMPLE_SIZE];
+        for (double tick : new double[]{0.0, 3.4, 8.0, 17.1}) {
+            double[] wave = sample(grid, 16.15, -2.9, tick);
+            int before = derivativeLookups[0];
+            CoastalWaveMath.sampleShore(grid, 16.15, -2.9, tick, shore);
+            for (int slot : new int[]{5, 6, 10, 11, 12}) {
+                assertEquals(wave[slot], shore[slot]);
+            }
+            assertEquals(before, derivativeLookups[0]);
+            assertEquals(0.0, shore[4]);
+        }
+        assertEquals(16, derivativeLookups[0]);
+    }
+
+    @Test
     void unknownAndUnreadySamplesAreNeutralAndEnclosureRemainsMultiplicative() {
         for (int type : new int[]{CoastalWaveMath.UNKNOWN, CoastalWaveMath.NONE}) {
             var unknown = (CoastalWaveMath.GridQuery) (x, z, tick) -> CoastalWaveMath.readyNode(CoastalWaveMath.pack(10.0, type, 1.0), 1.0f);

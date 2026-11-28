@@ -110,6 +110,51 @@ public final class CoastalWaveMath {
     /** Output: height, dHeight/dX, dHeight/dZ, dHeight/dSecond, activity, travelX, travelZ. */
     public static void sample(GridQuery grid, double x, double z, double tick, double amplitude,
                               double speedScale, double[] out) {
+        sampleColumns(grid, x, z, tick, out, true);
+        double d = out[0];
+        double dX = out[1];
+        double dZ = out[2];
+        double high = out[3];
+        double confidence = out[6];
+        out[10] = d;
+        out[11] = high;
+        out[12] = confidence;
+        double low = smooth(20.0, 50.0, d) * (1.0 - smooth(48.0, 50.0, d));
+        double lowSlope = slope(20.0, 50.0, d) * (1.0 - smooth(48.0, 50.0, d))
+                - smooth(20.0, 50.0, d) * slope(48.0, 50.0, d);
+        double wall = 1.0 - smooth(23.0, 25.0, d);
+        double wallSlope = -slope(23.0, 25.0, d);
+        double blend = low + (wall - low) * high;
+        double e = blend * confidence;
+        double eD = (lowSlope + (wallSlope - lowSlope) * high) * confidence;
+        double eX = eD * dX + (wall - low) * out[4] * confidence + blend * out[7];
+        double eZ = eD * dZ + (wall - low) * out[5] * confidence + blend * out[8];
+        // A constant phase moves to decreasing distance (towards the nearest shoreline).
+        double omega = FREQUENCY * speedScale;
+        double phase = WAVE_NUMBER * d + omega * tick / 20.0;
+        double crest = 0.5 * (1.0 + Math.cos(phase));
+        double derivative = -0.5 * Math.sin(phase);
+        out[0] = amplitude * e * crest;
+        out[1] = amplitude * (eX * crest + e * derivative * WAVE_NUMBER * dX);
+        out[2] = amplitude * (eZ * crest + e * derivative * WAVE_NUMBER * dZ);
+        out[3] = amplitude * (e * derivative * omega + blend * out[9] * crest);
+        out[4] = e;
+        writeShoreDirection(dX, dZ, out);
+        out[7] = amplitude * e * omega * 0.5 * Math.cos(phase);
+    }
+
+    /** Distance, direction, wall blend and confidence used by shore foam and return currents. */
+    static void sampleShore(GridQuery grid, double x, double z, double tick, double[] out) {
+        sampleColumns(grid, x, z, tick, out, false);
+        out[10] = out[0];
+        out[11] = out[3];
+        out[12] = out[6];
+        writeShoreDirection(out[1], out[2], out);
+        for (int i = 0; i <= 4; i++) out[i] = 0.0;
+    }
+
+    private static void sampleColumns(GridQuery grid, double x, double z, double tick, double[] out,
+                                      boolean withWaveDerivatives) {
         for (int i = 0; i < SAMPLE_SIZE; i++) out[i] = 0.0;
         int bx = (int) Math.floor(x - 0.5);
         int bz = (int) Math.floor(z - 0.5);
@@ -132,48 +177,24 @@ public final class CoastalWaveMath {
                 out[1] += d * dx * wz;
                 out[2] += d * wx * dz;
                 out[3] += high * wx * wz;
-                out[4] += high * dx * wz;
-                out[5] += high * wx * dz;
                 out[6] += confidence * wx * wz;
-                out[7] += confidence * dx * wz;
-                out[8] += confidence * wx * dz;
-                if (type == LOW_SHORE || type == HIGH_WALL) {
-                    out[9] += ((packed >>> 15) & 255) / 255.0
-                            * grid.readinessDerivative(bx + ix, bz + iz, tick) * wx * wz;
+                if (withWaveDerivatives) {
+                    out[4] += high * dx * wz;
+                    out[5] += high * wx * dz;
+                    out[7] += confidence * dx * wz;
+                    out[8] += confidence * wx * dz;
+                    if (type == LOW_SHORE || type == HIGH_WALL) {
+                        out[9] += ((packed >>> 15) & 255) / 255.0
+                                * grid.readinessDerivative(bx + ix, bz + iz, tick) * wx * wz;
+                    }
                 }
             }
         }
-        double d = out[0];
-        double dX = out[1];
-        double dZ = out[2];
-        double high = out[3];
-        double confidence = out[6];
-        out[10] = d;
-        out[11] = high;
-        out[12] = confidence;
-        double low = smooth(20.0, 50.0, d) * (1.0 - smooth(48.0, 50.0, d));
-        double lowSlope = slope(20.0, 50.0, d) * (1.0 - smooth(48.0, 50.0, d))
-                - smooth(20.0, 50.0, d) * slope(48.0, 50.0, d);
-        double wall = 1.0 - smooth(23.0, 25.0, d);
-        double wallSlope = -slope(23.0, 25.0, d);
-        double blend = low + (wall - low) * high;
-        double e = blend * confidence;
-        double eD = (lowSlope + (wallSlope - lowSlope) * high) * confidence;
-        double eX = eD * dX + (wall - low) * out[4] * confidence + blend * out[7];
-        double eZ = eD * dZ + (wall - low) * out[5] * confidence + blend * out[8];
-        // A constant phase moves to decreasing distance, i.e. towards the nearest shoreline.
-        double omega = FREQUENCY * speedScale;
-        double phase = WAVE_NUMBER * d + omega * tick / 20.0;
-        double crest = 0.5 * (1.0 + Math.cos(phase));
-        double derivative = -0.5 * Math.sin(phase);
-        out[0] = amplitude * e * crest;
-        out[1] = amplitude * (eX * crest + e * derivative * WAVE_NUMBER * dX);
-        out[2] = amplitude * (eZ * crest + e * derivative * WAVE_NUMBER * dZ);
-        out[3] = amplitude * (e * derivative * omega + blend * out[9] * crest);
-        out[4] = e;
+    }
+
+    private static void writeShoreDirection(double dX, double dZ, double[] out) {
         double length = Math.hypot(dX, dZ);
         out[5] = length > 1e-6 ? -dX / length : 0.0;
         out[6] = length > 1e-6 ? -dZ / length : 0.0;
-        out[7] = amplitude * e * omega * 0.5 * Math.cos(phase);
     }
 }

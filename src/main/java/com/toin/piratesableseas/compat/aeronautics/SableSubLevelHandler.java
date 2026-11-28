@@ -1456,20 +1456,27 @@ public final class SableSubLevelHandler {
     private static GerstnerOcean.WaveSample sampleHullPointWater(ServerLevel level, WaveVec3 p, long gameTime) {
         double x = p.x();
         double z = p.z();
-        if (GerstnerOcean.isWaveColumn(level, x, z)) {
-            return GerstnerOcean.dampedSample(level, x, z, gameTime, 0.0f);
+        float factor = GerstnerOcean.getWaveFactor(level, x, z);
+        if (factor > GerstnerOcean.MIN_ACTIVE_FACTOR) {
+            return GerstnerOcean.dampSample(GerstnerOcean.sampleWave(x, z, gameTime, 0.0f), factor);
         }
+        double surface = vanillaHullWaterSurface(level, x, p.y(), z);
+        return new GerstnerOcean.WaveSample(x, surface, z, WaveVec3.UP,
+                new WaveVec3(1.0, 0.0, 0.0), new WaveVec3(0.0, 0.0, 1.0), WaveVec3.ZERO, 1.0, 0.0);
+    }
+
+    private static double vanillaHullWaterSurface(ServerLevel level, double x, double y, double z) {
         int bx = Mth.floor(x);
         int bz = Mth.floor(z);
         if (!level.hasChunk(bx >> 4, bz >> 4)) {
-            return noWaterSample(x, p.y(), z);
+            return y - 5.0;
         }
-        int by = Mth.floor(p.y());
+        int by = Mth.floor(y);
         BlockPos.MutableBlockPos mp = new BlockPos.MutableBlockPos(bx, by, bz);
         if (!level.getFluidState(mp).is(FluidTags.WATER)) {
             mp.setY(by - 1);
             if (!level.getFluidState(mp).is(FluidTags.WATER)) {
-                return noWaterSample(x, p.y(), z);
+                return y - 5.0;
             }
         }
         for (int i = 0; i < 8; i++) {
@@ -1480,13 +1487,15 @@ public final class SableSubLevelHandler {
         }
         mp.setY(mp.getY() - 1);
         FluidState fs = level.getFluidState(mp);
-        double surface = mp.getY() + fs.getHeight(level, mp);
-        return new GerstnerOcean.WaveSample(x, surface, z, WaveVec3.UP,
-                new WaveVec3(1.0, 0.0, 0.0), new WaveVec3(0.0, 0.0, 1.0), WaveVec3.ZERO, 1.0, 0.0);
+        return mp.getY() + fs.getHeight(level, mp);
     }
 
     public static double floodWaterSurface(ServerLevel level, double x, double y, double z, long gameTime) {
-        return sampleHullPointWater(level, new WaveVec3(x, y, z), gameTime).displacedY();
+        float factor = GerstnerOcean.getWaveFactor(level, x, z);
+        if (factor > GerstnerOcean.MIN_ACTIVE_FACTOR) {
+            return GerstnerOcean.getDampedHeight(x, z, gameTime, 0.0f, factor);
+        }
+        return vanillaHullWaterSurface(level, x, y, z);
     }
 
     /** Applies flood weight at its world centre, using the same impulse path as other forces. */
@@ -1515,11 +1524,6 @@ public final class SableSubLevelHandler {
     }
 
     public static double floodHullMass(Object subLevel) { return getMass(subLevel); }
-
-    private static GerstnerOcean.WaveSample noWaterSample(double x, double y, double z) {
-        return new GerstnerOcean.WaveSample(x, y - 5.0, z, WaveVec3.UP,
-                new WaveVec3(1.0, 0.0, 0.0), new WaveVec3(0.0, 0.0, 1.0), WaveVec3.ZERO, 1.0, 0.0);
-    }
 
     private static Level getLevelFromSubLevel(Object subLevel) {
         if (subLevel instanceof dev.ryanhcode.sable.sublevel.SubLevel sl) {
