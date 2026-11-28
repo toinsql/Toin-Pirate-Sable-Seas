@@ -16,9 +16,11 @@ The detailed entries below preserve history; this consolidated handoff takes pre
 ## Current state
 M8 direct wave impact. A fast, direct strike on an exposed hull launches the splash. The splash and droplets draw after the ocean depth pass, and the splash rises and travels twice as far from the impact while spreading across the connected struck rim. The falling runoff continues to draw before the ocean.
 
-The wave keeps its shape around a heavily tilted hull. Local crest deformation fades between 5 and 15 degrees of tilt, and the contact ramp outside a block uses its nearest edge height.
+A broad crest overtaking a floating hull retains occlusion. Releasing contact requires both the rest surface and the incident wave to cover every sampled support. Exposed tilted hulls retain crest contact and finite occlusion. Tilt narrows the exterior blend between 5 and 15 degrees. The regression checks actual displaced height and clipping at 0, 10, 25 and 65 degrees.
 
-In a copy of the test world without a shader pack, the client recorded six direct splash starts while the hull was exposed and zero during nine submerged samples above the closing-speed threshold. The actual splash draw was visible in 15 exposed frames. Exposed samples at 37 and 39 degrees of tilt had no ocean mesh displacement around the hull.
+In the corrected client, plain rendering recorded 237 changed pixels from runoff and 1,131 from the impact sheet in the same frame. SDV captured the vessel and registered five exposed starts and zero submerged starts. Its main framebuffer readback did not isolate the two draws. Both isolated clients stalled while saving on exit after completing the scenes.
+
+Before the tilted-hull occlusion correction, in a copy of the test world without a shader pack, the client recorded six direct splash starts while the hull was exposed and zero during nine submerged samples above the closing-speed threshold. The actual splash draw was visible in 15 exposed frames. Exposed samples at 37 and 39 degrees of tilt had no ocean mesh displacement around the hull.
 
 M8 crest and runoff continuity. Crest deformation now uses the local hull height even below mean sea level, bends the wave into the finite hull mask, and releases progressively as the full hull goes under. The physical corner blocks take part in the same deformation. Runoff carries water that already crossed the lip down to the receiving surface after the wave recedes.
 

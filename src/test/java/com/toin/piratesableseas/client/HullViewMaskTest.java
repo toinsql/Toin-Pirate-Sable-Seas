@@ -56,6 +56,19 @@ class HullViewMaskTest {
         assertTrue(mask.isEmpty());
     }
 
+    @Test void crestSpanningFloatingHullStillFeedsRunoffAndClipsInterior() throws Exception {
+        var ocean = new RenderedOceanSurface();
+        ocean.set(0, new float[]{8, 8, 8, 8}, new boolean[]{true, true, true, true}, -4, -4, 16, 1, 2);
+        var hull = hulls(identity());
+        ocean.contact.prepare(ocean, hull, 0, 10, 0, 32, null, 0, 0, 3);
+        assertTrue(ocean.contact.submerged().isEmpty());
+        assertEquals(8, ocean.rawHeightAt(0, 3));
+        assertEquals(3.8, ocean.heightAt(3, 3), 1e-5);
+        var mask = new HullSurfaceMask();
+        mask.sample(hull, 2, 3, 2, 3, 3.8f, 3.8f, 3.8f, 3.8f);
+        assertTrue(mask.isEmpty());
+    }
+
     @Test void clearingTheWholeHullRestoresTheCrestWithoutAHeightStep() throws Exception {
         var hull = hulls(identity());
         var ocean = new RenderedOceanSurface();
@@ -90,7 +103,7 @@ class HullViewMaskTest {
         assertEquals(8, previous);
     }
 
-    @Test void theOpenWaveDoesNotFollowAHeavilyTiltedHull() throws Exception {
+    @Test void tiltedHullClipsTheCrestWhileOpenSeaKeepsItsHeight() throws Exception {
         var ocean = new RenderedOceanSurface();
         var wet = new boolean[]{true, true, true, true};
         for (double angle : new double[]{0, Math.toRadians(10), Math.toRadians(25), Math.toRadians(65)}) {
@@ -101,8 +114,19 @@ class HullViewMaskTest {
             pose[6] = Math.cos(angle / 2);
             ocean.contact.prepare(ocean, hulls(pose), 0, 9, 0, 32);
             assertTrue(ocean.contact.submerged().isEmpty());
-            if (angle < Math.toRadians(15)) assertTrue(ocean.contact.affects(0, 0, 16));
-            else assertFalse(ocean.contact.affects(0, 0, 16));
+            double[] point = new double[3];
+            world(pose, 1, 4, 3, point);
+            float h = (float) ocean.heightAt(1, point[2]);
+            assertTrue(h < point[1]);
+            var mask = new HullSurfaceMask();
+            mask.sample(hulls(pose), 1, 1.01, point[2], point[2] + 0.01, h, h, h, h);
+            assertTrue(mask.isEmpty(), "Ocean below the tilted rim must be occluded");
+            float outside = (float) ocean.heightAt(-0.125, point[2]);
+            assertEquals(ocean.heightAt(1e-5, point[2]), ocean.heightAt(-1e-5, point[2]), 1e-3,
+                    "The two slopes must meet continuously at the outer face");
+            mask.sample(hulls(pose), -0.13, -0.12, point[2], point[2] + 0.01, outside, outside, outside, outside);
+            assertTrue(mask.isFull(), "The exterior strip touching the hull must stay visible");
+            assertEquals(ocean.rawHeightAt(-3, 3), ocean.heightAt(-3, 3));
         }
     }
 
