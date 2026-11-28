@@ -14,6 +14,10 @@ Para o estado mais recente por chat, decisões e pendências entre branches, con
 
 The detailed entries below preserve history; this consolidated handoff takes precedence where their status differs.
 ## Current state
+M8 closed-hull regression. In the 13 × 10 × 9 test vessel, calm water was displaced by up to 4.9 blocks around submerged ledges. An A/B capture isolated the crest cap from the finite hull clip. The cap now uses the nearest projected hull surface and fades at the rest waterline. Rest-height water does not activate the cap.
+
+On the same vessel and camera with no shader pack, the measured maximum displacement around the hull at wave height setting 0 fell from 4.93 to 0.26 blocks. The exposed strip below the waterline disappeared. The height-5 capture retained the exterior mesh against the hull. All 404 tests passed, including local occlusion, the original incoming head and the low-ledge regressions.
+
 M8 crest contact. Waves below the local hull top use finite hull occlusion alone. The crest cap blends in its clearance after overtopping and keeps the exterior transition narrower for small overshoots.
 
 M8 direct wave impact. A fast, direct strike on an exposed hull launches the splash. The splash and droplets draw after the ocean depth pass, and the splash rises and travels twice as far from the impact while spreading across the connected struck rim. The falling runoff continues to draw before the ocean.

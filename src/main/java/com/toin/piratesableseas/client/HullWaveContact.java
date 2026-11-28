@@ -26,6 +26,7 @@ final class HullWaveContact {
     private static final double LEVEL_CONTACT_UP = Math.cos(Math.toRadians(5));
     private static final double TILTED_CONTACT_UP = Math.cos(Math.toRadians(15));
     private final Long2FloatOpenHashMap offsets = new Long2FloatOpenHashMap();
+    private final Long2FloatOpenHashMap contactDistances = new Long2FloatOpenHashMap();
     private final LongOpenHashSet chunks = new LongOpenHashSet();
     private final LongOpenHashSet blocks = new LongOpenHashSet();
     private final double[] a = new double[3], b = new double[3], c = new double[3];
@@ -33,6 +34,10 @@ final class HullWaveContact {
     private final Map<Object, Map<Rim, Contact>> contacts = new IdentityHashMap<>();
     private final Set<Object> submerged = Collections.newSetFromMap(new IdentityHashMap<>());
     private ClientLevel lastLevel;
+
+    HullWaveContact() {
+        contactDistances.defaultReturnValue(Float.POSITIVE_INFINITY);
+    }
 
     record Contact(double leftHead, double centerHead, double rightHead, double speed) {
         double head() { return Math.max(centerHead, Math.max(leftHead, rightHead)); }
@@ -46,6 +51,7 @@ final class HullWaveContact {
 
     void clear() {
         offsets.clear();
+        contactDistances.clear();
         chunks.clear();
         blocks.clear();
         contacts.clear();
@@ -56,17 +62,16 @@ final class HullWaveContact {
     Set<Object> submerged() { return submerged; }
 
     void prepare(RenderedOceanSurface ocean, HullInteriorQuery.RenderHulls hulls,
-            double cx, double cy, double cz, double radius) {
-        prepare(ocean, hulls, cx, cy, cz, radius, null, 0, 0);
+            double cx, double cy, double cz, double radius, double seaLevel) {
+        prepare(ocean, hulls, cx, cy, cz, radius, null, 0, 0, seaLevel);
     }
 
     void prepare(RenderedOceanSurface ocean, HullInteriorQuery.RenderHulls hulls,
             double cx, double cy, double cz, double radius, ClientLevel level, long tick, float partial) {
-        prepare(ocean, hulls, cx, cy, cz, radius, level, tick, partial,
-                level == null ? Double.POSITIVE_INFINITY : GerstnerOcean.getRestSurfaceHeight());
+        prepare(ocean, hulls, cx, cy, cz, radius, level, tick, partial, GerstnerOcean.getRestSurfaceHeight());
     }
 
-    void prepare(RenderedOceanSurface ocean, HullInteriorQuery.RenderHulls hulls,
+    private void prepare(RenderedOceanSurface ocean, HullInteriorQuery.RenderHulls hulls,
             double cx, double cy, double cz, double radius, ClientLevel level, long tick, float partial, double seaLevel) {
         if (level != lastLevel) { motions.clear(); lastLevel = level; }
         motions.values().removeIf(motion -> tick - motion.tick > 40 || tick < motion.tick);
@@ -84,7 +89,7 @@ final class HullWaveContact {
                 project(view, cx, cy, cz, support.minX(), support.y(), support.minZ(), a);
                 project(view, cx, cy, cz, support.maxX(), support.y(), support.minZ(), b);
                 project(view, cx, cy, cz, support.minX(), support.y(), support.maxZ(), c);
-                stamp(ocean, a, b, c, Math.min(CLEARANCE, support.depth() * 0.5) * view.sy(), strength, reach);
+                stamp(ocean, a, b, c, Math.min(CLEARANCE, support.depth() * 0.5) * view.sy(), strength, reach, seaLevel);
             }
             if (motion == null) continue;
             if (motion.tick != tick) {
@@ -165,11 +170,11 @@ final class HullWaveContact {
     }
 
     void stamp(RenderedOceanSurface ocean, double[] origin, double[] endX, double[] endZ, double inset, double strength) {
-        stamp(ocean, origin, endX, endZ, inset, strength, REACH);
+        stamp(ocean, origin, endX, endZ, inset, strength, REACH, Double.NEGATIVE_INFINITY);
     }
 
-    private void stamp(RenderedOceanSurface ocean, double[] origin, double[] endX, double[] endZ,
-            double inset, double strength, double reach) {
+    void stamp(RenderedOceanSurface ocean, double[] origin, double[] endX, double[] endZ,
+            double inset, double strength, double reach, double seaLevel) {
         double ux = endX[0] - origin[0], uz = endX[2] - origin[2], uy = endX[1] - origin[1];
         double vx = endZ[0] - origin[0], vz = endZ[2] - origin[2], vy = endZ[1] - origin[1];
         double det = ux * vz - uz * vx;
@@ -190,14 +195,20 @@ final class HullWaveContact {
             double s = (dx * vz - dz * vx) / det, t = (ux * dz - uz * dx) / det;
             double supportX = Math.clamp(s, 0, 1), supportZ = Math.clamp(t, 0, 1);
             double ds = s - supportX, dt = t - supportZ;
-            double distance = Math.hypot(ds * ux + dt * vx, ds * uz + dt * vz);
+            float distance = (float) Math.hypot(ds * ux + dt * vx, ds * uz + dt * vz);
             if (distance >= reach) continue;
+            long key = key(x, z);
+            float previousDistance = contactDistances.get(key);
+            if (distance > previousDistance) continue;
             // Outside the actual block use its edge height. Extending the tilted
             // plane across open sea would make the water lift or sink with the hull.
             double rimY = origin[1] + supportX * uy + supportZ * vy;
             double raw = ocean.rawHeightAt(wx, wz);
-            double overtopping = raw - rimY;
-            if (!Double.isFinite(raw) || overtopping <= 0) continue;
+            if (!Double.isFinite(raw)) continue;
+            // A submerged ledge can sit several blocks below calm water on an
+            // otherwise floating ship. It must not carve the sea down to that ledge.
+            double overtopping = Math.max(0, raw - Math.max(rimY, seaLevel));
+            double exposure = OceanMeshMath.smoothstep(-lowered, 0, rimY - seaLevel);
             // Gradually apply the clearance after the crest actually reaches the top.
             // The finite hull mask already handles ordinary waves below this height.
             double clearance = lowered * OceanMeshMath.smoothstep(0, lowered, overtopping);
@@ -205,9 +216,15 @@ final class HullWaveContact {
             double blendEdge = EDGE * crestWeight;
             double blendReach = lerp(EDGE, reach, crestWeight);
             double influence = (1 - OceanMeshMath.smoothstep(blendEdge, blendReach, distance)) * strength;
-            float delta = (float) (-(overtopping + clearance) * influence);
-            long key = key(x, z);
-            if (delta >= offsets.get(key)) continue;
+            float delta = (float) (-(overtopping + clearance) * influence * exposure);
+            // A low deck behind a tall wall must not lower the exterior sea
+            // through that wall. On a shared edge keep the higher contact.
+            if (distance == previousDistance && delta <= offsets.get(key)) continue;
+            contactDistances.put(key, distance);
+            if (delta == 0) {
+                offsets.remove(key);
+                continue;
+            }
             offsets.put(key, delta);
             // A sample on a cell boundary belongs to both cells. This forces
             // matching vertices on the adjoining tessellated edges.

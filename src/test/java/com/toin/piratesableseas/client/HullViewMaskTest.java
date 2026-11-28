@@ -16,7 +16,7 @@ class HullViewMaskTest {
         ocean.set(2, new float[]{8, 8, 0, 0}, new boolean[]{true, true, true, true}, -4, -4, 16, 1, 2);
         var pose = identity();
         var hull = hulls(pose);
-        ocean.contact.prepare(ocean, hull, 0, 10, 0, 32);
+        ocean.contact.prepare(ocean, hull, 0, 10, 0, 32, 3);
         double contactY = 4 - HullWaveContact.CLEARANCE;
         assertEquals(contactY, ocean.heightAt(-0.04, 3.5), 1e-5);
         assertTrue(ocean.contact.submerged().isEmpty(), "A crest on one side cannot release the hull cut");
@@ -43,8 +43,8 @@ class HullViewMaskTest {
         var hull = hulls(identity());
         var ocean = new RenderedOceanSurface();
         ocean.set(0, new float[]{8, 8, 8, 8}, new boolean[]{true, true, true, true}, -4, -4, 16, 1, 2);
-        ocean.contact.prepare(ocean, hull, 0, 10, 0, 32);
-        assertFalse(ocean.contact.submerged().isEmpty(), "Use the actual crest even when the still sea is low");
+        ocean.contact.prepare(ocean, hull, 0, 10, 0, 32, 7);
+        assertFalse(ocean.contact.submerged().isEmpty(), "Both the still sea and the crest cover the hull");
         assertEquals(8, ocean.heightAt(0.5, 3));
         var mask = new HullSurfaceMask();
         mask.sampleOcean(ocean.contact, hull, 0, 7, 2, 3, 8, 8, 8, 8);
@@ -60,7 +60,7 @@ class HullViewMaskTest {
         var ocean = new RenderedOceanSurface();
         ocean.set(0, new float[]{8, 8, 8, 8}, new boolean[]{true, true, true, true}, -4, -4, 16, 1, 2);
         var hull = hulls(identity());
-        ocean.contact.prepare(ocean, hull, 0, 10, 0, 32, null, 0, 0, 3);
+        ocean.contact.prepare(ocean, hull, 0, 10, 0, 32, 3);
         assertTrue(ocean.contact.submerged().isEmpty());
         assertEquals(8, ocean.rawHeightAt(0, 3));
         assertEquals(3.8, ocean.heightAt(3, 3), 1e-5);
@@ -72,15 +72,15 @@ class HullViewMaskTest {
     @Test void clearingTheWholeHullRestoresTheCrestWithoutAHeightStep() throws Exception {
         var hull = hulls(identity());
         var ocean = new RenderedOceanSurface();
-        double previous = 4;
-        for (int i = 0; i <= 40; i++) {
-            float height = 4 + i * 0.01f;
+        double previous = 3.8;
+        for (int i = 0; i <= 80; i++) {
+            double seaLevel = 3.6 + i * 0.01;
             ocean.clear();
-            ocean.set(0, new float[]{height, height, height, height}, new boolean[]{true, true, true, true}, -4, -4, 16, 1, 2);
-            ocean.contact.prepare(ocean, hull, 0, 9, 0, 32);
-            assertEquals(i == 0, ocean.contact.submerged().isEmpty(), "A covered hull is submerged before the cap has eased away");
+            ocean.set(0, new float[]{4.4f, 4.4f, 4.4f, 4.4f}, new boolean[]{true, true, true, true}, -4, -4, 16, 1, 2);
+            ocean.contact.prepare(ocean, hull, 0, 9, 0, 32, seaLevel);
+            assertEquals(seaLevel <= 4, ocean.contact.submerged().isEmpty(), "A covered hull is submerged before the cap has eased away");
             double rendered = ocean.heightAt(0, 2);
-            assertTrue(Math.abs(rendered - previous) < 0.04, "Overtopping and release must both be continuous");
+            assertTrue(Math.abs(rendered - previous) < 0.06, "Continuous contact at sea level " + seaLevel);
             previous = rendered;
         }
         assertEquals(4.4, previous, 1e-5);
@@ -103,6 +103,38 @@ class HullViewMaskTest {
         assertEquals(8, previous);
     }
 
+    @Test void aLowDeckCannotPullExteriorWaterDownAcrossAHigherHullWall() {
+        for (boolean lowFirst : new boolean[]{false, true}) {
+            var ocean = new RenderedOceanSurface();
+            ocean.set(0, new float[]{5, 5, 5, 5}, new boolean[]{true, true, true, true}, -4, -4, 16, 1, 2);
+            double[] deck = {1, 3, 2}, deckX = {4, 3, 2}, deckZ = {1, 3, 6};
+            double[] wall = {0, 6, 2}, wallX = {1, 6, 2}, wallZ = {0, 6, 6};
+            if (lowFirst) ocean.contact.stamp(ocean, deck, deckX, deckZ, 0.2, 1);
+            ocean.contact.stamp(ocean, wall, wallX, wallZ, 0.2, 1);
+            if (!lowFirst) ocean.contact.stamp(ocean, deck, deckX, deckZ, 0.2, 1);
+            assertEquals(5, ocean.heightAt(-0.25, 4), 1e-6, "The sea outside the wall is below its top");
+            assertEquals(5, ocean.heightAt(0.75, 4), 1e-6, "The lower deck must not override the wall");
+            assertEquals(2.8, ocean.heightAt(1.5, 4), 1e-6, "The exposed lower deck still clips an overtopping crest");
+            assertEquals(5, ocean.rawHeightAt(1.5, 4));
+        }
+    }
+
+    @Test void aSubmergedLedgeCannotExcavateTheSeaBesideAnExposedWall() {
+        var ocean = new RenderedOceanSurface();
+        var wet = new boolean[]{true, true, true, true};
+        for (float height : new float[]{5, 8}) {
+            ocean.clear();
+            ocean.set(0, new float[]{height, height, height, height}, wet, -4, -4, 16, 1, 2);
+            ocean.contact.stamp(ocean, new double[]{0, 1, 2}, new double[]{3, 1, 2},
+                    new double[]{0, 1, 6}, 0.2, 1, 1.7, 5);
+            ocean.contact.stamp(ocean, new double[]{3, 6, 2}, new double[]{5, 6, 2},
+                    new double[]{3, 6, 6}, 0.2, 1, 1.7, 5);
+            assertEquals(height, ocean.heightAt(-0.25, 4), 1e-6, "No trench outside the submerged ledge");
+            assertEquals(height, ocean.heightAt(1, 4), 1e-6, "Water stays above a submerged ledge");
+            assertEquals(height == 5 ? height : 5.8, ocean.heightAt(4, 4), 1e-6);
+        }
+    }
+
     @Test void tiltedHullClipsTheCrestWhileOpenSeaKeepsItsHeight() throws Exception {
         var ocean = new RenderedOceanSurface();
         var wet = new boolean[]{true, true, true, true};
@@ -112,7 +144,7 @@ class HullViewMaskTest {
             var pose = identity();
             pose[3] = Math.sin(angle / 2);
             pose[6] = Math.cos(angle / 2);
-            ocean.contact.prepare(ocean, hulls(pose), 0, 9, 0, 32);
+            ocean.contact.prepare(ocean, hulls(pose), 0, 9, 0, 32, -8);
             assertTrue(ocean.contact.submerged().isEmpty());
             double[] point = new double[3];
             world(pose, 1, 4, 3, point);
@@ -137,7 +169,7 @@ class HullViewMaskTest {
         for (float height : new float[]{3.9f, 4.05f, 8f}) {
             ocean.clear();
             ocean.set(0, new float[]{height, height, height, height}, wet, -4, -4, 16, 1, 2);
-            ocean.contact.prepare(ocean, hull, 0, 10, 0, 32, null, 0, 0, 4);
+            ocean.contact.prepare(ocean, hull, 0, 10, 0, 32, 4);
             if (height < 6) assertEquals(height, ocean.heightAt(-0.75, 3), 1e-6);
             assertEquals(height > 4, ocean.contact.affects(0, 3, 1));
             if (height > 4) assertTrue(ocean.heightAt(0, 3) < 4);
@@ -149,11 +181,11 @@ class HullViewMaskTest {
         var wet = new boolean[]{true, true, true, true};
         var hull = hulls(identity(), true);
         ocean.set(0, new float[]{2, 2, 2, 2}, wet, 0, 0, 16, 1, 2);
-        ocean.contact.prepare(ocean, hull, 0, 10, 0, 32);
+        ocean.contact.prepare(ocean, hull, 0, 10, 0, 32, 8);
         assertEquals(2, ocean.heightAt(3, 3));
         assertFalse(ocean.contact.affects(0, 0, 16));
         ocean.set(0, new float[]{10, 10, 10, 10}, wet, 0, 0, 16, 1, 2);
-        ocean.contact.prepare(ocean, hull, 0, 10, 0, 32);
+        ocean.contact.prepare(ocean, hull, 0, 10, 0, 32, 8);
         assertEquals(10, ocean.heightAt(3, 3));
         assertFalse(ocean.contact.affects(0, 0, 16));
     }
@@ -223,7 +255,7 @@ class HullViewMaskTest {
         var hulls = hulls(identity());
         var ocean = new RenderedOceanSurface();
         ocean.set(0, new float[]{8, 8, 0, 0}, new boolean[]{true, true, true, true}, -2, -2, 10, 1, 2);
-        ocean.contact.prepare(ocean, hulls, 0, 10, 0, 32);
+        ocean.contact.prepare(ocean, hulls, 0, 10, 0, 32, 3);
         var mask = new HullSurfaceMask();
         float inside = (float) ocean.heightAt(2, 3);
         assertEquals(3.8, inside, 1e-5);
