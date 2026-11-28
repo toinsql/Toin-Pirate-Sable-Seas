@@ -14,6 +14,10 @@ Para o estado mais recente por chat, decisões e pendências entre branches, con
 
 The detailed entries below preserve history; this consolidated handoff takes precedence where their status differs.
 ## Current state
+M8 flooded draft. Accumulated water loads the hull at the floodwater center of mass. Hydrostatic reserve fades smoothly above 65% fill and recovers when water is removed. Once the flood load exceeds the remaining reserve, hydrostatic and crest lift also fall progressively. Water drag continues to slow the descent. A small saturated compartment can retain enough reserve to float, while a larger flooded compartment can exceed the remaining support. Very large water loads approach a 1.25 dry-hull weight limit smoothly. Setting flood weight to zero disables both effects.
+
+The sinking force tapers with downward speed and accounts for Sable's own support. In an isolated world at the default weight, the 86-cell hull's position fell from Y=63.89 dry to Y=63.73 half full, then to Y=49.96 near the seabed when full. With 35 cells full, the smaller hull settled near Y=63.74 and stayed afloat. Draining both restored their dry waterlines. The QA used constant fill levels and calm wave settings.
+
 M8 closed-hull regression. In the 13 × 10 × 9 test vessel, calm water was displaced by up to 4.9 blocks around submerged ledges. An A/B capture isolated the crest cap from the finite hull clip. The cap now uses the nearest projected hull surface and fades at the rest waterline. Rest-height water does not activate the cap.
 
 On the same vessel and camera with no shader pack, the measured maximum displacement around the hull at wave height setting 0 fell from 4.93 to 0.26 blocks. The exposed strip below the waterline disappeared. The height-5 capture retained the exterior mesh against the hull. All 404 tests passed, including local occlusion, the original incoming head and the low-ledge regressions.

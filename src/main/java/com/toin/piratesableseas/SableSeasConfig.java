@@ -119,7 +119,8 @@ public class SableSeasConfig {
         serverBuilder.push("flooding");
         floodingEnabled = serverBuilder.define("enabled", true);
         floodRate = serverBuilder.defineInRange("rate", 0.3, 0.0, 10.0);
-        waterMassPerCell = serverBuilder.comment("Mass scale: 1000 gives 100 flooded cells half the ship mass.")
+        waterMassPerCell = serverBuilder.comment("Mass scale: 1000 gives 100 flooded cells half the dry hull mass.",
+                        "Flood water load is capped at 1.25 times the dry hull mass. Zero disables weight and buoyancy loss.")
                 .defineInRange("waterMassPerCell", 1000.0, 0.0, 1000000.0);
         serverBuilder.pop();
         SERVER_SPEC = serverBuilder.build();

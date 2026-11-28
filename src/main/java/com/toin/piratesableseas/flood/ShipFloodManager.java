@@ -96,14 +96,15 @@ public final class ShipFloodManager {
         return removed;
     }
 
-    public static void tick(ServerLevel level, Object subLevel, long gameTime) {
-        if (!SableSeasConfig.floodingEnabled.get() || SableSubLevelHandler.isRemoved(subLevel)) return;
+    /** Updates flood weight and returns the flotation available to the hull this tick. */
+    public static FloodBuoyancyMath.Hydrostatics tick(ServerLevel level, Object subLevel, long gameTime) {
+        if (!SableSeasConfig.floodingEnabled.get() || SableSubLevelHandler.isRemoved(subLevel)) return FloodBuoyancyMath.DRY;
         try {
             Object rawId = subLevel.getClass().getMethod("getUniqueId").invoke(subLevel);
-            if (rawId == null) return;
+            if (rawId == null) return FloodBuoyancyMath.DRY;
             String id = rawId.toString();
             HullInteriorMap map = HullInteriorManager.getOrComputeFloodInterior(level, subLevel, gameTime);
-            if (map == null) return;
+            if (map == null) return FloodBuoyancyMath.DRY;
             Map<String, ShipFlood> ships = LEVELS.computeIfAbsent(level, ignored -> new HashMap<>());
             ShipFlood ship = ships.get(id);
             if (ship == null) {
@@ -120,7 +121,7 @@ public final class ShipFloodManager {
             ship.lastSeen = gameTime;
             double[] pose = ship.pose;
             ship.hasPose = SableSubLevelHandler.getInteriorTransform(subLevel, pose);
-            if (!ship.hasPose) return;
+            if (!ship.hasPose) return FloodBuoyancyMath.DRY;
             double[] center = new double[3];
             transform(pose, ((double) map.minX() + map.maxX() + 1) * 0.5,
                     ((double) map.minY() + map.maxY() + 1) * 0.5,
@@ -231,12 +232,12 @@ public final class ShipFloodManager {
                     float amount = ship.grid.get(x, y, z);
                     volume += amount; cx += amount * (x + 0.5); cy += amount * (y + 0.5); cz += amount * (z + 0.5);
                 }
-            if (volume > 0) {
+            double massScale = SableSeasConfig.waterMassPerCell.get();
+            double waterLoad = FloodBuoyancyMath.waterLoad(volume, massScale);
+            if (waterLoad > 0) {
                 double[] world = new double[3];
                 transform(pose, cx / volume, cy / volume, cz / volume, world);
-                // Default 1000 gives mass * 0.5 for 100 full cells, independent of hull density.
-                double waterMass = volume * SableSeasConfig.waterMassPerCell.get()
-                        * SableSubLevelHandler.floodHullMass(subLevel) / 200000.0;
+                double waterMass = waterLoad * SableSubLevelHandler.floodHullMass(subLevel);
                 SableSubLevelHandler.applyFloodWeight(level, subLevel, waterMass, world[0], world[1], world[2]);
             }
             if (gameTime % 100 == 0) {
@@ -246,7 +247,10 @@ public final class ShipFloodManager {
                 }
                 ships.entrySet().removeIf(e -> gameTime - e.getValue().lastSeen > 200);
             }
-        } catch (Throwable ignored) {}
+            return FloodBuoyancyMath.hydrostatics(volume, map.interiorCount(), massScale, waterLoad);
+        } catch (Throwable ignored) {
+            return FloodBuoyancyMath.DRY;
+        }
     }
 
     public record DebugStatus(String id, int interiorCells, float volume, int openings) {}

@@ -1,6 +1,8 @@
 package com.toin.piratesableseas.compat.aeronautics;
 
 import com.mojang.logging.LogUtils;
+import com.toin.piratesableseas.flood.FloodBuoyancyMath;
+import com.toin.piratesableseas.flood.ShipFloodManager;
 import com.toin.piratesableseas.hull.HullInteriorManager;
 import com.toin.piratesableseas.hull.HullInteriorQuery;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
@@ -305,8 +307,8 @@ public final class SableSubLevelHandler {
 
             for (Object subLevel : subLevels) {
                 if (subLevel == null) continue;
-                com.toin.piratesableseas.flood.ShipFloodManager.tick(level, subLevel, gameTime);
-                simulateSubLevelHydrodynamics(level, subLevel, gameTime, deltaTime);
+                var hydrostatics = ShipFloodManager.tick(level, subLevel, gameTime);
+                simulateSubLevelHydrodynamics(level, subLevel, gameTime, deltaTime, hydrostatics);
             }
         } catch (Throwable t) {
             LOGGER.warn("[SableSeas] Error in processSubLevels loop: {}", t.getMessage());
@@ -613,7 +615,8 @@ public final class SableSubLevelHandler {
             ServerLevel level,
             Object subLevel,
             long gameTime,
-            double deltaTime
+            double deltaTime,
+            FloodBuoyancyMath.Hydrostatics hydrostatics
     ) {
         try {
             // Guard: Check if sublevel is already marked removed / dismantled
@@ -846,7 +849,7 @@ public final class SableSubLevelHandler {
 
                 if (submerged) {
                     double sigma = Math.min(1.0, immersion / d0);
-                    double excessImmersion = (immersion > d0) ? Math.min(1.5, (immersion - d0) / d0) : 0.0;
+                    double reserveUsed = FloodBuoyancyMath.restoringSupport(immersion / d0, hydrostatics.reserve());
                     sumImmersionWeight += sigma * hp.areaWeight;
                     sumAdhereImmersionWeight += sigma * hp.areaWeight * hp.adherenceFactor;
                     sumWaveVel += waveVelY * sigma * hp.areaWeight;
@@ -855,8 +858,8 @@ public final class SableSubLevelHandler {
                     // 1. Continuous Archimedean Buoyancy:
                     // Physical hydrostatic support always acts when submerged to support the hull.
                     double fEqPoint = (mass * GRAVITY) * hp.areaWeight * sigma;
-                    double fRestorePoint = (mass * GRAVITY * 1.5) * hp.areaWeight * excessImmersion;
-                    double fBuoyancyMag = fEqPoint + fRestorePoint;
+                    double fRestorePoint = (mass * GRAVITY) * hp.areaWeight * reserveUsed;
+                    double fBuoyancyMag = (fEqPoint + fRestorePoint) * hydrostatics.retainedLift();
                     WaveVec3 fBuoyancy = waveNormal.scale(fBuoyancyMag);
 
                     // 2. Wave orbital flow drag & pushing along sea swells:
@@ -870,7 +873,7 @@ public final class SableSubLevelHandler {
                     if (vRelVertical > 0.05 && sigma > 0.02) {
                         double speedLiftBonus = 1.0 + Math.min(1.5, shipSpeed / 10.0);
                         double slamMag = Math.min(mass * 1.8 * hp.areaWeight, mass * vRelVertical * 0.95 * hp.areaWeight) * speedLiftBonus;
-                        fSlam = new WaveVec3(0.0, slamMag, 0.0);
+                        fSlam = new WaveVec3(0.0, slamMag * hydrostatics.retainedLift(), 0.0);
                     }
 
                     fPointTotal = fPointTotal.add(fBuoyancy).add(fDrag).add(fSlam);
@@ -884,6 +887,10 @@ public final class SableSubLevelHandler {
 
             // Submersion fraction of total hull [0.0, 1.0]
             double subFrac = Math.min(1.0, sumImmersionWeight);
+            double sinkingAcceleration = FloodBuoyancyMath.sinkingAcceleration(vLin.y(), hydrostatics);
+            if (sinkingAcceleration > 0 && subFrac > 0) {
+                netForce = netForce.add(0, -mass * subFrac * sinkingAcceleration, 0);
+            }
             if (subFrac < 1e-4 && netForce.lengthSquared() < 1e-6 && !(currentWorks && comCurrent.speed() > 0.0)) {
                 // Not in water, no active impulses, and current not active on this idle vessel
                 dynamics.lastLinVel = new Vector3d(vLin.x(), vLin.y(), vLin.z());
