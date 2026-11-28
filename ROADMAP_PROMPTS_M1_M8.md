@@ -1,17 +1,20 @@
 # Sable Seas – Roadmap de Prompts (M0 … M18)
 
+O usuário encerrou este roadmap como ciclo de planejamento em 28/11/2026. Consulte [CONTEXT.md](CONTEXT.md) para navegar pelo código e o [índice dos chats](PROGRESSO_DOS_CHATS.md) para o estado real, a cobertura de QA, as metas pendentes de OPT2 e a discussão de Casco Realista.
+
 ## Atualização de progresso após uma tarefa
 
 Depois de cada subtarefa, peça a atualização abaixo no mesmo chat. Ao acrescentar, remover ou reorganizar tarefas, atualize também a sequência neste prompt e as tabelas de ordem e de chats. Atualize o escopo de OPT2 com os novos sistemas e mantenha OPT2 como a última tarefa, depois de todos os outros marcos. Para tarefas opcionais ignoradas, registre a decisão e siga para a próxima aplicável.
 
 ```text
-TASK: Update PROGRESS.md based on what we just did. Do not change any code.
+TASK: Update PROGRESS.md and PROGRESSO_DOS_CHATS.md based on what we just did. Do not change any code.
 
 1. Add one line to "Done" with the prompt ID, a few words about the completed work, and the main files created or changed. If the task was partial or skipped, record that honestly instead of claiming it was completed.
 2. Rewrite "Current state" to reflect the project now; replace the old text rather than appending. Use available evidence and do not assume unverified behavior.
 3. Update "Known problems": remove what was fixed, add anything still failing or skipped, and identify tests or manual checks that were not run or did not pass. Write "none" if empty.
-4. Set "Next step" to the next applicable prompt in this order: M0.1, M0.2, M2.1–M2.4, M10.1–M10.4, M1.1–M1.4, M12.1–M12.4, M3.1–M3.4, M11.1–M11.4, M13.1–M13.4, M14.1–M14.5, M9.1, M9.2, M15.1, M16.1, M16.2, M4.1–M4.3, M5.1–M5.6, M17.1, M18.1–M18.4, OPT1, M6.1, M6.0, M6.2–M6.7, M7.1–M7.9, M8.1–M8.9, OPT2. If the current task is incomplete, keep it as the next step. Respect optional tasks and record any decision to skip them. If all applicable tasks are complete, say so.
-5. Keep the entire file under 40 lines. If "Done" gets long, merge older entries into one line per milestone without losing important unresolved information.
+4. Keep "Next step" aligned with the user's current plan and the latest verified state. Record incomplete checks and any decision to skip an optional task. Use this roadmap's dependency order when resuming one of its tasks.
+5. Keep new handoff summaries under 40 lines and preserve historical evidence.
+6. Update the linked chat entry in PROGRESSO_DOS_CHATS.md. Record the date, branch, verification and remaining work. Keep other chats' contributions.
 ```
 
 Cada bloco de tarefa é independente: selecione o modelo e effort do título e cole P0 seguido da tarefa. Execute uma subtarefa por vez. As escolhas são estimativas, sem garantia de custo ou qualidade; disponibilidade e franquia dependem da conta. Ciclos são instruções no prompt, não repetição automática. Use Goal apenas se disponível e necessário para um trabalho longo e incerto, com orçamento definido.

@@ -1,8 +1,8 @@
 # Sable Seas - Progress
 
-Para o estado mais recente por chat, decisões e pendências entre branches, consulte [Progresso dos chats do Sable Seas](PROGRESSO_DOS_CHATS.md).
+Para começar um novo chat, leia [CONTEXT.md](CONTEXT.md). O [índice dos chats](PROGRESSO_DOS_CHATS.md) registra as decisões mais recentes, o estado entre branches e o planejamento de Casco Realista. Esta página preserva o histórico técnico e as evidências por mudança.
 
-## Consolidated handoff — 2026-11-16
+## M7/M8 handoff — 2026-11-16
 - Published branch: `codex/m8-flooding` on `origin` (GitHub); includes M8 corrections `db287c5` and M7 repair `1de9002`. Earlier notes saying M8 is unpushed are historical and superseded here.
 - M8 flooding .1–.9 is implemented. The current work now moves to user-directed visual improvements; do not infer or implement the next feature before it is specified.
 - Ownership: M8's independent `ship_window_view` handles cameras at/above mean sea level, visible unobstructed glass within 20 world blocks, regardless of relative pane height. M7 handles cameras below mean sea level inside actively occluded hull interiors. Keep their shaders separate.
@@ -12,9 +12,9 @@ Para o estado mais recente por chat, decisões e pendências entre branches, con
 - Earlier limited in-world captures exist, but these last review corrections have no new in-game or FPS validation. Multiplayer, other angles and visual tuning still need feedback.
 - Preserve the existing deletion of `run/mods/aero_cam_sync-1.4.0.jar` outside milestone commits. No merge into main or reconciliation with the independent performance branch has been performed.
 
-The detailed entries below preserve history; this consolidated handoff takes precedence where their status differs.
+The handoff above records the November 16 integration. Later results and pending checks appear below and in the chat index.
 ## Current state
-OPT2 performance on `codex/m8-flooding`, based on `7311c48`. Foam injection evaluates the ambient crest scalar with the exact inverse mapping. Shoreline preparation compares exact half-block squared distances before evaluating the winning distance. The flooded-surface renderer reuses its clipping buffer. Two controlled coast pairs reduced median frame time from 21.79–24.54 ms to 19.26–19.42 ms and render-thread allocation from 99.61–110.65 to 51.81–54.52 MB/s. The 50–60 FPS floor without shaders and 30 FPS floor with shaders remain open. The coast frame p95 was 28.62–29.96 ms, and the flooded ship with SDV averaged 9.31 FPS. See [OPT2 measurements and repeat instructions](docs/notes/OPT2_performance.md).
+OPT2 measured round `bddeb04` on `codex/m8-flooding`, based on `7311c48`. Foam injection evaluates the ambient crest scalar with the exact inverse mapping. Shoreline preparation compares exact half-block squared distances before evaluating the winning distance. The flooded-surface renderer reuses its clipping buffer. Two controlled coast pairs reduced median frame time from 21.79–24.54 ms to 19.26–19.42 ms and render-thread allocation from 99.61–110.65 to 51.81–54.52 MB/s. The coast frame p95 was 28.62–29.96 ms, and the flooded ship with SDV averaged 9.31 FPS. The sustained 50–60 FPS floor without shaders and 30 FPS floor with shaders remain open. See [OPT2 measurements and repeat instructions](docs/notes/OPT2_performance.md).
 
 M8 flooded draft. Accumulated water loads the hull at the floodwater center of mass. Hydrostatic reserve fades smoothly above 65% fill and recovers when water is removed. Once the flood load exceeds the remaining reserve, hydrostatic and crest lift also fall progressively. Water drag continues to slow the descent. A small saturated compartment can retain enough reserve to float, while a larger flooded compartment can exceed the remaining support. Very large water loads approach a 1.25 dry-hull weight limit smoothly. Setting flood weight to zero disables both effects.
 
