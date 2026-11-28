@@ -290,9 +290,9 @@ class HullViewMaskTest {
                 && (y == 0 || (roof && y == 4) || (y >= 1 && y <= 3 && (x == 0 || x == 6 || z == 0 || z == 6))),
                 0, 0, 0, 6, 5, 6, 0, Map.of(), null);
         var factory = HullInteriorQuery.class.getDeclaredMethod("candidate", Object.class,
-                HullInteriorMap.class, HullInteriorMap.class, String.class, double[].class);
+                HullInteriorMap.class, String.class, double[].class);
         factory.setAccessible(true);
-        Object candidate = factory.invoke(null, null, map, map, "test", pose);
+        Object candidate = factory.invoke(null, null, map, "test", pose);
         Object candidates = Array.newInstance(factory.getReturnType(), 1);
         Array.set(candidates, 0, candidate);
         var constructor = HullInteriorQuery.RenderHulls.class.getDeclaredConstructor(candidates.getClass());

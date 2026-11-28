@@ -31,7 +31,7 @@ public final class HullInteriorQuery {
         final double[] transform = new double[10];
     }
 
-    private record Candidate(Object sublevel, HullInteriorMap map, HullInteriorMap floodMap, String shipId,
+    private record Candidate(Object sublevel, HullInteriorMap map, String shipId,
             double ox, double oy, double oz,
             double qx, double qy, double qz, double qw, double sx, double sy, double sz,
             double cx, double cy, double cz, double radiusSquared) {}
@@ -70,11 +70,10 @@ public final class HullInteriorQuery {
                 if (map == null) continue;
                 double[] pose = new double[10];
                 if (!SableSubLevelHandler.getInteriorTransform(sublevel, pose)) continue;
-                HullInteriorMap floodMap = HullInteriorManager.getOrComputeFloodInterior(level, sublevel, gameTime);
                 String id = null;
                 try { Object value = sublevel.getClass().getMethod("getUniqueId").invoke(sublevel);
                     if (value != null) id = value.toString(); } catch (Throwable ignored) {}
-                Candidate candidate = candidate(sublevel, map, floodMap, id, pose);
+                Candidate candidate = candidate(sublevel, map, id, pose);
                 if (candidate == null) continue;
                 candidates.add(candidate);
                 double radius = Math.sqrt(candidate.radiusSquared);
@@ -145,7 +144,7 @@ public final class HullInteriorQuery {
         for (int i = 0; i < poses.length; i++) {
             Candidate current = snapshot.candidates[i];
             Candidate render = SableSubLevelHandler.getInteriorTransform(current.sublevel, partialTick, transform)
-                    ? candidate(current.sublevel, current.map, current.floodMap, current.shipId, transform) : null;
+                    ? candidate(current.sublevel, current.map, current.shipId, transform) : null;
             poses[i] = render != null ? render : current;
         }
         snapshot.renderPartialTick = partialTick;
@@ -253,7 +252,7 @@ public final class HullInteriorQuery {
             if (dx * dx + dy * dy + dz * dz > c.radiusSquared) continue;
             HullTransformMath.worldToLocal(x, y, z, c.ox, c.oy, c.oz, c.qx, c.qy, c.qz, c.qw, local);
             if (c.map.excludesWater(local[0] / c.sx, local[1] / c.sy, local[2] / c.sz)
-                    || (c.floodMap != null && c.floodMap.isInterior(Mth.floor(local[0] / c.sx), Mth.floor(local[1] / c.sy), Mth.floor(local[2] / c.sz))))
+                    || c.map.isInterior(Mth.floor(local[0] / c.sx), Mth.floor(local[1] / c.sy), Mth.floor(local[2] / c.sz)))
                 return new FloodShip(c.sublevel, c.shipId);
         }
         return null;
@@ -269,7 +268,7 @@ public final class HullInteriorQuery {
         return floodAt(level, x, y, z, 1, false);
     }
 
-    /** The M8 compartment is independent of M7's dry/occlusion mask after a breach. */
+    /** Tests compartment occupancy using interior cells, excluding the hull's render mask. */
     public static boolean isFloodInterior(Level level, double x, double y, double z) {
         return floodAt(level, x, y, z, 0, true) > 0;
     }
@@ -291,14 +290,14 @@ public final class HullInteriorQuery {
         if (candidates == null) return 0;
         float result = 0;
         for (Candidate c : candidates) {
-            if (c.floodMap == null || c.shipId == null) continue;
+            if (c.shipId == null) continue;
             if (level instanceof ServerLevel server ? !ShipFloodManager.hasShip(server, c.shipId)
                     : ClientFloodCache.get(c.shipId) == null) continue;
             double dx = x - c.cx, dy = y - c.cy, dz = z - c.cz;
             if (dx * dx + dy * dy + dz * dz > c.radiusSquared) continue;
             HullTransformMath.worldToLocal(x, y, z, c.ox, c.oy, c.oz, c.qx, c.qy, c.qz, c.qw, local);
             int lx = Mth.floor(local[0] / c.sx), ly = Mth.floor(local[1] / c.sy), lz = Mth.floor(local[2] / c.sz);
-            if (!c.floodMap.isInterior(lx, ly, lz)) continue;
+            if (!c.map.isInterior(lx, ly, lz)) continue;
             if (membership) return 1;
             float value = level instanceof ServerLevel server
                     ? ShipFloodManager.levelAt(server, c.shipId, lx, ly + above, lz)
@@ -408,7 +407,7 @@ public final class HullInteriorQuery {
                 && isDryInterior(level, x, Math.nextDown(box.maxY), z);
     }
 
-    private static Candidate candidate(Object sublevel, HullInteriorMap map, HullInteriorMap floodMap, String shipId, double[] p) {
+    private static Candidate candidate(Object sublevel, HullInteriorMap map, String shipId, double[] p) {
         for (double value : p) if (!Double.isFinite(value)) return null;
         double norm = Math.sqrt(p[3] * p[3] + p[4] * p[4] + p[5] * p[5] + p[6] * p[6]);
         if (!(norm > 0.0) || !Double.isFinite(norm) || p[7] == 0 || p[8] == 0 || p[9] == 0) return null;
@@ -428,7 +427,7 @@ public final class HullInteriorQuery {
         double radiusSquared = Math.pow(Math.sqrt(hx * hx + hy * hy + hz * hz) + 4, 2);
         if (!Double.isFinite(radiusSquared)) return null;
         map.crestMask(); // Prepare immutable columns before any ocean vertex loop or worker lookup.
-        return new Candidate(sublevel, map, floodMap, shipId, p[0], p[1], p[2], qx, qy, qz, qw, p[7], p[8], p[9], cx, cy, cz, radiusSquared);
+        return new Candidate(sublevel, map, shipId, p[0], p[1], p[2], qx, qy, qz, qw, p[7], p[8], p[9], cx, cy, cz, radiusSquared);
     }
 
     private static int cell(double coordinate) { return (int) Math.floor(coordinate / CELL_SIZE); }

@@ -246,3 +246,49 @@ Para repetir a captura da versão final em uma cópia da enseada, a partir do Po
 ./tools/performance/opt2/run.ps1 -Run traversal-coast-repeat -Scene coast -TimingOnly
 ./tools/performance/opt2/stats.ps1 traversal-coast-repeat
 ```
+
+## Reaproveitamento dos mapas do casco — 28/11/2026
+
+`HullInteriorQuery.update` pedia dois mapas por casco, e desde `de5524b` ambas as consultas classificavam a mesma geometria com `computeStructural`. O alagamento consultava as células internas, enquanto a oclusão incluía as faces sólidas e formas parciais junto a essas células. Na nova linha de base, `HullInteriorManager.getOrCompute` apareceu em 57 de 1.023 amostras inclusivas do servidor integrado. O JFR também apontou `snapshot` entre os principais pontos de alocação ponderada do mod.
+
+- O nível lógico e o sublevel identificam um único mapa estrutural. A simulação de alagamento segue usando as células internas, e a renderização segue usando a máscara de oclusão.
+- Em cascos de até 20.000 células, a leitura periódica em 40 ticks compara a ocupação e as formas parciais com a última geometria. Se os limites e os dados coincidem, o mapa e a máscara de crista são reaproveitados, e o servidor evita remapear a mesma grade de água. Mudanças de geometria continuam recalculando o interior com a classificação anterior.
+- O cache retém até 64 mapas e descarta diretamente o menos usado recentemente. A fila assíncrona para cascos maiores continua publicando pelo identificador da geração, que é invalidado em edição, troca de plot ou descarte.
+
+As capturas usam fontes de `a689b57` arquivadas para a linha de base e cópias de ambos os mundos e configurações em `E:/SableSeas-OPT2-a689b57`, por espaço disponível. Os dois lados leem do mesmo volume. O ensaio usa o mesmo cliente, hardware, mods, predefinição HIGH, distâncias de 8/8 chunks, 854 × 480 e a janela de 35 s indicada acima. A instrumentação JFR e CPU/GPU foi ativada somente no par de perfil do casco. A configuração final de produção exclui o código de medição.
+
+| Captura `-TimingOnly` | Quadros | FPS médios | Quadro mediana / p95 / p99 (ms) | Ticks | Tick mediana / p95 / p99 (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `before-sdv-flood` | 546 | 15,60 | 62,13 / 83,68 / 95,63 | 699 | 33,21 / 57,61 / 81,05 |
+| `after-sdv-flood` | 629 | 17,97 | 52,32 / 81,98 / 111,43 | 711 | 30,80 / 56,89 / 83,05 |
+| `before-coast` | 1.279 | 36,54 | 27,14 / 37,27 / 42,11 | 700 | 15,26 / 21,44 / 35,02 |
+| `after-coast` | 1.397 | 39,91 | 24,63 / 35,55 / 41,52 | 700 | 14,81 / 22,93 / 30,56 |
+
+No casco com SDV, as duas execuções confirmaram 43,0 blocos³ em 86 células e o mesmo número inicial de aberturas. A média subiu 15,2% e o p95 de quadro caiu 2,0% nesse par. O p99 piorou. A enseada também variou entre as duas execuções. Carga externa e estado preciso da simulação durante as janelas de `-TimingOnly` ficaram sem medição, por isso esses pares indicam a cadência observada e ainda não isolam o ganho de FPS do cache. Os pisos seguem abertos. O cliente alagado depois da alteração registrou `ClosedChannelException` durante o desligamento deliberado, depois de gravar a amostra. O salvamento e o Gradle terminaram com sucesso.
+
+| Perfil do casco com SDV | `before-profile` | `after-profile` |
+| --- | ---: | ---: |
+| `getOrCompute` nas amostras do servidor integrado | 57 / 1.023 | 12 / 1.187 |
+| `getOrCompute` nas amostras da thread de renderização | 21 / 1.140 | 6 / 1.830 |
+| Alocação do servidor integrado (MB/s) | 45,77 | 38,29 |
+| Alocação da thread de renderização (MB/s) | 58,09 | 61,66 |
+| Carga total média da máquina no JFR | 83,75% | 93,52% |
+| FPS médios com instrumentação de CPU/GPU | 5,57 | 8,54 |
+| Quadro mediana / p95 / p99 (ms) | 89,88 / 675,82 / 805,28 | 81,97 / 447,17 / 550,21 |
+| p95 da GPU em `GameRenderer.render` (ms) | 15,68 | 16,40 |
+
+As contagens JFR são inclusivas. Os dois perfis tiveram 11 pausas de GC, somando 204,57 e 220,50 ms, respectivamente. A frequência de amostras do mapa e a alocação do servidor caíram. As capturas ao fim da janela mostram o casco, a água e a espuma no mesmo enquadramento, com fases de onda diferentes. O contato da crista `HullWaveContact.stamp` ainda apareceu em 105 das 1.830 amostras da thread de renderização depois do ajuste.
+
+Os hashes registrados de `level.dat`, opções, configurações, JARs dos mods e ZIP de SDV conferiram entre as versões de cada par. Os snapshots dos mundos originais também conservaram os hashes da linha de base. Os 417 testes JUnit passaram em 75 suítes. Os novos testes exercitam renovação sem recomputar, formas parciais, mudança de limites e conservação ao remapear um casco aberto e reparado.
+
+`map-edit-qa`, em uma cópia independente, verificou que o servidor devolveu o mesmo objeto para as duas consultas e o reaproveitou por 85 ticks. O teste removeu um bloco real da parede e restaurou seu estado no tick seguinte. As duas edições produziram mapas novos. O casco voltou a 86 células, e o volume permaneceu em 43,0 blocos³ durante a abertura e o reparo. Nessa verificação, a taxa de entrada foi temporariamente zerada na cópia para isolar a conservação no remapeamento e voltou ao valor original ao fim. As capturas de desempenho usaram a taxa padrão da configuração copiada durante todo o ensaio.
+
+A compilação normal em Java 21 passou e excluiu as classes de medição `Opt2Capture` e `Opt2HullQa`. As verificações `sdvMarineCheck`, `vanillaMarineFogCheck` e `shipWindowCheck` também passaram.
+
+Para repetir a captura do casco em PowerShell 7, nesse checkout com volume externo já preparado:
+
+```powershell
+$env:SABLE_OPT2_HULL_RUNS = 'E:/SableSeas-OPT2-a689b57'
+./build/opt2/hull-run.ps1 -Run hull-repeat -Scene ship-flood -Mode sdv -TimingOnly
+./build/opt2/hull-stats.ps1 hull-repeat
+```
