@@ -11,6 +11,28 @@ import static org.junit.jupiter.api.Assertions.*;
 class EnclosureTraversalTest {
 
     @Test
+    void nestedSearchKeepsOuterQueueAndVisitedColumns() {
+        EnclosureMath.SolidGridQuery line = (x, z) -> x >= 0 && x < 9 && z == 0;
+        EnclosureMath.SolidGridQuery nested = (x, z) -> {
+            if (x == 2 && z == -1) {
+                assertTrue(EnclosureMath.hasConnectedCluster((a, b) -> true, -32, 16, 70));
+            }
+            return line.isSolid(x, z);
+        };
+        assertTrue(EnclosureMath.hasConnectedCluster(nested, 0, 0, 9));
+        assertFalse(EnclosureMath.hasConnectedCluster(nested, 0, 0, 10));
+    }
+
+    @Test
+    void depthLimitAndCoordinateWrapMatchCardinalNeighbours() {
+        EnclosureMath.SolidGridQuery line = (x, z) -> x >= 0 && z == 0;
+        assertTrue(EnclosureMath.hasConnectedCluster(line, 0, 0, 33));
+        assertFalse(EnclosureMath.hasConnectedCluster(line, 0, 0, 34));
+        assertTrue(EnclosureMath.hasConnectedCluster((x, z) -> z == -15
+                && (x == Integer.MAX_VALUE || x == Integer.MIN_VALUE), Integer.MAX_VALUE, -15, 2));
+    }
+
+    @Test
     void cardinalOrderAndEarlyExitStayStableAcrossIndependentQueries() {
         List<String> visited = new ArrayList<>();
         EnclosureMath.SolidGridQuery grid = (x, z) -> {

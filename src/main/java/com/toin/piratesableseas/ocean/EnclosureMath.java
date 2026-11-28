@@ -1,8 +1,6 @@
 package com.toin.piratesableseas.ocean;
 
-import java.util.ArrayDeque;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.BitSet;
 
 /**
  * Pure static mathematical helper for water body enclosure classification.
@@ -17,6 +15,7 @@ public final class EnclosureMath {
     public static final int MAX_QUEUE_SIZE = 32;
 
     private static final int[][] CARDINAL_DIRECTIONS = {{0, -1}, {0, 1}, {1, 0}, {-1, 0}};
+    private static final ThreadLocal<ClusterSearch> CLUSTER_SEARCH = ThreadLocal.withInitial(ClusterSearch::new);
 
     public static final int SHALLOW_WATER_DEPTH_THRESHOLD = 10;
     public static final int NARROW_PASSAGE_DISTANCE_THRESHOLD = 150;
@@ -208,45 +207,57 @@ public final class EnclosureMath {
             return true;
         }
 
-        Set<Long> visited = new HashSet<>();
-        ArrayDeque<int[]> queue = new ArrayDeque<>();
+        ClusterSearch search = CLUSTER_SEARCH.get();
+        if (search.inUse) search = new ClusterSearch();
+        search.inUse = true;
+        try {
+            return search.contains(query, startX, startZ, minSize);
+        } finally {
+            search.inUse = false;
+        }
+    }
 
-        long startKey = (((long) startX) << 32) | (startZ & 0xFFFFFFFFL);
-        visited.add(startKey);
-        queue.add(new int[]{startX, startZ, 0});
+    private static final class ClusterSearch {
+        private final BitSet visited = new BitSet();
+        private final int[] queueX = new int[MAX_QUEUE_SIZE];
+        private final int[] queueZ = new int[MAX_QUEUE_SIZE];
+        private final int[] queueDepth = new int[MAX_QUEUE_SIZE];
+        private boolean inUse;
 
-        int count = 1;
+        private boolean contains(SolidGridQuery query, int startX, int startZ, int minSize) {
+            // Each tested neighbour is at most one step beyond the solid path already counted.
+            int radius = Math.min(MAX_SEARCH_DEPTH, minSize - 1);
+            int width = 2 * radius + 1;
+            visited.clear();
+            visited.set(radius * width + radius);
+            queueX[0] = startX;
+            queueZ[0] = startZ;
+            queueDepth[0] = 0;
+            int head = 0, size = 1, count = 1;
+            while (size > 0) {
+                int x = queueX[head], z = queueZ[head], depth = queueDepth[head];
+                head = (head + 1) % MAX_QUEUE_SIZE;
+                size--;
+                if (depth >= MAX_SEARCH_DEPTH) continue;
 
-        while (!queue.isEmpty()) {
-            int[] curr = queue.poll();
-            int cx = curr[0];
-            int cz = curr[1];
-            int depth = curr[2];
-
-            if (depth >= MAX_SEARCH_DEPTH) {
-                continue;
-            }
-
-            for (int[] d : CARDINAL_DIRECTIONS) {
-                int nx = cx + d[0];
-                int nz = cz + d[1];
-                long key = (((long) nx) << 32) | (nz & 0xFFFFFFFFL);
-
-                if (visited.add(key)) {
-                    if (query.isSolid(nx, nz)) {
-                        count++;
-                        if (count >= minSize) {
-                            return true;
-                        }
-                        if (queue.size() < MAX_QUEUE_SIZE) {
-                            queue.add(new int[]{nx, nz, depth + 1});
-                        }
+                for (int[] direction : CARDINAL_DIRECTIONS) {
+                    int nx = x + direction[0], nz = z + direction[1];
+                    int bit = (nx - startX + radius) * width + (nz - startZ + radius);
+                    if (visited.get(bit)) continue;
+                    visited.set(bit);
+                    if (!query.isSolid(nx, nz)) continue;
+                    if (++count >= minSize) return true;
+                    if (size < MAX_QUEUE_SIZE) {
+                        int tail = (head + size) % MAX_QUEUE_SIZE;
+                        queueX[tail] = nx;
+                        queueZ[tail] = nz;
+                        queueDepth[tail] = depth + 1;
+                        size++;
                     }
                 }
             }
+            return false;
         }
-
-        return count >= minSize;
     }
 
     /**

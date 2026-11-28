@@ -214,3 +214,35 @@ Os pisos ficam em aberto. O critério é p95 de até 20 ms para 50 FPS, até 16,
 No perfil do casco com SDV, `OceanRenderer.onRenderLevelStage` apareceu em 640 de 1.373 amostras da thread de renderização. `OceanEnvironment.getWaveFactor` apareceu em 96, `HullWaveContact.prepare` em 70 e `HullInteriorManager.getOrCompute` em 63. São contagens inclusivas. No servidor integrado, `CoastalWaveField.tick` apareceu em 181 de 1.008 amostras. A GPU teve p95 de 15,94 ms no trecho de renderização instrumentado. O próximo par deve medir esses caminhos de CPU sob a mesma carga, mantendo a cena e a qualidade fixas.
 
 Java 21 compilou e os 412 testes JUnit passaram em 74 suítes. `sdvMarineCheck`, `vanillaMarineFogCheck` e `shipWindowCheck` passaram. A compilação normal deixou a classe `Opt2Capture` fora da saída de produção. Os hashes de `level.dat` dos mundos originais conferem com os iniciais.
+
+## Busca costeira e colunas carregadas — 28/11/2026
+
+O perfil do casco em `b90b79b` encontrou as alocações de `HashSet`, chaves `Long` e nós da busca de margens em `CoastalWaveField.build`. No cliente, `OceanEnvironment.computeChunkFactors` chamava o cache de chunks de Sable para verificar cada coluna e depois para ler os dois blocos na linha d’água. A primeira variante testou os dois caminhos juntos.
+
+- A busca de solo conectado usa um `BitSet` relativo à origem e uma fila de capacidade 32 por thread. A ordem cardinal, o teto de 32 níveis e a saída ao encontrar o número solicitado de colunas continuam iguais. Uma chamada aninhada usa estado próprio.
+- O protótipo cliente obteve os chunks `FULL` já carregados uma vez por reconstrução de máscara e leu as duas alturas diretamente deles. A consulta continuava usando o cache de Sable, incluindo os plots, e a matriz local preservava a expiração curta da vizinhança incompleta. O protótipo ficou fora da alteração final após a piora de p95 observada na enseada com as duas mudanças juntas.
+
+A microcomparação local em `build/opt2/cluster-ab` executou as duas versões reais da busca sobre 12 terrenos sintéticos e confirmou igualdade em 20.000 casos de posição e limiar com semente 3573. Após três aquecimentos por versão, cinco pares alternaram a ordem e usaram 250.000 consultas por amostra, com limiar padrão de nove. As medianas foram 203,12 → 85,18 ns/consulta e 593,58 → 0,00 B/consulta, com alocação medida pelo `ThreadMXBean`. O resultado isola a busca sem o custo de consultar um mundo Minecraft.
+
+Os primeiros pares usaram `-TimingOnly`, com 854 × 480, HIGH, 8/8 chunks e janelas de 35 s após aquecimento e transição. Em cada par conferiram os hashes do mundo de origem, da cópia, das opções, das três configurações registradas e dos oito arquivos JAR dos mods locais. O casco recebeu 43,0 blocos³ em 86 células. Cada execução encerrou e salvou a cópia separada.
+
+| Cena e versão | Quadros | FPS médios | Quadro mediana / p95 / p99 (ms) | Ticks | Tick mediana / p95 / p99 (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Enseada sem pack, `b90b79b` | 1.409 | 40,26 | 24,84 / 33,79 / 39,31 | 700 | 14,71 / 20,75 / 27,04 |
+| Enseada sem pack, variante combinada | 1.386 | 39,60 | 24,82 / 35,96 / 42,26 | 700 | 14,26 / 21,31 / 34,50 |
+| Enseada sem pack, somente a busca | 1.415 | 40,43 | 25,13 / 33,60 / 39,25 | 700 | 13,94 / 20,12 / 28,03 |
+| Casco alagado com SDV, `b90b79b` | 573 | 16,37 | 58,10 / 83,34 / 93,87 | 699 | 31,52 / 56,38 / 113,10 |
+| Casco alagado com SDV, variante combinada | 570 | 16,29 | 58,81 / 83,86 / 93,04 | 700 | 31,19 / 51,84 / 86,08 |
+
+O p95 dos ticks no casco caiu 8,1% e a cadência de quadros permaneceu no mesmo patamar. Na enseada, o p95 de quadro piorou 6,4% nesse par. As cenas têm uma execução por versão, fase de onda variável e carga total da máquina sem medição. `cpu-after-sdv-flood` retomou a mesma cópia com o PowerShell 7 após o PowerShell 5.1 interromper o comando em um aviso do compilador antes de abrir o jogo. O Sable registrou uma mensagem de pacote de movimento para sublevel ausente durante o aquecimento após a mudança. A mesma mensagem já apareceu em `floor-after-vanilla`. As duas execuções alagadas completaram a captura e o salvamento.
+
+A versão final só inclui a busca de margens. A cadência da enseada ficou próxima da linha de base e acima dos 20 ms de p95 necessários para 50 FPS. A célula `somente a busca` foi capturada em `cpu-traversal-coast`. Os números do casco com SDV correspondem às variantes anteriores. O custo de reconstrução de mapas do casco e de contato da crista segue no perfil.
+
+Na versão final passaram `compileJava`, 414 testes JUnit em 74 suítes e as verificações `sdvMarineCheck`, `vanillaMarineFogCheck` e `shipWindowCheck`. Os novos casos cobrem busca aninhada, limite de profundidade e coordenadas inteiras extremas. Os hashes dos mundos de origem e das configurações conferiram com a linha de base, e a compilação normal excluiu `Opt2Capture`.
+
+Para repetir a captura da versão final em uma cópia da enseada, a partir do PowerShell 7 na raiz do projeto:
+
+```powershell
+./tools/performance/opt2/run.ps1 -Run traversal-coast-repeat -Scene coast -TimingOnly
+./tools/performance/opt2/stats.ps1 traversal-coast-repeat
+```
