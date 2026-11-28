@@ -174,10 +174,10 @@ final class HullWaveContact {
         double vx = endZ[0] - origin[0], vz = endZ[2] - origin[2], vy = endZ[1] - origin[1];
         double det = ux * vz - uz * vx;
         if (det < 1e-6) return;
-        int minX = (int) Math.ceil((origin[0] + Math.min(0, ux) + Math.min(0, vx) - REACH) * STEPS);
-        int maxX = (int) Math.floor((origin[0] + Math.max(0, ux) + Math.max(0, vx) + REACH) * STEPS);
-        int minZ = (int) Math.ceil((origin[2] + Math.min(0, uz) + Math.min(0, vz) - REACH) * STEPS);
-        int maxZ = (int) Math.floor((origin[2] + Math.max(0, uz) + Math.max(0, vz) + REACH) * STEPS);
+        int minX = (int) Math.ceil((origin[0] + Math.min(0, ux) + Math.min(0, vx) - reach) * STEPS);
+        int maxX = (int) Math.floor((origin[0] + Math.max(0, ux) + Math.max(0, vx) + reach) * STEPS);
+        int minZ = (int) Math.ceil((origin[2] + Math.min(0, uz) + Math.min(0, vz) - reach) * STEPS);
+        int maxZ = (int) Math.floor((origin[2] + Math.max(0, uz) + Math.max(0, vz) + reach) * STEPS);
         maxX = Math.min(maxX, ocean.maxX * STEPS);
         maxZ = Math.min(maxZ, ocean.maxZ * STEPS);
         double nx = uy * vz - vy * uz, nz = ux * vy - vx * uy;
@@ -196,11 +196,16 @@ final class HullWaveContact {
             // plane across open sea would make the water lift or sink with the hull.
             double rimY = origin[1] + supportX * uy + supportZ * vy;
             double raw = ocean.rawHeightAt(wx, wz);
-            if (!Double.isFinite(raw) || raw <= rimY - lowered) continue;
-            // Each fine triangle crossing the solid edge is already under its
-            // top face. The unmodified outer wave and the rim share this mesh.
-            double influence = (1 - OceanMeshMath.smoothstep(EDGE, reach, distance)) * strength;
-            float delta = (float) ((rimY - lowered - raw) * influence);
+            double overtopping = raw - rimY;
+            if (!Double.isFinite(raw) || overtopping <= 0) continue;
+            // Gradually apply the clearance after the crest actually reaches the top.
+            // The finite hull mask already handles ordinary waves below this height.
+            double clearance = lowered * OceanMeshMath.smoothstep(0, lowered, overtopping);
+            double crestWeight = OceanMeshMath.smoothstep(lowered, lowered + 0.5, overtopping);
+            double blendEdge = EDGE * crestWeight;
+            double blendReach = lerp(EDGE, reach, crestWeight);
+            double influence = (1 - OceanMeshMath.smoothstep(blendEdge, blendReach, distance)) * strength;
+            float delta = (float) (-(overtopping + clearance) * influence);
             long key = key(x, z);
             if (delta >= offsets.get(key)) continue;
             offsets.put(key, delta);

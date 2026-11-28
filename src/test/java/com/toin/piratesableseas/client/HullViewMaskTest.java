@@ -72,7 +72,7 @@ class HullViewMaskTest {
     @Test void clearingTheWholeHullRestoresTheCrestWithoutAHeightStep() throws Exception {
         var hull = hulls(identity());
         var ocean = new RenderedOceanSurface();
-        double previous = 3.8;
+        double previous = 4;
         for (int i = 0; i <= 40; i++) {
             float height = 4 + i * 0.01f;
             ocean.clear();
@@ -80,7 +80,7 @@ class HullViewMaskTest {
             ocean.contact.prepare(ocean, hull, 0, 9, 0, 32);
             assertEquals(i == 0, ocean.contact.submerged().isEmpty(), "A covered hull is submerged before the cap has eased away");
             double rendered = ocean.heightAt(0, 2);
-            assertTrue(rendered >= previous - 1e-5 && rendered - previous < 0.04);
+            assertTrue(Math.abs(rendered - previous) < 0.04, "Overtopping and release must both be continuous");
             previous = rendered;
         }
         assertEquals(4.4, previous, 1e-5);
@@ -127,6 +127,20 @@ class HullViewMaskTest {
             mask.sample(hulls(pose), -0.13, -0.12, point[2], point[2] + 0.01, outside, outside, outside, outside);
             assertTrue(mask.isFull(), "The exterior strip touching the hull must stay visible");
             assertEquals(ocean.rawHeightAt(-3, 3), ocean.heightAt(-3, 3));
+        }
+    }
+
+    @Test void wavesJustBelowTheRoofDoNotDigATroughAndShallowOvertoppingStaysLocal() throws Exception {
+        var ocean = new RenderedOceanSurface();
+        var hull = hulls(identity());
+        var wet = new boolean[]{true, true, true, true};
+        for (float height : new float[]{3.9f, 4.05f, 8f}) {
+            ocean.clear();
+            ocean.set(0, new float[]{height, height, height, height}, wet, -4, -4, 16, 1, 2);
+            ocean.contact.prepare(ocean, hull, 0, 10, 0, 32, null, 0, 0, 4);
+            if (height < 6) assertEquals(height, ocean.heightAt(-0.75, 3), 1e-6);
+            assertEquals(height > 4, ocean.contact.affects(0, 3, 1));
+            if (height > 4) assertTrue(ocean.heightAt(0, 3) < 4);
         }
     }
 

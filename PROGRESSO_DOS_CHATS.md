@@ -37,6 +37,8 @@ Este índice reúne os chats ativos e arquivados do Codex local. Os títulos abr
 
 ## Integração e verificações em aberto
 
+- **Contato da crista com o casco.** O ajuste de altura começa quando a crista ultrapassa o topo local. A margem de 0,2 bloco entra gradualmente, com alcance menor para ondas que mal passam da borda. A máscara física continua recortando a água no volume do casco. A flutuação, a entrada de água e o splash usam a onda original. Os 402 testes passaram. A confirmação visual deste ajuste no Minecraft está pendente.
+
 - **Publicação do M8.** A correção da oclusão em cascos flutuantes e inclinados está no commit `4fb05f8` da branch `codex/m8-flooding`. [Commit no GitHub](https://github.com/toinsql/Toin-Pirate-Sable-Seas/commit/4fb05f8)
 
 - **Branches em 28/11/2026.** O checkout de trabalho é `codex/m8-flooding`, com gameplay até `fdabf55`. No GitHub, a ponta dessa branch era `11596e3`, a de M7 era `a140ee3` e a da `main` era `791d100`. As correções de impacto posteriores a `11596e3` estavam locais nesta conferência.

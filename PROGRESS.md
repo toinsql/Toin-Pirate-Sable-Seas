@@ -14,6 +14,8 @@ Para o estado mais recente por chat, decisões e pendências entre branches, con
 
 The detailed entries below preserve history; this consolidated handoff takes precedence where their status differs.
 ## Current state
+M8 crest contact. Waves below the local hull top use finite hull occlusion alone. The crest cap blends in its clearance after overtopping and keeps the exterior transition narrower for small overshoots.
+
 M8 direct wave impact. A fast, direct strike on an exposed hull launches the splash. The splash and droplets draw after the ocean depth pass, and the splash rises and travels twice as far from the impact while spreading across the connected struck rim. The falling runoff continues to draw before the ocean.
 
 A broad crest overtaking a floating hull retains occlusion. Releasing contact requires both the rest surface and the incident wave to cover every sampled support. Exposed tilted hulls retain crest contact and finite occlusion. Tilt narrows the exterior blend between 5 and 15 degrees. The regression checks actual displaced height and clipping at 0, 10, 25 and 65 degrees.
