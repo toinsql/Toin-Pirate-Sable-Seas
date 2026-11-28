@@ -87,6 +87,46 @@ public class GerstnerOceanTest {
     }
 
     @Test
+    void foamGridSourceTracksWholeTickInputsAndResamplesShoreDamping() {
+        FoamSettings previous = FoamSettings.get();
+        var cache = new GerstnerOcean.FoamGridSource();
+        long tick = 100;
+        try {
+            FoamSettings.set(FoamSettings.DEFAULT);
+            GerstnerOcean.setWeatherIntensity(1.85);
+            int x = -120;
+            while (x < 120 && GerstnerOcean.sampleFoamFactor(x, -10, tick, 1.0f) == 0.0) x++;
+            double ambient = GerstnerOcean.sampleFoamFactor(x, -10, tick, 1.0f);
+            assertTrue(ambient > 0.0);
+            cache.prepare(tick);
+            assertEquals(ambient, cache.sample(x, -10, 1.0f));
+            assertEquals(ambient * 0.5, cache.sample(x, -10, 0.5f));
+            assertEquals(0.0, cache.sample(x, -10, 0.0f));
+
+            int alias = x + FoamField.GRID_SIZE;
+            assertEquals(GerstnerOcean.sampleFoamFactor(alias, -10, tick, 1.0f), cache.sample(alias, -10, 1.0f));
+            assertEquals(ambient, cache.sample(x, -10, 1.0f));
+
+            FoamSettings.set(FoamSettings.DEFAULT.with("height", 0.0));
+            cache.prepare(tick);
+            assertEquals(0.0, cache.sample(x, -10, 1.0f));
+            FoamSettings.set(FoamSettings.DEFAULT);
+            cache.prepare(tick);
+            assertEquals(ambient, cache.sample(x, -10, 1.0f));
+            GerstnerOcean.setWeatherIntensity(0.0);
+            cache.prepare(tick);
+            assertEquals(0.0, cache.sample(x, -10, 1.0f));
+
+            GerstnerOcean.setWeatherIntensity(1.85);
+            cache.prepare(tick + 1);
+            assertEquals(GerstnerOcean.sampleFoamFactor(x, -10, tick + 1, 1.0f), cache.sample(x, -10, 1.0f));
+        } finally {
+            FoamSettings.set(previous);
+            GerstnerOcean.resetToDefaultOctaves();
+        }
+    }
+
+    @Test
     @DisplayName("Wave height is bounded by the total sum of octave amplitudes")
     public void testWaveHeightBounds() {
         WaveOctave[] octaves = GerstnerOcean.getActiveOctaves();

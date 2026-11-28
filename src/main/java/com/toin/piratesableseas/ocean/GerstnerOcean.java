@@ -985,7 +985,10 @@ public final class GerstnerOcean {
 
     static double sampleFoamFactor(double x, double z, long worldTime, float factor) {
         if (factor <= 0.0f) return 0.0;
+        return sampleAmbientFoamFactor(x, z, worldTime) * Math.min(1.0, factor);
+    }
 
+    private static double sampleAmbientFoamFactor(double x, double z, long worldTime) {
         // Match the partial-tick time conversion in sampleWave, including its float rounding.
         double t = (float) worldTime / TICKS_PER_SECOND;
         double[] rest = SCALAR_REST.get();
@@ -1031,7 +1034,51 @@ public final class GerstnerOcean {
         double jZZ = 1.0 - dZ_dz_sum;
         double jXZ = -dX_dz_sum;
         double jacobian = jXX * jZZ - (jXZ * jXZ);
-        return crestFoamFactor(rx, rz, t, dispY, jacobian, intensity) * Math.min(1.0, factor);
+        return crestFoamFactor(rx, rz, t, dispY, jacobian, intensity);
+    }
+
+    /** The foam field's source uses whole ticks. Cache the spectrum sample independently of shoreline damping. */
+    static final class FoamGridSource {
+        private final long[] positions = new long[FoamField.GRID_SIZE * FoamField.GRID_SIZE];
+        private final double[] samples = new double[positions.length];
+        private long tick;
+        private WaveOctave[] octaves;
+        private OceanConfig config;
+        private FoamSettings settings;
+        private double intensity;
+        private double waterLevel;
+
+        void prepare(long worldTime) {
+            WaveOctave[] currentOctaves = activeOctaves;
+            OceanConfig oceanConfig = currentConfig;
+            FoamSettings foamSettings = FoamSettings.get();
+            double weather = weatherIntensity;
+            double level = seaLevel;
+            if (tick != worldTime || octaves != currentOctaves || config != oceanConfig
+                    || settings != foamSettings || intensity != weather || waterLevel != level) {
+                Arrays.fill(samples, Double.NaN);
+                tick = worldTime;
+                octaves = currentOctaves;
+                config = oceanConfig;
+                settings = foamSettings;
+                intensity = weather;
+                waterLevel = level;
+            }
+        }
+
+        double sample(int x, int z, float factor) {
+            if (factor <= 0.0f) return 0.0;
+            int size = FoamField.GRID_SIZE;
+            int index = Math.floorMod(x, size) * size + Math.floorMod(z, size);
+            long position = ((long) x << 32) | (z & 0xFFFFFFFFL);
+            double foam = samples[index];
+            if (positions[index] != position || Double.isNaN(foam)) {
+                foam = sampleAmbientFoamFactor(x, z, tick);
+                positions[index] = position;
+                samples[index] = foam;
+            }
+            return foam * Math.min(1.0, factor);
+        }
     }
 
     /**
@@ -1173,7 +1220,7 @@ public final class GerstnerOcean {
         );
     }
 
-    private static Level getClientLevelSafely() {
+    static Level getClientLevelSafely() {
         return net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT ? ClientLevelAccess.get() : null;
     }
 

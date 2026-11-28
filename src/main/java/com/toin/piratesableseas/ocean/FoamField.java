@@ -31,6 +31,7 @@ public final class FoamField {
 
     private final float[][] foamGrid = new float[GRID_SIZE][GRID_SIZE];
     private final float[][] rateOfIncrease = new float[GRID_SIZE][GRID_SIZE];
+    private final GerstnerOcean.FoamGridSource gridSource = new GerstnerOcean.FoamGridSource();
     private final Random rng = new Random();
 
     private int originX = Integer.MIN_VALUE;
@@ -76,13 +77,16 @@ public final class FoamField {
         double centerZ = originZ + GRID_SIZE * 0.5;
         advectAndMix((float) dt, settings, centerX, centerZ, worldTime);
 
+        var level = GerstnerOcean.getClientLevelSafely();
+        gridSource.prepare(worldTime);
         for (int gx = 0; gx < GRID_SIZE; gx++) {
-            double worldX = originX + gx;
+            int worldX = originX + gx;
             for (int gz = 0; gz < GRID_SIZE; gz++) {
-                double worldZ = originZ + gz;
+                int worldZ = originZ + gz;
 
                 // 1. Foam from Gerstner wave breaking crests (height-gated, stochastic patches)
-                double waveFoam = GerstnerOcean.getFoamFactor(worldX, worldZ, worldTime);
+                float factor = GerstnerOcean.getWaveFactor(level, worldX, worldZ);
+                double waveFoam = gridSource.sample(worldX, worldZ, factor);
 
                 // Pure natural wave foam injection
                 double totalInput = waveFoam;

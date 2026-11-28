@@ -292,3 +292,104 @@ $env:SABLE_OPT2_HULL_RUNS = 'E:/SableSeas-OPT2-a689b57'
 ./build/opt2/hull-run.ps1 -Run hull-repeat -Scene ship-flood -Mode sdv -TimingOnly
 ./build/opt2/hull-stats.ps1 hull-repeat
 ```
+
+## Custo da etapa de oceano — 28/11/2026
+
+O objetivo atualizado é manter pelo menos 60 FPS sem shader pack e 30 FPS com pack. O orçamento de p95 por quadro é de 16,67 ms e 33,33 ms, respectivamente. A verificação dos pisos usa o renderizador completo.
+
+Os quatro ensaios de diagnóstico do handoff concluíram a captura, o salvamento e o Gradle em `3f150d2`. Em cada par coincidem os hashes registrados do nível de origem, das opções, das configurações e dos JARs. O ZIP do SDV também coincide. A sonda manteve HIGH, 854 × 480, 8 chunks de renderização e simulação, câmera fixa, tempo limpo, 35 s de aquecimento e uma janela de 35 s de amostragem. No casco, a preparação confirmou 43,0 blocos³ em 86 células.
+
+| Cena e variante | Quadros | FPS médios | Quadro mediana / p95 / p99 (ms) | Ticks do servidor integrado | Tick mediana / p95 / p99 (ms) |
+| --- | ---: | ---: | --- | ---: | --- |
+| Enseada com Sodium, oceano completo | 1.239 | 35,40 | 26,62 / 44,71 / 58,96 | 652 | 19,46 / 43,47 / 71,55 |
+| Enseada com Sodium, etapa desviada | 9.281 | 265,17 | 3,00 / 8,85 / 14,06 | 699 | 14,34 / 26,27 / 47,25 |
+| Casco alagado com Iris + SDV, oceano completo | 642 | 18,34 | 52,28 / 69,69 / 81,93 | 699 | 28,03 / 36,42 / 47,65 |
+| Casco alagado com Iris + SDV, etapa desviada | 1.598 | 45,66 | 19,88 / 32,05 / 36,89 | 699 | 31,78 / 42,90 / 65,12 |
+
+O desvio retorna logo após a limpeza do snapshot da superfície exibida, num checkout de fontes exclusivo da sonda. A diferença inclui o desenho do oceano, a espuma e efeitos que dependem desse snapshot. Os valores mostram o custo combinado nessa cena e orientam o perfil dentro da etapa. Há uma captura por variante, com o servidor integrado concorrendo pelo mesmo hardware. As duas cenas completas ficaram acima dos respectivos orçamentos de quadro.
+
+Dados brutos em `E:/SableSeas-OPT2-3f150d2`, nas pastas `stock-coast`, `skip-coast`, `stock-sdv-flood` e `skip-sdv-flood`. Para recalcular, rode `./build/opt2/ocean-stats.ps1 <nome-da-captura>` na raiz do projeto e confira os marcadores `OPT2_DONE`, `All dimensions are saved` e `BUILD SUCCESSFUL` no `gradle.log` de cada captura.
+
+### Perfis do renderizador completo
+
+Os dois perfis repetiram as configurações, a câmera e os hashes das cenas completas. `resume-jfr-coast` e `resume-jfr-sdv-flood` usaram JFR e consultas de timestamp OpenGL durante `GameRenderer.render`. As capturas abaixo incluem o custo da instrumentação e amostram uma nova execução para localizar gargalos.
+
+| Cena | Quadros | FPS médios | Quadro mediana / p95 / p99 (ms) | GPU mediana / p95 / p99 (ms) | Tick mediana / p95 / p99 (ms) |
+| --- | ---: | ---: | --- | --- | --- |
+| Enseada sem pack | 2.007 | 57,34 | 16,50 / 25,30 / 28,90 | 1,96 / 2,48 / 2,68 | 9,57 / 16,48 / 21,48 |
+| Casco alagado com SDV | 802 | 22,91 | 36,67 / 66,75 / 214,98 | 11,56 / 13,35 / 15,86 | 21,75 / 55,47 / 67,93 |
+
+Na enseada, a etapa de oceano apareceu em 2.909 de 3.490 amostras da thread de renderização. A atualização do campo de espuma apareceu em 439, a luz em 246, a classificação de bioma em 217 e o fator de ondas em 207. No casco com SDV, a etapa apareceu em 1.783 de 2.874 amostras. A conformação do casco apareceu em 220, o campo de espuma em 187, o envio da face de água em 162 e a superfície alagada em 138. As contagens são inclusivas e podem se sobrepor.
+
+Na ordem enseada/casco, o contador de alocação registrou 39,10/100,31 MB/s na renderização e 30,73/44,68 MB/s no servidor integrado. As pausas de GC somaram 116,66/166,18 ms durante as gravações de cerca de 38 s. As duas capturas salvaram as cópias e produziram uma imagem de fim de amostra. A diferença de cadência entre as execuções completas torna prioritária a repetição com instrumentação reduzida.
+
+### Reaproveitamento da amostra de espuma por tick
+
+O campo de espuma já calculava a injeção do espectro no tick inteiro. A grade passou a guardar essa amostra por coordenada. Mudanças de tick, espectro, ajuste de espuma, intensidade climática ou nível da água invalidam a grade. A atenuação da costa é consultada de novo a cada quadro. Advecção, acumulação e dissipação continuam usando o intervalo entre quadros original. A grade limita o armazenamento a 4.096 amostras e reaproveita coordenadas que continuam na área quando a câmera se move.
+
+| Captura sem JFR | Quadros | FPS médios | Quadro mediana / p95 / p99 (ms) | Ticks | Tick mediana / p95 / p99 (ms) |
+| --- | ---: | ---: | --- | ---: | --- |
+| `foam-before-coast` | 2.182 | 62,34 | 14,35 / 21,48 / 24,93 | 699 | 8,86 / 11,62 / 13,37 |
+| `foam-after-coast` | 2.461 | 70,31 | 11,98 / 19,31 / 24,64 | 700 | 8,74 / 11,50 / 15,27 |
+| `foam-before-sdv-flood` | 1.065 | 30,43 | 33,49 / 40,94 / 44,97 | 699 | 18,34 / 22,08 / 27,21 |
+| `foam-after-sdv-flood` | 1.169 | 33,40 | 32,46 / 38,48 / 42,34 | 700 | 17,50 / 20,65 / 24,17 |
+
+Cada par teve o mesmo hash de `level.dat`, opções, configurações e mods. O p95 reduziu 2,18 ms na enseada e 2,46 ms no casco com SDV em um par por cena. Os pisos sustentados continuam em aberto. O Java 21 compilou e os 418 testes JUnit e as três verificações gráficas passaram. A regressão da grade cobre espuma visível, a atenuação atual, coordenadas negativas e sobrepostas na grade circular, alteração climática, ajuste de espuma e avanço do tick.
+
+Ao dividir os intervalos da variante de espuma em sete janelas de cerca de 5 s, o p95 foi de 18,78 a 19,92 ms na enseada e de 36,94 a 41,39 ms no casco. As sete janelas de cada cena ficaram acima do orçamento de quadro.
+
+### Tentativa de reaproveitar consultas de chunks e atenuação
+
+O protótipo reaproveitou os chunks de colisão das três malhas na leitura de fluido e luz e guardou as quatro amplitudes costeiras vizinhas por thread. Ele consultava novamente a atenuação quando o cliente recebia uma atualização e liberava as referências a chunks no fim da amostragem da malha. A compilação, os 419 testes Java e as três verificações gráficas passaram.
+
+| Captura sem JFR | Quadros | FPS médios | Quadro mediana / p95 / p99 (ms) | Ticks | Tick mediana / p95 / p99 (ms) |
+| --- | ---: | ---: | --- | ---: | --- |
+| `world-read-coast` | 2.436 | 69,60 | 12,15 / 20,48 / 24,64 | 700 | 8,88 / 11,82 / 17,06 |
+| `world-read-sdv-flood` | 1.162 | 33,20 | 32,42 / 39,19 / 44,69 | 700 | 17,61 / 21,41 / 25,17 |
+| `world-read-sdv-coast` | 1.993 | 56,94 | 14,73 / 26,25 / 30,53 | 700 | 10,16 / 13,39 / 16,93 |
+| `world-read-sea` | 2.233 | 63,80 | 13,51 / 22,34 / 28,17 | 700 | 17,54 / 21,73 / 27,99 |
+
+Em relação às capturas com a alteração de espuma, o p95 piorou na enseada sem pack e no casco com SDV. O protótipo foi removido. A sonda `world-read-sea` confirmou que as coordenadas históricas colocavam a câmera em `minecraft:forest`, perto da água. A captura serve para a borda costeira. A sonda seguinte procura uma área de oceano profundo antes de teleportar a câmera.
+
+### Tentativa de reduzir o trabalho de geometria
+
+A última variante descartou quads afastados do volume visível sem pack, mantendo a amostragem completa da superfície e preservando quads que podiam mudar pelo contato com o casco. Também reuniu distância e deformação do casco na mesma entrada, reaproveitou medidas dos cantos de água sobre o convés e chamou o Iris com parâmetros primitivos. Passaram 420 testes Java, incluindo os limites da projeção nos três LODs e a margem da espuma, e as três verificações gráficas.
+
+| Captura sem JFR | Quadros | FPS médios | Quadro mediana / p95 / p99 (ms) | Ticks | Tick mediana / p95 / p99 (ms) |
+| --- | ---: | ---: | --- | ---: | --- |
+| `geometry-coast` | 2.418 | 69,09 | 12,28 / 20,25 / 25,36 | 700 | 9,24 / 12,22 / 13,83 |
+| `geometry-coast-r2` | 2.460 | 70,29 | 12,02 / 20,06 / 24,30 | 700 | 8,88 / 11,59 / 13,50 |
+| `geometry-sdv-flood` | 1.177 | 33,63 | 31,86 / 38,45 / 41,53 | 700 | 18,01 / 20,83 / 24,53 |
+| `geometry-sdv-flood-r2` | 1.178 | 33,66 | 31,97 / 38,55 / 44,26 | 700 | 18,48 / 21,44 / 24,23 |
+| `geometry-sea` | 2.393 | 68,37 | 12,75 / 19,75 / 24,70 | 700 | 4,54 / 6,02 / 7,19 |
+| `geometry-sdv-coast` | 1.905 | 54,43 | 16,25 / 25,54 / 29,31 | 700 | 10,20 / 13,51 / 15,59 |
+| `geometry-vanilla` | 2.395 | 68,43 | 12,38 / 19,91 / 24,95 | 699 | 9,04 / 11,83 / 14,24 |
+
+A enseada ficou pior nas duas medições de p95. No casco, a parcela de quadros acima de 33,33 ms diminuiu de 29,60% para 19,46–23,01%. O p95 variou em torno do resultado da espuma e o p99 oscilou para os dois lados. A decisão foi conservar a implementação da espuma e retirar a variante de geometria.
+
+A câmera de mar aberto ficou em `(-559.5, 70, -1770.5)`, yaw 0° e inclinação 12°, em `minecraft:deep_ocean`. A sonda procurou, por amostragem do bioma de geração, uma região de 256 × 256 blocos em torno da posição que passou na busca. A captura vanilla na enseada completou o salvamento com Sodium e Iris ausentes.
+
+### Verificação da versão mantida
+
+A versão final desta rodada conserva a amostra de espuma por tick. A sequência Java 21 `compileJava`, `test --rerun`, `sdvMarineCheck`, `vanillaMarineFogCheck` e `shipWindowCheck` passou. A suíte JUnit reexecutou 418 testes, com zero falhas, erros ou casos pulados. As capturas em `retained-*` usam a mesma duração, resolução, preset e distâncias descritos acima, com imagem no fim da janela de medição.
+
+| Captura sem JFR | Quadros | FPS médios | Quadro mediana / p95 / p99 (ms) | Ticks | Tick mediana / p95 / p99 (ms) |
+| --- | ---: | ---: | --- | ---: | --- |
+| `retained-coast` | 2.472 | 70,63 | 11,88 / 19,67 / 24,79 | 700 | 8,71 / 10,88 / 12,71 |
+| `retained-sdv-flood` | 1.153 | 32,94 | 32,07 / 38,79 / 44,14 | 699 | 18,45 / 21,85 / 26,74 |
+| `retained-deep-ocean` | 2.308 | 65,94 | 13,15 / 22,12 / 25,90 | 700 | 4,65 / 6,12 / 7,13 |
+| `retained-sdv-coast` | 1.942 | 55,49 | 15,44 / 24,68 / 29,26 | 700 | 9,38 / 12,45 / 14,55 |
+| `retained-vanilla` | 2.346 | 67,03 | 12,54 / 20,65 / 25,73 | 699 | 8,96 / 12,13 / 16,05 |
+
+As duas execuções da versão mantida na enseada sem pack tiveram p95 de 19,31–19,67 ms. As duas execuções no casco alagado com SDV tiveram p95 de 38,48–38,79 ms. Os respectivos limites continuam em 16,67 e 33,33 ms. A enseada com SDV ficou dentro do orçamento de 30 FPS nessa captura. O oceano profundo com Sodium ficou acima do orçamento de 60 FPS.
+
+As cinco capturas passaram por `OPT2_DONE`, salvamento de todas as dimensões e conclusão bem-sucedida do Gradle. A captura vanilla carregou a enseada com Sodium e Iris ausentes. O ponto em oceano profundo foi o mesmo da variante de geometria e os dados mostram a diferença em um par nesse cenário. Os hashes de `level.dat` dos dois mundos originais e do ZIP do SDV permaneceram iguais. Rotas longas, variação controlada de navios e entidades, esteiras densas, âncoras e uma nova rodada em servidor dedicado seguem na matriz de QA.
+
+Para repetir em PowerShell 7 a partir da raiz, use um nome de captura novo. `-Scene ship-flood -Mode sdv` seleciona o casco alagado e `-Scene sea -Mode sodium` seleciona o ponto de oceano profundo. O lançador e os CSVs desta rodada ficam nas pastas locais indicadas abaixo.
+
+```powershell
+$env:JAVA_HOME = 'C:/Program Files/Eclipse Adoptium/jdk-21.0.12.101-hotspot'
+$env:SABLE_OPT2_HULL_RUNS = 'E:/SableSeas-OPT2-3f150d2'
+./build/opt2/frame-geometry-run.ps1 -Run repetir-enseada -Scene coast -Mode sodium -TimingOnly
+./build/opt2/ocean-stats.ps1 repetir-enseada
+```
