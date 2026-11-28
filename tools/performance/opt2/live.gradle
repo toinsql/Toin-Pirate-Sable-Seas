@@ -1,0 +1,16 @@
+gradle.projectsEvaluated {
+    def base = rootProject.file('build/opt2')
+    if (rootProject.hasProperty('opt2Baseline')) {
+        rootProject.sourceSets.main.java.setSrcDirs([new File(base, 'baseline-java')])
+    }
+    rootProject.sourceSets.main.java.srcDir(rootProject.file('tools/performance/opt2'))
+    rootProject.neoForge.runs.named('client') {
+        gameDirectory.set(new File(base, 'runs/' + rootProject.property('opt2Run')))
+        programArgument '--quickPlaySingleplayer'
+        programArgument 'OPT2'
+        jvmArgument '-Xms1G'
+        jvmArgument '-Xmx3G'
+        systemProperty 'opt2.scene', rootProject.property('opt2Scene').toString()
+        systemProperty 'opt2.gpu', rootProject.hasProperty('opt2Gpu').toString()
+    }
+}

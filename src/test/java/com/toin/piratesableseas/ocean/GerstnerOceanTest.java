@@ -43,6 +43,45 @@ public class GerstnerOceanTest {
     }
 
     @Test
+    void scalarFoamMatchesDampedWaveAtIntegerTicks() {
+        FoamSettings previous = FoamSettings.get();
+        int visible = 0;
+        int suppressed = 0;
+        try {
+            for (OceanConfig config : new OceanConfig[]{OceanConfig.DEFAULT.withWidthScale(0.7),
+                    OceanConfig.DEFAULT.withWidthScale(1.6).withSharpnessScale(3.0).withSpeedScale(1.3)}) {
+                GerstnerOcean.setConfig(config);
+                for (FoamSettings foam : new FoamSettings[]{FoamSettings.DEFAULT,
+                        FoamSettings.DEFAULT.with("height", 2.5).with("concentration", 0.7).with("spacing", 6.0)}) {
+                    FoamSettings.set(foam);
+                    for (double intensity : new double[]{0.05, 0.5, 1.0, 1.85}) {
+                        GerstnerOcean.setWeatherIntensity(intensity);
+                        for (long tick : new long[]{0, 37, 10000, 16_777_217}) {
+                            for (int x = -38; x <= 39; x += 7) {
+                                for (int z = -29; z <= 32; z += 6) {
+                                    var raw = GerstnerOcean.sampleWave(x, z, tick, 0.0f);
+                                    for (float factor : new float[]{-0.1f, 0.0f, 0.05f, 0.5f, 1.0f, 1.25f}) {
+                                        double expected = factor <= 0.0f ? 0.0 : GerstnerOcean.dampSample(raw, factor).foamFactor();
+                                        assertEquals(expected, GerstnerOcean.sampleFoamFactor(x, z, tick, factor));
+                                        if (factor == 1.0f) {
+                                            if (expected > 0.0) visible++;
+                                            else suppressed++;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            assertTrue(visible > 0 && suppressed > 0, "The parity checks must include both visible and gated crests");
+        } finally {
+            FoamSettings.set(previous);
+            GerstnerOcean.resetToDefaultOctaves();
+        }
+    }
+
+    @Test
     @DisplayName("Wave height is bounded by the total sum of octave amplitudes")
     public void testWaveHeightBounds() {
         WaveOctave[] octaves = GerstnerOcean.getActiveOctaves();

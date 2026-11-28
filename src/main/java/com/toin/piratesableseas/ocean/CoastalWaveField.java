@@ -429,20 +429,23 @@ public final class CoastalWaveField {
                         nodes[(z << 4) | x] = CoastalWaveMath.pack(0.0, CoastalWaveMath.NONE, 0.0);
                         continue;
                     }
-                    double best = r;
+                    int bestSquared = 4 * r * r;
                     int nearest = -1;
                     boolean ambiguous = false;
+                    // At these half-block offsets, distinct distances differ by more than the old 1e-6 tolerance.
                     for (int c = 0; c < count; c++) {
-                        double d = CoastalWaveMath.distanceToColumn(wx + 0.5, wz + 0.5, state.candidateX[c], state.candidateZ[c]);
-                        if (d < best - 1e-6) {
-                            best = d;
+                        int squared = CoastalWaveMath.squaredHalfBlockDistance(wx, wz, state.candidateX[c], state.candidateZ[c]);
+                        if (squared < bestSquared) {
+                            bestSquared = squared;
                             nearest = c;
                             ambiguous = false;
-                        } else if (Math.abs(d - best) < 1e-6 && nearest >= 0
+                        } else if (squared == bestSquared && nearest >= 0
                                 && state.candidateType[c] != state.candidateType[nearest]) {
                             ambiguous = true;
                         }
                     }
+                    double best = nearest < 0 ? r
+                            : CoastalWaveMath.distanceToColumn(wx + 0.5, wz + 0.5, state.candidateX[nearest], state.candidateZ[nearest]);
                     int type = CoastalWaveMath.NONE;
                     if (!complete && CoastalCoverageMath.missingCouldBeCloser(wx + 0.5, wz + 0.5, best,
                             state.missingX, state.missingZ, missingCount)) {

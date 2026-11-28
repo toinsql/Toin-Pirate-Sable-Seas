@@ -1,5 +1,6 @@
 package com.toin.piratesableseas.ocean;
 
+import java.util.TreeMap;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -94,6 +95,32 @@ class CoastalWaveMathTest {
         assertEquals(50.0, CoastalWaveMath.distanceToColumn(51.0, 0.5, 0, 0));
         assertEquals(Math.sqrt(8.0), CoastalWaveMath.distanceToColumn(-2.0, -2.0, 0, 0));
         assertEquals(0.0, CoastalWaveMath.distanceToColumn(0.5, 0.5, 0, 0));
+    }
+
+    @Test
+    void squaredColumnDistancesPreserveSearchOrderTiesAndRadius() {
+        int radius = CoastalWaveMath.SEARCH_RADIUS;
+        int maxOffset = radius + 15;
+        int x = -14_300;
+        int z = 21_470;
+        var ordered = new TreeMap<Integer, Double>();
+        ordered.put(4 * radius * radius, (double) radius);
+        for (int dx = -maxOffset; dx <= maxOffset; dx++) {
+            for (int dz = -maxOffset; dz <= maxOffset; dz++) {
+                int landX = x + dx;
+                int landZ = z + dz;
+                double distance = CoastalWaveMath.distanceToColumn(x + 0.5, z + 0.5, landX, landZ);
+                int squared = CoastalWaveMath.squaredHalfBlockDistance(x, z, landX, landZ);
+                assertEquals(4 * distance * distance, squared, 1e-10);
+                Double tied = ordered.putIfAbsent(squared, distance);
+                if (tied != null) assertEquals(tied, distance, 1e-6);
+            }
+        }
+        double previous = -1.0;
+        for (double distance : ordered.values()) {
+            assertTrue(distance - previous > 1e-6);
+            previous = distance;
+        }
     }
 
     @Test

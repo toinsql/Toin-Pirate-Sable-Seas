@@ -41,6 +41,7 @@ public final class FloodRenderer {
     private static final ResourceLocation WATER = ResourceLocation.withDefaultNamespace("block/water_still");
     private static final ResourceLocation FLOW = ResourceLocation.withDefaultNamespace("block/water_flow");
     private static final MultiBufferSource.BufferSource BUFFERS = MultiBufferSource.immediate(new ByteBufferBuilder(262144));
+    private static final HullQuadClip CLIP = new HullQuadClip();
     private static boolean pending;
     private record Visual(boolean[] full, FloodIngressAnimation ingress) {}
     private static final Map<ClientFloodCache.ClientFlood, Visual> VISUALS = new WeakHashMap<>();
@@ -130,7 +131,6 @@ public final class FloodRenderer {
         frame.transformNormal(0, 1, 0, normal);
         double[] world = new double[3];
         Matrix4f matrix = frame.pose();
-        HullQuadClip clip = new HullQuadClip();
         double[][] corners = new double[4][3];
         IdentityHashMap<VoxelShape, List<HullInteriorMap.Box>> shapes = new IdentityHashMap<>();
         for (int y = 0; y < flood.sizeY() && count < MAX_QUADS; y++)
@@ -182,7 +182,7 @@ public final class FloodRenderer {
                             (h00 + h10 - h01 - h11) * 0.5f, normal);
                     normal.normalize();
                     TextureAtlasSprite texture = flowing ? flow : sprite;
-                    clip.reset();
+                    CLIP.reset();
                     corners[0][0] = corners[0][2] = corners[1][0] = corners[3][2] = 0;
                     corners[1][2] = corners[2][0] = corners[2][2] = corners[3][0] = 1;
                     corners[0][1] = h00; corners[1][1] = h01; corners[2][1] = h11; corners[3][1] = h10;
@@ -192,13 +192,13 @@ public final class FloodRenderer {
                             boxes = shape.toAabbs().stream().map(a -> new HullInteriorMap.Box(a.minX, a.minY, a.minZ, a.maxX, a.maxY, a.maxZ)).toList();
                             shapes.put(shape, boxes);
                         }
-                        for (var box : boxes) clip.subtract(corners, box);
+                        for (var box : boxes) CLIP.subtract(corners, box);
                     }
-                    for (int p = 0; p < clip.polygonCount() && count < MAX_QUADS; p++) {
-                        for (int t = 1; t + 1 < clip.vertexCount(p) && count < MAX_QUADS; t++) {
+                    for (int p = 0; p < CLIP.polygonCount() && count < MAX_QUADS; p++) {
+                        for (int t = 1; t + 1 < CLIP.vertexCount(p) && count < MAX_QUADS; t++) {
                             for (int corner = 0; corner < 4; corner++) {
                                 int c = corner == 0 ? 0 : corner == 1 ? t : t + 1;
-                                float u = clip.u(p, c), v = clip.v(p, c);
+                                float u = CLIP.u(p, c), v = CLIP.v(p, c);
                                 add(consumer, matrix, vertex, normal, x + u, y + FloodSurfaceMath.height(h00, h01, h11, h10, u, v), z + v, r, g, b,
                                         texture.getU0() + u * (texture.getU1() - texture.getU0()), texture.getV0() + v * (texture.getV1() - texture.getV0()), light, alpha);
                             }

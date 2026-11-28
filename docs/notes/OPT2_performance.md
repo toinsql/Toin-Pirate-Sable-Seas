@@ -1,0 +1,175 @@
+# OPT2 — desempenho do Sable Seas
+
+28/11/2026, America/Sao_Paulo. Comparação local em `codex/m8-flooding`. O ensaio começou em `7311c48261b5f9535802ecc85bea580d70ca1a7d`, com a remoção local preexistente de `run/mods/aero_cam_sync-1.4.0.jar`. Essa remoção faz parte dos dois ambientes medidos e ficou fora do commit OPT2. Os testes usaram cópias dos mundos. A primeira comparação mede a espuma sozinha na costa, a segunda mede espuma e busca costeira, e a terceira acrescenta o reaproveitamento do recorte da água embarcada.
+
+O checkout já inclui o calado, a perda progressiva da reserva de empuxo acima de 65% de enchimento e a recuperação ao esvaziar, introduzidos em `7311c48`. Também inclui as correções de contato da crista e do mar calmo em cascos inclinados. A variante do cabrestante em `origin/codex/opt1-performance` (`eeb8acc`) continua independente. As poses, os offsets de câmera e o posicionamento de operador daquela variante ficaram fora do ensaio.
+
+A meta é de pelo menos 50–60 FPS estáveis sem shader pack e pelo menos 30 FPS estáveis com o pack, sem teto. Para avaliar estabilidade, comparo o p95 de quadro com 20,00 ms a 50 FPS, 16,67 ms a 60 FPS e 33,33 ms a 30 FPS. O p99 mostra a cauda além desse critério.
+
+## Ambiente e controle
+
+| Item | Valor |
+| --- | --- |
+| Máquina | Windows 11 Pro build 26300, Ryzen 5 5600G, 6 núcleos/12 processadores lógicos, 16 GB RAM instalada (16.140.924 KiB visíveis) |
+| GPU | Radeon integrada, driver 31.0.21925.1001, OpenGL 4.6.0 Core Profile Context 26.5.2.260413 |
+| Java e build | Temurin 21.0.12.1+1, Gradle 9.6.0, Minecraft 1.21.1, NeoForge 21.1.244. O projeto usa `mod_version=0.0.5` e o manifesto de desenvolvimento anuncia `sableseas=1.0.0`. |
+| Mods externos | Create 6.0.10, Aeronautics bundled 1.3.2, Player Animator 2.0.4, Sable 2.0.5 e Companion 1.6.0, Wakes Reforged 1.4.1. Sodium 0.8.13 e Iris 1.8.14-beta.1 quando presentes. Veil 4.3.2, Simulated 1.3.2, Flywheel 1.0.6 e Ponder 1.0.82 nas dependências embarcadas. |
+| Cliente | Janela de 854 × 480 no framebuffer, VSync desligado, opção maxFps 260, Fancy, renderização/simulação 8/8 chunks, heap de 1–3 GiB, pausa por perda de foco desligada |
+| Oceano | HIGH, anéis de 1/4/16 blocos, raios de 24/64/384 blocos antes do limite de distância do jogo, espuma até 128 blocos e até 6 oitavas no anel distante. Espuma texturizada e whitecaps ativas, densidade 1, quantidade 3, concentração 0,1, separação 3. Espectro de oito oitavas, altura padrão na costa e 5× nos cenários do mundo dos navios. Correntes e parâmetros de refração da configuração existente. |
+| Shaders | Séries principais com Sodium e Iris carregados e pack desativado. Super Duper Vanilla em `superDuperVanilla (1).zip`, SHA-256 `C1CD481AC7EC81B6CB82F162B235509568F6F1AB9E416CCFEDAEE15E79E1A795`. O modo vanilla usa o renderizador do jogo com o mesmo conjunto de mods de gameplay, retirando Sodium e Iris da cópia. |
+
+- **Costa.** Cópia de `Sable Seas Coastal QA`, seed `-6506535705703011547`, nível médio do mar 63. Câmera parada em (-34,510784, 68, 53,257862), yaw 149,849838°, pitch 47,300019°. Vista de uma enseada arenosa curva. SHA-256 inicial de `level.dat` `22329978CF8CF8D179183A4BB37328CB2A7DF0438D3A408FEB669F028BAD56F4`.
+- **Navios.** Cópia de `New World`, seed `-6593393238748402310`. Câmera espectadora parada em (718,5, 74, -1438,5), yaw 40°, pitch 35°. O log registrou quatro sublevels ligados à hidrodinâmica, incluindo o casco de 13 × 10 × 9 blocos. Os navios e entidades continuaram sujeitos à simulação. O arquivo inicial continha dados de alagamento interno e água esparramada no mundo. SHA-256 inicial de `level.dat` `FA0CFF1EEEDFFBB8F2FE2BA236BC7667D3DCD35C1551C6EDF1C5663BA51C377E`.
+- Cada execução voltou à mesma cópia inicial, travou o meio-dia e o tempo limpo e usou uma JVM nova. O aquecimento foi de 35 s após a preparação da cena, mais 3 s após a abertura do JFR. A janela de contagem foi de 35 s. O jogo seguiu simulando durante o ensaio. A fase das ondas, o escalonamento de threads e as coletas variam entre execuções, e havia outros JVMs de desenvolvimento já abertos na máquina. Nenhum segundo cliente OPT2 rodou em paralelo às comparações integradas.
+- Os hashes de configuração e dos mods estão no `setup.txt` e `mods.txt` de cada execução em `build/opt2/runs/`. Nas séries iniciais, `sableseas-client.toml` foi `5FEAB6F31A67FEE158D208610B247CEDF1B28A3D9FBB0AA6A75D3DDAEA458A1F` e `sableseas-common.toml` foi `2F162C918AE948D7183326049912DD528B59B64D29576860DE6946213861500E`.
+
+## Gargalos observados e alterações
+
+O JFR usou a configuração `profile`, `jdk.ExecutionSample` a 5 ms e `jdk.NativeMethodSample` a 10 ms. Os números abaixo são pilhas que incluem a rotina e podem se sobrepor. As contagens usam as gravações completas de aproximadamente 38–39 s. Os arquivos `jfr-window.txt` também permitem conferir a região central de 30 s, entre os segundos 4 e 34 do início UTC impresso pelo `jfr summary`.
+
+| Prioridade sustentada pelo perfil | Costa / quatro sublevels na linha de base | Decisão |
+| --- | --- | --- |
+| Renderização do oceano | `OceanRenderer.onRenderLevelStage` 2.781/3.471 e 2.003/2.812 amostras da thread de renderização | O custo inclui malha, costuras LOD, luz/bioma, água, espuma e chamadas de desenho. Luz da água apareceu em 213/115 pilhas. Separar geometria, sombreamento e espera na GPU exige captura por passe. |
+| Campo de espuma | `FoamField.update` 684/3.471 e 297/2.812. A amostra da espuma alocava `WaveSample`, vetores e coordenadas inversas. | A primeira alteração reutiliza a solução inversa e calcula apenas altura e jacobiano escalar para a espuma ambiente. A fórmula de crista, ruído e atenuação é compartilhada, e o cálculo conserva inclusive o arredondamento do tick longo pelo `float`. A espuma já recebia o fator ambiente quando havia dados costeiros. A consulta costeira eliminada do caminho escalar não fornecia esse valor. |
+| Preparação costeira do servidor | `CoastalWaveField.tick` 329/961 e 326/973 amostras. Dentro de `build`, `distanceToColumn` apareceu em 100/961 e 152/973, e a prova de cluster na costa em 44/961. | A segunda alteração compara distâncias quadradas exatas em unidades de meio bloco e calcula `hypot` apenas para a coluna vencedora. Mantém o raio de 52 blocos, a ordem e os empates de classe, o caminho pela água, a cobertura desconhecida e a distância original na saída. |
+| Contato do casco e solver | Na cena dos navios, `HullWaveContact.prepare` 231/2.812 e `HullClippedQuadConsumer.emit` 140/2.812 no cliente. `SableSubLevelHandler.onServerLevelTick` 130/973 e `ShipFloodManager.tick` 40/973 no servidor integrado. | Os custos incluem amostragem para cascos reais. Isolar o efeito da contagem de células, da inclinação, do reprocessamento de mapas, de colisões de jatos e da carga dos cabos requer variar esses fatores. |
+| Recorte da água embarcada | Na segunda rodada dos navios, apareceram pilhas de arrays de `HullQuadClip$Polygons.<init>` sob `FloodRenderer.renderShip`, inclusive depois das duas primeiras mudanças. A estimativa JFR para a maior pilha na execução modificada foi de 2.258 MB. | A terceira alteração usa um único `HullQuadClip` na thread de renderização, com o mesmo `reset` por superfície. O buffer numérico é fixo e independe do número de navios. A cobertura parcial, triângulos e UVs mantêm a mesma lógica. |
+
+### Caminhos conferidos no checkout
+
+- `RenderedOceanSurface` referencia os três grids finais do quadro e oferece superfície incidente e superfície com o contato visual. `LevelWaveMixin` usa o caminho físico/analítico para sintetizar fluido cliente. A altura e a solução inversa usadas pela física, as facetas LOD, o tratamento geométrico da amurada e o recorte de água/espuma foram preservados. `OceanShaderPass` rege a distinção dos passes com Iris.
+- A busca otimizada roda na preparação do campo do servidor. A fila `CoastalPreparationQueue` prepara até quatro chunks brutos e dois campos por tick. A classificação usa `WaterEnclosureDetector` e `EnclosureMath` e só lê blocos já carregados. LRU, TTL, invalidação e sincronização por dimensão têm os mesmos limites. O retorno `ReturnCurrentMath` e a espuma `ShoreFoamMath` continuam lendo o campo. Os três anéis amostram a espuma costeira. A superfície costeira adicional permanece desativada.
+- `FoamField` continua atualizando a grade 64 × 64 a cada quadro, incluindo advecção, difusão, decaimento e reutilização de posições. A mudança usa dois `double` de trabalho por thread e não adiciona alocação ao loop de vértices. O custo de rolar o grid não foi isolado em câmeras paradas. `SableClientWakeHelper` alimenta Wakes Reforged com perímetro e semeadura. `WakeManager` é inoperante, e `AeronauticsHydrodynamicsHandler` é chamado pela demonstração standalone `Main`, fora do caminho do jogo.
+- M6 usa os eventos de sublevel e reflexão de `SableSubLevelHandler`, com capstan e controle de operadores integrados, três tamanhos de cabeça, Steel Rope, guias, contato com o fundo e sons. M7 trata a oclusão por `HullInteriorManager`, `HullCrestMask`, `HullSurfaceMask` e `HullClippedQuadConsumer`, com proteção de câmera/entidade e filtros de áudio/partículas. O vidro usa revisão de edição e identidade dos chunks. `MarineViewRenderer` usa a visualização submersa M7, `ShipWindowViewRenderer` a vista através de vidro no nível médio do mar ou acima. A decisão de reverter a névoa de distância permanece.
+- M8 liga `ShipFloodManager` e `FloodGrid` à pressão, colisão de gotas, persistência e peso/empuxo novos. Há snapshots completos e deltas quantizados na rede. `SurfaceFloodGrid` mantém a água rasa do mundo, com seu próprio estado. `FloodRenderer`, `FloodIngressRenderer`, `SurfaceFloodRenderer`, `WaveImpactRenderer` e `HullLeakRenderer` desenham corpo de água, escoamento, spray e vazamento. Parâmetros, volumes, tempo de chegada, sincronização de reparo e limite de 65.536 células continuam iguais. Casco muito danificado no carregamento e assentamento pelo eixo vertical local com grande inclinação seguem como limites.
+- Foram conferidos caminhos de descarregamento de mundos e chunks, incluindo remoção da costa e do alagamento no servidor e limpeza de snapshots/efeitos do cliente. O JFR e heap no final de janelas curtas não avaliam retenção após muitas mudanças de dimensão ou recargas.
+
+## Resultados
+
+Cada quadro é o intervalo de `RenderFrameEvent.Post` ao próximo, incluindo o restante do loop do cliente entre eles. Cada tick é o intervalo `ServerTickEvent.Pre`–`Post` do servidor integrado, sem espera pelo próximo tick. Taxas são contagens divididas por 35 s, com erro de fronteira e possibilidade de recuperação de ticks atrasados. Os percentis p95/p99 usam posto mais próximo e a mediana é o ponto central.
+
+Os `*.csv` contêm nanossegundos. `tick-starts.csv` contém início dos ticks relativo à janela. Alocação em MB/s decimais usa a diferença de contadores `jdk.ThreadAllocationStatistics` e a duração real coberta, separada da janela dos CSVs. Tempos de GC somam eventos `jdk.GCPhasePause` da gravação inteira. As estimativas ponderadas por classe no JFR podem incluir alocações de startup do gravador.
+
+Os pares abaixo, com o pack desativado, usam o código até a segunda alteração nas linhas “depois”. A primeira rodada começou pela linha de base e a segunda pela versão modificada. A primeira tentativa de iniciar a linha de base da segunda costa parou no Gradle com `Task '-' not found`. O parâmetro do script passou a usar `-Popt2Baseline=true` e a captura válida está em `before-coast-2r`.
+
+| Execução | Quadros, mediana / p95 / p99 em ms | Ticks, mediana / p95 / p99 em ms | Quadros/s · ticks/s |
+| --- | ---: | ---: | ---: |
+| Costa 1 antes | 1.555 · 21,79 / 33,41 / 40,91 | 706 · 12,07 / 22,29 / 28,73 | 44,43 · 20,17 |
+| Costa 1 só espuma | 1.799 · 18,36 / 29,27 / 37,18 | 707 · 11,41 / 21,40 / 27,98 | 51,40 · 20,20 |
+| Costa 1 depois | 1.749 · 19,26 / 29,96 / 40,05 | 700 · 11,44 / 21,81 / 28,80 | 49,97 · 20,00 |
+| Costa 2 antes | 1.300 · 24,54 / 42,78 / 63,23 | 713 · 15,19 / 34,84 / 47,45 | 37,14 · 20,37 |
+| Costa 2 depois | 1.777 · 19,42 / 28,62 / 35,96 | 700 · 11,01 / 20,57 / 25,85 | 50,77 · 20,00 |
+| Navios 1 antes | 768 · 36,97 / 72,21 / 219,11 | 690 · 24,30 / 62,30 / 90,88 | 21,94 · 19,71 |
+| Navios 1 depois | 869 · 34,76 / 72,43 / 171,63 | 695 · 23,64 / 55,15 / 77,11 | 24,83 · 19,86 |
+| Navios 2 antes | 74 · 509,07 / 921,33 / 1.038,26 | 324 · 108,63 / 158,06 / 202,43 | 2,11 · 9,26 |
+| Navios 2 depois | 419 · 58,31 / 152,68 / 700,07 | 616 · 37,91 / 109,84 / 138,25 | 11,97 · 17,60 |
+
+| Execução | MB/s render / servidor | Pausas de GC, quantidade / total em ms | Heap usado no fim (MiB) |
+| --- | ---: | ---: | ---: |
+| Costa 1 antes | 110,65 / 62,15 | 22 / 180,63 | 1.124,3 |
+| Costa 1 só espuma | 52,74 / 57,41 | 14 / 130,70 | 1.248,2 |
+| Costa 1 depois | 51,81 / 64,56 | 14 / 139,52 | 1.015,0 |
+| Costa 2 antes | 99,61 / 58,97 | 19 / 195,19 | 1.301,3 |
+| Costa 2 depois | 54,52 / 66,27 | 14 / 133,05 | 1.071,9 |
+| Navios 1 antes | 254,55 / 67,13 | 35 / 172,43 | 1.301,7 |
+| Navios 1 depois | 241,70 / 64,54 | 33 / 176,28 | 1.340,9 |
+| Navios 2 antes | 65,47 / 37,64 | 13 / 156,38 | 1.320,5 |
+| Navios 2 depois | 141,51 / 57,02 | 22 / 236,84 | 934,0 |
+
+Na costa, a mediana de quadro caiu 11,6% e 20,9%, e a alocação da thread de renderização caiu 53,2% e 45,3%. O p95 caiu nos dois pares. No primeiro par o p99 variou menos de 1 ms. O ensaio isolado da espuma já reduziu 110,65 para 52,74 MB/s, antes da mudança no servidor. Os valores do heap são instantâneos e dependem da última coleta.
+
+Na preparação costeira, `CoastalWaveField.build` caiu de 233/961 para 130/915 amostras no primeiro par e de 243/1.096 para 124/841 no segundo. A chamada `distanceToColumn` deixou a lista de 25 métodos do mod com mais amostras no servidor em ambos os ensaios modificados. A alocação do servidor aumentou nos dois pares costeiros. O perfil ainda atribui parte da alocação à prova de cluster. O OPT1 rodou em outra revisão, com VSync e condições de execução diferentes. Seus dados de alocação e ticks médios deslizantes servem como histórico.
+
+O cenário de quatro sublevels variou substancialmente, inclusive entre execuções da mesma versão. A segunda linha de base acumulou um aviso de atraso de 19,15 s e teve `CoastalWaveField.scanChunk` em 305/759 amostras do servidor. A thread de renderização também mostrou buscas síncronas em `OceanEnvironment.computeChunkFactors` e Wakes em inicialização. No primeiro par, o p95 de quadro subiu 0,22 ms e as pausas somadas de GC subiram 3,86 ms. Esses dados identificam custos e sobrecarga, mas a cena precisa de poses, contagens de entidades e chunks preparados controlados para quantificar um ganho geral com navios.
+
+### Casco alagado com Iris e Super Duper Vanilla
+
+A versão com as três alterações rodou primeiro. Nos dois lados, `ship-flood` usou a câmera dos navios, altura das ondas 5×, quatro sublevels e preenchimento inicial de 43,0 blocos³ no casco de 86 células. As capturas de fim de janela mostram água, espuma e casco inclinado com o pack carregado. A fase das cristas e a posição dos cascos evoluíram normalmente entre as duas execuções.
+
+| Métrica | Antes | Depois |
+| --- | ---: | ---: |
+| Quadros em 35 s · quadros/s | 238 · 6,80 | 326 · 9,31 |
+| Intervalo entre quadros, mediana / p95 / p99 (ms) | 95,40 / 308,62 / 1.075,53 | 60,83 / 345,40 / 842,93 |
+| CPU de renderização, n · mediana / p95 / p99 (ms) | 238 · 62,50 / 125,00 / 437,50 | 327 · 46,88 / 109,38 / 359,38 |
+| GPU no mesmo trecho, n · mediana / p95 / p99 (ms) | 239 · 14,58 / 15,82 / 16,54 | 327 · 13,42 / 14,82 / 15,92 |
+| Ticks em 35 s · ticks/s | 584 · 16,69 | 614 · 17,54 |
+| Tick, mediana / p95 / p99 (ms) | 49,67 / 109,56 / 145,74 | 39,23 / 90,69 / 99,56 |
+| Alocação render / servidor (MB/s) | 115,97 / 56,35 | 77,00 / 61,52 |
+| Pausas GC, quantidade / total (ms) | 19 / 215,01 | 15 / 174,09 |
+| Heap usado ao fim (MiB) | 976,6 | 1.046,0 |
+
+Na cena com SDV, a alocação da renderização caiu e o p95 de quadro piorou. Foi um par. A mediana da CPU dentro de `GameRenderer.render` ainda excede 33,33 ms, enquanto a GPU desse trecho ficou abaixo do orçamento. A medição de CPU no Windows teve passos de 15,625 ms. O JFR final ainda encontrou amostragem de costa, contato com o casco, varredura de chunks e esteiras ativas. Os três ciclos deste OPT2 deixam a meta de estabilidade em aberto. Na costa, mesmo com 49,97–50,77 quadros/s, o p95 ficou em 28,62–29,96 ms. No casco com SDV, a execução otimizada ficou em 9,31 quadros/s.
+
+No mesmo par com SDV, o maior stack ponderado do `new HullQuadClip` em `FloodRenderer.renderShip` representava 1.316 MB estimados na linha de base e saiu do resumo de alocações após a troca. Um ensaio separado usou três JVMs por variante, heap fixo de 128 MiB, 800 chamadas de aquecimento e 1.600 chamadas medidas em cada JVM. O trecho faz o mesmo `reset`, subtrai a mesma caixa parcial e lê um UV e a contagem de polígonos. O `ThreadMXBean` mediu 278.064 bytes/chamada em cada repetição com criação e 0 bytes/chamada em cada repetição com reúso. O checksum foi `1684164054400` nos seis processos. Isso mede o buffer de recorte isolado. A versão modificada retém cerca de 272 KiB de scratch numérico fixo no renderizador.
+
+```powershell
+& "$env:JAVA_HOME/bin/javac.exe" -cp build/classes/java/main -d build/opt2 tools/performance/Opt2ClipAllocation.java
+foreach ($reuse in 'false','true','true','false','false','true') {
+    & "$env:JAVA_HOME/bin/java.exe" -Xms128m -Xmx128m -cp 'build/opt2;build/classes/java/main' Opt2ClipAllocation $reuse
+}
+```
+
+### Servidor dedicado com dois clientes
+
+Smoke test da versão com as três alterações. Servidor NeoForge em `127.0.0.1:25565` com renderização de chunks e simulação em 8/8, heap de 512 MiB a 2 GiB e dependências Sable/Create. Os dois clientes rodaram no mesmo computador com Sodium, Iris sem pack, Wakes, framebuffer 854 × 480 e limite de 30 quadros/s para o ensaio do servidor. A captura começou 5 s após o gravador iniciar com o segundo cliente presente. O mundo foi uma cópia do cenário dos navios com a mesma posição e altura de ondas 5×. Houve uma tentativa de inicialização com `--server` e `--port`, que o cliente ignorou. O ensaio válido usou `--quickPlayMultiplayer 127.0.0.1:25565`.
+
+- **Ticks individuais.** 624 em 35 s, 17,83 ticks/s, mediana 38,22 ms, p95 119,54 ms e p99 218,34 ms. JFR de 41,223 s com alocação na thread do servidor de 38,52 MB/s em 29,19 s de cobertura dos contadores. Sete pausas de GC somaram 694,24 ms. A métrica de utilização global da máquina no relatório JFR teve média de 95,98% enquanto os três JVMs do ensaio rodavam. O tempo dedicado inclui contenção no mesmo computador.
+- **Rede.** Eventos `minecraft.PacketSent` e `minecraft.PacketReceived` totalizaram 14.768.873 bytes enviados (16.360 pacotes) e 2.259 recebidos (115 pacotes). Chunks com iluminação responderam por 10.156.468 bytes enviados, e pacotes genéricos `custom_payload` por 4.406.884. O JFR não separou os payloads de alagamento e costa dos demais mods. É a gravação inteira, com parte da entrada tardia do segundo cliente e sem comparação dedicada anterior.
+- **Entrada tardia.** O primeiro cliente recebeu um snapshot de 525 posições com 10,196 blocos³ antes da preparação da cena. O servidor preencheu 43,0 blocos³ nas 86 células internas. Cerca de 129 s após a entrada do primeiro cliente, o segundo entrou e recebeu 42,831 blocos³, dentro da quantização.
+- **Reparo.** Após a amostragem, a sonda criou uma perfuração pela API do mod em uma tora de carvalho do casco e acionou o listener com a tábua na mão de um jogador criativo. O servidor confirmou o remendo na face norte e manteve o volume naquele instante em 42,760582 blocos³. Os dois clientes receberam o mesmo estado reparado. Foi um acionamento automatizado do listener.
+- **Recarga.** O controlador atingiu seu timeout logo após o reparo do ensaio com dois clientes e encerrou os processos. Houve `Connection reset` e avisos do Sable sobre pacotes de movimento para sublevels ainda ausentes no cliente. A repetição com um cliente e prazo maior refez o remendo e encerrou normalmente. Ao reabrir a cópia, o servidor encontrou a mesma face reparada e 43,505882 blocos³ após 10 s de simulação. O cliente carregou o remendo e registrou 42,705882 blocos³ em um instante anterior. As ondas permaneceram ativas, e os volumes de instantes diferentes verificam recarga do estado sem servir para um ensaio de conservação exata.
+
+O material local está em `build/opt2/dedicated/`, incluindo `server/ticks.csv`, o JFR e seu JSON em `server/debug/` e os logs dos clientes. O init script local usa `runServer -x prepareAnchorTestServer`, `runClient2 -x prepareClient2 -x compileJava` e `runClient3 -x prepareClient3 -x compileJava` com `-I build/opt2/dedicated/dedicated.gradle`. Para repetir manualmente, use o [checklist M8](M8_manual_qa.md) com as mesmas cópias e configurações e execute `/jfr start` e `/jfr stop` no servidor. Guarde o relatório bruto junto da contagem de ticks. Os percentis de médias deslizantes no JSON do Minecraft são uma métrica diferente dos ticks individuais.
+
+### Renderizador vanilla e matriz em aberto
+
+As duas tentativas sem Sodium e Iris, na versão final e em `7311c48`, chegaram ao mundo e falharam antes da janela medida. O mesmo `IllegalStateException: Not building!` saiu de `BufferBuilder.ensureBuilding` via `OceanRenderer.renderQuadTop` e `renderRing1Quad`. Os relatórios estão em `build/opt2/runs/{before,after}-vanilla-sea/crash-reports/`. A câmera a (720,5, 70, -1514,5) estava num bioma `minecraft:forest` próximo da água. Esse resultado é uma reprodução da falha de compatibilidade e deixa o A/B em mar aberto pendente. Os `level.dat` dos dois mundos originais conservaram os hashes iniciais.
+
+| Cenário | Cobertura e verificação restante |
+| --- | --- |
+| M18, mar aberto e baías | A comparação da enseada curva exercitou os três anéis em HIGH a 8 chunks, e os testes conferem classificação, empate, cobertura incompleta, espuma e corrente. Falta uma rota em oceano profundo e a inspeção de costuras e espuma em vários tipos de costa, a cada distância. |
+| Wakes, navios e entidades | O JFR registrou integração de esteiras, quatro sublevels e contato de casco. As pontas variaram entre execuções. Falta controlar poses, velocidades, contagem de navios e outras entidades e repetir com Wakes densas. |
+| Âncora e cabrestante | Caminho integrado conferido no código. Faltam ensaios com os três tamanhos, Steel Rope, guias, fundo macio/duro, operadores simultâneos e transições de som no navio em movimento. A variante de capstan da outra branch segue separada. |
+| M7 e M8 | Foram executados os testes gráficos de máscara, vidro, SDV e Veil, e observadas capturas externas com o casco inclinado. Faltam inspeção de câmera seca sob o nível do mar, vidro e blocos parciais em movimento, áudio, spray, balde, impacto e amurada numa rota controlada. |
+| Rede e ciclo de vida | Houve sessão dedicada com dois clientes, entrada tardia, reparo sincronizado e recarga com um cliente. Faltam A/B dedicado, um ciclo manual completo com balde, varredura de memórias em recargas/trocas de dimensão e tráfego dos payloads por tipo. |
+
+## Verificação final
+
+- Java 21, `./gradlew.bat compileJava --no-daemon` seguido de `./gradlew.bat test --no-daemon`. Compilação bem-sucedida e 411 testes em 74 suítes, com zero falhas, erros ou testes ignorados. Os novos casos verificam a paridade exata da espuma sob perfis, tempo, amortecimento e parâmetros diferentes, a ordem e os empates das distâncias na área completa da busca e a reinicialização do recorte entre navios. A suíte existente cobre altura física, fila e caches, LOD, alagamento, sincronização e conservação.
+- Os três ensaios gráficos OpenGL passaram. `sdvMarineCheck` verificou dez variantes reais de SDV e os casos de material e composição. `vanillaMarineFogCheck` verificou nove casos no código reescrito pelo Veil. `shipWindowCheck` passou os 22 resultados impressos.
+- Os logs finais estão em `build/opt2/production-{compile,test,shaders}.log`. O build comum deixou de incluir as classes das sondas de medição. As capturas, JFR e CSVs foram preservados localmente em `build/opt2/`.
+
+```powershell
+./gradlew.bat -I tools/verify-sdv-marine.gradle -I tools/verify-vanilla-marine-fog.gradle -I tools/verify-ship-window.gradle sdvMarineCheck vanillaMarineFogCheck shipWindowCheck --no-daemon
+```
+
+## Como repetir
+
+1. No mesmo checkout e com o Java 21, guarde os arquivos sujos e cópias dos mundos e das configurações. Para o A/B local de OPT2, salve a árvore anterior de fontes Java em `build/opt2/baseline-java`. O switch `-Baseline` usa essa árvore e os recursos/dependências do checkout atual, que são iguais para este A/B. Para outras revisões, use árvores completas independentes.
+2. Compare um cliente por vez, com a mesma configuração, seed e câmera. Inverta a ordem após cada par e repita de três a cinco vezes quando possível. Guarde os tempos brutos, as amostras JFR, o número de quadros/ticks, a versão e os hashes de cada execução.
+3. Reporte mediana, p95 e p99 por repetição e o intervalo entre repetições. No cenário amplo, acrescente rotas em mar aberto e costa irregular com passagem pelos três anéis, baías/lagos, diferentes contagens de entidades, Wakes densas, viradas de navio e manobras completas de âncora/guia.
+4. Em cópias descartáveis, alterne cascos secos e alagados, com vidro e blocos parciais. Faça perfuração, coleta e despejo com balde, reparo, spray de impacto e transbordamento pela amurada. Registre volume e pose em cada estágio. No dedicado, faça um segundo cliente entrar após o alagamento, compare snapshots, repare pelo lado selecionado, reinicie e verifique época e quantização da recarga. Para soak, repita descarregamento e troca de dimensões e compare heap após GC sob a mesma sequência.
+
+```powershell
+$env:JAVA_HOME = 'C:/Program Files/Eclipse Adoptium/jdk-21.0.12.101-hotspot'
+New-Item -ItemType Directory -Force build/opt2 | Out-Null
+# Em um checkout anterior à alteração, antes de mudar as fontes.
+Copy-Item -LiteralPath src/main/java -Destination build/opt2/baseline-java -Recurse
+git rev-parse HEAD | Set-Content build/opt2/baseline-head.txt
+# No checkout com a alteração, a partir da raiz do projeto.
+./tools/performance/opt2/run.ps1 -Run before-coast-3 -Scene coast -Baseline
+./tools/performance/opt2/run.ps1 -Run after-coast-3 -Scene coast
+./tools/performance/opt2/stats.ps1 after-coast-3
+$jfr = 'build/opt2/runs/after-coast-3/live.jfr'
+& "$env:JAVA_HOME/bin/jfr.exe" summary $jfr
+& "$env:JAVA_HOME/bin/java.exe" tools/performance/Opt1JfrSummary.java $jfr
+# Para o perfil OpenGL e CPU dentro de GameRenderer, em ambos os lados.
+./tools/performance/opt2/run.ps1 -Run after-sdv-3 -Scene ship-flood -Mode sdv -Gpu
+# Remova o código de medição da compilação de distribuição usando o build normal.
+./gradlew.bat compileJava --no-daemon
+./gradlew.bat test --no-daemon
+```
+
+`-Gpu` usa pares assíncronos de timestamps OpenGL no início e fim de `GameRenderer.render`, sem forçar espera pelo resultado. Os CSVs de GPU e CPU da thread têm esse escopo e excluem o swap e o restante do loop. A GPU pode ficar ociosa entre os comandos no intervalo medido. O cliente salva a captura do framebuffer ao fim, depois da janela.
+
+Referências de QA [M18](M18_manual_qa.md), [âncora](M6_manual_qa.md), [oclusão e vidro](M7_manual_qa.md), [alagamento](M8_manual_qa.md), [impactos](M8_wave_impacts.md) e [perfurações e balde](M8_breaches_and_buckets.md).

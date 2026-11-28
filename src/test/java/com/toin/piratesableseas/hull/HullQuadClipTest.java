@@ -61,6 +61,19 @@ class HullQuadClipTest {
         assertEquals(1, visibleArea(clip), 1e-6);
     }
 
+    @Test void resetRestoresAllFloodSurfaceTrianglesBetweenShips() {
+        HullQuadClip clip = new HullQuadClip();
+        clip.reset();
+        clip.subtract(FLAT, new HullInteriorMap.Box(0, -1, 0, 1, 1, 1));
+        assertTrue(clip.isEmpty());
+
+        clip.reset();
+        assertTrue(clip.isFull());
+        assertEquals(1, visibleArea(clip));
+        clip.subtract(FLAT, new HullInteriorMap.Box(0.6, -1, 0, 1, 1, 1));
+        assertEquals(0.6, visibleArea(clip), 1e-6);
+    }
+
     @Test void overlayCutsDoNotAccumulateAcrossLayersOrAlterTheWaterMesh() {
         HullQuadClip water = new HullQuadClip();
         water.reset();

@@ -468,28 +468,7 @@ public final class GerstnerOcean {
         double jXZ = -dX_dz_sum;
         double jacobian = jXX * jZZ - (jXZ * jXZ);
 
-        // Realistic breaking crest foam factor:
-        // Foam forms on elevated, compressed wave crests, modulated by 2D simplex noise clumps
-        // so it appears and disappears randomly on specific places, increasing when waves are high or strong.
-        FoamSettings fs = FoamSettings.get();
-        double heightAboveSea = dispY - seaLevel;
-        double minCrestHeight = 0.08 * Math.max(0.5, intensity);
-        double foamFactor = 0.0;
-
-        if (heightAboveSea > minCrestHeight && jacobian < 0.985 && intensity > 0.05) {
-            double comp = Math.min(1.0, (0.985 - jacobian) / 0.10);
-            // Foam quantity per wave height (heightGain scales how fast foam builds with crest height)
-            double hFactor = Math.min(2.0, fs.heightGain() * (heightAboveSea - minCrestHeight) / (0.45 * Math.max(0.5, intensity)));
-            // Stochastic clump mask: creates organic, wandering whitecap patches instead of uniform ridges.
-            // spacing = distance between patches; concentration raises the cutoff so foam gathers in fewer, denser patches.
-            double freq = 1.0 / fs.spacing();
-            double clump = OceanNoise.noise2D(x * freq, z * freq + t * 0.03);
-            double threshold = -0.10 + 0.70 * fs.concentration();
-            if (clump > threshold) {
-                double clumpFactor = Math.min(1.0, (clump - threshold) / (0.80 - threshold));
-                foamFactor = Math.min(1.0, comp * hFactor * clumpFactor * (0.90 + 0.40 * intensity));
-            }
-        }
+        double foamFactor = crestFoamFactor(x, z, t, dispY, jacobian, intensity);
 
         return new WaveSample(
                 x + dispX,
@@ -502,6 +481,31 @@ public final class GerstnerOcean {
                 jacobian,
                 foamFactor
         );
+    }
+
+    private static double crestFoamFactor(double x, double z, double t, double dispY, double jacobian, double intensity) {
+        // Realistic breaking crest foam factor:
+        // Foam forms on elevated, compressed wave crests, modulated by 2D simplex noise clumps
+        // so it appears and disappears randomly on specific places, increasing when waves are high or strong.
+        FoamSettings fs = FoamSettings.get();
+        double heightAboveSea = dispY - seaLevel;
+        double minCrestHeight = 0.08 * Math.max(0.5, intensity);
+
+        if (heightAboveSea > minCrestHeight && jacobian < 0.985 && intensity > 0.05) {
+            double comp = Math.min(1.0, (0.985 - jacobian) / 0.10);
+            // Foam quantity per wave height (heightGain scales how fast foam builds with crest height)
+            double hFactor = Math.min(2.0, fs.heightGain() * (heightAboveSea - minCrestHeight) / (0.45 * Math.max(0.5, intensity)));
+            // Stochastic clump mask: creates organic, wandering whitecap patches instead of uniform ridges.
+            // spacing = distance between patches; concentration raises the cutoff so foam gathers in fewer, denser patches.
+            double freq = 1.0 / fs.spacing();
+            double clump = OceanNoise.noise2D(x * freq, z * freq + t * 0.03);
+            double threshold = -0.10 + 0.70 * fs.concentration();
+            if (clump > threshold) {
+                double clumpFactor = Math.min(1.0, (clump - threshold) / (0.80 - threshold));
+                return Math.min(1.0, comp * hFactor * clumpFactor * (0.90 + 0.40 * intensity));
+            }
+        }
+        return 0.0;
     }
 
     /* =========================================================================
@@ -973,7 +977,60 @@ public final class GerstnerOcean {
      * Naturally peaks at sharp breaking crests where surface folding occurs.
      */
     public static double getFoamFactor(double x, double z, long worldTime) {
-        return dampedSample(getClientLevelSafely(), x, z, worldTime, 0.0f).foamFactor();
+        return sampleFoamFactor(x, z, worldTime, getWaveFactor(getClientLevelSafely(), x, z));
+    }
+
+    private static final ThreadLocal<double[]> FOAM_REST = ThreadLocal.withInitial(() -> new double[2]);
+
+    static double sampleFoamFactor(double x, double z, long worldTime, float factor) {
+        if (factor <= 0.0f) return 0.0;
+
+        // Match the partial-tick time conversion in sampleWave, including its float rounding.
+        double t = (float) worldTime / TICKS_PER_SECOND;
+        double[] rest = FOAM_REST.get();
+        solveRestCoordinates(getWarpedX(x, z), getWarpedZ(x, z), t, rest);
+
+        // dampedSample retains the ambient foam factor even when a coastal contribution is present.
+        // Only the elevation and horizontal Jacobian from sampleRest contribute to that scalar.
+        double rx = rest[0];
+        double rz = rest[1];
+        WaveOctave[] octaves = activeOctaves;
+        double intensity = weatherIntensity;
+        double effT = t * currentConfig.speedScale();
+        double dispY = seaLevel;
+        double dX_dx_sum = 0.0;
+        double dX_dz_sum = 0.0;
+        double dZ_dz_sum = 0.0;
+
+        for (WaveOctave oct : octaves) {
+            double theta = oct.waveNumber * (oct.dirX * rx + oct.dirZ * rz) + oct.frequency * effT + oct.phaseOffset;
+            double cosTheta;
+            double mFactor = 1.0;
+            if (Math.abs(oct.widthBeta) > 1e-5) {
+                double sinRaw = Math.sin(theta);
+                double cosRaw = Math.cos(theta);
+                double thetaStar = theta + oct.widthBeta * sinRaw * (1.0 - cosRaw);
+                cosTheta = Math.cos(thetaStar);
+                double cos2Theta = 2.0 * cosRaw * cosRaw - 1.0;
+                mFactor = 1.0 + oct.widthBeta * (cosRaw - cos2Theta);
+            } else {
+                cosTheta = Math.cos(theta);
+            }
+
+            double cosSharp = oct.sharpness > 1.001 ? WaveProfileMath.peakedCos(cosTheta, oct.sharpness) : cosTheta;
+            dispY += (oct.amplitude * intensity) * cosSharp;
+
+            double cosFactor = (oct.kQA * intensity) * cosTheta * mFactor;
+            dX_dx_sum += cosFactor * oct.dirX * oct.dirX;
+            dX_dz_sum += cosFactor * oct.dirX * oct.dirZ;
+            dZ_dz_sum += cosFactor * oct.dirZ * oct.dirZ;
+        }
+
+        double jXX = 1.0 - dX_dx_sum;
+        double jZZ = 1.0 - dZ_dz_sum;
+        double jXZ = -dX_dz_sum;
+        double jacobian = jXX * jZZ - (jXZ * jXZ);
+        return crestFoamFactor(rx, rz, t, dispY, jacobian, intensity) * Math.min(1.0, factor);
     }
 
     /**
