@@ -6,7 +6,7 @@ Sable Seas é um mod Minecraft Java 1.21.1 para NeoForge 21.1.244, com Java 21. 
 
 1. Leia [AGENTS.md](AGENTS.md) e os arquivos citados no pedido. Confira `git status --short --branch`, a ponta do checkout e os padrões no código antes de editar. O checkout de um chat pode ter commits que a `main` ainda não recebeu.
 2. Consulte [PROGRESSO_DOS_CHATS.md](PROGRESSO_DOS_CHATS.md) para decisões do usuário, estado por sistema e links para as conversas. Use [PROGRESS.md](PROGRESS.md) para o histórico técnico e [docs/notes](docs/notes) para resultados e roteiros de QA.
-3. Use o [roadmap M0–M18 e OPT1/OPT2](ROADMAP_PROMPTS_M1_M8.md) como referência para a intenção original. O usuário encerrou esse roadmap como ciclo de planejamento. Os testes pendentes, as metas de FPS e a cobertura ainda sem evidência continuam registrados no índice. Casco Realista pertence à conversa sobre o próximo roadmap.
+3. O [roadmap M0–M18 e OPT1/OPT2](ROADMAP_PROMPTS_M1_M8.md) está encerrado como ciclo de planejamento e permanece como histórico. Para novas tarefas, use o [Roadmap 2 — M19+ (Casco Realista)](ROADMAP_PROMPTS_M19_PLUS.md). Os testes pendentes, as metas de FPS e a cobertura ainda sem evidência do primeiro ciclo continuam registrados no índice.
 
 ## Onde mexer
 
@@ -27,7 +27,7 @@ Os caminhos Java abaixo são relativos a `src/main/java/com/toin/piratesableseas
 - Reuse os arrays pré-alocados e mantenha os loops de vértices sem alocações. Respeite os limites e a expiração dos caches em `OceanEnvironment`. Compare o mesmo cenário, qualidade e estado dos chunks ao medir desempenho. Registre mediana e p95, além de FPS médio.
 - Siga o padrão de integração do ponto que você alterar. `SableSubLevelHandler` usa reflexão para vários caminhos opcionais e mantém fallback seguro quando a integração falha. A corda e outros pontos também usam APIs diretas disponíveis no build. Evite carregar classes exclusivas do cliente no servidor dedicado.
 - O M7 cuida da visão marinha abaixo do nível médio do mar em interiores ocluídos. O pass independente do M8 atende à janela visível e desobstruída até 20 blocos, com a câmera no nível médio ou acima dele. Mantenha a separação dos passes, a cor por bioma e a restauração do estado gráfico. O experimento de névoa distante foi revertido a pedido do usuário.
-- O servidor é a autoridade sobre o volume alagado. Vedar ou reparar corta a entrada e preserva a água acumulada. O balde de madeira carrega o volume exato retirado. O peso atua no centro da água acumulada e a reserva de empuxo começa a diminuir acima de 65% de enchimento.
+- O servidor é a autoridade sobre o volume alagado. Vedar ou reparar corta a entrada e preserva a água acumulada. O balde de madeira carrega o volume exato retirado. O peso atua no centro da água acumulada. Antes do M19, a reserva de empuxo diminuía acima de 65% de enchimento; apenas a integração física M19.5 poderá substituir essa heurística pela contabilidade de deslocamento/massa de água testada no novo roadmap.
 - A costa usa a onda ambiente, a espuma junto à margem e a corrente de retorno em margem baixa. O usuário retirou a onda costeira adicional do M18.
 
 ## Implementação e verificação

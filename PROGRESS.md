@@ -1,6 +1,6 @@
 # Sable Seas - Progress
 
-Para começar um novo chat, leia [CONTEXT.md](CONTEXT.md). O [índice dos chats](PROGRESSO_DOS_CHATS.md) registra as decisões mais recentes, o estado entre branches e o planejamento de Casco Realista. Esta página preserva o histórico técnico e as evidências por mudança.
+Para começar um novo chat, leia [CONTEXT.md](CONTEXT.md). O [índice dos chats](PROGRESSO_DOS_CHATS.md) registra as decisões mais recentes e o estado entre branches. O [Roadmap 2 (M19+)](ROADMAP_PROMPTS_M19_PLUS.md) contém o planejamento aprovado de Casco Realista. Esta página preserva o histórico técnico e as evidências por mudança.
 
 ## M7/M8 handoff — 2026-11-16
 - Published branch: `codex/m8-flooding` on `origin` (GitHub); includes M8 corrections `db287c5` and M7 repair `1de9002`. Earlier notes saying M8 is unpushed are historical and superseded here.
@@ -173,6 +173,8 @@ M8.9 adds permission-level-2 debug commands for fill, clear, status, flood rate 
 - M7 cached chunk meshes do not automatically rebuild when a hull moves or its map changes. Crests above an open hull still render. AABB-only queries approximate the eyes at the top of the box; entity and camera checks use their actual positions. These limitations and gameplay checks are tracked in `docs/notes/M7_manual_qa.md`.
 
 ## Next step
+New planning cycle: M19.0 — audit the current Sable/M8 force and mass ownership before implementing the Realistic Hull System. The [Roadmap 2](ROADMAP_PROMPTS_M19_PLUS.md) contains the approved M19.0–M19.9 stages; none has been executed yet. The historical QA/performance items below remain documented for follow-up.
+
 The retained build averaged about 70 FPS in the stationary Sodium cove with p95 of 19.31–19.67 ms. The flooded hull with SDV averaged about 33 FPS with p95 of 38.48–38.79 ms. The 60/30 FPS targets require p95 of 16.67/33.33 ms. Moving routes, controlled ship/entity counts, anchors, and longer runs remain open. [OPT2](docs/notes/OPT2_performance.md)
 
 Run the M8 checklist, validate server and multiplayer behaviour, reconcile the independent performance-branch changes, and address gradual M7/M8 occlusion and internal-water rendering; do not reopen the rejected distance-fog work.
