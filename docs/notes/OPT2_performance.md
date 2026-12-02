@@ -393,3 +393,77 @@ $env:SABLE_OPT2_HULL_RUNS = 'E:/SableSeas-OPT2-3f150d2'
 ./build/opt2/frame-geometry-run.ps1 -Run repetir-enseada -Scene coast -Mode sodium -TimingOnly
 ./build/opt2/ocean-stats.ps1 repetir-enseada
 ```
+
+## Amostragem da malha e da espuma — 28/11/2026
+
+A rodada parte de `c0521d8`. A linha de base foi compilada de uma cópia arquivada de suas fontes. As capturas usam as mesmas posições, o preset HIGH, 854 × 480, oito chunks e as janelas de 35 s da rodada anterior. As cópias de execução e os CSVs desta rodada ficam em `F:/SableSeas-OPT2-c0521d8`.
+
+1. `shared-*` compartilha a posição deformada no anel próximo e o cosseno por oitava nos anéis médio e distante. A altura e a espuma conservam seus limites de oitavas. A solução inversa do anel próximo mantém a mesma convergência.
+2. `effects-*` também recusa candidatos a espuma ambiente que estão fora do alcance geométrico do núcleo e dos satélites. A consulta de bioma ocorre quando a amostra tem intensidade. A malha solicita geometria costeira somente onde pode aplicar espuma de margem baixa. A comparação bit a bit com a função anterior cobriu 400.000 entradas, incluindo 8.948 amostras de espuma com intensidade positiva.
+3. `near-*` também usa o jacobiano da primeira iteração da solução inversa para a espuma do anel próximo e usa a atenuação já consultada pela grade de espuma nas coordenadas que ela cobre naquele quadro. Fora da grade, a consulta segue pelo ambiente do oceano.
+
+| Captura sem JFR | Quadros | FPS médios | Quadro mediana / p95 / p99 (ms) | Tick mediana / p95 / p99 (ms) |
+| --- | ---: | ---: | --- | --- |
+| `baseline-coast` | 2.454 | 70,11 | 11,88 / 20,31 / 24,84 | 8,68 / 11,62 / 13,79 |
+| `baseline-coast-r2` | 2.465 | 70,43 | 11,85 / 20,80 / 25,27 | 8,59 / 11,31 / 16,92 |
+| `shared-coast` | 2.463 | 70,37 | 12,06 / 19,44 / 24,21 | 8,57 / 10,99 / 13,79 |
+| `effects-coast` | 2.638 | 75,37 | 10,94 / 19,35 / 23,83 | 8,67 / 11,34 / 16,46 |
+| `near-coast` | 2.700 | 77,14 | 10,88 / 18,16 / 23,19 | 8,91 / 11,45 / 14,15 |
+| `baseline-flood` | 1.051 | 30,03 | 33,03 / 51,06 / 56,22 | 18,20 / 27,86 / 30,23 |
+| `baseline-flood-r2` | 1.184 | 33,83 | 31,77 / 38,05 / 40,93 | 18,05 / 20,62 / 24,48 |
+| `shared-flood` | 1.156 | 33,03 | 32,07 / 38,91 / 43,69 | 18,25 / 21,46 / 26,01 |
+| `effects-flood` | 1.221 | 34,89 | 30,83 / 37,19 / 41,04 | 18,37 / 21,21 / 23,93 |
+| `near-flood` | 1.281 | 36,60 | 30,48 / 36,60 / 38,17 | 17,15 / 20,17 / 22,69 |
+
+A variante final ficou abaixo do p95 das duas execuções de base em ambas as cenas. No casco, a primeira execução de base também teve p95 de tick mais alto. A segunda, de 38,05 ms por quadro e 20,62 ms por tick, é a referência com carga de simulação mais próxima de `near-flood`.
+
+### Repetições e armazenamento — 01/12/2026
+
+As primeiras repetições de dezembro tiveram maior tempo de tick e passaram por avisos de atraso durante o aquecimento. O `level.dat` do mundo de origem `New World` também mudou desde novembro. Os JARs das cenas principais coincidiram. Estes resultados registram as condições de dezembro para a variante final. A comparação de desempenho usa pares colhidos no mesmo período.
+
+| Captura sem JFR | Quadros | FPS médios | Quadro mediana / p95 / p99 (ms) | Tick mediana / p95 / p99 (ms) |
+| --- | ---: | ---: | --- | --- |
+| `near-coast-r2` | 1.485 | 42,43 | 23,66 / 34,68 / 39,96 | 16,89 / 25,57 / 48,24 |
+| `near-flood-r2` | 655 | 18,71 | 50,82 / 71,40 / 84,78 | 29,09 / 43,03 / 57,62 |
+| `near-ocean` | 1.904 | 54,40 | 16,61 / 27,05 / 31,14 | 7,76 / 9,96 / 13,33 |
+| `near-vanilla` | 1.507 | 43,06 | 23,13 / 34,37 / 39,07 | 15,92 / 21,47 / 31,20 |
+
+Cada uma dessas quatro capturas tem `sample-end.png`, CSVs, log e cópia do mundo no disco F. A cena `near-vanilla` carregou sem Sodium e Iris e salvou a cópia. `near-ocean` confirmou `minecraft:deep_ocean` e a posição da rodada anterior.
+
+#### Perfil por etapa
+
+Uma cópia instrumentada marcou o tempo decorrido em nove etapas. O perfil da enseada teve 1.504 quadros e p95 de 36,59 ms. O do casco teve 622 quadros e p95 de 83,80 ms. A tabela mostra a mediana da etapa em todos os quadros e no subconjunto de quadros a partir do p95 do tempo total.
+
+| Etapa | Enseada, global / quadros lentos (ms) | Casco com SDV, global / quadros lentos (ms) |
+| --- | --- | --- |
+| Campo de espuma | 0,72 / 4,37 | 4,04 / 4,97 |
+| Amostragem do anel próximo | 4,68 / 6,27 | 5,96 / 8,10 |
+| Envio das faces | 0,85 / 1,21 | 3,19 / 4,80 |
+| Contato do casco | 0,02 / 0,02 | 1,96 / 2,42 |
+| Tempo fora das nove marcações | 11,75 / 21,48 | 30,93 / 60,78 |
+
+O tempo fora das marcações inclui outras etapas do cliente e espera entre quadros. A expansão do campo de espuma nos quadros lentos da enseada e a preparação do anel próximo são os próximos custos específicos a isolar. Os CSVs por etapa e o resumo estão em `F:/SableSeas-OPT2-c0521d8/phase-near-*` e `_qa/evidence/phase-summary.txt`.
+
+#### Execução no disco F
+
+Os prints, CSVs, logs e mundos de teste ficam em `F:/SableSeas-OPT2-c0521d8/<captura>`. O lançador em `_qa/run.ps1` usa as cópias congeladas de mundos, mods, opções e packs em `_qa/fixtures` e grava as saídas de Gradle e os temporários em `_qa`. O arquivo `_qa/fixtures/sha256.txt` identifica todos os arquivos de entrada. A compilação Java 21, os 421 testes JUnit e as três verificações gráficas passaram com os relatórios gravados no F.
+
+Oito capturas concluídas que ocupavam espaço em C foram movidas para `F:/SableSeas-OPT2-c0521d8/archived-from-c`. Os hashes de logs, CSVs e prints presentes foram verificados. As junções nos caminhos antigos de `build/opt2/runs` apontam para os arquivos físicos no F.
+
+As quatro capturas abaixo completaram a medição e o salvamento. Cada par usou o mesmo save inicial, as mesmas opções e os mesmos JARs, confirmados pelos hashes em `_qa/evidence/f-pair-input-verification.txt`. As duas execuções do casco registraram 86 células internas, 43,0 blocos³ e 46 aberturas.
+
+| Captura no F | Quadros | FPS médios | Quadro mediana / p95 / p99 (ms) | Ticks | Tick mediana / p95 / p99 (ms) |
+| --- | ---: | ---: | --- | ---: | --- |
+| `f-baseline-coast` | 1.448 | 41,37 | 23,87 / 36,86 / 42,97 | 700 | 15,27 / 23,70 / 36,52 |
+| `f-candidate-coast` | 1.797 | 51,34 | 17,56 / 30,50 / 34,30 | 700 | 13,62 / 22,39 / 34,25 |
+| `f-baseline-flood` | 629 | 17,97 | 52,41 / 78,17 / 85,93 | 699 | 29,63 / 63,28 / 114,63 |
+| `f-storage-flood` | 573 | 16,37 | 61,06 / 82,54 / 98,65 | 659 | 33,87 / 90,94 / 174,91 |
+
+Na enseada, o p95 de quadro caiu 6,36 ms e o p95 de tick caiu 1,32 ms. No casco, o p95 de quadro aumentou 4,37 ms e o p95 de tick aumentou 27,66 ms. A diferença na carga de simulação limita a atribuição do resultado do casco à mudança no renderizador. A implementação foi mantida com base na paridade automatizada e no par de novembro do casco, que teve tempos de tick mais próximos. Os limites de 16,67 ms sem pack e 33,33 ms com pack seguem abertos. Os prints selecionados estão na pasta `prints`.
+
+Para repetir uma captura no F a partir da raiz do projeto, use um nome novo. Acrescente `-Baseline` para compilar as fontes de `c0521d8` ou use `-Scene ship-flood -Mode sdv` para medir o casco alagado.
+
+```powershell
+& 'F:/SableSeas-OPT2-c0521d8/_qa/run.ps1' -Run nova-enseada -Scene coast -Mode sodium -TimingOnly
+& 'F:/SableSeas-OPT2-c0521d8/_qa/stats.ps1' nova-enseada
+```

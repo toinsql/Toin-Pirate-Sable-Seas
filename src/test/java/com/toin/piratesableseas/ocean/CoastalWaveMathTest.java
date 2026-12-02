@@ -18,6 +18,16 @@ class CoastalWaveMathTest {
     }
 
     @Test
+    void missingLowShoreLeavesRenderScratchUntouched() {
+        double[] out = new double[CoastalWaveMath.SAMPLE_SIZE];
+        out[13] = CoastalWaveMath.LOW_SHORE;
+        assertFalse(CoastalWaveField.sampleLowShore(null, 10, -30, 12, out));
+        assertEquals(CoastalWaveMath.LOW_SHORE, out[13]);
+        CoastalWaveField.sampleShore(null, 10, -30, 12, out);
+        assertArrayEquals(new double[CoastalWaveMath.SAMPLE_SIZE], out);
+    }
+
+    @Test
     void lowShoreIsConfinedToTwentyThroughFiftyWithAnInwardBirthBlend() {
         for (double d : new double[]{0.0, 19.99, 20.0, 50.0, 50.01, 100.0}) {
             assertEquals(0.0, CoastalWaveMath.envelope(d, 0.0), 0.0);

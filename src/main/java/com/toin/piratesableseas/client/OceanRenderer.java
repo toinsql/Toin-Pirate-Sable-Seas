@@ -174,6 +174,7 @@ public class OceanRenderer {
     private static final ShoreFoamStabilizer FAR_SHORE_FOAM_STABILIZER = new ShoreFoamStabilizer();
     private static ClientLevel shoreFoamLevel;
     private static final double[] restCoordinates = new double[2];
+    private static final GerstnerOcean.MeshSample meshSample = new GerstnerOcean.MeshSample();
     private static long lastGameTime = -1;
     private static float lastPartialTick = 0.0f;
     private static TextureAtlasSprite cachedWaterSprite = null;
@@ -183,6 +184,18 @@ public class OceanRenderer {
      * Steps upward if inside solid beach/cliff terrain to sample open air light,
      * and ensures vertices never receive 0 light or full torch block-light at night.
      */
+    private static float sampleWhitecap(ClientLevel level, BlockPos pos, float time, float density,
+            float quantity, float concentration, float separation) {
+        float intensity = OceanFoamMath.sampleAmbientWhitecap(pos.getX(), pos.getZ(), time, density,
+                quantity, concentration, separation);
+        return intensity != 0.0f && OceanEnvironment.isStrictOceanBiome(level, pos) ? intensity : 0.0f;
+    }
+
+    private static float sampleMeshWaveFactor(ClientLevel level, int worldX, int worldZ) {
+        float factor = FOAM_FIELD.getSampledWaveFactor(worldX, worldZ);
+        return Float.isNaN(factor) ? OceanEnvironment.getWaveFactor(level, worldX, worldZ) : factor;
+    }
+
     private static int sampleWaterLight(ClientLevel level, double wx, double wz, float surfaceY, int seaLevel) {
         int targetY = Math.max((int) Math.ceil(surfaceY + 0.25f), seaLevel);
         mutPos.set(wx, targetY, wz);
@@ -346,7 +359,7 @@ public class OceanRenderer {
         lastGameTime = gameTime;
         lastPartialTick = partialTick;
 
-        FOAM_FIELD.update(camPos.x, camPos.z, dt, gameTime);
+        FOAM_FIELD.update(level, camPos.x, camPos.z, dt, gameTime);
 
         // Shared 16-block grid snap center to eliminate mesh jitter and swimming during camera motion
         int snapX = (int) Math.floor(camPos.x / 16.0) * 16;
@@ -495,14 +508,11 @@ public class OceanRenderer {
                         continue;
                     }
 
-                    boolean isOcean2 = OceanEnvironment.isStrictOceanBiome(level, mutPos);
-                    whitecapVal2[idx] = (isOcean2 && whitecapsConsumer != null)
-                            ? OceanFoamMath.sampleAmbientWhitecap(wx, wz, (float) timeSec, whitecapsDensity, whitecapsQuantity, whitecapsConcentration, whitecapsSeparation)
-                            : 0.0f;
+                    whitecapVal2[idx] = whitecapsConsumer == null ? 0.0f : sampleWhitecap(level, mutPos, (float) timeSec,
+                            whitecapsDensity, whitecapsQuantity, whitecapsConcentration, whitecapsSeparation);
 
-                    float factor = OceanEnvironment.getWaveFactor(level, wx, wz);
-                    CoastalWaveField.sampleShore(level, wx, wz, coastalTick, coastalSample);
-                    float shoreFoam = (int) coastalSample[13] == CoastalWaveMath.LOW_SHORE
+                    float factor = sampleMeshWaveFactor(level, (int) wx, (int) wz);
+                    float shoreFoam = CoastalWaveField.sampleLowShore(level, wx, wz, coastalTick, coastalSample)
                             ? ShoreFoamMath.sample(wx, wz, coastalSample[10], coastalSample[11], coastalSample[12],
                                     coastalSample[5], coastalSample[6], gameTime + partialTick, cfg.speedScale(), heightMultiplier)
                             : 0.0f;
@@ -530,9 +540,9 @@ public class OceanRenderer {
                         fogFade = 1.0;
                     }
 
-                    float rawWaveY = GerstnerOcean.getWaveHeightFast(wx, wz, gameTime, partialTick, farOctaves);
-                    vertY2[idx] = GerstnerOcean.toVisualSurfaceHeight(rawWaveY, factor * fogFade) + 0.015f;
-                    foamVal2[idx] = Math.max(GerstnerOcean.getCrestFoam(wx, wz, timeSec, totalOctaves) * factor, shoreFoam);
+                    GerstnerOcean.sampleOuterMesh(wx, wz, timeSec, farOctaves, totalOctaves, meshSample);
+                    vertY2[idx] = GerstnerOcean.toVisualSurfaceHeight(meshSample.height(), factor * fogFade) + 0.015f;
+                    foamVal2[idx] = Math.max(meshSample.crestFoam() * factor, shoreFoam);
 
                     if (!stormActive) {
                         stormFoam2[idx] = 0.0f;
@@ -578,14 +588,11 @@ public class OceanRenderer {
                         continue;
                     }
 
-                    boolean isOcean1 = OceanEnvironment.isStrictOceanBiome(level, mutPos);
-                    whitecapVal1[idx] = (isOcean1 && whitecapsConsumer != null)
-                            ? OceanFoamMath.sampleAmbientWhitecap(wx, wz, (float) timeSec, whitecapsDensity, whitecapsQuantity, whitecapsConcentration, whitecapsSeparation)
-                            : 0.0f;
+                    whitecapVal1[idx] = whitecapsConsumer == null ? 0.0f : sampleWhitecap(level, mutPos, (float) timeSec,
+                            whitecapsDensity, whitecapsQuantity, whitecapsConcentration, whitecapsSeparation);
 
-                    float factor = OceanEnvironment.getWaveFactor(level, wx, wz);
-                    CoastalWaveField.sampleShore(level, wx, wz, coastalTick, coastalSample);
-                    float shoreFoam = (int) coastalSample[13] == CoastalWaveMath.LOW_SHORE
+                    float factor = sampleMeshWaveFactor(level, (int) wx, (int) wz);
+                    float shoreFoam = CoastalWaveField.sampleLowShore(level, wx, wz, coastalTick, coastalSample)
                             ? ShoreFoamMath.sample(wx, wz, coastalSample[10], coastalSample[11], coastalSample[12],
                                     coastalSample[5], coastalSample[6], gameTime + partialTick, cfg.speedScale(), heightMultiplier)
                             : 0.0f;
@@ -601,12 +608,11 @@ public class OceanRenderer {
                         continue;
                     }
 
-                    float rawMid = GerstnerOcean.getWaveHeightFast(wx, wz, gameTime, partialTick, midOctaves);
-                    float midY = GerstnerOcean.toVisualSurfaceHeight(rawMid, factor) + 0.015f;
+                    GerstnerOcean.sampleOuterMesh(wx, wz, timeSec, midOctaves, totalOctaves, meshSample);
+                    float midY = GerstnerOcean.toVisualSurfaceHeight(meshSample.height(), factor) + 0.015f;
 
-                    float crestFoam1 = GerstnerOcean.getCrestFoam(wx, wz, timeSec, totalOctaves);
                     float fieldFoam1 = FOAM_FIELD.getFoam(wx, wz);
-                    foamVal1[idx] = Math.max(Math.max(crestFoam1, fieldFoam1) * factor, shoreFoam);
+                    foamVal1[idx] = Math.max(Math.max(meshSample.crestFoam(), fieldFoam1) * factor, shoreFoam);
 
                     // Morph Ring 1 vertices in outer transition band directly to connect to Ring 2 faces
                     if (r2 > radius1) {
@@ -819,14 +825,11 @@ public class OceanRenderer {
                     continue;
                 }
 
-                boolean isOcean0 = OceanEnvironment.isStrictOceanBiome(level, mutPos);
-                whitecapVal0[idx] = (isOcean0 && whitecapsConsumer != null)
-                        ? OceanFoamMath.sampleAmbientWhitecap(wx, wz, (float) timeSec, whitecapsDensity, whitecapsQuantity, whitecapsConcentration, whitecapsSeparation)
-                        : 0.0f;
+                whitecapVal0[idx] = whitecapsConsumer == null ? 0.0f : sampleWhitecap(level, mutPos, (float) timeSec,
+                        whitecapsDensity, whitecapsQuantity, whitecapsConcentration, whitecapsSeparation);
 
-                float factor = OceanEnvironment.getWaveFactor(level, wx, wz);
-                CoastalWaveField.sampleShore(level, wx, wz, coastalTick, coastalSample);
-                float shoreFoam = (int) coastalSample[13] == CoastalWaveMath.LOW_SHORE
+                float factor = sampleMeshWaveFactor(level, (int) wx, (int) wz);
+                float shoreFoam = CoastalWaveField.sampleLowShore(level, wx, wz, coastalTick, coastalSample)
                         ? ShoreFoamMath.sample(wx, wz, coastalSample[10], coastalSample[11], coastalSample[12],
                                 coastalSample[5], coastalSample[6], gameTime + partialTick, cfg.speedScale(), heightMultiplier)
                         : 0.0f;
@@ -845,11 +848,10 @@ public class OceanRenderer {
                     continue;
                 }
 
-                float crestFoam0 = GerstnerOcean.getCrestFoam(wx, wz, timeSec, totalOctaves);
+                GerstnerOcean.sampleNearMesh(wx, wz, timeSec, totalOctaves, restCoordinates, meshSample);
                 float fieldFoam0 = FOAM_FIELD.getFoam(wx, wz);
-                foamVal0[idx] = Math.max(Math.max(crestFoam0, fieldFoam0) * factor, shoreFoam);
-                float rawNear = GerstnerOcean.getWaveHeightNoAlloc(wx, wz, gameTime, partialTick, restCoordinates);
-                float fineY = GerstnerOcean.toVisualSurfaceHeight(rawNear, factor) + 0.015f;
+                foamVal0[idx] = Math.max(Math.max(meshSample.crestFoam(), fieldFoam0) * factor, shoreFoam);
+                float fineY = GerstnerOcean.toVisualSurfaceHeight(meshSample.height(), factor) + 0.015f;
 
                 // Morph Ring 0 vertices in border/transition zone directly to connect to Ring 1 faces
                 if (r2 > radius0) {

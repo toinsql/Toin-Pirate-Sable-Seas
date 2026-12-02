@@ -527,6 +527,11 @@ public final class GerstnerOcean {
 
     /** Allocation-free inverse mapping for render sampling. */
     public static void solveRestCoordinates(double worldX, double worldZ, double t, double[] out) {
+        solveRestCoordinates(worldX, worldZ, t, out, null, 0);
+    }
+
+    private static void solveRestCoordinates(double worldX, double worldZ, double t, double[] out,
+            MeshSample sample, int foamOctaves) {
         double x0 = worldX;
         double z0 = worldZ;
 
@@ -534,6 +539,13 @@ public final class GerstnerOcean {
         double intensity = weatherIntensity;
         double speedMultiplier = currentConfig.speedScale();
         double effT = t * speedMultiplier;
+        double crestHeightScale = sample == null ? 0.0 : currentConfig.heightScale();
+        boolean sampleCrest = crestHeightScale > 1e-5 && intensity > 0.05;
+        if (sampleCrest && foamOctaves < octaves.length) {
+            double j = sampleForwardMesh(worldX, worldZ, t, foamOctaves, 0, null);
+            sample.crestFoam = crestFoamFromJacobian(j, crestHeightScale);
+            sampleCrest = false;
+        }
 
         for (int iter = 0; iter < INVERSE_ITERATIONS; iter++) {
             double dispX = 0.0;
@@ -570,6 +582,12 @@ public final class GerstnerOcean {
                 dX_dx -= cosFactor * oct.dirX * oct.dirX;
                 dX_dz -= cosFactor * oct.dirX * oct.dirZ;
                 dZ_dz -= cosFactor * oct.dirZ * oct.dirZ;
+            }
+
+            // The first pass already evaluates the display foam's Jacobian before inverse displacement.
+            if (iter == 0 && sampleCrest) {
+                double j = (1.0 + dX_dx) * (1.0 + dZ_dz) - (dX_dz * dX_dz);
+                sample.crestFoam = crestFoamFromJacobian(j, crestHeightScale);
             }
 
             // Residual F = P0 + disp(P0) - Pworld
@@ -786,21 +804,56 @@ public final class GerstnerOcean {
         if (weatherIntensity <= 1e-5) {
             return 1.0;
         }
-        double wx = getWarpedX(x, z);
-        double wz = getWarpedZ(x, z);
+        return sampleForwardMesh(getWarpedX(x, z), getWarpedZ(x, z), time, octaveLimit, 0, null);
+    }
+
+    /** A render-thread scratch result for a vertex height and its analytic crest foam. */
+    public static final class MeshSample {
+        private float height;
+        private float crestFoam;
+
+        public float height() { return height; }
+        public float crestFoam() { return crestFoam; }
+    }
+
+    public static void sampleNearMesh(double x, double z, double time, int foamOctaves,
+            double[] rest, MeshSample sample) {
+        double wx = getWarpedX(x, z), wz = getWarpedZ(x, z);
+        sample.crestFoam = 0.0f;
+        solveRestCoordinates(wx, wz, time, rest, sample, foamOctaves);
+        sample.height = (float) getHeightAtRest(rest[0], rest[1], time, Integer.MAX_VALUE);
+    }
+
+    public static void sampleOuterMesh(double x, double z, double time, int heightOctaves,
+            int foamOctaves, MeshSample sample) {
+        double wx = getWarpedX(x, z), wz = getWarpedZ(x, z);
+        double heightScale = currentConfig.heightScale();
+        if (heightScale <= 1e-5 || weatherIntensity <= 0.05) {
+            sample.height = (float) getHeightAtRest(wx, wz, time, heightOctaves);
+            sample.crestFoam = 0.0f;
+            return;
+        }
+        double j = sampleForwardMesh(wx, wz, time, foamOctaves, Math.max(1, heightOctaves), sample);
+        sample.crestFoam = crestFoamFromJacobian(j, heightScale);
+    }
+
+    private static double sampleForwardMesh(double wx, double wz, double time, int foamOctaves,
+            int heightOctaves, MeshSample sample) {
         WaveOctave[] octaves = activeOctaves;
         double intensity = weatherIntensity;
         double speedMultiplier = currentConfig.speedScale();
         double effT = time * speedMultiplier;
 
+        double height = seaLevel;
         double dX_dx_sum = 0.0;
         double dX_dz_sum = 0.0;
         double dZ_dz_sum = 0.0;
 
-        int limit = Math.min(octaves.length, Math.max(1, octaveLimit));
+        int foamLimit = Math.min(octaves.length, Math.max(1, foamOctaves));
+        int heightLimit = Math.min(octaves.length, heightOctaves);
+        int limit = Math.max(foamLimit, heightLimit);
         for (int i = 0; i < limit; i++) {
             WaveOctave oct = octaves[i];
-            double kqa = oct.kQA * intensity;
             double theta = oct.waveNumber * (oct.dirX * wx + oct.dirZ * wz) + oct.frequency * effT + oct.phaseOffset;
             double cosTheta, mFactor;
             if (Math.abs(oct.widthBeta) > 1e-5) {
@@ -815,12 +868,19 @@ public final class GerstnerOcean {
                 mFactor = 1.0;
             }
 
-            double cosFactor = kqa * cosTheta * mFactor;
-            dX_dx_sum += cosFactor * oct.dirX * oct.dirX;
-            dX_dz_sum += cosFactor * oct.dirX * oct.dirZ;
-            dZ_dz_sum += cosFactor * oct.dirZ * oct.dirZ;
+            if (i < heightLimit) {
+                double crest = oct.sharpness > 1.001 ? WaveProfileMath.peakedCos(cosTheta, oct.sharpness) : cosTheta;
+                height += (oct.amplitude * intensity) * crest;
+            }
+            if (i < foamLimit) {
+                double cosFactor = (oct.kQA * intensity) * cosTheta * mFactor;
+                dX_dx_sum += cosFactor * oct.dirX * oct.dirX;
+                dX_dz_sum += cosFactor * oct.dirX * oct.dirZ;
+                dZ_dz_sum += cosFactor * oct.dirZ * oct.dirZ;
+            }
         }
 
+        if (sample != null) sample.height = (float) height;
         double jXX = 1.0 - dX_dx_sum;
         double jZZ = 1.0 - dZ_dz_sum;
         double jXZ = -dX_dz_sum;
@@ -855,7 +915,10 @@ public final class GerstnerOcean {
             return 0.0f;
         }
 
-        double j = computeJacobianFast(x, z, time, octaveLimit);
+        return crestFoamFromJacobian(computeJacobianFast(x, z, time, octaveLimit), heightScale);
+    }
+
+    private static float crestFoamFromJacobian(double j, double heightScale) {
         double jMax = 0.985;
         double jMin = 0.850;
         double foam = smoothstep(jMax, jMin, j);

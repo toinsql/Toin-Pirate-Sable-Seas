@@ -176,11 +176,6 @@ public final class OceanFoamMath {
                     continue; // Currently dormant
                 }
 
-                // Smooth bell curve lifecycle over ACTIVE_DURATION
-                double progress = t / ACTIVE_DURATION;
-                double life = Math.sin(progress * Math.PI);
-                life = life * life; // smooth attack and decay
-
                 // Center position inside cell (with padding so it doesn't bunch at the border)
                 double cellOffsetX = (((h >>> 16) & 0xFF) / 255.0) * (cellSize - 6.0) + 3.0;
                 double cellOffsetZ = (((h >>> 24) & 0xFF) / 255.0) * (cellSize - 6.0) + 3.0;
@@ -199,6 +194,12 @@ public final class OceanFoamMath {
                     continue;
                 }
 
+                double satSpread = (1.3 + (((h >>> 40) & 0xFF) / 255.0) * 0.7) * satSeparation;
+                // The outermost satellite center is 1.1 times the spread, and no fleck is wider than 0.4.
+                double support = Math.max(coreRadius, satSpread * 1.1 + 0.40 * fleckRadiusScale);
+                double paddedSupport = support * (1.0 + 1e-12);
+                if (distSq > paddedSupport * paddedSupport) continue;
+
                 double dist = Math.sqrt(distSq);
 
                 // 1. Central concentrated core
@@ -211,7 +212,6 @@ public final class OceanFoamMath {
 
                 // 2. Smaller satellite flecks on the side
                 double satAngle = (((h >>> 32) & 0xFF) / 255.0) * 2.0 * Math.PI;
-                double satSpread = (1.3 + (((h >>> 40) & 0xFF) / 255.0) * 0.7) * satSeparation;
 
                 float satellites = 0.0f;
 
@@ -231,7 +231,9 @@ public final class OceanFoamMath {
                 satellites = Math.max(satellites, sampleFleck(relX - s3X, relZ - s3Z, 0.28 * fleckRadiusScale, 0.60f, coreFalloffPower));
 
                 float clusterSpatial = Math.max(core, satellites);
-                float clusterTotal = clusterSpatial * (float) life;
+                if (clusterSpatial == 0.0f) continue;
+                double life = Math.sin((t / ACTIVE_DURATION) * Math.PI);
+                float clusterTotal = clusterSpatial * (float) (life * life);
 
                 if (clusterTotal > maxIntensity) {
                     maxIntensity = clusterTotal;

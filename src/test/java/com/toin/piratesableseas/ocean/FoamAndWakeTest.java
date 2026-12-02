@@ -57,6 +57,19 @@ public class FoamAndWakeTest {
     }
 
     @Test
+    void frameDampingUsesTheLatestGridOriginIncludingTheLastVertex() {
+        FoamField field = new FoamField();
+        assertTrue(Float.isNaN(field.getSampledWaveFactor(0, 0)));
+        field.update(null, -0.25, 0.25, 0.05, 0);
+        assertEquals(1.0f, field.getSampledWaveFactor(-33, -32));
+        assertEquals(1.0f, field.getSampledWaveFactor(30, 31));
+        assertTrue(Float.isNaN(field.getSampledWaveFactor(31, 31)));
+        field.update(null, 200.25, -100.25, 0.05, 1);
+        assertTrue(Float.isNaN(field.getSampledWaveFactor(-33, -32)));
+        assertEquals(1.0f, field.getSampledWaveFactor(200, -100));
+    }
+
+    @Test
     @DisplayName("FoamField accumulates and exponentially decays over time")
     public void testFoamFieldAccumulationAndDecay() {
         FoamField field = new FoamField();

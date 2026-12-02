@@ -178,18 +178,29 @@ public final class CoastalWaveField {
 
     /** Shore foam and currents need the coastal geometry without evaluating the disabled surface contribution. */
     public static void sampleShore(Level level, double x, double z, double tick, double[] out) {
+        if (!sampleShore(level, x, z, tick, out, false)) {
+            Arrays.fill(out, 0, CoastalWaveMath.SAMPLE_SIZE, 0.0);
+        }
+    }
+
+    /** The ocean mesh uses only low shores for foam. A miss leaves the scratch output untouched. */
+    public static boolean sampleLowShore(Level level, double x, double z, double tick, double[] out) {
+        return sampleShore(level, x, z, tick, out, true);
+    }
+
+    private static boolean sampleShore(Level level, double x, double z, double tick, double[] out, boolean lowOnly) {
         State state = level == null || level.dimension() != Level.OVERWORLD ? null : state(level, false);
         if (state != null) {
             synchronized (state) {
                 int type = state.coastalWaterType(x, z, tick);
-                if (type == CoastalWaveMath.LOW_SHORE || type == CoastalWaveMath.HIGH_WALL) {
+                if (type == CoastalWaveMath.LOW_SHORE || (!lowOnly && type == CoastalWaveMath.HIGH_WALL)) {
                     CoastalWaveMath.sampleShore(state, x, z, tick, out);
                     out[13] = type;
-                    return;
+                    return true;
                 }
             }
         }
-        Arrays.fill(out, 0, CoastalWaveMath.SAMPLE_SIZE, 0.0);
+        return false;
     }
 
     public static void accept(Level level, CoastalWaveSyncPayload payload) {

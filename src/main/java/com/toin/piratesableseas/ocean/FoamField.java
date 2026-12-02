@@ -1,6 +1,7 @@
 package com.toin.piratesableseas.ocean;
 
 import java.util.Random;
+import net.minecraft.world.level.Level;
 
 /**
  * High-performance 2D scalar foam field with camera-centric spatial scrolling,
@@ -31,6 +32,7 @@ public final class FoamField {
 
     private final float[][] foamGrid = new float[GRID_SIZE][GRID_SIZE];
     private final float[][] rateOfIncrease = new float[GRID_SIZE][GRID_SIZE];
+    private final float[][] waveFactors = new float[GRID_SIZE][GRID_SIZE];
     private final GerstnerOcean.FoamGridSource gridSource = new GerstnerOcean.FoamGridSource();
     private final Random rng = new Random();
 
@@ -50,6 +52,10 @@ public final class FoamField {
      * @param worldTime    Minecraft world time in ticks
      */
     public void update(double centerWorldX, double centerWorldZ, double deltaTime, long worldTime) {
+        update(GerstnerOcean.getClientLevelSafely(), centerWorldX, centerWorldZ, deltaTime, worldTime);
+    }
+
+    public void update(Level level, double centerWorldX, double centerWorldZ, double deltaTime, long worldTime) {
         double dt = Math.min(0.1, Math.max(0.001, deltaTime));
         int targetOriginX = (int) Math.floor(centerWorldX) - GRID_SIZE / 2;
         int targetOriginZ = (int) Math.floor(centerWorldZ) - GRID_SIZE / 2;
@@ -77,7 +83,6 @@ public final class FoamField {
         double centerZ = originZ + GRID_SIZE * 0.5;
         advectAndMix((float) dt, settings, centerX, centerZ, worldTime);
 
-        var level = GerstnerOcean.getClientLevelSafely();
         gridSource.prepare(worldTime);
         for (int gx = 0; gx < GRID_SIZE; gx++) {
             int worldX = originX + gx;
@@ -86,6 +91,7 @@ public final class FoamField {
 
                 // 1. Foam from Gerstner wave breaking crests (height-gated, stochastic patches)
                 float factor = GerstnerOcean.getWaveFactor(level, worldX, worldZ);
+                waveFactors[gx][gz] = factor;
                 double waveFoam = gridSource.sample(worldX, worldZ, factor);
 
                 // Pure natural wave foam injection
@@ -112,6 +118,14 @@ public final class FoamField {
                 rateOfIncrease[gx][gz] = rate;
             }
         }
+    }
+
+    /** Shore damping from the latest update, available to the mesh for this frame. */
+    public float getSampledWaveFactor(int worldX, int worldZ) {
+        if (!initialized) return Float.NaN;
+        int x = worldX - originX, z = worldZ - originZ;
+        if (x < 0 || z < 0 || x >= GRID_SIZE || z >= GRID_SIZE) return Float.NaN;
+        return waveFactors[x][z];
     }
 
     private final float[][] scratch = new float[GRID_SIZE][GRID_SIZE];

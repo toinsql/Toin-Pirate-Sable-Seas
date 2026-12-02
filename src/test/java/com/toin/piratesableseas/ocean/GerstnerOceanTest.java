@@ -48,6 +48,45 @@ public class GerstnerOceanTest {
     }
 
     @Test
+    void sharedMeshSamplingPreservesTheHeightAndFoamOfEachLod() {
+        var sample = new GerstnerOcean.MeshSample();
+        double[] rest = new double[2];
+        try {
+            for (OceanConfig config : new OceanConfig[]{OceanConfig.DEFAULT,
+                    OceanConfig.DEFAULT.withHeightScale(0),
+                    OceanConfig.DEFAULT.withHeightScale(5).withWidthScale(1.65).withSharpnessScale(2.3)}) {
+                GerstnerOcean.setConfig(config);
+                int octaves = GerstnerOcean.getActiveOctaveCount();
+                for (double weather : new double[]{0.0, 0.05, 1.0, 1.8}) {
+                    GerstnerOcean.setWeatherIntensity(weather);
+                    for (long tick : new long[]{17, 2431, 16_777_217}) {
+                        float partial = 0.375f;
+                        double time = (tick + partial) / GerstnerOcean.TICKS_PER_SECOND;
+                        for (double x = -55.5; x < 60; x += 13.25) {
+                            for (double z = -20.75; z < 50; z += 9.5) {
+                                float foam = GerstnerOcean.getCrestFoam(x, z, time, octaves);
+                                GerstnerOcean.sampleNearMesh(x, z, time, octaves, rest, sample);
+                                assertEquals(GerstnerOcean.getWaveHeight(x, z, tick, partial), sample.height());
+                                assertEquals(foam, sample.crestFoam());
+                                GerstnerOcean.sampleNearMesh(x, z, time, 1, rest, sample);
+                                assertEquals(GerstnerOcean.getWaveHeight(x, z, tick, partial), sample.height());
+                                assertEquals(GerstnerOcean.getCrestFoam(x, z, time, 1), sample.crestFoam());
+                                for (int limit : new int[]{1, 2, octaves}) {
+                                    GerstnerOcean.sampleOuterMesh(x, z, time, limit, octaves, sample);
+                                    assertEquals(GerstnerOcean.getWaveHeightFast(x, z, tick, partial, limit), sample.height());
+                                    assertEquals(foam, sample.crestFoam());
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        } finally {
+            GerstnerOcean.resetToDefaultOctaves();
+        }
+    }
+
+    @Test
     void scalarFoamMatchesDampedWaveAtIntegerTicks() {
         FoamSettings previous = FoamSettings.get();
         int visible = 0;
