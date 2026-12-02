@@ -467,3 +467,52 @@ Para repetir uma captura no F a partir da raiz do projeto, use um nome novo. Acr
 & 'F:/SableSeas-OPT2-c0521d8/_qa/run.ps1' -Run nova-enseada -Scene coast -Mode sodium -TimingOnly
 & 'F:/SableSeas-OPT2-c0521d8/_qa/stats.ps1' nova-enseada
 ```
+
+### Perfil do casco e teste de reaproveitamento da última iteração
+
+A nova linha de base é `7c8ca17`. A captura `profile-7c8ca17-flood` registrou 291 quadros com JFR e consultas de duração da CPU e da GPU. O p95 de quadro foi 420,83 ms. Dentro da renderização medida, o p95 da CPU foi 140,62 ms, com resolução de 15,625 ms, e o da GPU foi 14,90 ms. Essas durações cobrem etapas diferentes do quadro e as consultas adicionam custo. Na janela central de 30 s, a carga média total da CPU foi 89,04% e a da JVM foi 45,40%. Os ensaios de comparação abaixo foram executados sem JFR.
+
+O perfil contou 151 de 676 amostras da thread do servidor em `CoastalWaveField.tick`, incluindo 79 em `build`, 39 em `scanChunk` e 23 na distância quadrática. Na renderização, `OceanRenderer.onRenderLevelStage` apareceu em 520 de 1.009 amostras, com 76 em contato com o casco e 58 na atualização da espuma. São contagens inclusivas. A maior pilha de alocação ponderada do mod nessa janela passou pela criação de matrizes das esteiras do Wakes. O JFR e os CSVs do perfil estão em `F:/SableSeas-OPT2-c0521d8/profile-7c8ca17-flood`.
+
+A variante `converged-new-*` reutilizou os cossenos e o jacobiano da última iteração quando a inversão retornava as mesmas coordenadas. Se o limite de iterações avançava mais uma vez ou os parâmetros mudavam, a avaliação original rodava. No ensaio isolado da configuração padrão, a mediana por amostra de malha próxima passou de 1.115 para 950 ns. A espuma de tick inteiro passou de 1.335 para 1.430 ns com maior dispersão. As duas versões produziram os mesmos checksums do ensaio. Passaram 421 testes JUnit e as três verificações gráficas.
+
+| Captura | Quadros | FPS médios | Quadro mediana / p95 / p99 (ms) | Ticks | Tick mediana / p95 / p99 (ms) |
+| --- | ---: | ---: | --- | ---: | --- |
+| `converged-base-coast` | 1.724 | 49,26 | 18,97 / 31,39 / 37,09 | 700 | 14,21 / 21,06 / 30,23 |
+| `converged-new-coast` | 1.524 | 43,54 | 22,12 / 37,98 / 44,50 | 699 | 15,96 / 33,70 / 55,45 |
+| `converged-base-flood` | 706 | 20,17 | 48,11 / 72,18 / 80,03 | 700 | 26,71 / 46,88 / 90,62 |
+| `converged-new-flood` | 506 | 14,46 | 66,28 / 85,42 / 99,64 | 589 | 45,82 / 131,05 / 237,16 |
+
+As quatro capturas completaram a janela de 35 s e salvaram todas as dimensões. Os hashes dos mundos e opções iniciais e os oito JARs coincidiram dentro de cada par. A variante finalizou com p95 de quadros e de ticks mais altos nas duas cenas. A diferença de carga limita a atribuição e a variante foi retirada. O patch, os testes, a confirmação dos hashes e as janelas aproximadas de 5 s estão em `F:/SableSeas-OPT2-c0521d8/_qa/converged`.
+
+### Busca pela costa mais próxima
+
+A variante `coastal-row-new-*` procura os candidatos por fileira na fase de preparação do servidor. Em cada fileira, somente os dois candidatos junto à posição em X podem ser os mais próximos. A busca elimina as fileiras que ultrapassam a menor distância quadrática. Nos empates, considera todos os tipos empatados e conserva a primeira coluna na ordem original para verificar o caminho de água. Os primeiros pares mantiveram a varredura direta abaixo de 16 candidatos.
+
+A implementação de produção coincidiu com a varredura antiga em 78.848 consultas, incluindo coordenadas negativas e perto do limite do mundo, presença, posição da costa, tipo e ambiguidade. Em um traçado curvo sintético com 120 colunas elegíveis, numa JVM Java 21 e cinco repetições alternadas, a mediana caiu de 295 para 118 ns por célula. Com 360 colunas, caiu de 819 para 123 ns. Esse ensaio mede a etapa isolada de seleção. A compilação, os 422 testes JUnit e as três verificações gráficas passaram. A fonte do ensaio e os números estão em `F:/SableSeas-OPT2-c0521d8/_qa/coastal-row`.
+
+| Captura sem JFR | Quadros | FPS médios | Quadro mediana / p95 / p99 (ms) | Ticks | Tick mediana / p95 / p99 (ms) |
+| --- | ---: | ---: | --- | ---: | --- |
+| `coastal-row-base-coast` | 2.099 | 59,97 | 14,73 / 26,62 / 31,56 | 700 | 11,39 / 17,79 / 23,21 |
+| `coastal-row-new-coast` | 2.089 | 59,69 | 15,00 / 25,17 / 29,13 | 700 | 11,72 / 16,23 / 23,08 |
+| `coastal-row-new-flood` | 629 | 17,97 | 55,50 / 76,05 / 87,85 | 699 | 31,49 / 80,93 / 111,40 |
+| `coastal-row-base-flood` | 862 | 24,63 | 40,27 / 53,32 / 63,50 | 700 | 23,05 / 30,74 / 38,80 |
+| `coastal-row-repeat-flood` | 899 | 25,69 | 39,38 / 49,99 / 57,31 | 700 | 22,16 / 28,94 / 33,29 |
+
+As cinco capturas completaram a janela e o salvamento. Os hashes dos insumos coincidiram dentro de cada cena. O casco teve 86 células internas e 43,0 blocos³ nas três execuções. A primeira captura do candidato no casco teve p95 de tick de 80,93 ms. A repetição imediatamente após a linha de base teve p95 de tick de 28,94 ms, próximo dos 30,74 ms da base, e p95 de quadro 3,33 ms menor. Na enseada, a média ficou próxima de 60 FPS e o p95 caiu 1,46 ms. Os alvos de 16,67 ms sem pack e 33,33 ms com pack continuam abertos.
+
+Uma cópia instrumentada no cenário do casco alternou a ordem das duas buscas sobre os mesmos dados do servidor. Pelo menos 2.112 campos passaram pela comparação da escolha e dos empates, com 443.864 consultas cronometradas depois dos 96 primeiros campos. Para campos com 64–127 candidatos, o custo médio da busca foi de 203 para 169 ns por consulta. Para campos com 128 ou mais, foi de 439 para 200 ns. De 16 a 63 candidatos, a varredura direta foi mais rápida. A versão final usa fileiras a partir de 64 candidatos e manteve a paridade em 78.848 consultas sintéticas. Com 120 colunas no ensaio sintético, a nova mediana foi de 302 para 123 ns. A seleção ocupa parte da preparação da costa. Os pares de FPS também refletem a variação dos tempos de tick. [Resumo por faixa](F:/SableSeas-OPT2-c0521d8/_qa/coastal-row/live-audit/audit-summary.txt)
+
+| Captura final sem JFR | Quadros | FPS médios | Quadro mediana / p95 / p99 (ms) | Ticks | Tick mediana / p95 / p99 (ms) |
+| --- | ---: | ---: | --- | ---: | --- |
+| `coastal-row-final-coast` | 2.232 | 63,77 | 13,19 / 23,33 / 27,72 | 700 | 10,58 / 13,95 / 18,21 |
+| `coastal-row-final-flood` | 951 | 27,17 | 37,45 / 48,31 / 54,02 | 699 | 22,00 / 28,64 / 35,09 |
+
+As duas capturas finais voltaram a usar as mesmas entradas de `coastal-row-base-*` e completaram o salvamento. A versão de 64 candidatos reduziu o p95 observado de 26,62 para 23,33 ms na enseada e de 53,32 para 48,31 ms no casco. Ficaram acima do limite 879 de 2.232 quadros na enseada e 713 de 951 no casco. A compilação, os 422 testes JUnit e as três verificações gráficas passaram novamente. [Verificação dos pares e janelas de 5 s](F:/SableSeas-OPT2-c0521d8/_qa/coastal-row/final/pair-inputs-and-gates.txt)
+
+Para repetir, use o mesmo diretório de trabalho e um nome novo de captura. Este lançador usa `7c8ca17` quando recebe `-Baseline`.
+
+```powershell
+& 'F:/SableSeas-OPT2-c0521d8/_qa/converged/run.ps1' -Run repetir-busca-casco -Scene ship-flood -Mode sdv -TimingOnly
+& 'F:/SableSeas-OPT2-c0521d8/_qa/stats.ps1' repetir-busca-casco
+```

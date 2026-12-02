@@ -108,6 +108,35 @@ class CoastalWaveMathTest {
     }
 
     @Test
+    void nearestShorePreservesRowOrderAndAmbiguityAtEqualDistances() {
+        var shores = new CoastalShoreCandidates();
+        int x = -1024;
+        int z = 2048;
+        for (int addedRows : new int[]{0, 16}) {
+            shores.clear();
+            for (int row = 0; row < addedRows; row++) {
+                for (int col = 7; col <= 10; col++) {
+                    shores.add(x + col, z - 45 + row, CoastalWaveMath.LOW_SHORE);
+                }
+            }
+            shores.add(x + 1, z - 2, CoastalWaveMath.HIGH_WALL);
+            shores.add(x - 2, z + 1, CoastalWaveMath.LOW_SHORE);
+
+            assertTrue(shores.find(x, z));
+            assertTrue(shores.ambiguous());
+            assertEquals(x + 1, shores.x());
+            assertEquals(z - 2, shores.z());
+            assertEquals(CoastalWaveMath.HIGH_WALL, shores.type());
+        }
+
+        shores.clear();
+        shores.add(x + 53, z, CoastalWaveMath.LOW_SHORE);
+        assertFalse(shores.find(x, z));
+        assertTrue(shores.find(x + 1, z));
+        assertFalse(shores.ambiguous());
+    }
+
+    @Test
     void squaredColumnDistancesPreserveSearchOrderTiesAndRadius() {
         int radius = CoastalWaveMath.SEARCH_RADIUS;
         int maxOffset = radius + 15;

@@ -26,8 +26,6 @@ public final class CoastalWaveField {
     private static final int RAW_CHUNKS_PER_TICK = 4;
     private static final int FIELDS_PER_TICK = 2;
     private static final int HALO = CoastalWaveMath.SEARCH_RADIUS + 9;
-    private static final int MAX_CANDIDATES = (16 + 2 * CoastalWaveMath.SEARCH_RADIUS)
-            * (16 + 2 * CoastalWaveMath.SEARCH_RADIUS);
     private static final int WATER = 1;
     private static final int BASE = 2;
     private static final int SUPPORT = 4;
@@ -52,9 +50,7 @@ public final class CoastalWaveField {
         final LongLinkedOpenHashSet rawQueue = new LongLinkedOpenHashSet();
         final LongLinkedOpenHashSet fieldQueue = new LongLinkedOpenHashSet();
         final LongLinkedOpenHashSet dirty = new LongLinkedOpenHashSet();
-        final int[] candidateX = new int[MAX_CANDIDATES];
-        final int[] candidateZ = new int[MAX_CANDIDATES];
-        final int[] candidateType = new int[MAX_CANDIDATES];
+        final CoastalShoreCandidates candidates = new CoastalShoreCandidates();
         final int[] missingX = new int[100];
         final int[] missingZ = new int[100];
         final EnclosureMath.SolidGridQuery baseQuery = (x, z) -> (flags(x, z) & (VALID | BASE)) == (VALID | BASE);
@@ -411,8 +407,9 @@ public final class CoastalWaveField {
         long tick = level.getGameTime();
         int ox = ChunkPos.getX(key) << 4;
         int oz = ChunkPos.getZ(key) << 4;
-        int count = 0;
         int r = CoastalWaveMath.SEARCH_RADIUS;
+        CoastalShoreCandidates candidates = state.candidates;
+        candidates.clear();
         int missingCount = 0;
         if (!complete) {
             for (int cx = (ox - HALO) >> 4; cx <= (ox + 15 + HALO) >> 4; cx++) {
@@ -442,9 +439,7 @@ public final class CoastalWaveField {
                             && EnclosureMath.hasConnectedCluster(state.supportQuery, x, z, WaterEnclosureDetector.MIN_CLUSTER_SIZE);
                     int type = CoastalWaveMath.classify(true, cluster, true, (flags >> 3) & 15);
                     if (type != CoastalWaveMath.LOW_SHORE && type != CoastalWaveMath.HIGH_WALL) continue;
-                    state.candidateX[count] = x;
-                    state.candidateZ[count] = z;
-                    state.candidateType[count++] = type;
+                    candidates.add(x, z, type);
                 }
             }
         }
@@ -458,31 +453,16 @@ public final class CoastalWaveField {
                         nodes[(z << 4) | x] = CoastalWaveMath.pack(0.0, CoastalWaveMath.NONE, 0.0);
                         continue;
                     }
-                    int bestSquared = 4 * r * r;
-                    int nearest = -1;
-                    boolean ambiguous = false;
-                    // At these half-block offsets, distinct distances differ by more than the old 1e-6 tolerance.
-                    for (int c = 0; c < count; c++) {
-                        int squared = CoastalWaveMath.squaredHalfBlockDistance(wx, wz, state.candidateX[c], state.candidateZ[c]);
-                        if (squared < bestSquared) {
-                            bestSquared = squared;
-                            nearest = c;
-                            ambiguous = false;
-                        } else if (squared == bestSquared && nearest >= 0
-                                && state.candidateType[c] != state.candidateType[nearest]) {
-                            ambiguous = true;
-                        }
-                    }
-                    double best = nearest < 0 ? r
-                            : CoastalWaveMath.distanceToColumn(wx + 0.5, wz + 0.5, state.candidateX[nearest], state.candidateZ[nearest]);
+                    boolean nearest = candidates.find(wx, wz);
+                    double best = nearest
+                            ? CoastalWaveMath.distanceToColumn(wx + 0.5, wz + 0.5, candidates.x(), candidates.z()) : r;
                     int type = CoastalWaveMath.NONE;
                     if (!complete && CoastalCoverageMath.missingCouldBeCloser(wx + 0.5, wz + 0.5, best,
                             state.missingX, state.missingZ, missingCount)) {
                         type = CoastalWaveMath.UNKNOWN;
-                    } else if (nearest >= 0) {
-                        type = ambiguous || !CoastalWaveMath.clearWaterPath(state.waterQuery, wx, wz,
-                                state.candidateX[nearest], state.candidateZ[nearest])
-                                ? CoastalWaveMath.UNKNOWN : state.candidateType[nearest];
+                    } else if (nearest) {
+                        type = candidates.ambiguous() || !CoastalWaveMath.clearWaterPath(state.waterQuery, wx, wz,
+                                candidates.x(), candidates.z()) ? CoastalWaveMath.UNKNOWN : candidates.type();
                     }
                     double macro = type == CoastalWaveMath.LOW_SHORE || type == CoastalWaveMath.HIGH_WALL
                             ? coastalEnclosure(level, state, wx + 0.5, wz + 0.5) : 0.0;

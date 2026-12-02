@@ -48,9 +48,12 @@ public final class CoastalWaveMath {
 
     /** Squared distance in half-block units, for column centers within the same search area. */
     static int squaredHalfBlockDistance(int x, int z, int landX, int landZ) {
-        int dx = Math.max(0, 2 * Math.abs(x - landX) - 1);
-        int dz = Math.max(0, 2 * Math.abs(z - landZ) - 1);
-        return dx * dx + dz * dz;
+        return squaredHalfBlockOffset(x, landX) + squaredHalfBlockOffset(z, landZ);
+    }
+
+    static int squaredHalfBlockOffset(int coordinate, int column) {
+        int offset = Math.max(0, 2 * Math.abs(coordinate - column) - 1);
+        return offset * offset;
     }
 
     /** A supercover traversal: neither side of a diagonal corner may hide an obstruction. */
