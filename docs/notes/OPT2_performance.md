@@ -562,3 +562,32 @@ Para repetir uma captura, use a raiz do projeto e um nome novo. O parâmetro `-B
 & 'F:/SableSeas-OPT2-c0521d8/_qa/render-profile/hull-render/run.ps1' -Run repetir-contato-casco -Scene ship-flood -Mode sdv -TimingOnly
 & 'F:/SableSeas-OPT2-c0521d8/_qa/stats.ps1' repetir-contato-casco
 ```
+
+## Atualização da cor da água por região — 04/12/2026
+
+A linha de base `11be653` preenchia a grade inteira de 129 × 129 pontos a cada atualização, mesmo com oito chunks de distância. Na sonda da enseada, 229 de 2.291 quadros atualizaram a grade. A etapa teve mediana de 6,031 ms e p95 de 7,403 ms. O p95 de quadro foi 29,357 ms quando houve atualização e 23,022 ms nos demais quadros. A nova versão preenche a área usada pelos três anéis e a margem para o encaixe da câmera em blocos de 16. Ela mantém a posição da grade, o espaçamento de oito blocos, a interpolação e os gatilhos de atualização. Aumentar o raio desenhado também solicita um preenchimento. Consultas ocasionais fora da área preenchida usam os pontos correspondentes da mesma grade.
+
+| Captura sem sonda | Quadros | FPS médios | Quadro mediana / p95 / p99 (ms) | Ticks | Tick mediana / p95 / p99 (ms) |
+| --- | ---: | ---: | --- | ---: | --- |
+| `biome-base-coast` | 2.659 | 75,97 | 11,11 / 18,52 / 23,63 | 700 | 9,42 / 12,64 / 17,36 |
+| `biome-new-coast` | 2.722 | 77,77 | 11,13 / 18,51 / 20,97 | 700 | 9,40 / 12,98 / 15,71 |
+| `biome-base-flood` | 1.122 | 32,06 | 33,31 / 40,23 / 44,17 | 700 | 19,70 / 23,05 / 29,63 |
+| `biome-new-flood` | 1.125 | 32,14 | 33,05 / 40,24 / 53,17 | 700 | 20,04 / 25,58 / 35,62 |
+
+Os quatro ensaios usaram o mesmo preset e completaram o salvamento. Os hashes dos seis arquivos de configuração e mundo inicial e dos oito JARs coincidiram dentro de cada par. O p95 de quadro variou menos de 0,01 ms nas duas cenas. O p99 caiu 2,66 ms na enseada e subiu 9,00 ms no casco. No casco, a proporção de quadros acima de 33,33 ms caiu de 49,8% para 45,1%, e o p99 de tick subiu de 29,63 para 35,62 ms. Na enseada, 668 de 2.722 quadros ultrapassaram 16,67 ms. A compilação, 424 testes Java 21 e as três verificações gráficas passaram. [Pares e janelas de 5 s](F:/SableSeas-OPT2-c0521d8/_qa/biome-refresh/pair-inputs-and-gates.txt) · [JUnit](F:/SableSeas-OPT2-c0521d8/_qa/biome-refresh/junit-report/index.html)
+
+| Sonda da atualização | Consultas por atualização | Mediana da etapa antes → depois | p95 da etapa antes → depois |
+| --- | ---: | ---: | ---: |
+| Enseada | 16.641 → 1.521 | 6,031 → 0,727 ms | 7,403 → 0,798 ms |
+| Casco com SDV | 16.641 → 1.521 | 6,163 → 0,607 ms | 7,518 → 0,826 ms |
+
+A sonda conferiu 112.520 cores interpoladas contra o preenchimento completo, incluindo posições fracionárias e a margem do próximo encaixe. As duas execuções coincidiram em todos os pontos. A primeira sonda da base com SDV encerrou por falta de memória nativa da JVM antes da janela. A repetição com as mesmas opções completou a janela e o salvamento. A implementação regional foi mantida pelo ganho direto da atualização. [Medição da etapa](F:/SableSeas-OPT2-c0521d8/_qa/biome-refresh/biome-phase-summary.json)
+
+Após a mudança, o p95 dos quadros sem tick do cliente foi de 12,20 ms na enseada e 26,64 ms no casco. Nos quadros com tick, foi de 19,15 e 40,92 ms. Nos 5% mais lentos, a mediana do tick foi de 5,50 ms na enseada e 11,63 ms no casco. A mediana da passagem do oceano nesses quadros foi de 10,15 e 17,08 ms. O casco gerou 72.904 nós de esteira, dos quais 51.368 foram descartados por estarem em interiores secos, depois da criação. No JFR anterior, `WakeHandler.tick` apareceu em 157 de 550 amostras de execução do tick do cliente no casco. O ensaio isolado de cópias em lote dos buffers do Wakes teve custo maior nas três resoluções testadas. [Tempos de quadro e tick](F:/SableSeas-OPT2-c0521d8/_qa/biome-refresh/remaining-stalls.txt) · [Pilhas do tick com SDV](F:/SableSeas-OPT2-c0521d8/_qa/biome-refresh/historical-tick-flood.txt) · [Ensaio dos buffers](F:/SableSeas-OPT2-c0521d8/_qa/biome-refresh/wake-advance-bench.txt)
+
+Para repetir, execute na raiz do projeto com um nome novo. Acrescente `-Baseline` para comparar com `11be653` ou use `-Scene ship-flood -Mode sdv` para a cena do casco.
+
+```powershell
+& 'F:/SableSeas-OPT2-c0521d8/_qa/biome-refresh/run.ps1' -Run repetir-cor-enseada -Scene coast -Mode sodium -TimingOnly
+& 'F:/SableSeas-OPT2-c0521d8/_qa/stats.ps1' repetir-cor-enseada
+```

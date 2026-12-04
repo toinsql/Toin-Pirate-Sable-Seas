@@ -151,19 +151,14 @@ public class OceanRenderer {
     private static final float[] vertA2 = new float[TOTAL_VERT_2];
     private static final boolean[] isWaterCol2 = new boolean[TOTAL_VERT_2];
 
-    // Coarse biome water color grid: 8x8 block spacing covering Ring 2's maximum extent (1024m = 128 steps)
-    private static final int BIOME_GRID_STEP = 8;
-    private static final int BIOME_GRID_STEPS = (MAX_STEPS_2 * 16) / BIOME_GRID_STEP; // 128
-    private static final int BIOME_GRID_COUNT = BIOME_GRID_STEPS + 1;                  // 129
-    private static final int TOTAL_BIOME_GRID = BIOME_GRID_COUNT * BIOME_GRID_COUNT;  // 16641
-    private static final int[] biomeColorGrid = new int[TOTAL_BIOME_GRID];
-
+    private static final BiomeWaterColorGrid biomeColors = new BiomeWaterColorGrid(OceanRenderer::readBiomeWaterColor);
+    private static final BlockPos.MutableBlockPos biomePos = new BlockPos.MutableBlockPos();
     private static ClientLevel lastFillLevel = null;
     private static double lastFillX = Double.NaN;
     private static double lastFillZ = Double.NaN;
     private static int framesSinceLastFill = 0;
-    private static int gridOriginX = 0;
-    private static int gridOriginZ = 0;
+    private static int lastFillRadius;
+    private static int biomeSampleY;
 
     private static final BlockPos.MutableBlockPos mutPos = new BlockPos.MutableBlockPos();
     private static final FoamField FOAM_FIELD = new FoamField();
@@ -224,45 +219,13 @@ public class OceanRenderer {
      * Zero allocations. Returns packed RGB int (0xRRGGBB).
      */
     static int sampleWaterColor(float wx, float wz) {
-        float cellX = (wx - gridOriginX) / (float) BIOME_GRID_STEP;
-        float cellZ = (wz - gridOriginZ) / (float) BIOME_GRID_STEP;
+        return biomeColors.sample(wx, wz);
+    }
 
-        int i0 = (int) Math.floor(cellX);
-        int j0 = (int) Math.floor(cellZ);
-
-        float tx = cellX - i0;
-        float tz = cellZ - j0;
-
-        if (i0 < 0) {
-            i0 = 0;
-            tx = 0.0f;
-        } else if (i0 >= BIOME_GRID_STEPS) {
-            i0 = BIOME_GRID_STEPS - 1;
-            tx = 1.0f;
-        }
-
-        if (j0 < 0) {
-            j0 = 0;
-            tz = 0.0f;
-        } else if (j0 >= BIOME_GRID_STEPS) {
-            j0 = BIOME_GRID_STEPS - 1;
-            tz = 1.0f;
-        }
-
-        int i1 = i0 + 1;
-        int j1 = j0 + 1;
-
-        int idx0 = i0 * BIOME_GRID_COUNT;
-        int idx1 = i1 * BIOME_GRID_COUNT;
-
-        int c00 = biomeColorGrid[idx0 + j0];
-        int c01 = biomeColorGrid[idx0 + j1];
-        int c10 = biomeColorGrid[idx1 + j0];
-        int c11 = biomeColorGrid[idx1 + j1];
-
-        int c0 = WaterColorBlend.lerpRgb(c00, c01, tz);
-        int c1 = WaterColorBlend.lerpRgb(c10, c11, tz);
-        return WaterColorBlend.lerpRgb(c0, c1, tx);
+    private static int readBiomeWaterColor(int x, int z) {
+        biomePos.set(x, biomeSampleY, z);
+        var biomeHolder = lastFillLevel.getBiome(biomePos);
+        return biomeHolder != null && biomeHolder.value() != null ? biomeHolder.value().getWaterColor() : 0x3F76E4;
     }
 
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
@@ -368,36 +331,6 @@ public class OceanRenderer {
         double camY = camPos.y;
         double camZ = camPos.z;
 
-        // Update biome water color grid if camera moved >= 4 blocks, level changed, or 10 frames elapsed
-        double dFillX = camPos.x - lastFillX;
-        double dFillZ = camPos.z - lastFillZ;
-        boolean moved = (lastFillLevel != level) || Double.isNaN(lastFillX) || (dFillX * dFillX + dFillZ * dFillZ) >= 16.0;
-        framesSinceLastFill++;
-
-        if (moved || framesSinceLastFill >= 10) {
-            lastFillLevel = level;
-            lastFillX = camPos.x;
-            lastFillZ = camPos.z;
-            framesSinceLastFill = 0;
-
-            gridOriginX = snapX - (BIOME_GRID_STEPS / 2) * BIOME_GRID_STEP;
-            gridOriginZ = snapZ - (BIOME_GRID_STEPS / 2) * BIOME_GRID_STEP;
-            int sampleY = (int) (seaLevel - 1);
-
-            for (int i = 0; i <= BIOME_GRID_STEPS; i++) {
-                int gx = gridOriginX + i * BIOME_GRID_STEP;
-                int rowIdx = i * BIOME_GRID_COUNT;
-                for (int j = 0; j <= BIOME_GRID_STEPS; j++) {
-                    int gz = gridOriginZ + j * BIOME_GRID_STEP;
-                    mutPos.set(gx, sampleY, gz);
-                    var biomeHolder = level.getBiome(mutPos);
-                    biomeColorGrid[rowIdx + j] = (biomeHolder != null && biomeHolder.value() != null)
-                            ? biomeHolder.value().getWaterColor()
-                            : 0x3F76E4;
-                }
-            }
-        }
-
         // Wave render distance strictly follows player's render distance setting
         int renderChunks = mc.options.getEffectiveRenderDistance();
         int mcRenderDistBlocks = renderChunks * 16;
@@ -419,6 +352,21 @@ public class OceanRenderer {
         int step2 = 16;
         int steps2 = Math.min(MAX_STEPS_2, (r2 * 2) / step2);
         int count2 = steps2 + 1;
+
+        int colorRadius = r2 > radius0 ? Math.max(radius1, r2) : radius0;
+        double dFillX = camX - lastFillX;
+        double dFillZ = camZ - lastFillZ;
+        boolean moved = lastFillLevel != level || Double.isNaN(lastFillX) || dFillX * dFillX + dFillZ * dFillZ >= 16.0;
+        framesSinceLastFill++;
+        if (moved || colorRadius > lastFillRadius || framesSinceLastFill >= 10) {
+            lastFillLevel = level;
+            lastFillX = camX;
+            lastFillZ = camZ;
+            lastFillRadius = colorRadius;
+            biomeSampleY = (int) (seaLevel - 1);
+            framesSinceLastFill = 0;
+            biomeColors.refresh(snapX, snapZ, colorRadius);
+        }
 
         int totalOctaves = GerstnerOcean.getActiveOctaveCount();
         int farOctaves = Math.max(1, Math.min(totalOctaves, SableSeasConfig.Resolved.farOctaves()));

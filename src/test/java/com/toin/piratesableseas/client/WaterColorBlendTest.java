@@ -9,6 +9,38 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class WaterColorBlendTest {
 
     @Test
+    void boundedGridMatchesFullGridAcrossSnapBoundaryAndOuterClamp() {
+        int[] reads = {0};
+        var limited = new BiomeWaterColorGrid((x, z) -> {
+            reads[0]++;
+            return biomeColor(x, z);
+        });
+        var full = new BiomeWaterColorGrid(WaterColorBlendTest::biomeColor);
+        int centerX = -256, centerZ = 96;
+        limited.refresh(centerX, centerZ, 128);
+        full.refresh(centerX, centerZ, 512);
+        assertEquals(1_521, reads[0]);
+        int prefetched = reads[0];
+
+        for (int x = -144; x <= 144; x += 3) {
+            for (int z = -144; z <= 144; z += 5) {
+                assertEquals(full.sample(centerX + x, centerZ + z), limited.sample(centerX + x, centerZ + z));
+            }
+        }
+        assertEquals(prefetched, reads[0], "A render snap crossing must stay inside the prefetched rows");
+        for (float x : new float[]{-513, -152.5f, 152, 155.5f, 511.75f, 520}) {
+            for (float z : new float[]{-514, -155.125f, 15.25f, 155.5f, 512.25f}) {
+                assertEquals(full.sample(centerX + x, centerZ + z), limited.sample(centerX + x, centerZ + z));
+            }
+        }
+        assertTrue(reads[0] > prefetched, "Outlying tint queries use the same original lattice coordinates");
+    }
+
+    private static int biomeColor(int x, int z) {
+        return (Integer.rotateLeft(x * 31, 12) ^ z * 17) & 0x00ff_ffff;
+    }
+
+    @Test
     @DisplayName("t=0 gives a, t=1 gives b, out-of-range t clamps safely")
     void testEndpointsAndClamping() {
         int colorA = 0x3F76E4;
