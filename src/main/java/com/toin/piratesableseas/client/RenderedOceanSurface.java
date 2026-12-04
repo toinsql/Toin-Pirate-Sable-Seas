@@ -84,12 +84,15 @@ final class RenderedOceanSurface {
     double rawHeightAt(double x, double z) {
         for (Grid g : grids) {
             if (g.steps <= 0 || x < g.minX || z < g.minZ || x > g.minX + g.step * g.steps || z > g.minZ + g.step * g.steps) continue;
-            int i = Math.min(g.steps - 1, (int) ((x - g.minX) / g.step));
-            int j = Math.min(g.steps - 1, (int) ((z - g.minZ) / g.step));
+            double fx = (x - g.minX) / g.step;
+            double fz = (z - g.minZ) / g.step;
+            int i = Math.min(g.steps - 1, (int) fx);
+            int j = Math.min(g.steps - 1, (int) fz);
             int a = i * g.count + j, b = (i + 1) * g.count + j;
             // Same whole-quad water rejection as OceanRenderer.
             if (!g.water[a] && !g.water[a + 1] && !g.water[b] && !g.water[b + 1]) return Double.NaN;
-            return OceanMeshMath.sampleFaceHeight(g.heights, x, z, g.minX, g.minZ, g.step, g.steps, g.count);
+            return OceanMeshMath.interpolateFace(g.heights[a], g.heights[a + 1], g.heights[b], g.heights[b + 1],
+                    (float) (fx - i), (float) (fz - j));
         }
         return Double.NaN;
     }

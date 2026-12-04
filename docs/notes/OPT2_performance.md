@@ -533,3 +533,32 @@ O campo de espuma agora consulta a atenuação de cada chunk uma vez por quadro 
 Os pares de 01/12 coincidiram nos hashes dos insumos e completaram a janela e o salvamento. O p95 de quadro caiu nas duas cenas. O p99 do casco subiu 0,28 ms. O tempo de tick também variou. Ficaram acima do orçamento 862 de 2.379 quadros na enseada e 710 de 944 no casco.
 
 A auditoria em 04/12 alternou as duas leituras no mesmo cliente e comparou o resultado bit a bit em 1.261.568 células, com 959.863 fatores positivos e zero divergências. Incluiu origens em diferentes posições relativas às fronteiras de chunks e amostras fora da região carregada. O tempo médio da leitura de uma grade de 64 × 64 células caiu de 273,44 para 20,76 µs na enseada e de 331,86 para 24,15 µs no casco. A janela cronometrada começa após oito leituras de aquecimento. O tempo de quadro oficial vem dos pares sem essa instrumentação. A compilação com Java 21, 422 testes JUnit e as três verificações gráficas passaram. [Comparação de FPS](F:/SableSeas-OPT2-c0521d8/_qa/render-profile/foam-grid/pair-inputs-and-gates.txt) · [Auditoria no jogo](F:/SableSeas-OPT2-c0521d8/_qa/render-profile/foam-grid/audit)
+
+### Variante de contato com o casco e água sobre o convés
+
+A variante passou pela mesma interpolação triangular com índices já calculados, reutilizou uma entrada para distância e deslocamento do contato, evitou chamar o recorte em quads fora dos limites horizontais dos cascos e reutilizou as profundidades de canto entre snapshots de alagamento. Para a distância de contato, a raiz quadrada manteve o resultado em `float` com retorno a `hypot` quando o arredondamento pudesse divergir. Um ensaio isolado comparou 2,5 milhões de valores e mediu mediana de 15,87 para 4,13 ns por distância. Passaram 425 testes JUnit e as três verificações gráficas na variante.
+
+| Captura sem JFR | Quadros | FPS médios | Quadro mediana / p95 / p99 (ms) | Ticks | Tick mediana / p95 / p99 (ms) |
+| --- | ---: | ---: | --- | ---: | --- |
+| `hull-render-base-coast` | 2.402 | 68,63 | 12,59 / 23,28 / 27,57 | 700 | 10,06 / 14,96 / 18,81 |
+| `hull-render-new-coast` | 1.827 | 52,20 | 17,50 / 29,69 / 36,51 | 700 | 12,45 / 18,09 / 26,04 |
+| `hull-render-base-flood` | 798 | 22,80 | 43,13 / 60,59 / 68,91 | 699 | 24,82 / 37,65 / 46,29 |
+| `hull-render-new-flood` | 692 | 19,77 | 49,33 / 66,73 / 78,67 | 699 | 30,02 / 42,59 / 55,02 |
+
+A linha de base das quatro capturas incluiu a leitura em lote da espuma. Os hashes de mundos, opções e mods coincidiram por cena. A versão experimental teve tempos de quadro e tick maiores nas duas capturas. Os logs, prints e as fontes da sonda estão no F. [Comparação bruta](F:/SableSeas-OPT2-c0521d8/_qa/render-profile/hull-render/pair-inputs-and-gates.txt)
+
+A auditoria executou as duas projeções do contato no mesmo quadro e alternou a ordem a cada amostra. Em 80 verificações, as 482.687 distâncias e os deslocamentos correspondentes coincidiram bit a bit. Após oito verificações de aquecimento, a média da preparação do contato caiu de 2,078 para 1,524 ms em 72 pares. As alterações no recorte e no cache do convés foram retiradas para medir separadamente as mudanças de contato e a reutilização dos índices da malha. [Resumo da auditoria](F:/SableSeas-OPT2-c0521d8/_qa/render-profile/hull-render/audit/summary.txt)
+
+| Captura final sem JFR | Quadros | FPS médios | Quadro mediana / p95 / p99 (ms) | Ticks | Tick mediana / p95 / p99 (ms) |
+| --- | ---: | ---: | --- | ---: | --- |
+| `contact-only-coast` | 2.557 | 73,06 | 11,67 / 19,88 / 24,29 | 699 | 9,35 / 12,61 / 15,52 |
+| `contact-only-flood` | 1.149 | 32,83 | 32,11 / 39,92 / 46,36 | 699 | 19,47 / 23,93 / 27,34 |
+
+As capturas finais completaram o salvamento e coincidiram nos hashes dos insumos com `hull-render-base-*`. Os tempos de tick diminuíram de 14,96 para 12,61 ms na enseada e de 37,65 para 23,93 ms no casco, ambos no p95. A auditoria de contato mede o ganho da etapa diretamente. A variação entre as execuções também contribui para a diferença de tempo de quadro. Ficaram acima do orçamento 743 de 2.557 quadros na enseada e 365 de 1.149 no casco. A implementação restrita ao contato foi mantida após a compilação Java 21, 423 testes JUnit e três verificações gráficas. [Verificação dos pares](F:/SableSeas-OPT2-c0521d8/_qa/render-profile/hull-render/contact-only/pair-inputs-and-gates.txt)
+
+Para repetir uma captura, use a raiz do projeto e um nome novo. O parâmetro `-Baseline` seleciona as fontes da rodada com a leitura em lote da espuma. Para a enseada, use `-Scene coast -Mode sodium`.
+
+```powershell
+& 'F:/SableSeas-OPT2-c0521d8/_qa/render-profile/hull-render/run.ps1' -Run repetir-contato-casco -Scene ship-flood -Mode sdv -TimingOnly
+& 'F:/SableSeas-OPT2-c0521d8/_qa/stats.ps1' repetir-contato-casco
+```

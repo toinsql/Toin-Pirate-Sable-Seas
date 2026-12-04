@@ -11,6 +11,19 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class HullViewMaskTest {
+    @Test void contactDistanceMatchesFloatHypotNearRoundingBoundaries() {
+        for (float edge : new float[]{0.1f, 0.65f, 1.0f, 1.7f, Float.MIN_NORMAL, Float.MAX_VALUE}) {
+            double midpoint = ((double) edge + Math.nextDown(edge)) / 2;
+            double z = midpoint * 0.25;
+            double x = Math.sqrt(midpoint * midpoint - z * z);
+            for (double adjacent : new double[]{Math.nextDown(x), x, Math.nextUp(x)}) {
+                assertEquals((float) Math.hypot(adjacent, z), HullWaveContact.contactDistance(adjacent, z));
+            }
+        }
+        assertEquals(0.0f, HullWaveContact.contactDistance(0.0, -0.0));
+        assertEquals(Float.POSITIVE_INFINITY, HullWaveContact.contactDistance(Double.MAX_VALUE, 1));
+    }
+
     @Test void visibleCrestMeetsTheHullWithClearanceButImpactStillReadsTheIncomingHeight() throws Exception {
         var ocean = new RenderedOceanSurface();
         ocean.set(2, new float[]{8, 8, 0, 0}, new boolean[]{true, true, true, true}, -4, -4, 16, 1, 2);

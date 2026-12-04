@@ -65,11 +65,10 @@ public final class OceanMeshMath {
         int idx10 = (i + 1) * count + j;
         int idx11 = idx10 + 1;
 
-        float y00 = buffer[idx00];
-        float y01 = buffer[idx01];
-        float y10 = buffer[idx10];
-        float y11 = buffer[idx11];
+        return interpolateFace(buffer[idx00], buffer[idx01], buffer[idx10], buffer[idx11], u, v);
+    }
 
+    static float interpolateFace(float y00, float y01, float y10, float y11, float u, float v) {
         if (v >= u) {
             return y00 + u * (y11 - y01) + v * (y01 - y00);
         } else {

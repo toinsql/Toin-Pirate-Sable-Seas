@@ -6,7 +6,7 @@ import com.toin.piratesableseas.hull.HullCrestMask.ContactSurface;
 import com.toin.piratesableseas.hull.HullCrestMask.Rim;
 import com.toin.piratesableseas.flood.WaveImpactMath;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
-import it.unimi.dsi.fastutil.longs.Long2FloatOpenHashMap;
+import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
@@ -25,8 +25,7 @@ final class HullWaveContact {
     private static final int MAX_MOTION_SAMPLE_TICKS = 12;
     private static final double LEVEL_CONTACT_UP = Math.cos(Math.toRadians(5));
     private static final double TILTED_CONTACT_UP = Math.cos(Math.toRadians(15));
-    private final Long2FloatOpenHashMap offsets = new Long2FloatOpenHashMap();
-    private final Long2FloatOpenHashMap contactDistances = new Long2FloatOpenHashMap();
+    private final Long2LongOpenHashMap samples = new Long2LongOpenHashMap();
     private final LongOpenHashSet chunks = new LongOpenHashSet();
     private final LongOpenHashSet blocks = new LongOpenHashSet();
     private final double[] a = new double[3], b = new double[3], c = new double[3];
@@ -36,7 +35,7 @@ final class HullWaveContact {
     private ClientLevel lastLevel;
 
     HullWaveContact() {
-        contactDistances.defaultReturnValue(Float.POSITIVE_INFINITY);
+        samples.defaultReturnValue(packSample(Float.POSITIVE_INFINITY, 0.0f));
     }
 
     record Contact(double leftHead, double centerHead, double rightHead, double speed) {
@@ -50,8 +49,7 @@ final class HullWaveContact {
     }
 
     void clear() {
-        offsets.clear();
-        contactDistances.clear();
+        samples.clear();
         chunks.clear();
         blocks.clear();
         contacts.clear();
@@ -195,10 +193,11 @@ final class HullWaveContact {
             double s = (dx * vz - dz * vx) / det, t = (ux * dz - uz * dx) / det;
             double supportX = Math.clamp(s, 0, 1), supportZ = Math.clamp(t, 0, 1);
             double ds = s - supportX, dt = t - supportZ;
-            float distance = (float) Math.hypot(ds * ux + dt * vx, ds * uz + dt * vz);
+            float distance = contactDistance(ds * ux + dt * vx, ds * uz + dt * vz);
             if (distance >= reach) continue;
             long key = key(x, z);
-            float previousDistance = contactDistances.get(key);
+            long previous = samples.get(key);
+            float previousDistance = Float.intBitsToFloat((int) (previous >>> 32));
             if (distance > previousDistance) continue;
             // Outside the actual block use its edge height. Extending the tilted
             // plane across open sea would make the water lift or sink with the hull.
@@ -208,24 +207,23 @@ final class HullWaveContact {
             // A submerged ledge can sit several blocks below calm water on an
             // otherwise floating ship. It must not carve the sea down to that ledge.
             double overtopping = Math.max(0, raw - Math.max(rimY, seaLevel));
-            double exposure = OceanMeshMath.smoothstep(-lowered, 0, rimY - seaLevel);
-            // Gradually apply the clearance after the crest actually reaches the top.
-            // The finite hull mask already handles ordinary waves below this height.
-            double clearance = lowered * OceanMeshMath.smoothstep(0, lowered, overtopping);
-            double crestWeight = OceanMeshMath.smoothstep(lowered, lowered + 0.5, overtopping);
-            double blendEdge = EDGE * crestWeight;
-            double blendReach = lerp(EDGE, reach, crestWeight);
-            double influence = (1 - OceanMeshMath.smoothstep(blendEdge, blendReach, distance)) * strength;
-            float delta = (float) (-(overtopping + clearance) * influence * exposure);
+            float delta = 0.0f;
+            if (overtopping != 0 || !Double.isFinite(lowered) || !Double.isFinite(strength)) {
+                double exposure = OceanMeshMath.smoothstep(-lowered, 0, rimY - seaLevel);
+                // The finite hull mask already handles ordinary waves below the crest.
+                double clearance = lowered * OceanMeshMath.smoothstep(0, lowered, overtopping);
+                double crestWeight = OceanMeshMath.smoothstep(lowered, lowered + 0.5, overtopping);
+                double blendEdge = EDGE * crestWeight;
+                double blendReach = lerp(EDGE, reach, crestWeight);
+                double influence = (1 - OceanMeshMath.smoothstep(blendEdge, blendReach, distance)) * strength;
+                delta = (float) (-(overtopping + clearance) * influence * exposure);
+            }
             // A low deck behind a tall wall must not lower the exterior sea
             // through that wall. On a shared edge keep the higher contact.
-            if (distance == previousDistance && delta <= offsets.get(key)) continue;
-            contactDistances.put(key, distance);
-            if (delta == 0) {
-                offsets.remove(key);
-                continue;
-            }
-            offsets.put(key, delta);
+            float previousDelta = offset(previous);
+            if (distance == previousDistance && delta <= previousDelta) continue;
+            samples.put(key, packSample(distance, delta == 0.0f ? 0.0f : delta));
+            if (delta == 0 || previousDelta != 0) continue;
             // A sample on a cell boundary belongs to both cells. This forces
             // matching vertices on the adjoining tessellated edges.
             for (int bx = Math.floorDiv(x - 1, STEPS); bx <= Math.floorDiv(x, STEPS); bx++)
@@ -234,6 +232,18 @@ final class HullWaveContact {
                     chunks.add(key(bx >> 4, bz >> 4));
                 }
         }
+    }
+
+    static float contactDistance(double x, double z) {
+        if (x == 0.0 && z == 0.0) return 0.0f;
+        double distance = Math.sqrt(x * x + z * z);
+        if (distance >= Float.MIN_NORMAL && distance < Float.MAX_VALUE) {
+            // A float discards 29 significand bits from a normal double. Use hypot
+            // where the few double ulps between formulas could cross its float midpoint.
+            long discarded = Double.doubleToRawLongBits(distance) & ((1L << 29) - 1);
+            if (Math.abs(discarded - (1L << 28)) > 4) return (float) distance;
+        }
+        return (float) Math.hypot(x, z);
     }
 
     boolean affects(int x, int z, int size) {
@@ -249,9 +259,16 @@ final class HullWaveContact {
         if (!affects((int) Math.floor(x), (int) Math.floor(z), 1)) return 0;
         double gx = x * STEPS, gz = z * STEPS;
         int i = (int) Math.floor(gx), j = (int) Math.floor(gz);
-        return HullSurfaceMask.interpolate(offsets.get(key(i, j)), offsets.get(key(i, j + 1)),
-                offsets.get(key(i + 1, j + 1)), offsets.get(key(i + 1, j)), (float) (gx - i), (float) (gz - j));
+        return HullSurfaceMask.interpolate(offset(samples.get(key(i, j))), offset(samples.get(key(i, j + 1))),
+                offset(samples.get(key(i + 1, j + 1))), offset(samples.get(key(i + 1, j))),
+                (float) (gx - i), (float) (gz - j));
     }
+
+    private static long packSample(float distance, float offset) {
+        return (long) Float.floatToRawIntBits(distance) << 32 | (Float.floatToRawIntBits(offset) & 0xffffffffL);
+    }
+
+    private static float offset(long sample) { return Float.intBitsToFloat((int) sample); }
 
     private static long key(int x, int z) { return (long) x << 32 | (z & 0xffffffffL); }
 }
