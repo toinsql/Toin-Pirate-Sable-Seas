@@ -516,3 +516,20 @@ Para repetir, use o mesmo diretório de trabalho e um nome novo de captura. Este
 & 'F:/SableSeas-OPT2-c0521d8/_qa/converged/run.ps1' -Run repetir-busca-casco -Scene ship-flood -Mode sdv -TimingOnly
 & 'F:/SableSeas-OPT2-c0521d8/_qa/stats.ps1' repetir-busca-casco
 ```
+
+## Leitura da atenuação da espuma em lote — 04/12/2026
+
+Os perfis de `1868b9a` usaram o mesmo preset, os mesmos mundos e a mesma câmera das capturas anteriores. Na janela central do perfil da enseada, o oceano apareceu em 2.031 das 2.600 amostras da thread de renderização. A iluminação da água apareceu em 234 e o campo de espuma em 214. No casco, foram 705 de 1.428 amostras para o oceano, 99 para a projeção do contato com o casco e 59 para o renderizador de água sobre o convés. São contagens inclusivas. O p95 da GPU no trecho instrumentado foi de 2,74 ms na enseada e 14,71 ms no casco. [Perfis da enseada e do casco](F:/SableSeas-OPT2-c0521d8/profile-1868-coast/jfr-window.txt) · [JFR do casco](F:/SableSeas-OPT2-c0521d8/profile-1868-flood/jfr-window.txt)
+
+O campo de espuma agora consulta a atenuação de cada chunk uma vez por quadro no cliente e usa uma cópia das amplitudes de corpos d'água vizinhos para interpolar as células. A consulta escalar continua em uso para o servidor e para as coordenadas fora do campo. A expiração e a chave do cache de atenuação são as mesmas da consulta escalar.
+
+| Captura sem JFR | Quadros | FPS médios | Quadro mediana / p95 / p99 (ms) | Ticks | Tick mediana / p95 / p99 (ms) |
+| --- | ---: | ---: | --- | ---: | --- |
+| `foam-grid-base-coast` | 2.321 | 66,31 | 12,56 / 23,37 / 27,45 | 700 | 10,77 / 14,27 / 18,55 |
+| `foam-grid-new-coast` | 2.379 | 67,97 | 12,43 / 21,53 / 26,77 | 700 | 10,01 / 13,35 / 15,16 |
+| `foam-grid-base-flood` | 924 | 26,40 | 38,28 / 48,27 / 55,15 | 699 | 22,35 / 29,86 / 40,19 |
+| `foam-grid-new-flood` | 944 | 26,97 | 38,12 / 47,18 / 55,43 | 700 | 21,30 / 26,26 / 29,67 |
+
+Os pares de 01/12 coincidiram nos hashes dos insumos e completaram a janela e o salvamento. O p95 de quadro caiu nas duas cenas. O p99 do casco subiu 0,28 ms. O tempo de tick também variou. Ficaram acima do orçamento 862 de 2.379 quadros na enseada e 710 de 944 no casco.
+
+A auditoria em 04/12 alternou as duas leituras no mesmo cliente e comparou o resultado bit a bit em 1.261.568 células, com 959.863 fatores positivos e zero divergências. Incluiu origens em diferentes posições relativas às fronteiras de chunks e amostras fora da região carregada. O tempo médio da leitura de uma grade de 64 × 64 células caiu de 273,44 para 20,76 µs na enseada e de 331,86 para 24,15 µs no casco. A janela cronometrada começa após oito leituras de aquecimento. O tempo de quadro oficial vem dos pares sem essa instrumentação. A compilação com Java 21, 422 testes JUnit e as três verificações gráficas passaram. [Comparação de FPS](F:/SableSeas-OPT2-c0521d8/_qa/render-profile/foam-grid/pair-inputs-and-gates.txt) · [Auditoria no jogo](F:/SableSeas-OPT2-c0521d8/_qa/render-profile/foam-grid/audit)

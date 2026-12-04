@@ -27,12 +27,14 @@ public final class FoamField {
     }
 
     public static final int GRID_SIZE = 64; // 64x64 meter coverage (~16 KB heap)
+    private static final int AMPLITUDE_GRID_SIZE = (GRID_SIZE + 14) / 16 + 2;
     public static final float SPAWN_RATE = 3.0f; // Intensity injection per second
     public static final float DECAY_RATE = 0.45f; // Exponential decay per second (~1.8s lingering half-life)
 
     private final float[][] foamGrid = new float[GRID_SIZE][GRID_SIZE];
     private final float[][] rateOfIncrease = new float[GRID_SIZE][GRID_SIZE];
     private final float[][] waveFactors = new float[GRID_SIZE][GRID_SIZE];
+    private final float[][] amplitudes = new float[AMPLITUDE_GRID_SIZE][AMPLITUDE_GRID_SIZE];
     private final GerstnerOcean.FoamGridSource gridSource = new GerstnerOcean.FoamGridSource();
     private final Random rng = new Random();
 
@@ -83,6 +85,12 @@ public final class FoamField {
         double centerZ = originZ + GRID_SIZE * 0.5;
         advectAndMix((float) dt, settings, centerX, centerZ, worldTime);
 
+        boolean batchFactors = level != null && level.isClientSide
+                && originX >= Integer.MIN_VALUE + 8 && originX <= Integer.MAX_VALUE - GRID_SIZE
+                && originZ >= Integer.MIN_VALUE + 8 && originZ <= Integer.MAX_VALUE - GRID_SIZE;
+        if (batchFactors) {
+            OceanEnvironment.fillClientWaveFactors(level, originX, originZ, waveFactors, amplitudes);
+        }
         gridSource.prepare(worldTime);
         for (int gx = 0; gx < GRID_SIZE; gx++) {
             int worldX = originX + gx;
@@ -90,8 +98,10 @@ public final class FoamField {
                 int worldZ = originZ + gz;
 
                 // 1. Foam from Gerstner wave breaking crests (height-gated, stochastic patches)
-                float factor = GerstnerOcean.getWaveFactor(level, worldX, worldZ);
-                waveFactors[gx][gz] = factor;
+                if (!batchFactors) {
+                    waveFactors[gx][gz] = GerstnerOcean.getWaveFactor(level, worldX, worldZ);
+                }
+                float factor = waveFactors[gx][gz];
                 double waveFoam = gridSource.sample(worldX, worldZ, factor);
 
                 // Pure natural wave foam injection

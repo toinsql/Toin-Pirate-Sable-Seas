@@ -412,7 +412,17 @@ public final class OceanEnvironment {
             return 0.0f;
         }
 
-        long salt = dimensionSalt(level);
+        byte[] chunkData = getChunkFactors(level, chunkX, chunkZ, dimensionSalt(level));
+        int val = chunkData[((bz & 15) << 4) | (bx & 15)] & 0xFF;
+        float shore = val / 255.0f;
+        if (shore <= 0.0f) {
+            return 0.0f;
+        }
+
+        return shore * getMacroEnclosureFactor(level, x, z);
+    }
+
+    private static byte[] getChunkFactors(BlockGetter level, int chunkX, int chunkZ, long salt) {
         long chunkKey = (((long) chunkX) << 32) ^ (chunkZ & 0xFFFFFFFFL) ^ (salt * 0x9E3779B97F4A7C15L);
         long now = System.nanoTime();
 
@@ -455,14 +465,58 @@ public final class OceanEnvironment {
             }
         }
 
-        int val = chunkData[((bz & 15) << 4) | (bx & 15)] & 0xFF;
-        float shore = val / 255.0f;
-        if (shore <= 0.0f) {
-            return 0.0f;
+        return chunkData;
+    }
+
+    /** Fill one frame's foam grid from the same per-chunk shore cache as the scalar path. */
+    static void fillClientWaveFactors(Level level, int x, int z, float[][] factors, float[][] amplitudes) {
+        int endX = x + FoamField.GRID_SIZE;
+        int endZ = z + FoamField.GRID_SIZE;
+        int macroX = (x - 8) >> 4;
+        int macroZ = (z - 8) >> 4;
+        int macroEndX = ((endX - 9) >> 4) + 1;
+        int macroEndZ = ((endZ - 9) >> 4) + 1;
+        synchronized (CACHE_LOCK) {
+            for (int cx = macroX; cx <= macroEndX; cx++) {
+                for (int cz = macroZ; cz <= macroEndZ; cz++) {
+                    amplitudes[cx - macroX][cz - macroZ] = CLIENT_LAKE_CACHE.get(ChunkPos.asLong(cx, cz));
+                }
+            }
         }
 
-        float macroFactor = getMacroEnclosureFactor(level, x, z);
-        return shore * macroFactor;
+        long salt = dimensionSalt(level);
+        for (int cx = x >> 4; cx <= (endX - 1) >> 4; cx++) {
+            int fromX = Math.max(x, cx << 4);
+            int toX = Math.min(endX - 1, (cx << 4) + 15);
+            for (int cz = z >> 4; cz <= (endZ - 1) >> 4; cz++) {
+                int fromZ = Math.max(z, cz << 4);
+                int toZ = Math.min(endZ - 1, (cz << 4) + 15);
+                if (!isLoaded(level, fromX, fromZ)) {
+                    for (int wx = fromX; wx <= toX; wx++) {
+                        java.util.Arrays.fill(factors[wx - x], fromZ - z, toZ - z + 1, 0.0f);
+                    }
+                    continue;
+                }
+                byte[] chunk = getChunkFactors(level, cx, cz, salt);
+                for (int wx = fromX; wx <= toX; wx++) {
+                    float[] row = factors[wx - x];
+                    int mx = ((wx - 8) >> 4) - macroX;
+                    float tx = ((wx - 8) & 15) / 16.0f;
+                    float[] west = amplitudes[mx], east = amplitudes[mx + 1];
+                    for (int wz = fromZ; wz <= toZ; wz++) {
+                        int shore = chunk[((wz & 15) << 4) | (wx & 15)] & 0xFF;
+                        row[wz - z] = shore == 0 ? 0.0f : blendClientWaveFactor(shore, wz, macroZ, tx, west, east);
+                    }
+                }
+            }
+        }
+    }
+
+    private static float blendClientWaveFactor(int shore, int wz, int macroZ, float tx, float[] west, float[] east) {
+        int mz = ((wz - 8) >> 4) - macroZ;
+        float tz = ((wz - 8) & 15) / 16.0f;
+        float macro = EnclosureMath.interpolateBilinear(west[mz], east[mz], west[mz + 1], east[mz + 1], tx, tz);
+        return (shore / 255.0f) * macro;
     }
 
     /**
