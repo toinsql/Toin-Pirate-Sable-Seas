@@ -653,3 +653,72 @@ A versão experimental completou a captura e o salvamento na enseada. Em 2.762 q
 O código mantido é o de `d70df9b`. Na enseada sem shaders, a última base mediu 85,00 FPS médios e quadro p95 de 17,47 ms, ante o limite de 16,67 ms. No casco alagado com SDV, mediu 31,91 FPS médios e p95 de 39,75 ms, ante o limite de 33,33 ms. As duas capturas concluíram a amostra e salvaram a cópia. As metas sustentadas e as cenas em movimento seguem em aberto. [Enseada sem shaders](F:/SableSeas-OPT2-c0521d8/prints/enseada-sem-shaders-base-validada.png) · [Casco com SDV](F:/SableSeas-OPT2-c0521d8/prints/casco-alagado-sdv-base-validada.png)
 
 Na verificação final, passaram a compilação em Java 21, 424 testes JUnit em 75 suítes e as três verificações `sdvMarineCheck`, `vanillaMarineFogCheck` e `shipWindowCheck`. [JUnit](F:/SableSeas-OPT2-c0521d8/_qa/wakes-dry/retained-junit-report/index.html) · [Verificações gráficas](F:/SableSeas-OPT2-c0521d8/_qa/wakes-dry/retained-graphics.log)
+
+## Distâncias da malha e leitura do amortecimento — 04/12/2026
+
+O perfil histórico da passagem do oceano com SDV registrou 42 amostras de execução em `FdLibm.Hypot.compute` e 22 em `StrictMath.hypot`, de 929 amostras dentro do renderizador. A variante de distância reaproveita o mesmo `Math.hypot` por vértice e quadro na opacidade, na cor das faces e no desvanecimento distante. Os valores usam as mesmas coordenadas horizontais, inclusive nas emendas, onde só a altura muda. O ensaio isolado comparou 5.632.000 posições de armazenamento de cantos nas três escalas e incluiu coordenadas próximas às bordas do mundo. As saídas coincidiram. A mediana do trecho sintético foi de 0,284 para 0,120 ms por quadro. A compilação direta Java 21 e os 425 testes JUnit, incluindo a regressão das cores emitidas nos três espaçamentos, passaram. O ensaio sintético mede o trecho de cálculo e deixa a cadência em jogo a verificar. [Perfil histórico](F:/SableSeas-OPT2-c0521d8/_qa/wakes-dry/historical-ocean-stacks.txt) · [Ensaio das distâncias](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/distance-parity.txt) · [JUnit da variante](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/distance-full-tests.log)
+
+A segunda variante resolve o nível uma vez e lê as quatro amplitudes locais do cliente sob a mesma trava. As chamadas do servidor continuam buscando ou calculando cada amplitude pelo método existente. A comparação isolada com as quatro leituras escalares coincidiu em 70.941 posições, com amplitudes cadastradas e ausentes. Sem concorrência no ensaio, as medianas variaram de 29,77–31,26 para 22,55–23,18 ns por consulta. A sonda de estresse com outro escritor manteve o resultado numérico e variou conforme a disputa pela trava. O escritor publica continuamente durante esse ensaio sintético. [Ensaio do amortecimento](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/macro-measurements.txt)
+
+A sonda salva, por quadro, doze intervalos da passagem do oceano, o tick do cliente e a linha do tempo do servidor integrado. A checagem do relatório usou tempos sintéticos conhecidos para conferir percentis, quadros acima do limite e sobreposição de ticks. A janela inicial de oito minutos terminou antes de iniciar o jogo. Outro Minecraft continuou ativo durante a espera e restavam cerca de 1–2 GiB de memória virtual livre. As duas variantes e a sonda ficaram no F. O código mantido continua sendo o da última base validada. [Espera por recursos](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/quiet-window.txt) · [Checagem do relatório](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/analyzer-selftest.txt)
+
+O comando abaixo usa o mesmo cenário, modo gráfico e limite de memória nos dois lados. Troque `-DistanceCandidate` por `-MacroCandidate` para medir a segunda variante em outra execução. Use `-Scene coast -Mode sodium` nos dois lados para medir a enseada sem shaders. O script captura o print ao fim e salva os CSVs no F.
+
+```powershell
+& 'F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/run.ps1' -Run phase-base-flood -Scene ship-flood -Mode sdv -TimingOnly
+& 'F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/run.ps1' -Run phase-distance-flood -Scene ship-flood -Mode sdv -TimingOnly -DistanceCandidate
+& 'F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/report.ps1' phase-base-flood phase-distance-flood
+```
+
+A primeira rodada em jogo completou cinco capturas. O cliente e o Gradle da referência com SDV encerraram por falha na reserva de memória nativa enquanto outro Minecraft executava. A repetição da referência completou a captura e o salvamento, com p95 de 38,11 ms e 34,17 FPS médios. Com tick do cliente, o p95 foi de 40,41 ms. Nos demais quadros, foi de 25,67 ms. Nos 5% mais lentos, as medianas da amostragem da malha próxima e da espuma foram de 5,03 e 3,51 ms. A etapa de envio dos buffers ao Iris teve p95 de 0,30 ms na CPU, que mede a chamada de envio. [Diagnósticos de memória e CPU](F:/SableSeas-OPT2-c0521d8/phase-base-flood/) · [Print do perfil com shaders](F:/SableSeas-OPT2-c0521d8/prints/casco-alagado-sdv-perfil-por-etapas.png)
+
+Na primeira referência da enseada, o p95 foi de 18,26 ms e a média, 83,91 FPS. A repetição mediu 23,19 ms e 70,94 FPS. O monitor estimou menos de um segundo de CPU de outros clientes durante cada amostra de referência da enseada. As duas referências mostram a variação entre execuções do mesmo código. As primeiras amostras das variantes tiveram outras instâncias ativas consumindo CPU, e foram mantidas apenas para diagnóstico. [Monitor de concorrência](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/client-overlap-initial.csv) · [Print do perfil sem shaders](F:/SableSeas-OPT2-c0521d8/prints/enseada-sem-shaders-perfil-por-etapas.png)
+
+Na segunda comparação com SDV, a variante de distância reduziu a mediana do envio da malha próxima de 1,376 para 1,270 ms. O p95 do quadro inteiro subiu para 39,70 ms. A variante de amortecimento mediu 37,57 ms de p95 e 46,08 ms de p99, diante de 38,11 e 43,77 ms na base. As três capturas tiveram os mesmos hashes de mundo, configurações e mods. [Hashes](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/flood-current-hashes.txt)
+
+### Adiantamento do cálculo de espuma
+
+O protótipo calcula até 1.024 amostras do próximo tick em cada quadro que reutiliza o tick atual. As amostras têm a mesma posição, o mesmo tempo e os parâmetros do espectro registrados durante o cálculo. Alterações de configuração, clima ou nível da água invalidam o lote. O caminho síncrono atende posições novas, saltos de tick e amostras ainda não antecipadas. O ensaio isolado comparou 786.432 amostras entre as revisões, incluindo deslocamento, teleporte, mudanças de tempo e 36.271 amostras acima do limiar de injeção. Os hashes das amostras coincidiram. [Paridade da espuma](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/foam-parity.txt)
+
+Para reduzir a variação entre processos, a captura alterna a antecipação em blocos de cinco segundos no mesmo cliente. O relatório descarta os primeiros 700 ms de cada bloco e os 50 ms finais. A base desse teste usa o mesmo protótipo com a antecipação desativada, incluindo a captura dos parâmetros por lote.
+
+```powershell
+& 'F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/run.ps1' -Run phase-meu-teste-espuma -Scene coast -Mode sodium -TimingOnly -FoamCrossover
+& 'F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/compare-foam.ps1' phase-meu-teste-espuma
+```
+
+No teste alternado de 1.024 amostras, o p95 do quadro na enseada passou de 17,94 para 15,91 ms e atingiu o orçamento de 16,67 ms nos três blocos ligados. O p95 da etapa de espuma caiu de 2,68 para 1,09 ms. No casco com SDV, o p95 do quadro passou de 35,19 para 34,35 ms e o p99 de 38,47 para 36,64 ms. O p95 de espuma nos quadros com tick caiu de 3,46 para 3,11 ms. Nos quadros sem tick, subiu de 0,21 para 1,26 ms.
+
+O teste de 05/12 com 4.096 amostras teve seu próprio controle. Na enseada, o p95 do quadro caiu de 19,56 para 17,21 ms e o da espuma passou de 2,96 para 2,97 ms. No casco com SDV, o p95 do quadro caiu de 51,47 para 45,37 ms, e o trabalho de espuma nos quadros sem tick passou de 0,23 para 4,57 ms no p95. A versão final foi testada com 1.024, o menor lote já verificado, para limitar o trabalho extra por quadro. Cada comparação alternada é relativa à captura em que foi medida. [Relatório dos testes alternados](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/foam-crossover-report.txt)
+
+### Comparação sem a sonda por etapas — 05/12/2026
+
+A base `2412f68` e a variante de 1.024 amostras rodaram com Java 21, preset HIGH, 854 × 480, renderização e simulação de oito chunks e heap máximo de 2.560 MiB. Cada lado usou 35 s de aquecimento e 35 s de amostra, com cópia do mundo, clima limpo e câmera fixa em cada cena. No casco, a carga inicial foi de 43,0 blocos³ em 86 células. As capturas de cadência gravam quadros e ticks do servidor integrado, sem a sonda da passagem do oceano, JFR ou temporizadores da GPU.
+
+| Cena e versão | Quadros | FPS médios | Mediana / p95 / p99 do quadro (ms) | Quadros acima do orçamento | p95 do tick (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Enseada sem shaders, base | 2.677 | 76,49 | 11,29 / 18,63 / 22,56 | 693 (25,89%) | 13,30 |
+| Enseada sem shaders, variante | 2.805 | 80,14 | 11,36 / 16,84 / 20,47 | 152 (5,42%) | 12,73 |
+| Casco com SDV, base | 1.125 | 32,14 | 33,37 / 41,60 / 47,76 | 577 (51,29%) | 25,07 |
+| Casco com SDV, variante | 1.069 | 30,54 | 33,61 / 47,84 / 54,17 | 579 (54,16%) | 28,18 |
+| Casco com SDV, base na ordem inversa | 1.151 | 32,89 | 33,49 / 38,09 / 42,95 | 606 (52,65%) | 22,25 |
+| Casco com SDV, variante na ordem inversa | 1.142 | 32,63 | 33,05 / 37,99 / 45,64 | 515 (45,10%) | 22,41 |
+
+Na enseada, quatro das sete janelas de 5 s da variante ficaram abaixo de 16,67 ms no p95. Na base, nenhuma janela atingiu esse orçamento. O p95 total da variante ficou 0,18 ms acima do limite. No primeiro par com SDV, o p95 cresceu 6,25 ms, junto com o p95 dos ticks do servidor integrado. Todas as janelas de 5 s dos dois lados excederam 33,33 ms. [Percentis por janela](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/production-capture-stats.txt) · [Hashes e conferência do salvamento](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/production-capture-checks.txt) · [Monitor de instâncias](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/production-client-overlap.csv)
+
+No segundo par com SDV, a variante rodou primeiro, compilada da cópia arquivada conferida contra a versão do primeiro par. O p95 caiu 0,11 ms e o p99 subiu 2,70 ms. A repetição confirmou a piora do p99, e nenhuma janela com SDV atingiu 33,33 ms no p95. As seis capturas completaram a amostragem e salvaram o mundo. Os hashes dos insumos coincidiram dentro de cada par. Durante as amostras, o monitor não observou outro Minecraft. [Medições na ordem inversa](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/production-repeat-capture-stats.txt) · [Hashes](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/production-repeat-capture-checks.txt) · [Monitor](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/production-repeat-client-overlap.csv) · [Print da base](F:/SableSeas-OPT2-c0521d8/prints/casco-alagado-sdv-espuma-referencia-repeticao.png) · [Print da variante](F:/SableSeas-OPT2-c0521d8/prints/casco-alagado-sdv-espuma-antecipada-repeticao.png)
+
+A antecipação saiu da branch por piorar o p99 nos dois pares com SDV. As variantes de distância da malha e leitura de amortecimento também ficaram nas cópias de ensaio no F. Na referência mantida desta rodada, a enseada mediu 76,49 FPS médios e p95 de 18,63 ms. No casco com SDV, a referência mediu 32,14–32,89 FPS médios e p95 de 38,09–41,60 ms. Os dois orçamentos de quadro seguem em aberto. A comparação usou cenas fixas e não cobre rotas mais longas, viradas de casco, diferentes contagens de entidades ou as manobras de âncora.
+
+A variante passou na compilação Java 21, em 425 testes de 75 suítes e nas verificações gráficas `sdvMarineCheck`, `vanillaMarineFogCheck` e `shipWindowCheck`. Os prints registram a mesma vista em fases distintas da onda. [JUnit](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/foam-production-junit/index.html) · [Verificações gráficas](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/foam-production-graphics.log) · [Enseada sem shaders](F:/SableSeas-OPT2-c0521d8/prints/enseada-sem-shaders-espuma-antecipada.png) · [Casco com SDV](F:/SableSeas-OPT2-c0521d8/prints/casco-alagado-sdv-espuma-antecipada.png)
+
+Depois de retirar a variante, a base passou na compilação Java 21, nos 424 testes de 75 suítes e nas mesmas três verificações gráficas. [JUnit da base](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/final-base-junit/index.html) · [Verificações gráficas da base](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/final-base-graphics.log)
+
+Para repetir em PowerShell a partir da raiz do projeto, execute os dois comandos de captura em sequência e use nomes inéditos. Use os sufixos `-coast` e `-flood` para selecionar o orçamento no relatório. Para repetir na enseada sem shaders, use `-Scene coast -Mode sodium` e altere os nomes nas três linhas. O script copia a cena e grava os resultados no F. A opção `-FoamSnapshot` compila a cópia arquivada da variante. [Patch da variante](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/foam-production.patch)
+
+```powershell
+$qa = 'F:/SableSeas-OPT2-c0521d8/_qa/frame-phases'
+& "$qa/run.ps1" -Run repetir-espuma-base-flood -Scene ship-flood -Mode sdv -HeapMiB 2560 -TimingOnly -RawBaseline
+& "$qa/run.ps1" -Run repetir-espuma-variante-flood -Scene ship-flood -Mode sdv -HeapMiB 2560 -TimingOnly -FoamSnapshot
+& "$qa/production-gates.ps1" -Run repetir-espuma-base-flood,repetir-espuma-variante-flood | Format-List
+```
