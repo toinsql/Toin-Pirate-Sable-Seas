@@ -91,7 +91,10 @@ public final class FoamField {
         if (batchFactors) {
             OceanEnvironment.fillClientWaveFactors(level, originX, originZ, waveFactors, amplitudes);
         }
-        gridSource.prepare(worldTime);
+        boolean freshGrid = gridSource.prepare(worldTime);
+        if (batchFactors && freshGrid) {
+            gridSource.fillCurrentTick(originX, originZ, waveFactors);
+        }
         for (int gx = 0; gx < GRID_SIZE; gx++) {
             int worldX = originX + gx;
             for (int gz = 0; gz < GRID_SIZE; gz++) {

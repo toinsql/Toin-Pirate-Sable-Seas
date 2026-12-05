@@ -771,3 +771,45 @@ $qa = 'F:/SableSeas-OPT2-c0521d8/_qa/frame-phases'
 & "$qa/run.ps1" -Run repetir-iris-flood -Scene ship-flood -Mode sdv -TimingOnly -IrisCrossover
 & "$qa/compare-iris.ps1" repetir-iris-flood
 ```
+
+## Alturas de contato e amostragem paralela — 05/12/2026
+
+A base foi a revisão `2fcfb7e`, com código Java igual ao de `2412f68`. Os ensaios alternaram cada variante em blocos de 5 s durante 65 s no mesmo processo, após 35 s de aquecimento. Foram usados o preset HIGH, 854 × 480, oito chunks de renderização e simulação e heap máximo de 2.560 MiB. A amostra de cada bloco descartou os primeiros 700 ms e os 50 ms finais. Cada cena usou uma cópia do mundo. O casco começou com 43,0 blocos³ distribuídos em 86 células.
+
+O protótipo de contato reutilizou a altura incidente em pontos cuja posição inteira identificava a malha de quartos de bloco no quadro atual. A auditoria comparou 408.822 leituras com a interpolação original e acertou o cache em 237.698 delas. No casco com SDV, o p95 do trecho de contato e escoamento passou de 2,76 para 2,87 ms. O p95 de quadro foi de 49,98 para 50,38 ms, e o p99 de 60,29 para 58,41 ms. O protótipo ficou no F. [Auditoria](F:/SableSeas-OPT2-c0521d8/phase-contact-lattice-flood/gradle.log) · [Medições](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/contact-lattice-report.csv) · [Print](F:/SableSeas-OPT2-c0521d8/prints/casco-alagado-sdv-alturas-de-contato.png)
+
+Na primeira captura de espuma, uma thread auxiliar calculou parte das amostras cheias do tick corrente enquanto a de renderização calculou as demais. O cálculo recebeu os parâmetros do espectro, e a dispersão das amostras no terreno e a aplicação da espuma continuaram na thread de renderização. O ensaio comparou 159.744 valores de espuma do casco com a função escalar. No p95, a etapa de espuma passou de 4,25 para 2,54 ms e o quadro inteiro de 47,74 para 45,57 ms. O p99 de quadro passou de 54,89 para 58,06 ms. [Auditoria](F:/SableSeas-OPT2-c0521d8/phase-split-foam-flood/gradle.log) · [Print](F:/SableSeas-OPT2-c0521d8/prints/casco-alagado-sdv-espuma-em-duas-threads.png)
+
+Na enseada sem shaders, o mesmo ensaio comparou 202.380 amostras de espuma. O p95 da espuma passou de 3,01 para 1,88 ms, o p95 de quadro de 20,36 para 19,40 ms e o p99 de 23,51 para 22,43 ms. Nos sete quadros mais lentos do casco com o processamento paralelo, a espuma levou de 2,09 a 2,84 ms. [Medições da espuma](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/split-foam-report.csv) · [Quadros lentos no casco](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/split-foam-flood-tail.csv) · [Print da enseada](F:/SableSeas-OPT2-c0521d8/prints/enseada-sem-shaders-espuma-em-duas-threads.png)
+
+O ensaio da malha próxima reuniu na thread de renderização as colunas molhadas, o amortecimento e a espuma costeira. As duas threads calcularam altura ambiente e espuma de crista para posições distintas e sincronizaram os resultados antes da emissão da malha. A auditoria conferiu bit a bit 287.699 pares de altura e espuma de crista da enseada e 103.243 do casco. Na enseada, o p95 da amostragem próxima passou de 4,72 para 3,62 ms, o p95 de quadro de 20,29 para 19,22 ms e o p99 de 23,44 para 21,83 ms. Com SDV, o p95 da etapa passou de 6,64 para 5,08 ms, e o p95/p99 de quadro passaram de 50,40/56,75 para 55,10/64,39 ms. [Resultados da malha](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/split-near-report.csv) · [Print da enseada](F:/SableSeas-OPT2-c0521d8/prints/enseada-sem-shaders-malha-em-duas-threads.png) · [Print do casco](F:/SableSeas-OPT2-c0521d8/prints/casco-alagado-sdv-malha-em-duas-threads.png)
+
+### Versão combinada sem a sonda por etapas
+
+A versão combinada usou uma única thread auxiliar para os dois estágios e recompôs os resultados antes de desenhar. A compilação Java 21, os 426 testes em 75 suítes e as três verificações gráficas passaram. Os quatro clientes concluíram as capturas de 35 s e salvaram os mundos. Os hashes de insumos coincidiram em cada par. [JUnit](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/wave-production-junit/index.html) · [Verificações gráficas](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/wave-production-graphics.log) · [Hashes](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/wave-production-hashes.txt)
+
+| Cena e versão | Quadros | FPS médios | Mediana / p95 / p99 do quadro (ms) | Quadros acima do orçamento | p95 do tick integrado (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Enseada sem shaders, base | 2.362 | 67,49 | 12,61 / 22,57 / 26,93 | 724 | 13,74 |
+| Enseada sem shaders, combinada | 2.151 | 61,46 | 14,92 / 23,25 / 26,77 | 776 | 19,66 |
+| Casco com SDV, base | 973 | 27,80 | 37,30 / 46,43 / 54,96 | 701 | 28,90 |
+| Casco com SDV, combinada | 1.120 | 32,00 | 33,14 / 40,49 / 47,70 | 530 | 27,49 |
+
+No casco, o p95 ficou 5,94 ms abaixo da base, ainda acima do limite de 33,33 ms. Na enseada, o p95 piorou 0,68 ms e o p95 do servidor integrado subiu 5,92 ms no mesmo par. A comparação entre clientes inclui essa variação de carga. [Dados por janela](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/wave-production-report.txt) · [Print da enseada](F:/SableSeas-OPT2-c0521d8/prints/enseada-sem-shaders-ondas-em-duas-threads.png) · [Print do casco](F:/SableSeas-OPT2-c0521d8/prints/casco-alagado-sdv-ondas-em-duas-threads.png)
+
+### Comparação das duas mudanças no mesmo cliente
+
+Cada cena usou 80 s, com quatro blocos de 5 s para cada modo de execução. A ordem distribuiu os quatro modos entre o começo, meio e fim da amostra. Cada bloco descartou 700 ms iniciais e 50 ms finais. Todos os modos usaram a mesma passagem de renderização e a mesma thread auxiliar, que recebeu trabalho quando um estágio paralelo estava ativo. Com SDV, o p95 do quadro foi de 41,07 ms no modo serial, 37,70 ms com espuma paralela, 39,50 ms com malha paralela e 36,95 ms com as duas. A combinação baixou o p99 de 48,98 para 46,17 ms e a proporção de quadros acima de 33,33 ms de 303/521 para 109/581. [Blocos e percentis com SDV](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/wave-four-flood-report.csv) · [Print](F:/SableSeas-OPT2-c0521d8/prints/casco-alagado-sdv-quatro-modos-de-onda.png)
+
+Na enseada, o p95 de quadro foi de 19,65 ms no modo serial, 17,77 ms com espuma paralela, 18,91 ms com malha paralela e 16,90 ms na combinação. A média foi de 73,91 para 84,89 FPS. O p99 passou de 21,71 para 20,43 ms e a proporção acima de 16,67 ms caiu de 344/1.254 para 94/1.442. O resultado ficou a 0,23 ms do orçamento no p95. No modo combinado com SDV, 107 dos 109 quadros acima do orçamento incluíram um tick de cliente. Considerando toda a amostra desse modo, o p95 foi de 39,03 ms nos quadros com tick e de 27,41 ms nos quadros sem tick. [Dados da enseada](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/wave-four-coast-report.csv) · [Monitor de outros clientes](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/wave-four-overlap.csv) · [Print da enseada](F:/SableSeas-OPT2-c0521d8/prints/enseada-sem-shaders-quatro-modos-de-onda.png)
+
+O par da enseada sem a sonda foi repetido na ordem inversa. A base mediu 2.506 quadros a 71,60 FPS médios e p95/p99 de 21,18/24,75 ms. A versão combinada mediu 2.975 quadros a 85,00 FPS e p95/p99 de 16,75/18,28 ms. O p95 do servidor integrado passou de 13,17 para 13,26 ms. As duas cópias salvaram e os hashes de insumos coincidiram. O limite de 16,67 ms ficou a 0,08 ms nessa execução. O ganho na repetição da enseada e nos dois ensaios do casco sustentou a adoção da versão combinada em `codex/m8-flooding`. Os dois limites sustentados e as rotas em movimento seguem em aberto. [Repetição da enseada](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/wave-coast-repeat-report.txt) · [Hashes](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/wave-coast-repeat-hashes.txt) · [Print da repetição](F:/SableSeas-OPT2-c0521d8/prints/enseada-ondas-em-duas-threads-repeticao.png)
+
+Para repetir o ensaio de quatro modos, execute no PowerShell 7 a partir da raiz do projeto. Escolha identificadores inéditos e use os mesmos identificadores no relatório. Para capturas do código ativo sem sondas, use `-Production` no lugar de `-WaveFactorial` e confira os percentis com `production-gates.ps1`.
+
+```powershell
+$qa = 'F:/SableSeas-OPT2-c0521d8/_qa/frame-phases'
+& "$qa/run.ps1" -Run repetir-ondas-flood -Scene ship-flood -Mode sdv -TimingOnly -WaveFactorial
+& "$qa/run.ps1" -Run repetir-ondas-coast -Scene coast -Mode sodium -TimingOnly -WaveFactorial -FlipCrossover
+& "$qa/compare-wave-four.ps1" -Run repetir-ondas-flood,repetir-ondas-coast | Format-Table
+```

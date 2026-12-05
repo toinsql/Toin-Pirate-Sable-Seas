@@ -484,11 +484,16 @@ public final class GerstnerOcean {
     }
 
     private static double crestFoamFactor(double x, double z, double t, double dispY, double jacobian, double intensity) {
+        FoamSettings settings = FoamSettings.get();
+        return crestFoamFactor(x, z, t, dispY, jacobian, intensity, seaLevel, settings);
+    }
+
+    private static double crestFoamFactor(double x, double z, double t, double dispY, double jacobian,
+            double intensity, double waterLevel, FoamSettings fs) {
         // Realistic breaking crest foam factor:
         // Foam forms on elevated, compressed wave crests, modulated by 2D simplex noise clumps
         // so it appears and disappears randomly on specific places, increasing when waves are high or strong.
-        FoamSettings fs = FoamSettings.get();
-        double heightAboveSea = dispY - seaLevel;
+        double heightAboveSea = dispY - waterLevel;
         double minCrestHeight = 0.08 * Math.max(0.5, intensity);
 
         if (heightAboveSea > minCrestHeight && jacobian < 0.985 && intensity > 0.05) {
@@ -532,14 +537,18 @@ public final class GerstnerOcean {
 
     private static void solveRestCoordinates(double worldX, double worldZ, double t, double[] out,
             MeshSample sample, int foamOctaves) {
+        solveRestCoordinates(worldX, worldZ, t, out, sample, foamOctaves,
+                activeOctaves, weatherIntensity, currentConfig.speedScale(), null);
+    }
+
+    private static void solveRestCoordinates(double worldX, double worldZ, double t, double[] out,
+            MeshSample sample, int foamOctaves, WaveOctave[] octaves, double intensity, double speedMultiplier,
+            MeshSpectrum spectrum) {
         double x0 = worldX;
         double z0 = worldZ;
 
-        WaveOctave[] octaves = activeOctaves;
-        double intensity = weatherIntensity;
-        double speedMultiplier = currentConfig.speedScale();
         double effT = t * speedMultiplier;
-        double crestHeightScale = sample == null ? 0.0 : currentConfig.heightScale();
+        double crestHeightScale = sample == null ? 0.0 : (spectrum == null ? currentConfig : spectrum.config).heightScale();
         boolean sampleCrest = crestHeightScale > 1e-5 && intensity > 0.05;
         if (sampleCrest && foamOctaves < octaves.length) {
             double j = sampleForwardMesh(worldX, worldZ, t, foamOctaves, 0, null);
@@ -587,7 +596,7 @@ public final class GerstnerOcean {
             // The first pass already evaluates the display foam's Jacobian before inverse displacement.
             if (iter == 0 && sampleCrest) {
                 double j = (1.0 + dX_dx) * (1.0 + dZ_dz) - (dX_dz * dX_dz);
-                sample.crestFoam = crestFoamFromJacobian(j, crestHeightScale);
+                sample.crestFoam = crestFoamFromJacobian(j, crestHeightScale, spectrum);
             }
 
             // Residual F = P0 + disp(P0) - Pworld
@@ -755,12 +764,14 @@ public final class GerstnerOcean {
     }
 
     private static double getHeightAtRest(double wx, double wz, double time, int octaveLimit) {
-        WaveOctave[] octaves = activeOctaves;
-        double intensity = weatherIntensity;
-        double speedMultiplier = currentConfig.speedScale();
+        return getHeightAtRest(wx, wz, time, octaveLimit, activeOctaves, weatherIntensity, currentConfig.speedScale(), seaLevel);
+    }
+
+    private static double getHeightAtRest(double wx, double wz, double time, int octaveLimit, WaveOctave[] octaves,
+            double intensity, double speedMultiplier, double waterLevel) {
         double effT = time * speedMultiplier;
 
-        double dispY = seaLevel;
+        double dispY = waterLevel;
         int limit = Math.min(octaves.length, Math.max(1, octaveLimit));
         for (int i = 0; i < limit; i++) {
             WaveOctave oct = octaves[i];
@@ -814,6 +825,28 @@ public final class GerstnerOcean {
 
         public float height() { return height; }
         public float crestFoam() { return crestFoam; }
+    }
+
+    /** Immutable ambient inputs for independent samples of the near mesh. */
+    public static final class MeshSpectrum {
+        private final WaveOctave[] octaves = activeOctaves;
+        private final OceanConfig config = currentConfig;
+        private final FoamSettings foam = FoamSettings.get();
+        private final double intensity = weatherIntensity;
+        private final double waterLevel = seaLevel;
+
+        public boolean isCurrent(int foamOctaves) {
+            return foamOctaves == octaves.length && octaves == activeOctaves && config == currentConfig
+                    && foam == FoamSettings.get() && intensity == weatherIntensity && waterLevel == seaLevel;
+        }
+
+        public void sample(double x, double z, double time, double[] rest, MeshSample out) {
+            out.crestFoam = 0.0f;
+            solveRestCoordinates(getWarpedX(x, z), getWarpedZ(x, z), time, rest, out, octaves.length,
+                    octaves, intensity, config.speedScale(), this);
+            out.height = (float) getHeightAtRest(rest[0], rest[1], time, Integer.MAX_VALUE,
+                    octaves, intensity, config.speedScale(), waterLevel);
+        }
     }
 
     public static void sampleNearMesh(double x, double z, double time, int foamOctaves,
@@ -919,6 +952,10 @@ public final class GerstnerOcean {
     }
 
     private static float crestFoamFromJacobian(double j, double heightScale) {
+        return crestFoamFromJacobian(j, heightScale, null);
+    }
+
+    private static float crestFoamFromJacobian(double j, double heightScale, MeshSpectrum spectrum) {
         double jMax = 0.985;
         double jMin = 0.850;
         double foam = smoothstep(jMax, jMin, j);
@@ -927,8 +964,10 @@ public final class GerstnerOcean {
         }
 
         // Weather, steepness, and height scaling so storms produce richer foam
-        FoamSettings fs = FoamSettings.get();
-        double stormScale = (0.90 + 0.40 * weatherIntensity) * currentConfig.steepnessScale()
+        FoamSettings fs = spectrum == null ? FoamSettings.get() : spectrum.foam;
+        double weather = spectrum == null ? weatherIntensity : spectrum.intensity;
+        double steepness = (spectrum == null ? currentConfig : spectrum.config).steepnessScale();
+        double stormScale = (0.90 + 0.40 * weather) * steepness
                 * Math.min(2.0, heightScale) * fs.strength();
         return (float) Math.max(0.0, Math.min(1.0, foam * stormScale));
     }
@@ -1056,15 +1095,26 @@ public final class GerstnerOcean {
         double t = (float) worldTime / TICKS_PER_SECOND;
         double[] rest = SCALAR_REST.get();
         solveRestCoordinates(getWarpedX(x, z), getWarpedZ(x, z), t, rest);
+        return computeAmbientFoam(rest, t, activeOctaves, weatherIntensity, currentConfig.speedScale(), seaLevel, null);
+    }
 
+    private static double sampleAmbientFoamSnapshot(int x, int z, long worldTime, WaveOctave[] octaves,
+            OceanConfig config, double intensity, double waterLevel, FoamSettings settings) {
+        double t = (float) worldTime / TICKS_PER_SECOND;
+        double[] rest = SCALAR_REST.get();
+        solveRestCoordinates(getWarpedX(x, z), getWarpedZ(x, z), t, rest, null, 0,
+                octaves, intensity, config.speedScale(), null);
+        return computeAmbientFoam(rest, t, octaves, intensity, config.speedScale(), waterLevel, settings);
+    }
+
+    private static double computeAmbientFoam(double[] rest, double t, WaveOctave[] octaves, double intensity,
+            double speedMultiplier, double waterLevel, FoamSettings settings) {
         // dampedSample retains the ambient foam factor even when a coastal contribution is present.
         // Only the elevation and horizontal Jacobian from sampleRest contribute to that scalar.
         double rx = rest[0];
         double rz = rest[1];
-        WaveOctave[] octaves = activeOctaves;
-        double intensity = weatherIntensity;
-        double effT = t * currentConfig.speedScale();
-        double dispY = seaLevel;
+        double effT = t * speedMultiplier;
+        double dispY = waterLevel;
         double dX_dx_sum = 0.0;
         double dX_dz_sum = 0.0;
         double dZ_dz_sum = 0.0;
@@ -1097,43 +1147,47 @@ public final class GerstnerOcean {
         double jZZ = 1.0 - dZ_dz_sum;
         double jXZ = -dX_dz_sum;
         double jacobian = jXX * jZZ - (jXZ * jXZ);
-        return crestFoamFactor(rx, rz, t, dispY, jacobian, intensity);
+        return settings == null
+                ? crestFoamFactor(rx, rz, t, dispY, jacobian, intensity)
+                : crestFoamFactor(rx, rz, t, dispY, jacobian, intensity, waterLevel, settings);
     }
 
-    /** The foam field's source uses whole ticks. Cache the spectrum sample independently of shoreline damping. */
+    /** Whole-tick spectrum samples, independent of the current frame's shoreline damping. */
     static final class FoamGridSource {
-        private final long[] positions = new long[FoamField.GRID_SIZE * FoamField.GRID_SIZE];
+        private static final int SIZE = FoamField.GRID_SIZE;
+        private static final int MIN_PARALLEL_SAMPLES = 1024;
+        private final long[] positions = new long[SIZE * SIZE];
         private final double[] samples = new double[positions.length];
+        private final int[] rowTotals = new int[SIZE];
         private long tick;
         private WaveOctave[] octaves;
         private OceanConfig config;
         private FoamSettings settings;
         private double intensity;
         private double waterLevel;
-
-        void prepare(long worldTime) {
+        boolean prepare(long worldTime) {
             WaveOctave[] currentOctaves = activeOctaves;
             OceanConfig oceanConfig = currentConfig;
             FoamSettings foamSettings = FoamSettings.get();
             double weather = weatherIntensity;
             double level = seaLevel;
-            if (tick != worldTime || octaves != currentOctaves || config != oceanConfig
-                    || settings != foamSettings || intensity != weather || waterLevel != level) {
-                Arrays.fill(samples, Double.NaN);
-                tick = worldTime;
-                octaves = currentOctaves;
-                config = oceanConfig;
-                settings = foamSettings;
-                intensity = weather;
-                waterLevel = level;
-            }
+            boolean sameSpectrum = octaves == currentOctaves && config == oceanConfig
+                    && settings == foamSettings && intensity == weather && waterLevel == level;
+            if (sameSpectrum && worldTime == tick) return false;
+            Arrays.fill(samples, Double.NaN);
+            tick = worldTime;
+            octaves = currentOctaves;
+            config = oceanConfig;
+            settings = foamSettings;
+            intensity = weather;
+            waterLevel = level;
+            return true;
         }
 
         double sample(int x, int z, float factor) {
             if (factor <= 0.0f) return 0.0;
-            int size = FoamField.GRID_SIZE;
-            int index = Math.floorMod(x, size) * size + Math.floorMod(z, size);
-            long position = ((long) x << 32) | (z & 0xFFFFFFFFL);
+            int index = cacheIndex(x, z);
+            long position = cachePosition(x, z);
             double foam = samples[index];
             if (positions[index] != position || Double.isNaN(foam)) {
                 foam = sampleAmbientFoamFactor(x, z, tick);
@@ -1141,6 +1195,44 @@ public final class GerstnerOcean {
                 samples[index] = foam;
             }
             return foam * Math.min(1.0, factor);
+        }
+
+        void fillCurrentTick(int originX, int originZ, float[][] factors) {
+            int total = 0;
+            for (int row = 0; row < SIZE; row++) {
+                for (float factor : factors[row]) if (!(factor <= 0.0f)) total++;
+                rowTotals[row] = total;
+            }
+            if (total < MIN_PARALLEL_SAMPLES) return;
+            int rows = 1;
+            while (rowTotals[rows - 1] < total / 2) rows++;
+            int split = rows;
+            // Each grid row maps to a distinct cache row, even across negative coordinates.
+            OceanSamplingWorker.runPair(() -> fillRows(originX, originZ, factors, 0, split),
+                    () -> fillRows(originX, originZ, factors, split, SIZE));
+            // A changed spectrum invalidates both halves before the renderer uses them.
+            prepare(tick);
+        }
+
+        private void fillRows(int originX, int originZ, float[][] factors, int start, int end) {
+            for (int row = start; row < end; row++) {
+                int x = originX + row;
+                for (int col = 0; col < SIZE; col++) {
+                    if (factors[row][col] <= 0.0f) continue;
+                    int z = originZ + col;
+                    int index = cacheIndex(x, z);
+                    samples[index] = sampleAmbientFoamSnapshot(x, z, tick, octaves, config, intensity, waterLevel, settings);
+                    positions[index] = cachePosition(x, z);
+                }
+            }
+        }
+
+        private static long cachePosition(int x, int z) {
+            return ((long) x << 32) | (z & 0xFFFFFFFFL);
+        }
+
+        private static int cacheIndex(int x, int z) {
+            return Math.floorMod(x, SIZE) * SIZE + Math.floorMod(z, SIZE);
         }
     }
 

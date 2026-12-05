@@ -166,6 +166,86 @@ public class GerstnerOceanTest {
     }
 
     @Test
+    void parallelFoamGridMatchesScalarSamplesAcrossTheSplit() {
+        FoamSettings previous = FoamSettings.get();
+        var cache = new GerstnerOcean.FoamGridSource();
+        int size = FoamField.GRID_SIZE;
+        float[][] factors = new float[size][size];
+        int originX = -81, originZ = -33;
+        long tick = 100;
+        try {
+            FoamSettings.set(FoamSettings.DEFAULT);
+            GerstnerOcean.setWeatherIntensity(1.85);
+            for (int row = 0; row < size; row++) {
+                for (int col = 0; col < size; col++) {
+                    factors[row][col] = (row + col) % 7 == 0 ? 0.0f : (row < 20 ? 0.45f : 1.0f);
+                }
+            }
+            assertTrue(cache.prepare(tick));
+            cache.fillCurrentTick(originX, originZ, factors);
+            assertFalse(cache.prepare(tick));
+
+            int crests = 0;
+            for (int row = 0; row < size; row++) {
+                for (int col = 0; col < size; col++) {
+                    int x = originX + row, z = originZ + col;
+                    float factor = factors[row][col];
+                    double scalar = GerstnerOcean.sampleFoamFactor(x, z, tick, factor);
+                    assertEquals(scalar, cache.sample(x, z, factor));
+                    if (scalar > 0.025) crests++;
+                }
+            }
+            assertTrue(crests > 0);
+
+            GerstnerOcean.setWeatherIntensity(0.0);
+            assertTrue(cache.prepare(tick));
+            cache.fillCurrentTick(originX + size, originZ, factors);
+            assertEquals(0.0, cache.sample(originX + size + 21, originZ + 15, 1.0f));
+        } finally {
+            FoamSettings.set(previous);
+            GerstnerOcean.resetToDefaultOctaves();
+        }
+    }
+
+    @Test
+    void nearMeshSpectrumMatchesScalarAndKeepsItsCapturedInputs() {
+        FoamSettings previous = FoamSettings.get();
+        var scalar = new GerstnerOcean.MeshSample();
+        var parallel = new GerstnerOcean.MeshSample();
+        double[] rest = new double[2];
+        try {
+            GerstnerOcean.setConfig(OceanConfig.DEFAULT.withWidthScale(1.8).withSharpnessScale(1.4).withSpeedScale(1.2));
+            GerstnerOcean.setWeatherIntensity(1.7);
+            GerstnerOcean.setSeaLevel(-12);
+            FoamSettings.set(FoamSettings.DEFAULT.with("strength", 1.4));
+            int octaves = GerstnerOcean.getActiveOctaveCount();
+            var spectrum = new GerstnerOcean.MeshSpectrum();
+            assertTrue(spectrum.isCurrent(octaves));
+            int crests = 0;
+            for (int x = -70; x <= 70; x += 2) {
+                for (int z = -51; z <= 51; z += 2) {
+                    GerstnerOcean.sampleNearMesh(x, z, 123.75, octaves, rest, scalar);
+                    spectrum.sample(x, z, 123.75, rest, parallel);
+                    assertEquals(scalar.height(), parallel.height());
+                    assertEquals(scalar.crestFoam(), parallel.crestFoam());
+                    if (scalar.crestFoam() > 0.0f) crests++;
+                }
+            }
+            assertTrue(crests > 0);
+
+            GerstnerOcean.resetToDefaultOctaves();
+            FoamSettings.set(FoamSettings.DEFAULT);
+            assertFalse(spectrum.isCurrent(octaves));
+            spectrum.sample(70, 51, 123.75, rest, parallel);
+            assertEquals(scalar.height(), parallel.height());
+            assertEquals(scalar.crestFoam(), parallel.crestFoam());
+        } finally {
+            FoamSettings.set(previous);
+            GerstnerOcean.resetToDefaultOctaves();
+        }
+    }
+
+    @Test
     @DisplayName("Wave height is bounded by the total sum of octave amplitudes")
     public void testWaveHeightBounds() {
         WaveOctave[] octaves = GerstnerOcean.getActiveOctaves();

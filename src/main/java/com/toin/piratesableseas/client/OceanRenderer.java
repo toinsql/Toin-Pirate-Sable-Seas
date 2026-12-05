@@ -12,6 +12,7 @@ import com.toin.piratesableseas.ocean.GerstnerOcean;
 import com.toin.piratesableseas.ocean.OceanConfig;
 import com.toin.piratesableseas.ocean.OceanEnvironment;
 import com.toin.piratesableseas.ocean.OceanFoamMath;
+import com.toin.piratesableseas.ocean.OceanSamplingWorker;
 import com.toin.piratesableseas.ocean.StormFoamMath;
 import com.toin.piratesableseas.ocean.ShoreFoamMath;
 import net.minecraft.client.Camera;
@@ -59,6 +60,7 @@ public class OceanRenderer {
     // Ring 0 (Near LOD): runtime-configurable radius up to 48m, step 1m -> max 97x97 vertices
     private static final int MAX_RADIUS_0 = 48;
     private static final int STEP_0 = 1;
+    private static final int MIN_PARALLEL_NEAR_SAMPLES = 512;
     private static final int TOTAL_VERT_0_MAX = (MAX_RADIUS_0 * 2 + 1) * (MAX_RADIUS_0 * 2 + 1); // (2*48+1)^2 = 9409
 
     // Ring 1 (Mid LOD): runtime-configurable radius up to 128m, step 4m -> max 64 steps, 65x65 vertices
@@ -170,6 +172,13 @@ public class OceanRenderer {
     private static ClientLevel shoreFoamLevel;
     private static final double[] restCoordinates = new double[2];
     private static final GerstnerOcean.MeshSample meshSample = new GerstnerOcean.MeshSample();
+    private static final double[] workerRest = new double[2];
+    private static final GerstnerOcean.MeshSample workerSample = new GerstnerOcean.MeshSample();
+    private static final float[] nearFactors = new float[TOTAL_VERT_0_MAX];
+    private static final float[] nearShore = new float[TOTAL_VERT_0_MAX];
+    private static final float[] nearHeight = new float[TOTAL_VERT_0_MAX];
+    private static final float[] nearCrest = new float[TOTAL_VERT_0_MAX];
+    private static final int[] nearRowTotals = new int[MAX_RADIUS_0 * 2 + 1];
     private static long lastGameTime = -1;
     private static float lastPartialTick = 0.0f;
     private static TextureAtlasSprite cachedWaterSprite = null;
@@ -189,6 +198,67 @@ public class OceanRenderer {
     private static float sampleMeshWaveFactor(ClientLevel level, int worldX, int worldZ) {
         float factor = FOAM_FIELD.getSampledWaveFactor(worldX, worldZ);
         return Float.isNaN(factor) ? OceanEnvironment.getWaveFactor(level, worldX, worldZ) : factor;
+    }
+
+    private static float nearShoreFoam(ClientLevel level, int x, int z, long tick, float partial, double phase,
+            double speed, double height) {
+        float value = CoastalWaveField.sampleLowShore(level, x, z, phase, coastalSample)
+                ? ShoreFoamMath.sample(x, z, coastalSample[10], coastalSample[11], coastalSample[12],
+                        coastalSample[5], coastalSample[6], tick + partial, speed, height)
+                : 0.0f;
+        return SHORE_FOAM_STABILIZER.sample(x, z, tick + (double) partial, value);
+    }
+
+    // Capture world-facing inputs on the render thread before visiting the pure spectrum in parallel.
+    private static int prepareNearSamples(ClientLevel level, int minX, int minZ, int count, int waterY,
+            long tick, float partial, double phase, double speed, double height) {
+        int needed = 0;
+        for (int row = 0; row < count; row++) {
+            int worldX = minX + row;
+            for (int col = 0; col < count; col++) {
+                int index = row * count + col;
+                int worldZ = minZ + col;
+                mutPos.set(worldX, waterY, worldZ);
+                boolean wet = hasSourceWaterColumn(level, mutPos);
+                isWaterCol0[index] = wet;
+                if (!wet) {
+                    SHORE_FOAM_STABILIZER.forget(worldX, worldZ);
+                    continue;
+                }
+                nearFactors[index] = sampleMeshWaveFactor(level, worldX, worldZ);
+                nearShore[index] = nearShoreFoam(level, worldX, worldZ, tick, partial, phase, speed, height);
+                if (!(Math.max(nearFactors[index], nearShore[index]) <= 0.0f)) needed++;
+            }
+            nearRowTotals[row] = needed;
+        }
+        return needed;
+    }
+
+    private static boolean computeNearSamples(int minX, int minZ, int count, int needed, int octaves, double time) {
+        if (needed < MIN_PARALLEL_NEAR_SAMPLES) return false;
+        var spectrum = new GerstnerOcean.MeshSpectrum();
+        if (!spectrum.isCurrent(octaves)) return false;
+        int rows = 1;
+        while (nearRowTotals[rows - 1] < needed / 2) rows++;
+        int split = rows;
+        OceanSamplingWorker.runPair(
+                () -> computeNearRows(minX, minZ, count, time, spectrum, 0, split, restCoordinates, meshSample),
+                () -> computeNearRows(minX, minZ, count, time, spectrum, split, count, workerRest, workerSample));
+        return spectrum.isCurrent(octaves);
+    }
+
+    private static void computeNearRows(int minX, int minZ, int count, double time, GerstnerOcean.MeshSpectrum spectrum,
+            int first, int end, double[] rest, GerstnerOcean.MeshSample output) {
+        for (int i = first; i < end; i++) {
+            int x = minX + i;
+            for (int j = 0; j < count; j++) {
+                int index = i * count + j;
+                if (!isWaterCol0[index] || Math.max(nearFactors[index], nearShore[index]) <= 0.0f) continue;
+                spectrum.sample(x, minZ + j, time, rest, output);
+                nearHeight[index] = output.height();
+                nearCrest[index] = output.crestFoam();
+            }
+        }
     }
 
     private static int sampleWaterLight(ClientLevel level, double wx, double wz, float surfaceY, int seaLevel) {
@@ -742,6 +812,13 @@ public class OceanRenderer {
 
         double blendWidth0 = Math.min(16.0, Math.max(4.0, (radius0 / 8) * 4.0));
         double blendStart0 = radius0 - blendWidth0;
+        boolean prepareNear = count0 * count0 >= MIN_PARALLEL_NEAR_SAMPLES;
+        boolean sampledNear = false;
+        if (prepareNear) {
+            int needed = prepareNearSamples(level, minX0, minZ0, count0, (int) (seaLevel - 1),
+                    gameTime, partialTick, coastalTick, cfg.speedScale(), heightMultiplier);
+            sampledNear = computeNearSamples(minX0, minZ0, count0, needed, totalOctaves, timeSec);
+        }
 
         for (int i = 0; i <= steps0; i++) {
             double wx = minX0 + i * STEP_0;
@@ -750,7 +827,7 @@ public class OceanRenderer {
                 double wz = minZ0 + j * STEP_0;
 
                 mutPos.set(wx, (int) (seaLevel - 1), wz);
-                boolean water = hasSourceWaterColumn(level, mutPos);
+                boolean water = prepareNear ? isWaterCol0[idx] : hasSourceWaterColumn(level, mutPos);
                 isWaterCol0[idx] = water;
 
                 int vColor = sampleWaterColor((float) wx, (float) wz);
@@ -759,7 +836,7 @@ public class OceanRenderer {
                 float vb = (vColor & 0xFF) / 255.0f;
 
                 if (!water) {
-                    SHORE_FOAM_STABILIZER.forget((int) wx, (int) wz);
+                    if (!prepareNear) SHORE_FOAM_STABILIZER.forget((int) wx, (int) wz);
                     vertY0[idx] = (float) baseWaterLevel;
                     foamVal0[idx] = 0.0f;
                     stormFoam0[idx] = 0.0f;
@@ -776,12 +853,9 @@ public class OceanRenderer {
                 whitecapVal0[idx] = whitecapsConsumer == null ? 0.0f : sampleWhitecap(level, mutPos, (float) timeSec,
                         whitecapsDensity, whitecapsQuantity, whitecapsConcentration, whitecapsSeparation);
 
-                float factor = sampleMeshWaveFactor(level, (int) wx, (int) wz);
-                float shoreFoam = CoastalWaveField.sampleLowShore(level, wx, wz, coastalTick, coastalSample)
-                        ? ShoreFoamMath.sample(wx, wz, coastalSample[10], coastalSample[11], coastalSample[12],
-                                coastalSample[5], coastalSample[6], gameTime + partialTick, cfg.speedScale(), heightMultiplier)
-                        : 0.0f;
-                shoreFoam = SHORE_FOAM_STABILIZER.sample((int) wx, (int) wz, gameTime + (double) partialTick, shoreFoam);
+                float factor = prepareNear ? nearFactors[idx] : sampleMeshWaveFactor(level, (int) wx, (int) wz);
+                float shoreFoam = prepareNear ? nearShore[idx] : nearShoreFoam(level, (int) wx, (int) wz, gameTime,
+                        partialTick, coastalTick, cfg.speedScale(), heightMultiplier);
                 factorVal0[idx] = Math.max(factor, shoreFoam);
 
                 if (factorVal0[idx] <= 0.0f) {
@@ -796,10 +870,10 @@ public class OceanRenderer {
                     continue;
                 }
 
-                GerstnerOcean.sampleNearMesh(wx, wz, timeSec, totalOctaves, restCoordinates, meshSample);
+                if (!sampledNear) GerstnerOcean.sampleNearMesh(wx, wz, timeSec, totalOctaves, restCoordinates, meshSample);
                 float fieldFoam0 = FOAM_FIELD.getFoam(wx, wz);
-                foamVal0[idx] = Math.max(Math.max(meshSample.crestFoam(), fieldFoam0) * factor, shoreFoam);
-                float fineY = GerstnerOcean.toVisualSurfaceHeight(meshSample.height(), factor) + 0.015f;
+                foamVal0[idx] = Math.max(Math.max(sampledNear ? nearCrest[idx] : meshSample.crestFoam(), fieldFoam0) * factor, shoreFoam);
+                float fineY = GerstnerOcean.toVisualSurfaceHeight(sampledNear ? nearHeight[idx] : meshSample.height(), factor) + 0.015f;
 
                 // Morph Ring 0 vertices in border/transition zone directly to connect to Ring 1 faces
                 if (r2 > radius0) {
