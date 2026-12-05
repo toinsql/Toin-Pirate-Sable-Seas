@@ -591,3 +591,65 @@ Para repetir, execute na raiz do projeto com um nome novo. Acrescente `-Baseline
 & 'F:/SableSeas-OPT2-c0521d8/_qa/biome-refresh/run.ps1' -Run repetir-cor-enseada -Scene coast -Mode sodium -TimingOnly
 & 'F:/SableSeas-OPT2-c0521d8/_qa/stats.ps1' repetir-cor-enseada
 ```
+
+## Simulação de esteiras fora do interior seco — 04/12/2026
+
+A geração de esteiras do casco no Wakes 1.4.1 inicializa quatro grades de 18 × 18 por nó na resolução `SIXTEEN`. A auditoria anterior mostrou que 51.368 de 72.904 nós acabavam descartados em pontos secos. Na variante, a consulta ocorria antes de criar essas grades. O nó seco mantinha sua posição no conjunto temporário da fábrica e usava uma única simulação compartilhada que ignorava a inicialização dos pixels. O envio ao simulador pulava esses nós. O contexto valia apenas durante a chamada da fábrica que recebia os rastros do casco.
+
+Na cópia de auditoria, a fábrica rodou também pelo caminho original a cada 20 chamadas. Em 206 lotes comparou a ordem, as posições, a altura, o nível de propagação e a decisão de descarte dos 7.279 nós. Os 2.143 nós úmidos tiveram as mesmas grades e intensidades iniciais. Os 5.136 secos usaram o marcador e o teste terminou com zero diferenças. As chamadas de referência fora do contexto criaram as simulações completas. [Auditoria](F:/SableSeas-OPT2-c0521d8/_qa/wakes-dry/audit-counts.txt)
+
+O teste de cadência usou `d70df9b` como base, com preset HIGH, 854 × 480, oito chunks de renderização e simulação, 35 s de aquecimento e 35 s de medição. Os pares usaram a mesma cópia inicial de cada mundo, configurações, mods e ZIP de SDV. A câmera ficou parada. Na segunda comparação com SDV, a ordem foi invertida e a variante rodou antes da base. As seis capturas concluíram a amostra e salvaram as dimensões. [Hashes e janelas de 5 s](F:/SableSeas-OPT2-c0521d8/_qa/wakes-dry/pair-inputs-and-gates.txt)
+
+| Captura | Quadros | FPS médios | Quadro mediana / p95 / p99 (ms) | Ticks | Tick mediana / p95 / p99 (ms) |
+| --- | ---: | ---: | --- | ---: | --- |
+| `wakes-base-coast` | 2.765 | 79,00 | 11,06 / 18,20 / 19,73 | 700 | 9,39 / 11,98 / 14,72 |
+| `wakes-new-coast` | 2.825 | 80,71 | 10,75 / 18,02 / 20,20 | 700 | 9,27 / 12,44 / 16,04 |
+| `wakes-base-flood` | 1.104 | 31,54 | 32,89 / 43,14 / 55,36 | 700 | 20,54 / 26,76 / 30,76 |
+| `wakes-new-flood` | 1.168 | 33,37 | 32,98 / 37,19 / 44,51 | 700 | 19,03 / 22,60 / 29,43 |
+| `wakes-repeat-base-flood` | 1.157 | 33,06 | 33,39 / 37,92 / 43,97 | 700 | 19,16 / 22,97 / 26,14 |
+| `wakes-repeat-new-flood` | 1.097 | 31,34 | 34,58 / 39,77 / 46,54 | 700 | 19,52 / 24,25 / 28,82 |
+
+A variante foi retirada. Com SDV, a primeira comparação reduziu o p95 em 5,95 ms e manteve aproximadamente 44% dos quadros acima de 33,33 ms. Na repetição, o p95 subiu 1,85 ms e a parcela acima do orçamento aumentou de 50,9% para 63,0%. A auditoria confirmou a redução das alocações da fábrica para os nós secos. A cadência na enseada e nos dois pares com SDV ficou acima dos limites de 16,67 e 33,33 ms em todas as janelas de 5 s. Passaram a compilação Java 21, 424 testes JUnit e as verificações `sdvMarineCheck`, `vanillaMarineFogCheck` e `shipWindowCheck` da variante. Os prints registram a água e o casco com fases de onda distintas. [JUnit](F:/SableSeas-OPT2-c0521d8/_qa/wakes-dry/junit-report/index.html) · [Gráficos](F:/SableSeas-OPT2-c0521d8/_qa/wakes-dry/graphics.log) · [Enseada](F:/SableSeas-OPT2-c0521d8/prints/enseada-sem-shaders-verificacao-esteiras.png) · [Casco com SDV](F:/SableSeas-OPT2-c0521d8/prints/casco-alagado-sdv-esteiras-secas.png)
+
+O ensaio isolado que alterna as referências das três grades do Wakes comparou 16.000 passos por resolução, incluindo bordas e vizinhos. Teve paridade nos buffers. O tempo mediano por passo variou de 298,9 para 307,7 ns a 8 pixels, de 851,3 para 827,2 ns a 16 e de 2.916,6 para 2.741,1 ns a 32. O ganho de 2,8% na resolução do cenário com SDV ficou restrito ao ensaio isolado. O protótipo não foi aplicado ao mod. [Ensaio das grades](F:/SableSeas-OPT2-c0521d8/_qa/wakes-dry/wake-ring-bench.txt)
+
+Na raiz do projeto, o primeiro comando reproduz a base com SDV e o segundo usa a cópia da variante no F. Troque o nome a cada execução e recalcule as métricas com o terceiro comando. As cópias, os prints e os relatórios são gravados no F.
+
+```powershell
+& 'F:/SableSeas-OPT2-c0521d8/_qa/wakes-dry/run.ps1' -Run repetir-esteiras-base -Scene ship-flood -Mode sdv -TimingOnly -Baseline
+& 'F:/SableSeas-OPT2-c0521d8/_qa/wakes-dry/run.ps1' -Run repetir-esteiras-variante -Scene ship-flood -Mode sdv -TimingOnly -CandidateSnapshot
+& 'F:/SableSeas-OPT2-c0521d8/_qa/stats.ps1' repetir-esteiras-variante
+```
+
+## Consultas de fluido abaixo da altura mínima — 04/12/2026
+
+A sonda na enseada encontrou 2.183.557 consultas que calculavam a superfície completa. Em 949.967 delas, o bloco estava abaixo da altura de repouso convertida para `float`, e a consulta completa devolveu a mesma resposta de submersão em todos os casos. A sonda incluiu o aquecimento e a janela de amostragem. [Contadores](F:/SableSeas-OPT2-c0521d8/_qa/wakes-dry/fluid-audit-counts.txt)
+
+A transformação visual soma uma elevação não negativa à altura de repouso para o espectro ambiente finito. O protótipo no F usou essa propriedade depois de confirmar a coluna ondulada e a presença de água na altura do mar. Na comparação inicial com Sodium e sem shader pack, o p95 passou de 18,96 para 18,15 ms, o p99 de 21,17 para 19,87 ms e a média de 77,66 para 78,49 FPS. A base mediu 2.718 quadros e o protótipo, 2.747. O p95 do tick do servidor integrado subiu de 11,56 para 12,55 ms. [Base](F:/SableSeas-OPT2-c0521d8/fluid-base-coast/frames.csv) · [Protótipo](F:/SableSeas-OPT2-c0521d8/fluid-new-coast/frames.csv)
+
+A segunda versão limitou a saída rápida a espectros gerados com coeficientes finitos e amplitudes representáveis, nível do mar dentro da faixa inteira e intensidade climática até 2. Os demais casos usaram a consulta completa. Os dois testes de regressão exercitaram a comparação após o arredondamento, mar abaixo de zero, tempestade e retorno ao caminho completo para espectros mais extremos ou personalizados. Passaram a compilação Java 21, os 426 testes e as três verificações gráficas. A primeira captura desta versão encerrou durante o aquecimento por falta de memória em uma alocação nativa do Sodium. [JUnit](F:/SableSeas-OPT2-c0521d8/_qa/wakes-dry/fluid-final-junit-report/index.html) · [Relatório da interrupção](F:/SableSeas-OPT2-c0521d8/fluid-final-coast/crash-reports/crash-2026-12-04_16.56.11-client.txt)
+
+O par completo no casco alagado com SDV confirmou 86 células e 43,0 blocos³ antes da amostragem em ambas as cópias. A média passou de 31,91 para 33,20 FPS. O p95 passou de 39,75 para 39,81 ms e o p99 de 46,14 para 47,43 ms. O p95 do tick integrado passou de 25,02 para 25,51 ms. A parcela de quadros acima de 33,33 ms caiu de 539/1.117 (48,3%) para 416/1.162 (35,8%). A comparação usou 3.072 MiB de heap máximo nos dois lados. Uma segunda captura da enseada com outro Minecraft ativo foi descartada da comparação. A base seguinte encerrou ao reservar memória nativa para Metaspace. [Casco com SDV](F:/SableSeas-OPT2-c0521d8/prints/casco-alagado-sdv-consulta-de-fluido.png) · [Falha da base da enseada](F:/SableSeas-OPT2-c0521d8/fluid-guard-base-coast-quiet/hs_err_pid20920.log)
+
+Na repetição da enseada, os dois lados usaram 2.560 MiB de heap máximo, com o mesmo preset HIGH, 854 × 480, oito chunks de renderização e simulação e 35 s de amostragem. A base produziu 2.975 quadros a 85,00 FPS médios e a variante, 2.842 a 81,20 FPS. O p95 e o p99 passaram de 17,47/19,18 para 18,09/22,29 ms. O p95 dos ticks passou de 11,73 para 12,69 ms. A parcela acima de 16,67 ms passou de 390/2.975 (13,1%) para 411/2.842 (14,5%). Os hashes dos mundos iniciais, das opções, das configurações, dos mods e do ZIP de SDV coincidiram em cada par. A variante da consulta foi retirada. [Dados e hashes](F:/SableSeas-OPT2-c0521d8/_qa/wakes-dry/fluid-pair-inputs-and-gates.txt) · [Print da variante sem pack](F:/SableSeas-OPT2-c0521d8/prints/enseada-sem-shaders-consulta-de-fluido.png)
+
+Para repetir o par sem shaders, use a raiz do projeto e altere os nomes das capturas. O script também aceita `-Scene ship-flood -Mode sdv -HeapMiB 3072` nos dois lados para reproduzir o par do casco.
+
+```powershell
+& 'F:/SableSeas-OPT2-c0521d8/_qa/wakes-dry/run.ps1' -Run fluid-guard-minha-base -Scene coast -Mode sodium -HeapMiB 2560 -TimingOnly -Baseline
+& 'F:/SableSeas-OPT2-c0521d8/_qa/wakes-dry/run.ps1' -Run fluid-guard-minha-variante -Scene coast -Mode sodium -HeapMiB 2560 -TimingOnly -GuardedFluidSnapshot
+& 'F:/SableSeas-OPT2-c0521d8/_qa/stats.ps1' fluid-guard-minha-base
+& 'F:/SableSeas-OPT2-c0521d8/_qa/stats.ps1' fluid-guard-minha-variante
+```
+
+## Iluminação de vértices secos da malha — 04/12/2026
+
+No perfil histórico da enseada, `sampleWaterLight` apareceu em 290 das 2.441 amostras da passagem do oceano. A variante no F adiou luz, alpha e cor dos vértices secos que nenhuma face de água ou emenda de LOD lê. Um teste isolado enumerou as faces e emendas com 2.492.796 decisões, das quais 1.452.417 permitiram pular a leitura. A implementação e a enumeração coincidiram em todos os casos. [Perfil histórico](F:/SableSeas-OPT2-c0521d8/_qa/wakes-dry/historical-ocean-stacks.txt) · [Teste isolado](F:/SableSeas-OPT2-c0521d8/_qa/wakes-dry/dry-quad-parity.txt)
+
+A versão experimental completou a captura e o salvamento na enseada. Em 2.762 quadros, obteve 78,91 FPS médios e p95/p99 de 19,19/23,27 ms. A referência anterior com os mesmos hashes e 3.072 MiB máximos teve 77,66 FPS médios e p95/p99 de 18,96/21,17 ms. A base contemporânea foi interrompida na alocação de memória nativa. A variante da malha fica no F para reprodução. [Captura da variante](F:/SableSeas-OPT2-c0521d8/prints/enseada-teste-iluminacao-da-malha.png) · [Hashes e janelas](F:/SableSeas-OPT2-c0521d8/_qa/wakes-dry/fluid-pair-inputs-and-gates.txt)
+
+## Base mantida após os três ensaios — 04/12/2026
+
+O código mantido é o de `d70df9b`. Na enseada sem shaders, a última base mediu 85,00 FPS médios e quadro p95 de 17,47 ms, ante o limite de 16,67 ms. No casco alagado com SDV, mediu 31,91 FPS médios e p95 de 39,75 ms, ante o limite de 33,33 ms. As duas capturas concluíram a amostra e salvaram a cópia. As metas sustentadas e as cenas em movimento seguem em aberto. [Enseada sem shaders](F:/SableSeas-OPT2-c0521d8/prints/enseada-sem-shaders-base-validada.png) · [Casco com SDV](F:/SableSeas-OPT2-c0521d8/prints/casco-alagado-sdv-base-validada.png)
+
+Na verificação final, passaram a compilação em Java 21, 424 testes JUnit em 75 suítes e as três verificações `sdvMarineCheck`, `vanillaMarineFogCheck` e `shipWindowCheck`. [JUnit](F:/SableSeas-OPT2-c0521d8/_qa/wakes-dry/retained-junit-report/index.html) · [Verificações gráficas](F:/SableSeas-OPT2-c0521d8/_qa/wakes-dry/retained-graphics.log)
