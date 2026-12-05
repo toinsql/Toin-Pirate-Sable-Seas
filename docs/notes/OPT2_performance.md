@@ -722,3 +722,52 @@ $qa = 'F:/SableSeas-OPT2-c0521d8/_qa/frame-phases'
 & "$qa/run.ps1" -Run repetir-espuma-variante-flood -Scene ship-flood -Mode sdv -HeapMiB 2560 -TimingOnly -FoamSnapshot
 & "$qa/production-gates.ps1" -Run repetir-espuma-base-flood,repetir-espuma-variante-flood | Format-List
 ```
+
+## Atribuição do tick do cliente e acesso ao terreno — 05/12/2026
+
+Dois perfis JFR do casco alagado com SDV usaram a base mantida, a mesma cópia inicial de 86 células com 43,0 blocos³ e os parâmetros de captura da seção anterior. O primeiro agrupou as pilhas pela presença de `Minecraft.tick`. O segundo sincronizou os eventos JFR com os intervalos medidos de cada tick e quadro. Nas 2.282 amostras Java da thread de renderização do segundo perfil, 2.266 concordaram entre os critérios de pilha e de horário. Esse perfil registrou 704 ticks do cliente e 632 quadros. [Pilhas do primeiro perfil](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/tick-jfr-flood.txt) · [Pilhas alinhadas com os quadros](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/clock-jfr-flood.txt) · [Print do perfil](F:/SableSeas-OPT2-c0521d8/prints/casco-alagado-sdv-perfil-do-tick.png)
+
+As rotinas `WakeSimulation.advance` e `solve` foram o topo de 110 das 540 amostras durante o tick do primeiro perfil e de 108 das 555 no segundo. Nos quadros dos 5% mais lentos do segundo perfil, elas foram o topo de 13 das 23 amostras durante o tick. Fora do tick, `OceanRenderer.onRenderLevelStage` apareceu em 1.234 das 1.727 pilhas na thread de renderização. `RenderedOceanSurface.rawHeightAt` e `PalettedContainer.get` foram o topo de 110 e 89 amostras. As gravações com JFR tiveram p95 de 151,21 e 135,30 ms, acima da faixa recente das capturas simples de 38,09–41,60 ms. Os dados do JFR servem para localizar as rotinas mais frequentes nas pilhas.
+
+O ensaio isolado de esteiras comparou três mudanças nos acessos às grades de simulação. Os resultados coincidiram após 16.000 atualizações de nós por variante e resolução, incluindo bordas e vizinhos. A 32 pixels, a mediana foi de 3.389,6 ns na base, 3.368,2 ns ao reusar linhas na passagem de avanço, 4.129,0 ns com cópias de intervalo e 3.365,4 ns ao reusar linhas no cálculo da onda. A 8 e 16 pixels, as medianas das variantes subiram. O ensaio ficou arquivado no F. [Comparação das grades](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/wake-rows-bench.txt)
+
+A rodada também comparou duas hipóteses em jogo. A malha reaproveitou a consulta do chunk enquanto percorria vértices vizinhos. Cada vértice leu o estado do fluido da sua própria coluna, inclusive em terreno seco, água sob cascos e fronteiras de chunks. No SDV, o JFR atribuiu 102,0 MB de peso amostrado a alocações cujo primeiro método do Sable Seas é `IrisCompat.beginWaterBlock` durante a janela. A segunda hipótese usou uma chamada com argumentos primitivos para a mesma marcação de água. [Estimativas de alocação do JFR](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/clock-jfr-allocations.txt)
+
+O ensaio isolado da marcação do Iris conferiu um total acumulado de argumentos em 2.400.000 pares de chamadas por versão. Nas rodadas medidas, o caminho reflexivo alocou 80 bytes por par e a chamada tipada registrou zero. Os tempos variaram de 27,3 a 42,0 ns com reflexão e de 7,4 a 9,7 ns com a chamada tipada. O ensaio isolou o despacho e usou um receptor de teste. [Comparação do despacho](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/iris-dispatch-benchmark.txt)
+
+### Reuso do chunk na amostragem da malha
+
+As quatro capturas sem JFR usaram o preset HIGH, 854 × 480, oito chunks de renderização e simulação, 2.560 MiB de heap máximo e 35 s de aquecimento mais 35 s de amostragem. Os pares conferiram os hashes do mundo inicial, das configurações, dos mods e do shader pack. O monitor não observou outro Minecraft. A atividade de outros aplicativos variou entre as cenas e dentro delas. A captura inicial do casco teve uma leitura pontual da atividade da máquina. O monitor contínuo iniciou antes das três capturas restantes. [Verificação dos pares](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/water-columns-capture-checks.txt) · [Carga durante a janela](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/water-columns-host-load.txt)
+
+| Cena e versão | Quadros | FPS médios | Mediana / p95 / p99 de quadro (ms) | Quadros acima do orçamento | p95 do tick (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Enseada sem shaders, base | 2.191 | 62,60 | 14,06 / 23,26 / 29,07 | 760 | 16,82 |
+| Enseada sem shaders, variante | 2.241 | 64,03 | 13,32 / 25,13 / 33,46 | 807 | 18,08 |
+| Casco com SDV, base | 951 | 27,17 | 36,79 / 54,13 / 63,03 | 689 | 33,58 |
+| Casco com SDV, variante | 1.030 | 29,43 | 36,10 / 42,60 / 49,74 | 699 | 26,74 |
+
+A variante compilou em Java 21 e passou 425 testes, incluindo a regressão de leitura de fluido por coluna e de travessia de chunks, e as três verificações gráficas. No casco com SDV, a redução no p95 dos quadros coincidiu com a redução no p95 dos ticks do servidor integrado. Na enseada, a média subiu e o p95 e o p99 pioraram. As duas cenas continuaram acima de 16,67 e 33,33 ms no p95. [Medições por janela](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/water-columns-capture-stats.txt) · [JUnit](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/water-columns-junit/index.html) · [Testes gráficos](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/water-columns-graphics.log) · [Enseada](F:/SableSeas-OPT2-c0521d8/prints/enseada-sem-shaders-chunks-da-malha.png) · [Casco](F:/SableSeas-OPT2-c0521d8/prints/casco-alagado-sdv-chunks-da-malha.png)
+
+Na auditoria em jogo, as decisões de água e de terreno seco coincidiram em 136.044 colunas. A variante pediu 28.152 consultas de chunk, redução de 79,3%. Nos blocos alternados de 5 s dentro de cada cliente, o p95 de quadro subiu de 51,63 para 53,21 ms com SDV e de 21,32 para 21,69 ms na enseada. O p99 também subiu nos dois cenários. O p95 da amostragem da malha passou de 11,26 para 11,47 ms no casco e de 8,16 para 8,26 ms na enseada. Cada bloco excluiu os primeiros 700 ms e os 50 ms finais. A variante saiu da branch após esse resultado. [Teste alternado](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/columns-crossover-report.txt) · [Auditoria no casco](F:/SableSeas-OPT2-c0521d8/phase-columns-crossover-flood/gradle.log) · [Auditoria na enseada](F:/SableSeas-OPT2-c0521d8/phase-columns-crossover-coast/gradle.log) · [Patch](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/water-columns.patch)
+
+### Marcação da água no Iris
+
+Os dois clientes com Iris e SDV ativos entregaram os mesmos seis argumentos à interface de marcação de bloco do Iris, incluindo coordenadas fora da faixa de cache de inteiros da JVM. Ambos chamaram o fim da marcação exatamente uma vez após o início. As duas capturas salvaram o mundo e conferiram os hashes de insumos. Na base houve 787 quadros a 22,49 FPS médios e p95/p99 de 55,88/68,09 ms. Na variante houve 699 quadros a 19,97 FPS e p95/p99 de 79,88/93,03 ms. O p95 do tick integrado variou de 34,94 para 47,98 ms. Na variante, as janelas de 5 s registraram p95 entre 47,50 e 93,03 ms. A variação do servidor e da atividade da máquina dificulta atribuir essa diferença ao despacho do Iris. [Medições](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/iris-handle-capture-stats.txt) · [Carga da máquina](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/iris-handle-host-load.txt) · [Print da base](F:/SableSeas-OPT2-c0521d8/prints/casco-alagado-sdv-marcacao-iris-referencia.png) · [Print da variante](F:/SableSeas-OPT2-c0521d8/prints/casco-alagado-sdv-marcacao-iris.png)
+
+O teste alternado de 65 s teve 1.642 quadros e 1.299 ticks do servidor integrado. As estatísticas abaixo incluem os quadros entre 700 ms e 4.950 ms de cada bloco de 5 s. O contador da JVM registrou a alocação da thread de renderização entre quadros. No grupo reflexivo, foram 756 quadros, p95/p99 de 51,25/59,46 ms e alocação média de 4.314,66 KiB/quadro. No grupo de argumentos primitivos, foram 641 quadros, p95/p99 de 53,44/62,20 ms e alocação média de 4.113,38 KiB/quadro, redução de 4,7%. O grupo com alocação menor teve p95 e p99 mais altos. A variante do Iris ficou arquivada no F. [Dados por bloco](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/iris-crossover-report.csv) · [Hashes e salvamento](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/iris-crossover-capture-checks.txt) · [Print do teste alternado](F:/SableSeas-OPT2-c0521d8/prints/casco-alagado-sdv-iris-alternado.png) · [Código da variante](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/iris-handle-snapshot/src/main/java/com/toin/piratesableseas/client/IrisCompat.java)
+
+As três hipóteses desta rodada ficaram no F. Com o código mantido, a enseada registrou 62,60 FPS médios e p95 de 23,26 ms na captura simples. O casco com SDV registrou de 22,49 a 27,17 FPS médios e p95 de 54,13 a 55,88 ms nas duas referências simples. As capturas anteriores do mesmo código foram mais rápidas, e a atividade da máquina variou durante a rodada. As metas de 16,67 e 33,33 ms em p95 e a validação prolongada em movimento permanecem abertas.
+
+Na revisão final, a versão mantida compilou em Java 21 e passou nos 424 testes de 75 suítes e nas três verificações `sdvMarineCheck`, `vanillaMarineFogCheck` e `shipWindowCheck`. [JUnit final](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/tick-final-junit/index.html) · [Verificações gráficas finais](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/tick-final-graphics.log)
+
+### Reprodução dos testes alternados
+
+Execute os pares de comandos no PowerShell 7 a partir da raiz do projeto. Escolha um nome de captura inédito e repita o mesmo nome no relatório. Cada script copia o cenário e grava o print, os CSVs e os logs no F.
+
+```powershell
+$qa = 'F:/SableSeas-OPT2-c0521d8/_qa/frame-phases'
+& "$qa/run.ps1" -Run repetir-colunas-coast -Scene coast -Mode sodium -TimingOnly -ColumnsCrossover -FlipCrossover
+& "$qa/compare-columns.ps1" repetir-colunas-coast
+& "$qa/run.ps1" -Run repetir-iris-flood -Scene ship-flood -Mode sdv -TimingOnly -IrisCrossover
+& "$qa/compare-iris.ps1" repetir-iris-flood
+```
