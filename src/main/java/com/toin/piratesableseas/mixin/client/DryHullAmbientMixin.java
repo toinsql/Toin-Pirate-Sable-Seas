@@ -1,6 +1,9 @@
 package com.toin.piratesableseas.mixin.client;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.toin.piratesableseas.client.IrisCompat;
 import com.toin.piratesableseas.hull.HullInteriorQuery;
+import java.util.function.Predicate;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
@@ -12,9 +15,11 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import org.spongepowered.asm.mixin.Mixin;
@@ -26,6 +31,36 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ClientLevel.class)
 public abstract class DryHullAmbientMixin {
+    @Unique private static final Predicate<Holder<Biome>> SABLESEAS$HAS_AMBIENCE =
+            biome -> biome.value().getAmbientParticle().isPresent();
+
+    @Unique private boolean sableseas$useAmbientPalette;
+
+    @Inject(method = "animateTick", at = @At("HEAD"))
+    private void sableseas$selectAmbientPalette(int x, int y, int z, CallbackInfo ci) {
+        ClientLevel level = (ClientLevel) (Object) this;
+        sableseas$useAmbientPalette = !IrisCompat.isShaderPackActive(level.getGameTime());
+    }
+
+    @ModifyExpressionValue(method = "doAnimateTick", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/level/block/state/BlockState;isCollisionShapeFullBlock(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)Z"))
+    private boolean sableseas$skipEmptyBiomeAmbience(boolean full, int centerX, int centerY, int centerZ,
+            int range, RandomSource random, Block marker, BlockPos.MutableBlockPos pos) {
+        if (full || !sableseas$useAmbientPalette) return full;
+
+        ClientLevel level = (ClientLevel) (Object) this;
+        int x = pos.getX() - 2, y = pos.getY() - 2, z = pos.getZ() - 2;
+        // All eight possible biome quart cells must be in the same section.
+        if ((x & 15) >= 12 || (y & 15) >= 12 || (z & 15) >= 12
+                || level.isOutsideBuildHeight(y) || level.isOutsideBuildHeight(y + 4)) return false;
+
+        var chunk = level.getChunk(x >> 4, z >> 4, ChunkStatus.BIOMES, false);
+        if (chunk == null || chunk.getSection(level.getSectionIndex(y)).getBiomes()
+                .maybeHas(SABLESEAS$HAS_AMBIENCE)) return false;
+
+        return true;
+    }
+
     @Redirect(method = "doAnimateTick", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/level/block/Block;animateTick(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/util/RandomSource;)V"))
     private void sableseas$filterWaterBlockEffects(Block block, BlockState state,

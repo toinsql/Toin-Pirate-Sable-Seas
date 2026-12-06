@@ -53,6 +53,33 @@ public class OceanFoamMathTest {
     }
 
     @Test
+    @DisplayName("Shared whitecap cells match the original sampler after changes in time, coverage and settings")
+    void sharedWhitecapCellsMatchOriginal() {
+        var cells = new OceanFoamMath.WhitecapCells();
+        int[][] centers = {{-32, 25}, {29_999_000, -29_998_900}, {-32, 25}};
+        float[] times = {0.75f, -4.5f, 2.375f};
+        float density = 1.25f, quantity = 3.0f, concentration = 0.1f;
+        for (int frame = 0; frame < centers.length; frame++) {
+            int centerX = centers[frame][0], centerZ = centers[frame][1];
+            float time = times[frame];
+            float separation = frame == 1 ? 1.4f : 0.9f;
+            assertTrue(cells.prepare(centerX, centerZ, 24, time, density, quantity, concentration, separation));
+            boolean foundWhitecap = false;
+            // Sample beyond the prepared area as well, where the original sampler is used.
+            for (int x = centerX - 40; x <= centerX + 40; x++) {
+                for (int z = centerZ - 40; z <= centerZ + 40; z++) {
+                    float original = OceanFoamMath.sampleAmbientWhitecap(x, z, time, density, quantity, concentration, separation);
+                    float actual = cells.sample(x, z, time, density, quantity, concentration, separation);
+                    assertEquals(Float.floatToIntBits(original), Float.floatToIntBits(actual));
+                    foundWhitecap |= original > 0.0f;
+                }
+            }
+            assertTrue(foundWhitecap, "Each frame should include a visible whitecap");
+        }
+        assertFalse(cells.prepare(0, 0, Integer.MAX_VALUE, 0.0f, density, quantity, concentration, 1.0f));
+    }
+
+    @Test
     @DisplayName("Wave & wind independence: verify whitecaps are independent of windSpeed and waveFactor")
     public void testWaveAndWindIndependence() {
         double[] coordinates = {-50.0, 0.0, 15.3, 100.0};

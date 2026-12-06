@@ -165,6 +165,8 @@ public class OceanRenderer {
     private static final BlockPos.MutableBlockPos mutPos = new BlockPos.MutableBlockPos();
     private static final FoamField FOAM_FIELD = new FoamField();
     private static final float[] colorBuffer = new float[4];
+    private static final OceanFoamMath.WhitecapCells WHITECAP_CELLS = new OceanFoamMath.WhitecapCells();
+    private static boolean reuseWhitecapCells;
     private static final double[] coastalSample = new double[CoastalWaveMath.SAMPLE_SIZE];
     private static final ShoreFoamStabilizer SHORE_FOAM_STABILIZER = new ShoreFoamStabilizer();
     private static final ShoreFoamStabilizer MID_SHORE_FOAM_STABILIZER = new ShoreFoamStabilizer();
@@ -190,8 +192,9 @@ public class OceanRenderer {
      */
     private static float sampleWhitecap(ClientLevel level, BlockPos pos, float time, float density,
             float quantity, float concentration, float separation) {
-        float intensity = OceanFoamMath.sampleAmbientWhitecap(pos.getX(), pos.getZ(), time, density,
-                quantity, concentration, separation);
+        float intensity = reuseWhitecapCells
+                ? WHITECAP_CELLS.sample(pos.getX(), pos.getZ(), time, density, quantity, concentration, separation)
+                : OceanFoamMath.sampleAmbientWhitecap(pos.getX(), pos.getZ(), time, density, quantity, concentration, separation);
         return intensity != 0.0f && OceanEnvironment.isStrictOceanBiome(level, pos) ? intensity : 0.0f;
     }
 
@@ -492,6 +495,9 @@ public class OceanRenderer {
             if (whitecapsConsumer != null) whitecapsConsumer = SHADER_WHITECAPS.bind(whitecapsConsumer, settings,
                     timeSec, cfg.windDirX(), cfg.windDirZ(), cfg.windSpeed(), WHITECAPS_UV_SCALE, camY, seaLevel);
         }
+        reuseWhitecapCells = !shaderPack && whitecapsConsumer != null
+                && WHITECAP_CELLS.prepare(snapX, snapZ, colorRadius, (float) timeSec, whitecapsDensity,
+                        whitecapsQuantity, whitecapsConcentration, whitecapsSeparation);
         int foamDist = SableSeasConfig.Resolved.foamDistance();
         double foamFadeStart = foamDist * 0.75;
 
