@@ -961,7 +961,7 @@ A referência usou as fontes de produção de `5faa199`. A variante combinou a p
 
 O monitor não encontrou outro cliente de Minecraft durante as amostras. A carga de fundo variou entre execuções. Na enseada, o tempo de CPU estimado de OpenNOW foi de 48,2 s na referência e 5,3 s com a variante. No casco, o tempo estimado de ChatGPT foi de 1,3 s na referência e 14,9 s com a variante. A diferença de p95 de quadro mistura o efeito do código e a variação entre execuções. A produção usa as duas otimizações somente sem pack. [Carga por execução](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/clean-coast-production-host.txt) · [Outros clientes](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/clean-coast-production-overlap.csv) · [Enseada de referência](F:/SableSeas-OPT2-c0521d8/prints/enseada-paleta-whitecaps-referencia.png) · [Enseada com a variante](F:/SableSeas-OPT2-c0521d8/prints/enseada-paleta-whitecaps-dois-minutos.png) · [Casco de referência](F:/SableSeas-OPT2-c0521d8/prints/casco-sdv-paleta-whitecaps-referencia.png) · [Casco com a variante](F:/SableSeas-OPT2-c0521d8/prints/casco-sdv-paleta-whitecaps.png)
 
-### Verificações da produção e reprodução
+### Verificações da produção
 
 A compilação Java 21, os 427 testes em 75 suítes e as verificações `sdvMarineCheck`, `vanillaMarineFogCheck` e `shipWindowCheck` passaram. O teste novo confere o resultado `float` bit a bit depois de trocar o tempo, a cobertura e a separação das células. Ele usa coordenadas negativas, amostras próximas ao limite do mundo e pontos fora da área preparada que acionam o cálculo original. [Compilação](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/whitecap-production-compile.log) · [JUnit](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/whitecap-production-junit/index.html) · [Verificações gráficas](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/whitecap-production-graphics.log) · [Patch testado](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/whitecap-production.patch)
 
@@ -973,6 +973,14 @@ A enseada sem Sodium nem Iris completou a captura de 65 s e 14 inversões. Foram
 
 A segunda referência da enseada usou uma cópia das fontes de `5faa199` no F, sem trocar a branch. O mundo inicial, as configurações e os mods conferiram os 14 hashes da versão integrada. Em 120 s, registrou 10.290 quadros e 85,75 FPS médios, com p95 de 17,83 ms, p99 de 21,48 ms e 5 de 24 janelas dentro do orçamento. Em relação a essa referência, a versão integrada reduziu o p95 em 1,10 ms e o p99 em 1,91 ms. Spotify e Vivaldi tiveram carga semelhante nas duas amostras. A carga dos demais processos variou. O monitor não encontrou outro Minecraft na janela. [Referência repetida](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/whitecap-sea-reference-frame-times.csv) · [Carga da referência](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/whitecap-cove-ref-host.txt) · [Print](F:/SableSeas-OPT2-c0521d8/prints/enseada-referencia-repetida-dois-minutos.png)
 
+### Mar aberto sem casco no enquadramento
+
+O roteiro buscou o bioma `deep_ocean` em uma cópia do mundo do casco e iniciou a câmera em `(-559.5, 70.0, -1770.5)`, com tempo limpo e escala de onda de 5×. O preset Alto, 854×480, oito chunks, heap de 2.560 MiB e 35 s de aquecimento foram mantidos. Com SDV, a rota de 120 s completou 25 inversões e 7.395 quadros a 61,62 FPS médios. A mediana foi de 15,27 ms, o p95 de 22,35 ms e o p99 de 26,33 ms. As 24 janelas de 5 s ficaram dentro do orçamento de 33,33 ms. Dezesseis quadros individuais ficaram acima dele. O p95 do tick integrado foi de 8,89 ms. A cópia salvou e o monitor não encontrou outro Minecraft na janela de medição. [CSV](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/whitecap-sea-reference-frame-times.csv) · [Log SDV](F:/SableSeas-OPT2-c0521d8/phase-whitecap-open-sea-sdv/gradle.log) · [Print](F:/SableSeas-OPT2-c0521d8/prints/mar-aberto-sdv-producao-dois-minutos.png)
+
+Com Sodium sem pack, a mesma rota completou 25 inversões e 9.711 quadros a 80,92 FPS médios. A mediana foi de 11,29 ms, o p95 de 18,83 ms e o p99 de 22,93 ms. Seis das 24 janelas ficaram dentro do orçamento de 16,67 ms. O p95 do tick integrado foi de 8,92 ms. A configuração de Iris foi a única diferença nos hashes dos insumos. As duas cenas salvaram e o monitor não encontrou outro Minecraft. O Vivaldi acumulou 41,4 s estimados de CPU na amostra com SDV e 157,7 s na amostra sem pack. A carga de fundo impede atribuir a diferença entre as amostras apenas ao pack. A compilação Java 21 após as capturas passou e excluiu a classe de medição da saída de produção. [Log sem pack](F:/SableSeas-OPT2-c0521d8/phase-whitecap-open-sea-sodium/gradle.log) · [Print](F:/SableSeas-OPT2-c0521d8/prints/mar-aberto-sodium-producao-dois-minutos.png) · [Carga do computador](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/whitecap-sea-host.txt) · [Hashes](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/whitecap-sea-input-hashes.csv) · [Compilação final](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/whitecap-open-ocean-root-compile.log)
+
+### Repetir as medições
+
 Para repetir, abra o PowerShell 7 na raiz do repositório. Execute as capturas em sequência e use um nome novo em cada medição. O script preserva o mundo original e grava as cópias, os CSVs, os logs e `sample-end.png` no F. Compare o p95 da captura completa e a proporção de janelas de 5 s que ficam dentro do orçamento.
 
 ```powershell
@@ -981,3 +989,5 @@ $qa = 'F:/SableSeas-OPT2-c0521d8/_qa/frame-phases'
 & "$qa/run.ps1" -Run phase-repeticao-casco-flood -Scene ship-flood -Mode sdv -Production -Motion -TimingOnly -SampleSeconds 120
 & "$qa/production-gates.ps1" -Run 'phase-repeticao-enseada-coast','phase-repeticao-casco-flood' -Seconds 120
 ```
+
+Para o mar aberto, use `-Scene sea`, o modo `sodium` ou `sdv` e um nome de execução novo. Use `-TargetFps 60` ou `-TargetFps 30` no relatório para escolher o orçamento correspondente.
