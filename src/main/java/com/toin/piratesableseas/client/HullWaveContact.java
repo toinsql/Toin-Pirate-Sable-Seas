@@ -7,7 +7,9 @@ import com.toin.piratesableseas.hull.HullCrestMask.Rim;
 import com.toin.piratesableseas.flood.WaveImpactMath;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
 import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.Collections;
@@ -25,7 +27,15 @@ final class HullWaveContact {
     private static final int MAX_MOTION_SAMPLE_TICKS = 12;
     private static final double LEVEL_CONTACT_UP = Math.cos(Math.toRadians(5));
     private static final double TILTED_CONTACT_UP = Math.cos(Math.toRadians(15));
-    private final Long2LongOpenHashMap samples = new Long2LongOpenHashMap();
+    private static final int TILE_BITS = 4;
+    private static final int TILE_SIZE = 1 << TILE_BITS;
+    private static final int TILE_MASK = TILE_SIZE - 1;
+    private static final int MAX_TILES = 512;
+    private static final long EMPTY_SAMPLE = packSample(Float.POSITIVE_INFINITY, 0.0f);
+    private final Long2LongOpenHashMap overflowSamples = new Long2LongOpenHashMap();
+    private final Long2ObjectOpenHashMap<long[]> tiles = new Long2ObjectOpenHashMap<>();
+    private final long[][] tilePool = new long[MAX_TILES][];
+    private int tileCount;
     private final LongOpenHashSet chunks = new LongOpenHashSet();
     private final LongOpenHashSet blocks = new LongOpenHashSet();
     private final double[] a = new double[3], b = new double[3], c = new double[3];
@@ -35,7 +45,7 @@ final class HullWaveContact {
     private ClientLevel lastLevel;
 
     HullWaveContact() {
-        samples.defaultReturnValue(packSample(Float.POSITIVE_INFINITY, 0.0f));
+        overflowSamples.defaultReturnValue(EMPTY_SAMPLE);
     }
 
     record Contact(double leftHead, double centerHead, double rightHead, double speed) {
@@ -49,7 +59,11 @@ final class HullWaveContact {
     }
 
     void clear() {
-        samples.clear();
+        overflowSamples.clear();
+        if (tileCount != 0) {
+            tiles.clear();
+            tileCount = 0;
+        }
         chunks.clear();
         blocks.clear();
         contacts.clear();
@@ -186,7 +200,11 @@ final class HullWaveContact {
         double nx = uy * vz - vy * uz, nz = ux * vy - vx * uy;
         double normalY = det / Math.sqrt(det * det + nx * nx + nz * nz);
         double lowered = inset / Math.max(0.25, normalY);
-        for (int x = Math.max(minX, ocean.minX * STEPS); x <= maxX; x++)
+        for (int x = Math.max(minX, ocean.minX * STEPS); x <= maxX; x++) {
+            long tilePrefix = key(x >> TILE_BITS, 0);
+            int tileRow = (x & TILE_MASK) << TILE_BITS;
+            long activeTileKey = Long.MIN_VALUE;
+            long[] tile = null;
             for (int z = Math.max(minZ, ocean.minZ * STEPS); z <= maxZ; z++) {
             double wx = x / (double) STEPS, wz = z / (double) STEPS;
             double dx = wx - origin[0], dz = wz - origin[2];
@@ -195,8 +213,13 @@ final class HullWaveContact {
             double ds = s - supportX, dt = t - supportZ;
             float distance = contactDistance(ds * ux + dt * vx, ds * uz + dt * vz);
             if (distance >= reach) continue;
-            long key = key(x, z);
-            long previous = samples.get(key);
+                long tileKey = tilePrefix | ((z >> TILE_BITS) & 0xffffffffL);
+                if (tileKey != activeTileKey) {
+                    tile = tiles.get(tileKey);
+                    activeTileKey = tileKey;
+                }
+                int tileIndex = tileRow | (z & TILE_MASK);
+                long previous = tile != null ? tile[tileIndex] ^ EMPTY_SAMPLE : overflowSample(x, z);
             float previousDistance = Float.intBitsToFloat((int) (previous >>> 32));
             if (distance > previousDistance) continue;
             // Outside the actual block use its edge height. Extending the tilted
@@ -222,7 +245,11 @@ final class HullWaveContact {
             // through that wall. On a shared edge keep the higher contact.
             float previousDelta = offset(previous);
             if (distance == previousDistance && delta <= previousDelta) continue;
-            samples.put(key, packSample(distance, delta == 0.0f ? 0.0f : delta));
+                long packed = packSample(distance, delta == 0.0f ? 0.0f : delta);
+                if (tile == null && tileCount < MAX_TILES) tile = newTile(activeTileKey);
+                // Encode the empty sample as zero so a reused tile can be cleared in bulk.
+                if (tile != null) tile[tileIndex] = packed ^ EMPTY_SAMPLE;
+                else overflowSamples.put(key(x, z), packed);
             if (delta == 0 || previousDelta != 0) continue;
             // A sample on a cell boundary belongs to both cells. This forces
             // matching vertices on the adjoining tessellated edges.
@@ -231,6 +258,7 @@ final class HullWaveContact {
                     blocks.add(key(bx, bz));
                     chunks.add(key(bx >> 4, bz >> 4));
                 }
+        }
         }
     }
 
@@ -259,9 +287,28 @@ final class HullWaveContact {
         if (!affects((int) Math.floor(x), (int) Math.floor(z), 1)) return 0;
         double gx = x * STEPS, gz = z * STEPS;
         int i = (int) Math.floor(gx), j = (int) Math.floor(gz);
-        return HullSurfaceMask.interpolate(offset(samples.get(key(i, j))), offset(samples.get(key(i, j + 1))),
-                offset(samples.get(key(i + 1, j + 1))), offset(samples.get(key(i + 1, j))),
+        return HullSurfaceMask.interpolate(offset(sample(i, j)), offset(sample(i, j + 1)),
+                offset(sample(i + 1, j + 1)), offset(sample(i + 1, j)),
                 (float) (gx - i), (float) (gz - j));
+    }
+
+    private long sample(int x, int z) {
+        long[] tile = tiles.get(key(x >> TILE_BITS, z >> TILE_BITS));
+        int index = ((x & TILE_MASK) << TILE_BITS) | (z & TILE_MASK);
+        return tile != null ? tile[index] ^ EMPTY_SAMPLE : overflowSample(x, z);
+    }
+
+    private long overflowSample(int x, int z) {
+        return tileCount == MAX_TILES ? overflowSamples.get(key(x, z)) : EMPTY_SAMPLE;
+    }
+
+    private long[] newTile(long key) {
+        int index = tileCount++;
+        long[] tile = tilePool[index];
+        if (tile == null) tilePool[index] = tile = new long[TILE_SIZE * TILE_SIZE];
+        else Arrays.fill(tile, 0L);
+        tiles.put(key, tile);
+        return tile;
     }
 
     private static long packSample(float distance, float offset) {

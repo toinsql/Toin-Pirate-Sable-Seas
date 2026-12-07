@@ -132,6 +132,28 @@ class HullViewMaskTest {
         }
     }
 
+    @Test void contactTilesInterpolateAcrossBoundariesAndClearOverflow() {
+        var ocean = new RenderedOceanSurface();
+        var wet = new boolean[]{true, true, true, true};
+        var heights = new float[]{8, 8, 8, 8};
+        ocean.set(2, heights, wet, -64, -64, 128, 1, 2);
+
+        // A 128-block square fills more than the 512 reusable contact tiles.
+        ocean.contact.stamp(ocean, new double[]{-64, 3, -64}, new double[]{64, 3, -64},
+                new double[]{-64, 3, 64}, 0.2, 1);
+        assertEquals(2.8, ocean.heightAt(-0.125, -4.125), 1e-6);
+        assertEquals(2.8, ocean.heightAt(63.875, 63.875), 1e-6);
+        assertEquals(8.0, ocean.rawHeightAt(63.875, 63.875));
+
+        ocean.clear();
+        ocean.set(2, heights, wet, -64, -64, 128, 1, 2);
+        ocean.contact.stamp(ocean, new double[]{0, 5, 0}, new double[]{2, 5, 0},
+                new double[]{0, 5, 2}, 0.2, 1);
+        assertEquals(4.8, ocean.heightAt(1, 1), 1e-6);
+        assertEquals(8.0, ocean.heightAt(-0.125, -4.125));
+        assertEquals(8.0, ocean.heightAt(63.875, 63.875));
+    }
+
     @Test void aSubmergedLedgeCannotExcavateTheSeaBesideAnExposedWall() {
         var ocean = new RenderedOceanSurface();
         var wet = new boolean[]{true, true, true, true};
