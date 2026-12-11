@@ -1058,3 +1058,55 @@ A variante sem alternância ou temporizadores internos rodou antes da referênci
 A variante reduziu o p95 em 5,77 ms nesse par. A referência teve mais atividade de Edge e Telegram. A variante teve mais atividade de Spotify e ChatGPT, além de atividade de `tar`. O p95 do servidor integrado também variou, de 30,93 ms na referência para 28,64 ms com a variante. A diferença do quadro inteiro inclui essa variação de carga. A rotina manteve o ganho local nas duas ordens alternadas e o código da captura contínua entrou em produção. A meta de 33,33 ms no casco continua aberta. [Tempos e janelas](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/clean-contact-tiles-frame-times.csv) · [Quadros com e sem tick](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/clean-contact-tiles-frame-tick-split.csv) · [Carga de fundo](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/clean-contact-tiles-host.txt) · [Print da referência](F:/SableSeas-OPT2-c0521d8/prints/casco-sdv-contato-referencia-dois-minutos.png) · [Print com os blocos de contato](F:/SableSeas-OPT2-c0521d8/prints/casco-sdv-contato-em-blocos-dois-minutos.png)
 
 O arquivo de produção integrado conferiu o SHA-256 da versão usada na captura contínua. Passaram a compilação em Java 21, os 428 testes em 75 suítes e `sdvMarineCheck`, `vanillaMarineFogCheck` e `shipWindowCheck`. O novo teste verifica interpolação em coordenadas negativas entre blocos de amostras, leitura além das 512 unidades reservadas e limpeza da grade e do mapa de excedentes. [Compilação](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/contact-tiles-final-compile.log) · [JUnit](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/contact-tiles-final-junit/index.html) · [Verificações gráficas](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/contact-tiles-final-graphics.log)
+
+## Repetições após os blocos de contato — 08/12/2026
+
+Para manter os arquivos no F:, a compactação transparente do NTFS liberou 45,2 MiB na cópia piloto, que conservou os 349 hashes. O lote compactou outras 41 cópias de teste e liberou cerca de 1,71 GiB, sem divergências nos 82 arquivos amostrados. As capturas novas partiram das cópias de referência sem compactação. [Verificação do piloto](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/opt2-save-compression-pilot.csv) · [Registro do lote](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/opt2-save-compression-batch.csv)
+
+As novas referências rodaram `c1e5d71` por 120 s após 35 s de aquecimento, com preset Alto, framebuffer 854×480, distância de oito chunks e heap de 2.304 MiB. As duas rotas completaram 25 inversões e salvaram. A enseada com Sodium sem pack mediu 86,81 FPS médios e p95/p99 de 21,65/27,84 ms. As primeiras nove janelas ficaram acima de 16,67 ms e as últimas 15 ficaram dentro desse orçamento. Nos primeiros 45 s, os processos Java consumiram em média 4,37 núcleos e o ChatGPT 0,67. Nos 75 s seguintes, as estimativas foram 2,10 e 0,24. A medição global inclui os dois períodos. [Tempos de quadro](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/after-tiles-dec08-frame-times.csv) · [Carga por período](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/after-tiles-coast-host-split.csv) · [Print](F:/SableSeas-OPT2-c0521d8/prints/enseada-pos-contato-dez08.png)
+
+O casco com SDV mediu 34,97 FPS médios e p95/p99 de 42,90/50,92 ms. Quatro das 24 janelas ficaram dentro de 33,33 ms. O p95 integrado foi de 29,17 ms. Em 4.196 quadros, apenas 12 dos quadros sem tick de cliente excederam 33,33 ms. Os tempos medidos exigiriam uma redução uniforme de 9,94 ms nos quadros com tick para alcançar o p95 global, mantendo os outros quadros como estavam. [Tempos de quadro](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/after-tiles-dec08-frame-times.csv) · [Cálculo sobre os ticks](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/after-tiles-dec08-flood-tick-budget.txt) · [Print](F:/SableSeas-OPT2-c0521d8/prints/casco-sdv-pos-contato-dez08.png)
+
+O perfil separado de 90 s no casco com SDV registrou 1.806 ticks de cliente e 1.984 amostras do servidor integrado. A rotina costeira estava em 420 dessas pilhas, das quais 145 passavam pela construção de campos e 101 pela busca de dependências da preparação inicial. Em 82, o topo era a busca no mapa de terreno em `State.flags` durante a construção. No cliente, o cálculo das esteiras de Wakes respondeu por 244 topos em `WakeSimulation.advance` e `solve`. Das 1.491 pilhas amostradas durante ticks de cliente, 141 passavam por `SableClientWakeHelper.tickClientSubLevel`. [JFR](F:/SableSeas-OPT2-c0521d8/phase-after-tiles-profile-flood/live.jfr) · [Pilhas](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/after-tiles-profile-paths.txt) · [Print](F:/SableSeas-OPT2-c0521d8/prints/casco-sdv-perfil-pos-contato-dez08.png)
+
+### Três variantes alternadas de costa e esteiras
+
+Cada captura de 65 s alternou referência e variante a cada 5 s, completou 14 inversões e salvou sua própria cópia. As quatro capturas do casco usaram SDV e registraram o cenário inicial com 43,0 blocos³ em 86 células. Os p95 abaixo comparam trechos da mesma execução após excluir amostras próximas às trocas.
+
+| Variante | Cena | P95 da rotina, referência → variante (ms) | P95 de quadro, referência → variante (ms) |
+| --- | --- | ---: | ---: |
+| Janela de terreno por construção do campo | Casco com SDV | 1,035 → 0,985 | 32,45 → 34,29 |
+| Janela de terreno por construção do campo | Enseada sem shaders, ordem invertida | 1,437 → 1,207 | 15,40 → 16,84 |
+| Limite conservador de altura para esteiras | Casco com SDV | 2,015 → 1,847 | 38,24 → 38,33 |
+| Limite conservador de altura para esteiras | Casco com SDV, ordem invertida | 1,612 → 1,468 | 33,11 → 34,66 |
+| Reúso de chunks presentes na preparação inicial | Casco com SDV | 0,240 → 0,260 | 32,03 → 31,54 |
+| Reúso de chunks presentes na preparação inicial | Enseada sem shaders, ordem invertida | 0,202 → 0,223 | 14,52 → 15,88 |
+
+A janela de 9 × 9 chunks conferiu 20.854.720 leituras contra o mapa durante o aquecimento, sem consultas fora da janela. O limite das esteiras conferiu 68.539 exclusões contra a altura original. O reúso na preparação revalidou 178.549 acertos durante o aquecimento e repetiu a consulta de prontidão antes de construir o campo. Os ganhos em trechos específicos não se repetiram no quadro completo. As variantes ficaram arquivadas no F. [Tempos da janela de terreno](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/coastal-window-crossover-results.csv) · [Tempos dos limites de esteira](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/wake-surface-bounds-crossover-results.csv) · [Tempos da preparação costeira](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/coastal-loaded-chunks-crossover-results.csv) · [Prints](F:/SableSeas-OPT2-c0521d8/prints)
+
+## Repetições contínuas — 11/12/2026
+
+As novas capturas usaram o código de `c1e5d71`, com 35 s de aquecimento, 120 s de amostra, preset Alto, framebuffer 854×480 e oito chunks. A ordem foi enseada, casco, casco e enseada. A conferência usa os hashes gravados antes de abrir o mundo, incluindo o `level.dat` copiado, as opções, as configurações e os mods. A posição da câmera seguiu a rota lateral automática em modo espectador. [Entradas](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec11-stock-inputs.csv) · [Tempos de quadro](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec11-stock-frame-times.csv) · [Carga de fundo](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec11-stock-host.txt)
+
+| Cena | Quadros | FPS médios | Quadro p95 / p99 (ms) | Janelas de 5 s no orçamento | Print |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Enseada sem shaders, 1 | 11.682 | 97,35 | 16,43 / 18,53 | 16/24 | [Enseada 1](F:/SableSeas-OPT2-c0521d8/prints/enseada-dez11-1.png) |
+| Casco com SDV, 1 | 4.562 | 38,02 | 34,79 / 42,19 | 11/24 | [Casco 1](F:/SableSeas-OPT2-c0521d8/prints/casco-sdv-dez11-1.png) |
+| Casco com SDV, 2 | 4.678 | 38,98 | 32,63 / 39,39 | 16/24 | [Casco 2](F:/SableSeas-OPT2-c0521d8/prints/casco-sdv-dez11-2.png) |
+| Enseada sem shaders, 2 | 12.213 | 101,78 | 15,56 / 17,09 | 22/24 | [Enseada 2](F:/SableSeas-OPT2-c0521d8/prints/enseada-dez11-2.png) |
+
+As quatro capturas completaram 25 inversões e salvaram. As duas da enseada cumpriram o p95 global de 16,67 ms, e a segunda do casco cumpriu o p95 global de 33,33 ms. Todas tiveram janelas acima do respectivo limite. Um tick de cliente ocorreu em 616 dos 635 quadros acima de 16,67 ms na enseada e em 509 dos 517 acima de 33,33 ms no casco. Na melhor amostra de cada cena, as janelas mais lentas tiveram p95 de 16,77 ms e 36,89 ms, respectivamente. Os perfis e as janelas apontam o tick de cliente para a próxima investigação. Condução do casco, âncoras, esteiras densas e a matriz multiplayer continuam pendentes. [Quadros com e sem tick](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec11-stock-tick-split.csv) · [Janelas com relógio da captura](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec11-stock-exact-windows.csv)
+
+A verificação final em Java 21 confirmou `compileJava`, os 428 testes de 75 suítes sem falhas ou ignorados e `sdvMarineCheck`, `vanillaMarineFogCheck` e `shipWindowCheck`. A saída de produção foi conferida para garantir que as classes de captura ficassem restritas ao ambiente de teste. [Compilação](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec11-final-compile.log) · [JUnit](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec11-final-junit/index.html) · [Verificações gráficas](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec11-final-graphics.log)
+
+### Repetir a captura contínua
+
+Execute a partir do checkout do mod. O lançador copia o cenário congelado para o F e grava o print, o mundo e as séries no diretório da captura. Rode uma cena de cada vez e leia o p95 global e as 24 janelas de 5 s.
+
+```powershell
+$qa = 'F:/SableSeas-OPT2-c0521d8/_qa/frame-phases'
+$date = Get-Date -Format yyyyMMdd-HHmmss
+& "$qa/run.ps1" -Run "phase-$date-coast" -Scene coast -Mode sodium -Production -Motion -TimingOnly -SampleSeconds 120 -HeapMiB 2304 -GradleHeapMiB 1600
+& "$qa/run.ps1" -Run "phase-$date-flood" -Scene ship-flood -Mode sdv -Production -Motion -TimingOnly -SampleSeconds 120 -HeapMiB 2304 -GradleHeapMiB 1600
+& "$qa/production-gates.ps1" -Run "phase-$date-coast","phase-$date-flood" -Seconds 120
+```
