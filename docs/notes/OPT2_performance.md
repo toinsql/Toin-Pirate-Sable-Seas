@@ -1126,6 +1126,52 @@ O perfil separado de 90 s do casco sem shaders registrou 3.986 quadros. Entre as
 
 A rodada terminou com a compilação Java 21, 428 testes de 75 suítes e três verificações gráficas aprovados na versão de produção. As 11 capturas PNG foram conferidas em 854×480. [Compilação](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec11-probes-final-compile.log) · [JUnit](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec11-probes-final-junit/index.html) · [Verificações gráficas](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec11-probes-final-graphics.log)
 
+### Renderização do oceano no casco alagado
+
+As comparações partiram de `a89e580` com preset Alto, 854×480, distâncias de oito chunks e heap de 2.304 MiB. O ensaio de 120 s usa seis percursos completos de ida e volta por modo, com blocos de quatro em ordem equilibrada. A análise retira 120 ms das bordas de cada percurso. Os mundos partem do casco com 43,0 blocos³ em 86 células. As seis capturas completaram 25 inversões e salvaram com os mesmos hashes de entradas que as referências de cada modo. [Hashes, auditorias e prints](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec11-ocean-inputs.csv) · [Perfil por linha de origem](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec11-flood-no-shaders-source-lines.txt)
+
+O atalho de recorte deixou passar diretamente as faces fora da zona horizontal de todos os cascos e da grade de contato. A mesma verificação horizontal se aplica à água e às camadas elevadas de espuma. No aquecimento, 588.630 faces sem shaders e 414.199 com SDV foram conferidas com a máscara original. Sem shaders, o p95 da passagem do oceano caiu de 12,34 para 12,07 ms, e o p95 de quadro passou de 25,93 para 26,11 ms. Com SDV, os respectivos p95 passaram de 13,52 para 13,96 ms e de 36,72 para 37,40 ms. O protótipo ficou no F. [Resultados por percurso](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/ocean-mask-full-route-results.csv) · [Print sem shaders](F:/SableSeas-OPT2-c0521d8/prints/casco-sem-shaders-mascara-horizontal-dez11.png) · [Print com SDV](F:/SableSeas-OPT2-c0521d8/prints/casco-sdv-mascara-horizontal-dez11.png)
+
+O protótipo do contato reaproveitou a altura incidente quando apoios do casco alcançavam a mesma amostra de um quarto de bloco durante a preparação do quadro. As distâncias e deslocamentos de cada apoio continuaram a ser calculados. A auditoria conferiu 1.967.367 reúsos sem shaders e 1.605.713 com SDV bit a bit. O p95 da preparação foi de 1,054 para 0,929 ms sem shaders e de 1,011 para 0,938 ms com SDV. O p95/p99 de quadro mudou de 27,16/33,72 para 26,96/34,93 ms, e de 33,13/37,81 para 32,82/38,71 ms, respectivamente. [Resultados por percurso](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/contact-height-full-route-results.csv) · [Print sem shaders](F:/SableSeas-OPT2-c0521d8/prints/casco-sem-shaders-reuso-altura-dez11.png) · [Print com SDV](F:/SableSeas-OPT2-c0521d8/prints/casco-sdv-reuso-altura-dez11.png)
+
+O ensaio das transições de LOD omitiu a interpolação na malha mais grossa para os vértices fora da zona de mistura. A auditoria conferiu 466.187 alturas bit a bit. Sem shaders, o p95 da passagem do oceano passou de 12,55 para 12,59 ms, e o do quadro, de 26,12 para 26,38 ms. Com SDV, os respectivos p95 passaram de 12,56 para 12,48 ms e de 33,35 para 33,03 ms. O protótipo ficou no F. [Resultados por percurso](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/lod-transition-full-route-results.csv) · [Print sem shaders](F:/SableSeas-OPT2-c0521d8/prints/casco-sem-shaders-transicao-lod-dez11.png) · [Print com SDV](F:/SableSeas-OPT2-c0521d8/prints/casco-sdv-transicao-lod-dez11.png)
+
+No primeiro par contínuo de reúso da altura incidente com SDV, a variante rodou antes da referência. O p95/p99 de quadro foi de 32,63/37,44 ms com a variante e 34,95/44,70 ms na referência. A variante cumpriu 16 de 24 janelas de 5 s, e a referência cumpriu 19. Ambas completaram os 120 s e salvaram. Os hashes de mundo, opções, configurações, mods e pack coincidiram. [Capturas contínuas](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec11-contact-clean-performance.csv) · [Hashes](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec11-contact-clean-inputs.csv) · [Print da variante](F:/SableSeas-OPT2-c0521d8/prints/casco-sdv-altura-apoios-continuo-dez11.png) · [Print da referência](F:/SableSeas-OPT2-c0521d8/prints/casco-sdv-altura-apoios-referencia-dez11.png)
+
+### Repetição contínua do reúso de altura — 12/12/2026
+
+O par com SDV rodou na ordem inversa em 12/12. O par sem shaders usou o mesmo casco e a mesma rota. As quatro capturas de 120 s conferiram as entradas dentro de cada modo, completaram 25 inversões e salvaram.
+
+| Cena | Versão | FPS médios | Quadro p95 / p99 (ms) | Janelas de 5 s no orçamento |
+| --- | --- | ---: | ---: | ---: |
+| Casco com SDV | Referência | 34,58 | 37,71 / 44,23 | 0/24 |
+| Casco com SDV | Reúso da altura | 32,83 | 38,75 / 46,05 | 0/24 |
+| Casco sem shaders | Referência | 43,51 | 31,07 / 36,60 | 0/24 |
+| Casco sem shaders | Reúso da altura | 42,27 | 33,76 / 40,49 | 0/24 |
+
+O ganho de quadro da primeira captura contínua de SDV não se repetiu. O servidor integrado também variou, com p95 de 25,11 ms na referência sem shaders e 29,22 ms na variante. O monitor registrou carga de fundo diferente entre as capturas, incluindo Discord, Explorer e OpenNOW. A variante ficou no F. [Quadros e janelas](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec12-clean-contact-height-performance.csv) · [Hashes](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec12-clean-contact-height-inputs.csv) · [Carga de fundo](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec12-clean-contact-height-host.txt) · [Print sem shaders](F:/SableSeas-OPT2-c0521d8/prints/casco-sem-shaders-altura-apoios-variante-12dez.png) · [Print com SDV](F:/SableSeas-OPT2-c0521d8/prints/casco-sdv-altura-apoios-variante-12dez.png)
+
+### Geometria recortada do oceano — 12/12/2026
+
+O protótipo das subcélulas calculou uma vez cada altura compartilhada pela água e pela espuma dentro da mesma face subdividida. A auditoria conferiu 531.309 alturas bit a bit. No casco sem shaders, o p95 da passagem do oceano passou de 13,90 para 13,87 ms, e o p95 de quadro de 30,43 para 30,26 ms. Com SDV, as mesmas métricas passaram de 14,22 para 14,80 ms e de 39,22 para 39,48 ms. Os quadros sem tick de cliente passaram de 21,90 para 22,21 ms de p95 sem shaders, e de 26,79 para 26,99 ms com SDV. A variante ficou no F. [Resultados por percurso](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/contact-cell-height-full-route-results.csv) · [Print sem shaders](F:/SableSeas-OPT2-c0521d8/prints/casco-sem-shaders-altura-subcelulas-12dez.png) · [Print com SDV](F:/SableSeas-OPT2-c0521d8/prints/casco-sdv-altura-subcelulas-12dez.png)
+
+O índice do recorte agrupa caixas consecutivas da lista original. Uma face pode pular um grupo quando a caixa que contém o grupo inteiro fica fora dos seus limites em coordenadas do casco. A visita às caixas restantes conserva a ordem de corte. O cenário chegou a 55 caixas por casco durante a auditoria. Foram conferidos 259.949 descartes de grupo sem shaders e 133.752 com SDV. O teste isolado comparou 8.000 saídas de polígonos e coordenadas UV, incluindo coordenadas próximas ao limite do mundo, e conferiu outros 39.986 descartes. [Paridade isolada](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec12-clip-index-parity.log)
+
+Nos percursos alternados, o p95 da passagem do oceano passou de 14,40 para 14,08 ms sem shaders e de 15,21 para 14,53 ms com SDV. O p95/p99 de quadro passou de 31,50/37,90 para 30,51/36,17 ms e de 41,84/59,35 para 39,43/47,37 ms, respectivamente. Nos quadros sem tick de cliente, o p95 passou de 22,10 para 21,57 ms sem shaders e de 29,63 para 29,43 ms com SDV. [Resultados por percurso](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/clip-box-index-full-route-results.csv) · [Print sem shaders](F:/SableSeas-OPT2-c0521d8/prints/casco-sem-shaders-indice-caixas-12dez.png) · [Print com SDV](F:/SableSeas-OPT2-c0521d8/prints/casco-sdv-indice-caixas-12dez.png)
+
+O par contínuo de cada modo usou 35 s de aquecimento e 120 s de captura. A variante compilou sem auditoria de polígonos e sem alternância durante a medição. As quatro capturas completaram 25 inversões e salvaram. Os hashes do mundo inicial, das opções, das configurações, dos mods e do pack coincidiram dentro de cada modo.
+
+| Casco alagado | Versão | Quadros | FPS médios | Mediana / p95 / p99 de quadro (ms) | Janelas de 5 s no orçamento | Pior p95 de janela (ms) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Sem shaders | Referência | 5.340 | 44,50 | 20,44 / 29,84 / 35,49 | 0/24 | 33,30 |
+| Sem shaders | Índice | 5.353 | 44,61 | 20,57 / 29,52 / 36,05 | 0/24 | 32,53 |
+| Com SDV | Referência | 3.811 | 31,76 | 32,69 / 40,96 / 48,00 | 0/24 | 45,52 |
+| Com SDV | Índice | 3.858 | 32,15 | 33,03 / 41,01 / 48,09 | 0/24 | 45,80 |
+
+Nos quadros sem tick de cliente, o p95 mudou de 21,83 para 21,93 ms sem shaders e de 30,13 para 28,01 ms com SDV. O p95 de tick do servidor integrado mudou de 25,37 para 24,88 ms e de 28,18 para 26,75 ms, respectivamente. O monitor registrou OpenNOW, Discord e ChatGPT usando CPU nas quatro capturas. O custo local do recorte caiu nos percursos alternados, mas o índice não sustentou o ganho no p95 e p99 do quadro completo nas duas modalidades. O protótipo ficou arquivado no F. Os limites de 16,67 e 33,33 ms continuam abertos para o casco alagado. [Quadros e ticks](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec12-clean-clip-index-performance.csv) · [Janelas pelo relógio da captura](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec12-clean-clip-index-exact-windows.csv) · [Quadros com e sem tick](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec12-clean-clip-index-tick-split.csv) · [Hashes](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec12-clean-clip-index-inputs.csv) · [Carga de fundo](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec12-clean-clip-index-host.txt)
+
+No código de produção, o Java 21 compilou, os 428 testes de 75 suítes passaram sem falhas, erros ou testes ignorados e `sdvMarineCheck`, `vanillaMarineFogCheck` e `shipWindowCheck` passaram. Foram conferidos 12 PNGs de 854×480 do dia 12. Builds, registros, mundos de teste e capturas estão no F. [Compilação](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec12-render-final-compile.log) · [JUnit](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec12-render-final-junit/index.html) · [Verificações gráficas](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec12-render-final-graphics.log) · [Índice dos prints](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec12-screenshots.csv) · [Sem shaders, referência](F:/SableSeas-OPT2-c0521d8/prints/casco-sem-shaders-indice-continuo-referencia-12dez.png) · [Sem shaders, índice](F:/SableSeas-OPT2-c0521d8/prints/casco-sem-shaders-indice-continuo-variante-12dez.png) · [SDV, referência](F:/SableSeas-OPT2-c0521d8/prints/casco-sdv-indice-continuo-referencia-12dez.png) · [SDV, índice](F:/SableSeas-OPT2-c0521d8/prints/casco-sdv-indice-continuo-variante-12dez.png)
+
 ### Repetir a captura contínua
 
 Execute a partir do checkout do mod. O lançador copia o cenário congelado para o F e grava o print, o mundo e as séries no diretório da captura. Rode uma cena de cada vez e leia o p95 global e as 24 janelas de 5 s.
@@ -1134,6 +1180,8 @@ Execute a partir do checkout do mod. O lançador copia o cenário congelado para
 $qa = 'F:/SableSeas-OPT2-c0521d8/_qa/frame-phases'
 $date = Get-Date -Format yyyyMMdd-HHmmss
 & "$qa/run.ps1" -Run "phase-$date-coast" -Scene coast -Mode sodium -Production -Motion -TimingOnly -SampleSeconds 120 -HeapMiB 2304 -GradleHeapMiB 1600
+& "$qa/run.ps1" -Run "phase-$date-flood-no-pack" -Scene ship-flood -Mode sodium -Production -Motion -TimingOnly -SampleSeconds 120 -HeapMiB 2304 -GradleHeapMiB 1600
 & "$qa/run.ps1" -Run "phase-$date-flood" -Scene ship-flood -Mode sdv -Production -Motion -TimingOnly -SampleSeconds 120 -HeapMiB 2304 -GradleHeapMiB 1600
-& "$qa/production-gates.ps1" -Run "phase-$date-coast","phase-$date-flood" -Seconds 120
+& "$qa/production-gates.ps1" -Run "phase-$date-coast","phase-$date-flood-no-pack" -TargetFps 60 -Seconds 120
+& "$qa/production-gates.ps1" -Run "phase-$date-flood" -TargetFps 30 -Seconds 120
 ```
