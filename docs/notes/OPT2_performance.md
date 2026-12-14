@@ -1202,6 +1202,28 @@ Os 5.214 quadros sem shaders e os 3.974 com SDV foram alinhados. Dos 4.756 quadr
 
 Após o diagnóstico, a compilação de produção com Java 21, os 428 testes em 75 suítes e as três verificações gráficas passaram. As classes de captura ficaram no ambiente de QA. A conferência de tamanho e hashes incluiu os 18 prints de 12/12 no F. [JUnit](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec12-render-reuse-final-junit/index.html) · [Verificações gráficas](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec12-render-reuse-final-graphics.log) · [Índice dos prints](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec12-screenshots.csv)
 
+### Compartilhamento da atenuação entre malha e tick — 12/12/2026
+
+A sonda comparou o código de `c46a83a` com uma variante que reutiliza no cliente as quatro amplitudes de borda dos chunks até chegar nova revisão da rede. A variante também passa para a consulta de altura o fator que a mesma coluna de água já calculou. Os dois ensaios conservaram os 120 s, o preset Alto, a resolução de 854×480 e seis percursos por modo. A auditoria conferiu 818.560 comparações sem shaders e 815.622 com SDV. As duas execuções completaram 25 inversões e salvaram.
+
+| Casco alagado | p95 da passagem do oceano (ms) | p95 do tick de cliente (ms) | p95 / p99 de quadro (ms) |
+| --- | ---: | ---: | ---: |
+| Sem shaders | 13,11 → 13,30 | 9,24 → 9,55 | 27,36 / 31,76 → 28,15 / 33,31 |
+| Com SDV | 13,27 → 13,22 | 11,39 → 11,63 | 36,23 / 41,77 → 36,03 / 42,46 |
+
+A variante fica arquivada no F. O p99 subiu em ambos os modos e o p95 sem shaders também subiu. [Resultados por percurso](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/shared-wave-factors-full-route-results.csv) · [Hashes e auditoria](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec12-shared-wave-factors-inputs.csv) · [Print sem shaders](F:/SableSeas-OPT2-c0521d8/prints/casco-sem-shaders-fatores-compartilhados-12dez.png) · [Print com SDV](F:/SableSeas-OPT2-c0521d8/prints/casco-sdv-fatores-compartilhados-12dez.png)
+
+### Cliente de distribuição NeoForge — 13/12/2026
+
+O teste usa o JAR de `c46a83a` com o capturador de QA empacotado, iniciado diretamente pelo `forgeclient` do NeoForge 21.1.244. O jogo usa Java 21, Sodium 0.8.13, o mesmo conjunto de mods e o mesmo mundo inicial. A execução usa 2.304 MiB de heap, preset Alto, 854×480, 8/8 chunks, VSync desligado e limite de 260 FPS. Cada captura amostra 120 s após o aquecimento. O armazenamento do cliente e as cópias do mundo ficam no F. A tentativa com VSync herdado do arquivo inicial foi excluída antes da amostra comparável. As capturas anteriores usaram `runClient` e foram feitas em outro momento. Os tempos abaixo caracterizam a execução do JAR no cliente de distribuição. [Lançador e argumentos](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/run-dec13-released-client.ps1)
+
+| Casco alagado | Quadros | FPS médios | Quadro p95 / p99 (ms) | Quadro p95 sem tick (ms) | Janelas de 5 s no orçamento |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Sem shaders | 5.807 | 48,39 | 27,88 / 33,15 | 19,25 | 0/24 |
+| Com SDV | 4.413 | 36,78 | 35,47 / 41,51 | 25,10 | 5/24 |
+
+Os dois percursos completaram 25 inversões e salvaram o mundo. Começaram com 43,0 blocos³ no casco de 86 células. Os hashes iniciais do mundo, das opções e dos mods da cena conferiram. O hash e o carregamento do SDV também foram verificados. O p95 do servidor integrado foi de 23,09 ms sem shaders e 24,97 ms com SDV. As piores janelas mediram 33,15 e 39,56 ms, respectivamente. Passaram a compilação Java 21 e o empacotamento do JAR de QA. Os 428 testes e as três verificações gráficas da mesma árvore de código são os da rodada anterior. [Quadros e janelas](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec13-released-client-results.csv) · [Tempos com e sem tick](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec13-released-client-tick-split.csv) · [Print sem shaders](F:/SableSeas-OPT2-c0521d8/prints/casco-sem-shaders-neoforge-distribuicao-13dez.png) · [Print com SDV](F:/SableSeas-OPT2-c0521d8/prints/casco-sdv-neoforge-distribuicao-13dez.png)
+
 ### Repetir a captura contínua
 
 Execute a partir do checkout do mod. O lançador copia o cenário congelado para o F e grava o print, o mundo e as séries no diretório da captura. Rode uma cena de cada vez e leia o p95 global e as 24 janelas de 5 s.
