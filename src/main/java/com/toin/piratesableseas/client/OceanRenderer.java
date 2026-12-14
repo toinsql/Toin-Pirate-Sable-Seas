@@ -102,6 +102,7 @@ public class OceanRenderer {
     private static final boolean[] isWaterCol1 = new boolean[TOTAL_VERT_1_MAX];
     private static HullInteriorQuery.RenderHulls renderHulls;
     private static final HullSurfaceMask HULL_MASK = new HullSurfaceMask();
+    private static final OceanVisibility VISIBILITY = new OceanVisibility();
     private static final HullClippedQuadConsumer CLIPPED_WATER = new HullClippedQuadConsumer(true);
     private static final HullClippedQuadConsumer CLIPPED_FOAM = new HullClippedQuadConsumer(false);
     private static final HullClippedQuadConsumer CLIPPED_WHITECAPS = new HullClippedQuadConsumer(false);
@@ -153,6 +154,10 @@ public class OceanRenderer {
     private static final float[] vertA2 = new float[TOTAL_VERT_2];
     private static final boolean[] isWaterCol2 = new boolean[TOTAL_VERT_2];
 
+    private static final OceanSeam NEAR_SEAM = new OceanSeam(vertY0, foamVal0, stormFoam0, whitecapVal0, vertA0, vertLight0);
+    private static final OceanSeam MID_SEAM = new OceanSeam(vertY1, foamVal1, stormFoam1, whitecapVal1, vertA1, vertLight1);
+    private static final OceanSeam FAR_SEAM = new OceanSeam(vertY2, foamVal2, stormFoam2, whitecapVal2, vertA2, vertLight2);
+
     private static final BiomeWaterColorGrid biomeColors = new BiomeWaterColorGrid(OceanRenderer::readBiomeWaterColor);
     private static final BlockPos.MutableBlockPos biomePos = new BlockPos.MutableBlockPos();
     private static ClientLevel lastFillLevel = null;
@@ -181,6 +186,8 @@ public class OceanRenderer {
     private static final float[] nearHeight = new float[TOTAL_VERT_0_MAX];
     private static final float[] nearCrest = new float[TOTAL_VERT_0_MAX];
     private static final int[] nearRowTotals = new int[MAX_RADIUS_0 * 2 + 1];
+    private static final NearWavePrepass NEAR_PREPASS = new NearWavePrepass(TOTAL_VERT_0_MAX);
+    private static int previousNearX, previousNearZ, previousNearWidth;
     private static long lastGameTime = -1;
     private static float lastPartialTick = 0.0f;
     private static TextureAtlasSprite cachedWaterSprite = null;
@@ -237,8 +244,23 @@ public class OceanRenderer {
         return needed;
     }
 
+    static void prepareFrame(net.neoforged.neoforge.client.event.RenderFrameEvent.Pre event) {
+        Minecraft mc = Minecraft.getInstance();
+        int width = previousNearWidth;
+        previousNearWidth = 0;
+        if (width == 0 || mc.level == null || mc.level != displayedSurfaceLevel) return;
+        float partial = mc.getTimer().getGameTimeDeltaPartialTick(false);
+        double time = (mc.level.getGameTime() + partial) / GerstnerOcean.TICKS_PER_SECOND;
+        NEAR_PREPASS.start(previousNearX, previousNearZ, width, time, isWaterCol0, factorVal0);
+    }
+
     private static boolean computeNearSamples(int minX, int minZ, int count, int needed, int octaves, double time) {
         if (needed < MIN_PARALLEL_NEAR_SAMPLES) return false;
+        previousNearX = minX;
+        previousNearZ = minZ;
+        previousNearWidth = count;
+        if (NEAR_PREPASS.copyIfReady(minX, minZ, count, time, octaves,
+                isWaterCol0, nearFactors, nearShore, nearHeight, nearCrest)) return true;
         var spectrum = new GerstnerOcean.MeshSpectrum();
         if (!spectrum.isCurrent(octaves)) return false;
         int rows = 1;
@@ -658,156 +680,7 @@ public class OceanRenderer {
                 }
             }
 
-            // Ring 1 Outer Border Sealing: linearly interpolate vertices along Ring 2's 16m quad edges
-            // to mathematically guarantee 100% C0 seam closure against Ring 2
-            if (r2 > radius1) {
-                int segs1 = steps1 / 4;
-                int i2Min = (r2 - radius1) / 16;
-                int i2Max = (r2 + radius1) / 16;
-                int j2Min = (r2 - radius1) / 16;
-                int j2Max = (r2 + radius1) / 16;
-
-                for (int k = 0; k < segs1; k++) {
-                    int j1Start = k * 4;
-                    int j2A = j2Min + k;
-                    int j2B = j2Min + k + 1;
-                    int idx2TopA = i2Min * count2 + j2A;
-                    int idx2TopB = i2Min * count2 + j2B;
-                    int idx2BotA = i2Max * count2 + j2A;
-                    int idx2BotB = i2Max * count2 + j2B;
-
-                    float yTopA = vertY2[idx2TopA];
-                    float yTopB = vertY2[idx2TopB];
-                    float yBotA = vertY2[idx2BotA];
-                    float yBotB = vertY2[idx2BotB];
-                    int lightTopA = vertLight2[idx2TopA];
-                    int lightBotA = vertLight2[idx2BotA];
-                    float foamTopA = foamVal2[idx2TopA];
-                    float foamTopB = foamVal2[idx2TopB];
-                    float foamBotA = foamVal2[idx2BotA];
-                    float foamBotB = foamVal2[idx2BotB];
-                    float sfTopA = stormFoam2[idx2TopA];
-                    float sfTopB = stormFoam2[idx2TopB];
-                    float sfBotA = stormFoam2[idx2BotA];
-                    float sfBotB = stormFoam2[idx2BotB];
-                    float wcTopA = whitecapVal2[idx2TopA];
-                    float wcTopB = whitecapVal2[idx2TopB];
-                    float wcBotA = whitecapVal2[idx2BotA];
-                    float wcBotB = whitecapVal2[idx2BotB];
-                    float aTopA = vertA2[idx2TopA];
-                    float aTopB = vertA2[idx2TopB];
-                    float aBotA = vertA2[idx2BotA];
-                    float aBotB = vertA2[idx2BotB];
-
-                    vertY1[j1Start] = yTopA;
-                    vertLight1[j1Start] = lightTopA;
-                    foamVal1[j1Start] = foamTopA;
-                    stormFoam1[j1Start] = sfTopA;
-                    whitecapVal1[j1Start] = wcTopA;
-                    vertA1[j1Start] = aTopA;
-                    int lastRow1 = steps1 * count1;
-                    vertY1[lastRow1 + j1Start] = yBotA;
-                    vertLight1[lastRow1 + j1Start] = lightBotA;
-                    foamVal1[lastRow1 + j1Start] = foamBotA;
-                    stormFoam1[lastRow1 + j1Start] = sfBotA;
-                    whitecapVal1[lastRow1 + j1Start] = wcBotA;
-                    vertA1[lastRow1 + j1Start] = aBotA;
-
-                    for (int d = 1; d < 4; d++) {
-                        float t = d * 0.25f;
-                        vertY1[j1Start + d] = (1.0f - t) * yTopA + t * yTopB;
-                        vertY1[lastRow1 + j1Start + d] = (1.0f - t) * yBotA + t * yBotB;
-                        foamVal1[j1Start + d] = (1.0f - t) * foamTopA + t * foamTopB;
-                        foamVal1[lastRow1 + j1Start + d] = (1.0f - t) * foamBotA + t * foamBotB;
-                        stormFoam1[j1Start + d] = (1.0f - t) * sfTopA + t * sfTopB;
-                        stormFoam1[lastRow1 + j1Start + d] = (1.0f - t) * sfBotA + t * sfBotB;
-                        whitecapVal1[j1Start + d] = (1.0f - t) * wcTopA + t * wcTopB;
-                        whitecapVal1[lastRow1 + j1Start + d] = (1.0f - t) * wcBotA + t * wcBotB;
-                        vertA1[j1Start + d] = (1.0f - t) * aTopA + t * aTopB;
-                        vertA1[lastRow1 + j1Start + d] = (1.0f - t) * aBotA + t * aBotB;
-                    }
-
-                    int i1Start = k * 4;
-                    int i2A = i2Min + k;
-                    int i2B = i2Min + k + 1;
-                    int idx2LeftA = i2A * count2 + j2Min;
-                    int idx2LeftB = i2B * count2 + j2Min;
-                    int idx2RightA = i2A * count2 + j2Max;
-                    int idx2RightB = i2B * count2 + j2Max;
-
-                    float yLeftA = vertY2[idx2LeftA];
-                    float yLeftB = vertY2[idx2LeftB];
-                    float yRightA = vertY2[idx2RightA];
-                    float yRightB = vertY2[idx2RightB];
-                    int lightLeftA = vertLight2[idx2LeftA];
-                    int lightRightA = vertLight2[idx2RightA];
-                    float foamLeftA = foamVal2[idx2LeftA];
-                    float foamLeftB = foamVal2[idx2LeftB];
-                    float foamRightA = foamVal2[idx2RightA];
-                    float foamRightB = foamVal2[idx2RightB];
-                    float sfLeftA = stormFoam2[idx2LeftA];
-                    float sfLeftB = stormFoam2[idx2LeftB];
-                    float sfRightA = stormFoam2[idx2RightA];
-                    float sfRightB = stormFoam2[idx2RightB];
-                    float wcLeftA = whitecapVal2[idx2LeftA];
-                    float wcLeftB = whitecapVal2[idx2LeftB];
-                    float wcRightA = whitecapVal2[idx2RightA];
-                    float wcRightB = whitecapVal2[idx2RightB];
-                    float aLeftA = vertA2[idx2LeftA];
-                    float aLeftB = vertA2[idx2LeftB];
-                    float aRightA = vertA2[idx2RightA];
-                    float aRightB = vertA2[idx2RightB];
-
-                    vertY1[i1Start * count1] = yLeftA;
-                    vertLight1[i1Start * count1] = lightLeftA;
-                    foamVal1[i1Start * count1] = foamLeftA;
-                    stormFoam1[i1Start * count1] = sfLeftA;
-                    whitecapVal1[i1Start * count1] = wcLeftA;
-                    vertA1[i1Start * count1] = aLeftA;
-                    vertY1[i1Start * count1 + steps1] = yRightA;
-                    vertLight1[i1Start * count1 + steps1] = lightRightA;
-                    foamVal1[i1Start * count1 + steps1] = foamRightA;
-                    stormFoam1[i1Start * count1 + steps1] = sfRightA;
-                    whitecapVal1[i1Start * count1 + steps1] = wcRightA;
-                    vertA1[i1Start * count1 + steps1] = aRightA;
-
-                    for (int d = 1; d < 4; d++) {
-                        float t = d * 0.25f;
-                        vertY1[(i1Start + d) * count1] = (1.0f - t) * yLeftA + t * yLeftB;
-                        vertY1[(i1Start + d) * count1 + steps1] = (1.0f - t) * yRightA + t * yRightB;
-                        foamVal1[(i1Start + d) * count1] = (1.0f - t) * foamLeftA + t * foamLeftB;
-                        foamVal1[(i1Start + d) * count1 + steps1] = (1.0f - t) * foamRightA + t * foamRightB;
-                        stormFoam1[(i1Start + d) * count1] = (1.0f - t) * sfLeftA + t * sfLeftB;
-                        stormFoam1[(i1Start + d) * count1 + steps1] = (1.0f - t) * sfRightA + t * sfRightB;
-                        whitecapVal1[(i1Start + d) * count1] = (1.0f - t) * wcLeftA + t * wcLeftB;
-                        whitecapVal1[(i1Start + d) * count1 + steps1] = (1.0f - t) * wcRightA + t * wcRightB;
-                        vertA1[(i1Start + d) * count1] = (1.0f - t) * aLeftA + t * aLeftB;
-                        vertA1[(i1Start + d) * count1 + steps1] = (1.0f - t) * aRightA + t * aRightB;
-                    }
-                }
-
-                // Close the final corners of Ring 1
-                vertY1[steps1] = vertY2[i2Min * count2 + j2Max];
-                vertLight1[steps1] = vertLight2[i2Min * count2 + j2Max];
-                foamVal1[steps1] = foamVal2[i2Min * count2 + j2Max];
-                stormFoam1[steps1] = stormFoam2[i2Min * count2 + j2Max];
-                whitecapVal1[steps1] = whitecapVal2[i2Min * count2 + j2Max];
-                vertA1[steps1] = vertA2[i2Min * count2 + j2Max];
-
-                vertY1[steps1 * count1 + steps1] = vertY2[i2Max * count2 + j2Max];
-                vertLight1[steps1 * count1 + steps1] = vertLight2[i2Max * count2 + j2Max];
-                foamVal1[steps1 * count1 + steps1] = foamVal2[i2Max * count2 + j2Max];
-                stormFoam1[steps1 * count1 + steps1] = stormFoam2[i2Max * count2 + j2Max];
-                whitecapVal1[steps1 * count1 + steps1] = whitecapVal2[i2Max * count2 + j2Max];
-                vertA1[steps1 * count1 + steps1] = vertA2[i2Max * count2 + j2Max];
-
-                vertY1[steps1 * count1] = vertY2[i2Max * count2 + j2Min];
-                vertLight1[steps1 * count1] = vertLight2[i2Max * count2 + j2Min];
-                foamVal1[steps1 * count1] = foamVal2[i2Max * count2 + j2Min];
-                stormFoam1[steps1 * count1] = stormFoam2[i2Max * count2 + j2Min];
-                whitecapVal1[steps1 * count1] = whitecapVal2[i2Max * count2 + j2Min];
-                vertA1[steps1 * count1] = vertA2[i2Max * count2 + j2Min];
-            }
+            if (r2 > radius1) MID_SEAM.seal(count1, FAR_SEAM, count2);
         }
 
         /* =====================================================================
@@ -914,156 +787,7 @@ public class OceanRenderer {
             }
         }
 
-        // Ring 0 Outer Border Sealing: linearly interpolate vertices along Ring 1's 4m quad edges
-        // to mathematically guarantee 100% C0 seam closure against Ring 1
-        if (r2 > radius0) {
-            int segs0 = steps0 / 4;
-            int i1Min = (radius1 - radius0) / 4;
-            int i1Max = (radius1 + radius0) / 4;
-            int j1Min = (radius1 - radius0) / 4;
-            int j1Max = (radius1 + radius0) / 4;
-
-            for (int k = 0; k < segs0; k++) {
-                int j0Start = k * 4;
-                int j1A = j1Min + k;
-                int j1B = j1Min + k + 1;
-                int idx1TopA = i1Min * count1 + j1A;
-                int idx1TopB = i1Min * count1 + j1B;
-                int idx1BotA = i1Max * count1 + j1A;
-                int idx1BotB = i1Max * count1 + j1B;
-
-                float yTopA = vertY1[idx1TopA];
-                float yTopB = vertY1[idx1TopB];
-                float yBotA = vertY1[idx1BotA];
-                float yBotB = vertY1[idx1BotB];
-                int lightTopA = vertLight1[idx1TopA];
-                int lightBotA = vertLight1[idx1BotA];
-                float foamTopA = foamVal1[idx1TopA];
-                float foamTopB = foamVal1[idx1TopB];
-                float foamBotA = foamVal1[idx1BotA];
-                float foamBotB = foamVal1[idx1BotB];
-                float sfTopA = stormFoam1[idx1TopA];
-                float sfTopB = stormFoam1[idx1TopB];
-                float sfBotA = stormFoam1[idx1BotA];
-                float sfBotB = stormFoam1[idx1BotB];
-                float wcTopA = whitecapVal1[idx1TopA];
-                float wcTopB = whitecapVal1[idx1TopB];
-                float wcBotA = whitecapVal1[idx1BotA];
-                float wcBotB = whitecapVal1[idx1BotB];
-                float aTopA0 = vertA1[idx1TopA];
-                float aTopB0 = vertA1[idx1TopB];
-                float aBotA0 = vertA1[idx1BotA];
-                float aBotB0 = vertA1[idx1BotB];
-
-                vertY0[j0Start] = yTopA;
-                vertLight0[j0Start] = lightTopA;
-                foamVal0[j0Start] = foamTopA;
-                stormFoam0[j0Start] = sfTopA;
-                whitecapVal0[j0Start] = wcTopA;
-                vertA0[j0Start] = aTopA0;
-                int lastRow0 = steps0 * count0;
-                vertY0[lastRow0 + j0Start] = yBotA;
-                vertLight0[lastRow0 + j0Start] = lightBotA;
-                foamVal0[lastRow0 + j0Start] = foamBotA;
-                stormFoam0[lastRow0 + j0Start] = sfBotA;
-                whitecapVal0[lastRow0 + j0Start] = wcBotA;
-                vertA0[lastRow0 + j0Start] = aBotA0;
-
-                for (int d = 1; d < 4; d++) {
-                    float t = d * 0.25f;
-                    vertY0[j0Start + d] = (1.0f - t) * yTopA + t * yTopB;
-                    vertY0[lastRow0 + j0Start + d] = (1.0f - t) * yBotA + t * yBotB;
-                    foamVal0[j0Start + d] = (1.0f - t) * foamTopA + t * foamTopB;
-                    foamVal0[lastRow0 + j0Start + d] = (1.0f - t) * foamBotA + t * foamBotB;
-                    stormFoam0[j0Start + d] = (1.0f - t) * sfTopA + t * sfTopB;
-                    stormFoam0[lastRow0 + j0Start + d] = (1.0f - t) * sfBotA + t * sfBotB;
-                    whitecapVal0[j0Start + d] = (1.0f - t) * wcTopA + t * wcTopB;
-                    whitecapVal0[lastRow0 + j0Start + d] = (1.0f - t) * wcBotA + t * wcBotB;
-                    vertA0[j0Start + d] = (1.0f - t) * aTopA0 + t * aTopB0;
-                    vertA0[lastRow0 + j0Start + d] = (1.0f - t) * aBotA0 + t * aBotB0;
-                }
-
-                int i0Start = k * 4;
-                int i1A = i1Min + k;
-                int i1B = i1Min + k + 1;
-                int idx1LeftA = i1A * count1 + j1Min;
-                int idx1LeftB = i1B * count1 + j1Min;
-                int idx1RightA = i1A * count1 + j1Max;
-                int idx1RightB = i1B * count1 + j1Max;
-
-                float yLeftA = vertY1[idx1LeftA];
-                float yLeftB = vertY1[idx1LeftB];
-                float yRightA = vertY1[idx1RightA];
-                float yRightB = vertY1[idx1RightB];
-                int lightLeftA = vertLight1[idx1LeftA];
-                int lightRightA = vertLight1[idx1RightA];
-                float foamLeftA = foamVal1[idx1LeftA];
-                float foamLeftB = foamVal1[idx1LeftB];
-                float foamRightA = foamVal1[idx1RightA];
-                float foamRightB = foamVal1[idx1RightB];
-                float sfLeftA = stormFoam1[idx1LeftA];
-                float sfLeftB = stormFoam1[idx1LeftB];
-                float sfRightA = stormFoam1[idx1RightA];
-                float sfRightB = stormFoam1[idx1RightB];
-                float wcLeftA = whitecapVal1[idx1LeftA];
-                float wcLeftB = whitecapVal1[idx1LeftB];
-                float wcRightA = whitecapVal1[idx1RightA];
-                float wcRightB = whitecapVal1[idx1RightB];
-                float aLeftA0 = vertA1[idx1LeftA];
-                float aLeftB0 = vertA1[idx1LeftB];
-                float aRightA0 = vertA1[idx1RightA];
-                float aRightB0 = vertA1[idx1RightB];
-
-                vertY0[i0Start * count0] = yLeftA;
-                vertLight0[i0Start * count0] = lightLeftA;
-                foamVal0[i0Start * count0] = foamLeftA;
-                stormFoam0[i0Start * count0] = sfLeftA;
-                whitecapVal0[i0Start * count0] = wcLeftA;
-                vertA0[i0Start * count0] = aLeftA0;
-                vertY0[i0Start * count0 + steps0] = yRightA;
-                vertLight0[i0Start * count0 + steps0] = lightRightA;
-                foamVal0[i0Start * count0 + steps0] = foamRightA;
-                stormFoam0[i0Start * count0 + steps0] = sfRightA;
-                whitecapVal0[i0Start * count0 + steps0] = wcRightA;
-                vertA0[i0Start * count0 + steps0] = aRightA0;
-
-                for (int d = 1; d < 4; d++) {
-                    float t = d * 0.25f;
-                    vertY0[(i0Start + d) * count0] = (1.0f - t) * yLeftA + t * yLeftB;
-                    vertY0[(i0Start + d) * count0 + steps0] = (1.0f - t) * yRightA + t * yRightB;
-                    foamVal0[(i0Start + d) * count0] = (1.0f - t) * foamLeftA + t * foamLeftB;
-                    foamVal0[(i0Start + d) * count0 + steps0] = (1.0f - t) * foamRightA + t * foamRightB;
-                    stormFoam0[(i0Start + d) * count0] = (1.0f - t) * sfLeftA + t * sfLeftB;
-                    stormFoam0[(i0Start + d) * count0 + steps0] = (1.0f - t) * sfRightA + t * sfRightB;
-                    whitecapVal0[(i0Start + d) * count0] = (1.0f - t) * wcLeftA + t * wcLeftB;
-                    whitecapVal0[(i0Start + d) * count0 + steps0] = (1.0f - t) * wcRightA + t * wcRightB;
-                    vertA0[(i0Start + d) * count0] = (1.0f - t) * aLeftA0 + t * aLeftB0;
-                    vertA0[(i0Start + d) * count0 + steps0] = (1.0f - t) * aRightA0 + t * aRightB0;
-                }
-            }
-
-            // Close the final corners of Ring 0
-            vertY0[steps0] = vertY1[i1Min * count1 + j1Max];
-            vertLight0[steps0] = vertLight1[i1Min * count1 + j1Max];
-            foamVal0[steps0] = foamVal1[i1Min * count1 + j1Max];
-            stormFoam0[steps0] = stormFoam1[i1Min * count1 + j1Max];
-            whitecapVal0[steps0] = whitecapVal1[i1Min * count1 + j1Max];
-            vertA0[steps0] = vertA1[i1Min * count1 + j1Max];
-
-            vertY0[steps0 * count0 + steps0] = vertY1[i1Max * count1 + j1Max];
-            vertLight0[steps0 * count0 + steps0] = vertLight1[i1Max * count1 + j1Max];
-            foamVal0[steps0 * count0 + steps0] = foamVal1[i1Max * count1 + j1Max];
-            stormFoam0[steps0 * count0 + steps0] = stormFoam1[i1Max * count1 + j1Max];
-            whitecapVal0[steps0 * count0 + steps0] = whitecapVal1[i1Max * count1 + j1Max];
-            vertA0[steps0 * count0 + steps0] = vertA1[i1Max * count1 + j1Max];
-
-            vertY0[steps0 * count0] = vertY1[i1Max * count1 + j1Min];
-            vertLight0[steps0 * count0] = vertLight1[i1Max * count1 + j1Min];
-            foamVal0[steps0 * count0] = foamVal1[i1Max * count1 + j1Min];
-            stormFoam0[steps0 * count0] = stormFoam1[i1Max * count1 + j1Min];
-            whitecapVal0[steps0 * count0] = whitecapVal1[i1Max * count1 + j1Min];
-            vertA0[steps0 * count0] = vertA1[i1Max * count1 + j1Min];
-        }
+        if (r2 > radius0) NEAR_SEAM.seal(count0, MID_SEAM, count1);
 
         renderHulls = HullInteriorQuery.renderHulls(level, partialTick);
         if (shaderPack && texturedFoam) {
@@ -1092,6 +816,8 @@ public class OceanRenderer {
                             (float) camX, (float) camZ, gameTime, partialTick));
         }
 
+        VISIBILITY.prepare(shaderPack, com.mojang.blaze3d.systems.RenderSystem.getProjectionMatrix(),
+                com.mojang.blaze3d.systems.RenderSystem.getModelViewMatrix(), poseMatrix);
         // Disable Iris flat face normal overwrite for smooth vertex normals
         boolean prevFaceNormalOverwrite = IrisCompat.disableFaceNormalOverwrite();
 
@@ -1339,6 +1065,8 @@ public class OceanRenderer {
         if (!isWaterCol0[idx00] && !isWaterCol0[idx10] && !isWaterCol0[idx11] && !isWaterCol0[idx01]) {
             return;
         }
+        if (VISIBILITY.outside(x0 - camX, z0 - camZ, STEP_0, camY, vertY0, idx00, idx10)
+                && !DISPLAYED_SURFACE.contact.affects((int) x0, (int) z0, STEP_0)) return;
 
         if (!renderHulls.isEmpty()) {
             HULL_MASK.sampleOcean(DISPLAYED_SURFACE.contact, renderHulls, x0, x1, z0, z1, vertY0[idx00], vertY0[idx01],
@@ -1511,6 +1239,8 @@ public class OceanRenderer {
         if (!isWaterCol1[idx00] && !isWaterCol1[idx10] && !isWaterCol1[idx11] && !isWaterCol1[idx01]) {
             return;
         }
+        if (VISIBILITY.outside(x0 - camX, z0 - camZ, STEP_1, camY, vertY1, idx00, idx10)
+                && !DISPLAYED_SURFACE.contact.affects((int) x0, (int) z0, STEP_1)) return;
 
         if (!renderHulls.isEmpty()) {
             HULL_MASK.sampleOcean(DISPLAYED_SURFACE.contact, renderHulls, x0, x1, z0, z1, vertY1[idx00], vertY1[idx01],
@@ -1751,6 +1481,8 @@ public class OceanRenderer {
         if (!isWaterCol2[idx00] && !isWaterCol2[idx10] && !isWaterCol2[idx11] && !isWaterCol2[idx01]) {
             return;
         }
+        if (VISIBILITY.outside(x0 - camX, z0 - camZ, step2, camY, vertY2, idx00, idx10)
+                && !DISPLAYED_SURFACE.contact.affects((int) x0, (int) z0, step2)) return;
 
         if (!renderHulls.isEmpty()) {
             HULL_MASK.sampleOcean(DISPLAYED_SURFACE.contact, renderHulls, x0, x1, z0, z1, vertY2[idx00], vertY2[idx01], vertY2[idx11], vertY2[idx10]);

@@ -35,7 +35,7 @@ public final class FoamField {
     private final float[][] rateOfIncrease = new float[GRID_SIZE][GRID_SIZE];
     private final float[][] waveFactors = new float[GRID_SIZE][GRID_SIZE];
     private final float[][] amplitudes = new float[AMPLITUDE_GRID_SIZE][AMPLITUDE_GRID_SIZE];
-    private final GerstnerOcean.FoamGridSource gridSource = new GerstnerOcean.FoamGridSource();
+    private final FoamTickCache foamTicks = new FoamTickCache();
     private final Random rng = new Random();
 
     private int originX = Integer.MIN_VALUE;
@@ -91,10 +91,7 @@ public final class FoamField {
         if (batchFactors) {
             OceanEnvironment.fillClientWaveFactors(level, originX, originZ, waveFactors, amplitudes);
         }
-        boolean freshGrid = gridSource.prepare(worldTime);
-        if (batchFactors && freshGrid) {
-            gridSource.fillCurrentTick(originX, originZ, waveFactors);
-        }
+        var gridSource = foamTicks.prepare(worldTime, originX, originZ, batchFactors ? waveFactors : null);
         for (int gx = 0; gx < GRID_SIZE; gx++) {
             int worldX = originX + gx;
             for (int gz = 0; gz < GRID_SIZE; gz++) {

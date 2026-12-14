@@ -14,6 +14,13 @@ Para começar um novo chat, leia [CONTEXT.md](CONTEXT.md). O [índice dos chats]
 
 The handoff above records the November 16 integration. Later results and pending checks appear below and in the chat index.
 ## Current state
+
+### OPT2 — 2026-12-14
+
+The flooded hull met the SDV target on the 60 s moving route. All 12 five-second windows passed both with and without JFR. Without JFR the client averaged 47.33 FPS with SDV (p95 27.60 ms) and 74.10 FPS without shaders (p95 20.15 ms, 0/12 windows). Of 1,229 over-budget frames without shaders, 1,193 included a client tick. Prioritize client tick costs together with hull contact. Other scenarios still need confirmation.
+
+The renderer precomputes near wave samples and ambient foam on a worker and skips offscreen geometry on the immediate path. Sharing the seam code across LODs brought the main method down to 6,906 bytes and JFR confirmed JIT compilation. The local build retained the prior outer-ring prepass. All 434 tests and three graphics checks passed. The isolated commit passed 433 tests. [Timing, build and screenshots](docs/notes/OPT2_performance.md)
+
 OPT2 measured round `bddeb04` on `codex/m8-flooding`, based on `7311c48`. Foam injection evaluates the ambient crest scalar with the exact inverse mapping. Shoreline preparation compares exact half-block squared distances before evaluating the winning distance. The flooded-surface renderer reuses its clipping buffer. Two controlled coast pairs reduced median frame time from 21.79–24.54 ms to 19.26–19.42 ms and render-thread allocation from 99.61–110.65 to 51.81–54.52 MB/s. The coast frame p95 was 28.62–29.96 ms, and the flooded ship with SDV averaged 9.31 FPS. The sustained 50–60 FPS floor without shaders and 30 FPS floor with shaders remain open. See [OPT2 measurements and repeat instructions](docs/notes/OPT2_performance.md).
 
 The FPS follow-up on `codex/m8-flooding` uses scalar wave heights, exact shore geometry for foam, and independent water and foam buffers for the vanilla renderer. The two coast pairs cut render-thread allocation by 21.1–28.5%. With reduced instrumentation, the cove averaged 38.26 FPS with shaders off (p95 36.46 ms) and 31.14 FPS with SDV (p95 43.74 ms). The previous vanilla crash reproduction completed a full capture and save. [Follow-up measurements](docs/notes/OPT2_performance.md)
@@ -204,7 +211,7 @@ M8.9 adds permission-level-2 debug commands for fill, clear, status, flood rate 
 ## Next step
 New planning cycle: M19.0 — audit the current Sable/M8 force and mass ownership before implementing the Realistic Hull System. The [Roadmap 2](ROADMAP_PROMPTS_M19_PLUS.md) contains the approved M19.0–M19.9 stages; none has been executed yet. The historical QA/performance items below remain documented for follow-up.
 
-The 60/30 FPS targets require frame p95 of 16.67/33.33 ms. Open ocean met the SDV budget in all 24 windows and the shader-off budget in 20 of 24 windows in the retake with lower background CPU use. The integrated 120-second moving cove capture measured 16.73 ms. The latest flooded SDV hull pair measured 47.32 ms for the reference and 41.55 ms with the retained contact optimization. Piloted hull routes, controlled ship and entity counts, anchor operations, and longer retention tests remain open. [OPT2](docs/notes/OPT2_performance.md)
+The 60/30 FPS targets require frame p95 of 16.67/33.33 ms. Open ocean met the SDV budget in all 24 windows and the shader-off budget in 20 of 24 windows in the retake with lower background CPU use. The integrated 120-second moving cove capture measured 16.73 ms. An earlier flooded SDV hull pair measured 47.32 ms for the reference and 41.55 ms with the retained contact optimization. Piloted hull routes, controlled ship and entity counts, anchor operations, and longer retention tests remain open. [OPT2](docs/notes/OPT2_performance.md)
 
 Run the M8 checklist, validate server and multiplayer behaviour, reconcile the independent performance-branch changes, and address gradual M7/M8 occlusion and internal-water rendering; do not reopen the rejected distance-fog work.
 

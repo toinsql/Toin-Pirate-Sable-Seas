@@ -1258,7 +1258,7 @@ public final class GerstnerOcean {
             prepare(tick);
         }
 
-        private void fillRows(int originX, int originZ, float[][] factors, int start, int end) {
+        void fillRows(int originX, int originZ, float[][] factors, int start, int end) {
             for (int row = start; row < end; row++) {
                 int x = originX + row;
                 for (int col = 0; col < SIZE; col++) {

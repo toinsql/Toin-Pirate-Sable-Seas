@@ -1267,3 +1267,52 @@ $date = Get-Date -Format yyyyMMdd-HHmmss
 & "$qa/production-gates.ps1" -Run "phase-$date-coast","phase-$date-flood-no-pack" -TargetFps 60 -Seconds 120
 & "$qa/production-gates.ps1" -Run "phase-$date-flood" -TargetFps 30 -Seconds 120
 ```
+
+### Malha próxima, espuma e compilação do oceano — 14/12/2026
+
+A base é o checkout local de `dd6dd09` com a preparação dos anéis externos deixada pelo chat anterior. O [patch de entrada](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec14/incoming.patch) preserva essas diferenças de código. A remoção local de Aero Cam Sync permaneceu fora desta alteração. As duas capturas contínuas que ficaram sem relatório em 13/12 completaram 120 s e salvaram. O p95 foi 34,84 ms sem shaders e 43,38 ms com SDV, com 0/24 janelas aprovadas em cada modo. [Medições anteriores](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec13-outer-clean-results.csv)
+
+O teste de 14/12 concentrou-se no casco de 86 células com 43,0 blocos³ e câmera em movimento. Cada cliente de distribuição usou uma cópia nova do mesmo mundo, seed -6593393238748402310, tempo limpo, meio-dia, HIGH, 854 × 480, 8 chunks de renderização e simulação, VSync desligado e heap máximo de 2.304 MiB. Ryzen 5 5600G, Radeon integrada, Java 21, Minecraft 1.21.1, NeoForge 21.1.244, Sodium 0.8.13, Iris 1.8.14-beta.1 e Super Duper Vanilla no modo SDV. O aquecimento de 35 s e a transição de 3 s precederam 60 s com 13 inversões, JFR profile e 12 janelas de 5 s. Percentis por posição arredondada para cima, janelas pelo instante central do quadro. Os orçamentos são 16,67 e 33,33 ms. Uma execução por combinação, em série. Na referência SDV o Gradle executou testes durante parte da coleta. A carga foi diferente e o ganho sobre essa linha não pode ser atribuído integralmente ao código.
+
+1. A primeira variante usa uma fila auxiliar para calcular as ondas da malha próxima durante o início do quadro e a espuma ambiente do próximo tick durante a renderização. A fila não lê o mundo. A máscara anterior seleciona trabalho. O cliente verifica coordenadas, tempo, espectro, parâmetros e cobertura atual antes do uso. Um atraso ou uma entrada diferente preserva o caminho síncrono. O campo ainda aplica o amortecimento e o transporte a cada quadro. Sem pack, a projeção atual permite eliminar faces fora da câmera antes do recorte. A superfície continua completa para as consultas. Faces deformadas pelo casco e o passe adiado com pack ficam fora desse descarte.
+2. O JFR classificou todas as ocorrências de `renderOcean` como interpretadas na referência, 3.014 sem pack e 1.869 com SDV. A rotina compartilhada `OceanSeam` substituiu os dois blocos que fechavam as bordas, reduzindo o método de 10.346 para 6.906 bytes de bytecode na comparação das variantes. A conferência isolada contra os dois trechos originais comparou 4.158.720 valores sem divergência em 1.912 combinações de raios, incluindo as luzes entre vértices. [Auditoria](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec14/seams.txt)
+
+O build Java 21 passou com 434 testes em 79 suítes, sem falhas ou testes ignorados. Passaram também `sdvMarineCheck`, `vanillaMarineFogCheck` e `shipWindowCheck`. O JAR de distribuição contém as mesmas 297 classes de produção do JAR de medição e exclui o capturador. [Build](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec14/final-build.log) · [Comparação dos JARs](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec14/jar-compare.txt)
+
+| Casco alagado | Quadros | FPS médios | Quadro p50 / p95 / p99 (ms) | Tick cliente por quadro p95 (ms) | Tick servidor integrado p95 (ms) | Janelas |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Sem pack, base | 2887 | 48,12 | 18,618 / 29,052 / 33,603 | 9,198 | 24,997 | 0/12 |
+| Sem pack, antecipação e descarte | 3458 | 57,63 | 15,58 / 23,749 / 30,279 | 8,053 | 25,769 | 0/12 |
+| Sem pack, com bordas compartilhadas | 4458 | 74,3 | 11,748 / 19,432 / 23,316 | 7,218 | 23,744 | 0/12 |
+| SDV, base com carga do Gradle | 1971 | 32,85 | 30,318 / 46,267 / 52,085 | 14,54 | 31,544 | 1/12 |
+| SDV, antecipação | 2350 | 39,17 | 26,369 / 32,946 / 39,159 | 10,596 | 26,088 | 7/12 |
+| SDV, com bordas compartilhadas | 2810 | 46,83 | 18,886 / 28,99 / 35,174 | 10,472 | 25,234 | 12/12 |
+
+Com as bordas compartilhadas, o JFR registrou somente código compilado para o método principal, em [2.213 amostras sem pack](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec14/jit-sodium-modes.txt) e [1.592 com SDV](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec14/jit-sdv-modes.txt). Sem pack, 35 dos 3.258 quadros sem tick e 1.081 dos 1.200 quadros com tick excederam o orçamento. Na amostragem Java do tick, 82 de 444 pilhas incluíram Wakes e 121 incluíram o mod. Essas categorias podem se sobrepor. O p95 de quadro após descontar o tick medido em cada quadro foi de 13,86 ms. A etapa de contato com o casco também continua visível no perfil. [Pilhas](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec14/jit-sodium.txt) · [Medições por janela](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec14/results.csv) · [Hashes](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec14/inputs.csv)
+
+O log do Sable registrou um pacote de movimento para sublevel inexistente em parte das execuções, inclusive na base. Os clientes completaram a rota e o salvamento. A conferência visual por prints em fases diferentes da onda não substitui a validação manual de contato, alagamento, iluminação ou bordas ao navegar. Não foram reexecutados os percursos de mar aberto e enseada, o servidor dedicado ou a matriz de múltiplos jogadores nesta rodada.
+
+#### Confirmação sem JFR
+
+| Modo | Quadros | FPS médios | p50 / p95 / p99 (ms) | Ticks integrados | p95 integrado (ms) | Janelas no orçamento |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Sem shaders](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec14/final-sodium.csv) | 4.446 | 74,10 | 11,462 / 20,150 / 23,429 | 1.200 | 23,785 | 0/12 |
+| [Super Duper Vanilla](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec14/final-sdv.csv) | 2.840 | 47,33 | 18,966 / 27,603 / 32,817 | 1.199 | 24,950 | 12/12 |
+
+Na mesma rota de 60 s, SDV ficou no orçamento de 33,33 ms em todas as janelas nas duas capturas finais. Sem shaders, [1.193 dos 1.229 quadros lentos incluíram tick](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec14/final-sodium-ticks.txt). O p95 excedeu a meta em 3,48 ms. O p95 do tempo de tick do cliente por quadro foi de 7,74 ms sem pack e 9,42 ms com SDV. Priorizar os quadros que incluem tick, medindo entidades e Wakes em conjunto com o contato do casco. [Print sem shaders](F:/SableSeas-OPT2-c0521d8/phase-dec14-final-sodium/sample-end.png) · [Print SDV](F:/SableSeas-OPT2-c0521d8/phase-dec14-final-sdv/sample-end.png) · [Hashes](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec14/final-inputs.csv)
+
+O [JAR de distribuição](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec14/Toin-Pirate-Sable-Seas-0.0.5.jar) inclui a preparação dos anéis externos do checkout. O commit desta rodada deixa essa alteração anterior e o respectivo teste fora dele. A compilação independente do código do commit passou em [433 testes](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec14/index-build.log). As medições em jogo correspondem ao checkout completo.
+
+#### Reproduzir no ambiente de QA do F
+
+O lançador local utiliza o JAR de QA com as classes de produção e o capturador. Na raiz do projeto, use um nome novo por execução. Para ligar o JFR, troque `run-dec14-release.ps1` por `run-dec14.ps1`.
+
+```powershell
+$qa = 'F:/SableSeas-OPT2-c0521d8/_qa/frame-phases'
+$env:OPT2_VARIANT = 'dec14-jit'
+foreach ($mode in 'sodium','sdv') {
+    $name = "$(Get-Date -Format yyyyMMdd-HHmmss)-$mode"
+    & "$qa/run-dec14-release.ps1" -Run "phase-dec14-$name" -Mode $mode
+    & "$qa/dec14/stats.ps1" $name
+}
+```

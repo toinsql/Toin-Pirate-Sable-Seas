@@ -50,6 +50,7 @@ public class SableSeasClient {
         // Capture opaque depth before the ocean pass, then composite marine view after the world.
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, ShipWindowViewRenderer::render);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, MarineViewRenderer::render);
+        NeoForge.EVENT_BUS.addListener(OceanRenderer::prepareFrame);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGH, OceanRenderer::onRenderLevelStage);
         // Hull fixtures must be in the scene before flood water blends over them and writes depth.
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGH, HullDamageRenderer::render);
