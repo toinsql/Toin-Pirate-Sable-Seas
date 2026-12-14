@@ -541,6 +541,33 @@ public final class GerstnerOcean {
                 activeOctaves, weatherIntensity, currentConfig.speedScale(), null);
     }
 
+    private static final ThreadLocal<NewtonResidualBound> NEWTON_BOUND =
+            ThreadLocal.withInitial(NewtonResidualBound::new);
+    private static final double NEWTON_COORDINATE_LIMIT = 131072.0;
+    private static final double NEWTON_TIME_LIMIT = 131072.0;
+
+    private static final class NewtonResidualBound {
+        private WaveOctave[] octaves;
+        private double curvature;
+
+        double forOctaves(WaveOctave[] current) {
+            if (octaves == current) return curvature;
+            octaves = current;
+            double weight = 0.0, secondDerivative = 0.0;
+            for (WaveOctave wave : current) {
+                if (!(Math.abs(wave.widthBeta) <= 1e-5 && Math.abs(wave.waveNumber) <= 8
+                        && Math.abs(wave.frequency) <= 32 && Math.abs(wave.phaseOffset) <= 16
+                        && Math.abs(wave.dirX) <= 1 && Math.abs(wave.dirZ) <= 1)) {
+                    return curvature = Double.POSITIVE_INFINITY;
+                }
+                double amplitude = Math.abs(wave.qA);
+                weight += amplitude;
+                secondDerivative += amplitude * wave.waveNumber * wave.waveNumber;
+            }
+            return curvature = weight <= 32 ? secondDerivative : Double.POSITIVE_INFINITY;
+        }
+    }
+
     private static void solveRestCoordinates(double worldX, double worldZ, double t, double[] out,
             MeshSample sample, int foamOctaves, WaveOctave[] octaves, double intensity, double speedMultiplier,
             MeshSpectrum spectrum) {
@@ -548,6 +575,8 @@ public final class GerstnerOcean {
         double z0 = worldZ;
 
         double effT = t * speedMultiplier;
+        double curvature = Math.abs(effT) <= NEWTON_TIME_LIMIT && intensity >= 0 && intensity <= 2
+                ? NEWTON_BOUND.get().forOctaves(octaves) * intensity : Double.POSITIVE_INFINITY;
         double crestHeightScale = sample == null ? 0.0 : (spectrum == null ? currentConfig : spectrum.config).heightScale();
         boolean sampleCrest = crestHeightScale > 1e-5 && intensity > 0.05;
         if (sampleCrest && foamOctaves < octaves.length) {
@@ -624,6 +653,21 @@ public final class GerstnerOcean {
                 double deltaZ = -(-j12 * rx + j11 * rz) * invDet;
                 x0 += deltaX;
                 z0 += deltaZ;
+
+                double step = Math.abs(deltaX) + Math.abs(deltaZ);
+                if (Double.isFinite(curvature) && iter + 1 < INVERSE_ITERATIONS && step < 0.125
+                        && Math.max(Math.abs(x0), Math.abs(z0)) <= NEWTON_COORDINATE_LIMIT - 1
+                        && Math.max(Math.abs(worldX), Math.abs(worldZ)) <= NEWTON_COORDINATE_LIMIT - 1) {
+                    // Bound the next original residual using the same displacement Jacobian and a
+                    // uniform bound on the second derivative along the step. Reserve 1e-5 for the
+                    // roundoff of both evaluations on the bounded domain above.
+                    double remainder = 0.5 * curvature * step * step;
+                    double linearX = rx + j11 * deltaX + j12 * deltaZ;
+                    double linearZ = rz + j12 * deltaX + j22 * deltaZ;
+                    if (Math.max(Math.abs(linearX), Math.abs(linearZ)) + remainder < 9e-5) {
+                        break;
+                    }
+                }
             } else {
                 // Picard fixed-point fallback
                 x0 = worldX - dispX;

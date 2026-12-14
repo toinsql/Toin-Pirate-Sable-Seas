@@ -340,6 +340,29 @@ public class GerstnerOceanTest {
     }
 
     @Test
+    void inverseSolverMatchesOriginalNewtonStepsAtAndBeyondTheBoundedDomain() {
+        var wave = new WaveOctave(0.8, 27.0, 1.0, 0.0, 0.25, 1.2);
+        GerstnerOcean.setActiveOctaves(new WaveOctave[]{wave});
+
+        for (double time : new double[]{12.25, 131071.0, 131073.0}) {
+            for (double target : new double[]{-131073.0, -131070.0, -12.5, 0.25, 13.75, 131070.0, 131073.0}) {
+                double expectedX = target;
+                for (int iteration = 0; iteration < GerstnerOcean.INVERSE_ITERATIONS; iteration++) {
+                    double angle = wave.waveNumber * expectedX + wave.frequency * time + wave.phaseOffset;
+                    double displacement = -wave.qA * Math.sin(angle);
+                    double residual = expectedX + displacement - target;
+                    if (Math.abs(residual) < 1e-4) break;
+                    double jacobian = 1.0 - wave.kQA * Math.cos(angle);
+                    expectedX += -residual * (1.0 / jacobian);
+                }
+                double[] actual = GerstnerOcean.solveRestCoordinates(target, 2.0, time);
+                assertEquals(Double.doubleToRawLongBits(expectedX), Double.doubleToRawLongBits(actual[0]));
+                assertEquals(2.0, actual[1]);
+            }
+        }
+    }
+
+    @Test
     @DisplayName("Fluid orbital velocity corresponds to physical wave motion")
     public void testFluidOrbitalVelocity() {
         WaveVec3 vel = GerstnerOcean.getWaterFlowVelocity(10.0, 20.0, 100, 0.0f);
