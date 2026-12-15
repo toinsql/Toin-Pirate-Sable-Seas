@@ -5,7 +5,7 @@ plugins {
 }
 
 val mod_id = project.findProperty("mod_id")?.toString() ?: "sableseas"
-val mod_version = project.findProperty("mod_version")?.toString() ?: "1.0.0"
+val mod_version = providers.gradleProperty("mod_version").get()
 val mod_group_id = project.findProperty("mod_group_id")?.toString() ?: "com.toin.piratesableseas"
 
 version = mod_version
@@ -108,6 +108,13 @@ sourceSets {
 
 tasks.withType<JavaCompile>().configureEach {
     options.encoding = "UTF-8"
+}
+
+tasks.processResources {
+    inputs.property("mod_version", mod_version)
+    filesMatching("META-INF/neoforge.mods.toml") {
+        expand("mod_version" to mod_version)
+    }
 }
 
 tasks.test {

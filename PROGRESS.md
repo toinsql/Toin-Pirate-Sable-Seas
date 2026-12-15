@@ -23,8 +23,14 @@ Os outros alvos revisados foram o tipo de fluido do corpo e dos olhos, a máscar
 
 O `runClient` carregou NeoForge 21.1.244, Blueprint 8.2.5, Sable 2.0.5, Create Aeronautics 1.3.2, Create 6.0.10, Sodium 0.8.13 e Wakes 1.4.1. A sonda chamou o `doAnimateTick` transformado em uma cópia do mundo de QA com navios Sable. Água e coluna de bolhas no casco seco geraram zero eventos de bloco e zero eventos de fluido de água. Fora do casco, cada uma gerou um evento de bloco e um de fluido de água. Pedra no casco seco gerou um evento de bloco. O cliente salvou a cópia e encerrou. A sonda e o log estão em `build/qa/blueprint-825/`.
 
-O JAR de distribuição foi construído a partir do HEAD anterior mais os seis arquivos de mixin desta correção. Passaram 436 testes no build isolado e 437 no checkout completo. As seis classes modificadas são idênticas às usadas pela sonda, que ficou fora do JAR. O cliente de distribuição abriu a cópia com o mesmo conjunto de mods, vinculou quatro navios à hidrodinâmica, salvou as dimensões e encerrou com código 0. O log está em `build/qa/blueprint-release/phase-blueprint-825/logs/latest.log`. O Gradle nomeia o arquivo com 0.0.5 e o manifesto de mods mantém o valor preexistente 1.0.0.
+O JAR de distribuição foi construído a partir do HEAD anterior mais os seis arquivos de mixin desta correção. Passaram 436 testes no build isolado e 437 no checkout completo. As seis classes modificadas são idênticas às usadas pela sonda, que ficou fora do JAR. O cliente de distribuição abriu a cópia com o mesmo conjunto de mods, vinculou quatro navios à hidrodinâmica, salvou as dimensões e encerrou com código 0. O log está em `build/qa/blueprint-release/phase-blueprint-825/logs/latest.log`. Nesse primeiro artefato, o Gradle nomeou o arquivo com 0.0.5 e o manifesto de mods ainda exibia 1.0.0.
 
+
+### JAR 0.1.0 com OPT2 e Blueprint — 2026-12-15
+
+Por solicitação do usuário, `build/libs/Toin-Pirate-Sable-Seas-0.1.0.jar` foi gerado com o checkout completo da branch `codex/m8-flooding`. Inclui o pré-cálculo das malhas externas presente no código local e a correção do Blueprint em `1808973`. O build usa `mod_version` de `gradle.properties` no nome do JAR e no manifesto do NeoForge.
+
+A recompilação passou 437 testes e as verificações `sdvMarineCheck`, `vanillaMarineFogCheck` e `shipWindowCheck`. A inspeção do JAR confirmou a versão interna 0.1.0, as classes da otimização e a correção do Mixin. O JAR de distribuição exclui as classes das sondas de QA. O cliente de distribuição abriu e salvou uma cópia do mundo com Blueprint 8.2.5, Sable 2.0.5, Create Aeronautics 1.3.2 e Sodium 0.8.13. O NeoForge apresentou a versão 0.1.0 e o cliente encerrou com código 0. O Sable registrou as mesmas duas mensagens de movimento de sublevel observadas na rodada anterior. Os logs estão em `build/qa/blueprint-optimized/`.
 
 ### OPT2 — 2026-12-14
 
