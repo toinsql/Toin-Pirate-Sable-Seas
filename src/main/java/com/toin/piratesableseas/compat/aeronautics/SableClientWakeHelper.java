@@ -236,14 +236,14 @@ public final class SableClientWakeHelper {
         List<Vec3> bowSplashPositions = new ArrayList<>();
 
         if (!state.cachedHullBlocks.isEmpty()) {
-            Map<BlockPos, Vec3> touchingBlocks = new HashMap<>();
             double maxWaterlineFwdProj = -Double.MAX_VALUE;
 
             for (BlockPos plotBlock : state.cachedHullBlocks) {
                 Vec3 localCenter = Vec3.atCenterOf(plotBlock);
                 Vec3 worldPos = (pose != null) ? pose.transformPosition(localCenter) : Sable.HELPER.projectOutOfSubLevel(level, localCenter);
 
-                float waveY = GerstnerOcean.getVisualSurfaceHeight((float) worldPos.x, (float) worldPos.z, gameTime, 1.0f);
+                if (worldPos.y - (float) GerstnerOcean.getRestSurfaceHeight() < -2.0) continue;
+                float waveY = GerstnerOcean.getVisualSurfaceHeight(level, (float) worldPos.x, (float) worldPos.z, gameTime, 1.0f);
                 double deltaY = worldPos.y - waveY;
 
                 // Block is at the waterline touching / cutting the waves
@@ -257,7 +257,6 @@ public final class SableClientWakeHelper {
                         }
                     }
 
-                    touchingBlocks.put(plotBlock, worldPos);
                     currentWaterlinePositions.put(plotBlock, worldPos);
 
                     Vec3 toBlock = worldPos.subtract(subLevelCenter);
@@ -273,7 +272,7 @@ public final class SableClientWakeHelper {
             // and within the foremost 1.2m of the prow cutwater. The back/stern is 100% excluded.
             if (maxWaterlineFwdProj > 0.0) {
                 double minFrontCutoff = Math.max(0.0, maxWaterlineFwdProj - 1.2);
-                for (Map.Entry<BlockPos, Vec3> entry : touchingBlocks.entrySet()) {
+                for (Map.Entry<BlockPos, Vec3> entry : currentWaterlinePositions.entrySet()) {
                     Vec3 worldPos = entry.getValue();
                     Vec3 toBlock = worldPos.subtract(subLevelCenter);
                     double fwdProj = toBlock.x * fwdWorld.x + toBlock.z * fwdWorld.z;
@@ -291,7 +290,7 @@ public final class SableClientWakeHelper {
             List<Vec3> fallbackWaterline = new ArrayList<>();
 
             for (Vec3 pt : perimeter) {
-                float waveY = GerstnerOcean.getVisualSurfaceHeight((float) pt.x, (float) pt.z, gameTime, 1.0f);
+                float waveY = GerstnerOcean.getVisualSurfaceHeight(level, (float) pt.x, (float) pt.z, gameTime, 1.0f);
                 float factor = OceanEnvironment.getWaveFactor(level, pt.x, pt.z);
                 if (factor <= 0.02f) {
                     BlockPos fluidPos = BlockPos.containing(pt.x, waveY, pt.z);

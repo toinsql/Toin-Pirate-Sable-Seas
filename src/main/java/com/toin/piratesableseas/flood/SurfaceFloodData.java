@@ -17,6 +17,13 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class SurfaceFloodData extends SavedData {
     private static final Factory<SurfaceFloodData> FACTORY = new Factory<>(SurfaceFloodData::new, SurfaceFloodData::read);
     public static final Map<Long, Float> CLIENT = new HashMap<>();
+    private static long clientRevision;
+    public static long clientRevision() { return clientRevision; }
+    public static void replaceClient(long[] positions, float[] levels) {
+        CLIENT.clear();
+        for (int i = 0; i < levels.length; i++) CLIENT.put(positions[i], levels[i]);
+        clientRevision++;
+    }
     public final SurfaceFloodGrid grid = new SurfaceFloodGrid();
     private boolean syncDirty;
     private void changed() { setDirty(); syncDirty = true; }

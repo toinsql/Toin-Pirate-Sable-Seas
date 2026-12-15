@@ -179,6 +179,56 @@ public final class CoastalWaveField {
         }
     }
 
+    /** One frame of integer mesh queries. Resolve the four-node stencil's chunks once,
+     * including the negative-side halo. Snapshot arrays are immutable after publication. */
+    public static final class MeshShore implements CoastalWaveMath.GridQuery {
+        private final int[][] chunks;
+        private final float[] readiness;
+        private int startX, startZ, width;
+        private double phase;
+
+        public MeshShore(int maxWidth) {
+            int span = (maxWidth + 30) / 16 + 1;
+            chunks = new int[span * span][];
+            readiness = new float[chunks.length];
+        }
+
+        public void capture(Level level, int x, int z, int count, double tick) {
+            startX = (x - 1) >> 4;
+            startZ = (z - 1) >> 4;
+            width = ((z + count - 1) >> 4) - startZ + 1;
+            int rows = ((x + count - 1) >> 4) - startX + 1;
+            phase = tick;
+            Arrays.fill(chunks, null);
+            State source = level.dimension() == Level.OVERWORLD ? state(level, false) : null;
+            if (source == null) return;
+            synchronized (source) {
+                for (int i = 0; i < rows; i++) for (int j = 0; j < width; j++) {
+                    Snapshot s = source.fields.get(ChunkPos.asLong(startX + i, startZ + j));
+                    if (s == null || tick >= s.expiresAt() || s.nodes().length != 256) continue;
+                    int index = i * width + j;
+                    chunks[index] = s.nodes();
+                    readiness[index] = (float) (CoastalWaveMath.smooth(s.activeFrom(), s.activeFrom() + 8.0, tick)
+                            * (1.0 - CoastalWaveMath.smooth(s.expiresAt() - 10.0, s.expiresAt(), tick)));
+                }
+            }
+        }
+
+        @Override public long node(int x, int z, double tick) {
+            int index = ((x >> 4) - startX) * width + ((z >> 4) - startZ);
+            int[] nodes = chunks[index];
+            return nodes == null ? CoastalWaveMath.readyNode(UNKNOWN_NODE, 0)
+                    : CoastalWaveMath.readyNode(nodes[((z & 15) << 4) | (x & 15)], readiness[index]);
+        }
+
+        public boolean sampleLowShore(int x, int z, double[] out) {
+            if (((node(x, z, phase) >>> 13) & 3) != CoastalWaveMath.LOW_SHORE) return false;
+            CoastalWaveMath.sampleShore(this, x, z, phase, out);
+            out[13] = CoastalWaveMath.LOW_SHORE;
+            return true;
+        }
+    }
+
     /** The ocean mesh uses only low shores for foam. A miss leaves the scratch output untouched. */
     public static boolean sampleLowShore(Level level, double x, double z, double tick, double[] out) {
         return sampleShore(level, x, z, tick, out, true);

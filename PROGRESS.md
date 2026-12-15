@@ -17,7 +17,11 @@ The handoff above records the November 16 integration. Later results and pending
 
 ### OPT2 — 2026-12-14
 
-The flooded hull met the SDV target on the 60 s moving route. All 12 five-second windows passed both with and without JFR. Without JFR the client averaged 47.33 FPS with SDV (p95 27.60 ms) and 74.10 FPS without shaders (p95 20.15 ms, 0/12 windows). Of 1,229 over-budget frames without shaders, 1,193 included a client tick. Prioritize client tick costs together with hull contact. Other scenarios still need confirmation.
+The flooded hull passed the 60 FPS and 30 FPS targets twice per mode on the reference camera route in `runClient` at 854 × 480, HIGH, eight chunks and VSync off. The final runs averaged 94.70 FPS without shaders and 57.52 FPS with SDV. Frame p95 was 15.206 ms and 23.458 ms respectively. All twelve five-second windows passed per run. Replaying the player's nine wave commands separately passed 7/12 and 10/12 windows. Investigate tick spikes in that variant and verify longer sailing routes.
+
+Sable ship lookup now resolves the method per container class to avoid scanning the plot array when switching between client and integrated server. Hull contact runs alongside near surface shading. The client reuses coastal cells and flooded corner depths. All 437 local tests and three graphics checks passed. The isolated index passed 436 tests and the same checks. The FPS runs include the pre-existing outer mesh prepass. [Results and reproduction](docs/notes/OPT2_performance.md)
+
+Earlier that day the flooded hull met the SDV target on the 60 s moving route. All 12 five-second windows passed both with and without JFR. Without JFR the client averaged 47.33 FPS with SDV (p95 27.60 ms) and 74.10 FPS without shaders (p95 20.15 ms, 0/12 windows). Of 1,229 over-budget frames without shaders, 1,193 included a client tick.
 
 The renderer precomputes near wave samples and ambient foam on a worker and skips offscreen geometry on the immediate path. Sharing the seam code across LODs brought the main method down to 6,906 bytes and JFR confirmed JIT compilation. The local build retained the prior outer-ring prepass. All 434 tests and three graphics checks passed. The isolated commit passed 433 tests. [Timing, build and screenshots](docs/notes/OPT2_performance.md)
 

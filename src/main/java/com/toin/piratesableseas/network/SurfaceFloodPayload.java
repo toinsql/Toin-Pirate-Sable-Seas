@@ -24,6 +24,6 @@ public record SurfaceFloodPayload(long[] positions, float[] levels) implements C
     private void write(FriendlyByteBuf b) { b.writeVarInt(levels.length); for (int i = 0; i < levels.length; i++) { b.writeLong(positions[i]); b.writeFloat(levels[i]); } }
     @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     public static void handle(SurfaceFloodPayload payload, IPayloadContext context) {
-        context.enqueueWork(() -> { SurfaceFloodData.CLIENT.clear(); for (int i = 0; i < payload.levels.length; i++) SurfaceFloodData.CLIENT.put(payload.positions[i], payload.levels[i]); });
+        context.enqueueWork(() -> SurfaceFloodData.replaceClient(payload.positions, payload.levels));
     }
 }

@@ -11,6 +11,29 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class HullViewMaskTest {
+    @Test void parallelContactMatchesSerialAtEveryQuarterAndBetweenSamples() throws Exception {
+        var hull = hulls(identity());
+        var serial = new RenderedOceanSurface();
+        var parallel = new RenderedOceanSurface();
+        for (var surface : List.of(serial, parallel))
+            surface.set(0, new float[]{8, 8, 0, 0}, new boolean[]{true, true, true, true}, -4, -4, 16, 1, 2);
+        double rest = 3;
+        serial.contact.prepare(serial, hull, 0, 10, 0, 32, rest);
+        Thread caller = Thread.currentThread();
+        boolean[] finished = {false};
+        parallel.contact.prepare(parallel, hull, 0, 10, 0, 32, null, 0, 0, rest, () -> {
+            assertSame(caller, Thread.currentThread());
+            finished[0] = true;
+        });
+        assertTrue(finished[0]);
+        assertTrue(parallel.contact.at(0, 3.5) < 0);
+        assertTrue(hull.mayClip(-1, 1, 2, 4));
+        assertFalse(hull.mayClip(1000, 1001, 1000, 1001));
+        assertEquals(serial.contact.submerged(), parallel.contact.submerged());
+        for (int i = -16; i <= 64; i++) for (int j = -16; j <= 64; j++)
+            assertEquals(serial.heightAt(i / 8.0, j / 8.0), parallel.heightAt(i / 8.0, j / 8.0));
+    }
+
     @Test void contactDistanceMatchesFloatHypotNearRoundingBoundaries() {
         for (float edge : new float[]{0.1f, 0.65f, 1.0f, 1.7f, Float.MIN_NORMAL, Float.MAX_VALUE}) {
             double midpoint = ((double) edge + Math.nextDown(edge)) / 2;

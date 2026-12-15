@@ -76,7 +76,18 @@ public final class SableSubLevelHandler {
     private static Method handleAddVelocityMethod = null;
     private static Method handleGetLinVelMethod = null;
     private static Method handleGetAngVelMethod = null;
-    private static Method getAllSubLevelsMethod = null;
+    // Both sides override getAllSubLevels. A Method from one sibling cannot
+    // be invoked on the other in an integrated game. Cache access, never membership.
+    private static final ClassValue<Method> SUBLEVEL_LIST = new ClassValue<>() {
+        @Override protected Method computeValue(Class<?> type) {
+            for (String name : new String[]{"getAllSubLevels", "subLevels"}) {
+                try {
+                    return type.getMethod(name);
+                } catch (NoSuchMethodException ignored) {}
+            }
+            return null;
+        }
+    };
     private static Method getLastNetworkedStoppedMethod = null;
     private static Method getQueuedForceGroupsMethod = null;
     private static Field subLevelsArrayField = null;
@@ -476,34 +487,26 @@ public final class SableSubLevelHandler {
      * Robustly collects all active sub-levels from SubLevelContainer without dangerous method invocations.
      * Uses direct fast path and scans declared fields across class hierarchy (Maps, Collections, Arrays).
      */
-    private static List<Object> getAllSubLevels(Object container) {
+    static List<Object> getAllSubLevels(Object container) {
         List<Object> result = new ArrayList<>();
         if (container == null) return result;
 
         // 1. Direct lock-free query: SubLevelContainer.getAllSubLevels() / subLevels()
         try {
-            if (getAllSubLevelsMethod == null) {
-                try {
-                    getAllSubLevelsMethod = container.getClass().getMethod("getAllSubLevels");
-                } catch (Throwable t) {
-                    try {
-                        getAllSubLevelsMethod = container.getClass().getMethod("subLevels");
-                    } catch (Throwable ignored) {}
-                }
-            }
-            if (getAllSubLevelsMethod != null) {
-                Object directVal = getAllSubLevelsMethod.invoke(container);
-                if (directVal instanceof Collection<?> col && !col.isEmpty()) {
+            Method list = SUBLEVEL_LIST.get(container.getClass());
+            if (list != null) {
+                Object directVal = list.invoke(container);
+                if (directVal instanceof Collection<?> col) {
+                    if (col.isEmpty()) return result;
                     for (Object elem : col.toArray()) {
                         if (elem != null && isSubLevelInstance(elem)) {
                             result.add(elem);
                         }
                     }
                     if (!result.isEmpty()) return result;
-                } else if (directVal != null && directVal.getClass().isArray()) {
-                    int len = java.lang.reflect.Array.getLength(directVal);
-                    for (int i = 0; i < len; i++) {
-                        Object elem = java.lang.reflect.Array.get(directVal, i);
+                } else if (directVal instanceof Object[] elements) {
+                    if (elements.length == 0) return result;
+                    for (Object elem : elements) {
                         if (elem != null && isSubLevelInstance(elem)) {
                             result.add(elem);
                         }
@@ -529,10 +532,8 @@ public final class SableSubLevelHandler {
             }
             if (subLevelsArrayField != null) {
                 Object arr = subLevelsArrayField.get(container);
-                if (arr != null && arr.getClass().isArray()) {
-                    int len = java.lang.reflect.Array.getLength(arr);
-                    for (int i = 0; i < len; i++) {
-                        Object elem = java.lang.reflect.Array.get(arr, i);
+                if (arr instanceof Object[] elements) {
+                    for (Object elem : elements) {
                         if (elem != null && isSubLevelInstance(elem)) {
                             result.add(elem);
                         }

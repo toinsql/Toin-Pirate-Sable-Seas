@@ -91,11 +91,11 @@ public abstract class EntityWaveMixin {
         if (world == null || world.dimension() != Level.OVERWORLD) {
             return false;
         }
-        if (!GerstnerOcean.isWaveColumn(world, this.getX(), this.getZ())) {
-            return false;
-        }
         double seaLevel = GerstnerOcean.getSeaLevel();
         if (posY > seaLevel + 30.0 || posY < seaLevel - 40.0) {
+            return false;
+        }
+        if (!GerstnerOcean.isWaveColumn(world, this.getX(), this.getZ())) {
             return false;
         }
         BlockPos checkPos = BlockPos.containing(this.getX(), seaLevel - 1.0, this.getZ());
@@ -125,12 +125,8 @@ public abstract class EntityWaveMixin {
         }
         double posY = this.getY();
         if (isInsideOceanWaterColumn(posY)) {
-            float waveHeight = getSyncedWaveHeight(this.getX(), this.getZ());
-            if (posY < waveHeight) {
-                cir.setReturnValue(true);
-            } else {
-                cir.setReturnValue(false);
-            }
+            cir.setReturnValue(posY < (float) GerstnerOcean.getRestSurfaceHeight()
+                    || posY < getSyncedWaveHeight(this.getX(), this.getZ()));
         }
     }
 
@@ -148,12 +144,8 @@ public abstract class EntityWaveMixin {
                 return;
             }
             if (isInsideOceanWaterColumn(eyeY)) {
-                float waveHeight = getSyncedWaveHeight(this.getX(), this.getZ());
-                if (eyeY < waveHeight) {
-                    cir.setReturnValue(true);
-                } else {
-                    cir.setReturnValue(false);
-                }
+                cir.setReturnValue(eyeY < (float) GerstnerOcean.getRestSurfaceHeight()
+                        || eyeY < getSyncedWaveHeight(this.getX(), this.getZ()));
             }
         }
     }

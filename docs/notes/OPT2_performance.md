@@ -1316,3 +1316,46 @@ foreach ($mode in 'sodium','sdv') {
     & "$qa/dec14/stats.ps1" $name
 }
 ```
+
+### 14/12/2026 · Consulta de navios do Sable no `runClient`
+
+Na versão 2.0.5 do Sable, os contêineres do servidor e do cliente sobrescrevem `getAllSubLevels`. A primeira classe consultada fornecia o método usado pelos dois lados. Ao invocá-lo na outra classe, a falha de reflexão levava a uma varredura da matriz de lotes. O tamanho padrão dessa matriz é 128 × 128. Agora cada classe tem seu próprio método em `ClassValue`. Cada chamada lê a lista atual, inclusive quando está vazia. A descoberta por campos continua disponível para versões sem o método público.
+
+O cálculo de contato usa a pose capturada e a malha fechada do quadro atual. A thread do jogo continua responsável por consultar mundo, luz, bioma e velocidade da água. O cálculo das bordas precede a interpolação dos atributos. Para a malha próxima, a busca costeira reutiliza os dados dos chunks com a margem de uma coluna exigida pela interpolação. Outras mudanças evitam recortes fora do alcance do casco, descartam soluções de altura desnecessárias abaixo do repouso e reaproveitam as profundidades dos cantos alagados até o próximo pacote.
+
+#### Medições com o Gradle
+
+O lançador no F executou `runClient` com uma cópia do cenário `ship-flood`, 86 células internas e volume inicial 43. A rota movimenta uma câmera espectadora lateralmente. Não houve condução do navio. Usamos 854 × 480, HIGH, 8 chunks de renderização e simulação, VSync desligado, limite de 260 FPS, heap de 2.304 MiB, Sodium 0.8.13, Iris 1.8.14-beta.1 e Wakes 1.4.1. As capturas usaram 35 s de aquecimento e 60 s de medição. Cada janela de 5 s exige p95 de até 1/60 s sem pack ou 1/30 s com Super Duper Vanilla. Esse critério permite quedas isoladas. Os tempos abaixo estão em milissegundos.
+
+| Captura | FPS médios | Mediana | p95 | p99 | Janelas aprovadas |
+|---|---:|---:|---:|---:|---:|
+| [Referência local sem pack](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/pace/devbase-sodium.csv) | 76,85 | 11,441 | 18,483 | 22,806 | 0/12 |
+| [Primeiro ensaio de contato paralelo](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/pace/pair-sodium.csv) | 74,92 | 11,462 | 19,954 | 24,164 | 0/12 |
+| [Antes de separar os métodos do Sable](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/pace/mid-sodium.csv) | 80,63 | 10,968 | 17,972 | 23,471 | 1/12 |
+| [Após a correção, sem pack](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/pace/sides-sodium-windows.csv) | 92,85 | 9,656 | 15,354 | 18,582 | 12/12 |
+| [Após a correção, SDV](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/pace/sides-sdv-windows.csv) | 54,37 | 16,914 | 24,569 | 29,927 | 12/12 |
+| [Repetição final, sem pack](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/pace/ocean-sodium-windows.csv) | 94,70 | 9,577 | 15,206 | 17,733 | 12/12 |
+| [Repetição final, SDV](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/pace/ocean-sdv-windows.csv) | 57,52 | 15,593 | 23,458 | 27,270 | 12/12 |
+| [Ajustes da sessão, referência sem pack](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/pace/settingsbase-sodium.csv) | 67,77 | 12,695 | 21,589 | 27,222 | 0/12 |
+| [Ajustes da sessão, sem pack](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/pace/settings-sodium-windows.csv) | 85,82 | 10,424 | 16,680 | 19,184 | 7/12 |
+| [Ajustes da sessão, SDV](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/pace/settings-sdv-windows.csv) | 53,62 | 16,863 | 26,702 | 35,541 | 10/12 |
+
+Na verificação final foram 5.682 quadros sem pack e 3.451 com SDV. As janelas mais lentas tiveram p95 de 16,6151 e 24,9609 ms, respectivamente. A margem sem pack foi de apenas 0,052 ms nessa janela. No minuto inteiro, 1,87% e 0,20% dos quadros ultrapassaram os respectivos limites. A auditoria usa o instante central de cada quadro e o tempo em nanossegundos antes do arredondamento. [Medições por captura](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/pace/official.csv) · [Imagem final sem pack](F:/SableSeas-OPT2-c0521d8/phase-dec14-ocean-sodium/sample-end.png) · [Imagem final com SDV](F:/SableSeas-OPT2-c0521d8/phase-dec14-ocean-sdv/sample-end.png).
+
+A rota de referência força altura 5. O ensaio adicional reproduz os nove comandos observados no log do jogador. Altura 3, nitidez 2, distância 2, aleatoriedade 3, opacidade da espuma 2, gatilho de tempestade 0,5, quantidade e separação das cristas 3 e concentração 0,1. Na sessão original o VSync estava ligado. Os arquivos e as opções do jogador ficaram intactos. A [variante descartada](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/pace/surf-sodium.csv) agrupava as consultas de compartimentos, estendia a leitura costeira à malha média e mudava a etapa da espuma de tempestade. Ela mediu 86,35 FPS, p95 de 16,882 ms e 5/12 janelas sem pack com os nove ajustes. A versão mantida preserva o cálculo anterior dessas etapas.
+
+Os logs ainda registram mensagens do Sable sobre movimento de subnível inexistente, inclusive na referência anterior à correção. As capturas completaram a rota e o salvamento. [Imagem sem pack](F:/SableSeas-OPT2-c0521d8/phase-dec14-sides-sodium/sample-end.png) · [Imagem com SDV](F:/SableSeas-OPT2-c0521d8/phase-dec14-sides-sdv/sample-end.png) · [Configuração da sessão com SDV](F:/SableSeas-OPT2-c0521d8/phase-dec14-settings-sdv/gradle.log).
+
+O [build do diretório de trabalho](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/pace/final-build.log) passou nos 437 testes e nas verificações `sdvMarineCheck`, `vanillaMarineFogCheck` e `shipWindowCheck`. O [build do índice isolado](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/pace/index-test.log) passou nos 436 testes disponíveis e nas mesmas verificações. As medições de FPS incluem o pré-cálculo das malhas externas que já estava no diretório, separado do commit desta etapa. O [JAR do diretório](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/pace/Toin-Pirate-Sable-Seas-0.0.5.jar) não inclui o capturador de QA.
+
+Para repetir, use um nome novo na raiz do projeto. O arquivo `run-pace.ps1` aplica os nove comandos na cópia do mundo e `run.ps1` usa a altura de referência.
+
+```powershell
+$qa = 'F:/SableSeas-OPT2-c0521d8/_qa/frame-phases'
+foreach ($mode in 'sodium','sdv') {
+    $name = "$(Get-Date -Format yyyyMMdd-HHmmss)-$mode"
+    & "$qa/run.ps1" -Scene ship-flood -Run "phase-dec14-$name" -Mode $mode -Production -Motion -TimingOnly -SampleSeconds 60 -HeapMiB 2304 -GradleHeapMiB 1600
+    & "$qa/pace/stats.ps1" $name
+    & "$qa/pace/verify.ps1" $name
+}
+```

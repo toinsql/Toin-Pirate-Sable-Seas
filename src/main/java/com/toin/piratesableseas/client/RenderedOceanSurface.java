@@ -84,8 +84,11 @@ final class RenderedOceanSurface {
     double rawHeightAt(double x, double z) {
         for (Grid g : grids) {
             if (g.steps <= 0 || x < g.minX || z < g.minZ || x > g.minX + g.step * g.steps || z > g.minZ + g.step * g.steps) continue;
-            double fx = (x - g.minX) / g.step;
-            double fz = (z - g.minZ) / g.step;
+            double fx = x - g.minX, fz = z - g.minZ;
+            if (g.step != 1) {
+                fx /= g.step;
+                fz /= g.step;
+            }
             int i = Math.min(g.steps - 1, (int) fx);
             int j = Math.min(g.steps - 1, (int) fz);
             int a = i * g.count + j, b = (i + 1) * g.count + j;

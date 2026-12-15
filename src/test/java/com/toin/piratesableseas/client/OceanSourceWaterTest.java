@@ -86,4 +86,15 @@ class OceanSourceWaterTest {
                 new BlockPos(-17, 62, 31)));
         assertEquals(0, calls.get());
     }
+
+    @Test void rowReadsEveryPositionButResolvesItsChunkOnce() {
+        var calls = new AtomicInteger();
+        var wet = level(true, Fluids.WATER.getSource(false), calls);
+        var row = new OceanRenderer.WaterColumns();
+        for (int z = 16; z < 32; z++) assertTrue(row.read(wet, new BlockPos(-17, 62, z)));
+        assertEquals(1, calls.get());
+        var dry = level(false, Fluids.WATER.getSource(false), calls);
+        assertFalse(new OceanRenderer.WaterColumns().read(dry, new BlockPos(-17, 62, 24)));
+        assertEquals(1, calls.get());
+    }
 }

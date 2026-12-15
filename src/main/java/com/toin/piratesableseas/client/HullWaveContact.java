@@ -6,6 +6,8 @@ import com.toin.piratesableseas.hull.HullCrestMask.ContactSurface;
 import com.toin.piratesableseas.hull.HullCrestMask.Rim;
 import com.toin.piratesableseas.flood.WaveImpactMath;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
+import com.toin.piratesableseas.ocean.OceanSamplingWorker;
+import com.toin.piratesableseas.hull.HullInteriorQuery.RenderHulls.WaterView;
 import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -14,6 +16,7 @@ import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.Collections;
 import java.util.Map;
+import java.util.List;
 import java.util.Set;
 import net.minecraft.client.multiplayer.ClientLevel;
 
@@ -75,22 +78,33 @@ final class HullWaveContact {
 
     void prepare(RenderedOceanSurface ocean, HullInteriorQuery.RenderHulls hulls,
             double cx, double cy, double cz, double radius, double seaLevel) {
-        prepare(ocean, hulls, cx, cy, cz, radius, null, 0, 0, seaLevel);
+        prepare(ocean, hulls, cx, cy, cz, radius, null, 0, 0, seaLevel, null);
     }
 
     void prepare(RenderedOceanSurface ocean, HullInteriorQuery.RenderHulls hulls,
-            double cx, double cy, double cz, double radius, ClientLevel level, long tick, float partial) {
-        prepare(ocean, hulls, cx, cy, cz, radius, level, tick, partial, GerstnerOcean.getRestSurfaceHeight());
+            double cx, double cy, double cz, double radius, ClientLevel level, long tick, float partial,
+            Runnable finishMaterials) {
+        prepare(ocean, hulls, cx, cy, cz, radius, level, tick, partial, GerstnerOcean.getRestSurfaceHeight(), finishMaterials);
     }
 
-    private void prepare(RenderedOceanSurface ocean, HullInteriorQuery.RenderHulls hulls,
-            double cx, double cy, double cz, double radius, ClientLevel level, long tick, float partial, double seaLevel) {
+    void prepare(RenderedOceanSurface ocean, HullInteriorQuery.RenderHulls hulls,
+            double cx, double cy, double cz, double radius, ClientLevel level, long tick, float partial,
+            double seaLevel, Runnable finishMaterials) {
         if (level != lastLevel) { motions.clear(); lastLevel = level; }
         motions.values().removeIf(motion -> tick - motion.tick > 40 || tick < motion.tick);
-        if (hulls.isEmpty()) return;
-        for (var view : hulls.windowViews(cx, cy, cz, radius)) {
+        List<WaterView> views = hulls.isEmpty() ? List.of() : hulls.windowViews(cx, cy, cz, radius);
+        // Only the immutable poses and sealed height/water grids cross threads.
+        // runPair joins even if lighting fails, before any scratch buffers can be reused.
+        if (finishMaterials == null) stampViews(ocean, views, cx, cy, cz, seaLevel);
+        else if (views.isEmpty()) finishMaterials.run();
+        else OceanSamplingWorker.runPair(finishMaterials, () -> stampViews(ocean, views, cx, cy, cz, seaLevel));
+        if (level != null) prepareRims(ocean, views, cx, cy, cz, level, tick, partial);
+    }
+
+    private void stampViews(RenderedOceanSurface ocean, List<WaterView> views,
+            double cx, double cy, double cz, double seaLevel) {
+        for (var view : views) {
             var crest = view.map().crestMask();
-            Motion motion = level == null ? null : motions.computeIfAbsent(view.sublevel(), ignored -> new Motion());
             double waterAboveHull = leastCover(ocean, view, cx, cy, cz, seaLevel);
             double upY = 1 - 2 * (view.qx() * view.qx() + view.qz() * view.qz());
             double tiltStrength = OceanMeshMath.smoothstep(TILTED_CONTACT_UP, LEVEL_CONTACT_UP, upY);
@@ -103,7 +117,14 @@ final class HullWaveContact {
                 project(view, cx, cy, cz, support.minX(), support.y(), support.maxZ(), c);
                 stamp(ocean, a, b, c, Math.min(CLEARANCE, support.depth() * 0.5) * view.sy(), strength, reach, seaLevel);
             }
-            if (motion == null) continue;
+        }
+    }
+
+    private void prepareRims(RenderedOceanSurface ocean, List<WaterView> views,
+            double cx, double cy, double cz, ClientLevel level, long tick, float partial) {
+        for (var view : views) {
+            var crest = view.map().crestMask();
+            Motion motion = motions.computeIfAbsent(view.sublevel(), ignored -> new Motion());
             if (motion.tick != tick) {
                 motion.previous = motion.current;
                 motion.px = motion.x; motion.py = motion.y; motion.pz = motion.z;
@@ -287,6 +308,7 @@ final class HullWaveContact {
         if (!affects((int) Math.floor(x), (int) Math.floor(z), 1)) return 0;
         double gx = x * STEPS, gz = z * STEPS;
         int i = (int) Math.floor(gx), j = (int) Math.floor(gz);
+        if (gx == i && gz == j) return offset(sample(i, j));
         return HullSurfaceMask.interpolate(offset(sample(i, j)), offset(sample(i, j + 1)),
                 offset(sample(i + 1, j + 1)), offset(sample(i + 1, j)),
                 (float) (gx - i), (float) (gz - j));

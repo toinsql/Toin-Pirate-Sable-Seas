@@ -55,7 +55,9 @@ public abstract class LevelWaveMixin {
 
         SABLESEAS$GUARD.set(Boolean.TRUE);
         try {
-            if (!GerstnerOcean.isWaveColumn(self, pos.getX() + 0.5, pos.getZ() + 0.5)) {
+            double x = pos.getX() + 0.5, z = pos.getZ() + 0.5;
+            float factor = GerstnerOcean.getWaveFactor(self, x, z);
+            if (!(factor > GerstnerOcean.MIN_ACTIVE_FACTOR)) {
                 return;
             }
 
@@ -69,9 +71,9 @@ public abstract class LevelWaveMixin {
                 return;
             }
 
-            float waveHeight = GerstnerOcean.getVisualSurfaceHeight(self, pos.getX() + 0.5, pos.getZ() + 0.5, self.getGameTime(), 0.0f);
-
-            if (py < waveHeight) {
+            // smoothSwell is nonnegative. Below the rounded rest height no inverse solve is needed.
+            if (py < (float) GerstnerOcean.getRestSurfaceHeight() || py < GerstnerOcean.toVisualSurfaceHeight(
+                    GerstnerOcean.getWaveHeight(x, z, self.getGameTime(), 0.0f), factor)) {
                 if (chunk.getBlockState(pos).getCollisionShape(self, pos).isEmpty()) {
                     cir.setReturnValue(Fluids.WATER.getSource(false));
                 }

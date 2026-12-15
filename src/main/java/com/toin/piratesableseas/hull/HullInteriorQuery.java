@@ -193,15 +193,26 @@ public final class HullInteriorQuery {
             return null;
         }
 
+        // Raised foam shares the water quad's XZ footprint. A rejection covers every layer.
+        public boolean mayClip(double minX, double maxX, double minZ, double maxZ) {
+            for (Candidate c : candidates)
+                if (overlaps(c, minX, maxX, minZ, maxZ)) return true;
+            return false;
+        }
+
+        private static boolean overlaps(Candidate c, double minX, double maxX, double minZ, double maxZ) {
+            if (c.map.renderBoxes().isEmpty()) return false;
+            double dx = Math.max(0, Math.max(minX - c.cx, c.cx - maxX));
+            double dz = Math.max(0, Math.max(minZ - c.cz, c.cz - maxZ));
+            return dx * dx + dz * dz <= c.radiusSquared;
+        }
+
         /** Cheap world rejection, then exact clipping against cached plot-space boxes. */
         public void clip(HullQuadClip clip, double[][] corners,
                 double minX, double maxX, double minY, double maxY, double minZ, double maxZ) {
             for (Candidate c : candidates) {
+                if (!overlaps(c, minX, maxX, minZ, maxZ)) continue;
                 List<HullInteriorMap.Box> boxes = c.map.renderBoxes();
-                if (boxes.isEmpty()) continue;
-                double dx = Math.max(0, Math.max(minX - c.cx, c.cx - maxX));
-                double dz = Math.max(0, Math.max(minZ - c.cz, c.cz - maxZ));
-                if (dx * dx + dz * dz > c.radiusSquared) continue;
                 double lx0 = Double.POSITIVE_INFINITY, ly0 = lx0, lz0 = lx0;
                 double lx1 = Double.NEGATIVE_INFINITY, ly1 = lx1, lz1 = lx1;
                 for (int i = 0; i < 4; i++) {

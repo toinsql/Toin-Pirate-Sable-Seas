@@ -2,7 +2,8 @@ package com.toin.piratesableseas.client;
 
 import com.toin.piratesableseas.flood.SurfaceFloodData;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
-import java.util.HashMap;
+import java.util.IdentityHashMap;
+import it.unimi.dsi.fastutil.longs.Long2DoubleOpenHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.RenderType;
@@ -14,6 +15,10 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 
 /** The same thin simulated water on terrain and exposed moving decks. */
 public final class SurfaceFloodRenderer {
+    // Only local corner depths depend exclusively on the latest complete payload.
+    // Ship pose, collisions, light and tint must still be read for this frame.
+    private static final Long2DoubleOpenHashMap DEPTHS = new Long2DoubleOpenHashMap();
+    private static long depthRevision = -1;
     private SurfaceFloodRenderer() {}
     public static void render(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS || SurfaceFloodData.CLIENT.isEmpty()) return;
@@ -21,13 +26,18 @@ public final class SurfaceFloodRenderer {
         var level = mc.level; var camera = event.getCamera().getPosition(); var frame = event.getPoseStack().last().pose();
         var sprite = mc.getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(ResourceLocation.withDefaultNamespace("block/water_still"));
         var buffers = mc.renderBuffers().bufferSource(); var out = buffers.getBuffer(RenderType.translucent());
-        var poses = new HashMap<String, double[]>(); double[] world = new double[3]; boolean drawn = false;
+        if (depthRevision != SurfaceFloodData.clientRevision()) {
+            DEPTHS.clear();
+            DEPTHS.defaultReturnValue(-1);
+            depthRevision = SurfaceFloodData.clientRevision();
+        }
+        var poses = new IdentityHashMap<ClientSubLevel, double[]>(); double[] world = new double[3]; boolean drawn = false;
         for (var entry : SurfaceFloodData.CLIENT.entrySet()) {
             BlockPos p = BlockPos.of(entry.getKey()); float amount = entry.getValue();
             if (amount <= 0.0001f || !level.hasChunk(p.getX() >> 4, p.getZ() >> 4) || level.getBlockState(p).blocksMotion()) continue;
             double[] pose = null;
             try { var raw = dev.ryanhcode.sable.Sable.HELPER.getContaining(level, p);
-                if (raw instanceof ClientSubLevel ship) pose = poses.computeIfAbsent(ship.getUniqueId().toString(), key -> WaterSprayRenderer.pose(ship));
+                if (raw instanceof ClientSubLevel ship) pose = poses.computeIfAbsent(ship, WaterSprayRenderer::pose);
             } catch (Throwable ignored) {}
             WaterSprayRenderer.world(pose, p.getX() + 0.5, p.getY(), p.getZ() + 0.5, world);
             if (camera.distanceToSqr(world[0], world[1], world[2]) > 96 * 96) continue;
@@ -48,11 +58,16 @@ public final class SurfaceFloodRenderer {
         if (drawn) buffers.endBatch(RenderType.translucent());
     }
     private static double corner(int x, int y, int z) {
+        long key = BlockPos.asLong(x, y, z);
+        double depth = DEPTHS.get(key);
+        if (depth >= 0) return depth;
         double sum = 0; int count = 0;
         for (int dx = -1; dx <= 0; dx++) for (int dz = -1; dz <= 0; dz++) {
             Float value = SurfaceFloodData.CLIENT.get(BlockPos.asLong(x + dx, y, z + dz));
             if (value != null && value > 0) { sum += value; count++; }
         }
-        return count == 0 ? 0 : sum / count;
+        depth = count == 0 ? 0 : sum / count;
+        DEPTHS.put(key, depth);
+        return depth;
     }
 }
