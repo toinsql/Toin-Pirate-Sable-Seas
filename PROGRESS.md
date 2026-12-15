@@ -15,6 +15,17 @@ Para começar um novo chat, leia [CONTEXT.md](CONTEXT.md). O [índice dos chats]
 The handoff above records the November 16 integration. Later results and pending checks appear below and in the chat index.
 ## Current state
 
+### Compatibilidade com Blueprint 8.2.5 — 2026-12-15
+
+O Blueprint 8.2.5 redireciona as animações de bloco e fluido em `ClientLevel.doAnimateTick` para disparar seus eventos. O `@WrapOperation` do Sable Seas envolve o redirecionamento de bloco e chama `original.call` quando a amostra deve animar. Água e colunas de bolhas no centro de uma célula seca omitem essa chamada. A consulta de fluido encadeia a leitura e devolve fluido vazio para água em interior seco. [Artefato do Blueprint](https://www.curseforge.com/minecraft/mc-mods/blueprint/files/10326879) · [MixinExtras](https://github.com/LlamaLad7/MixinExtras/wiki/WrapOperation)
+
+Os outros alvos revisados foram o tipo de fluido do corpo e dos olhos, a máscara de água do barco, a altura de esteira do Wakes, os dois modelos de corda do Simulated e a checagem de desenvolvimento do Registrate. Os pontos condicionais encadeiam a operação ou preservam o valor recebido quando o Sable Seas não precisa modificá-lo. A checagem do Registrate continua forçada para falso. O projeto ficou sem anotações `@Redirect` e conservou a opcionalidade já existente nos pontos de corda e Registrate.
+
+O `runClient` carregou NeoForge 21.1.244, Blueprint 8.2.5, Sable 2.0.5, Create Aeronautics 1.3.2, Create 6.0.10, Sodium 0.8.13 e Wakes 1.4.1. A sonda chamou o `doAnimateTick` transformado em uma cópia do mundo de QA com navios Sable. Água e coluna de bolhas no casco seco geraram zero eventos de bloco e zero eventos de fluido de água. Fora do casco, cada uma gerou um evento de bloco e um de fluido de água. Pedra no casco seco gerou um evento de bloco. O cliente salvou a cópia e encerrou. A sonda e o log estão em `build/qa/blueprint-825/`.
+
+O JAR de distribuição foi construído a partir do HEAD anterior mais os seis arquivos de mixin desta correção. Passaram 436 testes no build isolado e 437 no checkout completo. As seis classes modificadas são idênticas às usadas pela sonda, que ficou fora do JAR. O cliente de distribuição abriu a cópia com o mesmo conjunto de mods, vinculou quatro navios à hidrodinâmica, salvou as dimensões e encerrou com código 0. O log está em `build/qa/blueprint-release/phase-blueprint-825/logs/latest.log`. O Gradle nomeia o arquivo com 0.0.5 e o manifesto de mods mantém o valor preexistente 1.0.0.
+
+
 ### OPT2 — 2026-12-14
 
 The flooded hull passed the 60 FPS and 30 FPS targets twice per mode on the reference camera route in `runClient` at 854 × 480, HIGH, eight chunks and VSync off. The final runs averaged 94.70 FPS without shaders and 57.52 FPS with SDV. Frame p95 was 15.206 ms and 23.458 ms respectively. All twelve five-second windows passed per run. Replaying the player's nine wave commands separately passed 7/12 and 10/12 windows. Investigate tick spikes in that variant and verify longer sailing routes.

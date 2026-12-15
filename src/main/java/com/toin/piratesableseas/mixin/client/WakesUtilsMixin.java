@@ -1,5 +1,7 @@
 package com.toin.piratesableseas.mixin.client;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.toin.piratesableseas.hull.HullInteriorQuery;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
 import net.minecraft.world.entity.Entity;
@@ -8,7 +10,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -93,12 +94,13 @@ public abstract class WakesUtilsMixin {
         }
     }
 
-    @Redirect(
+    @WrapOperation(
             method = "placeWakeTrail(Lnet/minecraft/world/entity/Entity;)V",
             at = @At(value = "INVOKE", target = "Lcom/leclowndu93150/wakes/duck/ProducesWake;wakes$wakeHeight()Ljava/lang/Float;"),
             remap = false
     )
-    private static Float sableseas$oceanSimY(com.leclowndu93150.wakes.duck.ProducesWake producer) {
+    private static Float sableseas$oceanSimY(com.leclowndu93150.wakes.duck.ProducesWake producer,
+            Operation<Float> original) {
         if (producer instanceof Entity entity && entity.level().dimension() == Level.OVERWORLD) {
             if (sableseas$isEntityUnderwater(entity.level(), entity)) {
                 return null;
@@ -113,6 +115,6 @@ public abstract class WakesUtilsMixin {
                 }
             }
         }
-        return producer.wakes$wakeHeight();
+        return original.call(producer);
     }
 }

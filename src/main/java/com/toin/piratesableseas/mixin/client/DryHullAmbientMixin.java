@@ -1,6 +1,8 @@
 package com.toin.piratesableseas.mixin.client;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.toin.piratesableseas.client.IrisCompat;
 import com.toin.piratesableseas.hull.HullInteriorQuery;
 import java.util.function.Predicate;
@@ -15,6 +17,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -26,7 +29,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ClientLevel.class)
@@ -61,19 +63,20 @@ public abstract class DryHullAmbientMixin {
         return true;
     }
 
-    @Redirect(method = "doAnimateTick", at = @At(value = "INVOKE",
+    @WrapOperation(method = "doAnimateTick", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/level/block/Block;animateTick(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/util/RandomSource;)V"))
     private void sableseas$filterWaterBlockEffects(Block block, BlockState state,
-            net.minecraft.world.level.Level level, BlockPos pos, RandomSource random) {
+            Level level, BlockPos pos, RandomSource random, Operation<Void> original) {
         if ((state.is(Blocks.WATER) || state.is(Blocks.BUBBLE_COLUMN))
                 && HullInteriorQuery.isDryInterior(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5)) return;
-        block.animateTick(state, level, pos, random);
+        // Blueprint may already have redirected this call to dispatch its animate tick event.
+        original.call(block, state, level, pos, random);
     }
 
-    @Redirect(method = "doAnimateTick", at = @At(value = "INVOKE",
+    @WrapOperation(method = "doAnimateTick", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/multiplayer/ClientLevel;getFluidState(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/material/FluidState;"))
-    private FluidState sableseas$filterAmbientWater(ClientLevel level, BlockPos pos) {
-        FluidState fluid = level.getFluidState(pos);
+    private FluidState sableseas$filterAmbientWater(ClientLevel level, BlockPos pos, Operation<FluidState> original) {
+        FluidState fluid = original.call(level, pos);
         if (fluid.is(FluidTags.WATER) && HullInteriorQuery.isDryInterior(
                 level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5)) {
             return Fluids.EMPTY.defaultFluidState();

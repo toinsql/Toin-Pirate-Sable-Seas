@@ -1,8 +1,8 @@
 package com.toin.piratesableseas.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Redirect;
 
 /**
  * Neutralizes Registrate's dev-environment-only {@code IllegalStateException("Found unused register callbacks, see logs")}
@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin(targets = "com.tterrag.registrate.AbstractRegistrate", remap = false)
 public abstract class RegistrateDevFixMixin {
 
-    @Redirect(
+    @ModifyExpressionValue(
             method = "onRegister(Lnet/neoforged/neoforge/registries/RegisterEvent;)V",
             at = @At(
                     value = "INVOKE",
@@ -24,7 +24,7 @@ public abstract class RegistrateDevFixMixin {
             ),
             require = 0
     )
-    private boolean sableseas$fakeDevEnvironmentForRegistrate() {
+    private boolean sableseas$fakeDevEnvironmentForRegistrate(boolean original) {
         return false;
     }
 }

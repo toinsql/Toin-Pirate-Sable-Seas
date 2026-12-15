@@ -1,5 +1,7 @@
 package com.toin.piratesableseas.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.toin.piratesableseas.hull.HullInteriorQuery;
 import com.toin.piratesableseas.flood.FloodEntityMath;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
@@ -23,7 +25,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
@@ -250,18 +251,18 @@ public abstract class EntityWaveMixin {
     }
 
     // NeoForge scans all fluid types together; exclude only water before flow and height are accumulated.
-    @Redirect(method = "updateFluidHeightAndDoFluidPushing()V", at = @At(value = "INVOKE", remap = false,
+    @WrapOperation(method = "updateFluidHeightAndDoFluidPushing()V", at = @At(value = "INVOKE", remap = false,
             target = "Lnet/minecraft/world/level/material/FluidState;getFluidType()Lnet/neoforged/neoforge/fluids/FluidType;"))
-    private FluidType sableSeas$dryBodyFluidType(FluidState state) {
+    private FluidType sableSeas$dryBodyFluidType(FluidState state, Operation<FluidType> original) {
         if (state.is(FluidTags.WATER) && sableSeas$isDryAt(this.getY() + 0.1)) return NeoForgeMod.EMPTY_TYPE.value();
-        return state.getFluidType();
+        return original.call(state);
     }
 
-    @Redirect(method = "updateFluidOnEyes", at = @At(value = "INVOKE", remap = false,
+    @WrapOperation(method = "updateFluidOnEyes", at = @At(value = "INVOKE", remap = false,
             target = "Lnet/minecraft/world/level/material/FluidState;getFluidType()Lnet/neoforged/neoforge/fluids/FluidType;"))
-    private FluidType sableSeas$dryEyeFluidType(FluidState state) {
+    private FluidType sableSeas$dryEyeFluidType(FluidState state, Operation<FluidType> original) {
         if (state.is(FluidTags.WATER) && sableSeas$isDryAt(this.getEyeY())) return NeoForgeMod.EMPTY_TYPE.value();
-        return state.getFluidType();
+        return original.call(state);
     }
 }
 

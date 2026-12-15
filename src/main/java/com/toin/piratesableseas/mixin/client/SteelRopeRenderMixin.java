@@ -1,13 +1,12 @@
 package com.toin.piratesableseas.mixin.client;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.toin.piratesableseas.client.AnchorRenderer;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import dev.simulated_team.simulated.content.blocks.rope.strand.client.RopeStrandRenderer;
-import dev.simulated_team.simulated.index.SimPartialModels;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import dev.simulated_team.simulated.content.blocks.rope.strand.client.ClientRopePoint;
 import java.util.List;
@@ -21,15 +20,15 @@ public abstract class SteelRopeRenderMixin {
         return AnchorRenderer.stabilizeRopePoints(points);
     }
 
-    @Redirect(method = "render", at = @At(value = "FIELD", opcode = Opcodes.GETSTATIC,
+    @ModifyExpressionValue(method = "render", at = @At(value = "FIELD", opcode = Opcodes.GETSTATIC,
             target = "Ldev/simulated_team/simulated/index/SimPartialModels;ROPE:Ldev/engine_room/flywheel/lib/model/baked/PartialModel;"), require = 0)
-    private static PartialModel sableseas$segment() {
-        return AnchorRenderer.renderingSteelRope() ? AnchorRenderer.STEEL_SEGMENT : SimPartialModels.ROPE;
+    private static PartialModel sableseas$segment(PartialModel original) {
+        return AnchorRenderer.renderingSteelRope() ? AnchorRenderer.STEEL_SEGMENT : original;
     }
 
-    @Redirect(method = "render", at = @At(value = "FIELD", opcode = Opcodes.GETSTATIC,
+    @ModifyExpressionValue(method = "render", at = @At(value = "FIELD", opcode = Opcodes.GETSTATIC,
             target = "Ldev/simulated_team/simulated/index/SimPartialModels;ROPE_KNOT:Ldev/engine_room/flywheel/lib/model/baked/PartialModel;"), require = 0)
-    private static PartialModel sableseas$knot() {
-        return AnchorRenderer.renderingSteelRope() ? AnchorRenderer.STEEL_KNOT : SimPartialModels.ROPE_KNOT;
+    private static PartialModel sableseas$knot(PartialModel original) {
+        return AnchorRenderer.renderingSteelRope() ? AnchorRenderer.STEEL_KNOT : original;
     }
 }

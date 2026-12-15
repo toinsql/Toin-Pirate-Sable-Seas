@@ -1,5 +1,7 @@
 package com.toin.piratesableseas.mixin.client;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
@@ -17,7 +19,6 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
@@ -61,15 +62,15 @@ public abstract class BoatRenderMixin {
      * In shaders/Iris and custom translucent geometry, waterMask can render as an opaque black box
      * and is completely redundant because wave geometry is rendered dynamically.
      */
-    @Redirect(
+    @WrapOperation(
             method = "render(Lnet/minecraft/world/entity/vehicle/Boat;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/vehicle/Boat;isUnderWater()Z")
     )
-    private boolean redirectIsUnderWater(Boat boat) {
+    private boolean sableseas$hideWaveBoatWaterMask(Boat boat, Operation<Boolean> original) {
         if (boat instanceof WaveBoatAccess waveBoat && (waveBoat.sableSeas$isInOceanWaves() || waveBoat.sableSeas$isTiltHeld())) {
             return true; // Bypass waterMask rendering
         }
-        return boat.isUnderWater();
+        return original.call(boat);
     }
 
     @Inject(
