@@ -30,6 +30,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.joml.Matrix4f;
@@ -128,6 +129,7 @@ public class OceanRenderer {
     private static HullInteriorQuery.RenderHulls renderHulls;
     private static final HullSurfaceMask HULL_MASK = new HullSurfaceMask();
     private static final OceanVisibility VISIBILITY = new OceanVisibility();
+    private static final OceanTileVisibility VISIBLE_TILES = new OceanTileVisibility();
     private static final HullClippedQuadConsumer CLIPPED_WATER = new HullClippedQuadConsumer(true);
     private static final HullClippedQuadConsumer CLIPPED_FOAM = new HullClippedQuadConsumer(false);
     private static final HullClippedQuadConsumer CLIPPED_WHITECAPS = new HullClippedQuadConsumer(false);
@@ -167,6 +169,13 @@ public class OceanRenderer {
 
     public static HullInteriorQuery.RenderHulls wakeRenderHulls(Level level, float partialTick) {
         return level != null && displayedSurfaceLevel == level ? renderHulls : HullInteriorQuery.renderHulls(level, partialTick);
+    }
+
+    public static boolean oceanWakeHidden(ClientLevel level, Camera camera, double x, double z, int size, double shaderOffset) {
+        double sea = GerstnerOcean.getRestSurfaceHeight() + shaderOffset;
+        return WaterRenderVisibility.forCamera(level, camera.getPosition(), Minecraft.getInstance().levelRenderer.getFrustum())
+                .hidden(new AABB(x - 2, sea - 4, z - 2, x + size + 2,
+                        sea + GerstnerOcean.maxVisualSwell() + 4, z + size + 2));
     }
 
     // Pre-allocated flat buffers for Ring 2
@@ -273,6 +282,7 @@ public class OceanRenderer {
     }
 
     static void prepareFrame(net.neoforged.neoforge.client.event.RenderFrameEvent.Pre event) {
+        WaterRenderVisibility.beginFrame();
         Minecraft mc = Minecraft.getInstance();
         int width = previousNearWidth;
         previousNearWidth = 0;
@@ -429,7 +439,7 @@ public class OceanRenderer {
         ClientLevel level = mc.level;
         displayedSurfaceLevel = null;
         DISPLAYED_SURFACE.clear();
-        if (level == null) {
+        if (level == null || level.dimension() != Level.OVERWORLD) {
             return;
         }
         if (shoreFoamLevel != level) {
@@ -448,22 +458,24 @@ public class OceanRenderer {
             return;
         }
 
-        // Fast check: verify water exists near player (radius 48m, covers beaches, cliffs, docks, and boats)
-        mutPos.set(camPos.x, seaLevel - 1.0, camPos.z);
-        if (!hasSourceWaterColumn(level, mutPos)) {
-            boolean hasWaterNearby = false;
-            for (int dx = -48; dx <= 48; dx += 16) {
-                for (int dz = -48; dz <= 48; dz += 16) {
-                    mutPos.set(camPos.x + dx, seaLevel - 1.0, camPos.z + dz);
-                    if (hasSourceWaterColumn(level, mutPos)) {
-                        hasWaterNearby = true;
-                        break;
-                    }
-                }
-                if (hasWaterNearby) break;
-            }
-            if (!hasWaterNearby) return;
-        }
+        // Match the rendered square LODs, including the final vertices on chunk borders.
+        int snapX = ((int) Math.floor(camPos.x / 16.0)) * 16;
+        int snapZ = ((int) Math.floor(camPos.z / 16.0)) * 16;
+        int rawRadius0 = SableSeasConfig.Resolved.nearRadius();
+        int radius0 = Math.max(4, Math.min(MAX_RADIUS_0, (rawRadius0 / 4) * 4));
+        int rawRadius1 = SableSeasConfig.Resolved.midRadius();
+        int minR1 = ((radius0 + 16 + 15) / 16) * 16;
+        int radius1 = Math.min(MAX_RADIUS_1, Math.max(minR1, (rawRadius1 / 16) * 16));
+        int rawFarDist = SableSeasConfig.Resolved.farDistance();
+        int effectiveFar = Math.min(rawFarDist, Math.min(mc.options.getEffectiveRenderDistance() * 16, 512));
+        int r2 = Math.max(16, (effectiveFar / 16) * 16);
+        int meshRadius = r2 > radius1 ? r2 : r2 > radius0 ? radius1 : radius0;
+        double restY = GerstnerOcean.getRestSurfaceHeight();
+        int waterY = (int) (seaLevel - 1);
+        WaterRenderVisibility waterView = WaterRenderVisibility.forStage(event, level);
+        if (waterView.sealedBelowSea(waterY)
+                || !VISIBLE_TILES.prepare(level, waterView, snapX, snapZ, meshRadius,
+                        waterY, restY - 6.0, restY + GerstnerOcean.maxVisualSwell() + 6.0)) return;
 
         PoseStack poseStack = event.getPoseStack();
         Matrix4f poseMatrix = poseStack.last().pose();
@@ -516,30 +528,16 @@ public class OceanRenderer {
         FOAM_FIELD.update(level, camPos.x, camPos.z, dt, gameTime);
 
         // Shared 16-block grid snap center to eliminate mesh jitter and swimming during camera motion
-        int snapX = (int) Math.floor(camPos.x / 16.0) * 16;
-        int snapZ = (int) Math.floor(camPos.z / 16.0) * 16;
         double camX = camPos.x;
         double camY = camPos.y;
         double camZ = camPos.z;
 
-        // Wave render distance strictly follows player's render distance setting
-        int renderChunks = mc.options.getEffectiveRenderDistance();
-        int mcRenderDistBlocks = renderChunks * 16;
-
-        int rawRadius0 = SableSeasConfig.Resolved.nearRadius();
-        int radius0 = Math.max(4, Math.min(MAX_RADIUS_0, (rawRadius0 / 4) * 4));
         int steps0 = (radius0 * 2) / STEP_0;
         int count0 = steps0 + 1;
 
-        int rawRadius1 = SableSeasConfig.Resolved.midRadius();
-        int minR1 = ((radius0 + 16 + 15) / 16) * 16;
-        int radius1 = Math.min(MAX_RADIUS_1, Math.max(minR1, (rawRadius1 / 16) * 16));
         int steps1 = (radius1 * 2) / STEP_1;
         int count1 = steps1 + 1;
 
-        int rawFarDist = SableSeasConfig.Resolved.farDistance();
-        int effectiveFar = Math.min(rawFarDist, Math.min(mcRenderDistBlocks, 512));
-        int r2 = Math.max(16, (effectiveFar / 16) * 16);
         int step2 = 16;
         int steps2 = Math.min(MAX_STEPS_2, (r2 * 2) / step2);
         int count2 = steps2 + 1;
@@ -1129,7 +1127,8 @@ public class OceanRenderer {
         if (!isWaterCol0[idx00] && !isWaterCol0[idx10] && !isWaterCol0[idx11] && !isWaterCol0[idx01]) {
             return;
         }
-        if (VISIBILITY.outside(x0 - camX, z0 - camZ, STEP_0, camY, vertY0, idx00, idx10)
+        if ((VISIBLE_TILES.hidden((int) x0, (int) z0)
+                || VISIBILITY.outside(x0 - camX, z0 - camZ, STEP_0, camY, vertY0, idx00, idx10))
                 && !DISPLAYED_SURFACE.contact.affects((int) x0, (int) z0, STEP_0)) return;
 
         if (!renderHulls.isEmpty() && (renderHulls.mayClip(x0, x1, z0, z1)
@@ -1304,7 +1303,8 @@ public class OceanRenderer {
         if (!isWaterCol1[idx00] && !isWaterCol1[idx10] && !isWaterCol1[idx11] && !isWaterCol1[idx01]) {
             return;
         }
-        if (VISIBILITY.outside(x0 - camX, z0 - camZ, STEP_1, camY, vertY1, idx00, idx10)
+        if ((VISIBLE_TILES.hidden((int) x0, (int) z0)
+                || VISIBILITY.outside(x0 - camX, z0 - camZ, STEP_1, camY, vertY1, idx00, idx10))
                 && !DISPLAYED_SURFACE.contact.affects((int) x0, (int) z0, STEP_1)) return;
 
         if (!renderHulls.isEmpty() && (renderHulls.mayClip(x0, x1, z0, z1)
@@ -1547,7 +1547,8 @@ public class OceanRenderer {
         if (!isWaterCol2[idx00] && !isWaterCol2[idx10] && !isWaterCol2[idx11] && !isWaterCol2[idx01]) {
             return;
         }
-        if (VISIBILITY.outside(x0 - camX, z0 - camZ, step2, camY, vertY2, idx00, idx10)
+        if ((VISIBLE_TILES.hidden((int) x0, (int) z0)
+                || VISIBILITY.outside(x0 - camX, z0 - camZ, step2, camY, vertY2, idx00, idx10))
                 && !DISPLAYED_SURFACE.contact.affects((int) x0, (int) z0, step2)) return;
 
         if (!renderHulls.isEmpty() && (renderHulls.mayClip(x0, x1, z0, z1)

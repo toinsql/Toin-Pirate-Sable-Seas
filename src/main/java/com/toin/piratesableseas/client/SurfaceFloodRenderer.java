@@ -24,6 +24,7 @@ public final class SurfaceFloodRenderer {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS || SurfaceFloodData.CLIENT.isEmpty()) return;
         Minecraft mc = Minecraft.getInstance(); if (mc.level == null) return;
         var level = mc.level; var camera = event.getCamera().getPosition(); var frame = event.getPoseStack().last().pose();
+        var visibility = WaterRenderVisibility.forStage(event, level);
         var sprite = mc.getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(ResourceLocation.withDefaultNamespace("block/water_still"));
         var buffers = mc.renderBuffers().bufferSource(); var out = buffers.getBuffer(RenderType.translucent());
         if (depthRevision != SurfaceFloodData.clientRevision()) {
@@ -41,6 +42,10 @@ public final class SurfaceFloodRenderer {
             } catch (Throwable ignored) {}
             WaterSprayRenderer.world(pose, p.getX() + 0.5, p.getY(), p.getZ() + 0.5, world);
             if (camera.distanceToSqr(world[0], world[1], world[2]) > 96 * 96) continue;
+            double radius = 1.5;
+            if (pose != null) radius *= Math.max(Math.abs(pose[7]), Math.max(Math.abs(pose[8]), Math.abs(pose[9])));
+            if (visibility.hidden(new net.minecraft.world.phys.AABB(world[0] - radius, world[1] - radius, world[2] - radius,
+                    world[0] + radius, world[1] + radius, world[2] + radius))) continue;
             BlockPos biome = BlockPos.containing(world[0], world[1], world[2]); int colour = level.getBiome(biome).value().getWaterColor();
             int light = level.hasChunk(biome.getX() >> 4, biome.getZ() >> 4) ? LevelRenderer.getLightColor(level, biome) : 0xf000f0;
             var belowShape = level.getBlockState(p.below()).getCollisionShape(level, p.below());

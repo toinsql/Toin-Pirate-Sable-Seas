@@ -7,11 +7,10 @@ import com.toin.piratesableseas.network.CoastalWaveSyncPayload;
 import com.toin.piratesableseas.network.FoamConfigSyncPayload;
 import com.toin.piratesableseas.network.LakeEnclosureSyncPayload;
 import com.toin.piratesableseas.network.OceanConfigSyncPayload;
-import com.toin.piratesableseas.ocean.EnclosureMath;
 import com.toin.piratesableseas.ocean.CoastalWaveField;
 import com.toin.piratesableseas.ocean.FoamSettings;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
-import com.toin.piratesableseas.ocean.OceanEnvironment;
+import com.toin.piratesableseas.ocean.LakeEnclosureScheduler;
 import com.toin.piratesableseas.ocean.WaterEnclosureDetector;
 import com.toin.piratesableseas.registry.ModBlockEntities;
 import com.toin.piratesableseas.registry.ModBlocks;
@@ -19,7 +18,6 @@ import com.toin.piratesableseas.registry.ModCreativeTabs;
 import com.toin.piratesableseas.registry.ModItems;
 import com.toin.piratesableseas.registry.ModEntities;
 import com.toin.piratesableseas.compat.aeronautics.SableSubLevelHandler;
-import java.util.Arrays;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -89,15 +87,21 @@ public class SableSeasMod {
                 com.toin.piratesableseas.hull.HullDamageManager.sync(player);
             }
         });
-        NeoForge.EVENT_BUS.addListener(this::onChunkWatch);
+        NeoForge.EVENT_BUS.addListener(this::onChunkSent);
         NeoForge.EVENT_BUS.addListener((BlockEvent.EntityPlaceEvent event) -> invalidateHull(event));
         NeoForge.EVENT_BUS.addListener((BlockEvent.BreakEvent event) -> invalidateHull(event));
         NeoForge.EVENT_BUS.addListener((LevelTickEvent.Pre event) -> {
-            if (event.getLevel() instanceof ServerLevel level) CoastalWaveField.tick(level);
+            if (event.getLevel() instanceof ServerLevel level) {
+                LakeEnclosureScheduler.tick(level);
+                CoastalWaveField.tick(level);
+            }
         });
         NeoForge.EVENT_BUS.addListener((LevelEvent.Unload event) -> {
             if (event.getLevel() instanceof Level level) {
-                if (level instanceof ServerLevel server) com.toin.piratesableseas.flood.ShipFloodManager.unload(server);
+                if (level instanceof ServerLevel server) {
+                    LakeEnclosureScheduler.unload(server);
+                    com.toin.piratesableseas.flood.ShipFloodManager.unload(server);
+                }
                 CoastalWaveField.unload(level);
                 com.toin.piratesableseas.hull.HullInteriorManager.unload(level);
                 com.toin.piratesableseas.hull.HullInteriorQuery.unload(level);
@@ -198,49 +202,19 @@ public class SableSeasMod {
                 if (player.level() instanceof ServerLevel serverLevel) {
                     int pcx = player.chunkPosition().x;
                     int pcz = player.chunkPosition().z;
-                    syncChunksToPlayer(player, serverLevel, pcx, pcz, 2);
+                    LakeEnclosureScheduler.watch(player, serverLevel, pcx, pcz, 2);
                 }
             } catch (Throwable ignored) {}
         }
     }
 
-    private void onChunkWatch(final ChunkWatchEvent.Watch event) {
-        if (event.getLevel() != null && event.getPlayer() != null) {
-            ChunkPos pos = event.getPos();
-            syncChunksToPlayer(event.getPlayer(), event.getLevel(), pos.x, pos.z, 1);
-            CoastalWaveField.watch(event.getPlayer(), event.getLevel(), pos.x, pos.z);
-        }
-    }
-
-    public static void syncChunksToPlayer(ServerPlayer player, ServerLevel level, int centerX, int centerZ, int radius) {
-        if (player == null || level == null) {
-            return;
-        }
-        int count = (2 * radius + 1) * (2 * radius + 1);
-        long[] keys = new long[count];
-        byte[] amps = new byte[count];
-        int idx = 0;
-        for (int dx = -radius; dx <= radius; dx++) {
-            for (int dz = -radius; dz <= radius; dz++) {
-                int cx = centerX + dx;
-                int cz = centerZ + dz;
-                if (level.hasChunk(cx, cz)) {
-                    float amp = OceanEnvironment.getServerLakeAmplitude(level, cx, cz);
-                    keys[idx] = ChunkPos.asLong(cx, cz);
-                    amps[idx] = EnclosureMath.factorToByte(amp);
-                    idx++;
-                }
-            }
-        }
-        if (idx > 0) {
-            if (idx < count) {
-                keys = Arrays.copyOf(keys, idx);
-                amps = Arrays.copyOf(amps, idx);
-            }
-            try {
-                PacketDistributor.sendToPlayer(player, new LakeEnclosureSyncPayload(keys, amps));
-            } catch (Throwable ignored) {}
-        }
+    private void onChunkSent(final ChunkWatchEvent.Sent event) {
+        ServerPlayer player = event.getPlayer();
+        ServerLevel level = event.getLevel();
+        if (player.level() != level) return;
+        ChunkPos pos = event.getPos();
+        LakeEnclosureScheduler.watch(player, level, pos.x, pos.z, 1);
+        CoastalWaveField.watch(player, level, pos.x, pos.z);
     }
 
     public static void resyncAllPlayers(MinecraftServer server) {
@@ -251,7 +225,7 @@ public class SableSeasMod {
             if (player.level() instanceof ServerLevel serverLevel) {
                 int pcx = player.chunkPosition().x;
                 int pcz = player.chunkPosition().z;
-                syncChunksToPlayer(player, serverLevel, pcx, pcz, 2);
+                LakeEnclosureScheduler.watch(player, serverLevel, pcx, pcz, 2);
             }
         }
     }

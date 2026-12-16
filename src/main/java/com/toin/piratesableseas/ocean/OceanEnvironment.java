@@ -75,11 +75,9 @@ public final class OceanEnvironment {
 
     private static final Object CACHE_LOCK = new Object();
     private static final Long2ObjectLinkedOpenHashMap<Entry> CHUNK_CACHE = new Long2ObjectLinkedOpenHashMap<>(512);
-    private static final Long2FloatOpenHashMap SERVER_LAKE_CACHE = new Long2FloatOpenHashMap();
     private static final Long2FloatOpenHashMap CLIENT_LAKE_CACHE = new Long2FloatOpenHashMap();
 
     static {
-        SERVER_LAKE_CACHE.defaultReturnValue(1.0f);
         CLIENT_LAKE_CACHE.defaultReturnValue(1.0f);
     }
 
@@ -156,12 +154,18 @@ public final class OceanEnvironment {
 
     public static void clearCache() {
         CoastalWaveField.clearCache();
+        LakeEnclosureScheduler.clear();
         synchronized (CACHE_LOCK) {
             CHUNK_CACHE.clear();
             LAND_CACHE.clear();
-            SERVER_LAKE_CACHE.clear();
             CLIENT_LAKE_CACHE.clear();
             cacheEpoch++;
+        }
+    }
+
+    public static void clearClientLakeEnclosures() {
+        synchronized (CACHE_LOCK) {
+            CLIENT_LAKE_CACHE.clear();
         }
     }
 
@@ -545,26 +549,10 @@ public final class OceanEnvironment {
     }
 
     /**
-     * Looks up or computes the server-side lake amplitude for chunk (chunkX, chunkZ). Default 1.0f.
+     * Reads the server amplitude or queues it for the next tick. Default 1.0f.
      */
     public static float getServerLakeAmplitude(ServerLevel level, int chunkX, int chunkZ) {
-        if (level == null) {
-            return 1.0f;
-        }
-        long key = ChunkPos.asLong(chunkX, chunkZ);
-        synchronized (CACHE_LOCK) {
-            if (SERVER_LAKE_CACHE.containsKey(key)) {
-                return SERVER_LAKE_CACHE.get(key);
-            }
-        }
-
-        WaterEnclosureDetector.EnclosureResult result =
-                WaterEnclosureDetector.evaluateChunkEnclosure(level, chunkX, chunkZ, maxLakeReduction);
-        float amp = result.amplitude();
-        synchronized (CACHE_LOCK) {
-            SERVER_LAKE_CACHE.put(key, amp);
-        }
-        return amp;
+        return LakeEnclosureScheduler.amplitude(level, chunkX, chunkZ);
     }
 
     /**

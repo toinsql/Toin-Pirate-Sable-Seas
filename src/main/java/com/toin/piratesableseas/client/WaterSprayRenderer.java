@@ -113,6 +113,7 @@ public final class WaterSprayRenderer {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES || DROPS.isEmpty()) return;
         Minecraft mc = Minecraft.getInstance(); if (mc.level == null) return;
         var camera = event.getCamera().getPosition(); var frame = event.getPoseStack().last();
+        var visibility = WaterRenderVisibility.forStage(event, mc.level);
         var buffers = mc.renderBuffers().bufferSource(); float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         var poses = new java.util.HashMap<String, double[]>(); double[] centre = new double[3], vertex = new double[3];
         Vector3f right = new Vector3f(1, 0, 0).rotate(event.getCamera().rotation()), up = new Vector3f(0, 1, 0).rotate(event.getCamera().rotation());
@@ -128,6 +129,10 @@ public final class WaterSprayRenderer {
                 }
                 double x = d.px + (d.x - d.px) * partial, y = d.py + (d.y - d.py) * partial, z = d.pz + (d.z - d.pz) * partial;
                 world(pose, x, y, z, centre); if (camera.distanceToSqr(centre[0], centre[1], centre[2]) > 96 * 96) continue;
+                double radius = 2 * d.size;
+                if (d.grounded && pose != null) radius *= Math.max(Math.abs(pose[7]), Math.max(Math.abs(pose[8]), Math.abs(pose[9])));
+                if (visibility.hidden(net.minecraft.world.phys.AABB.ofSize(
+                        new net.minecraft.world.phys.Vec3(centre[0], centre[1], centre[2]), radius * 2, radius * 2, radius * 2))) continue;
                 BlockPos pos = BlockPos.containing(centre[0], centre[1], centre[2]);
                 int light = mc.level.hasChunk(pos.getX() >> 4, pos.getZ() >> 4) ? LevelRenderer.getLightColor(mc.level, pos) : 0xf000f0;
                 int tint = mc.level.getBiome(pos).value().getWaterColor();

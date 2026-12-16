@@ -99,6 +99,8 @@ public abstract class WakeRendererMixin {
     @Overwrite
     private static void render(Matrix4f matrix, Camera camera, Brick brick, Level level, float partialTick) {
         if (brick.imgPtr == -1) return;
+        if (level instanceof net.minecraft.client.multiplayer.ClientLevel client && client.dimension() == Level.OVERWORLD
+                && OceanRenderer.oceanWakeHidden(client, camera, brick.pos.x, brick.pos.z, brick.dim, ShaderWaterHeight.offset())) return;
         if (brick.pixelsStale) {
             brick.populatePixels();
         }

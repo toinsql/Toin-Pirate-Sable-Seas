@@ -3,9 +3,9 @@ package com.toin.piratesableseas.mixin.client;
 import com.toin.piratesableseas.hull.HullInteriorQuery;
 import com.toin.piratesableseas.flood.FloodEntityMath;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
+import com.toin.piratesableseas.ocean.OceanEnvironment;
 import net.minecraft.client.Camera;
-import net.minecraft.core.BlockPos;
-import net.minecraft.tags.FluidTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.FogType;
@@ -63,26 +63,16 @@ public abstract class CameraWaveMixin {
                 || HullInteriorQuery.isFloodInterior(level, pos.x, pos.y, pos.z)) {
             return;
         }
-        double seaLevel = GerstnerOcean.getSeaLevel();
-
-        // Check if camera is in the vertical envelope of ocean waves
-        if (pos.y > seaLevel + 30.0 || pos.y < seaLevel - 40.0) {
-            return;
-        }
-
-        // Verify water column exists below
-        BlockPos checkPos = BlockPos.containing(pos.x, seaLevel - 1.0, pos.z);
-        if (!level.hasChunk(checkPos.getX() >> 4, checkPos.getZ() >> 4)) {
-            return;
-        }
-
-        if (!level.getFluidState(checkPos).is(FluidTags.WATER)) {
+        // Vanilla handles actual fluid below the flat surface. A distant water column
+        // overhead must never mark dry air inside an island or under the seabed as submerged.
+        if (pos.y < GerstnerOcean.getRestSurfaceHeight() || pos.y > GerstnerOcean.getSeaLevel() + 30.0
+                || !OceanEnvironment.isOpenOcean(level, Mth.floor(pos.x), Mth.floor(pos.z))) {
             return;
         }
 
         long worldTime = level.getGameTime();
         float partialTick = GerstnerOcean.getCurrentPartialTick();
-        float waveHeight = GerstnerOcean.getVisualSurfaceHeight(pos.x, pos.z, worldTime, partialTick);
+        float waveHeight = GerstnerOcean.getVisualSurfaceHeight(level, pos.x, pos.z, worldTime, partialTick);
 
         if (pos.y < waveHeight) {
             cir.setReturnValue(FogType.WATER);

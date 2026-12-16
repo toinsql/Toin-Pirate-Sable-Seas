@@ -63,6 +63,7 @@ public final class FloodRenderer {
         TextureAtlasSprite sprite = mc.getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(WATER);
         if (sprite == null || sprite.contents().name().getPath().contains("missing")) return;
         Vec3 camera = event.getCamera().getPosition();
+        var visibility = WaterRenderVisibility.forStage(event, level);
         MultiBufferSource.BufferSource buffers = BUFFERS;
         boolean shaders = IrisCompat.isShaderPackActive(level.getGameTime());
         RenderType type = shaders ? RenderType.translucent() : OceanWaterRenderType.get();
@@ -85,6 +86,10 @@ public final class FloodRenderer {
                     flood.minZ() + flood.sizeZ() * 0.5, world);
             double dx = world[0] - camera.x, dy = world[1] - camera.y, dz = world[2] - camera.z;
             if (dx * dx + dy * dy + dz * dz > 96.0 * 96.0) continue;
+            double hx = flood.sizeX() * scale.x(), hy = flood.sizeY() * scale.y(), hz = flood.sizeZ() * scale.z();
+            double radius = 0.5 * Math.sqrt(hx * hx + hy * hy + hz * hz) + 2.0;
+            if (visibility.hidden(new net.minecraft.world.phys.AABB(world[0] - radius, world[1] - radius, world[2] - radius,
+                    world[0] + radius, world[1] + radius, world[2] + radius))) continue;
 
             Long2ObjectOpenHashMap<LevelChunk> chunks = new Long2ObjectOpenHashMap<>();
             if (ship.getPlot() == null) continue;

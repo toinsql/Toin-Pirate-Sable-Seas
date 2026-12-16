@@ -6,6 +6,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
 
 /**
  * Server-side detector for water body enclosure classification.
@@ -51,32 +52,35 @@ public final class WaterEnclosureDetector {
         }
     }
 
-    private static final ThreadLocal<BlockPos.MutableBlockPos> THREAD_RAY_POS =
-            ThreadLocal.withInitial(BlockPos.MutableBlockPos::new);
-
     private static final class ServerLandQuery implements EnclosureMath.SolidGridQuery {
-        private ServerLevel level;
-        private int seaY;
+        private final ServerLevel level;
+        private final int seaY;
         private final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        private int lastChunkX = Integer.MIN_VALUE;
+        private int lastChunkZ;
+        private LevelChunk chunk;
 
-        void init(ServerLevel level, int seaY) {
+        ServerLandQuery(ServerLevel level) {
             this.level = level;
-            this.seaY = seaY;
+            seaY = level.getSeaLevel() - 1;
+        }
+
+        BlockState read(int x, int y, int z) {
+            int cx = x >> 4, cz = z >> 4;
+            if (cx != lastChunkX || cz != lastChunkZ) {
+                lastChunkX = cx;
+                lastChunkZ = cz;
+                chunk = level.getChunkSource().getChunkNow(cx, cz);
+            }
+            return chunk == null ? null : chunk.getBlockState(pos.set(x, y, z));
         }
 
         @Override
         public boolean isSolid(int x, int z) {
-            if (level == null || !level.hasChunk(x >> 4, z >> 4)) {
-                return false;
-            }
-            pos.set(x, seaY, z);
-            BlockState st = level.getBlockState(pos);
-            return st.blocksMotion() && !st.getFluidState().is(FluidTags.WATER);
+            BlockState st = read(x, seaY, z);
+            return st != null && st.blocksMotion() && !st.getFluidState().is(FluidTags.WATER);
         }
     }
-
-    private static final ThreadLocal<ServerLandQuery> THREAD_QUERY =
-            ThreadLocal.withInitial(ServerLandQuery::new);
 
     private WaterEnclosureDetector() {
         // Pure static utility class
@@ -92,29 +96,30 @@ public final class WaterEnclosureDetector {
      * @return the enclosure classification result
      */
     public static EnclosureResult evaluateChunkEnclosure(ServerLevel level, int chunkX, int chunkZ, float maxReduction) {
-        if (level == null || !level.hasChunk(chunkX, chunkZ)) {
-            return new EnclosureResult(false, false, false, false, 0.0f, 1.0f);
-        }
+        EnclosureResult result = level == null ? null : evaluateLoaded(level, chunkX, chunkZ, maxReduction);
+        return result == null ? new EnclosureResult(false, false, false, false, 0.0f, 1.0f) : result;
+    }
 
+    static float loadedAmplitude(ServerLevel level, int chunkX, int chunkZ, float maxReduction) {
+        EnclosureResult result = evaluateLoaded(level, chunkX, chunkZ, maxReduction);
+        return result == null ? Float.NaN : result.amplitude();
+    }
+
+    private static EnclosureResult evaluateLoaded(ServerLevel level, int chunkX, int chunkZ, float maxReduction) {
         int cx = (chunkX << 4) + 8;
         int cz = (chunkZ << 4) + 8;
-        int seaY = (int) Math.round(GerstnerOcean.getSeaLevel()) - 1;
-
-        ServerLandQuery query = THREAD_QUERY.get();
-        query.init(level, seaY);
-        BlockPos.MutableBlockPos rayPos = THREAD_RAY_POS.get();
-
-        int distNorth = rayMarch(level, cx, cz, 0, -1, seaY, query, rayPos);
-        int distSouth = rayMarch(level, cx, cz, 0, 1, seaY, query, rayPos);
-        int distEast = rayMarch(level, cx, cz, 1, 0, seaY, query, rayPos);
-        int distWest = rayMarch(level, cx, cz, -1, 0, seaY, query, rayPos);
+        ServerLandQuery query = new ServerLandQuery(level);
+        if (query.read(cx, query.seaY, cz) == null) return null;
+        int waterDepth = measureWaterDepth(query, cx, cz);
+        int distNorth = rayMarch(query, cx, cz, 0, -1);
+        int distSouth = rayMarch(query, cx, cz, 0, 1);
+        int distEast = rayMarch(query, cx, cz, 1, 0);
+        int distWest = rayMarch(query, cx, cz, -1, 0);
 
         boolean north = distNorth > 0;
         boolean south = distSouth > 0;
         boolean east = distEast > 0;
         boolean west = distWest > 0;
-
-        int waterDepth = measureWaterDepth(level, cx, cz, seaY, rayPos);
 
         float reduction = EnclosureMath.calculateReduction(
                 north, south, east, west,
@@ -163,14 +168,9 @@ public final class WaterEnclosureDetector {
      *
      * @return water column depth in blocks down to the first ground block, or -1 if chunk is not loaded
      */
-    public static int measureWaterDepth(ServerLevel level, int x, int z, int seaY, BlockPos.MutableBlockPos pos) {
-        if (!level.hasChunk(x >> 4, z >> 4)) {
-            return -1;
-        }
-
+    private static int measureWaterDepth(ServerLandQuery query, int x, int z) {
         for (int depth = 0; depth <= MAX_DEPTH_SCAN; depth++) {
-            pos.set(x, seaY - depth, z);
-            BlockState st = level.getBlockState(pos);
+            BlockState st = query.read(x, query.seaY - depth, z);
             if (isGroundBlock(st)) {
                 return depth;
             }
@@ -178,16 +178,7 @@ public final class WaterEnclosureDetector {
         return MAX_DEPTH_SCAN + 1;
     }
 
-    private static int rayMarch(
-            ServerLevel level,
-            int cx,
-            int cz,
-            int dx,
-            int dz,
-            int seaY,
-            ServerLandQuery query,
-            BlockPos.MutableBlockPos mutPos) {
-
+    private static int rayMarch(ServerLandQuery query, int cx, int cz, int dx, int dz) {
         int dist = 0;
         while (dist < MAX_RAY_DISTANCE) {
             int prevDist = dist;
@@ -195,13 +186,8 @@ public final class WaterEnclosureDetector {
             int targetX = cx + dx * dist;
             int targetZ = cz + dz * dist;
 
-            if (!level.hasChunk(targetX >> 4, targetZ >> 4)) {
-                // Chunk not loaded, stop ray safely to avoid triggering synchronous disk generation lag
-                break;
-            }
-
-            mutPos.set(targetX, seaY, targetZ);
-            BlockState state = level.getBlockState(mutPos);
+            BlockState state = query.read(targetX, query.seaY, targetZ);
+            if (state == null) break;
 
             // Coarse step while blocks are loaded water.
             // When a non-water block is detected: back up by WATER_STEP and march in 1-block steps
@@ -211,12 +197,8 @@ public final class WaterEnclosureDetector {
                     int fx = cx + dx * fineDist;
                     int fz = cz + dz * fineDist;
 
-                    if (!level.hasChunk(fx >> 4, fz >> 4)) {
-                        return -1;
-                    }
-
-                    mutPos.set(fx, seaY, fz);
-                    BlockState fineState = level.getBlockState(mutPos);
+                    BlockState fineState = query.read(fx, query.seaY, fz);
+                    if (fineState == null) return -1;
 
                     if (fineState.blocksMotion() && !fineState.getFluidState().is(FluidTags.WATER)) {
                         if (EnclosureMath.hasConnectedCluster(query, fx, fz, MIN_CLUSTER_SIZE)) {

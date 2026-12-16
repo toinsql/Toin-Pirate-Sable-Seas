@@ -10,6 +10,7 @@ import com.toin.piratesableseas.network.CapstanInputPayload;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -77,6 +78,7 @@ public class SableSeasClient {
     }
 
     private static void clearFloodEffects() {
+        com.toin.piratesableseas.ocean.OceanEnvironment.clearClientLakeEnclosures();
         com.toin.piratesableseas.flood.ClientFloodCache.clear();
         com.toin.piratesableseas.flood.SurfaceFloodData.CLIENT.clear();
         com.toin.piratesableseas.network.HullDamagePayload.CLIENT.clear();
@@ -162,8 +164,7 @@ public class SableSeasClient {
         if (pos.y <= seaLevel + 30.0 && pos.y >= seaLevel - 40.0) {
             float partialTick = (float) event.getPartialTick();
             GerstnerOcean.setCurrentPartialTick(partialTick);
-            float waveHeight = GerstnerOcean.getVisualSurfaceHeight(pos.x, pos.z, level.getGameTime(), partialTick);
-            if (pos.y < waveHeight) {
+            if (camera.getFluidInCamera() == FogType.WATER) {
                 // Marine blue underwater fog
                 event.setRed(0.04f);
                 event.setGreen(0.22f);
@@ -179,7 +180,7 @@ public class SableSeasClient {
         Camera camera = event.getCamera();
         Vec3 pos = camera.getPosition();
         if (HullInteriorQuery.isDryInterior(Minecraft.getInstance().level, pos.x, pos.y, pos.z)) return;
-        if (camera.getFluidInCamera() == net.minecraft.world.level.material.FogType.WATER) {
+        if (camera.getFluidInCamera() == FogType.WATER) {
             event.setNearPlaneDistance(-8.0f);
             event.setFarPlaneDistance(96.0f);
             event.setCanceled(true);

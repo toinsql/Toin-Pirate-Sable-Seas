@@ -703,6 +703,14 @@ public final class GerstnerOcean {
         return getWaveHeight(x, z, worldTime, currentPartialTick);
     }
 
+    /** Upper bound for waves from every octave, including the strongest possible crest. */
+    public static double maxVisualSwell() {
+        double amplitude = 0.0;
+        for (WaveOctave octave : activeOctaves) amplitude += octave.amplitude;
+        double intensity = weatherIntensity;
+        return smoothSwell(amplitude * intensity, intensity);
+    }
+
     /**
      * Smoothly computes wave swell elevation above base water level.
      * Replaces hard trough clipping with a C^1 continuous soft curve, completely eliminating

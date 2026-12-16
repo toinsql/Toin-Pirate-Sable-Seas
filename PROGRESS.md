@@ -15,6 +15,16 @@ Para começar um novo chat, leia [CONTEXT.md](CONTEXT.md). O [índice dos chats]
 The handoff above records the November 16 integration. Later results and pending checks appear below and in the chat index.
 ## Current state
 
+### Classificação costeira e visibilidade da água — 2026-12-16
+
+O perfil do servidor integrado atribuiu aproximadamente 15% das amostras ao Sable Seas e apontou a classificação de baías e lagos no envio de chunks. No pico, um tick levou 2,42 s. O chat também encontrou falhas de outros mods no cliente. A correção pedida nesta rodada abrangeu o Sable Seas. [Diagnóstico original](thread://01a27d4a-11f2-74e1-831b-ad351053bc80?hostId=local) · [Perfil Spark](https://spark.lucko.me/4IAVPfH0dF)
+
+O envio de chunks agenda as classificações ausentes. O servidor deduplica os pedidos, atende no máximo oito por tick e lê somente chunks carregados. Enquanto um valor ainda está na fila, a consulta usa amplitude 1,0, o padrão de mar aberto. O servidor publica as amplitudes calculadas em lotes e inclui os vizinhos usados pela interpolação. O volume de água e o alagamento seguem sua simulação no servidor.
+
+O cliente verifica se algum trecho da malha pode aparecer na câmera antes de preparar o oceano e a espuma. Os trechos candidatos também usam oclusão por terreno. Um bloqueio só descarta o volume quando todos os raios para seu contorno atravessam uma região de blocos opacos. Vidro e aberturas deixam a geometria seguir para o teste de profundidade. Uma busca curta identifica cavidades fechadas abaixo do mar. O descarte também cobre as esteiras oceânicas, o spray e as superfícies de alagamento. A névoa reage ao estado de fluido da câmera. A superfície Gerstner pode submergir a câmera acima da água plana e o fluido do jogo determina a imersão abaixo dessa linha.
+
+Passaram 442 testes Java, `sdvMarineCheck`, `vanillaMarineFogCheck` e `shipWindowCheck`. O cliente NeoForge 21.1.244 com Sodium verificou mar aberto, descarte ao olhar para cima e a diferença entre pedra e vidro. A rodada final com SDV ativo repetiu esses casos e confirmou que o oceano não era preparado dentro de uma cavidade costeira fechada. Nessa cavidade, a câmera retornou `NONE` quando seca e `WATER` depois do alagamento. O servidor classificou 414 chunks e o pico do cache foi de oito novas classificações em um tick. O cliente salvou a cópia e encerrou. Os relatórios locais estão em `build/visibility-smoke`. Falta medir p95 de quadro e tick no percurso e no modpack da sessão do jogador.
+
 ### Compatibilidade com Blueprint 8.2.5 — 2026-12-15
 
 O Blueprint 8.2.5 redireciona as animações de bloco e fluido em `ClientLevel.doAnimateTick` para disparar seus eventos. O `@WrapOperation` do Sable Seas envolve o redirecionamento de bloco e chama `original.call` quando a amostra deve animar. Água e colunas de bolhas no centro de uma célula seca omitem essa chamada. A consulta de fluido encadeia a leitura e devolve fluido vazio para água em interior seco. [Artefato do Blueprint](https://www.curseforge.com/minecraft/mc-mods/blueprint/files/10326879) · [MixinExtras](https://github.com/LlamaLad7/MixinExtras/wiki/WrapOperation)
