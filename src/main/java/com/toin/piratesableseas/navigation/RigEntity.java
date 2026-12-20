@@ -20,7 +20,8 @@ public final class RigEntity extends BlockEntity {
     boolean hasSail;
     int cut, angle, trimTarget, damage, material;
     int tear=0x8080;
-    boolean measured, blocked;
+    boolean measured, blocked, reverseMount;
+    long hungAt=Long.MAX_VALUE;
     int mastHeight;
     int supportMask;
     double shroudLoad;
@@ -85,7 +86,22 @@ public final class RigEntity extends BlockEntity {
         if (level != null && !level.isClientSide) Navigation.track(this);
     }
 
-    Direction facing() { return getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING); }
+    Direction supportFacing() { return getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING); }
+    Direction facing() { return reverseMount ? supportFacing().getOpposite() : supportFacing(); }
+
+    static Direction installationSide(Direction normal,Direction clicked,double eyeSide) {
+        if (clicked.getAxis()==normal.getAxis()) return clicked;
+        return eyeSide<0 ? normal.getOpposite() : normal;
+    }
+
+    private Direction installationSide(Player player,BlockHitResult hit) {
+        var eye=player.getEyePosition();
+        var local=com.toin.piratesableseas.compat.aeronautics.SableSubLevelHandler.worldToLocal(level,eye,worldPosition);
+        var d=supportFacing();
+        double dx=(local==null?eye.x:local.x)-worldPosition.getX()-.5;
+        double dz=(local==null?eye.z:local.z)-worldPosition.getZ()-.5;
+        return installationSide(d,hit.getDirection(),dx*d.getStepX()+dz*d.getStepZ());
+    }
     double area() {
         return !hasSail ? 0 : width * height * SailingMath.area(cut,profile) * opening / 60.0 * (4 - damage) / 4;
     }
@@ -134,6 +150,10 @@ public final class RigEntity extends BlockEntity {
         super.saveAdditional(t,lookup);
         savePlan(t);
         t.putBoolean("Hung",hasSail);
+        if (hasSail) {
+            t.putBoolean("ReverseMount",reverseMount);
+            t.putLong("HungAt",hungAt);
+        }
         t.putBoolean("Measured",measured);
         t.putInt("Angle",angle);
         if (hasSail) t.putInt("TrimTarget",trimTarget);
@@ -153,6 +173,8 @@ public final class RigEntity extends BlockEntity {
         super.loadAdditional(t,lookup);
         readPlan(t);
         hasSail = t.getBoolean("Hung");
+        reverseMount=hasSail && t.getBoolean("ReverseMount");
+        hungAt=hasSail && t.contains("HungAt") ? t.getLong("HungAt") : Long.MAX_VALUE;
         measured=t.getBoolean("Measured");
         angle = Math.clamp(t.getInt("Angle"),-75,75);
         trimTarget=t.contains("TrimTarget") ? Math.clamp(t.getInt("TrimTarget"),-75,75) : angle;
@@ -258,7 +280,23 @@ public final class RigEntity extends BlockEntity {
         } else if (kind.carrier()) {
             if (s.is(Rig.SAIL.get()) && !hasSail) {
                 var plan=s.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();
-                if (kind==Rig.YARD && !RigLayout.install(this,p,plan)) return;
+                Direction front=installationSide(p,hit);
+                var bow=Navigation.bowSail(this);
+                if (bow!=null && bow.facing()!=front) {
+                    tell(p,"Instale pelo mesmo lado da primeira vela do navio");
+                    return;
+                }
+                if (kind==Rig.YARD && !RigLayout.install(this,p,plan,front)) return;
+                reverseMount=front!=supportFacing();
+                hungAt=level.getGameTime();
+                angle=trimTarget=0;
+                pressure=0;
+                tell(p,"Frente da vela • "+switch(front) {
+                    case NORTH -> "norte";
+                    case SOUTH -> "sul";
+                    case EAST -> "leste";
+                    default -> "oeste";
+                }+" no eixo local");
                 readPlan(plan);
                 blocked=false;
                 measured=kind==Rig.YARD;
@@ -268,6 +306,8 @@ public final class RigEntity extends BlockEntity {
             } else if (hasSail && s.is(Items.SHEARS)) {
                 p.getInventory().placeItemBackInInventory(pack());
                 hasSail = false;
+                reverseMount=false;
+                hungAt=Long.MAX_VALUE;
                 measured=false;
                 opening = target = damage = 0;
                 art = reverse = new byte[0];

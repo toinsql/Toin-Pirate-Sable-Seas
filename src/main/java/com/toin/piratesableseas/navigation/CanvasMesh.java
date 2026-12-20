@@ -11,12 +11,11 @@ final class CanvasMesh {
     private double last=Double.NaN, height,width;
     double opening,frame=Double.NaN;
     int portLead,starboardLead;
-    private double mastX,mastLimit=-.085;
+    private double mastX,mastLimit=Double.POSITIVE_INFINITY;
 
-    void mast(boolean behind,double trim) {
-        // Spar frame rotates about a point one block forward of the mast on bracket mounts.
-        mastX=behind ? -Math.sin(trim) : 0;
-        mastLimit=-.085-(behind ? Math.cos(trim) : 0);
+    void mast(boolean inFront,double trim) {
+        mastX=Math.sin(trim);
+        mastLimit=inFront ? Math.max(0,Math.cos(trim)-.41-.325) : Double.POSITIVE_INFINITY;
     }
     int resolution() { return cells; }
     double port,starboard;
@@ -67,7 +66,7 @@ final class CanvasMesh {
                 double u=(double)x/cells;
                 rx[i]=width*((u-.5)*span+offset);
                 ry[i]=drop*v + gathered*.07*Math.sin(u*5*Math.PI)*v;
-                rz[i]=gathered*.086*Math.sin(v*Math.PI*8);
+                rz[i]=gathered*.086*(1-Math.cos(v*Math.PI*8));
                 if (y==0) continue;
                 if (x>0) link(i,i-1,0);
                 link(i,i-stride,1);
@@ -135,9 +134,12 @@ final class CanvasMesh {
             if(x<cells) p.constrain(i,i-stride+1,links[6*i+3],.49,pinned,false);
             if(x>1) p.constrain(i,i-2,links[6*i+4],.23,false,false);
             if(y>1) p.constrain(i,i-2*stride,links[6*i+5],.24,y==2,false);
-            // Keep the cloth in front of the mast and below the spar, even on a wind reversal.
-            if(Math.abs(p.x[i]-mastX)<.32) p.z[i]=Math.max(mastLimit,p.z[i]);
+        }
+        // Project after all pair constraints: a later neighbour can move a previously clamped vertex.
+        for (int i=stride;i<stride*stride;i++) {
             if(opening==0) p.place(i,rx[i],ry[i],rz[i]);
+            if (p.z[i]<0) p.z[i]=p.pz[i]=0;
+            if (Math.abs(p.x[i]-mastX)<.32 && p.z[i]>mastLimit) p.z[i]=p.pz[i]=mastLimit;
             p.y[i]=Math.max(.01,p.y[i]);
         }
     }

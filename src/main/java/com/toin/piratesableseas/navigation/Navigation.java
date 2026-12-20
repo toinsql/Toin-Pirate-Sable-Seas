@@ -67,6 +67,20 @@ public final class Navigation {
                 level.isThundering() ? 1 : level.isRaining() ? .5 : 0);
     }
 
+    static RigEntity bowSail(RigEntity mount) {
+        var level=mount.getLevel();
+        var ship=Sable.HELPER.getContaining(level,mount.getBlockPos());
+        if (ship==null) return null;
+        RigEntity first=null;
+        for (var r:loaded) {
+            if (!r.hasSail || r.isRemoved() || r.getLevel()!=level || !level.hasChunkAt(r.getBlockPos())
+                    || Sable.HELPER.getContaining(level,r.getBlockPos())!=ship) continue;
+            if (first==null || r.hungAt<first.hungAt
+                    || r.hungAt==first.hungAt && r.getBlockPos().compareTo(first.getBlockPos())<0) first=r;
+        }
+        return first;
+    }
+
     static String report(ServerLevel level,RigEntity helm) {
         var ship=Sable.HELPER.getContaining(level,helm.getBlockPos());
         if (ship==null) return "Monte o navio para consultar o timão";
@@ -178,11 +192,11 @@ public final class Navigation {
         int keels=0, rudders=0;
         for (var r : parts) {
             if (r.kind == Rig.HELM && helm == null) helm = r;
-            if (r.hasSail && first == null) first = r;
+            if (r.hasSail && (first==null || r.hungAt<first.hungAt)) first=r;
             if (r.kind==Rig.RUDDER) rudders++;
             if (r.kind==Rig.KEEL) keels++;
         }
-        var ref = helm != null ? helm : first != null ? first : parts.getFirst();
+        var ref = first!=null ? first : helm!=null ? helm : parts.getFirst();
         var pos = ref.getBlockPos();
         double mass = getSubLevelMass(level,pos);
         var q = getOrientationFor(level,pos);
@@ -198,12 +212,17 @@ public final class Navigation {
         if (localWind.lengthSquared()>.001) localWind.normalize();
         for (var r:parts) {
             if (!r.hasSail) continue;
+            // A reversed installation cannot fill toward the stern or drive the ship backwards.
+            if (r.facing()!=dir) {
+                if (r.target!=0) { r.target=0; r.sync(); }
+                continue;
+            }
             if (level.getGameTime()%10==0 || parts.size()==1) {
                 r.exposure = 1;
                 int budget = 32;
                 for (var other:parts) {
                     if (budget--==0) break;
-                    if (other==r || other.area()==0) continue;
+                    if (other==r || other.facing()!=dir || other.area()==0) continue;
                     var diff = r.getBlockPos().subtract(other.getBlockPos());
                     double along = diff.getX()*localWind.x + diff.getZ()*localWind.z;
                     double across = diff.getZ()*localWind.x - diff.getX()*localWind.z;
@@ -224,6 +243,7 @@ public final class Navigation {
             if (r.kind == Rig.HELM) continue;
             double ahead = 0, lateral = 0;
             if (r.hasSail) {
+                if(r.facing()!=dir) continue;
                 double trim = Math.toRadians(r.angle + r.facing().toYRot() - dir.toYRot());
                 double pressure = ((wind.dot(bow)-fwd)*Math.cos(trim) + (wind.dot(side)-slip)*Math.sin(trim))*r.exposure;
                 int bracing=Integer.bitCount(r.supportMask);

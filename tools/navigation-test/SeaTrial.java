@@ -30,7 +30,10 @@ final class SeaTrial {
         }
         mast(l,3,12,9,6,7,4);
         mast(l,-5,9,7,4,5,3);
-        place(l,-2,0,7,Rig.HELM);
+        // Deliberately mount the helm backwards. The sail side must still determine the bow.
+        l.setBlockAndUpdate(origin.offset(-2,0,7),Rig.HELM.block.get().defaultBlockState()
+                .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING,
+                        net.minecraft.core.Direction.SOUTH));
         place(l,2,0,7,Rig.SAIL_LOFT);
 
         if (!assemble) return;
@@ -115,6 +118,7 @@ final class SeaTrial {
             for(int x=-w/2;x<=w/2;x++) place(l,x,y,z-1,Rig.YARD);
             var yard=(RigEntity)l.getBlockEntity(origin.offset(0,y,z-1));
             yard.hasSail=true;
+            yard.hungAt=l.getGameTime();
             yard.measured=true;
             yard.width=w;
             yard.height=y==lower?depth:topDepth;

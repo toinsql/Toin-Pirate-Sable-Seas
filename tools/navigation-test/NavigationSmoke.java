@@ -10,6 +10,29 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("sableseas")
 @PrefixGameTestTemplate(false)
 public class NavigationSmoke {
+    @GameTest(templateNamespace="minecraft",template="igloo/top")
+    public static void mountingSide(GameTestHelper test) {
+        var pos=new BlockPos(2,2,2);
+        test.setBlock(pos,Rig.BOOM.block.get());
+        RigEntity boom=test.getBlockEntity(pos);
+        var level=test.getLevel();
+        var player=net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);
+        var block=boom.getBlockPos();
+        var side=boom.supportFacing().getOpposite();
+        var hit=new net.minecraft.world.phys.BlockHitResult(block.getCenter(),side,block,false);
+        boom.interact(player,Rig.SAIL.get().getDefaultInstance(),hit);
+        test.assertTrue(boom.hasSail && boom.facing()==side,"Ignored installation side");
+        var snapshot=boom.saveWithoutMetadata(level.registryAccess());
+        var restored=new RigEntity(block,boom.getBlockState());
+        restored.loadCustomOnly(snapshot,level.registryAccess());
+        test.assertTrue(restored.facing()==side && restored.hungAt==boom.hungAt,"Lost side on save");
+        test.assertTrue(RigEntity.installationSide(side,net.minecraft.core.Direction.UP,-1)==side.getOpposite(),
+                "Top placement ignored player's side");
+        test.assertTrue(RigEntity.installationSide(side,net.minecraft.core.Direction.DOWN,1)==side,
+                "Bottom placement ignored player's side");
+        test.succeed();
+    }
+
     @GameTest(templateNamespace="minecraft",template="igloo/top",timeoutTicks=620)
     public static void brig(GameTestHelper test) {
         var level=test.getLevel();
@@ -37,7 +60,7 @@ public class NavigationSmoke {
                 }
                 if(tick!=480) return;
                 for(int x=3;x<=7;x++) for(int z=-3;z<=2;z++) level.setChunkForced(x,z,false);
-                test.assertTrue(trial.distance>15 && trial.roll<25,"No stable passage");
+                test.assertTrue(trial.distance>15 && trial.vessel.logicalPose().position().z()<trial.initialZ-15 && trial.roll<25,"No stable passage");
                 test.assertTrue(trial.maxYaw-trial.minYaw>5 && trial.maxYaw-trial.heading>3,"No change of tack");
                 var helm=trial.at(-2,0,7);
                 test.assertTrue(Navigation.report(level,helm).contains("cabos 26"),"Incomplete helm report");

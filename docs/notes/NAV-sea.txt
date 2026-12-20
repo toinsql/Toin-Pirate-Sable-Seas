@@ -1,69 +1,289 @@
 GameTest - bacia controlada
 TRIAL blocks=557 deck=BlockPos{x=20481032, y=129, z=20483080} sails=4 lines=26
 TRIAL t=1 x=88.50 y=65.05 z=8.47 net=0.00 yaw=0.00 tiltMax=0.00 helm=0 rudder=0 cloth=60 wind=0.00 peak=0.070 lost=0
-RUDDER immersion=0.903782352342759 speed=0.9510491821742748
-TRIAL t=40 x=88.71 y=66.53 z=7.10 net=1.38 yaw=0.12 tiltMax=3.13 helm=0 rudder=0 cloth=60 wind=-7.28 peak=1.108 lost=0
-RUDDER immersion=0.9005936800589041 speed=0.9726619235337083
-TRIAL t=80 x=88.89 y=66.48 z=5.10 net=3.39 yaw=0.24 tiltMax=3.76 helm=35 rudder=0 cloth=60 wind=-7.28 peak=1.168 lost=0
-RUDDER immersion=1.002442365103576 speed=0.9952176896437573
-TRIAL t=120 x=88.94 y=66.51 z=3.07 net=5.42 yaw=1.79 tiltMax=3.79 helm=35 rudder=35 cloth=60 wind=-2.58 peak=1.168 lost=0
-RUDDER immersion=0.9438751890506865 speed=0.9352633785984765
-TRIAL t=160 x=89.06 y=66.48 z=1.08 net=7.41 yaw=3.71 tiltMax=3.90 helm=35 rudder=35 cloth=40 wind=-2.58 peak=1.168 lost=0
-RUDDER immersion=0.8550827837595136 speed=0.9308255135171214
-TRIAL t=200 x=89.30 y=66.47 z=-0.84 net=9.35 yaw=5.52 tiltMax=4.29 helm=35 rudder=35 cloth=15 wind=-2.58 peak=1.168 lost=0
-RUDDER immersion=0.6549564269039934 speed=0.8501768300071441
-TRIAL t=240 x=89.63 y=66.32 z=-2.82 net=11.35 yaw=7.42 tiltMax=7.20 helm=-40 rudder=35 cloth=15 wind=-1.79 peak=1.168 lost=0
-RUDDER immersion=1.113284286194876 speed=1.1069111761278347
-TRIAL t=280 x=89.84 y=66.68 z=-4.84 net=13.37 yaw=4.64 tiltMax=7.20 helm=-40 rudder=-40 cloth=15 wind=-4.78 peak=1.168 lost=0
-RUDDER immersion=1.0345843583170478 speed=0.9950010031273132
-TRIAL t=320 x=90.10 y=66.56 z=-7.05 net=15.60 yaw=1.69 tiltMax=7.20 helm=-40 rudder=-40 cloth=15 wind=-8.83 peak=1.278 lost=0
-RUDDER immersion=0.9037970439282219 speed=0.8995591596576135
-TRIAL t=360 x=90.40 y=66.53 z=-9.05 net=17.62 yaw=-0.19 tiltMax=7.20 helm=-40 rudder=-40 cloth=45 wind=-8.32 peak=1.280 lost=0
-RUDDER immersion=0.7873051276868139 speed=0.9080687012789107
-TRIAL t=400 x=90.66 y=66.63 z=-10.89 net=19.48 yaw=-1.49 tiltMax=7.20 helm=-40 rudder=-40 cloth=60 wind=-8.94 peak=1.280 lost=0
-RUDDER immersion=0.8083407611127527 speed=1.0284622341461456
-TRIAL t=440 x=90.77 y=66.70 z=-12.89 net=21.48 yaw=-2.90 tiltMax=7.20 helm=0 rudder=0 cloth=60 wind=-9.56 peak=1.409 lost=0
-RUDDER immersion=0.8374341116933479 speed=1.0664630914223379
-TRIAL t=480 x=90.77 y=66.72 z=-15.05 net=23.63 yaw=-2.92 tiltMax=7.20 helm=0 rudder=0 cloth=60 wind=-8.40 peak=1.410 lost=0
+RUDDER immersion=0.9048841632859279 speed=0.9514469013336306
+TRIAL t=40 x=88.71 y=66.53 z=7.10 net=1.38 yaw=0.12 tiltMax=3.13 helm=0 rudder=0 cloth=60 wind=-7.37 peak=1.130 lost=0
+RUDDER immersion=0.8994363913506831 speed=0.9674847148925333
+TRIAL t=80 x=88.90 y=66.48 z=5.10 net=3.39 yaw=0.25 tiltMax=3.79 helm=35 rudder=0 cloth=60 wind=-7.37 peak=1.131 lost=0
+RUDDER immersion=1.0094163809019534 speed=1.0027770664490094
+TRIAL t=120 x=88.95 y=66.51 z=3.08 net=5.41 yaw=1.80 tiltMax=3.84 helm=35 rudder=35 cloth=60 wind=-2.55 peak=1.131 lost=0
+RUDDER immersion=0.9603861083610141 speed=0.9409468140989249
+TRIAL t=160 x=89.06 y=66.48 z=1.07 net=7.42 yaw=3.71 tiltMax=3.84 helm=35 rudder=35 cloth=40 wind=-2.55 peak=1.131 lost=0
+RUDDER immersion=0.8565403012931867 speed=0.9300368613547081
+TRIAL t=200 x=89.29 y=66.47 z=-0.86 net=9.36 yaw=5.52 tiltMax=4.29 helm=35 rudder=35 cloth=15 wind=-2.55 peak=1.131 lost=0
+RUDDER immersion=0.6342135250447072 speed=0.8234242358639117
+TRIAL t=240 x=89.65 y=66.28 z=-2.83 net=11.36 yaw=7.47 tiltMax=7.50 helm=-40 rudder=35 cloth=15 wind=-1.71 peak=1.131 lost=0
+RUDDER immersion=1.1025694621273487 speed=1.1127154252298461
+TRIAL t=280 x=89.87 y=66.68 z=-4.79 net=13.33 yaw=4.86 tiltMax=7.50 helm=-40 rudder=-40 cloth=15 wind=-5.11 peak=1.131 lost=0
+RUDDER immersion=1.0485327934623996 speed=1.021112550682075
+TRIAL t=320 x=90.11 y=66.58 z=-7.04 net=15.59 yaw=1.69 tiltMax=7.50 helm=-40 rudder=-40 cloth=15 wind=-8.64 peak=1.314 lost=0
+RUDDER immersion=0.9160367386614965 speed=0.9113465835926802
+TRIAL t=360 x=90.40 y=66.54 z=-9.07 net=17.64 yaw=-0.30 tiltMax=7.50 helm=-40 rudder=-40 cloth=45 wind=-8.64 peak=1.316 lost=0
+RUDDER immersion=0.7970300982439227 speed=0.8891069278525044
+TRIAL t=400 x=90.66 y=66.61 z=-10.92 net=19.51 yaw=-1.60 tiltMax=7.50 helm=-40 rudder=-40 cloth=60 wind=-8.64 peak=1.316 lost=0
+RUDDER immersion=0.788846019057388 speed=1.0182534385608384
+TRIAL t=440 x=90.77 y=66.71 z=-12.89 net=21.47 yaw=-2.91 tiltMax=7.50 helm=0 rudder=0 cloth=60 wind=-8.88 peak=1.375 lost=0
+RUDDER immersion=0.8443022260060999 speed=1.0586516402418054
+TRIAL t=480 x=90.77 y=66.71 z=-15.03 net=23.61 yaw=-2.92 tiltMax=7.50 helm=0 rudder=0 cloth=60 wind=-7.96 peak=1.379 lost=0
 Cliente - oceano natural
 Trial anchorage 1866 3
 TRIAL blocks=557 deck=BlockPos{x=20481032, y=129, z=20481032} sails=4 lines=26
 TRIAL t=1 x=1866.50 y=65.05 z=3.47 net=0.00 yaw=0.00 tiltMax=0.00 helm=0 rudder=0 cloth=60 wind=0.00 peak=0.070 lost=0
-RUDDER immersion=0.9101600990500955 speed=1.393637071354152
-TRIAL t=40 x=1866.29 y=67.10 z=1.49 net=1.99 yaw=-0.57 tiltMax=3.13 helm=0 rudder=0 cloth=60 wind=-7.49 peak=1.153 lost=0
-FRAME t=66 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.150 belly=-0.866 angle=0 open=60
-RUDDER immersion=1.337621342629724 speed=1.0715015010044
-TRIAL t=80 x=1866.36 y=66.78 z=-1.03 net=4.50 yaw=-0.69 tiltMax=3.47 helm=35 rudder=0 cloth=60 wind=-7.49 peak=1.154 lost=0
-FRAME t=105 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.144 belly=-0.988 angle=8 open=60
-RUDDER immersion=1.0008778459151557 speed=0.972287524140849
-TRIAL t=120 x=1866.38 y=66.69 z=-3.19 net=6.66 yaw=1.25 tiltMax=3.84 helm=35 rudder=35 cloth=60 wind=-2.43 peak=1.154 lost=0
-FRAME t=145 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.219 belly=-0.310 angle=25 open=56
-RUDDER immersion=1.0156452190593157 speed=0.7736271638936449
-TRIAL t=160 x=1866.74 y=66.57 z=-4.94 net=8.41 yaw=3.21 tiltMax=4.23 helm=35 rudder=35 cloth=40 wind=-1.91 peak=1.154 lost=0
-FRAME t=185 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.216 belly=0.009 angle=25 open=16
-RUDDER immersion=1.0538302533235466 speed=0.9436404204058038
-TRIAL t=200 x=1867.10 y=66.70 z=-6.69 net=10.17 yaw=5.09 tiltMax=4.88 helm=35 rudder=35 cloth=15 wind=-1.91 peak=1.154 lost=0
-FRAME t=225 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.220 belly=0.001 angle=25 open=15
-RUDDER immersion=1.1288473281392086 speed=1.3119318140747345
-TRIAL t=240 x=1867.13 y=67.13 z=-9.04 net=12.52 yaw=7.11 tiltMax=5.04 helm=-40 rudder=35 cloth=15 wind=-1.39 peak=1.154 lost=0
-FRAME t=265 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.211 belly=0.001 angle=25 open=15
-RUDDER immersion=1.0322306860251658 speed=1.2565295082815733
-TRIAL t=280 x=1867.33 y=66.88 z=-11.76 net=15.25 yaw=3.79 tiltMax=5.04 helm=-40 rudder=-40 cloth=15 wind=-5.18 peak=1.154 lost=0
-FRAME t=305 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.224 belly=-0.007 angle=-30 open=15
-RUDDER immersion=0.9974012684507656 speed=0.8262264956173314
-TRIAL t=320 x=1867.85 y=66.54 z=-13.83 net=17.35 yaw=1.17 tiltMax=5.04 helm=-40 rudder=-40 cloth=15 wind=-9.12 peak=1.375 lost=0
-FRAME t=345 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.194 belly=-0.036 angle=-30 open=28
-RUDDER immersion=0.9408844659458993 speed=0.7661036434798978
-TRIAL t=360 x=1868.38 y=66.57 z=-15.47 net=19.03 yaw=-0.31 tiltMax=5.04 helm=-40 rudder=-40 cloth=45 wind=-7.95 peak=1.377 lost=0
-FRAME t=385 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.187 belly=-0.939 angle=-30 open=60
-RUDDER immersion=1.1537353682640585 speed=1.0717409573995877
-TRIAL t=400 x=1868.57 y=66.92 z=-17.37 net=20.94 yaw=-1.92 tiltMax=5.04 helm=-40 rudder=-40 cloth=60 wind=-7.95 peak=1.377 lost=0
-FRAME t=425 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.197 belly=-1.049 angle=-30 open=60
-RUDDER immersion=1.1713545458286276 speed=1.3095483745717273
-TRIAL t=440 x=1868.42 y=66.98 z=-19.86 net=23.41 yaw=-4.60 tiltMax=5.04 helm=0 rudder=0 cloth=60 wind=-7.19 peak=1.377 lost=0
-FRAME t=465 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.198 belly=-0.921 angle=0 open=60
-RUDDER immersion=1.0717108367358534 speed=1.1739011787001954
-TRIAL t=480 x=1868.15 y=66.78 z=-22.43 net=25.95 yaw=-4.87 tiltMax=5.04 helm=0 rudder=0 cloth=60 wind=-6.01 peak=1.377 lost=0
-FRAME t=505 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.198 belly=-0.934 angle=0 open=60
-RUDDER immersion=1.0671980843106468 speed=0.7935722064971347
-TRIAL t=520 x=1868.22 y=66.56 z=-24.43 net=27.95 yaw=-4.90 tiltMax=5.04 helm=0 rudder=0 cloth=60 wind=-6.01 peak=1.377 lost=0
+RUDDER immersion=1.25156023056374 speed=1.1448546552198946
+TRIAL t=40 x=1866.50 y=66.78 z=1.73 net=1.74 yaw=0.01 tiltMax=2.54 helm=0 rudder=0 cloth=60 wind=6.93 peak=1.437 lost=0
+FRAME t=50 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.173 belly=1.187 min=0.000000 angle=0 open=60
+FRAME t=52 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.172 belly=1.157 min=0.000000 angle=0 open=60
+FRAME t=54 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.176 belly=1.132 min=0.000000 angle=0 open=60
+FRAME t=56 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.184 belly=1.130 min=0.000000 angle=0 open=60
+FRAME t=58 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.180 belly=1.135 min=0.000000 angle=0 open=60
+FRAME t=60 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.171 belly=1.126 min=0.000000 angle=0 open=60
+FRAME t=62 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.169 belly=1.095 min=0.000000 angle=0 open=60
+FRAME t=64 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.172 belly=1.079 min=0.000000 angle=0 open=60
+FRAME t=66 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.179 belly=1.088 min=0.000000 angle=0 open=60
+FRAME t=68 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.182 belly=1.105 min=0.000000 angle=0 open=60
+FRAME t=70 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.180 belly=1.122 min=0.000000 angle=0 open=60
+FRAME t=72 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.176 belly=1.133 min=0.000000 angle=0 open=60
+FRAME t=74 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.171 belly=1.138 min=0.000000 angle=0 open=60
+FRAME t=76 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.181 belly=1.166 min=0.000000 angle=0 open=60
+FRAME t=78 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.179 belly=1.186 min=0.000000 angle=0 open=60
+RUDDER immersion=1.1152363747952805 speed=0.8519141376581625
+TRIAL t=80 x=1866.50 y=66.89 z=-0.37 net=3.84 yaw=-0.07 tiltMax=3.12 helm=35 rudder=0 cloth=60 wind=6.93 peak=1.439 lost=0
+FRAME t=80 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.177 belly=1.193 min=0.000000 angle=0 open=60
+FRAME t=82 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.178 belly=1.189 min=0.000000 angle=0 open=60
+FRAME t=84 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.183 belly=1.200 min=0.000000 angle=0 open=60
+FRAME t=86 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.188 belly=1.208 min=0.000000 angle=0 open=60
+FRAME t=89 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.179 belly=1.226 min=0.000000 angle=0 open=60
+FRAME t=91 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.179 belly=1.219 min=0.000000 angle=0 open=60
+FRAME t=93 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.175 belly=1.213 min=0.000000 angle=0 open=60
+FRAME t=96 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.180 belly=1.219 min=0.000000 angle=0 open=60
+FRAME t=98 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.183 belly=1.224 min=0.000000 angle=0 open=60
+FRAME t=100 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.176 belly=1.214 min=0.000000 angle=0 open=60
+FRAME t=102 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.179 belly=1.199 min=0.000000 angle=2 open=60
+FRAME t=104 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.178 belly=1.184 min=0.000000 angle=6 open=60
+FRAME t=106 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.076 belly=1.174 min=0.000000 angle=10 open=60
+FRAME t=108 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.085 belly=1.157 min=0.000000 angle=14 open=60
+FRAME t=110 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.104 belly=1.127 min=0.000000 angle=18 open=60
+FRAME t=112 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.152 belly=1.096 min=0.000000 angle=22 open=60
+FRAME t=114 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.106 belly=1.075 min=0.000000 angle=25 open=60
+FRAME t=116 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.128 belly=1.058 min=0.000000 angle=25 open=60
+FRAME t=118 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.193 belly=1.034 min=0.000000 angle=25 open=60
+RUDDER immersion=1.06114988569054 speed=0.9141730208037124
+TRIAL t=120 x=1866.39 y=66.83 z=-2.23 net=5.70 yaw=1.59 tiltMax=3.70 helm=35 rudder=35 cloth=60 wind=6.38 peak=1.439 lost=0
+FRAME t=120 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.210 belly=1.001 min=0.000000 angle=25 open=60
+FRAME t=122 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.205 belly=0.983 min=0.000000 angle=25 open=60
+FRAME t=124 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.211 belly=0.990 min=0.000000 angle=25 open=60
+FRAME t=126 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.190 belly=1.006 min=0.000000 angle=25 open=60
+FRAME t=128 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.176 belly=1.024 min=0.000000 angle=25 open=60
+FRAME t=130 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.208 belly=1.038 min=0.000000 angle=25 open=60
+FRAME t=132 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.211 belly=0.946 min=0.000000 angle=25 open=60
+FRAME t=134 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.187 belly=0.688 min=0.000000 angle=25 open=60
+FRAME t=136 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.136 belly=0.336 min=0.000000 angle=25 open=60
+FRAME t=138 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.142 belly=0.000 min=0.000000 angle=25 open=60
+FRAME t=140 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.186 belly=0.000 min=0.000000 angle=25 open=60
+FRAME t=142 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.187 belly=0.000 min=0.000000 angle=25 open=60
+FRAME t=144 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.157 belly=0.000 min=0.000000 angle=25 open=60
+FRAME t=146 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.174 belly=0.000 min=0.000000 angle=25 open=55
+FRAME t=148 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.195 belly=0.000 min=0.000000 angle=25 open=55
+FRAME t=150 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.181 belly=0.000 min=0.000000 angle=25 open=52
+FRAME t=152 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.165 belly=0.000 min=0.000000 angle=25 open=50
+FRAME t=154 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.184 belly=0.000 min=0.000000 angle=25 open=48
+FRAME t=156 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.186 belly=0.000 min=0.000000 angle=25 open=45
+FRAME t=158 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.169 belly=0.000 min=0.000000 angle=25 open=44
+RUDDER immersion=1.1604148805302756 speed=0.7534758087083162
+TRIAL t=160 x=1866.39 y=66.62 z=-3.99 net=7.46 yaw=3.32 tiltMax=3.70 helm=35 rudder=35 cloth=40 wind=-10.32 peak=1.500 lost=0
+FRAME t=160 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.168 belly=0.000 min=0.000000 angle=25 open=44
+FRAME t=162 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.172 belly=0.000 min=0.000000 angle=25 open=40
+FRAME t=164 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.188 belly=0.000 min=0.000000 angle=25 open=40
+FRAME t=166 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.177 belly=0.000 min=0.000000 angle=25 open=35
+FRAME t=168 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.166 belly=0.000 min=0.000000 angle=25 open=35
+FRAME t=170 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.171 belly=0.000 min=0.000000 angle=25 open=32
+FRAME t=172 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.177 belly=0.000 min=0.000000 angle=25 open=30
+FRAME t=174 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.186 belly=0.000 min=0.000000 angle=25 open=28
+FRAME t=176 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.173 belly=0.000 min=0.000000 angle=25 open=25
+FRAME t=178 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.165 belly=0.000 min=0.000000 angle=25 open=24
+FRAME t=180 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.167 belly=0.000 min=0.000000 angle=25 open=24
+FRAME t=182 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.177 belly=0.000 min=0.000000 angle=25 open=20
+FRAME t=184 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.183 belly=0.000 min=0.000000 angle=25 open=20
+FRAME t=186 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.167 belly=0.000 min=0.000000 angle=25 open=15
+FRAME t=188 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.169 belly=0.000 min=0.000000 angle=25 open=15
+FRAME t=190 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.170 belly=0.000 min=0.000000 angle=25 open=15
+FRAME t=192 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.174 belly=0.000 min=0.000000 angle=25 open=15
+FRAME t=194 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.202 belly=0.000 min=0.000000 angle=25 open=15
+FRAME t=196 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.200 belly=0.000 min=0.000000 angle=25 open=15
+FRAME t=198 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.208 belly=0.000 min=0.000000 angle=25 open=15
+RUDDER immersion=1.1889991408813074 speed=0.9756608193769976
+TRIAL t=200 x=1866.39 y=66.82 z=-5.80 net=9.27 yaw=5.08 tiltMax=3.84 helm=35 rudder=35 cloth=15 wind=-10.87 peak=1.500 lost=0
+FRAME t=200 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.207 belly=0.000 min=0.000000 angle=25 open=15
+FRAME t=202 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.199 belly=0.000 min=0.000000 angle=25 open=15
+FRAME t=204 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.188 belly=0.000 min=0.000000 angle=25 open=15
+FRAME t=206 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.175 belly=0.000 min=0.000000 angle=25 open=15
+FRAME t=208 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.175 belly=0.000 min=0.000000 angle=25 open=15
+FRAME t=210 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.187 belly=0.000 min=0.000000 angle=25 open=15
+FRAME t=212 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.196 belly=0.000 min=0.000000 angle=25 open=15
+FRAME t=214 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.201 belly=0.000 min=0.000000 angle=25 open=15
+FRAME t=216 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.201 belly=0.000 min=0.000000 angle=25 open=15
+FRAME t=218 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.198 belly=0.000 min=0.000000 angle=25 open=15
+FRAME t=220 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.195 belly=0.000 min=0.000000 angle=25 open=15
+FRAME t=222 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.189 belly=0.000 min=0.000000 angle=25 open=15
+FRAME t=224 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.185 belly=0.000 min=0.000000 angle=25 open=15
+FRAME t=226 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.184 belly=0.000 min=0.000000 angle=25 open=15
+FRAME t=228 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.185 belly=0.000 min=0.000000 angle=25 open=15
+FRAME t=230 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.189 belly=0.000 min=0.000000 angle=25 open=15
+FRAME t=232 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.194 belly=0.000 min=0.000000 angle=25 open=15
+FRAME t=234 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.196 belly=0.000 min=0.000000 angle=25 open=15
+FRAME t=236 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.196 belly=0.000 min=0.000000 angle=25 open=15
+FRAME t=238 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.195 belly=0.000 min=0.000000 angle=25 open=15
+RUDDER immersion=0.9604458263963522 speed=1.1552060313712682
+TRIAL t=240 x=1866.54 y=66.87 z=-8.03 net=11.50 yaw=7.23 tiltMax=3.96 helm=-40 rudder=35 cloth=15 wind=-10.87 peak=1.500 lost=0
+FRAME t=240 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.192 belly=0.000 min=0.000000 angle=25 open=15
+FRAME t=242 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.189 belly=0.000 min=0.000000 angle=25 open=15
+FRAME t=244 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.188 belly=0.000 min=0.000000 angle=25 open=15
+FRAME t=246 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.193 belly=0.000 min=0.000000 angle=25 open=15
+FRAME t=248 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.197 belly=0.000 min=0.000000 angle=25 open=15
+FRAME t=250 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.199 belly=0.000 min=0.000000 angle=25 open=15
+FRAME t=252 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.199 belly=0.000 min=0.000000 angle=25 open=15
+FRAME t=254 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.198 belly=0.000 min=0.000000 angle=25 open=15
+FRAME t=256 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.197 belly=0.000 min=0.000000 angle=25 open=15
+FRAME t=258 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.196 belly=0.000 min=0.000000 angle=25 open=15
+FRAME t=260 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.195 belly=0.000 min=0.000000 angle=25 open=15
+FRAME t=262 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.193 belly=0.000 min=0.000000 angle=25 open=15
+FRAME t=264 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.192 belly=0.000 min=0.000000 angle=25 open=15
+FRAME t=266 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.193 belly=0.000 min=0.000000 angle=25 open=15
+FRAME t=268 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.195 belly=0.000 min=0.000000 angle=25 open=15
+FRAME t=270 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.194 belly=0.000 min=0.000000 angle=25 open=15
+FRAME t=272 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.200 belly=0.000 min=0.000000 angle=23 open=15
+FRAME t=274 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.247 belly=0.000 min=0.000000 angle=19 open=15
+FRAME t=276 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.250 belly=0.000 min=0.000000 angle=15 open=15
+FRAME t=278 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.139 belly=0.000 min=0.000000 angle=11 open=15
+RUDDER immersion=1.1763158177367004 speed=0.9379609956668098
+TRIAL t=280 x=1866.88 y=66.71 z=-10.12 net=13.60 yaw=5.38 tiltMax=3.96 helm=-40 rudder=-40 cloth=15 wind=-10.97 peak=1.500 lost=0
+FRAME t=280 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.143 belly=0.000 min=0.000000 angle=7 open=15
+FRAME t=282 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.092 belly=0.000 min=0.000000 angle=3 open=15
+FRAME t=284 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.215 belly=0.000 min=0.000000 angle=-1 open=15
+FRAME t=286 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.163 belly=0.000 min=0.000000 angle=-5 open=15
+FRAME t=288 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.057 belly=0.000 min=0.000000 angle=-9 open=15
+FRAME t=290 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.084 belly=0.000 min=0.000000 angle=-13 open=15
+FRAME t=292 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.140 belly=0.000 min=0.000000 angle=-17 open=15
+FRAME t=294 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.127 belly=0.000 min=0.000000 angle=-21 open=15
+FRAME t=296 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.139 belly=0.000 min=0.000000 angle=-25 open=15
+FRAME t=298 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.103 belly=0.000 min=0.000000 angle=-29 open=15
+FRAME t=300 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.111 belly=0.000 min=0.000000 angle=-30 open=15
+FRAME t=302 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.199 belly=0.000 min=0.000000 angle=-30 open=15
+FRAME t=304 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.237 belly=0.000 min=0.000000 angle=-30 open=15
+FRAME t=306 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.237 belly=0.000 min=0.000000 angle=-30 open=15
+FRAME t=308 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.223 belly=0.000 min=0.000000 angle=-30 open=15
+FRAME t=310 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.230 belly=0.000 min=0.000000 angle=-30 open=15
+FRAME t=312 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.220 belly=0.000 min=0.000000 angle=-30 open=15
+FRAME t=314 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.208 belly=0.000 min=0.000000 angle=-30 open=15
+FRAME t=316 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.211 belly=0.000 min=0.000000 angle=-30 open=15
+FRAME t=318 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.213 belly=0.000 min=0.000000 angle=-30 open=15
+RUDDER immersion=1.052570803631646 speed=0.8751186147852109
+TRIAL t=320 x=1867.22 y=66.68 z=-12.00 net=15.49 yaw=3.25 tiltMax=3.96 helm=-40 rudder=-40 cloth=15 wind=-9.30 peak=1.500 lost=0
+FRAME t=320 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.224 belly=0.000 min=0.000000 angle=-30 open=15
+FRAME t=322 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.231 belly=0.000 min=0.000000 angle=-30 open=15
+FRAME t=324 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.232 belly=0.000 min=0.000000 angle=-30 open=15
+FRAME t=326 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.229 belly=0.000 min=0.000000 angle=-30 open=15
+FRAME t=328 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.225 belly=0.000 min=0.000000 angle=-30 open=15
+FRAME t=330 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.221 belly=0.000 min=0.000000 angle=-30 open=15
+FRAME t=332 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.217 belly=0.000 min=0.000000 angle=-30 open=16
+FRAME t=334 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.259 belly=0.000 min=0.000000 angle=-30 open=16
+FRAME t=336 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.253 belly=0.000 min=0.000000 angle=-30 open=20
+FRAME t=338 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.197 belly=0.007 min=0.000000 angle=-30 open=20
+FRAME t=340 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.174 belly=0.000 min=0.000000 angle=-30 open=24
+FRAME t=342 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.199 belly=0.001 min=0.000000 angle=-30 open=25
+FRAME t=344 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.201 belly=0.017 min=0.000000 angle=-30 open=28
+FRAME t=346 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.204 belly=0.015 min=0.000000 angle=-30 open=30
+FRAME t=348 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.211 belly=0.023 min=0.000000 angle=-30 open=32
+FRAME t=350 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.323 belly=0.045 min=0.000000 angle=-30 open=32
+FRAME t=352 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.221 belly=0.036 min=0.000000 angle=-30 open=36
+FRAME t=354 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.215 belly=0.085 min=0.000000 angle=-30 open=36
+FRAME t=356 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.214 belly=0.171 min=0.000000 angle=-30 open=40
+FRAME t=358 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.216 belly=0.239 min=0.000000 angle=-30 open=40
+RUDDER immersion=0.9374899026906363 speed=1.2355108267981763
+TRIAL t=360 x=1867.39 y=66.58 z=-14.20 net=17.69 yaw=0.95 tiltMax=3.96 helm=-40 rudder=-40 cloth=45 wind=4.71 peak=1.500 lost=0
+FRAME t=360 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.214 belly=0.250 min=0.000000 angle=-30 open=44
+FRAME t=362 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.214 belly=0.275 min=0.000000 angle=-30 open=45
+FRAME t=364 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.208 belly=0.343 min=0.000000 angle=-30 open=48
+FRAME t=366 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.242 belly=0.396 min=0.000000 angle=-30 open=50
+FRAME t=368 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.213 belly=0.438 min=0.000000 angle=-30 open=52
+FRAME t=370 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.268 belly=0.480 min=0.000000 angle=-30 open=52
+FRAME t=372 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.220 belly=0.502 min=0.000000 angle=-30 open=56
+FRAME t=374 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.219 belly=0.523 min=0.000000 angle=-30 open=56
+FRAME t=376 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.230 belly=0.516 min=0.000000 angle=-30 open=60
+FRAME t=378 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.204 belly=0.520 min=0.000000 angle=-30 open=60
+FRAME t=380 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.212 belly=0.567 min=0.000000 angle=-30 open=60
+FRAME t=382 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.229 belly=0.590 min=0.000000 angle=-30 open=60
+FRAME t=384 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.227 belly=0.600 min=0.000000 angle=-30 open=60
+FRAME t=386 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.209 belly=0.688 min=0.000000 angle=-30 open=60
+FRAME t=388 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.218 belly=0.744 min=0.000000 angle=-30 open=60
+FRAME t=390 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.215 belly=0.785 min=0.000000 angle=-30 open=60
+FRAME t=392 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.203 belly=0.805 min=0.000000 angle=-30 open=60
+FRAME t=394 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.211 belly=0.797 min=0.000000 angle=-30 open=60
+FRAME t=396 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.220 belly=0.786 min=0.000000 angle=-30 open=60
+FRAME t=398 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.219 belly=0.781 min=0.000000 angle=-30 open=60
+RUDDER immersion=1.118382740337431 speed=1.1138836466358804
+TRIAL t=400 x=1867.57 y=66.82 z=-16.68 net=20.17 yaw=-1.54 tiltMax=3.96 helm=-40 rudder=-40 cloth=60 wind=4.71 peak=1.500 lost=0
+FRAME t=400 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.213 belly=0.784 min=0.000000 angle=-30 open=60
+FRAME t=402 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.210 belly=0.795 min=0.000000 angle=-30 open=60
+FRAME t=404 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.214 belly=0.814 min=0.000000 angle=-30 open=60
+FRAME t=406 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.202 belly=0.036 min=0.000000 angle=-30 open=60
+FRAME t=408 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.234 belly=0.136 min=0.000000 angle=-30 open=60
+FRAME t=410 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.258 belly=0.283 min=0.000000 angle=-30 open=60
+FRAME t=412 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.219 belly=0.445 min=0.000000 angle=-30 open=60
+FRAME t=414 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.218 belly=0.569 min=0.000000 angle=-30 open=60
+FRAME t=416 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.214 belly=0.672 min=0.000000 angle=-30 open=60
+FRAME t=418 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.207 belly=0.759 min=0.000000 angle=-30 open=60
+FRAME t=420 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.226 belly=0.814 min=0.000000 angle=-30 open=60
+FRAME t=422 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.241 belly=0.839 min=0.000000 angle=-30 open=60
+FRAME t=424 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.224 belly=0.833 min=0.000000 angle=-30 open=60
+FRAME t=426 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.212 belly=0.818 min=0.000000 angle=-30 open=60
+FRAME t=428 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.227 belly=0.794 min=0.000000 angle=-30 open=60
+FRAME t=430 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.243 belly=0.773 min=0.000000 angle=-30 open=60
+FRAME t=432 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.233 belly=0.758 min=0.000000 angle=-28 open=60
+FRAME t=434 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.289 belly=0.748 min=0.000000 angle=-24 open=60
+FRAME t=436 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.353 belly=0.740 min=0.000000 angle=-20 open=60
+FRAME t=438 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.077 belly=0.731 min=0.000000 angle=-16 open=60
+RUDDER immersion=1.0949930379116353 speed=0.914139105253846
+TRIAL t=440 x=1867.59 y=66.87 z=-18.82 net=22.32 yaw=-3.76 tiltMax=3.96 helm=0 rudder=0 cloth=60 wind=5.48 peak=1.500 lost=0
+FRAME t=440 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.096 belly=0.726 min=0.000000 angle=-12 open=60
+FRAME t=442 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.132 belly=0.742 min=0.000000 angle=-8 open=60
+FRAME t=444 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.178 belly=0.779 min=0.000000 angle=-4 open=60
+FRAME t=446 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.230 belly=0.823 min=0.000000 angle=0 open=60
+FRAME t=448 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.113 belly=0.866 min=0.000000 angle=0 open=60
+FRAME t=450 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.175 belly=0.901 min=0.000000 angle=0 open=60
+FRAME t=452 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.186 belly=0.929 min=0.000000 angle=0 open=60
+FRAME t=454 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.216 belly=0.964 min=0.000000 angle=0 open=60
+FRAME t=456 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.219 belly=0.986 min=0.000000 angle=0 open=60
+FRAME t=458 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.228 belly=0.997 min=0.000000 angle=0 open=60
+FRAME t=460 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.225 belly=1.001 min=0.000000 angle=0 open=60
+FRAME t=462 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.219 belly=1.003 min=0.000000 angle=0 open=60
+FRAME t=464 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.221 belly=1.001 min=0.000000 angle=0 open=60
+FRAME t=466 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.214 belly=0.993 min=0.000000 angle=0 open=60
+FRAME t=468 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.213 belly=0.981 min=0.000000 angle=0 open=60
+FRAME t=470 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.209 belly=0.961 min=0.000000 angle=0 open=60
+FRAME t=472 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.209 belly=0.946 min=0.000000 angle=0 open=60
+FRAME t=474 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.212 belly=0.929 min=0.000000 angle=0 open=60
+FRAME t=476 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.210 belly=0.909 min=0.000000 angle=0 open=60
+FRAME t=478 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.213 belly=0.889 min=0.000000 angle=0 open=60
+RUDDER immersion=1.1643591358647498 speed=0.9562885515958481
+TRIAL t=480 x=1867.41 y=66.81 z=-20.72 net=24.21 yaw=-3.80 tiltMax=3.96 helm=0 rudder=0 cloth=60 wind=6.02 peak=1.500 lost=0
+FRAME t=480 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.215 belly=0.874 min=0.000000 angle=0 open=60
+FRAME t=482 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.215 belly=0.876 min=0.000000 angle=0 open=60
+FRAME t=484 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.218 belly=0.891 min=0.000000 angle=0 open=60
+FRAME t=486 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.215 belly=0.907 min=0.000000 angle=0 open=60
+FRAME t=488 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.216 belly=0.923 min=0.000000 angle=0 open=60
+FRAME t=490 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.217 belly=0.936 min=0.000000 angle=0 open=60
+FRAME t=492 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.220 belly=0.958 min=0.000000 angle=0 open=60
+FRAME t=494 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.226 belly=0.978 min=0.000000 angle=0 open=60
+FRAME t=496 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.222 belly=0.993 min=0.000000 angle=0 open=60
+FRAME t=498 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.224 belly=1.004 min=0.000000 angle=0 open=60
+FRAME t=500 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.225 belly=1.013 min=0.000000 angle=0 open=60
+FRAME t=502 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.228 belly=1.030 min=0.000000 angle=0 open=60
+FRAME t=504 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.224 belly=1.043 min=0.000000 angle=0 open=60
+FRAME t=506 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.224 belly=1.052 min=0.000000 angle=0 open=60
+FRAME t=508 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.222 belly=1.062 min=0.000000 angle=0 open=60
+FRAME t=510 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.221 belly=1.071 min=0.000000 angle=0 open=60
+FRAME t=512 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.222 belly=1.082 min=0.000000 angle=0 open=60
+FRAME t=514 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.215 belly=1.083 min=0.000000 angle=0 open=60
+RUDDER immersion=1.0509920236822836 speed=0.9837238009983162
+TRIAL t=520 x=1867.24 y=66.77 z=-22.72 net=26.20 yaw=-3.82 tiltMax=3.96 helm=0 rudder=0 cloth=60 wind=6.02 peak=1.500 lost=0

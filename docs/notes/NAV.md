@@ -6,12 +6,18 @@
 
 ## Montar uma embarcação
 
-1. Monte um convés com o Aeronautics. Coloque o timão olhando para a proa. Deixe o leme na popa, dentro da água. Adicione a quilha na linha central, também submersa.
+1. Monte um convés com o Aeronautics. Coloque o timão onde o piloto tenha boa visão. A direção do timão não define o avanço com velas. Deixe o leme na popa, dentro da água. Adicione a quilha na linha central, também submersa.
 2. Olhando para a proa, instale a verga no mastro ou um bloco à frente dele. Para uma vela de 5 × 4, use uma coluna de cinco blocos incluindo a base, coloque o centro da verga à frente do topo e prolongue dois blocos para cada lado. Deixe quatro fileiras livres sob a verga. Com a ferramenta na verga vazia, confira as medidas. Vale o braço mais curto, então 1 + 1 + 3 só comporta uma vela de largura 3. A verificação considera o recorte na posição neutra.
 3. Abra a bancada com a mão vazia. Escolha o tecido, as dimensões de 2 a 12 e o corte. Para um contorno livre, desenhe as duas bordas. Em **Estampa**, escolha a face e pinte com o botão esquerdo. O direito apaga. Para copiar uma bandeira, segure-a na mão secundária. Também é possível arrastar um PNG ou JPEG local de até 512 × 512 e 1 MiB. Cada face recebe uma versão RGB de 32 × 32. Confira a abertura na aba **3D** e salve.
-4. Use a quantidade indicada de lã na bancada. Coloque a vela no centro da verga. A tesoura recupera a vela, o corante tinge o fundo e a vela na bancada copia o molde. A medição de espaço se aplica às novas instalações em vergas. Aros, estais, retrancas e velas antigas continuam compatíveis.
+4. Use a quantidade indicada de lã na bancada. Coloque a vela no centro da verga, clicando na face voltada para a proa. A face clicada é a frente do pano. Em cima, embaixo ou nas pontas da verga, vale o lado em que você está, no referencial do navio. A tesoura recupera a vela, o corante tinge o fundo e a vela na bancada copia o molde. A medição de espaço se aplica às novas instalações em vergas. Aros, estais, retrancas e velas antigas continuam compatíveis.
 5. Com linha no inventário, clique com a ferramenta no guincho, em até seis moitões na ordem de passagem e na verga com vela. Cada circuito consome uma linha. Selecione outra vez o guincho para reiniciar o traçado. Use a tesoura para soltar uma ligação pronta.
 6. Depois da montagem no Sable, selecione novamente o guincho ou cunho com a ferramenta. O seletor guarda uma posição absoluta e os cabos guardam posições relativas ao navio.
+
+## Sentido de avanço
+
+A primeira vela instalada que ainda estiver a bordo define a proa. As demais devem ficar voltadas para o mesmo lado. Se o navio já estiver montado, uma orientação incompatível é recusada antes de consumir a vela. Se as velas forem montadas em terra com orientações diferentes, as divergentes são recolhidas quando o navio entra na água. Em caso de empate no tick de instalação, vale a ordem de posição dos suportes. Para mudar a proa, retire os panos com tesoura e reinstale pelo lado desejado.
+
+O vento a favor enche o pano. O vento contrário continua aplicando carga e desgaste, mas as amarras impedem o tecido de passar para trás do plano de repouso. Mesmo nessa condição o avanço assistido mantém a direção da proa. A inércia, as ondas e as colisões ainda podem mover o casco.
 
 ## Exemplo com dois mastros
 
@@ -74,27 +80,34 @@ Na configuração do servidor, `navigation.sailImages` permite bloquear novos en
 
 ## Ensaio de manobra em mar aberto
 
+![Pano cheio com vento a favor](NAV-forward.png)
+
+![Vento contrário com o pano no limite](NAV-headwind.png)
+
 ![Brigue com a vela de vante rizada em viagem](NAV-turn.png)
 
 ![Virada com o pano aberto e as vergas a −30°](NAV-tack.png)
 
-No oceano o casco avançou 27,95 blocos em 520 ticks. A variação de rumo foi de +7,11° no tick 240 a −4,90° no fim. Os 26 cabos chegaram ligados. As 12 amostras das oito escotas deram separação zero na precisão registrada. O Sable registrou um pacote de movimento para um subnível ainda desconhecido pelo cliente durante a montagem. O teste seguiu com as quatro malhas e os 26 cabos visíveis nas amostras.
+No oceano o casco avançou 26,20 blocos em 520 ticks. A variação de rumo foi de +7,23° no tick 240 a −3,82° no fim. Os 26 cabos chegaram ligados. Nos 232 quadros medidos, as oito escotas mantiveram separação zero dos cantos na precisão registrada. Nenhum vértice das quatro velas cruzou o plano de repouso. O Sable registrou um pacote de movimento para um subnível ainda desconhecido pelo cliente durante a montagem. O teste seguiu com as quatro malhas e os 26 cabos visíveis nas amostras.
 
 A [telemetria](NAV-sea.txt) compara o GameTest em bacia controlada com uma travessia em oceano natural no cliente. A embarcação tem 557 blocos. O Sable calcula o movimento sem teleporte do casco. A câmera acompanha em modo espectador. A automação altera o estado do timão, das vergas e dos cunhos no servidor, por isso não verifica a experiência de um jogador operando a ferramenta.
 
 | Tick | Comando |
 | --- | --- |
+| 1 | Vento a favor e timão montado de costas para a proa |
 | 80 | Leme a +35° |
 | 100 | Quatro vergas para +25° |
 | 120 | Caçar as escotas de um bordo e folgar as outras |
+| 126 | Inverter o vento para a proa |
 | 140 | Rizar a vela inferior do traquete para 25% |
 | 240 | Leme a −40° |
 | 270 | Quatro vergas para −30° |
 | 300 | Inverter as escotas |
 | 330 | Abrir o pano inferior do traquete |
+| 331 | Restaurar o vento a favor |
 | 430 | Centralizar leme e vergas |
 
-Em TRIAL, `net` é a distância horizontal entre a posição inicial e a atual, `yaw` é a variação do rumo em graus, `tiltMax` é a maior inclinação em relação à vertical, `cloth` é a abertura em sessenta avos e `peak` é o pico acumulado de carga em unidades da simulação. O limiar de ruptura de um cabo intacto é 1,55. Em FRAME, `gap` é a maior separação entre as pontas das escotas e os vértices dos cantos do pano, `sag` é a maior queda em relação ao segmento reto do último trecho e `belly` é o deslocamento do centro do pano de vante em relação ao plano de repouso. Todas as distâncias estão em blocos.
+Em TRIAL, `net` é a distância horizontal entre a posição inicial e a atual, `yaw` é a variação do rumo em graus, `tiltMax` é a maior inclinação em relação à vertical, `cloth` é a abertura em sessenta avos e `peak` é o pico acumulado de carga em unidades da simulação. O limiar de ruptura de um cabo intacto é 1,55. Em FRAME, `gap` é a maior separação entre as pontas das escotas e os vértices dos cantos do pano, `sag` é a maior queda em relação ao segmento reto do último trecho e `belly` é o deslocamento do centro do pano de vante em relação ao plano de repouso. O campo `min` mede o menor deslocamento normal entre todos os vértices. Um valor negativo indicaria inversão. Todas as distâncias estão em blocos.
 
 ## QA reproduzível
 

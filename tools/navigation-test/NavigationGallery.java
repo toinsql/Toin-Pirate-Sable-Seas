@@ -22,6 +22,10 @@ public final class NavigationGallery {
 
     @SubscribeEvent public static void sail(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
         if(moving && trial!=null && elapsed<520) {
+            if (elapsed==0 || elapsed==330)
+                com.toin.piratesableseas.ocean.GerstnerOcean.setWind(0,-1);
+            if (elapsed==125)
+                com.toin.piratesableseas.ocean.GerstnerOcean.setWind(0,1);
             trial.step(++elapsed);
             if(elapsed%2==0 && !event.getServer().getPlayerList().getPlayers().isEmpty()) {
                 var pos=trial.vessel.logicalPose().position();
@@ -73,10 +77,11 @@ public final class NavigationGallery {
             if(frames==105) server.execute(()->trial=new SeaTrial(server.overworld(),origin,true));
             if(Boolean.getBoolean("sableseas.movie") && elapsed>=50 && elapsed>=lastShot+2 && elapsed<515) {
                 lastShot=elapsed;
-                capture(mc,"reachRun"+lastShot);
+                inspect(mc);
+                capture(mc,"windDone"+lastShot);
             }
             if(elapsed>=next && next<=505) {
-                inspect(mc);
+                if(!Boolean.getBoolean("sableseas.movie")) inspect(mc);
                 capture(mc,"sea"+next);
                 next+=40;
             }
@@ -129,7 +134,11 @@ public final class NavigationGallery {
             b.setAccessible(true);
             var meshes=(java.util.Map<RigEntity,CanvasMesh>)a.get(renderer);
             var lines=(java.util.Map<RigEntity,LinePhysics.Span[]>)b.get(renderer);
-            double sag=0,bulge=0,gap=0;
+            double sag=0,bulge=0,gap=0,min=Double.POSITIVE_INFINITY;
+            for(var canvas:meshes.values()) {
+                int side=canvas.resolution()+1;
+                for(int i=0;i<side*side;i++) min=Math.min(min,canvas.p.z[i]);
+            }
             int sheets=0;
             for(var entry:lines.entrySet()) {
                 var w=entry.getKey();
@@ -147,8 +156,8 @@ public final class NavigationGallery {
             }
             var mesh=meshes.get(fore);
             if(mesh!=null) bulge=mesh.z(mesh.resolution()/2,mesh.resolution()/2);
-            System.out.printf(java.util.Locale.ROOT,"FRAME t=%d meshes=%d ropes=%d sheets=%d gap=%.6f sag=%.3f belly=%.3f angle=%d open=%d%n",
-                    elapsed,meshes.size(),lines.size(),sheets,gap,sag,bulge,fore.angle,fore.opening);
+            System.out.printf(java.util.Locale.ROOT,"FRAME t=%d meshes=%d ropes=%d sheets=%d gap=%.6f sag=%.3f belly=%.3f min=%.6f angle=%d open=%d%n",
+                    elapsed,meshes.size(),lines.size(),sheets,gap,sag,bulge,min,fore.angle,fore.opening);
         } catch(ReflectiveOperationException ex) { throw new IllegalStateException(ex); }
     }
 

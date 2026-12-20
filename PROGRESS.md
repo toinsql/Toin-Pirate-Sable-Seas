@@ -1,5 +1,11 @@
 # Sable Seas - Progress
 
+## 20/12/2026 — Proa pela instalação e limite do pano em `codex/m8-flooding`
+
+- Frente definida pela face clicada ou pelo lado do jogador no espaço local para cliques fora do eixo. O suporte preserva seu eixo e o NBT registra a montagem. A primeira vela ainda instalada define a proa. A bordo, o suporte recusa a montagem divergente. Antes da montagem do casco, panos divergentes são recolhidos ao navegar.
+- O vento contrário mantém a carga e a propulsão assistida. A projeção dos vértices após as restrições elimina o retorno para trás do plano do pano. A primeira medição encontrou cerca de 0,01 bloco de inversão antes desse ajuste.
+- Cinco GameTests e 457 testes JUnit passaram. Timão de costas, avanço de 23,61 blocos em bacia e 26,20 em mar aberto. Vento a favor, contrário e a favor novamente. Nos 232 quadros da [medição final](docs/notes/NAV-sea.txt), quatro malhas sem deslocamento negativo, 26 cabos e oito escotas encaixadas. Vídeo local em `build/NAV-vento.mp4`. Permanece a ocorrência do pacote antecipado do Sable no cliente e a pendência de teste em tripulação.
+
 ## 20/12/2026 — Manobras do brigue em `codex/m8-flooding`
 
 - Giro das vergas limitado a 2° por tick e persistido. Moitões nas extremidades giram com elas. A escota usa a direção do último trecho e compartilha o vértice da malha no mesmo quadro. A folga considera o deslocamento do mastro. A ferramenta no timão mostra carga, avarias, alagamento M8 e janela de combate ou reparo.

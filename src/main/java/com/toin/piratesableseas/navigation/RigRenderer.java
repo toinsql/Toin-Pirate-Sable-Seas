@@ -178,7 +178,7 @@ public final class RigRenderer implements BlockEntityRenderer<RigEntity> {
         var mesh=meshes.computeIfAbsent(r,k->new CanvasMesh());
         if (mesh.frame==now) return mesh;
         mesh.frame=now;
-        mesh.mast(r.measured && RigLayout.column(r.getLevel(),r.getBlockPos().relative(r.facing().getOpposite())),
+        mesh.mast(r.measured && RigLayout.column(r.getLevel(),r.getBlockPos().relative(r.facing())),
                 Math.toRadians(m.angle));
         mesh.portLead=r.portLead;
         mesh.starboardLead=r.starboardLead;

@@ -53,7 +53,7 @@ public final class NavalCombat extends SavedData {
             for (Direction face:Direction.Plane.HORIZONTAL) {
                 var at=above.relative(face);
                 if (level.hasChunkAt(at) && level.getBlockEntity(at) instanceof RigEntity yard
-                        && yard.kind==Rig.YARD && yard.facing()==face && yard.hasSail
+                        && yard.kind==Rig.YARD && yard.facing().getAxis()==face.getAxis() && yard.hasSail
                         && Sable.HELPER.getContaining(level,at)==ship) {
                     yard.damage=4;
                     yard.target=0;

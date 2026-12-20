@@ -15,22 +15,21 @@ class RigPhysicsTest {
         m.portLead=aft;
         m.starboardLead=SailingMath.lead(0,0,-1,Math.PI);
         for(int i=0;i<120;i++) m.update(i/60.,16,1,0,4,1);
-        assertTrue(m.p.z[m.corner(1)]>m.p.z[m.corner(-1)]+.08);
+        assertTrue(m.p.z[m.corner(1)]>m.p.z[m.corner(-1)]+.04);
         for(int i=120;i<240;i++) m.update(i/60.,16,0,0,4,1);
         assertEquals(m.p.z[m.corner(-1)],m.p.z[m.corner(1)],1e-6);
     }
 
-    @Test void forwardYardAllowsDeeperBackwindBeforeMastContact() {
-        var through=new CanvasMesh();
-        var forward=new CanvasMesh();
-        forward.mast(true,0);
-        for(int i=0;i<200;i++) {
-            through.update(i/60.,16,1,-14,4,1);
-            forward.update(i/60.,16,1,-14,4,1);
+    @Test void backwindStopsAtRigPlaneAndFollowingWindRefillsCanvas() {
+        var m=new CanvasMesh();
+        var p=SailingMath.fullProfile();
+        for(int i=0;i<480;i++) {
+            double wind=i<120 || i>=360 ? 14:-22;
+            m.simulate(i/60.,16,1,wind,4,7,4,1,0,p,1,9,-1,.2,i);
+            for(int j=0;j<289;j++) assertTrue(m.p.z[j]>=0);
+            if(i==119 || i==479) assertTrue(m.z(8,8)>.25);
+            if(i==359) assertTrue(m.z(8,8)<.05);
         }
-        assertTrue(through.z(8,8)>=-.085);
-        assertTrue(forward.z(8,8)<through.z(8,8)-.10);
-        assertTrue(forward.z(8,8)>=-1.085);
     }
 
     @Test void asymmetricCutKeepsLeftEdgeAndReducesArea() {

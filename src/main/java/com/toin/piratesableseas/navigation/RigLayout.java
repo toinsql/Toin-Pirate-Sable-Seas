@@ -27,7 +27,7 @@ record RigLayout(int port,int starboard,int clearance,int height,RigEntity band,
     static RigLayout inspect(RigEntity r) {
         Level l=r.getLevel();
         BlockPos p=r.getBlockPos();
-        Direction facing=r.facing();
+        Direction facing=r.supportFacing();
         int left=0,right=0;
         boolean busy=false;
         for(Direction d:new Direction[]{facing.getCounterClockWise(),facing.getClockWise()}) {
@@ -39,7 +39,8 @@ record RigLayout(int port,int starboard,int clearance,int height,RigEntity band,
             }
         }
         BlockPos aft=p.relative(facing.getOpposite());
-        BlockPos mast=column(l,aft) ? aft : p;
+        BlockPos fore=p.relative(facing);
+        BlockPos mast=column(l,aft) ? aft : column(l,fore) ? fore : p;
         int below=0,above=0,clear=0;
         RigEntity band=null;
         for (int i=0;i<=64;i++) {
@@ -65,8 +66,11 @@ record RigLayout(int port,int starboard,int clearance,int height,RigEntity band,
 
     // Check the actual cut in the neutral yard plane, including fractional edge cells.
     static boolean fits(RigEntity r,int width,int height,int cut,byte[] profile) {
+        return fits(r,width,height,cut,profile,r.facing());
+    }
+    private static boolean fits(RigEntity r,int width,int height,int cut,byte[] profile,Direction face) {
         var level=r.getLevel();
-        Direction across=r.facing().getCounterClockWise();
+        Direction across=face.getCounterClockWise();
         for (int y=1;y<=height;y++) {
             double v=(y-.5)/height;
             double half=.5*width*SailingMath.span(cut,v,profile);
@@ -85,7 +89,7 @@ record RigLayout(int port,int starboard,int clearance,int height,RigEntity band,
                 ") • vela até "+Math.min(12,capacity())+" × "+clearance);
     }
 
-    static boolean install(RigEntity r, Player p, CompoundTag plan) {
+    static boolean install(RigEntity r, Player p, CompoundTag plan,Direction front) {
         var layout=inspect(r);
         int w=plan.contains("Width") ? Math.clamp(plan.getInt("Width"),2,12) : 5;
         int h=plan.contains("Height") ? Math.clamp(plan.getInt("Height"),2,12) : 4;
@@ -94,7 +98,7 @@ record RigLayout(int port,int starboard,int clearance,int height,RigEntity band,
         else if (w>layout.capacity() || h>layout.clearance) layout.describe(p);
         else {
             byte[] profile=plan.getByteArray("Profile");
-            if (fits(r,w,h,plan.getInt("Cut"),SailingMath.validProfile(profile)?profile:SailingMath.fullProfile())) return true;
+            if (fits(r,w,h,plan.getInt("Cut"),SailingMath.validProfile(profile)?profile:SailingMath.fullProfile(),front)) return true;
             RigEntity.tell(p,"Libere as laterais da vela sob a verga");
         }
         return false;
