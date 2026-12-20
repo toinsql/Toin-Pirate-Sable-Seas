@@ -71,6 +71,7 @@ public class SableSeasClient {
         NeoForge.EVENT_BUS.addListener(SurfaceFloodRenderer::render);
         modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent event) ->
                 event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) manager -> {
+                    net.minecraft.client.Minecraft.getInstance().execute(com.toin.piratesableseas.navigation.RigRenderer::reload);
                     if (com.mojang.blaze3d.systems.RenderSystem.isOnRenderThread()) WaveImpactRenderer.releaseTextures();
                     else com.mojang.blaze3d.systems.RenderSystem.recordRenderCall(WaveImpactRenderer::releaseTextures);
                 }));

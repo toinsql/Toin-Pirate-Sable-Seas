@@ -1,5 +1,11 @@
 # Sable Seas - Progress
 
+## 20/12/2026 — Cordame e velaria em `codex/m8-flooding`
+
+- Malha 3D com integração Verlet a 60 Hz, até 24 × 24 células, tensão nas escotas, dobras, chuva, resposta ao movimento e normais por vértice. Textura gerada com costuras, reforço e último rasgo. Corte bilateral compatível com moldes antigos, bandeiras, pintura, verso e prévia 3D. Pacotes de movimento omitem estampas inalteradas.
+- Medição de mastro, braços e espaço de instalação, cabos com até seis moitões, tensão, ruptura, contato aproximado e sustentação por brandais e estais. O dano ao mastro alcança a verga no bloco à frente. Leme animado. Revisada a estrutura do Ponder.
+- Gradle JDK 21 passou em 455 testes e 3 GameTests, incluindo movimento da jangada de 0,901 bloco para norte, obstrução lateral, perda de moitão, recuperação de imagens e falha do mastro. JAR normal inspecionado sem classes da galeria ou dos GameTests. Capturas do cliente sem shaders no [guia](docs/notes/NAV.md) com duas colunas de 13 e 10 blocos e quatro panos. O cenário de fotos é estático. Pendem manobras com tripulação, carga gráfica, giro com cabos, reprodução do Ponder, M19 e reparos em multiplayer.
+
 ## 20/12/2026 — Navegação experimental em `codex/m8-flooding`
 
 - Análise da pasta Create High Seas e de 27 classes decompiladas em memória do Atmospherics 2.1.0 com Vineflower. A bancada, malha, forças e controles são implementações locais. As referências externas não são dependências do JAR.

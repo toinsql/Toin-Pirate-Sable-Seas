@@ -37,10 +37,21 @@ public final class NavalCombat extends SavedData {
     static void mastFailure(ServerLevel level,BlockPos pos) {
         var ship = Sable.HELPER.getContaining(level,pos);
         if (ship == null) return;
-        for (int i=1;i<=64;i++) {
+        for (int i=0;i<=64;i++) {
             var above = pos.above(i);
             if (!level.hasChunkAt(above) || Sable.HELPER.getContaining(level,above)!=ship
                     || !(level.getBlockState(above).getBlock() instanceof RigBlock part)) break;
+            for (Direction face:Direction.Plane.HORIZONTAL) {
+                var at=above.relative(face);
+                if (level.hasChunkAt(at) && level.getBlockEntity(at) instanceof RigEntity yard
+                        && yard.kind==Rig.YARD && yard.facing()==face && yard.hasSail
+                        && Sable.HELPER.getContaining(level,at)==ship) {
+                    yard.damage=4;
+                    yard.target=0;
+                    yard.sync();
+                }
+            }
+            if (i==0) continue;
             if (part.kind.carrier() && level.getBlockEntity(above) instanceof RigEntity rig && rig.hasSail) {
                 rig.damage=4;
                 rig.target=0;
@@ -82,7 +93,10 @@ public final class NavalCombat extends SavedData {
         if (blast && safe(state) && b.missing.size() < 4096) b.missing.putIfAbsent(pos.immutable(),state);
         if (level.getBlockEntity(pos) instanceof RigEntity r && r.kind != Rig.SAIL_LOFT) {
             r.damage = Math.min(4,r.damage+(blast ? 2 : 1));
-            if (r.damage == 4) { r.offset = null; r.target = 0; }
+            if (r.damage == 4) {
+                if (r.offset!=null) r.rigging.release(r,true);
+                r.target=0;
+            }
             r.sync();
         }
         data.setDirty();

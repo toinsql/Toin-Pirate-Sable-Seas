@@ -33,8 +33,16 @@ public final class Navigation {
             double theta=Math.toRadians(r.facing().toYRot()+r.angle);
             a.rotateY(theta);
             delta.rotateY(theta);
-            if (SailingMath.hit(r.cut,r.profile,r.width,r.height*r.opening/60.,a.x,-a.y,a.z-.14,
-                    delta.x,-delta.y,delta.z)) NavalCombat.strike(level,pos,false);
+            double height=r.height*r.opening/60.;
+            if (SailingMath.hit(r.cut,r.profile,r.width,height,a.x,-a.y-.07,a.z-.41,
+                    delta.x,-delta.y,delta.z)) {
+                double t=(.41-a.z)/delta.z;
+                double v=(-a.y-.07-delta.y*t)/height;
+                double span=Math.max(.001,SailingMath.span(r.cut,v,r.profile));
+                double u=((a.x+delta.x*t)/r.width-SailingMath.offset(r.cut,v,r.profile))/span+.5;
+                r.tear=Math.clamp(Math.round(255*u),0,255) | Math.clamp(Math.round(255*v),0,255)<<8;
+                NavalCombat.strike(level,pos,false);
+            }
         }
     }
 
@@ -63,13 +71,10 @@ public final class Navigation {
         if (level.getGameTime()%1200==0) NavalCombat.expire(level);
         if (loaded.isEmpty()) return;
         Map<SubLevel,List<RigEntity>> ships = new IdentityHashMap<>();
+        for (var r:loaded) if (r.getLevel()==level && r.kind==Rig.MAST_BAND) r.supportMask=0;
         for (var r : loaded) {
             if (r.isRemoved() || r.getLevel() != level || !level.hasChunkAt(r.getBlockPos())) continue;
-            if (r.offset != null && level.getGameTime()%20==0 && level.hasChunkAt(r.getBlockPos().offset(r.offset))
-                    && SheetTool.endpoint(r)==null) {
-                r.offset=null;
-                r.sync();
-            }
+            if (r.offset!=null) r.rigging.tick(r);
             if (r.kind == Rig.HELM || r.kind == Rig.SAIL_WINCH) {
                 float rpm = shaftSpeed(level,r);
                 if (rpm != 0 && r.damage < 4) {
@@ -99,6 +104,7 @@ public final class Navigation {
                     }
                 }
             }
+            if (r.measured && r.blocked) r.target=0;
             if (r.hasSail && r.opening != r.target) {
                 r.opening += Integer.signum(r.target - r.opening);
                 if (r.opening % 4 == 0 || r.opening == r.target) r.sync();
@@ -107,6 +113,19 @@ public final class Navigation {
             if (!r.hasSail && r.kind != Rig.HELM && r.kind != Rig.KEEL && r.kind != Rig.RUDDER) continue;
             var ship = Sable.HELPER.getContaining(level,r.getBlockPos());
             if (ship != null) ships.computeIfAbsent(ship,k -> new ArrayList<>()).add(r);
+        }
+        if (level.getGameTime()%10==0)
+            for (var r:loaded) if (r.kind==Rig.MAST_BAND && r.getLevel()==level) r.shroudLoad=0;
+        for (var r:loaded) {
+            if (r.isRemoved() || r.getLevel()!=level || !r.hasSail) continue;
+            if (r.measured && level.getGameTime()%10==0) RigLayout.check(r);
+            if ((Math.abs(r.portForce-r.portSheet)>.05 || Math.abs(r.starboardForce-r.starboardSheet)>.05)
+                    && level.getGameTime()%5==0) {
+                r.portSheet=(float)r.portForce;
+                r.starboardSheet=(float)r.starboardForce;
+                r.sync();
+            }
+            r.portForce=r.starboardForce=0;
         }
         ships.forEach((ship,parts) -> {
             var bounds = ship.boundingBox();
@@ -171,7 +190,8 @@ public final class Navigation {
             if (r.hasSail) {
                 double trim = Math.toRadians(r.angle + r.facing().toYRot() - dir.toYRot());
                 double pressure = ((wind.dot(bow)-fwd)*Math.cos(trim) + (wind.dot(side)-slip)*Math.sin(trim))*r.exposure;
-                if (Math.abs(pressure)*r.opening/60 > 15+3*r.material && r.damage<4) {
+                int bracing=Integer.bitCount(r.supportMask);
+                if (Math.abs(pressure)*r.opening/60 > 15+3*r.material+bracing && r.damage<4) {
                     if (++r.overload >= 400) {
                         r.damage++;
                         r.overload=0;

@@ -26,6 +26,12 @@ public final class RigBlock extends Block implements EntityBlock {
         builder.add(BlockStateProperties.HORIZONTAL_FACING);
     }
     @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
+        if (kind==Rig.YARD) {
+            var face=context.getClickedFace();
+            var from=context.getLevel().getBlockState(context.getClickedPos().relative(face.getOpposite()));
+            if (from.is(this) && face.getAxis().isHorizontal()
+                    && face.getAxis()!=from.getValue(BlockStateProperties.HORIZONTAL_FACING).getAxis()) return from;
+        }
         return defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, context.getHorizontalDirection());
     }
     @Override public BlockState rotate(BlockState state, Rotation rotation) {
@@ -33,6 +39,9 @@ public final class RigBlock extends Block implements EntityBlock {
     }
     @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return kind.passive() ? null : new RigEntity(pos, state);
+    }
+    @Override protected net.minecraft.world.level.block.RenderShape getRenderShape(BlockState state) {
+        return kind==Rig.YARD || kind==Rig.RUDDER ? RenderShape.ENTITYBLOCK_ANIMATED : RenderShape.MODEL;
     }
     @Override protected VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
         boolean north = state.getValue(BlockStateProperties.HORIZONTAL_FACING).getAxis() == Direction.Axis.Z;
@@ -42,6 +51,7 @@ public final class RigBlock extends Block implements EntityBlock {
             case YARD, STAY, BOOM -> north ? box(0,5,5,16,11,11) : box(5,5,0,11,11,16);
             case RUDDER, KEEL -> north ? box(6,0,0,10,16,16) : box(0,0,6,16,16,10);
             case CLEAT -> box(1,0,4,15,6,12);
+            case PULLEY -> box(3,2,3,13,15,13);
             default -> box(1,0,1,15,16,15);
         };
     }

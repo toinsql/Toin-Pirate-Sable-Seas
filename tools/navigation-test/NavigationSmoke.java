@@ -10,6 +10,64 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("sableseas")
 @PrefixGameTestTemplate(false)
 public class NavigationSmoke {
+    @GameTest(templateNamespace="minecraft",template="igloo/top")
+    public static void runningLines(GameTestHelper test) {
+        for(int x=1;x<=5;x++) for(int y=0;y<4;y++)
+            test.setBlock(x,y,3,net.minecraft.world.level.block.Blocks.AIR);
+        for(int y=0;y<=4;y++) test.setBlock(3,y,4,(y==0?Rig.MAST_BASE:Rig.MAST).block.get());
+        for(int x=1;x<=5;x++) test.setBlock(x,4,3,Rig.YARD.block.get());
+        RigEntity yard=test.getBlockEntity(new BlockPos(3,4,3));
+        var layout=RigLayout.inspect(yard);
+        test.assertTrue(layout.capacity()==5 && layout.height()==5 && layout.clearance()==4,
+                "Wrong mast or yard dimensions: "+layout);
+        test.setBlock(3,2,3,net.minecraft.world.level.block.Blocks.OAK_PLANKS);
+        test.assertTrue(RigLayout.inspect(yard).clearance()==1,"Missed obstruction");
+        test.setBlock(3,2,3,net.minecraft.world.level.block.Blocks.AIR);
+        test.setBlock(5,4,3,net.minecraft.world.level.block.Blocks.AIR);
+        test.assertTrue(RigLayout.inspect(yard).capacity()==3,"Missing arm still supports cloth");
+        test.setBlock(5,4,3,Rig.YARD.block.get());
+        test.setBlock(1,2,3,net.minecraft.world.level.block.Blocks.OAK_PLANKS);
+        test.assertTrue(!RigLayout.fits(yard,5,4,0,yard.profile),"Missed obstruction at edge");
+        test.setBlock(1,2,3,net.minecraft.world.level.block.Blocks.AIR);
+        test.assertTrue(RigLayout.fits(yard,5,4,0,yard.profile),"Clear span rejected");
+        yard.measured=yard.hasSail=true;
+        yard.art=new byte[3072];
+        yard.reverse=new byte[3072];
+        yard.art[0]=12;
+        yard.reverse[0]=83;
+        var snapshot=yard.getUpdateTag(test.getLevel().registryAccess());
+        yard.getUpdatePacket();
+        var motion=yard.getUpdatePacket().getTag();
+        test.assertTrue(!motion.contains("Reverse") && !motion.contains("Art"),"Resent both textures");
+        var copy=new RigEntity(yard.getBlockPos(),yard.getBlockState());
+        copy.loadCustomOnly(snapshot,test.getLevel().registryAccess());
+        copy.loadCustomOnly(motion,test.getLevel().registryAccess());
+        test.assertTrue(copy.art[0]==12 && copy.reverse[0]==83,"Lost paint on motion");
+        yard.opening=10;
+        yard.target=60;
+        BlockPos drum=new BlockPos(1,1,4), pulley=new BlockPos(2,3,4);
+        test.setBlock(drum,Rig.SAIL_WINCH.block.get());
+        test.setBlock(pulley,Rig.PULLEY.block.get());
+        RigEntity w=test.getBlockEntity(drum);
+        w.offset=yard.getBlockPos().subtract(w.getBlockPos());
+        w.rigging.guides=new BlockPos[]{test.absolutePos(pulley).subtract(w.getBlockPos())};
+        test.assertTrue(SheetTool.endpoint(w)==yard,"No link through pulley");
+        w.rigging.tick(w);
+        var reg=test.getLevel().registryAccess();
+        var saved=w.saveWithoutMetadata(reg);
+        w.offset=null;
+        w.rigging.guides=RunningRigging.DIRECT;
+        w.loadCustomOnly(saved,reg);
+        test.assertTrue(w.rigging.guides.length==1 && w.rigging.line.paid>4 && SheetTool.endpoint(w)==yard,
+                "Lost cable or route after load");
+        test.setBlock(pulley,net.minecraft.world.level.block.Blocks.AIR);
+        test.runAfterDelay(4,()->{
+            test.assertTrue(w.offset==null,"Lost pulley did not disconnect the drum");
+            test.assertTrue(yard.opening==yard.target && yard.opening>=10 && yard.opening<=11,"Drum kept turning after break");
+            test.succeed();
+        });
+    }
+
     @GameTest(templateNamespace="minecraft",template="igloo/top",timeoutTicks=160)
     public static void raft(GameTestHelper test) {
         var level = test.getLevel();
@@ -64,7 +122,13 @@ public class NavigationSmoke {
             test.assertTrue(mounted.area()==20,"Lost sail during assembly");
             NavalCombat.strike(level,yardPos,false);
             test.assertTrue(mounted.area()==15,"Damaged cloth still at full area");
+            var bracket=yardPos.below().north();
+            level.setBlockAndUpdate(bracket,Rig.YARD.block.get().defaultBlockState());
+            var fore=(RigEntity)level.getBlockEntity(bracket);
+            fore.hasSail=true;
+            fore.opening=fore.target=60;
             NavalCombat.mastFailure(level,yardPos.below());
+            test.assertTrue(fore.area()==0 && fore.target==0,"Yard in front survived mast loss");
             test.assertTrue(mounted.area()==0,"Broken mast still driving raft");
             test.succeed();
         });

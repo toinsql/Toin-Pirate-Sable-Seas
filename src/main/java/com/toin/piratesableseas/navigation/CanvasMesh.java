@@ -1,54 +1,141 @@
 package com.toin.piratesableseas.navigation;
 
-import java.util.Arrays;
-
-/** Local normal displacement. Pinned head, free foot, distance constraints on adjacent samples. */
+/** Local coordinates: x along spar, y down, z toward the bow of a square rig. */
 final class CanvasMesh {
-    private final double[] depth = new double[625], old = new double[625];
-    private int size;
-    private double last = Double.NaN;
+    private static final int MAX=25*25;
+    final Particles p=new Particles(MAX);
+    final double[] nx=new double[MAX],ny=new double[MAX],nz=new double[MAX];
+    private final double[] rx=new double[MAX], ry=new double[MAX], rz=new double[MAX];
+    private final double[] links=new double[MAX*6];
+    private int cells,stride;
+    private double last=Double.NaN, height,width;
     double opening;
+    double port,starboard;
+    int corner(int side) { return cells*stride+(side>0 ? cells:0); }
+    private int cut;
+    private byte[] profile=SailingMath.fullProfile();
+    private double phase;
 
-    double z(int x, int y) { return depth[y * 25 + x]; }
+    double z(int x,int y) { return p.z[y*stride+x]; }
 
-    void update(double now, int cells, double target, double pressure, double height, double stiffness) {
-        if (cells != size || !(now >= last && now - last < .5)) {
-            Arrays.fill(depth,0);
-            Arrays.fill(old,0);
-            opening = target;
-            last = now - .01667;
-            size = cells;
-        }
-        for (int step = 0; step < 5 && last + 1./60 <= now; step++) {
-            last += 1./60;
-            opening += (target-opening)*.28;
-            for (int y=1; y<=cells; y++) {
-                double v = (double)y/cells;
-                for (int x=0; x<=cells; x++) {
-                    double u = (double)x/cells;
-                    int i = y*25+x;
-                    double billow = Math.sin(Math.PI*v*.87) * (.32+.68*Math.sin(Math.PI*u));
-                    double flutter = Math.sin(last*8 + u*7 - v*9) * v * v * (.09+.07*Math.sin(last*2));
-                    double goal = opening*(height*.24*billow*Math.tanh(pressure/8) + flutter)/stiffness;
-                    double before = depth[i];
-                    depth[i] += .91*(before-old[i]) + (goal-before)*.04;
-                    old[i] = before;
-                }
-            }
-            double limit = height * Math.max(.1,opening) / cells;
-            for (int i=0;i<3;i++) for (int y=1;y<=cells;y++) for (int x=0;x<=cells;x++) {
-                int a = y*25+x;
-                constrain(a,a-25,limit,y==1);
-                if (x>0) constrain(a,a-1,limit,false);
-            }
-        }
-        last = Math.max(last,now-.01666);
+    void update(double now,int n,double target,double pressure,double height,double stiffness) {
+        simulate(now,n,target,pressure,0,5,height,stiffness,0,profile,0,9.81,0,0,0);
     }
 
-    private void constrain(int a,int b,double limit, boolean pinned) {
-        double delta = depth[a]-depth[b];
-        double correction = delta - Math.clamp(delta,-limit,limit);
-        depth[a] -= pinned ? correction : correction*.5;
-        if (!pinned) depth[b] += correction*.5;
+    void simulate(double now,int n,double target,double normalWind,double across,
+                  double w,double h,double mass,int shape,byte[] pattern,double gx,double gy,double gz,
+                  double wet,double seed) {
+        if (n!=cells || width!=w || height!=h || shape!=cut || !java.util.Arrays.equals(profile,pattern)
+                || !(now>=last && now-last<.5)) {
+            cells=n; stride=n+1; width=w; height=h; cut=shape; profile=pattern.clone(); phase=seed;
+            opening=target;
+            rest();
+            for(int i=0;i<stride*stride;i++) p.place(i,rx[i],ry[i],rz[i]);
+            last=now-1./60;
+        }
+        for(int step=0;step<6 && last+1./60<=now+1e-9;step++) {
+            last+=1./60;
+            double prev=opening;
+            opening+=Math.clamp(target-opening,-.013,.013);
+            if (prev!=opening) rest();
+            normals();
+            integrate(normalWind,across,mass,wet,gx,gy,gz);
+            for(int pass=0;pass<(n>12?5:3);pass++) solve(pass);
+        }
+        if (now-last>.1) last=now;
+        normals();
+    }
+
+    private void rest() {
+        double drop=.27+(height-.27)*opening;
+        double gathered=1-opening;
+        for(int y=0;y<=cells;y++) {
+            double v=(double)y/cells;
+            double span=SailingMath.span(cut,v,profile);
+            double offset=SailingMath.offset(cut,v,profile);
+            for(int x=0;x<=cells;x++) {
+                int i=y*stride+x;
+                double u=(double)x/cells;
+                rx[i]=width*((u-.5)*span+offset);
+                ry[i]=drop*v + gathered*.07*Math.sin(u*5*Math.PI)*v;
+                rz[i]=gathered*.086*Math.sin(v*Math.PI*8);
+                if (y==0) continue;
+                if (x>0) link(i,i-1,0);
+                link(i,i-stride,1);
+                if (x>0) link(i,i-stride-1,2);
+                if (x<cells) link(i,i-stride+1,3);
+                if (x>1) link(i,i-2,4);
+                if (y>1) link(i,i-2*stride,5);
+            }
+        }
+    }
+
+    private void link(int i,int j,int slot) {
+        double a=rx[i]-rx[j], b=ry[i]-ry[j], c=rz[i]-rz[j];
+        links[6*i+slot]=Math.sqrt(a*a+b*b+c*c)*(1+opening*(slot==0?.038:.014));
+    }
+
+    private void integrate(double wind,double across,double mass,double wet,double gx,double gy,double gz) {
+        double inertia=mass*(1+.38*wet);
+        double damping=.977-.019*(mass-1)-.012*wet;
+        double flow=Math.min(22,Math.hypot(wind,across));
+        double time=last+phase;
+        for(int y=1;y<=cells;y++) {
+            double v=(double)y/cells;
+            for(int x=0;x<=cells;x++) {
+                int i=y*stride+x;
+                double u=(double)x/cells;
+                double a=across-60*(p.x[i]-p.px[i]);
+                double b=-60*(p.y[i]-p.py[i]);
+                double c=wind-60*(p.z[i]-p.pz[i]);
+                double incidence=Math.clamp(a*nx[i]+b*ny[i]+c*nz[i],-24,24);
+                double ripple=Math.sin(time*2.4+u*4-v*3);
+                double load=incidence*Math.abs(incidence)*.36*(1+.18*ripple)*opening/inertia;
+                double edge=Math.pow(Math.abs(u*2-1),4)+v*v*v;
+                double flutter=flow*edge*Math.sin(time*13-v*8+u*6)*(.42+.7*Math.abs(across)/(flow+1));
+                p.advance(i,damping,gx+nx[i]*load+.13*a,gy+ny[i]*load+.13*b,
+                        gz+nz[i]*load+.13*c+flutter*opening/inertia);
+                // Head is sewn to the yard. The two lower clews are held by elastic sheets.
+                double pull=x==0 ? port : starboard;
+                double foot = y==cells && (x==0 || x==cells) ? .24+.58*pull : 0;
+                double gather = .65*Math.pow(1-opening,4);
+                double spring = Math.min(1,foot+gather);
+                p.x[i]+=(rx[i]-p.x[i])*(spring+.009);
+                p.y[i]+=(ry[i]*(1-(.095-.08*pull)*opening)-p.y[i])*(spring+.004);
+                p.z[i]+=(rz[i]-p.z[i])*(spring+.0015);
+            }
+        }
+    }
+
+    private void solve(int pass) {
+        for(int y=1;y<=cells;y++) for(int col=0;col<=cells;col++) {
+            int x=(pass%2==0?col:cells-col), i=y*stride+x;
+            boolean pinned=y==1;
+            p.constrain(i,i-stride,links[6*i+1],.98,pinned,false);
+            if(x>0) {
+                p.constrain(i,i-1,links[6*i],.96,false,false);
+                p.constrain(i,i-stride-1,links[6*i+2],.49,pinned,false);
+            }
+            if(x<cells) p.constrain(i,i-stride+1,links[6*i+3],.49,pinned,false);
+            if(x>1) p.constrain(i,i-2,links[6*i+4],.23,false,false);
+            if(y>1) p.constrain(i,i-2*stride,links[6*i+5],.24,y==2,false);
+            // Keep the cloth in front of the mast and below the spar, even on a wind reversal.
+            if(Math.abs(p.x[i])<.32) p.z[i]=Math.max(-.085,p.z[i]);
+            if(opening==0) p.place(i,rx[i],ry[i],rz[i]);
+            p.y[i]=Math.max(.01,p.y[i]);
+        }
+    }
+
+    private void normals() {
+        for(int y=0;y<=cells;y++) for(int x=0;x<=cells;x++) {
+            int i=y*stride+x;
+            int l=x==0?i:i-1, r=x==cells?i:i+1, t=y==0?i:i-stride, b=y==cells?i:i+stride;
+            double ax=p.x[r]-p.x[l],ay=p.y[r]-p.y[l],az=p.z[r]-p.z[l];
+            double bx=p.x[b]-p.x[t],by=p.y[b]-p.y[t],bz=p.z[b]-p.z[t];
+            double a=ay*bz-az*by,d=az*bx-ax*bz,c=ax*by-ay*bx;
+            double len=Math.sqrt(a*a+d*d+c*c);
+            if(len<1e-9) { nx[i]=ny[i]=0; nz[i]=1; }
+            else { nx[i]=a/len; ny[i]=d/len; nz[i]=c/len; }
+        }
     }
 }

@@ -9,7 +9,7 @@ import net.neoforged.neoforge.registries.*;
 
 public enum Rig {
     MAST, YARD, HELM, RUDDER, KEEL, WIND_CHICKEN, SAIL_WINCH, SAIL_LOFT, MAST_HOOP, CLEAT, STAY,
-    RATLINES, MAST_BASE, MAST_BAND, BOOM;
+    RATLINES, MAST_BASE, MAST_BAND, BOOM, PULLEY;
 
     public final DeferredBlock<RigBlock> block;
 
@@ -21,7 +21,7 @@ public enum Rig {
     }
 
     public boolean carrier() { return this == YARD || this == MAST_HOOP || this == STAY || this == BOOM; }
-    boolean passive() { return this == MAST || this == RATLINES || this == MAST_BASE || this == MAST_BAND; }
+    boolean passive() { return this == MAST || this == RATLINES || this == MAST_BASE; }
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RigEntity>> TYPE =
             ModBlockEntities.BLOCK_ENTITIES.register("rig", () -> BlockEntityType.Builder.of(RigEntity::new,

@@ -16,39 +16,47 @@ public final class RigRenderer implements BlockEntityRenderer<RigEntity> {
     private static final RenderType FABRIC = RenderType.entityCutoutNoCull(
             ResourceLocation.withDefaultNamespace("textures/block/white_wool.png"));
     private final WeakHashMap<RigEntity,CanvasMesh> meshes = new WeakHashMap<>();
+    private final WeakHashMap<RigEntity,RigMotion> motions=new WeakHashMap<>();
+    private final WeakHashMap<RigEntity,LinePhysics.Span[]> lines=new WeakHashMap<>();
+    private final WeakHashMap<LinePhysics.Span,LineContact> contacts=new WeakHashMap<>();
+    private final org.joml.Quaternionf spin=new org.joml.Quaternionf();
+
     public RigRenderer(BlockEntityRendererProvider.Context context) {}
+    public static void reload() { CanvasTexture.clear(); }
 
     @Override public AABB getRenderBoundingBox(RigEntity r) {
-        AABB box = new AABB(r.getBlockPos());
-        if (r.offset != null) return box.minmax(box.move(r.offset)).inflate(2);
-        return r.hasSail ? box.inflate(13) : box.inflate(1);
+        AABB box=new AABB(r.getBlockPos());
+        if (r.offset!=null) {
+            for(var guide:r.rigging.guides) box=box.minmax(new AABB(r.getBlockPos().offset(guide)));
+            return box.minmax(new AABB(r.getBlockPos().offset(r.offset))).inflate(8);
+        }
+        return r.hasSail ? box.inflate(17) : box.inflate(1);
     }
     @Override public int getViewDistance() { return 192; }
 
+    private RigMotion motion(RigEntity r,double now) {
+        var m=motions.computeIfAbsent(r,k->new RigMotion());
+        m.update(r,now);
+        return m;
+    }
+
     @Override public void render(RigEntity r,float partial,PoseStack pose,MultiBufferSource source,int light,int overlay) {
-        if (!r.hasSail && r.offset == null && r.kind != Rig.WIND_CHICKEN && r.kind != Rig.HELM) return;
-        var vc = source.getBuffer(FABRIC);
+        if (!r.hasSail && r.offset==null && r.kind!=Rig.WIND_CHICKEN && r.kind!=Rig.HELM
+                && r.kind!=Rig.PULLEY && r.kind!=Rig.YARD && r.kind!=Rig.RUDDER) return;
+        var vc=source.getBuffer(FABRIC);
+        double now=(r.getLevel().getGameTime()+partial)/20.;
         pose.pushPose();
         pose.translate(.5,.5,.5);
-        if (r.offset != null) {
-            var end = SheetTool.endpoint(r);
-            if (end == null) { pose.popPose(); return; }
-            double sag = 2.0/(1+Math.abs(end.pressure)*end.opening/300.);
-            double arm = r.kind==Rig.CLEAT ? end.width*.5 : 0;
-            double angle = Math.toRadians(end.facing().toYRot()+end.angle);
-            double x = r.offset.getX()+arm*Math.cos(angle);
-            double z = r.offset.getZ()+arm*Math.sin(angle);
-            double y = r.offset.getY();
-            for (int i=0;i<20;i++) {
-                double t=(i+.5)/20.;
-                double dy=y-sag*(1-2*t);
-                double length=Math.sqrt(x*x+dy*dy+z*z);
-                if (length < 1e-4) continue;
-                pose.pushPose();
-                pose.translate(t*x,t*y-sag*t*(1-t),t*z);
-                pose.mulPose(new org.joml.Quaternionf().rotationTo(0,1,0,(float)x,(float)dy,(float)z));
-                box(vc,pose.last(),light,0,0,0,.052,length/20+.01,.052,0x986335);
-                pose.popPose();
+        if (r.offset!=null) {
+            rope(r,now,pose,vc,light);
+        } else if (r.kind == Rig.PULLEY) {
+            for (var d:net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                var q=r.getBlockPos().relative(d);
+                if (!r.getLevel().hasChunkAt(q)) continue;
+                var state=r.getLevel().getBlockState(q);
+                if (!state.is(Rig.YARD.block.get()) && !state.is(Rig.MAST_BAND.block.get())) continue;
+                segment(pose,vc,light,0,.38,0,d.getStepX()*.85,0,d.getStepZ()*.85,.075,0x603d25);
+                break;
             }
         } else if (r.kind == Rig.WIND_CHICKEN) {
             var w = Navigation.wind(r.getLevel(),r.getBlockPos());
@@ -73,58 +81,137 @@ public final class RigRenderer implements BlockEntityRenderer<RigEntity> {
                     if (i%2==0) box(vc,pose.last(),light,0,.26,0,.05,.54,.05,0xd69347);
                 }
                 box(vc,pose.last(),light,0,0,0,.15,.15,.12,0xe9b552);
-            } else {
-                pose.mulPose(Axis.YP.rotationDegrees(-r.angle));
-                box(vc,pose.last(),light,0,0,0,r.width+.3,.13,.13,0x704426);
-                cloth(r,partial,pose.last(),vc,light);
+            } else if (r.kind==Rig.RUDDER) {
+                pose.mulPose(Axis.YP.rotationDegrees((float)-motion(r,now).angle));
+                box(vc,pose.last(),light,0,0,0,.2,1,1,0x97653c);
+                for(int sign:new int[]{-1,1}) box(vc,pose.last(),light,0,sign*.32,0,.25,.1,1.015,0x514743);
+            } else if (r.hasSail) {
+                var m=motion(r,now);
+                pose.mulPose(Axis.YP.rotationDegrees((float)-m.angle));
+                int span=r.measured ? r.visualLayout().span() : r.width;
+                spar(vc,pose.last(),light,span);
+                cloth(r,now,pose,source,light,m);
+            } else if (r.kind==Rig.YARD && !r.visualLayout().occupied()) {
+                spar(vc,pose.last(),light,1);
             }
         }
         pose.popPose();
     }
 
-    private void cloth(RigEntity r,float partial,PoseStack.Pose pose,VertexConsumer vc,int light) {
-        var world = localToWorld(r.getLevel(),r.getBlockPos().getCenter());
-        var camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
-        double d = world == null ? camera.distanceToSqr(r.getBlockPos().getCenter()) : camera.distanceToSqr(world.x,world.y,world.z);
-        int n = d < 1024 ? 24 : d < 4096 ? 16 : d < 16384 ? 8 : 4;
-        var mesh = meshes.computeIfAbsent(r,k -> new CanvasMesh());
-        var wind = Navigation.wind(r.getLevel(),r.getBlockPos());
-        double theta = Math.toRadians(r.facing().toYRot()+r.angle);
-        double pressure = getOrientationFor(r.getLevel(),r.getBlockPos()) == null
-                ? wind.z()*Math.cos(theta)-wind.x()*Math.sin(theta) : r.pressure;
-        mesh.update((r.getLevel().getGameTime()+partial)/20.,n,r.opening/60.,pressure,r.height,1+.2*r.material);
-        for (int y=0;y<n;y++) for (int x=0;x<n;x++) {
-            if (mesh.opening>.2 && (x*73+y*17+x*y*5)%101 < r.damage*6) continue;
-            int color = r.color;
-            if (r.art.length==3072) {
-                int i=3*((y*32/n)*32+x*32/n);
-                color = (r.art[i]&255)<<16 | (r.art[i+1]&255)<<8 | (r.art[i+2]&255);
+    private void spar(VertexConsumer vc,PoseStack.Pose pose,int light,double span) {
+        box(vc,pose,light,0,0,0,span,.19,.19,0x875231);
+        box(vc,pose,light,0,.04,0,span,.09,.2,0xb07342);
+        for(int k=-1;k<=1;k+=2) {
+            box(vc,pose,light,k*(span*.5-.09),0,0,.11,.23,.23,0x453833);
+            box(vc,pose,light,k*(span*.5-.025),0,0,.05,.21,.21,0xd29c52);
+        }
+        box(vc,pose,light,0,0,0,.33,.27,.27,0x473731);
+    }
+
+    private void rope(RigEntity r,double now,PoseStack pose,VertexConsumer vc,int light) {
+        var end=SheetTool.endpoint(r);
+        if (end==null) return;
+        var m=motion(r,now);
+        var guides=r.rigging.guides;
+        var spans=lines.computeIfAbsent(r,k->new LinePhysics.Span[RunningRigging.MAX_GUIDES+1]);
+        var start=RunningRigging.start(r);
+        var tip=RunningRigging.attachment(r,end,motion(end,now).angle);
+        var mesh=meshes.get(end);
+        if (r.rigging.sheet && mesh!=null) {
+            int k=mesh.corner(r.rigging.arm);
+            tip=RunningRigging.tip(r,mesh.p.x[k],-mesh.p.y[k]-.07,.41+mesh.p.z[k],
+                    Math.toRadians(end.facing().toYRot()+motion(end,now).angle));
+        }
+        double paid=r.rigging.line.paid;
+        double run=r.rigging.distance(r,end);
+        double slack=Math.clamp((paid-run)/Math.max(.1,run),.001,.09);
+        boolean standing=end.kind==Rig.MAST_BAND;
+        for(int j=0;j<=guides.length;j++) {
+            var stop=j<guides.length ? net.minecraft.world.phys.Vec3.atLowerCornerOf(guides[j]) : tip;
+            if (spans[j]==null) spans[j]=new LinePhysics.Span();
+            var line=spans[j];
+            line.solve(now,start.x,start.y,start.z,stop.x,stop.y,stop.z,standing?.002:slack,
+                    m.gravity.x+.18*m.wind.x,m.gravity.y,m.gravity.z+.18*m.wind.z);
+            var p=line.p;
+            contacts.computeIfAbsent(line,k->new LineContact()).resolve(r.getLevel(),r.getBlockPos(),line,now);
+            for(int i=0;i<line.count;i++) {
+                int color=standing ? 0x493933 : (i%3==0 ? 0x865633 : 0xab7948);
+                segment(pose,vc,light,p.x[i],p.y[i],p.z[i],p.x[i+1],p.y[i+1],p.z[i+1],
+                        standing?.072:.052,color);
             }
-            boolean trim = x==0 || x==n-1 || y==0 || y==n-1;
-            double dx = (mesh.z(x+1,y)-mesh.z(x,y))*n/r.width;
-            double dy = (mesh.z(x,y+1)-mesh.z(x,y))*n/r.height;
-            double shade = .95 + .22*dx - .32*dy + .045*Math.sin(x*12*Math.PI/n);
-            color = shade(trim ? 0xb6844d : color,shade);
-            corner(vc,pose,light,r,mesh,n,x,y,color);
-            corner(vc,pose,light,r,mesh,n,x,y+1,color);
-            corner(vc,pose,light,r,mesh,n,x+1,y+1,color);
-            corner(vc,pose,light,r,mesh,n,x+1,y,color);
+            start=stop;
         }
     }
-    private static int shade(int c,double factor) {
-        factor = Math.clamp(factor,.55,1.2);
-        return Math.min(255,(int)((c>>16&255)*factor))<<16
-                | Math.min(255,(int)((c>>8&255)*factor))<<8
-                | Math.min(255,(int)((c&255)*factor));
+
+    private void segment(PoseStack pose,VertexConsumer vc,int light,double x,double y,double z,
+                         double bx,double by,double bz,double diameter,int color) {
+        double dx=bx-x,dy=by-y,dz=bz-z;
+        double length=Math.sqrt(dx*dx+dy*dy+dz*dz);
+        if (length<1e-5) return;
+        pose.pushPose();
+        pose.translate((x+bx)*.5,(y+by)*.5,(z+bz)*.5);
+        pose.mulPose(spin.rotationTo(0,1,0,(float)dx,(float)dy,(float)dz));
+        box(vc,pose.last(),light,0,0,0,diameter,length+.008,diameter,color);
+        pose.popPose();
     }
-    private static void corner(VertexConsumer vc,PoseStack.Pose p,int light,RigEntity r,CanvasMesh mesh,int n,int x,int y,int color) {
-        double v=(double)y/n, u=(double)x/n;
-        double width = SailingMath.span(r.cut,v*mesh.opening,r.profile);
-        double offset = r.cut==1 || r.cut==2 ? (width-1)/2 : 0;
-        double fold = (1-mesh.opening)*.07*Math.sin(v*21);
-        double seam = .026*Math.sin(12*Math.PI*u) * mesh.opening * Math.sin(v*Math.PI);
-        vertex(vc,p,light,((u-.5)*width+offset)*r.width,-v*(.26+mesh.opening*(r.height-.26)),
-                .14+mesh.z(x,y)+fold+seam,color,(x%4)*.125f,(y%4)*.125f);
+
+    private void cloth(RigEntity r,double now,PoseStack pose,MultiBufferSource source,int light,RigMotion m) {
+        var world=localToWorld(r.getLevel(),r.getBlockPos().getCenter());
+        var camera=Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        double d=world==null ? camera.distanceToSqr(r.getBlockPos().getCenter()) : camera.distanceToSqr(world.x,world.y,world.z);
+        int n=d<1024?24:d<4096?16:d<16384?8:4;
+        var mesh=meshes.computeIfAbsent(r,k->new CanvasMesh());
+        double theta=Math.toRadians(r.facing().toYRot()+m.angle);
+        var wind=new Vector3d(m.wind).rotateY(theta);
+        var g=new Vector3d(m.gravity).rotateY(theta);
+        double pressure=m.aboard ? r.pressure : wind.z;
+        mesh.port=r.portSheet;
+        mesh.starboard=r.starboardSheet;
+        mesh.simulate(now,n,r.opening/60.,pressure,wind.x,r.width,r.height,1+.25*r.material,r.cut,r.profile,
+                g.x,-g.y,g.z,r.getLevel().getRainLevel(0),(r.getBlockPos().asLong()&255)*.13);
+        double offset=.41;
+        var wood=source.getBuffer(FABRIC);
+        var p=mesh.p;
+        for(int i=0;i<=n;i+=Math.max(1,n/8)) {
+            segment(pose,wood,light,p.x[i],.045,0,p.x[i],-.07,offset,.04,0x8f673c);
+        }
+        for(int i=0;i<=n;i+=n) {
+            int b=n*(n+1)+i;
+            box(wood,pose.last(),light,p.x[b],-p.y[b]-.07,offset+p.z[b],.113,.113,.113,0x785133);
+        }
+        if (mesh.opening<.025) {
+            for (int i=1;i<n;i+=Math.max(2,n/5)) {
+                double x=p.x[i];
+                segment(pose,wood,light,x,.08,0,x,-.04,.57,.047,0x694429);
+                segment(pose,wood,light,x,-.04,.57,x,-.43,.54,.047,0x694429);
+                segment(pose,wood,light,x,-.43,.54,x,-.34,.25,.047,0x694429);
+                segment(pose,wood,light,x,-.34,.25,x,.08,0,.047,0x694429);
+            }
+        }
+        face(source.getBuffer(CanvasTexture.get(r,r.art)),pose,light,mesh,n,offset,false);
+        if (r.reverse.length!=0) face(source.getBuffer(CanvasTexture.get(r,r.reverse)),pose,light,mesh,n,offset,true);
+    }
+
+    private static void face(VertexConsumer vc,PoseStack pose,int light,CanvasMesh mesh,int n,double offset,boolean back) {
+        int stride=n+1;
+        for(int y=0;y<n;y++) for(int x=0;x<n;x++) {
+            int i=y*stride+x+(back?1:0);
+            int step=back?-1:1;
+            int u=back?n-1-x:x;
+            corner(vc,pose.last(),light,mesh,i,u,y,n,offset,step);
+            corner(vc,pose.last(),light,mesh,i+stride,u,y+1,n,offset,step);
+            corner(vc,pose.last(),light,mesh,i+stride+step,u+1,y+1,n,offset,step);
+            corner(vc,pose.last(),light,mesh,i+step,u+1,y,n,offset,step);
+        }
+    }
+
+    private static void corner(VertexConsumer vc,PoseStack.Pose pose,int light,CanvasMesh m,
+                               int i,int x,int y,int n,double offset,int step) {
+        int shade=Math.clamp((int)(232+28*m.nx[i]-36*m.ny[i]),155,255);
+        vc.addVertex(pose,(float)m.p.x[i],(float)(-m.p.y[i]-.07),(float)(offset+m.p.z[i]))
+                .setColor(shade,shade,shade,255).setUv((float)x/n,(float)y/n)
+                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light)
+                .setNormal(pose,(float)m.nx[i]*step,(float)-m.ny[i]*step,(float)m.nz[i]*step);
     }
     private static void vertex(VertexConsumer vc,PoseStack.Pose p,int light,double x,double y,double z,int rgb,float u,float v) {
         vc.addVertex(p,(float)x,(float)y,(float)z).setColor(0xff000000|rgb).setUv(u,v)

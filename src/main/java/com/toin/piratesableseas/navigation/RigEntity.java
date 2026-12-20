@@ -19,10 +19,28 @@ public final class RigEntity extends BlockEntity {
     final Rig kind;
     boolean hasSail;
     int cut, angle, damage, material;
+    int tear=0x8080;
+    boolean measured, blocked;
+    int mastHeight;
+    int supportMask;
+    double shroudLoad;
+    private long lastInspection=Long.MIN_VALUE;
+    private RigLayout visibleLayout;
+    RigLayout visualLayout() {
+        long tick=level.getGameTime();
+        if (visibleLayout==null || tick<lastInspection || tick-lastInspection>=5) {
+            lastInspection=tick;
+            visibleLayout=RigLayout.inspect(this);
+        }
+        return visibleLayout;
+    }
     int width = 5, height = 4, color = 0xfff1d5;
     int opening, target;
     BlockPos offset;
-    byte[] art = new byte[0];
+    final RunningRigging rigging=new RunningRigging();
+    double sentTension,sentLength,portForce,starboardForce;
+    float portSheet,starboardSheet;
+    byte[] art = new byte[0], reverse = new byte[0];
     byte[] profile = SailingMath.fullProfile();
     int signal;
     double travel;
@@ -60,6 +78,8 @@ public final class RigEntity extends BlockEntity {
         t.putInt("Color",color);
         t.putInt("Fabric",material);
         t.putInt("Damage",damage);
+        t.putInt("Tear",tear);
+        if (reverse.length>0) t.putByteArray("Reverse",reverse.clone());
         if (art.length > 0) t.putByteArray("Art",art.clone());
     }
     private void readPlan(CompoundTag t) {
@@ -71,6 +91,10 @@ public final class RigEntity extends BlockEntity {
         color = t.contains("Color") ? t.getInt("Color") & 0xffffff : 0xfff1d5;
         material = Math.clamp(t.getInt("Fabric"),0,2);
         damage = Math.clamp(t.getInt("Damage"),0,4);
+        tear=t.contains("Tear") ? t.getInt("Tear") & 65535 : 0x8080;
+        if (t.getBoolean("KeepArt")) return;
+        byte[] back=t.getByteArray("Reverse");
+        reverse=back.length==3072 ? back.clone() : new byte[0];
         byte[] data = t.getByteArray("Art");
         art = data.length == 3072 ? data.clone() : new byte[0];
     }
@@ -85,30 +109,56 @@ public final class RigEntity extends BlockEntity {
         super.saveAdditional(t,lookup);
         savePlan(t);
         t.putBoolean("Hung",hasSail);
+        t.putBoolean("Measured",measured);
         t.putInt("Angle",angle);
         t.putInt("Opening",opening);
         t.putInt("Target",target);
         t.putFloat("Pressure",pressure);
-        if (offset != null) t.putLong("Line",offset.asLong());
+        t.putFloat("Port",portSheet);
+        t.putFloat("Starboard",starboardSheet);
+        if (offset != null) {
+            t.putLong("Line",offset.asLong());
+            rigging.save(t);
+        }
     }
     @Override protected void loadAdditional(CompoundTag t, HolderLookup.Provider lookup) {
         super.loadAdditional(t,lookup);
         readPlan(t);
         hasSail = t.getBoolean("Hung");
+        measured=t.getBoolean("Measured");
         angle = Math.clamp(t.getInt("Angle"),-75,75);
         opening = Math.clamp(t.getInt("Opening"),0,60);
         target = Math.clamp(t.getInt("Target"),0,60);
         pressure = t.getFloat("Pressure");
         offset = t.contains("Line") ? BlockPos.of(t.getLong("Line")) : null;
+        rigging.load(t);
+        portSheet=t.getFloat("Port");
+        starboardSheet=t.getFloat("Starboard");
         if (offset != null && (offset.equals(BlockPos.ZERO) || !offset.closerThan(BlockPos.ZERO,49))) offset = null;
     }
     @Override public CompoundTag getUpdateTag(HolderLookup.Provider lookup) { return saveWithoutMetadata(lookup); }
-    @Override public ClientboundBlockEntityDataPacket getUpdatePacket() { return ClientboundBlockEntityDataPacket.create(this); }
+    private byte[] sentFront, sentBack;
+
+    // Chunk snapshots always contain both faces. Motion packets reuse the last broadcast artwork.
+    @Override public ClientboundBlockEntityDataPacket getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this,(entity,lookup)->{
+            CompoundTag tag=getUpdateTag(lookup);
+            if (sentFront==art && sentBack==reverse) {
+                tag.remove("Art");
+                tag.remove("Reverse");
+                tag.putBoolean("KeepArt",true);
+            }
+            sentFront=art;
+            sentBack=reverse;
+            return tag;
+        });
+    }
 
     boolean accepts(ItemStack s) {
         return s.is(Rig.TOOL.get()) || s.is(Rig.SAIL.get()) || s.is(Rig.PATCH.get()) || s.is(Items.SHEARS)
                 || s.is(Rig.KIT.get()) || s.is(Rig.EXTENDER.get()) || s.getItem() instanceof DyeItem
-                || s.is(Items.STICK) || (kind == Rig.SAIL_LOFT && (s.is(ItemTags.WOOL) || s.is(Items.STRING)
+                || s.is(Items.STICK) || kind==Rig.CLEAT && s.is(Items.STRING)
+                || (kind == Rig.SAIL_LOFT && (s.is(ItemTags.WOOL) || s.is(Items.STRING)
                 || s.is(Items.LEATHER) || s.is(Items.PAPER)));
     }
 
@@ -121,6 +171,10 @@ public final class RigEntity extends BlockEntity {
             return;
         }
         if (s.is(Rig.TOOL.get())) {
+            if (kind==Rig.YARD && !hasSail) {
+                RigLayout.inspect(this).describe(p);
+                return;
+            }
             SheetTool.select(this,p,s);
             return;
         }
@@ -146,7 +200,7 @@ public final class RigEntity extends BlockEntity {
             else if (s.is(Rig.SAIL.get())) {
                 readPlan(s.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag());
                 damage = 0;
-            } else if (s.is(Items.PAPER)) art = new byte[0];
+            } else if (s.is(Items.PAPER)) art = reverse = new byte[0];
             else cut = (cut + 1) % 4;
             tell(p,new String[]{"Retangular","Triangular","Buja","Trapezoidal","Livre"}[cut] + " • " + width + " × " + height
                     + " • " + new String[]{"Algodão","Lona","Lona reforçada"}[material]);
@@ -156,19 +210,32 @@ public final class RigEntity extends BlockEntity {
             angle = Math.abs(side) < .1 ? 0 : Math.clamp(angle + (side > 0 ? 15 : -15),-45,45);
             tell(p,"Leme " + angle + "° • " + Math.round(speed * 10) / 10.0 + " m/s");
         } else if (kind == Rig.SAIL_WINCH || kind == Rig.CLEAT) {
-            if (s.is(Items.SHEARS)) { offset = null; }
+            var end=SheetTool.endpoint(this);
+            if (kind==Rig.CLEAT && s.is(Items.STRING) && end!=null && end.hasSail) {
+                rigging.sheet=!rigging.sheet;
+                rigging.line.reset();
+                tell(p,rigging.sheet?"Escota • presa ao canto inferior":"Braço • preso à ponta da verga");
+                sync();
+                return;
+            }
+            if (s.is(Items.SHEARS) && offset!=null) { rigging.release(this,false); return; }
             else { SheetTool.operate(this,p,s.is(Items.STICK)); return; }
         } else if (kind.carrier()) {
             if (s.is(Rig.SAIL.get()) && !hasSail) {
-                readPlan(s.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag());
+                var plan=s.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();
+                if (kind==Rig.YARD && !RigLayout.install(this,p,plan)) return;
+                readPlan(plan);
+                blocked=false;
+                measured=kind==Rig.YARD;
                 hasSail = true;
                 target = 60;
                 s.consume(1,p);
             } else if (hasSail && s.is(Items.SHEARS)) {
                 p.getInventory().placeItemBackInInventory(pack());
                 hasSail = false;
+                measured=false;
                 opening = target = damage = 0;
-                art = new byte[0];
+                art = reverse = new byte[0];
             } else if (hasSail && s.getItem() instanceof DyeItem dye) {
                 color = dye.getDyeColor().getTextureDiffuseColor() & 0xffffff;
                 s.consume(1,p);

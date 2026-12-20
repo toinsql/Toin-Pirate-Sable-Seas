@@ -24,6 +24,10 @@ public final class SheetTool extends Item {
                 || end.lastOperatorTick == p.level().getGameTime()) return;
         end.lastOperatorTick = p.level().getGameTime();
         int step = input.increase() ? 1 : -1;
+        if (w.rigging.sheet) {
+            haul(w,p,Math.clamp(w.rigging.trim+step,0,4));
+            return;
+        }
         if (input.trim() || w.kind == Rig.CLEAT) end.angle = Math.clamp(end.angle + 5*step,-75,75);
         else end.target = Math.clamp(end.target + 5*step,0,60);
         end.sync();
@@ -46,36 +50,91 @@ public final class SheetTool extends Item {
             t.putString("World",level.dimension().location().toString());
             stack.set(DataComponents.CUSTOM_DATA,CustomData.of(t));
             RigEntity.tell(p,"Guincho selecionado • clique na verga com linha no inventário");
-        } else if (rig.kind.carrier()) {
+        } else if (rig.kind==Rig.PULLEY) {
+            var w=selected(level,stack);
+            if (w==null || !RunningRigging.sameShip(level,w.getBlockPos(),rig.getBlockPos())) return;
+            var data=stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();
+            long[] path=data.getLongArray("Guides");
+            long point=rig.getBlockPos().asLong();
+            if (path.length>=RunningRigging.MAX_GUIDES || !rig.getBlockPos().closerThan(w.getBlockPos(),49)
+                    || java.util.Arrays.stream(path).anyMatch(v -> v==point)) {
+                RigEntity.tell(p,"Rota inválida • selecione o guincho para reiniciar");
+                return;
+            }
+            long[] route=java.util.Arrays.copyOf(path,path.length+1);
+            route[path.length]=point;
+            data.putLongArray("Guides",route);
+            stack.set(DataComponents.CUSTOM_DATA,CustomData.of(data));
+            RigEntity.tell(p,"Moitão "+route.length+" • continue ou selecione a verga");
+        } else if (rig.kind.carrier() || rig.kind==Rig.MAST_BAND) {
             var w = selected(level,stack);
             if (w == null || !w.getBlockPos().closerThan(rig.getBlockPos(),49) || !level.mayInteract(p,w.getBlockPos())
                     || Sable.HELPER.getContaining(level,w.getBlockPos()) != Sable.HELPER.getContaining(level,rig.getBlockPos())) return;
+            if (rig.kind==Rig.MAST_BAND && w.kind!=Rig.CLEAT) {
+                RigEntity.tell(p,"Prenda os brandais e estais a um cunho");
+                return;
+            }
+            long[] route=stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().getLongArray("Guides");
+            if (route.length>RunningRigging.MAX_GUIDES || w.offset!=null) {
+                RigEntity.tell(p,"Corte o cabo anterior com uma tesoura");
+                return;
+            }
+            BlockPos[] guides=new BlockPos[route.length];
+            for(int i=0;i<route.length;i++) {
+                var pos=BlockPos.of(route[i]);
+                guides[i]=pos.subtract(w.getBlockPos());
+                if (!RunningRigging.validOffset(guides[i]) || !level.hasChunkAt(pos)
+                        || !level.getBlockState(pos).is(Rig.PULLEY.block.get()) || !level.mayInteract(p,pos)
+                        || !RunningRigging.sameShip(level,w.getBlockPos(),pos)) return;
+            }
             if (!p.isCreative()) {
                 int slot = p.getInventory().findSlotMatchingItem(new ItemStack(Items.STRING));
                 if (slot < 0) { RigEntity.tell(p,"Falta linha"); return; }
                 p.getInventory().removeItem(slot,1);
             }
             w.offset = rig.getBlockPos().subtract(w.getBlockPos());
+            w.rigging.guides=guides;
+            w.rigging.line.reset();
+            var anchor=guides.length==0 ? BlockPos.ZERO : guides[guides.length-1];
+            var side=rig.facing().getCounterClockWise();
+            var delta=anchor.subtract(w.offset);
+            w.rigging.arm=delta.getX()*side.getStepX()+delta.getZ()*side.getStepZ()<0 ? -1 : 1;
             w.sync();
             RigEntity.tell(p,"Cabo conectado");
         }
     }
 
     static RigEntity endpoint(RigEntity w) {
+        return w.rigging.intact(w) ? anchor(w) : null;
+    }
+
+    static RigEntity anchor(RigEntity w) {
         if (w.offset == null) return null;
         Level l = w.getLevel();
         BlockPos pos = w.getBlockPos().offset(w.offset);
-        if (!l.hasChunkAt(pos) || !(l.getBlockEntity(pos) instanceof RigEntity end) || !end.kind.carrier()) return null;
+        if (!l.hasChunkAt(pos) || !(l.getBlockEntity(pos) instanceof RigEntity end)
+                || !(end.kind.carrier() || end.kind==Rig.MAST_BAND && w.kind==Rig.CLEAT)) return null;
         return Sable.HELPER.getContaining(l,pos) == Sable.HELPER.getContaining(l,w.getBlockPos()) ? end : null;
     }
 
     static void operate(RigEntity w, Player p, boolean trim) {
         var end = endpoint(w);
+        if (end!=null && end.kind==Rig.MAST_BAND) {
+            RigEntity.tell(p,"Carga "+Math.round(100*w.rigging.line.tension/1.55)+"% • apoios "+Integer.bitCount(end.supportMask)+"/4");
+            return;
+        }
         if (end == null || !end.hasSail || w.damage >= 4 || !p.level().mayInteract(p,end.getBlockPos())) {
             RigEntity.tell(p,"Confira a vela, o cabo e o guincho");
             return;
         }
-        end.adjust(p,trim || w.kind == Rig.CLEAT);
+        if (w.rigging.sheet) haul(w,p,(w.rigging.trim+1)%5);
+        else end.adjust(p,trim || w.kind == Rig.CLEAT);
+    }
+
+    private static void haul(RigEntity w,Player p,int amount) {
+        w.rigging.trim=amount;
+        w.sync();
+        RigEntity.tell(p,"Escota "+amount*25+"% • carga "+Math.round(100*w.rigging.line.tension/1.55)+"%");
     }
 
     @Override public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {

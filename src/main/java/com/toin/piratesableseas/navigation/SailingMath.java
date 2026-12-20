@@ -33,21 +33,30 @@ public final class SailingMath {
         return p;
     }
     static boolean validProfile(byte[] p) {
-        if (p.length != 17) return false;
+        if (p.length != 17 && p.length != 34) return false;
         for (byte b : p) if (b < 1 || b > 16) return false;
         return true;
     }
     static double span(int cut,double v,byte[] p) {
         if (cut != 4) return width(cut,v);
+        if (p.length==34) return (edge(v,p,0)+edge(v,p,17))*.5;
+        return edge(v,p,0);
+    }
+    static double offset(int cut,double v,byte[] p) {
+        if (cut==1 || cut==2) return (width(cut,v)-1)*.5;
+        if (cut==4 && p.length==34) return (edge(v,p,17)-edge(v,p,0))*.25;
+        return 0;
+    }
+    private static double edge(double v,byte[] p,int base) {
         double row=Math.clamp(v,0,1)*16;
         int index=Math.min(15,(int)row);
-        return (p[index]+(p[index+1]-p[index])*(row-index))/16.;
+        return (p[base+index]+(p[base+index+1]-p[base+index])*(row-index))/16.;
     }
     static double area(int cut,byte[] p) {
         if (cut != 4) return areaFactor(cut);
-        int sum=0;
-        for (int i=0;i<16;i++) sum+=p[i]+p[i+1];
-        return sum/512.;
+        double sum=0;
+        for (int i=0;i<16;i++) sum+=span(cut,i/16.,p)+span(cut,(i+1)/16.,p);
+        return sum/32.;
     }
     static int cost(int width,int height,int cut,byte[] p,int fabric) {
         return (int)Math.ceil(width*height*area(cut,p)/8)+fabric;
@@ -81,6 +90,6 @@ public final class SailingMath {
         if (v<0 || v>1) return false;
         double u = (x+t*dx)/width+.5;
         double span = span(cut,v,profile);
-        return cut==1 || cut==2 ? u>=0 && u<=span : Math.abs(u-.5)<=span/2;
+        return Math.abs(u-.5-offset(cut,v,profile))<=span/2+1e-9;
     }
 }
