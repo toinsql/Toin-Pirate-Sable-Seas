@@ -1,0 +1,86 @@
+package com.toin.piratesableseas.navigation;
+
+public final class SailingMath {
+    private SailingMath() {}
+    public record Wind(double x, double z) {}
+
+    public static Wind wind(double degrees, double speed, double seconds, double x, double z, double storm) {
+        double phase = seconds * .23 + x * .006 + z * .004;
+        double angle = Math.toRadians(degrees + 9 * Math.sin(phase * .21));
+        double gust = Math.max(0, speed) * (1 + .13 * Math.sin(phase) + .07 * Math.sin(phase * 2.2) + .45 * storm);
+        return new Wind(Math.cos(angle) * gust, Math.sin(angle) * gust);
+    }
+
+    public static double width(int cut, double v) {
+        return switch (cut) {
+            case 1 -> 1 - v;
+            case 2 -> v;
+            case 3 -> .5 + .5 * v;
+            default -> 1;
+        };
+    }
+    public static double areaFactor(int cut) { return (width(cut,0) + width(cut,1)) / 2; }
+
+    static double exposure(double along, double across, double vertical, double width, double height) {
+        if (along<=0 || width<=0 || height<=0) return 1;
+        return 1 - .65*Math.max(0,1-along/(3*width))*Math.max(0,1-Math.abs(across)/width)
+                * Math.max(0,1-Math.abs(vertical)/height);
+    }
+
+    static byte[] fullProfile() {
+        byte[] p = new byte[17];
+        java.util.Arrays.fill(p,(byte)16);
+        return p;
+    }
+    static boolean validProfile(byte[] p) {
+        if (p.length != 17) return false;
+        for (byte b : p) if (b < 1 || b > 16) return false;
+        return true;
+    }
+    static double span(int cut,double v,byte[] p) {
+        if (cut != 4) return width(cut,v);
+        double row=Math.clamp(v,0,1)*16;
+        int index=Math.min(15,(int)row);
+        return (p[index]+(p[index+1]-p[index])*(row-index))/16.;
+    }
+    static double area(int cut,byte[] p) {
+        if (cut != 4) return areaFactor(cut);
+        int sum=0;
+        for (int i=0;i<16;i++) sum+=p[i]+p[i+1];
+        return sum/512.;
+    }
+    static int cost(int width,int height,int cut,byte[] p,int fabric) {
+        return (int)Math.ceil(width*height*area(cut,p)/8)+fabric;
+    }
+
+    public static double targetSpeed(double mass, double along, double across, double trim) {
+        double speed = Math.hypot(along, across);
+        double alignment = speed < .001 ? 0 : along / speed;
+        double capture = speed < .001 ? 0 : Math.abs(along * Math.cos(trim) + across * Math.sin(trim)) / speed;
+        double bonus = (.05 + .6 * Math.sqrt(Math.max(0, (1 + alignment) / 2))) * (.55 + .45 * capture);
+        return (6 - 2 * Math.clamp((mass - 20) / 1980, 0, 1)) * (.45 + Math.min(.85, speed / 10 * bonus));
+    }
+
+    public static double acceleration(double mass, double area, double forward, double target) {
+        if (mass <= 0 || area <= 0 || target <= 0) return 0;
+        double ratio = Math.max(0, forward) / target;
+        return Math.min(1.6, 12 * area / mass) * Math.max(0, 1 - ratio * ratio);
+    }
+
+    public static double lateral(double forward, double slip, double angle, double immersion) {
+        return Math.clamp((-forward * Math.sin(angle) - slip) * .65, -2, 2) * Math.clamp(immersion, 0, 1);
+    }
+
+    // Segment in the coordinate frame of the spar, with positive y pointing down.
+    static boolean hit(int cut,byte[] profile,double width,double height,double x,double y,double z,
+                       double dx,double dy,double dz) {
+        if (height <= 0 || Math.abs(dz)<1e-8) return false;
+        double t = -z/dz;
+        if (t<=0 || t>1) return false;
+        double v = (y+t*dy)/height;
+        if (v<0 || v>1) return false;
+        double u = (x+t*dx)/width+.5;
+        double span = span(cut,v,profile);
+        return cut==1 || cut==2 ? u>=0 && u<=span : Math.abs(u-.5)<=span/2;
+    }
+}

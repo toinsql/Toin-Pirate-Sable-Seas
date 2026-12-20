@@ -1,0 +1,92 @@
+package com.toin.piratesableseas.navigation;
+
+import dev.ryanhcode.sable.Sable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.*;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.*;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.level.Level;
+
+public final class SheetTool extends Item {
+    SheetTool() { super(new Properties().stacksTo(1)); }
+
+    static void scroll(Player p, SheetInput input) {
+        if (!p.mayBuild() || p.isSpectator() || !p.getMainHandItem().is(Rig.TOOL.get())) return;
+        var w = selected(p.level(),p.getMainHandItem());
+        var ship = Sable.HELPER.getTrackingOrVehicleSubLevel(p);
+        if (w == null || ship == null || ship != Sable.HELPER.getContaining(p.level(),w.getBlockPos())
+                || w.damage >= 4 || !p.level().mayInteract(p,w.getBlockPos())) return;
+        var end = endpoint(w);
+        if (end == null || !end.hasSail || end.damage >= 4 || !p.level().mayInteract(p,end.getBlockPos())
+                || end.lastOperatorTick == p.level().getGameTime()) return;
+        end.lastOperatorTick = p.level().getGameTime();
+        int step = input.increase() ? 1 : -1;
+        if (input.trim() || w.kind == Rig.CLEAT) end.angle = Math.clamp(end.angle + 5*step,-75,75);
+        else end.target = Math.clamp(end.target + 5*step,0,60);
+        end.sync();
+        RigEntity.tell(p,"Vela " + Math.round(end.target*100f/60) + "% • " + end.angle + "°");
+    }
+
+    private static RigEntity selected(Level level, ItemStack tool) {
+        var t = tool.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();
+        if (!level.dimension().location().toString().equals(t.getString("World"))) return null;
+        BlockPos pos = BlockPos.of(t.getLong("Winch"));
+        return level.hasChunkAt(pos) && level.getBlockEntity(pos) instanceof RigEntity winch
+                && (winch.kind == Rig.SAIL_WINCH || winch.kind == Rig.CLEAT) ? winch : null;
+    }
+
+    static void select(RigEntity rig, Player p, ItemStack stack) {
+        Level level = p.level();
+        if (rig.kind == Rig.SAIL_WINCH || rig.kind == Rig.CLEAT) {
+            CompoundTag t = new CompoundTag();
+            t.putLong("Winch",rig.getBlockPos().asLong());
+            t.putString("World",level.dimension().location().toString());
+            stack.set(DataComponents.CUSTOM_DATA,CustomData.of(t));
+            RigEntity.tell(p,"Guincho selecionado • clique na verga com linha no inventário");
+        } else if (rig.kind.carrier()) {
+            var w = selected(level,stack);
+            if (w == null || !w.getBlockPos().closerThan(rig.getBlockPos(),49) || !level.mayInteract(p,w.getBlockPos())
+                    || Sable.HELPER.getContaining(level,w.getBlockPos()) != Sable.HELPER.getContaining(level,rig.getBlockPos())) return;
+            if (!p.isCreative()) {
+                int slot = p.getInventory().findSlotMatchingItem(new ItemStack(Items.STRING));
+                if (slot < 0) { RigEntity.tell(p,"Falta linha"); return; }
+                p.getInventory().removeItem(slot,1);
+            }
+            w.offset = rig.getBlockPos().subtract(w.getBlockPos());
+            w.sync();
+            RigEntity.tell(p,"Cabo conectado");
+        }
+    }
+
+    static RigEntity endpoint(RigEntity w) {
+        if (w.offset == null) return null;
+        Level l = w.getLevel();
+        BlockPos pos = w.getBlockPos().offset(w.offset);
+        if (!l.hasChunkAt(pos) || !(l.getBlockEntity(pos) instanceof RigEntity end) || !end.kind.carrier()) return null;
+        return Sable.HELPER.getContaining(l,pos) == Sable.HELPER.getContaining(l,w.getBlockPos()) ? end : null;
+    }
+
+    static void operate(RigEntity w, Player p, boolean trim) {
+        var end = endpoint(w);
+        if (end == null || !end.hasSail || w.damage >= 4 || !p.level().mayInteract(p,end.getBlockPos())) {
+            RigEntity.tell(p,"Confira a vela, o cabo e o guincho");
+            return;
+        }
+        end.adjust(p,trim || w.kind == Rig.CLEAT);
+    }
+
+    @Override public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (!level.isClientSide && player.mayBuild()) {
+            var w = selected(level,stack);
+            var ship = Sable.HELPER.getTrackingOrVehicleSubLevel(player);
+            if (w != null && ship != null && ship == Sable.HELPER.getContaining(level,w.getBlockPos())
+                    && level.mayInteract(player,w.getBlockPos())) operate(w,player,player.isShiftKeyDown());
+            else RigEntity.tell(player,"Selecione um guincho deste navio");
+        }
+        return InteractionResultHolder.sidedSuccess(stack,level.isClientSide);
+    }
+}

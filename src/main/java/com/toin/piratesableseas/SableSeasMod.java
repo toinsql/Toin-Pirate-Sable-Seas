@@ -50,6 +50,7 @@ public class SableSeasMod {
     public static final String MOD_ID = "sableseas";
 
     public SableSeasMod(IEventBus modEventBus, ModContainer modContainer) {
+        com.toin.piratesableseas.navigation.Rig.init();
         ModBlocks.register(modEventBus);
         ModItems.register(modEventBus);
         ModEntities.register(modEventBus);
@@ -77,6 +78,9 @@ public class SableSeasMod {
         NeoForge.EVENT_BUS.addListener(com.toin.piratesableseas.entity.ThrowWaterEvents::onRightClickBlock);
         NeoForge.EVENT_BUS.addListener(com.toin.piratesableseas.hull.HullDamageManager::repair);
         NeoForge.EVENT_BUS.addListener(com.toin.piratesableseas.hull.HullDamageManager::projectile);
+        NeoForge.EVENT_BUS.addListener(com.toin.piratesableseas.navigation.NavalCombat::projectile);
+        NeoForge.EVENT_BUS.addListener(com.toin.piratesableseas.navigation.Navigation::projectileFlight);
+        NeoForge.EVENT_BUS.addListener(com.toin.piratesableseas.navigation.NavalCombat::explosion);
         NeoForge.EVENT_BUS.addListener((BlockEvent.BreakEvent event) -> com.toin.piratesableseas.hull.HullDamageManager.edited(event));
         NeoForge.EVENT_BUS.addListener((BlockEvent.EntityPlaceEvent event) -> com.toin.piratesableseas.hull.HullDamageManager.edited(event));
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerChangedDimensionEvent event) -> {
@@ -138,6 +142,12 @@ public class SableSeasMod {
 
     private void registerPayloads(final RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(MOD_ID);
+        registrar.playToServer(com.toin.piratesableseas.navigation.SheetInput.TYPE,
+                com.toin.piratesableseas.navigation.SheetInput.CODEC,
+                com.toin.piratesableseas.navigation.SheetInput::handle);
+        registrar.playToServer(com.toin.piratesableseas.navigation.LoftEdit.TYPE,
+                com.toin.piratesableseas.navigation.LoftEdit.CODEC,
+                com.toin.piratesableseas.navigation.LoftEdit::handle);
         registrar.playToClient(com.toin.piratesableseas.network.HullDamagePayload.TYPE,
                 com.toin.piratesableseas.network.HullDamagePayload.STREAM_CODEC, com.toin.piratesableseas.network.HullDamagePayload::handle);
         registrar.playToClient(com.toin.piratesableseas.network.HullLeakPayload.TYPE,
@@ -259,6 +269,7 @@ public class SableSeasMod {
 
         if (level instanceof ServerLevel serverLevel) {
             SableSubLevelHandler.onServerLevelTick(serverLevel);
+            com.toin.piratesableseas.navigation.Navigation.tick(serverLevel);
             com.toin.piratesableseas.hull.HullDamageManager.tick(serverLevel);
             com.toin.piratesableseas.flood.SurfaceFloodData.tick(serverLevel);
         }

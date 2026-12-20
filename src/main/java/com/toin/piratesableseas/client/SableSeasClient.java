@@ -33,6 +33,16 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public class SableSeasClient {
 
     public static void init(IEventBus modEventBus, ModContainer modContainer) {
+        net.createmod.ponder.foundation.PonderIndex.addPlugin(new com.toin.piratesableseas.navigation.NavigationPonder());
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.InputEvent.MouseScrollingEvent event) -> {
+            var mc = net.minecraft.client.Minecraft.getInstance();
+            if (mc.player == null || mc.screen != null || event.getScrollDeltaY() == 0
+                    || !mc.player.getMainHandItem().is(com.toin.piratesableseas.navigation.Rig.TOOL.get())
+                    || dev.ryanhcode.sable.Sable.HELPER.getTrackingOrVehicleSubLevel(mc.player) == null) return;
+            net.neoforged.neoforge.network.PacketDistributor.sendToServer(
+                    new com.toin.piratesableseas.navigation.SheetInput(event.getScrollDeltaY()>0,mc.player.isShiftKeyDown()));
+            event.setCanceled(true);
+        });
         AnchorRenderer.registerPartials();
         CapstanPlayerAnimation.register();
         modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
@@ -87,6 +97,8 @@ public class SableSeasClient {
     }
 
     private static void registerAnchorRenderer(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(com.toin.piratesableseas.navigation.Rig.TYPE.get(),
+                com.toin.piratesableseas.navigation.RigRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.ANCHOR.get(), AnchorRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.ANCHOR_HEAD.get(), AnchorHeadRenderer::new);
     }

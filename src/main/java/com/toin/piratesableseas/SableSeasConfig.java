@@ -11,6 +11,7 @@ public class SableSeasConfig {
     public static final ModConfigSpec CLIENT_SPEC;
     public static final ModConfigSpec COMMON_SPEC;
     public static final ModConfigSpec SERVER_SPEC;
+    public static final ModConfigSpec.BooleanValue sailImages;
     public static final ModConfigSpec.BooleanValue floodingEnabled;
     public static final ModConfigSpec.DoubleValue floodRate;
     public static final ModConfigSpec.DoubleValue waterMassPerCell;
@@ -123,6 +124,8 @@ public class SableSeasConfig {
                         "Flood water load is capped at 1.25 times the dry hull mass. Zero disables weight and buoyancy loss.")
                 .defineInRange("waterMassPerCell", 1000.0, 0.0, 1000000.0);
         serverBuilder.pop();
+        sailImages = serverBuilder.comment("Allow players to import 32x32 RGB artwork at the sail loft.")
+                .define("navigation.sailImages",true);
         SERVER_SPEC = serverBuilder.build();
     }
 

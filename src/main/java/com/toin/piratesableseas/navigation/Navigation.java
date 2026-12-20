@@ -1,0 +1,204 @@
+package com.toin.piratesableseas.navigation;
+
+import com.toin.piratesableseas.ocean.GerstnerOcean;
+import dev.ryanhcode.sable.Sable;
+import dev.ryanhcode.sable.sublevel.SubLevel;
+import java.util.*;
+import net.minecraft.core.*;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3d;
+import static com.toin.piratesableseas.compat.aeronautics.SableSubLevelHandler.*;
+
+public final class Navigation {
+    private static final Set<RigEntity> loaded = Collections.newSetFromMap(new WeakHashMap<>());
+    static void track(RigEntity rig) { loaded.add(rig); }
+
+    public static void projectileFlight(net.neoforged.neoforge.event.tick.EntityTickEvent.Post event) {
+        if (loaded.isEmpty() || !(event.getEntity() instanceof net.minecraft.world.entity.projectile.Projectile shot)
+                || !(shot.level() instanceof ServerLevel level) || shot.isRemoved()
+                || shot instanceof com.toin.piratesableseas.entity.ThrownWaterEntity) return;
+        var travel = shot.position().subtract(shot.xo,shot.yo,shot.zo);
+        if (travel.lengthSqr()<.25) return;
+        for (var r:loaded) {
+            if (r.isRemoved() || !r.hasSail || r.opening==0 || r.getLevel()!=level || r.damage>=4) continue;
+            var pos = r.getBlockPos();
+            var origin = localToWorld(level,pos.getCenter());
+            if (origin==null || shot.distanceToSqr(origin.x,origin.y,origin.z)>Math.pow(16+travel.length(),2)) continue;
+            var q=getOrientationFor(level,pos);
+            if (q==null) continue;
+            var a=q.transformInverse(new Vector3d(shot.xo,shot.yo,shot.zo).sub(origin));
+            var delta=q.transformInverse(new Vector3d(travel.x,travel.y,travel.z));
+            double theta=Math.toRadians(r.facing().toYRot()+r.angle);
+            a.rotateY(theta);
+            delta.rotateY(theta);
+            if (SailingMath.hit(r.cut,r.profile,r.width,r.height*r.opening/60.,a.x,-a.y,a.z-.14,
+                    delta.x,-delta.y,delta.z)) NavalCombat.strike(level,pos,false);
+        }
+    }
+
+    // Read only the shaft pointing into the back of the drum, never a neighbouring gearbox.
+    private static float shaftSpeed(ServerLevel level,RigEntity rig) {
+        var rear = rig.facing().getOpposite();
+        var pos = rig.getBlockPos().relative(rear);
+        if (!level.hasChunkAt(pos)) return 0;
+        var state = level.getBlockState(pos);
+        var axis = net.minecraft.world.level.block.state.properties.BlockStateProperties.AXIS;
+        if (!state.hasProperty(axis) || state.getValue(axis) != rear.getAxis()
+                || !com.simibubi.create.content.kinetics.simpleRelays.ShaftBlock.isShaft(state)
+                || !(level.getBlockEntity(pos) instanceof com.simibubi.create.content.kinetics.base.KineticBlockEntity shaft)) return 0;
+        return shaft.getSpeed()*rear.getAxisDirection().getStep();
+    }
+
+    static SailingMath.Wind wind(Level level, BlockPos pos) {
+        Vector3d world = localToWorld(level,Vec3.atCenterOf(pos));
+        var config = GerstnerOcean.getConfig();
+        return SailingMath.wind(config.windAngle(),config.windSpeed(),level.getGameTime() / 20.,
+                world == null ? pos.getX() : world.x, world == null ? pos.getZ() : world.z,
+                level.isThundering() ? 1 : level.isRaining() ? .5 : 0);
+    }
+
+    public static void tick(ServerLevel level) {
+        if (level.getGameTime()%1200==0) NavalCombat.expire(level);
+        if (loaded.isEmpty()) return;
+        Map<SubLevel,List<RigEntity>> ships = new IdentityHashMap<>();
+        for (var r : loaded) {
+            if (r.isRemoved() || r.getLevel() != level || !level.hasChunkAt(r.getBlockPos())) continue;
+            if (r.offset != null && level.getGameTime()%20==0 && level.hasChunkAt(r.getBlockPos().offset(r.offset))
+                    && SheetTool.endpoint(r)==null) {
+                r.offset=null;
+                r.sync();
+            }
+            if (r.kind == Rig.HELM || r.kind == Rig.SAIL_WINCH) {
+                float rpm = shaftSpeed(level,r);
+                if (rpm != 0 && r.damage < 4) {
+                    r.travel += rpm/64.;
+                    int step = (int)r.travel;
+                    r.travel -= step;
+                    if (step != 0 && r.kind == Rig.HELM) {
+                        int angle = Math.clamp(r.angle+step,-45,45);
+                        if (angle != r.angle) { r.angle = angle; r.sync(); }
+                    } else if (step != 0) {
+                        var end = SheetTool.endpoint(r);
+                        if (end != null && end.hasSail && end.damage < 4) {
+                            end.target = Math.clamp(end.opening+step,0,60);
+                            end.setChanged();
+                        }
+                    }
+                }
+            }
+            if (r.kind == Rig.SAIL_WINCH) {
+                int power = level.getBestNeighborSignal(r.getBlockPos());
+                if (power != r.signal) {
+                    r.signal = power;
+                    var end = SheetTool.endpoint(r);
+                    if (end != null && end.hasSail && r.damage < 4 && end.damage < 4) {
+                        end.target = power * 4;
+                        end.sync();
+                    }
+                }
+            }
+            if (r.hasSail && r.opening != r.target) {
+                r.opening += Integer.signum(r.target - r.opening);
+                if (r.opening % 4 == 0 || r.opening == r.target) r.sync();
+                else r.setChanged();
+            }
+            if (!r.hasSail && r.kind != Rig.HELM && r.kind != Rig.KEEL && r.kind != Rig.RUDDER) continue;
+            var ship = Sable.HELPER.getContaining(level,r.getBlockPos());
+            if (ship != null) ships.computeIfAbsent(ship,k -> new ArrayList<>()).add(r);
+        }
+        ships.forEach((ship,parts) -> {
+            var bounds = ship.boundingBox();
+            double x = (bounds.minX()+bounds.maxX())*.5;
+            double z = (bounds.minZ()+bounds.maxZ())*.5;
+            double surface = floodWaterSurface(level,x,bounds.minY(),z,level.getGameTime());
+            if (bounds.minY() <= surface+1 && bounds.maxY() >= surface) drive(level,parts);
+        });
+    }
+
+    private static void drive(ServerLevel level, List<RigEntity> parts) {
+        parts.sort(Comparator.comparing(RigEntity::getBlockPos));
+        RigEntity helm = null, first = null;
+        double total = 0;
+        int fins = 0;
+        for (var r : parts) {
+            if (r.kind == Rig.HELM && helm == null) helm = r;
+            if (r.hasSail && first == null) first = r;
+            if (r.kind == Rig.RUDDER || r.kind == Rig.KEEL) fins++;
+        }
+        var ref = helm != null ? helm : first != null ? first : parts.getFirst();
+        var pos = ref.getBlockPos();
+        double mass = getSubLevelMass(level,pos);
+        var q = getOrientationFor(level,pos);
+        if (mass <= 0 || q == null || q.transform(new Vector3d(0,1,0)).y < .26) return;
+        var dir = ref.facing();
+        var bow = q.transform(new Vector3d(dir.getStepX(),0,dir.getStepZ()));
+        bow.y = 0;
+        bow.normalize();
+        var side = new Vector3d(-bow.z,0,bow.x);
+        var w = wind(level,pos);
+        var wind = new Vector3d(w.x(),0,w.z());
+        var localWind = q.transformInverse(new Vector3d(wind));
+        if (localWind.lengthSquared()>.001) localWind.normalize();
+        for (var r:parts) {
+            if (!r.hasSail) continue;
+            if (level.getGameTime()%10==0 || parts.size()==1) {
+                r.exposure = 1;
+                int budget = 32;
+                for (var other:parts) {
+                    if (budget--==0) break;
+                    if (other==r || other.area()==0) continue;
+                    var diff = r.getBlockPos().subtract(other.getBlockPos());
+                    double along = diff.getX()*localWind.x + diff.getZ()*localWind.z;
+                    double across = diff.getZ()*localWind.x - diff.getX()*localWind.z;
+                    double shadow = SailingMath.exposure(along,across,diff.getY(),other.width,other.height);
+                    r.exposure = Math.min(r.exposure,1-(1-shadow)*other.opening/60.);
+                }
+            }
+            total += r.area()*r.exposure;
+        }
+        for (var r : parts) {
+            var block = r.getBlockPos();
+            var point = localToWorld(level,Vec3.atCenterOf(block));
+            if (point == null) continue;
+            var v = getVelocityAtWorldPoint(level,block,point);
+            if (v == null) continue;
+            double fwd = v.dot(bow), slip = v.dot(side);
+            r.speed = fwd;
+            if (r.kind == Rig.HELM) continue;
+            double ahead = 0, lateral = 0;
+            if (r.hasSail) {
+                double trim = Math.toRadians(r.angle + r.facing().toYRot() - dir.toYRot());
+                double pressure = ((wind.dot(bow)-fwd)*Math.cos(trim) + (wind.dot(side)-slip)*Math.sin(trim))*r.exposure;
+                if (Math.abs(pressure)*r.opening/60 > 15+3*r.material && r.damage<4) {
+                    if (++r.overload >= 400) {
+                        r.damage++;
+                        r.overload=0;
+                        if (r.damage==4) r.target=0;
+                        r.sync();
+                    }
+                } else r.overload=Math.max(0,r.overload-2);
+                if (Math.abs(pressure-r.pressure) > .5 && level.getGameTime()%5 == 0) {
+                    r.pressure = (float)pressure;
+                    r.sync();
+                }
+                if (total <= 0 || r.area() <= 0) continue;
+                double target = SailingMath.targetSpeed(mass,wind.dot(bow),wind.dot(side),trim);
+                double share = r.area()*r.exposure/total;
+                ahead = SailingMath.acceleration(mass,total,fwd,target) * share;
+                lateral = Math.clamp((wind.dot(side)-slip)*.025,-.35,.35) * share;
+                point.y -= r.height * r.opening / 120.;
+            } else {
+                double surface = floodWaterSurface(level,point.x,point.y,point.z,level.getGameTime());
+                if (!Double.isFinite(surface)) continue;
+                int angle = r.kind == Rig.RUDDER && helm != null && helm.damage < 4 ? helm.angle : 0;
+                if (r.angle != angle) { r.angle = angle; r.sync(); }
+                lateral = SailingMath.lateral(fwd,slip,Math.toRadians(angle),surface-point.y+.5)
+                        * (4-r.damage)/4. / Math.sqrt(fins);
+            }
+            applyForceAtWorldPoint(level,block,mass*(ahead*bow.x+lateral*side.x),0,
+                    mass*(ahead*bow.z+lateral*side.z),point.x,point.y,point.z,.05);
+        }
+    }
+}

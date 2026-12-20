@@ -1,0 +1,68 @@
+package com.toin.piratesableseas.navigation;
+
+import net.minecraft.core.*;
+import net.minecraft.world.*;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.*;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.*;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.*;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.*;
+
+public final class RigBlock extends Block implements EntityBlock {
+    final Rig kind;
+
+    RigBlock(Rig kind, Properties properties) {
+        super(properties);
+        this.kind = kind;
+        registerDefaultState(defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
+    }
+
+    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(BlockStateProperties.HORIZONTAL_FACING);
+    }
+    @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
+        return defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, context.getHorizontalDirection());
+    }
+    @Override public BlockState rotate(BlockState state, Rotation rotation) {
+        return state.setValue(BlockStateProperties.HORIZONTAL_FACING, rotation.rotate(state.getValue(BlockStateProperties.HORIZONTAL_FACING)));
+    }
+    @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return kind.passive() ? null : new RigEntity(pos, state);
+    }
+    @Override protected VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
+        boolean north = state.getValue(BlockStateProperties.HORIZONTAL_FACING).getAxis() == Direction.Axis.Z;
+        return switch (kind) {
+            case MAST, MAST_HOOP, MAST_BAND -> box(4,0,4,12,16,12);
+            case RATLINES -> north ? box(0,0,7,16,16,9) : box(7,0,0,9,16,16);
+            case YARD, STAY, BOOM -> north ? box(0,5,5,16,11,11) : box(5,5,0,11,11,16);
+            case RUDDER, KEEL -> north ? box(6,0,0,10,16,16) : box(0,0,6,16,16,10);
+            case CLEAT -> box(1,0,4,15,6,12);
+            default -> box(1,0,1,15,16,15);
+        };
+    }
+    @Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!(level.getBlockEntity(pos) instanceof RigEntity rig)) return InteractionResult.PASS;
+        if (rig.kind == Rig.SAIL_LOFT) {
+            if (level.isClientSide) LoftScreen.open(rig);
+        } else if (!level.isClientSide) rig.interact(player, ItemStack.EMPTY, hit);
+        return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+    @Override protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+            Player player, InteractionHand hand, BlockHitResult hit) {
+        if (!stack.isEmpty() && level.getBlockEntity(pos) instanceof RigEntity rig && rig.accepts(stack)) {
+            if (!level.isClientSide) rig.interact(player, stack, hit);
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
+        return super.useItemOn(stack, state, level, pos, player, hand, hit);
+    }
+    @Override public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof RigEntity rig
+                && rig.hasSail) popResource(level, pos, rig.pack());
+        return super.playerWillDestroy(level,pos,state,player);
+    }
+}

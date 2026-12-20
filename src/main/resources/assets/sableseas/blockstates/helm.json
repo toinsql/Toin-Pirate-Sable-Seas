@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "sableseas:block/helm",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "sableseas:block/helm",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "sableseas:block/helm",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "sableseas:block/helm",
+      "y": 270
+    }
+  }
+}

@@ -1,5 +1,16 @@
 # Sable Seas - Progress
 
+## 20/12/2026 — Navegação experimental em `codex/m8-flooding`
+
+- Análise da pasta Create High Seas e de 27 classes decompiladas em memória do Atmospherics 2.1.0 com Vineflower. A bancada, malha, forças e controles são implementações locais. As referências externas não são dependências do JAR.
+- Adicionados 15 blocos e cinco itens, receitas, modelos e cena Ponder. O [guia de navegação](docs/notes/NAV.md) descreve comandos, limites e testes. Malha no cliente com simulação de deslocamento normal, abertura, rizes, pregas e LOD. Estampa local RGB de 32 × 32 limitada a 3.072 bytes. Proa pelo primeiro timão em ordem de posição, ou pelo primeiro suporte com vela. Controle manual, por eixo, por sinal e por ferramenta a bordo.
+- Servidor agrupa componentes do mesmo sublevel, calcula pressão aparente, sombra, força de avanço assistida, deriva e torque. O sistema de combate salva perdas de blocos simples por explosão e janelas de 6.000 ticks para combate e reparo. Mantida a vedação do M8.
+- JDK 21, NeoForge 21.1.244. Gradle `test build` passou com 450 testes, oito deles em SailingMathTest. Conferidos JSON, traduções, classes e NBT Ponder no JAR normal, sem as classes de QA.
+- `runNavigationTest` passou em 2/2 no ambiente de teste dedicado. Verificados restauração do molde e estampa, continuação da abertura, montagem com Sable, avanço de 0,902 bloco para norte do tick 3 ao 30 com vento contrário, redução de área de 20 para 15 após dano e zero após falha de mastro. O primeiro ensaio sem filtro também executou testes de terceiros e falhou em dois opcionais do Sable (gravidade e travamento). A execução final restringe namespaces e usa pasta nova a cada rodada.
+- Com a posição aleatória do GameTest a milhões de blocos, a velocidade do corpo variou sem avanço horizontal mensurável. O teste de deslocamento usa agora uma jangada em (8, 63, 8). Ainda investigar a precisão em coordenadas extremas.
+- `runNavigationGallery` passou no cliente isolado sem shaders. Inspeção do [convés](docs/notes/NAV-deck.png) e da [bancada](docs/notes/NAV-loft.png) em 854 × 480 após revisão do sombreamento e das bordas. Não foram validados a reprodução Ponder, a importação real de arquivo no editor, a reconstrução com materiais em partida, as travessias longas, o desempenho de frotas nem o multiplayer.
+- O JAR foi gerado no checkout com o trabalho de otimização do oceano já presente. Essas alterações ficam fora do commit de navegação.
+
 Para começar um novo chat, leia [CONTEXT.md](CONTEXT.md). O [índice dos chats](PROGRESSO_DOS_CHATS.md) registra as decisões mais recentes e o estado entre branches. O [Roadmap 2 (M19+)](ROADMAP_PROMPTS_M19_PLUS.md) contém o planejamento aprovado de Casco Realista. Esta página preserva o histórico técnico e as evidências por mudança.
 
 ## M7/M8 handoff — 2026-11-16

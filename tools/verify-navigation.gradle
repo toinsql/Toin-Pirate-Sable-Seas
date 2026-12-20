@@ -1,0 +1,31 @@
+// ./gradlew -I tools/verify-navigation.gradle runNavigationTest --offline --no-daemon
+gradle.beforeProject { project ->
+    project.pluginManager.withPlugin('net.neoforged.moddev') {
+        project.sourceSets.main.java.srcDir('tools/navigation-test')
+        def dir = project.layout.buildDirectory.dir('navigation-test/' + System.currentTimeMillis())
+        def prep = project.tasks.register('prepareNavigationMods', Copy) {
+            from('run/mods') { include 'create*.jar', 'sable*.jar', 'player-animation*.jar' }
+            into(dir.map { it.dir('mods') })
+        }
+        project.neoForge.runs.create('navigationTest') {
+            type = 'gameTestServer'
+            gameDirectory.set(dir)
+            systemProperty('neoforge.enabledGameTestNamespaces','sableseas,minecraft')
+            taskBefore(prep)
+        }
+        def gallery = project.layout.buildDirectory.dir('navigation-gallery')
+        def galleryMods = project.tasks.register('prepareGalleryMods', Copy) {
+            from('run/mods') { include 'create*.jar', 'sable*.jar', 'player-animation*.jar' }
+            into(gallery.map { it.dir('mods') })
+            doLast {
+                gallery.get().file('options.txt').asFile.text = 'onboardAccessibility:false\npauseOnLostFocus:false\nrenderDistance:5\nsimulationDistance:5\n'
+            }
+        }
+        project.neoForge.runs.create('navigationGallery') {
+            client()
+            gameDirectory.set(gallery)
+            systemProperty('sableseas.gallery','true')
+            taskBefore(galleryMods)
+        }
+    }
+}
