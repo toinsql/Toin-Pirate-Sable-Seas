@@ -28,10 +28,10 @@ public final class SheetTool extends Item {
             haul(w,p,Math.clamp(w.rigging.trim+step,0,4));
             return;
         }
-        if (input.trim() || w.kind == Rig.CLEAT) end.angle = Math.clamp(end.angle + 5*step,-75,75);
+        if (input.trim() || w.kind == Rig.CLEAT) end.trimTarget = Math.clamp(end.trimTarget + 5*step,-75,75);
         else end.target = Math.clamp(end.target + 5*step,0,60);
         end.sync();
-        RigEntity.tell(p,"Vela " + Math.round(end.target*100f/60) + "% • " + end.angle + "°");
+        RigEntity.tell(p,"Vela " + Math.round(end.target*100f/60) + "% • " + end.trimTarget + "°");
     }
 
     private static RigEntity selected(Level level, ItemStack tool) {

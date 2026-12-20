@@ -49,10 +49,15 @@ Use uma verga da largura de cada pano um bloco à frente da respectiva cinta. A 
 | Sinal de redstone no guincho | A mudança do sinal de 0 a 15 seleciona a abertura de 0 a 100% |
 | Eixo do Create alinhado na traseira do guincho ou timão | O sentido e a velocidade do eixo controlam o mecanismo |
 | Clique nos lados ou centro do timão | Vira ou centraliza o leme |
+| Ferramenta de aparelhamento no timão | Envia ao chat o estado de combate, alagamento do M8, aberturas, avarias do aparelho e a maior carga entre os cabos ativos |
 | Clique na galinha | Mostra a velocidade do vento |
 | Remendo de vela no aparelho | Recupera um nível de dano |
 | Kit de reparo naval no aparelho | Após cinco minutos sem impactos, repõe até 15 blocos de tábuas, troncos ou ferro com itens do inventário |
 | Extensor no aparelho | Acrescenta cinco minutos de reconstrução, até seis vezes |
+
+No exemplo navegável, o leme tem três blocos em Z +11, de Y −5 a −3. A quilha ocupa Y −5 a cada três blocos de Z −6 até +6. Ajuste a profundidade ao calado depois da montagem. Uma lâmina que sai da água perde força mesmo quando o timão está virado.
+
+A verga percorre no máximo 2° por tick. Um moitão alinhado na continuação de uma ponta acompanha a rotação. Para deixá-lo fixo, use a cinta ao lado do mastro. O último trecho entre o moitão e o canto da vela determina para onde a escota puxa o tecido. A carga de 100% na consulta do timão indica sobrecarga. Se ela persistir, reduza a abertura ou alivie a escota. A contagem de avarias considera peças do aparelho danificadas e ainda presentes. O percentual de água se refere ao volume interior medido pelo M8.
 
 Para vedar perfurações use as tábuas de remendo do M8. Retire a água acumulada com o balde de madeira.
 
@@ -62,11 +67,35 @@ Na configuração do servidor, `navigation.sailImages` permite bloquear novos en
 
 ## Limites da versão experimental
 
-- A simulação é local ao navio. Não há amarração entre embarcações, colisão contínua entre cabos e pano ou garantia de folga ao girar uma verga. Verifique o trajeto também com as velas viradas. Os blocos físicos da verga permanecem na posição de montagem.
+- A simulação é local ao navio. Não há amarração entre embarcações, colisão contínua entre cabos e pano ou garantia de folga ao girar uma verga. Verifique o trajeto também com as velas viradas. Os blocos físicos da verga e dos moitões permanecem na posição de montagem.
 - A interseção de projéteis usa o plano do recorte. A textura mostra o último impacto e o desgaste reduz a área global. Faltam variantes de madeira, revisão de som e validação de Ponder em jogo.
 - A reconstrução abrange perdas simples por explosão, pagas com o inventário do operador. Não há restauração de máquinas, itens de baús ou inventário de entidades de bloco. Os projéteis usam o fluxo de dano e alagamento do M8. O M19, o alerta por integridade e o balanceamento de naufrágio continuam pendentes.
 - Os efeitos do leme, da âncora, da carga, do giro do navio e da água em condições extremas precisam de travessias controladas. Faltam testes com tripulação, SDV e medição de tempos de quadro com frotas.
 
+## Ensaio de manobra em mar aberto
+
+![Brigue com a vela de vante rizada em viagem](NAV-turn.png)
+
+![Virada com o pano aberto e as vergas a −30°](NAV-tack.png)
+
+No oceano o casco avançou 27,95 blocos em 520 ticks. A variação de rumo foi de +7,11° no tick 240 a −4,90° no fim. Os 26 cabos chegaram ligados. As 12 amostras das oito escotas deram separação zero na precisão registrada. O Sable registrou um pacote de movimento para um subnível ainda desconhecido pelo cliente durante a montagem. O teste seguiu com as quatro malhas e os 26 cabos visíveis nas amostras.
+
+A [telemetria](NAV-sea.txt) compara o GameTest em bacia controlada com uma travessia em oceano natural no cliente. A embarcação tem 557 blocos. O Sable calcula o movimento sem teleporte do casco. A câmera acompanha em modo espectador. A automação altera o estado do timão, das vergas e dos cunhos no servidor, por isso não verifica a experiência de um jogador operando a ferramenta.
+
+| Tick | Comando |
+| --- | --- |
+| 80 | Leme a +35° |
+| 100 | Quatro vergas para +25° |
+| 120 | Caçar as escotas de um bordo e folgar as outras |
+| 140 | Rizar a vela inferior do traquete para 25% |
+| 240 | Leme a −40° |
+| 270 | Quatro vergas para −30° |
+| 300 | Inverter as escotas |
+| 330 | Abrir o pano inferior do traquete |
+| 430 | Centralizar leme e vergas |
+
+Em TRIAL, `net` é a distância horizontal entre a posição inicial e a atual, `yaw` é a variação do rumo em graus, `tiltMax` é a maior inclinação em relação à vertical, `cloth` é a abertura em sessenta avos e `peak` é o pico acumulado de carga em unidades da simulação. O limiar de ruptura de um cabo intacto é 1,55. Em FRAME, `gap` é a maior separação entre as pontas das escotas e os vértices dos cantos do pano, `sag` é a maior queda em relação ao segmento reto do último trecho e `belly` é o deslocamento do centro do pano de vante em relação ao plano de repouso. Todas as distâncias estão em blocos.
+
 ## QA reproduzível
 
-Com JDK 21, execute separadamente `./gradlew -I tools/verify-navigation.gradle runNavigationTest` e `./gradlew -I tools/verify-navigation.gradle runNavigationGallery`. A galeria cria um mundo no diretório de build e captura o convés e a bancada. Execute `./gradlew test build` sem o script de teste para obter o artefato normal.
+Com JDK 21, execute separadamente `./gradlew -I tools/verify-navigation.gradle runNavigationTest` e `./gradlew -I tools/verify-navigation.gradle runNavigationGallery`. A galeria cria um mundo no diretório de build e captura o convés e a bancada. Acrescente `-PseaTrial` à execução da galeria para montar o casco como subnível Sable no oceano. Com `-PseaMovie`, a galeria também salva uma sequência a cada dois ticks. Os comandos são programados e o observador acompanha o navio em modo espectador. As linhas TRIAL registram o movimento no servidor e FRAME mede o encaixe das escotas nos vértices renderizados. Execute `./gradlew test build` sem o script de teste para obter o artefato normal.

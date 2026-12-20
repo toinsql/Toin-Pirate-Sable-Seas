@@ -4,6 +4,35 @@ import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
 
 class RigPhysicsTest {
+    @Test void sheetPullRotatesIntoClothAndTracksLastGuide() {
+        int up=SailingMath.lead(0,1,0,Math.PI);
+        assertEquals(-1,SailingMath.component(up,8));
+        int aft=SailingMath.lead(0,0,1,Math.PI);
+        assertEquals(-1,SailingMath.component(aft,16));
+        assertEquals(1,SailingMath.component(SailingMath.lead(0,0,1,Math.PI/2),0));
+        var m=new CanvasMesh();
+        m.port=m.starboard=1;
+        m.portLead=aft;
+        m.starboardLead=SailingMath.lead(0,0,-1,Math.PI);
+        for(int i=0;i<120;i++) m.update(i/60.,16,1,0,4,1);
+        assertTrue(m.p.z[m.corner(1)]>m.p.z[m.corner(-1)]+.08);
+        for(int i=120;i<240;i++) m.update(i/60.,16,0,0,4,1);
+        assertEquals(m.p.z[m.corner(-1)],m.p.z[m.corner(1)],1e-6);
+    }
+
+    @Test void forwardYardAllowsDeeperBackwindBeforeMastContact() {
+        var through=new CanvasMesh();
+        var forward=new CanvasMesh();
+        forward.mast(true,0);
+        for(int i=0;i<200;i++) {
+            through.update(i/60.,16,1,-14,4,1);
+            forward.update(i/60.,16,1,-14,4,1);
+        }
+        assertTrue(through.z(8,8)>=-.085);
+        assertTrue(forward.z(8,8)<through.z(8,8)-.10);
+        assertTrue(forward.z(8,8)>=-1.085);
+    }
+
     @Test void asymmetricCutKeepsLeftEdgeAndReducesArea() {
         byte[] p=new byte[34];
         java.util.Arrays.fill(p,0,17,(byte)16);

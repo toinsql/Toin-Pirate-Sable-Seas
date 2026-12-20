@@ -1,0 +1,157 @@
+package com.toin.piratesableseas.navigation;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Blocks;
+import java.util.*;
+import static com.toin.piratesableseas.compat.aeronautics.SableSubLevelHandler.*;
+
+final class SeaTrial {
+    final BlockPos origin;
+    final ServerLevel level;
+    dev.ryanhcode.sable.sublevel.SubLevel vessel;
+    BlockPos deck;
+    final List<RigEntity> lines=new ArrayList<>(), sails=new ArrayList<>();
+    double distance,heading,peak,roll,firstYaw,initialX,initialZ,minYaw=0,maxYaw=0;
+    int lost, minOpening=60;
+    SeaTrial(ServerLevel l,BlockPos origin,boolean assemble) {
+        this.origin=origin;
+        level=l;
+        for(int z=-10;z<=10;z++) {
+            int half=Math.min(4,11-Math.abs(z));
+            for(int x=-half;x<=half;x++) {
+                int edge=Math.abs(x)==half ? 1 : 0;
+                l.setBlockAndUpdate(origin.offset(x,-1,z),Blocks.SPRUCE_PLANKS.defaultBlockState());
+                if(edge>0) l.setBlockAndUpdate(origin.offset(x,0,z),Blocks.DARK_OAK_SLAB.defaultBlockState());
+                if(edge>0 || Math.abs(z)==10) for(int i=1;i<=3;i++)
+                    l.setBlockAndUpdate(origin.offset(x,-i,z),(i==2?Blocks.STRIPPED_OAK_LOG:Blocks.DARK_OAK_PLANKS).defaultBlockState());
+                l.setBlockAndUpdate(origin.offset(x,-4,z),Blocks.DARK_OAK_PLANKS.defaultBlockState());
+            }
+        }
+        mast(l,3,12,9,6,7,4);
+        mast(l,-5,9,7,4,5,3);
+        place(l,-2,0,7,Rig.HELM);
+        place(l,2,0,7,Rig.SAIL_LOFT);
+
+        if (!assemble) return;
+        for(int z=-6;z<=6;z+=3) place(l,0,-5,z,Rig.KEEL);
+        for(int y=-5;y<=-3;y++) place(l,0,y,11,Rig.RUDDER);
+        var blocks=new ArrayList<BlockPos>();
+        for(var pos:BlockPos.betweenClosed(origin.offset(-5,-5,-10),origin.offset(5,13,11))) {
+            var state=l.getBlockState(pos);
+            if (state.getBlock() instanceof RigBlock || state.is(Blocks.SPRUCE_PLANKS) || state.is(Blocks.DARK_OAK_SLAB)
+                    || state.is(Blocks.DARK_OAK_PLANKS) || state.is(Blocks.STRIPPED_OAK_LOG)) blocks.add(pos.immutable());
+        }
+        var ship=dev.ryanhcode.sable.api.SubLevelAssemblyHelper.assembleBlocks(l,origin.below(),blocks,
+                new dev.ryanhcode.sable.companion.math.BoundingBox3i(origin.offset(-5,-5,-10),origin.offset(5,13,11)));
+        vessel=ship;
+        var bb=ship.getPlot().getBoundingBox();
+        deck=new BlockPos(bb.minX()+5,bb.minY()+5,bb.minZ()+10);
+        for(var pos:blocks) if(l.getBlockEntity(deck.offset(pos.subtract(origin))) instanceof RigEntity r) {
+            if(r.offset!=null) lines.add(r);
+            if(r.hasSail) sails.add(r);
+        }
+        System.out.printf("TRIAL blocks=%d deck=%s sails=%d lines=%d%n",blocks.size(),deck,sails.size(),lines.size());
+    }
+
+    RigEntity at(int x,int y,int z) { return (RigEntity)level.getBlockEntity(deck.offset(x,y,z)); }
+
+    void step(int tick) {
+        var helm=at(-2,0,7);
+        var fore=at(0,5,-6);
+        if(tick==80 || tick==240 || tick==430) {
+            helm.angle=tick==80?35:tick==240?-40:0;
+            helm.sync();
+        }
+        if(tick==100 || tick==270 || tick==430) for(var r:sails) {
+            r.trimTarget=tick==100?25:tick==270?-30:0;
+            r.sync();
+        }
+        if(tick==140 || tick==330) {
+            var end=SheetTool.endpoint(at(2,0,-4));
+            if(end!=null) { end.target=tick==140?15:60; end.sync(); }
+        }
+        if(tick==120 || tick==300) for(var r:lines) if(r.rigging.sheet) {
+            r.rigging.trim=(tick==120)==(r.rigging.arm>0)?4:0;
+            r.sync();
+        }
+        var point=new org.joml.Vector3d(vessel.logicalPose().position());
+        var q=vessel.logicalPose().orientation();
+        var bow=q.transform(new org.joml.Vector3d(0,0,-1));
+        double yaw=Math.toDegrees(Math.atan2(bow.x,-bow.z));
+        if(tick==1) {initialX=point.x;initialZ=point.z;firstYaw=yaw;}
+        heading=Math.IEEEremainder(yaw-firstYaw,360);
+        minYaw=Math.min(minYaw,heading);
+        maxYaw=Math.max(maxYaw,heading);
+        distance=Math.hypot(point.x-initialX,point.z-initialZ);
+        roll=Math.max(roll,Math.toDegrees(Math.acos(Math.clamp(q.transform(new org.joml.Vector3d(0,1,0)).y,-1,1))));
+        lost=0;
+        for(var r:lines) {
+            if(SheetTool.endpoint(r)==null) lost++;
+            peak=Math.max(peak,r.rigging.line.tension);
+        }
+        if(tick>=140) minOpening=Math.min(minOpening,fore.opening);
+        if(tick%40==0) {
+            var blade=at(0,-5,11);
+            var bp=localToWorld(level,blade.getBlockPos().getCenter());
+            if(bp!=null) System.out.println("RUDDER immersion="+(floodWaterSurface(level,bp.x,bp.y,bp.z,level.getGameTime())-bp.y+.5)+" speed="+blade.speed);
+        }
+        if(tick%40==0 || tick==1) System.out.printf(Locale.ROOT,
+            "TRIAL t=%d x=%.2f y=%.2f z=%.2f net=%.2f yaw=%.2f tiltMax=%.2f helm=%d rudder=%d cloth=%d wind=%.2f peak=%.3f lost=%d%n",
+            tick,point.x,point.y,point.z,distance,heading,roll,helm.angle,at(0,-4,11).angle,fore.opening,fore.pressure,peak,lost);
+    }
+    RigEntity place(net.minecraft.server.level.ServerLevel level,int x,int y,int z,Rig rig) {
+        var pos=origin.offset(x,y,z);
+        level.setBlockAndUpdate(pos,rig.block.get().defaultBlockState());
+        return (RigEntity)level.getBlockEntity(pos);
+    }
+
+    void mast(net.minecraft.server.level.ServerLevel l,int z,int high,int width,int depth,int topWidth,int topDepth) {
+        int lower=depth+1;
+        for(int y=0;y<=high;y++) place(l,0,y,z,y==0?Rig.MAST_BASE:y==lower||y==high?Rig.MAST_BAND:Rig.MAST);
+        place(l,0,high+1,z,Rig.WIND_CHICKEN);
+        for(int y:new int[]{lower,high}) {
+            int w=y==lower?width:topWidth;
+            for(int x=-w/2;x<=w/2;x++) place(l,x,y,z-1,Rig.YARD);
+            var yard=(RigEntity)l.getBlockEntity(origin.offset(0,y,z-1));
+            yard.hasSail=true;
+            yard.measured=true;
+            yard.width=w;
+            yard.height=y==lower?depth:topDepth;
+            yard.opening=yard.target=60;
+            yard.color=0xfff3d9;
+            yard.sync();
+            int sign=y==lower?1:-1;
+            var winch=place(l,sign*2,0,z+1,Rig.SAIL_WINCH);
+            place(l,sign,y,z,Rig.PULLEY);
+            winch.rigging.guides=new BlockPos[]{new BlockPos(-sign,y,-1)};
+            winch.offset=yard.getBlockPos().subtract(winch.getBlockPos());
+            winch.sync();
+            for(int side:new int[]{-1,1}) {
+                var cleat=place(l,side*3,0,z+(y==lower?2:3),Rig.CLEAT);
+                cleat.offset=yard.getBlockPos().subtract(cleat.getBlockPos());
+                cleat.rigging.arm=-side;
+                cleat.sync();
+                var sheet=place(l,side*3,0,z+(y==lower?-1:1),Rig.CLEAT);
+                sheet.offset=yard.getBlockPos().subtract(sheet.getBlockPos());
+                sheet.rigging.arm=-side;
+                sheet.rigging.sheet=true;
+                if (y==high) {
+                    var fairlead=place(l,side*(width/2+1),lower,z-1,Rig.PULLEY);
+                    sheet.rigging.guides=new BlockPos[]{fairlead.getBlockPos().subtract(sheet.getBlockPos())};
+                }
+                sheet.sync();
+            }
+        }
+        for(int side:new int[]{-1,1}) {
+            var shroud=place(l,side*3,0,z,Rig.CLEAT);
+            shroud.offset=new BlockPos(-side*3,lower,0);
+            shroud.sync();
+        }
+        int lead=z<0?4:6;
+        var stay=place(l,0,0,z+lead,Rig.CLEAT);
+        stay.offset=new BlockPos(0,high,-lead);
+        stay.sync();
+    }
+
+}

@@ -1,5 +1,12 @@
 # Sable Seas - Progress
 
+## 20/12/2026 — Manobras do brigue em `codex/m8-flooding`
+
+- Giro das vergas limitado a 2° por tick e persistido. Moitões nas extremidades giram com elas. A escota usa a direção do último trecho e compartilha o vértice da malha no mesmo quadro. A folga considera o deslocamento do mastro. A ferramenta no timão mostra carga, avarias, alagamento M8 e janela de combate ou reparo.
+- Primeiro ensaio em bacia falhou na inversão de rumo. Baixada a lâmina um bloco no exemplo e separada a normalização do leme e da quilha. Quatro GameTests passaram com 23,63 blocos em 480 ticks para o brigue. A verificação incluiu guinadas, inversão de escotas, rotação de moitão, rizes, consulta e entrada em combate. Gradle test build passou em 457 testes. JAR normal sem classes de ensaio.
+- No cliente, corrigidos o carregamento da zona antes da montagem e a seleção de rota depois de uma tentativa que parou junto à costa. Travessia final com seed 771 a partir de X 1866, Z 3. Em 520 ticks foram 27,95 blocos, inclinação máxima 5,04°, pico de carga 1,377 e zero cabos perdidos. As 12 leituras mostraram quatro panos e oito escotas encaixadas. [Roteiro e capturas](docs/notes/NAV.md) e [medições](docs/notes/NAV-sea.txt). Vídeo local em `build/NAV-manobras.mp4`.
+- Durante a montagem o Sable registrou movimento para um subnível ainda desconhecido no cliente. Repetir com piloto e observador em servidor dedicado, testar remontagem, colisões, SDV, frotas, naufrágio e integração M19. Os comandos foram automatizados sem teleporte do casco.
+
 ## 20/12/2026 — Cordame e velaria em `codex/m8-flooding`
 
 - Malha 3D com integração Verlet a 60 Hz, até 24 × 24 células, tensão nas escotas, dobras, chuva, resposta ao movimento e normais por vértice. Textura gerada com costuras, reforço e último rasgo. Corte bilateral compatível com moldes antigos, bandeiras, pintura, verso e prévia 3D. Pacotes de movimento omitem estampas inalteradas.

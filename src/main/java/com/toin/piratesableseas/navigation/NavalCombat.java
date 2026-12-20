@@ -29,6 +29,15 @@ public final class NavalCombat extends SavedData {
     private static NavalCombat get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(FACTORY,"sableseas_battles");
     }
+    static String watch(ServerLevel level,UUID id) {
+        var battle=get(level).battles.get(id);
+        long now=level.getGameTime();
+        if (battle==null || now>=battle.expires()) return "Fora de combate";
+        long safe=battle.last+PERIOD;
+        return now<safe ? "Combate "+((safe-now+19)/20)+" s"
+                : "Reparo "+((battle.expires()-now+19)/20)+" s";
+    }
+
     static void expire(ServerLevel level) {
         var data = get(level);
         if (data.battles.values().removeIf(b -> b.expires() <= level.getGameTime())) data.setDirty();

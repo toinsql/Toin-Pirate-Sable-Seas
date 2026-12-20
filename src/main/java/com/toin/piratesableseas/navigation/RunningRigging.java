@@ -83,11 +83,24 @@ final class RunningRigging {
 
     static Vec3 start(RigEntity w) { return w.kind==Rig.CLEAT ? new Vec3(0,-.23,0) : Vec3.ZERO; }
 
+    static Vec3 swing(BlockPos radius,double angle) {
+        double a=Math.toRadians(angle),c=Math.cos(a)-1,s=Math.sin(a);
+        return new Vec3(radius.getX()*c-radius.getZ()*s,0,radius.getX()*s+radius.getZ()*c);
+    }
+
+    static Vec3 guide(RigEntity w,BlockPos v) {
+        var base=Vec3.atLowerCornerOf(v);
+        var pos=w.getBlockPos().offset(v);
+        if (!(w.getLevel().getBlockEntity(pos) instanceof RigEntity pulley)) return base;
+        var pivot=pulley.guidePivot();
+        return pivot==null?base:base.add(swing(pos.subtract(pivot.getBlockPos()),pivot.angle));
+    }
+
     double distance(RigEntity w,RigEntity end) {
         Vec3 a=start(w);
         double run=0;
         for(var v:guides) {
-            var b=Vec3.atLowerCornerOf(v);
+            var b=guide(w,v);
             run+=a.distanceTo(b);
             a=b;
         }
@@ -131,8 +144,17 @@ final class RunningRigging {
         if (snap) { release(w,true); return; }
         if (sheet) {
             double force=Math.min(1,.15+.18*trim+.15*line.tension);
-            if (arm<0) end.portForce=Math.max(end.portForce,force);
-            else end.starboardForce=Math.max(end.starboardForce,force);
+            // The final leg, not the drum, determines the direction of pull at the clew.
+            Vec3 lead=guides.length==0?start(w):guide(w,guides[guides.length-1]);
+            Vec3 delta=lead.subtract(attachment(w,end,end.angle)).normalize();
+            int packed=SailingMath.lead(delta.x,delta.y,delta.z,Math.toRadians(end.facing().toYRot()+end.angle));
+            if (arm<0 && force>end.portForce) {
+                end.portForce=force;
+                end.nextPortLead=packed;
+            } else if (arm>0 && force>end.starboardForce) {
+                end.starboardForce=force;
+                end.nextStarboardLead=packed;
+            }
         }
         if (w.getLevel().getGameTime()%5==0 && (Math.abs(w.sentTension-line.tension)>.04
                 || Math.abs(w.sentLength-line.paid)>.025)) {

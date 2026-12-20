@@ -30,7 +30,7 @@ public final class RigRenderer implements BlockEntityRenderer<RigEntity> {
             for(var guide:r.rigging.guides) box=box.minmax(new AABB(r.getBlockPos().offset(guide)));
             return box.minmax(new AABB(r.getBlockPos().offset(r.offset))).inflate(8);
         }
-        return r.hasSail ? box.inflate(17) : box.inflate(1);
+        return r.hasSail || r.kind==Rig.PULLEY ? box.inflate(17) : box.inflate(1);
     }
     @Override public int getViewDistance() { return 192; }
 
@@ -50,6 +50,13 @@ public final class RigRenderer implements BlockEntityRenderer<RigEntity> {
         if (r.offset!=null) {
             rope(r,now,pose,vc,light);
         } else if (r.kind == Rig.PULLEY) {
+            var pivot=r.guidePivot();
+            if (pivot!=null) {
+                double angle=motion(pivot,now).angle;
+                var delta=RunningRigging.swing(r.getBlockPos().subtract(pivot.getBlockPos()),angle);
+                pose.translate(delta.x,0,delta.z);
+                pose.mulPose(Axis.YP.rotationDegrees((float)-angle));
+            }
             for (var d:net.minecraft.core.Direction.Plane.HORIZONTAL) {
                 var q=r.getBlockPos().relative(d);
                 if (!r.getLevel().hasChunkAt(q)) continue;
@@ -58,6 +65,10 @@ public final class RigRenderer implements BlockEntityRenderer<RigEntity> {
                 segment(pose,vc,light,0,.38,0,d.getStepX()*.85,0,d.getStepZ()*.85,.075,0x603d25);
                 break;
             }
+            pose.translate(-.5,-.5,-.5);
+            var blocks=Minecraft.getInstance().getBlockRenderer();
+            blocks.getModelRenderer().renderModel(pose.last(),source.getBuffer(RenderType.solid()),
+                    r.getBlockState(),blocks.getBlockModel(r.getBlockState()),1,1,1,light,overlay);
         } else if (r.kind == Rig.WIND_CHICKEN) {
             var w = Navigation.wind(r.getLevel(),r.getBlockPos());
             var wind = new Vector3d(w.x(),0,w.z());
@@ -108,6 +119,14 @@ public final class RigRenderer implements BlockEntityRenderer<RigEntity> {
         box(vc,pose,light,0,0,0,.33,.27,.27,0x473731);
     }
 
+    private net.minecraft.world.phys.Vec3 guide(RigEntity r,net.minecraft.core.BlockPos offset,double now) {
+        var base=net.minecraft.world.phys.Vec3.atLowerCornerOf(offset);
+        var pos=r.getBlockPos().offset(offset);
+        if (!(r.getLevel().getBlockEntity(pos) instanceof RigEntity pulley)) return base;
+        var pivot=pulley.guidePivot();
+        return pivot==null ? base : base.add(RunningRigging.swing(pos.subtract(pivot.getBlockPos()),motion(pivot,now).angle));
+    }
+
     private void rope(RigEntity r,double now,PoseStack pose,VertexConsumer vc,int light) {
         var end=SheetTool.endpoint(r);
         if (end==null) return;
@@ -116,8 +135,8 @@ public final class RigRenderer implements BlockEntityRenderer<RigEntity> {
         var spans=lines.computeIfAbsent(r,k->new LinePhysics.Span[RunningRigging.MAX_GUIDES+1]);
         var start=RunningRigging.start(r);
         var tip=RunningRigging.attachment(r,end,motion(end,now).angle);
-        var mesh=meshes.get(end);
-        if (r.rigging.sheet && mesh!=null) {
+        if (r.rigging.sheet && end.hasSail) {
+            var mesh=surface(end,now,motion(end,now));
             int k=mesh.corner(r.rigging.arm);
             tip=RunningRigging.tip(r,mesh.p.x[k],-mesh.p.y[k]-.07,.41+mesh.p.z[k],
                     Math.toRadians(end.facing().toYRot()+motion(end,now).angle));
@@ -127,7 +146,7 @@ public final class RigRenderer implements BlockEntityRenderer<RigEntity> {
         double slack=Math.clamp((paid-run)/Math.max(.1,run),.001,.09);
         boolean standing=end.kind==Rig.MAST_BAND;
         for(int j=0;j<=guides.length;j++) {
-            var stop=j<guides.length ? net.minecraft.world.phys.Vec3.atLowerCornerOf(guides[j]) : tip;
+            var stop=j<guides.length ? guide(r,guides[j],now) : tip;
             if (spans[j]==null) spans[j]=new LinePhysics.Span();
             var line=spans[j];
             line.solve(now,start.x,start.y,start.z,stop.x,stop.y,stop.z,standing?.002:slack,
@@ -155,12 +174,18 @@ public final class RigRenderer implements BlockEntityRenderer<RigEntity> {
         pose.popPose();
     }
 
-    private void cloth(RigEntity r,double now,PoseStack pose,MultiBufferSource source,int light,RigMotion m) {
+    private CanvasMesh surface(RigEntity r,double now,RigMotion m) {
+        var mesh=meshes.computeIfAbsent(r,k->new CanvasMesh());
+        if (mesh.frame==now) return mesh;
+        mesh.frame=now;
+        mesh.mast(r.measured && RigLayout.column(r.getLevel(),r.getBlockPos().relative(r.facing().getOpposite())),
+                Math.toRadians(m.angle));
+        mesh.portLead=r.portLead;
+        mesh.starboardLead=r.starboardLead;
         var world=localToWorld(r.getLevel(),r.getBlockPos().getCenter());
         var camera=Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
         double d=world==null ? camera.distanceToSqr(r.getBlockPos().getCenter()) : camera.distanceToSqr(world.x,world.y,world.z);
         int n=d<1024?24:d<4096?16:d<16384?8:4;
-        var mesh=meshes.computeIfAbsent(r,k->new CanvasMesh());
         double theta=Math.toRadians(r.facing().toYRot()+m.angle);
         var wind=new Vector3d(m.wind).rotateY(theta);
         var g=new Vector3d(m.gravity).rotateY(theta);
@@ -169,6 +194,12 @@ public final class RigRenderer implements BlockEntityRenderer<RigEntity> {
         mesh.starboard=r.starboardSheet;
         mesh.simulate(now,n,r.opening/60.,pressure,wind.x,r.width,r.height,1+.25*r.material,r.cut,r.profile,
                 g.x,-g.y,g.z,r.getLevel().getRainLevel(0),(r.getBlockPos().asLong()&255)*.13);
+        return mesh;
+    }
+
+    private void cloth(RigEntity r,double now,PoseStack pose,MultiBufferSource source,int light,RigMotion m) {
+        var mesh=surface(r,now,m);
+        int n=mesh.resolution();
         double offset=.41;
         var wood=source.getBuffer(FABRIC);
         var p=mesh.p;

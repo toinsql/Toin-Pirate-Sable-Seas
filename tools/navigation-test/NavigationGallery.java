@@ -15,7 +15,24 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 @EventBusSubscriber(modid="sableseas",value=Dist.CLIENT)
 public final class NavigationGallery {
-    static int frames;
+    static final boolean moving=Boolean.getBoolean("sableseas.trial");
+    static volatile SeaTrial trial;
+    static volatile int elapsed;
+    static int next=65;
+
+    @SubscribeEvent public static void sail(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
+        if(moving && trial!=null && elapsed<520) {
+            trial.step(++elapsed);
+            if(elapsed%2==0 && !event.getServer().getPlayerList().getPlayers().isEmpty()) {
+                var pos=trial.vessel.logicalPose().position();
+                var p=event.getServer().getPlayerList().getPlayers().getFirst();
+                double d=12+4*Math.clamp((Math.abs(elapsed-255)-100)/55.,0,1);
+                p.teleportTo(trial.level,pos.x()+d*.71,pos.y()+6,pos.z()-d*1.19,31,5);
+            }
+        }
+    }
+
+    static int frames,lastShot;
     static boolean entered;
     static long start;
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
@@ -41,26 +58,30 @@ public final class NavigationGallery {
                 l.setDayTime(3000);
                 var p=server.getPlayerList().getPlayers().getFirst();
                 origin=anchorage(l,p.blockPosition());
-                for(int z=-10;z<=10;z++) {
-                    int half=Math.min(4,11-Math.abs(z));
-                    for(int x=-half;x<=half;x++) {
-                        int edge=Math.abs(x)==half ? 1 : 0;
-                        l.setBlockAndUpdate(origin.offset(x,-1,z),Blocks.SPRUCE_PLANKS.defaultBlockState());
-                        if(edge>0) l.setBlockAndUpdate(origin.offset(x,0,z),Blocks.DARK_OAK_SLAB.defaultBlockState());
-                        if(Math.abs(x)==half) for(int i=1;i<=3;i++)
-                            l.setBlockAndUpdate(origin.offset(x,-i,z),(i==2?Blocks.STRIPPED_OAK_LOG:Blocks.DARK_OAK_PLANKS).defaultBlockState());
-                        l.setBlockAndUpdate(origin.offset(x,-4,z),Blocks.DARK_OAK_PLANKS.defaultBlockState());
-                    }
+                if (!moving) trial=new SeaTrial(l,origin,false);
+                else {
+                    for(int x=-1;x<=1;x++) for(int z=-3;z<=1;z++)
+                        l.setChunkForced((origin.getX()>>4)+x,(origin.getZ()>>4)+z,true);
                 }
-                mast(l,3,12,9,6,7,4);
-                mast(l,-5,9,7,4,5,3);
-                place(l,-2,0,7,Rig.HELM);
-                place(l,2,0,7,Rig.SAIL_LOFT);
                 p.setGameMode(GameType.SPECTATOR);
                 p.getAbilities().flying=true;
                 p.onUpdateAbilities();
                 p.teleportTo(l,origin.getX()+15,origin.getY()+7,origin.getZ()-18,40,5);
             });
+        }
+        if(moving) {
+            if(frames==105) server.execute(()->trial=new SeaTrial(server.overworld(),origin,true));
+            if(Boolean.getBoolean("sableseas.movie") && elapsed>=50 && elapsed>=lastShot+2 && elapsed<515) {
+                lastShot=elapsed;
+                capture(mc,"reachRun"+lastShot);
+            }
+            if(elapsed>=next && next<=505) {
+                inspect(mc);
+                capture(mc,"sea"+next);
+                next+=40;
+            }
+            if(elapsed>=520) mc.stop();
+            return;
         }
         if (frames==100) server.execute(()->server.getPlayerList().getPlayers().getFirst()
                 .teleportTo(server.overworld(),origin.getX()+15,origin.getY()+7,origin.getZ()-18,40,5));
@@ -91,18 +112,64 @@ public final class NavigationGallery {
         if (frames==410) mc.stop();
     }
 
+    @SuppressWarnings("unchecked")
+    private static void inspect(Minecraft mc) {
+        if (!(mc.level.getBlockEntity(trial.deck.offset(0,5,-6)) instanceof RigEntity fore)) {
+            System.out.println("FRAME "+elapsed+" not tracked");
+            return;
+        }
+        var renderer=mc.getBlockEntityRenderDispatcher().getRenderer(fore);
+        try {
+            var a=RigRenderer.class.getDeclaredField("meshes");
+            var b=RigRenderer.class.getDeclaredField("lines");
+            var c=RigRenderer.class.getDeclaredField("motions");
+            c.setAccessible(true);
+            var motions=(java.util.Map<RigEntity,RigMotion>)c.get(renderer);
+            a.setAccessible(true);
+            b.setAccessible(true);
+            var meshes=(java.util.Map<RigEntity,CanvasMesh>)a.get(renderer);
+            var lines=(java.util.Map<RigEntity,LinePhysics.Span[]>)b.get(renderer);
+            double sag=0,bulge=0,gap=0;
+            int sheets=0;
+            for(var entry:lines.entrySet()) {
+                var w=entry.getKey();
+                var end=SheetTool.endpoint(w);
+                if(end==null || !w.rigging.sheet || !meshes.containsKey(end)) continue;
+                var line=entry.getValue()[w.rigging.guides.length];
+                if(line==null) continue;
+                var m=meshes.get(end);
+                int k=m.corner(w.rigging.arm),n=line.count;
+                var tip=RunningRigging.tip(w,m.p.x[k],-m.p.y[k]-.07,.41+m.p.z[k],
+                        Math.toRadians(end.facing().toYRot()+motions.get(end).angle));
+                gap=Math.max(gap,tip.distanceTo(new net.minecraft.world.phys.Vec3(line.p.x[n],line.p.y[n],line.p.z[n])));
+                for(int i=1;i<n;i++) sag=Math.max(sag,line.p.y[0]+(line.p.y[n]-line.p.y[0])*i/n-line.p.y[i]);
+                sheets++;
+            }
+            var mesh=meshes.get(fore);
+            if(mesh!=null) bulge=mesh.z(mesh.resolution()/2,mesh.resolution()/2);
+            System.out.printf(java.util.Locale.ROOT,"FRAME t=%d meshes=%d ropes=%d sheets=%d gap=%.6f sag=%.3f belly=%.3f angle=%d open=%d%n",
+                    elapsed,meshes.size(),lines.size(),sheets,gap,sag,bulge,fore.angle,fore.opening);
+        } catch(ReflectiveOperationException ex) { throw new IllegalStateException(ex); }
+    }
+
     private static BlockPos anchorage(net.minecraft.server.level.ServerLevel l,BlockPos spawn) {
         var source=l.getChunkSource();
         var generator=source.getGenerator();
-        for(int i=1;i<120;i++) {
+        if (moving) spawn=new BlockPos(1818,65,3);
+        search: for(int i=1;i<120;i++) {
             int x=spawn.getX()+i*48,z=spawn.getZ();
             int depth=generator.getBaseHeight(x,z,net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR_WG,
                     l,source.randomState());
             if (depth<46 && depth>0) {
+                if(moving) for(int dx=-12;dx<=12;dx+=6) for(int dz=-48;dz<=12;dz+=6) {
+                    if(generator.getBaseHeight(x+dx,z+dz,net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR_WG,
+                            l,source.randomState())>50) continue search;
+                }
                 System.out.println("Trial anchorage "+x+" "+z);
                 return new BlockPos(x,65,z);
             }
         }
+        if(moving) throw new IllegalStateException("No deep route");
         return new BlockPos(spawn.getX(),205,spawn.getZ());
     }
 
@@ -112,57 +179,4 @@ public final class NavigationGallery {
         Screenshot.grab(mc.gameDirectory,name+".png",mc.getMainRenderTarget(),c -> {});
     }
 
-    static RigEntity place(net.minecraft.server.level.ServerLevel level,int x,int y,int z,Rig rig) {
-        var pos=origin.offset(x,y,z);
-        level.setBlockAndUpdate(pos,rig.block.get().defaultBlockState());
-        return (RigEntity)level.getBlockEntity(pos);
-    }
-
-    static void mast(net.minecraft.server.level.ServerLevel l,int z,int high,int width,int depth,int topWidth,int topDepth) {
-        int lower=depth+1;
-        for(int y=0;y<=high;y++) place(l,0,y,z,y==0?Rig.MAST_BASE:y==lower||y==high?Rig.MAST_BAND:Rig.MAST);
-        place(l,0,high+1,z,Rig.WIND_CHICKEN);
-        for(int y:new int[]{lower,high}) {
-            int w=y==lower?width:topWidth;
-            for(int x=-w/2;x<=w/2;x++) place(l,x,y,z-1,Rig.YARD);
-            var yard=(RigEntity)l.getBlockEntity(origin.offset(0,y,z-1));
-            yard.hasSail=true;
-            yard.measured=true;
-            yard.width=w;
-            yard.height=y==lower?depth:topDepth;
-            yard.target=60;
-            yard.color=0xfff3d9;
-            yard.sync();
-            int sign=y==lower?1:-1;
-            var winch=place(l,sign*2,0,z+1,Rig.SAIL_WINCH);
-            place(l,sign,y,z,Rig.PULLEY);
-            winch.rigging.guides=new BlockPos[]{new BlockPos(-sign,y,-1)};
-            winch.offset=yard.getBlockPos().subtract(winch.getBlockPos());
-            winch.sync();
-            for(int side:new int[]{-1,1}) {
-                var cleat=place(l,side*3,0,z+(y==lower?2:3),Rig.CLEAT);
-                cleat.offset=yard.getBlockPos().subtract(cleat.getBlockPos());
-                cleat.rigging.arm=-side;
-                cleat.sync();
-                var sheet=place(l,side*3,0,z+(y==lower?-1:1),Rig.CLEAT);
-                sheet.offset=yard.getBlockPos().subtract(sheet.getBlockPos());
-                sheet.rigging.arm=-side;
-                sheet.rigging.sheet=true;
-                if (y==high) {
-                    var fairlead=place(l,side*(width/2+1),lower,z-1,Rig.PULLEY);
-                    sheet.rigging.guides=new BlockPos[]{fairlead.getBlockPos().subtract(sheet.getBlockPos())};
-                }
-                sheet.sync();
-            }
-        }
-        for(int side:new int[]{-1,1}) {
-            var shroud=place(l,side*3,0,z,Rig.CLEAT);
-            shroud.offset=new BlockPos(-side*3,lower,0);
-            shroud.sync();
-        }
-        int lead=z<0?4:6;
-        var stay=place(l,0,0,z+lead,Rig.CLEAT);
-        stay.offset=new BlockPos(0,high,-lead);
-        stay.sync();
-    }
 }

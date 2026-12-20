@@ -9,7 +9,16 @@ final class CanvasMesh {
     private final double[] links=new double[MAX*6];
     private int cells,stride;
     private double last=Double.NaN, height,width;
-    double opening;
+    double opening,frame=Double.NaN;
+    int portLead,starboardLead;
+    private double mastX,mastLimit=-.085;
+
+    void mast(boolean behind,double trim) {
+        // Spar frame rotates about a point one block forward of the mast on bracket mounts.
+        mastX=behind ? -Math.sin(trim) : 0;
+        mastLimit=-.085-(behind ? Math.cos(trim) : 0);
+    }
+    int resolution() { return cells; }
     double port,starboard;
     int corner(int side) { return cells*stride+(side>0 ? cells:0); }
     private int cut;
@@ -103,6 +112,13 @@ final class CanvasMesh {
                 p.x[i]+=(rx[i]-p.x[i])*(spring+.009);
                 p.y[i]+=(ry[i]*(1-(.095-.08*pull)*opening)-p.y[i])*(spring+.004);
                 p.z[i]+=(rz[i]-p.z[i])*(spring+.0015);
+                if (foot>0) {
+                    int lead=x==0?portLead:starboardLead;
+                    double travel=.18*pull*opening*spring;
+                    p.x[i]+=travel*SailingMath.component(lead,0);
+                    p.y[i]+=travel*SailingMath.component(lead,8);
+                    p.z[i]+=travel*SailingMath.component(lead,16);
+                }
             }
         }
     }
@@ -120,7 +136,7 @@ final class CanvasMesh {
             if(x>1) p.constrain(i,i-2,links[6*i+4],.23,false,false);
             if(y>1) p.constrain(i,i-2*stride,links[6*i+5],.24,y==2,false);
             // Keep the cloth in front of the mast and below the spar, even on a wind reversal.
-            if(Math.abs(p.x[i])<.32) p.z[i]=Math.max(-.085,p.z[i]);
+            if(Math.abs(p.x[i]-mastX)<.32) p.z[i]=Math.max(mastLimit,p.z[i]);
             if(opening==0) p.place(i,rx[i],ry[i],rz[i]);
             p.y[i]=Math.max(.01,p.y[i]);
         }

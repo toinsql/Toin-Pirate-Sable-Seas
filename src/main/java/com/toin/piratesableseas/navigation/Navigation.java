@@ -67,6 +67,29 @@ public final class Navigation {
                 level.isThundering() ? 1 : level.isRaining() ? .5 : 0);
     }
 
+    static String report(ServerLevel level,RigEntity helm) {
+        var ship=Sable.HELPER.getContaining(level,helm.getBlockPos());
+        if (ship==null) return "Monte o navio para consultar o timão";
+        int count=0,damaged=0;
+        double load=0;
+        for (var r:loaded) {
+            if (r.isRemoved() || r.getLevel()!=level || !level.hasChunkAt(r.getBlockPos())
+                    || Sable.HELPER.getContaining(level,r.getBlockPos())!=ship) continue;
+            if (r.damage>0) damaged++;
+            if (r.offset==null) continue;
+            count++;
+            load=Math.max(load,r.rigging.line.tension/(1.55-r.damage*.18));
+        }
+        var flood=com.toin.piratesableseas.flood.ShipFloodManager.status(level,ship.getUniqueId().toString());
+        String water="Sem leitura do porão";
+        if (flood!=null && flood.interiorCells()>0) {
+            int percent=Math.round(100*flood.volume()/flood.interiorCells());
+            water=(percent>=65?"Alagamento crítico ":"Água ")+percent+"% • aberturas "+flood.openings();
+        }
+        return NavalCombat.watch(level,ship.getUniqueId())+" • "+water+" • avarias "+damaged
+                +" • cabos "+count+" • "+(load>=1?"Sobrecarga ":"pico atual ")+Math.round(100*load)+"%";
+    }
+
     public static void tick(ServerLevel level) {
         if (level.getGameTime()%1200==0) NavalCombat.expire(level);
         if (loaded.isEmpty()) return;
@@ -74,7 +97,7 @@ public final class Navigation {
         for (var r:loaded) if (r.getLevel()==level && r.kind==Rig.MAST_BAND) r.supportMask=0;
         for (var r : loaded) {
             if (r.isRemoved() || r.getLevel() != level || !level.hasChunkAt(r.getBlockPos())) continue;
-            if (r.offset!=null) r.rigging.tick(r);
+
             if (r.kind == Rig.HELM || r.kind == Rig.SAIL_WINCH) {
                 float rpm = shaftSpeed(level,r);
                 if (rpm != 0 && r.damage < 4) {
@@ -104,6 +127,11 @@ public final class Navigation {
                     }
                 }
             }
+            if (r.hasSail && r.damage<4 && r.angle!=r.trimTarget) {
+                r.angle+=Math.clamp(r.trimTarget-r.angle,-2,2);
+                if (r.angle==r.trimTarget || level.getGameTime()%2==0) r.sync();
+                else r.setChanged();
+            }
             if (r.measured && r.blocked) r.target=0;
             if (r.hasSail && r.opening != r.target) {
                 r.opening += Integer.signum(r.target - r.opening);
@@ -114,17 +142,24 @@ public final class Navigation {
             var ship = Sable.HELPER.getContaining(level,r.getBlockPos());
             if (ship != null) ships.computeIfAbsent(ship,k -> new ArrayList<>()).add(r);
         }
+        // Evaluate all cables against the same tick's spar and sail positions.
+        for (var r:loaded) if (r.offset!=null && !r.isRemoved() && r.getLevel()==level
+                && level.hasChunkAt(r.getBlockPos())) r.rigging.tick(r);
         if (level.getGameTime()%10==0)
             for (var r:loaded) if (r.kind==Rig.MAST_BAND && r.getLevel()==level) r.shroudLoad=0;
         for (var r:loaded) {
             if (r.isRemoved() || r.getLevel()!=level || !r.hasSail) continue;
             if (r.measured && level.getGameTime()%10==0) RigLayout.check(r);
-            if ((Math.abs(r.portForce-r.portSheet)>.05 || Math.abs(r.starboardForce-r.starboardSheet)>.05)
+            if ((r.portLead!=r.nextPortLead || r.starboardLead!=r.nextStarboardLead
+                    || Math.abs(r.portForce-r.portSheet)>.05 || Math.abs(r.starboardForce-r.starboardSheet)>.05)
                     && level.getGameTime()%5==0) {
+                r.portLead=r.nextPortLead;
+                r.starboardLead=r.nextStarboardLead;
                 r.portSheet=(float)r.portForce;
                 r.starboardSheet=(float)r.starboardForce;
                 r.sync();
             }
+            r.nextPortLead=r.nextStarboardLead=0;
             r.portForce=r.starboardForce=0;
         }
         ships.forEach((ship,parts) -> {
@@ -140,11 +175,12 @@ public final class Navigation {
         parts.sort(Comparator.comparing(RigEntity::getBlockPos));
         RigEntity helm = null, first = null;
         double total = 0;
-        int fins = 0;
+        int keels=0, rudders=0;
         for (var r : parts) {
             if (r.kind == Rig.HELM && helm == null) helm = r;
             if (r.hasSail && first == null) first = r;
-            if (r.kind == Rig.RUDDER || r.kind == Rig.KEEL) fins++;
+            if (r.kind==Rig.RUDDER) rudders++;
+            if (r.kind==Rig.KEEL) keels++;
         }
         var ref = helm != null ? helm : first != null ? first : parts.getFirst();
         var pos = ref.getBlockPos();
@@ -215,7 +251,7 @@ public final class Navigation {
                 int angle = r.kind == Rig.RUDDER && helm != null && helm.damage < 4 ? helm.angle : 0;
                 if (r.angle != angle) { r.angle = angle; r.sync(); }
                 lateral = SailingMath.lateral(fwd,slip,Math.toRadians(angle),surface-point.y+.5)
-                        * (4-r.damage)/4. / Math.sqrt(fins);
+                        * (4-r.damage)/4. / Math.sqrt(r.kind==Rig.RUDDER?rudders:keels);
             }
             applyForceAtWorldPoint(level,block,mass*(ahead*bow.x+lateral*side.x),0,
                     mass*(ahead*bow.z+lateral*side.z),point.x,point.y,point.z,.05);

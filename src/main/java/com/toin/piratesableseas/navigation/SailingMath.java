@@ -21,6 +21,17 @@ public final class SailingMath {
     }
     public static double areaFactor(int cut) { return (width(cut,0) + width(cut,1)) / 2; }
 
+    // Three signed components in the canvas frame (positive Y down), quantized to 1/32.
+    static int lead(double x,double y,double z,double angle) {
+        double c=Math.cos(angle),s=Math.sin(angle);
+        return ((int)Math.round(32*(x*c+z*s))&255) | (((int)Math.round(-32*y)&255)<<8)
+                | (((int)Math.round(32*(z*c-x*s))&255)<<16);
+    }
+
+    static double component(int packed,int shift) {
+        return (byte)(packed>>shift)/32.;
+    }
+
     static double exposure(double along, double across, double vertical, double width, double height) {
         if (along<=0 || width<=0 || height<=0) return 1;
         return 1 - .65*Math.max(0,1-along/(3*width))*Math.max(0,1-Math.abs(across)/width)

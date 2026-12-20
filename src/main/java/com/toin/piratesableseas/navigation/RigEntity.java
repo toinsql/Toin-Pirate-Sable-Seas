@@ -18,7 +18,7 @@ import net.minecraft.world.phys.BlockHitResult;
 public final class RigEntity extends BlockEntity {
     final Rig kind;
     boolean hasSail;
-    int cut, angle, damage, material;
+    int cut, angle, trimTarget, damage, material;
     int tear=0x8080;
     boolean measured, blocked;
     int mastHeight;
@@ -34,12 +34,37 @@ public final class RigEntity extends BlockEntity {
         }
         return visibleLayout;
     }
+    private long guideTick=Long.MIN_VALUE;
+    private BlockPos pivot;
+
+    RigEntity guidePivot() {
+        if (kind!=Rig.PULLEY) return null;
+        long tick=level.getGameTime();
+        if (tick!=guideTick) {
+            guideTick=tick;
+            pivot=null;
+            search: for (var d:Direction.Plane.HORIZONTAL) {
+                for (int i=1;i<=17;i++) {
+                    BlockPos q=worldPosition.relative(d,i);
+                    if (!level.hasChunkAt(q) || !(level.getBlockEntity(q) instanceof RigEntity yard)
+                            || yard.kind!=Rig.YARD || yard.facing().getAxis()==d.getAxis()) break;
+                    if (yard.hasSail) {
+                        pivot=q;
+                        break search;
+                    }
+                }
+            }
+        }
+        return pivot!=null && level.hasChunkAt(pivot) && level.getBlockEntity(pivot) instanceof RigEntity r ? r:null;
+    }
+
     int width = 5, height = 4, color = 0xfff1d5;
     int opening, target;
     BlockPos offset;
     final RunningRigging rigging=new RunningRigging();
     double sentTension,sentLength,portForce,starboardForce;
     float portSheet,starboardSheet;
+    int portLead,starboardLead,nextPortLead,nextStarboardLead;
     byte[] art = new byte[0], reverse = new byte[0];
     byte[] profile = SailingMath.fullProfile();
     int signal;
@@ -111,9 +136,12 @@ public final class RigEntity extends BlockEntity {
         t.putBoolean("Hung",hasSail);
         t.putBoolean("Measured",measured);
         t.putInt("Angle",angle);
+        if (hasSail) t.putInt("TrimTarget",trimTarget);
         t.putInt("Opening",opening);
         t.putInt("Target",target);
         t.putFloat("Pressure",pressure);
+        t.putInt("PortLead",portLead);
+        t.putInt("StarboardLead",starboardLead);
         t.putFloat("Port",portSheet);
         t.putFloat("Starboard",starboardSheet);
         if (offset != null) {
@@ -127,11 +155,14 @@ public final class RigEntity extends BlockEntity {
         hasSail = t.getBoolean("Hung");
         measured=t.getBoolean("Measured");
         angle = Math.clamp(t.getInt("Angle"),-75,75);
+        trimTarget=t.contains("TrimTarget") ? Math.clamp(t.getInt("TrimTarget"),-75,75) : angle;
         opening = Math.clamp(t.getInt("Opening"),0,60);
         target = Math.clamp(t.getInt("Target"),0,60);
         pressure = t.getFloat("Pressure");
         offset = t.contains("Line") ? BlockPos.of(t.getLong("Line")) : null;
         rigging.load(t);
+        portLead=t.getInt("PortLead");
+        starboardLead=t.getInt("StarboardLead");
         portSheet=t.getFloat("Port");
         starboardSheet=t.getFloat("Starboard");
         if (offset != null && (offset.equals(BlockPos.ZERO) || !offset.closerThan(BlockPos.ZERO,49))) offset = null;
@@ -171,6 +202,10 @@ public final class RigEntity extends BlockEntity {
             return;
         }
         if (s.is(Rig.TOOL.get())) {
+            if (kind==Rig.HELM && level instanceof net.minecraft.server.level.ServerLevel server) {
+                p.sendSystemMessage(Component.literal(Navigation.report(server,this)));
+                return;
+            }
             if (kind==Rig.YARD && !hasSail) {
                 RigLayout.inspect(this).describe(p);
                 return;
@@ -253,9 +288,9 @@ public final class RigEntity extends BlockEntity {
     void adjust(Player p, boolean trim) {
         if (lastOperatorTick == level.getGameTime() || damage >= 4) return;
         lastOperatorTick = level.getGameTime();
-        if (trim) angle = angle >= 75 ? -75 : angle + 15;
+        if (trim) trimTarget = trimTarget >= 75 ? -75 : Math.min(75,trimTarget + 15);
         else target = target <= 0 ? 60 : Math.max(0,target - 20);
-        tell(p,"Vela " + Math.round(target * 100f / 60) + "% • " + angle + "°");
+        tell(p,"Vela " + Math.round(target * 100f / 60) + "% • " + trimTarget + "°");
         level.playSound(null,worldPosition,SoundEvents.CROSSBOW_LOADING_MIDDLE.value(),SoundSource.BLOCKS,.6f,.7f);
         sync();
     }

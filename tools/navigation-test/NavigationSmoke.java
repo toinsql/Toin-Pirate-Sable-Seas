@@ -10,6 +10,45 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("sableseas")
 @PrefixGameTestTemplate(false)
 public class NavigationSmoke {
+    @GameTest(templateNamespace="minecraft",template="igloo/top",timeoutTicks=620)
+    public static void brig(GameTestHelper test) {
+        var level=test.getLevel();
+        var base=new BlockPos(88,65,8);
+        for(int x=3;x<=7;x++) for(int z=-3;z<=2;z++) level.setChunkForced(x,z,true);
+        // Isolated test basin. Keep the vessel near the physics origin.
+        for(var p:BlockPos.betweenClosed(base.offset(-28,-10,-48),base.offset(28,15,18))) {
+            if(p.getY()<63) level.setBlock(p,net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(),2);
+            else if(!level.isEmptyBlock(p)) level.setBlock(p,net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),2);
+        }
+        var trial=new SeaTrial(level,base,true);
+        test.assertTrue(trial.lines.size()==26 && trial.sails.size()==4,"Incomplete rig");
+        for(int t=1;t<=480;t++) {
+            int tick=t;
+            test.runAfterDelay(t,()->{
+                trial.step(tick);
+                test.assertTrue(trial.lost==0 && Double.isFinite(trial.peak),"Broken rig at "+tick);
+                if(tick==130 || tick==310) {
+                    var yard=trial.at(0,5,-6);
+                    var pulley=trial.at(4,5,-6);
+                    test.assertTrue(pulley.guidePivot()==yard && yard.angle==(tick==130?25:-30),"Lost moving pulley");
+                    test.assertTrue((yard.portSheet>yard.starboardSheet)==(tick==310)
+                            && Math.abs(yard.portSheet-yard.starboardSheet)>.4,"Sheet trim not reversed");
+                    test.assertTrue(yard.portLead!=0 && yard.starboardLead!=0,"Lost lead directions");
+                }
+                if(tick!=480) return;
+                for(int x=3;x<=7;x++) for(int z=-3;z<=2;z++) level.setChunkForced(x,z,false);
+                test.assertTrue(trial.distance>15 && trial.roll<25,"No stable passage");
+                test.assertTrue(trial.maxYaw-trial.minYaw>5 && trial.maxYaw-trial.heading>3,"No change of tack");
+                var helm=trial.at(-2,0,7);
+                test.assertTrue(Navigation.report(level,helm).contains("cabos 26"),"Incomplete helm report");
+                NavalCombat.strike(level,trial.at(0,5,-6).getBlockPos(),false);
+                test.assertTrue(Navigation.report(level,helm).contains("Combate"),"Missing combat timer");
+                test.assertTrue(trial.minOpening==15 && trial.at(0,5,-6).opening==60,"Failed reef");
+                test.succeed();
+            });
+        }
+    }
+
     @GameTest(templateNamespace="minecraft",template="igloo/top")
     public static void runningLines(GameTestHelper test) {
         for(int x=1;x<=5;x++) for(int y=0;y<4;y++)

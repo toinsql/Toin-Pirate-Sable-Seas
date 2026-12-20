@@ -41,7 +41,7 @@ public final class RigBlock extends Block implements EntityBlock {
         return kind.passive() ? null : new RigEntity(pos, state);
     }
     @Override protected net.minecraft.world.level.block.RenderShape getRenderShape(BlockState state) {
-        return kind==Rig.YARD || kind==Rig.RUDDER ? RenderShape.ENTITYBLOCK_ANIMATED : RenderShape.MODEL;
+        return kind==Rig.YARD || kind==Rig.RUDDER || kind==Rig.PULLEY ? RenderShape.ENTITYBLOCK_ANIMATED : RenderShape.MODEL;
     }
     @Override protected VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
         boolean north = state.getValue(BlockStateProperties.HORIZONTAL_FACING).getAxis() == Direction.Axis.Z;
