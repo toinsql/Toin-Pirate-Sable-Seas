@@ -89,7 +89,7 @@ Segure **Shift** sobre cada item de navegação no inventário para consultar su
 
 Ao pendurar a vela, os dois cantos superiores se prendem à verga. Dos inferiores saem cabos de recolhimento até a altura da cinta do mastro. A adriça do guincho continua central. As escotas reguláveis seguem até os cunhos do convés. Os quatro cabos automáticos acompanham a malha sem consumir linha e sem adicionar guinchos independentes. A disposição se inspira na descrição dos [cabos de recolhimento e escotas do USS Constitution Museum](https://ussconstitutionmuseum.org/wp-content/uploads/2015/12/Lavery-Masts-Sails-Rigging.pdf#page=7).
 
-A velocidade-alvo e a aceleração das velas dobraram em relação à versão anterior. A aceleração máxima é de 5,6 m/s². Com vento favorável suficiente, o limite de propulsão vai de 14,04 m/s nos cascos mais pesados a 21,06 m/s nos mais leves. Acima desse limite as velas param de acelerar o navio. Vento, área útil, danos, massa e arrasto mudam o resultado efetivo. A aproximação temporária do High Seas usa volume externo dividido por 1200, ponderado pela raiz da massa por área entre 0,7 e 1,25. Acrescenta 0,55 bloco e limita o calado a 70% da altura, com mínimo de 0,6. Camadas inferiores compostas só de leme, ar ou líquido ficam fora do fundo de sustentação. A altura ainda inclui mastros e a área horizontal vem dos limites do navio. O modelo de deslocamento pelo volume real do casco fica para a próxima etapa.
+A aceleração máxima das velas continua em 5,6 m/s². A velocidade-alvo voltou à curva original. Com vento favorável suficiente, o limite de propulsão vai de 7,02 m/s nos cascos mais pesados a 10,53 m/s nos mais leves. Acima desse limite as velas param de acelerar o navio. Vento, área útil, danos, massa e arrasto mudam o resultado efetivo. A aproximação temporária do High Seas usa volume externo dividido por 1200, ponderado pela raiz da massa por área entre 0,7 e 1,25. Acrescenta 0,55 bloco e limita o calado a 70% da altura, com mínimo de 0,6. Camadas inferiores compostas só de leme, ar ou líquido ficam fora do fundo de sustentação. A altura ainda inclui mastros e a área horizontal vem dos limites do navio. O modelo de deslocamento pelo volume real do casco fica para a próxima etapa.
 
 A força vélica atua no plano horizontal que passa pelo centro de massa. A posição de cada verga ainda produz torque de guinada. A altura de instalação não produz torque de arfagem. As ondas, o leme, a quilha, o arrasto e o peso da água continuam livres para inclinar a embarcação. A parcela exposta ao vento diminui durante a submersão, estimada pela altura da verga acima da linha d’água e pela altura de pano aberto.
 
@@ -149,7 +149,11 @@ No [registro final](NAV-lag.txt), o deslocamento líquido foi de 39,98 blocos em
 
 As manobras usaram o timão anterior. O ensaio seguinte instalou o timão do Aeronautics e comandou seu ângulo no servidor. Ambos os clientes registraram o leme em 20°. Uma flecha real atingiu a vela. A perda da tábua foi simulada pela rotina de dano de explosão e remoção no servidor. O kit foi bloqueado em combate. Após adiantar o relógio de combate, o reparo em sobrevivência consumiu uma tábua e um remendo. Uma segunda brecha de 7 × 11 blocos inundou o casco sem enchimento artificial. O centro do navio desceu 20,85 blocos. Esta primeira prova não incluiu canhões ou perda de pacotes. O duelo seguinte cobre ambos.
 
-## Ensaio com propulsão dobrada em 21/12/2026
+## Ensaio com duas velas abertas em 21/12/2026
+
+O brigue de 557 blocos partiu com as duas velas do mastro principal abertas e as duas de vante recolhidas. A massa lida foi 318,5 e a área efetiva foi 82 m². A contribuição inicial calculada atingiu o teto de 5,6 m/s². Entre os ticks 40 e 80, o avanço médio no eixo de partida foi 2,61 m/s. Essa leitura de dois segundos não mede a velocidade máxima. Depois foram abertas as outras duas velas e começaram as manobras. Ao fim de 480 ticks, o deslocamento foi 56,99 blocos, com 26 cabos vinculados.
+
+## Histórico do ensaio com velocidade e aceleração dobradas em 21/12/2026
 
 O brigue com quatro velas terminou a 66,99 blocos da partida em 480 ticks, com os 26 cabos ligados. A tabela abaixo registra a prova anterior ao aumento. A distância em linha reta inclui o efeito da mudança de rumo durante as manobras.
 

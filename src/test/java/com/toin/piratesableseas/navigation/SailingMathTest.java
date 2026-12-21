@@ -49,15 +49,15 @@ class SailingMathTest {
         assertFalse(SailingMath.hit(0,p,4,6,1,5,-2,0,0,-4));
     }
     @Test void stillAirAndHeadwindAllowTravel() {
-        assertEquals(7.29,SailingMath.targetSpeed(20,0,0,0),1e-7);
-        assertEquals(8.10,SailingMath.targetSpeed(20,-10,0,0),1e-7);
-        assertEquals(17.82,SailingMath.targetSpeed(20,10,0,0),1e-7);
+        assertEquals(3.645,SailingMath.targetSpeed(20,0,0,0),1e-7);
+        assertEquals(4.05,SailingMath.targetSpeed(20,-10,0,0),1e-7);
+        assertEquals(8.91,SailingMath.targetSpeed(20,10,0,0),1e-7);
         assertTrue(SailingMath.targetSpeed(20,0,10,Math.PI/3)>SailingMath.targetSpeed(20,0,10,0));
     }
     @Test void sailSpeedCapsScaleWithMassEvenInExtremeWind() {
         double light = SailingMath.targetSpeed(20,100,0,0);
-        assertEquals(21.06,light,1e-7);
-        assertEquals(14.04,SailingMath.targetSpeed(2000,100,0,0),1e-7);
+        assertEquals(10.53,light,1e-7);
+        assertEquals(7.02,SailingMath.targetSpeed(2000,100,0,0),1e-7);
         assertEquals(4.2,SailingMath.acceleration(100,100,light/2,light),1e-7);
         assertEquals(0,SailingMath.acceleration(100,100,light,light));
         assertEquals(0,SailingMath.acceleration(100,100,light+1,light));

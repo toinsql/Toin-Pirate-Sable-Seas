@@ -68,11 +68,27 @@ public class NavigationSmoke {
         }
         var trial=new SeaTrial(level,base,true);
         test.assertTrue(trial.lines.size()==26 && trial.sails.size()==4,"Incomplete rig");
+        // Run the straight leg with the two sails on the main mast, then deploy the foremast for manoeuvres.
+        for (var sail:trial.sails) if (sail.getBlockPos().getZ()<trial.deck.getZ()) {
+            sail.opening=sail.target=0;
+            sail.sync();
+        }
+        double[] start = new double[1];
         for(int t=1;t<=480;t++) {
             int tick=t;
             test.runAfterDelay(t,()->{
                 trial.step(tick);
                 test.assertTrue(trial.lost==0 && Double.isFinite(trial.peak),"Broken rig at "+tick);
+                if (tick==40) start[0]=trial.vessel.logicalPose().position().z();
+                if (tick==80) {
+                    test.assertTrue(trial.sails.stream().filter(s->s.area()>0).count()==2,"Expected two open sails");
+                    double speed=(start[0]-trial.vessel.logicalPose().position().z())/2;
+                    double area=trial.sails.stream().mapToDouble(s->s.area()*s.exposure).sum();
+                    double mass=getSubLevelMass(level,trial.deck.below());
+                    System.out.println("TWO SAILS speed="+speed+" mass="+mass+" effectiveArea="+area
+                            +" initialAcceleration="+SailingMath.acceleration(mass,area,0,1));
+                    for (var sail:trial.sails) { sail.target=60; sail.sync(); }
+                }
                 if(tick==60) test.assertTrue(SeaTrial.rudder(level,trial.deck)==0 && trial.at(0,-4,11).angle==0,"Remote rudder input");
                 if(tick==130 || tick==310) {
                     test.assertTrue(Math.abs(SeaTrial.rudder(level,trial.deck))>=25,"Bearing failed to move rudder");

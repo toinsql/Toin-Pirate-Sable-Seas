@@ -1,5 +1,10 @@
 # Sable Seas - Progress
 
+## 21/12/2026 — Limite original de velocidade e aceleração reforçada
+
+- Em `codex/m8-flooding`, a velocidade-alvo voltou à curva anterior a `3d5f8de`. Mantidos o coeficiente de força por área de 42 e o teto de 5,6 blocos/s². Vento, arrasto e massa seguem atuando.
+- Passaram 467 testes JUnit, build e os seis GameTests. O [ensaio com duas velas abertas](docs/notes/NAV.md) mediu avanço médio de 2,61 m/s entre os ticks 40 e 80. A leitura de 1,5 m/s no navio do jogador não foi reproduzida nessa configuração. O teste usa um brigue próprio.
+
 ## 21/12/2026 — Velocidade e aceleração das velas
 
 - Em `codex/m8-flooding`, multiplicadas por dois a velocidade-alvo e a aceleração longitudinal das velas. Teto de aceleração de 2,8 para 5,6 blocos/s². Com vento ideal, o teto de velocidade em cascos leves passou de 10,53 para 21,06 blocos/s e nos pesados de 7,02 para 14,04 blocos/s. Mantidos arrasto, vento e outras fontes de propulsão.
