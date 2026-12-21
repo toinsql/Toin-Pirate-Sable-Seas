@@ -33,16 +33,11 @@
     "client.DryHullAmbientMixin",
     "client.DryHullParticleMixin",
     "client.LevelWaveMixin",
-    "client.ParticleAccessor",
     "client.RenderChunkRegionAccessor",
     "client.SodiumFluidRenderMixin",
     "client.SodiumLevelSliceAccessor",
     "client.SteelRopeRenderMixin",
-    "client.VanillaFluidRenderMixin",
-    "client.WakeNodeMixin",
-    "client.WakeRendererMixin",
-    "client.WakesSableCompatMixin",
-    "client.WakesUtilsMixin"
+    "client.VanillaFluidRenderMixin"
   ],
   "injectors": {
     "defaultRequire": 1

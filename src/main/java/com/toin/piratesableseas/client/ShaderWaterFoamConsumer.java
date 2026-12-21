@@ -3,9 +3,9 @@ package com.toin.piratesableseas.client;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import org.joml.Matrix4f;
 
-/** SDV-only transport in otherwise unused water alpha and normal x/z; restored in its vertex shader. */
+/** SDV-only transport in otherwise unused water alpha and normal components; restored in its vertex shader. */
 final class ShaderWaterFoamConsumer implements VertexConsumer {
-    private final float[][] masks = new float[3][4];
+    private final float[][] masks = new float[5][4];
     private VertexConsumer target;
     private double camX, camZ, minX, minZ, invStep, u, v;
 
@@ -26,6 +26,10 @@ final class ShaderWaterFoamConsumer implements VertexConsumer {
             int index = switch (corner) { case 0 -> a; case 1 -> b; case 2 -> c; default -> d; };
             masks[0][corner] = top && base ? quantize(foam[index] * fade) : 0;
             masks[1][corner] = top && spray ? quantize(storm[index] * fade) : 0;
+            int wx = (int)(x + (corner >= 2 ? step : 0));
+            int wz = (int)(z + (corner == 1 || corner == 2 ? step : 0));
+            masks[3][corner] = top && base ? OceanTrails.FIELD.foam(wx,wz)*fade : 0;
+            masks[4][corner] = top && base ? OceanTrails.FIELD.wash(wx,wz)*fade : 0;
             masks[2][corner] = top && caps ? quantize(whitecaps[index] * fade) : 0;
         }
     }
@@ -50,5 +54,15 @@ final class ShaderWaterFoamConsumer implements VertexConsumer {
     @Override public VertexConsumer setUv(float u, float v) { target.setUv(u, v); return this; }
     @Override public VertexConsumer setUv1(int u, int v) { target.setUv1(u, v); return this; }
     @Override public VertexConsumer setUv2(int u, int v) { target.setUv2(u, v); return this; }
-    @Override public VertexConsumer setNormal(float x, float y, float z) { target.setNormal(mask(1), y, mask(2)); return this; }
+    // SDV restores the sign of the vertical normal before shading. Reserve magnitude 127
+    // for unmodified water and keep all 15 x 8 combinations strictly positive.
+    static float encodeTrail(float foam, float wash) {
+        int bits = Math.round(foam*14) + 15*Math.round(wash*7);
+        return bits == 0 ? 1f : (127.25f-bits)/127f;
+    }
+
+    @Override public VertexConsumer setNormal(float x, float y, float z) {
+        target.setNormal(mask(1), y*encodeTrail(mask(3),mask(4)), mask(2));
+        return this;
+    }
 }

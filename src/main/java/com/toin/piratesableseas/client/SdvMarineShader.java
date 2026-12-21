@@ -167,8 +167,10 @@ public final class SdvMarineShader {
             // Alpha is unused by native SDV water. Normal x/z carry storm/whitecap
             // masks only for our batch; restore its original up normal before TBN.
             patched = patched.replaceAll("\\bgl_Normal\\b", "(sableseasSurfacePass == 2 ? vec3(0, sign(gl_Normal.y), 0) : gl_Normal)")
-                    .replace("out mat3 TBN;", "out mat3 TBN;\nout vec3 sableseasFoamMasks;")
-                    .replace("gl_Position.w = -vertexViewPos.z;", "gl_Position.w = -vertexViewPos.z;\nsableseasFoamMasks = vec3(gl_Color.a, max(gl_Normal.x, 0.0), max(gl_Normal.z, 0.0));");
+                    .replace("out mat3 TBN;", "out mat3 TBN;\nout vec3 sableseasFoamMasks;\nout vec2 sableseasTrail;")
+                    .replace("gl_Position.w = -vertexViewPos.z;", "gl_Position.w = -vertexViewPos.z;\nsableseasFoamMasks = vec3(gl_Color.a, max(gl_Normal.x, 0.0), max(gl_Normal.z, 0.0));\n"
+                            + "float trailBits = 127.0 - round(abs(gl_Normal.y) * 127.0);\n"
+                            + "sableseasTrail = vec2(mod(trailBits,15.0)/14.0, floor(trailBits/15.0)/7.0);");
         }
         return patched;
     }
@@ -189,7 +191,7 @@ public final class SdvMarineShader {
                 + patched.substring(main);
         String linear = "material.albedo.rgb = toLinear(material.albedo.rgb);";
         if (FOAM.isEmpty() || !source.contains("in mat3 TBN;") || !source.contains(linear)) return patched;
-        patched = patched.replace("in mat3 TBN;", "in mat3 TBN;\nin vec3 sableseasFoamMasks;")
+        patched = patched.replace("in mat3 TBN;", "in mat3 TBN;\nin vec3 sableseasFoamMasks;\nin vec2 sableseasTrail;")
                 .replace(linear, linear + "\nif (sableseasSurfacePass == 2 && sableseasFoamState.w > 0.5 && sableseasFoamParams.x > 0.0 && sableseasFoamParams.y > 0.0 && blockId == 11102 && max(sableseasFoamMasks.x, max(sableseasFoamMasks.y, sableseasFoamMasks.z)) > 0.002) {\n"
                         + "float dist = length(vertexFeetPlayerPos);\nfloat lift = dist * 0.0004;\n"
                         + "vec2 pattern = sableFoamPattern(sableseasFoamTexture, vertexWorldPos, dist, sableseasFoamState.x, sableseasFoamParams, sableseasFoamWind, sableseasFoamDynamics);\n"
@@ -199,6 +201,8 @@ public final class SdvMarineShader {
                         + "float c = sableFoamAlpha(pattern, sableseasFoamMasks.z, crest + lift + 0.024, sableseasFoamParams, sableseasFoamDynamics);\n"
                         + "a = a <= 0.003 ? 0.0 : clamp(a, 0.0, 1.0); b = b <= 0.003 ? 0.0 : clamp(b, 0.0, 1.0); c = c <= 0.003 ? 0.0 : clamp(c, 0.0, 1.0);\n"
                         + "float foam = 1.0 - (1.0-a)*(1.0-b)*(1.0-c);\n"
+                        + "foam = max(foam, sableTrailFoam(sableseasFoamTexture, vertexWorldPos, dist, sableseasFoamState.x, pattern, sableseasTrail.x, sableseasFoamParams.y));\n"
+                        + "material.albedo = sableFoamBlend(material.albedo, toLinear(vec3(0.26,0.85,0.88)), sableseasTrail.y*(0.27+0.27*pattern.x));\n"
                         + "material.albedo = sableFoamBlend(material.albedo, toLinear(clamp(vec3(0.96, 0.98, 1.0) * sableseasFoamState.z, 0.0, 1.0)), foam);\n}\n");
         // Foam changes the water's pigment/coverage, not its normal or reflection
         // buffers. Native GGX and deferred sunlight are evaluated once, together.

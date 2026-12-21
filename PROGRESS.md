@@ -1,5 +1,13 @@
 # Sable Seas - Progress
 
+## 21/12/2026 — Esteiras nativas em `codex/m8-flooding`
+
+- Removidos o JAR do Wakes, a ponte de partículas e nós, os quatro mixins de compatibilidade, o acessor de partículas e as implementações desativadas. As cópias locais de QA e as fontes temporárias do terceiro ficaram fora do projeto. A máscara de casco e a malha de ondas alimentam as [esteiras](docs/notes/ESTEIRAS.md).
+- Duas faixas de espuma, contorno do casco e mistura de água aerada por histórico espacial limitado. O primeiro ensaio expôs perda de histórico em correção do relógio e o teste de alta velocidade encontrou uma intensidade acima de um. Corrigidos com idade monotônica e limite na gravação do campo. Testes próprios substituem as verificações que exigiam o JAR antigo e retorno constante de zero.
+- Brigue de 557 blocos, 55,26 blocos de avanço até o tick 720, 345 capturas da sequência sem pack. Seis GameTests passaram. O teste de GPU exercitou os dois canais separadamente e comparou 192 configurações sem rastro. Ao entrar no mundo, a reconstrução de pipeline do Iris zerava os indicadores das fontes já processadas. A limpeza das ligações de GPU passou a ser independente da invalidação do código do pack.
+- Resultado final de 21/12 em `codex/m8-flooding` com 464 JUnit, seis GameTests e `sdvMarineCheck` aprovados. O SDV esteve ativo em 18 de 18 amostras após a correção. O JAR local 0.1.0 inclui as otimizações do oceano que já estavam no checkout. O commit de esteiras preserva essas alterações locais separadas. O último Gradle começou sem outro Minecraft aberto. Uma instância externa iniciou durante a fase final desse comando.
+- Pendentes a medição de FPS em frota completa, a avaliação humana do acabamento e a travessia multiplayer com a nova espuma.
+
 ## 21/12/2026 — Duelo com o Create Big Cannons em `codex/m8-flooding`
 
 - No [duelo com perda de pacotes](docs/notes/NAV-duel.html), o piloto usou o timão do Aeronautics pelo cliente. Os dois autocanhões do Create Big Cannons dispararam dez vezes no total. O kit restaurou o costado do primeiro navio após o combate. Os clientes coincidiram em 115 de 124 amostras de leme, ângulo e abertura da vela de vante.

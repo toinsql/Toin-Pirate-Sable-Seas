@@ -95,8 +95,8 @@ public final class SdvMarineGlCheck {
 
     private static void coverageParityCheck() throws Exception {
         String helper = resource("/assets/sableseas/shaders/include/foam_coverage.glsl");
-        String vertex = "#version 150\nout float vertexDistance; out vec4 vertexColor; out vec2 texCoord0; out float crestHeight; out vec3 worldPos; uniform float mask; uniform float crest;"
-                + "void main(){ vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2); gl_Position=vec4(p*2-1,0,1); worldPos=vec3(p.x*80-40,63+crest,p.y*80-40); vertexDistance=40; vertexColor=vec4(1,1,1,mask); texCoord0=p; crestHeight=crest; }";
+        String vertex = "#version 150\nout float vertexDistance; out vec4 vertexColor; out vec2 texCoord0; out float crestHeight; out float trail; out float aeration; uniform vec2 wake; out vec3 worldPos; uniform float mask; uniform float crest;"
+                + "void main(){ vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2); gl_Position=vec4(p*2-1,0,1); worldPos=vec3(p.x*80-40,63+crest,p.y*80-40); vertexDistance=40; vertexColor=vec4(1,1,1,mask); texCoord0=p; crestHeight=crest; trail=wake.x; aeration=wake.y; }";
         String standalone = resource("/assets/sableseas/shaders/core/ocean_foam.fsh").replace("#moj_import <sableseas:foam_coverage.glsl>", helper);
         int[] programs = {program(vertex, resource("/assets/sableseas/shaders/test/foam_reference.fsh")), program(vertex, standalone),
                 program(vertex, "#version 150\nuniform sampler2D Sampler0; uniform float FoamTime; uniform vec4 FoamParams; uniform vec3 WaveDirection; uniform vec4 FoamDynamics;"
@@ -133,6 +133,30 @@ public final class SdvMarineGlCheck {
                 }
             }
             cases++;
+        }
+        // The default zero wake must pass all the parity cases above. Exercise both
+        // new channels independently with a weak ambient crest and the real foam texture.
+        int surface = programs[1];
+        glUseProgram(surface);
+        glUniform1f(glGetUniformLocation(surface,"mask"),.02f);
+        glUniform1f(glGetUniformLocation(surface,"crest"),-1f);
+        for (int mode=0;mode<2;mode++) {
+            glUniform2f(glGetUniformLocation(surface,"wake"),mode,1-mode);
+            glClear(GL_COLOR_BUFFER_BIT);
+            glDrawArrays(GL_TRIANGLES,0,3);
+            var pixels=BufferUtils.createFloatBuffer(4096);
+            glReadPixels(0,0,32,32,GL_RGBA,GL_FLOAT,pixels);
+            int cyan=0, white=0, gaps=0;
+            for(int i=0;i<4096;i+=4) {
+                float r=pixels.get(i), g=pixels.get(i+1), a=pixels.get(i+3);
+                if (!(a>=0 && a<=1)) throw new AssertionError("Invalid trail opacity "+a);
+                if (g-r>.2 && a>.1) cyan++;
+                if (r>.8 && a>.65) white++;
+                if (a<.3) gaps++;
+            }
+            if (mode==0 ? cyan<500 : white<40 || gaps<40)
+                throw new AssertionError("Trail coverage "+cyan+" "+white+" "+gaps);
+            System.out.println("PASS trail mask "+mode+" cyan="+cyan+" white="+white+" gaps="+gaps);
         }
         int blend = program("#version 150\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2-1,0,1);}",
                 "#version 150\nuniform vec4 base; uniform float amount; out vec4 result;\n" + helper

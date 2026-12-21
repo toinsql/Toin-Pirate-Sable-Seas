@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Ensures client-side fluid queries (such as Wakes' fluid surface detection) see
+ * Ensures client-side fluid queries see
  * the dynamic 3D Gerstner wave ocean surface rather than flat vanilla water blocks.
  */
 @Mixin(Level.class)

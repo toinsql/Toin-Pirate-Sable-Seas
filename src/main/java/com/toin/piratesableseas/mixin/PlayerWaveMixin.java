@@ -199,7 +199,7 @@ public abstract class PlayerWaveMixin extends Entity {
     }
 
     @Inject(method = "tick", at = @At("TAIL"))
-    private void injectWakeTrackingTick(CallbackInfo ci) {
+    private void sableseas$trackWaterEntry(CallbackInfo ci) {
         LivingEntity self = (LivingEntity) (Object) this;
         Level world = self.level();
         if (world == null || world.dimension() != Level.OVERWORLD) return;

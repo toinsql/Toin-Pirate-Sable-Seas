@@ -122,3 +122,18 @@ vec4 sableFoamBlend(vec4 water, vec3 pigment, float amount) {
     vec3 colour = (water.rgb * water.a * (1.0 - amount) + pigment * amount) / max(alpha, 0.00001);
     return vec4(colour, alpha);
 }
+
+// Aerated shoulders persist independently of the wind-driven crest mask.
+float sableTrailFoam(sampler2D tex, vec3 pos, float dist, float time, vec2 foamPattern, float trail, float opacity) {
+    float foam = 0.0;
+    // Bubble streaks persist in troughs independently of the wind-driven crest mask.
+    // Reuse the stochastic foam sample and break up the edges with a finer moving scale.
+    if (trail > 0.005) {
+        vec2 uv = pos.xz * 0.14 + time * vec2(-0.018, 0.024);
+        float bubbles = textureLod(tex, uv, clamp(log2(max(1.0,dist * 0.045)),0.0,3.0)).r;
+        float turbulence = mix(foamPattern.x, bubbles, 0.61);
+        float broken = smoothstep(0.64, 0.99, turbulence + 0.40 * trail);
+        foam = max(foam, clamp(opacity * (0.055 + 0.945 * broken) * sqrt(trail), 0.0, 1.0));
+    }
+    return foam;
+}

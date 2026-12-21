@@ -267,28 +267,6 @@ public class SableSubLevelHandlerTest {
     }
 
     @Test
-    @DisplayName("Ship-generated dynamic ramp wave is 0.0 (neutralized in favor of Wakes Reforged)")
-    public void testShipGeneratedBowRampWave() {
-        // Ramp wave is neutralized so Gerstner surface is not distorted; Wakes Reforged handles wakes
-        double slowRamp = com.toin.piratesableseas.ocean.WakeGenerator.getBowRampWaveHeight(1.0, true, 0.95, 0.0, 3.0);
-        assertEquals(0.0, slowRamp, 1e-6, "Ramp wave must be 0.0 when stationary or slow");
-
-        double medRamp = com.toin.piratesableseas.ocean.WakeGenerator.getBowRampWaveHeight(5.0, true, 0.95, 0.0, 3.0);
-        assertEquals(0.0, medRamp, 1e-6, "Medium speed bow ramp must be 0.0");
-
-        double fastRamp = com.toin.piratesableseas.ocean.WakeGenerator.getBowRampWaveHeight(17.0, true, 0.95, 0.0, 3.0);
-        assertEquals(0.0, fastRamp, 1e-6, "High speed bow ramp must be 0.0");
-
-        double sternRamp = com.toin.piratesableseas.ocean.WakeGenerator.getBowRampWaveHeight(17.0, false, -1.0, 0.0, 3.0);
-        assertEquals(0.0, sternRamp, 1e-6, "Stern should receive 0.0 bow ramp wave");
-
-        double shipSpatialRamp = com.toin.piratesableseas.ocean.WakeGenerator.getShipBowRampWaveHeight(
-                0.0, 0.0, 0.0, 10.0, 0.0, 1.0, 12.0, 4.0, 0.0, 11.0, true
-        );
-        assertEquals(0.0, shipSpatialRamp, 1e-6, "Spatial bow query must yield 0.0 ramp wave ahead of vessel");
-    }
-
-    @Test
     @DisplayName("Rule 3: Speed-gated descent detachment suppresses adherence entirely above 17 m/s on descent")
     public void testSpeedGatedDescentDetachment() {
         double speedHigh = 20.0; // > 17 m/s threshold

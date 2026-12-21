@@ -31,6 +31,8 @@ uniform vec4 FoamDynamics;
 
 in float vertexDistance;
 in vec4 vertexColor;
+in float trail;
+in float aeration;
 in vec2 texCoord0;
 in float crestHeight;
 in vec3 worldPos;
@@ -44,15 +46,20 @@ void main() {
     if (temporalFoam <= 0.002) discard;
     vec2 foamPattern = sableFoamPattern(Sampler0, worldPos, vertexDistance, FoamTime, FoamParams, WaveDirection, FoamDynamics);
     float foam = sableFoamAlpha(foamPattern, temporalFoam, crestHeight, FoamParams, FoamDynamics);
-    if (foam <= 0.003) {
+    foam = max(foam, sableTrailFoam(Sampler0, worldPos, vertexDistance, FoamTime, foamPattern, trail, FoamParams.y));
+    float wash = aeration * (0.27 + 0.27 * foamPattern.x);
+    float alpha = foam + (1.0 - foam) * wash;
+    if (alpha <= 0.003) {
         discard;
     }
 
     vec3 foamColor = clamp(vec3(0.96, 0.98, 1.0) * vertexColor.rgb * ColorModulator.rgb * FoamBrightness, 0.0, 1.0);
 
+    foamColor *= mix(vec3(0.26, 0.85, 0.88), vec3(1.0), foam / alpha);
+
     // Linear fog
     float fogFactor = (vertexDistance <= FogStart) ? 0.0 : clamp((vertexDistance - FogStart) / max(FogEnd - FogStart, 0.0001), 0.0, 1.0);
     foamColor = mix(foamColor, FogColor.rgb, fogFactor * FogColor.a);
 
-    fragColor = vec4(foamColor, foam * (1.0 - fogFactor));
+    fragColor = vec4(foamColor, alpha * (1.0 - fogFactor));
 }

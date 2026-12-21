@@ -137,6 +137,17 @@ public class OceanRenderer {
     private static final ShaderFoamConsumer SHADER_WHITECAPS = new ShaderFoamConsumer();
     private static final ShaderWaterFoamConsumer SHADER_WATER_FOAM = new ShaderWaterFoamConsumer();
     private static boolean integratedFoam;
+    private static boolean nativeFoam;
+
+    // Native foam carries the crest and aeration masks in the otherwise white RG channels.
+    // Shader packs keep the original RGB and receive the combined density in alpha.
+    private static float foamRed(double x, double z) {
+        return nativeFoam ? 1f - OceanTrails.FIELD.foam((int)x,(int)z) : 1f;
+    }
+    private static float foamGreen(double x, double z) {
+        return nativeFoam ? 1f - OceanTrails.FIELD.wash((int)x,(int)z) : 1f;
+    }
+
     private static final FoamSurfaceNormals FOAM_NORMALS0 = new FoamSurfaceNormals(TOTAL_VERT_0_MAX);
     private static final FoamSurfaceNormals FOAM_NORMALS1 = new FoamSurfaceNormals(TOTAL_VERT_1_MAX);
     private static final FoamSurfaceNormals FOAM_NORMALS2 = new FoamSurfaceNormals(TOTAL_VERT_2);
@@ -148,14 +159,6 @@ public class OceanRenderer {
     static double displayedSurfaceHeight(ClientLevel level, double x, double z) {
         return displayedSurfaceLevel == level ? DISPLAYED_SURFACE.heightAt(x, z) : Double.NaN;
     }
-    public static double wakeContactHeight(LevelReader level, double x, double z, double fallback) {
-        if (displayedSurfaceLevel != level) return fallback;
-        float delta = DISPLAYED_SURFACE.contact.at(x, z);
-        if (delta == 0) return fallback;
-        double incident = DISPLAYED_SURFACE.rawHeightAt(x, z);
-        double blend = OceanMeshMath.smoothstep(0, HullWaveContact.CLEARANCE, -delta);
-        return Double.isFinite(incident) ? fallback + blend * (incident - fallback) + delta : fallback;
-    }
     static double displayedSurfaceLocalHeight(ClientLevel level, double[] pose, double x, double y, double z, double[] world) {
         return displayedSurfaceLevel == level ? DISPLAYED_SURFACE.localHeightAt(pose, x, y, z, world) : Double.NaN;
     }
@@ -165,17 +168,6 @@ public class OceanRenderer {
 
     static boolean isSubmergedHull(ClientLevel level, Object ship) {
         return displayedSurfaceLevel == level && DISPLAYED_SURFACE.contact.submerged().contains(ship);
-    }
-
-    public static HullInteriorQuery.RenderHulls wakeRenderHulls(Level level, float partialTick) {
-        return level != null && displayedSurfaceLevel == level ? renderHulls : HullInteriorQuery.renderHulls(level, partialTick);
-    }
-
-    public static boolean oceanWakeHidden(ClientLevel level, Camera camera, double x, double z, int size, double shaderOffset) {
-        double sea = GerstnerOcean.getRestSurfaceHeight() + shaderOffset;
-        return WaterRenderVisibility.forCamera(level, camera.getPosition(), Minecraft.getInstance().levelRenderer.getFrustum())
-                .hidden(new AABB(x - 2, sea - 4, z - 2, x + size + 2,
-                        sea + GerstnerOcean.maxVisualSwell() + 4, z + size + 2));
     }
 
     // Pre-allocated flat buffers for Ring 2
@@ -369,7 +361,7 @@ public class OceanRenderer {
             int idx = i * count + j;
             int x = minX + i, z = minZ + j;
             float y = vertY0[idx];
-            int rgb = sampleWaterColor(x, z);
+            int rgb = OceanTrails.FIELD.tint(sampleWaterColor(x, z), x, z);
             float r = ((rgb >> 16) & 255) / 255.0f;
             float g = ((rgb >> 8) & 255) / 255.0f;
             float b = (rgb & 255) / 255.0f;
@@ -591,6 +583,7 @@ public class OceanRenderer {
                 ? OceanFoamRenderType.shaderBuffers() : OceanFoamRenderType.oceanBuffers();
         RenderType waterType = shaderPack ? RenderType.translucent() : OceanWaterRenderType.get();
         VertexConsumer consumer = bufferSource.getBuffer(waterType);
+        nativeFoam = !shaderPack;
         integratedFoam = shaderPack && SdvFoam.active();
         if (integratedFoam) consumer = SHADER_WATER_FOAM.bind(consumer, camX, camZ);
 
@@ -746,7 +739,7 @@ public class OceanRenderer {
                     GerstnerOcean.sampleOuterMesh(wx, wz, timeSec, midOctaves, totalOctaves, meshSample);
                     float midY = GerstnerOcean.toVisualSurfaceHeight(meshSample.height(), factor) + 0.015f;
 
-                    float fieldFoam1 = FOAM_FIELD.getFoam(wx, wz);
+                    float fieldFoam1 = Math.max(FOAM_FIELD.getFoam(wx, wz), OceanTrails.FIELD.foam((int)wx, (int)wz));
                     foamVal1[idx] = Math.max(Math.max(meshSample.crestFoam(), fieldFoam1) * factor, shoreFoam);
 
                     // Morph Ring 1 vertices in outer transition band directly to connect to Ring 2 faces
@@ -817,7 +810,7 @@ public class OceanRenderer {
                 }
 
                 if (!sampledNear) GerstnerOcean.sampleNearMesh(wx, wz, timeSec, totalOctaves, restCoordinates, meshSample);
-                float fieldFoam0 = FOAM_FIELD.getFoam(wx, wz);
+                float fieldFoam0 = Math.max(FOAM_FIELD.getFoam(wx, wz), OceanTrails.FIELD.foam((int)wx, (int)wz));
                 foamVal0[idx] = Math.max(Math.max(sampledNear ? nearCrest[idx] : meshSample.crestFoam(), fieldFoam0) * factor, shoreFoam);
                 float fineY = GerstnerOcean.toVisualSurfaceHeight(sampledNear ? nearHeight[idx] : meshSample.height(), factor) + 0.015f;
 
@@ -1221,19 +1214,19 @@ public class OceanRenderer {
             float relZ1 = (float) (z1 - camZ);
 
             foamConsumer.addVertex(poseMatrix, relX0, vertY0[idx00] + yOff, relZ0)
-                    .setColor(1.0f, 1.0f, 1.0f, foamVal0[idx00])
+                    .setColor(foamRed(x0, z0), foamGreen(x0, z0), 1.0f, foamVal0[idx00])
                     .setUv(fu0, fv0)
                     .setLight(vertLight0[idx00]);
             foamConsumer.addVertex(poseMatrix, relX0, vertY0[idx01] + yOff, relZ1)
-                    .setColor(1.0f, 1.0f, 1.0f, foamVal0[idx01])
+                    .setColor(foamRed(x0, z1), foamGreen(x0, z1), 1.0f, foamVal0[idx01])
                     .setUv(fu0, fv1)
                     .setLight(vertLight0[idx01]);
             foamConsumer.addVertex(poseMatrix, relX1, vertY0[idx11] + yOff, relZ1)
-                    .setColor(1.0f, 1.0f, 1.0f, foamVal0[idx11])
+                    .setColor(foamRed(x1, z1), foamGreen(x1, z1), 1.0f, foamVal0[idx11])
                     .setUv(fu1, fv1)
                     .setLight(vertLight0[idx11]);
             foamConsumer.addVertex(poseMatrix, relX1, vertY0[idx10] + yOff, relZ0)
-                    .setColor(1.0f, 1.0f, 1.0f, foamVal0[idx10])
+                    .setColor(foamRed(x1, z0), foamGreen(x1, z0), 1.0f, foamVal0[idx10])
                     .setUv(fu1, fv0)
                     .setLight(vertLight0[idx10]);
         }
@@ -1881,19 +1874,19 @@ public class OceanRenderer {
         float relZ1 = (float) (z1 - camZ);
 
         foamConsumer.addVertex(poseMatrix, relX0, y00 + yOff, relZ0)
-                .setColor(1.0f, 1.0f, 1.0f, a00)
+                .setColor(foamRed(x0, z0), foamGreen(x0, z0), 1.0f, a00)
                 .setUv(fu0, fv0)
                 .setLight(light00);
         foamConsumer.addVertex(poseMatrix, relX0, y01 + yOff, relZ1)
-                .setColor(1.0f, 1.0f, 1.0f, a01)
+                .setColor(foamRed(x0, z1), foamGreen(x0, z1), 1.0f, a01)
                 .setUv(fu0, fv1)
                 .setLight(light01);
         foamConsumer.addVertex(poseMatrix, relX1, y11 + yOff, relZ1)
-                .setColor(1.0f, 1.0f, 1.0f, a11)
+                .setColor(foamRed(x1, z1), foamGreen(x1, z1), 1.0f, a11)
                 .setUv(fu1, fv1)
                 .setLight(light11);
         foamConsumer.addVertex(poseMatrix, relX1, y10 + yOff, relZ0)
-                .setColor(1.0f, 1.0f, 1.0f, a10)
+                .setColor(foamRed(x1, z0), foamGreen(x1, z0), 1.0f, a10)
                 .setUv(fu1, fv0)
                 .setLight(light10);
     }

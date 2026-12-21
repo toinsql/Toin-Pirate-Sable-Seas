@@ -4,21 +4,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import java.util.UUID;
-
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Automated test suite verifying the ocean foam Jacobian factor, FoamField persistence & decay,
- * physical Kelvin wake geometry (19.47-degree half-angle), multi-point hull wakes,
- * and wake gradient turbulence coupling.
- */
-public class FoamAndWakeTest {
+public class FoamFieldTest {
 
     @BeforeEach
     public void setup() {
         GerstnerOcean.resetToDefaultOctaves();
-        WakeManager.clear();
     }
 
     @Test
@@ -112,90 +104,8 @@ public class FoamAndWakeTest {
     }
 
     @Test
-    @DisplayName("Kelvin wake generator is neutralized (returns 0.0) in favor of Wakes Reforged")
-    public void testKelvinWakeCausality() {
-        double originX = 0.0;
-        double originZ = 0.0;
-        double velX = 0.0;
-        double velZ = 4.0; // Moving along +Z at 4 m/s
-
-        // Both ahead and behind must be 0.0 to prevent internal mod wakes
-        double wakeAhead = WakeGenerator.getPointWakeHeight(
-                originX, originZ, velX, velZ, 0.0, 10.0, 0.0, 1.0, 1.0, 1.0
-        );
-        assertEquals(0.0, wakeAhead, 1e-6, "Wake ahead must be 0.0");
-
-        double wakeBehind = WakeGenerator.getPointWakeHeight(
-                originX, originZ, velX, velZ, 0.0, -5.0, 0.0, 1.0, 1.0, 1.0
-        );
-        assertEquals(0.0, wakeBehind, 1e-6, "Internal wake behind must be 0.0 (neutralized)");
-    }
-
-    @Test
-    @DisplayName("Kelvin wake constants match physical angles while height is neutralized")
-    public void testKelvinWakeAngleGeometry() {
-        double kelvinAngleDeg = Math.toDegrees(WakeGenerator.KELVIN_ANGLE);
-        assertEquals(19.47, kelvinAngleDeg, 0.01, "Kelvin wake angle must be 19.47 degrees");
-
-        double tanKelvin = WakeGenerator.TAN_KELVIN;
-        assertEquals(1.0 / Math.sqrt(8.0), tanKelvin, 1e-4, "tan(theta_Kelvin) must equal 1/sqrt(8)");
-
-        double armWake = WakeGenerator.getPointWakeHeight(
-                0.0, 0.0, 0.0, 5.0, 7.07, -20.0, 0.0, 1.0, 0.0, 1.0
-        );
-        assertEquals(0.0, armWake, 1e-6, "Point wake height must be 0.0");
-    }
-
-    @Test
-    @DisplayName("Ship wake height is strictly 0.0 to prevent water distortion when ship moves")
-    public void testShipWakeNoWaterDistortion() {
-        double comX = 0.0;
-        double comZ = 0.0;
-        double velX = 0.0;
-        double velZ = 4.0;
-        double headingX = 0.0;
-        double headingZ = 1.0;
-        double halfLength = 12.0; // 24m ship
-        double halfBeam = 4.0;    // 8m beam
-
-        // Evaluate ship wake 5m behind stern and 5m to the starboard side
-        double shipWake = WakeGenerator.getShipWakeHeight(
-                comX, comZ, velX, velZ, headingX, headingZ, halfLength, halfBeam, 5.0, -18.0, 0.0
-        );
-
-        assertEquals(0.0, shipWake, 1e-6, "Ship wake must produce 0.0 water distortion when ships move");
-    }
-
-    @Test
-    @DisplayName("WakeManager is cleanly neutralized and produces 0.0 distortion and gradient")
-    public void testWakeManagerGradientMagnitude() {
-        UUID pointId = UUID.randomUUID();
-        WakeManager.updatePointWake(pointId, 0.0, 0.0, 0.0, 4.0, 1.0, 100);
-
-        UUID shipId = UUID.randomUUID();
-        WakeManager.updateShipWake(shipId, 50.0, 50.0, 0.0, 4.0, 0.0, 1.0, 10.0, 3.0, 100);
-
-        assertEquals(0, WakeManager.getActiveSourceCount(), "WakeManager active sources must be 0");
-
-        double hPoint = WakeManager.getWakeHeight(0.0, -5.0, 100);
-        assertEquals(0.0, hPoint, 1e-6, "WakeManager wake height must be 0.0");
-
-        double gradMag = WakeManager.getWakeGradientMagnitude(1.77, -5.0, 100);
-        assertEquals(0.0, gradMag, 1e-6, "WakeManager gradient magnitude must be 0.0");
-
-        double hShip = WakeManager.getWakeHeight(50.0, 38.0, 100);
-        assertEquals(0.0, hShip, 1e-6, "Ship wake must produce zero water height distortion");
-
-        // Additive height integration with GerstnerOcean
-        GerstnerOcean.WaveSample sample = GerstnerOcean.sampleWave(0.0, -5.0, 100, 0.0f);
-        assertNotNull(sample);
-    }
-
-    @Test
     @DisplayName("sampleWaveRaw and sampleWave match pure ambient Gerstner waves with zero wake distortion")
     public void testSampleWaveRawExcludesWakes() {
-        UUID swimmerId = UUID.randomUUID();
-        WakeManager.updatePointWake(swimmerId, 0.0, 0.0, 0.0, 4.0, 1.0, 100);
 
         double x = 0.0;
         double z = -5.0;
@@ -205,86 +115,6 @@ public class FoamAndWakeTest {
 
         assertEquals(fullSample.displacedY(), rawSample.displacedY(), 1e-5,
                 "sampleWave and sampleWaveRaw must match ambient ocean without wake distortions");
-    }
-
-    @Test
-    @DisplayName("Swimming player wake in custom generator is 0.0 (delegated to Wakes Reforged)")
-    public void testPlayerSwimmingWakeVisibility() {
-        double wake = WakeGenerator.getPointWakeHeight(
-                10.0, 10.0, 0.0, 0.20, 10.0, 8.5, 0.0, 0.75, 0.50, 1.25
-        );
-        assertEquals(0.0, wake, 1e-6, "Custom point wake must be 0.0");
-    }
-
-    @Test
-    @DisplayName("Ship wake is strictly zero inside the hull bounding footprint (no wakes passing through)")
-    public void testShipHullExclusionNoWakeInside() {
-        double comX = 0.0;
-        double comZ = 0.0;
-        double velX = 0.0;
-        double velZ = 4.0;
-        double headingX = 0.0;
-        double headingZ = 1.0;
-        double halfLength = 12.0;
-        double halfBeam = 4.0;
-
-        // Query directly at Center of Mass (inside ship)
-        double wakeInsideCenter = WakeGenerator.getShipWakeHeight(
-                comX, comZ, velX, velZ, headingX, headingZ, halfLength, halfBeam, 0.0, 0.0, 0.0
-        );
-        assertEquals(0.0, wakeInsideCenter, 1e-6, "Wake must be strictly 0 inside the ship center");
-
-        // Query midship near the hull interior (inside ship)
-        double wakeInsideMid = WakeGenerator.getShipWakeHeight(
-                comX, comZ, velX, velZ, headingX, headingZ, halfLength, halfBeam, 2.0, 5.0, 0.0
-        );
-        assertEquals(0.0, wakeInsideMid, 1e-6, "Wake must be strictly 0 inside the ship hull");
-    }
-
-    @Test
-    @DisplayName("Ship movement produces zero water height distortion and zero custom wake foam")
-    public void testShipSternWashStraightLineAndBackwardSurge() {
-        double comX = 0.0;
-        double comZ = 0.0;
-        double velX = 0.0;
-        double velZ = 5.0;
-        double headingX = 0.0;
-        double headingZ = 1.0;
-        double halfLength = 10.0;
-        double halfBeam = 3.0;
-
-        double straightWake = WakeGenerator.getShipWakeHeight(
-                comX, comZ, velX, velZ, headingX, headingZ, halfLength, halfBeam, 0.0, -13.0, 0.0
-        );
-        assertEquals(0.0, straightWake, 1e-6, "Ship movement must produce zero water distortion");
-
-        double lateralWake = WakeGenerator.getShipWakeHeight(
-                comX, comZ, velX, velZ, headingX, headingZ, halfLength, halfBeam, 15.0, -13.0, 0.0
-        );
-        assertEquals(0.0, lateralWake, 1e-6, "Ship wake height must be 0.0 everywhere");
-
-        double sternFoam = WakeGenerator.getShipWakeFoam(
-                comX, comZ, velX, velZ, headingX, headingZ, halfLength, halfBeam, 0.0, -13.0
-        );
-        assertEquals(0.0, sternFoam, 1e-6, "Custom stern foam must be 0.0 in favor of Wakes Reforged");
-    }
-
-    @Test
-    @DisplayName("Custom wake foam is 0.0 (delegated to Wakes Reforged)")
-    public void testSpeedDependentWakeFoam() {
-        double fastFoam = WakeGenerator.getShipWakeFoam(
-                0.0, 0.0, 0.0, 4.0, 0.0, 1.0, 10.0, 3.0, 0.0, -13.0
-        );
-        assertEquals(0.0, fastFoam, 1e-6, "Custom wake foam must be 0.0");
-    }
-
-    @Test
-    @DisplayName("Custom wake flow velocity is ZERO (delegated to Wakes Reforged)")
-    public void testBackwardWakeFlowVelocity() {
-        WaveVec3 pushVel = WakeGenerator.getShipWakeVelocity(
-                0.0, 0.0, 0.0, 4.0, 0.0, 1.0, 10.0, 3.0, 0.0, -13.0
-        );
-        assertEquals(WaveVec3.ZERO, pushVel, "Custom wake flow velocity must be ZERO");
     }
 
     @Test

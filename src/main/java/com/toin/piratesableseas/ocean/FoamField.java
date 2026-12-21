@@ -10,7 +10,6 @@ import net.minecraft.world.level.Level;
  * Foam is dynamically generated from:
  * <ul>
  *   <li><b>Jacobian compression factor:</b> Gerstner wave surface folding at steep breaking crests.</li>
- *   <li><b>Wake gradient magnitude:</b> Spatial slope turbulence trailing behind ships and swimmers.</li>
  * </ul>
  * Foam lingers and decays smoothly over ~2.5 seconds, naturally drifting with water movement.
  */

@@ -109,11 +109,6 @@ public final class SableSubLevelHandler {
     // Cached hull contact points per sublevel
     private static final Map<Object, CachedHullData> hullCache = new ConcurrentHashMap<>();
 
-    // Motion tracking and per-tick deduplication for client sublevel wakes
-    private static final Map<Object, Vector3d> lastClientPositions = new WeakHashMap<>();
-    private static final Map<Object, Long> lastProcessedClientTick = new WeakHashMap<>();
-
-
     public static class DynamicHullPoint {
         final double localX;
         final double localY;
@@ -128,8 +123,6 @@ public final class SableSubLevelHandler {
         long lastSampleTick = -1;
         double adherenceFactor = 1.0;
         boolean detached = false;
-        double prevWorldX = Double.NaN;
-        double prevWorldZ = Double.NaN;
 
         public DynamicHullPoint(
                 double localX, double localY, double localZ, double areaWeight,
@@ -154,8 +147,6 @@ public final class SableSubLevelHandler {
             p.lastSampleTick = this.lastSampleTick;
             p.adherenceFactor = this.adherenceFactor;
             p.detached = this.detached;
-            p.prevWorldX = this.prevWorldX;
-            p.prevWorldZ = this.prevWorldZ;
             return p;
         }
     }
@@ -326,59 +317,6 @@ public final class SableSubLevelHandler {
         }
     }
 
-    /**
-     * Direct per-sublevel client ticker called by Wakes' SubLevelTickMixin or Sable events.
-     */
-    @net.neoforged.api.distmarker.OnlyIn(net.neoforged.api.distmarker.Dist.CLIENT)
-    public static void onSubLevelClientTick(Object subLevel) {
-        if (!initialized) {
-            init();
-        }
-        if (!sableAvailable || subLevel == null) return;
-        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
-        if (mc.level != null) {
-            if (subLevel instanceof dev.ryanhcode.sable.sublevel.SubLevel sl) {
-                SableClientWakeHelper.tickClientSubLevel(sl, mc.level, mc.level.getGameTime());
-            } else {
-                processClientSubLevel(subLevel, mc.level, mc.level.getGameTime());
-            }
-        }
-    }
-
-    /**
-     * Client level tick driver. Keeps ship wakes, foam, and water deformation smoothly synchronized on the client.
-     */
-    @net.neoforged.api.distmarker.OnlyIn(net.neoforged.api.distmarker.Dist.CLIENT)
-    public static void onClientTick(net.minecraft.client.multiplayer.ClientLevel level) {
-        if (level != null && level.getGameTime() % 200 == 0) HullInteriorManager.cleanup(level);
-        if (!initialized) {
-            init();
-        }
-        if (level != null && sableAvailable) refreshInteriorQuery(level, clientContainerMethod);
-        if (!sableAvailable || level == null || level.dimension() != Level.OVERWORLD) return;
-        if (clientContainerMethod == null) return;
-
-        try {
-            Object container = clientContainerMethod.invoke(null, level);
-            if (container == null) return;
-
-            List<Object> subLevels = getAllSubLevels(container);
-            if (subLevels.isEmpty()) return;
-
-            long gameTime = level.getGameTime();
-
-            for (Object subLevel : subLevels) {
-                if (subLevel instanceof dev.ryanhcode.sable.sublevel.SubLevel sl) {
-                    SableClientWakeHelper.tickClientSubLevel(sl, level, gameTime);
-                } else {
-                    processClientSubLevel(subLevel, level, gameTime);
-                }
-            }
-        } catch (Throwable t) {
-            LOGGER.warn("[SableSeas] Error in onClientTick: {}", t.getMessage());
-        }
-    }
-
     /** Active client sublevels, using the same container lookup as the wake renderer. */
     @net.neoforged.api.distmarker.OnlyIn(net.neoforged.api.distmarker.Dist.CLIENT)
     public static List<Object> getClientSubLevels(net.minecraft.client.multiplayer.ClientLevel level) {
@@ -388,98 +326,6 @@ public final class SableSubLevelHandler {
             return getAllSubLevels(clientContainerMethod.invoke(null, level));
         } catch (Throwable ignored) {
             return Collections.emptyList();
-        }
-    }
-
-    /**
-     * Processes client hydrodynamics, visual wakes, splash particles, and Wakes mod node injection for a single SubLevel.
-     */
-    @net.neoforged.api.distmarker.OnlyIn(net.neoforged.api.distmarker.Dist.CLIENT)
-    public static void processClientSubLevel(Object subLevel, net.minecraft.client.multiplayer.ClientLevel level, long gameTime) {
-        if (subLevel == null || isRemoved(subLevel) || level == null || level.dimension() != Level.OVERWORLD) return;
-
-        if (subLevel instanceof dev.ryanhcode.sable.sublevel.SubLevel sl) {
-            SableClientWakeHelper.tickClientSubLevel(sl, level, gameTime);
-            return;
-        }
-
-        // Deduplication guard: ensure each sublevel is only processed once per client tick
-        Long lastTick = lastProcessedClientTick.get(subLevel);
-        if (lastTick != null && lastTick == gameTime) {
-            return;
-        }
-        lastProcessedClientTick.put(subLevel, gameTime);
-
-        if (!isNearWater(subLevel, level, level.getSeaLevel())) {
-            return;
-        }
-
-        Object pose = getPose(subLevel);
-        if (pose == null) return;
-
-        Vector3d pos = getPositionFromPose(pose);
-        Quaterniond rot = getOrientationFromPose(pose);
-        if (pos == null || rot == null) return;
-
-        CachedHullData hullData = hullCache.get(subLevel);
-        if (hullData == null || hullData.shouldRefresh(gameTime)) {
-            hullData = generateHullData(subLevel, hullData, gameTime);
-            hullCache.put(subLevel, hullData);
-        }
-        if (hullData == null) return;
-
-        Vector3d linVel = new Vector3d();
-        Vector3d angVel = new Vector3d();
-        readSubLevelVelocities(subLevel, linVel, angVel);
-
-        // Derive velocity from position delta across consecutive client ticks for 100% reliable motion detection
-        Vector3d prevClientPos = lastClientPositions.get(subLevel);
-        if (prevClientPos != null) {
-            double dt = 1.0 / 20.0;
-            double vx = (pos.x - prevClientPos.x) / dt;
-            double vy = (pos.y - prevClientPos.y) / dt;
-            double vz = (pos.z - prevClientPos.z) / dt;
-            double speedFromPosSq = vx * vx + vz * vz;
-            if (speedFromPosSq > (linVel.x * linVel.x + linVel.z * linVel.z)) {
-                linVel.set(vx, vy, vz);
-            }
-        }
-        lastClientPositions.put(subLevel, new Vector3d(pos));
-
-        double[][] rMat = quaternionToMatrix(rot);
-        boolean lengthIsZ = hullData.spanZ() >= hullData.spanX();
-        double hl = Math.max(1.5, (lengthIsZ ? hullData.spanZ() : hullData.spanX()) * 0.5);
-        double hb = Math.max(1.0, (lengthIsZ ? hullData.spanX() : hullData.spanZ()) * 0.5);
-
-        WaveVec3 localHeading = lengthIsZ ? new WaveVec3(0.0, 0.0, 1.0) : new WaveVec3(1.0, 0.0, 0.0);
-        WaveVec3 shipHeading = transformVector(rMat, localHeading);
-
-        double horizSpeedSq = linVel.x * linVel.x + linVel.z * linVel.z;
-        if (horizSpeedSq > 0.002) {
-            double dot = linVel.x * shipHeading.x() + linVel.z * shipHeading.z();
-            if (dot < 0.0) {
-                shipHeading = shipHeading.scale(-1.0);
-            }
-        }
-
-        double hLen = Math.hypot(shipHeading.x(), shipHeading.z());
-        double hx = (hLen > 1e-4) ? (shipHeading.x() / hLen) : 0.0;
-        double hz = (hLen > 1e-4) ? (shipHeading.z() / hLen) : 1.0;
-        // Non-Sable sublevels: clean position tracking
-        for (DynamicHullPoint hp : hullData.points()) {
-            WaveVec3 rLocal = new WaveVec3(hp.localX, hp.localY, hp.localZ);
-            WaveVec3 rWorld = transformVector(rMat, rLocal);
-            WaveVec3 worldPoint = new WaveVec3(pos.x, pos.y, pos.z).add(rWorld);
-
-            float waveY = GerstnerOcean.getVisualSurfaceHeight(level, worldPoint.x(), worldPoint.z(), gameTime, 0.0f);
-            double immersion = waveY - worldPoint.y();
-            if (Math.abs(immersion) <= 0.85) {
-                hp.prevWorldX = worldPoint.x();
-                hp.prevWorldZ = worldPoint.z();
-            } else {
-                hp.prevWorldX = Double.NaN;
-                hp.prevWorldZ = Double.NaN;
-            }
         }
     }
 
@@ -681,22 +527,7 @@ public final class SableSubLevelHandler {
             WaveVec3 vLin = new WaveVec3(linVel.x, linVel.y, linVel.z);
             WaveVec3 vAng = new WaveVec3(angVel.x, angVel.y, angVel.z);
 
-            // Register Sable ship in WakeManager (provides dynamic wake when moving & water deformation whether moving or not)
             boolean lengthIsZ = hullData.spanZ() >= hullData.spanX();
-            double hl = Math.max(1.5, (lengthIsZ ? hullData.spanZ() : hullData.spanX()) * 0.5);
-            double hb = Math.max(1.0, (lengthIsZ ? hullData.spanX() : hullData.spanZ()) * 0.5);
-
-            WaveVec3 localHeading = lengthIsZ ? new WaveVec3(0.0, 0.0, 1.0) : new WaveVec3(1.0, 0.0, 0.0);
-            WaveVec3 shipHeading = transformVector(rMat, localHeading);
-
-            double horizSpeedSq = linVel.x * linVel.x + linVel.z * linVel.z;
-            if (horizSpeedSq > 0.01) {
-                double dot = linVel.x * shipHeading.x() + linVel.z * shipHeading.z();
-                if (dot < 0.0) {
-                    shipHeading = shipHeading.scale(-1.0);
-                }
-            }
-
             // 7. Multi-point hydrodynamic integration loop
             double d0 = Math.max(0.5, hullData.defaultDraft());
             double sumImmersionWeight = 0.0;

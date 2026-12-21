@@ -20,5 +20,5 @@ public abstract class IrisMarinePipelineMixin {
     private void sableseas$ocean(CallbackInfo ci) { OceanRenderer.flushShaderOcean(); com.toin.piratesableseas.client.FloodRenderer.flushShaderWater(); }
 
     @Inject(method = "destroy", at = @At("HEAD"), require = 0)
-    private void sableseas$clear(CallbackInfo ci) { SdvMarineView.PARAMETERS.zero(); SdvFoam.reset(); IrisCompat.invalidateShaderPackCache(); }
+    private void sableseas$clear(CallbackInfo ci) { SdvMarineView.PARAMETERS.zero(); SdvFoam.releasePipeline(); IrisCompat.invalidateShaderPackCache(); }
 }

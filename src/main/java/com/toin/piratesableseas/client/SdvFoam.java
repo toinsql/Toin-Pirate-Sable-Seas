@@ -15,7 +15,10 @@ public final class SdvFoam {
     private static boolean uniforms, sampler;
     private SdvFoam() {}
 
-    public static void reset() { patched = 0; uniforms = sampler = false; STATE.zero(); }
+    // Iris reuses the expanded shader sources across dimension/pipeline changes.
+    // Only a new IncludeProcessor invalidates the four source patches.
+    public static void reset() { patched = 0; releasePipeline(); }
+    public static void releasePipeline() { uniforms = sampler = false; STATE.zero(); }
     public static void uniformsReady() { uniforms = true; }
     public static void samplerReady() { sampler = true; }
     public static void patched(String path) {

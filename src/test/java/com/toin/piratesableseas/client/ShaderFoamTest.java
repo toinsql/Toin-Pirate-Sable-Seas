@@ -51,6 +51,38 @@ class ShaderFoamTest {
         assertEquals(-1,vertex.normalY);
     }
 
+    @Test void recreatedPipelineRebindsCachedSourcesButChangingPackInvalidatesThem() {
+        SdvFoam.reset();
+        try {
+            for (String path : new String[]{"water.vsh", "water.fsh", "entities.fsh", "block.fsh"})
+                SdvFoam.patched("/world0/gbuffers_" + path);
+            SdvFoam.uniformsReady();
+            SdvFoam.samplerReady();
+            SdvFoam.STATE.w = 1;
+            assertTrue(SdvFoam.active());
+            SdvFoam.releasePipeline();
+            assertFalse(SdvFoam.active());
+            SdvFoam.uniformsReady();
+            assertFalse(SdvFoam.ready());
+            SdvFoam.samplerReady();
+            assertTrue(SdvFoam.ready());
+            assertFalse(SdvFoam.active());
+            SdvFoam.reset();
+            SdvFoam.uniformsReady();
+            SdvFoam.samplerReady();
+            assertFalse(SdvFoam.ready());
+        } finally { SdvFoam.reset(); }
+    }
+
+    @Test void trailTransportSurvivesSignedBytePackingAndPreservesUpNormal() {
+        for(int i=0;i<15;i++) for(int j=0;j<8;j++) {
+            int packed=(int)(ShaderWaterFoamConsumer.encodeTrail(i/14f,j/7f)*127);
+            assertTrue(packed>0 && packed<=127);
+            assertEquals(i,(127-packed)%15);
+            assertEquals(j,(127-packed)/15);
+        }
+    }
+
     @Test void coverageBecomesWhiteAlphaWithRealHolesAndNoDarkFilterBorders() {
         int previous = -1;
         for (int red = 0; red < 256; red++) {

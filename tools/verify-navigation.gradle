@@ -21,13 +21,15 @@ gradle.beforeProject { project ->
             from('run/mods') { include 'create*.jar', 'sable*.jar', 'player-animation*.jar' }
             into(gallery.map { it.dir('mods') })
             doLast {
-                gallery.get().file('options.txt').asFile.text = 'onboardAccessibility:false\npauseOnLostFocus:false\nrenderDistance:5\nsimulationDistance:5\n'
+                def distance = project.hasProperty('trailView') ? 9 : 5
+                gallery.get().file('options.txt').asFile.text = "onboardAccessibility:false\npauseOnLostFocus:false\nrenderDistance:${distance}\nsimulationDistance:5\n"
             }
         }
         project.neoForge.runs.create('navigationGallery') {
             client()
             gameDirectory.set(gallery)
             systemProperty('sableseas.gallery','true')
+            systemProperty('sableseas.trailView',project.hasProperty('trailView').toString())
             systemProperty('sableseas.trial',project.hasProperty('seaTrial').toString())
             systemProperty('sableseas.movie',project.hasProperty('seaMovie').toString())
             taskBefore(galleryMods)

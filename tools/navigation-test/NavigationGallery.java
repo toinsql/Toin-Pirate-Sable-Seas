@@ -16,12 +16,14 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 @EventBusSubscriber(modid="sableseas",value=Dist.CLIENT)
 public final class NavigationGallery {
     static final boolean moving=Boolean.getBoolean("sableseas.trial");
+    static final boolean trailView=Boolean.getBoolean("sableseas.trailView");
+    static final int duration=trailView?760:520;
     static volatile SeaTrial trial;
     static volatile int elapsed;
     static int next=65;
 
     @SubscribeEvent public static void sail(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
-        if(moving && trial!=null && elapsed<520) {
+        if(moving && trial!=null && elapsed<duration) {
             if (elapsed==0 || elapsed==330)
                 com.toin.piratesableseas.ocean.GerstnerOcean.setWind(0,-1);
             if (elapsed==125)
@@ -31,7 +33,11 @@ public final class NavigationGallery {
                 var pos=trial.vessel.logicalPose().position();
                 var p=event.getServer().getPlayerList().getPlayers().getFirst();
                 double d=12+4*Math.clamp((Math.abs(elapsed-255)-100)/55.,0,1);
-                p.teleportTo(trial.level,pos.x()+d*.71,pos.y()+6,pos.z()-d*1.19,31,5);
+                if (trailView && elapsed>=530)
+                    p.teleportTo(trial.level,pos.x()-19,pos.y()+31,pos.z()-12,-34,41);
+                else if (trailView)
+                    p.teleportTo(trial.level,pos.x()+17,pos.y()+31,pos.z()+22,146,55);
+                else p.teleportTo(trial.level,pos.x()+d*.71,pos.y()+6,pos.z()-d*1.19,31,5);
             }
         }
     }
@@ -59,7 +65,7 @@ public final class NavigationGallery {
             mc.options.hideGui=true;
             server.execute(() -> {
                 var l=server.overworld();
-                l.setDayTime(3000);
+                l.setDayTime(trailView ? 5700 : 3000);
                 var p=server.getPlayerList().getPlayers().getFirst();
                 origin=anchorage(l,p.blockPosition());
                 if (!moving) trial=new SeaTrial(l,origin,false);
@@ -75,17 +81,18 @@ public final class NavigationGallery {
         }
         if(moving) {
             if(frames==105) server.execute(()->trial=new SeaTrial(server.overworld(),origin,true));
-            if(Boolean.getBoolean("sableseas.movie") && elapsed>=50 && elapsed>=lastShot+2 && elapsed<515) {
+            if(Boolean.getBoolean("sableseas.movie") && elapsed>=50 && elapsed>=lastShot+2 && elapsed<duration-5) {
                 lastShot=elapsed;
                 inspect(mc);
                 capture(mc,"windDone"+lastShot);
             }
-            if(elapsed>=next && next<=505) {
+            if(elapsed>=next && next<=duration-15) {
+                if (trailView) inspectTrail();
                 if(!Boolean.getBoolean("sableseas.movie")) inspect(mc);
                 capture(mc,"sea"+next);
                 next+=40;
             }
-            if(elapsed>=520) mc.stop();
+            if(elapsed>=duration) mc.stop();
             return;
         }
         if (frames==100) server.execute(()->server.getPlayerList().getPlayers().getFirst()
@@ -125,7 +132,40 @@ public final class NavigationGallery {
         if (frames==410) mc.stop();
     }
 
-    @SuppressWarnings("unchecked")
+    private static void inspectTrail() {
+        try {
+            var type=Class.forName("com.toin.piratesableseas.client.OceanTrails");
+            var data=type.getDeclaredField("FIELD");
+            data.setAccessible(true);
+            var field=data.get(null);
+            var values=field.getClass().getDeclaredField("white");
+            values.setAccessible(true);
+            var bubbles=field.getClass().getDeclaredField("air");
+            bubbles.setAccessible(true);
+            float[] wash=(float[])bubbles.get(field);
+            int cells=0,clear=0;
+            float peak=0;
+            float[] white=(float[])values.get(field);
+            for(int i=0;i<white.length;i++) {
+                float value=white[i];
+                if (!(value>=0 && value<=1 && wash[i]>=0 && wash[i]<=1))
+                    throw new AssertionError("Invalid wake density");
+                if(value>.05f) cells++;
+                if(wash[i]>.15f && value<.2f) clear++;
+                peak=Math.max(peak,value);
+            }
+            var sdv=com.toin.piratesableseas.client.SdvFoam.class;
+            var info=new StringBuilder();
+            for(String key:new String[]{"patched","uniforms","sampler"}) {
+                var flag=sdv.getDeclaredField(key);
+                flag.setAccessible(true);
+                info.append(' ').append(key).append('=').append(flag.get(null));
+            }
+            System.out.println("TRAIL t="+elapsed+" cells="+cells+" peak="+peak+" wash="+clear
+                    +" sdv="+com.toin.piratesableseas.client.SdvFoam.active()+info);
+        } catch(ReflectiveOperationException e) { throw new IllegalStateException(e); }
+    }
+
     static void inspect(Minecraft mc) { inspect(mc,trial.deck,elapsed); }
 
     @SuppressWarnings("unchecked")

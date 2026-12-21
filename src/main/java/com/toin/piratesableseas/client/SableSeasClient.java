@@ -1,7 +1,6 @@
 package com.toin.piratesableseas.client;
 
 import com.toin.piratesableseas.command.WaveCommands;
-import com.toin.piratesableseas.compat.aeronautics.SableSubLevelHandler;
 import com.toin.piratesableseas.hull.HullInteriorQuery;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
 import com.toin.piratesableseas.registry.ModBlockEntities;
@@ -155,8 +154,8 @@ public class SableSeasClient {
         if (mc.level != null) {
             SteelRopeSelection.tick(mc);
             GerstnerOcean.setCurrentWorldTime(mc.level.getGameTime());
-            SableSubLevelHandler.onClientTick(mc.level);
         }
+        OceanTrails.tick(mc);
         HullInteriorQuery.publishClientSnapshot(mc.level);
     }
 

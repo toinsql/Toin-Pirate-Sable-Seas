@@ -13,6 +13,8 @@ uniform float SeaLevel;
 
 out float vertexDistance;
 out vec4 vertexColor;
+out float trail;
+out float aeration;
 out vec2 texCoord0;
 out float crestHeight;
 out vec3 worldPos;
@@ -24,7 +26,9 @@ void main() {
     // Clipping inserts vertices between block-light levels. Sample between texel
     // centres instead of snapping those vertices down to a darker lightmap cell.
     vec2 lightUv = clamp((vec2(UV2) + 8.0) / 256.0, vec2(0.5 / 16.0), vec2(15.5 / 16.0));
-    vertexColor = Color * texture(Sampler2, lightUv);
+    trail = 1.0 - Color.r;
+    aeration = 1.0 - Color.g;
+    vertexColor = vec4(1.0, 1.0, Color.ba) * texture(Sampler2, lightUv);
     texCoord0 = UV0;
 
     // Exact world position of displaced surface vertex:
