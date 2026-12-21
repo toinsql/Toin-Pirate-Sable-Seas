@@ -8,6 +8,9 @@ gradle.beforeProject { project ->
             def path = new File(root,role)
             def prep = project.tasks.register("prepareCrew${role}", Copy) {
                 from('run/mods') { include 'create*.jar', 'sable*.jar', 'player-animation*.jar' }
+                if(project.hasProperty('crewDuel')) {
+                    from(project.property('crewDuel')) { include 'createbigcannons-*.jar','ritchiesprojectilelib-*.jar' }
+                }
                 into(new File(path,'mods'))
                 doLast {
                     if(role=='Bridge') {
@@ -28,6 +31,7 @@ gradle.beforeProject { project ->
                 }
                 gameDirectory.set(path)
                 systemProperty('sableseas.crew',role)
+                systemProperty('sableseas.duel',project.hasProperty('crewDuel').toString())
                 systemProperty('sableseas.crewRoot',root.absolutePath)
                 taskBefore(prep)
             }

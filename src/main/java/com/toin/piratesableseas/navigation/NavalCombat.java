@@ -86,6 +86,11 @@ public final class NavalCombat extends SavedData {
                 || s.is(net.minecraft.world.level.block.Blocks.IRON_BLOCK));
     }
 
+    public static void cannonImpact(ServerLevel level,BlockPos pos) {
+        // CBC handles penetration and block destruction. Snapshot repairable material before it does.
+        strike(level,pos,true);
+    }
+
     static void strike(ServerLevel level,BlockPos pos,boolean blast) {
         var ship = Sable.HELPER.getContaining(level,pos);
         if (ship == null || level.isEmptyBlock(pos)) return;

@@ -1,5 +1,12 @@
 # Sable Seas - Progress
 
+## 21/12/2026 — Duelo com o Create Big Cannons em `codex/m8-flooding`
+
+- No [duelo com perda de pacotes](docs/notes/NAV-duel.html), o piloto usou o timão do Aeronautics pelo cliente. Os dois autocanhões do Create Big Cannons dispararam dez vezes no total. O kit restaurou o costado do primeiro navio após o combate. Os clientes coincidiram em 115 de 124 amostras de leme, ângulo e abertura da vela de vante.
+- O mixin opcional lê o resultado de `ProjectileDamageHooks.canDamageTerrain` na penetração e registra combate e estado reparável antes da destruição pelo CBC. O ensaio usou autocanhões de aço do CBC 5.11.7 com Ritchie's Projectile Lib 2.1.2. O caminho de projéteis de artilharia pesada continua sem prova em jogo.
+- Na primeira rodada a seleção de item após a roda não chegou ao servidor. A automação passou a enviar a mudança de slot explicitamente. Na segunda, a abertura mínima ficou em 35/60. Na terceira, a janela maior permitiu recolher e reabrir todo o pano. A rotina de reparo adiantou só o relógio de combate do primeiro navio. [Procedimento](tools/crew-test/README.md) e [medições](docs/notes/NAV-duel.txt).
+- JDK 21, 464 JUnit e seis GameTests passaram. Sem o CBC o Mixin avisa sobre as duas classes ausentes e o servidor inicia normalmente. O JAR foi compilado em diretório isolado no F com as otimizações locais de oceano existentes no checkout. Conferidos CRC, classes de integração e ausência das classes de ensaio. Pendentes tripulação humana, latência variável, SDV no duelo e casco M19.
+
 ## 21/12/2026 — Calado, aparelho, avarias e arfagem em `codex/m8-flooding`
 
 - [Prova de mar](docs/notes/NAV-maneuvers.html) com atraso TCP e UDP de 90 ms por sentido, dois clientes NeoForge automatizados e servidor local. O primeiro ensaio só encaminhava TCP e falhou na autenticação UDP. A ponte agora encaminha ambos. O inspetor descarta malhas de instâncias antigas ainda presentes no cache após a remontagem.

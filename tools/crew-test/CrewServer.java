@@ -30,6 +30,10 @@ public final class CrewServer {
             if(stage>0 && trial!=null && l.getGameTime()-start>=535) server.halt(false);
             return;
         }
+        if(Boolean.getBoolean("sableseas.duel")) {
+            Duel.tick(l,pilot,observer);
+            return;
+        }
         if(stage==0) {
             stage=1;
             l.setDayTime(3000);
@@ -114,15 +118,7 @@ public final class CrewServer {
             NavalCombat.repair(yard,pilot,inv.getItem(5));
         }
         if(t==595) {
-            // Advance only the battle timer, leaving interpolation and Sable ticks alone.
-            var get=NavalCombat.class.getDeclaredMethod("get",net.minecraft.server.level.ServerLevel.class);
-            get.setAccessible(true);
-            var field=NavalCombat.class.getDeclaredField("battles");
-            field.setAccessible(true);
-            var b=((java.util.Map<?,?>)field.get(get.invoke(null,l))).get(id);
-            var last=b.getClass().getDeclaredField("last");
-            last.setAccessible(true);
-            last.setLong(b,l.getGameTime()-6001);
+            advanceRepairWindow(l,id);
             NavalCombat.repair(yard,pilot,inv.getItem(5));
             yard.interact(pilot,inv.getItem(4),null);
         }
@@ -137,5 +133,18 @@ public final class CrewServer {
             +" planks="+inv.getItem(3).getCount()+" patch="+inv.getItem(4).getCount()+" rudder="+trial.at(0,-5,11).angle
             +" y="+trial.vessel.logicalPose().position().y()+" "+NavalCombat.watch(l,id)+" "
             +com.toin.piratesableseas.flood.ShipFloodManager.status(l,id.toString()));
+    }
+
+    static void advanceRepairWindow(net.minecraft.server.level.ServerLevel l,java.util.UUID id) throws Exception {
+        // Advance only the battle timer, leaving interpolation and Sable ticks alone.
+        var get=NavalCombat.class.getDeclaredMethod("get",net.minecraft.server.level.ServerLevel.class);
+        get.setAccessible(true);
+        var field=NavalCombat.class.getDeclaredField("battles");
+        field.setAccessible(true);
+        var b=((java.util.Map<?,?>)field.get(get.invoke(null,l))).get(id);
+        if(b==null) throw new IllegalStateException("No battle recorded for "+id);
+        var last=b.getClass().getDeclaredField("last");
+        last.setAccessible(true);
+        last.setLong(b,l.getGameTime()-6001);
     }
 }

@@ -1,5 +1,13 @@
 # Navegação experimental do Sable Seas
 
+[Acompanhar o duelo entre dois brigues](NAV-duel.html) · [Dados por tick](NAV-duel.csv) · [Reproduzir o ensaio](../../tools/crew-test/README.md)
+
+## Combate com o Create Big Cannons
+
+Para usar os canhões desta prova, instale o Create Big Cannons 5.11.7 e o Ritchie's Projectile Lib 2.1.2 para NeoForge 1.21.1 no servidor e nos clientes. São opcionais. Reserve uma abertura no costado para o cano do autocanhão. Monte a arma num suporte fixo, carregue munição perfurante e separe os sinais de montagem e de disparo. Na prova, os sinais entram pelo norte e pelo sul do suporte voltado para norte.
+
+O CBC decide se permite dano ao terreno e calcula a penetração. Quando a consulta autoriza dano num bloco do navio, o Sable Seas registra o combate e guarda o estado de materiais simples antes da possível destruição. Um impacto pode iniciar combate mesmo se o bloco resistir. O kit só reconstrói em espaços livres. Leve tábuas do mesmo tipo do costado. Após cinco minutos sem novos golpes, use o kit em uma peça do aparelho do próprio navio. Máquinas e inventários não são reconstruídos.
+
 ![Convés de teste com verga, vela, timão, guincho e galinha do vento](NAV-deck.png)
 
 ![Editor com quatro cantos na bancada de velaria](NAV-corners.png)
@@ -91,7 +99,7 @@ Na bacia de teste, a inclinação total máxima passou de 12,91° para 5,56° na
 
 - A simulação é local ao navio. Não há amarração entre embarcações, colisão contínua entre cabos e pano ou garantia de folga ao girar uma verga. Verifique o trajeto também com as velas viradas. Os blocos físicos da verga e dos moitões permanecem na posição de montagem.
 - A interseção de projéteis usa o plano do recorte. A textura mostra o último impacto e o desgaste reduz a área global. Faltam variantes de madeira, revisão de som e validação de Ponder em jogo.
-- A reconstrução abrange perdas simples por explosão, pagas com o inventário do operador. Não há restauração de máquinas, itens de baús ou inventário de entidades de bloco. Os projéteis usam o fluxo de dano e alagamento do M8. O M19, o alerta por integridade e o balanceamento de naufrágio continuam pendentes.
+- A reconstrução abrange perdas simples por explosão ou impacto autorizado do CBC, pagas com o inventário do operador. Não há restauração de máquinas, itens de baús ou inventário de entidades de bloco. Os projéteis usam o fluxo de dano e alagamento do M8. O M19, o alerta por integridade e o balanceamento de naufrágio continuam pendentes.
 - Os efeitos do leme, da âncora, da carga, do giro do navio e da água em condições extremas precisam de travessias controladas. Faltam testes com tripulação humana em rede externa, SDV e medição de tempos de quadro com frotas.
 
 ## Ensaio de manobra em mar aberto
@@ -139,8 +147,17 @@ Na [galeria da prova de mar](NAV-maneuvers.html), compare dois clientes automati
 
 No [registro final](NAV-lag.txt), o deslocamento líquido foi de 39,98 blocos em 520 ticks. A inclinação total máxima foi de 4,06° e o máximo da proa para baixo foi de 3,99°. Sem inversão do pano ou separação registrada nas oito escotas e nos oito cabos de recolhimento. Nas [104 amostras coincidentes no tempo](NAV-lag.csv) houve 98 estados idênticos. No tick 430 o piloto já via o timão centralizado e o observador ainda via −30°. As diferenças máximas foram de 2° na verga, 2/60 na abertura, 0,166 bloco na curvatura e 0,074 bloco na queda dos cabos. Os cinco marcos estáveis coincidiram.
 
-As manobras usaram o timão anterior. O ensaio seguinte instalou o timão do Aeronautics e comandou seu ângulo no servidor. Ambos os clientes registraram o leme em 20°. Uma flecha real atingiu a vela. A perda da tábua foi simulada pela rotina de dano de explosão e remoção no servidor. O kit foi bloqueado em combate. Após adiantar o relógio de combate, o reparo em sobrevivência consumiu uma tábua e um remendo. Uma segunda brecha de 7 × 11 blocos inundou o casco sem enchimento artificial. O centro do navio desceu 20,85 blocos. O teste não cobre o disparo de um canhão de outro mod, a operação manual da roda nem perda de pacotes.
+As manobras usaram o timão anterior. O ensaio seguinte instalou o timão do Aeronautics e comandou seu ângulo no servidor. Ambos os clientes registraram o leme em 20°. Uma flecha real atingiu a vela. A perda da tábua foi simulada pela rotina de dano de explosão e remoção no servidor. O kit foi bloqueado em combate. Após adiantar o relógio de combate, o reparo em sobrevivência consumiu uma tábua e um remendo. Uma segunda brecha de 7 × 11 blocos inundou o casco sem enchimento artificial. O centro do navio desceu 20,85 blocos. Esta primeira prova não incluiu canhões ou perda de pacotes. O duelo seguinte cobre ambos.
 
 ## QA reproduzível
 
 Com JDK 21, execute separadamente `./gradlew -I tools/verify-navigation.gradle runNavigationTest` e `./gradlew -I tools/verify-navigation.gradle runNavigationGallery`. A galeria cria um mundo no diretório de build e captura o convés e a bancada. Acrescente `-PseaTrial` à execução da galeria para montar o casco como subnível Sable no oceano. Com `-PseaMovie`, a galeria também salva uma sequência a cada dois ticks. Os comandos são programados e o observador acompanha o navio em modo espectador. As linhas TRIAL registram o movimento no servidor e FRAME mede o encaixe das escotas nos vértices renderizados. Execute `./gradlew test build` sem o script de teste para obter o artefato normal.
+
+## Duelo com perda UDP em 21/12/2026
+
+A [prova interativa](NAV-duel.html) compara servidor, piloto e observador. Foram dois clientes automatizados e servidor dedicado local. O piloto acionou o manipulador do timão do Simulated no cliente. O segundo brigue navegou com o leme neutro. Cada um partiu de uma construção de 557 blocos e recebeu costado e autocanhão. A ponte aplicou 70 ms por sentido em TCP e UDP e descartou cada décimo datagrama UDP. Os últimos contadores completos registraram 155 descartes em 1.550 datagramas para cada cliente. Não houve injeção de perda em TCP.
+
+- O leme do primeiro brigue foi a +30°, −30° e 0°. O piloto recolheu e reabriu a vela de vante. O servidor manteve 26 cabos em cada navio. Os clientes mediram quatro malhas, oito escotas e oito retornos no brigue pilotado, com folga entre pontos de conexão menor que 0,001 bloco e sem inversão do pano.
+- Em 115 de 124 amostras comuns os clientes coincidiram no leme, ângulo e abertura. Nas transições houve diferenças de até 9° de leme e 4/60 de abertura. O ângulo da verga permaneceu neutro. Nos seis intervalos de controle houve concordância com o servidor. O movimento local do tecido e dos cabos variou entre os clientes. A diferença máxima de curvatura do pano foi de 0,175 bloco e a de flecha do cabo foi de 0,014.
+- Cada arma disparou cinco cartuchos perfurantes. Os dois costados perderam uma tábua. A tentativa de conserto em combate deixou 16 tábuas no inventário. Após adiantar o relógio de combate de A, a rotina do kit em sobrevivência deixou 15 e fechou apenas a brecha de A. O outro brigue continuou em combate. Nenhum dos dois naufragou neste duelo.
+- O teste não mediu perda em rajadas, artilharia pesada ou dois pilotos humanos. Consulte os [registros](NAV-duel.txt) e as [amostras](NAV-duel.csv).

@@ -3,6 +3,19 @@ import asyncio
 import sys
 
 delay = float(sys.argv[1])/1000
+every = int(sys.argv[2]) if len(sys.argv)>2 else 0
+counts = {}
+
+def drop(client, direction):
+    key = (client, direction)
+    total, lost = counts.get(key, (0, 0))
+    total += 1
+    discard = every>1 and total%every==0
+    lost += int(discard)
+    counts[key] = (total, lost)
+    if total%50==0:
+        print('LOSS',client[1],direction,total,lost,flush=True)
+    return discard
 
 async def pipe(reader, writer):
     loop = asyncio.get_running_loop()
@@ -40,6 +53,7 @@ class Replies(asyncio.DatagramProtocol):
         self.relay, self.client = relay, client
 
     def datagram_received(self, data, addr):
+        if drop(self.client,'down'): return
         asyncio.get_running_loop().call_later(delay, self.relay.sendto, data, self.client)
 
 class Relay(asyncio.DatagramProtocol):
@@ -57,6 +71,7 @@ class Relay(asyncio.DatagramProtocol):
         asyncio.get_running_loop().call_later(delay, upstream.sendto, data)
 
     def datagram_received(self, data, client):
+        if drop(client,'up'): return
         if client not in self.routes:
             self.routes[client] = asyncio.create_task(self.route(client))
         asyncio.create_task(self.forward(data,client))

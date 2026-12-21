@@ -33,12 +33,18 @@ public final class CrewClient {
         if(deck==null) {
             if(!Files.isRegularFile(CrewServer.marker)) return;
             var fields=Files.readString(CrewServer.marker).trim().split(" ");
-            if(fields.length!=2) return;
+            if(fields.length!=(Boolean.getBoolean("sableseas.duel")?3:2)) return;
+            if(fields.length==3) DuelClient.other=BlockPos.of(Long.parseLong(fields[2]));
             deck=BlockPos.of(Long.parseLong(fields[0]));
             start=Long.parseLong(fields[1]);
         }
         int t=(int)(mc.level.getGameTime()-start);
         if(t<0 || t<=last) return;
+        if(Boolean.getBoolean("sableseas.duel")) {
+            DuelClient.tick(mc,deck,t,last,role);
+            last=t;
+            return;
+        }
         if(t>=1445) {mc.stop();return;}
         if(!(mc.level.getBlockEntity(deck.offset(0,5,-6)) instanceof RigEntity fore)
                 || !(mc.level.getBlockEntity(deck.offset(-2,0,7)) instanceof RigEntity helm)) return;

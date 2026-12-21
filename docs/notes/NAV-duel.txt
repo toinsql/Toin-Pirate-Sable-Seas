@@ -1,0 +1,46 @@
+UDP observations {('60166', 'down'): (1550, 155), ('60168', 'down'): (1550, 155)}
+GUN side=1 entity=PitchOrientedContraptionEntity['Pitch Contraption'/74, l='ServerLevel[world]', x=20481034.50, y=130.00, z=20481033.50] error=null
+GUN side=-1 entity=PitchOrientedContraptionEntity['Pitch Contraption'/75, l='ServerLevel[world]', x=20481030.50, y=130.00, z=20483079.50] error=null
+Shots 10
+Vessel 1 first {'t': '0', 'side': '1', 'x': '1866.86', 'y': '65.58', 'z': '-3.55', 'yaw': '-0.37', 'rudder': '0', 'angle': '0', 'open': '60', 'holes': '0', 'lines': '26', 'battle': 'false'} last {'t': '680', 'side': '1', 'x': '1856.99', 'y': '65.59', 'z': '-56.76', 'yaw': '-30.64', 'rudder': '0', 'angle': '0', 'open': '60', 'holes': '0', 'lines': '26', 'battle': 'false'}
+Vessel -1 first {'t': '0', 'side': '-1', 'x': '1893.05', 'y': '65.58', 'z': '-3.57', 'yaw': '0.20', 'rudder': '0', 'angle': '0', 'open': '60', 'holes': '0', 'lines': '26', 'battle': 'false'} last {'t': '680', 'side': '-1', 'x': '1905.56', 'y': '65.60', 'z': '-56.61', 'yaw': '30.75', 'rudder': '0', 'angle': '0', 'open': '60', 'holes': '1', 'lines': '26', 'battle': 'true'}
+Oak planks consumed 1
+Replica agreement 115 / 124
+rudder p95 0.0 max 9.0
+angle p95 0.0 max 0.0
+open p95 0.0 max 4.0
+belly p95 0.077 max 0.175
+sag p95 0.009 max 0.014
+PASS
+ARM side=1 rounds=5 gun=BlockPos{x=20481034, y=129, z=20481033}
+ARM side=-1 rounds=5 gun=BlockPos{x=20481030, y=129, z=20483079}
+DUEL t=0 side=1 x=1866.86 y=65.58 z=-3.55 yaw=-0.37 rudder=0 angle=0 open=60 holes=0 lines=26 battle=false
+DUEL t=0 side=-1 x=1893.05 y=65.58 z=-3.57 yaw=0.20 rudder=0 angle=0 open=60 holes=0 lines=26 battle=false
+SHOT t=26 type=createbigcannons:ap_autocannon side=1 nearest=3.640054944640345 pos=(1872.1639164999704, 66.67518735916171, -4.758237128678589) velocity=(7.489046023445404, -0.4187326033582953, -0.15526249778829795)
+SHOT t=26 type=createbigcannons:ap_autocannon side=-1 nearest=3.6400549446403643 pos=(1887.763199081943, 66.49301168215044, -6.748703514155492) velocity=(-7.487640408581748, -0.45352896665774295, -0.1292872691771934)
+SHOT t=30 type=createbigcannons:ap_autocannon side=1 nearest=3.640054944640225 pos=(1872.1241745046243, 66.68189139838228, -5.084745739118657) velocity=(7.4806345113873025, -0.41003160179066855, -0.16028144989851362)
+SHOT t=30 type=createbigcannons:ap_autocannon side=-1 nearest=3.640054944640232 pos=(1887.801259270448, 66.49858605956676, -7.08532070520795) velocity=(-7.478535125174682, -0.4492414362473201, -0.14966097124187916)
+SHOT t=34 type=createbigcannons:ap_autocannon side=1 nearest=3.6400549446403874 pos=(1872.0572193922308, 66.63259378684127, -5.428451838850901) velocity=(7.475034870989942, -0.41384949534317533, -0.17601351380913638)
+SHOT t=34 type=createbigcannons:ap_autocannon side=-1 nearest=3.6400549446403954 pos=(1887.8691052950028, 66.39558945238443, -7.452726840173653) velocity=(-7.471915379552754, -0.4739702012801328, -0.1881670839420691)
+DUEL t=35 side=1 x=1866.75 y=65.48 z=-6.37 yaw=-0.90 rudder=0 angle=0 open=60 holes=1 lines=26 battle=true
+DUEL t=35 side=-1 x=1893.16 y=65.42 z=-6.44 yaw=1.05 rudder=0 angle=0 open=60 holes=1 lines=26 battle=true
+SHOT t=38 type=createbigcannons:ap_autocannon side=1 nearest=3.6400549446401267 pos=(1871.9633341000488, 66.43758982916987, -5.810588709858326) velocity=(7.472051431741131, -0.39532241431798626, -0.19607040665926811)
+SHOT t=38 type=createbigcannons:ap_autocannon side=-1 nearest=3.6400549446401986 pos=(1887.9669681541818, 66.14822037678897, -7.857998377613868) velocity=(-7.468142478766366, -0.4678261463822499, -0.23046531611858007)
+DUEL t=140 side=1 x=1866.12 y=65.70 z=-14.73 yaw=1.31 rudder=30 angle=0 open=60 holes=1 lines=26 battle=true
+DUEL t=140 side=-1 x=1893.66 y=65.68 z=-14.80 yaw=3.72 rudder=0 angle=0 open=60 holes=1 lines=26 battle=true
+SHOT t=181 type=createbigcannons:ap_autocannon side=1 nearest=3.6400549446402963 pos=(1871.337784431855, 66.83481928987935, -16.534884584442604) velocity=(7.465596337272862, -0.5611693249661818, 0.3826062234027903)
+SHOT t=181 type=createbigcannons:ap_autocannon side=-1 nearest=3.640054944640078 pos=(1888.613324648743, 66.55562700592223, -19.338173648177087) velocity=(-7.433051183424516, -0.7406319808956311, -0.6928778111630752)
+DUEL t=290 side=1 x=1866.50 y=66.00 z=-26.73 yaw=-2.15 rudder=-30 angle=0 open=60 holes=1 lines=26 battle=true
+DUEL t=290 side=-1 x=1894.96 y=65.94 z=-26.76 yaw=9.54 rudder=0 angle=0 open=60 holes=1 lines=26 battle=true
+DUEL t=510 side=1 x=1862.93 y=65.69 z=-44.31 yaw=-20.51 rudder=0 angle=0 open=0 holes=1 lines=26 battle=true
+DUEL t=510 side=-1 x=1899.53 y=65.69 z=-44.13 yaw=20.67 rudder=0 angle=0 open=60 holes=1 lines=26 battle=true
+LOCKED planks=16
+DUEL t=640 side=1 x=1858.57 y=65.68 z=-53.74 yaw=-28.38 rudder=0 angle=0 open=60 holes=1 lines=26 battle=true
+DUEL t=640 side=-1 x=1903.93 y=65.65 z=-53.58 yaw=28.32 rudder=0 angle=0 open=60 holes=1 lines=26 battle=true
+PATCHED planks=15
+DUEL t=670 side=1 x=1857.38 y=65.58 z=-56.01 yaw=-30.04 rudder=0 angle=0 open=60 holes=0 lines=26 battle=false
+DUEL t=670 side=-1 x=1905.14 y=65.56 z=-55.87 yaw=30.09 rudder=0 angle=0 open=60 holes=1 lines=26 battle=true
+HOLD class dev.simulated_team.simulated.content.blocks.steering_wheel.SteeringWheelHandler
+TURN t=75 yaw=300.0
+TURN t=210 yaw=-600.0
+TURN t=365 yaw=300.0
