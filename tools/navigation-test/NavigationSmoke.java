@@ -60,9 +60,9 @@ public class NavigationSmoke {
     public static void brig(GameTestHelper test) {
         var level=test.getLevel();
         var base=new BlockPos(88,65,8);
-        for(int x=3;x<=7;x++) for(int z=-3;z<=2;z++) level.setChunkForced(x,z,true);
+        for(int x=2;x<=7;x++) for(int z=-6;z<=2;z++) level.setChunkForced(x,z,true);
         // Isolated test basin. Keep the vessel near the physics origin.
-        for(var p:BlockPos.betweenClosed(base.offset(-28,-10,-48),base.offset(28,15,18))) {
+        for(var p:BlockPos.betweenClosed(base.offset(-52,-10,-96),base.offset(28,15,18))) {
             if(p.getY()<63) level.setBlock(p,net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(),2);
             else if(!level.isEmptyBlock(p)) level.setBlock(p,net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),2);
         }
@@ -84,8 +84,8 @@ public class NavigationSmoke {
                     test.assertTrue(yard.portLead!=0 && yard.starboardLead!=0,"Lost lead directions");
                 }
                 if(tick!=480) return;
-                for(int x=3;x<=7;x++) for(int z=-3;z<=2;z++) level.setChunkForced(x,z,false);
-                test.assertTrue(trial.distance>15 && trial.vessel.logicalPose().position().z()<trial.initialZ-15 && trial.roll<25,"No stable passage");
+                for(int x=2;x<=7;x++) for(int z=-6;z<=2;z++) level.setChunkForced(x,z,false);
+                test.assertTrue(trial.distance>50 && trial.vessel.logicalPose().position().z()<trial.initialZ-40 && trial.roll<25,"No stable passage");
                 test.assertTrue(trial.firstTurn < -5 && trial.secondTurn > 5,"No change of tack");
                 var helm=trial.at(-2,0,7);
                 test.assertTrue(Navigation.report(level,helm).contains("cabos 26"),"Incomplete helm report");

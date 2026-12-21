@@ -1,6 +1,9 @@
 package com.toin.piratesableseas.navigation;
 
 public final class SailingMath {
+    // Scale thrust and target speed together to retain the acceleration curve under linear drag.
+    private static final double SAIL_SPEED_SCALE = 2.0;
+
     private SailingMath() {}
     public record Wind(double x, double z) {}
 
@@ -93,7 +96,7 @@ public final class SailingMath {
         double alignment = speed < .001 ? 0 : along / speed;
         double capture = speed < .001 ? 0 : Math.abs(along * Math.cos(trim) + across * Math.sin(trim)) / speed;
         double bonus = (.05 + .6 * Math.sqrt(Math.max(0, (1 + alignment) / 2))) * (.55 + .45 * capture);
-        return 1.35 * (6 - 2 * Math.clamp((mass - 20) / 1980, 0, 1)) * (.45 + Math.min(.85, speed / 10 * bonus));
+        return SAIL_SPEED_SCALE * 1.35 * (6 - 2 * Math.clamp((mass - 20) / 1980, 0, 1)) * (.45 + Math.min(.85, speed / 10 * bonus));
     }
 
     static double dryFraction(double freeboard,double drop) {
@@ -103,7 +106,7 @@ public final class SailingMath {
     public static double acceleration(double mass, double area, double forward, double target) {
         if (mass <= 0 || area <= 0 || target <= 0) return 0;
         double ratio = Math.max(0, forward) / target;
-        return Math.min(2.8, 21 * area / mass) * Math.max(0, 1 - ratio * ratio);
+        return SAIL_SPEED_SCALE * Math.min(2.8, 21 * area / mass) * Math.max(0, 1 - ratio * ratio);
     }
 
     // The blade and keel form a couple. The blade sees the velocity at the stern,

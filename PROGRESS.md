@@ -1,5 +1,10 @@
 # Sable Seas - Progress
 
+## 21/12/2026 — Velocidade e aceleração das velas
+
+- Em `codex/m8-flooding`, multiplicadas por dois a velocidade-alvo e a aceleração longitudinal das velas. Teto de aceleração de 2,8 para 5,6 blocos/s². Com vento ideal, o teto de velocidade em cascos leves passou de 10,53 para 21,06 blocos/s e nos pesados de 7,02 para 14,04 blocos/s. Mantidos arrasto, vento e outras fontes de propulsão.
+- Passaram 467 testes JUnit, build e seis GameTests. A bacia de prova foi ampliada. Em 480 ticks, o brigue de 557 blocos terminou a 66,99 blocos da partida, contra 34,90 na execução anterior. Os 26 cabos permaneceram ligados. O deslocamento em manobra depende do rumo e do vento. Pendente repetir em multiplayer.
+
 ## 21/12/2026 — Material do oceano no alagamento
 
 - Em `codex/m8-flooding`, o M8 consulta a grade de cor do mar. No SDV 1.3.8 foram removidas as substituições de cor e brilho que deixavam o convés azul. O passe interno preserva a absorção, a textura e os reflexos do shader, modula a opacidade pela cobertura da água e exclui a espuma de margem do piso.
