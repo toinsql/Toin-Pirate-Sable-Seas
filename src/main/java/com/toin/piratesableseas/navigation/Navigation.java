@@ -13,21 +13,6 @@ import static com.toin.piratesableseas.compat.aeronautics.SableSubLevelHandler.*
 
 public final class Navigation {
     private static final Set<RigEntity> loaded = Collections.newSetFromMap(new WeakHashMap<>());
-    private record Wheel(BlockPos pos,int angle,long tick) {}
-    private static final Map<SubLevel,Wheel> wheels=new WeakHashMap<>();
-
-    public static void wheel(net.minecraft.world.level.block.entity.BlockEntity wheel,float degrees) {
-        if (!(wheel.getLevel() instanceof ServerLevel level) || !Float.isFinite(degrees)) return;
-        var pos=wheel.getBlockPos();
-        var ship=Sable.HELPER.getContaining(level,pos);
-        if (ship==null) return;
-        long tick=level.getGameTime();
-        var prev=wheels.get(ship);
-        // Stable priority for ships carrying several decorative wheels.
-        if (prev==null || tick-prev.tick>1 || pos.compareTo(prev.pos)<=0)
-            wheels.put(ship,new Wheel(pos,Math.clamp(Math.round(degrees),-45,45),tick));
-    }
-
     static RigEntity drum(Level level,UUID id) {
         for(var r:loaded)
             if(!r.isRemoved() && r.getLevel()==level && id.equals(r.drumId)
@@ -188,7 +173,7 @@ public final class Navigation {
                 if (r.opening % 4 == 0 || r.opening == r.target) r.sync();
                 else r.setChanged();
             }
-            if (!r.hasSail && r.kind != Rig.HELM && r.kind != Rig.KEEL && r.kind != Rig.RUDDER) continue;
+            if (!r.hasSail && r.kind != Rig.HELM && r.kind != Rig.KEEL) continue;
             var ship = Sable.HELPER.getContaining(level,r.getBlockPos());
             if (ship != null) ships.computeIfAbsent(ship,k -> new ArrayList<>()).add(r);
         }
@@ -231,11 +216,10 @@ public final class Navigation {
         parts.sort(Comparator.comparing(RigEntity::getBlockPos));
         RigEntity helm = null, first = null;
         double total = 0;
-        int keels=0, rudders=0;
+        int keels=0;
         for (var r : parts) {
             if (r.kind == Rig.HELM && helm == null) helm = r;
             if (r.hasSail && (first==null || r.hungAt<first.hungAt)) first=r;
-            if (r.kind==Rig.RUDDER) rudders++;
             if (r.kind==Rig.KEEL) keels++;
         }
         var ref = first!=null ? first : helm!=null ? helm : parts.getFirst();
@@ -244,9 +228,6 @@ public final class Navigation {
         var q = getOrientationFor(level,pos);
         if (mass <= 0 || q == null || q.transform(new Vector3d(0,1,0)).y < .26) return;
         var dir = ref.facing();
-        var wheel=wheels.get(Sable.HELPER.getContaining(level,pos));
-        int steering=wheel!=null && level.getGameTime()-wheel.tick<=1 ? wheel.angle
-                : helm!=null && helm.damage<4 ? helm.angle : 0;
         var bow = q.transform(new Vector3d(dir.getStepX(),0,dir.getStepZ()));
         bow.y = 0;
         bow.normalize();
@@ -317,10 +298,8 @@ public final class Navigation {
             } else {
                 double surface = floodWaterSurface(level,point.x,point.y,point.z,level.getGameTime());
                 if (!Double.isFinite(surface)) continue;
-                int angle = r.kind == Rig.RUDDER ? steering : 0;
-                if (r.angle != angle) { r.angle = angle; r.sync(); }
-                lateral = SailingMath.lateral(fwd,slip,Math.toRadians(angle),surface-point.y+.5)
-                        * (4-r.damage)/4. / Math.sqrt(r.kind==Rig.RUDDER?rudders:keels);
+                lateral = SailingMath.lateral(fwd,slip,0,surface-point.y+.5)
+                        * (4-r.damage)/4. / Math.sqrt(keels);
             }
             applyForceAtWorldPoint(level,block,mass*(ahead*bow.x+lateral*side.x),0,
                     mass*(ahead*bow.z+lateral*side.z),point.x,point.y,point.z,.05);

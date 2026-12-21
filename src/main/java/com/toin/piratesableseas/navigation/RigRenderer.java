@@ -94,7 +94,6 @@ public final class RigRenderer implements BlockEntityRenderer<RigEntity> {
                 }
                 box(vc,pose.last(),light,0,0,0,.15,.15,.12,0xe9b552);
             } else if (r.kind==Rig.RUDDER) {
-                pose.mulPose(Axis.YP.rotationDegrees((float)-motion(r,now).angle));
                 box(vc,pose.last(),light,0,0,0,.2,1,1,0x97653c);
                 for(int sign:new int[]{-1,1}) box(vc,pose.last(),light,0,sign*.32,0,.25,.1,1.015,0x514743);
             } else if (r.hasSail) {
@@ -239,42 +238,47 @@ public final class RigRenderer implements BlockEntityRenderer<RigEntity> {
                 segment(pose,wood,light,x,-.34,.25,x,.08,0,.047,0x694429);
             }
         }
-        face(source.getBuffer(CanvasTexture.get(r,r.art)),pose,light,mesh,n,offset,false);
-        if (r.reverse.length!=0) face(source.getBuffer(CanvasTexture.get(r,r.reverse)),pose,light,mesh,n,offset,true);
+        // Both sides need outward normals. Preserve the mirrored print when there is no separate reverse.
+        var front=source.getBuffer(CanvasTexture.get(r,r.art));
+        face(front,pose,light,mesh,n,offset,false,false);
+        boolean shared=r.reverse.length==0;
+        face(shared ? front : source.getBuffer(CanvasTexture.get(r,r.reverse)),pose,light,mesh,n,offset,true,shared);
     }
 
-    private static void face(VertexConsumer vc,PoseStack pose,int light,CanvasMesh mesh,int n,double offset,boolean back) {
+    private static void face(VertexConsumer vc,PoseStack pose,int light,CanvasMesh mesh,int n,double offset,boolean back,boolean mirror) {
         int stride=n+1;
         for(int y=0;y<n;y++) for(int x=0;x<n;x++) {
             int i=y*stride+x+(back?1:0);
             int step=back?-1:1;
-            int u=back?n-1-x:x;
+            int u=mirror?x+1:back?n-1-x:x;
+            int next=mirror?x:u+1;
             corner(vc,pose.last(),light,mesh,i,u,y,n,offset,step);
             corner(vc,pose.last(),light,mesh,i+stride,u,y+1,n,offset,step);
-            corner(vc,pose.last(),light,mesh,i+stride+step,u+1,y+1,n,offset,step);
-            corner(vc,pose.last(),light,mesh,i+step,u+1,y,n,offset,step);
+            corner(vc,pose.last(),light,mesh,i+stride+step,next,y+1,n,offset,step);
+            corner(vc,pose.last(),light,mesh,i+step,next,y,n,offset,step);
         }
     }
 
     private static void corner(VertexConsumer vc,PoseStack.Pose pose,int light,CanvasMesh m,
                                int i,int x,int y,int n,double offset,int step) {
-        int shade=Math.clamp((int)(232+28*m.nx[i]-36*m.ny[i]),155,255);
+        int shade=Math.clamp((int)(232+step*(28*m.nx[i]-36*m.ny[i])),155,255);
         vc.addVertex(pose,(float)m.p.x[i],(float)(-m.p.y[i]-.07),(float)(offset+m.p.z[i]))
                 .setColor(shade,shade,shade,255).setUv((float)x/n,(float)y/n)
                 .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light)
                 .setNormal(pose,(float)m.nx[i]*step,(float)-m.ny[i]*step,(float)m.nz[i]*step);
     }
-    private static void vertex(VertexConsumer vc,PoseStack.Pose p,int light,double x,double y,double z,int rgb,float u,float v) {
+    private static void vertex(VertexConsumer vc,PoseStack.Pose p,int light,double x,double y,double z,int rgb,float u,float v,int face) {
         vc.addVertex(p,(float)x,(float)y,(float)z).setColor(0xff000000|rgb).setUv(u,v)
-                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(p,0,0,1);
+                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(p,NORMALS[face],NORMALS[face+1],NORMALS[face+2]);
     }
+    private static final int[] NORMALS = {0,0,-1, 0,0,1, -1,0,0, 1,0,0, 0,-1,0, 0,1,0};
     private static final int[] FACES = {0,2,3,1,4,5,7,6,0,4,6,2,1,3,7,5,0,1,5,4,2,6,7,3};
     private static void box(VertexConsumer vc,PoseStack.Pose pose,int light,double x,double y,double z,
                             double w,double h,double d,int color) {
         for (int i=0;i<FACES.length;i++) {
             int b=FACES[i];
             vertex(vc,pose,light,x+((b&1)-.5)*w,y+(((b>>1)&1)-.5)*h,z+((b>>2)-.5)*d,
-                    color,(i>>1)&1,(i^(i>>1))&1);
+                    color,(i>>1)&1,(i^(i>>1))&1,3*(i/4));
         }
     }
 }

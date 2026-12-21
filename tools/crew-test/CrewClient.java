@@ -50,7 +50,7 @@ public final class CrewClient {
                 || !(mc.level.getBlockEntity(deck.offset(-2,0,7)) instanceof RigEntity helm)) return;
         if(t>=535) {
             if(last/10!=t/10) System.out.println("BATTLEVIEW t="+t+" damage="+fore.damage+" hole="+mc.level.isEmptyBlock(deck.offset(1,-4,0))
-                    +" rudder="+((RigEntity)mc.level.getBlockEntity(deck.offset(0,-5,11))).angle);
+                    +" rudder="+SeaTrial.rudder(mc.level,deck));
             if(last<1000 && t>=1000) NavigationGallery.capture(mc,role+"Sink");
             last=t;
             return;

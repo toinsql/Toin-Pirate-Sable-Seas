@@ -106,6 +106,7 @@ public final class FloodRenderer {
                 var pivot = displayed.rotationPoint();
                 stack.mulPose(FloodRenderMath.anchored(ship.getRenderData().getTransformation(camera.x, camera.y, camera.z),
                         flood.minX(), flood.minY(), flood.minZ(), pivot.x(), pivot.y(), pivot.z()));
+                boolean previous = shaders && IrisCompat.disableFaceNormalOverwrite();
                 if (iris != null) IrisCompat.beginWaterBlock(iris, IrisCompat.getWaterBlockId(level.getGameTime()), 0, 0, 0);
                 try {
                     float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
@@ -118,7 +119,10 @@ public final class FloodRenderer {
                     var ingress = FloodIngressRenderer.prepare(level, ship, flood, displayedLevels, full, visual.ingress(), chunks, pose, partial);
                     drawn |= renderShip(level, flood, displayedLevels, full, ingress, chunks, pose, stack.last(), consumer, sprite, flow);
                 }
-                finally { if (iris != null) IrisCompat.endWaterBlock(iris); }
+                finally {
+                    if (iris != null) IrisCompat.endWaterBlock(iris);
+                    if (shaders) IrisCompat.restoreFaceNormalOverwrite(previous);
+                }
             } finally { stack.popPose(); }
         }
         if (drawn) {
@@ -198,6 +202,16 @@ public final class FloodRenderer {
                             shapes.put(shape, boxes);
                         }
                         for (var box : boxes) CLIP.subtract(corners, box);
+                    }
+                    // Preserve one non-degenerate water quad for Iris tangent generation.
+                    if (CLIP.isFull()) {
+                        for (var corner : corners) {
+                            float u=(float)corner[0], v=(float)corner[2];
+                            add(consumer, matrix, vertex, normal, x+u, y+(float)corner[1], z+v, r,g,b,
+                                    texture.getU(u), texture.getV(v), light, alpha);
+                        }
+                        count++;
+                        continue;
                     }
                     for (int p = 0; p < CLIP.polygonCount() && count < MAX_QUADS; p++) {
                         for (int t = 1; t + 1 < CLIP.vertexCount(p) && count < MAX_QUADS; t++) {

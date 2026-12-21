@@ -21,9 +21,9 @@ final class RigGuide {
             case "rigging_tool" -> new String[]{"Selecione o guincho ou cunho.","Clique nos moitões e depois na verga.","A bordo, role para içar ou recolher.","Shift + rolagem gira a verga."};
             case "pulley" -> new String[]{"Ponha junto à verga ou à cinta.","Selecione até 6 moitões em ordem","entre o guincho e a verga."};
             case "cleat" -> new String[]{"Prenda à verga com a ferramenta.","Use linha no cunho para trocar entre","braço e escota. Clique para regular.","Para sustentar o mastro, ligue à cinta."};
-            case "helm" -> new String[]{"Clique nas laterais para virar.","Clique no centro para endireitar.","Use a ferramenta para ver as avarias.","O timão do Aeronautics tem prioridade."};
-            case "steering_wheel" -> new String[]{"Instale no mesmo navio que o leme.","Gire para manobrar com o barco em marcha.","O leme acompanha até 45° por lado.","Use a ferramenta para consultar o porão."};
-            case "rudder" -> new String[]{"Instale na popa, dentro da água.","Vire o timão enquanto navega.","O leme não sustenta o casco."};
+            case "helm" -> new String[]{"Timão antigo para consulta e decoração.","Use a ferramenta para ver as avarias.","Para governar, use o timão do Aeronautics."};
+            case "steering_wheel" -> new String[]{"Ligue a saída da base por eixos","ao rolamento mecânico do Create na popa.","Comece com limite de 35° por lado.","Use a ferramenta para consultar o porão."};
+            case "rudder" -> new String[]{"Na popa, aponte o rolamento mecânico","para baixo. Alinhe a pá com a proa.","Cole as pás entre si e deixe espaço","para girar. Mantenha a pá submersa.","Escolha recolocar só na posição inicial."};
             case "keel" -> new String[]{"Alinhe sob o casco, da proa à popa.","Mantenha submersa para reduzir a deriva."};
             case "wind_chicken" -> new String[]{"Instale acima do mastro.","Observe o bico para ler o vento.","Ajuste a verga para ganhar velocidade."};
             case "mast_hoop","stay","boom" -> new String[]{"Instale o suporte pelo eixo da vela.","Clique com a vela pelo lado da proa.","Use graveto para ajustar o ângulo."};

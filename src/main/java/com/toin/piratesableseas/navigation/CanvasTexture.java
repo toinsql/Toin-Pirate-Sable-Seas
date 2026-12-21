@@ -29,7 +29,7 @@ final class CanvasTexture {
             id=manager.register("sableseas_canvas",bake(key));
             CACHE.put(key,id);
         }
-        return r.reverse.length==0 ? RenderType.entityCutoutNoCull(id) : RenderType.entityCutout(id);
+        return RenderType.entityCutout(id);
     }
 
     static void clear() {

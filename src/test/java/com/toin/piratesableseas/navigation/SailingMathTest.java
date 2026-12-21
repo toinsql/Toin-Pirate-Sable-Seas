@@ -4,6 +4,16 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class SailingMathTest {
+    @Test void rudderReversesWithFlowAndLosesAuthorityWhenDryOrDamaged() {
+        assertEquals(0,SailingMath.rudderLoad(4,-1,1),1e-8);
+        assertEquals(0,SailingMath.rudderLoad(4,1,0),1e-8);
+        assertEquals(0,SailingMath.rudderLoad(0,1,1),1e-8);
+        double full=SailingMath.rudderLoad(2,1,1);
+        assertTrue(full<0);
+        assertEquals(-full,SailingMath.rudderLoad(-2,1,1),1e-8);
+        assertEquals(full/4,SailingMath.rudderLoad(2,.5,.5),1e-8);
+    }
+
     @Test void submergedCanvasCannotDriveAWreck() {
         assertEquals(0,SailingMath.dryFraction(-2,4));
         assertEquals(.5,SailingMath.dryFraction(2.07,4),1e-6);

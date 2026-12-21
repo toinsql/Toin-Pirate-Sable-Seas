@@ -17,6 +17,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 public final class NavigationGallery {
     static final boolean moving=Boolean.getBoolean("sableseas.trial");
     static final boolean trailView=Boolean.getBoolean("sableseas.trailView");
+    static final boolean deckView=Boolean.getBoolean("sableseas.deckView");
     static final int duration=trailView?760:520;
     static volatile SeaTrial trial;
     static volatile int elapsed;
@@ -33,7 +34,15 @@ public final class NavigationGallery {
                 var pos=trial.vessel.logicalPose().position();
                 var p=event.getServer().getPlayerList().getPlayers().getFirst();
                 double d=12+4*Math.clamp((Math.abs(elapsed-255)-100)/55.,0,1);
-                if (trailView && elapsed>=530)
+                if (deckView && elapsed>=530) {
+                    if(elapsed==620) System.out.println("FILL "+com.toin.piratesableseas.flood.ShipFloodManager.fill(
+                            trial.level,trial.vessel.getUniqueId().toString(),.12f));
+                    var eye=trial.vessel.logicalPose().transformPosition(trial.deck.offset(0,5,10).getCenter());
+                    var bow=trial.vessel.logicalPose().orientation().transform(new org.joml.Vector3d(0,0,-1));
+                    p.teleportTo(trial.level,eye.x,eye.y,eye.z,(float)Math.toDegrees(Math.atan2(-bow.x,bow.z)),42);
+                } else if (deckView && elapsed>=360)
+                    p.teleportTo(trial.level,pos.x()-6,pos.y()+8,pos.z()-22,-15,8);
+                else if (trailView && elapsed>=530)
                     p.teleportTo(trial.level,pos.x()-19,pos.y()+31,pos.z()-12,-34,41);
                 else if (trailView)
                     p.teleportTo(trial.level,pos.x()+17,pos.y()+31,pos.z()+22,146,55);
@@ -88,6 +97,15 @@ public final class NavigationGallery {
             }
             if(elapsed>=next && next<=duration-15) {
                 if (trailView) inspectTrail();
+                if (deckView) {
+                    var hulls=com.toin.piratesableseas.hull.HullInteriorQuery.renderHulls(mc.level,1);
+                    var pos=mc.player.position();
+                    var views=hulls.windowViews(pos.x,pos.y,pos.z,96);
+                    var deck=trial.deck.offset(1,0,6);
+                    boolean clipped=views.stream().anyMatch(v->v.map().excludesWater(deck.getX(),deck.getY(),deck.getZ()));
+                    System.out.println("DECK "+elapsed+" masks="+views.size()+" protected="+clipped);
+                    if(elapsed>140 && !clipped) throw new AssertionError("Missing dry-deck mask");
+                }
                 if(!Boolean.getBoolean("sableseas.movie")) inspect(mc);
                 capture(mc,"sea"+next);
                 next+=40;

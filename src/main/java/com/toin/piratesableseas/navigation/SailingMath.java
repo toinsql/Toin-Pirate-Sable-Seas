@@ -106,6 +106,13 @@ public final class SailingMath {
         return Math.min(2.8, 21 * area / mass) * Math.max(0, 1 - ratio * ratio);
     }
 
+    // The blade and keel form a couple. The blade sees the velocity at the stern,
+    // so its own rotation reduces incidence as the vessel enters the turn.
+    static double rudderLoad(double acrossBlade, double depth, double health) {
+        return Math.clamp(-acrossBlade * 1.65, -4.5, 4.5)
+                * Math.clamp(depth, 0, 1) * Math.clamp(health, 0, 1);
+    }
+
     public static double lateral(double forward, double slip, double angle, double immersion) {
         return Math.clamp((-forward * Math.sin(angle) - slip) * .65, -2, 2) * Math.clamp(immersion, 0, 1);
     }

@@ -86,6 +86,8 @@ class SdvMarineShaderTest {
             assertTrue(surface.contains("sableseasFoamMasks = vec3(gl_Color.a"));
             assertTrue(surface.contains("sableseasSurfacePass == 2 ? vec3(0, sign(gl_Normal.y), 0) : gl_Normal"));
             String waterFragment = SdvMarineShader.patch("/world0/gbuffers_water.fsh", expand(zip, "shaders/world0/gbuffers_water.fsh"));
+            assertTrue(waterFragment.contains("if (sableseasSurfacePass != 3) material.albedo = min"));
+            assertTrue(waterFragment.contains("material.albedo = vec4(vertexColor, sableseasFoamMasks.x);"));
             int mix = waterFragment.indexOf("material.albedo = sableFoamBlend(");
             assertTrue(mix > 0);
             assertTrue(mix > waterFragment.lastIndexOf("material.albedo.rgb = toLinear(material.albedo.rgb);"));

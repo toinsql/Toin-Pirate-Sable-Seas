@@ -16,7 +16,7 @@ O CBC decide se permite dano ao terreno e calcula a penetração. Quando a consu
 
 ## Montar uma embarcação
 
-1. Monte um convés com o Aeronautics. Coloque o timão do Aeronautics (`simulated:steering_wheel`) onde o piloto tenha boa visão. O leme do mesmo navio acompanha a rotação até 45° por lado. Se houver mais de um, tem prioridade o mais baixo e, no empate, o de menor Z e depois menor X. O timão antigo funciona na ausência dele. A direção do timão não define o avanço com velas. Deixe o leme na popa, dentro da água. Adicione a quilha na linha central, também submersa.
+1. Monte o timão do Aeronautics (`simulated:steering_wheel`) no piso. Leve a rotação da base até a popa por eixos e engrenagens do Create. Aponte um rolamento mecânico (`create:mechanical_bearing`) para baixo e escolha **Apenas colocar perto do ângulo inicial** no seletor lateral. Com a opção padrão, a pá volta à grade quando o eixo para. Segure W sobre o leme para ver o Ponder da montagem. Instale a primeira pá na face móvel, alinhada com a proa. Cole as demais pás entre si com Super Cola. Deixe espaço livre para a rotação. Comece com o limite do timão em 35° e transmissão 1:1. Se o comando ficar invertido, inverta o sentido da transmissão. Mantenha as pás e a quilha submersas. A primeira vela continua definindo a proa.
 2. Olhando para a proa, instale a verga no mastro ou um bloco à frente dele. Para uma vela de 5 × 4, use uma coluna de cinco blocos incluindo a base, coloque o centro da verga à frente do topo e prolongue dois blocos para cada lado. Deixe quatro fileiras livres sob a verga. Com a ferramenta na verga vazia, confira as medidas. Vale o braço mais curto, então 1 + 1 + 3 só comporta uma vela de largura 3. A verificação considera o recorte na posição neutra.
 3. Abra a bancada com a mão vazia. Escolha o tecido, as dimensões de 2 a 12 e o corte. Clique em **Corte simétrico** para entrar em **Quatro cantos**. Arraste cada ponto dourado na horizontal. As laterais ficam retas e o custo da lã acompanha a área. Clique novamente para desenhar as duas bordas livres. Em **Estampa**, escolha a face e pinte com o botão esquerdo. O direito apaga. Para copiar uma bandeira, segure-a na mão secundária. Também é possível arrastar um PNG ou JPEG local de até 512 × 512 e 1 MiB. Cada face recebe uma versão RGB de 32 × 32. Confira a abertura na aba **3D** e salve.
 4. Use a quantidade indicada de lã na bancada. Coloque a vela no centro da verga, clicando na face voltada para a proa. A face clicada é a frente do pano. Em cima, embaixo ou nas pontas da verga, vale o lado em que você está, no referencial do navio. A tesoura recupera a vela, o corante tinge o fundo e a vela na bancada copia o molde. A medição de espaço se aplica às novas instalações em vergas. Aros, estais, retrancas e velas antigas continuam compatíveis.
@@ -64,14 +64,14 @@ Use uma verga da largura de cada pano um bloco à frente da respectiva cinta. A 
 | Shift e scroll | Ajusta o ângulo em passos de 5° |
 | Sinal de redstone no guincho | A mudança do sinal de 0 a 15 seleciona a abertura de 0 a 100% |
 | Eixo do Create alinhado na traseira do guincho ou timão | O sentido e a velocidade do eixo controlam o mecanismo |
-| Clique nos lados ou centro do timão | Vira ou centraliza o leme |
+| Clique nos lados ou centro do timão antigo | Move apenas a roda decorativa e informa a velocidade |
 | Ferramenta de aparelhamento no timão | Envia ao chat o estado de combate, alagamento do M8, aberturas, avarias do aparelho e a maior carga entre os cabos ativos |
 | Clique na galinha | Mostra a velocidade do vento |
 | Remendo de vela no aparelho | Recupera um nível de dano |
 | Kit de reparo naval no aparelho | Após cinco minutos sem impactos, repõe até 15 blocos de tábuas, troncos ou ferro com itens do inventário |
 | Extensor no aparelho | Acrescenta cinco minutos de reconstrução, até seis vezes |
 
-No exemplo navegável, o leme tem três blocos em Z +11, de Y −5 a −3. A quilha ocupa Y −5 a cada três blocos de Z −6 até +6. Ajuste a profundidade ao calado depois da montagem. Uma lâmina que sai da água perde força mesmo quando o timão está virado.
+No exemplo navegável, em Z +11, o timão está em Y 0, o eixo em Y −1 e o rolamento em Y −2. O leme tem três blocos em Z +11, de Y −5 a −3. A quilha ocupa Y −5 a cada três blocos de Z −6 até +6. Ajuste a profundidade ao calado depois da montagem. Uma lâmina que sai da água perde força mesmo quando o timão está virado.
 
 A verga percorre no máximo 2° por tick. Um moitão alinhado na continuação de uma ponta acompanha a rotação. Para deixá-lo fixo, use a cinta ao lado do mastro. O último trecho entre o moitão e o canto da vela determina para onde a escota puxa o tecido. A carga de 100% na consulta do timão indica sobrecarga. Se ela persistir, reduza a abertura ou alivie a escota. A contagem de avarias considera peças do aparelho danificadas e ainda presentes. O percentual de água se refere ao volume interior medido pelo M8.
 
@@ -149,7 +149,24 @@ No [registro final](NAV-lag.txt), o deslocamento líquido foi de 39,98 blocos em
 
 As manobras usaram o timão anterior. O ensaio seguinte instalou o timão do Aeronautics e comandou seu ângulo no servidor. Ambos os clientes registraram o leme em 20°. Uma flecha real atingiu a vela. A perda da tábua foi simulada pela rotina de dano de explosão e remoção no servidor. O kit foi bloqueado em combate. Após adiantar o relógio de combate, o reparo em sobrevivência consumiu uma tábua e um remendo. Uma segunda brecha de 7 × 11 blocos inundou o casco sem enchimento artificial. O centro do navio desceu 20,85 blocos. Esta primeira prova não incluiu canhões ou perda de pacotes. O duelo seguinte cobre ambos.
 
+## Governo mecânico em 21/12/2026
+
+As medições de multiplayer desta página foram feitas com a transmissão anterior. Na nova prova de servidor, o brigue de 557 blocos recebeu o conjunto de governo na popa. O timão antigo foi colocado em 45° sem mover a pá. Depois o eixo do timão do Aeronautics acionou o rolamento com três pás coladas. Os ângulos são relativos à proa inicial.
+
+| Tick | Pá no rolamento | Proa | Distância da partida |
+| --- | ---: | ---: | ---: |
+| 80 | 0° | −0,16° | 5,18 m |
+| 240 | −35° | −22,89° | 16,84 m |
+| 320 | +40° | −14,24° | 22,95 m |
+| 480 | 0° | +5,91° | 34,90 m |
+
+Com a pá a −35° e +40° o rolamento permanecia montado a 0 RPM. O retorno a zero recolocou as pás na grade. Nenhum dos 26 cabos perdeu seu vínculo.
+
+Em mar aberto com Iris e Super Duper Vanilla 1.3.8, as 18 amostras mantiveram a máscara do convés. As imagens mostram a [vela pela proa](NAV-bearing-425.png), o [convés seco e o verso da vela](NAV-bearing-585.png) e o [alagamento controlado](NAV-bearing-665.png). A injeção no tick 620 testa a aparência da água interna independentemente do vazamento por uma abertura.
+
 ## QA reproduzível
+
+Use `-PseaTrial -PtrailView -PdeckView` juntos na galeria para repetir o ensaio de oclusão. A câmera passa da popa à proa, volta ao convés e o servidor injeta água no M8 no tick 620. A galeria verifica se o cliente tem a máscara do convés. Para testar o SDV, configure Iris e o pack no diretório da galeria.
 
 Com JDK 21, execute separadamente `./gradlew -I tools/verify-navigation.gradle runNavigationTest` e `./gradlew -I tools/verify-navigation.gradle runNavigationGallery`. A galeria cria um mundo no diretório de build e captura o convés e a bancada. Acrescente `-PseaTrial` à execução da galeria para montar o casco como subnível Sable no oceano. Com `-PseaMovie`, a galeria também salva uma sequência a cada dois ticks. Os comandos são programados e o observador acompanha o navio em modo espectador. As linhas TRIAL registram o movimento no servidor e FRAME mede o encaixe das escotas nos vértices renderizados. Execute `./gradlew test build` sem o script de teste para obter o artefato normal.
 

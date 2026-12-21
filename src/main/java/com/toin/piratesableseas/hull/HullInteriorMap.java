@@ -86,7 +86,7 @@ public final class HullInteriorMap {
     /** Keeps previously managed air after damage; a former wall cell remains an aperture. */
     public static HullInteriorMap computeStructural(SolidQuery solid, int minX, int minY, int minZ,
             int maxX, int maxY, int maxZ, long version, Map<Integer, List<Box>> partialShapes, HullInteriorMap previous) {
-        HullInteriorMap fresh = compute(solid, minX, minY, minZ, maxX, maxY, maxZ, 32, 6, version, partialShapes, false);
+        HullInteriorMap fresh = compute(solid, minX, minY, minZ, maxX, maxY, maxZ, 32, 6, version, partialShapes, true);
         if (previous == null) return fresh;
         BitSet bits = (BitSet) fresh.interior.clone();
         int sx = maxX - minX + 1, sz = maxZ - minZ + 1;
@@ -102,7 +102,7 @@ public final class HullInteriorMap {
 
     private static HullInteriorMap compute(SolidQuery solid, int minX, int minY, int minZ,
             int maxX, int maxY, int maxZ, int maxRayLength, int minRayHits, long version,
-            Map<Integer, List<Box>> partialShapes, boolean removeOpen) {
+            Map<Integer, List<Box>> partialShapes, boolean structural) {
         Objects.requireNonNull(solid, "solid");
         long sx = (long) maxX - minX + 1;
         long sy = (long) maxY - minY + 1;
@@ -130,7 +130,7 @@ public final class HullInteriorMap {
                     }
                     // A small breach in the floor must not erase the compartment
                     // immediately above it in the flooding classification.
-                    if (!solidBelow && !removeOpen && y == 1) {
+                    if (!solidBelow && y == 1) {
                         int by = minY + y - 1;
                         solidBelow = (x > 0 && solid.isSolid(minX + x - 1, by, minZ + z))
                                 || (x + 1 < sizeX && solid.isSolid(minX + x + 1, by, minZ + z))
@@ -156,7 +156,7 @@ public final class HullInteriorMap {
                 }
             }
         }
-        if (removeOpen && !bits.isEmpty()) removeOpenCells(solid, minX, minY, minZ, sizeX, sizeY, sizeZ, bits);
+        if (structural) includeSealedCells(solid, minX, minY, minZ, sizeX, sizeY, sizeZ, bits);
         return new HullInteriorMap(minX, minY, minZ, maxX, maxY, maxZ, sizeX, sizeZ, bits,
                 buildRenderBoxes(solid, bits, minX, minY, minZ, sizeX, sizeY, sizeZ, partialShapes), version);
     }
@@ -299,7 +299,7 @@ public final class HullInteriorMap {
 
     // Exterior access spreads across a layer and up from lower openings. Air over an
     // open deck cannot mark the protected layers below it as open.
-    private static void removeOpenCells(SolidQuery solid, int minX, int minY, int minZ,
+    private static void includeSealedCells(SolidQuery solid, int minX, int minY, int minZ,
             int sizeX, int sizeY, int sizeZ, BitSet interior) {
         int layerSize = sizeX * sizeZ;
         BitSet below = new BitSet(layerSize);
@@ -322,13 +322,16 @@ public final class HullInteriorMap {
             }
             for (int head = 0; head < tail; head++) {
                 int index = queue[head];
-                interior.clear(y * layerSize + index);
                 int x = index % sizeX;
                 if (x > 0) tail = enqueueOpen(index - 1, blocked, open, queue, tail);
                 if (x < sizeX - 1) tail = enqueueOpen(index + 1, blocked, open, queue, tail);
                 if (index >= sizeX) tail = enqueueOpen(index - sizeX, blocked, open, queue, tail);
                 if (index < layerSize - sizeX) tail = enqueueOpen(index + sizeX, blocked, open, queue, tail);
             }
+            // Eight rays can miss diagonal seams in a stepped bow. Flow can only
+            // enter through a face. Keep ray-classified breached rooms as well.
+            for (int i = open.nextClearBit(0); i < layerSize; i = open.nextClearBit(i+1))
+                if (!blocked.get(i)) interior.set(y*layerSize+i);
             BitSet previous = below;
             below = open;
             open = previous;

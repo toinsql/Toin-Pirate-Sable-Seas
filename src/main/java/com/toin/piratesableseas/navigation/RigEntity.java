@@ -275,7 +275,7 @@ public final class RigEntity extends BlockEntity {
             var d = facing().getClockWise();
             double side = hit.getLocation().subtract(worldPosition.getCenter()).dot(net.minecraft.world.phys.Vec3.atLowerCornerOf(d.getNormal()));
             angle = Math.abs(side) < .1 ? 0 : Math.clamp(angle + (side > 0 ? 15 : -15),-45,45);
-            tell(p,"Leme " + angle + "° • " + Math.round(speed * 10) / 10.0 + " m/s");
+            tell(p,"Timão antigo • " + Math.round(speed * 10) / 10.0 + " m/s • Ligue o timão do Aeronautics ao rolamento mecânico.");
         } else if (kind == Rig.SAIL_WINCH || kind == Rig.CLEAT) {
             var end=SheetTool.endpoint(this);
             if (kind==Rig.CLEAT && s.is(Items.STRING) && end!=null && end.hasSail) {

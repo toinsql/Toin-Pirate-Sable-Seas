@@ -44,7 +44,6 @@ public final class Duel {
         return BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(CBC+name)).orElseThrow().getDefaultInstance();
     }
     static BlockPos mount(SeaTrial s,int side) {return s.deck.offset(2*side,0,side);}
-    static BlockPos wheel(SeaTrial s) {return s.deck.offset(-2,0,7);}
 
     @SuppressWarnings("unchecked")
     static void arm(SeaTrial s,int side) throws Exception {
@@ -76,7 +75,7 @@ public final class Duel {
         var l=s.level;
         var gun=mount(s,side);
         if(t==-70) {
-            l.setBlockAndUpdate(wheel(s),block("simulated:steering_wheel").defaultBlockState());
+            s.transmission();
             for(int z=-6;z<=6;z++) if(Math.abs(z-side)>1)
                 for(int y=0;y<=3;y++) l.setBlockAndUpdate(s.deck.offset(side*4,y,z),Blocks.OAK_PLANKS.defaultBlockState());
             arm(s,side);
@@ -93,13 +92,13 @@ public final class Duel {
             int holes=0;
             for(int z=-6;z<=6;z++) if(Math.abs(z-side)>1)
                 for(int y=0;y<=3;y++) if(l.isEmptyBlock(s.deck.offset(side*4,y,z))) holes++;
-            var rudder=s.at(0,-4,11);
+            int rudder=SeaTrial.rudder(l,s.deck);
             var fore=s.at(0,5,-6);
             var center=s.vessel.logicalPose().position();
             var bow=s.vessel.logicalPose().orientation().transform(new org.joml.Vector3d(0,0,-1));
             int lines=(int)s.lines.stream().filter(r->SheetTool.endpoint(r)!=null).count();
             System.out.printf(Locale.ROOT,"DUEL t=%d side=%d x=%.2f y=%.2f z=%.2f yaw=%.2f rudder=%d angle=%d open=%d holes=%d lines=%d battle=%s%n",
-                t,side,center.x(),center.y(),center.z(),Math.toDegrees(Math.atan2(bow.x,-bow.z)),rudder.angle,fore.angle,fore.opening,
+                t,side,center.x(),center.y(),center.z(),Math.toDegrees(Math.atan2(bow.x,-bow.z)),rudder,fore.angle,fore.opening,
                 holes,lines,NavalCombat.watch(l,s.vessel.getUniqueId()).startsWith("Combate"));
         }
     }
@@ -131,7 +130,7 @@ public final class Duel {
         battery(a,1,t);
         battery(b,-1,t);
         if(t==-30) {
-            var deck=localToWorld(l,a.deck.offset(-2,-1,5).getCenter());
+            var deck=localToWorld(l,a.deck.offset(0,-1,9).getCenter());
             pilot.setGameMode(GameType.CREATIVE);
             pilot.getAbilities().flying=false;
             pilot.onUpdateAbilities();

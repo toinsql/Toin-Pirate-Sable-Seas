@@ -24,7 +24,7 @@ final class OceanTrails {
     private static long simulationTick;
     private static long previous = Long.MIN_VALUE;
 
-    static void tick(Minecraft mc) {
+    static void tick(Minecraft mc, java.util.List<Object> ships) {
         ClientLevel level = mc.level;
         long now = level == null ? 0 : level.getGameTime();
         if (level != world) {
@@ -40,7 +40,7 @@ final class OceanTrails {
         simulationTick++;
         Vec3 camera = mc.gameRenderer.getMainCamera().getPosition();
         FIELD.begin((int)Math.floor(camera.x),(int)Math.floor(camera.z));
-        for (Object raw : SableSubLevelHandler.getClientSubLevels(level)) {
+        for (Object raw : ships) {
             if (!(raw instanceof ClientSubLevel ship) || SableSubLevelHandler.isRemoved(ship)) continue;
             var pose = ship.logicalPose();
             var center = pose.position();

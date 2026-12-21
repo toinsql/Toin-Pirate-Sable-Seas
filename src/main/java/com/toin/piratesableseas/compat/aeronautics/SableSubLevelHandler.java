@@ -1080,6 +1080,11 @@ public final class SableSubLevelHandler {
         return transformPosition(level, new Vec3(localCom.x, localCom.y, localCom.z), localBlock, false);
     }
 
+    public static Vector3d shipCenter(ServerLevel level, BlockPos block) {
+        Object ship = containingSubLevel(level, block);
+        return ship == null ? null : worldCenterOfMass(level, block, ship);
+    }
+
     /** Returns world-space velocity at a world-space point, or null without a usable ship. */
     public static Vector3d getVelocityAtWorldPoint(ServerLevel level, BlockPos localBlock, Vector3d point) {
         if (!initialized) init();
@@ -1095,15 +1100,20 @@ public final class SableSubLevelHandler {
         return result.isFinite() ? result : null;
     }
 
+    public static void applyYawMoment(ServerLevel level, BlockPos block, double moment, double dt) {
+        if (!Double.isFinite(moment)) return;
+        applyForceAtWorldPoint(level,block,0,0,0,0,0,0,dt,true,moment);
+    }
+
     /** Applies force at a world-space point, including the resulting angular impulse. */
     public static void applyForceAtWorldPoint(ServerLevel level, BlockPos localBlock,
             double fx, double fy, double fz, double px, double py, double pz, double dt) {
-        applyForceAtWorldPoint(level,localBlock,fx,fy,fz,px,py,pz,dt,false);
+        applyForceAtWorldPoint(level,localBlock,fx,fy,fz,px,py,pz,dt,false,0);
     }
 
     /** Preserve yaw from the horizontal lever without letting mast height pitch the hull. */
     public static void applySailForce(ServerLevel level,BlockPos localBlock,double fx,double fz,double px,double pz,double dt) {
-        applyForceAtWorldPoint(level,localBlock,fx,0,fz,px,0,pz,dt,true);
+        applyForceAtWorldPoint(level,localBlock,fx,0,fz,px,0,pz,dt,true,0);
     }
 
     static Vector3d sailTorque(Vector3d point,Vector3d center,Vector3d impulse) {
@@ -1112,7 +1122,7 @@ public final class SableSubLevelHandler {
     }
 
     private static void applyForceAtWorldPoint(ServerLevel level,BlockPos localBlock,
-            double fx,double fy,double fz,double px,double py,double pz,double dt,boolean sail) {
+            double fx,double fy,double fz,double px,double py,double pz,double dt,boolean sail, double moment) {
         if (!initialized) init();
         if (!Double.isFinite(dt) || dt <= 0.0) return;
         Vector3d force = new Vector3d(fx, fy, fz);
@@ -1133,6 +1143,7 @@ public final class SableSubLevelHandler {
             Vector3d impulse = force.mul(dt);
             Vector3d torqueImpulse = sail ? sailTorque(point,center,impulse)
                     : new Vector3d(point).sub(center).cross(impulse);
+            torqueImpulse.y += moment * dt;
             Vector3d localTorque = orientation.transformInverse(new Vector3d(torqueImpulse));
             Vector3d angularDelta = orientation.transform(inverseInertia.transform(localTorque));
             Vector3d linearDelta = new Vector3d(impulse).div(mass);

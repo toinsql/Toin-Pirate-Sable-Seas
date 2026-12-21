@@ -18,9 +18,8 @@ final class DuelClient {
     }
     static void tick(Minecraft mc,BlockPos deck,int t,int last,String role) throws Exception {
         if(t>=710) { mc.stop(); return; }
-        var pos=deck.offset(-2,0,7);
-        if(!(mc.level.getBlockEntity(deck.offset(0,5,-6)) instanceof RigEntity fore)
-                || !(mc.level.getBlockEntity(deck.offset(0,-4,11)) instanceof RigEntity rudder)) return;
+        var pos=deck.offset(0,0,11);
+        if(!(mc.level.getBlockEntity(deck.offset(0,5,-6)) instanceof RigEntity fore)) return;
         if(role.equals("Pilot")) {
             if(last<65 && t>=65) {
                 handler=Class.forName("dev.simulated_team.simulated.index.SimClickInteractions")
@@ -45,7 +44,7 @@ final class DuelClient {
             }
         }
         if(last/5!=t/5) {
-            System.out.println("REPLICA t="+t+" rudder="+rudder.angle+" angle="+fore.angle+" open="+fore.opening
+            System.out.println("REPLICA t="+t+" rudder="+SeaTrial.rudder(mc.level,deck)+" angle="+fore.angle+" open="+fore.opening
                     +" holesA="+holes(mc,deck,1)+" holesB="+holes(mc,other,-1)
                     +" tool="+mc.player.getMainHandItem().is(Rig.TOOL.get()));
             NavigationGallery.inspect(mc,deck,t);

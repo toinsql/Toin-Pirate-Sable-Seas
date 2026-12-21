@@ -84,6 +84,24 @@ class HullInteriorMapTest {
         assertFalse(map.isInterior(OX + 7, OY + 2, OZ + 2));
     }
 
+    @Test void steppedBowHasNoDiagonalSeaInletsOrFoamOnDeck() {
+        // Four rays miss the corners of this diamond, but there is no open face.
+        int ox=20481032, oz=20483080;
+        var map=HullInteriorMap.computeStructural((x,y,z)-> {
+            int distance=Math.abs(x-ox)+Math.abs(z-oz);
+            return y==0 ? distance<=3 : y==1 && distance==3;
+        },ox-4,0,oz-4,ox+4,2,oz+4,1,java.util.Map.of(),null);
+        assertTrue(map.isInterior(ox,1,oz));
+        assertTrue(map.excludesWater(ox+.5,1.92,oz+.5));
+        assertFalse(map.excludesWater(ox+.5,2.03,oz+.5));
+        assertFalse(map.isInterior(ox+3,1,oz+3));
+        HullQuadClip clip=new HullQuadClip();
+        clip.reset();
+        double[][] crest={{ox,1.2,oz},{ox,1.4,oz+1},{ox+1,1.4,oz+1},{ox+1,1.2,oz}};
+        for (var box:map.renderBoxes()) clip.subtract(crest,box);
+        assertTrue(clip.isEmpty());
+    }
+
     @Test void structuralRefreshPreservesAirAfterLargerBreach() {
         boolean[][][] blocks = grid();
         hull(blocks, 3, true);

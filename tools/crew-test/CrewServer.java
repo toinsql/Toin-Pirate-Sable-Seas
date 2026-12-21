@@ -92,19 +92,19 @@ public final class CrewServer {
         var id=trial.vessel.getUniqueId();
         var pos=trial.deck.offset(1,-4,0);
         var inv=pilot.getInventory();
-        var wheelPos=trial.deck.offset(1,0,7);
+        var wheelPos=trial.wheel();
         if(t==535) {
             pilot.setGameMode(GameType.SURVIVAL);
             inv.setItem(3,new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DARK_OAK_PLANKS,2));
             inv.setItem(4,Rig.PATCH.get().getDefaultInstance());
             inv.setItem(5,Rig.KIT.get().getDefaultInstance());
             var wheel=net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse("simulated:steering_wheel"));
-            l.setBlockAndUpdate(wheelPos,wheel.defaultBlockState());
+            trial.transmission();
             System.out.println("WHEEL "+wheel);
         }
         if(t==548 || t==560) {
             var w=l.getBlockEntity(wheelPos);
-            if(w!=null) w.getClass().getMethod("updateTargetAngle",float.class).invoke(w,30f);
+            if(w!=null) w.getClass().getField("targetAngleToUpdate").setFloat(w,30f);
         }
         if(t==550) {
             var shot=net.minecraft.world.entity.EntityType.ARROW.create(l);
@@ -130,7 +130,7 @@ public final class CrewServer {
             }
         }
         if(t%10==0) System.out.println("BATTLE t="+t+" damage="+yard.damage+" hole="+l.isEmptyBlock(pos)
-            +" planks="+inv.getItem(3).getCount()+" patch="+inv.getItem(4).getCount()+" rudder="+trial.at(0,-5,11).angle
+            +" planks="+inv.getItem(3).getCount()+" patch="+inv.getItem(4).getCount()+" rudder="+SeaTrial.rudder(l,trial.deck)
             +" y="+trial.vessel.logicalPose().position().y()+" "+NavalCombat.watch(l,id)+" "
             +com.toin.piratesableseas.flood.ShipFloodManager.status(l,id.toString()));
     }

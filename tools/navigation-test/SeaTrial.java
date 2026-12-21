@@ -12,7 +12,7 @@ final class SeaTrial {
     dev.ryanhcode.sable.sublevel.SubLevel vessel;
     BlockPos deck;
     final List<RigEntity> lines=new ArrayList<>(), sails=new ArrayList<>();
-    double distance,heading,peak,roll,firstYaw,initialX,initialZ,minYaw=0,maxYaw=0;
+    double firstTurn,secondTurn,distance,heading,peak,roll,firstYaw,initialX,initialZ,minYaw=0,maxYaw=0;
     int lost, minOpening=60;
     double bowDown;
     SeaTrial(ServerLevel l,BlockPos origin,boolean assemble) {
@@ -23,7 +23,9 @@ final class SeaTrial {
             for(int x=-half;x<=half;x++) {
                 int edge=Math.abs(x)==half ? 1 : 0;
                 l.setBlockAndUpdate(origin.offset(x,-1,z),Blocks.SPRUCE_PLANKS.defaultBlockState());
-                if(edge>0) l.setBlockAndUpdate(origin.offset(x,0,z),Blocks.DARK_OAK_SLAB.defaultBlockState());
+                if(Boolean.getBoolean("sableseas.deckView") && (edge>0 || Math.abs(z)==10))
+                    l.setBlockAndUpdate(origin.offset(x,0,z),Blocks.STRIPPED_OAK_LOG.defaultBlockState());
+                else if(edge>0) l.setBlockAndUpdate(origin.offset(x,0,z),Blocks.DARK_OAK_SLAB.defaultBlockState());
                 if(edge>0 || Math.abs(z)==10) for(int i=1;i<=3;i++)
                     l.setBlockAndUpdate(origin.offset(x,-i,z),(i==2?Blocks.STRIPPED_OAK_LOG:Blocks.DARK_OAK_PLANKS).defaultBlockState());
                 l.setBlockAndUpdate(origin.offset(x,-4,z),Blocks.DARK_OAK_PLANKS.defaultBlockState());
@@ -89,14 +91,42 @@ final class SeaTrial {
 
     RigEntity at(int x,int y,int z) { return (RigEntity)level.getBlockEntity(deck.offset(x,y,z)); }
 
+    BlockPos wheel() { return deck.offset(0,0,11); }
+
+    void transmission() {
+        var shaft=net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse("create:shaft")).defaultBlockState()
+                .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.AXIS,net.minecraft.core.Direction.Axis.Y);
+        var bearing=net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse("create:mechanical_bearing")).defaultBlockState()
+                .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING,net.minecraft.core.Direction.DOWN);
+        var wheel=net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse("simulated:steering_wheel"));
+        level.setBlockAndUpdate(wheel().below(2),bearing);
+        var mount=(com.simibubi.create.content.contraptions.bearing.MechanicalBearingBlockEntity)level.getBlockEntity(wheel().below(2));
+        mount.getBehaviour(com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour.TYPE)
+                .setValue(com.simibubi.create.content.contraptions.IControlContraption.RotationMode.ROTATE_PLACE_RETURNED.ordinal());
+        level.setBlockAndUpdate(wheel().below(),shaft);
+        level.setBlockAndUpdate(wheel(),wheel.defaultBlockState());
+        var glue=com.simibubi.create.content.contraptions.glue.SuperGlueEntity.span(wheel().below(3),wheel().below(5));
+        level.addFreshEntity(new com.simibubi.create.content.contraptions.glue.SuperGlueEntity(level,glue));
+    }
+
+    static int rudder(net.minecraft.world.level.Level level,BlockPos deck) {
+        if (level.getBlockEntity(deck.offset(0,-2,11)) instanceof
+                com.simibubi.create.content.contraptions.bearing.MechanicalBearingBlockEntity b && b.getMovedContraption()!=null)
+            return Math.round(net.minecraft.util.Mth.wrapDegrees(b.getMovedContraption().getAngle(1)));
+        return 0;
+    }
+
     void step(int tick) { step(tick,true); }
     void step(int tick,boolean automatic) {
         var helm=at(-2,0,7);
         var fore=at(0,5,-6);
         if(automatic) {
+            if(tick==1) { transmission(); helm.angle=45; helm.sync(); }
             if(tick==80 || tick==240 || tick==430) {
-                helm.angle=tick==80?35:tick==240?-40:0;
-                helm.sync();
+                try {
+                    var wheel=level.getBlockEntity(wheel());
+                    wheel.getClass().getField("targetAngleToUpdate").setFloat(wheel,tick==80?35f:tick==240?-40f:0f);
+                } catch(ReflectiveOperationException ex) { throw new AssertionError(ex); }
             }
             if(tick==100 || tick==270 || tick==430) for(var r:sails) {
                 r.trimTarget=tick==100?25:tick==270?-30:0;
@@ -119,6 +149,8 @@ final class SeaTrial {
         double yaw=Math.toDegrees(Math.atan2(bow.x,-bow.z));
         if(tick==1) {initialX=point.x;initialZ=point.z;firstYaw=yaw;}
         heading=Math.IEEEremainder(yaw-firstYaw,360);
+        if(tick==240) firstTurn=heading;
+        if(tick==430) secondTurn=heading-firstTurn;
         minYaw=Math.min(minYaw,heading);
         maxYaw=Math.max(maxYaw,heading);
         distance=Math.hypot(point.x-initialX,point.z-initialZ);
@@ -129,14 +161,15 @@ final class SeaTrial {
             peak=Math.max(peak,r.rigging.line.tension);
         }
         if(tick>=140) minOpening=Math.min(minOpening,fore.opening);
-        if(tick%40==0) {
-            var blade=at(0,-5,11);
-            var bp=localToWorld(level,blade.getBlockPos().getCenter());
-            if(bp!=null) System.out.println("RUDDER immersion="+(floodWaterSurface(level,bp.x,bp.y,bp.z,level.getGameTime())-bp.y+.5)+" speed="+blade.speed);
+        if(automatic && (tick==90 || tick==125 || tick==300 || tick==460)
+                && level.getBlockEntity(wheel().below(2)) instanceof com.simibubi.create.content.contraptions.bearing.MechanicalBearingBlockEntity b) {
+            var rotor=b.getMovedContraption();
+            System.out.println("BEARING tick="+tick+" rpm="+b.getSpeed()+" running="+b.isRunning()+" angle="+rudder(level,deck)
+                    +" blocks="+(rotor==null?0:rotor.getContraption().getBlocks().size())+" error="+b.getLastAssemblyException());
         }
         if(tick%40==0 || tick==1) System.out.printf(Locale.ROOT,
             "TRIAL t=%d x=%.2f y=%.2f z=%.2f net=%.2f yaw=%.2f tiltMax=%.2f helm=%d rudder=%d cloth=%d wind=%.2f peak=%.3f lost=%d%n",
-            tick,point.x,point.y,point.z,distance,heading,roll,helm.angle,at(0,-4,11).angle,fore.opening,fore.pressure,peak,lost);
+            tick,point.x,point.y,point.z,distance,heading,roll,helm.angle,rudder(level,deck),fore.opening,fore.pressure,peak,lost);
     }
     RigEntity place(net.minecraft.server.level.ServerLevel level,int x,int y,int z,Rig rig) {
         var pos=origin.offset(x,y,z);

@@ -1,5 +1,13 @@
 # Sable Seas - Progress
 
+## 21/12/2026 — Governo mecânico e oclusão no cliente em `codex/m8-flooding`
+
+- O servidor lê a rotação da contraption do rolamento vertical e a velocidade de cada pá submersa. O braço relativo ao centro de massa produz momento de guinada. A roda antiga deixou de governar o navio. [Montagem do leme](docs/notes/NAV.md).
+- A remoção do Wakes em `fdd8dd6` também retirou a atualização do mapa de interiores no cliente. Restaurada antes da publicação do snapshot, compartilhando a consulta de subníveis com as esteiras. O mapa estrutural inclui células cercadas por faces mesmo nas proas diagonais. A água do M8 continua independente.
+- A vela tem duas faces com normais opostas, impressão espelhada por padrão e arte traseira opcional. O passe 3 do SDV 1.3.8 usa pigmento do bioma e cobertura do alagamento sem a espuma de margem. A água interna usa quads inteiros quando não há recorte.
+- Passaram 466 testes JUnit e `sdvMarineCheck` no driver AMD. Após incluir a cena Ponder, `assemble` e os seis GameTests passaram. No ensaio inicial, o modo padrão do bearing desmontou as pás ao parar o eixo. Configurado o modo de retorno à posição inicial no brigue de QA. As três pás permaneceram em −35° e +40° a zero RPM e a proa foi de −22,89° para +5,91°. Deslocamento de 34,90 m em 480 ticks com 26 cabos.
+- Galeria final com Iris e SDV 1.3.8 em mar aberto, 56,99 m em 760 ticks. O cliente manteve a proteção do convés em 18/18 amostras. Fotos em NAV.md antes e depois de encher a grade de alagamento no tick 620. Limitado o brilho da água interna após a primeira captura com reflexo solar saturado. O harness de tripulação compilou. Pendentes repetir multiplayer, visualizar a cena Ponder em jogo e validar outros packs.
+
 ## 21/12/2026 — Esteiras nativas em `codex/m8-flooding`
 
 - Removidos o JAR do Wakes, a ponte de partículas e nós, os quatro mixins de compatibilidade, o acessor de partículas e as implementações desativadas. As cópias locais de QA e as fontes temporárias do terceiro ficaram fora do projeto. A máscara de casco e a malha de ondas alimentam as [esteiras](docs/notes/ESTEIRAS.md).

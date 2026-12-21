@@ -30,6 +30,7 @@ gradle.beforeProject { project ->
             gameDirectory.set(gallery)
             systemProperty('sableseas.gallery','true')
             systemProperty('sableseas.trailView',project.hasProperty('trailView').toString())
+            systemProperty('sableseas.deckView',project.hasProperty('deckView').toString())
             systemProperty('sableseas.trial',project.hasProperty('seaTrial').toString())
             systemProperty('sableseas.movie',project.hasProperty('seaMovie').toString())
             taskBefore(galleryMods)
