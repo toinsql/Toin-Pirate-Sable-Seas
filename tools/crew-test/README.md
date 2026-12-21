@@ -20,6 +20,12 @@ python tools/crew-test/compare.py $root rota1 "$root/rota1.csv"
 ./gradlew.bat test build --offline --no-daemon
 ```
 
+## Atraso, remontagem e avarias
+
+Para incluir 90 ms por sentido nos dois protocolos, acrescente `-PcrewLag` ao Gradle da preparação. Em outro terminal execute `python tools/crew-test/lag.py 90` antes do lançador. A ponte local TCP e UDP usa 25585 e encaminha para 25584. Aguarde os dois registros TCP e dois UDP. A ponte sai após dez minutos. Faça a comparação apenas quando o servidor terminar.
+
+O teste desmonta com `SubLevelAssemblyHelper.moveBlocks` sem giro e remonta antes de pilotar. A ferramenta é selecionada antes da desmontagem. Depois da navegação, instala a roda do Simulated, comanda seu ângulo pelo servidor, dispara uma flecha e reproduz a perda de tábuas pela rotina de dano e remoção. O ensaio antecipa só o relógio do combate para testar a reconstrução em sobrevivência. A segunda brecha usa o fluxo do porão sem comando de enchimento.
+
 O servidor publica no arquivo de relógio apenas a origem local do convés e o tick de partida. O piloto automatizado usa cliques no timão pelo cliente e o pacote normal da ferramenta. O servidor equipa a ferramenta vinculada ao guincho de vante e altera o vento pelo comando do mod. O observador é um segundo processo em modo espectador. As leituras são feitas nos clientes a cada cinco ticks. Compare as linhas com o mesmo tempo de jogo. Não interprete diferenças de estado como latência de rede medida em milissegundos.
 
 O comparador verifica os marcos de manobra, o vínculo do piloto ao navio, a presença de quatro malhas e 26 cabos, as oito escotas, o limite do pano e a ausência de erros de movimento antecipado. O JAR normal deve ser gerado sem o script de inicialização do Gradle.

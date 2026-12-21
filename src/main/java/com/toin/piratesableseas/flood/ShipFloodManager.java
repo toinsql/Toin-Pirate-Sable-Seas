@@ -30,6 +30,7 @@ public final class ShipFloodManager {
         HullInteriorMap map;
         FloodGrid grid;
         boolean changed;
+        int submergedFaces;
         long lastSeen;
         byte[] sent;
         int minX, minY, minZ, sizeX, sizeY, sizeZ;
@@ -141,6 +142,7 @@ public final class ShipFloodManager {
                 it.remove();
             }
             if (gameTime % 2 == 0) {
+                current.submergedFaces=0;
                 BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
                 double[] world = new double[3];
                 double[] opening = new double[3];
@@ -210,6 +212,7 @@ public final class ShipFloodManager {
                             transform(pose, x + 0.5, y + 0.5, z + 0.5, world);
                             double head = Math.max(0, SableSubLevelHandler.floodWaterSurface(level, world[0], world[1], world[2], gameTime)
                                     - (world[1] - 0.5));
+                            if (head > .5) current.submergedFaces++;
                             if (head > 0 && !wetOpening[0]) {
                                 System.arraycopy(world, 0, opening, 0, 3);
                                 wetOpening[0] = true;
@@ -247,7 +250,7 @@ public final class ShipFloodManager {
                 }
                 ships.entrySet().removeIf(e -> gameTime - e.getValue().lastSeen > 200);
             }
-            return FloodBuoyancyMath.hydrostatics(volume, map.interiorCount(), massScale, waterLoad);
+            return FloodBuoyancyMath.hydrostatics(volume, map.interiorCount(), massScale, waterLoad,ship.submergedFaces);
         } catch (Throwable ignored) {
             return FloodBuoyancyMath.DRY;
         }

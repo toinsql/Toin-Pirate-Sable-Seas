@@ -13,6 +13,28 @@ import static com.toin.piratesableseas.compat.aeronautics.SableSubLevelHandler.*
 
 public final class Navigation {
     private static final Set<RigEntity> loaded = Collections.newSetFromMap(new WeakHashMap<>());
+    private record Wheel(BlockPos pos,int angle,long tick) {}
+    private static final Map<SubLevel,Wheel> wheels=new WeakHashMap<>();
+
+    public static void wheel(net.minecraft.world.level.block.entity.BlockEntity wheel,float degrees) {
+        if (!(wheel.getLevel() instanceof ServerLevel level) || !Float.isFinite(degrees)) return;
+        var pos=wheel.getBlockPos();
+        var ship=Sable.HELPER.getContaining(level,pos);
+        if (ship==null) return;
+        long tick=level.getGameTime();
+        var prev=wheels.get(ship);
+        // Stable priority for ships carrying several decorative wheels.
+        if (prev==null || tick-prev.tick>1 || pos.compareTo(prev.pos)<=0)
+            wheels.put(ship,new Wheel(pos,Math.clamp(Math.round(degrees),-45,45),tick));
+    }
+
+    static RigEntity drum(Level level,UUID id) {
+        for(var r:loaded)
+            if(!r.isRemoved() && r.getLevel()==level && id.equals(r.drumId)
+                    && (r.kind==Rig.SAIL_WINCH || r.kind==Rig.CLEAT)
+                    && level.hasChunkAt(r.getBlockPos()) && level.getBlockEntity(r.getBlockPos())==r) return r;
+        return null;
+    }
     static void track(RigEntity rig) { loaded.add(rig); }
 
     public static void projectileFlight(net.neoforged.neoforge.event.tick.EntityTickEvent.Post event) {
@@ -81,8 +103,22 @@ public final class Navigation {
         return first;
     }
 
-    static String report(ServerLevel level,RigEntity helm) {
-        var ship=Sable.HELPER.getContaining(level,helm.getBlockPos());
+    public static void inspectWheel(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
+        if (!event.getItemStack().is(Rig.TOOL.get())) return;
+        var level=event.getLevel();
+        var pos=event.getPos();
+        if (!net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock())
+                .toString().equals("simulated:steering_wheel")) return;
+        if (level instanceof ServerLevel server)
+            event.getEntity().sendSystemMessage(net.minecraft.network.chat.Component.literal(report(server,pos)));
+        event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+        event.setCanceled(true);
+    }
+
+    static String report(ServerLevel level,RigEntity helm) { return report(level,helm.getBlockPos()); }
+
+    private static String report(ServerLevel level,BlockPos pos) {
+        var ship=Sable.HELPER.getContaining(level,pos);
         if (ship==null) return "Monte o navio para consultar o timão";
         int count=0,damaged=0;
         double load=0;
@@ -181,11 +217,17 @@ public final class Navigation {
             double x = (bounds.minX()+bounds.maxX())*.5;
             double z = (bounds.minZ()+bounds.maxZ())*.5;
             double surface = floodWaterSurface(level,x,bounds.minY(),z,level.getGameTime());
-            if (bounds.minY() <= surface+1 && bounds.maxY() >= surface) drive(level,parts);
+            if (bounds.minY() <= surface+1 && bounds.maxY() >= surface) drive(level,parts,surface);
+            else if(bounds.maxY()<surface) for(var r:parts) {
+                if(r.hasSail && r.pressure!=0) {
+                    r.pressure=0;
+                    r.sync();
+                }
+            }
         });
     }
 
-    private static void drive(ServerLevel level, List<RigEntity> parts) {
+    private static void drive(ServerLevel level, List<RigEntity> parts,double waterline) {
         parts.sort(Comparator.comparing(RigEntity::getBlockPos));
         RigEntity helm = null, first = null;
         double total = 0;
@@ -202,6 +244,9 @@ public final class Navigation {
         var q = getOrientationFor(level,pos);
         if (mass <= 0 || q == null || q.transform(new Vector3d(0,1,0)).y < .26) return;
         var dir = ref.facing();
+        var wheel=wheels.get(Sable.HELPER.getContaining(level,pos));
+        int steering=wheel!=null && level.getGameTime()-wheel.tick<=1 ? wheel.angle
+                : helm!=null && helm.damage<4 ? helm.angle : 0;
         var bow = q.transform(new Vector3d(dir.getStepX(),0,dir.getStepZ()));
         bow.y = 0;
         bow.normalize();
@@ -229,6 +274,8 @@ public final class Navigation {
                     double shadow = SailingMath.exposure(along,across,diff.getY(),other.width,other.height);
                     r.exposure = Math.min(r.exposure,1-(1-shadow)*other.opening/60.);
                 }
+                var head=localToWorld(level,r.getBlockPos().getCenter());
+                if(head!=null) r.exposure*=SailingMath.dryFraction(head.y-waterline,r.height*r.opening/60.);
             }
             total += r.area()*r.exposure;
         }
@@ -255,7 +302,7 @@ public final class Navigation {
                         r.sync();
                     }
                 } else r.overload=Math.max(0,r.overload-2);
-                if (Math.abs(pressure-r.pressure) > .5 && level.getGameTime()%5 == 0) {
+                if ((Math.abs(pressure-r.pressure) > .5 || pressure==0 && r.pressure!=0) && level.getGameTime()%5 == 0) {
                     r.pressure = (float)pressure;
                     r.sync();
                 }
@@ -264,11 +311,13 @@ public final class Navigation {
                 double share = r.area()*r.exposure/total;
                 ahead = SailingMath.acceleration(mass,total,fwd,target) * share;
                 lateral = Math.clamp((wind.dot(side)-slip)*.025,-.35,.35) * share;
-                point.y -= r.height * r.opening / 120.;
+                applySailForce(level,block,mass*(ahead*bow.x+lateral*side.x),
+                        mass*(ahead*bow.z+lateral*side.z),point.x,point.z,.05);
+                continue;
             } else {
                 double surface = floodWaterSurface(level,point.x,point.y,point.z,level.getGameTime());
                 if (!Double.isFinite(surface)) continue;
-                int angle = r.kind == Rig.RUDDER && helm != null && helm.damage < 4 ? helm.angle : 0;
+                int angle = r.kind == Rig.RUDDER ? steering : 0;
                 if (r.angle != angle) { r.angle = angle; r.sync(); }
                 lateral = SailingMath.lateral(fwd,slip,Math.toRadians(angle),surface-point.y+.5)
                         * (4-r.damage)/4. / Math.sqrt(r.kind==Rig.RUDDER?rudders:keels);

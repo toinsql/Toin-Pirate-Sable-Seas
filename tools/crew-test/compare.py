@@ -50,6 +50,7 @@ for role,log,frames in zip(roles[1:],logs[1:],views):
     print(role,len(frames), 'frames', [s for s in log if s.startswith('CREW ')][:6])
     assert not any('movement packet for a non-existent' in s or 'Error in onClientTick' in s for s in log)
     assert all(int(f['meshes'])==4 and int(f['ropes'])==26 and int(f['sheets'])==8
+               and ('returns' not in f or int(f['returns'])==8)
                and float(f['gap'])<.001 and float(f['min'])>=0 for f in frames.values())
 assert all(f['aboard']=='true' and int(f['lines'])==26 for f in server.values())
 assert float(travel[max(travel)]['net'])>12
@@ -62,4 +63,25 @@ for frames in views:
 for t,goal in [(110,(30,25,60)),(195,(30,25,15)),(330,(-30,-30,15)),(410,(-30,-30,60)),(510,(0,0,60))]:
     assert any(all(state(series[tick])==goal for series in [server,*clients])
                for tick in times if abs(tick-t)<=5), ('Missed command',t)
+if any(line.startswith('REMOUNT ') for line in logs[0]):
+    def entry(prefix):
+        return next(line for line in logs[0] if line.startswith(prefix))
+    uid = entry('ASSEMBLED tool=').split('=')[1]
+    assert uid != 'null' and ('tool='+uid) in entry('DRYDOCK ')
+    assert ('tool='+uid+' active=26') in entry('REMOUNT ')
+    print(entry('DRYDOCK '),entry('REMOUNT '))
+    battle = records(logs[0],'BATTLE')
+    stages = [battle]+[records(log,'BATTLEVIEW') for log in logs[1:]]
+    for role,stage in zip(roles,stages):
+        assert any(int(s['rudder'])!=0 for s in stage.values()), role+' wheel'
+        assert any(550<t<595 and int(s['damage'])>0 and s['hole']=='true' for t,s in stage.items()), role+' hit'
+        assert any(600<=t<650 and int(s['damage'])==0 and s['hole']=='false' for t,s in stage.items()), role+' repair'
+        assert any(t>=700 and s['hole']=='true' for t,s in stage.items()), role+' breach'
+        print(role,'wheel, damage, repair, breach OK')
+    assert battle[580]['planks']=='2' and battle[600]['planks']=='1' and battle[600]['patch']=='0'
+    drop = float(battle[640]['y'])-float(battle[max(battle)]['y'])
+    print('Descent',round(drop,2))
+    assert drop>6 and not any(line.startswith('SATURATE') for line in logs[0])
+    for log in logs[1:]:
+        assert not any('UDP channel exception' in line for line in log)
 print('PASS')

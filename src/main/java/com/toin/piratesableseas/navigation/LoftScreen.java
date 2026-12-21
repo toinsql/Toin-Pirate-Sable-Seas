@@ -15,7 +15,8 @@ public final class LoftScreen extends Screen {
     private int cut,w,h,fabric,x,y;
     private byte[] art,reverse,profile;
     private int tab,ink=0x812b23,reef=60;
-    private boolean back,symmetry=true;
+    private boolean back,symmetry=true,corners;
+    private int handle=-1;
     private String message="Arraste PNG ou JPEG aqui";
     private static final String[] SHAPES={"Retangular","Triangular","Buja","Trapézio","Livre"};
     private static final String[] FABRICS={"Algodão","Lona","Lona reforçada"};
@@ -34,6 +35,7 @@ public final class LoftScreen extends Screen {
         reverse=rig.reverse.clone();
         profile=rig.profile.clone();
         symmetry=profile.length==17;
+        corners=profile.length==4;
         preview=new RigEntity(rig.getBlockPos(),Rig.YARD.block.get().defaultBlockState());
         preview.setLevel(Minecraft.getInstance().level);
         preview.hasSail=true;
@@ -53,14 +55,27 @@ public final class LoftScreen extends Screen {
         button(191,7,61,"Estampa",()->page(1));
         button(254,7,32,"3D",()->page(2));
         if (tab==0) {
-            button(154,30,130,"Trocar molde",() -> cut=(cut+1)%5);
+            button(154,30,130,"Trocar molde",() -> {cut=(cut+1)%5; page(0); });
             button(154,51,62,"Largura",() -> w=w==12?2:w+1);
             button(222,51,62,"Altura",() -> h=h==12?2:h+1);
             button(154,72,130,"Trocar tecido",() -> fabric=(fabric+1)%3);
-            button(154,93,130,symmetry?"Corte simétrico":"Bordas livres",() -> {
-                symmetry=!symmetry;
-                profile=java.util.Arrays.copyOf(profile,symmetry?17:34);
-                if (!symmetry) System.arraycopy(profile,0,profile,17,17);
+            button(154,93,130,corners?"Quatro cantos":symmetry?"Corte simétrico":"Bordas livres",() -> {
+                if (!corners && symmetry) {
+                    corners=true;
+                    symmetry=false;
+                    profile=new byte[]{profile[0],profile[16],profile[0],profile[16]};
+                    cut=4;
+                    page(0);
+                    return;
+                }
+                if (corners) {
+                    profile=SailingMath.expandCorners(profile);
+                    corners=false;
+                }
+                else {
+                    symmetry=true;
+                    profile=java.util.Arrays.copyOf(profile,17);
+                }
                 page(0);
             });
         } else {
@@ -173,13 +188,18 @@ public final class LoftScreen extends Screen {
             int px=x+12+i*4, py=y+31+j*4;
             g.fill(px,py,px+4,py+4,0xff000000|color);
         }
+        if(tab==0 && corners && cut==4) for(int k:new int[]{0,1,2,3}) {
+            int a=x+76+(k<2?-4:4)*profile[k], b=y+31+128*(k%2);
+            g.fill(a-4,b-4,a+4,b+4,0xff251811);
+            g.fill(a-3,b-3,a+3,b+3,0xffffcb6a);
+        }
         if(tab!=1) {
             g.drawString(font,SHAPES[cut]+" • "+w+" × "+h,x+156,y+121,0xffffe8ba);
             g.drawString(font,FABRICS[fabric],x+156,y+134,0xffffe8ba);
             g.drawString(font,"Lã × "+SailingMath.cost(w,h,cut,profile,fabric),x+156,y+147,0xffb1e4c4);
         }
-        g.drawString(font,message,x+10,y+165,0xffe9d4ac);
-        g.drawString(font,tab==0?"Desenhe o contorno":tab==1?"Direito apaga":"Vela "+Math.round(reef*100/60f)+"%",x+10,y+179,0xffb1e4c4);
+        g.drawString(font,tab==0 && corners && cut==4?"Arraste os cantos":message,x+10,y+165,0xffe9d4ac);
+        g.drawString(font,tab==0?(corners?"Bordas retas":"Desenhe o contorno"):tab==1?"Direito apaga":"Vela "+Math.round(reef*100/60f)+"%",x+10,y+179,0xffb1e4c4);
         super.render(g,mx,my,tick);
         if(tab==1) for(var dye:net.minecraft.world.item.DyeColor.values()) {
             int i=dye.getId(), a=x+157+i%8*16,b=y+121+i/8*19;
@@ -191,6 +211,11 @@ public final class LoftScreen extends Screen {
     @Override public void renderBackground(GuiGraphics g,int mx,int my,float tick) {}
     private boolean draw(double mx,double my,int button) {
         double u=(mx-x-12)/128,v=(my-y-31)/128;
+        if (tab==0 && corners && handle>=0) {
+            cut=4;
+            SailingMath.moveCorner(profile,handle,u);
+            return true;
+        }
         if(u<0 || u>=1 || v<0 || v>=1 || tab==2) return false;
         if (tab==1) {
             byte[] pixels=current();
@@ -199,6 +224,7 @@ public final class LoftScreen extends Screen {
             put(pixels,(int)(u*32),(int)(v*32),button==1?source.color:ink);
             setArt(pixels);
         } else {
+            if(corners) return false;
             cut=4;
             int edge=!symmetry && u>.5 ? 17 : 0;
             profile[edge+(int)Math.round(v*16)]=(byte)Math.clamp(Math.round(Math.abs(u-.5)*32),1,16);
@@ -206,6 +232,9 @@ public final class LoftScreen extends Screen {
         return true;
     }
     @Override public boolean mouseClicked(double mx,double my,int b) {
+        handle=-1;
+        if(tab==0 && corners && mx>=x+6 && mx<=x+146 && my>=y+25 && my<=y+164)
+            handle=(mx<x+76?0:2)+(my<y+95?0:1);
         return draw(mx,my,b) || super.mouseClicked(mx,my,b);
     }
     @Override public boolean mouseDragged(double mx,double my,int b,double dx,double dy) {

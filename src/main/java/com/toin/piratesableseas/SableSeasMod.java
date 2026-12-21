@@ -79,6 +79,7 @@ public class SableSeasMod {
         NeoForge.EVENT_BUS.addListener(com.toin.piratesableseas.hull.HullDamageManager::repair);
         NeoForge.EVENT_BUS.addListener(com.toin.piratesableseas.hull.HullDamageManager::projectile);
         NeoForge.EVENT_BUS.addListener(com.toin.piratesableseas.navigation.NavalCombat::projectile);
+        NeoForge.EVENT_BUS.addListener(com.toin.piratesableseas.navigation.Navigation::inspectWheel);
         NeoForge.EVENT_BUS.addListener(com.toin.piratesableseas.navigation.Navigation::projectileFlight);
         NeoForge.EVENT_BUS.addListener(com.toin.piratesableseas.navigation.NavalCombat::explosion);
         NeoForge.EVENT_BUS.addListener((BlockEvent.BreakEvent event) -> com.toin.piratesableseas.hull.HullDamageManager.edited(event));

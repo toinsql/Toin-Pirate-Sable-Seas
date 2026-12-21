@@ -15,6 +15,7 @@ import static com.toin.piratesableseas.compat.aeronautics.SableSubLevelHandler.*
 public final class RigRenderer implements BlockEntityRenderer<RigEntity> {
     private static final RenderType FABRIC = RenderType.entityCutoutNoCull(
             ResourceLocation.withDefaultNamespace("textures/block/white_wool.png"));
+    private final WeakHashMap<RigEntity,LinePhysics.Span[]> clewlines=new WeakHashMap<>();
     private final WeakHashMap<RigEntity,CanvasMesh> meshes = new WeakHashMap<>();
     private final WeakHashMap<RigEntity,RigMotion> motions=new WeakHashMap<>();
     private final WeakHashMap<RigEntity,LinePhysics.Span[]> lines=new WeakHashMap<>();
@@ -206,7 +207,26 @@ public final class RigRenderer implements BlockEntityRenderer<RigEntity> {
         for(int i=0;i<=n;i+=Math.max(1,n/8)) {
             segment(pose,wood,light,p.x[i],.045,0,p.x[i],-.07,offset,.04,0x8f673c);
         }
+        var tackles=clewlines.computeIfAbsent(r,k->new LinePhysics.Span[]{new LinePhysics.Span(),new LinePhysics.Span()});
+        int mast=RigLayout.column(r.getLevel(),r.getBlockPos().relative(r.facing()))?1:
+                RigLayout.column(r.getLevel(),r.getBlockPos().relative(r.facing().getOpposite()))?-1:0;
+        double yaw=Math.toRadians(m.angle);
+        double theta=Math.toRadians(r.facing().toYRot()+m.angle);
+        var g=new Vector3d(m.gravity).rotateY(theta);
+        var wind=new Vector3d(m.wind).rotateY(theta);
         for(int i=0;i<=n;i+=n) {
+            int side=i==0?-1:1;
+            // Head earrings secure the upper corners to the yardarms.
+            segment(pose,wood,light,p.x[i],-.07,offset,side*(r.width*.5-.08),0,0,.057,0xb48a54);
+            int clew=mesh.corner(side);
+            var line=tackles[i/n];
+            // Bring each clew back through a block on the mast collar as the yard turns.
+            double ax=mast*Math.sin(yaw)+side*.17, az=mast*Math.cos(yaw);
+            line.solve(now,ax,-.14,az,p.x[clew],-p.y[clew]-.07,offset+p.z[clew],
+                    .003+.032*mesh.opening,g.x+.12*wind.x,g.y,g.z+.12*wind.z);
+            var q=line.p;
+            for(int j=0;j<line.count;j++)
+                segment(pose,wood,light,q.x[j],q.y[j],q.z[j],q.x[j+1],q.y[j+1],q.z[j+1],.045,0x946638);
             int b=n*(n+1)+i;
             box(wood,pose.last(),light,p.x[b],-p.y[b]-.07,offset+p.z[b],.113,.113,.113,0x785133);
         }

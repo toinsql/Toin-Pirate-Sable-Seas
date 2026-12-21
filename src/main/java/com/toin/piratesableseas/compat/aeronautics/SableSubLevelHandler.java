@@ -1267,6 +1267,21 @@ public final class SableSubLevelHandler {
     /** Applies force at a world-space point, including the resulting angular impulse. */
     public static void applyForceAtWorldPoint(ServerLevel level, BlockPos localBlock,
             double fx, double fy, double fz, double px, double py, double pz, double dt) {
+        applyForceAtWorldPoint(level,localBlock,fx,fy,fz,px,py,pz,dt,false);
+    }
+
+    /** Preserve yaw from the horizontal lever without letting mast height pitch the hull. */
+    public static void applySailForce(ServerLevel level,BlockPos localBlock,double fx,double fz,double px,double pz,double dt) {
+        applyForceAtWorldPoint(level,localBlock,fx,0,fz,px,0,pz,dt,true);
+    }
+
+    static Vector3d sailTorque(Vector3d point,Vector3d center,Vector3d impulse) {
+        // Project the application point onto the horizontal plane through the centre of mass.
+        return new Vector3d(point.x-center.x,0,point.z-center.z).cross(impulse);
+    }
+
+    private static void applyForceAtWorldPoint(ServerLevel level,BlockPos localBlock,
+            double fx,double fy,double fz,double px,double py,double pz,double dt,boolean sail) {
         if (!initialized) init();
         if (!Double.isFinite(dt) || dt <= 0.0) return;
         Vector3d force = new Vector3d(fx, fy, fz);
@@ -1285,7 +1300,8 @@ public final class SableSubLevelHandler {
             Object inverse = tracker.getClass().getMethod("getInverseInertiaTensor").invoke(tracker);
             if (!(inverse instanceof Matrix3dc inverseInertia)) return;
             Vector3d impulse = force.mul(dt);
-            Vector3d torqueImpulse = new Vector3d(point).sub(center).cross(impulse);
+            Vector3d torqueImpulse = sail ? sailTorque(point,center,impulse)
+                    : new Vector3d(point).sub(center).cross(impulse);
             Vector3d localTorque = orientation.transformInverse(new Vector3d(torqueImpulse));
             Vector3d angularDelta = orientation.transform(inverseInertia.transform(localTorque));
             Vector3d linearDelta = new Vector3d(impulse).div(mass);
@@ -1958,6 +1974,12 @@ public final class SableSubLevelHandler {
      * Generates an adaptive 2D hull contact grid based on the sublevel's plot bounding box
      * and local Center of Mass. Reuses existing point state machine tracking if bounds have not changed.
      */
+    // High Seas volume proxy, bounded by height. Mass per unit footprint moderates spars and light decks.
+    static double sailingDraft(double area,double height,double mass) {
+        double density=Math.clamp(Math.sqrt(Math.max(0,mass)/area),.7,1.25);
+        return Math.max(.6,Math.min(height*.7, .55+area*height/1200.*density));
+    }
+
     private static CachedHullData generateHullData(Object subLevel, CachedHullData existingData, long gameTime) {
         double minX = -3.0, maxX = 3.0;
         double minY = -1.0, maxY = 2.0;
@@ -2035,8 +2057,32 @@ public final class SableSubLevelHandler {
             } catch (Throwable ignored) {}
         }
 
+        // Only solid ship layers determine the waterline. A blade below the hull supplies drag only.
+        if (!isFallback && subLevel instanceof dev.ryanhcode.sable.sublevel.ServerSubLevel ship) {
+            var level=ship.getLevel();
+            var pos=new BlockPos.MutableBlockPos();
+            boolean found=false;
+            for (;minY<maxY;minY++) {
+                scan: for(int x=(int)minX;x<maxX;x++) for(int z=(int)minZ;z<maxZ;z++) {
+                    pos.set(x,(int)minY,z);
+                    if (!level.hasChunkAt(pos)) continue;
+                    var state=level.getBlockState(pos);
+                    if (!state.isAir() && !state.is(com.toin.piratesableseas.navigation.Rig.RUDDER.block.get())
+                            && !(state.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock)) {
+                        found=true;
+                        break scan;
+                    }
+                }
+                if (found) break;
+            }
+            if (!found) return new CachedHullData(java.util.List.of(),1,1,1,1,new Vector3d(),
+                    minX,maxX,minZ,maxZ,true,gameTime);
+        }
+        double draft=sailingDraft(Math.max(1,(maxX-minX)*(maxZ-minZ)),Math.max(1,maxY-minY),getMass(subLevel));
         // If bounds have not changed, reuse existing points to preserve impact state machine without reset
         if (existingData != null && !existingData.isFallback() && !isFallback &&
+            Math.abs(existingData.spanY()-(maxY-minY))<.1 &&
+            Math.abs(existingData.defaultDraft()-draft)<.01 &&
             Math.abs(existingData.bMinX() - minX) < 0.1 &&
             Math.abs(existingData.bMaxX() - maxX) < 0.1 &&
             Math.abs(existingData.bMinZ() - minZ) < 0.1 &&
@@ -2122,7 +2168,7 @@ public final class SableSubLevelHandler {
             points.add(p.withWeight(weightPerPoint));
         }
 
-        double defaultDraft = Math.min(2.0, Math.max(0.6, spanY * 0.35));
+        double defaultDraft = draft;
         Vector3d comPlot = (com != null && comMatchesBounds) ? new Vector3d(com) : new Vector3d((minX + maxX) * 0.5, (minY + maxY) * 0.5, (minZ + maxZ) * 0.5);
 
         return new CachedHullData(

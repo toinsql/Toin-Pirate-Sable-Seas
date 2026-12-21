@@ -50,6 +50,21 @@ class FloodGridTest {
         return x == OX + 7 && y == OY + 2 && z == OZ + 2 ? 2 : 0;
     }
 
+    @Test void submergedFloorBreachFeedsTheLayerAboveWithoutCrossingADeck() {
+        FloodGrid grid=hull();
+        blocks[7][0][4]=false;
+        int x=OX+7,z=OZ+4;
+        grid.set(x,OY+1,z,1);
+        grid.step(solid,(a,b,c)->4,.1,.3,false);
+        assertEquals(.06,grid.get(x,OY+2,z),1e-6);
+        assertEquals(1.06,grid.totalVolume(),1e-6);
+        blocks[7][2][4]=true;
+        grid.fill(0);
+        grid.set(x,OY+1,z,1);
+        grid.step(solid,(a,b,c)->4,.1,.3,false);
+        assertEquals(1,grid.totalVolume(),1e-6);
+    }
+
     @Test void sealedHullStaysDry() {
         FloodGrid grid = hull();
         for (int i = 0; i < 100; i++) assertFalse(grid.step(solid, this::head, 0.1, 0.3));

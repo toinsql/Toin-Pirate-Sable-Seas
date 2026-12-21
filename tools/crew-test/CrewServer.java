@@ -22,7 +22,7 @@ public final class CrewServer {
         var l=server.overworld();
         var pilot=server.getPlayerList().getPlayerByName("Pilot");
         var observer=server.getPlayerList().getPlayerByName("Observer");
-        if(Files.exists(marker.resolveSibling("stop.txt")) || stage>0 && ++stage>900) {
+        if(Files.exists(marker.resolveSibling("stop.txt")) || stage>0 && ++stage>2000) {
             server.halt(false);
             return;
         }
@@ -41,15 +41,20 @@ public final class CrewServer {
         }
         if(stage==130) {
             trial=new SeaTrial(l,origin,true);
-            start=l.getGameTime()+80;
+            start=l.getGameTime()+145;
             var tool=Rig.TOOL.get().getDefaultInstance();
             SheetTool.select(trial.at(2,0,-4),pilot,tool);
             pilot.getInventory().setItem(0,tool);
             pilot.getInventory().selected=0;
             pilot.inventoryMenu.broadcastChanges();
+            System.out.println("ASSEMBLED tool="+trial.at(2,0,-4).drumId);
+        }
+        if(stage==150) trial.disassemble();
+        if(stage==180) {
+            trial.remount();
             Files.writeString(marker,trial.deck.asLong()+" "+start);
         }
-        if(trial==null) return;
+        if(trial==null || stage<180) return;
         int t=(int)(l.getGameTime()-start);
         var center=trial.vessel.logicalPose().position();
         if(t==-55) {
@@ -64,6 +69,11 @@ public final class CrewServer {
             server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),
                     "sableseas wave wind "+(t==130?"90":"270"));
         if(t<1) return;
+        if(t>=535) {
+            damageTest(l,pilot,t);
+            if(t==1450) server.halt(false);
+            return;
+        }
         trial.step(t,false);
         if(t%5==0) {
             var helm=trial.at(-2,0,7);
@@ -71,6 +81,61 @@ public final class CrewServer {
             System.out.printf("AUTH t=%d helm=%d angle=%d open=%d aboard=%s lines=%d%n",t,helm.angle,fore.angle,
                 fore.opening,dev.ryanhcode.sable.Sable.HELPER.getTrackingOrVehicleSubLevel(pilot)==trial.vessel,26-trial.lost);
         }
-        if(t==560) server.halt(false);
+    }
+
+    static void damageTest(net.minecraft.server.level.ServerLevel l,net.minecraft.server.level.ServerPlayer pilot,int t) throws Exception {
+        var yard=trial.at(0,5,-6);
+        var id=trial.vessel.getUniqueId();
+        var pos=trial.deck.offset(1,-4,0);
+        var inv=pilot.getInventory();
+        var wheelPos=trial.deck.offset(1,0,7);
+        if(t==535) {
+            pilot.setGameMode(GameType.SURVIVAL);
+            inv.setItem(3,new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DARK_OAK_PLANKS,2));
+            inv.setItem(4,Rig.PATCH.get().getDefaultInstance());
+            inv.setItem(5,Rig.KIT.get().getDefaultInstance());
+            var wheel=net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse("simulated:steering_wheel"));
+            l.setBlockAndUpdate(wheelPos,wheel.defaultBlockState());
+            System.out.println("WHEEL "+wheel);
+        }
+        if(t==548 || t==560) {
+            var w=l.getBlockEntity(wheelPos);
+            if(w!=null) w.getClass().getMethod("updateTargetAngle",float.class).invoke(w,30f);
+        }
+        if(t==550) {
+            var shot=net.minecraft.world.entity.EntityType.ARROW.create(l);
+            var muzzle=localToWorld(l,yard.getBlockPos().getCenter().add(1.5,-2,-2));
+            var velocity=trial.vessel.logicalPose().orientation().transform(new org.joml.Vector3d(0,0,2.5));
+            shot.setPos(muzzle.x,muzzle.y,muzzle.z);
+            shot.setDeltaMovement(velocity.x,velocity.y,velocity.z);
+            l.addFreshEntity(shot);
+            NavalCombat.strike(l,pos,true);
+            l.removeBlock(pos,false);
+            NavalCombat.repair(yard,pilot,inv.getItem(5));
+        }
+        if(t==595) {
+            // Advance only the battle timer, leaving interpolation and Sable ticks alone.
+            var get=NavalCombat.class.getDeclaredMethod("get",net.minecraft.server.level.ServerLevel.class);
+            get.setAccessible(true);
+            var field=NavalCombat.class.getDeclaredField("battles");
+            field.setAccessible(true);
+            var b=((java.util.Map<?,?>)field.get(get.invoke(null,l))).get(id);
+            var last=b.getClass().getDeclaredField("last");
+            last.setAccessible(true);
+            last.setLong(b,l.getGameTime()-6001);
+            NavalCombat.repair(yard,pilot,inv.getItem(5));
+            yard.interact(pilot,inv.getItem(4),null);
+        }
+        if(t==650) {
+            for(int x=-3;x<=3;x++) for(int z=-5;z<=5;z++) {
+                var hole=pos.offset(x-1,0,z);
+                NavalCombat.strike(l,hole,true);
+                l.removeBlock(hole,false);
+            }
+        }
+        if(t%10==0) System.out.println("BATTLE t="+t+" damage="+yard.damage+" hole="+l.isEmptyBlock(pos)
+            +" planks="+inv.getItem(3).getCount()+" patch="+inv.getItem(4).getCount()+" rudder="+trial.at(0,-5,11).angle
+            +" y="+trial.vessel.logicalPose().position().y()+" "+NavalCombat.watch(l,id)+" "
+            +com.toin.piratesableseas.flood.ShipFloodManager.status(l,id.toString()));
     }
 }

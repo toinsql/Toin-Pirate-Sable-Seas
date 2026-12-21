@@ -108,6 +108,14 @@ public final class NavigationGallery {
             loft.cut=3;
             LoftScreen.open(loft);
         }
+        if (frames==322 && mc.screen instanceof LoftScreen editor) {
+            int x=editor.width/2-148,y=editor.height/2-100;
+            editor.mouseClicked(x+215,y+100,0);
+            editor.mouseClicked(x+32,y+31,0);
+            editor.mouseClicked(x+128,y+31,0);
+            editor.mouseClicked(x+16,y+158,0);
+            editor.mouseClicked(x+132,y+158,0);
+        }
         if (frames==335) capture(mc,"loft");
         if (frames==345 && mc.screen instanceof LoftScreen editor) editor.page(1);
         if (frames==352 && mc.screen instanceof LoftScreen editor) editor.mouseClicked(editor.width/2-72,editor.height/2-5,0);
@@ -138,15 +146,38 @@ public final class NavigationGallery {
             var meshes=(java.util.Map<RigEntity,CanvasMesh>)a.get(renderer);
             var lines=(java.util.Map<RigEntity,LinePhysics.Span[]>)b.get(renderer);
             double sag=0,bulge=0,gap=0,min=Double.POSITIVE_INFINITY;
-            for(var canvas:meshes.values()) {
+            var autoField=RigRenderer.class.getDeclaredField("clewlines");
+            autoField.setAccessible(true);
+            var tackles=(java.util.Map<RigEntity,LinePhysics.Span[]>)autoField.get(renderer);
+            int live=0,returns=0;
+            // Weak references may outlive disassembly until the next collection.
+            for(var entry:meshes.entrySet()) {
+                var yard=entry.getKey();
+                if(yard.isRemoved() || !yard.hasSail || yard.getLevel()!=mc.level
+                        || mc.level.getBlockEntity(yard.getBlockPos())!=yard
+                        || !RunningRigging.sameShip(mc.level,deck, yard.getBlockPos())) continue;
+                live++;
+                var canvas=entry.getValue();
+                var pair=tackles.get(yard);
+                if(pair!=null) for(int j=0;j<2;j++) {
+                    var cable=pair[j];
+                    int k=canvas.corner(j==0?-1:1),n=cable.count;
+                    if(n==0) continue;
+                    double dx=canvas.p.x[k]-cable.p.x[n],dy=-canvas.p.y[k]-.07-cable.p.y[n],
+                            dz=.41+canvas.p.z[k]-cable.p.z[n];
+                    gap=Math.max(gap,Math.sqrt(dx*dx+dy*dy+dz*dz));
+                    returns++;
+                }
                 int side=canvas.resolution()+1;
                 for(int i=0;i<side*side;i++) min=Math.min(min,canvas.p.z[i]);
             }
             int sheets=0,active=0;
             for(var entry:lines.entrySet()) {
                 var w=entry.getKey();
+                if(w.isRemoved() || w.getLevel()!=mc.level || mc.level.getBlockEntity(w.getBlockPos())!=w
+                        || !RunningRigging.sameShip(mc.level,deck,w.getBlockPos())) continue;
                 var end=SheetTool.endpoint(w);
-                if(end==null || w.isRemoved()) continue;
+                if(end==null) continue;
                 active++;
                 if(!w.rigging.sheet || !meshes.containsKey(end)) continue;
                 var line=entry.getValue()[w.rigging.guides.length];
@@ -161,8 +192,8 @@ public final class NavigationGallery {
             }
             var mesh=meshes.get(fore);
             if(mesh!=null) bulge=mesh.z(mesh.resolution()/2,mesh.resolution()/2);
-            System.out.printf(java.util.Locale.ROOT,"FRAME t=%d meshes=%d ropes=%d sheets=%d gap=%.6f sag=%.3f belly=%.3f min=%.6f angle=%d open=%d%n",
-                    elapsed,meshes.size(),active,sheets,gap,sag,bulge,min,fore.angle,fore.opening);
+            System.out.printf(java.util.Locale.ROOT,"FRAME t=%d meshes=%d ropes=%d sheets=%d gap=%.6f sag=%.3f belly=%.3f min=%.6f angle=%d open=%d returns=%d cached=%d%n",
+                    elapsed,live,active,sheets,gap,sag,bulge,min,fore.angle,fore.opening,returns,meshes.size());
         } catch(ReflectiveOperationException ex) { throw new IllegalStateException(ex); }
     }
 

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sable Seas • Prova de mar</title>
+<style>
+body{margin:auto;padding:4vw;max-width:1380px;background:#10252b;color:#ffeac8;font:16px/1.55 system-ui}
+h1{font:clamp(28px,4vw,52px) Georgia;margin:0}header{color:#97d8ca;font-weight:bold;letter-spacing:.15em}
+nav,main{display:flex;gap:12px;flex-wrap:wrap}button{color:inherit;background:#1d4049;border:1px solid #547575;padding:10px 16px;border-radius:5px;cursor:pointer;font:inherit}
+button[aria-pressed=true]{background:#ffcb77;color:#10252b}figure{margin:0;flex:1 1 410px}img{width:100%;display:block;border-radius:6px}
+figcaption{color:#97d8ca;margin:14px 0 6px}a{color:#ffcb77}output{display:block;margin-top:16px}
+</style>
+<header>SABLE SEAS • BRIGUE DE 557 BLOCOS</header>
+<h1>Prova de mar com atraso de rede</h1>
+<p>Dois clientes automatizados, um servidor local e 90 ms de atraso por sentido em TCP e UDP.
+As capturas são dos mesmos momentos do ensaio. A comparação numérica usa o relógio do jogo.</p>
+<nav>
+<button>Vento favorável</button><button>Vela reduzida</button><button>Virada</button><button>Naufrágio</button><button>Velaria</button>
+</nav>
+<main><figure><figcaption></figcaption><img alt="Vista do piloto"></figure>
+<figure><figcaption></figcaption><img alt="Vista do observador"></figure></main>
+<output aria-live="polite"></output>
+<p><a href="NAV-lag.csv">Amostras por tick</a> · <a href="NAV-lag.txt">Registro do teste</a> · <a href="NAV.md">Guia de montagem</a></p>
+<script>
+const labels=[
+ 'A verga gira e as velas enchem. Veja os cabos dos cantos inferiores voltando ao mastro.',
+ 'A vela inferior de vante está a 25%. O vento contrário limita a curvatura.',
+ 'O piloto inverte a manobra e abre a vela novamente.',
+ 'Após o primeiro reparo, a segunda avaria abre o fundo do casco. A água entra pela brecha.',
+ 'Na bancada, clique em Corte simétrico e arraste os quatro pontos dourados. Confira a forma em 3D antes de salvar.'
+]
+const buttons=[...document.querySelectorAll('button')]
+function show(i){
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+ document.querySelectorAll('figure').forEach((f,j)=>{
+  const title=i===4?['Corte','Prévia 3D'][j]:['Piloto','Observador'][j]+' · tick '+[105,195,405,1000][i]
+  const file=i===4?['corners','corners-preview'][j]:'lag-'+['Pilot','Observer'][j]+[105,195,405,'Sink'][i]
+  f.querySelector('figcaption').textContent=title
+  f.querySelector('img').alt=title
+  f.querySelector('img').src='NAV-'+file+'.png'
+ })
+ document.querySelector('output').textContent=labels[i]
+}
+buttons.forEach((b,i)=>b.onclick=()=>show(i))
+show(0)
+</script>
+</html>

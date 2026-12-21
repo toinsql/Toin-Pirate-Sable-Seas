@@ -1,0 +1,41 @@
+package com.toin.piratesableseas.client;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+
+final class RigGuide {
+    static void show(ItemTooltipEvent event) {
+        var id=BuiltInRegistries.ITEM.getKey(event.getItemStack().getItem());
+        if (!id.getNamespace().equals("sableseas") && !id.toString().equals("simulated:steering_wheel")) return;
+        String[] steps=switch(id.getPath()) {
+            case "mast_base" -> new String[]{"Comece no centro do convés.","Empilhe o mastro sobre a base."};
+            case "mast" -> new String[]{"Suba 5 blocos para uma vela 5 × 4.","Ponha a cinta no alto e a verga","um bloco à frente da cinta."};
+            case "mast_band" -> new String[]{"Intercale esta cinta no mastro.","Ligue cunhos dos dois bordos à cinta","para dividir a carga do vento."};
+            case "yard" -> new String[]{"Monte 2 + 1 + 2 blocos em linha.","Meça o centro com a ferramenta.","Clique com a vela pelo lado da proa."};
+            case "sail_loft" -> new String[]{"Abra com a mão vazia e escolha o tamanho.","Em Corte, troque o modo para Quatro cantos.","Arraste os pontos e confira em 3D.","Salve e use a quantidade indicada de lã."};
+            case "cut_sail" -> new String[]{"Clique no centro da verga pela proa.","A primeira vela define a frente do navio.","Mão vazia regula a abertura. Graveto gira.","Use tesoura para retirar a vela."};
+            case "sail_winch" -> new String[]{"Use a ferramenta aqui e depois na verga.","Leve uma linha no inventário.","Clique para rizar ou abra com redstone."};
+            case "rigging_tool" -> new String[]{"Selecione o guincho ou cunho.","Clique nos moitões e depois na verga.","A bordo, role para içar ou recolher.","Shift + rolagem gira a verga."};
+            case "pulley" -> new String[]{"Ponha junto à verga ou à cinta.","Selecione até 6 moitões em ordem","entre o guincho e a verga."};
+            case "cleat" -> new String[]{"Prenda à verga com a ferramenta.","Use linha no cunho para trocar entre","braço e escota. Clique para regular.","Para sustentar o mastro, ligue à cinta."};
+            case "helm" -> new String[]{"Clique nas laterais para virar.","Clique no centro para endireitar.","Use a ferramenta para ver as avarias.","O timão do Aeronautics tem prioridade."};
+            case "steering_wheel" -> new String[]{"Instale no mesmo navio que o leme.","Gire para manobrar com o barco em marcha.","O leme acompanha até 45° por lado.","Use a ferramenta para consultar o porão."};
+            case "rudder" -> new String[]{"Instale na popa, dentro da água.","Vire o timão enquanto navega.","O leme não sustenta o casco."};
+            case "keel" -> new String[]{"Alinhe sob o casco, da proa à popa.","Mantenha submersa para reduzir a deriva."};
+            case "wind_chicken" -> new String[]{"Instale acima do mastro.","Observe o bico para ler o vento.","Ajuste a verga para ganhar velocidade."};
+            case "mast_hoop","stay","boom" -> new String[]{"Instale o suporte pelo eixo da vela.","Clique com a vela pelo lado da proa.","Use graveto para ajustar o ângulo."};
+            case "ratlines" -> new String[]{"Ponha ao lado do mastro.","Os cabos de sustentação são ligados","separadamente entre cunho e cinta."};
+            case "sail_patch" -> new String[]{"Use diretamente na peça atingida.","Cada remendo recupera um nível de dano."};
+            case "ship_repair_kit" -> new String[]{"Espere 5 minutos sem novos impactos.","Leve os blocos originais no inventário.","Clique numa verga para repor até 15."};
+            case "repair_extender" -> new String[]{"Use numa verga durante o reparo.","Cada uso acrescenta 5 minutos.","Limite de 6 extensões por combate."};
+            default -> null;
+        };
+        if(steps==null) return;
+        if(!Screen.hasShiftDown())
+            event.getToolTip().add(Component.literal("Segure Shift para ver como usar").withStyle(ChatFormatting.GOLD));
+        else for(String step:steps) event.getToolTip().add(Component.literal(step).withStyle(ChatFormatting.AQUA));
+    }
+}

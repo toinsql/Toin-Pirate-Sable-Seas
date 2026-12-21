@@ -11,6 +11,26 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public class NavigationSmoke {
     @GameTest(templateNamespace="minecraft",template="igloo/top")
+    public static void rotatedRig(GameTestHelper test) {
+        var pos=new BlockPos(2,2,2);
+        test.setBlock(pos,Rig.SAIL_WINCH.block.get());
+        RigEntity drum=test.getBlockEntity(pos);
+        drum.offset=new BlockPos(3,4,-2);
+        drum.rigging.guides=new BlockPos[]{new BlockPos(1,3,0)};
+        drum.drumId=java.util.UUID.randomUUID();
+        var lookup=test.getLevel().registryAccess();
+        var snapshot=drum.saveWithoutMetadata(lookup);
+        for(var rotation:net.minecraft.world.level.block.Rotation.values()) {
+            var restored=new RigEntity(drum.getBlockPos(),drum.getBlockState().rotate(rotation));
+            restored.loadCustomOnly(snapshot,lookup);
+            test.assertTrue(drum.drumId.equals(restored.drumId),"Lost drum ID");
+            test.assertTrue(drum.offset.rotate(rotation).equals(restored.offset),"Lost yard on rotation");
+            test.assertTrue(drum.rigging.guides[0].rotate(rotation).equals(restored.rigging.guides[0]),"Lost pulley");
+        }
+        test.succeed();
+    }
+
+    @GameTest(templateNamespace="minecraft",template="igloo/top")
     public static void mountingSide(GameTestHelper test) {
         var pos=new BlockPos(2,2,2);
         test.setBlock(pos,Rig.BOOM.block.get());
@@ -21,10 +41,13 @@ public class NavigationSmoke {
         var side=boom.supportFacing().getOpposite();
         var hit=new net.minecraft.world.phys.BlockHitResult(block.getCenter(),side,block,false);
         boom.interact(player,Rig.SAIL.get().getDefaultInstance(),hit);
+        boom.cut=4;
+        boom.profile=new byte[]{10,15,9,16};
         test.assertTrue(boom.hasSail && boom.facing()==side,"Ignored installation side");
         var snapshot=boom.saveWithoutMetadata(level.registryAccess());
         var restored=new RigEntity(block,boom.getBlockState());
         restored.loadCustomOnly(snapshot,level.registryAccess());
+        test.assertTrue(java.util.Arrays.equals(boom.profile,restored.profile),"Lost corners on save");
         test.assertTrue(restored.facing()==side && restored.hungAt==boom.hungAt,"Lost side on save");
         test.assertTrue(RigEntity.installationSide(side,net.minecraft.core.Direction.UP,-1)==side.getOpposite(),
                 "Top placement ignored player's side");

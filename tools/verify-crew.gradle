@@ -24,7 +24,7 @@ gradle.beforeProject { project ->
                     programArgument('--username')
                     programArgument(role)
                     programArgument('--quickPlayMultiplayer')
-                    programArgument('127.0.0.1:25584')
+                    programArgument(project.hasProperty('crewLag')?'127.0.0.1:25585':'127.0.0.1:25584')
                 }
                 gameDirectory.set(path)
                 systemProperty('sableseas.crew',role)

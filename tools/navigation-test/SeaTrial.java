@@ -14,6 +14,7 @@ final class SeaTrial {
     final List<RigEntity> lines=new ArrayList<>(), sails=new ArrayList<>();
     double distance,heading,peak,roll,firstYaw,initialX,initialZ,minYaw=0,maxYaw=0;
     int lost, minOpening=60;
+    double bowDown;
     SeaTrial(ServerLevel l,BlockPos origin,boolean assemble) {
         this.origin=origin;
         level=l;
@@ -45,6 +46,35 @@ final class SeaTrial {
             if (state.getBlock() instanceof RigBlock || state.is(Blocks.SPRUCE_PLANKS) || state.is(Blocks.DARK_OAK_SLAB)
                     || state.is(Blocks.DARK_OAK_PLANKS) || state.is(Blocks.STRIPPED_OAK_LOG)) blocks.add(pos.immutable());
         }
+        assemble(blocks);
+    }
+
+    void disassemble() {
+        List<BlockPos> blocks=new ArrayList<>();
+        for(var pos:BlockPos.betweenClosed(deck.offset(-5,-5,-10),deck.offset(5,13,11))) {
+            if(!level.isEmptyBlock(pos)) blocks.add(pos.immutable());
+        }
+        var transform=new dev.ryanhcode.sable.api.SubLevelAssemblyHelper.AssemblyTransform(
+                deck,origin,0,net.minecraft.world.level.block.Rotation.NONE,level);
+        dev.ryanhcode.sable.api.SubLevelAssemblyHelper.moveBlocks(level,transform,blocks);
+        deck=origin;
+        System.out.println("DRYDOCK blocks="+blocks.size()+" tool="+at(2,0,-4).drumId);
+    }
+
+    void remount() {
+        var blocks=new ArrayList<BlockPos>();
+        for(var pos:BlockPos.betweenClosed(origin.offset(-5,-5,-10),origin.offset(5,13,11))) {
+            var state=level.getBlockState(pos);
+            if(!state.isAir() && state.getFluidState().isEmpty()) blocks.add(pos.immutable());
+        }
+        lines.clear();
+        sails.clear();
+        assemble(blocks);
+        System.out.println("REMOUNT tool="+at(2,0,-4).drumId+" active="+lines.stream().filter(w->SheetTool.endpoint(w)!=null).count());
+    }
+
+    void assemble(List<BlockPos> blocks) {
+        ServerLevel l=level;
         var ship=dev.ryanhcode.sable.api.SubLevelAssemblyHelper.assembleBlocks(l,origin.below(),blocks,
                 new dev.ryanhcode.sable.companion.math.BoundingBox3i(origin.offset(-5,-5,-10),origin.offset(5,13,11)));
         vessel=ship;
@@ -84,6 +114,8 @@ final class SeaTrial {
         var point=new org.joml.Vector3d(vessel.logicalPose().position());
         var q=vessel.logicalPose().orientation();
         var bow=q.transform(new org.joml.Vector3d(0,0,-1));
+        bowDown=Math.max(bowDown,-Math.toDegrees(Math.asin(Math.clamp(bow.y,-1,1))));
+        if(tick%40==0) System.out.printf(Locale.ROOT,"PITCH t=%d bowDownMax=%.3f%n",tick,bowDown);
         double yaw=Math.toDegrees(Math.atan2(bow.x,-bow.z));
         if(tick==1) {initialX=point.x;initialZ=point.z;firstYaw=yaw;}
         heading=Math.IEEEremainder(yaw-firstYaw,360);

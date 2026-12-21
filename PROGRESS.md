@@ -1,5 +1,13 @@
 # Sable Seas - Progress
 
+## 21/12/2026 — Calado, aparelho, avarias e arfagem em `codex/m8-flooding`
+
+- [Prova de mar](docs/notes/NAV-maneuvers.html) com atraso TCP e UDP de 90 ms por sentido, dois clientes NeoForge automatizados e servidor local. O primeiro ensaio só encaminhava TCP e falhou na autenticação UDP. A ponte agora encaminha ambos. O inspetor descarta malhas de instâncias antigas ainda presentes no cache após a remontagem.
+- A ferramenta salva a identidade do guincho. Os cabos e os moitões giram com a orientação salva. A montagem no Sable foi desfeita e refeita sem giro. O teste de persistência separou as quatro rotações. Quatro cantos independentes no editor, cabos de recolhimento automáticos com partículas, adriça central e instruções com Shift. A roda do Simulated comanda o leme e aceita a consulta da ferramenta. O timão anterior continua disponível.
+- Aumento de 35% na velocidade alvo e de 75% no limite de aceleração. Calado provisório por volume e massa. O leme sai da definição da camada inferior. O impulso vélico no plano do centro de massa preserva a guinada e elimina o torque direto de arfagem. Na bacia o máximo de inclinação total caiu de 12,91° para 5,56°. No mar, de 11,43° para 4,06° em ensaios consecutivos. O pano submerso perde pressão.
+- Uma flecha atingiu a vela. O teste de reconstrução usa a rotina de dano e remoção de tábuas, adianta o relógio do combate e consome materiais em sobrevivência. O teste inicial com enchimento forçado revelou o limite na primeira camada. Depois da correção da coluna de água, o casco ainda flutuou a 77% de alagamento. A reserva agora considera a quantidade de faces submersas abertas para o mar. A prova final só usou a entrada de água pela brecha.
+- 464 testes JUnit e seis GameTests aprovados. Build normal em diretório isolado no F por espaço no C. JAR verificado sem as classes de ensaio. Faltam validação humana, perda de pacotes, desmontagem com giro no mundo, integração completa com M19, casco por deslocamento real e perfil com SDV.
+
 ## 21/12/2026 — Manobras com dois clientes em `codex/m8-flooding`
 
 - Sable 2.0.5 pode entregar movimento UDP antes do início de rastreamento TCP. Dois mixins no cliente preservam as entradas conhecidas e guardam a pose mais recente por parcela, até 128 parcelas por mundo e validade de 20 ticks. Após conferir o UUID do subnível criado, só uma pose posterior à inicial segue para interpolação. Ambos os clientes reproduziram a duplicata no tick 1093 sem erro. Protegido o acesso opcional ao Wakes ausente.

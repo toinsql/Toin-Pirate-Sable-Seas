@@ -39,9 +39,16 @@ public final class CrewClient {
         }
         int t=(int)(mc.level.getGameTime()-start);
         if(t<0 || t<=last) return;
-        if(t>=535) {mc.stop();return;}
+        if(t>=1445) {mc.stop();return;}
         if(!(mc.level.getBlockEntity(deck.offset(0,5,-6)) instanceof RigEntity fore)
                 || !(mc.level.getBlockEntity(deck.offset(-2,0,7)) instanceof RigEntity helm)) return;
+        if(t>=535) {
+            if(last/10!=t/10) System.out.println("BATTLEVIEW t="+t+" damage="+fore.damage+" hole="+mc.level.isEmptyBlock(deck.offset(1,-4,0))
+                    +" rudder="+((RigEntity)mc.level.getBlockEntity(deck.offset(0,-5,11))).angle);
+            if(last<1000 && t>=1000) NavigationGallery.capture(mc,role+"Sink");
+            last=t;
+            return;
+        }
         if(role.equals("Pilot")) {
             for(int i=Math.max(last+1,0);i<=t;i++) {
                 if(i==40 || i==50 || i==213 || i==223 || i==233 || i==243 || i==425) {

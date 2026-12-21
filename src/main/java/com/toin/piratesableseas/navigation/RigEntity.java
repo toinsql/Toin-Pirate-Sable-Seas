@@ -17,6 +17,7 @@ import net.minecraft.world.phys.BlockHitResult;
 
 public final class RigEntity extends BlockEntity {
     final Rig kind;
+    java.util.UUID drumId;
     boolean hasSail;
     int cut, angle, trimTarget, damage, material;
     int tear=0x8080;
@@ -164,7 +165,9 @@ public final class RigEntity extends BlockEntity {
         t.putInt("StarboardLead",starboardLead);
         t.putFloat("Port",portSheet);
         t.putFloat("Starboard",starboardSheet);
+        if (drumId!=null) t.putUUID("DrumId",drumId);
         if (offset != null) {
+            t.putInt("RouteFacing",supportFacing().get2DDataValue());
             t.putLong("Line",offset.asLong());
             rigging.save(t);
         }
@@ -182,7 +185,14 @@ public final class RigEntity extends BlockEntity {
         target = Math.clamp(t.getInt("Target"),0,60);
         pressure = t.getFloat("Pressure");
         offset = t.contains("Line") ? BlockPos.of(t.getLong("Line")) : null;
+        drumId=t.hasUUID("DrumId")?t.getUUID("DrumId"):null;
         rigging.load(t);
+        if (offset!=null && t.contains("RouteFacing")) {
+            int turns=Math.floorMod(supportFacing().get2DDataValue()-t.getInt("RouteFacing"),4);
+            var rotation=net.minecraft.world.level.block.Rotation.values()[turns];
+            offset=offset.rotate(rotation);
+            for(int i=0;i<rigging.guides.length;i++) rigging.guides[i]=rigging.guides[i].rotate(rotation);
+        }
         portLead=t.getInt("PortLead");
         starboardLead=t.getInt("StarboardLead");
         portSheet=t.getFloat("Port");

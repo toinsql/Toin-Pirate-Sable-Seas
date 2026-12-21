@@ -1,0 +1,66 @@
+Matching states 98 / 104
+helm p95 0 max 30
+angle p95 0 max 2
+open p95 0 max 2
+belly p95 0.041 max 0.166
+sag p95 0.028 max 0.074
+Server {'t': '520', 'x': '1870.59', 'y': '65.79', 'z': '-43.12', 'net': '39.98', 'yaw': '-3.11', 'tiltMax': '4.06', 'helm': '0', 'rudder': '0', 'cloth': '60', 'wind': '7.15', 'peak': '1.151', 'lost': '0'}
+Pilot 106 frames ['CREW early plot=0 tick=1233 mode=UDP', 'CREW tracked plot=0 initial=1233 pending=1233', 'CREW early plot=0 tick=1283 mode=UDP', 'CREW tracked plot=0 initial=1283 pending=1283']
+Observer 106 frames ['CREW early plot=0 tick=1233 mode=UDP', 'CREW tracked plot=0 initial=1233 pending=1233', 'CREW early plot=0 tick=1283 mode=UDP', 'CREW tracked plot=0 initial=1283 pending=1283', 'CREW early plot=4294967296 tick=2029 mode=UDP', 'CREW early plot=8589934592 tick=2029 mode=UDP']
+DRYDOCK blocks=557 tool=62a437b2-eb1e-4332-869d-078c04d8b421 REMOUNT tool=62a437b2-eb1e-4332-869d-078c04d8b421 active=26
+Bridge wheel, damage, repair, breach OK
+Pilot wheel, damage, repair, breach OK
+Observer wheel, damage, repair, breach OK
+Descent 20.85
+PASS
+Connected ('127.0.0.1', 55059) delay per direction 0.09
+UDP ('127.0.0.1', 49302)
+Connected ('127.0.0.1', 53071) delay per direction 0.09
+UDP ('127.0.0.1', 55031)
+Client connection closed ('127.0.0.1', 53071)
+Client connection closed ('127.0.0.1', 55059)
+BATTLE t=540 damage=0 hole=false planks=2 patch=1 rudder=0 y=65.8226318359375 Fora de combate DebugStatus[id=583eff2f-f25f-412d-8424-76f3d361f493, interiorCells=350, volume=0.0, openings=124]
+BATTLE t=560 damage=1 hole=true planks=2 patch=1 rudder=20 y=65.91592407226562 Combate 300 s DebugStatus[id=583eff2f-f25f-412d-8424-76f3d361f493, interiorCells=351, volume=0.24079487, openings=125]
+BATTLE t=590 damage=1 hole=true planks=2 patch=1 rudder=0 y=65.93272399902344 Combate 299 s DebugStatus[id=583eff2f-f25f-412d-8424-76f3d361f493, interiorCells=351, volume=0.9797987, openings=125]
+BATTLE t=600 damage=0 hole=false planks=1 patch=0 rudder=0 y=65.88326263427734 Reparo 300 s DebugStatus[id=583eff2f-f25f-412d-8424-76f3d361f493, interiorCells=350, volume=0.07837106, openings=124]
+BATTLE t=640 damage=0 hole=false planks=1 patch=0 rudder=0 y=65.91749572753906 Reparo 298 s DebugStatus[id=583eff2f-f25f-412d-8424-76f3d361f493, interiorCells=350, volume=0.07837106, openings=124]
+BATTLE t=680 damage=0 hole=true planks=1 patch=0 rudder=0 y=65.36215209960938 Combate 299 s DebugStatus[id=583eff2f-f25f-412d-8424-76f3d361f493, interiorCells=367, volume=75.73728, openings=235]
+BATTLE t=750 damage=0 hole=true planks=1 patch=0 rudder=0 y=64.6031265258789 Combate 295 s DebugStatus[id=583eff2f-f25f-412d-8424-76f3d361f493, interiorCells=367, volume=212.95142, openings=235]
+BATTLE t=810 damage=0 hole=true planks=1 patch=0 rudder=0 y=61.66712188720703 Combate 292 s DebugStatus[id=583eff2f-f25f-412d-8424-76f3d361f493, interiorCells=367, volume=255.43376, openings=235]
+BATTLE t=850 damage=0 hole=true planks=1 patch=0 rudder=0 y=58.20245361328125 Combate 290 s DebugStatus[id=583eff2f-f25f-412d-8424-76f3d361f493, interiorCells=367, volume=281.7343, openings=235]
+BATTLE t=900 damage=0 hole=true planks=1 patch=0 rudder=0 y=54.0901985168457 Combate 288 s DebugStatus[id=583eff2f-f25f-412d-8424-76f3d361f493, interiorCells=367, volume=306.51868, openings=235]
+BATTLE t=950 damage=0 hole=true planks=1 patch=0 rudder=0 y=50.1882209777832 Combate 285 s DebugStatus[id=583eff2f-f25f-412d-8424-76f3d361f493, interiorCells=367, volume=324.2439, openings=235]
+BATTLE t=1000 damage=0 hole=true planks=1 patch=0 rudder=0 y=46.539615631103516 Combate 283 s DebugStatus[id=583eff2f-f25f-412d-8424-76f3d361f493, interiorCells=367, volume=336.41132, openings=235]
+BATTLE t=1100 damage=0 hole=true planks=1 patch=0 rudder=0 y=45.08510971069336 Combate 278 s DebugStatus[id=583eff2f-f25f-412d-8424-76f3d361f493, interiorCells=367, volume=350.12628, openings=235]
+BATTLE t=1200 damage=0 hole=true planks=1 patch=0 rudder=0 y=45.074462890625 Combate 273 s DebugStatus[id=583eff2f-f25f-412d-8424-76f3d361f493, interiorCells=367, volume=356.4567, openings=235]
+BATTLE t=1300 damage=0 hole=true planks=1 patch=0 rudder=0 y=45.07389450073242 Combate 268 s DebugStatus[id=583eff2f-f25f-412d-8424-76f3d361f493, interiorCells=367, volume=359.22113, openings=235]
+BATTLE t=1400 damage=0 hole=true planks=1 patch=0 rudder=0 y=45.059200286865234 Combate 263 s DebugStatus[id=583eff2f-f25f-412d-8424-76f3d361f493, interiorCells=367, volume=360.04852, openings=235]
+BATTLE t=1440 damage=0 hole=true planks=1 patch=0 rudder=0 y=45.062583923339844 Combate 261 s DebugStatus[id=583eff2f-f25f-412d-8424-76f3d361f493, interiorCells=367, volume=360.0933, openings=235]
+PITCH t=40 bowDownMax=0.000
+PITCH t=80 bowDownMax=0.162
+PITCH t=120 bowDownMax=0.162
+PITCH t=160 bowDownMax=0.922
+PITCH t=200 bowDownMax=1.990
+PITCH t=240 bowDownMax=2.837
+PITCH t=280 bowDownMax=2.922
+PITCH t=320 bowDownMax=2.922
+PITCH t=360 bowDownMax=2.965
+PITCH t=400 bowDownMax=3.181
+PITCH t=440 bowDownMax=3.698
+PITCH t=480 bowDownMax=3.719
+PITCH t=520 bowDownMax=3.992
+TRIAL t=520 x=1870.59 y=65.79 z=-43.12 net=39.98 yaw=-3.11 tiltMax=4.06 helm=0 rudder=0 cloth=60 wind=7.15 peak=1.151 lost=0
+Pilot
+FRAME t=105 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.245 belly=0.639 min=0.000000 angle=25 open=60 returns=8 cached=4
+FRAME t=195 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.211 belly=0.000 min=0.000000 angle=25 open=15 returns=8 cached=4
+FRAME t=405 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.252 belly=0.619 min=0.000000 angle=-30 open=60 returns=8 cached=4
+BATTLEVIEW t=560 damage=1 hole=true rudder=30
+BATTLEVIEW t=600 damage=0 hole=false rudder=0
+BATTLEVIEW t=1000 damage=0 hole=true rudder=0
+Observer
+FRAME t=105 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.215 belly=0.631 min=0.000000 angle=25 open=60 returns=8 cached=4
+FRAME t=195 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.215 belly=0.000 min=0.000000 angle=25 open=15 returns=8 cached=4
+FRAME t=405 meshes=4 ropes=26 sheets=8 gap=0.000000 sag=0.249 belly=0.522 min=0.000000 angle=-30 open=60 returns=8 cached=4
+BATTLEVIEW t=560 damage=1 hole=true rudder=30
+BATTLEVIEW t=600 damage=0 hole=false rudder=0
+BATTLEVIEW t=1000 damage=0 hole=true rudder=0

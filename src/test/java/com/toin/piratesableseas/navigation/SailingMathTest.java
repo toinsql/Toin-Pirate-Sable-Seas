@@ -4,6 +4,27 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class SailingMathTest {
+    @Test void submergedCanvasCannotDriveAWreck() {
+        assertEquals(0,SailingMath.dryFraction(-2,4));
+        assertEquals(.5,SailingMath.dryFraction(2.07,4),1e-6);
+        assertEquals(1,SailingMath.dryFraction(6,4));
+    }
+
+    @Test void fourCornersControlIndependentEdges() {
+        byte[] p=new byte[4];
+        java.util.Arrays.fill(p,(byte)16);
+        SailingMath.moveCorner(p,0,.25);
+        SailingMath.moveCorner(p,1,0);
+        SailingMath.moveCorner(p,2,1);
+        SailingMath.moveCorner(p,3,.875);
+        assertTrue(SailingMath.validProfile(p));
+        assertEquals(12,SailingMath.expandCorners(p)[8]);
+        assertEquals(14,SailingMath.expandCorners(p)[25]);
+        assertEquals(.75,SailingMath.span(4,0,p));
+        assertEquals(.875,SailingMath.span(4,1,p));
+        assertEquals(.8125,SailingMath.area(4,p));
+    }
+
     @Test void onlyDownwindClothIsSheltered() {
         assertEquals(1,SailingMath.exposure(-1,0,0,5,5));
         assertEquals(1,SailingMath.exposure(3,7,0,5,5));
@@ -18,16 +39,16 @@ class SailingMathTest {
         assertFalse(SailingMath.hit(0,p,4,6,1,5,-2,0,0,-4));
     }
     @Test void stillAirAndHeadwindAllowTravel() {
-        assertEquals(2.7,SailingMath.targetSpeed(20,0,0,0),1e-7);
-        assertEquals(3,SailingMath.targetSpeed(20,-10,0,0),1e-7);
-        assertEquals(6.6,SailingMath.targetSpeed(20,10,0,0),1e-7);
+        assertEquals(3.645,SailingMath.targetSpeed(20,0,0,0),1e-7);
+        assertEquals(4.05,SailingMath.targetSpeed(20,-10,0,0),1e-7);
+        assertEquals(8.91,SailingMath.targetSpeed(20,10,0,0),1e-7);
         assertTrue(SailingMath.targetSpeed(20,0,10,Math.PI/3)>SailingMath.targetSpeed(20,0,10,0));
     }
     @Test void forceIsBoundedAndStopsWhenFurled() {
         assertEquals(0,SailingMath.acceleration(100,0,0,6));
         assertEquals(0,SailingMath.acceleration(100,10,6,6));
-        assertEquals(1.6,SailingMath.acceleration(100,10000,0,6));
-        assertEquals(.6,SailingMath.acceleration(100,5,0,6),1e-6);
+        assertEquals(2.8,SailingMath.acceleration(100,10000,0,6));
+        assertEquals(1.05,SailingMath.acceleration(100,5,0,6),1e-6);
     }
     @Test void rudderNeedsWaterAndKeelOpposesSlip() {
         assertEquals(0,SailingMath.lateral(5,0,.5,-1),1e-6);

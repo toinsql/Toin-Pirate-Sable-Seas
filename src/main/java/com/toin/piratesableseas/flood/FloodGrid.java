@@ -152,7 +152,20 @@ public final class FloodGrid {
                         if (difference < 0) {
                             level[i] -= (float) Math.min(level[i], k * Math.sqrt(-difference) * dt);
                         } else if (head > 0 && difference > 0) {
-                            level[i] += (float) Math.min(1 - level[i], k * Math.sqrt(head) * dt);
+                            // Pressure at a submerged breach can feed the next layer through a full column.
+                            // Admit at most one face's flow, stopping at a closed deck or the sea surface.
+                            double remaining=k*Math.sqrt(head)*dt;
+                            for(int top=y;remaining>0 && top<=interior.maxY() && top<ny+head;top++) {
+                                if(top>y && (!interior.isInterior(x,top,z) || solid.isSolid(x,top,z))) break;
+                                int target=index(x,top,z);
+                                double room=Math.min(1,ny+head-top)-level[target];
+                                if(room>0) {
+                                    float admitted=(float)Math.min(room,remaining);
+                                    level[target]+=admitted;
+                                    remaining-=admitted;
+                                }
+                                if(level[target]<1) break;
+                            }
                         }
                     }
                 }

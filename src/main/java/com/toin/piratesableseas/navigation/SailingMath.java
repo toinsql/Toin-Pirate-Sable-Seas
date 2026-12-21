@@ -44,21 +44,25 @@ public final class SailingMath {
         return p;
     }
     static boolean validProfile(byte[] p) {
-        if (p.length != 17 && p.length != 34) return false;
+        if (p.length != 4 && p.length != 17 && p.length != 34) return false;
         for (byte b : p) if (b < 1 || b > 16) return false;
         return true;
     }
     static double span(int cut,double v,byte[] p) {
         if (cut != 4) return width(cut,v);
-        if (p.length==34) return (edge(v,p,0)+edge(v,p,17))*.5;
+        if ((p.length==34 || p.length==4)) return (edge(v,p,0)+edge(v,p,17))*.5;
         return edge(v,p,0);
     }
     static double offset(int cut,double v,byte[] p) {
         if (cut==1 || cut==2) return (width(cut,v)-1)*.5;
-        if (cut==4 && p.length==34) return (edge(v,p,17)-edge(v,p,0))*.25;
+        if (cut==4 && (p.length==34 || p.length==4)) return (edge(v,p,17)-edge(v,p,0))*.25;
         return 0;
     }
     private static double edge(double v,byte[] p,int base) {
+        if(p.length==4) {
+            int side=base==0?0:2;
+            return (p[side]+(p[side+1]-p[side])*Math.clamp(v,0,1))/16.;
+        }
         double row=Math.clamp(v,0,1)*16;
         int index=Math.min(15,(int)row);
         return (p[base+index]+(p[base+index+1]-p[base+index])*(row-index))/16.;
@@ -73,18 +77,33 @@ public final class SailingMath {
         return (int)Math.ceil(width*height*area(cut,p)/8)+fabric;
     }
 
+    static void moveCorner(byte[] profile,int index,double u) {
+        profile[index]=(byte)Math.clamp(Math.round((u-.5)*(index<2?-32:32)),1,16);
+    }
+
+    static byte[] expandCorners(byte[] profile) {
+        byte[] free=new byte[34];
+        for(int base=0;base<=17;base+=17)
+            for(int i=0;i<=16;i++) free[base+i]=(byte)Math.round(edge(i/16.,profile,base)*16);
+        return free;
+    }
+
     public static double targetSpeed(double mass, double along, double across, double trim) {
         double speed = Math.hypot(along, across);
         double alignment = speed < .001 ? 0 : along / speed;
         double capture = speed < .001 ? 0 : Math.abs(along * Math.cos(trim) + across * Math.sin(trim)) / speed;
         double bonus = (.05 + .6 * Math.sqrt(Math.max(0, (1 + alignment) / 2))) * (.55 + .45 * capture);
-        return (6 - 2 * Math.clamp((mass - 20) / 1980, 0, 1)) * (.45 + Math.min(.85, speed / 10 * bonus));
+        return 1.35 * (6 - 2 * Math.clamp((mass - 20) / 1980, 0, 1)) * (.45 + Math.min(.85, speed / 10 * bonus));
+    }
+
+    static double dryFraction(double freeboard,double drop) {
+        return Math.clamp((freeboard-.07)/Math.max(.27,drop),0,1);
     }
 
     public static double acceleration(double mass, double area, double forward, double target) {
         if (mass <= 0 || area <= 0 || target <= 0) return 0;
         double ratio = Math.max(0, forward) / target;
-        return Math.min(1.6, 12 * area / mass) * Math.max(0, 1 - ratio * ratio);
+        return Math.min(2.8, 21 * area / mass) * Math.max(0, 1 - ratio * ratio);
     }
 
     public static double lateral(double forward, double slip, double angle, double immersion) {

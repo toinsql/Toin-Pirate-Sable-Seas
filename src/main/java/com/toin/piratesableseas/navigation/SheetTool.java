@@ -38,14 +38,18 @@ public final class SheetTool extends Item {
         var t = tool.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();
         if (!level.dimension().location().toString().equals(t.getString("World"))) return null;
         BlockPos pos = BlockPos.of(t.getLong("Winch"));
-        return level.hasChunkAt(pos) && level.getBlockEntity(pos) instanceof RigEntity winch
-                && (winch.kind == Rig.SAIL_WINCH || winch.kind == Rig.CLEAT) ? winch : null;
+        if (level.hasChunkAt(pos) && level.getBlockEntity(pos) instanceof RigEntity winch
+                && (winch.kind == Rig.SAIL_WINCH || winch.kind == Rig.CLEAT)
+                && (!t.hasUUID("DrumId") || t.getUUID("DrumId").equals(winch.drumId))) return winch;
+        return t.hasUUID("DrumId") ? Navigation.drum(level,t.getUUID("DrumId")) : null;
     }
 
     static void select(RigEntity rig, Player p, ItemStack stack) {
         Level level = p.level();
         if (rig.kind == Rig.SAIL_WINCH || rig.kind == Rig.CLEAT) {
             CompoundTag t = new CompoundTag();
+            if(rig.drumId==null) {rig.drumId=java.util.UUID.randomUUID();rig.sync();}
+            t.putUUID("DrumId",rig.drumId);
             t.putLong("Winch",rig.getBlockPos().asLong());
             t.putString("World",level.dimension().location().toString());
             stack.set(DataComponents.CUSTOM_DATA,CustomData.of(t));

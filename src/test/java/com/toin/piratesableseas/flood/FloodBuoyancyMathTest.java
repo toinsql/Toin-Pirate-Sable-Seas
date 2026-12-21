@@ -5,6 +5,14 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class FloodBuoyancyMathTest {
+    @Test void floodedHullWithOpenBottomLosesReserveUntilPatched() {
+        double load=FloodBuoyancyMath.waterLoad(280,1000);
+        assertEquals(1,FloodBuoyancyMath.hydrostatics(280,367,1000,load,2).retainedLift());
+        assertTrue(FloodBuoyancyMath.hydrostatics(280,367,1000,load,77).retainedLift()<.2);
+        assertEquals(1,FloodBuoyancyMath.hydrostatics(40,367,1000,.2,77).retainedLift());
+        assertEquals(FloodBuoyancyMath.DRY,FloodBuoyancyMath.hydrostatics(280,367,0,0,77));
+    }
+
     @Test void moreWaterRequiresMoreDraftBeforeTheReserveRunsOut() {
         double previousDraft = 1;
         for (int volume = 10; volume <= 80; volume += 10) {

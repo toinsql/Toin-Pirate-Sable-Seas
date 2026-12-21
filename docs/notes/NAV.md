@@ -2,16 +2,18 @@
 
 ![Convés de teste com verga, vela, timão, guincho e galinha do vento](NAV-deck.png)
 
-![Editor de corte da bancada de velaria](NAV-loft.png)
+![Editor com quatro cantos na bancada de velaria](NAV-corners.png)
+
+[Ver a prévia do recorte em 3D](NAV-corners-preview.png)
 
 ## Montar uma embarcação
 
-1. Monte um convés com o Aeronautics. Coloque o timão onde o piloto tenha boa visão. A direção do timão não define o avanço com velas. Deixe o leme na popa, dentro da água. Adicione a quilha na linha central, também submersa.
+1. Monte um convés com o Aeronautics. Coloque o timão do Aeronautics (`simulated:steering_wheel`) onde o piloto tenha boa visão. O leme do mesmo navio acompanha a rotação até 45° por lado. Se houver mais de um, tem prioridade o mais baixo e, no empate, o de menor Z e depois menor X. O timão antigo funciona na ausência dele. A direção do timão não define o avanço com velas. Deixe o leme na popa, dentro da água. Adicione a quilha na linha central, também submersa.
 2. Olhando para a proa, instale a verga no mastro ou um bloco à frente dele. Para uma vela de 5 × 4, use uma coluna de cinco blocos incluindo a base, coloque o centro da verga à frente do topo e prolongue dois blocos para cada lado. Deixe quatro fileiras livres sob a verga. Com a ferramenta na verga vazia, confira as medidas. Vale o braço mais curto, então 1 + 1 + 3 só comporta uma vela de largura 3. A verificação considera o recorte na posição neutra.
-3. Abra a bancada com a mão vazia. Escolha o tecido, as dimensões de 2 a 12 e o corte. Para um contorno livre, desenhe as duas bordas. Em **Estampa**, escolha a face e pinte com o botão esquerdo. O direito apaga. Para copiar uma bandeira, segure-a na mão secundária. Também é possível arrastar um PNG ou JPEG local de até 512 × 512 e 1 MiB. Cada face recebe uma versão RGB de 32 × 32. Confira a abertura na aba **3D** e salve.
+3. Abra a bancada com a mão vazia. Escolha o tecido, as dimensões de 2 a 12 e o corte. Clique em **Corte simétrico** para entrar em **Quatro cantos**. Arraste cada ponto dourado na horizontal. As laterais ficam retas e o custo da lã acompanha a área. Clique novamente para desenhar as duas bordas livres. Em **Estampa**, escolha a face e pinte com o botão esquerdo. O direito apaga. Para copiar uma bandeira, segure-a na mão secundária. Também é possível arrastar um PNG ou JPEG local de até 512 × 512 e 1 MiB. Cada face recebe uma versão RGB de 32 × 32. Confira a abertura na aba **3D** e salve.
 4. Use a quantidade indicada de lã na bancada. Coloque a vela no centro da verga, clicando na face voltada para a proa. A face clicada é a frente do pano. Em cima, embaixo ou nas pontas da verga, vale o lado em que você está, no referencial do navio. A tesoura recupera a vela, o corante tinge o fundo e a vela na bancada copia o molde. A medição de espaço se aplica às novas instalações em vergas. Aros, estais, retrancas e velas antigas continuam compatíveis.
 5. Com linha no inventário, clique com a ferramenta no guincho, em até seis moitões na ordem de passagem e na verga com vela. Cada circuito consome uma linha. Selecione outra vez o guincho para reiniciar o traçado. Use a tesoura para soltar uma ligação pronta.
-6. Depois da montagem no Sable, selecione novamente o guincho ou cunho com a ferramenta. O seletor guarda uma posição absoluta e os cabos guardam posições relativas ao navio.
+6. A ferramenta identifica o guincho ou cunho pela posição e pelo identificador salvo na peça. Seleções antigas sem identificador precisam de um novo clique antes de mudar de posição. Os cabos e moitões guardam deslocamentos relativos ao navio.
 
 ## Sentido de avanço
 
@@ -65,11 +67,25 @@ No exemplo navegável, o leme tem três blocos em Z +11, de Y −5 a −3. A qui
 
 A verga percorre no máximo 2° por tick. Um moitão alinhado na continuação de uma ponta acompanha a rotação. Para deixá-lo fixo, use a cinta ao lado do mastro. O último trecho entre o moitão e o canto da vela determina para onde a escota puxa o tecido. A carga de 100% na consulta do timão indica sobrecarga. Se ela persistir, reduza a abertura ou alivie a escota. A contagem de avarias considera peças do aparelho danificadas e ainda presentes. O percentual de água se refere ao volume interior medido pelo M8.
 
-Para vedar perfurações use as tábuas de remendo do M8. Retire a água acumulada com o balde de madeira.
+Para vedar perfurações use as tábuas de remendo do M8. Retire a água acumulada com o balde de madeira. A água pode subir pela coluna diretamente sobre um rombo submerso até atingir a superfície externa ou encontrar um teto fechado. Uma abertura com várias faces em contato com o mar reduz a reserva de flutuação à medida que o porão enche. Vede primeiro e depois retire a água.
+
+A curva experimental começa a perder reserva com 65% de ocupação se houver até quatro faces expostas a mais de meio bloco de pressão de água. A partir da quinta, esse início pode cair até 40% quando as faces adicionais chegam a 15% da capacidade do porão, com mínimo de oito faces adicionais. A contagem não inclui a face superior. O peso da água e a reserva restante determinam se o navio afunda. Vedar a brecha restaura a curva normal.
 
 Use a escada de corda como bloco escalável junto ao mastro. O servidor acompanha o comprimento liberado, a carga e a ruptura após sobrecarga persistente. Perder um moitão interrompe a manobra. O cliente calcula a queda dos cabos, o contato aproximado com blocos sólidos e o movimento dos cantos da vela. A simulação do tecido roda no cliente. O servidor determina a área exposta, o efeito da sombra de outras velas, a força de avanço, o torque e o desgaste. Em rajadas persistentes, reduza a área para proteger o pano.
 
 Na configuração do servidor, `navigation.sailImages` permite bloquear novos envios de estampas pela bancada. A imagem é visível para jogadores que recebem o estado da vela. Não use imagens privadas. Não há carregamento remoto de imagens.
+
+## Regulagem do aparelho e do calado
+
+Segure **Shift** sobre cada item de navegação no inventário para consultar sua montagem e seus controles. Use a ferramenta no timão do Aeronautics ou no timão antigo para consultar o porão, as avarias e a carga dos cabos.
+
+Ao pendurar a vela, os dois cantos superiores se prendem à verga. Dos inferiores saem cabos de recolhimento até a altura da cinta do mastro. A adriça do guincho continua central. As escotas reguláveis seguem até os cunhos do convés. Os quatro cabos automáticos acompanham a malha sem consumir linha e sem adicionar guinchos independentes. A disposição se inspira na descrição dos [cabos de recolhimento e escotas do USS Constitution Museum](https://ussconstitutionmuseum.org/wp-content/uploads/2015/12/Lavery-Masts-Sails-Rigging.pdf#page=7).
+
+A velocidade alvo subiu 35% e a aceleração máxima passou de 1,6 para 2,8. Vento, área útil, danos, massa e arrasto mudam o resultado efetivo. A aproximação temporária do High Seas usa volume externo dividido por 1200, ponderado pela raiz da massa por área entre 0,7 e 1,25. Acrescenta 0,55 bloco e limita o calado a 70% da altura, com mínimo de 0,6. Camadas inferiores compostas só de leme, ar ou líquido ficam fora do fundo de sustentação. A altura ainda inclui mastros e a área horizontal vem dos limites do navio. O modelo de deslocamento pelo volume real do casco fica para a próxima etapa.
+
+A força vélica atua no plano horizontal que passa pelo centro de massa. A posição de cada verga ainda produz torque de guinada. A altura de instalação não produz torque de arfagem. As ondas, o leme, a quilha, o arrasto e o peso da água continuam livres para inclinar a embarcação. A parcela exposta ao vento diminui durante a submersão, estimada pela altura da verga acima da linha d’água e pela altura de pano aberto.
+
+Na bacia de teste, a inclinação total máxima passou de 12,91° para 5,56° nas duas execuções de 480 ticks antes e depois da mudança. A maior inclinação longitudinal para baixo na segunda execução foi de 5,05°. Esse ângulo observado inclui todas as forças. O teste unitário isola o torque direto das velas com cinco alturas de verga.
 
 ## Limites da versão experimental
 
@@ -116,6 +132,14 @@ No [ensaio com dois clientes automatizados](../../tools/crew-test/README.md), o 
 As [106 leituras pareadas](NAV-crew.csv) coincidiram em leme, verga e abertura em 101 amostras e nos cinco marcos estáveis. Durante os comandos houve diferenças nos ticks 75, 125, 150, 155 e 165, de até 1° na verga e cinco pontos percentuais na abertura. O leme coincidiu sempre. Cada cliente simula o pano e as cordas localmente. A diferença na curvatura central foi de até 0,132 bloco e na flecha dos cabos de até 0,030 bloco. Os percentis 95 foram 0,044 e 0,012 bloco. As oito escotas coincidiram com os cantos na precisão registrada. Nenhuma vela inverteu. Veja as [capturas lado a lado](NAV-crew.html).
 
 O [registro da montagem](NAV-crew-check.txt) mostra que o movimento UDP chegou antes da criação do subnível nos dois clientes. A pose inicial do Sable já incluía o tick 1093. A correção descartou a duplicata sem erro. A entrega de uma pose pendente mais nova ainda precisa ser reproduzida. O teste local não mede latência de internet nem desempenho de frotas.
+
+## Remontagem, manobras e avarias com latência em 21/12/2026
+
+Na [galeria da prova de mar](NAV-maneuvers.html), compare dois clientes automatizados em servidor local, com 90 ms adicionados por sentido em TCP e UDP. O teste desmontou os 557 blocos no mundo com a API do Sable e remontou sem giro. A parcela voltou à mesma posição. Os quatro panos, os 26 cabos vinculados e a seleção anterior do guincho sobreviveram. Os testes de rotação usaram dados salvos.
+
+No [registro final](NAV-lag.txt), o deslocamento líquido foi de 39,98 blocos em 520 ticks. A inclinação total máxima foi de 4,06° e o máximo da proa para baixo foi de 3,99°. Sem inversão do pano ou separação registrada nas oito escotas e nos oito cabos de recolhimento. Nas [104 amostras coincidentes no tempo](NAV-lag.csv) houve 98 estados idênticos. No tick 430 o piloto já via o timão centralizado e o observador ainda via −30°. As diferenças máximas foram de 2° na verga, 2/60 na abertura, 0,166 bloco na curvatura e 0,074 bloco na queda dos cabos. Os cinco marcos estáveis coincidiram.
+
+As manobras usaram o timão anterior. O ensaio seguinte instalou o timão do Aeronautics e comandou seu ângulo no servidor. Ambos os clientes registraram o leme em 20°. Uma flecha real atingiu a vela. A perda da tábua foi simulada pela rotina de dano de explosão e remoção no servidor. O kit foi bloqueado em combate. Após adiantar o relógio de combate, o reparo em sobrevivência consumiu uma tábua e um remendo. Uma segunda brecha de 7 × 11 blocos inundou o casco sem enchimento artificial. O centro do navio desceu 20,85 blocos. O teste não cobre o disparo de um canhão de outro mod, a operação manual da roda nem perda de pacotes.
 
 ## QA reproduzível
 

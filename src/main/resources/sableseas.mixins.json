@@ -4,6 +4,7 @@
   "package": "com.toin.piratesableseas.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "SteeringWheelMixin",
     "BoatItemWaveMixin",
     "BoatWaveMixin",
     "EntityWaveMixin",

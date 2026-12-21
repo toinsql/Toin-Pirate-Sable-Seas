@@ -21,9 +21,15 @@ public final class FloodBuoyancyMath {
     }
 
     public static Hydrostatics hydrostatics(double volume, int capacity, double massScale, double waterLoad) {
+        return hydrostatics(volume,capacity,massScale,waterLoad,0);
+    }
+
+    static Hydrostatics hydrostatics(double volume, int capacity, double massScale, double waterLoad,int submergedFaces) {
         if (capacity <= 0 || massScale <= 0 || volume <= 0) return DRY;
-        // The compartment retains most of its reserve until the upper part floods.
-        double t = Math.clamp((volume / capacity - 0.65) / 0.35, 0, 1);
+        // Free communication with the sea reduces reserve once a large breach is under water.
+        // Keep isolated leaks repairable and let plugging the breach restore the normal curve.
+        double breach=Math.clamp((submergedFaces-4.)/Math.max(8,capacity*.15),0,1);
+        double t = Math.clamp((volume / capacity - 0.65 + .25*breach) / 0.35, 0, 1);
         double loss = t * t * (3 - 2 * t) * Math.min(1, massScale / 1000);
         double reserve = DRY_RESERVE + (FLOODED_RESERVE - DRY_RESERVE) * loss;
         // Once saturated compartments lose reserve, trapped air also stops

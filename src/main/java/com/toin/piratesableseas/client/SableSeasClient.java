@@ -33,6 +33,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public class SableSeasClient {
 
     public static void init(IEventBus modEventBus, ModContainer modContainer) {
+        NeoForge.EVENT_BUS.addListener(RigGuide::show);
         net.createmod.ponder.foundation.PonderIndex.addPlugin(new com.toin.piratesableseas.navigation.NavigationPonder());
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.InputEvent.MouseScrollingEvent event) -> {
             var mc = net.minecraft.client.Minecraft.getInstance();

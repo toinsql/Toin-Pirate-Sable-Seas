@@ -16,7 +16,7 @@ gradle.beforeProject { project ->
             systemProperty('neoforge.enabledGameTestNamespaces','sableseas,minecraft')
             taskBefore(prep)
         }
-        def gallery = project.layout.buildDirectory.dir('navigation-gallery')
+        def gallery = project.layout.dir(output.map { new File(it,'gallery') }.orElse(project.layout.buildDirectory.dir('navigation-gallery').map { it.asFile }))
         def galleryMods = project.tasks.register('prepareGalleryMods', Copy) {
             from('run/mods') { include 'create*.jar', 'sable*.jar', 'player-animation*.jar' }
             into(gallery.map { it.dir('mods') })
