@@ -191,14 +191,13 @@ public final class SdvMarineShader {
                 + patched.substring(main);
         String linear = "material.albedo.rgb = toLinear(material.albedo.rgb);";
         if (FOAM.isEmpty() || !source.contains("in mat3 TBN;") || !source.contains(linear)) return patched;
-        // SDV treats every shallow pool as a foamy shoreline. A flooded deck
-        // instead uses its biome pigment and per-vertex coverage, with native lighting.
+        // Keep SDV's water material, absorption, noise and reflections. The floor
+        // under a thin flood film would otherwise turn the entire deck into shoreline.
         patched = patched.replace("material.albedo = min(vec4(1), material.albedo + edgeBrightness);",
                         "if (sableseasSurfacePass != 3) material.albedo = min(vec4(1), material.albedo + edgeBrightness);")
                 .replace("in mat3 TBN;", "in mat3 TBN;\nin vec3 sableseasFoamMasks;\nin vec2 sableseasTrail;")
                 .replace(linear, "if (sableseasSurfacePass == 3 && blockId == 11102) {\n"
-                        + "    material.albedo = vec4(vertexColor, sableseasFoamMasks.x);\n"
-                        + "    material.albedo.a *= 0.66;\n    material.smoothness = min(material.smoothness, 0.58);\n"
+                        + "    material.albedo.a *= clamp(sableseasFoamMasks.x / " + FloodSurfaceMath.ALPHA + ", 0.0, 1.0);\n"
                         + "    if (material.albedo.a <= 0.003) discard;\n}\n" + linear + "\nif (sableseasSurfacePass == 2 && sableseasFoamState.w > 0.5 && sableseasFoamParams.x > 0.0 && sableseasFoamParams.y > 0.0 && blockId == 11102 && max(sableseasFoamMasks.x, max(sableseasFoamMasks.y, sableseasFoamMasks.z)) > 0.002) {\n"
                         + "float dist = length(vertexFeetPlayerPos);\nfloat lift = dist * 0.0004;\n"
                         + "vec2 pattern = sableFoamPattern(sableseasFoamTexture, vertexWorldPos, dist, sableseasFoamState.x, sableseasFoamParams, sableseasFoamWind, sableseasFoamDynamics);\n"

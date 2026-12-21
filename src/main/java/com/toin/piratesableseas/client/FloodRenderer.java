@@ -175,7 +175,9 @@ public final class FloodRenderer {
                     int light = level.hasChunk(bx >> 4, bz >> 4) ? LevelRenderer.getLightColor(level, local) : LightTexture.FULL_BRIGHT;
                     transform(pose, bx + 0.5, by + 0.5, bz + 0.5, world);
                     biome.set(world[0], world[1], world[2]);
-                    int color = level.hasChunk(biome.getX() >> 4, biome.getZ() >> 4)
+                    // The exterior mesh has already sampled the blended biome tint this frame.
+                    int color = OceanRenderer.sampleWaterColor((float)world[0], (float)world[2]);
+                    if (color == 0) color = level.hasChunk(biome.getX() >> 4, biome.getZ() >> 4)
                             ? level.getBiome(biome).value().getWaterColor() : 0x3F76E4;
                     float r = ((color >> 16) & 255) / 255.0f, g = ((color >> 8) & 255) / 255.0f, b = (color & 255) / 255.0f;
                     float h00 = ingress.corner(levels, x, y, z);

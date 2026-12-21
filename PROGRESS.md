@@ -1,5 +1,10 @@
 # Sable Seas - Progress
 
+## 21/12/2026 — Material do oceano no alagamento
+
+- Em `codex/m8-flooding`, o M8 consulta a grade de cor do mar. No SDV 1.3.8 foram removidas as substituições de cor e brilho que deixavam o convés azul. O passe interno preserva a absorção, a textura e os reflexos do shader, modula a opacidade pela cobertura da água e exclui a espuma de margem do piso.
+- Galeria com Iris e SDV em mar aberto, 56,88 m e 18/18 amostras protegidas. Comparadas as capturas antes da injeção no tick 620 e depois dela, com mar e piso no mesmo enquadramento. [Imagens](docs/notes/NAV.md#governo-mecânico-em-21122026). Passaram 466 testes JUnit, sdvMarineCheck e build. Outros packs seguem sem validação visual.
+
 ## 21/12/2026 — Governo mecânico e oclusão no cliente em `codex/m8-flooding`
 
 - O servidor lê a rotação da contraption do rolamento vertical e a velocidade de cada pá submersa. O braço relativo ao centro de massa produz momento de guinada. A roda antiga deixou de governar o navio. [Montagem do leme](docs/notes/NAV.md).

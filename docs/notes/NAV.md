@@ -162,7 +162,7 @@ As medições de multiplayer desta página foram feitas com a transmissão anter
 
 Com a pá a −35° e +40° o rolamento permanecia montado a 0 RPM. O retorno a zero recolocou as pás na grade. Nenhum dos 26 cabos perdeu seu vínculo.
 
-Em mar aberto com Iris e Super Duper Vanilla 1.3.8, as 18 amostras mantiveram a máscara do convés. As imagens mostram a [vela pela proa](NAV-bearing-425.png), o [convés seco e o verso da vela](NAV-bearing-585.png) e o [alagamento controlado](NAV-bearing-665.png). A injeção no tick 620 testa a aparência da água interna independentemente do vazamento por uma abertura.
+Em mar aberto com Iris e Super Duper Vanilla 1.3.8, as 18 amostras mantiveram a máscara do convés. As imagens mostram a [vela pela proa](NAV-bearing-425.png), o [convés seco e o verso da vela](NAV-bearing-585.png) e o [alagamento controlado](NAV-bearing-665.png). A injeção no tick 620 testa a aparência da água interna independentemente do vazamento por uma abertura. O M8 usa a mesma cor interpolada do mar. O SDV calcula a absorção e o reflexo da água nos dois lados do costado. A camada rasa deixa as tábuas visíveis. O piso do convés não gera espuma de margem.
 
 ## QA reproduzível
 
