@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sable Seas • Ensaio de tripulação</title>
+<style>
+*{box-sizing:border-box}
+body{margin:4vw auto;padding:0 4vw;max-width:1650px;font:16px/1.55 system-ui;background:#10232c;color:#fbf0d6}
+small,h2{font:600 14px monospace;letter-spacing:.08em;text-transform:uppercase;color:#efb978}
+h1{font:clamp(28px,4vw,54px) Georgia;margin:.2em 0}
+p{color:#bdced1;max-width:85ch}
+nav{display:flex;gap:10px;flex-wrap:wrap;margin:24px 0}
+button{font:inherit;background:#1c3944;border:1px solid #507782;color:inherit;cursor:pointer;padding:.6em 1em;border-radius:6px}
+button[aria-pressed=true]{background:#efbd7b;color:#10232c;border-color:transparent}
+section{display:grid;grid-template-columns:1fr 1fr;gap:2vw}figure{margin:0}
+img{width:100%;aspect-ratio:854/480;border-radius:6px;display:block}figcaption{font-variant-numeric:tabular-nums;margin:10px 0}
+output{display:block;background:#1c3944;border-left:3px solid #efbd7b;padding:12px 16px;margin-top:16px}a{color:#78d5c9}
+@media(max-width:760px){section{grid-template-columns:1fr}}
+</style>
+<small>Sable Seas &nbsp; / &nbsp; 21 de dezembro de 2026</small>
+<h1>Uma manobra vista de dois lugares</h1>
+<p>O piloto controla o leme e a vela inferior do traquete. O observador acompanha o brigue pela proa. As capturas mostram o mesmo tick de jogo em dois clientes ligados ao servidor dedicado local.</p>
+<nav aria-label="Fase da viagem">
+<button>01 &nbsp; Vento a favor</button><button>02 &nbsp; Vento contrário</button><button>03 &nbsp; Nova amura</button>
+</nav>
+<section>
+<figure><h2>Piloto · convés</h2><img alt="Vista do piloto por trás da vela grande"><figcaption></figcaption></figure>
+<figure><h2>Observador · proa</h2><img alt="Vista externa das quatro velas"><figcaption></figcaption></figure>
+</section>
+<output></output>
+<p>O mastro grande encobre parte do traquete para o piloto. As medições de curvatura usam o centro do mesmo pano de vante em ambos os clientes. A flecha mede a maior queda das escotas em relação ao trecho reto.</p>
+<p>Em 101 das 106 leituras simultâneas, os dois clientes exibiram o mesmo leme, ângulo de verga e abertura. Durante os comandos, a diferença chegou a 1° de verga ou 5 pontos percentuais de abertura. Os 26 cabos permaneceram ligados.</p>
+<a href="NAV-crew.csv">Consultar as 106 medições</a>
+<script>
+const trials=[[105,30,25,100,.855,.836,.228,.229],[195,30,25,25,0,0,.207,.209],[405,-30,-30,100,.754,.736,.251,.251]]
+const buttons=document.querySelectorAll('button')
+const fmt=v=>v.toFixed(3).replace('.',',')
+function show(i){
+ const row=trials[i], [tick,helm,angle,open]=row
+ buttons.forEach((b,k)=>b.setAttribute('aria-pressed',k===i))
+ document.querySelectorAll('figure').forEach((f,k)=>{
+  f.querySelector('img').src='NAV-'+(k?'Observer':'Pilot')+tick+'.png'
+  f.querySelector('figcaption').textContent='Curvatura '+fmt(row[4+k])+' bloco  ·  Flecha '+fmt(row[6+k])+' bloco'
+ })
+ document.querySelector('output').textContent='Tick '+tick+'   ·   Leme '+helm+'°   ·   Verga '+angle+'°   ·   Abertura '+open+'%   ·   8 escotas encaixadas'
+}
+buttons.forEach((b,k)=>b.onclick=()=>show(k))
+show(0)
+</script>
+</html>

@@ -32,6 +32,23 @@ class RigPhysicsTest {
         }
     }
 
+    @Test void networkClockCorrectionDoesNotCollapseInflatedClothOrResetRope() {
+        var mesh=new CanvasMesh();
+        var line=new LinePhysics.Span();
+        for(int i=0;i<150;i++) {
+            mesh.update(i/60.,16,1,7,4,1);
+            line.solve(i/60.,0,0,0,6,0,0,.04,0,-9.81,4);
+        }
+        double depth=mesh.z(8,8),drift=line.p.z[line.count/2];
+        assertTrue(depth>.3 && drift>.04);
+        for(double now:new double[]{2.43,3.6}) {
+            mesh.update(now,16,1,7,4,1);
+            line.solve(now,0,0,0,6,0,0,.04,0,-9.81,4);
+            assertEquals(depth,mesh.z(8,8),.08);
+            assertEquals(drift,line.p.z[line.count/2],.06);
+        }
+    }
+
     @Test void asymmetricCutKeepsLeftEdgeAndReducesArea() {
         byte[] p=new byte[34];
         java.util.Arrays.fill(p,0,17,(byte)16);

@@ -31,7 +31,7 @@ final class LinePhysics {
                    double slack,double gx,double gy,double gz) {
             double x=bx-ax,y=by-ay,z=bz-az;
             double d=Math.sqrt(x*x+y*y+z*z);
-            if (count==0 || !(now>=last && now-last<.4) || Math.abs(count-Math.min(32,d*3))>5) {
+            if (count==0 || Math.abs(count-Math.min(32,d*3))>5) {
                 count=Math.clamp((int)Math.ceil(d*3),4,32);
                 last=now-1./60;
                 for (int i=0;i<=count;i++) {
@@ -39,6 +39,7 @@ final class LinePhysics {
                     p.place(i,ax+x*t,ay+y*t-d*Math.sqrt(slack)*2*t*(1-t),az+z*t);
                 }
             }
+            if (now<last || now-last>=.4) last=now-1./60;
             p.place(0,ax,ay,az);
             p.place(count,bx,by,bz);
             double unit=Math.max(.001,d*(1+slack)/count);

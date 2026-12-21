@@ -1,5 +1,12 @@
 # Sable Seas - Progress
 
+## 21/12/2026 — Manobras com dois clientes em `codex/m8-flooding`
+
+- Sable 2.0.5 pode entregar movimento UDP antes do início de rastreamento TCP. Dois mixins no cliente preservam as entradas conhecidas e guardam a pose mais recente por parcela, até 128 parcelas por mundo e validade de 20 ticks. Após conferir o UUID do subnível criado, só uma pose posterior à inicial segue para interpolação. Ambos os clientes reproduziram a duplicata no tick 1093 sem erro. Protegido o acesso opcional ao Wakes ausente.
+- Na segunda rodada, carga 1,789 rompeu dois cabos. O cálculo agora divide o esforço pela raiz do número de apoios ativos. Correções do relógio preservam as partículas do pano e dos cabos. A diferença máxima de curvatura entre clientes caiu de 0,951 para 0,132 bloco entre rodadas. A inspeção conta vínculos ativos.
+- [Travessia local](docs/notes/NAV-crew.html) com dois clientes NeoForge automatizados e servidor dedicado. Brigue de 557 blocos, 27,21 blocos líquidos em 520 ticks, pico 1,382, quatro velas e 26 cabos intactos. [Comparação](docs/notes/NAV-crew-check.txt) aprovada nos cinco marcos. Houve atraso do servidor na geração antes da montagem. Sem conclusão sobre desempenho.
+- 458 testes JUnit e cinco GameTests passaram. Build normal inspecionado sem classes de ensaio. Pendentes Wakes instalado, pose antecipada mais nova, rede externa, remontagem, combate com reparo e naufrágio em tripulação, M19 e SDV.
+
 ## 20/12/2026 — Proa pela instalação e limite do pano em `codex/m8-flooding`
 
 - Frente definida pela face clicada ou pelo lado do jogador no espaço local para cliques fora do eixo. O suporte preserva seu eixo e o NBT registra a montagem. A primeira vela ainda instalada define a proa. A bordo, o suporte recusa a montagem divergente. Antes da montagem do casco, panos divergentes são recolhidos ao navegar.

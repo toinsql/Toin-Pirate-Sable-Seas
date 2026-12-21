@@ -34,13 +34,15 @@ final class CanvasMesh {
                   double w,double h,double mass,int shape,byte[] pattern,double gx,double gy,double gz,
                   double wet,double seed) {
         if (n!=cells || width!=w || height!=h || shape!=cut || !java.util.Arrays.equals(profile,pattern)
-                || !(now>=last && now-last<.5)) {
+                || !Double.isFinite(last)) {
             cells=n; stride=n+1; width=w; height=h; cut=shape; profile=pattern.clone(); phase=seed;
             opening=target;
             rest();
             for(int i=0;i<stride*stride;i++) p.place(i,rx[i],ry[i],rz[i]);
             last=now-1./60;
         }
+        // Server time corrections and long frames must not erase the inflated surface.
+        if (now<last || now-last>=.5) last=now-1./60;
         for(int step=0;step<6 && last+1./60<=now+1e-9;step++) {
             last+=1./60;
             double prev=opening;
@@ -99,10 +101,14 @@ final class CanvasMesh {
                 double incidence=Math.clamp(a*nx[i]+b*ny[i]+c*nz[i],-24,24);
                 double ripple=Math.sin(time*2.4+u*4-v*3);
                 double load=incidence*Math.abs(incidence)*.36*(1+.18*ripple)*opening/inertia;
+                // Weak restoring pressure gives different frame rates the same equilibrium camber.
+                double camber=.21*Math.min(width,height*opening)*Math.min(1,Math.max(0,wind)/6)
+                        *Math.sin(Math.PI*u)*Math.sin(Math.PI*v);
+                double recovery=opening*(camber-p.z[i])*32;
                 double edge=Math.pow(Math.abs(u*2-1),4)+v*v*v;
                 double flutter=flow*edge*Math.sin(time*13-v*8+u*6)*(.42+.7*Math.abs(across)/(flow+1));
                 p.advance(i,damping,gx+nx[i]*load+.13*a,gy+ny[i]*load+.13*b,
-                        gz+nz[i]*load+.13*c+flutter*opening/inertia);
+                        gz+nz[i]*load+.13*c+recovery+flutter*opening/inertia);
                 // Head is sewn to the yard. The two lower clews are held by elastic sheets.
                 double pull=x==0 ? port : starboard;
                 double foot = y==cells && (x==0 || x==cells) ? .24+.58*pull : 0;

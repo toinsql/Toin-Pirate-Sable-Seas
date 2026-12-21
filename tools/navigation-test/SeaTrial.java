@@ -59,24 +59,27 @@ final class SeaTrial {
 
     RigEntity at(int x,int y,int z) { return (RigEntity)level.getBlockEntity(deck.offset(x,y,z)); }
 
-    void step(int tick) {
+    void step(int tick) { step(tick,true); }
+    void step(int tick,boolean automatic) {
         var helm=at(-2,0,7);
         var fore=at(0,5,-6);
-        if(tick==80 || tick==240 || tick==430) {
-            helm.angle=tick==80?35:tick==240?-40:0;
-            helm.sync();
-        }
-        if(tick==100 || tick==270 || tick==430) for(var r:sails) {
-            r.trimTarget=tick==100?25:tick==270?-30:0;
-            r.sync();
-        }
-        if(tick==140 || tick==330) {
-            var end=SheetTool.endpoint(at(2,0,-4));
-            if(end!=null) { end.target=tick==140?15:60; end.sync(); }
-        }
-        if(tick==120 || tick==300) for(var r:lines) if(r.rigging.sheet) {
-            r.rigging.trim=(tick==120)==(r.rigging.arm>0)?4:0;
-            r.sync();
+        if(automatic) {
+            if(tick==80 || tick==240 || tick==430) {
+                helm.angle=tick==80?35:tick==240?-40:0;
+                helm.sync();
+            }
+            if(tick==100 || tick==270 || tick==430) for(var r:sails) {
+                r.trimTarget=tick==100?25:tick==270?-30:0;
+                r.sync();
+            }
+            if(tick==140 || tick==330) {
+                var end=SheetTool.endpoint(at(2,0,-4));
+                if(end!=null) { end.target=tick==140?15:60; end.sync(); }
+            }
+            if(tick==120 || tick==300) for(var r:lines) if(r.rigging.sheet) {
+                r.rigging.trim=(tick==120)==(r.rigging.arm>0)?4:0;
+                r.sync();
+            }
         }
         var point=new org.joml.Vector3d(vessel.logicalPose().position());
         var q=vessel.logicalPose().orientation();

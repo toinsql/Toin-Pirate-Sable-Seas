@@ -2,7 +2,10 @@
 gradle.beforeProject { project ->
     project.pluginManager.withPlugin('net.neoforged.moddev') {
         project.sourceSets.main.java.srcDir('tools/navigation-test')
-        def dir = project.layout.buildDirectory.dir('navigation-test/' + System.currentTimeMillis())
+        def trial = System.currentTimeMillis().toString()
+        def output = project.providers.gradleProperty('navigationTestRoot').map { project.file(it) }
+        def dir = project.layout.dir(output.orElse(project.layout.buildDirectory.dir('navigation-test').map { it.asFile })
+                .map { new File(it, trial) })
         def prep = project.tasks.register('prepareNavigationMods', Copy) {
             from('run/mods') { include 'create*.jar', 'sable*.jar', 'player-animation*.jar' }
             into(dir.map { it.dir('mods') })

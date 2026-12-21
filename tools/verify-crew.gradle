@@ -1,0 +1,45 @@
+// Prepare independent JVM launch files without retaining three Gradle daemons during the trial.
+gradle.beforeProject { project ->
+    project.pluginManager.withPlugin('net.neoforged.moddev') {
+        project.sourceSets.main.java.srcDir('tools/navigation-test')
+        project.sourceSets.main.java.srcDir('tools/crew-test')
+        def root = new File(project.property('crewRoot').toString())
+        ['Bridge','Pilot','Observer'].each { role ->
+            def path = new File(root,role)
+            def prep = project.tasks.register("prepareCrew${role}", Copy) {
+                from('run/mods') { include 'create*.jar', 'sable*.jar', 'player-animation*.jar' }
+                into(new File(path,'mods'))
+                doLast {
+                    if(role=='Bridge') {
+                        new File(path,'server.properties').text='server-ip=127.0.0.1\nserver-port=25584\nonline-mode=false\nlevel-seed=771\ngenerate-structures=false\nview-distance=4\nsimulation-distance=4\nspawn-protection=0\ndifficulty=peaceful\nmax-tick-time=120000\n'
+                    } else new File(path,'options.txt').text='onboardAccessibility:false\npauseOnLostFocus:false\nrenderDistance:4\nsimulationDistance:5\nmaxFps:30\nparticles:2\ngraphicsMode:0\n'
+                }
+            }
+            project.neoForge.runs.create("crew${role}") {
+                if(role=='Bridge') {
+                    server()
+                    programArgument('--nogui')
+                } else {
+                    client()
+                    programArgument('--username')
+                    programArgument(role)
+                    programArgument('--quickPlayMultiplayer')
+                    programArgument('127.0.0.1:25584')
+                }
+                gameDirectory.set(path)
+                systemProperty('sableseas.crew',role)
+                systemProperty('sableseas.crewRoot',root.absolutePath)
+                taskBefore(prep)
+            }
+            project.tasks.matching { it.name=="runCrew${role}" }.configureEach { task ->
+                task.doFirst {
+                    def vm=task.allJvmArgs.collect{it.toString().replace('\\','/')}
+                    def launch=vm.findAll{!it.startsWith('@') && !it.startsWith('-Xmx')} + ['-cp',project.sourceSets.main.runtimeClasspath.asPath.replace('\\','/')]
+                    new File(path,'launch.txt').text=launch.collect{'"'+it+'"'}.join('\n')
+
+                    throw new org.gradle.api.tasks.StopExecutionException()
+                }
+            }
+        }
+    }
+}

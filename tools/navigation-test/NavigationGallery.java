@@ -118,8 +118,11 @@ public final class NavigationGallery {
     }
 
     @SuppressWarnings("unchecked")
-    private static void inspect(Minecraft mc) {
-        if (!(mc.level.getBlockEntity(trial.deck.offset(0,5,-6)) instanceof RigEntity fore)) {
+    static void inspect(Minecraft mc) { inspect(mc,trial.deck,elapsed); }
+
+    @SuppressWarnings("unchecked")
+    static void inspect(Minecraft mc,BlockPos deck,int elapsed) {
+        if (!(mc.level.getBlockEntity(deck.offset(0,5,-6)) instanceof RigEntity fore)) {
             System.out.println("FRAME "+elapsed+" not tracked");
             return;
         }
@@ -139,11 +142,13 @@ public final class NavigationGallery {
                 int side=canvas.resolution()+1;
                 for(int i=0;i<side*side;i++) min=Math.min(min,canvas.p.z[i]);
             }
-            int sheets=0;
+            int sheets=0,active=0;
             for(var entry:lines.entrySet()) {
                 var w=entry.getKey();
                 var end=SheetTool.endpoint(w);
-                if(end==null || !w.rigging.sheet || !meshes.containsKey(end)) continue;
+                if(end==null || w.isRemoved()) continue;
+                active++;
+                if(!w.rigging.sheet || !meshes.containsKey(end)) continue;
                 var line=entry.getValue()[w.rigging.guides.length];
                 if(line==null) continue;
                 var m=meshes.get(end);
@@ -157,7 +162,7 @@ public final class NavigationGallery {
             var mesh=meshes.get(fore);
             if(mesh!=null) bulge=mesh.z(mesh.resolution()/2,mesh.resolution()/2);
             System.out.printf(java.util.Locale.ROOT,"FRAME t=%d meshes=%d ropes=%d sheets=%d gap=%.6f sag=%.3f belly=%.3f min=%.6f angle=%d open=%d%n",
-                    elapsed,meshes.size(),lines.size(),sheets,gap,sag,bulge,min,fore.angle,fore.opening);
+                    elapsed,meshes.size(),active,sheets,gap,sag,bulge,min,fore.angle,fore.opening);
         } catch(ReflectiveOperationException ex) { throw new IllegalStateException(ex); }
     }
 

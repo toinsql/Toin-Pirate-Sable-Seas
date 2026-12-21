@@ -76,7 +76,7 @@ Na configuração do servidor, `navigation.sailImages` permite bloquear novos en
 - A simulação é local ao navio. Não há amarração entre embarcações, colisão contínua entre cabos e pano ou garantia de folga ao girar uma verga. Verifique o trajeto também com as velas viradas. Os blocos físicos da verga e dos moitões permanecem na posição de montagem.
 - A interseção de projéteis usa o plano do recorte. A textura mostra o último impacto e o desgaste reduz a área global. Faltam variantes de madeira, revisão de som e validação de Ponder em jogo.
 - A reconstrução abrange perdas simples por explosão, pagas com o inventário do operador. Não há restauração de máquinas, itens de baús ou inventário de entidades de bloco. Os projéteis usam o fluxo de dano e alagamento do M8. O M19, o alerta por integridade e o balanceamento de naufrágio continuam pendentes.
-- Os efeitos do leme, da âncora, da carga, do giro do navio e da água em condições extremas precisam de travessias controladas. Faltam testes com tripulação, SDV e medição de tempos de quadro com frotas.
+- Os efeitos do leme, da âncora, da carga, do giro do navio e da água em condições extremas precisam de travessias controladas. Faltam testes com tripulação humana em rede externa, SDV e medição de tempos de quadro com frotas.
 
 ## Ensaio de manobra em mar aberto
 
@@ -108,6 +108,14 @@ A [telemetria](NAV-sea.txt) compara o GameTest em bacia controlada com uma trave
 | 430 | Centralizar leme e vergas |
 
 Em TRIAL, `net` é a distância horizontal entre a posição inicial e a atual, `yaw` é a variação do rumo em graus, `tiltMax` é a maior inclinação em relação à vertical, `cloth` é a abertura em sessenta avos e `peak` é o pico acumulado de carga em unidades da simulação. O limiar de ruptura de um cabo intacto é 1,55. Em FRAME, `gap` é a maior separação entre as pontas das escotas e os vértices dos cantos do pano, `sag` é a maior queda em relação ao segmento reto do último trecho e `belly` é o deslocamento do centro do pano de vante em relação ao plano de repouso. O campo `min` mede o menor deslocamento normal entre todos os vértices. Um valor negativo indicaria inversão. Todas as distâncias estão em blocos.
+
+## Piloto e observador em servidor dedicado local em 21/12/2026
+
+No [ensaio com dois clientes automatizados](../../tools/crew-test/README.md), o piloto a bordo operou o timão e a ferramenta da verga de vante. O espectador acompanhou o brigue. Com mudanças de vento, leme a ±30°, verga de +25° a −30° e redução da vela a 25% seguida de reabertura, o deslocamento líquido foi de 27,21 blocos em 520 ticks. O rumo terminou em −1,75° e a inclinação máxima foi de 5,13°.
+
+As [106 leituras pareadas](NAV-crew.csv) coincidiram em leme, verga e abertura em 101 amostras e nos cinco marcos estáveis. Durante os comandos houve diferenças nos ticks 75, 125, 150, 155 e 165, de até 1° na verga e cinco pontos percentuais na abertura. O leme coincidiu sempre. Cada cliente simula o pano e as cordas localmente. A diferença na curvatura central foi de até 0,132 bloco e na flecha dos cabos de até 0,030 bloco. Os percentis 95 foram 0,044 e 0,012 bloco. As oito escotas coincidiram com os cantos na precisão registrada. Nenhuma vela inverteu. Veja as [capturas lado a lado](NAV-crew.html).
+
+O [registro da montagem](NAV-crew-check.txt) mostra que o movimento UDP chegou antes da criação do subnível nos dois clientes. A pose inicial do Sable já incluía o tick 1093. A correção descartou a duplicata sem erro. A entrega de uma pose pendente mais nova ainda precisa ser reproduzida. O teste local não mede latência de internet nem desempenho de frotas.
 
 ## QA reproduzível
 

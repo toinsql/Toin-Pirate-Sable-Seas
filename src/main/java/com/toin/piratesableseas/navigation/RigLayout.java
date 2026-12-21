@@ -116,7 +116,9 @@ record RigLayout(int port,int starboard,int clearance,int height,RigEntity band,
         r.mastHeight=layout.height;
         if (layout.band!=null) {
             double area=r.area();
-            double stress=area*Math.abs(r.pressure)*layout.height/6000.;
+            // Share the mast moment across independent stays. Sparse or damaged rigs carry more load.
+            int supports=Math.max(1,Integer.bitCount(layout.band.supportMask));
+            double stress=area*Math.abs(r.pressure)*layout.height/(6000.*Math.sqrt(supports));
             layout.band.shroudLoad=Math.max(layout.band.shroudLoad,stress);
             r.supportMask=layout.band.supportMask;
         } else r.supportMask=0;

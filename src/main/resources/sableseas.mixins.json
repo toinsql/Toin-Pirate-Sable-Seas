@@ -16,6 +16,8 @@
     "RegistrateDevFixMixin"
   ],
   "client": [
+    "client.SableSnapshotMixin",
+    "client.SableTrackingMixin",
     "client.CapstanCameraMixin",
     "client.CapstanBodyRenderMixin",
     "client.BoatRenderMixin",

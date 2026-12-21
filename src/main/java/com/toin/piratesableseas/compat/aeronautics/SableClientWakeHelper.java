@@ -103,6 +103,7 @@ public final class SableClientWakeHelper {
     public static void tickClientSubLevel(SubLevel subLevel, ClientLevel level, long gameTime) {
         if (subLevel == null || subLevel.isRemoved() || level == null || level.dimension() != Level.OVERWORLD) return;
 
+        if (!net.neoforged.fml.ModList.get().isLoaded("wakes")) return;
         UUID id = subLevel.getUniqueId();
         if (id == null) return;
 
@@ -334,7 +335,7 @@ public final class SableClientWakeHelper {
         state.touchingWater = true;
 
         // 2. Spawn Bow Splash Particles cutting wave crests
-        spawnBowSplashClouds(
+        if (wakesEnabled) spawnBowSplashClouds(
                 level,
                 gameTime,
                 pose,
