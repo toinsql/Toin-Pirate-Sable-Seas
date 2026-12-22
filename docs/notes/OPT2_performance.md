@@ -1254,6 +1254,19 @@ O protótipo de `4c487da` prepara na thread do cliente a posição e a atenuaç�
 
 A variante ficou no F após a piora com SDV. Descontar todo o tempo medido da rotina do casco na referência deixaria o p95 em 31,05 ms sem shaders e 40,52 ms com SDV nessa amostra. É uma estimativa sobre os quadros registrados. Com o mesmo cálculo para todo o tick, os p95 seriam 23,90 e 31,06 ms. O custo de esteiras do casco sozinho é pequeno demais para alcançar o orçamento de 33,33 ms com SDV. Sem shaders, o p95 também fica acima de 16,67 ms após descontar todo o tick. A próxima investigação deve considerar a propagação das esteiras no Wakes junto de outras etapas do tick e a amostragem da malha do oceano. [Resultados por percurso](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/wake-wave-batch-full-route-results.csv) · [Estimativa por quadro](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec13-wake-wave-batch-budget.csv) · [Carga de fundo](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec13-wake-wave-batch-host.csv) · [Print sem shaders](F:/SableSeas-OPT2-c0521d8/prints/casco-sem-shaders-esteiras-em-lote-13dez.png) · [Print com SDV](F:/SableSeas-OPT2-c0521d8/prints/casco-sdv-esteiras-em-lote-13dez.png)
 
+### Amostragem antecipada dos LODs externos — 13/12/2026
+
+A thread auxiliar calcula alturas e espuma para vértices dos anéis médio e distante que tiveram água e atividade no quadro anterior. A previsão é usada quando origem, espaçamento e tamanho da grade conferem. O cliente continua lendo o estado atual do mundo e aceita uma amostra pronta somente depois de verificar o espectro. Sem uma amostra pronta ou com entradas diferentes, o vértice segue o caminho escalar. As costuras, a iluminação e a sequência de emissão do oceano conservam as etapas originais. Os testes alternaram referências e variantes por seis idas e voltas completas de cada modo no cliente de distribuição.
+
+A auditoria conferiu 180.973 pares de altura e espuma sem shaders e 126.609 com SDV, bit a bit. Durante os ensaios foram reaproveitadas 3.038.165 e 2.541.623 amostras, respectivamente. As execuções completaram 25 inversões e salvaram o mesmo casco inicial de 43,0 blocos³ em 86 células.
+
+| Casco alagado | p95 da passagem do oceano (ms) | p95 de quadro sem tick (ms) | p95 / p99 de quadro (ms) |
+| --- | ---: | ---: | ---: |
+| Sem shaders | 15,96 → 15,21 | 23,99 → 23,48 | 35,14 / 43,51 → 33,79 / 39,48 |
+| Com SDV | 14,82 → 14,57 | 29,68 → 30,08 | 41,63 / 48,22 → 41,56 / 46,69 |
+
+[Resultados por percurso](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/outer-prepass-full-route-results.csv) · [Hashes e auditoria](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec13-outer-prepass-inputs.csv) · [Carga de fundo](F:/SableSeas-OPT2-c0521d8/_qa/frame-phases/dec13-outer-prepass-host.csv) · [Print sem shaders](F:/SableSeas-OPT2-c0521d8/prints/casco-sem-shaders-lods-externos-13dez.png) · [Print com SDV](F:/SableSeas-OPT2-c0521d8/prints/casco-sdv-lods-externos-13dez.png)
+
 ### Repetir a captura contínua
 
 Execute a partir do checkout do mod. O lançador copia o cenário congelado para o F e grava o print, o mundo e as séries no diretório da captura. Rode uma cena de cada vez e leia o p95 global e as 24 janelas de 5 s.

@@ -178,11 +178,78 @@ public class OceanRenderer {
     private static final float[] factorVal2 = new float[TOTAL_VERT_2];
     private static final int[] vertLight2 = new int[TOTAL_VERT_2];
     private static final float[] vertA2 = new float[TOTAL_VERT_2];
-    private static final boolean[] isWaterCol2 = new boolean[TOTAL_VERT_2];
 
     private static final OceanSeam NEAR_SEAM = new OceanSeam(vertY0, foamVal0, stormFoam0, whitecapVal0, vertA0, vertLight0);
     private static final OceanSeam MID_SEAM = new OceanSeam(vertY1, foamVal1, stormFoam1, whitecapVal1, vertA1, vertLight1);
     private static final OceanSeam FAR_SEAM = new OceanSeam(vertY2, foamVal2, stormFoam2, whitecapVal2, vertA2, vertLight2);
+
+    private static final OuterMeshPrepass FAR_PREPASS = new OuterMeshPrepass(TOTAL_VERT_2);
+    private static final OuterMeshPrepass MID_PREPASS = new OuterMeshPrepass(TOTAL_VERT_1_MAX);
+    private static java.util.concurrent.CompletableFuture<Void> outerWork;
+
+    private static final class OuterMeshPrepass {
+        private final boolean[] previousMask;
+        private final float[] heights;
+        private final float[] crest;
+        private final GerstnerOcean.MeshSample scratch = new GerstnerOcean.MeshSample();
+        private int x, z, width, step, scheduled;
+        private boolean active;
+        private volatile int readyRows;
+
+        OuterMeshPrepass(int capacity) {
+            previousMask = new boolean[capacity];
+            heights = new float[capacity];
+            crest = new float[capacity];
+        }
+
+        void begin(int minX, int minZ, int count, int stride, boolean enabled) {
+            active = enabled && scheduled >= 192 && minX == x && minZ == z && count == width && stride == step;
+            readyRows = 0;
+        }
+
+        void fill(GerstnerOcean.MeshSpectrum spectrum, double time, int lodOctaves, int foamOctaves) {
+            if (!active) return;
+            for (int row = 0; row < width; row++) {
+                double wx = x + row * step;
+                for (int column = 0; column < width; column++) {
+                    int index = row * width + column;
+                    if (!previousMask[index]) continue;
+                    double wz = z + column * step;
+                    spectrum.sampleOuter(wx, wz, time, lodOctaves, foamOctaves, scratch);
+                    heights[index] = scratch.height();
+                    crest[index] = scratch.crestFoam();
+                }
+                readyRows = row + 1;
+            }
+        }
+
+        boolean read(int row, int index, GerstnerOcean.MeshSample result) {
+            if (!active || row >= readyRows || !previousMask[index]) return false;
+            result.set(heights[index], crest[index]);
+            return true;
+        }
+
+        void remember(int minX, int minZ, int count, int stride, boolean[] water, float[] factor) {
+            int eligible = 0;
+            for (int i = 0; i < count * count; i++) {
+                boolean need = water[i] && !(factor[i] <= 0.0f);
+                previousMask[i] = need;
+                if (need) eligible++;
+            }
+            x = minX; z = minZ; width = count; step = stride; scheduled = eligible;
+        }
+    }
+
+    private static void finishOuterWork() {
+        if (outerWork == null) return;
+        try {
+            outerWork.join();
+        } finally {
+            outerWork = null;
+        }
+    }
+
+    private static final boolean[] isWaterCol2 = new boolean[TOTAL_VERT_2];
 
     private static final BiomeWaterColorGrid biomeColors = new BiomeWaterColorGrid(OceanRenderer::readBiomeWaterColor);
     private static final BlockPos.MutableBlockPos biomePos = new BlockPos.MutableBlockPos();
@@ -422,6 +489,15 @@ public class OceanRenderer {
     }
 
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES) return;
+        try {
+            renderOcean(event);
+        } finally {
+            finishOuterWork();
+        }
+    }
+
+    private static void renderOcean(RenderLevelStageEvent event) {
         // Draw before glass writes its depth, so the water remains visible behind windows.
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES) {
             return;
@@ -616,6 +692,22 @@ public class OceanRenderer {
         int minX2 = snapX - (steps2 / 2) * step2;
         WaterColumns columns = new WaterColumns();
         int minZ2 = snapZ - (steps2 / 2) * step2;
+        int minX1 = snapX - radius1, minZ1 = snapZ - radius1;
+        FAR_PREPASS.begin(minX2, minZ2, count2, step2, r2 > radius1);
+        MID_PREPASS.begin(minX1, minZ1, count1, STEP_1, r2 > radius0);
+        GerstnerOcean.MeshSpectrum outerSpectrum = null;
+        if (FAR_PREPASS.active || MID_PREPASS.active) {
+            var captured = new GerstnerOcean.MeshSpectrum();
+            if (captured.isCurrent(totalOctaves)) {
+                outerSpectrum = captured;
+                // The client continues its exact world-facing queries while the worker evaluates reusable vertices.
+                int capturedFarOctaves = farOctaves, capturedMidOctaves = midOctaves;
+                outerWork = OceanSamplingWorker.submit(() -> {
+                    FAR_PREPASS.fill(captured, timeSec, capturedFarOctaves, totalOctaves);
+                    MID_PREPASS.fill(captured, timeSec, capturedMidOctaves, totalOctaves);
+                });
+            }
+        }
 
         if (r2 > radius1) {
             double fogFadeStart = Math.max(radius1, r2 - 32.0);
@@ -674,7 +766,9 @@ public class OceanRenderer {
                         fogFade = 1.0;
                     }
 
-                    GerstnerOcean.sampleOuterMesh(wx, wz, timeSec, farOctaves, totalOctaves, meshSample);
+                    if (outerSpectrum == null || !outerSpectrum.isCurrent(totalOctaves) || !FAR_PREPASS.read(i, idx, meshSample)) {
+                        GerstnerOcean.sampleOuterMesh(wx, wz, timeSec, farOctaves, totalOctaves, meshSample);
+                    }
                     vertY2[idx] = GerstnerOcean.toVisualSurfaceHeight(meshSample.height(), factor * fogFade) + 0.015f;
                     foamVal2[idx] = Math.max(meshSample.crestFoam() * factor, shoreFoam);
 
@@ -693,8 +787,7 @@ public class OceanRenderer {
         /* =====================================================================
          * PASS 2: Sample Ring 1 (Mid LOD, radius0..radius1, 4m step)
          * ===================================================================== */
-        int minX1 = snapX - radius1;
-        int minZ1 = snapZ - radius1;
+
 
         if (r2 > radius0) {
             double blendWidth1 = 16.0;
@@ -736,7 +829,9 @@ public class OceanRenderer {
                         continue;
                     }
 
-                    GerstnerOcean.sampleOuterMesh(wx, wz, timeSec, midOctaves, totalOctaves, meshSample);
+                    if (outerSpectrum == null || !outerSpectrum.isCurrent(totalOctaves) || !MID_PREPASS.read(i, idx, meshSample)) {
+                        GerstnerOcean.sampleOuterMesh(wx, wz, timeSec, midOctaves, totalOctaves, meshSample);
+                    }
                     float midY = GerstnerOcean.toVisualSurfaceHeight(meshSample.height(), factor) + 0.015f;
 
                     float fieldFoam1 = Math.max(FOAM_FIELD.getFoam(wx, wz), OceanTrails.FIELD.foam((int)wx, (int)wz));
@@ -763,6 +858,9 @@ public class OceanRenderer {
         /* =====================================================================
          * PASS 3: Sample Ring 0 (Near LOD, 0..radius0, 1m step)
          * ===================================================================== */
+        finishOuterWork();
+        if (r2 > radius1) FAR_PREPASS.remember(minX2, minZ2, count2, step2, isWaterCol2, factorVal2);
+        if (r2 > radius0) MID_PREPASS.remember(minX1, minZ1, count1, STEP_1, isWaterCol1, factorVal1);
         int minX0 = snapX - radius0;
         int minZ0 = snapZ - radius0;
 

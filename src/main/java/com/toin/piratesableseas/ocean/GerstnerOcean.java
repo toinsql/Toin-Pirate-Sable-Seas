@@ -877,6 +877,11 @@ public final class GerstnerOcean {
 
         public float height() { return height; }
         public float crestFoam() { return crestFoam; }
+
+        public void set(float nextHeight, float nextCrestFoam) {
+            height = nextHeight;
+            crestFoam = nextCrestFoam;
+        }
     }
 
     /** Immutable ambient inputs for independent samples of the near mesh. */
@@ -890,6 +895,20 @@ public final class GerstnerOcean {
         public boolean isCurrent(int foamOctaves) {
             return foamOctaves == octaves.length && octaves == activeOctaves && config == currentConfig
                     && foam == FoamSettings.get() && intensity == weatherIntensity && waterLevel == seaLevel;
+        }
+
+        public void sampleOuter(double x, double z, double time, int heightOctaves, int foamOctaves, MeshSample out) {
+            double wx = getWarpedX(x, z), wz = getWarpedZ(x, z);
+            double heightScale = config.heightScale();
+            if (heightScale <= 1e-5 || intensity <= 0.05) {
+                out.height = (float) getHeightAtRest(wx, wz, time, heightOctaves, octaves, intensity,
+                        config.speedScale(), waterLevel);
+                out.crestFoam = 0.0f;
+                return;
+            }
+            double j = sampleForwardMesh(wx, wz, time, foamOctaves, Math.max(1, heightOctaves), out,
+                    octaves, intensity, config.speedScale(), waterLevel);
+            out.crestFoam = crestFoamFromJacobian(j, heightScale, this);
         }
 
         public void sample(double x, double z, double time, double[] rest, MeshSample out) {
@@ -924,12 +943,15 @@ public final class GerstnerOcean {
 
     private static double sampleForwardMesh(double wx, double wz, double time, int foamOctaves,
             int heightOctaves, MeshSample sample) {
-        WaveOctave[] octaves = activeOctaves;
-        double intensity = weatherIntensity;
-        double speedMultiplier = currentConfig.speedScale();
-        double effT = time * speedMultiplier;
+        return sampleForwardMesh(wx, wz, time, foamOctaves, heightOctaves, sample,
+                activeOctaves, weatherIntensity, currentConfig.speedScale(), seaLevel);
+    }
 
-        double height = seaLevel;
+    private static double sampleForwardMesh(double wx, double wz, double time, int foamOctaves,
+            int heightOctaves, MeshSample sample, WaveOctave[] octaves, double intensity,
+            double speedMultiplier, double waterLevel) {
+        double effT = time * speedMultiplier;
+        double height = waterLevel;
         double dX_dx_sum = 0.0;
         double dX_dz_sum = 0.0;
         double dZ_dz_sum = 0.0;

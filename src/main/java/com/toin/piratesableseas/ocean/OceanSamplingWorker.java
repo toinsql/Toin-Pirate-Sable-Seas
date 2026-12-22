@@ -18,8 +18,12 @@ public final class OceanSamplingWorker {
         return CompletableFuture.runAsync(work, PREFETCH);
     }
 
+    public static CompletableFuture<Void> submit(Runnable work) {
+        return CompletableFuture.runAsync(work, WORKER);
+    }
+
     public static void runPair(Runnable local, Runnable remote) {
-        var remaining = CompletableFuture.runAsync(remote, WORKER);
+        var remaining = submit(remote);
         try {
             local.run();
         } finally {

@@ -87,6 +87,33 @@ public class GerstnerOceanTest {
     }
 
     @Test
+    void outerMeshSnapshotMatchesScalarHeightAndCrest() {
+        var scalar = new GerstnerOcean.MeshSample();
+        var prepared = new GerstnerOcean.MeshSample();
+        try {
+            GerstnerOcean.setConfig(OceanConfig.DEFAULT.withWidthScale(1.6).withSharpnessScale(2.0).withSpeedScale(1.3));
+            GerstnerOcean.setSeaLevel(-16);
+            for (double intensity : new double[]{0.05, 1.0, 1.9}) {
+                GerstnerOcean.setWeatherIntensity(intensity);
+                int octaves = GerstnerOcean.getActiveOctaveCount();
+                var snapshot = new GerstnerOcean.MeshSpectrum();
+                for (int heightOctaves : new int[]{2, octaves}) {
+                    for (int x = -85; x < 90; x += 4) {
+                        for (int z = -130; z < 78; z += 16) {
+                            GerstnerOcean.sampleOuterMesh(x, z, 235.875, heightOctaves, octaves, scalar);
+                            snapshot.sampleOuter(x, z, 235.875, heightOctaves, octaves, prepared);
+                            assertEquals(Float.floatToRawIntBits(scalar.height()), Float.floatToRawIntBits(prepared.height()));
+                            assertEquals(Float.floatToRawIntBits(scalar.crestFoam()), Float.floatToRawIntBits(prepared.crestFoam()));
+                        }
+                    }
+                }
+                assertTrue(snapshot.isCurrent(octaves));
+            }
+        } finally {
+            GerstnerOcean.resetToDefaultOctaves();
+        }
+    }
+    @Test
     void scalarFoamMatchesDampedWaveAtIntegerTicks() {
         FoamSettings previous = FoamSettings.get();
         int visible = 0;
