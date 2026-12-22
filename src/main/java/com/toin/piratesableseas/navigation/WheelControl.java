@@ -14,6 +14,16 @@ public record WheelControl(BlockPos pos,int command,Vec3 station) implements Cus
     public static final Type<WheelControl> TYPE=new Type<>(ResourceLocation.fromNamespaceAndPath("sableseas","deck_wheel"));
     public static final StreamCodec<FriendlyByteBuf,WheelControl> CODEC=CustomPacketPayload.codec(WheelControl::write,WheelControl::new);
     public static WheelControl client;
+    private static final java.util.Map<Player,java.lang.ref.WeakReference<DeckWheel.Drive>> operators=new java.util.WeakHashMap<>();
+    static void track(Player player,DeckWheel.Drive drive) {
+        var old=operators.get(player);
+        if(old==null || old.get()!=drive) operators.put(player,new java.lang.ref.WeakReference<>(drive));
+    }
+    public static boolean gripping(Player player) {
+        var ref=operators.get(player);
+        var wheel=ref==null?null:ref.get();
+        return wheel!=null && !wheel.isRemoved() && wheel.operator==player.getId() && wheel.getLevel()==player.level();
+    }
     public WheelControl(BlockPos pos,int command) { this(pos,command,Vec3.ZERO); }
     private WheelControl(FriendlyByteBuf buf) { this(buf.readBlockPos(),buf.readByte(),buf.readVec3()); }
     private void write(FriendlyByteBuf buf) { buf.writeBlockPos(pos).writeByte(command).writeVec3(station); }

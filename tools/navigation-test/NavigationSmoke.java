@@ -37,12 +37,15 @@ public class NavigationSmoke {
             player.setYRot(57);
         });
         test.runAtTickTime(58,()->{
+            test.assertTrue(drive.held && Rig.WHEEL.get().getAnalogOutputSignalFrom(drive.getBlockState(),level,
+                    drive.getBlockPos(),net.minecraft.core.Direction.SOUTH)==15,"Missing analog pilot output");
             test.assertTrue(player.getYRot()==57,"View locked at helm");
-            test.assertTrue(drive.targetAngleToUpdate==180,"Starboard input failed: "+drive.targetAngleToUpdate);
+            test.assertTrue(drive.targetAngleToUpdate==45,"Starboard input failed: "+drive.targetAngleToUpdate);
         });
         test.runAtTickTime(70,()->{
-            test.assertTrue(drive.targetAngleToUpdate<180,"Port input failed");
+            test.assertTrue(drive.targetAngleToUpdate<45,"Port input failed");
             drive.input(player,2);
+            test.assertTrue(!drive.held,"Pilot signal stayed active");
             RigEntity yard=test.getBlockEntity(new BlockPos(3,4,5));
             yard.opening=yard.target=60;
             yard.hasSail=true;
@@ -97,11 +100,91 @@ public class NavigationSmoke {
     }
 
     @GameTest(templateNamespace="minecraft",template="igloo/top")
+    public static void ropeTransmission(GameTestHelper test) {
+        var blocks=net.minecraft.core.registries.BuiltInRegistries.BLOCK;
+        var pos=new BlockPos(3,4,1);
+        var end=pos.below(2).south(4);
+        var winch=(dev.simulated_team.simulated.content.blocks.rope.rope_winch.RopeWinchBlock)
+                blocks.get(net.minecraft.resources.ResourceLocation.parse("simulated:rope_winch"));
+        var connector=blocks.get(net.minecraft.resources.ResourceLocation.parse("simulated:rope_connector"));
+        var shaft=blocks.get(net.minecraft.resources.ResourceLocation.parse("create:shaft")).defaultBlockState()
+                .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.AXIS,net.minecraft.core.Direction.Axis.Y);
+        for(int i=1;i<4;i++) test.setBlock(pos.below(2).south(i),net.minecraft.world.level.block.Blocks.AIR);
+        var state=winch.getStateDefinition().getPossibleStates().stream().filter(s->
+                winch.getRotationAxis(s)==net.minecraft.core.Direction.Axis.Y &&
+                s.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING)==net.minecraft.core.Direction.SOUTH)
+                .findFirst().orElseThrow();
+        test.setBlock(end,connector.defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING,
+                net.minecraft.core.Direction.NORTH));
+        test.setBlock(pos.below(2),state);
+        test.setBlock(pos.below(),shaft);
+        test.setBlock(pos,Rig.WHEEL.get());
+        DeckWheel.Drive drive=test.getBlockEntity(pos);
+        dev.simulated_team.simulated.content.blocks.rope.rope_winch.RopeWinchBlockEntity drum=test.getBlockEntity(pos.below(2));
+        dev.simulated_team.simulated.content.blocks.rope.rope_connector.RopeConnectorBlockEntity anchor=test.getBlockEntity(end);
+        test.runAtTickTime(6,()->{
+            test.assertTrue(drum.getRopeHolder().createRope(anchor.getRopeHolder(),true),"Could not connect physical cable");
+            drive.targetAngleToUpdate=135;
+        });
+        test.runAtTickTime(15,()->{
+            test.assertTrue(drum.getRopeHolder().isAttached() && anchor.getRopeHolder().isAttached(),"Rope detached");
+            test.assertTrue(drum.getMovementSpeed()!=0,"Wheel did not turn the rope winch");
+            test.setBlock(pos.below(),net.minecraft.world.level.block.Blocks.AIR);
+        });
+        test.runAtTickTime(22,()->{
+            test.assertTrue(drum.getMovementSpeed()==0 && drive.getGeneratedSpeed()!=0,"Winch driven across a gap");
+            test.succeed();
+        });
+    }
+
+    @GameTest(templateNamespace="minecraft",template="igloo/top",timeoutTicks=155)
+    public static void steeringTransmission(GameTestHelper test) {
+        var level=test.getLevel();
+        var pos=new BlockPos(3,4,3);
+        var hub=pos.below(2);
+        var blocks=net.minecraft.core.registries.BuiltInRegistries.BLOCK;
+        var shaft=blocks.get(net.minecraft.resources.ResourceLocation.parse("create:shaft")).defaultBlockState()
+                .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.AXIS,net.minecraft.core.Direction.Axis.Y);
+        var bearing=blocks.get(net.minecraft.resources.ResourceLocation.parse("create:mechanical_bearing")).defaultBlockState()
+                .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING,net.minecraft.core.Direction.DOWN);
+        test.setBlock(hub.below(),Rig.RUDDER.block.get());
+        test.setBlock(hub,bearing);
+        test.setBlock(pos.below(),net.minecraft.world.level.block.Blocks.AIR);
+        test.setBlock(pos,Rig.WHEEL.get());
+        DeckWheel.Drive drive=test.getBlockEntity(pos);
+        com.simibubi.create.content.contraptions.bearing.MechanicalBearingBlockEntity mount=test.getBlockEntity(hub);
+        mount.getBehaviour(com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour.TYPE)
+                .setValue(com.simibubi.create.content.contraptions.IControlContraption.RotationMode.ROTATE_PLACE_RETURNED.ordinal());
+        test.assertTrue(Rig.WHEEL.get().hasShaftTowards(level,drive.getBlockPos(),drive.getBlockState(),
+                net.minecraft.core.Direction.DOWN),"Missing output shaft");
+        drive.targetAngleToUpdate=22.5f;
+        test.runAtTickTime(26,()->{
+            test.assertTrue(drive.getAngle()>22 && !mount.isRunning() && mount.getSpeed()==0,"Disconnected input moved the bearing");
+            drive.targetAngleToUpdate=0;
+        });
+        test.runAtTickTime(55,()->test.setBlock(pos.below(),shaft));
+        test.runAtTickTime(63,()->drive.targetAngleToUpdate=180);
+        test.runAtTickTime(108,()->{
+            test.assertTrue(mount.getMovedContraption()!=null,"No rudder on connected bearing");
+            float angle=net.minecraft.util.Mth.wrapDegrees(mount.getMovedContraption().getAngle(1));
+            test.assertTrue(Math.abs(Math.abs(angle)-45)<1,"Wrong rudder travel "+angle);
+            test.setBlock(pos.below(),net.minecraft.world.level.block.Blocks.AIR);
+            test.runAfterDelay(5,()->drive.targetAngleToUpdate=22.5f);
+            test.runAfterDelay(31,()->{
+                test.assertTrue(mount.getSpeed()==0 && mount.getMovedContraption()!=null &&
+                        Math.abs(net.minecraft.util.Mth.wrapDegrees(mount.getMovedContraption().getAngle(1)-angle))<1,
+                        "Disconnected rudder followed wheel");
+                test.succeed();
+            });
+        });
+    }
+
+    @GameTest(templateNamespace="minecraft",template="igloo/top")
     public static void wheelAndPanel(GameTestHelper test) {
         var pos=new BlockPos(2,2,2);
         test.setBlock(pos,Rig.WHEEL.get());
         DeckWheel.Drive drive=test.getBlockEntity(pos);
-        test.assertTrue(drive.angleInput.getValue()==180,"Incorrect wheel travel");
+        test.assertTrue(drive.angleInput.getValue()==45,"Incorrect wheel travel");
         var panel=net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse("create:copycat_panel"));
         test.setBlock(4,2,2,panel);
         var point=test.absolutePos(new BlockPos(4,2,2));
@@ -109,7 +192,7 @@ public class NavigationSmoke {
         test.assertTrue(Math.min(bounds.getXsize(),Math.min(bounds.getYsize(),bounds.getZsize()))<=.25,"Copycat panel is too thick");
         drive.targetAngleToUpdate=180;
         test.runAfterDelay(46,()->{
-            test.assertTrue(Math.abs(drive.getAngle()-180)<.5,"Wheel did not reach lock "+drive.getAngle());
+            test.assertTrue(Math.abs(drive.getAngle()-45)<.5,"Wheel did not reach lock "+drive.getAngle());
             test.succeed();
         });
     }

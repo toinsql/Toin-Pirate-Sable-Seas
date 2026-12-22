@@ -23,6 +23,41 @@ class RigUpgradeTest {
         }
         assertThrows(RuntimeException.class,()->SailArt.readPhoto(Files.createFile(dir.resolve("bad.png")),0));
     }
+    @Test void changingGustAdvancesOnlyOneFrameEvenInAnOldWorld() {
+        var clock=new WindPhase();
+        double time=900000;
+        double a=clock.advance(time,.8);
+        assertEquals(a+.02,clock.advance(time+.05,.4),1e-8);
+        assertEquals(a+.02,clock.advance(time+.05,1.4),1e-8);
+        assertEquals(a+.02,clock.advance(time-20,.7),1e-8);
+        assertEquals(a+.06,clock.advance(time-19.95,.8),1e-8);
+    }
+    @Test void handsFollowTheRimAndChangeGripsOneAtATime() {
+        var grip=new WheelGrip();
+        int changes=0;
+        for(int frame=0;frame<=480;frame++) {
+            float angle=frame<=120?frame*4.5f:frame<=360?1080-frame*4.5f:frame*4.5f-2160;
+            grip.solve(frame/3.,angle);
+            assertTrue(grip.left.lift==0 || grip.right.lift==0);
+            for(var arm:java.util.List.of(grip.left,grip.right)) {
+                assertEquals(WheelGrip.BONE,arm.shoulder.distance(arm.elbow),1e-5);
+                assertEquals(WheelGrip.BONE,arm.elbow.distance(arm.palm),1e-5);
+                assertTrue(arm.side*arm.palm.x>0,"Arm crossed the wheel");
+                assertEquals(WheelGrip.RADIUS,Math.hypot(arm.palm.x,arm.palm.y),1e-5);
+                if(arm.lift==0) assertEquals(angle+arm.contact,Math.toDegrees(arm.angle),1e-4);
+                else changes++;
+            }
+        }
+        assertTrue(changes>30);
+    }
+    @Test void skippedFramesAndServerCorrectionsKeepHandsOnTheirOwnSide() {
+        var grip=new WheelGrip();
+        for(int tick=0;tick<=160;tick+=5) {
+            grip.solve(tick,(tick%80)*13.5f-540);
+            assertTrue(grip.left.lift==0 || grip.right.lift==0);
+            assertTrue(grip.left.palm.x<0 && grip.right.palm.x>0);
+        }
+    }
     @Test void legacyFacesKeepEveryPixel() {
         var old=new byte[3072];
         old[3071]=57;
@@ -39,10 +74,11 @@ class RigUpgradeTest {
     @Test void quadrantLocksAndCatchesCentreOnRelease() {
         float wheel=0;
         for(int i=0;i<60;i++) wheel=SailingMath.wheel(wheel,1);
-        assertEquals(45,wheel/4);
+        assertEquals(45,wheel);
+        assertEquals(540,wheel*SailingMath.RATIO);
         for(int i=0;i<100;i++) wheel=SailingMath.wheel(wheel,-1);
-        assertEquals(-45,wheel/4);
-        assertEquals(0,SailingMath.wheel(9,0));
+        assertEquals(-45,wheel);
+        assertEquals(0,SailingMath.wheel(1.125f,0));
         assertEquals(-18,SailingMath.wheel(-18,0));
     }
     @Test void followingSeaHasWideSweetSpot() {

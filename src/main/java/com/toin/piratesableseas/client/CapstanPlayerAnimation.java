@@ -18,8 +18,7 @@ public final class CapstanPlayerAnimation implements IAnimation {
     private final net.minecraft.client.player.AbstractClientPlayer player;
     private CapstanPlayerAnimation(net.minecraft.client.player.AbstractClientPlayer player) { this.player = player; }
     private boolean atWheel() {
-        var control=com.toin.piratesableseas.navigation.WheelControl.client;
-        return player==Minecraft.getInstance().player && control!=null && control.command()==0;
+        return com.toin.piratesableseas.navigation.WheelControl.gripping(player);
     }
     @Override public boolean isActive() {
         if(atWheel()) return true;
@@ -30,12 +29,10 @@ public final class CapstanPlayerAnimation implements IAnimation {
     @Override public void setupAnim(float delta) {}
     @Override public Vec3f get3DTransform(String part, TransformType type, float delta, Vec3f original) {
         if(atWheel()) {
-            if(type!=TransformType.ROTATION) return original;
-            return switch(part) {
-                case "leftArm","left_arm" -> new Vec3f(-1.34F,.17F,-.09F);
-                case "rightArm","right_arm" -> new Vec3f(-1.34F,-.17F,.09F);
-                default -> original;
-            };
+            // WheelArms renders the pilot's skin on the articulated segments.
+            if(type==TransformType.SCALE && (part.equals("leftArm") || part.equals("rightArm")
+                    || part.equals("left_arm") || part.equals("right_arm"))) return new Vec3f(.001f,.001f,.001f);
+            return original;
         }
         float grip = Mth.lerp(delta, CapstanAnimation.previousGrip, CapstanAnimation.grip);
         float gait = Mth.lerp(delta, CapstanAnimation.previousGait, CapstanAnimation.gait);

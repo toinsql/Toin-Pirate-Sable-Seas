@@ -17,7 +17,7 @@ import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.network.PacketDistributor;
 import static com.toin.piratesableseas.compat.aeronautics.SableSubLevelHandler.*;
 
-/** Deck mounted steering wheel with a four-to-one steering quadrant at the rudder. */
+/** A 540 degree wheel drives a 45 degree physical shaft. All downstream ratios belong to Create. */
 public final class DeckWheel extends SteeringWheelBlock {
     DeckWheel(Properties properties) { super(properties); }
     static int shaftSign(Direction facing) {
@@ -42,6 +42,41 @@ public final class DeckWheel extends SteeringWheelBlock {
     public static final class Drive extends SteeringWheelBlockEntity {
         private static final java.util.Map<ServerPlayer,Drive> STATIONS=new java.util.WeakHashMap<>();
         private WeakReference<ServerPlayer> pilot;
+        int operator=-1;
+        private float output,previous,step;
+
+        @Override public float getAngle() { return output; }
+        @Override public float getInteractionAngle(float partial) {
+            return net.minecraft.util.Mth.lerp(partial,previous,output)*SailingMath.RATIO;
+        }
+        @Override public float getGeneratedSpeed() {
+            if(step==0) return 0;
+            return shaftSign(getBlockState().getValue(FACING))*step/convertToAngular(1);
+        }
+        @Override public void updateTargetAngle(float requested) {
+            // One bounded RPM source, including the last fractional tick. A plain winch
+            // must stop at exactly the same angle as a sequence-aware bearing.
+            targetAngle=targetAngleToUpdate=Math.clamp(requested,-45f,45f);
+            float next=Math.clamp(targetAngle-output,-SailingMath.OUTPUT_STEP,SailingMath.OUTPUT_STEP);
+            if(next==step) return;
+            step=next;
+            updateGeneratedRotation();
+            notifyUpdate();
+        }
+        @Override protected void write(net.minecraft.nbt.CompoundTag tag,HolderLookup.Provider lookup,boolean clientPacket) {
+            super.write(tag,lookup,clientPacket);
+            tag.putFloat("Angle",output);
+            tag.putFloat("DeckStep",step);
+            if(clientPacket) tag.putInt("DeckOperator",operator);
+        }
+        @Override protected void read(net.minecraft.nbt.CompoundTag tag,HolderLookup.Provider lookup,boolean clientPacket) {
+            super.read(tag,lookup,clientPacket);
+            float synced=Math.clamp(tag.getFloat("Angle"),-45f,45f);
+            if(!clientPacket || Math.abs(synced-output)>3) previous=synced;
+            output=synced;
+            step=Math.clamp(tag.getFloat("DeckStep"),-SailingMath.OUTPUT_STEP,SailingMath.OUTPUT_STEP);
+            if(clientPacket) operator=tag.contains("DeckOperator")?tag.getInt("DeckOperator"):-1;
+        }
         private int turn,age;
         private boolean docked;
         private long last;
@@ -50,7 +85,7 @@ public final class DeckWheel extends SteeringWheelBlock {
         @Override public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
             // Keep the kinetic angle limiter, omit the scroll board and mouse-drag interaction.
             super.addBehaviours(new java.util.ArrayList<>());
-            angleInput.value=180;
+            angleInput.value=45;
         }
 
         private void board(ServerPlayer p) {
@@ -67,7 +102,7 @@ public final class DeckWheel extends SteeringWheelBlock {
             last=level.getGameTime();
             turn=age=0;
             docked=false;
-            RigEntity.tell(p,"A / D • girar    Shift • soltar    Leme ±45°");
+            RigEntity.tell(p,"A / D • girar    Shift • soltar    Saída ±45°");
         }
         private boolean valid(ServerPlayer p) {
             return p!=null && p.level()==level && p.isAlive() && !p.isSpectator() && !p.isPassenger()
@@ -81,6 +116,8 @@ public final class DeckWheel extends SteeringWheelBlock {
         }
         private void release(ServerPlayer p) {
             pilot=null;
+            operator=-1;
+            if(held && !isRemoved()) stopHolding();
             turn=0;
             if(p!=null) {
                 STATIONS.remove(p,this);
@@ -93,7 +130,21 @@ public final class DeckWheel extends SteeringWheelBlock {
             super.invalidate();
         }
         @Override public void tick() {
+            previous=output;
+            if(step!=0 && getSpeed()!=0) output=Math.clamp(output+step,-45f,45f);
+            if(!level.isClientSide && pilot!=null) {
+                var p=pilot.get();
+                if(valid(p) && docked && !p.isShiftKeyDown()) {
+                    int input=level.getGameTime()-last>6?0:turn;
+                    float next=SailingMath.wheel(targetAngleToUpdate,input*shaftSign(getBlockState().getValue(FACING)));
+                    if(next==0 && targetAngleToUpdate!=0) level.playSound(null,worldPosition,
+                            net.minecraft.sounds.SoundEvents.WOODEN_BUTTON_CLICK_ON,net.minecraft.sounds.SoundSource.BLOCKS,.5f,.8f);
+                    targetAngleToUpdate=next;
+                }
+            }
             super.tick();
+            if(level.isClientSide && operator>=0 && level.getEntity(operator) instanceof Player player)
+                WheelControl.track(player,this);
             if(pilot==null || !(level instanceof net.minecraft.server.level.ServerLevel server)) return;
             var p=pilot.get();
             long elapsed=level.getGameTime()-last;
@@ -115,12 +166,9 @@ public final class DeckWheel extends SteeringWheelBlock {
             if(approach) p.setYRot(yaw);
             if(!p.isFakePlayer()) PacketDistributor.sendToPlayer(p,new WheelControl(worldPosition,approach?3:0,position));
             if(approach) return;
-            float next=SailingMath.wheel(targetAngleToUpdate,elapsed>6?0:turn*shaftSign(face));
-            if(next!=targetAngleToUpdate) {
-                targetAngleToUpdate=next;
-                sendData();
-                if(next==0) level.playSound(null,worldPosition,net.minecraft.sounds.SoundEvents.WOODEN_BUTTON_CLICK_ON,
-                        net.minecraft.sounds.SoundSource.BLOCKS,.5f,.8f);
+            if(!held) {
+                operator=p.getId();
+                startHolding();
             }
         }
     }

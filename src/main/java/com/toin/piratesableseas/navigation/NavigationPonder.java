@@ -46,13 +46,13 @@ public final class NavigationPonder implements PonderPlugin {
         scene.overlay().showText(95).text("Glue the blades together. Align them with the bow and keep them underwater.")
                 .pointAt(util.vector().centerOf(3,2,3)).placeNearTarget().attachKeyFrame();
         scene.idle(100);
-        scene.overlay().showText(100).text("Half a turn gives 45 degrees of rudder. Click the Deck Wheel and steer with A / D.")
+        scene.overlay().showText(100).text("The Deck Wheel turns 1.5 times for 45 degrees at the shaft. Click the Deck Wheel and steer with A / D.")
                 .pointAt(util.vector().centerOf(3,6,3)).placeNearTarget().attachKeyFrame();
         scene.world().rotateSection(rudder,0,35,0,18);
         scene.idle(36);
         scene.world().rotateSection(rudder,0,-70,0,36);
         scene.idle(54);
-        scene.overlay().showText(100).text("Half a turn gives 45 degrees of rudder. Click the Deck Wheel and steer with A / D.")
+        scene.overlay().showText(100).text("The Deck Wheel turns 1.5 times for 45 degrees at the shaft. Click the Deck Wheel and steer with A / D.")
                 .pointAt(util.vector().centerOf(3,6,3)).placeNearTarget().attachKeyFrame();
         scene.world().rotateSection(rudder,0,35,0,18);
         scene.idle(30);

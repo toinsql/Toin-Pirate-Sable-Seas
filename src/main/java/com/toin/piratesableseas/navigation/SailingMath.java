@@ -7,9 +7,10 @@ public final class SailingMath {
     private SailingMath() {}
     public record Wind(double x, double z) {}
 
+    static final float OUTPUT_LOCK=45, RATIO=12, OUTPUT_STEP=1.125f;
     static float wheel(float angle,int direction) {
-        if(direction==0 && Math.abs(angle)<=12) return 0;
-        return Math.clamp(angle+4.5f*Integer.signum(direction),-180f,180f);
+        if(direction==0 && Math.abs(angle)*RATIO<=14) return 0;
+        return Math.clamp(angle+OUTPUT_STEP*Integer.signum(direction),-OUTPUT_LOCK,OUTPUT_LOCK);
     }
 
     public static Wind wind(double degrees, double speed, double seconds, double x, double z, double storm) {

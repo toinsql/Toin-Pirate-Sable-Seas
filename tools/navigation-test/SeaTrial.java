@@ -125,7 +125,7 @@ final class SeaTrial {
             if(tick==80 || tick==240 || tick==430) {
                 try {
                     var wheel=level.getBlockEntity(wheel());
-                    wheel.getClass().getField("targetAngleToUpdate").setFloat(wheel,tick==80?140f:tick==240?-160f:0f);
+                    wheel.getClass().getField("targetAngleToUpdate").setFloat(wheel,(tick==80?35f:tick==240?-40f:0f)*(wheel instanceof DeckWheel.Drive?1:4));
                 } catch(ReflectiveOperationException ex) { throw new AssertionError(ex); }
             }
             if(tick==100 || tick==270 || tick==430) for(var r:sails) {

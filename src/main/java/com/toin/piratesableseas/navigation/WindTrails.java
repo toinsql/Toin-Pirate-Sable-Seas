@@ -11,6 +11,7 @@ import org.joml.Vector3d;
 
 /** Analytic ribbons. No particle entities, simulation history or network traffic. */
 public final class WindTrails {
+    private static final WindPhase ambient=new WindPhase();
     private static final RenderType INK=RenderType.entityTranslucent(
             ResourceLocation.withDefaultNamespace("textures/block/white_wool.png"));
     private static boolean hidden(Minecraft mc) {
@@ -32,8 +33,9 @@ public final class WindTrails {
         double bend=.16+Math.clamp(-(velocity.x*dx+velocity.z*dz)*1.8,0,.65);
         var buffers=mc.renderBuffers().bufferSource();
         var vc=buffers.getBuffer(INK);
+        double cycle=ambient.advance(time,Math.clamp(speed/20,.25,.85));
         for(int i=0;i<9;i++) {
-            double phase=time*Math.clamp(speed/20,.25,.85)+i*.618;
+            double phase=cycle+i*.618;
             double side=(i%2==0?1:-1)*(2+i*.95+Math.sin(i+Math.floor(phase)));
             double y=eye.y-.9+(i*7%11)*.45;
             double x=eye.x-dz*side,z=eye.z+dx*side;
@@ -53,11 +55,12 @@ public final class WindTrails {
         double speed=Math.hypot(flow.x,flow.z);
         if(speed<1) return;
         var vc=buffers.getBuffer(INK);
+        double cycle=m.ribbons.advance(time,Math.clamp(speed/10,.38,1.4));
         for(int sign=-1;sign<=1;sign+=2) {
             double v=sign<0?.37:.68;
             double edge=r.width*(SailingMath.offset(r.cut,v,r.profile)+sign*.5*SailingMath.span(r.cut,v,r.profile));
             ribbon(vc,pose,light,edge,-v*r.height*r.opening/60.,.45,flow.x/speed,flow.z/speed,
-                    time*Math.clamp(speed/10,.38,1.4)+sign*.21+r.getBlockPos().getY()*.17,6,flow.z<0?.68:.29,sign);
+                    cycle+sign*.21+r.getBlockPos().getY()*.17,6,flow.z<0?.68:.29,sign);
         }
     }
     private static void ribbon(VertexConsumer vc,PoseStack.Pose p,int light,double x,double y,double z,
@@ -72,8 +75,8 @@ public final class WindTrails {
             double curl=Math.exp(-d*d*.55);
             double xx=x+dx*d+edge*curl*.85,zz=z+dz*d;
             double yy=y+bend*(Math.sin(d*1.45+phase)*.38+curl);
-            double w=.022*Math.sin(u*Math.PI);
-            int a=(int)(alpha*105*Math.sin(u*Math.PI));
+            double w=(edge==0?.026:.034)*Math.sin(u*Math.PI);
+            int a=(int)(alpha*(edge==0?146:192)*Math.sin(u*Math.PI));
             if(i>0) {
                 vertex(vc,p,light,px,py-pw,pz,pa); vertex(vc,p,light,xx,yy-w,zz,a);
                 vertex(vc,p,light,xx,yy+w,zz,a); vertex(vc,p,light,px,py+pw,pz,pa);
@@ -82,7 +85,7 @@ public final class WindTrails {
         }
     }
     private static void vertex(VertexConsumer vc,PoseStack.Pose pose,int light,double x,double y,double z,int a) {
-        vc.addVertex(pose,(float)x,(float)y,(float)z).setColor(220,244,255,a).setUv(.5f,.5f)
+        vc.addVertex(pose,(float)x,(float)y,(float)z).setColor(234,250,255,a).setUv(.5f,.5f)
                 .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose,0,1,0);
     }
 }

@@ -9,6 +9,7 @@ final class RigMotion {
     final Vector3d wind=new Vector3d();
     private final Vector3d velocity=new Vector3d(), acceleration=new Vector3d(), previous=new Vector3d();
     private double last=Double.NaN;
+    final WindPhase ribbons=new WindPhase();
     double angle;
     boolean aboard;
 

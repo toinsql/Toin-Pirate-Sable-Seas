@@ -16,7 +16,7 @@ O CBC decide se permite dano ao terreno e calcula a penetração. Quando a consu
 
 ## Montar uma embarcação
 
-1. Monte o timão do Aeronautics (`simulated:steering_wheel`) no piso. Leve a rotação da base até a popa por eixos e engrenagens do Create. Aponte um rolamento mecânico (`create:mechanical_bearing`) para baixo e escolha **Apenas colocar perto do ângulo inicial** no seletor lateral. Com a opção padrão, a pá volta à grade quando o eixo para. Segure W sobre o leme para ver o Ponder da montagem. Instale a primeira pá na face móvel, alinhada com a proa. Cole as demais pás entre si com Super Cola. Deixe espaço livre para a rotação. Com eixos diretos, ajuste o timão original para 140° se quiser 35° de leme. O rolamento com pás recebe um quarto do giro quando a fonte é um timão. Se o comando ficar invertido, inverta o sentido da transmissão. Mantenha as pás e a quilha submersas. A primeira vela continua definindo a proa.
+1. Monte o timão do Aeronautics (`simulated:steering_wheel`) no piso. Leve a rotação da base até a popa por eixos e engrenagens do Create. Aponte um rolamento mecânico (`create:mechanical_bearing`) para baixo e escolha **Apenas colocar perto do ângulo inicial** no seletor lateral. Com a opção padrão, a pá volta à grade quando o eixo para. Segure W sobre o leme para ver o Ponder da montagem. Instale a primeira pá na face móvel, alinhada com a proa. Cole as demais pás entre si com Super Cola. Deixe espaço livre para a rotação. Com eixos diretos, ajuste o timão original para 140° se quiser 35° de leme. O rolamento com pás recebe um quarto do giro quando a fonte é o timão original do Aeronautics. No timão de convés, a redução fica na própria saída. Se o comando ficar invertido, inverta o sentido da transmissão. Mantenha as pás e a quilha submersas. A primeira vela continua definindo a proa.
 2. Olhando para a proa, instale a verga no mastro ou um bloco à frente dele. Para uma vela de 5 × 4, use uma coluna de cinco blocos incluindo a base, coloque o centro da verga à frente do topo e prolongue dois blocos para cada lado. Deixe quatro fileiras livres sob a verga. Com a ferramenta na verga vazia, confira as medidas. Vale o braço mais curto, então 1 + 1 + 3 só comporta uma vela de largura 3. A verificação considera o recorte na posição neutra.
 3. Abra a bancada com a mão vazia. Em **Molde**, arraste os cantos com o botão direito para escolher largura e altura entre 2 e 12 blocos. Em **Quatro cantos**, use o esquerdo para ajustar o recorte. Há também borda livre e simétrica. Em **Pintar**, escolha a face e use **Escolher foto** ou arraste um PNG ou JPEG de até 16 MiB e 8192 pixels de lado. O cliente reduz cada face para 64 × 64 RGB. Só os pixels reduzidos vão ao servidor. A roda aproxima o desenho e o botão central move a vista. O esquerdo pinta e o direito apaga. Para copiar uma bandeira, segure-a na mão secundária. Confira o resultado em **3D** e clique em **Salvar molde**.
 4. Use a quantidade indicada de lã na bancada. Coloque a vela em qualquer trecho da verga, clicando na face voltada para a proa. A face clicada é a frente do pano. Em cima, embaixo ou nas pontas da verga, vale o lado em que você está, no referencial do navio. A tesoura recupera a vela, o corante tinge o fundo e a vela na bancada copia o molde. A medição de espaço se aplica às novas instalações em vergas. Aros, estais, retrancas e velas antigas continuam compatíveis.
@@ -25,7 +25,11 @@ O CBC decide se permite dano ao terreno e calcula a penetração. Quando a consu
 
 ### Timão de convés e assistência de montagem
 
-Combine o timão do Aeronautics, uma chapa de latão do Create e uma bússola. Coloque o timão de convés no piso com a saída por baixo. Deixe o espaço na frente da roda livre para o piloto. Clique para se aproximar, gire com **A** e **D**, olhe em volta com o mouse e use **Shift** para sair. A ponta clara marca o raio superior. Ao soltar as teclas a até 12° do centro da roda, ela encaixa no neutro. A meia volta por lado corresponde a 45° de pá com eixos diretos. Engrenagens externas ainda alteram o resultado.
+Combine o timão do Aeronautics, uma chapa de latão do Create e uma bússola. Coloque o timão de convés no piso com a saída por baixo. Deixe o espaço na frente da roda livre para o piloto. Clique para se aproximar, gire com **A** e **D**, olhe em volta com o mouse e use **Shift** para sair. A ponta clara marca o raio superior. Ao soltar as teclas perto do neutro (até 14° na roda), o eixo encaixa em zero. Cada mão acompanha a roda até trocar de pega. A outra continua apoiada. A câmera permanece livre.
+
+A partir da versão 0.1.1, uma volta e meia para cada lado (540°) corresponde a 45° na **saída do timão**. No centro a saída é zero. Do batente esquerdo ao direito são três voltas e 90° no eixo. Use transmissão direta se quiser os mesmos 45° na pá. Engrenagens externas alteram a relação.
+
+Para operar cabos, ligue a saída pelo eixo a um guincho de corda (`simulated:rope_winch`) e prenda o cabo ao conector (`simulated:rope_connector`). A roda fornece rotação pelo eixo inferior. Sem eixo, o guincho e o rolamento deixam de receber movimento. O sinal analógico frontal indica a presença do piloto e as saídas laterais indicam o sentido do giro.
 
 Com uma peça igual na mão, aponte para uma extremidade da verga, mastro, pá, escada de corda, retranca ou quilha para prolongar o conjunto com o assistente do Create. Shift permite colocar manualmente.
 
@@ -180,7 +184,16 @@ Em mar aberto com Iris e Super Duper Vanilla 1.3.8, as 18 amostras mantiveram a 
 
 ## Ensaio com o timão de convés em 22/12/2026
 
-Com `-PdeckWheel`, o servidor de GameTest usou o timão de convés no brigue. O deslocamento líquido no tick 480 foi de 71,25 blocos, com inclinação máxima de 7,60°, leme no centro e nenhum cabo perdido. O roteiro envia ângulos à roda. Outro teste usa um piloto simulado em uma plataforma para conferir a aproximação, o controle nos dois sentidos e a independência da visão. A galeria gráfica requer um cliente livre.
+Com `-PdeckWheel`, o servidor de GameTest usou o timão de convés no brigue. O deslocamento líquido no tick 480 foi de 71,33 blocos na versão 0.1.1, com inclinação máxima de 7,58°, leme no centro e nenhum cabo perdido. O roteiro envia ângulos à roda. Outro teste usa um piloto simulado em uma plataforma para conferir a aproximação, o controle nos dois sentidos e a independência da visão. O rolamento com pá recebeu 45° na transmissão direta. Remover o eixo interrompeu o acionamento tanto no ensaio com o rolamento quanto no ensaio com guincho, cabo e conector.
+
+### Capturas da versão 0.1.1
+
+Galeria local em 854 × 480, em duas rodadas com um cliente por vez. O roteiro de teste está em [NavigationGallery.java](../../tools/navigation-test/NavigationGallery.java).
+
+- [Molde de 6 × 5 m](NAV-011-loft.png), [foto aplicada](NAV-011-paint.png) e [prévia iluminada](NAV-011-preview.png). O teste usou a entrada de arrastar e soltar um PNG. A janela nativa de arquivos não foi exercitada.
+- [Posição inicial](NAV-011-wheel451.png), [giro](NAV-011-grip460.png), [troca de pega](NAV-011-wheel468.png) e [terceira pessoa](NAV-011-pilot.png). As capturas precedem a troca de “Leme” por “Saída” no aviso e a interpolação das trocas de pega entre quadros distantes.
+- [Extensão da verga](NAV-011-arrow545.png) e [extensão da pá](NAV-011-arrow590.png).
+- Vento junto à vela em [dois](NAV-011-wind665.png) [instantes](NAV-011-wind705.png) separados por 40 ticks.
 
 ## QA reproduzível
 

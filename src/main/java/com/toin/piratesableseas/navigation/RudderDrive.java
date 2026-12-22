@@ -38,6 +38,7 @@ public final class RudderDrive {
         for(int i=0;i<64 && current.source!=null;i++) {
             if (!level.hasChunkAt(current.source)
                     || !(level.getBlockEntity(current.source) instanceof com.simibubi.create.content.kinetics.base.KineticBlockEntity parent)) return false;
+            if(parent instanceof DeckWheel.Drive) return false;
             if(parent instanceof dev.simulated_team.simulated.content.blocks.steering_wheel.SteeringWheelBlockEntity) return true;
             current=parent;
         }

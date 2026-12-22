@@ -99,7 +99,7 @@ public final class LoftScreen extends Screen {
                 key(319,54,92,"Escolher foto",false,this::choose);
                 key(319,74,92,"Bandeira",false,this::banner);
                 key(319,94,44,"Girar",false,()->transform(true));
-                key(365,94,46,"Inverter",false,()->transform(false));
+                key(365,94,46,"Virar",false,()->transform(false));
                 key(319,114,92,"Limpar face",false,()->setArt(new byte[0]));
                 key(9,149,86,"Pincel  "+brush+" px",true,()->{brush=brush==5?1:brush+2;init();});
             } else key(319,55,92,"Rizar / abrir",false,()->reef=reef==0?60:reef-20);
@@ -172,9 +172,11 @@ public final class LoftScreen extends Screen {
         pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees((back?0:180)+
                 (float)Math.sin(minecraft.level.getGameTime()*.033)*26));
         pose.translate(-.5,-.5,-.5);
+        com.mojang.blaze3d.platform.Lighting.setupForFlatItems();
         previewRenderer.render(preview,tick,pose,g.bufferSource(),0xf000f0,0);
         pose.popPose();
         g.flush();
+        com.mojang.blaze3d.platform.Lighting.setupFor3DItems();
         g.disableScissor();
     }
     private void box(GuiGraphics g,int x,int y,int w,int h,int color) {

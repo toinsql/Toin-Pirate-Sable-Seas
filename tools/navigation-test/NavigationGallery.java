@@ -148,7 +148,70 @@ public final class NavigationGallery {
         if (frames==360) capture(mc,"paint");
         if (frames==365 && mc.screen instanceof LoftScreen editor) editor.page(2);
         if (frames==395) capture(mc,"preview");
-        if (frames==410) mc.stop();
+        if(frames==400) {
+            mc.setScreen(null);
+            mc.options.hideGui=false;
+            server.execute(()->{
+                var l=server.overworld();
+                var p=server.getPlayerList().getPlayers().getFirst();
+                var pos=origin.offset(0,1,7);
+                for(int i=-2;i<=2;i++) for(int j=-1;j<=3;j++)
+                    l.setBlockAndUpdate(pos.offset(i,-1,j),Blocks.SPRUCE_PLANKS.defaultBlockState());
+                l.setBlockAndUpdate(pos,Rig.WHEEL.get().defaultBlockState().setValue(DeckWheel.FACING,net.minecraft.core.Direction.SOUTH));
+                p.setGameMode(GameType.CREATIVE);
+                p.teleportTo(l,pos.getX()+.5,pos.getY(),pos.getZ()+2.75,180,21);
+            });
+        }
+        if(frames==425) {
+            BlockPos pos=origin.offset(0,1,7);
+            mc.gameMode.useItemOn(mc.player,net.minecraft.world.InteractionHand.MAIN_HAND,
+                    new net.minecraft.world.phys.BlockHitResult(pos.getCenter(),net.minecraft.core.Direction.SOUTH,pos,false));
+        }
+        if(frames==451 || frames==468 || frames==485) {
+            System.out.println("PILOT "+frames+" control="+WheelControl.client);
+            capture(mc,"wheel"+frames);
+            mc.options.keyRight.setDown(frames<468);
+            if(frames==468) mc.player.setYRot(207);
+        }
+        if(frames==460 || frames==464 || frames==477) capture(mc,"grip"+frames);
+        if(frames==486) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        if(frames==495) capture(mc,"pilot");
+        if(frames==496) {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            mc.options.keyShift.setDown(true);
+        }
+        if(frames==499) mc.options.keyShift.setDown(false);
+        if(frames==505 || frames==550) {
+            var kind=frames==505?Rig.YARD:Rig.RUDDER;
+            server.execute(()->{
+                var l=server.overworld();
+                var p=server.getPlayerList().getPlayers().getFirst();
+                var pos=origin.offset(0,2,7);
+                l.setBlockAndUpdate(pos.below(),Blocks.AIR.defaultBlockState());
+                l.setBlockAndUpdate(pos,kind.block.get().defaultBlockState());
+                p.getInventory().selected=0;
+                p.getInventory().setItem(0,kind.block.get().asItem().getDefaultInstance());
+                p.containerMenu.broadcastChanges();
+                p.teleportTo(l,pos.getX()+(kind==Rig.YARD?.72:.51),pos.getY()-1,pos.getZ()+3.8,180,kind==Rig.YARD?2:0);
+            });
+        }
+        if(frames==545 || frames==590) {
+            System.out.println("PLACEMENT "+mc.hitResult+" held="+mc.player.getMainHandItem());
+            capture(mc,"arrow"+frames);
+        }
+        if(frames==595) {
+            mc.options.hideGui=true;
+            server.execute(()->{
+                var p=server.getPlayerList().getPlayers().getFirst();
+                p.setGameMode(GameType.SPECTATOR);
+                p.teleportTo(server.overworld(),origin.getX()+6.5,origin.getY()+2.4,origin.getZ()+.5,137,2);
+                var yard=(RigEntity)server.overworld().getBlockEntity(origin.offset(0,5,-6));
+                yard.target=60;
+                yard.sync();
+            });
+        }
+        if(frames>=665 && frames<=705 && frames%10==5) capture(mc,"wind"+frames);
+        if(frames==720) mc.stop();
     }
 
     private static void inspectTrail() {

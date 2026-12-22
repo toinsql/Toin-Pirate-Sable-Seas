@@ -21,7 +21,7 @@ final class RigGuide {
             case "rigging_tool" -> new String[]{"Selecione o guincho ou cunho.","Clique nos moitões e depois no pano ou verga.","A bordo, role para içar ou recolher.","Gire a verga diretamente no cunho."};
             case "pulley" -> new String[]{"Ponha junto à verga ou à cinta.","Selecione até 6 moitões em ordem","entre o guincho e a verga."};
             case "cleat" -> new String[]{"Prenda à verga com a ferramenta.","Use linha no cunho para trocar entre","braço e escota. Shift inverte o ajuste.","Para sustentar o mastro, ligue à cinta."};
-            case "deck_wheel" -> new String[]{"Ligue o eixo inferior ao rolamento do leme.","Clique para assumir. A e D giram o timão.","Meia volta para 45°. Solte perto do centro.","Shift para sair."};
+            case "deck_wheel" -> new String[]{"Ligue o eixo inferior ao rolamento do leme.","Clique para assumir. A e D giram o timão.","Uma volta e meia dá 45° no eixo.","Shift para sair."};
             case "helm" -> new String[]{"Timão antigo para consulta e decoração.","Use a ferramenta para ver as avarias.","Para governar, use o timão do Aeronautics."};
             case "steering_wheel" -> new String[]{"Ligue a saída da base por eixos","ao rolamento mecânico do Create na popa.","140° na roda dão 35° na pá sem engrenagens.","Use a ferramenta para consultar o porão."};
             case "rudder" -> new String[]{"Na popa, aponte o rolamento mecânico","para baixo. Alinhe a pá com a proa.","Cole as pás entre si e deixe espaço","para girar. Mantenha a pá submersa.","Escolha recolocar só na posição inicial."};

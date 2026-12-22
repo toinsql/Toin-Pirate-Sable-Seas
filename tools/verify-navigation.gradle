@@ -23,7 +23,7 @@ gradle.beforeProject { project ->
             into(gallery.map { it.dir('mods') })
             doLast {
                 def distance = project.hasProperty('trailView') ? 9 : 5
-                gallery.get().file('options.txt').asFile.text = "onboardAccessibility:false\npauseOnLostFocus:false\nrenderDistance:${distance}\nsimulationDistance:5\n"
+                gallery.get().file('options.txt').asFile.text = "tutorialStep:none\nonboardAccessibility:false\npauseOnLostFocus:false\nrenderDistance:${distance}\nsimulationDistance:5\n"
             }
         }
         project.neoForge.runs.create('navigationGallery') {

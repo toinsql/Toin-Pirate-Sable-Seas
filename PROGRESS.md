@@ -1,5 +1,13 @@
 # Sable Seas - Progress
 
+## 22/12/2026 — Timão de convés e galeria 0.1.1
+
+Em `codex/m8-flooding`, a roda de convés gira 540° por lado em dois segundos e limita o eixo inferior a ±45°. Uma transmissão direta leva esse ângulo ao rolamento. O guincho do Simulated recebe a rotação pela rede cinética. A redução de 4 para 1 no rolamento permanece para a roda original. A nova roda sinaliza ocupação e sincroniza o piloto. As mãos acompanham o aro com cinemática inversa e alternam a pega. O efeito do vento acumula o percurso ao variar a rajada. Corrigidos a iluminação da prévia de velas e o texto do botão Virar. AGENTS.md registra a regra de versão 0.x.
+
+- Passaram 476 testes unitários e dez GameTests. Em 480 ticks, 71,33 blocos de deslocamento, inclinação máxima de 7,58°, leme neutro no fim e zero cabos perdidos. Ensaios separados verificaram o corte da transmissão para o rolamento e para o guincho com cabo.
+- [Capturas da galeria](docs/notes/NAV.md#capturas-da-versão-011) em duas rodadas, aguardando o cliente existente fechar. A importação por arraste passou. Falta conferir a janela nativa. Após as capturas, ajustados o texto do aviso e as trocas de pega com poucos quadros por segundo, com teste de regressão. Sem nova rodada multijogador.
+- Build e integridade do JAR 0.1.1 conferidos, incluindo metadados e ausência da galeria de teste.
+
 ## 22/12/2026 — Velaria, vento e timão de convés
 
 - Em `codex/m8-flooding`, a bancada ganhou seleção local de PNG/JPEG, pintura de 64 × 64 por face com zoom e pincel, redimensionamento por arraste e prévia proporcional. Estampas de 32 × 32 continuam válidas.

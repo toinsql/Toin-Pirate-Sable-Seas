@@ -45,24 +45,13 @@ public final class DeckWheelRenderer implements BlockEntityRenderer<DeckWheel.Dr
         box(buffers.getBuffer(MARK),pose.last(),light,0,.56,0,.086,.12,.086,0xf1ffff);
         pose.popPose();
         var mc=Minecraft.getInstance();
-        if(WheelControl.client!=null && WheelControl.client.command()==0 && WheelControl.client.pos().equals(wheel.getBlockPos())
-                && mc.options.getCameraType().isFirstPerson() && !mc.options.hideGui
-                && mc.getEntityRenderDispatcher().getRenderer(mc.player) instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer renderer) {
-            // Regrip every spoke. Render in wheel space so looking around leaves the hands on the rim.
-            for(int sign=-1;sign<=1;sign+=2) {
-                double roll=Math.sin(Math.toRadians(angle*8))*.30;
-                float x=sign*.205f,y=.23f,z=.34f;
-                var reach=new org.joml.Vector3f((float)(sign*.44*Math.cos(roll))-x,(float)(-sign*.44*Math.sin(roll))-y,.046f-z);
-                pose.pushPose();
-                pose.translate(x,y,z);
-                pose.mulPose(new org.joml.Quaternionf().rotationTo(new org.joml.Vector3f(0,1,0),reach));
-                pose.scale(.82f,reach.length()/.72f,.82f);
-                pose.translate(sign*.375,0,0);
-                if(sign<0) renderer.renderLeftHand(pose,buffers,light,mc.player);
-                else renderer.renderRightHand(pose,buffers,light,mc.player);
-                pose.popPose();
-            }
+        if(wheel.getLevel().getEntity(wheel.operator) instanceof net.minecraft.client.player.AbstractClientPlayer player
+                && !player.isInvisible() && !(player==mc.player && mc.options.hideGui && mc.options.getCameraType().isFirstPerson())) {
+            var grip=grips.computeIfAbsent(wheel,k->new WheelGrip());
+            grip.solve(wheel.getLevel().getGameTime()+pt,angle);
+            WheelArms.render(grip,player,pose,buffers,light);
         }
         pose.popPose();
     }
+    private final java.util.WeakHashMap<DeckWheel.Drive,WheelGrip> grips=new java.util.WeakHashMap<>();
 }
