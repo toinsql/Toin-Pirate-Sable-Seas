@@ -36,6 +36,18 @@ public class SableSeasClient {
 
     public static void init(IEventBus modEventBus, ModContainer modContainer) {
         NeoForge.EVENT_BUS.addListener(RigGuide::show);
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.InputEvent.Key key) -> {
+            var mc = Minecraft.getInstance();
+            var helm = WheelControl.client;
+            if (helm == null || helm.command()!=0 || mc.screen!=null || key.getAction()==2) return;
+            boolean right=mc.options.keyRight.matches(key.getKey(),key.getScanCode());
+            boolean left=mc.options.keyLeft.matches(key.getKey(),key.getScanCode());
+            if (!right && !left) return;
+            boolean down=key.getAction()!=0;
+            int steer=((right?down:mc.options.keyRight.isDown())?1:0)-((left?down:mc.options.keyLeft.isDown())?1:0);
+            if (steer!=lastSteer) PacketDistributor.sendToServer(new WheelControl(helm.pos(),steer));
+            lastSteer=steer;
+        });
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderHandEvent event)->{
             if (WheelControl.client!=null && WheelControl.client.command()==0) event.setCanceled(true);
         });
@@ -135,6 +147,7 @@ public class SableSeasClient {
         event.setRoll(event.getRoll() + (float) (strength * 0.55 * Math.sin(elapsed * 23.0)));
     }
 
+    private static int lastSteer=2;
     private static void onMovementInput(MovementInputUpdateEvent event) {
         if (!CapstanControlPayload.clientActive && WheelControl.client==null) return;
         event.getInput().forwardImpulse = 0.0F;
@@ -163,8 +176,10 @@ public class SableSeasClient {
             } else {
                 int steer=(mc.options.keyRight.isDown()?1:0)-(mc.options.keyLeft.isDown()?1:0);
                 int cmd=mc.screen!=null || mc.options.keyShift.isDown()?2:steer;
-                if(cmd==2 || mc.player.tickCount%2==0)
+                WheelControl.constrain(mc.player);
+                if(cmd!=lastSteer || mc.player.tickCount%3==0)
                     PacketDistributor.sendToServer(new WheelControl(helm.pos(),cmd));
+                lastSteer=cmd;
             }
         }
         if (mc.player == null || mc.level == null) {

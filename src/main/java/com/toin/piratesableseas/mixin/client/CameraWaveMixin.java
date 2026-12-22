@@ -33,6 +33,21 @@ public abstract class CameraWaveMixin {
     @Shadow public abstract Vec3 getPosition();
     @Shadow public abstract Entity getEntity();
     @Shadow public abstract boolean isInitialized();
+    @Shadow protected abstract void setPosition(double x, double y, double z);
+
+    // Use the same interpolated pivot as the wheel, before vanilla applies third-person zoom.
+    @Inject(method = "setup", at = @At(value = "INVOKE", ordinal = 0, shift = At.Shift.AFTER,
+            target = "Lnet/minecraft/client/Camera;setPosition(DDD)V"))
+    private void sableseas$wheelEye(net.minecraft.world.level.BlockGetter level, Entity entity,
+            boolean detached, boolean reverse, float partial, org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
+        var helm = com.toin.piratesableseas.navigation.WheelControl.client;
+        if (helm == null || helm.command() != 0 || entity != net.minecraft.client.Minecraft.getInstance().player) return;
+        var vessel = dev.ryanhcode.sable.Sable.HELPER.getContaining(entity.level(), helm.pos());
+        if (vessel instanceof dev.ryanhcode.sable.sublevel.ClientSubLevel ship) {
+            var feet = ship.renderPose(partial).transformPosition(helm.station());
+            if (entity.distanceToSqr(feet) < 2.25) setPosition(feet.x, feet.y + entity.getEyeHeight(), feet.z);
+        }
+    }
 
     /**
      * Overrides camera fluid detection: returns FogType.WATER whenever the camera position

@@ -14,6 +14,8 @@ public final class DeckWheelRenderer implements BlockEntityRenderer<DeckWheel.Dr
     }
     private static final RenderType WOOD=texture("stripped_spruce_log"), BRASS=texture("gold_block"),
             MARK=texture("white_glazed_terracotta");
+    private final SailingMath.WheelPreview preview=new SailingMath.WheelPreview();
+    private java.lang.ref.WeakReference<DeckWheel.Drive> piloted=new java.lang.ref.WeakReference<>(null);
     public DeckWheelRenderer(BlockEntityRendererProvider.Context ctx) {}
     @Override public net.minecraft.world.phys.AABB getRenderBoundingBox(DeckWheel.Drive wheel) {
         return new net.minecraft.world.phys.AABB(wheel.getBlockPos()).inflate(1);
@@ -29,6 +31,16 @@ public final class DeckWheelRenderer implements BlockEntityRenderer<DeckWheel.Dr
         box(wood,pose.last(),light,0,0,-.26,.28,.28,.66,0x795144);
         pose.pushPose();
         float angle=wheel.getInteractionAngle(pt)*DeckWheel.shaftSign(wheel.getBlockState().getValue(DeckWheel.FACING));
+        var local=Minecraft.getInstance();
+        var control=WheelControl.client;
+        if (control!=null && control.command()==0 && control.pos().equals(wheel.getBlockPos()) && local.screen==null) {
+            int key=(local.options.keyRight.isDown()?1:0)-(local.options.keyLeft.isDown()?1:0);
+            if (piloted.get()!=wheel) {
+                piloted=new java.lang.ref.WeakReference<>(wheel);
+                preview.reset();
+            }
+            angle=preview.sample(wheel.getLevel().getGameTime()+(double)pt,angle,key);
+        }
         pose.mulPose(Axis.ZP.rotationDegrees(-angle));
         for(int i=0;i<16;i++) {
             box(wood,pose.last(),light,0,.44,0,.19,.085,.09,0xb07554);

@@ -160,11 +160,12 @@ public final class DeckWheel extends SteeringWheelBlock {
             else docked=true;
             if(!server.noCollision(p,p.getBoundingBox().move(delta))) {release(p);return;}
             p.setPos(p.position().add(delta));
-            var local=worldToLocal(level,p.position(),worldPosition);
-            var position=local==null?p.position():new Vec3(local.x,local.y,local.z);
+            var local=approach ? worldToLocal(level,p.position(),worldPosition) : null;
+            var position=!approach ? station : local==null?p.position():new Vec3(local.x,local.y,local.z);
             float yaw=WheelControl.heading(p,worldPosition,face);
             if(approach) p.setYRot(yaw);
-            if(!p.isFakePlayer()) PacketDistributor.sendToPlayer(p,new WheelControl(worldPosition,approach?3:0,position));
+            if(!p.isFakePlayer() && (approach || !held || level.getGameTime()%10==0))
+                PacketDistributor.sendToPlayer(p,new WheelControl(worldPosition,approach?3:0,position));
             if(approach) return;
             if(!held) {
                 operator=p.getId();

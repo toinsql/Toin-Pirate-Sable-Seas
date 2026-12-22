@@ -1,6 +1,6 @@
 # Compatibilidade dos shaders do Sable Seas
 
-22/12/2026 · branch `codex/m8-flooding` · versão 0.3.0
+22/12/2026 · branch `codex/m8-flooding` · versão 0.3.1
 
 ## Retomada
 
@@ -8,7 +8,34 @@ Leia AGENTS.md, CONTEXT.md, PROGRESSO_DOS_CHATS.md e o estado abaixo. Veja `git 
 
 **Exigência do jogador** — espere todo Minecraft fechar antes de qualquer teste, inclusive Gradle. Não feche o jogo de outra pessoa ou de outro chat. Execute um pacote por vez, sempre no preset mais leve. Se outro cliente aparecer durante uma rodada, encerre apenas a sua instância de QA identificada pelo diretório e descarte essa execução. Não altere a instalação do jogador, run/config, run/mods, run/shaderpacks ou o ZIP original.
 
-## Estado da fila
+## Regressões da versão 0.3.1
+
+O teste de navegação agora usa luz baixa para expor reflexos. Em `sea65.png` e `cable.png`, procure o guincho, o cabo real do Simulated, o conector e o arenito através da superfície. Confirme `SUBMERGED ROPE true`. Em `sea225.png` procure degraus na água clara entre as duas faixas da esteira. Em `sea305.png` procure triângulos nas ondas contra o horizonte. Em `sea465.png` procure manchas quadradas na vela. Compare o convés seco e alagado nas mesmas tomadas da 0.3.0.
+
+O alagamento mantém a transformação do casco intacta e descarta vértices pendentes de um passe interrompido. Com Iris usa a textura de água parada do oceano também durante a entrada. No SDV, o passe de alagamento exclui o realce da textura e conserva a transparência nas bordas. A espuma reduz o brilho especular conforme a cobertura, e a vela usa normais interpoladas. Nos demais pacotes, a espuma sai após a composição do mundo. A malha do oceano aceita os dois lados das cristas. Sem shader, o lote sólido dos cabos é enviado antes da água e a máscara de água aerada independe da espuma branca.
+
+Para repetir uma cena nesta máquina, prepare as variáveis da seção de ambiente e execute `& "$q/qa31.ps1" $id $slug` com ID inédito. O script usa `guard31.gradle` e `onlyOne.ps1`. Use o slug do pacote para a travessia com Iris, `plain` para a travessia sem shader, `static` para o piloto e os ícones e `unit` para o servidor de GameTests. Descarte qualquer rodada com arquivo `build/<ID>.discard`, log incompleto ou Iris desativado durante um teste de shader.
+
+### Resultado da 0.3.1
+
+Fila concluída em 22/12. As versões e IDs de água são os da tabela histórica. A galeria comparativa local fica em `F:/SableSeas-QA-7dc21b4/galeria-031/index.html`. Cada rodada aceita tem 20 PNGs em `F:/SableSeas-QA-7dc21b4/<ID>/gallery/screenshots`. Consulte `build/<ID>.log`.
+
+| Pacote | Perfil | Rodada | Observação |
+| --- | --- | --- | --- |
+| SDV | POTATO | sdv43 | Tábuas visíveis no alagamento. Reflexo solar intenso no mar, espuma difusa e iluminação mais suave no pano. |
+| Reimagined | POTATO | rei41 | Água rasa discreta. Compare 585 e 665. |
+| Photon | low | pho42 | Sem triângulos visíveis na tomada rente às ondas. |
+| E-LITE | no_effects | elt42 | Espuma concentrada nas cristas e na esteira. Sem o aviso de textura de elt41. |
+| Unbound | POTATO | unb42 | Cabo submerso visível e duas faixas na popa. |
+| Sem shader | — | sea42 | Cabo e arenito sob a espuma. A água clara acompanha a esteira sem o corte retangular da referência. |
+
+Os cinco pacotes somaram 90/90 amostras ativas e protegidas, com WIND VERIFIED e FILL true. O SDV registrou 15 alterações com uniforms e sampler ativos. Nenhum fallback aceito. pho41 e sdv42 tiveram sobreposição e unb41 foi interrompida. A captura antecipada do cabo em sea41 precedeu o carregamento do terreno. Em sea42 e elt42 afastamos o cabo e adiamos cable.png até o tick 85. A sonda de vento em 405 é exclusiva dos shaders. Com o jogo base a cena mostra apenas o vento ambiente.
+
+O teste estático rig41 confirmou os limites de 85° e 65°, os ícones e a pose do piloto. nav42 passou nos 11 GameTests. A build normal passou nos 482 JUnit sem exclusões. Para incluir os dois testes antigos, defina `$env:SABLESEAS_SDV_138 = (Resolve-Path "build/visibility-smoke/shaderpacks/superDuperVanilla (1).zip").Path` quando essa cópia do SDV 1.3.8 estiver disponível. Versão 0.3.1 confirmada no nome e no TOML. CRC íntegro, sem galeria, SeaTrial ou ZIPs. SHA-256 `9f6c86698354bd3ca5c1ce01446a53f0010078b28698ba00f32bb0066523fb17`.
+
+A mancha deslocada junto ao barco de blocos de comando não foi reproduzida no brigue. Confirmar no mundo original. A luminosidade do alagamento varia por pacote e a espuma pode ocultar parcialmente os cabos. Restam a troca de shader na mesma sessão, o multiplayer e os perfis superiores.
+
+## Histórico da fila 0.3.0
 
 Fila concluída em 22/12. A anterior parou após pho30. As cinco travessias abaixo têm 18 registros PACK ativos cada, 19 capturas por pasta, FILL true, WIND VERIFIED e salvamento completo. Os perfis foram confirmados no Iris sem opções extras. Os logs ficam em `build/<ID>.log` e os originais em `F:/SableSeas-QA-7dc21b4/<ID>/gallery/screenshots`. Para comparar, abra sea225, sea405, sea585, sea665 e sea745 em cada pasta.
 
@@ -72,7 +99,7 @@ Para identificar o diretório de um processo específico sem exibir tokens de lo
 - Super Duper Vanilla usa adaptador específico. Verifique `sdv=true`, patched=15, uniforms=true e sampler=true no TRAIL. Os outros packs usam o caminho genérico. Neles sdv=false é esperado. O adaptador PackSurface limita a segunda deformação de vértices do Photon e Complementary aos lotes de mar e alagamento. E-LITE usa normais na água, sem o mesmo deslocamento. IrisCompat deve invalidar o ID de água ao trocar de pipeline.
 - Para investigar, veja IrisMarineSourceMixin, IrisMarinePipelineMixin, OceanShaderPass, SdvMarineShader, OceanRenderer, FloodRenderer, OceanFoamRenderType, RigRenderer, CanvasTexture e WindTrails. A inspeção da galeria estática da bancada exige retirar os três parâmetros de navegação e manter -PmarineShader e a pasta isolada.
 
-## Resultado da entrega
+## Resultado da entrega 0.3.0
 
 As cinco rodadas somaram 90 amostras com água e máscara corretas, quatro malhas e 26 cabos. A consulta OpenGL mediu 3.655 amostras por desenho das duas rajadas em 854 × 480. A região central mudou de cor sem alterar a profundidade. Nenhuma rodada aceita registrou fallback, erro GLSL ou erro OpenGL. O SDV manteve patched=15, uniforms=true e sampler=true. O Iris emitiu avisos de compatibilidade no E-LITE, sem desligar o pacote.
 
@@ -91,4 +118,4 @@ Get-Content build/pack-unit.log -Tail 14
 Get-ChildItem "$q/wake-build/libs"
 ```
 
-Confira testes, metadados e integridade antes de copiar o JAR 0.3.0 para build/libs. Não inclua ZIPs de terceiros no commit. Atualize este quadro, PROGRESS.md e PROGRESSO_DOS_CHATS.md com evidências, resultados, versão e pendências. Preserve alterações dos outros chats.
+Confira testes, metadados e integridade antes de copiar o JAR da versão atual para build/libs. Não inclua ZIPs de terceiros no commit. Atualize este quadro, PROGRESS.md e PROGRESSO_DOS_CHATS.md com evidências, resultados, versão e pendências. Preserve alterações dos outros chats.

@@ -106,8 +106,8 @@ public final class OceanMeshMath {
      * - WATER_MIN_OPACITY: Opacity when looking straight down vertically into the water.
      * - WATER_MAX_OPACITY: Opacity when looking horizontally across waves at grazing angles.
      */
-    public static final float WATER_MIN_OPACITY = 0.85f;
-    public static final float WATER_MAX_OPACITY = 0.98f;
+    public static final float WATER_MIN_OPACITY = 0.62f;
+    public static final float WATER_MAX_OPACITY = 0.89f;
 
     /**
      * Calculates grazing factor and modulates water alpha based on viewing angle from camera.

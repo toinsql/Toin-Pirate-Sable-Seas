@@ -275,7 +275,7 @@ public final class RigRenderer implements BlockEntityRenderer<RigEntity> {
                                int i,int x,int y,int n,double offset,int step) {
         int shade=Math.clamp((int)(232+step*(28*m.nx[i]-36*m.ny[i])),155,255);
         vc.addVertex(pose,(float)m.p.x[i],(float)(-m.p.y[i]-.07),(float)(offset+m.p.z[i]))
-                .setColor(shade,shade,shade,255).setUv((float)x/n,(float)y/n)
+                .setColor(shade,shade,shade,254).setUv((float)x/n,(float)y/n)
                 .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light)
                 .setNormal(pose,(float)m.nx[i]*step,(float)-m.ny[i]*step,(float)m.nz[i]*step);
     }

@@ -38,6 +38,20 @@ public record WheelControl(BlockPos pos,int command,Vec3 station) implements Cus
     private WheelControl(FriendlyByteBuf buf) { this(buf.readBlockPos(),buf.readByte(),buf.readVec3()); }
     private void write(FriendlyByteBuf buf) { buf.writeBlockPos(pos).writeByte(command).writeVec3(station); }
     public Type<WheelControl> type() { return TYPE; }
+    public static void constrain(Player player) {
+        var helm=client;
+        if (helm==null || helm.command!=0 || !(player.level().getBlockEntity(helm.pos) instanceof DeckWheel.Drive wheel)) return;
+        float yaw=heading(player,helm.pos,wheel.getBlockState().getValue(DeckWheel.FACING));
+        float offset=net.minecraft.util.Mth.wrapDegrees(player.getYRot()-yaw);
+        // Entity.turn also moves the previous angles. Keep both ends of camera interpolation in range.
+        float correction=Math.clamp(offset,-85f,85f)-offset;
+        float pitch=Math.clamp(player.getXRot(),-60f,65f);
+        player.yRotO+=correction;
+        player.xRotO+=pitch-player.getXRot();
+        player.setYRot(player.getYRot()+correction);
+        player.setXRot(pitch);
+    }
+
     static float heading(Player player,BlockPos pos,Direction face) {
         var q=com.toin.piratesableseas.compat.aeronautics.SableSubLevelHandler.getOrientationFor(player.level(),pos);
         var forward=new org.joml.Vector3d(-face.getStepX(),0,-face.getStepZ());
@@ -58,11 +72,14 @@ public record WheelControl(BlockPos pos,int command,Vec3 station) implements Cus
                 return;
             }
             if(!(p.level().getBlockEntity(pos) instanceof DeckWheel.Drive wheel)) {client=null;return;}
+            boolean arriving=client==null || !client.pos.equals(pos) || client.command!=packet.command;
             client=packet;
             var v=com.toin.piratesableseas.compat.aeronautics.SableSubLevelHandler.localToWorld(p.level(),packet.station);
-            p.setPos(v==null?packet.station:new Vec3(v.x,v.y,v.z));
+            Vec3 target=v==null?packet.station:new Vec3(v.x,v.y,v.z);
+            // Sable already moves the local player. Avoid snapping back to every network snapshot.
+            if(arriving || packet.command==3 || p.distanceToSqr(target)>.25) p.setPos(target);
             float yaw=heading(p,pos,wheel.getBlockState().getValue(DeckWheel.FACING));
-            if(packet.command==3) p.setYRot(yaw);
+            if(packet.command==3 && arriving) p.setYRot(yaw);
             p.setYBodyRot(yaw);
         });
     }

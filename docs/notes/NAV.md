@@ -33,13 +33,13 @@ O CBC decide se permite dano ao terreno e calcula a penetração. Quando a consu
 
 ### Timão de convés e assistência de montagem
 
-Combine o timão do Aeronautics, uma chapa de latão do Create e uma bússola. Coloque o timão de convés no piso com a saída por baixo. Deixe o espaço na frente da roda livre para o piloto. Clique para se aproximar, gire com **A** e **D**, olhe em volta com o mouse e use **Shift** para sair. A ponta clara marca o raio superior. Ao soltar as teclas perto do neutro (até 14° na roda), o eixo encaixa em zero. Cada braço é uma peça reta com a textura da skin e a manga configurada. Cada mão acompanha a roda até trocar de pega. A outra continua apoiada. A câmera permanece livre.
+Combine o timão do Aeronautics, uma chapa de latão do Create e uma bússola. Coloque o timão de convés no piso com a saída por baixo. Deixe o espaço na frente da roda livre para o piloto. Clique para se aproximar, gire com **A** e **D**, olhe em volta com o mouse e use **Shift** para sair. A ponta clara marca o raio superior. Ao soltar as teclas perto do neutro (até 14° na roda), o eixo encaixa em zero. Cada braço é uma peça reta com a textura da skin e a manga configurada. Cada mão acompanha a roda até trocar de pega. A outra continua apoiada. Desde a 0.3.1, a câmera acompanha a posição interpolada do timão a bordo. É possível olhar 85° para cada lado, 60° para cima e 65° para baixo. A roda gira a 180° por segundo a 20 ticks/s e leva três segundos do centro ao batente. O cliente mostra o início do giro ao pressionar a tecla e o servidor controla o eixo.
 
 A partir da versão 0.1.1, uma volta e meia para cada lado (540°) corresponde a 45° na **saída do timão**. No centro a saída é zero. Do batente esquerdo ao direito são três voltas e 90° no eixo. Use transmissão direta se quiser os mesmos 45° na pá. Engrenagens externas alteram a relação.
 
 Para operar cabos, ligue a saída pelo eixo a um guincho de corda (`simulated:rope_winch`) e prenda o cabo ao conector (`simulated:rope_connector`). A roda fornece rotação pelo eixo inferior. Sem eixo, o guincho e o rolamento deixam de receber movimento. O sinal analógico frontal indica a presença do piloto e as saídas laterais indicam o sentido do giro.
 
-Com uma peça igual na mão, aponte para uma extremidade da verga, mastro, pá, escada de corda, retranca ou quilha para prolongar o conjunto com o assistente do Create. Shift permite colocar manualmente.
+Com uma peça igual na mão, aponte para uma extremidade da verga, mastro, pá, escada de corda, retranca ou quilha para prolongar o conjunto com o assistente do Create. Na pá do leme, mire na borda lateral para ampliar a largura ou na borda de cima ou de baixo para ampliar a altura. Shift permite colocar manualmente.
 
 ## Sentido de avanço
 

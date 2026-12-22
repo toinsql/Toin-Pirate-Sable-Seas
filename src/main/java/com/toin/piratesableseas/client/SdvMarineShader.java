@@ -137,7 +137,8 @@ public final class SdvMarineShader {
                 .replace(material, material + "\nif (sableseasSurfacePass == 1) {\n"
                         + "material.normal = normalize(sableseasFoamNormal);\n"
                         + "material.smoothness = 0.28; material.metallic = 0.02;\n"
-                        + "material.emissive = 0.0; material.ss = 0.12;\n}\n");
+                        + "material.emissive = 0.0; material.ss = 0.12;\n}\n"
+                        + "if (sableseasSurfacePass == 0 && abs(sableseasFoamAlpha - 254.0/255.0) < 0.0005) material.normal = normalize(sableseasFoamNormal);\n");
     }
 
     private static String blendFoamOutputs(String source) {
@@ -202,9 +203,12 @@ public final class SdvMarineShader {
         String edge = source.contains("Super Duper Vanilla v1.3.9.h2")
                 ? "min(0.66666667, exp2(blockDepth * 8.0) * 0.66666667)" : "edgeBrightness";
         String shoreline = "material.albedo = min(vec4(1), material.albedo + " + edge + ");";
-        patched = patched.replace(shoreline, "if (sableseasSurfacePass != 3) " + shoreline)
+        String textureFoam = "material.albedo += cubed(sumOf(material.albedo.rgb)) * 0.1;";
+        patched = patched.replace(textureFoam, "if (sableseasSurfacePass != 3) " + textureFoam)
+                .replace(shoreline, "if (sableseasSurfacePass != 3) " + shoreline)
                 .replace("in mat3 TBN;", "in mat3 TBN;\nin vec3 sableseasFoamMasks;\nin vec2 sableseasTrail;")
                 .replace(linear, "if (sableseasSurfacePass == 3 && blockId == 11102) {\n"
+                        + "    material.albedo.a = max(material.albedo.a, 0.24);\n"
                         + "    material.albedo.a *= clamp(sableseasFoamMasks.x / " + FloodSurfaceMath.ALPHA + ", 0.0, 1.0);\n"
                         + "    if (material.albedo.a <= 0.003) discard;\n}\n" + linear + "\nif (sableseasSurfacePass == 2 && sableseasFoamState.w > 0.5 && sableseasFoamParams.x > 0.0 && sableseasFoamParams.y > 0.0 && blockId == 11102 && (max(sableseasTrail.x, sableseasTrail.y) > 0.002 || max(sableseasFoamMasks.x, max(sableseasFoamMasks.y, sableseasFoamMasks.z)) > 0.002)) {\n"
                         + "float dist = length(vertexFeetPlayerPos);\nfloat lift = dist * 0.0004;\n"
@@ -217,9 +221,10 @@ public final class SdvMarineShader {
                         + "float foam = 1.0 - (1.0-a)*(1.0-b)*(1.0-c);\n"
                         + "foam = max(foam, sableTrailFoam(sableseasFoamTexture, vertexWorldPos, dist, sableseasFoamState.x, pattern, sableseasTrail.x, sableseasFoamParams.y));\n"
                         + "material.albedo = sableFoamBlend(material.albedo, toLinear(vec3(0.26,0.85,0.88)), sableseasTrail.y*(0.27+0.27*pattern.x));\n"
+                        + "material.smoothness = mix(material.smoothness, 0.18, smoothstep(0.0, 0.48, foam));\n"
+                        + "material.metallic = mix(material.metallic, 0.0, smoothstep(0.0, 0.48, foam));\n"
                         + "material.albedo = sableFoamBlend(material.albedo, toLinear(clamp(vec3(0.96, 0.98, 1.0) * sableseasFoamState.z, 0.0, 1.0)), foam);\n}\n");
-        // Foam changes the water's pigment/coverage, not its normal or reflection
-        // buffers. Native GGX and deferred sunlight are evaluated once, together.
+        // Attenuate the specular lobe only where the simulated bubbles cover the water.
         return insertFragment(patched, FOAM_UNIFORMS + "uniform int sableseasSurfacePass;\nuniform sampler2D sableseasFoamTexture;\n" + FOAM);
     }
 

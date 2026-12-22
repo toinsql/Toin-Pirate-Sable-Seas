@@ -11,6 +11,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** The server smoothly turns an attached operator with the capstan. */
 @Mixin(Entity.class)
 public abstract class CapstanCameraMixin {
+    @Inject(method = "turn", at = @At("RETURN"))
+    private void sableseas$limitWheelLook(double yaw, double pitch, CallbackInfo callback) {
+        var player=Minecraft.getInstance().player;
+        if ((Object)this==player) com.toin.piratesableseas.navigation.WheelControl.constrain(player);
+    }
+
     @Inject(method = "turn", at = @At("HEAD"), cancellable = true)
     private void sableseas$lockOperatorLook(double yaw, double pitch, CallbackInfo callback) {
         var mc = Minecraft.getInstance();

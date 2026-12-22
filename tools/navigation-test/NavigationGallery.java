@@ -35,11 +35,35 @@ public final class NavigationGallery {
             if (elapsed==125)
                 com.toin.piratesableseas.ocean.GerstnerOcean.setWind(0,1);
             trial.step(++elapsed);
+            if (trailView && elapsed==5) {
+                var drum=origin.offset(18,-4,-3);
+                var registry=net.minecraft.core.registries.BuiltInRegistries.BLOCK;
+                var winch=(dev.simulated_team.simulated.content.blocks.rope.rope_winch.RopeWinchBlock)
+                        registry.get(net.minecraft.resources.ResourceLocation.parse("simulated:rope_winch"));
+                var connector=registry.get(net.minecraft.resources.ResourceLocation.parse("simulated:rope_connector"));
+                var facing=net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING;
+                var south=net.minecraft.core.Direction.SOUTH;
+                var state=winch.getStateDefinition().getPossibleStates().stream().filter(s->
+                        winch.getRotationAxis(s)==net.minecraft.core.Direction.Axis.Y && s.getValue(facing)==south).findFirst().orElseThrow();
+                trial.level.setBlockAndUpdate(drum,state);
+                trial.level.setBlockAndUpdate(drum.south(6),connector.defaultBlockState().setValue(facing,south.getOpposite()));
+                for(int z=0;z<=6;z++) trial.level.setBlockAndUpdate(drum.south(z).below(2),Blocks.SANDSTONE.defaultBlockState());
+            }
+            if(trailView && elapsed==18) {
+                var drum=origin.offset(18,-4,-3);
+                if(trial.level.getBlockEntity(drum) instanceof dev.simulated_team.simulated.content.blocks.rope.rope_winch.RopeWinchBlockEntity w
+                        && trial.level.getBlockEntity(drum.south(6)) instanceof dev.simulated_team.simulated.content.blocks.rope.rope_connector.RopeConnectorBlockEntity end)
+                    System.out.println("SUBMERGED ROPE "+w.getRopeHolder().createRope(end.getRopeHolder(),true));
+            }
             if(elapsed%2==0 && !event.getServer().getPlayerList().getPlayers().isEmpty()) {
                 var pos=trial.vessel.logicalPose().position();
                 var p=event.getServer().getPlayerList().getPlayers().getFirst();
                 double d=12+4*Math.clamp((Math.abs(elapsed-255)-100)/55.,0,1);
-                if(shader && elapsed>=710) {
+                if(trailView && elapsed<94) {
+                    p.teleportTo(trial.level,origin.getX()+22,65,origin.getZ()+.5,90,58);
+                } else if(trailView && elapsed>=270 && elapsed<340) {
+                    p.teleportTo(trial.level,pos.x()+12,63.15,pos.z()+10,60,2);
+                } else if(trailView && elapsed>=710) {
                     p.teleportTo(trial.level,pos.x()+8,60,pos.z()+8,135,-19);
                 } else if (deckView && elapsed>=530) {
                     if(elapsed==620) System.out.println("FILL "+com.toin.piratesableseas.flood.ShipFloodManager.fill(
@@ -47,7 +71,9 @@ public final class NavigationGallery {
                     var eye=trial.vessel.logicalPose().transformPosition(trial.deck.offset(0,5,10).getCenter());
                     var bow=trial.vessel.logicalPose().orientation().transform(new org.joml.Vector3d(0,0,-1));
                     p.teleportTo(trial.level,eye.x,eye.y,eye.z,(float)Math.toDegrees(Math.atan2(-bow.x,bow.z)),42);
-                } else if (deckView && elapsed>=360)
+                } else if (deckView && elapsed>=445 && elapsed<490)
+                    p.teleportTo(trial.level,pos.x()-3,pos.y()+6,pos.z()-12,-15,-8);
+                else if (deckView && elapsed>=360)
                     p.teleportTo(trial.level,pos.x()-6,pos.y()+8,pos.z()-22,-15,8);
                 else if (trailView && elapsed>=530)
                     p.teleportTo(trial.level,pos.x()-19,pos.y()+31,pos.z()-12,-34,41);
@@ -59,7 +85,7 @@ public final class NavigationGallery {
     }
 
     static int frames,lastShot;
-    static boolean entered;
+    static boolean entered,ropeShot;
     static long start;
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
         if (!Boolean.getBoolean("sableseas.gallery")) return;
@@ -81,7 +107,7 @@ public final class NavigationGallery {
             mc.options.hideGui=true;
             server.execute(() -> {
                 var l=server.overworld();
-                l.setDayTime(trailView ? 5700 : 3000);
+                l.setDayTime(trailView ? 11000 : 3000);
                 var p=server.getPlayerList().getPlayers().getFirst();
                 origin=anchorage(l,p.blockPosition());
                 if (!moving) trial=new SeaTrial(l,origin,false);
@@ -102,7 +128,11 @@ public final class NavigationGallery {
                 inspect(mc);
                 capture(mc,"windDone"+lastShot);
             }
-            if(shader && elapsed>=405 && elapsed<415 && lastShot!=405) {
+            if (trailView && elapsed>=85 && elapsed<93 && !ropeShot) {
+                ropeShot=true;
+                capture(mc,"cable");
+            }
+            if(trailView && elapsed>=405 && elapsed<415 && lastShot!=405) {
                 lastShot=405;
                 capture(mc,"sea405");
             }
@@ -208,6 +238,9 @@ public final class NavigationGallery {
                     l.setBlockAndUpdate(pos.offset(i,-1,j),Blocks.SPRUCE_PLANKS.defaultBlockState());
                 l.setBlockAndUpdate(pos,Rig.WHEEL.get().defaultBlockState().setValue(DeckWheel.FACING,net.minecraft.core.Direction.SOUTH));
                 p.setGameMode(GameType.CREATIVE);
+                p.getInventory().setItem(2,Rig.WHEEL.get().asItem().getDefaultInstance());
+                p.getInventory().setItem(3,Rig.WIND_CHICKEN.block.get().asItem().getDefaultInstance());
+                p.containerMenu.broadcastChanges();
                 p.teleportTo(l,pos.getX()+.5,pos.getY(),pos.getZ()+2.75,180,21);
             });
         }
@@ -227,6 +260,14 @@ public final class NavigationGallery {
         if(frames==487) {
             mc.player.setYRot(250);
             mc.options.keyLeft.setDown(true);
+        }
+        if(frames==489) {
+            mc.player.turn(400,800);
+            float angle=Math.abs(net.minecraft.util.Mth.wrapDegrees(mc.player.getYRot()-180));
+            if(angle>85.01 || mc.player.getXRot()>65.01) throw new AssertionError("Helm camera escaped limit");
+            System.out.println("HELM LIMIT yaw="+angle+" pitch="+mc.player.getXRot());
+            mc.player.setYRot(250);
+            mc.player.setXRot(21);
         }
         if(frames==490) capture(mc,"side");
         if(frames==495) {

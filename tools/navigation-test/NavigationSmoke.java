@@ -11,6 +11,29 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public class NavigationSmoke {
     @GameTest(templateNamespace="minecraft",template="igloo/top")
+    public static void rudderExtensions(GameTestHelper test) {
+        var level=test.getLevel();
+        var player=new net.neoforged.neoforge.common.util.FakePlayer(level,
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"Builder"));
+        var local=new BlockPos(3,2,3);
+        var pos=test.absolutePos(local);
+        var block=(RigBlock)Rig.RUDDER.block.get();
+        var helper=new RigPlacement(block);
+        for(var face:net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            var state=block.defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING,face);
+            for(var dir:java.util.List.of(face,face.getOpposite(),net.minecraft.core.Direction.UP,net.minecraft.core.Direction.DOWN)) {
+                level.setBlockAndUpdate(pos,state);
+                level.setBlockAndUpdate(pos.relative(dir),state);
+                level.setBlockAndUpdate(pos.relative(dir,2),net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                var hit=new net.minecraft.world.phys.BlockHitResult(pos.getCenter().relative(dir,.5),dir,pos,false);
+                var result=helper.getOffset(player,level,state,pos,hit);
+                test.assertTrue(result.isSuccessful() && pos.relative(dir,2).equals(result.getBlockPos()),"Failed extension "+dir);
+            }
+        }
+        test.succeed();
+    }
+
+    @GameTest(templateNamespace="minecraft",template="igloo/top")
     public static void pilotAndRig(GameTestHelper test) {
         var player=new net.neoforged.neoforge.common.util.FakePlayer(test.getLevel(),
                 new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"Helmsman"));
@@ -40,10 +63,10 @@ public class NavigationSmoke {
             test.assertTrue(drive.held && Rig.WHEEL.get().getAnalogOutputSignalFrom(drive.getBlockState(),level,
                     drive.getBlockPos(),net.minecraft.core.Direction.SOUTH)==15,"Missing analog pilot output");
             test.assertTrue(player.getYRot()==57,"View locked at helm");
-            test.assertTrue(drive.targetAngleToUpdate==45,"Starboard input failed: "+drive.targetAngleToUpdate);
+            test.assertTrue(drive.targetAngleToUpdate>=30 && drive.targetAngleToUpdate<=34,"Starboard input failed: "+drive.targetAngleToUpdate);
         });
         test.runAtTickTime(70,()->{
-            test.assertTrue(drive.targetAngleToUpdate<45,"Port input failed");
+            test.assertTrue(drive.targetAngleToUpdate<30,"Port input failed");
             drive.input(player,2);
             test.assertTrue(!drive.held,"Pilot signal stayed active");
             RigEntity yard=test.getBlockEntity(new BlockPos(3,4,5));
@@ -137,7 +160,7 @@ public class NavigationSmoke {
         });
     }
 
-    @GameTest(templateNamespace="minecraft",template="igloo/top",timeoutTicks=155)
+    @GameTest(templateNamespace="minecraft",template="igloo/top",timeoutTicks=210)
     public static void steeringTransmission(GameTestHelper test) {
         var level=test.getLevel();
         var pos=new BlockPos(3,4,3);
@@ -158,13 +181,13 @@ public class NavigationSmoke {
         test.assertTrue(Rig.WHEEL.get().hasShaftTowards(level,drive.getBlockPos(),drive.getBlockState(),
                 net.minecraft.core.Direction.DOWN),"Missing output shaft");
         drive.targetAngleToUpdate=22.5f;
-        test.runAtTickTime(26,()->{
+        test.runAtTickTime(36,()->{
             test.assertTrue(drive.getAngle()>22 && !mount.isRunning() && mount.getSpeed()==0,"Disconnected input moved the bearing");
             drive.targetAngleToUpdate=0;
         });
-        test.runAtTickTime(55,()->test.setBlock(pos.below(),shaft));
-        test.runAtTickTime(63,()->drive.targetAngleToUpdate=180);
-        test.runAtTickTime(108,()->{
+        test.runAtTickTime(75,()->test.setBlock(pos.below(),shaft));
+        test.runAtTickTime(83,()->drive.targetAngleToUpdate=180);
+        test.runAtTickTime(149,()->{
             test.assertTrue(mount.getMovedContraption()!=null,"No rudder on connected bearing");
             float angle=net.minecraft.util.Mth.wrapDegrees(mount.getMovedContraption().getAngle(1));
             test.assertTrue(Math.abs(Math.abs(angle)-45)<1,"Wrong rudder travel "+angle);
@@ -191,7 +214,7 @@ public class NavigationSmoke {
         var bounds=com.toin.piratesableseas.hull.HullInteriorManager.blockShape(test.getLevel().getBlockState(point),test.getLevel(),point).bounds();
         test.assertTrue(Math.min(bounds.getXsize(),Math.min(bounds.getYsize(),bounds.getZsize()))<=.25,"Copycat panel is too thick");
         drive.targetAngleToUpdate=180;
-        test.runAfterDelay(46,()->{
+        test.runAfterDelay(66,()->{
             test.assertTrue(Math.abs(drive.getAngle()-45)<.5,"Wheel did not reach lock "+drive.getAngle());
             test.succeed();
         });

@@ -7,7 +7,25 @@ public final class SailingMath {
     private SailingMath() {}
     public record Wind(double x, double z) {}
 
-    static final float OUTPUT_LOCK=45, RATIO=12, OUTPUT_STEP=1.125f;
+    static final float OUTPUT_LOCK=45, RATIO=12, OUTPUT_STEP=.75f;
+    // Integrate across tick boundaries while awaiting a server echo. Never run more than
+    // three ticks ahead, and return to the actual shaft angle when input stops.
+    static final class WheelPreview {
+        private double time=Double.NaN;
+        private float angle;
+        void reset() { time=Double.NaN; }
+        float sample(double now,float shaft,int key) {
+            float dt=(float)(now-time);
+            time=now;
+            if (!(dt>=0 && dt<=3)) return angle=shaft;
+            float step=OUTPUT_STEP*RATIO;
+            float limit=OUTPUT_LOCK*RATIO;
+            if (key==0) angle+=Math.clamp(shaft-angle,-dt*step,dt*step);
+            else angle=Math.clamp(angle+key*dt*step,shaft-3*step,shaft+3*step);
+            return angle=Math.clamp(angle,-limit,limit);
+        }
+    }
+
     static float wheel(float angle,int direction) {
         if(direction==0 && Math.abs(angle)*RATIO<=14) return 0;
         return Math.clamp(angle+OUTPUT_STEP*Integer.signum(direction),-OUTPUT_LOCK,OUTPUT_LOCK);

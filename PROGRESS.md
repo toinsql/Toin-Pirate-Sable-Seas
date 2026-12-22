@@ -1,5 +1,13 @@
 # Sable Seas - Progress
 
+## 22/12/2026 — Timão, pá do leme e água em 0.3.1
+
+Em `codex/m8-flooding`, a pá cresce pela lateral e pela vertical. O timão envia alterações de A/D imediatamente, antecipa o giro no cliente e reduz a velocidade de 270°/s para 180°/s a 20 ticks/s. A câmera usa a posição interpolada a bordo e limita o olhar a ±85° na horizontal, 60° para cima e 65° para baixo. Ombros um pixel mais baixos. Novos modelos de inventário do timão e da galinha do vento.
+
+O alagamento preserva a matriz do navio, elimina lotes antigos e usa a água parada do shader. O SDV atenua o brilho da espuma e interpola normais da vela. Os demais pacotes usam o passe próprio de espuma. O oceano mostra os dois lados das cristas, separa a água aerada das cristas e envia o lote sólido de cabos antes da água sem shader.
+
+[QA e capturas](docs/notes/SHADERS-QA.md) com 90/90 amostras ativas nos cinco perfis mínimos, comparação sem shader, piloto estático, 11 GameTests e 482 JUnit sem exclusões. JAR 0.3.1 verificado. A mancha externa do barco da referência não foi reproduzida. Faltam o mundo original, medição de latência em rede e troca de shader em sessão.
+
 ## 22/12/2026 — Compatibilidade de shaders e vento branco em 0.3.0
 
 Em `codex/m8-flooding`, a rajada usa POSITION_COLOR após a composição do mundo, com LEQUAL e escrita apenas de cor. O Iris adia o envio por tipo, então a sonda usa lote próprio. A adaptação do SDV 1.3.9.h2 preserva o passe volumétrico separado, evita duplicar depthtex1, exclui a espuma de margem do alagamento e transporta o ar da esteira sem depender da crista. Photon recebe espuma após a composição, com atenuação pela distância. Photon e Complementary preservam o deslocamento já aplicado pelo mod. O cache do ID da água é invalidado ao recriar o pipeline.

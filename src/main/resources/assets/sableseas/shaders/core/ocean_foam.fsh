@@ -43,7 +43,7 @@ out vec4 fragColor;
 
 void main() {
     float temporalFoam = vertexColor.a;
-    if (temporalFoam <= 0.002) discard;
+    if (max(temporalFoam, max(trail, aeration)) <= 0.002) discard;
     vec2 foamPattern = sableFoamPattern(Sampler0, worldPos, vertexDistance, FoamTime, FoamParams, WaveDirection, FoamDynamics);
     float foam = sableFoamAlpha(foamPattern, temporalFoam, crestHeight, FoamParams, FoamDynamics);
     foam = max(foam, sableTrailFoam(Sampler0, worldPos, vertexDistance, FoamTime, foamPattern, trail, FoamParams.y));

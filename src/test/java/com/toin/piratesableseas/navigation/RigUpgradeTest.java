@@ -6,6 +6,16 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class RigUpgradeTest {
+    @Test void wheelDoesNotJumpBackAtTickBoundariesWhileWaitingForServer() {
+        var preview=new SailingMath.WheelPreview();
+        assertEquals(0f,preview.sample(10,0,0));
+        assertEquals(6.75f,preview.sample(10.75,0,1));
+        assertEquals(9f,preview.sample(11,0,1));
+        assertEquals(18f,preview.sample(12,9,1));
+        assertEquals(18f,preview.sample(13,18,0));
+        assertEquals(9f,preview.sample(14,18,-1));
+        assertEquals(540f,preview.sample(20,540,1));
+    }
     @Test void largePngAndJpegProduceTwoLegalFaces(@TempDir Path dir) throws Exception {
         var image=new java.awt.image.BufferedImage(1080,720,java.awt.image.BufferedImage.TYPE_INT_RGB);
         var g=image.createGraphics();
@@ -99,10 +109,12 @@ class RigUpgradeTest {
     }
     @Test void quadrantLocksAndCatchesCentreOnRelease() {
         float wheel=0;
+        assertEquals(.75f,SailingMath.wheel(0,1));
+        assertEquals(0f,SailingMath.wheel(.75f,-1));
         for(int i=0;i<60;i++) wheel=SailingMath.wheel(wheel,1);
         assertEquals(45,wheel);
         assertEquals(540,wheel*SailingMath.RATIO);
-        for(int i=0;i<100;i++) wheel=SailingMath.wheel(wheel,-1);
+        for(int i=0;i<120;i++) wheel=SailingMath.wheel(wheel,-1);
         assertEquals(-45,wheel);
         assertEquals(0,SailingMath.wheel(1.125f,0));
         assertEquals(-18,SailingMath.wheel(-18,0));

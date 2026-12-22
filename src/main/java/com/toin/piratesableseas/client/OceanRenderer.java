@@ -144,6 +144,13 @@ public class OceanRenderer {
     private static float foamRed(double x, double z) {
         return nativeFoam ? 1f - OceanTrails.FIELD.foam((int)x,(int)z) : 1f;
     }
+    private static boolean aerated(double x, double z, double step) {
+        if (!nativeFoam) return false;
+        var field = OceanTrails.FIELD;
+        return field.wash((int)x,(int)z)>0 || field.wash((int)(x+step),(int)z)>0
+                || field.wash((int)x,(int)(z+step))>0 || field.wash((int)(x+step),(int)(z+step))>0;
+    }
+
     private static float foamGreen(double x, double z) {
         return nativeFoam ? 1f - OceanTrails.FIELD.wash((int)x,(int)z) : 1f;
     }
@@ -428,7 +435,7 @@ public class OceanRenderer {
             int idx = i * count + j;
             int x = minX + i, z = minZ + j;
             float y = vertY0[idx];
-            int rgb = OceanTrails.FIELD.tint(sampleWaterColor(x, z), x, z);
+            int rgb = sampleWaterColor(x, z);
             float r = ((rgb >> 16) & 255) / 255.0f;
             float g = ((rgb >> 8) & 255) / 255.0f;
             float b = (rgb & 255) / 255.0f;
@@ -504,7 +511,11 @@ public class OceanRenderer {
             stack.pushMatrix().mul(event.getModelViewMatrix());
             com.mojang.blaze3d.systems.RenderSystem.applyModelViewMatrix();
             try {
-                flushFoam(OceanFoamRenderType.shaderBuffers());
+                if (nativeFoam) {
+                    var overlays = OceanFoamRenderType.oceanBuffers();
+                    if (shaderFoamPending) overlays.endBatch(OceanFoamRenderType.get());
+                    if (shaderWhitecapsPending) overlays.endBatch(OceanFoamRenderType.getWhitecaps());
+                } else flushFoam(OceanFoamRenderType.shaderBuffers());
             } finally {
                 stack.popMatrix();
                 com.mojang.blaze3d.systems.RenderSystem.applyModelViewMatrix();
@@ -672,7 +683,7 @@ public class OceanRenderer {
         float whitecapsSeparation = (float) SableSeasConfig.Resolved.whitecapsSeparation();
 
         boolean shaderPack = IrisCompat.isShaderPackActive(gameTime);
-        orientContactForCulling = shaderPack;
+        orientContactForCulling = false;
         if (!shaderPack) OceanFoamRenderType.releaseShaderResources();
         // Iris's global fully-buffered source defers endBatch(RenderType). Keep
         // ocean/foam ordered here so water cannot be blended over the foam later.
@@ -680,8 +691,8 @@ public class OceanRenderer {
                 ? OceanFoamRenderType.shaderBuffers() : OceanFoamRenderType.oceanBuffers();
         RenderType waterType = shaderPack ? RenderType.translucent() : OceanWaterRenderType.get();
         VertexConsumer consumer = bufferSource.getBuffer(waterType);
-        nativeFoam = !shaderPack;
         integratedFoam = shaderPack && SdvFoam.active();
+        nativeFoam = !shaderPack || (!integratedFoam && OceanFoamRenderType.isReady());
         if (integratedFoam) consumer = SHADER_WATER_FOAM.bind(consumer, camX, camZ);
 
         // Iris shaderpack water detection
@@ -689,12 +700,13 @@ public class OceanRenderer {
         int waterBlockId = (irisBuilder != null) ? IrisCompat.getWaterBlockId(gameTime) : 11102;
 
         // Textured foam overlay (Physics Mod foam)
-        boolean texturedFoam = shaderPack ? OceanFoamRenderType.prepareShaderTexture() : OceanFoamRenderType.isReady();
-        RenderType foamType = shaderPack ? OceanFoamRenderType.shaderFoam() : OceanFoamRenderType.get();
-        RenderType whitecapsType = shaderPack ? OceanFoamRenderType.shaderWhitecaps() : OceanFoamRenderType.getWhitecaps();
-        VertexConsumer foamConsumer = texturedFoam ? bufferSource.getBuffer(foamType) : null;
-        VertexConsumer whitecapsConsumer = (texturedFoam && SableSeasConfig.Resolved.enableWhitecaps()) ? bufferSource.getBuffer(whitecapsType) : null;
-        if (shaderPack && texturedFoam) {
+        boolean texturedFoam = !nativeFoam ? OceanFoamRenderType.prepareShaderTexture() : OceanFoamRenderType.isReady();
+        RenderType foamType = !nativeFoam ? OceanFoamRenderType.shaderFoam() : OceanFoamRenderType.get();
+        RenderType whitecapsType = !nativeFoam ? OceanFoamRenderType.shaderWhitecaps() : OceanFoamRenderType.getWhitecaps();
+        var overlays = nativeFoam ? OceanFoamRenderType.oceanBuffers() : bufferSource;
+        VertexConsumer foamConsumer = texturedFoam ? overlays.getBuffer(foamType) : null;
+        VertexConsumer whitecapsConsumer = (texturedFoam && SableSeasConfig.Resolved.enableWhitecaps()) ? overlays.getBuffer(whitecapsType) : null;
+        if (!nativeFoam && texturedFoam) {
             FoamSettings settings = FoamSettings.get();
             foamConsumer = SHADER_FOAM.bind(foamConsumer, settings, timeSec, cfg.windDirX(), cfg.windDirZ(),
                     cfg.windSpeed(), FOAM_UV_SCALE, camY, seaLevel);
@@ -961,7 +973,7 @@ public class OceanRenderer {
         if (r2 > radius0) NEAR_SEAM.seal(count0, MID_SEAM, count1);
 
         renderHulls = HullInteriorQuery.renderHulls(level, partialTick);
-        if (shaderPack && texturedFoam) {
+        if (!nativeFoam && texturedFoam) {
             FOAM_NORMALS0.update(vertY0, count0, minX0, minZ0, STEP_0);
             if (r2 > radius0) FOAM_NORMALS1.update(vertY1, count1, minX1, minZ1, STEP_1);
             if (r2 > radius1) FOAM_NORMALS2.update(vertY2, count2, minX2, minZ2, step2);
@@ -1047,7 +1059,7 @@ public class OceanRenderer {
              * PASS 5: Render Ring 1 (Mid LOD, radius0..radius1) Quads (Front-to-Back from Camera)
              * ================================================================= */
             if (r2 > radius0) {
-                if (shaderPack && texturedFoam) {
+                if (!nativeFoam && texturedFoam) {
                     SHADER_FOAM.surface(FOAM_NORMALS1, camX, camZ);
                     SHADER_WHITECAPS.surface(FOAM_NORMALS1, camX, camZ);
                 }
@@ -1110,7 +1122,7 @@ public class OceanRenderer {
              * PASS 6: Render Ring 2 (Far LOD, radius1..r2) Quads (Front-to-Back from Camera)
              * ================================================================= */
             if (r2 > radius1) {
-                if (shaderPack && texturedFoam) {
+                if (!nativeFoam && texturedFoam) {
                     SHADER_FOAM.surface(FOAM_NORMALS2, camX, camZ);
                     SHADER_WHITECAPS.surface(FOAM_NORMALS2, camX, camZ);
                 }
@@ -1179,11 +1191,14 @@ public class OceanRenderer {
             // Iris has not copied opaque depth or run deferred lighting yet at
             // AFTER_BLOCK_ENTITIES. Keep the already-built geometry, then draw
             // after beginTranslucents and before glass, without another mesh pass.
+            if (nativeFoam) OceanFoamRenderType.updateUniforms((float) timeSec, camX, camY, camZ);
             shaderOceanPending = true;
             shaderFoamPending = foamConsumer != null;
             shaderWhitecapsPending = whitecapsConsumer != null;
             return;
         }
+        // Simulated emits winch strands into the deferred solid block batch.
+        mc.renderBuffers().bufferSource().endBatch(RenderType.solid());
         bufferSource.endBatch(waterType);
         if (foamConsumer != null) {
             OceanFoamRenderType.updateUniforms((float) timeSec, camX, camY, camZ);
@@ -1202,9 +1217,13 @@ public class OceanRenderer {
         var buffers = OceanFoamRenderType.shaderBuffers();
         try {
             OceanShaderPass.set(2);
-            buffers.endBatch(RenderType.translucent());
+            // A steep crest can face away from the eye even above mean sea level.
+            boolean cull = org.lwjgl.opengl.GL11.glIsEnabled(org.lwjgl.opengl.GL11.GL_CULL_FACE);
+            com.mojang.blaze3d.systems.RenderSystem.disableCull();
+            try { buffers.endBatch(RenderType.translucent()); }
+            finally { if (cull) com.mojang.blaze3d.systems.RenderSystem.enableCull(); }
             OceanShaderPass.set(1);
-            lateFoamPending = OceanShaderPass.lateFoam();
+            lateFoamPending = nativeFoam || OceanShaderPass.lateFoam();
             if (!lateFoamPending) flushFoam(buffers);
         } finally {
             ShaderFoamBlend.end();
@@ -1316,7 +1335,7 @@ public class OceanRenderer {
         // Textured foam overlay (only when looking from above water)
         if (!isCameraUnderwater && foamConsumer != null && isWaterCol0[idx00] && isWaterCol0[idx01]
                 && isWaterCol0[idx11] && isWaterCol0[idx10]
-                && (foamVal0[idx00] > 0.01f || foamVal0[idx01] > 0.01f
+                && (aerated(x0,z0,STEP_0) || foamVal0[idx00] > 0.01f || foamVal0[idx01] > 0.01f
                 || foamVal0[idx10] > 0.01f || foamVal0[idx11] > 0.01f)) {
             double cx = (x0 + x1) * 0.5;
             double cz = (z0 + z1) * 0.5;
@@ -1554,7 +1573,7 @@ public class OceanRenderer {
         // Textured foam overlay
         if (!isCameraUnderwater && foamConsumer != null && isWaterCol1[idx00] && isWaterCol1[idx01]
                 && isWaterCol1[idx11] && isWaterCol1[idx10]
-                && (f00 > 0.01f || f01 > 0.01f || f11 > 0.01f || f10 > 0.01f)) {
+                && (aerated(x0,z0,STEP_1) || f00 > 0.01f || f01 > 0.01f || f11 > 0.01f || f10 > 0.01f)) {
             double cx = (x0 + x1) * 0.5;
             double cz = (z0 + z1) * 0.5;
             double distToCam = Math.hypot(cx - camX, cz - camZ);
@@ -1796,7 +1815,7 @@ public class OceanRenderer {
         // Textured foam overlay
         if (!isCameraUnderwater && foamConsumer != null && isWaterCol2[idx00] && isWaterCol2[idx01]
                 && isWaterCol2[idx11] && isWaterCol2[idx10]
-                && (f00 > 0.01f || f01 > 0.01f || f11 > 0.01f || f10 > 0.01f)) {
+                && (aerated(x0,z0,step2) || f00 > 0.01f || f01 > 0.01f || f11 > 0.01f || f10 > 0.01f)) {
             double cx = (x0 + x1) * 0.5;
             double cz = (z0 + z1) * 0.5;
             double distToCam = Math.hypot(cx - camX, cz - camZ);

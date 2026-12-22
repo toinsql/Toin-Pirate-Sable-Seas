@@ -27,6 +27,12 @@ record RigPlacement(RigBlock block) implements IPlacementHelper {
         var facing=state.getValue(HORIZONTAL_FACING);
         var axis=axis(facing);
         if (axis==null || player==null || player.isShiftKeyDown()) return PlacementOffset.fail();
+        if (block.kind==Rig.RUDDER) {
+            var along=facing.getAxis();
+            var offset=hit.getLocation().subtract(pos.getCenter());
+            if (hit.getDirection().getAxis()==along || (hit.getDirection().getAxis().isHorizontal()
+                    && Math.abs(offset.get(along))>Math.abs(offset.y))) axis=along;
+        }
         for (var d:IPlacementHelper.orderedByDistanceOnlyAxis(pos,hit.getLocation(),axis)) {
             if(state.is(Rig.MAST_BASE.block.get()) && d==Direction.DOWN) continue;
             for(int i=1;i<=6;i++) {
@@ -34,7 +40,7 @@ record RigPlacement(RigBlock block) implements IPlacementHelper {
                 if (!level.hasChunkAt(next) || level.isOutsideBuildHeight(next) || !level.mayInteract(player,next)) break;
                 var target=level.getBlockState(next);
                 if (target.canBeReplaced()) return PlacementOffset.success(next,s->s.setValue(HORIZONTAL_FACING,facing));
-                if (!getStatePredicate().test(target) || axis(target.getValue(HORIZONTAL_FACING))!=axis) break;
+                if (!getStatePredicate().test(target) || (block.kind==Rig.RUDDER ? target.getValue(HORIZONTAL_FACING).getAxis()!=facing.getAxis() : axis(target.getValue(HORIZONTAL_FACING))!=axis)) break;
             }
         }
         return PlacementOffset.fail();

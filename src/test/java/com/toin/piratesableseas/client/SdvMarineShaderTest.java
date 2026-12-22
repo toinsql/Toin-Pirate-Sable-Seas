@@ -10,6 +10,8 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class SdvMarineShaderTest {
+    private static final Path LEGACY_PACK = Path.of(System.getenv().getOrDefault(
+            "SABLESEAS_SDV_138", "run/shaderpacks/superDuperVanilla (1).zip"));
     private static final String POSITION = "vec3 eyePlayerPos = mat3(gbufferModelViewInverse) * viewPos;";
     private static String fixture() {
         return "// Super Duper Vanilla v1.3.8\nuniform int isEyeInWater;\nuniform vec3 fogColor;\n"
@@ -107,7 +109,7 @@ class SdvMarineShaderTest {
     }
 
     @Test void foamUsesSmoothAlphaOnlyInItsOwnBatchAndOceanKeepsOneDisplacement() throws Exception {
-        Path pack = Path.of("run/shaderpacks/superDuperVanilla (1).zip");
+        Path pack = LEGACY_PACK;
         org.junit.jupiter.api.Assumptions.assumeTrue(Files.isRegularFile(pack));
         try (ZipFile zip = new ZipFile(pack.toFile())) {
             String entity = expand(zip, "shaders/world0/gbuffers_entities.fsh");
@@ -149,7 +151,7 @@ class SdvMarineShaderTest {
             assertTrue(mix < waterFragment.lastIndexOf("sceneColOut = vec4(complexShadingForward(material), material.albedo.a);"));
             String pigment = waterFragment.substring(mix, waterFragment.indexOf("// Write to HDR scene color", mix));
             assertFalse(pigment.contains("material.normal ="));
-            assertFalse(pigment.contains("material.smoothness ="));
+            assertTrue(pigment.contains("material.smoothness = mix("));
             String block = expand(zip, "shaders/world0/gbuffers_block.fsh");
             String blockPatched = SdvMarineShader.patch("/world0/gbuffers_block.fsh", block);
             assertNotEquals(block, blockPatched);
@@ -165,7 +167,7 @@ class SdvMarineShaderTest {
     }
 
     @Test void installedPackUsesOpaqueDepthBehindGlassAndNativeVolumetrics() throws Exception {
-        Path pack = Path.of("run/shaderpacks/superDuperVanilla (1).zip");
+        Path pack = LEGACY_PACK;
         org.junit.jupiter.api.Assumptions.assumeTrue(Files.isRegularFile(pack), "Local shader pack is optional on CI");
         try (ZipFile zip = new ZipFile(pack.toFile())) {
             for (String program : new String[]{"deferred1", "composite", "gbuffers_water"}) {

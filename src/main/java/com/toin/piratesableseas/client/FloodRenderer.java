@@ -40,7 +40,8 @@ public final class FloodRenderer {
     private static final int MAX_QUADS = 4096;
     private static final ResourceLocation WATER = ResourceLocation.withDefaultNamespace("block/water_still");
     private static final ResourceLocation FLOW = ResourceLocation.withDefaultNamespace("block/water_flow");
-    private static final MultiBufferSource.BufferSource BUFFERS = MultiBufferSource.immediate(new ByteBufferBuilder(262144));
+    private static final ByteBufferBuilder STORAGE = new ByteBufferBuilder(262144);
+    private static MultiBufferSource.BufferSource BUFFERS = MultiBufferSource.immediate(STORAGE);
     private static final HullQuadClip CLIP = new HullQuadClip();
     private static boolean pending;
     private record Visual(boolean[] full, FloodIngressAnimation ingress) {}
@@ -57,6 +58,12 @@ public final class FloodRenderer {
 
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES) return;
+        // An aborted Iris pass must never replay vertices relative to the previous camera.
+        if (pending) {
+            STORAGE.clear();
+            BUFFERS = MultiBufferSource.immediate(STORAGE);
+            pending = false;
+        }
         Minecraft mc = Minecraft.getInstance();
         ClientLevel level = mc.level;
         if (level == null) return;
@@ -117,7 +124,7 @@ public final class FloodRenderer {
                     FloodSurfaceMath.updateFullCells(displayedLevels, full);
                     TextureAtlasSprite flow = mc.getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(FLOW);
                     var ingress = FloodIngressRenderer.prepare(level, ship, flood, displayedLevels, full, visual.ingress(), chunks, pose, partial);
-                    drawn |= renderShip(level, flood, displayedLevels, full, ingress, chunks, pose, stack.last(), consumer, sprite, flow);
+                    drawn |= renderShip(shaders,level, flood, displayedLevels, full, ingress, chunks, pose, stack.last(), consumer, sprite, flow);
                 }
                 finally {
                     if (iris != null) IrisCompat.endWaterBlock(iris);
@@ -125,13 +132,11 @@ public final class FloodRenderer {
                 }
             } finally { stack.popPose(); }
         }
-        if (drawn) {
-            if (shaders) pending = true;
-            else buffers.endBatch(type);
-        }
+        if (drawn && shaders) pending = true;
+        else buffers.endBatch(type);
     }
 
-    private static boolean renderShip(ClientLevel level, ClientFloodCache.ClientFlood flood, float[] levels, boolean[] full, FloodIngressRenderer.Surface ingress,
+    private static boolean renderShip(boolean shaders, ClientLevel level, ClientFloodCache.ClientFlood flood, float[] levels, boolean[] full, FloodIngressRenderer.Surface ingress,
             Long2ObjectOpenHashMap<LevelChunk> chunks, double[] pose, PoseStack.Pose frame,
             VertexConsumer consumer, TextureAtlasSprite sprite, TextureAtlasSprite flow) {
         int sx = flood.sizeX(), sz = flood.sizeZ(), layer = sx * sz, count = 0;
@@ -192,7 +197,9 @@ public final class FloodRenderer {
                     frame.transformNormal((h00 + h01 - h10 - h11) * 0.5f, 1,
                             (h00 + h10 - h01 - h11) * 0.5f, normal);
                     normal.normalize();
-                    TextureAtlasSprite texture = flowing ? flow : sprite;
+                    // Pack water derives its ripple pattern from world position. Keep the same
+                    // still-water sprite as the sea, including the moving ingress front.
+                    TextureAtlasSprite texture = flowing && !shaders ? flow : sprite;
                     CLIP.reset();
                     corners[0][0] = corners[0][2] = corners[1][0] = corners[3][2] = 0;
                     corners[1][2] = corners[2][0] = corners[2][2] = corners[3][0] = 1;

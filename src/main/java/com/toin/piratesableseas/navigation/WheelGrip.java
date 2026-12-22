@@ -58,8 +58,8 @@ final class WheelGrip {
             lift=.155f*4*s*(1-s);
             angle=(float)Math.toRadians((wheel+contact)*(1-s)+next*s);
             palm.set(side*RADIUS*(float)Math.cos(angle),-side*RADIUS*(float)Math.sin(angle),.025f+lift);
-            // Vanilla shoulder pivot at 5 px from the torso centre and 22 px above the deck.
-            shoulder.set(side*.3125f,.255f,.70f);
+            // Drop the sleeve pivot one pixel below the vanilla shoulder.
+            shoulder.set(side*.3125f,.1925f,.70f);
             float dx=palm.x-shoulder.x,dy=palm.y-shoulder.y,dz=palm.z-shoulder.z;
             yaw=(float)Math.atan2(-dx,-dz);
             pitch=(float)Math.atan2(Math.hypot(dx,dz),-dy);
