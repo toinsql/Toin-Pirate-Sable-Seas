@@ -3,7 +3,7 @@ package com.toin.piratesableseas.client;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
-/** Narrow, fail-closed source adapter for the installed Super Duper Vanilla 1.3.8. */
+/** Narrow, fail-closed source adapter for Super Duper Vanilla 1.3.8 and 1.3.9.h2. */
 public final class SdvMarineShader {
     private static final String EYE = "uniform int isEyeInWater;";
     private static final String FOG = "uniform vec3 fogColor;";
@@ -16,6 +16,10 @@ public final class SdvMarineShader {
 
     private SdvMarineShader() {}
 
+    private static boolean supported(String source) {
+        return source.contains("Super Duper Vanilla v1.3.8") || source.contains("Super Duper Vanilla v1.3.9.h2");
+    }
+
     public static String patch(String path, String source) {
         if (path.equals("/world0/gbuffers_block.fsh") || path.equals("/world0/gbuffers_block.vsh")) return patchBlockFoam(source);
         if (path.equals("/world0/gbuffers_entities.fsh") || path.equals("/world0/gbuffers_entities.vsh")) return patchFoam(source);
@@ -23,12 +27,14 @@ public final class SdvMarineShader {
         if (path.equals("/world0/gbuffers_water.fsh")) return patchWater(source);
         boolean composite = path.equals("/world0/composite.fsh");
         if ((!composite && !path.equals("/world0/deferred1.fsh")) || source == null
-                || !source.contains("Super Duper Vanilla v1.3.8") || source.contains("sableseasMarine")
+                || !supported(source) || source.contains("sableseasMarine")
                 || !source.contains(EYE) || !source.contains(FOG) || !source.contains(POSITION)
                 || !source.contains("float getFogFactor(") || HELPERS.isEmpty()) return source;
         String volume = "getVolumetricLight(nFeetPlayerPos, feetPlayerDist,";
         String start = "startPos.z += shadowProjection[3].z;";
-        if (composite && (!source.contains(volume) || !source.contains(start))) return source;
+        // In 1.3.9.h2 the half-resolution volumetric pass moved to composite1.
+        boolean split = composite && source.contains("Super Duper Vanilla v1.3.9.h2");
+        if (composite && !split && (!source.contains(volume) || !source.contains(start))) return source;
         // Only fragment programs are adapted. The actual Iris camera/fluid uniforms
         // stay dry; this private variable selects native effects for an individual ray.
         String patched = source.replaceAll("\\bisEyeInWater\\b", "sableseasEyeWater")
@@ -52,7 +58,7 @@ public final class SdvMarineShader {
                 + "if (isEyeInWater == 0) { sableseasPath = " + waterRay + ";\n"
                 + "if (sableseasPath.x > 0.001) { sableseasEyeWater = 1; sableseasFogColor = sableseasWaterFog; } }\n");
         patched = patched.replace("getFogFactor(viewDist,", "getFogFactor(sableseasPath.x > 0.001 ? sableseasPath.x : viewDist,");
-        if (composite) {
+        if (composite && !split) {
             patched = patched.replace(volume, "getVolumetricLight(sableseasPath.x > 0.001 ? normalize(sableseasRayEndpoint) : nFeetPlayerPos, sableseasPath.x > 0.001 ? sableseasPath.x : feetPlayerDist,");
             // Start shadow integration outside the window, not inside the dry room.
             patched = patched.replace(start, start + "\nif (sableseasPath.x > 0.001) startPos += "
@@ -64,7 +70,7 @@ public final class SdvMarineShader {
 
     private static String patchFoam(String source) {
         String fade = "if(vertexAlpha >= 0.24 && vertexAlpha < 0.255) material.albedo.a *= vertexAlpha;";
-        if (source == null || !source.contains("Super Duper Vanilla v1.3.8") || source.contains("sableseasSurfacePass")
+        if (source == null || !supported(source) || source.contains("sableseasSurfacePass")
                 || !source.contains("flat out float vertexAlpha;") || !source.contains("flat in float vertexAlpha;")
                 || !source.contains("vertexAlpha = gl_Color.a;") || !source.contains(fade)) return source;
         // Preserve the pack's flat entity varyings and nametag special case. Only
@@ -89,7 +95,7 @@ public final class SdvMarineShader {
 
     private static String patchBlockFoam(String source) {
         String material = "getPBR(material, blockEntityId);";
-        if (source == null || !source.contains("Super Duper Vanilla v1.3.8") || source.contains("sableseasSurfacePass")
+        if (source == null || !supported(source) || source.contains("sableseasSurfacePass")
                 || !source.contains("out vec3 vertexColor;") || !source.contains("in vec3 vertexColor;")
                 || !source.contains("vertexColor = gl_Color.rgb;") || !source.contains(material)) return source;
         // AFTER_BLOCK_ENTITIES may select this program instead of gbuffers_entities.
@@ -157,7 +163,7 @@ public final class SdvMarineShader {
 
     private static String patchSurface(String source) {
         String wave = "vertexFeetPlayerPos = getWaterWave(vertexFeetPlayerPos, vertexWorldPos.xz, mc_Entity.x, vertexFrameTime);";
-        if (source == null || !source.contains("Super Duper Vanilla v1.3.8") || !source.contains(wave)
+        if (source == null || !supported(source) || !source.contains(wave)
                 || source.contains("sableseasSurfacePass")) return source;
         // Gerstner already displaced these vertices. A second pack displacement
         // makes the separately drawn foam intersect the water in square patches.
@@ -176,7 +182,7 @@ public final class SdvMarineShader {
     }
 
     private static String patchWater(String source) {
-        if (source == null || !source.contains("Super Duper Vanilla v1.3.8") || !source.contains(EYE)
+        if (source == null || !supported(source) || !source.contains(EYE)
                 || !source.contains("if(blockId == 11102){") || source.contains("sableseasMarine")) return source;
         String patched = source.replaceAll("\\bisEyeInWater\\b", "sableseasEyeWater")
                 .replace("uniform int sableseasEyeWater;", EYE + "\nint sableseasEyeWater;\nuniform vec4 sableseasMarine;");
@@ -193,12 +199,14 @@ public final class SdvMarineShader {
         if (FOAM.isEmpty() || !source.contains("in mat3 TBN;") || !source.contains(linear)) return patched;
         // Keep SDV's water material, absorption, noise and reflections. The floor
         // under a thin flood film would otherwise turn the entire deck into shoreline.
-        patched = patched.replace("material.albedo = min(vec4(1), material.albedo + edgeBrightness);",
-                        "if (sableseasSurfacePass != 3) material.albedo = min(vec4(1), material.albedo + edgeBrightness);")
+        String edge = source.contains("Super Duper Vanilla v1.3.9.h2")
+                ? "min(0.66666667, exp2(blockDepth * 8.0) * 0.66666667)" : "edgeBrightness";
+        String shoreline = "material.albedo = min(vec4(1), material.albedo + " + edge + ");";
+        patched = patched.replace(shoreline, "if (sableseasSurfacePass != 3) " + shoreline)
                 .replace("in mat3 TBN;", "in mat3 TBN;\nin vec3 sableseasFoamMasks;\nin vec2 sableseasTrail;")
                 .replace(linear, "if (sableseasSurfacePass == 3 && blockId == 11102) {\n"
                         + "    material.albedo.a *= clamp(sableseasFoamMasks.x / " + FloodSurfaceMath.ALPHA + ", 0.0, 1.0);\n"
-                        + "    if (material.albedo.a <= 0.003) discard;\n}\n" + linear + "\nif (sableseasSurfacePass == 2 && sableseasFoamState.w > 0.5 && sableseasFoamParams.x > 0.0 && sableseasFoamParams.y > 0.0 && blockId == 11102 && max(sableseasFoamMasks.x, max(sableseasFoamMasks.y, sableseasFoamMasks.z)) > 0.002) {\n"
+                        + "    if (material.albedo.a <= 0.003) discard;\n}\n" + linear + "\nif (sableseasSurfacePass == 2 && sableseasFoamState.w > 0.5 && sableseasFoamParams.x > 0.0 && sableseasFoamParams.y > 0.0 && blockId == 11102 && (max(sableseasTrail.x, sableseasTrail.y) > 0.002 || max(sableseasFoamMasks.x, max(sableseasFoamMasks.y, sableseasFoamMasks.z)) > 0.002)) {\n"
                         + "float dist = length(vertexFeetPlayerPos);\nfloat lift = dist * 0.0004;\n"
                         + "vec2 pattern = sableFoamPattern(sableseasFoamTexture, vertexWorldPos, dist, sableseasFoamState.x, sableseasFoamParams, sableseasFoamWind, sableseasFoamDynamics);\n"
                         + "float crest = vertexWorldPos.y - sableseasFoamState.y;\n"

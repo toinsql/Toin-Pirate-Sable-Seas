@@ -19,6 +19,8 @@ final class ShaderWaterFoamConsumer implements VertexConsumer {
     void quad(double x, double z, double step, float[] foam, float[] storm, float[] whitecaps,
             int a, int b, int c, int d, float fade, boolean base, boolean caps, boolean top) {
         minX = x; minZ = z; invStep = 1 / step;
+        // Aerated water outlives white foam. Keep its shared corners on both adjacent quads.
+        boolean trail = top && base;
         base &= Math.max(Math.max(foam[a], foam[b]), Math.max(foam[c], foam[d])) > 0.01f;
         caps &= Math.max(Math.max(whitecaps[a], whitecaps[b]), Math.max(whitecaps[c], whitecaps[d])) > 0.02f;
         boolean spray = Math.max(Math.max(storm[a], storm[b]), Math.max(storm[c], storm[d])) > 0.02f;
@@ -28,8 +30,8 @@ final class ShaderWaterFoamConsumer implements VertexConsumer {
             masks[1][corner] = top && spray ? quantize(storm[index] * fade) : 0;
             int wx = (int)(x + (corner >= 2 ? step : 0));
             int wz = (int)(z + (corner == 1 || corner == 2 ? step : 0));
-            masks[3][corner] = top && base ? OceanTrails.FIELD.foam(wx,wz)*fade : 0;
-            masks[4][corner] = top && base ? OceanTrails.FIELD.wash(wx,wz)*fade : 0;
+            masks[3][corner] = trail ? OceanTrails.FIELD.foam(wx,wz)*fade : 0;
+            masks[4][corner] = trail ? OceanTrails.FIELD.wash(wx,wz)*fade : 0;
             masks[2][corner] = top && caps ? quantize(whitecaps[index] * fade) : 0;
         }
     }

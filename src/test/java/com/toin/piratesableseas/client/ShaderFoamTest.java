@@ -13,6 +13,16 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ShaderFoamTest {
+    @Test void switchingAwayFromPhotonRestoresRegularFoamPass() {
+        try {
+            OceanShaderPass.photonWaterPatched();
+            assertTrue(OceanShaderPass.lateFoam());
+        } finally {
+            OceanShaderPass.resetMaterials();
+        }
+        assertFalse(OceanShaderPass.lateFoam());
+    }
+
     @Test void recognizedNativePathPassesRawMaskAndUvsWithoutASecondDensityGain() {
         try {
             SdvFoam.reset();

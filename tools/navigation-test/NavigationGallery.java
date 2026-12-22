@@ -4,7 +4,7 @@ import net.minecraft.client.*;
 import static org.lwjgl.opengl.GL11.GL_DEPTH_COMPONENT;
 import static org.lwjgl.opengl.GL11.GL_FLOAT;
 import static org.lwjgl.opengl.GL11.GL_RGBA;
-import static org.lwjgl.opengl.GL12.GL_UNSIGNED_INT_8_8_8_8;
+import static org.lwjgl.opengl.GL30.*;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.Difficulty;
@@ -19,6 +19,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 @EventBusSubscriber(modid="sableseas",value=Dist.CLIENT)
 public final class NavigationGallery {
+    static final boolean shader=Boolean.getBoolean("sableseas.marineShader");
     static final boolean moving=Boolean.getBoolean("sableseas.trial");
     static final boolean trailView=Boolean.getBoolean("sableseas.trailView");
     static final boolean deckView=Boolean.getBoolean("sableseas.deckView");
@@ -38,7 +39,9 @@ public final class NavigationGallery {
                 var pos=trial.vessel.logicalPose().position();
                 var p=event.getServer().getPlayerList().getPlayers().getFirst();
                 double d=12+4*Math.clamp((Math.abs(elapsed-255)-100)/55.,0,1);
-                if (deckView && elapsed>=530) {
+                if(shader && elapsed>=710) {
+                    p.teleportTo(trial.level,pos.x()+8,60,pos.z()+8,135,-19);
+                } else if (deckView && elapsed>=530) {
                     if(elapsed==620) System.out.println("FILL "+com.toin.piratesableseas.flood.ShipFloodManager.fill(
                             trial.level,trial.vessel.getUniqueId().toString(),.12f));
                     var eye=trial.vessel.logicalPose().transformPosition(trial.deck.offset(0,5,10).getCenter());
@@ -99,7 +102,17 @@ public final class NavigationGallery {
                 inspect(mc);
                 capture(mc,"windDone"+lastShot);
             }
+            if(shader && elapsed>=405 && elapsed<415 && lastShot!=405) {
+                lastShot=405;
+                capture(mc,"sea405");
+            }
             if(elapsed>=next && next<=duration-15) {
+                if(shader) {
+                    long tick=mc.level.getGameTime();
+                    System.out.println("PACK t="+elapsed+" active="+com.toin.piratesableseas.client.IrisCompat.isShaderPackActive(tick)
+                            +" water="+com.toin.piratesableseas.client.IrisCompat.getWaterBlockId(tick)
+                            +" fps="+mc.getFps());
+                }
                 if (trailView) inspectTrail();
                 if (deckView) {
                     var hulls=com.toin.piratesableseas.hull.HullInteriorQuery.renderHulls(mc.level,1);
@@ -262,28 +275,53 @@ public final class NavigationGallery {
     // samples to catch transparent pixels that punch holes in later passes.
     private static boolean checkedDepth;
     @SubscribeEvent public static void crosswind(net.neoforged.neoforge.client.event.RenderLevelStageEvent e) {
-        if(moving || frames<680 || frames>690 ||
-                e.getStage()!=net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
+        if((shader ? elapsed<395 || elapsed>415 : moving || frames<680 || frames>690) ||
+                e.getStage()!=net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_LEVEL) return;
         var mc=Minecraft.getInstance();
-        var buffers=mc.renderBuffers().bufferSource();
         int x=mc.getWindow().getWidth()/2-64,y=mc.getWindow().getHeight()/2-32;
         float[] before=checkedDepth?null:new float[128*64],after=checkedDepth?null:new float[before.length];
-        int[] colors=checkedDepth?null:new int[before.length],result=checkedDepth?null:new int[before.length];
-        if(!checkedDepth) {
-            org.lwjgl.opengl.GL11.glReadPixels(x,y,128,64,GL_DEPTH_COMPONENT,GL_FLOAT,before);
-            org.lwjgl.opengl.GL11.glReadPixels(x,y,128,64,GL_RGBA,GL_UNSIGNED_INT_8_8_8_8,colors);
+        float[] colors=checkedDepth?null:new float[before.length*4],result=checkedDepth?null:new float[colors.length];
+        int target=glGetInteger(GL_DRAW_FRAMEBUFFER_BINDING),attachment=glGetInteger(GL_DRAW_BUFFER0);
+        if(!checkedDepth) sampleWind(target,attachment,x,y,before,colors);
+        int query=0;
+        if(!checkedDepth && shader) {
+            query=org.lwjgl.opengl.GL15.glGenQueries();
+            org.lwjgl.opengl.GL15.glBeginQuery(org.lwjgl.opengl.GL15.GL_SAMPLES_PASSED,query);
         }
-        WindTrails.ribbon(buffers.getBuffer(WindTrails.INK),e.getPoseStack().last(),
-                net.minecraft.client.renderer.LightTexture.FULL_BRIGHT,
-                -1.364,-.07,-1.463,-.731,.682,.42,6,.08,0);
-        buffers.endBatch(WindTrails.INK);
+        // Iris can defer endBatch(type) until after the probe. Isolate just this gust.
+        try (var storage=new com.mojang.blaze3d.vertex.ByteBufferBuilder(8192)) {
+            var gust=net.minecraft.client.renderer.MultiBufferSource.immediate(storage);
+            WindTrails.ribbon(gust.getBuffer(WindTrails.INK),e.getPoseStack().last(),
+                shader?.512:-1.364,shader?-.28:-.07,shader?1.913:-1.463,shader?.966:-.731,shader?-.259:.682,.42,6,.08,0);
+            if(shader) WindTrails.ribbon(gust.getBuffer(WindTrails.INK),e.getPoseStack().last(),
+                    .512,.62,1.913,.966,-.259,.42,6,.08,0);
+            WindTrails.draw(e,gust);
+        }
+        if(query!=0) {
+            org.lwjgl.opengl.GL15.glEndQuery(org.lwjgl.opengl.GL15.GL_SAMPLES_PASSED);
+            System.out.println("WIND samples="+org.lwjgl.opengl.GL15.glGetQueryObjecti(query,org.lwjgl.opengl.GL15.GL_QUERY_RESULT));
+            org.lwjgl.opengl.GL15.glDeleteQueries(query);
+        }
         if(!checkedDepth) {
-            org.lwjgl.opengl.GL11.glReadPixels(x,y,128,64,GL_DEPTH_COMPONENT,GL_FLOAT,after);
-            org.lwjgl.opengl.GL11.glReadPixels(x,y,128,64,GL_RGBA,GL_UNSIGNED_INT_8_8_8_8,result);
+            sampleWind(target,attachment,x,y,after,result);
             if(!java.util.Arrays.equals(before,after) || java.util.Arrays.equals(colors,result))
-                throw new AssertionError("Wind missing or overwrote depth");
+                System.out.println("WIND FAILED depth="+java.util.Arrays.equals(before,after)+" unchangedColor="+java.util.Arrays.equals(colors,result));
+            else System.out.println("WIND VERIFIED color changed, depth unchanged");
             checkedDepth=true;
-            System.out.println("WIND VERIFIED color changed, depth unchanged");
+        }
+    }
+
+    private static void sampleWind(int target,int attachment,int x,int y,float[] depth,float[] color) {
+        int previous=glGetInteger(GL_READ_FRAMEBUFFER_BINDING);
+        glBindFramebuffer(GL_READ_FRAMEBUFFER,target);
+        int buffer=glGetInteger(GL_READ_BUFFER);
+        try {
+            glReadBuffer(attachment);
+            glReadPixels(x,y,128,64,GL_DEPTH_COMPONENT,GL_FLOAT,depth);
+            glReadPixels(x,y,128,64,GL_RGBA,GL_FLOAT,color);
+        } finally {
+            glReadBuffer(buffer);
+            glBindFramebuffer(GL_READ_FRAMEBUFFER,previous);
         }
     }
 

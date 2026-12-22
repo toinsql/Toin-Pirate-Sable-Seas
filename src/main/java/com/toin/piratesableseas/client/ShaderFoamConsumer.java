@@ -14,6 +14,7 @@ final class ShaderFoamConsumer implements VertexConsumer {
     private double camX, camZ, vertexX, vertexZ;
     private final float[] normal = new float[3];
     private boolean exactCoverage;
+    private double inverseRangeSquared;
 
     void surface(FoamSurfaceNormals surface, double camX, double camZ) {
         this.surface = surface;
@@ -28,6 +29,12 @@ final class ShaderFoamConsumer implements VertexConsumer {
         this.camY = camY;
         this.seaLevel = seaLevel;
         exactCoverage = SdvFoam.active();
+        // The late Photon batch no longer receives the pack's distance fog.
+        inverseRangeSquared = 0;
+        if (OceanShaderPass.lateFoam()) {
+            double range = 16.0 * net.minecraft.client.Minecraft.getInstance().options.getEffectiveRenderDistance();
+            inverseRangeSquared = 1.0 / (range * range);
+        }
         surface = null;
         double length = Math.hypot(windX, windZ);
         if (length < 0.001) { windX = 0.8480481; windZ = 0.5299193; }
@@ -60,6 +67,11 @@ final class ShaderFoamConsumer implements VertexConsumer {
 
     @Override public VertexConsumer setColor(int r, int g, int b, int a) {
         double brightness = settings.brightness();
+        if (inverseRangeSquared > 0) {
+            double dx = vertexX - camX, dz = vertexZ - camZ;
+            double distanceSquared = (dx * dx + dz * dz) * inverseRangeSquared;
+            a = (int) Math.round(a * Math.clamp((0.64 - distanceSquared) / 0.48, 0, 1));
+        }
         target.setColor((int) Math.clamp(Math.round(r * brightness * 0.96), 0, 255),
                 (int) Math.clamp(Math.round(g * brightness * 0.98), 0, 255),
                 (int) Math.clamp(Math.round(b * brightness), 0, 255),

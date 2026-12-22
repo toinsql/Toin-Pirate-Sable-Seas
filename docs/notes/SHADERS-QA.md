@@ -1,0 +1,94 @@
+# Compatibilidade dos shaders do Sable Seas
+
+22/12/2026 · branch `codex/m8-flooding` · versão 0.3.0
+
+## Retomada
+
+Leia AGENTS.md, CONTEXT.md, PROGRESSO_DOS_CHATS.md e o estado abaixo. Veja `git status -sb` e `git diff` antes de editar. A investigação começou no [chat de navegação](thread://01a2944b-522b-71b2-8823-9ef5c1401227?hostId=local). A [retomada dos testes](thread://01a29fa3-67fa-7843-8c67-799a3f603810?hostId=local) entregou a 0.3.0.
+
+**Exigência do jogador** — espere todo Minecraft fechar antes de qualquer teste, inclusive Gradle. Não feche o jogo de outra pessoa ou de outro chat. Execute um pacote por vez, sempre no preset mais leve. Se outro cliente aparecer durante uma rodada, encerre apenas a sua instância de QA identificada pelo diretório e descarte essa execução. Não altere a instalação do jogador, run/config, run/mods, run/shaderpacks ou o ZIP original.
+
+## Estado da fila
+
+Fila concluída em 22/12. A anterior parou após pho30. As cinco travessias abaixo têm 18 registros PACK ativos cada, 19 capturas por pasta, FILL true, WIND VERIFIED e salvamento completo. Os perfis foram confirmados no Iris sem opções extras. Os logs ficam em `build/<ID>.log` e os originais em `F:/SableSeas-QA-7dc21b4/<ID>/gallery/screenshots`. Para comparar, abra sea225, sea405, sea585, sea665 e sea745 em cada pasta.
+
+| Pacote e versão oficial no Modrinth | Perfil mínimo | ID de água | Rodada final |
+| --- | --- | ---: | --- |
+| [Super Duper Vanilla 1.3.9.h2](https://modrinth.com/shader/super-duper-vanilla/version/m7R51bAE) | POTATO | 11102 | sdv37 |
+| [Complementary Reimagined r5.10.1](https://modrinth.com/shader/complementary-reimagined/version/fokAwHpM) | POTATO | 32000 | rei33 |
+| [Photon v1.4](https://modrinth.com/shader/photon-shader/version/BnGklH5y) | low | 10001 | pho34 |
+| [E-LITE 5.1.5](https://modrinth.com/shader/lite-shaders/version/gfNItgXw) | no_effects | 10008 | elt32 |
+| [Complementary Unbound r5.10.1](https://modrinth.com/shader/complementary-unbound/version/6R8q1g3h) | POTATO | 32000 | unb33 |
+
+Os cinco ZIPs foram baixados pela API oficial e conferidos por SHA-512. A pasta `F:\SableSeas-QA-7dc21b4\packs20` contém os ZIPs renomeados pelo slug e os JSONs com metadados do Modrinth. O script local profile.py gera a configuração a partir do primeiro perfil de shaders.properties, conferido manualmente como o mínimo para estas cinco versões. Não assuma a mesma ordem em versões futuras. O perfil no log do Iris é a confirmação final.
+
+### Diagnóstico
+
+- Descartados sdv30 (sobreposição e fallback por redefinição de depthtex1), sdv31, sdv34 e unb32 (sobreposição). O helper sdv_marine.glsl já declara depthtex1. A pasta elt30 foi só preparada. pho30 saiu antes de registrar PACK. Um BUILD SUCCESSFUL sozinho não valida a rodada.
+- rei30 e sdv32 não validaram o vento. O Iris pode adiar endBatch(tipo) e restaurar o framebuffer principal antes da leitura. sdv33 e rei32 confirmaram a medição isolada anterior à correção do céu.
+- O vento ambiente e das velas agora usa vértices brancos com transparência, após a composição do mundo em AFTER_LEVEL, antes da limpeza de profundidade da mão. A comparação lê o mesmo anexo antes e depois do lote isolado. As pontas translúcidas deixam aparecer a cor do fundo. A opção de partículas mínimas e a câmera submersa continuam ocultando as rajadas naturais.
+- Em sdv32 e sdv33 o convés alagado ficou branco. O 1.3.9.h2 substituiu edgeBrightness por uma expressão direta. A adaptação impede a espuma de margem só no alagamento. sdv35 já mostra as tábuas sob a água. A esteira também precisa considerar a máscara de ar mesmo sem espuma de crista.
+
+- Em pho32 havia células de esteira sem espuma visível na imagem aérea. Em pho33 o lote recortado foi desenhado depois da composição e em pho34 recebeu atenuação entre 40% e 80% do alcance horizontal. A água rasa no convés tem pouco contraste nesse perfil. No E-LITE há forte contraste entre as faces da vela.
+- Em sdv36 o shader já aceitava a esteira sem crista, mas a malha ainda cortava a máscara nos quadrados sem espuma branca. sdv37 separa as duas condições também nos vértices.
+
+## Ambiente e execução
+
+Windows, PowerShell, Java 21, Minecraft 1.21.1, NeoForge 21.1.244, Iris 1.8.14-beta.1, Sodium 0.8.13. Execute na raiz do projeto. Os scripts locais no F pertencem a esta máquina. Confira a presença de onlyOne.gradle, onlyOne.ps1, wake.gradle e packs20/profile.py. O monitor local qaResume.ps1 recebe ID e slug, chama profile.py e interrompe o cliente da pasta identificada se houver sobreposição. O exemplo manual abaixo exige monitorar os processos também durante a rodada. O onlyOne.gradle usa build isolado e chama a espera outra vez imediatamente antes do Java do cliente. O .ps1 é conservador e também espera VMs Java que não reconhece. Se demorar, inspecione os processos sem encerrar nada.
+
+```powershell
+$q = 'F:/SableSeas-QA-7dc21b4'
+$env:JAVA_HOME = 'C:/Program Files/Eclipse Adoptium/jdk-21.0.12.101-hotspot'
+$env:Path = "$env:JAVA_HOME/bin;" + $env:Path
+$env:TEMP = $q
+$env:TMP = $q
+$env:SABLESEAS_PACKS = "$q/packs20"
+Get-Process java* -ErrorAction SilentlyContinue | Select-Object Id,MainWindowTitle
+Get-ChildItem "$q/packs20" -Name
+```
+
+Use um ID novo por execução. Para trocar de pacote, substitua o slug e o ID pelas linhas da tabela. O slug é o segmento após /shader/ na URL. Guarde o mesmo terminal para manter as variáveis.
+
+```powershell
+$slug = 'super-duper-vanilla'
+$id = 'sdv40'
+if ((Test-Path "$q/$id") -or (Test-Path "build/$id.log")) { throw 'Escolha outro ID' }
+python "$q/packs20/profile.py" $slug "$q/$id"
+if ($LASTEXITCODE) { throw 'Falha na preparação do perfil' }
+& "$q/onlyOne.ps1"
+./gradlew.bat -I "$q/onlyOne.gradle" -I tools/verify-navigation.gradle "-PnavigationTestRoot=$q/$id" -PmarineShader -PtrailView -PdeckView -PseaTrial runNavigationGallery -x downloadAssets --offline --console=plain --no-daemon > "build/$id.log" 2>&1
+rg 'Profile:|Using shaderpack|/ERROR|ShaderCompile|PACK t=|TRAIL t=|DECK |FRAME |WIND |FILL |BUILD ' "build/$id.log"
+Get-ChildItem "$q/$id/gallery/screenshots" -Name
+```
+
+Para identificar o diretório de um processo específico sem exibir tokens de login, use `jcmd NUMERO_DO_PID VM.system_properties | Select-String 'user.dir=|sableseas.gallery='`. A galeria encerra o cliente automaticamente. Não reaproveite a mesma pasta, porque os prints seriam numerados e os logs antigos poderiam mascarar a falha atual.
+
+## O que conferir
+
+- O Iris precisa carregar o ZIP esperado no menor perfil. Confira ausência de falhas GLSL, fallback, exceções de render e erros OpenGL. Confira `PACK active=true` em cada amostra e o ID de água da tabela. FPS são instantâneos, sem compromisso de desempenho. A galeria usa distância de cinco chunks.
+- Em `tools/navigation-test/NavigationGallery.java`, o brigue de SeaTrial navega com vento alterado nos ticks 125 e 330. Há uma captura a cada 40 ticks, de sea65.png a sea745.png. Abra as imagens originais. Verifique o mar até o horizonte, ondas, espuma lateral, rastro e clareamento da água, pano visto pelas duas faces, iluminação das cordas e contraste das velas. Use os contadores TRAIL, FRAME e DECK como apoio.
+- Em sea405.png, confira as duas rajadas brancas, acima do mastro contra o céu e na frente da vela. A sonda central sobre a vela compara cor e profundidade de 128 × 64 amostras entre os ticks 395 e 415. Exija `WIND VERIFIED`. Se aparecer WIND FAILED, verifique a câmera e os anexos do framebuffer antes de concluir que é um defeito do pack.
+- Compare sea585.png, antes do alagamento, com sea665.png após FILL no tick 620. Verifique se o casco seco exclui o mar, se o alagamento usa o mesmo material da água externa e se não há quads brancos ou azuis opacos. Em sea745.png confira a visão submersa. A câmera não é um segundo jogador.
+- Super Duper Vanilla usa adaptador específico. Verifique `sdv=true`, patched=15, uniforms=true e sampler=true no TRAIL. Os outros packs usam o caminho genérico. Neles sdv=false é esperado. O adaptador PackSurface limita a segunda deformação de vértices do Photon e Complementary aos lotes de mar e alagamento. E-LITE usa normais na água, sem o mesmo deslocamento. IrisCompat deve invalidar o ID de água ao trocar de pipeline.
+- Para investigar, veja IrisMarineSourceMixin, IrisMarinePipelineMixin, OceanShaderPass, SdvMarineShader, OceanRenderer, FloodRenderer, OceanFoamRenderType, RigRenderer, CanvasTexture e WindTrails. A inspeção da galeria estática da bancada exige retirar os três parâmetros de navegação e manter -PmarineShader e a pasta isolada.
+
+## Resultado da entrega
+
+As cinco rodadas somaram 90 amostras com água e máscara corretas, quatro malhas e 26 cabos. A consulta OpenGL mediu 3.655 amostras por desenho das duas rajadas em 854 × 480. A região central mudou de cor sem alterar a profundidade. Nenhuma rodada aceita registrou fallback, erro GLSL ou erro OpenGL. O SDV manteve patched=15, uniforms=true e sampler=true. O Iris emitiu avisos de compatibilidade no E-LITE, sem desligar o pacote.
+
+A build normal com SABLESEAS_PACKS passou nos 481 JUnit, incluindo localMarinePacks, sem testes ignorados. O arquivo build/libs/Toin-Pirate-Sable-Seas-0.3.0.jar tem a versão correta no neoforge.mods.toml, CRC íntegro, sem NavigationGallery, SeaTrial ou ZIPs. SHA-256 `8b6819a1a5c4c11253462236c35caaed621ea567a4dc6f83eb0107f65bc55d8c`.
+
+O ensaio cobre a galeria móvel com um cliente por vez. Não mediu p95, troca de pacote no mesmo mundo, outros perfis, a bancada estática nem multiplayer. As imagens mostram pequenas bordas angulares na espuma em alguns ângulos. Não houve queda para vanilla nos resultados da tabela.
+
+## Como repetir a build
+
+Com o Minecraft fechado, faça a compilação e os testes com os ZIPs presentes. A variável SABLESEAS_PACKS ativa o teste opcional localMarinePacks. O JAR final deve ser o da build normal, sem o código da galeria.
+
+```powershell
+& "$q/onlyOne.ps1"
+./gradlew.bat -I "$q/wake.gradle" test build --project-cache-dir "$q/rig-unit-cache" --offline --console=plain --no-daemon > build/pack-unit.log 2>&1
+Get-Content build/pack-unit.log -Tail 14
+Get-ChildItem "$q/wake-build/libs"
+```
+
+Confira testes, metadados e integridade antes de copiar o JAR 0.3.0 para build/libs. Não inclua ZIPs de terceiros no commit. Atualize este quadro, PROGRESS.md e PROGRESSO_DOS_CHATS.md com evidências, resultados, versão e pendências. Preserve alterações dos outros chats.

@@ -1,5 +1,11 @@
 # Sable Seas - Progress
 
+## 22/12/2026 — Compatibilidade de shaders e vento branco em 0.3.0
+
+Em `codex/m8-flooding`, a rajada usa POSITION_COLOR após a composição do mundo, com LEQUAL e escrita apenas de cor. O Iris adia o envio por tipo, então a sonda usa lote próprio. A adaptação do SDV 1.3.9.h2 preserva o passe volumétrico separado, evita duplicar depthtex1, exclui a espuma de margem do alagamento e transporta o ar da esteira sem depender da crista. Photon recebe espuma após a composição, com atenuação pela distância. Photon e Complementary preservam o deslocamento já aplicado pelo mod. O cache do ID da água é invalidado ao recriar o pipeline.
+
+[QA dos cinco shaders](docs/notes/SHADERS-QA.md) com sdv37, rei33, pho34, elt32 e unb33. Perfil mínimo, um cliente isolado por vez, 18 amostras e 19 capturas por pacote, WIND VERIFIED e FILL true nos cinco. Build normal com 481 JUnit aprovados e JAR 0.3.0 verificado em build/libs. Não houve ensaio multiplayer nesta rodada.
+
 ## 22/12/2026 — Pintura 128 × 128, vento e braços retos em 0.2.0
 
 Em `codex/m8-flooding`, cada face RGB aceita 128 × 128 pixels. A bancada amplia artes de 32 e 64 pixels, desenha a textura por linhas, oferece cinco pincéis redondos, balde por vizinhança de quatro pixels, seletor HSV, hexadecimal e Alt + clique. O protocolo `loft_edit_v2` valida quatro partes ordenadas antes de aplicar ambas as faces. Atualize cliente e servidor juntos.

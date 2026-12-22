@@ -20,9 +20,10 @@ gradle.beforeProject { project ->
         def gallery = project.layout.dir(output.map { new File(it,'gallery') }.orElse(project.layout.buildDirectory.dir('navigation-gallery').map { it.asFile }))
         def galleryMods = project.tasks.register('prepareGalleryMods', Copy) {
             from('run/mods') { include 'create*.jar', 'sable*.jar', 'player-animation*.jar' }
+            if(project.hasProperty('marineShader')) from('run/mods') { include 'iris-*.jar','sodium-*.jar' }
             into(gallery.map { it.dir('mods') })
             doLast {
-                def distance = project.hasProperty('trailView') ? 9 : 5
+                def distance = project.hasProperty('marineShader') ? 5 : project.hasProperty('trailView') ? 9 : 5
                 gallery.get().file('options.txt').asFile.text = "tutorialStep:none\nonboardAccessibility:false\npauseOnLostFocus:false\nrenderDistance:${distance}\nsimulationDistance:5\n"
             }
         }
@@ -30,6 +31,7 @@ gradle.beforeProject { project ->
             client()
             gameDirectory.set(gallery)
             systemProperty('sableseas.gallery','true')
+            systemProperty('sableseas.marineShader',project.hasProperty('marineShader').toString())
             systemProperty('sableseas.photo',project.file('docs/notes/NAV-deck.png').absolutePath)
             systemProperty('sableseas.trailView',project.hasProperty('trailView').toString())
             systemProperty('sableseas.deckView',project.hasProperty('deckView').toString())

@@ -488,7 +488,28 @@ public class OceanRenderer {
         return biomeHolder != null && biomeHolder.value() != null ? biomeHolder.value().getWaterColor() : 0x3F76E4;
     }
 
+    private static boolean lateFoamPending;
+
+    private static void flushFoam(MultiBufferSource.BufferSource buffers) {
+        if (shaderFoamPending) buffers.endBatch(OceanFoamRenderType.shaderFoam());
+        if (shaderWhitecapsPending) buffers.endBatch(OceanFoamRenderType.shaderWhitecaps());
+    }
+
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
+        // Photon replaces the entity foam during water composition. Reuse the clipped
+        // batch after its final pass, before the hand clears the world depth.
+        if (lateFoamPending && event.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL) {
+            lateFoamPending = false;
+            var stack = com.mojang.blaze3d.systems.RenderSystem.getModelViewStack();
+            stack.pushMatrix().mul(event.getModelViewMatrix());
+            com.mojang.blaze3d.systems.RenderSystem.applyModelViewMatrix();
+            try {
+                flushFoam(OceanFoamRenderType.shaderBuffers());
+            } finally {
+                stack.popMatrix();
+                com.mojang.blaze3d.systems.RenderSystem.applyModelViewMatrix();
+            }
+        }
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES) return;
         try {
             renderOcean(event);
@@ -1183,8 +1204,8 @@ public class OceanRenderer {
             OceanShaderPass.set(2);
             buffers.endBatch(RenderType.translucent());
             OceanShaderPass.set(1);
-            if (shaderFoamPending) buffers.endBatch(OceanFoamRenderType.shaderFoam());
-            if (shaderWhitecapsPending) buffers.endBatch(OceanFoamRenderType.shaderWhitecaps());
+            lateFoamPending = OceanShaderPass.lateFoam();
+            if (!lateFoamPending) flushFoam(buffers);
         } finally {
             ShaderFoamBlend.end();
             OceanShaderPass.set(0);

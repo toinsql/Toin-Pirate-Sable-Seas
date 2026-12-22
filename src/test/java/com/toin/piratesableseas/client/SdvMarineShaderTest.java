@@ -17,6 +17,54 @@ class SdvMarineShaderTest {
                 + "void main(){" + POSITION + "getFogFactor(viewDist, 0, 0);}";
     }
 
+    @Test void splitCompositeUsesOpaqueDepthWithoutChangingVolumetrics() {
+        String source=fixture().replace("1.3.8","1.3.9.h2").replace("uniform vec3 fogColor;",
+                "uniform sampler2D depthtex0;\nuniform vec3 fogColor;");
+        String result=SdvMarineShader.patch("/world0/composite.fsh",source);
+        assertEquals(1,result.split("uniform sampler2D depthtex1;",-1).length-1);
+        assertTrue(result.contains("texelFetch(depthtex1,"));
+        assertEquals(result,SdvMarineShader.patch("/world0/composite.fsh",result));
+        assertEquals(source,SdvMarineShader.patch("/world0/composite1.fsh",source));
+    }
+
+    @Test void displacementGuardsOnlyAffectMarineBatches() {
+        String world="/world0/gbuffers_water.vsh";
+        for(String code:new String[]{
+                "#define GBUFFERS_WATER\n#ifdef WAVING_WATER_VERTEX\nvoid main(){DoWave(position.xyz, mat);}",
+                "#define PROGRAM_GBUFFERS_WATER\nfloat get_water_displacement(){ } case MATERIAL_WATER: world_pos.y += get_water_displacement(world_pos, skylight);"}) {
+            String result=PackSurface.patch(world,code);
+            assertTrue(result.contains("sableseasSurfacePass != 2 && sableseasSurfacePass != 3"));
+            assertEquals(result,PackSurface.patch(world,result));
+            assertEquals(code,PackSurface.patch("/world0/gbuffers_water.fsh",code));
+            assertEquals(code,PackSurface.patch("/world-1/gbuffers_water.vsh",code));
+        }
+        assertEquals("void main(){}",PackSurface.patch(world,"void main(){}"));
+    }
+
+    @Test void localMarinePacks() throws Exception {
+        String dir=System.getenv("SABLESEAS_PACKS");
+        org.junit.jupiter.api.Assumptions.assumeTrue(dir!=null);
+        for(String slug:new String[]{"super-duper-vanilla","lite-shaders","photon-shader","complementary-unbound","complementary-reimagined"}) {
+            try(ZipFile zip=new ZipFile(Path.of(dir,slug+".zip").toFile())) {
+                String path="/world0/gbuffers_water.vsh";
+                String source=expand(zip,"shaders"+path);
+                String patched=PackSurface.patch(path,SdvMarineShader.patch(path,source));
+                if(slug.equals("lite-shaders")) assertEquals(source,patched);
+                else assertTrue(patched.contains("uniform int sableseasSurfacePass;"),slug);
+                if(slug.equals("super-duper-vanilla")) for(String name:new String[]{"deferred1","composite","gbuffers_water","gbuffers_entities","gbuffers_block"}) {
+                    String fragment="/world0/"+name+".fsh";
+                    String original=expand(zip,"shaders"+fragment);
+                    String adapted=SdvMarineShader.patch(fragment,original);
+                    assertNotEquals(original,adapted,name);
+                    if(name.equals("gbuffers_water")) {
+                        assertTrue(adapted.contains("if (sableseasSurfacePass != 3) material.albedo = min"));
+                        assertTrue(adapted.contains("max(sableseasTrail.x, sableseasTrail.y) > 0.002 ||"));
+                    }
+                }
+            }
+        }
+    }
+
     @Test void adaptsOnlyTheRecognizedOverworldPasses() {
         String source = fixture();
         assertEquals(source, SdvMarineShader.patch("/world-1/deferred1.fsh", source));

@@ -67,7 +67,7 @@ public final class IrisCompat {
 
     public static boolean isShaderPackActive(long gameTime) {
         if (!isIrisPresent()) return false;
-        if (lastShaderCheckTick < 0 || gameTime - lastShaderCheckTick > 40) {
+        if (lastShaderCheckTick < 0 || gameTime < lastShaderCheckTick || gameTime - lastShaderCheckTick > 40) {
             lastShaderCheckTick = gameTime;
             try {
                 Class<?> irisApiClass = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
@@ -80,7 +80,11 @@ public final class IrisCompat {
         return cachedShaderPack;
     }
 
-    public static void invalidateShaderPackCache() { lastShaderCheckTick = -1; }
+    public static void invalidateShaderPackCache() {
+        lastShaderCheckTick = lastBlockIdCheckTick = -1;
+        cachedWaterBlockId = 11102;
+        cachedShaderPack = false;
+    }
 
     /**
      * Unwraps a VertexConsumer / BufferBuilder to find the underlying object implementing BlockSensitiveBufferBuilder.
@@ -121,7 +125,7 @@ public final class IrisCompat {
      */
     public static int getWaterBlockId(long gameTime) {
         if (!isIrisPresent()) return 11102;
-        if (lastBlockIdCheckTick < 0 || gameTime - lastBlockIdCheckTick > 40) {
+        if (lastBlockIdCheckTick < 0 || gameTime < lastBlockIdCheckTick || gameTime - lastBlockIdCheckTick > 40) {
             lastBlockIdCheckTick = gameTime;
             try {
                 Class<?> wrsClass = Class.forName("net.irisshaders.iris.shaderpack.materialmap.WorldRenderingSettings");
