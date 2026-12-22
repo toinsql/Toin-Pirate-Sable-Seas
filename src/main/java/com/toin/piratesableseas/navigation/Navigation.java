@@ -22,6 +22,33 @@ public final class Navigation {
     }
     static void track(RigEntity rig) { loaded.add(rig); }
 
+    static RigEntity pickCloth(net.minecraft.world.entity.player.Player player,double range) {
+        var eye=player.getEyePosition();
+        var ray=player.getViewVector(1);
+        RigEntity nearest=null;
+        for (var r:loaded) {
+            if (!r.hasSail || r.isRemoved() || r.getLevel()!=player.level() || r.opening<=0) continue;
+            var pos=r.getBlockPos();
+            var origin=localToWorld(player.level(),pos.getCenter());
+            var q=getOrientationFor(player.level(),pos);
+            var a=new Vector3d(eye.x,eye.y,eye.z);
+            var d=new Vector3d(ray.x,ray.y,ray.z);
+            if (origin==null) a.sub(pos.getX()+.5,pos.getY()+.5,pos.getZ()+.5);
+            else a.sub(origin);
+            if (a.lengthSquared()>400) continue;
+            if (q!=null) { q.transformInverse(a); q.transformInverse(d); }
+            double theta=Math.toRadians(r.facing().toYRot()+r.angle);
+            a.rotateY(theta);
+            d.rotateY(theta);
+            if (SailingMath.hit(r.cut,r.profile,r.width,r.height*r.opening/60.,a.x,-a.y-.07,a.z-.41,
+                    d.x*range,-d.y*range,d.z*range)) {
+                range=(.41-a.z)/d.z;
+                nearest=r;
+            }
+        }
+        return nearest;
+    }
+
     public static void projectileFlight(net.neoforged.neoforge.event.tick.EntityTickEvent.Post event) {
         if (loaded.isEmpty() || !(event.getEntity() instanceof net.minecraft.world.entity.projectile.Projectile shot)
                 || !(shot.level() instanceof ServerLevel level) || shot.isRemoved()
@@ -69,7 +96,9 @@ public final class Navigation {
     static SailingMath.Wind wind(Level level, BlockPos pos) {
         Vector3d world = localToWorld(level,Vec3.atCenterOf(pos));
         var config = GerstnerOcean.getConfig();
-        return SailingMath.wind(config.windAngle(),config.windSpeed(),level.getGameTime() / 20.,
+        // Gerstner uses k·x + omega*t, so the crest travels opposite its wave vector.
+        double heading=config.windAngle()+(config.speedScale()<0?0:180);
+        return SailingMath.wind(heading,config.windSpeed(),level.getGameTime() / 20.,
                 world == null ? pos.getX() : world.x, world == null ? pos.getZ() : world.z,
                 level.isThundering() ? 1 : level.isRaining() ? .5 : 0);
     }
@@ -92,7 +121,8 @@ public final class Navigation {
         if (!event.getItemStack().is(Rig.TOOL.get())) return;
         var level=event.getLevel();
         var pos=event.getPos();
-        if (!net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock())
+        if (!level.getBlockState(pos).is(Rig.WHEEL.get())
+                && !net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock())
                 .toString().equals("simulated:steering_wheel")) return;
         if (level instanceof ServerLevel server)
             event.getEntity().sendSystemMessage(net.minecraft.network.chat.Component.literal(report(server,pos)));
@@ -234,6 +264,7 @@ public final class Navigation {
         var side = new Vector3d(-bow.z,0,bow.x);
         var w = wind(level,pos);
         var wind = new Vector3d(w.x(),0,w.z());
+        double strongest=0;
         var localWind = q.transformInverse(new Vector3d(wind));
         if (localWind.lengthSquared()>.001) localWind.normalize();
         for (var r:parts) {
@@ -258,7 +289,9 @@ public final class Navigation {
                 var head=localToWorld(level,r.getBlockPos().getCenter());
                 if(head!=null) r.exposure*=SailingMath.dryFraction(head.y-waterline,r.height*r.opening/60.);
             }
-            total += r.area()*r.exposure;
+            double active=r.area()*r.exposure;
+            total += active;
+            strongest=Math.max(strongest,active);
         }
         for (var r : parts) {
             var block = r.getBlockPos();
@@ -290,7 +323,7 @@ public final class Navigation {
                 if (total <= 0 || r.area() <= 0) continue;
                 double target = SailingMath.targetSpeed(mass,wind.dot(bow),wind.dot(side),trim);
                 double share = r.area()*r.exposure/total;
-                ahead = SailingMath.acceleration(mass,total,fwd,target) * share;
+                ahead = SailingMath.combinedAcceleration(mass,total,strongest,fwd,target) * share;
                 lateral = Math.clamp((wind.dot(side)-slip)*.025,-.35,.35) * share;
                 applySailForce(level,block,mass*(ahead*bow.x+lateral*side.x),
                         mass*(ahead*bow.z+lateral*side.z),point.x,point.z,.05);

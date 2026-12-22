@@ -134,16 +134,17 @@ public final class NavigationGallery {
             LoftScreen.open(loft);
         }
         if (frames==322 && mc.screen instanceof LoftScreen editor) {
-            int x=editor.width/2-148,y=editor.height/2-100;
-            editor.mouseClicked(x+215,y+100,0);
-            editor.mouseClicked(x+32,y+31,0);
-            editor.mouseClicked(x+128,y+31,0);
-            editor.mouseClicked(x+16,y+158,0);
-            editor.mouseClicked(x+132,y+158,0);
+            var scale=Math.min(1.4f,Math.min((editor.width-6)/420f,(editor.height-6)/230f));
+            double x=(int)(editor.width-420*scale)/2,y=(int)(editor.height-230*scale)/2;
+            editor.mouseClicked(x+296*scale,y+187*scale,1);
+            editor.mouseDragged(x+305*scale,y+196*scale,1,9*scale,9*scale);
+            editor.mouseReleased(x+305*scale,y+196*scale,1);
         }
         if (frames==335) capture(mc,"loft");
-        if (frames==345 && mc.screen instanceof LoftScreen editor) editor.page(1);
-        if (frames==352 && mc.screen instanceof LoftScreen editor) editor.mouseClicked(editor.width/2-72,editor.height/2-5,0);
+        if (frames==345 && mc.screen instanceof LoftScreen editor) {
+            editor.page(1);
+            editor.onFilesDrop(java.util.List.of(java.nio.file.Path.of(System.getProperty("sableseas.photo"))));
+        }
         if (frames==360) capture(mc,"paint");
         if (frames==365 && mc.screen instanceof LoftScreen editor) editor.page(2);
         if (frames==395) capture(mc,"preview");

@@ -98,7 +98,7 @@ final class SeaTrial {
                 .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.AXIS,net.minecraft.core.Direction.Axis.Y);
         var bearing=net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse("create:mechanical_bearing")).defaultBlockState()
                 .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING,net.minecraft.core.Direction.DOWN);
-        var wheel=net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse("simulated:steering_wheel"));
+        var wheel=net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse(Boolean.getBoolean("sableseas.deckWheel")?"sableseas:deck_wheel":"simulated:steering_wheel"));
         level.setBlockAndUpdate(wheel().below(2),bearing);
         var mount=(com.simibubi.create.content.contraptions.bearing.MechanicalBearingBlockEntity)level.getBlockEntity(wheel().below(2));
         mount.getBehaviour(com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour.TYPE)
@@ -125,7 +125,7 @@ final class SeaTrial {
             if(tick==80 || tick==240 || tick==430) {
                 try {
                     var wheel=level.getBlockEntity(wheel());
-                    wheel.getClass().getField("targetAngleToUpdate").setFloat(wheel,tick==80?35f:tick==240?-40f:0f);
+                    wheel.getClass().getField("targetAngleToUpdate").setFloat(wheel,tick==80?140f:tick==240?-160f:0f);
                 } catch(ReflectiveOperationException ex) { throw new AssertionError(ex); }
             }
             if(tick==100 || tick==270 || tick==430) for(var r:sails) {

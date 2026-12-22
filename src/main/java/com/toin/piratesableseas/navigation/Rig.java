@@ -16,10 +16,16 @@ public enum Rig {
     Rig() {
         String id = name().toLowerCase(java.util.Locale.ROOT);
         block = ModBlocks.BLOCKS.register(id, () -> new RigBlock(this,
-                BlockBehaviour.Properties.of().strength(2.5f).noOcclusion().sound(SoundType.WOOD)));
+                properties()));
         ModItems.TAB_ITEMS.add(ModItems.ITEMS.register(id, () -> new BlockItem(block.get(), new Item.Properties())));
     }
 
+    private BlockBehaviour.Properties properties() {
+        var props=BlockBehaviour.Properties.of().strength(2.5f).noOcclusion().sound(SoundType.WOOD);
+        return this==YARD ? props.dynamicShape() : props;
+    }
+
+    boolean mast() { return this==MAST || this==MAST_BAND || this==MAST_BASE || this==MAST_HOOP; }
     public boolean carrier() { return this == YARD || this == MAST_HOOP || this == STAY || this == BOOM; }
     boolean passive() { return this == MAST || this == RATLINES || this == MAST_BASE; }
 
@@ -38,5 +44,12 @@ public enum Rig {
     public static final DeferredItem<Item> KIT = item("ship_repair_kit");
     public static final DeferredItem<Item> EXTENDER = item("repair_extender");
     public static final DeferredItem<SheetTool> TOOL = ModItems.ITEMS.register("rigging_tool", SheetTool::new);
-    public static void init() { ModItems.TAB_ITEMS.add(TOOL); }
+    public static final DeferredBlock<DeckWheel> WHEEL=ModBlocks.BLOCKS.register("deck_wheel",
+            ()->new DeckWheel(BlockBehaviour.Properties.of().strength(3).sound(SoundType.WOOD).noOcclusion()));
+    public static final DeferredHolder<BlockEntityType<?>,BlockEntityType<DeckWheel.Drive>> DRIVE=
+            ModBlockEntities.BLOCK_ENTITIES.register("deck_wheel",()->BlockEntityType.Builder.of(DeckWheel.Drive::new,WHEEL.get()).build(null));
+    public static void init() {
+        ModItems.TAB_ITEMS.add(ModItems.ITEMS.register("deck_wheel",()->new BlockItem(WHEEL.get(),new Item.Properties())));
+        ModItems.TAB_ITEMS.add(TOOL);
+    }
 }

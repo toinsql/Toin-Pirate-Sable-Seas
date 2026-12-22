@@ -16,7 +16,7 @@ import static com.toin.piratesableseas.compat.aeronautics.SableSubLevelHandler.*
 /** Only blades actually captured by a vertical Create bearing can steer. */
 public final class RudderDrive {
     private record Blade(BlockPos offset, Vec3 normal, double health) {}
-    private static final WeakHashMap<Contraption,List<Blade>> CACHE = new WeakHashMap<>();
+    private static final java.util.Map<Contraption,List<Blade>> CACHE = java.util.Collections.synchronizedMap(new WeakHashMap<>());
 
     private static List<Blade> blades(Contraption assembly) {
         List<Blade> blades = new ArrayList<>();
@@ -27,6 +27,21 @@ public final class RudderDrive {
             blades.add(new Blade(part.pos(), Vec3.atLowerCornerOf(side.getNormal()), health));
         }
         return blades;
+    }
+
+    public static boolean geared(MechanicalBearingBlockEntity bearing) {
+        var rotor=bearing.getMovedContraption();
+        if (rotor==null || rotor.getRotationAxis()!=Direction.Axis.Y || rotor.getContraption()==null
+                || CACHE.computeIfAbsent(rotor.getContraption(),RudderDrive::blades).isEmpty()) return false;
+        var level=bearing.getLevel();
+        com.simibubi.create.content.kinetics.base.KineticBlockEntity current=bearing;
+        for(int i=0;i<64 && current.source!=null;i++) {
+            if (!level.hasChunkAt(current.source)
+                    || !(level.getBlockEntity(current.source) instanceof com.simibubi.create.content.kinetics.base.KineticBlockEntity parent)) return false;
+            if(parent instanceof dev.simulated_team.simulated.content.blocks.steering_wheel.SteeringWheelBlockEntity) return true;
+            current=parent;
+        }
+        return false;
     }
 
     public static void tick(MechanicalBearingBlockEntity bearing) {

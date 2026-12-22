@@ -124,7 +124,7 @@ public class SableSeasConfig {
                         "Flood water load is capped at 1.25 times the dry hull mass. Zero disables weight and buoyancy loss.")
                 .defineInRange("waterMassPerCell", 1000.0, 0.0, 1000000.0);
         serverBuilder.pop();
-        sailImages = serverBuilder.comment("Allow players to import 32x32 RGB artwork at the sail loft.")
+        sailImages = serverBuilder.comment("Allow players to import 64x64 RGB artwork at the sail loft.")
                 .define("navigation.sailImages",true);
         SERVER_SPEC = serverBuilder.build();
     }

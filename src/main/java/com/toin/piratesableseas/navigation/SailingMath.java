@@ -7,9 +7,14 @@ public final class SailingMath {
     private SailingMath() {}
     public record Wind(double x, double z) {}
 
+    static float wheel(float angle,int direction) {
+        if(direction==0 && Math.abs(angle)<=12) return 0;
+        return Math.clamp(angle+4.5f*Integer.signum(direction),-180f,180f);
+    }
+
     public static Wind wind(double degrees, double speed, double seconds, double x, double z, double storm) {
         double phase = seconds * .23 + x * .006 + z * .004;
-        double angle = Math.toRadians(degrees + 9 * Math.sin(phase * .21));
+        double angle = Math.toRadians(degrees);
         double gust = Math.max(0, speed) * (1 + .13 * Math.sin(phase) + .07 * Math.sin(phase * 2.2) + .45 * storm);
         return new Wind(Math.cos(angle) * gust, Math.sin(angle) * gust);
     }
@@ -95,6 +100,9 @@ public final class SailingMath {
         double speed = Math.hypot(along, across);
         double alignment = speed < .001 ? 0 : along / speed;
         double capture = speed < .001 ? 0 : Math.abs(along * Math.cos(trim) + across * Math.sin(trim)) / speed;
+        // A broad following sea fills the sail without requiring a perfect bearing.
+        alignment = Math.min(1,alignment / .8660254037844386);
+        capture = Math.min(1,capture / .8660254037844386);
         double bonus = (.05 + .6 * Math.sqrt(Math.max(0, (1 + alignment) / 2))) * (.55 + .45 * capture);
         return 1.35 * (6 - 2 * Math.clamp((mass - 20) / 1980, 0, 1)) * (.45 + Math.min(.85, speed / 10 * bonus));
     }
@@ -107,6 +115,14 @@ public final class SailingMath {
         if (mass <= 0 || area <= 0 || target <= 0) return 0;
         double ratio = Math.max(0, forward) / target;
         return Math.min(MAX_SAIL_ACCELERATION, THRUST_PER_AREA * area / mass) * Math.max(0, 1 - ratio * ratio);
+    }
+
+    // Extra canvas sustains thrust against drag at speed, even if launch acceleration is capped.
+    static double combinedAcceleration(double mass,double total,double strongest,double forward,double target) {
+        if (strongest<=0 || total<=0 || target<=0) return 0;
+        double reserve=Math.clamp(total/strongest-1,0,2);
+        double ratio=Math.clamp(forward/target,0,1);
+        return Math.min(MAX_SAIL_ACCELERATION,acceleration(mass,total,forward,target)*(1+reserve*ratio*ratio));
     }
 
     // The blade and keel form a couple. The blade sees the velocity at the stern,

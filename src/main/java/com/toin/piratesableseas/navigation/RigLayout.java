@@ -18,10 +18,24 @@ record RigLayout(int port,int starboard,int clearance,int height,RigEntity band,
     }
     static boolean column(Level l,BlockPos p) {
         if (!l.hasChunkAt(p) || !(l.getBlockState(p).getBlock() instanceof RigBlock b)) return false;
-        return switch(b.kind) {
-            case MAST, MAST_BASE, MAST_HOOP, MAST_BAND -> true;
-            default -> false;
-        };
+        return b.kind.mast();
+    }
+
+    static RigEntity pivot(RigEntity segment) {
+        var level=segment.getLevel();
+        Direction face=segment.supportFacing();
+        RigEntity mount=segment;
+        var origin=segment.getBlockPos();
+        for(int side=-1;side<=1;side+=2) {
+            for(int i=0;i<=16;i++) {
+                var pos=origin.relative(face.getClockWise(),side*i);
+                if(!yard(level,pos,face) || !(level.getBlockEntity(pos) instanceof RigEntity candidate)) break;
+                if(candidate.hasSail) return candidate;
+                if(column(level,pos.relative(face)) || column(level,pos.relative(face.getOpposite()))
+                        || column(level,pos.below())) mount=candidate;
+            }
+        }
+        return mount;
     }
 
     static RigLayout inspect(RigEntity r) {

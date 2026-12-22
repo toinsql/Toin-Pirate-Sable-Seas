@@ -45,8 +45,9 @@ final class CanvasTexture {
         for(int y=0;y<h;y++) for(int x=0;x<w;x++) {
             int edge=Math.min(Math.min(x,w-1-x),Math.min(y,h-1-y));
             int rgb=k.tint;
-            if (k.art.length==3072) {
-                int i=3*((y*32/h)*32+x*32/w);
+            if (k.art.length!=0) {
+                int size=k.art.length==SailArt.BYTES ? SailArt.SIZE : 32;
+                int i=3*((y*size/h)*size+x*size/w);
                 rgb=(k.art[i]&255)<<16|(k.art[i+1]&255)<<8|(k.art[i+2]&255);
             }
             int grain=(x*113+y*157+x*y*7) & 15;

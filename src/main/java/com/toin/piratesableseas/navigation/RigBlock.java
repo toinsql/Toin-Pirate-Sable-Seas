@@ -15,10 +15,14 @@ import net.minecraft.world.phys.shapes.*;
 
 public final class RigBlock extends Block implements EntityBlock {
     final Rig kind;
+    private final RigPlacement placement;
 
     RigBlock(Rig kind, Properties properties) {
         super(properties);
         this.kind = kind;
+        placement=new RigPlacement(this);
+        if (placement.axis(Direction.NORTH)!=null)
+            net.createmod.catnip.placement.PlacementHelpers.register(placement);
         registerDefaultState(defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
     }
 
@@ -29,6 +33,8 @@ public final class RigBlock extends Block implements EntityBlock {
         if (kind==Rig.YARD) {
             var face=context.getClickedFace();
             var from=context.getLevel().getBlockState(context.getClickedPos().relative(face.getOpposite()));
+            if (face.getAxis().isHorizontal() && RigLayout.column(context.getLevel(),context.getClickedPos().relative(face.getOpposite())))
+                return defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING,face);
             if (from.is(this) && face.getAxis().isHorizontal()
                     && face.getAxis()!=from.getValue(BlockStateProperties.HORIZONTAL_FACING).getAxis()) return from;
         }
@@ -48,7 +54,18 @@ public final class RigBlock extends Block implements EntityBlock {
         return switch (kind) {
             case MAST, MAST_HOOP, MAST_BAND -> box(4,0,4,12,16,12);
             case RATLINES -> north ? box(0,0,7,16,16,9) : box(7,0,0,9,16,16);
-            case YARD, STAY, BOOM -> north ? box(0,5,5,16,11,11) : box(5,5,0,11,11,16);
+            case YARD -> {
+                var beam=north ? box(0,6,6,16,10,10) : box(6,6,0,10,10,16);
+                for(var d:Direction.values()) {
+                    if(d.getAxis().isHorizontal() && d.getAxis()!=state.getValue(BlockStateProperties.HORIZONTAL_FACING).getAxis()) continue;
+                    if(!(world.getBlockState(pos.relative(d)).getBlock() instanceof RigBlock b) || !b.kind.mast()) continue;
+                    beam=Shapes.or(beam,box(6+Math.min(0,d.getStepX()*6),6+Math.min(0,d.getStepY()*6),
+                            6+Math.min(0,d.getStepZ()*6),10+Math.max(0,d.getStepX()*6),
+                            10+Math.max(0,d.getStepY()*6),10+Math.max(0,d.getStepZ()*6)));
+                }
+                yield beam;
+            }
+            case STAY, BOOM -> north ? box(0,5,5,16,11,11) : box(5,5,0,11,11,16);
             case RUDDER, KEEL -> north ? box(6,0,0,10,16,16) : box(0,0,6,16,16,10);
             case CLEAT -> box(1,0,4,15,6,12);
             case PULLEY -> box(3,2,3,13,15,13);
@@ -64,6 +81,11 @@ public final class RigBlock extends Block implements EntityBlock {
     }
     @Override protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
             Player player, InteractionHand hand, BlockHitResult hit) {
+        if (!player.isShiftKeyDown() && player.mayBuild() && stack.getItem() instanceof BlockItem item
+                && item.getBlock() instanceof RigBlock held && held.placement.getStatePredicate().test(state)) {
+            var next=held.placement.getOffset(player,level,state,pos,hit);
+            if (next.isSuccessful()) return next.placeInWorld(level,item,player,hand,hit);
+        }
         if (!stack.isEmpty() && level.getBlockEntity(pos) instanceof RigEntity rig && rig.accepts(stack)) {
             if (!level.isClientSide) rig.interact(player, stack, hit);
             return ItemInteractionResult.sidedSuccess(level.isClientSide);

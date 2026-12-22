@@ -115,7 +115,8 @@ final class HullWaveContact {
                 project(view, cx, cy, cz, support.minX(), support.y(), support.minZ(), a);
                 project(view, cx, cy, cz, support.maxX(), support.y(), support.minZ(), b);
                 project(view, cx, cy, cz, support.minX(), support.y(), support.maxZ(), c);
-                stamp(ocean, a, b, c, Math.min(CLEARANCE, support.depth() * 0.5) * view.sy(), strength, reach, seaLevel);
+                stamp(ocean, a, b, c, Math.min(CLEARANCE, support.depth() * 0.5) * view.sy(), strength,
+                        Math.min(reach,Math.min(support.maxX()-support.minX(),support.maxZ()-support.minZ())*REACH),seaLevel);
             }
         }
     }
@@ -257,8 +258,9 @@ final class HullWaveContact {
                 // The finite hull mask already handles ordinary waves below the crest.
                 double clearance = lowered * OceanMeshMath.smoothstep(0, lowered, overtopping);
                 double crestWeight = OceanMeshMath.smoothstep(lowered, lowered + 0.5, overtopping);
-                double blendEdge = EDGE * crestWeight;
-                double blendReach = lerp(EDGE, reach, crestWeight);
+                double edge=Math.min(EDGE,reach*.5);
+                double blendEdge = edge * crestWeight;
+                double blendReach = lerp(edge, reach, crestWeight);
                 double influence = (1 - OceanMeshMath.smoothstep(blendEdge, blendReach, distance)) * strength;
                 delta = (float) (-(overtopping + clearance) * influence * exposure);
             }

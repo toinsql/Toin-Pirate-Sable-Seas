@@ -28,7 +28,7 @@ class RigPhysicsTest {
             m.simulate(i/60.,16,1,wind,4,7,4,1,0,p,1,9,-1,.2,i);
             for(int j=0;j<289;j++) assertTrue(m.p.z[j]>=0);
             if(i==119 || i==479) assertTrue(m.z(8,8)>.25);
-            if(i==359) assertTrue(m.z(8,8)<.05);
+            if(i==359) assertTrue(m.z(8,8)>.08 && m.z(8,8)<.18);
         }
     }
 

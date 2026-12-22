@@ -11,6 +11,7 @@ public final class NavigationPonder implements PonderPlugin {
     @Override public void registerScenes(PonderSceneRegistrationHelper<ResourceLocation> helper) {
         for (Rig part : new Rig[]{Rig.SAIL_LOFT,Rig.MAST,Rig.YARD,Rig.SAIL_WINCH,Rig.HELM,Rig.CLEAT,Rig.PULLEY})
             helper.addStoryBoard(part.block.getId(),"navigation",NavigationPonder::rig);
+        helper.addStoryBoard(Rig.WHEEL.getId(),"navigation",NavigationPonder::rudder);
         helper.addStoryBoard(Rig.RUDDER.block.getId(),"navigation",NavigationPonder::rudder);
         helper.addStoryBoard(ResourceLocation.parse("simulated:steering_wheel"),"navigation",NavigationPonder::rudder);
         helper.addStoryBoard(Rig.SAIL.getId(),"navigation",NavigationPonder::rig);
@@ -45,10 +46,14 @@ public final class NavigationPonder implements PonderPlugin {
         scene.overlay().showText(95).text("Glue the blades together. Align them with the bow and keep them underwater.")
                 .pointAt(util.vector().centerOf(3,2,3)).placeNearTarget().attachKeyFrame();
         scene.idle(100);
+        scene.overlay().showText(100).text("Half a turn gives 45 degrees of rudder. Click the Deck Wheel and steer with A / D.")
+                .pointAt(util.vector().centerOf(3,6,3)).placeNearTarget().attachKeyFrame();
         scene.world().rotateSection(rudder,0,35,0,18);
         scene.idle(36);
         scene.world().rotateSection(rudder,0,-70,0,36);
         scene.idle(54);
+        scene.overlay().showText(100).text("Half a turn gives 45 degrees of rudder. Click the Deck Wheel and steer with A / D.")
+                .pointAt(util.vector().centerOf(3,6,3)).placeNearTarget().attachKeyFrame();
         scene.world().rotateSection(rudder,0,35,0,18);
         scene.idle(30);
         scene.markAsFinished();

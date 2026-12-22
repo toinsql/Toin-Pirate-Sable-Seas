@@ -232,8 +232,9 @@ public final class HullInteriorMap {
             int x = index % sx, z = (index / sx) % sz;
             // A fixture surrounded by the same dry room must not reintroduce water
             // into the air around its base. Boundary pieces retain their exact shape.
-            if ((x > 0 && x + 1 < sx && interior.get(index - 1) && interior.get(index + 1))
-                    || (z > 0 && z + 1 < sz && interior.get(index - sx) && interior.get(index + sx))) continue;
+            if (x > 0 && x + 1 < sx && z > 0 && z + 1 < sz
+                    && interior.get(index-1) && interior.get(index+1)
+                    && interior.get(index-sx) && interior.get(index+sx)) continue;
             pending.clear(index);
             List<Box> shape = List.copyOf(entry.getValue());
             partial.put(index, shape);

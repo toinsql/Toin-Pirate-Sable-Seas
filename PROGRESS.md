@@ -1,5 +1,13 @@
 # Sable Seas - Progress
 
+## 22/12/2026 — Velaria, vento e timão de convés
+
+- Em `codex/m8-flooding`, a bancada ganhou seleção local de PNG/JPEG, pintura de 64 × 64 por face com zoom e pincel, redimensionamento por arraste e prévia proporcional. Estampas de 32 × 32 continuam válidas.
+- As vergas receberam encaixe no mastro. A ferramenta aceita tecido e extensões e controla apenas a abertura. Cunho e guincho invertem o ajuste com Shift. Assistentes de colocação do Create prolongam as estruturas.
+- A área efetiva adicional sustenta a força em marcha sem ultrapassar 5,6 blocos/s². O vento acompanha a propagação das cristas, com tolerância de 30° e pequenas curvas no pano a contravento. O contato do oceano distingue as superfícies parciais de cada coluna.
+- O timão de convés tem aproximação, comandos A/D, câmera livre e marca de centro. Em transmissão direta, 180° na roda equivalem a 45° no leme. A redução exige um rolamento vertical com pás e um timão como fonte cinética.
+- Passaram 473 testes JUnit e oito GameTests no servidor. O ensaio com o timão de convés terminou em 71,25 blocos de deslocamento e leme a 0°. O piloto simulado verificou a aproximação, a rotação livre da visão e os comandos de direção. Nenhum cliente extra foi aberto com o Minecraft do jogador em execução. Restam a revisão visual do editor, do seletor nativo, das setas, dos braços, da água e dos rastros de vento.
+
 ## 21/12/2026 — Limite original de velocidade e aceleração reforçada
 
 - Em `codex/m8-flooding`, a velocidade-alvo voltou à curva anterior a `3d5f8de`. Mantidos o coeficiente de força por área de 42 e o teto de 5,6 blocos/s². Vento, arrasto e massa seguem atuando.

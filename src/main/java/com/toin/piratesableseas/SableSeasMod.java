@@ -143,6 +143,9 @@ public class SableSeasMod {
 
     private void registerPayloads(final RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(MOD_ID);
+        registrar.playBidirectional(com.toin.piratesableseas.navigation.WheelControl.TYPE,
+                com.toin.piratesableseas.navigation.WheelControl.CODEC,
+                com.toin.piratesableseas.navigation.WheelControl::handle);
         registrar.playToServer(com.toin.piratesableseas.navigation.SheetInput.TYPE,
                 com.toin.piratesableseas.navigation.SheetInput.CODEC,
                 com.toin.piratesableseas.navigation.SheetInput::handle);

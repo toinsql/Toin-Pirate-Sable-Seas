@@ -50,7 +50,7 @@ final class CanvasMesh {
             if (prev!=opening) rest();
             normals();
             integrate(normalWind,across,mass,wet,gx,gy,gz);
-            for(int pass=0;pass<(n>12?5:3);pass++) solve(pass);
+            for(int pass=0;pass<(n>12?5:3);pass++) solve(pass,Math.clamp(-normalWind/3,0,1)*opening*.12);
         }
         if (now-last>.1) last=now;
         normals();
@@ -128,7 +128,7 @@ final class CanvasMesh {
         }
     }
 
-    private void solve(int pass) {
+    private void solve(int pass,double minimum) {
         for(int y=1;y<=cells;y++) for(int col=0;col<=cells;col++) {
             int x=(pass%2==0?col:cells-col), i=y*stride+x;
             boolean pinned=y==1;
@@ -144,7 +144,9 @@ final class CanvasMesh {
         // Project after all pair constraints: a later neighbour can move a previously clamped vertex.
         for (int i=stride;i<stride*stride;i++) {
             if(opening==0) p.place(i,rx[i],ry[i],rz[i]);
-            if (p.z[i]<0) p.z[i]=p.pz[i]=0;
+            double u=(i%stride)/(double)cells, v=(i/stride)/(double)cells;
+            double belly=minimum*(4*u*(1-u))*(4*v*(1-v));
+            if (p.z[i]<belly) p.z[i]=p.pz[i]=belly;
             if (Math.abs(p.x[i]-mastX)<.32 && p.z[i]>mastLimit) p.z[i]=p.pz[i]=mastLimit;
             p.y[i]=Math.max(.01,p.y[i]);
         }

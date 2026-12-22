@@ -16,18 +16,24 @@ O CBC decide se permite dano ao terreno e calcula a penetração. Quando a consu
 
 ## Montar uma embarcação
 
-1. Monte o timão do Aeronautics (`simulated:steering_wheel`) no piso. Leve a rotação da base até a popa por eixos e engrenagens do Create. Aponte um rolamento mecânico (`create:mechanical_bearing`) para baixo e escolha **Apenas colocar perto do ângulo inicial** no seletor lateral. Com a opção padrão, a pá volta à grade quando o eixo para. Segure W sobre o leme para ver o Ponder da montagem. Instale a primeira pá na face móvel, alinhada com a proa. Cole as demais pás entre si com Super Cola. Deixe espaço livre para a rotação. Comece com o limite do timão em 35° e transmissão 1:1. Se o comando ficar invertido, inverta o sentido da transmissão. Mantenha as pás e a quilha submersas. A primeira vela continua definindo a proa.
+1. Monte o timão do Aeronautics (`simulated:steering_wheel`) no piso. Leve a rotação da base até a popa por eixos e engrenagens do Create. Aponte um rolamento mecânico (`create:mechanical_bearing`) para baixo e escolha **Apenas colocar perto do ângulo inicial** no seletor lateral. Com a opção padrão, a pá volta à grade quando o eixo para. Segure W sobre o leme para ver o Ponder da montagem. Instale a primeira pá na face móvel, alinhada com a proa. Cole as demais pás entre si com Super Cola. Deixe espaço livre para a rotação. Com eixos diretos, ajuste o timão original para 140° se quiser 35° de leme. O rolamento com pás recebe um quarto do giro quando a fonte é um timão. Se o comando ficar invertido, inverta o sentido da transmissão. Mantenha as pás e a quilha submersas. A primeira vela continua definindo a proa.
 2. Olhando para a proa, instale a verga no mastro ou um bloco à frente dele. Para uma vela de 5 × 4, use uma coluna de cinco blocos incluindo a base, coloque o centro da verga à frente do topo e prolongue dois blocos para cada lado. Deixe quatro fileiras livres sob a verga. Com a ferramenta na verga vazia, confira as medidas. Vale o braço mais curto, então 1 + 1 + 3 só comporta uma vela de largura 3. A verificação considera o recorte na posição neutra.
-3. Abra a bancada com a mão vazia. Escolha o tecido, as dimensões de 2 a 12 e o corte. Clique em **Corte simétrico** para entrar em **Quatro cantos**. Arraste cada ponto dourado na horizontal. As laterais ficam retas e o custo da lã acompanha a área. Clique novamente para desenhar as duas bordas livres. Em **Estampa**, escolha a face e pinte com o botão esquerdo. O direito apaga. Para copiar uma bandeira, segure-a na mão secundária. Também é possível arrastar um PNG ou JPEG local de até 512 × 512 e 1 MiB. Cada face recebe uma versão RGB de 32 × 32. Confira a abertura na aba **3D** e salve.
-4. Use a quantidade indicada de lã na bancada. Coloque a vela no centro da verga, clicando na face voltada para a proa. A face clicada é a frente do pano. Em cima, embaixo ou nas pontas da verga, vale o lado em que você está, no referencial do navio. A tesoura recupera a vela, o corante tinge o fundo e a vela na bancada copia o molde. A medição de espaço se aplica às novas instalações em vergas. Aros, estais, retrancas e velas antigas continuam compatíveis.
-5. Com linha no inventário, clique com a ferramenta no guincho, em até seis moitões na ordem de passagem e na verga com vela. Cada circuito consome uma linha. Selecione outra vez o guincho para reiniciar o traçado. Use a tesoura para soltar uma ligação pronta.
+3. Abra a bancada com a mão vazia. Em **Molde**, arraste os cantos com o botão direito para escolher largura e altura entre 2 e 12 blocos. Em **Quatro cantos**, use o esquerdo para ajustar o recorte. Há também borda livre e simétrica. Em **Pintar**, escolha a face e use **Escolher foto** ou arraste um PNG ou JPEG de até 16 MiB e 8192 pixels de lado. O cliente reduz cada face para 64 × 64 RGB. Só os pixels reduzidos vão ao servidor. A roda aproxima o desenho e o botão central move a vista. O esquerdo pinta e o direito apaga. Para copiar uma bandeira, segure-a na mão secundária. Confira o resultado em **3D** e clique em **Salvar molde**.
+4. Use a quantidade indicada de lã na bancada. Coloque a vela em qualquer trecho da verga, clicando na face voltada para a proa. A face clicada é a frente do pano. Em cima, embaixo ou nas pontas da verga, vale o lado em que você está, no referencial do navio. A tesoura recupera a vela, o corante tinge o fundo e a vela na bancada copia o molde. A medição de espaço se aplica às novas instalações em vergas. Aros, estais, retrancas e velas antigas continuam compatíveis.
+5. Com linha no inventário, clique com a ferramenta no guincho, em até seis moitões na ordem de passagem e no pano ou na verga. A fixação é a mesma em qualquer ponto do pano ou dos braços da verga. Cada circuito consome uma linha. Selecione outra vez o guincho para reiniciar o traçado. Use a tesoura para soltar uma ligação pronta.
 6. A ferramenta identifica o guincho ou cunho pela posição e pelo identificador salvo na peça. Seleções antigas sem identificador precisam de um novo clique antes de mudar de posição. Os cabos e moitões guardam deslocamentos relativos ao navio.
+
+### Timão de convés e assistência de montagem
+
+Combine o timão do Aeronautics, uma chapa de latão do Create e uma bússola. Coloque o timão de convés no piso com a saída por baixo. Deixe o espaço na frente da roda livre para o piloto. Clique para se aproximar, gire com **A** e **D**, olhe em volta com o mouse e use **Shift** para sair. A ponta clara marca o raio superior. Ao soltar as teclas a até 12° do centro da roda, ela encaixa no neutro. A meia volta por lado corresponde a 45° de pá com eixos diretos. Engrenagens externas ainda alteram o resultado.
+
+Com uma peça igual na mão, aponte para uma extremidade da verga, mastro, pá, escada de corda, retranca ou quilha para prolongar o conjunto com o assistente do Create. Shift permite colocar manualmente.
 
 ## Sentido de avanço
 
 A primeira vela instalada que ainda estiver a bordo define a proa. As demais devem ficar voltadas para o mesmo lado. Se o navio já estiver montado, uma orientação incompatível é recusada antes de consumir a vela. Se as velas forem montadas em terra com orientações diferentes, as divergentes são recolhidas quando o navio entra na água. Em caso de empate no tick de instalação, vale a ordem de posição dos suportes. Para mudar a proa, retire os panos com tesoura e reinstale pelo lado desejado.
 
-O vento a favor enche o pano. O vento contrário continua aplicando carga e desgaste, mas as amarras impedem o tecido de passar para trás do plano de repouso. Mesmo nessa condição o avanço assistido mantém a direção da proa. A inércia, as ondas e as colisões ainda podem mover o casco.
+O vento segue a propagação média das cristas do mar. As rajadas alteram a intensidade. Dentro de 30° do alinhamento ideal, mantém-se o bônus máximo de direção. Rastros claros acompanham o vento e contornam as bordas do pano. A opção de partículas mínimas os desliga. O vento a favor enche o pano. O vento contrário mantém uma pequena curva visual e continua aplicando carga e desgaste, mas as amarras impedem o tecido de passar para trás do plano de repouso. Mesmo nessa condição o avanço assistido mantém a direção da proa. A inércia, as ondas e as colisões ainda podem mover o casco.
 
 ## Exemplo com dois mastros
 
@@ -56,12 +62,12 @@ Use uma verga da largura de cada pano um bloco à frente da respectiva cinta. A 
 
 | Ação | Resultado |
 | --- | --- |
-| Mão vazia na verga ou no guincho | Alterna 100%, 67%, 33%, recolhida |
-| Graveto na verga ou guincho, ou mão no cunho | Gira a vela em passos de 15° |
+| Mão vazia na verga ou no guincho | Recolhe um terço. Com Shift, abre um terço |
+| Mão no cunho em modo braço | Gira 15°. Shift inverte o sentido |
 | Tesoura no guincho ou cunho | Corta o vínculo |
 | Ferramenta no ar, a bordo | Alterna a abertura do guincho selecionado |
 | Scroll com a ferramenta a bordo | Abre ou recolhe em passos menores |
-| Shift e scroll | Ajusta o ângulo em passos de 5° |
+| Shift e scroll | Ajusta só a abertura pelo guincho. A ferramenta não gira a verga |
 | Sinal de redstone no guincho | A mudança do sinal de 0 a 15 seleciona a abertura de 0 a 100% |
 | Eixo do Create alinhado na traseira do guincho ou timão | O sentido e a velocidade do eixo controlam o mecanismo |
 | Clique nos lados ou centro do timão antigo | Move apenas a roda decorativa e informa a velocidade |
@@ -89,7 +95,7 @@ Segure **Shift** sobre cada item de navegação no inventário para consultar su
 
 Ao pendurar a vela, os dois cantos superiores se prendem à verga. Dos inferiores saem cabos de recolhimento até a altura da cinta do mastro. A adriça do guincho continua central. As escotas reguláveis seguem até os cunhos do convés. Os quatro cabos automáticos acompanham a malha sem consumir linha e sem adicionar guinchos independentes. A disposição se inspira na descrição dos [cabos de recolhimento e escotas do USS Constitution Museum](https://ussconstitutionmuseum.org/wp-content/uploads/2015/12/Lavery-Masts-Sails-Rigging.pdf#page=7).
 
-A aceleração máxima das velas continua em 5,6 m/s². A velocidade-alvo voltou à curva original. Com vento favorável suficiente, o limite de propulsão vai de 7,02 m/s nos cascos mais pesados a 10,53 m/s nos mais leves. Acima desse limite as velas param de acelerar o navio. Vento, área útil, danos, massa e arrasto mudam o resultado efetivo. A aproximação temporária do High Seas usa volume externo dividido por 1200, ponderado pela raiz da massa por área entre 0,7 e 1,25. Acrescenta 0,55 bloco e limita o calado a 70% da altura, com mínimo de 0,6. Camadas inferiores compostas só de leme, ar ou líquido ficam fora do fundo de sustentação. A altura ainda inclui mastros e a área horizontal vem dos limites do navio. O modelo de deslocamento pelo volume real do casco fica para a próxima etapa.
+A força soma as áreas abertas e expostas. Depois de atingir o teto de arrancada, área extra ajuda a manter o impulso durante a marcha. A aceleração máxima das velas continua em 5,6 m/s². A velocidade-alvo voltou à curva original. Com vento favorável suficiente, o limite de propulsão vai de 7,02 m/s nos cascos mais pesados a 10,53 m/s nos mais leves. Acima desse limite as velas param de acelerar o navio. Vento, área útil, danos, massa e arrasto mudam o resultado efetivo. A aproximação temporária do High Seas usa volume externo dividido por 1200, ponderado pela raiz da massa por área entre 0,7 e 1,25. Acrescenta 0,55 bloco e limita o calado a 70% da altura, com mínimo de 0,6. Camadas inferiores compostas só de leme, ar ou líquido ficam fora do fundo de sustentação. A altura ainda inclui mastros e a área horizontal vem dos limites do navio. O modelo de deslocamento pelo volume real do casco fica para a próxima etapa.
 
 A força vélica atua no plano horizontal que passa pelo centro de massa. A posição de cada verga ainda produz torque de guinada. A altura de instalação não produz torque de arfagem. As ondas, o leme, a quilha, o arrasto e o peso da água continuam livres para inclinar a embarcação. A parcela exposta ao vento diminui durante a submersão, estimada pela altura da verga acima da linha d’água e pela altura de pano aberto.
 
@@ -171,6 +177,10 @@ As medições de multiplayer desta página foram feitas com a transmissão anter
 Com a pá a −35° e +40° o rolamento permanecia montado a 0 RPM. O retorno a zero recolocou as pás na grade. Nenhum dos 26 cabos perdeu seu vínculo.
 
 Em mar aberto com Iris e Super Duper Vanilla 1.3.8, as 18 amostras mantiveram a máscara do convés. As imagens mostram a [vela pela proa](NAV-bearing-425.png), o [convés seco e o verso da vela](NAV-bearing-585.png) e o [alagamento controlado](NAV-bearing-665.png). A injeção no tick 620 testa a aparência da água interna independentemente do vazamento por uma abertura. O M8 usa a mesma cor interpolada do mar. O SDV calcula a absorção e o reflexo da água nos dois lados do costado. A camada rasa deixa as tábuas visíveis. O piso do convés não gera espuma de margem.
+
+## Ensaio com o timão de convés em 22/12/2026
+
+Com `-PdeckWheel`, o servidor de GameTest usou o timão de convés no brigue. O deslocamento líquido no tick 480 foi de 71,25 blocos, com inclinação máxima de 7,60°, leme no centro e nenhum cabo perdido. O roteiro envia ângulos à roda. Outro teste usa um piloto simulado em uma plataforma para conferir a aproximação, o controle nos dois sentidos e a independência da visão. A galeria gráfica requer um cliente livre.
 
 ## QA reproduzível
 

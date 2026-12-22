@@ -51,6 +51,23 @@ class HullPartialShapeTest {
         assertTrue(clip.isFull());
     }
 
+    @Test void crestUsesOnlyTheOccupiedStripAndBothStairTreads() {
+        // Thin plate all the way down, without a full foundation underneath it.
+        Map<Integer,List<HullInteriorMap.Box>> plates=new java.util.HashMap<>();
+        for(int i=0;i<=3;i++) plates.put(index(0,i,2),List.of(
+                new HullInteriorMap.Box(X+.875,Y+i,Z+2,X+1,Y+i+1,Z+3)));
+        var panel=HullInteriorMap.compute((x,y,z)->y==Y || x==X || x==X+8 || z==Z || z==Z+4,
+                X,Y,Z,X+8,Y+3,Z+4,32,6,1,plates).crestMask();
+        assertFalse(panel.protects(X+.3,Y+4.1,Z+2.5));
+        assertTrue(panel.protects(X+.94,Y+4.1,Z+2.5));
+        var steps=HullInteriorMap.compute((x,y,z)->y==Y || x==X || x==X+8 || z==Z || z==Z+4,
+                X,Y,Z,X+8,Y+3,Z+4,32,6,1,Map.of(index(0,3,2),List.of(
+                    new HullInteriorMap.Box(X,Y+3,Z+2,X+1,Y+3.5,Z+3),
+                    new HullInteriorMap.Box(X+.5,Y+3.5,Z+2,X+1,Y+4,Z+3)))).crestMask();
+        assertTrue(steps.contactSurfaces().stream().anyMatch(s->s.y()==Y+3.5 && s.maxX()==X+.5));
+        assertTrue(steps.contactSurfaces().stream().anyMatch(s->s.y()==Y+4 && s.minX()==X+.5));
+    }
+
     @Test void fixturesInsideADryRoomKeepTheSurroundingAirDry() {
         var map = map(4, 1, 2, new HullInteriorMap.Box(X + 4, Y + 1, Z + 2, X + 5, Y + 1.0625, Z + 3));
         assertTrue(map.excludesWater(X + 4.5, Y + 1.5, Z + 2.5));

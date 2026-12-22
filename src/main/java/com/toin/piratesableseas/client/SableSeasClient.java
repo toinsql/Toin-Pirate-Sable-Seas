@@ -9,6 +9,7 @@ import com.toin.piratesableseas.registry.ModBlockEntities;
 import com.toin.piratesableseas.network.CapstanControlPayload;
 import com.toin.piratesableseas.network.CapstanInputPayload;
 import net.minecraft.client.Camera;
+import com.toin.piratesableseas.navigation.WheelControl;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.level.material.FogType;
@@ -35,6 +36,9 @@ public class SableSeasClient {
 
     public static void init(IEventBus modEventBus, ModContainer modContainer) {
         NeoForge.EVENT_BUS.addListener(RigGuide::show);
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderHandEvent event)->{
+            if (WheelControl.client!=null && WheelControl.client.command()==0) event.setCanceled(true);
+        });
         net.createmod.ponder.foundation.PonderIndex.addPlugin(new com.toin.piratesableseas.navigation.NavigationPonder());
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.InputEvent.MouseScrollingEvent event) -> {
             var mc = net.minecraft.client.Minecraft.getInstance();
@@ -69,6 +73,7 @@ public class SableSeasClient {
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGH, HullDamageRenderer::render);
         NeoForge.EVENT_BUS.addListener(FloodRenderer::onRenderLevelStage);
         NeoForge.EVENT_BUS.addListener(WaterSprayRenderer::render);
+        NeoForge.EVENT_BUS.addListener(com.toin.piratesableseas.navigation.WindTrails::render);
         NeoForge.EVENT_BUS.addListener(WaterSprayRenderer::tick);
         NeoForge.EVENT_BUS.addListener(SurfaceFloodRenderer::render);
         modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent event) ->
@@ -102,6 +107,8 @@ public class SableSeasClient {
     private static void registerAnchorRenderer(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(com.toin.piratesableseas.navigation.Rig.TYPE.get(),
                 com.toin.piratesableseas.navigation.RigRenderer::new);
+        event.registerBlockEntityRenderer(com.toin.piratesableseas.navigation.Rig.DRIVE.get(),
+                com.toin.piratesableseas.navigation.DeckWheelRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.ANCHOR.get(), AnchorRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.ANCHOR_HEAD.get(), AnchorHeadRenderer::new);
     }
@@ -129,7 +136,7 @@ public class SableSeasClient {
     }
 
     private static void onMovementInput(MovementInputUpdateEvent event) {
-        if (!CapstanControlPayload.clientActive) return;
+        if (!CapstanControlPayload.clientActive && WheelControl.client==null) return;
         event.getInput().forwardImpulse = 0.0F;
         event.getInput().leftImpulse = 0.0F;
         event.getInput().jumping = false;
@@ -148,6 +155,18 @@ public class SableSeasClient {
             OceanFoamRenderType.releaseShaderResources();
         }
         CapstanAnimation.tick(mc);
+        var helm=WheelControl.client;
+        if(helm!=null) {
+            if(mc.level==null || mc.player==null || !mc.player.isAlive()
+                    || !(mc.level.getBlockEntity(helm.pos()) instanceof com.toin.piratesableseas.navigation.DeckWheel.Drive)) {
+                WheelControl.client=null;
+            } else {
+                int steer=(mc.options.keyRight.isDown()?1:0)-(mc.options.keyLeft.isDown()?1:0);
+                int cmd=mc.screen!=null || mc.options.keyShift.isDown()?2:steer;
+                if(cmd==2 || mc.player.tickCount%2==0)
+                    PacketDistributor.sendToServer(new WheelControl(helm.pos(),cmd));
+            }
+        }
         if (mc.player == null || mc.level == null) {
             CapstanControlPayload.clientActive = false;
         } else if (CapstanControlPayload.clientActive && mc.player.tickCount % 2 == 0) {

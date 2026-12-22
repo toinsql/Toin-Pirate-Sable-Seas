@@ -1,0 +1,88 @@
+package com.toin.piratesableseas.navigation;
+
+import com.mojang.blaze3d.vertex.*;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.*;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import org.joml.Vector3d;
+
+/** Analytic ribbons. No particle entities, simulation history or network traffic. */
+public final class WindTrails {
+    private static final RenderType INK=RenderType.entityTranslucent(
+            ResourceLocation.withDefaultNamespace("textures/block/white_wool.png"));
+    private static boolean hidden(Minecraft mc) {
+        return mc.player==null || mc.player.isUnderWater() ||
+                mc.options.particles().get()==net.minecraft.client.ParticleStatus.MINIMAL;
+    }
+    public static void render(RenderLevelStageEvent e) {
+        if(e.getStage()!=RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
+        var mc=Minecraft.getInstance();
+        if(hidden(mc) || !mc.level.canSeeSky(mc.player.blockPosition().above(2))) return;
+        var wind=Navigation.wind(mc.level,mc.player.blockPosition());
+        double speed=Math.hypot(wind.x(),wind.z());
+        if(speed<1) return;
+        double time=(mc.level.getGameTime()+e.getPartialTick().getGameTimeDeltaPartialTick(false))/20.;
+        var camera=e.getCamera().getPosition();
+        var eye=mc.player.getEyePosition(e.getPartialTick().getGameTimeDeltaPartialTick(false)).subtract(camera);
+        double dx=wind.x()/speed,dz=wind.z()/speed;
+        var velocity=mc.player.getDeltaMovement();
+        double bend=.16+Math.clamp(-(velocity.x*dx+velocity.z*dz)*1.8,0,.65);
+        var buffers=mc.renderBuffers().bufferSource();
+        var vc=buffers.getBuffer(INK);
+        for(int i=0;i<9;i++) {
+            double phase=time*Math.clamp(speed/20,.25,.85)+i*.618;
+            double side=(i%2==0?1:-1)*(2+i*.95+Math.sin(i+Math.floor(phase)));
+            double y=eye.y-.9+(i*7%11)*.45;
+            double x=eye.x-dz*side,z=eye.z+dx*side;
+            var start=BlockPos.containing(camera.x+x,camera.y+y,camera.z+z);
+            if(!mc.level.isEmptyBlock(start) || !mc.level.canSeeSky(start)) continue;
+            ribbon(vc,e.getPoseStack().last(),LightTexture.FULL_BRIGHT,x,y,z,dx,dz,phase,17,bend,0);
+        }
+        buffers.endBatch(INK);
+    }
+    static void sail(RigEntity r,double time,PoseStack.Pose pose,MultiBufferSource buffers,int light,RigMotion m) {
+        var mc=Minecraft.getInstance();
+        if(hidden(mc) || r.opening<10 || r.getLevel().getBlockEntity(r.getBlockPos())!=r) return;
+        var world=com.toin.piratesableseas.compat.aeronautics.SableSubLevelHandler.localToWorld(r.getLevel(),r.getBlockPos().getCenter());
+        var eye=mc.player.position();
+        if((world==null?eye.distanceToSqr(r.getBlockPos().getCenter()):eye.distanceToSqr(world.x,world.y,world.z))>1024) return;
+        var flow=new Vector3d(m.wind).rotateY(Math.toRadians(r.facing().toYRot()+m.angle));
+        double speed=Math.hypot(flow.x,flow.z);
+        if(speed<1) return;
+        var vc=buffers.getBuffer(INK);
+        for(int sign=-1;sign<=1;sign+=2) {
+            double v=sign<0?.37:.68;
+            double edge=r.width*(SailingMath.offset(r.cut,v,r.profile)+sign*.5*SailingMath.span(r.cut,v,r.profile));
+            ribbon(vc,pose,light,edge,-v*r.height*r.opening/60.,.45,flow.x/speed,flow.z/speed,
+                    time*Math.clamp(speed/10,.38,1.4)+sign*.21+r.getBlockPos().getY()*.17,6,flow.z<0?.68:.29,sign);
+        }
+    }
+    private static void ribbon(VertexConsumer vc,PoseStack.Pose p,int light,double x,double y,double z,
+                               double dx,double dz,double phase,double length,double bend,int edge) {
+        double t=phase-Math.floor(phase);
+        if(t>.84) return;
+        double alpha=Math.sin(Math.PI*t/.84);
+        double px=0,py=0,pz=0,pw=0;
+        int pa=0;
+        for(int i=0;i<=16;i++) {
+            double u=i/16., d=(t/.84-.5)*length+(u-.5)*length*.36;
+            double curl=Math.exp(-d*d*.55);
+            double xx=x+dx*d+edge*curl*.85,zz=z+dz*d;
+            double yy=y+bend*(Math.sin(d*1.45+phase)*.38+curl);
+            double w=.022*Math.sin(u*Math.PI);
+            int a=(int)(alpha*105*Math.sin(u*Math.PI));
+            if(i>0) {
+                vertex(vc,p,light,px,py-pw,pz,pa); vertex(vc,p,light,xx,yy-w,zz,a);
+                vertex(vc,p,light,xx,yy+w,zz,a); vertex(vc,p,light,px,py+pw,pz,pa);
+            }
+            px=xx;py=yy;pz=zz;pw=w;pa=a;
+        }
+    }
+    private static void vertex(VertexConsumer vc,PoseStack.Pose pose,int light,double x,double y,double z,int a) {
+        vc.addVertex(pose,(float)x,(float)y,(float)z).setColor(220,244,255,a).setUv(.5f,.5f)
+                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose,0,1,0);
+    }
+}

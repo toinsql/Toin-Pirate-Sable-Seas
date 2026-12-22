@@ -1,0 +1,49 @@
+package com.toin.piratesableseas.navigation;
+
+import net.minecraft.core.*;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+
+public record WheelControl(BlockPos pos,int command,Vec3 station) implements CustomPacketPayload {
+    public static final Type<WheelControl> TYPE=new Type<>(ResourceLocation.fromNamespaceAndPath("sableseas","deck_wheel"));
+    public static final StreamCodec<FriendlyByteBuf,WheelControl> CODEC=CustomPacketPayload.codec(WheelControl::write,WheelControl::new);
+    public static WheelControl client;
+    public WheelControl(BlockPos pos,int command) { this(pos,command,Vec3.ZERO); }
+    private WheelControl(FriendlyByteBuf buf) { this(buf.readBlockPos(),buf.readByte(),buf.readVec3()); }
+    private void write(FriendlyByteBuf buf) { buf.writeBlockPos(pos).writeByte(command).writeVec3(station); }
+    public Type<WheelControl> type() { return TYPE; }
+    static float heading(Player player,BlockPos pos,Direction face) {
+        var q=com.toin.piratesableseas.compat.aeronautics.SableSubLevelHandler.getOrientationFor(player.level(),pos);
+        var forward=new org.joml.Vector3d(-face.getStepX(),0,-face.getStepZ());
+        if(q!=null) q.transform(forward);
+        return (float)Math.toDegrees(Math.atan2(-forward.x,forward.z));
+    }
+    public static void handle(WheelControl packet,IPayloadContext ctx) {
+        ctx.enqueueWork(()->{
+            var p=ctx.player();
+            var pos=packet.pos;
+            if(p instanceof ServerPlayer server) {
+                if(p.level().hasChunkAt(pos) && p.level().getBlockEntity(pos) instanceof DeckWheel.Drive drive)
+                    drive.input(server,packet.command);
+                return;
+            }
+            if(packet.command==2) {
+                if(client!=null && client.pos.equals(pos)) client=null;
+                return;
+            }
+            if(!(p.level().getBlockEntity(pos) instanceof DeckWheel.Drive wheel)) {client=null;return;}
+            client=packet;
+            var v=com.toin.piratesableseas.compat.aeronautics.SableSubLevelHandler.localToWorld(p.level(),packet.station);
+            p.setPos(v==null?packet.station:new Vec3(v.x,v.y,v.z));
+            float yaw=heading(p,pos,wheel.getBlockState().getValue(DeckWheel.FACING));
+            if(packet.command==3) p.setYRot(yaw);
+            p.setYBodyRot(yaw);
+        });
+    }
+}

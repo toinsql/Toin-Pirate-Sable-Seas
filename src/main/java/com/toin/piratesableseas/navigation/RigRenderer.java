@@ -84,6 +84,17 @@ public final class RigRenderer implements BlockEntityRenderer<RigEntity> {
             box(vc,pose.last(),light,-.29,.31,0,.15,.25,.08,0x3e7770);
         } else {
             pose.mulPose(Axis.YP.rotationDegrees(-r.facing().toYRot()));
+            if (r.kind==Rig.YARD) {
+                for (int sign=-1; sign<=1; sign+=2) {
+                    if(RigLayout.column(r.getLevel(),r.getBlockPos().above(sign)))
+                        box(vc,pose.last(),light,0,sign*.26,0,.32,.52,.32,0x704326);
+                    var mast=r.getBlockPos().relative(r.facing(),sign);
+                    if (!RigLayout.column(r.getLevel(),mast)) continue;
+                    box(vc,pose.last(),light,0,0,sign*.42,.23,.22,.84,0x704326);
+                    box(vc,pose.last(),light,0,0,sign,.57,.25,.57,0x473731);
+                    box(vc,pose.last(),light,0,0,sign*.22,.28,.26,.08,0xd29c52);
+                }
+            }
             if (r.kind == Rig.HELM) {
                 pose.translate(0,.18,-.25);
                 pose.mulPose(Axis.ZP.rotationDegrees(-r.angle*3));
@@ -102,6 +113,7 @@ public final class RigRenderer implements BlockEntityRenderer<RigEntity> {
                 int span=r.measured ? r.visualLayout().span() : r.width;
                 spar(vc,pose.last(),light,span);
                 cloth(r,now,pose,source,light,m);
+                WindTrails.sail(r,now,pose.last(),source,light,m);
             } else if (r.kind==Rig.YARD && !r.visualLayout().occupied()) {
                 spar(vc,pose.last(),light,1);
             }
@@ -273,7 +285,7 @@ public final class RigRenderer implements BlockEntityRenderer<RigEntity> {
     }
     private static final int[] NORMALS = {0,0,-1, 0,0,1, -1,0,0, 1,0,0, 0,-1,0, 0,1,0};
     private static final int[] FACES = {0,2,3,1,4,5,7,6,0,4,6,2,1,3,7,5,0,1,5,4,2,6,7,3};
-    private static void box(VertexConsumer vc,PoseStack.Pose pose,int light,double x,double y,double z,
+    static void box(VertexConsumer vc,PoseStack.Pose pose,int light,double x,double y,double z,
                             double w,double h,double d,int color) {
         for (int i=0;i<FACES.length;i++) {
             int b=FACES[i];

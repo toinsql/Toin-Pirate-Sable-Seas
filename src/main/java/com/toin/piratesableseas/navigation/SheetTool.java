@@ -17,19 +17,14 @@ public final class SheetTool extends Item {
         if (!p.mayBuild() || p.isSpectator() || !p.getMainHandItem().is(Rig.TOOL.get())) return;
         var w = selected(p.level(),p.getMainHandItem());
         var ship = Sable.HELPER.getTrackingOrVehicleSubLevel(p);
-        if (w == null || ship == null || ship != Sable.HELPER.getContaining(p.level(),w.getBlockPos())
+        if (w == null || w.kind!=Rig.SAIL_WINCH || ship == null || ship != Sable.HELPER.getContaining(p.level(),w.getBlockPos())
                 || w.damage >= 4 || !p.level().mayInteract(p,w.getBlockPos())) return;
         var end = endpoint(w);
         if (end == null || !end.hasSail || end.damage >= 4 || !p.level().mayInteract(p,end.getBlockPos())
                 || end.lastOperatorTick == p.level().getGameTime()) return;
         end.lastOperatorTick = p.level().getGameTime();
         int step = input.increase() ? 1 : -1;
-        if (w.rigging.sheet) {
-            haul(w,p,Math.clamp(w.rigging.trim+step,0,4));
-            return;
-        }
-        if (input.trim() || w.kind == Rig.CLEAT) end.trimTarget = Math.clamp(end.trimTarget + 5*step,-75,75);
-        else end.target = Math.clamp(end.target + 5*step,0,60);
+        end.target = Math.clamp(end.target + 5*step,0,60);
         end.sync();
         RigEntity.tell(p,"Vela " + Math.round(end.target*100f/60) + "% • " + end.trimTarget + "°");
     }
@@ -121,7 +116,7 @@ public final class SheetTool extends Item {
         return Sable.HELPER.getContaining(l,pos) == Sable.HELPER.getContaining(l,w.getBlockPos()) ? end : null;
     }
 
-    static void operate(RigEntity w, Player p, boolean trim) {
+    static void operate(RigEntity w, Player p) {
         var end = endpoint(w);
         if (end!=null && end.kind==Rig.MAST_BAND) {
             RigEntity.tell(p,"Carga "+Math.round(100*w.rigging.line.tension/1.55)+"% • apoios "+Integer.bitCount(end.supportMask)+"/4");
@@ -131,8 +126,8 @@ public final class SheetTool extends Item {
             RigEntity.tell(p,"Confira a vela, o cabo e o guincho");
             return;
         }
-        if (w.rigging.sheet) haul(w,p,(w.rigging.trim+1)%5);
-        else end.adjust(p,trim || w.kind == Rig.CLEAT);
+        if (w.rigging.sheet) haul(w,p,Math.clamp(w.rigging.trim+(p.isShiftKeyDown()?-1:1),0,4));
+        else end.adjust(p,w.kind == Rig.CLEAT);
     }
 
     private static void haul(RigEntity w,Player p,int amount) {
@@ -141,13 +136,39 @@ public final class SheetTool extends Item {
         RigEntity.tell(p,"Escota "+amount*25+"% • carga "+Math.round(100*w.rigging.line.tension/1.55)+"%");
     }
 
+    static boolean cloth(Player player,ItemStack stack,double range) {
+        var rig=Navigation.pickCloth(player,range);
+        if (rig==null) return false;
+        if (player.mayBuild() && player.level().mayInteract(player,rig.getBlockPos())) select(rig,player,stack);
+        return true;
+    }
+
+    @Override public InteractionResult onItemUseFirst(ItemStack stack,net.minecraft.world.item.context.UseOnContext ctx) {
+        var player=ctx.getPlayer();
+        if (player==null || ctx.getLevel().isClientSide) return InteractionResult.PASS;
+        var pos=ctx.getClickedPos();
+        if (ctx.getLevel().getBlockEntity(pos) instanceof RigEntity rig && (rig.kind==Rig.YARD
+                || rig.kind==Rig.PULLEY || rig.kind==Rig.SAIL_WINCH || rig.kind==Rig.CLEAT
+                || rig.kind==Rig.MAST_BAND)) return InteractionResult.PASS;
+        var location=ctx.getClickLocation();
+        var projected=com.toin.piratesableseas.compat.aeronautics.SableSubLevelHandler.localToWorld(ctx.getLevel(),location);
+        if(projected!=null) location=new net.minecraft.world.phys.Vec3(projected.x,projected.y,projected.z);
+        return cloth(player,stack,Math.min(player.blockInteractionRange(),
+                location.distanceTo(player.getEyePosition()))) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+    }
+
     @Override public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (!level.isClientSide && player.mayBuild()) {
+            if (cloth(player,stack,player.blockInteractionRange()))
+                return InteractionResultHolder.success(stack);
             var w = selected(level,stack);
             var ship = Sable.HELPER.getTrackingOrVehicleSubLevel(player);
             if (w != null && ship != null && ship == Sable.HELPER.getContaining(level,w.getBlockPos())
-                    && level.mayInteract(player,w.getBlockPos())) operate(w,player,player.isShiftKeyDown());
+                    && level.mayInteract(player,w.getBlockPos())) {
+                if (w.kind==Rig.SAIL_WINCH) operate(w,player);
+                else RigEntity.tell(player,"Gire a verga diretamente no cunho");
+            }
             else RigEntity.tell(player,"Selecione um guincho deste navio");
         }
         return InteractionResultHolder.sidedSuccess(stack,level.isClientSide);

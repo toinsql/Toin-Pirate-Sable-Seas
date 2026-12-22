@@ -136,9 +136,9 @@ public final class RigEntity extends BlockEntity {
         tear=t.contains("Tear") ? t.getInt("Tear") & 65535 : 0x8080;
         if (t.getBoolean("KeepArt")) return;
         byte[] back=t.getByteArray("Reverse");
-        reverse=back.length==3072 ? back.clone() : new byte[0];
+        reverse=SailArt.valid(back) ? back.clone() : new byte[0];
         byte[] data = t.getByteArray("Art");
-        art = data.length == 3072 ? data.clone() : new byte[0];
+        art = SailArt.valid(data) ? data.clone() : new byte[0];
     }
     ItemStack pack() {
         ItemStack stack = Rig.SAIL.get().getDefaultInstance();
@@ -233,6 +233,13 @@ public final class RigEntity extends BlockEntity {
             NavalCombat.repair(this,p,s);
             return;
         }
+        if (kind==Rig.YARD && !hasSail && (s.is(Rig.TOOL.get()) || s.is(Rig.SAIL.get()))) {
+            var pivot=RigLayout.pivot(this);
+            if (pivot!=this) {
+                if (level.mayInteract(p,pivot.getBlockPos())) pivot.interact(p,s,hit);
+                return;
+            }
+        }
         if (s.is(Rig.TOOL.get())) {
             if (kind==Rig.HELM && level instanceof net.minecraft.server.level.ServerLevel server) {
                 p.sendSystemMessage(Component.literal(Navigation.report(server,this)));
@@ -286,7 +293,7 @@ public final class RigEntity extends BlockEntity {
                 return;
             }
             if (s.is(Items.SHEARS) && offset!=null) { rigging.release(this,false); return; }
-            else { SheetTool.operate(this,p,s.is(Items.STICK)); return; }
+            else { SheetTool.operate(this,p); return; }
         } else if (kind.carrier()) {
             if (s.is(Rig.SAIL.get()) && !hasSail) {
                 var plan=s.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();
@@ -324,8 +331,8 @@ public final class RigEntity extends BlockEntity {
             } else if (hasSail && s.getItem() instanceof DyeItem dye) {
                 color = dye.getDyeColor().getTextureDiffuseColor() & 0xffffff;
                 s.consume(1,p);
-            } else if (hasSail && (s.isEmpty() || s.is(Items.STICK))) {
-                adjust(p,s.is(Items.STICK));
+            } else if (hasSail && s.isEmpty()) {
+                adjust(p,false);
                 return;
             } else return;
         } else {
@@ -338,8 +345,8 @@ public final class RigEntity extends BlockEntity {
     void adjust(Player p, boolean trim) {
         if (lastOperatorTick == level.getGameTime() || damage >= 4) return;
         lastOperatorTick = level.getGameTime();
-        if (trim) trimTarget = trimTarget >= 75 ? -75 : Math.min(75,trimTarget + 15);
-        else target = target <= 0 ? 60 : Math.max(0,target - 20);
+        if (trim) trimTarget = Math.clamp(trimTarget + (p.isShiftKeyDown()?-15:15),-75,75);
+        else target = Math.clamp(target + (p.isShiftKeyDown()?20:-20),0,60);
         tell(p,"Vela " + Math.round(target * 100f / 60) + "% • " + trimTarget + "°");
         level.playSound(null,worldPosition,SoundEvents.CROSSBOW_LOADING_MIDDLE.value(),SoundSource.BLOCKS,.6f,.7f);
         sync();

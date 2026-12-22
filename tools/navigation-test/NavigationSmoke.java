@@ -11,6 +11,110 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public class NavigationSmoke {
     @GameTest(templateNamespace="minecraft",template="igloo/top")
+    public static void pilotAndRig(GameTestHelper test) {
+        var player=new net.neoforged.neoforge.common.util.FakePlayer(test.getLevel(),
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"Helmsman"));
+        var level=test.getLevel();
+        var wheel=new BlockPos(3,1,1);
+        for(int z=0;z<=5;z++) {
+            test.setBlock(3,0,z,net.minecraft.world.level.block.Blocks.OAK_PLANKS);
+            for(int y=1;y<=4;y++) test.setBlock(3,y,z,net.minecraft.world.level.block.Blocks.AIR);
+        }
+        test.setBlock(3,4,5,Rig.YARD.block.get());
+        test.setBlock(5,4,5,net.minecraft.world.level.block.Blocks.AIR);
+        test.setBlock(wheel,Rig.WHEEL.get().defaultBlockState().setValue(DeckWheel.FACING,net.minecraft.core.Direction.SOUTH));
+        DeckWheel.Drive drive=test.getBlockEntity(wheel);
+        var station=net.minecraft.world.phys.Vec3.atBottomCenterOf(test.absolutePos(wheel)).add(0,0,1.12);
+        player.setPos(station.add(0,0,1.2));
+        player.setNoGravity(true);
+        test.useBlock(wheel,player);
+        for(int tick=2;tick<=68;tick+=2) {
+            int command=tick<=50?1:tick<60?0:-1;
+            test.runAtTickTime(tick,()->drive.input(player,command));
+        }
+        test.runAtTickTime(14,()->{
+            test.assertTrue(player.position().distanceTo(station)<.1,"Pilot did not approach the wheel");
+            player.setYRot(57);
+        });
+        test.runAtTickTime(58,()->{
+            test.assertTrue(player.getYRot()==57,"View locked at helm");
+            test.assertTrue(drive.targetAngleToUpdate==180,"Starboard input failed: "+drive.targetAngleToUpdate);
+        });
+        test.runAtTickTime(70,()->{
+            test.assertTrue(drive.targetAngleToUpdate<180,"Port input failed");
+            drive.input(player,2);
+            RigEntity yard=test.getBlockEntity(new BlockPos(3,4,5));
+            yard.opening=yard.target=60;
+            yard.hasSail=true;
+            player.setYRot(0);
+            player.setXRot(0);
+            test.assertTrue(Navigation.pickCloth(player,4.5)==yard,"Cloth was not selectable from "
+                    +player.getEyePosition()+" toward "+player.getViewVector(1)+" at "+yard.getBlockPos());
+            test.assertTrue(Navigation.pickCloth(player,1)==null,"Selected cloth beyond reach");
+            var drum=new BlockPos(1,1,3);
+            var cleat=new BlockPos(5,1,3);
+            var tip=new BlockPos(4,4,5);
+            test.setBlock(drum,Rig.SAIL_WINCH.block.get());
+            test.setBlock(cleat,Rig.CLEAT.block.get());
+            test.setBlock(tip,Rig.YARD.block.get());
+            RigEntity winch=test.getBlockEntity(drum),arm=test.getBlockEntity(cleat),extension=test.getBlockEntity(tip);
+            var tool=Rig.TOOL.get().getDefaultInstance();
+            player.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STRING,2));
+            SheetTool.select(winch,player,tool);
+            test.assertTrue(SheetTool.cloth(player,tool,4.5) && SheetTool.endpoint(winch)==yard,"Cloth link failed");
+            SheetTool.select(arm,player,tool);
+            var hit=net.minecraft.world.phys.BlockHitResult.miss(extension.getBlockPos().getCenter(),
+                    net.minecraft.core.Direction.UP,extension.getBlockPos());
+            extension.interact(player,tool,hit);
+            test.assertTrue(SheetTool.endpoint(arm)==yard,"Extension link failed");
+            var placement=new RigPlacement(Rig.YARD.block.get());
+            test.assertTrue(placement.getOffset(player,level,extension.getBlockState(),extension.getBlockPos(),hit)
+                    .isSuccessful(),"No yard placement preview");
+            player.setShiftKeyDown(false);
+            SheetTool.operate(arm,player);
+            test.assertTrue(yard.trimTarget==15,"Normal trim");
+        });
+        test.runAtTickTime(71,()->{
+            RigEntity yard=test.getBlockEntity(new BlockPos(3,4,5));
+            player.setShiftKeyDown(true);
+            SheetTool.operate(test.getBlockEntity(new BlockPos(5,1,3)),player);
+            test.assertTrue(yard.trimTarget==0,"Reverse trim");
+        });
+        test.runAtTickTime(72,()->{
+            RigEntity yard=test.getBlockEntity(new BlockPos(3,4,5));
+            player.setShiftKeyDown(false);
+            SheetTool.operate(test.getBlockEntity(new BlockPos(1,1,3)),player);
+            test.assertTrue(yard.target==40 && yard.trimTarget==0,"Reef changed angle");
+        });
+        test.runAtTickTime(73,()->{
+            RigEntity yard=test.getBlockEntity(new BlockPos(3,4,5));
+            player.setShiftKeyDown(true);
+            SheetTool.operate(test.getBlockEntity(new BlockPos(1,1,3)),player);
+            test.assertTrue(yard.target==60 && yard.trimTarget==0,"Unreef changed angle");
+            player.discard();
+            test.succeed();
+        });
+    }
+
+    @GameTest(templateNamespace="minecraft",template="igloo/top")
+    public static void wheelAndPanel(GameTestHelper test) {
+        var pos=new BlockPos(2,2,2);
+        test.setBlock(pos,Rig.WHEEL.get());
+        DeckWheel.Drive drive=test.getBlockEntity(pos);
+        test.assertTrue(drive.angleInput.getValue()==180,"Incorrect wheel travel");
+        var panel=net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.parse("create:copycat_panel"));
+        test.setBlock(4,2,2,panel);
+        var point=test.absolutePos(new BlockPos(4,2,2));
+        var bounds=com.toin.piratesableseas.hull.HullInteriorManager.blockShape(test.getLevel().getBlockState(point),test.getLevel(),point).bounds();
+        test.assertTrue(Math.min(bounds.getXsize(),Math.min(bounds.getYsize(),bounds.getZsize()))<=.25,"Copycat panel is too thick");
+        drive.targetAngleToUpdate=180;
+        test.runAfterDelay(46,()->{
+            test.assertTrue(Math.abs(drive.getAngle()-180)<.5,"Wheel did not reach lock "+drive.getAngle());
+            test.succeed();
+        });
+    }
+
+    @GameTest(templateNamespace="minecraft",template="igloo/top")
     public static void rotatedRig(GameTestHelper test) {
         var pos=new BlockPos(2,2,2);
         test.setBlock(pos,Rig.SAIL_WINCH.block.get());
@@ -91,7 +195,8 @@ public class NavigationSmoke {
                 }
                 if(tick==60) test.assertTrue(SeaTrial.rudder(level,trial.deck)==0 && trial.at(0,-4,11).angle==0,"Remote rudder input");
                 if(tick==130 || tick==310) {
-                    test.assertTrue(Math.abs(SeaTrial.rudder(level,trial.deck))>=25,"Bearing failed to move rudder");
+                    int blade=SeaTrial.rudder(level,trial.deck);
+                    test.assertTrue(Math.abs(blade-(tick==130?-35:40))<=2,"Wrong steering reduction "+blade);
                     var yard=trial.at(0,5,-6);
                     var pulley=trial.at(4,5,-6);
                     test.assertTrue(pulley.guidePivot()==yard && yard.angle==(tick==130?25:-30),"Lost moving pulley");
@@ -102,6 +207,7 @@ public class NavigationSmoke {
                 if(tick!=480) return;
                 for(int x=2;x<=7;x++) for(int z=-6;z<=2;z++) level.setChunkForced(x,z,false);
                 test.assertTrue(trial.distance>50 && trial.vessel.logicalPose().position().z()<trial.initialZ-40 && trial.roll<25,"No stable passage");
+                test.assertTrue(Math.abs(SeaTrial.rudder(level,trial.deck))<=1,"Rudder failed to centre");
                 test.assertTrue(trial.firstTurn < -5 && trial.secondTurn > 5,"No change of tack");
                 var helm=trial.at(-2,0,7);
                 test.assertTrue(Navigation.report(level,helm).contains("cabos 26"),"Incomplete helm report");
@@ -134,8 +240,10 @@ public class NavigationSmoke {
         test.setBlock(1,2,3,net.minecraft.world.level.block.Blocks.AIR);
         test.assertTrue(RigLayout.fits(yard,5,4,0,yard.profile),"Clear span rejected");
         yard.measured=yard.hasSail=true;
-        yard.art=new byte[3072];
-        yard.reverse=new byte[3072];
+        RigEntity tip=test.getBlockEntity(new BlockPos(5,4,3));
+        test.assertTrue(RigLayout.pivot(tip)==yard,"Extension did not resolve to loaded pivot");
+        yard.art=new byte[SailArt.BYTES];
+        yard.reverse=new byte[SailArt.BYTES];
         yard.art[0]=12;
         yard.reverse[0]=83;
         var snapshot=yard.getUpdateTag(test.getLevel().registryAccess());
