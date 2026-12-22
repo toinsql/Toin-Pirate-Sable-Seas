@@ -1,5 +1,15 @@
 # Sable Seas - Progress
 
+## 22/12/2026 — Pintura 128 × 128, vento e braços retos em 0.2.0
+
+Em `codex/m8-flooding`, cada face RGB aceita 128 × 128 pixels. A bancada amplia artes de 32 e 64 pixels, desenha a textura por linhas, oferece cinco pincéis redondos, balde por vizinhança de quatro pixels, seletor HSV, hexadecimal e Alt + clique. O protocolo `loft_edit_v2` valida quatro partes ordenadas antes de aplicar ambas as faces. Atualize cliente e servidor juntos.
+
+A faixa de vento testa profundidade e só escreve cor. Cada braço do piloto usa uma peça reta da skin com manga opcional, orientada até o aro. A orientação do tronco acompanha a roda com câmera livre. A galeria aguardou o Minecraft fechar antes de iniciar cada cliente.
+
+- 477 testes unitários e dez GameTests aprovados. O brigue percorreu 71,36 blocos em 480 ticks sem perder cabos. JAR 0.2.0 e metadados verificados.
+- [Galeria](docs/notes/NAV.md#capturas-da-versão-020) em 854 × 480. Confirmada gravação das duas faces na bancada no servidor integrado. Na passagem controlada do vento, a cor variou e a profundidade ficou idêntica em 8.192 amostras. Depois da captura, o roteiro passou a remover a bancada temporária após a verificação.
+- Sem nova medição com shaders ou observador remoto. A foto foi arrastada. O diálogo do sistema e o atalho Alt + clique não foram acionados na galeria.
+
 ## 22/12/2026 — Timão de convés e galeria 0.1.1
 
 Em `codex/m8-flooding`, a roda de convés gira 540° por lado em dois segundos e limita o eixo inferior a ±45°. Uma transmissão direta leva esse ângulo ao rolamento. O guincho do Simulated recebe a rotação pela rede cinética. A redução de 4 para 1 no rolamento permanece para a roda original. A nova roda sinaliza ocupação e sincroniza o piloto. As mãos acompanham o aro com cinemática inversa e alternam a pega. O efeito do vento acumula o percurso ao variar a rajada. Corrigidos a iluminação da prévia de velas e o texto do botão Virar. AGENTS.md registra a regra de versão 0.x.

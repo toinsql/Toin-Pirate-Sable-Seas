@@ -19,10 +19,20 @@ public record WheelControl(BlockPos pos,int command,Vec3 station) implements Cus
         var old=operators.get(player);
         if(old==null || old.get()!=drive) operators.put(player,new java.lang.ref.WeakReference<>(drive));
     }
-    public static boolean gripping(Player player) {
+    private static DeckWheel.Drive stationFor(Player player) {
         var ref=operators.get(player);
         var wheel=ref==null?null:ref.get();
-        return wheel!=null && !wheel.isRemoved() && wheel.operator==player.getId() && wheel.getLevel()==player.level();
+        return wheel!=null && !wheel.isRemoved() && wheel.operator==player.getId() && wheel.getLevel()==player.level()
+                ?wheel:null;
+    }
+    public static boolean gripping(Player player) { return stationFor(player)!=null; }
+
+    /** Keep the shoulders lined up with the wheel when the pilot turns their head. */
+    public static boolean alignBody(Player player) {
+        var wheel=stationFor(player);
+        if(wheel==null) return false;
+        player.yBodyRotO=player.yBodyRot=heading(player,wheel.getBlockPos(),wheel.getBlockState().getValue(DeckWheel.FACING));
+        return true;
     }
     public WheelControl(BlockPos pos,int command) { this(pos,command,Vec3.ZERO); }
     private WheelControl(FriendlyByteBuf buf) { this(buf.readBlockPos(),buf.readByte(),buf.readVec3()); }

@@ -16,10 +16,20 @@ class RigUpgradeTest {
             var path=dir.resolve("estampa da tripulação."+format);
             javax.imageio.ImageIO.write(image,format,path.toFile());
             var pixels=SailArt.readPhoto(path,0xffffff);
-            assertEquals(64*64*3,pixels.length);
+            assertEquals(128*128*3,pixels.length);
             assertTrue((pixels[0]&255)>245);
             assertEquals(0,pixels[pixels.length-3]);
-            assertTrue(2*pixels.length+128<32767);
+            var upload=new SailArt.Upload(true,true);
+            byte[] other=pixels.clone();
+            other[other.length-1]=42;
+            assertFalse(upload.append(1,SailArt.slice(pixels,1),SailArt.slice(other,1)));
+            for(int i=0;i<SailArt.PARTS;i++) {
+                byte[] a=SailArt.slice(pixels,i),b=SailArt.slice(other,i);
+                assertTrue(a.length+b.length+128<32767);
+                assertTrue(upload.append(i,a,b));
+            }
+            assertArrayEquals(pixels,upload.front);
+            assertArrayEquals(other,upload.back);
         }
         assertThrows(RuntimeException.class,()->SailArt.readPhoto(Files.createFile(dir.resolve("bad.png")),0));
     }
@@ -40,8 +50,8 @@ class RigUpgradeTest {
             grip.solve(frame/3.,angle);
             assertTrue(grip.left.lift==0 || grip.right.lift==0);
             for(var arm:java.util.List.of(grip.left,grip.right)) {
-                assertEquals(WheelGrip.BONE,arm.shoulder.distance(arm.elbow),1e-5);
-                assertEquals(WheelGrip.BONE,arm.elbow.distance(arm.palm),1e-5);
+                var end=new org.joml.Vector3f(0,-arm.length,0).rotateX(arm.pitch).rotateY(arm.yaw).add(arm.shoulder);
+                assertEquals(0,end.distance(arm.palm),1e-5);
                 assertTrue(arm.side*arm.palm.x>0,"Arm crossed the wheel");
                 assertEquals(WheelGrip.RADIUS,Math.hypot(arm.palm.x,arm.palm.y),1e-5);
                 if(arm.lift==0) assertEquals(angle+arm.contact,Math.toDegrees(arm.angle),1e-4);
@@ -57,6 +67,22 @@ class RigUpgradeTest {
             assertTrue(grip.left.lift==0 || grip.right.lift==0);
             assertTrue(grip.left.palm.x<0 && grip.right.palm.x>0);
         }
+    }
+    @Test void bucketStopsAtEdgesAndDiagonals() {
+        var data=new byte[SailArt.BYTES];
+        SailArt.bucket(data,0,0,0xabcdef);
+        assertEquals(0xabcdef,SailArt.rgb(data,128*128-1));
+        SailArt.put(data,1,0,1);
+        SailArt.put(data,0,1,1);
+        SailArt.bucket(data,0,0,0x123456);
+        assertEquals(0x123456,SailArt.rgb(data,0));
+        assertEquals(1,SailArt.rgb(data,1));
+        assertEquals(0xabcdef,SailArt.rgb(data,129));
+        var old=new byte[64*64*3];
+        old[3]=42;
+        var up=SailArt.editable(old);
+        assertEquals(42,up[3*(128+3)]);
+        assertEquals(0,up[3*4]);
     }
     @Test void legacyFacesKeepEveryPixel() {
         var old=new byte[3072];

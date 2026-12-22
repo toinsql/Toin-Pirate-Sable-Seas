@@ -15,6 +15,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class CapstanBodyRenderMixin {
     @Inject(method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V", at = @At("HEAD"))
     private void sableseas$body(LivingEntity entity, float yaw, float partial, PoseStack stack, MultiBufferSource buffers, int light, CallbackInfo ci) {
+        if (entity instanceof net.minecraft.world.entity.player.Player player
+                && com.toin.piratesableseas.navigation.WheelControl.alignBody(player)) return;
         if (entity != Minecraft.getInstance().player) {
             var state = com.toin.piratesableseas.network.CapstanAnimationPayload.get(entity);
             if (state != null && !state.approaching()) {

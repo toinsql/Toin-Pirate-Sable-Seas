@@ -4,7 +4,7 @@ import org.joml.Vector3f;
 
 /** Two independent contact points on the rotating rim. Only one hand can change grips at a time. */
 final class WheelGrip {
-    static final float RADIUS=.44f, BONE=.423f;
+    static final float RADIUS=.44f;
     final Arm left=new Arm(-1),right=new Arm(1);
     private double start=Double.NaN,last=Double.NaN;
     private Arm free;
@@ -49,27 +49,21 @@ final class WheelGrip {
 
     static final class Arm {
         final int side;
-        final Vector3f shoulder=new Vector3f(), elbow=new Vector3f(), palm=new Vector3f();
-        private final Vector3f axis=new Vector3f(),pole=new Vector3f();
+        final Vector3f shoulder=new Vector3f(), palm=new Vector3f();
+        float yaw,pitch,length;
         float contact,next,angle,lift;
         Arm(int side) {this.side=side;}
         void update(float wheel,float t) {
             float s=t*t*(3-2*t);
             lift=.155f*4*s*(1-s);
             angle=(float)Math.toRadians((wheel+contact)*(1-s)+next*s);
-            palm.set(side*RADIUS*(float)Math.cos(angle),-side*RADIUS*(float)Math.sin(angle),.075f+lift);
-            shoulder.set(side*.315f,.255f,.70f);
-            // Slide the shoulder forward slightly at the bottom of the wheel.
-            float dx=palm.x-shoulder.x,dy=palm.y-shoulder.y;
-            float reach=2*BONE-.006f;
-            shoulder.z=Math.min(shoulder.z,palm.z+(float)Math.sqrt(Math.max(0,reach*reach-dx*dx-dy*dy)));
-            axis.set(palm).sub(shoulder);
-            float distance=axis.length();
-            axis.div(distance);
-            pole.set(side*.62f,-1,.24f);
-            pole.fma(-axis.dot(pole),axis).normalize();
-            float bend=(float)Math.sqrt(Math.max(0,BONE*BONE-.25f*distance*distance));
-            elbow.set(shoulder).fma(distance*.5f,axis).fma(bend,pole);
+            palm.set(side*RADIUS*(float)Math.cos(angle),-side*RADIUS*(float)Math.sin(angle),.025f+lift);
+            // Vanilla shoulder pivot at 5 px from the torso centre and 22 px above the deck.
+            shoulder.set(side*.3125f,.255f,.70f);
+            float dx=palm.x-shoulder.x,dy=palm.y-shoulder.y,dz=palm.z-shoulder.z;
+            yaw=(float)Math.atan2(-dx,-dz);
+            pitch=(float)Math.atan2(Math.hypot(dx,dz),-dy);
+            length=shoulder.distance(palm);
         }
     }
 }

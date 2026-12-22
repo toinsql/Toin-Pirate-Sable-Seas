@@ -15,7 +15,7 @@ final class RigGuide {
             case "mast" -> new String[]{"Suba 5 blocos para uma vela 5 × 4.","Ponha a cinta no alto e a verga","um bloco à frente da cinta."};
             case "mast_band" -> new String[]{"Intercale esta cinta no mastro.","Ligue cunhos dos dois bordos à cinta","para dividir a carga do vento."};
             case "yard" -> new String[]{"Monte 2 + 1 + 2 blocos em linha.","Meça o centro com a ferramenta.","Clique com a vela pelo lado da proa."};
-            case "sail_loft" -> new String[]{"Arraste os cantos com o direito para medir.","No molde livre, use o esquerdo para cortar.","Em Pintar, escolha uma foto ou desenhe.","Salve e use a quantidade indicada de lã."};
+            case "sail_loft" -> new String[]{"Arraste os cantos com o direito para medir.","No molde livre, use o esquerdo para cortar.","Use pincel, balde ou foto em 128 × 128.","Clique no código da cor para colar #RRGGBB.","Salve e use a quantidade indicada de lã."};
             case "cut_sail" -> new String[]{"Clique em qualquer trecho da verga pela proa.","A primeira vela define a frente do navio.","Mão vazia regula a abertura. O cunho gira.","Use tesoura para retirar a vela."};
             case "sail_winch" -> new String[]{"Use a ferramenta aqui e depois na verga.","Leve uma linha no inventário.","Clique recolhe. Shift + clique abre."};
             case "rigging_tool" -> new String[]{"Selecione o guincho ou cunho.","Clique nos moitões e depois no pano ou verga.","A bordo, role para içar ou recolher.","Gire a verga diretamente no cunho."};

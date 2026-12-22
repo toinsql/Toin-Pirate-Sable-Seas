@@ -4,9 +4,50 @@ import java.nio.file.*;
 import java.util.List;
 import javax.imageio.ImageIO;
 
-/** Two raw RGB faces must fit in one serverbound custom payload. */
+/** Each upload sends one quarter of both RGB faces per packet. */
 final class SailArt {
-    static final int SIZE=64, BYTES=SIZE*SIZE*3;
+    static final int SIZE=128, BYTES=SIZE*SIZE*3, PARTS=4, CHUNK=BYTES/PARTS;
+
+    static int rgb(byte[] data,int pixel) {
+        int i=pixel*3;
+        return (data[i]&255)<<16|(data[i+1]&255)<<8|(data[i+2]&255);
+    }
+    static void bucket(byte[] data,int x,int y,int color) {
+        int first=y*SIZE+x, old=rgb(data,first);
+        color&=0xffffff;
+        if(old==color) return;
+        int[] queue=new int[SIZE*SIZE];
+        queue[0]=first;
+        put(data,x,y,color);
+        int end=1;
+        for(int head=0;head<end;head++) {
+            int at=queue[head];
+            for(int d=0;d<4;d++) {
+                int nx=at%SIZE+(d==0?-1:d==1?1:0),ny=at/SIZE+(d==2?-1:d==3?1:0);
+                if(nx<0 || nx>=SIZE || ny<0 || ny>=SIZE || rgb(data,ny*SIZE+nx)!=old) continue;
+                put(data,nx,ny,color);
+                queue[end++]=ny*SIZE+nx;
+            }
+        }
+    }
+    static byte[] slice(byte[] face,int index) {
+        return face.length==0?face:java.util.Arrays.copyOfRange(face,index*CHUNK,(index+1)*CHUNK);
+    }
+    static final class Upload {
+        final byte[] front,back;
+        int next;
+        Upload(boolean hasFront,boolean hasBack) {
+            front=new byte[hasFront?BYTES:0];
+            back=new byte[hasBack?BYTES:0];
+        }
+        boolean append(int part,byte[] a,byte[] b) {
+            if(part!=next || part>=PARTS || a.length!=front.length/PARTS || b.length!=back.length/PARTS) return false;
+            if(a.length!=0) System.arraycopy(a,0,front,next*CHUNK,CHUNK);
+            if(b.length!=0) System.arraycopy(b,0,back,next*CHUNK,CHUNK);
+            next++;
+            return true;
+        }
+    }
     static void put(byte[] pixels,int x,int y,int color) {
         int i=(y*SIZE+x)*3;
         pixels[i]=(byte)(color>>16);
@@ -37,13 +78,15 @@ final class SailArt {
         } catch(java.io.IOException ex) {throw new java.io.UncheckedIOException(ex);}
     }
     static boolean valid(byte[] data) {
-        return data.length==0 || data.length==32*32*3 || data.length==BYTES;
+        return data.length==0 || data.length==32*32*3 || data.length==64*64*3 || data.length==BYTES;
     }
     static byte[] editable(byte[] data) {
-        if (data.length!=32*32*3) return data.clone();
+        if(!valid(data)) return new byte[0];
+        if(data.length==0 || data.length==BYTES) return data.clone();
+        int size=data.length==32*32*3?32:64, factor=SIZE/size;
         byte[] out=new byte[BYTES];
         for(int y=0;y<SIZE;y++) for(int x=0;x<SIZE;x++)
-            System.arraycopy(data,3*(y/2*32+x/2),out,3*(y*SIZE+x),3);
+            System.arraycopy(data,3*(y/factor*size+x/factor),out,3*(y*SIZE+x),3);
         return out;
     }
 }

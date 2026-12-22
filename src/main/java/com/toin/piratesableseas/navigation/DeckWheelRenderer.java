@@ -15,6 +15,9 @@ public final class DeckWheelRenderer implements BlockEntityRenderer<DeckWheel.Dr
     private static final RenderType WOOD=texture("stripped_spruce_log"), BRASS=texture("gold_block"),
             MARK=texture("white_glazed_terracotta");
     public DeckWheelRenderer(BlockEntityRendererProvider.Context ctx) {}
+    @Override public net.minecraft.world.phys.AABB getRenderBoundingBox(DeckWheel.Drive wheel) {
+        return new net.minecraft.world.phys.AABB(wheel.getBlockPos()).inflate(1);
+    }
     @Override public void render(DeckWheel.Drive wheel,float pt,PoseStack pose,MultiBufferSource buffers,int light,int overlay) {
         pose.pushPose();
         pose.translate(.5,1.12,.5);

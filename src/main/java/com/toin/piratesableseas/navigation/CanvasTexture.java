@@ -39,21 +39,22 @@ final class CanvasTexture {
     }
 
     private static DynamicTexture bake(Key k) {
-        int w=k.width*16,h=k.height*16;
+        int size=(int)Math.sqrt(k.art.length/3);
+        int w=Math.max(size,k.width*16),h=Math.max(size,k.height*16);
         var tex=new DynamicTexture(w,h,false);
         var pixels=tex.getPixels();
         for(int y=0;y<h;y++) for(int x=0;x<w;x++) {
             int edge=Math.min(Math.min(x,w-1-x),Math.min(y,h-1-y));
             int rgb=k.tint;
             if (k.art.length!=0) {
-                int size=k.art.length==SailArt.BYTES ? SailArt.SIZE : 32;
                 int i=3*((y*size/h)*size+x*size/w);
                 rgb=(k.art[i]&255)<<16|(k.art[i+1]&255)<<8|(k.art[i+2]&255);
             }
             int grain=(x*113+y*157+x*y*7) & 15;
             double value=1+(grain-8)*.003+(x%2==0?.01:-.01);
-            if (x%16==0) value*=.84;
-            if (x%16==1) value*=1.04;
+            int seam=x*k.width*16/w%16;
+            if (seam==0) value*=.84;
+            if (seam==1) value*=1.04;
             if (edge==2 && (x+y)%3==1) value*=.75;
             if (edge<=1) value*=edge==0?.57:.84;
             if (k.fabric==2 && edge==1) rgb=0xbb8c56;

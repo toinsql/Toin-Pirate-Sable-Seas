@@ -1,6 +1,10 @@
 package com.toin.piratesableseas.navigation;
 
 import net.minecraft.client.*;
+import static org.lwjgl.opengl.GL11.GL_DEPTH_COMPONENT;
+import static org.lwjgl.opengl.GL11.GL_FLOAT;
+import static org.lwjgl.opengl.GL11.GL_RGBA;
+import static org.lwjgl.opengl.GL12.GL_UNSIGNED_INT_8_8_8_8;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.Difficulty;
@@ -128,8 +132,15 @@ public final class NavigationGallery {
         });
         if (frames==242) capture(mc,"reef");
         if (frames==285) capture(mc,"furled");
+        if (frames==286) server.execute(()->{
+            var player=server.getPlayerList().getPlayers().getFirst();
+            player.setGameMode(GameType.CREATIVE);
+            player.getAbilities().flying=true;
+            player.onUpdateAbilities();
+            server.overworld().setBlockAndUpdate(origin.offset(7,4,-10),Rig.SAIL_LOFT.block.get().defaultBlockState());
+        });
         if (frames==300) {
-            var loft=new RigEntity(mc.player.blockPosition(),Rig.SAIL_LOFT.block.get().defaultBlockState());
+            var loft=(RigEntity)mc.level.getBlockEntity(origin.offset(7,4,-10));
             loft.cut=3;
             LoftScreen.open(loft);
         }
@@ -141,13 +152,38 @@ public final class NavigationGallery {
             editor.mouseReleased(x+305*scale,y+196*scale,1);
         }
         if (frames==335) capture(mc,"loft");
-        if (frames==345 && mc.screen instanceof LoftScreen editor) {
+        if (frames==336 && mc.screen instanceof LoftScreen editor) {
             editor.page(1);
+            click(editor,365,42);
+            click(editor,365,121);
+            click(editor,50,160);
+            for(char digit:"095681".toCharArray()) editor.charTyped(digit,0);
+            click(editor,71,43);
+            click(editor,205,113);
+            click(editor,86,62);
+            click(editor,19,144);
+            click(editor,75,87);
+            for(int i=0;i<=60;i++) {
+                click(editor,177+i,100+i/2);
+                click(editor,237-i,100+i/2);
+            }
+        }
+        if(frames==342) capture(mc,"tools");
+        if (frames==345 && mc.screen instanceof LoftScreen editor) {
+            click(editor,365,42);
             editor.onFilesDrop(java.util.List.of(java.nio.file.Path.of(System.getProperty("sableseas.photo"))));
         }
         if (frames==360) capture(mc,"paint");
         if (frames==365 && mc.screen instanceof LoftScreen editor) editor.page(2);
         if (frames==395) capture(mc,"preview");
+        if(frames==396 && mc.screen instanceof LoftScreen editor) click(editor,360,211);
+        if(frames==415) server.execute(()->{
+            var loft=(RigEntity)server.overworld().getBlockEntity(origin.offset(7,4,-10));
+            if(loft.art.length!=49152 || loft.reverse.length!=49152 || SailArt.rgb(loft.reverse,0)!=0x095681
+                    || SailArt.rgb(loft.reverse,64*128+64)==0x095681) throw new AssertionError("Lost 128px upload");
+            System.out.println("LOFT VERIFIED 128x128 front photo + painted reverse");
+            server.overworld().removeBlock(loft.getBlockPos(),false);
+        });
         if(frames==400) {
             mc.setScreen(null);
             mc.options.hideGui=false;
@@ -175,7 +211,15 @@ public final class NavigationGallery {
         }
         if(frames==460 || frames==464 || frames==477) capture(mc,"grip"+frames);
         if(frames==486) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-        if(frames==495) capture(mc,"pilot");
+        if(frames==487) {
+            mc.player.setYRot(250);
+            mc.options.keyLeft.setDown(true);
+        }
+        if(frames==490) capture(mc,"side");
+        if(frames==495) {
+            capture(mc,"pilot");
+            mc.options.keyLeft.setDown(false);
+        }
         if(frames==496) {
             mc.options.setCameraType(CameraType.FIRST_PERSON);
             mc.options.keyShift.setDown(true);
@@ -212,6 +256,42 @@ public final class NavigationGallery {
         }
         if(frames>=665 && frames<=705 && frames%10==5) capture(mc,"wind"+frames);
         if(frames==720) mc.stop();
+    }
+
+    // Draw a controlled gust directly across the canvas. Compare actual framebuffer
+    // samples to catch transparent pixels that punch holes in later passes.
+    private static boolean checkedDepth;
+    @SubscribeEvent public static void crosswind(net.neoforged.neoforge.client.event.RenderLevelStageEvent e) {
+        if(moving || frames<680 || frames>690 ||
+                e.getStage()!=net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
+        var mc=Minecraft.getInstance();
+        var buffers=mc.renderBuffers().bufferSource();
+        int x=mc.getWindow().getWidth()/2-64,y=mc.getWindow().getHeight()/2-32;
+        float[] before=checkedDepth?null:new float[128*64],after=checkedDepth?null:new float[before.length];
+        int[] colors=checkedDepth?null:new int[before.length],result=checkedDepth?null:new int[before.length];
+        if(!checkedDepth) {
+            org.lwjgl.opengl.GL11.glReadPixels(x,y,128,64,GL_DEPTH_COMPONENT,GL_FLOAT,before);
+            org.lwjgl.opengl.GL11.glReadPixels(x,y,128,64,GL_RGBA,GL_UNSIGNED_INT_8_8_8_8,colors);
+        }
+        WindTrails.ribbon(buffers.getBuffer(WindTrails.INK),e.getPoseStack().last(),
+                net.minecraft.client.renderer.LightTexture.FULL_BRIGHT,
+                -1.364,-.07,-1.463,-.731,.682,.42,6,.08,0);
+        buffers.endBatch(WindTrails.INK);
+        if(!checkedDepth) {
+            org.lwjgl.opengl.GL11.glReadPixels(x,y,128,64,GL_DEPTH_COMPONENT,GL_FLOAT,after);
+            org.lwjgl.opengl.GL11.glReadPixels(x,y,128,64,GL_RGBA,GL_UNSIGNED_INT_8_8_8_8,result);
+            if(!java.util.Arrays.equals(before,after) || java.util.Arrays.equals(colors,result))
+                throw new AssertionError("Wind missing or overwrote depth");
+            checkedDepth=true;
+            System.out.println("WIND VERIFIED color changed, depth unchanged");
+        }
+    }
+
+    private static void click(LoftScreen editor,int u,int v) {
+        var scale=Math.min(1.4f,Math.min((editor.width-6)/420f,(editor.height-6)/230f));
+        double x=(int)(editor.width-420*scale)/2+u*scale,y=(int)(editor.height-230*scale)/2+v*scale;
+        editor.mouseClicked(x,y,0);
+        editor.mouseReleased(x,y,0);
     }
 
     private static void inspectTrail() {

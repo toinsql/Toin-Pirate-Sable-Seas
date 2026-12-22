@@ -12,7 +12,9 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class LoftScreen extends Screen {
     private final RigEntity source;
     private int cut,w,h,fabric;
-    private byte[] art,reverse,profile;
+    private byte[] art,reverse,profile,uploaded;
+    private net.minecraft.client.renderer.texture.DynamicTexture paintTexture;
+    private net.minecraft.resources.ResourceLocation paintId;
     private int tab,ink=0x812b23,reef=60;
     private boolean back,symmetry=true,corners;
     private int handle=-1;
@@ -45,13 +47,18 @@ public final class LoftScreen extends Screen {
     private int left,top,fw,fh,fx,fy,dragW,dragH,lastX=-1,lastY;
     private double dragX,dragY;
     private boolean drawing,reading;
-    private int brush=1;
+    private int brush=1,picker;
+    private boolean bucket,typing;
+    private String hex="";
+    private final float[] hsv=java.awt.Color.RGBtoHSB(129,43,35,null);
+    private static final int[] BRUSHES={1,3,5,9,15};
     private double zoom=1,panX,panY;
     private void key(int x,int y,int width,String label,boolean active,Runnable action) {
         keys.add(new Key(x,y,width,label,active,action));
     }
     void page(int next) {
         if(tab!=next) { zoom=1; panX=panY=0; }
+        picker=0; typing=false; drawing=false;
         tab=next;
         init();
     }
@@ -64,7 +71,7 @@ public final class LoftScreen extends Screen {
             int j=i;
             key(8+i*46,8,45,new String[]{"Molde","Pintar","3D"}[i],tab==i,()->page(j));
         }
-        for(int i=0;i<5;i++) {
+        if(tab!=1) for(int i=0;i<5;i++) {
             int j=i;
             key(9,35+i*20,86,SHAPES[i],cut==i,()->{
                 cut=j;
@@ -101,18 +108,64 @@ public final class LoftScreen extends Screen {
                 key(319,94,44,"Girar",false,()->transform(true));
                 key(365,94,46,"Virar",false,()->transform(false));
                 key(319,114,92,"Limpar face",false,()->setArt(new byte[0]));
-                key(9,149,86,"Pincel  "+brush+" px",true,()->{brush=brush==5?1:brush+2;init();});
+                key(9,34,43,"Pincel",!bucket,()->{bucket=false;init();});
+                key(54,34,41,"Balde",bucket,()->{bucket=true;init();});
+                for(int i=0;i<BRUSHES.length;i++) {
+                    int size=BRUSHES[i];
+                    key(9+i*17,54,16,""+size,!bucket&&brush==size,()->{brush=size;bucket=false;init();});
+                }
             } else key(319,55,92,"Rizar / abrir",false,()->reef=reef==0?60:reef-20);
         }
         key(319,204,92,"Salvar molde",true,()->{
             if(reading) return;
-            PacketDistributor.sendToServer(new LoftEdit(source.getBlockPos(),cut,w,h,fabric,art,profile,reverse));
+            int id=java.util.concurrent.ThreadLocalRandom.current().nextInt();
+            for(int i=0;i<PARTS;i++)
+                PacketDistributor.sendToServer(new LoftEdit(source.getBlockPos(),cut,w,h,fabric,
+                        slice(art,i),profile,slice(reverse,i),id,i));
             onClose();
         });
     }
 
     private byte[] current() { return back && reverse.length>0 ? reverse : art; }
+    @Override public void removed() {
+        if(paintId!=null) minecraft.getTextureManager().release(paintId);
+        paintTexture=null;
+        paintId=null;
+        uploaded=null;
+        super.removed();
+    }
+    // A single quad per row follows the changing width of the cut. Upload only on edits.
+    private void paintImage(GuiGraphics g,byte[] pixels) {
+        if(paintTexture==null) {
+            paintTexture=new net.minecraft.client.renderer.texture.DynamicTexture(SIZE,SIZE,false);
+            paintId=minecraft.getTextureManager().register("sableseas_paint",paintTexture);
+        }
+        if(uploaded!=pixels) {
+            var image=paintTexture.getPixels();
+            for(int j=0;j<SIZE;j++) for(int i=0;i<SIZE;i++) {
+                int color=rgb(pixels,j*SIZE+i);
+                image.setPixelRGBA(i,j,0xff000000|(color&255)<<16|(color&0xff00)|color>>16);
+            }
+            paintTexture.upload();
+            uploaded=pixels;
+        }
+        g.flush();
+        var vc=g.bufferSource().getBuffer(net.minecraft.client.renderer.RenderType.text(paintId));
+        var mat=g.pose().last().pose();
+        int light=net.minecraft.client.renderer.LightTexture.FULL_BRIGHT;
+        for(int j=0;j<SIZE;j++) {
+            float v=j/(float)SIZE,next=(j+1)/(float)SIZE;
+            float y0=fy+v*fh,y1=fy+next*fh;
+            if(y1<31 || y0>=200) continue;
+            vc.addVertex(mat,edge(false,v),y0,0).setColor(-1).setUv(0,v).setLight(light);
+            vc.addVertex(mat,edge(false,next),y1,0).setColor(-1).setUv(0,next).setLight(light);
+            vc.addVertex(mat,edge(true,next),y1,0).setColor(-1).setUv(1,next).setLight(light);
+            vc.addVertex(mat,edge(true,v),y0,0).setColor(-1).setUv(1,v).setLight(light);
+        }
+        g.flush();
+    }
     private void setArt(byte[] pixels) {
+        uploaded=null;
         if (back) reverse=pixels;
         else art=pixels;
     }
@@ -160,8 +213,8 @@ public final class LoftScreen extends Screen {
         preview.material=fabric;
         preview.opening=reef;
         preview.color=source.color;
-        preview.art=art.clone();
-        preview.reverse=reverse.clone();
+        if(!java.util.Arrays.equals(preview.art,art)) preview.art=art.clone();
+        if(!java.util.Arrays.equals(preview.reverse,reverse)) preview.reverse=reverse.clone();
         var pose=g.pose();
         g.flush();
         g.enableScissor(104,31,310,200);
@@ -183,6 +236,52 @@ public final class LoftScreen extends Screen {
         g.fill(x,y,x+w,y+h,0xff61452d);
         g.fill(x+1,y+1,x+w-1,y+h-1,0xffffedc5);
         g.fill(x+2,y+2,x+w-1,y+h-1,color);
+    }
+    private void selectColor(int rgb) {
+        ink=rgb&0xffffff;
+        java.awt.Color.RGBtoHSB(ink>>16,ink>>8&255,ink&255,hsv);
+    }
+    private void pick(double x,double y) {
+        if(picker==1) {
+            hsv[1]=(float)Math.clamp((x-11)/81,0,1);
+            hsv[2]=(float)Math.clamp((135-y)/58,0,1);
+        } else hsv[0]=(float)Math.clamp((x-11)/81,0,1);
+        ink=java.awt.Color.HSBtoRGB(hsv[0],hsv[1],hsv[2])&0xffffff;
+    }
+    private void colorPanel(GuiGraphics g) {
+        box(g,9,75,86,63,0xff241408);
+        for(int i=0;i<82;i++) {
+            g.fill(11+i,77,12+i,136,java.awt.Color.HSBtoRGB(hsv[0],i/81f,1));
+            g.fill(11+i,141,12+i,149,java.awt.Color.HSBtoRGB(i/81f,1,1));
+        }
+        g.fillGradient(11,77,93,136,0x00000000,0xff000000);
+        int x=11+Math.round(hsv[1]*81),y=135-Math.round(hsv[2]*58);
+        g.renderOutline(x-2,y-2,5,5,0xff000000);
+        g.renderOutline(x-1,y-1,3,3,0xffffffff);
+        g.renderOutline(10+Math.round(hsv[0]*81),140,3,10,0xffffffff);
+        box(g,9,153,21,16,0xff000000|ink);
+        box(g,31,153,64,16,typing?0xffffedbf:0xffd6be98);
+        text(g,"#"+(typing?hex+"_":String.format("%06X",ink)),36,157);
+    }
+    private void acceptHex(String value) {
+        if(value.matches("[0-9a-fA-F]{6}")) {
+            selectColor(Integer.parseInt(value,16));
+            typing=false;
+        } else message="Use 6 dígitos de 0 a F";
+    }
+    @Override public boolean keyPressed(int key,int scan,int mods) {
+        if(!typing) return super.keyPressed(key,scan,mods);
+        if(key==256) typing=false;
+        else if(key==259 && !hex.isEmpty()) hex=hex.substring(0,hex.length()-1);
+        else if(key==257 || key==335) acceptHex(hex);
+        else if(isPaste(key)) acceptHex(minecraft.keyboardHandler.getClipboard().trim().replaceFirst("^#",""));
+        return true;
+    }
+    @Override public boolean charTyped(char c,int mods) {
+        if(!typing) return super.charTyped(c,mods);
+        if(Character.digit(c,16)>=0 && hex.length()<6) hex+=Character.toUpperCase(c);
+        if(hex.length()==6) acceptHex(hex);
+        return true;
     }
     private void text(GuiGraphics g,String s,int x,int y) {g.drawString(font,s,x,y,0xff422c21,false);}
     private void bounds() {
@@ -207,7 +306,7 @@ public final class LoftScreen extends Screen {
         for(int i=104;i<312;i+=8)g.fill(i,31,i+1,201,0x57fff4ce);
         for(int j=32;j<201;j+=8)g.fill(103,j,312,j+1,0x57fff4ce);
         for(int x:new int[]{1,412}) for(int y:new int[]{1,222}) box(g,x,y,7,7,0xffdda245);
-        text(g,tab==0?"Arraste os cantos para ajustar a vela":tab==1?"Esquerdo pinta   /   Direito apaga":"Prévia da vela",153,13);
+        text(g,tab==0?"Arraste os cantos para ajustar a vela":tab==1?"Esq pinta • Dir apaga • Alt + clique pega cor":"Prévia da vela",153,13);
         for(var k:keys) {
             boolean hover=px>=k.x && px<k.x+k.w && py>=k.y && py<k.y+17;
             box(g,k.x,k.y,k.w,17,hover?0xffffcc70:k.active?0xffdaa24a:0xffd6be98);
@@ -218,17 +317,12 @@ public final class LoftScreen extends Screen {
         else {
             g.enableScissor(103,31,311,200);
             var image=current();
-            for(int j=0;j<SIZE;j++) {
+            if(image.length!=0) paintImage(g,image);
+            if(image.length==0 || tab==0) for(int j=0;j<SIZE;j++) {
                 double v=(j+.5)/SIZE;
                 int x0=edge(false,v),x1=edge(true,v),y0=fy+j*fh/SIZE,y1=fy+(j+1)*fh/SIZE;
                 if(y1<31 || y0>=200 || y1<=y0) continue;
                 if(image.length==0) g.fill(x0,y0,x1,y1,0xff000000|source.color);
-                else for(int i=0;i<SIZE;i++) {
-                    if(x0+(i+1)*(x1-x0)/SIZE<103 || x0+i*(x1-x0)/SIZE>311) continue;
-                    int idx=3*(j*SIZE+i);
-                    int rgb=(image[idx]&255)<<16|(image[idx+1]&255)<<8|(image[idx+2]&255);
-                    g.fill(x0+i*(x1-x0)/SIZE,y0,x0+(i+1)*(x1-x0)/SIZE,y1,0xff000000|rgb);
-                }
                 if(tab==0) for(int i=0;i<=w;i++) {
                     int x=x0+i*(x1-x0)/w;g.fill(x,y0,x+1,y1,0x30482c10);
                 }
@@ -247,7 +341,8 @@ public final class LoftScreen extends Screen {
                     if(ink==rgb)g.fill(x-1,y-1,x+12,y+12,0xff100900);
                     box(g,x,y,11,11,0xff000000|rgb);
                 }
-                text(g,message,104,209);
+                colorPanel(g);
+                text(g,typing?"Digite ou cole uma cor #RRGGBB":message,104,209);
                 text(g,SIZE+" × "+SIZE+" px",12,174);
                 text(g,"Roda • zoom",12,189);
                 text(g,"Meio • mover",12,204);
@@ -277,12 +372,18 @@ public final class LoftScreen extends Screen {
     }
     @Override public boolean mouseClicked(double x,double y,int b) {
         double mx=(x-left)/scale,my=(y-top)/scale;
-        handle=lastX=-1;drawing=false;
+        handle=lastX=-1;drawing=false;typing=false;picker=0;
+        if(tab==1 && b==0 && mx>=9 && mx<95) {
+            if(my>=75 && my<138) picker=1;
+            if(my>=139 && my<151) picker=2;
+            if(picker!=0) {pick(mx,my);return true;}
+            if(my>=153 && my<169) {typing=true;hex="";return true;}
+        }
         if(b==0) for(var k:keys) if(mx>=k.x && mx<k.x+k.w && my>=k.y && my<k.y+17) {
             k.action.run();return true;
         }
         if(tab==1 && mx>=318 && mx<414 && my>=139 && my<165) {
-            ink=net.minecraft.world.item.DyeColor.byId((int)(mx-318)/12+(int)(my-139)/13*8).getTextureDiffuseColor()&0xffffff;
+            selectColor(net.minecraft.world.item.DyeColor.byId((int)(mx-318)/12+(int)(my-139)/13*8).getTextureDiffuseColor());
             return true;
         }
         bounds();
@@ -290,10 +391,23 @@ public final class LoftScreen extends Screen {
             handle=i;dragX=mx;dragY=my;dragW=w;dragH=h;return true;
         }
         if(b==2 && tab==1 && inCanvas(mx,my)) return true;
-        drawing=draw(mx,my,b);return drawing;
+        if(tab==1 && b==0 && hasAltDown() && inCanvas(mx,my)) {
+            double v=(my-fy)/fh;
+            if(v<0 || v>=1) return false;
+            int a=edge(false,v),z=edge(true,v);
+            if(mx<a || mx>=z) return false;
+            int pixel=(int)(v*SIZE)*SIZE+(int)((mx-a)*SIZE/(z-a));
+            selectColor(current().length==0?source.color:rgb(current(),pixel));
+            message="Cor copiada da vela";
+            return true;
+        }
+        boolean applied=draw(mx,my,b);
+        drawing=applied && !(tab==1 && bucket);
+        return applied;
     }
     @Override public boolean mouseDragged(double x,double y,int b,double dx,double dy) {
         double mx=(x-left)/scale,my=(y-top)/scale;
+        if(picker!=0) {pick(mx,my);return true;}
         if(b==2 && tab==1) {
             panX+=dx/scale;panY+=dy/scale;
             bounds();return true;
@@ -307,7 +421,7 @@ public final class LoftScreen extends Screen {
         return drawing && draw(mx,my,b);
     }
     @Override public boolean mouseReleased(double x,double y,int b) {
-        handle=lastX=-1;drawing=false;return true;
+        handle=lastX=-1;drawing=false;picker=0;return true;
     }
     private boolean draw(double x,double y,int b) {
         if(!inCanvas(x,y) || b>1) return false;
@@ -325,12 +439,18 @@ public final class LoftScreen extends Screen {
         var data=current();
         if(data.length==0)data=fill(source.color);
         if(back && reverse.length==0)data=data.clone();
+        if(bucket) {
+            SailArt.bucket(data,ix,iy,b==1?source.color:ink);
+            setArt(data);
+            return true;
+        }
         if(lastX<0){lastX=ix;lastY=iy;}
         int steps=Math.max(1,Math.max(Math.abs(ix-lastX),Math.abs(iy-lastY)));
         for(int k=1;k<=steps;k++){
             int cx=lastX+(ix-lastX)*k/steps,cy=lastY+(iy-lastY)*k/steps;
             for(int j=Math.max(0,cy-brush/2);j<=Math.min(SIZE-1,cy+brush/2);j++)
-                for(int i=Math.max(0,cx-brush/2);i<=Math.min(SIZE-1,cx+brush/2);i++)put(data,i,j,b==1?source.color:ink);
+                for(int i=Math.max(0,cx-brush/2);i<=Math.min(SIZE-1,cx+brush/2);i++)
+                    if((i-cx)*(i-cx)+(j-cy)*(j-cy)<=brush*brush/4) put(data,i,j,b==1?source.color:ink);
         }
         lastX=ix;lastY=iy;setArt(data);return true;
     }

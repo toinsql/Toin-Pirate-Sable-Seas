@@ -29,7 +29,7 @@ public final class CapstanPlayerAnimation implements IAnimation {
     @Override public void setupAnim(float delta) {}
     @Override public Vec3f get3DTransform(String part, TransformType type, float delta, Vec3f original) {
         if(atWheel()) {
-            // WheelArms renders the pilot's skin on the articulated segments.
+            // WheelArms renders the pilot's skin on the straight arms.
             if(type==TransformType.SCALE && (part.equals("leftArm") || part.equals("rightArm")
                     || part.equals("left_arm") || part.equals("right_arm"))) return new Vec3f(.001f,.001f,.001f);
             return original;

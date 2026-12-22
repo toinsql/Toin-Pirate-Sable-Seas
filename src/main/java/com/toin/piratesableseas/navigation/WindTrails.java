@@ -12,8 +12,23 @@ import org.joml.Vector3d;
 /** Analytic ribbons. No particle entities, simulation history or network traffic. */
 public final class WindTrails {
     private static final WindPhase ambient=new WindPhase();
-    private static final RenderType INK=RenderType.entityTranslucent(
-            ResourceLocation.withDefaultNamespace("textures/block/white_wool.png"));
+    // A gust can be batched before the canvas (especially with shader packs).
+    // Test against opaque surfaces but never mask a later fabric pass, even at alpha zero.
+    static final RenderType INK=RibbonType.createRibbon();
+    private static final class RibbonType extends RenderType {
+        private RibbonType() {
+            super("unused",DefaultVertexFormat.NEW_ENTITY,VertexFormat.Mode.QUADS,256,false,true,()->{},()->{});
+        }
+        static RenderType createRibbon() {
+            var texture=ResourceLocation.withDefaultNamespace("textures/block/white_wool.png");
+            return RenderType.create("sableseas_wind",DefaultVertexFormat.NEW_ENTITY,VertexFormat.Mode.QUADS,
+                    32768,false,true,CompositeState.builder().setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_SHADER)
+                    .setTextureState(new TextureStateShard(texture,false,false))
+                    .setLightmapState(LIGHTMAP).setOverlayState(OVERLAY).setCullState(NO_CULL)
+                    .setTransparencyState(TRANSLUCENT_TRANSPARENCY).setDepthTestState(LEQUAL_DEPTH_TEST)
+                    .setWriteMaskState(COLOR_WRITE).createCompositeState(false));
+        }
+    }
     private static boolean hidden(Minecraft mc) {
         return mc.player==null || mc.player.isUnderWater() ||
                 mc.options.particles().get()==net.minecraft.client.ParticleStatus.MINIMAL;
@@ -63,7 +78,7 @@ public final class WindTrails {
                     cycle+sign*.21+r.getBlockPos().getY()*.17,6,flow.z<0?.68:.29,sign);
         }
     }
-    private static void ribbon(VertexConsumer vc,PoseStack.Pose p,int light,double x,double y,double z,
+    static void ribbon(VertexConsumer vc,PoseStack.Pose p,int light,double x,double y,double z,
                                double dx,double dz,double phase,double length,double bend,int edge) {
         double t=phase-Math.floor(phase);
         if(t>.84) return;
