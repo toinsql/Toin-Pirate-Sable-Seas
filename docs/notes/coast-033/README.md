@@ -42,3 +42,24 @@ COAST 22-040 missing=0 n=63 default=2 real=6 wrong=0
 COAST 23-032 missing=0 n=42 default=1 real=4 wrong=0
 COAST 24-024 missing=0 n=25 default=0 real=2 wrong=0
 ```
+
+## Comparação das capturas
+
+| Distância | Afastamento | Retorno |
+| --- | --- | --- |
+| 24 blocos | ![Ida](00-024.png) | ![Volta](24-024.png) |
+| 32 blocos | ![Ida](01-032.png) | ![Volta](23-032.png) |
+| 40 blocos | ![Ida](02-040.png) | ![Volta](22-040.png) |
+| 48 blocos | ![Ida](03-048.png) | ![Volta](21-048.png) |
+| 56 blocos | ![Ida](04-056.png) | ![Volta](20-056.png) |
+| 64 blocos | ![Ida](05-064.png) | ![Volta](19-064.png) |
+| 72 blocos | ![Ida](06-072.png) | ![Volta](18-072.png) |
+| 80 blocos | ![Ida](07-080.png) | ![Volta](17-080.png) |
+| 88 blocos | ![Ida](08-088.png) | ![Volta](16-088.png) |
+| 96 blocos | ![Ida](09-096.png) | ![Volta](15-096.png) |
+| 104 blocos | ![Ida](10-104.png) | ![Volta](14-104.png) |
+| 112 blocos | ![Ida](11-112.png) | ![Volta](13-112.png) |
+
+### Inversão aos 120 blocos
+
+![Ponto mais distante](12-120.png)
