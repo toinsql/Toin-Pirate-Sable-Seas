@@ -30,7 +30,13 @@ public final class HullDamageManager {
         if (!level.hasChunk(pos.getX() >> 4, pos.getZ() >> 4)) return;
         var state = level.getBlockState(pos);
         if (!state.blocksMotion() || !BreachMath.punctures(state.getDestroySpeed(level, pos), state.getBlock().getExplosionResistance(), speed, strength)) return;
-        puncture(level, pos, null, false);
+        var data=HullDamageData.get(level);
+        long now=level.getGameTime();
+        if (now-data.lastImpact.getOrDefault(pos.asLong(),-100L)<12) return;
+        if (puncture(level,pos,null,true)) {
+            if(data.lastImpact.size()>=HullDamageData.LIMIT) data.lastImpact.clear();
+            data.lastImpact.put(pos.asLong(),now);
+        }
     }
 
     /** Debug uses the same saved/synced damage as impacts, bypassing only impact strength. */
@@ -45,8 +51,7 @@ public final class HullDamageManager {
             var previous = data.damage.get(pos.asLong());
             if (previous != null) {
                 if (!reopen || !previous.shipId().equals(ship.getUniqueId().toString())) return false;
-                data.put(new HullDamageData.Damage(pos.asLong(), previous.shipId(), previous.outside(), 0,
-                        BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString()));
+                data.put(previous.reopen());
                 return true;
             }
             if (data.damage.size() >= HullDamageData.LIMIT) return false;
@@ -82,13 +87,15 @@ public final class HullDamageManager {
         if (event.getLevel() instanceof ServerLevel level) HullDamageData.get(level).remove(event.getPos().asLong());
     }
     public static void repair(PlayerInteractEvent.RightClickBlock event) {
-        if (!event.getItemStack().is(ModItems.REPAIR_PLANK.get())) return;
+        boolean thermal=event.getItemStack().is(NavalParts.PATCH.get());
+        if (!thermal && !event.getItemStack().is(ModItems.REPAIR_PLANK.get())) return;
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         var level = player.serverLevel(); var data = HullDamageData.get(level);
         var d = data.damage.get(event.getPos().asLong()); Direction face = event.getFace();
         if (d == null || (face != d.outside() && face != d.outside().getOpposite()) || d.patched(face)
                 || !player.mayUseItemAt(event.getPos(), face, event.getItemStack()) || !level.mayInteract(player, event.getPos())) return;
-        data.put(d.patch(face));
+        if (!thermal && (ShipFloodManager.molten(level,d.shipId()) || level.getBlockState(event.getPos()).is(HullShape.THERMAL)))return;
+        data.put(d.repair(face,thermal));
         if (!player.hasInfiniteMaterials()) event.getItemStack().shrink(1);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 1, 0.85f);
         player.swing(event.getHand(), true);
@@ -122,10 +129,12 @@ public final class HullDamageManager {
                     transform(p, pos.getX() + 0.5 + out.getStepX() * 0.54, pos.getY() + 0.5, pos.getZ() + 0.5 + out.getStepZ() * 0.54, world);
                     double head = SableSubLevelHandler.floodWaterSurface(level, world[0], world[1], world[2], level.getGameTime()) - world[1];
                     if (!Double.isFinite(head) || head <= 0) continue;
+                    if(!ShipFloodManager.admits(level,d.shipId(),NavalPhysics.surface(level,world[0],world[1],world[2]).lava()))continue;
                     BlockPos inside = pos.relative(out.getOpposite());
-                    float added = ShipFloodManager.addWater(level, d.shipId(), inside.getX(), inside.getY(), inside.getZ(), BreachMath.inflow(head, SableSeasConfig.floodRate.get()));
+                    float added = ShipFloodManager.breach(level, d.shipId(), inside.getX(), inside.getY(), inside.getZ(), BreachMath.inflow(head, SableSeasConfig.floodRate.get()*(1+.45*d.grade())));
                     if (added <= 0) continue;
                     ShipFloodManager.ingressSound(level,d.shipId(),world,false);
+                    if(ShipFloodManager.molten(level,d.shipId()))continue;
                     var leak = new HullLeakPayload(d.shipId(), d.pos(), (float) Math.min(head, 4));
                     for (ServerPlayer player : level.players()) {
                         if (player.distanceToSqr(world[0], world[1], world[2]) < 128 * 128)

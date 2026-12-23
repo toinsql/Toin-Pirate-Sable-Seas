@@ -237,12 +237,19 @@ public abstract class EntityWaveMixin {
         if (sableSeas$isDryAt(this.getY() + 0.1)) {
             this.fluidHeight.put(FluidTags.WATER, 0.0);
             this.forgeFluidTypeHeight.removeDouble(NeoForgeMod.WATER_TYPE.value());
+            this.fluidHeight.put(FluidTags.LAVA,0);
+            this.forgeFluidTypeHeight.removeDouble(NeoForgeMod.LAVA_TYPE.value());
         }
     }
 
     @Inject(method = "updateFluidHeightAndDoFluidPushing()V", at = @At("RETURN"))
     private void sableSeas$setFloodWaterType(CallbackInfo ci) {
         if (!sableSeas$isDryAt(this.getY() + 0.1)) return;
+        double heat=HullInteriorQuery.lavaDepth(this.level(),this.getX(),this.getY(),this.getZ());
+        if(heat>0){
+            this.fluidHeight.put(FluidTags.LAVA,heat);
+            this.forgeFluidTypeHeight.put(NeoForgeMod.LAVA_TYPE.value(),heat);
+        }
         float feet = sableSeas$floodFeet();
         if (FloodEntityMath.inWater(feet)) {
             this.fluidHeight.put(FluidTags.WATER, feet);
@@ -250,18 +257,18 @@ public abstract class EntityWaveMixin {
         }
     }
 
-    // NeoForge scans all fluid types together; exclude only water before flow and height are accumulated.
+    // NeoForge scans all fluid types together; exclude exterior fluids before flow and height are accumulated.
     @WrapOperation(method = "updateFluidHeightAndDoFluidPushing()V", at = @At(value = "INVOKE", remap = false,
             target = "Lnet/minecraft/world/level/material/FluidState;getFluidType()Lnet/neoforged/neoforge/fluids/FluidType;"))
     private FluidType sableSeas$dryBodyFluidType(FluidState state, Operation<FluidType> original) {
-        if (state.is(FluidTags.WATER) && sableSeas$isDryAt(this.getY() + 0.1)) return NeoForgeMod.EMPTY_TYPE.value();
+        if ((state.is(FluidTags.WATER) || state.is(FluidTags.LAVA)) && sableSeas$isDryAt(this.getY() + 0.1)) return NeoForgeMod.EMPTY_TYPE.value();
         return original.call(state);
     }
 
     @WrapOperation(method = "updateFluidOnEyes", at = @At(value = "INVOKE", remap = false,
             target = "Lnet/minecraft/world/level/material/FluidState;getFluidType()Lnet/neoforged/neoforge/fluids/FluidType;"))
     private FluidType sableSeas$dryEyeFluidType(FluidState state, Operation<FluidType> original) {
-        if (state.is(FluidTags.WATER) && sableSeas$isDryAt(this.getEyeY())) return NeoForgeMod.EMPTY_TYPE.value();
+        if ((state.is(FluidTags.WATER) || state.is(FluidTags.LAVA)) && sableSeas$isDryAt(this.getEyeY())) return NeoForgeMod.EMPTY_TYPE.value();
         return original.call(state);
     }
 }

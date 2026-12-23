@@ -29,7 +29,7 @@ public final class NavigationPonder implements PonderPlugin {
         lessons(helper,"rigging_tool,sail_winch,pulley,cleat","sheets","Running rigging",
                 new Step("sableseas:sail_winch",1,1,2,"Carry string. Start with the rigging tool on the winch."),
                 new Step("sableseas:pulley",3,3,3,"Select up to six pulleys in cable order."),
-                new Step("sableseas:yard",3,4,3,"Finish on the cloth or any yard section. Click the winch, or sneak to reverse."),
+                new Step("sableseas:yard",3,4,3,"Finish on the cloth or any yard section. Use the winch. Hold W to furl, S to open. Shift releases."),
                 new Step("sableseas:cleat",5,1,2,"Link a cleat to trim the sail. Scroll the linked tool aboard to change hoist."));
         lessons(helper,"wind_chicken,keel,helm","seamanship","Wind and drift",
                 new Step("sableseas:keel",3,1,3,"Align the submerged keel with the bow to reduce sideways drift."),
@@ -41,6 +41,14 @@ public final class NavigationPonder implements PonderPlugin {
                 new Step("sableseas:cable_guide",3,3,3,"Align the guide openings. Use an elbow at a bend."),
                 new Step("sableseas:anchor_head_small",3,1,3,"Select both ends with steel rope. Keep the full path within 48 blocks."),
                 new Step("sableseas:anchor",3,5,3,"Use the capstan with an empty hand. Keep the cable path clear."));
+        lessons(helper,"hull_panel,bulkhead,bilge,hull_gauge,naval_manual","hull_design","Hull and stability",
+                new Step("sableseas:bilge",2,1,3,"Build a closed floor. A stepped bilge changes displacement."),
+                new Step("sableseas:hull_panel",2,2,3,"Keep the sides continuous up to the rim."),
+                new Step("sableseas:bulkhead",3,2,3,"Divide the hold and keep cargo low. Inspect the assembled hull with a draft gauge."));
+        lessons(helper,"obsidian_bilge,obsidian_plate,obsidian_seal,obsidian_propeller,obsidian_patch","lava_drive","Obsidian propulsion",
+                new Step("sableseas:obsidian_plate",3,1,4,"Protect every exposed surface with obsidian."),
+                new Step("sableseas:obsidian_seal",3,2,4,"Pass a horizontal shaft through a sealed stern."),
+                new Step("sableseas:obsidian_propeller",3,2,3,"Place the propeller outside. Power the seal from inside. Reverse shaft speed for reverse thrust."));
         lessons(helper,"repair_plank,wooden_bucket,wooden_water_bucket,sail_patch,ship_repair_kit,repair_extender","damage_control","Damage control",
                 new Step("minecraft:spruce_planks",2,1,3,"Seal hull leaks with repair planks first."),
                 new Step("minecraft:water",3,1,3,"Scoop out the remaining water with a wooden bucket and empty it overboard."),

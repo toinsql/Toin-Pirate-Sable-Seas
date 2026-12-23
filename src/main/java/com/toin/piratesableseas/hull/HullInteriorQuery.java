@@ -270,6 +270,10 @@ public final class HullInteriorQuery {
     }
 
     /** Flood height in the plot cell containing the world point, without per-query allocation. */
+    public static float lavaDepth(Level level,double x,double y,double z) {
+        return floodAt(level,x,y,z,-1,false);
+    }
+
     public static float floodLevelAt(Level level, double x, double y, double z) {
         return floodAt(level, x, y, z, 0, false);
     }
@@ -310,9 +314,13 @@ public final class HullInteriorQuery {
             int lx = Mth.floor(local[0] / c.sx), ly = Mth.floor(local[1] / c.sy), lz = Mth.floor(local[2] / c.sz);
             if (!c.map.isInterior(lx, ly, lz)) continue;
             if (membership) return 1;
+            boolean molten=level instanceof ServerLevel server ? ShipFloodManager.molten(server,c.shipId) : ClientFloodCache.lava(c.shipId);
+            if(molten!=(above<0)) continue;
+            int offset=Math.max(0,above);
             float value = level instanceof ServerLevel server
-                    ? ShipFloodManager.levelAt(server, c.shipId, lx, ly + above, lz)
-                    : ClientFloodCache.levelAt(c.shipId, lx, ly + above, lz);
+                    ? ShipFloodManager.levelAt(server, c.shipId, lx, ly + offset, lz)
+                    : ClientFloodCache.levelAt(c.shipId, lx, ly + offset, lz);
+            if(molten) value-= (float)(local[1]/c.sy-ly);
             result = Math.max(result, value);
         }
         return result;
@@ -343,6 +351,28 @@ public final class HullInteriorQuery {
     /** Publishes the current client tick's already-built snapshot to chunk workers. */
     public static void publishClientSnapshot(Level level) {
         clientSnapshot = level == null ? null : new ClientSnapshot(level, SNAPSHOTS.get(level));
+    }
+
+    /** World bounds of every displayed hull, keyed by its sublevel. */
+    public static Map<Object, net.minecraft.world.phys.AABB> clientHullBounds() {
+        Map<Object, net.minecraft.world.phys.AABB> bounds = new java.util.IdentityHashMap<>();
+        ClientSnapshot published = clientSnapshot;
+        if (published == null) return bounds;
+        double[] world = new double[3];
+        for (Candidate c : published.snapshot.candidates) {
+            double ax = Double.POSITIVE_INFINITY, ay = ax, az = ax;
+            double bx = Double.NEGATIVE_INFINITY, by = bx, bz = bx;
+            for (int i = 0; i < 8; i++) {
+                HullTransformMath.localToWorld((i & 1) == 0 ? c.map.minX() * c.sx : (c.map.maxX() + 1) * c.sx,
+                        (i & 2) == 0 ? c.map.minY() * c.sy : (c.map.maxY() + 1) * c.sy,
+                        (i & 4) == 0 ? c.map.minZ() * c.sz : (c.map.maxZ() + 1) * c.sz,
+                        c.ox, c.oy, c.oz, c.qx, c.qy, c.qz, c.qw, world);
+                ax = Math.min(ax, world[0]); ay = Math.min(ay, world[1]); az = Math.min(az, world[2]);
+                bx = Math.max(bx, world[0]); by = Math.max(by, world[1]); bz = Math.max(bz, world[2]);
+            }
+            bounds.put(c.sublevel, new net.minecraft.world.phys.AABB(ax, ay, az, bx, by, bz));
+        }
+        return bounds;
     }
 
     /** Releases snapshots on both logical sides when a level is unloaded. */
@@ -379,6 +409,28 @@ public final class HullInteriorQuery {
                 bx = Math.max(bx, lx); by = Math.max(by, ly); bz = Math.max(bz, lz);
             }
             if (c.map.coversFullBox(ax, ay, az, bx, by, bz)) return true;
+        }
+        return false;
+    }
+
+    /** Lava is opaque, so machines that only partly fill a hold cell must displace its whole block too. */
+    public static boolean isLavaDisplacedClientSnapshot(Level level, int x, int y, int z) {
+        if (isDryBlockClientSnapshot(level, x, y, z)) return true;
+        ClientSnapshot published = clientSnapshot;
+        if (published == null || published.level != level) return false;
+        double[] local = SCRATCH.get().local;
+        for (Candidate c : published.snapshot.candidates) {
+            double dx = x + 0.5 - c.cx, dy = y + 0.5 - c.cy, dz = z + 0.5 - c.cz;
+            if (dx * dx + dy * dy + dz * dz > c.radiusSquared) continue;
+            HullTransformMath.worldToLocal(x + 0.5, y + 0.5, z + 0.5, c.ox, c.oy, c.oz,
+                    c.qx, c.qy, c.qz, c.qw, local);
+            int lx = Mth.floor(local[0] / c.sx), ly = Mth.floor(local[1] / c.sy), lz = Mth.floor(local[2] / c.sz);
+            if (c.map.isInterior(lx, ly, lz)) return true;
+            int open = 0;
+            for (var side : net.minecraft.core.Direction.values())
+                if (c.map.isInterior(lx + side.getStepX(), ly + side.getStepY(), lz + side.getStepZ())) open++;
+            // The outer skin touches the hold on one or two sides. A machine standing in it touches more.
+            if (open >= 3) return true;
         }
         return false;
     }

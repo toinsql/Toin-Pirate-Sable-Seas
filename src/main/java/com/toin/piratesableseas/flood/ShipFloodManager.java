@@ -29,7 +29,8 @@ public final class ShipFloodManager {
     private static final class ShipFlood {
         HullInteriorMap map;
         FloodGrid grid;
-        boolean changed;
+        boolean changed,lava;
+        final double[] load=new double[4];
         int submergedFaces;
         long lastSeen;
         long nextWaterSound;
@@ -51,6 +52,23 @@ public final class ShipFloodManager {
     private record Pour(long due, int x, int y, int z, float amount) {}
 
     private ShipFloodManager() {}
+    public static double[] load(ServerLevel level,String id) {
+        var s=LEVELS.getOrDefault(level,Map.of()).get(id);
+        return s==null || !SableSeasConfig.floodingEnabled.get()?new double[4]:s.load.clone();
+    }
+    public static boolean admits(ServerLevel level,String id,boolean lava) {
+        var ship=LEVELS.getOrDefault(level,Map.of()).get(id);
+        if(ship==null)return false;
+        if(ship.lava!=lava){
+            if(ship.grid.totalVolume()>0 || !ship.pours.isEmpty())return false;
+            ship.lava=lava; ship.changed=true; ship.sent=null;
+        }
+        return true;
+    }
+    public static boolean molten(ServerLevel level,String id) {
+        var s=LEVELS.getOrDefault(level,Map.of()).get(id);
+        return s!=null && s.lava;
+    }
 
     // One positional splash or leak at a time per ship, even for a long row of breaches.
     public static void ingressSound(ServerLevel level,String id,double[] world,boolean splash) {
@@ -59,7 +77,7 @@ public final class ShipFloodManager {
         if(ship==null || level.getGameTime()<ship.nextWaterSound) return;
         ship.nextWaterSound=level.getGameTime()+(splash?22:34);
         level.playSound(null,world[0],world[1],world[2],
-                splash?net.minecraft.sounds.SoundEvents.GENERIC_SPLASH:net.minecraft.sounds.SoundEvents.WATER_AMBIENT,
+                ship.lava?net.minecraft.sounds.SoundEvents.LAVA_POP:splash?net.minecraft.sounds.SoundEvents.GENERIC_SPLASH:net.minecraft.sounds.SoundEvents.WATER_AMBIENT,
                 net.minecraft.sounds.SoundSource.BLOCKS,splash?.46f:.67f,.84f+level.random.nextFloat()*.33f);
     }
 
@@ -67,11 +85,44 @@ public final class ShipFloodManager {
         Map<String, ShipFlood> ships = LEVELS.get(level);
         ShipFlood ship = ships == null ? null : ships.get(id);
         if (ship == null) return 0;
+        if(ship.lava)return 0;
         float added = ship.grid.add(x, y, z, amount);
         if (added > 0) ship.changed = true;
         return added;
     }
 
+    public static float breach(ServerLevel l,String id,int x,int y,int z,float amount){
+        var ship=LEVELS.getOrDefault(l,Map.of()).get(id);
+        if(ship==null)return 0;
+        float added=ship.grid.add(x,y,z,amount);
+        ship.changed|=added>0;
+        return added;
+    }
+    /** An iron bucket removes one unit. A partial scoop cools in the bucket without creating a lava source. */
+    public static void removeLava(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock e){
+        if(!e.getItemStack().is(net.minecraft.world.item.Items.BUCKET) || !(e.getEntity() instanceof ServerPlayer p)
+                || !p.isShiftKeyDown() || e.getFace()==null || !p.mayBuild() || !p.serverLevel().mayInteract(p,e.getPos()))return;
+        var level=p.serverLevel();
+        var vessel=dev.ryanhcode.sable.Sable.HELPER.getContaining(level,e.getPos());
+        if(vessel==null)return;
+        String id=vessel.getUniqueId().toString();
+        if(!molten(level,id))return;
+        var ship=LEVELS.get(level).get(id);
+        var cell=e.getPos().relative(e.getFace());
+        float amount=FloodBucketMath.collect(ship.grid,ship.map,cell.getX(),cell.getY(),cell.getZ());
+        if(amount<=0)return;
+        ship.changed=true;
+        if(amount>=1 && !p.hasInfiniteMaterials()){
+            var filled=new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.LAVA_BUCKET);
+            e.getItemStack().shrink(1);
+            if(e.getItemStack().isEmpty())p.setItemInHand(e.getHand(),filled);
+            else if(!p.getInventory().add(filled))p.drop(filled,false);
+        }
+        level.playSound(null,p.blockPosition(),net.minecraft.sounds.SoundEvents.BUCKET_FILL_LAVA,
+                net.minecraft.sounds.SoundSource.PLAYERS,1,1);
+        e.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+        e.setCanceled(true);
+    }
     public static boolean hasShip(ServerLevel level, String id) {
         Map<String, ShipFlood> ships = LEVELS.get(level);
         return ships != null && ships.containsKey(id);
@@ -104,6 +155,7 @@ public final class ShipFloodManager {
         Map<String, ShipFlood> ships = LEVELS.get(level);
         ShipFlood ship = ships == null ? null : ships.get(shipId);
         if (ship == null) return 0;
+        if(ship.lava)return 0;
         float removed = FloodBucketMath.collect(ship.grid, ship.map, x, y, z);
         if (removed > 0) ship.changed = true;
         return removed;
@@ -190,6 +242,7 @@ public final class ShipFloodManager {
                         if (Double.isFinite(surface)) head = Math.max(head, surface - world[1]);
                     }
                     if (head <= 0.01) continue;
+                    if(!admits(level,id,com.toin.piratesableseas.hull.NavalPhysics.surface(level,world[0],world[1],world[2]).lava()))continue;
                     var overflow = WaveImpactMath.overflow(map, rim);
                     if (overflow != null) {
                         double receiver = WaveImpactMath.receivingSurface(map, solid, ship.grid::get, overflow);
@@ -228,6 +281,7 @@ public final class ShipFloodManager {
                             transform(pose, x + 0.5, y + 0.5, z + 0.5, world);
                             double head = Math.max(0, SableSubLevelHandler.floodWaterSurface(level, world[0], world[1], world[2], gameTime)
                                     - (world[1] - 0.5));
+                            if(head>0 && !admits(level,id,com.toin.piratesableseas.hull.NavalPhysics.surface(level,world[0],world[1],world[2]).lava()))return 0;
                             if (head > .5) current.submergedFaces++;
                             if (head > 0 && !wetOpening[0]) {
                                 System.arraycopy(world, 0, opening, 0, 3);
@@ -235,12 +289,17 @@ public final class ShipFloodManager {
                             }
                             return head;
                         }, 0.1, SableSeasConfig.floodRate.get(), false);
+                if(SableSeasConfig.displacement.get()){
+                    double a=2*(pose[3]*pose[4]+pose[5]*pose[6]),b=1-2*(pose[3]*pose[3]+pose[5]*pose[5]);
+                    double c=2*(pose[4]*pose[5]-pose[3]*pose[6]);
+                    ship.grid.tilt(solid,a,b,c);
+                }
                 current.changed |= !Arrays.equals(before, ship.grid.snapshot());
                 if (gameTime % 4 == 0 && wetOpening[0] && ship.grid.totalVolume() > volumeBefore + 0.00001f) {
                     ingressSound(level,id,opening,false);
                     double vx = ship.worldX - opening[0], vy = ship.worldY - opening[1], vz = ship.worldZ - opening[2];
                     double distance = Math.max(0.001, Math.sqrt(vx * vx + vy * vy + vz * vz));
-                    for (int i = 0; i < 8; i++) level.sendParticles(net.minecraft.core.particles.ParticleTypes.SPLASH,
+                    for (int i = 0; i < 8; i++) level.sendParticles(ship.lava?net.minecraft.core.particles.ParticleTypes.LAVA:net.minecraft.core.particles.ParticleTypes.SPLASH,
                             opening[0], opening[1], opening[2], 0, vx / distance * 0.3,
                             vy / distance * 0.15 + 0.1, vz / distance * 0.3, 1);
                 }
@@ -254,7 +313,9 @@ public final class ShipFloodManager {
                 }
             double massScale = SableSeasConfig.waterMassPerCell.get();
             double waterLoad = FloodBuoyancyMath.waterLoad(volume, massScale);
-            if (waterLoad > 0) {
+            double rho=(ship.lava?1.6:1)*massScale/1000;
+            ship.load[0]=rho*volume; ship.load[1]=rho*cx;ship.load[2]=rho*cy;ship.load[3]=rho*cz;
+            if (waterLoad > 0 && !SableSeasConfig.displacement.get()) {
                 double[] world = new double[3];
                 transform(pose, cx / volume, cy / volume, cz / volume, world);
                 double waterMass = waterLoad * SableSubLevelHandler.floodHullMass(subLevel);
@@ -401,7 +462,7 @@ public final class ShipFloodManager {
     private static FloodSyncPayload payload(String id, FloodSavedData.Snapshot data,
             boolean full, int[] indices, byte[] values) {
         return new FloodSyncPayload(id, data.minX(), data.minY(), data.minZ(), data.sizeX(), data.sizeY(),
-                data.sizeZ(), full, indices, values);
+                data.sizeZ(), full, indices, values,data.lava());
     }
 
     private static void transform(double[] p, double x, double y, double z, double[] out) {
@@ -414,11 +475,12 @@ public final class ShipFloodManager {
         byte[] bytes = new byte[levels.length];
         for (int i = 0; i < levels.length; i++) bytes[i] = (byte) Math.round(levels[i] * 255);
         return new FloodSavedData.Snapshot(m.minX(), m.minY(), m.minZ(), m.maxX() - m.minX() + 1,
-                m.maxY() - m.minY() + 1, m.maxZ() - m.minZ() + 1, bytes);
+                m.maxY() - m.minY() + 1, m.maxZ() - m.minZ() + 1, bytes,ship.lava);
     }
 
     private static void restore(ShipFlood ship, FloodSavedData.Snapshot saved) {
         if (saved == null) return;
+        ship.lava=saved.lava();
         HullInteriorMap m = ship.map;
         for (int y = m.minY(); y <= m.maxY(); y++) for (int z = m.minZ(); z <= m.maxZ(); z++)
             for (int x = m.minX(); x <= m.maxX(); x++) {

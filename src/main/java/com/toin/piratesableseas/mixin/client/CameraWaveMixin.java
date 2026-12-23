@@ -96,10 +96,15 @@ public abstract class CameraWaveMixin {
 
     @Inject(method = "getFluidInCamera", at = @At("RETURN"), cancellable = true)
     private void sableSeas$dryHullCamera(CallbackInfoReturnable<FogType> cir) {
-        if (cir.getReturnValue() != FogType.WATER || !this.isInitialized()) return;
+        if (!this.isInitialized()) return;
         Entity entity = this.getEntity();
         if (entity == null) return;
         Vec3 pos = this.getPosition();
+        if(HullInteriorQuery.lavaDepth(entity.level(),pos.x,pos.y,pos.z)>0){
+            cir.setReturnValue(FogType.LAVA);
+            return;
+        }
+        if(cir.getReturnValue()!=FogType.WATER && cir.getReturnValue()!=FogType.LAVA)return;
         if ((HullInteriorQuery.isDryInterior(entity.level(), pos.x, pos.y, pos.z)
                 || HullInteriorQuery.isFloodInterior(entity.level(), pos.x, pos.y, pos.z))
                 && !FloodEntityMath.eyesInWater(HullInteriorQuery.floodLevelAt(entity.level(), pos.x, pos.y, pos.z))) {

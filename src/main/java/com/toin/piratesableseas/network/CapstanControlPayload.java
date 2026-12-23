@@ -42,7 +42,10 @@ public record CapstanControlPayload(boolean active, boolean positioning, double 
                 Vector3d world = SableSubLevelHandler.localToWorld(player.level(), new Vec3(payload.x(), payload.y(), payload.z()));
                 {
                     player.setPos(world == null ? payload.x() : world.x, world == null ? payload.y() : world.y, world == null ? payload.z() : world.z);
-                    if (payload.approaching()) player.setYRot(payload.yaw());
+                    if (payload.approaching()) {
+                        player.setYRot(net.minecraft.util.Mth.rotLerp(.32f,player.getYRot(),payload.yaw()));
+                        player.setXRot(net.minecraft.util.Mth.lerp(.24f,player.getXRot(),payload.pitch()));
+                    }
                 }
             }
         });

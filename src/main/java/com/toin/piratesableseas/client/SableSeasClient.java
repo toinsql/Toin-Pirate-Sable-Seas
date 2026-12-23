@@ -103,10 +103,16 @@ public class SableSeasClient {
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.LevelEvent.Unload event) -> {
             if (event.getLevel().isClientSide()) clearFloodEffects();
         });
+        NeoForge.EVENT_BUS.addListener(DeckCinema::draw);
+        NeoForge.EVENT_BUS.addListener(DeckCinema::camera);
+        NeoForge.EVENT_BUS.addListener(DeckCinema::hands);
         NeoForge.EVENT_BUS.addListener(WaveCommands::onRegisterClientCommands);
     }
 
     private static void clearFloodEffects() {
+        DeckCinema.clear();
+        LavaMask.clear();
+        com.toin.piratesableseas.navigation.WindSample.clear();
         com.toin.piratesableseas.ocean.OceanEnvironment.clearClientLakeEnclosures();
         com.toin.piratesableseas.flood.ClientFloodCache.clear();
         com.toin.piratesableseas.flood.SurfaceFloodData.CLIENT.clear();
@@ -120,6 +126,8 @@ public class SableSeasClient {
                 com.toin.piratesableseas.navigation.RigRenderer::new);
         event.registerBlockEntityRenderer(com.toin.piratesableseas.navigation.Rig.DRIVE.get(),
                 com.toin.piratesableseas.navigation.DeckWheelRenderer::new);
+        event.registerBlockEntityRenderer(com.toin.piratesableseas.hull.NavalParts.AXLE.get(),
+                com.toin.piratesableseas.navigation.ScrewRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.ANCHOR.get(), AnchorRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.ANCHOR_HEAD.get(), AnchorHeadRenderer::new);
     }
@@ -148,7 +156,7 @@ public class SableSeasClient {
 
     private static int lastSteer=2;
     private static void onMovementInput(MovementInputUpdateEvent event) {
-        if (!CapstanControlPayload.clientActive && WheelControl.client==null) return;
+        if (!CapstanControlPayload.clientActive && WheelControl.client==null && !DeckCinema.locked()) return;
         event.getInput().forwardImpulse = 0.0F;
         event.getInput().leftImpulse = 0.0F;
         event.getInput().jumping = false;
@@ -168,6 +176,7 @@ public class SableSeasClient {
         }
         com.toin.piratesableseas.navigation.SeaWindSound.update(mc);
         CapstanAnimation.tick(mc);
+        DeckCinema.tick(mc);
         var helm=WheelControl.client;
         if(helm!=null) {
             if(mc.level==null || mc.player==null || !mc.player.isAlive()
@@ -202,6 +211,7 @@ public class SableSeasClient {
         OceanTrails.tick(mc, ships);
         MarineAudio.mix(mc);
         HullInteriorQuery.publishClientSnapshot(mc.level);
+        LavaMask.tick(mc);
     }
 
     /**

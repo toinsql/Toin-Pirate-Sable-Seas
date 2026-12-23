@@ -12,13 +12,16 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /** A complete bounded grid or a set of changed indices in the same grid. */
 public record FloodSyncPayload(String shipId, int boxMinX, int boxMinY, int boxMinZ,
-        int sizeX, int sizeY, int sizeZ, boolean full, int[] indices, byte[] values) implements CustomPacketPayload {
+        int sizeX, int sizeY, int sizeZ, boolean full, int[] indices, byte[] values,boolean lava) implements CustomPacketPayload {
     public static final int MAX_CELLS = 65536;
     public static final Type<FloodSyncPayload> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(SableSeasMod.MOD_ID, "flood_sync"));
     public static final StreamCodec<FriendlyByteBuf, FloodSyncPayload> STREAM_CODEC =
             CustomPacketPayload.codec(FloodSyncPayload::write, FloodSyncPayload::new);
 
+    public FloodSyncPayload(String id,int x,int y,int z,int sx,int sy,int sz,boolean full,int[] indices,byte[] values){
+        this(id,x,y,z,sx,sy,sz,full,indices,values,false);
+    }
     public FloodSyncPayload {
         if (shipId == null || shipId.isEmpty() || shipId.length() > 128 || indices == null || values == null
                 || sizeX <= 0 || sizeY <= 0 || sizeZ <= 0
@@ -36,7 +39,7 @@ public record FloodSyncPayload(String shipId, int boxMinX, int boxMinY, int boxM
     public FloodSyncPayload(FriendlyByteBuf buf) {
         this(ByteBufCodecs.stringUtf8(128).decode(buf), ByteBufCodecs.INT.decode(buf), ByteBufCodecs.INT.decode(buf),
                 ByteBufCodecs.INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf),
-                ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.BOOL.decode(buf), readIndices(buf), buf.readByteArray(MAX_CELLS));
+                ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.BOOL.decode(buf), readIndices(buf), buf.readByteArray(MAX_CELLS),buf.readBoolean());
     }
 
     private static int[] readIndices(ByteBuf buf) {
@@ -54,7 +57,7 @@ public record FloodSyncPayload(String shipId, int boxMinX, int boxMinY, int boxM
         ByteBufCodecs.BOOL.encode(buf, full);
         ByteBufCodecs.VAR_INT.encode(buf, indices.length);
         for (int index : indices) ByteBufCodecs.VAR_INT.encode(buf, index);
-        buf.writeByteArray(values);
+        buf.writeByteArray(values);buf.writeBoolean(lava);
     }
 
     @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }

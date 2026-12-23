@@ -20,6 +20,7 @@ public abstract class CapstanCameraMixin {
     @Inject(method = "turn", at = @At("HEAD"), cancellable = true)
     private void sableseas$lockOperatorLook(double yaw, double pitch, CallbackInfo callback) {
         var mc = Minecraft.getInstance();
+        if ((Object)this==mc.player && com.toin.piratesableseas.client.DeckCinema.locked()) { callback.cancel(); return; }
         if (!CapstanControlPayload.clientActive || (Object) this != mc.player) return;
         if (CapstanControlPayload.clientApproaching || mc.options.keyUp.isDown()) {
             callback.cancel();

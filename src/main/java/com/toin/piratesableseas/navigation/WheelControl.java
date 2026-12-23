@@ -79,7 +79,7 @@ public record WheelControl(BlockPos pos,int command,Vec3 station) implements Cus
             // Sable already moves the local player. Avoid snapping back to every network snapshot.
             if(arriving || packet.command==3 || p.distanceToSqr(target)>.25) p.setPos(target);
             float yaw=heading(p,pos,wheel.getBlockState().getValue(DeckWheel.FACING));
-            if(packet.command==3 && arriving) p.setYRot(yaw);
+            if(packet.command==3) p.setYRot(net.minecraft.util.Mth.rotLerp(.33f,p.getYRot(),yaw));
             p.setYBodyRot(yaw);
         });
     }

@@ -124,7 +124,10 @@ public final class FloodRenderer {
                     FloodSurfaceMath.updateFullCells(displayedLevels, full);
                     TextureAtlasSprite flow = mc.getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(FLOW);
                     var ingress = FloodIngressRenderer.prepare(level, ship, flood, displayedLevels, full, visual.ingress(), chunks, pose, partial);
-                    drawn |= renderShip(shaders,level, flood, displayedLevels, full, ingress, chunks, pose, stack.last(), consumer, sprite, flow);
+                    boolean lava=ClientFloodCache.lava(ship.getUniqueId().toString());
+                    var still=lava?mc.getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(ResourceLocation.withDefaultNamespace("block/lava_still")):sprite;
+                    if(lava)flow=mc.getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(ResourceLocation.withDefaultNamespace("block/lava_flow"));
+                    drawn |= renderShip(shaders,level, flood, displayedLevels, full, ingress, chunks, pose, stack.last(), consumer, still, flow);
                 }
                 finally {
                     if (iris != null) IrisCompat.endWaterBlock(iris);
@@ -183,7 +186,9 @@ public final class FloodRenderer {
                     transform(pose, bx + 0.5, by + 0.5, bz + 0.5, world);
                     biome.set(world[0], world[1], world[2]);
                     // The exterior mesh has already sampled the blended biome tint this frame.
-                    int color = OceanRenderer.sampleWaterColor((float)world[0], (float)world[2]);
+                    boolean lava=sprite.contents().name().getPath().endsWith("lava_still");
+                    if(lava)light=LightTexture.FULL_BRIGHT;
+                    int color = lava?0xffffff:OceanRenderer.sampleWaterColor((float)world[0], (float)world[2]);
                     if (color == 0) color = level.hasChunk(biome.getX() >> 4, biome.getZ() >> 4)
                             ? level.getBiome(biome).value().getWaterColor() : 0x3F76E4;
                     float r = ((color >> 16) & 255) / 255.0f, g = ((color >> 8) & 255) / 255.0f, b = (color & 255) / 255.0f;

@@ -222,6 +222,27 @@ public final class FloodGrid {
         return changed;
     }
 
+    /** Equalize gravitational head along each shared face, including inverted hulls. */
+    public void tilt(HullInteriorMap.SolidQuery solid,double gx,double gy,double gz){
+        if(gy>.99999)return;
+        double[] slope={gx,gz,gy};
+        for(int y=interior.minY();y<=interior.maxY();y++)
+            for(int z=interior.minZ();z<=interior.maxZ();z++)
+                for(int x=interior.minX();x<=interior.maxX();x++){
+                    if(!interior.isInterior(x,y,z)||solid.isSolid(x,y,z))continue;
+                    int i=index(x,y,z);
+                    for(int n=0;n<3;n++){
+                        int[] d=FACES[n*2];
+                        int a=x+d[0],b=y+d[1],c=z+d[2];
+                        if(!interior.isInterior(a,b,c)||solid.isSolid(a,b,c))continue;
+                        int j=index(a,b,c);
+                        double head=level[i]-level[j]-slope[n];
+                        float flow=(float)Math.clamp(head*.25,-Math.min(level[j],1-level[i]),Math.min(level[i],1-level[j]));
+                        level[i]-=flow;level[j]+=flow;
+                    }
+                }
+    }
+
     private boolean supported(HullInteriorMap.SolidQuery solid, int x, int y, int z) {
         if (!interior.isInterior(x, y, z) || solid.isSolid(x, y, z)) return false;
         if (solid.isSolid(x, y - 1, z)) return true;

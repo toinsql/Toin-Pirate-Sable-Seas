@@ -1,5 +1,7 @@
 # Casco realista · proposta para aprovação
 
+> Aprovado em 23/12/2026 e implementado na 0.5.0. O comportamento entregue e os limites estão em [CASCO.md](CASCO.md).
+
 23/12/2026 · Sable Seas 0.4.0 · `codex/m8-flooding` · **Somente planejamento. Nenhuma etapa física ativada.**
 
 [Mapa do código e outros pedidos](CASCO_LEITURA.md) · [Estudo naval com fontes](CASCO_FISICA.md) · [Oficina com quatro plantas](CASCO_OFICINA.md) · [Roteiro M19 anterior](../../ROADMAP_PROMPTS_M19_PLUS.md)

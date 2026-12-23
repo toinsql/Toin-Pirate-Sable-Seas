@@ -99,7 +99,8 @@ public final class Navigation {
                 world==null?pos.getX():world.x,world==null?pos.getZ():world.z);
         // Gerstner uses k·x + omega*t, so the crest travels opposite its wave vector.
         double heading=config.windAngle()+(config.speedScale()<0?0:180);
-        return SailingMath.wind(heading,config.windSpeed(),level.getGameTime() / 20.,
+        var point=world==null?pos:BlockPos.containing(world.x,world.y,world.z);
+        return SailingMath.wind(heading,config.windSpeed()*WindZones.factor(level,point,pos),level.getGameTime() / 20.,
                 world == null ? pos.getX() : world.x, world == null ? pos.getZ() : world.z,
                 level.isThundering() ? 1 : level.isRaining() ? .5 : 0);
     }
@@ -152,12 +153,27 @@ public final class Navigation {
             int percent=Math.round(100*flood.volume()/flood.interiorCells());
             water=(percent>=65?"Alagamento crítico ":"Água ")+percent+"% • aberturas "+flood.openings();
         }
-        return NavalCombat.watch(level,ship.getUniqueId())+" • "+water+" • avarias "+damaged
+        String naval=ship instanceof dev.ryanhcode.sable.sublevel.ServerSubLevel body?
+                com.toin.piratesableseas.hull.NavalPhysics.report(level,body,level.dimension()==Level.NETHER)+"\n":"";
+        return naval+NavalCombat.watch(level,ship.getUniqueId())+" • "+water+" • avarias "+damaged
                 +" • cabos "+count+" • "+(load>=1?"Sobrecarga ":"pico atual ")+Math.round(100*load)+"%";
     }
 
     public static void tick(ServerLevel level) {
         if (level.getGameTime()%1200==0) NavalCombat.expire(level);
+        WinchControl.tick(level);
+        if(WindZones.dynamic() && level.getGameTime()%5==0){
+            for(var p:level.players()){
+                var eye=BlockPos.containing(p.getEyePosition());
+                net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p,new WindSample(level.dimension().location(),
+                        eye,(float)WindZones.external(level,eye),level.getGameTime()+15));
+            }
+            for(var r:loaded)if(r.getLevel()==level && !r.isRemoved() && (r.hasSail || r.kind==Rig.WIND_CHICKEN)){
+                var key=r.getBlockPos();
+                var world=localToWorld(level,key.getCenter());
+                WindSample.send(level,key,world==null?key:BlockPos.containing(world.x,world.y,world.z));
+            }
+        }
         if (loaded.isEmpty()) return;
         Map<SubLevel,List<RigEntity>> ships = new IdentityHashMap<>();
         for (var r:loaded) if (r.getLevel()==level && r.kind==Rig.MAST_BAND) r.supportMask=0;
@@ -165,7 +181,7 @@ public final class Navigation {
             if (r.isRemoved() || r.getLevel() != level || !level.hasChunkAt(r.getBlockPos())) continue;
 
             if (r.kind == Rig.HELM || r.kind == Rig.SAIL_WINCH) {
-                float rpm = shaftSpeed(level,r);
+                float rpm = WinchControl.occupied(r)?0:shaftSpeed(level,r);
                 if (rpm != 0 && r.damage < 4) {
                     r.travel += rpm/64.;
                     int step = (int)r.travel;
@@ -182,7 +198,7 @@ public final class Navigation {
                     }
                 }
             }
-            if (r.kind == Rig.SAIL_WINCH) {
+            if (r.kind == Rig.SAIL_WINCH && !WinchControl.occupied(r)) {
                 int power = level.getBestNeighborSignal(r.getBlockPos());
                 if (power != r.signal) {
                     r.signal = power;
@@ -201,7 +217,7 @@ public final class Navigation {
             }
             if (r.measured && r.blocked) r.target=0;
             if (r.hasSail && r.opening != r.target) {
-                r.opening += Integer.signum(r.target - r.opening);
+                r.opening += Math.clamp(r.target-r.opening,-2,2);
                 if (r.opening % 4 == 0 || r.opening == r.target) r.sync();
                 else r.setChanged();
             }
@@ -308,6 +324,12 @@ public final class Navigation {
             double ahead = 0, lateral = 0;
             if (r.hasSail) {
                 if(r.facing()!=dir) continue;
+                var flow=wind(level,block);
+                wind.set(flow.x(),0,flow.z());
+                if(wind.lengthSquared()<1e-9) {
+                    if(r.pressure!=0) {r.pressure=0;r.sync();}
+                    continue;
+                }
                 double trim = Math.toRadians(r.angle + r.facing().toYRot() - dir.toYRot());
                 double pressure = ((wind.dot(bow)-fwd)*Math.cos(trim) + (wind.dot(side)-slip)*Math.sin(trim))*r.exposure;
                 int bracing=Integer.bitCount(r.supportMask);
@@ -339,8 +361,11 @@ public final class Navigation {
                 lateral = SailingMath.lateral(fwd,slip,0,surface-point.y+.5)
                         * (4-r.damage)/4. / Math.sqrt(keels);
             }
+            // Limit the heel lever of the keel assist. Native fluid drag already acts below the waterline.
+            var center=shipCenter(level,block);
+            double height=center==null?point.y:Math.max(point.y,center.y-.65);
             applyForceAtWorldPoint(level,block,mass*(ahead*bow.x+lateral*side.x),0,
-                    mass*(ahead*bow.z+lateral*side.z),point.x,point.y,point.z,.05);
+                    mass*(ahead*bow.z+lateral*side.z),point.x,height,point.z,.05);
         }
     }
 }

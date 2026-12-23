@@ -80,7 +80,6 @@
   "sableseas.configuration.title": "Sable Seas Configuration",
   "sableseas.configuration.section.sableseas.client.toml": "Client Graphics Configuration",
   "sableseas.configuration.section.sableseas.client.toml.button": "Edit",
-
   "sableseas.configuration.preset": "Graphics Preset",
   "sableseas.configuration.preset.tooltip": "Overall graphics quality preset (LOW, MEDIUM, HIGH, ULTRA, CUSTOM). CUSTOM allows manual radius and octave tweaking below.",
   "sableseas.configuration.preset.low": "Low",
@@ -88,22 +87,16 @@
   "sableseas.configuration.preset.high": "High",
   "sableseas.configuration.preset.ultra": "Ultra",
   "sableseas.configuration.preset.custom": "Custom",
-
   "sableseas.configuration.nearRadius": "Ring 0 Radius",
   "sableseas.configuration.nearRadius.tooltip": "Radius of Ring 0 in blocks (fine 1m LOD grid, near camera). Used when preset is CUSTOM.",
-
   "sableseas.configuration.midRadius": "Ring 1 Radius",
   "sableseas.configuration.midRadius.tooltip": "Radius of Ring 1 in blocks (medium 4m LOD grid). Must be greater than Ring 0 radius. Used when preset is CUSTOM.",
-
   "sableseas.configuration.farDistance": "Far Render Distance",
   "sableseas.configuration.farDistance.tooltip": "Maximum ocean render distance in blocks (far 16m LOD grid). Capped by player render distance. Used when preset is CUSTOM.",
-
   "sableseas.configuration.foamDistance": "Foam Render Distance",
   "sableseas.configuration.foamDistance.tooltip": "Maximum distance in blocks from the camera where dynamic ocean wave foam is rendered. Used when preset is CUSTOM.",
-
   "sableseas.configuration.farOctaves": "Far Wave Octaves",
   "sableseas.configuration.farOctaves.tooltip": "Number of wave octaves evaluated for distant LOD mesh vertices. Used when preset is CUSTOM.",
-
   "sableseas.configuration.texturedFoam": "Textured Foam",
   "sableseas.configuration.texturedFoam.tooltip": "Enables textured foam overlays on breaking wave crests.",
   "block.sableseas.cable_guide": "Straight Cable Guide",
@@ -111,5 +104,30 @@
   "item.sableseas.repair_plank": "Hull Repair Planks",
   "item.sableseas.wooden_bucket": "Wooden Bucket",
   "item.sableseas.wooden_water_bucket": "Wooden Bucket with Flood Water",
-  "message.sableseas.no_flood_water": "No flood water here"
+  "message.sableseas.no_flood_water": "No flood water here",
+  "block.sableseas.hull_panel": "Hull panel",
+  "block.sableseas.bulkhead": "Bulkhead",
+  "block.sableseas.bilge": "Bilge corner",
+  "block.sableseas.obsidian_bilge": "Obsidian bilge",
+  "block.sableseas.obsidian_plate": "Hollow obsidian plate",
+  "block.sableseas.obsidian_seal": "Obsidian shaft seal",
+  "block.sableseas.obsidian_propeller": "Obsidian propeller",
+  "item.sableseas.obsidian_patch": "Thermal patch",
+  "item.sableseas.naval_manual": "Shipwright’s handbook",
+  "item.sableseas.hull_gauge": "Draft gauge",
+  "naval.gauge.aim": "Use on an assembled hull. Sneak for lava.",
+  "naval.title.0": "Before launch",
+  "naval.page.0": "Assemble the vessel and use the gauge on its hull. Draft measures immersion. Leave a block of freeboard and check under load. Rough seas need extra margin.",
+  "naval.title.1": "Barge • 11 × 7",
+  "naval.page.1": "Build a 77-block floor and three rings of 32. Keep the 135 interior cells dry. Install machinery low and central. If GM is negative, lower the weight or widen the hull.",
+  "naval.title.2": "Fine bow • plan",
+  "naval.page.2": "Keep the first seven rows of the barge. Copy these walls for the last four rows and fill the floor between them. Check trim. The bow now has less volume.",
+  "naval.title.3": "Twin hulls",
+  "naval.page.3": "Build two 11 × 3 boxes four layers high. Leave a gap of three blocks and join at the top. The gap has no lift. Subdivide holds. Remove water after repairs.",
+  "naval.title.4": "Obsidian freighter",
+  "naval.page.4": "Use a 21 × 11 floor and five rings of 60 plates. Fit a shaft seal and horizontal propeller outside the stern. Connect Create power. Sneak with the gauge. Check immersion and cladding.",
+  "naval.title.5": "Crew and damage",
+  "naval.page.5": "At a linked winch hold W to furl or S to open. Sneak releases. Patch leaks with a plank or thermal patch. Wooden buckets are water only. Watch your propeller and protection in lava. Sneak with an iron bucket to remove lava.",
+  "naval.switch": "Data / cross section",
+  "naval.legend": "G • gravity     B • buoyancy     Red • risk"
 }

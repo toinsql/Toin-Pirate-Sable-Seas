@@ -1,0 +1,115 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "minecraft:block/obsidian",
+    "w": "minecraft:block/stripped_spruce_log",
+    "p": "minecraft:block/spruce_planks",
+    "b": "minecraft:block/polished_deepslate",
+    "g": "minecraft:block/gold_block",
+    "r": "minecraft:block/hay_block_side",
+    "c": "minecraft:block/white_wool",
+    "o": "minecraft:block/obsidian",
+    "i": "minecraft:block/iron_block",
+    "d": "minecraft:block/dark_oak_planks",
+    "u": "minecraft:block/copper_block",
+    "t": "minecraft:block/red_wool"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        5,
+        -1
+      ],
+      "to": [
+        15,
+        11,
+        0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#o"
+        },
+        "west": {
+          "texture": "#o"
+        },
+        "south": {
+          "texture": "#o"
+        },
+        "east": {
+          "texture": "#o"
+        },
+        "up": {
+          "texture": "#o"
+        },
+        "down": {
+          "texture": "#o"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        7,
+        -1.2
+      ],
+      "to": [
+        4,
+        9,
+        -1.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#u"
+        },
+        "west": {
+          "texture": "#u"
+        },
+        "south": {
+          "texture": "#u"
+        },
+        "east": {
+          "texture": "#u"
+        },
+        "up": {
+          "texture": "#u"
+        },
+        "down": {
+          "texture": "#u"
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        7,
+        -1.2
+      ],
+      "to": [
+        14,
+        9,
+        -1.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#u"
+        },
+        "west": {
+          "texture": "#u"
+        },
+        "south": {
+          "texture": "#u"
+        },
+        "east": {
+          "texture": "#u"
+        },
+        "up": {
+          "texture": "#u"
+        },
+        "down": {
+          "texture": "#u"
+        }
+      }
+    }
+  ]
+}

@@ -20,16 +20,16 @@ public record HullDamagePayload(List<HullDamageData.Damage> entries) implements 
         int size = b.readVarInt(); if (size < 0 || size > HullDamageData.LIMIT) throw new IllegalArgumentException("Invalid breach count");
         var entries = new java.util.ArrayList<HullDamageData.Damage>(size);
         for (int i = 0; i < size; i++) {
-            long pos = b.readLong(); String id = b.readUtf(128); int face = b.readUnsignedByte(), patches = b.readUnsignedByte();
+            long pos = b.readLong(); String id = b.readUtf(128); int face = b.readUnsignedByte(), patches = b.readVarInt();
             String block = b.readUtf(128);
-            if (face < 2 || face > 5 || (patches & ~60) != 0) throw new IllegalArgumentException("Invalid breach face");
+            if (face < 2 || face > 5 || (patches & ~0x3fffc) != 0) throw new IllegalArgumentException("Invalid breach face");
             entries.add(new HullDamageData.Damage(pos, id, Direction.from3DDataValue(face), patches, block));
         }
         return new HullDamagePayload(entries);
     }
     private void write(FriendlyByteBuf b) {
         b.writeVarInt(entries.size());
-        for (var d : entries) { b.writeLong(d.pos()); b.writeUtf(d.shipId(), 128); b.writeByte(d.outside().get3DDataValue()); b.writeByte(d.patches()); b.writeUtf(d.blockId(), 128); }
+        for (var d : entries) { b.writeLong(d.pos()); b.writeUtf(d.shipId(), 128); b.writeByte(d.outside().get3DDataValue()); b.writeVarInt(d.patches()); b.writeUtf(d.blockId(), 128); }
     }
     @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     public static void handle(HullDamagePayload payload, IPayloadContext context) {

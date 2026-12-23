@@ -52,6 +52,7 @@ public class SableSeasMod {
 
     public SableSeasMod(IEventBus modEventBus, ModContainer modContainer) {
         com.toin.piratesableseas.navigation.Rig.init();
+        com.toin.piratesableseas.hull.NavalParts.init();
         ModBlocks.register(modEventBus);
         ModItems.register(modEventBus);
         ModEntities.register(modEventBus);
@@ -79,6 +80,7 @@ public class SableSeasMod {
         NeoForge.EVENT_BUS.addListener(this::onPlayerLoggedIn);
         NeoForge.EVENT_BUS.addListener(com.toin.piratesableseas.entity.ThrowWaterEvents::onRightClickItem);
         NeoForge.EVENT_BUS.addListener(com.toin.piratesableseas.entity.ThrowWaterEvents::onRightClickBlock);
+        NeoForge.EVENT_BUS.addListener(com.toin.piratesableseas.flood.ShipFloodManager::removeLava);
         NeoForge.EVENT_BUS.addListener(com.toin.piratesableseas.hull.HullDamageManager::repair);
         NeoForge.EVENT_BUS.addListener(com.toin.piratesableseas.hull.HullDamageManager::projectile);
         NeoForge.EVENT_BUS.addListener(com.toin.piratesableseas.navigation.NavalCombat::projectile);
@@ -155,6 +157,15 @@ public class SableSeasMod {
 
     private void registerPayloads(final RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(MOD_ID).versioned("2");
+        registrar.playToClient(com.toin.piratesableseas.hull.HullReading.TYPE,
+                com.toin.piratesableseas.hull.HullReading.CODEC,
+                com.toin.piratesableseas.hull.HullReading::handle);
+        registrar.playToClient(com.toin.piratesableseas.navigation.WindSample.TYPE,
+                com.toin.piratesableseas.navigation.WindSample.CODEC,
+                com.toin.piratesableseas.navigation.WindSample::handle);
+        registrar.playBidirectional(com.toin.piratesableseas.navigation.WinchControl.TYPE,
+                com.toin.piratesableseas.navigation.WinchControl.CODEC,
+                com.toin.piratesableseas.navigation.WinchControl::handle);
         registrar.playBidirectional(com.toin.piratesableseas.navigation.WheelControl.TYPE,
                 com.toin.piratesableseas.navigation.WheelControl.CODEC,
                 com.toin.piratesableseas.navigation.WheelControl::handle);

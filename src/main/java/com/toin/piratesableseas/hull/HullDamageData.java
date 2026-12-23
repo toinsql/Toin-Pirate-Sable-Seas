@@ -14,11 +14,30 @@ public final class HullDamageData extends SavedData {
     public static final int LIMIT = 4096;
     private static final Factory<HullDamageData> FACTORY = new Factory<>(HullDamageData::new, HullDamageData::read);
     public record Damage(long pos, String shipId, Direction outside, int patches, String blockId) {
+        // Low six bits are face flags, 6-7 the hole grade, 8-15 the two rotations, 16-17 the repair material.
+        public int grade(){return (patches>>6)&3;}
+        public Damage reopen(){
+            int flags=(patches&0xff00) | Math.min(3,grade()+1)<<6;
+            return new Damage(pos,shipId,outside,flags,blockId);
+        }
+        public boolean thermal(Direction face){return (patches&(face==outside?65536:131072))!=0;}
+        public Damage repair(Direction face,boolean thermal){
+            var d=patch(face);
+            return !thermal?d:new Damage(pos,shipId,outside,d.patches|(face==outside?65536:131072),blockId);
+        }
         public boolean leaks() { return BreachMath.leaks(patches, outside.get3DDataValue(), outside.getOpposite().get3DDataValue()); }
         public boolean patched(Direction face) { return BreachMath.patched(patches, face.get3DDataValue()); }
-        public Damage patch(Direction face) { return new Damage(pos, shipId, outside, BreachMath.patch(patches, face.get3DDataValue()), blockId); }
+        private int shift(Direction face) { return face==outside ? 8 : 12; }
+        public int rotation(Direction face) { return ((patches >> shift(face)) & 15) * 3 - 21; }
+        private int rotated(Direction face) {
+            int offset=shift(face), old=(patches>>offset)&15;
+            int next=(old+java.util.concurrent.ThreadLocalRandom.current().nextInt(1,15))%15;
+            return (patches & ~(15<<offset)) | (next<<offset);
+        }
+        public Damage patch(Direction face) { return new Damage(pos, shipId, outside, BreachMath.patch(rotated(face),face.get3DDataValue()), blockId); }
     }
     public final Map<Long, Damage> damage = new HashMap<>();
+    final Map<Long,Long> lastImpact = new HashMap<>();
     public long revision;
     long syncedRevision = Long.MIN_VALUE;
     final java.util.Set<java.util.UUID> receivers = new java.util.HashSet<>();
@@ -32,7 +51,7 @@ public final class HullDamageData extends SavedData {
             CompoundTag t = entries.getCompound(i);
             int face = t.getInt("face");
             if (face < 2 || face > 5 || t.getString("ship").isEmpty() || t.getString("block").isEmpty()) continue;
-            Damage value = new Damage(t.getLong("pos"), t.getString("ship"), Direction.from3DDataValue(face), t.getInt("patches") & 60, t.getString("block"));
+            Damage value = new Damage(t.getLong("pos"), t.getString("ship"), Direction.from3DDataValue(face), t.getInt("patches") & 0x3fffc, t.getString("block"));
             data.damage.put(value.pos(), value);
         }
         return data;

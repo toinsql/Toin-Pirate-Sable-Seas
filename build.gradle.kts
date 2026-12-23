@@ -82,6 +82,9 @@ neoForge {
 
 dependencies {
     compileOnly(fileTree("run/mods") { include("*.jar") })
+    compileOnly(zipTree("run/mods/sable-neoforge-1.21.1-2.0.5.jar").matching {
+        include("META-INF/jarjar/*sable_rapier*.jar")
+    })
     compileOnly(zipTree("run/mods/create-aeronautics-bundled-1.21.1-1.3.2.jar").matching {
         include("META-INF/jarjar/*simulated*.jar")
     })

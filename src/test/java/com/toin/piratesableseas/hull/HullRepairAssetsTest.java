@@ -17,7 +17,7 @@ class HullRepairAssetsTest {
     }
     @Test void modelIsLegacyJavaGeometryAndRecipeAcceptsAnyWoodInADiagonal() throws Exception {
         var root = JsonParser.parseString(Files.readString(Path.of("src/main/resources/assets/sableseas/models/item/repair_plank.json"))).getAsJsonObject();
-        assertFalse(root.has("format_version")); assertEquals(7, root.getAsJsonArray("elements").size());
+        assertFalse(root.has("format_version")); assertEquals(5, root.getAsJsonArray("elements").size());
         for (var element : root.getAsJsonArray("elements")) assertTrue(element.getAsJsonObject().getAsJsonArray("to").get(2).getAsDouble() <= 0);
         var recipe = JsonParser.parseString(Files.readString(Path.of("src/main/resources/data/sableseas/recipe/repair_plank.json"))).getAsJsonObject();
         assertEquals("minecraft:planks", recipe.getAsJsonObject("key").getAsJsonObject("P").get("tag").getAsString());

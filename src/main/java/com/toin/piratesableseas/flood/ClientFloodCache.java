@@ -19,7 +19,9 @@ public final class ClientFloodCache {
     public record ClientFlood(int minX, int minY, int minZ, int sizeX, int sizeY, int sizeZ, float[] levels) {}
 
     public static ClientFlood get(String shipId) { return SHIPS.get(shipId); }
-    public static void clear() { SHIPS.clear(); VISUALS.clear(); renderTime = 0; }
+    private static final java.util.Set<String> molten=new java.util.HashSet<>();
+    public static boolean lava(String id){return molten.contains(id);}
+    public static void clear() { molten.clear(); SHIPS.clear(); VISUALS.clear(); renderTime = 0; }
 
     /** Render-only interpolation; gameplay queries continue to use the authoritative snapshot. */
     public static float[] renderLevels(String shipId, double time) {
@@ -43,6 +45,7 @@ public final class ClientFloodCache {
     }
 
     public static void accept(FloodSyncPayload payload) {
+        if(payload.lava()) molten.add(payload.shipId()); else molten.remove(payload.shipId());
         ClientFlood state = SHIPS.get(payload.shipId());
         if (payload.full()) {
             float[] levels = new float[payload.values().length];

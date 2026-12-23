@@ -17,6 +17,7 @@ Os caminhos Java abaixo são relativos a `src/main/java/com/toin/piratesableseas
 | Onda, costa, espuma e correntes | `ocean/GerstnerOcean.java`, `ocean/OceanEnvironment.java`, `ocean/CoastalWaveField.java`, `client/OceanRenderer.java`, `mixin/client/LevelWaveMixin.java` |
 | Física e integração Sable | `compat/aeronautics/SableSubLevelHandler.java` e mixins de jogadores, entidades e barcos |
 | Âncora, cabrestante, Steel Rope e guias | `anchor/AnchorBlockEntity.java`, `anchor/SteelRopeHolderBehavior.java`, `item/SteelRopeItem.java`, `client/CapstanAnimation.java`, `network/Capstan*Payload.java` e [fontes Blockbench](tools/blockbench/README.md) |
+| Casco, empuxo, lava e vento local | `hull/NavalPhysics.java`, `hull/HullShape.java`, `hull/Hydrostatics.java`, `hull/NavalParts.java`, `navigation/WindZones.java`, `navigation/WinchControl.java`, `client/DeckCinema.java` e [guia](docs/notes/CASCO.md) |
 | Oclusão, interior seco e vidro | `hull/HullInteriorManager.java`, `hull/HullInteriorQuery.java`, `client/HullWaveContact.java`, `client/MarineViewRenderer.java`, `client/SdvMarineView.java`, `client/ShipWindowViewRenderer.java` |
 | Alagamento, peso e renderização interna | `flood/FloodGrid.java`, `flood/ShipFloodManager.java`, `flood/FloodBuoyancyMath.java`, `flood/FloodSavedData.java`, `network/FloodSyncPayload.java`, `client/FloodRenderer.java` |
 | Configuração, comandos e recursos | `SableSeasConfig.java`, `ocean/OceanConfig.java`, `command/`, `src/main/resources/sableseas.mixins.json` e `src/main/resources/assets/sableseas/` a partir da raiz |

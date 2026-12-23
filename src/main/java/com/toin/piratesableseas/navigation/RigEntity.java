@@ -299,7 +299,10 @@ public final class RigEntity extends BlockEntity {
                 return;
             }
             if (s.is(Items.SHEARS) && offset!=null) { rigging.release(this,false); return; }
-            else { SheetTool.operate(this,p); return; }
+            else if(kind==Rig.SAIL_WINCH && p instanceof net.minecraft.server.level.ServerPlayer server
+                    && end!=null && end.hasSail && !rigging.sheet) WinchControl.board(server,this,end);
+            else SheetTool.operate(this,p);
+            return;
         } else if (kind.carrier()) {
             if (s.is(Rig.SAIL.get()) && !hasSail) {
                 var plan=s.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();

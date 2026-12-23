@@ -46,7 +46,8 @@ final class CanvasMesh {
         for(int step=0;step<6 && last+1./60<=now+1e-9;step++) {
             last+=1./60;
             double prev=opening;
-            opening+=Math.clamp(target-opening,-.013,.013);
+            opening+=Math.clamp((target-opening)*.38,-.018,.018);
+            if(Math.abs(target-opening)<.0001) opening=target;
             if (prev!=opening) rest();
             normals();
             integrate(normalWind,across,mass,wet,gx,gy,gz);

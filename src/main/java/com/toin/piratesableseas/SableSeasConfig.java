@@ -13,6 +13,8 @@ public class SableSeasConfig {
     public static final ModConfigSpec COMMON_SPEC;
     public static final ModConfigSpec.ConfigValue<String> marineProfiles;
     public static final ModConfigSpec SERVER_SPEC;
+    public static final ModConfigSpec.ConfigValue<String> calmZones;
+    public static final ModConfigSpec.BooleanValue displacement;
     public static final ModConfigSpec.BooleanValue sailImages;
     public static final ModConfigSpec.BooleanValue floodingEnabled;
     public static final ModConfigSpec.DoubleValue floodRate;
@@ -131,6 +133,10 @@ public class SableSeasConfig {
                 "Separate biome profiles with ;. Optional weather, wind speed (1-50 m/s) and bearing (degrees).",
                 "Example: minecraft:ocean=sailing|10|90;minecraft:ocean@thunder=rough|22|130")
                 .define("marineProfiles", "");
+        calmZones=serverBuilder.comment("Separate rules with ; e.g. dimension minecraft:the_nether;biome minecraft:plains;box minecraft:overworld 0 50 0 100 90 100")
+                .define("calmZones","dimension minecraft:the_nether");
+        displacement=serverBuilder.comment("Use geometry and physical mass instead of legacy water support.")
+                .worldRestart().define("displacement",true);
         serverBuilder.push("flooding");
         floodingEnabled = serverBuilder.define("enabled", true);
         floodRate = serverBuilder.defineInRange("rate", 0.3, 0.0, 10.0);

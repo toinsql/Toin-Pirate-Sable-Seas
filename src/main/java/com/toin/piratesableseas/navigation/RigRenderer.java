@@ -50,6 +50,16 @@ public final class RigRenderer implements BlockEntityRenderer<RigEntity> {
         pose.translate(.5,.5,.5);
         if (r.offset!=null) {
             rope(r,now,pose,vc,light);
+            if(r.kind==Rig.SAIL_WINCH && SheetTool.endpoint(r) !=null) {
+                var sail=SheetTool.endpoint(r);
+                double a=surface(sail,now,motion(sail,now)).opening*6*Math.PI;
+                pose.pushPose();
+                pose.mulPose(Axis.YP.rotationDegrees(-r.facing().toYRot()));
+                double x=.22*Math.cos(a),y=.22*Math.sin(a);
+                segment(pose,vc,light,0,0,.34,x,y,.34,.05,0xd09c46);
+                segment(pose,vc,light,x,y,.34,x,y,.49,.0625,0x5b321e);
+                pose.popPose();
+            }
         } else if (r.kind == Rig.PULLEY) {
             var pivot=r.guidePivot();
             if (pivot!=null) {

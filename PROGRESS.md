@@ -1,5 +1,15 @@
 # Sable Seas - Progress
 
+## 23/12/2026 — Casco realista, lava e estações do convés na 0.5.0
+
+Em `codex/m8-flooding`, NavalPhysics substitui o suporte proporcional à massa por empuxo integrado sobre blocos e porão. HullPipelineMixin zera o volume nativo do Sable apenas nos plots, para não somar dois empuxos. [Guia de uso](docs/notes/CASCO.md).
+
+- O código principal veio do chat do Codex. A revisão no Claude Code acrescentou sustentação enquanto o mapa de cascos grandes é calculado, amostra de onda por coluna, agrupamento 2 × 2 × 2 do interior, reaproveitamento do mapa grande sem mudança, máscara de lava no cliente, braços em primeira pessoa no guincho e tags de mineração.
+- A galeria revelou painéis borrados pelo desfoque do menu e um cubo de lava na célula do motor. Ambos corrigidos e fotografados de novo.
+- 16 GameTests passaram. Casco de obsidiana estável na lava e 1,03 bloco de avanço em 40 ticks a 192 RPM. Casco de 43 × 43 × 12 não caiu durante o cálculo assíncrono e custou mediana de 2,9 ms por tick, máximo de 7,4 ms. As correções visuais posteriores não repetiram os GameTests.
+- 501 JUnit aprovados e 3 ignorados no build final. JAR sem classes de teste. SHA-256 `8e5944e5804ed2b544b39555a57c1fd748fb92803b1bab4cde1a91b6454dfe48`.
+- Sem ensaio no Nether, multiplayer, com shaders ou em mar aberto com ondas nesta versão. Uma rodada de GameTests ocorreu com o cliente de outro projeto aberto. As seguintes aguardaram o fechamento.
+
 ## 23/12/2026 — Ambiente marítimo e navegação na 0.4.0
 
 O clique manual do guincho foi substituído por sons ligados ao movimento real da vela, inclusive por acionamento mecânico. O servidor projeta a posição no mundo. A abertura, o recolhimento, a amarração, os cabos, o estalo e o rasgo usam 14 arquivos gerados por `tools/rigging-audio.py`. A mesa, as ferramentas, o timão, os reparos e a entrada de água por avaria usam também sons do jogo. Prévia local mixada de 16 s em `build/Sable-Seas-0.4.0-velas.mp3`.

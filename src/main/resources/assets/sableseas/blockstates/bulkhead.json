@@ -1,0 +1,24 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "sableseas:block/bulkhead",
+      "y": 0,
+      "x": 0
+    },
+    "facing=east": {
+      "model": "sableseas:block/bulkhead",
+      "y": 90,
+      "x": 0
+    },
+    "facing=south": {
+      "model": "sableseas:block/bulkhead",
+      "y": 180,
+      "x": 0
+    },
+    "facing=west": {
+      "model": "sableseas:block/bulkhead",
+      "y": 270,
+      "x": 0
+    }
+  }
+}

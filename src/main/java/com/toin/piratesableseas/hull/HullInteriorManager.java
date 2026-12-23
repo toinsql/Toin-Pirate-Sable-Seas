@@ -64,9 +64,13 @@ public final class HullInteriorManager {
             return !dirty && matches(map, bounds) && tick >= checkedAt && tick - checkedAt < REFRESH_TICKS;
         }
 
+        boolean unchanged(BlockSnapshot snapshot, Bounds bounds) {
+            return matches(map, bounds) && snapshot.equals(geometry);
+        }
+
         HullInteriorMap refreshSmall(BlockSnapshot snapshot, Bounds bounds, long tick) {
             // An unchanged structural map also keeps its crest mask and the server's flood grid.
-            if (!matches(map, bounds) || !snapshot.equals(geometry)) {
+            if (!unchanged(snapshot, bounds)) {
                 map = compute(snapshot, bounds, tick, map);
                 geometry = snapshot;
             }
@@ -119,6 +123,11 @@ public final class HullInteriorManager {
                 if (bounds.cells() <= ASYNC_THRESHOLD) {
                     return entry.refreshSmall(solids, bounds, gameTime);
                 }
+                if (entry.unchanged(solids, bounds)) {
+                    entry.checkedAt = gameTime;
+                    entry.dirty = false;
+                    return entry.map;
+                }
                 HullInteriorMap previous = entry.map;
                 Entry target = entry;
                 target.pendingBounds = bounds;
@@ -130,7 +139,7 @@ public final class HullInteriorManager {
                         if (target.generation == generation) {
                             if (result != null) {
                                 target.map = result;
-                                target.geometry = null;
+                                target.geometry = solids;
                                 target.checkedAt = gameTime;
                                 target.dirty = false;
                             }
@@ -167,6 +176,8 @@ public final class HullInteriorManager {
     }
 
     private static void invalidateEntry(Entry entry) {
+        if(entry.map!=null && entry.level instanceof net.minecraft.server.level.ServerLevel)
+            HullShape.invalidate(entry.map);
         entry.dirty = true;
         entry.generation++;
         if (entry.pending != null) entry.pending.cancel(true);

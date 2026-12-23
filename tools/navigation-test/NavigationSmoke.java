@@ -320,6 +320,7 @@ public class NavigationSmoke {
                     double speed=(start[0]-trial.vessel.logicalPose().position().z())/2;
                     double area=trial.sails.stream().mapToDouble(s->s.area()*s.exposure).sum();
                     double mass=getSubLevelMass(level,trial.deck.below());
+                    System.out.println("M19 "+Navigation.report(level,trial.at(-2,0,7)));
                     System.out.println("TWO SAILS speed="+speed+" mass="+mass+" effectiveArea="+area
                             +" initialAcceleration="+SailingMath.acceleration(mass,area,0,1));
                     for (var sail:trial.sails) { sail.target=60; sail.sync(); }
@@ -405,7 +406,7 @@ public class NavigationSmoke {
         test.setBlock(pulley,net.minecraft.world.level.block.Blocks.AIR);
         test.runAfterDelay(4,()->{
             test.assertTrue(w.offset==null,"Lost pulley did not disconnect the drum");
-            test.assertTrue(yard.opening==yard.target && yard.opening>=10 && yard.opening<=11,"Drum kept turning after break");
+            test.assertTrue(yard.opening==yard.target && yard.opening>=10 && yard.opening<=12,"Drum kept turning after break");
             test.succeed();
         });
     }

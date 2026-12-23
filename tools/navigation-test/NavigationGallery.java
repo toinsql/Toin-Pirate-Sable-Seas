@@ -106,7 +106,7 @@ public final class NavigationGallery {
     static int lastGlint;
     static long start;
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
-        if (!Boolean.getBoolean("sableseas.gallery")) return;
+        if (!Boolean.getBoolean("sableseas.gallery") || Boolean.getBoolean("sableseas.hullView")) return;
         Minecraft mc=Minecraft.getInstance();
         if (start==0) start=System.nanoTime();
         if (System.nanoTime()-start>180_000_000_000L) { mc.stop(); return; }

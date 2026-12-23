@@ -277,7 +277,8 @@ public final class SableSubLevelHandler {
             init();
         }
         if (level != null && sableAvailable) refreshInteriorQuery(level, serverContainerMethod);
-        if (!sableAvailable || level == null || level.dimension() != Level.OVERWORLD) return;
+        if (!sableAvailable || level == null || level.dimension() != Level.OVERWORLD &&
+                !com.toin.piratesableseas.SableSeasConfig.displacement.get()) return;
 
         // Periodic cache eviction for removed sublevels
         if (level.getGameTime() % 100 == 0) {
@@ -309,6 +310,13 @@ public final class SableSubLevelHandler {
 
             for (Object subLevel : subLevels) {
                 if (subLevel == null) continue;
+                if (com.toin.piratesableseas.SableSeasConfig.displacement.get() &&
+                        subLevel instanceof dev.ryanhcode.sable.sublevel.ServerSubLevel ship) {
+                    if (isRemoved(ship) || isDetachedAnchorHead(level,ship)) continue;
+                    ShipFloodManager.tick(level,ship,gameTime);
+                    com.toin.piratesableseas.hull.NavalPhysics.tick(level,ship);
+                    continue;
+                }
                 var hydrostatics = ShipFloodManager.tick(level, subLevel, gameTime);
                 simulateSubLevelHydrodynamics(level, subLevel, gameTime, deltaTime, hydrostatics);
             }
@@ -1350,6 +1358,8 @@ public final class SableSubLevelHandler {
     }
 
     public static double floodWaterSurface(ServerLevel level, double x, double y, double z, long gameTime) {
+        if (com.toin.piratesableseas.SableSeasConfig.displacement.get())
+            return com.toin.piratesableseas.hull.NavalPhysics.surface(level,x,y,z).y();
         float factor = GerstnerOcean.getWaveFactor(level, x, z);
         if (factor > GerstnerOcean.MIN_ACTIVE_FACTOR) {
             return GerstnerOcean.getDampedHeight(x, z, gameTime, 0.0f, factor);

@@ -35,7 +35,7 @@ import org.joml.Matrix4f;
 /** The decal, repair and leak all use the same Sable render transform and face anchor. */
 public final class HullDamageRenderer {
     private static final RenderType HOLE = RenderType.entityTranslucent(
-            ResourceLocation.fromNamespaceAndPath("sableseas", "textures/environment/hull_puncture_v1.png"));
+            ResourceLocation.withDefaultNamespace("textures/block/white_concrete.png"));
     private static final MultiBufferSource.BufferSource BUFFERS = MultiBufferSource.immediate(new ByteBufferBuilder(32768));
     private static final Map<Long, Leak> LEAKS = new HashMap<>();
     private static final ArrayList<LeakDraw> LEAK_EFFECTS = new ArrayList<>();
@@ -130,11 +130,13 @@ public final class HullDamageRenderer {
                             stack.mulPose(Axis.YP.rotationDegrees(180 - face.toYRot()));
                             if (damage.patched(face)) {
                                 stack.translate(0, 0, 0.498);
-                                stack.scale(width, height, 1);
-                                mc.getItemRenderer().renderStatic(new ItemStack(ModItems.REPAIR_PLANK.get()), ItemDisplayContext.NONE, light,
+                                float fit=Math.min(width,height);
+                                stack.scale(fit,fit,1);
+                                stack.mulPose(Axis.ZP.rotationDegrees(damage.rotation(face)));
+                                mc.getItemRenderer().renderStatic(new ItemStack(damage.thermal(face)?com.toin.piratesableseas.hull.NavalParts.PATCH.get():ModItems.REPAIR_PLANK.get()), ItemDisplayContext.NONE, light,
                                         OverlayTexture.NO_OVERLAY, stack, BUFFERS, mc.level, 0);
                             } else {
-                                drawHole(stack.last(), width, height, wood, light);
+                                drawHole(stack.last(), width, height, wood, light,damage.grade());
                                 if (side == 1 && leak != null && damage.leaks()) {
                                     Vec3 source = new Vec3(pos.getX() + x, pos.getY() + y, pos.getZ() + z);
                                     var pool = pools.computeIfAbsent(damage.shipId(), id -> {
@@ -206,16 +208,27 @@ public final class HullDamageRenderer {
         return box.getYsize() * (face.getAxis() == Direction.Axis.X ? box.getZsize() : box.getXsize());
     }
 
-    private static void drawHole(PoseStack.Pose frame, float width, float height, boolean wood, int light) {
-        var out = BUFFERS.getBuffer(HOLE);
-        for (int corner = 0; corner < 4; corner++) {
-            int u = corner < 2 ? 0 : 1;
-            int v = corner == 0 || corner == 3 ? 1 : 0;
-            float x = (u - 0.5f) * 0.96f * width;
-            float y = (0.5f - v) * 0.96f * height;
-            out.addVertex(frame.pose(), x, y, -0.002f)
-                    .setColor(wood ? 0.74f : 0.8f, wood ? 0.50f : 0.8f, wood ? 0.29f : 0.8f, 1)
-                    .setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(frame, 0, 0, -1);
+    // One texel per sixteenth, clipped in face space rather than stretched over slabs.
+    private static final String[] CUT={
+        "  2     1   ","   21 12    ","  1233322  1","12233333321 ",
+        " 233333332  ","123333333321"," 2333333332 "," 123333332  ",
+        "  223333221 "," 1 12122  1 ","   1   2    "};
+    private static final int[] TIMBER={0,0xda9d55,0x603422,0x1b1011};
+    private static final int[] ROCK={0,0xaba39a,0x514c49,0x18171d};
+    private static void drawHole(PoseStack.Pose frame,float width,float height,boolean wood,int light,int grade) {
+        var out=BUFFERS.getBuffer(HOLE);
+        for(int row=0;row<CUT.length;row++)for(int col=0;col<CUT[row].length();col++){
+            char mark=CUT[row].charAt(col);
+            if(mark==' ' || Math.abs(col-5.5)+Math.abs(row-5)>5+grade)continue;
+            int color=(wood?TIMBER:ROCK)[mark-'0'];
+            float x=(col-6)/16f,y=(5-row)/16f;
+            if(x<-.5f*width || x+.0625f>.5f*width || y<-.5f*height || y+.0625f>.5f*height)continue;
+            for(int i=0;i<4;i++){
+                int u=i<2?0:1,v=i==1||i==2?1:0;
+                out.addVertex(frame.pose(),x+u/16f,y+v/16f,-.002f)
+                        .setColor(0xff000000|color).setUv(.5f,.5f)
+                        .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(frame,0,0,-1);
+            }
         }
     }
 }
