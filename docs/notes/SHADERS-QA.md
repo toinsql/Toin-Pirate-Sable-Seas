@@ -1,12 +1,31 @@
 # Compatibilidade dos shaders do Sable Seas
 
-22/12/2026 · branch `codex/m8-flooding` · versão 0.3.1
+22/12/2026 · branch `codex/m8-flooding` · versão 0.3.2
 
 ## Retomada
 
 Leia AGENTS.md, CONTEXT.md, PROGRESSO_DOS_CHATS.md e o estado abaixo. Veja `git status -sb` e `git diff` antes de editar. A investigação começou no [chat de navegação](thread://01a2944b-522b-71b2-8823-9ef5c1401227?hostId=local). A [retomada dos testes](thread://01a29fa3-67fa-7843-8c67-799a3f603810?hostId=local) entregou a 0.3.0.
 
 **Exigência do jogador** — espere todo Minecraft fechar antes de qualquer teste, inclusive Gradle. Não feche o jogo de outra pessoa ou de outro chat. Execute um pacote por vez, sempre no preset mais leve. Se outro cliente aparecer durante uma rodada, encerre apenas a sua instância de QA identificada pelo diretório e descarte essa execução. Não altere a instalação do jogador, run/config, run/mods, run/shaderpacks ou o ZIP original.
+
+## Reflexos e estabilidade da água na 0.3.2
+
+Em 22/12/2026 a fila terminou com 90/90 amostras ativas e protegidas, WIND VERIFIED e FILL true nos cinco pacotes mínimos. Os IDs e perfis abaixo correspondem à tabela histórica de versões dos pacotes. Descartadas pho52, pho53 e rei51 por sobreposição. pho51 validou uma primeira posição da câmera. A galeria local `F:/SableSeas-QA-7dc21b4/reflexos-032.html` permite avançar entre as imagens originais `<ID>/gallery/screenshots/glint*.png`. Na mesma pasta, confira sea225 para a esteira e sea305 para a vista rasante.
+
+A espuma posterior à iluminação agora usa composição de tela (screen) por canal, com cobertura pré-multiplicada e alfa de destino preservado. Um canal já saturado permanece saturado. O jogo sem shader conserva a mistura alfa comum. No Photon 1.4, o oceano do mod usa eixos horizontais fixos para a textura de ondulações. Isso impede a troca de água parada por correnteza de uma face para outra e a inversão da normal em cristas. O mar e o alagamento evitam a segunda animação e a conversão de coordenadas relativas em absolutas e de volta. A água comum continua seguindo o programa do pacote.
+
+Entre os ticks 248 e 258 a câmera fica parada. O registro GLINT compara uma janela de 384 × 192 pixels antes e depois do passe de espuma em AFTER_LEVEL. Considera claro o pixel com soma RGB normalizada acima de 2,4, alterado se a variação absoluta exceder 0,01 e escurecido se a queda superar 0,015. Cada rodada com shader produziu 11 leituras. A quantidade de PNGs pode ser menor conforme os ticks do cliente. Os totais contam amostras acumuladas, inclusive pixels repetidos em quadros diferentes.
+
+| Pacote | Rodada | Amostras claras alteradas | Escurecidas | Verificação |
+| --- | --- | ---: | ---: | --- |
+| Photon low | pho54 | 24.766 | 0 | Ondulações contínuas na sequência fixa e na vista rasante. |
+| Reimagined POTATO | rei52 | 99.886 | 0 | Reflexo visível através da esteira. |
+| Unbound POTATO | unb51 | 84.525 | 0 | Reflexo visível através da esteira. |
+| E-LITE no_effects | elt51 | — | — | REFLECTION_SLIDER=0. Nenhum pixel atingiu o limiar de brilho na área. |
+| SDV POTATO | sdv51 | — | — | Espuma integrada ao material, sem alterações no passe tardio. Inspeção visual. |
+| Sem shader | sea51 | — | — | Controle visual da esteira e das cristas. |
+
+A avaliação do tremor é visual e limitada à travessia individual no perfil mínimo. O teste não mede a frequência de cintilação em outros cenários. Build com 482 JUnit sem exclusões, incluindo localMarinePacks. Nome e TOML confirmam 0.3.2, CRC íntegro, sem galeria, SeaTrial ou ZIPs. SHA-256 `90f1a59679394bf7ac0687ea1b7a894c25effd1e4c1dc290799d76ef5abf2626`.
 
 ## Regressões da versão 0.3.1
 

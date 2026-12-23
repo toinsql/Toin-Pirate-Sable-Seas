@@ -1,5 +1,9 @@
 # Sable Seas - Progress
 
+## 22/12/2026 — Reflexos solares e água do Photon em 0.3.2
+
+Em `codex/m8-flooding`, a espuma composta depois do Iris preserva os canais claros do reflexo. No Photon a textura do mar usa uma orientação estável e o programa de vértices evita recalcular a posição absoluta da superfície já deslocada. A [galeria de QA](docs/notes/SHADERS-QA.md) ganhou câmera fixa e leitura do framebuffer em torno do passe de espuma. Nenhuma das 209.177 amostras claras alteradas no Photon e nos dois Complementary escureceu além da tolerância. SDV integrado e E-LITE sem reflexos no mínimo avaliados visualmente. Controle sem shader, 90/90 amostras ativas com Iris, 482 JUnit e JAR verificado. Sem avaliação de perfis mais altos.
+
 ## 22/12/2026 — Timão, pá do leme e água em 0.3.1
 
 Em `codex/m8-flooding`, a pá cresce pela lateral e pela vertical. O timão envia alterações de A/D imediatamente, antecipa o giro no cliente e reduz a velocidade de 270°/s para 180°/s a 20 ticks/s. A câmera usa a posição interpolada a bordo e limita o olhar a ±85° na horizontal, 60° para cima e 65° para baixo. Ombros um pixel mais baixos. Novos modelos de inventário do timão e da galinha do vento.

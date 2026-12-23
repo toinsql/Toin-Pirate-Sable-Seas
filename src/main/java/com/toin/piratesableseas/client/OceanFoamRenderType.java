@@ -1,6 +1,7 @@
 package com.toin.piratesableseas.client;
 
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.platform.NativeImage;
@@ -155,6 +156,30 @@ public final class OceanFoamRenderType extends RenderType {
         }
     }
 
+    private static boolean overLitWater;
+    static void composite(boolean foam,boolean whitecaps) {
+        overLitWater=true;
+        try {
+            var overlays=oceanBuffers();
+            if (foam) overlays.endBatch(FOAM);
+            if (whitecaps) overlays.endBatch(WHITECAPS);
+        } finally {
+            overLitWater=false;
+        }
+    }
+
+    // Screen blend over the final Iris image: D + (1-D)*coverage*foam. Sun glints
+    // retain their energy and the destination alpha stays intact.
+    private static final TransparencyStateShard FOAM_BLEND = new TransparencyStateShard("sableseas_foam", () -> {
+        if (foamShader!=null) foamShader.safeGetUniform("OverLitWater").set(overLitWater?1:0);
+        RenderSystem.enableBlend();
+        if (overLitWater) RenderSystem.blendFuncSeparate(GL11.GL_ONE_MINUS_DST_COLOR,GL11.GL_ONE,GL11.GL_ZERO,GL11.GL_ONE);
+        else RenderSystem.defaultBlendFunc();
+    }, () -> {
+        RenderSystem.disableBlend();
+        RenderSystem.defaultBlendFunc();
+    });
+
     private static final RenderType FOAM = RenderType.create(
             "sableseas_ocean_foam",
             DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP,
@@ -165,7 +190,7 @@ public final class OceanFoamRenderType extends RenderType {
             RenderType.CompositeState.builder()
                     .setShaderState(new ShaderStateShard(() -> foamShader))
                     .setTextureState(new TextureStateShard(FOAM_TEXTURE, true, false))
-                    .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                    .setTransparencyState(FOAM_BLEND)
                     .setLightmapState(LIGHTMAP)
                     .setDepthTestState(LEQUAL_DEPTH_TEST)
                     .setCullState(CULL)
@@ -183,7 +208,7 @@ public final class OceanFoamRenderType extends RenderType {
             RenderType.CompositeState.builder()
                     .setShaderState(new ShaderStateShard(() -> foamShader != null ? foamShader : GameRenderer.getRendertypeTranslucentShader()))
                     .setTextureState(new TextureStateShard(FOAM_TEXTURE, true, false))
-                    .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                    .setTransparencyState(FOAM_BLEND)
                     .setLightmapState(LIGHTMAP)
                     .setDepthTestState(LEQUAL_DEPTH_TEST)
                     .setCullState(CULL)

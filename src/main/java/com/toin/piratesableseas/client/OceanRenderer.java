@@ -512,9 +512,7 @@ public class OceanRenderer {
             com.mojang.blaze3d.systems.RenderSystem.applyModelViewMatrix();
             try {
                 if (nativeFoam) {
-                    var overlays = OceanFoamRenderType.oceanBuffers();
-                    if (shaderFoamPending) overlays.endBatch(OceanFoamRenderType.get());
-                    if (shaderWhitecapsPending) overlays.endBatch(OceanFoamRenderType.getWhitecaps());
+                    OceanFoamRenderType.composite(shaderFoamPending, shaderWhitecapsPending);
                 } else flushFoam(OceanFoamRenderType.shaderBuffers());
             } finally {
                 stack.popMatrix();

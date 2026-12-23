@@ -53,6 +53,15 @@ class SdvMarineShaderTest {
                 String patched=PackSurface.patch(path,SdvMarineShader.patch(path,source));
                 if(slug.equals("lite-shaders")) assertEquals(source,patched);
                 else assertTrue(patched.contains("uniform int sableseasSurfacePass;"),slug);
+                if(slug.equals("photon-shader")) {
+                    assertEquals(patched,PackSurface.patch(path,patched));
+                    int uniform=patched.indexOf("uniform int sableseasSurfacePass;");
+                    int main=patched.lastIndexOf("void main() {");
+                    int guard=patched.indexOf("if (sableseasSurfacePass != 2 && sableseasSurfacePass != 3)",main);
+                    assertTrue(uniform<main && main<guard && guard<patched.indexOf("position_scene = animate_vertex(",main));
+                    assertTrue(patched.contains("if (sableseasSurfacePass == 2) {\n    tbn = mat3("));
+                    assertTrue(patched.contains("else if (dot(position_scene, tbn[2]) > 0.0)"));
+                }
                 if(slug.equals("super-duper-vanilla")) for(String name:new String[]{"deferred1","composite","gbuffers_water","gbuffers_entities","gbuffers_block"}) {
                     String fragment="/world0/"+name+".fsh";
                     String original=expand(zip,"shaders"+fragment);

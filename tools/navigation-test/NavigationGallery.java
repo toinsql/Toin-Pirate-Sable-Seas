@@ -61,6 +61,8 @@ public final class NavigationGallery {
                 double d=12+4*Math.clamp((Math.abs(elapsed-255)-100)/55.,0,1);
                 if(trailView && elapsed<94) {
                     p.teleportTo(trial.level,origin.getX()+22,65,origin.getZ()+.5,90,58);
+                } else if(trailView && elapsed>=230 && elapsed<270) {
+                    p.teleportTo(trial.level,origin.getX()+14,63.25,origin.getZ()-16,90,7);
                 } else if(trailView && elapsed>=270 && elapsed<340) {
                     p.teleportTo(trial.level,pos.x()+12,63.15,pos.z()+10,60,2);
                 } else if(trailView && elapsed>=710) {
@@ -86,6 +88,7 @@ public final class NavigationGallery {
 
     static int frames,lastShot;
     static boolean entered,ropeShot;
+    static int lastGlint;
     static long start;
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
         if (!Boolean.getBoolean("sableseas.gallery")) return;
@@ -127,6 +130,10 @@ public final class NavigationGallery {
                 lastShot=elapsed;
                 inspect(mc);
                 capture(mc,"windDone"+lastShot);
+            }
+            if (trailView && elapsed>=248 && elapsed<=258 && elapsed!=lastGlint) {
+                lastGlint=elapsed;
+                capture(mc,"glint"+elapsed);
             }
             if (trailView && elapsed>=85 && elapsed<93 && !ropeShot) {
                 ropeShot=true;
@@ -314,6 +321,42 @@ public final class NavigationGallery {
 
     // Draw a controlled gust directly across the canvas. Compare actual framebuffer
     // samples to catch transparent pixels that punch holes in later passes.
+    // Compare the same sunlit pixels on either side of the HIGH priority ocean pass.
+    private static float[] reflection;
+    private static int glintX,glintY,glintFrame;
+    @SubscribeEvent(priority=net.neoforged.bus.api.EventPriority.HIGHEST)
+    public static void beforeFoam(net.neoforged.neoforge.client.event.RenderLevelStageEvent e) {
+        if (!trailView || !shader || elapsed<248 || elapsed>258 || elapsed==glintFrame ||
+                e.getStage()!=net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_LEVEL) return;
+        var window=Minecraft.getInstance().getWindow();
+        glintX=window.getWidth()/2-192;
+        glintY=window.getHeight()/2-192;
+        glintFrame=elapsed;
+        reflection=new float[384*192*4];
+        sampleWind(glGetInteger(GL_DRAW_FRAMEBUFFER_BINDING),glGetInteger(GL_DRAW_BUFFER0),
+                glintX,glintY,null,reflection);
+    }
+
+    @SubscribeEvent public static void afterFoam(net.neoforged.neoforge.client.event.RenderLevelStageEvent e) {
+        if (reflection==null || e.getStage()!=net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_LEVEL) return;
+        float[] result=new float[reflection.length];
+        sampleWind(glGetInteger(GL_DRAW_FRAMEBUFFER_BINDING),glGetInteger(GL_DRAW_BUFFER0),
+                glintX,glintY,null,result);
+        int lit=0,darker=0,changed=0,overlap=0;
+        for(int i=0;i<reflection.length;i+=4) {
+            float before=reflection[i]+reflection[i+1]+reflection[i+2];
+            float after=result[i]+result[i+1]+result[i+2];
+            if (Math.abs(after-before)>.01f) changed++;
+            if (before>2.4f) {
+                lit++;
+                if (Math.abs(after-before)>.01f) overlap++;
+                if(after<before-.015f) darker++;
+            }
+        }
+        System.out.println("GLINT t="+glintFrame+" bright="+lit+" darker="+darker+" changed="+changed+" overlap="+overlap);
+        reflection=null;
+    }
+
     private static boolean checkedDepth;
     @SubscribeEvent public static void crosswind(net.neoforged.neoforge.client.event.RenderLevelStageEvent e) {
         if((shader ? elapsed<395 || elapsed>415 : moving || frames<680 || frames>690) ||
@@ -358,8 +401,8 @@ public final class NavigationGallery {
         int buffer=glGetInteger(GL_READ_BUFFER);
         try {
             glReadBuffer(attachment);
-            glReadPixels(x,y,128,64,GL_DEPTH_COMPONENT,GL_FLOAT,depth);
-            glReadPixels(x,y,128,64,GL_RGBA,GL_FLOAT,color);
+            if (depth!=null) glReadPixels(x,y,128,64,GL_DEPTH_COMPONENT,GL_FLOAT,depth);
+            glReadPixels(x,y,depth==null?384:128,depth==null?192:64,GL_RGBA,GL_FLOAT,color);
         } finally {
             glReadBuffer(buffer);
             glBindFramebuffer(GL_READ_FRAMEBUFFER,previous);

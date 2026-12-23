@@ -24,6 +24,7 @@ uniform float FoamTime;
 uniform float FoamBrightness;
 // x = foam density, y = foam opacity, z = texture contrast, w = texture scale
 uniform vec4 FoamParams;
+uniform int OverLitWater;
 // x = windDirX, y = windDirZ, z = windSpeed
 uniform vec3 WaveDirection;
 // x = drift speed, y = mixing rate, z = wave stretch factor, w = height sensitivity
@@ -61,5 +62,6 @@ void main() {
     float fogFactor = (vertexDistance <= FogStart) ? 0.0 : clamp((vertexDistance - FogStart) / max(FogEnd - FogStart, 0.0001), 0.0, 1.0);
     foamColor = mix(foamColor, FogColor.rgb, fogFactor * FogColor.a);
 
-    fragColor = vec4(foamColor, alpha * (1.0 - fogFactor));
+    float coverage = alpha * (1.0 - fogFactor);
+    fragColor = vec4(OverLitWater != 0 ? foamColor * coverage : foamColor, coverage);
 }
