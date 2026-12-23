@@ -36,6 +36,30 @@ class WaterColorBlendTest {
         assertTrue(reads[0] > prefetched, "Outlying tint queries use the same original lattice coordinates");
     }
 
+    @Test
+    void distantGapsUseLocalTintUntilRealBiomeArrives() {
+        int warm = 0x43D5EE, blue = 0x3F76E4;
+        int[] incoming = {BiomeWaterColorGrid.MISSING};
+        var grid = new BiomeWaterColorGrid((x, z) -> x < -64 ? blue : x < 80 ? warm : incoming[0]);
+        grid.refresh(0, 0, 128);
+        assertEquals(blue, grid.sample(-128, 0));
+        assertEquals(warm, grid.sample(76, 0));
+        assertEquals(warm, grid.sample(128, -128));
+        assertEquals(warm, grid.sample(160, 0));
+        incoming[0] = blue;
+        grid.refresh(0, 0, 128);
+        assertEquals(blue, grid.sample(128, -128));
+        assertEquals(WaterColorBlend.lerpRgb(warm, blue, 0.5f), grid.sample(76, 0));
+    }
+
+    @Test
+    void emptyRefreshCannotReuseTintFromPreviousWorld() {
+        var grid = new BiomeWaterColorGrid((x, z) -> x < 0 ? 0x43D5EE : BiomeWaterColorGrid.MISSING);
+        grid.refresh(-128, 0, 64);
+        grid.refresh(128, 0, 64);
+        assertEquals(0x3F76E4, grid.sample(128, 0));
+    }
+
     private static int biomeColor(int x, int z) {
         return (Integer.rotateLeft(x * 31, 12) ^ z * 17) & 0x00ff_ffff;
     }

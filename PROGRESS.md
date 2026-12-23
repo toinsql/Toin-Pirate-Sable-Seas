@@ -1,5 +1,11 @@
 # Sable Seas - Progress
 
+## 23/12/2026 — Cor do oceano distante em 0.3.3
+
+Em `codex/m8-flooding`, o OceanRenderer substituiu a amostra central por face de 4 e 16 blocos por RGB nos vértices compartilhados. OceanSeam interpola os canais nas bordas e preserva a espuma já aplicada na malha próxima sem textura. O BiomeManager mantém a seleção por coordenadas de quart e consulta apenas chunks presentes. BiomeWaterColorGrid propaga cores vizinhas nas lacunas a cada atualização, preservando o azul legítimo de biomas carregados.
+
+`compileJava test build --offline --no-daemon --max-workers=2` passou com 502 testes aprovados e 3 ignorados em SdvMarineShaderTest. Nome, versão no TOML e CRC do JAR 0.3.3 conferidos. Falta validar em jogo a costa da captura nas duas direções de movimento.
+
 ## 23/12/2026 — Envio da 0.3.2 ao GitHub
 
 Seis commits de `755e045` (exclusivo) até [a8b663d](https://github.com/toinsql/Toin-Pirate-Sable-Seas/commit/a8b663d4cd9c7ba1260e3f5260bba01adf93f066) enviados a `origin/codex/m8-flooding`. Verificados o diff, o nome e a versão interna do JAR local, sua integridade e a ausência de NavigationGallery. A rodada de publicação preserva a versão já validada. Nenhum novo teste de jogo, merge ou release.

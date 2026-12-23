@@ -24,6 +24,8 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.QuartPos;
+import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
@@ -124,6 +126,9 @@ public class OceanRenderer {
     private static final float[] whitecapVal1 = new float[TOTAL_VERT_1_MAX];
     private static final float[] factorVal1 = new float[TOTAL_VERT_1_MAX];
     private static final int[] vertLight1 = new int[TOTAL_VERT_1_MAX];
+    private static final float[] vertR1 = new float[TOTAL_VERT_1_MAX];
+    private static final float[] vertG1 = new float[TOTAL_VERT_1_MAX];
+    private static final float[] vertB1 = new float[TOTAL_VERT_1_MAX];
     private static final float[] vertA1 = new float[TOTAL_VERT_1_MAX];
     private static final boolean[] isWaterCol1 = new boolean[TOTAL_VERT_1_MAX];
     private static HullInteriorQuery.RenderHulls renderHulls;
@@ -184,11 +189,14 @@ public class OceanRenderer {
     private static final float[] whitecapVal2 = new float[TOTAL_VERT_2];
     private static final float[] factorVal2 = new float[TOTAL_VERT_2];
     private static final int[] vertLight2 = new int[TOTAL_VERT_2];
+    private static final float[] vertR2 = new float[TOTAL_VERT_2];
+    private static final float[] vertG2 = new float[TOTAL_VERT_2];
+    private static final float[] vertB2 = new float[TOTAL_VERT_2];
     private static final float[] vertA2 = new float[TOTAL_VERT_2];
 
-    private static final OceanSeam NEAR_SEAM = new OceanSeam(vertY0, foamVal0, stormFoam0, whitecapVal0, vertA0, vertLight0);
-    private static final OceanSeam MID_SEAM = new OceanSeam(vertY1, foamVal1, stormFoam1, whitecapVal1, vertA1, vertLight1);
-    private static final OceanSeam FAR_SEAM = new OceanSeam(vertY2, foamVal2, stormFoam2, whitecapVal2, vertA2, vertLight2);
+    private static final OceanSeam NEAR_SEAM = new OceanSeam(vertY0, foamVal0, stormFoam0, whitecapVal0, vertA0, vertLight0, vertR0, vertG0, vertB0);
+    private static final OceanSeam MID_SEAM = new OceanSeam(vertY1, foamVal1, stormFoam1, whitecapVal1, vertA1, vertLight1, vertR1, vertG1, vertB1);
+    private static final OceanSeam FAR_SEAM = new OceanSeam(vertY2, foamVal2, stormFoam2, whitecapVal2, vertA2, vertLight2, vertR2, vertG2, vertB2);
 
     private static final OuterMeshPrepass FAR_PREPASS = new OuterMeshPrepass(TOTAL_VERT_2);
     private static final OuterMeshPrepass MID_PREPASS = new OuterMeshPrepass(TOTAL_VERT_1_MAX);
@@ -265,6 +273,7 @@ public class OceanRenderer {
     private static double lastFillZ = Double.NaN;
     private static int framesSinceLastFill = 0;
     private static int lastFillRadius;
+    private static BiomeManager loadedBiomes;
     private static int biomeSampleY;
 
     private static final BlockPos.MutableBlockPos mutPos = new BlockPos.MutableBlockPos();
@@ -422,6 +431,7 @@ public class OceanRenderer {
                 if ((distance == center || distance == inner) != seams) continue;
                 int idx = i * width + j;
                 int x = x0 + i * STEP_1, z = z0 + j * STEP_1;
+                MID_SEAM.setColor(idx, sampleWaterColor(x, z));
                 float y = vertY1[idx];
                 whitecapVal1[idx] = caps && isWaterCol1[idx]
                         ? sampleWhitecap(level, mutPos.set(x, (int) (sea - 1), z), (float) time,
@@ -491,8 +501,8 @@ public class OceanRenderer {
 
     private static int readBiomeWaterColor(int x, int z) {
         biomePos.set(x, biomeSampleY, z);
-        var biomeHolder = lastFillLevel.getBiome(biomePos);
-        return biomeHolder != null && biomeHolder.value() != null ? biomeHolder.value().getWaterColor() : 0x3F76E4;
+        var biomeHolder = loadedBiomes.getBiome(biomePos);
+        return biomeHolder == null ? BiomeWaterColorGrid.MISSING : biomeHolder.value().getWaterColor();
     }
 
     private static boolean lateFoamPending;
@@ -646,7 +656,15 @@ public class OceanRenderer {
         boolean moved = lastFillLevel != level || Double.isNaN(lastFillX) || dFillX * dFillX + dFillZ * dFillZ >= 16.0;
         framesSinceLastFill++;
         if (moved || colorRadius > lastFillRadius || framesSinceLastFill >= 10) {
-            lastFillLevel = level;
+            if (lastFillLevel != level) {
+                lastFillLevel = level;
+                // Keep vanilla biome selection, including cross-chunk lookups, but
+                // distinguish missing data from the client's plains fallback.
+                loadedBiomes = level.getBiomeManager().withDifferentSource((qx, qy, qz) -> {
+                    var chunk = level.getChunkSource().getChunkNow(QuartPos.toSection(qx), QuartPos.toSection(qz));
+                    return chunk == null ? null : chunk.getNoiseBiome(qx, qy, qz);
+                });
+            }
             lastFillX = camX;
             lastFillZ = camZ;
             lastFillRadius = colorRadius;
@@ -748,6 +766,7 @@ public class OceanRenderer {
                 for (int j = 0; j <= steps2; j++) {
                     int idx = i * count2 + j;
                     double wz = minZ2 + j * step2;
+                    FAR_SEAM.setColor(idx, sampleWaterColor((float) wx, (float) wz));
 
                     mutPos.set(wx, (int) (seaLevel - 1), wz);
                     boolean water = columns.read(level, mutPos);
@@ -965,10 +984,11 @@ public class OceanRenderer {
                 whitecapsDensity, whitecapsQuantity, whitecapsConcentration, whitecapsSeparation);
         if (r2 > radius0) {
             materials.shadeMid(minX1, minZ1, count1, true);
-            if (r2 > radius1) MID_SEAM.seal(count1, FAR_SEAM, count2);
+            if (r2 > radius1) MID_SEAM.seal(count1, FAR_SEAM, count2, true);
         }
         materials.border();
-        if (r2 > radius0) NEAR_SEAM.seal(count0, MID_SEAM, count1);
+        // The untextured path has already baked foam into the near RGB values.
+        if (r2 > radius0) NEAR_SEAM.seal(count0, MID_SEAM, count1, texturedFoam);
 
         renderHulls = HullInteriorQuery.renderHulls(level, partialTick);
         if (!nativeFoam && texturedFoam) {
@@ -1482,7 +1502,6 @@ public class OceanRenderer {
             return;
         }
 
-        int quadCol1 = sampleWaterColor((float) ((x0 + x1) * 0.5), (float) ((z0 + z1) * 0.5));
         if (integratedFoam) {
             double distance = Math.hypot((x0 + x1) * 0.5 - camX, (z0 + z1) * 0.5 - camZ);
             double limit = Math.max(foamDist, radius1);
@@ -1493,9 +1512,6 @@ public class OceanRenderer {
             foamConsumer = null;
             whitecapsConsumer = null;
         }
-        float q1r = ((quadCol1 >> 16) & 0xFF) / 255.0f;
-        float q1g = ((quadCol1 >> 8) & 0xFF) / 255.0f;
-        float q1b = (quadCol1 & 0xFF) / 255.0f;
 
         float f00 = foamVal1[idx00];
         float f01 = foamVal1[idx01];
@@ -1513,33 +1529,33 @@ public class OceanRenderer {
                     x0, x1, z0, z1,
                     vertY1[idx00], vertY1[idx01], vertY1[idx11], vertY1[idx10],
                     vertLight1[idx00], vertLight1[idx01], vertLight1[idx11], vertLight1[idx10],
-                    q1r, q1g, q1b, vertA1[idx00],
-                    q1r, q1g, q1b, vertA1[idx01],
-                    q1r, q1g, q1b, vertA1[idx11],
-                    q1r, q1g, q1b, vertA1[idx10],
+                    vertR1[idx00], vertG1[idx00], vertB1[idx00], vertA1[idx00],
+                    vertR1[idx01], vertG1[idx01], vertB1[idx01], vertA1[idx01],
+                    vertR1[idx11], vertG1[idx11], vertB1[idx11], vertA1[idx11],
+                    vertR1[idx10], vertG1[idx10], vertB1[idx10], vertA1[idx10],
                     u0, u1, v0, v1, camX, camY, camZ
             );
         } else if (!texturedFoam && (f00 > 0.020f || f01 > 0.020f || f11 > 0.020f || f10 > 0.020f
                 || sf00 > 0.020f || sf01 > 0.020f || sf11 > 0.020f || sf10 > 0.020f)) {
-            float cr0 = q1r, cg0 = q1g, cb0 = q1b, ca0 = vertA1[idx00];
-            float cr1 = q1r, cg1 = q1g, cb1 = q1b, ca1 = vertA1[idx01];
-            float cr2 = q1r, cg2 = q1g, cb2 = q1b, ca2 = vertA1[idx11];
-            float cr3 = q1r, cg3 = q1g, cb3 = q1b, ca3 = vertA1[idx10];
+            float cr0 = vertR1[idx00], cg0 = vertG1[idx00], cb0 = vertB1[idx00], ca0 = vertA1[idx00];
+            float cr1 = vertR1[idx01], cg1 = vertG1[idx01], cb1 = vertB1[idx01], ca1 = vertA1[idx01];
+            float cr2 = vertR1[idx11], cg2 = vertG1[idx11], cb2 = vertB1[idx11], ca2 = vertA1[idx11];
+            float cr3 = vertR1[idx10], cg3 = vertG1[idx10], cb3 = vertB1[idx10], ca3 = vertA1[idx10];
 
             if (f00 > 0.020f || sf00 > 0.020f) {
-                computeFoamVertexColor(q1r, q1g, q1b, f00, sf00, x0, z0, vertY1[idx00] - baseWaterLevel, timeSec, colorBuffer);
+                computeFoamVertexColor(cr0, cg0, cb0, f00, sf00, x0, z0, vertY1[idx00] - baseWaterLevel, timeSec, colorBuffer);
                 cr0 = colorBuffer[0]; cg0 = colorBuffer[1]; cb0 = colorBuffer[2]; ca0 = colorBuffer[3];
             }
             if (f01 > 0.020f || sf01 > 0.020f) {
-                computeFoamVertexColor(q1r, q1g, q1b, f01, sf01, x0, z1, vertY1[idx01] - baseWaterLevel, timeSec, colorBuffer);
+                computeFoamVertexColor(cr1, cg1, cb1, f01, sf01, x0, z1, vertY1[idx01] - baseWaterLevel, timeSec, colorBuffer);
                 cr1 = colorBuffer[0]; cg1 = colorBuffer[1]; cb1 = colorBuffer[2]; ca1 = colorBuffer[3];
             }
             if (f11 > 0.020f || sf11 > 0.020f) {
-                computeFoamVertexColor(q1r, q1g, q1b, f11, sf11, x1, z1, vertY1[idx11] - baseWaterLevel, timeSec, colorBuffer);
+                computeFoamVertexColor(cr2, cg2, cb2, f11, sf11, x1, z1, vertY1[idx11] - baseWaterLevel, timeSec, colorBuffer);
                 cr2 = colorBuffer[0]; cg2 = colorBuffer[1]; cb2 = colorBuffer[2]; ca2 = colorBuffer[3];
             }
             if (f10 > 0.020f || sf10 > 0.020f) {
-                computeFoamVertexColor(q1r, q1g, q1b, f10, sf10, x1, z0, vertY1[idx10] - baseWaterLevel, timeSec, colorBuffer);
+                computeFoamVertexColor(cr3, cg3, cb3, f10, sf10, x1, z0, vertY1[idx10] - baseWaterLevel, timeSec, colorBuffer);
                 cr3 = colorBuffer[0]; cg3 = colorBuffer[1]; cb3 = colorBuffer[2]; ca3 = colorBuffer[3];
             }
 
@@ -1560,10 +1576,10 @@ public class OceanRenderer {
                     x0, x1, z0, z1,
                     vertY1[idx00], vertY1[idx01], vertY1[idx11], vertY1[idx10],
                     vertLight1[idx00], vertLight1[idx01], vertLight1[idx11], vertLight1[idx10],
-                    q1r, q1g, q1b, vertA1[idx00],
-                    q1r, q1g, q1b, vertA1[idx01],
-                    q1r, q1g, q1b, vertA1[idx11],
-                    q1r, q1g, q1b, vertA1[idx10],
+                    vertR1[idx00], vertG1[idx00], vertB1[idx00], vertA1[idx00],
+                    vertR1[idx01], vertG1[idx01], vertB1[idx01], vertA1[idx01],
+                    vertR1[idx11], vertG1[idx11], vertB1[idx11], vertA1[idx11],
+                    vertR1[idx10], vertG1[idx10], vertB1[idx10], vertA1[idx10],
                     u0, u1, v0, v1, camX, camY, camZ
             );
         }
@@ -1723,7 +1739,6 @@ public class OceanRenderer {
             return;
         }
 
-        int quadCol2 = sampleWaterColor((float) ((x0 + x1) * 0.5), (float) ((z0 + z1) * 0.5));
         if (integratedFoam) {
             double distance = Math.hypot((x0 + x1) * 0.5 - camX, (z0 + z1) * 0.5 - camZ);
             double limit = Math.max(foamDist, r2);
@@ -1735,9 +1750,6 @@ public class OceanRenderer {
             foamConsumer = null;
             whitecapsConsumer = null;
         }
-        float q2r = ((quadCol2 >> 16) & 0xFF) / 255.0f;
-        float q2g = ((quadCol2 >> 8) & 0xFF) / 255.0f;
-        float q2b = (quadCol2 & 0xFF) / 255.0f;
 
         float f00 = foamVal2[idx00];
         float f01 = foamVal2[idx01];
@@ -1755,33 +1767,33 @@ public class OceanRenderer {
                     x0, x1, z0, z1,
                     vertY2[idx00], vertY2[idx01], vertY2[idx11], vertY2[idx10],
                     vertLight2[idx00], vertLight2[idx01], vertLight2[idx11], vertLight2[idx10],
-                    q2r, q2g, q2b, vertA2[idx00],
-                    q2r, q2g, q2b, vertA2[idx01],
-                    q2r, q2g, q2b, vertA2[idx11],
-                    q2r, q2g, q2b, vertA2[idx10],
+                    vertR2[idx00], vertG2[idx00], vertB2[idx00], vertA2[idx00],
+                    vertR2[idx01], vertG2[idx01], vertB2[idx01], vertA2[idx01],
+                    vertR2[idx11], vertG2[idx11], vertB2[idx11], vertA2[idx11],
+                    vertR2[idx10], vertG2[idx10], vertB2[idx10], vertA2[idx10],
                     u0, u1, v0, v1, camX, camY, camZ
             );
         } else if (!texturedFoam && (f00 > 0.020f || f01 > 0.020f || f11 > 0.020f || f10 > 0.020f
                 || sf00 > 0.020f || sf01 > 0.020f || sf11 > 0.020f || sf10 > 0.020f)) {
-            float cr0 = q2r, cg0 = q2g, cb0 = q2b, ca0 = vertA2[idx00];
-            float cr1 = q2r, cg1 = q2g, cb1 = q2b, ca1 = vertA2[idx01];
-            float cr2 = q2r, cg2 = q2g, cb2 = q2b, ca2 = vertA2[idx11];
-            float cr3 = q2r, cg3 = q2g, cb3 = q2b, ca3 = vertA2[idx10];
+            float cr0 = vertR2[idx00], cg0 = vertG2[idx00], cb0 = vertB2[idx00], ca0 = vertA2[idx00];
+            float cr1 = vertR2[idx01], cg1 = vertG2[idx01], cb1 = vertB2[idx01], ca1 = vertA2[idx01];
+            float cr2 = vertR2[idx11], cg2 = vertG2[idx11], cb2 = vertB2[idx11], ca2 = vertA2[idx11];
+            float cr3 = vertR2[idx10], cg3 = vertG2[idx10], cb3 = vertB2[idx10], ca3 = vertA2[idx10];
 
             if (f00 > 0.020f || sf00 > 0.020f) {
-                computeFoamVertexColor(q2r, q2g, q2b, f00, sf00, x0, z0, vertY2[idx00] - baseWaterLevel, timeSec, colorBuffer);
+                computeFoamVertexColor(cr0, cg0, cb0, f00, sf00, x0, z0, vertY2[idx00] - baseWaterLevel, timeSec, colorBuffer);
                 cr0 = colorBuffer[0]; cg0 = colorBuffer[1]; cb0 = colorBuffer[2]; ca0 = colorBuffer[3];
             }
             if (f01 > 0.020f || sf01 > 0.020f) {
-                computeFoamVertexColor(q2r, q2g, q2b, f01, sf01, x0, z1, vertY2[idx01] - baseWaterLevel, timeSec, colorBuffer);
+                computeFoamVertexColor(cr1, cg1, cb1, f01, sf01, x0, z1, vertY2[idx01] - baseWaterLevel, timeSec, colorBuffer);
                 cr1 = colorBuffer[0]; cg1 = colorBuffer[1]; cb1 = colorBuffer[2]; ca1 = colorBuffer[3];
             }
             if (f11 > 0.020f || sf11 > 0.020f) {
-                computeFoamVertexColor(q2r, q2g, q2b, f11, sf11, x1, z1, vertY2[idx11] - baseWaterLevel, timeSec, colorBuffer);
+                computeFoamVertexColor(cr2, cg2, cb2, f11, sf11, x1, z1, vertY2[idx11] - baseWaterLevel, timeSec, colorBuffer);
                 cr2 = colorBuffer[0]; cg2 = colorBuffer[1]; cb2 = colorBuffer[2]; ca2 = colorBuffer[3];
             }
             if (f10 > 0.020f || sf10 > 0.020f) {
-                computeFoamVertexColor(q2r, q2g, q2b, f10, sf10, x1, z0, vertY2[idx10] - baseWaterLevel, timeSec, colorBuffer);
+                computeFoamVertexColor(cr3, cg3, cb3, f10, sf10, x1, z0, vertY2[idx10] - baseWaterLevel, timeSec, colorBuffer);
                 cr3 = colorBuffer[0]; cg3 = colorBuffer[1]; cb3 = colorBuffer[2]; ca3 = colorBuffer[3];
             }
 
@@ -1802,10 +1814,10 @@ public class OceanRenderer {
                     x0, x1, z0, z1,
                     vertY2[idx00], vertY2[idx01], vertY2[idx11], vertY2[idx10],
                     vertLight2[idx00], vertLight2[idx01], vertLight2[idx11], vertLight2[idx10],
-                    q2r, q2g, q2b, vertA2[idx00],
-                    q2r, q2g, q2b, vertA2[idx01],
-                    q2r, q2g, q2b, vertA2[idx11],
-                    q2r, q2g, q2b, vertA2[idx10],
+                    vertR2[idx00], vertG2[idx00], vertB2[idx00], vertA2[idx00],
+                    vertR2[idx01], vertG2[idx01], vertB2[idx01], vertA2[idx01],
+                    vertR2[idx11], vertG2[idx11], vertB2[idx11], vertA2[idx11],
+                    vertR2[idx10], vertG2[idx10], vertB2[idx10], vertA2[idx10],
                     u0, u1, v0, v1, camX, camY, camZ
             );
         }
