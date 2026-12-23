@@ -1,5 +1,9 @@
 # Sable Seas - Progress
 
+## 23/12/2026 — Envio da 0.3.2 ao GitHub
+
+Seis commits de `755e045` (exclusivo) até [a8b663d](https://github.com/toinsql/Toin-Pirate-Sable-Seas/commit/a8b663d4cd9c7ba1260e3f5260bba01adf93f066) enviados a `origin/codex/m8-flooding`. Verificados o diff, o nome e a versão interna do JAR local, sua integridade e a ausência de NavigationGallery. A rodada de publicação preserva a versão já validada. Nenhum novo teste de jogo, merge ou release.
+
 ## 22/12/2026 — Reflexos solares e água do Photon em 0.3.2
 
 Em `codex/m8-flooding`, a espuma composta depois do Iris preserva os canais claros do reflexo. No Photon a textura do mar usa uma orientação estável e o programa de vértices evita recalcular a posição absoluta da superfície já deslocada. A [galeria de QA](docs/notes/SHADERS-QA.md) ganhou câmera fixa e leitura do framebuffer em torno do passe de espuma. Nenhuma das 209.177 amostras claras alteradas no Photon e nos dois Complementary escureceu além da tolerância. SDV integrado e E-LITE sem reflexos no mínimo avaliados visualmente. Controle sem shader, 90/90 amostras ativas com Iris, 482 JUnit e JAR verificado. Sem avaliação de perfis mais altos.
