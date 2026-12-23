@@ -4,7 +4,7 @@
 
 Em `codex/m8-flooding`, o OceanRenderer substituiu a amostra central por face de 4 e 16 blocos por RGB nos vértices compartilhados. OceanSeam interpola os canais nas bordas e preserva a espuma já aplicada na malha próxima sem textura. O BiomeManager mantém a seleção por coordenadas de quart e consulta apenas chunks presentes. BiomeWaterColorGrid propaga cores vizinhas nas lacunas a cada atualização, preservando o azul legítimo de biomas carregados.
 
-`compileJava test build --offline --no-daemon --max-workers=2` passou com 502 testes aprovados e 3 ignorados em SdvMarineShaderTest. Nome, versão no TOML e CRC do JAR 0.3.3 conferidos. Falta validar em jogo a costa da captura nas duas direções de movimento.
+`compileJava test build --offline --no-daemon --max-workers=2` passou com 502 testes aprovados e 3 ignorados em SdvMarineShaderTest. Nome, versão no TOML e CRC do JAR 0.3.3 conferidos. O [ensaio MQDK no Minecraft](docs/notes/coast-033/README.md) percorreu outra costa nas duas direções sem reproduzir o quadrante. Quatro amostras divergiram do bioma pontual a 80 e 88 blocos. O mundo original permanece sem validação.
 
 ## 23/12/2026 — Envio da 0.3.2 ao GitHub
 
