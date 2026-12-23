@@ -132,13 +132,17 @@ public final class DeckWheel extends SteeringWheelBlock {
         @Override public void tick() {
             previous=output;
             if(step!=0 && getSpeed()!=0) output=Math.clamp(output+step,-45f,45f);
+            if(!level.isClientSide && previous!=output) {
+                int cue=SailingMath.wheelCue(previous,output);
+                if(cue!=0) level.playSound(null,worldPosition,
+                        cue==2?net.minecraft.sounds.SoundEvents.BELL_BLOCK:net.minecraft.sounds.SoundEvents.TRIPWIRE_CLICK_ON,
+                        net.minecraft.sounds.SoundSource.BLOCKS,cue==2?.35f:.72f,cue==2?1.65f:.72f);
+            }
             if(!level.isClientSide && pilot!=null) {
                 var p=pilot.get();
                 if(valid(p) && docked && !p.isShiftKeyDown()) {
                     int input=level.getGameTime()-last>6?0:turn;
                     float next=SailingMath.wheel(targetAngleToUpdate,input*shaftSign(getBlockState().getValue(FACING)));
-                    if(next==0 && targetAngleToUpdate!=0) level.playSound(null,worldPosition,
-                            net.minecraft.sounds.SoundEvents.WOODEN_BUTTON_CLICK_ON,net.minecraft.sounds.SoundSource.BLOCKS,.5f,.8f);
                     targetAngleToUpdate=next;
                 }
             }

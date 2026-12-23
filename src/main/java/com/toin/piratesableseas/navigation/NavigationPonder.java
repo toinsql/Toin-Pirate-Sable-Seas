@@ -16,6 +16,82 @@ public final class NavigationPonder implements PonderPlugin {
         helper.addStoryBoard(ResourceLocation.parse("simulated:steering_wheel"),"navigation",NavigationPonder::rudder);
         helper.addStoryBoard(Rig.SAIL.getId(),"navigation",NavigationPonder::rig);
         helper.addStoryBoard(Rig.TOOL.getId(),"navigation",NavigationPonder::rig);
+        lessons(helper,"sail_loft,cut_sail","loft_design","Sailmaking",
+                new Step("sableseas:sail_loft",1,1,2,"Right-drag a corner to size the sail. Left-drag to cut its outline."),
+                new Step("minecraft:white_wool",2,1,2,"Paint either side or drop a photo. Save the pattern and use wool on the table."),
+                new Step("sableseas:yard",4,4,3,"Install the sail on the bow-facing side of the yard. Shears recover it."));
+        lessons(helper,"mast,mast_base,mast_band,mast_hoop,stay,boom,ratlines,yard","spar_support","Mast and supports",
+                new Step("sableseas:mast_base",3,1,3,"Set a mast base on the deck. Leave enough height for the open sail."),
+                new Step("sableseas:mast",3,2,3,"Build the mast vertically. Use the placement arrows to extend it."),
+                new Step("sableseas:mast_band",3,3,3,"Tie the band to a deck cleat to brace the mast."),
+                new Step("sableseas:mast_hoop",3,4,3,"A hoop, stay or boom can carry a sail. Face the bow when attaching it."),
+                new Step("sableseas:ratlines",4,2,3,"Place ratlines beside the mast. Rig support lines separately."));
+        lessons(helper,"rigging_tool,sail_winch,pulley,cleat","sheets","Running rigging",
+                new Step("sableseas:sail_winch",1,1,2,"Carry string. Start with the rigging tool on the winch."),
+                new Step("sableseas:pulley",3,3,3,"Select up to six pulleys in cable order."),
+                new Step("sableseas:yard",3,4,3,"Finish on the cloth or any yard section. Click the winch, or sneak to reverse."),
+                new Step("sableseas:cleat",5,1,2,"Link a cleat to trim the sail. Scroll the linked tool aboard to change hoist."));
+        lessons(helper,"wind_chicken,keel,helm","seamanship","Wind and drift",
+                new Step("sableseas:keel",3,1,3,"Align the submerged keel with the bow to reduce sideways drift."),
+                new Step("sableseas:mast",3,2,3,"The installation face of the first sail sets the bow."),
+                new Step("sableseas:wind_chicken",3,3,3,"Watch the beak for wind direction. Reef in strong gusts."),
+                new Step("sableseas:helm",5,2,2,"Inspect damage here with the tool. Steer with a wheel connected to a bearing."));
+        lessons(helper,"anchor,anchor_head,anchor_head_small,anchor_head_large,steel_rope,cable_guide,cable_guide_elbow","anchoring","Anchor cable",
+                new Step("sableseas:anchor",3,5,3,"Mount the capstan on deck with room to walk around it."),
+                new Step("sableseas:cable_guide",3,3,3,"Align the guide openings. Use an elbow at a bend."),
+                new Step("sableseas:anchor_head_small",3,1,3,"Select both ends with steel rope. Keep the full path within 48 blocks."),
+                new Step("sableseas:anchor",3,5,3,"Use the capstan with an empty hand. Keep the cable path clear."));
+        lessons(helper,"repair_plank,wooden_bucket,wooden_water_bucket,sail_patch,ship_repair_kit,repair_extender","damage_control","Damage control",
+                new Step("minecraft:spruce_planks",2,1,3,"Seal hull leaks with repair planks first."),
+                new Step("minecraft:water",3,1,3,"Scoop out the remaining water with a wooden bucket and empty it overboard."),
+                new Step("sableseas:yard",3,4,3,"Use a patch on damaged rigging. Each patch restores one level."),
+                new Step("sableseas:mast",3,3,3,"After five minutes without hits, use the kit on a yard with original materials. Extenders add five minutes."));
+    }
+    private record Step(String block,int x,int y,int z,String text) {}
+    private static void lessons(PonderSceneRegistrationHelper<ResourceLocation> helper,String items,String id,String title,Step... steps) {
+        for(String item:items.split(",")) helper.addStoryBoard(ResourceLocation.parse("sableseas:"+item),"navigation",(scene,util)->{
+            scene.title(id,title);
+            scene.configureBasePlate(0,0,7);
+            scene.scaleSceneView(id.equals("anchoring")?.65f:.76f);
+            scene.showBasePlate();
+            var boards=net.minecraft.world.level.block.Blocks.SPRUCE_PLANKS.defaultBlockState();
+            var mast=Rig.MAST.block.get().defaultBlockState();
+            // Build visible supports before showing each part, leaving the cable path open.
+            if(id.equals("anchoring")) {
+                for(int x=1;x<=5;x++) for(int z=1;z<=5;z++) {
+                    if(x==3 && z==3) continue;
+                    scene.world().setBlock(new BlockPos(x,4,z),boards,false);
+                    scene.world().showSection(util.select().position(x,4,z),Direction.DOWN);
+                }
+                for(int y=1;y<=3;y++) {
+                    scene.world().setBlock(new BlockPos(1,y,1),boards,false);
+                    scene.world().showSection(util.select().position(1,y,1),Direction.UP);
+                }
+            } else if(id.equals("seamanship")) {
+                scene.world().setBlock(new BlockPos(5,1,2),boards,false);
+                scene.world().showSection(util.select().position(5,1,2),Direction.UP);
+            } else if(id.equals("sheets") || id.equals("damage_control") || id.equals("loft_design")) {
+                int x=id.equals("loft_design")?4:3;
+                for(int y=1;y<=3;y++) scene.world().setBlock(new BlockPos(x,y,4),mast,false);
+                scene.world().showSection(util.select().fromTo(x,1,4,x,3,4),Direction.UP);
+                scene.world().setBlock(new BlockPos(x,4,4),mast,false);
+                scene.world().showSection(util.select().position(x,4,4),Direction.UP);
+            }
+            scene.idle(15);
+            for(var step:steps) {
+                var pos=new BlockPos(step.x,step.y,step.z);
+                var state=net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(ResourceLocation.parse(step.block)).defaultBlockState();
+                if(!id.equals("anchoring") || step!=steps[steps.length-1]) {
+                    scene.world().setBlock(pos,state,false);
+                    scene.world().showSection(util.select().position(step.x,step.y,step.z),Direction.DOWN);
+                }
+                scene.idle(12);
+                scene.overlay().showText(100).text(step.text).pointAt(util.vector().centerOf(step.x,step.y,step.z))
+                        .placeNearTarget().attachKeyFrame();
+                scene.idle(108);
+            }
+            scene.markAsFinished();
+        });
     }
     private static void rudder(SceneBuilder scene, SceneBuildingUtil util) {
         var blocks=net.minecraft.core.registries.BuiltInRegistries.BLOCK;
@@ -52,10 +128,10 @@ public final class NavigationPonder implements PonderPlugin {
         scene.idle(36);
         scene.world().rotateSection(rudder,0,-70,0,36);
         scene.idle(54);
-        scene.overlay().showText(100).text("The Deck Wheel turns 1.5 times for 45 degrees at the shaft. Click the Deck Wheel and steer with A / D.")
+        scene.overlay().showText(100).text("Listen for a click each full turn. The bell marks the centered rudder shaft.")
                 .pointAt(util.vector().centerOf(3,6,3)).placeNearTarget().attachKeyFrame();
         scene.world().rotateSection(rudder,0,35,0,18);
-        scene.idle(30);
+        scene.idle(105);
         scene.markAsFinished();
     }
 

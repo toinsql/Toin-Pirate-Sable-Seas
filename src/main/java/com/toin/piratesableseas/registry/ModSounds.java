@@ -10,6 +10,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class ModSounds {
     private static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, SableSeasMod.MOD_ID);
+    public static final DeferredHolder<SoundEvent, SoundEvent> SEA_WIND = sound("sea_wind");
     public static final DeferredHolder<SoundEvent, SoundEvent> DROP_ANCORA = sound("drop_ancora");
     public static final DeferredHolder<SoundEvent, SoundEvent> ANCORA_SUBINDO = sound("ancora_subindo");
     public static final DeferredHolder<SoundEvent, SoundEvent> ANCORA_CONECTANDO = sound("ancora_conectando");

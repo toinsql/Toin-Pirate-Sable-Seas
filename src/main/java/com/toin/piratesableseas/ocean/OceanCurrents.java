@@ -121,7 +121,7 @@ public final class OceanCurrents {
      */
     public static Current sample(long seed, double x, double z, double timeTicks) {
         // Waves propagate opposite to the wave vector (+omega*t moves toward -k), so heading is windAngle + PI
-        double waveAngle = Math.toRadians(GerstnerOcean.getConfig().windAngle()) + Math.PI;
+        double waveAngle = Math.toRadians(com.toin.piratesableseas.ocean.RegionalSea.config(x,z).windAngle()) + Math.PI;
         return sample(seed, x, z, timeTicks, waveAngle);
     }
 
@@ -187,7 +187,7 @@ public final class OceanCurrents {
      */
     public static Current sampleWithShore(long seed, double x, double z, double timeTicks, float waveFactor) {
         // Waves propagate opposite to the wave vector (+omega*t moves toward -k), so heading is windAngle + PI
-        double waveAngle = Math.toRadians(GerstnerOcean.getConfig().windAngle()) + Math.PI;
+        double waveAngle = Math.toRadians(com.toin.piratesableseas.ocean.RegionalSea.config(x,z).windAngle()) + Math.PI;
         return sampleWithShore(seed, x, z, timeTicks, waveFactor, waveAngle);
     }
 

@@ -350,9 +350,13 @@ public final class GerstnerOcean {
      * @return Full wave sample data at (x, z)
      */
     public static WaveSample sampleRest(double x, double z, double t) {
-        WaveOctave[] octaves = activeOctaves;
+        return sampleRest(x,z,t,RegionalSea.at(x,z));
+    }
+
+    private static WaveSample sampleRest(double x,double z,double t,RegionalSea.Band region) {
+        WaveOctave[] octaves = region==null?activeOctaves:region.waves;
         double intensity = weatherIntensity;
-        double speedMultiplier = currentConfig.speedScale();
+        double speedMultiplier = (region==null?currentConfig:region.config).speedScale();
         double effT = t * speedMultiplier;
 
         double dispX = 0.0;
@@ -577,10 +581,15 @@ public final class GerstnerOcean {
         double effT = t * speedMultiplier;
         double curvature = Math.abs(effT) <= NEWTON_TIME_LIMIT && intensity >= 0 && intensity <= 2
                 ? NEWTON_BOUND.get().forOctaves(octaves) * intensity : Double.POSITIVE_INFINITY;
-        double crestHeightScale = sample == null ? 0.0 : (spectrum == null ? currentConfig : spectrum.config).heightScale();
+        var crestConfig=spectrum==null?currentConfig:spectrum.config;
+        if(sample!=null && octaves!=(spectrum==null?activeOctaves:spectrum.octaves)) {
+            var region=RegionalSea.at(worldX,worldZ);
+            if(region!=null) crestConfig=region.config;
+        }
+        double crestHeightScale = sample == null ? 0.0 : crestConfig.heightScale();
         boolean sampleCrest = crestHeightScale > 1e-5 && intensity > 0.05;
         if (sampleCrest && foamOctaves < octaves.length) {
-            double j = sampleForwardMesh(worldX, worldZ, t, foamOctaves, 0, null);
+            double j = sampleForwardMesh(worldX, worldZ, t, foamOctaves, 0, null,octaves,intensity,speedMultiplier,seaLevel);
             sample.crestFoam = crestFoamFromJacobian(j, crestHeightScale);
             sampleCrest = false;
         }
@@ -625,7 +634,7 @@ public final class GerstnerOcean {
             // The first pass already evaluates the display foam's Jacobian before inverse displacement.
             if (iter == 0 && sampleCrest) {
                 double j = (1.0 + dX_dx) * (1.0 + dZ_dz) - (dX_dz * dX_dz);
-                sample.crestFoam = crestFoamFromJacobian(j, crestHeightScale, spectrum);
+                sample.crestFoam = crestFoamFromJacobian(j, crestHeightScale, spectrum,crestConfig);
             }
 
             // Residual F = P0 + disp(P0) - Pworld
@@ -801,7 +810,9 @@ public final class GerstnerOcean {
     public static float getHeightFast(double x, double z, double time, int octaveLimit) {
         double wx = getWarpedX(x, z);
         double wz = getWarpedZ(x, z);
-        return (float) getHeightAtRest(wx, wz, time, octaveLimit);
+        var region=RegionalSea.at(x,z);
+        return (float) (region==null?getHeightAtRest(wx,wz,time,octaveLimit):
+                getHeightAtRest(wx,wz,time,octaveLimit,region.waves,weatherIntensity,region.config.speedScale(),seaLevel));
     }
 
     /** Full inverse-mapped height without allocating a WaveSample, vectors or rest array. */
@@ -811,6 +822,12 @@ public final class GerstnerOcean {
 
     private static double getInverseHeight(double x, double z, long worldTime, float partialTick, double[] rest) {
         double time = (worldTime + partialTick) / TICKS_PER_SECOND;
+        var region=RegionalSea.at(x,z);
+        if(region!=null) {
+            solveRestCoordinates(getWarpedX(x,z),getWarpedZ(x,z),time,rest,null,0,
+                    region.waves,weatherIntensity,region.config.speedScale(),null);
+            return getHeightAtRest(rest[0],rest[1],time,Integer.MAX_VALUE,region.waves,weatherIntensity,region.config.speedScale(),seaLevel);
+        }
         solveRestCoordinates(getWarpedX(x, z), getWarpedZ(x, z), time, rest);
         return getHeightAtRest(rest[0], rest[1], time, Integer.MAX_VALUE);
     }
@@ -887,17 +904,21 @@ public final class GerstnerOcean {
     /** Immutable ambient inputs for independent samples of the near mesh. */
     public static final class MeshSpectrum {
         private final WaveOctave[] octaves = activeOctaves;
+        private final Object regions = RegionalSea.snapshot();
         private final OceanConfig config = currentConfig;
         private final FoamSettings foam = FoamSettings.get();
         private final double intensity = weatherIntensity;
         private final double waterLevel = seaLevel;
 
         public boolean isCurrent(int foamOctaves) {
-            return foamOctaves == octaves.length && octaves == activeOctaves && config == currentConfig
+            return regions == RegionalSea.snapshot() && foamOctaves == octaves.length && octaves == activeOctaves && config == currentConfig
                     && foam == FoamSettings.get() && intensity == weatherIntensity && waterLevel == seaLevel;
         }
 
         public void sampleOuter(double x, double z, double time, int heightOctaves, int foamOctaves, MeshSample out) {
+            var region=RegionalSea.at(x,z);
+            var config=region==null?this.config:region.config;
+            var octaves=region==null?this.octaves:region.waves;
             double wx = getWarpedX(x, z), wz = getWarpedZ(x, z);
             double heightScale = config.heightScale();
             if (heightScale <= 1e-5 || intensity <= 0.05) {
@@ -906,12 +927,15 @@ public final class GerstnerOcean {
                 out.crestFoam = 0.0f;
                 return;
             }
-            double j = sampleForwardMesh(wx, wz, time, foamOctaves, Math.max(1, heightOctaves), out,
+            double j = sampleForwardMesh(wx, wz, time, region==null?foamOctaves:octaves.length, Math.max(1, heightOctaves), out,
                     octaves, intensity, config.speedScale(), waterLevel);
-            out.crestFoam = crestFoamFromJacobian(j, heightScale, this);
+            out.crestFoam = crestFoamFromJacobian(j, heightScale, this,config);
         }
 
         public void sample(double x, double z, double time, double[] rest, MeshSample out) {
+            var region=RegionalSea.at(x,z);
+            var config=region==null?this.config:region.config;
+            var octaves=region==null?this.octaves:region.waves;
             out.crestFoam = 0.0f;
             solveRestCoordinates(getWarpedX(x, z), getWarpedZ(x, z), time, rest, out, octaves.length,
                     octaves, intensity, config.speedScale(), this);
@@ -924,6 +948,12 @@ public final class GerstnerOcean {
             double[] rest, MeshSample sample) {
         double wx = getWarpedX(x, z), wz = getWarpedZ(x, z);
         sample.crestFoam = 0.0f;
+        var region=RegionalSea.at(x,z);
+        if(region!=null) {
+            solveRestCoordinates(wx,wz,time,rest,sample,region.waves.length,region.waves,weatherIntensity,region.config.speedScale(),null);
+            sample.height=(float)getHeightAtRest(rest[0],rest[1],time,Integer.MAX_VALUE,region.waves,weatherIntensity,region.config.speedScale(),seaLevel);
+            return;
+        }
         solveRestCoordinates(wx, wz, time, rest, sample, foamOctaves);
         sample.height = (float) getHeightAtRest(rest[0], rest[1], time, Integer.MAX_VALUE);
     }
@@ -931,6 +961,13 @@ public final class GerstnerOcean {
     public static void sampleOuterMesh(double x, double z, double time, int heightOctaves,
             int foamOctaves, MeshSample sample) {
         double wx = getWarpedX(x, z), wz = getWarpedZ(x, z);
+        var region=RegionalSea.at(x,z);
+        if(region!=null) {
+            double j=sampleForwardMesh(wx,wz,time,region.waves.length,Math.max(1,heightOctaves),sample,
+                    region.waves,weatherIntensity,region.config.speedScale(),seaLevel);
+            sample.crestFoam=crestFoamFromJacobian(j,region.config.heightScale(),null,region.config);
+            return;
+        }
         double heightScale = currentConfig.heightScale();
         if (heightScale <= 1e-5 || weatherIntensity <= 0.05) {
             sample.height = (float) getHeightAtRest(wx, wz, time, heightOctaves);
@@ -1017,6 +1054,12 @@ public final class GerstnerOcean {
      * @return Foam intensity in [0.0, 1.0], zero on calm water or when heightScale = 0
      */
     public static float getCrestFoam(double x, double z, double time, int octaveLimit) {
+        var region=RegionalSea.at(x,z);
+        if(region!=null) {
+            double j=sampleForwardMesh(getWarpedX(x,z),getWarpedZ(x,z),time,octaveLimit,0,null,
+                    region.waves,weatherIntensity,region.config.speedScale(),seaLevel);
+            return crestFoamFromJacobian(j,region.config.heightScale(),null,region.config);
+        }
         double heightScale = currentConfig.heightScale();
         if (heightScale <= 1e-5 || weatherIntensity <= 0.05) {
             return 0.0f;
@@ -1030,6 +1073,10 @@ public final class GerstnerOcean {
     }
 
     private static float crestFoamFromJacobian(double j, double heightScale, MeshSpectrum spectrum) {
+        return crestFoamFromJacobian(j,heightScale,spectrum,spectrum==null?currentConfig:spectrum.config);
+    }
+
+    private static float crestFoamFromJacobian(double j, double heightScale, MeshSpectrum spectrum,OceanConfig config) {
         double jMax = 0.985;
         double jMin = 0.850;
         double foam = smoothstep(jMax, jMin, j);
@@ -1040,7 +1087,7 @@ public final class GerstnerOcean {
         // Weather, steepness, and height scaling so storms produce richer foam
         FoamSettings fs = spectrum == null ? FoamSettings.get() : spectrum.foam;
         double weather = spectrum == null ? weatherIntensity : spectrum.intensity;
-        double steepness = (spectrum == null ? currentConfig : spectrum.config).steepnessScale();
+        double steepness = config.steepnessScale();
         double stormScale = (0.90 + 0.40 * weather) * steepness
                 * Math.min(2.0, heightScale) * fs.strength();
         return (float) Math.max(0.0, Math.min(1.0, foam * stormScale));
@@ -1109,8 +1156,7 @@ public final class GerstnerOcean {
         double wx = getWarpedX(x, z);
         double wz = getWarpedZ(x, z);
         double t = (worldTime + partialTick) / TICKS_PER_SECOND;
-        double[] rest = solveRestCoordinates(wx, wz, t);
-        return sampleRest(rest[0], rest[1], t);
+        return regionalSample(x,z,wx,wz,t);
     }
 
     /**
@@ -1121,8 +1167,7 @@ public final class GerstnerOcean {
         double wx = getWarpedX(x, z);
         double wz = getWarpedZ(x, z);
         double t = (worldTime + partialTick) / TICKS_PER_SECOND;
-        double[] rest = solveRestCoordinates(wx, wz, t);
-        return sampleRest(rest[0], rest[1], t);
+        return regionalSample(x,z,wx,wz,t);
     }
 
     /**
@@ -1144,8 +1189,15 @@ public final class GerstnerOcean {
      */
     public static WaveSample sampleWaveUnwarped(double x, double z, long worldTime, float partialTick) {
         double t = (worldTime + partialTick) / TICKS_PER_SECOND;
-        double[] rest = solveRestCoordinates(x, z, t);
-        return sampleRest(rest[0], rest[1], t);
+        return regionalSample(x,z,x,z,t);
+    }
+
+    private static WaveSample regionalSample(double x,double z,double wx,double wz,double t) {
+        var region=RegionalSea.at(x,z);
+        double[] rest=SCALAR_REST.get();
+        if(region==null) solveRestCoordinates(wx,wz,t,rest);
+        else solveRestCoordinates(wx,wz,t,rest,null,0,region.waves,weatherIntensity,region.config.speedScale(),null);
+        return sampleRest(rest[0],rest[1],t,region);
     }
 
     /**
@@ -1165,6 +1217,8 @@ public final class GerstnerOcean {
     }
 
     private static double sampleAmbientFoamFactor(double x, double z, long worldTime) {
+        var region=RegionalSea.at(x,z);
+        if(region!=null) return sampleAmbientFoamSnapshot(x,z,worldTime,region.waves,region.config,weatherIntensity,seaLevel,FoamSettings.get());
         // Match the partial-tick time conversion in sampleWave, including its float rounding.
         double t = (float) worldTime / TICKS_PER_SECOND;
         double[] rest = SCALAR_REST.get();
@@ -1172,10 +1226,12 @@ public final class GerstnerOcean {
         return computeAmbientFoam(rest, t, activeOctaves, weatherIntensity, currentConfig.speedScale(), seaLevel, null);
     }
 
-    private static double sampleAmbientFoamSnapshot(int x, int z, long worldTime, WaveOctave[] octaves,
+    private static double sampleAmbientFoamSnapshot(double x, double z, long worldTime, WaveOctave[] octaves,
             OceanConfig config, double intensity, double waterLevel, FoamSettings settings) {
         double t = (float) worldTime / TICKS_PER_SECOND;
         double[] rest = SCALAR_REST.get();
+        var region=RegionalSea.at(x,z);
+        if(region!=null) {octaves=region.waves;config=region.config;}
         solveRestCoordinates(getWarpedX(x, z), getWarpedZ(x, z), t, rest, null, 0,
                 octaves, intensity, config.speedScale(), null);
         return computeAmbientFoam(rest, t, octaves, intensity, config.speedScale(), waterLevel, settings);
@@ -1236,6 +1292,7 @@ public final class GerstnerOcean {
         private long tick;
         private WaveOctave[] octaves;
         private OceanConfig config;
+        private Object regions;
         private FoamSettings settings;
         private double intensity;
         private double waterLevel;
@@ -1245,12 +1302,14 @@ public final class GerstnerOcean {
             FoamSettings foamSettings = FoamSettings.get();
             double weather = weatherIntensity;
             double level = seaLevel;
-            boolean sameSpectrum = octaves == currentOctaves && config == oceanConfig
+            Object snapshot=RegionalSea.snapshot();
+            boolean sameSpectrum = regions==snapshot && octaves == currentOctaves && config == oceanConfig
                     && settings == foamSettings && intensity == weather && waterLevel == level;
             if (sameSpectrum && worldTime == tick) return false;
             Arrays.fill(samples, Double.NaN);
             tick = worldTime;
             octaves = currentOctaves;
+            regions=snapshot;
             config = oceanConfig;
             settings = foamSettings;
             intensity = weather;

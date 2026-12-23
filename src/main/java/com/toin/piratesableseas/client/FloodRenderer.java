@@ -132,6 +132,7 @@ public final class FloodRenderer {
                 }
             } finally { stack.popPose(); }
         }
+        drawn |= SurfaceFloodRenderer.draw(event,consumer,shaders);
         if (drawn && shaders) pending = true;
         else buffers.endBatch(type);
     }
@@ -161,7 +162,8 @@ public final class FloodRenderer {
                     VoxelShape shape = HullInteriorManager.blockShape(state, level, local);
                     if (Block.isShapeFullBlock(shape)) continue;
                     // Flood data stores solid fixtures as zero; draw around their actual shape.
-                    if (amount <= FloodSurfaceMath.VISIBLE && !shape.isEmpty()) {
+                    boolean fixture=amount<=FloodSurfaceMath.VISIBLE && !shape.isEmpty();
+                    if (fixture) {
                         if (x > 0) amount = Math.max(amount, levels[index - 1]);
                         if (x + 1 < sx) amount = Math.max(amount, levels[index + 1]);
                         if (z > 0) amount = Math.max(amount, levels[index - sx]);
@@ -189,6 +191,16 @@ public final class FloodRenderer {
                     float h01 = ingress.corner(levels, x, y, z + 1);
                     float h11 = ingress.corner(levels, x + 1, y, z + 1);
                     float h10 = ingress.corner(levels, x + 1, y, z);
+                    // At the far edge of a thin fixture there may be no simulated
+                    // cell in the corner average. Continue the neighbouring pool up
+                    // to the actual collision face instead of tapering to the floor.
+                    if(fixture) {
+                        float d=FloodSurfaceMath.depth(amount);
+                        if(h00<=0) h00=d;
+                        if(h01<=0) h01=d;
+                        if(h11<=0) h11=d;
+                        if(h10<=0) h10=d;
+                    }
                     // Keep the same depth-based opacity when an opening stops
                     // flowing; otherwise a thin residual pool flashes opaque.
                     float alpha = FloodIngressMath.visibilityAlpha(amount, Math.max(Math.max(h00, h01), Math.max(h11, h10)));

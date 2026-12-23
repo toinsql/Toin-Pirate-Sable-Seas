@@ -100,6 +100,16 @@ class SailingMathTest {
         var calm=SailingMath.wind(90,10,0,0,0,0);
         assertEquals(10,calm.z(),1e-6);
         assertEquals(0,calm.x(),1e-6);
-        assertEquals(14.5,SailingMath.wind(90,10,0,0,0,1).z(),1e-6);
+        assertEquals(20.3,SailingMath.wind(90,10,0,0,0,1).z(),1e-6);
+        assertTrue(SailingMath.windLoad(17)>SailingMath.windLoad(5));
+        assertTrue(SailingMath.windLoad(-17)>0);
+    }
+    @Test void wheelClicksOncePerCrossingAndDistinguishesNeutral() {
+        assertEquals(1,SailingMath.wheelCue(29.25f,30));
+        assertEquals(0,SailingMath.wheelCue(30,30.75f));
+        assertEquals(1,SailingMath.wheelCue(-30.75f,-30));
+        assertEquals(2,SailingMath.wheelCue(-.25f,.5f));
+        assertEquals(2,SailingMath.wheelCue(.75f,0));
+        assertEquals(0,SailingMath.wheelCue(0,0));
     }
 }

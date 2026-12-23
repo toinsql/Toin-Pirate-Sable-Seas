@@ -83,6 +83,10 @@ public record OceanConfig(
         this(heightScale, speedScale, steepnessScale, windAngle, windSpeed, octaves, randomness, DEFAULT_DISTANCE, DEFAULT_WIDTH_SCALE, DEFAULT_SHARPNESS_SCALE, seed);
     }
 
+    // Keep DEFAULT as the calibration reference for the physics and legacy presets.
+    public static final OceanConfig SAILING = DEFAULT.withDistance(2).withRandomness(3)
+            .withHeightScale(2).withSharpnessScale(2);
+
     public enum Preset {
         CALM(0.35, 0.70, 0.40, DEFAULT_WIND_ANGLE, 3.5, 8, 0.80, 20.0, 1.60),
         GENTLE(0.70, 0.85, 0.70, DEFAULT_WIND_ANGLE, 6.5, 8, 0.90, 26.0, 1.30),

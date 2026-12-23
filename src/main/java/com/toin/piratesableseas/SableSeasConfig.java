@@ -10,6 +10,7 @@ public class SableSeasConfig {
 
     public static final ModConfigSpec CLIENT_SPEC;
     public static final ModConfigSpec COMMON_SPEC;
+    public static final ModConfigSpec.ConfigValue<String> marineProfiles;
     public static final ModConfigSpec SERVER_SPEC;
     public static final ModConfigSpec.BooleanValue sailImages;
     public static final ModConfigSpec.BooleanValue floodingEnabled;
@@ -83,15 +84,15 @@ public class SableSeasConfig {
 
         whitecapsQuantity = builder
                 .comment("Quantity / frequency multiplier for ambient whitecaps. Range: 0.0 to 3.0.")
-                .defineInRange("whitecapsQuantity", 1.0, 0.0, 3.0);
+                .defineInRange("whitecapsQuantity", 3.0, 0.0, 3.0);
 
         whitecapsConcentration = builder
                 .comment("Concentration / compactness multiplier for ambient whitecaps core. Range: 0.1 to 3.0.")
-                .defineInRange("whitecapsConcentration", 1.0, 0.1, 3.0);
+                .defineInRange("whitecapsConcentration", 0.1, 0.1, 3.0);
 
         whitecapsSeparation = builder
                 .comment("Separation / spacing multiplier for ambient whitecaps. Range: 0.2 to 3.0.")
-                .defineInRange("whitecapsSeparation", 1.0, 0.2, 3.0);
+                .defineInRange("whitecapsSeparation", 3.0, 0.2, 3.0);
 
         CLIENT_SPEC = builder.build();
 
@@ -117,6 +118,10 @@ public class SableSeasConfig {
         COMMON_SPEC = commonBuilder.build();
 
         ModConfigSpec.Builder serverBuilder = new ModConfigSpec.Builder();
+        marineProfiles = serverBuilder.comment(
+                "Separate biome profiles with ;. Optional weather, wind speed (1-50 m/s) and bearing (degrees).",
+                "Example: minecraft:ocean=sailing|10|90;minecraft:ocean@thunder=rough|22|130")
+                .define("marineProfiles", "");
         serverBuilder.push("flooding");
         floodingEnabled = serverBuilder.define("enabled", true);
         floodRate = serverBuilder.defineInRange("rate", 0.3, 0.0, 10.0);

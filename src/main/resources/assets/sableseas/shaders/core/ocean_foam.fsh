@@ -16,6 +16,7 @@
 // ============================================================================
 
 uniform sampler2D Sampler0;
+uniform sampler2D LitWater;
 uniform vec4 ColorModulator;
 uniform float FogStart;
 uniform float FogEnd;
@@ -63,5 +64,12 @@ void main() {
     foamColor = mix(foamColor, FogColor.rgb, fogFactor * FogColor.a);
 
     float coverage = alpha * (1.0 - fogFactor);
+    if (OverLitWater != 0) {
+        // Preserve both the warm penumbra and the core of a specular reflection.
+        vec3 lit = texelFetch(LitWater, ivec2(gl_FragCoord.xy), 0).rgb;
+        float luminance = dot(lit, vec3(.2126, .7152, .0722));
+        float sun = max(luminance, min(lit.r, lit.g * 1.18));
+        coverage *= 1.0 - smoothstep(0.56, 0.89, sun);
+    }
     fragColor = vec4(OverLitWater != 0 ? foamColor * coverage : foamColor, coverage);
 }

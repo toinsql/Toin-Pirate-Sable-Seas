@@ -62,12 +62,17 @@ public final class NavigationGallery {
                 if(trailView && elapsed<94) {
                     p.teleportTo(trial.level,origin.getX()+22,65,origin.getZ()+.5,90,58);
                 } else if(trailView && elapsed>=230 && elapsed<270) {
-                    p.teleportTo(trial.level,origin.getX()+14,63.25,origin.getZ()-16,90,7);
+                    p.teleportTo(trial.level,origin.getX()+14,Boolean.getBoolean("sableseas.panelView")?67:63.25,origin.getZ()-16,90,7);
                 } else if(trailView && elapsed>=270 && elapsed<340) {
                     p.teleportTo(trial.level,pos.x()+12,63.15,pos.z()+10,60,2);
                 } else if(trailView && elapsed>=710) {
                     p.teleportTo(trial.level,pos.x()+8,60,pos.z()+8,135,-19);
                 } else if (deckView && elapsed>=530) {
+                    if(elapsed==594 && Boolean.getBoolean("sableseas.panelView")) {
+                        float puddle=com.toin.piratesableseas.flood.SurfaceFloodData.add(trial.level,trial.deck.offset(0,0,6),.55f);
+                        System.out.println("PUDDLE "+puddle);
+                        com.toin.piratesableseas.flood.SurfaceFloodData.sync(p);
+                    }
                     if(elapsed==620) System.out.println("FILL "+com.toin.piratesableseas.flood.ShipFloodManager.fill(
                             trial.level,trial.vessel.getUniqueId().toString(),.12f));
                     var eye=trial.vessel.logicalPose().transformPosition(trial.deck.offset(0,5,10).getCenter());
@@ -142,6 +147,10 @@ public final class NavigationGallery {
             if(trailView && elapsed>=405 && elapsed<415 && lastShot!=405) {
                 lastShot=405;
                 capture(mc,"sea405");
+            }
+            if(deckView && elapsed>=602 && elapsed<609 && lastShot!=602) {
+                lastShot=602;
+                capture(mc,"puddle");
             }
             if(elapsed>=next && next<=duration-15) {
                 if(shader) {
@@ -234,6 +243,17 @@ public final class NavigationGallery {
             System.out.println("LOFT VERIFIED 128x128 front photo + painted reverse");
             server.overworld().removeBlock(loft.getBlockPos(),false);
         });
+        if(frames==398) {
+            mc.setScreen(null);
+            mc.options.hideGui=false;
+            server.execute(()->server.getPlayerList().getPlayers().getFirst().setItemInHand(
+                    net.minecraft.world.InteractionHand.MAIN_HAND,new net.minecraft.world.item.ItemStack(Rig.WHEEL.get())));
+        }
+        if(frames==417) {
+            capture(mc,"wheelItem");
+            server.execute(()->server.getPlayerList().getPlayers().getFirst().setItemInHand(
+                    net.minecraft.world.InteractionHand.MAIN_HAND,net.minecraft.world.item.ItemStack.EMPTY));
+        }
         if(frames==400) {
             mc.setScreen(null);
             mc.options.hideGui=false;
@@ -316,7 +336,20 @@ public final class NavigationGallery {
             });
         }
         if(frames>=665 && frames<=705 && frames%10==5) capture(mc,"wind"+frames);
-        if(frames==720) mc.stop();
+        if(frames>=715 && frames<835) {
+            String[] items={"cut_sail","mast_base","sail_winch","wind_chicken","repair_plank","anchor"};
+            var item=items[(frames-715)/20];
+            if((frames-715)%20==0) {
+                mc.options.hideGui=false;
+                var ui=net.createmod.ponder.foundation.ui.PonderUI.of(
+                        net.minecraft.resources.ResourceLocation.parse("sableseas:"+item));
+                if(ui==null) throw new AssertionError("Missing Ponder "+item);
+                mc.setScreen(ui);
+                System.out.println("PONDER "+item);
+            }
+        }
+        if(frames==856) capture(mc,"ponderAnchor");
+        if(frames==862) mc.stop();
     }
 
     // Draw a controlled gust directly across the canvas. Compare actual framebuffer

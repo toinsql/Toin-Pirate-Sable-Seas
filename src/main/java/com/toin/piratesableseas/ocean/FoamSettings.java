@@ -29,7 +29,7 @@ public record FoamSettings(
     };
 
     public static final FoamSettings DEFAULT = new FoamSettings(
-            1.0, 0.75, 2.25, 1.0, 1.0, 0.0, 11.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0
+            1.0, 1.0, 2.25, 1.0, 1.0, 0.0, 11.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0
     );
 
     private static volatile FoamSettings current = DEFAULT;

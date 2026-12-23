@@ -363,7 +363,7 @@ public abstract class BoatWaveMixin extends Entity implements WaveBoatAccess {
 
         // Macro ocean current drift (when in ocean waves and not airborne)
         if (!this.sableSeas$isAirborne) {
-            OceanConfig cfg = GerstnerOcean.getConfig();
+            OceanConfig cfg = com.toin.piratesableseas.ocean.RegionalSea.config(boatX,boatZ);
             long seed = cfg.seed();
             float waveFactor = OceanEnvironment.getWaveFactor(world, boatX, boatZ);
             OceanCurrents.Current current = OceanCurrents.sampleWithShore(seed, boatX, boatZ, worldTime, waveFactor);

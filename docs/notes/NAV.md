@@ -1,5 +1,52 @@
 # Navegação experimental do Sable Seas
 
+## Mar e vento na versão 0.3.4
+
+O mar padrão usa distância 2, variação 3, altura 2 e nitidez 2. A espuma tem opacidade 1 e começa a quebrar nas cristas a partir do multiplicador 0,5. Para configurações novas do cliente, as cristas ambientes usam quantidade 3, separação 3 e concentração 0,1. Valores já salvos pelo jogador continuam valendo.
+
+### Configuração do mundo
+
+Em `config/sableseas-server.toml` da instância, coloque a opção na raiz, antes de `[flooding]`. Reinicie o servidor ou reabra o mundo.
+
+```toml
+marineProfiles = "minecraft:ocean=sailing|10|90;minecraft:ocean@thunder=rough|22|130;minecraft:beach=gentle"
+```
+
+Cada entrada seleciona um bioma e, opcionalmente, um clima (`clear`, `rain` ou `thunder`). O clima correspondente tem prioridade sobre o perfil do bioma. Os campos após o nome do perfil são opcionais e indicam a velocidade de referência em m/s (1 a 50) e a direção em graus de onde sopra o vento (0 leste, 90 sul). Com 90°, o vento empurra para o norte. Perfis disponíveis incluem `sailing` (novo padrão), `calm`, `gentle`, `normal`, `rough`, `stormy` e `hurricane`. A tempestade ainda intensifica as rajadas sobre o valor do perfil. Reduza o pano em caso de sobrecarga.
+
+### Ajustes temporários
+
+Com permissão de operador, use os comandos no bioma desejado. O servidor envia as mudanças aos clientes, inclusive a quem entrar depois. A malha consulta o bioma na altura do mar em células de 4 × 4 blocos, nos chunks carregados do mundo principal. Nas bordas, o bioma mostrado pelo jogo pode mudar alguns blocos antes da amostra do oceano.
+
+| Comando | Resultado |
+| --- | --- |
+| `/sableseas status` | Mostra o bioma e os parâmetros ativos |
+| `/sableseas wave height 1.25` | Altera a altura de base nesse bioma |
+| `/sableseas wave windspeed 17` | Define a velocidade de referência |
+| `/sableseas wave wind S` | Faz o vento soprar do sul |
+| `/sableseas preset gentle` | Aplica o perfil de base ao bioma |
+| `/sableseas event thunder rough` | Seleciona mar agitado durante tempestades nesse bioma |
+| `/sableseas event thunder reset` | Remove a regra de tempestade da sessão |
+| `/sableseas reset` | Remove a regra de base da sessão e usa o padrão global |
+
+As regras do arquivo voltam quando o mundo é reaberto. Controles de qualidade gráfica e de textura da espuma permanecem separados. Use a mesma versão do mod no cliente e no servidor, pois o pacote de sincronização agora inclui o bioma e o clima.
+
+### A bordo
+
+Segure W sobre o item no inventário para consultar o Ponder do Create. O timão de convés emite um clique ao passar por uma volta completa em qualquer sentido e toca o sino quando volta ao centro. O som do vento vem de barlavento, na categoria de clima, e diminui sob cobertura.
+
+### Capturas da 0.3.4
+
+No ensaio com o SuperDuperVanilla em POTATO, o brigue de 559 blocos percorreu 91,05 blocos em 720 ticks com quatro velas e 26 cabos. A captura do [reflexo no pôr do sol](NAV-034-sun.png) usa uma câmera acima da linha das cristas. Para reproduzir os painéis, acrescente `-PpanelView` à galeria de navegação com `-PmarineShader -PtrailView -PdeckView -PseaTrial`. O roteiro monta 13 painéis Copycat de cada lado com a face sólida externa. A espessura observada no jogo foi 3/16 de bloco.
+
+| Etapa | O que conferir |
+| --- | --- |
+| [Convés seco](NAV-034-dry.png) | A onda exterior fica do lado de fora do painel. |
+| [Poça sobre as tábuas](NAV-034-film.png) | No tick 594 o ensaio injeta 0,55 na simulação de superfície. A madeira continua visível. |
+| [Casco alagado](NAV-034-flood.png) | No tick 620 entra água interna. Confira a faixa entre os cunhos e o costado. |
+| [Timão na mão](NAV-034-wheel.png) | A roda aparece de frente no inventário, com o punho claro no topo. |
+| [Ponder da âncora](NAV-034-ponder.png) | O cabrestante fica sobre o convés, com espaço para a passagem do cabo. |
+
 [Acompanhar o duelo entre dois brigues](NAV-duel.html) · [Dados por tick](NAV-duel.csv) · [Reproduzir o ensaio](../../tools/crew-test/README.md)
 
 ## Combate com o Create Big Cannons

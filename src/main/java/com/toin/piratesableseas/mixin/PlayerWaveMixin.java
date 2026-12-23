@@ -130,7 +130,7 @@ public abstract class PlayerWaveMixin extends Entity {
             );
 
             float waveFactor = OceanEnvironment.getWaveFactor(world, posX, posZ);
-            OceanConfig cfg = GerstnerOcean.getConfig();
+            OceanConfig cfg = com.toin.piratesableseas.ocean.RegionalSea.config(posX,posZ);
             if (OceanCurrents.isEnabled()) {
                 long seed = cfg.seed();
                 OceanCurrents.Current current = OceanCurrents.sampleWithShore(seed, posX, posZ, worldTime, waveFactor);

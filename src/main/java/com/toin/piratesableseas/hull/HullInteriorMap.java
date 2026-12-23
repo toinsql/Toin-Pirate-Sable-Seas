@@ -30,7 +30,7 @@ public final class HullInteriorMap {
     private final int minX, minY, minZ, maxX, maxY, maxZ, sizeX, sizeZ;
     private final BitSet interior;
     private final BitSet waterExcluded;
-    private final List<Box> renderBoxes;
+    private final List<Box> renderBoxes, contactBoxes;
     private final int[] partialKeys;
     private final List<Box>[] partialBoxes;
     public final long version;
@@ -48,6 +48,7 @@ public final class HullInteriorMap {
         this.sizeZ = sizeZ;
         this.interior = interior;
         this.renderBoxes = mask.boxes;
+        this.contactBoxes = mask.contact;
         this.waterExcluded = mask.full;
         this.partialKeys = mask.partial.keySet().stream().mapToInt(Integer::intValue).sorted().toArray();
         @SuppressWarnings("unchecked") List<Box>[] indexed = (List<Box>[]) new List<?>[partialKeys.length];
@@ -164,6 +165,7 @@ public final class HullInteriorMap {
     /** Half-open plot-space box. */
     public record Box(double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {}
 
+    List<Box> contactBoxes() { return contactBoxes; }
     public List<Box> renderBoxes() { return renderBoxes; }
     public HullCrestMask crestMask() {
         HullCrestMask result = crestMask;
@@ -187,11 +189,11 @@ public final class HullInteriorMap {
         return false;
     }
 
-    private record RenderMask(List<Box> boxes, BitSet full, Map<Integer, List<Box>> partial) {}
+    private record RenderMask(List<Box> boxes,List<Box> contact, BitSet full, Map<Integer, List<Box>> partial) {}
 
     private static RenderMask buildRenderBoxes(SolidQuery solid, BitSet interior, int ox, int oy, int oz,
             int sx, int sy, int sz, Map<Integer, List<Box>> partialShapes) {
-        if (interior.isEmpty()) return new RenderMask(List.of(), new BitSet(), Map.of());
+        if (interior.isEmpty()) return new RenderMask(List.of(),List.of(), new BitSet(), Map.of());
         BitSet pending = (BitSet) interior.clone();
         int layer = sx * sz;
         for (int i = interior.nextSetBit(0); i >= 0; i = interior.nextSetBit(i + 1)) {
@@ -225,6 +227,7 @@ public final class HullInteriorMap {
             if (solid.isSolid(ox + x, oy + y, oz + z)) pending.set(support);
         }
         List<Box> boxes = new ArrayList<>();
+        List<Box> contacts=new ArrayList<>();
         Map<Integer, List<Box>> partial = new HashMap<>();
         for (var entry : partialShapes.entrySet()) {
             int index = entry.getKey();
@@ -236,11 +239,29 @@ public final class HullInteriorMap {
                     && interior.get(index-1) && interior.get(index+1)
                     && interior.get(index-sx) && interior.get(index+sx)) continue;
             pending.clear(index);
-            List<Box> shape = List.copyOf(entry.getValue());
+            // The solid is only the panel thickness. The rest of its cell on the
+            // room side is dry air, while the opposite side must remain wet.
+            contacts.addAll(entry.getValue());
+            List<Box> shape = new ArrayList<>();
+            for(Box b:entry.getValue()) {
+                double x0=b.minX,y0=b.minY,z0=b.minZ,x1=b.maxX,y1=b.maxY,z1=b.maxZ;
+                if(y1-y0>=.99999 && z1-z0>=.99999) {
+                    if(x>0 && interior.get(index-1)) x0=ox+x;
+                    if(x+1<sx && interior.get(index+1)) x1=ox+x+1;
+                }
+                if(b.maxY-b.minY>=.99999 && b.maxX-b.minX>=.99999) {
+                    if(z>0 && interior.get(index-sx)) z0=oz+z;
+                    if(z+1<sz && interior.get(index+sx)) z1=oz+z+1;
+                }
+                shape.add(new Box(x0,y0,z0,x1,y1,z1));
+            }
+            shape=List.copyOf(shape);
             partial.put(index, shape);
             boxes.addAll(shape);
         }
+        mergeShapeBoxes(contacts);
         mergeShapeBoxes(boxes);
+        int partialEnd=boxes.size();
         BitSet full = (BitSet) pending.clone();
         for (int i = pending.nextSetBit(0); i >= 0; i = pending.nextSetBit(i)) {
             if (Thread.currentThread().isInterrupted()) throw new CancellationException("Hull computation cancelled");
@@ -263,7 +284,9 @@ public final class HullInteriorMap {
             boxes.add(new Box((double) ox + x, (double) oy + y, (double) oz + z,
                     (double) ox + x + width, (double) oy + endY, (double) oz + endZ));
         }
-        return new RenderMask(List.copyOf(boxes), full, partial);
+        contacts.addAll(boxes.subList(partialEnd,boxes.size()));
+        var immutable=List.copyOf(boxes);
+        return new RenderMask(immutable,contacts.equals(boxes)?immutable:List.copyOf(contacts),full,partial);
     }
 
     // Only at map refresh: coalesce exact neighbours, retaining every fractional edge.

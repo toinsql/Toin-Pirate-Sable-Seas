@@ -160,7 +160,8 @@ class SdvMarineShaderTest {
             assertTrue(mix < waterFragment.lastIndexOf("sceneColOut = vec4(complexShadingForward(material), material.albedo.a);"));
             String pigment = waterFragment.substring(mix, waterFragment.indexOf("// Write to HDR scene color", mix));
             assertFalse(pigment.contains("material.normal ="));
-            assertTrue(pigment.contains("material.smoothness = mix("));
+            assertFalse(pigment.contains("material.smoothness ="));
+            assertFalse(pigment.contains("material.metallic ="));
             String block = expand(zip, "shaders/world0/gbuffers_block.fsh");
             String blockPatched = SdvMarineShader.patch("/world0/gbuffers_block.fsh", block);
             assertNotEquals(block, blockPatched);

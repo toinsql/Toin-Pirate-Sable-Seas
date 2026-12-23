@@ -9,6 +9,14 @@ import static org.junit.jupiter.api.Assertions.*;
  * Unit tests for StormFoamMath high-energy storm whitecap calculation.
  */
 public class StormFoamMathTest {
+    // Historical threshold tests explicitly exercise the old, configurable gate.
+    @org.junit.jupiter.api.BeforeEach void referenceThreshold() { StormFoamMath.setTriggerThreshold(2.5); }
+    @org.junit.jupiter.api.AfterEach void defaults() { StormFoamMath.resetTriggerThreshold(); }
+    @Test void sailingThreshold() {
+        StormFoamMath.resetTriggerThreshold();
+        assertFalse(StormFoamMath.isStormActive(.49));
+        assertTrue(StormFoamMath.isStormActive(.5));
+    }
 
     @Test
     @DisplayName("Threshold gate: with heightMultiplier = 1.0 or 2.0 (below 2.5), returns strictly 0.0f for any crest elevation")

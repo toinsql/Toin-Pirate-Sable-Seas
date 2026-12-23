@@ -11,6 +11,31 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public class NavigationSmoke {
     @GameTest(templateNamespace="minecraft",template="igloo/top")
+    public static void regionalCommands(GameTestHelper test) {
+        var level=test.getLevel();
+        var pos=test.absolutePos(new BlockPos(3,2,3)).atY(level.getSeaLevel());
+        var server=level.getServer();
+        var src=server.createCommandSourceStack().withLevel(level).withPosition(pos.getCenter());
+        var global=com.toin.piratesableseas.ocean.GerstnerOcean.getConfig();
+        var cmds=server.getCommands();
+        try {
+            cmds.performPrefixedCommand(src,"sableseas wave windspeed 17");
+            cmds.performPrefixedCommand(src,"sableseas wave height 1.25");
+            var region=com.toin.piratesableseas.ocean.RegionalSea.config(pos.getX(),pos.getZ());
+            test.assertTrue(region.windSpeed()==17 && region.heightScale()==1.25,"Biome profile missing");
+            test.assertTrue(com.toin.piratesableseas.ocean.GerstnerOcean.getConfig()==global,"Global modified");
+            cmds.performPrefixedCommand(src,"sableseas event clear rough");
+            var active=com.toin.piratesableseas.ocean.RegionalSea.config(pos.getX(),pos.getZ());
+            if(!level.isRaining()) test.assertTrue(active.windSpeed()==com.toin.piratesableseas.ocean.OceanConfig.Preset.ROUGH.windSpeed,"Event missing");
+        } finally {
+            cmds.performPrefixedCommand(src,"sableseas event clear reset");
+            cmds.performPrefixedCommand(src,"sableseas reset");
+        }
+        test.assertTrue(com.toin.piratesableseas.ocean.RegionalSea.config(pos.getX(),pos.getZ())==global,"Reset failed");
+        test.succeed();
+    }
+
+    @GameTest(templateNamespace="minecraft",template="igloo/top")
     public static void rudderExtensions(GameTestHelper test) {
         var level=test.getLevel();
         var player=new net.neoforged.neoforge.common.util.FakePlayer(level,

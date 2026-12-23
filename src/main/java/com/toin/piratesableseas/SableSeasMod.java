@@ -10,6 +10,7 @@ import com.toin.piratesableseas.network.OceanConfigSyncPayload;
 import com.toin.piratesableseas.ocean.CoastalWaveField;
 import com.toin.piratesableseas.ocean.FoamSettings;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
+import com.toin.piratesableseas.ocean.RegionalSea;
 import com.toin.piratesableseas.ocean.LakeEnclosureScheduler;
 import com.toin.piratesableseas.ocean.WaterEnclosureDetector;
 import com.toin.piratesableseas.registry.ModBlockEntities;
@@ -72,6 +73,8 @@ public class SableSeasMod {
 
         // Register gameplay level tick listener for deterministic weather modulation and hydrodynamics
         NeoForge.EVENT_BUS.addListener(this::onLevelTick);
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStartingEvent event) ->
+                RegionalSea.loadProfiles(SableSeasConfig.marineProfiles.get()));
         NeoForge.EVENT_BUS.addListener(WaveCommands::onRegisterCommands);
         NeoForge.EVENT_BUS.addListener(this::onPlayerLoggedIn);
         NeoForge.EVENT_BUS.addListener(com.toin.piratesableseas.entity.ThrowWaterEvents::onRightClickItem);
@@ -101,12 +104,21 @@ public class SableSeasMod {
                 CoastalWaveField.tick(level);
             }
         });
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.ChunkEvent.Load event) -> {
+            if(event.getLevel() instanceof Level level && event.getChunk() instanceof net.minecraft.world.level.chunk.LevelChunk chunk)
+                RegionalSea.chunk(level,chunk,true);
+        });
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.ChunkEvent.Unload event) -> {
+            if(event.getLevel() instanceof Level level && event.getChunk() instanceof net.minecraft.world.level.chunk.LevelChunk chunk)
+                RegionalSea.chunk(level,chunk,false);
+        });
         NeoForge.EVENT_BUS.addListener((LevelEvent.Unload event) -> {
             if (event.getLevel() instanceof Level level) {
                 if (level instanceof ServerLevel server) {
                     LakeEnclosureScheduler.unload(server);
                     com.toin.piratesableseas.flood.ShipFloodManager.unload(server);
                 }
+                RegionalSea.unload(level);
                 CoastalWaveField.unload(level);
                 com.toin.piratesableseas.hull.HullInteriorManager.unload(level);
                 com.toin.piratesableseas.hull.HullInteriorQuery.unload(level);
@@ -142,7 +154,7 @@ public class SableSeasMod {
     }
 
     private void registerPayloads(final RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar(MOD_ID);
+        PayloadRegistrar registrar = event.registrar(MOD_ID).versioned("2");
         registrar.playBidirectional(com.toin.piratesableseas.navigation.WheelControl.TYPE,
                 com.toin.piratesableseas.navigation.WheelControl.CODEC,
                 com.toin.piratesableseas.navigation.WheelControl::handle);
@@ -208,6 +220,7 @@ public class SableSeasMod {
             } catch (Throwable ignored) {}
             try {
                 PacketDistributor.sendToPlayer(player, new OceanConfigSyncPayload(GerstnerOcean.getConfig()));
+                RegionalSea.sync(player);
             } catch (Throwable ignored) {}
             try {
                 PacketDistributor.sendToPlayer(player, CurrentConfigSyncPayload.current());
@@ -246,7 +259,7 @@ public class SableSeasMod {
 
     private void commonSetup(final FMLCommonSetupEvent event) {
         // Initialize default wave parameters
-        GerstnerOcean.resetToDefaultOctaves();
+        GerstnerOcean.setConfig(com.toin.piratesableseas.ocean.OceanConfig.SAILING);
     }
 
     /**
@@ -255,6 +268,7 @@ public class SableSeasMod {
     public void onLevelTick(LevelTickEvent.Post event) {
         Level level = event.getLevel();
         if (level.dimension() == Level.OVERWORLD) {
+            RegionalSea.tick(level);
             // Deterministic calculation: Overworld weather scales swell height
             double targetIntensity = 1.0;
             if (level.isThundering()) {

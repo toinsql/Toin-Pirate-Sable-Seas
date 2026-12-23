@@ -1,5 +1,15 @@
 # Sable Seas - Progress
 
+## 23/12/2026 — Mar regional, painéis e navegação na 0.3.4
+
+A branch `codex/m8-flooding` parte de `d56747c`, que inclui `e7f2ee4` da 0.3.3. A interpolação da cor das malhas distantes permanece. [Guia dos comandos e capturas](docs/notes/NAV.md#mar-e-vento-na-versão-034).
+
+- A oclusão cobre o ar interno até a face de painéis verticais. A crista ainda toca a geometria de colisão original. No alagamento, as alturas ausentes nas quinas de máquinas são completadas antes do recorte pela forma. Poças e alagamento usam o mesmo lote privado de água com Iris. O SDV conserva a resposta especular da água com espuma. Na composição posterior dos demais packs o shader amostra a cor já iluminada e atenua a cobertura sobre reflexos fortes.
+- A configuração inicial segue os nove valores da referência. O servidor envia espectros de onda regionais por bioma ou combinação de bioma e clima. O campo de vento afeta a carga das velas e o som mono posicionado a barlavento. A roda toca um clique em ±360° e um sino no retorno a zero. O Ponder cobre corte, suportes, cabos, deriva, âncora e reparos além das cenas de velas e governo.
+- Testes sequenciais em instâncias isoladas. Passaram 12 GameTests em `nav034g`, incluindo a troca do vento para 17 m/s e da altura para 1,25 em planície, o evento de tempo limpo e os dois resets. Os ensaios gráficos usaram Complementary Reimagined POTATO (`sun034`), Photon low (`panel034a`) e SuperDuperVanilla POTATO (`sdv034p` e `sdv034q`). A última travessia com SDV teve 18/18 amostras protegidas, poça de 0,55, injeção interna de 0,12 e 26 cabos. A leitura antes e depois da composição mede a sobreposição tardia. No SDV o pigmento é integrado ao material e o reflexo também foi inspecionado na captura.
+- A galeria final `ponder034d` confirmou foto e pintura em 128 × 128, profundidade preservada no vento e abertura dos seis grupos Ponder. A captura do timão mostra o ícone frontal e a nova escala em primeira pessoa. O build `final034` passou nos 490 JUnit sem exclusões, com os cinco pacotes e a cópia adicional do SDV 1.3.8. Nome e TOML de `Toin-Pirate-Sable-Seas-0.3.4.jar` conferidos, CRC íntegro, sem galeria nem ZIP de shaders. SHA-256 `2110d08bc38f7f0d342229c0934629fa3d615103384678eb91e45b9859222893`.
+- As cenas usam um brigue de teste e não reproduzem o mundo original de blocos de comando. Não houve audição em fones, novo teste multijogador ou ensaio gráfico ao vivo do E-LITE e Complementary Unbound nesta rodada.
+
 ## 23/12/2026 — Cor do oceano distante em 0.3.3
 
 Em `codex/m8-flooding`, o OceanRenderer substituiu a amostra central por face de 4 e 16 blocos por RGB nos vértices compartilhados. OceanSeam interpola os canais nas bordas e preserva a espuma já aplicada na malha próxima sem textura. O BiomeManager mantém a seleção por coordenadas de quart e consulta apenas chunks presentes. BiomeWaterColorGrid propaga cores vizinhas nas lacunas a cada atualização, preservando o azul legítimo de biomas carregados.

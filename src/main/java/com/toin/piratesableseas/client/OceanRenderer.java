@@ -10,6 +10,7 @@ import com.toin.piratesableseas.ocean.FoamField;
 import com.toin.piratesableseas.ocean.FoamSettings;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
 import com.toin.piratesableseas.ocean.OceanConfig;
+import com.toin.piratesableseas.ocean.RegionalSea;
 import com.toin.piratesableseas.ocean.OceanEnvironment;
 import com.toin.piratesableseas.ocean.OceanFoamMath;
 import com.toin.piratesableseas.ocean.OceanSamplingWorker;
@@ -682,11 +683,9 @@ public class OceanRenderer {
         double coastalTick = gameTime + (double) partialTick;
         double baseWaterLevel = GerstnerOcean.getRestSurfaceHeight() + 0.015;
 
-        OceanConfig cfg = GerstnerOcean.getConfig();
+        OceanConfig cfg = RegionalSea.config(camX,camZ);
         double heightMultiplier = cfg.heightScale() * weather;
         double stormThreshold = StormFoamMath.getTriggerThreshold();
-        boolean stormActive = StormFoamMath.isStormActive(heightMultiplier, stormThreshold);
-        double sharpness = cfg.sharpnessScale();
         double stormSurgeSpeed = 1.50 + 0.05 * cfg.windSpeed();
         double stormDriftX = cfg.windDirX() * (timeSec * stormSurgeSpeed);
         double stormDriftZ = cfg.windDirZ() * (timeSec * stormSurgeSpeed);
@@ -822,11 +821,7 @@ public class OceanRenderer {
                     vertY2[idx] = GerstnerOcean.toVisualSurfaceHeight(meshSample.height(), factor * fogFade) + 0.015f;
                     foamVal2[idx] = Math.max(meshSample.crestFoam() * factor, shoreFoam);
 
-                    if (!stormActive) {
-                        stormFoam2[idx] = 0.0f;
-                    } else {
-                        stormFoam2[idx] = StormFoamMath.computeStormFoamIntensity(vertY2[idx] - baseWaterLevel, heightMultiplier, sharpness, GerstnerOcean.getConfig().windSpeed(), timeSec, wx, wz, stormThreshold) * factor;
-                    }
+                    stormFoam2[idx] = stormFoam(vertY2[idx] - baseWaterLevel, weather, timeSec, wx, wz, stormThreshold) * factor;
 
                     vertLight2[idx] = sampleWaterLight(level, wx, wz, vertY2[idx], (int) seaLevel);
                     vertA2[idx] = OceanMeshMath.computeFresnelAlpha(wx, wz, vertY2[idx], camX, camY, camZ);
@@ -896,11 +891,7 @@ public class OceanRenderer {
                         vertY1[idx] = midY;
                     }
 
-                    if (!stormActive) {
-                        stormFoam1[idx] = 0.0f;
-                    } else {
-                        stormFoam1[idx] = StormFoamMath.computeStormFoamIntensity(vertY1[idx] - baseWaterLevel, heightMultiplier, sharpness, GerstnerOcean.getConfig().windSpeed(), timeSec, wx, wz, stormThreshold) * factor;
-                    }
+                    stormFoam1[idx] = stormFoam(vertY1[idx] - baseWaterLevel, weather, timeSec, wx, wz, stormThreshold) * factor;
                 }
             }
         }
@@ -971,11 +962,7 @@ public class OceanRenderer {
                     vertY0[idx] = fineY;
                 }
 
-                if (!stormActive) {
-                    stormFoam0[idx] = 0.0f;
-                } else {
-                    stormFoam0[idx] = StormFoamMath.computeStormFoamIntensity(vertY0[idx] - baseWaterLevel, heightMultiplier, sharpness, GerstnerOcean.getConfig().windSpeed(), timeSec, wx, wz, stormThreshold) * factor;
-                }
+                stormFoam0[idx] = stormFoam(vertY0[idx] - baseWaterLevel, weather, timeSec, wx, wz, stormThreshold) * factor;
             }
         }
 
@@ -2196,7 +2183,7 @@ public class OceanRenderer {
             out[2] = baseB;
             out[3] = WATER_ALPHA;
         } else {
-            OceanConfig cfg = GerstnerOcean.getConfig();
+            OceanConfig cfg = RegionalSea.config(wx,wz);
             FoamSettings fs = FoamSettings.get();
 
             // 1. Foam travel / drift along wave propagation direction
@@ -2274,5 +2261,13 @@ public class OceanRenderer {
             out[2] = Mth.lerp(stormWeight, out[2], 1.0f);
             out[3] = 1.0f;
         }
+    }
+
+    private static float stormFoam(double crest,double weather,double time,double x,double z,double threshold) {
+        if (crest <= threshold*.7) return 0;
+        var cfg=RegionalSea.config(x,z);
+        double sign=cfg.speedScale()<0?1:-1;
+        return StormFoamMath.computeStormFoamIntensity(crest,cfg.heightScale()*weather,cfg.sharpnessScale(),
+                cfg.windSpeed(),time,x,z,threshold,sign*cfg.windDirX(),sign*cfg.windDirZ());
     }
 }

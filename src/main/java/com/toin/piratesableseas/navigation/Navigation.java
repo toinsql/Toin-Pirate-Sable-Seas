@@ -95,7 +95,8 @@ public final class Navigation {
 
     static SailingMath.Wind wind(Level level, BlockPos pos) {
         Vector3d world = localToWorld(level,Vec3.atCenterOf(pos));
-        var config = GerstnerOcean.getConfig();
+        var config = com.toin.piratesableseas.ocean.RegionalSea.config(
+                world==null?pos.getX():world.x,world==null?pos.getZ():world.z);
         // Gerstner uses k·x + omega*t, so the crest travels opposite its wave vector.
         double heading=config.windAngle()+(config.speedScale()<0?0:180);
         return SailingMath.wind(heading,config.windSpeed(),level.getGameTime() / 20.,
@@ -323,7 +324,8 @@ public final class Navigation {
                 if (total <= 0 || r.area() <= 0) continue;
                 double target = SailingMath.targetSpeed(mass,wind.dot(bow),wind.dot(side),trim);
                 double share = r.area()*r.exposure/total;
-                ahead = SailingMath.combinedAcceleration(mass,total,strongest,fwd,target) * share;
+                double drive=SailingMath.combinedAcceleration(mass,total,strongest,fwd,target);
+                ahead = Math.min(5.6,drive*SailingMath.windLoad(pressure)) * share;
                 lateral = Math.clamp((wind.dot(side)-slip)*.025,-.35,.35) * share;
                 applySailForce(level,block,mass*(ahead*bow.x+lateral*side.x),
                         mass*(ahead*bow.z+lateral*side.z),point.x,point.z,.05);

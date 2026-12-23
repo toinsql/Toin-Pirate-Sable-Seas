@@ -144,7 +144,7 @@ public final class FoamField {
      * blends neighbouring foam patches together (foam clumps merge and smear as they travel).
      */
     private void advectAndMix(float dt, FoamSettings settings, double centerX, double centerZ, long worldTime) {
-        OceanConfig cfg = GerstnerOcean.getConfig();
+        OceanConfig cfg = com.toin.piratesableseas.ocean.RegionalSea.config(centerX,centerZ);
         float weather = (float) Math.min(1.0, GerstnerOcean.getWeatherIntensity());
         float speed = (float) ((0.30 + 0.03 * cfg.windSpeed()) * settings.drift() * weather); // blocks per second
         float vx = (float) cfg.windDirX() * speed;

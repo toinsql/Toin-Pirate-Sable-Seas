@@ -51,7 +51,7 @@ public final class HullCrestMask {
         minX = map.minX(); minZ = map.minZ();
         sx = map.maxX() - minX + 1; sz = map.maxZ() - minZ + 1;
         top = new double[sx * sz]; Arrays.fill(top, Double.NEGATIVE_INFINITY);
-        for (var b : map.renderBoxes()) {
+        for (var b : map.contactBoxes()) {
             for (int z = Math.max(minZ, (int) Math.floor(b.minZ())); z < Math.min(minZ + sz, Math.ceil(b.maxZ())); z++)
                 for (int x = Math.max(minX, (int) Math.floor(b.minX())); x < Math.min(minX + sx, Math.ceil(b.maxX())); x++)
                 {
@@ -74,7 +74,7 @@ public final class HullCrestMask {
         // Include the ceiling of protected air as well as the actual block shapes.
         // The crest folds into this finite volume before occlusion removes it.
         List<ContactSurface> surfaces = new ArrayList<>();
-        for (var box : map.renderBoxes()) {
+        for (var box : map.contactBoxes()) {
             for (int z = Math.max(minZ, (int) Math.floor(box.minZ())); z < Math.min(minZ + sz, box.maxZ()); z++) {
                 int endX = Math.min(minX + sx, (int) Math.ceil(box.maxX()));
                 for (int x = Math.max(minX, (int) Math.floor(box.minX())); x < endX;) {

@@ -139,6 +139,7 @@ public final class OceanFoamRenderType extends RenderType {
     }
 
     public static void releaseShaderResources() {
+        if(litWater!=null) {litWater.destroyBuffers();litWater=null;}
         exactSource = null;
         if (shaderTexture != null) Minecraft.getInstance().getTextureManager().release(SHADER_TEXTURE);
         shaderTexture = null;
@@ -156,8 +157,32 @@ public final class OceanFoamRenderType extends RenderType {
         }
     }
 
+    private static com.mojang.blaze3d.pipeline.TextureTarget litWater;
+    // Snapshot once, before either foam layer. Reading the current output attachment
+    // directly would introduce a texture feedback loop on Iris.
+    private static void captureHighlights() {
+        var target=Minecraft.getInstance().getMainRenderTarget();
+        int w=target.width,h=target.height;
+        int read=org.lwjgl.opengl.GL30.glGetInteger(org.lwjgl.opengl.GL30.GL_READ_FRAMEBUFFER_BINDING);
+        int draw=org.lwjgl.opengl.GL30.glGetInteger(org.lwjgl.opengl.GL30.GL_DRAW_FRAMEBUFFER_BINDING);
+        try {
+            if(litWater==null || litWater.width!=w || litWater.height!=h) {
+                if(litWater!=null) litWater.destroyBuffers();
+                litWater=new com.mojang.blaze3d.pipeline.TextureTarget(w,h,false,Minecraft.ON_OSX);
+            }
+            org.lwjgl.opengl.GL30.glBindFramebuffer(org.lwjgl.opengl.GL30.GL_READ_FRAMEBUFFER,target.frameBufferId);
+            org.lwjgl.opengl.GL30.glBindFramebuffer(org.lwjgl.opengl.GL30.GL_DRAW_FRAMEBUFFER,litWater.frameBufferId);
+            org.lwjgl.opengl.GL30.glBlitFramebuffer(0,0,w,h,0,0,w,h,GL11.GL_COLOR_BUFFER_BIT,GL11.GL_NEAREST);
+            foamShader.setSampler("LitWater",litWater.getColorTextureId());
+        } finally {
+            org.lwjgl.opengl.GL30.glBindFramebuffer(org.lwjgl.opengl.GL30.GL_READ_FRAMEBUFFER,read);
+            org.lwjgl.opengl.GL30.glBindFramebuffer(org.lwjgl.opengl.GL30.GL_DRAW_FRAMEBUFFER,draw);
+        }
+    }
     private static boolean overLitWater;
     static void composite(boolean foam,boolean whitecaps) {
+        if(!foam && !whitecaps) return;
+        if(foamShader!=null) captureHighlights();
         overLitWater=true;
         try {
             var overlays=oceanBuffers();
@@ -261,7 +286,7 @@ public final class OceanFoamRenderType extends RenderType {
         if (foamShader.getUniform("SeaLevel") != null) {
             foamShader.getUniform("SeaLevel").set((float) GerstnerOcean.getSeaLevel());
         }
-        OceanConfig cfg = GerstnerOcean.getConfig();
+        OceanConfig cfg = com.toin.piratesableseas.ocean.RegionalSea.config(camX,camZ);
         if (foamShader.getUniform("WaveDirection") != null) {
             foamShader.getUniform("WaveDirection").set(
                     (float) cfg.windDirX(),

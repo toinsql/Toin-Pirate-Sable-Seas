@@ -87,7 +87,6 @@ public class SableSeasClient {
         NeoForge.EVENT_BUS.addListener(WaterSprayRenderer::render);
         NeoForge.EVENT_BUS.addListener(com.toin.piratesableseas.navigation.WindTrails::render);
         NeoForge.EVENT_BUS.addListener(WaterSprayRenderer::tick);
-        NeoForge.EVENT_BUS.addListener(SurfaceFloodRenderer::render);
         modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent event) ->
                 event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) manager -> {
                     net.minecraft.client.Minecraft.getInstance().execute(com.toin.piratesableseas.navigation.RigRenderer::reload);
@@ -167,6 +166,7 @@ public class SableSeasClient {
             ShipWindowViewRenderer.release();
             OceanFoamRenderType.releaseShaderResources();
         }
+        com.toin.piratesableseas.navigation.SeaWindSound.update(mc);
         CapstanAnimation.tick(mc);
         var helm=WheelControl.client;
         if(helm!=null) {

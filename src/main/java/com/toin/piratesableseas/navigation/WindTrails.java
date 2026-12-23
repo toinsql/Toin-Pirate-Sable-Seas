@@ -107,8 +107,10 @@ public final class WindTrails {
             double curl=Math.exp(-d*d*.55);
             double xx=x+dx*d+edge*curl*.85,zz=z+dz*d;
             double yy=y+bend*(Math.sin(d*1.45+phase)*.38+curl);
-            double w=(edge==0?.026:.034)*Math.sin(u*Math.PI);
-            int a=(int)(alpha*(edge==0?225:235)*Math.sin(u*Math.PI));
+            // Fade close passes so a ribbon crossing the camera cannot fill the screen.
+            double near=edge==0?Math.clamp((xx*xx+yy*yy+zz*zz-.64)/6,0,1):1;
+            double w=(edge==0?.022:.032)*Math.sin(u*Math.PI);
+            int a=(int)(near*alpha*(edge==0?104:135)*Math.sin(u*Math.PI));
             if(i>0) {
                 vertex(vc,p,px,py-pw,pz,pa); vertex(vc,p,xx,yy-w,zz,a);
                 vertex(vc,p,xx,yy+w,zz,a); vertex(vc,p,px,py+pw,pz,pa);

@@ -607,7 +607,7 @@ public final class OceanEnvironment {
      * Open ocean returns the pure global wave travel direction (opposite the wind vector).
      */
     public static CoastalRefractionMath.RefractedDirection getRefractedWaveDirection(BlockGetter level, double x, double z) {
-        OceanConfig cfg = GerstnerOcean.getConfig();
+        OceanConfig cfg = com.toin.piratesableseas.ocean.RegionalSea.config(x,z);
         double travelX = -cfg.windDirX();
         double travelZ = -cfg.windDirZ();
         double radius = com.toin.piratesableseas.SableSeasConfig.Resolved.coastalRefractionRadius();

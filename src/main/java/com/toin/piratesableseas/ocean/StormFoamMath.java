@@ -4,14 +4,14 @@ package com.toin.piratesableseas.ocean;
  * Pure static mathematical helper for high-energy storm whitecap calculation.
  * <p>
  * Focuses intense, radiant whitecaps specifically on the sharpest (trochoidal/peaked)
- * and largest wave crests during storms (height multiplier &gt;= 2.5x).
+ * and largest wave crests during storms (configurable threshold).
  * Has zero Minecraft / NeoForge dependencies so it can be evaluated identically
  * across client rendering, server physics, and pure unit tests.
  */
 public final class StormFoamMath {
 
     /** Default wave height multiplier threshold to activate storm whitecaps. */
-    public static final double DEFAULT_TRIGGER_THRESHOLD = 2.5;
+    public static final double DEFAULT_TRIGGER_THRESHOLD = 0.5;
 
     /** Default wind angle in degrees matching OceanConfig. */
     public static final double DEFAULT_WIND_ANGLE = 32.0;
@@ -48,7 +48,7 @@ public final class StormFoamMath {
     }
 
     /**
-     * Resets the storm whitecap trigger threshold to its default value (2.5).
+     * Resets the storm whitecap trigger threshold to its sailing default.
      */
     public static void resetTriggerThreshold() {
         triggerThreshold = DEFAULT_TRIGGER_THRESHOLD;

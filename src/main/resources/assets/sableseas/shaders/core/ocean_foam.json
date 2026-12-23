@@ -9,7 +9,8 @@
   ],
   "samplers": [
     { "name": "Sampler0" },
-    { "name": "Sampler2" }
+    { "name": "Sampler2" },
+    { "name": "LitWater" }
   ],
   "uniforms": [
     { "name": "OverLitWater", "type": "int", "count": 1, "values": [ 0 ] },

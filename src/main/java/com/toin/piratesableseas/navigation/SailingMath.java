@@ -26,6 +26,14 @@ public final class SailingMath {
         }
     }
 
+    static int wheelCue(float before,float after) {
+        if(before==after) return 0;
+        if(before<0 && after>=0 || before>0 && after<=0) return 2;
+        float turn=360f/RATIO;
+        if(before<turn && after>=turn || before>turn && after<=turn
+                || before < -turn && after >= -turn || before > -turn && after <= -turn) return 1;
+        return 0;
+    }
     static float wheel(float angle,int direction) {
         if(direction==0 && Math.abs(angle)*RATIO<=14) return 0;
         return Math.clamp(angle+OUTPUT_STEP*Integer.signum(direction),-OUTPUT_LOCK,OUTPUT_LOCK);
@@ -33,9 +41,18 @@ public final class SailingMath {
 
     public static Wind wind(double degrees, double speed, double seconds, double x, double z, double storm) {
         double phase = seconds * .23 + x * .006 + z * .004;
-        double angle = Math.toRadians(degrees);
-        double gust = Math.max(0, speed) * (1 + .13 * Math.sin(phase) + .07 * Math.sin(phase * 2.2) + .45 * storm);
+        double front=seconds*.064+x*.002-z*.003;
+        double angle = Math.toRadians(degrees+(3+9*storm)*Math.sin(front)*Math.cos(phase*.36));
+        double gust = Math.max(0,speed)*(1+.38*storm+.65*storm*storm)
+                *(1+.13*Math.sin(phase)+(.07+.12*storm)*Math.sin(phase*2.2)+.04*Math.sin(front));
         return new Wind(Math.cos(angle) * gust, Math.sin(angle) * gust);
+    }
+
+    // Dynamic pressure is quadratic in apparent speed. Retain the minimum
+    // headwind drive and let the existing hull acceleration limit bound gusts.
+    static double windLoad(double apparent) {
+        double forward=Math.max(0,apparent);
+        return .78+Math.min(.95,.0035*forward*forward);
     }
 
     public static double width(int cut, double v) {

@@ -18,12 +18,25 @@ final class SeaTrial {
     SeaTrial(ServerLevel l,BlockPos origin,boolean assemble) {
         this.origin=origin;
         level=l;
+        var panel=net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(
+                net.minecraft.resources.ResourceLocation.parse("create:copycat_panel"));
+        boolean panels=Boolean.getBoolean("sableseas.panelView");
+        if(panels && panel==Blocks.AIR) throw new AssertionError("Missing Copycat Panel");
         for(int z=-10;z<=10;z++) {
             int half=Math.min(4,11-Math.abs(z));
             for(int x=-half;x<=half;x++) {
                 int edge=Math.abs(x)==half ? 1 : 0;
                 l.setBlockAndUpdate(origin.offset(x,-1,z),Blocks.SPRUCE_PLANKS.defaultBlockState());
-                if(Boolean.getBoolean("sableseas.deckView") && (edge>0 || Math.abs(z)==10))
+                if(panels && edge>0 && Math.abs(z)<=6) {
+                    var pos=origin.offset(x,0,z);
+                    var facing=net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING;
+                    var side=x<0?net.minecraft.core.Direction.WEST:net.minecraft.core.Direction.EAST;
+                    var part=panel.defaultBlockState().setValue(facing,side);
+                    if((part.getCollisionShape(l,pos).bounds().getCenter().x<.5)!=(x<0))
+                        part=part.setValue(facing,side.getOpposite());
+                    l.setBlockAndUpdate(pos,part);
+                    if(z==0) System.out.println("PANEL "+part.getCollisionShape(l,pos).bounds());
+                } else if(Boolean.getBoolean("sableseas.deckView") && (edge>0 || Math.abs(z)==10))
                     l.setBlockAndUpdate(origin.offset(x,0,z),Blocks.STRIPPED_OAK_LOG.defaultBlockState());
                 else if(edge>0) l.setBlockAndUpdate(origin.offset(x,0,z),Blocks.DARK_OAK_SLAB.defaultBlockState());
                 if(edge>0 || Math.abs(z)==10) for(int i=1;i<=3;i++)
@@ -45,7 +58,7 @@ final class SeaTrial {
         var blocks=new ArrayList<BlockPos>();
         for(var pos:BlockPos.betweenClosed(origin.offset(-5,-5,-10),origin.offset(5,13,11))) {
             var state=l.getBlockState(pos);
-            if (state.getBlock() instanceof RigBlock || state.is(Blocks.SPRUCE_PLANKS) || state.is(Blocks.DARK_OAK_SLAB)
+            if ((panels && state.is(panel)) || state.getBlock() instanceof RigBlock || state.is(Blocks.SPRUCE_PLANKS) || state.is(Blocks.DARK_OAK_SLAB)
                     || state.is(Blocks.DARK_OAK_PLANKS) || state.is(Blocks.STRIPPED_OAK_LOG)) blocks.add(pos.immutable());
         }
         assemble(blocks);

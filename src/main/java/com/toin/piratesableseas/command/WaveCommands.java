@@ -11,7 +11,7 @@ import com.toin.piratesableseas.SableSeasMod;
 import com.toin.piratesableseas.client.GraphicsPreset;
 import com.toin.piratesableseas.network.CurrentConfigSyncPayload;
 import com.toin.piratesableseas.network.FoamConfigSyncPayload;
-import com.toin.piratesableseas.network.OceanConfigSyncPayload;
+import com.toin.piratesableseas.ocean.RegionalSea;
 import com.toin.piratesableseas.ocean.EnclosureMath;
 import com.toin.piratesableseas.ocean.CoastalWaveField;
 import com.toin.piratesableseas.ocean.CoastalWaveMath;
@@ -69,6 +69,23 @@ public final class WaveCommands {
                 .executes(ctx -> showStatus(ctx.getSource()));
 
         // /sableseas info | status
+        for(String weather:new String[]{"clear","rain","thunder"}) {
+            root.then(Commands.literal("event").requires(src->src.hasPermission(2))
+                    .then(Commands.literal(weather).then(Commands.argument("preset",StringArgumentType.word())
+                    .suggests((ctx,b)->SharedSuggestionProvider.suggest(java.util.stream.Stream.concat(
+                            java.util.Arrays.stream(PRESET_NAMES),java.util.stream.Stream.of("reset")),b))
+                    .executes(ctx->{
+                        var src=ctx.getSource();
+                        String name=StringArgumentType.getString(ctx,"preset");
+                        String key=biome(src)+"@"+weather;
+                        try {
+                            RegionalSea.change(key,name.equals("reset")?null:
+                                    OceanConfig.Preset.valueOf(name.toUpperCase(Locale.ROOT)).applyTo(local(src)));
+                        } catch(IllegalArgumentException ex) {src.sendFailure(Component.literal("Preset inválido"));return 0;}
+                        src.sendSuccess(()->Component.literal(key+" → "+name),true);
+                        return 1;
+                    }))));
+        }
         root.then(Commands.literal("info").executes(ctx -> showStatus(ctx.getSource())));
         root.then(Commands.literal("status").executes(ctx -> showStatus(ctx.getSource())));
         root.then(Commands.literal("coastal").executes(ctx -> showCoastalStatus(ctx.getSource())));
@@ -178,7 +195,7 @@ public final class WaveCommands {
                 .executes(ctx -> {
                     double current = StormFoamMath.getTriggerThreshold();
                     ctx.getSource().sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
-                            "§a[SableSeas] Storm whitecap trigger threshold is §f%.2fx §7(default 2.50x)", current)), false);
+                            "§a[SableSeas] Storm whitecap trigger threshold is §f%.2fx §7(default 0.50x)", current)), false);
                     return 1;
                 })
                 .then(Commands.argument("threshold", DoubleArgumentType.doubleArg(0.1, 10.0))
@@ -479,7 +496,7 @@ public final class WaveCommands {
     private static int showCurrentStatus(CommandSourceStack src) {
         ServerLevel level = src.getLevel();
         Vec3 pos = src.getPosition();
-        long seed = GerstnerOcean.getConfig().seed();
+        long seed = RegionalSea.config(pos.x,pos.z).seed();
         double timeTicks = level != null ? level.getGameTime() : GerstnerOcean.getCurrentWorldTime();
         float waveFactor = level != null ? OceanEnvironment.getWaveFactor(level, pos.x, pos.z) : 1.0f;
         OceanCurrents.Current c = OceanCurrents.sampleWithShore(seed, pos.x, pos.z, timeTicks, waveFactor);
@@ -503,18 +520,21 @@ public final class WaveCommands {
         return 1;
     }
 
-    private static void broadcast(OceanConfig config) {
-        GerstnerOcean.setConfig(config);
-        try {
-            PacketDistributor.sendToAllPlayers(new OceanConfigSyncPayload(config));
-        } catch (Throwable ignored) {}
+    private static String biome(CommandSourceStack src) {
+        return RegionalSea.key(src.getLevel(),net.minecraft.core.BlockPos.containing(src.getPosition()));
+    }
+    private static OceanConfig local(CommandSourceStack src) { return RegionalSea.base(biome(src)); }
+    private static void broadcast(CommandSourceStack src,OceanConfig config) {
+        String key=biome(src);
+        RegionalSea.change(key,config);
+        src.sendSuccess(()->Component.literal("§b[SableSeas] "+key),false);
     }
 
     private static int showStatus(CommandSourceStack src) {
-        OceanConfig cfg = GerstnerOcean.getConfig();
+        OceanConfig cfg = RegionalSea.effective(biome(src));
         String cardinal = getCardinalDirection(cfg.windAngle());
 
-        src.sendSuccess(() -> Component.literal("=== Toin Pirate Sable Seas - Ocean Status ===")
+        src.sendSuccess(() -> Component.literal("=== Sable Seas • "+biome(src)+" ===")
                 .withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD), false);
         src.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
                 " §7Wave Height: §f%.2fx  §7Wave Speed: §f%.2fx  §7Steepness/Strength: §f%.2fx",
@@ -533,72 +553,72 @@ public final class WaveCommands {
     }
 
     private static int setHeight(CommandSourceStack src, double value) {
-        OceanConfig next = GerstnerOcean.getConfig().withHeightScale(value);
-        broadcast(next);
+        OceanConfig next = local(src).withHeightScale(value);
+        broadcast(src,next);
         src.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
                 "§a[SableSeas] Ocean wave height scale set to §f%.2fx", value)), true);
         return 1;
     }
 
     private static int setSpeed(CommandSourceStack src, double value) {
-        OceanConfig next = GerstnerOcean.getConfig().withSpeedScale(value);
-        broadcast(next);
+        OceanConfig next = local(src).withSpeedScale(value);
+        broadcast(src,next);
         src.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
                 "§a[SableSeas] Ocean wave speed scale set to §f%.2fx", value)), true);
         return 1;
     }
 
     private static int setSteepness(CommandSourceStack src, double value) {
-        OceanConfig next = GerstnerOcean.getConfig().withSteepnessScale(value);
-        broadcast(next);
+        OceanConfig next = local(src).withSteepnessScale(value);
+        broadcast(src,next);
         src.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
                 "§a[SableSeas] Ocean wave steepness/strength set to §f%.2fx", value)), true);
         return 1;
     }
 
     private static int setWindSpeed(CommandSourceStack src, double value) {
-        OceanConfig next = GerstnerOcean.getConfig().withWindSpeed(value);
-        broadcast(next);
+        OceanConfig next = local(src).withWindSpeed(value);
+        broadcast(src,next);
         src.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
                 "§a[SableSeas] Ocean wind speed set to §f%.1f m/s (spectral peak wavelength updated)", value)), true);
         return 1;
     }
 
     private static int setOctaves(CommandSourceStack src, int value) {
-        OceanConfig next = GerstnerOcean.getConfig().withOctaves(value);
-        broadcast(next);
+        OceanConfig next = local(src).withOctaves(value);
+        broadcast(src,next);
         src.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
                 "§a[SableSeas] Ocean spectral octave count set to §f%d", value)), true);
         return 1;
     }
 
     private static int setRandomness(CommandSourceStack src, double value) {
-        OceanConfig next = GerstnerOcean.getConfig().withRandomness(value);
-        broadcast(next);
+        OceanConfig next = local(src).withRandomness(value);
+        broadcast(src,next);
         src.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
                 "§a[SableSeas] Ocean wave randomness & spread set to §f%.2fx", value)), true);
         return 1;
     }
 
     private static int setDistance(CommandSourceStack src, double value) {
-        OceanConfig next = GerstnerOcean.getConfig().withDistance(value);
-        broadcast(next);
+        OceanConfig next = local(src).withDistance(value);
+        broadcast(src,next);
         src.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
                 "§a[SableSeas] Ocean wave variation distance set to §f%.1f blocks", value)), true);
         return 1;
     }
 
     private static int setWidth(CommandSourceStack src, double value) {
-        OceanConfig next = GerstnerOcean.getConfig().withWidthScale(value);
-        broadcast(next);
+        OceanConfig next = local(src).withWidthScale(value);
+        broadcast(src,next);
         src.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
                 "§a[SableSeas] Ocean wave base/trough width set to §f%.2fx §7(crest curvature preserved)", value)), true);
         return 1;
     }
 
     private static int setSharpness(CommandSourceStack src, double value) {
-        OceanConfig next = GerstnerOcean.getConfig().withSharpnessScale(value);
-        broadcast(next);
+        OceanConfig next = local(src).withSharpnessScale(value);
+        broadcast(src,next);
         src.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
                 "§a[SableSeas] Ocean wave crest sharpness scale set to §f%.2fx", next.sharpnessScale())), true);
         return 1;
@@ -620,8 +640,8 @@ public final class WaveCommands {
                 return 0;
             }
         }
-        OceanConfig next = GerstnerOcean.getConfig().withSeed(seed);
-        broadcast(next);
+        OceanConfig next = local(src).withSeed(seed);
+        broadcast(src,next);
         src.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
                 "§a[SableSeas] Ocean spectrum seed set to §f0x%X", seed)), true);
         return 1;
@@ -634,8 +654,8 @@ public final class WaveCommands {
             return 0;
         }
 
-        OceanConfig next = GerstnerOcean.getConfig().withWindAngle(angle);
-        broadcast(next);
+        OceanConfig next = local(src).withWindAngle(angle);
+        broadcast(src,next);
         String cardinal = getCardinalDirection(angle);
         src.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
                 "§a[SableSeas] Ocean wind direction set to §f%.1f° (%s)", angle, cardinal)), true);
@@ -651,8 +671,8 @@ public final class WaveCommands {
             return 0;
         }
 
-        OceanConfig next = preset.applyTo(GerstnerOcean.getConfig());
-        broadcast(next);
+        OceanConfig next = preset.applyTo(local(src));
+        broadcast(src,next);
         src.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
                 "§a[SableSeas] Applied ocean preset: §e%s §7(Height: %.2fx, Speed: %.2fx, Steepness: %.2fx, Distance: %.1fb, Width: %.2fx, Wind: %.1f m/s)",
                 preset.name(), next.heightScale(), next.speedScale(), next.steepnessScale(), next.distance(), next.widthScale(), next.windSpeed())), true);
@@ -660,7 +680,7 @@ public final class WaveCommands {
     }
 
     private static int resetDefaults(CommandSourceStack src) {
-        broadcast(OceanConfig.DEFAULT);
+        broadcast(src,null);
         src.sendSuccess(() -> Component.literal("§a[SableSeas] Ocean wave settings reset to default."), true);
         return 1;
     }
@@ -808,8 +828,8 @@ public final class WaveCommands {
         GerstnerOcean.sampleCoastalSurface(mc.level, pos.x, pos.z, tick, partial, sample);
         float foam = (int) sample[13] == CoastalWaveMath.LOW_SHORE
                 ? ShoreFoamMath.sample(pos.x, pos.z, sample[10], sample[11], sample[12], sample[5], sample[6],
-                        tick + partial, GerstnerOcean.getConfig().speedScale(),
-                        GerstnerOcean.getConfig().heightScale() * GerstnerOcean.getWeatherIntensity()) : 0.0f;
+                        tick + partial, RegionalSea.config(pos.x,pos.z).speedScale(),
+                        RegionalSea.config(pos.x,pos.z).heightScale() * GerstnerOcean.getWeatherIntensity()) : 0.0f;
         src.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
                 "[SableSeas] Client coast: type=%d, distance=%.2f, activity=%.3f, height=%.3f, foam=%.3f; %s",
                 (int) sample[13], sample[10], sample[4], sample[0], foam,

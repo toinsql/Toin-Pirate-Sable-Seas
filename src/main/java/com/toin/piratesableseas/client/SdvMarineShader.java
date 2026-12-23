@@ -221,10 +221,8 @@ public final class SdvMarineShader {
                         + "float foam = 1.0 - (1.0-a)*(1.0-b)*(1.0-c);\n"
                         + "foam = max(foam, sableTrailFoam(sableseasFoamTexture, vertexWorldPos, dist, sableseasFoamState.x, pattern, sableseasTrail.x, sableseasFoamParams.y));\n"
                         + "material.albedo = sableFoamBlend(material.albedo, toLinear(vec3(0.26,0.85,0.88)), sableseasTrail.y*(0.27+0.27*pattern.x));\n"
-                        + "material.smoothness = mix(material.smoothness, 0.18, smoothstep(0.0, 0.48, foam));\n"
-                        + "material.metallic = mix(material.metallic, 0.0, smoothstep(0.0, 0.48, foam));\n"
                         + "material.albedo = sableFoamBlend(material.albedo, toLinear(clamp(vec3(0.96, 0.98, 1.0) * sableseasFoamState.z, 0.0, 1.0)), foam);\n}\n");
-        // Attenuate the specular lobe only where the simulated bubbles cover the water.
+        // Keep the native specular lobe above the foam pigment, including in direct sunlight.
         return insertFragment(patched, FOAM_UNIFORMS + "uniform int sableseasSurfacePass;\nuniform sampler2D sableseasFoamTexture;\n" + FOAM);
     }
 

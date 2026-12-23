@@ -35,7 +35,8 @@ public final class SdvFoam {
         var mc = Minecraft.getInstance();
         if (mc.level == null || mc.level.dimension() != Level.OVERWORLD) { STATE.zero(); return; }
         var settings = FoamSettings.get();
-        var config = GerstnerOcean.getConfig();
+        var eye=mc.gameRenderer.getMainCamera().getPosition();
+        var config=com.toin.piratesableseas.ocean.RegionalSea.config(eye.x,eye.z);
         float partial = mc.getTimer().getGameTimeDeltaPartialTick(false);
         PARAMS.set((float) settings.density(), (float) settings.opacity(), (float) settings.contrast(), (float) settings.textureScale());
         DYNAMICS.set((float) settings.drift(), (float) settings.mixing(), (float) settings.stretch(), (float) settings.heightGain());

@@ -29,6 +29,13 @@ class HullPartialShapeTest {
         assertTrue(map.coversFullBox(X + 1, Y + 1, Z + 2, X + 2, Y + 2, Z + 3));
     }
 
+    @Test void outsidePanelKeepsItsInsideAirDryWithoutMovingTheCrestContact() {
+        var panel=map(0,1,2,new HullInteriorMap.Box(X,Y+1,Z+2,X+.125,Y+2,Z+3));
+        assertTrue(panel.excludesWater(X+.88,Y+1.4,Z+2.4));
+        assertFalse(panel.excludesWater(X-.1,Y+1.4,Z+2.4));
+        assertTrue(panel.contactBoxes().contains(new HullInteriorMap.Box(X,Y+1,Z+2,X+.125,Y+2,Z+3)));
+    }
+
     @Test void upperSlabAndVerticalPanelRespectTheirOffsets() {
         var upper = map(0, 1, 2, new HullInteriorMap.Box(X, Y + 1.5, Z + 2, X + 1, Y + 2, Z + 3));
         assertFalse(upper.excludesWater(X + 0.5, Y + 1.25, Z + 2.5));
