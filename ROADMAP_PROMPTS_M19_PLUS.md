@@ -1,5 +1,7 @@
 # Sable Seas — Roadmap 2: M19+ (Casco Realista)
 
+> **Em revisão desde 23/12/2026.** O [plano complementar](docs/notes/CASCO_PLANO.md) inclui [fundamentos navais](docs/notes/CASCO_FISICA.md), [projetos de casco](docs/notes/CASCO_OFICINA.md), blocos, navegação na lava e zonas sem vento. As propostas novas aguardam aprovação. As decisões anteriores permanecem abaixo.
+
 O primeiro roadmap, [M0–M18 e OPT1/OPT2](ROADMAP_PROMPTS_M1_M8.md), foi encerrado pelo usuário. Este é um novo ciclo de desenvolvimento, iniciado em 29/11/2026, com M19. O encerramento do ciclo anterior não transforma testes manuais pendentes em testes aprovados. Consulte [CONTEXT.md](CONTEXT.md), [PROGRESS.md](PROGRESS.md) e [PROGRESSO_DOS_CHATS.md](PROGRESSO_DOS_CHATS.md) para determinar a base real de trabalho.
 
 ## M19 — Realistic Hull System
