@@ -32,6 +32,7 @@ public final class ShipFloodManager {
         boolean changed;
         int submergedFaces;
         long lastSeen;
+        long nextWaterSound;
         byte[] sent;
         int minX, minY, minZ, sizeX, sizeY, sizeZ;
         double worldX, worldY, worldZ;
@@ -50,6 +51,17 @@ public final class ShipFloodManager {
     private record Pour(long due, int x, int y, int z, float amount) {}
 
     private ShipFloodManager() {}
+
+    // One positional splash or leak at a time per ship, even for a long row of breaches.
+    public static void ingressSound(ServerLevel level,String id,double[] world,boolean splash) {
+        var ships=LEVELS.get(level);
+        var ship=ships==null?null:ships.get(id);
+        if(ship==null || level.getGameTime()<ship.nextWaterSound) return;
+        ship.nextWaterSound=level.getGameTime()+(splash?22:34);
+        level.playSound(null,world[0],world[1],world[2],
+                splash?net.minecraft.sounds.SoundEvents.GENERIC_SPLASH:net.minecraft.sounds.SoundEvents.WATER_AMBIENT,
+                net.minecraft.sounds.SoundSource.BLOCKS,splash?.46f:.67f,.84f+level.random.nextFloat()*.33f);
+    }
 
     public static float addWater(ServerLevel level, String id, int x, int y, int z, float amount) {
         Map<String, ShipFlood> ships = LEVELS.get(level);
@@ -139,6 +151,10 @@ public final class ShipFloodManager {
                     remaining -= added;
                     if (added > 0) ship.changed = true;
                 }
+                if(remaining<pour.amount && gameTime>=ship.nextWaterSound) {
+                    transform(pose,pour.x+.5,pour.y+.5,pour.z+.5,center);
+                    ingressSound(level,id,center,true);
+                }
                 it.remove();
             }
             if (gameTime % 2 == 0) {
@@ -221,6 +237,7 @@ public final class ShipFloodManager {
                         }, 0.1, SableSeasConfig.floodRate.get(), false);
                 current.changed |= !Arrays.equals(before, ship.grid.snapshot());
                 if (gameTime % 4 == 0 && wetOpening[0] && ship.grid.totalVolume() > volumeBefore + 0.00001f) {
+                    ingressSound(level,id,opening,false);
                     double vx = ship.worldX - opening[0], vy = ship.worldY - opening[1], vz = ship.worldZ - opening[2];
                     double distance = Math.max(0.001, Math.sqrt(vx * vx + vy * vy + vz * vz));
                     for (int i = 0; i < 8; i++) level.sendParticles(net.minecraft.core.particles.ParticleTypes.SPLASH,

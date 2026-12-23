@@ -62,6 +62,7 @@ public final class RigEntity extends BlockEntity {
 
     int width = 5, height = 4, color = 0xfff1d5;
     int opening, target;
+    final RigSounds sounds=new RigSounds();
     BlockPos offset;
     final RunningRigging rigging=new RunningRigging();
     double sentTension,sentLength,portForce,starboardForce;
@@ -254,6 +255,7 @@ public final class RigEntity extends BlockEntity {
         }
         if (s.is(Rig.PATCH.get()) && damage > 0) {
             damage--;
+            RigSounds.play(this,SoundEvents.WOOL_PLACE,.86f,1.3f);
             s.consume(1,p);
         } else if (kind == Rig.SAIL_LOFT) {
             if (s.is(ItemTags.WOOL)) {
@@ -263,6 +265,7 @@ public final class RigEntity extends BlockEntity {
                     return;
                 }
                 s.consume(cost,p);
+                RigSounds.play(this,SoundEvents.SHEEP_SHEAR,.72f,.93f);
                 p.getInventory().placeItemBackInInventory(pack());
             } else if (s.getItem() instanceof DyeItem dye) {
                 color = dye.getDyeColor().getTextureDiffuseColor() & 0xffffff;
@@ -276,17 +279,20 @@ public final class RigEntity extends BlockEntity {
                 damage = 0;
             } else if (s.is(Items.PAPER)) art = reverse = new byte[0];
             else cut = (cut + 1) % 4;
+            if (!s.is(ItemTags.WOOL)) RigSounds.play(this,SoundEvents.BOOK_PAGE_TURN,.53f,1.13f);
             tell(p,new String[]{"Retangular","Triangular","Buja","Trapezoidal","Livre"}[cut] + " • " + width + " × " + height
                     + " • " + new String[]{"Algodão","Lona","Lona reforçada"}[material]);
         } else if (kind == Rig.HELM) {
             var d = facing().getClockWise();
             double side = hit.getLocation().subtract(worldPosition.getCenter()).dot(net.minecraft.world.phys.Vec3.atLowerCornerOf(d.getNormal()));
             angle = Math.abs(side) < .1 ? 0 : Math.clamp(angle + (side > 0 ? 15 : -15),-45,45);
+            RigSounds.play(this,SoundEvents.WOODEN_BUTTON_CLICK_ON,.37f,.76f);
             tell(p,"Timão antigo • " + Math.round(speed * 10) / 10.0 + " m/s • Ligue o timão do Aeronautics ao rolamento mecânico.");
         } else if (kind == Rig.SAIL_WINCH || kind == Rig.CLEAT) {
             var end=SheetTool.endpoint(this);
             if (kind==Rig.CLEAT && s.is(Items.STRING) && end!=null && end.hasSail) {
                 rigging.sheet=!rigging.sheet;
+                RigSounds.tie(this);
                 rigging.line.reset();
                 tell(p,rigging.sheet?"Escota • presa ao canto inferior":"Braço • preso à ponta da verga");
                 sync();
@@ -318,17 +324,20 @@ public final class RigEntity extends BlockEntity {
                 blocked=false;
                 measured=kind==Rig.YARD;
                 hasSail = true;
+                RigSounds.tie(this);
                 target = 60;
                 s.consume(1,p);
             } else if (hasSail && s.is(Items.SHEARS)) {
                 p.getInventory().placeItemBackInInventory(pack());
                 hasSail = false;
+                RigSounds.play(this,SoundEvents.SHEEP_SHEAR,.68f,.85f);
                 reverseMount=false;
                 hungAt=Long.MAX_VALUE;
                 measured=false;
                 opening = target = damage = 0;
                 art = reverse = new byte[0];
             } else if (hasSail && s.getItem() instanceof DyeItem dye) {
+                RigSounds.play(this,SoundEvents.WOOL_PLACE,.61f,1.25f);
                 color = dye.getDyeColor().getTextureDiffuseColor() & 0xffffff;
                 s.consume(1,p);
             } else if (hasSail && s.isEmpty()) {
@@ -336,6 +345,7 @@ public final class RigEntity extends BlockEntity {
                 return;
             } else return;
         } else {
+            if(kind==Rig.WIND_CHICKEN) RigSounds.play(this,SoundEvents.CHICKEN_AMBIENT,.38f,1.2f);
             var wind = Navigation.wind(level,worldPosition);
             tell(p,"Vento " + Math.round(Math.hypot(wind.x(),wind.z()) * 10) / 10.0 + " m/s");
         }
@@ -348,7 +358,6 @@ public final class RigEntity extends BlockEntity {
         if (trim) trimTarget = Math.clamp(trimTarget + (p.isShiftKeyDown()?-15:15),-75,75);
         else target = Math.clamp(target + (p.isShiftKeyDown()?20:-20),0,60);
         tell(p,"Vela " + Math.round(target * 100f / 60) + "% • " + trimTarget + "°");
-        level.playSound(null,worldPosition,SoundEvents.CROSSBOW_LOADING_MIDDLE.value(),SoundSource.BLOCKS,.6f,.7f);
         sync();
     }
 }

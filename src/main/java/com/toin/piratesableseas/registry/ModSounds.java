@@ -26,6 +26,25 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> FINAL_SUBINDO = sound("final_subindo");
     public static final DeferredHolder<SoundEvent, SoundEvent> NADA = sound("nada");
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> OPEN_SEA = sound("open_sea");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SURF = sound("surf");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SUBMERGED_SEA = sound("submerged_sea");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BOW_WASH = sound("bow_wash");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BOW_HIT = sound("bow_hit");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TIMBER = sound("timber");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> UNFURL = marine("unfurl");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FURL = marine("furl");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CANVAS_SNAP = marine("canvas_snap");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HAUL = marine("haul");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BELAY = marine("belay");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CANVAS_TEAR = marine("canvas_tear");
+
+    private static DeferredHolder<SoundEvent,SoundEvent> marine(String name) {
+        return SOUNDS.register(name, () -> SoundEvent.createFixedRangeEvent(
+                ResourceLocation.fromNamespaceAndPath(SableSeasMod.MOD_ID,name),40f));
+    }
+
     private ModSounds() {}
 
     private static DeferredHolder<SoundEvent, SoundEvent> sound(String name) {

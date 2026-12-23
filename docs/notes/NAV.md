@@ -1,5 +1,30 @@
 # Navegação experimental do Sable Seas
 
+## Sons do mar e da navegação na 0.4.0
+
+A abertura e o recolhimento têm sons diferentes, sincronizados ao movimento do pano. Ao abrir por completo, a lona estala. Ao guardar ou interromper a manobra, o cabo é preso. O tamanho da vela altera o tom. O guincho e as vergas puxam os cabos, e um impacto que danifica o pano produz um rasgo. Para regular esses sons, use o volume de blocos do Minecraft.
+
+Há também sinais sonoros ao cortar, pintar, instalar e reparar a vela, prender cabos, assumir e soltar o timão e quando a água entra por uma avaria. Sons iguais das vergas próximas no mesmo instante são agrupados para manter o conjunto audível em navios com várias velas.
+
+O mar aberto usa uma gravação estéreo montada com três camadas de água. Ao chegar à costa, a arrebentação vem do encontro entre terra e água. Ao mergulhar, o som de superfície dá lugar a uma faixa abafada. Sob um teto, o mar exterior fica mais baixo. A intensidade acompanha altura de onda, vento e tempo do bioma.
+
+A proa de barcos e navios que tocam a água emite um som contínuo que cresce com a velocidade. O casco produz impactos curtos com a variação da altura da água, e navios do Sable também têm quatro variações de rangido. A mixagem privilegia uma embarcação próxima para limitar o volume em portos. Não há pacotes de rede ou busca de chunks adicionais para o áudio.
+
+Ajuste os controles **Ambiente**, **Blocos** e **Clima** do Minecraft para o mar, os navios e o vento, respectivamente. Os multiplicadores em `config/sableseas-client.toml` aceitam valores de 0 (silêncio) a 2. O padrão é 1.
+
+```toml
+[audio]
+seaVolume = 1.0
+surfVolume = 1.0
+vesselVolume = 1.0
+```
+
+### Gravações e reprodução do teste
+
+A faixa da costa adapta [Oceanwavescrushing.ogg de Luftrum](https://commons.wikimedia.org/wiki/File:Oceanwavescrushing.ogg) sob [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). As demais gravações de água usam trechos de [Waves.ogg de Dsw4](https://commons.wikimedia.org/wiki/File:Waves.ogg), em domínio público. Os [créditos](../../src/main/resources/assets/sableseas/sounds/credits.txt) também acompanham o JAR. Para regenerar os sons, salve os dois originais com esses nomes em `build/` e rode `python tools/marine-audio.py` com NumPy e FFmpeg instalados.
+
+Com o cliente e os demais testes fechados, rode a galeria isolada com `-I tools/verify-navigation.gradle -PtrailView -PdeckView -PseaTrial -PaudioTrial runNavigationGallery`. A câmera passa por uma margem de arenito criada no oceano, observa o brigue e mergulha. O log registra os volumes ativos a cada dez ticks e verifica a criação das doze fontes de áudio no OpenAL. A sequência também recolhe uma vela, abre novamente e aplica um impacto para verificar o rasgo.
+
 ## Mar e vento na versão 0.3.4
 
 O mar padrão usa distância 2, variação 3, altura 2 e nitidez 2. A espuma tem opacidade 1 e começa a quebrar nas cristas a partir do multiplicador 0,5. Para configurações novas do cliente, as cristas ambientes usam quantidade 3, separação 3 e concentração 0,1. Valores já salvos pelo jogador continuam valendo.

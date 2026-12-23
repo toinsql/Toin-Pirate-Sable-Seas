@@ -193,6 +193,7 @@ public final class Navigation {
                     }
                 }
             }
+            int oldAngle=r.angle, oldOpening=r.opening;
             if (r.hasSail && r.damage<4 && r.angle!=r.trimTarget) {
                 r.angle+=Math.clamp(r.trimTarget-r.angle,-2,2);
                 if (r.angle==r.trimTarget || level.getGameTime()%2==0) r.sync();
@@ -204,6 +205,7 @@ public final class Navigation {
                 if (r.opening % 4 == 0 || r.opening == r.target) r.sync();
                 else r.setChanged();
             }
+            if(r.kind.carrier()) r.sounds.tick(r,level.getGameTime(),oldOpening,oldAngle);
             if (!r.hasSail && r.kind != Rig.HELM && r.kind != Rig.KEEL) continue;
             var ship = Sable.HELPER.getContaining(level,r.getBlockPos());
             if (ship != null) ships.computeIfAbsent(ship,k -> new ArrayList<>()).add(r);
@@ -312,6 +314,7 @@ public final class Navigation {
                 if (Math.abs(pressure)*r.opening/60 > 15+3*r.material+bracing && r.damage<4) {
                     if (++r.overload >= 400) {
                         r.damage++;
+                        RigSounds.damage(r);
                         r.overload=0;
                         if (r.damage==4) r.target=0;
                         r.sync();

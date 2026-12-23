@@ -34,6 +34,7 @@ gradle.beforeProject { project ->
             systemProperty('sableseas.marineShader',project.hasProperty('marineShader').toString())
             systemProperty('sableseas.photo',project.file('docs/notes/NAV-deck.png').absolutePath)
             systemProperty('sableseas.trailView',project.hasProperty('trailView').toString())
+            systemProperty('sableseas.audioTrial',project.hasProperty('audioTrial').toString())
             systemProperty('sableseas.panelView',project.hasProperty('panelView').toString())
             systemProperty('sableseas.deckView',project.hasProperty('deckView').toString())
             systemProperty('sableseas.trial',project.hasProperty('seaTrial').toString())

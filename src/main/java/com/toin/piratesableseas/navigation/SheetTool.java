@@ -48,6 +48,7 @@ public final class SheetTool extends Item {
             t.putLong("Winch",rig.getBlockPos().asLong());
             t.putString("World",level.dimension().location().toString());
             stack.set(DataComponents.CUSTOM_DATA,CustomData.of(t));
+            RigSounds.play(rig,net.minecraft.sounds.SoundEvents.WOODEN_BUTTON_CLICK_ON,.42f,1.12f);
             RigEntity.tell(p,"Guincho selecionado • clique na verga com linha no inventário");
         } else if (rig.kind==Rig.PULLEY) {
             var w=selected(level,stack);
@@ -64,6 +65,7 @@ public final class SheetTool extends Item {
             route[path.length]=point;
             data.putLongArray("Guides",route);
             stack.set(DataComponents.CUSTOM_DATA,CustomData.of(data));
+            RigSounds.tie(rig);
             RigEntity.tell(p,"Moitão "+route.length+" • continue ou selecione a verga");
         } else if (rig.kind.carrier() || rig.kind==Rig.MAST_BAND) {
             var w = selected(level,stack);
@@ -99,6 +101,7 @@ public final class SheetTool extends Item {
             var delta=anchor.subtract(w.offset);
             w.rigging.arm=delta.getX()*side.getStepX()+delta.getZ()*side.getStepZ()<0 ? -1 : 1;
             w.sync();
+            RigSounds.tie(rig);
             RigEntity.tell(p,"Cabo conectado");
         }
     }
@@ -131,6 +134,8 @@ public final class SheetTool extends Item {
     }
 
     private static void haul(RigEntity w,Player p,int amount) {
+        if(amount!=w.rigging.trim)
+            RigSounds.play(w,com.toin.piratesableseas.registry.ModSounds.HAUL.get(),.48f,1.05f);
         w.rigging.trim=amount;
         w.sync();
         RigEntity.tell(p,"Escota "+amount*25+"% • carga "+Math.round(100*w.rigging.line.tension/1.55)+"%");

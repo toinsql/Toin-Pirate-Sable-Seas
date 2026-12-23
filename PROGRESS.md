@@ -1,5 +1,20 @@
 # Sable Seas - Progress
 
+## 23/12/2026 — Ambiente marítimo e navegação na 0.4.0
+
+O clique manual do guincho foi substituído por sons ligados ao movimento real da vela, inclusive por acionamento mecânico. O servidor projeta a posição no mundo. A abertura, o recolhimento, a amarração, os cabos, o estalo e o rasgo usam 14 arquivos gerados por `tools/rigging-audio.py`. A mesa, as ferramentas, o timão, os reparos e a entrada de água por avaria usam também sons do jogo. Prévia local mixada de 16 s em `build/Sable-Seas-0.4.0-velas.mp3`.
+
+Na galeria `rig040a`, o recolhimento começou no tick 540, a amarração tocou no 599, a abertura no 613, o estalo no 672 e o rasgo no 688. Quatro vergas podiam emitir o mesmo som simultaneamente. O servidor agora agrupa emissões iguais no mesmo tick em até 12 blocos. Os 12 GameTests de `nav040a` passaram.
+
+Na repetição `rig040b`, o pico de puxadas simultâneas caiu de quatro para uma e o OpenAL confirmou os 12 eventos novos e o vento. A versão final passou nos 493 testes JUnit de `rigbuild040`, sem exclusões. Conferidos CRC, classes, créditos, 25 arquivos de áudio novos e versão 0.4.0 no nome e em `META-INF/neoforge.mods.toml`. SHA-256 do JAR local `2222ad8bff449323126851e690a98641df27fc67e3bf428145f24042725f273b`. Ainda falta avaliar o volume em multiplayer e ouvir individualmente as interações de ferramentas e reparo.
+
+O cliente combina mar aberto em estéreo, arrebentação direcional e mergulho. O levantamento local usa até 113 colunas já carregadas a cada 10 ticks e requer água em bioma marinho ou praia. Para navegação, o cliente reutiliza o contato com água e a velocidade horizontal medidos pela esteira. Uma única embarcação alimenta o som da proa, as três variações de impacto e, em navios Sable, quatro rangidos de madeira. A distância, a cobertura e as condições regionais alteram a mixagem. [Volumes, fontes e instruções](docs/notes/NAV.md#sons-do-mar-e-da-navegação-na-040).
+
+- 493 testes JUnit passaram sem exclusões em `final040`. Os novos casos cobrem proximidade da margem, ausência de água, resposta à velocidade, porte e tempestade e reinício de velocidade após teleporte.
+- A primeira galeria `audio040a` registrou mar e arrebentação junto à margem artificial, proa durante a travessia e passagem para a camada submersa. O monitor extra de `audio040b` foi recusado por registrar o tipo abstrato do NeoForge. A galeria agora observa os dois eventos concretos de reprodução e exige que as seis fontes sejam criadas. Esses eventos de teste não fazem parte do mod distribuído.
+- Em `audio040c`, o monitor confirmou `open_sea`, `surf`, `submerged_sea`, `bow_wash`, `timber` e `bow_hit`, além do vento anterior. A faixa da margem marcou 0,410 no quadro 100 e já estava silenciosa no quadro 550. A proa chegou a 0,376 no quadro 740. No mergulho do quadro 860, a faixa submersa marcou 0,370. Esses números são ganhos internos, não medições acústicas. O log apontou um arquivo de créditos com nome maiúsculo, corrigido para `sounds/credits.txt` antes de empacotar.
+- A prévia local de 32 s em `build/Sable-Seas-0.4.0-preview.mp3` foi mixada com os arquivos finais. O jogador pode ajustar os níveis no cliente. As gravações originais não entram no repositório, e o JAR contém os créditos da edição.
+
 ## 23/12/2026 — Mar regional, painéis e navegação na 0.3.4
 
 A branch `codex/m8-flooding` parte de `d56747c`, que inclui `e7f2ee4` da 0.3.3. A interpolação da cor das malhas distantes permanece. [Guia dos comandos e capturas](docs/notes/NAV.md#mar-e-vento-na-versão-034).

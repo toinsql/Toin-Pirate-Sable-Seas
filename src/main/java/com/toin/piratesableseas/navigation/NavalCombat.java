@@ -55,6 +55,7 @@ public final class NavalCombat extends SavedData {
                 if (level.hasChunkAt(at) && level.getBlockEntity(at) instanceof RigEntity yard
                         && yard.kind==Rig.YARD && yard.facing().getAxis()==face.getAxis() && yard.hasSail
                         && Sable.HELPER.getContaining(level,at)==ship) {
+                    if(yard.damage<4) RigSounds.damage(yard);
                     yard.damage=4;
                     yard.target=0;
                     yard.sync();
@@ -62,6 +63,7 @@ public final class NavalCombat extends SavedData {
             }
             if (i==0) continue;
             if (part.kind.carrier() && level.getBlockEntity(above) instanceof RigEntity rig && rig.hasSail) {
+                if(rig.damage<4) RigSounds.damage(rig);
                 rig.damage=4;
                 rig.target=0;
                 rig.sync();
@@ -106,6 +108,7 @@ public final class NavalCombat extends SavedData {
                 || state.is(Rig.MAST_BASE.block.get()))) mastFailure(level,pos);
         if (blast && safe(state) && b.missing.size() < 4096) b.missing.putIfAbsent(pos.immutable(),state);
         if (level.getBlockEntity(pos) instanceof RigEntity r && r.kind != Rig.SAIL_LOFT) {
+            if(r.damage<4 && (r.hasSail || r.offset!=null)) RigSounds.damage(r);
             r.damage = Math.min(4,r.damage+(blast ? 2 : 1));
             if (r.damage == 4) {
                 if (r.offset!=null) r.rigging.release(r,true);
@@ -131,6 +134,7 @@ public final class NavalCombat extends SavedData {
         if (stack.is(Rig.EXTENDER.get())) {
             if (b.extensions < 6) {
                 b.extensions++;
+                RigSounds.play(rig,net.minecraft.sounds.SoundEvents.BOOK_PAGE_TURN,.55f,1.15f);
                 stack.consume(1,p);
                 data.setDirty();
             }
@@ -156,6 +160,7 @@ public final class NavalCombat extends SavedData {
             }
         }
         data.setDirty();
+        if(count>0) RigSounds.play(rig,net.minecraft.sounds.SoundEvents.WOOD_PLACE,.86f,.72f);
         RigEntity.tell(p,"Reconstruídos " + count + " • pendentes " + b.missing.size());
     }
 

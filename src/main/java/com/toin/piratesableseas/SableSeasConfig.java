@@ -8,6 +8,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
  */
 public class SableSeasConfig {
 
+    public static final ModConfigSpec.DoubleValue seaVolume, surfVolume, vesselVolume;
     public static final ModConfigSpec CLIENT_SPEC;
     public static final ModConfigSpec COMMON_SPEC;
     public static final ModConfigSpec.ConfigValue<String> marineProfiles;
@@ -94,6 +95,14 @@ public class SableSeasConfig {
                 .comment("Separation / spacing multiplier for ambient whitecaps. Range: 0.2 to 3.0.")
                 .defineInRange("whitecapsSeparation", 3.0, 0.2, 3.0);
 
+        builder.push("audio");
+        seaVolume = builder.comment("Open sea and submerged water. Uses the Ambient slider.")
+                .defineInRange("seaVolume", 1.0, 0.0, 2.0);
+        surfVolume = builder.comment("Waves breaking along the coast. Uses the Ambient slider.")
+                .defineInRange("surfVolume", 1.0, 0.0, 2.0);
+        vesselVolume = builder.comment("Bow wash, wave impacts and timber creaks. Uses the Blocks slider.")
+                .defineInRange("vesselVolume", 1.0, 0.0, 2.0);
+        builder.pop();
         CLIENT_SPEC = builder.build();
 
         ModConfigSpec.Builder commonBuilder = new ModConfigSpec.Builder();

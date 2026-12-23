@@ -115,6 +115,7 @@ public final class DeckWheel extends SteeringWheelBlock {
             turn=value;
         }
         private void release(ServerPlayer p) {
+            if(held && !isRemoved()) RigSounds.play(this,net.minecraft.sounds.SoundEvents.WOODEN_BUTTON_CLICK_OFF,.4f,.78f);
             pilot=null;
             operator=-1;
             if(held && !isRemoved()) stopHolding();
@@ -134,9 +135,9 @@ public final class DeckWheel extends SteeringWheelBlock {
             if(step!=0 && getSpeed()!=0) output=Math.clamp(output+step,-45f,45f);
             if(!level.isClientSide && previous!=output) {
                 int cue=SailingMath.wheelCue(previous,output);
-                if(cue!=0) level.playSound(null,worldPosition,
+                if(cue!=0) RigSounds.play(this,
                         cue==2?net.minecraft.sounds.SoundEvents.BELL_BLOCK:net.minecraft.sounds.SoundEvents.TRIPWIRE_CLICK_ON,
-                        net.minecraft.sounds.SoundSource.BLOCKS,cue==2?.35f:.72f,cue==2?1.65f:.72f);
+                        cue==2?.35f:.72f,cue==2?1.65f:.72f);
             }
             if(!level.isClientSide && pilot!=null) {
                 var p=pilot.get();
@@ -174,6 +175,7 @@ public final class DeckWheel extends SteeringWheelBlock {
             if(!held) {
                 operator=p.getId();
                 startHolding();
+                RigSounds.play(this,net.minecraft.sounds.SoundEvents.WOODEN_BUTTON_CLICK_ON,.43f,.74f);
             }
         }
     }

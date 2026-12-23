@@ -113,6 +113,7 @@ final class RunningRigging {
             end.target=end.opening;
             end.sync();
         }
+        lastOpening=-1;
         w.offset=null;
         w.signal=0;
         guides=DIRECT;
@@ -120,14 +121,23 @@ final class RunningRigging {
         sheet=false;
         trim=2;
         w.sync();
-        w.getLevel().playSound(null,w.getBlockPos(),snap ? SoundEvents.LEASH_KNOT_BREAK : SoundEvents.SHEEP_SHEAR,
-                SoundSource.BLOCKS,.8f,.75f);
+        RigSounds.play(w,snap ? SoundEvents.LEASH_KNOT_BREAK : SoundEvents.SHEEP_SHEAR,.8f,.75f);
     }
 
+    private int lastOpening=-1;
+    private long nextDrum;
     void tick(RigEntity w) {
         if (!loaded(w)) return;
         var end=SheetTool.endpoint(w);
         if (end==null || w.damage>=4) { release(w,true); return; }
+        long now=w.getLevel().getGameTime();
+        if(w.kind==Rig.SAIL_WINCH && end.hasSail && lastOpening>=0 && end.opening!=lastOpening
+                && end.damage<4 && now>=nextDrum) {
+            RigSounds.play(w,com.toin.piratesableseas.registry.ModSounds.HAUL.get(),.31f,
+                    end.opening>lastOpening?1.18f:.91f);
+            nextDrum=now+12;
+        }
+        lastOpening=end.opening;
         double run=distance(w,end);
         double load=Math.abs(end.pressure)*end.area()/840;
         if (end.kind==Rig.MAST_BAND) {
@@ -163,6 +173,6 @@ final class RunningRigging {
             w.sync();
         }
         if (previous<1 && line.tension>=1)
-            w.getLevel().playSound(null,w.getBlockPos(),SoundEvents.CROSSBOW_LOADING_START.value(),SoundSource.BLOCKS,.6f,.55f);
+            RigSounds.play(w,SoundEvents.CROSSBOW_LOADING_START.value(),.6f,.55f);
     }
 }

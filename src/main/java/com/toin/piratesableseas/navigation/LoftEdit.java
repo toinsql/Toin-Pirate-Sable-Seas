@@ -64,6 +64,7 @@ public record LoftEdit(BlockPos pos,int cut,int width,int height,int material,by
             r.reverse=transfer.upload.back;
             r.profile=edit.profile;
             r.sync();
+            RigSounds.play(r,net.minecraft.sounds.SoundEvents.BOOK_PAGE_TURN,.6f,.86f);
             RigEntity.tell(p,"Molde salvo • use lã na bancada para cortar");
         });
     }

@@ -125,6 +125,7 @@ public final class HullDamageManager {
                     BlockPos inside = pos.relative(out.getOpposite());
                     float added = ShipFloodManager.addWater(level, d.shipId(), inside.getX(), inside.getY(), inside.getZ(), BreachMath.inflow(head, SableSeasConfig.floodRate.get()));
                     if (added <= 0) continue;
+                    ShipFloodManager.ingressSound(level,d.shipId(),world,false);
                     var leak = new HullLeakPayload(d.shipId(), d.pos(), (float) Math.min(head, 4));
                     for (ServerPlayer player : level.players()) {
                         if (player.distanceToSqr(world[0], world[1], world[2]) < 128 * 128)

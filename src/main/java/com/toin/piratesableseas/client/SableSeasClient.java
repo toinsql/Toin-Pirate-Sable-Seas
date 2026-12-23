@@ -198,7 +198,9 @@ public class SableSeasClient {
             if (tick % 200 == 0) HullInteriorManager.cleanup(mc.level);
             HullInteriorQuery.update(mc.level, ships, tick);
         }
+        MarineAudio.begin(mc);
         OceanTrails.tick(mc, ships);
+        MarineAudio.mix(mc);
         HullInteriorQuery.publishClientSnapshot(mc.level);
     }
 

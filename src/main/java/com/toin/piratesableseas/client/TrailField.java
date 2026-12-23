@@ -77,6 +77,9 @@ final class TrailField {
         private double lastX, lastZ, vx, vz;
         private long last = Long.MIN_VALUE;
 
+        double velocityX() { return vx; }
+        double velocityZ() { return vz; }
+
         float contactStrength() {
             return (float)Math.clamp((Math.sqrt(vx*vx+vz*vz)-.012)*18,0,1);
         }

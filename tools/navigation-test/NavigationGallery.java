@@ -35,6 +35,16 @@ public final class NavigationGallery {
             if (elapsed==125)
                 com.toin.piratesableseas.ocean.GerstnerOcean.setWind(0,1);
             trial.step(++elapsed);
+            if(Boolean.getBoolean("sableseas.audioTrial") && (elapsed==539 || elapsed==612)) {
+                var sail=SheetTool.endpoint(trial.at(2,0,-4));
+                if(sail==null) throw new AssertionError("Missing linked sail");
+                sail.target=elapsed==539?0:60;
+                sail.sync();
+            }
+            if(Boolean.getBoolean("sableseas.audioTrial") && elapsed==688) {
+                var sail=SheetTool.endpoint(trial.at(2,0,-4));
+                if(sail!=null) NavalCombat.strike(trial.level,sail.getBlockPos(),false);
+            }
             if (trailView && elapsed==5) {
                 var drum=origin.offset(18,-4,-3);
                 var registry=net.minecraft.core.registries.BuiltInRegistries.BLOCK;
@@ -130,6 +140,16 @@ public final class NavigationGallery {
             });
         }
         if(moving) {
+            if(Boolean.getBoolean("sableseas.audioTrial")) {
+                if(frames==60) server.execute(()->{
+                    var l=server.overworld();
+                    for(int x=16;x<32;x++) for(int z=-28;z<-8;z++)
+                        for(int y=-3;y<=-2;y++)
+                            l.setBlock(origin.offset(x,y,z),Blocks.SANDSTONE.defaultBlockState(),2);
+                    server.getPlayerList().getPlayers().getFirst().teleportTo(l,origin.getX()+19,64,origin.getZ()-18,90,5);
+                });
+                if(frames%10==0) listen(mc);
+            }
             if(frames==105) server.execute(()->trial=new SeaTrial(server.overworld(),origin,true));
             if(Boolean.getBoolean("sableseas.movie") && elapsed>=50 && elapsed>=lastShot+2 && elapsed<duration-5) {
                 lastShot=elapsed;
@@ -173,7 +193,14 @@ public final class NavigationGallery {
                 capture(mc,"sea"+next);
                 next+=40;
             }
-            if(elapsed>=duration) mc.stop();
+            if(elapsed>=duration) {
+                if(Boolean.getBoolean("sableseas.audioTrial")) {
+                    for(String key:new String[]{"open_sea","surf","bow_wash","submerged_sea","bow_hit","timber","unfurl","furl","haul","belay","canvas_snap","canvas_tear"})
+                        if(!sources.contains(key)) throw new AssertionError("Missing OpenAL source "+key);
+                    System.out.println("AUDIO VERIFIED "+sources);
+                }
+                mc.stop();
+            }
             return;
         }
         if (frames==100) server.execute(()->server.getPlayerList().getPlayers().getFirst()
@@ -573,6 +600,43 @@ public final class NavigationGallery {
         }
         if(moving) throw new IllegalStateException("No deep route");
         return new BlockPos(spawn.getX(),205,spawn.getZ());
+    }
+
+    private static final java.util.Set<String> sources=java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    @SubscribeEvent public static void clip(net.neoforged.neoforge.client.event.sound.PlaySoundSourceEvent e) {
+        sound(e);
+    }
+
+    @SubscribeEvent public static void stream(net.neoforged.neoforge.client.event.sound.PlayStreamingSourceEvent e) {
+        sound(e);
+    }
+
+    private static void sound(net.neoforged.neoforge.client.event.sound.SoundEvent.SoundSourceEvent e) {
+        if(!Boolean.getBoolean("sableseas.audioTrial")) return;
+        var key=e.getSound().getLocation();
+        if(key.getNamespace().equals("sableseas")) {
+            sources.add(key.getPath());
+            System.out.println("AUDIO SOURCE "+key+" at "+elapsed);
+        }
+    }
+
+    private static void listen(Minecraft mc) {
+        try {
+            var audio=Class.forName("com.toin.piratesableseas.client.MarineAudio");
+            var line=new StringBuilder("AUDIO frame="+frames+" t="+elapsed);
+            for(var name:new String[]{"SEA","SURF","BOW","BELOW"}) {
+                var field=audio.getDeclaredField(name);
+                field.setAccessible(true);
+                var channel=field.get(null);
+                var source=channel.getClass().getDeclaredField("loop");
+                source.setAccessible(true);
+                var loop=(net.minecraft.client.resources.sounds.SoundInstance)source.get(channel);
+                if(loop!=null && mc.getSoundManager().isActive(loop))
+                    line.append(" ").append(name).append("=").append(loop.getVolume());
+            }
+            System.out.println(line);
+        } catch(ReflectiveOperationException ex) {throw new AssertionError(ex);}
     }
 
     static BlockPos origin;

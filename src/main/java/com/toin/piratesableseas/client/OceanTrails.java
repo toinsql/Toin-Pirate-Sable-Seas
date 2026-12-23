@@ -64,6 +64,7 @@ final class OceanTrails {
                     : Math.min(map.maxX()-map.minX()+1, map.maxZ()-map.minZ()+1)*.5;
             var track = move(ship.getUniqueId(),simulationTick,x,z,beam,1);
             if (track == null) continue;
+            MarineAudio.vessel(camera,ship.getUniqueId(),x,y,z,beam,track,true);
             float strength = track.contactStrength();
             if (strength <= 0) continue;
             // Project the already extracted outer rim to the waterline, not the deck or the yards.
@@ -86,7 +87,8 @@ final class OceanTrails {
             double sea = GerstnerOcean.getVisualSurfaceHeight(level,x,z,now,1);
             if (entity.getY() > sea+.3 || entity.getBoundingBox().maxY < sea-.25
                     || HullInteriorQuery.isDryInterior(level,x,entity.getY()+.1,z)) continue;
-            move(entity.getUUID(),simulationTick,x,z,boat?.72:.3,boat?.88:.42);
+            var track=move(entity.getUUID(),simulationTick,x,z,boat?.72:.3,boat?.88:.42);
+            if (boat && track!=null) MarineAudio.vessel(camera,entity.getUUID(),x,sea,z,.72,track,false);
         }
         tracks.values().removeIf(track -> !track.draw(FIELD,simulationTick));
     }
