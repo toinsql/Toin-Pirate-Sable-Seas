@@ -46,6 +46,8 @@ O texto do commit em `navios-tripulados` diz o que a nuvem roda, uma máquina po
 - `junto:` roda em servidor (`tools/juncao/trial`): `onda`, `fundeado`, `capitao`, `praia` e `custo`.
 - `encontro:` roda no cliente e tira fotos (`tools/giants/play/JointScenes.java`): `encontro_praia`, `encontro_praia_navio`, `encontro_onda`, `encontro_redemoinho`, `encontro_fantasmas` e `encontro_tudo`.
 
+As cenas do cliente só começam quando o mar em volta está carregado e ativo. Antes disso o navio não nasce, e em máquina lenta a cena travava. Um cliente parado sete minutos é encerrado com a lista de threads no log.
+
 Em casa:
 
 ```
