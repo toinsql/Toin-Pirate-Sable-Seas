@@ -308,13 +308,14 @@ public final class SurfGallery {
 
         static void plan() {
             long t = 400;
-            for (int round = 0; round < 6; round++) for (int on = 1; on >= 0; on--) {
+            for (int round = 0; round < 5; round++) for (int on = 1; on >= 0; on--) {
                 int now = on;
                 at(t, l -> { mode = -1; enable(now == 1); });
-                at(t + 200, l -> mode = now);
-                t += 600;
+                at(t + 100, l -> mode = now);
+                t += 340;
             }
-            shot(t - 610, "sem");
+            shot(t - 350, "com");
+            shot(t - 10, "sem");
             at(t, l -> { mode = -1; report(); });
         }
 
