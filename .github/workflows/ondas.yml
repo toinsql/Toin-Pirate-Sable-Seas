@@ -86,7 +86,7 @@ jobs:
             exit 0
           fi
           case "$what" in
-            filme) extra=-Prate=5 ;;
+            filme|mergulho) extra=-Prate=5 ;;
             fisica) extra=-Prate=5; tools/ship-test/fetch-cannons.sh run/cannons > out/cannons.txt ;;
             *+iris) what=${what%+iris}; extra=-Piris ;;
             *+*) python3 tools/surf/shader-profile.py "${what#*+}" build/surf-gallery | tee out/pacote.txt; what=${what%%+*}; extra="-Piris -Ppack -Prate=5" ;;

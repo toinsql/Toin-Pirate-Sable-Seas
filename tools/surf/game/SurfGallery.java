@@ -263,6 +263,13 @@ public final class SurfGallery {
                 film(560, 130, 150);
                 at(870, l -> { for (var e : flotsam) say("no fim " + e.getType().toShortString() + " a " + out(e) + " blocos"); });
             }
+            // Um jogador de verdade, no sobrevivência e sem tocar no teclado, com água na cintura e de cara para a onda.
+            case "mergulho" -> {
+                look(1, 1, 1.8, 0, 14, 0.6, 0);
+                at(200, l -> wade(l, 0));
+                for (int i = 0; i < 34; i++) at(205 + i * 10L, l -> where(l));
+                film(210, 0, 170);
+            }
             case "vitrine" -> {
                 look(1, -3, 2.4, -12, 9, 1.0, 10);
                 series(260, "beira", 5, 34);
@@ -337,6 +344,27 @@ public final class SurfGallery {
         var ship = com.toin.piratesableseas.crew.ShipLauncher.launch(l, ResourceLocation.parse("sableseas:corsair"), at, yaw,
                 com.toin.piratesableseas.api.crew.CrewedShipEvent.Spawning.Reason.API);
         say("corsario " + (ship.isPresent() ? "no mar, fundo de " + depth(l, (int) at.x, (int) at.z) + " blocos" : "nao saiu"));
+    }
+
+    private static Vec3 seen;
+    private static void wade(ServerLevel l, int along) {
+        var player = l.players().getFirst();
+        int off = 2;
+        for (int k = 2; k < 30; k++) { var at = BlockPos.containing(place(k, 0, along)); if (depth(l, at.getX(), at.getZ()) == 1) off = k; else if (depth(l, at.getX(), at.getZ()) > 1) break; }
+        var at = place(off, -0.9, along);
+        eye = null;
+        player.setGameMode(GameType.SURVIVAL);
+        player.setInvulnerable(true);
+        player.teleportTo(l, at.x, at.y, at.z, (float) Math.toDegrees(Math.atan2(-coast.dx, coast.dz)), -4);
+        say("jogador com agua na cintura a " + off + " blocos");
+    }
+    private static void where(ServerLevel l) {
+        var player = l.players().getFirst();
+        var p = player.position();
+        double moved = seen == null ? 0 : (p.x - seen.x) * coast.dx + (p.z - seen.z) * coast.dz;
+        seen = p;
+        say(String.format(Locale.ROOT, "jogador a %s blocos, altura %.2f, %s %.2f blocos/s, %s", out(player), p.y - 63, moved < 0 ? "empurrado a" : "puxado a", Math.abs(moved) * 2,
+                player.isUnderWater() ? "cabeca debaixo d'agua" : player.isInWater() ? "na agua" : "no seco"));
     }
 
     /** A tall quay along the beach, for the waves to run into. */
