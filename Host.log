@@ -1,0 +1,786 @@
+WARN StatusConsoleListener Advanced terminal features are not available in this environment
+[17:20:16] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeclientdev, --version, 21.1.244, --assetIndex, 17, --assetsDir, /home/runner/.gradle/caches/neoformruntime/assets, --gameDir, ., --fml.fmlVersion, 4.0.43, --fml.mcVersion, 1.21.1, --fml.neoForgeVersion, 21.1.244, --fml.neoFormVersion, 20240808.144430, --username, Capitao]
+[17:20:16] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: JVM identified as Eclipse Adoptium OpenJDK 64-Bit Server VM 21.0.13.1+2-LTS
+[17:20:16] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher 11.0.5+main.901c6ea8 starting: java version 21.0.13.1 by Eclipse Adoptium; OS Linux arch amd64 version 7.0.0-1024-azure
+[17:20:16] [main/WARN] [ne.ne.fm.lo.FMLConfig/CORE]: Configuration file /home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/build/lan/Host/config/fml.toml is not correct. Correcting
+[17:20:16] [main/WARN] [ne.ne.fm.lo.FMLConfig/CORE]: Incorrect key [disableConfigWatcher] was corrected from null to false
+[17:20:16] [main/WARN] [ne.ne.fm.lo.FMLConfig/CORE]: Incorrect key [maxThreads] was corrected from null to -1
+[17:20:16] [main/WARN] [ne.ne.fm.lo.FMLConfig/CORE]: Incorrect key [versionCheck] was corrected from null to true
+[17:20:16] [main/WARN] [ne.ne.fm.lo.FMLConfig/CORE]: Incorrect key [defaultConfigPath] was corrected from null to defaultconfigs
+[17:20:16] [main/WARN] [ne.ne.fm.lo.FMLConfig/CORE]: Incorrect key [disableOptimizedDFU] was corrected from null to true
+[17:20:16] [main/WARN] [ne.ne.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowProvider] was corrected from null to fmlearlywindow
+[17:20:16] [main/WARN] [ne.ne.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowWidth] was corrected from null to 854
+[17:20:16] [main/WARN] [ne.ne.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowHeight] was corrected from null to 480
+[17:20:16] [main/WARN] [ne.ne.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowFBScale] was corrected from null to 1
+[17:20:16] [main/WARN] [ne.ne.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowMaximized] was corrected from null to false
+[17:20:16] [main/WARN] [ne.ne.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowSkipGLVersions] was corrected from null to []
+[17:20:16] [main/WARN] [ne.ne.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowSquir] was corrected from null to false
+[17:20:16] [main/INFO] [ne.ne.fm.lo.ImmediateWindowHandler/]: ImmediateWindowProvider not loading because splash screen is disabled
+[17:20:16] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.15.2+mixin.0.8.7/2af2f021d8e02a0220dc27a7a72b4666d66d44ca/sponge-mixin-0.15.2+mixin.0.8.7.jar%23126!/ Service=ModLauncher Env=CLIENT
+[17:20:16] [main/WARN] [ne.ne.fm.lo.FMLConfig/CORE]: Configuration file /home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/build/lan/Host/config/fml.toml is not correct. Correcting
+[17:20:17] [main/WARN] [ne.ne.ja.se.JarSelector/]: Attempted to select a dependency jar for JarJar which was passed in as source: sablecompanion. Using Mod File: /home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/build/lan/Host/mods/sable-companion-common-1.21.1-1.6.0.jar
+[17:20:17] [main/INFO] [ne.ne.fm.lo.mo.lo.JarInJarDependencyLocator/]: Found 12 dependencies adding them to mods collection
+[17:20:17] [main/INFO] [ne.ne.fm.lo.mo.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Create 6.0.10 (create)
+		Create Aeronautics 1.3.2 (aeronautics)
+		Create Aeronautics 1.3.2 (aeronautics_bundled)
+		Create Big Cannons 5.11.7 (createbigcannons)
+		Create Offroad 1.3.2 (offroad)
+		Create Simulated 1.3.2 (simulated)
+		Flywheel 1.0.6 (flywheel)
+		Minecraft 1.21.1 (minecraft)
+		NeoForge 21.1.244 (neoforge)
+		Player Animator 2.0.4+1.21.1 (playeranimator)
+		Ponder 1.0.82+mc1.21.1 (ponder)
+		Ritchie's Projectile Library 2.1.2 (ritchiesprojectilelib)
+		Sable 2.0.5 (sable)
+		Sable Companion 1.6.0 (sablecompanion)
+		Toin Pirate Sable Seas 0.7.0 (sableseas)
+		Veil 4.3.2 (veil)
+[17:20:18] [main/INFO] [mixin/]: Compatibility level set to JAVA_17
+[17:20:18] [main/INFO] [mixin/]: Compatibility level set to JAVA_21
+[17:20:18] [main/INFO] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeclientdev' with arguments [--version, 21.1.244, --gameDir, ., --assetsDir, /home/runner/.gradle/caches/neoformruntime/assets, --assetIndex, 17, --username, Capitao]
+[17:20:18] [main/WARN] [mixin/]: Reference map 'simulated.refmap.json' for simulated.mixins.json could not be read. If this is a development environment you can ignore this message
+[17:20:18] [main/WARN] [mixin/]: Reference map 'aeronautics.refmap.json' for aeronautics.mixins.json could not be read. If this is a development environment you can ignore this message
+[17:20:18] [main/WARN] [mixin/]: Reference map 'ponder.refmap.json' for ponder-common.mixins.json could not be read. If this is a development environment you can ignore this message
+[17:20:18] [main/INFO] [de.ry.sa.mi.AbstractSableMixinPlugin/]: Using Vanilla renderer mixins
+[17:20:18] [main/INFO] [de.ry.sa.mi.AbstractSableMixinPlugin/]: Using Vanilla renderer mixins
+[17:20:18] [main/WARN] [mixin/]: Reference map 'offroad.refmap.json' for offroad.mixins.json could not be read. If this is a development environment you can ignore this message
+[17:20:18] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[17:20:18] [main/WARN] [mixin/]: @Mixin target xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity was not found createbigcannons.mixins.json:compat.framedblocks.FramedAdjustableDoubleBlockEntityAccessor from mod createbigcannons
+[17:20:19] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
+[17:20:19] [main/WARN] [mixin/]: @Mixin target net.irisshaders.iris.pipeline.PipelineManager was not found veil.neoforge.mixins.json:client.perspective.iris.PipelineManagerMixin from mod veil
+[17:20:19] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[17:20:19] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
+[17:20:19] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
+[17:20:19] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
+[17:20:19] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
+[17:20:19] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
+[17:20:19] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
+[17:20:19] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
+[17:20:19] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
+[17:20:20] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[17:20:20] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.3).
+[17:20:21] [Datafixer Bootstrap/INFO] [mojang/DataFixerBuilder]: 229 Datafixer optimizations took 410 milliseconds
+[17:20:27] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[17:20:27] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[17:20:27] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[17:20:27] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[17:20:27] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[17:20:27] [Render thread/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/build/moddev/artifacts/neoforge-21.1.244.jar%23184!/assets/.mcassetsroot' uses unexpected schema
+[17:20:27] [Render thread/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/build/moddev/artifacts/neoforge-21.1.244.jar%23184!/data/.mcassetsroot' uses unexpected schema
+[17:20:27] [Render thread/INFO] [mojang/YggdrasilAuthenticationService]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[17:20:27] [Render thread/INFO] [minecraft/Minecraft]: Setting user: Capitao
+[17:20:27] [Render thread/INFO] [minecraft/Minecraft]: Backend library: LWJGL version 3.3.3+5
+[17:20:29] [modloading-worker-0/INFO] [Veil/]: Veil is initializing.
+[17:20:31] [modloading-worker-0/INFO] [co.si.cr.Create/]: Create 6.0.10 initializing! Commit hash: ac0c444d9828da3453ae8cc65338e8de063286fb
+[17:20:31] [modloading-worker-0/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.244, for MC 1.21.1
+[17:20:32] [modloading-worker-0/INFO] [de.ry.sa.Sable/]: Sable loaded!
+[17:20:32] [modloading-worker-0/WARN] [de.ry.sa.Sable/]: NOTE: Sable is loaded with Flywheel. Sable contains extensive shader overrides and a full light-storage replacement. Expect this to cause compatibility issues. If issues arise, please report them to the Sable issue tracker (https://github.com/ryanhcode/sable/issues) instead of the Flywheel issue tracker.
+[17:20:34] [Render thread/INFO] [Veil/]: GL Debug supported
+[17:20:35] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[17:20:35] [Render thread/ERROR] [mojang/Narrator]: Error while loading the narrator
+com.mojang.text2speech.Narrator$InitializeException: Failed to load library flite
+	at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:69) ~[text2speech-1.17.9.jar%23110!/:?] {}
+	at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar%23110!/:?] {}
+	at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) ~[text2speech-1.17.9.jar%23110!/:?] {}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.GameNarrator.<init>(GameNarrator.java:21) ~[neoforge-21.1.244.jar%23184!/:?] {re:classloading,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.<init>(Minecraft.java:609) ~[neoforge-21.1.244.jar%23184!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:APP:veil.debug.mixins.json:client.DebugMinecraftMixin from mod veil,pl:mixin:APP:veil.pipeline.mixins.json:client.PipelineMinecraftMixin from mod veil,pl:mixin:APP:veil.neoforge.mixins.json:client.MinecraftMixin from mod veil,pl:mixin:APP:simulated.mixins.json:handle.MinecraftMixin from mod simulated,pl:mixin:APP:aeronautics.mixins.json:custom_situational_music.MinecraftMixin from mod aeronautics,pl:mixin:APP:flywheel.impl.mixins.json:MinecraftMixin from mod flywheel,pl:mixin:APP:ponder-common.mixins.json:client.WindowResizeMixin from mod ponder,pl:mixin:APP:create.mixins.json:accessor.MinecraftAccessor from mod create,pl:mixin:APP:sable.mixins.json:camera.new_camera_types.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:plot.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:punching.MinecraftMixin from mod sable,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:214) ~[neoforge-21.1.244.jar%23184!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:A,pl:runtimedistcleaner:A}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.43.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124) ~[loader-4.0.43.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.NeoForgeClientDevLaunchHandler.runService(NeoForgeClientDevLaunchHandler.java:23) ~[loader-4.0.43.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.43.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23114!/:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?] {}
+Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
+libflite.so: cannot open shared object file: No such file or directory
+libflite.so: cannot open shared object file: No such file or directory
+Native library (linux-x86-64/libflite.so) not found in resource path (/home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/build/classes/java/main:/home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/build/resources/main:/home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/build/moddev/artifacts/neoforge-21.1.244.jar:/home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/build/moddev/artifacts/neoforge-21.1.244-client-extra-aka-minecraft-resources.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/DevLaunch/1.0.2/2e0e9a67793d5bfdedee4f9ea00934dbf3f2e22d/DevLaunch-1.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/earlydisplay/4.0.43/3a941fcf258b5a7dde0445377a7206a55d11630d/earlydisplay-4.0.43.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/loader/4.0.43/fb10b7bf2f568a9676ad8b426b19c23badbbd98a/loader-4.0.43.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.accesstransformers/at-modlauncher/10.0.1/5aba50202aceead086bc09fbc2751c9f05cb4890/at-modlauncher-10.0.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/accesstransformers/10.0.1/fd83b5725f76eae9115e9355fa1c456a6a441400/accesstransformers-10.0.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/bus/8.0.5/5b2d33285ab5d1554e9798ad98c40d6ea3868bd5/bus-8.0.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/coremods/7.0.3/9147e6f638b4272b3bd5fc8f92ad37802512c6c/coremods-7.0.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/cpw.mods/modlauncher/11.0.5/b8f0d49294f733fdb6173931b263553e943dc950/modlauncher-11.0.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/mergetool/2.0.0/52fe1949be64e3303aabaaa21e315f551db9c9f4/mergetool-2.0.0-api.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.electronwill.night-config/toml/3.8.3/90b2fd6efcb4a7d5b9810cf78f9d824994d717f2/toml-3.8.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.electronwill.night-config/core/3.8.3/b442a95f09e349927f5a945ecb594455870fcf4f/core-3.8.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/JarJarSelector/0.4.1/fb3cc7a58af22ad2880adb98af6d518128c47dae/JarJarSelector-0.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/JarJarMetadata/0.4.1/f8da03683dc81694556dc3e177c5e3bb77ae6fcb/JarJarMetadata-0.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.maven/maven-artifact/3.8.5/4433f50c07debefaed0553bd0068f4f48d449313/maven-artifact-3.8.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.jodah/typetools/0.6.3/a01aaa6ddaea9ec07ec4f209487b7a46a526283a/typetools-0.6.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.minecrell/terminalconsoleappender/1.3.0/b562e9bb61235c9520e26282cdee71f8f802d1fc/terminalconsoleappender-1.3.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.15.2+mixin.0.8.7/2af2f021d8e02a0220dc27a7a72b4666d66d44ca/sponge-mixin-0.15.2+mixin.0.8.7.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.openjdk.nashorn/nashorn-core/15.4/f67f5ffaa5f5130cf6fb9b133da00c7df3b532a5/nashorn-core-15.4.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-lang3/3.14.0/1ed471194b02f2c6cb734a0cd6f6f107c673afae/commons-lang3-3.14.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/cpw.mods/bootstraplauncher/2.0.2/1a2d076cbc33b0520cbacd591224427b2a20047d/bootstraplauncher-2.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/cpw.mods/securejarhandler/3.0.8/c0ef95cecd8699a0449053ac7d9c160748d902cd/securejarhandler-3.0.8.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-commons/9.10.1/4229e4c55fd8e01c23f9fe9884075cc628aacc50/asm-commons-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-util/9.10.1/7bb9d450e8d4cbf9f9e04096c44bbfe7fba80b15/asm-util-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-analysis/9.10.1/8d49f14d51f632cb1d87c88d1ceaf50db0d8af1b/asm-analysis-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-tree/9.10.1/e244332a17564c1d1572449399a842de35881be2/asm-tree-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm/9.10.1/ada2141c0cc52ee8f5c48cd5fa4ce0e794f22236/asm-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/JarJarFileSystems/0.4.1/78f59f89defcd032ed788b151ca6a0d40ace796a/JarJarFileSystems-0.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.sf.jopt-simple/jopt-simple/5.0.4/4fdac2fbe92dfad86aa6e9301736f6b4342a3f5c/jopt-simple-5.0.4.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-io/commons-io/2.15.1/f11560da189ab563a5c8e351941415430e9304ea/commons-io-2.15.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/logging/1.2.7/24cb95ffb0e3433fd6e844c04e68009e504ca1c0/logging-1.2.7.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-slf4j2-impl/2.22.1/d7e6693c2606cb7e7335047d7bb96dec52db5665/log4j-slf4j2-impl-2.22.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-core/2.22.1/7183a25510a02ad00cc6a95d3b3d2a7d3c5a8dc4/log4j-core-2.22.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-api/2.22.1/bea6fede6328fabafd7e68363161a7ea6605abd1/log4j-api-2.22.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/guava/32.1.2-jre/5e64ec7e056456bef3a4bc4c6fdaef71e8ab6318/guava-32.1.2-jre.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.code.gson/gson/2.10.1/b3add478d4382b78ea20b1671390a858002feb6c/gson-2.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.slf4j/slf4j-api/2.0.9/7cf2726fdcfbc8610f9a71fb3ed639871f315340/slf4j-api-2.0.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.antlr/antlr4-runtime/4.13.1/17125bae1d965624e265ef49552f6465a2bfa307/antlr4-runtime-4.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.minecraftforge/srgutils/0.4.15/ca408b131759478f164e010fae0d73997e125fb5/srgutils-0.4.15.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.codehaus.plexus/plexus-utils/3.3.0/cf43b5391de623b36fe066a21127baef82c64022/plexus-utils-3.3.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jline/jline-reader/3.20.0/8f15415b022a25b473e8e16c28ae913186ffb9c4/jline-reader-3.20.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.machinezoo.noexception/noexception/1.7.1/b65330c98e38a1f915fa54a6e5eca496505e3f0a/noexception-1.7.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/failureaccess/1.0.1/1dcf1de382a0bf95a3d8b0849546c88bac1292c9/failureaccess-1.0.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/b421526c5f297295adef1c886e5246c39d4ac629/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.code.findbugs/jsr305/3.0.2/25ea2e8b0c338a877313bd4672d3fe056ea78f0d/jsr305-3.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.checkerframework/checker-qual/3.33.0/de2b60b62da487644fc11f734e73c8b0b431238f/checker-qual-3.33.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.errorprone/error_prone_annotations/2.18.0/89b684257096f548fa39a7df9fdaa409d4d4df91/error_prone_annotations-2.18.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.j2objc/j2objc-annotations/2.8/c85270e307e7b822f1086b93689124b89768e273/j2objc-annotations-2.8.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jline/jline-terminal/3.20.0/d0ddcc708ddf527a3454c941b7b9225cc83a15ff/jline-terminal-3.20.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.github.oshi/oshi-core/6.4.10/b1d8ab82d11d92fd639b56d639f8f46f739dd5fa/oshi-core-6.4.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.ibm.icu/icu4j/73.2/61ad4ef7f9131fcf6d25c34b817f90d6da06c9e9/icu4j-73.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/authlib/6.0.54/de8bc95660e1b2fe8793fd427a7a10dcec5b3ea7/authlib-6.0.54.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/blocklist/1.0.10/5c685c5ffa94c4cd39496c7184c1d122e515ecef/blocklist-1.0.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/brigadier/1.3.10/d15b53a14cf20fdcaa98f731af5dda654452c010/brigadier-1.3.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/datafixerupper/8.0.16/67d4de6d7f95d89bcf5862995fb854ebaec02a34/datafixerupper-8.0.16.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/patchy/2.2.10/da05971b07cbb379d002cf7eaec6a2048211fefc/patchy-2.2.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/text2speech/1.17.9/3cad216e3a7f0c19b4b394388bc9ffc446f13b14/text2speech-1.17.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-codec/commons-codec/1.16.0/4e3eb3d79888d76b54e28b350915b5dc3919c9de/commons-codec-1.16.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-logging/commons-logging/1.2/4bfc12adfe4842bf07b657f0369c4cb522955686/commons-logging-1.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-buffer/4.1.97.Final/f8f3d8644afa5e6e1a40a3a6aeb9d9aa970ecb4f/netty-buffer-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-codec/4.1.97.Final/384ba4d75670befbedb45c4d3b497a93639c206d/netty-codec-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-common/4.1.97.Final/7cceacaf11df8dc63f23d0fb58e9d4640fc88404/netty-common-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-handler/4.1.97.Final/abb86c6906bf512bf2b797a41cd7d2e8d3cd7c36/netty-handler-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-resolver/4.1.97.Final/cec8348108dc76c47cf87c669d514be52c922144/netty-resolver-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-classes-epoll/4.1.97.Final/795da37ded759e862457a82d9d92c4d39ce8ecee/netty-transport-classes-epoll-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-unix-common/4.1.97.Final/d469d84265ab70095b01b40886cabdd433b6e664/netty-transport-native-unix-common-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport/4.1.97.Final/f37380d23c9bb079bc702910833b2fd532c9abd0/netty-transport-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/it.unimi.dsi/fastutil/8.5.12/c24946d46824bd528054bface3231d2ecb7e95e8/fastutil-8.5.12.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna-platform/5.14.0/28934d48aed814f11e4c584da55c49fa7032b31b/jna-platform-5.14.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna/5.14.0/67bf3eaea4f0718cb376a181a629e5f88fa1c9dd/jna-5.14.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-compress/1.26.0/659feffdd12280201c8aacb8f7be94f9a883c824/commons-compress-1.26.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.httpcomponents/httpclient/4.5.13/e5f6cae5ca7ecaac1ec2827a9e2d65ae2869cada/httpclient-4.5.13.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.httpcomponents/httpcore/4.4.16/51cf043c87253c9f58b539c9f7e44c8894223850/httpcore-4.4.16.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jcraft/jorbis/0.0.17/8872d22b293e8f5d7d56ff92be966e6dc28ebdc6/jorbis-0.0.17.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.joml/joml/1.10.5/22566d58af70ad3d72308bab63b8339906deb649/joml-1.10.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.3.3/a0db6c84a8becc8ca05f9dbfa985edc348a824c7/lwjgl-freetype-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.3.3/149070a5480900347071b7074779531f25a6e3dc/lwjgl-freetype-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-glfw/3.3.3/efa1eb78c5ccd840e9f329717109b5e892d72f8e/lwjgl-glfw-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-glfw/3.3.3/a03684c5e4b1b1dbbe0d29dbbdc27b985b6840f2/lwjgl-glfw-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.3.3/b543467b7ff3c6920539a88ee602d34098628be5/lwjgl-jemalloc-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.3.3/4f86728bf449b1dd61251c4e0ac01df1389cb51e/lwjgl-jemalloc-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.3.3/daada81ceb5fc0c291fbfdd4433cb8d9423577f2/lwjgl-openal-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.3.3/3037360cc4595079bea240af250b6d1a527e0905/lwjgl-openal-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.3.3/2f6b0147078396a58979125a4c947664e98293a/lwjgl-opengl-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.3.3/62c70a4b00ca5391882b0f4b787c1588d24f1c86/lwjgl-opengl-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.3.3/25dd6161988d7e65f71d5065c99902402ee32746/lwjgl-stb-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.3.3/fd1271ccd9d85eff2fa31f3fd543e02ccfaf5041/lwjgl-stb-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-tinyfd/3.3.3/82d755ca94b102e9ca77283b9e2dc46d1b15fbe5/lwjgl-tinyfd-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-tinyfd/3.3.3/d8d58daa0c3e5fd906fee96f5fddbcbc07cc308b/lwjgl-tinyfd-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.3.3/29589b5f87ed335a6c7e7ee6a5775f81f97ecb84/lwjgl-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.3.3/1713758e3660ba66e1e954396fd18126038b33c0/lwjgl-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lz4/lz4-java/1.8.0/4b986a99445e49ea5fbf5d149c4b63f6ed6c6780/lz4-java-1.8.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.1.97.Final/5514744c588190ffda076b35a9b8c9f24946a960/netty-transport-native-epoll-4.1.97.Final-linux-aarch_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.1.97.Final/54188f271e388e7f313aea995e82f58ce2cdb809/netty-transport-native-epoll-4.1.97.Final-linux-x86_64.jar)
+	at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:325) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+	at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+	at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+	at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar%23110!/:?] {}
+	... 20 more
+	Suppressed: java.lang.UnsatisfiedLinkError: libflite.so: cannot open shared object file: No such file or directory
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.Native.open(Native Method) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:213) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar%23110!/:?] {}
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar%23110!/:?] {}
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) ~[text2speech-1.17.9.jar%23110!/:?] {}
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.GameNarrator.<init>(GameNarrator.java:21) ~[neoforge-21.1.244.jar%23184!/:?] {re:classloading,pl:runtimedistcleaner:A}
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.<init>(Minecraft.java:609) ~[neoforge-21.1.244.jar%23184!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:APP:veil.debug.mixins.json:client.DebugMinecraftMixin from mod veil,pl:mixin:APP:veil.pipeline.mixins.json:client.PipelineMinecraftMixin from mod veil,pl:mixin:APP:veil.neoforge.mixins.json:client.MinecraftMixin from mod veil,pl:mixin:APP:simulated.mixins.json:handle.MinecraftMixin from mod simulated,pl:mixin:APP:aeronautics.mixins.json:custom_situational_music.MinecraftMixin from mod aeronautics,pl:mixin:APP:flywheel.impl.mixins.json:MinecraftMixin from mod flywheel,pl:mixin:APP:ponder-common.mixins.json:client.WindowResizeMixin from mod ponder,pl:mixin:APP:create.mixins.json:accessor.MinecraftAccessor from mod create,pl:mixin:APP:sable.mixins.json:camera.new_camera_types.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:plot.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:punching.MinecraftMixin from mod sable,pl:mixin:A,pl:runtimedistcleaner:A}
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:214) ~[neoforge-21.1.244.jar%23184!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:A,pl:runtimedistcleaner:A}
+		at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+		at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.43.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124) ~[loader-4.0.43.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.NeoForgeClientDevLaunchHandler.runService(NeoForgeClientDevLaunchHandler.java:23) ~[loader-4.0.43.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.43.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?] {}
+		at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?] {}
+	Suppressed: java.lang.UnsatisfiedLinkError: libflite.so: cannot open shared object file: No such file or directory
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.Native.open(Native Method) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:226) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar%23110!/:?] {}
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar%23110!/:?] {}
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) ~[text2speech-1.17.9.jar%23110!/:?] {}
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.GameNarrator.<init>(GameNarrator.java:21) ~[neoforge-21.1.244.jar%23184!/:?] {re:classloading,pl:runtimedistcleaner:A}
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.<init>(Minecraft.java:609) ~[neoforge-21.1.244.jar%23184!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:APP:veil.debug.mixins.json:client.DebugMinecraftMixin from mod veil,pl:mixin:APP:veil.pipeline.mixins.json:client.PipelineMinecraftMixin from mod veil,pl:mixin:APP:veil.neoforge.mixins.json:client.MinecraftMixin from mod veil,pl:mixin:APP:simulated.mixins.json:handle.MinecraftMixin from mod simulated,pl:mixin:APP:aeronautics.mixins.json:custom_situational_music.MinecraftMixin from mod aeronautics,pl:mixin:APP:flywheel.impl.mixins.json:MinecraftMixin from mod flywheel,pl:mixin:APP:ponder-common.mixins.json:client.WindowResizeMixin from mod ponder,pl:mixin:APP:create.mixins.json:accessor.MinecraftAccessor from mod create,pl:mixin:APP:sable.mixins.json:camera.new_camera_types.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:plot.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:punching.MinecraftMixin from mod sable,pl:mixin:A,pl:runtimedistcleaner:A}
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:214) ~[neoforge-21.1.244.jar%23184!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:A,pl:runtimedistcleaner:A}
+		at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+		at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.43.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124) ~[loader-4.0.43.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.NeoForgeClientDevLaunchHandler.runService(NeoForgeClientDevLaunchHandler.java:23) ~[loader-4.0.43.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.43.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?] {}
+		at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?] {}
+	Suppressed: java.io.IOException: Native library (linux-x86-64/libflite.so) not found in resource path (/home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/build/classes/java/main:/home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/build/resources/main:/home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/build/moddev/artifacts/neoforge-21.1.244.jar:/home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/build/moddev/artifacts/neoforge-21.1.244-client-extra-aka-minecraft-resources.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/DevLaunch/1.0.2/2e0e9a67793d5bfdedee4f9ea00934dbf3f2e22d/DevLaunch-1.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/earlydisplay/4.0.43/3a941fcf258b5a7dde0445377a7206a55d11630d/earlydisplay-4.0.43.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/loader/4.0.43/fb10b7bf2f568a9676ad8b426b19c23badbbd98a/loader-4.0.43.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.accesstransformers/at-modlauncher/10.0.1/5aba50202aceead086bc09fbc2751c9f05cb4890/at-modlauncher-10.0.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/accesstransformers/10.0.1/fd83b5725f76eae9115e9355fa1c456a6a441400/accesstransformers-10.0.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/bus/8.0.5/5b2d33285ab5d1554e9798ad98c40d6ea3868bd5/bus-8.0.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/coremods/7.0.3/9147e6f638b4272b3bd5fc8f92ad37802512c6c/coremods-7.0.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/cpw.mods/modlauncher/11.0.5/b8f0d49294f733fdb6173931b263553e943dc950/modlauncher-11.0.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/mergetool/2.0.0/52fe1949be64e3303aabaaa21e315f551db9c9f4/mergetool-2.0.0-api.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.electronwill.night-config/toml/3.8.3/90b2fd6efcb4a7d5b9810cf78f9d824994d717f2/toml-3.8.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.electronwill.night-config/core/3.8.3/b442a95f09e349927f5a945ecb594455870fcf4f/core-3.8.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/JarJarSelector/0.4.1/fb3cc7a58af22ad2880adb98af6d518128c47dae/JarJarSelector-0.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/JarJarMetadata/0.4.1/f8da03683dc81694556dc3e177c5e3bb77ae6fcb/JarJarMetadata-0.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.maven/maven-artifact/3.8.5/4433f50c07debefaed0553bd0068f4f48d449313/maven-artifact-3.8.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.jodah/typetools/0.6.3/a01aaa6ddaea9ec07ec4f209487b7a46a526283a/typetools-0.6.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.minecrell/terminalconsoleappender/1.3.0/b562e9bb61235c9520e26282cdee71f8f802d1fc/terminalconsoleappender-1.3.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.15.2+mixin.0.8.7/2af2f021d8e02a0220dc27a7a72b4666d66d44ca/sponge-mixin-0.15.2+mixin.0.8.7.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.openjdk.nashorn/nashorn-core/15.4/f67f5ffaa5f5130cf6fb9b133da00c7df3b532a5/nashorn-core-15.4.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-lang3/3.14.0/1ed471194b02f2c6cb734a0cd6f6f107c673afae/commons-lang3-3.14.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/cpw.mods/bootstraplauncher/2.0.2/1a2d076cbc33b0520cbacd591224427b2a20047d/bootstraplauncher-2.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/cpw.mods/securejarhandler/3.0.8/c0ef95cecd8699a0449053ac7d9c160748d902cd/securejarhandler-3.0.8.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-commons/9.10.1/4229e4c55fd8e01c23f9fe9884075cc628aacc50/asm-commons-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-util/9.10.1/7bb9d450e8d4cbf9f9e04096c44bbfe7fba80b15/asm-util-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-analysis/9.10.1/8d49f14d51f632cb1d87c88d1ceaf50db0d8af1b/asm-analysis-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-tree/9.10.1/e244332a17564c1d1572449399a842de35881be2/asm-tree-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm/9.10.1/ada2141c0cc52ee8f5c48cd5fa4ce0e794f22236/asm-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/JarJarFileSystems/0.4.1/78f59f89defcd032ed788b151ca6a0d40ace796a/JarJarFileSystems-0.4.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.sf.jopt-simple/jopt-simple/5.0.4/4fdac2fbe92dfad86aa6e9301736f6b4342a3f5c/jopt-simple-5.0.4.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-io/commons-io/2.15.1/f11560da189ab563a5c8e351941415430e9304ea/commons-io-2.15.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/logging/1.2.7/24cb95ffb0e3433fd6e844c04e68009e504ca1c0/logging-1.2.7.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-slf4j2-impl/2.22.1/d7e6693c2606cb7e7335047d7bb96dec52db5665/log4j-slf4j2-impl-2.22.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-core/2.22.1/7183a25510a02ad00cc6a95d3b3d2a7d3c5a8dc4/log4j-core-2.22.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-api/2.22.1/bea6fede6328fabafd7e68363161a7ea6605abd1/log4j-api-2.22.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/guava/32.1.2-jre/5e64ec7e056456bef3a4bc4c6fdaef71e8ab6318/guava-32.1.2-jre.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.code.gson/gson/2.10.1/b3add478d4382b78ea20b1671390a858002feb6c/gson-2.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.slf4j/slf4j-api/2.0.9/7cf2726fdcfbc8610f9a71fb3ed639871f315340/slf4j-api-2.0.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.antlr/antlr4-runtime/4.13.1/17125bae1d965624e265ef49552f6465a2bfa307/antlr4-runtime-4.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.minecraftforge/srgutils/0.4.15/ca408b131759478f164e010fae0d73997e125fb5/srgutils-0.4.15.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.codehaus.plexus/plexus-utils/3.3.0/cf43b5391de623b36fe066a21127baef82c64022/plexus-utils-3.3.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jline/jline-reader/3.20.0/8f15415b022a25b473e8e16c28ae913186ffb9c4/jline-reader-3.20.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.machinezoo.noexception/noexception/1.7.1/b65330c98e38a1f915fa54a6e5eca496505e3f0a/noexception-1.7.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/failureaccess/1.0.1/1dcf1de382a0bf95a3d8b0849546c88bac1292c9/failureaccess-1.0.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/b421526c5f297295adef1c886e5246c39d4ac629/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.code.findbugs/jsr305/3.0.2/25ea2e8b0c338a877313bd4672d3fe056ea78f0d/jsr305-3.0.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.checkerframework/checker-qual/3.33.0/de2b60b62da487644fc11f734e73c8b0b431238f/checker-qual-3.33.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.errorprone/error_prone_annotations/2.18.0/89b684257096f548fa39a7df9fdaa409d4d4df91/error_prone_annotations-2.18.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.j2objc/j2objc-annotations/2.8/c85270e307e7b822f1086b93689124b89768e273/j2objc-annotations-2.8.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jline/jline-terminal/3.20.0/d0ddcc708ddf527a3454c941b7b9225cc83a15ff/jline-terminal-3.20.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.github.oshi/oshi-core/6.4.10/b1d8ab82d11d92fd639b56d639f8f46f739dd5fa/oshi-core-6.4.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.ibm.icu/icu4j/73.2/61ad4ef7f9131fcf6d25c34b817f90d6da06c9e9/icu4j-73.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/authlib/6.0.54/de8bc95660e1b2fe8793fd427a7a10dcec5b3ea7/authlib-6.0.54.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/blocklist/1.0.10/5c685c5ffa94c4cd39496c7184c1d122e515ecef/blocklist-1.0.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/brigadier/1.3.10/d15b53a14cf20fdcaa98f731af5dda654452c010/brigadier-1.3.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/datafixerupper/8.0.16/67d4de6d7f95d89bcf5862995fb854ebaec02a34/datafixerupper-8.0.16.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/patchy/2.2.10/da05971b07cbb379d002cf7eaec6a2048211fefc/patchy-2.2.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/text2speech/1.17.9/3cad216e3a7f0c19b4b394388bc9ffc446f13b14/text2speech-1.17.9.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-codec/commons-codec/1.16.0/4e3eb3d79888d76b54e28b350915b5dc3919c9de/commons-codec-1.16.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-logging/commons-logging/1.2/4bfc12adfe4842bf07b657f0369c4cb522955686/commons-logging-1.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-buffer/4.1.97.Final/f8f3d8644afa5e6e1a40a3a6aeb9d9aa970ecb4f/netty-buffer-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-codec/4.1.97.Final/384ba4d75670befbedb45c4d3b497a93639c206d/netty-codec-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-common/4.1.97.Final/7cceacaf11df8dc63f23d0fb58e9d4640fc88404/netty-common-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-handler/4.1.97.Final/abb86c6906bf512bf2b797a41cd7d2e8d3cd7c36/netty-handler-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-resolver/4.1.97.Final/cec8348108dc76c47cf87c669d514be52c922144/netty-resolver-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-classes-epoll/4.1.97.Final/795da37ded759e862457a82d9d92c4d39ce8ecee/netty-transport-classes-epoll-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-unix-common/4.1.97.Final/d469d84265ab70095b01b40886cabdd433b6e664/netty-transport-native-unix-common-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport/4.1.97.Final/f37380d23c9bb079bc702910833b2fd532c9abd0/netty-transport-4.1.97.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/it.unimi.dsi/fastutil/8.5.12/c24946d46824bd528054bface3231d2ecb7e95e8/fastutil-8.5.12.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna-platform/5.14.0/28934d48aed814f11e4c584da55c49fa7032b31b/jna-platform-5.14.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna/5.14.0/67bf3eaea4f0718cb376a181a629e5f88fa1c9dd/jna-5.14.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-compress/1.26.0/659feffdd12280201c8aacb8f7be94f9a883c824/commons-compress-1.26.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.httpcomponents/httpclient/4.5.13/e5f6cae5ca7ecaac1ec2827a9e2d65ae2869cada/httpclient-4.5.13.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.httpcomponents/httpcore/4.4.16/51cf043c87253c9f58b539c9f7e44c8894223850/httpcore-4.4.16.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jcraft/jorbis/0.0.17/8872d22b293e8f5d7d56ff92be966e6dc28ebdc6/jorbis-0.0.17.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.joml/joml/1.10.5/22566d58af70ad3d72308bab63b8339906deb649/joml-1.10.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.3.3/a0db6c84a8becc8ca05f9dbfa985edc348a824c7/lwjgl-freetype-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.3.3/149070a5480900347071b7074779531f25a6e3dc/lwjgl-freetype-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-glfw/3.3.3/efa1eb78c5ccd840e9f329717109b5e892d72f8e/lwjgl-glfw-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-glfw/3.3.3/a03684c5e4b1b1dbbe0d29dbbdc27b985b6840f2/lwjgl-glfw-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.3.3/b543467b7ff3c6920539a88ee602d34098628be5/lwjgl-jemalloc-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.3.3/4f86728bf449b1dd61251c4e0ac01df1389cb51e/lwjgl-jemalloc-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.3.3/daada81ceb5fc0c291fbfdd4433cb8d9423577f2/lwjgl-openal-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.3.3/3037360cc4595079bea240af250b6d1a527e0905/lwjgl-openal-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.3.3/2f6b0147078396a58979125a4c947664e98293a/lwjgl-opengl-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.3.3/62c70a4b00ca5391882b0f4b787c1588d24f1c86/lwjgl-opengl-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.3.3/25dd6161988d7e65f71d5065c99902402ee32746/lwjgl-stb-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.3.3/fd1271ccd9d85eff2fa31f3fd543e02ccfaf5041/lwjgl-stb-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-tinyfd/3.3.3/82d755ca94b102e9ca77283b9e2dc46d1b15fbe5/lwjgl-tinyfd-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-tinyfd/3.3.3/d8d58daa0c3e5fd906fee96f5fddbcbc07cc308b/lwjgl-tinyfd-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.3.3/29589b5f87ed335a6c7e7ee6a5775f81f97ecb84/lwjgl-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.3.3/1713758e3660ba66e1e954396fd18126038b33c0/lwjgl-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lz4/lz4-java/1.8.0/4b986a99445e49ea5fbf5d149c4b63f6ed6c6780/lz4-java-1.8.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.1.97.Final/5514744c588190ffda076b35a9b8c9f24946a960/netty-transport-native-epoll-4.1.97.Final-linux-aarch_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.1.97.Final/54188f271e388e7f313aea995e82f58ce2cdb809/netty-transport-native-epoll-4.1.97.Final-linux-x86_64.jar)
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.Native.extractFromResourcePath(Native.java:1141) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:297) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/com.sun.jna@5.14.0/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.14.0.jar%23128!/:5.14.0 (b0)] {}
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar%23110!/:?] {}
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar%23110!/:?] {}
+		at MC-BOOTSTRAP/text2speech@1.17.9/com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) ~[text2speech-1.17.9.jar%23110!/:?] {}
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.GameNarrator.<init>(GameNarrator.java:21) ~[neoforge-21.1.244.jar%23184!/:?] {re:classloading,pl:runtimedistcleaner:A}
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.<init>(Minecraft.java:609) ~[neoforge-21.1.244.jar%23184!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:APP:veil.debug.mixins.json:client.DebugMinecraftMixin from mod veil,pl:mixin:APP:veil.pipeline.mixins.json:client.PipelineMinecraftMixin from mod veil,pl:mixin:APP:veil.neoforge.mixins.json:client.MinecraftMixin from mod veil,pl:mixin:APP:simulated.mixins.json:handle.MinecraftMixin from mod simulated,pl:mixin:APP:aeronautics.mixins.json:custom_situational_music.MinecraftMixin from mod aeronautics,pl:mixin:APP:flywheel.impl.mixins.json:MinecraftMixin from mod flywheel,pl:mixin:APP:ponder-common.mixins.json:client.WindowResizeMixin from mod ponder,pl:mixin:APP:create.mixins.json:accessor.MinecraftAccessor from mod create,pl:mixin:APP:sable.mixins.json:camera.new_camera_types.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:plot.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:punching.MinecraftMixin from mod sable,pl:mixin:A,pl:runtimedistcleaner:A}
+		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.main.Main.main(Main.java:214) ~[neoforge-21.1.244.jar%23184!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:A,pl:runtimedistcleaner:A}
+		at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+		at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.43.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.CommonLaunchHandler.clientService(CommonLaunchHandler.java:124) ~[loader-4.0.43.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.NeoForgeClientDevLaunchHandler.runService(NeoForgeClientDevLaunchHandler.java:23) ~[loader-4.0.43.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.43.jar%23134!/:4.0] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%23114!/:?] {}
+		at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?] {}
+		at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?] {}
+[17:20:35] [Render thread/INFO] [minecraft/ReloadableResourceManager]: Reloading ResourceManager: vanilla, mod_resources, mod/createbigcannons, mod/veil, mod/simulated, mod/playeranimator, mod/aeronautics, mod/sableseas, mod/aeronautics_bundled, mod/sablecompanion, mod/flywheel, mod/ponder, mod/create, mod/sable, mod/offroad, mod/ritchiesprojectilelib, mod/neoforge
+[17:20:35] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [create] Starting version check at https://api.modrinth.com/updates/create/forge_updates.json?neoforge=only
+[17:20:35] [Worker-Main-3/INFO] [minecraft/UnihexProvider]: Found unifont_all_no_pua-15.1.05.hex, loading
+[17:20:36] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [create] Found status: OUTDATED Current: 6.0.10 Target: 6.0.10+mc1.21.1
+[17:20:36] [Worker-Main-3/INFO] [minecraft/UnihexProvider]: Found unifont_jp_patch-15.1.05.hex, loading
+[17:20:40] [Render thread/INFO] [Veil/]: Loaded 0 shader redirects, 0 replacements
+[17:20:40] [Render thread/INFO] [Veil/]: Loaded 29 shaders from: pinwheel/shaders/program
+[17:20:40] [Worker-Main-1/INFO] [PonderIndex/]: Registering Ponder Scenes took 111.9 ms
+[17:20:40] [Worker-Main-1/INFO] [PonderIndex/]: Registering Ponder Tags took 4.525 ms
+[17:20:40] [Render thread/WARN] [minecraft/SoundEngine]: Missing sound for event: minecraft:item.goat_horn.play
+[17:20:40] [Render thread/WARN] [minecraft/SoundEngine]: Missing sound for event: minecraft:entity.goat.screaming.horn_break
+[ALSOFT] (EE) Could not query RTKit: No such file or directory (2)
+[ALSOFT] (EE) Could not query RTKit: No such file or directory (2)
+[17:20:40] [Render thread/INFO] [mojang/Library]: OpenAL initialized on device No Output
+[17:20:40] [Render thread/INFO] [minecraft/SoundEngine]: Sound engine started
+[17:20:40] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 2048x1024x4 minecraft:textures/atlas/blocks.png-atlas
+[17:20:40] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 256x256x4 minecraft:textures/atlas/signs.png-atlas
+[17:20:40] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x512x4 minecraft:textures/atlas/shield_patterns.png-atlas
+[17:20:40] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x512x4 minecraft:textures/atlas/banner_patterns.png-atlas
+[17:20:40] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 2048x1024x4 minecraft:textures/atlas/armor_trims.png-atlas
+[17:20:40] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 128x64x4 minecraft:textures/atlas/decorated_pot.png-atlas
+[17:20:40] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 256x256x4 minecraft:textures/atlas/chest.png-atlas
+[17:20:40] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x4 minecraft:textures/atlas/shulker_boxes.png-atlas
+[17:20:40] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x4 minecraft:textures/atlas/beds.png-atlas
+[17:20:40] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 1024x256x0 minecraft:textures/atlas/particles.png-atlas
+[17:20:40] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[17:20:40] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 256x128x0 minecraft:textures/atlas/mob_effects.png-atlas
+[17:20:40] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 64x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[17:20:40] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 1024x512x0 minecraft:textures/atlas/gui.png-atlas
+[17:20:40] [Render thread/WARN] [minecraft/ShaderInstance]: Shader rendertype_entity_translucent_emissive could not find sampler named Sampler2 in the specified shader program.
+[17:20:41] [Render thread/INFO] [Veil/]: Loaded 3 framebuffers
+[17:20:41] [Render thread/INFO] [Veil/]: Loaded 6 post pipelines
+[17:20:41] [Render thread/INFO] [Veil/]: Loaded 4 render types
+[17:20:41] [Render thread/INFO] [Veil/]: Enabled bloom pipeline
+[17:20:41] [Render thread/INFO] [Veil/]: Loaded 0 quasar particles
+[17:20:41] [Render thread/INFO] [Veil/]: Loaded 0 templates
+[17:20:41] [Render thread/INFO] [Veil/]: Loaded 0 modules
+[17:20:41] [Render thread/INFO] [flywheel/backend/shaders/]: Loaded 77 shader sources in 55.571 ms
+[17:20:41] [Render thread/INFO] [co.si.cr.Create/]: Loaded 58 train hat configurations.
+[17:20:41] [Render thread/INFO] [ne.ne.ne.cl.en.an.js.AnimationLoader/]: Loaded 0 entity animations
+[17:20:41] [Render thread/INFO] [Veil/]: Compiled 62 vanilla shaders in 435.0 ms
+[17:20:42] [Render thread/INFO] [Veil/]: Finished uploading vanilla shaders
+[17:20:43] [Render thread/INFO] [co.si.cr.Create/]: Created 157 recipes which will be injected into the game
+[17:20:43] [Render thread/INFO] [co.si.cr.Create/]: Created 0 tags which will be injected into the game
+[17:20:43] [Render thread/INFO] [minecraft/MinecraftServer]: Found new data pack create:dynamic_data, loading it automatically
+[17:20:44] [Render thread/INFO] [minecraft/RecipeManager]: Loaded 3133 recipes
+[17:20:44] [Render thread/INFO] [minecraft/AdvancementTree]: Loaded 2718 advancements
+[17:20:45] [Render thread/INFO] [co.to.pi.cr.ShipDefinitions/]: Loaded 3 crewed ships
+[17:20:46] [Server thread/INFO] [minecraft/IntegratedServer]: Starting integrated minecraft server version 1.21.1
+[17:20:46] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[17:20:46] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:overworld] using RapierPhysicsPipelineProvider
+[17:20:46] [Server thread/INFO] [de.ry.sa.Sable/]: Using game directory relative Sable Rapier native directory /home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/build/lan/Host/.sable/natives
+[2026-12-24T17:20:46.626903069Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[17:20:52] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:the_nether] using RapierPhysicsPipelineProvider
+[2026-12-24T17:20:52.189705396Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[17:20:52] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:the_end] using RapierPhysicsPipelineProvider
+[2026-12-24T17:20:52.226032326Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[17:20:52] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[17:20:52] [progressListener/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[17:20:52] [progressListener/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[17:20:53] [progressListener/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[17:20:53] [progressListener/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[17:20:54] [progressListener/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 18%
+[17:20:54] [progressListener/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 18%
+[17:20:55] [progressListener/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 20%
+[17:20:55] [progressListener/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 51%
+[17:20:56] [progressListener/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 51%
+[17:20:56] [progressListener/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 51%
+[17:20:57] [progressListener/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 51%
+[17:20:57] [Server thread/INFO] [ne.ne.ne.se.pe.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[17:20:57] [progressListener/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 5249 ms
+[17:20:57] [Server thread/INFO] [co.to.pi.co.ae.SableSubLevelHandler/]: [SableSeas] Successfully linked to Sable SubLevel physics subsystem! (serverContainer: getContainer, clientContainer: getContainer, handleOf: of, addVelocity: addLinearAndAngularVelocity, applyImpulse: applyLinearAndAngularImpulse)
+[17:20:57] [Server thread/INFO] [minecraft/IntegratedServer]: Changing view distance to 6, from 10
+[17:20:57] [Server thread/INFO] [minecraft/IntegratedServer]: Changing simulation distance to 6, from 0
+[17:20:57] [Render thread/INFO] [de.ry.sa.Sable/]: Adding local UDP server channel future
+[17:20:57] [Render thread/WARN] [io.ne.bo.Bootstrap/]: Unknown channel option 'SO_BROADCAST' for channel '[id: 0x1b9ba797]'
+[17:20:57] [Netty Server IO #1/INFO] [de.ry.sa.Sable/]: Server UDP channel active
+[17:20:57] [Render thread/INFO] [de.ry.sa.Sable/]: Starting local client UDP channel future
+[17:20:57] [Netty Local Client IO #1/INFO] [de.ry.sa.Sable/]: Client UDP channel active
+[17:20:58] [Render thread/INFO] [co.si.cr.Create/]: Created 157 recipes which will be injected into the game
+[17:20:58] [Render thread/INFO] [co.si.cr.Create/]: Created 0 tags which will be injected into the game
+[17:20:58] [Server thread/INFO] [minecraft/PlayerList]: Capitao[local:E:98ff4f69] logged in with entity id 9 at (8.5, 74.0, 3.5)
+[17:20:58] [Server thread/INFO] [de.ry.sa.Sable/]: Beginning attempted authentication with player Capitao
+[17:20:58] [Server thread/INFO] [minecraft/MinecraftServer]: Capitao joined the game
+NAVIOS mar em BlockPos{x=1866, y=63, z=3}
+[17:20:59] [Render thread/INFO] [flywheel/]: Started 1 worker threads
+[17:20:59] [Render thread/INFO] [minecraft/AdvancementTree]: Loaded 2 advancements
+[17:21:00] [Render thread/INFO] [Veil/]: Multi-Bind supported, using core
+[17:21:02] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 3462ms or 69 ticks behind
+[17:21:07] [Server thread/INFO] [de.ry.sa.Sable/]: Adding UDP server channel future
+[17:21:07] [Netty Server IO #4/INFO] [de.ry.sa.Sable/]: Server UDP channel active
+[17:21:07] [Server thread/INFO] [minecraft/ServerConnectionListener]: Using default channel type
+[17:21:07] [Server thread/INFO] [minecraft/IntegratedServer]: Started serving on 25599
+NAVIOS rede aberta true
+NAVIOS 200 pos 1866.0 63.58 3.0 rumo -60 vel 0.00 prumo 1.000 calado 63.05 fundo 23 agua 0.00 gente 15 postos 16 simulados 0 humor MANUAL alvo - custo 6
+REDE dono t=240 722d7c82 pos 1866.88 63.69 3.51 prumo 1.000 agua 0.00 onda 63.44
+REDE dono t=260 722d7c82 pos 1867.98 63.74 4.14 prumo 1.000 agua 0.00 onda 63.30
+[17:21:17] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=1, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='11:3(42): warning: `flw_vertexPos' used uninitialized'
+[17:21:17] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=2, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='11:4(40): warning: `flw_vertexNormal' used uninitialized'
+[17:21:17] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=3, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='11:8(47): warning: `flw_vertexLight' used uninitialized'
+[17:21:17] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=4, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='16:95(26): warning: `_flw_lightingSceneMatrix' used uninitialized'
+[17:21:17] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=5, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='16:96(18): warning: `_flw_modelMatrix' used uninitialized'
+[17:21:17] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=6, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='16:97(21): warning: `_flw_normalMatrix' used uninitialized'
+[17:21:17] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=7, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='16:98(30): warning: `_flw_lightingSceneId' used uninitialized'
+[17:21:17] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=8, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='16:99(22): warning: `_flw_skyLightScale' used uninitialized'
+[17:21:17] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=9, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='0:14(10): warning: `_flw_uberFogIndex' used uninitialized'
+[17:21:17] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=10, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='12:10(22): warning: `flw_fragLight' used uninitialized'
+[17:21:17] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=11, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='12:12(6): warning: `flw_material' used uninitialized'
+[17:21:17] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=12, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='20:73(6): warning: `flw_material' used uninitialized'
+[17:21:17] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=13, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='20:75(13): warning: `flw_material' used uninitialized'
+[17:21:17] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=14, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='20:115(6): warning: `flw_material' used uninitialized'
+[17:21:17] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=15, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='20:121(6): warning: `flw_material' used uninitialized'
+REDE dono t=280 722d7c82 pos 1868.64 63.74 4.56 prumo 1.000 agua 0.00 onda 62.95
+[17:21:19] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=16, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='11:6(36): warning: `flw_vertexPos' used uninitialized'
+[17:21:19] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=17, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='11:9(59): warning: `flw_vertexNormal' used uninitialized'
+[17:21:19] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=18, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='11:11(53): warning: `flw_vertexLight' used uninitialized'
+[17:21:19] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=19, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='16:95(26): warning: `_flw_lightingSceneMatrix' used uninitialized'
+[17:21:19] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=20, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='16:96(18): warning: `_flw_modelMatrix' used uninitialized'
+[17:21:19] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=21, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='16:97(21): warning: `_flw_normalMatrix' used uninitialized'
+[17:21:19] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=22, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='16:98(30): warning: `_flw_lightingSceneId' used uninitialized'
+[17:21:19] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=23, source=SHADER COMPILER, type=OTHER, severity=HIGH, message='16:99(22): warning: `_flw_skyLightScale' used uninitialized'
+REDE dono t=300 722d7c82 pos 1869.39 63.74 5.04 prumo 1.000 agua 0.00 onda 63.02
+NAVIOS 300 pos 1870.3 63.86 5.6 rumo -60 vel 1.25 prumo 1.000 calado 6.19 fundo 23 agua 0.00 gente 15 postos 16 simulados 8 humor MANUAL alvo - custo 1885
+[17:21:20] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 3195ms or 63 ticks behind
+REDE dono t=320 722d7c82 pos 1870.35 63.87 5.64 prumo 1.000 agua 0.00 onda 63.31
+REDE dono t=340 722d7c82 pos 1871.58 63.79 6.43 prumo 1.000 agua 0.00 onda 63.50
+REDE dono t=360 722d7c82 pos 1872.82 63.74 7.26 prumo 1.000 agua 0.00 onda 62.97
+REDE dono t=380 722d7c82 pos 1874.07 63.80 8.02 prumo 1.000 agua 0.00 onda 63.17
+REDE dono t=400 722d7c82 pos 1875.32 63.91 8.79 prumo 1.000 agua 0.00 onda 64.07
+NAVIOS 400 pos 1876.6 63.81 9.6 rumo -60 vel 1.54 prumo 1.000 calado 6.18 fundo 23 agua 0.00 gente 15 postos 16 simulados 8 humor MANUAL alvo - custo 1366
+REDE dono t=420 722d7c82 pos 1876.64 63.81 9.60 prumo 1.000 agua 0.00 onda 62.91
+REDE dono t=440 722d7c82 pos 1877.93 63.74 10.40 prumo 1.000 agua 0.00 onda 63.07
+NAVIOS foto donoa fps 3 shader false
+REDE dono t=460 722d7c82 pos 1879.18 63.99 11.11 prumo 1.000 agua 0.00 onda 62.92
+REDE dono t=480 722d7c82 pos 1880.55 64.00 11.95 prumo 1.000 agua 0.00 onda 64.05
+REDE dono t=500 722d7c82 pos 1881.93 63.82 12.87 prumo 1.000 agua 0.00 onda 62.90
+NAVIOS 500 pos 1883.2 63.81 13.7 rumo -60 vel 1.42 prumo 1.000 calado 6.68 fundo 23 agua 0.00 gente 15 postos 16 simulados 7 humor MANUAL alvo - custo 1611
+REDE dono t=520 722d7c82 pos 1883.23 63.83 13.72 prumo 1.000 agua 0.00 onda 63.69
+REDE dono t=540 722d7c82 pos 1884.50 64.11 14.50 prumo 1.000 agua 0.00 onda 63.24
+REDE dono t=560 722d7c82 pos 1885.91 64.02 15.42 prumo 0.999 agua 0.00 onda 63.83
+REDE dono t=580 722d7c82 pos 1887.29 63.77 16.37 prumo 1.000 agua 0.00 onda 62.90
+REDE dono t=600 722d7c82 pos 1888.56 63.90 17.21 prumo 1.000 agua 0.00 onda 64.20
+NAVIOS quadro: 212 em 33 s, mod 25.43 ms por quadro
+NAVIOS quadro   1.695 ms CanvasMesh.solve
+NAVIOS quadro   1.577 ms GerstnerOcean.solveRestCoordinates
+NAVIOS quadro   1.183 ms OceanRenderer.renderOcean
+NAVIOS quadro   1.025 ms OceanEnvironment.computeChunkFactors
+NAVIOS quadro   0.907 ms HullInteriorQuery$RenderHulls.clip
+NAVIOS quadro   0.670 ms TrailField.begin
+NAVIOS quadro   0.631 ms ClientLevel.~filterWaterBlockEffects
+NAVIOS quadro   0.631 ms OceanRenderer.sampleWaterLight
+NAVIOS quadro   0.552 ms Level.~oceanWaveFluidState
+NAVIOS quadro   0.473 ms CanvasMesh.integrate
+NAVIOS quadro   0.473 ms GerstnerOcean.computeAmbientFoam
+NAVIOS quadro   0.473 ms LinePhysics$Span.solve
+NAVIOS quadro   0.434 ms MarineViewRenderer.glassBoxes
+NAVIOS quadro   0.394 ms GerstnerOcean.getHeightAtRest
+NAVIOS quadro   10.487 ms OceanRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   4.534 ms RigRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
+NAVIOS quadro   1.892 ms SableSeasClient.onClientTick <- ConsumerEventHandler.invoke
+NAVIOS quadro   1.774 ms Level.getFluidState <- ClientLevel.mixinextras$bridge$getFluidState$132
+NAVIOS quadro   0.986 ms HullClippedQuadConsumer.setUv2 <- VertexConsumer.setLight
+NAVIOS quadro   0.749 ms FloodRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.710 ms ClientLevel.~filterWaterBlockEffects <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.591 ms FixtureRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
+NAVIOS quadro   0.513 ms ShipWindowViewRenderer.lambda$render$0 <- ReferencePipeline$2$1.accept
+NAVIOS quadro   0.315 ms ClientLevel.~filterAmbientWater <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.315 ms Entity.~injectDynamicOceanFluidPhysics <- Entity.updateFluidHeightAndDoFluidPushing
+NAVIOS quadro   0.237 ms ClientLevel.~skipEmptyBiomeAmbience <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.197 ms Level.getFluidState <- Entity.updateFluidHeightAndDoFluidPushing
+NAVIOS quadro   0.158 ms Camera.~injectWaveFluidInCamera <- Camera.getFluidInCamera
+NAVIOS 600 pos 1889.8 64.10 18.0 rumo -60 vel 1.63 prumo 1.000 calado 5.86 fundo 25 agua 0.00 gente 15 postos 16 simulados 3 humor MANUAL alvo - custo 859
+REDE dono t=620 722d7c82 pos 1889.89 64.10 18.08 prumo 1.000 agua 0.00 onda 63.34
+REDE dono t=640 722d7c82 pos 1891.33 63.89 19.04 prumo 0.999 agua 0.00 onda 63.33
+NAVIOS foto donob fps 3 shader false
+REDE dono t=660 722d7c82 pos 1892.67 63.76 19.95 prumo 1.000 agua 0.00 onda 62.90
+REDE dono t=680 722d7c82 pos 1893.95 63.97 20.77 prumo 1.000 agua 0.00 onda 64.22
+REDE dono t=700 722d7c82 pos 1895.34 64.00 21.69 prumo 1.000 agua 0.00 onda 62.96
+NAVIOS 700 pos 1896.7 63.78 22.6 rumo -60 vel 1.65 prumo 0.999 calado 6.58 fundo 25 agua 0.00 gente 15 postos 16 simulados 2 humor MANUAL alvo - custo 765
+REDE dono t=720 722d7c82 pos 1896.75 63.77 22.66 prumo 0.999 agua 0.00 onda 62.93
+REDE dono t=740 722d7c82 pos 1898.07 63.79 23.52 prumo 1.000 agua 0.00 onda 62.94
+REDE dono t=760 722d7c82 pos 1899.39 63.97 24.35 prumo 1.000 agua 0.00 onda 63.82
+REDE dono t=780 722d7c82 pos 1900.81 63.90 25.30 prumo 0.999 agua 0.00 onda 63.06
+REDE dono t=800 722d7c82 pos 1902.18 63.75 26.26 prumo 1.000 agua 0.00 onda 62.92
+NAVIOS 800 pos 1903.4 63.80 27.1 rumo -60 vel 1.55 prumo 1.000 calado 6.86 fundo 25 agua 0.00 gente 15 postos 16 simulados 1 humor MANUAL alvo - custo 538
+REDE dono t=820 722d7c82 pos 1903.50 63.81 27.10 prumo 1.000 agua 0.00 onda 63.93
+REDE dono t=840 722d7c82 pos 1904.86 63.94 28.00 prumo 1.000 agua 0.00 onda 63.32
+NAVIOS foto donoc fps 3 shader false
+REDE dono t=860 722d7c82 pos 1906.27 63.81 28.95 prumo 1.000 agua 0.00 onda 63.13
+REDE dono t=880 722d7c82 pos 1907.61 63.78 29.85 prumo 1.000 agua 0.00 onda 63.16
+REDE dono t=900 722d7c82 pos 1908.94 63.83 30.75 prumo 1.000 agua 0.00 onda 63.27
+NAVIOS 900 pos 1910.2 63.84 31.6 rumo -60 vel 1.60 prumo 1.000 calado 6.31 fundo 25 agua 0.00 gente 15 postos 16 simulados 1 humor MANUAL alvo - custo 494
+REDE dono t=920 722d7c82 pos 1910.31 63.84 31.67 prumo 1.000 agua 0.00 onda 63.30
+REDE dono t=940 722d7c82 pos 1911.67 63.81 32.60 prumo 1.000 agua 0.00 onda 62.92
+REDE dono t=960 722d7c82 pos 1913.01 63.81 33.52 prumo 1.000 agua 0.00 onda 63.69
+REDE dono t=980 722d7c82 pos 1914.34 63.87 34.46 prumo 1.000 agua 0.00 onda 62.91
+REDE dono t=1000 722d7c82 pos 1915.67 63.90 35.41 prumo 1.000 agua 0.00 onda 63.21
+NAVIOS 1000 pos 1916.9 63.94 36.3 rumo -60 vel 1.60 prumo 1.000 calado 5.69 fundo 25 agua 0.00 gente 15 postos 16 simulados 1 humor MANUAL alvo - custo 338
+REDE dono t=1020 722d7c82 pos 1916.98 63.94 36.33 prumo 1.000 agua 0.00 onda 62.98
+REDE dono t=1040 722d7c82 pos 1918.36 63.86 37.33 prumo 1.000 agua 0.00 onda 63.12
+NAVIOS foto donod fps 5 shader false
+REDE dono t=1060 722d7c82 pos 1919.69 63.84 38.31 prumo 1.000 agua 0.00 onda 62.93
+REDE dono t=1080 722d7c82 pos 1920.99 63.91 39.24 prumo 1.000 agua 0.00 onda 63.54
+REDE dono t=1100 722d7c82 pos 1922.31 63.94 40.18 prumo 1.000 agua 0.00 onda 63.65
+NAVIOS 1100 pos 1923.6 63.78 41.1 rumo -60 vel 1.64 prumo 0.999 calado 6.55 fundo 25 agua 0.00 gente 15 postos 16 simulados 1 humor MANUAL alvo - custo 432
+REDE dono t=1120 722d7c82 pos 1923.69 63.77 41.19 prumo 0.999 agua 0.00 onda 63.05
+REDE dono t=1140 722d7c82 pos 1924.99 63.77 42.11 prumo 1.000 agua 0.00 onda 62.95
+REDE dono t=1160 722d7c82 pos 1926.28 63.95 43.00 prumo 1.000 agua 0.00 onda 64.26
+REDE dono t=1180 722d7c82 pos 1927.65 63.87 43.97 prumo 1.000 agua 0.00 onda 62.93
+REDE dono t=1200 722d7c82 pos 1929.00 63.74 44.96 prumo 1.000 agua 0.00 onda 63.01
+NAVIOS 1200 pos 1930.2 63.87 45.8 rumo -60 vel 1.47 prumo 1.000 calado 5.89 fundo 25 agua 0.00 gente 15 postos 16 simulados 2 humor MANUAL alvo - custo 531
+REDE dono t=1220 722d7c82 pos 1930.24 63.89 45.85 prumo 1.000 agua 0.00 onda 62.93
+REDE dono t=1240 722d7c82 pos 1931.55 64.01 46.80 prumo 1.000 agua 0.00 onda 64.27
+REDE dono t=1260 722d7c82 pos 1932.95 63.81 47.84 prumo 0.999 agua 0.00 onda 62.91
+REDE dono t=1280 722d7c82 pos 1934.23 63.74 48.80 prumo 1.000 agua 0.00 onda 62.94
+NAVIOS quadro: 127 em 34 s, mod 55.51 ms por quadro
+NAVIOS quadro   8.612 ms CanvasMesh.solve
+NAVIOS quadro   4.441 ms RigRenderer.vertex
+NAVIOS quadro   3.230 ms GerstnerOcean.solveRestCoordinates
+NAVIOS quadro   3.028 ms HullInteriorQuery$RenderHulls.clip
+NAVIOS quadro   2.691 ms LinePhysics$Span.solve
+NAVIOS quadro   2.355 ms OceanEnvironment.computeChunkFactors
+NAVIOS quadro   2.288 ms CanvasMesh.integrate
+NAVIOS quadro   2.220 ms OceanRenderer.renderOcean
+NAVIOS quadro   1.548 ms GerstnerOcean.computeAmbientFoam
+NAVIOS quadro   1.077 ms RigRenderer.render
+NAVIOS quadro   1.077 ms TrailField.dab
+NAVIOS quadro   0.942 ms OceanEnvironment.getWaveFactor
+NAVIOS quadro   0.942 ms OceanRenderer.sampleWhitecap
+NAVIOS quadro   0.807 ms GerstnerOcean.getHeightAtRest
+NAVIOS quadro   22.338 ms RigRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
+NAVIOS quadro   17.628 ms OceanRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   3.297 ms Level.getFluidState <- ClientLevel.mixinextras$bridge$getFluidState$132
+NAVIOS quadro   3.028 ms SableSeasClient.onClientTick <- ConsumerEventHandler.invoke
+NAVIOS quadro   2.624 ms HullClippedQuadConsumer.setUv2 <- VertexConsumer.setLight
+NAVIOS quadro   0.875 ms OceanTrails.lambda$tick$0 <- Collection.removeIf
+NAVIOS quadro   0.740 ms FloodRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.673 ms FixtureRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
+NAVIOS quadro   0.538 ms ShipWindowViewRenderer.lambda$render$0 <- ReferencePipeline$2$1.accept
+NAVIOS quadro   0.471 ms ClientLevel.~filterAmbientWater <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.471 ms HullInteriorQuery.isDryInterior <- Entity.sableSeas$isDryAt
+NAVIOS quadro   0.404 ms ClientLevel.~skipEmptyBiomeAmbience <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.336 ms ClientLevel.~filterWaterBlockEffects <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.269 ms Level.getFluidState <- Entity.updateFluidHeightAndDoFluidPushing
+REDE dono t=1300 722d7c82 pos 1935.49 63.98 49.68 prumo 1.000 agua 0.00 onda 63.79
+NAVIOS 1300 pos 1936.8 64.04 50.6 rumo -60 vel 1.70 prumo 1.000 calado 6.02 fundo 25 agua 0.00 gente 15 postos 16 simulados 1 humor MANUAL alvo - custo 425
+REDE dono t=1320 722d7c82 pos 1936.86 64.04 50.64 prumo 0.999 agua 0.00 onda 62.94
+REDE dono t=1340 722d7c82 pos 1938.24 63.82 51.65 prumo 0.999 agua 0.00 onda 63.07
+REDE dono t=1360 722d7c82 pos 1939.47 63.90 52.56 prumo 1.000 agua 0.00 onda 62.92
+REDE dono t=1380 722d7c82 pos 1940.77 64.05 53.48 prumo 1.000 agua 0.00 onda 65.25
+[17:22:14] [Server thread/INFO] [minecraft/PlayerList]: Marujo[/127.0.0.1:38294] logged in with entity id 95 at (0.5, 75.0, 7.5)
+[17:22:14] [Server thread/INFO] [de.ry.sa.Sable/]: Beginning attempted authentication with player Marujo
+[17:22:14] [Server thread/INFO] [minecraft/MinecraftServer]: Marujo joined the game
+NAVIOS rede convidado chegou
+[17:22:14] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Marujo joined the game
+REDE dono t=1400 722d7c82 pos 1942.12 63.93 54.51 prumo 0.999 agua 0.00 onda 62.90
+[17:22:15] [Netty Server IO #4/INFO] [de.ry.sa.Sable/]: UDP authentication complete with /127.0.0.1:38294, UDP routing to /127.0.0.1:60296
+NAVIOS 1400 pos 1943.4 63.80 55.5 rumo -60 vel 1.53 prumo 1.000 calado 6.56 fundo 25 agua 0.00 gente 15 postos 16 simulados 1 humor MANUAL alvo - custo 359
+REDE dono t=1420 722d7c82 pos 1943.43 63.80 55.52 prumo 1.000 agua 0.00 onda 63.72
+REDE dono t=1440 722d7c82 pos 1944.66 63.98 56.43 prumo 1.000 agua 0.00 onda 62.96
+REDE dono t=1440 10558d29 pos 1978.50 65.34 36.50 prumo 1.000 agua 0.00 onda 64.19
+REDE dono t=1440 7f14c021 pos 1948.50 65.85 90.29 prumo 1.000 agua 0.00 onda 63.44
+REDE dono t=1460 722d7c82 pos 1946.01 64.04 57.43 prumo 1.000 agua 0.00 onda 64.36
+REDE dono t=1460 10558d29 pos 1978.08 63.65 36.49 prumo 0.996 agua 0.00 onda 63.11
+REDE dono t=1460 7f14c021 pos 1948.03 63.98 90.17 prumo 0.996 agua 0.00 onda 63.85
+REDE dono t=1480 722d7c82 pos 1947.39 63.81 58.47 prumo 0.999 agua 0.00 onda 62.90
+REDE dono t=1480 10558d29 pos 1977.29 63.66 36.51 prumo 0.998 agua 0.00 onda 62.92
+REDE dono t=1480 7f14c021 pos 1947.11 64.11 90.02 prumo 0.999 agua 0.00 onda 62.95
+NAVIOS rede ancora Anchor connected below the capstan
+[17:22:19] [Render thread/WARN] [minecraft/ClientPacketListener]: Ignoring player info update for unknown player dd047caf-fe53-443d-8175-591445500eb4 ([UPDATE_GAME_MODE])
+REDE dono t=1500 722d7c82 pos 1948.64 63.81 59.43 prumo 1.000 agua 0.00 onda 63.22
+REDE dono t=1500 10558d29 pos 1976.55 63.52 36.49 prumo 0.999 agua 0.00 onda 62.96
+REDE dono t=1500 7f14c021 pos 1946.37 63.77 90.01 prumo 1.000 agua 0.00 onda 62.93
+REDE dono t=1500 2a6f4958 pos 1945.99 64.24 79.29 prumo 0.999 agua 0.00 onda 63.71
+NAVIOS 1500 pos 1949.9 63.96 60.3 rumo -60 vel 1.57 prumo 1.000 calado 6.04 fundo 25 agua 0.00 gente 15 postos 16 simulados 2 humor MANUAL alvo - custo 558
+REDE dono t=1520 722d7c82 pos 1949.92 63.96 60.37 prumo 1.000 agua 0.00 onda 63.34
+REDE dono t=1520 10558d29 pos 1975.65 64.07 36.25 prumo 0.988 agua 0.00 onda 63.44
+REDE dono t=1520 7f14c021 pos 1945.28 64.19 89.71 prumo 0.974 agua 0.00 onda 63.04
+REDE dono t=1520 2a6f4958 pos 1944.80 62.84 78.79 prumo 0.977 agua 0.00 onda 62.96
+REDE dono t=1540 722d7c82 pos 1951.25 63.93 61.36 prumo 0.999 agua 0.00 onda 63.01
+REDE dono t=1540 10558d29 pos 1974.60 64.28 36.08 prumo 0.994 agua 45.00 onda 63.72
+REDE dono t=1540 7f14c021 pos 1943.91 64.71 89.39 prumo 0.973 agua 0.00 onda 64.09
+REDE dono t=1540 2a6f4958 pos 1943.66 56.60 78.26 prumo 0.885 agua 0.00 onda 62.90
+REDE dono t=1560 722d7c82 pos 1952.54 63.82 62.35 prumo 1.000 agua 0.00 onda 62.93
+REDE dono t=1560 10558d29 pos 1973.84 63.42 36.16 prumo 0.995 agua 45.00 onda 63.18
+REDE dono t=1560 7f14c021 pos 1942.97 64.11 89.38 prumo 0.997 agua 0.00 onda 63.12
+REDE dono t=1560 2a6f4958 pos 1943.28 46.97 78.08 prumo 0.957 agua 0.00 onda 64.35
+REDE dono t=1580 722d7c82 pos 1953.79 63.83 63.29 prumo 1.000 agua 0.00 onda 63.19
+REDE dono t=1580 10558d29 pos 1973.27 63.12 36.16 prumo 1.000 agua 45.00 onda 62.91
+REDE dono t=1580 7f14c021 pos 1942.47 63.77 89.42 prumo 1.000 agua 0.00 onda 62.92
+REDE dono t=1580 2a6f4958 pos 1942.98 39.34 77.97 prumo 0.984 agua 0.00 onda 63.13
+REDE dono t=1600 722d7c82 pos 1955.11 63.90 64.26 prumo 1.000 agua 0.00 onda 63.36
+REDE dono t=1600 10558d29 pos 1972.42 63.37 36.00 prumo 0.993 agua 45.00 onda 62.95
+REDE dono t=1600 7f14c021 pos 1941.73 64.06 89.26 prumo 0.985 agua 0.00 onda 63.07
+REDE dono t=1600 2a6f4958 pos 1942.46 39.34 77.72 prumo 0.984 agua 0.00 onda 62.92
+NAVIOS 1600 pos 1956.4 63.83 65.2 rumo -60 vel 1.60 prumo 1.000 calado 6.08 fundo 25 agua 0.00 gente 15 postos 16 simulados 1 humor MANUAL alvo - custo 358
+REDE dono t=1620 722d7c82 pos 1956.42 63.83 65.27 prumo 1.000 agua 0.00 onda 62.94
+REDE dono t=1620 10558d29 pos 1971.53 63.76 35.79 prumo 0.993 agua 45.00 onda 64.27
+REDE dono t=1620 7f14c021 pos 1940.82 64.45 89.00 prumo 0.978 agua 0.00 onda 64.02
+REDE dono t=1620 2a6f4958 pos 1942.38 39.34 77.60 prumo 0.985 agua 0.00 onda 63.65
+REDE dono t=1640 722d7c82 pos 1957.70 63.83 66.24 prumo 1.000 agua 0.00 onda 63.37
+REDE dono t=1640 10558d29 pos 1970.95 63.64 35.63 prumo 0.998 agua 45.00 onda 62.97
+REDE dono t=1640 7f14c021 pos 1940.06 63.87 88.86 prumo 0.998 agua 0.00 onda 62.95
+REDE dono t=1640 2a6f4958 pos 1942.46 39.34 77.68 prumo 0.985 agua 0.00 onda 62.95
+REDE dono t=1660 722d7c82 pos 1959.02 63.83 67.21 prumo 1.000 agua 0.00 onda 63.30
+REDE dono t=1660 10558d29 pos 1970.52 63.21 35.62 prumo 0.999 agua 45.00 onda 63.15
+REDE dono t=1660 7f14c021 pos 1939.36 63.75 88.80 prumo 0.995 agua 0.00 onda 62.93
+REDE dono t=1660 2a6f4958 pos 1942.38 39.34 77.68 prumo 0.985 agua 0.00 onda 63.18
+REDE dono t=1680 722d7c82 pos 1960.34 63.83 68.20 prumo 1.000 agua 0.00 onda 63.14
+REDE dono t=1680 10558d29 pos 1969.76 63.34 35.50 prumo 0.995 agua 45.00 onda 62.98
+REDE dono t=1680 7f14c021 pos 1938.48 64.25 88.58 prumo 0.977 agua 0.00 onda 63.77
+REDE dono t=1680 2a6f4958 pos 1942.34 39.34 77.66 prumo 0.985 agua 0.00 onda 63.64
+REDE dono t=1700 722d7c82 pos 1961.63 63.82 69.17 prumo 1.000 agua 0.00 onda 63.43
+REDE dono t=1700 10558d29 pos 1968.99 63.57 35.26 prumo 0.998 agua 45.00 onda 63.10
+REDE dono t=1700 7f14c021 pos 1937.69 64.06 88.46 prumo 0.997 agua 0.00 onda 63.17
+REDE dono t=1700 2a6f4958 pos 1942.34 39.34 77.66 prumo 0.985 agua 0.00 onda 62.92
+NAVIOS 1700 pos 1962.9 63.80 70.1 rumo -60 vel 1.63 prumo 1.000 calado 6.31 fundo 25 agua 0.00 gente 15 postos 16 simulados 1 humor MANUAL alvo - custo 508
+REDE dono t=1720 722d7c82 pos 1962.94 63.80 70.13 prumo 1.000 agua 0.00 onda 63.28
+REDE dono t=1720 10558d29 pos 1968.48 63.40 35.16 prumo 1.000 agua 45.00 onda 63.67
+REDE dono t=1720 7f14c021 pos 1937.12 63.74 88.48 prumo 0.998 agua 0.00 onda 63.00
+REDE dono t=1720 2a6f4958 pos 1942.34 39.34 77.66 prumo 0.985 agua 0.00 onda 63.25
+REDE dono t=1740 722d7c82 pos 1964.26 63.79 71.10 prumo 1.000 agua 0.00 onda 63.37
+REDE dono t=1740 10558d29 pos 1967.83 63.44 35.12 prumo 0.996 agua 45.00 onda 62.92
+REDE dono t=1740 7f14c021 pos 1936.18 63.91 88.38 prumo 0.991 agua 0.00 onda 62.97
+REDE dono t=1740 2a6f4958 pos 1942.34 39.34 77.66 prumo 0.985 agua 0.00 onda 63.65
+REDE dono t=1760 722d7c82 pos 1965.58 63.81 72.05 prumo 1.000 agua 0.00 onda 62.92
+REDE dono t=1760 10558d29 pos 1967.02 63.54 35.02 prumo 0.996 agua 45.00 onda 63.52
+REDE dono t=1760 7f14c021 pos 1935.15 64.13 88.20 prumo 0.990 agua 0.00 onda 63.92
+REDE dono t=1760 2a6f4958 pos 1942.34 39.34 77.66 prumo 0.985 agua 0.00 onda 62.96
+REDE dono t=1780 722d7c82 pos 1966.88 63.87 72.97 prumo 1.000 agua 0.00 onda 64.01
+REDE dono t=1780 10558d29 pos 1966.51 63.28 34.99 prumo 0.999 agua 45.00 onda 63.08
+REDE dono t=1780 7f14c021 pos 1934.53 63.81 88.18 prumo 0.997 agua 0.00 onda 62.92
+REDE dono t=1780 2a6f4958 pos 1942.34 39.34 77.66 prumo 0.985 agua 0.00 onda 63.01
+REDE dono t=1800 722d7c82 pos 1968.22 63.78 73.95 prumo 1.000 agua 0.00 onda 62.91
+REDE dono t=1800 10558d29 pos 1965.92 63.30 34.94 prumo 0.998 agua 45.00 onda 63.00
+REDE dono t=1800 7f14c021 pos 1933.71 64.05 87.98 prumo 0.985 agua 0.00 onda 63.16
+REDE dono t=1800 2a6f4958 pos 1942.34 39.34 77.66 prumo 0.985 agua 0.00 onda 63.20
+NAVIOS 1800 pos 1969.5 63.78 74.9 rumo -60 vel 1.54 prumo 1.000 calado 6.10 fundo 25 agua 0.00 gente 15 postos 16 simulados 1 humor MANUAL alvo - custo 546
+REDE dono t=1820 722d7c82 pos 1969.54 63.79 74.91 prumo 1.000 agua 0.00 onda 63.04
+REDE dono t=1820 10558d29 pos 1964.99 63.62 34.82 prumo 0.986 agua 45.00 onda 63.31
+REDE dono t=1820 7f14c021 pos 1932.43 64.50 87.60 prumo 0.973 agua 0.00 onda 64.27
+REDE dono t=1820 2a6f4958 pos 1942.34 39.34 77.66 prumo 0.985 agua 0.00 onda 64.13
+REDE dono t=1840 722d7c82 pos 1970.80 63.96 75.82 prumo 1.000 agua 0.00 onda 62.95
+REDE dono t=1840 10558d29 pos 1964.34 63.49 34.74 prumo 1.000 agua 45.00 onda 63.34
+REDE dono t=1840 7f14c021 pos 1931.55 63.92 87.60 prumo 0.999 agua 0.00 onda 62.91
+REDE dono t=1840 2a6f4958 pos 1942.34 39.34 77.66 prumo 0.985 agua 0.00 onda 62.90
+REDE dono t=1860 722d7c82 pos 1972.16 63.93 76.79 prumo 1.000 agua 0.00 onda 63.51
+REDE dono t=1860 10558d29 pos 1963.95 63.21 34.74 prumo 1.000 agua 45.00 onda 62.94
+REDE dono t=1860 7f14c021 pos 1931.06 63.62 87.60 prumo 0.996 agua 0.00 onda 62.93
+REDE dono t=1860 2a6f4958 pos 1942.34 39.34 77.66 prumo 0.985 agua 0.00 onda 63.45
+REDE dono t=1880 722d7c82 pos 1973.52 63.76 77.81 prumo 0.999 agua 0.00 onda 62.91
+REDE dono t=1880 10558d29 pos 1963.06 63.60 34.52 prumo 0.982 agua 45.00 onda 62.94
+REDE dono t=1880 7f14c021 pos 1930.07 64.13 87.34 prumo 0.978 agua 0.00 onda 63.24
+REDE dono t=1880 2a6f4958 pos 1942.34 39.34 77.66 prumo 0.985 agua 0.00 onda 63.36
+[17:22:39] [Server thread/INFO] [minecraft/LivingEntity]: Named entity Vindicator['Capitã Dente de Sal'/23, l='ServerLevel[Navios]', x=1964.50, y=69.27, z=70.59] died: Capitã Dente de Sal was killed
+REDE dono t=1900 722d7c82 pos 1974.78 63.82 78.76 prumo 1.000 agua 0.00 onda 63.12
+REDE dono t=1900 10558d29 pos 1962.02 64.01 34.25 prumo 0.986 agua 45.00 onda 64.41
+REDE dono t=1900 7f14c021 pos 1928.76 64.86 86.90 prumo 0.957 agua 0.00 onda 64.21
+REDE dono t=1900 2a6f4958 pos 1942.34 39.34 77.66 prumo 0.985 agua 0.00 onda 62.93
+REDE dono t=1920 722d7c82 pos 1976.37 64.03 79.82 prumo 1.000 agua 0.00 onda 63.78
+REDE dono t=1920 10558d29 pos 1961.44 63.37 34.31 prumo 0.994 agua 45.00 onda 62.94
+REDE dono t=1920 7f14c021 pos 1927.83 64.16 86.74 prumo 0.987 agua 0.00 onda 63.09
+REDE dono t=1920 2a6f4958 pos 1942.34 39.34 77.66 prumo 0.985 agua 0.00 onda 64.50
+REDE dono t=1940 722d7c82 pos 1978.13 63.91 81.03 prumo 0.999 agua 0.00 onda 63.05
+REDE dono t=1940 10558d29 pos 1960.95 63.22 34.32 prumo 0.998 agua 45.00 onda 62.91
+REDE dono t=1940 7f14c021 pos 1927.28 63.45 86.81 prumo 0.995 agua 0.00 onda 62.91
+REDE dono t=1940 2a6f4958 pos 1942.34 39.34 77.66 prumo 0.985 agua 0.00 onda 62.90
+REDE dono t=1960 722d7c82 pos 1980.09 63.78 82.37 prumo 1.000 agua 0.00 onda 62.90
+REDE dono t=1960 10558d29 pos 1959.94 63.77 34.11 prumo 0.973 agua 45.00 onda 63.65
+REDE dono t=1960 7f14c021 pos 1926.20 64.06 86.54 prumo 0.988 agua 0.00 onda 62.93
+REDE dono t=1960 2a6f4958 pos 1942.34 39.34 77.66 prumo 0.985 agua 0.00 onda 62.91
+REDE dono t=1980 722d7c82 pos 1982.10 63.98 83.57 prumo 1.000 agua 0.00 onda 64.07
+REDE dono t=1980 10558d29 pos 1959.08 63.88 33.94 prumo 0.999 agua 45.00 onda 64.00
+REDE dono t=1980 7f14c021 pos 1925.15 64.46 86.17 prumo 0.980 agua 0.00 onda 64.27
+REDE dono t=1980 2a6f4958 pos 1942.34 39.34 77.66 prumo 0.985 agua 0.00 onda 65.00
+NAVIOS quadro: 112 em 35 s, mod 60.28 ms por quadro
+NAVIOS quadro   8.456 ms CanvasMesh.solve
+NAVIOS quadro   3.879 ms HullInteriorQuery$RenderHulls.clip
+NAVIOS quadro   3.801 ms GerstnerOcean.solveRestCoordinates
+NAVIOS quadro   3.414 ms RigRenderer.vertex
+NAVIOS quadro   2.948 ms LinePhysics$Span.solve
+NAVIOS quadro   2.793 ms TrailField.dab
+NAVIOS quadro   2.638 ms OceanEnvironment.computeChunkFactors
+NAVIOS quadro   2.172 ms CanvasMesh.integrate
+NAVIOS quadro   1.629 ms Level.~oceanWaveFluidState
+NAVIOS quadro   1.164 ms GerstnerOcean.getHeightAtRest
+NAVIOS quadro   1.086 ms OceanRenderer.renderOcean
+NAVIOS quadro   1.009 ms AnchorRenderer.render
+NAVIOS quadro   0.931 ms GerstnerOcean.computeAmbientFoam
+NAVIOS quadro   0.931 ms OceanEnvironment.getWaveFactor
+NAVIOS quadro   20.559 ms RigRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
+NAVIOS quadro   16.370 ms OceanRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   5.275 ms Level.getFluidState <- ClientLevel.mixinextras$bridge$getFluidState$132
+NAVIOS quadro   2.948 ms HullClippedQuadConsumer.setUv2 <- VertexConsumer.setLight
+NAVIOS quadro   2.638 ms OceanTrails.lambda$tick$0 <- Collection.removeIf
+NAVIOS quadro   2.560 ms SableSeasClient.onClientTick <- ConsumerEventHandler.invoke
+NAVIOS quadro   1.940 ms FloodRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   1.009 ms AnchorRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
+NAVIOS quadro   0.621 ms ClientLevel.~filterAmbientWater <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.621 ms FixtureRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
+NAVIOS quadro   0.621 ms ShipWindowViewRenderer.lambda$render$0 <- ReferencePipeline$2$1.accept
+NAVIOS quadro   0.465 ms ClientLevel.~skipEmptyBiomeAmbience <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.388 ms ClientLevel.~filterWaterBlockEffects <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.310 ms Entity.~injectDynamicOceanFluidPhysics <- Entity.updateFluidHeightAndDoFluidPushing
+REDE dono t=2000 722d7c82 pos 1983.95 64.02 84.72 prumo 0.999 agua 0.00 onda 63.06
+REDE dono t=2000 10558d29 pos 1958.79 63.28 34.00 prumo 0.991 agua 45.00 onda 62.91
+REDE dono t=2000 7f14c021 pos 1924.40 64.44 85.86 prumo 0.990 agua 0.00 onda 63.38
+REDE dono t=2000 2a6f4958 pos 1942.34 39.34 77.66 prumo 0.985 agua 0.00 onda 62.92
+REDE dono t=2020 722d7c82 pos 1985.82 63.85 85.91 prumo 0.999 agua 0.00 onda 62.90
+REDE dono t=2020 10558d29 pos 1958.15 63.24 34.02 prumo 0.998 agua 45.00 onda 62.98
+REDE dono t=2020 7f14c021 pos 1923.68 63.74 85.92 prumo 0.996 agua 0.00 onda 62.91
+REDE dono t=2020 2a6f4958 pos 1942.34 39.34 77.66 prumo 0.985 agua 0.00 onda 62.94
+NAVIOS rede convidado a bordo true rumo -62
+REDE dono t=2040 722d7c82 pos 1987.86 63.95 87.07 prumo 1.000 agua 0.00 onda 63.52
+REDE dono t=2040 10558d29 pos 1957.30 63.60 33.88 prumo 0.998 agua 45.00 onda 63.83
+REDE dono t=2040 7f14c021 pos 1922.78 63.79 85.82 prumo 0.997 agua 0.00 onda 63.75
+REDE dono t=2040 2a6f4958 pos 1942.34 39.34 77.66 prumo 0.985 agua 0.00 onda 63.36
+NAVIOS rede leme: timao na mao true rolamento true/2.5/4 rumo -62 a bordo true vel 2.370460483230663
+REDE dono t=2060 722d7c82 pos 1989.91 64.08 88.28 prumo 1.000 agua 0.00 onda 62.94
+REDE dono t=2060 10558d29 pos 1956.82 63.52 33.75 prumo 0.996 agua 45.00 onda 62.92
+REDE dono t=2060 7f14c021 pos 1922.05 63.83 85.63 prumo 0.993 agua 0.00 onda 62.92
+REDE dono t=2060 2a6f4958 pos 1942.34 39.34 77.66 prumo 0.985 agua 0.00 onda 62.91
+REDE dono t=2080 722d7c82 pos 1991.80 63.87 89.51 prumo 0.998 agua 0.00 onda 63.33
+REDE dono t=2080 10558d29 pos 1956.16 63.60 33.61 prumo 0.997 agua 45.00 onda 63.93
+REDE dono t=2080 7f14c021 pos 1921.23 64.08 85.36 prumo 0.989 agua 0.00 onda 62.95
+REDE dono t=2080 2a6f4958 pos 1942.34 39.34 77.66 prumo 0.985 agua 0.00 onda 64.67
+REDE dono t=2100 722d7c82 pos 1993.85 63.84 90.84 prumo 0.999 agua 0.00 onda 62.90
+REDE dono t=2100 10558d29 pos 1955.17 63.63 33.53 prumo 0.989 agua 45.00 onda 63.27
+REDE dono t=2100 7f14c021 pos 1919.97 64.86 84.70 prumo 0.962 agua 0.00 onda 64.43
+REDE dono t=2100 2a6f4958 pos 1942.34 39.34 77.66 prumo 0.985 agua 0.00 onda 62.92
+NAVIOS rede leme: timao na mao true rolamento true/2.5/4 rumo -57 a bordo true vel 2.500408501749998
+REDE dono t=2120 722d7c82 pos 1995.86 64.02 92.25 prumo 0.999 agua 0.00 onda 64.27
+REDE dono t=2120 10558d29 pos 1954.51 63.28 33.54 prumo 0.998 agua 45.00 onda 62.91
+REDE dono t=2120 7f14c021 pos 1918.94 64.16 84.46 prumo 0.995 agua 0.00 onda 63.47
+REDE dono t=2120 2a6f4958 pos 1942.34 39.34 77.66 prumo 0.985 agua 0.00 onda 62.91
+REDE dono t=2140 722d7c82 pos 1997.66 63.94 93.76 prumo 0.997 agua 0.00 onda 63.06
+REDE dono t=2140 10558d29 pos 1953.99 63.12 33.53 prumo 0.999 agua 45.00 onda 63.10
+REDE dono t=2140 7f14c021 pos 1918.40 63.42 84.59 prumo 0.993 agua 0.00 onda 62.90
+REDE dono t=2140 2a6f4958 pos 1942.34 39.34 77.66 prumo 0.985 agua 0.00 onda 63.14
+REDE dono t=2160 722d7c82 pos 1999.46 63.82 95.52 prumo 0.997 agua 0.00 onda 62.93
+REDE dono t=2160 10558d29 pos 1952.94 63.86 33.22 prumo 0.966 agua 45.00 onda 63.08
+REDE dono t=2160 7f14c021 pos 1917.48 63.90 84.32 prumo 0.991 agua 0.00 onda 62.95
+REDE dono t=2160 2a6f4958 pos 1942.34 39.34 77.66 prumo 0.985 agua 0.00 onda 63.97
+NAVIOS rede leme: timao na mao true rolamento true/0.0/4 rumo -44 a bordo true vel 2.587840157367634
+REDE dono t=2180 722d7c82 pos 2001.16 63.90 97.43 prumo 0.997 agua 0.00 onda 63.92
+REDE dono t=2180 10558d29 pos 1951.63 64.42 32.86 prumo 0.971 agua 45.00 onda 64.51
+REDE dono t=2180 7f14c021 pos 1916.43 64.68 83.91 prumo 0.980 agua 0.00 onda 64.16
+REDE dono t=2180 2a6f4958 pos 1942.34 39.34 77.66 prumo 0.985 agua 0.00 onda 63.30
+REDE dono t=2200 722d7c82 pos 2002.60 63.88 99.43 prumo 0.997 agua 0.00 onda 63.61
+REDE dono t=2200 10558d29 pos 1950.93 63.30 32.94 prumo 0.983 agua 45.00 onda 62.95
+REDE dono t=2200 7f14c021 pos 1915.58 64.78 83.61 prumo 0.989 agua 0.00 onda 63.80
+REDE dono t=2200 2a6f4958 pos 1942.34 39.34 77.66 prumo 0.985 agua 0.00 onda 62.91
+REDE dono t=2220 722d7c82 pos 2003.86 63.81 101.64 prumo 0.997 agua 0.00 onda 62.92
+REDE dono t=2220 10558d29 pos 1950.44 63.00 32.97 prumo 1.000 agua 45.00 onda 62.90
+REDE dono t=2220 7f14c021 pos 1915.08 63.60 83.66 prumo 0.979 agua 0.00 onda 62.91
+REDE dono t=2220 2a6f4958 pos 1942.34 39.34 77.66 prumo 0.985 agua 0.00 onda 62.97
+NAVIOS rede leme: timao na mao true rolamento true/0.0/4 rumo -29 a bordo true vel 2.7065179664699888
+REDE dono t=2240 722d7c82 pos 2004.91 63.83 104.10 prumo 0.996 agua 0.00 onda 64.15
+REDE dono t=2240 10558d29 pos 1949.46 63.65 32.72 prumo 0.974 agua 45.00 onda 63.03
+REDE dono t=2240 7f14c021 pos 1914.27 63.56 83.53 prumo 0.994 agua 0.00 onda 62.96
+REDE dono t=2240 2a6f4958 pos 1942.34 39.34 77.66 prumo 0.985 agua 0.00 onda 63.39
+REDE dono t=2260 722d7c82 pos 2005.71 63.91 106.72 prumo 0.994 agua 0.00 onda 63.03
+REDE dono t=2260 10558d29 pos 1948.40 64.28 32.33 prumo 0.983 agua 45.00 onda 64.74
+REDE dono t=2260 7f14c021 pos 1913.44 63.76 83.31 prumo 0.996 agua 0.00 onda 63.11
+REDE dono t=2260 2a6f4958 pos 1942.34 39.34 77.66 prumo 0.985 agua 0.00 onda 63.94
+REDE dono t=2280 722d7c82 pos 2006.27 63.87 109.54 prumo 0.992 agua 0.00 onda 63.01
+REDE dono t=2280 10558d29 pos 1947.77 63.79 32.14 prumo 0.976 agua 45.00 onda 63.00
+REDE dono t=2280 7f14c021 pos 1912.46 64.38 82.83 prumo 0.987 agua 0.00 onda 63.27
+REDE dono t=2280 2a6f4958 pos 1942.34 39.34 77.66 prumo 0.985 agua 0.00 onda 63.00
+NAVIOS rede leme: timao na mao true rolamento true/0.0/4 rumo -12 a bordo true vel 3.0615388377044144
+REDE dono t=2300 722d7c82 pos 2006.56 63.84 112.56 prumo 0.991 agua 0.00 onda 63.27
+REDE dono t=2300 10558d29 pos 1947.33 63.09 32.30 prumo 0.999 agua 45.00 onda 62.91
+REDE dono t=2300 7f14c021 pos 1911.44 64.72 82.30 prumo 0.990 agua 0.00 onda 64.24
+REDE dono t=2300 2a6f4958 pos 1942.34 39.34 77.66 prumo 0.985 agua 0.00 onda 62.90
+REDE dono t=2320 722d7c82 pos 2006.50 63.86 115.66 prumo 0.990 agua 0.00 onda 63.00
+REDE dono t=2320 10558d29 pos 1946.47 63.43 32.12 prumo 0.999 agua 45.00 onda 63.63
+REDE dono t=2320 7f14c021 pos 1910.69 63.73 82.22 prumo 0.988 agua 0.00 onda 62.92
+REDE dono t=2320 2a6f4958 pos 1942.34 39.34 77.66 prumo 0.985 agua 0.00 onda 63.49
+REDE dono t=2340 722d7c82 pos 2006.06 63.87 118.81 prumo 0.989 agua 0.00 onda 62.95
+REDE dono t=2340 10558d29 pos 1945.88 63.38 32.03 prumo 0.996 agua 45.00 onda 62.92
+REDE dono t=2340 7f14c021 pos 1909.87 63.48 82.16 prumo 0.996 agua 0.00 onda 62.91
+REDE dono t=2340 2a6f4958 pos 1942.34 39.34 77.66 prumo 0.985 agua 0.00 onda 63.90
+NAVIOS rede leme: timao na mao true rolamento true/0.0/4 rumo 6 a bordo true vel 3.366077080686102
+REDE dono t=2360 722d7c82 pos 2005.24 63.85 122.01 prumo 0.987 agua 0.00 onda 63.69
+REDE dono t=2360 10558d29 pos 1945.09 63.81 31.72 prumo 0.984 agua 45.00 onda 63.59
+REDE dono t=2360 7f14c021 pos 1908.95 63.91 81.80 prumo 0.992 agua 0.00 onda 63.04
+REDE dono t=2360 2a6f4958 pos 1942.34 39.34 77.66 prumo 0.985 agua 0.00 onda 62.92
+REDE dono t=2380 722d7c82 pos 2003.88 63.85 125.25 prumo 0.981 agua 0.00 onda 62.95
+REDE dono t=2380 10558d29 pos 1943.86 64.14 31.29 prumo 0.966 agua 45.00 onda 63.81
+REDE dono t=2380 7f14c021 pos 1908.01 64.59 81.35 prumo 0.991 agua 0.00 onda 64.13
+REDE dono t=2380 2a6f4958 pos 1942.34 39.34 77.66 prumo 0.985 agua 0.00 onda 63.62
+REDE dono t=2400 722d7c82 pos 2002.05 63.86 128.50 prumo 0.977 agua 0.00 onda 63.07
+REDE dono t=2400 10558d29 pos 1942.90 63.34 31.27 prumo 0.995 agua 45.00 onda 63.17
+REDE dono t=2400 7f14c021 pos 1907.11 64.45 81.19 prumo 0.995 agua 0.00 onda 63.12
+REDE dono t=2400 2a6f4958 pos 1942.34 39.34 77.66 prumo 0.985 agua 0.00 onda 62.90
+NAVIOS rede leme: timao na mao true rolamento true/0.0/4 rumo 27 a bordo true vel 3.909098182874905
+REDE dono t=2420 722d7c82 pos 1999.77 63.97 131.62 prumo 0.975 agua 0.00 onda 63.63
+REDE dono t=2420 10558d29 pos 1942.34 62.95 31.32 prumo 1.000 agua 45.00 onda 62.90
+REDE dono t=2420 7f14c021 pos 1906.47 63.65 81.19 prumo 0.991 agua 0.00 onda 63.33
+REDE dono t=2420 2a6f4958 pos 1942.34 39.34 77.66 prumo 0.985 agua 0.00 onda 63.88
+REDE dono t=2440 722d7c82 pos 1997.09 63.96 134.66 prumo 0.979 agua 0.00 onda 63.20
+REDE dono t=2440 10558d29 pos 1941.45 63.56 31.07 prumo 0.971 agua 45.00 onda 62.96
+REDE dono t=2440 7f14c021 pos 1905.73 63.44 80.98 prumo 0.992 agua 0.00 onda 62.91
+REDE dono t=2440 2a6f4958 pos 1942.34 39.34 77.66 prumo 0.985 agua 0.00 onda 63.99
+REDE dono t=2460 722d7c82 pos 1993.98 63.59 137.61 prumo 0.979 agua 0.00 onda 62.90
+REDE dono t=2460 10558d29 pos 1940.17 64.61 30.63 prumo 0.942 agua 45.00 onda 64.93
+REDE dono t=2460 7f14c021 pos 1904.79 63.87 80.55 prumo 0.991 agua 0.00 onda 62.90
+REDE dono t=2460 2a6f4958 pos 1942.34 39.34 77.66 prumo 0.985 agua 0.00 onda 62.90
+NAVIOS rede leme: timao na mao true rolamento true/0.0/4 rumo 50 a bordo true vel 4.703739176083781
+REDE dono t=2480 722d7c82 pos 1990.06 63.75 140.03 prumo 0.965 agua 0.00 onda 63.00
+REDE dono t=2480 10558d29 pos 1939.13 63.98 30.48 prumo 0.985 agua 45.00 onda 63.15
+REDE dono t=2480 7f14c021 pos 1903.83 64.76 79.77 prumo 0.970 agua 0.00 onda 64.64
+REDE dono t=2480 2a6f4958 pos 1942.34 39.34 77.66 prumo 0.985 agua 0.00 onda 63.08
+REDE dono t=2500 722d7c82 pos 1985.66 64.01 142.08 prumo 0.957 agua 0.00 onda 62.95
+REDE dono t=2500 10558d29 pos 1938.75 62.95 30.63 prumo 0.991 agua 45.00 onda 62.91
+REDE dono t=2500 7f14c021 pos 1903.01 64.61 79.19 prumo 0.993 agua 0.00 onda 63.72
+REDE dono t=2500 2a6f4958 pos 1942.34 39.34 77.66 prumo 0.985 agua 0.00 onda 63.42
+REDE dono t=2520 722d7c82 pos 1980.98 64.25 143.72 prumo 0.949 agua 0.00 onda 64.17
+REDE dono t=2520 10558d29 pos 1937.93 63.23 30.50 prumo 0.998 agua 45.00 onda 62.96
+REDE dono t=2520 7f14c021 pos 1902.52 63.67 79.28 prumo 0.983 agua 0.00 onda 62.91
+REDE dono t=2520 2a6f4958 pos 1942.34 39.34 77.66 prumo 0.985 agua 0.00 onda 63.42
+NAVIOS rede leme: timao na mao true rolamento true/0.0/4 rumo 72 a bordo true vel 4.997493427133132
+REDE dono t=2540 722d7c82 pos 1976.21 64.03 145.17 prumo 0.961 agua 0.00 onda 64.03
+REDE dono t=2540 10558d29 pos 1937.01 63.82 30.17 prumo 0.992 agua 45.00 onda 63.43
+REDE dono t=2540 7f14c021 pos 1901.73 63.65 79.13 prumo 0.997 agua 0.00 onda 62.93
+REDE dono t=2540 2a6f4958 pos 1942.34 39.34 77.66 prumo 0.985 agua 0.00 onda 63.20
+REDE dono t=2560 722d7c82 pos 1971.47 63.53 146.33 prumo 0.975 agua 0.00 onda 63.64
+REDE dono t=2560 10558d29 pos 1936.23 64.11 29.79 prumo 0.996 agua 45.00 onda 63.82
+REDE dono t=2560 7f14c021 pos 1900.98 63.89 78.94 prumo 0.998 agua 0.00 onda 63.47
+REDE dono t=2560 2a6f4958 pos 1942.34 39.34 77.66 prumo 0.985 agua 0.00 onda 62.92
+REDE dono t=2580 722d7c82 pos 1966.80 63.45 146.77 prumo 0.975 agua 0.11 onda 63.04
+REDE dono t=2580 10558d29 pos 1935.60 63.43 29.78 prumo 0.998 agua 45.00 onda 63.22
+REDE dono t=2580 7f14c021 pos 1900.27 64.42 78.50 prumo 0.987 agua 0.00 onda 63.61
+REDE dono t=2580 2a6f4958 pos 1942.34 39.34 77.66 prumo 0.985 agua 0.00 onda 63.38
+NAVIOS rede leme: timao na mao true rolamento true/0.0/4 rumo 93 a bordo true vel 4.719978793441207
+REDE dono t=2600 722d7c82 pos 1962.14 63.75 146.44 prumo 0.968 agua 0.40 onda 63.16
+REDE dono t=2600 10558d29 pos 1934.83 63.21 29.82 prumo 0.999 agua 45.00 onda 62.92
+REDE dono t=2600 7f14c021 pos 1899.51 64.34 78.05 prumo 0.988 agua 0.00 onda 63.19
+REDE dono t=2600 2a6f4958 pos 1942.34 39.34 77.66 prumo 0.985 agua 0.00 onda 63.14
+REDE dono t=2620 722d7c82 pos 1957.38 64.06 145.51 prumo 0.965 agua 0.62 onda 63.36
+REDE dono t=2620 10558d29 pos 1934.07 63.11 29.76 prumo 1.000 agua 45.00 onda 63.00
+REDE dono t=2620 7f14c021 pos 1898.88 63.62 78.01 prumo 0.991 agua 0.00 onda 63.25
+REDE dono t=2620 2a6f4958 pos 1942.34 39.34 77.66 prumo 0.985 agua 0.00 onda 63.48
+NAVIOS quadro: 111 em 32 s, mod 47.61 ms por quadro
+NAVIOS quadro   7.684 ms CanvasMesh.solve
+NAVIOS quadro   3.303 ms TrailField.dab
+NAVIOS quadro   2.944 ms OceanEnvironment.computeChunkFactors
+NAVIOS quadro   2.370 ms GerstnerOcean.solveRestCoordinates
+NAVIOS quadro   2.083 ms CanvasMesh.integrate
+NAVIOS quadro   2.011 ms LinePhysics$Span.solve
+NAVIOS quadro   1.939 ms RigRenderer.vertex
+NAVIOS quadro   1.795 ms OceanRenderer.renderOcean
+NAVIOS quadro   1.508 ms MarineViewRenderer.glassBoxes
+NAVIOS quadro   1.077 ms Level.~oceanWaveFluidState
+NAVIOS quadro   0.934 ms RigRenderer.face
+NAVIOS quadro   0.862 ms ClientLevel.~filterAmbientWater
+NAVIOS quadro   0.862 ms OceanEnvironment.getWaveFactor
+NAVIOS quadro   0.862 ms OceanRenderer.sampleWaterLight
+NAVIOS quadro   16.446 ms RigRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
+NAVIOS quadro   13.717 ms OceanRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   3.016 ms Level.getFluidState <- ClientLevel.mixinextras$bridge$getFluidState$132
+NAVIOS quadro   2.873 ms OceanTrails.lambda$tick$0 <- Collection.removeIf
+NAVIOS quadro   2.873 ms SableSeasClient.onClientTick <- ConsumerEventHandler.invoke
+NAVIOS quadro   1.580 ms ShipWindowViewRenderer.lambda$render$0 <- ReferencePipeline$2$1.accept
+NAVIOS quadro   1.149 ms FloodRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.934 ms ClientLevel.~filterWaterBlockEffects <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.862 ms ClientLevel.~filterAmbientWater <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.790 ms AnchorRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
+NAVIOS quadro   0.646 ms HullClippedQuadConsumer.setUv2 <- VertexConsumer.setLight
+NAVIOS quadro   0.359 ms DeckWheelRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
+NAVIOS quadro   0.287 ms ClientLevel.~skipEmptyBiomeAmbience <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.144 ms Camera.~injectWaveFluidInCamera <- Camera.getFluidInCamera
+NAVIOS rede fim
+[17:23:16] [Render thread/INFO] [minecraft/Minecraft]: Stopping!
+[17:23:16] [Netty Local Client IO #1/INFO] [de.ry.sa.Sable/]: Client UDP channel inactive
+[17:23:16] [Netty Local Client IO #1/INFO] [de.ry.sa.Sable/]: Closed UDP channel!
+[17:23:16] [Server thread/INFO] [minecraft/ServerGamePacketListenerImpl]: Capitao lost connection: Disconnected
+[17:23:16] [Server thread/INFO] [minecraft/MinecraftServer]: Capitao left the game
+[17:23:16] [Server thread/INFO] [minecraft/ServerCommonPacketListenerImpl]: Stopping singleplayer server as player logged out
+[17:23:16] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[17:23:16] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[17:23:16] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[17:23:18] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[Navios]'/minecraft:overworld
+[17:23:18] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[Navios]'/minecraft:overworld
+[17:23:18] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[Navios]'/minecraft:the_nether
+[17:23:18] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[Navios]'/minecraft:the_nether
+[17:23:18] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[Navios]'/minecraft:the_end
+[17:23:18] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[Navios]'/minecraft:the_end
+[17:23:18] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (Navios-1798132843419): All chunks are saved
+[17:23:18] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[17:23:18] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[17:23:18] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
