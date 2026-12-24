@@ -54,7 +54,7 @@ final class ShipTraffic extends SavedData {
     }
 
     /** Far enough to come over the horizon, close enough to be loaded. */
-    private static boolean sea(CrewFleet fleet,ServerPlayer player) {
+    static boolean sea(CrewFleet fleet,ServerPlayer player) {
         var level=fleet.level;
         double view=Math.min(180,level.getServer().getPlayerList().getViewDistance()*16-40);
         for(int i=0;i<12;i++) {

@@ -78,6 +78,7 @@ final class ShipCommand {
                     String.format(Locale.ROOT,"%.0f %.0f",s.position().x,s.position().z),String.format(Locale.ROOT,"%.1f",s.speed()),
                     Math.round(s.flooding()*100),s.stations.size()-real,real),false);
         }
+        c.getSource().sendSuccess(()->say("cost",Math.round(CrewFleet.of(c.getSource().getLevel()).cost)),false);
         return ships.size();
     }
     /** Crews the ship under the player with the mobs around, through the same calls other mods use. */

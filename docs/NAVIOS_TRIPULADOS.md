@@ -30,7 +30,7 @@ Um arquivo em `data/<seu mod>/sableseas_ships/<nome>.json` e uma estrutura em `d
     "replace": { "minecraft:spruce_planks": "minecraft:mangrove_planks" },
     "sails": { "color": "#a83232", "fabric": 1 }
   },
-  "handling": { "speed": 7, "acceleration": 0.9, "turn_rate": 11, "draft": 6, "wind_influence": 0.4 },
+  "handling": { "speed": 7, "acceleration": 0.9, "turn_rate": 11, "draft": 7, "wind_influence": 0.4 },
   "behavior": { "stance": "aggressive", "sight": 144, "preferred_range": 44, "courage": 0.65, "patrol_radius": 600 },
   "gunnery": { "round": "createbigcannons:shot", "accuracy": 0.6, "reload_ticks": 180, "charge": 4 },
   "crew": [
@@ -57,7 +57,7 @@ Só `model.structure` e `crew` são obrigatórios. O resto tem padrão.
 | `model.waterline` | Altura da linha d'água, em blocos a partir do fundo da estrutura |
 | `model.glue` | Pares de cantos com supercola do Create, pro leme sair inteiro no rolamento |
 | `model.replace` | Troca blocos e mantém as propriedades. Um casco serve pra vários navios |
-| `handling.draft` | Profundidade mínima que o piloto aceita |
+| `handling.draft` | Profundidade mínima que o piloto aceita. Conte o calado e mais uns dois blocos de onda |
 | `handling.wind_influence` | 0 ignora o vento, 1 sente tudo |
 | `behavior.stance` | `aggressive` ataca ao ver, `defensive` só revida, `evasive` foge e atira em quem chega perto |
 | `behavior.courage` | Quanto dano aguenta antes de fugir. Com 1 nunca se rende |

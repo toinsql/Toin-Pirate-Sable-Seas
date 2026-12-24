@@ -95,12 +95,21 @@ public final class ShipGallery {
         while(!script.isEmpty() && script.firstKey()<=t) for(var act:script.pollFirstEntry().getValue()) {
             try { act.accept(level); } catch(RuntimeException broken) { say("cena falhou "+broken); broken.printStackTrace(); done=0; }
         }
+        a=fresh(level,a);
+        b=fresh(level,b);
+        subject=fresh(level,subject);
+        watching=fresh(level,watching);
         if(subject!=null && !subject.ship.isRemoved()) film(level,player);
         for(var s:new CrewShip[]{a,b}) if(s!=null) {
             long hit=com.toin.piratesableseas.navigation.CrewRig.struck(level,s.ship);
-            if(hit>0 && !Objects.equals(hits.put(s,hit),hit)) say(t+" acerto no "+(s==a?"primeiro":"segundo")+", a "+(int)a.position().distanceTo(b.position())+" blocos");
+            if(hit>0 && !Objects.equals(hits.put(s,hit),hit)) say(t+" acerto no "+(s==a?"primeiro":"segundo")+", a "+(int)gap()+" blocos");
         }
-        if(t%100==0) for(var s:CrewFleet.of(level).ships()) say(t+" "+ShipTrials.state(s)+" alvo "+(s.quarry==null?"-":(int)s.quarry.range()));
+        if(t%100==0 && b!=null && !b.active() && !b.ship.isRemoved()) {
+            var p=b.ship.logicalPose().position();
+            say(String.format(Locale.ROOT,"%d alvo comum: prumo %.3f fundo %d agua %.2f vel %.1f distancia %.0f",t,ShipTrials.upright(b),b.fleet.chart.depth(p.x(),p.z()),
+                    water(level,b),b.ship.latestLinearVelocity.length(),gap()));
+        }
+        if(t%100==0) for(var s:CrewFleet.of(level).ships()) say(t+" "+ShipTrials.state(s)+" alvo "+(s.quarry==null?"-":(int)s.quarry.range())+" custo "+Math.round(s.fleet.cost));
         if(script.isEmpty()) done=0;
     }
     /** Offsets are taken on the level sea, so a rolling hull is seen rolling. */
@@ -112,6 +121,20 @@ public final class ShipGallery {
         var d=to.subtract(from);
         player.teleportTo(level,from.x,from.y-player.getEyeHeight(),from.z,(float)Seamanship.heading(d.x,d.z),
                 (float)-Math.toDegrees(Math.atan2(d.y,Math.hypot(d.x,d.z))));
+    }
+    /** A ship that slept and woke up is another object with the same id. */
+    private static CrewShip fresh(ServerLevel level,CrewShip s) {
+        if(s==null || !s.ship.isRemoved()) return s;
+        return CrewFleet.of(level).ships().stream().filter(x->x.ship.getUniqueId().equals(s.ship.getUniqueId())).findFirst().orElse(s);
+    }
+    private static double gap() {
+        var p=a.ship.logicalPose().position();
+        var q=b.ship.logicalPose().position();
+        return Math.hypot(p.x()-q.x(),p.z()-q.z());
+    }
+    private static double water(ServerLevel level,CrewShip s) {
+        var hold=com.toin.piratesableseas.flood.ShipFloodManager.status(level,s.ship.getUniqueId().toString());
+        return hold==null || hold.interiorCells()==0?0:hold.volume()/hold.interiorCells();
     }
     private static double heading(CrewShip s) {
         var f=s.ship.logicalPose().transformNormal(new Vector3d(s.bow.getStepX(),0,s.bow.getStepZ()));
@@ -134,6 +157,7 @@ public final class ShipGallery {
             case "conves" -> deck();
             case "duelo" -> duel();
             case "caca" -> hunt();
+            case "uso" -> daily();
             case "posse" -> prize();
             default -> say("cena desconhecida "+SCENE);
         }
@@ -173,6 +197,95 @@ public final class ShipGallery {
         look(201,()->a,-30,20,-14,0,6,8);
         for(int i=0;i<24;i++) shot(400+i*60,"a"+(char)('a'+i));
         at(1120,l->{ subject=b; eye=new Vec3(30,16,-10); aim=new Vec3(0,5,0); });
+    }
+    private static void run(ServerLevel l,String command) {
+        var p=hero(l);
+        say("comando "+command);
+        l.getServer().getCommands().performPrefixedCommand(l.getServer().createCommandSourceStack().withEntity(p).withPosition(p.position())
+                .withRotation(new net.minecraft.world.phys.Vec2(0,p.getYRot())).withLevel(l).withSource(new net.minecraft.commands.CommandSource() {
+            public void sendSystemMessage(net.minecraft.network.chat.Component text) { say("resposta "+text.getString()); }
+            public boolean acceptsSuccess() { return true; }
+            public boolean acceptsFailure() { return true; }
+            public boolean shouldInformAdmins() { return false; }
+        }),command);
+    }
+    private static UUID left;
+    private static int people;
+    /** Commands, the bottle, natural spawning, NPCs hired on a player's ship and a trip far away and back. */
+    private static void daily() {
+        at(200,l->run(l,"sableseas ship spawn sableseas:corsair 70 -60"));
+        at(210,l->{ a=CrewFleet.of(l).ships().iterator().next(); left=a.ship.getUniqueId(); people=a.sailors.size(); });
+        look(211,()->a,30,14,12,0,7,0);
+        at(300,l->run(l,"sableseas ship info"));
+        shot(310,"comando");
+        at(320,l->{ subject=null; hero(l).teleportTo(l,sea.getX()+1500,90,sea.getZ(),0,20); });
+        at(620,l->say("uso longe: navios com tripulacao "+CrewFleet.of(l).ships().size()));
+        at(640,l->hero(l).teleportTo(l,a.position().x,90,a.position().z,0,20));
+        at(900,l->{
+            var back=CrewFleet.of(l).ships().stream().filter(s->s.ship.getUniqueId().equals(left)).findFirst().orElse(null);
+            say("uso volta: "+(back==null?"SUMIU":ShipTrials.state(back))+" antes eram "+people);
+            long loose=l.getEntitiesOfClass(net.minecraft.world.entity.Mob.class,new net.minecraft.world.phys.AABB(sea).inflate(200),
+                    m->m.getPersistentData().contains(Sailor.TAG)).size();
+            say("uso mobs marcados no mundo "+loose);
+            if(back!=null) { a=back; subject=a; }
+        });
+        shot(930,"volta");
+        at(940,l->{ for(var s:CrewFleet.of(l).ships()) { s.disband(); s.ship.markRemoved(); } subject=null; });
+        at(960,l->{
+            hero(l).setGameMode(GameType.CREATIVE);
+            var p=hero(l);
+            p.teleportTo(l,sea.getX(),75,sea.getZ(),-60,5);
+            p.getAbilities().flying=true;
+            p.onUpdateAbilities();
+            var stack=BottledShip.of(ResourceLocation.parse("sableseas:merchant"));
+            p.setItemInHand(InteractionHand.MAIN_HAND,stack);
+            var used=stack.use(l,p,InteractionHand.MAIN_HAND);
+            say("uso garrafa "+used.getResult()+" navios "+CrewFleet.of(l).ships().size());
+        });
+        at(980,l->{
+            b=CrewFleet.of(l).ships().iterator().next();
+            b.disband();
+            for(var mob:l.getEntitiesOfClass(net.minecraft.world.entity.Mob.class,new net.minecraft.world.phys.AABB(sea).inflate(200))) mob.discard();
+        });
+        at(1000,l->{ var p=hero(l); p.getAbilities().flying=false; p.onUpdateAbilities(); stand(p,b,new Vec3(0,0,-7)); });
+        at(1040,l->{
+            var p=hero(l);
+            for(int i=0;i<6;i++) {
+                var mob=net.minecraft.world.entity.EntityType.VILLAGER.create(l);
+                mob.moveTo(p.getX()+(i%3)-1,p.getY(),p.getZ()+(i/3)-.5,0,0);
+                l.addFreshEntity(mob);
+            }
+        });
+        at(1050,l->run(l,"sableseas ship hire"));
+        at(1060,l->{
+            var crew=SeaCrewApi.crewOf(b.ship).orElse(null);
+            say("uso api "+(crew==null?"sem tripulacao":crew.crew().size()+" contratados, humor "+crew.mood()+", navio na frota "+SeaCrewApi.active(l).size()));
+            if(crew==null) return;
+            crew.course(30,1,true);
+            var target=net.minecraft.world.entity.EntityType.ZOMBIE.create(l);
+            target.setNoAi(true);
+            target.setNoGravity(true);
+            target.moveTo(crew.position().x-60,64,crew.position().z-20,0,0);
+            l.addFreshEntity(target);
+            crew.target(target);
+            a=(CrewShip)crew;
+        });
+        at(1300,l->say("uso contratados "+ShipTrials.state(a)));
+        look(1301,()->a,-9,12,-3,0,5,2);
+        shot(1330,"contratados");
+        at(1340,l->{
+            a.disband();
+            a.ship.markRemoved();
+            subject=null;
+            hero(l).setGameMode(GameType.SPECTATOR);
+            hero(l).teleportTo(l,sea.getX(),90,sea.getZ(),0,20);
+        });
+        at(1400,l->{
+            int tries=0;
+            while(CrewFleet.of(l).ships().isEmpty() && tries++<20) ShipTraffic.sea(CrewFleet.of(l),hero(l));
+            say("uso surgimento natural: "+tries+" tentativas, "+CrewFleet.of(l).ships().stream().map(s->s.id+" a "+(int)s.position().distanceTo(hero(l).position())+" blocos").toList());
+        });
+        shot(1460,"natural");
     }
     /** The whole story as a player lives it: hunted on a real ship, boarding, winning, steering home. */
     private static void hunt() {

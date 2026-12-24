@@ -52,9 +52,9 @@ public final class ShipTrials {
     static double upright(CrewShip s) { return s.ship.logicalPose().transformNormal(new Vector3d(0,1,0)).y; }
     static String state(CrewShip s) {
         long sim=s.stations.stream().filter(Station::simulated).count();
-        return String.format(Locale.ROOT,"pos %.1f %.2f %.1f rumo %.0f vel %.2f prumo %.3f calado %.2f agua %.2f gente %d postos %d simulados %d humor %s",
+        return String.format(Locale.ROOT,"pos %.1f %.2f %.1f rumo %.0f vel %.2f prumo %.3f calado %.2f fundo %d agua %.2f gente %d postos %d simulados %d humor %s",
                 s.position().x,s.position().y,s.position().z,s.heading(),s.speed(),upright(s),
-                s.fleet.surface(s.position().x,s.position().y,s.position().z)-s.ship.boundingBox().minY(),s.flooding(),s.sailors.size(),s.stations.size(),sim,s.mood());
+                s.fleet.surface(s.position().x,s.position().y,s.position().z)-s.ship.boundingBox().minY(),s.fleet.chart.depth(s.position().x,s.position().z),s.flooding(),s.sailors.size(),s.stations.size(),sim,s.mood());
     }
 
     @GameTest(templateNamespace="minecraft",template="igloo/top",batch="navio1",timeoutTicks=900)
@@ -102,6 +102,7 @@ public final class ShipTrials {
             long hit=CrewRig.struck(test.getLevel(),b.ship);
             test.assertTrue(shots[0]>0,"nenhum tiro ainda");
             test.assertTrue(hit>=begun || b.flooding()>.01 || !b.active(),"nenhum acerto em "+shots[0]+" tiros");
+            say("bateria custo "+Math.round(a.fleet.cost)+" us por tick com dois navios");
             say("bateria acertou depois de "+(test.getLevel().getGameTime()-begun)+" ticks e "+shots[0]+" tiros");
             net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(count);
             a.disband(); b.disband();

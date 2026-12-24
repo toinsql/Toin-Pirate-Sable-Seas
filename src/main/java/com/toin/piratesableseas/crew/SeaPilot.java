@@ -119,7 +119,7 @@ final class SeaPilot {
 
         // The integral carries the drag of the hull, whatever the sea and the load make of it.
         double lag=wanted-ahead;
-        push=Math.clamp(push+lag*.02,-handling.acceleration()*.5,handling.acceleration()*5);
+        push=Math.clamp(push+lag*.02,-handling.acceleration()*.5,handling.acceleration()*12);
         if(Math.abs(wanted)<.05) push*=.9;
         double drive=Math.clamp(lag*1.2,-handling.acceleration(),handling.acceleration())+push;
         drive*=crew.wetness();
@@ -131,8 +131,17 @@ final class SeaPilot {
         double miss=rate-turning;
         twist=Math.clamp(twist+miss*.06,-handling.turnRate()*4,handling.turnRate()*4);
         double turn=(Math.clamp(miss*2.5,-handling.turnRate()*2,handling.turnRate()*2)+twist)*crew.wetness();
+        // Heeling too far, she eases off and the hands shift ballast to bring her back up.
+        var up=crew.ship.logicalPose().transformNormal(new Vector3d(0,1,0));
+        double heel=Math.toDegrees(Math.acos(Math.clamp(up.y,-1,1)));
+        if(heel>9) {
+            double ease=Math.clamp(1-(heel-9)/25,.15,1);
+            drive*=ease;
+            turn*=ease;
+        }
         var linear=new Vector3d(fx*drive*DT-fz*slip,0,fz*drive*DT+fx*slip);
         var angular=new Vector3d(0,-Math.toRadians(turn)*DT,0);
+        if(crew.flooding()<.45) angular.add(new Vector3d(up).cross(0,1,0).mul(1.3*DT*crew.wetness()));
         if(linear.isFinite() && angular.isFinite()) body.addLinearAndAngularVelocity(linear,angular);
         rudder=Math.clamp(error*1.1-turning*.8,-38,38);
     }

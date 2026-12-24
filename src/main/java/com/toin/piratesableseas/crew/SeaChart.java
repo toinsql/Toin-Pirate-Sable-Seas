@@ -56,6 +56,8 @@ final class SeaChart {
         byte d=read(cell(x),cell(z));
         return d==UNKNOWN || d>=draft;
     }
+    /** Blocks of water in that cell, negative when nobody has sounded it. */
+    int depth(double x,double z) { return read(cell(x),cell(z)); }
     boolean known(double x,double z) { return read(cell(x),cell(z))>=0; }
 
     RoutePlanner.Cost cost(double draft) {

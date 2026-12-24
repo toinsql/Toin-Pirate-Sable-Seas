@@ -30,6 +30,8 @@ public final class CrewFleet {
     final SeaChart chart;
     private final Map<UUID,CrewShip> ships=new LinkedHashMap<>();
     private boolean observed;
+    /** Microseconds per tick that every crew of this dimension takes together, smoothed. */
+    double cost;
 
     private CrewFleet(ServerLevel level) { this.level=level; chart=new SeaChart(level); }
     public static CrewFleet of(ServerLevel level) { return FLEETS.computeIfAbsent(level,CrewFleet::new); }
@@ -86,10 +88,12 @@ public final class CrewFleet {
             for(var crew:fleet.ships()) crew.disband();
             return;
         }
+        long begun=System.nanoTime();
         if(level.getGameTime()%10==0) fleet.adopt(container);
         if(!fleet.ships.isEmpty()) fleet.chart.tick();
         for(var crew:fleet.ships()) if(crew.active()) crew.tick();
         ShipTraffic.tick(fleet);
+        fleet.cost+=((System.nanoTime()-begun)/1000.-fleet.cost)*.02;
     }
     /** Ships that came back from disk bring their crew in the user data that Sable keeps for them. */
     private void adopt(SubLevelContainer container) {
