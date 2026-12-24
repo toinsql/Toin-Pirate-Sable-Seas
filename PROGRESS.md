@@ -15,7 +15,7 @@ Em `navios-tripulados`, com o merge de `4ecabda`. `codex/m8-flooding`, `codex/m8
 - **Outros mods.** Com o Create Deep Seas 3.3.0, os dez cascos têm o mesmo calado, balanço e deriva. Ele troca o raio de todos os cabos do Simulated de 0,125 para 0,2, e o navio ancorado inclinava 8° a mais na média. `SteelRopeRadiusMixin` e `SteelRopeAdditionMixin` devolvem o raio só ao cabo da âncora, e a inclinação média voltou a 18° nos dois casos. Com `#minecraft:logs` quebrada, nada muda.
 - **Dois jogadores.** Dono e convidado em LAN viram quatro cascos no mesmo lugar (mediana de 0,17 bloco no que anda a 1,6 bloco/s), com a mesma água no porão. O convidado assumiu o timão e virou o navio.
 - **Shaders.** Complementary Reimagined 5.10.1, BSL e MakeUp Ultra Fast no perfil mais leve, com Iris 1.8.14 e Sodium 0.8.13. O Photon 1.4 não abre na placa simulada da CI, por limite de memória compartilhada do driver.
-- **JAR** `Toin-Pirate-Sable-Seas-0.7.0.jar` do commit `37922f2`, conferido por nome, TOML e CRC, sem classe de teste. SHA-256 `a67cec4a8193662533b052c60c162904d31efd1ec5b9bd8457793ff157158678`.
+- **JAR** `Toin-Pirate-Sable-Seas-0.7.0.jar` do commit `87fe40f`, conferido por nome, TOML e CRC, sem classe de teste. SHA-256 `47d16ac3e81008f99fcb40631d8c66516307dc88ad06bb2ef33f9aff42f0b688`.
 - Falta jogar no modpack, medir FPS numa placa de verdade e testar em servidor dedicado, que exige aceitar a EULA.
 
 ## 24/12/2026 — Navios com tripulação na 0.6.0
