@@ -32,7 +32,8 @@ public final class SurfForces {
 
     /**
      * Carries a swimmer or wader with the water. Vanilla water slows everything towards standing still, so giving
-     * back the share it takes from the water's own speed is what makes it slow towards that speed instead.
+     * back the share it takes from the water's own speed is what makes it slow towards that speed instead. The
+     * last tenth comes from the coupling that every wave already has.
      * @return whether the surf rules here, and the older shore currents have to rest
      */
     public static boolean living(LivingEntity self, boolean inWater, double surface, float partial) {
@@ -40,7 +41,7 @@ public final class SurfForces {
         var s = SCRATCH.get();
         long tick = level.getGameTime();
         if (!inWater) {
-            if (self.onGround()) wash(self, s.film, tick, 0.16);
+            if (self.onGround()) wash(self, s.film, tick, 0.12);
             return SurfWater.activity(level, self.getX(), self.getZ()) > 0.05f;
         }
         var water = s.sample;
@@ -48,7 +49,7 @@ public final class SurfForces {
         double below = surface - self.getY() - 0.6 * self.getBbHeight();
         // The tumbling part stays near the surface: dive under it and it passes over.
         double top = 1 - SurfMath.smooth(0.6, 2.2, below), deep = 1 - 0.6 * SurfMath.smooth(3, 9, below);
-        double grip = self.isSwimming() || self.isSprinting() ? 0.1 : 0.2;
+        double grip = self.isSwimming() || self.isSprinting() ? 0.08 : 0.18;
         if (self.onGround()) grip *= self.isShiftKeyDown() ? 0.45 : 0.8;
         double dx = (water.flowX * deep + water.boreX * top) / 20 * grip, dz = (water.flowZ * deep + water.boreZ * top) / 20 * grip;
         double push = Math.sqrt(dx * dx + dz * dz);
@@ -67,7 +68,7 @@ public final class SurfForces {
         if (!SurfWater.film(self.level(), self.getX(), self.getY(), self.getZ(), tick, film)) return;
         if (HullInteriorQuery.isDryInterior(self.level(), self.getX(), self.getY() + 0.1, self.getZ())) return;
         // The sheet is thinner on its way back but lasts longer. Whoever stands there is tugged as far out as in.
-        double k = grip / 20 * (film.back ? Math.min(1, film.thickness / 0.06) : Math.min(1, film.thickness / 0.15));
+        double k = grip / 20 * (film.back ? 1.15 * Math.min(1, film.thickness / 0.06) : Math.min(1, film.thickness / 0.15));
         if (self instanceof LivingEntity && self.isShiftKeyDown()) k *= 0.5;
         self.setDeltaMovement(self.getDeltaMovement().add(film.flowX * k, 0, film.flowZ * k));
         self.clearFire();

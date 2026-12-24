@@ -63,7 +63,7 @@ public final class SurfWater {
         var tile = tile(side, ix, iz);
         if (tile == null) return 0;
         int c = SurfTile.corner(ix - tile.x, iz - tile.z);
-        return tile.time[c] == tile.time[c] ? tile.swell[c] : 0;
+        return tile.time[c] == tile.time[c] && !tile.dry(ix, iz) ? tile.swell[c] : 0;
     }
 
     public static double height(Level level, double x, double z, long tick, float partial) {

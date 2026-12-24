@@ -87,6 +87,7 @@ public final class SurfMotion {
     private static final double UNDERTOW = 0.16;
 
     static boolean sample(SurfTile tile, SurfTrain train, double x, double z, double strength, Sample out) {
+        if (tile.dry((int) Math.floor(x), (int) Math.floor(z))) return false;
         out.move(tile, x, z);
         double swell = out.mix(tile.swell), time = out.mix(tile.time);
         if (!(swell > 0.01) || !(time == time)) return false;

@@ -116,6 +116,12 @@ public final class SurfTile {
         return RUNG[(int) (Math.clamp(height, 0, 4) * RUNGS)];
     }
 
+    /** Whether this column is ground the swash can reach. The waves themselves end before it. */
+    boolean dry(int x, int z) {
+        int i = shoreAt.length == 0 ? 0 : shoreAt[(x - this.x) * SIZE + z - this.z];
+        return i > 0 && !shoreWater[i - 1];
+    }
+
     void breaking(int c, int level, double seconds, double left) {
         fell[c * LEVELS + level] = (byte) (Math.round((Math.clamp(seconds, SOONEST, LATEST) - SOONEST) / STEP) - 128);
         kept[c * LEVELS + level] = (byte) (Math.round(Math.clamp(left, 0.0, 1.0) * 255) - 128);

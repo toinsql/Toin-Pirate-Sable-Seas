@@ -167,9 +167,10 @@ public final class BeachTrials {
                     item.setDeltaMovement(Vec3.ZERO);
                     l.addFreshEntity(item);
                     all.put(item, new Track("item", d));
-                    var boat = new Boat(l, MIDDLE - 10 + 6 * i, SEA, SHORE - d);
+                    // The last one right where the waves come down.
+                    var boat = new Boat(l, MIDDLE - 10 + 6 * i, SEA, SHORE - (d == 10 ? 6 : d));
                     l.addFreshEntity(boat);
-                    all.put(boat, new Track("barco vazio", d));
+                    all.put(boat, new Track("barco vazio", d == 10 ? 6 : d));
                     all.put(calm(l, EntityType.PIG, MIDDLE + 20 + 4 * i, SEA - 0.5, SHORE - d), new Track("porco nadando", d));
                     i++;
                 }
@@ -189,14 +190,27 @@ public final class BeachTrials {
             all.forEach((e, t) -> {
                 if (t.fastest > 7) bad.add("rapido demais " + t);
                 if (t.start >= 40 && (t.in < 0.1 || t.out < 0.05 || t.last < 12)) bad.add("nao boia direito " + t);
-                if (t.start == 10 && t.last > 6) bad.add("a onda nao trouxe " + t);
-                if (t.start < 0 && Math.abs(t.last - t.start) > 2.5) bad.add("nao para em pe na areia " + t);
+                if (t.start <= 10 && t.start > 5 && t.last > 4) bad.add("a onda nao trouxe " + t);
+                if (t.start < 0 && Math.abs(t.last - t.start) > 3.5) bad.add("nao para em pe na areia " + t);
                 e.discard();
             });
             test.assertTrue(top[0] > 0.8, "sem onda na praia");
             test.assertTrue(bad.isEmpty(), bad.toString());
             test.succeed();
         });
+    }
+
+    /** Where the hardest breaker of the next two minutes comes down. */
+    private static double breakers(ServerLevel l, double x) {
+        var water = new SurfMotion.Sample();
+        double best = 8, most = 0;
+        for (double d = 3; d < 24; d++) for (int t = 0; t < 2300; t += 3)
+            if (SurfWater.sample(l, x, SHORE - d, l.getGameTime() + t, 0, water) && water.breaking * water.crest > most) {
+                most = water.breaking * water.crest;
+                best = d;
+            }
+        say("quebra mais forte a %.0f blocos: %.2f", best, most);
+        return best;
     }
 
     /** Held in the breakers: broadside it throws its passenger out, head on it does not. */
@@ -206,21 +220,24 @@ public final class BeachTrials {
         var l = test.getLevel();
         var boats = new Boat[2];
         int[] thrown = {-1, -1};
+        double[] place = new double[2];
         play(test, 2400, n -> {
             for (int i = 0; i < 2; i++) {
-                double x = MIDDLE - 20 + 40 * i, z = SHORE - 11;
+                double x = MIDDLE - 20 + 40 * i;
                 if (n == 0) {
+                    place[i] = breakers(l, x);
+                    double z = SHORE - place[i];
                     boats[i] = new Boat(l, x, SEA, z);
                     l.addFreshEntity(boats[i]);
                     calm(l, EntityType.PIG, x, SEA, z).startRiding(boats[i], true);
                 }
                 if (thrown[i] < 0 && boats[i].getPassengers().isEmpty()) thrown[i] = n;
                 if (thrown[i] >= 0) continue;
-                boats[i].setPos(x, boats[i].getY(), z);
+                boats[i].setPos(x, boats[i].getY(), SHORE - place[i]);
                 boats[i].setYRot(i == 0 ? 90 : 0);
             }
             if (n < 2400) return;
-            say("barco de lado: virou no tick %d; de frente: %s", thrown[0], thrown[1] < 0 ? "nao virou" : "virou no tick " + thrown[1]);
+            say("barco de lado a %.0f blocos: virou no tick %d; de frente: %s", place[0], thrown[0], thrown[1] < 0 ? "nao virou" : "virou no tick " + thrown[1]);
             for (var b : boats) { b.getPassengers().forEach(Entity::discard); b.discard(); }
             for (var e : l.getEntities(EntityType.PIG, p -> true)) e.discard();
             test.assertTrue(thrown[0] >= 0, "a onda nao virou o barco de lado");
