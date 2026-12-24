@@ -56,6 +56,10 @@ tools/ship-test/fetch-cannons.sh run/cannons
 ./gradlew -I tools/juncao/verify-junto.gradle runJointGallery -Pscene=encontro_tudo --no-daemon
 ```
 
+### A rodada de 24/12/2026
+
+73 trabalhos, com o mesmo código do mod em todos: os testes JUnit da compilação, os ensaios de mar, navios, casco (com Create Deep Seas e com `#minecraft:logs` quebrada), praia e junção, dois clientes no mesmo mundo, as onze lutas, os doze eventos, os segredos, a baleia por dentro e as cenas com Iris e com BSL. Todos terminaram verdes. Sete só passaram depois de um conserto no próprio ensaio ou de uma nova rodada, quase sempre por começarem antes de o mar carregar. Nenhum pediu mudança no mod.
+
 ## Limites conhecidos
 
 - Barco pequeno e aberto pode virar na onda gigante, ancorado ou solto. O cabo da âncora aguenta.
