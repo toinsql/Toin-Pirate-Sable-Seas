@@ -1,276 +1,269 @@
-[21:18:40] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
-[21:18:41] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
-[21:18:41] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
-[21:18:41] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
-[21:18:41] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
-[21:18:41] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
-[21:18:41] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
-[21:18:41] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
-[21:18:41] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
-[21:18:41] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
-[21:18:41] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
-[21:18:41] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
-[21:18:52] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[21:28:11] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[21:28:11] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
+[21:28:11] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[21:28:11] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
+[21:28:11] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
+[21:28:11] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
+[21:28:11] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
+[21:28:11] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
+[21:28:11] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
+[21:28:11] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
+[21:28:11] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
+[21:28:12] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[21:28:29] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
 MONSTROS agua_baleia mar em BlockPos{x=1866, y=63, z=3}
-MONSTROS agua_baleia mar acordado em 49 tiques
-MONSTROS agua_baleia agua 45 pedacos, crista 0.67, 924 us por tique
-MONSTROS agua_baleia 200 baleia ato 0 vida 700/700 y 51 mar 64 custo 7us tick 19.8ms jogador 1924, 91, -17 vida 20
-MONSTROS agua_baleia agua 71 pedacos, crista 0.46, 857 us por tique
-MONSTROS agua_baleia agua 106 pedacos, crista 0.52, 811 us por tique
-MONSTROS agua_baleia 300 baleia ato 0 vida 700/700 y 50 mar 63 custo 4us tick 9.0ms jogador 1924, 91, -17 vida 20
-MONSTROS agua_baleia foto nada fps 18 vertices 5552 desenho 745us, 0 soltos, 0 formas
-MONSTROS agua_baleia agua 145 pedacos, crista 0.73, 1005 us por tique
-MONSTROS agua_baleia agua 175 pedacos, crista 0.55, 1825 us por tique
-MONSTROS agua_baleia agua 198 pedacos, crista 1.10, 1594 us por tique
-MONSTROS agua_baleia 400 baleia ato 0 vida 700/700 y 50 mar 63 custo 4us tick 24.6ms jogador 1962, 82, -23 vida 20
-MONSTROS agua_baleia agua 204 pedacos, crista 0.63, 1482 us por tique
-MONSTROS agua_baleia salto em 465
-MONSTROS agua_baleia foto q0000 fps 11 vertices 5552 desenho 618us, 0 soltos, 0 formas
-MONSTROS agua_baleia foto q0001 fps 11 vertices 5552 desenho 617us, 0 soltos, 0 formas
-MONSTROS agua_baleia foto q0002 fps 11 vertices 5552 desenho 640us, 0 soltos, 0 formas
-MONSTROS agua_baleia foto q0003 fps 11 vertices 5552 desenho 604us, 0 soltos, 0 formas
-MONSTROS agua_baleia foto q0004 fps 13 vertices 5552 desenho 610us, 0 soltos, 0 formas
-MONSTROS agua_baleia foto q0005 fps 13 vertices 5552 desenho 618us, 0 soltos, 0 formas
-MONSTROS agua_baleia foto q0006 fps 13 vertices 5552 desenho 612us, 0 soltos, 0 formas
-MONSTROS agua_baleia foto q0007 fps 13 vertices 5552 desenho 620us, 0 soltos, 0 formas
-MONSTROS agua_baleia foto q0008 fps 13 vertices 5552 desenho 397us, 0 soltos, 0 formas
-MONSTROS agua_baleia foto q0009 fps 13 vertices 5552 desenho 661us, 0 soltos, 0 formas
-MONSTROS agua_baleia foto q0010 fps 13 vertices 5552 desenho 536us, 0 soltos, 0 formas
-MONSTROS agua_baleia foto q0011 fps 13 vertices 5552 desenho 596us, 0 soltos, 0 formas
-MONSTROS agua_baleia foto q0012 fps 14 vertices 5552 desenho 642us, 0 soltos, 0 formas
-MONSTROS agua_baleia foto q0013 fps 14 vertices 5552 desenho 761us, 0 soltos, 0 formas
-MONSTROS agua_baleia foto q0014 fps 14 vertices 5552 desenho 611us, 173 soltos, 2 formas
-MONSTROS agua_baleia agua 223 pedacos, crista 5.08, 1513 us por tique
-MONSTROS agua_baleia foto q0015 fps 14 vertices 5552 desenho 602us, 173 soltos, 2 formas
-MONSTROS agua_baleia foto q0016 fps 9 vertices 5552 desenho 603us, 173 soltos, 2 formas
-MONSTROS agua_baleia foto q0017 fps 9 vertices 5552 desenho 584us, 173 soltos, 2 formas
-MONSTROS agua_baleia foto q0018 fps 9 vertices 5552 desenho 589us, 173 soltos, 2 formas
-MONSTROS agua_baleia foto q0019 fps 9 vertices 5552 desenho 622us, 173 soltos, 2 formas
-MONSTROS agua_baleia foto q0020 fps 12 vertices 5552 desenho 599us, 173 soltos, 2 formas
-MONSTROS agua_baleia foto q0021 fps 12 vertices 5552 desenho 603us, 173 soltos, 2 formas
-MONSTROS agua_baleia foto q0022 fps 12 vertices 5552 desenho 583us, 346 soltos, 4 formas
-MONSTROS agua_baleia foto q0023 fps 12 vertices 5552 desenho 617us, 346 soltos, 4 formas
-MONSTROS agua_baleia foto q0024 fps 14 vertices 5552 desenho 604us, 346 soltos, 4 formas
-MONSTROS agua_baleia foto q0025 fps 14 vertices 5552 desenho 566us, 346 soltos, 4 formas
-MONSTROS agua_baleia foto q0026 fps 14 vertices 5552 desenho 581us, 346 soltos, 4 formas
-MONSTROS agua_baleia foto q0027 fps 14 vertices 5552 desenho 608us, 346 soltos, 4 formas
-MONSTROS agua_baleia foto q0028 fps 15 vertices 5552 desenho 570us, 346 soltos, 4 formas
-MONSTROS agua_baleia foto q0029 fps 15 vertices 5552 desenho 605us, 346 soltos, 4 formas
-MONSTROS agua_baleia foto q0030 fps 15 vertices 5552 desenho 399us, 346 soltos, 4 formas
-MONSTROS agua_baleia foto q0031 fps 15 vertices 5552 desenho 652us, 346 soltos, 4 formas
-MONSTROS agua_baleia foto q0032 fps 15 vertices 5552 desenho 575us, 346 soltos, 4 formas
-MONSTROS agua_baleia foto q0033 fps 15 vertices 5552 desenho 572us, 346 soltos, 4 formas
-MONSTROS agua_baleia foto q0034 fps 15 vertices 5552 desenho 592us, 346 soltos, 4 formas
-MONSTROS agua_baleia 500 baleia ato 2 vida 700/700 y 66 mar 63 custo 16us tick 13.8ms jogador 1961, 98, -4 vida 20
-MONSTROS agua_baleia foto q0035 fps 15 vertices 5552 desenho 607us, 346 soltos, 4 formas
-MONSTROS agua_baleia foto q0036 fps 14 vertices 5552 desenho 627us, 346 soltos, 4 formas
-MONSTROS agua_baleia foto q0037 fps 14 vertices 5552 desenho 580us, 346 soltos, 4 formas
-MONSTROS agua_baleia foto q0038 fps 14 vertices 5552 desenho 608us, 347 soltos, 4 formas
-MONSTROS agua_baleia foto q0039 fps 14 vertices 5552 desenho 592us, 347 soltos, 4 formas
-MONSTROS agua_baleia foto q0040 fps 14 vertices 5552 desenho 604us, 343 soltos, 4 formas
-MONSTROS agua_baleia foto q0041 fps 14 vertices 5552 desenho 588us, 1250 soltos, 15 formas
-MONSTROS agua_baleia foto q0042 fps 14 vertices 5552 desenho 609us, 1253 soltos, 15 formas
-MONSTROS agua_baleia foto q0043 fps 14 vertices 5552 desenho 607us, 1256 soltos, 15 formas
-MONSTROS agua_baleia foto q0044 fps 15 vertices 5552 desenho 539us, 1246 soltos, 15 formas
-MONSTROS agua_baleia foto q0045 fps 15 vertices 5552 desenho 602us, 1235 soltos, 15 formas
-MONSTROS agua_baleia foto q0046 fps 15 vertices 5552 desenho 595us, 1221 soltos, 15 formas
-MONSTROS agua_baleia foto q0047 fps 15 vertices 5552 desenho 595us, 1202 soltos, 15 formas
-MONSTROS agua_baleia foto q0048 fps 14 vertices 5552 desenho 575us, 1185 soltos, 15 formas
-MONSTROS agua_baleia foto q0049 fps 14 vertices 5552 desenho 589us, 1172 soltos, 15 formas
-MONSTROS agua_baleia foto q0050 fps 14 vertices 5552 desenho 518us, 1168 soltos, 15 formas
-MONSTROS agua_baleia foto q0051 fps 14 vertices 5552 desenho 1613us, 1168 soltos, 15 formas
-MONSTROS agua_baleia foto q0052 fps 12 vertices 5552 desenho 586us, 1164 soltos, 15 formas
-MONSTROS agua_baleia foto q0053 fps 12 vertices 5552 desenho 634us, 1156 soltos, 15 formas
-MONSTROS agua_baleia foto q0054 fps 12 vertices 5552 desenho 538us, 1147 soltos, 14 formas
-MONSTROS agua_baleia agua 246 pedacos, crista 6.26, 1419 us por tique
-MONSTROS agua_baleia foto q0055 fps 12 vertices 5552 desenho 526us, 1144 soltos, 14 formas
-MONSTROS agua_baleia foto q0056 fps 13 vertices 5552 desenho 596us, 1140 soltos, 14 formas
-MONSTROS agua_baleia foto q0057 fps 13 vertices 5552 desenho 601us, 1133 soltos, 14 formas
-MONSTROS agua_baleia foto q0058 fps 13 vertices 5552 desenho 597us, 1126 soltos, 14 formas
-MONSTROS agua_baleia foto q0059 fps 13 vertices 5552 desenho 600us, 1120 soltos, 14 formas
-MONSTROS agua_baleia foto q0060 fps 13 vertices 5552 desenho 621us, 1115 soltos, 14 formas
-MONSTROS agua_baleia foto q0061 fps 13 vertices 5552 desenho 3605us, 1111 soltos, 14 formas
-MONSTROS agua_baleia foto q0062 fps 13 vertices 5552 desenho 582us, 1106 soltos, 13 formas
-MONSTROS agua_baleia foto q0063 fps 13 vertices 5552 desenho 516us, 1112 soltos, 13 formas
-MONSTROS agua_baleia foto q0064 fps 14 vertices 5552 desenho 586us, 1113 soltos, 13 formas
-MONSTROS agua_baleia foto q0065 fps 14 vertices 5552 desenho 1727us, 1116 soltos, 13 formas
-MONSTROS agua_baleia foto q0066 fps 14 vertices 5552 desenho 637us, 1116 soltos, 13 formas
-MONSTROS agua_baleia foto q0067 fps 14 vertices 5552 desenho 586us, 1108 soltos, 13 formas
-MONSTROS agua_baleia foto q0068 fps 13 vertices 5552 desenho 619us, 1080 soltos, 13 formas
-MONSTROS agua_baleia foto q0069 fps 13 vertices 5552 desenho 588us, 1056 soltos, 13 formas
-MONSTROS agua_baleia foto q0070 fps 13 vertices 5552 desenho 601us, 1031 soltos, 13 formas
-MONSTROS agua_baleia foto q0071 fps 13 vertices 5552 desenho 593us, 1012 soltos, 13 formas
-MONSTROS agua_baleia foto q0072 fps 14 vertices 5552 desenho 563us, 991 soltos, 13 formas
-MONSTROS agua_baleia foto q0073 fps 14 vertices 5552 desenho 640us, 978 soltos, 13 formas
-MONSTROS agua_baleia foto q0074 fps 14 vertices 5552 desenho 601us, 955 soltos, 13 formas
-MONSTROS agua_baleia foto q0075 fps 14 vertices 5552 desenho 601us, 933 soltos, 13 formas
-MONSTROS agua_baleia foto q0076 fps 13 vertices 5552 desenho 640us, 903 soltos, 13 formas
-MONSTROS agua_baleia foto q0077 fps 13 vertices 5552 desenho 602us, 872 soltos, 13 formas
-MONSTROS agua_baleia foto q0078 fps 13 vertices 5552 desenho 654us, 848 soltos, 13 formas
-MONSTROS agua_baleia foto q0079 fps 13 vertices 5552 desenho 605us, 814 soltos, 13 formas
-MONSTROS agua_baleia foto q0080 fps 13 vertices 5552 desenho 427us, 782 soltos, 13 formas
-MONSTROS agua_baleia foto q0081 fps 13 vertices 5552 desenho 602us, 746 soltos, 13 formas
-MONSTROS agua_baleia foto q0082 fps 13 vertices 5552 desenho 3636us, 715 soltos, 13 formas
-MONSTROS agua_baleia foto q0083 fps 13 vertices 5552 desenho 599us, 678 soltos, 13 formas
-MONSTROS agua_baleia foto q0084 fps 14 vertices 5552 desenho 605us, 653 soltos, 13 formas
-MONSTROS agua_baleia foto q0085 fps 14 vertices 5552 desenho 612us, 623 soltos, 13 formas
-MONSTROS agua_baleia foto q0086 fps 14 vertices 5552 desenho 612us, 593 soltos, 13 formas
-MONSTROS agua_baleia foto q0087 fps 14 vertices 5552 desenho 576us, 547 soltos, 13 formas
-MONSTROS agua_baleia foto q0088 fps 13 vertices 5552 desenho 626us, 511 soltos, 13 formas
-MONSTROS agua_baleia foto q0089 fps 13 vertices 5552 desenho 598us, 468 soltos, 13 formas
-MONSTROS agua_baleia foto q0090 fps 13 vertices 5552 desenho 584us, 435 soltos, 12 formas
-MONSTROS agua_baleia foto q0091 fps 13 vertices 5552 desenho 644us, 407 soltos, 12 formas
-MONSTROS agua_baleia foto q0092 fps 14 vertices 5552 desenho 587us, 382 soltos, 12 formas
-MONSTROS agua_baleia foto q0093 fps 14 vertices 5552 desenho 609us, 339 soltos, 12 formas
-MONSTROS agua_baleia foto q0094 fps 14 vertices 5552 desenho 597us, 290 soltos, 12 formas
-MONSTROS agua_baleia agua 267 pedacos, crista 2.57, 1443 us por tique
-MONSTROS agua_baleia foto q0095 fps 14 vertices 5552 desenho 585us, 277 soltos, 12 formas
-MONSTROS agua_baleia foto q0096 fps 14 vertices 5552 desenho 630us, 270 soltos, 12 formas
-MONSTROS agua_baleia foto q0097 fps 14 vertices 5552 desenho 593us, 261 soltos, 12 formas
-MONSTROS agua_baleia foto q0098 fps 14 vertices 5552 desenho 593us, 242 soltos, 11 formas
-MONSTROS agua_baleia foto q0099 fps 14 vertices 5552 desenho 591us, 227 soltos, 11 formas
-MONSTROS agua_baleia foto q0100 fps 15 vertices 5552 desenho 605us, 224 soltos, 11 formas
-MONSTROS agua_baleia foto q0101 fps 15 vertices 5552 desenho 634us, 215 soltos, 6 formas
-MONSTROS agua_baleia foto q0102 fps 15 vertices 5552 desenho 586us, 213 soltos, 6 formas
-MONSTROS agua_baleia foto q0103 fps 15 vertices 5552 desenho 612us, 209 soltos, 6 formas
-MONSTROS agua_baleia foto q0104 fps 14 vertices 5552 desenho 408us, 199 soltos, 6 formas
-MONSTROS agua_baleia foto q0105 fps 14 vertices 5552 desenho 403us, 191 soltos, 6 formas
-MONSTROS agua_baleia foto q0106 fps 14 vertices 5552 desenho 615us, 180 soltos, 6 formas
-MONSTROS agua_baleia foto q0107 fps 14 vertices 5552 desenho 591us, 176 soltos, 6 formas
-MONSTROS agua_baleia foto q0108 fps 15 vertices 5552 desenho 568us, 170 soltos, 6 formas
-MONSTROS agua_baleia foto q0109 fps 15 vertices 5552 desenho 619us, 162 soltos, 6 formas
-MONSTROS agua_baleia foto q0110 fps 15 vertices 5552 desenho 595us, 156 soltos, 6 formas
-MONSTROS agua_baleia foto q0111 fps 15 vertices 5552 desenho 590us, 151 soltos, 6 formas
-MONSTROS agua_baleia foto q0112 fps 13 vertices 5552 desenho 581us, 145 soltos, 6 formas
-MONSTROS agua_baleia foto q0113 fps 13 vertices 5552 desenho 380us, 145 soltos, 6 formas
-MONSTROS agua_baleia foto q0114 fps 13 vertices 5552 desenho 601us, 144 soltos, 6 formas
-MONSTROS agua_baleia foto q0115 fps 13 vertices 5552 desenho 606us, 139 soltos, 6 formas
-MONSTROS agua_baleia foto q0116 fps 15 vertices 5552 desenho 614us, 137 soltos, 6 formas
-MONSTROS agua_baleia foto q0117 fps 15 vertices 5552 desenho 603us, 137 soltos, 6 formas
-MONSTROS agua_baleia foto q0118 fps 15 vertices 5552 desenho 558us, 141 soltos, 6 formas
-MONSTROS agua_baleia foto q0119 fps 15 vertices 5552 desenho 599us, 136 soltos, 6 formas
-MONSTROS agua_baleia foto q0120 fps 14 vertices 5552 desenho 606us, 134 soltos, 6 formas
-MONSTROS agua_baleia foto q0121 fps 14 vertices 5552 desenho 605us, 136 soltos, 6 formas
-MONSTROS agua_baleia foto q0122 fps 14 vertices 5552 desenho 633us, 140 soltos, 6 formas
-MONSTROS agua_baleia foto q0123 fps 14 vertices 5552 desenho 598us, 138 soltos, 6 formas
-MONSTROS agua_baleia foto q0124 fps 14 vertices 5552 desenho 600us, 140 soltos, 6 formas
-MONSTROS agua_baleia foto q0125 fps 14 vertices 5552 desenho 600us, 137 soltos, 6 formas
-MONSTROS agua_baleia foto q0126 fps 14 vertices 5552 desenho 593us, 141 soltos, 6 formas
-MONSTROS agua_baleia foto q0127 fps 14 vertices 5552 desenho 601us, 148 soltos, 6 formas
-MONSTROS agua_baleia foto q0128 fps 13 vertices 5552 desenho 595us, 148 soltos, 6 formas
-MONSTROS agua_baleia foto q0129 fps 13 vertices 5552 desenho 3609us, 158 soltos, 6 formas
-MONSTROS agua_baleia foto q0130 fps 13 vertices 5552 desenho 588us, 155 soltos, 6 formas
-MONSTROS agua_baleia foto q0131 fps 13 vertices 5552 desenho 561us, 155 soltos, 5 formas
-MONSTROS agua_baleia foto q0132 fps 15 vertices 5552 desenho 597us, 153 soltos, 5 formas
-MONSTROS agua_baleia foto q0133 fps 15 vertices 5552 desenho 611us, 154 soltos, 5 formas
-MONSTROS agua_baleia foto q0134 fps 15 vertices 5552 desenho 607us, 156 soltos, 5 formas
-MONSTROS agua_baleia agua 294 pedacos, crista 2.33, 1561 us por tique
-MONSTROS agua_baleia 600 baleia ato 2 vida 700/700 y 58 mar 63 custo 7us tick 10.8ms jogador 1961, 90, 5 vida 20
-MONSTROS agua_baleia foto q0135 fps 15 vertices 5552 desenho 587us, 160 soltos, 5 formas
-MONSTROS agua_baleia foto q0136 fps 14 vertices 5552 desenho 600us, 163 soltos, 5 formas
-MONSTROS agua_baleia foto q0137 fps 14 vertices 5552 desenho 594us, 158 soltos, 5 formas
-MONSTROS agua_baleia foto q0138 fps 14 vertices 5552 desenho 579us, 164 soltos, 5 formas
-MONSTROS agua_baleia foto q0139 fps 14 vertices 5552 desenho 516us, 164 soltos, 5 formas
-MONSTROS agua_baleia foto q0140 fps 14 vertices 5552 desenho 643us, 158 soltos, 5 formas
-MONSTROS agua_baleia foto q0141 fps 14 vertices 5552 desenho 548us, 158 soltos, 5 formas
-MONSTROS agua_baleia foto q0142 fps 14 vertices 5552 desenho 403us, 154 soltos, 5 formas
-MONSTROS agua_baleia foto q0143 fps 14 vertices 5552 desenho 580us, 152 soltos, 5 formas
-MONSTROS agua_baleia foto q0144 fps 15 vertices 5552 desenho 589us, 140 soltos, 5 formas
-MONSTROS agua_baleia foto q0145 fps 15 vertices 5552 desenho 600us, 134 soltos, 5 formas
-MONSTROS agua_baleia foto q0146 fps 15 vertices 5552 desenho 585us, 130 soltos, 5 formas
-MONSTROS agua_baleia foto q0147 fps 15 vertices 5552 desenho 585us, 132 soltos, 5 formas
-MONSTROS agua_baleia foto q0148 fps 14 vertices 5552 desenho 590us, 133 soltos, 5 formas
-MONSTROS agua_baleia foto q0149 fps 14 vertices 5552 desenho 583us, 142 soltos, 5 formas
-MONSTROS agua_baleia foto q0150 fps 14 vertices 5552 desenho 567us, 138 soltos, 5 formas
-MONSTROS agua_baleia foto q0151 fps 14 vertices 5552 desenho 584us, 134 soltos, 5 formas
-MONSTROS agua_baleia foto q0152 fps 15 vertices 5552 desenho 632us, 138 soltos, 5 formas
-MONSTROS agua_baleia foto q0153 fps 15 vertices 5552 desenho 573us, 142 soltos, 5 formas
-MONSTROS agua_baleia foto q0154 fps 15 vertices 5552 desenho 554us, 151 soltos, 5 formas
-MONSTROS agua_baleia foto q0155 fps 15 vertices 5552 desenho 588us, 150 soltos, 0 formas
-MONSTROS agua_baleia foto q0156 fps 16 vertices 5552 desenho 593us, 149 soltos, 0 formas
-MONSTROS agua_baleia foto q0157 fps 16 vertices 5552 desenho 592us, 148 soltos, 0 formas
-MONSTROS agua_baleia foto q0158 fps 16 vertices 5552 desenho 606us, 151 soltos, 0 formas
-MONSTROS agua_baleia foto q0159 fps 16 vertices 5552 desenho 588us, 157 soltos, 0 formas
-MONSTROS agua_baleia foto q0160 fps 16 vertices 5552 desenho 375us, 155 soltos, 0 formas
-MONSTROS agua_baleia foto q0161 fps 16 vertices 5552 desenho 576us, 154 soltos, 0 formas
-MONSTROS agua_baleia foto q0162 fps 16 vertices 5552 desenho 581us, 151 soltos, 0 formas
-MONSTROS agua_baleia foto q0163 fps 16 vertices 5552 desenho 570us, 148 soltos, 0 formas
-MONSTROS agua_baleia foto q0164 fps 15 vertices 5552 desenho 609us, 146 soltos, 0 formas
-MONSTROS agua_baleia foto q0165 fps 15 vertices 5552 desenho 629us, 150 soltos, 0 formas
-MONSTROS agua_baleia foto q0166 fps 15 vertices 5552 desenho 607us, 147 soltos, 0 formas
-MONSTROS agua_baleia foto q0167 fps 15 vertices 5552 desenho 581us, 154 soltos, 0 formas
-MONSTROS agua_baleia foto q0168 fps 15 vertices 5552 desenho 592us, 152 soltos, 0 formas
-MONSTROS agua_baleia foto q0169 fps 15 vertices 5552 desenho 583us, 145 soltos, 0 formas
-MONSTROS agua_baleia foto q0170 fps 15 vertices 5552 desenho 593us, 141 soltos, 0 formas
-MONSTROS agua_baleia foto q0171 fps 15 vertices 5552 desenho 581us, 133 soltos, 0 formas
-MONSTROS agua_baleia foto q0172 fps 16 vertices 5552 desenho 566us, 134 soltos, 0 formas
-MONSTROS agua_baleia foto q0173 fps 16 vertices 5552 desenho 578us, 134 soltos, 0 formas
-MONSTROS agua_baleia foto q0174 fps 16 vertices 5552 desenho 581us, 130 soltos, 0 formas
-MONSTROS agua_baleia agua 313 pedacos, crista 1.91, 1609 us por tique
-MONSTROS agua_baleia foto q0175 fps 16 vertices 5552 desenho 559us, 127 soltos, 0 formas
-MONSTROS agua_baleia foto q0176 fps 16 vertices 5552 desenho 579us, 115 soltos, 0 formas
-MONSTROS agua_baleia foto q0177 fps 16 vertices 5552 desenho 574us, 111 soltos, 0 formas
-MONSTROS agua_baleia foto q0178 fps 16 vertices 5552 desenho 646us, 113 soltos, 0 formas
-MONSTROS agua_baleia foto q0179 fps 16 vertices 5552 desenho 574us, 115 soltos, 0 formas
-MONSTROS agua_baleia foto q0180 fps 16 vertices 5552 desenho 588us, 110 soltos, 0 formas
-MONSTROS agua_baleia foto q0181 fps 16 vertices 5552 desenho 516us, 105 soltos, 0 formas
-MONSTROS agua_baleia foto q0182 fps 16 vertices 5552 desenho 599us, 99 soltos, 0 formas
-MONSTROS agua_baleia foto q0183 fps 16 vertices 5552 desenho 563us, 95 soltos, 0 formas
-MONSTROS agua_baleia foto q0184 fps 15 vertices 5552 desenho 596us, 95 soltos, 0 formas
-MONSTROS agua_baleia foto q0185 fps 15 vertices 5552 desenho 578us, 94 soltos, 0 formas
-MONSTROS agua_baleia foto q0186 fps 15 vertices 5552 desenho 616us, 94 soltos, 0 formas
-MONSTROS agua_baleia foto q0187 fps 15 vertices 5552 desenho 605us, 97 soltos, 0 formas
-MONSTROS agua_baleia foto q0188 fps 15 vertices 5552 desenho 597us, 98 soltos, 0 formas
-MONSTROS agua_baleia foto q0189 fps 15 vertices 5552 desenho 595us, 94 soltos, 0 formas
-MONSTROS agua_baleia foto q0190 fps 15 vertices 5552 desenho 600us, 91 soltos, 0 formas
-MONSTROS agua_baleia foto q0191 fps 15 vertices 5552 desenho 608us, 94 soltos, 0 formas
-MONSTROS agua_baleia foto q0192 fps 13 vertices 5552 desenho 606us, 93 soltos, 0 formas
-MONSTROS agua_baleia foto q0193 fps 13 vertices 5552 desenho 618us, 94 soltos, 0 formas
-MONSTROS agua_baleia foto q0194 fps 13 vertices 5552 desenho 615us, 96 soltos, 0 formas
-MONSTROS agua_baleia foto q0195 fps 13 vertices 5552 desenho 594us, 98 soltos, 0 formas
-MONSTROS agua_baleia foto q0196 fps 16 vertices 5552 desenho 592us, 94 soltos, 0 formas
-MONSTROS agua_baleia foto q0197 fps 16 vertices 5552 desenho 600us, 88 soltos, 0 formas
-MONSTROS agua_baleia foto q0198 fps 16 vertices 5552 desenho 588us, 88 soltos, 0 formas
-MONSTROS agua_baleia foto q0199 fps 16 vertices 5552 desenho 609us, 86 soltos, 0 formas
-MONSTROS agua_baleia foto q0200 fps 14 vertices 5552 desenho 611us, 86 soltos, 0 formas
-MONSTROS agua_baleia foto q0201 fps 14 vertices 5552 desenho 618us, 84 soltos, 0 formas
-MONSTROS agua_baleia foto q0202 fps 14 vertices 5552 desenho 611us, 80 soltos, 0 formas
-MONSTROS agua_baleia foto q0203 fps 14 vertices 5552 desenho 540us, 75 soltos, 0 formas
-MONSTROS agua_baleia foto q0204 fps 15 vertices 5552 desenho 617us, 72 soltos, 0 formas
-MONSTROS agua_baleia foto q0205 fps 15 vertices 5552 desenho 602us, 68 soltos, 0 formas
-MONSTROS agua_baleia foto q0206 fps 15 vertices 5552 desenho 607us, 65 soltos, 0 formas
-MONSTROS agua_baleia foto q0207 fps 15 vertices 5552 desenho 591us, 64 soltos, 0 formas
-MONSTROS agua_baleia foto q0208 fps 15 vertices 5552 desenho 602us, 64 soltos, 0 formas
-MONSTROS agua_baleia foto q0209 fps 15 vertices 5552 desenho 643us, 63 soltos, 0 formas
-MONSTROS agua_baleia foto q0210 fps 15 vertices 5552 desenho 595us, 62 soltos, 0 formas
-MONSTROS agua_baleia foto q0211 fps 15 vertices 5552 desenho 579us, 60 soltos, 0 formas
-MONSTROS agua_baleia foto q0212 fps 15 vertices 5552 desenho 606us, 59 soltos, 0 formas
-MONSTROS agua_baleia foto q0213 fps 15 vertices 5552 desenho 617us, 56 soltos, 0 formas
-MONSTROS agua_baleia foto q0214 fps 15 vertices 5552 desenho 597us, 57 soltos, 0 formas
-MONSTROS agua_baleia agua 321 pedacos, crista 1.69, 1695 us por tique
-MONSTROS agua_baleia foto q0215 fps 15 vertices 5552 desenho 558us, 53 soltos, 0 formas
-MONSTROS agua_baleia foto q0216 fps 14 vertices 5552 desenho 594us, 56 soltos, 0 formas
-MONSTROS agua_baleia foto q0217 fps 14 vertices 5552 desenho 591us, 55 soltos, 0 formas
-MONSTROS agua_baleia foto q0218 fps 14 vertices 5552 desenho 605us, 56 soltos, 0 formas
-MONSTROS agua_baleia foto q0219 fps 14 vertices 5552 desenho 647us, 58 soltos, 0 formas
-MONSTROS agua_baleia foto q0220 fps 15 vertices 5552 desenho 617us, 59 soltos, 0 formas
-MONSTROS agua_baleia foto q0221 fps 15 vertices 5552 desenho 579us, 57 soltos, 0 formas
-MONSTROS agua_baleia foto q0222 fps 15 vertices 5552 desenho 591us, 54 soltos, 0 formas
-MONSTROS agua_baleia foto q0223 fps 15 vertices 5552 desenho 608us, 54 soltos, 0 formas
-MONSTROS agua_baleia foto q0224 fps 15 vertices 5552 desenho 611us, 55 soltos, 0 formas
-MONSTROS agua_baleia foto q0225 fps 15 vertices 5552 desenho 768us, 54 soltos, 0 formas
-MONSTROS agua_baleia foto q0226 fps 15 vertices 5552 desenho 600us, 55 soltos, 0 formas
-MONSTROS agua_baleia foto q0227 fps 15 vertices 5552 desenho 593us, 52 soltos, 0 formas
-MONSTROS agua_baleia foto q0228 fps 14 vertices 5552 desenho 548us, 54 soltos, 0 formas
-MONSTROS agua_baleia foto q0229 fps 14 vertices 5552 desenho 596us, 54 soltos, 0 formas
-MONSTROS agua_baleia foto q0230 fps 14 vertices 5552 desenho 659us, 51 soltos, 0 formas
-MONSTROS agua_baleia foto q0231 fps 14 vertices 5552 desenho 624us, 49 soltos, 0 formas
-MONSTROS agua_baleia foto q0232 fps 15 vertices 5552 desenho 596us, 49 soltos, 0 formas
-MONSTROS agua_baleia foto q0233 fps 15 vertices 5552 desenho 609us, 49 soltos, 0 formas
-MONSTROS agua_baleia foto q0234 fps 15 vertices 5552 desenho 670us, 46 soltos, 0 formas
-MONSTROS agua_baleia 700 baleia ato 2 vida 700/700 y 60 mar 63 custo 11us tick 10.0ms jogador 1961, 92, 6 vida 20
-MONSTROS agua_baleia foto q0235 fps 15 vertices 5552 desenho 591us, 46 soltos, 0 formas
-MONSTROS agua_baleia foto q0236 fps 14 vertices 5552 desenho 613us, 47 soltos, 0 formas
-MONSTROS agua_baleia foto q0237 fps 14 vertices 5552 desenho 643us, 46 soltos, 0 formas
-MONSTROS agua_baleia foto q0238 fps 14 vertices 5552 desenho 604us, 47 soltos, 0 formas
-MONSTROS agua_baleia foto q0239 fps 14 vertices 5552 desenho 590us, 49 soltos, 0 formas
+MONSTROS agua_baleia mar acordado em 87 tiques
+MONSTROS agua_baleia agua 46 pedacos, crista 0.62, 474 us por tique
+MONSTROS agua_baleia 200 baleia ato 0 vida 700/700 y 51 mar 63 custo 5us tick 31.4ms jogador 1924, 91, -17 vida 20
+MONSTROS agua_baleia agua 71 pedacos, crista 0.50, 435 us por tique
+MONSTROS agua_baleia agua 106 pedacos, crista 0.42, 816 us por tique
+MONSTROS agua_baleia 300 baleia ato 0 vida 700/700 y 50 mar 64 custo 11us tick 13.9ms jogador 1924, 91, -17 vida 20
+MONSTROS agua_baleia foto nada fps 8 vertices 5552 desenho 1112us, 0 soltos, 0 formas
+MONSTROS agua_baleia agua 145 pedacos, crista 0.95, 601 us por tique
+MONSTROS agua_baleia agua 187 pedacos, crista 0.74, 1069 us por tique
+MONSTROS agua_baleia agua 207 pedacos, crista 0.63, 797 us por tique
+MONSTROS agua_baleia 400 baleia ato 0 vida 700/700 y 50 mar 64 custo 3us tick 30.9ms jogador 1950, 78, -27 vida 20
+MONSTROS agua_baleia agua 232 pedacos, crista 0.68, 530 us por tique
+MONSTROS agua_baleia salto em 461
+MONSTROS agua_baleia foto q0000 fps 7 vertices 5552 desenho 1077us, 4 soltos, 0 formas
+MONSTROS agua_baleia foto q0001 fps 7 vertices 5552 desenho 1112us, 7 soltos, 0 formas
+MONSTROS agua_baleia foto q0002 fps 7 vertices 5552 desenho 1099us, 8 soltos, 0 formas
+MONSTROS agua_baleia foto q0003 fps 7 vertices 5552 desenho 1067us, 8 soltos, 0 formas
+MONSTROS agua_baleia foto q0004 fps 7 vertices 5552 desenho 1038us, 8 soltos, 0 formas
+MONSTROS agua_baleia foto q0005 fps 7 vertices 5552 desenho 1050us, 10 soltos, 0 formas
+MONSTROS agua_baleia foto q0006 fps 7 vertices 5552 desenho 1030us, 10 soltos, 0 formas
+MONSTROS agua_baleia foto q0007 fps 7 vertices 5552 desenho 1021us, 10 soltos, 0 formas
+MONSTROS agua_baleia foto q0008 fps 7 vertices 5552 desenho 1092us, 9 soltos, 0 formas
+MONSTROS agua_baleia foto q0010 fps 5 vertices 5552 desenho 1015us, 9 soltos, 0 formas
+MONSTROS agua_baleia foto q0011 fps 5 vertices 5552 desenho 1005us, 12 soltos, 0 formas
+MONSTROS agua_baleia foto q0012 fps 5 vertices 5552 desenho 1020us, 14 soltos, 0 formas
+MONSTROS agua_baleia foto q0013 fps 5 vertices 5552 desenho 4053us, 14 soltos, 0 formas
+MONSTROS agua_baleia foto q0014 fps 5 vertices 5552 desenho 1041us, 196 soltos, 2 formas
+MONSTROS agua_baleia foto q0015 fps 5 vertices 5552 desenho 3659us, 202 soltos, 2 formas
+MONSTROS agua_baleia foto q0016 fps 5 vertices 5552 desenho 1051us, 202 soltos, 2 formas
+MONSTROS agua_baleia foto q0017 fps 5 vertices 5552 desenho 1106us, 208 soltos, 2 formas
+MONSTROS agua_baleia agua 260 pedacos, crista 5.28, 455 us por tique
+MONSTROS agua_baleia foto q0018 fps 5 vertices 5552 desenho 1124us, 222 soltos, 2 formas
+MONSTROS agua_baleia foto q0019 fps 5 vertices 5552 desenho 1124us, 222 soltos, 2 formas
+MONSTROS agua_baleia foto q0020 fps 5 vertices 5552 desenho 1083us, 235 soltos, 2 formas
+MONSTROS agua_baleia foto q0021 fps 5 vertices 5552 desenho 6964us, 420 soltos, 4 formas
+MONSTROS agua_baleia foto q0022 fps 5 vertices 5552 desenho 1058us, 420 soltos, 4 formas
+MONSTROS agua_baleia foto q0023 fps 6 vertices 5552 desenho 1033us, 431 soltos, 4 formas
+MONSTROS agua_baleia foto q0024 fps 6 vertices 5552 desenho 1158us, 444 soltos, 4 formas
+MONSTROS agua_baleia foto q0025 fps 6 vertices 5552 desenho 1025us, 444 soltos, 4 formas
+MONSTROS agua_baleia foto q0026 fps 6 vertices 5552 desenho 942us, 455 soltos, 4 formas
+MONSTROS agua_baleia foto q0027 fps 6 vertices 5552 desenho 1026us, 472 soltos, 4 formas
+MONSTROS agua_baleia foto q0028 fps 6 vertices 5552 desenho 1025us, 491 soltos, 4 formas
+MONSTROS agua_baleia foto q0029 fps 6 vertices 5552 desenho 1087us, 501 soltos, 4 formas
+MONSTROS agua_baleia foto q0030 fps 5 vertices 5552 desenho 5025us, 501 soltos, 4 formas
+MONSTROS agua_baleia foto q0031 fps 5 vertices 5552 desenho 991us, 508 soltos, 4 formas
+MONSTROS agua_baleia foto q0032 fps 5 vertices 5552 desenho 992us, 510 soltos, 4 formas
+MONSTROS agua_baleia foto q0033 fps 5 vertices 5552 desenho 1064us, 521 soltos, 4 formas
+MONSTROS agua_baleia foto q0034 fps 7 vertices 5552 desenho 986us, 532 soltos, 4 formas
+MONSTROS agua_baleia foto q0035 fps 7 vertices 5552 desenho 1006us, 541 soltos, 4 formas
+MONSTROS agua_baleia foto q0036 fps 7 vertices 5552 desenho 1019us, 541 soltos, 4 formas
+MONSTROS agua_baleia foto q0037 fps 7 vertices 5552 desenho 997us, 546 soltos, 4 formas
+MONSTROS agua_baleia 500 baleia ato 2 vida 700/700 y 65 mar 63 custo 178us tick 22.3ms jogador 1950, 78, -7 vida 20
+MONSTROS agua_baleia foto q0038 fps 7 vertices 5552 desenho 783us, 553 soltos, 4 formas
+MONSTROS agua_baleia foto q0039 fps 7 vertices 5552 desenho 955us, 550 soltos, 4 formas
+MONSTROS agua_baleia foto q0040 fps 7 vertices 5552 desenho 941us, 1466 soltos, 15 formas
+MONSTROS agua_baleia foto q0041 fps 7 vertices 5552 desenho 935us, 1490 soltos, 15 formas
+MONSTROS agua_baleia foto q0042 fps 6 vertices 5552 desenho 952us, 1490 soltos, 15 formas
+MONSTROS agua_baleia foto q0043 fps 6 vertices 5552 desenho 943us, 1517 soltos, 15 formas
+MONSTROS agua_baleia foto q0044 fps 6 vertices 5552 desenho 945us, 1517 soltos, 15 formas
+MONSTROS agua_baleia foto q0045 fps 6 vertices 5552 desenho 867us, 1529 soltos, 15 formas
+MONSTROS agua_baleia foto q0046 fps 7 vertices 5552 desenho 945us, 1549 soltos, 15 formas
+MONSTROS agua_baleia foto q0047 fps 7 vertices 5552 desenho 1095us, 1549 soltos, 15 formas
+MONSTROS agua_baleia foto q0048 fps 7 vertices 5552 desenho 855us, 1578 soltos, 15 formas
+MONSTROS agua_baleia foto q0049 fps 7 vertices 5552 desenho 2306us, 1604 soltos, 15 formas
+MONSTROS agua_baleia foto q0050 fps 7 vertices 5552 desenho 979us, 1626 soltos, 15 formas
+MONSTROS agua_baleia foto q0051 fps 6 vertices 5552 desenho 5024us, 1643 soltos, 15 formas
+MONSTROS agua_baleia foto q0052 fps 6 vertices 5552 desenho 985us, 1651 soltos, 15 formas
+MONSTROS agua_baleia foto q0054 fps 6 vertices 5552 desenho 1002us, 1686 soltos, 14 formas
+MONSTROS agua_baleia foto q0055 fps 7 vertices 5552 desenho 1034us, 1700 soltos, 14 formas
+MONSTROS agua_baleia foto q0056 fps 7 vertices 5552 desenho 1034us, 1707 soltos, 14 formas
+MONSTROS agua_baleia foto q0057 fps 7 vertices 5552 desenho 987us, 1728 soltos, 14 formas
+MONSTROS agua_baleia agua 268 pedacos, crista 5.70, 629 us por tique
+MONSTROS agua_baleia foto q0058 fps 5 vertices 5552 desenho 989us, 1728 soltos, 14 formas
+MONSTROS agua_baleia foto q0059 fps 5 vertices 5552 desenho 1007us, 1730 soltos, 14 formas
+MONSTROS agua_baleia foto q0060 fps 5 vertices 5552 desenho 955us, 1742 soltos, 14 formas
+MONSTROS agua_baleia foto q0062 fps 5 vertices 5552 desenho 963us, 1741 soltos, 13 formas
+MONSTROS agua_baleia foto q0063 fps 6 vertices 5552 desenho 960us, 1754 soltos, 13 formas
+MONSTROS agua_baleia foto q0064 fps 6 vertices 5552 desenho 957us, 1754 soltos, 13 formas
+MONSTROS agua_baleia foto q0065 fps 6 vertices 5552 desenho 963us, 1748 soltos, 13 formas
+MONSTROS agua_baleia foto q0066 fps 6 vertices 5552 desenho 934us, 1722 soltos, 13 formas
+MONSTROS agua_baleia foto q0067 fps 6 vertices 5552 desenho 944us, 1679 soltos, 13 formas
+MONSTROS agua_baleia foto q0068 fps 6 vertices 5552 desenho 919us, 1679 soltos, 13 formas
+MONSTROS agua_baleia foto q0069 fps 6 vertices 5552 desenho 939us, 1604 soltos, 13 formas
+MONSTROS agua_baleia foto q0070 fps 6 vertices 5552 desenho 952us, 1579 soltos, 13 formas
+MONSTROS agua_baleia foto q0071 fps 6 vertices 5552 desenho 895us, 1579 soltos, 13 formas
+MONSTROS agua_baleia foto q0072 fps 6 vertices 5552 desenho 970us, 1541 soltos, 13 formas
+MONSTROS agua_baleia foto q0073 fps 6 vertices 5552 desenho 957us, 1529 soltos, 13 formas
+MONSTROS agua_baleia foto q0074 fps 6 vertices 5552 desenho 990us, 1486 soltos, 13 formas
+MONSTROS agua_baleia foto q0075 fps 5 vertices 5552 desenho 982us, 1421 soltos, 13 formas
+MONSTROS agua_baleia foto q0076 fps 5 vertices 5552 desenho 980us, 1421 soltos, 13 formas
+MONSTROS agua_baleia foto q0077 fps 5 vertices 5552 desenho 991us, 1379 soltos, 13 formas
+MONSTROS agua_baleia foto q0078 fps 5 vertices 5552 desenho 3982us, 1347 soltos, 13 formas
+MONSTROS agua_baleia foto q0079 fps 5 vertices 5552 desenho 988us, 1268 soltos, 13 formas
+MONSTROS agua_baleia foto q0080 fps 5 vertices 5552 desenho 1000us, 1213 soltos, 13 formas
+MONSTROS agua_baleia foto q0081 fps 5 vertices 5552 desenho 976us, 1213 soltos, 13 formas
+MONSTROS agua_baleia foto q0082 fps 5 vertices 5552 desenho 992us, 1159 soltos, 13 formas
+MONSTROS agua_baleia foto q0084 fps 5 vertices 5552 desenho 1007us, 1083 soltos, 13 formas
+MONSTROS agua_baleia foto q0085 fps 5 vertices 5552 desenho 946us, 1024 soltos, 13 formas
+MONSTROS agua_baleia foto q0086 fps 5 vertices 5552 desenho 3976us, 918 soltos, 13 formas
+MONSTROS agua_baleia foto q0087 fps 5 vertices 5552 desenho 3976us, 918 soltos, 13 formas
+MONSTROS agua_baleia foto q0088 fps 5 vertices 5552 desenho 884us, 863 soltos, 13 formas
+MONSTROS agua_baleia foto q0089 fps 5 vertices 5552 desenho 937us, 813 soltos, 13 formas
+MONSTROS agua_baleia foto q0091 fps 5 vertices 5552 desenho 3975us, 770 soltos, 12 formas
+MONSTROS agua_baleia foto q0092 fps 5 vertices 5552 desenho 10009us, 665 soltos, 12 formas
+MONSTROS agua_baleia foto q0093 fps 5 vertices 5552 desenho 1081us, 615 soltos, 12 formas
+MONSTROS agua_baleia foto q0094 fps 5 vertices 5552 desenho 1006us, 557 soltos, 12 formas
+MONSTROS agua_baleia foto q0095 fps 4 vertices 5552 desenho 994us, 542 soltos, 12 formas
+MONSTROS agua_baleia foto q0096 fps 4 vertices 5552 desenho 1006us, 529 soltos, 12 formas
+MONSTROS agua_baleia foto q0097 fps 4 vertices 5552 desenho 1000us, 518 soltos, 12 formas
+MONSTROS agua_baleia agua 291 pedacos, crista 2.23, 767 us por tique
+MONSTROS agua_baleia foto q0098 fps 6 vertices 5552 desenho 1002us, 489 soltos, 11 formas
+MONSTROS agua_baleia foto q0099 fps 6 vertices 5552 desenho 1000us, 489 soltos, 11 formas
+MONSTROS agua_baleia foto q0100 fps 6 vertices 5552 desenho 1004us, 484 soltos, 11 formas
+MONSTROS agua_baleia foto q0101 fps 6 vertices 5552 desenho 986us, 446 soltos, 6 formas
+MONSTROS agua_baleia foto q0102 fps 6 vertices 5552 desenho 1006us, 446 soltos, 6 formas
+MONSTROS agua_baleia foto q0103 fps 6 vertices 5552 desenho 1001us, 437 soltos, 6 formas
+MONSTROS agua_baleia foto q0104 fps 6 vertices 5552 desenho 989us, 426 soltos, 6 formas
+MONSTROS agua_baleia foto q0105 fps 6 vertices 5552 desenho 992us, 418 soltos, 6 formas
+MONSTROS agua_baleia foto q0106 fps 6 vertices 5552 desenho 965us, 418 soltos, 6 formas
+MONSTROS agua_baleia foto q0107 fps 6 vertices 5552 desenho 931us, 403 soltos, 6 formas
+MONSTROS agua_baleia foto q0108 fps 6 vertices 5552 desenho 959us, 403 soltos, 6 formas
+MONSTROS agua_baleia foto q0109 fps 6 vertices 5552 desenho 880us, 398 soltos, 6 formas
+MONSTROS agua_baleia foto q0110 fps 7 vertices 5552 desenho 959us, 388 soltos, 6 formas
+MONSTROS agua_baleia foto q0111 fps 7 vertices 5552 desenho 988us, 383 soltos, 6 formas
+MONSTROS agua_baleia foto q0112 fps 7 vertices 5552 desenho 1001us, 365 soltos, 6 formas
+MONSTROS agua_baleia foto q0113 fps 7 vertices 5552 desenho 986us, 365 soltos, 6 formas
+MONSTROS agua_baleia foto q0114 fps 6 vertices 5552 desenho 982us, 371 soltos, 6 formas
+MONSTROS agua_baleia foto q0115 fps 6 vertices 5552 desenho 990us, 371 soltos, 6 formas
+MONSTROS agua_baleia foto q0116 fps 6 vertices 5552 desenho 1004us, 382 soltos, 6 formas
+MONSTROS agua_baleia foto q0117 fps 6 vertices 5552 desenho 979us, 375 soltos, 6 formas
+MONSTROS agua_baleia foto q0118 fps 6 vertices 5552 desenho 974us, 375 soltos, 6 formas
+MONSTROS agua_baleia foto q0119 fps 7 vertices 5552 desenho 1006us, 367 soltos, 6 formas
+MONSTROS agua_baleia foto q0120 fps 7 vertices 5552 desenho 937us, 367 soltos, 6 formas
+MONSTROS agua_baleia foto q0121 fps 7 vertices 5552 desenho 984us, 361 soltos, 6 formas
+MONSTROS agua_baleia foto q0122 fps 6 vertices 5552 desenho 1014us, 368 soltos, 6 formas
+MONSTROS agua_baleia foto q0123 fps 6 vertices 5552 desenho 987us, 368 soltos, 6 formas
+MONSTROS agua_baleia foto q0124 fps 6 vertices 5552 desenho 998us, 354 soltos, 6 formas
+MONSTROS agua_baleia foto q0125 fps 6 vertices 5552 desenho 995us, 354 soltos, 6 formas
+MONSTROS agua_baleia foto q0126 fps 6 vertices 5552 desenho 978us, 355 soltos, 6 formas
+MONSTROS agua_baleia foto q0127 fps 6 vertices 5552 desenho 976us, 348 soltos, 6 formas
+MONSTROS agua_baleia foto q0128 fps 6 vertices 5552 desenho 1010us, 348 soltos, 6 formas
+MONSTROS agua_baleia foto q0129 fps 6 vertices 5552 desenho 821us, 353 soltos, 6 formas
+MONSTROS agua_baleia foto q0130 fps 6 vertices 5552 desenho 1001us, 351 soltos, 6 formas
+MONSTROS agua_baleia foto q0131 fps 7 vertices 5552 desenho 991us, 347 soltos, 5 formas
+MONSTROS agua_baleia foto q0132 fps 7 vertices 5552 desenho 1003us, 344 soltos, 5 formas
+MONSTROS agua_baleia foto q0133 fps 7 vertices 5552 desenho 1006us, 344 soltos, 5 formas
+MONSTROS agua_baleia foto q0134 fps 6 vertices 5552 desenho 1042us, 343 soltos, 5 formas
+MONSTROS agua_baleia foto q0135 fps 6 vertices 5552 desenho 954us, 327 soltos, 5 formas
+MONSTROS agua_baleia foto q0136 fps 6 vertices 5552 desenho 1001us, 327 soltos, 5 formas
+MONSTROS agua_baleia foto q0137 fps 6 vertices 5552 desenho 1023us, 309 soltos, 5 formas
+MONSTROS agua_baleia agua 306 pedacos, crista 2.07, 780 us por tique
+MONSTROS agua_baleia 600 baleia ato 2 vida 700/700 y 61 mar 63 custo 29us tick 22.0ms jogador 1950, 78, 1 vida 20
+MONSTROS agua_baleia foto q0138 fps 6 vertices 5552 desenho 987us, 309 soltos, 5 formas
+MONSTROS agua_baleia foto q0139 fps 7 vertices 5552 desenho 1016us, 310 soltos, 5 formas
+MONSTROS agua_baleia foto q0140 fps 7 vertices 5552 desenho 957us, 305 soltos, 5 formas
+MONSTROS agua_baleia foto q0141 fps 7 vertices 5552 desenho 965us, 297 soltos, 5 formas
+MONSTROS agua_baleia foto q0142 fps 7 vertices 5552 desenho 984us, 290 soltos, 5 formas
+MONSTROS agua_baleia foto q0143 fps 6 vertices 5552 desenho 933us, 286 soltos, 5 formas
+MONSTROS agua_baleia foto q0144 fps 6 vertices 5552 desenho 940us, 288 soltos, 5 formas
+MONSTROS agua_baleia foto q0145 fps 6 vertices 5552 desenho 944us, 288 soltos, 5 formas
+MONSTROS agua_baleia foto q0147 fps 6 vertices 5552 desenho 994us, 282 soltos, 5 formas
+MONSTROS agua_baleia foto q0148 fps 6 vertices 5552 desenho 1222us, 269 soltos, 5 formas
+MONSTROS agua_baleia foto q0149 fps 6 vertices 5552 desenho 981us, 269 soltos, 5 formas
+MONSTROS agua_baleia foto q0150 fps 6 vertices 5552 desenho 991us, 258 soltos, 5 formas
+MONSTROS agua_baleia foto q0151 fps 6 vertices 5552 desenho 913us, 248 soltos, 5 formas
+MONSTROS agua_baleia foto q0152 fps 6 vertices 5552 desenho 995us, 248 soltos, 5 formas
+MONSTROS agua_baleia foto q0153 fps 6 vertices 5552 desenho 1020us, 247 soltos, 5 formas
+MONSTROS agua_baleia foto q0154 fps 6 vertices 5552 desenho 987us, 231 soltos, 5 formas
+MONSTROS agua_baleia foto q0155 fps 7 vertices 5552 desenho 988us, 227 soltos, 0 formas
+MONSTROS agua_baleia foto q0156 fps 7 vertices 5552 desenho 969us, 219 soltos, 0 formas
+MONSTROS agua_baleia foto q0157 fps 7 vertices 5552 desenho 3613us, 219 soltos, 0 formas
+MONSTROS agua_baleia foto q0158 fps 7 vertices 5552 desenho 976us, 206 soltos, 0 formas
+MONSTROS agua_baleia foto q0159 fps 7 vertices 5552 desenho 992us, 194 soltos, 0 formas
+MONSTROS agua_baleia foto q0160 fps 7 vertices 5552 desenho 983us, 194 soltos, 0 formas
+MONSTROS agua_baleia foto q0161 fps 7 vertices 5552 desenho 984us, 187 soltos, 0 formas
+MONSTROS agua_baleia foto q0162 fps 7 vertices 5552 desenho 990us, 187 soltos, 0 formas
+MONSTROS agua_baleia foto q0163 fps 6 vertices 5552 desenho 1042us, 179 soltos, 0 formas
+MONSTROS agua_baleia foto q0164 fps 6 vertices 5552 desenho 967us, 192 soltos, 0 formas
+MONSTROS agua_baleia foto q0165 fps 6 vertices 5552 desenho 953us, 192 soltos, 0 formas
+MONSTROS agua_baleia foto q0166 fps 6 vertices 5552 desenho 1010us, 184 soltos, 0 formas
+MONSTROS agua_baleia foto q0167 fps 6 vertices 5552 desenho 1066us, 170 soltos, 0 formas
+MONSTROS agua_baleia foto q0168 fps 6 vertices 5552 desenho 989us, 170 soltos, 0 formas
+MONSTROS agua_baleia foto q0169 fps 6 vertices 5552 desenho 1002us, 176 soltos, 0 formas
+MONSTROS agua_baleia foto q0170 fps 7 vertices 5552 desenho 1232us, 171 soltos, 0 formas
+MONSTROS agua_baleia foto q0171 fps 7 vertices 5552 desenho 912us, 171 soltos, 0 formas
+MONSTROS agua_baleia foto q0172 fps 7 vertices 5552 desenho 1150us, 164 soltos, 0 formas
+MONSTROS agua_baleia foto q0173 fps 7 vertices 5552 desenho 936us, 165 soltos, 0 formas
+MONSTROS agua_baleia foto q0174 fps 7 vertices 5552 desenho 913us, 163 soltos, 0 formas
+MONSTROS agua_baleia foto q0175 fps 7 vertices 5552 desenho 944us, 163 soltos, 0 formas
+MONSTROS agua_baleia foto q0176 fps 7 vertices 5552 desenho 1000us, 164 soltos, 0 formas
+MONSTROS agua_baleia foto q0177 fps 7 vertices 5552 desenho 979us, 162 soltos, 0 formas
+MONSTROS agua_baleia agua 311 pedacos, crista 1.85, 546 us por tique
+MONSTROS agua_baleia foto q0178 fps 6 vertices 5552 desenho 970us, 162 soltos, 0 formas
+MONSTROS agua_baleia foto q0179 fps 6 vertices 5552 desenho 849us, 163 soltos, 0 formas
+MONSTROS agua_baleia foto q0180 fps 6 vertices 5552 desenho 956us, 167 soltos, 0 formas
+MONSTROS agua_baleia foto q0181 fps 6 vertices 5552 desenho 956us, 167 soltos, 0 formas
+MONSTROS agua_baleia foto q0182 fps 6 vertices 5552 desenho 976us, 172 soltos, 0 formas
+MONSTROS agua_baleia foto q0183 fps 7 vertices 5552 desenho 4007us, 178 soltos, 0 formas
+MONSTROS agua_baleia foto q0184 fps 7 vertices 5552 desenho 973us, 173 soltos, 0 formas
+MONSTROS agua_baleia foto q0185 fps 7 vertices 5552 desenho 3694us, 171 soltos, 0 formas
+MONSTROS agua_baleia foto q0186 fps 7 vertices 5552 desenho 886us, 172 soltos, 0 formas
+MONSTROS agua_baleia foto q0187 fps 7 vertices 5552 desenho 968us, 168 soltos, 0 formas
+MONSTROS agua_baleia foto q0188 fps 7 vertices 5552 desenho 977us, 165 soltos, 0 formas
+MONSTROS agua_baleia foto q0189 fps 7 vertices 5552 desenho 974us, 165 soltos, 0 formas
+MONSTROS agua_baleia foto q0190 fps 7 vertices 5552 desenho 974us, 169 soltos, 0 formas
+MONSTROS agua_baleia foto q0191 fps 7 vertices 5552 desenho 963us, 182 soltos, 0 formas
+MONSTROS agua_baleia foto q0192 fps 7 vertices 5552 desenho 965us, 182 soltos, 0 formas
+MONSTROS agua_baleia foto q0193 fps 7 vertices 5552 desenho 1011us, 177 soltos, 0 formas
+MONSTROS agua_baleia foto q0194 fps 6 vertices 5552 desenho 1054us, 174 soltos, 0 formas
+MONSTROS agua_baleia foto q0195 fps 6 vertices 5552 desenho 981us, 174 soltos, 0 formas
+MONSTROS agua_baleia foto q0196 fps 6 vertices 5552 desenho 1010us, 185 soltos, 0 formas
+MONSTROS agua_baleia foto q0197 fps 6 vertices 5552 desenho 984us, 171 soltos, 0 formas
+MONSTROS agua_baleia foto q0198 fps 6 vertices 5552 desenho 1002us, 171 soltos, 0 formas
+MONSTROS agua_baleia foto q0199 fps 7 vertices 5552 desenho 988us, 177 soltos, 0 formas
+MONSTROS agua_baleia foto q0201 fps 7 vertices 5552 desenho 2706us, 168 soltos, 0 formas
+MONSTROS agua_baleia foto q0202 fps 7 vertices 5552 desenho 973us, 172 soltos, 0 formas
+MONSTROS agua_baleia foto q0203 fps 6 vertices 5552 desenho 1034us, 173 soltos, 0 formas
+MONSTROS agua_baleia foto q0204 fps 6 vertices 5552 desenho 1017us, 171 soltos, 0 formas
+MONSTROS agua_baleia foto q0205 fps 6 vertices 5552 desenho 3988us, 166 soltos, 0 formas
+MONSTROS agua_baleia foto q0206 fps 5 vertices 5552 desenho 1006us, 174 soltos, 0 formas
+MONSTROS agua_baleia foto q0207 fps 5 vertices 5552 desenho 997us, 174 soltos, 0 formas
+MONSTROS agua_baleia foto q0208 fps 5 vertices 5552 desenho 989us, 173 soltos, 0 formas
+MONSTROS agua_baleia foto q0209 fps 5 vertices 5552 desenho 955us, 173 soltos, 0 formas
+MONSTROS agua_baleia foto q0210 fps 6 vertices 5552 desenho 985us, 167 soltos, 0 formas
+MONSTROS agua_baleia foto q0211 fps 6 vertices 5552 desenho 985us, 159 soltos, 0 formas
+MONSTROS agua_baleia foto q0212 fps 6 vertices 5552 desenho 993us, 154 soltos, 0 formas
+MONSTROS agua_baleia foto q0213 fps 6 vertices 5552 desenho 1003us, 142 soltos, 0 formas
+MONSTROS agua_baleia foto q0214 fps 6 vertices 5552 desenho 934us, 142 soltos, 0 formas
+MONSTROS agua_baleia foto q0215 fps 8 vertices 5552 desenho 947us, 136 soltos, 0 formas
+MONSTROS agua_baleia foto q0216 fps 8 vertices 5552 desenho 900us, 130 soltos, 0 formas
+MONSTROS agua_baleia foto q0217 fps 8 vertices 5552 desenho 960us, 115 soltos, 0 formas
+MONSTROS agua_baleia agua 326 pedacos, crista 1.81, 668 us por tique
+MONSTROS agua_baleia foto q0218 fps 8 vertices 5552 desenho 945us, 115 soltos, 0 formas
+MONSTROS agua_baleia foto q0219 fps 7 vertices 5552 desenho 1106us, 98 soltos, 0 formas
+MONSTROS agua_baleia foto q0220 fps 7 vertices 5552 desenho 929us, 98 soltos, 0 formas
+MONSTROS agua_baleia foto q0221 fps 7 vertices 5552 desenho 1053us, 94 soltos, 0 formas
+MONSTROS agua_baleia foto q0222 fps 7 vertices 5552 desenho 1043us, 88 soltos, 0 formas
+MONSTROS agua_baleia foto q0223 fps 5 vertices 5552 desenho 935us, 85 soltos, 0 formas
+MONSTROS agua_baleia foto q0224 fps 5 vertices 5552 desenho 1002us, 81 soltos, 0 formas
+MONSTROS agua_baleia foto q0225 fps 5 vertices 5552 desenho 972us, 74 soltos, 0 formas
+MONSTROS agua_baleia foto q0226 fps 5 vertices 5552 desenho 998us, 66 soltos, 0 formas
+MONSTROS agua_baleia foto q0227 fps 7 vertices 5552 desenho 4018us, 66 soltos, 0 formas
+MONSTROS agua_baleia foto q0228 fps 7 vertices 5552 desenho 1013us, 66 soltos, 0 formas
+MONSTROS agua_baleia foto q0229 fps 7 vertices 5552 desenho 994us, 62 soltos, 0 formas
+MONSTROS agua_baleia foto q0230 fps 6 vertices 5552 desenho 1017us, 70 soltos, 0 formas
+MONSTROS agua_baleia foto q0231 fps 6 vertices 5552 desenho 928us, 72 soltos, 0 formas
+MONSTROS agua_baleia foto q0232 fps 6 vertices 5552 desenho 880us, 75 soltos, 0 formas
+MONSTROS agua_baleia foto q0233 fps 6 vertices 5552 desenho 935us, 78 soltos, 0 formas
+MONSTROS agua_baleia foto q0234 fps 7 vertices 5552 desenho 1120us, 84 soltos, 0 formas
+MONSTROS agua_baleia foto q0235 fps 7 vertices 5552 desenho 935us, 84 soltos, 0 formas
+MONSTROS agua_baleia foto q0236 fps 7 vertices 5552 desenho 965us, 85 soltos, 0 formas
+MONSTROS agua_baleia foto q0237 fps 7 vertices 5552 desenho 3966us, 88 soltos, 0 formas
+MONSTROS agua_baleia 700 baleia ato 2 vida 700/700 y 59 mar 63 custo 49us tick 23.5ms jogador 1950, 78, 1 vida 20
+MONSTROS agua_baleia foto q0238 fps 7 vertices 5552 desenho 984us, 96 soltos, 0 formas
+MONSTROS agua_baleia foto q0239 fps 7 vertices 5552 desenho 982us, 102 soltos, 0 formas
