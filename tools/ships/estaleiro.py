@@ -158,8 +158,9 @@ class Yard:
         """Cabrestante em cima do cotovelo e o cabo saindo pela proa, acima da linha d'água para não furar o casco."""
         self.put(0, y + 1, z, RIG + 'anchor', {'id': RIG + 'anchor'})
         self.put(0, y, z, RIG + 'cable_guide_elbow', facing='north', half='top', axis='y', connected_first=False, connected_second=True)
-        for at in range(bow, z):
-            self.put(0, y, at, RIG + 'cable_guide', axis='z', facing='north', half='top', connected_first=at > bow, connected_second=True)
+        # A última guia fica um bloco pra fora, senão o cabo e a âncora encostam no casco.
+        for at in range(bow - 1, z):
+            self.put(0, y, at, RIG + 'cable_guide', axis='z', facing='north', half='top', connected_first=at >= bow, connected_second=True)
 
     def bell(self, x, y, z, facing='north'):
         self.put(x, y, z, 'bell', {'id': MC + 'bell'}, attachment='floor', facing=facing, powered=False)

@@ -9,23 +9,23 @@ Pra ver qualquer um: `/sableseas ship spawn sableseas:<nome>` olhando pro mar, o
 | Nome | Navio | O que ele faz quando te encontra |
 | --- | --- | --- |
 | `canoe` | Canoa do explorador | Encosta, te chama e guia até o naufrágio, a ruína ou o monumento mais perto. Se você ficar pra trás, ele espera |
-| `fisher` | Pesqueiro | Para, joga a linha, puxa peixe e guarda no barril. Se você estiver do lado, às vezes ganha um |
-| `courier` | Barco do correio | Joga no seu convés o jornal do mar, com notícias de verdade do seu mundo, e as cartas que mandaram pra você |
-| `trader` | Barco mercearia | Encosta e abre a loja. Você compra direto com o vendedor |
-| `healer` | Barco hospital | Vem quando você está ferido ou com o casco furado. Joga poção de cura e manda gente a bordo tapar os furos |
-| `cutter` | Cúter da guarda-costeira | Quatro canhões. Patrulha, responde a pedido de socorro e caça pirata, ladrão e jogador procurado |
-| `hunter` | Caçador de monstros | Procura os monstros gigantes do mod e briga com eles, com ou sem você. Quando ganha, a tripulação faz festa |
-| `bards` | Barco dos bardos | Encosta e toca uma música que eu compus pro mod, com fogos à noite. Quem ouve ganha sorte e velocidade |
-| `noel` | Trenó do Papai Noel | Só surge em dezembro, pelo relógio do computador. Joga três presentes no seu convés |
+| `fisher` | Barco de pesca | Para, joga a linha, puxa peixe e guarda no barril. Se você estiver do lado, às vezes ganha um |
+| `courier` | Correio do mar | Joga no seu convés o jornal do mar, com notícias de verdade do seu mundo, e as cartas que mandaram pra você |
+| `trader` | Barco-loja | Encosta e abre a loja. Você compra direto com o vendedor |
+| `healer` | Barco da cura | Vem quando você está ferido ou com o casco furado. Joga poção de cura e manda gente a bordo tapar os furos |
+| `cutter` | Guarda-costeira | Quatro canhões. Patrulha, responde a pedido de socorro e caça pirata, ladrão e jogador procurado |
+| `hunter` | Caça-monstros | Procura os monstros gigantes do mod e briga com eles, com ou sem você. Quando ganha, a tripulação faz festa |
+| `bards` | Barca da festa | Encosta e toca uma música que eu compus pro mod, com fogos à noite. Quem ouve ganha sorte e velocidade |
+| `noel` | Barca de Natal | Só surge em dezembro, pelo relógio do computador. Joga três presentes no seu convés |
 
 ## Os que não são do bem
 
 | Nome | Navio | O que ele faz |
 | --- | --- | --- |
 | `skiff` | Bote dos trombadinhas | Pequeno e rápido, sem canhão. Dois pulam no seu barco, pegam até 3 pilhas e somem |
-| `thief` | Veleiro dos ladrões | Sem canhão. Vem mais à noite. Quatro pulam a bordo e levam até 8 pilhas |
-| `smuggler` | Contrabandista | Só à noite. Não rouba: vende o que a mercearia não vende |
-| `gunboat` | Lancha canhoneira | Um canhão só, na proa. Anda em bando de até três, em formação |
+| `thief` | Chalupa dos ladrões | Sem canhão. Vem mais à noite. Quatro pulam a bordo e levam até 8 pilhas |
+| `smuggler` | Contrabandista | Só à noite. Não rouba: vende o que o barco-loja não vende |
+| `gunboat` | Canhoneira | Um canhão só, na proa. Anda em bando de até três, em formação |
 | `fireship` | Brulote | Vem reto pra cima de você cheio de pólvora e explode no seu casco. Atire de longe |
 
 Só `cutter`, `gunboat` e `hunter` usam canhão do Create Big Cannons. Os outros funcionam sem ele.
