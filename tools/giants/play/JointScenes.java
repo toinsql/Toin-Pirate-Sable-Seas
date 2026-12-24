@@ -35,6 +35,8 @@ public final class JointScenes {
         }
     }
     private static CrewedShip crewed(ServerLevel l,String id,Vec3 at,float heading) {
+        // A slow machine may not have the sea there yet, and no ship is launched on nothing.
+        for(int x=-2;x<=2;x++) for(int z=-2;z<=2;z++) l.getChunk(((int)Math.floor(at.x)>>4)+x,((int)Math.floor(at.z)>>4)+z);
         return SeaCrewApi.spawn(l,ResourceLocation.parse("sableseas:"+id),at,heading).orElseThrow(()->new IllegalStateException("sem navio "+id));
     }
     private static float towards(Vec3 way) { return (float)Math.toDegrees(Math.atan2(-way.x,way.z)); }
