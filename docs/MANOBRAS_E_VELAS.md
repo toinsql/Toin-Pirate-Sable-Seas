@@ -26,7 +26,7 @@ Clicou, o personagem anda até o posto e a câmera vira pro que ele mexe. O pain
 | Cunho ligado à cinta do mastro | **W** aperta o cabo que segura o mastro |
 | Bancada de velaria | Anda até ela e abre o molde |
 | Cabrestante da âncora | Já tinha a caminhada em volta. Agora mostra as teclas |
-| Galo do vento | Olha pro vento e mostra a força dele |
+| Galinha do vento | Olha pro vento e mostra a força dele |
 | Beque | **W** recolhe e **S** abre as velas da proa, **A D** mexem no ângulo, **Espaço** dá ré |
 | Bomba, cesto da gávea e cabeço | Estão em [Mais blocos úteis](#mais-blocos-úteis) |
 

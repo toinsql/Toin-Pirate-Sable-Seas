@@ -68,7 +68,7 @@ PT = {
         'Clique num deles para remar. W vai avante e S dá ré. Todos os remos do navio acompanham.',
         'A e D giram o navio parado, para sair do porto sem vento.'],
     'bow_parts': ['A proa, peça por peça',
-        'Talha-mar: a quina que abre a água. Até quatro, um em cima do outro, tiram 30% do arrasto, e o navio corre mais.',
+        'Talha-mar: a quina que abre a água. Até quatro, um em cima do outro, tiram quase um terço do arrasto, e o navio corre mais.',
         'Beque: a plataforma de grade à frente do convés. Dá para andar nela, e dali se comandam todas as velas de proa de uma vez.',
         'Gurupés: o mastro deitado que avança sobre a água. Leva a bujarrona mais à frente, onde ela puxa e vira melhor o navio.',
         'Figura de proa: a figura esculpida embaixo do gurupés. São quatro, e cada uma ajuda a tripulação de um jeito.',
@@ -141,7 +141,7 @@ def english():
     src = open(JAVA, encoding='utf-8').read()
     found = {}
     for body in re.split(r'\n    private static void ', src)[1:]:
-        head = re.search(r's\.open\("(\w+)","((?:[^"\\]|\\.)*)"', body)
+        head = re.search(r's\.(?:open|rigged)\("(\w+)","((?:[^"\\]|\\.)*)"', body)
         if head:
             found[head[1]] = [head[2]] + re.findall(r's\.(?:say|speak)\("((?:[^"\\]|\\.)*)"', body)
     return found

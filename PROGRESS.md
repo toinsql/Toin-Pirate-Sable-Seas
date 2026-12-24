@@ -5,7 +5,7 @@
 Em `manobras-e-velas`, a partir de `5b5957a` (`navios-tripulados`). [Guia de quem joga](docs/MANOBRAS_E_VELAS.md) e [como funciona por dentro](docs/notes/MANOBRAS.md).
 
 - **Altura.** O navio baixo demais era da 0.3.3, que contava mastro e vergas no calado. Um casco de 10 × 7 × 4 fica agora com 2,4 blocos na água. Casco mais pesado que madeira e navio mastreado demais ganham ajuda configurável (`hullAssist`, `balanceAssist`), que some com o porão alagado.
-- **Postos.** Cunho, guincho, mastro, estai, timões, bancada, cabo do mastro, remo e galo do vento usam a mesma sessão, com caminhada até o posto, câmera no que se mexe e painel com o vento e o melhor ângulo.
+- **Postos.** Cunho, guincho, mastro, estai, timões, bancada, cabo do mastro, remo e galinha do vento usam a mesma sessão, com caminhada até o posto, câmera no que se mexe e painel com o vento e o melhor ângulo.
 - **Ré.** Pano por davante em todas as velas, por S no timão ou no cunho e por Espaço na vela. Em 8 navios de ensaio, com vento de 33 a 146 graus da proa, parada em 2,1 a 2,4 s e de 1,2 a 1,8 m/s para trás.
 - **Velas.** Carangueja, bermuda, latina, pendão, junco, espicha, garra de caranguejo, bujarrona, vela de estai e cutelo, com molde, pintura, avaria, cabo e tiro valendo para todas.
 - **Remo longo** para sair do porto sem vento.

@@ -64,7 +64,13 @@ public final class NavigationPonder implements PonderPlugin {
         final SceneBuilder scene;
         final SceneBuildingUtil util;
         Stage(SceneBuilder scene,SceneBuildingUtil util) { this.scene=scene; this.util=util; }
+        /** An empty floor. */
         void open(String id,String title,float scale) {
+            fill(Blocks.AIR.defaultBlockState(),0,1,0,6,7,6);
+            rigged(id,title,scale);
+        }
+        /** The floor with the mast, yard, winch and pulley of the structure file on it, still out of sight. */
+        void rigged(String id,String title,float scale) {
             scene.title(id,title);
             scene.configureBasePlate(0,0,7);
             scene.scaleSceneView(scale);
@@ -111,7 +117,7 @@ public final class NavigationPonder implements PonderPlugin {
     // Sails
 
     private static void loft(Stage s) {
-        s.open("loft_design","Cutting a sail",.8f);
+        s.open("loft_design","Cutting a sail",.9f);
         s.wait(10);
         s.put(Stage.state("sail_loft",BOW),3,1,2);
         s.wait(10);
@@ -131,7 +137,7 @@ public final class NavigationPonder implements PonderPlugin {
         s.say("Shears take a sail down again, with its cut and its painting.",3,3,5);
     }
     private static void square(Stage s) {
-        s.open("navigation","Rigging a square sail",.8f);
+        s.rigged("navigation","Rigging a square sail",.8f);
         s.wait(10);
         s.show(3,1,3,3,6,3,Direction.DOWN);
         s.wait(8);
@@ -200,7 +206,7 @@ public final class NavigationPonder implements PonderPlugin {
         s.wait(100);
     }
     private static void studs(Stage s) {
-        s.open("studding","Studding sails",.76f);
+        s.rigged("studding","Studding sails",.76f);
         s.wait(10);
         s.show(3,1,3,3,6,3,Direction.DOWN);
         s.show(1,5,3,5,5,3,Direction.DOWN);
@@ -237,14 +243,14 @@ public final class NavigationPonder implements PonderPlugin {
         s.put(Stage.state("mast_band"),3,3,3);
         s.put(Stage.state("cleat"),0,1,3);
         s.put(Stage.state("cleat"),6,1,3);
-        s.hand(0,2,3,"rigging_tool",60);
+        s.hand(6,2,3,"rigging_tool",60);
         s.say("Tie cleats on both sides to a mast band with the rigging tool. Each one helps the sails to stand a storm without tearing.",3,3,3);
         s.put(Stage.state("ratlines",Direction.EAST),4,1,3);
         s.put(Stage.state("ratlines",Direction.EAST),4,2,3);
         s.say("Ratlines are the way up.",4,2,3);
     }
     private static void sheets(Stage s) {
-        s.open("sheets","Winches, cleats and lines",.8f);
+        s.rigged("sheets","Winches, cleats and lines",.8f);
         s.wait(10);
         s.show(3,1,3,3,6,3,Direction.DOWN);
         s.show(1,5,3,5,5,3,Direction.DOWN);
@@ -308,7 +314,7 @@ public final class NavigationPonder implements PonderPlugin {
         s.say("From the deck wheel, S orders every sail aback, to go astern, and W fills them again.",3,6,3);
     }
     private static void course(Stage s) {
-        s.open("course","Keeping a course",.9f);
+        s.open("course","Keeping a course",1.15f);
         s.fill(planks(),1,1,1,5,1,5);
         s.wait(6);
         s.show(1,1,1,5,1,5,Direction.DOWN);
@@ -344,7 +350,7 @@ public final class NavigationPonder implements PonderPlugin {
         s.say("The old helm does not turn the rudder. Use the rigging tool on it to read the damage, the load of the lines and the water in the hold.",4,3,4);
     }
     private static void sweeps(Stage s) {
-        s.open("sweeps","Rowing without wind",.7f);
+        s.open("sweeps","Rowing without wind",.8f);
         for(int x=2;x<=4;x++) for(int z=1;z<=5;z++) s.set(planks(),x,1,z);
         s.show(2,1,1,4,1,5,Direction.DOWN);
         s.wait(10);
@@ -374,12 +380,12 @@ public final class NavigationPonder implements PonderPlugin {
         s.show(1,1,1,5,3,6,Direction.DOWN);
     }
     private static void bow(Stage s) {
-        s.open("bow_parts","The bow, piece by piece",.8f);
+        s.open("bow_parts","The bow, piece by piece",.98f);
         s.wait(6);
         prow(s);
         s.wait(16);
         for(int y=1;y<=2;y++) { s.put(Stage.state("cutwater",BOW),3,y,0,Direction.SOUTH); s.wait(6); }
-        s.say("Cutwater: the edge that parts the sea. Up to four, one above the other, take away 30% of the drag, so the ship runs faster.",3,1,0);
+        s.say("Cutwater: the edge that parts the sea. Up to four, one above the other, take away almost a third of the drag, so the ship runs faster.",3,1,0);
         s.put(Stage.state("beakhead",BOW),2,3,1,Direction.SOUTH);
         s.put(Stage.state("beakhead",BOW),4,3,1,Direction.SOUTH);
         s.say("Beakhead: the grated platform ahead of the deck. You can walk on it, and from it all the sails of the bow are handled at once.",2,3,1);
@@ -418,7 +424,7 @@ public final class NavigationPonder implements PonderPlugin {
         s.wait(70);
     }
     private static void figures(Stage s) {
-        s.open("figureheads","Four figureheads",.95f);
+        s.open("figureheads","Four figureheads",1.2f);
         s.wait(6);
         s.fill(Blocks.DARK_OAK_PLANKS.defaultBlockState(),0,1,3,6,3,3);
         s.show(0,1,3,6,3,3,Direction.DOWN);
@@ -440,7 +446,7 @@ public final class NavigationPonder implements PonderPlugin {
     // Deck and hold
 
     private static void bilge(Stage s) {
-        s.open("bilge","Water in the hold",.82f);
+        s.open("bilge","Water in the hold",1f);
         s.wait(6);
         var p=planks();
         s.fill(p,1,1,1,5,1,5);
@@ -496,7 +502,7 @@ public final class NavigationPonder implements PonderPlugin {
         s.say("The rigging tool changes the glass: amber, red for port, green for starboard and white for the stern.",3,2,1);
     }
     private static void mooring(Stage s) {
-        s.open("mooring","Tying up at the quay",.82f);
+        s.open("mooring","Tying up at the quay",1f);
         s.wait(6);
         s.sea(2,0,3,6);
         s.fill(Blocks.STONE_BRICKS.defaultBlockState(),0,1,0,1,2,6);
@@ -524,7 +530,7 @@ public final class NavigationPonder implements PonderPlugin {
         s.say("Hang fenders along the side. Within two blocks of one, a knock does a third of the harm to the hull.",3,2,2);
     }
     private static void davits(Stage s) {
-        s.open("davits","The ship's boat",.76f);
+        s.open("davits","The ship's boat",.95f);
         s.wait(6);
         s.sea(0,0,2,6);
         s.fill(planks(),3,1,0,6,3,6);
@@ -548,16 +554,20 @@ public final class NavigationPonder implements PonderPlugin {
         s.wait(70);
     }
     private static void anchoring(Stage s) {
-        s.open("anchoring","Anchor and cable",.65f);
+        s.open("anchoring","Anchor and cable",.72f);
         for(int x=1;x<=5;x++) for(int z=1;z<=5;z++) if(x!=3 || z!=3) { s.set(planks(),x,4,z); s.show(x,4,z,x,4,z,Direction.DOWN); }
         for(int y=1;y<=3;y++) { s.set(planks(),5,y,5); s.show(5,y,5,5,y,5,Direction.UP); }
         s.wait(12);
         s.put(Stage.state("anchor"),3,5,3);
         s.say("Set the capstan on the deck and leave room to walk around it. The cable goes down through the hole under it.",3,5,3);
         s.put(Stage.state("cable_guide"),3,4,3,Direction.UP);
+        // Two rows of planks give way, or nobody sees what is inside the deck.
+        s.scene.world().hideSection(s.util.select().fromTo(1,4,1,5,4,2),Direction.NORTH);
+        s.wait(12);
         s.say("Cable guides lead the cable. An elbow turns it, and a hawsehole takes it out through the side of the hull. Their openings must meet.",3,4,3);
         s.put(Stage.state("anchor_head_small"),3,1,3,Direction.UP);
         s.hand(3,2,3,"steel_rope",60);
+        s.scene.overlay().showBigLine(net.createmod.ponder.api.PonderPalette.WHITE,new Vec3(3.5,4,3.5),new Vec3(3.5,1.9,3.5),330);
         s.say("Join the capstan and the anchor with steel rope, clicking one and then the other. The whole way may be 48 blocks long.",3,1,3);
         s.say("Pick the anchor for the size of the ship: small up to 600 blocks, medium up to 2,500, large up to 6,000. On a ship that is too big it drags.",3,1,3);
         s.hand(3,6,3,null,60);
@@ -567,7 +577,7 @@ public final class NavigationPonder implements PonderPlugin {
     // Hull
 
     private static void hull(Stage s) {
-        s.open("hull_design","A hull that floats well",.78f);
+        s.open("hull_design","A hull that floats well",.95f);
         s.wait(8);
         s.fill(planks(),2,1,1,4,1,5);
         s.show(2,1,1,4,1,5,Direction.DOWN);
@@ -590,7 +600,7 @@ public final class NavigationPonder implements PonderPlugin {
         s.say("Once the ship is assembled, use the draft gauge on the hull. Keep at least one block between the water and the rim, with the cargo on board.",5,3,2);
     }
     private static void lava(Stage s) {
-        s.open("lava_drive","Sailing on lava",.82f);
+        s.open("lava_drive","Sailing on lava",1f);
         s.wait(8);
         s.fill(Stage.state("obsidian_plate"),1,1,4,5,3,4);
         s.fill(Stage.state("obsidian_plate"),1,1,5,5,1,6);
@@ -605,7 +615,7 @@ public final class NavigationPonder implements PonderPlugin {
         s.say("A leak that lava comes through takes a thermal patch. Wooden repair planks burn.",4,2,4);
     }
     private static void repairs(Stage s) {
-        s.open("damage_control","Leaks and repairs",.82f);
+        s.open("damage_control","Leaks and repairs",.9f);
         s.wait(8);
         s.fill(planks(),1,1,1,5,1,5);
         s.fill(planks(),5,2,1,5,3,5);
