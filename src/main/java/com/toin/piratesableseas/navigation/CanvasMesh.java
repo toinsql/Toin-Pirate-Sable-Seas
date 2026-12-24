@@ -109,7 +109,7 @@ final class CanvasMesh {
                 double camber=.21*Math.min(width,height*opening)*Math.min(1,Math.max(0,wind)/6)
                         *Math.sin(Math.PI*u)*Math.sin(Math.PI*v);
                 if (aback>0) camber=camber*Math.max(0,1-2*aback)
-                        -.15*Math.min(width,height*opening)*Math.max(0,2*aback-1)*Math.sin(Math.PI*u)*Math.sin(Math.PI*v);
+                        -.22*Math.min(width,height*opening)*Math.max(0,2*aback-1)*Math.sin(Math.PI*u)*Math.sin(Math.PI*v);
                 double recovery=opening*(camber-p.z[i])*32;
                 double edge=Math.pow(Math.abs(u*2-1),4)+v*v*v;
                 double flutter=flow*edge*Math.sin(time*13-v*8+u*6)*(.42+.7*Math.abs(across)/(flow+1));

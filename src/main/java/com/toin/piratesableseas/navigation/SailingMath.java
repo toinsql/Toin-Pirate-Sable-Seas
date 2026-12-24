@@ -7,6 +7,8 @@ public final class SailingMath {
     private SailingMath() {}
     public record Wind(double x, double z) {}
 
+    /** Cut of the studding sails, which go outside a square sail instead of on a mount of their own. */
+    static final int STUD=14;
     static final float OUTPUT_LOCK=45, RATIO=12, OUTPUT_STEP=.75f;
     // Integrate across tick boundaries while awaiting a server echo. Never run more than
     // three ticks ahead, and return to the actual shaft angle when input stops.
@@ -113,6 +115,7 @@ public final class SailingMath {
     }
     static double area(int cut,byte[] p) {
         if (ForeAft.is(cut)) return ForeAft.of(cut).fill;
+        if (cut==STUD) return 2;
         if (cut != 4) return areaFactor(cut);
         double sum=0;
         for (int i=0;i<16;i++) sum+=span(cut,i/16.,p)+span(cut,(i+1)/16.,p);

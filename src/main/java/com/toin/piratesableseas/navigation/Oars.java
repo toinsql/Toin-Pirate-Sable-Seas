@@ -32,13 +32,13 @@ final class Oars {
         var sail=Navigation.bowSail(sweep);
         var side=sweep.supportFacing();
         if(sail!=null && sail.facing().getAxis()!=side.getAxis()) return sail.facing();
-        // Without canvas the rudder tells the stern.
-        for(var r:Navigation.shipmates(sweep,Rig.RUDDER)) {
+        // Without canvas the rudder tells the stern and a stay tells the bow.
+        for(var mark:new Rig[]{Rig.RUDDER,Rig.STAY}) for(var r:Navigation.shipmates(sweep,mark)) {
             var d=side.getClockWise();
             int ahead=(sweep.getBlockPos().getX()-r.getBlockPos().getX())*d.getStepX()+(sweep.getBlockPos().getZ()-r.getBlockPos().getZ())*d.getStepZ();
-            if(ahead!=0) return ahead>0?d:d.getOpposite();
+            if(ahead!=0) return ahead>0==(mark==Rig.RUDDER)?d:d.getOpposite();
         }
-        return side.getClockWise();
+        return side.getAxis()==Direction.Axis.X?Direction.NORTH:Direction.WEST;
     }
     /** Keys from the player at one sweep. Every sweep of the ship follows. */
     static int row(ServerLevel level,RigEntity sweep,int ahead,int turn) {
@@ -60,7 +60,8 @@ final class Oars {
         long now=level.getGameTime();
         if(now-r.lastOperatorTick>5 || now<r.lastOperatorTick) { r.stroke=0; r.sync(); return; }
         var out=r.supportFacing();
-        var bow=bow(level,r);
+        // The order came with the bow in it, so both sides agree on the way ahead.
+        var bow=Direction.from2DDataValue(r.angle);
         var blade=localToWorld(level,r.getBlockPos().getCenter().relative(out,REACH));
         var q=getOrientationFor(level,r.getBlockPos());
         if(blade==null || q==null) return;

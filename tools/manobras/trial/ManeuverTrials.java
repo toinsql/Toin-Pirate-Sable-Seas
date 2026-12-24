@@ -85,7 +85,7 @@ public final class ManeuverTrials {
     private static double tilt(ServerSubLevel ship) { return Math.toDegrees(Math.acos(Math.clamp(ship.logicalPose().transformNormal(new Vector3d(0,1,0)).y,-1,1))); }
     private static final class Run {
         String name; ServerSubLevel ship; Yard.Plan plan; Rotation turn; List<RigEntity> sails=new ArrayList<>();
-        double full,back,tilt,bearing; int n,m,stopped=-1; Vector3d from;
+        double full,back,tilt,bearing; int n,m,stopped=-1,stud; Vector3d from;
         boolean broken() { return ship.isRemoved(); }
         double bearing() { var w=RigFit.wind(ship.getLevel(),sails.getFirst()); return ForeAft.bearing(w.z,w.x); }
     }
@@ -101,7 +101,8 @@ public final class ManeuverTrials {
             if(t==0) for(int k=0;k<2;k++) for(var turn:Rotation.values()) {
                 var r=new Run();
                 r.plan=k==0?Yard.boat():Yard.rigged(); r.turn=turn; r.name=(k==0?"barco":"brigue")+" proa "+turn.rotate(Direction.NORTH);
-                r.ship=Yard.launch(l,new BlockPos(150+turn.ordinal()*75,63,k==0?70:200),r.plan.turned(turn));
+                int[][] berth={{100,120,170,60,140,40,330,100},{380,290,450,110,420,170,580,60}};
+                r.ship=Yard.launch(l,new BlockPos(berth[k][2*turn.ordinal()],63,berth[k][2*turn.ordinal()+1]),r.plan.turned(turn));
                 runs.add(r);
             }
             if(t==20) for(var r:runs) {
@@ -115,13 +116,14 @@ public final class ManeuverTrials {
                 r.tilt=Math.max(r.tilt,tilt(r.ship));
                 double v=ahead(r.ship,r.turn);
                 if(t>500 && t<=600) { r.full+=v; r.n++; r.bearing+=r.bearing(); }
+                r.stud=Math.max(r.stud,r.sails.getFirst().studOpen);
                 if(t==600) {
                     int heard=Navigation.order(l,r.sails.getFirst().getBlockPos(),true);
                     if(heard!=r.sails.size()) say("re %s: %d velas ouviram de %d",r.name,heard,r.sails.size());
                 }
                 if(t>600 && r.stopped<0 && v<=0) r.stopped=t-600;
                 if(t>1100 && t<=1300) { r.back+=v; r.m++; }
-                if(t==1300) say("re %s: vento a %.0f graus, avante %.2f, parou em %.1f s, para tras %.2f, inclina ate %.0f, pano %d de %d",r.name,r.bearing/r.n,r.full/r.n,r.stopped/20.,r.back/r.m,r.tilt,r.sails.getFirst().aback,RigEntity.ABACK);
+                if(t==1300) say("re %s: vento a %.0f graus, avante %.2f, parou em %.1f s, para tras %.2f, inclina ate %.0f, pano %d de %d, cutelos %d",r.name,r.bearing/r.n,r.full/r.n,r.stopped/20.,r.back/r.m,r.tilt,r.sails.getFirst().aback,RigEntity.ABACK,r.stud);
                 if(t==1301) Navigation.order(l,r.sails.getFirst().getBlockPos(),false);
                 if(t==1900) say("re %s: de volta avante a %.2f",r.name,v);
             }
@@ -133,6 +135,11 @@ public final class ManeuverTrials {
                 if(r.stopped<0 || r.stopped>400) bad.add(r.name+" demorou a parar: "+r.stopped);
                 if(r.tilt>50) bad.add(r.name+" virou "+r.tilt);
                 Basin.drop(r.ship);
+            }
+            // De vento em popa os cutelos abrem; contra o vento ficam guardados.
+            for(var r:runs) if(!r.plan.name.equals("barco")) {
+                if(r.bearing/r.n>135 && r.stud<RigEntity.STUD_TIME) bad.add(r.name+" nao abriu os cutelos");
+                if(r.bearing/r.n<90 && r.stud>0) bad.add(r.name+" abriu os cutelos contra o vento");
             }
             OceanCurrents.setEnabled(true);
             test.assertTrue(bad.isEmpty(),"re: "+bad);
@@ -148,11 +155,12 @@ public final class ManeuverTrials {
         OceanCurrents.setEnabled(false);
         var runs=new ArrayList<Run>();
         var mains=List.of(ForeAft.GAFF,ForeAft.BERMUDA,ForeAft.LATEEN,ForeAft.JUNK,ForeAft.CLAW);
-        run(test,1100,t->{
+        run(test,500,t->{
             if(t==0) for(int k=0;k<mains.size();k++) for(var turn:Rotation.values()) {
                 var r=new Run();
                 r.plan=Yard.boat(); r.turn=turn; r.name=mains.get(k).name()+" proa "+turn.rotate(Direction.NORTH);
-                r.ship=Yard.launch(l,new BlockPos(130+k*82,63,44+turn.ordinal()*72),r.plan.turned(turn));
+                int[] lane={295,40,130,80};
+                r.ship=Yard.launch(l,new BlockPos(110+k*82+(turn==Rotation.CLOCKWISE_180?41:0),63,lane[turn.ordinal()]),r.plan.turned(turn));
                 runs.add(r);
             }
             if(t==20) for(int i=0;i<runs.size();i++) {
@@ -163,10 +171,10 @@ public final class ManeuverTrials {
             for(var r:runs) {
                 if(r.broken() || t<40) continue;
                 r.tilt=Math.max(r.tilt,tilt(r.ship));
-                if(t>450 && t<=550) { r.full+=ahead(r.ship,r.turn); r.n++; r.bearing+=r.bearing(); }
-                if(t==551) say("velas %s: vento a %.0f graus, %.2f m/s, retranca %d, inclina ate %.0f, pressao %.1f",r.name,r.bearing/r.n,r.full/r.n,r.sails.getFirst().angle,r.tilt,r.sails.getFirst().pressure);
+                if(t>330 && t<=430) { r.full+=ahead(r.ship,r.turn); r.n++; r.bearing+=r.bearing(); }
+                if(t==431) say("velas %s: vento a %.0f graus, %.2f m/s, retranca %d, inclina ate %.0f, pressao %.1f",r.name,r.bearing/r.n,r.full/r.n,r.sails.getFirst().angle,r.tilt,r.sails.getFirst().pressure);
             }
-            if(t<1100) return;
+            if(t<500) return;
             var bad=new ArrayList<String>();
             for(var r:runs) {
                 if(r.broken()) { bad.add(r.name+" sumiu"); continue; }

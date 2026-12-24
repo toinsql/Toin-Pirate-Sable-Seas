@@ -276,6 +276,19 @@ public final class Navigation {
                 else r.setChanged();
                 if (r.aback==RigEntity.ABACK/2 && r.opening>0) RigSounds.play(r,net.minecraft.sounds.SoundEvents.WOOL_BREAK,.9f,.55f);
             }
+            if (r.stud>0) {
+                // Run out only before the wind, with the whole sail set.
+                if (level.getGameTime()%10==0) {
+                    var w=RigFit.wind(level,r);
+                    double b=ForeAft.bearing(w.z,w.x);
+                    r.running=r.opening==60 && r.target==60 && r.aback==0 && Math.hypot(w.x,w.z)>.5 && b>(r.running?112:122);
+                }
+                if (r.running ? r.studOpen<RigEntity.STUD_TIME : r.studOpen>0) {
+                    r.studOpen+=r.running?1:-1;
+                    if (r.studOpen%5==0) r.sync();
+                    else r.setChanged();
+                }
+            }
             if (r.foreAft()) { if (r.damage<4 && level.getGameTime()%2==0) RigFit.tend(r); }
             else if (r.hasSail && r.damage<4 && r.angle!=r.trimTarget) {
                 r.angle+=Math.clamp(r.trimTarget-r.angle,-2,2);
@@ -410,7 +423,7 @@ public final class Navigation {
                 }
                 pressure=set>=0 ? pressure*set : Math.abs(pressure)*set;
                 int bracing=Integer.bitCount(r.supportMask);
-                if (Math.abs(pressure)*r.opening/60 > 15+3*r.material+bracing && r.damage<4) {
+                if (Math.abs(pressure)*r.opening/60 > 15+3*r.material+bracing+(r.foreAft() && r.kindOfSail()==ForeAft.JUNK?6:0) && r.damage<4) {
                     if (++r.overload >= 400) {
                         r.damage++;
                         RigSounds.damage(r);
@@ -429,6 +442,7 @@ public final class Navigation {
                     double target = r.foreAft() ? r.kindOfSail().targetSpeed(mass,wind.dot(bow),wind.dot(side),r.angle,r.auto)
                             : SailingMath.targetSpeed(mass,wind.dot(bow),wind.dot(side),trim);
                     double drive=SailingMath.combinedAcceleration(mass,total,strongest,fwd,target);
+                    if (r.foreAft()) drive*=r.kindOfSail().power(wind.dot(bow),wind.dot(side),r.angle,r.auto);
                     ahead = Math.min(5.6,drive*SailingMath.windLoad(pressure)) * active*set/total;
                 } else if (set<0) {
                     double target=SailingMath.sternway(mass,wind.dot(bow),wind.dot(side));

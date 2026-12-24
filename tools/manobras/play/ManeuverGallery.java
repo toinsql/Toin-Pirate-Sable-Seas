@@ -36,6 +36,7 @@ public final class ManeuverGallery {
     private static final List<ServerSubLevel> ships=new ArrayList<>();
     private static final List<Yard.Plan> plans=new ArrayList<>();
     private static int subject;
+    private static Rotation turn=Rotation.NONE;
     private static Vec3 eye=Vec3.ZERO,aim=Vec3.ZERO;
     private static boolean filming;
     private static final TreeMap<Long,List<Consumer<ServerLevel>>> script=new TreeMap<>();
@@ -99,7 +100,8 @@ public final class ManeuverGallery {
         if(script.isEmpty()) done=0;
     }
     private static Vec3 around(ServerSubLevel ship,Vec3 off) {
-        var f=ship.logicalPose().transformNormal(new Vector3d(0,0,-1));
+        var bow=turn.rotate(Direction.NORTH);
+        var f=ship.logicalPose().transformNormal(new Vector3d(bow.getStepX(),0,bow.getStepZ()));
         double k=Math.max(.01,Math.hypot(f.x,f.z)),fx=f.x/k,fz=f.z/k;
         var p=ship.logicalPose().position();
         return new Vec3(p.x()+fx*off.z-fz*off.x,63+off.y,p.z()+fz*off.z+fx*off.x);
@@ -124,41 +126,54 @@ public final class ManeuverGallery {
             case "postos" -> stations();
             case "filme" -> movie();
             case "molde" -> loft();
+            case "cutelo" -> studs();
             default -> say("cena desconhecida "+SCENE);
         }
     }
     /** Um barco com cada vela, lado a lado, e um retrato de cada um. */
     private static void fleet() {
-        at(160,l->{ for(int i=0;i<FLEET.length;i++) put(l,Yard.boat(),(i-4)*17,(i%2)*9); });
+        at(160,l->{ for(int i=0;i<FLEET.length;i++) put(l,Yard.boat(),(i%5-2)*30+(i/5)*15,(i/5)*34); });
         at(180,l->{ for(int i=0;i<FLEET.length;i++) {
             var k=FLEET[i];
             Yard.dress(l,ships.get(i),plans.get(i),Rotation.NONE,k.stay?ForeAft.GAFF:k,DYES[i]);
             if(k==ForeAft.STAYSAIL) Yard.hang(rig(l,i,0,5,plans.get(i).bow()-3),k.cut(),7,8,DYES[i],Direction.NORTH);
         } });
-        look(181,4,-62,30,34,0,6,0);
+        look(181,2,-70,34,34,8,3,-14);
         shot(330,"todos");
-        look(340,4,58,24,30,0,6,0);
+        look(340,2,10,20,62,0,5,-14);
         shot(380,"todos2");
         for(int i=0;i<FLEET.length;i++) {
             look(400+i*70,i,-15,8,-7,0,8,0);
             shot(455+i*70,"vela-"+FLEET[i].name().toLowerCase(Locale.ROOT));
         }
-        at(1040,l->{ for(int i=0;i<FLEET.length;i++) for(var r:List.of(rig(l,i,0,13,-1),rig(l,i,0,5,plans.get(i).bow()-3))) { r.target=r.opening=i%2==0?0:28; r.sync(); } });
-        look(1041,4,-40,20,24,0,6,0);
+        at(1040,l->{ for(int i=0;i<FLEET.length;i++) for(var r:Arrays.asList(rig(l,i,0,13,-1),rig(l,i,0,5,plans.get(i).bow()-3))) if(r!=null) { r.target=r.opening=i%2==0?0:28; r.sync(); } });
+        look(1041,2,-50,24,30,4,4,-12);
         shot(1120,"recolhidas");
         look(1130,2,-14,8,-6,0,8,0); shot(1190,"latina-recolhida");
         look(1200,0,-14,8,-6,0,8,0); shot(1260,"carangueja-recolhida");
         at(1270,l->{});
     }
+    /** Brigue de vento em popa: os cutelos abrem sozinhos nas pontas das vergas. */
+    private static void studs() {
+        at(160,l->{ ships.add(Yard.launch(l,sea,Yard.rigged().turned(Rotation.CLOCKWISE_90))); plans.add(Yard.rigged()); turn=Rotation.CLOCKWISE_90; });
+        at(180,l->Yard.square(l,ships.getFirst(),plans.getFirst(),turn,0xf4e7c8));
+        look(181,0,22,14,34,0,13,0);
+        for(int i=0;i<5;i++) shot(200+i*12,"abrindo"+i);
+        shot(330,"proa");
+        look(340,0,-26,16,-28,0,13,0);
+        shot(400,"popa");
+        at(404,l->{ for(int z:Yard.MASTS) { var r=Yard.rig(l,ships.getFirst(),plans.getFirst(),turn,0,15,z-1); say(String.format(Locale.ROOT,"cutelo aberto %d de %d, area %.0f",r.studOpen,RigEntity.STUD_TIME,r.area())); } });
+        at(410,l->{});
+    }
     private static void astern() {
         at(160,l->put(l,Yard.rigged(),0,0));
         at(180,l->Yard.square(l,ships.getFirst(),plans.getFirst(),Rotation.NONE,0xf4e7c8));
-        look(181,0,36,18,-26,0,11,0);
+        look(181,0,24,13,24,0,13,0);
         shot(420,"avante");
         at(430,l->say("ouviram "+Navigation.order(l,find(0,0,11,13),true)));
         for(int i=0;i<4;i++) shot(440+i*10,"virando"+i);
         shot(520,"re1");
-        look(530,0,30,14,30,0,10,-4);
+        look(530,0,22,16,-24,0,13,-2);
         shot(620,"re2");
         look(640,0,-7,30,-22,0,14,-6);
         shot(700,"re3");
@@ -215,7 +230,13 @@ public final class ManeuverGallery {
         at(850,l->stand(l,0,1,4,2));
         at(866,l->WinchControl.board(hero(l),rig(l,0,0,15,-1),null,WinchControl.WEATHER));
         shot(900,"vento");
-        at(910,l->{});
+        on(904,mc->hold(mc,mc.options.keyShift,true)); on(910,mc->hold(mc,mc.options.keyShift,false));
+        // Remo longo, com a vela recolhida.
+        at(916,l->{ for(var r:List.of(rig(l,0,0,13,-1),rig(l,0,0,5,plans.get(0).bow()-3))) { r.target=0; r.sync(); } stand(l,0,1,4,0); });
+        at(936,l->say("remo "+WinchControl.board(hero(l),rig(l,0,3,4,0),null,WinchControl.OAR)));
+        shot(960,"remo");
+        on(962,mc->hold(mc,mc.options.keyUp,true)); shot(990,"remo-avante"); shot(1006,"remo-avante2"); on(1008,mc->hold(mc,mc.options.keyUp,false));
+        at(1012,l->{});
     }
     /** A bancada com as velas de lado. */
     private static void loft() {
@@ -247,20 +268,20 @@ public final class ManeuverGallery {
         at(180,l->{ Yard.square(l,ships.get(0),plans.get(0),Rotation.NONE,0xf4e7c8); Yard.dress(l,ships.get(1),plans.get(1),Rotation.NONE,ForeAft.GAFF,0xb5562c); });
         look(181,0,38,17,-24,0,11,0);
         int n=0;
-        for(int t=300;t<560;t+=2) shot(t,String.format("q%04d",n++));
+        for(int t=300;t<560;t++) shot(t,String.format("q%04d",n++));
         at(360,l->Navigation.order(l,find(0,0,11,13),true));
         look(470,0,26,12,32,0,10,-4);
         // Segunda parte: na pele de quem gira a verga.
         at(562,l->{ stand(l,0,-3,7,-3); show(true); });
         at(584,l->{ var c=rig(l,0,-3,7,-6); WinchControl.board(hero(l),c,SheetTool.endpoint(c),WinchControl.BRACE); });
-        for(int t=584;t<720;t+=2) shot(t,String.format("q%04d",n++));
+        for(int t=584;t<720;t++) shot(t,String.format("q%04d",n++));
         on(630,mc->hold(mc,mc.options.keyUp,true)); on(650,mc->hold(mc,mc.options.keyUp,false));
         on(656,mc->hold(mc,mc.options.keyRight,true)); on(700,mc->hold(mc,mc.options.keyRight,false));
         on(722,mc->hold(mc,mc.options.keyShift,true)); on(728,mc->hold(mc,mc.options.keyShift,false));
         // Terceira: a carangueja do barco, do mastro.
         at(740,l->stand(l,1,1,4,3));
         at(760,l->WinchControl.board(hero(l),find(1,0,5,-1),rig(l,1,0,13,-1),rig(l,1,0,13,-1),WinchControl.HAND));
-        for(int t=760;t<920;t+=2) shot(t,String.format("q%04d",n++));
+        for(int t=760;t<920;t++) shot(t,String.format("q%04d",n++));
         on(800,mc->hold(mc,mc.options.keyRight,true)); on(826,mc->hold(mc,mc.options.keyRight,false));
         on(836,mc->hold(mc,mc.options.keyUp,true)); on(852,mc->hold(mc,mc.options.keyUp,false));
         on(858,mc->hold(mc,mc.options.keyDown,true)); on(884,mc->hold(mc,mc.options.keyDown,false));

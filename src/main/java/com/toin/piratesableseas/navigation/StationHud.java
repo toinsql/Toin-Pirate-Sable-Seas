@@ -18,7 +18,7 @@ public final class StationHud {
         var t=stack.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA,net.minecraft.world.item.component.CustomData.EMPTY).copyTag();
         if(!t.contains("Width")) return null;
         int cut=t.getInt("Cut");
-        return RigEntity.title(cut)+" • "+t.getInt("Width")+" × "+t.getInt("Height")+(ForeAft.is(cut)?ForeAft.of(cut).stay?" • vai num estai":" • vai num aro de mastro":" • vai numa verga");
+        return RigEntity.title(cut)+" • "+t.getInt("Width")+" × "+t.getInt("Height")+(ForeAft.is(cut)?ForeAft.of(cut).stay?" • vai num estai":" • vai num aro de mastro":cut==SailingMath.STUD?" • vai nas pontas de uma verga com vela":" • vai numa verga");
     }
     private static int fade(int rgb,double a) { return (int)(Math.clamp(a,0,1)*255)<<24|rgb; }
 
@@ -60,6 +60,7 @@ public final class StationHud {
                 lines.add((r.set()<0?"Ré • força ":r.aback>0?"Virando o pano • ":"Rende ")+Math.round(100*share)+"%");
                 tone=r.aback>0?RED:share>.88?GREEN:share>.7?GOLD:RED;
                 lines.add(Math.round(speed*10)/10.+" m/s • "+course(wind));
+                if(r.stud>0) lines.add(r.studOpen>0?"Cutelos abertos":"Cutelos esperam vento de popa");
                 if(r.foreAft()) lines.add(r.auto?"Escota automática":"Escota na mão "+Math.abs(r.angle)+"°");
                 if(w.duty()!=WinchControl.BRACE) { keys.add(up); keys.add("recolher"); keys.add(down); keys.add("abrir"); }
                 if(w.duty()!=WinchControl.REEF) { keys.add(left+" "+right); keys.add(r.foreAft()?"escota":"girar"); }

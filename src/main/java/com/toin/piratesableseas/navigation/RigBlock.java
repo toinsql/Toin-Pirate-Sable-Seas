@@ -105,7 +105,10 @@ public final class RigBlock extends Block implements EntityBlock {
     }
     @Override public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof RigEntity rig
-                && rig.hasSail) popResource(level, pos, rig.pack());
+                && rig.hasSail) {
+            popResource(level, pos, rig.pack());
+            if (rig.stud > 0) popResource(level, pos, rig.packStud());
+        }
         return super.playerWillDestroy(level,pos,state,player);
     }
 }

@@ -56,6 +56,11 @@ enum ForeAft {
         double off=(Math.abs(angle)-best(bearing))/48;
         return Math.max(.3,1-off*off);
     }
+    /** Strength of the pull on this course, around 1 with the wind abeam. */
+    double power(double along,double across,double angle,boolean auto) {
+        double b=bearing(along,across);
+        return .45+.85*push(b)/.64*(auto?AUTO:trimmed(b,angle));
+    }
     /** Speed this sail can hold, on the same scale as SailingMath.targetSpeed. */
     double targetSpeed(double mass,double along,double across,double angle,boolean auto) {
         double speed=Math.hypot(along,across);

@@ -32,7 +32,7 @@ gradle.beforeProject { project ->
             game.dir('config').asFile.mkdirs()
             new File(game.asFile,'defaultconfigs').mkdirs(); new File(game.asFile,'defaultconfigs/sableseas-giants.toml').text='[spawning]\nnatural = false\n[events]\nnatural = false\n'
             game.file('config/fml.toml').asFile.text = 'earlyWindowControl = false\n'
-            game.file('options.txt').asFile.text = 'tutorialStep:none\nonboardAccessibility:false\npauseOnLostFocus:false\nrenderDistance:8\nsimulationDistance:8\nguiScale:2\nmaxFps:60\nlang:pt_br\n'
+            game.file('options.txt').asFile.text = 'tutorialStep:none\nonboardAccessibility:false\npauseOnLostFocus:false\nrenderDistance:12\nsimulationDistance:10\nguiScale:2\nmaxFps:60\nlang:pt_br\n'
         }
         project.neoForge.runs.create('maneuverGallery') {
             client()

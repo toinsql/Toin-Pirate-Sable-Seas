@@ -252,9 +252,10 @@ public final class Yard {
         var all=new ArrayList<RigEntity>();
         for(int z:MASTS) for(int y:new int[]{15,23}) {
             var yard=rig(l,ship,p,r,0,y,z-1);
-            hang(yard,y==15?0:3,y==15?11:9,y==15?7:6,color,bow);
+            hang(yard,y==15?0:3,y==15?11:9,6,color,bow);
             line(rig(l,ship,p,r,y==15?-3:3,7,z+2),yard,y==15?1:-1);
             line(rig(l,ship,p,r,y==15?-3:3,7,z+1),yard,1);
+            if(y==15) yard.stud=3;
             all.add(yard);
         }
         return all;

@@ -126,6 +126,7 @@ public final class RigRenderer implements BlockEntityRenderer<RigEntity> {
                 int span=r.measured ? r.visualLayout().span() : r.width;
                 spar(vc,pose.last(),light,span);
                 cloth(r,now,pose,source,light,m);
+                if (r.stud>0) StudSail.draw(this,r,now,m.aboard ? r.pressure : 5,pose,source,light);
                 WindTrails.sail(r,now,pose.last(),m);
             } else if (r.kind==Rig.YARD && !r.visualLayout().occupied()) {
                 spar(vc,pose.last(),light,1);

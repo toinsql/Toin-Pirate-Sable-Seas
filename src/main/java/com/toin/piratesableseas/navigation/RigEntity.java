@@ -32,6 +32,10 @@ public final class RigEntity extends BlockEntity {
     boolean swinging;
     /** What a sweep is doing: -1 backs water, 1 pulls ahead. */
     int stroke;
+    /** Width of the studding sails at each end of the yard, and how far they are run out. */
+    static final int STUD_TIME=30;
+    int stud,studOpen;
+    boolean running;
     boolean foreAft() { return hasSail && ForeAft.is(cut); }
     ForeAft kindOfSail() { return ForeAft.of(cut); }
     /** 1 when the canvas drives ahead, -1 when it lies flat aback. */
@@ -120,7 +124,8 @@ public final class RigEntity extends BlockEntity {
         return installationSide(d,hit.getDirection(),dx*d.getStepX()+dz*d.getStepZ());
     }
     double area() {
-        return !hasSail ? 0 : width * height * SailingMath.area(cut,profile) * opening / 60.0 * (4 - damage) / 4;
+        return !hasSail ? 0 : (width * height * SailingMath.area(cut,profile) + 1.8 * stud * height * studOpen / STUD_TIME)
+                * opening / 60.0 * (4 - damage) / 4;
     }
 
     void sync() {
@@ -141,7 +146,7 @@ public final class RigEntity extends BlockEntity {
         if (art.length > 0) t.putByteArray("Art",art.clone());
     }
     private void readPlan(CompoundTag t) {
-        cut = Math.clamp(t.getInt("Cut"),0,ForeAft.LAST);
+        cut = Math.clamp(t.getInt("Cut"),0,SailingMath.STUD);
         profile = t.getByteArray("Profile");
         if (!SailingMath.validProfile(profile)) profile = SailingMath.fullProfile();
         width = t.contains("Width") ? Math.clamp(t.getInt("Width"),2,12) : 5;
@@ -176,6 +181,7 @@ public final class RigEntity extends BlockEntity {
         if (hasSail) t.putInt("TrimTarget",trimTarget);
         if (aback>0 || backing) { t.putInt("Aback",aback); t.putBoolean("Backing",backing); }
         if (foreAft()) { t.putBoolean("Sheeted",!auto); t.putFloat("Rake",rake); }
+        if (stud>0) { t.putInt("Stud",stud); t.putInt("StudOpen",studOpen); }
         t.putInt("Opening",opening);
         if (stroke!=0) t.putInt("Stroke",stroke);
         t.putInt("Target",target);
@@ -205,6 +211,8 @@ public final class RigEntity extends BlockEntity {
         backing=t.getBoolean("Backing");
         auto=!t.getBoolean("Sheeted");
         rake=Math.clamp(t.getFloat("Rake"),0f,4f);
+        stud=hasSail ? Math.clamp(t.getInt("Stud"),0,4) : 0;
+        studOpen=Math.clamp(t.getInt("StudOpen"),0,STUD_TIME);
         opening = Math.clamp(t.getInt("Opening"),0,60);
         stroke=Math.clamp(t.getInt("Stroke"),-1,1);
         target = Math.clamp(t.getInt("Target"),0,60);
@@ -250,8 +258,15 @@ public final class RigEntity extends BlockEntity {
                 || s.is(Items.LEATHER) || s.is(Items.PAPER)));
     }
 
+    ItemStack packStud() {
+        var spare=Rig.SAIL.get().getDefaultInstance();
+        var t=new CompoundTag();
+        t.putInt("Cut",SailingMath.STUD); t.putInt("Width",stud); t.putInt("Height",height); t.putInt("Color",color);
+        spare.set(DataComponents.CUSTOM_DATA,CustomData.of(t));
+        return spare;
+    }
     static String title(int cut) {
-        return ForeAft.is(cut) ? ForeAft.of(cut).title : new String[]{"Retangular","Triangular","Buja","Trapezoidal","Livre"}[Math.clamp(cut,0,4)];
+        return cut==SailingMath.STUD ? "Cutelo" : ForeAft.is(cut) ? ForeAft.of(cut).title : new String[]{"Retangular","Triangular","Buja","Trapezoidal","Livre"}[Math.clamp(cut,0,4)];
     }
     static void tell(Player p, String msg) { p.displayClientMessage(Component.literal(msg),true); }
 
@@ -305,7 +320,7 @@ public final class RigEntity extends BlockEntity {
                 readPlan(s.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag());
                 damage = 0;
             } else if (s.is(Items.PAPER)) art = reverse = new byte[0];
-            else cut = ForeAft.is(cut) ? 0 : (cut + 1) % 4;
+            else cut = cut>=ForeAft.FIRST ? 0 : (cut + 1) % 4;
             if (!s.is(ItemTags.WOOL)) RigSounds.play(this,SoundEvents.BOOK_PAGE_TURN,.53f,1.13f);
             tell(p,title(cut) + " • " + width + " × " + height
                     + " • " + new String[]{"Algodão","Lona","Lona reforçada"}[material]);
@@ -338,7 +353,20 @@ public final class RigEntity extends BlockEntity {
             else SheetTool.operate(this,p);
             return;
         } else if (kind.carrier()) {
-            if (s.is(Rig.SAIL.get()) && !hasSail) {
+            var cloth=s.is(Rig.SAIL.get()) ? s.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag() : null;
+            if (cloth!=null && cloth.getInt("Cut")==SailingMath.STUD) {
+                if (kind!=Rig.YARD || !hasSail || foreAft()) { tell(p,"Cutelo • vai numa verga que já tem vela redonda"); return; }
+                if (stud>0) { tell(p,"Esta verga já tem cutelos"); return; }
+                stud=Math.clamp(cloth.getInt("Width"),2,4);
+                studOpen=0;
+                RigSounds.tie(this);
+                s.consume(1,p);
+                tell(p,"Cutelos • abrem sozinhos com o vento por trás e a vela toda aberta");
+            } else if (s.is(Items.SHEARS) && stud>0) {
+                p.getInventory().placeItemBackInInventory(packStud());
+                stud=studOpen=0;
+                RigSounds.play(this,SoundEvents.SHEEP_SHEAR,.68f,1.1f);
+            } else if (s.is(Rig.SAIL.get()) && !hasSail) {
                 var plan=s.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();
                 var bow=Navigation.bowSail(this);
                 if (ForeAft.is(plan.getInt("Cut"))) {
