@@ -112,6 +112,26 @@ public final class Yard {
         woolMast(p,-2,12,7,7);
         return p;
     }
+    /** Barco pequeno de toras, 10 x 7 x 4 de casco, mastro de 14 com vergas de 5 e de 13: as medidas de um navio de jogador de verdade. */
+    public static Plan cutter() {
+        var p=new Plan("barquinho",10,7,4);
+        int[][] layers={{8,1},{9,2},{10,3},{10,3}};
+        for(int y=0;y<4;y++) for(int z=0;z<layers[y][0];z++) for(int x=-layers[y][1];x<=layers[y][1];x++) {
+            int l=layers[y][0],w=layers[y][1];
+            if((z==0 || z==l-1) && Math.abs(x)==w && w>1) continue;
+            boolean edge=y==0 || y==3 || z==0 || z==l-1 || Math.abs(x)==w || (z==1 || z==l-2) && Math.abs(x)==w-1;
+            if(edge) p.put(x,y,z-5,Blocks.OAK_LOG);
+        }
+        for(int z=0;z<10;z++) for(int s=-1;s<=1;s+=2) p.put(s*(z==0 || z==9?2:3),4,z-5,Blocks.OAK_WOOD);
+        for(int x=-1;x<=1;x++) p.put(x,4,4,Blocks.OAK_WOOD);
+        for(int i=0;i<5;i++) p.put(0,4,-5-i,Blocks.OAK_LOG);
+        for(int y=4;y<18;y++) p.put(0,y,-1,Rig.MAST.block.get());
+        for(int x=-2;x<=2;x++) p.put(x,10,-2,Rig.YARD.block.get());
+        for(int x=-6;x<=6;x++) p.put(x,17,-2,Rig.YARD.block.get());
+        p.put(-1,4,-1,Rig.SAIL_WINCH.block.get()); p.put(1,4,-1,Rig.SAIL_WINCH.block.get());
+        p.put(0,4,2,Rig.WHEEL.get()); p.put(2,4,3,Rig.SAIL_LOFT.block.get());
+        return p;
+    }
     public static Plan brig(String name) {
         var p=hull(name,33,11,7,3);
         fittings(p,true);
@@ -136,6 +156,7 @@ public final class Yard {
         return switch(kind) {
             case "casco_vazio" -> hull(kind,33,11,7);
             case "chalupa" -> sloop();
+            case "barquinho" -> cutter();
             case "brigue" -> brig(kind);
             case "brigue_canhoes" -> { var p=brig(kind); guns(p,7,-10,4); yield p; }
             case "brigue_pedra" -> { var p=brig(kind); for(int z=p.bow();z<=p.stern();z++) for(int x=-5;x<=5;x++) if(p.shell(x,0,z) || p.hull(x,1,z) && !p.shell(x,1,z) && !p.has(x,1,z)) p.put(x,p.shell(x,0,z)?0:1,z,Blocks.COBBLESTONE); yield p; }

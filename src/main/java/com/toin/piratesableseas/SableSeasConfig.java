@@ -15,6 +15,7 @@ public class SableSeasConfig {
     public static final ModConfigSpec SERVER_SPEC;
     public static final ModConfigSpec.ConfigValue<String> calmZones;
     public static final ModConfigSpec.BooleanValue displacement;
+    public static final ModConfigSpec.DoubleValue hullAssist, balanceAssist;
     public static final ModConfigSpec.BooleanValue sailImages;
     public static final ModConfigSpec.BooleanValue floodingEnabled;
     public static final ModConfigSpec.DoubleValue floodRate;
@@ -137,6 +138,11 @@ public class SableSeasConfig {
                 .define("calmZones","dimension minecraft:the_nether");
         displacement=serverBuilder.comment("Use geometry and physical mass instead of legacy water support.")
                 .worldRestart().define("displacement",true);
+        hullAssist=serverBuilder.comment("Help for hulls heavier than wood, so they ride higher than their weight alone would let them.",
+                        "0 is fully realistic. Wooden hulls and the ready-made ships do not need it and never change. Flood water cancels it.")
+                .defineInRange("hullAssist",0.6,0.0,1.0);
+        balanceAssist=serverBuilder.comment("Hidden ballast for hulls with tall masts and high cabins. 0 is fully realistic and lets top-heavy ships capsize.")
+                .defineInRange("balanceAssist",0.8,0.0,1.0);
         serverBuilder.push("flooding");
         floodingEnabled = serverBuilder.define("enabled", true);
         floodRate = serverBuilder.defineInRange("rate", 0.3, 0.0, 10.0);

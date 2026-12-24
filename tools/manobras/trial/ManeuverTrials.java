@@ -38,18 +38,18 @@ public final class ManeuverTrials {
         run(test,4200,t->{
             if(t==0) {
                 int i=0;
-                for(var kind:List.of("casco_vazio","chalupa","brigue","brigue_canhoes","brigue_pedra","brigue_portinholas","brigue_macico","brigue_furado","brigue_cobre","galeao")) {
+                for(var kind:List.of("casco_vazio","barquinho","chalupa","brigue","brigue_canhoes","brigue_pedra","brigue_portinholas","brigue_macico","brigue_furado","brigue_cobre","galeao")) {
                     var p=Yard.plan(kind);
                     var r=new Row();
                     r.name=kind; r.depth=p.depth; r.blocks=p.blocks.size();
-                    r.ship=Yard.launch(l,new BlockPos(130+(i%5)*50,61,60+(i/5)*70),p.blocks);
+                    r.ship=Yard.launch(l,new BlockPos(130+(i%4)*55,63,46+(i/4)*64),p.blocks);
                     rows.add(r); i++;
                 }
                 i=0;
                 for(var id:List.of("corsair","merchant","ghost")) {
                     var r=new Row();
                     r.name="pronto "+id; r.depth=9; r.blocks=1307;
-                    r.ship=Basin.ready(l,"sableseas:"+id,150+i++*70,220,0);
+                    r.ship=Basin.ready(l,"sableseas:"+id,150+i++*70,262,0);
                     rows.add(r);
                 }
             }

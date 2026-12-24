@@ -64,6 +64,11 @@ public final class ShipFloodManager {
         var s=LEVELS.getOrDefault(level,Map.of()).get(id);
         return s==null || !SableSeasConfig.floodingEnabled.get()?new double[4]:s.load.clone();
     }
+    /** Part of the hold that is under water, from 0 to 1. */
+    public static double share(ServerLevel level,String id) {
+        var s=LEVELS.getOrDefault(level,Map.of()).get(id);
+        return s==null?0:Math.min(1,s.grid.totalVolume()/(double)Math.max(1,s.map.interiorCount()));
+    }
     public static boolean admits(ServerLevel level,String id,boolean lava) {
         var ship=LEVELS.getOrDefault(level,Map.of()).get(id);
         if(ship==null)return false;

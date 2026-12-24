@@ -79,6 +79,41 @@ public final class Hydrostatics {
             return List.copyOf(blocks.values());
         }
     }
+    /** The hull proper: from the keel to the top of its highest wide layer. Masts, sails and small cabins do not count. */
+    public record Body(double keel,double deck,double volume) {}
+    public static Body body(List<Cell> cells){
+        double low=Double.POSITIVE_INFINITY,high=Double.NEGATIVE_INFINITY;
+        for(var c:cells){low=Math.min(low,c.y-c.dy/2);high=Math.max(high,c.y+c.dy/2);}
+        if(cells.isEmpty())return new Body(0,0,0);
+        int base=(int)Math.floor(low+1e-6);
+        var layers=new double[Math.max(1,(int)Math.ceil(high-1e-6)-base)];
+        double most=0;
+        for(var c:cells){
+            int i=Math.clamp((int)Math.floor(c.y)-base,0,layers.length-1);
+            most=Math.max(most,layers[i]+=c.volume());
+        }
+        int deck=layers.length-1;
+        while(deck>0 && layers[deck]<most*.5)deck--;
+        double volume=0;
+        for(int i=0;i<=deck;i++)volume+=layers[i];
+        return new Body(low,Math.min(high,base+deck+1),volume);
+    }
+    /** Share of the hull that a wooden ship keeps under water at most. The ready-made ships sit right below it. */
+    public static final double LADEN=.6;
+    /**
+     * How much stronger the water holds up a hull that is heavier than wood. Only a part of the weight beyond LADEN
+     * counts. Past one and a half times the water it displaces a hull is on its own again, so solid rock still sinks.
+     */
+    public static double ease(double mass,double volume,double assist){
+        double load=mass/volume;
+        if(!(load>LADEN) || !(assist>0))return 1;
+        double fade=Math.clamp((2-load)/.6,0,1);
+        return load/(LADEN+(1-assist*fade)*(load-LADEN));
+    }
+    /** Lever that a top-heavy hull is short of, in blocks. No more than hidden ballast could give it. */
+    public static double ballast(double gm,double beam,double assist){
+        return assist*Math.clamp(.05*beam-gm,0,.45*beam);
+    }
     /** Blocks never displace less than the volume the physics data gives them, so trim and rails cannot sink a hull. */
     static Cell atLeast(Cell c,double volume){
         double dx=c.dx,dy=c.dy,dz=c.dz;

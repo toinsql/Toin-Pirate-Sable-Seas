@@ -1,5 +1,6 @@
 package com.toin.piratesableseas.hull;
 
+import com.toin.piratesableseas.SableSeasConfig;
 import com.toin.piratesableseas.compat.aeronautics.SableSubLevelHandler;
 import com.toin.piratesableseas.flood.*;
 import com.toin.piratesableseas.ocean.*;
@@ -32,6 +33,25 @@ public final class NavalPhysics {
         long lastWarn,seen=Long.MIN_VALUE;
         /** Running means: the push of the wave slopes per unit of mass, and the hull's own speed. */
         double pushX,pushZ,wayX,wayZ;
+        /** Help for heavy and for top-heavy hulls, and what it was worked out from. */
+        double ease=1,ballast,dry=1,mass,height;
+        HullShape shape;
+        long checked=Long.MIN_VALUE;
+        /** Flood water takes the help away long before the hold is full. */
+        double hold(){return 1+(ease-1)*dry;}
+        double lever(){return ballast*dry;}
+        void assist(ServerLevel l,ServerSubLevel ship,HullShape s,double m,org.joml.Vector3dc g){
+            long now=l.getGameTime();
+            if(shape==s && now-checked<20 && now>=checked)return;
+            checked=now;
+            dry=Math.clamp(1-2*ShipFloodManager.share(l,ship.getUniqueId().toString()),0,1);
+            if(shape==s && Math.abs(m-mass)<.005*mass && Math.abs(g.y()-height)<.02)return;
+            shape=s;mass=m;height=g.y();
+            ease=s.body.volume()<=0?1:ease(m,s.body.volume(),SableSeasConfig.hullAssist.get());
+            double b=SableSeasConfig.balanceAssist.get();
+            var trim=b<=0?null:project(s.cells,m,g.x(),g.y(),g.z(),WATER*ease,s.rim,s.longZ);
+            ballast=trim==null || trim.draft()<=0?0:ballast(trim.gm(),s.beam,b);
+        }
         void follow(long now,double ax,double az,Vector3d v){
             if(now-seen>20 || now<seen){pushX=pushZ=0;wayX=v.x;wayZ=v.z;}
             seen=now;
@@ -67,13 +87,16 @@ public final class NavalPhysics {
         double[] load=load(level,ship,shape);
         double m=data.getMass()+load[0];
         var center=new Vector3d(data.getCenterOfMass()).mul(data.getMass()).add(load[1],load[2],load[3]).div(m);
-        var trim=project(shape.cells,m,center.x,center.y,center.z,lava?LAVA:WATER,shape.rim,shape.longZ);
-        String tip=!trim.floats()?"Alivie a carga ou aumente o volume":trim.gm()<=0?"Baixe o centro de massa":
-                Math.abs(trim.list())>4?"Redistribua a carga entre os bordos":trim.freeboard()<1?"Eleve a borda ou alivie a carga":"Boa margem inicial";
         var state=states.get(ship);
+        double help=lava || state==null || state.shape!=shape?1:state.hold(),lever=lava || state==null?0:state.lever();
+        var trim=project(shape.cells,m,center.x,center.y,center.z,lava?LAVA:WATER*help,shape.rim,shape.longZ);
+        double gm=trim.gm()+lever;
+        String tip=!trim.floats()?"Alivie a carga ou aumente o volume":gm<=0?"Baixe o centro de massa":
+                Math.abs(trim.list())>4?"Redistribua a carga entre os bordos":trim.freeboard()<1?"Eleve a borda ou alivie a carga":"Boa margem inicial";
         String summary=String.format(Locale.ROOT,"%s • massa %.2f%s • carga extra %.2f • calado %.2f • borda %.2f • reserva %.2f\nGM %.2f • banda %.1f° • trim %.1f° • arrasto %.1f • %s",
                 lava?"Lava":"Água",m,shape.incomplete?" (parcial)":"",load[0],trim.draft(),trim.freeboard(),trim.reserve(),
-                trim.gm(),trim.list(),trim.pitch(),state==null?0:state.drag,tip);
+                gm,trim.list(),trim.pitch(),state==null?0:state.drag,tip);
+        if(help>1.005 || lever>.05)summary+=String.format(Locale.ROOT,"\nAjuda do mar %.0f%% • lastro oculto %.1f",100*(help-1),lever);
         double low=shape.cells.stream().mapToDouble(c->c.y()-c.dy()/2).min().orElse(map.minY());
         double waterline=low+trim.draft();
         double offset=shape.longZ?map.minX():map.minZ();
@@ -169,6 +192,8 @@ public final class NavalPhysics {
         var r=new Vector3d();
         var state=states.computeIfAbsent(ship,k->new State());
         state.exposed=null;
+        state.assist(l,ship,shape,data.getMass()+shape.cargo[0],g);
+        double held=WATER*state.hold();
         var water=new Forces(); var lava=new Forces();
         double wet=0,front=0,side=0,wetLava=0,total=0,mass=data.getMass();
         // Stiffness and damping of the waterline, used to keep light rafts stable at 20 ticks per second.
@@ -184,7 +209,7 @@ public final class NavalPhysics {
             double fraction=fraction(sea.y-r.y,ux*c.dx,uy*c.dy,uz*c.dz);
             if(fraction<=0)continue;
             awash+=c.solid*scale*fraction;
-            double dv=c.volume*scale*fraction,density=sea.lava?LAVA:WATER;
+            double dv=c.volume*scale*fraction,density=sea.lava?LAVA:held;
             double surface=sea.y;
             r.sub(com);
             double rel=v.y+w.z*r.x-w.x*r.z-sea.vy;
@@ -296,6 +321,14 @@ public final class NavalPhysics {
             var drag=q.transform(data.getInertiaTensor().transform(spin));
             water.moment.fma(-1.2*Math.min(1,total/data.getMass()),drag);
         }
+        double lever=state.lever();
+        if(total>0 && lever>0){
+            // Ballast that nobody has to load: it turns the masthead back up, and gives in once she lies on her side.
+            var top=q.transform(new Vector3d(0,1,0));
+            double turn=mass*gravity*lever*Math.min(1,total/mass)*Math.clamp((top.y+.2)/.5,0,1);
+            water.moment.add(-turn*top.z,0,turn*top.x);
+            stiffTurn+=2*mass*gravity*lever;
+        }
         if(total>0){
             rise/=total;
             // A hull rides each wave but takes no lasting way from them. Light boats would outrun the current otherwise.
@@ -316,7 +349,7 @@ public final class NavalPhysics {
         // Solve heave with the waterline's own stiffness. Gravity is applied by Sable, so only its share is returned.
         double heave=(DT*(water.f.y-mass*gravity)-DT*DT*stiff*(v.y-rise))/(mass+DT*damp+DT*DT*stiff);
         if(total>0)water.f.y=mass*(heave/DT+gravity);
-        double dry=1-Math.min(1,WATER*total/mass);
+        double dry=1-Math.min(1,held*total/mass);
         if(leaving(l,ship,v,dry))water.f.y-=mass*SPRAY*dry*v.y/DT;
         var impulse=water.f.mul(DT);
         var angular=water.moment.mul(DT);

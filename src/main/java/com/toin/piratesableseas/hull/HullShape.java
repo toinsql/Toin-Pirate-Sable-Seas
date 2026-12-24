@@ -27,6 +27,7 @@ final class HullShape {
     private final List<Double> filled=new ArrayList<>();
     final List<BlockPos> containers=new ArrayList<>(),screws=new ArrayList<>();
     final double length,beam,rim,entry;
+    final Hydrostatics.Body body;
     final boolean longZ;
     final double[] cargo=new double[4];
     private final double[] crew=new double[4],load=new double[4];
@@ -128,7 +129,9 @@ final class HullShape {
             double body=solid?1:0;
             for(int k=from;k<cells.size();k++)filled.add(body*cells.get(k).volume()/volume);
         }
-        rim=edge;
+        body=Hydrostatics.body(cells);
+        // Without an open hatch the search above ends at the masthead. The deck is what the sea has to climb.
+        rim=edge>map.maxY() ? body.deck() : edge;
         bricks=Hydrostatics.bricks(cells,filled,ELEMENTS);
         double max=Arrays.stream(sections).max().orElse(1);
         entry=Math.clamp((sections[0]+sections[sections.length-1])/(2*Math.max(1,max)),.1,1);

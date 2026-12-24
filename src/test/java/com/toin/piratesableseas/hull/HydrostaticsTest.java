@@ -30,6 +30,33 @@ class HydrostaticsTest {
             }
         }
     }
+    @Test void theDeckEndsTheHullNotTheMast(){
+        var cells=prism(7,4,11);
+        for(int y=4;y<18;y++)cells.add(new Cell(0,y+.5,0,1,1,1,true,false,0));
+        for(int x=0;x<13;x++)cells.add(new Cell(x-6,17.5,1,1,1,1,true,false,0));
+        var hull=body(cells);
+        assertEquals(4,hull.deck(),1e-9);
+        assertEquals(308,hull.volume(),1e-9);
+    }
+    @Test void onlyHeavyHullsGetHelp(){
+        assertEquals(1,ease(794,1677,.6));
+        assertEquals(1,ease(989,1677,.6));
+        assertEquals(1,ease(90,100,0));
+        double last=0;
+        for(double load=.5;load<1.4;load+=.01){
+            double sunk=load/ease(load*100,100,.6);
+            assertTrue(sunk>last && sunk<=load+1e-9);
+            last=sunk;
+        }
+        assertTrue(1.2/ease(120,100,.6)<.9);
+        assertTrue(1.7/ease(170,100,.6)>1);
+        assertEquals(1,ease(210,100,1));
+    }
+    @Test void ballastFillsOnlyTheMissingLever(){
+        assertEquals(0,ballast(1.07,11,.8));
+        assertEquals(.8*(.55+1.5),ballast(-1.5,11,.8),1e-9);
+        assertEquals(.8*.45*7,ballast(-9,7,.8),1e-9);
+    }
     @Test void workshop(){
         var hull=prism(7,4,11);
         var low=project(hull,154,0,1.5,0,1,4,true);
