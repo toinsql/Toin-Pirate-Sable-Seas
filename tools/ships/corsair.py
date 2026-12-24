@@ -230,23 +230,30 @@ for z in (-6, -3, 0, 3, 6):
     rig(0, -8, z, 'keel')
 
 # ---------------------------------------------------------------- lastro
-# Pedra no fundo e no meio do porão. Sem ela os mastros e canhões viram o casco assim que a tripulação some.
+# Pedra no fundo, no porão de vante e no bico de proa. Sem ela os mastros viram o casco assim que a tripulação some,
+# e o peso do castelo afunda a popa.
 STONES = ('cobblestone', 'andesite', 'cobblestone', 'stone', 'mossy_cobblestone')
-for x in (-1, 0, 1):
-    for z in range(-13, 8):
-        bottom = blocks.get((x, -6, z), ('',))[0].endswith('planks')
-        if bottom:
-            put(x, -6, z, STONES[(x * 7 + z * 3) % 5])
-        if z > -11 and (x, -5, z) in hold and (x, -5, z) not in blocks:
-            put(x, -5, z, STONES[(x * 5 + z * 2 + 1) % 5])
+
+
+def stone(x, y, z):
+    put(x, y, z, STONES[(x * 7 + y * 2 + z * 3) % 5])
+
+
+for z in range(-13, 1):
+    for x in (-1, 0, 1):
+        if blocks.get((x, -6, z), ('',))[0].endswith('planks'):
+            stone(x, -6, z)
+for x, y, z in hold:
+    if (x, y, z) not in blocks and (y == -5 and -14 <= z <= -4 or y in (-4, -3) and z <= -12):
+        stone(x, y, z)
 
 # ---------------------------------------------------------------- carga e luzes
 for x, z in ((-2, 5), (-2, 6), (-1, 6)):
     put(x, -5, z, CBC + 'powder_charge', axis='y', waterlogged=False, damp=False)
 for x, z in ((2, 5), (2, 6), (1, 6)):
     put(x, -5, z, CBC + 'solid_shot', {}, facing='up', waterlogged=False)
-for x, z in ((2, -8), (2, -9), (-2, -9), (-2, -7), (2, 1)):
-    put(x, -5, z, 'barrel', {'id': MC + 'barrel', 'LootTable': RIG + 'chests/corsair_hold'}, facing='up', open=False)
+for x, y, z in ((2, -4, -8), (2, -4, -9), (-2, -4, -9), (-2, -4, -7), (2, -5, 1)):
+    put(x, y, z, 'barrel', {'id': MC + 'barrel', 'LootTable': RIG + 'chests/corsair_hold'}, facing='up', open=False)
 for z in (-7, 3):
     put(1, -2, z, 'lantern', hanging=True, waterlogged=False)
 for s in (-1, 1):

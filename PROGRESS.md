@@ -1,5 +1,18 @@
 # Sable Seas - Progress
 
+## 24/12/2026 — Navios com tripulação na 0.6.0
+
+Em `navios-tripulados`, cópia de `codex/m8-flooding` a partir de `66ce2e2`. A branch de origem ficou como estava. [Guia de uso, formato dos arquivos e API](docs/NAVIOS_TRIPULADOS.md).
+
+- Módulo novo em `crew/`, com a API pública em `api/crew/`. Onze arquivos que já existiam mudaram pouco: uma linha de registro em `SableSeasMod` e em `SableSeasClient`, um desvio em `Navigation.tick` para navio pilotado por NPC, duas leituras em `NavalCombat`, o desenho do timão e da pá separados em métodos, o aviso de impacto em `CannonImpactMixin`, dois mixins, textos e a versão. A matemática das ondas não mudou.
+- O casco é um sublevel comum. Timão, eixo, rolamento, leme e canhões viram `crew_fixture` só enquanto alguém trabalha neles. Cada célula guarda o bloco real, os dados, a forma e a massa em oito degraus, e o conjunto se devolve sozinho se a tripulação sumir por qualquer motivo.
+- Corsário de 1.307 blocos, com lastro de pedra (GM perto de 1,2 pela conta do próprio mod), gerado por `tools/ships/corsair.py`. Mercador e navio fantasma usam o mesmo casco com troca de blocos no JSON.
+- Os canhões usam projéteis, partículas e som do Create Big Cannons 5.11.7 por nome de registro e reflexão. Sem ele o mod abre e os três navios ficam desligados.
+- Testado na CI, num servidor de verdade: os 16 testes de navegação que já existiam e mais seis novos (`leva`, `bateria`, `posse`, `viagem`, `api`, `lastro`). `posse` mata a tripulação e confere que não sobra nenhum bloco simulado e que os seis canhões viram canhões reais do CBC, os prontos com pólvora e bala. `lastro` abre todas as velas sem ninguém a bordo, empurra o casco de lado e exige que ele volte.
+- Testado num cliente com jogador no sobrevivência: o corsário persegue desde 130 blocos, acerta os primeiros tiros entre 60 e 70, é abordado, a tripulação luta, e o timão real vira o navio tomado.
+- Custo no servidor: de 0,3 a 0,8 ms por tick com dois navios em combate, na máquina da CI. O pico ao traçar rota nova passa de 1 ms.
+- Falta ver num jogo de verdade: o modpack do servidor, várias pessoas a bordo, shaders, e o equilíbrio de dano, vida e recompensa.
+
 ## 23/12/2026 — Casco realista, lava e estações do convés na 0.5.0
 
 Em `codex/m8-flooding`, NavalPhysics substitui o suporte proporcional à massa por empuxo integrado sobre blocos e porão. HullPipelineMixin zera o volume nativo do Sable apenas nos plots, para não somar dois empuxos. [Guia de uso](docs/notes/CASCO.md).
