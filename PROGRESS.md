@@ -1,5 +1,15 @@
 # Sable Seas - Progress
 
+## 24/12/2026 — A água se move de verdade na 0.11.0-agua
+
+Em `agua-viva`, a partir de `5b5957aa` (`navios-tripulados`). [Guia, API e lista do que mudou](docs/AGUA_VIVA.md).
+
+- `water/WaterGrid` simula a água por cima das ondas do oceano: anel, rastro em V, eco num rochedo e espuma saem da mesma conta. Só existe o pedaço de mar onde algo se mexe.
+- Mexe a água: gigantes com o corpo inteiro, cascos, explosões, balas de canhão, barco, bicho, item, jogador, comando, API e o Tambor da Maré.
+- A água empurra navio, barco, jogador, bicho e item. Onda dirigida de 3 blocos: corsário anda 3 a 5 blocos, casco pequeno 6 a 9.
+- A conta roda em threads próprias entre dois tiques. O jogo espera cerca de 0,1 ms com 350 pedaços em movimento.
+- Falta: modpack, placa de vídeo de verdade, servidor dedicado, muitos jogadores e equilíbrio.
+
 ## 24/12/2026 — Casco, navios, ondas e monstros juntos na 0.10.0
 
 Em `navios-tripulados`, com o merge de `ondas-e-praias` (`6934ac3`) e `monstros-e-eventos` (`e6597b5`). [O que mudou por causa da junção](docs/notes/JUNCAO.md).

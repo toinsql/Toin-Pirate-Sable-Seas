@@ -36,6 +36,7 @@ public final class WaterModule {
         if(net.neoforged.fml.loading.FMLEnvironment.dist==net.neoforged.api.distmarker.Dist.CLIENT) bus.addListener(com.toin.piratesableseas.client.water.WaterSpray::tick);
     }
     private static void tick(Level level) {
+        if(!level.tickRateManager().runsNormally()) return;
         var w=LiveWater.of(level);
         if(w!=null) w.tick();
     }
