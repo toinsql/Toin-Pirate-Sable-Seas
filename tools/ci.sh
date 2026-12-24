@@ -106,7 +106,7 @@ case "$kind" in
     run 2400 tools/giants/verify-giants.gradle runGiantGallery "-Pscene=$what" "${extra[@]}"; shots=build/giant-gallery/screenshots ;;
   agua|agua+iris|agua+pacote)
     # Um quadro por tick: o jogo espera o desenho.
-    extra=(-Phd -Prate=4); [ "$kind" = agua+iris ] && extra=(-Prate=4 -Pshaders)
+    extra=(-Phd -Prate=3); [ "$kind" = agua+iris ] && extra=(-Prate=4 -Pshaders)
     if [ "$kind" = agua+pacote ]; then python3 tools/giants/shader-profile.py "${what%%/*}" build/giant-gallery | tee out/pacote.txt; what=${what#*/}; extra=(-Pshaders -Prate=4); fi
     run 2700 tools/giants/verify-giants.gradle runGiantGallery "-Pscene=agua_$what" "${extra[@]}"; shots=build/giant-gallery/screenshots ;;
   encontro|encontro+pacote)
@@ -119,9 +119,8 @@ case "$kind" in
 esac
 for dir in $shots; do cp "$dir"/*.png out/fotos/ 2>/dev/null || true; done
 # Quadros numerados viram vídeo.
-for first in out/fotos/*-q0000.png; do
-  [ -f "$first" ] || continue
-  base=${first%0000.png}
+for base in $(ls out/fotos/ | grep -E -- '-q[0-9]{4}\.png$' | sed -E 's/[0-9]{4}\.png$//' | sort -u); do
+  base=out/fotos/$base
   ffmpeg -loglevel error -y -framerate 20 -pattern_type glob -i "$base*.png" -c:v libx264 -pix_fmt yuv420p -crf 22 -movflags +faststart "${base%-q}.mp4" && rm -f "$base"[0-9][0-9][0-9][0-9].png
 done
 find out/fotos -name '*.png' -print0 | xargs -0 -r -n 20 -P 4 pngquant --force --ext .png --quality 75-95 --speed 4 || true
