@@ -499,8 +499,8 @@ public final class OpenSea {
         test.runAfterDelay(from+20,()->{
             for(int i=0;i<84;i++) { var m=new Mooring(); int x=40+34*(i%12),z=32+44*(i/12); m.place=x+","+z; m.mean=1; m.hull=launch(l,"ancorado",new BlockPos(x,63,z),moored()); all.add(m); }
         });
-        test.runAfterDelay(from+80,()->{ for(var m:all) { m.capstan=capstan(l,m.hull); m.last=connect(l,m.capstan,ModBlocks.ANCHOR_HEAD_SMALL.get()); } });
-        test.runAfterDelay(from+100,()->{ for(int i=0;i<all.size();i++) { var m=all.get(i); m.capstan.trial=(i/12+i%12)%4; if(!flag("presa")) m.capstan.toggle(); } });
+        test.runAfterDelay(from+80,()->{ for(var m:all) { m.capstan=capstan(l,m.hull); if(!flag("sem")) m.last=connect(l,m.capstan,ModBlocks.ANCHOR_HEAD_SMALL.get()); } });
+        test.runAfterDelay(from+100,()->{ for(int i=0;i<all.size();i++) { var m=all.get(i); m.capstan.trial=(i/12+i%12)%4; if(!flag("presa") && !flag("sem")) m.capstan.toggle(); } });
         for(int t=101;t<=900;t++) { int now=t; test.runAfterDelay(from+t,()->{ for(var m:all) {
             double up=m.hull.up(); m.mean=Math.min(m.mean,up);
             if(up<.85 && now>=m.n) { if(m.n==0) say("largada %s [%s] tombando: %s",m.place,m.last,String.join(" | ",m.trail)); m.n=now+20; say("largada %s em %d",tale(l,m),now); }
@@ -526,7 +526,6 @@ public final class OpenSea {
             long thrown=all.stream().filter(m->m.under).count();
             var ids=new StringBuilder();
             for(var m:all) { var h=body(l,m); ids.append(String.format(Locale.ROOT," %s:%s/%s=%.2f",m.place,card(m.hull.ship),h==null?"-":card(h),m.mean)); }
-            say("largada ids%s",ids);
             say("largada ids%s",ids);
             say("largada: arremessadas %d, lado medio %.1f blocos/s, desce em %.0f ticks, prumo pior %.2f, segundo %.2f, terceiro %.2f, mediana %.2f",thrown,all.stream().mapToDouble(m->m.side).average().orElse(0),
                     all.stream().mapToInt(m->m.rest-100).average().orElse(0),least[0],least[1],least[2],least[42]);
