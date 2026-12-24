@@ -482,7 +482,7 @@ public final class OpenSea {
         var l=test.getLevel();
         sea(l);
         OceanCurrents.setEnabled(false);
-        int[][] at={{250,40},{250,100},{250,220},{250,290},{150,70},{150,160},{150,250},{440,190}};
+        int[][] at={{250,200},{250,40},{250,100},{250,290},{150,70},{150,160},{150,250},{440,190}};
         var dry=new Craft[1];
         var all=new ArrayList<Mooring>();
         test.runAfterDelay(20,()->{
@@ -490,8 +490,9 @@ public final class OpenSea {
             for(var x:at) { var m=new Mooring(); m.place=x[0]+","+x[1]; m.hull=launch(l,"ancorado",new BlockPos(x[0],63,x[1]),moored()); all.add(m); }
         });
         test.runAfterDelay(80,()->{ for(var m:all) { m.capstan=capstan(l,m.hull); m.last=connect(l,m.capstan,ModBlocks.ANCHOR_HEAD_SMALL.get()); if(!m.capstan.hasRope()) say("memoria %s nao conectou: %s",m.place,m.last); } });
-        // The first ships let go late and leave while the head is still falling.
-        for(int i=0;i<at.length;i++) { int n=i; test.runAfterDelay(i==0?595:i==1?560:100+30*i,()->all.get(n).capstan.toggle()); }
+        // Two ships let go late and leave while the head is still falling.
+        for(int i=0;i<at.length;i++) { int n=i; test.runAfterDelay(i==1?595:i==2?560:100+30*i,()->all.get(n).capstan.toggle()); }
+        for(int t=30;t<=600;t+=10) { int now=t; test.runAfterDelay(t,()->{ for(var m:all) if(!m.under && m.hull.ride(l)<-2) { m.under=true; say("memoria %s afundou antes de sair, em %d: %s",m.place,now,m.capstan==null?String.format(Locale.ROOT,"flutua %.2f agua %.1f",m.hull.ride(l),m.hull.water(l)):tale(l,m)); } }); }
         double[] was={0};
         var ids=new ArrayList<UUID>();
         test.runAfterDelay(500,()->ShipFloodManager.fill(l,dry[0].ship.getUniqueId().toString(),.15f));
@@ -523,6 +524,7 @@ public final class OpenSea {
                 if(now==1300) {
                     say("memoria depois %s, pior %.2f",tale(l,m),m.deepest);
                     if(!m.capstan.hasRope()) bad.add(m.place+" perdeu o cabo");
+                    if(m.under) bad.add(m.place+" afundou antes de sair");
                     if(m.deepest<-2) bad.add(m.place+" afundou na volta");
                 }
             }
