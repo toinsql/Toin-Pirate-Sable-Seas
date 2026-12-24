@@ -161,7 +161,7 @@ public final class OpenSea {
             for(int t=0;t<400;t+=7) { double h=GerstnerOcean.getVisualSurfaceHeight(l,250,160,l.getGameTime()+t,0); lo=Math.min(lo,h); hi=Math.max(hi,h); }
             say("onda no meio do mar: de %.2f a %.2f, fator %.2f",lo,hi,GerstnerOcean.getWaveFactor(l,250,160));
             test.assertTrue(hi-lo>.4,"o mar de teste esta parado");
-            for(int i=0;i<kinds.size();i++) fleet.add(launch(l,kinds.get(i),new BlockPos(150+(i%5)*52,63,110+(i/5)*90),hull(kinds.get(i))));
+            for(int i=0;i<SHAPES.size();i++) fleet.add(launch(l,SHAPES.get(i),new BlockPos(150+(i%5)*52,63,110+(i/5)*90),hull(SHAPES.get(i))));
         });
         for(int t=300;t<=1300;t+=5) test.runAfterDelay(t,()->{
             for(var c:fleet) {

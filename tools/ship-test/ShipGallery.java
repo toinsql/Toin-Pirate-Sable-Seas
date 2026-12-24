@@ -406,17 +406,21 @@ public final class ShipGallery {
             a=launch(l,"corsair",0,0,-60);
             CrewFleet.command(a,null);
             a.course(-60,.4,true);
-            var c=OpenSea.launch(l,"aberto",new BlockPos(sea.getX()+30,64,sea.getZ()-30),OpenSea.hull("aberto"));
-            var m=OpenSea.launch(l,"ancorado",new BlockPos(sea.getX()-30,64,sea.getZ()+30),OpenSea.moored());
-            at(300,x->com.toin.piratesableseas.flood.ShipFloodManager.fill(x,c.ship.getUniqueId().toString(),.2f));
-            at(260,x->say("rede ancora "+OpenSea.connect(x,OpenSea.capstan(x,m),com.toin.piratesableseas.registry.ModBlocks.ANCHOR_HEAD_SMALL.get())));
-            at(280,x->OpenSea.capstan(x,m).toggle());
         });
         for(int t=220;t<14000;t++) at(t,l->{
             if(l.getGameTime()%20==0) Guest.report("dono",l);
             var other=guest(l);
             if(other==null) { if(joined>0) { say("rede o convidado saiu"); script.clear(); } return; }
             if(joined++==0) { say("rede convidado chegou"); other.setGameMode(GameType.CREATIVE); other.getAbilities().flying=true; other.onUpdateAbilities(); }
+            // A flooded hull and an anchored one beside the ship, while the guest watches.
+            if(joined==40) {
+                var p=a.ship.logicalPose().position();
+                flooded=OpenSea.launch(l,"aberto",BlockPos.containing(p.x()+34,64,p.z()-20),OpenSea.hull("aberto"));
+                moored=OpenSea.launch(l,"ancorado",BlockPos.containing(p.x()+4,64,p.z()+34),OpenSea.moored());
+            }
+            if(joined==100) say("rede ancora "+OpenSea.connect(l,OpenSea.capstan(l,moored),com.toin.piratesableseas.registry.ModBlocks.ANCHOR_HEAD_SMALL.get()));
+            if(joined==120) OpenSea.capstan(l,moored).toggle();
+            if(joined==140) com.toin.piratesableseas.flood.ShipFloodManager.fill(l,flooded.ship.getUniqueId().toString(),.2f);
             if(joined<500) { var p=a.ship.logicalPose().position(); if(joined%4==0) other.teleportTo(l,p.x()+28,76,p.z()+10,(float)Seamanship.heading(-28,-10),12); }
             if(joined==500) for(var man:List.copyOf(a.sailors)) if(man.mob!=null) man.mob.kill();
             if(joined==560) { other.getAbilities().flying=false; other.onUpdateAbilities(); stand(other,a,new Vec3(1.7,4,12.4)); }
@@ -435,6 +439,7 @@ public final class ShipGallery {
         for(int i=0;i<4;i++) shot(420+i*200,"dono"+(char)('a'+i));
     }
     private static int joined;
+    private static OpenSea.Craft flooded,moored;
     private static BlockPos wheel() { return a.anchor.offset(-13/2+6,-28/2+12,-36/2+33); }
     private static void CrewRigSails(ServerLevel l) {
         for(var holder:a.ship.getPlot().getLoadedChunks()) for(var be:holder.getChunk().getBlockEntities().values())
