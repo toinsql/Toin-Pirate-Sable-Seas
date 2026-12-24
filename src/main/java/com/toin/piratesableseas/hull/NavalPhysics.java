@@ -24,7 +24,7 @@ public final class NavalPhysics {
     /** Share of the pull and push of a beach that a hull takes on at once. The water around it speeds up and slows down as a whole. */
     private static final double SURGE=.6;
     /** How soon a hull goes along with water that runs past it, per second. A slap of the sea moves the whole ship. */
-    private static final double RUSH=1.5;
+    private static final double RUSH=1.8;
     private static final Map<ServerSubLevel,State> states=new WeakHashMap<>();
     private static final class State {
         double protection,surfX,surfZ,runX,runZ;

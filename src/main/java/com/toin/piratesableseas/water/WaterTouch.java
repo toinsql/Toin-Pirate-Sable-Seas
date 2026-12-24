@@ -14,6 +14,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.registries.datamaps.DataMapType;
 
 /** Small things and the water: what falls in makes a ring, what swims leaves a wake, and all of it drifts with the flow. */
@@ -76,6 +77,9 @@ final class WaterTouch {
         if(depth<.07) return;
         double radius=t.radius>0?t.radius:Math.max(1.1,.9*size+.5*Math.sqrt(depth));
         LiveWater.splash(level,x,z,radius,Math.min(5,depth));
+        // Something as heavy as a cannonball also throws up a crown.
+        if(t.weight>=8 && level instanceof net.minecraft.server.level.ServerLevel server)
+            com.toin.piratesableseas.giants.Fx.send(server,com.toin.piratesableseas.giants.Fx.Kind.SPLASH,new Vec3(x,surface,z),Vec3.ZERO,Math.min(6,1.2+radius*.8),0xffffff,26);
     }
 
     /** A bit of water moves from in front to behind: the wake opens by itself. */

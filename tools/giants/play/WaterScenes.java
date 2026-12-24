@@ -42,7 +42,7 @@ public final class WaterScenes {
 
     private static void ring(boolean night) {
         if(night) at(20,l->l.setDayTime(13200));
-        look(141,fixed(0,13,-34),fixed(0,0,6));
+        look(141,fixed(0,8,-30),fixed(0,0,4));
         at(200,l->SeaWater.splash(l,new Vec3(sea.getX(),63,sea.getZ()),6,4.2));
         film(196,130);
         tell(200,330,20);
@@ -102,8 +102,8 @@ public final class WaterScenes {
         at(760,l->{});
     }
     private static void bombs() {
-        look(141,fixed(0,11,-30),fixed(0,1,6));
-        for(int i=0;i<4;i++) { int k=i; at(170+i*22,l->{ var t=new PrimedTnt(l,sea.getX()-15+k*10,64.2,sea.getZ()+4+(k%2)*8,null); t.setFuse(24); l.addFreshEntity(t); }); }
+        look(141,fixed(0,8,-26),fixed(0,2,6));
+        for(int i=0;i<4;i++) { int k=i; at(170+i*22,l->{ var t=new PrimedTnt(l,sea.getX()-13+k*9,64.2,sea.getZ()+2+(k%2)*7,null); t.setFuse(24); l.addFreshEntity(t); }); }
         film(188,150);
         tell(190,330,20);
         at(345,l->{});

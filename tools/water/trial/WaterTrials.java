@@ -95,8 +95,8 @@ public final class WaterTrials {
                 say("pancada: crista mais alta junto dos cascos %.2f",crest[0]);
                 for(int i=0;i<rounds.get(0).size();i++) {
                     var calm=rounds.get(0).get(i); var hit=rounds.get(1).get(i); var wave=rounds.get(2).get(i);
-                    if(hit.far-calm.far<1.2 && hit.fast-calm.fast<.7) bad.add("a pancada nao empurrou "+hit.c.name);
-                    if(wave.far-calm.far<2 && wave.fast-calm.fast<1) bad.add("a onda nao empurrou "+wave.c.name);
+                    if(hit.far-calm.far<1.2) bad.add("a pancada nao empurrou "+hit.c.name);
+                    if(wave.far-calm.far<2) bad.add("a onda nao empurrou "+wave.c.name);
                     if(wave.fast>14 || hit.fast>14) bad.add(hit.c.name+" voou longe");
                     if(hit.c.name.contains("corsario") && Math.max(hit.lean,wave.lean)>45) bad.add(hit.c.name+" tombou");
                 }
@@ -136,10 +136,10 @@ public final class WaterTrials {
                 c[1]=new OpenSea.Craft("aberto",OpenSea.launch(l,"aberto",new BlockPos(130,SEA,200),OpenSea.hull("aberto")).ship,200);
             }
             // The same pull for both rounds, forward along x.
-            if(k>120 && k<560) for(int i=0;i<2;i++) RigidBodyHandle.of(c[i].ship).addLinearAndAngularVelocity(new Vector3d(i==0?.11:.10,0,0),new Vector3d());
+            if(k>120 && k<560) for(int i=0;i<2;i++) RigidBodyHandle.of(c[i].ship).addLinearAndAngularVelocity(new Vector3d(i==0?.34:.26,0,0),new Vector3d());
             if(k>300 && k<560) { seen[round][0]+=speed(c[0]).x/259; seen[round][1]+=speed(c[1]).x/259; seen[round][2]=Math.max(seen[round][2],tilt(c[0])); seen[round][3]+=c[0].ride(l)/259;
                 for(int d=8;d<34;d++) { var p=c[0].at(); seen[round][4]=Math.max(seen[round][4],Math.abs(LiveWater.height(l,p.x-10,p.z+d,l.getGameTime()))); } }
-            if(k==699) { for(var x:c) OpenSea.drop(x.ship); say("viagem %s: corsario %.2f m/s, casco aberto %.2f m/s, inclinou ate %.1f, altura %.2f, rastro de ate %.2f blocos, %d pedacos, %.0f us",round==0?"sem":"com",seen[round][0],seen[round][1],seen[round][2],seen[round][3],seen[round][4],LiveWater.tiles(l),LiveWater.cost); }
+            if(k==699) { for(var x:c) OpenSea.drop(x.ship); say("viagem %s: corsario %.2f m/s, casco aberto %.2f m/s, inclinou ate %.1f, altura %.2f, rastro de ate %.2f blocos, %d pedacos, %.0f us (corpos %.0f)",round==0?"sem":"com",seen[round][0],seen[round][1],seen[round][2],seen[round][3],seen[round][4],LiveWater.tiles(l),LiveWater.cost,LiveWater.pressing); }
             if(t<1400) return;
             set("hulls",true);
             OceanCurrents.setEnabled(true);
@@ -193,7 +193,7 @@ public final class WaterTrials {
             if(t==0) {
                 var i=new ItemEntity(l,250,SEA,60,new ItemStack(Items.OAK_PLANKS)); i.setUnlimitedLifetime(); i.setNeverPickUp(); i.setDeltaMovement(Vec3.ZERO); e[0]=i;
                 e[1]=new Boat(l,250,SEA,90);
-                var pig=EntityType.PIG.create(l); pig.setNoAi(false); pig.moveTo(250,SEA-.5,120,0,0); e[2]=pig;
+                var chest=new net.minecraft.world.entity.vehicle.ChestBoat(l,250,SEA,120); e[2]=chest;
                 for(var x:e) l.addFreshEntity(x);
             }
             if(t==150) { for(int i=0;i<3;i++) { from[i]=e[i].position(); WaterCue.send(l,new WaterCue(from[i].x-12,from[i].z,1,0,7,2.5f)); } }
@@ -233,7 +233,7 @@ public final class WaterTrials {
                 var g=Giants.spawn(l,Kind.get(name),new Vec3(260+beasts.size()*30,SEA,110+beasts.size()*30),beasts.size()*90,true);
                 if(g!=null) beasts.add(g);
             }
-            if(t%100==0 && t>0) say("peso %d: %d pedacos em movimento, agua %.0f us por tique, crista %.2f, gigantes %d",t,LiveWater.tiles(l),LiveWater.cost,LiveWater.peak(l),beasts.size());
+            if(t%100==0 && t>0) say("peso %d: %d pedacos em movimento, agua %.0f us por tique (corpos %.0f), crista %.2f, gigantes %d",t,LiveWater.tiles(l),LiveWater.cost,LiveWater.pressing,LiveWater.peak(l),beasts.size());
             if(t>300) { worst[0]=Math.max(worst[0],LiveWater.cost); worst[1]=Math.max(worst[1],LiveWater.tiles(l)); worst[2]=Math.max(worst[2],LiveWater.peak(l)); }
             if(t>300 && t%240==0) for(var g:beasts) g.act(1+(t/240)%3);
             if(t<1500) return;

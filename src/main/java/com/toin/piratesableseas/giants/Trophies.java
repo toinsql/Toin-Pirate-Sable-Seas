@@ -259,6 +259,8 @@ public final class Trophies {
         go(level,(l,age)->{
             if(age>200) return false;
             if(age%10==0) Fx.send(l,Fx.Kind.RING,at,Vec3.ZERO,14-(age/10%3)*3,0xbfefff,20);
+            // The hole in the middle keeps pulling the sea in.
+            if(age%8==0) com.toin.piratesableseas.api.water.SeaWater.splash(l,at,5,1.3);
             if(age%4==0) { double a=age*.5; Fx.send(l,Fx.Kind.SPRAY,at.add(Math.cos(a)*7,.4,Math.sin(a)*7),new Vec3(-Math.sin(a),.35,Math.cos(a)).scale(.5),1.6,0xffffff,14); }
             if(age%40==0) GiantSounds.play(l,at,GiantSounds.DRONE,3,1.1f);
             for(var e:foes(l,at,14,p)) {

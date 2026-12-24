@@ -18,6 +18,8 @@ public final class LiveWater {
     private static volatile boolean some;
     /** Microseconds that the last ticks on the server took, smoothed. */
     public static double cost;
+    /** The share of that for bodies and hulls. */
+    public static double pressing;
 
     final Level level;
     final WaterGrid grid;
@@ -26,6 +28,7 @@ public final class LiveWater {
     private LiveWater(Level level) {
         this.level=level;
         grid=new WaterGrid(this::bed);
+        grid.white=level.isClientSide;
         bodies=new WaterBodies(this);
     }
     /** The water of a world that has waves, or null. */
@@ -61,10 +64,13 @@ public final class LiveWater {
         long start=System.nanoTime();
         grid.limit=WaterConfig.tiles();
         bodies.tick();
+        long middle=System.nanoTime();
         grid.step();
         if(!grid.calm()) some=true;
         else if(some) { boolean any=false; for(var w:ALL.values()) any|=!w.grid.calm(); some=any; }
-        if(!level.isClientSide) cost+=((System.nanoTime()-start)/1000.-cost)*.02;
+        if(level.isClientSide) return;
+        cost+=((System.nanoTime()-start)/1000.-cost)*.02;
+        pressing+=((middle-start)/1000.-pressing)*.02;
     }
     /** Tells everyone who asks that this sea moves now, before the first step. */
     void wake() { some=true; }

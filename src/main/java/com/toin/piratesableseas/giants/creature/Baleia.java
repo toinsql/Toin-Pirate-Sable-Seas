@@ -103,6 +103,9 @@ public final class Baleia extends Giant {
                     var f=at("fluke");
                     GiantSounds.play(level,f,GiantSounds.CRASH,8,.6f);
                     Fx.send(level,Fx.Kind.SPLASH,new Vec3(f.x,sea,f.z),Vec3.ZERO,17,0xffffff,46);
+                    // The flat of the tail sends a wall of water at whoever hurt it.
+                    var foe=getLastHurtByMob();
+                    com.toin.piratesableseas.api.water.SeaWater.wave(level,f,foe==null?ahead().scale(-1):foe.position().subtract(f),11,3.4);
                     Fx.send(level,Fx.Kind.SHAKE,f,1.4);
                     burst(f,17,14,2.4);
                     for(var s:Ships.near(level,new AABB(f,f).inflate(20))) {

@@ -23,7 +23,7 @@ final class WaterBodies {
     /** How fast a body is felt less at the surface the deeper it swims, in blocks. */
     private static final double DIM=7;
     private static final double NEAR=150;
-    private static final float GIANT=.75f,HULL=.34f,FALL=.62f;
+    private static final float GIANT=.65f,HULL=.34f,FALL=.62f;
     private static final int MOST_SHIPS=12;
 
     /** For trials on a server without players. */
@@ -155,7 +155,7 @@ final class WaterBodies {
                 float now=in && x>=s.x0 && x<s.x0+s.w?s.now[row+x]:0,change=now-s.before(x,z);
                 if(change>-.004f && change<.004f) continue;
                 change=Math.clamp(change*gain,-1.1f,1.1f);
-                grid.add(x,z,change);
+                grid.press(x,z,change,3.2f);
                 if(Math.abs(change)>.07f) grid.whiten(x,z,Math.min(.95f,Math.abs(change)*3.2f));
                 any=true;
             }
@@ -233,10 +233,12 @@ final class WaterBodies {
         var was=last.transformNormal(new Vector3d(1,0,0));
         double spin=Math.clamp(was.x*bow.z-was.z*bow.x,-.2,.2);
         // Ships that lie still and nod with the swell leave the water alone.
-        double sink=-vy,idle=.035;
+        double sink=-vy,idle=.11;
         sink=sink>idle?sink-idle:sink<-idle?sink+idle:0;
         double pace=Math.hypot(vx,vz),reach=Math.max(s.w,s.d)*.5;
-        boolean sails=pace>.03 || Math.abs(spin)*reach>.05;
+        // A hull that only drifts parts the water without a wave.
+        double way=Math.clamp((Math.max(pace,Math.abs(spin)*reach)-.06)/.12,0,1);
+        boolean sails=way>0;
         if(!sails && sink==0) return;
         // From the world to the plot: one corner and two steps, no matter how many blocks.
         var b=ship.boundingBox();
@@ -245,7 +247,7 @@ final class WaterBodies {
         var ex=pose.transformPositionInverse(new Vector3d(x0+1.5,sea,z0+.5)).sub(o);
         var ez=pose.transformPositionInverse(new Vector3d(x0+.5,sea,z0+1.5)).sub(o);
         double most=map.maxY()+1;
-        float gain=(float)(HULL*WaterConfig.wake()*WaterConfig.strength()),fall=(float)(FALL*WaterConfig.strength());
+        float gain=(float)(HULL*way*WaterConfig.wake()*WaterConfig.strength()),fall=(float)(FALL*WaterConfig.strength());
         var grid=water.grid;
         boolean any=false;
         for(int z=z0;z<z1;z++) for(int x=x0;x<x1;x++) {
@@ -262,7 +264,7 @@ final class WaterBodies {
             if(here>0) much+=sink*fall*Math.min(1,here);
             if(much>.004 || much<-.004) {
                 much=Math.clamp(much,-1.2,1.2);
-                grid.add(x,z,(float)much);
+                grid.press(x,z,(float)much,2);
                 if(Math.abs(much)>.09) grid.whiten(x,z,(float)Math.min(.9,Math.abs(much)*2.6));
                 any=true;
             }

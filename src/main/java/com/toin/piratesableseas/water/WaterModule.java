@@ -1,5 +1,6 @@
 package com.toin.piratesableseas.water;
 
+import com.toin.piratesableseas.giants.Fx;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.IEventBus;
@@ -44,6 +45,11 @@ public final class WaterModule {
         double r=event.getExplosion().radius(),off=at.y-(level.getSeaLevel()-.1);
         if(r<.8 || off>r+1.5 || off<-r*3 || !LiveWater.sea(level,at.x,at.z)) return;
         double k=off>0?1-off/(r+1.5):1+off/(r*3);
-        WaterCue.send(level,new WaterCue(at.x,at.z,0,0,(float)Math.min(14,r*1.15),(float)Math.min(6,r*.6*k)));
+        WaterCue.send(level,new WaterCue(at.x,at.z,0,0,(float)Math.min(14,r*1.25),(float)Math.min(6,r*.75*k)));
+        // The column that goes up with it.
+        double y=com.toin.piratesableseas.ocean.GerstnerOcean.getVisualSurfaceHeightFast(level,at.x,at.z,level.getGameTime(),0);
+        var top=new net.minecraft.world.phys.Vec3(at.x,y,at.z);
+        Fx.send(level,Fx.Kind.SPLASH,top,Math.min(14,r*1.1*(.5+.5*k)));
+        Fx.send(level,Fx.Kind.JET,top,new net.minecraft.world.phys.Vec3(0,Math.min(26,r*3.2*k),0),Math.min(4,r*.32),0xeaf6ff,30);
     }
 }

@@ -23,10 +23,15 @@ public final class WaterGrid {
     private static final float FASTEST=.55f;
     /** Short waves run slower than long ones, which is what makes one blow into a train of rings. */
     private static final float SPREAD=.125f;
-    private static final float SMOOTH=.05f,REST=.9975f,FADE=.9995f;
+    private static final float SMOOTH=.07f,REST=.9975f;
     /** Slope from which a wave tumbles, loses strength and turns white. */
+    /** Height of the rim around a crater, over what the hole itself held: whatever falls in takes room as well. */
+    private static final double RIM=.5;
     private static final float BREAK=.42f;
-    private static final float STILL=.006f,DUST=1e-18f;
+    /** Nobody sees two centimetres. Tiles with less go to sleep, and don't wake their neighbours. */
+    private static final float STILL=.02f,DUST=1e-18f;
+    /** What every cell loses per tick, however low: small ripples end instead of fading for ever. */
+    private static final float DRAIN=.0005f;
 
     /** Depth of the water in the cells of one tile, zero for land. False when the place isn't loaded. */
     @FunctionalInterface public interface Bed { boolean read(int tx,int tz,float[] depth); }
@@ -36,9 +41,11 @@ public final class WaterGrid {
         float[] h=new float[N],was=new float[N];
         final float[] u=new float[N],v=new float[N],soft=new float[N],foam=new float[N];
         /** Depth of the faces towards +x and +z, zero for a wall. */
-        final float[] deepX=new float[N],deepZ=new float[N];
+        float[] deepX,deepZ;
         /** One where water gets through, zero at a wall and in the borders. */
-        final float[] openX=new float[N],openZ=new float[N];
+        float[] openX,openZ,openWest,openNorth;
+        /** Deep water all around: shares its faces with all others like it, which saves half the memory. */
+        boolean plain;
         final float[] bed=new float[SIZE*SIZE];
         Tile west,east,north,south;
         int quiet;
@@ -51,6 +58,8 @@ public final class WaterGrid {
     private final Bed ground;
     private final float[] depth=new float[SIZE*SIZE];
     public int limit=700;
+    /** Whether foam is worked out. Only whoever draws the sea needs it. */
+    public boolean white=true;
     /** Highest and lowest that any cell stands now. */
     public float peak;
     private Tile last;
@@ -83,14 +92,31 @@ public final class WaterGrid {
         live.add(t);
         t.west=tiles.get(key(tx-1,tz)); t.east=tiles.get(key(tx+1,tz)); t.north=tiles.get(key(tx,tz-1)); t.south=tiles.get(key(tx,tz+1));
         if(t.west!=null) { t.west.east=t; faces(t.west); }
-        if(t.east!=null) t.east.west=t;
+        if(t.east!=null) { t.east.west=t; faces(t.east); }
         if(t.north!=null) { t.north.south=t; faces(t.north); }
-        if(t.south!=null) t.south.north=t;
+        if(t.south!=null) { t.south.north=t; faces(t.south); }
         faces(t);
         return t;
     }
+    private static final float[] FAR=new float[N],FREE=new float[N];
+    static { java.util.Arrays.fill(FAR,DEEP); for(int z=1;z<=SIZE;z++) for(int x=1;x<=SIZE;x++) FREE[z*W+x]=1; }
+    private static boolean open(float[] bed,int from,int by,int count) {
+        for(int k=0,i=from;k<count;k++,i+=by) if(bed[i]<DEEP) return false;
+        return true;
+    }
     /** A face is as deep as the shallower of its two cells. Over the edge of what exists the water stays as deep as here. */
     private void faces(Tile t) {
+        boolean deep=open(t.bed,0,1,SIZE*SIZE) && (t.west==null || open(t.west.bed,SIZE-1,SIZE,SIZE)) && (t.east==null || open(t.east.bed,0,SIZE,SIZE))
+                && (t.north==null || open(t.north.bed,SIZE*(SIZE-1),1,SIZE)) && (t.south==null || open(t.south.bed,0,1,SIZE));
+        if(deep) {
+            t.plain=true;
+            t.deepX=t.deepZ=FAR; t.openX=t.openZ=t.openWest=t.openNorth=FREE;
+            return;
+        }
+        if(t.plain || t.deepX==null) {
+            t.plain=false;
+            t.deepX=new float[N]; t.deepZ=new float[N]; t.openX=new float[N]; t.openZ=new float[N]; t.openWest=new float[N]; t.openNorth=new float[N];
+        }
         for(int z=0;z<SIZE;z++) for(int x=0;x<SIZE;x++) {
             float d=t.bed[z*SIZE+x];
             float e=x<15?t.bed[z*SIZE+x+1]:t.east!=null?t.east.bed[z*SIZE]:d;
@@ -100,6 +126,9 @@ public final class WaterGrid {
             t.deepZ[i]=Math.min(d,s);
             t.openX[i]=t.deepX[i]>0?1:0;
             t.openZ[i]=t.deepZ[i]>0?1:0;
+            float w=x>0?t.bed[z*SIZE+x-1]:t.west!=null?t.west.bed[z*SIZE+15]:d,n=z>0?t.bed[z*SIZE-SIZE+x]:t.north!=null?t.north.bed[240+x]:d;
+            t.openWest[i]=Math.min(d,w)>0?1:0;
+            t.openNorth[i]=Math.min(d,n)>0?1:0;
         }
     }
     private void drop(Tile t) {
@@ -124,7 +153,7 @@ public final class WaterGrid {
             var t=live.get(i);
             top=Math.max(top,t.peak=most(t));
             t.quiet=t.peak<STILL?t.quiet+1:0;
-            if(t.quiet<40) continue;
+            if(t.quiet<20) continue;
             drop(t);
             live.set(i,live.get(live.size()-1));
             live.remove(live.size()-1);
@@ -164,7 +193,9 @@ public final class WaterGrid {
     }
     private void soften(Tile t) {
         float[] h=t.h,soft=t.soft,e=shift(h,1,s1),w=shift(h,-1,s2),s=shift(h,W,s3),n=shift(h,-W,s4);
-        for(int i=W;i<N-W;i++) soft[i]=h[i]*(1-4*SPREAD)+SPREAD*(e[i]+w[i]+s[i]+n[i]);
+        // A shore stands as high as the water in front of it, or every rock would hiss with ripples.
+        float[] oe=t.openX,ow=t.openWest,os=t.openZ,on=t.openNorth;
+        for(int i=W;i<N-W;i++) soft[i]=h[i]+SPREAD*((e[i]-h[i])*oe[i]+(w[i]-h[i])*ow[i]+(s[i]-h[i])*os[i]+(n[i]-h[i])*on[i]);
     }
     /** Speeds up the water by the slope between two cells. */
     private void run(Tile t) {
@@ -179,7 +210,7 @@ public final class WaterGrid {
         for(int i=W;i<N-W;i++) u[i]=faster(u[i],sx[i])*ox[i];
         for(int i=W;i<N-W;i++) v[i]=faster(v[i],sz[i])*oz[i];
         // Tumbling fronts turn white.
-        for(int i=W;i<N-W;i++) foam[i]=white(foam[i]*.975f+DUST-DUST,above(Math.abs(sx[i])+Math.abs(sz[i])-.3f)*2.2f);
+        if(white) for(int i=W;i<N-W;i++) foam[i]=white(above(foam[i]*.985f-.006f),above(Math.abs(sx[i])+Math.abs(sz[i])-.13f)*1.7f);
         // Where the known water ends, waves leave instead of coming back.
         if(t.east==null) for(int k=1;k<=SIZE;k++) { int i=k*W+SIZE; u[i]=leave(t.h[i],t.deepX[i]); }
         if(t.south==null) for(int k=1;k<=SIZE;k++) { int i=SIZE*W+k; v[i]=leave(t.h[i],t.deepZ[i]); }
@@ -200,10 +231,12 @@ public final class WaterGrid {
         float[] h=t.h,out=t.was,u=t.u,v=t.v,dx=t.deepX,dz=t.deepZ,soft=t.soft,foam=t.foam,qx=s1,qz=s2,a=s3,b=s4;
         for(int k=1;k<=SIZE;k++) {
             int i=k*W;
-            if(t.west!=null) { u[i]=t.west.u[i+SIZE]; dx[i]=t.west.deepX[i+SIZE]; }
-            else { dx[i]=t.bed[(k-1)*SIZE]; u[i]=-leave(h[i+1],dx[i]); }
-            if(t.north!=null) { v[k]=t.north.v[SIZE*W+k]; dz[k]=t.north.deepZ[SIZE*W+k]; }
-            else { dz[k]=t.bed[k-1]; v[k]=-leave(h[W+k],dz[k]); }
+            if(!t.plain) {
+                dx[i]=t.west!=null?t.west.deepX[i+SIZE]:t.bed[(k-1)*SIZE];
+                dz[k]=t.north!=null?t.north.deepZ[SIZE*W+k]:t.bed[k-1];
+            }
+            u[i]=t.west!=null?t.west.u[i+SIZE]:-leave(h[i+1],dx[i]);
+            v[k]=t.north!=null?t.north.v[SIZE*W+k]:-leave(h[W+k],dz[k]);
         }
         shift(h,1,a);
         shift(h,W,b);
@@ -211,9 +244,9 @@ public final class WaterGrid {
         for(int i=0;i<N-W;i++) qz[i]=flux(v[i],dz[i],h[i],b[i]);
         shift(qx,-1,a);
         shift(qz,-W,b);
-        for(int i=W;i<N-W;i++) out[i]=clamp(h[i]*FADE+SMOOTH*(soft[i]-h[i])-qx[i]+a[i]-qz[i]+b[i],MOST)+DUST-DUST;
+        for(int i=W;i<N-W;i++) out[i]=clamp(h[i]-clamp(h[i],DRAIN)+SMOOTH*(soft[i]-h[i])-qx[i]+a[i]-qz[i]+b[i],MOST)+DUST-DUST;
         // So does water that runs together quickly.
-        for(int i=W;i<N-W;i++) foam[i]=white(foam[i],above(Math.abs(out[i]-h[i])-.12f)*2.5f);
+        if(white) for(int i=W;i<N-W;i++) foam[i]=white(foam[i],above(Math.abs(out[i]-h[i])-.12f)*2.5f);
         t.was=h;
         t.h=out;
     }
@@ -237,6 +270,14 @@ public final class WaterGrid {
         t.h[i]=Math.max(-MOST,Math.min(MOST,t.h[i]+much));
         t.peak=Math.max(t.peak,Math.abs(t.h[i]));
         t.quiet=0;
+    }
+    /** The same for something that keeps pressing: the higher the water already stands there, the more of it runs off at once. */
+    public void press(int x,int z,float much,float most) {
+        var t=wake(x>>4,z>>4);
+        if(t==null) return;
+        float h=t.h[at(x,z)];
+        if(h*much>0) much*=Math.max(0,1-Math.abs(h)/most);
+        add(x,z,much);
     }
     /** Pushes the water of a cell. */
     public void shove(int x,int z,float du,float dv) {
@@ -262,19 +303,19 @@ public final class WaterGrid {
     }
 
     /**
-     * Something heavy hits the water: a crater with a rim, and water thrown outwards. No water is added.
+     * Something heavy hits the water: a crater, the water it held thrown up around it, and the push that sends that outwards.
      * @param depth of the crater, in blocks
      */
     public void splash(double x,double z,double radius,double depth) {
         double r=Math.max(1,radius);
         int far=(int)Math.ceil(r*2.4);
         int cx=(int)Math.floor(x),cz=(int)Math.floor(z);
-        double kick=depth*Math.sqrt(GRAVITY/DEEP)*.9;
+        double kick=depth*Math.sqrt(GRAVITY/DEEP)*1.1;
         for(int dz=-far;dz<=far;dz++) for(int dx=-far;dx<=far;dx++) {
             double px=(cx+dx+.5-x)/r,pz=(cz+dz+.5-z)/r,q=px*px+pz*pz;
             if(q>5.8) continue;
             double fall=Math.exp(-q);
-            add(cx+dx,cz+dz,(float)(-depth*(1-q)*fall));
+            add(cx+dx,cz+dz,(float)(depth*fall*(RIM*q-1+q)));
             // The faces lie half a cell further on.
             double fx=px+.5/r,fz=pz+.5/r;
             shove(cx+dx,cz+dz,(float)(kick*2*fx*Math.exp(-fx*fx-pz*pz)),(float)(kick*2*fz*Math.exp(-px*px-fz*fz)));
@@ -374,12 +415,15 @@ public final class WaterGrid {
             }
         }
     }
-    /** Visits every cell with foam on it. */
-    @FunctionalInterface public interface Paint { void cell(int x,int z,float foam); }
+    /** Visits every cell that looks different: white, or lifted so far that light shines through. */
+    @FunctionalInterface public interface Paint { void cell(int x,int z,float foam,float glow); }
     public void foam(Paint out) {
         for(int k=0,n=live.size();k<n;k++) {
             var t=live.get(k);
-            for(int z=0;z<SIZE;z++) for(int x=0,i=(z+1)*W+1;x<SIZE;x++,i++) if(t.foam[i]>.04f) out.cell(t.x*SIZE+x,t.z*SIZE+z,t.foam[i]);
+            for(int z=0;z<SIZE;z++) for(int x=0,i=(z+1)*W+1;x<SIZE;x++,i++) {
+                float glow=Math.min(.55f,(t.h[i]-.12f)*.42f);
+                if(t.foam[i]>.04f || glow>.02f) out.cell(t.x*SIZE+x,t.z*SIZE+z,t.foam[i],Math.max(0,glow));
+            }
         }
     }
     /** Sum of all heights: nothing may be made or lost inside. */

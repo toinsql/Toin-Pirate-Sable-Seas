@@ -22,7 +22,7 @@ public final class WaterConfig {
         entities=s.comment("Jogador, bicho, barco, item e projétil fazem onda ao cair e ao nadar.").define("entities",true);
         blasts=s.comment("Explosões perto da superfície levantam a água.").define("explosions",true);
         tiles=s.comment("Pedaços de 16 por 16 blocos que podem estar em movimento ao mesmo tempo, por mundo. Mais longe que isso a onda some.")
-                .defineInRange("max_tiles",600,50,4000);
+                .defineInRange("max_tiles",420,50,4000);
         SERVER=s.build();
         var c=new ModConfigSpec.Builder();
         spray=c.comment("Borrifo na crista das ondas que quebram.").define("spray",true);
@@ -40,6 +40,6 @@ public final class WaterConfig {
     static boolean hulls() { return get(hulls); }
     static boolean entities() { return get(entities); }
     static boolean blasts() { return get(blasts); }
-    static int tiles() { return SERVER.isLoaded()?tiles.get():600; }
+    static int tiles() { return SERVER.isLoaded()?tiles.get():420; }
     public static boolean spray() { return !CLIENT.isLoaded() || spray.get(); }
 }
