@@ -1,209 +1,218 @@
-[21:27:57] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
-[21:27:58] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
-[21:27:58] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
-[21:27:58] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
-[21:27:58] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
-[21:27:58] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
-[21:27:58] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
-[21:27:58] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
-[21:27:58] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
-[21:27:58] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
-[21:27:58] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
-[21:27:58] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
-[21:28:15] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[21:41:24] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[21:41:24] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
+[21:41:24] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[21:41:25] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
+[21:41:25] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
+[21:41:25] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
+[21:41:25] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
+[21:41:25] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
+[21:41:25] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
+[21:41:25] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
+[21:41:25] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
+[21:41:25] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[21:41:38] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
 MONSTROS agua_tambor mar em BlockPos{x=1866, y=63, z=3}
-MONSTROS agua_tambor mar acordado em 189 tiques
-MONSTROS agua_tambor foto q0000 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS agua_tambor foto q0002 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS agua_tambor agua 49 pedacos, crista 0.22, 894 us por tique
-MONSTROS agua_tambor foto q0004 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS agua_tambor foto q0005 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS agua_tambor foto q0007 fps 2 vertices 0 desenho 0us, 85 soltos, 1 formas
-MONSTROS agua_tambor foto q0009 fps 2 vertices 0 desenho 0us, 98 soltos, 1 formas
-MONSTROS agua_tambor foto q0010 fps 2 vertices 0 desenho 0us, 118 soltos, 1 formas
-MONSTROS agua_tambor foto q0012 fps 2 vertices 0 desenho 0us, 130 soltos, 1 formas
-MONSTROS agua_tambor foto q0013 fps 2 vertices 0 desenho 0us, 153 soltos, 1 formas
-MONSTROS agua_tambor foto q0014 fps 3 vertices 0 desenho 0us, 163 soltos, 1 formas
-MONSTROS agua_tambor foto q0016 fps 3 vertices 0 desenho 0us, 194 soltos, 1 formas
-MONSTROS agua_tambor foto q0017 fps 3 vertices 0 desenho 0us, 202 soltos, 1 formas
-MONSTROS agua_tambor foto q0018 fps 3 vertices 0 desenho 0us, 224 soltos, 1 formas
-MONSTROS agua_tambor foto q0019 fps 3 vertices 0 desenho 0us, 224 soltos, 1 formas
-MONSTROS agua_tambor foto q0021 fps 3 vertices 0 desenho 0us, 232 soltos, 1 formas
-MONSTROS agua_tambor foto q0022 fps 3 vertices 0 desenho 0us, 239 soltos, 1 formas
-MONSTROS agua_tambor agua 60 pedacos, crista 4.08, 772 us por tique
-MONSTROS agua_tambor foto q0023 fps 3 vertices 0 desenho 0us, 231 soltos, 1 formas
-MONSTROS agua_tambor foto q0024 fps 3 vertices 0 desenho 0us, 229 soltos, 1 formas
-MONSTROS agua_tambor foto q0025 fps 3 vertices 0 desenho 0us, 228 soltos, 1 formas
-MONSTROS agua_tambor foto q0026 fps 3 vertices 0 desenho 0us, 225 soltos, 0 formas
-MONSTROS agua_tambor foto q0027 fps 3 vertices 0 desenho 0us, 220 soltos, 0 formas
-MONSTROS agua_tambor foto q0029 fps 3 vertices 0 desenho 0us, 213 soltos, 0 formas
-MONSTROS agua_tambor foto q0030 fps 3 vertices 0 desenho 0us, 209 soltos, 0 formas
-MONSTROS agua_tambor foto q0031 fps 4 vertices 0 desenho 0us, 202 soltos, 0 formas
-MONSTROS agua_tambor foto q0032 fps 4 vertices 0 desenho 0us, 194 soltos, 0 formas
-MONSTROS agua_tambor foto q0033 fps 4 vertices 0 desenho 0us, 180 soltos, 0 formas
-MONSTROS agua_tambor foto q0034 fps 4 vertices 0 desenho 0us, 166 soltos, 0 formas
-MONSTROS agua_tambor foto q0036 fps 4 vertices 0 desenho 0us, 162 soltos, 0 formas
-MONSTROS agua_tambor foto q0037 fps 4 vertices 0 desenho 0us, 133 soltos, 0 formas
-MONSTROS agua_tambor foto q0038 fps 4 vertices 0 desenho 0us, 120 soltos, 0 formas
-MONSTROS agua_tambor foto q0039 fps 5 vertices 0 desenho 0us, 109 soltos, 0 formas
-MONSTROS agua_tambor foto q0040 fps 5 vertices 0 desenho 0us, 100 soltos, 0 formas
-MONSTROS agua_tambor foto q0042 fps 5 vertices 0 desenho 0us, 91 soltos, 0 formas
-MONSTROS agua_tambor agua 81 pedacos, crista 1.82, 841 us por tique
-MONSTROS agua_tambor foto q0043 fps 4 vertices 0 desenho 0us, 72 soltos, 0 formas
-MONSTROS agua_tambor foto q0044 fps 4 vertices 0 desenho 0us, 67 soltos, 0 formas
-MONSTROS agua_tambor foto q0045 fps 4 vertices 0 desenho 0us, 58 soltos, 0 formas
-MONSTROS agua_tambor foto q0047 fps 5 vertices 0 desenho 0us, 47 soltos, 0 formas
-MONSTROS agua_tambor foto q0048 fps 5 vertices 0 desenho 0us, 48 soltos, 0 formas
-MONSTROS agua_tambor foto q0049 fps 5 vertices 0 desenho 0us, 44 soltos, 0 formas
-MONSTROS agua_tambor foto q0050 fps 5 vertices 0 desenho 0us, 40 soltos, 0 formas
-MONSTROS agua_tambor foto q0051 fps 5 vertices 0 desenho 0us, 37 soltos, 0 formas
-MONSTROS agua_tambor foto q0052 fps 5 vertices 0 desenho 0us, 34 soltos, 0 formas
-MONSTROS agua_tambor foto q0054 fps 5 vertices 0 desenho 0us, 30 soltos, 0 formas
-MONSTROS agua_tambor foto q0055 fps 5 vertices 0 desenho 0us, 24 soltos, 0 formas
-MONSTROS agua_tambor foto q0056 fps 5 vertices 0 desenho 0us, 23 soltos, 0 formas
-MONSTROS agua_tambor foto q0057 fps 5 vertices 0 desenho 0us, 20 soltos, 0 formas
-MONSTROS agua_tambor foto q0058 fps 5 vertices 0 desenho 0us, 18 soltos, 0 formas
-MONSTROS agua_tambor foto q0059 fps 5 vertices 0 desenho 0us, 16 soltos, 0 formas
-MONSTROS agua_tambor foto q0060 fps 5 vertices 0 desenho 0us, 15 soltos, 0 formas
-MONSTROS agua_tambor foto q0061 fps 5 vertices 0 desenho 0us, 15 soltos, 0 formas
-MONSTROS agua_tambor foto q0062 fps 4 vertices 0 desenho 0us, 16 soltos, 0 formas
-MONSTROS agua_tambor agua 92 pedacos, crista 1.14, 683 us por tique
-MONSTROS agua_tambor foto q0063 fps 4 vertices 0 desenho 0us, 14 soltos, 0 formas
-MONSTROS agua_tambor foto q0064 fps 4 vertices 0 desenho 0us, 13 soltos, 0 formas
-MONSTROS agua_tambor foto q0065 fps 4 vertices 0 desenho 0us, 11 soltos, 0 formas
-MONSTROS agua_tambor foto q0066 fps 6 vertices 0 desenho 0us, 10 soltos, 0 formas
-MONSTROS agua_tambor foto q0067 fps 6 vertices 0 desenho 0us, 9 soltos, 0 formas
-MONSTROS agua_tambor foto q0068 fps 6 vertices 0 desenho 0us, 10 soltos, 0 formas
-MONSTROS agua_tambor foto q0069 fps 6 vertices 0 desenho 0us, 9 soltos, 0 formas
-MONSTROS agua_tambor foto q0070 fps 6 vertices 0 desenho 0us, 9 soltos, 0 formas
-MONSTROS agua_tambor foto q0071 fps 6 vertices 0 desenho 0us, 9 soltos, 0 formas
-MONSTROS agua_tambor foto q0072 fps 6 vertices 0 desenho 0us, 9 soltos, 0 formas
-MONSTROS agua_tambor foto q0073 fps 6 vertices 0 desenho 0us, 9 soltos, 0 formas
-MONSTROS agua_tambor foto q0074 fps 6 vertices 0 desenho 0us, 8 soltos, 0 formas
-MONSTROS agua_tambor foto q0075 fps 6 vertices 0 desenho 0us, 8 soltos, 0 formas
-MONSTROS agua_tambor foto q0076 fps 6 vertices 0 desenho 0us, 8 soltos, 0 formas
-MONSTROS agua_tambor foto q0077 fps 6 vertices 0 desenho 0us, 7 soltos, 0 formas
-MONSTROS agua_tambor foto q0078 fps 6 vertices 0 desenho 0us, 7 soltos, 0 formas
-MONSTROS agua_tambor foto q0079 fps 6 vertices 0 desenho 0us, 6 soltos, 0 formas
-MONSTROS agua_tambor foto q0080 fps 6 vertices 0 desenho 0us, 5 soltos, 0 formas
-MONSTROS agua_tambor foto q0081 fps 6 vertices 0 desenho 0us, 4 soltos, 0 formas
-MONSTROS agua_tambor foto q0082 fps 6 vertices 0 desenho 0us, 4 soltos, 0 formas
-MONSTROS agua_tambor agua 117 pedacos, crista 1.14, 672 us por tique
-MONSTROS agua_tambor foto q0083 fps 6 vertices 0 desenho 0us, 4 soltos, 0 formas
-MONSTROS agua_tambor foto q0084 fps 6 vertices 0 desenho 0us, 4 soltos, 0 formas
-MONSTROS agua_tambor foto q0085 fps 6 vertices 0 desenho 0us, 3 soltos, 0 formas
-MONSTROS agua_tambor foto q0086 fps 6 vertices 0 desenho 0us, 2 soltos, 0 formas
-MONSTROS agua_tambor foto q0087 fps 6 vertices 0 desenho 0us, 1 soltos, 0 formas
-MONSTROS agua_tambor foto q0088 fps 6 vertices 0 desenho 0us, 1 soltos, 0 formas
-MONSTROS agua_tambor foto q0089 fps 6 vertices 0 desenho 0us, 1 soltos, 0 formas
-MONSTROS agua_tambor foto q0090 fps 6 vertices 0 desenho 0us, 1 soltos, 0 formas
-MONSTROS agua_tambor foto q0091 fps 6 vertices 0 desenho 0us, 1 soltos, 0 formas
-MONSTROS agua_tambor foto q0093 fps 6 vertices 0 desenho 0us, 1 soltos, 0 formas
-MONSTROS agua_tambor foto q0094 fps 6 vertices 0 desenho 0us, 85 soltos, 1 formas
-MONSTROS agua_tambor foto q0095 fps 6 vertices 0 desenho 0us, 100 soltos, 1 formas
-MONSTROS agua_tambor foto q0096 fps 6 vertices 0 desenho 0us, 112 soltos, 1 formas
-MONSTROS agua_tambor foto q0097 fps 6 vertices 0 desenho 0us, 122 soltos, 1 formas
-MONSTROS agua_tambor foto q0098 fps 6 vertices 0 desenho 0us, 136 soltos, 1 formas
-MONSTROS agua_tambor foto q0099 fps 5 vertices 0 desenho 0us, 144 soltos, 1 formas
-MONSTROS agua_tambor foto q0100 fps 5 vertices 0 desenho 0us, 148 soltos, 1 formas
-MONSTROS agua_tambor foto q0101 fps 5 vertices 0 desenho 0us, 154 soltos, 1 formas
-MONSTROS agua_tambor foto q0103 fps 5 vertices 0 desenho 0us, 161 soltos, 1 formas
-MONSTROS agua_tambor agua 129 pedacos, crista 4.95, 585 us por tique
-MONSTROS agua_tambor foto q0104 fps 5 vertices 0 desenho 0us, 178 soltos, 1 formas
-MONSTROS agua_tambor foto q0105 fps 5 vertices 0 desenho 0us, 188 soltos, 1 formas
-MONSTROS agua_tambor foto q0106 fps 5 vertices 0 desenho 0us, 195 soltos, 1 formas
-MONSTROS agua_tambor foto q0107 fps 5 vertices 0 desenho 0us, 208 soltos, 1 formas
-MONSTROS agua_tambor foto q0108 fps 5 vertices 0 desenho 0us, 215 soltos, 1 formas
-MONSTROS agua_tambor foto q0109 fps 5 vertices 0 desenho 0us, 221 soltos, 1 formas
-MONSTROS agua_tambor foto q0110 fps 4 vertices 0 desenho 0us, 229 soltos, 1 formas
-MONSTROS agua_tambor foto q0112 fps 4 vertices 0 desenho 0us, 235 soltos, 1 formas
-MONSTROS agua_tambor foto q0113 fps 4 vertices 0 desenho 0us, 226 soltos, 1 formas
-MONSTROS agua_tambor foto q0114 fps 4 vertices 0 desenho 0us, 229 soltos, 0 formas
-MONSTROS agua_tambor foto q0115 fps 7 vertices 0 desenho 0us, 219 soltos, 0 formas
-MONSTROS agua_tambor foto q0116 fps 7 vertices 0 desenho 0us, 208 soltos, 0 formas
-MONSTROS agua_tambor foto q0117 fps 7 vertices 0 desenho 0us, 203 soltos, 0 formas
-MONSTROS agua_tambor foto q0118 fps 5 vertices 0 desenho 0us, 196 soltos, 0 formas
-MONSTROS agua_tambor foto q0119 fps 5 vertices 0 desenho 0us, 189 soltos, 0 formas
-MONSTROS agua_tambor foto q0120 fps 5 vertices 0 desenho 0us, 181 soltos, 0 formas
-MONSTROS agua_tambor foto q0121 fps 5 vertices 0 desenho 0us, 175 soltos, 0 formas
-MONSTROS agua_tambor foto q0122 fps 6 vertices 0 desenho 0us, 166 soltos, 0 formas
-MONSTROS agua_tambor agua 155 pedacos, crista 1.90, 647 us por tique
-MONSTROS agua_tambor foto q0123 fps 6 vertices 0 desenho 0us, 153 soltos, 0 formas
-MONSTROS agua_tambor foto q0124 fps 6 vertices 0 desenho 0us, 136 soltos, 0 formas
-MONSTROS agua_tambor foto q0125 fps 6 vertices 0 desenho 0us, 123 soltos, 0 formas
-MONSTROS agua_tambor foto q0126 fps 6 vertices 0 desenho 0us, 113 soltos, 0 formas
-MONSTROS agua_tambor foto q0127 fps 6 vertices 0 desenho 0us, 104 soltos, 0 formas
-MONSTROS agua_tambor foto q0128 fps 6 vertices 0 desenho 0us, 96 soltos, 0 formas
-MONSTROS agua_tambor foto q0129 fps 6 vertices 0 desenho 0us, 88 soltos, 0 formas
-MONSTROS agua_tambor foto q0130 fps 5 vertices 0 desenho 0us, 86 soltos, 0 formas
-MONSTROS agua_tambor foto q0131 fps 5 vertices 0 desenho 0us, 76 soltos, 0 formas
-MONSTROS agua_tambor foto q0132 fps 5 vertices 0 desenho 0us, 72 soltos, 0 formas
-MONSTROS agua_tambor foto q0133 fps 5 vertices 0 desenho 0us, 67 soltos, 0 formas
-MONSTROS agua_tambor foto q0134 fps 5 vertices 0 desenho 0us, 65 soltos, 0 formas
-MONSTROS agua_tambor foto q0135 fps 6 vertices 0 desenho 0us, 62 soltos, 0 formas
-MONSTROS agua_tambor foto q0136 fps 6 vertices 0 desenho 0us, 60 soltos, 0 formas
-MONSTROS agua_tambor foto q0137 fps 6 vertices 0 desenho 0us, 56 soltos, 0 formas
-MONSTROS agua_tambor foto q0139 fps 6 vertices 0 desenho 0us, 52 soltos, 0 formas
-MONSTROS agua_tambor foto q0140 fps 6 vertices 0 desenho 0us, 45 soltos, 0 formas
-MONSTROS agua_tambor foto q0141 fps 6 vertices 0 desenho 0us, 39 soltos, 0 formas
-MONSTROS agua_tambor foto q0142 fps 6 vertices 0 desenho 0us, 37 soltos, 0 formas
-MONSTROS agua_tambor agua 159 pedacos, crista 1.50, 597 us por tique
-MONSTROS agua_tambor foto q0143 fps 6 vertices 0 desenho 0us, 34 soltos, 0 formas
-MONSTROS agua_tambor foto q0144 fps 6 vertices 0 desenho 0us, 31 soltos, 0 formas
-MONSTROS agua_tambor foto q0145 fps 6 vertices 0 desenho 0us, 26 soltos, 0 formas
-MONSTROS agua_tambor foto q0146 fps 6 vertices 0 desenho 0us, 24 soltos, 0 formas
-MONSTROS agua_tambor foto q0147 fps 6 vertices 0 desenho 0us, 22 soltos, 0 formas
-MONSTROS agua_tambor foto q0148 fps 6 vertices 0 desenho 0us, 21 soltos, 0 formas
-MONSTROS agua_tambor foto q0149 fps 6 vertices 0 desenho 0us, 21 soltos, 0 formas
-MONSTROS agua_tambor foto q0150 fps 6 vertices 0 desenho 0us, 19 soltos, 0 formas
-MONSTROS agua_tambor foto q0151 fps 6 vertices 0 desenho 0us, 17 soltos, 0 formas
-MONSTROS agua_tambor foto q0152 fps 6 vertices 0 desenho 0us, 14 soltos, 0 formas
-MONSTROS agua_tambor foto q0153 fps 6 vertices 0 desenho 0us, 11 soltos, 0 formas
-MONSTROS agua_tambor foto q0154 fps 6 vertices 0 desenho 0us, 10 soltos, 0 formas
-MONSTROS agua_tambor foto q0155 fps 6 vertices 0 desenho 0us, 10 soltos, 0 formas
-MONSTROS agua_tambor foto q0156 fps 6 vertices 0 desenho 0us, 9 soltos, 0 formas
-MONSTROS agua_tambor foto q0157 fps 6 vertices 0 desenho 0us, 10 soltos, 0 formas
-MONSTROS agua_tambor foto q0159 fps 6 vertices 0 desenho 0us, 9 soltos, 0 formas
-MONSTROS agua_tambor foto q0160 fps 6 vertices 0 desenho 0us, 8 soltos, 0 formas
-MONSTROS agua_tambor foto q0162 fps 6 vertices 0 desenho 0us, 7 soltos, 0 formas
-MONSTROS agua_tambor foto q0163 fps 5 vertices 0 desenho 0us, 7 soltos, 0 formas
-MONSTROS agua_tambor agua 185 pedacos, crista 1.11, 687 us por tique
-MONSTROS agua_tambor foto q0164 fps 5 vertices 0 desenho 0us, 6 soltos, 0 formas
-MONSTROS agua_tambor foto q0165 fps 5 vertices 0 desenho 0us, 6 soltos, 0 formas
-MONSTROS agua_tambor foto q0166 fps 5 vertices 0 desenho 0us, 6 soltos, 0 formas
-MONSTROS agua_tambor foto q0167 fps 6 vertices 0 desenho 0us, 5 soltos, 0 formas
-MONSTROS agua_tambor foto q0168 fps 6 vertices 0 desenho 0us, 5 soltos, 0 formas
-MONSTROS agua_tambor foto q0169 fps 6 vertices 0 desenho 0us, 5 soltos, 0 formas
-MONSTROS agua_tambor foto q0170 fps 6 vertices 0 desenho 0us, 4 soltos, 0 formas
-MONSTROS agua_tambor foto q0171 fps 6 vertices 0 desenho 0us, 4 soltos, 0 formas
-MONSTROS agua_tambor foto q0172 fps 6 vertices 0 desenho 0us, 3 soltos, 0 formas
-MONSTROS agua_tambor foto q0173 fps 6 vertices 0 desenho 0us, 3 soltos, 0 formas
-MONSTROS agua_tambor foto q0174 fps 6 vertices 0 desenho 0us, 3 soltos, 0 formas
-MONSTROS agua_tambor foto q0175 fps 6 vertices 0 desenho 0us, 3 soltos, 0 formas
-MONSTROS agua_tambor foto q0176 fps 6 vertices 0 desenho 0us, 3 soltos, 0 formas
-MONSTROS agua_tambor foto q0177 fps 6 vertices 0 desenho 0us, 2 soltos, 0 formas
-MONSTROS agua_tambor foto q0178 fps 6 vertices 0 desenho 0us, 3 soltos, 0 formas
-MONSTROS agua_tambor foto q0179 fps 6 vertices 0 desenho 0us, 3 soltos, 0 formas
-MONSTROS agua_tambor foto q0180 fps 6 vertices 0 desenho 0us, 3 soltos, 0 formas
-MONSTROS agua_tambor foto q0181 fps 6 vertices 0 desenho 0us, 3 soltos, 0 formas
-MONSTROS agua_tambor foto q0182 fps 6 vertices 0 desenho 0us, 2 soltos, 0 formas
-MONSTROS agua_tambor agua 198 pedacos, crista 1.02, 666 us por tique
-MONSTROS agua_tambor foto q0183 fps 6 vertices 0 desenho 0us, 2 soltos, 0 formas
-MONSTROS agua_tambor foto q0184 fps 6 vertices 0 desenho 0us, 2 soltos, 0 formas
-MONSTROS agua_tambor foto q0185 fps 6 vertices 0 desenho 0us, 2 soltos, 0 formas
-MONSTROS agua_tambor foto q0186 fps 6 vertices 0 desenho 0us, 2 soltos, 0 formas
-MONSTROS agua_tambor foto q0187 fps 6 vertices 0 desenho 0us, 1 soltos, 0 formas
-MONSTROS agua_tambor foto q0188 fps 6 vertices 0 desenho 0us, 1 soltos, 0 formas
-MONSTROS agua_tambor foto q0189 fps 6 vertices 0 desenho 0us, 1 soltos, 0 formas
-MONSTROS agua_tambor foto q0190 fps 6 vertices 0 desenho 0us, 1 soltos, 0 formas
-MONSTROS agua_tambor foto q0191 fps 6 vertices 0 desenho 0us, 1 soltos, 0 formas
-MONSTROS agua_tambor foto q0192 fps 6 vertices 0 desenho 0us, 1 soltos, 0 formas
-MONSTROS agua_tambor foto q0193 fps 6 vertices 0 desenho 0us, 1 soltos, 0 formas
-MONSTROS agua_tambor foto q0194 fps 6 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS agua_tambor foto q0195 fps 7 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS agua_tambor foto q0196 fps 7 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS agua_tambor foto q0197 fps 7 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS agua_tambor foto q0198 fps 7 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS agua_tambor foto q0199 fps 6 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS agua_tambor agua 227 pedacos, crista 0.80, 683 us por tique
-MONSTROS agua_tambor PASS o tambor manda onda que empurra (navio 1.5 blocos, barco 3.9)
+MONSTROS agua_tambor mar acordado em 49 tiques
+MONSTROS agua_tambor foto q0000 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_tambor foto q0001 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_tambor foto q0002 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_tambor foto q0003 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_tambor agua 50 pedacos, crista 0.22, 509 us por tique
+MONSTROS agua_tambor foto q0004 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_tambor foto q0005 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_tambor foto q0006 fps 8 vertices 0 desenho 0us, 77 soltos, 1 formas
+MONSTROS agua_tambor foto q0007 fps 8 vertices 0 desenho 0us, 88 soltos, 1 formas
+MONSTROS agua_tambor foto q0008 fps 8 vertices 0 desenho 0us, 102 soltos, 1 formas
+MONSTROS agua_tambor foto q0009 fps 7 vertices 0 desenho 0us, 118 soltos, 1 formas
+MONSTROS agua_tambor foto q0010 fps 7 vertices 0 desenho 0us, 124 soltos, 1 formas
+MONSTROS agua_tambor foto q0011 fps 7 vertices 0 desenho 0us, 129 soltos, 1 formas
+MONSTROS agua_tambor foto q0012 fps 7 vertices 0 desenho 0us, 135 soltos, 1 formas
+MONSTROS agua_tambor foto q0013 fps 7 vertices 0 desenho 0us, 146 soltos, 1 formas
+MONSTROS agua_tambor foto q0014 fps 7 vertices 0 desenho 0us, 154 soltos, 1 formas
+MONSTROS agua_tambor foto q0015 fps 8 vertices 0 desenho 0us, 163 soltos, 1 formas
+MONSTROS agua_tambor foto q0016 fps 8 vertices 0 desenho 0us, 174 soltos, 1 formas
+MONSTROS agua_tambor foto q0017 fps 8 vertices 0 desenho 0us, 184 soltos, 1 formas
+MONSTROS agua_tambor foto q0018 fps 7 vertices 0 desenho 0us, 197 soltos, 1 formas
+MONSTROS agua_tambor foto q0019 fps 7 vertices 0 desenho 0us, 213 soltos, 1 formas
+MONSTROS agua_tambor foto q0020 fps 7 vertices 0 desenho 0us, 221 soltos, 1 formas
+MONSTROS agua_tambor foto q0021 fps 8 vertices 0 desenho 0us, 228 soltos, 1 formas
+MONSTROS agua_tambor foto q0022 fps 8 vertices 0 desenho 0us, 230 soltos, 1 formas
+MONSTROS agua_tambor foto q0023 fps 8 vertices 0 desenho 0us, 234 soltos, 1 formas
+MONSTROS agua_tambor agua 60 pedacos, crista 3.91, 611 us por tique
+MONSTROS agua_tambor foto q0024 fps 8 vertices 0 desenho 0us, 226 soltos, 1 formas
+MONSTROS agua_tambor foto q0026 fps 8 vertices 0 desenho 0us, 221 soltos, 0 formas
+MONSTROS agua_tambor foto q0027 fps 8 vertices 0 desenho 0us, 212 soltos, 0 formas
+MONSTROS agua_tambor foto q0028 fps 8 vertices 0 desenho 0us, 203 soltos, 0 formas
+MONSTROS agua_tambor foto q0029 fps 8 vertices 0 desenho 0us, 197 soltos, 0 formas
+MONSTROS agua_tambor foto q0030 fps 7 vertices 0 desenho 0us, 187 soltos, 0 formas
+MONSTROS agua_tambor foto q0031 fps 7 vertices 0 desenho 0us, 176 soltos, 0 formas
+MONSTROS agua_tambor foto q0032 fps 7 vertices 0 desenho 0us, 161 soltos, 0 formas
+MONSTROS agua_tambor foto q0033 fps 7 vertices 0 desenho 0us, 152 soltos, 0 formas
+MONSTROS agua_tambor foto q0034 fps 7 vertices 0 desenho 0us, 147 soltos, 0 formas
+MONSTROS agua_tambor foto q0036 fps 8 vertices 0 desenho 0us, 131 soltos, 0 formas
+MONSTROS agua_tambor foto q0037 fps 8 vertices 0 desenho 0us, 119 soltos, 0 formas
+MONSTROS agua_tambor foto q0038 fps 8 vertices 0 desenho 0us, 110 soltos, 0 formas
+MONSTROS agua_tambor foto q0039 fps 8 vertices 0 desenho 0us, 102 soltos, 0 formas
+MONSTROS agua_tambor foto q0040 fps 8 vertices 0 desenho 0us, 95 soltos, 0 formas
+MONSTROS agua_tambor foto q0041 fps 8 vertices 0 desenho 0us, 88 soltos, 0 formas
+MONSTROS agua_tambor foto q0042 fps 7 vertices 0 desenho 0us, 83 soltos, 0 formas
+MONSTROS agua_tambor foto q0043 fps 7 vertices 0 desenho 0us, 80 soltos, 0 formas
+MONSTROS agua_tambor agua 81 pedacos, crista 1.60, 646 us por tique
+MONSTROS agua_tambor foto q0044 fps 7 vertices 0 desenho 0us, 74 soltos, 0 formas
+MONSTROS agua_tambor foto q0045 fps 8 vertices 0 desenho 0us, 64 soltos, 0 formas
+MONSTROS agua_tambor foto q0046 fps 8 vertices 0 desenho 0us, 59 soltos, 0 formas
+MONSTROS agua_tambor foto q0047 fps 8 vertices 0 desenho 0us, 55 soltos, 0 formas
+MONSTROS agua_tambor foto q0048 fps 7 vertices 0 desenho 0us, 48 soltos, 0 formas
+MONSTROS agua_tambor foto q0049 fps 7 vertices 0 desenho 0us, 41 soltos, 0 formas
+MONSTROS agua_tambor foto q0050 fps 7 vertices 0 desenho 0us, 41 soltos, 0 formas
+MONSTROS agua_tambor foto q0051 fps 8 vertices 0 desenho 0us, 39 soltos, 0 formas
+MONSTROS agua_tambor foto q0052 fps 8 vertices 0 desenho 0us, 39 soltos, 0 formas
+MONSTROS agua_tambor foto q0053 fps 8 vertices 0 desenho 0us, 35 soltos, 0 formas
+MONSTROS agua_tambor foto q0054 fps 8 vertices 0 desenho 0us, 29 soltos, 0 formas
+MONSTROS agua_tambor foto q0055 fps 8 vertices 0 desenho 0us, 25 soltos, 0 formas
+MONSTROS agua_tambor foto q0056 fps 8 vertices 0 desenho 0us, 23 soltos, 0 formas
+MONSTROS agua_tambor foto q0057 fps 8 vertices 0 desenho 0us, 22 soltos, 0 formas
+MONSTROS agua_tambor foto q0058 fps 8 vertices 0 desenho 0us, 20 soltos, 0 formas
+MONSTROS agua_tambor foto q0060 fps 7 vertices 0 desenho 0us, 19 soltos, 0 formas
+MONSTROS agua_tambor foto q0061 fps 7 vertices 0 desenho 0us, 19 soltos, 0 formas
+MONSTROS agua_tambor foto q0063 fps 7 vertices 0 desenho 0us, 19 soltos, 0 formas
+MONSTROS agua_tambor agua 93 pedacos, crista 1.24, 604 us por tique
+MONSTROS agua_tambor foto q0064 fps 7 vertices 0 desenho 0us, 18 soltos, 0 formas
+MONSTROS agua_tambor foto q0065 fps 7 vertices 0 desenho 0us, 18 soltos, 0 formas
+MONSTROS agua_tambor foto q0066 fps 7 vertices 0 desenho 0us, 15 soltos, 0 formas
+MONSTROS agua_tambor foto q0067 fps 7 vertices 0 desenho 0us, 13 soltos, 0 formas
+MONSTROS agua_tambor foto q0068 fps 7 vertices 0 desenho 0us, 12 soltos, 0 formas
+MONSTROS agua_tambor foto q0069 fps 8 vertices 0 desenho 0us, 11 soltos, 0 formas
+MONSTROS agua_tambor foto q0070 fps 8 vertices 0 desenho 0us, 11 soltos, 0 formas
+MONSTROS agua_tambor foto q0071 fps 8 vertices 0 desenho 0us, 9 soltos, 0 formas
+MONSTROS agua_tambor foto q0072 fps 8 vertices 0 desenho 0us, 7 soltos, 0 formas
+MONSTROS agua_tambor foto q0073 fps 8 vertices 0 desenho 0us, 7 soltos, 0 formas
+MONSTROS agua_tambor foto q0074 fps 8 vertices 0 desenho 0us, 6 soltos, 0 formas
+MONSTROS agua_tambor foto q0075 fps 8 vertices 0 desenho 0us, 6 soltos, 0 formas
+MONSTROS agua_tambor foto q0076 fps 8 vertices 0 desenho 0us, 6 soltos, 0 formas
+MONSTROS agua_tambor foto q0077 fps 8 vertices 0 desenho 0us, 7 soltos, 0 formas
+MONSTROS agua_tambor foto q0078 fps 9 vertices 0 desenho 0us, 6 soltos, 0 formas
+MONSTROS agua_tambor foto q0079 fps 9 vertices 0 desenho 0us, 4 soltos, 0 formas
+MONSTROS agua_tambor foto q0080 fps 9 vertices 0 desenho 0us, 3 soltos, 0 formas
+MONSTROS agua_tambor foto q0081 fps 7 vertices 0 desenho 0us, 3 soltos, 0 formas
+MONSTROS agua_tambor foto q0082 fps 7 vertices 0 desenho 0us, 2 soltos, 0 formas
+MONSTROS agua_tambor foto q0083 fps 7 vertices 0 desenho 0us, 2 soltos, 0 formas
+MONSTROS agua_tambor agua 117 pedacos, crista 1.11, 655 us por tique
+MONSTROS agua_tambor foto q0084 fps 8 vertices 0 desenho 0us, 2 soltos, 0 formas
+MONSTROS agua_tambor foto q0085 fps 8 vertices 0 desenho 0us, 1 soltos, 0 formas
+MONSTROS agua_tambor foto q0086 fps 8 vertices 0 desenho 0us, 1 soltos, 0 formas
+MONSTROS agua_tambor foto q0087 fps 8 vertices 0 desenho 0us, 1 soltos, 0 formas
+MONSTROS agua_tambor foto q0088 fps 8 vertices 0 desenho 0us, 1 soltos, 0 formas
+MONSTROS agua_tambor foto q0089 fps 8 vertices 0 desenho 0us, 1 soltos, 0 formas
+MONSTROS agua_tambor foto q0090 fps 8 vertices 0 desenho 0us, 1 soltos, 0 formas
+MONSTROS agua_tambor foto q0091 fps 8 vertices 0 desenho 0us, 1 soltos, 0 formas
+MONSTROS agua_tambor foto q0092 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_tambor foto q0093 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_tambor foto q0094 fps 8 vertices 0 desenho 0us, 86 soltos, 1 formas
+MONSTROS agua_tambor foto q0095 fps 8 vertices 0 desenho 0us, 96 soltos, 1 formas
+MONSTROS agua_tambor foto q0096 fps 8 vertices 0 desenho 0us, 113 soltos, 1 formas
+MONSTROS agua_tambor foto q0097 fps 8 vertices 0 desenho 0us, 120 soltos, 1 formas
+MONSTROS agua_tambor foto q0099 fps 8 vertices 0 desenho 0us, 136 soltos, 1 formas
+MONSTROS agua_tambor foto q0100 fps 8 vertices 0 desenho 0us, 145 soltos, 1 formas
+MONSTROS agua_tambor foto q0101 fps 8 vertices 0 desenho 0us, 153 soltos, 1 formas
+MONSTROS agua_tambor foto q0103 fps 7 vertices 0 desenho 0us, 172 soltos, 1 formas
+MONSTROS agua_tambor agua 127 pedacos, crista 3.77, 610 us por tique
+MONSTROS agua_tambor foto q0104 fps 7 vertices 0 desenho 0us, 184 soltos, 1 formas
+MONSTROS agua_tambor foto q0105 fps 7 vertices 0 desenho 0us, 194 soltos, 1 formas
+MONSTROS agua_tambor foto q0106 fps 7 vertices 0 desenho 0us, 201 soltos, 1 formas
+MONSTROS agua_tambor foto q0107 fps 7 vertices 0 desenho 0us, 210 soltos, 1 formas
+MONSTROS agua_tambor foto q0108 fps 7 vertices 0 desenho 0us, 220 soltos, 1 formas
+MONSTROS agua_tambor foto q0109 fps 7 vertices 0 desenho 0us, 225 soltos, 1 formas
+MONSTROS agua_tambor foto q0111 fps 8 vertices 0 desenho 0us, 230 soltos, 1 formas
+MONSTROS agua_tambor foto q0112 fps 8 vertices 0 desenho 0us, 235 soltos, 1 formas
+MONSTROS agua_tambor foto q0113 fps 8 vertices 0 desenho 0us, 233 soltos, 1 formas
+MONSTROS agua_tambor foto q0114 fps 8 vertices 0 desenho 0us, 231 soltos, 0 formas
+MONSTROS agua_tambor foto q0115 fps 8 vertices 0 desenho 0us, 227 soltos, 0 formas
+MONSTROS agua_tambor foto q0117 fps 7 vertices 0 desenho 0us, 209 soltos, 0 formas
+MONSTROS agua_tambor foto q0118 fps 7 vertices 0 desenho 0us, 204 soltos, 0 formas
+MONSTROS agua_tambor foto q0119 fps 7 vertices 0 desenho 0us, 201 soltos, 0 formas
+MONSTROS agua_tambor foto q0120 fps 6 vertices 0 desenho 0us, 195 soltos, 0 formas
+MONSTROS agua_tambor foto q0121 fps 6 vertices 0 desenho 0us, 184 soltos, 0 formas
+MONSTROS agua_tambor foto q0122 fps 6 vertices 0 desenho 0us, 172 soltos, 0 formas
+MONSTROS agua_tambor foto q0123 fps 8 vertices 0 desenho 0us, 164 soltos, 0 formas
+MONSTROS agua_tambor agua 155 pedacos, crista 1.78, 577 us por tique
+MONSTROS agua_tambor foto q0124 fps 8 vertices 0 desenho 0us, 151 soltos, 0 formas
+MONSTROS agua_tambor foto q0125 fps 8 vertices 0 desenho 0us, 145 soltos, 0 formas
+MONSTROS agua_tambor foto q0126 fps 7 vertices 0 desenho 0us, 137 soltos, 0 formas
+MONSTROS agua_tambor foto q0127 fps 7 vertices 0 desenho 0us, 128 soltos, 0 formas
+MONSTROS agua_tambor foto q0128 fps 7 vertices 0 desenho 0us, 117 soltos, 0 formas
+MONSTROS agua_tambor foto q0129 fps 8 vertices 0 desenho 0us, 109 soltos, 0 formas
+MONSTROS agua_tambor foto q0130 fps 8 vertices 0 desenho 0us, 99 soltos, 0 formas
+MONSTROS agua_tambor foto q0131 fps 8 vertices 0 desenho 0us, 92 soltos, 0 formas
+MONSTROS agua_tambor foto q0132 fps 8 vertices 0 desenho 0us, 84 soltos, 0 formas
+MONSTROS agua_tambor foto q0133 fps 8 vertices 0 desenho 0us, 78 soltos, 0 formas
+MONSTROS agua_tambor foto q0134 fps 8 vertices 0 desenho 0us, 70 soltos, 0 formas
+MONSTROS agua_tambor foto q0135 fps 8 vertices 0 desenho 0us, 62 soltos, 0 formas
+MONSTROS agua_tambor foto q0136 fps 8 vertices 0 desenho 0us, 54 soltos, 0 formas
+MONSTROS agua_tambor foto q0137 fps 8 vertices 0 desenho 0us, 53 soltos, 0 formas
+MONSTROS agua_tambor foto q0138 fps 8 vertices 0 desenho 0us, 51 soltos, 0 formas
+MONSTROS agua_tambor foto q0139 fps 8 vertices 0 desenho 0us, 49 soltos, 0 formas
+MONSTROS agua_tambor foto q0140 fps 8 vertices 0 desenho 0us, 45 soltos, 0 formas
+MONSTROS agua_tambor foto q0141 fps 7 vertices 0 desenho 0us, 40 soltos, 0 formas
+MONSTROS agua_tambor foto q0142 fps 7 vertices 0 desenho 0us, 39 soltos, 0 formas
+MONSTROS agua_tambor foto q0143 fps 7 vertices 0 desenho 0us, 35 soltos, 0 formas
+MONSTROS agua_tambor agua 166 pedacos, crista 1.52, 557 us por tique
+MONSTROS agua_tambor foto q0144 fps 8 vertices 0 desenho 0us, 32 soltos, 0 formas
+MONSTROS agua_tambor foto q0145 fps 8 vertices 0 desenho 0us, 32 soltos, 0 formas
+MONSTROS agua_tambor foto q0146 fps 8 vertices 0 desenho 0us, 29 soltos, 0 formas
+MONSTROS agua_tambor foto q0147 fps 8 vertices 0 desenho 0us, 24 soltos, 0 formas
+MONSTROS agua_tambor foto q0148 fps 8 vertices 0 desenho 0us, 21 soltos, 0 formas
+MONSTROS agua_tambor foto q0149 fps 8 vertices 0 desenho 0us, 19 soltos, 0 formas
+MONSTROS agua_tambor foto q0150 fps 8 vertices 0 desenho 0us, 16 soltos, 0 formas
+MONSTROS agua_tambor foto q0151 fps 8 vertices 0 desenho 0us, 13 soltos, 0 formas
+MONSTROS agua_tambor foto q0152 fps 8 vertices 0 desenho 0us, 14 soltos, 0 formas
+MONSTROS agua_tambor foto q0153 fps 7 vertices 0 desenho 0us, 14 soltos, 0 formas
+MONSTROS agua_tambor foto q0154 fps 7 vertices 0 desenho 0us, 14 soltos, 0 formas
+MONSTROS agua_tambor foto q0155 fps 7 vertices 0 desenho 0us, 12 soltos, 0 formas
+MONSTROS agua_tambor foto q0156 fps 9 vertices 0 desenho 0us, 12 soltos, 0 formas
+MONSTROS agua_tambor foto q0157 fps 9 vertices 0 desenho 0us, 11 soltos, 0 formas
+MONSTROS agua_tambor foto q0158 fps 9 vertices 0 desenho 0us, 11 soltos, 0 formas
+MONSTROS agua_tambor foto q0159 fps 7 vertices 0 desenho 0us, 11 soltos, 0 formas
+MONSTROS agua_tambor foto q0160 fps 7 vertices 0 desenho 0us, 10 soltos, 0 formas
+MONSTROS agua_tambor foto q0161 fps 7 vertices 0 desenho 0us, 9 soltos, 0 formas
+MONSTROS agua_tambor foto q0162 fps 8 vertices 0 desenho 0us, 9 soltos, 0 formas
+MONSTROS agua_tambor foto q0163 fps 8 vertices 0 desenho 0us, 9 soltos, 0 formas
+MONSTROS agua_tambor agua 196 pedacos, crista 1.17, 575 us por tique
+MONSTROS agua_tambor foto q0164 fps 8 vertices 0 desenho 0us, 9 soltos, 0 formas
+MONSTROS agua_tambor foto q0165 fps 9 vertices 0 desenho 0us, 9 soltos, 0 formas
+MONSTROS agua_tambor foto q0166 fps 9 vertices 0 desenho 0us, 8 soltos, 0 formas
+MONSTROS agua_tambor foto q0167 fps 9 vertices 0 desenho 0us, 8 soltos, 0 formas
+MONSTROS agua_tambor foto q0168 fps 8 vertices 0 desenho 0us, 8 soltos, 0 formas
+MONSTROS agua_tambor foto q0169 fps 8 vertices 0 desenho 0us, 8 soltos, 0 formas
+MONSTROS agua_tambor foto q0170 fps 8 vertices 0 desenho 0us, 8 soltos, 0 formas
+MONSTROS agua_tambor foto q0171 fps 8 vertices 0 desenho 0us, 8 soltos, 0 formas
+MONSTROS agua_tambor foto q0172 fps 8 vertices 0 desenho 0us, 6 soltos, 0 formas
+MONSTROS agua_tambor foto q0173 fps 8 vertices 0 desenho 0us, 5 soltos, 0 formas
+MONSTROS agua_tambor foto q0174 fps 9 vertices 0 desenho 0us, 5 soltos, 0 formas
+MONSTROS agua_tambor foto q0175 fps 9 vertices 0 desenho 0us, 5 soltos, 0 formas
+MONSTROS agua_tambor foto q0176 fps 9 vertices 0 desenho 0us, 5 soltos, 0 formas
+MONSTROS agua_tambor foto q0177 fps 8 vertices 0 desenho 0us, 5 soltos, 0 formas
+MONSTROS agua_tambor foto q0178 fps 8 vertices 0 desenho 0us, 5 soltos, 0 formas
+MONSTROS agua_tambor foto q0179 fps 8 vertices 0 desenho 0us, 3 soltos, 0 formas
+MONSTROS agua_tambor foto q0181 fps 8 vertices 0 desenho 0us, 2 soltos, 0 formas
+MONSTROS agua_tambor foto q0182 fps 8 vertices 0 desenho 0us, 2 soltos, 0 formas
+MONSTROS agua_tambor foto q0183 fps 9 vertices 0 desenho 0us, 1 soltos, 0 formas
+MONSTROS agua_tambor agua 205 pedacos, crista 1.02, 509 us por tique
+MONSTROS agua_tambor foto q0184 fps 9 vertices 0 desenho 0us, 1 soltos, 0 formas
+MONSTROS agua_tambor foto q0185 fps 9 vertices 0 desenho 0us, 1 soltos, 0 formas
+MONSTROS agua_tambor foto q0186 fps 7 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_tambor foto q0187 fps 7 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_tambor foto q0188 fps 7 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_tambor foto q0189 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_tambor foto q0190 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_tambor foto q0191 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_tambor foto q0192 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_tambor foto q0193 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_tambor foto q0194 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_tambor foto q0195 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_tambor foto q0196 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_tambor foto q0197 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_tambor foto q0198 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_tambor foto q0199 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_tambor agua 223 pedacos, crista 0.84, 463 us por tique
+MONSTROS agua_tambor FAIL o tambor manda onda que empurra (navio 1.9 blocos, barco 1.4)
