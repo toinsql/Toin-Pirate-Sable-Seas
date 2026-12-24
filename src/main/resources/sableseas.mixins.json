@@ -20,7 +20,11 @@
     "PlayerHullPoseMixin",
     "SteelRopeFreeFallMixin",
     "SteelRopeCutParticlesMixin",
-    "RegistrateDevFixMixin"
+    "RegistrateDevFixMixin",
+    "GiantEdgeMixin",
+    "GiantFootingMixin",
+    "GiantProjectileInvoker",
+    "GiantSteadyMixin"
   ],
   "client": [
     "client.ShipCullMixin",
@@ -45,7 +49,8 @@
     "client.SodiumFluidRenderMixin",
     "client.SodiumLevelSliceAccessor",
     "client.SteelRopeRenderMixin",
-    "client.VanillaFluidRenderMixin"
+    "client.VanillaFluidRenderMixin",
+    "client.GiantPickMixin"
   ],
   "injectors": {
     "defaultRequire": 1

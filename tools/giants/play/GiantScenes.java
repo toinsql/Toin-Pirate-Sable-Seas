@@ -1,0 +1,183 @@
+package com.toin.piratesableseas.giants;
+
+import static com.toin.piratesableseas.giants.GiantGallery.*;
+
+import com.toin.piratesableseas.giants.body.Shape;
+import java.util.*;
+import net.minecraft.client.*;
+import net.minecraft.server.level.*;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.*;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.*;
+
+/** O que cada cena faz. */
+final class GiantScenes {
+    private GiantScenes() {}
+    static void write(String scene) {
+        if(scene.startsWith("retrato_")) { portrait(scene.substring(8)); return; }
+        if(scene.startsWith("andar_")) { walk(scene.substring(6)); return; }
+        if(scene.startsWith("luta_")) { fight(scene.substring(5)); return; }
+        say("FAIL cena desconhecida "+scene);
+    }
+    /** Every act, seen from a good place. */
+    private static void portrait(String name) {
+        at(140,l->launch(l,name,0,0,-60));
+        double r=Kind.get(name).room();
+        look(141,by(r*1.1,r*.32,r*.5),by(0,-2,0));
+        shot(260,"nadando");
+        look(262,by(r*.9,-9,r*.75),by(0,-7,0));
+        shot(300,"embaixo");
+        look(302,by(r*.5,r*.9,-r*.6),by(0,-2,0));
+        shot(330,"alto");
+        look(332,by(r*.95,r*.25,r*1.0),by(0,4,0));
+        int t=340;
+        int[][] acts=switch(name) {
+            case "baleia" -> new int[][]{{1,44},{3,60},{4,46},{5,30},{5,44}};
+            case "tamarutaca" -> new int[][]{{1,26},{2,17},{3,46},{3,53},{4,40}};
+            case "boiuna" -> new int[][]{{1,34},{3,50},{2,20},{2,31}};
+            default -> new int[][]{{1,30},{2,30},{3,30},{4,30},{5,30}};
+        };
+        for(var a:acts) {
+            at(t,l->{ var p=hero(l); g.aim(new Vec3(g.getX()-Math.sin(Math.toRadians(g.m.yaw))*30,64,g.getZ()+Math.cos(Math.toRadians(g.m.yaw))*30)); g.act(a[0]); });
+            shot(t+a[1],"ato"+a[0]+"_"+a[1]);
+            t+=a[1]+30;
+        }
+        at(t,l->{ g.setHealth(.5f); g.die(g.damageSources().generic()); });
+        look(t+1,by(r*.8,r*.3,r*.3),by(0,0,0));
+        shot(t+130,"carcaca");
+        at(t+132,l->{ for(int c=0;c<g.body.cuts;c+=2) bare(l,c); });
+        shot(t+150,"ossos");
+        at(t+160,l->{});
+    }
+    private static void bare(ServerLevel l,int cut) {
+        for(var h:g.body.hunks) if(h.cut==cut && !h.bone()) { for(int i=0;i<12 && (g.flensed()&1L<<cut)==0;i++) g.struck(h.index,new Vec3(g.solid.middle(h.index)[0],g.solid.middle(h.index)[1],g.solid.middle(h.index)[2]),g.damageSources().generic(),4); return; }
+    }
+
+    /** Stands, sneaks, jumps and strolls on the moving back, then on the carcass, and carves it. */
+    private static void walk(String name) {
+        at(140,l->launch(l,name,0,0,-60));
+        look(141,by(40,20,10),by(0,0,0));
+        at(200,l->{
+            var top=back();
+            play(l,top.add(0,.6,0),GameType.SURVIVAL);
+            hero(l).getInventory().setItem(0,new ItemStack(GiantItems.KNIFE.get()));
+            hero(l).setInvulnerable(true);
+            say("em cima em "+top);
+        });
+        at(204,l->bot=mc->ride(mc));
+        at(205,l->Minecraft.getInstance().execute(()->Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_BACK)));
+        shot(260,"parado");
+        at(320,l->notes.put("do","agachado"));
+        at(380,l->notes.put("do","anda"));
+        shot(410,"andando");
+        at(440,l->notes.put("do","pula"));
+        at(500,l->{ notes.put("do","parado"); report(); });
+        at(510,l->{ g.setHealth(.5f); g.die(g.damageSources().generic()); });
+        at(700,l->{ play(l,back().add(0,.6,0),GameType.SURVIVAL); notes.put("do","carneia"); });
+        shot(730,"carneando");
+        shot(860,"carneado");
+        at(900,l->{
+            int got=l.getEntitiesOfClass(ItemEntity.class,g.getBoundingBox().inflate(8)).size()+hero(l).getInventory().items.stream().filter(s->s.is(GiantItems.MEAT) || s.is(GiantItems.BONE)).mapToInt(ItemStack::getCount).sum();
+            check("carcaça dá carne e ossos",got>0,got+" itens, cortes "+Long.bitCount(g.flensed())+" ossos tirados "+Long.bitCount(g.gone()));
+            report();
+        });
+        at(905,l->{});
+    }
+    /** Highest point near the middle of the body. */
+    static Vec3 back() {
+        var s=g.solid;
+        double best=-1e9;
+        Vec3 at=null;
+        for(int x=-3;x<=3;x++) for(int z=-3;z<=3;z++) {
+            double px=g.getX()+x*2,pz=g.getZ()+z*2,h=s.top(px-.3,pz-.3,px+.3,pz+.3,s.minY,s.maxY+1,null);
+            if(h>best) { best=h; at=new Vec3(px,h,pz); }
+        }
+        return at;
+    }
+    private static int ticks,lost,inside,ground,stuck;
+    private static double worst,walked;
+    private static Vec3 before;
+    private static void ride(Minecraft mc) {
+        var p=mc.player;
+        var body=Giants.in(mc.level).isEmpty()?null:Giants.in(mc.level).get(0);
+        if(body==null || body.solid==null) return;
+        var how=(String)notes.getOrDefault("do","parado");
+        mc.options.keyShift.setDown(how.equals("agachado"));
+        mc.options.keyUp.setDown(how.equals("anda") || how.equals("agachado"));
+        mc.options.keyJump.setDown(how.equals("pula") && ticks%16<2);
+        ticks++;
+        var b=p.getBoundingBox();
+        double top=body.solid.top(b.minX,b.minZ,b.maxX,b.maxZ,b.minY-2,b.minY+2,null);
+        if(top==Double.NEGATIVE_INFINITY) lost++;
+        else if(!how.equals("pula")) worst=Math.max(worst,Math.abs(top-b.minY));
+        if(p.onGround()) ground++;
+        if(body.solid.solid(b.minX+.05,b.minY+.35,b.minZ+.05,b.maxX-.05,b.maxY-.05,b.maxZ-.05)>=0) inside++;
+        if(how.equals("carneia")) {
+            face(mc,p.position().add(p.getLookAngle().multiply(1,0,1).scale(.4)));
+            p.setXRot(78);
+            if(mc.hitResult instanceof EntityHitResult e && e.getEntity()==body) { if(ticks%10==0) click(mc); } else stuck++;
+        }
+    }
+    private static void report() {
+        check("fica de pé em cima",lost<ticks*.05,"fora "+lost+" de "+ticks);
+        check("pés na pele",worst<.75,String.format(Locale.ROOT,"maior distância %.2f",worst));
+        check("nunca dentro do corpo",inside<=ticks*.02,inside+" ticks");
+        check("conta como chão",ground>ticks*.6,ground+" de "+ticks);
+        check("mira acha o corpo",stuck<60,stuck+" ticks sem mira");
+    }
+
+    /** A bot in good armour against the living thing, from the deck of a merchant ship. */
+    private static void fight(String name) {
+        at(140,l->{ var s=ship(l,"merchant",0,0,-60); com.toin.piratesableseas.crew.CrewFleet.command(com.toin.piratesableseas.crew.CrewFleet.crew(s),null); notes.put("ship",s); });
+        at(200,l->{
+            launch(l,name,55,25,120);
+            var s=(dev.ryanhcode.sable.sublevel.ServerSubLevel)notes.get("ship");
+            var box=s.boundingBox();
+            var p=hero(l);
+            for(var e:List.of(Items.NETHERITE_HELMET,Items.NETHERITE_CHESTPLATE,Items.NETHERITE_LEGGINGS,Items.NETHERITE_BOOTS)) { var st=new ItemStack(e); p.setItemSlot(p.getEquipmentSlotForItem(st),st); }
+            p.getInventory().setItem(0,new ItemStack(Items.NETHERITE_SWORD));
+            p.getInventory().setItem(1,new ItemStack(Items.BOW));
+            p.getInventory().setItem(9,new ItemStack(Items.ARROW,64));
+            play(l,new Vec3((box.minX()+box.maxX())/2,box.maxY()+2,(box.minZ()+box.maxZ())/2),GameType.SURVIVAL);
+        });
+        at(230,l->bot=GiantScenes::duel);
+        for(int i=0;i<34;i++) { final int k=i; shot(330+i*70,String.format("%02d",k)); }
+        every(300,2700,1,l->watch(l));
+        at(2720,l->{ say("fim da luta: vida "+g.getHealth()+" golpes "+blows+" danos no jogador "+wounds+" mortes "+deaths); });
+        at(2730,l->{});
+    }
+    private static int blows,deaths,lastAct=-1;
+    private static float wounds,held=-1;
+    private static void watch(ServerLevel l) {
+        var p=hero(l);
+        if(g.act()!=lastAct) { say("ato "+lastAct+" -> "+g.act()+" a "+(int)Math.sqrt(g.distanceToSqr(p))+" blocos, vida dele "+Math.round(g.getHealth())); lastAct=g.act(); }
+        if(held>=0 && p.getHealth()<held) { wounds+=held-p.getHealth(); say("jogador levou "+(held-p.getHealth())+" no ato "+g.act()); }
+        held=p.getHealth();
+        if(p.isDeadOrDying()) deaths++;
+        if(p.getHealth()<8) p.setHealth(20);
+    }
+    private static void duel(Minecraft mc) {
+        var p=mc.player;
+        var body=Giants.in(mc.level).isEmpty()?null:Giants.in(mc.level).get(0);
+        if(body==null || body.solid==null || p==null) return;
+        if(p.isDeadOrDying()) { p.respawn(); return; }
+        var gap=new double[1];
+        var eye=p.getEyePosition();
+        int i=body.solid.nearest(eye.x,eye.y,eye.z,gap);
+        if(i<0) return;
+        var q=body.solid.middle(i);
+        face(mc,new Vec3(q[0],q[1],q[2]));
+        if(gap[0]<3.2) {
+            p.getInventory().selected=0;
+            mc.options.keyUse.setDown(false);
+            if(p.getAttackStrengthScale(0)>=1 && mc.hitResult instanceof EntityHitResult e && e.getEntity()==body) { click(mc); blows++; }
+        } else {
+            p.getInventory().selected=1;
+            var head=body.at("head");
+            face(mc,head.add(0,eye.distanceTo(head)*.045,0));
+            boolean draw=p.tickCount%26<22;
+            mc.options.keyUse.setDown(draw);
+        }
+    }
+}

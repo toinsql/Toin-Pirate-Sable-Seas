@@ -1,0 +1,142 @@
+package com.toin.piratesableseas.giants;
+
+import com.toin.piratesableseas.giants.body.*;
+import java.util.*;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.*;
+import net.minecraft.world.phys.shapes.*;
+
+/** Being solid. Bodies stop whatever moves against them and take along whatever stands on them. */
+public final class Footing {
+    private Footing() {}
+    /** Client: how far the body under the player turned this tick, so that the camera can spread it over the frames. */
+    public static float turned;
+    /** Client: the piece under the local player, or -1. */
+    public static int piece=-1;
+    public static Giant under;
+    private static Vec3 lift=Vec3.ZERO;
+    private static final double STEP=1.05;
+
+    /** Whether this side is the one that moves the entity. Players move themselves, everything else belongs to the server. */
+    private static boolean mine(Entity e) {
+        if(e.noPhysics || e instanceof Giant) return false;
+        if(e.level().isClientSide) return e.isControlledByLocalInstance() || e instanceof ItemEntity;
+        return !(e instanceof Player) && !(e.getControllingPassenger() instanceof Player);
+    }
+    /** Adds the bodies to what an entity collides with. Called from Entity.collide. */
+    public static List<VoxelShape> add(Entity e,Vec3 motion,List<VoxelShape> known) {
+        var near=Giants.in(e.level());
+        if(near.isEmpty() || !mine(e)) return known;
+        var region=e.getBoundingBox().expandTowards(motion);
+        double up=e.maxUpStep();
+        List<VoxelShape> out=null;
+        for(var g:near) {
+            var s=g.solid;
+            if(s==null || !s.touches(region.minX,region.minY-.1,region.minZ,region.maxX,region.maxY+up,region.maxZ)) continue;
+            if(out==null) out=new ArrayList<>(known);
+            var list=out;
+            var box=e.getBoundingBox();
+            s.collect(region.minX,region.minY-.1,region.minZ,region.maxX,region.maxY+up,region.maxZ,(a,b,c,d,f,h)->{
+                // A piece that already overlaps the entity would freeze it. Carrying takes care of those.
+                if(a<box.maxX-1e-3 && d>box.minX+1e-3 && c<box.maxZ-1e-3 && h>box.minZ+1e-3 && b<box.maxY-1e-3 && f>box.minY+up) return;
+                list.add(Shapes.create(new AABB(a,b,c,d,f,h)));
+            });
+        }
+        return out==null?known:out;
+    }
+    /** Whether some body fills part of a box. Sneaking asks this before it steps over an edge. */
+    public static boolean ground(Entity e,AABB box) {
+        for(var g:Giants.in(e.level())) if(g.solid!=null && g.solid.solid(box.minX,box.minY,box.minZ,box.maxX,box.maxY,box.maxZ)>=0) return true;
+        return false;
+    }
+    /** Piece under some feet, or -1. */
+    public static int under(Shape s,AABB b) {
+        var found=new int[]{-1};
+        s.top(b.minX,b.minZ,b.maxX,b.maxZ,b.minY-.45,b.minY+.4,found);
+        return found[0];
+    }
+    /** Standing on a whale isn't flying. */
+    static void steady(ServerPlayer p) { if(p.connection!=null) ((Steady)p.connection).sableseas$steady(); p.fallDistance=0; }
+    public interface Steady { void sableseas$steady(); }
+
+    static void carry(Giant g,Shape from,Shape to) {
+        var level=g.level();
+        if(level.isClientSide) {
+            var p=GiantHooks.me.get();
+            if(p!=null) {
+                if(p.getVehicle()!=null) { if(p.getVehicle().isControlledByLocalInstance()) take(g,from,to,p.getVehicle()); }
+                else if(!p.isSpectator() && !p.getAbilities().flying) take(g,from,to,p);
+            }
+            return;
+        }
+        if(g.crowd<=0 && g.tickCount%8!=0) return;
+        int n=0;
+        for(var e:level.getEntities(g,new AABB(from.minX,from.minY,from.minZ,from.maxX,from.maxY+1,from.maxZ).inflate(.5),Footing::mine)) {
+            if(e.isPassenger()) continue;
+            n++;
+            take(g,from,to,e);
+        }
+        g.crowd=n;
+    }
+    private static void take(Giant g,Shape from,Shape to,Entity e) {
+        boolean me=GiantHooks.me.get()==e;
+        var b=e.getBoundingBox();
+        if(!from.touches(b.minX,b.minY-1,b.minZ,b.maxX,b.maxY+1,b.maxZ) && !to.touches(b.minX,b.minY-1,b.minZ,b.maxX,b.maxY+1,b.maxZ)) {
+            if(me && under==g) { under=null; piece=-1; }
+            return;
+        }
+        int at=e.getDeltaMovement().y>.12?-1:under(from,b);
+        if(at>=0) {
+            var q=from.carry(to,at,e.getX(),e.getY(),e.getZ());
+            var d=new Vec3(q[0]-e.getX(),q[1]-e.getY(),q[2]-e.getZ());
+            if(d.lengthSqr()<36) {
+                // A body that stops dead throws off whoever isn't holding on.
+                if(me && under==g && !e.isShiftKeyDown() && lift.y>.42 && lift.y-d.y>.3) {
+                    e.setDeltaMovement(e.getDeltaMovement().add(lift));
+                    under=null; piece=-1; lift=Vec3.ZERO;
+                    e.setOnGround(false);
+                    return;
+                }
+                double y=q[1],half=e.getBbWidth()/2;
+                double top=to.top(q[0]-half,q[2]-half,q[0]+half,q[2]+half,y-1.2,y+STEP,null);
+                if(top>y || top>y-.5 && e.onGround()) y=top;
+                if(room(e,q[0]-e.getX(),y-e.getY(),q[2]-e.getZ())) {
+                    e.setPos(q[0],y,q[2]);
+                    e.fallDistance=0;
+                    if(e.getDeltaMovement().y<0) e.setDeltaMovement(e.getDeltaMovement().multiply(1,0,1));
+                    if(top>Double.NEGATIVE_INFINITY) e.setOnGround(true);
+                    if(me) { turned+=(float)q[3]; e.setYRot(e.getYRot()+(float)q[3]); }
+                    else e.setYRot(e.getYRot()+(float)q[3]);
+                }
+                if(me) { lift=d; under=g; piece=at; }
+            }
+        } else if(me && under==g) { under=null; piece=-1; }
+        clear(to,e);
+    }
+    private static boolean room(Entity e,double dx,double dy,double dz) {
+        var box=e.getBoundingBox().move(dx,dy,dz).deflate(.02);
+        return !e.level().getBlockCollisions(e,box).iterator().hasNext();
+    }
+    /** Something swept over the entity: out it goes, by the nearest side. */
+    private static void clear(Shape s,Entity e) {
+        var b=e.getBoundingBox().deflate(.05,.02,.05);
+        int in=s.solid(b.minX,b.minY+.3,b.minZ,b.maxX,b.maxY,b.maxZ);
+        if(in<0) return;
+        double top=s.top(b.minX,b.minZ,b.maxX,b.maxZ,b.minY,b.minY+2.2,null);
+        if(top>b.minY && s.solid(b.minX,top+.05,b.minZ,b.maxX,top+b.getYsize(),b.maxZ)<0 && room(e,0,top-e.getY(),0)) {
+            e.setPos(e.getX(),top,e.getZ());
+            e.fallDistance=0;
+            return;
+        }
+        var q=s.middle(in);
+        double dx=e.getX()-q[0],dy=(b.minY+b.maxY)*.5-q[1],dz=e.getZ()-q[2],l=Math.sqrt(dx*dx+dy*dy+dz*dz);
+        if(l<1e-3) { dx=1; l=1; }
+        double k=.45/l;
+        if(room(e,dx*k,dy*k,dz*k)) e.setPos(e.getX()+dx*k,e.getY()+dy*k,e.getZ()+dz*k);
+        e.setDeltaMovement(e.getDeltaMovement().scale(.6).add(dx*k*.3,dy*k*.3,dz*k*.3));
+    }
+}

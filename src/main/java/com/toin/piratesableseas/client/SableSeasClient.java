@@ -62,6 +62,7 @@ public class SableSeasClient {
             event.setCanceled(true);
         });
         CrewClient.init(modEventBus);
+        com.toin.piratesableseas.client.giants.GiantClient.init(modEventBus);
         AnchorRenderer.registerPartials();
         CapstanPlayerAnimation.register();
         modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
