@@ -26,6 +26,8 @@ public final class SeaField {
     private double[] nodes=new double[0];
     /** Result of the last successful lookup. Velocity is in blocks per second. */
     public double y,vx,vy,vz,slopeX,slopeZ;
+    /** Top of the water blocks themselves, the flat sea that the physics engine knows. */
+    public double still;
     public boolean lava;
     private SeaField(ServerLevel level){this.level=level;}
 
@@ -88,7 +90,7 @@ public final class SeaField {
             int own=pos.getY();
             boolean backed=chunk.getFluidState(pos.setY(sea-1)).is(FluidTags.WATER);
             pos.setY(own);
-            if(backed){lava=false;wave(x,z);return true;}
+            if(backed){lava=false;still=sea;wave(x,z);return true;}
         }
         for(int i=0;i<4 && state.isEmpty();i++)state=chunk.getFluidState(pos.move(Direction.DOWN));
         lava=state.is(FluidTags.LAVA);
@@ -105,7 +107,7 @@ public final class SeaField {
             if(!above.is(tag))break;
             state=above;top++;
         }
-        y=top+state.getOwnHeight();
+        y=top+state.getOwnHeight();still=top+1;
         vx=vy=vz=slopeX=slopeZ=0;
         return true;
     }

@@ -103,4 +103,12 @@ class AnchorTetherMathTest {
         assertEquals(Double.POSITIVE_INFINITY, AnchorTetherMath.step(1.5));
         assertEquals(Double.NEGATIVE_INFINITY, AnchorTetherMath.step(Double.NEGATIVE_INFINITY));
     }
+
+    @Test
+    void headSlidesOnlyWhileTheShipIsBeyondItsRope() {
+        assertEquals(0.0, AnchorTetherMath.slip(3.9, 3.0, 5.0), 1e-9);
+        assertEquals(0.25, AnchorTetherMath.slip(5.0, -3.0, 5.0), 1e-9);
+        assertEquals(0.5, AnchorTetherMath.slip(40.0, 3.0, 5.0), 1e-9);
+        assertEquals(0.5, AnchorTetherMath.slip(4.0, 9.0, 5.0), 1e-9);
+    }
 }

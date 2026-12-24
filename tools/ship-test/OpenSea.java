@@ -190,6 +190,34 @@ public final class OpenSea {
         });
     }
 
+    /** Who floats the ship when another mod wants to do it too. Skipped unless Create Deep Seas is there. */
+    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="mar12",timeoutTicks=1500)
+    public static void outros(GameTestHelper test) {
+        if(skip(test,"outros")) return;
+        if(!net.neoforged.fml.ModList.get().isLoaded("create_submarine")) { say("outros: sem o Deep Seas"); test.succeed(); return; }
+        var l=test.getLevel();
+        sea(l);
+        OceanCurrents.setEnabled(false);
+        var c=new Craft[1];
+        double[][] y={{1e9,-1e9},{1e9,-1e9}};
+        test.runAfterDelay(40,()->c[0]=launch(l,"aberto",new BlockPos(250,63,160),hull("aberto")));
+        for(int t=200;t<=1200;t++) { int now=t; test.runAfterDelay(t,()->{
+            if(now==700) com.toin.piratesableseas.SableSeasConfig.displacement.set(false);
+            int k=now<700?0:1;
+            if(k==1 && now<900) return;
+            double at=c[0].at().y;
+            y[k][0]=Math.min(y[k][0],at); y[k][1]=Math.max(y[k][1],at);
+        }); }
+        test.runAfterDelay(1210,()->{
+            com.toin.piratesableseas.SableSeasConfig.displacement.set(true);
+            say("outros: com a nossa fisica sobe e desce de %.2f a %.2f (%.2f); com ela desligada, so o Deep Seas: de %.2f a %.2f (%.2f)",y[0][0],y[0][1],y[0][1]-y[0][0],y[1][0],y[1][1],y[1][1]-y[1][0]);
+            drop(c[0].ship);
+            OceanCurrents.setEnabled(true);
+            test.assertTrue(y[0][1]-y[0][0]>.5,"o navio nao segue as nossas ondas");
+            test.succeed();
+        });
+    }
+
     /** Five minutes of waves without current. Open boats may ship water, sound hulls may not sink. */
     @GameTest(templateNamespace="minecraft",template="igloo/top",batch="mar2",timeoutTicks=7000)
     public static void cascos(GameTestHelper test) {
@@ -337,15 +365,12 @@ public final class OpenSea {
             test.succeed();
         });
     }
-    /** Eye of the head over the highest ground under its feet. */
+    /** Eye of the head over the ground below it. Negative when it is inside a block. */
     private static double solid(ServerLevel l,Vector3d head) {
-        int top=-99;
-        for(int x=-1;x<=1;x++) for(int z=-1;z<=1;z++) {
-            int bx=(int)Math.floor(head.x+x*.3),bz=(int)Math.floor(head.z+z*.3),y=(int)Math.floor(head.y);
-            while(y>0 && l.getBlockState(new BlockPos(bx,y,bz)).getCollisionShape(l,new BlockPos(bx,y,bz)).isEmpty()) y--;
-            top=Math.max(top,y+1);
-        }
-        return head.y-top;
+        var p=BlockPos.containing(head.x,head.y,head.z).mutable();
+        if(l.getBlockState(p).isCollisionShapeFullBlock(l,p)) return -1;
+        while(p.getY()>0 && l.getBlockState(p).getCollisionShape(l,p).isEmpty()) p.move(Direction.DOWN);
+        return head.y-p.getY()-1;
     }
     private static Vector3d head(ServerLevel l,Mooring m) {
         var strand=m.capstan.hasRope()?m.capstan.getBehavior().getOwnedStrand():null;
@@ -580,17 +605,20 @@ public final class OpenSea {
         var fleet=new ArrayList<Craft>();
         int i=0;
         for(var id:List.of("corsair","merchant","ghost")) {
-            var s=ShipLauncher.launch(l,ResourceLocation.parse("sableseas:"+id),new Vec3(200+60*i,SEA,120+40*i),45*i,CrewedShipEvent.Spawning.Reason.API).orElseThrow();
+            var s=ShipLauncher.launch(l,ResourceLocation.parse("sableseas:"+id),new Vec3(130+150*i,SEA,160),0,CrewedShipEvent.Spawning.Reason.API).orElseThrow();
             s.disband();
             fleet.add(new Craft(id,s.ship,1307));
             i++;
         }
         for(int t=100;t<=7000;t+=5) { int now=t; test.runAfterDelay(t,()->{
+            // Under sail for a while with nobody at the wheel, then adrift.
+            if(now==400) for(var c:fleet) for(var holder:c.ship.getPlot().getLoadedChunks()) for(var be:holder.getChunk().getBlockEntities().values())
+                if(com.toin.piratesableseas.navigation.CrewRig.canvas(be)) com.toin.piratesableseas.navigation.CrewRig.set(be,0);
             if(now==4000) l.setWeatherParameters(0,1_000_000,true,true);
             for(var c:fleet) if(!c.ship.isRemoved()) {
                 c.watch(l);
                 double lean=Math.toDegrees(Math.acos(Math.clamp(c.up(),-1,1)));
-                if(lean>15 && now%20==0 || now<700 && now%50==0) { var p=c.at(); var v=c.ship.latestLinearVelocity; var w=c.ship.latestAngularVelocity;
+                if(lean>20 && now%20==0 || now<700 && now%100==0) { var p=c.at(); var v=c.ship.latestLinearVelocity; var w=c.ship.latestAngularVelocity;
                     say("tomado %d %s inclinado %.1f em %.1f %.1f %.1f vel %.2f %.2f %.2f giro %.2f %.2f %.2f agua %.2f mar %.2f",now,c.name,lean,p.x,p.y,p.z,v.x(),v.y(),v.z(),w.x(),w.y(),w.z(),c.water(l),height(l,p.x,p.z)); }
             }
             if(now%1000==0) for(var c:fleet) say("tomado %d s %s: quilha %.2f prumo %.3f agua %.2f",now/20,c.name,c.keel(l),c.up(),c.water(l));

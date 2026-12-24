@@ -64,7 +64,7 @@ public final class ShipGallery {
         var name=wanted;
         if(name!=null) {
             wanted=null;
-            Screenshot.grab(mc.gameDirectory,SCENE+"-"+name+".png",mc.getMainRenderTarget(),c->say("foto "+name+" fps "+mc.getFps()));
+            Screenshot.grab(mc.gameDirectory,SCENE+"-"+name+".png",mc.getMainRenderTarget(),c->say("foto "+name+" fps "+mc.getFps()+" shader "+com.toin.piratesableseas.client.IrisCompat.isShaderPackActive(mc.level.getGameTime())));
         }
         if(SCENE.equals("caca")) play(mc);
         if(done==0) mc.stop();

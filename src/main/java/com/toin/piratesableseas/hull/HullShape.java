@@ -125,7 +125,7 @@ final class HullShape {
                 volume=least;
             }
             sections[longZ?z-map.minZ():x-map.minX()]+=volume;
-            double body=solid?Math.min(1,PhysicsBlockPropertyHelper.getVolume(state)):0;
+            double body=solid?1:0;
             for(int k=from;k<cells.size();k++)filled.add(body*cells.get(k).volume()/volume);
         }
         rim=edge;

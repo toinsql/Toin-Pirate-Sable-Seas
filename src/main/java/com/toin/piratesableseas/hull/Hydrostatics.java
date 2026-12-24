@@ -101,10 +101,11 @@ public final class Hydrostatics {
     }
     public static final double CARRY=.6;
     /**
-     * The physics engine slows every submerged block against still water, by about twice its volume per second
-     * over the body's mass. A current must be added back at the same rate or large hulls never drift.
+     * The physics engine slows every block inside a water block against still water, by this much per second for each
+     * cubic metre of overlap, over the body's mass. A current must be added back at the same rate or large hulls never
+     * drift. The engine's sea is flat, so a hull on a crest hardly touches it.
      */
-    public static final double ENGINE_DRAG=2;
+    public static final double ENGINE_DRAG=1.7;
     public static double resistance(double speed,double wet,double area,double length,double entry,double density){
         double fn=Math.abs(speed)/Math.sqrt(9.81*Math.max(1,length));
         double wave=.014*Math.min(2,Math.pow(fn/.42,4));

@@ -27,7 +27,6 @@ public final class StillSeaTops {
     public static void kept(int x, int y, int z) {
         if (y != surfaceBlock()) return;
         long key = SectionPos.asLong(x >> 4, y >> 4, z >> 4);
-        if (REBUILDS.getOrDefault(key, 0) >= MAX_REBUILDS) return;
         int bit = (z & 15) << 4 | x & 15;
         KEPT.compute(key, (k, old) -> {
             long[] bits = old == null ? new long[4] : old.clone();
@@ -35,6 +34,9 @@ public final class StillSeaTops {
             return bits;
         });
     }
+
+    /** Whether the mesh of a section may still draw flat tops at sea level. */
+    static boolean keeps(long key) { return KEPT.containsKey(key); }
 
     static void clear() { KEPT.clear(); REBUILDS.clear(); cursor = null; rebuilt = 0; }
     static int rebuilt() { return rebuilt; }
@@ -49,7 +51,7 @@ public final class StillSeaTops {
             long key = entry.getKey();
             int cx = SectionPos.x(key), cz = SectionPos.z(key);
             if (!mc.level.hasChunk(cx, cz)) { cursor.remove(); REBUILDS.remove(key); continue; }
-            if (!waves(mc, entry.getValue(), cx << 4, y, cz << 4)) continue;
+            if (REBUILDS.getOrDefault(key, 0) >= MAX_REBUILDS || !waves(mc, entry.getValue(), cx << 4, y, cz << 4)) continue;
             cursor.remove();
             // A mesher that keeps disagreeing must not rebuild the same section forever.
             REBUILDS.merge(key, 1, Integer::sum);

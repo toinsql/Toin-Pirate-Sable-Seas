@@ -44,8 +44,10 @@
     "client.RenderChunkRegionAccessor",
     "client.SodiumFluidRenderMixin",
     "client.SodiumLevelSliceAccessor",
+    "client.SodiumSectionUploadMixin",
     "client.SteelRopeRenderMixin",
-    "client.VanillaFluidRenderMixin"
+    "client.VanillaFluidRenderMixin",
+    "client.VanillaSectionUploadMixin"
   ],
   "injectors": {
     "defaultRequire": 1

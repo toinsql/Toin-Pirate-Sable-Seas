@@ -25,4 +25,17 @@ class CalmHullWaterTest {
         CalmHullWater.mark(map, 7, -3, -9, false);
         assertTrue(map.isEmpty());
     }
+
+    @Test void theScreenChangesHandsOnlyWhenTheMeshIsUploaded() {
+        var built = new HashMap<Long, long[]>();
+        var shown = new HashMap<Long, long[]>();
+        CalmHullWater.mark(built, 7, 3, 4, true);
+        assertTrue(shown.isEmpty());
+        CalmHullWater.show(built, shown, 7);
+        assertEquals(1L << 3, shown.get(7L)[1]);
+        CalmHullWater.mark(built, 7, 3, 4, false);
+        assertEquals(1L << 3, shown.get(7L)[1]);
+        CalmHullWater.show(built, shown, 7);
+        assertTrue(shown.isEmpty());
+    }
 }

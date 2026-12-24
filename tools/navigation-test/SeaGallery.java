@@ -241,6 +241,7 @@ public final class SeaGallery {
             System.out.println("SEA_TOPS t="+t+" rebuilt="+rebuilt.invoke(null)+" calm="+calm());
         }catch(ReflectiveOperationException ex){throw new AssertionError(ex);}
     }
+    private static boolean slabby(int stage){return stage<fleet.size() && (fleet.get(stage).name.equals("slabs") || fleet.get(stage).name.equals("calm"));}
     private static void look(ServerPlayer p,ServerLevel l,double x,double y,double z,double tx,double ty,double tz){
         double dx=tx-x,dy=ty-y,dz=tz-z;
         p.teleportTo(l,x,y-p.getEyeHeight(),z,(float)Math.toDegrees(Math.atan2(-dx,dz)),(float)-Math.toDegrees(Math.atan2(dy,Math.hypot(dx,dz))));
@@ -300,9 +301,9 @@ public final class SeaGallery {
                 else if(c.name.equals("slabs") || c.name.equals("calm"))look(p,l,pos.x()+(c.name.equals("calm")?.8:1.5),pos.y()+1.2,pos.z()+4,pos.x(),pos.y()-1,pos.z()-3);
             }else if(t%4==0)look(p,l,pier.getX()+8,66.5,pier.getZ()+10,pier.getX(),63.5,pier.getZ());
         });
-        if(t>=150 && t<=780 && ((t-150)%70==38 || (t-150)%70==66 || ((t-150)/70==3 || (t-150)/70==7) && t%70%6==0)){
+        if(t>=150 && t<=780 && ((t-150)%70==38 || (t-150)%70==66 || slabby((t-150)/70) && t%70%6==0)){
             System.out.println("SEA_FPS t="+t+" fps="+mc.getFps());
-            if((t-150)/70==3 || (t-150)/70==7)probe(mc,t);
+            if(slabby((t-150)/70))probe(mc,t);
             NavigationGallery.capture(mc,"sea-"+(t-150)/70+((t-150)%70==38?"a":(t-150)%70==66?"b":"-"+t));
         }
         if(t>END){System.out.println("SEAVIEW DONE");mc.stop();}

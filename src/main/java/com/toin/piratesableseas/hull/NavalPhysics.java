@@ -157,6 +157,7 @@ public final class NavalPhysics {
         for(var c:shape.bricks) {
             transform(t,c.x,c.y,c.z,r,q);
             if(!sea.at(r.x,r.y,r.z))continue;
+            if(c.solid>0)solid+=c.solid*scale*fraction(sea.still-r.y,ux*c.dx,uy*c.dy,uz*c.dz);
             double fraction=fraction(sea.y-r.y,ux*c.dx,uy*c.dy,uz*c.dz);
             if(fraction<=0)continue;
             double dv=c.volume*scale*fraction,density=sea.lava?LAVA:WATER;
@@ -175,7 +176,7 @@ public final class NavalPhysics {
                 double k=density*gravity*c.volume*scale/Math.max(.05,ux*c.dx+uy*c.dy+uz*c.dz);
                 stiff+=k;stiffTurn+=k*arm;
             }
-            total+=dv;rise+=dv*sea.vy;solid+=c.solid*scale*fraction;
+            total+=dv;rise+=dv*sea.vy;
             if(sea.lava) {
                 wetLava+=dv;
                 for(var cell:c.cold){

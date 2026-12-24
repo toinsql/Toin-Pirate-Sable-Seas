@@ -414,6 +414,14 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
             double remaining = Math.max(0.0, (100.0 - dragTicks) / 100.0);
             double dx = velocity.x * remaining / 20.0;
             double dz = velocity.z * remaining / 20.0;
+            // Dropped with way on, the head slides after the ship before it bites, and spares the bow a sudden pull down.
+            Vector3d rope = tether(server, strand);
+            double out = rope == null ? 0 : Math.hypot(rope.x, rope.z);
+            if (out > 1.0e-3) {
+                double slip = remaining * AnchorTetherMath.slip(out, rope.y, ropeLength - guidedLength);
+                dx -= rope.x / out * slip;
+                dz -= rope.z / out * slip;
+            }
             if ((dragTicks & 3) == 0 && dragGroundState != null && Math.hypot(dx, dz) > 0.01) {
                 server.sendParticles(new net.minecraft.core.particles.BlockParticleOption(
                         net.minecraft.core.particles.ParticleTypes.BLOCK, dragGroundState),
