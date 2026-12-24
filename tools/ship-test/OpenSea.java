@@ -489,12 +489,16 @@ public final class OpenSea {
         test.runAfterDelay(100,()->{ for(var m:all) m.capstan.toggle(); });
         for(int t=101;t<=900;t++) { int now=t; test.runAfterDelay(t,()->{ for(var m:all) {
             double up=m.hull.up(); m.mean=Math.min(m.mean,up);
-            if(up<.8 && now>=m.n) { m.n=now+20; say("largada %s em %d",tale(l,m),now); }
+            if(up<.85 && now>=m.n) { if(m.n==0) say("largada %s tombando: %s",m.place,String.join(" | ",m.trail)); m.n=now+20; say("largada %s em %d",tale(l,m),now); }
             var h=head(l,m);
             if(h==null || m.under) continue;
-            var line=String.format(Locale.ROOT,"%d %s cabo %.1f cabeca %.2f %.2f %.2f prumo %.2f",now,m.capstan.getAnchorState(),m.capstan.getRopeLength(),h.x,h.y,h.z,up);
+            var strand=m.capstan.getBehavior().getOwnedStrand();
+            var out=Sable.HELPER.projectOutOfSubLevel(l,m.capstan.getAttachmentPoint(m.capstan.getBlockPos(),m.capstan.getBlockState()));
+            var first=strand.getPoints().getFirst(); var last=strand.getPoints().getLast();
+            var line=String.format(Locale.ROOT,"%d %s cabo %.1f cabeca %.2f %.2f %.2f prumo %.2f saida %.2f %.2f %.2f ponta %.2f %.2f %.2f inicio %.2f %.2f %.2f nos %d ext %.2f%s",now,m.capstan.getAnchorState(),m.capstan.getRopeLength(),h.x,h.y,h.z,up,
+                    out.x,out.y,out.z,last.x,last.y,last.z,first.x,first.y,first.z,strand.getPoints().size(),strand.getExtension(),strand.isActive()?"":" PARADO");
             if(m.rest==0 && !m.capstan.getAnchorState().name().equals("LOWERING")) m.rest=now;
-            m.trail.addLast(line); if(m.trail.size()>14) m.trail.removeFirst();
+            m.trail.addLast(line); if(m.trail.size()>24) m.trail.removeFirst();
             if(m.was!=null) m.side=Math.max(m.side,Math.hypot(m.was.x-h.x,m.was.z-h.z)*20);
             boolean flung=m.was!=null && Math.hypot(m.was.x-h.x,m.was.z-h.z)>.8;
             m.was=h;
@@ -529,8 +533,8 @@ public final class OpenSea {
             for(var x:at) { var m=new Mooring(); m.place=x[0]+","+x[1]; m.hull=launch(l,"ancorado",new BlockPos(x[0],63,x[1]),moored()); all.add(m); }
         });
         test.runAfterDelay(80,()->{ for(var m:all) { m.capstan=capstan(l,m.hull); m.last=connect(l,m.capstan,ModBlocks.ANCHOR_HEAD_SMALL.get()); if(!m.capstan.hasRope()) say("memoria %s nao conectou: %s",m.place,m.last); } });
-        // Two ships let go late and leave while the head is still falling.
-        for(int i=0;i<at.length;i++) { int n=i; test.runAfterDelay(i==1?595:i==2?560:100+30*i,()->all.get(n).capstan.toggle()); }
+        // Five ships let go late and leave while the head is still falling.
+        for(int i=0;i<at.length;i++) { int n=i; test.runAfterDelay(i>0 && i<6?610-8*i:100+30*i,()->all.get(n).capstan.toggle()); }
         for(int t=30;t<=600;t+=10) { int now=t; test.runAfterDelay(t,()->{ for(var m:all) if(!m.under && (m.hull.ride(l)<-2 || m.hull.up()<.6)) { m.under=true; say("memoria %s afundou antes de sair, em %d: %s",m.place,now,m.capstan==null?String.format(Locale.ROOT,"flutua %.2f agua %.1f",m.hull.ride(l),m.hull.water(l)):tale(l,m)); } }); }
         double[] was={0};
         var ids=new ArrayList<UUID>();

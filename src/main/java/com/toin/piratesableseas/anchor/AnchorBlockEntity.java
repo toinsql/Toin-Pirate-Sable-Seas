@@ -138,6 +138,8 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
     public boolean hasRope() { return ropeHolder != null && ropeHolder.isAttached(); }
 
     public State getAnchorState() { return state; }
+    /** False while the ship's chunk sleeps: physics may still run then, and a cable tied to the falling head would tow the hull down. */
+    public boolean isPayingOut(long now) { return state == State.LOWERING && now - fallTick <= 1; }
     public double getRopeLength() { return ropeLength; }
     public double getReelDelta() { return reelDelta; }
     public double getVisualRopeLength(float partialTick) {

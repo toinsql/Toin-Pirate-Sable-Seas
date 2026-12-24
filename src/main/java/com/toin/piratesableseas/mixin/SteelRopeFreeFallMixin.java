@@ -47,7 +47,7 @@ public abstract class SteelRopeFreeFallMixin {
         if (!(body instanceof ServerSubLevel headBody)) return;
         Vec3 local = head.getAttachmentPoint(end.blockAttachment(), head.getBlockState());
         ServerRopeStrand strand = (ServerRopeStrand) (Object) this;
-        if (mount.getAnchorState() == AnchorBlockEntity.State.LOWERING) {
+        if (mount.isPayingOut(level.getGameTime())) {
             Vector3d world = headBody.logicalPose().transformPosition(new Vector3d(local.x, local.y, local.z));
             // Tied to the world, the end still collides with the head. On the eye itself it shoved the head aside all the way down.
             world.y += 0.75;
