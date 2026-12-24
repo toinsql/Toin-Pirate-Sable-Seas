@@ -88,7 +88,13 @@ final class Sailor {
     /** Returns false when this member is gone for good. */
     boolean tick(boolean watched) {
         if(mob==null || mob.isRemoved()) {
+            var gone=mob;
             mob=crew.level.getEntity(id) instanceof Mob found?found:null;
+            if(mob==null && gone!=null && gone.getRemovalReason()==Entity.RemovalReason.UNLOADED_TO_CHUNK) {
+                var back=recall(gone);
+                mob=back!=null?back:gone;
+                return true;
+            }
             return mob!=null || ++missing<100;
         }
         missing=0;
@@ -98,6 +104,15 @@ final class Sailor {
         if(!watched && (crew.level.getGameTime()+mob.getId())%10!=0) return true;
         hold();
         return true;
+    }
+    /** The chunk under this one's feet went to sleep before the ship did. */
+    private Mob recall(Mob gone) {
+        var tag=new CompoundTag();
+        gone.saveAsPassenger(tag);
+        var at=crew.ship.logicalPose().transformPosition(new Vector3d(local.x,local.y,local.z));
+        if(!crew.level.isLoaded(BlockPos.containing(at.x,at.y,at.z))) return null;
+        var entity=EntityType.loadEntityRecursive(tag,crew.level,e->{ e.moveTo(at.x,at.y,at.z); return e; });
+        return entity instanceof Mob back && crew.level.addFreshEntity(back)?back:null;
     }
     private void step() {
         if(path.isEmpty()) return;

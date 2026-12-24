@@ -46,6 +46,9 @@ final class ShipTraffic extends SavedData {
         }
     }
     private static boolean allowed(ResourceLocation id,Spawn rule,ServerLevel level) {
+        // Peaceful worlds would strip a pirate ship of its crew on the first tick.
+        if(level.getDifficulty()==net.minecraft.world.Difficulty.PEACEFUL && ShipDefinitions.get(id).stream().flatMap(d->d.crew().stream())
+                .anyMatch(h->!net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(h.entity()).getCategory().isFriendly())) return false;
         return rule.weight()>0 && rule.dimension().equals(level.dimension().location()) && !(rule.nightOnly() && !level.isNight())
                 && !CrewConfig.blocked.get().contains(id.toString());
     }

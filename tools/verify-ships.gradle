@@ -18,7 +18,7 @@ gradle.beforeProject { project ->
         project.neoForge.runs.create('shipTest') {
             type = 'gameTestServer'
             gameDirectory.set(testDir)
-            systemProperty('neoforge.enabledGameTestNamespaces', 'sableseas_ships')
+            systemProperty('neoforge.enabledGameTestNamespaces', 'sableseas_ships,minecraft')
             systemProperty('sableseas.shipTests', project.findProperty('tests')?.toString() ?: '')
             taskBefore(testMods)
         }
