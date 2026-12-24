@@ -22,7 +22,7 @@ final class GiantScenes {
     }
     /** Every act, seen from a good place. */
     private static void portrait(String name) {
-        at(140,l->launch(l,name,0,0,-60));
+        at(140,l->{ launch(l,name,0,0,-60); g.puppet=true; g.swim(-60,.1,Double.NaN); });
         double r=Kind.get(name).room();
         look(141,by(r*1.1,r*.32,r*.5),by(0,-2,0));
         shot(260,"nadando");
@@ -56,23 +56,25 @@ final class GiantScenes {
 
     /** Stands, sneaks, jumps and strolls on the moving back, then on the carcass, and carves it. */
     private static void walk(String name) {
-        at(140,l->launch(l,name,0,0,-60));
+        at(140,l->{ launch(l,name,0,0,-60); g.puppet=true; });
+        // High enough for the back to stay dry, with a turn to be carried around by.
+        every(141,508,1,l->{ var s=g.solid; if(s!=null) g.swim(g.m.yaw+20,.24,g.sea()-(s.maxY-g.getY())+3.5); });
         look(141,by(40,20,10),by(0,0,0));
-        at(200,l->{
+        at(290,l->{
             var top=back();
             play(l,top.add(0,.6,0),GameType.SURVIVAL);
             hero(l).getInventory().setItem(0,new ItemStack(GiantItems.KNIFE.get()));
             hero(l).setInvulnerable(true);
             say("em cima em "+top);
         });
-        at(204,l->bot=mc->ride(mc));
-        at(205,l->Minecraft.getInstance().execute(()->Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_BACK)));
-        shot(260,"parado");
-        at(320,l->notes.put("do","agachado"));
-        at(380,l->notes.put("do","anda"));
-        shot(410,"andando");
-        at(440,l->notes.put("do","pula"));
-        at(500,l->{ notes.put("do","parado"); report(); });
+        at(296,l->bot=mc->ride(mc));
+        at(297,l->Minecraft.getInstance().execute(()->Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_BACK)));
+        shot(340,"parado");
+        at(370,l->notes.put("do","agachado"));
+        at(410,l->notes.put("do","anda"));
+        shot(425,"andando");
+        at(445,l->notes.put("do","pula"));
+        at(500,l->{ notes.put("do","parado"); report(); ticks=lost=inside=ground=stuck=0; worst=0; });
         at(510,l->{ g.setHealth(.5f); g.die(g.damageSources().generic()); });
         at(700,l->{ play(l,back().add(0,.6,0),GameType.SURVIVAL); notes.put("do","carneia"); });
         shot(730,"carneando");

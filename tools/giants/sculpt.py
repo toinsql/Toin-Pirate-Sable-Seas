@@ -3,7 +3,7 @@ skinned mesh that the game uses both to draw and to collide, so the hitbox is th
 
 Model space: +Z ahead, +Y up, +X to the left hand side of the animal. One unit is one block.
 """
-import math, struct, os, sys, json
+import math, struct, os, sys, json, zlib
 import numpy as np
 from numba import njit, prange
 from PIL import Image
@@ -462,7 +462,7 @@ class Beast:
             k.h, k.w = p['h'], p['w']
             k.px = np.broadcast_to(np.arange(p['w'])[None], k.ao.shape)
             k.py = np.broadcast_to(np.arange(p['h'])[:, None], k.ao.shape)
-            k.r = np.random.default_rng(abs(hash(p['part'])) % 9999 + 7).random(k.ao.shape)
+            k.r = np.random.default_rng(zlib.crc32(p['part'].encode()) % 9999 + 7).random(k.ao.shape)
             out = p['paint'](k)
             c = out[0] if isinstance(out, tuple) else out
             e = out[1] if isinstance(out, tuple) and len(out) > 1 else None

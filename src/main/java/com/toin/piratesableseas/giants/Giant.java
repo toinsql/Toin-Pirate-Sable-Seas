@@ -77,6 +77,8 @@ public abstract class Giant extends Mob {
     private final Map<String,boolean[]> parts=new HashMap<>();
     /** Damage that came through since the act began, for the ones that flinch. */
     protected float pain;
+    /** Tests and films: it only does what it is told. */
+    public boolean puppet;
     /** Things standing on it, last pose for whoever measures speed, last time it hit a ship. */
     int crowd;
     Shape earlier;
@@ -129,6 +131,8 @@ public abstract class Giant extends Mob {
     /** Client: skin and glow, so that a creature can change its face. */
     public String skin() { return body.name; }
     public float glow() { return carcass()?0:1; }
+    /** Client: how wet it looks. */
+    public float shine() { return carcass()?.35f:.6f; }
     /** Client: 0 flesh, 1 a ghost. */
     public float ghost() { return 0; }
     /** Client: whose turn it is to have its light looked up. */
@@ -194,7 +198,7 @@ public abstract class Giant extends Mob {
         if(carcass()) rot(level);
         else {
             if(tickCount%5==0) riders=level.players().stream().filter(p->!p.isSpectator() && solid!=null && Footing.under(solid,p.getBoundingBox())>=0).toList();
-            think();
+            if(!puppet) think();
             if(isRemoved()) return;
         }
         for(var p:riders) Footing.steady(p);

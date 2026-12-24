@@ -105,7 +105,7 @@ public final class GiantRenderer extends EntityRenderer<Giant> {
         var s=GiantClient.body;
         double sea=Waters.surface(g.level(),g.getX(),g.getZ());
         s.safeGetUniform("Sea").set((float)(sea-cam.y),(g.level().getGameTime()%72000+partial)/20f,(float)Mth.positiveModulo(cam.x,4096),(float)Mth.positiveModulo(cam.z,4096));
-        s.safeGetUniform("Hide").set(g.carcass()?.35f:.6f,g.glow()*(1+.12f*Mth.sin((g.tickCount+partial)*.13f)),soft?.8f:.12f,g.ghost());
+        s.safeGetUniform("Hide").set(g.shine(),g.glow()*(1+.12f*Mth.sin((g.tickCount+partial)*.13f)),soft?.8f:.12f,g.ghost());
         RenderSystem.setShaderTexture(3,texture(g.skin(),true));
     }
     private static void pass(Giant g,RenderLevelStageEvent event,boolean unused) {

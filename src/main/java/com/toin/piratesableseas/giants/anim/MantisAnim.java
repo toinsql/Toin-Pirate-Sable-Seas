@@ -47,7 +47,7 @@ public final class MantisAnim extends Anim {
             float tt=m.time(TAIL);
             r.turn(tail[i],0,fling*(22*Rig.hill(tt,4,20,22,30)-30*Rig.hill(tt,21,TAIL_HIT,34,52)),0);
             r.turn(tail[i],dash*(-16*Rig.hill(m.time(DASH),0,6,10,14)+5*Rig.hill(m.time(DASH),11,15,26,34)),0,0);
-            r.turn(tail[i],dead*(12+i*3),0,0);
+            r.turn(tail[i],-dead*(5+i*3),0,0);
         }
         r.turn(fan,sin(s-3)*8*alive,0,0);
         for(int q=0;q<2;q++) {
