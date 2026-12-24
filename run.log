@@ -1,0 +1,347 @@
+Downloading https://services.gradle.org/distributions/gradle-9.6.0-bin.zip
+.............10%.............20%..............30%.............40%..............50%.............60%.............70%..............80%.............90%..............100%
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Creating Minecraft artifacts without recompilation.
+
+> Task :createMinecraftArtifacts
+Loaded 131 artifacts from /home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
+[1m*** Started working on [4mdownloadJson[0m[0m
+ [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.02s
+[1m*** Started working on [4mdownloadServer[0m[0m
+[1m*** Started working on [4mdownloadClient[0m[0m
+[1m*** Started working on [4mdownloadClientMappings[0m[0m
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 0.04s
+ [1m[92m✓[0m Completed [4mdownloadClientMappings[0m in 0.04s
+ [1m[92m✓[0m Completed [4mdownloadServer[0m in 0.04s
+[1m*** Started working on [4mmergeMappings[0m[0m
+ [1m[92m♻[0m Used cache of [4mmergeMappings[0m in 0.00s
+[1m*** Started working on [4mstripClient[0m[0m
+ [1m[92m♻[0m Used cache of [4mstripClient[0m in 0.00s
+[1m*** Started working on [4mextractServer[0m[0m
+ [1m[92m♻[0m Used cache of [4mextractServer[0m in 0.00s
+[1m*** Started working on [4mstripServer[0m[0m
+ [1m[92m♻[0m Used cache of [4mstripServer[0m in 0.00s
+[1m*** Started working on [4mmerge[0m[0m
+ [1m[92m♻[0m Used cache of [4mmerge[0m in 0.00s
+[1m*** Started working on [4mrename[0m[0m
+ [1m[92m♻[0m Used cache of [4mrename[0m in 0.00s
+[1m*** Started working on [4mbinaryPatch[0m[0m
+ [1m[92m♻[0m Used cache of [4mbinaryPatch[0m in 0.00s
+[1m*** Started working on [4mcopyUnpatchedClasses[0m[0m
+ [1m[92m♻[0m Used cache of [4mcopyUnpatchedClasses[0m in 0.00s
+[1m*** Started working on [4mapplyDevTransforms[0m[0m
+ [1m[92m♻[0m Used cache of [4mapplyDevTransforms[0m in 0.00s
+[1m*** Started working on [4mbinaryWithNeoForge[0m[0m
+ [1m[92m♻[0m Used cache of [4mbinaryWithNeoForge[0m in 0.00s
+Total runtime: 1.79s
+
+
+> Task :compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: /home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/src/main/java/com/toin/piratesableseas/ocean/OceanEnvironment.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+
+> Task :processResources
+> Task :classes
+> Task :prepareShipTest
+
+> Task :downloadAssets
+Loaded 131 artifacts from /home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/build/tmp/downloadAssets/nfrt_artifact_manifest.properties
+Downloading asset index 17
+Using Minecraft asset root: /home/runner/.gradle/caches/neoformruntime/assets
+  ↓ https://piston-meta.mojang.com/v1/packages/c1feca4b523888876f22164a64feb377e463085f/17.json
+
+> Task :writeShipTestLegacyClasspath
+> Task :prepareShipTestRun
+
+> Task :runShipTest
+WARN StatusConsoleListener Advanced terminal features are not available in this environment
+[15:39:12] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeserverdev, --gameDir, ., --fml.fmlVersion, 4.0.43, --fml.mcVersion, 1.21.1, --fml.neoForgeVersion, 21.1.244, --fml.neoFormVersion, 20240808.144430]
+[15:39:12] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: JVM identified as Eclipse Adoptium OpenJDK 64-Bit Server VM 21.0.13.1+2-LTS
+[15:39:12] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher 11.0.5+main.901c6ea8 starting: java version 21.0.13.1 by Eclipse Adoptium; OS Linux arch amd64 version 7.0.0-1024-azure
+[15:39:12] [main/INFO] [ne.ne.fm.lo.ImmediateWindowHandler/]: ImmediateWindowProvider not loading because launch target is forgeserverdev
+[15:39:12] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.15.2+mixin.0.8.7/2af2f021d8e02a0220dc27a7a72b4666d66d44ca/sponge-mixin-0.15.2+mixin.0.8.7.jar%2394!/ Service=ModLauncher Env=SERVER
+[15:39:13] [main/WARN] [ne.ne.ja.se.JarSelector/]: Attempted to select a dependency jar for JarJar which was passed in as source: sablecompanion. Using Mod File: /home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/build/ship-test/1798126727312/mods/sable-companion-common-1.21.1-1.6.0.jar
+[15:39:13] [main/INFO] [ne.ne.fm.lo.mo.lo.JarInJarDependencyLocator/]: Found 13 dependencies adding them to mods collection
+[15:39:13] [main/INFO] [ne.ne.fm.lo.mo.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Create 6.0.10 (create)
+		Create Aeronautics 1.3.2 (aeronautics)
+		Create Aeronautics 1.3.2 (aeronautics_bundled)
+		Create Big Cannons 5.11.7 (createbigcannons)
+		Create Deep Seas 3.4.8 (create_submarine)
+		Create Offroad 1.3.2 (offroad)
+		Create Simulated 1.3.2 (simulated)
+		Flywheel 1.0.6 (flywheel)
+		Fusion 1.2.12 (fusion)
+		Minecraft 1.21.1 (minecraft)
+		NeoForge 21.1.244 (neoforge)
+		Player Animator 2.0.4+1.21.1 (playeranimator)
+		Ponder 1.0.82+mc1.21.1 (ponder)
+		Ritchie's Projectile Library 2.1.2 (ritchiesprojectilelib)
+		Sable 2.0.5 (sable)
+		Sable Companion 1.6.0 (sablecompanion)
+		Toin Pirate Sable Seas 0.7.0 (sableseas)
+		Veil 4.3.2 (veil)
+[15:39:14] [main/INFO] [mixin/]: Compatibility level set to JAVA_17
+[15:39:14] [main/INFO] [mixin/]: Compatibility level set to JAVA_21
+[15:39:14] [main/INFO] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeserverdev' with arguments [--gameDir, .]
+[15:39:14] [main/WARN] [mixin/]: Reference map 'simulated.refmap.json' for simulated.mixins.json could not be read. If this is a development environment you can ignore this message
+[15:39:14] [main/WARN] [mixin/]: Reference map 'aeronautics.refmap.json' for aeronautics.mixins.json could not be read. If this is a development environment you can ignore this message
+[15:39:14] [main/WARN] [mixin/]: Reference map 'ponder.refmap.json' for ponder-common.mixins.json could not be read. If this is a development environment you can ignore this message
+[15:39:14] [main/INFO] [de.ry.sa.mi.AbstractSableMixinPlugin/]: Using Vanilla renderer mixins
+[15:39:14] [main/INFO] [de.ry.sa.mi.AbstractSableMixinPlugin/]: Using Vanilla renderer mixins
+[15:39:14] [main/WARN] [mixin/]: Reference map 'offroad.refmap.json' for offroad.mixins.json could not be read. If this is a development environment you can ignore this message
+[15:39:14] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[15:39:14] [main/WARN] [mixin/]: @Mixin target xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity was not found createbigcannons.mixins.json:compat.framedblocks.FramedAdjustableDoubleBlockEntityAccessor from mod createbigcannons
+[15:39:15] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[15:39:16] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.3).
+[15:39:24] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[15:39:24] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[15:39:24] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[15:39:24] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[15:39:24] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[15:39:24] [modloading-worker-0/INFO] [Veil/]: Veil is initializing.
+[15:39:24] [modloading-worker-0/INFO] [co.si.cr.Create/]: Create 6.0.10 initializing! Commit hash: ac0c444d9828da3453ae8cc65338e8de063286fb
+[15:39:25] [modloading-worker-0/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.244, for MC 1.21.1
+[15:39:26] [modloading-worker-0/INFO] [de.ry.sa.Sable/]: Sable loaded!
+[15:39:29] [main/ERROR] [minecraft/Settings]: Failed to load properties from file: server.properties
+java.nio.file.NoSuchFileException: server.properties
+	at java.base/sun.nio.fs.UnixException.translateToIOException(UnixException.java:92) ~[?:?] {}
+	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:106) ~[?:?] {}
+	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:111) ~[?:?] {}
+	at java.base/sun.nio.fs.UnixFileSystemProvider.newByteChannel(UnixFileSystemProvider.java:261) ~[?:?] {}
+	at java.base/java.nio.file.Files.newByteChannel(Files.java:380) ~[?:?] {}
+	at java.base/java.nio.file.Files.newByteChannel(Files.java:432) ~[?:?] {}
+	at java.base/java.nio.file.spi.FileSystemProvider.newInputStream(FileSystemProvider.java:420) ~[?:?] {}
+	at java.base/java.nio.file.Files.newInputStream(Files.java:160) ~[?:?] {}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.dedicated.Settings.loadFromFile(Settings.java:38) ~[neoforge-21.1.244.jar%23133!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.dedicated.DedicatedServerProperties.fromFile(DedicatedServerProperties.java:132) ~[neoforge-21.1.244.jar%23133!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.dedicated.DedicatedServerSettings.<init>(DedicatedServerSettings.java:12) ~[neoforge-21.1.244.jar%23133!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.Main.main(Main.java:125) ~[neoforge-21.1.244.jar%23133!/:?] {re:classloading}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.43.jar%23102!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.CommonLaunchHandler.serverService(CommonLaunchHandler.java:128) ~[loader-4.0.43.jar%23102!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.NeoForgeServerDevLaunchHandler.runService(NeoForgeServerDevLaunchHandler.java:23) ~[loader-4.0.43.jar%23102!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.43.jar%23102!/:4.0] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%2382!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%2382!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%2382!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%2382!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%2382!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%2382!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%2382!/:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?] {}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?] {}
+[15:39:29] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [create] Starting version check at https://api.modrinth.com/updates/create/forge_updates.json?neoforge=only
+[15:39:29] [main/INFO] [mojang/YggdrasilAuthenticationService]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[15:39:29] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/build/moddev/artifacts/neoforge-21.1.244.jar%23133!/assets/.mcassetsroot' uses unexpected schema
+[15:39:29] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/build/moddev/artifacts/neoforge-21.1.244.jar%23133!/data/.mcassetsroot' uses unexpected schema
+[15:39:29] [main/INFO] [co.si.cr.Create/]: Created 157 recipes which will be injected into the game
+[15:39:29] [main/INFO] [co.si.cr.Create/]: Created 0 tags which will be injected into the game
+[15:39:29] [main/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: [minecraft, sableseas_sea]
+[15:39:30] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [create] Found status: OUTDATED Current: 6.0.10 Target: 6.0.10+mc1.21.1
+[15:39:31] [main/INFO] [minecraft/RecipeManager]: Loaded 3182 recipes
+[15:39:31] [main/INFO] [minecraft/AdvancementTree]: Loaded 2719 advancements
+[15:39:32] [main/INFO] [co.to.pi.cr.ShipDefinitions/]: Loaded 3 crewed ships
+[15:39:33] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:overworld] using RapierPhysicsPipelineProvider
+[15:39:33] [Server thread/INFO] [de.ry.sa.Sable/]: Using game directory relative Sable Rapier native directory /home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/build/ship-test/1798126727312/.sable/natives
+[2026-12-24T15:39:33.425499288Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[15:39:34] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:the_end] using RapierPhysicsPipelineProvider
+[2026-12-24T15:39:34.085544680Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[15:39:34] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:the_nether] using RapierPhysicsPipelineProvider
+[2026-12-24T15:39:34.135345415Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[15:39:34] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[15:39:34] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[15:39:34] [Server thread/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 337 ms
+[15:39:34] [Server thread/INFO] [minecraft/GameTestServer]: Started game test server
+[15:39:34] [Server thread/INFO] [ne.ne.ne.se.pe.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[15:39:34] [Server thread/INFO] [co.to.pi.co.ae.SableSubLevelHandler/]: [SableSeas] Successfully linked to Sable SubLevel physics subsystem! (serverContainer: getContainer, clientContainer: null, handleOf: of, addVelocity: addLinearAndAngularVelocity, applyImpulse: applyLinearAndAngularImpulse)
+[15:39:34] [Server thread/INFO] [minecraft/GameTestServer]: 21 tests are now running at position -5663364, -59, -11029171!
+[15:39:34] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar1:0' (1 tests)...
+[15:39:35] [Server thread/INFO] [minecraft/GameTestServer]: [                     ]
+[15:39:35] [Server thread/INFO] [minecraft/GameTestServer]: [                     ]
+[15:39:35] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar5:0' (1 tests)...
+[15:39:35] [Server thread/INFO] [minecraft/GameTestServer]: [+                    ]
+[15:39:35] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar4:0' (1 tests)...
+[15:39:35] [Server thread/INFO] [minecraft/GameTestServer]: [++                   ]
+[15:39:35] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar3:0' (1 tests)...
+[15:39:35] [Server thread/INFO] [minecraft/GameTestServer]: [+++                  ]
+[15:39:35] [Server thread/INFO] [minecraft/GameTestServer]: [+++                  ]
+[15:39:35] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar2:0' (1 tests)...
+[15:39:35] [Server thread/INFO] [minecraft/GameTestServer]: [++++                 ]
+[15:39:35] [Server thread/INFO] [minecraft/GameTestServer]: [++++                 ]
+[15:39:35] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio4:0' (1 tests)...
+[15:39:35] [Server thread/INFO] [minecraft/GameTestServer]: [+++++                ]
+[15:39:35] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar9:0' (1 tests)...
+[15:39:35] [Server thread/INFO] [minecraft/GameTestServer]: [++++++               ]
+[15:39:35] [Server thread/INFO] [minecraft/GameTestServer]: [++++++               ]
+[15:39:35] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar8:0' (1 tests)...
+[15:39:35] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++              ]
+[15:39:41] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++_             ]
+[15:39:42] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++_             ]
+[15:39:42] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++_             ]
+[15:39:42] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++_             ]
+[15:39:42] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++_             ]
+[15:39:42] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++_             ]
+[15:39:42] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++_             ]
+[15:39:43] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++_             ]
+[15:39:43] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++_             ]
+[15:39:43] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++_             ]
+MAR nether obsidiana: y 31.69 prumo 1.000 Lava • massa 236.25 • carga extra 0.00 • calado 1.91 • borda 2.09 • reserva 258.15 GM 1.48 • banda 0.0° • trim 0.3° • arrasto 0.0 • Boa margem inicial Porão 0.00 • aberturas 45 Verifique eixo e imersão das pás
+MAR nether vento 0.000
+[15:39:44] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++_             ]
+[15:39:44] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++_             ]
+[15:39:44] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++_             ]
+[15:39:44] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++_             ]
+[15:39:45] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++_             ]
+[15:39:45] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++_             ]
+[15:39:45] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++_             ]
+[15:39:45] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++_             ]
+[15:39:45] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++_             ]
+[15:39:46] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++_             ]
+[15:39:46] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++_             ]
+[15:39:46] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++_             ]
+[15:39:46] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++_             ]
+[15:39:46] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++_             ]
+[15:39:47] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++_             ]
+MAR nether andou -9.49 em 15 s, vel 0.67; o bote de madeira afundou, como deve (y 22.27)
+[15:39:47] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio3:0' (1 tests)...
+[15:39:48] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++             ]
+[15:39:48] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++             ]
+[15:39:48] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar7:0' (1 tests)...
+[15:39:48] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++            ]
+[15:39:48] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio2:0' (1 tests)...
+[15:39:48] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++           ]
+[15:39:48] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio1:0' (1 tests)...
+[15:39:48] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++          ]
+[15:39:48] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar6:0' (1 tests)...
+[15:39:48] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++         ]
+[15:39:48] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar14:0' (1 tests)...
+[15:39:48] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++        ]
+MAR pronto em 684 ms
+[15:39:50] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[15:39:52] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[15:39:53] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[15:39:54] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[15:39:56] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[15:39:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+MAR largada 312,164 cabeca arremessada, navio 312.7 63.6 164.2: 101 LOWERING cabo 3.0 cabeca 312.37 64.27 153.35 prumo 1.00 | 102 LOWERING cabo 3.0 cabeca 312.44 63.84 153.21 prumo 1.00 | 103 LOWERING cabo 3.2 cabeca 312.51 63.29 153.05 prumo 1.00 | 104 LOWERING cabo 3.9 cabeca 312.58 62.71 152.91 prumo 1.00 | 105 LOWERING cabo 4.5 cabeca 312.65 62.12 152.76 prumo 1.00 | 106 LOWERING cabo 5.2 cabeca 312.71 61.53 152.63 prumo 1.00 | 107 LOWERING cabo 6.4 cabeca 312.77 60.75 152.52 prumo 1.00 | 108 LOWERING cabo 7.5 cabeca 312.80 59.71 152.63 prumo 1.00 | 109 LOWERING cabo 8.3 cabeca 312.80 58.66 153.16 prumo 1.00 | 110 LOWERING cabo 9.2 cabeca 312.78 57.74 154.00 prumo 1.00
+MAR largada 142,120 cabeca arremessada, navio 142.0 64.8 120.1: 101 LOWERING cabo 3.0 cabeca 141.92 62.79 109.26 prumo 0.98 | 102 LOWERING cabo 3.0 cabeca 141.81 62.35 109.28 prumo 0.98 | 103 LOWERING cabo 3.2 cabeca 141.69 61.89 109.29 prumo 0.98 | 104 LOWERING cabo 3.8 cabeca 141.59 61.43 109.30 prumo 0.98 | 105 LOWERING cabo 4.9 cabeca 141.47 60.82 109.32 prumo 0.98 | 106 LOWERING cabo 5.8 cabeca 141.35 60.14 109.34 prumo 0.98 | 107 LOWERING cabo 6.6 cabeca 141.25 59.47 109.35 prumo 0.98 | 108 LOWERING cabo 7.7 cabeca 141.29 58.54 109.22 prumo 0.98 | 109 LOWERING cabo 8.7 cabeca 141.84 57.63 108.77 prumo 0.98 | 110 LOWERING cabo 9.7 cabeca 142.47 56.78 108.29 prumo 0.98 | 111 LOWERING cabo 10.7 cabeca 143.07 55.96 107.82 prumo 0.98 | 112 LOWERING cabo 11.7 cabeca 143.75 55.18 107.25 prumo 0.98
+MAR largada 142,252 cabeca arremessada, navio 142.3 64.4 252.1: 101 LOWERING cabo 3.0 cabeca 142.55 64.48 241.51 prumo 1.00 | 102 LOWERING cabo 3.0 cabeca 142.58 64.03 241.36 prumo 1.00 | 103 LOWERING cabo 3.4 cabeca 142.62 63.46 241.19 prumo 1.00 | 104 LOWERING cabo 4.2 cabeca 142.66 62.86 241.03 prumo 1.00 | 105 LOWERING cabo 5.0 cabeca 142.69 62.25 240.87 prumo 1.00 | 106 LOWERING cabo 5.7 cabeca 142.72 61.63 240.73 prumo 1.00 | 107 LOWERING cabo 6.9 cabeca 142.75 60.85 240.62 prumo 1.00 | 108 LOWERING cabo 7.8 cabeca 142.76 59.93 240.65 prumo 1.00 | 109 LOWERING cabo 8.6 cabeca 142.74 59.04 241.25 prumo 1.00 | 110 LOWERING cabo 9.4 cabeca 142.72 58.31 242.03 prumo 1.00 | 111 LOWERING cabo 10.1 cabeca 142.70 57.58 242.77 prumo 1.00 | 112 LOWERING cabo 11.0 cabeca 142.67 56.89 243.65 prumo 1.00
+MAR largada 108,296 cabeca arremessada, navio 108.4 64.1 296.0: 101 LOWERING cabo 3.0 cabeca 109.00 63.42 285.34 prumo 1.00 | 102 LOWERING cabo 3.0 cabeca 109.07 62.92 285.48 prumo 1.00 | 103 LOWERING cabo 3.2 cabeca 109.13 62.42 285.60 prumo 1.00 | 104 LOWERING cabo 3.9 cabeca 109.19 61.91 285.72 prumo 1.00 | 105 LOWERING cabo 4.5 cabeca 109.24 61.40 285.83 prumo 1.00 | 106 LOWERING cabo 5.1 cabeca 109.29 60.88 285.94 prumo 0.99 | 107 LOWERING cabo 6.5 cabeca 109.36 60.02 286.05 prumo 0.99 | 108 LOWERING cabo 7.2 cabeca 109.34 59.16 286.03 prumo 0.99 | 109 LOWERING cabo 8.4 cabeca 108.94 58.14 285.44 prumo 0.99 | 110 LOWERING cabo 9.4 cabeca 108.55 57.16 284.87 prumo 0.99 | 111 LOWERING cabo 10.4 cabeca 108.18 56.20 284.34 prumo 0.99 | 112 LOWERING cabo 11.5 cabeca 107.68 55.28 283.70 prumo 0.99
+MAR largada 244,296 cabeca arremessada, navio 244.2 64.3 296.2: 101 LOWERING cabo 3.0 cabeca 244.25 63.95 285.15 prumo 1.00 | 102 LOWERING cabo 3.0 cabeca 244.23 63.42 285.19 prumo 1.00 | 103 LOWERING cabo 3.6 cabeca 244.22 62.86 285.23 prumo 1.00 | 104 LOWERING cabo 4.4 cabeca 244.21 62.29 285.27 prumo 1.00 | 105 LOWERING cabo 5.1 cabeca 244.19 61.71 285.31 prumo 1.00 | 106 LOWERING cabo 5.8 cabeca 244.18 61.12 285.34 prumo 1.00 | 107 LOWERING cabo 6.5 cabeca 244.17 60.54 285.37 prumo 1.00 | 108 LOWERING cabo 7.2 cabeca 244.15 59.96 285.40 prumo 1.00 | 109 LOWERING cabo 7.8 cabeca 244.14 59.38 285.42 prumo 1.00 | 110 LOWERING cabo 9.4 cabeca 244.11 58.46 285.43 prumo 1.00 | 111 LOWERING cabo 10.4 cabeca 243.99 57.52 285.37 prumo 1.00 | 112 LOWERING cabo 11.2 cabeca 243.66 56.63 285.11 prumo 1.00 | 113 LOWERING cabo 12.2 cabeca 242.89 55.82 284.62 prumo 1.00
+MAR largada 380,120 cabeca arremessada, navio 380.3 63.7 120.1: 104 LOWERING cabo 3.0 cabeca 380.97 63.88 109.63 prumo 0.99 | 105 LOWERING cabo 3.0 cabeca 381.02 63.50 109.70 prumo 0.99 | 106 LOWERING cabo 3.4 cabeca 381.07 63.09 109.76 prumo 0.99 | 107 LOWERING cabo 3.8 cabeca 381.11 62.65 109.83 prumo 1.00 | 108 LOWERING cabo 4.2 cabeca 381.16 62.21 109.89 prumo 1.00 | 109 LOWERING cabo 4.6 cabeca 381.20 61.75 109.95 prumo 1.00 | 110 LOWERING cabo 5.1 cabeca 381.24 61.29 110.01 prumo 1.00 | 111 LOWERING cabo 5.9 cabeca 381.28 60.71 110.07 prumo 1.00 | 112 LOWERING cabo 6.6 cabeca 381.32 60.07 110.14 prumo 1.00 | 113 LOWERING cabo 7.3 cabeca 381.35 59.44 110.20 prumo 1.00 | 114 LOWERING cabo 8.0 cabeca 381.37 58.80 110.26 prumo 1.00 | 115 LOWERING cabo 9.0 cabeca 381.31 57.95 110.33 prumo 1.00 | 116 LOWERING cabo 9.8 cabeca 380.93 57.02 110.38 prumo 1.00 | 117 LOWERING cabo 10.1 cabeca 379.92 56.46 110.41 prumo 1.00
+MAR largada 278,32 cabeca arremessada, navio 278.6 64.3 32.1: 105 LOWERING cabo 4.4 cabeca 278.84 61.41 21.28 prumo 0.99 | 106 LOWERING cabo 5.2 cabeca 278.86 60.75 21.31 prumo 0.99 | 107 LOWERING cabo 5.9 cabeca 278.88 60.10 21.34 prumo 0.99 | 108 LOWERING cabo 6.7 cabeca 278.90 59.45 21.37 prumo 0.99 | 109 LOWERING cabo 7.5 cabeca 278.91 58.80 21.40 prumo 1.00 | 110 LOWERING cabo 8.3 cabeca 278.93 58.16 21.42 prumo 1.00 | 111 LOWERING cabo 9.1 cabeca 278.95 57.52 21.44 prumo 1.00 | 112 LOWERING cabo 9.8 cabeca 278.96 56.88 21.46 prumo 1.00 | 113 LOWERING cabo 11.2 cabeca 279.00 56.08 21.47 prumo 1.00 | 114 LOWERING cabo 12.2 cabeca 279.06 55.18 21.46 prumo 1.00 | 115 LOWERING cabo 13.3 cabeca 279.20 54.20 21.32 prumo 1.00 | 116 LOWERING cabo 14.3 cabeca 279.58 53.27 20.80 prumo 1.00 | 117 LOWERING cabo 15.3 cabeca 279.99 52.38 20.24 prumo 1.00 | 118 LOWERING cabo 16.3 cabeca 280.53 51.53 19.60 prumo 1.00
+MAR largada 278,120 cabeca arremessada, navio 278.2 64.3 120.0: 105 LOWERING cabo 3.8 cabeca 278.68 61.76 108.76 prumo 1.00 | 106 LOWERING cabo 4.3 cabeca 278.65 61.31 108.67 prumo 1.00 | 107 LOWERING cabo 4.9 cabeca 278.62 60.85 108.59 prumo 1.00 | 108 LOWERING cabo 5.4 cabeca 278.60 60.38 108.50 prumo 1.00 | 109 LOWERING cabo 5.9 cabeca 278.57 59.91 108.43 prumo 0.99 | 110 LOWERING cabo 6.4 cabeca 278.54 59.43 108.35 prumo 0.99 | 111 LOWERING cabo 7.7 cabeca 278.51 58.77 108.27 prumo 0.99 | 112 LOWERING cabo 8.7 cabeca 278.48 58.01 108.19 prumo 0.99 | 113 LOWERING cabo 9.5 cabeca 278.46 57.26 108.13 prumo 1.00 | 114 LOWERING cabo 10.4 cabeca 278.43 56.37 108.23 prumo 1.00 | 115 LOWERING cabo 11.3 cabeca 278.40 55.51 108.85 prumo 1.00 | 116 LOWERING cabo 12.1 cabeca 278.34 54.75 109.62 prumo 1.00 | 117 LOWERING cabo 12.9 cabeca 278.28 54.00 110.35 prumo 1.00 | 118 LOWERING cabo 13.8 cabeca 278.12 53.25 111.24 prumo 1.00
+MAR largada 210,164 cabeca arremessada, navio 210.5 64.1 164.1: 105 LOWERING cabo 4.0 cabeca 210.45 62.16 152.69 prumo 1.00 | 106 LOWERING cabo 5.0 cabeca 210.41 61.60 152.58 prumo 1.00 | 107 LOWERING cabo 5.9 cabeca 210.37 60.95 152.46 prumo 1.00 | 108 LOWERING cabo 6.7 cabeca 210.33 60.30 152.36 prumo 1.00 | 109 LOWERING cabo 7.5 cabeca 210.30 59.65 152.26 prumo 1.00 | 110 LOWERING cabo 8.3 cabeca 210.26 59.01 152.16 prumo 1.00 | 111 LOWERING cabo 9.0 cabeca 210.23 58.37 152.08 prumo 1.00 | 112 LOWERING cabo 10.3 cabeca 210.23 57.46 152.04 prumo 1.00 | 113 LOWERING cabo 11.2 cabeca 210.28 56.47 152.16 prumo 1.00 | 114 LOWERING cabo 12.1 cabeca 210.45 55.53 152.73 prumo 1.00 | 115 LOWERING cabo 13.0 cabeca 210.70 54.63 153.43 prumo 1.00 | 116 LOWERING cabo 13.8 cabeca 210.95 53.80 154.11 prumo 1.00 | 117 LOWERING cabo 14.6 cabeca 211.25 52.98 154.83 prumo 1.00 | 118 LOWERING cabo 15.5 cabeca 211.66 52.17 155.62 prumo 1.00
+MAR largada 142,164 cabeca arremessada, navio 142.3 64.0 164.3: 106 LOWERING cabo 4.4 cabeca 142.13 62.32 153.10 prumo 1.00 | 107 LOWERING cabo 4.9 cabeca 142.16 61.88 153.06 prumo 1.00 | 108 LOWERING cabo 5.3 cabeca 142.18 61.43 153.03 prumo 1.00 | 109 LOWERING cabo 5.8 cabeca 142.20 60.98 152.99 prumo 1.00 | 110 LOWERING cabo 6.3 cabeca 142.22 60.52 152.96 prumo 1.00 | 111 LOWERING cabo 6.8 cabeca 142.24 60.06 152.93 prumo 1.00 | 112 LOWERING cabo 7.8 cabeca 142.26 59.48 152.89 prumo 1.00 | 113 LOWERING cabo 8.5 cabeca 142.29 58.83 152.87 prumo 1.00 | 114 LOWERING cabo 9.2 cabeca 142.31 58.19 152.85 prumo 1.00 | 115 LOWERING cabo 9.9 cabeca 142.34 57.55 152.83 prumo 1.00 | 116 LOWERING cabo 10.9 cabeca 142.37 56.80 152.86 prumo 1.00 | 117 LOWERING cabo 11.7 cabeca 142.39 55.94 153.07 prumo 1.00 | 118 LOWERING cabo 12.2 cabeca 142.35 55.17 153.66 prumo 1.00 | 119 LOWERING cabo 12.7 cabeca 142.19 54.61 154.69 prumo 1.00
+MAR largada 414,164 cabeca arremessada, navio 414.4 63.7 164.3: 106 LOWERING cabo 3.6 cabeca 414.43 63.09 153.28 prumo 1.00 | 107 LOWERING cabo 4.0 cabeca 414.45 62.64 153.27 prumo 1.00 | 108 LOWERING cabo 4.5 cabeca 414.48 62.18 153.26 prumo 1.00 | 109 LOWERING cabo 4.9 cabeca 414.51 61.71 153.25 prumo 1.00 | 110 LOWERING cabo 5.4 cabeca 414.53 61.23 153.24 prumo 1.00 | 111 LOWERING cabo 6.5 cabeca 414.55 60.49 153.22 prumo 1.00 | 112 LOWERING cabo 7.3 cabeca 414.57 59.78 153.21 prumo 1.00 | 113 LOWERING cabo 8.1 cabeca 414.58 59.07 153.19 prumo 1.00 | 114 LOWERING cabo 8.7 cabeca 414.59 58.37 153.18 prumo 1.00 | 115 LOWERING cabo 9.7 cabeca 414.49 57.52 153.18 prumo 1.00 | 116 LOWERING cabo 10.7 cabeca 414.05 56.58 153.22 prumo 1.00 | 117 LOWERING cabo 11.5 cabeca 413.34 55.72 153.37 prumo 1.00 | 118 LOWERING cabo 12.4 cabeca 412.61 54.92 153.54 prumo 1.00 | 119 LOWERING cabo 13.1 cabeca 411.80 54.18 153.81 prumo 1.00
+MAR largada 278,252 cabeca arremessada, navio 278.4 64.1 252.2: 106 LOWERING cabo 3.4 cabeca 278.32 62.21 241.43 prumo 1.00 | 107 LOWERING cabo 3.8 cabeca 278.34 61.79 241.38 prumo 1.00 | 108 LOWERING cabo 4.7 cabeca 278.37 61.21 241.32 prumo 1.00 | 109 LOWERING cabo 5.4 cabeca 278.40 60.53 241.25 prumo 1.00 | 110 LOWERING cabo 6.1 cabeca 278.43 59.85 241.19 prumo 1.00 | 111 LOWERING cabo 6.8 cabeca 278.45 59.17 241.13 prumo 1.00 | 112 LOWERING cabo 7.5 cabeca 278.48 58.50 241.08 prumo 1.00 | 113 LOWERING cabo 8.1 cabeca 278.50 57.83 241.03 prumo 1.00 | 114 LOWERING cabo 8.8 cabeca 278.52 57.17 240.98 prumo 1.00 | 115 LOWERING cabo 10.3 cabeca 278.49 56.28 240.94 prumo 0.99 | 116 LOWERING cabo 11.2 cabeca 278.43 55.28 240.91 prumo 0.99 | 117 LOWERING cabo 12.3 cabeca 278.01 54.18 241.19 prumo 0.99 | 118 LOWERING cabo 13.3 cabeca 277.39 53.16 241.66 prumo 0.99 | 119 LOWERING cabo 14.3 cabeca 276.69 52.19 242.09 prumo 0.99
+MAR largada 346,120 cabeca arremessada, navio 346.7 64.3 120.0: 107 LOWERING cabo 4.8 cabeca 347.12 60.94 109.45 prumo 0.99 | 108 LOWERING cabo 5.4 cabeca 347.13 60.33 109.49 prumo 0.99 | 109 LOWERING cabo 6.1 cabeca 347.14 59.72 109.52 prumo 0.99 | 110 LOWERING cabo 6.8 cabeca 347.16 59.11 109.56 prumo 0.99 | 111 LOWERING cabo 7.4 cabeca 347.17 58.50 109.59 prumo 0.99 | 112 LOWERING cabo 8.1 cabeca 347.18 57.89 109.62 prumo 0.99 | 113 LOWERING cabo 8.8 cabeca 347.19 57.29 109.64 prumo 0.99 | 114 LOWERING cabo 9.4 cabeca 347.19 56.69 109.67 prumo 0.99 | 115 LOWERING cabo 10.9 cabeca 347.20 55.89 109.69 prumo 0.99 | 116 LOWERING cabo 11.8 cabeca 347.21 54.98 109.69 prumo 0.99 | 117 LOWERING cabo 12.7 cabeca 347.22 53.98 109.31 prumo 0.99 | 118 LOWERING cabo 13.5 cabeca 347.24 53.21 108.57 prumo 0.99 | 119 LOWERING cabo 14.3 cabeca 347.26 52.47 107.83 prumo 1.00 | 120 LOWERING cabo 15.0 cabeca 347.29 51.78 107.03 prumo 1.00
+[15:39:59] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+MAR largada 210,120 cabeca arremessada, navio 210.3 64.3 120.1: 109 LOWERING cabo 7.6 cabeca 210.73 58.84 109.23 prumo 1.00 | 110 LOWERING cabo 8.3 cabeca 210.74 58.25 109.23 prumo 1.00 | 111 LOWERING cabo 8.9 cabeca 210.75 57.65 109.23 prumo 1.00 | 112 LOWERING cabo 9.6 cabeca 210.76 57.06 109.22 prumo 1.00 | 113 LOWERING cabo 10.2 cabeca 210.77 56.47 109.22 prumo 1.00 | 114 LOWERING cabo 10.9 cabeca 210.78 55.88 109.22 prumo 1.00 | 115 LOWERING cabo 11.5 cabeca 210.78 55.29 109.22 prumo 1.00 | 116 LOWERING cabo 12.1 cabeca 210.79 54.69 109.22 prumo 1.00 | 117 LOWERING cabo 13.4 cabeca 210.78 53.88 109.20 prumo 1.00 | 118 LOWERING cabo 14.3 cabeca 210.78 53.11 109.18 prumo 1.00 | 119 LOWERING cabo 15.5 cabeca 210.67 52.21 109.15 prumo 1.00 | 120 LOWERING cabo 16.5 cabeca 210.38 51.23 109.03 prumo 1.00 | 121 LOWERING cabo 17.1 cabeca 209.86 50.37 108.73 prumo 1.00 | 122 LOWERING cabo 17.9 cabeca 209.11 49.70 108.23 prumo 1.00
+MAR largada 176,208 cabeca arremessada, navio 176.4 63.9 208.3: 109 LOWERING cabo 6.0 cabeca 176.87 60.50 198.27 prumo 1.00 | 110 LOWERING cabo 6.5 cabeca 176.89 59.97 198.35 prumo 1.00 | 111 LOWERING cabo 7.0 cabeca 176.92 59.43 198.42 prumo 1.00 | 112 LOWERING cabo 7.5 cabeca 176.94 58.90 198.49 prumo 1.00 | 113 LOWERING cabo 8.0 cabeca 176.96 58.36 198.56 prumo 1.00 | 114 LOWERING cabo 8.5 cabeca 176.98 57.82 198.62 prumo 1.00 | 115 LOWERING cabo 9.1 cabeca 177.00 57.28 198.68 prumo 1.00 | 116 LOWERING cabo 10.3 cabeca 177.02 56.50 198.75 prumo 1.00 | 117 LOWERING cabo 11.1 cabeca 177.03 55.75 198.81 prumo 1.00 | 118 LOWERING cabo 11.9 cabeca 177.05 55.01 198.86 prumo 1.00 | 119 LOWERING cabo 12.6 cabeca 177.06 54.28 198.90 prumo 1.00 | 120 LOWERING cabo 13.6 cabeca 176.99 53.40 198.90 prumo 1.00 | 121 LOWERING cabo 14.4 cabeca 176.70 52.46 198.70 prumo 1.00 | 122 LOWERING cabo 15.1 cabeca 176.02 51.64 198.17 prumo 1.00
+MAR largada 414,296 cabeca arremessada, navio 414.6 63.8 296.1: 109 LOWERING cabo 7.2 cabeca 415.09 59.17 284.76 prumo 1.00 | 110 LOWERING cabo 7.9 cabeca 415.11 58.57 284.70 prumo 1.00 | 111 LOWERING cabo 8.5 cabeca 415.14 57.97 284.65 prumo 1.00 | 112 LOWERING cabo 9.1 cabeca 415.16 57.37 284.60 prumo 1.00 | 113 LOWERING cabo 9.8 cabeca 415.18 56.77 284.55 prumo 1.00 | 114 LOWERING cabo 11.3 cabeca 415.19 55.84 284.48 prumo 1.00 | 115 LOWERING cabo 12.2 cabeca 415.10 54.89 284.42 prumo 1.00 | 116 LOWERING cabo 13.1 cabeca 414.71 53.96 284.41 prumo 1.00 | 117 LOWERING cabo 14.0 cabeca 414.07 53.10 284.43 prumo 1.00 | 118 LOWERING cabo 14.9 cabeca 413.40 52.23 284.47 prumo 1.00 | 119 LOWERING cabo 15.8 cabeca 412.63 51.40 284.59 prumo 1.00 | 120 LOWERING cabo 16.7 cabeca 411.88 50.59 284.73 prumo 1.00 | 121 LOWERING cabo 17.5 cabeca 411.20 49.83 284.85 prumo 1.00 | 122 LOWERING cabo 18.4 cabeca 410.35 49.02 285.10 prumo 1.00
+MAR largada 346,208 cabeca arremessada, navio 346.3 64.0 208.0: 110 LOWERING cabo 5.3 cabeca 347.48 60.79 197.03 prumo 1.00 | 111 LOWERING cabo 6.3 cabeca 347.51 60.17 196.99 prumo 1.00 | 112 LOWERING cabo 7.1 cabeca 347.53 59.45 196.95 prumo 1.00 | 113 LOWERING cabo 7.9 cabeca 347.55 58.72 196.91 prumo 1.00 | 114 LOWERING cabo 8.7 cabeca 347.56 58.01 196.88 prumo 1.00 | 115 LOWERING cabo 9.5 cabeca 347.57 57.30 196.85 prumo 1.00 | 116 LOWERING cabo 10.2 cabeca 347.58 56.60 196.82 prumo 1.00 | 117 LOWERING cabo 11.4 cabeca 347.52 55.67 196.83 prumo 1.00 | 118 LOWERING cabo 12.3 cabeca 347.30 54.70 196.92 prumo 1.00 | 119 LOWERING cabo 13.3 cabeca 346.68 53.76 197.18 prumo 1.00 | 120 LOWERING cabo 14.2 cabeca 346.04 52.86 197.46 prumo 1.00 | 121 LOWERING cabo 15.2 cabeca 345.39 51.97 197.77 prumo 1.00 | 122 LOWERING cabo 16.0 cabeca 344.73 51.14 198.14 prumo 1.00 | 123 LOWERING cabo 16.8 cabeca 344.04 50.35 198.59 prumo 1.00
+MAR largada 108,252 cabeca arremessada, navio 108.3 63.9 252.4: 110 LOWERING cabo 5.0 cabeca 108.46 61.11 241.94 prumo 1.00 | 111 LOWERING cabo 5.4 cabeca 108.45 60.65 241.97 prumo 1.00 | 112 LOWERING cabo 6.3 cabeca 108.45 60.02 242.01 prumo 1.00 | 113 LOWERING cabo 7.1 cabeca 108.46 59.30 242.06 prumo 1.00 | 114 LOWERING cabo 7.8 cabeca 108.46 58.58 242.10 prumo 1.00 | 115 LOWERING cabo 8.6 cabeca 108.47 57.86 242.14 prumo 1.00 | 116 LOWERING cabo 9.3 cabeca 108.48 57.16 242.18 prumo 1.00 | 117 LOWERING cabo 10.0 cabeca 108.49 56.46 242.21 prumo 1.00 | 118 LOWERING cabo 10.7 cabeca 108.50 55.76 242.25 prumo 1.00 | 119 LOWERING cabo 11.4 cabeca 108.51 55.07 242.28 prumo 1.00 | 120 LOWERING cabo 12.7 cabeca 108.59 54.21 242.32 prumo 1.00 | 121 LOWERING cabo 13.7 cabeca 108.82 53.24 242.39 prumo 1.00 | 122 LOWERING cabo 14.5 cabeca 109.34 52.36 242.54 prumo 1.00 | 123 LOWERING cabo 15.3 cabeca 110.15 51.60 242.79 prumo 1.00
+MAR largada 278,76 cabeca arremessada, navio 278.5 64.2 76.1: 112 LOWERING cabo 8.0 cabeca 279.07 58.84 65.68 prumo 1.00 | 113 LOWERING cabo 8.5 cabeca 279.07 58.31 65.71 prumo 1.00 | 114 LOWERING cabo 9.0 cabeca 279.08 57.77 65.74 prumo 1.00 | 115 LOWERING cabo 9.5 cabeca 279.08 57.23 65.76 prumo 1.00 | 116 LOWERING cabo 10.0 cabeca 279.09 56.69 65.79 prumo 1.00 | 117 LOWERING cabo 10.5 cabeca 279.09 56.15 65.81 prumo 1.00 | 118 LOWERING cabo 11.0 cabeca 279.09 55.60 65.83 prumo 1.00 | 119 LOWERING cabo 12.0 cabeca 279.11 54.89 65.85 prumo 1.00 | 120 LOWERING cabo 12.7 cabeca 279.13 54.21 65.87 prumo 1.00 | 121 LOWERING cabo 13.3 cabeca 279.14 53.54 65.89 prumo 1.00 | 122 LOWERING cabo 14.4 cabeca 279.25 52.69 65.87 prumo 1.00 | 123 LOWERING cabo 15.2 cabeca 279.53 51.79 65.80 prumo 1.00 | 124 LOWERING cabo 15.7 cabeca 280.28 51.14 65.53 prumo 1.00 | 125 LOWERING cabo 16.2 cabeca 281.16 50.59 65.20 prumo 1.00
+MAR largada 244,252 cabeca arremessada, navio 243.7 64.4 251.9: 114 LOWERING cabo 10.6 cabeca 243.40 56.91 240.40 prumo 0.99 | 115 LOWERING cabo 11.4 cabeca 243.37 56.23 240.34 prumo 0.99 | 116 LOWERING cabo 12.3 cabeca 243.34 55.56 240.29 prumo 1.00 | 117 LOWERING cabo 13.1 cabeca 243.32 54.90 240.24 prumo 1.00 | 118 LOWERING cabo 13.9 cabeca 243.29 54.24 240.19 prumo 1.00 | 119 LOWERING cabo 15.4 cabeca 243.30 53.27 240.18 prumo 1.00 | 120 LOWERING cabo 16.5 cabeca 243.35 52.30 240.26 prumo 1.00 | 121 LOWERING cabo 17.5 cabeca 243.50 51.33 240.59 prumo 1.00 | 122 LOWERING cabo 18.4 cabeca 243.73 50.42 241.13 prumo 1.00 | 123 LOWERING cabo 19.4 cabeca 244.09 49.51 241.82 prumo 0.99 | 124 LOWERING cabo 20.3 cabeca 244.45 48.64 242.48 prumo 0.99 | 125 LOWERING cabo 21.1 cabeca 244.83 47.79 243.13 prumo 0.99 | 126 LOWERING cabo 21.8 cabeca 245.17 46.98 243.73 prumo 0.99 | 127 LOWERING cabo 22.6 cabeca 245.64 46.20 244.38 prumo 0.98
+MAR largada 278,296 cabeca arremessada, navio 278.6 64.0 296.3: 114 LOWERING cabo 11.2 cabeca 278.35 55.44 285.36 prumo 1.00 | 115 LOWERING cabo 11.9 cabeca 278.31 54.83 285.36 prumo 1.00 | 116 LOWERING cabo 12.5 cabeca 278.26 54.22 285.36 prumo 1.00 | 117 LOWERING cabo 13.1 cabeca 278.23 53.62 285.36 prumo 1.00 | 118 LOWERING cabo 13.7 cabeca 278.19 53.01 285.36 prumo 1.00 | 119 LOWERING cabo 14.4 cabeca 278.15 52.41 285.36 prumo 1.00 | 120 LOWERING cabo 15.0 cabeca 278.12 51.81 285.36 prumo 1.00 | 121 LOWERING cabo 15.6 cabeca 278.09 51.20 285.36 prumo 1.00 | 122 LOWERING cabo 16.7 cabeca 278.05 50.41 285.38 prumo 1.00 | 123 LOWERING cabo 17.6 cabeca 278.02 49.66 285.40 prumo 1.00 | 124 LOWERING cabo 18.8 cabeca 278.06 48.75 285.46 prumo 1.00 | 125 LOWERING cabo 19.7 cabeca 278.17 47.77 285.60 prumo 1.00 | 126 LOWERING cabo 20.5 cabeca 278.58 46.84 286.16 prumo 1.00 | 127 LOWERING cabo 21.1 cabeca 279.19 46.04 286.82 prumo 1.00
+MAR largada 278,164 cabeca arremessada, navio 278.1 64.1 163.8: 117 LOWERING cabo 16.7 cabeca 273.71 51.45 152.90 prumo 1.00 | 118 LOWERING cabo 17.7 cabeca 273.17 50.63 153.02 prumo 1.00 | 119 LOWERING cabo 18.7 cabeca 272.66 49.81 153.13 prumo 1.00 | 120 LOWERING cabo 19.8 cabeca 272.18 49.00 153.24 prumo 1.00 | 121 LOWERING cabo 20.9 cabeca 271.71 48.19 153.34 prumo 1.00 | 122 LOWERING cabo 21.9 cabeca 271.26 47.39 153.44 prumo 1.00 | 123 LOWERING cabo 23.0 cabeca 270.83 46.61 153.54 prumo 1.00 | 124 LOWERING cabo 24.0 cabeca 270.42 45.83 153.64 prumo 0.99 | 125 LOWERING cabo 24.9 cabeca 270.04 45.06 153.74 prumo 0.99 | 126 LOWERING cabo 25.8 cabeca 269.66 44.30 153.84 prumo 0.99 | 127 LOWERING cabo 26.7 cabeca 269.31 43.55 153.94 prumo 0.99 | 128 LOWERING cabo 27.6 cabeca 268.90 42.75 154.06 prumo 0.99 | 129 LOWERING cabo 28.8 cabeca 268.33 41.89 154.32 prumo 0.99 | 130 LOWERING cabo 29.9 cabeca 267.62 41.01 154.75 prumo 0.99
+MAR largada 244,76 cabeca arremessada, navio 244.5 63.7 76.3: 119 LOWERING cabo 15.9 cabeca 244.76 50.60 68.97 prumo 1.00 | 120 LOWERING cabo 16.7 cabeca 244.99 49.78 69.50 prumo 1.00 | 121 LOWERING cabo 17.5 cabeca 245.21 48.96 70.01 prumo 1.00 | 122 LOWERING cabo 18.4 cabeca 245.42 48.14 70.50 prumo 1.00 | 123 LOWERING cabo 19.4 cabeca 245.62 47.33 70.96 prumo 1.00 | 124 LOWERING cabo 20.4 cabeca 245.81 46.53 71.40 prumo 1.00 | 125 LOWERING cabo 21.3 cabeca 246.00 45.73 71.82 prumo 1.00 | 126 LOWERING cabo 22.3 cabeca 246.18 44.95 72.22 prumo 1.00 | 127 LOWERING cabo 23.2 cabeca 246.36 44.17 72.59 prumo 1.00 | 128 LOWERING cabo 24.1 cabeca 246.53 43.41 72.95 prumo 1.00 | 129 LOWERING cabo 25.0 cabeca 246.70 42.65 73.30 prumo 1.00 | 130 LOWERING cabo 26.1 cabeca 246.93 41.80 73.64 prumo 1.00 | 131 LOWERING cabo 27.0 cabeca 247.24 40.94 73.98 prumo 1.00 | 132 LOWERING cabo 28.1 cabeca 247.98 40.05 74.30 prumo 1.00
+[15:40:01] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[15:40:03] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[15:40:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[15:40:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[15:40:12] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[15:40:15] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[15:40:17] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[15:40:20] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[15:40:23] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[15:40:25] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[15:40:28] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[15:40:31] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[15:40:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[15:40:36] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[15:40:39] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[15:40:41] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[15:40:44] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[15:40:44] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 2048ms or 40 ticks behind
+[15:40:47] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[15:40:49] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[15:40:52] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[15:40:55] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[15:40:58] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[15:41:00] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[15:41:03] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[15:41:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[15:41:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[15:41:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[15:41:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[15:41:16] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[15:41:19] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[15:41:22] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[15:41:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[15:41:25] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 25471ms or 509 ticks behind
+[15:41:27] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[15:41:30] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[15:41:32] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[15:41:35] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[15:41:38] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[15:41:40] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[15:41:43] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+MAR largada: prumo pior 0.86, segundo 0.92, terceiro 0.92, mediana 0.96
+[15:41:44] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio7:0' (1 tests)...
+[15:41:45] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++       ]
+[15:41:45] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar13:0' (1 tests)...
+[15:41:45] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++      ]
+[15:41:45] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++      ]
+[15:41:45] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio6:0' (1 tests)...
+[15:41:45] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++     ]
+[15:41:45] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio5:0' (1 tests)...
+[15:41:45] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++    ]
+[15:41:45] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar10:0' (1 tests)...
+[15:41:45] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++   ]
+[15:41:45] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++   ]
+[15:41:45] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar12:0' (1 tests)...
+[15:41:45] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++  ]
+[15:41:45] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 5651ms or 113 ticks behind
+[15:41:46] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar11:0' (1 tests)...
+[15:41:46] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++ ]
+[15:41:46] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++ ]
+[15:41:46] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++]
+[15:41:46] [Server thread/INFO] [minecraft/GameTestServer]: ========= 21 GAME TESTS COMPLETE IN 2.195 min ======================
+[15:41:46] [Server thread/INFO] [minecraft/GameTestServer]: All 21 required tests passed :)
+[15:41:46] [Server thread/INFO] [minecraft/GameTestServer]: ====================================================
+[15:41:46] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[15:41:46] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[15:41:46] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[15:41:47] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[Test Level]'/minecraft:overworld
+[15:41:47] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[Test Level]'/minecraft:overworld
+[15:41:48] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[Test Level]'/minecraft:the_end
+[15:41:48] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[Test Level]'/minecraft:the_end
+[15:41:48] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[Test Level]'/minecraft:the_nether
+[15:41:48] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[Test Level]'/minecraft:the_nether
+[15:41:48] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[15:41:48] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[15:41:48] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[15:41:48] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+[15:41:48] [Server thread/INFO] [minecraft/GameTestServer]: Game test server shutting down
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1798126713222.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 3m 22s
+8 actionable tasks: 8 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.0/userguide/configuration_cache_enabling.html
