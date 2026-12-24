@@ -117,6 +117,10 @@ public final class LiveWater {
         // The server always wants the newest water. A picture lies between the last two steps.
         return w.grid.height(x,z,level.isClientSide?tick-Math.floor(tick):1);
     }
+    /** What it adds to the surface that is drawn there. The ocean's own waves are what is left without it. */
+    public static float added(Level level,double x,double z,double tick) {
+        return some?(float)height(level,x,z,tick)*GerstnerOcean.getWaveFactor(level,x,z):0;
+    }
     /** The most it rises anywhere right now. */
     public static double peak(Level level) {
         if(!some) return 0;

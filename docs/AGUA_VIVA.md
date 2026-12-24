@@ -92,6 +92,7 @@ Estes já existiam e mudaram:
 | `ocean/SeaSwell.java` | Soma a água viva em `height`, `peak` e `lift` |
 | `client/OceanRenderer.java` | O topo do mar no recorte de câmera conta com a crista |
 | `client/OceanTrails.java`, `client/TrailField.java` | Espuma da água viva no mesmo quadro das esteiras |
+| `mixin/BoatWaveMixin.java`, `mixin/PlayerWaveMixin.java` | O arrasto das ondas do oceano desconta a água viva, que já empurra por conta própria |
 | `giants/Fx.java`, `giants/body/Shape.java`, `giants/Trophies.java`, `client/giants/SeaFx.java` | Pancada mexe a água, corpo diz onde começa e acaba |
 | `giants/creature/Baleia.java`, `giants/creature/Tamarutaca.java` | Rabada e soco mandam onda dirigida |
 | `SableSeasMod.java` | Uma linha, `WaterModule.init` |
