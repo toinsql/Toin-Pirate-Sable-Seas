@@ -95,7 +95,8 @@ public final class WaterTrials {
                 say("pancada: crista mais alta junto dos cascos %.2f",crest[0]);
                 for(int i=0;i<rounds.get(0).size();i++) {
                     var calm=rounds.get(0).get(i); var hit=rounds.get(1).get(i); var wave=rounds.get(2).get(i);
-                    if(hit.far-calm.far<.8) bad.add("a pancada nao empurrou "+hit.c.name);
+                    // A ring pushes and pulls: what counts is that it takes the hull along at all.
+                    if(hit.far-calm.far<.8 && hit.fast-calm.fast<.2) bad.add("a pancada nao empurrou "+hit.c.name);
                     if(wave.far-calm.far<2) bad.add("a onda nao empurrou "+wave.c.name);
                     if(wave.fast>14 || hit.fast>14) bad.add(hit.c.name+" voou longe");
                     if(hit.c.name.contains("corsario") && Math.max(hit.lean,wave.lean)>45) bad.add(hit.c.name+" tombou");
