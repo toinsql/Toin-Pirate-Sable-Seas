@@ -171,7 +171,7 @@ final class SurfRenderer {
         boolean pack = IrisCompat.isShaderPackActive(gameTime);
         if (pack && !OceanRenderer.oceanBatchOpen()) return;
 
-        long started = System.nanoTime();
+        long started = System.nanoTime(), sent = 0;
         camX = eyeX = eye.x;
         camY = eyeY = eye.y;
         camZ = eyeZ = eye.z;
@@ -202,13 +202,15 @@ final class SurfRenderer {
                 }
             } else {
                 skin(buffers().getBuffer(OceanWaterRenderType.get()), pose, hulls, -1);
+                long filled = System.nanoTime();
                 buffers().endBatch(OceanWaterRenderType.get());
+                sent = System.nanoTime() - filled;
             }
         }
         sway = pack ? PACK_SWAY : 0;
         foam(buffers().getBuffer(Material.FOAM_ON_WATER), pose, hulls);
         long meshed = System.nanoTime();
-        meshNanos = meshed - started;
+        meshNanos = meshed - started - sent;
         if (pack) {
             fogStart = RenderSystem.getShaderFogStart();
             fogEnd = RenderSystem.getShaderFogEnd();
@@ -217,7 +219,7 @@ final class SurfRenderer {
         } else {
             overlays();
         }
-        drawNanos = System.nanoTime() - meshed;
+        drawNanos = System.nanoTime() - meshed + sent;
     }
 
     /** The skin under a shader pack, called by the ocean as soon as its own water is down. Sorted together, either could hide the other. */

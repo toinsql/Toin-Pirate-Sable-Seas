@@ -17,7 +17,7 @@ Feito em `ondas-e-praias`, a partir de `navios-tripulados` em `22f0973` (0.7.0).
 
 | Peça | Papel |
 | --- | --- |
-| `surf/SurfSolver` | Recebe 160×160 colunas e resolve 64×64. Marcha as cristas a partir da linha da praia com a velocidade que a profundidade permite, o que já dá a refração. Guarda por canto: tempo até a praia, distância, profundidade, empinamento, energia e direção. |
+| `surf/SurfSolver` | Recebe 160×160 colunas e resolve 64×64. Marcha as cristas a partir da linha da praia com a velocidade que a profundidade permite, o que já dá a refração. Guarda por canto: tempo até a praia, distância, profundidade, empinamento, energia e direção. Guarda também, para doze alturas de onda, há quanto tempo a crista que está ali quebrou ou quanto falta: por isso fundo irregular não faz a onda piscar, e onda que quebra num recife se recompõe aos poucos na água funda. |
 | `surf/SurfTrain` | As ondas do instante. A onda `n` chega sempre na mesma hora do mundo com a mesma altura. Nada é enviado pela rede e todo mundo vê a mesma onda. |
 | `surf/SurfShape` | Perfil da onda em seis poses desenhadas à mão, guardadas em tabela. |
 | `surf/SurfMesher` | Por quadro: as cristas são as linhas `tempo = chegada − agora`. Monta a fita de cada crista, a névoa, o estouro no paredão e a espuma deitada. Vetores fixos, sem alocar. |
@@ -121,7 +121,7 @@ SurfWater.sample(level, x, z, tick, out)
 | `ocean/ShoreFoamMath.java` | a espuma antiga da beira se cala onde há onda | ninguém mais mexeu |
 | `META-INF/neoforge.mods.toml` | mais um `[[mixins]]` | os monstros podem acrescentar o deles |
 | `sounds.json`, `lang/en_us.json`, `lang/pt_br.json` | dois sons e duas legendas | vizinhança de linhas novas dos monstros |
-| `PROGRESS.md`, `PROGRESSO_DOS_CHATS.md`, `gradle.properties` | registro e versão 0.8.0 | hoje só o `PROGRESS.md` dá conflito, por duas entradas novas no topo. Ficam as duas |
+| `PROGRESS.md`, `PROGRESSO_DOS_CHATS.md`, `gradle.properties` | registro e versão 0.8.0 | os dois `PROGRESS` dão conflito, por duas entradas novas no topo. Ficam as duas |
 
 - Ordem de desenho: `SurfRenderer` escuta `AFTER_BLOCK_ENTITIES` com prioridade baixa e precisa vir depois do oceano. Conferir se ninguém mudou esse estágio.
 - A onda se cala dentro de navio por `HullInteriorQuery`. Se o casco trocar essa consulta, é só o `aboard` do `SurfRenderer`.

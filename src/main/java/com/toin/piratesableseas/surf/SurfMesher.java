@@ -61,7 +61,6 @@ public final class SurfMesher {
     private static final int EDGES = SurfTile.N * SurfTile.N * 2;
     private final int[] edgeFrame = new int[EDGES], edgeStamp = new int[EDGES];
     private int stamp;
-    private final double[] probe = new double[2];
     private final float[] cornerA = new float[SurfTile.N * SurfTile.N], cornerU = new float[cornerA.length];
     private final float[] cornerV = new float[cornerA.length], cornerY = new float[cornerA.length];
     private final int[] cornerStamp = new int[cornerA.length];
@@ -193,14 +192,12 @@ public final class SurfMesher {
         frameToZ[f] = (float) toZ;
         double depth = mix(tile.depth, a, b, s), strain = offshore * mix(tile.shoaling, a, b, s);
         double height = offshore * SurfMath.growth(depth);
-        double pose;
-        if (strain < 1) {
-            pose = SurfMath.smooth(0.55, 1, strain);
-        } else {
-            pose = Math.min(SurfShape.LAST, 1 + falling(wx, wz, toX, toZ, iso, offshore, strain) / POSE);
-            height = Math.min(height, 1.0 * depth + 0.45);
-            double spent = SurfMath.smooth(3.2, 5, pose);
-            height += (Math.min(height, SurfMath.boreHeight(depth)) - height) * spent;
+        double rung = SurfTile.level(offshore), fallen = tile.fell(a, rung) * (1 - s) + tile.fell(b, rung) * s;
+        double left = fallen <= 0 ? 0 : tile.kept(a, rung) * (1 - s) + tile.kept(b, rung) * s, pose = pose(fallen, strain);
+        if (left > 0) {
+            double low = Math.min(height, depth + 0.45), spent = SurfMath.smooth(3.2, 5, pose);
+            low += (Math.min(low, SurfMath.boreHeight(depth)) - low) * spent;
+            height += (low - height) * left;
         }
         if (real < SHORE) height *= 1 - SurfMath.smooth(-SHORE, LANDING, -real);
         framePose[f] = (float) pose;
@@ -208,37 +205,52 @@ public final class SurfMesher {
         if (height < 0.07) height = 0.001;
 
         var shape = SurfShape.NEAR;
-        int row = shape.row(pose), base = f * P;
-        double back = 2.4 + (2.1 - 0.12 * pose) * height;
+        // A wave that broke and calms down is part roll and part swell.
+        boolean calming = left > 0 && left < 1;
+        float keep = (float) left;
+        double stand = calming ? rising(-fallen, strain) : 0, mean = calming ? stand + (pose - stand) * left : pose;
+        int row = shape.row(pose), other = calming ? shape.row(stand) : 0, base = f * P;
+        double back = 2.4 + (2.1 - 0.12 * mean) * height;
         double sea0 = sea.height(wx - toX * back, wz - toZ * back), sea1 = sea.height(wx, wz);
         double reach = 2.2 * height, sea2 = sea.height(wx + toX * reach, wz + toZ * reach);
-        double rough = SurfMath.smooth(3.1, 4, pose) * height, seconds = train.seconds;
+        double rough = SurfMath.smooth(3.1, 4, pose) * height * left, seconds = train.seconds;
         // Far out the wave is a swelling of the sea that is already drawn there. It gets a body of its own as it stands up.
-        double solid = Math.min(1, height * 3.5) * (0.58 + 0.42 * SurfMath.smooth(0.25, 1.1, pose));
+        double solid = Math.min(1, height * 3.5) * (0.58 + 0.42 * SurfMath.smooth(0.25, 1.1, mean));
         // Phases use plain coordinates: projecting them on a turning direction would tear far from the origin.
         double place = wx * 1.31 + wz * 1.13, px = wx - wrapX, pz = wz - wrapZ;
         for (int p : SKIN[detail]) {
             int r = row + p, i = base + p;
-            double forward = shape.front[r] * height - shape.back[r] * back;
-            double up = shape.up[r] * height;
-            double skin = shape.skinBack[r] * back + shape.skinFront[r] * height;
+            float ahead = shape.front[r], over = shape.up[r], white = shape.foam[r], lit = shape.glow[r], dark = shape.shade[r];
+            float behindSkin = shape.skinBack[r], aheadSkin = shape.skinFront[r];
+            if (calming) {
+                int o = other + p;
+                ahead = shape.front[o] + (ahead - shape.front[o]) * keep;
+                over = shape.up[o] + (over - shape.up[o]) * keep;
+                white = shape.foam[o] + (white - shape.foam[o]) * keep;
+                lit = shape.glow[o] + (lit - shape.glow[o]) * keep;
+                dark = shape.shade[o] + (dark - shape.shade[o]) * keep;
+                aheadSkin = shape.skinFront[o] + (aheadSkin - shape.skinFront[o]) * keep;
+            }
+            double forward = ahead * height - shape.back[r] * back;
+            double up = over * height;
+            double skin = behindSkin * back + aheadSkin * height;
             if (rough > 0) {
                 double bump = sin(place + skin * 2.3 - seconds * 5.1) + sin(wx * 2.9 - wz * 2.3 - skin * 1.4 + seconds * 6.7 + p);
-                up += 0.075 * rough * bump * Math.min(1, shape.up[r] * 3);
+                up += 0.075 * rough * bump * Math.min(1, over * 3);
                 forward += 0.06 * rough * sin(place * 1.7 + seconds * 4.3 + p * 0.9);
             }
             double level = forward < 0 ? sea1 + (sea0 - sea1) * (-forward / back) : sea1 + (sea2 - sea1) * Math.min(1, forward / Math.max(reach, 0.01));
             x[i] = (float) (wx + toX * forward - camX);
             y[i] = (float) (level + up - camY);
             z[i] = (float) (wz + toZ * forward - camZ);
-            foam[i] = shape.foam[r];
-            glow[i] = shape.glow[r];
-            shade[i] = shape.shade[r];
-            alpha[i] = (float) (Math.min(1, Math.max(shape.up[r] * 6, shape.foam[r])) * solid);
+            foam[i] = white;
+            glow[i] = lit;
+            shade[i] = dark;
+            alpha[i] = (float) (Math.min(1, Math.max(over * 6, white)) * solid);
             u[i] = (float) ((px + toX * skin) / FOAM_SPAN);
             v[i] = (float) ((pz + toZ * skin) / FOAM_SPAN);
         }
-        if (detail < 2) veil(f, pose, height * solid, wx, sea1 - camY, wz, toX, toZ, seconds);
+        if (detail < 2) veil(f, pose, height * solid * left, wx, sea1 - camY, wz, toX, toZ, seconds);
         return f;
     }
 
@@ -322,24 +334,19 @@ public final class SurfMesher {
         sprayV[n] = (float) ((rise * up * 0.8 - 2.2 * t) / FOAM_SPAN + 0.37 * sheet);
     }
 
-    /** Seconds since this part of the crest met water too shallow for it, found by looking back along its path. */
-    private double falling(double wx, double wz, double toX, double toZ, double time, double offshore, double strain) {
-        double before = strain, then = time;
-        for (int i = 1; i <= 8; i++) {
-            if (!field.probe(wx - toX * i * 0.9, wz - toZ * i * 0.9, probe)) break;
-            double here = offshore * probe[1];
-            if (here >= 1 && probe[0] - time > POSE * (SurfShape.LAST - 1)) return 9;
-            if (here < 1) return then + (probe[0] - then) * (before - 1) / (before - here) - time;
-            before = here;
-            then = probe[0];
-        }
-        return 9;
+    /** Pose of a crest the water still carries. It stands up as the bottom comes near, and in time for the fall ahead. */
+    static double rising(double fallen, double strain) {
+        return Math.max(SurfMath.smooth(0.55, 1, strain), SurfMath.smooth(-1.15, 0, fallen));
     }
 
-    /** Density of the foam a wave leaves, by seconds since it went by. */
-    public static double foam(double strain, double after) {
-        if (after <= 0 || after >= TRAIL || strain <= 1) return 0;
-        return (strain >= 1.14 ? 1 : SurfMath.smooth(1, 1.14, strain)) * FADING[(int) (after * FADE_STEPS)];
+    /** Pose of the crest, on its way up and then by the seconds since it broke. */
+    static double pose(double fallen, double strain) {
+        return fallen <= 0 ? rising(fallen, strain) : Math.min(SurfShape.LAST, 1 + fallen / POSE);
+    }
+
+    /** Density of the foam a wave leaves, by how long it had been falling when it came by and the seconds since. */
+    private static double foam(double fallen, double left, double after) {
+        return SurfMath.smooth(0, 0.6, fallen) * left * (after <= 0 ? 0 : FADING[(int) (after * FADE_STEPS)]);
     }
 
     private static final int FADE_STEPS = 48;
@@ -378,11 +385,14 @@ public final class SurfMesher {
             double after = train.age[slot] + time;
             if (after < -2.6) break;
             if (after > TRAIL) continue;
-            double offshore = swell(tile, train, slot, c), strain = offshore * tile.shoaling[c];
+            double offshore = swell(tile, train, slot, c);
             moved += SurfMath.carry(after) * SurfMath.slosh(offshore * tile.growth[c], tile.speed[c]);
-            if (strain <= 1 || after <= -0.3) continue;
-            density = after >= 0.4 ? 0 : density * (1 - SurfMath.smooth(-0.3, 0.4, after));
-            density = Math.max(density, foam(strain, after));
+            if (after <= -0.3) continue;
+            double level = SurfTile.level(offshore), fallen = tile.fell(c, level);
+            if (fallen <= 0) continue;
+            double left = tile.kept(c, level);
+            density *= 1 - left * SurfMath.smooth(-0.3, 0.4, after);
+            density = Math.max(density, foam(fallen, left, after));
         }
         cornerU[c] = (float) ((cx - wrapX - tile.toX[c] * moved) / FOAM_SPAN);
         cornerV[c] = (float) ((cz - wrapZ - tile.toZ[c] * moved) / FOAM_SPAN);

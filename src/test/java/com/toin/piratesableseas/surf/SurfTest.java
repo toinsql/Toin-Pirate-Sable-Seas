@@ -75,6 +75,48 @@ class SurfTest {
         }
     }
 
+    /** Rides crests in over a seabed full of holes and looks at their outline every twentieth of a second. */
+    @Test void aBumpySeabedDoesNotMakeTheWaveFlicker() {
+        Land bumps = (x, z) -> z >= 0 ? -(z / 8) * 16 : (int) Math.clamp(1.5 - z * 0.11
+                + 1.6 * Math.sin(x * 0.45 + z * 0.3) * Math.sin(z * 0.52 - x * 0.2) + Math.sin(x * 0.21 + 2) * Math.sin(z * 0.17), 1, 15);
+        var tile = solve(bumps, 0, -64);
+        var shape = SurfShape.NEAR;
+        int broke = 0;
+        for (double height = 0.6; height < 2.4; height += 0.15) for (double start = 4; start < 60; start += 0.6) {
+            double x = start, z = 64 - 40, level = SurfTile.level(height);
+            double[] last = null;
+            while (true) {
+                double time = along(tile, x, z, c -> tile.time[c]);
+                if (!(time > 0.1)) break;
+                double toX = along(tile, x, z, c -> tile.toX[c]), toZ = along(tile, x, z, c -> tile.toZ[c]), length = Math.hypot(toX, toZ);
+                double fallen = along(tile, x, z, c -> tile.fell(c, level)), strain = height * along(tile, x, z, c -> tile.shoaling[c]);
+                double left = fallen <= 0 ? 1 : along(tile, x, z, c -> tile.kept(c, level));
+                int now = shape.row(SurfMesher.pose(fallen, strain)), calm = shape.row(SurfMesher.rising(-Math.abs(fallen), strain));
+                double[] outline = new double[shape.points * 2];
+                for (int p = 0; p < shape.points; p++) {
+                    outline[p * 2] = shape.front[calm + p] + (shape.front[now + p] - shape.front[calm + p]) * left;
+                    outline[p * 2 + 1] = shape.up[calm + p] + (shape.up[now + p] - shape.up[calm + p]) * left;
+                    if (last != null) for (int k = p * 2; k < p * 2 + 2; k++)
+                        assertEquals(last[k], outline[k], 0.65, "height " + height + " at " + x + " " + z);
+                }
+                last = outline;
+                if (fallen > 1) broke++;
+                double step = 0.05 * along(tile, x, z, c -> tile.speed[c]) / length;
+                x += toX * step;
+                z += toZ * step;
+                if (x < 1 || x > 63 || z > 63) break;
+            }
+        }
+        assertTrue(broke > 1000, "waves that broke: " + broke);
+    }
+
+    private static double along(SurfTile tile, double x, double z, java.util.function.IntToDoubleFunction field) {
+        int ix = (int) x, iz = (int) z, c = SurfTile.corner(ix, iz);
+        double fx = x - ix, fz = z - iz;
+        return (1 - fx) * ((1 - fz) * field.applyAsDouble(c) + fz * field.applyAsDouble(c + 1))
+                + fx * ((1 - fz) * field.applyAsDouble(c + SurfTile.N) + fz * field.applyAsDouble(c + SurfTile.N + 1));
+    }
+
     @Test void neighbouringTilesMeetWithoutASeam() {
         Land bay = (x, z) -> {
             double shore = 9 * Math.sin(x * 0.06) + 5 * Math.sin(x * 0.15 + 1);

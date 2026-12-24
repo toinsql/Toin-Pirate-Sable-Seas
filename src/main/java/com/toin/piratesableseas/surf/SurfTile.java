@@ -19,6 +19,14 @@ public final class SurfTile {
     public final float[] depth = new float[N * N];
     /** A wave of offshore height H breaks where H times this value passes 1. Never falls towards the beach. */
     public final float[] shoaling = new float[N * N];
+    /** Offshore heights that the breaking of a wave is solved for, each a quarter taller than the one before. */
+    static final int LEVELS = 12;
+    private static final double LOWEST = 0.3, OCTAVE = Math.log(1.25);
+    private static final double SOONEST = -1.2, LATEST = 2.0, STEP = (LATEST - SOONEST) / 255;
+    /** For each corner and level: seconds since the crest that is here broke, or left until it does if negative. */
+    byte[] fell = new byte[0];
+    /** For each corner and level: how much of the broken wave is left. Over deeper water it calms down and stands up again. */
+    byte[] kept = new byte[0];
     /** 0 in ponds, rivers and harbours, 1 on a coast with room for the swell to grow. */
     public final float[] energy = new float[N * N];
     /** Share of the offshore height a wave has here: the energy, fading out where the beach is not felt yet. */
@@ -63,6 +71,40 @@ public final class SurfTile {
 
     public static int corner(int x, int z) {
         return x * N + z;
+    }
+
+    static double height(int level) {
+        return LOWEST * Math.exp(level * OCTAVE);
+    }
+
+    private static final int RUNGS = 512;
+    private static final float[] RUNG = new float[4 * RUNGS + 1];
+    static {
+        for (int i = 0; i < RUNG.length; i++)
+            RUNG[i] = (float) Math.clamp(Math.log(Math.max(i, 1) / (double) RUNGS / LOWEST) / OCTAVE, 0, LEVELS - 1.001);
+    }
+
+    /** Position between the levels of a wave of this offshore height, from a table because every vertex asks. */
+    static double level(double height) {
+        return RUNG[(int) (Math.clamp(height, 0, 4) * RUNGS)];
+    }
+
+    void breaking(int c, int level, double seconds, double left) {
+        fell[c * LEVELS + level] = (byte) (Math.round((Math.clamp(seconds, SOONEST, LATEST) - SOONEST) / STEP) - 128);
+        kept[c * LEVELS + level] = (byte) (Math.round(Math.clamp(left, 0.0, 1.0) * 255) - 128);
+    }
+
+    double fell(int c, double level) {
+        return SOONEST + STEP * between(fell, c, level);
+    }
+
+    double kept(int c, double level) {
+        return between(kept, c, level) / 255;
+    }
+
+    private static double between(byte[] v, int c, double level) {
+        int l = (int) level, i = c * LEVELS + l;
+        return 128 + v[i] + (v[i + 1] - v[i]) * (level - l);
     }
 
     /** What the mesher would otherwise work out again for every frame. */

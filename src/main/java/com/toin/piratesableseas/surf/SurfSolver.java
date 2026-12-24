@@ -29,6 +29,8 @@ public final class SurfSolver {
     private final float[] share = new float[W * W];
     private final boolean[] done = new boolean[W * W];
     private final int[] order = new int[W * W];
+    private final int[] rank = new int[W * W];
+    private final float[] fell = new float[W * W * SurfTile.LEVELS], kept = new float[W * W * SurfTile.LEVELS];
     private final Heap heap = new Heap(W * W * 2);
     private int tileX, tileZ;
 
@@ -52,6 +54,7 @@ public final class SurfSolver {
         inland(sea, all);
         walls(in, sea);
         round();
+        breaking(sea);
         corners(tile);
         swash(in, tile, sea, all);
         cliffs(in, tile);
@@ -248,6 +251,72 @@ public final class SurfSolver {
         for (int i = 0; i < 2; i++) ease(shoaling);
     }
 
+    /** A broken wave calms down over water that would not break it, gone after a few blocks at this part of the strain. */
+    private static final float CALM = 0.8f;
+    private static final float NEVER = 9;
+
+    /**
+     * Follows every crest in from the open sea and notes when it breaks, for waves of a few heights. Each cell takes the
+     * state from the cells the crest comes from, so a bump of the seabed cannot start a wave over between two frames.
+     */
+    private void breaking(int sea) {
+        final int levels = SurfTile.LEVELS;
+        for (int k = 0; k < sea; k++) rank[order[k]] = k;
+        for (int k = sea - 1; k >= 0; k--) {
+            int i = order[k], a = beside(i, W, k, true), b = beside(i, 1, k, true);
+            float ga = a < 0 ? 0 : Math.max(0, time[a] - time[i]), gb = b < 0 ? 0 : Math.max(0, time[b] - time[i]), sum = ga + gb;
+            float wa = sum > 0 ? ga / sum : 0, wb = sum > 0 ? gb / sum : 0, dt = sum > 0 ? (ga * ga + gb * gb) / sum : 0;
+            float blocks = dt * (float) SurfMath.speed(bed[i]), from = sum > 0 ? (ga > 0 ? wa * shoaling[a] : 0) + (gb > 0 ? wb * shoaling[b] : 0) : 0;
+            for (int l = 0; l < levels; l++) {
+                float height = HEIGHTS[l], strain = height * shoaling[i], seconds = -NEVER, left = 1;
+                if (sum == 0) {
+                    if (strain >= 1) seconds = NEVER;
+                } else {
+                    float sa = ga > 0 ? fell[a * levels + l] : -NEVER, sb = gb > 0 ? fell[b * levels + l] : -NEVER;
+                    left = (ga > 0 ? wa * kept[a * levels + l] : 0) + (gb > 0 ? wb * kept[b * levels + l] : 0);
+                    if ((sa > 0 ? wa : 0) + (sb > 0 ? wb : 0) >= 0.5f) {
+                        seconds = wa * Math.max(sa, 0) + wb * Math.max(sb, 0) + dt;
+                        left += strain >= 1 ? 0.5f * blocks : -blocks * (0.02f + 0.3f * Math.min(1, (1 - strain) / (1 - CALM)));
+                        if (left < 0.05f) {
+                            seconds = -NEVER;
+                            left = 0;
+                        }
+                    } else {
+                        left += 0.34f * blocks;
+                        if (strain >= 1) seconds = Math.max(1e-3f, dt * Math.min(1, (strain - 1) / Math.max(1e-4f, strain - height * from)));
+                    }
+                }
+                fell[i * levels + l] = Math.min(seconds, NEVER);
+                kept[i * levels + l] = Math.min(left, 1);
+            }
+        }
+        // And back out, for the waves that have not broken yet: how long until they do.
+        for (int k = 0; k < sea; k++) {
+            int i = order[k], a = beside(i, W, k, false), b = beside(i, 1, k, false);
+            float ga = a < 0 ? 0 : Math.max(0, time[i] - time[a]), gb = b < 0 ? 0 : Math.max(0, time[i] - time[b]), sum = ga + gb;
+            if (sum == 0) continue;
+            float dt = (ga * ga + gb * gb) / sum;
+            for (int l = 0; l < levels; l++) {
+                if (fell[i * levels + l] > 0) continue;
+                float sa = ga > 0 ? Math.min(dt, fell[a * levels + l]) : 0, sb = gb > 0 ? Math.min(dt, fell[b * levels + l]) : 0;
+                fell[i * levels + l] = Math.clamp((ga * sa + gb * sb) / sum - dt, -NEVER, 0);
+            }
+        }
+    }
+
+    private static final float[] HEIGHTS = new float[SurfTile.LEVELS];
+    static {
+        for (int l = 0; l < HEIGHTS.length; l++) HEIGHTS[l] = (float) SurfTile.height(l);
+    }
+
+    /** The neighbour on this axis that the crest reaches first on its way in, or last. */
+    private int beside(int i, int step, int k, boolean before) {
+        int a = i - step, b = i + step;
+        boolean useA = a >= 0 && (step == W || i % W > 0) && done[a] && wet[a] > 0.5f && rank[a] > k == before;
+        boolean useB = b < W * W && (step == W || i % W < W - 1) && done[b] && wet[b] > 0.5f && rank[b] > k == before;
+        return useA && (!useB || rank[a] > rank[b] == before) ? a : useB ? b : -1;
+    }
+
     private void ease(float[] v) {
         System.arraycopy(v, 0, swap, 0, v.length);
         for (int x = 1; x < W - 1; x++) for (int z = 1; z < W - 1; z++) {
@@ -312,6 +381,8 @@ public final class SurfSolver {
     }
 
     private void corners(SurfTile tile) {
+        tile.fell = new byte[SurfTile.N * SurfTile.N * SurfTile.LEVELS];
+        tile.kept = new byte[tile.fell.length];
         for (int x = 0; x < SurfTile.N; x++) for (int z = 0; z < SurfTile.N; z++) {
             int c = SurfTile.corner(x, z);
             int i11 = (x + MARGIN) * W + z + MARGIN, i10 = i11 - 1, i01 = i11 - W, i00 = i01 - 1;
@@ -339,6 +410,16 @@ public final class SurfSolver {
             tile.energy[c] = e / 4 * agree;
             tile.depth[c] = h / 4;
             tile.shoaling[c] = n == 0 ? (float) SurfMath.shoaling(0.7) : s / n;
+            for (int l = 0; l < SurfTile.LEVELS; l++) {
+                float seconds = n == 0 ? NEVER : 0, left = n == 0 ? 1 : 0;
+                for (int k = 0; k < 4 && n > 0; k++) {
+                    int i = k == 0 ? i00 : k == 1 ? i01 : k == 2 ? i10 : i11;
+                    if (wet[i] <= 0.5f) continue;
+                    seconds += Math.clamp(fell[i * SurfTile.LEVELS + l], -1.2f, 2f) / n;
+                    left += kept[i * SurfTile.LEVELS + l] / n;
+                }
+                tile.breaking(c, l, seconds, left);
+            }
         }
     }
 

@@ -37,17 +37,4 @@ public final class SurfField {
         if (tile != null) last = tile;
         return tile;
     }
-
-    /** Fields at a point: time, shoaling. False where no surf is solved. */
-    boolean probe(double x, double z, double[] out) {
-        int ix = (int) Math.floor(x), iz = (int) Math.floor(z);
-        var tile = at(ix, iz);
-        if (tile == null) return false;
-        double fx = x - ix, fz = z - iz;
-        int c = SurfTile.corner(ix - tile.x, iz - tile.z);
-        double a = (1 - fx) * (1 - fz), b = (1 - fx) * fz, d = fx * (1 - fz), e = fx * fz;
-        out[0] = a * tile.time[c] + b * tile.time[c + 1] + d * tile.time[c + SurfTile.N] + e * tile.time[c + SurfTile.N + 1];
-        out[1] = a * tile.shoaling[c] + b * tile.shoaling[c + 1] + d * tile.shoaling[c + SurfTile.N] + e * tile.shoaling[c + SurfTile.N + 1];
-        return out[0] == out[0];
-    }
 }
