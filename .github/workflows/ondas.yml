@@ -63,6 +63,8 @@ jobs:
           JOB: ${{ matrix.job }}
         run: |
           mkdir -p out/fotos && chmod +x gradlew
+          # O Maven Central recusa quando muitas máquinas pedem juntas.
+          for i in 1 2 3 4; do ./gradlew classes --console=plain > out/prepara.log 2>&1 && break; sleep $((i * 20)); done
           what=${JOB#*:} extra=
           if [ "${JOB%%:*}" = servidor ]; then
             tools/ship-test/fetch-cannons.sh run/cannons > out/cannons.txt
@@ -74,6 +76,7 @@ jobs:
             exit 0
           fi
           case "$what" in
+            filme) extra=-Prate=5 ;;
             *+iris) what=${what%+iris}; extra=-Piris ;;
             *+*) python3 tools/surf/shader-profile.py "${what#*+}" build/surf-gallery | tee out/pacote.txt; what=${what%%+*}; extra="-Piris -Ppack -Prate=5" ;;
           esac

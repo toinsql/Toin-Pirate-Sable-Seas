@@ -220,6 +220,10 @@ public final class SurfGallery {
         for (int i = 0; i < count; i++) shot(tick + (long) i * every, name + (char) ('a' + i));
     }
 
+    private static void film(long tick, int first, int count) {
+        for (int i = 0; i < count; i++) shot(tick + i * 2L, String.format("%03d", first + i));
+    }
+
     private static void scene() {
         at(200, l -> say(String.format(Locale.ROOT, "leitura %d chunks %.1f ms, %d tiles resolvidos em %.1f ms, fora da thread do jogo",
                 SurfWorld.chunksRead, SurfWorld.readNanos / 1e6, SurfWorld.tilesSolved, SurfWorld.solveNanos / 1e6)));
@@ -242,6 +246,13 @@ public final class SurfGallery {
                 series(320, "lado", 14, 12);
                 look(510, 2, 9, -10, 8, 0, 6);
                 series(550, "cima", 8, 20);
+            }
+            // Dez quadros por segundo de jogo, para montar um vídeo. Rodar com -Prate=5.
+            case "filme" -> {
+                look(1, -3, 2.4, -12, 9, 1.0, 10);
+                film(260, 0, 110);
+                look(500, -14, 17, -18, 10, 0, 12);
+                film(520, 110, 90);
             }
             case "vitrine" -> {
                 look(1, -3, 2.4, -12, 9, 1.0, 10);

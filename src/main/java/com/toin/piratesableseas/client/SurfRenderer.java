@@ -188,9 +188,11 @@ final class SurfRenderer {
         var pose = event.getPoseStack().last().pose();
         if (MESHER.slices > 0) {
             if (pack) {
+                // Opened first: Iris only picks its wider vertex layout while the switch below is untouched.
+                var water = buffers().getBuffer(RenderType.translucent());
                 boolean flat = IrisCompat.disableFaceNormalOverwrite();
                 try {
-                    skin(buffers().getBuffer(RenderType.translucent()), pose, hulls, gameTime);
+                    skin(water, pose, hulls, gameTime);
                     waiting = true;
                 } finally {
                     IrisCompat.restoreFaceNormalOverwrite(flat);

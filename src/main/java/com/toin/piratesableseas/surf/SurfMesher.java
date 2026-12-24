@@ -17,7 +17,7 @@ public final class SurfMesher {
     /** Seconds a crest spends in each pose while it falls. */
     static final double POSE = 0.46;
     /** Detail by distance: every block with the whole cross-section, then every second and every fourth block. */
-    private static final double CREST_NEAR = 30, CREST_MID = 62, FOAM_NEAR = 18, FOAM_MID = 46;
+    private static final double CREST_NEAR = 22, CREST_MID = 52, FOAM_NEAR = 16, FOAM_MID = 40;
     /** Foam patterns repeat after this many blocks, which keeps their coordinates short enough for a float. */
     public static final int WRAP = 1200;
     /** Points of the cross-section drawn at each level of detail. */
