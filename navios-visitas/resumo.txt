@@ -1,310 +1,290 @@
-[22:14:57] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
-[22:14:57] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
-[22:14:57] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[22:20:10] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[22:20:10] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[22:20:10] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
 java.nio.file.NoSuchFileException: server.properties
-[22:15:08] [main/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: [sableseas_ships, minecraft]
-[22:15:12] [Server thread/INFO] [minecraft/GameTestServer]: Started game test server
-[22:15:12] [Server thread/INFO] [minecraft/GameTestServer]: 34 tests are now running at position -11942719, -59, 4737448!
-[22:15:12] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio4:0' (1 tests)...
-[22:15:12] [Server thread/INFO] [minecraft/GameTestServer]: [                                  ]
-[22:15:12] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio3:0' (1 tests)...
-[22:15:12] [Server thread/INFO] [minecraft/GameTestServer]: [+                                 ]
-[22:15:12] [Server thread/INFO] [minecraft/GameTestServer]: [+                                 ]
-[22:15:12] [Server thread/INFO] [minecraft/GameTestServer]: [+                                 ]
-[22:15:12] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio2:0' (1 tests)...
-[22:15:12] [Server thread/INFO] [minecraft/GameTestServer]: [++                                ]
-[22:15:12] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio1:0' (1 tests)...
-[22:15:12] [Server thread/INFO] [minecraft/GameTestServer]: [+++                               ]
-[22:15:12] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio7:0' (1 tests)...
-[22:15:12] [Server thread/INFO] [minecraft/GameTestServer]: [++++                              ]
-[22:15:12] [Server thread/INFO] [minecraft/GameTestServer]: [++++                              ]
-[22:15:12] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio6:0' (1 tests)...
-[22:15:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++                             ]
-[22:15:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++                             ]
-[22:15:13] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio5:0' (1 tests)...
-[22:15:13] [Server thread/INFO] [minecraft/GameTestServer]: [++++++                            ]
-[22:15:13] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar10:0' (1 tests)...
-[22:15:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++                           ]
-[22:15:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++                           ]
-[22:15:13] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar12:0' (1 tests)...
-[22:15:13] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++                          ]
-[22:15:13] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++                          ]
-[22:15:13] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar11:0' (1 tests)...
-[22:15:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++                         ]
-[22:15:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++                         ]
-[22:15:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++                         ]
-[22:15:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++                         ]
-[22:15:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++                         ]
-[22:15:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++                         ]
-[22:15:13] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar1:0' (1 tests)...
-[22:15:13] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++                        ]
-[22:15:13] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++                        ]
-[22:15:13] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota8:0' (1 tests)...
-[22:15:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++                       ]
-[22:15:13] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota9:0' (1 tests)...
-[22:15:13] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++                      ]
-[22:15:13] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar5:0' (1 tests)...
-[22:15:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++                     ]
-[22:15:13] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar4:0' (1 tests)...
-[22:15:13] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++                    ]
-[22:15:13] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar3:0' (1 tests)...
-[22:15:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++                   ]
-[22:15:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++                   ]
-[22:15:14] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota11:0' (2 tests)...
-[22:15:14] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++                  ]
-[22:15:14] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota12:0' (1 tests)...
-[22:15:14] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++                ]
-[22:15:14] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar2:0' (1 tests)...
-[22:15:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++               ]
-[22:15:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++               ]
-[22:15:14] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar9:0' (1 tests)...
-[22:15:14] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++              ]
-[22:15:14] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota1:0' (1 tests)...
-[22:15:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++             ]
-[22:15:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++             ]
-[22:15:14] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar8:0' (1 tests)...
-[22:15:14] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++            ]
-[22:15:14] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar7:0' (1 tests)...
-[22:15:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++           ]
-[22:15:14] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota2:0' (1 tests)...
-[22:15:14] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++          ]
-[22:15:14] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++          ]
-[22:15:14] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota3:0' (1 tests)...
-[22:15:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++         ]
-[22:15:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++         ]
-[22:15:14] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar6:0' (1 tests)...
-[22:15:14] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++        ]
-[22:15:14] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota4:0' (1 tests)...
-[22:15:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++       ]
-NAVIOS mar pronto em 2228 ms, nivel do mar 63
-[22:15:18] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:21] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:21] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:22] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:22] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:22] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:22] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-NAVIOS visita noel 100 a 64 blocos pos 109.0 63.76 62.4 rumo -71 vel 4.45 prumo 0.999 calado 4.36 fundo 14 agua 0.00 gente 8 postos 10 simulados 1 humor PATROL coisas []
-[22:15:23] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:23] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:23] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:23] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:23] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-NAVIOS visita noel 200 a 46 blocos pos 133.4 63.74 71.5 rumo -64 vel 5.29 prumo 0.998 calado 4.53 fundo 14 agua 0.00 gente 8 postos 10 simulados 1 humor PATROL coisas []
-[22:15:23] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:23] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-NAVIOS visita noel 300 a 26 blocos pos 161.1 63.76 74.7 rumo -92 vel 6.07 prumo 0.993 calado 4.94 fundo 14 agua 0.00 gente 8 postos 9 simulados 1 humor PATROL coisas []
-[22:15:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-NAVIOS visita noel pronta em 342
-[22:15:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-NAVIOS visita canoe 100 a 72 blocos pos 101.5 63.37 60.2 rumo -76 vel 1.43 prumo 0.998 calado 3.22 fundo 14 agua 0.00 gente 2 postos 3 simulados 1 humor PATROL coisas []
-[22:15:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:25] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:25] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:25] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:25] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-NAVIOS visita canoe 200 a 70 blocos pos 110.6 63.43 63.9 rumo -62 vel 2.14 prumo 0.997 calado 3.31 fundo 14 agua 0.00 gente 2 postos 3 simulados 1 humor PATROL coisas []
-[22:15:25] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:25] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:25] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:25] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:25] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-NAVIOS visita canoe 300 a 66 blocos pos 121.0 63.42 69.3 rumo -63 vel 2.34 prumo 0.997 calado 3.32 fundo 14 agua 0.00 gente 2 postos 3 simulados 1 humor PATROL coisas []
-[22:15:25] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:25] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:25] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:25] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:25] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-NAVIOS visita canoe 400 a 60 blocos pos 133.5 63.46 75.0 rumo -79 vel 3.48 prumo 0.994 calado 3.45 fundo 14 agua 0.00 gente 2 postos 3 simulados 1 humor PATROL coisas []
-[22:15:25] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:26] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:26] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:26] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:26] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-NAVIOS visita canoe 500 a 45 blocos pos 154.7 63.53 74.0 rumo -105 vel 4.47 prumo 0.991 calado 3.50 fundo 14 agua 0.00 gente 2 postos 3 simulados 1 humor PATROL coisas [10 minecraft:firework_rocket]
-[22:15:26] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:26] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:26] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:26] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:26] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-NAVIOS visita canoe 600 a 27 blocos pos 176.7 63.64 63.4 rumo -120 vel 5.20 prumo 0.989 calado 3.66 fundo 14 agua 0.00 gente 2 postos 3 simulados 1 humor PATROL coisas []
-[22:15:26] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:26] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-NAVIOS visita canoe pronta em 638
+[22:20:20] [main/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: [minecraft, sableseas_ships]
+[22:20:23] [Server thread/INFO] [minecraft/GameTestServer]: Started game test server
+[22:20:23] [Server thread/INFO] [minecraft/GameTestServer]: 34 tests are now running at position 8423747, -59, -10905873!
+[22:20:23] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio4:0' (1 tests)...
+[22:20:23] [Server thread/INFO] [minecraft/GameTestServer]: [                                  ]
+[22:20:23] [Server thread/INFO] [minecraft/GameTestServer]: [                                  ]
+[22:20:23] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio3:0' (1 tests)...
+[22:20:23] [Server thread/INFO] [minecraft/GameTestServer]: [+                                 ]
+[22:20:23] [Server thread/INFO] [minecraft/GameTestServer]: [+                                 ]
+[22:20:23] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio2:0' (1 tests)...
+[22:20:23] [Server thread/INFO] [minecraft/GameTestServer]: [++                                ]
+[22:20:23] [Server thread/INFO] [minecraft/GameTestServer]: [++                                ]
+[22:20:23] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio1:0' (1 tests)...
+[22:20:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++                               ]
+[22:20:24] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio7:0' (1 tests)...
+[22:20:24] [Server thread/INFO] [minecraft/GameTestServer]: [++++                              ]
+[22:20:24] [Server thread/INFO] [minecraft/GameTestServer]: [++++                              ]
+[22:20:24] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio6:0' (1 tests)...
+[22:20:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++                             ]
+[22:20:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++                             ]
+[22:20:24] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio5:0' (1 tests)...
+[22:20:24] [Server thread/INFO] [minecraft/GameTestServer]: [++++++                            ]
+[22:20:24] [Server thread/INFO] [minecraft/GameTestServer]: [++++++                            ]
+[22:20:24] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar10:0' (1 tests)...
+[22:20:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++                           ]
+[22:20:24] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar12:0' (1 tests)...
+[22:20:24] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++                          ]
+[22:20:24] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++                          ]
+[22:20:24] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar11:0' (1 tests)...
+[22:20:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++                         ]
+[22:20:24] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar1:0' (1 tests)...
+[22:20:24] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++                        ]
+[22:20:24] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++                        ]
+[22:20:24] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota8:0' (1 tests)...
+[22:20:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++                       ]
+[22:20:24] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota9:0' (1 tests)...
+[22:20:24] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++                      ]
+[22:20:24] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar5:0' (1 tests)...
+[22:20:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++                     ]
+[22:20:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++                     ]
+[22:20:24] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar4:0' (1 tests)...
+[22:20:24] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++                    ]
+[22:20:24] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar3:0' (1 tests)...
+[22:20:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++                   ]
+[22:20:24] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota11:0' (2 tests)...
+[22:20:24] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++                  ]
+[22:20:24] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++                  ]
+[22:20:24] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++                  ]
+[22:20:24] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota12:0' (1 tests)...
+[22:20:24] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++                ]
+[22:20:24] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar2:0' (1 tests)...
+[22:20:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++               ]
+[22:20:24] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar9:0' (1 tests)...
+[22:20:24] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++              ]
+[22:20:24] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++              ]
+[22:20:25] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota1:0' (1 tests)...
+[22:20:25] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++             ]
+[22:20:25] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar8:0' (1 tests)...
+[22:20:25] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++            ]
+[22:20:25] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar7:0' (1 tests)...
+[22:20:25] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++           ]
+[22:20:25] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota2:0' (1 tests)...
+[22:20:25] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++          ]
+[22:20:25] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++          ]
+[22:20:25] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota3:0' (1 tests)...
+[22:20:25] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++         ]
+[22:20:25] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++         ]
+[22:20:25] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar6:0' (1 tests)...
+[22:20:25] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++        ]
+[22:20:25] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota4:0' (1 tests)...
+[22:20:25] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++       ]
+NAVIOS mar pronto em 1771 ms, nivel do mar 63
+[22:20:28] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:31] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:31] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:31] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:31] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:32] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:32] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+NAVIOS visita noel 100 a 68 blocos pos 106.1 63.75 60.9 rumo -75 vel 3.82 prumo 0.999 calado 4.31 fundo 14 agua 0.00 gente 8 postos 10 simulados 1 humor PATROL coisas []
+[22:20:32] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:32] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:32] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:32] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:32] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+NAVIOS visita noel 200 a 51 blocos pos 129.5 63.77 68.9 rumo -68 vel 5.26 prumo 0.998 calado 4.58 fundo 14 agua 0.00 gente 8 postos 9 simulados 1 humor PATROL coisas []
+[22:20:32] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+NAVIOS visita noel 300 a 30 blocos pos 155.9 63.75 75.7 rumo -87 vel 6.13 prumo 0.997 calado 4.67 fundo 14 agua 0.00 gente 8 postos 9 simulados 1 humor PATROL coisas []
+[22:20:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+NAVIOS visita noel pronta em 367
+[22:20:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:34] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:34] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:34] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:34] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+NAVIOS visita canoe 100 a 72 blocos pos 101.6 63.39 60.4 rumo -73 vel 1.61 prumo 0.997 calado 3.30 fundo 14 agua 0.00 gente 2 postos 3 simulados 1 humor PATROL coisas []
+[22:20:34] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:34] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:34] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:34] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:34] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+NAVIOS visita canoe 200 a 70 blocos pos 110.8 63.42 64.4 rumo -61 vel 2.11 prumo 0.997 calado 3.28 fundo 14 agua 0.00 gente 2 postos 3 simulados 1 humor PATROL coisas []
+[22:20:34] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:34] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:34] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:34] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:34] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+NAVIOS visita canoe 300 a 66 blocos pos 121.2 63.43 70.1 rumo -62 vel 2.37 prumo 0.996 calado 3.34 fundo 14 agua 0.00 gente 2 postos 3 simulados 1 humor PATROL coisas []
+[22:20:34] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:34] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:35] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:35] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:35] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+NAVIOS visita canoe 400 a 59 blocos pos 134.1 63.49 75.8 rumo -81 vel 3.62 prumo 0.994 calado 3.42 fundo 14 agua 0.00 gente 2 postos 3 simulados 1 humor PATROL coisas []
+[22:20:35] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:35] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:35] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:35] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:35] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+NAVIOS visita canoe 500 a 44 blocos pos 155.7 63.53 74.0 rumo -106 vel 4.53 prumo 0.991 calado 3.54 fundo 14 agua 0.00 gente 2 postos 3 simulados 1 humor PATROL coisas []
+[22:20:35] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:35] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:35] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:36] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:36] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+NAVIOS visita canoe 600 a 26 blocos pos 177.7 63.58 63.0 rumo -122 vel 5.13 prumo 0.988 calado 3.61 fundo 14 agua 0.00 gente 2 postos 3 simulados 1 humor PATROL coisas []
+[22:20:36] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+NAVIOS visita canoe pronta em 633
 NAVIOS visita furos 4
-[22:15:26] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:26] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:26] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:27] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:27] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-NAVIOS visita healer 100 a 69 blocos pos 104.2 62.45 61.0 rumo -71 vel 2.96 prumo 1.000 calado 4.78 fundo 14 agua 0.00 gente 7 postos 8 simulados 1 humor PATROL coisas [] vida 5.0 furos 4 la 0
-[22:15:27] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:27] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:27] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:27] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:27] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-NAVIOS visita healer 200 a 57 blocos pos 122.4 62.46 68.7 rumo -67 vel 4.28 prumo 1.000 calado 4.82 fundo 14 agua 0.00 gente 7 postos 7 simulados 1 humor PATROL coisas [] vida 5.0 furos 4 la 0
-[22:15:27] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:27] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:27] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:27] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:27] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-NAVIOS visita healer 300 a 41 blocos pos 144.3 62.43 76.1 rumo -78 vel 4.62 prumo 1.000 calado 4.85 fundo 14 agua 0.00 gente 7 postos 7 simulados 1 humor PATROL coisas [] vida 5.0 furos 4 la 0
-[22:15:27] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:27] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:28] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:28] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:28] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-NAVIOS visita healer 400 a 23 blocos pos 169.4 62.48 75.2 rumo -97 vel 5.33 prumo 0.999 calado 4.96 fundo 14 agua 0.00 gente 7 postos 7 simulados 1 humor PATROL coisas [] vida 5.0 furos 4 la 0
-[22:15:28] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:28] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:28] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-NAVIOS visita pocao em (2.048083670033797E7, 63.144706139367905, 2.048300599258365E7) Block{sableseas:mast} true
-[22:15:28] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:28] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-NAVIOS visita pocao em (2.0480833273971807E7, 63.41753011617764, 2.0483011339673545E7) Block{minecraft:bamboo_slab} true
-NAVIOS visita healer 500 a 10 blocos pos 187.8 62.44 64.5 rumo -148 vel 3.11 prumo 1.000 calado 4.84 fundo 14 agua 0.00 gente 7 postos 7 simulados 1 humor PATROL coisas [1 minecraft:golden_apple, 10 minecraft:firework_rocket] vida 8.0 furos 4 la 3
-[22:15:29] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:29] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:29] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-NAVIOS visita pocao em (2.048083299391872E7, 63.275401759678516, 2.048301685292238E7) Block{sableseas:mast} true
-[22:15:29] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:29] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-NAVIOS visita pocao em (2.048083205143147E7, 63.26044380913261, 2.048302325770981E7) Block{sableseas:mast} true
-NAVIOS visita healer 600 a 14 blocos pos 188.1 62.44 59.9 rumo -164 vel 1.18 prumo 1.000 calado 4.69 fundo 14 agua 0.00 gente 7 postos 7 simulados 1 humor PATROL coisas [10 minecraft:firework_rocket] vida 12.0 furos 1 la 3
-[22:15:29] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:29] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:29] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-NAVIOS visita pocao em (2.048083200134772E7, 62.92111931542195, 2.0483029690757565E7) Block{sableseas:mast} true
-[22:15:29] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:29] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-NAVIOS visita pocao em (2.0480832219700813E7, 63.09737987084807, 2.0483035870425582E7) Block{sableseas:mast} true
-NAVIOS visita healer 700 a 13 blocos pos 190.0 62.46 48.7 rumo -176 vel 3.17 prumo 1.000 calado 4.84 fundo 14 agua 0.00 gente 7 postos 7 simulados 1 humor PATROL coisas [10 minecraft:firework_rocket] vida 16.0 furos 0 la 3
-[22:15:29] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:29] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-NAVIOS visita healer pronta em 738
-[22:15:29] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:30] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:30] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:30] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:30] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-NAVIOS visita courier 100 a 63 blocos pos 110.4 62.86 62.2 rumo -72 vel 5.49 prumo 0.999 calado 4.06 fundo 14 agua 0.00 gente 6 postos 9 simulados 1 humor PATROL coisas []
-[22:15:30] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:30] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:30] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:30] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:30] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-NAVIOS visita courier 200 a 38 blocos pos 143.8 63.07 69.8 rumo -77 vel 6.79 prumo 0.997 calado 4.22 fundo 14 agua 0.00 gente 6 postos 8 simulados 1 humor PATROL coisas []
-[22:15:30] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:30] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:30] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:30] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:31] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-NAVIOS visita courier 300 a 12 blocos pos 175.5 62.99 75.9 rumo -112 vel 1.49 prumo 1.000 calado 3.73 fundo 14 agua 0.00 gente 6 postos 7 simulados 3 humor PATROL coisas [3 minecraft:diamond, 10 minecraft:cookie]
-[22:15:31] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-NAVIOS visita courier pronta em 306
-[22:15:31] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:31] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:31] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:31] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:31] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-NAVIOS visita trader 100 a 69 blocos pos 104.0 62.16 61.4 rumo -69 vel 2.88 prumo 1.000 calado 4.72 fundo 14 agua 0.00 gente 6 postos 8 simulados 1 humor PATROL coisas []
-[22:15:31] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:31] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:31] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:31] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:31] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-NAVIOS visita trader 200 a 60 blocos pos 120.2 62.19 68.5 rumo -67 vel 3.71 prumo 1.000 calado 4.80 fundo 14 agua 0.00 gente 6 postos 7 simulados 1 humor PATROL coisas []
-[22:15:31] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:32] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:32] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:32] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:32] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-NAVIOS visita trader 300 a 47 blocos pos 139.1 62.17 74.9 rumo -77 vel 3.96 prumo 1.000 calado 4.74 fundo 14 agua 0.00 gente 6 postos 5 simulados 1 humor PATROL coisas []
-[22:15:32] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:32] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:32] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:32] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:32] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-NAVIOS visita trader 400 a 33 blocos pos 160.2 62.18 77.4 rumo -92 vel 4.26 prumo 1.000 calado 4.75 fundo 14 agua 0.00 gente 6 postos 5 simulados 1 humor PATROL coisas []
-[22:15:32] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:32] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:32] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:32] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:32] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-NAVIOS visita trader 500 a 16 blocos pos 182.7 62.16 69.1 rumo -123 vel 4.78 prumo 1.000 calado 4.73 fundo 14 agua 0.00 gente 6 postos 5 simulados 1 humor PATROL coisas []
-[22:15:32] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:32] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:32] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-NAVIOS visita trader 600 a 10 blocos pos 192.0 62.16 56.3 rumo -161 vel 1.07 prumo 1.000 calado 4.68 fundo 14 agua 0.00 gente 6 postos 5 simulados 1 humor PATROL coisas []
-NAVIOS visita trader pronta em 617
-[22:15:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-NAVIOS visita bards 100 a 68 blocos pos 105.5 62.53 61.2 rumo -72 vel 3.44 prumo 1.000 calado 4.58 fundo 14 agua 0.00 gente 6 postos 12 simulados 1 humor PATROL coisas []
-[22:15:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-NAVIOS visita bards 200 a 54 blocos pos 125.8 62.53 69.1 rumo -70 vel 4.55 prumo 0.999 calado 4.70 fundo 14 agua 0.00 gente 6 postos 12 simulados 1 humor PATROL coisas []
-[22:15:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:34] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:34] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-NAVIOS visita bards 300 a 37 blocos pos 149.6 62.54 75.0 rumo -83 vel 4.91 prumo 0.999 calado 4.73 fundo 14 agua 0.00 gente 6 postos 12 simulados 1 humor PATROL coisas []
-[22:15:34] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:34] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-[22:15:34] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
-NAVIOS visita bards pronta em 375
-[22:15:34] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar14:0' (1 tests)...
-[22:15:34] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++      ]
-[22:15:34] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++      ]
-[22:15:34] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar13:0' (1 tests)...
-[22:15:34] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++     ]
-[22:15:34] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota5:0' (1 tests)...
-[22:15:34] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++    ]
-[22:15:34] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota6:0' (1 tests)...
-[22:15:34] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++   ]
-[22:15:34] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota7:0' (1 tests)...
-[22:15:34] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++  ]
-[22:15:34] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota10:0' (1 tests)...
-[22:15:34] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++ ]
-[22:15:34] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++ ]
-[22:15:34] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++ ]
-[22:15:34] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++ ]
-[22:15:34] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++ ]
-[22:15:34] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++ ]
-[22:15:34] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++ ]
-[22:15:34] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++ ]
-[22:15:34] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++ ]
-[22:15:34] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++ ]
-[22:15:34] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++ ]
-[22:15:34] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++ ]
-[22:15:34] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++ ]
-[22:15:35] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++ ]
-[22:15:35] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++ ]
-[22:15:35] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++ ]
-[22:15:35] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++ ]
-[22:15:35] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++ ]
-[22:15:35] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++ ]
-[22:15:35] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++ ]
-[22:15:35] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++]
-[22:15:35] [Server thread/INFO] [minecraft/GameTestServer]: ========= 34 GAME TESTS COMPLETE IN 22.86 s ======================
-[22:15:35] [Server thread/INFO] [minecraft/GameTestServer]: All 34 required tests passed :)
-[22:15:35] [Server thread/INFO] [minecraft/GameTestServer]: ====================================================
-[22:15:37] [Server thread/INFO] [minecraft/GameTestServer]: Game test server shutting down
+[22:20:36] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:36] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:36] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:36] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:36] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+NAVIOS visita healer 100 a 68 blocos pos 105.1 62.46 61.6 rumo -69 vel 3.21 prumo 1.000 calado 4.77 fundo 14 agua 0.00 gente 7 postos 8 simulados 1 humor PATROL coisas [] vida 5.0 furos 4 la 0
+[22:20:36] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:36] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:36] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:36] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:36] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+NAVIOS visita healer 200 a 56 blocos pos 123.8 62.44 69.8 rumo -67 vel 4.31 prumo 1.000 calado 4.82 fundo 14 agua 0.00 gente 7 postos 7 simulados 1 humor PATROL coisas [] vida 5.0 furos 4 la 0
+[22:20:36] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:36] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:37] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:37] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:37] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+NAVIOS visita healer 300 a 40 blocos pos 146.1 62.45 77.0 rumo -79 vel 4.70 prumo 1.000 calado 4.86 fundo 14 agua 0.00 gente 7 postos 7 simulados 1 humor PATROL coisas [] vida 5.0 furos 4 la 0
+[22:20:37] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:37] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:37] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:37] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:37] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+NAVIOS visita healer 400 a 22 blocos pos 171.0 62.44 75.5 rumo -100 vel 4.37 prumo 0.999 calado 4.97 fundo 14 agua 0.00 gente 7 postos 7 simulados 2 humor PATROL coisas [] vida 5.0 furos 4 la 0
+[22:20:37] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:37] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:37] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+NAVIOS visita pocao em (2.0480834316081274E7, 63.35296455292589, 2.048300626941325E7) Block{minecraft:bamboo_slab} true
+[22:20:37] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:37] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+NAVIOS visita pocao em (2.0480832883914992E7, 63.4090579262772, 2.048300977012411E7) Block{minecraft:bamboo_slab} true
+NAVIOS visita healer 500 a 9 blocos pos 188.5 62.46 64.8 rumo -148 vel 1.22 prumo 1.000 calado 4.78 fundo 14 agua 0.00 gente 7 postos 7 simulados 2 humor PATROL coisas [1 minecraft:enchanted_book] vida 6.0 furos 4 la 3
+[22:20:37] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:37] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+NAVIOS visita pocao em (2.048083110960564E7, 63.423409822293976, 2.048301619749831E7) Block{minecraft:bamboo_slab} true
+[22:20:37] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:37] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:38] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+NAVIOS visita pocao em (2.0480831479456574E7, 63.088201827716176, 2.048302220539087E7) Block{sableseas:mast} true
+NAVIOS visita healer 600 a 14 blocos pos 188.5 62.47 60.7 rumo -162 vel 1.39 prumo 1.000 calado 4.73 fundo 14 agua 0.00 gente 7 postos 7 simulados 1 humor PATROL coisas [] vida 9.0 furos 1 la 3
+[22:20:38] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:38] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:38] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+NAVIOS visita pocao em (2.0480831282283228E7, 62.91444343010032, 2.0483028554349132E7) Block{sableseas:mast} true
+[22:20:38] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:38] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+NAVIOS visita pocao em (2.0480831397614148E7, 63.12823045172798, 2.048303440291802E7) Block{sableseas:mast} true
+NAVIOS visita healer 700 a 12 blocos pos 190.7 62.45 48.4 rumo -176 vel 3.31 prumo 1.000 calado 4.74 fundo 14 agua 0.00 gente 7 postos 7 simulados 2 humor PATROL coisas [] vida 13.0 furos 0 la 3
+[22:20:38] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:38] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+NAVIOS visita healer pronta em 735
+[22:20:38] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:38] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:38] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+NAVIOS visita pocao em (47.8938760011915, -14.150491976299897, -64.61002082866362) Block{minecraft:stone} false
+[22:20:38] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:38] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+NAVIOS visita courier 100 a 66 blocos pos 108.4 62.82 61.4 rumo -74 vel 4.98 prumo 0.999 calado 4.04 fundo 14 agua 0.00 gente 6 postos 9 simulados 1 humor PATROL coisas []
+[22:20:38] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:38] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:38] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:39] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:39] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+NAVIOS visita courier 200 a 41 blocos pos 140.2 63.03 70.0 rumo -81 vel 6.96 prumo 0.997 calado 4.21 fundo 14 agua 0.00 gente 6 postos 7 simulados 1 humor PATROL coisas []
+[22:20:39] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:39] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:39] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:39] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:39] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+NAVIOS visita courier 300 a 12 blocos pos 175.6 63.19 76.0 rumo -111 vel 2.27 prumo 0.997 calado 4.12 fundo 14 agua 0.00 gente 6 postos 7 simulados 3 humor PATROL coisas [3 minecraft:diamond]
+[22:20:39] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+NAVIOS visita courier pronta em 322
+[22:20:39] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:39] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:39] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:39] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:39] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+NAVIOS visita trader 100 a 70 blocos pos 103.5 62.18 61.1 rumo -70 vel 2.69 prumo 1.000 calado 4.70 fundo 14 agua 0.00 gente 6 postos 9 simulados 1 humor PATROL coisas []
+[22:20:39] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:39] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:39] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:39] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:39] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+NAVIOS visita trader 200 a 61 blocos pos 119.3 62.17 67.9 rumo -67 vel 3.65 prumo 1.000 calado 4.72 fundo 14 agua 0.00 gente 6 postos 5 simulados 1 humor PATROL coisas []
+[22:20:39] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:40] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:40] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:40] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:40] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+NAVIOS visita trader 300 a 48 blocos pos 138.1 62.17 74.4 rumo -77 vel 3.97 prumo 1.000 calado 4.76 fundo 14 agua 0.00 gente 6 postos 5 simulados 1 humor PATROL coisas []
+[22:20:40] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:40] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:40] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:40] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:40] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+NAVIOS visita trader 400 a 34 blocos pos 159.1 62.19 77.0 rumo -91 vel 4.24 prumo 1.000 calado 4.81 fundo 14 agua 0.00 gente 6 postos 5 simulados 1 humor PATROL coisas []
+[22:20:40] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:40] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:40] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:40] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:40] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+NAVIOS visita trader 500 a 17 blocos pos 181.5 62.17 69.3 rumo -119 vel 4.77 prumo 1.000 calado 4.74 fundo 14 agua 0.00 gente 6 postos 5 simulados 1 humor PATROL coisas []
+[22:20:40] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:40] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:40] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:40] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:40] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+NAVIOS visita trader 600 a 10 blocos pos 192.5 62.19 56.7 rumo -159 vel 0.79 prumo 1.000 calado 4.67 fundo 14 agua 0.00 gente 6 postos 5 simulados 1 humor PATROL coisas []
+[22:20:40] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+NAVIOS visita trader pronta em 612
+[22:20:41] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:41] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:41] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:41] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:41] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+NAVIOS visita bards 100 a 66 blocos pos 107.1 62.54 62.2 rumo -69 vel 3.86 prumo 1.000 calado 4.62 fundo 14 agua 0.00 gente 6 postos 12 simulados 2 humor PATROL coisas []
+[22:20:41] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:41] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:41] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:41] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:41] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+NAVIOS visita bards 200 a 52 blocos pos 128.0 62.54 70.5 rumo -70 vel 4.62 prumo 0.999 calado 4.71 fundo 14 agua 0.00 gente 6 postos 9 simulados 1 humor PATROL coisas []
+[22:20:41] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:41] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:41] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:41] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:41] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+NAVIOS visita bards 300 a 34 blocos pos 152.1 62.55 75.9 rumo -84 vel 4.76 prumo 0.999 calado 4.73 fundo 14 agua 0.00 gente 6 postos 9 simulados 1 humor PATROL coisas []
+[22:20:41] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:41] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+[22:20:41] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_      ]
+NAVIOS visita bards pronta em 359
+[22:20:41] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar14:0' (1 tests)...
+[22:20:42] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++      ]
+[22:20:42] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar13:0' (1 tests)...
+[22:20:42] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++     ]
+[22:20:42] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++     ]
+[22:20:42] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota5:0' (1 tests)...
+[22:20:42] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++    ]
+[22:20:42] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota6:0' (1 tests)...
+[22:20:42] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++   ]
+[22:20:42] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota7:0' (1 tests)...
+[22:20:42] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++  ]
+[22:20:42] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota10:0' (1 tests)...
+[22:20:42] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++ ]
+[22:20:42] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++]
+[22:20:42] [Server thread/INFO] [minecraft/GameTestServer]: ========= 34 GAME TESTS COMPLETE IN 18.95 s ======================
+[22:20:42] [Server thread/INFO] [minecraft/GameTestServer]: All 34 required tests passed :)
+[22:20:42] [Server thread/INFO] [minecraft/GameTestServer]: ====================================================
+[22:20:43] [Server thread/INFO] [minecraft/GameTestServer]: Game test server shutting down
