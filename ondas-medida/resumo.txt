@@ -1,3 +1,23 @@
-FAILURE: Build failed with an exception.
-BUILD FAILED in 7s
-exit 1
+[18:32:05] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[18:32:06] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
+[18:32:06] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[18:32:06] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
+[18:32:06] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
+[18:32:06] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
+[18:32:06] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
+[18:32:06] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
+[18:32:06] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
+[18:32:06] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
+[18:32:06] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
+[18:32:07] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[18:32:22] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+ONDAS maquina 4 nucleos, llvmpipe (LLVM 22.1.2, 256 bits)
+ONDAS candidatas 14
+ONDAS praia Coast[x=-4294, z=1699, dx=-1, dz=0, score=0.7574285714285711]
+ONDAS leitura 238 chunks 91.0 ms, 88 tiles resolvidos em 4207.3 ms, fora da thread do jogo
+ONDAS foto com fps 10 altura 1.53 tiles 21 cristas 172 fatias 152 espuma 478 malha 1.10 ms desenho 5.80 ms
+ONDAS foto sem fps 12 altura 1.53 tiles 0 cristas 0 fatias 0 espuma 0 malha 1.16 ms desenho 4.19 ms
+ONDAS medida quadro com ondas: 543 amostras, mediana 99.089 ms, p95 202.679 ms
+ONDAS medida quadro sem ondas: 716 amostras, mediana 82.118 ms, p95 98.571 ms
+ONDAS medida malha por quadro: 543 amostras, mediana 1.205 ms, p95 1.725 ms
+ONDAS medida envio por quadro: 543 amostras, mediana 4.308 ms, p95 7.004 ms
