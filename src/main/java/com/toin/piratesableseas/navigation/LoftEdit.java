@@ -36,7 +36,7 @@ public record LoftEdit(BlockPos pos,int cut,int width,int height,int material,by
             BlockPos pos = edit.pos;
             if (!level.hasChunkAt(pos) || !level.mayInteract(p,pos) || !(level.getBlockEntity(pos) instanceof RigEntity r)
                     || r.kind!=Rig.SAIL_LOFT || edit.width<2 || edit.width>12 || edit.height<2 || edit.height>12
-                    || edit.material<0 || edit.material>2 || edit.cut<0 || edit.cut>4
+                    || edit.material<0 || edit.material>2 || edit.cut<0 || edit.cut>ForeAft.LAST
                     || edit.part>=SailArt.PARTS || !SailingMath.validProfile(edit.profile)) return;
             var world = localToWorld(level,pos.getCenter());
             double distance = world == null ? p.getEyePosition().distanceToSqr(pos.getCenter())

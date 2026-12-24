@@ -73,9 +73,19 @@ public final class RigBlock extends Block implements EntityBlock {
         };
     }
     @Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (kind.mast()) {
+            // A sail set along the ship is worked from any part of its own mast.
+            var sail=RigFit.above(level,pos);
+            if (sail!=null) {
+                if (player instanceof net.minecraft.server.level.ServerPlayer server && !WinchControl.board(server,pos,sail,sail,WinchControl.HAND))
+                    sail.interact(player,ItemStack.EMPTY,hit);
+                return InteractionResult.sidedSuccess(level.isClientSide);
+            }
+        }
         if (!(level.getBlockEntity(pos) instanceof RigEntity rig)) return InteractionResult.PASS;
         if (rig.kind == Rig.SAIL_LOFT) {
-            if (level.isClientSide) LoftScreen.open(rig);
+            // Walk up to the bench first. The screen opens when the player stands before the pattern.
+            if (player instanceof net.minecraft.server.level.ServerPlayer server) WinchControl.board(server,rig,null,WinchControl.LOFT);
         } else if (!level.isClientSide) rig.interact(player, ItemStack.EMPTY, hit);
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

@@ -112,7 +112,7 @@ public final class Hydrostatics {
     }
     /** Lever that a top-heavy hull is short of, in blocks. No more than hidden ballast could give it. */
     public static double ballast(double gm,double beam,double assist){
-        return assist*Math.clamp(.05*beam-gm,0,.45*beam);
+        return assist*Math.clamp(.07*beam-gm,0,.45*beam);
     }
     /** Blocks never displace less than the volume the physics data gives them, so trim and rails cannot sink a hull. */
     static Cell atLeast(Cell c,double volume){

@@ -78,6 +78,7 @@ public final class DeckWheel extends SteeringWheelBlock {
             if(clientPacket) operator=tag.contains("DeckOperator")?tag.getInt("DeckOperator"):-1;
         }
         private int turn,age;
+        private long nextOrder;
         private boolean docked;
         private long last;
         Drive(BlockPos pos,BlockState state) { super(Rig.DRIVE.get(),pos,state); }
@@ -102,7 +103,7 @@ public final class DeckWheel extends SteeringWheelBlock {
             last=level.getGameTime();
             turn=age=0;
             docked=false;
-            RigEntity.tell(p,"A / D • girar    Shift • soltar    Saída ±45°");
+            RigEntity.tell(p,"A D • girar   S • ré   W • avante   Shift • soltar");
         }
         private boolean valid(ServerPlayer p) {
             return p!=null && p.level()==level && p.isAlive() && !p.isSpectator() && !p.isPassenger()
@@ -110,9 +111,20 @@ public final class DeckWheel extends SteeringWheelBlock {
         }
         void input(ServerPlayer p,int value) {
             if (pilot==null || pilot.get()!=p) return;
-            if(value < -1 || value > 1) { release(p); return; }
+            int order=value+1>>3;
+            value-=order*8;
+            if(value < -1 || value > 1 || order<0 || order>2) { release(p); return; }
             last=level.getGameTime();
             turn=value;
+            if(order==0 || !docked || last<nextOrder) return;
+            // The captain calls for it from the wheel and every sail of the ship answers.
+            nextOrder=last+10;
+            int sails=Navigation.order(level,worldPosition,order==WheelControl.ASTERN);
+            if(sails==0) RigEntity.tell(p,"Nenhuma vela para dar a ordem");
+            else {
+                RigSounds.play(this,net.minecraft.sounds.SoundEvents.BELL_BLOCK,.5f,order==WheelControl.ASTERN?.8f:1.2f);
+                RigEntity.tell(p,order==WheelControl.ASTERN?"Pano por davante • o navio freia e dá ré":"Pano cheio • avante");
+            }
         }
         private void release(ServerPlayer p) {
             if(held && !isRemoved()) RigSounds.play(this,net.minecraft.sounds.SoundEvents.WOODEN_BUTTON_CLICK_OFF,.4f,.78f);

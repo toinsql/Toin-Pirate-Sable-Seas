@@ -67,6 +67,11 @@ final class RunningRigging {
     static Vec3 attachment(RigEntity w,RigEntity end,double degrees) {
         double angle=Math.toRadians(end.facing().toYRot()+degrees);
         if (end.kind==Rig.MAST_BAND) return Vec3.atLowerCornerOf(w.offset);
+        if (end.foreAft() && w.kind==Rig.CLEAT) {
+            // The sheet of a fore-and-aft sail holds the end of its boom, or the free corner of the canvas.
+            var v=end.kindOfSail().point(end.width,end.height,end.rake,degrees,end.opening/60.,1,1,new org.joml.Vector3d());
+            return tip(w,v.x,v.y-.12,v.z,Math.toRadians(end.facing().toYRot()));
+        }
         double radius=w.kind==Rig.CLEAT ? end.width*.5*w.rigging.arm : 0;
         if (w.rigging.sheet) {
             double span=SailingMath.span(end.cut,1,end.profile);

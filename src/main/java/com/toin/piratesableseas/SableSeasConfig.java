@@ -142,7 +142,7 @@ public class SableSeasConfig {
                         "0 is fully realistic. Wooden hulls and the ready-made ships do not need it and never change. Flood water cancels it.")
                 .defineInRange("hullAssist",0.6,0.0,1.0);
         balanceAssist=serverBuilder.comment("Hidden ballast for hulls with tall masts and high cabins. 0 is fully realistic and lets top-heavy ships capsize.")
-                .defineInRange("balanceAssist",0.8,0.0,1.0);
+                .defineInRange("balanceAssist",1.0,0.0,1.0);
         serverBuilder.push("flooding");
         floodingEnabled = serverBuilder.define("enabled", true);
         floodRate = serverBuilder.defineInRange("rate", 0.3, 0.0, 10.0);

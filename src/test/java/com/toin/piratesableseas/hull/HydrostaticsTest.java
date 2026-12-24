@@ -54,7 +54,7 @@ class HydrostaticsTest {
     }
     @Test void ballastFillsOnlyTheMissingLever(){
         assertEquals(0,ballast(1.07,11,.8));
-        assertEquals(.8*(.55+1.5),ballast(-1.5,11,.8),1e-9);
+        assertEquals(.8*(.77+1.5),ballast(-1.5,11,.8),1e-9);
         assertEquals(.8*.45*7,ballast(-9,7,.8),1e-9);
     }
     @Test void workshop(){

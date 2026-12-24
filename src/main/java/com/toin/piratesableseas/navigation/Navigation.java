@@ -37,6 +37,15 @@ public final class Navigation {
             else a.sub(origin);
             if (a.lengthSquared()>400) continue;
             if (q!=null) { q.transformInverse(a); q.transformInverse(d); }
+            if (r.foreAft()) {
+                double yaw=Math.toRadians(r.facing().toYRot());
+                var found=r.kindOfSail().hit(r.width,r.height,r.rake,r.angle,r.opening/60.,a.rotateY(yaw),d.rotateY(yaw).mul(range));
+                if (found!=null) {
+                    range*=found[0];
+                    nearest=r;
+                }
+                continue;
+            }
             double theta=Math.toRadians(r.facing().toYRot()+r.angle);
             a.rotateY(theta);
             d.rotateY(theta);
@@ -64,6 +73,15 @@ public final class Navigation {
             if (q==null) continue;
             var a=q.transformInverse(new Vector3d(shot.xo,shot.yo,shot.zo).sub(origin));
             var delta=q.transformInverse(new Vector3d(travel.x,travel.y,travel.z));
+            if (r.foreAft()) {
+                double yaw=Math.toRadians(r.facing().toYRot());
+                var found=r.kindOfSail().hit(r.width,r.height,r.rake,r.angle,r.opening/60.,a.rotateY(yaw),delta.rotateY(yaw));
+                if (found!=null) {
+                    r.tear=(int)Math.round(255*found[1]) | (int)Math.round(255*found[2])<<8;
+                    NavalCombat.strike(level,pos,false);
+                }
+                continue;
+            }
             double theta=Math.toRadians(r.facing().toYRot()+r.angle);
             a.rotateY(theta);
             delta.rotateY(theta);
@@ -159,6 +177,35 @@ public final class Navigation {
                 +" • cabos "+count+" • "+(load>=1?"Sobrecarga ":"pico atual ")+Math.round(100*load)+"%";
     }
 
+    /** Every sail of the ship fills or goes aback at once. Returns how many heard the order. */
+    static int order(Level level,BlockPos anywhere,boolean aback) {
+        var ship=Sable.HELPER.getContaining(level,anywhere);
+        if (ship==null) return 0;
+        int heard=0;
+        for (var r:loaded) {
+            if (!r.hasSail || r.damage>=4 || r.isRemoved() || r.getLevel()!=level || !level.hasChunkAt(r.getBlockPos())
+                    || Sable.HELPER.getContaining(level,r.getBlockPos())!=ship) continue;
+            heard++;
+            if (r.backing!=aback) { r.backing=aback; r.sync(); }
+        }
+        return heard;
+    }
+    /** Yards on the same mast swing together, as if their braces led to one winch. */
+    static List<RigEntity> sameMast(RigEntity yard) {
+        var found=new ArrayList<RigEntity>();
+        found.add(yard);
+        if (yard.kind!=Rig.YARD || yard.foreAft()) return found;
+        var level=yard.getLevel();
+        var ship=Sable.HELPER.getContaining(level,yard.getBlockPos());
+        for (var r:loaded) {
+            if (r==yard || r.kind!=Rig.YARD || !r.hasSail || r.isRemoved() || r.getLevel()!=level || r.facing()!=yard.facing()
+                    || Math.abs(r.getBlockPos().getX()-yard.getBlockPos().getX())>1 || Math.abs(r.getBlockPos().getZ()-yard.getBlockPos().getZ())>1
+                    || !level.hasChunkAt(r.getBlockPos()) || Sable.HELPER.getContaining(level,r.getBlockPos())!=ship) continue;
+            found.add(r);
+        }
+        return found;
+    }
+
     public static void tick(ServerLevel level) {
         if (level.getGameTime()%1200==0) NavalCombat.expire(level);
         WinchControl.tick(level);
@@ -210,7 +257,14 @@ public final class Navigation {
                 }
             }
             int oldAngle=r.angle, oldOpening=r.opening;
-            if (r.hasSail && r.damage<4 && r.angle!=r.trimTarget) {
+            if (r.hasSail && (r.backing ? r.aback<RigEntity.ABACK : r.aback>0)) {
+                r.aback+=r.backing?1:-1;
+                if (r.aback%4==0) r.sync();
+                else r.setChanged();
+                if (r.aback==RigEntity.ABACK/2 && r.opening>0) RigSounds.play(r,net.minecraft.sounds.SoundEvents.WOOL_BREAK,.9f,.55f);
+            }
+            if (r.foreAft()) { if (r.damage<4 && level.getGameTime()%2==0) RigFit.tend(r); }
+            else if (r.hasSail && r.damage<4 && r.angle!=r.trimTarget) {
                 r.angle+=Math.clamp(r.trimTarget-r.angle,-2,2);
                 if (r.angle==r.trimTarget || level.getGameTime()%2==0) r.sync();
                 else r.setChanged();
@@ -265,7 +319,7 @@ public final class Navigation {
     private static void drive(ServerLevel level, List<RigEntity> parts,double waterline) {
         parts.sort(Comparator.comparing(RigEntity::getBlockPos));
         RigEntity helm = null, first = null;
-        double total = 0;
+        double total = 0, astern = 0;
         int keels=0;
         for (var r : parts) {
             if (r.kind == Rig.HELM && helm == null) helm = r;
@@ -300,6 +354,8 @@ public final class Navigation {
                 for (var other:parts) {
                     if (budget--==0) break;
                     if (other==r || other.facing()!=dir || other.area()==0) continue;
+                    // Sails set along the ship feed each other through the slot between them.
+                    if (r.foreAft() || other.foreAft()) continue;
                     var diff = r.getBlockPos().subtract(other.getBlockPos());
                     double along = diff.getX()*localWind.x + diff.getZ()*localWind.z;
                     double across = diff.getZ()*localWind.x - diff.getX()*localWind.z;
@@ -307,11 +363,12 @@ public final class Navigation {
                     r.exposure = Math.min(r.exposure,1-(1-shadow)*other.opening/60.);
                 }
                 var head=localToWorld(level,r.getBlockPos().getCenter());
-                if(head!=null) r.exposure*=SailingMath.dryFraction(head.y-waterline,r.height*r.opening/60.);
+                if(head!=null) r.exposure*=SailingMath.dryFraction(head.y+(r.foreAft() && r.kindOfSail().stay?r.height:0)-waterline,r.height*r.opening/60.);
             }
-            double active=r.area()*r.exposure;
-            total += active;
-            strongest=Math.max(strongest,active);
+            double active=r.area()*r.exposure,set=r.set();
+            total += active*Math.max(0,set);
+            strongest=Math.max(strongest,active*Math.max(0,set));
+            astern += active*Math.max(0,-set);
         }
         for (var r : parts) {
             var block = r.getBlockPos();
@@ -331,8 +388,14 @@ public final class Navigation {
                     if(r.pressure!=0) {r.pressure=0;r.sync();}
                     continue;
                 }
-                double trim = Math.toRadians(r.angle + r.facing().toYRot() - dir.toYRot());
+                double trim = Math.toRadians(r.angle + r.facing().toYRot() - dir.toYRot()), set=r.set();
                 double pressure = ((wind.dot(bow)-fwd)*Math.cos(trim) + (wind.dot(side)-slip)*Math.sin(trim))*r.exposure;
+                if (r.foreAft()) {
+                    // side points to starboard, the boom angle to port.
+                    var face=ForeAft.normal(r.angle,new Vector3d());
+                    pressure=((wind.dot(bow)-fwd)*face.z-(wind.dot(side)-slip)*face.x)*r.exposure;
+                }
+                pressure=set>=0 ? pressure*set : Math.abs(pressure)*set;
                 int bracing=Integer.bitCount(r.supportMask);
                 if (Math.abs(pressure)*r.opening/60 > 15+3*r.material+bracing && r.damage<4) {
                     if (++r.overload >= 400) {
@@ -347,12 +410,18 @@ public final class Navigation {
                     r.pressure = (float)pressure;
                     r.sync();
                 }
-                if (total <= 0 || r.area() <= 0) continue;
-                double target = SailingMath.targetSpeed(mass,wind.dot(bow),wind.dot(side),trim);
-                double share = r.area()*r.exposure/total;
-                double drive=SailingMath.combinedAcceleration(mass,total,strongest,fwd,target);
-                ahead = Math.min(5.6,drive*SailingMath.windLoad(pressure)) * share;
-                lateral = Math.clamp((wind.dot(side)-slip)*.025,-.35,.35) * share;
+                double active=r.area()*r.exposure;
+                if (total+astern <= 0 || active <= 0) continue;
+                if (set>0) {
+                    double target = r.foreAft() ? r.kindOfSail().targetSpeed(mass,wind.dot(bow),wind.dot(side),r.angle,r.auto)
+                            : SailingMath.targetSpeed(mass,wind.dot(bow),wind.dot(side),trim);
+                    double drive=SailingMath.combinedAcceleration(mass,total,strongest,fwd,target);
+                    ahead = Math.min(5.6,drive*SailingMath.windLoad(pressure)) * active*set/total;
+                } else if (set<0) {
+                    double target=SailingMath.sternway(mass,wind.dot(bow),wind.dot(side));
+                    ahead = -SailingMath.backing(mass,astern,fwd,target) * active*-set/astern;
+                }
+                lateral = Math.clamp((wind.dot(side)-slip)*.025,-.35,.35) * active/(total+astern);
                 applySailForce(level,block,mass*(ahead*bow.x+lateral*side.x),
                         mass*(ahead*bow.z+lateral*side.z),point.x,point.z,.05);
                 continue;

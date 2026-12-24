@@ -42,8 +42,14 @@ public class SableSeasClient {
             if (helm == null || helm.command()!=0 || mc.screen!=null || key.getAction()==2) return;
             boolean right=mc.options.keyRight.matches(key.getKey(),key.getScanCode());
             boolean left=mc.options.keyLeft.matches(key.getKey(),key.getScanCode());
-            if (!right && !left) return;
             boolean down=key.getAction()!=0;
+            if (down && (mc.options.keyUp.matches(key.getKey(),key.getScanCode()) || mc.options.keyDown.matches(key.getKey(),key.getScanCode()))) {
+                int steer=(mc.options.keyRight.isDown()?1:0)-(mc.options.keyLeft.isDown()?1:0);
+                PacketDistributor.sendToServer(new WheelControl(helm.pos(),WheelControl.command(steer,
+                        mc.options.keyDown.matches(key.getKey(),key.getScanCode())?WheelControl.ASTERN:WheelControl.AHEAD)));
+                return;
+            }
+            if (!right && !left) return;
             int steer=((right?down:mc.options.keyRight.isDown())?1:0)-((left?down:mc.options.keyLeft.isDown())?1:0);
             if (steer!=lastSteer) PacketDistributor.sendToServer(new WheelControl(helm.pos(),steer));
             lastSteer=steer;
@@ -107,6 +113,8 @@ public class SableSeasClient {
         });
         NeoForge.EVENT_BUS.addListener(DeckCinema::draw);
         NeoForge.EVENT_BUS.addListener(DeckCinema::camera);
+        NeoForge.EVENT_BUS.addListener(DeckCinema::lens);
+        NeoForge.EVENT_BUS.addListener(DeckCinema::click);
         NeoForge.EVENT_BUS.addListener(DeckCinema::hands);
         NeoForge.EVENT_BUS.addListener(WaveCommands::onRegisterClientCommands);
     }
