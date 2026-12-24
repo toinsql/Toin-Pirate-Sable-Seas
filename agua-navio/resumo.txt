@@ -1,184 +1,215 @@
-[21:13:04] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
-[21:13:04] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
-[21:13:05] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
-[21:13:05] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
-[21:13:05] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
-[21:13:05] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
-[21:13:05] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
-[21:13:05] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
-[21:13:05] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
-[21:13:05] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
-[21:13:05] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
-[21:13:05] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
-[21:13:21] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[21:18:52] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[21:18:53] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
+[21:18:53] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[21:18:53] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
+[21:18:53] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
+[21:18:53] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
+[21:18:53] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
+[21:18:53] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
+[21:18:53] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
+[21:18:53] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
+[21:18:53] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
+[21:18:53] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[21:19:07] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
 MONSTROS agua_navio mar em BlockPos{x=1866, y=63, z=3}
-MONSTROS agua_navio mar acordado em 205 tiques
-MONSTROS agua_navio foto antes fps 5 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS agua_navio foto q0000 fps 6 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS agua_navio foto q0001 fps 6 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS agua_navio foto q0003 fps 4 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS agua_navio foto q0004 fps 4 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS agua_navio foto q0005 fps 4 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS agua_navio foto q0006 fps 4 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS agua_navio foto q0007 fps 4 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS agua_navio agua 162 pedacos, crista 0.37, 1059 us por tique
-MONSTROS agua_navio foto q0009 fps 4 vertices 0 desenho 0us, 21 soltos, 0 formas
-MONSTROS agua_navio foto q0010 fps 8 vertices 0 desenho 0us, 69 soltos, 0 formas
-MONSTROS agua_navio foto q0011 fps 8 vertices 0 desenho 0us, 95 soltos, 0 formas
-MONSTROS agua_navio foto q0012 fps 8 vertices 0 desenho 0us, 124 soltos, 0 formas
-MONSTROS agua_navio foto q0013 fps 8 vertices 0 desenho 0us, 158 soltos, 0 formas
-MONSTROS agua_navio foto q0015 fps 9 vertices 0 desenho 0us, 184 soltos, 0 formas
-MONSTROS agua_navio foto q0017 fps 9 vertices 0 desenho 0us, 240 soltos, 0 formas
-MONSTROS agua_navio foto q0018 fps 8 vertices 0 desenho 0us, 280 soltos, 0 formas
-MONSTROS agua_navio foto q0019 fps 8 vertices 0 desenho 0us, 294 soltos, 0 formas
-MONSTROS agua_navio foto q0021 fps 8 vertices 0 desenho 0us, 298 soltos, 0 formas
-MONSTROS agua_navio foto q0022 fps 9 vertices 0 desenho 0us, 288 soltos, 0 formas
-MONSTROS agua_navio foto q0023 fps 9 vertices 0 desenho 0us, 269 soltos, 0 formas
-MONSTROS agua_navio foto q0024 fps 9 vertices 0 desenho 0us, 260 soltos, 0 formas
-MONSTROS agua_navio foto q0025 fps 9 vertices 0 desenho 0us, 251 soltos, 0 formas
-MONSTROS agua_navio foto q0026 fps 9 vertices 0 desenho 0us, 239 soltos, 0 formas
-MONSTROS agua_navio foto q0027 fps 9 vertices 0 desenho 0us, 213 soltos, 0 formas
-MONSTROS agua_navio agua 189 pedacos, crista 4.84, 1101 us por tique
-MONSTROS agua_navio foto q0029 fps 9 vertices 0 desenho 0us, 201 soltos, 0 formas
-MONSTROS agua_navio foto q0030 fps 9 vertices 0 desenho 0us, 184 soltos, 0 formas
-MONSTROS agua_navio foto q0031 fps 9 vertices 0 desenho 0us, 151 soltos, 0 formas
-MONSTROS agua_navio foto q0032 fps 9 vertices 0 desenho 0us, 135 soltos, 0 formas
-MONSTROS agua_navio foto q0033 fps 9 vertices 0 desenho 0us, 120 soltos, 0 formas
-MONSTROS agua_navio foto q0034 fps 9 vertices 0 desenho 0us, 114 soltos, 0 formas
-MONSTROS agua_navio foto q0035 fps 9 vertices 0 desenho 0us, 111 soltos, 0 formas
-MONSTROS agua_navio foto q0036 fps 9 vertices 0 desenho 0us, 111 soltos, 0 formas
-MONSTROS agua_navio foto q0037 fps 9 vertices 0 desenho 0us, 111 soltos, 0 formas
-MONSTROS agua_navio foto q0038 fps 10 vertices 0 desenho 0us, 106 soltos, 0 formas
-MONSTROS agua_navio foto q0039 fps 10 vertices 0 desenho 0us, 113 soltos, 0 formas
-MONSTROS agua_navio foto q0040 fps 10 vertices 0 desenho 0us, 120 soltos, 0 formas
-MONSTROS agua_navio foto q0041 fps 10 vertices 0 desenho 0us, 124 soltos, 0 formas
-MONSTROS agua_navio foto q0043 fps 9 vertices 0 desenho 0us, 127 soltos, 0 formas
-MONSTROS agua_navio foto q0044 fps 9 vertices 0 desenho 0us, 129 soltos, 0 formas
-MONSTROS agua_navio foto q0045 fps 9 vertices 0 desenho 0us, 127 soltos, 0 formas
-MONSTROS agua_navio foto q0046 fps 9 vertices 0 desenho 0us, 124 soltos, 0 formas
-MONSTROS agua_navio agua 214 pedacos, crista 4.48, 1383 us por tique
-MONSTROS agua_navio foto q0047 fps 9 vertices 0 desenho 0us, 122 soltos, 0 formas
-MONSTROS agua_navio foto q0048 fps 9 vertices 0 desenho 0us, 116 soltos, 0 formas
-MONSTROS agua_navio foto q0049 fps 9 vertices 0 desenho 0us, 117 soltos, 0 formas
-MONSTROS agua_navio foto q0050 fps 9 vertices 0 desenho 0us, 116 soltos, 0 formas
-MONSTROS agua_navio foto q0052 fps 9 vertices 0 desenho 0us, 114 soltos, 0 formas
-MONSTROS agua_navio foto q0053 fps 9 vertices 0 desenho 0us, 115 soltos, 0 formas
-MONSTROS agua_navio foto q0054 fps 9 vertices 0 desenho 0us, 104 soltos, 0 formas
-MONSTROS agua_navio foto q0055 fps 9 vertices 0 desenho 0us, 98 soltos, 0 formas
-MONSTROS agua_navio foto q0056 fps 9 vertices 0 desenho 0us, 100 soltos, 0 formas
-MONSTROS agua_navio foto q0057 fps 9 vertices 0 desenho 0us, 100 soltos, 0 formas
-MONSTROS agua_navio foto q0058 fps 9 vertices 0 desenho 0us, 96 soltos, 0 formas
-MONSTROS agua_navio foto q0060 fps 9 vertices 0 desenho 0us, 91 soltos, 0 formas
-MONSTROS agua_navio foto q0061 fps 10 vertices 0 desenho 0us, 89 soltos, 0 formas
-MONSTROS agua_navio foto q0062 fps 10 vertices 0 desenho 0us, 90 soltos, 0 formas
-MONSTROS agua_navio foto q0063 fps 10 vertices 0 desenho 0us, 88 soltos, 0 formas
-MONSTROS agua_navio foto q0065 fps 10 vertices 0 desenho 0us, 89 soltos, 0 formas
-MONSTROS agua_navio foto q0066 fps 9 vertices 0 desenho 0us, 90 soltos, 0 formas
-MONSTROS agua_navio agua 245 pedacos, crista 1.88, 1478 us por tique
-MONSTROS agua_navio foto q0067 fps 9 vertices 0 desenho 0us, 82 soltos, 0 formas
-MONSTROS agua_navio foto q0068 fps 9 vertices 0 desenho 0us, 78 soltos, 0 formas
-MONSTROS agua_navio foto q0069 fps 9 vertices 0 desenho 0us, 74 soltos, 0 formas
-MONSTROS agua_navio foto q0070 fps 9 vertices 0 desenho 0us, 69 soltos, 0 formas
-MONSTROS agua_navio foto q0071 fps 9 vertices 0 desenho 0us, 65 soltos, 0 formas
-MONSTROS agua_navio foto q0073 fps 9 vertices 0 desenho 0us, 59 soltos, 0 formas
-MONSTROS agua_navio foto q0074 fps 9 vertices 0 desenho 0us, 55 soltos, 0 formas
-MONSTROS agua_navio foto q0075 fps 9 vertices 0 desenho 0us, 51 soltos, 0 formas
-MONSTROS agua_navio foto q0076 fps 9 vertices 0 desenho 0us, 48 soltos, 0 formas
-MONSTROS agua_navio foto q0077 fps 9 vertices 0 desenho 0us, 41 soltos, 0 formas
-MONSTROS agua_navio foto q0078 fps 9 vertices 0 desenho 0us, 38 soltos, 0 formas
-MONSTROS agua_navio foto q0079 fps 9 vertices 0 desenho 0us, 36 soltos, 0 formas
-MONSTROS agua_navio foto q0080 fps 9 vertices 0 desenho 0us, 33 soltos, 0 formas
-MONSTROS agua_navio foto q0081 fps 9 vertices 0 desenho 0us, 24 soltos, 0 formas
-MONSTROS agua_navio foto q0082 fps 10 vertices 0 desenho 0us, 21 soltos, 0 formas
-MONSTROS agua_navio foto q0083 fps 10 vertices 0 desenho 0us, 17 soltos, 0 formas
-MONSTROS agua_navio foto q0084 fps 10 vertices 0 desenho 0us, 15 soltos, 0 formas
-MONSTROS agua_navio foto q0085 fps 8 vertices 0 desenho 0us, 13 soltos, 0 formas
-MONSTROS agua_navio foto q0086 fps 8 vertices 0 desenho 0us, 12 soltos, 0 formas
-MONSTROS agua_navio agua 268 pedacos, crista 1.17, 1663 us por tique
-MONSTROS agua_navio foto q0087 fps 8 vertices 0 desenho 0us, 10 soltos, 0 formas
-MONSTROS agua_navio foto q0088 fps 8 vertices 0 desenho 0us, 8 soltos, 0 formas
-MONSTROS agua_navio foto q0089 fps 9 vertices 0 desenho 0us, 6 soltos, 0 formas
-MONSTROS agua_navio foto q0090 fps 9 vertices 0 desenho 0us, 5 soltos, 0 formas
-MONSTROS agua_navio foto q0092 fps 9 vertices 0 desenho 0us, 3 soltos, 0 formas
-MONSTROS agua_navio foto q0093 fps 9 vertices 0 desenho 0us, 2 soltos, 0 formas
-MONSTROS agua_navio foto q0094 fps 9 vertices 0 desenho 0us, 1 soltos, 0 formas
-MONSTROS agua_navio foto q0095 fps 9 vertices 0 desenho 0us, 1 soltos, 0 formas
-MONSTROS agua_navio foto q0096 fps 9 vertices 0 desenho 0us, 1 soltos, 0 formas
-MONSTROS agua_navio foto q0097 fps 9 vertices 0 desenho 0us, 1 soltos, 0 formas
-MONSTROS agua_navio foto q0098 fps 10 vertices 0 desenho 0us, 1 soltos, 0 formas
-MONSTROS agua_navio foto q0099 fps 10 vertices 0 desenho 0us, 1 soltos, 0 formas
-MONSTROS agua_navio foto q0101 fps 10 vertices 0 desenho 0us, 1 soltos, 0 formas
-MONSTROS agua_navio foto q0102 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS agua_navio foto q0103 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS agua_navio foto q0104 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_navio mar acordado em 181 tiques
+MONSTROS agua_navio foto antes fps 6 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_navio foto q0000 fps 7 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_navio foto q0001 fps 7 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_navio foto q0002 fps 7 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_navio foto q0003 fps 7 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_navio foto q0004 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_navio foto q0005 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_navio foto q0006 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_navio foto q0007 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_navio agua 112 pedacos, crista 0.23, 552 us por tique
+MONSTROS agua_navio foto q0008 fps 9 vertices 0 desenho 0us, 27 soltos, 0 formas
+MONSTROS agua_navio foto q0009 fps 9 vertices 0 desenho 0us, 58 soltos, 0 formas
+MONSTROS agua_navio foto q0010 fps 9 vertices 0 desenho 0us, 92 soltos, 0 formas
+MONSTROS agua_navio foto q0011 fps 9 vertices 0 desenho 0us, 131 soltos, 0 formas
+MONSTROS agua_navio foto q0012 fps 5 vertices 0 desenho 0us, 170 soltos, 0 formas
+MONSTROS agua_navio foto q0013 fps 5 vertices 0 desenho 0us, 204 soltos, 0 formas
+MONSTROS agua_navio foto q0014 fps 5 vertices 0 desenho 0us, 242 soltos, 0 formas
+MONSTROS agua_navio foto q0015 fps 5 vertices 0 desenho 0us, 288 soltos, 0 formas
+MONSTROS agua_navio foto q0016 fps 10 vertices 0 desenho 0us, 327 soltos, 0 formas
+MONSTROS agua_navio foto q0017 fps 10 vertices 0 desenho 0us, 363 soltos, 0 formas
+MONSTROS agua_navio foto q0018 fps 10 vertices 0 desenho 0us, 399 soltos, 0 formas
+MONSTROS agua_navio foto q0019 fps 10 vertices 0 desenho 0us, 428 soltos, 0 formas
+MONSTROS agua_navio foto q0020 fps 8 vertices 0 desenho 0us, 445 soltos, 0 formas
+MONSTROS agua_navio foto q0021 fps 8 vertices 0 desenho 0us, 468 soltos, 0 formas
+MONSTROS agua_navio foto q0022 fps 8 vertices 0 desenho 0us, 475 soltos, 0 formas
+MONSTROS agua_navio foto q0023 fps 8 vertices 0 desenho 0us, 476 soltos, 0 formas
+MONSTROS agua_navio foto q0024 fps 8 vertices 0 desenho 0us, 468 soltos, 0 formas
+MONSTROS agua_navio foto q0025 fps 8 vertices 0 desenho 0us, 435 soltos, 0 formas
+MONSTROS agua_navio foto q0026 fps 8 vertices 0 desenho 0us, 412 soltos, 0 formas
+MONSTROS agua_navio foto q0027 fps 8 vertices 0 desenho 0us, 382 soltos, 0 formas
+MONSTROS agua_navio agua 114 pedacos, crista 4.06, 573 us por tique
+MONSTROS agua_navio foto q0028 fps 9 vertices 0 desenho 0us, 354 soltos, 0 formas
+MONSTROS agua_navio foto q0029 fps 9 vertices 0 desenho 0us, 325 soltos, 0 formas
+MONSTROS agua_navio foto q0030 fps 9 vertices 0 desenho 0us, 310 soltos, 0 formas
+MONSTROS agua_navio foto q0031 fps 9 vertices 0 desenho 0us, 291 soltos, 0 formas
+MONSTROS agua_navio foto q0032 fps 8 vertices 0 desenho 0us, 285 soltos, 0 formas
+MONSTROS agua_navio foto q0033 fps 8 vertices 0 desenho 0us, 268 soltos, 0 formas
+MONSTROS agua_navio foto q0034 fps 8 vertices 0 desenho 0us, 256 soltos, 0 formas
+MONSTROS agua_navio foto q0035 fps 8 vertices 0 desenho 0us, 248 soltos, 0 formas
+MONSTROS agua_navio foto q0036 fps 7 vertices 0 desenho 0us, 243 soltos, 0 formas
+MONSTROS agua_navio foto q0037 fps 7 vertices 0 desenho 0us, 234 soltos, 0 formas
+MONSTROS agua_navio foto q0038 fps 7 vertices 0 desenho 0us, 230 soltos, 0 formas
+MONSTROS agua_navio foto q0039 fps 7 vertices 0 desenho 0us, 228 soltos, 0 formas
+MONSTROS agua_navio foto q0040 fps 8 vertices 0 desenho 0us, 232 soltos, 0 formas
+MONSTROS agua_navio foto q0041 fps 8 vertices 0 desenho 0us, 209 soltos, 0 formas
+MONSTROS agua_navio foto q0042 fps 8 vertices 0 desenho 0us, 209 soltos, 0 formas
+MONSTROS agua_navio foto q0043 fps 8 vertices 0 desenho 0us, 209 soltos, 0 formas
+MONSTROS agua_navio foto q0044 fps 7 vertices 0 desenho 0us, 202 soltos, 0 formas
+MONSTROS agua_navio foto q0045 fps 7 vertices 0 desenho 0us, 192 soltos, 0 formas
+MONSTROS agua_navio foto q0046 fps 7 vertices 0 desenho 0us, 186 soltos, 0 formas
+MONSTROS agua_navio foto q0047 fps 7 vertices 0 desenho 0us, 181 soltos, 0 formas
+MONSTROS agua_navio agua 117 pedacos, crista 2.74, 917 us por tique
+MONSTROS agua_navio foto q0048 fps 9 vertices 0 desenho 0us, 173 soltos, 0 formas
+MONSTROS agua_navio foto q0049 fps 9 vertices 0 desenho 0us, 169 soltos, 0 formas
+MONSTROS agua_navio foto q0050 fps 9 vertices 0 desenho 0us, 155 soltos, 0 formas
+MONSTROS agua_navio foto q0052 fps 9 vertices 0 desenho 0us, 147 soltos, 0 formas
+MONSTROS agua_navio foto q0053 fps 8 vertices 0 desenho 0us, 141 soltos, 0 formas
+MONSTROS agua_navio foto q0054 fps 8 vertices 0 desenho 0us, 136 soltos, 0 formas
+MONSTROS agua_navio foto q0055 fps 8 vertices 0 desenho 0us, 132 soltos, 0 formas
+MONSTROS agua_navio foto q0056 fps 5 vertices 0 desenho 0us, 131 soltos, 0 formas
+MONSTROS agua_navio foto q0058 fps 5 vertices 0 desenho 0us, 131 soltos, 0 formas
+MONSTROS agua_navio foto q0059 fps 5 vertices 0 desenho 0us, 128 soltos, 0 formas
+MONSTROS agua_navio foto q0060 fps 8 vertices 0 desenho 0us, 126 soltos, 0 formas
+MONSTROS agua_navio foto q0061 fps 8 vertices 0 desenho 0us, 121 soltos, 0 formas
+MONSTROS agua_navio foto q0062 fps 8 vertices 0 desenho 0us, 122 soltos, 0 formas
+MONSTROS agua_navio foto q0063 fps 8 vertices 0 desenho 0us, 122 soltos, 0 formas
+MONSTROS agua_navio foto q0064 fps 9 vertices 0 desenho 0us, 118 soltos, 0 formas
+MONSTROS agua_navio foto q0065 fps 9 vertices 0 desenho 0us, 116 soltos, 0 formas
+MONSTROS agua_navio foto q0066 fps 9 vertices 0 desenho 0us, 111 soltos, 0 formas
+MONSTROS agua_navio agua 112 pedacos, crista 1.24, 992 us por tique
+MONSTROS agua_navio foto q0067 fps 9 vertices 0 desenho 0us, 112 soltos, 0 formas
+MONSTROS agua_navio foto q0068 fps 7 vertices 0 desenho 0us, 107 soltos, 0 formas
+MONSTROS agua_navio foto q0069 fps 7 vertices 0 desenho 0us, 106 soltos, 0 formas
+MONSTROS agua_navio foto q0070 fps 7 vertices 0 desenho 0us, 94 soltos, 0 formas
+MONSTROS agua_navio foto q0071 fps 7 vertices 0 desenho 0us, 92 soltos, 0 formas
+MONSTROS agua_navio foto q0072 fps 9 vertices 0 desenho 0us, 87 soltos, 0 formas
+MONSTROS agua_navio foto q0073 fps 9 vertices 0 desenho 0us, 80 soltos, 0 formas
+MONSTROS agua_navio foto q0074 fps 9 vertices 0 desenho 0us, 76 soltos, 0 formas
+MONSTROS agua_navio foto q0075 fps 9 vertices 0 desenho 0us, 67 soltos, 0 formas
+MONSTROS agua_navio foto q0076 fps 7 vertices 0 desenho 0us, 60 soltos, 0 formas
+MONSTROS agua_navio foto q0077 fps 7 vertices 0 desenho 0us, 59 soltos, 0 formas
+MONSTROS agua_navio foto q0078 fps 7 vertices 0 desenho 0us, 54 soltos, 0 formas
+MONSTROS agua_navio foto q0079 fps 7 vertices 0 desenho 0us, 46 soltos, 0 formas
+MONSTROS agua_navio foto q0081 fps 7 vertices 0 desenho 0us, 36 soltos, 0 formas
+MONSTROS agua_navio foto q0082 fps 7 vertices 0 desenho 0us, 31 soltos, 0 formas
+MONSTROS agua_navio foto q0083 fps 7 vertices 0 desenho 0us, 27 soltos, 0 formas
+MONSTROS agua_navio foto q0084 fps 8 vertices 0 desenho 0us, 25 soltos, 0 formas
+MONSTROS agua_navio foto q0085 fps 8 vertices 0 desenho 0us, 20 soltos, 0 formas
+MONSTROS agua_navio foto q0086 fps 8 vertices 0 desenho 0us, 18 soltos, 0 formas
+MONSTROS agua_navio foto q0087 fps 8 vertices 0 desenho 0us, 12 soltos, 0 formas
+MONSTROS agua_navio agua 116 pedacos, crista 1.20, 928 us por tique
+MONSTROS agua_navio foto q0088 fps 8 vertices 0 desenho 0us, 9 soltos, 0 formas
+MONSTROS agua_navio foto q0089 fps 8 vertices 0 desenho 0us, 9 soltos, 0 formas
+MONSTROS agua_navio foto q0090 fps 8 vertices 0 desenho 0us, 7 soltos, 0 formas
+MONSTROS agua_navio foto q0091 fps 8 vertices 0 desenho 0us, 7 soltos, 0 formas
+MONSTROS agua_navio foto q0092 fps 7 vertices 0 desenho 0us, 5 soltos, 0 formas
+MONSTROS agua_navio foto q0093 fps 7 vertices 0 desenho 0us, 4 soltos, 0 formas
+MONSTROS agua_navio foto q0095 fps 7 vertices 0 desenho 0us, 4 soltos, 0 formas
+MONSTROS agua_navio foto q0096 fps 7 vertices 0 desenho 0us, 1 soltos, 0 formas
+MONSTROS agua_navio foto q0097 fps 7 vertices 0 desenho 0us, 1 soltos, 0 formas
+MONSTROS agua_navio foto q0098 fps 7 vertices 0 desenho 0us, 1 soltos, 0 formas
+MONSTROS agua_navio foto q0099 fps 7 vertices 0 desenho 0us, 1 soltos, 0 formas
+MONSTROS agua_navio foto q0100 fps 7 vertices 0 desenho 0us, 1 soltos, 0 formas
+MONSTROS agua_navio foto q0101 fps 7 vertices 0 desenho 0us, 1 soltos, 0 formas
+MONSTROS agua_navio foto q0102 fps 7 vertices 0 desenho 0us, 1 soltos, 0 formas
+MONSTROS agua_navio foto q0103 fps 7 vertices 0 desenho 0us, 1 soltos, 0 formas
+MONSTROS agua_navio foto q0104 fps 7 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_navio foto q0105 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS agua_navio foto q0106 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS agua_navio agua 297 pedacos, crista 0.80, 1926 us por tique
+MONSTROS agua_navio foto q0107 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_navio agua 123 pedacos, crista 0.94, 983 us por tique
 MONSTROS agua_navio foto q0108 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS agua_navio foto q0110 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS agua_navio foto q0112 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_navio foto q0109 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_navio foto q0110 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_navio foto q0111 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_navio foto q0112 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS agua_navio foto q0113 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS agua_navio foto q0114 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS agua_navio foto q0115 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS agua_navio foto q0117 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS agua_navio foto q0118 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS agua_navio foto q0119 fps 9 vertices 0 desenho 0us, 10 soltos, 0 formas
-MONSTROS agua_navio foto q0120 fps 9 vertices 0 desenho 0us, 12 soltos, 0 formas
-MONSTROS agua_navio foto q0121 fps 9 vertices 0 desenho 0us, 15 soltos, 0 formas
-MONSTROS agua_navio foto q0123 fps 9 vertices 0 desenho 0us, 15 soltos, 0 formas
-MONSTROS agua_navio foto q0124 fps 9 vertices 0 desenho 0us, 16 soltos, 0 formas
-MONSTROS agua_navio foto q0125 fps 10 vertices 0 desenho 0us, 16 soltos, 0 formas
-MONSTROS agua_navio foto q0126 fps 10 vertices 0 desenho 0us, 15 soltos, 0 formas
-MONSTROS agua_navio agua 320 pedacos, crista 5.17, 2170 us por tique
-MONSTROS agua_navio foto q0128 fps 10 vertices 0 desenho 0us, 15 soltos, 0 formas
-MONSTROS agua_navio foto q0130 fps 10 vertices 0 desenho 0us, 19 soltos, 0 formas
-MONSTROS agua_navio foto q0132 fps 10 vertices 0 desenho 0us, 26 soltos, 0 formas
-MONSTROS agua_navio foto q0133 fps 10 vertices 0 desenho 0us, 28 soltos, 0 formas
-MONSTROS agua_navio foto q0135 fps 9 vertices 0 desenho 0us, 34 soltos, 0 formas
-MONSTROS agua_navio foto q0136 fps 9 vertices 0 desenho 0us, 41 soltos, 0 formas
-MONSTROS agua_navio foto q0137 fps 9 vertices 0 desenho 0us, 42 soltos, 0 formas
-MONSTROS agua_navio foto q0138 fps 10 vertices 0 desenho 0us, 42 soltos, 0 formas
-MONSTROS agua_navio foto q0139 fps 10 vertices 0 desenho 0us, 40 soltos, 0 formas
-MONSTROS agua_navio foto q0141 fps 10 vertices 0 desenho 0us, 43 soltos, 0 formas
-MONSTROS agua_navio foto q0143 fps 9 vertices 0 desenho 0us, 53 soltos, 0 formas
-MONSTROS agua_navio foto q0144 fps 9 vertices 0 desenho 0us, 50 soltos, 0 formas
-MONSTROS agua_navio foto q0145 fps 9 vertices 0 desenho 0us, 51 soltos, 0 formas
-MONSTROS agua_navio foto q0147 fps 8 vertices 0 desenho 0us, 52 soltos, 0 formas
-MONSTROS agua_navio agua 342 pedacos, crista 5.10, 2383 us por tique
-MONSTROS agua_navio foto q0148 fps 8 vertices 0 desenho 0us, 53 soltos, 0 formas
-MONSTROS agua_navio foto q0149 fps 8 vertices 0 desenho 0us, 57 soltos, 0 formas
-MONSTROS agua_navio foto q0150 fps 8 vertices 0 desenho 0us, 63 soltos, 0 formas
-MONSTROS agua_navio foto q0152 fps 8 vertices 0 desenho 0us, 69 soltos, 0 formas
-MONSTROS agua_navio foto q0154 fps 10 vertices 0 desenho 0us, 72 soltos, 0 formas
-MONSTROS agua_navio foto q0155 fps 10 vertices 0 desenho 0us, 82 soltos, 0 formas
-MONSTROS agua_navio foto q0156 fps 10 vertices 0 desenho 0us, 81 soltos, 0 formas
-MONSTROS agua_navio foto q0157 fps 10 vertices 0 desenho 0us, 86 soltos, 0 formas
-MONSTROS agua_navio foto q0159 fps 9 vertices 0 desenho 0us, 86 soltos, 0 formas
-MONSTROS agua_navio foto q0160 fps 9 vertices 0 desenho 0us, 86 soltos, 0 formas
-MONSTROS agua_navio foto q0161 fps 9 vertices 0 desenho 0us, 87 soltos, 0 formas
-MONSTROS agua_navio foto q0162 fps 7 vertices 0 desenho 0us, 89 soltos, 0 formas
-MONSTROS agua_navio foto q0163 fps 7 vertices 0 desenho 0us, 91 soltos, 0 formas
-MONSTROS agua_navio foto q0164 fps 7 vertices 0 desenho 0us, 97 soltos, 0 formas
-MONSTROS agua_navio foto q0166 fps 8 vertices 0 desenho 0us, 95 soltos, 0 formas
-MONSTROS agua_navio agua 363 pedacos, crista 2.59, 2286 us por tique
-MONSTROS agua_navio foto q0168 fps 8 vertices 0 desenho 0us, 100 soltos, 0 formas
-MONSTROS agua_navio foto q0170 fps 10 vertices 0 desenho 0us, 96 soltos, 0 formas
-MONSTROS agua_navio foto q0171 fps 10 vertices 0 desenho 0us, 93 soltos, 0 formas
-MONSTROS agua_navio foto q0172 fps 10 vertices 0 desenho 0us, 93 soltos, 0 formas
-MONSTROS agua_navio foto q0174 fps 9 vertices 0 desenho 0us, 95 soltos, 0 formas
-MONSTROS agua_navio foto q0175 fps 9 vertices 0 desenho 0us, 87 soltos, 0 formas
-MONSTROS agua_navio foto q0176 fps 9 vertices 0 desenho 0us, 85 soltos, 0 formas
-MONSTROS agua_navio foto q0177 fps 9 vertices 0 desenho 0us, 79 soltos, 0 formas
-MONSTROS agua_navio foto q0178 fps 9 vertices 0 desenho 0us, 76 soltos, 0 formas
-MONSTROS agua_navio foto q0179 fps 9 vertices 0 desenho 0us, 73 soltos, 0 formas
-MONSTROS agua_navio foto q0180 fps 9 vertices 0 desenho 0us, 71 soltos, 0 formas
-MONSTROS agua_navio foto q0181 fps 9 vertices 0 desenho 0us, 67 soltos, 0 formas
-MONSTROS agua_navio foto q0182 fps 9 vertices 0 desenho 0us, 69 soltos, 0 formas
-MONSTROS agua_navio foto q0183 fps 9 vertices 0 desenho 0us, 67 soltos, 0 formas
-MONSTROS agua_navio foto q0185 fps 9 vertices 0 desenho 0us, 65 soltos, 0 formas
-MONSTROS agua_navio foto q0187 fps 10 vertices 0 desenho 0us, 61 soltos, 0 formas
-MONSTROS agua_navio agua 390 pedacos, crista 1.64, 2324 us por tique
-MONSTROS agua_navio foto q0188 fps 10 vertices 0 desenho 0us, 50 soltos, 0 formas
-MONSTROS agua_navio foto q0189 fps 10 vertices 0 desenho 0us, 45 soltos, 0 formas
-MONSTROS agua_navio agua 406 pedacos, crista 1.56, 2275 us por tique
-MONSTROS agua_navio FAIL a agua empurrou o corsario (0.0 blocos de lado, inclinou ate 8 graus)
-MONSTROS agua_navio foto depois fps 10 vertices 0 desenho 0us, 2 soltos, 0 formas
+MONSTROS agua_navio foto q0114 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_navio foto q0115 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_navio foto q0116 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_navio foto q0117 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_navio foto q0118 fps 12 vertices 0 desenho 0us, 5 soltos, 0 formas
+MONSTROS agua_navio foto q0119 fps 12 vertices 0 desenho 0us, 16 soltos, 0 formas
+MONSTROS agua_navio foto q0120 fps 12 vertices 0 desenho 0us, 23 soltos, 0 formas
+MONSTROS agua_navio foto q0121 fps 11 vertices 0 desenho 0us, 34 soltos, 0 formas
+MONSTROS agua_navio foto q0122 fps 11 vertices 0 desenho 0us, 39 soltos, 0 formas
+MONSTROS agua_navio foto q0123 fps 11 vertices 0 desenho 0us, 45 soltos, 0 formas
+MONSTROS agua_navio foto q0124 fps 11 vertices 0 desenho 0us, 54 soltos, 0 formas
+MONSTROS agua_navio foto q0125 fps 12 vertices 0 desenho 0us, 66 soltos, 0 formas
+MONSTROS agua_navio foto q0126 fps 12 vertices 0 desenho 0us, 79 soltos, 0 formas
+MONSTROS agua_navio foto q0127 fps 12 vertices 0 desenho 0us, 87 soltos, 0 formas
+MONSTROS agua_navio agua 136 pedacos, crista 5.58, 1117 us por tique
+MONSTROS agua_navio foto q0128 fps 12 vertices 0 desenho 0us, 98 soltos, 0 formas
+MONSTROS agua_navio foto q0129 fps 11 vertices 0 desenho 0us, 110 soltos, 0 formas
+MONSTROS agua_navio foto q0130 fps 11 vertices 0 desenho 0us, 128 soltos, 0 formas
+MONSTROS agua_navio foto q0131 fps 11 vertices 0 desenho 0us, 142 soltos, 0 formas
+MONSTROS agua_navio foto q0132 fps 11 vertices 0 desenho 0us, 162 soltos, 0 formas
+MONSTROS agua_navio foto q0133 fps 11 vertices 0 desenho 0us, 171 soltos, 0 formas
+MONSTROS agua_navio foto q0134 fps 11 vertices 0 desenho 0us, 180 soltos, 0 formas
+MONSTROS agua_navio foto q0135 fps 11 vertices 0 desenho 0us, 195 soltos, 0 formas
+MONSTROS agua_navio foto q0136 fps 11 vertices 0 desenho 0us, 207 soltos, 0 formas
+MONSTROS agua_navio foto q0137 fps 12 vertices 0 desenho 0us, 223 soltos, 0 formas
+MONSTROS agua_navio foto q0138 fps 12 vertices 0 desenho 0us, 232 soltos, 0 formas
+MONSTROS agua_navio foto q0139 fps 12 vertices 0 desenho 0us, 245 soltos, 0 formas
+MONSTROS agua_navio foto q0140 fps 12 vertices 0 desenho 0us, 254 soltos, 0 formas
+MONSTROS agua_navio foto q0141 fps 13 vertices 0 desenho 0us, 267 soltos, 0 formas
+MONSTROS agua_navio foto q0142 fps 13 vertices 0 desenho 0us, 274 soltos, 0 formas
+MONSTROS agua_navio foto q0143 fps 13 vertices 0 desenho 0us, 281 soltos, 0 formas
+MONSTROS agua_navio foto q0144 fps 13 vertices 0 desenho 0us, 295 soltos, 0 formas
+MONSTROS agua_navio foto q0145 fps 12 vertices 0 desenho 0us, 296 soltos, 0 formas
+MONSTROS agua_navio foto q0146 fps 12 vertices 0 desenho 0us, 288 soltos, 0 formas
+MONSTROS agua_navio foto q0147 fps 12 vertices 0 desenho 0us, 300 soltos, 0 formas
+MONSTROS agua_navio agua 136 pedacos, crista 5.85, 1064 us por tique
+MONSTROS agua_navio foto q0148 fps 12 vertices 0 desenho 0us, 299 soltos, 0 formas
+MONSTROS agua_navio foto q0149 fps 12 vertices 0 desenho 0us, 300 soltos, 0 formas
+MONSTROS agua_navio foto q0150 fps 12 vertices 0 desenho 0us, 295 soltos, 0 formas
+MONSTROS agua_navio foto q0151 fps 12 vertices 0 desenho 0us, 302 soltos, 0 formas
+MONSTROS agua_navio foto q0152 fps 12 vertices 0 desenho 0us, 308 soltos, 0 formas
+MONSTROS agua_navio foto q0153 fps 12 vertices 0 desenho 0us, 312 soltos, 0 formas
+MONSTROS agua_navio foto q0154 fps 12 vertices 0 desenho 0us, 309 soltos, 0 formas
+MONSTROS agua_navio foto q0155 fps 12 vertices 0 desenho 0us, 308 soltos, 0 formas
+MONSTROS agua_navio foto q0156 fps 12 vertices 0 desenho 0us, 307 soltos, 0 formas
+MONSTROS agua_navio foto q0157 fps 10 vertices 0 desenho 0us, 307 soltos, 0 formas
+MONSTROS agua_navio foto q0158 fps 10 vertices 0 desenho 0us, 301 soltos, 0 formas
+MONSTROS agua_navio foto q0159 fps 10 vertices 0 desenho 0us, 299 soltos, 0 formas
+MONSTROS agua_navio foto q0160 fps 10 vertices 0 desenho 0us, 299 soltos, 0 formas
+MONSTROS agua_navio foto q0161 fps 12 vertices 0 desenho 0us, 288 soltos, 0 formas
+MONSTROS agua_navio foto q0162 fps 12 vertices 0 desenho 0us, 284 soltos, 0 formas
+MONSTROS agua_navio foto q0163 fps 12 vertices 0 desenho 0us, 271 soltos, 0 formas
+MONSTROS agua_navio foto q0164 fps 12 vertices 0 desenho 0us, 258 soltos, 0 formas
+MONSTROS agua_navio foto q0165 fps 12 vertices 0 desenho 0us, 238 soltos, 0 formas
+MONSTROS agua_navio foto q0166 fps 12 vertices 0 desenho 0us, 227 soltos, 0 formas
+MONSTROS agua_navio foto q0167 fps 12 vertices 0 desenho 0us, 214 soltos, 0 formas
+MONSTROS agua_navio agua 147 pedacos, crista 2.47, 1102 us por tique
+MONSTROS agua_navio foto q0168 fps 12 vertices 0 desenho 0us, 204 soltos, 0 formas
+MONSTROS agua_navio foto q0169 fps 11 vertices 0 desenho 0us, 196 soltos, 0 formas
+MONSTROS agua_navio foto q0170 fps 11 vertices 0 desenho 0us, 187 soltos, 0 formas
+MONSTROS agua_navio foto q0171 fps 11 vertices 0 desenho 0us, 172 soltos, 0 formas
+MONSTROS agua_navio foto q0172 fps 11 vertices 0 desenho 0us, 161 soltos, 0 formas
+MONSTROS agua_navio foto q0173 fps 13 vertices 0 desenho 0us, 153 soltos, 0 formas
+MONSTROS agua_navio foto q0174 fps 13 vertices 0 desenho 0us, 141 soltos, 0 formas
+MONSTROS agua_navio foto q0175 fps 13 vertices 0 desenho 0us, 136 soltos, 0 formas
+MONSTROS agua_navio foto q0176 fps 13 vertices 0 desenho 0us, 130 soltos, 0 formas
+MONSTROS agua_navio foto q0177 fps 11 vertices 0 desenho 0us, 120 soltos, 0 formas
+MONSTROS agua_navio foto q0178 fps 11 vertices 0 desenho 0us, 105 soltos, 0 formas
+MONSTROS agua_navio foto q0179 fps 11 vertices 0 desenho 0us, 94 soltos, 0 formas
+MONSTROS agua_navio foto q0180 fps 11 vertices 0 desenho 0us, 85 soltos, 0 formas
+MONSTROS agua_navio foto q0181 fps 13 vertices 0 desenho 0us, 72 soltos, 0 formas
+MONSTROS agua_navio foto q0182 fps 13 vertices 0 desenho 0us, 68 soltos, 0 formas
+MONSTROS agua_navio foto q0183 fps 13 vertices 0 desenho 0us, 62 soltos, 0 formas
+MONSTROS agua_navio foto q0184 fps 13 vertices 0 desenho 0us, 55 soltos, 0 formas
+MONSTROS agua_navio foto q0185 fps 13 vertices 0 desenho 0us, 52 soltos, 0 formas
+MONSTROS agua_navio foto q0186 fps 13 vertices 0 desenho 0us, 50 soltos, 0 formas
+MONSTROS agua_navio foto q0187 fps 13 vertices 0 desenho 0us, 46 soltos, 0 formas
+MONSTROS agua_navio agua 171 pedacos, crista 1.92, 1237 us por tique
+MONSTROS agua_navio foto q0188 fps 13 vertices 0 desenho 0us, 41 soltos, 0 formas
+MONSTROS agua_navio foto q0189 fps 12 vertices 0 desenho 0us, 36 soltos, 0 formas
+MONSTROS agua_navio agua 191 pedacos, crista 1.46, 1452 us por tique
+MONSTROS agua_navio PASS a agua empurrou o corsario (20.2 blocos de lado, inclinou ate 7 graus)
+MONSTROS agua_navio foto depois fps 13 vertices 0 desenho 0us, 4 soltos, 0 formas
