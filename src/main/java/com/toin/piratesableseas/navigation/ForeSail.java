@@ -17,7 +17,7 @@ final class ForeSail {
     private final Vector3d p=new Vector3d(),q=new Vector3d(),side=new Vector3d(),wind=new Vector3d();
     private int n;
     private double last=Double.NaN,belly,speed,shake,opening;
-    private long looked=Long.MIN_VALUE;
+    private long looked=-1000;
     private RigFit.Stay stay;
 
     private void solve(RigEntity r,RigMotion m,double now,int cells) {

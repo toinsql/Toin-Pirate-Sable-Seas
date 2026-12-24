@@ -261,7 +261,7 @@ public record WinchControl(BlockPos pos,int operator,int command,Vec3 station,Ve
                 if(drive!=0) {
                     if(Fittings.pump(level,s.winch,Fittings.HAND,true)>0 && s.beat%20==0) p.causeFoodExhaustion(.1f);
                     done|=1;
-                }
+                } else if(s.beat%10==0) Fittings.sound(level,s.winch);
             }
             case MOOR -> {
                 if(s.winch.moor==null) s.input=LEAVE;

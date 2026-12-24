@@ -28,16 +28,46 @@ O cutelo (`SailingMath.STUD`) não é uma vela à parte: fica guardado em `RigEn
 
 `Oars` soma o empurrão de cada pá na posição dela, então remar de um bordo só gira o navio. A ordem vai para todos os remos com a proa junto, para os dois bordos concordarem.
 
+## Peças de proa e de convés
+
+São novos `Rig`, no fim do enum, com o bloco e a entidade que o aparelho já usava. `Rig.fitting()` diz quem é peça e `Rig.passive()` quem nem entra no tick.
+
+- `Fittings`: formas, colocação, clique e o que cada peça faz sozinha. A bomba tira 0,12 célula por tique (`HAND`), ou até 4 vezes isso com eixo. O embornal puxa a água de sete blocos de convés, a mais próxima primeiro. O sino vigia `ShipFloodManager.share` e os monstros a 80 blocos.
+- O talha-mar entra em `HullShape` na mesma varredura do casco: só contam as peças no primeiro quarto do comprimento. `Hydrostatics.parted` corta até 30% da resistência longitudinal.
+- O esporão multiplica por 4,5 a força da batida (`BreachMath.RAM`) e a defensa por 0,3 (`FENDER`). `HullCollisionCallback` sabe qual dos dois cascos levou o esporão.
+- `Moorings`: a corda é uma mola amortecida pela massa, com os dois lados somando a mesma conta. Arrebenta com 14 blocos de folga.
+- `CourseKeeper`: o piloto da bitácula. Usa o rumo, o giro filtrado e o leme que o vento pede, aprendido aos poucos. `FittingsMathTest` confere com navios leves e pesados.
+- `Davits`, `Lookout` (faixa do horizonte no cliente) e `FittingRenderer`.
+- Os modelos, receitas, saques e pesos saem de `tools/manobras/assets/fittings.py`. As texturas são as do jogo.
+
+`ShipControls` é a porta para quem não é jogador: pendura, abre e ajusta velas, dá ré, governa, rema, bombeia, toca o sino e amarra. É por ela que a tripulação NPC deve usar tudo isto. O ensaio `marujos` é um navio inteiro comandado assim.
+
+## Leme
+
+O Create devolve uma contraption a blocos quando ela para a menos de 22,5 graus da posição inicial. Uma pá com 10 graus de leme voltava reta e o timão perdia a referência. `RudderBearingMixin` agora responde por `isNearInitialAngle` quando há pá de leme: ela só volta com o timão no meio. `RudderDrive.align` desfaz o arredondamento que cada inversão causa.
+
+Nas velas de lado, a força deixou de agir no alto do mastro inclinado. Fica um quinto do braço, para o barco pequeno não orçar sozinho mais do que o leme segura.
+
+## Estante na aba do Aeronautics
+
+`ShipSection` põe 56 itens na aba do Simulated. A faixa vem de `assets/sableseas/simulated/sections/sable_seas.json` e o desenho de `tools/manobras/assets/banner.py`, feito do zero: a arte do Aeronautics não pode ser copiada. Se outra versão do Simulated não tiver seções, nada quebra e a aba do mod continua completa.
+
+## Ponder
+
+`NavigationPonder` tem 21 aulas escritas com a mesma classe `Stage`. O texto em inglês mora no código e o português em `tools/manobras/assets/lessons.py`, que grava os dois idiomas e recusa se faltar fala. `cena:aulas1` a `aulas3` fotografam cada fala dentro do jogo.
+
 ## Ensaios
 
 `.github/workflows/manobras.yml` usa os trabalhos de `tools/ci.sh`:
 
-- `manobras:calado`, `re`, `velas`, `remos`, `postos` e `prontos`, em servidor. `manobras+toras:calado` repete com `#minecraft:logs` quebrada.
-- `cena:frota`, `re`, `postos`, `molde`, `cutelo` e `filme`, em cliente.
+- `manobras:calado`, `re`, `velas`, `remos`, `postos`, `prontos`, `proa`, `porao`, `rumo`, `cais`, `marujos` e `estante`, em servidor. `manobras+toras:calado` repete com `#minecraft:logs` quebrada.
+- `cena:frota`, `re`, `postos`, `postos2`, `molde`, `cutelo`, `pecas`, `aba`, `aulas1` a `aulas3` e `filme`, em cliente.
 
 ## Arquivos que já existiam e mudaram
 
-- `hull/`: `Hydrostatics`, `HullShape`, `NavalPhysics`. `flood/ShipFloodManager` ganhou `share`.
-- `navigation/`: `CanvasMesh`, `DeckWheel`, `LoftEdit`, `LoftScreen`, `NavalCombat`, `Navigation`, `NavigationPonder`, `Rig`, `RigBlock`, `RigEntity`, `RigLayout`, `RigRenderer`, `RunningRigging`, `SailingMath`, `SheetTool`, `WheelControl`, `WinchControl`.
-- `client/`: `CapstanPlayerAnimation`, `DeckCinema`, `RigGuide`, `SableSeasClient`.
-- `compat/aeronautics/SableSubLevelHandler` chama o Sable direto, sem reflexão. `SableSeasConfig`, `lang/pt_br.json`, `lang/en_us.json`, `tags/block/mineable/axe.json`, `HydrostaticsTest`, `tools/ci.sh` e `tools/ci-entrega.sh`.
+- `hull/`: `BreachMath`, `HullDamageManager`, `HullShape`, `Hydrostatics`, `NavalPhysics`. `flood/`: `FloodGrid`, `ShipFloodManager`.
+- `giants/Giants` e `giants/event/Sirens`: perguntam pela figura de proa.
+- `navigation/`: `CanvasMesh`, `DeckWheel`, `LoftEdit`, `LoftScreen`, `NavalCombat`, `Navigation`, `NavigationPonder`, `Rig`, `RigBlock`, `RigEntity`, `RigLayout`, `RigPlacement`, `RigRenderer`, `RudderDrive`, `RunningRigging`, `SailingMath`, `SheetTool`, `WheelControl`, `WinchControl`. `mixin/RudderBearingMixin`.
+- `client/`: `CapstanPlayerAnimation`, `DeckCinema`, `RigGuide`, `SableSeasClient`. `registry/`: `ModBlocks`, `ModItems`.
+- `compat/aeronautics/`: `SableSubLevelHandler` chama o Sable direto, sem reflexão, e `HullCollisionCallback` conhece o esporão.
+- `SableSeasConfig`, `lang/pt_br.json`, `lang/en_us.json`, `tags/block/mineable/axe.json`, `FloodGridTest`, `BreachMathTest`, `HydrostaticsTest`, `tools/ci.sh` e `tools/ci-entrega.sh`.

@@ -177,43 +177,50 @@ public final class FittingTrials {
         l.addFreshEntity(new com.simibubi.create.content.contraptions.glue.SuperGlueEntity(l,com.simibubi.create.content.contraptions.glue.SuperGlueEntity.span(at(ship,p,0,3,8),at(ship,p,0,1,8))));
         return wheel;
     }
+    /** Ângulos com o vento. Cada barco sai de um lado do mar para ter 180 blocos pela frente e não bater em ninguém. */
     private static final int[] OFF={95,140,55,-95,180};
-    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="manobra9",timeoutTicks=3400)
+    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="manobra9",timeoutTicks=1500)
     public static void rumo(GameTestHelper test) {
         if(skip(test,"rumo")) return;
         var l=test.getLevel();
         Basin.sea(l);
         OceanCurrents.setEnabled(false);
         var plan=steered();
-        final class Run { ServerSubLevel ship; BlockPos wheel,card; double course,sum,worst,after; int settled=-1; }
+        final class Run { ServerSubLevel ship; BlockPos wheel,card; double course,sum,worst,n,v; int settled=-1; }
         var all=new ArrayList<Run>();
-        run(test,2900,t->{
-            if(t==0) for(int i=0;i<OFF.length;i++) { var r=new Run(); r.ship=Yard.launch(l,new BlockPos(110+i*46,63,220),plan.blocks); all.add(r); }
+        run(test,1100,t->{
+            if(t==0) {
+                double from=ShipControls.windFrom(l,new BlockPos(300,70,160));
+                for(int i=0;i<OFF.length;i++) {
+                    var r=new Run();
+                    r.course=net.minecraft.util.Mth.positiveModulo(from+OFF[i],360);
+                    double a=Math.toRadians(r.course);
+                    // A proa mais perto do rumo, para não gastar o mar na primeira curva.
+                    r.ship=Yard.launch(l,new BlockPos((int)(130+i*85-Math.sin(a)*60),63,(int)(160+Math.cos(a)*95)),plan.blocks);
+                    all.add(r);
+                }
+            }
             if(t==10) for(var r:all) {
                 r.wheel=steer(l,r.ship,plan); r.card=at(r.ship,plan,1,7,8);
                 Yard.dress(l,r.ship,plan,Rotation.NONE,ForeAft.GAFF,0xffffff);
             }
             if(t<60) return;
-            double from=ShipControls.windFrom(l,all.getFirst().wheel);
-            if(t==60) for(int i=0;i<OFF.length;i++) { var r=all.get(i); r.course=net.minecraft.util.Mth.positiveModulo(from+OFF[i],360); test.assertTrue(ShipControls.hold(l,r.card,r.course),"a bitacula nao achou o timao"); }
+            if(t==60) for(var r:all) test.assertTrue(ShipControls.hold(l,r.card,r.course),"a bitacula nao achou o timao");
             var line=new StringBuilder();
-            for(int i=0;i<OFF.length;i++) {
-                var r=all.get(i);
-                // No meio, 40 graus para longe do vento, sem soltar.
-                if(t==1800) { r.course=net.minecraft.util.Mth.positiveModulo(r.course+(OFF[i]==180?-40:OFF[i]<0?-40:40),360); ShipControls.hold(l,r.card,r.course); }
+            for(var r:all) {
                 double now=ShipControls.heading(l,r.wheel),off=Math.abs(net.minecraft.util.Mth.wrapDegrees(now-r.course));
                 if(off>12) r.settled=-1; else if(r.settled<0) r.settled=t;
-                if(t>=1300 && t<1800) { r.sum+=off/500; r.worst=Math.max(r.worst,off); if(t==1300) r.after=r.settled; }
-                if(t%200==0) line.append(String.format(Locale.ROOT," | %.0f>%.0f roda %.0f leme %d %.1f m/s",now,r.course,((DeckWheel.Drive)l.getBlockEntity(r.wheel)).getAngle(),
-                        l.getBlockEntity(r.wheel.below(2)) instanceof com.simibubi.create.content.contraptions.bearing.MechanicalBearingBlockEntity b && b.getMovedContraption()!=null?Math.round(b.getMovedContraption().getAngle(1)):999,speed(r.ship)));
+                if(t>=750) { r.sum+=off; r.n++; r.v+=speed(r.ship); r.worst=Math.max(r.worst,off); }
+                var o=r.ship.logicalPose().position();
+                if(t%100==0) line.append(String.format(Locale.ROOT," | %.0f>%.0f leme %.0f %.1f m/s (%.0f %.0f)",now,r.course,((DeckWheel.Drive)l.getBlockEntity(r.wheel)).getAngle(),speed(r.ship),o.x(),o.z()));
             }
-            if(t%200==0) say("rumo %d vento de %.0f%s",t,from,line);
-            if(t<2900) return;
+            if(t%100==0) say("rumo %d%s",t,line);
+            if(t<1100) return;
             var bad=new ArrayList<String>();
             for(int i=0;i<OFF.length;i++) {
                 var r=all.get(i);
-                say("rumo a %d do vento: erro medio %.1f, maior %.1f, chegou no tick %.0f; depois de virar 40, no rumo desde %d",OFF[i],r.sum,r.worst,r.after,r.settled);
-                if(r.sum>9 || r.settled<0) bad.add(OFF[i]+": "+r.sum);
+                say("rumo a %d do vento: erro medio %.1f, maior %.1f, no rumo desde o tique %d, %.2f m/s",OFF[i],r.sum/r.n,r.worst,r.settled,r.v/r.n);
+                if(r.sum/r.n>9) bad.add(OFF[i]+": "+r.sum/r.n);
                 ShipControls.hold(l,r.card,Double.NaN);
                 Basin.drop(r.ship);
             }

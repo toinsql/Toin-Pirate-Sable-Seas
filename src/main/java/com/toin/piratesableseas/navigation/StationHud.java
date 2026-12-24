@@ -93,7 +93,7 @@ public final class StationHud {
             case WinchControl.PUMP -> {
                 int wet=Math.round(100*r.gauge);
                 lines.add(wet>0?"Porão com "+wet+"% de água":"Porão seco");
-                lines.add(wet>0?"Bombeando para fora":"Nada para bombear");
+                lines.add(wet<=0?"Nada para bombear":r.stroke!=0?"Bombeando para fora":"Bomba parada");
                 tone=wet>40?RED:wet>0?GOLD:GREEN;
                 keys.add(up+" "+down); keys.add("bombear");
                 dial=false;

@@ -9,7 +9,12 @@ Em `manobras-e-velas`, a partir de `5b5957a` (`navios-tripulados`). [Guia de que
 - **Ré.** Pano por davante em todas as velas, por S no timão ou no cunho e por Espaço na vela. Em 8 navios de ensaio, com vento de 33 a 146 graus da proa, parada em 2,1 a 2,4 s e de 1,2 a 1,8 m/s para trás.
 - **Velas.** Carangueja, bermuda, latina, pendão, junco, espicha, garra de caranguejo, bujarrona, vela de estai e cutelo, com molde, pintura, avaria, cabo e tiro valendo para todas.
 - **Remo longo** para sair do porto sem vento.
-- Tutoriais novos no Ponder para as velas de lado, a ré e os remos.
+- **Proa.** Gurupés, talha-mar, beque, figura de proa com quatro esculturas, esporão e escovém.
+- **Convés.** Bomba de porão, embornal, defensa, sino de bordo, cesto da gávea, bitácula que segura o rumo, cabeço de amarração, turco e lanterna de bordo.
+- **Aba.** Faixa própria do Sable Seas dentro da aba do Aeronautics, com 56 itens de navio.
+- **Ponder.** As 21 aulas foram reescritas e conferidas com o que os blocos fazem.
+- **Leme.** A pá guarda os ângulos pequenos, que o Create apagava ao parar.
+- **`ShipControls`** comanda tudo isso por código, sem jogador, para a tripulação NPC.
 
 ## 24/12/2026 — Casco, navios, ondas e monstros juntos na 0.10.0
 

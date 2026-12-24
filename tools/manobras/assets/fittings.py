@@ -11,7 +11,7 @@ MC = 'minecraft:block/'
 TEX = dict(w='stripped_spruce_log', p='spruce_planks', d='dark_oak_planks', o='stripped_dark_oak_log', b='polished_deepslate',
            i='iron_block', g='gold_block', c='cut_copper', h='hay_block_side', k='black_concrete', r='red_terracotta', t='white_terracotta',
            y='yellow_terracotta', n='brown_terracotta', m='dark_prismarine', s='prismarine_bricks', a='stripped_birch_log', u='orange_terracotta',
-           e='green_terracotta', f='bone_block_side', j='raw_gold_block', q='smooth_quartz', x='black_terracotta', l='stripped_acacia_log')
+           e='green_terracotta', f='bone_block_side', j='raw_gold_block', q='quartz_block_bottom', x='black_terracotta', l='stripped_acacia_log')
 
 
 def box(x0, y0, z0, x1, y1, z1, tex, along=None, rot=None, faces=None, glow=0, end=None):
@@ -99,7 +99,7 @@ sereia = scroll() + [
     box(5.4, 14, 7.4, 10.6, 17.6, 10.6, 'u', 'y', LEAN), box(5.2, 7, 9.2, 10.8, 15, 11, 'u', 'y', LEAN), box(5.8, 16.6, 5.2, 10.2, 17.8, 9, 'u', None, LEAN),
     box(5.2, 9.2, 5.3, 7.8, 11, 6.4, 'g', None, LEAN), box(8.2, 9.2, 5.3, 10.8, 11, 6.4, 'g', None, LEAN),
     box(3, 8, 7, 4.8, 12.6, 9, 'a', 'y', LEAN), box(11.2, 8, 7, 13, 12.6, 9, 'a', 'y', LEAN), box(3, 7.4, 3.4, 4.8, 9, 7.4, 'a', 'z', LEAN), box(11.2, 7.4, 3.4, 13, 9, 7.4, 'a', 'z', LEAN),
-    box(4, 7.2, 2.6, 12, 8.8, 4, 'g', None, LEAN), box(5, 1.6, 6.4, 11, 5.8, 10.6, 's', None, LEAN), box(5.6, -1.6, 5.4, 10.4, 2, 9.4, 's', None, LEAN),
+    box(6.3, 7, 1.8, 9.7, 10.4, 5, 'q', None, LEAN), box(5, 1.6, 6.4, 11, 5.8, 10.6, 's', None, LEAN), box(5.6, -1.6, 5.4, 10.4, 2, 9.4, 's', None, LEAN),
     box(3.4, -3, 3, 7.6, -1.4, 7, 'm', None, LEAN), box(8.4, -3, 3, 12.6, -1.4, 7, 'm', None, LEAN), box(5, 5, 5.8, 11, 6.2, 10, 'g', None, LEAN)]
 leao = scroll() + [
     box(3, 6, 5, 13, 16.6, 10.6, 'j', 'y', LEAN), box(4.4, 7.6, 1.8, 11.6, 14.8, 7, 'g', None, LEAN), box(5.8, 8, -.8, 10.2, 11.2, 3, 'g', None, LEAN),

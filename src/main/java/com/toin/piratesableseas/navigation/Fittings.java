@@ -185,6 +185,12 @@ public final class Fittings {
         }
         return 0;
     }
+    /** Drops the sounding rod: whoever stands at the pump reads how much water there is. */
+    static void sound(ServerLevel level,RigEntity r) {
+        var id=ship(level,r);
+        float share=id==null?0:(float)ShipFloodManager.share(level,id);
+        if(Math.abs(share-r.gauge)>.002 || share==0 && r.gauge!=0) { r.gauge=share; r.sync(); }
+    }
     /** One tick at the pump: lifts water from the lowest part of the hold and throws it over the side. */
     static float pump(ServerLevel level,RigEntity r,float amount,boolean byHand) {
         var id=ship(level,r);

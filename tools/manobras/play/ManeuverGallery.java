@@ -331,6 +331,7 @@ public final class ManeuverGallery {
         at(160,l->hero(l).setGameMode(GameType.CREATIVE));
         on(170,mc->{
             mc.options.hideGui=false;
+            point(mc,-200,-130);
             var screen=new net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen(mc.player,mc.player.connection.enabledFeatures(),false);
             mc.setScreen(screen);
             for(var e:net.minecraft.core.registries.BuiltInRegistries.CREATIVE_MODE_TAB.entrySet()) if(e.getKey().location().getNamespace().equals("simulated")) try {
@@ -411,9 +412,10 @@ public final class ManeuverGallery {
     }
     /** Na pele de quem bombeia, vigia, manda nas velas de proa e puxa o cabo. */
     private static void moreStations() {
-        at(160,l->{ put(l,Yard.fitted(),0,0); var small=Yard.boat(); small.put(-2,4,-4,Yard.part(Rig.BOLLARD,Direction.NORTH)); put(l,small,19,4); put(l,Yard.boat(),-60,-80); });
+        at(160,l->{ put(l,Yard.fitted(),0,0); var small=Yard.boat(); small.put(-2,4,-4,Yard.part(Rig.BOLLARD,Direction.NORTH)); put(l,small,16,4); put(l,Yard.boat(),-60,-80); });
         at(180,l->{ for(var r:Yard.dress(l,ships.get(0),plans.get(0),0xf4e7c8)) if(r.kind!=Rig.BOWSPRIT) { r.target=r.opening=0; r.sync(); }
             Yard.dress(l,ships.get(2),plans.get(2),Rotation.NONE,ForeAft.GAFF,0xb5562c);
+            say("cabo "+ShipControls.moor(l,find(0,4,7,-3),find(1,-2,4,-4),14));
             say("porao cheio "+com.toin.piratesableseas.flood.ShipFloodManager.fill(l,ships.get(0).getUniqueId().toString(),.12f)); });
         at(200,l->{ stand(l,0,-3,7,1); show(true); });
         at(203,l->say("bomba "+WinchControl.board(hero(l),rig(l,0,-4,7,0),null,WinchControl.PUMP)));
@@ -430,7 +432,7 @@ public final class ManeuverGallery {
         shot(480,"beque");
         on(482,mc->hold(mc,mc.options.keyRight,true)); shot(504,"beque-escota"); on(508,mc->hold(mc,mc.options.keyRight,false));
         leave(512);
-        at(530,l->{ say("cabo "+ShipControls.moor(l,find(0,4,7,-3),find(1,-2,4,-4),16)); stand(l,0,3,7,-3); });
+        at(530,l->stand(l,0,3,7,-3));
         at(540,l->say("cabeco "+WinchControl.board(hero(l),rig(l,0,4,7,-3),null,WinchControl.MOOR)));
         shot(590,"cabeco");
         on(592,mc->hold(mc,mc.options.keyUp,true)); shot(630,"cabeco-puxando"); on(640,mc->hold(mc,mc.options.keyUp,false));

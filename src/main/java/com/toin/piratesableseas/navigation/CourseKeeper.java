@@ -65,7 +65,7 @@ final class CourseKeeper {
         keep(level,wheel,r.gauge);
     }
     /** What the hand at the wheel remembers from one tick to the next. */
-    static final class Feel { long last=Long.MIN_VALUE; double heading,rate,lean; }
+    static final class Feel { long last=-1000; double heading,rate,lean; }
     /** One tick at the wheel. Returns the heading now. */
     static double keep(ServerLevel level,DeckWheel.Drive wheel,double course) {
         var ahead=ahead(wheel);

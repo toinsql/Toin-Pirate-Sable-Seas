@@ -7,6 +7,7 @@
     "g": "minecraft:block/gold_block",
     "j": "minecraft:block/raw_gold_block",
     "m": "minecraft:block/dark_prismarine",
+    "q": "minecraft:block/quartz_block_bottom",
     "s": "minecraft:block/prismarine_bricks",
     "u": "minecraft:block/orange_terracotta"
   },
@@ -1217,68 +1218,68 @@
     },
     {
       "from": [
-        4,
-        7.2,
-        2.6
+        6.3,
+        7,
+        1.8
       ],
       "to": [
-        12,
-        8.8,
-        4
+        9.7,
+        10.4,
+        5
       ],
       "faces": {
         "north": {
-          "texture": "#g",
+          "texture": "#q",
           "uv": [
-            4,
-            7.2,
-            12,
-            8.8
+            6.3,
+            5.6,
+            9.7,
+            9.0
           ]
         },
         "south": {
-          "texture": "#g",
+          "texture": "#q",
           "uv": [
-            4,
-            7.2,
-            12,
-            8.8
+            6.3,
+            5.6,
+            9.7,
+            9.0
           ]
         },
         "west": {
-          "texture": "#g",
+          "texture": "#q",
           "uv": [
-            2.6,
-            7.2,
-            4.0,
-            8.8
+            1.8,
+            5.6,
+            5.0,
+            9.0
           ]
         },
         "east": {
-          "texture": "#g",
+          "texture": "#q",
           "uv": [
-            2.6,
-            7.2,
-            4.0,
-            8.8
+            1.8,
+            5.6,
+            5.0,
+            9.0
           ]
         },
         "up": {
-          "texture": "#g",
+          "texture": "#q",
           "uv": [
-            4,
-            12.0,
-            12,
-            13.4
+            6.3,
+            11.0,
+            9.7,
+            14.2
           ]
         },
         "down": {
-          "texture": "#g",
+          "texture": "#q",
           "uv": [
-            4,
-            12.0,
-            12,
-            13.4
+            6.3,
+            11.0,
+            9.7,
+            14.2
           ]
         }
       },

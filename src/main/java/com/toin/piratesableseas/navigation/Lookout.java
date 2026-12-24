@@ -14,7 +14,7 @@ final class Lookout {
     private record Contact(Object key,String name,double x,double z,int color) {}
     private static List<Contact> seen=List.of();
     private static final Map<Object,Double> before=new WeakHashMap<>(),closing=new WeakHashMap<>();
-    private static long looked=Long.MIN_VALUE;
+    private static long looked=-1000;
     private Lookout() {}
 
     private static void look(Minecraft mc,RigEntity nest) {
