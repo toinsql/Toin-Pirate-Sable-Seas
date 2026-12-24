@@ -249,7 +249,7 @@ public final class SeaGallery {
         if(!on)return;
         var mc=Minecraft.getInstance();
         if(start==0)start=System.nanoTime();
-        if(System.nanoTime()-start>170_000_000_000L){System.out.println("SEAVIEW TIMEOUT "+age);mc.stop();return;}
+        if(System.nanoTime()-start>Long.getLong("sableseas.patience",170)*1_000_000_000L){System.out.println("SEAVIEW TIMEOUT "+age);mc.stop();return;}
         mc.options.pauseOnLostFocus=false;
         if(!entered && mc.screen instanceof TitleScreen && mc.getOverlay()==null){
             entered=true;

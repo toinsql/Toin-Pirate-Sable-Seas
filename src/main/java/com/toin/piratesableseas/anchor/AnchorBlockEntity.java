@@ -422,14 +422,18 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
                         headWorldX, headWorldY + 0.15, headWorldZ, 2, 0.28, 0.04, 0.28, 0.01);
             }
             if (Math.hypot(dx, dz) > 1.0e-5) {
+                double step = AnchorTetherMath.step(footing(server, headPos, headBody, dx, dz));
+                if (step == Double.NEGATIVE_INFINITY) { letGo(server, headBody); return; }
                 RigidBodyHandle headHandle = RigidBodyHandle.of(headBody);
-                if (headHandle.isValid()) {
+                // A bank higher than the head can climb stops it there, dug in.
+                if (headHandle.isValid() && step < Double.POSITIVE_INFINITY) {
                     releaseGroundConstraint();
-                    Vector3d moved = new Vector3d(headBody.logicalPose().position()).add(dx, 0.0, dz);
+                    Vector3d moved = new Vector3d(headBody.logicalPose().position()).add(dx, step, dz);
                     headHandle.teleport(moved, headBody.logicalPose().orientation());
                     headBody.logicalPose().position().set(moved);
                     headBody.updateLastPose();
                     headWorldX += dx;
+                    headWorldY += step;
                     headWorldZ += dz;
                     hasGroundLocalContact = false;
                     if (!fixHeadToGround(server, headPos, body)) {
@@ -456,6 +460,37 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
             state = State.GROUNDED;
             sync();
         }
+    }
+
+    /** The seabed is gone from under the head: let it fall and look for new ground. */
+    private void letGo(ServerLevel server, ServerSubLevel headBody) {
+        releaseGroundConstraint();
+        headGroundLocked = false;
+        hasGroundLocalContact = false;
+        dragTicks = 0;
+        state = State.HANGING;
+        SubLevelPhysicsSystem.require(server).getPipeline().wakeUp(headBody);
+        sync();
+    }
+
+    /** Height of the ground under the head after a sideways move, from its present feet. */
+    private double footing(ServerLevel server, BlockPos headPos, SubLevel headBody, double dx, double dz) {
+        var shape = server.getBlockState(headPos).getCollisionShape(server, headPos);
+        if (shape.isEmpty()) return 0;
+        BoundingBox3d head = new BoundingBox3d(shape.bounds().move(headPos)).transform(headBody.logicalPose());
+        AABB sweep = new AABB(head.minX + dx + 0.02, head.minY - 1.05, head.minZ + dz + 0.02,
+                head.maxX + dx - 0.02, head.maxY, head.maxZ + dz - 0.02);
+        double top = Double.NEGATIVE_INFINITY;
+        for (BlockPos block : BlockPos.betweenClosed(BlockPos.containing(sweep.minX, sweep.minY, sweep.minZ),
+                BlockPos.containing(sweep.maxX, sweep.maxY, sweep.maxZ))) {
+            if (!server.hasChunkAt(block)) return 0;
+            if (Sable.HELPER.getContaining(server, block) != null) continue;
+            for (AABB box : server.getBlockState(block).getCollisionShape(server, block).toAabbs()) {
+                AABB solid = box.move(block);
+                if (solid.intersects(sweep)) top = Math.max(top, solid.maxY - head.minY);
+            }
+        }
+        return top;
     }
 
     private boolean reelCanLiftHead(ServerLevel server, ServerRopeStrand strand, double amount) {
@@ -799,6 +834,12 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
             RopeAttachment end = strand.getAttachment(RopeAttachmentPoint.END);
             if (end != null && anchor.anchorCanHoldShip(server, end.blockAttachment())) {
                 SubLevel body = Sable.HELPER.getContaining(server, end.blockAttachment());
+                // Somebody may have dug the seabed away. An anchor holds the ground, not the water.
+                if (anchor.headGroundLocked && server.getGameTime() % 20 == 0 && body instanceof ServerSubLevel headBody
+                        && anchor.footing(server, end.blockAttachment(), headBody, 0, 0) < -0.5) {
+                    anchor.letGo(server, headBody);
+                    return;
+                }
                 // An undersized head may have been dragged away from its original contact point.
                 // Reacquire the current contact before fixing it again.
                 boolean touching = anchor.headGroundLocked || body != null

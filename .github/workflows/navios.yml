@@ -4,6 +4,8 @@
 #   [casco]           casco, mar aberto, âncora, porto, Nether; [casco:ancora,porto] escolhe alguns
 #   [casco+mod:slug]  o mesmo com um mod do Modrinth junto; [casco+toras] com #minecraft:logs quebrada
 #   [mod:slug]        por onde um mod do Modrinth mexe na física dos navios
+#   [rede]            dois clientes no mesmo mundo aberto para a rede local
+#   [galeria:sea]     galerias antigas do casco e do mar; [galeria:sea+iris] com Iris e Sodium
 #   [fotos:retrato]   cenas no jogo, com fotos, uma máquina por cena
 #   [api:pkg.Classe]  assinaturas de classes do Minecraft/NeoForge
 # Os resultados vão para as branches ci/<trabalho>.
@@ -32,9 +34,10 @@ jobs:
             echo build
             case "$line" in *'[mar]'*) echo mar;; esac
             case "$line" in *'[navios]'*) echo navios;; esac
+            case "$line" in *'[rede]'*) echo rede;; esac
             tests=$(pick navios); [ -n "$tests" ] && echo "navios:$tests"
             pick fotos | tr ',' '\n' | sed 's/^/fotos:/'
-            printf '%s' "$line" | grep -o '\[casco[^]]*\]\|\[mod:[^]]*\]' | tr -d '[]' || true
+            printf '%s' "$line" | grep -o '\[casco[^]]*\]\|\[mod:[^]]*\]\|\[galeria:[^]]*\]' | tr -d '[]' || true
           } | grep -v ':$' | jq -R . | jq -sc . | sed 's/^/jobs=/' >> "$GITHUB_OUTPUT"
   run:
     needs: plan
@@ -72,6 +75,10 @@ jobs:
           mkdir -p out && chmod +x gradlew
           kind=${JOB%%:*} what=${JOB#*:}
           tools/ship-test/fetch-cannons.sh run/cannons | tee out/cannons.txt
+          case "$kind" in fotos|rede|galeria)
+            sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils libopenal1 pngquant >/dev/null
+            export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe ALSOFT_DRIVERS=null ;;
+          esac
           case "$kind" in
             mar) timeout 1800 ./gradlew -I tools/verify-navigation.gradle runNavigationTest --console=plain > out/run.log 2>&1 || echo "exit $?" >> out/run.log ;;
             navios)
@@ -92,15 +99,22 @@ jobs:
                     | grep -E 'RigidBodyHandle\.(apply|add)|ForceTotal|applyImpulse|queueForce' | sed "s|^ *[0-9]*: |${c%.class}: |" | cut -c1-260
                 done | sort | uniq -c
               done > out/mod.txt 2>&1 || true ;;
+            rede)
+              ./gradlew -I tools/verify-lan.gradle runLanHost runLanGuest --console=plain > out/gradle.log 2>&1 || true
+              timeout 2000 tools/ship-test/lan.sh > out/lan.log 2>&1 || echo "exit $?" >> out/lan.log
+              cp build/lan/*.log out/ || true
+              mkdir -p out/fotos && cp build/lan/*/screenshots/*.png out/fotos/ 2>/dev/null || true ;;
+            galeria)
+              shader= ; case "$what" in *+iris) shader=-PmarineShader; what=${what%+iris} ;; esac
+              timeout 2400 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew -I tools/verify-navigation.gradle runNavigationGallery "-P${what}View" $shader -Ppatience=1500 --console=plain > out/run.log 2>&1 || echo "exit $?" >> out/run.log
+              mkdir -p out/fotos && find build/navigation-gallery -name '*.png' -exec cp {} out/fotos/ \; ;;
             fotos)
-              sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils libopenal1 pngquant >/dev/null
-              export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe ALSOFT_DRIVERS=null
               timeout 2400 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew -I tools/verify-ships.gradle runShipGallery "-Pscenes=$what" --console=plain > out/run.log 2>&1 || echo "exit $?" >> out/run.log
-              mkdir -p out/fotos && cp build/ship-gallery/screenshots/*.png out/fotos/ 2>/dev/null || true
-              find out/fotos -name '*.png' -print0 | xargs -0 -r -n 20 -P 4 pngquant --force --ext .png --quality 75-95 --speed 4 || true ;;
+              mkdir -p out/fotos && cp build/ship-gallery/screenshots/*.png out/fotos/ 2>/dev/null || true ;;
           esac
+          [ -d out/fotos ] && { find out/fotos -name '*.png' -print0 | xargs -0 -r -n 20 -P 4 pngquant --force --ext .png --quality 75-95 --speed 4 || true; }
           find build -path '*crash-reports*' -name '*.txt' -exec cp {} out/ \; || true
-          grep -E 'NAVIOS|^MAR |GameTest|FAIL|PASS|Exception|Caused by|at com.toin' out/run.log | tail -150 || true
+          grep -hE 'NAVIOS|^MAR |REDE|SEA_|GameTest|FAIL|PASS|Exception|Caused by|at com.toin' out/*.log | tail -150 || true
       - name: Hand the results over
         if: ${{ !cancelled() }}
         env:

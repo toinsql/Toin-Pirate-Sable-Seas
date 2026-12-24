@@ -16,13 +16,24 @@ import static com.toin.piratesableseas.hull.Hydrostatics.*;
 /** One aggregate world-space impulse per body, after M8 has advanced. Gravity belongs to Sable. */
 public final class NavalPhysics {
     private static final double DT=.05,HEAVE=.27,SLOPE=.5;
+    /** Seconds over which one hull's answer to passing waves is averaged. */
+    private static final double SWELL=5;
     private static final Map<ServerSubLevel,State> states=new WeakHashMap<>();
     private static final class State {
         double protection;
         boolean mounted;
         BlockPos exposed;
         double drag;
-        long lastWarn;
+        long lastWarn,seen=Long.MIN_VALUE;
+        /** Running means: the push of the wave slopes per unit of mass, and the hull's own speed. */
+        double pushX,pushZ,wayX,wayZ;
+        void follow(long now,double ax,double az,Vector3d v){
+            if(now-seen>20 || now<seen){pushX=pushZ=0;wayX=v.x;wayZ=v.z;}
+            seen=now;
+            double k=DT/SWELL;
+            pushX+=k*(ax-pushX);pushZ+=k*(az-pushZ);
+            wayX+=k*(v.x-wayX);wayZ+=k*(v.z-wayZ);
+        }
     }
     public record Surface(double y,boolean lava,double vx,double vy,double vz){}
     private static final Surface DRY=new Surface(Double.NEGATIVE_INFINITY,false,0,0,0);
@@ -139,7 +150,7 @@ public final class NavalPhysics {
         var water=new Forces(); var lava=new Forces();
         double wet=0,front=0,side=0,wetLava=0,total=0;
         // Stiffness and damping of the waterline, used to keep light rafts stable at 20 ticks per second.
-        double stiff=0,damp=0,stiffTurn=0,dampTurn=0,rise=0,flowX=0,flowZ=0,solid=0;
+        double stiff=0,damp=0,stiffTurn=0,dampTurn=0,rise=0,flowX=0,flowZ=0,solid=0,slideX=0,slideZ=0;
         var sea=SeaField.of(l,ship);
         double scale=Math.abs(t[7]*t[8]*t[9]);
         double ux=Math.abs(up.x*t[7]),uy=Math.abs(up.y*t[8]),uz=Math.abs(up.z*t[9]);
@@ -155,7 +166,9 @@ public final class NavalPhysics {
             double buoyancy=density*dv*gravity;
             double lift=Math.clamp(1-HEAVE*rel,0,2.5);
             // The sloping surface pushes the hull downhill with the same water that holds it up.
-            (sea.lava?lava:water).add(r.x,r.y,r.z,-SLOPE*sea.slopeX*buoyancy,buoyancy*lift,-SLOPE*sea.slopeZ*buoyancy);
+            double sx=-SLOPE*sea.slopeX*buoyancy,sz=-SLOPE*sea.slopeZ*buoyancy;
+            slideX+=sx;slideZ+=sz;
+            (sea.lava?lava:water).add(r.x,r.y,r.z,sx,buoyancy*lift,sz);
             double arm=r.x*r.x+r.z*r.z;
             if(lift>0 && lift<2.5){damp+=HEAVE*buoyancy;dampTurn+=HEAVE*buoyancy*arm;}
             if(fraction<1){
@@ -243,9 +256,12 @@ public final class NavalPhysics {
         double mass=data.getMass();
         if(total>0){
             rise/=total;
+            // A hull rides each wave but takes no lasting way from them. Light boats would outrun the current otherwise.
+            state.follow(l.getGameTime(),slideX/mass,slideZ/mass,v);
+            water.f.x-=mass*state.pushX;water.f.z-=mass*state.pushZ;
             double flow=Math.hypot(flowX,flowZ);
             if(flow>1e-6){
-                double push=carry((v.x*flowX+v.z*flowZ)/flow,flow)*Math.min(1,2*total/mass)/flow;
+                double push=carry((state.wayX*flowX+state.wayZ*flowZ)/flow,flow)*Math.min(1,2*total/mass)/flow;
                 // The engine brakes against still water. Give back the share that the moving water would not take.
                 push+=ENGINE_DRAG*solid/mass+dev.ryanhcode.sable.physics.config.dimension_physics.DimensionPhysicsData.getUniversalDrag(l);
                 water.f.add(mass*push*flowX,0,mass*push*flowZ);
