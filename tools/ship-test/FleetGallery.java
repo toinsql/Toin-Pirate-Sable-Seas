@@ -95,8 +95,9 @@ final class FleetGallery {
             var from=of("ladroes");
             double h=from.heading(),fx=Seamanship.x(h),fz=Seamanship.z(h),dx=of("loja").position().x-from.position().x,dz=of("loja").position().z-from.position().z,far=Math.max(1,Math.hypot(dx,dz));
             double ahead=(dx*fx+dz*fz)/far,side=(-dx*fz+dz*fx)/far;
-            eye=new Vec3(-side*9,8.5,-ahead*9-5);
-            aim=new Vec3(side*4,1.5,ahead*4+1);
+            // From behind, along the strip of water between the two hulls.
+            eye=new Vec3(side*3.5,6.5,-17);
+            aim=new Vec3(side*3.5,1.5,4);
         });
         for(int i=0;i<(close?60:34);i++) shot(close?520+i*12:300+i*30,"a"+(char)('a'+i/26)+(char)('a'+i%26));
         for(int i=0;i<20;i++) at(260+i*60,l->say("assalto "+of("ladroes").habits.values()+" "+ShipTrials.state(of("ladroes"))));
@@ -146,7 +147,7 @@ final class FleetGallery {
     private static void fire() {
         at(200,l->{
             l.setDayTime(12_900);
-            fleet.put("alvo",launch(l,"merchant",80,30,-60));
+            fleet.put("alvo",launch(l,"merchant",66,26,-60));
             CrewFleet.command(of("alvo"),null);
             of("alvo").course(-60,.2,true);
             fleet.put("brulote",launch(l,"fireship",0,0,-90));

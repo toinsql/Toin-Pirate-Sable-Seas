@@ -3,6 +3,7 @@ package com.toin.piratesableseas.crew;
 import com.toin.piratesableseas.api.crew.*;
 import com.toin.piratesableseas.hull.NavalPhysics;
 import dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle;
+import dev.ryanhcode.sable.Sable;
 import java.util.*;
 import java.util.regex.Pattern;
 import net.minecraft.core.BlockPos;
@@ -126,6 +127,39 @@ public final class FleetTrials {
                 }
             });
         }
+    }
+
+    /** From either side of any ship, whoever leaps aboard lands where the chests are. */
+    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="frota11",timeoutTicks=400)
+    public static void alcance(GameTestHelper test) {
+        if(skip(test,"alcance")) return;
+        var level=test.getLevel();
+        sea(level);
+        var fleet=new LinkedHashMap<String,CrewShip>();
+        var ids=new ArrayList<>(SHIPS);
+        ids.addAll(List.of("corsair","merchant","ghost"));
+        for(int i=0;i<ids.size();i++) fleet.put(ids.get(i),launch(test,ids.get(i),34+(i%7)*47,40+(i/7)*70,0));
+        test.runAfterDelay(40,()->{
+            var wrong=new ArrayList<String>();
+            fleet.forEach((id,s)->{
+                var holds=Goods.holds(level,s.ship);
+                var way=new Gangway(s,s.ship);
+                for(int side=-1;side<=1;side+=2) {
+                    var h=s.heading();
+                    var from=s.position().add(-Seamanship.z(h)*side*9,1,Seamanship.x(h)*side*9);
+                    var land=way.landing(from);
+                    var map=new DeckMap(level);
+                    var region=land==null?null:map.region(land);
+                    long reach=region==null?0:holds.stream().map(x->map.settle(x.getCenter())).filter(x->x!=null && region.contains(x.asLong())).count();
+                    say("alcance "+id+(side<0?" bombordo ":" boreste ")+(land==null?"sem lugar":land.subtract(s.anchor).toShortString())+" area "+(region==null?0:region.size())+" baus "+reach+" de "+holds.size());
+                    if(reach==0) wrong.add(id);
+                }
+                s.disband();
+                s.ship.markRemoved();
+            });
+            test.assertTrue(wrong.isEmpty(),"bau inalcancavel em "+wrong);
+            test.succeed();
+        });
     }
 
     /** The SMP's side of it: its own rules in charge of the same thieves, and the events any mod can listen to. */
@@ -279,8 +313,14 @@ public final class FleetTrials {
         level.addNewPlayer(player);
         var name=player.getGameProfile().getName();
         SeaLedger.of(level).post(name,"Fulano",new ItemStack(Items.DIAMOND,3));
-        var order=new ArrayDeque<>(List.of("courier","trader","healer","bards","noel","canoe"));
+        var order=new ArrayDeque<>(List.of("courier","trader","bards","noel","canoe","healer"));
         var now=new Object() { String id; CrewShip ship; long since; boolean holed; };
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.entity.ProjectileImpactEvent.class,e->{
+            if(e.getProjectile() instanceof net.minecraft.world.entity.projectile.ThrownPotion p) {
+                var hit=e.getRayTraceResult().getLocation();
+                say("visita pocao em "+hit.subtract(player.position())+" "+(e.getRayTraceResult() instanceof net.minecraft.world.phys.BlockHitResult b?level.getBlockState(b.getBlockPos()).getBlock()+" "+(Sable.HELPER.getContaining(level,b.getBlockPos())==berth.home.ship):e.getRayTraceResult().getType().toString()));
+            }
+        });
         for(int t=40;t<8900;t++) test.runAfterDelay(t,()->{
             if(over[0]) return;
             place(player,berth.home,berth.spot);

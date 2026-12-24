@@ -1,6 +1,8 @@
 package com.toin.piratesableseas.crew;
 
 import dev.ryanhcode.sable.sublevel.*;
+import it.unimi.dsi.fastutil.longs.*;
+import java.util.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
@@ -84,26 +86,51 @@ final class Gangway {
         return Math.max(box.maxX()-box.minX(),box.maxZ()-box.minZ())+1;
     }
 
-    /** The standing place under open sky closest to a point of the world. */
-    private static BlockPos ledge(ServerLevel level,ServerSubLevel ship,DeckMap map,Vec3 to) {
+    /** Standing places under open sky around a point of the world, the closest first. */
+    private static List<BlockPos> ledges(ServerLevel level,ServerSubLevel ship,DeckMap map,Vec3 to) {
         var p=ship.logicalPose().transformPositionInverse(new Vector3d(to.x,to.y,to.z));
         var middle=BlockPos.containing(p.x,p.y,p.z);
-        BlockPos best=null;
-        double close=13*13;
+        var found=new TreeMap<Double,BlockPos>();
         var at=new BlockPos.MutableBlockPos();
         for(int y=-6;y<=5;y++) for(int x=-12;x<=12;x++) for(int z=-12;z<=12;z++) {
             double dx=middle.getX()+x+.5-p.x,dy=middle.getY()+y-p.y,dz=middle.getZ()+z+.5-p.z,d=dx*dx+dz*dz+dy*dy*2;
-            if(d>=close) continue;
+            if(d>=13*13) continue;
             at.set(middle.getX()+x,middle.getY()+y,middle.getZ()+z);
             if(!map.stands(at) || map.ladder(at)) continue;
             boolean open=true;
             for(int up=2;up<5 && open;up++) open=level.getBlockState(at.above(up)).getCollisionShape(level,at.above(up)).isEmpty();
-            if(!open) continue;
-            close=d;
-            best=at.immutable();
+            if(open) found.put(d,at.immutable());
         }
+        return List.copyOf(found.values());
+    }
+    /** The part of a ship where people live. A runner or a bowsprit is closer to the other rail, but it leads nowhere. */
+    private LongSet mainland(ServerSubLevel ship,DeckMap map,List<BlockPos> ledges) {
+        long now=crew.level.getGameTime();
+        var known=land.get(ship);
+        if(known!=null && now-known.read<200 && now>=known.read && ledges.stream().anyMatch(c->known.cells.contains(c.asLong()))) return known.cells;
+        LongSet best=LongSets.EMPTY_SET;
+        var seen=new LongOpenHashSet();
+        int tries=0;
+        for(var cell:ledges) {
+            if(seen.contains(cell.asLong())) continue;
+            var part=map.region(cell);
+            seen.addAll(part);
+            if(part.size()>best.size()) best=part;
+            if(++tries>=6 || best.size()>400) break;
+        }
+        land.put(ship,new Land(best,now));
         return best;
     }
+    private record Land(LongSet cells,long read) {}
+    private final Map<ServerSubLevel,Land> land=new IdentityHashMap<>();
+    private BlockPos ledge(ServerSubLevel ship,DeckMap map,Vec3 to) {
+        var near=ledges(crew.level,ship,map,to);
+        var main=mainland(ship,map,near);
+        for(var cell:near) if(main.contains(cell.asLong())) return cell;
+        return null;
+    }
+    /** Where somebody who jumps from there comes down. */
+    BlockPos landing(Vec3 from) { return ledge(other,ground,from); }
     /** Takes a hand one step closer to standing on the other deck. */
     boolean over(Sailor s) { return cross(s,crew.ship,crew.deck,other,ground); }
     boolean back(Sailor s) { return cross(s,other,ground,crew.ship,crew.deck); }
@@ -111,10 +138,10 @@ final class Gangway {
         if(s.flying() || s.free() || s.mob==null) return false;
         if(s.floor()==to) return true;
         if((crew.level.getGameTime()+s.mob.getId())%10>=5) return false;
-        var landing=ledge(crew.level,to,beyond,s.world());
+        var landing=ledge(to,beyond,s.world());
         if(landing==null) return false;
         var mark=Sailor.world(to,beyond.point(landing));
-        var edge=ledge(crew.level,from,floor,mark);
+        var edge=ledge(from,floor,mark);
         if(edge==null) return false;
         var start=floor.point(edge);
         if(s.floor()==crew.ship) s.leave();

@@ -104,6 +104,20 @@ final class DeckMap {
         }
         return List.of();
     }
+    /** Every cell somebody can get to from there without leaving the ship. */
+    LongOpenHashSet region(BlockPos from) {
+        var seen=new LongOpenHashSet();
+        var queue=new ArrayDeque<BlockPos>();
+        seen.add(from.asLong());
+        queue.add(from);
+        var next=new ArrayList<BlockPos>(12);
+        while(!queue.isEmpty() && seen.size()<1600) {
+            next.clear();
+            neighbours(queue.poll(),next);
+            for(var n:next) if(seen.add(n.asLong())) queue.add(n);
+        }
+        return seen;
+    }
     private void neighbours(BlockPos here,List<BlockPos> out) {
         double height=here.getY()+foot(here);
         for(var d:AROUND) {
