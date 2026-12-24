@@ -517,13 +517,13 @@ public final class OpenSea {
                 m.hull=new Craft("ancorado",ship,0);
                 m.capstan=capstan(l,m.hull);
                 if(m.capstan==null) continue;
-                double keel=m.hull.keel(l);
-                m.deepest=Math.min(m.deepest,keel);
-                if(keel<-5 && !m.lost) { m.lost=true; say("memoria %s fundo em %d",tale(l,m),now); }
+                double ride=m.hull.ride(l);
+                m.deepest=Math.min(m.deepest,ride);
+                if(ride<-2 && !m.lost) { m.lost=true; say("memoria %s fundo em %d",tale(l,m),now); }
                 if(now==1300) {
                     say("memoria depois %s, pior %.2f",tale(l,m),m.deepest);
                     if(!m.capstan.hasRope()) bad.add(m.place+" perdeu o cabo");
-                    if(keel<-5) bad.add(m.place+" afundou na volta");
+                    if(m.deepest<-2) bad.add(m.place+" afundou na volta");
                 }
             }
         }); }
@@ -543,8 +543,8 @@ public final class OpenSea {
     }
     private static String tale(ServerLevel l,Mooring m) {
         var p=m.hull.at(); var h=head(l,m);
-        return String.format(Locale.ROOT,"%s: %s, cabo %.1f, navio %.1f %.1f %.1f, quilha %.2f, cabeca %s",m.place,m.capstan.getAnchorState(),m.capstan.getRopeLength(),
-                p.x,p.y,p.z,m.hull.keel(l),h==null?"-":String.format(Locale.ROOT,"%.1f %.1f %.1f",h.x,h.y,h.z));
+        return String.format(Locale.ROOT,"%s: %s, cabo %.1f, navio %.1f %.1f %.1f, flutua %.2f, cabeca %s",m.place,m.capstan.getAnchorState(),m.capstan.getRopeLength(),
+                p.x,p.y,p.z,m.hull.ride(l),h==null?"-":String.format(Locale.ROOT,"%.1f %.1f %.1f",h.x,h.y,h.z));
     }
 
     // ------------------------------------------------------------ the Nether
