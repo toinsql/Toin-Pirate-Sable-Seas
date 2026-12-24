@@ -257,7 +257,11 @@ public final class CrewShip implements CrewedShip {
             break;
         }
         if(def!=null && corner!=null && stations.stream().noneMatch(s->s instanceof Station.Post p && !p.aloft))
-            for(var post:def.posts()) stations.add(new Station.Post(this,anchor.offset(corner).offset(post.pos()),post.role()));
+            for(var post:def.posts()) {
+                var at=anchor.offset(corner).offset(post.pos());
+                // The crow's nest is a post of its own already.
+                if(stations.stream().noneMatch(s->s instanceof Station.Post p && p.aloft && p.pos.equals(at))) stations.add(new Station.Post(this,at,post.role()));
+            }
         rigged=stations.stream().anyMatch(s->s instanceof Station.Wheel);
     }
     Station.Wheel wheel() {

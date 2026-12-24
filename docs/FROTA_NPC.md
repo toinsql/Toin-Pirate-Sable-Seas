@@ -1,6 +1,6 @@
-# A frota: 14 navios com vida própria
+# A frota: 24 navios com vida própria
 
-Além do corsário, do mercador e do navio amaldiçoado, o mar agora tem 14 barcos menores. Cada um tem casco próprio, tripulação própria e um motivo pra estar ali. Todos boiam, viram, furam e afundam como os outros, e todos viram seus se você tomar.
+Além do corsário, do mercador e do navio amaldiçoado, o mar agora tem 24 barcos. Cada um tem casco próprio, tripulação própria e um motivo pra estar ali. Todos boiam, viram, furam e afundam como os outros, e todos viram seus se você tomar.
 
 Pra ver qualquer um: `/sableseas ship spawn sableseas:<nome>` olhando pro mar, ou o item **Navio na garrafa** (Shift troca).
 
@@ -28,7 +28,32 @@ Pra ver qualquer um: `/sableseas ship spawn sableseas:<nome>` olhando pro mar, o
 | `gunboat` | Canhoneira | Um canhão só, na proa. Anda em bando de até três, em formação |
 | `fireship` | Brulote | Vem reto pra cima de você cheio de pólvora e explode no seu casco. Atire de longe |
 
-Só `cutter`, `gunboat` e `hunter` usam canhão do Create Big Cannons. Os outros funcionam sem ele.
+## A segunda leva: um navio para cada vela nova
+
+| Nome | Navio | Vela | O que ele faz |
+| --- | --- | --- | --- |
+| `junk` | Junco das especiarias | Três de junco | Encosta, amarra um cabo no seu cabeço e vende o que ninguém vende: chá de mel, foguete, muda de cerejeira, vento engarrafado. Dois pandas fazem a segurança. Mais comum em mar quente |
+| `galley` | Galé do esporão | Duas latinas | Pirata. Dez remos e uma ponta de ferro na proa. Fura seu casco, dá ré remando e vem de novo. Não depende do vento |
+| `longship` | Drakkar dos saqueadores | Uma quadrada | Doze remos, sem canhão. Encosta, pula no seu convés, briga com quem achar e volta com o que valer a pena. Mais comum em mar frio |
+| `schooner` | Escuna corsária | Duas caranguejas, estai e bujarrona | Pirata. Quatro canhões. Anda perto do vento, onde o corsário grande não anda |
+| `dhow` | Dhow dos mergulhadores | Duas latinas | Para em água de até 34 blocos e manda gente pro fundo atrás de pérola. Fique por perto que às vezes sobra pra você |
+| `galleon` | Galeão do tesouro | Quadradas com cutelos, latina e bujarrona | O maior de todos: 1.724 blocos, oito canhões, vigia no cesto da gávea e quatro botes. Tem ouro na câmara do capitão e uma ou duas guarda-costeiras do lado. Não ataca, mas responde. Raro |
+| `tug` | Rebocador | Pendão | Vem quando seu navio está fazendo água. Joga a mangueira da bomba no seu porão, tapa os furos e, se você falar com ele, te reboca pra perto da sua cama. Sem cabeço no navio? Ele te dá um |
+| `racer` | Catamarã da regata | Garra de caranguejo | Te desafia pra uma corrida até uma boia colorida. Fale com alguém a bordo pra topar. Quem ganha leva prêmio |
+| `solo` | Veleiro do lobo do mar | Bermuda e bujarrona | Uma pessoa só e um lobo. A bitácula segura o rumo enquanto ele mexe na vela. Te guia até um monumento ou tesouro enterrado |
+| `lightship` | Barca-farol | Espicha | Fica ancorada no raso com a luz girando à noite. Toca o sino e avisa o lado de monstro, redemoinho e pirata. Fale com ela que sai comida quente |
+
+Só `cutter`, `gunboat`, `hunter`, `schooner` e `galleon` usam canhão do Create Big Cannons. Os outros funcionam sem ele.
+
+## Modo combate
+
+Brigar com navio de NPC liga o mesmo modo combate de uma briga entre jogadores, nos dois cascos. Vale pra tiro, esporão e abordagem, e um sino avisa quem está a bordo.
+
+- Enquanto a briga dura, cada tábua e tora que o seu navio perde fica anotada.
+- Dez segundos depois que eles afundam, se rendem ou somem, a briga acaba e abre a janela de 5 minutos pro **Kit de reparo naval**: clique com ele em qualquer peça do aparelho e leve tábuas iguais às do casco. O **Extensor de reparo** aumenta o prazo, como antes.
+- Se outro jogador também acertou você, vale a regra antiga: 5 minutos sem levar tiro antes de poder reconstruir.
+- Navio tomado também conta. Ganhou o casco furado do pirata? Dá pra reerguer na hora.
+- As Tábuas de Remendo funcionam a qualquer momento, até no meio da briga.
 
 ## Socorro e procurados
 
@@ -42,7 +67,7 @@ Renomeie qualquer item na bigorna com o nome do jogador que vai receber e clique
 
 ## O que a tripulação faz sozinha a bordo
 
-Vale pra todos os navios com tripulação, dos 14 ao corsário. Cada linha tem um teste que mostra acontecendo (`navios:oficio` e `navios:escotilha`).
+Vale pra todos os navios com tripulação, da canoa ao galeão. Cada linha tem um teste que mostra acontecendo.
 
 | O que tem no navio | O que eles fazem |
 | --- | --- |
@@ -58,6 +83,16 @@ Vale pra todos os navios com tripulação, dos 14 ao corsário. Cada linha tem u
 | Sino | Tocam quando começa briga ou fogo |
 | Vela de cera e fogueira | Acendem quando escurece e apagam de manhã |
 | Porta, portão e escotilha em cima de escada | Abrem pra passar e fecham atrás |
+| Remos | Sentam aos pares e remam quando falta vento, quando ele vem de proa e pra dar ré |
+| Bomba de porão | Um bombeia enquanto os outros tapam |
+| Velas de proa a popa | Abrem e recolhem no guincho. A retranca acha o vento sozinha |
+| Bujarrona sem guincho | Alguém vai até o beque, na ponta da proa, e comanda dali |
+| Cesto da gávea | O vigia sobe pela enxárcia e enxerga 30% mais longe |
+| Bitácula | Segura o rumo quando não tem ninguém no timão |
+| Cabeço | Passam um cabo pro navio do lado e soltam antes de ir embora |
+| Turco com bote | Na hora de abandonar o navio, descem os botes com quem estiver perto |
+| Pano por davante | Pra parar rápido, giram as velas contra o vento e o navio freia ou anda de ré |
+| Sino de bordo e lanterna de navio | Tocam e acendem como o sino e a vela comuns |
 
 Máquinas, canhões e baús quebrados não voltam: isso é prejuízo de verdade, e é o que faz valer a pena atirar.
 
@@ -157,8 +192,14 @@ O nível de procurado também é seu: `SeaCrewApi.wanted(jogador)` lê e `SeaCre
 | `sableseas:ram` | `power`, `fuse_range` |
 | `sableseas:hunt` | `range` |
 | `sableseas:guard` | `range` |
+| `sableseas:spur` | `back_ticks`, `run_up`. Precisa de um bloco Esporão na proa |
+| `sableseas:board` | `party`, `give_up_losses`, `loot_stacks`, `rest_ticks` |
+| `sableseas:dive` | `work_ticks`, `rest_ticks`, `shallowest`, `deepest`, `loot`, `prize`. Mergulha quem tem posto de `sailor` na borda |
+| `sableseas:salvage` | `towing_speed` |
+| `sableseas:race` | `distance`, `mercy`, `prize` |
+| `sableseas:beacon` | `range`, `deepest`, `foes`, `supper`, `supper_ticks` |
 
-Os que fazem visita (`deliver`, `trade`, `heal`, `perform` e `guide`) aceitam mais três: `range` é a distância em que ele te nota, `cooldown_ticks` é quanto tempo leva pra visitar o mesmo jogador de novo e `shout` é a frase da chegada.
+Os que fazem visita (`deliver`, `trade`, `heal`, `perform`, `guide`, `salvage` e `race`) aceitam mais três: `range` é a distância em que ele te nota, `cooldown_ticks` é quanto tempo leva pra visitar o mesmo jogador de novo e `shout` é a frase da chegada.
 
 Outros campos novos no arquivo do navio:
 
@@ -184,10 +225,13 @@ O `CrewedShip` ganhou `alongside(navio, folga)` pra encostar, `cross(npc, navio)
 
 # Estaleiro
 
-Os cascos são desenhados por código em `tools/ships/frota.py`. Mudou um, rode:
+Os cascos são desenhados por código em `tools/ships/frota.py` e `tools/ships/armada.py`. Mudou um, rode:
 
 ```
 python3 tools/ships/frota.py thief --preview /tmp
+python3 tools/ships/armada.py galleon --preview /tmp
 ```
 
-Ele grava a estrutura, calcula calado, GM e lastro, atualiza `waterline`, `glue` e `posts` nos arquivos que usam aquele casco e desenha uma prévia. O teste `navios:cascos` lança os 14 no mar, tira a tripulação, dá um empurrão de lado em cada um e confere se voltou a ficar em pé.
+As velas novas saem de `pole` (aro no mastro) e `jib` (estai ou gurupés), e as peças de `fit`, `abreast`, `davit` e `lantern`. O programa avisa se a vela encosta em algum bloco do convés.
+
+Ele grava a estrutura, calcula calado, GM e lastro, atualiza `waterline`, `glue` e `posts` nos arquivos que usam aquele casco e desenha uma prévia. Os testes `navios:cascos` e `navios:cascos2` lançam os 24 no mar, tiram a tripulação, dão um empurrão de lado em cada um e conferem se voltou a ficar em pé.

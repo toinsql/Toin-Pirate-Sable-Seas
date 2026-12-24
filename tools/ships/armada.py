@@ -118,7 +118,10 @@ def galley():
         y.put(0, h, -15, 'stripped_dark_oak_log', axis='y')
     y.fit(0, 3, -16, 'figurehead', style=3)
     y.put(0, 2, -16, *stair('dark_oak', 'south', 'top'))
-    y.fit(0, -1, -16, 'ram')
+    # A ponta passa dois blocos da figura, senão é a serpente que bate primeiro.
+    for z in (-16, -17):
+        y.put(0, -1, z, 'stripped_dark_oak_log', axis='z')
+    y.fit(0, -1, -18, 'ram')
     y.fit(0, 0, -16, 'cutwater')
     y.fit(0, -2, -15, 'cutwater')
     y.both(1, 0, -13, 'ochre_froglight', axis='y')
@@ -441,7 +444,6 @@ def galleon():
     y.keel(-7, -10, -6, -2, 2, 6)
     y.ballast(floor(y, -5), gm=1.6, most=220, deepest=-1.6)
     y.post('captain', -1, 4, 17)
-    y.post('lookout', 0, 22, -2)
     y.post('marine', 3, 3, -17)
     y.post('marine', -3, 3, -17)
     y.post('marine', 3, 4, 12)

@@ -95,8 +95,13 @@ public final class CrewFleet {
         var under=Sable.HELPER.getTrackingOrVehicleSubLevel(player);
         if(under!=null && under!=crew.ship) fighting(under);
     }
-    /** Somebody who belongs to the crew of a ship. */
-    public static boolean aboard(Entity entity) { return entity!=null && entity.getPersistentData().contains(Sailor.TAG); }
+    /** Whether a blow on that block came from a crew. Grapeshot and shells may not tell whose they are, and then the fight that is going on does. */
+    public static boolean blow(ServerLevel level,BlockPos pos,Entity by) {
+        if(by!=null) return by.getPersistentData().contains(Sailor.TAG);
+        var fleet=FLEETS.get(level);
+        var hull=fleet==null || fleet.fights.isEmpty()?null:Sable.HELPER.getContaining(level,pos);
+        return hull!=null && fleet.fights.containsKey(hull.getUniqueId());
+    }
 
     public static CrewedShip crew(SubLevel ship) {
         return ship.getLevel() instanceof ServerLevel level && FLEETS.containsKey(level)?of(level).at(ship):null;

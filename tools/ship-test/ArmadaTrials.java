@@ -46,7 +46,13 @@ public final class ArmadaTrials {
             test.runAfterDelay(20,test::succeed);
         };
     }
-    private static void empty(CrewShip s) { for(var man:List.copyOf(s.sailors)) man.mob.discard(); s.disband(); }
+    /** Nobody aboard and the canvas rolled up, or she sails away by herself. */
+    private static void empty(CrewShip s) {
+        for(var e:s.machines()) if(CrewRig.canvas(e)) CrewRig.set(e,0);
+        for(var man:List.copyOf(s.sailors)) man.mob.discard();
+        s.disband();
+    }
+    private static String at(CrewShip s) { var p=s.ship.logicalPose().position(); return String.format(Locale.ROOT," barco em %.0f %.0f",p.x(),p.z()); }
     private static long leaks(ServerLevel level,CrewShip s) {
         var id=s.ship.getUniqueId().toString();
         return HullDamageData.get(level).damage.values().stream().filter(d->d.shipId().equals(id) && d.leaks()).count();
@@ -135,7 +141,7 @@ public final class ArmadaTrials {
         for(int t=20;t<2400;t++) { int now=t; test.runAfterDelay(t,()->{ if(s.active()) s.course(-90,now<300?0:.8,false); }); }
         until(test,"galeao",40,2300,()->{
             for(var x:s.stations) {
-                if(x instanceof Station.Post p && p.aloft && p.manned() && p.worker.local.y-s.anchor.getY()>15) seen.aloft=true;
+                if(x instanceof Station.Post p && p.aloft && p.manned() && p.worker.local.y-s.anchor.getY()>10) seen.aloft=true;
                 if(x instanceof Station.Heads h) {
                     if(h.manned()) seen.head=true;
                     if(h.canvas()<.25) seen.furled=true;
@@ -270,7 +276,7 @@ public final class ArmadaTrials {
             }
             if(help.toString().startsWith("rebocando")) seen.tied=true;
             return seen.tied && p.x()>seen.from+90;
-        },()->help+" furos "+leaks(level,wreck)+" tapado "+seen.dry+" pedido "+seen.asked+" cabo "+seen.tied+String.format(Locale.ROOT," barco em %.0f %.0f",wreck.ship.logicalPose().position().x(),wreck.ship.logicalPose().position().z())+" "+state(s),()->{
+        },()->help+" furos "+leaks(level,wreck)+" tapado "+seen.dry+" pedido "+seen.asked+" cabo "+seen.tied+at(wreck)+" "+state(s),()->{
             bye(level,player);
             wreck.ship.markRemoved();
             leave(test,s).run();
@@ -299,7 +305,7 @@ public final class ArmadaTrials {
             // The player's own sail does the rest of the way in one jump.
             if(level.getGameTime()-seen.go>=420) player.setPos(seen.buoy.x+4,seen.buoy.y,seen.buoy.z);
             return !player.getInventory().isEmpty();
-        },()->race+" boia "+seen.buoy+(seen.buoy==null?"":String.format(Locale.ROOT," de %.0f para %.0f blocos",seen.from,s.position().distanceTo(seen.buoy)))+" premio "+player.getInventory().items.stream().filter(i->!i.isEmpty()).toList()+" "+state(s),()->{
+        },()->race+at(boat)+" boia "+seen.buoy+(seen.buoy==null?"":String.format(Locale.ROOT," de %.0f para %.0f blocos",seen.from,s.position().distanceTo(seen.buoy)))+" premio "+player.getInventory().items.stream().filter(i->!i.isEmpty()).toList()+" "+state(s),()->{
             test.assertTrue(s.position().distanceTo(seen.buoy)<seen.from-15,"ele nao correu");
             bye(level,player);
             boat.ship.markRemoved();

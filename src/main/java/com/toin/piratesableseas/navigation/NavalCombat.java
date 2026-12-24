@@ -111,13 +111,13 @@ public final class NavalCombat extends SavedData {
         if (e.getProjectile().level() instanceof ServerLevel l && e.getRayTraceResult() instanceof BlockHitResult hit
                 && e.getProjectile().getDeltaMovement().lengthSqr() > .25
                 && !(e.getProjectile() instanceof com.toin.piratesableseas.entity.ThrownWaterEntity)) {
-            strike(l,hit.getBlockPos(),false,CrewFleet.aboard(e.getProjectile().getOwner()));
+            strike(l,hit.getBlockPos(),false,CrewFleet.blow(l,hit.getBlockPos(),e.getProjectile().getOwner()));
         }
     }
     public static void explosion(ExplosionEvent.Detonate e) {
         if (e.getLevel() instanceof ServerLevel l) {
-            boolean crew=CrewFleet.aboard(e.getExplosion().getIndirectSourceEntity());
-            for (BlockPos pos : e.getAffectedBlocks()) strike(l,pos,true,crew);
+            var by=e.getExplosion().getIndirectSourceEntity();
+            for (BlockPos pos : e.getAffectedBlocks()) strike(l,pos,true,CrewFleet.blow(l,pos,by));
         }
     }
 
@@ -128,11 +128,11 @@ public final class NavalCombat extends SavedData {
 
     public static void cannonImpact(ServerLevel level,BlockPos pos,net.minecraft.world.entity.Entity shot) {
         // CBC handles penetration and block destruction. Snapshot repairable material before it does.
-        strike(level,pos,true,shot instanceof net.minecraft.world.entity.projectile.Projectile p && CrewFleet.aboard(p.getOwner()));
+        strike(level,pos,true,CrewFleet.blow(level,pos,shot instanceof net.minecraft.world.entity.projectile.Projectile p?p.getOwner():null));
     }
 
     /** A shot went through a sail. */
-    static void canvas(ServerLevel level,BlockPos pos,net.minecraft.world.entity.projectile.Projectile shot) { strike(level,pos,false,CrewFleet.aboard(shot.getOwner())); }
+    static void canvas(ServerLevel level,BlockPos pos,net.minecraft.world.entity.projectile.Projectile shot) { strike(level,pos,false,CrewFleet.blow(level,pos,shot.getOwner())); }
     static void strike(ServerLevel level,BlockPos pos,boolean blast) { strike(level,pos,blast,false); }
     private static void strike(ServerLevel level,BlockPos pos,boolean blast,boolean crew) {
         var ship = Sable.HELPER.getContaining(level,pos);
