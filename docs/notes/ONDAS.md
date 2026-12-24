@@ -65,7 +65,7 @@ Cenas: `praia`, `falesia` (ergue uma muralha), `terra`, `clima`, `vitrine` (curt
 ### O que o jogador sente
 
 - De 44 blocos até a areia a água puxa para o mar antes da crista, empurra para a praia com ela e volta devagar. O puxão cresce chegando perto.
-- Antes da arrebentação ida e volta se compensam: uma boia a 40 blocos balança e fica por ali. Da arrebentação para dentro a onda traz tudo para a areia, com um repuxo mais fraco por baixo entre uma onda e outra.
+- Antes da arrebentação ida e volta se compensam: uma boia a 40 blocos vai e volta e fica por ali. Da arrebentação para dentro a onda traz tudo para a areia, com um repuxo mais fraco por baixo entre uma onda e outra.
 - A onda quebrada arrasta quem está na superfície. Mergulhar por baixo dela funciona: a força some entre 0,6 e 2,2 blocos de fundo.
 - Agachar segura melhor com o pé no chão.
 - Barco pequeno pego de lado por onda quebrando vira e joga os passageiros na água. De frente ele passa.

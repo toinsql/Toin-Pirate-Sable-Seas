@@ -20,9 +20,12 @@ public final class NavalPhysics {
     private static final double SWELL=5;
     /** Pull of a breaking wave on the hull in it, per second. */
     private static final double BORE=1.4;
+    /** Share of the pull and push of a beach that a hull takes on at once. The water around it speeds up and slows down as a whole. */
+    private static final double SURGE=.6;
     private static final Map<ServerSubLevel,State> states=new WeakHashMap<>();
     private static final class State {
-        double protection;
+        double protection,surfX,surfZ;
+        long surfTick;
         boolean mounted;
         BlockPos exposed;
         double drag;
@@ -164,6 +167,7 @@ public final class NavalPhysics {
         double wet=0,front=0,side=0,wetLava=0,total=0,mass=data.getMass();
         // Stiffness and damping of the waterline, used to keep light rafts stable at 20 ticks per second.
         double stiff=0,damp=0,stiffTurn=0,dampTurn=0,rise=0,flowX=0,flowZ=0,solid=0,awash=0,slideX=0,slideZ=0,surfX=0,surfZ=0;
+        boolean beach=false;
         var sea=SeaField.of(l,ship);
         double scale=Math.abs(t[7]*t[8]*t[9]);
         double ux=Math.abs(up.x*t[7]),uy=Math.abs(up.y*t[8]),uz=Math.abs(up.z*t[9]);
@@ -192,6 +196,7 @@ public final class NavalPhysics {
             }
             total+=dv;rise+=dv*sea.vy;
             if(sea.surf){
+                beach=true;
                 surfX+=dv*sea.breakers.flowX;surfZ+=dv*sea.breakers.flowZ;
                 breaker(sea.breakers,density*dv,mass,r,v,w,water);
             }
@@ -257,10 +262,15 @@ public final class NavalPhysics {
             relative.sub(current.vx()*20,0,current.vz()*20);
             flowX=current.vx()*20;flowZ=current.vz()*20;
         }
-        if(surfX!=0 || surfZ!=0){
+        if(beach){
             surfX/=total;surfZ/=total;
             relative.sub(surfX,0,surfZ);
             flowX+=surfX;flowZ+=surfZ;
+            // What comes in with one wave goes out before the next, so this never adds up to way.
+            boolean steady=state.surfTick==l.getGameTime()-1;
+            double share=SURGE*Math.min(1,total/mass)/DT*mass;
+            if(steady)water.f.add(share*Math.clamp(surfX-state.surfX,-.5,.5),0,share*Math.clamp(surfZ-state.surfZ,-.5,.5));
+            state.surfX=surfX;state.surfZ=surfZ;state.surfTick=l.getGameTime();
         }
         var bow=q.transform(shape.longZ?new Vector3d(0,0,1):new Vector3d(1,0,0));
         bow.y=0;

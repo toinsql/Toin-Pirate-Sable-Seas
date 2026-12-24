@@ -1,8 +1,21 @@
 # Sable Seas - Progress
 
+## 24/12/2026 — Física das ondas da praia na 0.9.0
+
+Em `ondas-e-praias`, em cima do casco testado em `37922f2` (merge, sem tocar em `navios-tripulados`). [Como funciona e o que conferir ao juntar](docs/notes/ONDAS.md#física).
+
+- A água que empurra sai da mesma conta da onda que aparece: `SurfMotion` usa os tiles, a hora do mundo e o perfil do desenho. Média de 0,10 bloco de diferença entre as duas em 256 mil pontos. O pior caso, 0,84, é na frente quase vertical, amaciada de propósito.
+- De 44 blocos até a areia o mar puxa antes da crista, empurra com ela e volta. Antes da arrebentação ida e volta se compensam. Dela para dentro a onda traz tudo para a praia.
+- Jogador, bicho, item, barco e navio sentem altura, inclinação, correnteza e o rolo de espuma. Mergulhar por baixo escapa do rolo, agachar segura. Barco pego de lado vira. Na areia, a água que sobe empurra e puxa.
+- O servidor resolve só as praias onde alguém pergunta, em fatias de 0,2 ms por tick, na thread de prioridade mínima, e esquece depois de um minuto.
+- O casco lê uma malha própria, mais fina, e só nos pontos que toca. Longe da praia nada disso roda.
+- As forças antigas de costa (`ReturnCurrentMath`, `WaveSurgeMath` e o empurrão da onda refratada) descansam onde a onda da praia manda.
+- Opções no servidor: `physics`, `current` e `capsize_boats`.
+@@MEDIDAS@@
+
 ## 24/12/2026 — Ondas que quebram e praias vivas na 0.8.0
 
-Em `ondas-e-praias`, a partir de `navios-tripulados` em `22f0973`. Só aparência e som. A física está desenhada e espera o casco assentar. [Guia, formato dos arquivos, desenho da física e lista para juntar](docs/notes/ONDAS.md).
+Em `ondas-e-praias`, a partir de `navios-tripulados` em `22f0973`. Só aparência e som. A física veio na 0.9.0. [Guia, formato dos arquivos e lista para juntar](docs/notes/ONDAS.md).
 
 - Pacote novo `surf/`, com a conta separada do jogo e testada sem ele, e `client/Surf*` para ler o terreno e desenhar. Arquivos que já existiam mudaram 15 linhas.
 - `SurfSolver` marcha as cristas a partir da linha da praia, com a velocidade que a profundidade permite. A onda vira para encarar a areia e quebra onde a altura passa de 0,74 da profundidade. O fundo gerado despenca perto da areia, então a praia ganha um banco que só as ondas sentem. Paredão não ganha: ali a onda chega inteira e estoura para cima.

@@ -29,6 +29,8 @@ gradle.beforeProject { project ->
                 include 'create*.jar', 'sable*.jar', 'player-animation*.jar'
                 if(project.hasProperty('iris')) include 'sodium*.jar', 'iris*.jar'
             }
+            // Só a cena fisica precisa: sem o Create Big Cannons o corsário não existe.
+            from('run/cannons') { include '*.jar' }
             into(dir.map { it.dir('mods') })
             doLast {
                 def game = dir.get()
