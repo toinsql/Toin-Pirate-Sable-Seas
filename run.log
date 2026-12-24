@@ -1,0 +1,804 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Creating Minecraft artifacts without recompilation.
+
+> Task :createMinecraftArtifacts UP-TO-DATE
+> Task :compileJava
+> Task :processResources UP-TO-DATE
+> Task :classes
+> Task :prepareSurfTrial
+
+> Task :downloadAssets
+Loaded 131 artifacts from /home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/build/tmp/downloadAssets/nfrt_artifact_manifest.properties
+Downloading asset index 17
+Using Minecraft asset root: /home/runner/.gradle/caches/neoformruntime/assets
+  ↓ https://piston-meta.mojang.com/v1/packages/c1feca4b523888876f22164a64feb377e463085f/17.json
+100/3890 downloads
+200/3890 downloads
+300/3890 downloads
+400/3890 downloads
+500/3890 downloads
+600/3890 downloads
+700/3890 downloads
+800/3890 downloads
+900/3890 downloads
+1000/3890 downloads
+1100/3890 downloads
+1200/3890 downloads
+1300/3890 downloads
+1400/3890 downloads
+1500/3890 downloads
+1600/3890 downloads
+1700/3890 downloads
+1800/3890 downloads
+1900/3890 downloads
+2000/3890 downloads
+2100/3890 downloads
+2200/3890 downloads
+2300/3890 downloads
+2400/3890 downloads
+2500/3890 downloads
+2600/3890 downloads
+2700/3890 downloads
+2800/3890 downloads
+2900/3890 downloads
+3000/3890 downloads
+3100/3890 downloads
+3200/3890 downloads
+3300/3890 downloads
+3400/3890 downloads
+3500/3890 downloads
+3600/3890 downloads
+3700/3890 downloads
+3800/3890 downloads
+Downloaded 3890 files with a total size of 790 MiB
+
+> Task :writeSurfTrialLegacyClasspath
+> Task :prepareSurfTrialRun
+
+> Task :runSurfTrial
+WARN StatusConsoleListener Advanced terminal features are not available in this environment
+[16:04:24] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeserverdev, --gameDir, ., --fml.fmlVersion, 4.0.43, --fml.mcVersion, 1.21.1, --fml.neoForgeVersion, 21.1.244, --fml.neoFormVersion, 20240808.144430]
+[16:04:24] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: JVM identified as Eclipse Adoptium OpenJDK 64-Bit Server VM 21.0.13.1+2-LTS
+[16:04:24] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher 11.0.5+main.901c6ea8 starting: java version 21.0.13.1 by Eclipse Adoptium; OS Linux arch amd64 version 7.0.0-1024-azure
+[16:04:24] [main/INFO] [ne.ne.fm.lo.ImmediateWindowHandler/]: ImmediateWindowProvider not loading because launch target is forgeserverdev
+[16:04:24] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.15.2+mixin.0.8.7/2af2f021d8e02a0220dc27a7a72b4666d66d44ca/sponge-mixin-0.15.2+mixin.0.8.7.jar%2394!/ Service=ModLauncher Env=SERVER
+[16:04:24] [main/WARN] [ne.ne.ja.se.JarSelector/]: Attempted to select a dependency jar for JarJar which was passed in as source: sablecompanion. Using Mod File: /home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/build/surf-trial/1798128240045/mods/sable-companion-common-1.21.1-1.6.0.jar
+[16:04:24] [main/INFO] [ne.ne.fm.lo.mo.lo.JarInJarDependencyLocator/]: Found 12 dependencies adding them to mods collection
+[16:04:24] [main/INFO] [ne.ne.fm.lo.mo.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Create 6.0.10 (create)
+		Create Aeronautics 1.3.2 (aeronautics)
+		Create Aeronautics 1.3.2 (aeronautics_bundled)
+		Create Big Cannons 5.11.7 (createbigcannons)
+		Create Offroad 1.3.2 (offroad)
+		Create Simulated 1.3.2 (simulated)
+		Flywheel 1.0.6 (flywheel)
+		Minecraft 1.21.1 (minecraft)
+		NeoForge 21.1.244 (neoforge)
+		Player Animator 2.0.4+1.21.1 (playeranimator)
+		Ponder 1.0.82+mc1.21.1 (ponder)
+		Ritchie's Projectile Library 2.1.2 (ritchiesprojectilelib)
+		Sable 2.0.5 (sable)
+		Sable Companion 1.6.0 (sablecompanion)
+		Toin Pirate Sable Seas 0.9.0 (sableseas)
+		Veil 4.3.2 (veil)
+[16:04:25] [main/INFO] [mixin/]: Compatibility level set to JAVA_17
+[16:04:25] [main/INFO] [mixin/]: Compatibility level set to JAVA_21
+[16:04:25] [main/INFO] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeserverdev' with arguments [--gameDir, .]
+[16:04:26] [main/WARN] [mixin/]: Reference map 'simulated.refmap.json' for simulated.mixins.json could not be read. If this is a development environment you can ignore this message
+[16:04:26] [main/WARN] [mixin/]: Reference map 'aeronautics.refmap.json' for aeronautics.mixins.json could not be read. If this is a development environment you can ignore this message
+[16:04:26] [main/WARN] [mixin/]: Reference map 'ponder.refmap.json' for ponder-common.mixins.json could not be read. If this is a development environment you can ignore this message
+[16:04:26] [main/INFO] [de.ry.sa.mi.AbstractSableMixinPlugin/]: Using Vanilla renderer mixins
+[16:04:26] [main/INFO] [de.ry.sa.mi.AbstractSableMixinPlugin/]: Using Vanilla renderer mixins
+[16:04:26] [main/WARN] [mixin/]: Reference map 'offroad.refmap.json' for offroad.mixins.json could not be read. If this is a development environment you can ignore this message
+[16:04:26] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[16:04:26] [main/WARN] [mixin/]: @Mixin target xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity was not found createbigcannons.mixins.json:compat.framedblocks.FramedAdjustableDoubleBlockEntityAccessor from mod createbigcannons
+[16:04:26] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[16:04:27] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[16:04:27] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.3).
+[16:04:35] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[16:04:35] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[16:04:35] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[16:04:35] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[16:04:35] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[16:04:35] [modloading-worker-0/INFO] [Veil/]: Veil is initializing.
+[16:04:36] [modloading-worker-0/INFO] [co.si.cr.Create/]: Create 6.0.10 initializing! Commit hash: ac0c444d9828da3453ae8cc65338e8de063286fb
+[16:04:36] [modloading-worker-0/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.244, for MC 1.21.1
+[16:04:37] [modloading-worker-0/INFO] [de.ry.sa.Sable/]: Sable loaded!
+[16:04:40] [main/ERROR] [minecraft/Settings]: Failed to load properties from file: server.properties
+java.nio.file.NoSuchFileException: server.properties
+	at java.base/sun.nio.fs.UnixException.translateToIOException(UnixException.java:92) ~[?:?] {}
+	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:106) ~[?:?] {}
+	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:111) ~[?:?] {}
+	at java.base/sun.nio.fs.UnixFileSystemProvider.newByteChannel(UnixFileSystemProvider.java:261) ~[?:?] {}
+	at java.base/java.nio.file.Files.newByteChannel(Files.java:380) ~[?:?] {}
+	at java.base/java.nio.file.Files.newByteChannel(Files.java:432) ~[?:?] {}
+	at java.base/java.nio.file.spi.FileSystemProvider.newInputStream(FileSystemProvider.java:420) ~[?:?] {}
+	at java.base/java.nio.file.Files.newInputStream(Files.java:160) ~[?:?] {}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.dedicated.Settings.loadFromFile(Settings.java:38) ~[neoforge-21.1.244.jar%23132!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.dedicated.DedicatedServerProperties.fromFile(DedicatedServerProperties.java:132) ~[neoforge-21.1.244.jar%23132!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.dedicated.DedicatedServerSettings.<init>(DedicatedServerSettings.java:12) ~[neoforge-21.1.244.jar%23132!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.Main.main(Main.java:125) ~[neoforge-21.1.244.jar%23132!/:?] {re:classloading}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.43.jar%23102!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.CommonLaunchHandler.serverService(CommonLaunchHandler.java:128) ~[loader-4.0.43.jar%23102!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.NeoForgeServerDevLaunchHandler.runService(NeoForgeServerDevLaunchHandler.java:23) ~[loader-4.0.43.jar%23102!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.43.jar%23102!/:4.0] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%2382!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%2382!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%2382!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%2382!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%2382!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%2382!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%2382!/:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?] {}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?] {}
+[16:04:40] [main/INFO] [mojang/YggdrasilAuthenticationService]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[16:04:40] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [create] Starting version check at https://api.modrinth.com/updates/create/forge_updates.json?neoforge=only
+[16:04:40] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/build/moddev/artifacts/neoforge-21.1.244.jar%23132!/assets/.mcassetsroot' uses unexpected schema
+[16:04:40] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/build/moddev/artifacts/neoforge-21.1.244.jar%23132!/data/.mcassetsroot' uses unexpected schema
+[16:04:40] [main/INFO] [co.si.cr.Create/]: Created 157 recipes which will be injected into the game
+[16:04:40] [main/INFO] [co.si.cr.Create/]: Created 0 tags which will be injected into the game
+[16:04:40] [main/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: [sableseas_surf, minecraft]
+[16:04:40] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [create] Found status: OUTDATED Current: 6.0.10 Target: 6.0.10+mc1.21.1
+[16:04:42] [main/INFO] [minecraft/RecipeManager]: Loaded 3134 recipes
+[16:04:42] [main/INFO] [minecraft/AdvancementTree]: Loaded 2719 advancements
+[16:04:42] [main/INFO] [co.to.pi.cr.ShipDefinitions/]: Loaded 3 crewed ships
+[16:04:43] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:overworld] using RapierPhysicsPipelineProvider
+[16:04:43] [Server thread/INFO] [de.ry.sa.Sable/]: Using game directory relative Sable Rapier native directory /home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/build/surf-trial/1798128240045/.sable/natives
+[2026-12-24T16:04:44.107423920Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[16:04:44] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:the_end] using RapierPhysicsPipelineProvider
+[2026-12-24T16:04:44.647165230Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[16:04:44] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:the_nether] using RapierPhysicsPipelineProvider
+[2026-12-24T16:04:44.706928848Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[16:04:44] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[16:04:44] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[16:04:45] [Server thread/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 353 ms
+[16:04:45] [Server thread/INFO] [minecraft/GameTestServer]: Started game test server
+[16:04:45] [Server thread/INFO] [ne.ne.ne.se.pe.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[16:04:45] [Server thread/INFO] [co.to.pi.co.ae.SableSubLevelHandler/]: [SableSeas] Successfully linked to Sable SubLevel physics subsystem! (serverContainer: getContainer, clientContainer: null, handleOf: of, addVelocity: addLinearAndAngularVelocity, applyImpulse: applyLinearAndAngularImpulse)
+[16:04:45] [Server thread/INFO] [minecraft/GameTestServer]: 26 tests are now running at position -13545394, -59, 3520!
+[16:04:45] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio4:0' (1 tests)...
+[16:04:45] [Server thread/INFO] [minecraft/GameTestServer]: [                          ]
+[16:04:45] [Server thread/INFO] [minecraft/GameTestServer]: [                          ]
+NAVIOS mar pronto em 3678 ms, nivel do mar 63
+[16:04:50] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 2966ms or 59 ticks behind
+[16:04:52] [Server thread/INFO] [minecraft/GameTestServer]: [_                         ]
+[16:04:55] [Server thread/INFO] [minecraft/GameTestServer]: [_                         ]
+[16:04:56] [Server thread/INFO] [minecraft/GameTestServer]: [_                         ]
+NAVIOS viagem: 18740 letras de save, 15 a bordo
+[16:04:56] [Server thread/INFO] [minecraft/GameTestServer]: [_                         ]
+[16:04:56] [Server thread/INFO] [minecraft/GameTestServer]: [_                         ]
+NAVIOS viagem volta pos 108.0 63.43 95.9 rumo -90 vel 1.50 prumo 1.000 calado 6.23 fundo 14 agua 0.00 gente 15 postos 16 simulados 6 humor PATROL
+[16:04:56] [Server thread/INFO] [minecraft/GameTestServer]: [_                         ]
+[16:04:57] [Server thread/INFO] [minecraft/GameTestServer]: [_                         ]
+[16:04:57] [Server thread/INFO] [minecraft/GameTestServer]: [_                         ]
+[16:04:57] [Server thread/INFO] [minecraft/GameTestServer]: [_                         ]
+[16:04:57] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'praia1:0' (1 tests)...
+[16:04:57] [Server thread/INFO] [minecraft/GameTestServer]: [+                         ]
+[16:04:57] [Server thread/INFO] [minecraft/GameTestServer]: [+                         ]
+[16:04:57] [Server thread/INFO] [minecraft/GameTestServer]: [+                         ]
+[16:05:00] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:00] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:00] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:01] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:01] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+PRAIA praia pronta em 98 ticks: 448 chunks lidos, 10 quadrados, 72.8 ms no servidor, 557 ms fora dele
+[16:05:02] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:02] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:02] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:02] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:02] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:02] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:02] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:02] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:02] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:02] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:03] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:03] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:03] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:03] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:03] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:03] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:03] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:03] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:03] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:03] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:03] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:03] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:03] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:03] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:03] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:03] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:03] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:03] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:03] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:04] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:04] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:04] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:04] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:04] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:04] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:04] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:04] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:04] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:04] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:04] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:04] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:04] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:04] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:04] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:04] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:04] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:04] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:04] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:04] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:04] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:04] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:04] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:04] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:04] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:04] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:05] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:05] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:05] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:05] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:05] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:05] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:05] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:05] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:05] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:05] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:05] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:05] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:05] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:05] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:05] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:05] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:05] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:05] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:05] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:05] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:05] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:05] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:05] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:05] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:05] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:05] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:05] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:05] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:05] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:05] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:05] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:05] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:05] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:06] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:06] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:06] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:06] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:06] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:06] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:06] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:06] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:06] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:06] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:06] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:06] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:06] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:06] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:06] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:06] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:06] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:06] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:06] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:06] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:06] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:06] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:06] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:06] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:06] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:06] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:06] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:06] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:06] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:06] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:06] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:06] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:06] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:06] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:06] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:07] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+[16:05:07] [Server thread/INFO] [minecraft/GameTestServer]: [+_                        ]
+PRAIA onda na praia ate 1.69 blocos, superficie de 62.89 a 64.68
+PRAIA item: solto a 40 blocos, foi de 39.3 a 40.0, acabou a 39.5; puxado ate 0.08, empurrado ate 0.35, no maximo 0.36 blocos/s, tranco ate 0.06
+PRAIA barco vazio: solto a 40 blocos, foi de 39.8 a 40.1, acabou a 40.0; puxado ate 0.06, empurrado ate 0.24, no maximo 0.24 blocos/s, tranco ate 0.03
+PRAIA porco nadando: solto a 40 blocos, foi de 39.2 a 40.0, acabou a 39.2; puxado ate 0.03, empurrado ate 0.43, no maximo 0.43 blocos/s, tranco ate 0.07
+PRAIA item: solto a 30 blocos, foi de 25.3 a 30.7, acabou a 25.6; puxado ate 0.80, empurrado ate 2.14, no maximo 2.15 blocos/s, tranco ate 0.22
+PRAIA barco vazio: solto a 30 blocos, foi de 29.6 a 32.5, acabou a 31.8; puxado ate 0.49, empurrado ate 1.12, no maximo 1.13 blocos/s, tranco ate 0.13
+PRAIA porco nadando: solto a 30 blocos, foi de 21.8 a 30.1, acabou a 21.8; puxado ate 0.88, empurrado ate 1.69, no maximo 1.69 blocos/s, tranco ate 0.30
+PRAIA item: solto a 18 blocos, foi de 0.1 a 20.1, acabou a 0.1; puxado ate 1.24, empurrado ate 3.35, no maximo 3.35 blocos/s, tranco ate 0.87
+PRAIA barco vazio: solto a 18 blocos, foi de 18.0 a 22.5, acabou a 21.1; puxado ate 0.52, empurrado ate 1.04, no maximo 1.04 blocos/s, tranco ate 0.11
+PRAIA porco nadando: solto a 18 blocos, foi de -3.9 a 19.8, acabou a -3.9; puxado ate 0.75, empurrado ate 4.13, no maximo 4.13 blocos/s, tranco ate 1.53
+PRAIA item: solto a 10 blocos, foi de -3.9 a 10.1, acabou a -3.9; puxado ate 0.60, empurrado ate 3.95, no maximo 3.95 blocos/s, tranco ate 0.81
+PRAIA barco vazio: solto a 10 blocos, foi de 9.1 a 13.9, acabou a 13.9; puxado ate 0.46, empurrado ate 0.84, no maximo 0.84 blocos/s, tranco ate 0.10
+PRAIA porco nadando: solto a 10 blocos, foi de -7.6 a 10.0, acabou a -7.6; puxado ate 0.10, empurrado ate 3.98, no maximo 3.98 blocos/s, tranco ate 1.44
+PRAIA pessoa em pe: solto a 7 blocos, foi de -7.7 a 7.5, acabou a -7.7; puxado ate 0.73, empurrado ate 3.02, no maximo 3.02 blocos/s, tranco ate 0.77
+PRAIA pessoa em pe: solto a 3 blocos, foi de -7.7 a 4.3, acabou a -7.7; puxado ate 0.74, empurrado ate 2.44, no maximo 2.44 blocos/s, tranco ate 1.35
+PRAIA pessoa em pe: solto a -1 blocos, foi de -7.7 a -0.3, acabou a -7.7; puxado ate 0.37, empurrado ate 0.93, no maximo 0.93 blocos/s, tranco ate 0.66
+PRAIA pessoa em pe: solto a -3 blocos, foi de -7.7 a -2.7, acabou a -7.7; puxado ate 0.24, empurrado ate 0.82, no maximo 0.82 blocos/s, tranco ate 0.28
+[16:05:07] [Server thread/ERROR] [minecraft/LogTestReporter]: soltos failed at -13545382, -60, 3520! [nao boia direito porco nadando: solto a 40 blocos, foi de 39.2 a 40.0, acabou a 39.2; puxado ate 0.03, empurrado ate 0.43, no maximo 0.43 blocos/s, tranco ate 0.07, a onda nao trouxe barco vazio: solto a 18 blocos, foi de 18.0 a 22.5, acabou a 21.1; puxado ate 0.52, empurrado ate 1.04, no maximo 1.04 blocos/s, tranco ate 0.11]
+[16:05:07] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'praia2:0' (1 tests)...
+[16:05:07] [Server thread/INFO] [minecraft/GameTestServer]: [+X                        ]
+[16:05:08] [Server thread/INFO] [minecraft/GameTestServer]: [+X_                       ]
+PRAIA praia pronta em 22 ticks: 616 chunks lidos, 13 quadrados, 115.3 ms no servidor, 580 ms fora dele
+[16:05:08] [Server thread/INFO] [minecraft/GameTestServer]: [+X_                       ]
+[16:05:08] [Server thread/INFO] [minecraft/GameTestServer]: [+X_                       ]
+[16:05:08] [Server thread/INFO] [minecraft/GameTestServer]: [+X_                       ]
+[16:05:09] [Server thread/INFO] [minecraft/GameTestServer]: [+X_                       ]
+[16:05:09] [Server thread/INFO] [minecraft/GameTestServer]: [+X_                       ]
+[16:05:09] [Server thread/INFO] [minecraft/GameTestServer]: [+X_                       ]
+[16:05:09] [Server thread/INFO] [minecraft/GameTestServer]: [+X_                       ]
+[16:05:09] [Server thread/INFO] [minecraft/GameTestServer]: [+X_                       ]
+[16:05:09] [Server thread/INFO] [minecraft/GameTestServer]: [+X_                       ]
+[16:05:09] [Server thread/INFO] [minecraft/GameTestServer]: [+X_                       ]
+[16:05:09] [Server thread/INFO] [minecraft/GameTestServer]: [+X_                       ]
+[16:05:09] [Server thread/INFO] [minecraft/GameTestServer]: [+X_                       ]
+[16:05:09] [Server thread/INFO] [minecraft/GameTestServer]: [+X_                       ]
+[16:05:09] [Server thread/INFO] [minecraft/GameTestServer]: [+X_                       ]
+[16:05:09] [Server thread/INFO] [minecraft/GameTestServer]: [+X_                       ]
+[16:05:09] [Server thread/INFO] [minecraft/GameTestServer]: [+X_                       ]
+[16:05:09] [Server thread/INFO] [minecraft/GameTestServer]: [+X_                       ]
+[16:05:09] [Server thread/INFO] [minecraft/GameTestServer]: [+X_                       ]
+[16:05:09] [Server thread/INFO] [minecraft/GameTestServer]: [+X_                       ]
+[16:05:09] [Server thread/INFO] [minecraft/GameTestServer]: [+X_                       ]
+[16:05:09] [Server thread/INFO] [minecraft/GameTestServer]: [+X_                       ]
+[16:05:09] [Server thread/INFO] [minecraft/GameTestServer]: [+X_                       ]
+[16:05:09] [Server thread/INFO] [minecraft/GameTestServer]: [+X_                       ]
+[16:05:09] [Server thread/INFO] [minecraft/GameTestServer]: [+X_                       ]
+[16:05:09] [Server thread/INFO] [minecraft/GameTestServer]: [+X_                       ]
+[16:05:09] [Server thread/INFO] [minecraft/GameTestServer]: [+X_                       ]
+[16:05:09] [Server thread/INFO] [minecraft/GameTestServer]: [+X_                       ]
+[16:05:09] [Server thread/INFO] [minecraft/GameTestServer]: [+X_                       ]
+[16:05:09] [Server thread/INFO] [minecraft/GameTestServer]: [+X_                       ]
+[16:05:09] [Server thread/INFO] [minecraft/GameTestServer]: [+X_                       ]
+[16:05:09] [Server thread/INFO] [minecraft/GameTestServer]: [+X_                       ]
+[16:05:10] [Server thread/INFO] [minecraft/GameTestServer]: [+X_                       ]
+[16:05:10] [Server thread/INFO] [minecraft/GameTestServer]: [+X_                       ]
+[16:05:10] [Server thread/INFO] [minecraft/GameTestServer]: [+X_                       ]
+[16:05:10] [Server thread/INFO] [minecraft/GameTestServer]: [+X_                       ]
+[16:05:10] [Server thread/INFO] [minecraft/GameTestServer]: [+X_                       ]
+[16:05:10] [Server thread/INFO] [minecraft/GameTestServer]: [+X_                       ]
+[16:05:10] [Server thread/INFO] [minecraft/GameTestServer]: [+X_                       ]
+[16:05:10] [Server thread/INFO] [minecraft/GameTestServer]: [+X_                       ]
+[16:05:10] [Server thread/INFO] [minecraft/GameTestServer]: [+X_                       ]
+[16:05:10] [Server thread/INFO] [minecraft/GameTestServer]: [+X_                       ]
+[16:05:10] [Server thread/INFO] [minecraft/GameTestServer]: [+X_                       ]
+[16:05:10] [Server thread/INFO] [minecraft/GameTestServer]: [+X_                       ]
+[16:05:10] [Server thread/INFO] [minecraft/GameTestServer]: [+X_                       ]
+[16:05:10] [Server thread/INFO] [minecraft/GameTestServer]: [+X_                       ]
+PRAIA barco de lado: virou no tick -1; de frente: nao virou
+[16:05:10] [Server thread/ERROR] [minecraft/LogTestReporter]: barco failed at -13545370, -60, 3520! a onda nao virou o barco de lado
+[16:05:10] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio3:0' (1 tests)...
+[16:05:10] [Server thread/INFO] [minecraft/GameTestServer]: [+XX                       ]
+[16:05:10] [Server thread/INFO] [minecraft/GameTestServer]: [+XX                       ]
+NAVIOS posse: 1307 blocos
+[16:05:11] [Server thread/INFO] [minecraft/GameTestServer]: [+XX_                      ]
+[16:05:11] [Server thread/INFO] [minecraft/GameTestServer]: [+XX_                      ]
+[16:05:12] [Server thread/INFO] [minecraft/GameTestServer]: [+XX_                      ]
+[16:05:12] [Server thread/INFO] [minecraft/GameTestServer]: [+XX_                      ]
+[16:05:12] [Server thread/INFO] [minecraft/GameTestServer]: [+XX_                      ]
+[16:05:12] [Server thread/INFO] [minecraft/GameTestServer]: [+XX_                      ]
+[16:05:12] [Server thread/INFO] [minecraft/GameTestServer]: [+XX_                      ]
+[16:05:13] [Server thread/INFO] [minecraft/GameTestServer]: [+XX_                      ]
+[16:05:13] [Server thread/INFO] [minecraft/GameTestServer]: [+XX_                      ]
+[16:05:13] [Server thread/INFO] [minecraft/GameTestServer]: [+XX_                      ]
+[16:05:13] [Server thread/INFO] [minecraft/GameTestServer]: [+XX_                      ]
+[16:05:13] [Server thread/INFO] [minecraft/GameTestServer]: [+XX_                      ]
+NAVIOS posse simulado 4 pos 110.9 63.43 96.0 rumo -90 vel 0.80 prumo 1.000 calado 6.09 fundo 14 agua 0.00 gente 15 postos 16 simulados 5 humor MANUAL
+[16:05:13] [Server thread/INFO] [minecraft/LivingEntity]: Named entity Vindicator['Capitão Barba-Rala'/58, l='ServerLevel[Test Level]', x=98.12, y=68.90, z=93.94] died: Capitão Barba-Rala was killed
+[16:05:14] [Server thread/INFO] [minecraft/GameTestServer]: [+XX_                      ]
+[16:05:14] [Server thread/INFO] [minecraft/GameTestServer]: [+XX_                      ]
+[16:05:14] [Server thread/INFO] [minecraft/GameTestServer]: [+XX_                      ]
+[16:05:14] [Server thread/INFO] [minecraft/GameTestServer]: [+XX_                      ]
+NAVIOS posse rolamento false
+NAVIOS posse: simulados que sobraram 0, trocados 0, canhoes 6, carregados 3
+[16:05:14] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio2:0' (1 tests)...
+[16:05:15] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+                      ]
+[16:05:15] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+_                     ]
+[16:05:16] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+_                     ]
+NAVIOS bateria a pos 82.9 63.45 60.0 rumo -83 vel 2.40 prumo 1.000 calado 6.24 fundo 14 agua 0.00 gente 15 postos 16 simulados 5 humor CHASE alvo 98 tiros 0
+[16:05:16] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+_                     ]
+NAVIOS bateria b pos 153.8 63.43 129.9 rumo -90 vel 1.20 prumo 1.000 calado 6.15 fundo 14 agua 0.00 gente 12 postos 16 simulados 6 humor MANUAL
+[16:05:16] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+_                     ]
+[16:05:16] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+_                     ]
+NAVIOS bateria a pos 94.9 63.49 63.9 rumo -58 vel 5.27 prumo 0.997 calado 7.06 fundo 14 agua 0.00 gente 15 postos 16 simulados 6 humor CHASE alvo 90 tiros 0
+[16:05:16] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+_                     ]
+[16:05:17] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+_                     ]
+[16:05:17] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+_                     ]
+NAVIOS bateria a pos 108.5 63.47 73.6 rumo -50 vel 5.58 prumo 0.999 calado 7.01 fundo 14 agua 0.00 gente 15 postos 16 simulados 5 humor CHASE alvo 76 tiros 0
+[16:05:17] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+_                     ]
+NAVIOS bateria b pos 161.7 63.44 129.9 rumo -90 vel 1.35 prumo 1.000 calado 6.17 fundo 14 agua 0.00 gente 12 postos 16 simulados 5 humor MANUAL
+[16:05:17] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+_                     ]
+[16:05:17] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+_                     ]
+NAVIOS bateria a pos 121.9 63.47 84.7 rumo -56 vel 5.66 prumo 0.999 calado 6.87 fundo 14 agua 0.00 gente 15 postos 16 simulados 4 humor CHASE alvo 62 tiros 0
+[16:05:18] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+_                     ]
+[16:05:18] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+_                     ]
+[16:05:18] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+_                     ]
+NAVIOS bateria a pos 136.1 63.47 91.5 rumo -84 vel 4.54 prumo 0.996 calado 7.17 fundo 14 agua 0.00 gente 15 postos 16 simulados 7 humor CHASE alvo 50 tiros 0
+[16:05:18] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+_                     ]
+NAVIOS bateria b pos 169.9 63.43 129.9 rumo -90 vel 1.32 prumo 1.000 calado 6.16 fundo 14 agua 0.00 gente 12 postos 16 simulados 5 humor MANUAL
+[16:05:18] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+_                     ]
+[16:05:19] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+_                     ]
+NAVIOS bateria a pos 150.6 63.46 90.9 rumo -93 vel 4.81 prumo 0.999 calado 6.80 fundo 14 agua 0.00 gente 15 postos 16 simulados 4 humor ENGAGE alvo 44 tiros 0
+[16:05:19] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+_                     ]
+[16:05:19] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+_                     ]
+[16:05:19] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+_                     ]
+NAVIOS bateria a pos 164.6 63.46 91.2 rumo -82 vel 4.32 prumo 0.999 calado 6.80 fundo 14 agua 0.00 gente 15 postos 16 simulados 5 humor ENGAGE alvo 40 tiros 0
+[16:05:19] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+_                     ]
+NAVIOS bateria b pos 178.1 63.44 129.9 rumo -90 vel 1.34 prumo 1.000 calado 6.16 fundo 14 agua 0.00 gente 12 postos 16 simulados 5 humor MANUAL
+NAVIOS bateria custo 648 us por tick com dois navios
+NAVIOS bateria acertou depois de 426 ticks e 1 tiros
+[16:05:20] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio1:0' (1 tests)...
+[16:05:20] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++                     ]
+[16:05:20] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++                     ]
+NAVIOS leva: {HELM=1, CANNON=6, SAIL=4, POST=5} massa 795.6399999999994 proa north pos 90.0 63.42 96.0 rumo -0 vel 0.00 prumo 1.000 calado 62.89 fundo 14 agua 0.00 gente 15 postos 16 simulados 0 humor PATROL
+[16:05:20] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++_                    ]
+NAVIOS leva t pos 90.0 63.40 97.2 rumo 0 vel 1.71 prumo 1.000 calado 6.10 fundo 14 agua 0.00 gente 15 postos 16 simulados 2 humor MANUAL leme 0.0
+[16:05:21] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++_                    ]
+[16:05:21] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++_                    ]
+NAVIOS leva t pos 89.9 63.44 100.8 rumo -6 vel 1.90 prumo 1.000 calado 6.25 fundo 14 agua 0.00 gente 15 postos 16 simulados 7 humor MANUAL leme -38.0
+[16:05:21] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++_                    ]
+[16:05:21] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++_                    ]
+NAVIOS leva t pos 90.9 63.45 106.5 rumo -22 vel 3.79 prumo 0.999 calado 6.61 fundo 14 agua 0.00 gente 15 postos 16 simulados 7 humor MANUAL leme -38.0
+[16:05:22] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++_                    ]
+[16:05:22] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++_                    ]
+NAVIOS leva t pos 95.2 63.47 114.7 rumo -42 vel 5.10 prumo 0.997 calado 7.04 fundo 14 agua 0.00 gente 15 postos 16 simulados 7 humor MANUAL leme -38.0
+[16:05:22] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++_                    ]
+[16:05:22] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++_                    ]
+NAVIOS leva t pos 103.3 63.48 122.0 rumo -63 vel 5.43 prumo 0.995 calado 7.37 fundo 14 agua 0.00 gente 15 postos 16 simulados 8 humor MANUAL leme -20.851358996692788
+[16:05:22] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++_                    ]
+[16:05:22] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++_                    ]
+NAVIOS leva t pos 114.0 63.49 126.1 rumo -82 vel 5.85 prumo 0.995 calado 7.36 fundo 14 agua 0.00 gente 15 postos 16 simulados 7 humor MANUAL leme -3.049316553166417
+[16:05:23] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++_                    ]
+[16:05:23] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++_                    ]
+NAVIOS leva t pos 126.3 63.46 127.2 rumo -90 vel 6.16 prumo 0.998 calado 7.25 fundo 14 agua 0.00 gente 15 postos 16 simulados 8 humor MANUAL leme 1.8711949458889514
+[16:05:23] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++_                    ]
+[16:05:23] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++_                    ]
+NAVIOS leva t pos 139.2 63.48 127.0 rumo -92 vel 6.35 prumo 0.999 calado 7.02 fundo 14 agua 0.00 gente 15 postos 16 simulados 8 humor MANUAL leme 2.2082384847326906
+[16:05:23] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++_                    ]
+[16:05:23] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++_                    ]
+NAVIOS leva t pos 152.2 63.48 126.5 rumo -92 vel 6.43 prumo 0.999 calado 6.99 fundo 14 agua 0.00 gente 15 postos 16 simulados 7 humor MANUAL leme 1.437459943473688
+[16:05:24] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++_                    ]
+[16:05:24] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++_                    ]
+NAVIOS leva t pos 165.5 63.46 126.2 rumo -91 vel 6.50 prumo 0.999 calado 6.99 fundo 14 agua 0.00 gente 15 postos 16 simulados 5 humor MANUAL leme 0.7090853762336135
+[16:05:24] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++_                    ]
+[16:05:24] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++_                    ]
+NAVIOS leva t pos 178.9 63.48 126.0 rumo -90 vel 6.56 prumo 0.999 calado 6.99 fundo 14 agua 0.00 gente 15 postos 16 simulados 2 humor MANUAL leme 0.23840610255320818
+[16:05:24] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++_                    ]
+[16:05:24] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++_                    ]
+NAVIOS leva t pos 192.4 63.48 126.0 rumo -90 vel 6.58 prumo 0.999 calado 7.01 fundo 14 agua 0.00 gente 15 postos 16 simulados 1 humor MANUAL leme 0.04960931465119778
+[16:05:25] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++_                    ]
+[16:05:25] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++_                    ]
+NAVIOS leva t pos 205.9 63.47 126.0 rumo -90 vel 6.61 prumo 0.999 calado 7.04 fundo 14 agua 0.00 gente 15 postos 16 simulados 1 humor MANUAL leme 0.002767288049274917
+[16:05:25] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++_                    ]
+[16:05:25] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++_                    ]
+NAVIOS leva t pos 219.5 63.47 126.0 rumo -90 vel 6.64 prumo 0.999 calado 7.00 fundo 14 agua 0.00 gente 15 postos 16 simulados 1 humor MANUAL leme -0.02020386843545542
+[16:05:25] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++_                    ]
+[16:05:26] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++_                    ]
+NAVIOS leva t pos 233.2 63.47 126.0 rumo -90 vel 6.65 prumo 0.999 calado 6.99 fundo 14 agua 0.00 gente 15 postos 16 simulados 1 humor MANUAL leme -0.013032022372547667
+[16:05:26] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++_                    ]
+[16:05:26] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++_                    ]
+NAVIOS leva fim pos 246.8 63.47 126.0 rumo -90 vel 6.66 prumo 0.999 calado 7.07 fundo 14 agua 0.00 gente 15 postos 16 simulados 1 humor MANUAL
+[16:05:26] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'praia5:0' (1 tests)...
+[16:05:26] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++                    ]
+[16:05:26] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio7:0' (1 tests)...
+[16:05:26] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++                   ]
+[16:05:26] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++                   ]
+[16:05:27] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++_                  ]
+[16:05:27] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++_                  ]
+[16:05:27] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++_                  ]
+[16:05:27] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++_                  ]
+[16:05:27] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++_                  ]
+[16:05:27] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++_                  ]
+[16:05:27] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++_                  ]
+[16:05:28] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++_                  ]
+[16:05:28] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++_                  ]
+[16:05:28] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++_                  ]
+[16:05:28] [Server thread/INFO] [minecraft/Villager]: Villager Villager['Mestre Anselmo'/259, l='ServerLevel[Test Level]', x=163.27, y=62.50, z=123.27] died, message: 'Mestre Anselmo was shot by Pillager'
+[16:05:28] [Server thread/INFO] [minecraft/LivingEntity]: Named entity Villager['Mestre Anselmo'/259, l='ServerLevel[Test Level]', x=163.27, y=62.50, z=123.27] died: Mestre Anselmo was shot by Pillager
+[16:05:28] [Server thread/INFO] [minecraft/LivingEntity]: Named entity Vindicator['Capitão Sete Nós'/213, l='ServerLevel[Test Level]', x=110.97, y=69.33, z=93.90] died: Capitão Sete Nós was killed
+[16:05:28] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++_                  ]
+[16:05:28] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++_                  ]
+[16:05:28] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++_                  ]
+[16:05:29] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++_                  ]
+NAVIOS timao 280 angulo 30.0 rolamento true/2.5/4 rumo -85 vel 2.987023055391228 prumo 0.9995479616793777
+[16:05:29] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++_                  ]
+[16:05:29] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++_                  ]
+[16:05:29] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++_                  ]
+NAVIOS timao 350 angulo 35.0 rolamento true/0.0/4 rumo -65 vel 2.962078092809634 prumo 0.9995763491447317
+[16:05:30] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++_                  ]
+[16:05:30] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++_                  ]
+[16:05:30] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++_                  ]
+[16:05:30] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++_                  ]
+NAVIOS timao 420 angulo 35.0 rolamento true/0.0/4 rumo -45 vel 2.9011416957907183 prumo 0.9995598231096722
+[16:05:30] [Server thread/INFO] [minecraft/Villager]: Villager Villager['Leatherworker'/291, l='ServerLevel[Test Level]', x=262.87, y=62.53, z=135.51] died, message: 'Leatherworker was shot by Pillager'
+[16:05:31] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++_                  ]
+[16:05:31] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++_                  ]
+[16:05:31] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++_                  ]
+[16:05:31] [Server thread/INFO] [minecraft/Villager]: Villager Villager['Leatherworker'/290, l='ServerLevel[Test Level]', x=264.62, y=62.65, z=138.03] died, message: 'Leatherworker was shot by Pillager'
+NAVIOS timao 490 angulo 35.0 rolamento true/0.0/4 rumo -24 vel 3.0395355463603657 prumo 0.9996468773800913
+[16:05:31] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++_                  ]
+[16:05:31] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++_                  ]
+[16:05:32] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++_                  ]
+[16:05:32] [Server thread/INFO] [minecraft/Villager]: Villager Villager['Weaponsmith'/292, l='ServerLevel[Test Level]', x=263.60, y=62.52, z=138.04] died, message: 'Weaponsmith was shot by Pillager'
+[16:05:32] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++_                  ]
+NAVIOS timao 560 angulo 5.0 rolamento true/-2.5/4 rumo -7 vel 3.377434531984259 prumo 0.999456561216396
+[16:05:32] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++_                  ]
+[16:05:32] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++_                  ]
+[16:05:32] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++_                  ]
+NAVIOS timao 630 angulo -35.0 rolamento true/0.0/4 rumo -18 vel 3.3414284811290442 prumo 0.9991818469670153
+[16:05:32] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++_                  ]
+[16:05:33] [Server thread/INFO] [minecraft/Villager]: Villager Villager['Weaponsmith'/276, l='ServerLevel[Test Level]', x=215.86, y=62.58, z=133.67] died, message: 'Weaponsmith was shot by Pillager'
+[16:05:33] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[Test Level]'/minecraft:overworld
+[16:05:33] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[Test Level]'/minecraft:the_end
+[16:05:33] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[Test Level]'/minecraft:the_nether
+[16:05:33] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++_                  ]
+[16:05:33] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++_                  ]
+[16:05:33] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++_                  ]
+[16:05:33] [Server thread/INFO] [minecraft/Villager]: Villager Villager['Fletcher'/241, l='ServerLevel[Test Level]', x=160.36, y=62.53, z=144.44] died, message: 'Fletcher was slain by Capitão Barba-Rala'
+NAVIOS timao 700 angulo -35.0 rolamento true/0.0/4 rumo -39 vel 2.9681407711568975 prumo 0.9996638380756862
+[16:05:33] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++_                  ]
+[16:05:33] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++_                  ]
+[16:05:33] [Server thread/INFO] [minecraft/Villager]: Villager Villager['Weaponsmith'/289, l='ServerLevel[Test Level]', x=257.60, y=62.53, z=121.50] died, message: 'Weaponsmith was shot by Pillager'
+[16:05:33] [Server thread/INFO] [minecraft/Villager]: Villager Villager['Fisherman'/265, l='ServerLevel[Test Level]', x=210.39, y=62.52, z=117.93] died, message: 'Fisherman was shot by Pillager'
+[16:05:33] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++_                  ]
+NAVIOS timao 770 angulo -35.0 rolamento true/0.0/4 rumo -59 vel 3.0210769339461656 prumo 0.9996263507800708
+[16:05:34] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++_                  ]
+[16:05:34] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++_                  ]
+NAVIOS timao virou 74.5089740528754 e voltou -53.57964270805519
+[16:05:34] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'praia6:0' (1 tests)...
+[16:05:34] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++                  ]
+[16:05:35] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++_                 ]
+[16:05:35] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++_                 ]
+[16:05:35] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++_                 ]
+[16:05:35] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++_                 ]
+[16:05:35] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++_                 ]
+PRAIA praia pronta em 83 ticks: 1694 chunks lidos, 37 quadrados, 229.4 ms no servidor, 907 ms fora dele
+[16:05:35] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++_                 ]
+[16:05:35] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++_                 ]
+[16:05:35] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++_                 ]
+[16:05:35] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++_                 ]
+[16:05:35] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++_                 ]
+[16:05:35] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++_                 ]
+[16:05:35] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++_                 ]
+[16:05:35] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++_                 ]
+[16:05:36] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++_                 ]
+[16:05:36] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++_                 ]
+[16:05:36] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++_                 ]
+[16:05:36] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++_                 ]
+[16:05:36] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++_                 ]
+[16:05:36] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++_                 ]
+[16:05:36] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++_                 ]
+[16:05:36] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++_                 ]
+[16:05:36] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++_                 ]
+[16:05:36] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++_                 ]
+[16:05:36] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++_                 ]
+[16:05:36] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++_                 ]
+[16:05:36] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++_                 ]
+[16:05:36] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++_                 ]
+[16:05:36] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++_                 ]
+[16:05:36] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++_                 ]
+[16:05:36] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++_                 ]
+[16:05:36] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++_                 ]
+[16:05:36] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++_                 ]
+[16:05:36] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++_                 ]
+[16:05:36] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++_                 ]
+[16:05:36] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++_                 ]
+[16:05:36] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++_                 ]
+[16:05:36] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++_                 ]
+[16:05:36] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++_                 ]
+[16:05:36] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++_                 ]
+[16:05:36] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++_                 ]
+[16:05:37] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++_                 ]
+[16:05:37] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++_                 ]
+[16:05:37] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++_                 ]
+[16:05:37] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++_                 ]
+[16:05:37] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++_                 ]
+PRAIA quebra-mar: a onda atras dele foi de 1.00 para 0.00
+[16:05:37] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++_                 ]
+[16:05:37] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++_                 ]
+[16:05:37] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++_                 ]
+[16:05:37] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++_                 ]
+[16:05:37] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++_                 ]
+[16:05:37] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio6:0' (1 tests)...
+[16:05:37] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++                 ]
+[16:05:37] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+[16:05:37] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+[16:05:37] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+[16:05:37] [Server thread/INFO] [minecraft/LivingEntity]: Named entity Vindicator['Capitão Barba-Rala'/404, l='ServerLevel[Test Level]', x=79.98, y=68.94, z=93.88] died: Capitão Barba-Rala was killed
+[16:05:38] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+[16:05:38] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+[16:05:38] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+[16:05:38] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+[16:05:38] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+NAVIOS lastro prumo 0.9905325009653526 pior 0.9919965375004799 Água • massa 796.38 • carga extra 0.74 • calado 6.08 • borda 2.92 • reserva 881.16 GM 1.08 • banda -0.1° • trim 0.3° • arrasto 71.2 • Boa margem inicial Porão 0.00 • aberturas 297
+[16:05:38] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+[16:05:38] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+[16:05:38] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+[16:05:38] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+[16:05:38] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+[16:05:39] [Server thread/INFO] [minecraft/Villager]: Villager Villager['Leatherworker'/462, l='ServerLevel[Test Level]', x=171.89, y=62.51, z=136.41] died, message: 'Leatherworker was shot by Pillager'
+[16:05:39] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+[16:05:39] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+NAVIOS lastro prumo 0.9991471917269493 pior 0.9897907096424207 Água • massa 796.38 • carga extra 0.74 • calado 6.08 • borda 2.92 • reserva 881.16 GM 1.08 • banda -0.1° • trim 0.3° • arrasto 133.2 • Boa margem inicial Porão 0.00 • aberturas 297
+[16:05:39] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+[16:05:39] [Server thread/INFO] [minecraft/Villager]: Villager Villager['Weaponsmith'/463, l='ServerLevel[Test Level]', x=179.81, y=62.53, z=142.34] died, message: 'Weaponsmith was shot by Pillager'
+[16:05:39] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+[16:05:39] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+[16:05:39] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+[16:05:39] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+[16:05:39] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+[16:05:39] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+NAVIOS lastro prumo 0.9988438470711531 pior 0.9897907096424207 Água • massa 796.38 • carga extra 0.74 • calado 6.08 • borda 2.92 • reserva 881.16 GM 1.08 • banda -0.1° • trim 0.3° • arrasto 151.0 • Boa margem inicial Porão 0.00 • aberturas 297
+[16:05:39] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+[16:05:39] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+[16:05:39] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+[16:05:39] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+[16:05:40] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+[16:05:40] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+[16:05:40] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+NAVIOS lastro prumo 0.9983956041675129 pior 0.9897907096424207 Água • massa 796.38 • carga extra 0.74 • calado 6.08 • borda 2.92 • reserva 881.16 GM 1.08 • banda -0.1° • trim 0.3° • arrasto 141.3 • Boa margem inicial Porão 0.00 • aberturas 297
+[16:05:40] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+[16:05:40] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+[16:05:40] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+[16:05:40] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+[16:05:40] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+[16:05:40] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+[16:05:40] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+NAVIOS lastro prumo 0.9985506926863015 pior 0.9897907096424207 Água • massa 796.38 • carga extra 0.74 • calado 6.08 • borda 2.92 • reserva 881.16 GM 1.08 • banda -0.1° • trim 0.3° • arrasto 133.7 • Boa margem inicial Porão 0.00 • aberturas 297
+[16:05:40] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+[16:05:40] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+[16:05:40] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+[16:05:40] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+[16:05:40] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+[16:05:41] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+[16:05:41] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+NAVIOS lastro prumo 0.9987439824015735 pior 0.9897907096424207 Água • massa 796.38 • carga extra 0.74 • calado 6.08 • borda 2.92 • reserva 881.16 GM 1.08 • banda -0.1° • trim 0.3° • arrasto 125.9 • Boa margem inicial Porão 0.00 • aberturas 297
+[16:05:41] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+[16:05:41] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+[16:05:41] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+[16:05:41] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+[16:05:41] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+[16:05:41] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+[16:05:41] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+NAVIOS lastro prumo 0.9986590043003953 pior 0.9897907096424207 Água • massa 796.38 • carga extra 0.74 • calado 6.08 • borda 2.92 • reserva 881.16 GM 1.08 • banda -0.1° • trim 0.3° • arrasto 118.6 • Boa margem inicial Porão 0.00 • aberturas 297
+[16:05:41] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+[16:05:41] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+[16:05:41] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+[16:05:41] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+[16:05:41] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+[16:05:41] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+[16:05:42] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++_                ]
+NAVIOS lastro prumo 0.998890391661226 pior 0.9897907096424207 Água • massa 796.38 • carga extra 0.74 • calado 6.08 • borda 2.92 • reserva 881.16 GM 1.08 • banda -0.1° • trim 0.3° • arrasto 97.2 • Boa margem inicial Porão 0.00 • aberturas 297
+[16:05:42] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'praia3:0' (1 tests)...
+[16:05:42] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++++                ]
+[16:05:42] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++++                ]
+[16:05:42] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'praia4:0' (1 tests)...
+[16:05:42] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++++               ]
+[16:05:42] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio5:0' (1 tests)...
+[16:05:42] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++++++              ]
+[16:05:42] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++++++_             ]
+[16:05:42] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++++++_             ]
+[16:05:43] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++++++_             ]
+[16:05:43] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++++++_             ]
+[16:05:43] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++++++_             ]
+NAVIOS api vel 3.4252672602096967 pensou 20 trocas 4 canhao simulado true carregado false de entity.minecraft.vindicator
+[16:05:43] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++++++_             ]
+[16:05:43] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++++++_             ]
+[16:05:43] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++++++_             ]
+[16:05:43] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++++++_             ]
+[16:05:43] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++++++_             ]
+NAVIOS api vel 3.8610910553839655 pensou 40 trocas 4 canhao simulado true carregado false de entity.minecraft.vindicator
+[16:05:43] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++++++_             ]
+[16:05:43] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++++++_             ]
+[16:05:43] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++++++_             ]
+[16:05:43] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++++++_             ]
+[16:05:43] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++++++_             ]
+NAVIOS api vel 4.015355402239614 pensou 60 trocas 4 canhao simulado true carregado false de entity.minecraft.vindicator
+[16:05:43] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++++++_             ]
+[16:05:43] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++++++_             ]
+[16:05:43] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++++++_             ]
+[16:05:44] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++++++_             ]
+[16:05:44] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++++++_             ]
+NAVIOS api vel 4.064646887335066 pensou 80 trocas 5 canhao simulado true carregado true de entity.minecraft.vindicator
+[16:05:44] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++++++_             ]
+[16:05:44] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++++++_             ]
+[16:05:44] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++++++_             ]
+[16:05:44] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++++++_             ]
+[16:05:44] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++++++_             ]
+NAVIOS api vel 4.0782596876105295 pensou 100 trocas 5 canhao simulado true carregado true de entity.minecraft.vindicator
+[16:05:44] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++++++_             ]
+[16:05:44] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++++++_             ]
+[16:05:44] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++++++_             ]
+[16:05:44] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++++++_             ]
+[16:05:44] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++++++_             ]
+[16:05:44] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++++++_             ]
+[16:05:44] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar10:0' (1 tests)...
+[16:05:44] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++++++             ]
+[16:05:44] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar12:0' (1 tests)...
+[16:05:44] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++++++++            ]
+[16:05:44] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar11:0' (1 tests)...
+[16:05:44] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++++++++           ]
+[16:05:45] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar1:0' (1 tests)...
+[16:05:45] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++++++++++          ]
+[16:05:45] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++++++++++          ]
+[16:05:45] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar5:0' (1 tests)...
+[16:05:45] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++++++++++         ]
+[16:05:45] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar4:0' (1 tests)...
+[16:05:45] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++++++++++++        ]
+[16:05:45] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar3:0' (1 tests)...
+[16:05:45] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++++++++++++       ]
+[16:05:45] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++++++++++++       ]
+[16:05:45] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar2:0' (1 tests)...
+[16:05:45] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++++++++++++++      ]
+[16:05:45] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar9:0' (1 tests)...
+[16:05:45] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++++++++++++++     ]
+[16:05:45] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++++++++++++++     ]
+[16:05:45] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar8:0' (1 tests)...
+[16:05:45] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++++++++++++++++    ]
+[16:05:45] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar7:0' (1 tests)...
+[16:05:45] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++++++++++++++++   ]
+[16:05:45] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar6:0' (1 tests)...
+[16:05:45] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++++++++++++++++++  ]
+[16:05:45] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++++++++++++++++++  ]
+[16:05:45] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar13:0' (1 tests)...
+[16:05:45] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++++++++++++++++++ ]
+[16:05:45] [Server thread/INFO] [minecraft/GameTestServer]: [+XX++++++++++++++++++++++ ]
+[16:05:45] [Server thread/INFO] [minecraft/GameTestServer]: [+XX+++++++++++++++++++++++]
+[16:05:45] [Server thread/INFO] [minecraft/GameTestServer]: ========= 26 GAME TESTS COMPLETE IN 1.003 min ======================
+[16:05:45] [Server thread/INFO] [minecraft/GameTestServer]: 2 required tests failed :(
+[16:05:45] [Server thread/INFO] [minecraft/GameTestServer]:    - soltos
+[16:05:45] [Server thread/INFO] [minecraft/GameTestServer]:    - barco
+[16:05:45] [Server thread/INFO] [minecraft/GameTestServer]: ====================================================
+[16:05:45] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[16:05:45] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[16:05:45] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[16:05:45] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[Test Level]'/minecraft:overworld
+[16:05:45] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[Test Level]'/minecraft:overworld
+[16:05:46] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[Test Level]'/minecraft:the_end
+[16:05:46] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[Test Level]'/minecraft:the_end
+[16:05:46] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[Test Level]'/minecraft:the_nether
+[16:05:46] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[Test Level]'/minecraft:the_nether
+[16:05:46] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[16:05:46] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[16:05:46] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[16:05:46] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+[16:05:46] [Server thread/INFO] [minecraft/GameTestServer]: Game test server shutting down
+
+> Task :runSurfTrial FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1798128238286.json
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':runSurfTrial' (registered in build file 'build.gradle.kts').
+> Process 'command '/usr/lib/jvm/temurin-21-jdk-amd64/bin/java'' finished with non-zero exit value 2
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 1m 52s
+8 actionable tasks: 6 executed, 2 up-to-date
+exit 1
