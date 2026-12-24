@@ -232,40 +232,80 @@ public final class JointTrials {
         });
     }
 
-    /** Everything that asks about the sea at once: eight hulls, two of them with crews, on a beach under a giant wave, with a whirlpool. */
+    private static long begun;
+    private static volatile List<Double> whole;
+    private static boolean watching;
+    /** Real time of a whole server tick, physics and all. */
+    private static void watch() {
+        if(watching) return;
+        watching=true;
+        var bus=net.neoforged.neoforge.common.NeoForge.EVENT_BUS;
+        bus.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Pre e)->{ begun=System.nanoTime(); });
+        bus.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post e)->{ var w=whole; if(w!=null) w.add((System.nanoTime()-begun)/1e6); });
+    }
+    private static void tell(String what,List<Double> v) { if(!v.isEmpty()) say("custo %s: mediana %.3f p95 %.3f pico %.3f ms por tick",what,at(v,.5),at(v,.95),at(v,1)); }
+
+    /** Everything that asks about the sea at once: eight hulls, two of them with crews, on a beach under a giant wave, with a whirlpool and six giants. */
     @GameTest(templateNamespace="minecraft",template="igloo/top",batch="junto5",timeoutTicks=5200)
     public static void custo(GameTestHelper test) {
         if(skip(test,"custo")) return;
         var l=test.getLevel();
         var hulls=new ArrayList<OpenSea.Craft>();
         var crews=new ArrayList<CrewShip>();
-        var calm=new ArrayList<Double>();
-        var rough=new ArrayList<Double>();
-        var fleet=new ArrayList<Double>();
-        BeachTrials.play(test,1500,t->{
-            if(t==0) {
+        var beasts=new ArrayList<com.toin.piratesableseas.giants.Giant>();
+        List<Double> calm=new ArrayList<>(),rough=new ArrayList<>(),fleet=new ArrayList<>(),giants=new ArrayList<>(),empty=new ArrayList<>(),ships=new ArrayList<>(),all=new ArrayList<>();
+        watch();
+        BeachTrials.play(test,1900,t->{
+            if(t==0) whole=null;
+            if(t==150) whole=empty;
+            if(t==400) {
+                whole=null;
                 int i=0;
                 for(var kind:List.of("gigante","pesado","aberto","forro","lajes","jangada")) { hulls.add(OpenSea.launch(l,kind,new BlockPos(BeachTrials.X+40+(i%3)*70,SEA,BeachTrials.SHORE-32-(i/3)*50),OpenSea.hull(kind))); i++; }
                 for(int k=0;k<2;k++) { var s=corsair(l,BeachTrials.X+70+k*90,BeachTrials.SHORE-130,-90,true); crews.add(s); hulls.add(new OpenSea.Craft("corsario",s.ship,1307)); }
             }
-            if(t==800) {
+            if(t==700) whole=ships;
+            if(t==1100) {
+                whole=null;
+                int i=0;
+                for(var name:List.of("baleia","tartaruga","krakhul","cipactra","boiuna","arraia")) {
+                    var g=com.toin.piratesableseas.giants.Giants.spawn(l,com.toin.piratesableseas.giants.Kind.get(name),new Vec3(BeachTrials.X+50+(i%3)*70,SEA-4,60+(i/3)*50),i*60,true);
+                    i++;
+                    if(g==null) { say("custo: sem %s",name); continue; }
+                    g.setCustomName(net.minecraft.network.chat.Component.literal(name));
+                    beasts.add(g);
+                }
                 wall(l,BeachTrials.MIDDLE,BeachTrials.SHORE-230,0,1);
-                SeaSwell.add(l,new SeaSwell.Swell(78,SeaSwell.Shape.FUNNEL,BeachTrials.MIDDLE,BeachTrials.SHORE-150,0,0,9,17,0,l.getGameTime(),700));
+                SeaSwell.add(l,new SeaSwell.Swell(78,SeaSwell.Shape.FUNNEL,BeachTrials.MIDDLE,BeachTrials.SHORE-150,0,0,9,17,0,l.getGameTime(),800));
             }
-            if(t>300 && t<1500) {
+            if(t==1200) whole=all;
+            if(t>700 && t<1900) {
+                var kept=whole;
+                // The same work once more, by itself. It must not count for the whole tick, so that gets it back.
                 long begin=System.nanoTime();
                 for(var c:hulls) if(!c.ship.isRemoved()) { ShipFloodManager.tick(l,c.ship,l.getGameTime()); NavalPhysics.tick(l,c.ship); }
-                (t<800?calm:t>850 && t<1390?rough:new ArrayList<Double>()).add((System.nanoTime()-begin)/1e6);
+                long spent=System.nanoTime()-begin;
+                begun+=spent;
+                if(kept==ships) calm.add(spent/1e6);
+                if(kept==all) { rough.add(spent/1e6); giants.add(com.toin.piratesableseas.giants.Giants.cost/1000); }
                 fleet.add(CrewFleet.of(l).cost/1000);
             }
-            if(t<1500) return;
-            say("custo de 8 cascos na praia: mediana %.3f p95 %.3f pico %.3f ms por tick",at(calm,.5),at(calm,.95),at(calm,1));
-            say("custo dos mesmos 8 com onda gigante e redemoinho: mediana %.3f p95 %.3f pico %.3f ms por tick",at(rough,.5),at(rough,.95),at(rough,1));
-            say("custo das 2 tripulacoes: mediana %.3f p95 %.3f ms por tick; processador %s, %d nucleos",at(fleet,.5),at(fleet,.95),System.getenv().getOrDefault("PROCESSOR_IDENTIFIER",System.getProperty("os.arch")),Runtime.getRuntime().availableProcessors());
+            if(t<1900) return;
+            whole=null;
+            tell("de 8 cascos na praia",calm);
+            tell("dos mesmos 8 com onda gigante e redemoinho",rough);
+            tell("das 2 tripulacoes",fleet);
+            tell("de "+beasts.size()+" gigantes nadando",giants);
+            tell("do servidor inteiro, praia vazia",empty);
+            tell("do servidor inteiro, com 8 navios, 2 com tripulacao",ships);
+            tell("do servidor inteiro, com navios, gigantes, onda gigante e redemoinho",all);
+            say("custo medido com %d nucleos, %s",Runtime.getRuntime().availableProcessors(),System.getProperty("os.arch"));
             for(var s:crews) s.disband();
             for(var c:hulls) OpenSea.drop(c.ship);
+            for(var g:beasts) g.discard();
             SeaSwell.forget(l);
             test.assertTrue(at(rough,.95)<2,"passou de 2 ms: "+at(rough,.95));
+            test.assertTrue(beasts.size()>=5,"faltaram gigantes");
             test.succeed();
         });
     }

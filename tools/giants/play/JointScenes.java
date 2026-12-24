@@ -153,6 +153,10 @@ public final class JointScenes {
         int m=mode;
         if(m>=0 && count[m]<40000) frames[m][count[m]++]=spent;
     }
+    /** The sampler lives with the ship scenes and is only there when the joint gallery brings it along. */
+    private static void mark(String name) {
+        try { Class.forName("com.toin.piratesableseas.crew.FrameCost").getMethod("mark",String.class).invoke(null,name); } catch(ReflectiveOperationException absent) { say("sem amostrador de quadro"); }
+    }
     private static String line(String what,double[] v) {
         Arrays.sort(v);
         return v.length==0?what+" sem amostras":String.format(Locale.ROOT,"medida %s: mediana %.2f ms, p95 %.2f ms, pico %.2f ms (%d amostras)",what,v[v.length/2],v[(int)(v.length*.95)],v[v.length-1],v.length);
@@ -160,6 +164,7 @@ public final class JointScenes {
     private static final String[] NAMES={"praia vazia","mais 4 navios com tripulacao","mais 4 gigantes, granizo e onda gigante"};
     private static void report(int m,ServerLevel l) {
         mode=-1;
+        mark(NAMES[m]);
         say(line("tick do servidor, "+NAMES[m],tick.stream().mapToDouble(d->d).toArray()));
         say(line("quadro, "+NAMES[m],Arrays.stream(frames[m],0,count[m]).mapToDouble(n->n/1e6).toArray()));
         say(String.format(Locale.ROOT,"medida partes, %s: tripulacoes %.0f us, gigantes %.0f us, eventos %.0f us por tick; desenho dos gigantes %d us por quadro",NAMES[m],cost(l),Giants.cost,SeaEvents.cost,GiantRenderer.spent/1000));
@@ -176,10 +181,10 @@ public final class JointScenes {
         at(160,l->survey(l));
         stand(161,40,15,-52,34,2,14);
         every(162,2400,1,l->{ if(mode>=0) tick.add(l.getServer().getTickTimesNanos()[(int)((l.getServer().getTickCount()+99)%100)]/1e6); });
-        at(420,l->mode=0);
+        at(420,l->{ mode=0; mark("comeca"); });
         at(780,l->report(0,l));
         at(790,l->{ for(int i=0;i<4;i++) ships.add(crewed(l,i%2==0?"corsair":"merchant",spot(62+(i%2)*48,0,-45+i*32),towards(new Vec3(-out.z,0,out.x)))); });
-        at(1000,l->mode=1);
+        at(1000,l->{ mode=1; mark("montagem dos navios"); });
         at(1360,l->report(1,l));
         shot(1362,"navios");
         at(1370,l->{
@@ -198,13 +203,15 @@ public final class JointScenes {
             var hail=SeaEvents.start(l,"granizo",p,false);
             say("granizo "+(hail!=null));
         });
-        at(1560,l->{ mode=2; wall(l,spot(235,0,0),out.scale(-1)); });
+        at(1560,l->{ mode=2; mark("montagem dos gigantes"); wall(l,spot(235,0,0),out.scale(-1)); });
         for(int i=0;i<8;i++) shot(1700+i*30L,"tudo"+i);
         at(2000,l->{
             report(2,l);
             for(var s:ships) say("navio "+s.mood()+" gente "+s.crew().size()+" agua "+String.format(Locale.ROOT,"%.2f",s.flooding())+" ativo "+s.active());
             long alive=beasts.stream().filter(b->!b.isRemoved()).count();
-            check("ninguem sumiu",alive>=beasts.size()-1 && ships.stream().filter(CrewedShip::active).count()>=3,alive+" gigantes, "+ships.stream().filter(CrewedShip::active).count()+" navios");
+// Ships that sail out of the loaded sea sleep with their crew aboard. That is no loss.
+            long lost=ships.stream().filter(s->s.flooding()>.5 || s.crew().isEmpty()).count();
+            check("ninguem sumiu",alive>=beasts.size()-1 && lost<=1,alive+" gigantes, "+lost+" navios perdidos");
         });
         at(2010,l->{});
     }

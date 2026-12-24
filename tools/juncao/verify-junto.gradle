@@ -22,7 +22,7 @@ gradle.beforeProject { project ->
             }
             return
         }
-        project.sourceSets.main.java.srcDir('tools/giants/play')
+        project.sourceSets.main.java.srcDirs('tools/giants/play', 'tools/ship-test')
         def dir = project.layout.buildDirectory.dir('joint-gallery')
         def mods = project.tasks.register('prepareJointGallery', Copy) {
             from('run/mods') { include 'create*.jar', 'sable*.jar', 'player-animation*.jar' }
@@ -41,6 +41,7 @@ gradle.beforeProject { project ->
             gameDirectory.set(dir)
             programArguments.addAll('--width','1280','--height','720')
             systemProperty('sableseas.giantGallery', project.findProperty('scene')?.toString() ?: 'encontro_praia')
+            systemProperty('sableseas.frameCost', 'true')
             if(project.hasProperty('rate')) systemProperty('sableseas.rate', project.property('rate').toString())
             taskBefore(mods)
         }
