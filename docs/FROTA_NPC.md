@@ -40,6 +40,29 @@ Só `cutter`, `gunboat` e `hunter` usam canhão do Create Big Cannons. Os outros
 
 Renomeie qualquer item na bigorna com o nome do jogador que vai receber e clique com ele em alguém do barco do correio. O próximo carteiro que achar essa pessoa entrega. Funciona com quem está fora do servidor.
 
+## O que a tripulação faz sozinha a bordo
+
+Vale pra todos os navios com tripulação, dos 14 ao corsário. Cada linha tem um teste que mostra acontecendo (`navios:oficio` e `navios:escotilha`).
+
+| O que tem no navio | O que eles fazem |
+| --- | --- |
+| Furo no casco | Vão até ele e tapam com martelo |
+| Água no porão | Tiram de balde depois de tapar |
+| Tábua, mastro, verga, cunho ou escada que sumiu | Repõem no lugar, igual era, com a vela e os cabos. Usam a madeira de reserva do navio (96 peças) e depois as tábuas e toras do porão |
+| Vela rasgada | Costuram |
+| Fogo no convés | Correm com balde, até no meio da briga |
+| Timão e leme | O timoneiro gira a roda, e o leme gira junto |
+| Guincho e escota | Abrem, recolhem e giram as velas com o vento |
+| Canhão | Limpam, carregam, miram e atiram |
+| Âncora | Largam quando param, e à noite se o fundo estiver perto. Dois giram o cabrestante pra subir |
+| Sino | Tocam quando começa briga ou fogo |
+| Vela de cera e fogueira | Acendem quando escurece e apagam de manhã |
+| Porta, portão e escotilha em cima de escada | Abrem pra passar e fecham atrás |
+
+Máquinas, canhões e baús quebrados não voltam: isso é prejuízo de verdade, e é o que faz valer a pena atirar.
+
+Quando ninguém está mexendo, tudo isso é bloco normal. Se você toma o navio, a âncora, o timão, os guinchos e os canhões são seus pra usar.
+
 # Ladrões e o sistema de roubo do seu SMP
 
 Os ladrões fazem a parte do mar sozinhos: escolhem a vítima, encostam, pulam a borda, andam até o baú, voltam e fogem. **O que pode ser roubado, quanto demora e o que acontece depois** é uma peça separada que você troca.

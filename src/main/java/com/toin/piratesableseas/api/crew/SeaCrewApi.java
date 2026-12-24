@@ -62,7 +62,7 @@ public final class SeaCrewApi {
         return crew.hire(mob,switch(station.kind()) {
             case HELM -> CrewedShip.Role.HELMSMAN;
             case CANNON -> CrewedShip.Role.GUNNER;
-            case SAIL -> CrewedShip.Role.SAILOR;
+            case SAIL,CAPSTAN -> CrewedShip.Role.SAILOR;
             case POST -> CrewedShip.Role.MARINE;
         }) && crew.assign(mob,station);
     }

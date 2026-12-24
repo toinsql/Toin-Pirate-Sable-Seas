@@ -12,6 +12,10 @@ Guia de quem usa: [A frota](../FROTA_NPC.md). Feito em `frota-npc`, a partir de 
 - `SeaLedger` é salvo no mundo: procurados, datas de visita, navios roubados e cartas.
 - `Thieves` tem quatro fases: passear, chegar, a bordo e fugir. `Robbery` responde o que dá pra levar.
 
+- `Housekeeping` cuida do que ninguém manda: fogo, sino, velas de cera e peças que sumiram. `Blueprint` é a planta de cada modelo, lida uma vez da estrutura e dividida por todos os navios iguais. Fica de fora o que é máquina, canhão, baú e o leme colado no rolamento.
+- `Station.Capstan` usa a âncora que já existe no mod. `AnchorBlockEntity` ganhou cinco métodos pra isso (`drop`, `lean`, `rig`, `handle` e o trabalho somado no tick) e continua igual pro jogador. O navio com âncora no chão não recebe empurrão do piloto.
+- A âncora fica na proa em cima da borda, com o cabo saindo pelas guias acima da linha d'água. Guia tem furo de verdade, então abaixo da água ela alaga o porão.
+
 ## Cascos e flutuação
 
 - As linhas d'água dos arquivos (`waterline`) valem pra flutuação de hoje, 1 de massa por bloco de água. Se a altura dos navios na água mudar, rode o teste `navios:cascos`: ele compara o calado no jogo com o do arquivo e acusa acima de 0,8 bloco. Depois corrija com `python3 tools/ships/frota.py`.
@@ -33,7 +37,10 @@ A lista completa sai com `git diff --stat 5b5957aa -- . ':!docs'`. O que merece 
 | `crew/ShipDefinition.java` | Campos `habits`, `escorts` e `months` |
 | `crew/CrewConfig.java` | Seções `robbery`, `law` e `visits`. Surgimento padrão: chance 0,2, limite 8, distância 240 |
 | `crew/ShipTraffic.java`, `crew/ShipLauncher.java`, `crew/ShipCommand.java`, `crew/BottledShip.java`, `crew/CrewModule.java`, `crew/CrewPose.java`, `client/CrewClient.java` | Uma a dez linhas cada |
-| `api/crew/CaptainBrain.java`, `api/crew/CrewedShip.java`, `api/crew/SeaCrewApi.java` | Métodos novos, nenhum removido |
+| `api/crew/CaptainBrain.java`, `api/crew/CrewedShip.java`, `api/crew/SeaCrewApi.java`, `api/crew/CrewStation.java` | Métodos novos, nenhum removido. `CrewStation.Kind` ganhou `CAPSTAN` |
+| `anchor/AnchorBlockEntity.java`, `anchor/AnchorAutoConnection.java` | Métodos pra tripulação usar a âncora. O caminho do jogador não mudou |
+| `crew/DeckMap.java`, `crew/ShipDefinitions.java` | Escotilha em cima de escada e a planta que se renova no `/reload` |
+| `data/sableseas/structure/ships/corsair.nbt`, `tools/ships/corsair.py` | Uma escotilha em cima da escada do porão |
 | `assets/sableseas/lang/pt_br.json`, `en_us.json` | Chaves novas no fim |
 | `data/sableseas/sableseas_ships/corsair.json` | O corsário também ataca pescador e guarda |
 | `tools/ship-test/ShipTrials.java`, `ShipGallery.java`, `tools/ci-entrega.sh`, `src/test/.../ShipFilesTest.java` | Só testes |

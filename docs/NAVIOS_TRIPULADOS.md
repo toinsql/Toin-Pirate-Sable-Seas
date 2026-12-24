@@ -105,6 +105,7 @@ for (CrewStation posto : navio.stations())
         navio.assign(meuNpc, canhao);
         if (canhao.aim(alvo, velocidade) && canhao.laid()) canhao.fire();
     } else if (posto instanceof CrewStation.Sail vela) vela.canvas(0.5);
+    else if (posto instanceof CrewStation.Capstan ancora) ancora.drop();
 
 navio.release(meuNpc);          // devolve a vontade própria do NPC, e o posto vira bloco de verdade
 ```
