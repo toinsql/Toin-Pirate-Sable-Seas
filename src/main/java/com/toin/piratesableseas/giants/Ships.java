@@ -34,6 +34,18 @@ public final class Ships {
     }
     public static Vec3 centre(ServerSubLevel ship) { var p=ship.logicalPose().position(); return new Vec3(p.x(),p.y(),p.z()); }
     public static double mass(ServerSubLevel ship) { var t=ship.getMassTracker(); return t==null?0:t.getMass(); }
+    /** Blocks over the water from a point to the side of the hull. The box turns with the ship. */
+    public static double gap(ServerSubLevel ship,Vec3 from) {
+        var plot=ship.getPlot().getBoundingBox();
+        if(plot==null) return Math.hypot(from.x-centre(ship).x,from.z-centre(ship).z);
+        var q=ship.logicalPose().transformPositionInverse(new Vector3d(from.x,centre(ship).y,from.z));
+        return Math.hypot(Math.max(0,Math.max(plot.minX()-q.x,q.x-plot.maxX()-1)),Math.max(0,Math.max(plot.minZ()-q.z,q.z-plot.maxZ()-1)));
+    }
+    /** Half of the longest side. */
+    public static double half(ServerSubLevel ship) {
+        var plot=ship.getPlot().getBoundingBox();
+        return plot==null?8:(Math.max(plot.maxX()-plot.minX(),plot.maxZ()-plot.minZ())+1)*.5;
+    }
     /** Adds speed, in metres per second, as if pushed at a point: a push far from the middle also turns the ship. */
     public static void push(ServerSubLevel ship,Vec3 at,Vec3 speed) {
         var body=RigidBodyHandle.of(ship);

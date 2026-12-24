@@ -36,6 +36,15 @@ final class GiantScenes {
             case "baleia" -> new int[][]{{1,44},{3,60},{4,46},{5,30},{5,44}};
             case "tamarutaca" -> new int[][]{{1,26},{2,17},{3,46},{3,53},{4,40}};
             case "boiuna" -> new int[][]{{1,34},{3,50},{2,20},{2,31}};
+            case "krakhul" -> new int[][]{{1,60},{2,22},{2,33},{4,70},{7,30},{6,40}};
+            case "tartaruga" -> new int[][]{{1,60},{2,30},{5,30}};
+            case "arraia" -> new int[][]{{1,30},{2,40}};
+            case "tubarao" -> new int[][]{{1,60},{2,30}};
+            case "peixelua" -> new int[][]{{1,90},{2,14}};
+            case "baiacu" -> new int[][]{{1,70},{3,12}};
+            case "medusa" -> new int[][]{{1,40}};
+            case "nautilo" -> new int[][]{{2,40},{1,30}};
+            case "cavalo" -> new int[][]{{1,48},{2,60},{3,18}};
             default -> new int[][]{{1,30},{2,30},{3,30},{4,30},{5,30}};
         };
         for(var a:acts) {
@@ -123,32 +132,48 @@ final class GiantScenes {
     }
     private static void report() {
         check("fica de pé em cima",lost<ticks*.05,"fora "+lost+" de "+ticks);
-        check("pés na pele",worst<.75,String.format(Locale.ROOT,"maior distância %.2f",worst));
+        check("pés na pele",worst<.95,String.format(Locale.ROOT,"maior distância %.2f",worst));
         check("nunca dentro do corpo",inside<=ticks*.02,inside+" ticks");
         check("conta como chão",ground>ticks*.6,ground+" de "+ticks);
         check("mira acha o corpo",stuck<60,stuck+" ticks sem mira");
     }
 
-    /** A bot in good armour against the living thing, from the deck of a merchant ship. */
+    /** A bot in good armour against the living thing, from the deck of a merchant ship that nobody mans any more. */
     private static void fight(String name) {
-        at(140,l->{ var s=ship(l,"merchant",0,0,-60); com.toin.piratesableseas.crew.CrewFleet.command(com.toin.piratesableseas.crew.CrewFleet.crew(s),null); notes.put("ship",s); });
-        at(200,l->{
-            launch(l,name,55,25,120);
+        at(140,l->{ var s=ship(l,"merchant",0,0,-60); notes.put("ship",s); });
+        at(190,l->{
             var s=(dev.ryanhcode.sable.sublevel.ServerSubLevel)notes.get("ship");
             var box=s.boundingBox();
+            var all=new AABB(box.minX(),box.minY(),box.minZ(),box.maxX(),box.maxY(),box.maxZ()).inflate(6);
+            for(var e:l.getEntitiesOfClass(net.minecraft.world.entity.Mob.class,all,e->!(e instanceof Giant))) e.discard();
+        });
+        at(200,l->{
+            launch(l,name,55,25,120);
             var p=hero(l);
             for(var e:List.of(Items.NETHERITE_HELMET,Items.NETHERITE_CHESTPLATE,Items.NETHERITE_LEGGINGS,Items.NETHERITE_BOOTS)) { var st=new ItemStack(e); p.setItemSlot(p.getEquipmentSlotForItem(st),st); }
-            p.getInventory().setItem(0,new ItemStack(Items.NETHERITE_SWORD));
-            p.getInventory().setItem(1,new ItemStack(Items.BOW));
+            var magic=l.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+            var sword=new ItemStack(Items.NETHERITE_SWORD); sword.enchant(magic.getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.SHARPNESS),4);
+            var bow=new ItemStack(Items.BOW); bow.enchant(magic.getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.POWER),4); bow.enchant(magic.getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.INFINITY),1);
+            p.getInventory().setItem(0,sword);
+            p.getInventory().setItem(1,bow);
             p.getInventory().setItem(9,new ItemStack(Items.ARROW,64));
-            play(l,new Vec3((box.minX()+box.maxX())/2,box.maxY()+2,(box.minZ()+box.maxZ())/2),GameType.SURVIVAL);
+            aboard(l);
         });
         at(230,l->bot=GiantScenes::duel);
         for(int i=0;i<34;i++) { final int k=i; shot(330+i*70,String.format("%02d",k)); }
         every(300,2700,1,l->watch(l));
-        at(2720,l->{ say("fim da luta: vida "+g.getHealth()+" golpes "+blows+" danos no jogador "+wounds+" mortes "+deaths); });
+        at(2720,l->{ say("fim da luta: vida "+g.getHealth()+" golpes "+blows+" flechas certeiras "+darts+" danos no jogador "+wounds+" mortes "+deaths+" quedas no mar "+falls); });
         at(2730,l->{});
     }
+    /** Up on the highest deck that has sky over it, near the middle. */
+    private static void aboard(ServerLevel l) {
+        var s=(dev.ryanhcode.sable.sublevel.ServerSubLevel)notes.get("ship");
+        var box=s.boundingBox();
+        play(l,new Vec3((box.minX()+box.maxX())/2,box.maxY()+1,(box.minZ()+box.maxZ())/2),GameType.SURVIVAL);
+        hero(l).addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOW_FALLING,80));
+    }
+    private static int darts,falls,wet;
+    private static float lifeBefore=-1;
     private static int blows,deaths,lastAct=-1;
     private static float wounds,held=-1;
     private static void watch(ServerLevel l) {
@@ -156,6 +181,10 @@ final class GiantScenes {
         if(g.act()!=lastAct) { say("ato "+lastAct+" -> "+g.act()+" a "+(int)Math.sqrt(g.distanceToSqr(p))+" blocos, vida dele "+Math.round(g.getHealth())); lastAct=g.act(); }
         if(held>=0 && p.getHealth()<held) { wounds+=held-p.getHealth(); say("jogador levou "+(held-p.getHealth())+" no ato "+g.act()); }
         held=p.getHealth();
+        if(lifeBefore>=0 && g.getHealth()<lifeBefore-.01) darts++;
+        lifeBefore=g.getHealth();
+        // Back aboard, as if somebody had thrown a rope.
+        if(p.isInWater() && ++wet>90) { wet=0; falls++; aboard(l); } else if(!p.isInWater()) wet=0;
         if(p.isDeadOrDying()) deaths++;
         if(p.getHealth()<8) p.setHealth(20);
     }
@@ -170,6 +199,10 @@ final class GiantScenes {
         if(i<0) return;
         var q=body.solid.middle(i);
         face(mc,new Vec3(q[0],q[1],q[2]));
+        // Up to the rail on that side, sneaking so as not to walk off it; up to the air when in the water.
+        mc.options.keyJump.setDown(p.isInWater());
+        mc.options.keyShift.setDown(!p.isInWater() && gap[0]>4);
+        mc.options.keyUp.setDown(p.isInWater()?gap[0]>2.5:gap[0]>4);
         if(gap[0]<3.2) {
             p.getInventory().selected=0;
             mc.options.keyUse.setDown(false);

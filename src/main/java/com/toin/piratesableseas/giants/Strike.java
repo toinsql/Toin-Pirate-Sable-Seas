@@ -123,5 +123,13 @@ public final class Strike {
             } finally { now=null; }
         }
     }
+    /** Damage from something that isn't a swing: a shock, a whirlpool, lightning. */
+    public static boolean hit(Giant g,Vec3 at,DamageSource by,float amount) {
+        if(g.solid==null) return false;
+        now=near(g.solid,at);
+        if(now==null) return false;
+        try { return g.struck(now.hunk,now.at,by,amount); }
+        finally { now=null; }
+    }
     public static boolean blunt(DamageSource by) { return by.is(DamageTypeTags.IS_EXPLOSION) || by.getDirectEntity()!=null && cannon(by.getDirectEntity()); }
 }

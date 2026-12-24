@@ -17,10 +17,12 @@ public final class GiantItems {
     public static final DeferredItem<Item> STEAK=item("giant_steak",new Item.Properties().food(new FoodProperties.Builder().nutrition(12).saturationModifier(1).build()));
     public static final DeferredItem<Item> BONE=item("giant_bone",new Item.Properties());
     public static final DeferredItem<Item> KNIFE=add(ModItems.ITEMS.register("carving_knife",()->new SwordItem(Tiers.IRON,new Item.Properties().durability(420).attributes(SwordItem.createAttributes(Tiers.IRON,3,-2)))));
+    public static final DeferredItem<Item> ARM=item("kraken_arm",new Item.Properties().food(new FoodProperties.Builder().nutrition(5).saturationModifier(.6f).effect(()->new MobEffectInstance(MobEffects.WATER_BREATHING,900),1).build()));
+    public static final DeferredItem<Item> SCALE=item("moon_scale",new Item.Properties()),BLUBBER=item("blubber",new Item.Properties());
     private GiantItems() {}
-    static void init() {}
+    static void init() { Trophies.init(); }
     private static DeferredItem<Item> item(String name,Item.Properties p) { return add(ModItems.ITEMS.register(name,()->new Item(p))); }
-    private static DeferredItem<Item> add(DeferredItem<? extends Item> item) {
+    static DeferredItem<Item> add(DeferredItem<? extends Item> item) {
         ModItems.TAB_ITEMS.add(item);
         @SuppressWarnings("unchecked") var out=(DeferredItem<Item>)item;
         return out;

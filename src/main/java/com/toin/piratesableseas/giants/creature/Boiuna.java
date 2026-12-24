@@ -75,24 +75,25 @@ public final class Boiuna extends Giant {
         if(foe==null) { if(act()!=SWIM) act(SWIM); roam(.22); wantY=sea-2.4; return; }
         var ship=ship(foe);
         Vec3 goal=ship!=null?Ships.centre(ship):foe.position();
-        double size=ship==null?0:Math.max(ship.boundingBox().maxX()-ship.boundingBox().minX(),ship.boundingBox().maxZ()-ship.boundingBox().minZ())*.5;
-        double gap=flat(goal);
+        double size=ship==null?0:Ships.half(ship);
+        double gap=water(foe,ship);
         boolean blind=flag(EYE_L) && flag(EYE_R),rage=getHealth()<getMaxHealth()*.45;
         int t=t();
         wait--;
         if(flag(SHIP)) {
             // The disguise: two lanterns on the water that keep their distance, then don't.
-            circle(goal,40+size,.24,side,sea-1.6);
+            circle(goal,34+size,.24,side,sea-1.6);
             aim(foe.getEyePosition());
             if(tickCount%60==0) GiantSounds.play(level,position(),GiantSounds.WHISPER,3,.8f);
-            if(pain>0 || t>420 && gap<70 || gap<18+size) { flag(SHIP,false); GiantSounds.play(level,position(),GiantSounds.ROAR,7,.8f); wait=20; act(SWIM); }
+            if(pain>0 || t>420 && gap<50 || gap<9) { flag(SHIP,false); GiantSounds.play(level,position(),GiantSounds.ROAR,7,.8f); wait=20; act(SWIM); }
             return;
         }
         switch(act()) {
             case SWIM -> {
                 aim(foe.getEyePosition());
-                if(wait>0) { circle(goal,30+size,.62,side,sea-2.2); return; }
-                if(gap>19+size) { swim(headingTo(goal),.72,sea-2); return; }
+                if(wait>0) { circle(goal,22+size,.62,side,sea-2.2); return; }
+                // Comes up beside whoever it wants, not beside the middle of the ship.
+                if(gap>(ship==null?17:9) || flat(foe.position())>27) { swim(headingTo(foe.position()),gap<14?.35:.72,sea-2); return; }
                 act(RISE);
                 GiantSounds.play(level,position(),GiantSounds.HISS,6,.6f);
                 Fx.send(level,Fx.Kind.SPLASH,new Vec3(getX(),sea,getZ()),Vec3.ZERO,7,0xffffff,34);
@@ -134,7 +135,7 @@ public final class Boiuna extends Giant {
                 if(ship==null) { rest(20); return; }
                 double r=Math.max(9,size*.75+13-t*.05);
                 circle(goal,r,1.05,side,sea-1.4);
-                if(t>60 && t%24==0 && gap<size+22) {
+                if(t>60 && t%24==0 && gap<24) {
                     double a=dice.nextDouble()*Math.PI*2;
                     var at=goal.add(Math.cos(a)*size*.6,-1,Math.sin(a)*size*.6);
                     for(int i=0;i<6 && Ships.smash(level,ship,at,2.5,20,this)==0;i++) at=at.lerp(goal,.25);
@@ -158,7 +159,7 @@ public final class Boiuna extends Giant {
         wait=getHealth()<getMaxHealth()*.45?ticks/2:ticks;
         side=dice.nextBoolean()?1:-1;
     }
-    private void stand(Vec3 goal,double sea) { wantYaw=(float)headingTo(goal); wantSpeed=0; speed*=.92; wantY=sea-2; }
+    private void stand(Vec3 goal,double sea) { wantYaw=(float)headingTo(getTarget()!=null?getTarget().position():goal); wantSpeed=0; speed*=.92; wantY=sea-2; }
     /** Eyes that meet the lantern can't leave it, unless they look away in time. */
     private void charm(ServerLevel level,int q) {
         var lamp=lamp(q);

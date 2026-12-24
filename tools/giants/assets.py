@@ -21,6 +21,15 @@ S = 'sableseas:'
 BEASTS = {
     'boiuna': ('Boiúna', 'Boiúna', dict(meat=[('minecraft:slime_ball', 0, 1)], prize=[(S + 'boiuna_lantern', 1, 1), ('minecraft:emerald', 3, 8)], secret=[(S + 'norato_ring', 1, 1)])),
     'tamarutaca': ('Tamarutaca-Trovão', 'Thunder Mantis', dict(meat=[('minecraft:prismarine_shard', 0, 2)], prize=[(S + 'thunder_club', 1, 1), ('minecraft:prismarine_crystals', 6, 14)])),
+    'krakhul': ('Krakhul', 'Krakhul', dict(meat=[('minecraft:ink_sac', 0, 2)], arm=[(S + 'kraken_arm', 1, 2)], prize=[(S + 'kraken_grapple', 1, 1), ('minecraft:heart_of_the_sea', 0, 1)], secret=[('minecraft:music_disc_relic', 1, 1), ('minecraft:diamond', 4, 9), (S + 'kraken_arm', 2, 4)])),
+    'tartaruga': ('Tartaruga-Ilha', 'Island Turtle', dict(meat=[('minecraft:moss_block', 0, 2)], bone=[('minecraft:turtle_scute', 0, 2)], prize=[('minecraft:turtle_scute', 6, 12), ('minecraft:emerald', 4, 9)], secret=[('minecraft:heart_of_the_sea', 1, 1), ('minecraft:ancient_debris', 1, 2), ('minecraft:golden_apple', 1, 3)])),
+    'arraia': ('Arraia-Véu', 'Veil Ray', dict(meat=[('minecraft:phantom_membrane', 0, 1)], prize=[(S + 'veil_cape', 1, 1)])),
+    'tubarao': ('Tubarão-Constelação', 'Constellation Shark', dict(meat=[('minecraft:glow_ink_sac', 0, 1)], prize=[(S + 'star_chart', 1, 1), ('minecraft:amethyst_shard', 5, 12)])),
+    'peixelua': ('Peixe-Lua-Jangada', 'Raft Sunfish', dict(meat=[('minecraft:slime_ball', 0, 1)], prize=[('minecraft:prismarine_crystals', 8, 16)], parasite=[('minecraft:prismarine_shard', 0, 2), ('minecraft:slime_ball', 0, 1), ('minecraft:string', 0, 1), ('minecraft:nautilus_shell', 1, 1, .08)], secret=[(S + 'moon_scale', 2, 4), ('minecraft:emerald', 3, 6)])),
+    'baiacu': ('Baiacu-Balão', 'Balloon Puffer', dict(meat=[('minecraft:pufferfish', 0, 1)], prize=[(S + 'puffer_bladder', 1, 1), ('minecraft:cactus', 4, 9)])),
+    'medusa': ('Medusa-Lanterna', 'Lantern Jelly', dict(meat=[('minecraft:glowstone_dust', 1, 3), ('minecraft:slime_ball', 0, 2)], prize=[('minecraft:sea_lantern', 3, 6), ('minecraft:glow_berries', 4, 9)], secret=[('minecraft:sea_lantern', 1, 2), ('minecraft:amethyst_shard', 2, 5)])),
+    'nautilo': ('Náutilo-Torre', 'Tower Nautilus', dict(meat=[('minecraft:ink_sac', 0, 1)], bone=[('minecraft:nautilus_shell', 0, 1)], prize=[('minecraft:nautilus_shell', 4, 8), (S + 'moon_scale', 2, 4)])),
+    'cavalo': ('Cavalo-Marinho-Rei', 'Seahorse King', dict(meat=[('minecraft:kelp', 0, 2)], prize=[('minecraft:saddle', 1, 1), ('minecraft:gold_ingot', 6, 14), ('minecraft:tube_coral', 2, 5)], secret=[('minecraft:golden_carrot', 2, 5)])),
     'baleia': ('Baleia-Catedral', 'Cathedral Whale', dict(meat=[(S + 'blubber', 0, 2)], prize=[(S + 'ambergris', 1, 3)])),
 }
 
@@ -29,6 +38,29 @@ ITEMS = {
     'giant_steak': ('Bife de gigante', 'Giant steak'),
     'giant_bone': ('Osso de gigante', 'Giant bone'),
     'carving_knife': ('Facão de carnear', 'Carving knife'),
+    'kraken_arm': ('Tentáculo de kraken', 'Kraken tentacle'),
+    'moon_scale': ('Escama de lua', 'Moon scale'),
+    'blubber': ('Banha de baleia', 'Blubber'),
+}
+# Name and what it does.
+TROPHIES = {
+    'boiuna_lantern': ('Lanterna da Boiúna', 'Boiúna Lantern', 'Acenda pra hipnotizar quem estiver na sua frente', 'Light it to mesmerise whatever stands before you'),
+    'norato_ring': ('Anel de Norato', 'Ring of Norato', 'Com ele no bolso, a água é sua casa', 'While you carry it, water is home'),
+    'kraken_grapple': ('Gancho de Kraken', 'Kraken Grapple', 'Agarra blocos, navios e gigantes e puxa você até lá', 'Grabs blocks, ships and giants and pulls you there'),
+    'thunder_club': ('Clava do Trovão', 'Thunder Club', 'Botão direito: soco de cavitação. Molhado dói o dobro', 'Right click: a cavitation punch, twice as hard when wet'),
+    'hermit_conch': ('Concha do Eremita', 'Hermit\'s Conch', 'Ergue uma casca em volta de você que devolve projéteis', 'Raises a shell around you that sends projectiles back'),
+    'umibozu_ladle': ('Concha sem Fundo', 'Bottomless Ladle', 'Esvazia o porão alagado do navio em que você está', 'Bails out the flooded ship you stand on'),
+    'storm_harpoon': ('Arpão da Tempestade', 'Storm Harpoon', 'Chama três raios onde você olha', 'Calls three bolts where you look'),
+    'abyss_lure': ('Isca do Abismo', 'Abyss Lure', 'Na mão, clareia a noite. Use em alto-mar pra chamar um monstro', 'In hand, it lights the night. Use it out at sea to call a monster'),
+    'maelstrom_heart': ('Coração do Sorvedouro', 'Maelstrom Heart', 'Abre um redemoinho que arrasta e machuca', 'Opens a whirlpool that drags and hurts'),
+    'maw_blade': ('Lâmina Boca-de-Cipactra', 'Cipactra Maw Blade', 'Cada golpe devolve um pouco de vida', 'Every blow gives back some life'),
+    'moon_shard': ('Lasca da Lua', 'Moon Shard', 'Você e quem está perto pulam como na lua. De noite, cura', 'You and those nearby leap as on the moon. At night it heals'),
+    'carranca_mask': ('Máscara do Carranca-Rei', 'Carranca King Mask', 'No bolso, espanta males. Use pra fazer os inimigos fugirem', 'Carried, it wards off ills. Use it to make enemies flee'),
+    'veil_cape': ('Véu da Arraia', 'Ray Veil', 'Salta alto e plana pra onde você olha', 'Leap high and glide where you look'),
+    'star_chart': ('Carta Estelar', 'Star Chart', 'Desenha uma constelação que aponta o naufrágio mais perto', 'Draws a constellation that points to the nearest wreck'),
+    'puffer_bladder': ('Bexiga de Baiacu', 'Puffer Bladder', 'Infla e leva você pra cima. Debaixo d\'água, direto pra superfície', 'Inflates and carries you up. Underwater, straight to the surface'),
+    'giant_bait': ('Isca de gigante', 'Giant bait', 'Jogue em alto-mar pra chamar um animal gigante', 'Throw it out at sea to call a giant animal'),
+    'ambergris': ('Âmbar-gris', 'Ambergris', 'Queime como incenso: cura e dá sorte a quem estiver perto', 'Burn it as incense: heals and brings luck to those nearby'),
 }
 
 WORDS = {
@@ -41,7 +73,25 @@ WORDS = {
     'commands.sableseas.giant.remove': ('%s sumiu', '%s is gone'),
     'commands.sableseas.giant.info': ('%s: vida %s de %s, ato %s, fase %s, a %s blocos, em %s', '%s: health %s of %s, act %s, phase %s, %s blocks away, at %s'),
     'commands.sableseas.giant.cost': ('%s corpos no mar, colisão e cascos custam %s µs por tick', '%s bodies at sea, footing and hulls cost %s µs per tick'),
+    'message.sableseas.lure.shallow': ('Só funciona em alto-mar, com água funda.', 'It only works out at sea, in deep water.'),
+    'message.sableseas.lure.monster': ('Alguma coisa viu a luz e está vindo.', 'Something saw the light and is coming.'),
+    'message.sableseas.lure.animal': ('Alguma coisa grande sentiu o cheiro.', 'Something big caught the scent.'),
+    'message.sableseas.chart': ('As estrelas apontam um naufrágio a %s blocos.', 'The stars point to a wreck %s blocks away.'),
+    'message.sableseas.tartaruga.friend': ('A tartaruga gostou de você. Olhe pra onde quer ir.', 'The turtle likes you. Look where you want to go.'),
+    'message.sableseas.arraia.horn': ('Ela ouviu. Segure firme!', 'It heard you. Hold on!'),
+    'message.sableseas.tubarao.nothing': ('As estrelas dela não apontam pra nada por aqui.', 'Its stars point nowhere around here.'),
+    'message.sableseas.tubarao.wreck': ('As estrelas apontam um naufrágio a %s blocos. Fique em cima que ele te leva.', 'The stars point to a wreck %s blocks away. Stay on its back and it will take you there.'),
+    'message.sableseas.tubarao.here': ('É aqui embaixo.', 'It is down here.'),
+    'message.sableseas.peixelua.clean': ('Limpinho! Segura que ele vai pular de alegria.', 'All clean! Hold on, it is about to jump for joy.'),
+    'message.sableseas.cavalo.bow': ('O rei devolveu a reverência. Toque nele pra montar.', 'The king bows back. Touch it to ride.'),
     'message.sableseas.boiuna.free': ('O leite quebra o encanto. A pele de cobra fica no mar, e o que morava nela vai embora livre.', 'The milk breaks the spell. The snake\'s skin stays in the sea, and what lived in it leaves free.'),
+}
+
+
+# What the old merchant pays with, one thing per coin.
+TRADES = {
+    'nautilo_trade': [('minecraft:prismarine_crystals', 2, 6, 10), ('minecraft:experience_bottle', 2, 5, 8), ('minecraft:name_tag', 1, 1, 5), ('minecraft:diamond', 1, 2, 5), ('minecraft:tnt', 2, 5, 6), ('minecraft:sponge', 1, 2, 5), ('minecraft:music_disc_wait', 1, 1, 2), ('minecraft:ender_pearl', 1, 3, 6), (S + 'giant_bone', 2, 4, 6), (S + 'moon_scale', 1, 2, 4), ('minecraft:trident', 1, 1, 1)],
+    'nautilo_nacre': [('minecraft:heart_of_the_sea', 1, 1, 3), ('minecraft:diamond', 2, 4, 6), ('minecraft:totem_of_undying', 1, 1, 1), ('minecraft:trident', 1, 1, 3), ('minecraft:echo_shard', 1, 3, 4), (S + 'moon_scale', 2, 5, 5), ('minecraft:golden_apple', 1, 2, 5)],
 }
 
 
@@ -56,18 +106,45 @@ def drops(rows):
     return {'type': 'minecraft:chest', 'pools': pools}
 
 
+HANDHELD = {'thunder_club', 'maw_blade', 'storm_harpoon', 'umibozu_ladle', 'kraken_grapple', 'abyss_lure'}
+
+
+def recipes():
+    def cook(kind, item, out, ticks):
+        put(f'{D}/recipe/{out}_{kind}.json', {'type': f'minecraft:{kind}', 'category': 'food', 'ingredient': {'item': S + item}, 'result': {'id': S + out}, 'experience': .5, 'cookingtime': ticks})
+    cook('smelting', 'giant_meat', 'giant_steak', 200)
+    cook('smoking', 'giant_meat', 'giant_steak', 100)
+    cook('campfire_cooking', 'giant_meat', 'giant_steak', 500)
+
+    def craft(out, n, pattern, key):
+        put(f'{D}/recipe/{out}.json', {'type': 'minecraft:crafting_shaped', 'category': 'equipment', 'pattern': pattern, 'key': {k: {'item': v} for k, v in key.items()}, 'result': {'id': S + out, 'count': n}})
+    craft('carving_knife', 1, ['  I', ' I ', 'S  '], {'I': 'minecraft:iron_ingot', 'S': 'minecraft:stick'})
+    craft('giant_bait', 1, ['MGM', 'GSG', 'MGM'], {'M': 'minecraft:cod', 'G': 'minecraft:glow_berries', 'S': 'minecraft:string'})
+    put(f'{D}/recipe/giant_bait_meat.json', {'type': 'minecraft:crafting_shapeless', 'category': 'misc', 'ingredients': [{'item': S + 'giant_meat'}, {'item': S + 'giant_meat'}, {'item': S + 'moon_scale'}], 'result': {'id': S + 'giant_bait', 'count': 2}})
+    put(f'{D}/recipe/bone_meal_from_giant_bone.json', {'type': 'minecraft:crafting_shapeless', 'category': 'misc', 'ingredients': [{'item': S + 'giant_bone'}], 'result': {'id': 'minecraft:bone_meal', 'count': 9}})
+    put(f'{RES}/data/neoforge/data_maps/item/furnace_fuels.json', {'values': {S + 'blubber': {'burn_time': 3200}}})
+
+
 def main():
     pt, en = {}, {}
     for name, (p, e, loot) in BEASTS.items():
         pt[f'entity.sableseas.{name}'], en[f'entity.sableseas.{name}'] = p, e
         put(f'{D}/loot_table/giants/{name}_meat.json', drops([(S + 'giant_meat', 1, 3)] + loot.get('meat', [])))
         put(f'{D}/loot_table/giants/{name}_bone.json', drops([(S + 'giant_bone', 1, 2), ('minecraft:bone', 1, 3)] + loot.get('bone', [])))
-        for k in ('prize', 'secret'):
-            if k in loot:
+        for k in loot:
+            if k not in ('meat', 'bone'):
                 put(f'{D}/loot_table/giants/{name}_{k}.json', drops(loot[k]))
+    for name, rows in TRADES.items():
+        put(f'{D}/loot_table/giants/{name}.json', {'type': 'minecraft:chest', 'pools': [{'rolls': 1, 'entries': [
+            {'type': 'minecraft:item', 'name': r[0], 'weight': r[3], 'functions': [{'function': 'minecraft:set_count', 'count': {'type': 'minecraft:uniform', 'min': r[1], 'max': r[2]}}]} for r in rows]}]})
     for k, (p, e) in ITEMS.items():
         pt[f'item.sableseas.{k}'], en[f'item.sableseas.{k}'] = p, e
         put(f'{A}/models/item/{k}.json', {'parent': 'minecraft:item/' + ('handheld' if k in ('carving_knife',) else 'generated'), 'textures': {'layer0': f'sableseas:item/{k}'}})
+    for k, (p, e, tp, te) in TROPHIES.items():
+        i = f'item.sableseas.{k}'
+        pt[i], en[i], pt[i + '.tip'], en[i + '.tip'] = p, e, tp, te
+        put(f'{A}/models/item/{k}.json', {'parent': 'minecraft:item/' + ('handheld' if k in HANDHELD else 'generated'), 'textures': {'layer0': f'sableseas:item/{k}'}})
+    recipes()
     for k, (p, e) in WORDS.items():
         pt[k], en[k] = p, e
     put(f'{OWN}/lang/pt_br.json', pt)

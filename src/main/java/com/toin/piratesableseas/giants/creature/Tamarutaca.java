@@ -63,7 +63,7 @@ public final class Tamarutaca extends Giant {
         if(foe==null) { if(act()!=SWIM) act(SWIM); roam(.16); return; }
         var ship=ship(foe);
         Vec3 goal=ship!=null?Ships.centre(ship):foe.position();
-        double gap=flat(goal),hull=ship==null?0:(ship.boundingBox().maxX()-ship.boundingBox().minX()+ship.boundingBox().maxZ()-ship.boundingBox().minZ())*.22;
+        double gap=water(foe,ship),hull=ship==null?0:Ships.half(ship);
         double sea=sea();
         boolean rage=getHealth()<getMaxHealth()*.5;
         boolean armed=!flag(CRACK_L) || !flag(CRACK_R);
@@ -72,8 +72,8 @@ public final class Tamarutaca extends Giant {
         switch(act()) {
             case SWIM -> {
                 aim(foe.getEyePosition());
-                if(wait>0) { circle(goal,30+hull,.42,side,sea-4.5); return; }
-                if(gap>20+hull) { swim(headingTo(goal),.55,sea-4); if(gap<52+hull && gap>32+hull && dice.nextInt(50)==0) { act(DASH); wait=90; } return; }
+                if(wait>0) { circle(goal,22+hull,.42,side,sea-4.5); return; }
+                if(gap>(ship==null?15:9)) { swim(headingTo(foe.position()),gap<14?.3:.55,sea-4); if(gap<42 && gap>22 && dice.nextInt(50)==0) { act(DASH); wait=90; } return; }
                 if(!armed) { act(dice.nextBoolean()?DASH:TAIL); wait=50; return; }
                 act(REAR);
                 GiantSounds.play(level,position(),GiantSounds.CHARGE,4,1.3f);
@@ -83,7 +83,7 @@ public final class Tamarutaca extends Giant {
                 aim(foe.getEyePosition());
                 if(t<26) return;
                 int pick=dice.nextInt(rage?4:3);
-                act(gap>24+hull?TAIL:pick==0?THUNDER:pick==3?FLURRY:blows++%4==3?TAIL:JAB);
+                act(gap>19?TAIL:pick==0?THUNDER:pick==3?FLURRY:blows++%4==3?TAIL:JAB);
             }
             case JAB -> {
                 hold(goal,sea);
@@ -151,7 +151,7 @@ public final class Tamarutaca extends Giant {
         side=dice.nextBoolean()?1:-1;
     }
     /** Stays up in front of its prey. */
-    private void hold(Vec3 goal,double sea) { wantYaw=(float)headingTo(goal); wantSpeed=0; speed*=.9; wantY=sea-3; }
+    private void hold(Vec3 goal,double sea) { wantYaw=(float)headingTo(getTarget()!=null?getTarget().position():goal); wantSpeed=0; speed*=.9; wantY=sea-3; }
     private boolean gazed(ServerPlayer p) {
         var hit=Strike.ray(this,p.getEyePosition(),p.getEyePosition().add(p.getLookAngle().scale(70)));
         return hit!=null && (body.hunks[hit.hunk()].part.startsWith("eye") || body.hunks[hit.hunk()].part.startsWith("head"));

@@ -46,14 +46,22 @@ public final class Giants {
                 if(level.random.nextDouble()>100./(minutes*1200.)) continue;
                 boolean m=monster==1;
                 if(m && all.stream().anyMatch(g->g.kind.monster() && !g.carcass() && g.distanceToSqr(p)<300*300)) continue;
-                var kind=draw(level,m,Waters.depth(level,p.getX(),p.getZ()));
-                if(kind==null) continue;
-                for(int i=0;i<12;i++) {
-                    double a=level.random.nextDouble()*Math.PI*2,d=85+level.random.nextDouble()*45;
-                    if(spawn(level,kind,new Vec3(p.getX()+Math.cos(a)*d,0,p.getZ()+Math.sin(a)*d),(float)(level.random.nextDouble()*360-180),false)!=null) break;
-                }
+                summon(level,p,m);
             }
         }
+    }
+    /** One from the draw, out where the player can just see it come. */
+    public static Giant summon(ServerLevel level,ServerPlayer p,boolean monster) {
+        for(int pass=0;pass<4;pass++) {
+            var kind=draw(level,monster,Waters.depth(level,p.getX(),p.getZ()));
+            if(kind==null) return null;
+            for(int i=0;i<10;i++) {
+                double a=level.random.nextDouble()*Math.PI*2,d=85+level.random.nextDouble()*45;
+                var g=spawn(level,kind,new Vec3(p.getX()+Math.cos(a)*d,0,p.getZ()+Math.sin(a)*d),(float)(level.random.nextDouble()*360-180),false);
+                if(g!=null) return g;
+            }
+        }
+        return null;
     }
     private static Kind draw(ServerLevel level,boolean monster,int depth) {
         double sum=0;

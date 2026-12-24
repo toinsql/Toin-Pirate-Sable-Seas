@@ -119,6 +119,8 @@ public abstract class Giant extends Mob {
     protected void hurtAt(Body.Hunk hunk,Vec3 at,DamageSource by,float took) {}
     /** Something loud happened near it. */
     public void heard(SoundEvent sound,Vec3 at,float volume) {}
+    /** Something happened that the world announces: music, a horn, a bell. */
+    protected void sensed(net.minecraft.core.Holder<net.minecraft.world.level.gameevent.GameEvent> what,Vec3 at) {}
     /** Someone used a hand or an item on a piece of it. */
     protected InteractionResult touched(Player player,InteractionHand hand,Body.Hunk hunk,Vec3 at) { return InteractionResult.PASS; }
     /** How fast the stroke runs. */
@@ -372,6 +374,27 @@ public abstract class Giant extends Mob {
         }
         return n;
     }
+    /** Pieces of it against another giant. */
+    protected int clash(String part,double reach,double damage) {
+        int n=0;
+        var own=part(part);
+        for(var g:Giants.in(level())) {
+            if(g==this || g.carcass() || g.solid==null || !g.getBoundingBox().inflate(reach).intersects(getBoundingBox()) || struck.contains(g.getId())) continue;
+            for(int i=0;i<own.length;i++) {
+                if(!own[i] || solid.reach(i)==0) continue;
+                var c=solid.middle(i);
+                int h=g.solid.nearest(c[0],c[1],c[2],null);
+                if(h<0 || g.solid.distance(h,c[0],c[1],c[2])>reach+solid.reach(i)) continue;
+                struck.add(g.getId());
+                g.struck(h,new Vec3(c[0],c[1],c[2]),damageSources().mobAttack(this),(float)damage);
+                n++;
+                break;
+            }
+        }
+        return n;
+    }
+    /** The one that steers, if somebody is standing on it. */
+    protected ServerPlayer rider() { for(var p:riders) if(p.isAlive() && p.level()==level()) return p; return null; }
     /** Hurts everybody in a ball. */
     protected int burst(Vec3 at,double radius,double damage,double push) { return burst(at,radius,damage,push,wrath()); }
     protected int burst(Vec3 at,double radius,double damage,double push,DamageSource how) {
@@ -557,6 +580,8 @@ public abstract class Giant extends Mob {
     }
     /** Too far inland or up in the sky. */
     protected boolean hidden(ServerPlayer p) { return p.getY()>level().getSeaLevel()+60 || p.getY()<level().getSeaLevel()-50 || Waters.depth(level(),p.getX(),p.getZ())<4 && Ships.under(p)==null; }
+    /** Water between it and the hull its prey stands on, or the prey itself out in the open. */
+    protected double water(ServerPlayer foe,ServerSubLevel ship) { return ship==null?flat(foe.position()):Ships.gap(ship,position()); }
     protected static ServerSubLevel ship(ServerPlayer p) { return p==null?null:Ships.under(p); }
 
     // ------------------------------------------------------------ what a giant doesn't do

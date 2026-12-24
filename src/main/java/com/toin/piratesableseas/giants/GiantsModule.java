@@ -33,14 +33,21 @@ public final class GiantsModule {
             r.playToClient(Fx.TYPE,Fx.CODEC,Fx::handle);
         });
         var bus=NeoForge.EVENT_BUS;
-        bus.addListener((LevelTickEvent.Post event)->{ if(event.getLevel() instanceof ServerLevel level) Giants.tick(level); });
+        bus.addListener((LevelTickEvent.Post event)->{ if(event.getLevel() instanceof ServerLevel level) { Giants.tick(level); Trophies.tick(level); } });
+        bus.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent event)->Trophies.forget());
         bus.addListener((LevelEvent.Unload event)->{ if(event.getLevel() instanceof net.minecraft.world.level.Level level) Waters.forget(level); });
         bus.addListener(Strike::flight);
         bus.addListener(Strike::blast);
+        bus.addListener((net.neoforged.neoforge.event.VanillaGameEvent event)->{
+            if(!(event.getLevel() instanceof ServerLevel level) || Giants.in(level).isEmpty()) return;
+            var at=dev.ryanhcode.sable.Sable.HELPER.projectOutOfSubLevel(level,event.getEventPosition());
+            for(var g:Giants.in(level)) if(!g.carcass() && g.distanceToSqr(at)<90*90) g.sensed(event.getVanillaEvent(),at);
+        });
         bus.addListener(GiantCommand::register);
         bus.addListener((PlayLevelSoundEvent.AtPosition event)->{
-            if(event.getLevel() instanceof ServerLevel level && event.getSound()!=null)
-                for(var g:Giants.in(level)) if(!g.carcass() && g.distanceToSqr(event.getPosition())<120*120) g.heard(event.getSound().value(),event.getPosition(),event.getNewVolume());
+            if(!(event.getLevel() instanceof ServerLevel level) || event.getSound()==null || Giants.in(level).isEmpty()) return;
+            var at=dev.ryanhcode.sable.Sable.HELPER.projectOutOfSubLevel(level,event.getPosition());
+            for(var g:Giants.in(level)) if(!g.carcass() && g.distanceToSqr(at)<120*120) g.heard(event.getSound().value(),at,event.getNewVolume());
         });
     }
 }
