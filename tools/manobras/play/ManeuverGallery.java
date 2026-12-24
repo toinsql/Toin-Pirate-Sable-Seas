@@ -234,7 +234,7 @@ public final class ManeuverGallery {
         on(684,mc->hold(mc,mc.options.keyShift,true)); on(690,mc->hold(mc,mc.options.keyShift,false));
         // Timão de convés: S manda dar ré.
         at(700,l->stand(l,0,0,4,6));
-        at(702,l->l.getBlockState(find(0,0,4,5)).useWithoutItem(l,hero(l),new net.minecraft.world.phys.BlockHitResult(find(0,0,4,5).getCenter(),Direction.UP,find(0,0,4,5),false)));
+        at(712,l->l.getBlockState(find(0,0,4,5)).useWithoutItem(l,hero(l),new net.minecraft.world.phys.BlockHitResult(find(0,0,4,5).getCenter(),Direction.UP,find(0,0,4,5),false)));
         shot(770,"timao");
         at(774,l->{ if(l.getBlockEntity(find(0,0,4,5)) instanceof DeckWheel.Drive d) d.input(hero(l),WheelControl.command(0,WheelControl.ASTERN)); });
         shot(830,"timao-re");

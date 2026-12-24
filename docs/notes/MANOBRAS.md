@@ -38,6 +38,6 @@ O cutelo (`SailingMath.STUD`) não é uma vela à parte: fica guardado em `RigEn
 ## Arquivos que já existiam e mudaram
 
 - `hull/`: `Hydrostatics`, `HullShape`, `NavalPhysics`. `flood/ShipFloodManager` ganhou `share`.
-- `navigation/`: `CanvasMesh`, `DeckWheel`, `LoftEdit`, `LoftScreen`, `NavalCombat`, `Navigation`, `NavigationPonder`, `Rig`, `RigBlock`, `RigEntity`, `RigRenderer`, `RunningRigging`, `SailingMath`, `SheetTool`, `WheelControl`, `WinchControl`.
+- `navigation/`: `CanvasMesh`, `DeckWheel`, `LoftEdit`, `LoftScreen`, `NavalCombat`, `Navigation`, `NavigationPonder`, `Rig`, `RigBlock`, `RigEntity`, `RigLayout`, `RigRenderer`, `RunningRigging`, `SailingMath`, `SheetTool`, `WheelControl`, `WinchControl`.
 - `client/`: `CapstanPlayerAnimation`, `DeckCinema`, `RigGuide`, `SableSeasClient`.
 - `SableSeasConfig`, `lang/pt_br.json`, `lang/en_us.json`, `tags/block/mineable/axe.json`, `HydrostaticsTest`, `tools/ci.sh` e `tools/ci-entrega.sh`.

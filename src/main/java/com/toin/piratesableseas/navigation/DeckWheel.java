@@ -80,6 +80,7 @@ public final class DeckWheel extends SteeringWheelBlock {
         private int turn,age;
         private long nextOrder;
         private boolean docked;
+        private final int[] detour=new int[1];
         private long last;
         Drive(BlockPos pos,BlockState state) { super(Rig.DRIVE.get(),pos,state); }
 
@@ -164,7 +165,7 @@ public final class DeckWheel extends SteeringWheelBlock {
             if(pilot==null || !(level instanceof net.minecraft.server.level.ServerLevel server)) return;
             var p=pilot.get();
             long elapsed=level.getGameTime()-last;
-            if(!valid(p) || STATIONS.get(p)!=this || elapsed>30 || p.isShiftKeyDown()) {release(p);return;}
+            if(!valid(p) || STATIONS.get(p)!=this || elapsed>60 || p.isShiftKeyDown()) {release(p);return;}
             var face=getBlockState().getValue(FACING);
             var station=Vec3.atBottomCenterOf(worldPosition).relative(face,1.12);
             var projected=localToWorld(level,station);
@@ -172,7 +173,7 @@ public final class DeckWheel extends SteeringWheelBlock {
             var delta=target.subtract(p.position());
             if(delta.lengthSqr()>(docked?2.25:36) || !docked && ++age>40) {release(p);return;}
             boolean approach=!docked;
-            if(approach && delta.length()>.2) delta=delta.normalize().scale(.19);
+            if(approach && delta.length()>.2) delta=WinchControl.around(server,p,detour,delta.normalize().scale(.19));
             else docked=true;
             if(!server.noCollision(p,p.getBoundingBox().move(delta))) {release(p);return;}
             p.setPos(p.position().add(delta));

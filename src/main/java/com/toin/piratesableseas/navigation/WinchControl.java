@@ -54,6 +54,7 @@ public record WinchControl(BlockPos pos,int operator,int command,Vec3 station,Ve
         final RigEntity winch, sail;
         final Vec3 destination;
         final List<RigEntity> group;
+        final int[] detour=new int[1];
         int age, input, turn, beat;
         boolean ready;
         long last;
@@ -172,7 +173,7 @@ public record WinchControl(BlockPos pos,int operator,int command,Vec3 station,Ve
             boolean stop=p.serverLevel()!=level || !p.isAlive() || p.isRemoved() || p.isShiftKeyDown()
                     || p.isPassenger() || p.isSpectator() || !p.mayBuild() || s.input==LEAVE || elapsed>60
                     || broken(s) || delta.lengthSqr()>(s.ready?2.25:36) || !s.ready && ++s.age>44;
-            if(!s.ready && delta.length()>.19) delta=delta.normalize().scale(.19);
+            if(!s.ready && delta.length()>.19) delta=around(level,p,s.detour,delta.normalize().scale(.19));
             else s.ready=true;
             boolean loft=s.ready && s.duty==LOFT;
             if(stop || loft || !level.noCollision(p,p.getBoundingBox().move(delta))) {
@@ -203,6 +204,19 @@ public record WinchControl(BlockPos pos,int operator,int command,Vec3 station,Ve
                 PacketDistributor.sendToPlayersTrackingEntityAndSelf(p,
                         new WinchControl(s.post,p.getId(),s.ready?drive:APPROACH,at,focus,phase(s),s.duty,turn,s.sail==null?s.post:s.sail.getBlockPos()));
         }
+    }
+    /** Step toward the post, or past a mast or a cleat that stands in the way. Keeps to one side until the way is free. */
+    static Vec3 around(ServerLevel level,ServerPlayer p,int[] detour,Vec3 step) {
+        var box=p.getBoundingBox();
+        if(level.noCollision(p,box.move(step))) return step;
+        for(int side:detour[0]!=0?detour:new int[]{1,-1}) for(int turn=35;turn<=105;turn+=35) {
+            var way=new Vec3(step.x,0,step.z).yRot((float)Math.toRadians(side*turn));
+            if(way.lengthSqr()<1e-4 || !level.noCollision(p,box.move(way))) continue;
+            detour[0]=side;
+            return way;
+        }
+        detour[0]=0;
+        return step;
     }
     /** Bit 1 when forward and back did something this tick, bit 2 when left and right did. */
     private static int work(ServerLevel level,ServerPlayer p,Session s,int drive,int turn) {

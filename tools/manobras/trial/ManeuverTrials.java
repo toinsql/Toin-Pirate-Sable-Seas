@@ -345,10 +345,10 @@ public final class ManeuverTrials {
             if(t==185) test.assertTrue(!hoop.backing,"W nao encheu o pano");
             if(t>=185 && t<250) WinchControl.input(q,cleat,1,0);
             if(t==250) { test.assertTrue(hoop.backing && hoop.aback==RigEntity.ABACK,"S nao virou o pano: "+hoop.aback); WinchControl.input(q,cleat,WinchControl.LEAVE,0); }
-            // Timão antigo.
-            if(t==255) { q.setPos(helm.getBlockPos().getX()+.5,o.getY(),helm.getBlockPos().getZ()+2.5); test.assertTrue(WinchControl.board(q,helm,null,WinchControl.HELM),"timao"); }
-            if(t>=275 && t<295) WinchControl.input(q,helm.getBlockPos(),0,1);
-            if(t==295) { test.assertTrue(helm.angle>10,"D nao girou o timao: "+helm.angle); WinchControl.input(q,helm.getBlockPos(),WinchControl.LEAVE,0); }
+            // Timão antigo, chegando pelo lado errado: o jogador contorna o bloco.
+            if(t==255) { q.setPos(helm.getBlockPos().getX()+.5,o.getY(),helm.getBlockPos().getZ()-.9); test.assertTrue(WinchControl.board(q,helm,null,WinchControl.HELM),"timao"); }
+            if(t>255 && t<320) WinchControl.input(q,helm.getBlockPos(),0,t<300?0:1);
+            if(t==320) { test.assertTrue(helm.angle>10,"D nao girou o timao: "+helm.angle); WinchControl.input(q,helm.getBlockPos(),WinchControl.LEAVE,0); }
             if(t<400) return;
             say("postos: tudo obedeceu, carangueja a %d graus, bujarrona a %d",hoop.angle,stay.angle);
             p.discard(); q.discard();
