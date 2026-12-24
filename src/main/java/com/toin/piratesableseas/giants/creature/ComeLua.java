@@ -186,6 +186,7 @@ public final class ComeLua extends Giant {
         }
         if(t>154) next(46);
     }
+    public Vec3 moon() { return moon; }
     /** The moon afloat. Whoever stays close to it for a while gets to keep some of the light, and the dragon goes hungry for longer. */
     private void keep(ServerLevel level) {
         out--;

@@ -74,7 +74,13 @@ public final class Belly {
         p.fallDistance=0;
         GiantSounds.play(level,t,GiantSounds.GULP,3,.9f);
     }
-    private static void keep(ServerLevel sea,Vec3 at) { var c=new ChunkPos((int)Math.floor(at.x)>>4,(int)Math.floor(at.z)>>4); sea.getChunkSource().addRegionTicket(HOLD,c,5,c); }
+    /** The whale has to go on living out there, even when the only player of the world is inside of her: an empty dimension stops after
+     *  fifteen seconds, tickets or not. */
+    private static void keep(ServerLevel sea,Vec3 at) {
+        var c=new ChunkPos((int)Math.floor(at.x)>>4,(int)Math.floor(at.z)>>4);
+        sea.getChunkSource().addRegionTicket(HOLD,c,5,c);
+        sea.resetEmptyTime();
+    }
     private static boolean taken(int spot) { for(var c:CELLS) if(c.spot==spot) return true; return false; }
 
     /** The nerves won. The whale has to be able to sneeze before it does. */

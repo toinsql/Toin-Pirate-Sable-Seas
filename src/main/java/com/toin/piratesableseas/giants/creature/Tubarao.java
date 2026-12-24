@@ -25,6 +25,8 @@ public final class Tubarao extends Giant {
         super(type,level,kind,new SharkAnim());
         width=12; cruise=5.2; draft=14; turnMost=.9f; thrust=.01; climb=.14;
     }
+    /** The shipwreck it is on its way to, or null. */
+    public net.minecraft.core.BlockPos bound() { return guide>0?wreck:null; }
     @Override protected double weight() { return 30000; }
     @Override protected double ram() { return .3; }
     @Override protected float pace() { return .035f+m.speed*.24f; }

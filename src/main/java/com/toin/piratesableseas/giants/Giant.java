@@ -203,7 +203,7 @@ public abstract class Giant extends Mob {
     private void serve(ServerLevel level) {
         if(carcass()) rot(level);
         else {
-            if(tickCount%5==0) riders=level.players().stream().filter(p->!p.isSpectator() && solid!=null && Footing.under(solid,p.getBoundingBox())>=0).toList();
+            if(tickCount%5==0) riders=level.players().stream().filter(p->!p.isSpectator() && solid!=null && Footing.aboard(solid,p.getBoundingBox())).toList();
             if(!puppet) think();
             if(isRemoved()) return;
         }
@@ -684,8 +684,9 @@ public abstract class Giant extends Mob {
         if(!(level() instanceof ServerLevel level)) return;
         if(level.getDifficulty()==Difficulty.PEACEFUL && kind.monster() && !carcass()) { discard(); return; }
         if(carcass() || hasCustomName() || tickCount%100!=0) return;
-        var p=level.getNearestPlayer(this,-1);
-        if(p!=null && flat(p.position())>280) discard();
+        // Somebody who only watches counts too.
+        var all=level.players();
+        if(!all.isEmpty() && all.stream().allMatch(p->flat(p.position())>280)) discard();
     }
     @Override protected void registerGoals() {}
     @Override public void travel(Vec3 v) {}

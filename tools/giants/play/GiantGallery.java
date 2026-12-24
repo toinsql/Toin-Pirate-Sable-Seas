@@ -71,7 +71,7 @@ public final class GiantGallery {
             entered=true;
             mc.createWorldOpenFlows().createFreshLevel("Monstros-"+System.currentTimeMillis(),
                     new LevelSettings("Monstros",GameType.CREATIVE,false,Difficulty.NORMAL,true,new GameRules(),WorldDataConfiguration.DEFAULT),
-                    new WorldOptions(771L,false,false),WorldPresets::createNormalWorldDimensions,mc.screen);
+                    new WorldOptions(771L,SCENE.equals("estrelas"),false),WorldPresets::createNormalWorldDimensions,mc.screen);
             return;
         }
         if(mc.player==null) return;

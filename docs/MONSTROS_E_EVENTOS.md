@@ -58,7 +58,7 @@ A carne vira bife na fornalha, os ossos viram farinha e peças, e a banha de bal
 
 | Nome no comando | Quem é | O que dá pra fazer |
 |---|---|---|
-| `baleia` | **Baleia-Catedral**, a maior coisa do mar | Se cair na frente da boca, ela te engole. Lá dentro tem uma nave com costelas e vitrais. Cutuque as luzes da parede pra fazer cócegas até ela te cuspir pra fora. Quando o estômago ronca, suba nas dobras |
+| `baleia` | **Baleia-Catedral**, a maior coisa do mar | Se cair na frente da boca, ela te engole. Lá dentro tem uma nave com costelas e vitrais. Cutuque as luzes da parede pra fazer cócegas até ela te cuspir pra fora (as três do teto pedem um arco, e contam mais). Quando o estômago ronca, suba nas dobras |
 | `tartaruga` | **Tartaruga-Ilha**, com mata e ruína nas costas | Dê alga ou melancia e ela vai pra onde você olhar. Dá pra morar um tempo em cima |
 | `arraia` | **Arraia-Véu**, que salta e plana | Suba nela e toque o berrante: ela pula com você em cima |
 | `tubarao` | **Tubarão-Constelação**, com um mapa de estrelas nas costas | Bússola, luneta ou mapa em cima dele e ele te leva até um naufrágio |
@@ -146,3 +146,16 @@ Outros ganchos na API (`com.toin.piratesableseas.api.giants`): `GiantEvent.Spawn
 - **spawning:** liga ou desliga o surgimento natural, minutos médios entre monstros e entre animais, quantos gigantes podem estar carregados, e o peso de cada criatura ou evento (`weights = ["boiuna=10", "granizo=0"]`).
 - **events:** liga ou desliga, minutos médios, máximo de mobs do navio fantasma, e se a erupção deixa a ilhota no mapa.
 - **fight:** vida, dano, se eles furam casco e com que força, se navios tripulados entram na briga, chance de a baleia engolir, e quanto tempo a carcaça boia.
+
+## Quanto pesa
+
+Medido em 24/12/2026 num computador de testes sem placa de vídeo, com um jogador:
+
+| O quê | Custo no servidor |
+|---|---|
+| 19 gigantes vivos ao mesmo tempo | menos de 1 ms por tick a mais (5,2 ms contra 4,3 sem nenhum) |
+| 19 carcaças boiando | o mesmo |
+| Corpo de um gigante encostado num navio | até 1 ms por tick, em geral 0,1 a 0,5 |
+| Cada evento | 0,02 a 0,08 ms por tick |
+
+O jogo tem 50 ms por tick, e no normal só ficam até 6 gigantes carregados. O desenho numa placa de vídeo de verdade não foi medido: o maior corpo tem uns 15 mil vértices, menos que um navio grande.

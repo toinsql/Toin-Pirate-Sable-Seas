@@ -59,6 +59,11 @@ public final class Footing {
         s.top(b.minX,b.minZ,b.maxX,b.maxZ,b.minY-.45,b.minY+.4,found);
         return found[0];
     }
+    /** The server's word on who is riding. A player stands on the body their own game shows, a few ticks behind this one, so a deck that
+     *  heaves with the swell is already somewhere else: this asks for more or less there. */
+    static boolean aboard(Shape s,AABB b) {
+        return s.top(b.minX-.3,b.minZ-.3,b.maxX+.3,b.maxZ+.3,b.minY-2.2,b.minY+1.6,null)>Double.NEGATIVE_INFINITY;
+    }
     /** Standing on a whale isn't flying. */
     static void steady(ServerPlayer p) { if(p.connection!=null) ((Steady)p.connection).sableseas$steady(); p.fallDistance=0; }
     public interface Steady { void sableseas$steady(); }

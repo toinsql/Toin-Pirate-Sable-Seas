@@ -27,6 +27,8 @@ final class GiantScenes {
         if(scene.equals("trofeus")) { trophies(); return; }
         if(scene.equals("sozinho")) { alone(); return; }
         if(scene.equals("memoria")) { memory(); return; }
+        if(scene.equals("tripulantes")) { hands(); return; }
+        if(scene.equals("estrelas")) { stars(); return; }
         if(scene.startsWith("evento_")) { event(scene.substring(7)); return; }
         say("FAIL cena desconhecida "+scene);
     }
@@ -165,7 +167,7 @@ final class GiantScenes {
         });
         at(t+2,l->Minecraft.getInstance().execute(()->Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON)));
         for(int i=1;i<=4;i++) shot(t+i*30,"abordo"+i);
-        every(t+25,t+140,1,l->notes.merge(Footing.under(g.solid,hero(l).getBoundingBox())>=0?"on":"off",1,(a,b)->(int)a+(int)b));
+        every(t+25,t+140,1,l->notes.merge(Footing.aboard(g.solid,hero(l).getBoundingBox())?"on":"off",1,(a,b)->(int)a+(int)b));
         at(t+141,l->check("de pé no navio fantasma",(int)notes.getOrDefault("on",0)>95,notes.get("on")+" ticks em cima, "+notes.get("off")+" fora"));
         for(int i=0;i<3;i++) { final int k=i; at(t+150+i*60,l->{ for(int j=0;j<6;j++) { var p=g.at("lamp"+k); Strike.hit(g,p,l.damageSources().playerAttack(hero(l)),9); } say("lanterna "+k+" ato "+g.act()); }); }
         shot(t+176,"lanterna");
@@ -248,11 +250,12 @@ final class GiantScenes {
             int j=joined;
             if(j%20==0 && g!=null && !g.isRemoved()) System.out.println(String.format(Locale.ROOT,"REDE dono t=%d %s ato %d vida %.0f pos %.2f %.2f %.2f rumo %.1f convidado %.2f %.2f %.2f no corpo %b dim %s",l.getGameTime(),g.kind.name(),g.act(),g.getHealth(),g.getX(),g.getY(),g.getZ(),g.m.yaw,other.getX(),other.getY(),other.getZ(),
                     g.solid!=null && Footing.under(g.solid,other.getBoundingBox())>=0,other.level().dimension().location()));
+            if(j==4) other.teleportTo(l,sea.getX()+30,80,sea.getZ()+30,135,20);
             if(j==20) { launch(l,"baleia",0,0,-60); g.puppet=true; }
             if(j>20 && j<700) { var s=g.solid; if(s!=null) g.swim(g.m.yaw+12,.2,g.sea()-(s.maxY-g.getY())+3.5); if(j<160) other.teleportTo(l,g.getX()+30,80,g.getZ()+30,135,20); }
             if(j==160) { other.setGameMode(GameType.SURVIVAL); other.getInventory().setItem(0,new ItemStack(GiantItems.KNIFE.get())); var top=back(); other.teleportTo(l,top.x,top.y+.3,top.z,0,20); }
             if(j==220) notes.put("ride",0);
-            if(j>220 && j<=420) { if(Footing.under(g.solid,other.getBoundingBox())>=0) notes.merge("ride",1,(a,b)->(int)a+(int)b); }
+            if(j>220 && j<=420) { if(Footing.aboard(g.solid,other.getBoundingBox())) notes.merge("ride",1,(a,b)->(int)a+(int)b); }
             if(j==421) check("convidado fica em cima da baleia que nada",(int)notes.get("ride")>170,notes.get("ride")+" de 200 ticks");
             if(j==440) { g.setHealth(3); notes.put("life",3f); other.getInventory().setItem(1,new ItemStack(Items.STICK)); }
             if(j==600) check("golpe do convidado mata",g.carcass(),"vida "+g.getHealth());
@@ -303,12 +306,17 @@ final class GiantScenes {
         trial("krakhul",60,l->{ var b=sea.offset(30,14,0); l.setBlock(b.below(),net.minecraft.world.level.block.Blocks.OAK_PLANKS.defaultBlockState(),3); l.setBlock(b,net.minecraft.world.level.block.Blocks.JUKEBOX.defaultBlockState(),3); if(l.getBlockEntity(b) instanceof net.minecraft.world.level.block.entity.JukeboxBlockEntity j) j.setTheItem(new ItemStack(Items.MUSIC_DISC_CAT)); },420,told("Krakhul: vitrola"),l->g.act()==6,GiantScenes::around);
         trial("bernardo",40,l->say("porta "+use(l,ItemStack.EMPTY,"door")),20,told("Bernardo: cabine"),l->item(l,Items.GOLD_BLOCK)+item(l,Items.DIAMOND)+item(l,Items.EMERALD)>0,GiantScenes::around);
         trial("breu",60,l->{ g.act(2); at(clock0(l)+20,q->say("funil "+use(q,new ItemStack(Items.HOPPER),"head"))); },420,told("Breu: funil"),l->item(l,Trophies.LADLE.get())>0 || g.isRemoved(),GiantScenes::around);
-        trial("raijura",40,l->{ notes.put("free",1); var c=hero(l).position(); every(clock0(l)+1,clock0(l)+70,1,q->hero(q).teleportTo(q,c.x,c.y,c.z,90,20)); var b=hero(l).blockPosition().offset(-3,7,2); l.setBlock(b.below(),net.minecraft.world.level.block.Blocks.OAK_PLANKS.defaultBlockState(),3); l.setBlock(b,net.minecraft.world.level.block.Blocks.LIGHTNING_ROD.defaultBlockState(),3); g.flag(0,true); g.act(3); },90,told("Raijura: para-raios"),l->g.act()==5 || item(l,Items.TRIDENT)+item(l,Items.LIGHTNING_ROD)+item(l,Items.DIAMOND)>0 || g.getHealth()<g.getMaxHealth()-30,GiantScenes::around);
+        trial("raijura",40,l->{ notes.put("free",1); var c=hero(l).position(); every(clock0(l)+1,clock0(l)+190,1,q->hero(q).teleportTo(q,c.x,c.y,c.z,90,20)); var b=hero(l).blockPosition().offset(-3,7,2); l.setBlock(b.below(),net.minecraft.world.level.block.Blocks.OAK_PLANKS.defaultBlockState(),3); l.setBlock(b,net.minecraft.world.level.block.Blocks.LIGHTNING_ROD.defaultBlockState(),3); every(clock0(l)+1,clock0(l)+120,1,q->{ if(!g.thrown && notes.putIfAbsent("zap",1)==null) { g.flag(0,true); g.act(3); } }); },200,told("Raijura: para-raios"),l->g.act()==5 || item(l,Items.TRIDENT)+item(l,Items.LIGHTNING_ROD)+item(l,Items.DIAMOND)>0 || g.getHealth()<g.getMaxHealth()-30,GiantScenes::around);
         trial("candeeiro",40,l->say("balde "+use(l,new ItemStack(Items.WATER_BUCKET),"lamp")),80,told("Candeeiro: água na lâmpada"),l->g.act()==6,GiantScenes::around);
         trial("sorvedouro",60,l->{ g.act(1); at(clock0(l)+60,q->{ for(int i=0;i<3;i++) toss(q,Items.PUFFERFISH,g.position().add(i-1,Math.max(3,(g.sea()-g.getY())*.4),0)); }); },420,told("Sorvedouro: baiacu"),l->item(l,Items.GOLD_INGOT)+item(l,Items.EMERALD)+item(l,Items.DIAMOND)>0,GiantScenes::around);
         trial("cipactra",40,l->toss(l,Items.LEATHER_BOOTS,g.at("jaw").add(12,8,0)),160,told("Cipactra: botas"),l->item(l,Items.GOLDEN_BOOTS)+item(l,Items.ANCIENT_DEBRIS)+item(l,Items.DIAMOND)>0,GiantScenes::around);
         trial("carranca",40,l->{ notes.put("near",15.); hero(l).setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD,new ItemStack(Items.CARVED_PUMPKIN)); },260,told("Carranca-Rei: abóbora"),l->g.act()==7 || item(l,Items.TOTEM_OF_UNDYING)+item(l,Items.EMERALD)>0,GiantScenes::around);
         trial("comelua",60,l->every(clock0(l)+1,clock0(l)+300,12,q->q.playSound(null,hero(q).blockPosition(),net.minecraft.sounds.SoundEvents.BELL_BLOCK,net.minecraft.sounds.SoundSource.BLOCKS,2,1)),340,"Come-Lua cospe a lua com barulho",l->g.flag(0),GiantScenes::around);
+        trial("comelua",60,l->every(clock0(l)+1,clock0(l)+470,1,q->{
+            var p=hero(q); var x=(com.toin.piratesableseas.giants.creature.ComeLua)g;
+            if(x.flag(0)) { notes.put("free",1); p.teleportTo(q,x.moon().x+3,x.moon().y+1,x.moon().z,90,10); }
+            else if(p.tickCount%12==0) q.playSound(null,p.blockPosition(),net.minecraft.sounds.SoundEvents.BELL_BLOCK,net.minecraft.sounds.SoundSource.BLOCKS,2,1);
+        }),480,told("Come-Lua: a lua fica com você"),l->item(l,Items.ENCHANTED_GOLDEN_APPLE)>0,GiantScenes::around);
         trial("fantasma",80,l->say("luz "+use(l,new ItemStack(Items.SOUL_LANTERN),"wheel")),200,told("navio fantasma: luz de alma"),l->g.isRemoved() || g.act()==4,GiantScenes::around);
         at(clock+=10,l->{});
     }
@@ -318,7 +326,7 @@ final class GiantScenes {
         trial("tartaruga",60,l->{ var b=g.at("ruin"); say("alga "+use(l,new ItemStack(Items.KELP,4),"shell")); notes.put("yaw",g.m.yaw); hero(l).setYRot(40); },200,"tartaruga aceita alga",l->hero(l).getMainHandItem().getCount()==3,GiantScenes::around);
         trial("tartaruga",60,l->say("altar "+use(l,new ItemStack(Items.GOLD_INGOT),"ruin")),20,"tartaruga: oferenda no altar",l->hero(l).hasEffect(net.minecraft.world.effect.MobEffects.LUCK) || item(l,Items.GOLDEN_APPLE)+item(l,Items.HEART_OF_THE_SEA)+item(l,Items.ANCIENT_DEBRIS)>0,GiantScenes::around);
         trial("arraia",60,l->l.gameEvent(hero(l),net.minecraft.world.level.gameevent.GameEvent.INSTRUMENT_PLAY,hero(l).position()),110,"arraia salta com o berrante",l->g.act()==1 || g.act()==2 || g.getY()>g.sea()+6,l->around(l)+" altura "+(g.getY()-g.sea()));
-        trial("tubarao",60,l->say("bússola "+use(l,new ItemStack(Items.COMPASS),"body")),60,"tubarão lê as estrelas",l->g.act()==3 || true,GiantScenes::around);
+        trial("tubarao",60,l->say("bússola "+use(l,new ItemStack(Items.COMPASS),"body")),60,"tubarão responde à bússola num mundo sem naufrágio",l->((com.toin.piratesableseas.giants.creature.Tubarao)g).bound()==null,GiantScenes::around);
         trial("peixelua",60,l->{ g.act(1); for(int i=0;i<14;i++) { final int k=i; at(clock0(l)+60+i*8,q->use(q,new ItemStack(Items.BRUSH),"body")); } },240,"peixe-lua limpo",l->item(l,Items.PRISMARINE_SHARD)+item(l,Items.SLIME_BALL)+item(l,Items.STRING)+item(l,Items.NAUTILUS_SHELL)>0,GiantScenes::around);
         trial("baiacu",40,l->{ notes.put("near",8.); },240,"baiacu infla com susto",l->g.act()!=0,l->around(l)+" altura "+(g.getY()-g.sea()));
         trial("medusa",60,l->l.playSound(null,hero(l).blockPosition(),net.minecraft.sounds.SoundEvents.BELL_BLOCK,net.minecraft.sounds.SoundSource.BLOCKS,2,1),40,"medusa ouve o sino",l->hero(l).hasEffect(net.minecraft.world.effect.MobEffects.CONDUIT_POWER) || item(l,Items.SEA_LANTERN)>0,GiantScenes::around);
@@ -368,6 +376,55 @@ final class GiantScenes {
             check("carcaça lembra dos cortes",t!=null && t.carcass() && t.flensed()==(long)notes.get("cuts"),t==null?"sumiu":t.carcass()+" cortes "+Long.toBinaryString(t.flensed()));
         });
         at(770,l->{});
+    }
+    /** A compass on the whale shark's back, in a world that has shipwrecks: it has to find one and get closer to it with the player on top. */
+    private static void stars() {
+        at(140,l->{ launch(l,"tubarao",0,0,90); g.setPos(g.getX(),g.sea()-3.6,g.getZ()); play(l,new Vec3(g.getX(),g.getY()+12,g.getZ()),GameType.SURVIVAL); hero(l).setInvulnerable(true); });
+        at(200,l->{
+            long t=System.nanoTime();
+            say("bússola "+use(l,new ItemStack(Items.COMPASS),"body")+" em "+(System.nanoTime()-t)/1000000+"ms");
+            var to=((com.toin.piratesableseas.giants.creature.Tubarao)g).bound();
+            check("achou um naufrágio",to!=null,to);
+            if(to!=null) notes.put("far",Math.hypot(to.getX()-g.getX(),to.getZ()-g.getZ()));
+        });
+        shot(230,"estrelas");
+        shot(290,"mapa");
+        every(300,900,100,l->say("montado "+Footing.aboard(g.solid,hero(l).getBoundingBox())+" passageiros "+g.riders().size()+" em "+g.position()));
+        shot(700,"viagem");
+        at(910,l->{ var to=((com.toin.piratesableseas.giants.creature.Tubarao)g).bound(); double far=notes.get("far")==null?0:(double)notes.get("far"),now=to==null?0:Math.hypot(to.getX()-g.getX(),to.getZ()-g.getZ()); check("está levando pra lá",far-now>120 && Footing.aboard(g.solid,hero(l).getBoundingBox()),far+" -> "+now); });
+        at(920,l->{});
+    }
+    /** The ghost ship asks who sails on it: the usual crew, then the one a data pack brings with /reload, then the one another mod's code puts in. */
+    private static void hands() {
+        at(20,l->{ hush(l); l.setDayTime(15000); });
+        java.util.function.Function<ServerLevel,Map<String,Integer>> aboard=l->{ var m=new TreeMap<String,Integer>(); for(var x:l.getEntitiesOfClass(net.minecraft.world.entity.Mob.class,new AABB(sea).inflate(260),x->x.getTags().contains("sableseas_ghost"))) m.merge(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(x.getType()).getPath()+(x.hasCustomName()?" "+x.getCustomName().getString():""),1,Integer::sum); return m; };
+        java.util.function.Consumer<ServerLevel> call=l->{ for(var x:List.copyOf(Giants.in(l))) x.discard(); play(l,new Vec3(sea.getX()+30,74,sea.getZ()),GameType.SURVIVAL); hero(l).setInvulnerable(true); hero(l).setNoGravity(true); launch(l,"fantasma",0,0,-90); };
+        at(140,call);
+        at(300,l->{ var m=aboard.apply(l); check("tripulação de fábrica",m.values().stream().mapToInt(x->x).sum()==GiantsConfig.get(GiantsConfig.ghostMobs) && Set.of("skeleton","stray","drowned","bogged","wither_skeleton").containsAll(m.keySet()),m); });
+        shot(304,"fabrica");
+        at(310,l->{
+            try {
+                var server=l.getServer();
+                var pack=server.getWorldPath(net.minecraft.world.level.storage.LevelResource.DATAPACK_DIR).resolve("outro");
+                var data=pack.resolve("data/outromod/sableseas_ghost_crew");
+                java.nio.file.Files.createDirectories(data);
+                java.nio.file.Files.writeString(pack.resolve("pack.mcmeta"),"{\"pack\":{\"pack_format\":48,\"description\":\"teste\"}}");
+                java.nio.file.Files.writeString(data.resolve("fantoches.json"),"{\"replace\":true,\"mobs\":[{\"entity\":\"minecraft:vindicator\",\"weight\":10,\"nbt\":{\"CustomName\":\"\\\"Fantoche\\\"\"}},{\"entity\":\"modquenaoexiste:coisa\",\"weight\":90}]}");
+                var repo=server.getPackRepository();
+                repo.reload();
+                var ids=new ArrayList<>(repo.getSelectedIds());
+                if(!ids.contains("file/outro")) ids.add("file/outro");
+                server.reloadResources(ids);
+            } catch(java.io.IOException e) { throw new java.io.UncheckedIOException(e); }
+        });
+        at(330,call);
+        at(490,l->{ var m=aboard.apply(l); check("tripulação de um pacote de dados",m.equals(Map.of("vindicator Fantoche",GiantsConfig.get(GiantsConfig.ghostMobs))),m); });
+        shot(494,"pacote");
+        at(500,l->net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((com.toin.piratesableseas.api.giants.GhostCrewEvent e)->{ e.pool().clear(); e.pool().add(new com.toin.piratesableseas.giants.event.GhostCrew.Entry(net.minecraft.world.entity.EntityType.PIGLIN_BRUTE,1,null)); e.count(3); }));
+        at(502,call);
+        at(660,l->{ var m=aboard.apply(l); check("tripulação escolhida por código",m.equals(Map.of("piglin_brute",3)),m); });
+        shot(664,"codigo");
+        at(670,l->{});
     }
     /** Nobody calls anything: the sea does it by itself, with the clock sped up. */
     private static void alone() {
@@ -426,7 +483,7 @@ final class GiantScenes {
         var b=all.get(0);
         Vec3 best=null;
         double d=1e9;
-        for(int i=0;i<12;i++) if(b.flag(i)) { var q=b.at(String.format("nerve%02d",i)); double k=q.distanceTo(p.position()); if(k<d) { d=k; best=q; } }
+        for(int i=0;i<8;i++) if(b.flag(i)) { var q=b.at(String.format("nerve%02d",i)); double k=q.distanceTo(p.position()); if(k<d) { d=k; best=q; } }
         if(best==null) return;
         // The bot has no legs for the ribs: it is set down in front of the light, a step towards the nave.
         if(p.getEyePosition().distanceTo(best)>3.2 && p.tickCount%30==0) {
@@ -542,6 +599,8 @@ final class GiantScenes {
             aboard(l);
         });
         at(230,l->bot=GiantScenes::duel);
+        // Powder over the rail, into the hole in the sea.
+        if(name.equals("sorvedouro")) every(400,2700,30,l->{ if(g.act()==1 && g.t()>70) { var p=hero(l); var i=new ItemEntity(l,p.getX(),p.getY()+2,p.getZ(),new ItemStack(Items.TNT)); double x=g.getX()-p.getX(),z=g.getZ()-p.getZ(),d=Math.max(1,Math.hypot(x,z)),v=Math.min(1.1,d*.045); i.setDeltaMovement(x/d*v,.35,z/d*v); i.setPickUpDelay(60); l.addFreshEntity(i); } });
         for(int i=0;i<34;i++) { final int k=i; shot(330+i*70,String.format("%02d",k)); }
         every(300,2700,1,l->watch(l));
         at(2720,l->{ say("fim da luta: vida "+g.getHealth()+" golpes "+blows+" flechas certeiras "+darts+" danos no jogador "+wounds+" mortes "+deaths+" quedas no mar "+falls); });

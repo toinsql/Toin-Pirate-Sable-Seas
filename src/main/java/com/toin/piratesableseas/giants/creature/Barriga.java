@@ -54,15 +54,25 @@ public final class Barriga extends Giant {
         var guests=guests();
         if(tickCount%34==0) GiantSounds.play(level,position().add(0,12,-20),GiantSounds.HEART,3,.55f+tickle*.004f);
         if(act()==SNEEZE) { sneeze(level,guests); return; }
+        // A pearl through the wall ends up in nothing at all: back down the throat with whoever tries.
+        if(tickCount%10==0) for(var p:guests) if(!p.isCreative() && (p.getY()<getY()-6 || p.getY()>getY()+26 || Math.abs(p.getX()-getX())>22 || Math.abs(p.getZ()-getZ())>46)) {
+            var t=throat();
+            p.teleportTo(level,t.x,t.y,t.z,180,12);
+            p.setDeltaMovement(0,-.2,-1.15);
+            p.hurtMarked=true;
+            p.fallDistance=0;
+        }
         if(act()==POKE && t()>30) act(REST);
         if(++quiet>100) { combo=0; tickle=Math.max(0,tickle-.035f); }
-        // Three nerves out at a time, never the same place twice in a row.
+        // Three nerves out at a time, never the same place twice in a row. Only one of them up on the vault, where it takes a
+        // bow, and none stays out for good: whoever has nothing but a stick always finds something to poke.
+        for(int i=0;i<NERVES;i++) if(!flag(i)) since[i]=0; else if(++since[i]>520) { flag(i,false); last=i; }
         int out=Integer.bitCount(nerves());
         if(out<3 && --open<=0) {
             open=14+dice.nextInt(22);
             for(int i=0;i<20;i++) {
                 int n=dice.nextInt(NERVES);
-                if(!flag(n) && n!=last) { flag(n,true); GiantSounds.play(level,at(name(n)),GiantSounds.CHIME,1.6f,.8f+n*.05f); break; }
+                if(!flag(n) && n!=last && (n<VAULT || nerves()>>VAULT==0)) { flag(n,true); GiantSounds.play(level,at(name(n)),GiantSounds.CHIME,1.6f,.8f+n*.05f); break; }
             }
         }
         if(!guests.isEmpty()) juices(level,guests);
@@ -72,6 +82,8 @@ public final class Barriga extends Giant {
         }
         if(tickle>=100) Belly.sneeze(this);
     }
+    private static final int VAULT=8;
+    private final int[] since=new int[NERVES];
     private int last=-1;
     private int nerves() { int f=0; for(int i=0;i<NERVES;i++) if(flag(i)) f|=1<<i; return f; }
     private static String name(int n) { return String.format("nerve%02d",n); }
@@ -155,8 +167,8 @@ public final class Barriga extends Giant {
         flag(n,false);
         last=n;
         open=Math.min(open,10);
-        // The ones up on the vault are worth the climb.
-        tickle(who,at(name(n)),n>=8?15:9);
+        // The ones up on the vault are worth the shot.
+        tickle(who,at(name(n)),n>=VAULT?15:9);
         return true;
     }
     @Override protected InteractionResult touched(Player player,InteractionHand hand,Body.Hunk hunk,Vec3 at) {

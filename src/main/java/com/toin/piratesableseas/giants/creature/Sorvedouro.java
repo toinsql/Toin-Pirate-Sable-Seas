@@ -16,10 +16,10 @@ import net.minecraft.world.phys.*;
 
 /**
  * Sorvedouro. Rooted to the bottom, it pulls the sea down its throat, and ships with it. Blades barely scratch the rock;
- * whatever it swallows, though, it swallows whole. Feed it powder.
+ * whatever it swallows, though, it swallows whole. Feed it powder. Sailing away only makes it dig: it opens again under you.
  */
 public final class Sorvedouro extends Giant {
-    private int round;
+    private int round,dig;
     private LivingEntity held;
     private float torn;
     private boolean sick;
@@ -74,14 +74,16 @@ public final class Sorvedouro extends Giant {
         int depth=Waters.depth(level,getX(),getZ());
         wantY=Math.min(sea-20,level.getSeaLevel()-Math.min(depth,40)+6);
         eat(level);
-        var foe=prey(70);
+        var foe=prey(80);
+        if(dig>0) { burrow(level,foe,sea); return; }
         if(foe==null) { if(act()!=WAIT && act()!=CHOKE) act(WAIT); held=null; if(act()==CHOKE && t>120) act(WAIT); return; }
         double gap=flat(foe.position());
         boolean rage=getHealth()<getMaxHealth()*.5;
         switch(act()) {
             case WAIT -> {
                 if(t%60==0) Fx.send(level,Fx.Kind.RING,new Vec3(getX(),sea,getZ()),Vec3.ZERO,16,0xbfe0f0,60);
-                if(wait>0 || gap>46) return;
+                if(wait>0) return;
+                if(gap>30) { dig=1; return; }
                 int n=round++;
                 act(n%3==0?SPIN:n%3==1?SPIT:TONGUE);
                 if(act()==SPIN) GiantSounds.play(level,new Vec3(getX(),sea,getZ()),GiantSounds.DRONE,9,.7f);
@@ -140,6 +142,34 @@ public final class Sorvedouro extends Giant {
             }
             default -> act(WAIT);
         }
+    }
+    /** Closes, goes down into the bottom, and comes up again in the way of whoever was leaving. */
+    private void burrow(ServerLevel level,ServerPlayer foe,double sea) {
+        if(dig++==1) { GiantSounds.play(level,mouth(),GiantSounds.GROWL,8,.35f); Fx.send(level,Fx.Kind.SHAKE,mouth(),1.2); }
+        climb=.7;
+        if(dig<50) {
+            wantY-=30;
+            if(dig%6==0) Fx.send(level,Fx.Kind.BUBBLES,mouth().add(0,8,0),new Vec3(0,.4,0),10,0xd8e8e0,60);
+            return;
+        }
+        if(dig==50) {
+            var ship=ship(foe);
+            var goal=foe==null?null:ship==null?foe.position():Ships.centre(ship).add(Ships.speed(ship).multiply(40,0,40));
+            boolean found=false;
+            for(int i=0;i<16 && goal!=null && !found;i++) {
+                double a=dice.nextDouble()*Math.PI*2,r=6+i*1.6,x=goal.x+Math.cos(a)*r,z=goal.z+Math.sin(a)*r;
+                if(!Waters.room(level,x,z,12,kind.depth())) continue;
+                setPos(x,wantY-30,z);
+                found=true;
+            }
+            round=0;
+            if(!found) wait=160;
+            return;
+        }
+        // The water says it first.
+        if(dig%5==0) Fx.send(level,Fx.Kind.BUBBLES,new Vec3(getX()+dice.nextGaussian()*6,sea-1,getZ()+dice.nextGaussian()*6),new Vec3(0,.3,0),5,0xffffff,50);
+        if(dig%14==0) Fx.send(level,Fx.Kind.RING,new Vec3(getX(),sea,getZ()),Vec3.ZERO,22,0xbfe0f0,40);
+        if(dig>108) { dig=0; climb=.2; act(WAIT); }
     }
     private void act0() { for(var p:level().getEntitiesOfClass(LivingEntity.class,new AABB(mouth(),mouth()).inflate(8),this::fair)) if(once(p)) GiantSounds.play((ServerLevel)level(),mouth(),GiantSounds.CLANG,4,.6f); }
     private void next(int rest) { held=null; act(WAIT); wait=getHealth()<getMaxHealth()*.5?rest/2:rest; }
