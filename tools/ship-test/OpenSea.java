@@ -384,6 +384,10 @@ public final class OpenSea {
         while(p.getY()>0 && l.getBlockState(p).getCollisionShape(l,p).isEmpty()) p.move(Direction.DOWN);
         return head.y-p.getY()-1;
     }
+    private static String card(ServerSubLevel s) {
+        var b=s.getPlot().getBoundingBox(); var c=s.getMassTracker().getCenterOfMass();
+        return String.format(Locale.ROOT,"%d;m%.1f;%dx%dx%d;%d,%d,%d;c%.1f,%.1f,%.1f",s.getRuntimeId(),s.getMassTracker().getMass(),b.maxX()-b.minX()+1,b.maxY()-b.minY()+1,b.maxZ()-b.minZ()+1,b.minX(),b.minY(),b.minZ(),c.x()-b.minX(),c.y()-b.minY(),c.z()-b.minZ());
+    }
     private static ServerSubLevel body(ServerLevel l,Mooring m) {
         var strand=m.capstan.hasRope()?m.capstan.getBehavior().getOwnedStrand():null;
         var end=strand==null?null:strand.getAttachment(dev.simulated_team.simulated.content.blocks.rope.strand.server.RopeAttachmentPoint.END);
@@ -521,7 +525,8 @@ public final class OpenSea {
                         some.stream().mapToDouble(m->m.mean).min().orElse(0),some.stream().filter(m->m.mean<.8).count(),some.stream().filter(m->m.mean<.5).count(),some.stream().mapToDouble(m->m.side).average().orElse(0),some.stream().mapToInt(m->m.rest-100).average().orElse(0)); }
             long thrown=all.stream().filter(m->m.under).count();
             var ids=new StringBuilder();
-            for(var m:all) { var h=body(l,m); ids.append(String.format(Locale.ROOT," %s:%d/%d=%.2f",m.place,m.hull.ship.getRuntimeId(),h==null?-1:h.getRuntimeId(),m.mean)); }
+            for(var m:all) { var h=body(l,m); ids.append(String.format(Locale.ROOT," %s:%s/%s=%.2f",m.place,card(m.hull.ship),h==null?"-":card(h),m.mean)); }
+            say("largada ids%s",ids);
             say("largada ids%s",ids);
             say("largada: arremessadas %d, lado medio %.1f blocos/s, desce em %.0f ticks, prumo pior %.2f, segundo %.2f, terceiro %.2f, mediana %.2f",thrown,all.stream().mapToDouble(m->m.side).average().orElse(0),
                     all.stream().mapToInt(m->m.rest-100).average().orElse(0),least[0],least[1],least[2],least[42]);

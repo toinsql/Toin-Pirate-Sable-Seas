@@ -237,7 +237,7 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
         ServerRopeStrand strand = ropeHolder.getOwnedStrand();
         if (strand == null) return;
         // Give the head room to fall before the rope's first constraint can catch it.
-        if (trial == 0) moveRope(strand, Math.min(2.0, Math.max(0.0, maxRopeLength - ropeLength)));
+        if (trial != 2) moveRope(strand, Math.min(2.0, Math.max(0.0, maxRopeLength - ropeLength)));
         RopeAttachment end = strand.getAttachment(RopeAttachmentPoint.END);
         if (end == null) return;
         SubLevel body = Sable.HELPER.getContaining(server, end.blockAttachment());
