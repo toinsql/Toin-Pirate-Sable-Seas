@@ -99,6 +99,8 @@ case "$kind" in
     run 2400 tools/giants/verify-giants.gradle runGiantGallery "-Pscene=$what" "${extra[@]}"; shots=build/giant-gallery/screenshots ;;
   encontro|encontro+pacote)
     extra=()
+    # As cenas filmadas guardam um quadro por tick: o jogo tem que esperar o desenho.
+    case "$what" in *praia*|*onda) extra=(-Prate=4) ;; esac
     if [ "$kind" = encontro+pacote ]; then python3 tools/giants/shader-profile.py "${what%%/*}" build/joint-gallery | tee out/pacote.txt; what=${what#*/}; extra=(-Pshaders -Prate=5); fi
     run 2700 tools/juncao/verify-junto.gradle runJointGallery "-Pscene=$what" "${extra[@]}"; shots=build/joint-gallery/screenshots ;;
   *) echo "trabalho desconhecido: $JOB"; exit 1 ;;
@@ -108,7 +110,7 @@ for dir in $shots; do cp "$dir"/*.png out/fotos/ 2>/dev/null || true; done
 for first in out/fotos/*-q0000.png; do
   [ -f "$first" ] || continue
   base=${first%0000.png}
-  ffmpeg -loglevel error -y -framerate 20 -i "$base%04d.png" -c:v libx264 -pix_fmt yuv420p -crf 22 -movflags +faststart "${base%-q}.mp4" && rm -f "$base"[0-9][0-9][0-9][0-9].png
+  ffmpeg -loglevel error -y -framerate 20 -pattern_type glob -i "$base[0-9][0-9][0-9][0-9].png" -c:v libx264 -pix_fmt yuv420p -crf 22 -movflags +faststart "${base%-q}.mp4" && rm -f "$base"[0-9][0-9][0-9][0-9].png
 done
 find out/fotos -name '*.png' -print0 | xargs -0 -r -n 20 -P 4 pngquant --force --ext .png --quality 75-95 --speed 4 || true
 find build -path '*crash-reports*' -name '*.txt' -exec cp {} out/ \; || true

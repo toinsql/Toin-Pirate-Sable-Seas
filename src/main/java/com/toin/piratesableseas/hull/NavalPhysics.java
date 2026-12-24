@@ -144,6 +144,12 @@ public final class NavalPhysics {
         double f=Math.min(BORE*closing,5)*Math.min(water,mass);
         out.add(r.x,r.y,r.z,f*x,0,f*z);
     }
+    /** Share of its upward speed that a hull loses per tick to the sheet of water it drags along over the crest of a giant wave. */
+    private static final double SPRAY=.14;
+    /** The front of a giant wave climbs faster than anything can follow back down. Without this whole ships fly off its crest. */
+    private static boolean leaving(ServerLevel l,ServerSubLevel ship,Vector3d v,double dry){
+        return dry>.05 && v.y>1.5 && SeaSwell.peak(l)>5 && l.dimension()==Level.OVERWORLD && ship.boundingBox().minY()<l.getSeaLevel()+32;
+    }
     public static boolean tick(ServerLevel l,ServerSubLevel ship){
         var map=HullInteriorManager.getOrCompute(l,ship,l.getGameTime());
         var data=ship.getMassTracker();
@@ -254,7 +260,10 @@ public final class NavalPhysics {
             transform(t,load[1]/load[0],load[2]/load[0],load[3]/load[0],r,q).sub(com);
             water.add(r.x,r.y,r.z,0,-gravity*load[0],0);
         }
-        if(total<=0 && load[0]==0)return true;
+        if(total<=0 && load[0]==0){
+            if(leaving(l,ship,v,1))h.addLinearAndAngularVelocity(new Vector3d(0,-SPRAY*v.y,0),new Vector3d());
+            return true;
+        }
         var relative=new Vector3d(v);
         if(total>wetLava && l.dimension()==Level.OVERWORLD && OceanCurrents.isEnabled()){
             var current=OceanCurrents.sampleWithShore(GerstnerOcean.getConfig().seed(),com.x,com.z,l.getGameTime(),
@@ -307,6 +316,8 @@ public final class NavalPhysics {
         // Solve heave with the waterline's own stiffness. Gravity is applied by Sable, so only its share is returned.
         double heave=(DT*(water.f.y-mass*gravity)-DT*DT*stiff*(v.y-rise))/(mass+DT*damp+DT*DT*stiff);
         if(total>0)water.f.y=mass*(heave/DT+gravity);
+        double dry=1-Math.min(1,WATER*total/mass);
+        if(leaving(l,ship,v,dry))water.f.y-=mass*SPRAY*dry*v.y/DT;
         var impulse=water.f.mul(DT);
         var angular=water.moment.mul(DT);
         if(!impulse.isFinite() || !angular.isFinite())return false;

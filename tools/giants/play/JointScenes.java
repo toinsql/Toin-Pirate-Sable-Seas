@@ -18,8 +18,8 @@ import net.minecraft.world.phys.*;
 @net.neoforged.fml.common.EventBusSubscriber(modid="sableseas",value=net.neoforged.api.distmarker.Dist.CLIENT)
 public final class JointScenes {
     private JointScenes() {}
-    /** Beach of seed 771 that the surf scenes also use, and the way out to sea from it. */
-    private static final BlockPos BEACH=new BlockPos(3891,63,1488);
+    /** The open sand of seed 771 that the surf scenes also use, and the way out to sea from it. */
+    private static final BlockPos BEACH=new BlockPos(-4294,63,1699);
     private static Vec3 shore,out;
     private static CrewedShip one,two;
 
@@ -50,28 +50,13 @@ public final class JointScenes {
         int bx=(int)Math.floor(x),bz=(int)Math.floor(z);
         return l.getFluidState(new BlockPos(bx,62,bz)).isEmpty()?0:63-l.getHeight(Heightmap.Types.OCEAN_FLOOR,bx,bz);
     }
-    /** Edge of the sand nearest to the place, with the longest run of deep water in front of it. */
     private static void survey(ServerLevel l) {
-        double best=-1;
-        for(int x=BEACH.getX()-70;x<=BEACH.getX()+70;x+=4) for(int z=BEACH.getZ()-70;z<=BEACH.getZ()+70;z+=4) {
-            if(depth(l,x,z)!=0) continue;
-            for(int k=0;k<8;k++) {
-                double a=k*Math.PI/4,dx=Math.cos(a),dz=Math.sin(a);
-                if(depth(l,x+dx*3,z+dz*3)==0) continue;
-                double run=0;
-                for(int side=-2;side<=2;side++) for(int d=6;d<=120;d+=6) {
-                    double c=Math.cos(side*.28),s=Math.sin(side*.28),wx=dx*c-dz*s,wz=dz*c+dx*s;
-                    if(depth(l,x+wx*d,z+wz*d)==0) break;
-                    run++;
-                }
-                // Something to stand on, and a flat one.
-                int h=l.getHeight(Heightmap.Types.MOTION_BLOCKING,(int)(x-dx*8),(int)(z-dz*8));
-                if(h>67) run-=(h-67)*4;
-                if(run>best) { best=run; shore=new Vec3(x+.5,63,z+.5); out=new Vec3(dx,0,dz); }
-            }
-        }
-        say("praia em "+shore+" para "+out+" nota "+best);
-        sea=BlockPos.containing(shore);
+        shore=Vec3.atLowerCornerOf(BEACH).add(.5,0,.5);
+        out=new Vec3(-1,0,0);
+        int[] deep=new int[9];
+        for(int i=0;i<9;i++) { var p=spot(4+12*i,0,0); deep[i]=depth(l,p.x,p.z); }
+        say("praia em "+shore+", fundo a cada 12 blocos "+Arrays.toString(deep));
+        sea=BEACH;
     }
     private static Vec3 spot(double away,double up,double along) { return shore.add(out.scale(away)).add(-out.z*along,up,out.x*along); }
     private static void stand(long tick,double a,double u,double s,double a2,double u2,double s2) { look(tick,()->clear(spot(a,u,s)),()->spot(a2,u2,s2)); }
@@ -86,7 +71,7 @@ public final class JointScenes {
         double[] far={90,60,44,24,10};
         at(5,l->hero(l).teleportTo(l,BEACH.getX(),92,BEACH.getZ(),0,40));
         at(160,l->survey(l));
-        stand(161,-7,5.5,-16,46,5,12);
+        stand(161,-9,5,-20,40,3,14);
         if(ship) at(260,l->{ one=crewed(l,"corsair",spot(74,0,6),towards(new Vec3(-out.z,0,out.x))); });
         // The surf needs a moment to learn the ground.
         every(340,1000,2,l->{ for(int i=0;i<far.length;i++) { var p=spot(far[i],0,0); int k=l.getGameTime()-begun<520?0:1; top[k][i]=Math.max(top[k][i],GerstnerOcean.getVisualSurfaceHeight(l,p.x,p.z,l.getGameTime(),0)-63); } });
