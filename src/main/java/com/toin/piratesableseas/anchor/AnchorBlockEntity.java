@@ -288,6 +288,7 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
     }
 
     private boolean fixHeadToGround(ServerLevel server, BlockPos headPos, SubLevel body) {
+        if (trial == 4) return true;
         if (groundConstraint != null && groundConstraint.isValid()) return true;
         if (!(body instanceof ServerSubLevel headBody) || headBody.isRemoved()) return false;
         Vec3 worldContact = getHeadWorldPosition();

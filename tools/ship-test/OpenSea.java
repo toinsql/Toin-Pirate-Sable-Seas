@@ -322,9 +322,11 @@ public final class OpenSea {
                 var m=all.get(i);
                 if(i==0 && m.capstan.hasRope()) say("ancora raio do cabo %.3f",m.capstan.getBehavior().getOwnedStrand().getCollisionRadius());
                 if(i%2==1) RigidBodyHandle.of(m.hull.ship).addLinearAndAngularVelocity(new Vector3d(0,0,-4),new Vector3d());
+                m.capstan.trial=flag("semtrava")?4:flag("semponta")?3:0;
                 if(m.capstan.hasRope() && !flag("quieta")) m.capstan.toggle();
             }
         });
+        if(flag("cedo")) test.runAfterDelay(175,()->{ for(var m:all) { var h=body(l,m); if(h!=null) drop(h); drop(m.hull.ship); } retire(free); all.clear(); });
         for(int t=151;t<=2200;t+=1) { int now=t; test.runAfterDelay(t,()->{
             for(var m:all) {
                 var s=m.capstan.getAnchorState().name();
@@ -356,6 +358,7 @@ public final class OpenSea {
         }); }
         test.runAfterDelay(2210,()->{
             var bad=new ArrayList<String>();
+            if(flag("cedo")) { test.succeed(); return; }
             double mean=loose[1]/loose[2];
             say("ancora soltos: flutuam %.2f em media e %.2f no pior, inclinam ate %.1f %.1f %.1f",mean,loose[0],free.get(0).tilt,free.get(1).tilt,free.get(2).tilt);
             retire(free);
