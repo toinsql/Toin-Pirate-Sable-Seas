@@ -52,7 +52,8 @@ public final class ShipGallery {
         var mc=Minecraft.getInstance();
         if(System.nanoTime()-BORN>2_100_000_000_000L) { say("tempo esgotado"); mc.stop(); return; }
         mc.options.pauseOnLostFocus=false;
-        if(!entered && mc.screen instanceof TitleScreen && mc.getOverlay()==null) {
+        // Nobody is watching this screen, so a notice that keeps coming back does not hold the world.
+        if(!entered && (mc.screen instanceof TitleScreen || stuck>=200) && mc.getOverlay()==null) {
             entered=true;
             var rules=new GameRules();
             mc.createWorldOpenFlows().createFreshLevel("Navios-"+System.currentTimeMillis(),
@@ -64,9 +65,9 @@ public final class ShipGallery {
         if(mc.player==null && mc.screen!=null && !(mc.screen instanceof TitleScreen) && mc.getOverlay()==null && ++stuck%200==0) {
             say("parado na tela "+mc.screen.getClass().getName()+": "+mc.screen.getTitle().getString());
             Screenshot.grab(mc.gameDirectory,"tela-"+stuck+".png",mc.getMainRenderTarget(),c->{});
-            if(!entered) mc.setScreen(new TitleScreen());
         }
         if(mc.player==null) return;
+        if(mc.screen!=null && !mc.screen.getClass().getName().startsWith("net.minecraft.") && !mc.screen.getClass().getName().startsWith("com.toin.")) mc.setScreen(null);
         mc.options.hideGui=!SCENE.equals("caca");
         var name=wanted;
         if(name!=null) {

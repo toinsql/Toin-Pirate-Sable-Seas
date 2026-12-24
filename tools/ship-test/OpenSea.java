@@ -319,6 +319,7 @@ public final class OpenSea {
         test.runAfterDelay(150,()->{
             for(int i=0;i<all.size();i++) {
                 var m=all.get(i);
+                if(i==0 && m.capstan.hasRope()) say("ancora raio do cabo %.3f",m.capstan.getBehavior().getOwnedStrand().getCollisionRadius());
                 if(i%2==1) RigidBodyHandle.of(m.hull.ship).addLinearAndAngularVelocity(new Vector3d(0,0,-4),new Vector3d());
                 if(m.capstan.hasRope()) m.capstan.toggle();
             }
