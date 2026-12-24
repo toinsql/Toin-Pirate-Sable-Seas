@@ -144,11 +144,15 @@ public final class CrewFleet {
         if(crew!=null) crew.provoke(event.getSource().getEntity());
     }
     static void impact(ProjectileImpactEvent event) {
-        if(!(event.getProjectile().level() instanceof ServerLevel level) || !(event.getRayTraceResult() instanceof BlockHitResult hit)) return;
+        if(event.getProjectile().level() instanceof ServerLevel level && event.getRayTraceResult() instanceof BlockHitResult hit)
+            struck(level,hit.getBlockPos(),event.getProjectile());
+    }
+    /** Something hit a block. Big cannon rounds come here on their own road, without the vanilla event. */
+    public static void struck(ServerLevel level,BlockPos pos,Entity shot) {
         var fleet=FLEETS.get(level);
         if(fleet==null || fleet.ships.isEmpty()) return;
-        var struck=Sable.HELPER.getContaining(level,hit.getBlockPos());
-        var crew=struck==null?null:fleet.at(struck);
-        if(crew!=null) crew.provoke(event.getProjectile().getOwner());
+        var ship=Sable.HELPER.getContaining(level,pos);
+        var crew=ship==null?null:fleet.at(ship);
+        if(crew!=null) crew.provoke(shot instanceof net.minecraft.world.entity.projectile.Projectile p?p.getOwner():shot);
     }
 }

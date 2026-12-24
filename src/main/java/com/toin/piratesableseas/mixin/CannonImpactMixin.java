@@ -21,7 +21,10 @@ abstract class CannonImpactMixin {
             target="Lrbasamoyai/createbigcannons/munitions/ProjectileDamageHooks;canDamageTerrain(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)Z"))
     private boolean sableseas$recordImpact(Level level,BlockPos pos,Operation<Boolean> original) {
         boolean allowed=original.call(level,pos);
-        if (allowed && level instanceof ServerLevel server) NavalCombat.cannonImpact(server,pos);
+        if (allowed && level instanceof ServerLevel server) {
+            NavalCombat.cannonImpact(server,pos);
+            com.toin.piratesableseas.crew.CrewFleet.struck(server,pos,(net.minecraft.world.entity.Entity)(Object)this);
+        }
         return allowed;
     }
 }

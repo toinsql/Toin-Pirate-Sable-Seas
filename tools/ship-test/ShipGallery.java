@@ -38,6 +38,7 @@ public final class ShipGallery {
     private static Supplier<Vec3> focus;
     private static final TreeMap<Long,List<Consumer<ServerLevel>>> script=new TreeMap<>();
 
+    private static final Map<CrewShip,Long> hits=new IdentityHashMap<>();
     static void say(String text) { System.out.println("NAVIOS "+text); }
     private static void at(long tick,Consumer<ServerLevel> act) { script.computeIfAbsent(tick,k->new ArrayList<>()).add(act); }
     private static void shot(long tick,String name) { at(tick,l->wanted=name); }
@@ -65,6 +66,7 @@ public final class ShipGallery {
             wanted=null;
             Screenshot.grab(mc.gameDirectory,SCENE+"-"+name+".png",mc.getMainRenderTarget(),c->say("foto "+name+" fps "+mc.getFps()));
         }
+        if(SCENE.equals("caca")) play(mc);
         if(done==0) mc.stop();
     }
 
@@ -94,6 +96,10 @@ public final class ShipGallery {
             try { act.accept(level); } catch(RuntimeException broken) { say("cena falhou "+broken); broken.printStackTrace(); done=0; }
         }
         if(subject!=null && !subject.ship.isRemoved()) film(level,player);
+        for(var s:new CrewShip[]{a,b}) if(s!=null) {
+            long hit=com.toin.piratesableseas.navigation.CrewRig.struck(level,s.ship);
+            if(hit>0 && !Objects.equals(hits.put(s,hit),hit)) say(t+" acerto no "+(s==a?"primeiro":"segundo")+", a "+(int)a.position().distanceTo(b.position())+" blocos");
+        }
         if(t%100==0) for(var s:CrewFleet.of(level).ships()) say(t+" "+ShipTrials.state(s)+" alvo "+(s.quarry==null?"-":(int)s.quarry.range()));
         if(script.isEmpty()) done=0;
     }
@@ -127,6 +133,7 @@ public final class ShipGallery {
             case "fantasma" -> { at(0,l->l.setDayTime(13400)); portrait("ghost"); }
             case "conves" -> deck();
             case "duelo" -> duel();
+            case "caca" -> hunt();
             case "posse" -> prize();
             default -> say("cena desconhecida "+SCENE);
         }
@@ -165,7 +172,85 @@ public final class ShipGallery {
         at(200,l->{ a=launch(l,"corsair",0,0,-60); b=launch(l,"merchant",96,40,-60); });
         look(201,()->a,-30,20,-14,0,6,8);
         for(int i=0;i<24;i++) shot(400+i*60,"a"+(char)('a'+i));
-        at(1100,l->{ subject=b; eye=new Vec3(30,16,-10); aim=new Vec3(0,5,0); });
+        at(1120,l->{ subject=b; eye=new Vec3(30,16,-10); aim=new Vec3(0,5,0); });
+    }
+    /** The whole story as a player lives it: hunted on a real ship, boarding, winning, steering home. */
+    private static void hunt() {
+        at(200,l->{
+            b=launch(l,"merchant",0,0,-60);
+            b.disband();
+            for(var mob:l.getEntitiesOfClass(net.minecraft.world.entity.Mob.class,new net.minecraft.world.phys.AABB(sea).inflate(60))) mob.discard();
+            var p=hero(l);
+            p.setGameMode(GameType.SURVIVAL);
+            p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE,99999,3));
+            p.addEffect(new MobEffectInstance(MobEffects.REGENERATION,99999,2));
+            stand(p,b,new Vec3(-2.5,4,11));
+        });
+        at(230,l->{ a=launch(l,"corsair",-60,118,-120); watching=a; });
+        for(int i=0;i<16;i++) shot(300+i*70,"a"+(char)('a'+i));
+        at(1440,l->{
+            var p=hero(l);
+            p.getInventory().setItem(0,new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.NETHERITE_AXE));
+            p.getInventory().selected=0;
+            p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST,99999,2));
+            stand(p,a,new Vec3(0,0,-7));
+            fighting=true;
+        });
+        for(int i=0;i<8;i++) shot(1470+i*60,"b"+(char)('a'+i));
+        at(2000,l->{
+            fighting=false;
+            say("caca luta acabou: ativo "+a.active()+" vida "+hero(l).getHealth());
+            for(var man:List.copyOf(a.sailors)) if(man.mob!=null) man.mob.kill();
+        });
+        at(2060,l->{ var p=hero(l); stand(p,a,new Vec3(0,4,13.12)); watching=null; });
+        at(2100,l->{ steer=1; say("caca proa antes "+(int)heading(a)); });
+        shot(2160,"leme1");
+        shot(2260,"leme2");
+        at(2300,l->say("caca proa no meio "+(int)heading(a)+" vel "+a.ship.latestLinearVelocity.length()));
+        at(2420,l->{ say("caca proa depois "+(int)heading(a)+" vel "+a.ship.latestLinearVelocity.length()); steer=0; });
+        shot(2421,"leme3");
+    }
+    private static ServerPlayer hero(ServerLevel l) { return l.getServer().getPlayerList().getPlayers().getFirst(); }
+    /** Shipyard coordinates, the ones in tools/ships/corsair.py. */
+    private static void stand(ServerPlayer p,CrewShip on,Vec3 yard) {
+        var corner=on.anchor.offset(-13/2,-28/2,-36/2);
+        var at=on.ship.logicalPose().transformPosition(new Vector3d(corner.getX()+6+yard.x+.5,corner.getY()+8+yard.y+.05,corner.getZ()+21+yard.z+.5));
+        subject=null;
+        p.teleportTo(p.serverLevel(),at.x,at.y,at.z,p.getYRot(),0);
+    }
+    private static volatile CrewShip watching;
+    private static volatile boolean fighting;
+    private static volatile int steer;
+    /** Hands and eyes of the player, through the client like a person would. */
+    private static void play(Minecraft mc) {
+        var player=mc.player;
+        if(watching!=null) {
+            var p=watching.ship.logicalPose().position();
+            face(player,new Vec3(p.x(),66,p.z()));
+        }
+        if(fighting && player.tickCount%13==0) {
+            var foe=mc.level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class,player.getBoundingBox().inflate(3.2),m->m.isAlive()).stream()
+                    .min(Comparator.comparingDouble(m->m.distanceToSqr(player))).orElse(null);
+            if(foe!=null) {
+                watching=null;
+                face(player,foe.getEyePosition());
+                mc.gameMode.attack(player,foe);
+                player.swing(InteractionHand.MAIN_HAND);
+            }
+        }
+        if(steer==1) {
+            steer=2;
+            var wheel=a.anchor.offset(-13/2+6,-28/2+12,-36/2+33);
+            say("caca timao "+mc.level.getBlockState(wheel));
+            mc.gameMode.useItemOn(player,InteractionHand.MAIN_HAND,new net.minecraft.world.phys.BlockHitResult(wheel.getCenter(),net.minecraft.core.Direction.UP,wheel,false));
+        }
+        if(steer==2) mc.options.keyRight.setDown(player.tickCount%200<160);
+        if(steer==0) mc.options.keyRight.setDown(false);
+    }
+    private static void face(net.minecraft.world.entity.player.Player player,Vec3 to) {
+        var d=to.subtract(player.getEyePosition());
+        player.setYRot((float)Seamanship.heading(d.x,d.z));
+        player.setXRot((float)-Math.toDegrees(Math.atan2(d.y,Math.hypot(d.x,d.z))));
     }
     private static void prize() {
         at(200,l->{ a=launch(l,"corsair",0,0,-60); b=launch(l,"merchant",80,0,-60); CrewFleet.command(b,null); });
