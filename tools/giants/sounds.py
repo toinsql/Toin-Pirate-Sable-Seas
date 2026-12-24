@@ -189,6 +189,19 @@ def drone(k):
     s = 9.2; x = t(s)
     y = sum(tone(np.full(len(x), f) * slow(len(x), .7, .012), 'saw') * g for f, g in ((41.2, 1), (61.9, .7), (82.6, .5), (98.1, .35)))
     return loop(low(y, 420) * slow(len(x), .8, .35) + band(noise(s), 200, 900) * .25 * slow(len(x), .9, .8))
+def siren(k):
+    # Two women's voices over an open fifth, no words.
+    s = 4.6; x = t(s)
+    lines = [((0, 330), (.7, 392), (1.5, 440), (2.3, 392), (3.1, 523), (4.0, 494), (s, 440)), ((0, 440), (.9, 523), (1.7, 494), (2.6, 587), (3.4, 523), (s, 392)), ((0, 294), (.8, 440), (1.9, 415), (2.8, 330), (3.6, 349), (s, 294))][k]
+    f = np.convolve(curve(x, *lines), np.ones(5200) / 5200, 'same')
+    f[:5200] = f[5200]; f[-5200:] = f[-5200]
+    def voice(f, d):
+        src = tone(f, 'saw', .011, 5.3 + d) * .6 + tone(f * 1.004, 'saw', .009, 4.7) * .4
+        a = curve(x, (0, 0), (1.2, 1), (2.4, .2), (3.5, .9), (s, .1))
+        ah, oo = formants(src, (800, 1), (1180, .7), (2850, .22)), formants(src, (340, 1.1), (820, .35), (2600, .10))
+        return ah * a + oo * (1 - a) + band(noise(s), 2400, 5200) * .02
+    v = voice(f, 0) + .62 * voice(f * 1.4983, .4) * env(len(x), (0, 0), (1.4, 0), (2.2, 1), (s, 1))
+    return room(v * env(len(x), (0, 0), (.5, 1), (2.2, .75), (3.3, 1), (s, 0)), 3.6, .85, 4200, .03)
 def chime(k):
     f = 660
     parts = [(i * .11, ring(2.4, [(f * r, 1), (f * r * 2.76, .3), (f * r * 5.4, .1)], 2.6), .8) for i, r in enumerate((1, 1.25, 1.5, 2, 2.5))]
@@ -198,7 +211,7 @@ def chime(k):
 # name: (maker, variants, streamed)
 ALL = dict(clang=(clang, 3), chip=(chip, 3), squish=(squish, 3), tear=(tear, 2), splash=(big_splash, 3), crash=(crash, 2), roar=(roar, 3), growl=(growl, 2), screech=(screech, 2),
            hiss=(hiss, 2), song=(song, 3), sneeze=(sneeze, 1), gulp=(gulp, 1), crack=(crack, 3), boom=(boom, 2), charge=(charge, 1), zap=(zap, 3), hum=(hum, 1), whisper=(whisper, 3), bell=(bell, 2),
-           breath=(breath, 2), step=(step, 3), heart=(heart, 1), hail=(hail, 1), wind=(wind, 1), drone=(drone, 1), chime=(chime, 1))
+           breath=(breath, 2), step=(step, 3), heart=(heart, 1), hail=(hail, 1), wind=(wind, 1), drone=(drone, 1), chime=(chime, 1), siren=(siren, 3))
 STREAM = {'song', 'hail', 'wind', 'drone', 'hum'}
 
 

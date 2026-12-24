@@ -19,6 +19,7 @@ public final class GiantClient {
     public static void init(IEventBus mod) {
         GiantHooks.me=()->Minecraft.getInstance().player;
         Fx.show=SeaFx::show;
+        com.toin.piratesableseas.giants.event.SeaMood.show=SeaMoods::show;
         mod.addListener((RegisterShadersEvent event)->{
             try {
                 event.registerShader(new ShaderInstance(event.getResourceProvider(),id("giant"),DefaultVertexFormat.NEW_ENTITY),s->body=s);
@@ -37,6 +38,7 @@ public final class GiantClient {
             Footing.turned=0;
             Giants.clientTick();
             SeaFx.tick(mc);
+            SeaMoods.tick(mc);
         });
         bus.addListener((ViewportEvent.ComputeCameraAngles event)->{
             // The body turned under the player during the tick; the view follows it a little every frame.
@@ -44,9 +46,11 @@ public final class GiantClient {
             SeaFx.shake(event);
         });
         bus.addListener(SeaFx::veil);
+        bus.addListener(SeaMoods::fog);
+        bus.addListener(SeaMoods::tone);
         bus.addListener((ClientPlayerNetworkEvent.LoggingOut event)->clear());
         bus.addListener((LevelEvent.Unload event)->{ if(event.getLevel().isClientSide()) clear(); });
     }
-    private static void clear() { SeaFx.clear(); Giants.clearClient(); Footing.under=null; Footing.piece=-1; }
+    private static void clear() { SeaFx.clear(); SeaMoods.clear(); Giants.clearClient(); Footing.under=null; Footing.piece=-1; }
     static ResourceLocation id(String path) { return ResourceLocation.fromNamespaceAndPath("sableseas",path); }
 }

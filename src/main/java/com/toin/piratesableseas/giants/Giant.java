@@ -160,7 +160,7 @@ public abstract class Giant extends Mob {
     public int act() { return entityData.get(ACT)&255; }
     /** Ticks into the act. */
     protected int t() { return since; }
-    protected void act(int act) {
+    public void act(int act) {
         int old=entityData.get(ACT);
         entityData.set(ACT,act|((old>>8)+1&0xffffff)<<8);
         turnTo(act);

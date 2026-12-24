@@ -490,7 +490,7 @@ public class OceanRenderer {
                 light = 0x00F00000;
             }
         }
-        return light;
+        return com.toin.piratesableseas.client.giants.SeaMoods.light(light);
     }
 
     /**
@@ -498,7 +498,7 @@ public class OceanRenderer {
      * Zero allocations. Returns packed RGB int (0xRRGGBB).
      */
     static int sampleWaterColor(float wx, float wz) {
-        return biomeColors.sample(wx, wz);
+        return com.toin.piratesableseas.client.giants.SeaMoods.water(biomeColors.sample(wx, wz));
     }
 
     private static int readBiomeWaterColor(int x, int z) {

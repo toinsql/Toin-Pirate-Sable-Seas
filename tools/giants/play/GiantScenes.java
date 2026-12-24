@@ -19,6 +19,7 @@ final class GiantScenes {
         if(scene.startsWith("andar_")) { walk(scene.substring(6)); return; }
         if(scene.startsWith("luta_")) { fight(scene.substring(5)); return; }
         if(scene.equals("barriga")) { belly(); return; }
+        if(scene.startsWith("evento_")) { event(scene.substring(7)); return; }
         say("FAIL cena desconhecida "+scene);
     }
     /** Every act, seen from a good place. */
@@ -73,6 +74,93 @@ final class GiantScenes {
     }
     private static void bare(ServerLevel l,int cut) {
         for(var h:g.body.hunks) if(h.cut==cut && !h.bone()) { for(int i=0;i<12 && (g.flensed()&1L<<cut)==0;i++) g.struck(h.index,new Vec3(g.solid.middle(h.index)[0],g.solid.middle(h.index)[1],g.solid.middle(h.index)[2]),g.damageSources().generic(),4); return; }
+    }
+
+    /** One event around a ship with somebody aboard. The first pictures are what the player sees, the last ones are from outside. */
+    private static void event(String name) {
+        at(20,l->{
+            l.setDayTime(switch(name) { case "navio_fantasma","mar_de_leite","lanternas" -> 15500; case "fogo_de_santelmo" -> 14500; case "sereias" -> 12700; default -> 4000; });
+            if(List.of("granizo","fogo_de_santelmo","tromba_dagua").contains(name)) l.setWeatherParameters(0,24000,true,false);
+        });
+        at(140,l->notes.put("ship",ship(l,"merchant",0,0,-60)));
+        at(190,l->{ for(var e:l.getEntitiesOfClass(net.minecraft.world.entity.Mob.class,hull().inflate(6),e->!(e instanceof Giant))) e.discard(); });
+        at(200,l->{ aboard(l); hero(l).setInvulnerable(true); });
+        at(232,l->{
+            notes.put("blocks",blocks(l));
+            notes.put("flood",flood(l));
+            var e=com.toin.piratesableseas.giants.event.SeaEvents.start(l,name,hero(l),false);
+            check("começou",e!=null,name);
+            if(e!=null) notes.put("event",e);
+            for(var x:Giants.in(l)) if(!x.carcass()) g=x;
+        });
+        at(234,l->bot=GiantScenes::watcher);
+        int[] when=switch(name) {
+            case "onda_gigante" -> new int[]{60,140,190,215,235,250,265,290,340,420};
+            case "navio_fantasma" -> new int[]{40,80,120,200,300,420,560,720,860,1000};
+            case "erupcao" -> new int[]{120,232,250,275,340,440,560,800,1100,1400};
+            case "sombra" -> new int[]{100,250,350,420,470,540,640};
+            case "tromba_dagua" -> new int[]{150,260,380,500,640,800,960};
+            default -> new int[]{60,140,240,360,520,700,900};
+        };
+        for(int i=0;i<when.length;i++) shot(232+when[i],String.format("dentro%02d_%d",i,when[i]));
+        int last=232+when[when.length-1];
+        // The noisy half of the Shadow, and the lamps of the ghost ship.
+        if(name.equals("sombra")) { at(232+430,l->{ if(g instanceof com.toin.piratesableseas.giants.creature.Sombra x) x.noise=100; }); }
+        every(240,last,1,l->{
+            long t=l.getGameTime()-begun;
+            var e=(com.toin.piratesableseas.giants.event.SeaEvent)notes.get("event");
+            if(e!=null && t%60==0) say("evento "+e.age()+" a "+(int)e.centre().distanceTo(hero(l).position())+" blocos, custo "+Math.round(com.toin.piratesableseas.giants.event.SeaEvents.cost)+"us, tick "+String.format(Locale.ROOT,"%.1f",l.getServer().getAverageTickTimeNanos()/1e6)+"ms, navio y "+String.format(Locale.ROOT,"%.1f",ship().logicalPose().position().y())+" blocos "+blocks(l)+" água "+flood(l)+" mobs "+l.getEntitiesOfClass(net.minecraft.world.entity.Mob.class,hull().inflate(90),q->!(q instanceof Giant)).size()+" jogador "+hero(l).blockPosition().toShortString()+(hero(l).isInWater()?" na água":""));
+            if(hero(l).isInWater() && ++wet>80) { wet=0; aboard(l); }
+        });
+        if(name.equals("navio_fantasma")) lamps(last+10);
+        // From outside
+        int out=last+(name.equals("navio_fantasma")?520:10);
+        look(out,()->far(name,1),()->centre(name));
+        shot(out+30,"fora0");
+        look(out+32,()->far(name,2),()->centre(name));
+        shot(out+60,"fora1");
+        at(out+62,l->say("no fim: blocos "+notes.get("blocks")+" -> "+blocks(l)+", água "+notes.get("flood")+" -> "+flood(l)));
+        at(out+70,l->{});
+    }
+    private static Vec3 centre(String name) { var e=(com.toin.piratesableseas.giants.event.SeaEvent)notes.get("event"); var c=e==null?new Vec3(sea.getX(),64,sea.getZ()):e.centre(); return name.equals("tromba_dagua")?c.add(0,40,0):c.add(0,6,0); }
+    private static Vec3 far(String name,int side) { var c=centre(name); double r=name.equals("tromba_dagua")?120:name.equals("navio_fantasma")?55:70,a=side*1.9; return new Vec3(c.x+Math.cos(a)*r,sea.getY()+(side==1?14:30),c.z+Math.sin(a)*r); }
+    private static dev.ryanhcode.sable.sublevel.ServerSubLevel ship() { return (dev.ryanhcode.sable.sublevel.ServerSubLevel)notes.get("ship"); }
+    private static AABB hull() { var b=ship().boundingBox(); return new AABB(b.minX(),b.minY(),b.minZ(),b.maxX(),b.maxY(),b.maxZ()); }
+    private static int blocks(ServerLevel l) {
+        var b=ship().getPlot().getBoundingBox();
+        int n=0;
+        for(var p:net.minecraft.core.BlockPos.betweenClosed(b.minX(),b.minY(),b.minZ(),b.maxX(),b.maxY(),b.maxZ())) if(!l.getBlockState(p).isAir()) n++;
+        return n;
+    }
+    private static String flood(ServerLevel l) { var h=com.toin.piratesableseas.flood.ShipFloodManager.status(l,ship().getUniqueId().toString()); return h==null || h.interiorCells()==0?"?":String.format(Locale.ROOT,"%.2f",h.volume()/h.interiorCells()); }
+    /** Goes aboard the ghost and puts its lamps out. */
+    private static void lamps(int t) {
+        at(t,l->{
+            var s=g.solid;
+            var c=g.at("deck");
+            double top=s.top(c.x-.3,c.z-.3,c.x+.3,c.z+.3,g.getY()+4,g.getY()+9,null);
+            say("convés do fantasma a "+(top-g.getY())+" da linha d'água; tripulação "+l.getEntitiesOfClass(net.minecraft.world.entity.Mob.class,g.getBoundingBox().inflate(50),q->q.getTags().contains("sableseas_ghost")).stream().map(q->q.getType().toShortString()).toList());
+            bot=null;
+            play(l,new Vec3(c.x,top+.2,c.z),GameType.SURVIVAL);
+            hero(l).setInvulnerable(true);
+        });
+        at(t+2,l->Minecraft.getInstance().execute(()->Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON)));
+        for(int i=1;i<=4;i++) { final int k=i; at(t+i*30,l->check("de pé no navio fantasma "+k,Footing.under(g.solid,hero(l).getBoundingBox())>=0,hero(l).position()+" navio "+g.position())); shot(t+i*30,"abordo"+i); }
+        for(int i=0;i<3;i++) { final int k=i; at(t+150+i*60,l->{ for(int j=0;j<6;j++) { var p=g.at("lamp"+k); Strike.hit(g,p,l.damageSources().playerAttack(hero(l)),9); } say("lanterna "+k+" ato "+g.act()); }); }
+        shot(t+176,"lanterna");
+        shot(t+330,"sumindo");
+        at(t+480,l->check("foi embora",g.isRemoved(),"ato "+g.act()+" itens "+l.getEntitiesOfClass(ItemEntity.class,hero(l).getBoundingBox().inflate(80)).size()));
+    }
+    private static void watcher(Minecraft mc) {
+        var e=(com.toin.piratesableseas.giants.event.SeaEvent)notes.get("event");
+        if(e==null || mc.player==null) return;
+        var c=e.centre();
+        if(!Giants.in(mc.level).isEmpty() && !SCENE.contains("sombra")) c=Giants.in(mc.level).get(0).position().add(0,12,0);
+        if(SCENE.contains("onda")) { var w=com.toin.piratesableseas.ocean.SeaSwell.in(mc.level); if(!w.isEmpty()) { var s=w.get(0); double t=Math.max(0,mc.level.getGameTime()-s.start()); c=new Vec3(s.x()+s.dx()*t,70,s.z()+s.dz()*t); if(c.distanceTo(mc.player.position())<16) return; } }
+        if(SCENE.contains("sombra")) c=mc.player.position().add(mc.player.getLookAngle().multiply(1,0,1).normalize().scale(4)).add(0,-3.4,0);
+        if(SCENE.contains("lanternas") || SCENE.contains("leite") || SCENE.contains("sereias") || SCENE.contains("granizo") || SCENE.contains("santelmo")) { mc.player.setYRot(mc.player.getYRot()+.4f); mc.player.setXRot(SCENE.contains("santelmo")?-38:SCENE.contains("granizo")?14:8); return; }
+        if(SCENE.contains("tromba")) c=c.add(0,34,0);
+        face(mc,c);
     }
 
     /** Swallowed, pokes his way out, and is spat back into the sea. */

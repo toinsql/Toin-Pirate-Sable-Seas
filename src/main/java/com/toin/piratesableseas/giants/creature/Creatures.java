@@ -26,7 +26,11 @@ public final class Creatures {
             CAVALO=Kind.of("cavalo",false,260,7,16,16,2,2,Cavalo::new),
             BALEIA=Kind.of("baleia",false,700,10,22,44,6,4,Baleia::new),
             // Never drawn by itself: the inside of the whale.
-            BARRIGA=Kind.of("barriga",false,1000,0,999,0,0,0,Barriga::new);
+            BARRIGA=Kind.of("barriga",false,1000,0,999,0,0,0,Barriga::new),
+            // These come with their events.
+            FANTASMA=Kind.of("fantasma",false,1000,0,999,20,0,0,Fantasma::new),
+            SOMBRA=Kind.of("sombra",false,1000,0,999,30,0,0,Sombra::new),
+            JANGADA=Kind.of("jangada",false,1000,0,999,8,0,0,Jangada::new);
     private Creatures() {}
     public static void init() {}
 }

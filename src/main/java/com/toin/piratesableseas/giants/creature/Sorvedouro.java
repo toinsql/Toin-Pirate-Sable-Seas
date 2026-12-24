@@ -87,6 +87,7 @@ public final class Sorvedouro extends Giant {
                 if(act()==SPIN) GiantSounds.play(level,new Vec3(getX(),sea,getZ()),GiantSounds.DRONE,9,.7f);
             }
             case SPIN -> {
+                if(t==2) com.toin.piratesableseas.giants.event.SwellCue.send(level,new com.toin.piratesableseas.ocean.SeaSwell.Swell(getId(),com.toin.piratesableseas.ocean.SeaSwell.Shape.FUNNEL,getX(),getZ(),0,0,9,17,0,level.getGameTime(),rage?424:304));
                 double grow=Math.min(1,t/60.);
                 var c=new Vec3(getX(),sea-2,getZ());
                 drag(c,48,.085*grow,.10*grow,.10);
@@ -96,7 +97,7 @@ public final class Sorvedouro extends Giant {
                     e.hurtMarked=true;
                 }
                 if(t%5==0) Fx.send(level,Fx.Kind.RING,c.add(0,2,0),Vec3.ZERO,40-(t/5%5)*7,0xd8f0ff,24);
-                if(t%3==0) { double a=t*.21; for(int i=0;i<2;i++) { double r=12+i*12,b=a+i*2.2; Fx.send(level,Fx.Kind.SPRAY,new Vec3(getX()+Math.cos(b)*r,sea+.4,getZ()+Math.sin(b)*r),new Vec3(-Math.sin(b),.24,Math.cos(b)).scale(.7),2.2,0xffffff,18); } }
+                if(t%3==0) { double a=t*.21; for(int i=0;i<2;i++) { double r=12+i*12,b=a+i*2.2,sx=getX()+Math.cos(b)*r,sz=getZ()+Math.sin(b)*r; Fx.send(level,Fx.Kind.SPRAY,new Vec3(sx,Waters.surface(level,sx,sz)+.4,sz),new Vec3(-Math.sin(b),.24,Math.cos(b)).scale(.7),2.2,0xffffff,18); } }
                 if(t%50==0) GiantSounds.play(level,c,GiantSounds.DRONE,8,.8f);
                 if(t%12==0) blow("tooth|petal|claw",1.2,7,.4);
                 if(t%12==0 && t>40) act0();

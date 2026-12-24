@@ -1,0 +1,26 @@
+{
+  "replace": false,
+  "mobs": [
+    {
+      "entity": "minecraft:skeleton",
+      "weight": 10
+    },
+    {
+      "entity": "minecraft:stray",
+      "weight": 6
+    },
+    {
+      "entity": "minecraft:drowned",
+      "weight": 10
+    },
+    {
+      "entity": "minecraft:bogged",
+      "weight": 4
+    },
+    {
+      "entity": "minecraft:wither_skeleton",
+      "weight": 2,
+      "nbt": "{HandItems:[{id:\"minecraft:iron_sword\",count:1},{}],HandDropChances:[0f,0f]}"
+    }
+  ]
+}

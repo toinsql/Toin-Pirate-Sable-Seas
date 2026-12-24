@@ -71,6 +71,37 @@ public final class Ships {
         double now=hold.volume()/hold.interiorCells();
         com.toin.piratesableseas.flood.ShipFloodManager.fill(level,id,(float)Math.min(.92,now+much));
     }
+    /** The highest block over a column of the ship picked at random, or null. That is what a storm hits. */
+    public static BlockPos crown(ServerLevel level,ServerSubLevel ship,net.minecraft.util.RandomSource dice) {
+        var plot=ship.getPlot().getBoundingBox();
+        if(plot==null) return null;
+        int x=plot.minX()+dice.nextInt(plot.maxX()-plot.minX()+1),z=plot.minZ()+dice.nextInt(plot.maxZ()-plot.minZ()+1);
+        var pos=new BlockPos.MutableBlockPos(x,plot.maxY(),z);
+        for(int y=plot.maxY();y>=plot.minY();y--) if(!level.getBlockState(pos.setY(y)).isAir()) return pos.immutable();
+        return null;
+    }
+    /** From a block of the ship to the world. */
+    public static Vec3 out(ServerSubLevel ship,BlockPos pos,double up) {
+        var w=ship.logicalPose().transformPosition(new Vector3d(pos.getX()+.5,pos.getY()+up,pos.getZ()+.5));
+        return new Vec3(w.x,w.y,w.z);
+    }
+    /** Whether something of the ship is over its head. */
+    public static boolean covered(ServerLevel level,ServerSubLevel ship,Entity e) {
+        var plot=ship.getPlot().getBoundingBox();
+        if(plot==null) return false;
+        var p=ship.logicalPose().transformPositionInverse(new Vector3d(e.getX(),e.getEyeY(),e.getZ()));
+        var pos=new BlockPos.MutableBlockPos();
+        for(int y=(int)Math.floor(p.y)+1;y<=plot.maxY();y++) if(level.getBlockState(pos.set(p.x,y,p.z)).blocksMotion()) return true;
+        return false;
+    }
+    /** Where the bow or the stern points, flat, by the longest side of the hull. */
+    public static Vec3 keel(ServerSubLevel ship) {
+        var plot=ship.getPlot().getBoundingBox();
+        boolean along=plot!=null && plot.maxX()-plot.minX()>plot.maxZ()-plot.minZ();
+        var d=ship.logicalPose().transformNormal(new Vector3d(along?1:0,0,along?0:1));
+        double l=Math.hypot(d.x,d.z)+1e-9;
+        return new Vec3(d.x/l,0,d.z/l);
+    }
     /** Looks for a block of the ship near a place of the world. */
     public static Vec3 seek(ServerLevel level,ServerSubLevel ship,Vec3 near,int range,java.util.function.Predicate<net.minecraft.world.level.block.state.BlockState> what) {
         var pose=ship.logicalPose();

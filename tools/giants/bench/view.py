@@ -201,6 +201,8 @@ class Stage:
             c.vertex_array(p, [(c.buffer(full.astype('f4')), '3f 2f 3f 4f', 'Position', 'UV0', 'Normal', 'Color')]).render()
         c.enable(moderngl.CULL_FACE)
         for name, solid, soft, extra in things:
+            if extra.get('ghost'):
+                continue
             p['Hide'].value = extra.get('hide', (wet, glow, 0, 0))
             draw(solid, name)
         c.enable(moderngl.BLEND)
@@ -215,6 +217,15 @@ class Stage:
         c.enable(moderngl.CULL_FACE)
         for name, solid, soft, extra in things:
             p['Hide'].value = extra.get('hide', (wet, glow, .5, 0))
+            if extra.get('ghost'):
+                # Depth first, so that only its nearest side is seen through.
+                p['Hide'].value = extra['hide']
+                self.ms.color_mask = (False,) * 4
+                draw(solid, name)
+                self.ms.color_mask = (True,) * 4
+                c.depth_func = '<='
+                draw(solid, name)
+                c.depth_func = '<'
             draw(soft, name)
         c.copy_framebuffer(self.fb, self.ms)
         im = Image.frombytes('RGB', self.size, self.fb.read(components=3)).transpose(Image.FLIP_TOP_BOTTOM)

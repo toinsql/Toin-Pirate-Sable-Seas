@@ -6,7 +6,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 /** Server config, in its own file so that merging this work never touches the rest of the mod's settings. */
 public final class GiantsConfig {
     static final ModConfigSpec SPEC;
-    public static final ModConfigSpec.BooleanValue natural,events,hurtShips;
+    public static final ModConfigSpec.BooleanValue natural,events,hurtShips,islands;
     public static final ModConfigSpec.IntValue monsterMinutes,animalMinutes,eventMinutes,limit,carcassMinutes,ghostMobs;
     public static final ModConfigSpec.DoubleValue health,damage,hull,swallow;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> weights;
@@ -24,6 +24,7 @@ public final class GiantsConfig {
         events=b.comment("Deixa os eventos do mar acontecerem sozinhos.").define("natural",true);
         eventMinutes=b.comment("Minutos, em média, entre um evento e outro para quem está em alto-mar.").defineInRange("event_minutes",20,1,100_000);
         ghostMobs=b.comment("Máximo de mobs que o navio fantasma traz.").defineInRange("ghost_mobs",7,0,64);
+        islands=b.comment("A erupção submarina deixa uma ilhota de verdade no mapa.").define("eruption_island",true);
         b.pop().push("fight");
         health=b.comment("Multiplica a vida dos gigantes.").defineInRange("health",1.,.05,20);
         damage=b.comment("Multiplica o dano dos gigantes e dos eventos em criaturas.").defineInRange("damage",1.,0,20);

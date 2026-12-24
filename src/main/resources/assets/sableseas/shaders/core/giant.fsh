@@ -74,9 +74,19 @@ void main() {
     c += texture(Sampler3, uv).rgb * Hide.y;
     float alpha = skin.a * tint.a;
     if (Hide.w > 0.0) {
-        float mist = hash(floor(at.xz * 3.0) + floor(at.y * 3.0) * 17.0 + floor(Sea.y * 9.0));
-        c = mix(c, vec3(.42, .95, .86) * (.35 + .9 * pow(1.0 - facing, 1.6)), Hide.w * .75);
-        alpha *= mix(1.0, .28 + .5 * pow(1.0 - facing, 1.5) + .06 * mist, Hide.w);
+        // A ghost: lit from within, clearer where it faces the eye, with bands of mist going up. Above one it fades away.
+        float there = min(Hide.w, 1.0), rim = pow(1.0 - facing, 1.6);
+        float lum = dot(skin.rgb, vec3(.35, .5, .15));
+        vec2 w = at.xz + Sea.zw;
+        float mist = .5 + .5 * sin((at.y - Sea.x) * 1.7 + sin(w.x * .31 + Sea.y) + sin(w.y * .27 - Sea.y * .7) - Sea.y * 1.1);
+        vec3 pale = mix(vec3(.06, .34, .36), vec3(.62, 1.0, .90), clamp(lum * 1.25 + rim * .35, 0.0, 1.0)) * (.55 + .30 * mist);
+        c = mix(c, pale + texture(Sampler3, uv).rgb * Hide.y, there * .92);
+        alpha *= mix(1.0, .40 + .30 * lum + .30 * rim + .10 * mist, there);
+        if (Hide.w > 1.0) {
+            float gone = Hide.w - 1.0, bit = hash(floor(uv * vec2(textureSize(Sampler0, 0)) * .5));
+            if (bit < gone * 1.05 - .05) discard;
+            alpha *= 1.0 - gone * .7;
+        }
     }
     fragColor = linear_fog(vec4(c, alpha) * ColorModulator, length(at), FogStart, FogEnd, FogColor);
 }

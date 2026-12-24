@@ -100,6 +100,34 @@ void main() {
         float lit = .62 + .38 * abs(normal.y);
         if (abs(uv.x) + abs(uv.y) * .8 > 1.0) discard;
         o = cover(c * lit, a);
+    } else if (kind == 11) {
+        // Paper lantern: a box of light on its own little raft.
+        vec2 q = uv;
+        float wide = .50 + .10 * q.y;
+        float box = smoothstep(.03, 0.0, max(abs(q.x) - wide, max(q.y - .72, -.62 - q.y)));
+        float raft = smoothstep(.03, 0.0, max(abs(q.x) - .72, abs(q.y + .72) - .10));
+        float rib = step(.90, fract(q.x * 2.6 + .5) ) + step(.93, fract(q.y * 2.4)) + smoothstep(wide - .07, wide - .02, abs(q.x));
+        float flame = exp(-dot(q - vec2(0.0, -.28), q - vec2(0.0, -.28)) * 5.0) * (.85 + .15 * noise(vec2(Seconds * 7.0, seed)));
+        vec3 paper = c * (.42 + .75 * flame) + vec3(1.0, .92, .7) * flame * .55;
+        paper *= 1.0 - .45 * clamp(rib, 0.0, 1.0);
+        o = mix(cover(vec3(.20, .12, .07), a * raft), vec4(paper * a, a * .92), box);
+        if (box < .5 && raft < .5) discard;
+    } else if (kind == 12) {
+        // A fish out of the water, nose first.
+        float y = uv.y, x = uv.x * 1.0;
+        float body = .52 * sqrt(max(0.0, 1.0 - pow(abs(y - .18) / .80, 2.0)));
+        float tail = y < -.42 ? (-.42 - y) * 1.15 + .06 : 0.0;
+        float inside = step(abs(x), max(body, tail));
+        if (inside < .5) discard;
+        float scale_ = .82 + .30 * step(.5, fract(y * 7.0 + step(.5, fract(x * 5.0)) * .5));
+        vec3 f = mix(c, vec3(1.0, .96, .72), smoothstep(-.1, .45, x + .1)) * scale_;
+        if (length(vec2(x - .16, y - .66)) < .10) f = vec3(.06);
+        o = cover(f, a);
+    } else if (kind == 13) {
+        // Hailstone.
+        float r = length(uv);
+        if (r > 1.0) discard;
+        o = cover(c * (.74 + .36 * (1.0 - r) + .16 * uv.y), a * smoothstep(1.0, .7, r) * .95);
     } else {
         // Fire: from white to its colour to soot.
         float n = fbm(uv * 2.1 + s + vec2(0.0, -Seconds * 1.3));

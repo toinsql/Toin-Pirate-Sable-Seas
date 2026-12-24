@@ -1,6 +1,7 @@
 package com.toin.piratesableseas.giants;
 
 import com.toin.piratesableseas.giants.creature.*;
+import com.toin.piratesableseas.giants.event.*;
 import com.toin.piratesableseas.registry.ModEntities;
 import net.minecraft.server.level.*;
 import net.minecraft.world.entity.Mob;
@@ -31,23 +32,29 @@ public final class GiantsModule {
         mod.addListener((RegisterPayloadHandlersEvent event)->{
             var r=event.registrar("sableseas_giants").versioned("1");
             r.playToClient(Fx.TYPE,Fx.CODEC,Fx::handle);
+            r.playToClient(SeaMood.TYPE,SeaMood.CODEC,SeaMood::handle);
+            r.playToClient(SwellCue.TYPE,SwellCue.CODEC,SwellCue::handle);
         });
         var bus=NeoForge.EVENT_BUS;
-        bus.addListener((LevelTickEvent.Post event)->{ if(event.getLevel() instanceof ServerLevel level) { Giants.tick(level); Trophies.tick(level); } });
-        bus.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent event)->{ Trophies.forget(); Belly.forget(); });
+        bus.addListener((LevelTickEvent.Post event)->{ if(event.getLevel() instanceof ServerLevel level) { Giants.tick(level); Trophies.tick(level); SeaEvents.tick(level); } });
+        bus.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent event)->{ Trophies.forget(); Belly.forget(); SeaEvents.forget(); });
         bus.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post event)->Belly.tick(event.getServer()));
-        bus.addListener((LevelEvent.Unload event)->{ if(event.getLevel() instanceof net.minecraft.world.level.Level level) Waters.forget(level); });
+        bus.addListener((LevelEvent.Unload event)->{ if(event.getLevel() instanceof net.minecraft.world.level.Level level) { Waters.forget(level); com.toin.piratesableseas.ocean.SeaSwell.forget(level); } });
+        bus.addListener((net.neoforged.neoforge.event.AddReloadListenerEvent event)->event.addListener(new GhostCrew()));
+        SeaEvents.listen(bus);
         bus.addListener(Strike::flight);
         bus.addListener(Strike::blast);
         bus.addListener((net.neoforged.neoforge.event.VanillaGameEvent event)->{
-            if(!(event.getLevel() instanceof ServerLevel level) || Giants.in(level).isEmpty()) return;
+            if(!(event.getLevel() instanceof ServerLevel level) || Giants.in(level).isEmpty() && SeaEvents.in(level).isEmpty()) return;
             var at=dev.ryanhcode.sable.Sable.HELPER.projectOutOfSubLevel(level,event.getEventPosition());
+            SeaEvents.sensed(level,event.getVanillaEvent(),at);
             for(var g:Giants.in(level)) if(!g.carcass() && g.distanceToSqr(at)<90*90) g.sensed(event.getVanillaEvent(),at);
         });
         bus.addListener(GiantCommand::register);
         bus.addListener((PlayLevelSoundEvent.AtPosition event)->{
-            if(!(event.getLevel() instanceof ServerLevel level) || event.getSound()==null || Giants.in(level).isEmpty()) return;
+            if(!(event.getLevel() instanceof ServerLevel level) || event.getSound()==null || Giants.in(level).isEmpty() && SeaEvents.in(level).isEmpty()) return;
             var at=dev.ryanhcode.sable.Sable.HELPER.projectOutOfSubLevel(level,event.getPosition());
+            SeaEvents.heard(level,event.getSound().value(),at,event.getNewVolume());
             for(var g:Giants.in(level)) if(!g.carcass() && g.distanceToSqr(at)<120*120) g.heard(event.getSound().value(),at,event.getNewVolume());
         });
     }

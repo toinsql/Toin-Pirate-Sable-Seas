@@ -39,6 +39,9 @@ BEASTS = {
     'nautilo': ('Náutilo-Torre', 'Tower Nautilus', dict(meat=[('minecraft:ink_sac', 0, 1)], bone=[('minecraft:nautilus_shell', 0, 1)], prize=[('minecraft:nautilus_shell', 4, 8), (S + 'moon_scale', 2, 4)])),
     'cavalo': ('Cavalo-Marinho-Rei', 'Seahorse King', dict(meat=[('minecraft:kelp', 0, 2)], prize=[('minecraft:saddle', 1, 1), ('minecraft:gold_ingot', 6, 14), ('minecraft:tube_coral', 2, 5)], secret=[('minecraft:golden_carrot', 2, 5)])),
     'barriga': ('Barriga da baleia', 'Whale belly', dict(crate=[(S + 'ambergris', 1, 1, .35), ('minecraft:gold_ingot', 1, 5, .6), ('minecraft:emerald', 1, 4, .5), ('minecraft:cooked_cod', 1, 4, .7), ('minecraft:gunpowder', 1, 3, .8), ('minecraft:experience_bottle', 1, 4, .4), ('minecraft:diamond', 1, 2, .25), ('minecraft:torch', 1, 4, .5)], prize=[(S + 'ambergris', 1, 3), ('minecraft:cod', 2, 6)], secret=[(S + 'ambergris', 2, 4), ('minecraft:totem_of_undying', 1, 1, .25), ('minecraft:diamond', 2, 5)])),
+    'fantasma': ('Navio Fantasma', 'Ghost Ship', dict(prize=[('minecraft:echo_shard', 2, 5), ('minecraft:gold_ingot', 6, 16), ('minecraft:diamond', 2, 6), ('minecraft:experience_bottle', 6, 14), (S + 'moon_scale', 1, 3)], chest=[('minecraft:gold_ingot', 8, 20), ('minecraft:emerald', 5, 14), ('minecraft:golden_apple', 1, 2, .6), ('minecraft:music_disc_13', 1, 1, .4), ('minecraft:name_tag', 1, 1, .4), ('minecraft:enchanted_golden_apple', 1, 1, .08)], secret=[('minecraft:totem_of_undying', 1, 1), ('minecraft:heart_of_the_sea', 1, 1, .5), ('minecraft:soul_lantern', 1, 3), ('minecraft:diamond', 3, 8)])),
+    'sombra': ('A Sombra', 'The Shadow', {}),
+    'jangada': ('Jangada', 'Raft', dict(crate=[('minecraft:bread', 1, 4, .6), ('minecraft:gold_nugget', 4, 16, .7), ('minecraft:emerald', 1, 3, .4), ('minecraft:string', 2, 6, .6), ('minecraft:map', 1, 1, .4), ('minecraft:oak_planks', 3, 9), ('minecraft:iron_ingot', 1, 5, .5)])),
     'baleia': ('Baleia-Catedral', 'Cathedral Whale', dict(meat=[(S + 'blubber', 0, 2)], prize=[(S + 'ambergris', 1, 3)])),
 }
 
@@ -73,6 +76,69 @@ TROPHIES = {
 }
 
 WORDS = {
+    'commands.sableseas.event.start': ('Começou: %s', 'Started: %s'),
+    'commands.sableseas.event.stop': ('%s eventos encerrados', '%s events stopped'),
+    'commands.sableseas.event.no_place': ('Aqui não cabe esse evento. Ele precisa de mar fundo por perto, e o santelmo precisa de um navio', "There is no room for that event here. It needs deep sea nearby, and St. Elmo's fire needs a ship"),
+    'commands.sableseas.event.info': ('%s: há %s s, a %s blocos', '%s: %s s old, %s blocks away'),
+    'commands.sableseas.event.cost': ('%s eventos no mar, custam %s µs por tick', '%s events at sea, costing %s µs per tick'),
+    'event.sableseas.navio_fantasma': ('Navio fantasma', 'Ghost ship'),
+    'event.sableseas.granizo': ('Chuva de granizo', 'Hailstorm'),
+    'event.sableseas.onda_gigante': ('Onda gigante', 'Rogue wave'),
+    'event.sableseas.tromba_dagua': ("Tromba d'água", 'Waterspout'),
+    'event.sableseas.fogo_de_santelmo': ('Fogo de santelmo', "St. Elmo's fire"),
+    'event.sableseas.mar_de_leite': ('Mar de leite', 'Milky sea'),
+    'event.sableseas.sereias': ('Nevoeiro das sereias', 'Siren fog'),
+    'event.sableseas.sombra': ('A Sombra', 'The Shadow'),
+    'event.sableseas.naufrago': ('Náufrago', 'Castaway'),
+    'event.sableseas.cardume_dourado': ('Cardume dourado', 'Golden shoal'),
+    'event.sableseas.erupcao': ('Erupção submarina', 'Underwater eruption'),
+    'event.sableseas.lanternas': ('Lanternas dos afogados', 'Lanterns of the drowned'),
+    'entity.sableseas.castaway': ('Náufrago', 'Castaway'),
+    'death.attack.sableseas.sea_event': ('%1$s foi levado pelo mar', '%1$s was taken by the sea'),
+    'death.attack.sableseas.sea_event.player': ('%1$s foi levado pelo mar enquanto lutava com %2$s', '%1$s was taken by the sea while fighting %2$s'),
+    'message.sableseas.fantasma.near': ('Um sino toca onde não tem nenhum navio.', 'A bell rings where there is no ship.'),
+    'message.sableseas.fantasma.through': ('Ele passou por dentro de você.', 'It went right through you.'),
+    'message.sableseas.fantasma.lamp': ('Uma lanterna se apagou. Faltam %s.', 'One lamp went out. %s to go.'),
+    'message.sableseas.fantasma.gone': ('Sem luz, ele não acha mais este mundo.', 'With no light, it can no longer find this world.'),
+    'message.sableseas.fantasma.peace': ('A tripulação tira o chapéu. Alguém, enfim, acendeu uma luz por eles.', 'The crew take off their hats. At last somebody lit a light for them.'),
+    'message.sableseas.granizo.start': ('O vento gelou de repente. Entre no navio ou ponha um capacete.', 'The wind turns icy. Get below deck or put on a helmet.'),
+    'message.sableseas.granizo.end': ('O granizo passou.', 'The hail is over.'),
+    'message.sableseas.onda.start': ('O mar está recuando. Vem uma onda enorme do %s: aponte a proa pra ela!', 'The sea is pulling back. A huge wave is coming from the %s: point your bow at it!'),
+    'message.sableseas.onda.good': ('De proa! O navio subiu a onda inteira.', 'Bow first! The ship climbed the whole wave.'),
+    'message.sableseas.onda.bad': ('Pegou de lado! O porão está enchendo.', 'It hit the side! The hold is filling.'),
+    'message.sableseas.wind.n': ('norte', 'north'),
+    'message.sableseas.wind.ne': ('nordeste', 'northeast'),
+    'message.sableseas.wind.e': ('leste', 'east'),
+    'message.sableseas.wind.se': ('sudeste', 'southeast'),
+    'message.sableseas.wind.s': ('sul', 'south'),
+    'message.sableseas.wind.sw': ('sudoeste', 'southwest'),
+    'message.sableseas.wind.w': ('oeste', 'west'),
+    'message.sableseas.wind.nw': ('noroeste', 'northwest'),
+    'message.sableseas.tromba.start': ("Uma tromba d'água! Dizem que um tiro de canhão desmancha ela.", 'A waterspout! They say a cannon shot breaks it.'),
+    'message.sableseas.tromba.hit': ('Ela balançou! Mais!', 'It wavers! Again!'),
+    'message.sableseas.tromba.gone': ('A coluna desabou. Está chovendo tudo que ela tinha levado.', 'The column collapses. Everything it had taken is raining down.'),
+    'message.sableseas.santelmo.start': ('Fogo azul na ponta dos mastros. É bom sinal: o navio está protegido.', 'Blue fire on the mastheads. A good sign: the ship is protected.'),
+    'message.sableseas.santelmo.bottle': ('Você engarrafou o fogo de santelmo.', "You bottled St. Elmo's fire."),
+    'message.sableseas.leite.start': ('O mar inteiro está acendendo por baixo.', 'The whole sea is lighting up from below.'),
+    'message.sableseas.sereias.start': ('Tem alguém cantando no nevoeiro. Tape os ouvidos com cera, se amarre no mastro ou toque mais alto.', 'Someone is singing in the fog. Stop your ears with wax, tie yourself to the mast, or play louder.'),
+    'message.sableseas.sereias.wax': ('Cera de abelha nos ouvidos. Silêncio.', 'Beeswax in your ears. Silence.'),
+    'message.sableseas.sereias.tied': ('Amarrado no mastro. Canção: %s%%', 'Tied to the mast. Song: %s%%'),
+    'message.sableseas.sereias.heard': ('Você ouviu a canção inteira e está vivo. Pouca gente pode dizer isso.', 'You heard the whole song and lived. Few can say that.'),
+    'message.sableseas.sereias.music': ('Sua música contra a delas: %s%%', 'Your music against theirs: %s%%'),
+    'message.sableseas.sereias.beaten': ('Elas perderam o tom. O nevoeiro abre.', 'They lost the tune. The fog lifts.'),
+    'message.sableseas.sombra.start': ('O mar ficou mudo. Tem alguma coisa passando embaixo do navio. Não faça barulho.', 'The sea has gone quiet. Something is passing under the ship. Make no noise.'),
+    'message.sableseas.sombra.noise': ('Ela está ouvindo... %s%%', 'It is listening... %s%%'),
+    'message.sableseas.sombra.spared': ('A Sombra foi embora sem saber que você existe.', 'The Shadow is gone and never knew you were there.'),
+    'message.sableseas.naufrago.start': ('Alguém está acenando de uma jangada. Leve comida.', 'Somebody is waving from a raft. Bring food.'),
+    'message.sableseas.naufrago.trap': ('Era uma isca. Os pés dele estavam pingando.', 'It was bait. His feet were dripping.'),
+    'message.sableseas.naufrago.saved': ('Ele chora de alegria e te dá o que salvou do naufrágio.', 'He weeps for joy and gives you what he saved from the wreck.'),
+    'message.sableseas.cardume.start': ('Um cardume dourado! Jogue a linha ou pule nele.', 'A golden shoal! Cast a line or jump in.'),
+    'message.sableseas.erupcao.start': ('A água está fervendo. Saia de perto!', 'The water is boiling. Get away!'),
+    'message.sableseas.erupcao.island': ('Nasceu uma ilha que não está em mapa nenhum.', 'An island was born that is on no map.'),
+    'message.sableseas.erupcao.end': ('O fundo do mar se acalmou.', 'The sea floor has settled.'),
+    'message.sableseas.lanternas.start': ('Lanternas de papel descem com a corrente. Elas estão indo pra algum lugar.', 'Paper lanterns drift by on the current. They are going somewhere.'),
+    'message.sableseas.lanternas.given': ('Sua luz foi junto com as outras. Alguém lá embaixo agradece.', 'Your light joined the others. Somebody down there is grateful.'),
+    'message.sableseas.lanternas.end': ('É aqui que elas param. Eles deixaram uma coisa pra você.', 'This is where they stop. They left something for you.'),
     'bossbar.sableseas.tickle': ('Cócegas na baleia', 'Tickling the whale'),
     'message.sableseas.belly.hint': ('A baleia te engoliu inteiro. Tem umas luzinhas saindo da parede... e ela parece sentir cócegas.', 'The whale swallowed you whole. Little lights grow out of the walls... and she seems to be ticklish.'),
     'message.sableseas.belly.tide': ('O estômago roncou. Sai do chão!', 'The stomach rumbles. Get off the floor!'),
@@ -127,6 +193,25 @@ TRADES = {
 }
 
 
+# What the events leave behind.
+EVENTS = {
+    'granizo': [('minecraft:blue_ice', 1, 3), ('minecraft:salmon', 1, 2, .5), ('minecraft:diamond', 1, 1, .25), ('minecraft:goat_horn', 1, 1, .12), ('minecraft:prismarine_crystals', 1, 4, .4)],
+    'onda': [('minecraft:cod', 1, 4), ('minecraft:kelp', 2, 6), ('minecraft:nautilus_shell', 1, 1, .4), ('minecraft:sea_pickle', 1, 3, .5), ('minecraft:gold_ingot', 1, 4, .35), ('minecraft:trident', 1, 1, .04)],
+    'tromba': [('minecraft:tropical_fish', 0, 2), ('minecraft:cod', 0, 3), ('minecraft:oak_planks', 0, 3), ('minecraft:lily_pad', 0, 2, .4), ('minecraft:nautilus_shell', 1, 1, .15), ('minecraft:gold_nugget', 0, 8, .4), ('minecraft:breeze_rod', 1, 2, .25)],
+    'santelmo': [('minecraft:experience_bottle', 2, 4)],
+    'sereias': [('minecraft:nautilus_shell', 1, 3), ('minecraft:heart_of_the_sea', 1, 1, .12), ('minecraft:prismarine_crystals', 4, 10), ('minecraft:music_disc_otherside', 1, 1, .12), ('minecraft:brain_coral', 1, 3), ('minecraft:amethyst_shard', 2, 7)],
+    'sombra': [('minecraft:echo_shard', 1, 2), ('minecraft:prismarine_crystals', 2, 6), ('minecraft:heart_of_the_sea', 1, 1, .15), (S + 'giant_bone', 1, 3, .5), ('minecraft:sculk_catalyst', 1, 1, .25)],
+    'naufrago': [('minecraft:emerald', 5, 12), ('minecraft:compass', 1, 1, .5), ('minecraft:golden_apple', 1, 1, .4), ('minecraft:diamond', 1, 3, .5), (S + 'giant_bait', 1, 1, .6)],
+    'cardume': [('minecraft:tropical_fish', 1, 1), ('minecraft:gold_nugget', 2, 7, .6)],
+    'cardume_linha': [('minecraft:gold_ingot', 1, 3), ('minecraft:emerald', 1, 2, .3), ('minecraft:nautilus_shell', 1, 1, .12), ('minecraft:golden_carrot', 1, 2, .3)],
+    'cardume_toque': [('minecraft:gold_nugget', 3, 9), ('minecraft:gold_ingot', 1, 1, .35), ('minecraft:tropical_fish', 1, 1, .5)],
+    'erupcao': [('minecraft:ancient_debris', 1, 2, .5), ('minecraft:diamond', 2, 5), ('minecraft:obsidian', 3, 8), ('minecraft:magma_cream', 2, 5), ('minecraft:fire_charge', 3, 8)],
+    'erupcao_pedra': [('minecraft:magma_cream', 0, 2), ('minecraft:raw_iron', 1, 4, .5), ('minecraft:raw_gold', 1, 3, .35), ('minecraft:quartz', 1, 4, .4), ('minecraft:diamond', 1, 1, .08)],
+    'lanternas': [('minecraft:golden_apple', 1, 2), ('minecraft:diamond', 2, 5), ('minecraft:lantern', 2, 5), ('minecraft:writable_book', 1, 1), ('minecraft:emerald', 4, 10), ('minecraft:name_tag', 1, 1, .5)],
+    'lanternas_oferta': [('minecraft:totem_of_undying', 1, 1, .5), ('minecraft:heart_of_the_sea', 1, 1, .5), ('minecraft:diamond', 3, 7)],
+}
+
+
 def drops(rows):
     pools = []
     for r in rows:
@@ -147,7 +232,7 @@ CAPTIONS = {
     'screech': ('Gigante guincha', 'Giant screeches'), 'hiss': ('Gigante sibila', 'Giant hisses'), 'song': ('Gigante canta', 'Giant sings'), 'sneeze': ('Baleia espirra', 'Whale sneezes'),
     'gulp': ('Algo é engolido', 'Something is swallowed'), 'crack': ('Madeira estala', 'Timber cracks'), 'boom': ('Estrondo', 'Boom'), 'charge': ('Energia se acumula', 'Power builds up'),
     'zap': ('Descarga elétrica', 'Electric discharge'), 'hum': ('Zumbido', 'Humming'), 'whisper': ('Sussurros', 'Whispers'), 'bell': ('Sino ao longe', 'Distant bell'), 'breath': ('Respiração funda', 'Deep breath'),
-    'step': ('Passo pesado', 'Heavy step'), 'heart': ('Coração bate', 'Heart beats'), 'hail': ('Granizo cai', 'Hail falls'), 'wind': ('Vento uiva', 'Wind howls'), 'drone': ('Zunido profundo', 'Deep drone'), 'chime': ('Sinos de cristal', 'Crystal chimes'),
+    'step': ('Passo pesado', 'Heavy step'), 'heart': ('Coração bate', 'Heart beats'), 'hail': ('Granizo cai', 'Hail falls'), 'wind': ('Vento uiva', 'Wind howls'), 'drone': ('Zunido profundo', 'Deep drone'), 'chime': ('Sinos de cristal', 'Crystal chimes'), 'siren': ('Alguém canta no nevoeiro', 'Someone sings in the fog'),
 }
 
 
@@ -179,6 +264,14 @@ def main():
     for name, rows in TRADES.items():
         put(f'{D}/loot_table/giants/{name}.json', {'type': 'minecraft:chest', 'pools': [{'rolls': 1, 'entries': [
             {'type': 'minecraft:item', 'name': r[0], 'weight': r[3], 'functions': [{'function': 'minecraft:set_count', 'count': {'type': 'minecraft:uniform', 'min': r[1], 'max': r[2]}}]} for r in rows]}]})
+    for k, rows in EVENTS.items():
+        put(f'{D}/loot_table/giants/event_{k}.json', drops(rows))
+    put(f'{D}/damage_type/sea_event.json', {'message_id': 'sableseas.sea_event', 'scaling': 'when_caused_by_living_non_player', 'exhaustion': .1})
+    # Other mods: add your mobs to this tag, or drop a file next to this one in your own namespace.
+    put(f'{D}/tags/entity_type/ghost_ship_crew.json', {'values': []})
+    put(f'{D}/sableseas_ghost_crew/default.json', {'replace': False, 'mobs': [
+        {'entity': 'minecraft:skeleton', 'weight': 10}, {'entity': 'minecraft:stray', 'weight': 6}, {'entity': 'minecraft:drowned', 'weight': 10}, {'entity': 'minecraft:bogged', 'weight': 4},
+        {'entity': 'minecraft:wither_skeleton', 'weight': 2, 'nbt': '{HandItems:[{id:"minecraft:iron_sword",count:1},{}],HandDropChances:[0f,0f]}'}]})
     for k, (p, e) in ITEMS.items():
         pt[f'item.sableseas.{k}'], en[f'item.sableseas.{k}'] = p, e
         put(f'{A}/models/item/{k}.json', {'parent': 'minecraft:item/' + ('handheld' if k in ('carving_knife',) else 'generated'), 'textures': {'layer0': f'sableseas:item/{k}'}})

@@ -17,7 +17,7 @@ public final class GiantSounds {
             HISS=of("giant_hiss"),SONG=of("giant_song"),SNEEZE=of("giant_sneeze"),GULP=of("giant_gulp"),
             CRACK=of("giant_crack"),BOOM=of("giant_boom"),CHARGE=of("giant_charge"),ZAP=of("giant_zap"),HUM=of("giant_hum"),
             WHISPER=of("giant_whisper"),BELL=of("giant_bell"),BREATH=of("giant_breath"),STEP=of("giant_step"),HEART=of("giant_heart"),
-            HAIL=of("giant_hail"),WIND=of("giant_wind"),DRONE=of("giant_drone"),CHIME=of("giant_chime");
+            HAIL=of("giant_hail"),WIND=of("giant_wind"),DRONE=of("giant_drone"),CHIME=of("giant_chime"),SIREN=of("giant_siren");
     private GiantSounds() {}
     private static Supplier<SoundEvent> of(String name) {
         return SOUNDS.register(name,()->SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath("sableseas_giants",name)));

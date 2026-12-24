@@ -14,7 +14,7 @@ import org.lwjgl.opengl.GL11;
 
 /** Water crowns, foam, lightning, pressure, clouds and chips. One buffer, one draw, one shader. */
 public final class SeaFx {
-    private static final int PUFF=0,GLOW=1,SHEET=2,FOAM=3,BOLT=4,BEAM=5,SHELL=6,DROP=7,COLUMN=8,CHIP=9,FIRE=10;
+    private static final int PUFF=0,GLOW=1,SHEET=2,FOAM=3,BOLT=4,BEAM=5,SHELL=6,DROP=7,COLUMN=8,CHIP=9,FIRE=10,LANTERN=11,FISH=12,STONE=13;
     private static final RandomSource R=RandomSource.create();
     private static final List<Piece> PIECES=new ArrayList<>();
     private static final List<Cue> CUES=new ArrayList<>();
@@ -29,7 +29,8 @@ public final class SeaFx {
         int kind,color,life,age,seed;
         double x,y,z,ox,oy,oz,vx,vy,vz;
         float size,grow,fall,drag,alpha=1,angle,spin;
-        boolean lit;
+        boolean lit,lands,wets;
+        Vec3 to;
     }
     /** A shape that opens and closes by itself. */
     private static final class Cue {
@@ -59,6 +60,23 @@ public final class SeaFx {
     public static void bubble(Vec3 at,double size) { var p=add(DROP,at,new Vec3(0,.05+R.nextDouble()*.06,0).add(any(.01)),size,40+R.nextInt(30),0xd6f4ff); p.fall=-.002f; p.alpha=.55f; }
     public static void ember(Vec3 at,Vec3 way,double size,int life,int color) { var p=add(GLOW,at,way,size,life,color); p.lit=true; }
     public static void mist(Vec3 at,Vec3 way,double size,int life,int color,float alpha) { var p=add(PUFF,at,way,size,life,color); p.alpha=alpha; p.grow=.02f; }
+
+    static void drop(Vec3 at,Vec3 way,double size,int life,int color) { var p=add(DROP,at,way,size,life,color); p.fall=.028f; }
+    static void fish(Vec3 at,Vec3 way,double size,int life) { var p=add(FISH,at,way,size,life,0xffc83a); p.fall=.028f; p.drag=1; p.lit=true; }
+    /** A hailstone that knows where it will land. */
+    static void stone(Vec3 at,Vec3 way,float size,int life,Vec3 to,boolean lands,boolean wets) { var p=add(STONE,at,way,size,life,0xf2fbff); p.drag=1; p.to=to; p.lands=lands; p.wets=wets; }
+    private static void landed(Piece p) {
+        if(p.wets) { for(int i=0;i<2;i++) { var d=add(DROP,p.to,new Vec3(R.nextGaussian()*.05,.12+R.nextDouble()*.12,R.nextGaussian()*.05),.05,14,0xeaf8ff); d.fall=.03f; } return; }
+        // Bounces once, in pieces.
+        for(int i=0;i<2;i++) { var d=add(STONE,p.to.add(0,.05,0),new Vec3(R.nextGaussian()*.09,.12+R.nextDouble()*.14,R.nextGaussian()*.09),p.size*(i==0?.9:.5),16+R.nextInt(8),0xe6f4ff); d.fall=.045f; }
+    }
+    /** For shapes that SeaMoods draws every frame. */
+    static void puff(double x,double y,double z,double size,int color,float alpha,int seed,float age) { flat(x-cam.x,y-cam.y,z-cam.z,size,0,rgba(color,alpha,false),PUFF,seed%900,age*.3f,1); }
+    static void puffGlow(double x,double y,double z,double size,int color,float alpha) { flat(x-cam.x,y-cam.y,z-cam.z,size,0,rgba(color,alpha,true),GLOW,7,0,1); }
+    static void lantern(double x,double y,double z,double size,int color,float k,int seed,float lean) {
+        flat(x-cam.x,y-cam.y,z-cam.z,size*2.6,0,rgba(color,.34f*k,true),GLOW,seed%900,0,1);
+        flat(x-cam.x,y-cam.y,z-cam.z,Math.cos(lean)*size,Math.sin(lean)*size,rgba(color,k,true),LANTERN,seed%900,0,1);
+    }
 
     static void show(Fx f) {
         var mc=Minecraft.getInstance();
@@ -123,6 +141,7 @@ public final class SeaFx {
         double sea=Waters.calm(mc.level)-.2;
         for(int i=PIECES.size()-1;i>=0;i--) {
             var p=PIECES.get(i);
+            if(p.kind==STONE && p.lands && p.age+1>=p.life) landed(p);
             if(++p.age>=p.life || p.fall>0 && p.y<sea && p.kind==DROP && p.vy<0) { var last=PIECES.removeLast(); if(i<PIECES.size()) PIECES.set(i,last); continue; }
             p.ox=p.x; p.oy=p.y; p.oz=p.z;
             p.vy-=p.fall;
@@ -143,6 +162,8 @@ public final class SeaFx {
     }
     static void veil(RenderGuiEvent.Pre event) {
         var g=event.getGuiGraphics();
+        float gloom=SeaMoods.gloom();
+        if(gloom>.01f) g.fill(0,0,g.guiWidth(),g.guiHeight(),(int)(gloom*255)<<24|0x02060a);
         if(tintLeft>0) {
             float k=tintPower*Mth.clamp(Math.min(tintLeft,tintLife-tintLeft)/20f,0,1);
             g.fill(0,0,g.guiWidth(),g.guiHeight(),(int)(k*255)<<24|tintColor&0xffffff);
@@ -159,7 +180,7 @@ public final class SeaFx {
 
     static void render(RenderLevelStageEvent event) {
         if(event.getStage()!=RenderLevelStageEvent.Stage.AFTER_LEVEL || GiantClient.fx==null) return;
-        if(PIECES.isEmpty() && CUES.isEmpty()) return;
+        if(PIECES.isEmpty() && CUES.isEmpty() && !SeaMoods.any()) return;
         var mc=Minecraft.getInstance();
         if(mc.level==null) return;
         var camera=event.getCamera();
@@ -171,6 +192,7 @@ public final class SeaFx {
         day=mc.level.dimensionType().hasSkyLight()?.18f+.82f*(mc.level.getSkyDarken(partial)-.2f)/.8f:.5f;
         out=Tesselator.getInstance().begin(VertexFormat.Mode.QUADS,DefaultVertexFormat.NEW_ENTITY);
         used=0;
+        SeaMoods.draw(partial);
         for(var c:CUES) cue(c);
         for(var p:PIECES) piece(p);
         var mesh=out.build();
@@ -220,18 +242,18 @@ public final class SeaFx {
         float t=(p.age+partial)/p.life,fade=p.kind==PUFF || p.kind==FIRE?Math.min(1,t*8)*(1-t*t):Math.min(1,(1-t)*3);
         int c=rgba(p.color,p.alpha*fade,p.lit);
         double s=p.size;
-        if(p.kind==DROP) {
+        if(p.kind==DROP || p.kind==FISH || p.kind==STONE && !p.lands && p.fall==0 || p.kind==STONE && p.lands) {
             // Stretched along its way, always facing the eye.
             double vx=p.vx,vy=p.vy,vz=p.vz,l=Math.sqrt(vx*vx+vy*vy+vz*vz);
-            double k=s*(1+Math.min(3.5,l*4.5));
+            double k=p.kind==FISH?s*1.7:p.kind==STONE?s*(1+l*2.2):s*(1+Math.min(3.5,l*4.5));
             double ax=l<.02?up.x:vx/l,ay=l<.02?up.y:vy/l,az=l<.02?up.z:vz/l;
             double bx=ay*z-az*y,by=az*x-ax*z,bz=ax*y-ay*x,m=Math.sqrt(bx*bx+by*by+bz*bz)+1e-6;
             bx*=s/m; by*=s/m; bz*=s/m;
             ax*=k; ay*=k; az*=k;
-            v(x-ax-bx,y-ay-by,z-az-bz,c,-1,-1,DROP,p.seed,t,0,1);
-            v(x-ax+bx,y-ay+by,z-az+bz,c,1,-1,DROP,p.seed,t,0,1);
-            v(x+ax+bx,y+ay+by,z+az+bz,c,1,1,DROP,p.seed,t,0,1);
-            v(x+ax-bx,y+ay-by,z+az-bz,c,-1,1,DROP,p.seed,t,0,1);
+            v(x-ax-bx,y-ay-by,z-az-bz,c,-1,-1,p.kind,p.seed,t,0,1);
+            v(x-ax+bx,y-ay+by,z-az+bz,c,1,-1,p.kind,p.seed,t,0,1);
+            v(x+ax+bx,y+ay+by,z+az+bz,c,1,1,p.kind,p.seed,t,0,1);
+            v(x+ax-bx,y+ay-by,z+az-bz,c,-1,1,p.kind,p.seed,t,0,1);
             return;
         }
         double cos=Math.cos(p.angle)*s,sin=Math.sin(p.angle)*s;

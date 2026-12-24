@@ -3,6 +3,7 @@ package com.toin.piratesableseas.giants;
 import com.mojang.brigadier.arguments.*;
 import com.mojang.brigadier.context.CommandContext;
 import com.toin.piratesableseas.giants.body.Rig;
+import com.toin.piratesableseas.giants.event.SeaEvents;
 import java.util.*;
 import net.minecraft.commands.*;
 import net.minecraft.network.chat.Component;
@@ -15,7 +16,7 @@ final class GiantCommand {
     static void register(RegisterCommandsEvent event) {
         var giant=Commands.literal("giant").requires(s->s.hasPermission(2));
         giant.then(Commands.literal("spawn").then(Commands.argument("name",StringArgumentType.word())
-                .suggests((c,b)->SharedSuggestionProvider.suggest(Kind.all().stream().map(Kind::name),b))
+                .suggests((c,b)->SharedSuggestionProvider.suggest(Kind.all().stream().filter(k->k.weight()>0).map(Kind::name),b))
                 .executes(c->spawn(c,60)).then(Commands.argument("distance",DoubleArgumentType.doubleArg(0,300)).executes(c->spawn(c,DoubleArgumentType.getDouble(c,"distance"))))));
         giant.then(Commands.literal("act").then(Commands.argument("number",IntegerArgumentType.integer(0,30)).executes(c->near(c,g->{
             g.act(IntegerArgumentType.getInteger(c,"number"));
@@ -31,6 +32,21 @@ final class GiantCommand {
             return all.size();
         }));
         event.getDispatcher().register(Commands.literal("sableseas").then(giant));
+        var sea=Commands.literal("event").requires(s->s.hasPermission(2));
+        sea.then(Commands.literal("stop").executes(c->{ int n=SeaEvents.stop(c.getSource().getLevel()); c.getSource().sendSuccess(()->Component.translatable("commands.sableseas.event.stop",n),true); return n; }));
+        sea.then(Commands.literal("list").executes(c->{
+            var all=SeaEvents.in(c.getSource().getLevel());
+            for(var e:all) c.getSource().sendSuccess(()->Component.translatable("commands.sableseas.event.info",Component.translatable("event.sableseas."+e.name),e.age()/20,(int)e.centre().distanceTo(c.getSource().getPosition())),false);
+            c.getSource().sendSuccess(()->Component.translatable("commands.sableseas.event.cost",all.size(),Math.round(SeaEvents.cost)),false);
+            return all.size();
+        }));
+        for(var t:SeaEvents.types()) sea.then(Commands.literal(t.name()).executes(c->{
+            var p=c.getSource().getPlayerOrException();
+            if(SeaEvents.start(p.serverLevel(),t.name(),p,false)==null) { c.getSource().sendFailure(Component.translatable("commands.sableseas.event.no_place")); return 0; }
+            c.getSource().sendSuccess(()->Component.translatable("commands.sableseas.event.start",Component.translatable("event.sableseas."+t.name())),true);
+            return 1;
+        }));
+        event.getDispatcher().register(Commands.literal("sableseas").then(sea));
     }
     static Component say(String key,Object... args) { return Component.translatable("commands.sableseas.giant."+key,args); }
 

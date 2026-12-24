@@ -72,7 +72,9 @@ public final class GiantRenderer extends EntityRenderer<Giant> {
         var skin=texture(g.skin(),false);
         var pose=stack.last();
         prepare(g,partial,0,0,0);
-        emit(g,buffers.getBuffer(RenderType.entityCutoutNoCull(skin)),pose,false,0xffffffff,h->!h.soft());
+        if(g.ghost()>=1.99f) return;
+        boolean ghost=g.ghost()>0;
+        emit(g,buffers.getBuffer(ghost?RenderType.entityTranslucent(skin):RenderType.entityCutoutNoCull(skin)),pose,false,ghost?(int)(150*(2-g.ghost()))<<24|0x9fffe8:0xffffffff,h->!h.soft());
         if(has(g,h->h.soft())) emit(g,buffers.getBuffer(RenderType.entityTranslucent(skin)),pose,false,0xffffffff,h->h.soft());
         if(!IrisCompat.isShadowPass() && g.glow()>.05f) emit(g,buffers.getBuffer(RenderType.eyes(texture(g.skin(),true))),pose,true,shade(g.glow()),h->true);
     }
@@ -84,13 +86,15 @@ public final class GiantRenderer extends EntityRenderer<Giant> {
         spent=spending; drawn=drawing; spending=0; drawing=0;
         if(!ready(event)) return;
         long start=System.nanoTime();
-        for(var g:Giants.in(Minecraft.getInstance().level)) if(seen(g,event)) pass(g,event,false);
+        for(var g:Giants.in(Minecraft.getInstance().level)) if(g.ghost()<=0 && seen(g,event)) pass(g,event);
         for(var g:Giants.in(Minecraft.getInstance().level)) if(has(g,Body.Hunk::soft) && seen(g,event)) soft(g,event,true);
         spending+=System.nanoTime()-start;
     }
     static void late(RenderLevelStageEvent event) {
         if(event.getStage()!=RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES || !ready(event)) return;
         for(var g:Giants.in(Minecraft.getInstance().level)) if(has(g,Body.Hunk::soft) && seen(g,event)) soft(g,event,false);
+        // The sea is there by now, and shows through them.
+        for(var g:Giants.in(Minecraft.getInstance().level)) if(g.ghost()>0 && g.ghost()<1.99f && seen(g,event)) pass(g,event);
     }
     private static boolean ready(RenderLevelStageEvent event) {
         var mc=Minecraft.getInstance();
@@ -108,11 +112,19 @@ public final class GiantRenderer extends EntityRenderer<Giant> {
         s.safeGetUniform("Hide").set(g.shine(),g.glow()*(1+.12f*Mth.sin((g.tickCount+partial)*.13f)),soft?.8f:.12f,g.ghost());
         RenderSystem.setShaderTexture(3,texture(g.skin(),true));
     }
-    private static void pass(Giant g,RenderLevelStageEvent event,boolean unused) {
+    private static void pass(Giant g,RenderLevelStageEvent event) {
         var cam=event.getCamera().getPosition();
         float partial=event.getPartialTick().getGameTimeDeltaPartialTick(false);
         prepare(g,partial,cam.x,cam.y,cam.z);
         boolean ghost=g.ghost()>0;
+        if(ghost) {
+            // Depth alone first, so that only the nearest side of it is seen through.
+            var first=Tesselator.getInstance().begin(VertexFormat.Mode.QUADS,DefaultVertexFormat.NEW_ENTITY);
+            emit(g,first,null,false,0xffffffff,h->!h.soft());
+            RenderSystem.colorMask(false,false,false,false);
+            finish(first,Types.of(g.skin(),false),g,event,cam,partial,false);
+            RenderSystem.colorMask(true,true,true,true);
+        }
         var out=Tesselator.getInstance().begin(VertexFormat.Mode.QUADS,DefaultVertexFormat.NEW_ENTITY);
         emit(g,out,null,false,0xffffffff,h->!h.soft());
         finish(out,Types.of(g.skin(),ghost),g,event,cam,partial,false);
