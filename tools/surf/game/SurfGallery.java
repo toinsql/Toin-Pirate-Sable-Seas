@@ -254,6 +254,17 @@ public final class SurfGallery {
                 look(500, -14, 17, -18, 10, 0, 12);
                 film(520, 110, 90);
             }
+            // Barcos, bichos, caixotes e um corsário solto na arrebentação. Rodar com -Prate=5.
+            case "fisica" -> {
+                look(1, 1, 3.4, -17, 15, 0.8, 4);
+                at(200, SurfGallery::wreck);
+                film(240, 0, 130);
+                at(500, l -> { stand(-18, 9, -26, 34, 5, 2); corsair(l); });
+                film(540, 130, 130);
+                at(802, l -> stand(6, 3, 24, 34, 5, 2));
+                film(810, 260, 60);
+                at(935, l -> { for (var e : flotsam) say("no fim " + e.getType().toShortString() + " a " + out(e) + " blocos"); });
+            }
             case "vitrine" -> {
                 look(1, -3, 2.4, -12, 9, 1.0, 10);
                 series(260, "beira", 5, 34);
@@ -284,6 +295,50 @@ public final class SurfGallery {
             }
             default -> say("cena desconhecida " + SCENE);
         }
+    }
+
+    private static final List<net.minecraft.world.entity.Entity> flotsam = new ArrayList<>();
+    private static String out(net.minecraft.world.entity.Entity e) {
+        return String.format(Locale.ROOT, "%.1f", (e.getX() - coast.x) * coast.dx + (e.getZ() - coast.z) * coast.dz);
+    }
+    private static void wreck(ServerLevel l) {
+        for (int i = 0; i < 4; i++) {
+            var at = place(12 + 6 * i, 0, -3 + 5 * i);
+            var boat = new net.minecraft.world.entity.vehicle.Boat(l, at.x, at.y, at.z);
+            boat.setYRot(i * 50);
+            float yaw = (float) Math.toDegrees(Math.atan2(coast.dx, -coast.dz));
+            if (i % 2 == 0) boat.setYRot(yaw);
+            l.addFreshEntity(boat);
+            flotsam.add(boat);
+            var sailor = net.minecraft.world.entity.EntityType.VILLAGER.create(l);
+            sailor.moveTo(at.x, at.y, at.z);
+            sailor.getBrain().removeAllBehaviors();
+            l.addFreshEntity(sailor);
+            sailor.startRiding(boat, true);
+        }
+        for (int i = 0; i < 6; i++) {
+            var at = place(5 + 3 * i, -0.5, 7 - 2.5 * i);
+            var pig = net.minecraft.world.entity.EntityType.PIG.create(l);
+            pig.moveTo(at.x, at.y, at.z, i * 60, 0);
+            pig.goalSelector.removeAllGoals(g -> !(g instanceof net.minecraft.world.entity.ai.goal.FloatGoal));
+            l.addFreshEntity(pig);
+            flotsam.add(pig);
+        }
+        for (int i = 0; i < 16; i++) {
+            var at = place(4 + 1.6 * i, 0.2, -8 + i * 7 % 18);
+            var item = new net.minecraft.world.entity.item.ItemEntity(l, at.x, at.y, at.z, new net.minecraft.world.item.ItemStack(i % 2 == 0 ? Blocks.BARREL : Blocks.OAK_LOG, 32));
+            item.setDeltaMovement(Vec3.ZERO);
+            l.addFreshEntity(item);
+            if (i % 5 == 0) flotsam.add(item);
+        }
+        say("naufrágio na água");
+    }
+    private static void corsair(ServerLevel l) {
+        var at = place(34, 0, 4);
+        float yaw = (float) Math.toDegrees(Math.atan2(-coast.dz, coast.dx));
+        var ship = com.toin.piratesableseas.crew.ShipLauncher.launch(l, ResourceLocation.parse("sableseas:corsair"), at, yaw,
+                com.toin.piratesableseas.api.crew.CrewedShipEvent.Spawning.Reason.API);
+        say("corsario " + (ship.isPresent() ? "no mar, fundo de " + depth(l, (int) at.x, (int) at.z) + " blocos" : "nao saiu"));
     }
 
     /** A tall quay along the beach, for the waves to run into. */

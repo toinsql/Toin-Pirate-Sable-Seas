@@ -3,6 +3,7 @@
 #   [fotos:praia+iris]   a mesma cena com Sodium e Iris instalados
 #   [fotos:vitrine+bsl-shaders]  com um pacote de shaders do Modrinth no perfil mais leve
 #   [servidor]           os testes de mar e de navios que já existiam, num servidor dedicado com as ondas dentro
+#   [fisica:tudo]        a física na praia, num servidor dedicado; [fisica:soltos+cascos,custo] escolhe e divide
 #   [api:pkg.Classe]     assinaturas de classes do Minecraft/NeoForge
 # Os resultados vão para as branches ondas-ci/<trabalho>, separadas das outras tarefas.
 name: ondas
@@ -12,8 +13,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: ondas-${{ github.ref }}
-  cancel-in-progress: true
+  group: ondas-${{ github.sha }}
 jobs:
   plan:
     runs-on: ubuntu-latest
@@ -29,6 +29,7 @@ jobs:
             echo build
             case "$line" in *'[servidor]'*) echo servidor:mar; echo servidor:navios;; esac
             printf '%s' "$line" | sed -n 's/.*\[fotos:\([A-Za-z0-9_,+-]*\)\].*/\1/p' | tr ',' '\n' | sed 's/^/fotos:/'
+            printf '%s' "$line" | sed -n 's/.*\[fisica:\([a-z,+]*\)\].*/\1/p' | tr ',' '\n' | sed 's/^/fisica:/'
           } | grep -v ':$' | jq -R . | jq -sc . | sed 's/^/jobs=/' >> "$GITHUB_OUTPUT"
   run:
     needs: plan
@@ -75,8 +76,15 @@ jobs:
             grep -E 'NAVIOS|GameTest|FAIL|PASS|tests? (passed|failed)|Exception|Caused by|exit ' out/run.log | tail -150 || true
             exit 0
           fi
+          if [ "${JOB%%:*}" = fisica ]; then
+            tools/ship-test/fetch-cannons.sh run/cannons > out/cannons.txt
+            [ "$what" = tudo ] && what=
+            timeout 1800 ./gradlew -I tools/surf/verify-surf.gradle runSurfTrial "-Ptests=$(printf '%s' "$what" | tr + ,)" --console=plain > out/run.log 2>&1 || echo "exit $?" >> out/run.log
+            grep -E 'PRAIA|GameTest|FAIL|tests? (passed|failed)|Exception|Caused by|error:|exit ' out/run.log | tail -150 || true
+            exit 0
+          fi
           case "$what" in
-            filme) extra=-Prate=5 ;;
+            filme|fisica) extra=-Prate=5 ;;
             *+iris) what=${what%+iris}; extra=-Piris ;;
             *+*) python3 tools/surf/shader-profile.py "${what#*+}" build/surf-gallery | tee out/pacote.txt; what=${what%%+*}; extra="-Piris -Ppack -Prate=5" ;;
           esac
