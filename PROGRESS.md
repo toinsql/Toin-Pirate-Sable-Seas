@@ -1,5 +1,16 @@
 # Sable Seas - Progress
 
+## 24/12/2026 — Monstros, animais gigantes e eventos do mar na 0.8.0-monstros
+
+Em `monstros-e-eventos`, a partir de `5836a16` (`navios-tripulados`). [Guia de quem joga](docs/MONSTROS_E_EVENTOS.md) e [como funciona por dentro](docs/notes/GIGANTES.md).
+
+- Onze monstros, nove animais gigantes e doze eventos, com comando pra chamar cada um, surgimento natural configurável, 17 troféus, carcaça que se carneia e 39 conquistas.
+- O corpo desenhado é o corpo que colide e leva golpe. `GiantBodyTest` confere isso face por face nos 24 corpos.
+- `ocean/SeaSwell` soma ondulações passageiras (onda gigante, redemoinho, erupção) à altura do mar que o jogo desenha, na física dos navios e na água do jogador.
+- A baleia engole de verdade: a barriga é uma dimensão própria, com cócegas, maré de suco e saída pelo espirro.
+- Navio fantasma aceita mobs de outros mods por arquivo, tag, código ou evento.
+- Mudou em arquivos que já existiam: a lista está em `docs/notes/GIGANTES.md`.
+
 ## 24/12/2026 — Navios com tripulação na 0.6.0
 
 Em `navios-tripulados`, cópia de `codex/m8-flooding` a partir de `66ce2e2`. A branch de origem ficou como estava. [Guia de uso, formato dos arquivos e API](docs/NAVIOS_TRIPULADOS.md).

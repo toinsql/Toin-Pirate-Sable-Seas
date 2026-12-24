@@ -21,6 +21,7 @@ gradle.beforeProject { project ->
             client()
             gameDirectory.set(galleryDir)
             systemProperty('sableseas.giantGallery', project.findProperty('scene')?.toString() ?: 'baleia')
+            if(project.hasProperty('rate')) systemProperty('sableseas.rate', project.property('rate').toString())
             taskBefore(mods)
         }
     }

@@ -96,6 +96,13 @@ public final class Fantasma extends Giant {
         var c=ship==null?foe.position():Ships.centre(ship);
         double gap=flat(c),half=ship==null?6:Ships.half(ship),fast=ship==null?0:Ships.speed(ship).horizontalDistance();
         wantY=sea();
+        if(riders().contains(foe)) {
+            // Boarded. It drifts on with its visitor, and leaves the welcome to the crew.
+            if(act()!=HAUNT) act(HAUNT);
+            wantSpeed=.07; cross=Math.max(cross,300);
+            for(var m:crew) if(m.getTarget()==null && m.distanceToSqr(foe)<30*30 && fair(foe)) m.setTarget(foe);
+            return;
+        }
         if(act()==PASS) {
             // Straight through. It is cold in there.
             if(t<30) wantYaw=(float)headingTo(c);

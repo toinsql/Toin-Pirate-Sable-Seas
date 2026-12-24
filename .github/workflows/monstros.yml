@@ -1,6 +1,7 @@
 # Compila e testa a branch "monstros-e-eventos" (só ela dispara). Grupo próprio e resultados em monstros-ci/<trabalho>.
 #   [cenas:baleia,luta_boiuna]  cenas no jogo, uma máquina por cena, com fotos e medidas
 #   [cenas+iris:baleia]         a mesma cena com Sodium, Iris e um pacote de shaders
+#   [pacote:bsl-shaders/baleia] a mesma cena com um pacote de shaders do Modrinth no perfil mais leve
 #   [rede]                      um segundo jogador de verdade no mesmo mundo
 #   [api:pkg.Classe]            assinaturas de classes do Minecraft/NeoForge
 #   [sem-build]                 pula a compilação completa
@@ -24,11 +25,12 @@ jobs:
           MSG: ${{ github.event.head_commit.message }}
         run: |
           line=$(printf '%s' "$MSG" | tr '\n' ' ')
-          pick() { printf '%s' "$line" | sed -n "s/.*\[$1:\([A-Za-z0-9_.,;$-]*\)\].*/\1/p" | tr ',' '\n' | sed "s/^/$2:/"; }
+          pick() { printf '%s\n' "$line" | sed -n "s/.*\[$1:\([A-Za-z0-9_.,;$/-]*\)\].*/\1/p" | tr ',' '\n' | sed "s/^/$2:/"; }
           {
             case "$line" in *'[sem-build]'*) ;; *) echo build;; esac
             pick cenas cenas
             pick 'cenas+iris' iris
+            pick pacote pacote
             case "$line" in *'[rede]'*) echo rede;; esac
           } | grep -v ':$' | jq -R . | jq -sc . | sed 's/^/jobs=/' >> "$GITHUB_OUTPUT"
   run:
@@ -69,9 +71,12 @@ jobs:
           tools/ship-test/fetch-cannons.sh run/cannons | tee out/cannons.txt
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils libopenal1 pngquant >/dev/null
           export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe ALSOFT_DRIVERS=null
+          # O Maven às vezes recusa muitas máquinas ao mesmo tempo.
+          for try in 1 2 3 4; do ./gradlew compileJava --console=plain > out/compila.log 2>&1 && break; grep -q 'error:' out/compila.log && break; sleep $((try*20)); done
           case "$kind" in
-            cenas|iris)
+            cenas|iris|pacote)
               extra= ; [ "$kind" = iris ] && extra=-Pshaders
+              if [ "$kind" = pacote ]; then python3 tools/giants/shader-profile.py "${what%%/*}" build/giant-gallery | tee out/pacote.txt; what=${what#*/}; extra='-Pshaders -Prate=5'; fi
               timeout 2400 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew -I tools/giants/verify-giants.gradle runGiantGallery "-Pscene=$what" $extra --console=plain > out/run.log 2>&1 || echo "exit $?" >> out/run.log
               cp build/giant-gallery/screenshots/*.png out/fotos/ 2>/dev/null || true ;;
             rede)

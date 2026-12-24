@@ -12,7 +12,7 @@ Os segredos estão escondidos em **Segredo (spoiler)**. Clique só se quiser sab
 4. `/sableseas giant info` mostra vida, ato e custo. `giant fell` derruba o mais próximo (pra testar a carcaça), `giant remove` some com ele e `giant act <número>` força um ataque.
 5. No criativo os monstros te ignoram. Pra lutar, use o sobrevivência.
 
-No jogo normal eles aparecem sozinhos em mar fundo: em média um monstro a cada 45 minutos em alto-mar, um animal a cada 14 e um evento a cada 20. Tudo isso muda na configuração.
+No jogo normal eles aparecem sozinhos em mar fundo: em média um monstro a cada 45 minutos em alto-mar, um animal a cada 14 e um evento a cada 20. Tudo isso muda na configuração. Fugir vale: o monstro que ficou pra trás desiste em cerca de um minuto.
 
 A **Isca de gigante** chama um animal, e a **Isca do Abismo** chama um monstro. As conquistas ficam na aba **Diário de bordo**.
 

@@ -97,6 +97,8 @@ public final class GiantGallery {
             level.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false,server);
             level.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false,server);
             level.getGameRules().getRule(GameRules.RULE_KEEPINVENTORY).set(true,server);
+            // Shader packs on a machine without a graphics card draw a frame every few seconds.
+            if(Integer.getInteger("sableseas.rate")!=null) server.tickRateManager().setTickRate(Integer.getInteger("sableseas.rate"));
             GiantsConfig.natural.set(false);
             GiantsConfig.events.set(false);
             level.setDayTime(3500);

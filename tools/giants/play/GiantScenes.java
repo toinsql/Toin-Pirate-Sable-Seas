@@ -26,6 +26,7 @@ final class GiantScenes {
         if(scene.equals("bichos")) { animals(); return; }
         if(scene.equals("trofeus")) { trophies(); return; }
         if(scene.equals("sozinho")) { alone(); return; }
+        if(scene.equals("memoria")) { memory(); return; }
         if(scene.startsWith("evento_")) { event(scene.substring(7)); return; }
         say("FAIL cena desconhecida "+scene);
     }
@@ -209,13 +210,13 @@ final class GiantScenes {
     }
     /** What everything costs together: every living giant, then every carcass, then the events one by one. */
     private static void weight() {
-        look(141,()->new Vec3(sea.getX()-150,130,sea.getZ()-150),()->new Vec3(sea.getX(),60,sea.getZ()));
+        look(141,()->new Vec3(sea.getX(),98,sea.getZ()-94),()->new Vec3(sea.getX(),60,sea.getZ()-14));
         every(150,3000,100,l->say("peso: gigantes "+Giants.in(l).size()+" custo "+Math.round(Giants.cost)+"us eventos "+Math.round(com.toin.piratesableseas.giants.event.SeaEvents.cost)+"us tick "+String.format(Locale.ROOT,"%.2f",l.getServer().getAverageTickTimeNanos()/1e6)+"ms fps "+Minecraft.getInstance().getFps()+" desenho "+com.toin.piratesableseas.client.giants.GiantRenderer.spent/1000+"us vertices "+com.toin.piratesableseas.client.giants.GiantRenderer.drawn));
         int n=0;
         for(var kind:Kind.all()) {
             if(kind.weight()<=0) continue;
             final int k=n++;
-            at(300+k*30,l->launch(l,kind.name(),(k%5-2)*62,(k/5-2)*62,k*47));
+            at(300+k*30,l->launch(l,kind.name(),(k%5-2)*46,(k/5-1.2)*44,k*47));
         }
         final int all=n;
         shot(300+n*30+300,"todos");
@@ -283,8 +284,9 @@ final class GiantScenes {
         shot(t+settle+Math.min(wait-2,60),what.replaceAll("[^a-zA-Z0-9]+","-"));
         clock+=settle+wait+12;
     }
-    private static int item(ServerLevel l,Item what) { int n=0; for(var i:l.getEntitiesOfClass(ItemEntity.class,new AABB(g.position(),g.position()).inflate(120),i->i.getItem().is(what))) n+=i.getItem().getCount(); return n; }
-    private static String around(ServerLevel l) { var m=new TreeMap<String,Integer>(); for(var i:l.getEntitiesOfClass(ItemEntity.class,new AABB(g.position(),g.position()).inflate(120))) m.merge(i.getItem().getItem().toString().replace("minecraft:","").replace("sableseas:",""),i.getItem().getCount(),Integer::sum); return "ato "+g.act()+" vida "+Math.round(g.getHealth())+(g.isRemoved()?" sumiu":"")+(g.carcass()?" carcaça":"")+" itens "+m; }
+    /** The prize flies to whoever earned it: counted on the water and in the pockets. */
+    private static int item(ServerLevel l,Item what) { int n=0; for(var i:l.getEntitiesOfClass(ItemEntity.class,new AABB(g.position(),g.position()).inflate(120),i->i.getItem().is(what))) n+=i.getItem().getCount(); return n+hero(l).getInventory().countItem(what); }
+    private static String around(ServerLevel l) { var m=new TreeMap<String,Integer>(); for(var i:l.getEntitiesOfClass(ItemEntity.class,new AABB(g.position(),g.position()).inflate(120))) m.merge(i.getItem().getItem().toString().replace("minecraft:","").replace("sableseas:",""),i.getItem().getCount(),Integer::sum); for(var i:hero(l).getInventory().items) if(!i.isEmpty()) m.merge(i.getItem().toString().replace("minecraft:","").replace("sableseas:",""),i.getCount(),Integer::sum); return "ato "+g.act()+" vida "+Math.round(g.getHealth())+(g.isRemoved()?" sumiu":"")+(g.carcass()?" carcaça":"")+" itens "+m; }
     private static net.minecraft.world.InteractionResult use(ServerLevel l,ItemStack with,String part) {
         var p=hero(l);
         p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,with);
@@ -301,11 +303,11 @@ final class GiantScenes {
         trial("krakhul",60,l->{ var b=sea.offset(30,14,0); l.setBlock(b.below(),net.minecraft.world.level.block.Blocks.OAK_PLANKS.defaultBlockState(),3); l.setBlock(b,net.minecraft.world.level.block.Blocks.JUKEBOX.defaultBlockState(),3); if(l.getBlockEntity(b) instanceof net.minecraft.world.level.block.entity.JukeboxBlockEntity j) j.setTheItem(new ItemStack(Items.MUSIC_DISC_CAT)); },420,told("Krakhul: vitrola"),l->g.act()==6,GiantScenes::around);
         trial("bernardo",40,l->say("porta "+use(l,ItemStack.EMPTY,"door")),20,told("Bernardo: cabine"),l->item(l,Items.GOLD_BLOCK)+item(l,Items.DIAMOND)+item(l,Items.EMERALD)>0,GiantScenes::around);
         trial("breu",60,l->{ g.act(2); at(clock0(l)+20,q->say("funil "+use(q,new ItemStack(Items.HOPPER),"head"))); },420,told("Breu: funil"),l->item(l,Trophies.LADLE.get())>0 || g.isRemoved(),GiantScenes::around);
-        trial("raijura",40,l->{ var b=sea.offset(24,14,3); l.setBlock(b.below(),net.minecraft.world.level.block.Blocks.OAK_PLANKS.defaultBlockState(),3); l.setBlock(b,net.minecraft.world.level.block.Blocks.LIGHTNING_ROD.defaultBlockState(),3); g.flag(0,true); g.act(3); },70,told("Raijura: para-raios"),l->g.act()==5,GiantScenes::around);
+        trial("raijura",40,l->{ notes.put("free",1); var c=hero(l).position(); every(clock0(l)+1,clock0(l)+70,1,q->hero(q).teleportTo(q,c.x,c.y,c.z,90,20)); var b=hero(l).blockPosition().offset(-3,7,2); l.setBlock(b.below(),net.minecraft.world.level.block.Blocks.OAK_PLANKS.defaultBlockState(),3); l.setBlock(b,net.minecraft.world.level.block.Blocks.LIGHTNING_ROD.defaultBlockState(),3); g.flag(0,true); g.act(3); },90,told("Raijura: para-raios"),l->g.act()==5 || item(l,Items.TRIDENT)+item(l,Items.LIGHTNING_ROD)+item(l,Items.DIAMOND)>0 || g.getHealth()<g.getMaxHealth()-30,GiantScenes::around);
         trial("candeeiro",40,l->say("balde "+use(l,new ItemStack(Items.WATER_BUCKET),"lamp")),80,told("Candeeiro: água na lâmpada"),l->g.act()==6,GiantScenes::around);
         trial("sorvedouro",60,l->{ g.act(1); at(clock0(l)+60,q->{ for(int i=0;i<3;i++) toss(q,Items.PUFFERFISH,g.position().add(i-1,Math.max(3,(g.sea()-g.getY())*.4),0)); }); },420,told("Sorvedouro: baiacu"),l->item(l,Items.GOLD_INGOT)+item(l,Items.EMERALD)+item(l,Items.DIAMOND)>0,GiantScenes::around);
         trial("cipactra",40,l->toss(l,Items.LEATHER_BOOTS,g.at("jaw").add(12,8,0)),160,told("Cipactra: botas"),l->item(l,Items.GOLDEN_BOOTS)+item(l,Items.ANCIENT_DEBRIS)+item(l,Items.DIAMOND)>0,GiantScenes::around);
-        trial("carranca",40,l->hero(l).setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD,new ItemStack(Items.CARVED_PUMPKIN)),260,told("Carranca-Rei: abóbora"),l->g.act()==7 || item(l,Items.TOTEM_OF_UNDYING)+item(l,Items.EMERALD)>0,GiantScenes::around);
+        trial("carranca",40,l->{ notes.put("near",15.); hero(l).setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD,new ItemStack(Items.CARVED_PUMPKIN)); },260,told("Carranca-Rei: abóbora"),l->g.act()==7 || item(l,Items.TOTEM_OF_UNDYING)+item(l,Items.EMERALD)>0,GiantScenes::around);
         trial("comelua",60,l->every(clock0(l)+1,clock0(l)+300,12,q->q.playSound(null,hero(q).blockPosition(),net.minecraft.sounds.SoundEvents.BELL_BLOCK,net.minecraft.sounds.SoundSource.BLOCKS,2,1)),340,"Come-Lua cospe a lua com barulho",l->g.flag(0),GiantScenes::around);
         trial("fantasma",80,l->say("luz "+use(l,new ItemStack(Items.SOUL_LANTERN),"wheel")),200,told("navio fantasma: luz de alma"),l->g.isRemoved() || g.act()==4,GiantScenes::around);
         at(clock+=10,l->{});
@@ -321,7 +323,7 @@ final class GiantScenes {
         trial("baiacu",40,l->{ notes.put("near",8.); },240,"baiacu infla com susto",l->g.act()!=0,l->around(l)+" altura "+(g.getY()-g.sea()));
         trial("medusa",60,l->l.playSound(null,hero(l).blockPosition(),net.minecraft.sounds.SoundEvents.BELL_BLOCK,net.minecraft.sounds.SoundSource.BLOCKS,2,1),40,"medusa ouve o sino",l->hero(l).hasEffect(net.minecraft.world.effect.MobEffects.CONDUIT_POWER) || item(l,Items.SEA_LANTERN)>0,GiantScenes::around);
         trial("nautilo",40,l->say("troca "+use(l,new ItemStack(Items.EMERALD,3),"body")),100,"náutilo troca",l->!l.getEntitiesOfClass(ItemEntity.class,new AABB(g.position(),g.position()).inflate(60)).isEmpty(),GiantScenes::around);
-        trial("cavalo",40,l->{ notes.put("near",9.); hero(l).setShiftKeyDown(true); every(clock0(l)+1,clock0(l)+260,1,q->hero(q).setShiftKeyDown(true)); at(clock0(l)+262,q->{ hero(q).setShiftKeyDown(false); say("montar "+use(q,ItemStack.EMPTY,"head")); }); },300,"cavalo-marinho aceita cavaleiro",l->hero(l).getVehicle()==g,l->around(l)+" montado "+(hero(l).getVehicle()==g));
+        trial("cavalo",40,l->{ notes.put("free",1); every(clock0(l),clock0(l)+260,1,q->{ var p=hero(q); var at=new Vec3(g.getX()+11,g.sea()+7,g.getZ()); var d=g.at("head").subtract(at.add(0,1.3,0)); p.teleportTo(q,at.x,at.y,at.z,(float)Math.toDegrees(Math.atan2(-d.x,d.z)),(float)-Math.toDegrees(Math.atan2(d.y,d.horizontalDistance()))); p.setShiftKeyDown(true); }); at(clock0(l)+262,q->{ hero(q).setShiftKeyDown(false); say("montar "+use(q,ItemStack.EMPTY,"head")); }); },300,"cavalo-marinho aceita cavaleiro",l->hero(l).getVehicle()==g,l->around(l)+" montado "+(hero(l).getVehicle()==g));
         at(clock+=10,l->{});
     }
     /** Every trophy in the hand of somebody with a zombie in front, on a floor of planks out at sea. */
@@ -350,6 +352,23 @@ final class GiantScenes {
         }
         at(clock+=10,l->{});
     }
+    /** The sea around them goes to sleep and wakes up again: wounds, cuts and bones have to be where they were. */
+    private static void memory() {
+        at(140,l->{
+            launch(l,"krakhul",0,0,30); notes.put("k",g.getUUID()); g.puppet=true; g.setHealth(200); g.lose(2);
+            launch(l,"tartaruga",50,40,90); notes.put("t",g.getUUID()); g.setHealth(.5f); g.die(g.damageSources().generic());
+        });
+        at(300,l->{ for(int c=0;c<3;c++) bare(l,c); notes.put("cuts",g.flensed()); say("cortes "+Long.toBinaryString(g.flensed())); });
+        at(320,l->hero(l).teleportTo(l,sea.getX()+900,90,sea.getZ(),0,0));
+        at(620,l->{ check("dormiram com o mar",l.getEntity((UUID)notes.get("k"))==null && l.getEntity((UUID)notes.get("t"))==null,Giants.in(l).size()+" acordados"); hero(l).teleportTo(l,sea.getX(),84,sea.getZ(),0,20); });
+        at(760,l->{
+            var k=(Giant)l.getEntity((UUID)notes.get("k"));
+            var t=(Giant)l.getEntity((UUID)notes.get("t"));
+            check("krakhul lembra das feridas",k!=null && Math.abs(k.getHealth()-200)<2 && (k.gone()&4)!=0,k==null?"sumiu":k.getHealth()+" perdido "+Long.toBinaryString(k.gone()));
+            check("carcaça lembra dos cortes",t!=null && t.carcass() && t.flensed()==(long)notes.get("cuts"),t==null?"sumiu":t.carcass()+" cortes "+Long.toBinaryString(t.flensed()));
+        });
+        at(770,l->{});
+    }
     /** Nobody calls anything: the sea does it by itself, with the clock sped up. */
     private static void alone() {
         at(30,l->{ GiantsConfig.natural.set(true); GiantsConfig.events.set(true); GiantsConfig.monsterMinutes.set(1); GiantsConfig.animalMinutes.set(1); GiantsConfig.eventMinutes.set(1); hush(l); });
@@ -358,6 +377,8 @@ final class GiantScenes {
         every(240,6000,10,l->{
             for(var x:Giants.in(l)) if(notes.putIfAbsent("g"+x.getId(),1)==null) { say("apareceu "+x.kind.name()+" a "+(int)Math.sqrt(x.distanceToSqr(hero(l)))+" blocos no tick "+(l.getGameTime()-begun)); notes.merge("count",1,(a,b)->(int)a+(int)b); }
             for(var e:com.toin.piratesableseas.giants.event.SeaEvents.in(l)) if(notes.putIfAbsent("e"+System.identityHashCode(e),1)==null) { say("evento "+e.getClass().getSimpleName()+" no tick "+(l.getGameTime()-begun)); notes.merge("events",1,(a,b)->(int)a+(int)b); }
+            // Nobody fights here, and a monster on the hunt keeps the events away.
+            for(var x:List.copyOf(Giants.in(l))) if(x.kind.monster() && x.tickCount>240) x.discard();
             if((l.getGameTime()-begun)%600==0) { l.setDayTime(l.getDayTime()+3000); say("vivos "+Giants.in(l).size()+" tick "+String.format(Locale.ROOT,"%.1f",l.getServer().getAverageTickTimeNanos()/1e6)+"ms custo "+Math.round(Giants.cost)+"us"); }
             if(hero(l).isInWater()) aboard(l);
         });
@@ -405,10 +426,14 @@ final class GiantScenes {
         var b=all.get(0);
         Vec3 best=null;
         double d=1e9;
-        for(int i=0;i<8;i++) if(b.flag(i)) { var q=b.at(String.format("nerve%02d",i)); double k=q.distanceTo(p.position()); if(k<d) { d=k; best=q; } }
-        mc.options.keyUp.setDown(best!=null && d>2.6);
-        mc.options.keyJump.setDown(best!=null && p.horizontalCollision || p.isInWater());
+        for(int i=0;i<12;i++) if(b.flag(i)) { var q=b.at(String.format("nerve%02d",i)); double k=q.distanceTo(p.position()); if(k<d) { d=k; best=q; } }
         if(best==null) return;
+        // The bot has no legs for the ribs: it is set down in front of the light, a step towards the nave.
+        if(p.getEyePosition().distanceTo(best)>3.2 && p.tickCount%30==0) {
+            var to=best;
+            var s=mc.getSingleplayerServer();
+            s.execute(()->{ var h=s.getPlayerList().getPlayers().getFirst(); double x=to.x-Math.signum(to.x-b.getX())*2.1; double top=b.solid.top(x-.3,to.z-.3,x+.3,to.z+.3,to.y-7,to.y-.6,null); h.teleportTo((ServerLevel)h.level(),x,top==Double.NEGATIVE_INFINITY?to.y-1.6:top+.05,to.z,0,0); });
+        }
         face(mc,best);
         if(p.getAttackStrengthScale(0)>=1 && mc.hitResult instanceof EntityHitResult e && e.getEntity()==b && p.getEyePosition().distanceTo(best)<4) { click(mc); pokes++; }
     }

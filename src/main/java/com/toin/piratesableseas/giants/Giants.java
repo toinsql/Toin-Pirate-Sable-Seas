@@ -32,6 +32,7 @@ public final class Giants {
         var all=in(level);
         for(var g:all) { g.settle(); if(g.meets()) Ships.meet(level,g); }
         cost+=((System.nanoTime()-start)/1000.-cost)*.02;
+        if(level.getGameTime()%20==7) for(var g:all) g.check(level);
         if(level.dimension()==Level.OVERWORLD && level.getGameTime()%100==17 && GiantsConfig.get(GiantsConfig.natural)) turnUp(level,all);
     }
     public static void clientTick() { for(var g:CLIENT) if(g.isRemoved()) CLIENT.remove(g); else g.settle(); }

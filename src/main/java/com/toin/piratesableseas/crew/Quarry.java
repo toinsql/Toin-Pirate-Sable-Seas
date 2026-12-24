@@ -37,7 +37,7 @@ final class Quarry {
             at=new Vec3(p.x,p.y,p.z);
             way=new Vec3(v.x,0,v.z);
         } else if(body!=null) {
-            at=body.position().add(0,body.getBbHeight()*.5,0);
+            at=body instanceof com.toin.piratesableseas.giants.Giant g?g.crest():body.position().add(0,body.getBbHeight()*.5,0);
             var root=body.getRootVehicle();
             var step=root.position().subtract(root.xo,root.yo,root.zo);
             way=way.lerp(new Vec3(step.x,0,step.z).scale(20),.25);

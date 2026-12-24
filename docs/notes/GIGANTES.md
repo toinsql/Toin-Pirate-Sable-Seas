@@ -42,6 +42,7 @@ Dimensão `sableseas:belly`, vazia, com uma cela por baleia. Quem sai do jogo l�
 | `client/OceanRenderer.java` | os três níveis de malha somam `SeaSwell`; cor e luz da água passam por `SeaMoods` |
 | `mixin/client/LevelWaveMixin.java` | a altura do fluido soma a ondulação |
 | `sableseas.mixins.json` | cinco mixins novos |
+| `crew/Captain.java`, `crew/Quarry.java` | uma linha em cada: monstro por perto vem antes da briga entre navios, e o canhão mira na parte fora d'água |
 | `data/neoforge/data_maps/item/furnace_fuels.json` | banha de baleia |
 
 Textos e sons ficam no espaço próprio `sableseas_giants`, e a configuração em `sableseas-giants.toml`, pra não disputar arquivo com ninguém.

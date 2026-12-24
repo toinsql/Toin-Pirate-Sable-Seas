@@ -619,10 +619,19 @@ public abstract class Giant extends Mob {
     }
 
     // ------------------------------------------------------------ the boss bar
+    private long beat=-1;
+    /** Called from the level, which goes on ticking when this body's patch of sea has gone to sleep around it: a fight left behind
+     *  takes its bar along, and after a minute the monster gives up, so the sea can send something else. */
+    void check(ServerLevel level) {
+        long still=beat<0?0:level.getGameTime()-beat;
+        if(still>40 && bar!=null) { bar.removeAllPlayers(); bar=null; }
+        if(still>1200 && !carcass() && !hasCustomName()) discard();
+    }
     protected String title() { return "entity.sableseas."+kind.name(); }
     /** Whether the fight is on, which is when the bar shows. */
     protected boolean fighting() { return kind.monster() && getTarget()!=null; }
     protected void bar(ServerLevel level) {
+        beat=level.getGameTime();
         if(carcass() || !kind.monster()) return;
         if(!fighting()) { if(bar!=null && ++seen>100) { bar.removeAllPlayers(); bar=null; } return; }
         seen=0;
@@ -655,12 +664,14 @@ public abstract class Giant extends Mob {
     }
     /** Whoever sails nearby sees it too: armed crews open fire on it, the others run. */
     private void alarm() {
-        if(!GiantsConfig.get(GiantsConfig.crews)) return;
-        for(var ship:com.toin.piratesableseas.api.crew.SeaCrewApi.active((ServerLevel)level())) {
-            if(!ship.active() || ship.position().distanceTo(position())>95) continue;
-            var busy=ship.target().orElse(null);
-            if(busy==null || busy==this) ship.target(this);
-        }
+        if(!GiantsConfig.get(GiantsConfig.crews) || solid==null || solid.maxY<sea()+1) return;
+        for(var ship:com.toin.piratesableseas.api.crew.SeaCrewApi.active((ServerLevel)level()))
+            if(ship.active() && flat(ship.position())<95 && !(ship.target().orElse(null) instanceof Giant g && g!=this && g.flat(ship.position())<flat(ship.position()))) ship.target(this);
+    }
+    /** Where a gunner would aim: the head, or whatever of the body shows over the water. */
+    public Vec3 crest() {
+        var h=at("head|mantle|hood|bell|shell");
+        return solid==null?h:new Vec3(h.x,Math.max(sea()+1.5,Math.min(h.y,solid.maxY-1.5)),h.z);
     }
     /** Too far inland or up in the sky. */
     protected boolean hidden(ServerPlayer p) { return p.getY()>level().getSeaLevel()+60 || p.getY()<level().getSeaLevel()-50 || Waters.depth(level(),p.getX(),p.getZ())<4 && Ships.under(p)==null; }

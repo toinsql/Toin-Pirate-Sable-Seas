@@ -73,6 +73,8 @@ final class Captain implements CaptainBrain {
         bored.values().removeIf(t->t<now);
         double sight=crew.sight();
         var held=crew.quarry;
+        // A monster comes before any quarrel between ships, for as long as it goes on fighting nearby.
+        if(held!=null && held.body instanceof com.toin.piratesableseas.giants.Giant g && !g.carcass() && !held.gone() && now-held.seen<240) return;
         Quarry best=null;
         double score=Double.MAX_VALUE;
         for(var player:crew.level.players()) {

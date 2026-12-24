@@ -104,7 +104,7 @@ def make():
     bx = lambda x0, x1, y0, y1: np.array([(x0, y1), (x1, y1), (x1, y0), (x0, y0)], float)
     b.tube('cabin', [Ring((0, 0, 8.6), bx(-7.4, 7.4, 19.8, 28.4), 'ship', t=(0, 0, 1)), Ring((0, 0, 1.0), bx(-8.4, 8.4, 17.4, 25.0), 'ship', t=(0, 0, 1)), Ring((0, 0, -3.0), bx(-8.6, 8.6, 15.6, 23.4), 'ship', t=(0, 0, 1))], castle, cut=sc[3], flags=ARMOR, hard=True)
     b.tube('cabin', [Ring((0, 20.4, 8.9), box(6.6, .35), 'ship', up=(0, 0, 1), t=(0, 1, 0)), Ring((0, 28.2, 8.9), box(7.0, .35), 'ship', up=(0, 0, 1), t=(0, 1, 0))], lambda k: castle(k, True), cut=sc[3], hard=True, density=8)
-    b.tube('cabin', [Ring((0, 0, -3.05), bx(-1.7, 1.7, 15.4, 20.8), 'ship', t=(0, 0, 1)), Ring((0, 0, -3.5), bx(-1.7, 1.7, 15.4, 20.8), 'ship', t=(0, 0, 1))], lambda k: mix(ramp(.4 + .5 * k.r, ['#5a1a12', '#9a3020', '#d0583a'], 4), rgb('#f0b83a'), np.hypot(k.p[..., 0] - 1.0, k.p[..., 1] - 18) < .35), cut=sc[3], share='door', hard=True, density=8)
+    b.tube('door', [Ring((0, 0, -3.05), bx(-1.7, 1.7, 15.4, 20.8), 'ship', t=(0, 0, 1)), Ring((0, 0, -3.5), bx(-1.7, 1.7, 15.4, 20.8), 'ship', t=(0, 0, 1))], lambda k: mix(ramp(.4 + .5 * k.r, ['#5a1a12', '#9a3020', '#d0583a'], 4), rgb('#f0b83a'), np.hypot(k.p[..., 0] - 1.0, k.p[..., 1] - 18) < .35), cut=sc[3], share='door', hard=True, density=8)
     for q in (1, -1):
         b.tube('cabin', [Ring((5.6 * q, 28.4, 7.4), ellipse(.35, .35, n=6), 'ship', up=(0, 0, 1)), Ring((5.6 * q, 30.6, 7.4), ellipse(.3, .3, n=6), 'ship', up=(0, 0, 1))], plank, cut=sc[3], share='post')
         b.ball('lantern', (5.6 * q, 31.6, 7.4), 1.05, 'ship', lambda k: (ramp(.5 + .5 * k.s, ['#e88a1a', '#ffd060', '#ffffff'], 4), rgb('#ffc050') * np.ones(k.p.shape)), n=8, m=5, cut=sc[3], share='lantern')
