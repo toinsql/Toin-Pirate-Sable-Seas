@@ -82,13 +82,14 @@ final class SurfShoreMesh {
             }
             top = Math.max(top, y);
             var sprite = look.sprite();
+            int c = SurfShore.corner(tile, x, z);
             out.addVertex(x, y, z)
                     .setUv1(Math.round(run * 256), kind)
                     .setLight(light)
-                    .setColor(FastColor.ARGB32.color(byteOf(look.gloss()), byteOf(tile.shoreEnergy[cell]),
+                    .setColor(FastColor.ARGB32.color(byteOf(look.gloss()), byteOf(c < 0 ? tile.shoreEnergy[cell] : tile.energy[c]),
                             byteOf(look.darken()), sprite == null ? 0 : byteOf(look.cover())))
                     .setUv(sprite == null ? 0 : sprite.getU(u), sprite == null ? 0 : sprite.getV(v))
-                    .setNormal(tile.shoreToX[cell], 0, tile.shoreToZ[cell]);
+                    .setNormal(c < 0 ? tile.shoreToX[cell] : tile.toX[c], 0, c < 0 ? tile.shoreToZ[cell] : tile.toZ[c]);
         }
 
         private static int byteOf(double v) {

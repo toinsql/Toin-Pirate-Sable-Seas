@@ -28,7 +28,7 @@ out vec3 eye;
 out float run;
 out float vertexDistance;
 flat out int kind;
-flat out vec2 inland;
+out vec2 inland;
 out vec4 farthest0;
 out vec4 farthest1;
 out vec2 farthest2;

@@ -98,13 +98,17 @@ public final class SurfGallery {
         if (coast == null) {
             if (t < 120) return;
             coast = search(level, player.blockPosition());
-            if (coast == null || coast.score < 0.82 && !tries.isEmpty()) {
+            if (!settled && (coast == null || coast.score < 0.72)) {
                 say("sem praia boa em " + player.blockPosition().toShortString() + " nota " + (coast == null ? 0 : coast.score));
                 if (coast != null && (best == null || coast.score > best.score)) best = coast;
                 coast = null;
-                if (!tries.isEmpty()) { next(level, player); return; }
-                coast = best;
-                if (coast == null) { say("nenhuma praia"); finished = true; return; }
+                if (tries.isEmpty()) {
+                    if (best == null) { say("nenhuma praia"); finished = true; return; }
+                    settled = true;
+                    tries.add(new BlockPos(best.x, 63, best.z));
+                }
+                next(level, player);
+                return;
             }
             say("praia " + coast);
             begun = level.getGameTime();
@@ -127,6 +131,7 @@ public final class SurfGallery {
         }
     }
     private static Coast best;
+    private static boolean settled;
 
     private static void rule(ServerLevel l, GameRules.Key<GameRules.BooleanValue> key) {
         l.getGameRules().getRule(key).set(false, l.getServer());
@@ -141,6 +146,8 @@ public final class SurfGallery {
     /** Beaches of the world's biome map, a few hundred blocks apart. */
     private static void candidates(ServerLevel l) {
         boolean stony = SCENE.equals("falesia");
+        // Já conferidas na semente 771.
+        if (!stony) tries.addAll(List.of(new BlockPos(-4261, 63, 1699), new BlockPos(3891, 63, 1488), new BlockPos(2027, 63, -1406)));
         for (int i = 0; i < 14; i++) {
             double a = i * 2.399, r = 500 + 420 * i;
             var from = new BlockPos((int) (Math.cos(a) * r), 63, (int) (Math.sin(a) * r));

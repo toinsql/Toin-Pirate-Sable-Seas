@@ -21,6 +21,12 @@ public final class SurfTile {
     public final float[] shoaling = new float[N * N];
     /** 0 in ponds, rivers and harbours, 1 on a coast with room for the swell to grow. */
     public final float[] energy = new float[N * N];
+    /** Share of the offshore height a wave has here: the energy, fading out where the beach is not felt yet. */
+    public final float[] swell = new float[N * N];
+    /** How much taller the water depth makes it. */
+    public final float[] growth = new float[N * N];
+    /** Density of the thin lines of old foam that show the water moving. */
+    public final float[] lines = new float[N * N];
     /** Unit vector towards the beach. */
     public final float[] toX = new float[N * N];
     public final float[] toZ = new float[N * N];
@@ -57,7 +63,19 @@ public final class SurfTile {
         return x * N + z;
     }
 
-    void bins() {
+    /** What the mesher would otherwise work out again for every frame. */
+    void finish() {
+        for (int cx = 0; cx < N; cx++) for (int cz = 0; cz < N; cz++) {
+            int c = corner(cx, cz), wx = x + cx, wz = z + cz;
+            swell[c] = energy[c] * (float) (1 - SurfMath.smooth(SurfMath.GROWN, SurfMath.FEEL, distance[c]));
+            growth[c] = (float) SurfMath.growth(depth[c]);
+            double place = Math.sin(wx * 0.061 + wz * 0.023 + 1) + Math.sin(wz * 0.071 - wx * 0.031 + 4) + Math.sin((wx + wz) * 0.027);
+            lines[c] = 0.17f * swell[c] * (float) SurfMath.smooth(-0.5, 1.6, place);
+        }
+        bins();
+    }
+
+    private void bins() {
         hasWaves = false;
         for (int bx = 0; bx < BINS; bx++) for (int bz = 0; bz < BINS; bz++) {
             float lo = Float.POSITIVE_INFINITY, hi = Float.NEGATIVE_INFINITY;

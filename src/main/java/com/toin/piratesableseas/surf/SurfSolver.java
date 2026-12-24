@@ -34,7 +34,7 @@ public final class SurfSolver {
         var tile = new SurfTile(tileX, tileZ);
         Arrays.fill(tile.time, Float.NaN);
         if (!mixed(in)) {
-            tile.bins();
+            tile.finish();
             return tile;
         }
         shoreline(in);
@@ -49,7 +49,7 @@ public final class SurfSolver {
         corners(tile);
         swash(in, tile, sea, all);
         cliffs(in, tile);
-        tile.bins();
+        tile.finish();
         return tile;
     }
 

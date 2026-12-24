@@ -133,11 +133,10 @@ public final class SurfMesher {
 
     /** Offshore height of a wave where it is now, zero before the beach is felt. */
     static double swell(SurfTile tile, SurfTrain train, int slot, int c) {
-        double energy = tile.energy[c];
-        if (energy <= 0) return 0;
-        int cx = c / SurfTile.N, cz = c % SurfTile.N;
-        return train.height[slot] * energy * SurfMath.exposure(tile.toX[c], tile.toZ[c], train.swellX, train.swellZ)
-                * uneven(tile.x + cx, tile.z + cz, train.seed[slot]) * (1 - SurfMath.smooth(SurfMath.GROWN, SurfMath.FEEL, tile.distance[c]));
+        float part = tile.swell[c];
+        if (part <= 0) return 0;
+        return train.height[slot] * part * SurfMath.exposure(tile.toX[c], tile.toZ[c], train.swellX, train.swellZ)
+                * uneven(tile.x + c / SurfTile.N, tile.z + c % SurfTile.N, train.seed[slot]);
     }
 
     private void crest(SurfTile tile, int slot, int x0, int z0, int detail, double iso, double real) {
@@ -317,6 +316,7 @@ public final class SurfMesher {
         for (int i = 1; i <= 8; i++) {
             if (!field.probe(wx - toX * i * 0.9, wz - toZ * i * 0.9, probe)) break;
             double here = offshore * probe[1];
+            if (here >= 1 && probe[0] - time > POSE * (SurfShape.LAST - 1)) return 9;
             if (here < 1) return then + (probe[0] - then) * (before - 1) / (before - here) - time;
             before = here;
             then = probe[0];
@@ -326,8 +326,17 @@ public final class SurfMesher {
 
     /** Density of the foam a wave leaves, by seconds since it went by. */
     public static double foam(double strain, double after) {
-        if (after <= 0 || strain <= 1) return 0;
-        return SurfMath.smooth(1, 1.14, strain) * (0.38 * Math.exp(-after / 1.4) + 0.62 * Math.exp(-after / 6));
+        if (after <= 0 || after >= TRAIL || strain <= 1) return 0;
+        return (strain >= 1.14 ? 1 : SurfMath.smooth(1, 1.14, strain)) * FADING[(int) (after * FADE_STEPS)];
+    }
+
+    private static final int FADE_STEPS = 48;
+    private static final float[] FADING = new float[(int) (TRAIL * FADE_STEPS) + 1];
+    static {
+        for (int i = 0; i < FADING.length; i++) {
+            double after = i / (double) FADE_STEPS;
+            FADING[i] = (float) (0.38 * Math.exp(-after / 1.4) + 0.62 * Math.exp(-after / 6));
+        }
     }
 
     /** Foam on the water of one square: what broken waves left there, and thin lines that show the water moving. */
@@ -349,7 +358,7 @@ public final class SurfMesher {
         cornerStamp[c] = mark;
         float time = tile.time[c];
         cornerY[c] = Float.NaN;
-        if (!(time > -0.5) || tile.energy[c] <= 0) return cornerA[c] = 0;
+        if (!(time > -0.5) || tile.swell[c] <= 0) return cornerA[c] = 0;
         int cx = tile.x + c / SurfTile.N, cz = tile.z + c % SurfTile.N;
         double density = 0, moved = 0;
         // Oldest first: a wave that breaks here sweeps the foam before it away.
@@ -358,17 +367,14 @@ public final class SurfMesher {
             if (after < -2.6) break;
             if (after > TRAIL) continue;
             double offshore = swell(tile, train, slot, c), strain = offshore * tile.shoaling[c];
-            moved += SurfMath.carry(after) * SurfMath.slosh(offshore * SurfMath.growth(tile.depth[c]));
+            moved += SurfMath.carry(after) * SurfMath.slosh(offshore * tile.growth[c]);
             if (strain <= 1 || after <= -0.3) continue;
-            density *= 1 - SurfMath.smooth(-0.3, 0.4, after);
+            density = after >= 0.4 ? 0 : density * (1 - SurfMath.smooth(-0.3, 0.4, after));
             density = Math.max(density, foam(strain, after));
         }
-        double place = sin(cx * 0.061 + cz * 0.023 + 1) + sin(cz * 0.071 - cx * 0.031 + 4) + sin((cx + cz) * 0.027);
-        double lines = 0.17 * tile.energy[c] * SurfMath.smooth(-0.5, 1.6, place)
-                * (1 - SurfMath.smooth(SurfMath.GROWN, SurfMath.FEEL, tile.distance[c]));
         cornerU[c] = (float) ((cx - wrapX - tile.toX[c] * moved) / FOAM_SPAN);
         cornerV[c] = (float) ((cz - wrapZ - tile.toZ[c] * moved) / FOAM_SPAN);
-        return cornerA[c] = (float) Math.max(density, lines);
+        return cornerA[c] = Math.max((float) density, tile.lines[c]);
     }
 
     private void put(SurfTile tile, int c) {

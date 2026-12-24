@@ -17,6 +17,12 @@ public final class SurfShore {
 
     private SurfShore() {}
 
+    /** Corner of the tile under a vertex, or -1 where the surf fields end and the cell's own values have to do. */
+    public static int corner(SurfTile tile, float x, float z) {
+        int c = SurfTile.corner(Math.round(x), Math.round(z));
+        return tile.energy[c] > 0 && tile.toX[c] * tile.toX[c] + tile.toZ[c] * tile.toZ[c] > 0.5f ? c : -1;
+    }
+
     public static void build(SurfTile tile, Sink sink) {
         for (int i = 0; i < tile.shoreCount; i++) {
             int x = tile.shoreCell[i] / SurfTile.N, z = tile.shoreCell[i] % SurfTile.N;
