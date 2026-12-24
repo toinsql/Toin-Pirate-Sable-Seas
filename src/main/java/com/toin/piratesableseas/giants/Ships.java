@@ -220,7 +220,10 @@ public final class Ships {
         // A hull that already runs from it isn't bulldozed any faster, and whoever leans on a hull slows down.
         kick=Math.min(kick,9)*Math.clamp(1.4-(own.x*nx+own.y*ny+own.z*nz)*20/8,0,1);
         if(!g.thrown) g.speed*=.84;
-        push(ship,new Vec3(px,py,pz),new Vec3(nx*kick,Math.clamp(ny*kick,-2.5,5),nz*kick));
+        var shove=new Vec3(nx*kick,Math.clamp(ny*kick,-2.5,5),nz*kick);
+        // Leaning on a hull tick after tick would roll any ship over: past a heel, only a blow or a leap may go on turning it.
+        if(g.thrown || pose.transformNormal(q.set(0,1,0)).y>.92) push(ship,new Vec3(px,py,pz),shove);
+        else { push(ship,new Vec3(px,at.y,pz),new Vec3(shove.x,0,shove.z)); push(ship,at,new Vec3(0,shove.y,0)); }
         double back=(1-share)*Math.max(0,close)+.02*(1-share);
         g.shoved(new Vec3(-nx*back,-ny*back*.5,-nz*back));
         double hard=close*20*g.ram();
