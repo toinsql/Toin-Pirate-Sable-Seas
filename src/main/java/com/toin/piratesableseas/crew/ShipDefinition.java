@@ -45,11 +45,11 @@ public record ShipDefinition(List<String> requiredMods,Component name,Model mode
     public record Handling(double speed,double acceleration,double turnRate,double draft,double windInfluence) {
         static final Handling DEFAULT=new Handling(6.5,.9,12,4,.5);
         static final Codec<Handling> CODEC=RecordCodecBuilder.create(i->i.group(
-                range(.5,30).optionalFieldOf("speed",DEFAULT.speed).forGetter(Handling::speed),
-                range(.05,10).optionalFieldOf("acceleration",DEFAULT.acceleration).forGetter(Handling::acceleration),
-                range(1,90).optionalFieldOf("turn_rate",DEFAULT.turnRate).forGetter(Handling::turnRate),
-                range(0,32).optionalFieldOf("draft",DEFAULT.draft).forGetter(Handling::draft),
-                range(0,1).optionalFieldOf("wind_influence",DEFAULT.windInfluence).forGetter(Handling::windInfluence)).apply(i,Handling::new));
+                within(.5,30).optionalFieldOf("speed",DEFAULT.speed).forGetter(Handling::speed),
+                within(.05,10).optionalFieldOf("acceleration",DEFAULT.acceleration).forGetter(Handling::acceleration),
+                within(1,90).optionalFieldOf("turn_rate",DEFAULT.turnRate).forGetter(Handling::turnRate),
+                within(0,32).optionalFieldOf("draft",DEFAULT.draft).forGetter(Handling::draft),
+                within(0,1).optionalFieldOf("wind_influence",DEFAULT.windInfluence).forGetter(Handling::windInfluence)).apply(i,Handling::new));
     }
 
     public enum Stance {
@@ -64,11 +64,11 @@ public record ShipDefinition(List<String> requiredMods,Component name,Model mode
         static final Codec<Behavior> CODEC=RecordCodecBuilder.create(i->i.group(
                 ResourceLocation.CODEC.optionalFieldOf("brain",CAPTAIN).forGetter(Behavior::brain),
                 named(Stance.values()).optionalFieldOf("stance",Stance.AGGRESSIVE).forGetter(Behavior::stance),
-                range(16,512).optionalFieldOf("sight",DEFAULT.sight).forGetter(Behavior::sight),
-                range(8,256).optionalFieldOf("preferred_range",DEFAULT.range).forGetter(Behavior::range),
-                range(0,1).optionalFieldOf("courage",DEFAULT.courage).forGetter(Behavior::courage),
-                range(0,12000).optionalFieldOf("give_up_ticks",DEFAULT.giveUp).forGetter(Behavior::giveUp),
-                range(64,8192).optionalFieldOf("patrol_radius",DEFAULT.leash).forGetter(Behavior::leash),
+                within(16,512).optionalFieldOf("sight",DEFAULT.sight).forGetter(Behavior::sight),
+                within(8,256).optionalFieldOf("preferred_range",DEFAULT.range).forGetter(Behavior::range),
+                within(0,1).optionalFieldOf("courage",DEFAULT.courage).forGetter(Behavior::courage),
+                within(0,12000).optionalFieldOf("give_up_ticks",DEFAULT.giveUp).forGetter(Behavior::giveUp),
+                within(64,8192).optionalFieldOf("patrol_radius",DEFAULT.leash).forGetter(Behavior::leash),
                 Codec.BOOL.optionalFieldOf("shouts",true).forGetter(Behavior::shouts)).apply(i,Behavior::new));
     }
 
@@ -80,14 +80,14 @@ public record ShipDefinition(List<String> requiredMods,Component name,Model mode
         static final Codec<Gunnery> CODEC=RecordCodecBuilder.create(i->i.group(
                 ResourceLocation.CODEC.optionalFieldOf("round",DEFAULT.round).forGetter(Gunnery::round),
                 ResourceLocation.CODEC.optionalFieldOf("close_round",DEFAULT.closeRound).forGetter(Gunnery::closeRound),
-                range(0,128).optionalFieldOf("close_range",DEFAULT.closeRange).forGetter(Gunnery::closeRange),
-                range(.5,20).optionalFieldOf("charge",DEFAULT.charge).forGetter(Gunnery::charge),
-                range(0,20).optionalFieldOf("spread",DEFAULT.spread).forGetter(Gunnery::spread),
-                range(0,1).optionalFieldOf("accuracy",DEFAULT.accuracy).forGetter(Gunnery::accuracy),
+                within(0,128).optionalFieldOf("close_range",DEFAULT.closeRange).forGetter(Gunnery::closeRange),
+                within(.5,20).optionalFieldOf("charge",DEFAULT.charge).forGetter(Gunnery::charge),
+                within(0,20).optionalFieldOf("spread",DEFAULT.spread).forGetter(Gunnery::spread),
+                within(0,1).optionalFieldOf("accuracy",DEFAULT.accuracy).forGetter(Gunnery::accuracy),
                 Codec.intRange(20,6000).optionalFieldOf("reload_ticks",DEFAULT.reload).forGetter(Gunnery::reload),
-                range(0,60).optionalFieldOf("traverse",DEFAULT.traverse).forGetter(Gunnery::traverse),
-                range(0,60).optionalFieldOf("depression",DEFAULT.depress).forGetter(Gunnery::depress),
-                range(0,75).optionalFieldOf("elevation",DEFAULT.elevate).forGetter(Gunnery::elevate)).apply(i,Gunnery::new));
+                within(0,60).optionalFieldOf("traverse",DEFAULT.traverse).forGetter(Gunnery::traverse),
+                within(0,60).optionalFieldOf("depression",DEFAULT.depress).forGetter(Gunnery::depress),
+                within(0,75).optionalFieldOf("elevation",DEFAULT.elevate).forGetter(Gunnery::elevate)).apply(i,Gunnery::new));
     }
 
     private static <E extends Enum<E>> Codec<E> named(E[] values) {
@@ -103,7 +103,7 @@ public record ShipDefinition(List<String> requiredMods,Component name,Model mode
                 Codec.intRange(1,64).optionalFieldOf("count",1).forGetter(Hand::count),
                 Codec.unboundedMap(Codec.STRING,ResourceLocation.CODEC).optionalFieldOf("equipment",Map.of()).forGetter(Hand::equipment),
                 Codec.STRING.listOf().optionalFieldOf("names",List.of()).forGetter(Hand::names),
-                range(0,1024).optionalFieldOf("health",0.).forGetter(Hand::health),
+                within(0,1024).optionalFieldOf("health",0.).forGetter(Hand::health),
                 CompoundTag.CODEC.optionalFieldOf("nbt",new CompoundTag()).forGetter(Hand::nbt)).apply(i,Hand::new));
     }
     /** Extra places for the crew, in structure coordinates. Helm, cannons and winches are found by themselves. */
@@ -125,7 +125,7 @@ public record ShipDefinition(List<String> requiredMods,Component name,Model mode
                 Codec.intRange(0,10000).optionalFieldOf("weight",10).forGetter(Spawn::weight),
                 list(Codec.STRING).optionalFieldOf("biomes",List.of("#minecraft:is_ocean")).forGetter(Spawn::biomes),
                 list(Codec.STRING).optionalFieldOf("structures",List.of()).forGetter(Spawn::structures),
-                range(0,512).optionalFieldOf("radius",96.).forGetter(Spawn::radius),
+                within(0,512).optionalFieldOf("radius",96.).forGetter(Spawn::radius),
                 ResourceLocation.CODEC.optionalFieldOf("dimension",ResourceLocation.withDefaultNamespace("overworld")).forGetter(Spawn::dimension),
                 Codec.INT.optionalFieldOf("x",0).forGetter(Spawn::x),
                 Codec.INT.optionalFieldOf("z",0).forGetter(Spawn::z),
@@ -153,7 +153,7 @@ public record ShipDefinition(List<String> requiredMods,Component name,Model mode
             Spawn.CODEC.listOf().optionalFieldOf("spawns",List.of()).forGetter(ShipDefinition::spawns),
             Allegiance.CODEC.optionalFieldOf("allegiance",Allegiance.DEFAULT).forGetter(ShipDefinition::allegiance)).apply(i,ShipDefinition::new));
 
-    private static Codec<Double> range(double min,double max) { return Codec.doubleRange(min,max); }
+    private static Codec<Double> within(double min,double max) { return Codec.doubleRange(min,max); }
     /** One value or a list of them. */
     private static <T> Codec<List<T>> list(Codec<T> one) {
         return Codec.withAlternative(one.listOf(),one,List::of);
