@@ -12,6 +12,8 @@ import com.toin.piratesableseas.ocean.ReturnCurrentMath;
 import com.toin.piratesableseas.ocean.WaveBoatAccess;
 import com.toin.piratesableseas.ocean.WaveSurgeMath;
 import com.toin.piratesableseas.ocean.WaveVec3;
+import com.toin.piratesableseas.surf.SurfForces;
+import com.toin.piratesableseas.surf.SurfWater;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
@@ -361,6 +363,7 @@ public abstract class BoatWaveMixin extends Entity implements WaveBoatAccess {
         double newMotionX = motion.x * invFric + driftDeltaX;
         double newMotionZ = motion.z * invFric + driftDeltaZ;
 
+        boolean surf = SurfWater.activity(world, boatX, boatZ) > 0.05f;
         // Macro ocean current drift (when in ocean waves and not airborne)
         if (!this.sableSeas$isAirborne) {
             OceanConfig cfg = com.toin.piratesableseas.ocean.RegionalSea.config(boatX,boatZ);
@@ -378,14 +381,14 @@ public abstract class BoatWaveMixin extends Entity implements WaveBoatAccess {
             }
 
             CoastalRefractionMath.RefractedDirection wave = OceanEnvironment.getRefractedWaveDirection(world, boatX, boatZ);
-            if (wave.shoreWeight() > 0.0) {
+            if (wave.shoreWeight() > 0.0 && !surf) {
                 // Refracted waves wash drifting boats onto the beach
                 double m17 = ReturnCurrentMath.m17Scale(ReturnCurrentMath.sample(world, boatX, boatZ, worldTime, 0.0f));
                 newMotionX += wave.dirX() * wave.shoreWeight() * 0.004 * m17;
                 newMotionZ += wave.dirZ() * wave.shoreWeight() * 0.004 * m17;
             }
 
-            if (SableSeasConfig.Resolved.enableWaveSurge()) {
+            if (SableSeasConfig.Resolved.enableWaveSurge() && !surf) {
                 float waveHeight = GerstnerOcean.getVisualSurfaceHeight(world, boatX, boatZ, worldTime, 0.0f);
                 float waveHeightAhead = GerstnerOcean.getVisualSurfaceHeight(
                         world,
@@ -529,7 +532,9 @@ public abstract class BoatWaveMixin extends Entity implements WaveBoatAccess {
         this.sableSeas$prevPitch = this.sableSeas$currentPitch;
 
         Level world = this.level();
+        if (world != null) SurfForces.boat((Boat) (Object) this, this.sableSeas$inWaves && !this.sableSeas$isAirborne);
         if (world != null && !world.isClientSide() && world.dimension() == Level.OVERWORLD
+                && SurfWater.activity(world, this.getX(), this.getZ()) <= 0.05f
                 && !this.sableSeas$isAirborne && this.isInWater()
                 && this.getY() >= GerstnerOcean.getSeaLevel() - 3.0) {
             double[] coastal = ReturnCurrentMath.sample(world, this.getX(), this.getZ(), world.getGameTime(), 0.0f);

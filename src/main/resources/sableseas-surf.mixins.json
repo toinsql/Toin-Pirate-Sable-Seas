@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.toin.piratesableseas.surf.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "SurfServerEditMixin"
+  ],
+  "client": [
+    "SurfEditMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

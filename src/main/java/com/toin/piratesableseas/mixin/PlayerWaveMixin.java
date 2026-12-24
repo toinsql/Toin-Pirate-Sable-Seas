@@ -11,6 +11,7 @@ import com.toin.piratesableseas.ocean.OceanEnvironment;
 import com.toin.piratesableseas.ocean.ReturnCurrentMath;
 import com.toin.piratesableseas.ocean.WaveSurgeMath;
 import com.toin.piratesableseas.ocean.WaveVec3;
+import com.toin.piratesableseas.surf.SurfForces;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.Entity;
@@ -100,8 +101,10 @@ public abstract class PlayerWaveMixin extends Entity {
             }
         }
 
+        // The waves of a beach bring their own pull and push. The older shore currents rest there.
+        boolean surf = SurfForces.living(self, inWater, waveColumn ? waveHeight : GerstnerOcean.getRestSurfaceHeight(), partialTick);
         double[] coastal = ReturnCurrentMath.sample(world, posX, posZ, worldTime, partialTick);
-        if (inWater && !world.isClientSide() && posY >= seaLevel - 3.0) {
+        if (inWater && !surf && !world.isClientSide() && posY >= seaLevel - 3.0) {
             double speed = ReturnCurrentMath.speed(coastal);
             if (speed > 0.0) {
                 self.setDeltaMovement(self.getDeltaMovement().add(-coastal[5] * speed, 0.0, -coastal[6] * speed));
@@ -139,13 +142,13 @@ public abstract class PlayerWaveMixin extends Entity {
             }
 
             CoastalRefractionMath.RefractedDirection wave = OceanEnvironment.getRefractedWaveDirection(world, posX, posZ);
-            if (wave.shoreWeight() > 0.0) {
+            if (wave.shoreWeight() > 0.0 && !surf) {
                 // Refracted waves carry swimmers towards the nearest beach
                 double m17 = ReturnCurrentMath.m17Scale(coastal);
                 updatedMotion = updatedMotion.add(wave.dirX() * wave.shoreWeight() * 0.005 * m17, 0.0, wave.dirZ() * wave.shoreWeight() * 0.005 * m17);
             }
 
-            if (SableSeasConfig.Resolved.enableWaveSurge()) {
+            if (SableSeasConfig.Resolved.enableWaveSurge() && !surf) {
                 float waveHeightAhead = GerstnerOcean.getVisualSurfaceHeight(
                         world,
                         posX - wave.dirX() * WaveSurgeMath.SAMPLE_DISTANCE_AHEAD,

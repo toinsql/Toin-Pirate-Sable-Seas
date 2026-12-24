@@ -17,6 +17,9 @@ authors = "Toin"
 [[mixins]]
 config = "sableseas.mixins.json"
 
+[[mixins]]
+config = "sableseas-surf.mixins.json"
+
 [[dependencies.sableseas]]
 modId = "neoforge"
 type = "required"

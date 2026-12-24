@@ -11,7 +11,8 @@ public final class ShoreFoamMath {
     public static float sample(double x, double z, double distance, double highWall, double confidence,
                                double travelX, double travelZ, double tick, double speedScale, double strength) {
         if (distance <= 0.0 || distance >= 20.0 || confidence <= 0.0 || strength <= 0.0
-                || travelX * travelX + travelZ * travelZ < 1e-8) return 0.0f;
+                || travelX * travelX + travelZ * travelZ < 1e-8
+                || com.toin.piratesableseas.surf.SurfPresence.at(x, z)) return 0.0f;
         double shoreX = x + travelX * distance;
         double shoreZ = z + travelZ * distance;
         double variation = Math.clamp(OceanNoise.noise2D(shoreX * 0.035, shoreZ * 0.035), -1.0, 1.0);

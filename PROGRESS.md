@@ -1,5 +1,39 @@
 # Sable Seas - Progress
 
+## 24/12/2026 — Física das ondas da praia na 0.9.0
+
+Em `ondas-e-praias`, em cima do casco testado em `37922f2` (merge, sem tocar em `navios-tripulados`). [Como funciona e o que conferir ao juntar](docs/notes/ONDAS.md#física).
+
+- A água que empurra sai da mesma conta da onda que aparece: `SurfMotion` usa os tiles, a hora do mundo e o perfil do desenho. Média de 0,10 bloco de diferença entre as duas em 256 mil pontos. O pior caso, 0,84, é na frente quase vertical, amaciada de propósito.
+- De 44 blocos até a areia o mar puxa antes da crista, empurra com ela e volta. Antes da arrebentação ida e volta se compensam. Dela para dentro a onda traz tudo para a praia.
+- Jogador, bicho, item, barco e navio sentem altura, inclinação, correnteza e o rolo de espuma. O casco pega na hora 60% da mudança da correnteza da praia, porque a água em volta dele acelera inteira. Mergulhar por baixo escapa do rolo, agachar segura. Barco pego de lado vira. Na areia, a água que sobe empurra e puxa.
+- O servidor resolve só as praias onde alguém pergunta, em fatias de 0,2 ms por tick, na thread de prioridade mínima, e esquece depois de um minuto.
+- O casco lê uma malha própria, mais fina, e só nos pontos que toca. Longe da praia nada disso roda.
+- As forças antigas de costa (`ReturnCurrentMath`, `WaveSurgeMath` e o empurrão da onda refratada) descansam onde a onda da praia manda.
+- Opções no servidor: `physics`, `current` e `capsize_boats`.
+- Desenho: vista de dentro d'água, a onda ao longe mostrava uma fileira de dentes claros, porque o lado de trás aparecia através da frente em uns pedaços e em outros não. Agora todos os lados de trás são desenhados antes dos da frente.
+- Peso no servidor, medido no GitHub Actions, 4 núcleos, por tick: corsário de 1.307 blocos na praia, mediana 0,035 ms e p95 0,056. O mesmo em alto mar, 0,031 e 0,051. Vinte bichos na água, 0,009 e 0,021. Cuidar das praias, 0,005 e 0,141, com pico de 0,44 enquanto lê chunks novos. Cada quadrado de 64 leva de 15 a 45 ms na thread de prioridade mínima.
+- Peso no quadro, mesma máquina sem placa de vídeo da 0.8.0, rodada final: com ondas, mediana 65,0 ms e p95 107,5. Sem ondas, 53,9 e 67,5. A conta das ondas por quadro ficou em 0,88 ms e 1,16. O p95 com ondas variou de 87 a 177 ms em três rodadas: o ensaio liga e desliga as ondas, e cada vez as praias são resolvidas de novo em segundo plano, numa máquina em que o desenho já ocupa os quatro núcleos. Cliente e servidor no mesmo jogo agora dividem a praia resolvida.
+- Ensaios novos em servidor dedicado (`tools/surf/trial`), todos aprovados: item, barco, bicho e pessoa soltos por dois minutos, sem ninguém passar de 4,3 blocos/s. Item e barco a 40 blocos terminam a menos de um bloco de onde saíram, e um bicho que só boia chega uns 9 blocos mais perto da areia. Barco de lado vira, de frente não. Jangada, bote, navio aberto, navio ancorado e dois corsários à deriva por quatro minutos, dois deles de temporal, sem nenhum corsário tombar. Corsário com tripulação segura o rumo ao longo da praia e sai dela à vela. Um quebra-mar construído na hora segura a onda atrás dele.
+- No cliente, com um jogador no sobrevivência: parado com água na cintura, foi empurrado a até 1,6 bloco/s e puxado a até 0,4. Segurando o pulo a 15 blocos da praia, sobe e desce como em mar aberto, com os pés fora d'água em 58% do tempo contra 51%.
+- Continuam passando com a física dentro: 17 testes de mar, 20 de navios, e correnteza, cascos, custo e navio com tripulação da suíte de mar aberto. O ensaio `ancora` dessa suíte passou em duas rodadas e falhou em uma, com uma âncora de 30 presa numa parede do fundo a 54 blocos, longe de qualquer praia. A âncora ainda estava em obra na tarefa do casco.
+
+## 24/12/2026 — Ondas que quebram e praias vivas na 0.8.0
+
+Em `ondas-e-praias`, a partir de `navios-tripulados` em `22f0973`. Só aparência e som. A física veio na 0.9.0. [Guia, formato dos arquivos e lista para juntar](docs/notes/ONDAS.md).
+
+- Pacote novo `surf/`, com a conta separada do jogo e testada sem ele, e `client/Surf*` para ler o terreno e desenhar. Arquivos que já existiam mudaram 15 linhas.
+- `SurfSolver` marcha as cristas a partir da linha da praia, com a velocidade que a profundidade permite. A onda vira para encarar a areia e quebra onde a altura passa de 0,74 da profundidade. O fundo gerado despenca perto da areia, então a praia ganha um banco que só as ondas sentem. Paredão não ganha: ali a onda chega inteira e estoura para cima.
+- Perfil em seis poses: ondulação, em pé, crista lançada, tubo, queda e rolo de espuma.
+- A espuma nasce onde a onda cai, afina até virar renda e anda com a água, que puxa para o mar antes da crista, empurra e volta. O movimento começa a 44 blocos da praia.
+- A água sobe pela areia e por qualquer bloco, escala degraus de até um bloco, deixa o chão molhado e seca em meio minuto. Areia escurece, terra vira lama na aparência. Outros mods entram por JSON em `surf_looks`. O mundo não muda.
+- Nas noites sem lua a espuma brilha em azul. Cinco sons originais.
+- Nada passa pela rede: a onda `n` chega sempre na mesma hora do mundo.
+- Onda que quebrou não pisca em fundo irregular: a queda é resolvida junto com o terreno, para doze alturas, e a crista só lê.
+- Medido no GitHub Actions, 4 núcleos e **sem placa de vídeo** (llvmpipe desenha na CPU), 1280×720, praia em mundo gerado. Quadro com ondas: mediana 78,3 ms e p95 96,8. Sem ondas: 64,7 e 82,0. A conta das ondas por quadro: 0,95 ms e 1,19. O envio e o desenho delas: 3,24 ms e 3,82. Ler 249 chunks custou 62 ms somados, em fatias. Os 101 tiles levaram 2,7 s numa thread de prioridade mínima. Numa placa de vídeo de verdade falta medir.
+- Testes: 14 JUnit do pacote `surf`, todos os outros do mod no mesmo build, 17 GameTests de mar e 7 de navios em servidor dedicado com as ondas dentro. No jogo, com fotos: praia, paredão, terra e outros blocos, pôr do sol, noite sem lua, tempestade, BSL e Complementary Reimagined no perfil mais leve.
+- Falta ver num jogo de verdade: o modpack do servidor, placa de vídeo real e várias pessoas juntas.
+
 ## 24/12/2026 — Casco realista terminado e junto dos navios com tripulação na 0.7.0
 
 Em `navios-tripulados`, com o merge de `4ecabda`. `codex/m8-flooding`, `codex/m8-flooding-upjd0d` e `main` ficaram como estavam. [Guia](docs/notes/CASCO.md#o-que-mudou-na-070).

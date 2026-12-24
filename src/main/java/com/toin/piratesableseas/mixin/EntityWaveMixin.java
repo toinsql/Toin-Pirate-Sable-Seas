@@ -7,6 +7,7 @@ import com.toin.piratesableseas.flood.FloodEntityMath;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
 import com.toin.piratesableseas.ocean.ReturnCurrentMath;
 import com.toin.piratesableseas.ocean.WaveVec3;
+import com.toin.piratesableseas.surf.SurfForces;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
@@ -48,6 +49,7 @@ public abstract class EntityWaveMixin {
     private void sableseas$returnCurrent(CallbackInfo ci) {
         Entity self = (Entity) (Object) this;
         Level world = self.level();
+        if (self instanceof ItemEntity && world.dimension() == Level.OVERWORLD && SurfForces.item(self)) return;
         if (!(self instanceof ItemEntity) || world.isClientSide() || world.dimension() != Level.OVERWORLD
                 || !self.isInWater() || self.getY() < GerstnerOcean.getSeaLevel() - 3.0) return;
         if (HullInteriorQuery.isFloodInterior(world, self.getX(), self.getY() + 0.1, self.getZ())) return;

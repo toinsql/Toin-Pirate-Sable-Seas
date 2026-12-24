@@ -1,0 +1,54 @@
+// ./gradlew -I tools/surf/verify-surf.gradle runSurfGallery -Pscene=praia --no-daemon
+// -Piris instala Sodium, Iris e o shader pack de teste. Com -Ppack fica o pacote que shader-profile.py deixou ligado.
+// -Prate=5 desacelera o jogo para máquinas que não acompanham.
+// ./gradlew -I tools/surf/verify-surf.gradle runSurfTrial -Ptests=soltos,cascos --no-daemon
+//   a física num servidor dedicado; antes, tools/ship-test/fetch-cannons.sh run/cannons
+gradle.beforeProject { project ->
+    project.pluginManager.withPlugin('net.neoforged.moddev') {
+        if(gradle.startParameter.taskNames.any { it.contains('SurfTrial') }) {
+            project.sourceSets.main.java.srcDirs('tools/ship-test', 'tools/surf/trial')
+            def trialDir = project.layout.buildDirectory.dir("surf-trial/${System.currentTimeMillis()}")
+            def trialMods = project.tasks.register('prepareSurfTrial', Copy) {
+                from('run/mods') { include 'create*.jar', 'sable*.jar', 'player-animation*.jar' }
+                from('run/cannons') { include '*.jar' }
+                into(trialDir.map { it.dir('mods') })
+            }
+            project.neoForge.runs.create('surfTrial') {
+                type = 'gameTestServer'
+                gameDirectory.set(trialDir)
+                systemProperty('neoforge.enabledGameTestNamespaces', 'sableseas_surf,minecraft')
+                systemProperty('sableseas.surfTrials', project.findProperty('tests')?.toString() ?: '')
+                taskBefore(trialMods)
+            }
+            return
+        }
+        project.sourceSets.main.java.srcDir('tools/surf/game')
+        def dir = project.layout.buildDirectory.dir('surf-gallery')
+        def mods = project.tasks.register('prepareSurfGallery', Copy) {
+            from('run/mods') {
+                include 'create*.jar', 'sable*.jar', 'player-animation*.jar'
+                if(project.hasProperty('iris')) include 'sodium*.jar', 'iris*.jar'
+            }
+            // Só a cena fisica precisa: sem o Create Big Cannons o corsário não existe.
+            from('run/cannons') { include '*.jar' }
+            into(dir.map { it.dir('mods') })
+            doLast {
+                def game = dir.get()
+                game.dir('config').asFile.mkdirs()
+                game.file('config/fml.toml').asFile.text = 'earlyWindowControl = false\n'
+                if(project.hasProperty('iris') && !project.hasProperty('pack')) {
+                    project.copy { from 'tools/surf/shaderpack'; into game.dir('shaderpacks/ondas-teste') }
+                    game.file('config/iris.properties').asFile.text = 'enableShaders=true\nshaderPack=ondas-teste\n'
+                }
+                game.file('options.txt').asFile.text = 'tutorialStep:none\nonboardAccessibility:false\npauseOnLostFocus:false\nrenderDistance:9\nsimulationDistance:6\nguiScale:2\nmaxFps:120\noverrideWidth:1280\noverrideHeight:720\nenableVsync:false\n'
+            }
+        }
+        project.neoForge.runs.create('surfGallery') {
+            client()
+            gameDirectory.set(dir)
+            systemProperty('sableseas.surfGallery', project.findProperty('scene')?.toString() ?: 'praia')
+            systemProperty('sableseas.surfRate', project.findProperty('rate')?.toString() ?: '20')
+            taskBefore(mods)
+        }
+    }
+}
