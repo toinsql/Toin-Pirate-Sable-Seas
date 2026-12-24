@@ -1,188 +1,295 @@
-[18:29:47] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
-[18:29:48] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
-[18:29:48] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
-[18:29:48] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
-[18:29:48] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
-[18:29:48] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
-[18:29:48] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
-[18:29:48] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
-[18:29:48] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
-[18:29:48] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
-[18:29:48] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
-[18:29:48] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
-[18:29:57] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[18:35:38] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[18:35:39] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
+[18:35:39] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[18:35:39] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
+[18:35:39] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
+[18:35:39] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
+[18:35:39] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
+[18:35:39] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
+[18:35:39] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
+[18:35:39] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
+[18:35:39] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
+[18:35:39] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[18:35:52] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
 MONSTROS encontro_praia_navio mar em BlockPos{x=1866, y=63, z=3}
-MONSTROS encontro_praia_navio praia em (3821.5, 63.0, 1558.5) para (0.7071067811865476, 0.0, 0.7071067811865475) nota 100.0
-MONSTROS encontro_praia_navio foto antes fps 5 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio corsario PATROL rumo certo 0.98 a 87 da praia, agua 0.00, gente 15
-MONSTROS encontro_praia_navio corsario PATROL rumo certo 0.99 a 92 da praia, agua 0.00, gente 15
-MONSTROS encontro_praia_navio foto vem00 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto vem01 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto vem02 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio corsario PATROL rumo certo 1.00 a 97 da praia, agua 0.00, gente 15
-MONSTROS encontro_praia_navio foto vem03 fps 14 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto vem04 fps 14 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio corsario PATROL rumo certo 1.00 a 103 da praia, agua 0.00, gente 15
-MONSTROS encontro_praia_navio foto vem05 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio praia em (-4293.5, 63.0, 1699.5), fundo a cada 12 blocos [3, 14, 15, 18, 15, 12, 10, 9, 5]
+MONSTROS encontro_praia_navio foto antes fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio corsario PATROL rumo certo 1.00 a 64 da praia, agua 0.00, gente 15
+MONSTROS encontro_praia_navio corsario PATROL rumo certo 0.99 a 60 da praia, agua 0.00, gente 15
+MONSTROS encontro_praia_navio foto vem00 fps 13 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto vem01 fps 13 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto vem02 fps 13 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio corsario PATROL rumo certo 1.00 a 54 da praia, agua 0.00, gente 15
+MONSTROS encontro_praia_navio foto vem03 fps 13 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto vem04 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio corsario PATROL rumo certo 0.96 a 49 da praia, agua 0.00, gente 15
+MONSTROS encontro_praia_navio foto vem05 fps 13 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia_navio foto vem06 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio corsario PATROL rumo certo 1.00 a 107 da praia, agua 0.00, gente 15
+MONSTROS encontro_praia_navio corsario PATROL rumo certo 0.89 a 44 da praia, agua 0.00, gente 15
 MONSTROS encontro_praia_navio foto vem07 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia_navio foto vem08 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio corsario PATROL rumo certo 1.00 a 110 da praia, agua 0.02, gente 15
-MONSTROS encontro_praia_navio foto vem09 fps 14 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0000 fps 15 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0002 fps 15 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0003 fps 15 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0006 fps 15 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0007 fps 15 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0009 fps 15 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0010 fps 15 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0011 fps 15 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0012 fps 15 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0015 fps 15 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0017 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0018 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0022 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0025 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio corsario PATROL rumo certo 1.00 a 120 da praia, agua 0.02, gente 15
-MONSTROS encontro_praia_navio foto q0028 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0030 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0032 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0034 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0035 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio corsario PATROL rumo certo 0.69 a 40 da praia, agua 0.00, gente 15
+MONSTROS encontro_praia_navio foto vem09 fps 13 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0000 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0001 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0002 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0003 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0004 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0005 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0006 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0007 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0008 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0009 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0010 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0011 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0013 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0014 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0015 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0016 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0017 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0018 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0019 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0020 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0021 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0022 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0023 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0024 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0025 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0026 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0027 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0028 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio corsario PATROL rumo certo 0.42 a 38 da praia, agua 0.00, gente 15
+MONSTROS encontro_praia_navio foto q0029 fps 7 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0030 fps 7 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0031 fps 7 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0032 fps 7 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0033 fps 6 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0034 fps 6 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0035 fps 6 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0036 fps 6 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia_navio foto q0037 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0038 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia_navio foto q0039 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0041 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0043 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0045 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0047 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0048 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0050 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0052 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0053 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0040 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0041 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0042 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0043 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0044 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0045 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0046 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0047 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0048 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0049 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0050 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0051 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0052 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0053 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0054 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia_navio foto q0055 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0057 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0059 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0056 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0057 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0058 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0059 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0060 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia_navio foto q0061 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0062 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia_navio foto q0063 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0065 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio corsario PATROL rumo certo 0.97 a 125 da praia, agua 0.02, gente 15
-MONSTROS encontro_praia_navio foto q0068 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0067 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0064 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0065 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0066 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0067 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0068 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0069 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio corsario PATROL rumo certo 0.15 a 35 da praia, agua 0.00, gente 15
 MONSTROS encontro_praia_navio foto q0070 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia_navio foto q0071 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0072 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia_navio foto q0073 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0075 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0077 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0079 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0081 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0083 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0085 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0087 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0089 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0091 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0093 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0095 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0096 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0074 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0075 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0076 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0077 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0078 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0079 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0080 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0081 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0082 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0083 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0084 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0085 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0086 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0087 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0088 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0089 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0090 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0091 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0092 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0093 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0094 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0095 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0096 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0097 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia_navio foto q0098 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0099 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia_navio foto q0100 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0101 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia_navio foto q0102 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0103 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia_navio foto q0104 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia_navio foto q0105 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0106 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia_navio foto q0107 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio corsario PATROL rumo certo 0.96 a 130 da praia, agua 0.02, gente 15
 MONSTROS encontro_praia_navio foto q0108 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0109 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio corsario PATROL rumo certo 0.38 a 37 da praia, agua 0.00, gente 15
 MONSTROS encontro_praia_navio foto q0110 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0111 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia_navio foto q0112 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0113 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia_navio foto q0114 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia_navio foto q0115 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0116 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia_navio foto q0117 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0118 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia_navio foto q0119 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia_navio foto q0120 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0121 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia_navio foto q0122 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0123 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia_navio foto q0124 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0125 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia_navio foto q0126 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia_navio foto q0127 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0128 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia_navio foto q0129 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0130 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia_navio foto q0131 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia_navio foto q0132 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0134 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0136 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0138 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0139 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0141 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0143 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0133 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0134 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0135 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0136 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0137 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0138 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0139 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0140 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0141 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0142 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0143 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0144 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia_navio foto q0145 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia_navio foto q0146 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio corsario PATROL rumo certo 0.95 a 135 da praia, agua 0.02, gente 15
+MONSTROS encontro_praia_navio foto q0147 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia_navio foto q0148 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0149 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio corsario PATROL rumo certo 0.26 a 40 da praia, agua 0.00, gente 15
 MONSTROS encontro_praia_navio foto q0150 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia_navio foto q0151 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0153 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0155 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0156 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0158 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0160 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0162 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0163 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0165 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0167 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0168 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0169 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0171 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0173 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0174 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0175 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0177 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0179 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0180 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0182 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0184 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0186 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0187 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio corsario PATROL rumo certo 0.95 a 140 da praia, agua 0.02, gente 15
-MONSTROS encontro_praia_navio foto q0189 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0190 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0192 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0193 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0195 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0196 fps 13 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0198 fps 13 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0199 fps 13 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0201 fps 13 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0203 fps 13 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0205 fps 13 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0206 fps 13 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0207 fps 13 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0209 fps 13 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0211 fps 13 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0212 fps 13 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0214 fps 13 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0215 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0217 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0219 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0220 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0222 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0227 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio corsario PATROL rumo certo 0.96 a 144 da praia, agua 0.02, gente 15
-MONSTROS encontro_praia_navio foto q0226 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0230 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0232 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0234 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0236 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0238 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0240 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0242 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0243 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0246 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0248 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio foto q0249 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia_navio corsario PATROL rumo certo 0.96 a 149 da praia, agua 0.02, gente 15
-MONSTROS encontro_praia_navio a 90 blocos da praia: mar ate 1.23 antes, ate 11.95 com a onda gigante
-MONSTROS encontro_praia_navio a 60 blocos da praia: mar ate 0.86 antes, ate 6.97 com a onda gigante
-MONSTROS encontro_praia_navio a 44 blocos da praia: mar ate 0.16 antes, ate 1.99 com a onda gigante
-MONSTROS encontro_praia_navio a 24 blocos da praia: mar ate 1.84 antes, ate 13.44 com a onda gigante
-MONSTROS encontro_praia_navio a 10 blocos da praia: mar ate 1.94 antes, ate 3.01 com a onda gigante
-MONSTROS encontro_praia_navio PASS a onda gigante morre na praia e a rebentacao cresce (12.0 1.9 3.0)
-MONSTROS encontro_praia_navio PASS o corsario passou pela onda (PATROL 0.016648339107632637)
-MONSTROS encontro_praia_navio foto depois fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0152 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0153 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0155 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0156 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0157 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0158 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0159 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0160 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0161 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0162 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0163 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0164 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0165 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0166 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0167 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0168 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0169 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0170 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0171 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0172 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0173 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0174 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0175 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0176 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0177 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0178 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0179 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0180 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0181 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0182 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0183 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0184 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0185 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0186 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0187 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0188 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0189 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio corsario PATROL rumo certo 0.00 a 41 da praia, agua 0.00, gente 15
+MONSTROS encontro_praia_navio foto q0190 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0191 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0192 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0193 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0194 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0195 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0196 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0197 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0198 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0199 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0200 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0201 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0202 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0203 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0204 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0205 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0206 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0207 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0208 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0209 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0210 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0211 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0212 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0213 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0214 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0215 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0216 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0217 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0218 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0219 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0220 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0221 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0222 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0223 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0224 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0225 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0226 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0227 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0228 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0229 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio corsario PATROL rumo certo 0.12 a 42 da praia, agua 0.00, gente 15
+MONSTROS encontro_praia_navio foto q0230 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0231 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0232 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0233 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0234 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0235 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0236 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0237 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0238 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0239 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0240 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0241 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0242 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0243 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0244 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0245 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0246 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0247 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0248 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio foto q0249 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia_navio corsario PATROL rumo certo 0.15 a 42 da praia, agua 0.00, gente 15
+MONSTROS encontro_praia_navio a 90 blocos da praia: mar ate 0.43 antes, ate 4.93 com a onda gigante
+MONSTROS encontro_praia_navio a 60 blocos da praia: mar ate 2.23 antes, ate 14.03 com a onda gigante
+MONSTROS encontro_praia_navio a 44 blocos da praia: mar ate 1.10 antes, ate 14.18 com a onda gigante
+MONSTROS encontro_praia_navio a 24 blocos da praia: mar ate 1.12 antes, ate 13.89 com a onda gigante
+MONSTROS encontro_praia_navio a 10 blocos da praia: mar ate 1.16 antes, ate 3.61 com a onda gigante
+MONSTROS encontro_praia_navio FAIL a onda gigante morre na praia e a rebentacao cresce (4.9 1.2 3.6)
+MONSTROS encontro_praia_navio PASS o corsario passou pela onda (PATROL 0.0027274389285594225)
+MONSTROS encontro_praia_navio foto depois fps 13 vertices 0 desenho 0us, 0 soltos, 0 formas
