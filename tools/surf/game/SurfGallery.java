@@ -60,6 +60,7 @@ public final class SurfGallery {
             return;
         }
         if (mc.player != null) mc.options.hideGui = true;
+        if (floating) mc.options.keyJump.setDown(true);
         if (finished) mc.stop();
     }
 
@@ -259,16 +260,18 @@ public final class SurfGallery {
                 look(1, 4, 3.6, -15, 11, 0.9, 1);
                 at(200, SurfGallery::wreck);
                 film(230, 0, 130);
-                at(500, l -> { stand(-9, 7, -30, 20, 3, 4); corsair(l); });
+                at(500, l -> { stand(4, 4.2, -26, 21, 3.4, 4); corsair(l); });
                 film(560, 130, 150);
                 at(870, l -> { for (var e : flotsam) say("no fim " + e.getType().toShortString() + " a " + out(e) + " blocos"); });
             }
-            // Um jogador de verdade, no sobrevivência e sem tocar no teclado, com água na cintura e de cara para a onda.
+            // Um jogador de verdade, no sobrevivência e de cara para a onda: parado com água na cintura, depois só boiando.
             case "mergulho" -> {
                 look(1, 1, 1.8, 0, 14, 0.6, 0);
                 at(200, l -> wade(l, 0));
-                for (int i = 0; i < 34; i++) at(205 + i * 10L, l -> where(l));
-                film(210, 0, 170);
+                for (int i = 0; i < 48; i++) at(205 + i * 10L, l -> where(l));
+                film(210, 0, 90);
+                at(400, l -> swim(l, 15));
+                film(420, 90, 130);
             }
             case "vitrine" -> {
                 look(1, -3, 2.4, -12, 9, 1.0, 10);
@@ -357,6 +360,15 @@ public final class SurfGallery {
         player.setInvulnerable(true);
         player.teleportTo(l, at.x, at.y, at.z, (float) Math.toDegrees(Math.atan2(-coast.dx, coast.dz)), -4);
         say("jogador com agua na cintura a " + off + " blocos");
+    }
+    private static volatile boolean floating;
+    private static void swim(ServerLevel l, int off) {
+        var player = l.players().getFirst();
+        var at = place(off, -0.7, 0);
+        player.teleportTo(l, at.x, at.y, at.z, (float) Math.toDegrees(Math.atan2(-coast.dx, coast.dz)), -4);
+        seen = null;
+        floating = true;
+        say("jogador boiando a " + off + " blocos");
     }
     private static void where(ServerLevel l) {
         var player = l.players().getFirst();

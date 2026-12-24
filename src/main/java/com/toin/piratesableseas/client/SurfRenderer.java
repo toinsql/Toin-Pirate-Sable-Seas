@@ -187,6 +187,9 @@ final class SurfRenderer {
         var hulls = HullInteriorQuery.renderHulls(level, partial);
         light();
         paint();
+        var tile = SurfWorld.FIELD.at((int) Math.floor(camX), (int) Math.floor(camZ));
+        inside = tile != null && tile.hasWaves && SurfMotion.sample(tile, TRAIN, camX, camZ, 1, UNDER_EYE)
+                && camY < SEA.height(camX, camZ) + UNDER_EYE.height + 0.1;
         var pose = event.getPoseStack().last().pose();
         plain = (pose.properties() & Matrix4f.PROPERTY_IDENTITY) != 0;
         if (MESHER.slices > 0) {
@@ -296,6 +299,12 @@ final class SurfRenderer {
         }
     }
 
+    private static final SurfMotion.Sample UNDER_EYE = new SurfMotion.Sample();
+    /** The eye is in the body of a wave, and sees its skin from within. */
+    private static boolean inside;
+    /** Faces on the far side of a wave. Seen through the near one they would show as a row of teeth. */
+    private static final boolean[] away = new boolean[SurfMesher.MAX_SLICES * SurfMesher.P];
+
     /** The moving water of each crest, in the colours the ocean uses around it. */
     private static void skin(VertexConsumer out, Matrix4f pose, HullInteriorQuery.RenderHulls hulls, long gameTime) {
         var m = MESHER;
@@ -315,12 +324,16 @@ final class SurfRenderer {
             for (int k = 1; k < points.length; k++) {
                 int i0 = a * SurfMesher.P + points[k - 1], i1 = b * SurfMesher.P + points[k - 1];
                 int i2 = b * SurfMesher.P + points[k], i3 = a * SurfMesher.P + points[k];
+                away[s * SurfMesher.P + k] = false;
                 if (m.alpha[i0] + m.alpha[i1] + m.alpha[i2] + m.alpha[i3] < thin) continue;
                 if (hull && (aboard(hulls, m.x[i0], m.y[i0], m.z[i0]) || aboard(hulls, m.x[i2], m.y[i2], m.z[i2]))) continue;
                 // Normal of the face, up and out of the water.
                 float ex = m.x[i2] - m.x[i0], ey = m.y[i2] - m.y[i0], ez = m.z[i2] - m.z[i0];
                 float fx = m.x[i3] - m.x[i1], fy = m.y[i3] - m.y[i1], fz = m.z[i3] - m.z[i1];
                 float nx = ey * fz - ez * fy, ny = ez * fx - ex * fz, nz = ex * fy - ey * fx;
+                // The mesher keeps one winding, with this vector into the water. The eye is at the origin.
+                if (away[s * SurfMesher.P + k] = !inside && nx * m.x[i0] + ny * m.y[i0] + nz * m.z[i0] < 0
+                        && nx * m.x[i2] + ny * m.y[i2] + nz * m.z[i2] < 0) continue;
                 float length = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
                 float flip = length < 1e-6f ? 0 : (ny < 0 ? -1 : 1) / length;
                 nx *= flip;
@@ -372,7 +385,7 @@ final class SurfRenderer {
             for (int k = 1; k < points.length; k++) {
                 int i0 = a * SurfMesher.P + points[k - 1], i1 = b * SurfMesher.P + points[k - 1];
                 int i2 = b * SurfMesher.P + points[k], i3 = a * SurfMesher.P + points[k];
-                if (m.foam[i0] + m.foam[i1] + m.foam[i2] + m.foam[i3] < 0.03f) continue;
+                if (away[s * SurfMesher.P + k] || m.foam[i0] + m.foam[i1] + m.foam[i2] + m.foam[i3] < 0.03f) continue;
                 if (hull && (aboard(hulls, m.x[i0], m.y[i0], m.z[i0]) || aboard(hulls, m.x[i2], m.y[i2], m.z[i2]))) continue;
                 onSkin(out, pose, i0, frameLight[a]);
                 onSkin(out, pose, i1, frameLight[b]);

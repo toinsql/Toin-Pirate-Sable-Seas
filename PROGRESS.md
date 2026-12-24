@@ -11,7 +11,9 @@ Em `ondas-e-praias`, em cima do casco testado em `37922f2` (merge, sem tocar em 
 - O casco lê uma malha própria, mais fina, e só nos pontos que toca. Longe da praia nada disso roda.
 - As forças antigas de costa (`ReturnCurrentMath`, `WaveSurgeMath` e o empurrão da onda refratada) descansam onde a onda da praia manda.
 - Opções no servidor: `physics`, `current` e `capsize_boats`.
-@@MEDIDAS@@
+- Peso no servidor, medido no GitHub Actions, por tick: corsário de 1.307 blocos na praia, mediana 0,047 ms e p95 0,096. O mesmo em alto mar, 0,045 e 0,079. Vinte bichos na água, 0,017 e 0,041. Cuidar das praias, 0,006 e 0,138, com pico de 0,86 enquanto lê chunks novos. Cada quadrado de 64 leva uns 40 ms na thread de prioridade mínima.
+- Ensaios novos em servidor dedicado (`tools/surf/trial`), todos aprovados: item, barco, bicho e pessoa soltos por dois minutos, sem ninguém passar de 4,3 blocos/s. Item e barco a 40 blocos terminam a menos de um bloco de onde saíram, e um bicho que só boia chega uns 9 blocos mais perto da areia. Barco de lado vira, de frente não. Jangada, bote, navio aberto, navio ancorado e dois corsários à deriva por quatro minutos, dois deles de temporal, sem nenhum corsário tombar. Corsário com tripulação segura o rumo ao longo da praia e sai dela à vela. Um quebra-mar construído na hora segura a onda atrás dele.
+- Continuam passando com a física dentro: 17 testes de mar, 20 de navios, e correnteza, cascos, custo e navio com tripulação da suíte de mar aberto. O ensaio `ancora` dessa suíte passou numa rodada e falhou em outra, com uma âncora de 30 presa numa parede do fundo a 54 blocos, longe de qualquer praia. A âncora ainda estava em obra na tarefa do casco.
 
 ## 24/12/2026 — Ondas que quebram e praias vivas na 0.8.0
 

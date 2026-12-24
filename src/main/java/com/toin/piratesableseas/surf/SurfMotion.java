@@ -86,7 +86,7 @@ public final class SurfMotion {
     /** Pull back out to sea under a broken wave, in parts of the speed of its crest. */
     private static final double UNDERTOW = 0.16;
 
-    static boolean sample(SurfTile tile, SurfTrain train, double x, double z, double strength, Sample out) {
+    public static boolean sample(SurfTile tile, SurfTrain train, double x, double z, double strength, Sample out) {
         if (tile.dry((int) Math.floor(x), (int) Math.floor(z))) return false;
         out.move(tile, x, z);
         double swell = out.mix(tile.swell), time = out.mix(tile.time);

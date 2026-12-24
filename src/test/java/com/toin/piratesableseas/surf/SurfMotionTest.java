@@ -53,6 +53,33 @@ class SurfMotionTest {
         assertTrue(worst < 0.9, "worst " + worst); // on the steep front, softened on purpose
     }
 
+    /** {@code SurfRenderer} drops the far side of a wave by this winding. */
+    @Test void everyFaceOfTheSkinTurnsTheSameWay() {
+        var field = new SurfField();
+        field.put(SEA);
+        field.put(SAND);
+        var train = new SurfTrain();
+        var mesh = new SurfMesher();
+        int faces = 0;
+        for (double t = START; t < START + 30; t += 0.7) {
+            train.set(t, 1.8, 0, 1);
+            mesh.build(field, train, 32, 66, -10, 96, 63, (x, z) -> 62.9, (a, b, c, d, e, f) -> false);
+            for (int s = 0; s < mesh.slices; s++) {
+                int a = mesh.sliceA[s], b = mesh.sliceB[s];
+                if (mesh.framePose[a] > 0.8 || mesh.framePose[b] > 0.8) continue;
+                int[] points = SurfMesher.SKIN[mesh.sliceDetail[s]];
+                for (int k = 1; k < points.length; k++) {
+                    int i0 = a * SurfMesher.P + points[k - 1], i1 = b * SurfMesher.P + points[k - 1];
+                    int i2 = b * SurfMesher.P + points[k], i3 = a * SurfMesher.P + points[k];
+                    double ex = mesh.x[i2] - mesh.x[i0], ez = mesh.z[i2] - mesh.z[i0], fx = mesh.x[i3] - mesh.x[i1], fz = mesh.z[i3] - mesh.z[i1];
+                    assertTrue(ez * fx - ex * fz < 1e-3, "a swell seen from above shows its outside");
+                    faces++;
+                }
+            }
+        }
+        assertTrue(faces > 1000, "faces " + faces);
+    }
+
     @Test void aBuoyIsPulledOutAndPushedInAndStaysAround() {
         var buoy = new SurfMotion.Sample();
         for (double start : new double[] {-40, -34, -28}) {
