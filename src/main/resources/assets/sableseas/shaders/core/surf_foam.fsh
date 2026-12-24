@@ -8,6 +8,7 @@ uniform float FogStart;
 uniform float FogEnd;
 uniform vec4 FogColor;
 uniform float SurfTime;
+uniform float NightGlow;
 
 in vec3 light;
 in float density;
@@ -32,6 +33,7 @@ void main() {
     cover = mix(cover, clamp(cloud * 0.92 + grains * 0.55 * smoothstep(0.0, 0.2, density), 0.0, 1.0), mist);
     if (cover < 0.01) discard;
     vec3 color = surfWhite(coarse, fine) * light * (0.55 + 0.45 * shade) * ColorModulator.rgb;
+    if (NightGlow > 0.0) color += surfGlow(coarse, fine, NightGlow * (0.75 * density * density + 0.5 * streaks));
     float fog = smoothstep(FogStart, FogEnd, vertexDistance);
     fragColor = vec4(mix(color, FogColor.rgb, fog), cover * 0.96 * (1.0 - fog));
 }

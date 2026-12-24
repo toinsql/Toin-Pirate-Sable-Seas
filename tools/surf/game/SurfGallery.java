@@ -244,7 +244,7 @@ public final class SurfGallery {
                 look(1, -3, 2.6, -12, 9, 1.2, 10);
                 at(5, l -> l.setDayTime(12700));
                 series(320, "tarde", 5, 34);
-                at(500, l -> l.setDayTime(17500));
+                at(500, l -> l.setDayTime(24000 * 4 + 18000));
                 series(560, "noite", 5, 34);
                 at(740, l -> { l.setDayTime(5000); l.setWeatherParameters(0, 100000, true, true); });
                 series(1100, "tempestade", 5, 34);

@@ -9,6 +9,7 @@ Feito em `ondas-e-praias`, a partir de `navios-tripulados` em `22f0973` (0.7.0).
 - A água sobe pela areia, dá a volta nos obstáculos, escala degraus de até um bloco gastando força e volta. Fica uma linha de bolhas onde ela parou.
 - O chão molhado escurece e seca em mais ou menos meio minuto. Terra e grama viram lama na aparência. O bloco do mundo não muda.
 - Em paredão a onda chega inteira e estoura para cima.
+- Nas três noites mais escuras da lua (nova e as duas vizinhas) a água revirada brilha em azul, como o plâncton de verdade.
 - Cada onda tem o som dela, no lugar e na hora em que cai.
 
 ## Como funciona
@@ -43,7 +44,7 @@ Qualquer mod ou resource pack pode criar `assets/<mod>/surf_looks/<nome>.json`:
 ## Configuração
 
 - `sableseas-surf.toml` (servidor, igual para todos): `enabled` e `wave_height`.
-- `sableseas-surf-client.toml` (cada jogador): `distance`, `wet_ground`, `spray` e `volume`.
+- `sableseas-surf-client.toml` (cada jogador): `distance`, `wet_ground`, `spray`, `night_glow` e `volume`.
 
 A altura também segue o vento, a altura do mar e o clima que o mod já tem.
 

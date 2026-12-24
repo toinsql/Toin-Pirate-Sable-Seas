@@ -35,3 +35,9 @@ vec3 surfWhite(vec4 coarse, vec4 fine) {
     float relief = 0.60 * coarse.r + 0.40 * fine.r;
     return mix(vec3(0.60, 0.74, 0.83), vec3(1.0), smoothstep(0.18, 0.78, relief));
 }
+
+// Light of the plankton: strongest where the water is torn, gone where it lies still.
+vec3 surfGlow(vec4 coarse, vec4 fine, float stirred) {
+    float grain = 0.35 + 0.9 * smoothstep(0.35, 0.85, max(coarse.g, fine.a));
+    return vec3(0.05, 0.52, 0.95) * stirred * grain;
+}

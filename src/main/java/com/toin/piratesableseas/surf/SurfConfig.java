@@ -8,7 +8,7 @@ public final class SurfConfig {
     static final ModConfigSpec SERVER;
     /** What each player picks for their own machine. */
     static final ModConfigSpec CLIENT;
-    private static final ModConfigSpec.BooleanValue enabled, wetGround, spray;
+    private static final ModConfigSpec.BooleanValue enabled, wetGround, spray, glow;
     private static final ModConfigSpec.DoubleValue height, volume;
     private static final ModConfigSpec.IntValue distance;
 
@@ -22,6 +22,7 @@ public final class SurfConfig {
         distance = c.comment("Até quantos blocos da câmera as ondas e a areia molhada aparecem.").defineInRange("distance", 96, 32, 160);
         wetGround = c.comment("Areia, terra e outros blocos ficam molhados onde a água passou.").define("wet_ground", true);
         spray = c.comment("Névoa que sai da crista e do estouro.").define("spray", true);
+        glow = c.comment("Nas noites mais escuras da lua a espuma brilha em azul.").define("night_glow", true);
         volume = c.comment("Som de cada onda que quebra.").defineInRange("volume", 1.0, 0.0, 2.0);
         CLIENT = c.build();
     }
@@ -33,5 +34,6 @@ public final class SurfConfig {
     public static int distance() { return CLIENT.isLoaded() ? distance.get() : 96; }
     public static boolean wetGround() { return !CLIENT.isLoaded() || wetGround.get(); }
     public static boolean spray() { return !CLIENT.isLoaded() || spray.get(); }
+    public static boolean glow() { return !CLIENT.isLoaded() || glow.get(); }
     public static double volume() { return CLIENT.isLoaded() ? volume.get() : 1; }
 }

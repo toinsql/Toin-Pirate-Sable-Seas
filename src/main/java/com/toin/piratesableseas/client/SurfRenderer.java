@@ -54,6 +54,7 @@ final class SurfRenderer {
     private static ClientLevel level;
     private static double camX, camY, camZ, rest;
     private static boolean late;
+    private static float glow;
     private static float fogStart, fogEnd;
     private static final float[] fogColor = new float[4];
     /** Where the last frame was seen from, for the sounds. */
@@ -177,6 +178,7 @@ final class SurfRenderer {
         projection.set(event.getProjectionMatrix());
         frustum.set(clip.set(projection).mul(view));
         aim(gameTime + (double) partial);
+        glow = SurfConfig.glow() ? nightGlow(level.getMoonPhase(), Math.cos(level.getTimeOfDay(partial) * 2 * Math.PI)) : 0;
         MESHER.build(SurfWorld.FIELD, TRAIN, camX, camY, camZ, SurfConfig.distance(), sea, SEA, HIDDEN);
 
         var hulls = HullInteriorQuery.renderHulls(level, partial);
@@ -214,6 +216,12 @@ final class SurfRenderer {
         var wind = RegionalSea.config(camX, camZ);
         double height = SurfTrain.offshore(wind.heightScale(), wind.windSpeed(), GerstnerOcean.getWeatherIntensity()) * SurfConfig.height();
         TRAIN.set(tick / GerstnerOcean.TICKS_PER_SECOND, height, -wind.windDirX(), -wind.windDirZ());
+    }
+
+    /** On the three darkest nights of the moon the breaking water lights up. */
+    static float nightGlow(int moon, double sun) {
+        double phase = moon == 4 ? 1 : moon == 3 || moon == 5 ? 0.6 : 0;
+        return (float) (phase * SurfMath.smooth(0.02, -0.28, sun));
     }
 
     private static final SurfMesher.Sea SEA = (x, z) -> {
@@ -370,6 +378,7 @@ final class SurfRenderer {
         // Patterns drift by whole repeats in a thousand seconds, so the clock can wrap there.
         float time = (float) (TRAIN.seconds % 1000);
         foamShader.safeGetUniform("SurfTime").set(time);
+        foamShader.safeGetUniform("NightGlow").set(glow);
         buffers().endBatch(Material.FOAM_ON_WATER);
         if (SurfConfig.wetGround()) shore(time);
     }
@@ -439,6 +448,7 @@ final class SurfRenderer {
         RenderSystem.polygonOffset(-1, -10);
         var shader = shoreShader;
         shader.safeGetUniform("SurfTime").set(time);
+        shader.safeGetUniform("NightGlow").set(glow);
         shader.safeGetUniform("WaveAge").set(ages);
         shader.safeGetUniform("WaveHeight").set(heights);
         shader.safeGetUniform("WaveSeed").set(seeds);

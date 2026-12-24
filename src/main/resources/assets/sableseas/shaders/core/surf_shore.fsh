@@ -13,6 +13,7 @@ uniform float FogStart;
 uniform float FogEnd;
 uniform vec4 FogColor;
 uniform float SurfTime;
+uniform float NightGlow;
 uniform int Layer;
 
 in vec3 light;
@@ -93,6 +94,8 @@ void main() {
         }
         float bubbles = mark * smoothstep(0.42, 0.80, 0.6 * close.a + 0.55 * texture(Sampler0, world / 2.4).g);
         lay(color, vec3(0.97, 0.99, 1.0) * light, bubbles * 0.85);
+        // A few grains stay lit on the sand for a moment.
+        if (NightGlow > 0.0) color.rgb += vec3(0.05, 0.52, 0.95) * NightGlow * fresh * smoothstep(0.72, 0.95, close.a) * 0.8;
     } else {
         if (film < 0.01) discard;
         vec2 moving = (world - inland * carried * 0.75) / SURF_SPAN;
@@ -112,6 +115,7 @@ void main() {
         lay(color, water, sheet);
         float cover = surfFoam(coarse, fine, clamp(foam, 0.0, 1.0)) * smoothstep(0.0, 0.35, film);
         lay(color, surfWhite(coarse, fine) * light, cover * 0.95);
+        if (NightGlow > 0.0) color.rgb += surfGlow(coarse, fine, NightGlow * film * (0.10 + 0.70 * foam * foam)) * (kind == 2 ? 0.4 : 1.0);
     }
 
     if (color.a < 0.01) discard;
