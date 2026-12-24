@@ -29,7 +29,7 @@ final class Medics extends Social {
                 Codec.BOOL.optionalFieldOf("repair",true).forGetter(Settings::repair)).apply(i,Settings::new));
     }
     private final Settings rules;
-    private final Map<Sailor,BlockPos> work=new HashMap<>();
+    private final Map<Sailor,BlockPos> work=new HashMap<>(),stands=new HashMap<>();
     private final Map<Sailor,Integer> done=new HashMap<>();
     private ServerSubLevel patient;
     private long dose,idle;
@@ -94,17 +94,18 @@ final class Medics extends Social {
             for(var d:leaks) {
                 var pos=BlockPos.of(d.pos());
                 if(work.containsValue(pos)) continue;
-                var stand=s.deck().settle(Vec3.atBottomCenterOf(pos.relative(d.outside().getOpposite())));
-                if(stand==null || !s.reaches(stand)) continue;
+                var stand=s.footing(pos.relative(d.outside().getOpposite()));
+                if(stand==null) continue;
                 work.put(s,pos);
+                stands.put(s,stand);
                 done.put(s,0);
                 return;
             }
             bail(s);
             return;
         }
-        var stand=s.deck().settle(Vec3.atBottomCenterOf(goal.relative(hole.outside().getOpposite())));
-        if(stand==null) { work.remove(s); return; }
+        var stand=stands.get(s);
+        if(stand==null || !s.deck().stands(stand)) { work.remove(s); return; }
         s.go(s.deck().point(stand));
         if(!s.at(s.deck().point(stand))) return;
         s.face(goal.getCenter());

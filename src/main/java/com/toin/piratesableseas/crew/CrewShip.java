@@ -8,6 +8,7 @@ import com.toin.piratesableseas.navigation.CrewRig;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle;
 import dev.ryanhcode.sable.sublevel.*;
+import it.unimi.dsi.fastutil.longs.*;
 import java.util.*;
 import net.minecraft.core.*;
 import net.minecraft.nbt.*;
@@ -480,7 +481,7 @@ public final class CrewShip implements CrewedShip {
             if(open>=4) return;
             var pos=BlockPos.of(d.pos());
             if(!d.shipId().equals(self) || !d.leaks() || taken.contains(pos)) continue;
-            var stand=deck.settle(Vec3.atBottomCenterOf(pos.relative(d.outside().getOpposite())));
+            var stand=deck.reach(pos.relative(d.outside().getOpposite()),walkable());
             if(stand==null) continue;
             stations.add(new Station.Errand(this,Station.Errand.Job.PLUG,pos,deck.point(stand)));
             if(open++==0) shout("leak");
@@ -489,14 +490,15 @@ public final class CrewShip implements CrewedShip {
         for(var lost:CrewRig.wreckage(level,ship).entrySet()) {
             if(open>=4) return;
             if(taken.contains(lost.getKey()) || !plank(lost)) continue;
-            var stand=deck.settle(Vec3.atBottomCenterOf(lost.getKey()));
+            var stand=deck.reach(lost.getKey(),walkable());
             if(stand==null) continue;
             stations.add(new Station.Errand(this,Station.Errand.Job.PLANK,lost.getKey(),deck.point(stand)));
             open++;
         }
-        if(flood>.02 && open<4) {
+        for(int hands=flood>.08?3:flood>.006?1:0;hands>0 && open<4;hands--) {
             var low=puddle();
-            if(low!=null && !taken.contains(low)) { stations.add(new Station.Errand(this,Station.Errand.Job.BAIL,low,deck.point(low))); open++; }
+            var stand=low==null?null:deck.stands(low) && walkable().contains(low.asLong())?low:deck.reach(low,walkable());
+            if(stand!=null && !taken.contains(low)) { stations.add(new Station.Errand(this,Station.Errand.Job.BAIL,low,deck.point(stand))); taken.add(low); open++; }
         }
         if(quarry==null) house.rounds(4-open,taken);
     }
@@ -504,7 +506,24 @@ public final class CrewShip implements CrewedShip {
         return level.isEmptyBlock(lost.getKey()) && !lost.getValue().hasBlockEntity()
                 && lost.getValue().getCollisionShape(level,lost.getKey()).max(Direction.Axis.Y)>=1;
     }
-    /** A dry foothold beside water in the hold. */
+    private LongSet walkable=LongSets.EMPTY_SET;
+    private long walked=-10_000;
+    /** Every cell the crew can walk to from where they are. */
+    LongSet walkable() {
+        long now=level.getGameTime();
+        if(now-walked<100 && now>=walked && !walkable.isEmpty()) return walkable;
+        walked=now;
+        walkable=LongSets.EMPTY_SET;
+        for(var s:sailors) {
+            if(s.visiting() || s.mob==null) continue;
+            var cell=deck.settle(s.local);
+            if(cell==null || walkable.contains(cell.asLong())) continue;
+            var part=deck.region(cell);
+            if(part.size()>walkable.size()) walkable=part;
+        }
+        return walkable;
+    }
+    /** Water in the hold, close to the bottom. */
     private BlockPos puddle() {
         var box=ship.getPlot().getBoundingBox();
         if(box==null) return null;
@@ -512,7 +531,7 @@ public final class CrewShip implements CrewedShip {
         for(int i=0;i<60;i++) {
             var pos=new BlockPos(box.minX()+level.random.nextInt(box.maxX()-box.minX()+1),box.minY()+1+level.random.nextInt(4),
                     box.minZ()+level.random.nextInt(box.maxZ()-box.minZ()+1));
-            if(ShipFloodManager.levelAt(level,self,pos.getX(),pos.getY(),pos.getZ())>.05 && deck.stands(pos)) return pos;
+            if(ShipFloodManager.levelAt(level,self,pos.getX(),pos.getY(),pos.getZ())>.05) return pos;
         }
         return null;
     }
@@ -520,7 +539,7 @@ public final class CrewShip implements CrewedShip {
         return switch(e.job) {
             case PLUG -> { var d=HullDamageData.get(level).damage.get(e.pos.asLong()); yield d!=null && d.leaks(); }
             case PLANK -> CrewRig.wreckage(level,ship).containsKey(e.pos) && level.isEmptyBlock(e.pos);
-            case BAIL -> flood>.01 && quarry==null;
+            case BAIL -> flood>.001 && quarry==null;
             default -> house.needed(e);
         };
     }

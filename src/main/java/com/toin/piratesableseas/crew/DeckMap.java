@@ -53,6 +53,7 @@ final class DeckMap {
         return value;
     }
     private float read(BlockPos pos) {
+        if(level.getBlockState(pos).is(BlockTags.FIRE)) return NONE;
         double here=top(pos);
         if(here>.6) return NONE;
         if(top(pos.above())>0) return NONE;
@@ -74,6 +75,23 @@ final class DeckMap {
         for(var pos:BlockPos.betweenClosed(base.offset(-2,-2,-2),base.offset(2,1,2))) {
             if(!stands(pos)) continue;
             double d=point(pos).distanceToSqr(at);
+            if(d<close) { close=d; best=pos.immutable(); }
+        }
+        return best;
+    }
+
+    /**
+     * The footing among those cells from which somebody gets their hands on that block. Small hulls have no way below,
+     * so for a hole under the deck a board comes up and the work is done from above.
+     */
+    BlockPos reach(BlockPos at,LongSet cells) {
+        var near=settle(Vec3.atBottomCenterOf(at));
+        if(near!=null && !near.equals(at) && cells.contains(near.asLong())) return near;
+        BlockPos best=null;
+        double close=Double.MAX_VALUE;
+        for(var pos:BlockPos.betweenClosed(at.offset(-3,-3,-3),at.offset(3,7,3))) {
+            if(pos.equals(at) || pos.equals(at.below()) || !cells.contains(pos.asLong()) || !stands(pos)) continue;
+            double dx=pos.getX()-at.getX(),dy=pos.getY()-at.getY(),dz=pos.getZ()-at.getZ(),d=dx*dx+dz*dz+dy*dy*.3;
             if(d<close) { close=d; best=pos.immutable(); }
         }
         return best;

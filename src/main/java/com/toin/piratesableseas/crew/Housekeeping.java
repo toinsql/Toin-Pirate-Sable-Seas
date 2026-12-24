@@ -46,7 +46,7 @@ final class Housekeeping {
         for(var at:fires()) {
             if(open>=room) break;
             if(taken.contains(at)) continue;
-            var stand=beside(at);
+            var stand=near(at);
             if(stand==null) continue;
             crew.stations.add(new Errand(crew,Job.DOUSE,at,stand));
             open++;
@@ -116,6 +116,7 @@ final class Housekeeping {
                 level.sendParticles(ParticleTypes.CLOUD,at.x,at.y,at.z,14,.4,.3,.4,.03);
                 level.sendParticles(ParticleTypes.SPLASH,at.x,at.y+.3,at.z,30,.5,.2,.5,.1);
                 e.sound(SoundEvents.FIRE_EXTINGUISH,.8f,1);
+                crew.deck.forget();
             }
             case RING -> { if(level.getBlockState(e.pos).getBlock() instanceof BellBlock bell) bell.attemptToRing(level,e.pos,null); }
             case LIGHT -> {
@@ -206,7 +207,7 @@ final class Housekeeping {
         Vec3 best=null;
         double close=99;
         for(var cell:BlockPos.betweenClosed(at.offset(-2,-3,-2),at.offset(2,1,2))) {
-            if(cell.equals(at) || !crew.deck.stands(cell) || crew.level.getBlockState(cell).is(BlockTags.FIRE)) continue;
+            if(cell.equals(at) || !crew.deck.stands(cell) || !crew.walkable().contains(cell.asLong())) continue;
             double d=cell.distSqr(at);
             if(d>=close) continue;
             close=d;
@@ -214,18 +215,9 @@ final class Housekeeping {
         }
         return best;
     }
-    /** A carpenter reaches three blocks up the side and four down over the rail. */
     private Vec3 near(BlockPos at) {
-        Vec3 best=null;
-        double close=99;
-        for(var cell:BlockPos.betweenClosed(at.offset(-3,-3,-3),at.offset(3,4,3))) {
-            if(cell.equals(at) || cell.equals(at.below()) || !crew.deck.stands(cell)) continue;
-            double d=cell.distSqr(at);
-            if(d>=close) continue;
-            close=d;
-            best=crew.deck.point(cell);
-        }
-        return best;
+        var cell=crew.deck.reach(at,crew.walkable());
+        return cell==null?null:crew.deck.point(cell);
     }
     @Override public String toString() { return "madeira "+timber+" lampioes "+lamps.size()+" sinos "+bells.size()+" pecas "+(plan==null?0:plan.parts.size()); }
 }

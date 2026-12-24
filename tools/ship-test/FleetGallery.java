@@ -31,6 +31,8 @@ final class FleetGallery {
             case "cacada" -> monster();
             case "brulote" -> fire();
             case "esquadra" -> parade();
+            case "ancorado" -> anchored();
+            case "conserto" -> repairs();
             default -> { return false; }
         }
         return true;
@@ -178,5 +180,41 @@ final class FleetGallery {
         at(1422,l->l.setDayTime(12_600));
         look(1423,()->of("bards"),-30,11,-44,6,2,10);
         shot(1500,"d");
+    }
+    /** Dusk, the anchor goes down and the candles come on. In the morning two hands walk it home. */
+    private static void anchored() {
+        at(200,l->{ l.setDayTime(12_400); fleet.put("bards",launch(l,"bards",0,0,-60)); });
+        look(201,()->of("bards"),-9,7,17,0,2.5,4);
+        at(260,l->l.setDayTime(13_050));
+        for(int i=0;i<16;i++) shot(300+i*25,"a"+(char)('a'+i));
+        look(702,()->of("bards"),-4,6.5,-9,0,1.2,1);
+        for(int i=0;i<4;i++) shot(730+i*25,"b"+(char)('a'+i));
+        at(832,l->l.setDayTime(100));
+        look(833,()->of("bards"),-4.5,5.5,1,0,1,7);
+        for(int i=0;i<20;i++) shot(850+i*20,"c"+(char)('a'+i));
+        for(int i=0;i<24;i++) at(262+i*40,l->say("ancorado "+of("bards").house+" "+of("bards").stations.stream().filter(x->x instanceof Station.Capstan).map(x->((Station.Capstan)x).raised()+" "+(x.worker!=null)).toList()+" "+ShipTrials.state(of("bards"))));
+    }
+    /** Holes, fire and a yard on the ground, and what they do about it. */
+    private static void repairs() {
+        at(200,l->{
+            l.setDayTime(3500);
+            fleet.put("cutter",launch(l,"cutter",0,0,-60));
+        });
+        look(201,()->of("cutter"),13,9,2,0,2,2);
+        at(330,l->{
+            var s=of("cutter");
+            var box=s.ship.getPlot().getBoundingBox();
+            int rail=0,lit=0;
+            for(var pos:BlockPos.betweenClosed(s.anchor.offset(-5,0,-6),s.anchor.offset(5,6,8))) {
+                var id=net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(l.getBlockState(pos).getBlock()).getPath();
+                if(rail<14 && pos.getX()>s.anchor.getX() && (id.equals("birch_slab") || id.equals("birch_planks") || id.equals("warped_slab"))) { l.destroyBlock(pos.immutable(),false); rail++; }
+            }
+            for(var st:s.stations) if(st instanceof Station.Post && lit<4) for(var at:BlockPos.betweenClosed(BlockPos.containing(st.stand).offset(-1,0,-1),BlockPos.containing(st.stand).offset(1,0,1)))
+                if(lit<4 && l.isEmptyBlock(at) && l.getBlockState(at.below()).isSolid()) { l.setBlockAndUpdate(at.immutable(),net.minecraft.world.level.block.Blocks.FIRE.defaultBlockState()); lit++; }
+            for(int z=box.minZ()+6;z<box.maxZ()-4;z+=4) com.toin.piratesableseas.hull.HullDamageManager.puncture(l,new BlockPos(box.maxX(),box.minY()+3,z),null,false);
+            say("conserto borda "+rail+" fogo "+lit);
+        });
+        for(int i=0;i<40;i++) shot(332+i*20,"a"+(char)('a'+i/26)+(char)('a'+i%26));
+        for(int i=0;i<20;i++) at(334+i*40,l->say("conserto "+of("cutter").stations.stream().filter(x->x instanceof Station.Errand).map(x->((Station.Errand)x).job+(x.manned()?"+":"")).toList()+" "+of("cutter").house+" "+ShipTrials.state(of("cutter"))));
     }
 }

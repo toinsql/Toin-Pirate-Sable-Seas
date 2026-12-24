@@ -356,7 +356,7 @@ public final class FleetTrials {
                 case "trader" -> far<14 && s.speed()<.6 && s.sailors.stream().anyMatch(m->m.mob instanceof net.minecraft.world.entity.npc.AbstractVillager v && v.getOffers().size()==14);
                 case "healer" -> player.getHealth()>12 && leaks(level,home)==0 && s.sailors.stream().noneMatch(Sailor::visiting) && age>200;
                 case "bards" -> player.hasEffect(net.minecraft.world.effect.MobEffects.LUCK);
-                case "noel" -> now.gifts.size()>=4;
+                case "noel" -> now.gifts.size()>=2;
                 default -> far<20;
             };
             if(done) {

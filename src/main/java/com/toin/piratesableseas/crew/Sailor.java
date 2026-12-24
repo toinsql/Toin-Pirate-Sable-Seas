@@ -117,6 +117,11 @@ final class Sailor {
         // A blown up ladder must not strand the gun crew forever.
         if(abroad==null && path.isEmpty() && !from.equals(cell) && crew.level.random.nextInt(4)==0) local=deck.point(cell);
     }
+    /** Where to stand on the deck underfoot to work on that block. */
+    BlockPos footing(BlockPos at) {
+        var from=deck().settle(local);
+        return from==null?null:deck().reach(at,deck().region(from));
+    }
     /** A way to that cell of the deck underfoot. */
     boolean reaches(BlockPos cell) {
         var from=deck().settle(local);

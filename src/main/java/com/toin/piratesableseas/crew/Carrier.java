@@ -50,7 +50,7 @@ final class Carrier extends Social {
     }
     @Override protected boolean serve(long now,double gap) {
         // Somebody drifted off: wait until they are close enough to catch it.
-        if(!sack.isEmpty() && gap>16) return now-met<1200;
+        if(!sack.isEmpty() && gap>20) return now-met<1200;
         gesture(Role.CAPTAIN,Act.WAVE,ItemStack.EMPTY);
         if(!sack.isEmpty()) gesture(Role.MARINE,Act.THROW,sack.peek()); else gesture(Role.MARINE,Act.WAVE,ItemStack.EMPTY);
         if(!sack.isEmpty() && now>=next) {
