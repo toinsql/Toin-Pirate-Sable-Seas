@@ -62,7 +62,7 @@ public final class SeaField {
         tick=level.getGameTime();
         beach=false;
         int sea=level.getSeaLevel();
-        reach=REACH+SeaSwell.peak(level);
+        reach=REACH+SeaSwell.peak(level,x0,z0,x1,z1);
         ocean=level.dimension()==Level.OVERWORLD && y0<sea+reach && y1>sea-16 && x1-x0<1024 && z1-z0<1024;
         if(!ocean)return;
         step=Math.max(1.5,Math.max(x1-x0,z1-z0)/SPANS);

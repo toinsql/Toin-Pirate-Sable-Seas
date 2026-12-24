@@ -127,6 +127,12 @@ public final class LiveWater {
         var w=ready(level);
         return w==null?0:w.grid.peak;
     }
+    /** The most it rises within these bounds. */
+    public static double peak(Level level,double x0,double z0,double x1,double z1) {
+        if(!some) return 0;
+        var w=ready(level);
+        return w==null?0:w.grid.peak(x0,z0,x1,z1);
+    }
     /** Everything about one place. False when nothing moves there. Speeds are blocks per tick, calmed by the shore. */
     public static boolean sample(Level level,double x,double z,WaterGrid.Spot out) {
         if(!some) return false;

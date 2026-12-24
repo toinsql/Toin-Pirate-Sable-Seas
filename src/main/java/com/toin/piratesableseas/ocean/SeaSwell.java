@@ -68,8 +68,12 @@ public final class SeaSwell {
         }
     }
     /** The most that any of them lifts the sea right now. The usual reach over sea level goes up by this. */
-    public static double peak(Level level) {
-        double top=com.toin.piratesableseas.water.LiveWater.peak(level);
+    public static double peak(Level level) { return walls(level,com.toin.piratesableseas.water.LiveWater.peak(level)); }
+    /** The same around one place: water that a giant heaves up far away is no reason to look higher here. */
+    public static double peak(Level level,double x0,double z0,double x1,double z1) { return walls(level,com.toin.piratesableseas.water.LiveWater.peak(level,x0,z0,x1,z1)); }
+    /** Only the tall walls, without the water that moves by itself. */
+    public static double wall(Level level) { return walls(level,0); }
+    private static double walls(Level level,double top) {
         if(!some || level==null) return top;
         var list=ALL.get(level);
         if(list==null) return top;

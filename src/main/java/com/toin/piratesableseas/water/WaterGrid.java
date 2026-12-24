@@ -404,6 +404,14 @@ public final class WaterGrid {
         int i=at(x,z);
         return t.was[i]*(1-part)+t.h[i]*part;
     }
+    /** The most that any cell stands off its rest within these bounds, by whole tiles. */
+    public float peak(double x0,double z0,double x1,double z1) {
+        float top=0;
+        int a=(int)Math.floor(x0)>>4,b=(int)Math.floor(x1)>>4,c=(int)Math.floor(z0)>>4,d=(int)Math.floor(z1)>>4;
+        if((long)(b-a+1)*(d-c+1)>live.size()) { for(var t:live) if(t.x>=a && t.x<=b && t.z>=c && t.z<=d) top=Math.max(top,t.peak); }
+        else for(int z=c;z<=d;z++) for(int x=a;x<=b;x++) { var t=find(x,z); if(t!=null) top=Math.max(top,t.peak); }
+        return top;
+    }
     public float foam(int x,int z) {
         if(live.isEmpty()) return 0;
         var t=find(x>>4,z>>4);

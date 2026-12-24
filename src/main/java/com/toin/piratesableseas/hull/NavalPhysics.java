@@ -151,7 +151,7 @@ public final class NavalPhysics {
     private static final double SPRAY=.14;
     /** The front of a giant wave climbs faster than anything can follow back down. Without this whole ships fly off its crest. */
     private static boolean leaving(ServerLevel l,ServerSubLevel ship,Vector3d v,double dry){
-        return dry>.05 && v.y>1.5 && SeaSwell.peak(l)>5 && l.dimension()==Level.OVERWORLD && ship.boundingBox().minY()<l.getSeaLevel()+32;
+        return dry>.05 && v.y>1.5 && SeaSwell.wall(l)>5 && l.dimension()==Level.OVERWORLD && ship.boundingBox().minY()<l.getSeaLevel()+32;
     }
     public static boolean tick(ServerLevel l,ServerSubLevel ship){
         var map=HullInteriorManager.getOrCompute(l,ship,l.getGameTime());
