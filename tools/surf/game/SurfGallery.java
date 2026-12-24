@@ -112,6 +112,7 @@ public final class SurfGallery {
             }
             say("praia " + coast);
             begun = level.getGameTime();
+            level.getServer().tickRateManager().setTickRate(Float.parseFloat(System.getProperty("sableseas.surfRate", "20")));
             stand(-2, 2.2, -10, 10, 1.2, 14);
             scene();
             return;
@@ -145,14 +146,12 @@ public final class SurfGallery {
 
     /** Beaches of the world's biome map, a few hundred blocks apart. */
     private static void candidates(ServerLevel l) {
-        boolean stony = SCENE.equals("falesia");
         // Já conferidas na semente 771.
-        if (!stony) tries.addAll(List.of(new BlockPos(-4261, 63, 1699), new BlockPos(3891, 63, 1488), new BlockPos(2027, 63, -1406)));
+        tries.addAll(List.of(new BlockPos(-4261, 63, 1699), new BlockPos(3891, 63, 1488), new BlockPos(2027, 63, -1406)));
         for (int i = 0; i < 14; i++) {
             double a = i * 2.399, r = 500 + 420 * i;
             var from = new BlockPos((int) (Math.cos(a) * r), 63, (int) (Math.sin(a) * r));
-            var found = l.findClosestBiome3d(b -> stony ? b.is(ResourceKey.create(Registries.BIOME, ResourceLocation.withDefaultNamespace("stony_shore")))
-                    : b.is(BiomeTags.IS_BEACH) && !b.is(ResourceKey.create(Registries.BIOME, ResourceLocation.withDefaultNamespace("snowy_beach"))), from, 900, 32, 64);
+            var found = l.findClosestBiome3d(b -> b.is(BiomeTags.IS_BEACH) && !b.is(ResourceKey.create(Registries.BIOME, ResourceLocation.withDefaultNamespace("snowy_beach"))), from, 900, 32, 64);
             if (found != null && tries.stream().noneMatch(p -> p.distManhattan(found.getFirst()) < 200)) tries.add(found.getFirst().atY(63));
         }
         say("candidatas " + tries.size());
@@ -164,10 +163,9 @@ public final class SurfGallery {
         return 12;
     }
 
-    /** A sandy beach (or a cliff) with nothing but open sea in front of it. */
+    /** A sandy beach with nothing but open sea in front of it. */
     private static Coast search(ServerLevel l, BlockPos c) {
         Coast top = null;
-        boolean cliff = SCENE.equals("falesia");
         for (int x = c.getX() - 72; x <= c.getX() + 72; x += 3) for (int z = c.getZ() - 72; z <= c.getZ() + 72; z += 3) {
             if (depth(l, x, z) != 0 || l.getBlockState(new BlockPos(x, 62, z)).isAir()) continue;
             for (int side = 0; side < 4; side++) {
@@ -186,10 +184,6 @@ public final class SurfGallery {
                     for (int k = -8; k <= 8; k++) {
                         int px = sx + dx * k, pz = sz + dz * k;
                         if (depth(l, px, pz) != 0 || depth(l, px + dx, pz + dz) == 0) continue;
-                        if (cliff) {
-                            if (!l.getBlockState(new BlockPos(px, 65, pz)).isAir() && depth(l, px + dx, pz + dz) > 2) score += 0.045;
-                            break;
-                        }
                         for (int in = 0; in < 6; in++) {
                             var p = new BlockPos(px - dx * in, 62, pz - dz * in);
                             if (l.getBlockState(p).is(Blocks.SAND) && l.getBlockState(p.above(2)).isAir()) score += 0.007;
@@ -230,7 +224,7 @@ public final class SurfGallery {
         at(200, l -> say(String.format(Locale.ROOT, "leitura %d chunks %.1f ms, %d tiles resolvidos em %.1f ms, fora da thread do jogo",
                 SurfWorld.chunksRead, SurfWorld.readNanos / 1e6, SurfWorld.tilesSolved, SurfWorld.solveNanos / 1e6)));
         switch (SCENE) {
-            case "praia", "falesia" -> {
+            case "praia" -> {
                 look(1, -3, 2.4, -12, 9, 1.0, 10);
                 series(320, "beira", 9, 20);
                 look(520, 9, 1.9, -13, 13, 1.1, 9);
@@ -241,6 +235,21 @@ public final class SurfGallery {
                 series(970, "alto", 5, 34);
                 look(1150, -4.5, 1.7, -4, 3, 0.2, 3);
                 series(1180, "areia", 9, 20);
+            }
+            case "falesia" -> {
+                at(20, SurfGallery::quay);
+                look(1, 13, 5, -24, 6, 1.5, 4);
+                series(320, "lado", 14, 12);
+                look(510, 2, 9, -10, 8, 0, 6);
+                series(550, "cima", 8, 20);
+            }
+            case "vitrine" -> {
+                look(1, -3, 2.4, -12, 9, 1.0, 10);
+                series(260, "beira", 5, 34);
+                look(420, -14, 17, -18, 10, 0, 12);
+                series(450, "alto", 3, 34);
+                look(550, -4.5, 1.7, -4, 3, 0.2, 3);
+                series(570, "areia", 3, 34);
             }
             case "terra" -> {
                 at(20, SurfGallery::patchwork);
@@ -264,6 +273,15 @@ public final class SurfGallery {
             }
             default -> say("cena desconhecida " + SCENE);
         }
+    }
+
+    /** A tall quay along the beach, for the waves to run into. */
+    private static void quay(ServerLevel l) {
+        for (int along = -30; along <= 30; along++) for (int out = -8; out <= 7; out++) {
+            var at = BlockPos.containing(place(out, 0, along));
+            for (int y = 44; y <= 69; y++) l.setBlock(at.atY(y), (y > 66 ? Blocks.MOSSY_STONE_BRICKS : Blocks.STONE_BRICKS).defaultBlockState(), 2);
+        }
+        say("muralha pronta");
     }
 
     /** A strip of beach in other materials: grass, dirt, stone, planks, wool, gravel and concrete. */

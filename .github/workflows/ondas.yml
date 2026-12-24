@@ -1,6 +1,8 @@
 # Compila e testa as ondas (só a branch "ondas-e-praias" dispara).
 #   [fotos:praia,terra]  cenas no jogo, com fotos, uma máquina por cena
 #   [fotos:praia+iris]   a mesma cena com Sodium e Iris instalados
+#   [fotos:vitrine+bsl-shaders]  com um pacote de shaders do Modrinth no perfil mais leve
+#   [servidor]           os testes de mar e de navios que já existiam, num servidor dedicado com as ondas dentro
 #   [api:pkg.Classe]     assinaturas de classes do Minecraft/NeoForge
 # Os resultados vão para as branches ondas-ci/<trabalho>, separadas das outras tarefas.
 name: ondas
@@ -25,7 +27,8 @@ jobs:
           line=$(printf '%s' "$MSG" | tr '\n' ' ')
           {
             echo build
-            printf '%s' "$line" | sed -n 's/.*\[fotos:\([A-Za-z0-9_,+]*\)\].*/\1/p' | tr ',' '\n' | sed 's/^/fotos:/'
+            case "$line" in *'[servidor]'*) echo servidor:mar; echo servidor:navios;; esac
+            printf '%s' "$line" | sed -n 's/.*\[fotos:\([A-Za-z0-9_,+-]*\)\].*/\1/p' | tr ',' '\n' | sed 's/^/fotos:/'
           } | grep -v ':$' | jq -R . | jq -sc . | sed 's/^/jobs=/' >> "$GITHUB_OUTPUT"
   run:
     needs: plan
@@ -61,7 +64,19 @@ jobs:
         run: |
           mkdir -p out/fotos && chmod +x gradlew
           what=${JOB#*:} extra=
-          case "$what" in *+iris) what=${what%+iris}; extra=-Piris ;; esac
+          if [ "${JOB%%:*}" = servidor ]; then
+            tools/ship-test/fetch-cannons.sh run/cannons > out/cannons.txt
+            case "$what" in
+              mar) timeout 1800 ./gradlew -I tools/verify-navigation.gradle runNavigationTest --console=plain > out/run.log 2>&1 || echo "exit $?" >> out/run.log ;;
+              navios) timeout 1800 ./gradlew -I tools/verify-ships.gradle runShipTest "-Ptests=" --console=plain > out/run.log 2>&1 || echo "exit $?" >> out/run.log ;;
+            esac
+            grep -E 'NAVIOS|GameTest|FAIL|PASS|tests? (passed|failed)|Exception|Caused by|exit ' out/run.log | tail -150 || true
+            exit 0
+          fi
+          case "$what" in
+            *+iris) what=${what%+iris}; extra=-Piris ;;
+            *+*) python3 tools/surf/shader-profile.py "${what#*+}" build/surf-gallery | tee out/pacote.txt; what=${what%%+*}; extra="-Piris -Ppack -Prate=5" ;;
+          esac
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils libopenal1 pngquant >/dev/null
           export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe ALSOFT_DRIVERS=null
           timeout 2400 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew -I tools/surf/verify-surf.gradle runSurfGallery "-Pscene=$what" $extra --console=plain > out/run.log 2>&1 || echo "exit $?" >> out/run.log

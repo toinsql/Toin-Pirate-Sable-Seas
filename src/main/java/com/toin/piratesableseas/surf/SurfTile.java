@@ -25,6 +25,8 @@ public final class SurfTile {
     public final float[] swell = new float[N * N];
     /** How much taller the water depth makes it. */
     public final float[] growth = new float[N * N];
+    /** Blocks per second of a crest here. */
+    public final float[] speed = new float[N * N];
     /** Density of the thin lines of old foam that show the water moving. */
     public final float[] lines = new float[N * N];
     /** Unit vector towards the beach. */
@@ -69,6 +71,7 @@ public final class SurfTile {
             int c = corner(cx, cz), wx = x + cx, wz = z + cz;
             swell[c] = energy[c] * (float) (1 - SurfMath.smooth(SurfMath.GROWN, SurfMath.FEEL, distance[c]));
             growth[c] = (float) SurfMath.growth(depth[c]);
+            speed[c] = (float) SurfMath.speed(depth[c]);
             double place = Math.sin(wx * 0.061 + wz * 0.023 + 1) + Math.sin(wz * 0.071 - wx * 0.031 + 4) + Math.sin((wx + wz) * 0.027);
             lines[c] = 0.17f * swell[c] * (float) SurfMath.smooth(-0.5, 1.6, place);
         }

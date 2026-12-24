@@ -210,7 +210,8 @@ public final class SurfMesher {
         double sea0 = sea.height(wx - toX * back, wz - toZ * back), sea1 = sea.height(wx, wz);
         double reach = 2.2 * height, sea2 = sea.height(wx + toX * reach, wz + toZ * reach);
         double rough = SurfMath.smooth(3.1, 4, pose) * height, seconds = train.seconds;
-        double solid = Math.min(1, height * 3.5);
+        // Far out the wave is a swelling of the sea that is already drawn there. It gets a body of its own as it stands up.
+        double solid = Math.min(1, height * 3.5) * (0.58 + 0.42 * SurfMath.smooth(0.25, 1.1, pose));
         // Phases use plain coordinates: projecting them on a turning direction would tear far from the origin.
         double place = wx * 1.31 + wz * 1.13, px = wx - wrapX, pz = wz - wrapZ;
         for (int p : SKIN[detail]) {
@@ -367,7 +368,7 @@ public final class SurfMesher {
             if (after < -2.6) break;
             if (after > TRAIL) continue;
             double offshore = swell(tile, train, slot, c), strain = offshore * tile.shoaling[c];
-            moved += SurfMath.carry(after) * SurfMath.slosh(offshore * tile.growth[c]);
+            moved += SurfMath.carry(after) * SurfMath.slosh(offshore * tile.growth[c], tile.speed[c]);
             if (strain <= 1 || after <= -0.3) continue;
             density = after >= 0.4 ? 0 : density * (1 - SurfMath.smooth(-0.3, 0.4, after));
             density = Math.max(density, foam(strain, after));

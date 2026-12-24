@@ -67,6 +67,14 @@ class SurfTest {
         }
     }
 
+    @Test void theWaterNeverOutrunsTheCrestThatCarriesIt() {
+        for (double depth = 0.3; depth < 12; depth += 0.7) {
+            double crest = SurfMath.speed(depth);
+            for (double after = -3; after < 9; after += 0.05)
+                assertTrue(Math.abs(SurfMath.current(after)) * SurfMath.slosh(4, crest) < 0.85 * crest, depth + " " + after);
+        }
+    }
+
     @Test void neighbouringTilesMeetWithoutASeam() {
         Land bay = (x, z) -> {
             double shore = 9 * Math.sin(x * 0.06) + 5 * Math.sin(x * 0.15 + 1);

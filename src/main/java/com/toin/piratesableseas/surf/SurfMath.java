@@ -77,9 +77,9 @@ public final class SurfMath {
 
     private static final double PULL = -2.6, SHOVE = 0.5, CARRIED = 0.9, REST = 7.8, OUT = 0.38;
 
-    /** Blocks the water travels under a wave of this height. */
-    public static double slosh(double height) {
-        return 1.45 * Math.min(height, 2);
+    /** Blocks the water travels under a wave of this height. Never faster than the crest that carries it. */
+    public static double slosh(double height, double speed) {
+        return Math.min(1.45 * Math.min(height, 2), 0.52 * speed);
     }
 
     /** Farthest run of a swash, in blocks over flat ground. Repeated in surf.glsl. */

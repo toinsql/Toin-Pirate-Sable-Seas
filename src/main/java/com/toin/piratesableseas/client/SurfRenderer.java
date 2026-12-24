@@ -263,6 +263,10 @@ final class SurfRenderer {
         float u0 = water.getU0(), du = water.getU1() - u0, v0 = water.getV0(), dv = water.getV1() - v0;
         Object iris = gameTime < 0 ? null : IrisCompat.findBlockSensitiveBuilder(out);
         int block = iris == null ? 0 : IrisCompat.getWaterBlockId(gameTime);
+        // A pack sorts the skin in with the ocean, and either can hide the other. There the skin has to pass for the sea
+        // itself: no thin edges, and nothing where the wave barely lifts off the water.
+        boolean pack = gameTime >= 0;
+        float thin = pack ? 0.5f : 0.02f;
         for (int s = 0; s < m.slices; s++) {
             int a = m.sliceA[s], b = m.sliceB[s];
             int[] points = SurfMesher.SKIN[m.sliceDetail[s]];
@@ -274,7 +278,7 @@ final class SurfRenderer {
             for (int k = 1; k < points.length; k++) {
                 int i0 = a * SurfMesher.P + points[k - 1], i1 = b * SurfMesher.P + points[k - 1];
                 int i2 = b * SurfMesher.P + points[k], i3 = a * SurfMesher.P + points[k];
-                if (m.alpha[i0] + m.alpha[i1] + m.alpha[i2] + m.alpha[i3] < 0.02f) continue;
+                if (m.alpha[i0] + m.alpha[i1] + m.alpha[i2] + m.alpha[i3] < thin) continue;
                 if (hull && (aboard(hulls, m.x[i0], m.y[i0], m.z[i0]) || aboard(hulls, m.x[i2], m.y[i2], m.z[i2]))) continue;
                 quad[0] = i0;
                 quad[1] = i1;
@@ -300,7 +304,7 @@ final class SurfRenderer {
                     g = (g + (0.92f - g) * glow) * shade;
                     bl = (bl + (0.90f - bl) * glow) * shade;
                     out.addVertex(pose, x, y, z)
-                            .setColor(FastColor.ARGB32.color(tone((0.62f + sky * 0.27f) * m.alpha[i]), tone(r), tone(g), tone(bl)))
+                            .setColor(FastColor.ARGB32.color(tone((0.62f + sky * 0.27f) * (pack ? 1 : m.alpha[i])), tone(r), tone(g), tone(bl)))
                             .setUv(q == 1 || q == 2 ? u0 + du : u0, q > 1 ? t + step : t)
                             .setLight(frameLight[q == 1 || q == 2 ? b : a])
                             .setNormal(nx * flip, ny * flip, nz * flip);
@@ -359,10 +363,13 @@ final class SurfRenderer {
         }
     }
 
+    private static final float CLOSER = 0.998f;
+
     private static void onSkin(VertexConsumer out, Matrix4f pose, int i, int light) {
         var m = MESHER;
         float density = m.foam[i] * Math.min(1, m.alpha[i] * 1.2f + 0.1f * m.foam[i]);
-        out.addVertex(pose, m.x[i], m.y[i] + 0.01f, m.z[i])
+        // Pulled straight towards the eye: closer than the skin, over exactly the same pixels.
+        out.addVertex(pose, m.x[i] * CLOSER, m.y[i] * CLOSER, m.z[i] * CLOSER)
                 .setColor(FastColor.ARGB32.color(tone(density), tone(m.glow[i] * m.alpha[i]), tone(m.shade[i]), 0))
                 .setUv(m.u[i], m.v[i]).setLight(light);
     }

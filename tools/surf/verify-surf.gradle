@@ -1,5 +1,6 @@
 // ./gradlew -I tools/surf/verify-surf.gradle runSurfGallery -Pscene=praia --no-daemon
-// -Piris instala Sodium, Iris e o shader pack de teste.
+// -Piris instala Sodium, Iris e o shader pack de teste. Com -Ppack fica o pacote que shader-profile.py deixou ligado.
+// -Prate=5 desacelera o jogo para máquinas que não acompanham.
 gradle.beforeProject { project ->
     project.pluginManager.withPlugin('net.neoforged.moddev') {
         project.sourceSets.main.java.srcDir('tools/surf/game')
@@ -14,7 +15,7 @@ gradle.beforeProject { project ->
                 def game = dir.get()
                 game.dir('config').asFile.mkdirs()
                 game.file('config/fml.toml').asFile.text = 'earlyWindowControl = false\n'
-                if(project.hasProperty('iris')) {
+                if(project.hasProperty('iris') && !project.hasProperty('pack')) {
                     project.copy { from 'tools/surf/shaderpack'; into game.dir('shaderpacks/ondas-teste') }
                     game.file('config/iris.properties').asFile.text = 'enableShaders=true\nshaderPack=ondas-teste\n'
                 }
@@ -25,6 +26,7 @@ gradle.beforeProject { project ->
             client()
             gameDirectory.set(dir)
             systemProperty('sableseas.surfGallery', project.findProperty('scene')?.toString() ?: 'praia')
+            systemProperty('sableseas.surfRate', project.findProperty('rate')?.toString() ?: '20')
             taskBefore(mods)
         }
     }

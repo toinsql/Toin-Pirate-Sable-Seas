@@ -32,7 +32,8 @@ void main() {
     float grains = smoothstep(1.02 - 0.55 * density, 1.10 - 0.55 * density, texture(Sampler0, pattern * 6.1).a);
     cover = mix(cover, clamp(cloud * 0.92 + grains * 0.55 * smoothstep(0.0, 0.2, density), 0.0, 1.0), mist);
     if (cover < 0.01) discard;
-    vec3 color = surfWhite(coarse, fine) * light * (0.55 + 0.45 * shade) * ColorModulator.rgb;
+    vec3 white = mix(surfWhite(coarse, fine), vec3(0.98, 1.0, 1.0), mist * 0.8);
+    vec3 color = white * light * (0.55 + 0.45 * shade) * ColorModulator.rgb;
     if (NightGlow > 0.0) color += surfGlow(coarse, fine, NightGlow * (0.75 * density * density + 0.5 * streaks));
     float fog = smoothstep(FogStart, FogEnd, vertexDistance);
     fragColor = vec4(mix(color, FogColor.rgb, fog), cover * 0.96 * (1.0 - fog));
