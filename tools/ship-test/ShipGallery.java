@@ -35,7 +35,7 @@ public final class ShipGallery {
     private static CrewShip a,b;
     /** Camera: ship, offset in metres (starboard, up, ahead) and the same for the point it looks at. */
     static CrewShip subject;
-    private static Vec3 eye=Vec3.ZERO,aim=Vec3.ZERO;
+    static Vec3 eye=Vec3.ZERO,aim=Vec3.ZERO;
     static Supplier<Vec3> focus;
     private static final TreeMap<Long,List<Consumer<ServerLevel>>> script=new TreeMap<>();
 

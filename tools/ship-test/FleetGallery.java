@@ -20,7 +20,8 @@ final class FleetGallery {
             case "frota1" -> portraits("canoe","skiff","fisher","thief","courier");
             case "frota2" -> portraits("trader","cutter","healer","gunboat","fireship");
             case "frota3" -> portraits("hunter","bards","noel","smuggler");
-            case "assalto" -> robbery();
+            case "assalto" -> robbery("trader",false);
+            case "abordagem" -> robbery("noel",true);
             case "festa" -> visit("bards",13_600,900,Items.AIR);
             case "correio" -> visit("courier",3500,700,Items.AIR);
             case "natal" -> visit("noel",12_900,700,Items.AIR);
@@ -61,11 +62,11 @@ final class FleetGallery {
         p.teleportTo(l,at.x,at.y,at.z,p.getYRot(),0);
     }
     /** Thieves at a player's boat. */
-    private static void robbery() {
+    private static void robbery(String victim,boolean close) {
         at(200,l->{
-            l.setDayTime(12_700);
+            l.setDayTime(close?11_800:12_700);
             CrewConfig.witness.set(false);
-            var shop=launch(l,"trader",0,0,-60);
+            var shop=launch(l,victim,0,0,-60);
             fleet.put("loja",shop);
             for(var man:List.copyOf(shop.sailors)) man.mob.discard();
             shop.disband();
@@ -73,7 +74,15 @@ final class FleetGallery {
             fleet.put("ladroes",launch(l,"thief",-34,40,-60));
         });
         look(201,()->of("ladroes"),-20,13,-14,3,2,2);
-        for(int i=0;i<34;i++) shot(300+i*30,"a"+(char)('a'+i/26)+(char)('a'+i%26));
+        // Over the thieves' shoulders, whichever side they came from.
+        if(close) for(int t=300;t<1300;t++) at(t,l->{
+            var from=of("ladroes");
+            double h=from.heading(),fx=Seamanship.x(h),fz=Seamanship.z(h),dx=of("loja").position().x-from.position().x,dz=of("loja").position().z-from.position().z,far=Math.max(1,Math.hypot(dx,dz));
+            double ahead=(dx*fx+dz*fz)/far,side=(-dx*fz+dz*fx)/far;
+            eye=new Vec3(-side*9,8.5,-ahead*9-5);
+            aim=new Vec3(side*4,1.5,ahead*4+1);
+        });
+        for(int i=0;i<(close?60:34);i++) shot(close?520+i*12:300+i*30,"a"+(char)('a'+i/26)+(char)('a'+i%26));
         for(int i=0;i<20;i++) at(260+i*60,l->say("assalto "+of("ladroes").habits.values()+" "+ShipTrials.state(of("ladroes"))));
     }
     /** A friendly ship beside a player who stands on a boat of their own. */
