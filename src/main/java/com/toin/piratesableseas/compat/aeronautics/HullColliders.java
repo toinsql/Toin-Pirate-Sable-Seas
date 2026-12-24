@@ -11,8 +11,8 @@ public final class HullColliders extends RapierVoxelColliderBakery {
     public HullColliders(BlockGetter level){super(level);}
 
     /**
-     * The cable leaves through the capstan's foot. Sable only ignores the contact between a rope and the body it hangs from
-     * when the rope was the younger of the two in memory, and otherwise the cable end pushes the bow down until she capsizes.
+     * The cable leaves through the capstan's foot. Once a long rope has left the world, later ones may touch the body they
+     * hang from: the cable end then pushed the bow down until she capsized. Nothing solid may stand around it.
      */
     @Override
     public RapierVoxelColliderData getPhysicsDataForBlock(BlockState state){

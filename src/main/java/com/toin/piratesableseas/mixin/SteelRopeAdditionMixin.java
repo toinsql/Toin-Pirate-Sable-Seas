@@ -19,6 +19,6 @@ public abstract class SteelRopeAdditionMixin {
     @Inject(method = "onAddition", at = @At("HEAD"))
     private void sableseas$keepAnchorCable(SubLevelPhysicsSystem physics, CallbackInfo callback) {
         if (AnchorRope.radius > 0 && AnchorRope.holds((RopePhysicsObject) (Object) this, physics.getLevel()))
-            collisionRadius = AnchorRope.thin > 0 ? AnchorRope.thin : AnchorRope.radius;
+            collisionRadius = AnchorRope.radius;
     }
 }

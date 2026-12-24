@@ -322,11 +322,9 @@ public final class OpenSea {
                 var m=all.get(i);
                 if(i==0 && m.capstan.hasRope()) say("ancora raio do cabo %.3f",m.capstan.getBehavior().getOwnedStrand().getCollisionRadius());
                 if(i%2==1) RigidBodyHandle.of(m.hull.ship).addLinearAndAngularVelocity(new Vector3d(0,0,-4),new Vector3d());
-                m.capstan.trial=flag("semtrava")?4:flag("semponta")?3:0;
-                if(m.capstan.hasRope() && !flag("quieta")) m.capstan.toggle();
+                if(m.capstan.hasRope()) m.capstan.toggle();
             }
         });
-        if(flag("cedo")) test.runAfterDelay(175,()->{ for(var m:all) { var h=body(l,m); if(h!=null) drop(h); drop(m.hull.ship); } retire(free); all.clear(); });
         for(int t=151;t<=2200;t+=1) { int now=t; test.runAfterDelay(t,()->{
             for(var m:all) {
                 var s=m.capstan.getAnchorState().name();
@@ -358,20 +356,17 @@ public final class OpenSea {
         }); }
         test.runAfterDelay(2210,()->{
             var bad=new ArrayList<String>();
-            if(flag("cedo")) { test.succeed(); return; }
             double mean=loose[1]/loose[2];
             say("ancora soltos: flutuam %.2f em media e %.2f no pior, inclinam ate %.1f %.1f %.1f",mean,loose[0],free.get(0).tilt,free.get(1).tilt,free.get(2).tilt);
             retire(free);
             for(var m:all) {
                 if(m.lost) bad.add(m.place+" perdeu o cabo");
-                if(flag("corta")) m.capstan.getBehavior().destroyRope(null,null,false);
-                if(m.edge) { if(flag("tudo")) { var h=body(l,m); if(h!=null) drop(h); } drop(m.hull.ship); continue; }
+                if(m.edge) { drop(m.hull.ship); continue; }
                 if(m.mean/m.n<mean-.6 || m.deepest<loose[0]-1.5) bad.add(m.place+" puxou o navio pra baixo ("+m.mean/m.n+", "+m.deepest+")");
                 if(m.hull.tilt>45) bad.add(m.place+" quase virou ("+m.hull.tilt+")");
                 if(m.floating) bad.add(m.place+" ficou presa no meio da agua");
                 if(m.under) bad.add(m.place+" atravessou o chao");
                 var end=m.capstan.hasRope()?m.capstan.getBehavior().getOwnedStrand().getAttachment(dev.simulated_team.simulated.content.blocks.rope.strand.server.RopeAttachmentPoint.END):null;
-                if(flag("antes")) drop(m.hull.ship);
                 if(end!=null && Sable.HELPER.getContaining(l,end.blockAttachment()) instanceof ServerSubLevel h) drop(h);
                 drop(m.hull.ship);
             }
@@ -386,10 +381,6 @@ public final class OpenSea {
         if(l.getBlockState(p).isCollisionShapeFullBlock(l,p)) return -1;
         while(p.getY()>0 && l.getBlockState(p).getCollisionShape(l,p).isEmpty()) p.move(Direction.DOWN);
         return head.y-p.getY()-1;
-    }
-    private static String card(ServerSubLevel s) {
-        var b=s.getPlot().getBoundingBox(); var c=s.getMassTracker().getCenterOfMass();
-        return String.format(Locale.ROOT,"%d;m%.1f;%dx%dx%d;%d,%d,%d;c%.1f,%.1f,%.1f",s.getRuntimeId(),s.getMassTracker().getMass(),b.maxX()-b.minX()+1,b.maxY()-b.minY()+1,b.maxZ()-b.minZ()+1,b.minX(),b.minY(),b.minZ(),c.x()-b.minX(),c.y()-b.minY(),c.z()-b.minZ());
     }
     private static ServerSubLevel body(ServerLevel l,Mooring m) {
         var strand=m.capstan.hasRope()?m.capstan.getBehavior().getOwnedStrand():null;
@@ -489,7 +480,11 @@ public final class OpenSea {
     }
     private static double at(List<Double> v,double share) { var s=v.stream().sorted().toList(); return s.get(Math.min(s.size()-1,(int)(share*s.size()))); }
 
-    /** Eighty-four hulls let go a second after they are fitted, while they still settle. None may stand on her nose. */
+    /**
+     * Eighty-four hulls let go a second after they are fitted, while they still settle. None may stand on her nose.
+     * "fase1" to "fase8" start at another moment of the sea. "presa" keeps the anchors up: run it after "ancora", whose long
+     * cables leave the physics engine's memory in another order.
+     */
     @GameTest(templateNamespace="minecraft",template="igloo/top",batch="mar14",timeoutTicks=5500)
     public static void largada(GameTestHelper test) {
         if(skip(test,"largada")) return;
@@ -497,23 +492,18 @@ public final class OpenSea {
         sea(l);
         OceanCurrents.setEnabled(false);
         var all=new ArrayList<Mooring>();
-        int phase=0; for(int k=1;k<9;k++) if(flag("fase"+k)) phase=k*430;
-        int from=phase;
+        int from=430*java.util.stream.IntStream.range(1,9).filter(k->flag("fase"+k)).max().orElse(0);
         test.runAfterDelay(from+20,()->{
             for(int i=0;i<84;i++) { var m=new Mooring(); int x=40+34*(i%12),z=32+44*(i/12); m.place=x+","+z; m.mean=1; m.hull=launch(l,"ancorado",new BlockPos(x,63,z),moored()); all.add(m); }
         });
-        test.runAfterDelay(from+80,()->{ for(var m:all) { m.capstan=capstan(l,m.hull); if(flag("fino")) com.toin.piratesableseas.anchor.AnchorRope.thin=.01; if(!flag("sem")) m.last=connect(l,m.capstan,ModBlocks.ANCHOR_HEAD_SMALL.get()); } });
-        test.runAfterDelay(from+100,()->{ for(int i=0;i<all.size();i++) { var m=all.get(i); m.capstan.trial=(i/12+i%12)%4; if(!flag("presa") && !flag("sem")) m.capstan.toggle(); } });
+        test.runAfterDelay(from+80,()->{ for(var m:all) { m.capstan=capstan(l,m.hull); m.last=connect(l,m.capstan,ModBlocks.ANCHOR_HEAD_SMALL.get()); } });
+        test.runAfterDelay(from+100,()->{ if(!flag("presa")) for(var m:all) m.capstan.toggle(); });
         for(int t=101;t<=900;t++) { int now=t; test.runAfterDelay(from+t,()->{ for(var m:all) {
             double up=m.hull.up(); m.mean=Math.min(m.mean,up);
             if(up<.85 && now>=m.n) { if(m.n==0) say("largada %s [%s] tombando: %s",m.place,m.last,String.join(" | ",m.trail)); m.n=now+20; say("largada %s em %d",tale(l,m),now); }
             var h=head(l,m);
             if(h==null || m.under) continue;
-            var strand=m.capstan.getBehavior().getOwnedStrand();
-            var out=Sable.HELPER.projectOutOfSubLevel(l,m.capstan.getAttachmentPoint(m.capstan.getBlockPos(),m.capstan.getBlockState()));
-            var first=strand.getPoints().getFirst(); var last=strand.getPoints().getLast();
-            var line=String.format(Locale.ROOT,"%d %s cabo %.1f cabeca %.2f %.2f %.2f prumo %.2f saida %.2f %.2f %.2f ponta %.2f %.2f %.2f inicio %.2f %.2f %.2f nos %d ext %.2f%s",now,m.capstan.getAnchorState(),m.capstan.getRopeLength(),h.x,h.y,h.z,up,
-                    out.x,out.y,out.z,last.x,last.y,last.z,first.x,first.y,first.z,strand.getPoints().size(),strand.getExtension(),strand.isActive()?"":" PARADO")+String.format(Locale.ROOT," meio %s sobe %.1f cabeca sobe %.1f",strand.getPoints().stream().skip(1).limit(Math.max(0,strand.getPoints().size()-2)).map(q->String.format(Locale.ROOT,"(%.2f %.2f %.2f)",q.x,q.y,q.z)).toList(),m.hull.ship.latestLinearVelocity.y(),body(l,m).latestLinearVelocity.y());
+            var line=String.format(Locale.ROOT,"%d %s cabo %.1f cabeca %.2f %.2f %.2f prumo %.2f",now,m.capstan.getAnchorState(),m.capstan.getRopeLength(),h.x,h.y,h.z,up);
             if(m.rest==0 && !m.capstan.getAnchorState().name().equals("LOWERING")) m.rest=now;
             m.trail.addLast(line); if(m.trail.size()>24) m.trail.removeFirst();
             if(m.was!=null) m.side=Math.max(m.side,Math.hypot(m.was.x-h.x,m.was.z-h.z)*20);
@@ -521,26 +511,9 @@ public final class OpenSea {
             m.was=h;
             if(flung || solid(l,h)==-1) { m.under=true; say("largada %s %s, navio %.1f %.1f %.1f: %s",m.place,flung?"cabeca arremessada":"atravessou o chao",m.hull.at().x,m.hull.at().y,m.hull.at().z,String.join(" | ",m.trail)); }
         } }); }
-        if(flag("peso")) {
-            var heads=new HashMap<Mooring,ServerSubLevel>(); var sick=new ArrayList<Mooring>(); var well=new ArrayList<Mooring>();
-            test.runAfterDelay(from+200,()->{ for(var m:all) { (m.mean<.85?sick:well).add(m); var h=body(l,m); if(h!=null) heads.put(m,h); }
-                for(var g:List.of(sick,well)) for(int i=0;i<Math.min(3,g.size());i++) { var m=g.get(i); say("peso %s %s; navio %s",g==sick?"doente":"sadio",tale(l,m),com.toin.piratesableseas.hull.NavalPhysics.report(l,m.hull.ship,false).replace('\n',' ')); }
-                for(var m:all) m.capstan.getBehavior().destroyRope(null,null,false); });
-            for(int t=190;t<=260;t+=t>198 && t<212?1:4) { int now=t; test.runAfterDelay(from+t,()->{ for(var g:List.of(sick,well)) {
-                if(g.isEmpty()) continue;
-                say("peso em %d %s %d: navio prumo %.3f y %.2f vy %.2f; cabeca y %.2f vy %.2f vh %.2f",now,g==sick?"doentes":"sadios",g.size(),g.stream().mapToDouble(m->m.hull.up()).average().orElse(0),g.stream().mapToDouble(m->m.hull.at().y).average().orElse(0),g.stream().mapToDouble(m->m.hull.ship.latestLinearVelocity.y()).average().orElse(0),
-                        g.stream().mapToDouble(m->heads.get(m).logicalPose().position().y()).average().orElse(0),g.stream().mapToDouble(m->heads.get(m).latestLinearVelocity.y()).average().orElse(0),g.stream().mapToDouble(m->Math.hypot(heads.get(m).latestLinearVelocity.x(),heads.get(m).latestLinearVelocity.z())).average().orElse(0));
-            } }); }
-        }
         test.runAfterDelay(from+910,()->{
             double[] least=all.stream().mapToDouble(m->m.mean).sorted().toArray();
-            for(int k=0;k<4;k++) { int g=k; var some=all.stream().filter(m->m.capstan.trial==g).toList();
-                say("largada jeito %d: %d navios, arremessadas %d, prumo pior %.2f, abaixo de .8 %d, viraram %d, lado medio %.1f, desce em %.0f ticks",g,some.size(),some.stream().filter(m->m.under).count(),
-                        some.stream().mapToDouble(m->m.mean).min().orElse(0),some.stream().filter(m->m.mean<.8).count(),some.stream().filter(m->m.mean<.5).count(),some.stream().mapToDouble(m->m.side).average().orElse(0),some.stream().mapToInt(m->m.rest-100).average().orElse(0)); }
             long thrown=all.stream().filter(m->m.under).count();
-            var ids=new StringBuilder();
-            for(var m:all) { var h=body(l,m); ids.append(String.format(Locale.ROOT," %s:%s/%s=%.2f",m.place,card(m.hull.ship),h==null?"-":card(h),m.mean)); }
-            say("largada ids%s",ids);
             say("largada: arremessadas %d, lado medio %.1f blocos/s, desce em %.0f ticks, prumo pior %.2f, segundo %.2f, terceiro %.2f, mediana %.2f",thrown,all.stream().mapToDouble(m->m.side).average().orElse(0),
                     all.stream().mapToInt(m->m.rest-100).average().orElse(0),least[0],least[1],least[2],least[42]);
             long down=all.stream().filter(m->m.hull.up()<.6).count();
@@ -614,7 +587,6 @@ public final class OpenSea {
             say("memoria depois: agua %.2f de %.2f, quilha %.2f",b0.water(l),was[0],b0.keel(l));
             if(Math.abs(b0.water(l)-was[0])>was[0]*.25+.5) bad.add("a agua do porao mudou de "+was[0]+" para "+b0.water(l));
             if(b0.keel(l)<-4) bad.add("o navio com agua afundou na volta");
-            if(flag("tudo")) for(var m:all) { var h=m.capstan==null?null:body(l,m); if(h!=null) drop(h); }
             for(var id:ids) if(box.getSubLevel(id) instanceof ServerSubLevel ship) drop(ship);
             OceanCurrents.setEnabled(true);
             test.assertTrue(bad.isEmpty(),bad.toString());
