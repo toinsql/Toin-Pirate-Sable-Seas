@@ -20,6 +20,9 @@ final class FleetGallery {
             case "frota1" -> portraits("canoe","skiff","fisher","thief","courier");
             case "frota2" -> portraits("trader","cutter","healer","gunboat","fireship");
             case "frota3" -> portraits("hunter","bards","noel","smuggler");
+            case "leva1" -> portraits("junk","galley","longship");
+            case "leva2" -> portraits("schooner","dhow","galleon");
+            case "leva3" -> portraits("tug","racer","solo","lightship");
             case "guarda" -> portraits("cutter");
             case "assalto" -> robbery("trader",false);
             case "abordagem" -> robbery("noel",true);
@@ -46,7 +49,7 @@ final class FleetGallery {
             // A plot used again right away keeps the old picture on a slow client.
             t+=60;
             at(t,l->fleet.put(id,launch(l,id,0,0,-60)));
-            double r=switch(id) { case "canoe" -> .5; case "skiff","gunboat" -> .58; case "fisher","fireship" -> .68; case "hunter","cutter" -> .95; default -> .78; };
+            double r=switch(id) { case "canoe" -> .5; case "skiff","gunboat" -> .58; case "fisher","fireship" -> .68; case "hunter","cutter","racer" -> .95; case "tug","solo" -> .8; case "junk","galley","longship","schooner","lightship" -> 1.12; case "galleon" -> 1.6; default -> .78; };
             look(t+1,()->of(id),21*r,8*r,9*r,0,3.2*r,0);
             shot(t+230,id+"-lado");
             look(t+232,()->of(id),-13*r,6*r,20*r,0,3*r,1);

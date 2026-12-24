@@ -118,11 +118,10 @@ def galley():
         y.put(0, h, -15, 'stripped_dark_oak_log', axis='y')
     y.fit(0, 3, -16, 'figurehead', style=3)
     y.put(0, 2, -16, *stair('dark_oak', 'south', 'top'))
-    y.put(0, -1, -16, 'iron_bars') if False else None
     y.fit(0, -1, -16, 'ram')
     y.fit(0, 0, -16, 'cutwater')
     y.fit(0, -2, -15, 'cutwater')
-    y.both(1, 0, -13, 'ochre_froglight', axis='y') if (1, -13) in y.deck and y.edge(1, -13) else None
+    y.both(1, 0, -13, 'ochre_froglight', axis='y')
     # Popa em leque e o toldo do capitão.
     for h in (1, 2, 3):
         y.put(0, h, 14, 'stripped_dark_oak_log', axis='y')
@@ -140,14 +139,12 @@ def galley():
     # Bancos corridos e cinco remos de cada lado.
     for z in (-6, -4, -2, 0, 2):
         y.abreast(3, 1, z, 'sweep')
-        for x in (1, 2):
-            y.both(x, 0, z + 1, *slab('spruce')) if z == 2 and x == 2 else None
     black = 0x3A1420
     y.pole(-9, 14, [dict(kind='lateen', y=12, w=9, h=8, winch=(1, 0, -8), sheets=[(2, 0, -5)], color=black)], shrouds=[(2, 0, -7)])
-    y.pole(5, 13, [dict(kind='lateen', y=11, w=7, h=7, winch=(1, 0, 6), sheets=[(2, 0, 11)], color=black)], shrouds=[(3, 1, 4)])
+    y.pole(5, 14, [dict(kind='lateen', y=12, w=7, h=7, winch=(1, 0, 6), sheets=[(2, 0, 11)], color=black)], shrouds=[(3, 1, 4)])
     y.flag(0, 15, -9, 'black', [('skull', 'red'), ('border', 'red')])
-    y.flag(0, 14, 5, 'red', [('stripe_center', 'black')])
-    y.chest(-2, 0, 13, 'galley_plunder', 'east') if (2, 13) in y.deck and not y.edge(2, 13) else y.chest(-1, 0, 13, 'galley_plunder', 'north')
+    y.flag(0, 15, 5, 'red', [('stripe_center', 'black')])
+    y.chest(-1, 0, 13, 'galley_plunder', 'north')
     y.chest(1, 0, 13, 'galley_plunder', 'north')
     y.chest(-2, 0, 8, 'galley_plunder', kind='barrel')
     y.put(2, 0, 8, 'red_carpet')
@@ -204,7 +201,6 @@ def longship():
     y.put(2, 1, 7, 'brown_carpet')
     y.fit(1, 0, 8, 'ship_bell')
     y.lantern(0, 7, 13, 0, 'south')
-    y.both(2, 1, 9, *lamp()) if (2, 1, 9) in y.blocks else None
     y.keel(-4, -6, -2, 2)
     y.ballast(floor(y, -2), gm=1.1, most=90)
     y.post('captain', 0, 0, -10)
@@ -245,9 +241,10 @@ def schooner():
     tan = 0xE9D9B8
     y.pole(-7, 15, [dict(kind='gaff', y=11, w=5, h=8, winch=(1, 0, -6), sheets=[(2, 0, -1)], color=tan)], shrouds=[(3, 2, -7)])
     y.pole(0, 17, [dict(kind='gaff', y=12, w=9, h=9, winch=(1, 0, 1), sheets=[(-2, 0, 10)], color=tan)], shrouds=[(3, 2, 1)])
-    y.put(0, 0, -10, RIG + 'stay', {'id': RIG + 'rig'}, facing='north')
+    y.put(0, 0, -10, 'stripped_dark_oak_log', axis='y')
+    y.put(0, 1, -10, RIG + 'stay', {'id': RIG + 'rig'}, facing='north')
     y.jib(*tip, 'jib', 6, 9, color=0xC43A31, winch=(1, 0, -9))
-    y.jib(0, 0, -10, 'staysail', 3, 9, color=tan, winch=(-1, 0, -9))
+    y.jib(0, 1, -10, 'staysail', 3, 9, color=tan, winch=(-1, 0, -9))
     y.flag(0, 18, 0, 'black', [('skull', 'white'), ('stripe_bottom', 'red')])
     y.chest(1, 0, 8, 'schooner_booty', 'west')
     y.chest(-1, 0, 8, 'schooner_booty', 'east')
@@ -255,8 +252,8 @@ def schooner():
     y.fit(1, 0, 10, 'binnacle')
     y.fit(-2, 0, -2, 'bilge_pump', 'west')
     y.fit(0, 0, 6, 'ship_bell')
-    y.both(2, 0, -8, RIG + 'bollard', {'id': RIG + 'rig'}, facing='north')
-    y.lantern(0, 2, 13, 3, 'south') if (0, 1, 13) in y.blocks else None
+    y.both(2, 0, 7, RIG + 'bollard', {'id': RIG + 'rig'}, facing='north')
+    y.lantern(0, 2, 13, 3, 'south')
     y.lantern(3, 2, -9, 2, 'east')
     y.lantern(-3, 2, -9, 1, 'west')
     y.keel(-5, -5, -2, 1, 4)
@@ -292,24 +289,22 @@ def dhow():
     # Entalhes azuis no espelho da popa.
     y.both(1, 1, 10, 'warped_planks')
     y.put(0, 1, 10, 'blue_stained_glass')
-    y.both(2, 3, 9, *slab('acacia')) if (2, 9) in y.deck and y.edge(2, 9) else None
     cream = 0xF2E3BC
-    y.pole(-4, 14, [dict(kind='lateen', y=12, w=10, h=9, winch=(1, 0, -3), sheets=[(-2, 0, 3)], color=cream)], shrouds=[(3, 0 + 1, -5)] if (3, -5) not in y.rim() else [(2, 0, -5)])
-    y.pole(4, 12, [dict(kind='lateen', y=10, w=6, h=6, winch=(1, 0, 5), sheets=[(2, 0, 9)] if (2, 9) in y.deck and not y.edge(2, 9) else [(1, 0, 9)], color=cream)])
+    y.pole(-4, 14, [dict(kind='lateen', y=12, w=10, h=9, winch=(1, 0, -3), sheets=[(-2, 0, 3)], color=cream)], shrouds=[(2, 0, -5)])
+    y.pole(4, 12, [dict(kind='lateen', y=10, w=6, h=6, winch=(1, 0, 5), sheets=[(1, 0, 9)], color=cream)])
     y.flag(0, 15, -4, 'cyan', [('circle', 'white'), ('stripe_bottom', 'white')])
     # Cestos, esponjas secando e a mesa de abrir ostra.
     y.chest(2, 0, 3, 'pearl_hold', kind='barrel')
     y.chest(2, 0, 4, 'pearl_hold', 'west')
-    y.put(-2, 0, 4, 'wet_sponge')
-    y.put(-2, 0, 5, 'sponge')
-    y.put(-2, 1, 4, 'sponge')
+    y.put(-2, 0, 4, 'sponge')
+    y.put(-2, 0, 5, 'hay_block', axis='z')
     y.put(2, 0, -3, 'crafting_table')
     y.put(2, 1, -3, 'cyan_candle', candles=2, lit=False, waterlogged=False)
     y.put(-2, 0, -3, 'decorated_pot', {'id': MC + 'decorated_pot'}, facing='east', cracked=False, waterlogged=False)
     y.fit(1, 0, 7, 'binnacle')
     y.fit(-2, 0, -6, 'bilge_pump', 'west')
     y.fit(0, 0, 2, 'ship_bell')
-    y.lantern(0, 3, 10, 0, 'south') if (0, 2, 10) in y.blocks else None
+    y.lantern(0, 3, 10, 0, 'south')
     y.keel(-4, -3, 0, 3)
     y.ballast(floor(y, -2), gm=1.2, most=80)
     y.post('captain', 1, 0, 2)
@@ -320,13 +315,147 @@ def dhow():
     return y
 
 
+# ================================================================ galeão do tesouro
+@ship
+def galleon():
+    """O maior de todos: castelos na proa e na popa, três mastros, oito canhões, quatro botes e o ouro na câmara do capitão."""
+    guns = {(5, -9), (5, -5), (5, 1), (5, 5)}
+
+    def skin(x, h, z):
+        if h == -1:
+            return log('stripped_dark_oak_log') if abs(x) > 4 or z < -15 else 'spruce_planks'
+        return {-2: 'spruce_planks', -3: 'mangrove_planks'}.get(h, 'dark_oak_planks')
+    y = boat('galleon', -20, '01233445555555555555555555555555555554443', {-1: 0, -2: 0, -3: 0, -4: 1, -5: 2, -6: 3}, skin, 'mangrove_planks', gaps=guns, wheel=False,
+             run={-1: 0, -2: 0, -3: 3, -4: 4, -5: 5, -6: 6})
+    rim = y.rim()
+    for x, z in rim:
+        if z <= -13:
+            y.put(x, 1, z, 'mangrove_planks')
+            y.put(x, 3, z, *slab('dark_oak'))
+        elif z >= 10:
+            y.put(x, 1, z, 'mangrove_planks')
+            y.put(x, 2, z, 'stripped_bamboo_block', axis='x' if z == 20 else 'z')
+            y.put(x, 4, z, 'dark_oak_planks')
+            y.put(x, 5, z, *slab('bamboo'))
+        elif (abs(x), z) not in guns:
+            y.put(x, 1, z, *slab('dark_oak'))
+    for z in (-10, -8, -6, -4, 0, 2, 4, 6):
+        y.both(5, 0, z, 'stripped_dark_oak_log', axis='y')
+    # Castelo de proa: piso alto, duas portas e uma escada de cada lado.
+    for x, z in y.deck:
+        if z <= -13:
+            y.put(x, 2, z, 'spruce_planks')
+        if z >= 10:
+            y.put(x, 3, z, 'spruce_planks')
+    for x in range(-4, 5):
+        for h in (0, 1):
+            if abs(x) != 2:
+                y.put(x, h, -13, 'mangrove_planks')
+        for h in (0, 1, 2):
+            if x or h == 2:
+                y.put(x, h, 10, 'mangrove_planks')
+    y.both(2, 1, 10, 'glass_pane')
+    for h in range(0, 3):
+        y.both(3, h, -12, 'ladder', facing='south', waterlogged=False)
+    for h in range(0, 4):
+        y.both(3, h, 9, 'ladder', facing='north', waterlogged=False)
+    y.box(-4, 4, 4, 4, 10, 10, 'dark_oak_fence')
+    y.clear(3, 4, 10)
+    y.clear(-3, 4, 10)
+    # Espelho da popa: duas fileiras de janelas, moldura dourada e três lanternas.
+    for x in (-2, -1, 0, 1, 2):
+        y.put(x, 0, 20, 'orange_stained_glass_pane' if x % 2 else 'stripped_bamboo_block', **({} if x % 2 else {'axis': 'y'}))
+        y.put(x, 1, 20, 'orange_stained_glass_pane' if x % 2 else 'stripped_bamboo_block', **({} if x % 2 else {'axis': 'y'}))
+        y.put(x, 5, 20, 'dark_oak_planks')
+        y.put(x, 6, 20, *slab('bamboo'))
+    y.put(0, 5, 20, 'gold_block')
+    y.lantern(0, 7, 20, 0, 'south')
+    y.put(0, 6, 20, 'dark_oak_planks')
+    y.both(3, 6, 20, RIG + 'ship_lantern', {'id': RIG + 'rig'}, facing='south', style=0, on=False)
+    y.both(3, 5, 20, 'dark_oak_planks')
+    for z in (13, 16):
+        y.both(5, 1, z, 'orange_stained_glass_pane')
+    # Proa: roda, talha-mar, sereia, beque dos dois lados e o gurupés.
+    y.anchor(-11, -21)
+    prow(y, (-1, -21), (-2, -20), (-3, -19), (-4, -18))
+    for h in (1, 2):
+        y.put(0, h, -20, 'stripped_dark_oak_log', axis='y')
+    y.put(0, 1, -21, 'stripped_bamboo_block', axis='z')
+    y.fit(0, 2, -21, 'figurehead', style=1)
+    y.both(1, 2, -20, RIG + 'beakhead', {'id': RIG + 'rig'}, facing='north')
+    y.both(1, 2, -21, RIG + 'beakhead', {'id': RIG + 'rig'}, facing='north')
+    y.clear(1, 3, -19)
+    y.clear(-1, 3, -19)
+    tip = y.bowsprit(3, -20, 6)
+    y.both(3, -1, -16, RIG + 'hawsehole', axis='x')
+    # Três mastros. O do meio tem varredouras, o cesto da gávea e a enxárcia até lá.
+    gold, cream = 0xD9A93A, 0xF1E6CC
+    y.mast(-16, 20, [dict(y=12, w=9, h=6, winch=(1, 3, -15), brace=(3, 3, -14), sheet=(3, 3, -15), color=gold, stud=2),
+                     dict(y=18, w=7, h=5, winch=(-1, 3, -15), brace=(2, 3, -14), sheet=(2, 3, -15), color=cream)], foot=3)
+    y.mast(-2, 21, [dict(y=12, w=11, h=8, winch=(1, 0, -1), brace=(5, 1, -3), sheet=(5, 1, -1), color=gold, stud=3),
+                    dict(y=19, w=9, h=6, winch=(-1, 0, -1), brace=(4, 0, -3), sheet=(4, 0, -1), color=cream)])
+    for h in range(22):
+        y.put(0, h, -1, RIG + 'ratlines', facing='north')
+    y.fit(0, 22, -2, 'crows_nest')
+    y.pole(13, 19, [dict(kind='lateen', y=17, w=9, h=8, winch=(1, 4, 14), sheets=[(-1, 4, 16)], color=cream)], foot=4, shrouds=[(3, 4, 13)])
+    y.jib(*tip, 'jib', 7, 11, color=cream)
+    y.flag(0, 21, -16, 'yellow', [('cross', 'red'), ('border', 'red')])
+    y.flag(0, 20, 13, 'yellow', [('gradient', 'orange'), ('flower', 'red')])
+    # Canhões, embornais, defensas, botes e cabeços.
+    for s in (1, -1):
+        for z in (-9, -5, 1, 5):
+            y.gun(s * 4, z, s)
+    for z in (-7, 3, 7):
+        y.abreast(5, 0, z, 'scupper')
+    for z in (-8, 0, 8):
+        y.abreast(6, -2, z, 'fender')
+    y.davit(5, 1, 3)
+    y.davit(5, 1, 8, 'spruce_boat')
+    y.both(4, 0, -11, RIG + 'bollard', {'id': RIG + 'rig'}, facing='north')
+    y.both(4, 0, 7, RIG + 'bollard', {'id': RIG + 'rig'}, facing='north')
+    y.fit(-4, 0, -7, 'bilge_pump', 'west')
+    y.put(4, 0, -7, 'createbigcannons:powder_charge', axis='y', waterlogged=False, damp=False)
+    y.fit(1, 3, -13, 'ship_bell')
+    # O timão no castelo de popa, com o eixo descendo pela câmara até o leme.
+    y.helm(18, y=4, under=-2, blades=3)
+    y.fit(1, 4, 17, 'binnacle')
+    # A câmara do capitão.
+    y.chest(-3, 0, 17, 'galleon_treasure', 'east')
+    y.chest(3, 0, 17, 'galleon_treasure', 'west')
+    y.chest(-3, 0, 16, 'galleon_treasure', 'east')
+    y.chest(3, 0, 16, 'galleon_treasure', 'west')
+    y.both(2, 0, 18, 'gold_block')
+    y.both(2, 1, 18, 'yellow_carpet')
+    y.put(-2, 0, 13, 'cartography_table')
+    y.put(-2, 1, 13, 'yellow_candle', candles=3, lit=False, waterlogged=False)
+    for z in (12, 13, 14, 15):
+        y.put(0, 0, z, 'red_carpet')
+    for x, z in ((-2, -15), (2, -15), (-2, -16), (2, -16)):
+        y.chest(x, 0, z, 'galleon_hold', kind='barrel')
+    y.chest(3, 0, -14, 'galleon_hold', 'west')
+    y.chest(-3, 0, -14, 'galleon_hold', 'east')
+    # Duas anteparas no porão: um rombo não alaga o navio inteiro, e o casco comprido continua fechado para o mod.
+    for c in y.hold:
+        if c[2] in (-7, 7):
+            y.put(*c, 'spruce_planks')
+    y.keel(-7, -10, -6, -2, 2, 6)
+    y.ballast(floor(y, -5), gm=1.6, most=220, deepest=-1.6)
+    y.post('captain', -1, 4, 17)
+    y.post('lookout', 0, 22, -2)
+    y.post('marine', 3, 3, -17)
+    y.post('marine', -3, 3, -17)
+    y.post('marine', 3, 4, 12)
+    y.post('marine', -3, 4, 12)
+    return y
+
+
 # ================================================================ rebocador
 @ship
 def tug():
     """Curto, largo e teimoso: bomba, defensas em volta toda e dois cabeços na popa para puxar quem não anda sozinho."""
     def skin(x, h, z):
         return 'dark_oak_planks' if h < -2 else 'mangrove_planks' if h == -2 else 'spruce_planks' if abs(x) < 3 else 'dark_oak_planks'
-    y = boat('tug', -8, '1223333333333333', {-1: 0, -2: 0, -3: 0, -4: 1}, skin, 'mangrove_planks')
+    y = boat('tug', -8, '1223333333333333', {-1: 0, -2: 0, -3: 0, -4: 1}, skin, 'mangrove_planks', run={-1: 0, -2: 3, -3: 3, -4: 3})
     for x, z in y.rim():
         y.put(x, 1, z, *(('mangrove_planks',) if z <= -6 else slab('bamboo')))
     y.put(0, 2, -8, *slab('bamboo'))
@@ -353,16 +482,16 @@ def tug():
     # Cabos, cabeços, bomba e as defensas de corda.
     y.fit(2, 0, 1, 'bilge_pump', 'east')
     y.both(1, 0, -6, RIG + 'bollard', {'id': RIG + 'rig'}, facing='north')
-    y.put(0, 1, 7, RIG + 'bollard', {'id': RIG + 'rig'}, facing='north') if (0, 0, 7) in y.blocks else y.fit(0, 0, 7, 'bollard')
+    y.put(0, 1, 7, RIG + 'bollard', {'id': RIG + 'rig'}, facing='north')
     for z in (-4, -1, 2, 5):
         y.abreast(4, -1, z, 'fender')
     for x in (-1, 0, 1):
         y.fit(x, 0, -9, 'fender')
     y.chest(-2, 0, 1, 'tug_locker', kind='barrel')
     y.put(-2, 0, -1, 'crafting_table')
-    y.put(2, 0, -5, 'hay_block', axis='z') if (2, 0, -5) not in y.blocks else None
+    y.put(2, 0, -5, 'hay_block', axis='z')
     y.fit(-1, 0, -4, 'ship_bell')
-    y.keel(-5, -2, 1)
+    y.keel(-5, -4, -2, 0)
     y.ballast(floor(y, -3), gm=1.2, most=70)
     y.post('captain', 1, 0, -3)
     y.post('sailor', -1, 0, 0)
@@ -399,7 +528,6 @@ def racer():
     y.put(-2, 0, 2, 'orange_carpet')
     y.lantern(4, 1, -8, 2, 'east')
     y.lantern(-4, 1, -8, 1, 'west')
-    y.put(0, 0, -6, 'target', power=0) if False else None
     y.fit(1, 0, 4, 'binnacle')
     y.post('captain', 1, 0, 1)
     y.post('marine', 2, 0, 0)
@@ -412,14 +540,13 @@ def racer():
 def solo():
     """Um mastro alto, uma bermuda, uma bujarrona e uma pessoa só, que deixa a bitácula no leme e vai mexer no pano."""
     def skin(x, h, z):
-        return 'birch_planks' if h == -2 else 'warped_planks' if h == -1 and abs(x) > 1 or h < -2 else 'jungle_planks'
-    y = boat('solo', -8, '01122222222222222', {-1: 0, -2: 0, -3: 0}, skin, 'birch_planks')
+        return 'birch_planks' if h == -2 else 'warped_planks' if h == -1 and abs(x) > 2 or h < -2 else 'jungle_planks'
+    y = boat('solo', -8, '01122233333333322', {-1: 0, -2: 0, -3: 1}, skin, 'birch_planks')
     for x, z in y.rim():
         if z <= -6:
             y.put(x, 1, z, *slab('warped'))
-    y.put(0, 1, -8, *log('stripped_birch_log'))
     prow(y, (-1, -9), (0, -9))
-    tip = y.bowsprit(1, -9, 3)
+    tip = y.bowsprit(1, -8, 4)
     # Gaiúta baixa com vigias.
     for z in (0, 1):
         for x in (-1, 0, 1):
@@ -431,15 +558,15 @@ def solo():
     y.put(0, 15, -2, RIG + 'wind_chicken', {'id': RIG + 'rig'}, facing='north')
     y.flag(0, 1, 8, 'light_blue', [('stripe_bottom', 'blue'), ('circle', 'yellow')])
     y.fit(1, 0, 6, 'binnacle')
-    y.fit(-1, 0, 2, 'bilge_pump', 'west')
-    y.put(1, 0, 3, 'red_carpet')
+    y.fit(-2, 0, 2, 'bilge_pump', 'west')
+    y.put(2, 0, 2, 'red_carpet')
     y.put(-1, 0, -5, 'potted_cactus')
-    y.lantern(2, 1, -5, 2, 'east')
-    y.lantern(-2, 1, -5, 1, 'west')
+    y.lantern(3, 1, -2, 2, 'east')
+    y.lantern(-3, 1, -2, 1, 'west')
     y.fit(1, 1, 8, 'ship_lantern', 'south', style=3, on=False)
     y.keel(-4, -3, 0, 2)
-    y.ballast(floor(y, -2), gm=1.0, most=60)
-    y.post('lookout', 1, 0, 3)
+    y.ballast(floor(y, -2), gm=1.2, most=60)
+    y.post('lookout', 2, 0, 2)
     return y
 
 
@@ -464,9 +591,8 @@ def lightship():
         y.both(1, h, -3, 'spruce_fence')
     for x in range(-2, 3):
         for z in range(-5, 0):
-            if abs(x) == 2 or z in (-5, -1):
+            if (x, 10, z) not in y.blocks:
                 y.put(x, 10, z, *slab('birch'))
-            y.put(x, 10, z, *slab('birch')) if (x, 10, z) not in y.blocks else None
     y.put(0, 11, -3, 'stripped_birch_log', axis='y')
     y.lantern(0, 12, -3, 3)
     for x, z in ((1, -4), (1, -2)):
@@ -491,10 +617,9 @@ def lightship():
     y.fit(1, 0, 8, 'binnacle')
     y.fit(3, 0, -1, 'bilge_pump', 'east')
     y.both(3, 0, -6, RIG + 'bollard', {'id': RIG + 'rig'}, facing='north')
-    y.both(3, 0, 9, RIG + 'bollard', {'id': RIG + 'rig'}, facing='north') if (3, 0, 9) not in y.blocks else None
+    y.both(3, 0, 9, RIG + 'bollard', {'id': RIG + 'rig'}, facing='north')
     for z in (-5, 0, 5):
         y.abreast(5, -1, z, 'fender')
-    y.lantern(4, 2, -7, 2, 'east') if (4, 1, -7) in y.blocks else None
     y.keel(-5, -4, -1, 2, 4)
     y.ballast(floor(y, -3), gm=1.4, most=130)
     y.post('captain', 1, 0, 5)

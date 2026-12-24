@@ -1,0 +1,161 @@
+{
+  "required_mods": [
+    "createbigcannons"
+  ],
+  "name": {
+    "translate": "ship.sableseas.schooner"
+  },
+  "model": {
+    "structure": "sableseas:ships/schooner",
+    "bow": "north",
+    "waterline": 4.64,
+    "glue": [
+      [
+        [
+          4,
+          2,
+          30
+        ],
+        [
+          4,
+          3,
+          30
+        ]
+      ]
+    ]
+  },
+  "handling": {
+    "speed": 9.2,
+    "acceleration": 1.2,
+    "turn_rate": 17,
+    "draft": 5,
+    "wind_influence": 0.2
+  },
+  "behavior": {
+    "stance": "aggressive",
+    "sight": 152,
+    "preferred_range": 34,
+    "courage": 0.7,
+    "patrol_radius": 800
+  },
+  "gunnery": {
+    "round": "createbigcannons:shot",
+    "close_round": "createbigcannons:bag_of_grapeshot",
+    "close_range": 18,
+    "charge": 4,
+    "spread": 0.65,
+    "accuracy": 0.62,
+    "reload_ticks": 185
+  },
+  "crew": [
+    {
+      "role": "captain",
+      "entity": "minecraft:pillager",
+      "equipment": {
+        "mainhand": "minecraft:crossbow",
+        "head": "minecraft:black_carpet"
+      },
+      "health": 36,
+      "names": [
+        "Lady Bujarrona",
+        "Jack Carangueja",
+        "Vela Rubra",
+        "Capitã Bolina"
+      ]
+    },
+    {
+      "role": "helmsman",
+      "entity": "minecraft:pillager",
+      "equipment": {
+        "head": "minecraft:red_carpet"
+      }
+    },
+    {
+      "role": "gunner",
+      "entity": "minecraft:pillager",
+      "count": 4,
+      "equipment": {
+        "mainhand": "minecraft:crossbow",
+        "head": "minecraft:red_carpet"
+      }
+    },
+    {
+      "role": "sailor",
+      "entity": "minecraft:pillager",
+      "count": 3,
+      "equipment": {
+        "mainhand": "minecraft:iron_sword",
+        "head": "minecraft:gray_carpet"
+      }
+    },
+    {
+      "role": "lookout",
+      "entity": "minecraft:pillager",
+      "equipment": {
+        "mainhand": "minecraft:spyglass",
+        "head": "minecraft:black_carpet"
+      }
+    },
+    {
+      "role": "marine",
+      "entity": "minecraft:vindicator",
+      "count": 2,
+      "equipment": {
+        "mainhand": "minecraft:iron_axe",
+        "head": "minecraft:red_carpet"
+      }
+    }
+  ],
+  "posts": [
+    {
+      "role": "captain",
+      "pos": [
+        5,
+        5,
+        31
+      ]
+    },
+    {
+      "role": "lookout",
+      "pos": [
+        4,
+        5,
+        8
+      ]
+    },
+    {
+      "role": "marine",
+      "pos": [
+        6,
+        5,
+        9
+      ]
+    },
+    {
+      "role": "marine",
+      "pos": [
+        2,
+        5,
+        9
+      ]
+    }
+  ],
+  "spawns": [
+    {
+      "type": "sea",
+      "weight": 8,
+      "biomes": [
+        "#minecraft:is_ocean"
+      ]
+    }
+  ],
+  "allegiance": {
+    "faction": "pirates",
+    "hostile_to": [
+      "players",
+      "merchants",
+      "folk",
+      "navy"
+    ]
+  }
+}

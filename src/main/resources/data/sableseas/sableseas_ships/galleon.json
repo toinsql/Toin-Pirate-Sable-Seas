@@ -1,0 +1,235 @@
+{
+  "required_mods": [
+    "createbigcannons"
+  ],
+  "name": {
+    "translate": "ship.sableseas.galleon"
+  },
+  "model": {
+    "structure": "sableseas:ships/galleon",
+    "bow": "north",
+    "waterline": 5.4,
+    "glue": [
+      [
+        [
+          6,
+          2,
+          43
+        ],
+        [
+          6,
+          4,
+          43
+        ]
+      ]
+    ]
+  },
+  "handling": {
+    "speed": 6.6,
+    "acceleration": 0.7,
+    "turn_rate": 9,
+    "draft": 7,
+    "wind_influence": 0.4
+  },
+  "behavior": {
+    "stance": "defensive",
+    "sight": 176,
+    "preferred_range": 46,
+    "courage": 0.85,
+    "patrol_radius": 1200
+  },
+  "gunnery": {
+    "round": "createbigcannons:shot",
+    "close_round": "createbigcannons:bag_of_grapeshot",
+    "close_range": 22,
+    "charge": 4,
+    "spread": 0.65,
+    "accuracy": 0.64,
+    "reload_ticks": 185
+  },
+  "crew": [
+    {
+      "role": "captain",
+      "entity": "minecraft:villager",
+      "equipment": {
+        "head": "minecraft:golden_helmet"
+      },
+      "health": 60,
+      "names": [
+        "Almirante Dobrão",
+        "Dona Coroa",
+        "Capitão-Mor Quilate",
+        "Condessa do Mar"
+      ],
+      "nbt": {
+        "VillagerData": {
+          "profession": "minecraft:librarian",
+          "level": 5,
+          "type": "minecraft:plains"
+        }
+      }
+    },
+    {
+      "role": "helmsman",
+      "entity": "minecraft:villager",
+      "equipment": {
+        "head": "minecraft:yellow_carpet"
+      },
+      "nbt": {
+        "VillagerData": {
+          "profession": "minecraft:toolsmith",
+          "level": 2,
+          "type": "minecraft:plains"
+        }
+      }
+    },
+    {
+      "role": "gunner",
+      "entity": "minecraft:villager",
+      "count": 8,
+      "equipment": {
+        "head": "minecraft:red_carpet"
+      },
+      "nbt": {
+        "VillagerData": {
+          "profession": "minecraft:weaponsmith",
+          "level": 2,
+          "type": "minecraft:plains"
+        }
+      }
+    },
+    {
+      "role": "sailor",
+      "entity": "minecraft:villager",
+      "count": 5,
+      "equipment": {
+        "head": "minecraft:yellow_carpet"
+      },
+      "nbt": {
+        "VillagerData": {
+          "profession": "minecraft:mason",
+          "level": 2,
+          "type": "minecraft:plains"
+        }
+      }
+    },
+    {
+      "role": "lookout",
+      "entity": "minecraft:villager",
+      "equipment": {
+        "mainhand": "minecraft:spyglass",
+        "head": "minecraft:yellow_carpet"
+      },
+      "nbt": {
+        "VillagerData": {
+          "profession": "minecraft:cartographer",
+          "level": 2,
+          "type": "minecraft:plains"
+        }
+      }
+    },
+    {
+      "role": "marine",
+      "entity": "minecraft:iron_golem",
+      "count": 2
+    },
+    {
+      "role": "marine",
+      "entity": "minecraft:villager",
+      "count": 2,
+      "equipment": {
+        "mainhand": "minecraft:iron_sword",
+        "head": "minecraft:iron_helmet"
+      },
+      "nbt": {
+        "VillagerData": {
+          "profession": "minecraft:armorer",
+          "level": 2,
+          "type": "minecraft:plains"
+        }
+      }
+    }
+  ],
+  "posts": [
+    {
+      "role": "captain",
+      "pos": [
+        5,
+        11,
+        42
+      ]
+    },
+    {
+      "role": "lookout",
+      "pos": [
+        6,
+        29,
+        23
+      ]
+    },
+    {
+      "role": "marine",
+      "pos": [
+        9,
+        10,
+        8
+      ]
+    },
+    {
+      "role": "marine",
+      "pos": [
+        3,
+        10,
+        8
+      ]
+    },
+    {
+      "role": "marine",
+      "pos": [
+        9,
+        11,
+        37
+      ]
+    },
+    {
+      "role": "marine",
+      "pos": [
+        3,
+        11,
+        37
+      ]
+    }
+  ],
+  "escorts": [
+    {
+      "ship": "sableseas:cutter",
+      "count": 1,
+      "chance": 1
+    },
+    {
+      "ship": "sableseas:cutter",
+      "count": 1,
+      "chance": 0.5
+    }
+  ],
+  "spawns": [
+    {
+      "type": "sea",
+      "weight": 2,
+      "biomes": [
+        "#minecraft:is_deep_ocean"
+      ]
+    }
+  ],
+  "allegiance": {
+    "faction": "navy",
+    "hostile_to": [
+      "pirates",
+      "thieves",
+      "smugglers",
+      "ghosts",
+      "raiders",
+      "outlaws"
+    ]
+  }
+}

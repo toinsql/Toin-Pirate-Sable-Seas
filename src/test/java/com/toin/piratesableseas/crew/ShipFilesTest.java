@@ -31,11 +31,28 @@ class ShipFilesTest {
                 var aboard=new ArrayList<String>();
                 for(var hand:ship.getAsJsonArray("crew")) aboard.add(hand.getAsJsonObject().get("role").getAsString());
                 assertTrue(roles.containsAll(aboard),"roles "+aboard);
-                assertTrue(aboard.containsAll(List.of("captain","helmsman")),file+" cannot sail");
+                // One pair of hands is enough where the binnacle keeps the course.
+                assertTrue(aboard.contains("captain") && (aboard.contains("helmsman") || aboard.stream().noneMatch(List.of("gunner","sailor","marine")::contains)),file+" cannot sail");
                 if(ship.has("gunnery")) assertTrue(aboard.containsAll(List.of("gunner","sailor")),file+" cannot fight");
             }
         }
         assertTrue(count>=3);
+    }
+    @Test void everyChestHasItsLoot() throws IOException {
+        var name=Pattern.compile("sableseas:chests/[a-z_]+");
+        int found=0;
+        try(var files=Files.walk(RESOURCES.resolve("data/sableseas"))) {
+            for(var file:files.filter(f->f.toString().endsWith(".nbt") || f.toString().contains("sableseas_ships")).filter(Files::isRegularFile).toList()) {
+                var raw=Files.readAllBytes(file);
+                if(raw.length>2 && raw[0]==0x1f) try(var in=new java.util.zip.GZIPInputStream(new ByteArrayInputStream(raw))) { raw=in.readAllBytes(); }
+                var uses=name.matcher(new String(raw,StandardCharsets.ISO_8859_1));
+                while(uses.find()) {
+                    found++;
+                    assertTrue(Files.exists(RESOURCES.resolve("data/sableseas/loot_table/"+uses.group().substring(10)+".json")),file+" "+uses.group());
+                }
+            }
+        }
+        assertTrue(found>20,"found "+found);
     }
     @Test void everyOrderHasWords() throws IOException {
         var pt=read(RESOURCES.resolve("assets/sableseas/lang/pt_br.json"));
@@ -44,7 +61,7 @@ class ShipFilesTest {
         var word=Pattern.compile("\"([a-z_]+)\"");
         int found=0;
         for(var name:List.of("crew/Captain.java","crew/Station.java","crew/Housekeeping.java","crew/CrewShip.java","crew/CrewFleet.java","crew/Thieves.java","crew/Fishery.java","crew/Medics.java","crew/Minstrels.java",
-                "crew/Guide.java","crew/FireShip.java","crew/MonsterHunt.java","crew/Patrol.java")) {
+                "crew/Guide.java","crew/FireShip.java","crew/MonsterHunt.java","crew/Patrol.java","crew/Spur.java","crew/Boarders.java","crew/Divers.java","crew/Salvage.java","crew/Regatta.java")) {
             var calls=shout.matcher(Files.readString(CODE.resolve(name),StandardCharsets.UTF_8));
             while(calls.find()) {
                 var words=word.matcher(calls.group(1));

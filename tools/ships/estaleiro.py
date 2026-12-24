@@ -324,7 +324,7 @@ class Yard:
                 for a, b, c in cloth(kind, w, h, rake, angle):
                     p = math.floor(x + .5 + a), math.floor(y + .5 + b), math.floor(z + .5 + c)
                     name = self.blocks.get(p, ('',))[0]
-                    if name and p != (x, y, z) and not any(k in name for k in NOTHING + ('mast', 'yard', 'ratlines', 'lantern', 'candle', 'pot', 'pulley', 'cleat', 'winch')):
+                    if name and p != (x, y, z) and not any(k in name for k in NOTHING + ('mast', 'yard', 'ratlines', 'lantern', 'candle', 'pot', 'pulley', 'cleat', 'winch', 'bowsprit', 'crows_nest')):
                         hit.setdefault(kind, set()).add((p, angle))
         return {k: sorted(v) for k, v in hit.items()}
 
@@ -392,39 +392,44 @@ class Yard:
 
     def afloat(self, air):
         """Conta rápida, sem inclinar: massa, centro de massa, linha d'água, centro de carena e GM pelos planos de flutuação."""
-        cells = {(x, y, z): bulk_of(n) for (x, y, z), (n, _) in self.blocks.items() if bulk_of(n) > 0}
-        for c in air:
-            cells.setdefault(c, 1)
+        return self.settle(*self.weigh(), self.layers(air))
+
+    def weigh(self):
         m, g = 0, [0, 0, 0]
         for c, (n, _) in self.blocks.items():
             w = mass_of(n)
             m += w
             for i in range(3):
                 g[i] += w * (c[i] + .5)
-        g = [v / m for v in g]
-        left, line, b, kb = m, None, [0, 0], 0
-        layers = {}
+        return m, g
+
+    def layers(self, air):
+        """Volume, momentos e inércia de cada fiada, de baixo para cima."""
+        cells = {(x, y, z): bulk_of(n) for (x, y, z), (n, _) in self.blocks.items() if bulk_of(n) > 0}
+        for c in air:
+            cells.setdefault(c, 1)
+        rows = {}
         for (x, y, z), v in cells.items():
-            layers.setdefault(y, []).append((x + .5, z + .5, v))
-        for y in sorted(layers):
-            v = sum(c[2] for c in layers[y])
+            r = rows.setdefault(y, [0] * 5)
+            for i, k in enumerate((1, x + .5, z + .5, (x + .5) ** 2 + 1 / 12, (z + .5) ** 2 + 1 / 12)):
+                r[i] += v * k
+        return sorted(rows.items())
+
+    @staticmethod
+    def settle(m, moment, layers):
+        g = [v / m for v in moment]
+        left, b, kb = m, [0, 0], 0
+        for y, (v, sx, sz, xx, zz) in layers:
             share = min(1, left / v)
-            for i in (0, 1):
-                b[i] += sum(c[2] * c[i] for c in layers[y]) * share
+            b[0] += sx * share
+            b[1] += sz * share
             kb += v * share * (y + share / 2)
             left -= v * share
             if left <= 1e-9:
-                line = y + share
-                area = layers[y]
-                break
-        if line is None:
-            return m, g, 99, [g[0], g[2]], g[1], -9, 0
-        n = sum(c[2] for c in area)
-        mid = sum(c[0] * c[2] for c in area) / n
-        long = sum(c[1] * c[2] for c in area) / n
-        gm = kb / m + sum(c[2] * ((c[0] - mid) ** 2 + 1 / 12) for c in area) / m - g[1]
-        gml = kb / m + sum(c[2] * ((c[1] - long) ** 2 + 1 / 12) for c in area) / m - g[1]
-        return m, g, line, [v / m for v in b], kb / m, gm, gml
+                gm = kb / m + (xx - sx * sx / v) / m - g[1]
+                gml = kb / m + (zz - sz * sz / v) / m - g[1]
+                return m, g, y + share, [k / m for k in b], kb / m, gm, gml
+        return m, g, 99, [g[0], g[2]], g[1], -9, 0
 
     def ballast(self, cells, gm=1.1, most=60, deepest=-.35, stones=('cobblestone', 'andesite', 'cobblestone', 'stone', 'mossy_cobblestone')):
         """Põe pedra no fundo, uma de cada lado, até o casco ficar firme e nivelado. deepest é a linha d'água que não pode passar."""
@@ -435,27 +440,31 @@ class Yard:
         def score(state):
             m, g, line, b, kb, now, gml = state
             return abs(math.degrees((g[2] - b[1]) / max(.1, gml))) + 14 * max(0, gm - now) + 30 * max(0, line - deepest) + .4 * abs(g[0] - b[0])
-        best = score(self.afloat(air))
+        # Trocar tábua por pedra não muda a forma: só a massa e onde ela está.
+        layers, (m, moment) = self.layers(air | set(free)), self.weigh()
+
+        def swap(pair):
+            weight, at = m, list(moment)
+            for p in pair:
+                w = mass_of(MC + 'cobblestone') - (mass_of(self.blocks[p][0]) if p in self.blocks else 0)
+                weight += w
+                for i in range(3):
+                    at[i] += w * (p[i] + .5)
+            return weight, at
+        best = score(self.settle(m, moment, layers))
         while used < most and best > .25:
             pick = None
             for c in free:
                 if c[0] < 0:
                     continue
                 pair = {c, (-c[0], c[1], c[2])}
-                old = {p: self.blocks.get(p) for p in pair}
-                for p in pair:
-                    self.blocks[p] = (MC + 'cobblestone', ())
-                now = score(self.afloat(air))
-                for p, v in old.items():
-                    if v is None:
-                        self.blocks.pop(p)
-                    else:
-                        self.blocks[p] = v
+                now = score(self.settle(*swap(pair), layers))
                 if now < best - .01 and (pick is None or now < pick[0]):
                     pick = now, pair
             if not pick:
                 break
             best = pick[0]
+            m, moment = swap(pick[1])
             for p in pick[1]:
                 self.put(*p, stones[(p[0] * 7 + p[1] * 2 + p[2] * 3) % len(stones)])
                 free.remove(p) if p in free else None

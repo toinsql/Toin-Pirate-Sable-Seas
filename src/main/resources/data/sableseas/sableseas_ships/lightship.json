@@ -1,0 +1,142 @@
+{
+  "name": {
+    "translate": "ship.sableseas.lightship"
+  },
+  "model": {
+    "structure": "sableseas:ships/lightship",
+    "bow": "north",
+    "waterline": 4.0,
+    "glue": [
+      [
+        [
+          5,
+          2,
+          20
+        ],
+        [
+          5,
+          3,
+          20
+        ]
+      ]
+    ]
+  },
+  "handling": {
+    "speed": 3.4,
+    "acceleration": 0.5,
+    "turn_rate": 10,
+    "draft": 5,
+    "wind_influence": 0.2
+  },
+  "behavior": {
+    "stance": "evasive",
+    "sight": 160,
+    "preferred_range": 20,
+    "courage": 0.4,
+    "patrol_radius": 120
+  },
+  "crew": [
+    {
+      "role": "captain",
+      "entity": "minecraft:villager",
+      "equipment": {
+        "head": "minecraft:red_carpet"
+      },
+      "names": [
+        "Faroleiro Horácio",
+        "Dona Clarineta",
+        "Seu Lampião",
+        "Mestra Neblina"
+      ],
+      "nbt": {
+        "VillagerData": {
+          "profession": "minecraft:cleric",
+          "level": 4,
+          "type": "minecraft:plains"
+        }
+      }
+    },
+    {
+      "role": "helmsman",
+      "entity": "minecraft:villager",
+      "equipment": {
+        "head": "minecraft:white_carpet"
+      },
+      "nbt": {
+        "VillagerData": {
+          "profession": "minecraft:shepherd",
+          "level": 2,
+          "type": "minecraft:plains"
+        }
+      }
+    },
+    {
+      "role": "sailor",
+      "entity": "minecraft:villager",
+      "count": 2,
+      "equipment": {
+        "head": "minecraft:red_carpet"
+      },
+      "nbt": {
+        "VillagerData": {
+          "profession": "minecraft:butcher",
+          "level": 2,
+          "type": "minecraft:plains"
+        }
+      }
+    },
+    {
+      "role": "lookout",
+      "entity": "minecraft:villager",
+      "equipment": {
+        "mainhand": "minecraft:spyglass",
+        "head": "minecraft:white_carpet"
+      },
+      "nbt": {
+        "VillagerData": {
+          "profession": "minecraft:cartographer",
+          "level": 2,
+          "type": "minecraft:plains"
+        }
+      }
+    }
+  ],
+  "posts": [
+    {
+      "role": "captain",
+      "pos": [
+        6,
+        5,
+        16
+      ]
+    },
+    {
+      "role": "lookout",
+      "pos": [
+        5,
+        5,
+        5
+      ]
+    }
+  ],
+  "habits": [
+    {
+      "type": "sableseas:beacon",
+      "range": 170,
+      "supper": "sableseas:chests/lightship_supper"
+    }
+  ],
+  "spawns": [
+    {
+      "type": "sea",
+      "weight": 6,
+      "biomes": [
+        "#minecraft:is_ocean"
+      ]
+    }
+  ],
+  "allegiance": {
+    "faction": "folk",
+    "hostile_to": []
+  }
+}

@@ -1,0 +1,163 @@
+{
+  "name": {
+    "translate": "ship.sableseas.dhow"
+  },
+  "model": {
+    "structure": "sableseas:ships/dhow",
+    "bow": "north",
+    "waterline": 3.22,
+    "glue": [
+      [
+        [
+          3,
+          1,
+          21
+        ],
+        [
+          3,
+          2,
+          21
+        ]
+      ]
+    ]
+  },
+  "handling": {
+    "speed": 6,
+    "acceleration": 1,
+    "turn_rate": 18,
+    "draft": 4,
+    "wind_influence": 0.2
+  },
+  "behavior": {
+    "stance": "evasive",
+    "sight": 88,
+    "preferred_range": 20,
+    "courage": 0.25,
+    "patrol_radius": 400
+  },
+  "crew": [
+    {
+      "role": "captain",
+      "entity": "minecraft:villager",
+      "equipment": {
+        "head": "minecraft:cyan_carpet"
+      },
+      "names": [
+        "Nacor das Pérolas",
+        "Dona Madrepérola",
+        "Mestre Apneia",
+        "Samira Fundo-Azul"
+      ],
+      "nbt": {
+        "VillagerData": {
+          "profession": "minecraft:cartographer",
+          "level": 4,
+          "type": "minecraft:desert"
+        }
+      }
+    },
+    {
+      "role": "helmsman",
+      "entity": "minecraft:villager",
+      "equipment": {
+        "head": "minecraft:white_carpet"
+      },
+      "nbt": {
+        "VillagerData": {
+          "profession": "minecraft:fisherman",
+          "level": 2,
+          "type": "minecraft:desert"
+        }
+      }
+    },
+    {
+      "role": "sailor",
+      "entity": "minecraft:villager",
+      "count": 4,
+      "equipment": {
+        "head": "minecraft:turtle_helmet"
+      },
+      "nbt": {
+        "VillagerData": {
+          "profession": "minecraft:fisherman",
+          "level": 2,
+          "type": "minecraft:desert"
+        }
+      }
+    }
+  ],
+  "posts": [
+    {
+      "role": "captain",
+      "pos": [
+        4,
+        4,
+        15
+      ]
+    },
+    {
+      "role": "sailor",
+      "pos": [
+        5,
+        4,
+        12
+      ]
+    },
+    {
+      "role": "sailor",
+      "pos": [
+        1,
+        4,
+        12
+      ]
+    },
+    {
+      "role": "sailor",
+      "pos": [
+        5,
+        4,
+        14
+      ]
+    },
+    {
+      "role": "sailor",
+      "pos": [
+        1,
+        4,
+        14
+      ]
+    }
+  ],
+  "habits": [
+    {
+      "type": "sableseas:dive",
+      "work_ticks": 1500,
+      "rest_ticks": 700,
+      "shallowest": 6,
+      "deepest": 34,
+      "loot": "sableseas:chests/pearl_bank"
+    }
+  ],
+  "spawns": [
+    {
+      "type": "sea",
+      "weight": 9,
+      "biomes": [
+        "minecraft:warm_ocean",
+        "minecraft:lukewarm_ocean",
+        "minecraft:deep_lukewarm_ocean"
+      ]
+    },
+    {
+      "type": "sea",
+      "weight": 4,
+      "biomes": [
+        "#minecraft:is_ocean"
+      ]
+    }
+  ],
+  "allegiance": {
+    "faction": "folk",
+    "hostile_to": []
+  }
+}

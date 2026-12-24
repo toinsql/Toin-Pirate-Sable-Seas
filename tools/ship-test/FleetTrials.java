@@ -23,6 +23,8 @@ import static com.toin.piratesableseas.crew.ShipTrials.*;
 @PrefixGameTestTemplate(false)
 public final class FleetTrials {
     static final List<String> SHIPS=List.of("canoe","skiff","fisher","thief","courier","trader","cutter","healer","gunboat","fireship","hunter","bards","noel","smuggler");
+    /** A segunda leva, um navio para cada vela e cada peça nova. */
+    static final List<String> ARMADA=List.of("junk","galley","longship","schooner","dhow","galleon","tug","racer","solo","lightship");
 
     private static double number(String text,String name) {
         var m=Pattern.compile(name+" (-?[0-9.]+)").matcher(text);
@@ -30,14 +32,16 @@ public final class FleetTrials {
     }
     /** Every hull alone on the water: nobody aboard, a hard roll, and she has to come back up and float where her file says. */
     @GameTest(templateNamespace="minecraft",template="igloo/top",batch="frota1",timeoutTicks=1100)
-    public static void cascos(GameTestHelper test) {
-        if(skip(test,"cascos")) return;
+    public static void cascos(GameTestHelper test) { if(!skip(test,"cascos")) hulls(test,SHIPS); }
+    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="frota14",timeoutTicks=1100)
+    public static void cascos2(GameTestHelper test) { if(!skip(test,"cascos2")) hulls(test,ARMADA); }
+    private static void hulls(GameTestHelper test,List<String> ids) {
         var level=test.getLevel();
         sea(level);
         var fleet=new LinkedHashMap<String,CrewShip>();
         var least=new HashMap<String,Double>();
         int i=0;
-        for(var id:SHIPS) {
+        for(var id:ids) {
             var s=launch(test,id,34+(i%7)*47,50+(i/7)*92,0);
             CrewFleet.command(s,null);
             s.course(0,0,false);
@@ -131,13 +135,15 @@ public final class FleetTrials {
 
     /** From either side of any ship, whoever leaps aboard lands where the chests are. */
     @GameTest(templateNamespace="minecraft",template="igloo/top",batch="frota11",timeoutTicks=400)
-    public static void alcance(GameTestHelper test) {
-        if(skip(test,"alcance")) return;
+    public static void alcance(GameTestHelper test) { if(!skip(test,"alcance")) reach(test,SHIPS,"corsair","merchant","ghost"); }
+    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="frota15",timeoutTicks=400)
+    public static void alcance2(GameTestHelper test) { if(!skip(test,"alcance2")) reach(test,ARMADA); }
+    private static void reach(GameTestHelper test,List<String> some,String... more) {
         var level=test.getLevel();
         sea(level);
         var fleet=new LinkedHashMap<String,CrewShip>();
-        var ids=new ArrayList<>(SHIPS);
-        ids.addAll(List.of("corsair","merchant","ghost"));
+        var ids=new ArrayList<>(some);
+        ids.addAll(List.of(more));
         for(int i=0;i<ids.size();i++) fleet.put(ids.get(i),launch(test,ids.get(i),34+(i%7)*47,40+(i/7)*70,0));
         test.runAfterDelay(40,()->{
             var wrong=new ArrayList<String>();
