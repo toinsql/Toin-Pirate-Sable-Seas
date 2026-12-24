@@ -191,11 +191,20 @@ public final class FleetTrials {
         var level=test.getLevel();
         sea(level);
         boolean[] over={false};
-        var home=launch(test,"fisher",150,96,-90);
-        var spot=home.stations.stream().filter(x->x instanceof Station.Post).findFirst().orElseThrow().stand;
-        empty(home);
+        // The sea carries an empty boat to the wall of the basin in a minute or two, so every guest finds a new one.
+        var berth=new Object() {
+            CrewShip home;
+            net.minecraft.world.phys.Vec3 spot;
+            void renew() {
+                if(home!=null) home.ship.markRemoved();
+                home=launch(test,"fisher",150,96,-90);
+                spot=home.stations.stream().filter(x->x instanceof Station.Post).findFirst().orElseThrow().stand;
+                empty(home);
+            }
+        };
+        berth.renew();
         var player=new net.neoforged.neoforge.common.util.FakePlayer(level,new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"Toin"));
-        place(player,home,spot);
+        place(player,berth.home,berth.spot);
         level.addNewPlayer(player);
         var name=player.getGameProfile().getName();
         SeaLedger.of(level).post(name,"Fulano",new ItemStack(Items.DIAMOND,3));
@@ -203,22 +212,28 @@ public final class FleetTrials {
         var now=new Object() { String id; CrewShip ship; long since; boolean holed; };
         for(int t=40;t<8900;t++) test.runAfterDelay(t,()->{
             if(over[0]) return;
-            place(player,home,spot);
+            place(player,berth.home,berth.spot);
             if(now.ship==null) {
                 now.id=order.poll();
-                if(now.id==null) { home.ship.markRemoved(); level.removePlayerImmediately(player,net.minecraft.world.entity.Entity.RemovalReason.DISCARDED); over[0]=true;
+                if(now.id==null) { berth.home.ship.markRemoved(); level.removePlayerImmediately(player,net.minecraft.world.entity.Entity.RemovalReason.DISCARDED); over[0]=true;
                 test.succeed(); return; }
                 now.since=level.getGameTime();
+                berth.renew();
+                var home=berth.home;
                 if(now.id.equals("healer")) {
                     player.setHealth(5);
                     var box=home.ship.getPlot().getBoundingBox();
-                    for(int z=box.minZ()+6;z<box.maxZ()-4;z+=3) com.toin.piratesableseas.hull.HullDamageManager.impact(level,new BlockPos(box.minX(),box.minY()+4,z),null,3,1);
+                    int holes=0;
+                    for(var pos:BlockPos.betweenClosed(box.minX(),box.minY()+2,box.minZ()+4,box.maxX(),box.minY()+4,box.maxZ()-4)) {
+                        if(holes<4 && pos.getZ()%3==0 && com.toin.piratesableseas.hull.HullDamageManager.puncture(level,pos.immutable(),null,false)) holes++;
+                    }
                     say("visita furos "+leaks(level,home));
                 }
                 now.ship=launch(test,now.id,96,60,-90);
                 return;
             }
             var s=now.ship;
+            var home=berth.home;
             long age=level.getGameTime()-now.since;
             double far=s.position().distanceTo(player.position());
             var near=level.getEntitiesOfClass(ItemEntity.class,player.getBoundingBox().inflate(7));
@@ -298,7 +313,7 @@ public final class FleetTrials {
                 target.ship.markRemoved();
                 fire.ship.markRemoved();
                 over[0]=true;
-                test.succeed();
+                test.runAfterDelay(20,test::succeed);
             }
         }); }
     }
