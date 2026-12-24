@@ -36,7 +36,7 @@ São novos `Rig`, no fim do enum, com o bloco e a entidade que o aparelho já us
 - O talha-mar entra em `HullShape` na mesma varredura do casco: só contam as peças no primeiro quarto do comprimento. `Hydrostatics.parted` corta até 30% da resistência longitudinal.
 - O esporão multiplica por 4,5 a força da batida (`BreachMath.RAM`) e a defensa por 0,3 (`FENDER`). `HullCollisionCallback` sabe qual dos dois cascos levou o esporão.
 - `Moorings`: a corda é uma mola amortecida pela massa, com os dois lados somando a mesma conta. Arrebenta com 14 blocos de folga.
-- `CourseKeeper`: o piloto da bitácula. Usa o rumo, o giro filtrado e o leme que o vento pede, aprendido aos poucos. `FittingsMathTest` confere com navios leves e pesados.
+- `CourseKeeper`: o piloto da bitácula. Usa o rumo, o giro filtrado e o leme que o vento pede. Esse último ele aprende comparando o giro que esperava com o que o navio fez, então uma curva longa não o engana. `FittingsMathTest` confere com navios leves e pesados.
 - `Davits`, `Lookout` (faixa do horizonte no cliente) e `FittingRenderer`.
 - Os modelos, receitas, saques e pesos saem de `tools/manobras/assets/fittings.py`. As texturas são as do jogo.
 

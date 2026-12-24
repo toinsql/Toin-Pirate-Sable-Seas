@@ -24,8 +24,11 @@ final class CourseKeeper {
     static String name(double heading) { return String.format("%03d° ",Math.floorMod(Math.round(heading),360L))+POINTS[(int)Math.floorMod(Math.round(heading/45),8L)]; }
     /** Rudder that brings the bow back: positive to starboard. It eases off before the ship swings past. */
     static double rudder(double error,double rate) { return Math.clamp(1.25*error-8.5*rate,-40,40); }
-    /** Weather helm: the rudder that a steady wind asks for, learned while the ship is not far off her course and hardly swinging. */
-    static double lean(double lean,double error,double rate) { return Math.abs(error)<50 && Math.abs(rate)<2.5?Math.clamp(lean+error*.005,-25,25):lean; }
+    /**
+     * Weather helm: the rudder that a steady wind asks for. The hand at the wheel expects a swing of 0.15 degrees per second for each degree
+     * off the course, and what the ship does more or less than that is the wind. So a long turn teaches nothing false.
+     */
+    static double lean(double lean,double error,double rate) { return Math.abs(error)<50?Math.clamp(lean+.06*(Math.clamp(.15*error,-3,3)-rate),-25,25):lean; }
 
     static DeckWheel.Drive wheel(Level level,BlockPos pos) {
         DeckWheel.Drive best=null;

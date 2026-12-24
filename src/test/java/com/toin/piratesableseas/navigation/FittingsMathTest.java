@@ -38,7 +38,9 @@ class FittingsMathTest {
         assertTrue(settle(8,.15,0,0)<4,"boat "+settle(8,.15,0,0));
         assertTrue(settle(8,.15,15,20)<4,"wind "+settle(8,.15,15,20));
         assertTrue(settle(3,.3,-10,30)<8,"light "+settle(3,.3,-10,30));
-        assertTrue(settle(15,.12,12,20)<8,"heavy "+settle(15,.12,12,20));
+        assertTrue(settle(15,.12,12,20)<4,"heavy "+settle(15,.12,12,20));
+        assertTrue(settle(3,.2,-15,20)<4,"weather helm "+settle(3,.2,-15,20));
+        assertTrue(settle(6,.15,-15,30)<4,"slow boat "+settle(6,.15,-15,30));
     }
     @Test void theCompassNamesTheEightWinds() {
         assertTrue(CourseKeeper.name(0).endsWith("norte"));
