@@ -15,6 +15,14 @@ A carga também pesa. Entram itens de baús e máquinas, líquidos em tanques, j
 
 Navios antigos passam a usar essa física. Confira o calado antes de viajar com um navio de uma versão anterior. Para voltar ao cálculo antigo, use `displacement = false` em `config/sableseas-server.toml` e reinicie o mundo.
 
+## O que mudou na 0.7.0
+
+- **Correnteza.** O desconto do freio que o Sable aplica em cada bloco era medido contra as ondas, mas o Sable usa a água plana. Agora os dois usam a mesma conta. Do barco a remo ao cargueiro, todos derivam na velocidade da corrente. A inclinação das ondas balança o casco sem empurrá-lo sempre para o mesmo lado.
+- **Buraco escuro no mar.** Onde um navio era montado ou um píer construído, as ondas abaixavam e ninguém desenhava a água por alguns segundos. Aparecia o fundo, como uma caverna. Agora a água parada cobre esse trecho na hora.
+- **Água piscando ao lado do casco.** O jogo troca o desenho da água de um chunk alguns quadros depois de recalculá-lo. O Sable Seas agora espera essa troca antes de desenhar a parte dele.
+- **Âncora.** A cabeça arrastada acompanha subidas e descidas do fundo, para em paredes, cai em barrancos e se solta se cavarem o chão embaixo dela.
+- **Multiplayer.** O 0.6.0 com navios tripulados fechava o jogo de quem entrava no mundo de outra pessoa. Corrigido.
+
 ## O que mudou na 0.6.0
 
 - **Jangadas.** Cada bloco conta como um elemento de flutuação e o balanço é resolvido junto com a rigidez da linha d'água. Cascos leves não saltam mais.
@@ -103,6 +111,6 @@ O rombo é desenhado em pixels de 1/16 de bloco, sem esticar em faces parciais. 
 
 [Peças](casco-050/parts.jpg) · [Caminhada](casco-050/approach.jpg) · [Guincho em primeira pessoa](casco-050/haul.jpg) · [Terceira pessoa](casco-050/haul3.jpg) · [Rombos e tábuas](casco-050/holes.jpg) · [Casco na lava](casco-050/lavaMoved.jpg) · [Medidor](casco-050/gauge.jpg) · [Corte](casco-050/section.jpg) · [Manual](casco-050/manual.jpg)
 
-As capturas são de um cliente sem shaders. Ainda faltam ensaios no Nether, em multiplayer, com shaders e em mar aberto com ondas. Os textos do medidor e do guincho estão só em português. Navios acima de 500 × 200 × 500 blocos recebem apenas uma sustentação simplificada.
+As capturas são da 0.5.0, sem shaders. Os ensaios da 0.7.0 no Nether, em multiplayer, com shaders, com o Create Deep Seas e em mar aberto estão no [PROGRESS.md](../../PROGRESS.md). Os textos do medidor e do guincho estão só em português. Navios acima de 500 × 200 × 500 blocos recebem apenas uma sustentação simplificada.
 
 Para repetir as capturas, feche outros clientes e rode `./gradlew -I tools/verify-navigation.gradle -PhullView runNavigationGallery`.

@@ -156,7 +156,6 @@ public final class OpenSea {
         var l=test.getLevel();
         sea(l);
         var fleet=new ArrayList<Craft>();
-        var kinds=List.of("jangada","tabua","bote","aberto","lajes","escadas","catamara","vidro","forro","pesado");
         test.runAfterDelay(40,()->{
             double lo=1e9,hi=-1e9;
             for(int t=0;t<400;t+=7) { double h=GerstnerOcean.getVisualSurfaceHeight(l,250,160,l.getGameTime()+t,0); lo=Math.min(lo,h); hi=Math.max(hi,h); }
@@ -222,28 +221,34 @@ public final class OpenSea {
     @GameTest(templateNamespace="minecraft",template="igloo/top",batch="mar2",timeoutTicks=7000)
     public static void cascos(GameTestHelper test) {
         if(skip(test,"cascos")) return;
-        afloat(test,"cascos",false);
+        afloat(test,"cascos",false,6200,SHAPES);
+    }
+    /** Half an hour adrift. The water in an open boat must settle, not climb until she goes under. */
+    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="mar13",timeoutTicks=37000)
+    public static void longo(GameTestHelper test) {
+        if(skip(test,"longo")) return;
+        afloat(test,"longo",false,36000,List.of("jangada","bote","aberto","lajes","catamara"));
     }
     @GameTest(templateNamespace="minecraft",template="igloo/top",batch="mar3",timeoutTicks=7000)
     public static void temporal(GameTestHelper test) {
         if(skip(test,"temporal")) return;
-        afloat(test,"temporal",true);
+        afloat(test,"temporal",true,6200,SHAPES);
     }
-    private static void afloat(GameTestHelper test,String name,boolean storm) {
+    private static final List<String> SHAPES=List.of("jangada","tabua","bote","aberto","lajes","escadas","catamara","vidro","forro","pesado");
+    private static void afloat(GameTestHelper test,String name,boolean storm,int end,List<String> kinds) {
         var l=test.getLevel();
         sea(l);
         OceanCurrents.setEnabled(false);
         if(storm) l.setWeatherParameters(0,1_000_000,true,true);
         var fleet=new ArrayList<Craft>();
-        var kinds=List.of("jangada","tabua","bote","aberto","lajes","escadas","catamara","vidro","forro","pesado");
         test.runAfterDelay(storm?200:40,()->{
             for(int i=0;i<kinds.size();i++) fleet.add(launch(l,kinds.get(i),new BlockPos(150+(i%5)*52,63,110+(i/5)*90),hull(kinds.get(i))));
         });
-        for(int t=300;t<=6200;t+=5) { int now=t; test.runAfterDelay(t,()->{
+        for(int t=300;t<=end;t+=5) { int now=t; test.runAfterDelay(t,()->{
             for(var c:fleet) if(!c.ship.isRemoved()) c.watch(l);
-            if(now%1200==0) for(var c:fleet) say("%s %d s %s: quilha %.2f, prumo %.3f, agua %.2f de %d",name,now/20,c.name,c.keel(l),c.up(),c.water(l),cells(l,c));
+            if(now%(end/5/100*100)==0) for(var c:fleet) say("%s %d s %s: quilha %.2f, prumo %.3f, agua %.2f de %d",name,now/20,c.name,c.keel(l),c.up(),c.water(l),cells(l,c));
         }); }
-        test.runAfterDelay(6210,()->{
+        test.runAfterDelay(end+10,()->{
             var bad=new ArrayList<String>();
             for(var c:fleet) {
                 boolean sunk=c.ship.isRemoved() || c.ship.boundingBox().maxY()<SEA-1;
