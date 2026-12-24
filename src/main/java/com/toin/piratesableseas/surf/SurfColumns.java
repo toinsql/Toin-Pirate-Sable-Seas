@@ -97,6 +97,7 @@ public final class SurfColumns {
                 int to = out.index(cx * 16 + i, cz * 16);
                 if (columns == null) {
                     Arrays.fill(out.depth, to, to + 16, SurfTerrain.UNLOADED);
+                    Arrays.fill(out.top, to, to + 16, (byte) 0);
                     Arrays.fill(out.ocean, to, to + 16, false);
                     continue;
                 }
