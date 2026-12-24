@@ -139,16 +139,16 @@ public final class HullInteriorQuery {
         Snapshot snapshot = SNAPSHOTS.get(level);
         if (snapshot == null || snapshot.candidates.length == 0) return RenderHulls.EMPTY;
         if (snapshot.renderHulls != null && snapshot.renderPartialTick == partialTick) return snapshot.renderHulls;
-        Candidate[] poses = new Candidate[snapshot.candidates.length];
+        List<Candidate> poses = new ArrayList<>(snapshot.candidates.length);
         double[] transform = new double[10];
-        for (int i = 0; i < poses.length; i++) {
-            Candidate current = snapshot.candidates[i];
+        for (Candidate current : snapshot.candidates) {
+            if (!com.toin.piratesableseas.client.DrawnHulls.ready(current.sublevel, current.map)) continue;
             Candidate render = SableSubLevelHandler.getInteriorTransform(current.sublevel, partialTick, transform)
                     ? candidate(current.sublevel, current.map, current.shipId, transform) : null;
-            poses[i] = render != null ? render : current;
+            poses.add(render != null ? render : current);
         }
         snapshot.renderPartialTick = partialTick;
-        snapshot.renderHulls = new RenderHulls(poses);
+        snapshot.renderHulls = new RenderHulls(poses.toArray(Candidate[]::new));
         return snapshot.renderHulls;
     }
 

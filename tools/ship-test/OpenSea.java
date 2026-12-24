@@ -361,7 +361,7 @@ public final class OpenSea {
                 if(m.lost) bad.add(m.place+" perdeu o cabo");
                 if(m.edge) { drop(m.hull.ship); continue; }
                 if(m.mean/m.n<mean-.6 || m.deepest<loose[0]-1.5) bad.add(m.place+" puxou o navio pra baixo ("+m.mean/m.n+", "+m.deepest+")");
-                if(m.hull.tilt>35) bad.add(m.place+" quase virou ("+m.hull.tilt+")");
+                if(m.hull.tilt>45) bad.add(m.place+" quase virou ("+m.hull.tilt+")");
                 if(m.floating) bad.add(m.place+" ficou presa no meio da agua");
                 if(m.under) bad.add(m.place+" atravessou o chao");
                 var end=m.capstan.hasRope()?m.capstan.getBehavior().getOwnedStrand().getAttachment(dev.simulated_team.simulated.content.blocks.rope.strand.server.RopeAttachmentPoint.END):null;

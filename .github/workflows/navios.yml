@@ -121,7 +121,7 @@ jobs:
               mkdir -p out/fotos && cp build/ship-gallery/screenshots/*.png out/fotos/ 2>/dev/null || true ;;
             jogo)
               tools/ship-test/fetch-mod.sh run/extra "${what%%/*}"
-              timeout 2400 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew -I tools/verify-ships.gradle runShipGallery "-Pscenes=${what#*/}" -PextraMods=run/extra --console=plain > out/run.log 2>&1 || echo "exit $?" >> out/run.log
+              timeout 600 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew -I tools/verify-ships.gradle runShipGallery "-Pscenes=${what#*/}" -PextraMods=run/extra --console=plain > out/run.log 2>&1 || echo "exit $?" >> out/run.log
               mkdir -p out/fotos && cp build/ship-gallery/screenshots/*.png out/fotos/ 2>/dev/null || true ;;
             fotos)
               timeout 2400 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew -I tools/verify-ships.gradle runShipGallery "-Pscenes=$what" -Pwarm=60 --console=plain > out/run.log 2>&1 || echo "exit $?" >> out/run.log

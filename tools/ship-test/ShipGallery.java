@@ -28,6 +28,7 @@ public final class ShipGallery {
     private static final String SCENE=System.getProperty("sableseas.shipGallery","");
     private static final long BORN=System.nanoTime();
     private static boolean entered,built;
+    private static int stuck;
     private static volatile String wanted;
     private static long begun=-1,done=Long.MAX_VALUE,ready;
     private static BlockPos sea;
@@ -58,6 +59,12 @@ public final class ShipGallery {
                     new LevelSettings("Navios",GameType.CREATIVE,false,Difficulty.NORMAL,true,rules,WorldDataConfiguration.DEFAULT),
                     new WorldOptions(771L,false,false),WorldPresets::createNormalWorldDimensions,mc.screen);
             return;
+        }
+        // Another mod may put a notice in front of the title or of the world.
+        if(mc.player==null && mc.screen!=null && !(mc.screen instanceof TitleScreen) && mc.getOverlay()==null && ++stuck%200==0) {
+            say("parado na tela "+mc.screen.getClass().getName()+": "+mc.screen.getTitle().getString());
+            Screenshot.grab(mc.gameDirectory,"tela-"+stuck+".png",mc.getMainRenderTarget(),c->{});
+            if(!entered) mc.setScreen(new TitleScreen());
         }
         if(mc.player==null) return;
         mc.options.hideGui=!SCENE.equals("caca");
@@ -188,6 +195,7 @@ public final class ShipGallery {
             case "rede" -> lan();
             case "aguas" -> waters();
             case "berco" -> birth();
+            case "vitrine" -> showcase();
             default -> say("cena desconhecida "+SCENE);
         }
     }
@@ -486,11 +494,26 @@ public final class ShipGallery {
             hero(l).teleportTo(l,sea.getX()+108,65.5-hero(l).getEyeHeight(),sea.getZ()+17,170,7); });
         for(int i=0;i<4;i++) shot(t+60+i*110,"cais"+(char)('a'+i));
     }
+    /** A few views for the slow shader packs. */
+    private static void showcase() {
+        var slabs=new OpenSea.Craft[1];
+        at(60,l->{ slabs[0]=OpenSea.launch(l,"lajes",new BlockPos(sea.getX(),64,sea.getZ()),OpenSea.hull("lajes")); a=launch(l,"corsair",60,20,-60); });
+        at(120,l->beside(slabs[0],new Vec3(13,8,9),Vec3.ZERO,false));
+        shot(160,"lajes-fora");
+        at(162,l->beside(slabs[0],new Vec3(.5,.52,.12),new Vec3(.5,.1,.9),true));
+        shot(190,"lajes-dentro");
+        at(192,l->beside=null);
+        look(193,()->a,34,14,10,0,7,0);
+        shot(240,"navio");
+        look(242,()->a,14,9,-34,0,6,0);
+        shot(290,"popa");
+    }
     /** The spot where a ship was just assembled. Nothing may stay on the water once she is gone. */
     private static void birth() {
         at(160,l->{ focus=null; hero(l).teleportTo(l,sea.getX()+6,96,sea.getZ()+30,168,45); });
         at(200,l->a=launch(l,"corsair",0,0,-60));
-        for(int i=0;i<10;i++) shot(230+i*50,"berco"+(char)('a'+i));
+        for(int i=0;i<6;i++) shot(203+i*5,"nasce"+(char)('a'+i));
+        for(int i=0;i<10;i++) shot(240+i*50,"berco"+(char)('a'+i));
     }
     private static OpenSea.Craft beside;
     /** Either blocks from the ship, on the world's axes, or a share of her box, on her own. */
