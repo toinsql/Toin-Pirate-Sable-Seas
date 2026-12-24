@@ -192,8 +192,8 @@ public final class Fittings {
         if(Math.abs(share-r.gauge)>.002 || share==0 && r.gauge!=0) { r.gauge=share; r.sync(); }
     }
     /** One tick at the pump: lifts water from the lowest part of the hold and throws it over the side. */
-    static float pump(ServerLevel level,RigEntity r,float amount,boolean byHand) {
-        var id=ship(level,r);
+    static float pump(ServerLevel level,RigEntity r,float amount,boolean byHand) { return pump(level,r,ship(level,r),amount,byHand); }
+    static float pump(ServerLevel level,RigEntity r,String id,float amount,boolean byHand) {
         if(id==null || r.damage>=4) return 0;
         float got=ShipFloodManager.bail(level,id,amount*(4-r.damage)/4);
         if(got<=0 && !byHand) return 0;

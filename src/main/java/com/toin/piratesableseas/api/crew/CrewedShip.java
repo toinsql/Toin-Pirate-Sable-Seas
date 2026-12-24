@@ -33,7 +33,10 @@ public interface CrewedShip {
     Mood mood();
     void mood(Mood mood);
 
-    /** Course for the pilot. Obstacles are still avoided unless careful is false. Throttle runs from 0 to 1. */
+    /**
+     * Course for the pilot. Obstacles are still avoided unless careful is false. Throttle runs from 0 to 1. Below 0 she goes
+     * astern, down to -0.6, with the bow on that heading: the yards are laid aback and the sweeps back water.
+     */
     void course(double heading,double throttle,boolean careful);
     /** Sails there around land and shoals, then keeps station. */
     void sailTo(Vec3 destination,double throttle);

@@ -51,12 +51,13 @@ final class CourseKeeper {
     static void hold(ServerLevel level,RigEntity r,DeckWheel.Drive wheel,boolean on,double heading) {
         if(!on && wheel!=null) wheel.steer(0);
         r.gauge=(float)Mth.positiveModulo(heading,360);
+        r.wheel=wheel;
         if(r.getBlockState().getValue(Fittings.ON)!=on) level.setBlock(r.getBlockPos(),r.getBlockState().setValue(Fittings.ON,on),3);
         r.sync();
     }
     static void tick(ServerLevel level,RigEntity r) {
         if(!r.getBlockState().getValue(Fittings.ON) || r.damage>=4) return;
-        if(r.wheel==null || r.wheel.isRemoved() || level.getGameTime()%40==0) r.wheel=wheel(level,r.getBlockPos());
+        if(r.wheel!=null && r.wheel.isRemoved() || level.getGameTime()%40==0) r.wheel=wheel(level,r.getBlockPos());
         var wheel=r.wheel;
         if(wheel==null || getOrientationFor(level,r.getBlockPos())==null) return;
         double now=heading(level,r.getBlockPos(),ahead(wheel));

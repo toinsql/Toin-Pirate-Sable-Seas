@@ -1,6 +1,6 @@
 package com.toin.piratesableseas.crew;
 
-import com.toin.piratesableseas.navigation.CrewRig;
+import com.toin.piratesableseas.navigation.*;
 import com.toin.piratesableseas.crew.Station.Errand;
 import com.toin.piratesableseas.crew.Station.Errand.Job;
 import java.util.*;
@@ -57,7 +57,7 @@ final class Housekeeping {
         }
         long now=crew.level.getGameTime();
         if(open<room && now-rung>1200 && (crew.quarry!=null && crew.alarmed() || now-burning<40)) for(var at:bells) {
-            if(taken.contains(at) || !(crew.level.getBlockState(at).getBlock() instanceof BellBlock)) continue;
+            if(taken.contains(at) || !bell(at)) continue;
             var stand=beside(at);
             if(stand==null) continue;
             rung=now;
@@ -77,6 +77,16 @@ final class Housekeeping {
             var stand=beside(at);
             if(stand==null) continue;
             crew.stations.add(new Errand(crew,Job.LIGHT,at,stand));
+            open++;
+        }
+        // Winches, sweeps and whatever else took a hit. Torn canvas is for the hands at the winch.
+        for(var entity:crew.machines()) {
+            var at=entity.getBlockPos();
+            if(open>=room) return open;
+            if(taken.contains(at) || CrewRig.damage(entity)<=0 || CrewRig.canvas(entity)) continue;
+            var stand=near(at);
+            if(stand==null) continue;
+            crew.stations.add(new Errand(crew,Job.MEND,at.immutable(),stand));
             open++;
         }
         long now=crew.level.getGameTime();
@@ -102,7 +112,8 @@ final class Housekeeping {
         var state=crew.level.getBlockState(e.pos);
         return switch(e.job) {
             case DOUSE -> state.is(BlockTags.FIRE);
-            case RING -> state.getBlock() instanceof BellBlock;
+            case RING -> bell(e.pos);
+            case MEND -> CrewRig.damage(crew.level.getBlockEntity(e.pos))>0;
             case LIGHT -> dusk(e.pos) && crew.quarry==null;
             case REBUILD -> crew.quarry==null && (gone(e.pos)?timber>0 || planks(true):plan!=null && loose(plan.at(e.pos.subtract(crew.corner())),e.pos));
             default -> false;
@@ -120,7 +131,11 @@ final class Housekeeping {
                 e.sound(SoundEvents.FIRE_EXTINGUISH,.8f,1);
                 crew.deck.forget();
             }
-            case RING -> { if(level.getBlockState(e.pos).getBlock() instanceof BellBlock bell) bell.attemptToRing(level,e.pos,null); }
+            case RING -> {
+                if(level.getBlockState(e.pos).getBlock() instanceof BellBlock bell) bell.attemptToRing(level,e.pos,null);
+                else ShipControls.ring(level,e.pos);
+            }
+            case MEND -> CrewRig.mend(level.getBlockEntity(e.pos));
             case LIGHT -> {
                 var lamp=level.getBlockState(e.pos);
                 if(!lamp.hasProperty(BlockStateProperties.LIT)) return;
@@ -198,13 +213,14 @@ final class Housekeeping {
         if(box==null) return;
         int wide=box.maxX()-box.minX()+1,tall=box.maxY()-box.minY()+1,all=wide*tall*(box.maxZ()-box.minZ()+1);
         for(int i=0;i<700;i++) {
-            if(sweep>=all) { sweep=0; lamps.removeIf(p->!lamp(p)); bells.removeIf(p->!(crew.level.getBlockState(p).getBlock() instanceof BellBlock)); break; }
+            if(sweep>=all) { sweep=0; lamps.removeIf(p->!lamp(p)); bells.removeIf(p->!bell(p)); break; }
             var at=new BlockPos(box.minX()+sweep%wide,box.minY()+sweep/wide%tall,box.minZ()+sweep/(wide*tall));
             sweep++;
             if(lamp(at)) lamps.add(at);
-            else if(crew.level.getBlockState(at).getBlock() instanceof BellBlock) bells.add(at);
+            else if(bell(at)) bells.add(at);
         }
     }
+    private boolean bell(BlockPos at) { return crew.level.getBlockState(at).getBlock() instanceof BellBlock || CrewRig.part(crew.level.getBlockEntity(at))==CrewRig.Part.BELL; }
     private boolean lamp(BlockPos at) { var s=crew.level.getBlockState(at); return s.is(BlockTags.CAMPFIRES) || s.is(BlockTags.CANDLES); }
     /** Footing next to a thing, never in it. */
     private Vec3 beside(BlockPos at) {

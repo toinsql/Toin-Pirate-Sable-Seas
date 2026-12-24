@@ -1,5 +1,6 @@
 package com.toin.piratesableseas.crew;
 
+import com.toin.piratesableseas.navigation.CrewRig;
 import it.unimi.dsi.fastutil.longs.*;
 import java.util.*;
 import net.minecraft.core.*;
@@ -39,6 +40,8 @@ final class DeckMap {
     private double top(BlockPos pos) {
         var state=level.getBlockState(pos);
         if(soft(state) || hatch(pos)) return 0;
+        // Inside the railing of the crow's nest, not on top of it.
+        if(CrewRig.nest(state)) return .125;
         var shape=state.getCollisionShape(level,pos);
         return shape.isEmpty()?0:shape.max(Direction.Axis.Y);
     }

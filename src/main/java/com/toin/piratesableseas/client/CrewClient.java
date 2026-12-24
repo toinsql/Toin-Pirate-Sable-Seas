@@ -46,6 +46,9 @@ public final class CrewClient {
                 case THROW -> -2.2f+1.2f*Math.abs(Mth.sin(age*.2f));
                 case PLAY -> -1.05f+.16f*Mth.sin(age*.63f);
                 case LOOT -> -.55f+.2f*Mth.sin(age*.8f);
+                case ROW -> -.95f+.5f*stroke(entity,age);
+                case PUMP -> -.95f+.55f*Mth.sin(age*.37f);
+                case SWIM -> -2.7f+.3f*Mth.sin(age*.25f);
                 case NONE -> arms.xRot;
             };
         }
@@ -86,8 +89,17 @@ public final class CrewClient {
             case THROW -> { set(right,-2.7f+1.9f*Math.abs(Mth.sin(age*.2f)),0,0); set(left,-.5f,.2f,0); }
             case PLAY -> { set(right,-1.15f+.12f*Mth.sin(age*.63f),-.75f,0); set(left,-1.25f,.35f,.1f*Mth.sin(age*.31f)); }
             case LOOT -> { set(right,-.75f+.3f*Mth.sin(age*.8f),-.15f,0); set(left,-.75f-.3f*Mth.sin(age*.8f),.15f,0); }
+            case ROW -> {
+                float pull=.62f*stroke(entity,age);
+                set(right,-1.2f+pull,.12f,0);
+                set(left,-1.2f+pull,-.12f,0);
+            }
+            case PUMP -> { float push=.6f*Mth.sin(age*.37f); set(right,-1.15f+push,-.2f,0); set(left,-1.15f+push,.2f,0); }
+            case SWIM -> { float kick=.35f*Mth.sin(age*.25f); set(right,-2.9f,0,-.15f+kick*.3f); set(left,-2.9f,0,.15f-kick*.3f); }
             case NONE -> {}
         }
     }
+    /** The handles go the other way from the blades, which all keep the time of the world. */
+    private static float stroke(LivingEntity entity,float age) { return Mth.cos((entity.level().getGameTime()%34+age-Mth.floor(age))*Mth.TWO_PI/34); }
     private static void set(ModelPart part,float x,float y,float z) { part.xRot=x; part.yRot=y; part.zRot=z; }
 }

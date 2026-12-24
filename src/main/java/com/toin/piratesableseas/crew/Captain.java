@@ -17,7 +17,7 @@ final class Captain implements CaptainBrain {
     private CrewShip crew;
     private Vec3 waypoint;
     private int side=1;
-    private long turned,volley,fled,nearestAt,begun;
+    private long turned,volley,fled,nearestAt,begun,braked;
     private double nearest;
     private final Map<Object,Long> bored=new HashMap<>();
 
@@ -180,6 +180,13 @@ final class Captain implements CaptainBrain {
     }
     private void engage(Quarry q,double range,double wanted,long now) {
         double bearing=q.bearing();
+        // Right under their bows: canvas aback until there is room to turn.
+        if(now<braked || now>braked+260 && range<crew.length()*.6+12 && crew.speed()>2 && Math.abs(Seamanship.wrap(bearing-crew.heading()))<48) {
+            if(now>=braked) { braked=now+90; crew.shout("astern"); }
+            crew.course(crew.heading(),-.5,true);
+            nearestAt=now;
+            return;
+        }
         double best=Double.NEGATIVE_INFINITY;
         int choice=side;
         for(int s=-1;s<=1;s+=2) {

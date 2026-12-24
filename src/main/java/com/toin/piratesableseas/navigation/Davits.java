@@ -41,27 +41,33 @@ final class Davits {
     }
     /** The boat goes into the water on the outer side with the player in it. */
     static boolean lower(ServerLevel level,RigEntity r,Player p) {
+        var boat=launch(level,r,why->RigEntity.tell(p,why));
+        if(boat==null) return false;
+        if(!p.isPassenger()) p.startRiding(boat);
+        return true;
+    }
+    /** The empty boat, afloat beside the ship, or null after saying why not. */
+    static Boat launch(ServerLevel level,RigEntity r,java.util.function.Consumer<String> why) {
         var out=r.supportFacing();
         var over=localToWorld(level,r.getBlockPos().getCenter().add(out.getStepX()*2.1,0,out.getStepZ()*2.1));
-        if(over==null) { RigEntity.tell(p,"Monte o navio para usar o turco"); return false; }
+        if(over==null) { why.accept("Monte o navio para usar o turco"); return null; }
         double sea=floodWaterSurface(level,over.x,over.y,over.z,level.getGameTime());
-        if(!Double.isFinite(sea) || over.y-sea>REACH || over.y<sea-1) { RigEntity.tell(p,"Sem água embaixo do turco"); return false; }
+        if(!Double.isFinite(sea) || over.y-sea>REACH || over.y<sea-1) { why.accept("Sem água embaixo do turco"); return null; }
         var boat=boat(level,r.stowed);
-        if(boat==null) return false;
+        if(boat==null) return null;
         var q=getOrientationFor(level,r.getBlockPos());
         var along=out.getClockWise();
         var way=new org.joml.Vector3d(along.getStepX(),0,along.getStepZ());
         if(q!=null) q.transform(way);
         boat.setPos(over.x,sea+.1,over.z);
         boat.setYRot((float)Math.toDegrees(Math.atan2(-way.x,way.z)));
-        if(!level.noCollision(boat)) { RigEntity.tell(p,"Libere espaço na água, embaixo do turco"); return false; }
+        if(!level.noCollision(boat)) { why.accept("Libere espaço na água, embaixo do turco"); return null; }
         level.addFreshEntity(boat);
         r.stowed=ItemStack.EMPTY;
         r.sync();
         RigSounds.play(r,com.toin.piratesableseas.registry.ModSounds.HAUL.get(),.7f,1.1f);
         level.playSound(null,over.x,sea,over.z,SoundEvents.GENERIC_SPLASH,net.minecraft.sounds.SoundSource.BLOCKS,.6f,.9f);
-        if(!p.isPassenger()) p.startRiding(boat);
-        return true;
+        return boat;
     }
     /** Takes the nearest boat alongside. Whoever sits in it comes up to the deck. */
     static boolean hoist(ServerLevel level,RigEntity r,Player p) {

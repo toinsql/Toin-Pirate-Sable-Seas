@@ -37,12 +37,19 @@ final class SeaPilot {
     private long moored=Long.MIN_VALUE;
     /** Ticks without an order to go anywhere. */
     private int idle;
+    /** What the rowers hear: 1 ahead, -1 astern, and which way to pull her round. */
+    int stroke,pull;
+    /** Whether somebody should sit at the sweeps now. */
+    boolean rowers;
+    private long rowing=Long.MIN_VALUE;
+    /** Way the pilot asked for in the last tick, metres per second. */
+    private double asked;
 
     SeaPilot(CrewShip crew) { this.crew=crew; wish=course=crew.heading(); }
 
     void order(double heading,double throttle,boolean careful) {
         wish=Seamanship.wrap(heading);
-        this.throttle=Math.clamp(throttle,-.4,1);
+        this.throttle=Math.clamp(throttle,-.6,1);
         this.careful=careful;
         destination=null;
         spot=null;
@@ -74,6 +81,10 @@ final class SeaPilot {
     void rest() { idle=100; }
     /** Time to let the anchor hold her: nowhere to go, nobody around who bites, and a bottom the chain can reach. */
     boolean riding() { return idle>70 && crew.quarry==null && !crew.alarmed() && crew.fleet.chart.depth(crew.position().x,crew.position().z)<40; }
+    /** The ship she lies beside at this moment, or null. */
+    dev.ryanhcode.sable.sublevel.ServerSubLevel beside() { return mooring() && flat(spot)<4 && friend instanceof dev.ryanhcode.sable.sublevel.ServerSubLevel s && !s.isRemoved()?s:null; }
+    /** Canvas aback and sweeps backing water. */
+    boolean astern() { return backing>0 || hurry<0 && !mooring() && throttle<-.05; }
     private boolean mooring() { return spot!=null && crew.level.getGameTime()-moored<20; }
     private double flat(Vec3 to) { var p=crew.position(); return Math.hypot(to.x-p.x,to.z-p.z); }
 
@@ -212,8 +223,9 @@ final class SeaPilot {
         }
         // A hard turn or a wall right ahead takes the way off her.
         wanted*=1-.45*Math.clamp((Math.abs(error)-35)/110,0,1);
-        if(careful && backing==0 && !near) wanted*=1-.7*risk(heading)*risk(heading);
+        if(careful && backing==0 && !near && wanted>0) wanted*=1-.7*risk(heading)*risk(heading);
 
+        asked=wanted;
         // The integral carries the drag of the hull, whatever the sea and the load make of it.
         double lag=wanted-ahead;
         push=Math.clamp(push+lag*.02,-handling.acceleration()*.5,handling.acceleration()*12);
@@ -288,10 +300,30 @@ final class SeaPilot {
     void trim(List<Station> stations) {
         double throttle=hurry<0?this.throttle:hurry;
         boolean reef=crew.level.isThundering();
-        double share=backing>0?0:Math.abs(throttle)<.05?0:Math.clamp(.35+.65*throttle,0,1)*(reef?.6:1);
+        boolean astern=astern();
+        double share=astern?.8:Math.abs(throttle)<.05?0:Math.clamp(.35+.65*throttle,0,1)*(reef?.6:1);
         var wind=CrewRig.wind(crew.level,crew.anchor);
         double off=Seamanship.wrap(Seamanship.heading(wind.x,wind.z)-crew.heading());
         double brace=Math.clamp(off*.5,-40,40);
-        for(var s:stations) if(s instanceof Station.Winch winch) winch.order(share,-brace);
+        boolean told=false;
+        for(var s:stations) if(s instanceof Station.Winch winch) {
+            winch.order(share,-brace);
+            var sails=told?List.<net.minecraft.world.level.block.entity.BlockEntity>of():winch.sails();
+            if(!sails.isEmpty()) { told=true; CrewRig.aback(crew.level,sails.getFirst().getBlockPos(),astern); }
+        }
+        oars(stations,astern);
+    }
+    /** The sweeps come out when the wind does not do the work: against it, going astern, alongside and in a fight. */
+    private void oars(List<Station> stations,boolean astern) {
+        stroke=0;
+        long now=crew.level.getGameTime();
+        if(crew.anchored() || stations.stream().noneMatch(s->s instanceof Station.Bench)) { pull=0; rowers=false; return; }
+        double error=Seamanship.wrap(course-crew.heading());
+        pull=Math.abs(error)>(pull==0?24:9)?(int)Math.signum(error):0;
+        stroke=asked>.3?1:asked<-.3?-1:0;
+        boolean work=stroke!=0 || pull!=0 && Math.abs(throttle)>.05;
+        if(work && (astern || mooring() || crew.quarry!=null || crew.sailing()<.72 || pull!=0 && crew.speed()<2)) rowing=now;
+        rowers=rowing!=Long.MIN_VALUE && now-rowing<180 && now>=rowing;
+        if(!work) pull=0;
     }
 }
