@@ -187,9 +187,6 @@ final class SurfRenderer {
         var hulls = HullInteriorQuery.renderHulls(level, partial);
         light();
         paint();
-        var tile = SurfWorld.FIELD.at((int) Math.floor(camX), (int) Math.floor(camZ));
-        inside = tile != null && tile.hasWaves && SurfMotion.sample(tile, TRAIN, camX, camZ, 1, UNDER_EYE)
-                && camY < SEA.height(camX, camZ) + UNDER_EYE.height + 0.1;
         var pose = event.getPoseStack().last().pose();
         plain = (pose.properties() & Matrix4f.PROPERTY_IDENTITY) != 0;
         if (MESHER.slices > 0) {
@@ -299,32 +296,34 @@ final class SurfRenderer {
         }
     }
 
-    private static final SurfMotion.Sample UNDER_EYE = new SurfMotion.Sample();
-    /** The eye is in the body of a wave, and sees its skin from within. */
-    private static boolean inside;
-    /** Faces on the far side of a wave. Seen through the near one they would show as a row of teeth. */
-    private static final boolean[] away = new boolean[SurfMesher.MAX_SLICES * SurfMesher.P];
+    /** Faces turned to the eye, kept back until the far sides of all waves are down. */
+    private static final int[] nearSlice = new int[SurfMesher.MAX_SLICES * SurfMesher.P];
+    private static final byte[] nearPoint = new byte[nearSlice.length];
+    private static final float[] nearNormal = new float[nearSlice.length * 3];
+    private static int near;
 
-    /** The moving water of each crest, in the colours the ocean uses around it. */
+    /**
+     * The moving water of each crest, in the colours the ocean uses around it. First the sides that face away and
+     * then the ones in front of them: in any other order the far side shows through in some places and not in others,
+     * and a wave seen from the water grows a row of teeth.
+     */
     private static void skin(VertexConsumer out, Matrix4f pose, HullInteriorQuery.RenderHulls hulls, long gameTime) {
         var m = MESHER;
         TextureAtlasSprite water = Minecraft.getInstance().getModelManager().getAtlas(TextureAtlas.LOCATION_BLOCKS)
                 .getSprite(ResourceLocation.withDefaultNamespace("block/water_still"));
-        float u0 = water.getU0(), u1 = water.getU1(), v0 = water.getV0(), dv = water.getV1() - v0;
         Object iris = gameTime < 0 ? null : IrisCompat.findBlockSensitiveBuilder(out);
         int block = iris == null ? 0 : IrisCompat.getWaterBlockId(gameTime);
         // Some packs give all water the same alpha, so its thin edges stay out of theirs.
         float thin = gameTime >= 0 ? 0.35f : 0.02f;
+        near = 0;
         for (int s = 0; s < m.slices; s++) {
-            int a = m.sliceA[s], b = m.sliceB[s], lightA = frameLight[a], lightB = frameLight[b];
+            int a = m.sliceA[s], b = m.sliceB[s];
             int[] points = SurfMesher.SKIN[m.sliceDetail[s]];
             boolean hull = nearHull(hulls, m.frameX[a], m.frameZ[a], 5);
-            if (iris != null) IrisCompat.beginWaterBlock(iris, block, (int) Math.floor(m.frameX[a]),
-                    (int) Math.floor(m.y[a * SurfMesher.P]), (int) Math.floor(m.frameZ[a]));
+            if (iris != null) enter(iris, block, a);
             for (int k = 1; k < points.length; k++) {
                 int i0 = a * SurfMesher.P + points[k - 1], i1 = b * SurfMesher.P + points[k - 1];
                 int i2 = b * SurfMesher.P + points[k], i3 = a * SurfMesher.P + points[k];
-                away[s * SurfMesher.P + k] = false;
                 if (m.alpha[i0] + m.alpha[i1] + m.alpha[i2] + m.alpha[i3] < thin) continue;
                 if (hull && (aboard(hulls, m.x[i0], m.y[i0], m.z[i0]) || aboard(hulls, m.x[i2], m.y[i2], m.z[i2]))) continue;
                 // Normal of the face, up and out of the water.
@@ -332,21 +331,49 @@ final class SurfRenderer {
                 float fx = m.x[i3] - m.x[i1], fy = m.y[i3] - m.y[i1], fz = m.z[i3] - m.z[i1];
                 float nx = ey * fz - ez * fy, ny = ez * fx - ex * fz, nz = ex * fy - ey * fx;
                 // The mesher keeps one winding, with this vector into the water. The eye is at the origin.
-                if (away[s * SurfMesher.P + k] = !inside && nx * m.x[i0] + ny * m.y[i0] + nz * m.z[i0] < 0
-                        && nx * m.x[i2] + ny * m.y[i2] + nz * m.z[i2] < 0) continue;
+                boolean facing = nx * m.x[i0] + ny * m.y[i0] + nz * m.z[i0] >= 0;
                 float length = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
                 float flip = length < 1e-6f ? 0 : (ny < 0 ? -1 : 1) / length;
                 nx *= flip;
                 ny *= flip;
                 nz *= flip;
-                float t = v0 + dv * ((points[k - 1] & 7) / 8f), end = t + dv * Math.min(points[k] - points[k - 1], 8 - (points[k - 1] & 7)) / 8f;
-                water(out, pose, i0, u0, t, lightA, nx, ny, nz);
-                water(out, pose, i1, u1, t, lightB, nx, ny, nz);
-                water(out, pose, i2, u1, end, lightB, nx, ny, nz);
-                water(out, pose, i3, u0, end, lightA, nx, ny, nz);
+                if (facing) {
+                    nearSlice[near] = s;
+                    nearPoint[near] = (byte) k;
+                    nearNormal[near * 3] = nx;
+                    nearNormal[near * 3 + 1] = ny;
+                    nearNormal[near++ * 3 + 2] = nz;
+                } else {
+                    face(out, pose, water, a, b, points[k - 1], points[k], nx, ny, nz);
+                }
             }
             if (iris != null) IrisCompat.endWaterBlock(iris);
         }
+        for (int n = 0, last = -1; n < near; n++) {
+            int s = nearSlice[n], a = m.sliceA[s];
+            int[] points = SurfMesher.SKIN[m.sliceDetail[s]];
+            if (iris != null && s != last) {
+                if (last >= 0) IrisCompat.endWaterBlock(iris);
+                enter(iris, block, a);
+            }
+            last = s;
+            face(out, pose, water, a, m.sliceB[s], points[nearPoint[n] - 1], points[nearPoint[n]], nearNormal[n * 3], nearNormal[n * 3 + 1], nearNormal[n * 3 + 2]);
+        }
+        if (iris != null && near > 0) IrisCompat.endWaterBlock(iris);
+    }
+
+    private static void enter(Object iris, int block, int frame) {
+        IrisCompat.beginWaterBlock(iris, block, (int) Math.floor(MESHER.frameX[frame]),
+                (int) Math.floor(MESHER.y[frame * SurfMesher.P]), (int) Math.floor(MESHER.frameZ[frame]));
+    }
+
+    private static void face(VertexConsumer out, Matrix4f pose, TextureAtlasSprite water, int a, int b, int from, int to, float nx, float ny, float nz) {
+        float u0 = water.getU0(), u1 = water.getU1(), v0 = water.getV0(), dv = water.getV1() - v0;
+        float t = v0 + dv * ((from & 7) / 8f), end = t + dv * Math.min(to - from, 8 - (from & 7)) / 8f;
+        water(out, pose, a * SurfMesher.P + from, u0, t, frameLight[a], nx, ny, nz);
+        water(out, pose, b * SurfMesher.P + from, u1, t, frameLight[b], nx, ny, nz);
+        water(out, pose, b * SurfMesher.P + to, u1, end, frameLight[b], nx, ny, nz);
+        water(out, pose, a * SurfMesher.P + to, u0, end, frameLight[a], nx, ny, nz);
     }
 
     private static void water(VertexConsumer out, Matrix4f pose, int i, float u, float v, int light, float nx, float ny, float nz) {
@@ -385,7 +412,7 @@ final class SurfRenderer {
             for (int k = 1; k < points.length; k++) {
                 int i0 = a * SurfMesher.P + points[k - 1], i1 = b * SurfMesher.P + points[k - 1];
                 int i2 = b * SurfMesher.P + points[k], i3 = a * SurfMesher.P + points[k];
-                if (away[s * SurfMesher.P + k] || m.foam[i0] + m.foam[i1] + m.foam[i2] + m.foam[i3] < 0.03f) continue;
+                if (m.foam[i0] + m.foam[i1] + m.foam[i2] + m.foam[i3] < 0.03f) continue;
                 if (hull && (aboard(hulls, m.x[i0], m.y[i0], m.z[i0]) || aboard(hulls, m.x[i2], m.y[i2], m.z[i2]))) continue;
                 onSkin(out, pose, i0, frameLight[a]);
                 onSkin(out, pose, i1, frameLight[b]);

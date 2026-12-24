@@ -70,7 +70,7 @@ Cenas: `praia`, `falesia` (ergue uma muralha), `terra`, `clima`, `vitrine` (curt
 - Agachar segura melhor com o pé no chão.
 - Barco pequeno pego de lado por onda quebrando vira e joga os passageiros na água. De frente ele passa.
 - De pé na areia, a água que sobe empurra e depois puxa. Itens largados na beira vão junto e acabam na praia.
-- Navio sobe e desce na onda, é empurrado pelo rolo de espuma e encalha se ficar à deriva perto da praia. Com vela e tripulação ele sai.
+- Navio sobe e desce na onda, acompanha o vai e vem e, na arrebentação, leva o empurrão do rolo de espuma. Quanto maior o casco, menos ele sente. À deriva a 36 blocos, um corsário de 1.307 blocos saiu do lugar uns 5 em quatro minutos. Com vela e tripulação ele sai da praia sozinho.
 
 ### Como funciona
 
@@ -90,12 +90,12 @@ Nada passa pela rede: a mesma hora do mundo e o mesmo terreno dão a mesma onda 
 | --- | --- |
 | `ocean/GerstnerOcean` | As funções que recebem `Level` (altura visível, atividade, normal e velocidade da água) somam a onda da praia. `dampedSample` e as versões sem `Level` continuam só com o oceano. |
 | `hull/SeaField` | Um `SurfGrid` ao lado da malha do oceano. Dentro do alcance, soma altura, subida e inclinação. |
-| `hull/NavalPhysics` | A correnteza da praia entra no mesmo lugar da correnteza do mar. O rolo de espuma puxa cada pedaço molhado do casco até a velocidade dele, com teto de 5 m/s². Longe da praia nenhuma dessas linhas roda. |
+| `hull/NavalPhysics` | A correnteza da praia entra no mesmo lugar da correnteza do mar, e 60% da mudança dela passa direto para o casco (`SURGE`), porque a água em volta acelera inteira. O rolo de espuma puxa cada pedaço molhado do casco até a velocidade dele, com teto de 5 blocos/s². Longe da praia nenhuma dessas linhas roda. |
 | `mixin/PlayerWaveMixin`, `EntityWaveMixin`, `BoatWaveMixin` | Chamam `SurfForces`. Onde a onda da praia manda, o antigo empurrão de costa, o `WaveSurgeMath` e o `ReturnCurrentMath` descansam, senão a força contaria duas vezes. |
 
 ## Para juntar com o casco e com os monstros
 
-- Base: `navios-tripulados` em `37922f2`, trazido por merge. O que o casco fez depois disso falta juntar.
+- Base: `navios-tripulados` em `37922f2`, trazido por merge. O que o casco fez depois disso falta juntar. Ensaio com `72861a5`, sem gravar nada: conflito só em `PROGRESSO_DOS_CHATS.md`, por duas entradas novas no topo. Ficam as duas.
 - Quase tudo é arquivo novo: pacote `surf/`, `client/Surf*`, `mixin/SurfEditMixin`, `surf/mixin/SurfServerEditMixin`, `sableseas-surf.mixins.json`, `surf_looks/`, `textures/surf/`, `sounds/surf_*`, `shaders/core/surf_*` e `tools/surf/`.
 - Arquivos que já existiam:
 

@@ -53,7 +53,7 @@ class SurfMotionTest {
         assertTrue(worst < 0.9, "worst " + worst); // on the steep front, softened on purpose
     }
 
-    /** {@code SurfRenderer} drops the far side of a wave by this winding. */
+    /** {@code SurfRenderer} tells the far side of a wave by this winding. */
     @Test void everyFaceOfTheSkinTurnsTheSameWay() {
         var field = new SurfField();
         field.put(SEA);
