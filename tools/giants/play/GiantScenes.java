@@ -158,10 +158,22 @@ final class GiantScenes {
     /** The screen shows a charging ship several blocks behind where the server has it, so a jump by the server's numbers can land in the sea. */
     private static void again(ServerLevel l) {
         if(Footing.aboard(g.solid,hero(l).getBoundingBox()) && hero(l).getY()>g.sea()+3) return;
-        var c=g.at("deck");
-        double top=g.solid.top(c.x-.3,c.z-.3,c.x+.3,c.z+.3,g.getY()+4,g.getY()+9,null);
-        play(l,new Vec3(c.x,top+.2,c.z),GameType.SURVIVAL);
+        play(l,waist(),GameType.SURVIVAL);
         hero(l).setInvulnerable(true);
+    }
+    /** The open deck between the masts: as far from every rail as it gets. */
+    private static Vec3 waist() {
+        double a=Math.toRadians(g.m.yaw),x=g.getX()-Math.sin(a)*3,z=g.getZ()+Math.cos(a)*3;
+        double top=g.solid.top(x-.3,z-.3,x+.3,z+.3,g.getY()+4,g.getY()+8.5,null);
+        return new Vec3(x,(top<0?g.getY()+7.5:top)+.2,z);
+    }
+    /** Where the player stands on the ship as the screen shows both: blocks towards the bow, to the side and up. */
+    private static void footprint(ServerLevel l) {
+        var me=Minecraft.getInstance().player;
+        var c=me==null || me.level()==null?null:Giants.in(me.level()).stream().filter(x->x.getId()==g.getId()).findFirst().orElse(null);
+        if(c==null) return;
+        double a=Math.toRadians(c.m.yaw),x=me.getX()-c.getX(),z=me.getZ()-c.getZ();
+        say(String.format(Locale.ROOT,"pegada %d proa %.1f lado %.1f alto %.1f peça %d dono %b chão %b ato %d vel %.2f passageiro %b",l.getGameTime()-begun,-Math.sin(a)*x+Math.cos(a)*z,Math.cos(a)*x+Math.sin(a)*z,me.getY()-c.getY(),Footing.piece,Footing.under!=null,me.onGround(),g.act(),g.m.speed,g.riders().contains(hero(l))));
     }
     /** Aboard the ghost six times over, while it lies in wait and while it charges through the ship. */
     private static void boarding() {
@@ -169,21 +181,13 @@ final class GiantScenes {
         cut(450);
         for(int k=0;k<6;k++) {
             final int n=k,t=480+k*190;
-            at(t-25,l->{ bot=null; if(n%2==0) g.act(com.toin.piratesableseas.giants.anim.ShipAnim.PASS); });
+            at(t-60,l->{ bot=null; if(n%2==0) g.act(com.toin.piratesableseas.giants.anim.ShipAnim.PASS); });
             at(t,l->{
-                var s=g.solid;
-                var c=g.at("deck");
-                double top=s.top(c.x-.3,c.z-.3,c.x+.3,c.z+.3,g.getY()+4,g.getY()+9,null);
                 notes.put("on",0); notes.put("off",0);
-                play(l,new Vec3(c.x,top+.2,c.z),GameType.SURVIVAL);
+                play(l,waist(),GameType.SURVIVAL);
                 hero(l).setInvulnerable(true);
             });
-            every(t+2,t+60,1,l->{
-                var me=Minecraft.getInstance().player;
-                var c=me.level()==null?null:Giants.in(me.level()).stream().filter(x->x.getId()==g.getId()).findFirst().orElse(null);
-                say(String.format(Locale.ROOT,"abordo %d.%d eu %.2f %.2f %.2f v %.2f %.2f %.2f chão %b peça %d dono %b | servidor eu %.2f %.2f %.2f | navio %.2f %.2f %.2f rumo %.1f ato %d | visto %s",n,l.getGameTime()-begun,me.getX(),me.getY(),me.getZ(),me.getDeltaMovement().x,me.getDeltaMovement().y,me.getDeltaMovement().z,me.onGround(),Footing.piece,Footing.under!=null,
-                        hero(l).getX(),hero(l).getY(),hero(l).getZ(),g.getX(),g.getY(),g.getZ(),g.m.yaw,g.act(),c==null?"nada":String.format(Locale.ROOT,"%.2f %.2f %.2f rumo %.1f",c.getX(),c.getY(),c.getZ(),c.m.yaw)));
-            });
+            every(t+2,t+140,3,GiantScenes::footprint);
             at(t+8,GiantScenes::again);
             at(t+16,GiantScenes::again);
             every(t+20,t+150,1,l->notes.merge(Footing.aboard(g.solid,hero(l).getBoundingBox())?"on":"off",1,(a,b)->(int)a+(int)b));
@@ -199,11 +203,12 @@ final class GiantScenes {
             double top=s.top(c.x-.3,c.z-.3,c.x+.3,c.z+.3,g.getY()+4,g.getY()+9,null);
             say("convés do fantasma a "+(top-g.getY())+" da linha d'água; tripulação "+l.getEntitiesOfClass(net.minecraft.world.entity.Mob.class,g.getBoundingBox().inflate(50),q->q.getTags().contains("sableseas_ghost")).stream().map(q->q.getType().toShortString()).toList());
             bot=null;
-            play(l,new Vec3(c.x,top+.2,c.z),GameType.SURVIVAL);
+            play(l,waist(),GameType.SURVIVAL);
             hero(l).setInvulnerable(true);
         });
         at(t+8,GiantScenes::again);
         at(t+16,GiantScenes::again);
+        every(t+2,t+140,3,GiantScenes::footprint);
         at(t+2,l->Minecraft.getInstance().execute(()->Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON)));
         for(int i=1;i<=4;i++) shot(t+i*30,"abordo"+i);
         every(t+25,t+140,1,l->notes.merge(Footing.aboard(g.solid,hero(l).getBoundingBox())?"on":"off",1,(a,b)->(int)a+(int)b));
