@@ -1,156 +1,173 @@
-[21:27:38] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
-[21:27:38] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
-[21:27:38] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
-[21:27:38] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
-[21:27:38] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
-[21:27:38] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
-[21:27:38] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
-[21:27:38] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
-[21:27:38] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
-[21:27:38] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
-[21:27:38] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
-[21:27:39] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
-[21:27:51] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[21:34:42] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[21:34:43] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
+[21:34:43] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[21:34:43] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
+[21:34:43] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
+[21:34:43] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
+[21:34:43] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
+[21:34:43] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
+[21:34:43] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
+[21:34:43] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
+[21:34:43] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
+[21:34:43] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[21:34:56] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
 MONSTROS agua_bombas mar em BlockPos{x=1866, y=63, z=3}
-MONSTROS agua_bombas mar acordado em 62 tiques
-MONSTROS agua_bombas foto q0001 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS agua_bombas agua 3 pedacos, crista 0.55, 299 us por tique
-MONSTROS agua_bombas foto q0002 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS agua_bombas foto q0003 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS agua_bombas foto q0005 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS agua_bombas foto q0007 fps 8 vertices 0 desenho 0us, 68 soltos, 3 formas
-MONSTROS agua_bombas foto q0008 fps 8 vertices 0 desenho 0us, 71 soltos, 3 formas
-MONSTROS agua_bombas foto q0009 fps 8 vertices 0 desenho 0us, 80 soltos, 3 formas
-MONSTROS agua_bombas foto q0010 fps 8 vertices 0 desenho 0us, 86 soltos, 3 formas
-MONSTROS agua_bombas foto q0011 fps 8 vertices 0 desenho 0us, 93 soltos, 3 formas
-MONSTROS agua_bombas foto q0012 fps 8 vertices 0 desenho 0us, 100 soltos, 3 formas
-MONSTROS agua_bombas foto q0013 fps 8 vertices 0 desenho 0us, 104 soltos, 3 formas
-MONSTROS agua_bombas foto q0014 fps 9 vertices 0 desenho 0us, 109 soltos, 3 formas
-MONSTROS agua_bombas foto q0016 fps 9 vertices 0 desenho 0us, 116 soltos, 3 formas
-MONSTROS agua_bombas foto q0017 fps 9 vertices 0 desenho 0us, 117 soltos, 3 formas
-MONSTROS agua_bombas foto q0018 fps 9 vertices 0 desenho 0us, 118 soltos, 3 formas
-MONSTROS agua_bombas foto q0019 fps 9 vertices 0 desenho 0us, 120 soltos, 3 formas
-MONSTROS agua_bombas foto q0021 fps 10 vertices 0 desenho 0us, 116 soltos, 3 formas
-MONSTROS agua_bombas agua 10 pedacos, crista 1.55, 308 us por tique
-MONSTROS agua_bombas foto q0022 fps 10 vertices 0 desenho 0us, 116 soltos, 3 formas
-MONSTROS agua_bombas foto q0023 fps 10 vertices 0 desenho 0us, 114 soltos, 3 formas
-MONSTROS agua_bombas foto q0025 fps 10 vertices 0 desenho 0us, 102 soltos, 3 formas
-MONSTROS agua_bombas foto q0026 fps 10 vertices 0 desenho 0us, 92 soltos, 3 formas
-MONSTROS agua_bombas foto q0027 fps 10 vertices 0 desenho 0us, 83 soltos, 2 formas
-MONSTROS agua_bombas foto q0028 fps 10 vertices 0 desenho 0us, 142 soltos, 5 formas
-MONSTROS agua_bombas foto q0029 fps 10 vertices 0 desenho 0us, 147 soltos, 5 formas
-MONSTROS agua_bombas foto q0030 fps 10 vertices 0 desenho 0us, 142 soltos, 5 formas
-MONSTROS agua_bombas foto q0031 fps 10 vertices 0 desenho 0us, 142 soltos, 5 formas
-MONSTROS agua_bombas foto q0032 fps 10 vertices 0 desenho 0us, 144 soltos, 5 formas
-MONSTROS agua_bombas foto q0033 fps 10 vertices 0 desenho 0us, 144 soltos, 5 formas
-MONSTROS agua_bombas foto q0034 fps 10 vertices 0 desenho 0us, 145 soltos, 5 formas
-MONSTROS agua_bombas foto q0035 fps 10 vertices 0 desenho 0us, 150 soltos, 5 formas
-MONSTROS agua_bombas foto q0036 fps 10 vertices 0 desenho 0us, 161 soltos, 5 formas
-MONSTROS agua_bombas foto q0037 fps 10 vertices 0 desenho 0us, 161 soltos, 4 formas
-MONSTROS agua_bombas foto q0038 fps 10 vertices 0 desenho 0us, 159 soltos, 4 formas
-MONSTROS agua_bombas foto q0039 fps 10 vertices 0 desenho 0us, 156 soltos, 4 formas
-MONSTROS agua_bombas foto q0041 fps 10 vertices 0 desenho 0us, 143 soltos, 4 formas
-MONSTROS agua_bombas agua 17 pedacos, crista 1.18, 239 us por tique
-MONSTROS agua_bombas foto q0042 fps 10 vertices 0 desenho 0us, 126 soltos, 4 formas
-MONSTROS agua_bombas foto q0043 fps 10 vertices 0 desenho 0us, 127 soltos, 4 formas
-MONSTROS agua_bombas foto q0044 fps 10 vertices 0 desenho 0us, 124 soltos, 4 formas
-MONSTROS agua_bombas foto q0045 fps 9 vertices 0 desenho 0us, 114 soltos, 3 formas
-MONSTROS agua_bombas foto q0047 fps 9 vertices 0 desenho 0us, 104 soltos, 3 formas
-MONSTROS agua_bombas foto q0049 fps 10 vertices 0 desenho 0us, 90 soltos, 2 formas
-MONSTROS agua_bombas foto q0050 fps 10 vertices 0 desenho 0us, 146 soltos, 5 formas
-MONSTROS agua_bombas foto q0051 fps 10 vertices 0 desenho 0us, 142 soltos, 5 formas
-MONSTROS agua_bombas foto q0052 fps 10 vertices 0 desenho 0us, 138 soltos, 5 formas
-MONSTROS agua_bombas foto q0053 fps 9 vertices 0 desenho 0us, 135 soltos, 5 formas
-MONSTROS agua_bombas foto q0054 fps 9 vertices 0 desenho 0us, 138 soltos, 5 formas
-MONSTROS agua_bombas foto q0055 fps 9 vertices 0 desenho 0us, 146 soltos, 5 formas
-MONSTROS agua_bombas foto q0056 fps 9 vertices 0 desenho 0us, 154 soltos, 5 formas
-MONSTROS agua_bombas foto q0057 fps 10 vertices 0 desenho 0us, 164 soltos, 5 formas
-MONSTROS agua_bombas foto q0058 fps 10 vertices 0 desenho 0us, 159 soltos, 4 formas
-MONSTROS agua_bombas foto q0059 fps 10 vertices 0 desenho 0us, 162 soltos, 4 formas
-MONSTROS agua_bombas foto q0060 fps 10 vertices 0 desenho 0us, 157 soltos, 4 formas
-MONSTROS agua_bombas foto q0061 fps 10 vertices 0 desenho 0us, 151 soltos, 4 formas
-MONSTROS agua_bombas agua 28 pedacos, crista 1.56, 315 us por tique
-MONSTROS agua_bombas foto q0062 fps 10 vertices 0 desenho 0us, 144 soltos, 4 formas
-MONSTROS agua_bombas foto q0063 fps 10 vertices 0 desenho 0us, 140 soltos, 4 formas
-MONSTROS agua_bombas foto q0064 fps 10 vertices 0 desenho 0us, 134 soltos, 4 formas
-MONSTROS agua_bombas foto q0065 fps 10 vertices 0 desenho 0us, 131 soltos, 4 formas
-MONSTROS agua_bombas foto q0066 fps 10 vertices 0 desenho 0us, 126 soltos, 3 formas
-MONSTROS agua_bombas foto q0068 fps 10 vertices 0 desenho 0us, 112 soltos, 3 formas
-MONSTROS agua_bombas foto q0069 fps 10 vertices 0 desenho 0us, 106 soltos, 3 formas
-MONSTROS agua_bombas foto q0070 fps 10 vertices 0 desenho 0us, 98 soltos, 2 formas
-MONSTROS agua_bombas foto q0071 fps 10 vertices 0 desenho 0us, 92 soltos, 2 formas
-MONSTROS agua_bombas foto q0072 fps 10 vertices 0 desenho 0us, 152 soltos, 5 formas
-MONSTROS agua_bombas foto q0073 fps 9 vertices 0 desenho 0us, 149 soltos, 5 formas
-MONSTROS agua_bombas foto q0074 fps 9 vertices 0 desenho 0us, 150 soltos, 5 formas
-MONSTROS agua_bombas foto q0075 fps 9 vertices 0 desenho 0us, 156 soltos, 5 formas
-MONSTROS agua_bombas foto q0076 fps 9 vertices 0 desenho 0us, 160 soltos, 5 formas
-MONSTROS agua_bombas foto q0077 fps 10 vertices 0 desenho 0us, 177 soltos, 5 formas
-MONSTROS agua_bombas foto q0078 fps 10 vertices 0 desenho 0us, 182 soltos, 5 formas
-MONSTROS agua_bombas foto q0079 fps 10 vertices 0 desenho 0us, 192 soltos, 5 formas
-MONSTROS agua_bombas foto q0080 fps 10 vertices 0 desenho 0us, 186 soltos, 4 formas
-MONSTROS agua_bombas foto q0081 fps 10 vertices 0 desenho 0us, 182 soltos, 4 formas
-MONSTROS agua_bombas agua 39 pedacos, crista 2.16, 283 us por tique
-MONSTROS agua_bombas foto q0082 fps 10 vertices 0 desenho 0us, 181 soltos, 4 formas
-MONSTROS agua_bombas foto q0083 fps 10 vertices 0 desenho 0us, 179 soltos, 4 formas
-MONSTROS agua_bombas foto q0084 fps 10 vertices 0 desenho 0us, 173 soltos, 4 formas
-MONSTROS agua_bombas foto q0085 fps 9 vertices 0 desenho 0us, 167 soltos, 4 formas
-MONSTROS agua_bombas foto q0086 fps 9 vertices 0 desenho 0us, 165 soltos, 4 formas
-MONSTROS agua_bombas foto q0087 fps 9 vertices 0 desenho 0us, 159 soltos, 4 formas
-MONSTROS agua_bombas foto q0088 fps 9 vertices 0 desenho 0us, 150 soltos, 3 formas
-MONSTROS agua_bombas foto q0089 fps 10 vertices 0 desenho 0us, 144 soltos, 3 formas
-MONSTROS agua_bombas foto q0090 fps 10 vertices 0 desenho 0us, 137 soltos, 3 formas
-MONSTROS agua_bombas foto q0092 fps 10 vertices 0 desenho 0us, 123 soltos, 2 formas
-MONSTROS agua_bombas foto q0093 fps 9 vertices 0 desenho 0us, 120 soltos, 2 formas
-MONSTROS agua_bombas foto q0094 fps 9 vertices 0 desenho 0us, 110 soltos, 2 formas
-MONSTROS agua_bombas foto q0095 fps 9 vertices 0 desenho 0us, 102 soltos, 2 formas
-MONSTROS agua_bombas foto q0096 fps 9 vertices 0 desenho 0us, 88 soltos, 2 formas
-MONSTROS agua_bombas foto q0097 fps 10 vertices 0 desenho 0us, 84 soltos, 2 formas
+MONSTROS agua_bombas mar acordado em 180 tiques
+MONSTROS agua_bombas foto q0000 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_bombas agua 3 pedacos, crista 0.99, 272 us por tique
+MONSTROS agua_bombas foto q0001 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_bombas foto q0002 fps 7 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_bombas foto q0003 fps 7 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_bombas foto q0004 fps 7 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_bombas foto q0005 fps 7 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_bombas foto q0006 fps 7 vertices 0 desenho 0us, 66 soltos, 3 formas
+MONSTROS agua_bombas foto q0007 fps 7 vertices 0 desenho 0us, 75 soltos, 3 formas
+MONSTROS agua_bombas foto q0008 fps 8 vertices 0 desenho 0us, 77 soltos, 3 formas
+MONSTROS agua_bombas foto q0009 fps 8 vertices 0 desenho 0us, 87 soltos, 3 formas
+MONSTROS agua_bombas foto q0010 fps 8 vertices 0 desenho 0us, 97 soltos, 3 formas
+MONSTROS agua_bombas foto q0011 fps 9 vertices 0 desenho 0us, 108 soltos, 3 formas
+MONSTROS agua_bombas foto q0012 fps 9 vertices 0 desenho 0us, 115 soltos, 3 formas
+MONSTROS agua_bombas foto q0013 fps 9 vertices 0 desenho 0us, 118 soltos, 3 formas
+MONSTROS agua_bombas foto q0014 fps 10 vertices 0 desenho 0us, 119 soltos, 3 formas
+MONSTROS agua_bombas foto q0015 fps 10 vertices 0 desenho 0us, 120 soltos, 3 formas
+MONSTROS agua_bombas foto q0016 fps 10 vertices 0 desenho 0us, 120 soltos, 3 formas
+MONSTROS agua_bombas foto q0017 fps 9 vertices 0 desenho 0us, 121 soltos, 3 formas
+MONSTROS agua_bombas foto q0018 fps 9 vertices 0 desenho 0us, 122 soltos, 3 formas
+MONSTROS agua_bombas foto q0019 fps 9 vertices 0 desenho 0us, 116 soltos, 3 formas
+MONSTROS agua_bombas foto q0020 fps 9 vertices 0 desenho 0us, 114 soltos, 3 formas
+MONSTROS agua_bombas foto q0021 fps 9 vertices 0 desenho 0us, 103 soltos, 3 formas
+MONSTROS agua_bombas agua 10 pedacos, crista 0.73, 323 us por tique
+MONSTROS agua_bombas foto q0022 fps 9 vertices 0 desenho 0us, 105 soltos, 3 formas
+MONSTROS agua_bombas foto q0023 fps 10 vertices 0 desenho 0us, 95 soltos, 3 formas
+MONSTROS agua_bombas foto q0024 fps 10 vertices 0 desenho 0us, 92 soltos, 3 formas
+MONSTROS agua_bombas foto q0025 fps 10 vertices 0 desenho 0us, 84 soltos, 3 formas
+MONSTROS agua_bombas foto q0026 fps 9 vertices 0 desenho 0us, 79 soltos, 2 formas
+MONSTROS agua_bombas foto q0027 fps 9 vertices 0 desenho 0us, 135 soltos, 5 formas
+MONSTROS agua_bombas foto q0028 fps 9 vertices 0 desenho 0us, 136 soltos, 5 formas
+MONSTROS agua_bombas foto q0029 fps 9 vertices 0 desenho 0us, 127 soltos, 5 formas
+MONSTROS agua_bombas foto q0030 fps 9 vertices 0 desenho 0us, 128 soltos, 5 formas
+MONSTROS agua_bombas foto q0031 fps 9 vertices 0 desenho 0us, 127 soltos, 5 formas
+MONSTROS agua_bombas foto q0032 fps 9 vertices 0 desenho 0us, 131 soltos, 5 formas
+MONSTROS agua_bombas foto q0033 fps 9 vertices 0 desenho 0us, 135 soltos, 5 formas
+MONSTROS agua_bombas foto q0034 fps 9 vertices 0 desenho 0us, 139 soltos, 5 formas
+MONSTROS agua_bombas foto q0035 fps 10 vertices 0 desenho 0us, 146 soltos, 5 formas
+MONSTROS agua_bombas foto q0036 fps 10 vertices 0 desenho 0us, 152 soltos, 4 formas
+MONSTROS agua_bombas foto q0037 fps 10 vertices 0 desenho 0us, 153 soltos, 4 formas
+MONSTROS agua_bombas foto q0038 fps 10 vertices 0 desenho 0us, 153 soltos, 4 formas
+MONSTROS agua_bombas foto q0039 fps 10 vertices 0 desenho 0us, 154 soltos, 4 formas
+MONSTROS agua_bombas foto q0040 fps 10 vertices 0 desenho 0us, 153 soltos, 4 formas
+MONSTROS agua_bombas agua 17 pedacos, crista 1.25, 315 us por tique
+MONSTROS agua_bombas foto q0041 fps 10 vertices 0 desenho 0us, 150 soltos, 4 formas
+MONSTROS agua_bombas foto q0042 fps 10 vertices 0 desenho 0us, 147 soltos, 4 formas
+MONSTROS agua_bombas foto q0043 fps 10 vertices 0 desenho 0us, 146 soltos, 4 formas
+MONSTROS agua_bombas foto q0044 fps 11 vertices 0 desenho 0us, 139 soltos, 3 formas
+MONSTROS agua_bombas foto q0045 fps 11 vertices 0 desenho 0us, 128 soltos, 3 formas
+MONSTROS agua_bombas foto q0046 fps 11 vertices 0 desenho 0us, 117 soltos, 3 formas
+MONSTROS agua_bombas foto q0047 fps 10 vertices 0 desenho 0us, 108 soltos, 3 formas
+MONSTROS agua_bombas foto q0048 fps 10 vertices 0 desenho 0us, 99 soltos, 2 formas
+MONSTROS agua_bombas foto q0049 fps 10 vertices 0 desenho 0us, 94 soltos, 2 formas
+MONSTROS agua_bombas foto q0050 fps 10 vertices 0 desenho 0us, 153 soltos, 5 formas
+MONSTROS agua_bombas foto q0051 fps 10 vertices 0 desenho 0us, 146 soltos, 5 formas
+MONSTROS agua_bombas foto q0052 fps 10 vertices 0 desenho 0us, 143 soltos, 5 formas
+MONSTROS agua_bombas foto q0053 fps 8 vertices 0 desenho 0us, 141 soltos, 5 formas
+MONSTROS agua_bombas foto q0054 fps 8 vertices 0 desenho 0us, 138 soltos, 5 formas
+MONSTROS agua_bombas foto q0055 fps 8 vertices 0 desenho 0us, 137 soltos, 5 formas
+MONSTROS agua_bombas foto q0056 fps 8 vertices 0 desenho 0us, 143 soltos, 5 formas
+MONSTROS agua_bombas foto q0057 fps 8 vertices 0 desenho 0us, 144 soltos, 5 formas
+MONSTROS agua_bombas foto q0058 fps 8 vertices 0 desenho 0us, 146 soltos, 4 formas
+MONSTROS agua_bombas foto q0059 fps 10 vertices 0 desenho 0us, 150 soltos, 4 formas
+MONSTROS agua_bombas foto q0060 fps 10 vertices 0 desenho 0us, 152 soltos, 4 formas
+MONSTROS agua_bombas agua 29 pedacos, crista 1.50, 462 us por tique
+MONSTROS agua_bombas foto q0061 fps 10 vertices 0 desenho 0us, 144 soltos, 4 formas
+MONSTROS agua_bombas foto q0062 fps 10 vertices 0 desenho 0us, 141 soltos, 4 formas
+MONSTROS agua_bombas foto q0063 fps 10 vertices 0 desenho 0us, 129 soltos, 4 formas
+MONSTROS agua_bombas foto q0064 fps 10 vertices 0 desenho 0us, 128 soltos, 4 formas
+MONSTROS agua_bombas foto q0065 fps 10 vertices 0 desenho 0us, 121 soltos, 4 formas
+MONSTROS agua_bombas foto q0066 fps 10 vertices 0 desenho 0us, 109 soltos, 3 formas
+MONSTROS agua_bombas foto q0067 fps 10 vertices 0 desenho 0us, 97 soltos, 3 formas
+MONSTROS agua_bombas foto q0068 fps 10 vertices 0 desenho 0us, 96 soltos, 3 formas
+MONSTROS agua_bombas foto q0069 fps 10 vertices 0 desenho 0us, 96 soltos, 3 formas
+MONSTROS agua_bombas foto q0070 fps 10 vertices 0 desenho 0us, 96 soltos, 2 formas
+MONSTROS agua_bombas foto q0071 fps 11 vertices 0 desenho 0us, 91 soltos, 2 formas
+MONSTROS agua_bombas foto q0072 fps 11 vertices 0 desenho 0us, 153 soltos, 5 formas
+MONSTROS agua_bombas foto q0073 fps 11 vertices 0 desenho 0us, 153 soltos, 5 formas
+MONSTROS agua_bombas foto q0074 fps 10 vertices 0 desenho 0us, 151 soltos, 5 formas
+MONSTROS agua_bombas foto q0075 fps 10 vertices 0 desenho 0us, 147 soltos, 5 formas
+MONSTROS agua_bombas foto q0076 fps 10 vertices 0 desenho 0us, 157 soltos, 5 formas
+MONSTROS agua_bombas foto q0077 fps 10 vertices 0 desenho 0us, 161 soltos, 5 formas
+MONSTROS agua_bombas foto q0078 fps 10 vertices 0 desenho 0us, 167 soltos, 5 formas
+MONSTROS agua_bombas foto q0079 fps 10 vertices 0 desenho 0us, 174 soltos, 5 formas
+MONSTROS agua_bombas foto q0080 fps 10 vertices 0 desenho 0us, 179 soltos, 4 formas
+MONSTROS agua_bombas agua 39 pedacos, crista 2.17, 447 us por tique
+MONSTROS agua_bombas foto q0081 fps 10 vertices 0 desenho 0us, 178 soltos, 4 formas
+MONSTROS agua_bombas foto q0082 fps 10 vertices 0 desenho 0us, 178 soltos, 4 formas
+MONSTROS agua_bombas foto q0083 fps 10 vertices 0 desenho 0us, 178 soltos, 4 formas
+MONSTROS agua_bombas foto q0084 fps 10 vertices 0 desenho 0us, 174 soltos, 4 formas
+MONSTROS agua_bombas foto q0085 fps 10 vertices 0 desenho 0us, 174 soltos, 4 formas
+MONSTROS agua_bombas foto q0086 fps 10 vertices 0 desenho 0us, 175 soltos, 4 formas
+MONSTROS agua_bombas foto q0087 fps 10 vertices 0 desenho 0us, 172 soltos, 4 formas
+MONSTROS agua_bombas foto q0088 fps 10 vertices 0 desenho 0us, 168 soltos, 3 formas
+MONSTROS agua_bombas foto q0089 fps 10 vertices 0 desenho 0us, 158 soltos, 3 formas
+MONSTROS agua_bombas foto q0090 fps 10 vertices 0 desenho 0us, 148 soltos, 3 formas
+MONSTROS agua_bombas foto q0091 fps 10 vertices 0 desenho 0us, 139 soltos, 3 formas
+MONSTROS agua_bombas foto q0092 fps 10 vertices 0 desenho 0us, 128 soltos, 2 formas
+MONSTROS agua_bombas foto q0093 fps 10 vertices 0 desenho 0us, 126 soltos, 2 formas
+MONSTROS agua_bombas foto q0094 fps 10 vertices 0 desenho 0us, 114 soltos, 2 formas
+MONSTROS agua_bombas foto q0095 fps 11 vertices 0 desenho 0us, 105 soltos, 2 formas
+MONSTROS agua_bombas foto q0096 fps 11 vertices 0 desenho 0us, 92 soltos, 2 formas
+MONSTROS agua_bombas foto q0097 fps 11 vertices 0 desenho 0us, 84 soltos, 2 formas
 MONSTROS agua_bombas foto q0098 fps 10 vertices 0 desenho 0us, 77 soltos, 2 formas
-MONSTROS agua_bombas foto q0099 fps 10 vertices 0 desenho 0us, 77 soltos, 2 formas
-MONSTROS agua_bombas foto q0100 fps 10 vertices 0 desenho 0us, 74 soltos, 2 formas
-MONSTROS agua_bombas foto q0101 fps 10 vertices 0 desenho 0us, 66 soltos, 2 formas
-MONSTROS agua_bombas agua 52 pedacos, crista 0.97, 278 us por tique
-MONSTROS agua_bombas foto q0103 fps 10 vertices 0 desenho 0us, 58 soltos, 1 formas
-MONSTROS agua_bombas foto q0104 fps 10 vertices 0 desenho 0us, 53 soltos, 1 formas
-MONSTROS agua_bombas foto q0105 fps 10 vertices 0 desenho 0us, 52 soltos, 1 formas
-MONSTROS agua_bombas foto q0106 fps 10 vertices 0 desenho 0us, 47 soltos, 1 formas
-MONSTROS agua_bombas foto q0107 fps 10 vertices 0 desenho 0us, 40 soltos, 1 formas
-MONSTROS agua_bombas foto q0108 fps 10 vertices 0 desenho 0us, 38 soltos, 1 formas
-MONSTROS agua_bombas foto q0109 fps 10 vertices 0 desenho 0us, 36 soltos, 1 formas
-MONSTROS agua_bombas foto q0110 fps 10 vertices 0 desenho 0us, 36 soltos, 0 formas
-MONSTROS agua_bombas foto q0112 fps 10 vertices 0 desenho 0us, 34 soltos, 0 formas
-MONSTROS agua_bombas foto q0113 fps 11 vertices 0 desenho 0us, 33 soltos, 0 formas
-MONSTROS agua_bombas foto q0114 fps 11 vertices 0 desenho 0us, 32 soltos, 0 formas
-MONSTROS agua_bombas foto q0115 fps 11 vertices 0 desenho 0us, 29 soltos, 0 formas
-MONSTROS agua_bombas foto q0116 fps 11 vertices 0 desenho 0us, 25 soltos, 0 formas
-MONSTROS agua_bombas foto q0117 fps 10 vertices 0 desenho 0us, 23 soltos, 0 formas
-MONSTROS agua_bombas foto q0118 fps 10 vertices 0 desenho 0us, 21 soltos, 0 formas
-MONSTROS agua_bombas foto q0119 fps 10 vertices 0 desenho 0us, 19 soltos, 0 formas
-MONSTROS agua_bombas foto q0120 fps 10 vertices 0 desenho 0us, 17 soltos, 0 formas
-MONSTROS agua_bombas foto q0121 fps 10 vertices 0 desenho 0us, 17 soltos, 0 formas
-MONSTROS agua_bombas agua 65 pedacos, crista 0.74, 271 us por tique
-MONSTROS agua_bombas foto q0122 fps 10 vertices 0 desenho 0us, 15 soltos, 0 formas
-MONSTROS agua_bombas foto q0123 fps 10 vertices 0 desenho 0us, 14 soltos, 0 formas
-MONSTROS agua_bombas foto q0124 fps 10 vertices 0 desenho 0us, 13 soltos, 0 formas
-MONSTROS agua_bombas foto q0125 fps 10 vertices 0 desenho 0us, 11 soltos, 0 formas
-MONSTROS agua_bombas foto q0126 fps 10 vertices 0 desenho 0us, 11 soltos, 0 formas
-MONSTROS agua_bombas foto q0128 fps 10 vertices 0 desenho 0us, 10 soltos, 0 formas
-MONSTROS agua_bombas foto q0129 fps 10 vertices 0 desenho 0us, 10 soltos, 0 formas
-MONSTROS agua_bombas foto q0130 fps 10 vertices 0 desenho 0us, 8 soltos, 0 formas
-MONSTROS agua_bombas foto q0131 fps 10 vertices 0 desenho 0us, 6 soltos, 0 formas
-MONSTROS agua_bombas foto q0132 fps 10 vertices 0 desenho 0us, 4 soltos, 0 formas
-MONSTROS agua_bombas foto q0133 fps 10 vertices 0 desenho 0us, 4 soltos, 0 formas
-MONSTROS agua_bombas foto q0134 fps 10 vertices 0 desenho 0us, 4 soltos, 0 formas
-MONSTROS agua_bombas foto q0135 fps 10 vertices 0 desenho 0us, 4 soltos, 0 formas
-MONSTROS agua_bombas foto q0136 fps 10 vertices 0 desenho 0us, 4 soltos, 0 formas
-MONSTROS agua_bombas foto q0137 fps 10 vertices 0 desenho 0us, 3 soltos, 0 formas
-MONSTROS agua_bombas foto q0139 fps 10 vertices 0 desenho 0us, 2 soltos, 0 formas
-MONSTROS agua_bombas foto q0140 fps 10 vertices 0 desenho 0us, 2 soltos, 0 formas
-MONSTROS agua_bombas foto q0141 fps 10 vertices 0 desenho 0us, 1 soltos, 0 formas
-MONSTROS agua_bombas agua 82 pedacos, crista 0.62, 252 us por tique
-MONSTROS agua_bombas foto q0142 fps 10 vertices 0 desenho 0us, 1 soltos, 0 formas
-MONSTROS agua_bombas foto q0144 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_bombas foto q0099 fps 10 vertices 0 desenho 0us, 69 soltos, 2 formas
+MONSTROS agua_bombas foto q0100 fps 10 vertices 0 desenho 0us, 65 soltos, 2 formas
+MONSTROS agua_bombas agua 52 pedacos, crista 0.97, 748 us por tique
+MONSTROS agua_bombas foto q0101 fps 11 vertices 0 desenho 0us, 61 soltos, 2 formas
+MONSTROS agua_bombas foto q0102 fps 11 vertices 0 desenho 0us, 59 soltos, 1 formas
+MONSTROS agua_bombas foto q0103 fps 11 vertices 0 desenho 0us, 57 soltos, 1 formas
+MONSTROS agua_bombas foto q0104 fps 10 vertices 0 desenho 0us, 56 soltos, 1 formas
+MONSTROS agua_bombas foto q0105 fps 10 vertices 0 desenho 0us, 55 soltos, 1 formas
+MONSTROS agua_bombas foto q0106 fps 10 vertices 0 desenho 0us, 53 soltos, 1 formas
+MONSTROS agua_bombas foto q0107 fps 12 vertices 0 desenho 0us, 49 soltos, 1 formas
+MONSTROS agua_bombas foto q0108 fps 12 vertices 0 desenho 0us, 44 soltos, 1 formas
+MONSTROS agua_bombas foto q0109 fps 12 vertices 0 desenho 0us, 42 soltos, 1 formas
+MONSTROS agua_bombas foto q0110 fps 10 vertices 0 desenho 0us, 43 soltos, 0 formas
+MONSTROS agua_bombas foto q0111 fps 10 vertices 0 desenho 0us, 41 soltos, 0 formas
+MONSTROS agua_bombas foto q0112 fps 10 vertices 0 desenho 0us, 37 soltos, 0 formas
+MONSTROS agua_bombas foto q0113 fps 10 vertices 0 desenho 0us, 34 soltos, 0 formas
+MONSTROS agua_bombas foto q0114 fps 10 vertices 0 desenho 0us, 31 soltos, 0 formas
+MONSTROS agua_bombas foto q0115 fps 10 vertices 0 desenho 0us, 31 soltos, 0 formas
+MONSTROS agua_bombas foto q0116 fps 11 vertices 0 desenho 0us, 29 soltos, 0 formas
+MONSTROS agua_bombas foto q0117 fps 11 vertices 0 desenho 0us, 27 soltos, 0 formas
+MONSTROS agua_bombas foto q0118 fps 11 vertices 0 desenho 0us, 26 soltos, 0 formas
+MONSTROS agua_bombas foto q0119 fps 11 vertices 0 desenho 0us, 24 soltos, 0 formas
+MONSTROS agua_bombas foto q0120 fps 11 vertices 0 desenho 0us, 23 soltos, 0 formas
+MONSTROS agua_bombas agua 65 pedacos, crista 0.72, 590 us por tique
+MONSTROS agua_bombas foto q0121 fps 11 vertices 0 desenho 0us, 18 soltos, 0 formas
+MONSTROS agua_bombas foto q0122 fps 11 vertices 0 desenho 0us, 15 soltos, 0 formas
+MONSTROS agua_bombas foto q0123 fps 11 vertices 0 desenho 0us, 15 soltos, 0 formas
+MONSTROS agua_bombas foto q0124 fps 11 vertices 0 desenho 0us, 12 soltos, 0 formas
+MONSTROS agua_bombas foto q0125 fps 11 vertices 0 desenho 0us, 10 soltos, 0 formas
+MONSTROS agua_bombas foto q0126 fps 11 vertices 0 desenho 0us, 10 soltos, 0 formas
+MONSTROS agua_bombas foto q0127 fps 11 vertices 0 desenho 0us, 8 soltos, 0 formas
+MONSTROS agua_bombas foto q0128 fps 12 vertices 0 desenho 0us, 6 soltos, 0 formas
+MONSTROS agua_bombas foto q0129 fps 12 vertices 0 desenho 0us, 6 soltos, 0 formas
+MONSTROS agua_bombas foto q0130 fps 12 vertices 0 desenho 0us, 4 soltos, 0 formas
+MONSTROS agua_bombas foto q0131 fps 11 vertices 0 desenho 0us, 4 soltos, 0 formas
+MONSTROS agua_bombas foto q0132 fps 11 vertices 0 desenho 0us, 4 soltos, 0 formas
+MONSTROS agua_bombas foto q0133 fps 11 vertices 0 desenho 0us, 4 soltos, 0 formas
+MONSTROS agua_bombas foto q0134 fps 11 vertices 0 desenho 0us, 2 soltos, 0 formas
+MONSTROS agua_bombas foto q0135 fps 11 vertices 0 desenho 0us, 1 soltos, 0 formas
+MONSTROS agua_bombas foto q0136 fps 11 vertices 0 desenho 0us, 1 soltos, 0 formas
+MONSTROS agua_bombas foto q0137 fps 10 vertices 0 desenho 0us, 1 soltos, 0 formas
+MONSTROS agua_bombas foto q0138 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_bombas foto q0139 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_bombas foto q0140 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_bombas agua 82 pedacos, crista 0.61, 474 us por tique
+MONSTROS agua_bombas foto q0141 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_bombas foto q0142 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_bombas foto q0143 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_bombas foto q0144 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS agua_bombas foto q0145 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS agua_bombas foto q0146 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS agua_bombas foto q0147 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS agua_bombas foto q0149 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_bombas foto q0148 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS agua_bombas foto q0149 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
