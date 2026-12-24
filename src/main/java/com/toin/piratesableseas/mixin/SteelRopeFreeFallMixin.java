@@ -50,8 +50,6 @@ public abstract class SteelRopeFreeFallMixin {
         ServerRopeStrand strand = (ServerRopeStrand) (Object) this;
         if (mount.isPayingOut(level.getGameTime())) {
             Vector3d world = headBody.logicalPose().transformPosition(new Vector3d(local.x, local.y, local.z));
-            // Tied to the world, the end still collides with the head. On the eye itself it shoved the head aside all the way down.
-            world.y += 0.75;
             strand.setAttachment(RopeHandle.AttachmentPoint.END, world, null);
             sableseas$freeFalling = true;
         } else if (sableseas$freeFalling) {
