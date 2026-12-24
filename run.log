@@ -1,0 +1,302 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Creating Minecraft artifacts without recompilation.
+
+> Task :createMinecraftArtifacts
+Loaded 131 artifacts from /home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
+[1m*** Started working on [4mdownloadJson[0m[0m
+ [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.02s
+[1m*** Started working on [4mdownloadServer[0m[0m
+[1m*** Started working on [4mdownloadClientMappings[0m[0m
+[1m*** Started working on [4mdownloadClient[0m[0m
+ [1m[92m✓[0m Completed [4mdownloadClientMappings[0m in 0.03s
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 0.03s
+ [1m[92m✓[0m Completed [4mdownloadServer[0m in 0.04s
+[1m*** Started working on [4mmergeMappings[0m[0m
+ [1m[92m♻[0m Used cache of [4mmergeMappings[0m in 0.00s
+[1m*** Started working on [4mstripClient[0m[0m
+ [1m[92m♻[0m Used cache of [4mstripClient[0m in 0.00s
+[1m*** Started working on [4mextractServer[0m[0m
+ [1m[92m♻[0m Used cache of [4mextractServer[0m in 0.00s
+[1m*** Started working on [4mstripServer[0m[0m
+ [1m[92m♻[0m Used cache of [4mstripServer[0m in 0.00s
+[1m*** Started working on [4mmerge[0m[0m
+ [1m[92m♻[0m Used cache of [4mmerge[0m in 0.00s
+[1m*** Started working on [4mrename[0m[0m
+ [1m[92m♻[0m Used cache of [4mrename[0m in 0.00s
+[1m*** Started working on [4mbinaryPatch[0m[0m
+ [1m[92m♻[0m Used cache of [4mbinaryPatch[0m in 0.00s
+[1m*** Started working on [4mcopyUnpatchedClasses[0m[0m
+ [1m[92m♻[0m Used cache of [4mcopyUnpatchedClasses[0m in 0.00s
+[1m*** Started working on [4mapplyDevTransforms[0m[0m
+ [1m[92m♻[0m Used cache of [4mapplyDevTransforms[0m in 0.00s
+[1m*** Started working on [4mbinaryWithNeoForge[0m[0m
+ [1m[92m♻[0m Used cache of [4mbinaryWithNeoForge[0m in 0.00s
+Total runtime: 1.08s
+
+
+> Task :compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: /home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/src/main/java/com/toin/piratesableseas/ocean/OceanEnvironment.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+
+> Task :processResources
+> Task :classes
+> Task :prepareNavigationMods
+
+> Task :downloadAssets
+Loaded 131 artifacts from /home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/build/tmp/downloadAssets/nfrt_artifact_manifest.properties
+Downloading asset index 17
+Using Minecraft asset root: /home/runner/.gradle/caches/neoformruntime/assets
+  ↓ https://piston-meta.mojang.com/v1/packages/c1feca4b523888876f22164a64feb377e463085f/17.json
+
+> Task :writeNavigationTestLegacyClasspath
+> Task :prepareNavigationTestRun
+
+> Task :runNavigationTest
+WARN StatusConsoleListener Advanced terminal features are not available in this environment
+[17:13:17] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeserverdev, --gameDir, ., --fml.fmlVersion, 4.0.43, --fml.mcVersion, 1.21.1, --fml.neoForgeVersion, 21.1.244, --fml.neoFormVersion, 20240808.144430]
+[17:13:17] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: JVM identified as Eclipse Adoptium OpenJDK 64-Bit Server VM 21.0.13.1+2-LTS
+[17:13:17] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher 11.0.5+main.901c6ea8 starting: java version 21.0.13.1 by Eclipse Adoptium; OS Linux arch amd64 version 7.0.0-1024-azure
+[17:13:18] [main/INFO] [ne.ne.fm.lo.ImmediateWindowHandler/]: ImmediateWindowProvider not loading because launch target is forgeserverdev
+[17:13:18] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.15.2+mixin.0.8.7/2af2f021d8e02a0220dc27a7a72b4666d66d44ca/sponge-mixin-0.15.2+mixin.0.8.7.jar%2394!/ Service=ModLauncher Env=SERVER
+[17:13:18] [main/WARN] [ne.ne.ja.se.JarSelector/]: Attempted to select a dependency jar for JarJar which was passed in as source: sablecompanion. Using Mod File: /home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/build/navigation-test/1798132372432/mods/sable-companion-common-1.21.1-1.6.0.jar
+[17:13:18] [main/INFO] [ne.ne.fm.lo.mo.lo.JarInJarDependencyLocator/]: Found 12 dependencies adding them to mods collection
+[17:13:18] [main/INFO] [ne.ne.fm.lo.mo.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Create 6.0.10 (create)
+		Create Aeronautics 1.3.2 (aeronautics)
+		Create Aeronautics 1.3.2 (aeronautics_bundled)
+		Create Offroad 1.3.2 (offroad)
+		Create Simulated 1.3.2 (simulated)
+		Flywheel 1.0.6 (flywheel)
+		Minecraft 1.21.1 (minecraft)
+		NeoForge 21.1.244 (neoforge)
+		Player Animator 2.0.4+1.21.1 (playeranimator)
+		Ponder 1.0.82+mc1.21.1 (ponder)
+		Sable 2.0.5 (sable)
+		Sable Companion 1.6.0 (sablecompanion)
+		Toin Pirate Sable Seas 0.7.0 (sableseas)
+		Veil 4.3.2 (veil)
+[17:13:19] [main/INFO] [mixin/]: Compatibility level set to JAVA_21
+[17:13:19] [main/INFO] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeserverdev' with arguments [--gameDir, .]
+[17:13:19] [main/WARN] [mixin/]: Reference map 'simulated.refmap.json' for simulated.mixins.json could not be read. If this is a development environment you can ignore this message
+[17:13:19] [main/WARN] [mixin/]: Reference map 'aeronautics.refmap.json' for aeronautics.mixins.json could not be read. If this is a development environment you can ignore this message
+[17:13:19] [main/WARN] [mixin/]: Reference map 'ponder.refmap.json' for ponder-common.mixins.json could not be read. If this is a development environment you can ignore this message
+[17:13:19] [main/INFO] [de.ry.sa.mi.AbstractSableMixinPlugin/]: Using Vanilla renderer mixins
+[17:13:19] [main/INFO] [de.ry.sa.mi.AbstractSableMixinPlugin/]: Using Vanilla renderer mixins
+[17:13:19] [main/WARN] [mixin/]: Reference map 'offroad.refmap.json' for offroad.mixins.json could not be read. If this is a development environment you can ignore this message
+[17:13:20] [main/WARN] [mixin/]: Error loading class: rbasamoyai/createbigcannons/munitions/autocannon/AbstractAutocannonProjectile (java.lang.ClassNotFoundException: rbasamoyai.createbigcannons.munitions.autocannon.AbstractAutocannonProjectile)
+[17:13:20] [main/WARN] [mixin/]: Error loading class: rbasamoyai/createbigcannons/munitions/big_cannon/AbstractBigCannonProjectile (java.lang.ClassNotFoundException: rbasamoyai.createbigcannons.munitions.big_cannon.AbstractBigCannonProjectile)
+[17:13:20] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[17:13:21] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[17:13:21] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.3).
+[17:13:29] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[17:13:29] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[17:13:29] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[17:13:29] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[17:13:29] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[17:13:30] [modloading-worker-0/INFO] [Veil/]: Veil is initializing.
+[17:13:30] [modloading-worker-0/INFO] [co.si.cr.Create/]: Create 6.0.10 initializing! Commit hash: ac0c444d9828da3453ae8cc65338e8de063286fb
+[17:13:30] [modloading-worker-0/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.244, for MC 1.21.1
+[17:13:31] [modloading-worker-0/INFO] [de.ry.sa.Sable/]: Sable loaded!
+[17:13:33] [main/ERROR] [minecraft/Settings]: Failed to load properties from file: server.properties
+java.nio.file.NoSuchFileException: server.properties
+	at java.base/sun.nio.fs.UnixException.translateToIOException(UnixException.java:92) ~[?:?] {}
+	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:106) ~[?:?] {}
+	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:111) ~[?:?] {}
+	at java.base/sun.nio.fs.UnixFileSystemProvider.newByteChannel(UnixFileSystemProvider.java:261) ~[?:?] {}
+	at java.base/java.nio.file.Files.newByteChannel(Files.java:380) ~[?:?] {}
+	at java.base/java.nio.file.Files.newByteChannel(Files.java:432) ~[?:?] {}
+	at java.base/java.nio.file.spi.FileSystemProvider.newInputStream(FileSystemProvider.java:420) ~[?:?] {}
+	at java.base/java.nio.file.Files.newInputStream(Files.java:160) ~[?:?] {}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.dedicated.Settings.loadFromFile(Settings.java:38) ~[neoforge-21.1.244.jar%23130!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.dedicated.DedicatedServerProperties.fromFile(DedicatedServerProperties.java:132) ~[neoforge-21.1.244.jar%23130!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.dedicated.DedicatedServerSettings.<init>(DedicatedServerSettings.java:12) ~[neoforge-21.1.244.jar%23130!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.Main.main(Main.java:125) ~[neoforge-21.1.244.jar%23130!/:?] {re:classloading}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.43.jar%23102!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.CommonLaunchHandler.serverService(CommonLaunchHandler.java:128) ~[loader-4.0.43.jar%23102!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.NeoForgeServerDevLaunchHandler.runService(NeoForgeServerDevLaunchHandler.java:23) ~[loader-4.0.43.jar%23102!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.43.jar%23102!/:4.0] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%2382!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%2382!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%2382!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%2382!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%2382!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%2382!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%2382!/:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?] {}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?] {}
+[17:13:34] [main/INFO] [mojang/YggdrasilAuthenticationService]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[17:13:34] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [create] Starting version check at https://api.modrinth.com/updates/create/forge_updates.json?neoforge=only
+[17:13:34] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/build/moddev/artifacts/neoforge-21.1.244.jar%23130!/assets/.mcassetsroot' uses unexpected schema
+[17:13:34] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/build/moddev/artifacts/neoforge-21.1.244.jar%23130!/data/.mcassetsroot' uses unexpected schema
+[17:13:34] [main/INFO] [co.si.cr.Create/]: Created 157 recipes which will be injected into the game
+[17:13:34] [main/INFO] [co.si.cr.Create/]: Created 0 tags which will be injected into the game
+[17:13:34] [main/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: [sableseas, minecraft]
+[17:13:34] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [create] Found status: OUTDATED Current: 6.0.10 Target: 6.0.10+mc1.21.1
+[17:13:35] [main/INFO] [minecraft/RecipeManager]: Loaded 2984 recipes
+[17:13:36] [main/INFO] [minecraft/AdvancementTree]: Loaded 2647 advancements
+[17:13:36] [main/INFO] [co.to.pi.cr.ShipDefinitions/]: Ship sableseas:corsair waits for [createbigcannons]
+[17:13:36] [main/INFO] [co.to.pi.cr.ShipDefinitions/]: Ship sableseas:ghost waits for [createbigcannons]
+[17:13:36] [main/INFO] [co.to.pi.cr.ShipDefinitions/]: Ship sableseas:merchant waits for [createbigcannons]
+[17:13:36] [main/INFO] [co.to.pi.cr.ShipDefinitions/]: Loaded 0 crewed ships
+[17:13:37] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:overworld] using RapierPhysicsPipelineProvider
+[17:13:37] [Server thread/INFO] [de.ry.sa.Sable/]: Using game directory relative Sable Rapier native directory /home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/build/navigation-test/1798132372432/.sable/natives
+[2026-12-24T17:13:37.736913149Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[17:13:38] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:the_nether] using RapierPhysicsPipelineProvider
+[2026-12-24T17:13:38.364698088Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[17:13:38] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:the_end] using RapierPhysicsPipelineProvider
+[2026-12-24T17:13:38.429527497Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[17:13:38] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[17:13:38] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[17:13:38] [Server thread/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 339 ms
+[17:13:38] [Server thread/INFO] [minecraft/GameTestServer]: Started game test server
+[17:13:38] [Server thread/INFO] [ne.ne.ne.se.pe.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[17:13:38] [Server thread/INFO] [co.to.pi.co.ae.SableSubLevelHandler/]: [SableSeas] Successfully linked to Sable SubLevel physics subsystem! (serverContainer: getContainer, clientContainer: null, handleOf: of, addVelocity: addLinearAndAngularVelocity, applyImpulse: applyLinearAndAngularImpulse)
+[17:13:39] [Server thread/INFO] [minecraft/GameTestServer]: 17 tests are now running at position 14163522, -59, -13963837!
+[17:13:39] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'defaultBatch:0' (17 tests)...
+[17:13:39] [Server thread/INFO] [minecraft/GameTestServer]: [                 ]
+NavigationSmoke: z 8.46261978149414 actual dz 0.0 center velocity (-3.444E-2 -1.509E+0 -7.385E-1)
+NavProbe 3 plot BlockPos{x=20481032, y=132, z=20481032} hasChunk true base 62.94442083761534 surface 62.888888888888886 mass 8.58 point ( 8.498E+0  6.738E+1  8.463E+0) orientation (-8.216E-6 -4.377E-10  6.640E-7  1.000E+0) velocity (-3.460E-2 -1.509E+0 -7.404E-1) rig com.toin.piratesableseas.navigation.RigEntity@2fd024db area 20.0 pressure 5.3760304
+NavigationSmoke: sail area, art and deployment passed
+NavigationSmoke: z 8.031188011169434 actual dz -0.43143177032470703 center velocity (-8.541E-2 -4.626E-1 -1.711E+0)
+NavProbe 10 plot BlockPos{x=20481032, y=132, z=20481032} hasChunk true base 62.328706958549446 surface 62.888888888888886 mass 8.58 point ( 8.476E+0  6.679E+1  8.011E+0) orientation (-2.742E-3 -5.984E-6  2.614E-4  1.000E+0) velocity (-9.862E-2 -4.633E-1 -1.828E+0) rig com.toin.piratesableseas.navigation.RigEntity@2fd024db area 20.0 pressure 4.45339
+[17:13:40] [Server thread/INFO] [minecraft/MinecraftServer]: [SableSeas] minecraft:plains
+[17:13:40] [Server thread/INFO] [minecraft/MinecraftServer]: [SableSeas] Ocean wind speed set to 17.0 m/s (spectral peak wavelength updated)
+[17:13:40] [Server thread/INFO] [minecraft/MinecraftServer]: [SableSeas] minecraft:plains
+[17:13:40] [Server thread/INFO] [minecraft/MinecraftServer]: [SableSeas] Ocean wave height scale set to 1.25x
+[17:13:40] [Server thread/INFO] [minecraft/MinecraftServer]: minecraft:plains@clear → rough
+[17:13:40] [Server thread/INFO] [minecraft/MinecraftServer]: minecraft:plains@clear → reset
+[17:13:40] [Server thread/INFO] [minecraft/MinecraftServer]: [SableSeas] minecraft:plains
+[17:13:40] [Server thread/INFO] [minecraft/MinecraftServer]: [SableSeas] Ocean wave settings reset to default.
+[17:13:40] [Server thread/INFO] [minecraft/GameTestServer]: [+___+_++         ]
+TRIAL blocks=557 deck=BlockPos{x=20481032, y=129, z=20493320} sails=4 lines=26
+TRIAL t=1 x=88.50 y=63.72 z=8.70 net=0.00 yaw=0.00 tiltMax=0.00 helm=45 rudder=0 cloth=0 wind=0.00 peak=0.070 lost=0
+[17:13:43] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 2050ms or 41 ticks behind
+HULL_PROBE 0 t=2 y=160.44439697265625 vy=-0.82977294921875 mass=4.5
+HULL_PROBE 1 t=2 y=160.49691772460938 vy=0.22064208984375 mass=4.5
+HULL_PROBE 2 t=2 y=160.45486450195312 vy=-0.62042236328125 mass=4.5
+HULL_PROBE 1 t=5 y=160.60491943359375 vy=0.87493896484375 mass=4.5
+HULL_PROBE 0 t=5 y=160.15687561035156 vy=-2.4578857421875 mass=4.5
+HULL_PROBE 2 t=5 y=160.28726196289062 vy=-1.32080078125 mass=4.5
+NavigationSmoke: z 6.7722086906433105 actual dz -1.69041109085083 center velocity (-1.013E-1  4.494E-1 -1.872E+0)
+NavProbe 25 plot BlockPos{x=20481032, y=132, z=20481032} hasChunk true base 62.206382145523094 surface 62.888888888888886 mass 8.58 point ( 8.391E+0  6.681E+1  6.638E+0) orientation (-1.823E-2 -8.164E-4  2.739E-3  9.998E-1) velocity (-1.177E-1  4.485E-1 -1.894E+0) rig com.toin.piratesableseas.navigation.RigEntity@2fd024db area 20.0 pressure 4.45339
+HULL_PROBE 0 t=10 y=159.14149475097656 vy=-5.1226806640625 mass=4.5
+HULL_PROBE 2 t=10 y=159.86289978027344 vy=-1.87835693359375 mass=4.5
+HULL_PROBE 1 t=10 y=160.86260986328125 vy=1.0797119140625 mass=4.5
+NavigationSmoke: raft velocity (-9.926E-2  6.561E-2 -1.839E+0) bounds dev.ryanhcode.sable.companion.math.BoundingBox3d@608fd371
+NavigationSmoke: net travel -2.1418228149414062
+HULL_PROBE 0 t=15 y=157.4687957763672 vy=-7.728271484375 mass=4.5
+HULL_PROBE 2 t=15 y=159.35707092285156 vy=-2.0928955078125 mass=4.5
+HULL_PROBE 1 t=15 y=161.13626098632812 vy=1.099853515625 mass=4.5
+[17:13:44] [Server thread/INFO] [minecraft/GameTestServer]: [+_+++_++_+______+]
+HULL_PROBE 0 t=20 y=155.15341186523438 vy=-10.27618408203125 mass=4.5
+HULL_PROBE 2 t=20 y=158.81988525390625 vy=-2.17620849609375 mass=4.5
+HULL_PROBE 1 t=20 y=161.41180419921875 vy=1.1029052734375 mass=4.5
+[17:13:45] [Server thread/INFO] [minecraft/GameTestServer]: [+_+++_++_++____++]
+PITCH t=40 bowDownMax=1.655
+TRIAL t=40 x=88.23 y=64.15 z=4.48 net=4.23 yaw=0.70 tiltMax=1.91 helm=45 rudder=0 cloth=0 wind=3.07 peak=0.741 lost=0
+[17:13:46] [Server thread/INFO] [minecraft/GameTestServer]: [+++++_++_++____++]
+LAVA_TRIAL ( 1.365E+2  1.537E+2  8.546E+0) Lava • massa 201.15 • carga extra 0.00 • calado 1.98 • borda 2.02 • reserva 203.65
+GM 1.40 • banda 0.0° • trim 0.3° • arrasto 0.0 • Boa margem inicial
+Porão 0.00 • aberturas 35
+Verifique eixo e imersão das pás
+[17:13:46] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++_++____++]
+PITCH t=80 bowDownMax=2.140
+TRIAL t=80 x=88.07 y=64.23 z=-1.27 net=9.98 yaw=2.31 tiltMax=2.62 helm=45 rudder=0 cloth=0 wind=3.07 peak=0.741 lost=0
+M19 Água • massa 257.42 • carga extra 0.00 • calado 2.51 • borda 3.49 • reserva 554.58
+GM 1.85 • banda -0.0° • trim 0.3° • arrasto 38.8 • Boa margem inicial
+Porão 0.00 • aberturas 120
+Fora de combate • Água 0% • aberturas 120 • avarias 0 • cabos 26 • pico atual 37%
+TWO SAILS speed=2.8748231530189514 mass=257.4200000000003 effectiveArea=82.0 initialAcceleration=5.6
+LARGE_COST first=0.352329 median=0.199199 max=0.352329 maps=2
+LARGE_HULL keel=150.92306790958645 lowest=149.97969330465594 vy=0.0 ms=0.2576900166666667 Água • massa 1848.50 • carga extra 0.00 • calado 1.00 • borda 11.00 • reserva 20339.50
+GM 151.13 • banda -0.0° • trim -0.0° • arrasto 0.0 • Boa margem inicial
+Porão 0.00 • aberturas 1681
+BEARING tick=90 rpm=-16.0 running=true angle=-11 blocks=3 error=null
+[17:13:48] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++_++__+_++]
+LAVA_DRIVE rpm=192.0 dz=-0.9883685111999512
+LIGHT_CRAFT 0 keel=170.40750121857815 vy=0.0 wet=0.0 Água • massa 7.50 • carga extra 0.00 • calado 0.50 • borda 0.50 • reserva 7.50
+GM 1.25 • banda -0.0° • trim -0.0° • arrasto 0.0 • Eleve a borda ou alivie a carga
+Porão 0.00 • aberturas 0
+LIGHT_CRAFT 1 keel=170.24589389616537 vy=0.0 wet=0.0 Água • massa 51.25 • carga extra 0.00 • calado 0.67 • borda 4.33 • reserva 317.75
+GM 4.66 • banda -0.0° • trim -0.0° • arrasto 0.0 • Boa margem inicial
+Porão 0.00 • aberturas 45
+[17:13:48] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++__++++]
+PITCH t=120 bowDownMax=2.140
+TRIAL t=120 x=88.05 y=64.36 z=-7.04 net=15.74 yaw=-5.42 tiltMax=2.62 helm=45 rudder=-35 cloth=60 wind=-0.21 peak=0.741 lost=0
+BEARING tick=125 rpm=0.0 running=true angle=-35 blocks=3 error=null
+[17:13:49] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++__++++]
+[17:13:50] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++__++++]
+PITCH t=160 bowDownMax=4.127
+TRIAL t=160 x=86.54 y=64.21 z=-13.19 net=21.98 yaw=-18.50 tiltMax=4.88 helm=45 rudder=-35 cloth=20 wind=1.99 peak=0.741 lost=0
+[17:13:50] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++__++++]
+[17:13:51] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++_++++]
+PITCH t=200 bowDownMax=4.213
+TRIAL t=200 x=83.20 y=64.73 z=-19.73 net=28.92 yaw=-33.22 tiltMax=5.67 helm=45 rudder=-35 cloth=15 wind=3.16 peak=0.741 lost=0
+[17:13:52] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++_++++]
+[17:13:52] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++_++++]
+PITCH t=240 bowDownMax=4.213
+TRIAL t=240 x=78.10 y=64.90 z=-25.99 net=36.22 yaw=-50.66 tiltMax=5.67 helm=45 rudder=-35 cloth=15 wind=4.18 peak=0.792 lost=0
+[17:13:53] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++_++++]
+[17:13:53] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++_++++]
+PITCH t=280 bowDownMax=4.213
+TRIAL t=280 x=71.40 y=64.74 z=-30.90 net=43.13 yaw=-57.08 tiltMax=5.67 helm=45 rudder=12 cloth=15 wind=4.18 peak=0.838 lost=0
+[17:13:54] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++_++++]
+BEARING tick=300 rpm=16.0 running=true angle=36 blocks=3 error=null
+[17:13:55] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++_++++]
+PITCH t=320 bowDownMax=4.213
+TRIAL t=320 x=65.04 y=64.62 z=-35.57 net=50.10 yaw=-41.45 tiltMax=5.67 helm=45 rudder=40 cloth=15 wind=4.18 peak=0.838 lost=0
+[17:13:55] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++_++++]
+[17:13:56] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++_++++]
+PITCH t=360 bowDownMax=5.898
+TRIAL t=360 x=60.35 y=64.49 z=-41.46 net=57.52 yaw=-23.59 tiltMax=7.75 helm=45 rudder=40 cloth=60 wind=4.18 peak=0.838 lost=0
+[17:13:56] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++_++++]
+[17:13:57] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++_++++]
+PITCH t=400 bowDownMax=6.476
+TRIAL t=400 x=57.29 y=64.74 z=-48.89 net=65.50 yaw=-6.21 tiltMax=8.08 helm=45 rudder=40 cloth=60 wind=4.18 peak=0.838 lost=0
+[17:13:58] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++_++++]
+[17:13:58] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++_++++]
+PITCH t=440 bowDownMax=6.476
+TRIAL t=440 x=56.42 y=64.65 z=-56.66 net=72.81 yaw=8.51 tiltMax=8.08 helm=45 rudder=29 cloth=60 wind=1.75 peak=0.838 lost=0
+[17:13:59] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++_++++]
+BEARING tick=460 rpm=-16.0 running=true angle=5 blocks=3 error=null
+[17:13:59] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++_++++]
+PITCH t=480 bowDownMax=6.476
+TRIAL t=480 x=56.64 y=64.60 z=-63.72 net=79.12 yaw=10.69 tiltMax=8.08 helm=45 rudder=0 cloth=60 wind=0.43 peak=0.838 lost=0
+[17:14:00] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++]
+[17:14:00] [Server thread/INFO] [minecraft/GameTestServer]: ========= 17 GAME TESTS COMPLETE IN 21.00 s ======================
+[17:14:00] [Server thread/INFO] [minecraft/GameTestServer]: All 17 required tests passed :)
+[17:14:00] [Server thread/INFO] [minecraft/GameTestServer]: ====================================================
+[17:14:00] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[17:14:00] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[17:14:00] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[17:14:00] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[Test Level]'/minecraft:overworld
+[17:14:00] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[Test Level]'/minecraft:overworld
+[17:14:01] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[Test Level]'/minecraft:the_nether
+[17:14:01] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[Test Level]'/minecraft:the_nether
+[17:14:01] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[Test Level]'/minecraft:the_end
+[17:14:01] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[Test Level]'/minecraft:the_end
+[17:14:01] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[17:14:01] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[17:14:01] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[17:14:01] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+[17:14:01] [Server thread/INFO] [minecraft/GameTestServer]: Game test server shutting down
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1798132370111.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 1m 16s
+8 actionable tasks: 8 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.0/userguide/configuration_cache_enabling.html
