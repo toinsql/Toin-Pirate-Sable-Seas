@@ -14,7 +14,6 @@ uniform float FogEnd;
 uniform vec4 FogColor;
 uniform float SurfTime;
 uniform float NightGlow;
-uniform int Layer;
 
 in vec3 light;
 in vec4 look; // energy, darkening, replacement, gloss
@@ -29,6 +28,7 @@ in vec4 farthest0;
 in vec4 farthest1;
 in vec2 farthest2;
 in float thickness;
+in float most; // the farthest any wave got here
 
 out vec4 fragColor;
 
@@ -39,6 +39,8 @@ void lay(inout vec4 under, vec3 color, float alpha) {
 }
 
 void main() {
+    // Ground no wave reached lately. The ragged edge never strays farther than this.
+    if (run > most + 1.3) discard;
     vec2 world = World.xz + ground.xz;
     vec4 broad = texture(Sampler0, world / 24.0);
     vec4 close = texture(Sampler0, world / 5.0 + broad.rg * 0.05);
@@ -87,8 +89,8 @@ void main() {
     vec3 sky = SkyTint.rgb;
     vec4 color = vec4(0.0);
 
-    if (Layer == 0) {
-        if (kind == 2 || max(damp, mark) < 0.01) discard;
+    // What the water left on the ground.
+    if (kind != 2 && max(damp, mark) > 0.01) {
         float patchy = smoothstep(0.10, 0.62, damp * (0.72 + 0.55 * close.r));
         lay(color, vec3(0.02, 0.018, 0.012) * light, look.g * patchy);
         if (look.b > 0.0) {
@@ -105,8 +107,9 @@ void main() {
         lay(color, vec3(0.97, 0.99, 1.0) * light, bubbles * 0.85);
         // A few grains stay lit on the sand for a moment.
         if (NightGlow > 0.0) color.rgb += vec3(0.05, 0.52, 0.95) * NightGlow * fresh * smoothstep(0.72, 0.95, close.a) * 0.8;
-    } else {
-        if (film < 0.01) discard;
+    }
+    // The water itself, over it.
+    if (film > 0.01) {
         vec2 moving = (world - inland * carried * 0.75) / SURF_SPAN;
         // Down a wall the water hangs in streaks instead of lying flat.
         if (side) moving = vec2(world.x + world.y, ground.y * 0.55 + carried * 0.12) / SURF_SPAN;

@@ -23,7 +23,7 @@ Feito em `ondas-e-praias`, a partir de `navios-tripulados` em `22f0973` (0.7.0).
 | `surf/SurfMesher` | Por quadro: as cristas são as linhas `tempo = chegada − agora`. Monta a fita de cada crista, a névoa, o estouro no paredão e a espuma deitada. Vetores fixos, sem alocar. |
 | `surf/SurfShore` + `surf_shore` | A faixa que a água alcança é uma malha parada na placa de vídeo. O shader calcula a subida, a descida, o molhado e as bolhas. |
 | `client/SurfWorld` | Lê os chunks carregados em fatias de 0,35 ms por tick e só relê o que mudou de bloco. Resolve numa thread própria de prioridade mínima. |
-| `client/SurfRenderer` | Desenha depois do oceano, no mesmo estágio. Com shader pack, a fita entra no lote de água do oceano e o resto vai por cima da imagem final. |
+| `client/SurfRenderer` | Desenha depois do oceano, no mesmo estágio. Com shader pack, a fita vai como água logo depois do oceano e o resto por cima da imagem final. |
 
 As contas de `SurfMath` marcadas como repetidas estão também em `surf.glsl` e `surf_shore.vsh`. `SurfTest` confere que batem.
 
@@ -110,17 +110,18 @@ SurfWater.sample(level, x, z, tick, out)
 
 ## Para juntar com o casco e com os monstros
 
-- Base: `navios-tripulados` em `22f0973`. O conserto de quem entra em servidor (`71c5a60`) veio depois e não está aqui.
+- Base: `navios-tripulados` em `22f0973`. De `71c5a60` vieram só `crew/ShipDefinition.java` e o teste dele, idênticos, para o jogo não cair ao entrar em servidor.
 - Quase tudo é arquivo novo: pacote `surf/`, `client/Surf*`, `mixin/SurfEditMixin`, `sableseas-surf.mixins.json`, `surf_looks/`, `textures/surf/`, `sounds/surf_*`, `shaders/core/surf_*` e `tools/surf/`.
-- Arquivos que já existiam, 14 linhas ao todo:
+- Arquivos que já existiam, 15 linhas ao todo:
 
 | Arquivo | O que mudou | Onde pode bater |
 | --- | --- | --- |
 | `SableSeasMod.java` | uma linha que liga o `SurfModule` | os monstros também se registram ali |
-| `client/OceanRenderer.java` | `oceanBatchOpen()`, para a onda entrar no lote de água do shader pack | o casco mexe neste arquivo. Se `shaderOceanPending` mudar de nome ou de hora, ajustar aqui |
+| `client/OceanRenderer.java` | `oceanBatchOpen()` e a chamada de `SurfRenderer.flushSkin()` em `flushShaderOcean`, para a onda ir logo depois da água com shader pack | o casco mexe neste arquivo. Se `shaderOceanPending` mudar de nome ou de hora, ajustar aqui |
 | `ocean/ShoreFoamMath.java` | a espuma antiga da beira se cala onde há onda | ninguém mais mexeu |
 | `META-INF/neoforge.mods.toml` | mais um `[[mixins]]` | os monstros podem acrescentar o deles |
 | `sounds.json`, `lang/en_us.json`, `lang/pt_br.json` | dois sons e duas legendas | vizinhança de linhas novas dos monstros |
+| `PROGRESS.md`, `PROGRESSO_DOS_CHATS.md`, `gradle.properties` | registro e versão 0.8.0 | hoje só o `PROGRESS.md` dá conflito, por duas entradas novas no topo. Ficam as duas |
 
 - Ordem de desenho: `SurfRenderer` escuta `AFTER_BLOCK_ENTITIES` com prioridade baixa e precisa vir depois do oceano. Conferir se ninguém mudou esse estágio.
 - A onda se cala dentro de navio por `HullInteriorQuery`. Se o casco trocar essa consulta, é só o `aboard` do `SurfRenderer`.

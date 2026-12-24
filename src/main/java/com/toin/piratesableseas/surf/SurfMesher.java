@@ -273,6 +273,10 @@ public final class SurfMesher {
             double bx = tile.x + tile.cliffEdge[c * 4 + 2], bz = tile.z + tile.cliffEdge[c * 4 + 3];
             if (gap(Math.min(ax, bx), Math.min(az, bz), 1) > CREST_MID) continue;
             double ox = tile.cliffOut[c * 2], oz = tile.cliffOut[c * 2 + 1];
+            // Leaning along the path of the wave, not square to each block, joins the sheets of a stepped wall.
+            int ca = SurfTile.corner((int) tile.cliffEdge[c * 4], (int) tile.cliffEdge[c * 4 + 1]);
+            int cb = SurfTile.corner((int) tile.cliffEdge[c * 4 + 2], (int) tile.cliffEdge[c * 4 + 3]);
+            double oxa = out(-tile.toX[ca], ox), oza = out(-tile.toZ[ca], oz), oxb = out(-tile.toX[cb], ox), ozb = out(-tile.toZ[cb], oz);
             double face = SurfMath.exposure(-ox, -oz, train.swellX, train.swellZ) * tile.cliffEnergy[c] * train.height[slot];
             for (int sheet = 0; sheet < 3; sheet++) {
                 double a0 = burst(ax, az, slot, sheet), a1 = burst(bx, bz, slot, sheet);
@@ -281,13 +285,17 @@ public final class SurfMesher {
                 if (Math.max(h0, h1) < 0.35) continue;
                 for (int k = 0; k < 2; k++) {
                     int n = sprays++ * 4;
-                    spray(n, ax, az, ox, oz, h0, a0, k * 0.5, sheet, seconds);
-                    spray(n + 1, bx, bz, ox, oz, h1, a1, k * 0.5, sheet, seconds);
-                    spray(n + 2, bx, bz, ox, oz, h1, a1, k * 0.5 + 0.5, sheet, seconds);
-                    spray(n + 3, ax, az, ox, oz, h0, a0, k * 0.5 + 0.5, sheet, seconds);
+                    spray(n, ax, az, oxa, oza, h0, a0, k * 0.5, sheet, seconds);
+                    spray(n + 1, bx, bz, oxb, ozb, h1, a1, k * 0.5, sheet, seconds);
+                    spray(n + 2, bx, bz, oxb, ozb, h1, a1, k * 0.5 + 0.5, sheet, seconds);
+                    spray(n + 3, ax, az, oxa, oza, h0, a0, k * 0.5 + 0.5, sheet, seconds);
                 }
             }
         }
+    }
+
+    private static double out(double path, double wall) {
+        return path == path ? 0.9 * path + 0.1 * wall : wall;
     }
 
     /** Seconds since the water shot up at this point of the wall, in parts of its flight. */
@@ -299,13 +307,13 @@ public final class SurfMesher {
 
     private void spray(int n, double x, double z, double ox, double oz, double height, double flight, double up, int sheet, double seconds) {
         double t = Math.max(flight, 0), ragged = 0.80 + 0.20 * sin(x * 0.83 + z * 0.71 + sheet * 1.9 + train.newest);
-        double rise = height * (3.3 - 0.95 * sheet) * ragged * 4 * t * (1 - t);
+        double rise = height * (4.3 - 1.15 * sheet) * ragged * 4 * t * (1 - t);
         double lean = 0.25 + 0.55 * sheet + (0.3 + 0.9 * t) * up * up * height * (0.55 + 0.35 * sheet);
         sprayX[n] = (float) (x + ox * lean - camX);
         sprayY[n] = (float) (sea.height(x + ox * 0.5, z + oz * 0.5) - 0.1 + rise * up - camY);
         sprayZ[n] = (float) (z + oz * lean - camZ);
-        double fade = SurfMath.smooth(0, 0.08, t) * (1 - t * t) * Math.min(1, height * 1.4);
-        sprayA[n] = (float) (fade * (up == 0 ? 1 : up < 0.9 ? 0.85 : 0));
+        double fade = SurfMath.smooth(0, 0.08, t) * (1 - t * t * t) * Math.min(1, height * 1.6);
+        sprayA[n] = (float) (fade * (up < 0.9 ? 1 : 0.10));
         // The pattern climbs with the water and lags behind when it falls.
         sprayU[n] = (float) (((x - wrapX) + (z - wrapZ) + sheet * 3.1) / FOAM_SPAN);
         sprayV[n] = (float) ((rise * up * 0.8 - 2.2 * t) / FOAM_SPAN + 0.37 * sheet);

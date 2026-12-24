@@ -165,7 +165,7 @@ public class OceanRenderer {
     private static final FoamSurfaceNormals FOAM_NORMALS1 = new FoamSurfaceNormals(TOTAL_VERT_1_MAX);
     private static final FoamSurfaceNormals FOAM_NORMALS2 = new FoamSurfaceNormals(TOTAL_VERT_2);
     private static boolean shaderOceanPending, shaderFoamPending, shaderWhitecapsPending;
-    /** True from the moment the sea is meshed until a shader pack draws it: the surf joins that same batch. */
+    /** True from the moment the sea is meshed until a shader pack draws it: the surf is drawn right after. */
     static boolean oceanBatchOpen() { return shaderOceanPending; }
     private static boolean orientContactForCulling;
     private static final RenderedOceanSurface DISPLAYED_SURFACE = new RenderedOceanSurface();
@@ -1235,7 +1235,7 @@ public class OceanRenderer {
             // A steep crest can face away from the eye even above mean sea level.
             boolean cull = org.lwjgl.opengl.GL11.glIsEnabled(org.lwjgl.opengl.GL11.GL_CULL_FACE);
             com.mojang.blaze3d.systems.RenderSystem.disableCull();
-            try { buffers.endBatch(RenderType.translucent()); }
+            try { buffers.endBatch(RenderType.translucent()); SurfRenderer.flushSkin(); }
             finally { if (cull) com.mojang.blaze3d.systems.RenderSystem.enableCull(); }
             OceanShaderPass.set(1);
             lateFoamPending = nativeFoam || OceanShaderPass.lateFoam();

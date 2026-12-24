@@ -26,7 +26,7 @@ public final class SurfWorld {
     /** Highest ground above the sea plane the water could ever climb. */
     private static final int RISE = 4;
     private static final long READ_BUDGET = 350_000;
-    private static final int NEAR_CHUNKS = 49, CHUNKS_PER_TICK = 160, REACH = 16;
+    private static final int NEAR_CHUNKS = 49, CHUNKS_PER_TICK = 160, REACH = 18;
     private static final int SETTLE = 5, LATEST = 40, SOLVING = 2;
 
     /** The part of a chunk the surf depends on. */

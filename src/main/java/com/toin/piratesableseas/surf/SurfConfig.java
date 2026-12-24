@@ -19,7 +19,7 @@ public final class SurfConfig {
                 .defineInRange("wave_height", 1.0, 0.1, 2.0);
         SERVER = s.build();
         var c = new ModConfigSpec.Builder();
-        distance = c.comment("Até quantos blocos da câmera as ondas e a areia molhada aparecem.").defineInRange("distance", 96, 32, 160);
+        distance = c.comment("Até quantos blocos da câmera as ondas e a areia molhada aparecem.").defineInRange("distance", 128, 32, 160);
         wetGround = c.comment("Areia, terra e outros blocos ficam molhados onde a água passou.").define("wet_ground", true);
         spray = c.comment("Névoa que sai da crista e do estouro.").define("spray", true);
         glow = c.comment("Nas noites mais escuras da lua a espuma brilha em azul.").define("night_glow", true);
@@ -31,7 +31,7 @@ public final class SurfConfig {
 
     public static boolean on() { return !SERVER.isLoaded() || enabled.get(); }
     public static double height() { return SERVER.isLoaded() ? height.get() : 1; }
-    public static int distance() { return CLIENT.isLoaded() ? distance.get() : 96; }
+    public static int distance() { return CLIENT.isLoaded() ? distance.get() : 128; }
     public static boolean wetGround() { return !CLIENT.isLoaded() || wetGround.get(); }
     public static boolean spray() { return !CLIENT.isLoaded() || spray.get(); }
     public static boolean glow() { return !CLIENT.isLoaded() || glow.get(); }

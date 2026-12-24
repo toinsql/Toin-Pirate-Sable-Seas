@@ -17,8 +17,6 @@ uniform mat4 WaveAge;
 uniform mat4 WaveHeight;
 uniform mat4 WaveSeed;
 uniform vec3 Swell;
-// 0 paints the ground where it lies, 1 lays the moving water over it.
-uniform int Layer;
 
 out vec3 light;
 out vec4 look;
@@ -33,6 +31,7 @@ out vec4 farthest0;
 out vec4 farthest1;
 out vec2 farthest2;
 out float thickness;
+out float most;
 
 #moj_import <sableseas:surf.glsl>
 
@@ -43,10 +42,14 @@ void main() {
     float energy = Color.r * (0.79 + 0.21 * dot(inland, Swell.xy));
     float reach[10];
     thickness = 0.0;
+    most = 0.0;
     for (int i = 0; i < 10; i++) {
+        reach[i] = 0.0;
+        float age = WaveAge[i / 4][i % 4];
+        if (age <= 0.0) continue;
         float height = WaveHeight[i / 4][i % 4] * energy * surfUneven(Position.xz, Phase, WaveSeed[i / 4][i % 4]);
         reach[i] = surfReach(height);
-        float age = WaveAge[i / 4][i % 4];
+        most = max(most, reach[i]);
         float edge = reach[i] * surfRush(age);
         if (edge > max(run, 0.0)) {
             float deep = min(0.40, 0.27 * height) * (1.0 - 0.75 * age / (SURF_UP + SURF_DOWN));
@@ -59,7 +62,8 @@ void main() {
     // Level with the sea where they meet, so no gap opens under the sheet.
     thickness *= kind == 2 ? 0.0 : smoothstep(-0.3, 1.4, run);
     ground = Position;
-    if (kind % 2 == 0) ground.y += Layer * (thickness + 0.004) + 0.003;
+    // The wet ground is painted on the same sheet, so near the edge of the land it has to stay down on it.
+    if (kind % 2 == 0) ground.y += thickness * 0.6 * smoothstep(0.4, 2.6, run) + 0.004;
     eye = Origin + ground;
     // Lifted a little with distance, where the depth buffer gets coarse.
     if (kind % 2 == 0) eye.y += length(eye) * 0.0006;

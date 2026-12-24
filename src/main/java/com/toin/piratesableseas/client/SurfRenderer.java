@@ -33,7 +33,7 @@ import org.lwjgl.opengl.GL30;
 
 /**
  * Draws the surf over the finished ocean: the skin of each crest joins the water, then come the foam,
- * the wet ground and the sheet of water that runs up the beach. A shader pack gets the skin as its own water
+ * the wet ground and the sheet of water that runs up the beach. A shader pack gets the skin as water
  * and the rest on top of its final image, the way the mod's ocean foam already does it.
  */
 final class SurfRenderer {
@@ -53,7 +53,7 @@ final class SurfRenderer {
     private static MultiBufferSource.BufferSource buffers;
     private static ClientLevel level;
     private static double camX, camY, camZ, rest;
-    private static boolean late;
+    private static boolean late, waiting;
     private static float glow;
     private static float fogStart, fogEnd;
     private static final float[] fogColor = new float[4];
@@ -103,6 +103,7 @@ final class SurfRenderer {
         if (buffers == null) {
             var fixed = new LinkedHashMap<RenderType, ByteBufferBuilder>();
             fixed.put(OceanWaterRenderType.get(), new ByteBufferBuilder(262144));
+            fixed.put(RenderType.translucent(), new ByteBufferBuilder(262144));
             fixed.put(Material.FOAM_ON_WATER, new ByteBufferBuilder(262144));
             buffers = MultiBufferSource.immediateWithBuffers(fixed, new ByteBufferBuilder(256));
         }
@@ -133,6 +134,7 @@ final class SurfRenderer {
 
     static void render(RenderLevelStageEvent event) {
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL) {
+            flushSkin();
             if (!late) return;
             late = false;
             var stack = RenderSystem.getModelViewStack();
@@ -188,7 +190,8 @@ final class SurfRenderer {
             if (pack) {
                 boolean flat = IrisCompat.disableFaceNormalOverwrite();
                 try {
-                    skin(OceanFoamRenderType.shaderBuffers().getBuffer(RenderType.translucent()), pose, hulls, gameTime);
+                    skin(buffers().getBuffer(RenderType.translucent()), pose, hulls, gameTime);
+                    waiting = true;
                 } finally {
                     IrisCompat.restoreFaceNormalOverwrite(flat);
                 }
@@ -197,6 +200,7 @@ final class SurfRenderer {
                 buffers().endBatch(OceanWaterRenderType.get());
             }
         }
+        sway = pack ? PACK_SWAY : 0;
         foam(buffers().getBuffer(Material.FOAM_ON_WATER), pose, hulls);
         long meshed = System.nanoTime();
         meshNanos = meshed - started;
@@ -209,6 +213,13 @@ final class SurfRenderer {
             overlays();
         }
         drawNanos = System.nanoTime() - meshed;
+    }
+
+    /** The skin under a shader pack, called by the ocean as soon as its own water is down. Sorted together, either could hide the other. */
+    static void flushSkin() {
+        if (!waiting) return;
+        waiting = false;
+        buffers().endBatch(RenderType.translucent());
     }
 
     /** The waves of this instant. They depend on the world's clock, wind and weather alone. */
@@ -263,10 +274,8 @@ final class SurfRenderer {
         float u0 = water.getU0(), du = water.getU1() - u0, v0 = water.getV0(), dv = water.getV1() - v0;
         Object iris = gameTime < 0 ? null : IrisCompat.findBlockSensitiveBuilder(out);
         int block = iris == null ? 0 : IrisCompat.getWaterBlockId(gameTime);
-        // A pack sorts the skin in with the ocean, and either can hide the other. There the skin has to pass for the sea
-        // itself: no thin edges, and nothing where the wave barely lifts off the water.
-        boolean pack = gameTime >= 0;
-        float thin = pack ? 0.5f : 0.02f;
+        // Some packs give all water the same alpha, so its thin edges stay out of theirs.
+        float thin = gameTime >= 0 ? 0.35f : 0.02f;
         for (int s = 0; s < m.slices; s++) {
             int a = m.sliceA[s], b = m.sliceB[s];
             int[] points = SurfMesher.SKIN[m.sliceDetail[s]];
@@ -304,7 +313,7 @@ final class SurfRenderer {
                     g = (g + (0.92f - g) * glow) * shade;
                     bl = (bl + (0.90f - bl) * glow) * shade;
                     out.addVertex(pose, x, y, z)
-                            .setColor(FastColor.ARGB32.color(tone((0.62f + sky * 0.27f) * (pack ? 1 : m.alpha[i])), tone(r), tone(g), tone(bl)))
+                            .setColor(FastColor.ARGB32.color(tone((0.62f + sky * 0.27f) * m.alpha[i]), tone(r), tone(g), tone(bl)))
                             .setUv(q == 1 || q == 2 ? u0 + du : u0, q > 1 ? t + step : t)
                             .setLight(frameLight[q == 1 || q == 2 ? b : a])
                             .setNormal(nx * flip, ny * flip, nz * flip);
@@ -330,7 +339,7 @@ final class SurfRenderer {
             long here = BlockPos.asLong(bx >> 2, 0, bz >> 2);
             if (here != last) open = LevelRenderer.getLightColor(level, pos.set(bx, SurfWorld.sea(), bz));
             last = here;
-            for (int k = i; k < i + 4; k++) out.addVertex(pose, m.foamX[k], m.foamY[k] + 0.02f, m.foamZ[k])
+            for (int k = i; k < i + 4; k++) closer(out, pose, m.foamX[k], m.foamY[k] + 0.02f, m.foamZ[k])
                     .setColor(FastColor.ARGB32.color(tone(m.foamA[k]), 0, 255, 0))
                     .setUv(m.foamU[k], m.foamV[k]).setLight(open);
         }
@@ -363,13 +372,21 @@ final class SurfRenderer {
         }
     }
 
-    private static final float CLOSER = 0.998f;
+    /** Pulled straight towards the eye, so it covers exactly the same pixels in front of the water. */
+    private static VertexConsumer closer(VertexConsumer out, Matrix4f pose, float x, float y, float z) {
+        float k = 0.998f;
+        if (sway > 0) k = Math.max(0.6f, k - sway / (float) Math.sqrt(x * x + y * y + z * z + 0.01f));
+        return out.addVertex(pose, x * k, y * k, z * k);
+    }
+
+    /** Shader packs rock the water they draw by a fraction of a block, and the foam would sink into it. */
+    private static final float PACK_SWAY = 0.3f;
+    private static float sway;
 
     private static void onSkin(VertexConsumer out, Matrix4f pose, int i, int light) {
         var m = MESHER;
         float density = m.foam[i] * Math.min(1, m.alpha[i] * 1.2f + 0.1f * m.foam[i]);
-        // Pulled straight towards the eye: closer than the skin, over exactly the same pixels.
-        out.addVertex(pose, m.x[i] * CLOSER, m.y[i] * CLOSER, m.z[i] * CLOSER)
+        closer(out, pose, m.x[i], m.y[i], m.z[i])
                 .setColor(FastColor.ARGB32.color(tone(density), tone(m.glow[i] * m.alpha[i]), tone(m.shade[i]), 0))
                 .setUv(m.u[i], m.v[i]).setLight(light);
     }
@@ -410,10 +427,7 @@ final class SurfRenderer {
             shoreShader.safeGetUniform("World").set((float) Math.floorMod(slot.x, SurfMesher.WRAP), 0f, (float) Math.floorMod(slot.z, SurfMesher.WRAP));
             shoreShader.safeGetUniform("Phase").set(turn(slot.x * 0.083 + slot.z * 0.047), turn(slot.z * 0.091 - slot.x * 0.039), turn((slot.x + slot.z) * 0.23));
             mesh.buffer.bind();
-            for (int layer = 0; layer < 2; layer++) {
-                shoreShader.safeGetUniform("Layer").set(layer);
-                mesh.buffer.drawWithShader(view, projection, shoreShader);
-            }
+            mesh.buffer.drawWithShader(view, projection, shoreShader);
         }
         if (!ready) return;
         VertexBuffer.unbind();
