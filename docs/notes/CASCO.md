@@ -31,7 +31,7 @@ Navios antigos passam a usar essa física. Confira o calado antes de viajar com 
 - **Vedação por formato.** Lajes, escadas, painéis e outros formatos são cortados pela forma real. O vão do lado do porão fica seco e o vão do lado do mar continua molhado. Por uma fresta no casco aparece a água encostada nela, e não o fundo escuro. Em água sem ondas o corte também segue o casco.
 - **Âncora.** Ao tocar o fundo, o cabo ganha folga conforme a profundidade. Se o fundo estiver além do alcance do cabo, a âncora solta em vez de puxar o navio. A cabeça agora também conecta com o navio inclinado pelas ondas. Ela não prende em rocha lisa.
 - **Portos.** Uma estrutura a menos de 8 blocos da água baixa as ondas embaixo dela, na proporção do vão, com transição de 12 blocos em volta. Uma obra nova leva até 15 segundos para fazer efeito.
-- **Outros mods.** Com `displacement = true`, a flutuação de barcos do Create Deep Seas não age sobre os navios. O lastro e as máquinas de submarino dele continuam funcionando.
+- **Outros mods.** Com `displacement = true`, a flutuação de barcos do Create Deep Seas não age sobre os navios. O lastro e as máquinas de submarino dele continuam funcionando. Ele também engrossa todos os cabos do Simulated, o que deixaria a corrente da nossa âncora mais pesada. Ela mantém o raio original, e os outros cabos ficam como ele quer.
 - **Desempenho.** O mar é calculado numa grade por navio, os cascos usam no máximo 384 elementos e o mapa só é refeito quando a forma muda. No cliente, navios fora da vista não são desenhados e suas máquinas animam menos.
 
 ## Construir o primeiro casco

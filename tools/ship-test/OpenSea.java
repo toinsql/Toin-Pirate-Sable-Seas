@@ -482,48 +482,69 @@ public final class OpenSea {
         var l=test.getLevel();
         sea(l);
         OceanCurrents.setEnabled(false);
-        var c=new Craft[2];
+        int[][] at={{250,40},{250,100},{250,220},{250,290},{150,70},{150,160},{150,250},{440,190}};
+        var dry=new Craft[1];
+        var all=new ArrayList<Mooring>();
         test.runAfterDelay(20,()->{
-            c[0]=launch(l,"aberto",new BlockPos(250,63,120),hull("aberto"));
-            c[1]=launch(l,"ancorado",new BlockPos(250,63,200),moored());
+            dry[0]=launch(l,"aberto",new BlockPos(300,63,160),hull("aberto"));
+            for(var x:at) { var m=new Mooring(); m.place=x[0]+","+x[1]; m.hull=launch(l,"ancorado",new BlockPos(x[0],63,x[1]),moored()); all.add(m); }
         });
-        test.runAfterDelay(80,()->{ var a=capstan(l,c[1]); say("memoria ancora: %s",connect(l,a,ModBlocks.ANCHOR_HEAD_SMALL.get())); });
-        test.runAfterDelay(100,()->capstan(l,c[1]).toggle());
-        double[] was=new double[3];
-        UUID[] ids=new UUID[2];
-        test.runAfterDelay(500,()->{
-            ShipFloodManager.fill(l,c[0].ship.getUniqueId().toString(),.15f);
-        });
+        test.runAfterDelay(80,()->{ for(var m:all) { m.capstan=capstan(l,m.hull); m.last=connect(l,m.capstan,ModBlocks.ANCHOR_HEAD_SMALL.get()); if(!m.capstan.hasRope()) say("memoria %s nao conectou: %s",m.place,m.last); } });
+        // The first ships let go late and leave while the head is still falling.
+        for(int i=0;i<at.length;i++) { int n=i; test.runAfterDelay(i==0?595:i==1?560:100+30*i,()->all.get(n).capstan.toggle()); }
+        double[] was={0};
+        var ids=new ArrayList<UUID>();
+        test.runAfterDelay(500,()->ShipFloodManager.fill(l,dry[0].ship.getUniqueId().toString(),.15f));
         test.runAfterDelay(610,()->{
-            var a=capstan(l,c[1]);
-            was[0]=c[0].water(l); was[1]=a.getRopeLength();
-            ids[0]=c[0].ship.getUniqueId(); ids[1]=c[1].ship.getUniqueId();
-            say("memoria antes: agua %.2f, ancora %s cabo %.1f",was[0],a.getAnchorState(),was[1]);
+            was[0]=dry[0].water(l);
+            ids.add(dry[0].ship.getUniqueId());
+            for(var m:all) { ids.add(m.hull.ship.getUniqueId()); say("memoria antes %s",tale(l,m)); }
             for(int x=-2;x<=(W>>4)+1;x++) for(int z=-2;z<=(D>>4)+1;z++) l.setChunkForced(x,z,false);
         });
         test.runAfterDelay(900,()->{
             var box=SubLevelContainer.getContainer(l);
-            say("memoria longe: %s %s",box.getSubLevel(ids[0])==null?"guardado":"ainda carregado",box.getSubLevel(ids[1])==null?"guardado":"ainda carregado");
-            test.assertTrue(box.getSubLevel(ids[0])==null && box.getSubLevel(ids[1])==null,"os navios nao foram guardados");
+            long left=ids.stream().filter(id->box.getSubLevel(id)!=null).count();
+            say("memoria longe: %d de %d ainda carregados",left,ids.size());
+            test.assertTrue(left==0,"os navios nao foram guardados");
             for(int x=-2;x<=(W>>4)+1;x++) for(int z=-2;z<=(D>>4)+1;z++) l.setChunkForced(x,z,true);
         });
-        test.runAfterDelay(1300,()->{
+        var bad=new ArrayList<String>();
+        for(int t=960;t<=1300;t+=20) { int now=t; test.runAfterDelay(t,()->{
             var box=SubLevelContainer.getContainer(l);
-            var s0=(ServerSubLevel)box.getSubLevel(ids[0]);
-            var s1=(ServerSubLevel)box.getSubLevel(ids[1]);
-            test.assertTrue(s0!=null && s1!=null,"os navios nao voltaram");
-            var b0=new Craft("aberto",s0,0); var b1=new Craft("ancorado",s1,0);
-            var a=capstan(l,b1);
-            say("memoria depois: agua %.2f, ancora %s cabo %.1f %s, quilhas %.2f %.2f",b0.water(l),a.getAnchorState(),a.getRopeLength(),a.hasRope()?"preso":"SEM CABO",b0.keel(l),b1.keel(l));
-            var bad=new ArrayList<String>();
+            for(int i=0;i<all.size();i++) {
+                var m=all.get(i);
+                if(!(box.getSubLevel(ids.get(i+1)) instanceof ServerSubLevel ship)) { if(now==1300) bad.add(m.place+" nao voltou"); continue; }
+                m.hull=new Craft("ancorado",ship,0);
+                m.capstan=capstan(l,m.hull);
+                if(m.capstan==null) continue;
+                double keel=m.hull.keel(l);
+                m.deepest=Math.min(m.deepest,keel);
+                if(keel<-5 && !m.lost) { m.lost=true; say("memoria %s fundo em %d",tale(l,m),now); }
+                if(now==1300) {
+                    say("memoria depois %s, pior %.2f",tale(l,m),m.deepest);
+                    if(!m.capstan.hasRope()) bad.add(m.place+" perdeu o cabo");
+                    if(keel<-5) bad.add(m.place+" afundou na volta");
+                }
+            }
+        }); }
+        test.runAfterDelay(1310,()->{
+            var box=SubLevelContainer.getContainer(l);
+            var s0=(ServerSubLevel)box.getSubLevel(ids.get(0));
+            test.assertTrue(s0!=null,"o navio com agua nao voltou");
+            var b0=new Craft("aberto",s0,0);
+            say("memoria depois: agua %.2f de %.2f, quilha %.2f",b0.water(l),was[0],b0.keel(l));
             if(Math.abs(b0.water(l)-was[0])>was[0]*.25+.5) bad.add("a agua do porao mudou de "+was[0]+" para "+b0.water(l));
-            if(!a.hasRope()) bad.add("a ancora perdeu o cabo");
-            if(b0.keel(l)<-4 || b1.keel(l)<-4) bad.add("afundou na volta");
-            drop(s0); drop(s1);
+            if(b0.keel(l)<-4) bad.add("o navio com agua afundou na volta");
+            for(var id:ids) if(box.getSubLevel(id) instanceof ServerSubLevel ship) drop(ship);
             OceanCurrents.setEnabled(true);
             test.assertTrue(bad.isEmpty(),bad.toString());
             test.succeed();
         });
+    }
+    private static String tale(ServerLevel l,Mooring m) {
+        var p=m.hull.at(); var h=head(l,m);
+        return String.format(Locale.ROOT,"%s: %s, cabo %.1f, navio %.1f %.1f %.1f, quilha %.2f, cabeca %s",m.place,m.capstan.getAnchorState(),m.capstan.getRopeLength(),
+                p.x,p.y,p.z,m.hull.keel(l),h==null?"-":String.format(Locale.ROOT,"%.1f %.1f %.1f",h.x,h.y,h.z));
     }
 
     // ------------------------------------------------------------ the Nether
