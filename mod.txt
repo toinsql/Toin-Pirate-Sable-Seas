@@ -1,0 +1,252 @@
+com/maxenonyme/createsubmarine/submarine/block/BallastTankBlock.class
+com/maxenonyme/createsubmarine/submarine/block/BallastTankItem.class
+com/maxenonyme/createsubmarine/submarine/block/BallastVentBlock$1.class
+com/maxenonyme/createsubmarine/submarine/block/BallastVentBlock.class
+com/maxenonyme/createsubmarine/submarine/block/entity/BallastTankBlockEntity$1.class
+com/maxenonyme/createsubmarine/submarine/block/entity/BallastTankBlockEntity$2.class
+com/maxenonyme/createsubmarine/submarine/block/entity/BallastTankBlockEntity.class
+com/maxenonyme/createsubmarine/submarine/block/entity/BallastVentBlockEntity$SeaHandler.class
+com/maxenonyme/createsubmarine/submarine/block/entity/BallastVentBlockEntity.class
+com/maxenonyme/createsubmarine/submarine/block/entity/UnderwaterMineBlockEntity.class
+com/maxenonyme/createsubmarine/submarine/block/entity/WaterThrusterBlockEntity$1.class
+com/maxenonyme/createsubmarine/submarine/block/entity/WaterThrusterBlockEntity.class
+com/maxenonyme/createsubmarine/submarine/block/UnderwaterMineBlock.class
+com/maxenonyme/createsubmarine/submarine/block/WaterThrusterBlock$1.class
+com/maxenonyme/createsubmarine/submarine/block/WaterThrusterBlock.class
+com/maxenonyme/createsubmarine/submarine/client/BallastTankCT$Behaviour.class
+com/maxenonyme/createsubmarine/submarine/client/BallastTankCT.class
+com/maxenonyme/createsubmarine/submarine/client/renderer/SubmarineWaterCullBuffer.class
+com/maxenonyme/createsubmarine/submarine/client/WatermarkOverlay.class
+com/maxenonyme/createsubmarine/submarine/compartment/FloodSystem$Domain.class
+com/maxenonyme/createsubmarine/submarine/compat/sodium/SodiumWaterOcclusionBridge$ProgramUniforms.class
+com/maxenonyme/createsubmarine/submarine/compat/sodium/SodiumWaterOcclusionBridge.class
+com/maxenonyme/createsubmarine/submarine/compat/sodium/WaterOcclusionPatch.class
+com/maxenonyme/createsubmarine/submarine/CompatMixinPlugin.class
+com/maxenonyme/createsubmarine/submarine/mixin/BlockLightEngineMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/ChannelAccessor.class
+com/maxenonyme/createsubmarine/submarine/mixin/ClientRopeStrandMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/compat/aeronautics/AeronauticsRenderTypeCrashFixMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/compat/aeronautics/AeronauticsShaderCrashFixMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/compat/aeronautics/AeronauticsVeilCrashFixMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/compat/copycat/CopycatWrenchMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/compat/create/GaugeGlitchMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/compat/distanthorizons/DistantHorizonsFogMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/compat/flywheel/FlywheelFogUniformsMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/compat/iris/IrisCompositeRendererMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/compat/iris/IrisCompositeShaderMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/compat/iris/IrisEyeInWaterMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/compat/iris/IrisProgramSamplersMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/compat/iris/IrisSodiumProgramsMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/compat/iris/IrisTerrainShaderMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/compat/sable/ClientSubLevelDepthLightMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/compat/sable/SablePhysicsCrashFixMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/compat/sable/SableSnapshotPacketMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/compat/sable/SableStartTrackingPacketMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/compat/sable/SableSubLevelBEFogMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/compat/sable/SableSubLevelPocketFogMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/compat/sable/SableWaterOcclusionPreProcessorMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/compat/sable/ServerSubLevelMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/compat/sable/SingleBlockSubLevelLightMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/compat/sable/VanillaSubLevelRenderDispatcherMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/compat/sable/WaterOcclusionRendererAccessor.class
+com/maxenonyme/createsubmarine/submarine/mixin/compat/simulated/AltitudeSensorGlitchMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/compat/simulated/DiagramScreenMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/compat/simulated/GimbalSensorGlitchMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/compat/simulated/VelocitySensorGlitchMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/compat/sodium/SodiumBlockRendererMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/compat/sodium/SodiumChunkRendererMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/compat/sodium/SodiumFluidRendererMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/compat/sodium/SodiumShaderLoaderMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/compat/veil/VeilShaderIncludeFixMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/compat/veil/VoxelShadowGridMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/compat/wakes/WakesSupport.class
+com/maxenonyme/createsubmarine/submarine/mixin/EntityPocketFogMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/EntityWaterPhysicsMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/FlowingFluidMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/FluidRenderHelperBuilderMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/FluidRenderHelperMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/FogRendererMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/KineticGoggleMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/LevelChunkMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/LevelRendererMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/LightEngineAccessor.class
+com/maxenonyme/createsubmarine/submarine/mixin/RapierVoxelColliderBakeryMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/RopeConnectorBlockEntityMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/RopeConnectorRendererMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/RopeStrandHolderBehaviorMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/RopeStrandRendererMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/RopeWinchBlockEntityMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/RopeWinchBlockMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/RopeWinchRendererMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/ServerRopeStrandMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/SmartBlockEntityMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/SoundEngineAccessor.class
+com/maxenonyme/createsubmarine/submarine/mixin/SoundEngineDuckMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/SoundManagerAccessor.class
+com/maxenonyme/createsubmarine/submarine/mixin/vanilla/BlockRenderDispatcherFluidMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/vanilla/TerrainOcclusionMixin.class
+com/maxenonyme/createsubmarine/submarine/mixin/WaterOcclusionRendererMixin.class
+com/maxenonyme/createsubmarine/submarine/system/PhysicsWakeSystem.class
+com/maxenonyme/createsubmarine/submarine/system/SteelCablePhysicsSystem.class
+com/maxenonyme/createsubmarine/submarine/util/SablePhysicsHelper.class
+com/maxenonyme/highseas/block/BoatEngineBlock.class
+com/maxenonyme/highseas/block/BoatEngineItem.class
+com/maxenonyme/highseas/block/BoatSailBlock.class
+com/maxenonyme/highseas/block/BoatSailPlacementHelper.class
+com/maxenonyme/highseas/block/BuoyBlock$1.class
+com/maxenonyme/highseas/block/BuoyBlock$2.class
+com/maxenonyme/highseas/block/BuoyBlock.class
+com/maxenonyme/highseas/block/BuoyItem.class
+com/maxenonyme/highseas/block/entity/BoatEngineBlockEntity$1.class
+com/maxenonyme/highseas/block/entity/BoatEngineBlockEntity$2.class
+com/maxenonyme/highseas/block/entity/BoatEngineBlockEntity$3.class
+com/maxenonyme/highseas/block/entity/BoatEngineBlockEntity.class
+com/maxenonyme/highseas/block/entity/BuoyBlockEntity.class
+com/maxenonyme/highseas/block/entity/BuoySeatEntity.class
+com/maxenonyme/highseas/BoatBuoyancySystem$Hull.class
+com/maxenonyme/highseas/BoatBuoyancySystem.class
+com/maxenonyme/highseas/BoatHoldScan$Glue.class
+com/maxenonyme/highseas/BoatHoldScan.class
+com/maxenonyme/highseas/BoatManager$Boat.class
+com/maxenonyme/highseas/BoatManager$Probe.class
+com/maxenonyme/highseas/BoatManager$Survey.class
+com/maxenonyme/highseas/BoatManager.class
+com/maxenonyme/highseas/BuoyFloatSystem.class
+com/maxenonyme/highseas/client/BoatBuoyancyDebugRenderer.class
+com/maxenonyme/highseas/client/BoatCullDebugRenderer.class
+com/maxenonyme/highseas/client/BoatEngineClient.class
+com/maxenonyme/highseas/client/BoatEngineExhaustVisual$1.class
+com/maxenonyme/highseas/client/BoatEngineExhaustVisual.class
+com/maxenonyme/highseas/client/BoatEngineRenderer$1.class
+com/maxenonyme/highseas/client/BoatEngineRenderer.class
+com/maxenonyme/highseas/client/BoatEngineSoundHandler.class
+com/maxenonyme/highseas/client/BoatEngineSoundInstance.class
+com/maxenonyme/highseas/client/BoatManagerClient.class
+com/maxenonyme/highseas/client/BuoyPoseAnimator.class
+com/maxenonyme/highseas/client/BuoyRenderTilt.class
+com/maxenonyme/highseas/client/BuoyRideEffects.class
+com/maxenonyme/highseas/client/BuoySeatRenderer.class
+com/maxenonyme/highseas/gui/BoatEngineMenu$1.class
+com/maxenonyme/highseas/gui/BoatEngineMenu.class
+com/maxenonyme/highseas/gui/BoatEngineScreen$StateButton.class
+com/maxenonyme/highseas/gui/BoatEngineScreen.class
+com/maxenonyme/highseas/item/FluentWatersDiscItem.class
+com/maxenonyme/highseas/mixin/ChunkRenderTypeSetAccessor.class
+com/maxenonyme/highseas/mixin/compat/iris/IrisSailPhaseMixin.class
+com/maxenonyme/highseas/mixin/compat/iris/IrisSailVanillaMixin.class
+com/maxenonyme/highseas/mixin/compat/sodium/SailSodiumMaterialMixin.class
+com/maxenonyme/highseas/mixin/ContraptionSailBakeMixin.class
+com/maxenonyme/highseas/mixin/ContraptionVisualSailBakeMixin.class
+com/maxenonyme/highseas/mixin/HumanoidModelPoseMixin.class
+com/maxenonyme/highseas/mixin/PonderSailBakeMixin.class
+com/maxenonyme/highseas/mixin/RopeDataSubLevelMixin.class
+com/maxenonyme/highseas/mixin/RopeTrackingSubLevelMixin.class
+com/maxenonyme/highseas/mixin/SailRenderLayerMixin.class
+com/maxenonyme/highseas/mixin/SailSubLevelRenderMixin.class
+com/maxenonyme/highseas/sail/BoatClassifier$Cached.class
+com/maxenonyme/highseas/sail/BoatClassifier.class
+com/maxenonyme/highseas/system/FluentWatersJukebox.class
+com/maxenonyme/theabyss/mixin/AbyssFluidPickerMixin.class
+com/maxenonyme/theabyss/mixin/AbyssSpecialEffectsMixin.class
+com/maxenonyme/theabyss/mixin/LightTextureMixin.class
+com/maxenonyme/theabyss/system/PlantPhysicsRegistry$PlotKey.class
+com/maxenonyme/theabyss/system/PlantPhysicsRegistry$SegmentData.class
+com/maxenonyme/theabyss/system/PlantPhysicsRegistry.class
+com/maxenonyme/vortexengine/mixin/LevelChunkGlowMixin.class
+com/maxenonyme/vortexengine/VortexConfig$WaterStyle.class
+com/maxenonyme/vortexengine/VortexMixinPlugin.class
+create_abyss.mixins.json
+create_high_seas.mixins.json
+create_submarine.mixins.json
+META-INF/neoforge.mods.toml
+vortex_engine.mixins.json
+      1   private final dev.ryanhcode.sable.api.physics.force.ForceTotal forceTotal;
+      1   private final dev.ryanhcode.sable.api.physics.force.ForceTotal parentForceTotal;
+      1   public static boolean applyImpulseAtPoint(java.lang.Object, org.joml.Vector3d, org.joml.Vector3d);
+      1 com/maxenonyme/createsubmarine/submarine/block/entity/ArrestingHookBlockEntity: invokevirtual #215                // Method dev/ryanhcode/sable/api/physics/handle/RigidBodyHandle.applyImpulseAtPoint:(Lorg/joml/Vector3dc;Lorg/joml/Vector3dc;)V
+      1 com/maxenonyme/createsubmarine/submarine/block/entity/FloaterBlockEntity: invokevirtual #518                // Method dev/ryanhcode/sable/api/physics/handle/RigidBodyHandle.applyLinearImpulse:(Lorg/joml/Vector3dc;)V
+      1 com/maxenonyme/createsubmarine/submarine/block/entity/PulleyBlockEntity: invokevirtual #492                // Method dev/ryanhcode/sable/api/physics/handle/RigidBodyHandle.addLinearAndAngularVelocity:(Lorg/joml/Vector3dc;Lorg/joml/Vector3dc;)V
+      1 com/maxenonyme/createsubmarine/submarine/compartment/FloodSystem: invokevirtual #211                // Method dev/ryanhcode/sable/api/physics/handle/RigidBodyHandle.applyImpulseAtPoint:(Lorg/joml/Vector3dc;Lorg/joml/Vector3dc;)V
+      1 com/maxenonyme/createsubmarine/submarine/util/SablePhysicsHelper: invokevirtual #43                 // Method dev/ryanhcode/sable/api/physics/handle/RigidBodyHandle.applyLinearAndAngularImpulse:(Lorg/joml/Vector3dc;Lorg/joml/Vector3dc;Z)V
+      1 com/maxenonyme/createsubmarine/submarine/util/SablePhysicsHelper: invokevirtual #51                 // Method dev/ryanhcode/sable/api/physics/handle/RigidBodyHandle.applyLinearImpulse:(Lorg/joml/Vector3dc;)V
+      2 com/maxenonyme/createsubmarine/submarine/util/SablePhysicsHelper: invokevirtual #55                 // Method dev/ryanhcode/sable/api/physics/handle/RigidBodyHandle.addLinearAndAngularVelocity:(Lorg/joml/Vector3dc;Lorg/joml/Vector3dc;)V
+      1 com/maxenonyme/createsubmarine/submarine/util/SablePhysicsHelper: invokevirtual #59                 // Method dev/ryanhcode/sable/api/physics/handle/RigidBodyHandle.applyAngularImpulse:(Lorg/joml/Vector3dc;)V
+      1 com/maxenonyme/createsubmarine/submarine/util/SablePhysicsHelper: invokevirtual #62                 // Method dev/ryanhcode/sable/api/physics/handle/RigidBodyHandle.applyImpulseAtPoint:(Lorg/joml/Vector3dc;Lorg/joml/Vector3dc;)V
+      1 com/maxenonyme/highseas/BoatBuoyancySystem: invokevirtual #407                // Method dev/ryanhcode/sable/api/physics/handle/RigidBodyHandle.applyImpulseAtPoint:(Lorg/joml/Vector3dc;Lorg/joml/Vector3dc;)V
+      1 com/maxenonyme/highseas/BoatBuoyancySystem: invokevirtual #428                // Method dev/ryanhcode/sable/api/physics/handle/RigidBodyHandle.applyLinearImpulse:(Lorg/joml/Vector3dc;)V
+      2 com/maxenonyme/highseas/BoatBuoyancySystem: invokevirtual #440                // Method dev/ryanhcode/sable/api/physics/handle/RigidBodyHandle.addLinearAndAngularVelocity:(Lorg/joml/Vector3dc;Lorg/joml/Vector3dc;)V
+      1 com/maxenonyme/highseas/BuoyFloatSystem: invokevirtual #116                // Method dev/ryanhcode/sable/api/physics/handle/RigidBodyHandle.addLinearAndAngularVelocity:(Lorg/joml/Vector3dc;Lorg/joml/Vector3dc;)V
+      2 com/maxenonyme/highseas/block/entity/BoatEngineBlockEntity: invokevirtual #577                // Method dev/ryanhcode/sable/api/physics/handle/RigidBodyHandle.applyImpulseAtPoint:(Lorg/joml/Vector3dc;Lorg/joml/Vector3dc;)V
+      1 com/maxenonyme/highseas/block/entity/BuoyBlockEntity: invokevirtual #343                // Method dev/ryanhcode/sable/api/physics/handle/RigidBodyHandle.addLinearAndAngularVelocity:(Lorg/joml/Vector3dc;Lorg/joml/Vector3dc;)V
+      1 com/maxenonyme/highseas/oar/OarPropulsionSystem: invokestatic  #349                // Method com/maxenonyme/createsubmarine/submarine/util/SablePhysicsHelper.applyImpulseAtPoint:(Ljava/lang/Object;Lorg/joml/Vector3d;Lorg/joml/Vector3d;)Z
+      3 com/maxenonyme/theabyss/block/entity/SubmarineLianaBlockEntity: getfield      #103                // Field parentForceTotal:Ldev/ryanhcode/sable/api/physics/force/ForceTotal;
+      4 com/maxenonyme/theabyss/block/entity/SubmarineLianaBlockEntity: getfield      #99                 // Field forceTotal:Ldev/ryanhcode/sable/api/physics/force/ForceTotal;
+      2 com/maxenonyme/theabyss/block/entity/SubmarineLianaBlockEntity: invokespecial #96                 // Method dev/ryanhcode/sable/api/physics/force/ForceTotal."<init>":()V
+      2 com/maxenonyme/theabyss/block/entity/SubmarineLianaBlockEntity: invokevirtual #427                // Method dev/ryanhcode/sable/api/physics/handle/RigidBodyHandle.addLinearAndAngularVelocity:(Lorg/joml/Vector3dc;Lorg/joml/Vector3dc;)V
+      2 com/maxenonyme/theabyss/block/entity/SubmarineLianaBlockEntity: invokevirtual #571                // Method dev/ryanhcode/sable/api/physics/force/ForceTotal.reset:()V
+      2 com/maxenonyme/theabyss/block/entity/SubmarineLianaBlockEntity: invokevirtual #583                // Method dev/ryanhcode/sable/api/physics/force/ForceTotal.applyLinearAndAngularImpulse:(Lorg/joml/Vector3dc;Lorg/joml/Vector3dc;)V
+      2 com/maxenonyme/theabyss/block/entity/SubmarineLianaBlockEntity: invokevirtual #586                // Method dev/ryanhcode/sable/api/physics/handle/RigidBodyHandle.applyForcesAndReset:(Ldev/ryanhcode/sable/api/physics/force/ForceTotal;)V
+      1 com/maxenonyme/theabyss/block/entity/SubmarineLianaBlockEntity: invokevirtual #606                // Method dev/ryanhcode/sable/api/physics/force/ForceTotal.applyImpulseAtPoint:(Ldev/ryanhcode/sable/sublevel/ServerSubLevel;Lorg/joml/Vector3dc;Lorg/joml/Vector3
+      2 com/maxenonyme/theabyss/block/entity/SubmarineLianaBlockEntity: new           #94                 // class dev/ryanhcode/sable/api/physics/force/ForceTotal
+      1 com/maxenonyme/theabyss/block/entity/SubmarineLianaBlockEntity: putfield      #103                // Field parentForceTotal:Ldev/ryanhcode/sable/api/physics/force/ForceTotal;
+      1 com/maxenonyme/theabyss/block/entity/SubmarineLianaBlockEntity: putfield      #99                 // Field forceTotal:Ldev/ryanhcode/sable/api/physics/force/ForceTotal;
+  #46 = Utf8               Lorg/spongepowered/asm/mixin/injection/Inject;
+        org.spongepowered.asm.mixin.injection.Inject(
+          method=["getPhysicsDataForBlock"]
+            value="HEAD"
+      value=[class Ldev/ryanhcode/sable/physics/impl/rapier/collider/RapierVoxelColliderBakery;]
+  #194 = Utf8               Lorg/spongepowered/asm/mixin/injection/Inject;
+  #234 = Utf8               Lcom/llamalad7/mixinextras/injector/ModifyExpressionValue;
+  #243 = Utf8               Lorg/spongepowered/asm/mixin/injection/ModifyArg;
+        org.spongepowered.asm.mixin.injection.Inject(
+          method=["destroyRopeIfAttachmentBroken"]
+            value="HEAD"
+         1: ldc           #74                 // String createsubmarine$IsSteelCable
+        org.spongepowered.asm.mixin.injection.Inject(
+          method=["write"]
+            value="TAIL"
+         2: ldc           #74                 // String createsubmarine$IsSteelCable
+        org.spongepowered.asm.mixin.injection.Inject(
+          method=["read"]
+            value="TAIL"
+        org.spongepowered.asm.mixin.injection.Inject(
+          method=["tick"]
+            value="TAIL"
+        org.spongepowered.asm.mixin.injection.Inject(
+          method=["receiveClientStrand"]
+            value="TAIL"
+        com.llamalad7.mixinextras.injector.ModifyExpressionValue(
+          method=["destroyRope"]
+            value="NEW"
+            target="(Lnet/minecraft/world/level/ItemLike;)Lnet/minecraft/world/item/ItemStack;"
+        org.spongepowered.asm.mixin.injection.ModifyArg(
+          method=["destroyRope"]
+            value="INVOKE"
+            target="Lnet/minecraft/server/level/ServerLevel;sendParticles(Lnet/minecraft/core/particles/ParticleOptions;DDDIDDDD)I"
+        org.spongepowered.asm.mixin.injection.Inject(
+          method=["destroyRope"]
+            value="HEAD"
+        org.spongepowered.asm.mixin.injection.Inject(
+          method=["destroyRope"]
+            value="TAIL"
+        org.spongepowered.asm.mixin.injection.Inject(
+          method=["detachRope"]
+            value="HEAD"
+        org.spongepowered.asm.mixin.injection.Inject(
+          method=["detachRope"]
+            value="TAIL"
+        org.spongepowered.asm.mixin.injection.Inject(
+          method=["createRope"]
+            value="HEAD"
+        org.spongepowered.asm.mixin.injection.ModifyArg(
+          method=["createRope"]
+            value="INVOKE"
+            target="Lnet/minecraft/world/phys/Vec3;closerThan(Lnet/minecraft/core/Position;D)Z"
+      value=[class Ldev/simulated_team/simulated/content/blocks/rope/RopeStrandHolderBehavior;]
+  #31 = Utf8               Lorg/spongepowered/asm/mixin/injection/ModifyArg;
+         0: ldc2_w        #13                 // double 0.2d
+        org.spongepowered.asm.mixin.injection.ModifyArg(
+          method=["<init>(Ljava/util/UUID;Ljava/util/Collection;)V"]
+            value="INVOKE"
+            target="Ldev/ryanhcode/sable/api/physics/object/rope/RopePhysicsObject;<init>(Ljava/util/Collection;D)V"
+      value=[class Ldev/simulated_team/simulated/content/blocks/rope/strand/server/ServerRopeStrand;]

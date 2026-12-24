@@ -1,0 +1,122 @@
+Compiled from "RopePhysicsObject.java"
+public class dev.ryanhcode.sable.api.physics.object.rope.RopePhysicsObject implements dev.ryanhcode.sable.api.physics.object.ArbitraryPhysicsObject {
+  protected final it.unimi.dsi.fastutil.objects.ObjectList<org.joml.Vector3d> points;
+    descriptor: Lit/unimi/dsi/fastutil/objects/ObjectList;
+  protected final it.unimi.dsi.fastutil.objects.ObjectList<org.joml.Vector3d> pointsView;
+    descriptor: Lit/unimi/dsi/fastutil/objects/ObjectList;
+  protected final double collisionRadius;
+    descriptor: D
+  protected boolean active;
+    descriptor: Z
+  protected dev.ryanhcode.sable.api.physics.object.rope.RopeHandle handle;
+    descriptor: Ldev/ryanhcode/sable/api/physics/object/rope/RopeHandle;
+  protected org.joml.Vector3dc startAttachmentLocation;
+    descriptor: Lorg/joml/Vector3dc;
+  protected dev.ryanhcode.sable.sublevel.ServerSubLevel startAttachmentSubLevel;
+    descriptor: Ldev/ryanhcode/sable/sublevel/ServerSubLevel;
+  public dev.ryanhcode.sable.api.physics.object.rope.RopePhysicsObject(java.util.Collection<org.joml.Vector3d>, double);
+    descriptor: (Ljava/util/Collection;D)V
+
+  public void getBoundingBox(dev.ryanhcode.sable.companion.math.BoundingBox3d);
+    descriptor: (Ldev/ryanhcode/sable/companion/math/BoundingBox3d;)V
+
+  public double getCollisionRadius();
+    descriptor: ()D
+
+  public it.unimi.dsi.fastutil.objects.ObjectList<org.joml.Vector3d> getPoints();
+    descriptor: ()Lit/unimi/dsi/fastutil/objects/ObjectList;
+
+  public void updatePose();
+    descriptor: ()V
+
+  public void setFirstSegmentLength(double);
+    descriptor: (D)V
+
+  public void removeFirstPoint();
+    descriptor: ()V
+
+  public void addPoint(org.joml.Vector3dc);
+    descriptor: (Lorg/joml/Vector3dc;)V
+
+  public void setAttachment(dev.ryanhcode.sable.api.physics.object.rope.RopeHandle$AttachmentPoint, org.joml.Vector3dc, dev.ryanhcode.sable.sublevel.ServerSubLevel);
+    descriptor: (Ldev/ryanhcode/sable/api/physics/object/rope/RopeHandle$AttachmentPoint;Lorg/joml/Vector3dc;Ldev/ryanhcode/sable/sublevel/ServerSubLevel;)V
+
+  public void onUnloaded(dev.ryanhcode.sable.sublevel.storage.holding.SubLevelHoldingChunkMap, net.minecraft.world.level.ChunkPos);
+    descriptor: (Ldev/ryanhcode/sable/sublevel/storage/holding/SubLevelHoldingChunkMap;Lnet/minecraft/world/level/ChunkPos;)V
+
+  public void onRemoved();
+    descriptor: ()V
+
+  protected void remove();
+    descriptor: ()V
+
+  public void onAddition(dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem);
+    descriptor: (Ldev/ryanhcode/sable/sublevel/system/SubLevelPhysicsSystem;)V
+
+  public void wakeUp();
+    descriptor: ()V
+
+  public boolean isActive();
+    descriptor: ()Z
+}
+  protected final double collisionRadius;
+  public dev.ryanhcode.sable.api.physics.object.rope.RopePhysicsObject(java.util.Collection<org.joml.Vector3d>, double);
+      39: putfield      #35                 // Field collisionRadius:D
+  public void getBoundingBox(dev.ryanhcode.sable.companion.math.BoundingBox3d);
+      79: getfield      #35                 // Field collisionRadius:D
+      89: getfield      #35                 // Field collisionRadius:D
+      99: getfield      #35                 // Field collisionRadius:D
+     114: getfield      #35                 // Field collisionRadius:D
+     124: getfield      #35                 // Field collisionRadius:D
+     134: getfield      #35                 // Field collisionRadius:D
+  public double getCollisionRadius();
+       1: getfield      #35                 // Field collisionRadius:D
+  public it.unimi.dsi.fastutil.objects.ObjectList<org.joml.Vector3d> getPoints();
+  public void updatePose();
+  public void setFirstSegmentLength(double);
+  public void removeFirstPoint();
+  public void addPoint(org.joml.Vector3dc);
+  public void setAttachment(dev.ryanhcode.sable.api.physics.object.rope.RopeHandle$AttachmentPoint, org.joml.Vector3dc, dev.ryanhcode.sable.sublevel.ServerSubLevel);
+  public void onUnloaded(dev.ryanhcode.sable.sublevel.storage.holding.SubLevelHoldingChunkMap, net.minecraft.world.level.ChunkPos);
+  public void onRemoved();
+  protected void remove();
+  public void onAddition(dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem);
+      11: invokeinterface #137,  2          // InterfaceMethod dev/ryanhcode/sable/api/physics/PhysicsPipeline.addRope:(Ldev/ryanhcode/sable/api/physics/object/rope/RopePhysicsObject;)Ldev/ryanhcode/sable/api/physics/object/rope/RopeHandle;
+  public void wakeUp();
+  public boolean isActive();
+Compiled from "RopeHandle.java"
+public interface dev.ryanhcode.sable.api.physics.object.rope.RopeHandle {
+  public abstract void readPose(java.util.List<org.joml.Vector3d>);
+    descriptor: (Ljava/util/List;)V
+
+  public abstract void remove();
+    descriptor: ()V
+
+  public abstract void setFirstSegmentLength(double);
+    descriptor: (D)V
+
+  public abstract void removeFirstPoint();
+    descriptor: ()V
+
+  public abstract void addPoint(org.joml.Vector3dc);
+    descriptor: (Lorg/joml/Vector3dc;)V
+
+  public abstract void setAttachment(dev.ryanhcode.sable.api.physics.object.rope.RopeHandle$AttachmentPoint, org.joml.Vector3dc, dev.ryanhcode.sable.sublevel.ServerSubLevel);
+    descriptor: (Ldev/ryanhcode/sable/api/physics/object/rope/RopeHandle$AttachmentPoint;Lorg/joml/Vector3dc;Ldev/ryanhcode/sable/sublevel/ServerSubLevel;)V
+
+  public abstract void wakeUp();
+    descriptor: ()V
+}
+  public abstract void readPose(java.util.List<org.joml.Vector3d>);
+  public abstract void remove();
+  public abstract void setFirstSegmentLength(double);
+  public abstract void removeFirstPoint();
+  public abstract void addPoint(org.joml.Vector3dc);
+  public abstract void setAttachment(dev.ryanhcode.sable.api.physics.object.rope.RopeHandle$AttachmentPoint, org.joml.Vector3dc, dev.ryanhcode.sable.sublevel.ServerSubLevel);
+  public abstract void wakeUp();
+Error: class not found: dev.simulated_team.simulated.content.blocks.rope.strand.server.ServerRopeStrand
+Error: class not found: dev.simulated_team.simulated.content.blocks.rope.strand.server.ServerRopeStrand
+Error: class not found: dev.simulated_team.simulated.content.blocks.rope.strand.server.RopeAttachment
+Error: class not found: dev.simulated_team.simulated.content.blocks.rope.strand.server.RopeAttachment
+Error: class not found: dev.simulated_team.simulated.content.blocks.rope.strand.server.ServerLevelRopeManager
+Error: class not found: dev.simulated_team.simulated.content.blocks.rope.strand.server.ServerLevelRopeManager
