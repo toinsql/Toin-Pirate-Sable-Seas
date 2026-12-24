@@ -1,115 +1,117 @@
-[18:39:33] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
-[18:39:33] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
-[18:39:33] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
-[18:39:33] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
-[18:39:33] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
-[18:39:33] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
-[18:39:33] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
-[18:39:33] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
-[18:39:33] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
-[18:39:33] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
-[18:39:33] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
-[18:39:34] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
-[18:39:44] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[18:52:57] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[18:52:58] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
+[18:52:58] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[18:52:58] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
+[18:52:58] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
+[18:52:58] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
+[18:52:58] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
+[18:52:58] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
+[18:52:58] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
+[18:52:58] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
+[18:52:58] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
+[18:52:59] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[18:53:15] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
 MONSTROS luta_cipactra mar em BlockPos{x=1866, y=63, z=3}
-MONSTROS luta_cipactra 200 cipactra ato 0 vida 640/640 y 61 mar 63 custo 0us tick 24.8ms jogador 1869, 86, 5 vida 20
-MONSTROS luta_cipactra ato -1 -> 2 a 37 blocos, vida dele 619
-MONSTROS luta_cipactra 300 cipactra ato 2 vida 619/640 y 61 mar 63 custo 103us tick 25.3ms jogador 1862, 64, 4 vida 20
-MONSTROS luta_cipactra foto 00 fps 6 vertices 15404 desenho 1166us, 353 soltos, 4 formas
-MONSTROS luta_cipactra ato 2 -> 0 a 34 blocos, vida dele 591
-MONSTROS luta_cipactra 400 cipactra ato 0 vida 585/640 y 61 mar 64 custo 207us tick 25.8ms jogador 1860, 62, -4 vida 20
-MONSTROS luta_cipactra foto 01 fps 5 vertices 15404 desenho 4211us, 39 soltos, 1 formas
-MONSTROS luta_cipactra ato 0 -> 1 a 23 blocos, vida dele 576
-MONSTROS luta_cipactra foto 02 fps 6 vertices 15404 desenho 1249us, 42 soltos, 0 formas
-MONSTROS luta_cipactra 500 cipactra ato 1 vida 569/640 y 62 mar 63 custo 77us tick 26.6ms jogador 1858, 63, -5 vida 20
-MONSTROS luta_cipactra ato 1 -> 0 a 15 blocos, vida dele 540
+MONSTROS luta_cipactra 200 cipactra ato 0 vida 640/640 y 61 mar 63 custo 0us tick 29.9ms jogador 1869, 86, 5 vida 20
+MONSTROS luta_cipactra ato -1 -> 0 a 56 blocos, vida dele 640
+MONSTROS luta_cipactra 300 cipactra ato 0 vida 640/640 y 61 mar 63 custo 2us tick 26.5ms jogador 1869, 67, 5 vida 20
+MONSTROS luta_cipactra jogador levou 5.0 no ato 0
+MONSTROS luta_cipactra foto 00 fps 1 vertices 15404 desenho 8589us, 0 soltos, 0 formas
+MONSTROS luta_cipactra ato 0 -> 1 a 45 blocos, vida dele 640
+MONSTROS luta_cipactra 400 cipactra ato 1 vida 640/640 y 62 mar 63 custo 263us tick 26.0ms jogador 1862, 69, 30 vida 18
+MONSTROS luta_cipactra foto 01 fps 1 vertices 15404 desenho 21414us, 42 soltos, 0 formas
+MONSTROS luta_cipactra ato 1 -> 0 a 53 blocos, vida dele 640
+MONSTROS luta_cipactra ato 0 -> 1 a 42 blocos, vida dele 640
+MONSTROS luta_cipactra foto 02 fps 2 vertices 15404 desenho 14894us, 26 soltos, 0 formas
+MONSTROS luta_cipactra ato 1 -> 0 a 41 blocos, vida dele 640
+MONSTROS luta_cipactra 500 cipactra ato 0 vida 640/640 y 62 mar 63 custo 190us tick 29.3ms jogador 1849, 62, 39 vida 19
+MONSTROS luta_cipactra foto 03 fps 3 vertices 15404 desenho 19447us, 21 soltos, 0 formas
+MONSTROS luta_cipactra ato 0 -> 3 a 34 blocos, vida dele 640
+MONSTROS luta_cipactra 600 cipactra ato 3 vida 640/640 y 61 mar 63 custo 11us tick 32.8ms jogador 1834, 65, 26 vida 20
+MONSTROS luta_cipactra foto 04 fps 0 vertices 15404 desenho 10885us, 421 soltos, 2 formas
+MONSTROS luta_cipactra ato 3 -> 0 a 46 blocos, vida dele 640
+MONSTROS luta_cipactra ato 0 -> 4 a 63 blocos, vida dele 640
+MONSTROS luta_cipactra foto 05 fps 3 vertices 15404 desenho 2819us, 188 soltos, 3 formas
+MONSTROS luta_cipactra 700 cipactra ato 4 vida 640/640 y 69 mar 63 custo 167us tick 30.4ms jogador 1816, 61, 7 vida 20
+MONSTROS luta_cipactra ato 4 -> 0 a 35 blocos, vida dele 640
+MONSTROS luta_cipactra foto 06 fps 2 vertices 15404 desenho 12660us, 214 soltos, 4 formas
+MONSTROS luta_cipactra 800 cipactra ato 0 vida 640/640 y 61 mar 63 custo 307us tick 29.5ms jogador 1750, 61, -29 vida 20
+MONSTROS luta_cipactra foto 07 fps 3 vertices 15404 desenho 8198us, 7 soltos, 0 formas
+MONSTROS luta_cipactra ato 0 -> 2 a 33 blocos, vida dele 612
+MONSTROS luta_cipactra foto 08 fps 6 vertices 15404 desenho 2084us, 42 soltos, 0 formas
+MONSTROS luta_cipactra 900 cipactra ato 2 vida 612/640 y 62 mar 64 custo 32us tick 27.3ms jogador 1723, 65, -39 vida 20
+MONSTROS luta_cipactra foto 09 fps 3 vertices 15404 desenho 38669us, 288 soltos, 5 formas
+MONSTROS luta_cipactra ato 2 -> 0 a 32 blocos, vida dele 588
+MONSTROS luta_cipactra 1000 cipactra ato 0 vida 572/640 y 61 mar 63 custo 14us tick 29.2ms jogador 1721, 63, -48 vida 20
+MONSTROS luta_cipactra ato 0 -> 2 a 22 blocos, vida dele 572
+MONSTROS luta_cipactra foto 10 fps 5 vertices 15404 desenho 13970us, 174 soltos, 2 formas
+MONSTROS luta_cipactra ato 2 -> 0 a 25 blocos, vida dele 564
+MONSTROS luta_cipactra 1100 cipactra ato 0 vida 564/640 y 61 mar 63 custo 80us tick 24.3ms jogador 1717, 63, -46 vida 20
+MONSTROS luta_cipactra foto 11 fps 3 vertices 15404 desenho 10574us, 91 soltos, 3 formas
+MONSTROS luta_cipactra foto 12 fps 3 vertices 15404 desenho 2615us, 1 soltos, 0 formas
+MONSTROS luta_cipactra 1200 cipactra ato 0 vida 557/640 y 62 mar 63 custo 45us tick 28.2ms jogador 1717, 63, -45 vida 20
+MONSTROS luta_cipactra foto 13 fps 5 vertices 15404 desenho 2077us, 27 soltos, 0 formas
+MONSTROS luta_cipactra ato 0 -> 2 a 38 blocos, vida dele 539
+MONSTROS luta_cipactra 1300 cipactra ato 2 vida 531/640 y 62 mar 64 custo 199us tick 26.2ms jogador 1694, 64, -46 vida 20
+MONSTROS luta_cipactra foto 14 fps 5 vertices 15404 desenho 10800us, 317 soltos, 4 formas
+MONSTROS luta_cipactra ato 2 -> 0 a 39 blocos, vida dele 521
+MONSTROS luta_cipactra foto 15 fps 6 vertices 15404 desenho 1982us, 18 soltos, 2 formas
+MONSTROS luta_cipactra 1400 cipactra ato 0 vida 521/640 y 62 mar 63 custo 94us tick 25.9ms jogador 1695, 63, -60 vida 20
+MONSTROS luta_cipactra foto 16 fps 10 vertices 15404 desenho 2070us, 3 soltos, 0 formas
+MONSTROS luta_cipactra ato 0 -> 1 a 23 blocos, vida dele 518
+MONSTROS luta_cipactra 1500 cipactra ato 1 vida 501/640 y 62 mar 63 custo 171us tick 13.6ms jogador 1698, 63, -61 vida 20
+MONSTROS luta_cipactra ato 1 -> 0 a 18 blocos, vida dele 496
+MONSTROS luta_cipactra foto 17 fps 27 vertices 15404 desenho 2796us, 24 soltos, 0 formas
 MONSTROS luta_cipactra jogador levou 1.487999 no ato 0
-MONSTROS luta_cipactra ato 0 -> 6 a 14 blocos, vida dele 495
-MONSTROS luta_cipactra foto 03 fps 7 vertices 15404 desenho 1356us, 242 soltos, 2 formas
-MONSTROS luta_cipactra jogador levou 1.487999 no ato 6
-MONSTROS luta_cipactra ato 6 -> 0 a 10 blocos, vida dele 490
-MONSTROS luta_cipactra ato 0 -> 1 a 11 blocos, vida dele 469
-MONSTROS luta_cipactra ato 1 -> 6 a 12 blocos, vida dele 422
-MONSTROS luta_cipactra 600 cipactra ato 6 vida 416/640 y 62 mar 63 custo 32us tick 23.2ms jogador 1862, 73, 11 vida 20
-MONSTROS luta_cipactra foto 04 fps 13 vertices 15404 desenho 7478us, 236 soltos, 3 formas
-MONSTROS luta_cipactra ato 6 -> 0 a 11 blocos, vida dele 406
-MONSTROS luta_cipactra ato 0 -> 3 a 11 blocos, vida dele 401
-MONSTROS luta_cipactra foto 05 fps 16 vertices 15404 desenho 1296us, 481 soltos, 3 formas
-MONSTROS luta_cipactra 700 cipactra ato 3 vida 380/640 y 62 mar 63 custo 106us tick 13.1ms jogador 1863, 73, 23 vida 20
-MONSTROS luta_cipactra ato 3 -> 0 a 11 blocos, vida dele 374
-MONSTROS luta_cipactra ato 0 -> 2 a 11 blocos, vida dele 357
-MONSTROS luta_cipactra foto 06 fps 13 vertices 15404 desenho 1274us, 38 soltos, 0 formas
+MONSTROS luta_cipactra ato 0 -> 3 a 16 blocos, vida dele 481
+MONSTROS luta_cipactra jogador levou 3.9519997 no ato 3
+MONSTROS luta_cipactra foto 18 fps 6 vertices 15404 desenho 10868us, 441 soltos, 2 formas
+MONSTROS luta_cipactra 1600 cipactra ato 3 vida 459/640 y 63 mar 63 custo 184us tick 18.7ms jogador 1696, 73, -32 vida 15
+MONSTROS luta_cipactra ato 3 -> 0 a 23 blocos, vida dele 459
+MONSTROS luta_cipactra ato 0 -> 1 a 20 blocos, vida dele 441
+MONSTROS luta_cipactra foto 19 fps 7 vertices 15404 desenho 1815us, 24 soltos, 0 formas
+MONSTROS luta_cipactra jogador levou 5.712 no ato 1
+MONSTROS luta_cipactra ato 1 -> 0 a 22 blocos, vida dele 423
+MONSTROS luta_cipactra 1700 cipactra ato 0 vida 423/640 y 62 mar 64 custo 94us tick 21.8ms jogador 1648, 68, -56 vida 9
+MONSTROS luta_cipactra ato 0 -> 2 a 19 blocos, vida dele 412
+MONSTROS luta_cipactra foto 20 fps 7 vertices 15404 desenho 1911us, 50 soltos, 0 formas
+MONSTROS luta_cipactra jogador levou 2.7999997 no ato 2
+MONSTROS luta_cipactra ato 2 -> 0 a 21 blocos, vida dele 402
+MONSTROS luta_cipactra 1800 cipactra ato 0 vida 402/640 y 61 mar 63 custo 86us tick 22.0ms jogador 1646, 62, -85 vida 20
+MONSTROS luta_cipactra foto 21 fps 4 vertices 15404 desenho 8032us, 280 soltos, 6 formas
+MONSTROS luta_cipactra foto 22 fps 12 vertices 15404 desenho 1781us, 29 soltos, 0 formas
+MONSTROS luta_cipactra 1900 cipactra ato 0 vida 374/640 y 61 mar 63 custo 34us tick 12.4ms jogador 1684, 65, -70 vida 20
+MONSTROS luta_cipactra ato 0 -> 2 a 38 blocos, vida dele 368
+MONSTROS luta_cipactra foto 23 fps 15 vertices 15404 desenho 1542us, 183 soltos, 2 formas
 MONSTROS luta_cipactra jogador levou 2.7999992 no ato 2
-MONSTROS luta_cipactra 800 cipactra ato 2 vida 344/640 y 61 mar 63 custo 29us tick 13.9ms jogador 1868, 63, 57 vida 17
-MONSTROS luta_cipactra ato 2 -> 0 a 17 blocos, vida dele 323
-MONSTROS luta_cipactra foto 07 fps 13 vertices 15404 desenho 4494us, 196 soltos, 5 formas
-MONSTROS luta_cipactra foto 08 fps 15 vertices 15404 desenho 859us, 31 soltos, 0 formas
-MONSTROS luta_cipactra 900 cipactra ato 0 vida 300/640 y 62 mar 63 custo 54us tick 15.1ms jogador 1905, 66, 33 vida 18
-MONSTROS luta_cipactra foto 09 fps 21 vertices 15404 desenho 1172us, 25 soltos, 0 formas
-MONSTROS luta_cipactra 1000 cipactra ato 0 vida 249/640 y 62 mar 64 custo 109us tick 18.0ms jogador 1838, 66, 1 vida 19
-MONSTROS luta_cipactra ato 0 -> 6 a 37 blocos, vida dele 202
-MONSTROS luta_cipactra foto 10 fps 13 vertices 15404 desenho 1475us, 276 soltos, 4 formas
-MONSTROS luta_cipactra ato 6 -> 0 a 41 blocos, vida dele 201
-MONSTROS luta_cipactra 1100 cipactra ato 0 vida 194/640 y 62 mar 63 custo 33us tick 10.4ms jogador 1830, 63, 11 vida 19
-MONSTROS luta_cipactra foto 11 fps 15 vertices 15404 desenho 1025us, 13 soltos, 0 formas
-MONSTROS luta_cipactra ato 0 -> 1 a 23 blocos, vida dele 187
+MONSTROS luta_cipactra jogador levou 1.4879999 no ato 2
+MONSTROS luta_cipactra ato 2 -> 0 a 36 blocos, vida dele 344
+MONSTROS luta_cipactra 2000 cipactra ato 0 vida 341/640 y 61 mar 63 custo 138us tick 14.4ms jogador 1689, 65, 9 vida 16
+MONSTROS luta_cipactra jogador levou 1.4879999 no ato 0
+MONSTROS luta_cipactra foto 24 fps 11 vertices 15404 desenho 2618us, 73 soltos, 2 formas
+MONSTROS luta_cipactra foto 25 fps 20 vertices 15404 desenho 2262us, 34 soltos, 0 formas
+MONSTROS luta_cipactra 2100 cipactra ato 0 vida 311/640 y 62 mar 63 custo 18us tick 16.8ms jogador 1679, 66, -34 vida 14
+MONSTROS luta_cipactra ato 0 -> 6 a 39 blocos, vida dele 243
+MONSTROS luta_cipactra foto 26 fps 20 vertices 15404 desenho 2141us, 322 soltos, 4 formas
+MONSTROS luta_cipactra ato 6 -> 0 a 37 blocos, vida dele 234
+MONSTROS luta_cipactra 2200 cipactra ato 0 vida 234/640 y 62 mar 63 custo 27us tick 11.7ms jogador 1661, 59, -77 vida 14
+MONSTROS luta_cipactra foto 27 fps 9 vertices 15404 desenho 2413us, 8 soltos, 1 formas
+MONSTROS luta_cipactra foto 28 fps 10 vertices 15404 desenho 1764us, 4 soltos, 0 formas
+MONSTROS luta_cipactra 2300 cipactra ato 0 vida 226/640 y 61 mar 63 custo 75us tick 8.8ms jogador 1660, 63, -77 vida 14
+MONSTROS luta_cipactra ato 0 -> 3 a 23 blocos, vida dele 209
+MONSTROS luta_cipactra foto 29 fps 11 vertices 15404 desenho 7949us, 9 soltos, 0 formas
+MONSTROS luta_cipactra ato 3 -> 0 a 22 blocos, vida dele 208
+MONSTROS luta_cipactra 2400 cipactra ato 0 vida 208/640 y 62 mar 63 custo 114us tick 9.8ms jogador 1655, 62, -78 vida 14
+MONSTROS luta_cipactra foto 30 fps 10 vertices 15404 desenho 1701us, 1 soltos, 1 formas
+MONSTROS luta_cipactra 2500 cipactra ato 0 vida 207/640 y 62 mar 63 custo 117us tick 10.5ms jogador 1652, 63, -78 vida 14
+MONSTROS luta_cipactra foto 31 fps 8 vertices 15404 desenho 2454us, 0 soltos, 0 formas
+MONSTROS luta_cipactra foto 32 fps 10 vertices 15404 desenho 2119us, 0 soltos, 0 formas
+MONSTROS luta_cipactra 2600 cipactra ato 0 vida 207/640 y 62 mar 64 custo 169us tick 9.0ms jogador 1653, 62, -79 vida 14
+MONSTROS luta_cipactra ato 0 -> 1 a 23 blocos, vida dele 198
 MONSTROS luta_cipactra jogador levou 5.712 no ato 1
-MONSTROS luta_cipactra foto 12 fps 12 vertices 15404 desenho 1144us, 28 soltos, 0 formas
-MONSTROS luta_cipactra ato 1 -> 0 a 20 blocos, vida dele 170
-MONSTROS luta_cipactra ato 0 -> 3 a 18 blocos, vida dele 164
-MONSTROS luta_cipactra 1200 cipactra ato 3 vida 164/640 y 62 mar 63 custo 55us tick 10.4ms jogador 1840, 64, 33 vida 13
-MONSTROS luta_cipactra jogador levou 3.9519997 no ato 3
-MONSTROS luta_cipactra foto 13 fps 17 vertices 15404 desenho 1204us, 393 soltos, 2 formas
-MONSTROS luta_cipactra ato 3 -> 0 a 23 blocos, vida dele 152
-MONSTROS luta_cipactra 1300 cipactra ato 0 vida 152/640 y 61 mar 63 custo 241us tick 9.1ms jogador 1839, 62, 37 vida 10
-MONSTROS luta_cipactra foto 14 fps 15 vertices 15404 desenho 1461us, 0 soltos, 0 formas
-MONSTROS luta_cipactra foto 15 fps 14 vertices 15404 desenho 1111us, 6 soltos, 0 formas
-MONSTROS luta_cipactra 1400 cipactra ato 0 vida 140/640 y 62 mar 63 custo 68us tick 10.5ms jogador 1835, 63, 38 vida 10
-MONSTROS luta_cipactra ato 0 -> 1 a 23 blocos, vida dele 133
-MONSTROS luta_cipactra jogador levou 5.712 no ato 1
-MONSTROS luta_cipactra ato 1 -> 0 a 17 blocos, vida dele 133
-MONSTROS luta_cipactra foto 16 fps 18 vertices 15404 desenho 1430us, 0 soltos, 0 formas
-MONSTROS luta_cipactra jogador levou 1.487999 no ato 0
-MONSTROS luta_cipactra ato 0 -> 2 a 16 blocos, vida dele 112
-MONSTROS luta_cipactra jogador levou 1.487999 no ato 2
-MONSTROS luta_cipactra ato 2 -> 6 a 18 blocos, vida dele 58
-MONSTROS luta_cipactra 1500 cipactra ato 6 vida 58/640 y 61 mar 63 custo 108us tick 9.9ms jogador 1820, 73, 22 vida 17
-MONSTROS luta_cipactra foto 17 fps 14 vertices 15404 desenho 1141us, 332 soltos, 5 formas
-MONSTROS luta_cipactra ato 6 -> 0 a 14 blocos, vida dele 52
-MONSTROS luta_cipactra ato 0 -> 3 a 12 blocos, vida dele 45
-MONSTROS luta_cipactra jogador levou 3.9519997 no ato 3
-MONSTROS luta_cipactra jogador levou 2.0 no ato 3
-MONSTROS luta_cipactra foto 18 fps 15 vertices 15404 desenho 1515us, 140 soltos, 2 formas
-MONSTROS luta_cipactra ato 3 -> 0 a 12 blocos, vida dele 32
-MONSTROS luta_cipactra 1600 cipactra ato 0 vida 32/640 y 62 mar 63 custo 136us tick 10.0ms jogador 1823, 68, 20 vida 11
-MONSTROS luta_cipactra ato 0 -> 1 a 10 blocos, vida dele 28
-MONSTROS luta_cipactra ato 1 -> 0 a 11 blocos, vida dele 7
-MONSTROS luta_cipactra foto 19 fps 22 vertices 15404 desenho 1184us, 40 soltos, 0 formas
-MONSTROS luta_cipactra ato 0 -> 1 a 10 blocos, vida dele 2
-MONSTROS luta_cipactra ato 1 -> 9 a 10 blocos, vida dele 1
-MONSTROS luta_cipactra 1700 cipactra ato 9 vida 1/640 y 62 mar 65 custo 160us tick 8.9ms jogador 1841, 63, 35 vida 11
-MONSTROS luta_cipactra foto 20 fps 13 vertices 20244 desenho 2112us, 82 soltos, 0 formas
-MONSTROS luta_cipactra 1800 cipactra ato 9 vida 1/640 y 61 mar 64 custo 41us tick 9.6ms jogador 1840, 62, 36 vida 11
-MONSTROS luta_cipactra foto 21 fps 13 vertices 18580 desenho 1273us, 71 soltos, 0 formas
-MONSTROS luta_cipactra foto 22 fps 11 vertices 18196 desenho 1412us, 60 soltos, 0 formas
-MONSTROS luta_cipactra 1900 cipactra ato 9 vida 1/640 y 61 mar 64 custo 128us tick 9.3ms jogador 1842, 62, 38 vida 11
-MONSTROS luta_cipactra foto 23 fps 13 vertices 18196 desenho 1648us, 25 soltos, 0 formas
-MONSTROS luta_cipactra 2000 cipactra ato 9 vida 1/640 y 61 mar 64 custo 61us tick 8.6ms jogador 1833, 62, 33 vida 11
-MONSTROS luta_cipactra foto 24 fps 13 vertices 15556 desenho 1229us, 28 soltos, 0 formas
-MONSTROS luta_cipactra foto 25 fps 16 vertices 15556 desenho 1186us, 33 soltos, 0 formas
-MONSTROS luta_cipactra 2100 cipactra ato 9 vida 1/640 y 61 mar 63 custo 71us tick 8.8ms jogador 1834, 62, 34 vida 11
-MONSTROS luta_cipactra foto 26 fps 13 vertices 15556 desenho 1209us, 38 soltos, 0 formas
-MONSTROS luta_cipactra 2200 cipactra ato 9 vida 1/640 y 61 mar 63 custo 139us tick 7.6ms jogador 1834, 62, 36 vida 11
-MONSTROS luta_cipactra foto 27 fps 16 vertices 15556 desenho 3265us, 25 soltos, 0 formas
-MONSTROS luta_cipactra foto 28 fps 17 vertices 8836 desenho 1062us, 31 soltos, 0 formas
-MONSTROS luta_cipactra 2300 cipactra ato 9 vida 1/640 y 61 mar 65 custo 132us tick 7.0ms jogador 1835, 63, 36 vida 11
-MONSTROS luta_cipactra foto 29 fps 16 vertices 8836 desenho 916us, 39 soltos, 0 formas
-MONSTROS luta_cipactra 2400 cipactra ato 9 vida 1/640 y 61 mar 64 custo 54us tick 6.9ms jogador 1834, 62, 34 vida 11
-MONSTROS luta_cipactra foto 30 fps 14 vertices 8308 desenho 764us, 46 soltos, 0 formas
-MONSTROS luta_cipactra 2500 cipactra ato 9 vida 1/640 y 61 mar 63 custo 86us tick 7.1ms jogador 1833, 63, 32 vida 11
-MONSTROS luta_cipactra foto 31 fps 16 vertices 8308 desenho 686us, 24 soltos, 0 formas
-MONSTROS luta_cipactra foto 32 fps 15 vertices 8308 desenho 672us, 23 soltos, 0 formas
-MONSTROS luta_cipactra 2600 cipactra ato 9 vida 1/640 y 61 mar 63 custo 111us tick 7.2ms jogador 1832, 62, 31 vida 11
-MONSTROS luta_cipactra foto 33 fps 15 vertices 8308 desenho 691us, 20 soltos, 0 formas
-MONSTROS luta_cipactra 2700 cipactra ato 9 vida 1/640 y 60 mar 63 custo 31us tick 6.8ms jogador 1832, 63, 29 vida 11
-MONSTROS luta_cipactra fim da luta: vida 1.0 golpes 73 flechas certeiras 70 danos no jogador 30.079994 mortes 0 quedas no mar 0
+MONSTROS luta_cipactra foto 33 fps 11 vertices 15404 desenho 2100us, 37 soltos, 0 formas
+MONSTROS luta_cipactra ato 1 -> 0 a 18 blocos, vida dele 187
+MONSTROS luta_cipactra ato 0 -> 1 a 16 blocos, vida dele 166
+MONSTROS luta_cipactra jogador levou 1.4879999 no ato 1
+MONSTROS luta_cipactra 2700 cipactra ato 1 vida 153/640 y 62 mar 63 custo 164us tick 9.3ms jogador 1654, 68, -61 vida 20
+MONSTROS luta_cipactra fim da luta: vida 148.72134 golpes 64 flechas certeiras 84 danos no jogador 31.927998 mortes 0 quedas no mar 0
