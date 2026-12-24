@@ -38,6 +38,7 @@ public final class OpenSea {
     private static boolean ready;
 
     private static void say(String f,Object... a) { System.out.println("MAR "+(a.length==0?f:String.format(Locale.ROOT,f,a))); }
+    private static boolean flag(String name) { return List.of(System.getProperty("sableseas.shipTests","").split(",")).contains(name); }
     private static boolean skip(GameTestHelper test,String name) {
         var chosen=System.getProperty("sableseas.shipTests","");
         if(chosen.isEmpty() && Boolean.getBoolean("sableseas.seaSuite") || List.of(chosen.split(",")).contains(name)) return false;
@@ -360,12 +361,14 @@ public final class OpenSea {
             retire(free);
             for(var m:all) {
                 if(m.lost) bad.add(m.place+" perdeu o cabo");
+                if(flag("corta")) m.capstan.getBehavior().destroyRope(null,null,false);
                 if(m.edge) { drop(m.hull.ship); continue; }
                 if(m.mean/m.n<mean-.6 || m.deepest<loose[0]-1.5) bad.add(m.place+" puxou o navio pra baixo ("+m.mean/m.n+", "+m.deepest+")");
                 if(m.hull.tilt>45) bad.add(m.place+" quase virou ("+m.hull.tilt+")");
                 if(m.floating) bad.add(m.place+" ficou presa no meio da agua");
                 if(m.under) bad.add(m.place+" atravessou o chao");
                 var end=m.capstan.hasRope()?m.capstan.getBehavior().getOwnedStrand().getAttachment(dev.simulated_team.simulated.content.blocks.rope.strand.server.RopeAttachmentPoint.END):null;
+                if(flag("antes")) drop(m.hull.ship);
                 if(end!=null && Sable.HELPER.getContaining(l,end.blockAttachment()) instanceof ServerSubLevel h) drop(h);
                 drop(m.hull.ship);
             }
@@ -380,6 +383,11 @@ public final class OpenSea {
         if(l.getBlockState(p).isCollisionShapeFullBlock(l,p)) return -1;
         while(p.getY()>0 && l.getBlockState(p).getCollisionShape(l,p).isEmpty()) p.move(Direction.DOWN);
         return head.y-p.getY()-1;
+    }
+    private static ServerSubLevel body(ServerLevel l,Mooring m) {
+        var strand=m.capstan.hasRope()?m.capstan.getBehavior().getOwnedStrand():null;
+        var end=strand==null?null:strand.getAttachment(dev.simulated_team.simulated.content.blocks.rope.strand.server.RopeAttachmentPoint.END);
+        return end!=null && Sable.HELPER.getContaining(l,end.blockAttachment()) instanceof ServerSubLevel h?h:null;
     }
     private static Vector3d head(ServerLevel l,Mooring m) {
         var strand=m.capstan.hasRope()?m.capstan.getBehavior().getOwnedStrand():null;
@@ -498,7 +506,7 @@ public final class OpenSea {
             var out=Sable.HELPER.projectOutOfSubLevel(l,m.capstan.getAttachmentPoint(m.capstan.getBlockPos(),m.capstan.getBlockState()));
             var first=strand.getPoints().getFirst(); var last=strand.getPoints().getLast();
             var line=String.format(Locale.ROOT,"%d %s cabo %.1f cabeca %.2f %.2f %.2f prumo %.2f saida %.2f %.2f %.2f ponta %.2f %.2f %.2f inicio %.2f %.2f %.2f nos %d ext %.2f%s",now,m.capstan.getAnchorState(),m.capstan.getRopeLength(),h.x,h.y,h.z,up,
-                    out.x,out.y,out.z,last.x,last.y,last.z,first.x,first.y,first.z,strand.getPoints().size(),strand.getExtension(),strand.isActive()?"":" PARADO");
+                    out.x,out.y,out.z,last.x,last.y,last.z,first.x,first.y,first.z,strand.getPoints().size(),strand.getExtension(),strand.isActive()?"":" PARADO")+String.format(Locale.ROOT," sobe %.1f cabeca sobe %.1f",m.hull.ship.latestLinearVelocity.y(),body(l,m).latestLinearVelocity.y());
             if(m.rest==0 && !m.capstan.getAnchorState().name().equals("LOWERING")) m.rest=now;
             m.trail.addLast(line); if(m.trail.size()>24) m.trail.removeFirst();
             if(m.was!=null) m.side=Math.max(m.side,Math.hypot(m.was.x-h.x,m.was.z-h.z)*20);
@@ -509,6 +517,9 @@ public final class OpenSea {
         test.runAfterDelay(910,()->{
             double[] least=all.stream().mapToDouble(m->m.mean).sorted().toArray();
             long thrown=all.stream().filter(m->m.under).count();
+            var ids=new StringBuilder();
+            for(var m:all) { var h=body(l,m); ids.append(String.format(Locale.ROOT," %s:%d/%d=%.2f",m.place,m.hull.ship.getRuntimeId(),h==null?-1:h.getRuntimeId(),m.mean)); }
+            say("largada ids%s",ids);
             say("largada: cabos velhos retirados %d",com.toin.piratesableseas.anchor.AnchorRope.stale);
             say("largada: arremessadas %d, lado medio %.1f blocos/s, desce em %.0f ticks, prumo pior %.2f, segundo %.2f, terceiro %.2f, mediana %.2f",thrown,all.stream().mapToDouble(m->m.side).average().orElse(0),
                     all.stream().mapToInt(m->m.rest-100).average().orElse(0),least[0],least[1],least[2],least[42]);
