@@ -84,10 +84,15 @@ public final class WaterScenes {
         shot(300,"nada");
         at(320,l->one=crewed(l,"corsair",g.position().add(40,0,44),0));
         look(330,()->g.position().add(96,34,-26),()->g.position().add(16,0,20));
-        // The great leap.
-        at(420,l->{ g.puppet=false; g.act(3); });
-        film(424,230);
-        at(700,l->{});
+        // It wants to play now: down first, then the great leap.
+        at(420,l->{ g.puppet=false; try { var f=g.getClass().getDeclaredField("play"); f.setAccessible(true); f.setInt(g,0); } catch(ReflectiveOperationException e) { say("FAIL "+e); } });
+        long[] start={-1};
+        every(421,1000,1,l->{
+            long now=l.getGameTime()-begun;
+            if(start[0]<0 && g.act()==2) { start[0]=now; say("salto em "+now); }
+            if(start[0]>=0 && now-start[0]<240) wantedNow(String.format("q%04d",now-start[0]));
+            if(start[0]>=0 && now-start[0]>245) cut(now+1);
+        });
     }
     private static void arms() {
         at(140,l->{ launch(l,"krakhul",0,0,0); one=crewed(l,"merchant",new Vec3(sea.getX()+30,63,sea.getZ()+30),40); });

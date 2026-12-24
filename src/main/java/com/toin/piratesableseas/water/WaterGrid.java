@@ -359,6 +359,21 @@ public final class WaterGrid {
         return true;
     }
 
+    /** Picks places where the water tumbles right now, a few per tile, around one spot. */
+    @FunctionalInterface public interface Crest { void at(double x,double z,double height,double slopeX,double slopeZ,double flowX,double flowZ,double steep); }
+    public void crests(double px,double pz,double far,java.util.function.IntUnaryOperator dice,Crest out) {
+        for(int k=0,n=live.size();k<n;k++) {
+            var t=live.get(k);
+            if(t.peak<.3f || Math.abs(t.x*SIZE+8-px)>far || Math.abs(t.z*SIZE+8-pz)>far) continue;
+            for(int q=0;q<14;q++) {
+                int x=dice.applyAsInt(SIZE),z=dice.applyAsInt(SIZE),i=(z+1)*W+x+1;
+                if(t.foam[i]<.5f) continue;
+                double sx=.5*(t.h[i+1]-t.h[i-1]),sz=.5*(t.h[i+W]-t.h[i-W]),steep=Math.sqrt(sx*sx+sz*sz);
+                double jump=Math.abs(t.h[i]-t.was[i]);
+                if(steep>.38 || jump>.28) out.at(t.x*SIZE+x+.5,t.z*SIZE+z+.5,t.h[i],sx,sz,t.u[i],t.v[i],Math.max(steep,jump*2));
+            }
+        }
+    }
     /** Visits every cell with foam on it. */
     @FunctionalInterface public interface Paint { void cell(int x,int z,float foam); }
     public void foam(Paint out) {

@@ -103,6 +103,10 @@ public final class LiveWater {
         var w=moving(level);
         if(w!=null) w.grid.foam(out);
     }
+    public static void crests(Level level,double x,double z,double far,java.util.function.IntUnaryOperator dice,WaterGrid.Crest out) {
+        var w=moving(level);
+        if(w!=null) w.grid.crests(x,z,far,dice,out);
+    }
     public static int tiles(Level level) { var w=ALL.get(level); return w==null?0:w.grid.size(); }
 
     // ------------------------------------------------------------ moving it, on this side only

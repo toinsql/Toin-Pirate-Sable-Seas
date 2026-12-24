@@ -3,6 +3,7 @@ package com.toin.piratesableseas.hull;
 import com.toin.piratesableseas.compat.aeronautics.SableSubLevelHandler;
 import com.toin.piratesableseas.flood.*;
 import com.toin.piratesableseas.ocean.*;
+import com.toin.piratesableseas.water.WaterConfig;
 import dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import java.util.*;
@@ -288,7 +289,7 @@ public final class NavalPhysics {
             state.surfX=surfX;state.surfZ=surfZ;state.surfTick=l.getGameTime();
         }
         if(sea.runs){
-            double push=com.toin.piratesableseas.water.WaterConfig.ships();
+            double push=WaterConfig.ships();
             runX*=push/total;runZ*=push/total;
             relative.sub(runX,0,runZ);
             // The water around the hull speeds up as a whole and takes it along, then drags it on for as long as it runs.

@@ -31,6 +31,7 @@ public final class WaterModule {
             if(event.getLevel() instanceof ServerLevel level) blast(level,event);
         });
         bus.addListener((RegisterCommandsEvent event)->WaterCommand.register(event));
+        if(net.neoforged.fml.loading.FMLEnvironment.dist==net.neoforged.api.distmarker.Dist.CLIENT) bus.addListener(com.toin.piratesableseas.client.water.WaterSpray::tick);
     }
     private static void tick(Level level) {
         var w=LiveWater.of(level);
