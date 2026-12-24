@@ -247,6 +247,7 @@ public final class Navigation {
             r.portForce=r.starboardForce=0;
         }
         ships.forEach((ship,parts) -> {
+            if (CrewRig.piloted(ship)) { CrewRig.fill(level,parts); return; }
             var bounds = ship.boundingBox();
             double x = (bounds.minX()+bounds.maxX())*.5;
             double z = (bounds.minZ()+bounds.maxZ())*.5;

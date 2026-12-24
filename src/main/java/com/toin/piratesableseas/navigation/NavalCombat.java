@@ -38,6 +38,15 @@ public final class NavalCombat extends SavedData {
                 : "Reparo "+((battle.expires()-now+19)/20)+" s";
     }
 
+    static long struck(ServerLevel level,UUID id) {
+        var battle=get(level).battles.get(id);
+        return battle==null?Long.MIN_VALUE:battle.last;
+    }
+    static Map<BlockPos,BlockState> wreckage(ServerLevel level,UUID id) {
+        var battle=get(level).battles.get(id);
+        return battle==null?Map.of():battle.missing;
+    }
+
     static void expire(ServerLevel level) {
         var data = get(level);
         if (data.battles.values().removeIf(b -> b.expires() <= level.getGameTime())) data.setDirty();

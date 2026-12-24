@@ -1,0 +1,193 @@
+package com.toin.piratesableseas.crew;
+
+import com.toin.piratesableseas.api.crew.*;
+import com.toin.piratesableseas.navigation.CrewRig;
+import com.simibubi.create.content.contraptions.bearing.MechanicalBearingBlockEntity;
+import java.util.*;
+import net.minecraft.core.*;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.gametest.framework.*;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.*;
+import org.joml.Vector3d;
+
+/** Navios com tripulação num mar de verdade, sem jogador e sem tela. */
+@GameTestHolder("sableseas_ships")
+@PrefixGameTestTemplate(false)
+public final class ShipTrials {
+    private static final int WIDE=352,DEEP=192,SEA=63;
+    private static final ResourceLocation CORSAIR=ResourceLocation.parse("sableseas:corsair");
+    private static boolean flooded;
+
+    static void say(String text) { System.out.println("NAVIOS "+text); }
+    private static boolean skip(GameTestHelper test,String name) {
+        var chosen=System.getProperty("sableseas.shipTests","");
+        if(chosen.isEmpty() || List.of(chosen.split(",")).contains(name)) return false;
+        test.succeed();
+        return true;
+    }
+    /** A basin near the origin, where Rapier still has its full precision. */
+    static void sea(ServerLevel level) {
+        if(flooded) return;
+        flooded=true;
+        long start=System.nanoTime();
+        for(int x=-1;x<=WIDE>>4;x++) for(int z=-1;z<=DEEP>>4;z++) level.setChunkForced(x,z,true);
+        var p=new BlockPos.MutableBlockPos();
+        for(int x=0;x<WIDE;x++) for(int z=0;z<DEEP;z++) {
+            boolean edge=x==0 || z==0 || x==WIDE-1 || z==DEEP-1;
+            for(int y=48;y<SEA;y++)
+                level.setBlock(p.set(x,y,z),(edge || y==48?Blocks.STONE:Blocks.WATER).defaultBlockState(),2|16);
+        }
+        say("mar pronto em "+(System.nanoTime()-start)/1_000_000+" ms, nivel do mar "+level.getSeaLevel());
+    }
+    static CrewShip launch(GameTestHelper test,String id,double x,double z,float heading) {
+        var ship=ShipLauncher.launch(test.getLevel(),ResourceLocation.parse("sableseas:"+id),new Vec3(x,SEA,z),heading,CrewedShipEvent.Spawning.Reason.API);
+        test.assertTrue(ship.isPresent(),"o navio "+id+" nao foi lancado");
+        return ship.get();
+    }
+    static double upright(CrewShip s) { return s.ship.logicalPose().transformNormal(new Vector3d(0,1,0)).y; }
+    static String state(CrewShip s) {
+        long sim=s.stations.stream().filter(Station::simulated).count();
+        return String.format(Locale.ROOT,"pos %.1f %.2f %.1f rumo %.0f vel %.2f prumo %.3f calado %.2f agua %.2f gente %d postos %d simulados %d humor %s",
+                s.position().x,s.position().y,s.position().z,s.heading(),s.speed(),upright(s),
+                s.fleet.surface(s.position().x,s.position().y,s.position().z)-s.ship.boundingBox().minY(),s.flooding(),s.sailors.size(),s.stations.size(),sim,s.mood());
+    }
+
+    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="navio1",timeoutTicks=900)
+    public static void leva(GameTestHelper test) {
+        if(skip(test,"leva")) return;
+        sea(test.getLevel());
+        var s=launch(test,"corsair",90,96,0);
+        var kinds=new EnumMap<CrewStation.Kind,Integer>(CrewStation.Kind.class);
+        s.stations.forEach(x->kinds.merge(x.kind(),1,Integer::sum));
+        say("leva: "+kinds+" massa "+s.ship.getMassTracker().getMass()+" proa "+s.bow+" "+state(s));
+        test.assertTrue(s.sailors.size()==15,"tripulacao "+s.sailors.size());
+        test.assertTrue(kinds.getOrDefault(CrewStation.Kind.HELM,0)==1 && kinds.getOrDefault(CrewStation.Kind.CANNON,0)==6
+                && kinds.getOrDefault(CrewStation.Kind.SAIL,0)==4,"postos "+kinds);
+        CrewFleet.command(s,null);
+        s.mood(CrewedShip.Mood.MANUAL);
+        s.course(-90,1,false);
+        for(int t=20;t<=600;t+=40) test.runAfterDelay(t,()->say("leva t "+state(s)+" leme "+s.pilot.rudder));
+        test.runAfterDelay(80,()->test.assertTrue(s.wheel().simulated() && s.wheel().manned(),"timoneiro fora do posto"));
+        test.runAfterDelay(620,()->{
+            say("leva fim "+state(s));
+            test.assertTrue(upright(s)>.95,"adernou "+upright(s));
+            test.assertTrue(Math.abs(Seamanship.wrap(s.heading()+90))<12,"rumo "+s.heading());
+            test.assertTrue(s.speed()>3,"parado "+s.speed());
+            s.disband();
+            test.runAfterDelay(5,()->{ s.ship.markRemoved(); test.succeed(); });
+        });
+    }
+
+    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="navio2",timeoutTicks=2600)
+    public static void bateria(GameTestHelper test) {
+        if(skip(test,"bateria")) return;
+        sea(test.getLevel());
+        var a=launch(test,"corsair",80,60,-90);
+        var b=launch(test,"merchant",150,130,-90);
+        CrewFleet.command(b,null);
+        b.mood(CrewedShip.Mood.MANUAL);
+        b.course(-90,.35,true);
+        int[] shots={0};
+        long begun=test.getLevel().getGameTime();
+        java.util.function.Consumer<CrewedShipEvent.Fire> count=e->{ if(e.ship()==a) shots[0]++; };
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(count);
+        for(int t=40;t<=2400;t+=60) test.runAfterDelay(t,()->{ if(a.active()) say("bateria a "+state(a)+" alvo "+(a.quarry==null?"-":(int)a.quarry.range())+" tiros "+shots[0]); });
+        for(int t=60;t<=2400;t+=120) test.runAfterDelay(t,()->{ if(b.active()) say("bateria b "+state(b)); });
+        test.succeedWhen(()->{
+            long hit=CrewRig.struck(test.getLevel(),b.ship);
+            test.assertTrue(shots[0]>0,"nenhum tiro ainda");
+            test.assertTrue(hit>=begun || b.flooding()>.01 || !b.active(),"nenhum acerto em "+shots[0]+" tiros");
+            say("bateria acertou depois de "+(test.getLevel().getGameTime()-begun)+" ticks e "+shots[0]+" tiros");
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(count);
+            a.disband(); b.disband();
+            a.ship.markRemoved(); b.ship.markRemoved();
+        });
+    }
+
+    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="navio3",timeoutTicks=700)
+    public static void posse(GameTestHelper test) {
+        if(skip(test,"posse")) return;
+        var level=test.getLevel();
+        sea(level);
+        var s=launch(test,"corsair",100,96,-90);
+        var before=new HashMap<BlockPos,String>();
+        for(var pos:BlockPos.betweenClosed(corner(s,false),corner(s,true)))
+            if(!level.isEmptyBlock(pos)) before.put(pos.immutable(),level.getBlockState(pos).toString());
+        say("posse: "+before.size()+" blocos");
+        var foe=net.minecraft.world.entity.EntityType.ZOMBIE.create(level);
+        foe.setNoAi(true);
+        foe.moveTo(100,66,30,0,0);
+        level.addFreshEntity(foe);
+        s.target(foe);
+        CrewFleet.command(s,null);
+        s.mood(CrewedShip.Mood.MANUAL);
+        s.course(-90,.2,false);
+        test.runAfterDelay(240,()->{
+            long sim=s.stations.stream().filter(Station::simulated).filter(x->!(x instanceof Station.Winch)).count();
+            say("posse simulado "+sim+" "+state(s));
+            test.assertTrue(sim>=3,"poucos postos simulados: "+sim);
+            for(var man:List.copyOf(s.sailors)) man.mob.kill();
+        });
+        test.runAfterDelay(320,()->{
+            test.assertTrue(!s.active(),"a tripulacao caiu e o navio continua deles");
+            int fixtures=0,other=0;
+            for(var e:before.entrySet()) {
+                var now=level.getBlockState(e.getKey());
+                if(now.is(Fixture.BLOCK.get())) fixtures++;
+                else if(!now.toString().equals(e.getValue())) { if(other++<8) say("posse mudou "+e.getValue()+" -> "+now); }
+            }
+            int loaded=0,guns=0;
+            for(var holder:s.ship.getPlot().getLoadedChunks()) for(var be:holder.getChunk().getBlockEntities().values()) {
+                if(CannonBridge.mount(be)) {
+                    var gun=CannonBridge.read(level,be.getBlockPos());
+                    if(gun!=null) { guns++; if(CannonBridge.loaded(level,gun)==2) loaded++; }
+                }
+                if(be instanceof MechanicalBearingBlockEntity bearing) say("posse rolamento "+bearing.isRunning());
+            }
+            say("posse: simulados que sobraram "+fixtures+", trocados "+other+", canhoes "+guns+", carregados "+loaded);
+            test.assertTrue(fixtures==0,"sobraram blocos simulados: "+fixtures);
+            test.assertTrue(guns==6,"canhoes de verdade: "+guns);
+            foe.discard();
+            s.ship.markRemoved();
+            test.succeed();
+        });
+    }
+    private static BlockPos corner(CrewShip s,boolean max) {
+        var b=s.ship.getPlot().getBoundingBox();
+        return max?new BlockPos(b.maxX(),b.maxY(),b.maxZ()):new BlockPos(b.minX(),b.minY(),b.minZ());
+    }
+
+    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="navio4",timeoutTicks=500)
+    public static void viagem(GameTestHelper test) {
+        if(skip(test,"viagem")) return;
+        var level=test.getLevel();
+        sea(level);
+        var s=launch(test,"corsair",100,96,-90);
+        test.runAfterDelay(60,()->{
+            CrewFleet.saving(s.ship);
+            var bytes=s.ship.getUserDataTag().toString().length();
+            var ids=s.sailors.stream().map(x->x.id).toList();
+            // The same road a chunk unload takes, without waiting for one.
+            var fleet=s.fleet;
+            fleet.dismiss(s);
+            s.unload();
+            say("viagem: "+bytes+" letras de save, "+ids.size()+" a bordo");
+            test.runAfterDelay(40,()->{
+                var back=fleet.at(s.ship);
+                test.assertTrue(back!=null && back.active(),"ninguem voltou");
+                say("viagem volta "+state(back));
+                test.assertTrue(back.sailors.size()==ids.size() && back.sailors.stream().allMatch(x->ids.contains(x.id) && x.mob!=null && x.mob.isAlive()),"gente perdida");
+                test.runAfterDelay(80,()->{
+                    test.assertTrue(back.wheel()!=null && back.wheel().manned(),"timao vazio na volta");
+                    back.disband();
+                    s.ship.markRemoved();
+                    test.succeed();
+                });
+            });
+        });
+    }
+}

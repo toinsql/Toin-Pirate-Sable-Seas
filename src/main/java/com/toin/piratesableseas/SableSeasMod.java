@@ -53,6 +53,7 @@ public class SableSeasMod {
     public SableSeasMod(IEventBus modEventBus, ModContainer modContainer) {
         com.toin.piratesableseas.navigation.Rig.init();
         com.toin.piratesableseas.hull.NavalParts.init();
+        com.toin.piratesableseas.crew.CrewModule.init(modEventBus, modContainer);
         ModBlocks.register(modEventBus);
         ModItems.register(modEventBus);
         ModEntities.register(modEventBus);

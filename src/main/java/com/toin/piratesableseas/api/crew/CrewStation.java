@@ -1,0 +1,53 @@
+package com.toin.piratesableseas.api.crew;
+
+import dev.ryanhcode.sable.sublevel.ServerSubLevel;
+import java.util.Optional;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * A place where one crew member works. While somebody holds it, Sable Seas plays the machine for them:
+ * the blocks are stand-ins that move, load and fire on their own. Left alone, they become real again.
+ */
+public interface CrewStation {
+    enum Kind { HELM, CANNON, SAIL, POST }
+
+    Kind kind();
+    ServerSubLevel ship();
+    /** Plot position of the wheel, gun carriage or winch. */
+    BlockPos pos();
+    /** Where the worker's feet go, in plot coordinates. */
+    Vec3 standing();
+    Optional<Mob> worker();
+    /** True while the blocks are stand-ins. */
+    boolean simulated();
+    /** False once the machine was broken or taken away. */
+    boolean valid();
+
+    interface Helm extends CrewStation {
+        /** Degrees of rudder, -45 to 45, positive to starboard. Only the look: {@link CrewedShip#course} moves the ship. */
+        void rudder(double degrees);
+        double rudder();
+    }
+
+    interface Cannon extends CrewStation {
+        boolean loaded();
+        /** Turns the gun towards a point in the world that moves at the given blocks per tick. False when out of arc or range. */
+        boolean aim(Vec3 target,Vec3 velocity);
+        /** True when the bore is on the last aim. */
+        boolean laid();
+        /** Fires if loaded. The gunner reloads by himself. */
+        boolean fire();
+    }
+
+    interface Sail extends CrewStation {
+        /** Share of canvas set, 0 furled and 1 full. */
+        void canvas(double share);
+        double canvas();
+        /** Degrees of yard, -75 to 75. */
+        void brace(double degrees);
+        /** 0 when shot away. */
+        double condition();
+    }
+}

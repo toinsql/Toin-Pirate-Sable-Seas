@@ -1,0 +1,154 @@
+{
+  "required_mods": [
+    "createbigcannons"
+  ],
+  "name": {
+    "translate": "ship.sableseas.corsair"
+  },
+  "model": {
+    "structure": "sableseas:ships/corsair",
+    "bow": "north",
+    "waterline": 5.33,
+    "glue": [
+      [
+        [
+          6,
+          2,
+          33
+        ],
+        [
+          6,
+          5,
+          33
+        ]
+      ]
+    ]
+  },
+  "handling": {
+    "speed": 7,
+    "acceleration": 0.9,
+    "turn_rate": 11,
+    "draft": 6,
+    "wind_influence": 0.4
+  },
+  "behavior": {
+    "stance": "aggressive",
+    "sight": 144,
+    "preferred_range": 44,
+    "courage": 0.65,
+    "patrol_radius": 600
+  },
+  "gunnery": {
+    "round": "createbigcannons:shot",
+    "close_round": "createbigcannons:bag_of_grapeshot",
+    "close_range": 22,
+    "charge": 4,
+    "spread": 0.6,
+    "accuracy": 0.62,
+    "reload_ticks": 180
+  },
+  "crew": [
+    {
+      "role": "captain",
+      "entity": "minecraft:vindicator",
+      "equipment": {
+        "mainhand": "minecraft:iron_axe"
+      },
+      "health": 40,
+      "names": [
+        "Capitão Barba-Rala",
+        "Capitã Maré Cheia",
+        "Capitão Sete Nós",
+        "Capitã Dente de Sal"
+      ]
+    },
+    {
+      "role": "helmsman",
+      "entity": "minecraft:pillager"
+    },
+    {
+      "role": "gunner",
+      "entity": "minecraft:pillager",
+      "count": 6
+    },
+    {
+      "role": "sailor",
+      "entity": "minecraft:pillager",
+      "count": 3
+    },
+    {
+      "role": "lookout",
+      "entity": "minecraft:pillager"
+    },
+    {
+      "role": "marine",
+      "entity": "minecraft:pillager",
+      "count": 2
+    },
+    {
+      "role": "marine",
+      "entity": "minecraft:vindicator",
+      "equipment": {
+        "mainhand": "minecraft:iron_axe"
+      }
+    }
+  ],
+  "posts": [
+    {
+      "role": "lookout",
+      "pos": [
+        7,
+        24,
+        22
+      ]
+    },
+    {
+      "role": "captain",
+      "pos": [
+        4,
+        12,
+        32
+      ]
+    },
+    {
+      "role": "marine",
+      "pos": [
+        5,
+        8,
+        8
+      ]
+    },
+    {
+      "role": "marine",
+      "pos": [
+        7,
+        8,
+        8
+      ]
+    },
+    {
+      "role": "marine",
+      "pos": [
+        9,
+        12,
+        27
+      ]
+    }
+  ],
+  "spawns": [
+    {
+      "type": "sea",
+      "weight": 10,
+      "biomes": [
+        "#minecraft:is_ocean"
+      ]
+    }
+  ],
+  "allegiance": {
+    "faction": "pirates",
+    "hostile_to": [
+      "players",
+      "merchants"
+    ]
+  }
+}

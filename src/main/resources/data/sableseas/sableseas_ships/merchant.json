@@ -1,0 +1,192 @@
+{
+  "required_mods": [
+    "createbigcannons"
+  ],
+  "name": {
+    "translate": "ship.sableseas.merchant"
+  },
+  "model": {
+    "structure": "sableseas:ships/corsair",
+    "bow": "north",
+    "waterline": 5.33,
+    "glue": [
+      [
+        [
+          6,
+          2,
+          33
+        ],
+        [
+          6,
+          5,
+          33
+        ]
+      ]
+    ],
+    "replace": {
+      "minecraft:spruce_planks": "minecraft:oak_planks",
+      "minecraft:dark_oak_planks": "minecraft:spruce_planks",
+      "minecraft:stripped_spruce_log": "minecraft:stripped_oak_log",
+      "minecraft:dark_oak_log": "minecraft:spruce_log",
+      "minecraft:stripped_dark_oak_log": "minecraft:stripped_oak_log",
+      "minecraft:dark_oak_fence": "minecraft:oak_fence",
+      "minecraft:dark_oak_door": "minecraft:oak_door",
+      "minecraft:spruce_stairs": "minecraft:oak_stairs",
+      "minecraft:spruce_slab": "minecraft:oak_slab",
+      "minecraft:black_banner": "minecraft:white_banner",
+      "minecraft:red_bed": "minecraft:blue_bed"
+    },
+    "sails": {
+      "color": "#f3e6c8"
+    }
+  },
+  "handling": {
+    "speed": 6.2,
+    "acceleration": 0.9,
+    "turn_rate": 11,
+    "draft": 6,
+    "wind_influence": 0.4
+  },
+  "behavior": {
+    "stance": "evasive",
+    "sight": 128,
+    "preferred_range": 60,
+    "courage": 0.35,
+    "patrol_radius": 900
+  },
+  "gunnery": {
+    "round": "createbigcannons:shot",
+    "close_round": "createbigcannons:bag_of_grapeshot",
+    "close_range": 22,
+    "charge": 4,
+    "spread": 0.6,
+    "accuracy": 0.45,
+    "reload_ticks": 240
+  },
+  "crew": [
+    {
+      "role": "captain",
+      "entity": "minecraft:villager",
+      "nbt": {
+        "VillagerData": {
+          "type": "minecraft:swamp",
+          "profession": "minecraft:cartographer",
+          "level": 5
+        }
+      },
+      "names": [
+        "Mestre Anselmo",
+        "Mestra Quitéria"
+      ]
+    },
+    {
+      "role": "helmsman",
+      "entity": "minecraft:villager",
+      "nbt": {
+        "VillagerData": {
+          "type": "minecraft:savanna",
+          "profession": "minecraft:fisherman",
+          "level": 3
+        }
+      }
+    },
+    {
+      "role": "gunner",
+      "entity": "minecraft:villager",
+      "count": 4,
+      "nbt": {
+        "VillagerData": {
+          "type": "minecraft:plains",
+          "profession": "minecraft:weaponsmith",
+          "level": 2
+        }
+      }
+    },
+    {
+      "role": "sailor",
+      "entity": "minecraft:villager",
+      "count": 3,
+      "nbt": {
+        "VillagerData": {
+          "type": "minecraft:savanna",
+          "profession": "minecraft:leatherworker",
+          "level": 2
+        }
+      }
+    },
+    {
+      "role": "lookout",
+      "entity": "minecraft:villager",
+      "nbt": {
+        "VillagerData": {
+          "type": "minecraft:swamp",
+          "profession": "minecraft:fletcher",
+          "level": 2
+        }
+      }
+    },
+    {
+      "role": "marine",
+      "entity": "minecraft:iron_golem",
+      "count": 2,
+      "nbt": {
+        "PlayerCreated": false
+      }
+    }
+  ],
+  "posts": [
+    {
+      "role": "lookout",
+      "pos": [
+        7,
+        24,
+        22
+      ]
+    },
+    {
+      "role": "captain",
+      "pos": [
+        4,
+        12,
+        32
+      ]
+    },
+    {
+      "role": "marine",
+      "pos": [
+        5,
+        8,
+        8
+      ]
+    },
+    {
+      "role": "marine",
+      "pos": [
+        7,
+        8,
+        8
+      ]
+    },
+    {
+      "role": "marine",
+      "pos": [
+        9,
+        12,
+        27
+      ]
+    }
+  ],
+  "spawns": [
+    {
+      "type": "sea",
+      "weight": 8,
+      "biomes": [
+        "#minecraft:is_ocean"
+      ]
+    }
+  ],
+  "allegiance": {
+    "faction": "merchants",
+    "hostile_to": []
+  }
+}

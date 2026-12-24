@@ -1,0 +1,243 @@
+{
+  "required_mods": [
+    "createbigcannons"
+  ],
+  "name": {
+    "translate": "ship.sableseas.ghost"
+  },
+  "model": {
+    "structure": "sableseas:ships/corsair",
+    "bow": "north",
+    "waterline": 5.33,
+    "glue": [
+      [
+        [
+          6,
+          2,
+          33
+        ],
+        [
+          6,
+          5,
+          33
+        ]
+      ]
+    ],
+    "replace": {
+      "minecraft:spruce_planks": "minecraft:dark_oak_planks",
+      "minecraft:dark_oak_planks": "minecraft:warped_planks",
+      "minecraft:stripped_spruce_log": "minecraft:stripped_warped_stem",
+      "minecraft:dark_oak_log": "minecraft:warped_stem",
+      "minecraft:stripped_dark_oak_log": "minecraft:stripped_warped_stem",
+      "minecraft:dark_oak_fence": "minecraft:warped_fence",
+      "minecraft:lantern": "minecraft:soul_lantern",
+      "minecraft:red_bed": "minecraft:black_bed"
+    },
+    "sails": {
+      "color": "#3f6f6a",
+      "fabric": 0
+    }
+  },
+  "handling": {
+    "speed": 7.6,
+    "acceleration": 0.9,
+    "turn_rate": 11,
+    "draft": 6,
+    "wind_influence": 0
+  },
+  "behavior": {
+    "stance": "aggressive",
+    "sight": 120,
+    "preferred_range": 32,
+    "courage": 1,
+    "patrol_radius": 500,
+    "shouts": true
+  },
+  "gunnery": {
+    "round": "createbigcannons:shot",
+    "close_round": "createbigcannons:bag_of_grapeshot",
+    "close_range": 22,
+    "charge": 4,
+    "spread": 0.6,
+    "accuracy": 0.7,
+    "reload_ticks": 200
+  },
+  "crew": [
+    {
+      "role": "captain",
+      "entity": "minecraft:wither_skeleton",
+      "health": 40,
+      "names": [
+        "O Holandês"
+      ]
+    },
+    {
+      "role": "helmsman",
+      "entity": "minecraft:skeleton",
+      "nbt": {
+        "ArmorItems": [
+          {},
+          {},
+          {},
+          {
+            "id": "minecraft:leather_helmet",
+            "count": 1,
+            "components": {
+              "minecraft:unbreakable": {},
+              "minecraft:dyed_color": {
+                "rgb": 2372666
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "role": "gunner",
+      "entity": "minecraft:skeleton",
+      "count": 6,
+      "nbt": {
+        "ArmorItems": [
+          {},
+          {},
+          {},
+          {
+            "id": "minecraft:leather_helmet",
+            "count": 1,
+            "components": {
+              "minecraft:unbreakable": {},
+              "minecraft:dyed_color": {
+                "rgb": 2372666
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "role": "sailor",
+      "entity": "minecraft:skeleton",
+      "count": 2,
+      "nbt": {
+        "ArmorItems": [
+          {},
+          {},
+          {},
+          {
+            "id": "minecraft:leather_helmet",
+            "count": 1,
+            "components": {
+              "minecraft:unbreakable": {},
+              "minecraft:dyed_color": {
+                "rgb": 2372666
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "role": "lookout",
+      "entity": "minecraft:stray",
+      "nbt": {
+        "ArmorItems": [
+          {},
+          {},
+          {},
+          {
+            "id": "minecraft:leather_helmet",
+            "count": 1,
+            "components": {
+              "minecraft:unbreakable": {},
+              "minecraft:dyed_color": {
+                "rgb": 2372666
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "role": "marine",
+      "entity": "minecraft:skeleton",
+      "count": 3,
+      "nbt": {
+        "ArmorItems": [
+          {},
+          {},
+          {},
+          {
+            "id": "minecraft:leather_helmet",
+            "count": 1,
+            "components": {
+              "minecraft:unbreakable": {},
+              "minecraft:dyed_color": {
+                "rgb": 2372666
+              }
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "posts": [
+    {
+      "role": "lookout",
+      "pos": [
+        7,
+        24,
+        22
+      ]
+    },
+    {
+      "role": "captain",
+      "pos": [
+        4,
+        12,
+        32
+      ]
+    },
+    {
+      "role": "marine",
+      "pos": [
+        5,
+        8,
+        8
+      ]
+    },
+    {
+      "role": "marine",
+      "pos": [
+        7,
+        8,
+        8
+      ]
+    },
+    {
+      "role": "marine",
+      "pos": [
+        9,
+        12,
+        27
+      ]
+    }
+  ],
+  "spawns": [
+    {
+      "type": "sea",
+      "weight": 4,
+      "biomes": [
+        "#minecraft:is_deep_ocean"
+      ],
+      "night_only": true
+    }
+  ],
+  "allegiance": {
+    "faction": "ghosts",
+    "hostile_to": [
+      "players",
+      "pirates",
+      "merchants"
+    ]
+  }
+}

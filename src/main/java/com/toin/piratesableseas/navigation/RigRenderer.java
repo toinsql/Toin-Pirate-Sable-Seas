@@ -115,8 +115,7 @@ public final class RigRenderer implements BlockEntityRenderer<RigEntity> {
                 }
                 box(vc,pose.last(),light,0,0,0,.15,.15,.12,0xe9b552);
             } else if (r.kind==Rig.RUDDER) {
-                box(vc,pose.last(),light,0,0,0,.2,1,1,0x97653c);
-                for(int sign:new int[]{-1,1}) box(vc,pose.last(),light,0,sign*.32,0,.25,.1,1.015,0x514743);
+                blade(vc,pose.last(),light);
             } else if (r.hasSail) {
                 var m=motion(r,now);
                 pose.mulPose(Axis.YP.rotationDegrees((float)-m.angle));
@@ -295,7 +294,12 @@ public final class RigRenderer implements BlockEntityRenderer<RigEntity> {
     }
     private static final int[] NORMALS = {0,0,-1, 0,0,1, -1,0,0, 1,0,0, 0,-1,0, 0,1,0};
     private static final int[] FACES = {0,2,3,1,4,5,7,6,0,4,6,2,1,3,7,5,0,1,5,4,2,6,7,3};
-    static void box(VertexConsumer vc,PoseStack.Pose pose,int light,double x,double y,double z,
+    public static void blade(MultiBufferSource source,PoseStack.Pose pose,int light) { blade(source.getBuffer(FABRIC),pose,light); }
+    private static void blade(VertexConsumer vc,PoseStack.Pose pose,int light) {
+        box(vc,pose,light,0,0,0,.2,1,1,0x97653c);
+        for(int sign:new int[]{-1,1}) box(vc,pose,light,0,sign*.32,0,.25,.1,1.015,0x514743);
+    }
+    public static void box(VertexConsumer vc,PoseStack.Pose pose,int light,double x,double y,double z,
                             double w,double h,double d,int color) {
         for (int i=0;i<FACES.length;i++) {
             int b=FACES[i];

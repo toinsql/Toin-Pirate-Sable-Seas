@@ -9,6 +9,8 @@ import net.minecraft.resources.ResourceLocation;
 import static com.toin.piratesableseas.navigation.RigRenderer.box;
 
 public final class DeckWheelRenderer implements BlockEntityRenderer<DeckWheel.Drive> {
+    /** Wheel degrees for each degree of rudder. */
+    public static final float RATIO=SailingMath.RATIO;
     private static RenderType texture(String name) {
         return RenderType.entitySolid(ResourceLocation.withDefaultNamespace("textures/block/"+name+".png"));
     }
@@ -21,15 +23,6 @@ public final class DeckWheelRenderer implements BlockEntityRenderer<DeckWheel.Dr
         return new net.minecraft.world.phys.AABB(wheel.getBlockPos()).inflate(1);
     }
     @Override public void render(DeckWheel.Drive wheel,float pt,PoseStack pose,MultiBufferSource buffers,int light,int overlay) {
-        pose.pushPose();
-        pose.translate(.5,1.12,.5);
-        pose.mulPose(Axis.YP.rotationDegrees(-wheel.getBlockState().getValue(DeckWheel.FACING).toYRot()));
-        pose.translate(0,0,.42);
-        var wood=buffers.getBuffer(WOOD);
-        box(wood,pose.last(),light,0,-.59,-.41,.30,1.05,.31,0x826150);
-        box(wood,pose.last(),light,0,-1.03,-.41,.65,.18,.63,0x523b37);
-        box(wood,pose.last(),light,0,0,-.26,.28,.28,.66,0x795144);
-        pose.pushPose();
         float angle=wheel.getInteractionAngle(pt)*DeckWheel.shaftSign(wheel.getBlockState().getValue(DeckWheel.FACING));
         var local=Minecraft.getInstance();
         var control=WheelControl.client;
@@ -41,6 +34,27 @@ public final class DeckWheelRenderer implements BlockEntityRenderer<DeckWheel.Dr
             }
             angle=preview.sample(wheel.getLevel().getGameTime()+(double)pt,angle,key);
         }
+        pose.pushPose();
+        draw(wheel.getBlockState().getValue(DeckWheel.FACING),angle,pose,buffers,light);
+        var mc=Minecraft.getInstance();
+        if(wheel.getLevel().getEntity(wheel.operator) instanceof net.minecraft.client.player.AbstractClientPlayer player
+                && !player.isInvisible() && !(player==mc.player && mc.options.hideGui && mc.options.getCameraType().isFirstPerson())) {
+            var grip=grips.computeIfAbsent(wheel,k->new WheelGrip());
+            grip.solve(wheel.getLevel().getGameTime()+pt,angle);
+            WheelArms.render(grip,player,pose,buffers,light);
+        }
+        pose.popPose();
+    }
+    /** The wheel alone, for the renderer above and for the wheels in the hands of NPC crews. Leaves the pose at its hub. */
+    public static void draw(net.minecraft.core.Direction facing,float angle,PoseStack pose,MultiBufferSource buffers,int light) {
+        pose.translate(.5,1.12,.5);
+        pose.mulPose(Axis.YP.rotationDegrees(-facing.toYRot()));
+        pose.translate(0,0,.42);
+        var wood=buffers.getBuffer(WOOD);
+        box(wood,pose.last(),light,0,-.59,-.41,.30,1.05,.31,0x826150);
+        box(wood,pose.last(),light,0,-1.03,-.41,.65,.18,.63,0x523b37);
+        box(wood,pose.last(),light,0,0,-.26,.28,.28,.66,0x795144);
+        pose.pushPose();
         pose.mulPose(Axis.ZP.rotationDegrees(-angle));
         for(int i=0;i<16;i++) {
             box(wood,pose.last(),light,0,.44,0,.19,.085,.09,0xb07554);
@@ -58,14 +72,6 @@ public final class DeckWheelRenderer implements BlockEntityRenderer<DeckWheel.Dr
         }
         box(brass,pose.last(),light,0,0,0,.19,.19,.19,0xffda93);
         box(buffers.getBuffer(MARK),pose.last(),light,0,.56,0,.086,.12,.086,0xf1ffff);
-        pose.popPose();
-        var mc=Minecraft.getInstance();
-        if(wheel.getLevel().getEntity(wheel.operator) instanceof net.minecraft.client.player.AbstractClientPlayer player
-                && !player.isInvisible() && !(player==mc.player && mc.options.hideGui && mc.options.getCameraType().isFirstPerson())) {
-            var grip=grips.computeIfAbsent(wheel,k->new WheelGrip());
-            grip.solve(wheel.getLevel().getGameTime()+pt,angle);
-            WheelArms.render(grip,player,pose,buffers,light);
-        }
         pose.popPose();
     }
     private final java.util.WeakHashMap<DeckWheel.Drive,WheelGrip> grips=new java.util.WeakHashMap<>();

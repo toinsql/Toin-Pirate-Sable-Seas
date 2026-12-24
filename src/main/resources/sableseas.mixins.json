@@ -6,6 +6,7 @@
   "mixins": [
     "RudderBearingMixin",
     "CannonImpactMixin",
+    "CrewSaveMixin",
     "BoatItemWaveMixin",
     "BoatWaveMixin",
     "EntityWaveMixin",
@@ -24,6 +25,7 @@
     "client.SableTrackingMixin",
     "client.CapstanCameraMixin",
     "client.CapstanBodyRenderMixin",
+    "client.CrewGestureMixin",
     "client.BoatRenderMixin",
     "client.BoatRiderRenderMixin",
     "client.CameraWaveMixin",

@@ -1,0 +1,32 @@
+{
+  "selector": "sableseas:crew_fixture",
+  "properties": {
+    "sable:mass": 1
+  },
+  "overrides": {
+    "weight=0": {
+      "sable:mass": 0
+    },
+    "weight=1": {
+      "sable:mass": 0.25
+    },
+    "weight=2": {
+      "sable:mass": 0.5
+    },
+    "weight=3": {
+      "sable:mass": 1
+    },
+    "weight=4": {
+      "sable:mass": 2
+    },
+    "weight=5": {
+      "sable:mass": 3
+    },
+    "weight=6": {
+      "sable:mass": 4
+    },
+    "weight=7": {
+      "sable:mass": 8
+    }
+  }
+}

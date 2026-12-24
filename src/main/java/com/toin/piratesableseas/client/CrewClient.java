@@ -1,0 +1,78 @@
+package com.toin.piratesableseas.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.toin.piratesableseas.crew.*;
+import net.minecraft.client.model.*;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.event.*;
+import net.neoforged.neoforge.common.NeoForge;
+
+/** What the crew looks like at work. Any mob with two arms gets the full gestures, villagers do what theirs allow. */
+public final class CrewClient {
+    private CrewClient() {}
+
+    static void init(IEventBus mod) {
+        mod.addListener((EntityRenderersEvent.RegisterRenderers event)->
+                event.registerBlockEntityRenderer(Fixture.TYPE.get(),FixtureRenderer::new));
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event)->CrewPose.forget());
+    }
+
+    /** Runs right after the vanilla animation of every living model. */
+    public static void gesture(LivingEntity entity,EntityModel<?> model,float age) {
+        var pose=CrewPose.of(entity.getId());
+        if(pose==null) return;
+        if(model instanceof HumanoidModel<?> m) arms(pose.doing(),age,entity,m.rightArm,m.leftArm);
+        else if(model instanceof IllagerModel<?> m) {
+            var root=m.root();
+            root.getChild("arms").visible=false;
+            var right=root.getChild("right_arm");
+            var left=root.getChild("left_arm");
+            right.visible=left.visible=true;
+            arms(pose.doing(),age,entity,right,left);
+        } else if(model instanceof VillagerModel<?> m) {
+            var arms=m.root().getChild("arms");
+            arms.xRot=switch(pose.doing()) {
+                case HELM -> -1.05f+.08f*Mth.sin(age*.12f);
+                case HAUL, SWAB -> -.95f+.35f*Mth.sin(age*.33f);
+                case HAMMER -> -.9f+.4f*Mth.sin(age*.7f);
+                case CARRY, LAY -> -.98f;
+                case POINT, SPY -> -1.3f;
+                case YIELD -> -2.4f;
+                case NONE -> arms.xRot;
+            };
+        }
+    }
+    private static void arms(CrewPose.Act act,float age,LivingEntity entity,ModelPart right,ModelPart left) {
+        switch(act) {
+            case HELM -> {
+                float sway=.22f*Mth.sin(age*.09f);
+                set(right,-1.32f+sway,-.30f,.06f);
+                set(left,-1.32f-sway,.30f,-.06f);
+            }
+            case HAUL -> {
+                set(right,-1.75f+.55f*Mth.sin(age*.3f),-.18f,0);
+                set(left,-1.75f-.55f*Mth.sin(age*.3f),.18f,0);
+            }
+            case SWAB -> {
+                float push=.4f*Mth.sin(age*.24f);
+                set(right,-1.15f+push,-.45f,0);
+                set(left,-1.3f+push,.35f,0);
+            }
+            case CARRY -> { set(right,-.98f,-.35f,0); set(left,-.98f,.35f,0); }
+            case LAY -> { set(right,-1.15f+.04f*Mth.sin(age*.08f),-.12f,0); set(left,-.55f,.2f,0); }
+            case POINT -> { set(right,-1.52f+.05f*Mth.sin(age*.15f),.05f,0); set(left,-.3f,0,-.5f); }
+            case SPY -> { set(right,-1.95f,-.42f,0); set(left,-1.8f,.45f,0); }
+            case HAMMER -> { set(right,-1.9f+.95f*Math.abs(Mth.sin(age*.34f)),-.1f,0); set(left,-1.05f,.25f,0); }
+            case YIELD -> {
+                float shake=.05f*Mth.sin(age*.9f+entity.getId());
+                set(right,-2.9f+shake,0,.28f);
+                set(left,-2.9f-shake,0,-.28f);
+            }
+            case NONE -> {}
+        }
+    }
+    private static void set(ModelPart part,float x,float y,float z) { part.xRot=x; part.yRot=y; part.zRot=z; }
+}

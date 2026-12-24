@@ -1,0 +1,723 @@
+package com.toin.piratesableseas.crew;
+
+import com.toin.piratesableseas.api.crew.*;
+import com.toin.piratesableseas.crew.CrewPose.Act;
+import com.toin.piratesableseas.flood.ShipFloodManager;
+import com.toin.piratesableseas.hull.HullDamageData;
+import com.toin.piratesableseas.navigation.CrewRig;
+import dev.ryanhcode.sable.Sable;
+import dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle;
+import dev.ryanhcode.sable.sublevel.*;
+import java.util.*;
+import net.minecraft.core.*;
+import net.minecraft.nbt.*;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.*;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
+import org.joml.Vector3d;
+
+/**
+ * A crew and the ship under it. Sable owns the hull. This class decides who stands where, keeps the machines
+ * simulated while somebody works them and hands everything back as real blocks when nobody does.
+ */
+public final class CrewShip implements CrewedShip {
+    static final String DATA="sableseas_crew";
+    private static final ShipDefinition.Handling HANDLING=ShipDefinition.Handling.DEFAULT;
+    final CrewFleet fleet;
+    final ServerLevel level;
+    final ServerSubLevel ship;
+    /** Plot positions change when Sable reloads a ship, so whatever is saved counts from here. */
+    final BlockPos anchor;
+    final DeckMap deck;
+    final Direction bow;
+    final ResourceLocation id;
+    final ShipDefinition def;
+    final SeaPilot pilot;
+    private final String faction;
+    /** Structure corner, from the anchor. */
+    private final BlockPos corner;
+    final List<Sailor> sailors=new ArrayList<>();
+    final List<Station> stations=new ArrayList<>();
+    CaptainBrain brain;
+    ResourceLocation brainId;
+    Quarry quarry;
+    Vec3 home;
+    private Mood mood=Mood.PATROL;
+    private boolean active=true,watched=true,rigged;
+    private int strength;
+    private Vec3 position=Vec3.ZERO,velocity=Vec3.ZERO;
+    private double heading,flood,wet=1,length=16,sails=1,reach=-1;
+    private long alarm=-10_000,hit=-10_000,nextShot,scanned=Long.MIN_VALUE,quiet;
+    private int salvo,salvos;
+    private List<Player> boarders=List.of();
+    private final Set<UUID> grudges=new HashSet<>();
+
+    CrewShip(CrewFleet fleet,ServerSubLevel ship,ResourceLocation id,ShipDefinition def,String faction,Direction bow,BlockPos corner) {
+        this.fleet=fleet;
+        this.ship=ship;
+        this.id=id;
+        this.def=def;
+        this.faction=faction;
+        level=fleet.level;
+        anchor=ship.getPlot().getCenterBlock();
+        this.corner=corner;
+        deck=new DeckMap(level);
+        this.bow=bow!=null?bow:guessBow();
+        measure();
+        home=position;
+        pilot=new SeaPilot(this);
+        scan();
+        if(def==null) mood=Mood.MANUAL;
+        else CrewFleet.command(this,def.behavior().brain());
+    }
+
+    // ------------------------------------------------------------ state
+    @Override public boolean active() { return active && !ship.isRemoved(); }
+    @Override public Optional<ResourceLocation> definition() { return Optional.ofNullable(id); }
+    @Override public ServerLevel level() { return level; }
+    @Override public ServerSubLevel ship() { return ship; }
+    @Override public String faction() { return faction; }
+    @Override public Vec3 position() { return position; }
+    /** Blocks per tick, as every entity in the game. */
+    @Override public Vec3 velocity() { return velocity; }
+    @Override public double heading() { return heading; }
+    @Override public double flooding() { return flood; }
+    @Override public Mood mood() { return mood; }
+    @Override public void mood(Mood next) {
+        if(mood==next) return;
+        mood=next;
+        if(next==Mood.CHASE || next==Mood.ENGAGE) alarm=level.getGameTime();
+    }
+    @Override public List<Mob> crew() { return sailors.stream().map(s->s.mob).filter(Objects::nonNull).toList(); }
+    @Override public List<CrewStation> stations() { return List.copyOf(stations); }
+    ShipDefinition.Handling handling() { return def==null?HANDLING:def.handling(); }
+    ShipDefinition.Gunnery gunnery() { return def==null?ShipDefinition.Gunnery.DEFAULT:def.gunnery(); }
+    ShipDefinition.Behavior behavior() { return def==null?ShipDefinition.Behavior.DEFAULT:def.behavior(); }
+    Component name() { return def==null?Component.translatable("ship.sableseas.unnamed"):def.name(); }
+    double draft() { return handling().draft(); }
+    double speed() { return velocity.horizontalDistance()*20; }
+    double length() { return length; }
+    double wetness() { return wet; }
+    boolean afloat() { return wet>.3; }
+    /** Degrees between the ship's own grid and the world. */
+    double turn() { return Seamanship.wrap(heading-bow.toYRot()); }
+    double bearing(Vec3 point) { return Seamanship.heading(point.x-position.x,point.z-position.z); }
+    boolean boarding(SubLevel other) { return quarry!=null && quarry.ship==other; }
+    boolean alarmed() { return level.getGameTime()-alarm<200; }
+    boolean underFire() { return level.getGameTime()-hit<160; }
+    boolean resting() { return mood==Mood.STRUCK || mood==Mood.SINKING; }
+    double strengthLeft() { return strength==0?0:(double)sailors.size()/strength; }
+    double rigging() { return sails; }
+    List<Player> boarders() { return boarders; }
+
+    @Override public double speedLimit() {
+        var h=handling();
+        var wind=CrewRig.wind(level,anchor);
+        double run=Seamanship.sail(heading-Seamanship.heading(wind.x,wind.z));
+        double canvas=1;
+        double area=0,set=0;
+        for(var s:stations) if(s instanceof Station.Winch w) { area+=w.area(); set+=w.area()*w.canvas()*w.condition(); }
+        if(area>0) canvas=.2+.8*set/area;
+        return h.speed()*CrewConfig.speed.get()*(1-h.windInfluence()*(1-run))*canvas*(1-.75*Math.min(1,flood/.6));
+    }
+    Vec3 velocityAt(Vec3 point) {
+        var spin=ship.latestAngularVelocity;
+        var arm=new Vector3d(point.x-position.x,point.y-position.y,point.z-position.z);
+        var v=new Vector3d(spin).cross(arm).add(ship.latestLinearVelocity).div(20);
+        return v.isFinite()?new Vec3(v.x,v.y,v.z):velocity;
+    }
+    Vec3 motion(LivingEntity who) {
+        var under=Sable.HELPER.getTrackingOrVehicleSubLevel(who);
+        var root=who.getRootVehicle();
+        if(under instanceof ServerSubLevel s) {
+            var v=s.latestLinearVelocity;
+            return new Vec3(v.x/20,0,v.z/20);
+        }
+        return new Vec3(root.getX()-root.xo,0,root.getZ()-root.zo);
+    }
+
+    private void measure() {
+        var pose=ship.logicalPose();
+        var p=pose.position();
+        position=new Vec3(p.x,p.y,p.z);
+        var f=pose.transformNormal(new Vector3d(bow.getStepX(),0,bow.getStepZ()));
+        heading=Seamanship.heading(f.x,f.z);
+        var body=RigidBodyHandle.of(ship);
+        if(body!=null && body.isValid()) {
+            var v=body.getLinearVelocity(new Vector3d());
+            velocity=new Vec3(v.x/20,v.y/20,v.z/20);
+        }
+    }
+    private void sound() {
+        var box=ship.boundingBox();
+        double surface=fleet.surface(position.x,position.y,position.z);
+        var up=ship.logicalPose().transformNormal(new Vector3d(0,1,0));
+        wet=up.y<.35?0:Math.clamp((surface-box.minY())/Math.max(1.5,draft()*.7),0,1);
+        var plot=ship.getPlot().getBoundingBox();
+        length=plot==null?16:Math.max(plot.maxX()-plot.minX(),plot.maxZ()-plot.minZ())+1;
+        double area=0,sound=0;
+        for(var s:stations) if(s instanceof Station.Winch w) { area+=w.area(); sound+=w.area()*w.condition(); }
+        sails=area==0?1:sound/area;
+        var hold=ShipFloodManager.status(level,ship.getUniqueId().toString());
+        flood=hold==null || hold.interiorCells()==0?0:Math.min(1,hold.volume()/hold.interiorCells());
+    }
+    private Direction guessBow() {
+        Direction wheel=null;
+        for(var entity:machines()) {
+            if(CrewRig.canvas(entity)) return CrewRig.front(entity);
+            if(entity instanceof FixtureEntity f) { if(f.isCore() && f.kind()==FixtureEntity.Kind.HELM) wheel=f.facing.getOpposite(); }
+            else if(Station.Wheel.wheel(entity.getBlockState()))
+                wheel=entity.getBlockState().getValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING).getOpposite();
+        }
+        return wheel==null?Direction.NORTH:wheel;
+    }
+    private List<net.minecraft.world.level.block.entity.BlockEntity> machines() {
+        var found=new ArrayList<net.minecraft.world.level.block.entity.BlockEntity>();
+        for(var holder:ship.getPlot().getLoadedChunks()) found.addAll(holder.getChunk().getBlockEntities().values());
+        return found;
+    }
+
+    /** Finds every machine a crew can work. Stations already known keep their people. */
+    void scan() {
+        scanned=level.getGameTime();
+        for(var it=stations.iterator();it.hasNext();) {
+            var s=it.next();
+            if(s.present()) continue;
+            if(s.worker!=null) s.worker.leave();
+            it.remove();
+        }
+        var known=new HashSet<BlockPos>();
+        stations.forEach(s->{ if(!(s instanceof Station.Post) && !(s instanceof Station.Errand)) known.add(s.pos); });
+        for(var entity:machines()) {
+            var pos=entity.getBlockPos();
+            if(known.contains(pos)) continue;
+            Station found=null;
+            if(entity instanceof FixtureEntity f) {
+                if(f.isCore()) found=f.kind()==FixtureEntity.Kind.HELM?Station.Wheel.find(this,pos):Station.Gun.find(this,pos);
+            } else if(CrewRig.winch(entity)) { if(CrewRig.sail(entity)!=null) found=new Station.Winch(this,pos); }
+            else if(CannonBridge.mount(entity)) found=Station.Gun.find(this,pos);
+            else if(Station.Wheel.wheel(entity.getBlockState())) found=Station.Wheel.find(this,pos);
+            if(found!=null) { stations.add(found); known.add(pos); }
+        }
+        if(def!=null && corner!=null && stations.stream().noneMatch(s->s instanceof Station.Post))
+            for(var post:def.posts()) stations.add(new Station.Post(this,anchor.offset(corner).offset(post.pos()),post.role()));
+        rigged=stations.stream().anyMatch(s->s instanceof Station.Wheel);
+    }
+    Station.Wheel wheel() {
+        for(var s:stations) if(s instanceof Station.Wheel w) return w;
+        return null;
+    }
+    /** Without a hand on the wheel she only drifts. Hulls that never had one steer by themselves. */
+    double steering() { var w=wheel(); return w==null || w.manned()?1:0; }
+
+    // ------------------------------------------------------------ the ship's day
+    void tick() {
+        long now=level.getGameTime();
+        measure();
+        watched=!ship.getTrackingPlayers().isEmpty();
+        deck.refresh();
+        if(now%20==ship.getRuntimeId()%20) sound();
+        if(now-scanned>200 || now<scanned) scan();
+        for(var it=List.copyOf(sailors).iterator();it.hasNext();) {
+            var s=it.next();
+            if(s.tick(watched)) continue;
+            s.leave();
+            sailors.remove(s);
+            if(s.mob!=null && !s.mob.isAlive()) alarm=now;
+        }
+        if(sailors.isEmpty()) {
+            if(def!=null || strength>0) finish(CrewedShipEvent.Defeated.Cause.CREW_LOST);
+            return;
+        }
+        strength=Math.max(strength,sailors.size());
+        if(quarry!=null) {
+            quarry.update();
+            if(quarry.gone()) quarry=null;
+        }
+        if((now+ship.getRuntimeId())%10==0) {
+            welcome();
+            if(!judge()) return;
+            muster();
+        }
+        if((now+ship.getRuntimeId())%5==0) {
+            if(brain!=null && !resting()) brain.think(this);
+            pilot.look();
+            pilot.trim(stations);
+        }
+        for(var s:List.copyOf(stations)) s.tick(watched);
+        stations.removeIf(s->s instanceof Station.Errand e && e.over && e.worker==null);
+        boolean held=!resting() && (rigged?wheel()!=null && wheel().simulated():!sailors.isEmpty() && def!=null);
+        CrewRig.pilot(ship,held);
+        var w=wheel();
+        if(held && (w==null || w.manned())) {
+            pilot.steer();
+            if(w!=null) w.rudder(pilot.rudder);
+        } else pilot.drift();
+        gunnery(now);
+    }
+
+    /** Notices players who came aboard uninvited. */
+    private void welcome() {
+        long now=level.getGameTime();
+        var found=new ArrayList<Player>();
+        for(var player:level.players()) {
+            if(player.isSpectator() || player.isCreative() || !player.isAlive() || player.distanceToSqr(position)>96*96) continue;
+            if(Sable.HELPER.getTrackingOrVehicleSubLevel(player)==ship && hostile(player)) found.add(player);
+        }
+        if(!found.isEmpty() && boarders.isEmpty()) shout("boarders");
+        boarders=found;
+        if(found.isEmpty() || resting()) return;
+        alarm=now;
+        var fighters=new ArrayList<>(sailors);
+        fighters.removeIf(s->s.mob==null);
+        fighters.sort(Comparator.comparingDouble(s->rank(s)*6+s.mob.distanceTo(nearest(s,found))));
+        int calls=2+3*found.size();
+        for(var s:fighters) {
+            var foe=nearest(s,found);
+            boolean cornered=s.mob.distanceToSqr(foe)<16;
+            boolean steers=s.post instanceof Station.Wheel;
+            if(steers && !cornered) continue;
+            if(calls-->0 || cornered) s.unleash(foe,70);
+        }
+    }
+    private static Player nearest(Sailor s,List<Player> players) {
+        return players.stream().min(Comparator.comparingDouble(p->p.distanceToSqr(s.mob))).orElseThrow();
+    }
+    private static int rank(Sailor s) {
+        return switch(s.role) { case MARINE -> 0; case SAILOR -> 1; case CAPTAIN,LOOKOUT -> 2; case GUNNER -> 3; case HELMSMAN -> 5; };
+    }
+
+    /** Sinking and giving up. Returns false when there is no crew any more. */
+    private boolean judge() {
+        if(mood==Mood.MANUAL) return true;
+        if(flood>.66 || flood>.4 && !afloat()) {
+            shout("abandon");
+            mood=Mood.SINKING;
+            finish(CrewedShipEvent.Defeated.Cause.SUNK);
+            return false;
+        }
+        double courage=behavior().courage();
+        boolean broken=sailors.size()<=Math.max(1,strength*.25) || sailors.size()<=strength*.4 && flood>.35;
+        if(mood!=Mood.STRUCK && broken && courage<.95 && (!boarders.isEmpty() || underFire())
+                && level.random.nextDouble()<.12*(1.4-courage)) strike();
+        return true;
+    }
+    void strike() {
+        mood=Mood.STRUCK;
+        quarry=null;
+        shout("struck");
+        for(var s:sailors) { s.leave(); s.show(Act.YIELD,BlockPos.ZERO); s.look=null; }
+        handOver();
+        CrewRig.pilot(ship,false);
+        NeoForge.EVENT_BUS.post(new CrewedShipEvent.Struck(this));
+    }
+    /** Every machine becomes real at once. */
+    private void handOver() {
+        for(var s:stations) { var core=s.core(); if(core!=null) core.restore(null); }
+    }
+    void finish(CrewedShipEvent.Defeated.Cause cause) {
+        if(!active) return;
+        active=false;
+        for(var s:List.copyOf(sailors)) s.discharge();
+        handOver();
+        CrewRig.pilot(ship,false);
+        var tag=ship.getUserDataTag();
+        if(tag!=null && tag.contains(DATA)) {
+            tag=tag.copy();
+            tag.remove(DATA);
+            ship.setUserDataTag(tag);
+        }
+        fleet.dismiss(this);
+        NeoForge.EVENT_BUS.post(new CrewedShipEvent.Defeated(this,cause));
+        if(cause==CrewedShipEvent.Defeated.Cause.CREW_LOST) tell(Component.translatable("message.sableseas.crew.taken",name()),72);
+        sailors.clear();
+        stations.clear();
+    }
+    /** The chunk goes to sleep. The mobs travel in the ship's own save. */
+    void unload() {
+        active=false;
+        CrewRig.pilot(ship,false);
+        for(var s:sailors) if(s.mob!=null && !s.mob.isRemoved()) s.mob.discard();
+    }
+
+    // ------------------------------------------------------------ who does what
+    private List<Sailor> spare(java.util.function.Predicate<Sailor> fit) {
+        var list=new ArrayList<Sailor>();
+        for(var s:sailors) if(s.ready() && !s.pinned && s.post==null && fit.test(s)) list.add(s);
+        return list;
+    }
+    private void fill(Station station,Role... roles) {
+        if(station.worker!=null) return;
+        for(var role:roles) {
+            var hands=spare(s->s.role==role);
+            if(hands.isEmpty()) continue;
+            station.take(closest(hands,station.stand));
+            return;
+        }
+    }
+    private static Sailor closest(List<Sailor> hands,Vec3 to) {
+        return hands.stream().min(Comparator.comparingDouble(s->s.local.distanceToSqr(to))).orElseThrow();
+    }
+    private void muster() {
+        if(resting()) return;
+        boolean action=quarry!=null;
+        // Errands first: they are born from what is broken right now.
+        chores();
+        var wheel=wheel();
+        if(wheel!=null) fill(wheel,Role.HELMSMAN,Role.CAPTAIN,Role.SAILOR,Role.MARINE,Role.GUNNER,Role.LOOKOUT);
+
+        var guns=new ArrayList<Station.Gun>();
+        for(var s:stations) if(s instanceof Station.Gun g) guns.add(g);
+        if(action) {
+            double bearing=quarry.bearing();
+            var value=new IdentityHashMap<Station.Gun,Double>();
+            for(var g:guns) {
+                var beam=g.beam();
+                double bears=Math.cos(Math.toRadians(Seamanship.wrap(Seamanship.heading(beam.x,beam.z)-bearing)));
+                value.put(g,bears+(g.worker!=null?.45:0)+(g.loaded()?.1:0));
+            }
+            guns.sort(Comparator.comparingDouble(g->-value.get(g)));
+            int hands=(int)sailors.stream().filter(s->s.ready() && !s.pinned && s.role==Role.GUNNER).count();
+            int serve=Math.min(guns.size(),Math.max((hands+1)/2,Math.min(hands,(guns.size()+1)/2)));
+            for(int i=serve;i<guns.size();i++) if(guns.get(i).worker!=null && !guns.get(i).worker.pinned) guns.get(i).worker.leave();
+            for(var g:guns.subList(0,serve)) fill(g,Role.GUNNER,Role.MARINE);
+            for(var g:guns.subList(0,serve)) {
+                if(g.worker==null || g.mate!=null) continue;
+                var spare=spare(s->s.role==Role.GUNNER);
+                if(!spare.isEmpty()) g.help(closest(spare,g.stand));
+            }
+        } else for(var g:guns) {
+            // In quiet waters a gun is loaded, secured and left alone, which makes it a real cannon again.
+            if(g.phase!=CannonDrill.READY) fill(g,Role.GUNNER);
+            else if(g.worker!=null && !g.worker.pinned && !alarmed()) g.worker.leave();
+        }
+
+        Station.Winch slack=null;
+        double most=.12;
+        for(var s:stations) if(s instanceof Station.Winch w) {
+            if(w.worker!=null) { if(w.pending()<.08 && w.worker.arrived() && !w.worker.pinned && !w.worker.busy()) w.worker.leave(); continue; }
+            double pending=w.pending();
+            if(pending>most) { most=pending; slack=w; }
+        }
+        if(slack!=null) fill(slack,action?new Role[]{Role.SAILOR,Role.MARINE}:new Role[]{Role.SAILOR,Role.MARINE,Role.GUNNER});
+        for(var s:List.copyOf(stations)) {
+            if(s instanceof Station.Post p) fill(p,p.role);
+            if(s instanceof Station.Errand e) fill(e,Role.SAILOR,Role.MARINE,Role.GUNNER);
+        }
+        idle(action);
+    }
+    /** People without a post still behave like people: they look at the enemy, shoot from the rail or stroll about. */
+    private void idle(boolean action) {
+        for(var s:sailors) {
+            if(!s.ready() || s.post!=null) { if(s.post==null) s.look=null; continue; }
+            s.show(action && s.role==Role.CAPTAIN?Act.POINT:Act.NONE,BlockPos.ZERO);
+            s.look=action?quarry.at:null;
+            if(!s.arrived() || level.random.nextInt(action?14:9)!=0) continue;
+            var step=s.local.add(level.random.nextInt(9)-4,0,level.random.nextInt(13)-6);
+            var cell=deck.settle(step);
+            if(cell!=null && Math.abs(cell.getY()-s.local.y)<1.6 && !deck.ladder(cell)) s.go(deck.point(cell));
+        }
+    }
+
+    // ------------------------------------------------------------ damage control
+    private void chores() {
+        long now=level.getGameTime();
+        if(now%40>=10) return;
+        int open=0;
+        var taken=new HashSet<BlockPos>();
+        for(var s:stations) if(s instanceof Station.Errand e) { open++; taken.add(e.pos); }
+        if(open>=4) return;
+        var self=ship.getUniqueId().toString();
+        var harm=HullDamageData.get(level);
+        for(var d:harm.damage.values()) {
+            if(open>=4) return;
+            var pos=BlockPos.of(d.pos());
+            if(!d.shipId().equals(self) || !d.leaks() || taken.contains(pos)) continue;
+            var stand=deck.settle(Vec3.atBottomCenterOf(pos.relative(d.outside().getOpposite())));
+            if(stand==null) continue;
+            stations.add(new Station.Errand(this,Station.Errand.Job.PLUG,pos,deck.point(stand)));
+            if(open++==0) shout("leak");
+        }
+        if(quarry!=null && mood!=Mood.REPAIR) return;
+        for(var lost:CrewRig.wreckage(level,ship).entrySet()) {
+            if(open>=4) return;
+            if(taken.contains(lost.getKey()) || !plank(lost)) continue;
+            var stand=deck.settle(Vec3.atBottomCenterOf(lost.getKey()));
+            if(stand==null) continue;
+            stations.add(new Station.Errand(this,Station.Errand.Job.PLANK,lost.getKey(),deck.point(stand)));
+            open++;
+        }
+        if(flood>.02 && open<4) {
+            var low=puddle();
+            if(low!=null && !taken.contains(low)) stations.add(new Station.Errand(this,Station.Errand.Job.BAIL,low,deck.point(low)));
+        }
+    }
+    private boolean plank(Map.Entry<BlockPos,net.minecraft.world.level.block.state.BlockState> lost) {
+        return level.isEmptyBlock(lost.getKey()) && !lost.getValue().hasBlockEntity()
+                && lost.getValue().getCollisionShape(level,lost.getKey()).max(Direction.Axis.Y)>=1;
+    }
+    /** A dry foothold beside water in the hold. */
+    private BlockPos puddle() {
+        var box=ship.getPlot().getBoundingBox();
+        if(box==null) return null;
+        var self=ship.getUniqueId().toString();
+        for(int i=0;i<60;i++) {
+            var pos=new BlockPos(box.minX()+level.random.nextInt(box.maxX()-box.minX()+1),box.minY()+1+level.random.nextInt(4),
+                    box.minZ()+level.random.nextInt(box.maxZ()-box.minZ()+1));
+            if(ShipFloodManager.levelAt(level,self,pos.getX(),pos.getY(),pos.getZ())>.05 && deck.stands(pos)) return pos;
+        }
+        return null;
+    }
+    boolean needed(Station.Errand e) {
+        return switch(e.job) {
+            case PLUG -> { var d=HullDamageData.get(level).damage.get(e.pos.asLong()); yield d!=null && d.leaks(); }
+            case PLANK -> CrewRig.wreckage(level,ship).containsKey(e.pos) && level.isEmptyBlock(e.pos);
+            case BAIL -> flood>.01 && quarry==null;
+        };
+    }
+    void finished(Station.Errand e) {
+        var self=ship.getUniqueId().toString();
+        switch(e.job) {
+            case PLUG -> {
+                var data=HullDamageData.get(level);
+                var d=data.damage.get(e.pos.asLong());
+                if(d!=null) data.put(d.repair(d.outside().getOpposite(),false));
+                e.over=true;
+            }
+            case PLANK -> {
+                var state=CrewRig.wreckage(level,ship).get(e.pos);
+                if(state!=null) level.setBlockAndUpdate(e.pos,state);
+                deck.forget();
+                e.over=true;
+            }
+            case BAIL -> {
+                float out=0;
+                for(int i=0;i<3;i++) out+=ShipFloodManager.scoopVolume(level,self,e.pos.getX(),e.pos.getY(),e.pos.getZ());
+                if(out<=0) e.over=true;
+            }
+        }
+        if(e.over && e.worker!=null) e.worker.leave();
+    }
+
+    // ------------------------------------------------------------ gunnery
+    double skill() {
+        double skill=gunnery().accuracy()*CrewConfig.accuracy.get();
+        if(sailors.stream().noneMatch(s->s.role==Role.CAPTAIN)) skill*=.8;
+        if(!boarders.isEmpty()) skill*=.8;
+        return Math.clamp(skill,0,1);
+    }
+    /** Aim improves salvo after salvo while the target keeps the same course. */
+    double bracket() { return Math.max(.28,Math.pow(.74,salvos)); }
+    int reload(boolean helped) { return (int)Math.max(20,gunnery().reload()*CrewConfig.reload.get()*(helped?1:1.45)); }
+    ResourceLocation round() {
+        var g=gunnery();
+        return quarry!=null && quarry.range()<g.closeRange()?g.closeRound():g.round();
+    }
+    double reach() {
+        if(reach<0) reach=Ballistics.reach(gunnery().charge(),CannonBridge.shell(level,gunnery().round()),Math.toRadians(gunnery().elevate()));
+        return Math.min(reach*.96,CrewConfig.cannonRange.get());
+    }
+    /** Loaded guns on one beam, 0 to 1. side is +1 for starboard. */
+    double broadside(int side) {
+        int all=0,ready=0;
+        for(var s:stations) if(s instanceof Station.Gun g) {
+            if(side*Seamanship.wrap(g.gun.muzzle().toYRot()-bow.toYRot())<=0) continue;
+            all++;
+            if(g.loaded()) ready++;
+        }
+        return all==0?0:(double)ready/all;
+    }
+    boolean armed() { return stations.stream().anyMatch(s->s instanceof Station.Gun); }
+    Vec3 mark() { return quarry==null?null:quarry.at; }
+    void fired(Station.Gun gun) {
+        long now=level.getGameTime();
+        if(++salvo>=3) { salvo=0; salvos++; }
+        alarm=now;
+        nextShot=now+4+level.random.nextInt(5);
+    }
+    void lostMark() { salvos=Math.max(0,salvos-2); }
+    private void gunnery(long now) {
+        if(quarry==null || resting()) return;
+        double range=quarry.range();
+        boolean snipe=(now&3)==0;
+        if(snipe && range<44) {
+            var foe=victim();
+            if(foe!=null) for(var s:sailors) if(s.ready() && (s.post==null || s.post instanceof Station.Post)) s.snipe(foe,skill());
+        }
+        if(range>reach() || now-quarry.seen>60) return;
+        var mark=quarry.mark(mood==Mood.EVADE);
+        var way=quarry.way.scale(.05);
+        int i=0;
+        for(var s:stations) {
+            if(!(s instanceof Station.Gun g)) continue;
+            i++;
+            if(!g.loaded() || !g.manned()) continue;
+            var beam=g.beam();
+            double off=Seamanship.wrap(Seamanship.heading(beam.x,beam.z)-quarry.bearing());
+            if(Math.abs(off)>gunnery().traverse()+20) continue;
+            if((now+i)%4==0) g.aim(mark,way);
+            if(now>=nextShot && g.laid() && clear(g,range)) g.fire();
+        }
+    }
+    private LivingEntity victim() {
+        if(quarry.ship==null) return quarry.body;
+        LivingEntity best=null;
+        for(var player:level.players())
+            if(!player.isCreative() && !player.isSpectator() && Sable.HELPER.getTrackingOrVehicleSubLevel(player)==quarry.ship
+                    && (best==null || player.distanceToSqr(position)<best.distanceToSqr(position))) best=player;
+        if(best!=null) return best;
+        var other=fleet.at(quarry.ship);
+        if(other==null || other.sailors.isEmpty()) return null;
+        return other.sailors.get(level.random.nextInt(other.sailors.size())).mob;
+    }
+    /** Nobody shoots through their own rigging or through a friend. */
+    private boolean clear(Station.Gun gun,double range) {
+        var bore=gun.bore();
+        var inside=ship.logicalPose().transformNormalInverse(new Vector3d(bore.x,bore.y,bore.z));
+        var from=gun.gun.bore().getLast().getCenter();
+        for(int i=1;i<=7;i++) {
+            var pos=BlockPos.containing(from.x+inside.x*i,from.y+inside.y*i,from.z+inside.z*i);
+            if(!level.getBlockState(pos).getCollisionShape(level,pos).isEmpty()) return false;
+        }
+        for(var friend:fleet.ships()) {
+            if(friend==this || friend.ship==quarry.ship || !friend.active() || hates(friend)) continue;
+            double dx=friend.position().x-position.x,dz=friend.position().z-position.z,along=dx*bore.x+dz*bore.z;
+            if(along>0 && along<range+20 && Math.abs(dx*bore.z-dz*bore.x)<14) return false;
+        }
+        return true;
+    }
+
+    // ------------------------------------------------------------ friends and foes
+    boolean hostile(Entity who) {
+        if(grudges.contains(who.getUUID())) return true;
+        return who instanceof Player && def!=null && def.allegiance().hostile().contains("players");
+    }
+    boolean hates(CrewedShip other) {
+        if(other instanceof CrewShip c && grudges.contains(c.ship.getUniqueId())) return true;
+        return def!=null && !faction.equals(other.faction()) && def.allegiance().hostile().contains(other.faction());
+    }
+    double sight() {
+        double see=behavior().sight()*CrewConfig.sight.get();
+        if(level.isNight()) see*=.72;
+        if(level.isThundering()) see*=.65; else if(level.isRaining()) see*=.82;
+        return see;
+    }
+    /** Somebody hit the ship or one of the crew. */
+    void provoke(Entity by) {
+        long now=level.getGameTime();
+        hit=now;
+        alarm=now;
+        if(by==null || resting()) return;
+        if(by instanceof Mob mob && mob.getPersistentData().contains(Sailor.TAG)) {
+            var other=mob.getPersistentData().getCompound(Sailor.TAG).getUUID("Ship");
+            if(!other.equals(ship.getUniqueId())) grudges.add(other);
+        } else if(by instanceof Player player && !player.isCreative() && !player.isSpectator()) grudges.add(by.getUUID());
+    }
+    boolean grudge(UUID who) { return grudges.contains(who); }
+    void forgive() { grudges.clear(); }
+
+    void shout(String order) {
+        long now=level.getGameTime();
+        if(!CrewConfig.shouts.get() || def!=null && !def.behavior().shouts() || now<quiet && !order.equals("struck") && !order.equals("abandon")) return;
+        quiet=now+90;
+        var captain=sailors.stream().filter(s->s.role==Role.CAPTAIN && s.mob!=null).findFirst();
+        Component who=captain.<Component>map(s->s.mob.getDisplayName()).orElse(name());
+        tell(Component.translatable("message.sableseas.crew.shout",who,Component.translatable("message.sableseas.crew.order."+order)),110);
+    }
+    private void tell(Component text,double far) {
+        for(var player:level.players()) if(player.distanceToSqr(position)<far*far) player.displayClientMessage(text,true);
+    }
+
+    // ------------------------------------------------------------ API
+    @Override public void course(double heading,double throttle,boolean careful) { pilot.order(heading,throttle,careful); }
+    @Override public void sailTo(Vec3 destination,double throttle) { pilot.sailTo(destination,throttle); }
+    @Override public boolean hire(Mob mob,Role role) {
+        if(!active() || mob.level()!=level || !mob.isAlive() || mob.getPersistentData().contains(Sailor.TAG)) return false;
+        var p=ship.logicalPose().transformPositionInverse(new Vector3d(mob.getX(),mob.getY(),mob.getZ()));
+        var cell=deck.settle(new Vec3(p.x,p.y,p.z));
+        if(cell==null) return false;
+        var sailor=new Sailor(this,mob,role,deck.point(cell));
+        sailor.hired=true;
+        enlist(sailor);
+        return true;
+    }
+    void enlist(Sailor sailor) {
+        sailors.add(sailor);
+        sailor.muster();
+        strength=Math.max(strength,sailors.size());
+    }
+    private Sailor sailor(Mob mob) {
+        for(var s:sailors) if(s.mob==mob) return s;
+        return null;
+    }
+    Sailor sailor(Entity entity) { return entity instanceof Mob mob?sailor(mob):null; }
+    @Override public boolean assign(Mob mob,CrewStation station) {
+        var s=sailor(mob);
+        if(s==null) return false;
+        if(station==null) { s.pinned=false; return true; }
+        // Asking a ship for its stations before it had a crew gives objects of an older scan.
+        var own=stations.stream().filter(x->x==station || x.pos.equals(station.pos()) && x.kind()==station.kind()).findFirst().orElse(null);
+        if(own==null) return false;
+        s.pinned=true;
+        own.take(s);
+        return true;
+    }
+    @Override public void release(Mob mob) {
+        var s=sailor(mob);
+        if(s==null) return;
+        s.discharge();
+        sailors.remove(s);
+    }
+    @Override public Optional<Entity> target() { return Optional.ofNullable(quarry).map(q->q.body!=null?q.body:null); }
+    @Override public void target(LivingEntity target) {
+        if(target==null) { quarry=null; return; }
+        var under=Sable.HELPER.getTrackingOrVehicleSubLevel(target);
+        quarry=new Quarry(this,under instanceof ServerSubLevel s && s!=ship?s:null,target);
+    }
+    @Override public void disband() { finish(CrewedShipEvent.Defeated.Cause.DISBANDED); }
+    void changed(Station station) { NeoForge.EVENT_BUS.post(new CrewedShipEvent.StationChanged(this,station)); }
+
+    // ------------------------------------------------------------ travelling
+    CompoundTag save() {
+        var tag=new CompoundTag();
+        if(id!=null) tag.putString("Ship",id.toString());
+        tag.putString("Faction",faction);
+        tag.putString("Mood",mood.name());
+        tag.putInt("Bow",bow.get2DDataValue());
+        if(corner!=null) tag.putLong("Corner",corner.asLong());
+        if(brainId!=null) tag.putString("Brain",brainId.toString());
+        tag.putInt("Strength",strength);
+        tag.putDouble("HomeX",home.x);
+        tag.putDouble("HomeZ",home.z);
+        var crew=new ListTag();
+        for(var s:sailors) crew.add(s.save());
+        tag.put("Crew",crew);
+        return tag;
+    }
+    void restore(CompoundTag tag) {
+        strength=tag.getInt("Strength");
+        home=new Vec3(tag.getDouble("HomeX"),position.y,tag.getDouble("HomeZ"));
+        try { mood=Mood.valueOf(tag.getString("Mood")); } catch(IllegalArgumentException old) { mood=Mood.PATROL; }
+        if(mood==Mood.CHASE || mood==Mood.ENGAGE) mood=Mood.PATROL;
+        for(var each:tag.getList("Crew",Tag.TAG_COMPOUND)) {
+            var data=(CompoundTag)each;
+            if(!data.contains("Mob")) continue;
+            var local=new Vec3(data.getDouble("X")+anchor.getX(),data.getDouble("Y")+anchor.getY(),data.getDouble("Z")+anchor.getZ());
+            var at=ship.logicalPose().transformPosition(new Vector3d(local.x,local.y,local.z));
+            var entity=EntityType.loadEntityRecursive(data.getCompound("Mob"),level,e->{ e.moveTo(at.x,at.y,at.z); return e; });
+            if(!(entity instanceof Mob mob)) continue;
+            Role role;
+            try { role=Role.valueOf(data.getString("Role")); } catch(IllegalArgumentException old) { role=Role.SAILOR; }
+            var sailor=new Sailor(this,mob,role,local);
+            sailor.facing=data.getFloat("Facing");
+            sailor.hired=data.getBoolean("Hired");
+            enlist(sailor);
+            if(mood==Mood.STRUCK) sailor.show(Act.YIELD,BlockPos.ZERO);
+            level.addFreshEntity(mob);
+        }
+    }
+}

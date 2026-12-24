@@ -1,0 +1,154 @@
+package com.toin.piratesableseas.crew;
+
+import com.toin.piratesableseas.api.crew.*;
+import com.toin.piratesableseas.compat.aeronautics.SableSubLevelHandler;
+import dev.ryanhcode.sable.Sable;
+import dev.ryanhcode.sable.api.sublevel.*;
+import dev.ryanhcode.sable.sublevel.*;
+import dev.ryanhcode.sable.sublevel.storage.SubLevelRemovalReason;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.core.*;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.*;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.*;
+import net.neoforged.neoforge.event.entity.*;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/** Every crewed ship of one dimension. */
+public final class CrewFleet {
+    private static final Map<ServerLevel,CrewFleet> FLEETS=new IdentityHashMap<>();
+    private static final Map<ResourceLocation,CaptainBrain.Factory> BRAINS=new ConcurrentHashMap<>();
+    static { BRAINS.put(ShipDefinition.Behavior.CAPTAIN,ship->new Captain()); }
+
+    final ServerLevel level;
+    final SeaChart chart;
+    private final Map<UUID,CrewShip> ships=new LinkedHashMap<>();
+    private boolean observed;
+
+    private CrewFleet(ServerLevel level) { this.level=level; chart=new SeaChart(level); }
+    public static CrewFleet of(ServerLevel level) { return FLEETS.computeIfAbsent(level,CrewFleet::new); }
+    static void unload(ServerLevel level) {
+        var fleet=FLEETS.remove(level);
+        if(fleet!=null) fleet.ships.clear();
+        CannonBridge.forget();
+    }
+
+    public Collection<CrewShip> ships() { return List.copyOf(ships.values()); }
+    CrewShip at(SubLevel ship) { return ships.get(ship.getUniqueId()); }
+    public static CrewedShip crew(SubLevel ship) {
+        return ship.getLevel() instanceof ServerLevel level && FLEETS.containsKey(level)?of(level).at(ship):null;
+    }
+    public static void registerBrain(ResourceLocation id,CaptainBrain.Factory brain) { BRAINS.put(id,brain); }
+    public static boolean command(CrewedShip ship,ResourceLocation id) {
+        if(!(ship instanceof CrewShip crew)) return false;
+        var factory=id==null?null:BRAINS.get(id);
+        crew.brain=factory==null?null:factory.create(ship);
+        crew.brainId=factory==null?null:id;
+        if(factory==null) crew.mood(CrewedShip.Mood.MANUAL);
+        else if(crew.mood()==CrewedShip.Mood.MANUAL) crew.mood(CrewedShip.Mood.PATROL);
+        return factory!=null || id==null;
+    }
+
+    /** A crew without orders on any ship. */
+    public CrewedShip open(ServerSubLevel ship,String faction) {
+        var known=at(ship);
+        if(known!=null && known.active()) return known;
+        var crew=new CrewShip(this,ship,null,null,faction,null,null);
+        add(crew);
+        return crew;
+    }
+    void add(CrewShip crew) { ships.put(crew.ship.getUniqueId(),crew); }
+    void dismiss(CrewShip crew) { ships.remove(crew.ship.getUniqueId(),crew); }
+
+    double surface(double x,double y,double z) {
+        double at=SableSubLevelHandler.floodWaterSurface(level,x,y,z,level.getGameTime());
+        return Double.isFinite(at) && Math.abs(at-level.getSeaLevel())<24?at:level.getSeaLevel()-.1;
+    }
+
+    // ------------------------------------------------------------ life of a dimension
+    static void tick(ServerLevel level) {
+        var container=SubLevelContainer.getContainer(level);
+        if(container==null) return;
+        var fleet=of(level);
+        if(!fleet.observed) {
+            fleet.observed=true;
+            container.addObserver(new SubLevelObserver() {
+                @Override public void onSubLevelRemoved(SubLevel ship,SubLevelRemovalReason reason) { fleet.removed(ship,reason); }
+            });
+        }
+        if(!CrewConfig.on()) {
+            for(var crew:fleet.ships()) crew.disband();
+            return;
+        }
+        if(level.getGameTime()%10==0) fleet.adopt(container);
+        if(!fleet.ships.isEmpty()) fleet.chart.tick();
+        for(var crew:fleet.ships()) if(crew.active()) crew.tick();
+        ShipTraffic.tick(fleet);
+    }
+    /** Ships that came back from disk bring their crew in the user data that Sable keeps for them. */
+    private void adopt(SubLevelContainer container) {
+        for(var each:container.getAllSubLevels()) {
+            if(!(each instanceof ServerSubLevel ship) || ship.isRemoved() || ships.containsKey(ship.getUniqueId())) continue;
+            var data=ship.getUserDataTag();
+            if(data==null || !data.contains(CrewShip.DATA)) continue;
+            var tag=data.getCompound(CrewShip.DATA);
+            var id=tag.contains("Ship")?ResourceLocation.tryParse(tag.getString("Ship")):null;
+            var def=id==null?null:ShipDefinitions.get(id).orElse(null);
+            var crew=new CrewShip(this,ship,id,def,tag.getString("Faction"),Direction.from2DDataValue(tag.getInt("Bow")),
+                    tag.contains("Corner")?BlockPos.of(tag.getLong("Corner")):null);
+            add(crew);
+            crew.restore(tag);
+            if(tag.contains("Brain")) command(crew,ResourceLocation.tryParse(tag.getString("Brain")));
+            if(crew.sailors.isEmpty() && def!=null) crew.disband();
+        }
+    }
+    private void removed(SubLevel ship,SubLevelRemovalReason reason) {
+        var crew=ships.remove(ship.getUniqueId());
+        if(crew==null) return;
+        if(reason==SubLevelRemovalReason.UNLOADED) crew.unload();
+        else crew.finish(CrewedShipEvent.Defeated.Cause.SUNK);
+    }
+    /** Called right before Sable writes a ship, so the crew on disk is never older than the hull. */
+    public static void saving(ServerSubLevel ship) {
+        if(!(crew(ship) instanceof CrewShip crew) || !crew.active() || crew.sailors.isEmpty()) return;
+        var data=ship.getUserDataTag();
+        data=data==null?new CompoundTag():data.copy();
+        data.put(CrewShip.DATA,crew.save());
+        ship.setUserDataTag(data);
+    }
+
+    // ------------------------------------------------------------ events
+    /** The ship's save owns the crew. A second copy from the chunk must not come in. */
+    static void joined(EntityJoinLevelEvent event) {
+        if(event.loadedFromDisk() && !event.getLevel().isClientSide() && event.getEntity() instanceof Mob mob
+                && mob.getPersistentData().contains(Sailor.TAG)) event.setCanceled(true);
+    }
+    static void seen(PlayerEvent.StartTracking event) {
+        if(!(event.getEntity() instanceof ServerPlayer player) || !(event.getTarget() instanceof Mob mob)) return;
+        var crew=crewOf(mob);
+        var sailor=crew==null?null:crew.sailor(mob);
+        if(sailor!=null && sailor.busy()) PacketDistributor.sendToPlayer(player,sailor.packet());
+    }
+    static CrewShip crewOf(Entity entity) {
+        if(!(entity.level() instanceof ServerLevel level) || !entity.getPersistentData().contains(Sailor.TAG)) return null;
+        return of(level).ships.get(entity.getPersistentData().getCompound(Sailor.TAG).getUUID("Ship"));
+    }
+    static void hurt(LivingDamageEvent.Post event) {
+        var crew=crewOf(event.getEntity());
+        if(crew!=null) crew.provoke(event.getSource().getEntity());
+    }
+    static void impact(ProjectileImpactEvent event) {
+        if(!(event.getProjectile().level() instanceof ServerLevel level) || !(event.getRayTraceResult() instanceof BlockHitResult hit)) return;
+        var fleet=FLEETS.get(level);
+        if(fleet==null || fleet.ships.isEmpty()) return;
+        var struck=Sable.HELPER.getContaining(level,hit.getBlockPos());
+        var crew=struck==null?null:fleet.at(struck);
+        if(crew!=null) crew.provoke(event.getProjectile().getOwner());
+    }
+}

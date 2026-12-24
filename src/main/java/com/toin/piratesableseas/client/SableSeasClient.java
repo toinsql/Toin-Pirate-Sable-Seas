@@ -61,6 +61,7 @@ public class SableSeasClient {
                     new com.toin.piratesableseas.navigation.SheetInput(event.getScrollDeltaY()>0,mc.player.isShiftKeyDown()));
             event.setCanceled(true);
         });
+        CrewClient.init(modEventBus);
         AnchorRenderer.registerPartials();
         CapstanPlayerAnimation.register();
         modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
