@@ -48,7 +48,7 @@ final class SeaPilot {
         long now=crew.level.getGameTime();
         var here=crew.position();
         int sx=SeaChart.cell(here.x),sz=SeaChart.cell(here.z);
-        if(now-planned>160 || now<planned) {
+        if(now-planned>(route.isEmpty()?120:320) || now<planned) {
             planned=now+crew.level.random.nextInt(20);
             double far=flat(destination),share=Math.min(1,480/Math.max(1,far));
             // Long passages go in legs. The next leg is planned long before this one ends.

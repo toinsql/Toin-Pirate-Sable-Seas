@@ -192,4 +192,53 @@ public final class ShipTrials {
             });
         });
     }
+
+    /** Another mod's day: its own ship in code, its own captain, its own NPC on somebody else's gun. */
+    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="navio5",timeoutTicks=900)
+    public static void api(GameTestHelper test) {
+        if(skip(test,"api")) return;
+        var level=test.getLevel();
+        sea(level);
+        var id=ResourceLocation.parse("outromod:barcaca");
+        var brain=ResourceLocation.parse("outromod:comboio");
+        int[] thoughts={0},posts={0};
+        SeaCrewApi.registerBrain(brain,ship->own->{ thoughts[0]++; own.course(-90,.7,true); });
+        var json=com.google.gson.JsonParser.parseString("""
+                {"model":{"structure":"sableseas:ships/corsair","waterline":5.33,"replace":{"minecraft:spruce_planks":"minecraft:cherry_planks"}},
+                 "behavior":{"brain":"outromod:comboio","stance":"defensive"},"handling":{"draft":7},
+                 "crew":[{"role":"helmsman","entity":"minecraft:piglin_brute"},{"role":"gunner","entity":"minecraft:zombie","count":2}],
+                 "allegiance":{"faction":"comboio","hostile_to":[]}}""");
+        SeaCrewApi.registerShip(id,ShipDefinition.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE,json).getOrThrow());
+        test.assertTrue(SeaCrewApi.ships().contains(id),"navio registrado em codigo nao aparece");
+        java.util.function.Consumer<CrewedShipEvent.StationChanged> moved=e->posts[0]++;
+        java.util.function.Consumer<CrewedShipEvent.Spawning> veto=e->{ if(e.definition().equals(CORSAIR)) e.setCanceled(true); };
+        var bus=net.neoforged.neoforge.common.NeoForge.EVENT_BUS;
+        bus.addListener(moved);
+        bus.addListener(veto);
+        test.assertTrue(SeaCrewApi.spawn(level,CORSAIR,new Vec3(100,SEA,96),0).isEmpty(),"o evento nao impediu o surgimento");
+        bus.unregister(veto);
+        var ship=SeaCrewApi.spawn(level,id,new Vec3(100,SEA,96),-90).orElseThrow();
+        test.assertTrue(ship.crew().size()==3 && ship.faction().equals("comboio"),"tripulacao da api "+ship.crew().size());
+        // An NPC of that mod takes one gun by hand.
+        var npc=net.minecraft.world.entity.EntityType.VINDICATOR.create(level);
+        npc.moveTo(ship.position());
+        level.addFreshEntity(npc);
+        var gun=(CrewStation.Cannon)ship.stations().stream().filter(x->x instanceof CrewStation.Cannon).findFirst().orElseThrow();
+        test.assertTrue(SeaCrewApi.work(npc,gun,"comboio"),"npc recusado");
+        for(int t=100;t<=500;t+=100) test.runAfterDelay(t,()->say("api vel "+ship.velocity().length()*20+" pensou "+thoughts[0]+" trocas "+posts[0]+" canhao simulado "+gun.simulated()+" carregado "+gun.loaded()+" de "+gun.worker().map(m->m.getType().toString()).orElse("ninguem")));
+        test.runAfterDelay(520,()->{
+            test.assertTrue(thoughts[0]>60 && posts[0]>1,"capitao de outro mod parado: "+thoughts[0]+" "+posts[0]);
+            test.assertTrue(gun.worker().filter(m->m==npc).isPresent() && gun.simulated(),"o npc nao ficou no canhao");
+            ship.release(npc);
+            test.assertTrue(npc.isAlive() && !npc.isNoAi(),"npc nao voltou a si");
+            test.runAfterDelay(90,()->{
+                test.assertTrue(!gun.simulated(),"canhao vazio continua simulado");
+                bus.unregister(moved);
+                ship.disband();
+                npc.discard();
+                ship.ship().markRemoved();
+                test.succeed();
+            });
+        });
+    }
 }

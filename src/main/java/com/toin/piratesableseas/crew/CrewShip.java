@@ -52,7 +52,7 @@ public final class CrewShip implements CrewedShip {
     private Vec3 position=Vec3.ZERO,velocity=Vec3.ZERO;
     private double heading,flood,wet=1,length=16,sails=1,reach=-1;
     private long alarm=-10_000,hit=-10_000,nextShot,scanned=Long.MIN_VALUE,quiet;
-    private int salvo,salvos;
+    private int salvo,salvos,keelUp;
     private List<Player> boarders=List.of();
     private final Set<UUID> grudges=new HashSet<>();
 
@@ -294,7 +294,9 @@ public final class CrewShip implements CrewedShip {
     /** Sinking and giving up. Returns false when there is no crew any more. */
     private boolean judge() {
         if(mood==Mood.MANUAL) return true;
-        if(flood>.66 || flood>.4 && !afloat()) {
+        // Keel up for ten seconds is a lost ship, however dry the hold still is.
+        keelUp=ship.logicalPose().transformNormal(new Vector3d(0,1,0)).y<.3?keelUp+1:0;
+        if(flood>.66 || flood>.4 && !afloat() || keelUp>20) {
             shout("abandon");
             mood=Mood.SINKING;
             finish(CrewedShipEvent.Defeated.Cause.SUNK);
@@ -616,6 +618,17 @@ public final class CrewShip implements CrewedShip {
             var other=mob.getPersistentData().getCompound(Sailor.TAG).getUUID("Ship");
             if(!other.equals(ship.getUniqueId())) grudges.add(other);
         } else if(by instanceof Player player && !player.isCreative() && !player.isSpectator()) grudges.add(by.getUUID());
+    }
+    /** Something bit one of the crew at close quarters. The nearest armed hands answer. */
+    void defend(LivingEntity foe) {
+        if(resting() || foe.level()!=level || foe instanceof Player p && (p.isCreative() || p.isSpectator())) return;
+        int calls=3;
+        for(var s:List.copyOf(sailors)) {
+            if(s.mob==null || s.mob==foe || s.post instanceof Station.Wheel || s.mob.distanceToSqr(foe)>144) continue;
+            if(s.role!=Role.MARINE && s.mob.distanceToSqr(foe)>16) continue;
+            s.unleash(foe,90);
+            if(--calls==0) return;
+        }
     }
     boolean grudge(UUID who) { return grudges.contains(who); }
     void forgive() { grudges.clear(); }

@@ -100,11 +100,11 @@ public final class ShipGallery {
         subject=fresh(level,subject);
         watching=fresh(level,watching);
         if(subject!=null && !subject.ship.isRemoved()) film(level,player);
-        for(var s:new CrewShip[]{a,b}) if(s!=null) {
+        for(var s:new CrewShip[]{a,b}) if(a!=null && b!=null) {
             long hit=com.toin.piratesableseas.navigation.CrewRig.struck(level,s.ship);
             if(hit>0 && !Objects.equals(hits.put(s,hit),hit)) say(t+" acerto no "+(s==a?"primeiro":"segundo")+", a "+(int)gap()+" blocos");
         }
-        if(t%100==0 && b!=null && !b.active() && !b.ship.isRemoved()) {
+        if(t%100==0 && a!=null && b!=null && !b.active() && !b.ship.isRemoved()) {
             var p=b.ship.logicalPose().position();
             say(String.format(Locale.ROOT,"%d alvo comum: prumo %.3f fundo %d agua %.2f vel %.1f distancia %.0f",t,ShipTrials.upright(b),b.fleet.chart.depth(p.x(),p.z()),
                     water(level,b),b.ship.latestLinearVelocity.length(),gap()));

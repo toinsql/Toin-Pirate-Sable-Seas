@@ -16,6 +16,8 @@ final class SeaChart {
     private static final int DEEP=60;
     private final ServerLevel level;
     private final Long2ByteOpenHashMap depth=new Long2ByteOpenHashMap();
+    /** Biomes never move, and asking the generator is the slow part, so guesses are kept. */
+    private final Long2ByteOpenHashMap guesses=new Long2ByteOpenHashMap();
     private long drawn;
 
     SeaChart(ServerLevel level) { this.level=level; }
@@ -39,10 +41,15 @@ final class SeaChart {
         int bx=x*CELL,bz=z*CELL,sea=level.getSeaLevel();
         var chunk=level.getChunkSource().getChunkNow(bx>>4,bz>>4);
         if(chunk==null) {
+            long key=RoutePlanner.key(x>>1,z>>1);
+            if(guesses.containsKey(key)) return guesses.get(key);
             var biomes=level.getChunkSource().getGenerator().getBiomeSource();
             var biome=biomes.getNoiseBiome(QuartPos.fromBlock(bx+4),QuartPos.fromBlock(sea),QuartPos.fromBlock(bz+4),
                     level.getChunkSource().randomState().sampler());
-            return biome.is(BiomeTags.IS_OCEAN)?UNKNOWN:LAND_GUESS;
+            byte guess=biome.is(BiomeTags.IS_OCEAN)?UNKNOWN:LAND_GUESS;
+            if(guesses.size()>40_000) guesses.clear();
+            guesses.put(key,guess);
+            return guess;
         }
         int least=DEEP;
         for(int dx=1;dx<CELL;dx+=3) for(int dz=1;dz<CELL;dz+=3) {
@@ -61,18 +68,27 @@ final class SeaChart {
     boolean known(double x,double z) { return read(cell(x),cell(z))>=0; }
 
     RoutePlanner.Cost cost(double draft) {
+        // One search asks for the same cell from all eight sides.
+        var memo=new Long2DoubleOpenHashMap();
         return (x,z)->{
-            byte d=read(x,z);
-            if(d==LAND_GUESS) return 9;
-            if(d>=0 && d<draft) return Double.POSITIVE_INFINITY;
-            double cost=d==UNKNOWN?.3:d<draft+2?1.2:0;
-            // Half a hull is as wide as a cell, so the neighbours count too.
-            for(int[] s:NEAR) {
-                byte n=read(x+s[0],z+s[1]);
-                if(n>=0 && n<draft) return cost+3;
-            }
+            long key=RoutePlanner.key(x,z);
+            if(memo.containsKey(key)) return memo.get(key);
+            double cost=weigh(x,z,draft);
+            memo.put(key,cost);
             return cost;
         };
+    }
+    private double weigh(int x,int z,double draft) {
+        byte d=read(x,z);
+        if(d==LAND_GUESS) return 9;
+        if(d>=0 && d<draft) return Double.POSITIVE_INFINITY;
+        double cost=d==UNKNOWN?.3:d<draft+2?1.2:0;
+        // Half a hull is as wide as a cell, so the neighbours count too.
+        for(int[] s:NEAR) {
+            byte n=read(x+s[0],z+s[1]);
+            if(n>=0 && n<draft) return cost+3;
+        }
+        return cost;
     }
     private static final int[][] NEAR={{1,0},{-1,0},{0,1},{0,-1},{1,1},{1,-1},{-1,1},{-1,-1}};
 

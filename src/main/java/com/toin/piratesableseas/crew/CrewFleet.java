@@ -145,7 +145,10 @@ public final class CrewFleet {
     }
     static void hurt(LivingDamageEvent.Post event) {
         var crew=crewOf(event.getEntity());
-        if(crew!=null) crew.provoke(event.getSource().getEntity());
+        if(crew==null) return;
+        var by=event.getSource().getEntity();
+        crew.provoke(by);
+        if(by instanceof LivingEntity foe && crewOf(foe)==null && foe.distanceToSqr(event.getEntity())<64) crew.defend(foe);
     }
     static void impact(ProjectileImpactEvent event) {
         if(event.getProjectile().level() instanceof ServerLevel level && event.getRayTraceResult() instanceof BlockHitResult hit)
