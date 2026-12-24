@@ -486,7 +486,9 @@ public final class OpenSea {
             for(int i=0;i<84;i++) { var m=new Mooring(); int x=40+34*(i%12),z=32+44*(i/12); m.place=x+","+z; m.mean=1; m.hull=launch(l,"ancorado",new BlockPos(x,63,z),moored()); all.add(m); }
         });
         test.runAfterDelay(80,()->{ for(var m:all) { m.capstan=capstan(l,m.hull); m.last=connect(l,m.capstan,ModBlocks.ANCHOR_HEAD_SMALL.get()); } });
-        test.runAfterDelay(100,()->{ for(var m:all) m.capstan.toggle(); });
+        test.runAfterDelay(100,()->{ for(var m:all) m.capstan.toggle();
+            var ropes=dev.simulated_team.simulated.content.blocks.rope.strand.server.ServerLevelRopeManager.getOrCreate(l).getAllStrands();
+            say("largada: %d cabos no mundo, %d ativos, %d com o mesmo cabrestante de outro",ropes.size(),ropes.stream().filter(r->r.isActive()).count(),ropes.stream().filter(r->r.isActive() && all.stream().anyMatch(m->m.capstan.getBehavior().getOwnedStrand()!=r && r.getAttachment(dev.simulated_team.simulated.content.blocks.rope.strand.server.RopeAttachmentPoint.START)!=null && r.getAttachment(dev.simulated_team.simulated.content.blocks.rope.strand.server.RopeAttachmentPoint.START).blockAttachment().equals(m.capstan.getBlockPos()))).count()); });
         for(int t=101;t<=900;t++) { int now=t; test.runAfterDelay(t,()->{ for(var m:all) {
             double up=m.hull.up(); m.mean=Math.min(m.mean,up);
             if(up<.85 && now>=m.n) { if(m.n==0) say("largada %s tombando: %s",m.place,String.join(" | ",m.trail)); m.n=now+20; say("largada %s em %d",tale(l,m),now); }
@@ -507,6 +509,7 @@ public final class OpenSea {
         test.runAfterDelay(910,()->{
             double[] least=all.stream().mapToDouble(m->m.mean).sorted().toArray();
             long thrown=all.stream().filter(m->m.under).count();
+            say("largada: cabos velhos retirados %d",com.toin.piratesableseas.anchor.AnchorRope.stale);
             say("largada: arremessadas %d, lado medio %.1f blocos/s, desce em %.0f ticks, prumo pior %.2f, segundo %.2f, terceiro %.2f, mediana %.2f",thrown,all.stream().mapToDouble(m->m.side).average().orElse(0),
                     all.stream().mapToInt(m->m.rest-100).average().orElse(0),least[0],least[1],least[2],least[42]);
             long down=all.stream().filter(m->m.hull.up()<.6).count();

@@ -41,12 +41,18 @@ public abstract class SteelRopeFreeFallMixin {
         RopeAttachment start = getAttachment(RopeAttachmentPoint.START);
         RopeAttachment end = getAttachment(RopeAttachmentPoint.END);
         if (start == null || end == null) return;
-        if (!(level.getBlockEntity(start.blockAttachment()) instanceof AnchorBlockEntity mount)
-                || !(level.getBlockEntity(end.blockAttachment()) instanceof AnchorHeadBlockEntity head)) return;
+        ServerRopeStrand strand = (ServerRopeStrand) (Object) this;
+        if (!(level.getBlockEntity(start.blockAttachment()) instanceof AnchorBlockEntity mount)) return;
+        if (mount.getBehavior() != null && mount.getBehavior().getOwnedStrand() != strand) {
+            // A ship that left the world can leave its cable behind. The next ship on the same plot would hang from both.
+            physics.removeObject(strand);
+            com.toin.piratesableseas.anchor.AnchorRope.stale++;
+            return;
+        }
+        if (!(level.getBlockEntity(end.blockAttachment()) instanceof AnchorHeadBlockEntity head)) return;
         var body = Sable.HELPER.getContaining(level, end.blockAttachment());
         if (!(body instanceof ServerSubLevel headBody)) return;
         Vec3 local = head.getAttachmentPoint(end.blockAttachment(), head.getBlockState());
-        ServerRopeStrand strand = (ServerRopeStrand) (Object) this;
         if (mount.isPayingOut(level.getGameTime())) {
             Vector3d world = headBody.logicalPose().transformPosition(new Vector3d(local.x, local.y, local.z));
             // Tied to the world, the end still collides with the head. On the eye itself it shoved the head aside all the way down.
