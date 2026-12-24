@@ -3,6 +3,7 @@ package com.toin.piratesableseas.mixin;
 import com.toin.piratesableseas.anchor.AnchorBlockEntity;
 import com.toin.piratesableseas.anchor.AnchorHeadBlockEntity;
 import dev.ryanhcode.sable.Sable;
+import dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle;
 import dev.ryanhcode.sable.api.physics.object.rope.RopeHandle;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem;
@@ -57,5 +58,14 @@ public abstract class SteelRopeFreeFallMixin {
             strand.setAttachment(RopeHandle.AttachmentPoint.END, new Vector3d(local.x, local.y, local.z), headBody);
             sableseas$freeFalling = false;
         }
+        // Slack cable caught under the head can shoot it up like a cork, once in hundreds of drops. Nothing lifts an anchor that fast.
+        RigidBodyHandle anchor = RigidBodyHandle.of(headBody);
+        if (!anchor.isValid()) return;
+        Vector3d speed = anchor.getLinearVelocity(new Vector3d()), ship = new Vector3d();
+        if (Sable.HELPER.getContaining(level, start.blockAttachment()) instanceof ServerSubLevel hull) {
+            RigidBodyHandle deck = RigidBodyHandle.of(hull);
+            if (deck.isValid()) deck.getLinearVelocity(ship);
+        }
+        if (speed.y - ship.y > 10) anchor.addLinearAndAngularVelocity(ship.sub(speed), new Vector3d());
     }
 }

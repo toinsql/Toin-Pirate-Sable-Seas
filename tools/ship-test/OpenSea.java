@@ -507,7 +507,7 @@ public final class OpenSea {
             if(m.rest==0 && !m.capstan.getAnchorState().name().equals("LOWERING")) m.rest=now;
             m.trail.addLast(line); if(m.trail.size()>24) m.trail.removeFirst();
             if(m.was!=null) m.side=Math.max(m.side,Math.hypot(m.was.x-h.x,m.was.z-h.z)*20);
-            boolean flung=m.was!=null && Math.hypot(m.was.x-h.x,m.was.z-h.z)>.8;
+            boolean flung=m.was!=null && (Math.hypot(m.was.x-h.x,m.was.z-h.z)>.8 || h.y-m.was.y>2);
             m.was=h;
             if(flung || solid(l,h)==-1) { m.under=true; say("largada %s %s, navio %.1f %.1f %.1f: %s",m.place,flung?"cabeca arremessada":"atravessou o chao",m.hull.at().x,m.hull.at().y,m.hull.at().z,String.join(" | ",m.trail)); }
         } }); }
