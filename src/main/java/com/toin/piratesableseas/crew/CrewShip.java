@@ -228,9 +228,9 @@ public final class CrewShip implements CrewedShip {
         for(var s:stations) if(s instanceof Station.Wheel w) return w;
         return null;
     }
-    /** Down or on its way: she stays where she is until it is home. */
+    /** Down or on its way: she stays where she is until it is off the bottom. */
     boolean anchored() {
-        for(var s:stations) if(s instanceof Station.Capstan c && !c.raised()) return true;
+        for(var s:stations) if(s instanceof Station.Capstan c && !c.free()) return true;
         return false;
     }
     /** Without a hand on the wheel she only drifts. Hulls that never had one steer by themselves. */

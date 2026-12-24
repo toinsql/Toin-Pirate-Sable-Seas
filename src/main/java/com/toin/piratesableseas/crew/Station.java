@@ -441,13 +441,15 @@ abstract class Station implements CrewStation {
         @Override public Kind kind() { return Kind.CAPSTAN; }
         @Override public boolean simulated() { return false; }
         @Override boolean present() { return drum()!=null; }
-        @Override public boolean raised() { var d=drum(); return d==null || !d.hasRope() || d.getAnchorState()==AnchorBlockEntity.State.RAISED; }
+        @Override public boolean raised() { var d=drum(); return d==null || !d.hauling() && (!d.hasRope() || d.getAnchorState()==AnchorBlockEntity.State.RAISED); }
+        /** Off the bottom: she can go while the last of the chain comes in. */
+        boolean free() { var d=drum(); return raised() || d.hauling(); }
         @Override public boolean drop() { var d=drum(); return d!=null && d.drop(); }
         @Override public void weigh() { var d=drum(); if(d!=null) d.lean(crew.alarmed()?2.2:1.5); }
         boolean wanted() {
             var d=drum();
             if(d==null) return false;
-            if(!raised()) return !crew.pilot.riding();
+            if(!raised()) return d.hauling() || !crew.pilot.riding();
             return slot==0 && crew.pilot.riding() && (d.hasRope() || crew.def!=null && crew.level.getGameTime()-tried>1200);
         }
         /** Room to walk all the way around. */

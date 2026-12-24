@@ -17,7 +17,7 @@ Guia de quem usa: [A frota](../FROTA_NPC.md). Feito em `frota-npc`, a partir de 
 - `CrewShip.fill` tira gente do posto parado quando não sobra ninguém. Sem isso, no barco de pesca todo mundo tinha posto fixo e nada era consertado.
 - Quando a verga cai, os guinchos e cunhos soltam o cabo. `CrewRig.loose` acha quem ficou sem linha e o carpinteiro amarra de novo com os dados da planta.
 - `Station.Capstan` usa a âncora que já existe no mod. `AnchorBlockEntity` ganhou cinco métodos pra isso (`drop`, `lean`, `rig`, `handle` e o trabalho somado no tick) e continua igual pro jogador. O navio com âncora no chão não recebe empurrão do piloto.
-- Içar uma âncora presa no fundo com onda alta puxa a proa pra baixo e vira barco leve. A tripulação solta o ferro do fundo antes de içar. Pro jogador isso não mudou.
+- Içar uma âncora presa no fundo com onda alta puxa a proa pra baixo e vira barco leve. Num teste o barco chegou a voar. Por isso, enquanto a tripulação iça, o cabo e o ferro saem da física: só o cabrestante gira, e a âncora volta de verdade pendurada na proa no final. Pro jogador nada mudou, então vale conferir içar com onda alta num barco leve.
 - A âncora fica na proa em cima da borda, com o cabo saindo pelas guias acima da linha d'água. Guia tem furo de verdade, então abaixo da água ela alaga o porão.
 
 ## Cascos e flutuação
