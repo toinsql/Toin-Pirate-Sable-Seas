@@ -45,6 +45,13 @@ public final class LiveWater {
         var w=ready(level);
         return w==null || w.grid.calm()?null:w;
     }
+    /** Works out the next tick. Comes after everything else that ticks. */
+    public static void next(Level level) {
+        if(!level.tickRateManager().runsNormally()) return;
+        var w=of(level);
+        if(w!=null) w.tick();
+        else forget(level); // Switched off while it was moving.
+    }
     static void forget(Level level) { ALL.remove(level); if(ALL.isEmpty()) some=false; }
 
     /** One tile is one chunk. Reads how deep the water stands under sea level. */
@@ -68,7 +75,7 @@ public final class LiveWater {
      * The game only gathers who presses where. The work itself is done beside it, between two ticks, and whoever asks
      * for the water before it is ready waits for it.
      */
-    void tick() {
+    private void tick() {
         long start=System.nanoTime();
         settle();
         grid.limit=WaterConfig.tiles();

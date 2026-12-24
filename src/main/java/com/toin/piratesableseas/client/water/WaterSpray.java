@@ -21,6 +21,11 @@ public final class WaterSpray {
     private static int rings;
     private WaterSpray() {}
 
+    /** The sea of this side moves on when everything else is done with it. */
+    public static void next(ClientTickEvent.Post event) {
+        var mc=Minecraft.getInstance();
+        if(mc.level!=null && !mc.isPaused()) LiveWater.next(mc.level);
+    }
     public static void tick(ClientTickEvent.Post event) {
         var mc=Minecraft.getInstance();
         if(mc.level==null || mc.isPaused() || !WaterConfig.spray()) return;

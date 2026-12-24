@@ -3,6 +3,7 @@ package com.toin.piratesableseas.water;
 import com.toin.piratesableseas.giants.Fx;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.config.ModConfig;
@@ -26,20 +27,18 @@ public final class WaterModule {
         mod.addListener((RegisterPayloadHandlersEvent event)->event.registrar("sableseas_water").versioned("1").playToClient(WaterCue.TYPE,WaterCue.CODEC,WaterCue::handle));
         mod.addListener((RegisterDataMapTypesEvent event)->event.register(WaterTouch.MAP));
         var bus=NeoForge.EVENT_BUS;
-        bus.addListener((LevelTickEvent.Post event)->tick(event.getLevel()));
+        // Last of all: whoever asks for the water in this tick would have to wait for the next step otherwise.
+        bus.addListener(EventPriority.LOWEST,(LevelTickEvent.Post event)->{ if(event.getLevel() instanceof ServerLevel level) LiveWater.next(level); });
         bus.addListener((LevelEvent.Unload event)->{ if(event.getLevel() instanceof Level level) LiveWater.forget(level); });
         bus.addListener((EntityTickEvent.Post event)->WaterTouch.tick(event.getEntity()));
         bus.addListener((ExplosionEvent.Detonate event)->{
             if(event.getLevel() instanceof ServerLevel level) blast(level,event);
         });
         bus.addListener((RegisterCommandsEvent event)->WaterCommand.register(event));
-        if(net.neoforged.fml.loading.FMLEnvironment.dist==net.neoforged.api.distmarker.Dist.CLIENT) bus.addListener(com.toin.piratesableseas.client.water.WaterSpray::tick);
-    }
-    private static void tick(Level level) {
-        if(!level.tickRateManager().runsNormally()) return;
-        var w=LiveWater.of(level);
-        if(w!=null) w.tick();
-        else LiveWater.forget(level); // Switched off while it was moving.
+        if(net.neoforged.fml.loading.FMLEnvironment.dist==net.neoforged.api.distmarker.Dist.CLIENT) {
+            bus.addListener(com.toin.piratesableseas.client.water.WaterSpray::tick);
+            bus.addListener(EventPriority.LOWEST,com.toin.piratesableseas.client.water.WaterSpray::next);
+        }
     }
     /** An explosion digs the deeper the closer it goes off to the surface. */
     private static void blast(ServerLevel level,ExplosionEvent.Detonate event) {
