@@ -32,7 +32,7 @@ final class Sirens extends SeaEvent implements SeaEvents.Ears {
         follow(.35);
         int v=t%VERSE;
         boolean sing=v<SUNG && t<VERSE*7 && !beaten;
-        power=sing?1:.35f;
+        power=sing?1:.62f;
         music=Math.max(0,music-.12f);
         if(v==VERSE-1) voice();
         if(beaten) return;

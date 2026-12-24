@@ -22,7 +22,9 @@ public final class Jangada extends Giant {
     @Override protected void think() {
         var level=(ServerLevel)level();
         if(sinking) { wantRoll=26; wantY=sea()-6; climb=.03; if(getY()<sea()-5) discard(); return; }
-        roam(.03);
+        // Whoever is on it paddles towards the first sail in sight.
+        var near=level.getNearestPlayer(this,130);
+        if(near!=null && !near.isSpectator() && flat(near.position())>13) swim(headingTo(near.position()),.07,sea()+.15); else roam(.02);
         wantY=sea()+.15;
         if(tickCount%70==0) Fx.send(level,Fx.Kind.RING,new Vec3(getX(),sea(),getZ()),Vec3.ZERO,8,0xffffff,40);
     }

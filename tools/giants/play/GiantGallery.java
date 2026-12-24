@@ -65,6 +65,8 @@ public final class GiantGallery {
         var mc=Minecraft.getInstance();
         if(System.nanoTime()-BORN>2_200_000_000_000L) { say("FAIL tempo esgotado"); mc.stop(); return; }
         mc.options.pauseOnLostFocus=false;
+        // Pictures from outside are of the sea, not of the inventory.
+        mc.options.hideGui=eye!=null;
         if(!entered && mc.screen instanceof TitleScreen && mc.getOverlay()==null) {
             entered=true;
             mc.createWorldOpenFlows().createFreshLevel("Monstros-"+System.currentTimeMillis(),

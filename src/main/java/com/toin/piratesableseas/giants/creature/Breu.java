@@ -83,7 +83,7 @@ public final class Breu extends Giant {
         if(level.isDay() && !level.isRaining()) {
             // Morning is what kills it.
             if(tickCount%20==0) { shine(60); hurt(level.damageSources().magic(),1); setHealth(Math.max(1,getHealth()-9)); }
-            if(getHealth()<20 || act()==LURK) { act(LURK); wantY=sea-90; climb=.3; if(t>300) discard(); return; }
+            if(getHealth()<20 || act()==LURK) { if(act()!=LURK) act(LURK); wantY=sea-90; climb=.3; if(t>300) discard(); return; }
         }
         var foe=prey(80);
         if(foe==null || fooled && act()==LURK) {

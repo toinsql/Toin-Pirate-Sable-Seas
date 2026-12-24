@@ -10,7 +10,7 @@ public final class Creatures {
             KRAKHUL=Kind.of("krakhul",true,640,8,22,36,3,1,Krakhul::new),
             BERNARDO=Kind.of("bernardo",true,520,8,18,30,3,2,Bernardo::new),
             BREU=Kind.of("breu",true,520,7,22,24,2,2,Breu::new),
-            RAIJURA=Kind.of("raijura",true,460,8,16,26,2,2,Raijura::new),
+            RAIJURA=Kind.of("raijura",true,400,8,16,26,2,2,Raijura::new),
             CANDEEIRO=Kind.of("candeeiro",true,480,8,22,24,3,2,Candeeiro::new),
             SORVEDOURO=Kind.of("sorvedouro",true,560,6,24,34,2,2,Sorvedouro::new),
             CIPACTRA=Kind.of("cipactra",true,640,8,16,30,4,3,Cipactra::new),

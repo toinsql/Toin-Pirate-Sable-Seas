@@ -3,6 +3,7 @@ package com.toin.piratesableseas.giants.event;
 import com.toin.piratesableseas.giants.*;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
+import java.util.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.game.ClientboundBlockDestructionPacket;
 import net.minecraft.server.level.*;
@@ -21,6 +22,8 @@ import net.minecraft.world.phys.*;
 final class Hail extends SeaEvent {
     private final Long2IntOpenHashMap worn=new Long2IntOpenHashMap();
     private int broken;
+    /** Hail comes in squalls: half of the stones fall around one spot of each deck, and the spot moves. */
+    private final Map<UUID,BlockPos> squall=new HashMap<>();
     Hail(ServerLevel level,ServerPlayer p) { super(level,p,1700); radius=95; way=new Vec3(dice.nextGaussian()*.25,0,dice.nextGaussian()*.25); }
     @Override protected SeaMood.Kind mood() { return SeaMood.Kind.HAIL; }
     @Override protected boolean begin() { say("granizo.start"); return true; }
@@ -31,7 +34,8 @@ final class Hail extends SeaEvent {
         for(var s:ships()) {
             var box=s.boundingBox();
             // Stones per second grow with the deck, up to a point.
-            double area=Math.min(700,(box.maxX()-box.minX())*(box.maxZ()-box.minZ())),each=area*.0011*power;
+            double area=Math.min(700,(box.maxX()-box.minX())*(box.maxZ()-box.minZ())),each=area*.0016*power;
+            if(t%90==0 || !squall.containsKey(s.getUniqueId())) squall.put(s.getUniqueId(),Ships.crown(level,s,dice));
             for(int i=(int)each+(dice.nextDouble()<each%1?1:0);i>0;i--) strike(s);
         }
         if(t%11==0) for(var e:level.getEntitiesOfClass(LivingEntity.class,new AABB(centre,centre).inflate(radius,40,radius),SeaEvent::fair)) {
@@ -58,7 +62,8 @@ final class Hail extends SeaEvent {
         }
     }
     private void strike(ServerSubLevel ship) {
-        var pos=Ships.crown(level,ship,dice);
+        var eye=squall.get(ship.getUniqueId());
+        var pos=eye!=null && dice.nextBoolean()?Ships.crown(level,ship,eye.getX()+(int)Math.round(dice.nextGaussian()*1.6),eye.getZ()+(int)Math.round(dice.nextGaussian()*1.6)):Ships.crown(level,ship,dice);
         if(pos==null) return;
         var s=level.getBlockState(pos);
         var at=Ships.out(ship,pos,1);
@@ -69,13 +74,13 @@ final class Hail extends SeaEvent {
         // Whatever drives the ship is left alone, and so is stone and metal.
         if(hard>3.5 || !s.getFluidState().isEmpty()) return;
         boolean frail=s.is(BlockTags.WOOL) || s.is(BlockTags.WOOL_CARPETS) || s.getBlock() instanceof TransparentBlock || s.getBlock() instanceof IronBarsBlock || s.is(BlockTags.LEAVES) || hard<=.8;
-        int now=worn.addTo(pos.asLong(),frail?4:1)+(frail?4:1);
+        int bite=frail?6:1+dice.nextInt(3),now=worn.addTo(pos.asLong(),bite)+bite;
         int stage=Math.min(9,now);
         var crack=new ClientboundBlockDestructionPacket(pos.hashCode(),pos,now>=10?-1:stage);
         for(var p:level.players()) if(p.position().distanceToSqr(at)<90*90) p.connection.send(crack);
         if(now<10) return;
         worn.remove(pos.asLong());
-        if(++broken>60) return;
+        if(++broken>45) return;
         level.levelEvent(2001,pos,Block.getId(s));
         level.destroyBlock(pos,true);
         GiantSounds.play(level,at,GiantSounds.CRACK,1.6f,1.1f);

@@ -638,7 +638,10 @@ public abstract class Giant extends Mob {
     // ------------------------------------------------------------ prey
     /** Looks for someone to be interested in. */
     protected ServerPlayer prey(double range) {
-        if(getTarget() instanceof ServerPlayer p && fair(p) && p.level()==level() && flat(p.position())<range*1.5 && !hidden(p)) return p;
+        if(getTarget() instanceof ServerPlayer p && fair(p) && p.level()==level() && flat(p.position())<range*1.5 && !hidden(p)) {
+            if(kind.monster() && tickCount%100==0) alarm();
+            return p;
+        }
         if(tickCount%20!=0) return null;
         ServerPlayer best=null;
         double d=range*range;
@@ -649,6 +652,15 @@ public abstract class Giant extends Mob {
         }
         setTarget(best);
         return best;
+    }
+    /** Whoever sails nearby sees it too: armed crews open fire on it, the others run. */
+    private void alarm() {
+        if(!GiantsConfig.get(GiantsConfig.crews)) return;
+        for(var ship:com.toin.piratesableseas.api.crew.SeaCrewApi.active((ServerLevel)level())) {
+            if(!ship.active() || ship.position().distanceTo(position())>95) continue;
+            var busy=ship.target().orElse(null);
+            if(busy==null || busy==this) ship.target(this);
+        }
     }
     /** Too far inland or up in the sky. */
     protected boolean hidden(ServerPlayer p) { return p.getY()>level().getSeaLevel()+60 || p.getY()<level().getSeaLevel()-50 || Waters.depth(level(),p.getX(),p.getZ())<4 && Ships.under(p)==null; }
@@ -734,7 +746,12 @@ public abstract class Giant extends Mob {
         act(DEATH);
     }
     @Override public void onAddedToLevel() { super.onAddedToLevel(); Giants.enter(this); }
-    @Override public void onRemovedFromLevel() { super.onRemovedFromLevel(); Giants.leave(this); }
+    @Override public void onRemovedFromLevel() {
+        super.onRemovedFromLevel();
+        // A chunk that goes to sleep never calls remove.
+        if(bar!=null) { bar.removeAllPlayers(); bar=null; }
+        Giants.leave(this);
+    }
     /** Blocks under the sea where it starts. */
     protected double born() { return cruise+4; }
     /** Turns it before it first appears. */

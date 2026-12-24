@@ -93,7 +93,8 @@ public final class Footing {
         if(at>=0) {
             var q=from.carry(to,at,e.getX(),e.getY(),e.getZ());
             var d=new Vec3(q[0]-e.getX(),q[1]-e.getY(),q[2]-e.getZ());
-            if(d.lengthSqr()<36) {
+            // Faster than that and it slips away from under the feet.
+            if(d.lengthSqr()<9) {
                 // A body that stops dead throws off whoever isn't holding on.
                 if(me && under==g && !e.isShiftKeyDown() && lift.y>.42 && lift.y-d.y>.3) {
                     e.setDeltaMovement(e.getDeltaMovement().add(lift));
@@ -112,7 +113,8 @@ public final class Footing {
                     if(me) { turned+=(float)q[3]; e.setYRot(e.getYRot()+(float)q[3]); }
                     else e.setYRot(e.getYRot()+(float)q[3]);
                 }
-                if(me) { lift=d; under=g; piece=at; }
+                // Nobody is thrown harder than a good jump off a breaching whale.
+                if(me) { lift=d.lengthSqr()>1.2?d.scale(1.1/d.length()):d; under=g; piece=at; }
             }
         } else if(me && under==g) { under=null; piece=-1; }
         clear(to,e);

@@ -35,8 +35,8 @@ public final class Raijura extends Giant {
     @Override public float glow() { return carcass()?0:flag(CHARGED)?1.25f:.22f; }
     @Override protected float soft(Body.Hunk h,DamageSource by,float amount) {
         if(act()==STUNNED) return h.weak()?3:2;
-        if(flag(CHARGED)) return h.weak()?1.1f:Strike.blunt(by)?.6f:.3f;
-        return h.weak()?2:1.1f;
+        if(flag(CHARGED)) return h.weak()?1.4f:Strike.blunt(by)?.9f:.5f;
+        return h.weak()?2.4f:1.4f;
     }
     @Override protected void hurtAt(Body.Hunk h,Vec3 at,DamageSource by,float took) {
         if(!flag(CHARGED) || !(by.getDirectEntity() instanceof LivingEntity e) || e instanceof Giant) return;

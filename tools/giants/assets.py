@@ -241,6 +241,8 @@ SECRETS = {
     'raijura': ('Curto-circuito', 'Short circuit', 'Descarregue a Raijura', 'Discharge Raijura'), 'candeeiro': ('Boa noite', 'Good night', 'Ponha o Candeeiro pra dormir', 'Put the Lamp of the Abyss to sleep'),
     'sorvedouro': ('Comida estragada', 'Bad food', 'Dê ao Sorvedouro algo que não desce', 'Feed the Drain something that won\'t go down'), 'cipactra': ('Perdeu a bota', 'Lost a boot', 'Dê à Cipactra o que ela sempre pega', 'Give Cipactra what she always takes'),
     'carranca': ('Entre reis', 'Between kings', 'Seja reconhecido pelo Carranca-Rei', 'Be recognised by the Figurehead King'), 'comelua': ('Lua cheia', 'Full moon', 'Fique com a lua', 'Keep the moon'),
+    'tamarutaca': ('Olho no olho', 'Eye to eye', 'Encare a Tamarutaca com algo que ela nunca viu', 'Stare the Thunder Mantis down with something she has never seen'), 'tartaruga': ('Oferenda', 'Offering', 'Deixe um presente na ruína da Tartaruga-Ilha', 'Leave a gift in the ruin on the Island Turtle'),
+    'peixelua': ('Banho e tosa', 'Spa day', 'Deixe o Peixe-Lua-Jangada brilhando', 'Leave the Raft Sunfish shining'), 'medusa': ('Sino do fundo', 'The bell below', 'Toque pra Medusa-Lanterna', 'Ring for the Lantern Jelly'),
     'barriga': ('Pimenta no nariz', 'Pepper up the nose', 'Ache a saída mais curta da baleia', 'Find the short way out of the whale'), 'fantasma': ('Uma luz por eles', 'A light for them', 'Dê paz à tripulação do navio fantasma', 'Give the crew of the ghost ship peace'),
 }
 
@@ -263,7 +265,7 @@ def logbook(pt, en):
     for n, (p, e, tp, te, icon, parent, frame) in FEATS.items():
         page(n, icon, (p, e), (tp, te), done, parent, frame)
     for n, (p, e, tp, te) in SECRETS.items():
-        parent = f'caca_{n}' if n in HUNTS else 'jonas' if n == 'barriga' else n
+        parent = f'caca_{n}' if n in HUNTS else {'barriga': 'jonas', 'tartaruga': 'amigo_tartaruga', 'fantasma': 'fantasma'}.get(n, 'raiz')
         page(f'segredo_{n}', 'minecraft:spyglass', (p, e), (tp, te), done, parent, 'challenge', hidden=True)
 
 

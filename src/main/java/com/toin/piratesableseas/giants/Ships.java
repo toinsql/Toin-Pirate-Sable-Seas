@@ -75,7 +75,12 @@ public final class Ships {
     public static BlockPos crown(ServerLevel level,ServerSubLevel ship,net.minecraft.util.RandomSource dice) {
         var plot=ship.getPlot().getBoundingBox();
         if(plot==null) return null;
-        int x=plot.minX()+dice.nextInt(plot.maxX()-plot.minX()+1),z=plot.minZ()+dice.nextInt(plot.maxZ()-plot.minZ()+1);
+        return crown(level,ship,plot.minX()+dice.nextInt(plot.maxX()-plot.minX()+1),plot.minZ()+dice.nextInt(plot.maxZ()-plot.minZ()+1));
+    }
+    /** The highest block of one column of its plot, or null. */
+    public static BlockPos crown(ServerLevel level,ServerSubLevel ship,int x,int z) {
+        var plot=ship.getPlot().getBoundingBox();
+        if(plot==null || x<plot.minX() || x>plot.maxX() || z<plot.minZ() || z>plot.maxZ()) return null;
         var pos=new BlockPos.MutableBlockPos(x,plot.maxY(),z);
         for(int y=plot.maxY();y>=plot.minY();y--) if(!level.getBlockState(pos.setY(y)).isAir()) return pos.immutable();
         return null;
@@ -186,7 +191,9 @@ public final class Ships {
         double heavy=g.weight(),share=heavy/(heavy+mass(ship));
         // Enough to match speeds, plus a little to come apart.
         double kick=(Math.max(0,close)*1.05+Math.min(.09,.012*n))*20*share;
-        kick=Math.min(kick,9);
+        // A hull that already runs from it isn't bulldozed any faster, and whoever leans on a hull slows down.
+        kick=Math.min(kick,9)*Math.clamp(1.4-(own.x*nx+own.y*ny+own.z*nz)*20/8,0,1);
+        if(!g.thrown) g.speed*=.84;
         push(ship,new Vec3(px,py,pz),new Vec3(nx*kick,Math.clamp(ny*kick,-2.5,5),nz*kick));
         double back=(1-share)*Math.max(0,close)+.02*(1-share);
         g.shoved(new Vec3(-nx*back,-ny*back*.5,-nz*back));

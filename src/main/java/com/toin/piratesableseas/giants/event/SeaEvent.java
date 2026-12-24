@@ -102,7 +102,9 @@ public abstract class SeaEvent {
     }
     /** Out at sea, with water under it, at some distance. Null when there is none. */
     protected Vec3 place(double near,double far,int depth) {
-        for(int i=0;i<24;i++) {
+        for(int i=0;i<60;i++) {
+            // Where the server keeps less of the sea loaded, it comes from closer by.
+            if(i==24 || i==42) { near*=.72; far*=.72; }
             double a=dice.nextDouble()*Math.PI*2,d=near+dice.nextDouble()*(far-near),x=centre.x+Math.cos(a)*d,z=centre.z+Math.sin(a)*d;
             if(level.getChunkSource().getChunkNow((int)Math.floor(x)>>4,(int)Math.floor(z)>>4)!=null && Waters.depth(level,x,z)>=depth) return on(x,z);
         }

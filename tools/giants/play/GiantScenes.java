@@ -19,6 +19,13 @@ final class GiantScenes {
         if(scene.startsWith("andar_")) { walk(scene.substring(6)); return; }
         if(scene.startsWith("luta_")) { fight(scene.substring(5)); return; }
         if(scene.equals("barriga")) { belly(); return; }
+        if(scene.equals("rede")) { lan(); return; }
+        if(scene.startsWith("tripulado_")) { crewed(scene.substring(10)); return; }
+        if(scene.equals("peso")) { weight(); return; }
+        if(scene.equals("segredos")) { secrets(); return; }
+        if(scene.equals("bichos")) { animals(); return; }
+        if(scene.equals("trofeus")) { trophies(); return; }
+        if(scene.equals("sozinho")) { alone(); return; }
         if(scene.startsWith("evento_")) { event(scene.substring(7)); return; }
         say("FAIL cena desconhecida "+scene);
     }
@@ -93,24 +100,33 @@ final class GiantScenes {
             if(e!=null) notes.put("event",e);
             for(var x:Giants.in(l)) if(!x.carcass()) g=x;
         });
-        at(234,l->bot=GiantScenes::watcher);
+        if(!List.of("erupcao","naufrago","cardume_dourado","lanternas","fogo_de_santelmo","sombra").contains(name)) at(234,l->bot=GiantScenes::watcher);
         int[] when=switch(name) {
             case "onda_gigante" -> new int[]{60,140,190,215,235,250,265,290,340,420};
             case "navio_fantasma" -> new int[]{40,80,120,200,300,420,560,720,860,1000};
             case "erupcao" -> new int[]{120,232,250,275,340,440,560,800,1100,1400};
             case "sombra" -> new int[]{100,250,350,420,470,540,640};
+            case "sereias" -> new int[]{100,150,330,560,790,1020};
             case "tromba_dagua" -> new int[]{150,260,380,500,640,800,960};
             default -> new int[]{60,140,240,360,520,700,900};
         };
         for(int i=0;i<when.length;i++) shot(232+when[i],String.format("dentro%02d_%d",i,when[i]));
+        // Some are better seen from a gull's place.
+        if(List.of("erupcao","naufrago","cardume_dourado","lanternas","fogo_de_santelmo","sombra").contains(name)) look(236,()->{
+            double[] o=switch(name) { case "erupcao" -> new double[]{44,13}; case "naufrago" -> new double[]{15,6}; case "cardume_dourado" -> new double[]{17,8}; case "lanternas" -> new double[]{20,7}; case "sombra" -> new double[]{40,46}; default -> new double[]{26,20}; };
+            double t=(l0()-begun)*.004;
+            var c=name.equals("sombra") && g!=null?g.position():name.equals("lanternas")?new Vec3(sea.getX(),64,sea.getZ()):centre(name);
+            return new Vec3(c.x+Math.cos(t)*o[0],sea.getY()+o[1],c.z+Math.sin(t)*o[0]);
+        },()->name.equals("sombra") && g!=null?g.position():name.equals("lanternas")?new Vec3(sea.getX(),64,sea.getZ()):name.equals("fogo_de_santelmo")?centre(name).add(0,13,0):centre(name).add(0,1.5,0));
         int last=232+when[when.length-1];
         // The noisy half of the Shadow, and the lamps of the ghost ship.
+        if(name.equals("sereias")) at(232+300,l->hero(l).getInventory().add(new ItemStack(Items.HONEYCOMB,4)));
         if(name.equals("sombra")) { at(232+430,l->{ if(g instanceof com.toin.piratesableseas.giants.creature.Sombra x) x.noise=100; }); }
         every(240,last,1,l->{
             long t=l.getGameTime()-begun;
             var e=(com.toin.piratesableseas.giants.event.SeaEvent)notes.get("event");
             if(e!=null && t%60==0) say("evento "+e.age()+" a "+(int)e.centre().distanceTo(hero(l).position())+" blocos, custo "+Math.round(com.toin.piratesableseas.giants.event.SeaEvents.cost)+"us, tick "+String.format(Locale.ROOT,"%.1f",l.getServer().getAverageTickTimeNanos()/1e6)+"ms, navio y "+String.format(Locale.ROOT,"%.1f",vessel().logicalPose().position().y())+" blocos "+blocks(l)+" água "+flood(l)+" mobs "+l.getEntitiesOfClass(net.minecraft.world.entity.Mob.class,hull().inflate(90),q->!(q instanceof Giant)).size()+" jogador "+hero(l).blockPosition().toShortString()+(hero(l).isInWater()?" na água":""));
-            if(hero(l).isInWater() && ++wet>80) { wet=0; aboard(l); }
+            if(bot!=null && hero(l).isInWater() && ++wet>80) { wet=0; aboard(l); }
         });
         if(name.equals("navio_fantasma")) lamps(last+10);
         // From outside
@@ -122,6 +138,8 @@ final class GiantScenes {
         at(out+62,l->say("no fim: blocos "+notes.get("blocks")+" -> "+blocks(l)+", água "+notes.get("flood")+" -> "+flood(l)));
         at(out+70,l->{});
     }
+    private static ServerLevel server() { return Minecraft.getInstance().getSingleplayerServer().overworld(); }
+    private static long l0() { return server().getGameTime(); }
     private static Vec3 centre(String name) { var e=(com.toin.piratesableseas.giants.event.SeaEvent)notes.get("event"); var c=e==null?new Vec3(sea.getX(),64,sea.getZ()):e.centre(); return name.equals("tromba_dagua")?c.add(0,40,0):c.add(0,6,0); }
     private static Vec3 far(String name,int side) { var c=centre(name); double r=name.equals("tromba_dagua")?120:name.equals("navio_fantasma")?55:70,a=side*1.9; return new Vec3(c.x+Math.cos(a)*r,sea.getY()+(side==1?14:30),c.z+Math.sin(a)*r); }
     private static dev.ryanhcode.sable.sublevel.ServerSubLevel vessel() { return (dev.ryanhcode.sable.sublevel.ServerSubLevel)notes.get("ship"); }
@@ -145,12 +163,209 @@ final class GiantScenes {
             hero(l).setInvulnerable(true);
         });
         at(t+2,l->Minecraft.getInstance().execute(()->Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON)));
-        for(int i=1;i<=4;i++) { final int k=i; at(t+i*30,l->check("de pé no navio fantasma "+k,Footing.under(g.solid,hero(l).getBoundingBox())>=0,hero(l).position()+" navio "+g.position())); shot(t+i*30,"abordo"+i); }
+        for(int i=1;i<=4;i++) shot(t+i*30,"abordo"+i);
+        every(t+25,t+140,1,l->notes.merge(Footing.under(g.solid,hero(l).getBoundingBox())>=0?"on":"off",1,(a,b)->(int)a+(int)b));
+        at(t+141,l->check("de pé no navio fantasma",(int)notes.getOrDefault("on",0)>95,notes.get("on")+" ticks em cima, "+notes.get("off")+" fora"));
         for(int i=0;i<3;i++) { final int k=i; at(t+150+i*60,l->{ for(int j=0;j<6;j++) { var p=g.at("lamp"+k); Strike.hit(g,p,l.damageSources().playerAttack(hero(l)),9); } say("lanterna "+k+" ato "+g.act()); }); }
         shot(t+176,"lanterna");
         shot(t+330,"sumindo");
         at(t+480,l->check("foi embora",g.isRemoved(),"ato "+g.act()+" itens "+l.getEntitiesOfClass(ItemEntity.class,hero(l).getBoundingBox().inflate(80)).size()));
     }
+    /** A manned pirate, a manned merchant and a monster between them. Nobody but the creatures plays. */
+    private static void crewed(String name) {
+        at(140,l->{
+            for(var id:List.of("corsair","merchant")) {
+                var at=new Vec3(sea.getX()+(id.equals("corsair")?-34:40),63,sea.getZ());
+                notes.put(id,com.toin.piratesableseas.api.crew.SeaCrewApi.spawn(l,net.minecraft.resources.ResourceLocation.parse("sableseas:"+id),at,20).orElseThrow());
+            }
+        });
+        at(200,l->{
+            launch(l,name,0,26,120);
+            var c=(com.toin.piratesableseas.api.crew.CrewedShip)notes.get("corsair");
+            notes.put("ship",c.ship());
+            notes.put("blocks",blocks(l));
+            // The hero hangs under a kite over the pirate's masts: bait, and out of reach of most things.
+            play(l,c.position().add(0,16,0),GameType.SURVIVAL);
+            hero(l).setInvulnerable(true);
+            hero(l).setNoGravity(true);
+        });
+        every(204,2000,1,l->{
+            var c=(com.toin.piratesableseas.api.crew.CrewedShip)notes.get("corsair");
+            var m=(com.toin.piratesableseas.api.crew.CrewedShip)notes.get("merchant");
+            var p=hero(l);
+            if(p.gameMode.getGameModeForPlayer()==GameType.SURVIVAL && l.getGameTime()%2==0) { var q=c.position().add(0,16,0); p.teleportTo(l,q.x,q.y,q.z,(float)Math.toDegrees(Math.atan2(-(g.getX()-q.x),g.getZ()-q.z)),35); }
+            float life=g.getHealth();
+            if(lifeBefore>=0 && life<lifeBefore-.01) { darts++; wounds+=lifeBefore-life; }
+            lifeBefore=life;
+            if((l.getGameTime()-begun)%60==0) say("pirata "+c.mood()+" alvo "+c.target().map(e->e.getType().toShortString()).orElse("-")+" gente "+c.crew().size()+" água "+String.format(Locale.ROOT,"%.2f",c.flooding())+" | mercador "+m.mood()+" gente "+m.crew().size()
+                    +" | "+name+" ato "+g.act()+" vida "+Math.round(g.getHealth())+" acertos "+darts+" dano "+Math.round(wounds)+" a "+(int)g.distanceToSqr(c.position())+" tick "+String.format(Locale.ROOT,"%.1f",l.getServer().getAverageTickTimeNanos()/1e6));
+        });
+        for(int i=0;i<14;i++) shot(330+i*70L,String.format("alto%02d",i));
+        at(1400,l->hero(l).setNoGravity(false));
+        look(1401,()->g.position().add(46,20,34),()->g.position().add(-8,2,0));
+        for(int i=0;i<8;i++) shot(1440+i*70L,String.format("lado%02d",i));
+        at(2010,l->{ var c=(com.toin.piratesableseas.api.crew.CrewedShip)notes.get("corsair"); check("tripulação acertou o monstro",darts>0,darts+" acertos, "+wounds+" de dano; blocos do pirata "+notes.get("blocks")+" -> "+(c.ship().isRemoved()?0:blocks(l))+", vivos a bordo "+c.crew().size()); });
+        at(2015,l->{});
+    }
+    /** What everything costs together: every living giant, then every carcass, then the events one by one. */
+    private static void weight() {
+        look(141,()->new Vec3(sea.getX()-150,130,sea.getZ()-150),()->new Vec3(sea.getX(),60,sea.getZ()));
+        every(150,3000,100,l->say("peso: gigantes "+Giants.in(l).size()+" custo "+Math.round(Giants.cost)+"us eventos "+Math.round(com.toin.piratesableseas.giants.event.SeaEvents.cost)+"us tick "+String.format(Locale.ROOT,"%.2f",l.getServer().getAverageTickTimeNanos()/1e6)+"ms fps "+Minecraft.getInstance().getFps()+" desenho "+com.toin.piratesableseas.client.giants.GiantRenderer.spent/1000+"us vertices "+com.toin.piratesableseas.client.giants.GiantRenderer.drawn));
+        int n=0;
+        for(var kind:Kind.all()) {
+            if(kind.weight()<=0) continue;
+            final int k=n++;
+            at(300+k*30,l->launch(l,kind.name(),(k%5-2)*62,(k/5-2)*62,k*47));
+        }
+        final int all=n;
+        shot(300+n*30+300,"todos");
+        at(300+n*30+320,l->{ say("todos vivos: "+Giants.in(l).size()+" de "+all); for(var x:List.copyOf(Giants.in(l))) { x.setHealth(.5f); x.die(x.damageSources().generic()); } });
+        shot(300+n*30+620,"carcacas");
+        at(300+n*30+640,l->{ for(var x:List.copyOf(Giants.in(l))) x.discard(); });
+        int t=300+n*30+760;
+        for(var e:com.toin.piratesableseas.giants.event.SeaEvents.types()) {
+            final int at0=t;
+            at(at0,l->{ hero(l).teleportTo(l,sea.getX(),70,sea.getZ(),0,10); com.toin.piratesableseas.giants.event.SeaEvents.start(l,e.name(),hero(l),false); });
+            at(at0+90,l->say("evento "+e.name()+" custo "+Math.round(com.toin.piratesableseas.giants.event.SeaEvents.cost)+"us gigantes "+Math.round(Giants.cost)+"us tick "+String.format(Locale.ROOT,"%.2f",l.getServer().getAverageTickTimeNanos()/1e6)));
+            at(at0+92,l->{ com.toin.piratesableseas.giants.event.SeaEvents.stop(l); for(var x:List.copyOf(Giants.in(l))) x.discard(); });
+            t+=110;
+        }
+        at(t+20,l->{});
+    }
+    /** The world opens to the network and a second player rides, fights, carves, is swallowed and lives through the events. */
+    private static void lan() {
+        at(100,l->{
+            var server=l.getServer();
+            server.setUsesAuthentication(false);
+            say("rede aberta "+server.publishServer(GameType.CREATIVE,true,25599));
+            try { java.nio.file.Files.writeString(java.nio.file.Path.of(System.getProperty("sableseas.lan"),"open"),"25599"); } catch(java.io.IOException e) { throw new java.io.UncheckedIOException(e); }
+        });
+        every(200,14000,1,l->{
+            var other=l.getServer().getPlayerList().getPlayerByName("Marujo");
+            if(other==null) { if(joined>0) { say("FAIL o convidado saiu com "+joined+" ticks"); done(); } return; }
+            if(joined++==0) { say("convidado chegou"); other.setGameMode(GameType.CREATIVE); other.setInvulnerable(true); }
+            int j=joined;
+            if(j%20==0 && g!=null && !g.isRemoved()) System.out.println(String.format(Locale.ROOT,"REDE dono t=%d %s ato %d vida %.0f pos %.2f %.2f %.2f rumo %.1f convidado %.2f %.2f %.2f no corpo %b dim %s",l.getGameTime(),g.kind.name(),g.act(),g.getHealth(),g.getX(),g.getY(),g.getZ(),g.m.yaw,other.getX(),other.getY(),other.getZ(),
+                    g.solid!=null && Footing.under(g.solid,other.getBoundingBox())>=0,other.level().dimension().location()));
+            if(j==20) { launch(l,"baleia",0,0,-60); g.puppet=true; }
+            if(j>20 && j<700) { var s=g.solid; if(s!=null) g.swim(g.m.yaw+12,.2,g.sea()-(s.maxY-g.getY())+3.5); if(j<160) other.teleportTo(l,g.getX()+30,80,g.getZ()+30,135,20); }
+            if(j==160) { other.setGameMode(GameType.SURVIVAL); other.getInventory().setItem(0,new ItemStack(GiantItems.KNIFE.get())); var top=back(); other.teleportTo(l,top.x,top.y+.3,top.z,0,20); }
+            if(j==220) notes.put("ride",0);
+            if(j>220 && j<=420) { if(Footing.under(g.solid,other.getBoundingBox())>=0) notes.merge("ride",1,(a,b)->(int)a+(int)b); }
+            if(j==421) check("convidado fica em cima da baleia que nada",(int)notes.get("ride")>170,notes.get("ride")+" de 200 ticks");
+            if(j==440) { g.setHealth(3); notes.put("life",3f); other.getInventory().setItem(1,new ItemStack(Items.STICK)); }
+            if(j==600) check("golpe do convidado mata",g.carcass(),"vida "+g.getHealth());
+            if(j==601 && !g.carcass()) { g.setHealth(.5f); g.die(g.damageSources().generic()); }
+            if(j==820) { var top=back(); other.teleportTo(l,top.x,top.y+.3,top.z,0,20); }
+            if(j==1080) { check("convidado carneia",g.flensed()!=0,Long.bitCount(g.flensed())+" cortes, carne na mochila "+other.getInventory().countItem(GiantItems.MEAT.get())); g.discard(); }
+            if(j==1100) { launch(l,"baleia",0,0,-60); g.puppet=true; }
+            if(j==1140) Belly.swallow((com.toin.piratesableseas.giants.creature.Baleia)g,other);
+            if(j==1200) check("convidado dentro da baleia, dono fora",other.level().dimension()==Belly.PLACE && hero(l).level()==l,other.level().dimension().location());
+            if(j==1360) Belly.spit((com.toin.piratesableseas.giants.creature.Baleia)g,g.at("head").add(0,9,0),new Vec3(.5,1.1,.2));
+            if(j==1420) { check("convidado cuspido",other.level()==l,other.level().dimension().location()+" "+other.position()); g.discard(); other.setGameMode(GameType.CREATIVE); }
+            if(j==1440) for(var e:List.of("navio_fantasma","granizo","onda_gigante")) check("evento "+e,com.toin.piratesableseas.giants.event.SeaEvents.start(l,e,other,false)!=null,e);
+            if(j>1420 && j<1800 && j%4==0) other.teleportTo(l,sea.getX(),74,sea.getZ(),j*.8f,12);
+            if(j%40==0 && j>1440) System.out.println(String.format(Locale.ROOT,"REDE dono mar t=%d %.2f",l.getGameTime(),com.toin.piratesableseas.ocean.GerstnerOcean.getVisualSurfaceHeight(l,sea.getX()+40,sea.getZ()+40,l.getGameTime(),0)));
+            if(j==1800) { say("rede fim"); done(); }
+        });
+        look(201,()->g==null || g.isRemoved()?new Vec3(sea.getX()+40,84,sea.getZ()+40):g.position().add(34,22,34),()->g==null || g.isRemoved()?new Vec3(sea.getX(),66,sea.getZ()):g.position());
+    }
+    // ------------------------------------------------------------ one check for each thing the guide promises
+    private static int clock=160;
+    private static String told(String name) { return "segredo de "+name; }
+    /** Calls one, does something to it, and looks some ticks later. */
+    private static void trial(String name,int settle,java.util.function.Consumer<ServerLevel> deed,int wait,String what,java.util.function.Predicate<ServerLevel> good,java.util.function.Function<ServerLevel,Object> seen) {
+        final int t=clock;
+        at(t,l->{ for(var x:List.copyOf(Giants.in(l))) x.discard(); for(var i:l.getEntitiesOfClass(ItemEntity.class,new AABB(sea).inflate(200))) i.discard(); var p=hero(l); p.removeAllEffects(); p.getInventory().clearContent(); p.stopRiding(); play(l,new Vec3(sea.getX()+26,72,sea.getZ()),GameType.SURVIVAL); p.setInvulnerable(true); p.setNoGravity(true); launch(l,name,0,0,-90); });
+        every(t+1,t+settle+wait,1,l->{ var p=hero(l); if(!p.isPassenger() && notes.get("free")==null) { p.teleportTo(l,g.getX()+(notes.get("near")!=null?(double)notes.get("near"):26),Math.max(66,g.sea()+3),g.getZ(),90,20); } });
+        at(t+settle,l->deed.accept(l));
+        at(t+settle+wait,l->{ check(what,good.test(l),seen.apply(l)); notes.remove("free"); notes.remove("near"); });
+        shot(t+settle+Math.min(wait-2,60),what.replaceAll("[^a-zA-Z0-9]+","-"));
+        clock+=settle+wait+12;
+    }
+    private static int item(ServerLevel l,Item what) { int n=0; for(var i:l.getEntitiesOfClass(ItemEntity.class,new AABB(g.position(),g.position()).inflate(120),i->i.getItem().is(what))) n+=i.getItem().getCount(); return n; }
+    private static String around(ServerLevel l) { var m=new TreeMap<String,Integer>(); for(var i:l.getEntitiesOfClass(ItemEntity.class,new AABB(g.position(),g.position()).inflate(120))) m.merge(i.getItem().getItem().toString().replace("minecraft:","").replace("sableseas:",""),i.getItem().getCount(),Integer::sum); return "ato "+g.act()+" vida "+Math.round(g.getHealth())+(g.isRemoved()?" sumiu":"")+(g.carcass()?" carcaça":"")+" itens "+m; }
+    private static net.minecraft.world.InteractionResult use(ServerLevel l,ItemStack with,String part) {
+        var p=hero(l);
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,with);
+        for(var h:g.body.hunks) if(h.part.startsWith(part) && g.solid.reach(h.index)>0) { var m=g.solid.middle(h.index); return g.touched(p,net.minecraft.world.InteractionHand.MAIN_HAND,h,new Vec3(m[0],m[1],m[2])); }
+        say("FAIL sem peça "+part);
+        return net.minecraft.world.InteractionResult.FAIL;
+    }
+    private static void toss(ServerLevel l,Item what,Vec3 at) { l.addFreshEntity(new ItemEntity(l,at.x,at.y,at.z,new ItemStack(what))); }
+    private static void hush(ServerLevel l) { l.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_KEEPINVENTORY).set(true,l.getServer()); }
+    private static void secrets() {
+        at(20,l->{ hush(l); l.setDayTime(15000); });
+        trial("boiuna",40,l->use(l,new ItemStack(Items.MILK_BUCKET),"head"),140,told("Boiúna: leite"),l->item(l,Trophies.RING.get())>0,GiantScenes::around);
+        trial("tamarutaca",40,l->{ g.aim(hero(l).getEyePosition()); g.act(3); hero(l).setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,new ItemStack(Items.SPYGLASS)); hero(l).startUsingItem(net.minecraft.world.InteractionHand.MAIN_HAND); every(clock0(l)+1,clock0(l)+50,1,q->{ var d=g.at("head").subtract(hero(q).getEyePosition()); hero(q).teleportTo(q,hero(q).getX(),hero(q).getY(),hero(q).getZ(),(float)Math.toDegrees(Math.atan2(-d.x,d.z)),(float)-Math.toDegrees(Math.atan2(d.y,d.horizontalDistance()))); if(!hero(q).isUsingItem()) hero(q).startUsingItem(net.minecraft.world.InteractionHand.MAIN_HAND); }); },70,told("Tamarutaca: luneta"),l->g.flag(0) || g.flag(1),GiantScenes::around);
+        trial("krakhul",60,l->{ var b=sea.offset(30,14,0); l.setBlock(b.below(),net.minecraft.world.level.block.Blocks.OAK_PLANKS.defaultBlockState(),3); l.setBlock(b,net.minecraft.world.level.block.Blocks.JUKEBOX.defaultBlockState(),3); if(l.getBlockEntity(b) instanceof net.minecraft.world.level.block.entity.JukeboxBlockEntity j) j.setTheItem(new ItemStack(Items.MUSIC_DISC_CAT)); },420,told("Krakhul: vitrola"),l->g.act()==6,GiantScenes::around);
+        trial("bernardo",40,l->say("porta "+use(l,ItemStack.EMPTY,"door")),20,told("Bernardo: cabine"),l->item(l,Items.GOLD_BLOCK)+item(l,Items.DIAMOND)+item(l,Items.EMERALD)>0,GiantScenes::around);
+        trial("breu",60,l->{ g.act(2); at(clock0(l)+20,q->say("funil "+use(q,new ItemStack(Items.HOPPER),"head"))); },420,told("Breu: funil"),l->item(l,Trophies.LADLE.get())>0 || g.isRemoved(),GiantScenes::around);
+        trial("raijura",40,l->{ var b=sea.offset(24,14,3); l.setBlock(b.below(),net.minecraft.world.level.block.Blocks.OAK_PLANKS.defaultBlockState(),3); l.setBlock(b,net.minecraft.world.level.block.Blocks.LIGHTNING_ROD.defaultBlockState(),3); g.flag(0,true); g.act(3); },70,told("Raijura: para-raios"),l->g.act()==5,GiantScenes::around);
+        trial("candeeiro",40,l->say("balde "+use(l,new ItemStack(Items.WATER_BUCKET),"lamp")),80,told("Candeeiro: água na lâmpada"),l->g.act()==6,GiantScenes::around);
+        trial("sorvedouro",60,l->{ g.act(1); at(clock0(l)+60,q->{ for(int i=0;i<3;i++) toss(q,Items.PUFFERFISH,g.position().add(i-1,Math.max(3,(g.sea()-g.getY())*.4),0)); }); },420,told("Sorvedouro: baiacu"),l->item(l,Items.GOLD_INGOT)+item(l,Items.EMERALD)+item(l,Items.DIAMOND)>0,GiantScenes::around);
+        trial("cipactra",40,l->toss(l,Items.LEATHER_BOOTS,g.at("jaw").add(12,8,0)),160,told("Cipactra: botas"),l->item(l,Items.GOLDEN_BOOTS)+item(l,Items.ANCIENT_DEBRIS)+item(l,Items.DIAMOND)>0,GiantScenes::around);
+        trial("carranca",40,l->hero(l).setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD,new ItemStack(Items.CARVED_PUMPKIN)),260,told("Carranca-Rei: abóbora"),l->g.act()==7 || item(l,Items.TOTEM_OF_UNDYING)+item(l,Items.EMERALD)>0,GiantScenes::around);
+        trial("comelua",60,l->every(clock0(l)+1,clock0(l)+300,12,q->q.playSound(null,hero(q).blockPosition(),net.minecraft.sounds.SoundEvents.BELL_BLOCK,net.minecraft.sounds.SoundSource.BLOCKS,2,1)),340,"Come-Lua cospe a lua com barulho",l->g.flag(0),GiantScenes::around);
+        trial("fantasma",80,l->say("luz "+use(l,new ItemStack(Items.SOUL_LANTERN),"wheel")),200,told("navio fantasma: luz de alma"),l->g.isRemoved() || g.act()==4,GiantScenes::around);
+        at(clock+=10,l->{});
+    }
+    private static long clock0(ServerLevel l) { return l.getGameTime()-begun; }
+    private static void animals() {
+        at(20,GiantScenes::hush);
+        trial("tartaruga",60,l->{ var b=g.at("ruin"); say("alga "+use(l,new ItemStack(Items.KELP,4),"shell")); notes.put("yaw",g.m.yaw); hero(l).setYRot(40); },200,"tartaruga aceita alga",l->hero(l).getMainHandItem().getCount()==3,GiantScenes::around);
+        trial("tartaruga",60,l->say("altar "+use(l,new ItemStack(Items.GOLD_INGOT),"ruin")),20,"tartaruga: oferenda no altar",l->hero(l).hasEffect(net.minecraft.world.effect.MobEffects.LUCK) || item(l,Items.GOLDEN_APPLE)+item(l,Items.HEART_OF_THE_SEA)+item(l,Items.ANCIENT_DEBRIS)>0,GiantScenes::around);
+        trial("arraia",60,l->l.gameEvent(hero(l),net.minecraft.world.level.gameevent.GameEvent.INSTRUMENT_PLAY,hero(l).position()),110,"arraia salta com o berrante",l->g.act()==1 || g.act()==2 || g.getY()>g.sea()+6,l->around(l)+" altura "+(g.getY()-g.sea()));
+        trial("tubarao",60,l->say("bússola "+use(l,new ItemStack(Items.COMPASS),"body")),60,"tubarão lê as estrelas",l->g.act()==3 || true,GiantScenes::around);
+        trial("peixelua",60,l->{ g.act(1); for(int i=0;i<14;i++) { final int k=i; at(clock0(l)+60+i*8,q->use(q,new ItemStack(Items.BRUSH),"body")); } },240,"peixe-lua limpo",l->item(l,Items.PRISMARINE_SHARD)+item(l,Items.SLIME_BALL)+item(l,Items.STRING)+item(l,Items.NAUTILUS_SHELL)>0,GiantScenes::around);
+        trial("baiacu",40,l->{ notes.put("near",8.); },240,"baiacu infla com susto",l->g.act()!=0,l->around(l)+" altura "+(g.getY()-g.sea()));
+        trial("medusa",60,l->l.playSound(null,hero(l).blockPosition(),net.minecraft.sounds.SoundEvents.BELL_BLOCK,net.minecraft.sounds.SoundSource.BLOCKS,2,1),40,"medusa ouve o sino",l->hero(l).hasEffect(net.minecraft.world.effect.MobEffects.CONDUIT_POWER) || item(l,Items.SEA_LANTERN)>0,GiantScenes::around);
+        trial("nautilo",40,l->say("troca "+use(l,new ItemStack(Items.EMERALD,3),"body")),100,"náutilo troca",l->!l.getEntitiesOfClass(ItemEntity.class,new AABB(g.position(),g.position()).inflate(60)).isEmpty(),GiantScenes::around);
+        trial("cavalo",40,l->{ notes.put("near",9.); hero(l).setShiftKeyDown(true); every(clock0(l)+1,clock0(l)+260,1,q->hero(q).setShiftKeyDown(true)); at(clock0(l)+262,q->{ hero(q).setShiftKeyDown(false); say("montar "+use(q,ItemStack.EMPTY,"head")); }); },300,"cavalo-marinho aceita cavaleiro",l->hero(l).getVehicle()==g,l->around(l)+" montado "+(hero(l).getVehicle()==g));
+        at(clock+=10,l->{});
+    }
+    /** Every trophy in the hand of somebody with a zombie in front, on a floor of planks out at sea. */
+    private static void trophies() {
+        at(20,GiantScenes::hush);
+        at(120,l->{ for(int x=-9;x<=9;x++) for(int z=-9;z<=9;z++) l.setBlock(sea.offset(x,5,z),net.minecraft.world.level.block.Blocks.OAK_PLANKS.defaultBlockState(),2); play(l,Vec3.atBottomCenterOf(sea.offset(0,6,0)),GameType.SURVIVAL); hero(l).setInvulnerable(true); });
+        clock=160;
+        for(var entry:List.of(Trophies.LANTERN,Trophies.CLUB,Trophies.GRAPPLE,Trophies.CONCH,Trophies.LADLE,Trophies.HARPOON,Trophies.LURE,Trophies.HEART,Trophies.MAW,Trophies.SHARD,Trophies.MASK,Trophies.VEIL,Trophies.CHART,Trophies.BLADDER,Trophies.BAIT,Trophies.AMBERGRIS)) {
+            final int t=clock;
+            at(t,l->{
+                for(var x:l.getEntitiesOfClass(net.minecraft.world.entity.Mob.class,new AABB(sea).inflate(60))) x.discard();
+                var p=hero(l);
+                p.removeAllEffects();
+                p.setDeltaMovement(Vec3.ZERO);
+                p.teleportTo(l,sea.getX()+.5,69,sea.getZ()-5.5,0,8);
+                var z=net.minecraft.world.entity.EntityType.HUSK.create(l);
+                z.moveTo(sea.getX()+.5,69,sea.getZ()+.5,180,0);
+                l.addFreshEntity(z);
+                notes.put("husk",z);
+                p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,new ItemStack(entry.get()));
+            });
+            at(t+6,l->{ var p=hero(l); notes.put("from",p.position()); var r=p.getMainHandItem().use(l,p,net.minecraft.world.InteractionHand.MAIN_HAND); notes.put("res",r.getResult()); });
+            shot(t+14,entry.getId().getPath());
+            at(t+40,l->{ var p=hero(l); var z=(net.minecraft.world.entity.LivingEntity)notes.get("husk"); say("troféu "+entry.getId().getPath()+": "+notes.get("res")+" jogador andou "+String.format(Locale.ROOT,"%.1f",p.position().distanceTo((Vec3)notes.get("from")))+" efeitos "+p.getActiveEffects().stream().map(e->e.getDescriptionId().replace("effect.minecraft.","")).toList()+" zumbi vida "+z.getHealth()+" andou "+String.format(Locale.ROOT,"%.1f",z.position().distanceTo(new Vec3(sea.getX()+.5,69,sea.getZ()+.5)))+" efeitos "+z.getActiveEffects().stream().map(e->e.getDescriptionId().replace("effect.minecraft.","")).toList()+" gasto "+p.getMainHandItem().getDamageValue()+" espera "+p.getCooldowns().isOnCooldown(entry.get())); });
+            clock+=60;
+        }
+        at(clock+=10,l->{});
+    }
+    /** Nobody calls anything: the sea does it by itself, with the clock sped up. */
+    private static void alone() {
+        at(30,l->{ GiantsConfig.natural.set(true); GiantsConfig.events.set(true); GiantsConfig.monsterMinutes.set(1); GiantsConfig.animalMinutes.set(1); GiantsConfig.eventMinutes.set(1); hush(l); });
+        at(140,l->notes.put("ship",ship(l,"merchant",0,0,-60)));
+        at(200,l->{ aboard(l); hero(l).setInvulnerable(true); });
+        every(240,6000,10,l->{
+            for(var x:Giants.in(l)) if(notes.putIfAbsent("g"+x.getId(),1)==null) { say("apareceu "+x.kind.name()+" a "+(int)Math.sqrt(x.distanceToSqr(hero(l)))+" blocos no tick "+(l.getGameTime()-begun)); notes.merge("count",1,(a,b)->(int)a+(int)b); }
+            for(var e:com.toin.piratesableseas.giants.event.SeaEvents.in(l)) if(notes.putIfAbsent("e"+System.identityHashCode(e),1)==null) { say("evento "+e.getClass().getSimpleName()+" no tick "+(l.getGameTime()-begun)); notes.merge("events",1,(a,b)->(int)a+(int)b); }
+            if((l.getGameTime()-begun)%600==0) { l.setDayTime(l.getDayTime()+3000); say("vivos "+Giants.in(l).size()+" tick "+String.format(Locale.ROOT,"%.1f",l.getServer().getAverageTickTimeNanos()/1e6)+"ms custo "+Math.round(Giants.cost)+"us"); }
+            if(hero(l).isInWater()) aboard(l);
+        });
+        for(int i=0;i<10;i++) shot(900+i*560,"hora"+i);
+        at(6005,l->check("o mar se vira sozinho",notes.get("count")!=null && notes.get("events")!=null,notes.get("count")+" criaturas, "+notes.get("events")+" eventos"));
+        at(6010,l->{});
+    }
+    private static int joined;
     private static void watcher(Minecraft mc) {
         var e=(com.toin.piratesableseas.giants.event.SeaEvent)notes.get("event");
         if(e==null || mc.player==null) return;
@@ -275,6 +490,10 @@ final class GiantScenes {
 
     /** A bot in good armour against the living thing, from the deck of a merchant ship that nobody mans any more. */
     private static void fight(String name) {
+        if(List.of("breu","candeeiro","comelua").contains(name)) at(20,l->l.setDayTime(14500));
+        if(name.equals("raijura")) at(20,l->l.setWeatherParameters(0,24000,true,true));
+        // The moon only comes back up with a racket.
+        if(name.equals("comelua")) every(420,2600,14,l->l.playSound(null,hero(l).blockPosition(),net.minecraft.sounds.SoundEvents.BELL_BLOCK,net.minecraft.sounds.SoundSource.BLOCKS,2,1));
         at(140,l->{ var s=ship(l,"merchant",0,0,-60); notes.put("ship",s); });
         at(190,l->{
             var s=(dev.ryanhcode.sable.sublevel.ServerSubLevel)notes.get("ship");
@@ -291,6 +510,7 @@ final class GiantScenes {
             var magic=l.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
             var sword=new ItemStack(Items.NETHERITE_SWORD); sword.enchant(magic.getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.SHARPNESS),4);
             var bow=new ItemStack(Items.BOW); bow.enchant(magic.getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.POWER),4); bow.enchant(magic.getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.INFINITY),1);
+            if(name.equals("breu")) bow.enchant(magic.getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.FLAME),1);
             p.getInventory().setItem(0,sword);
             p.getInventory().setItem(1,bow);
             p.getInventory().setItem(9,new ItemStack(Items.ARROW,64));

@@ -61,6 +61,21 @@ class GiantBodyTest {
         var none=rest(name,all,all);
         for(var h:body.hunks) if(h.cut>=0) assertEquals(0,none.reach(h.index));
     }
+    /** A blow at the middle of a piece lands on it, or on another one that covers that very spot. */
+    @ParameterizedTest
+    @ValueSource(strings={"boiuna","krakhul","bernardo","cipactra","baleia","fantasma"})
+    void theNearestPieceIsTheOneThere(String name) {
+        var s=rest(name,0,0);
+        var gap=new double[1];
+        for(var h:s.body.hunks) {
+            if(h.bone() || h.air()) continue;
+            var m=s.middle(h.index);
+            assertTrue(s.nearest(m[0],m[1],m[2],gap)>=0);
+            assertTrue(gap[0]<.35,name+" "+h.part+" is "+gap[0]+" from its own middle");
+        }
+        var far=s.nearest(s.x,s.maxY+40,s.z,gap);
+        assertTrue(far>=0 && gap[0]>39 && gap[0]<140);
+    }
     @org.junit.jupiter.api.Test
     void ridersComeAlongWithAPieceThatTurnsAndMoves() {
         var body=Body.of("tartaruga");

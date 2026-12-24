@@ -42,6 +42,8 @@ public final class GiantsModule {
         bus.addListener((LevelEvent.Unload event)->{ if(event.getLevel() instanceof net.minecraft.world.level.Level level) { Waters.forget(level); com.toin.piratesableseas.ocean.SeaSwell.forget(level); } });
         bus.addListener((net.neoforged.neoforge.event.AddReloadListenerEvent event)->event.addListener(new GhostCrew()));
         SeaEvents.listen(bus);
+        // The ghost ship and the raft aren't saved with the world, so whoever sailed on them doesn't come back alone.
+        bus.addListener((net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event)->{ if(event.loadedFromDisk() && (event.getEntity().getTags().contains(com.toin.piratesableseas.giants.creature.Fantasma.MARK) || event.getEntity().getTags().contains("sableseas_castaway"))) event.setCanceled(true); });
         bus.addListener(Strike::flight);
         bus.addListener(Strike::blast);
         bus.addListener((net.neoforged.neoforge.event.VanillaGameEvent event)->{

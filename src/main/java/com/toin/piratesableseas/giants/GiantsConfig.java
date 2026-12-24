@@ -6,7 +6,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 /** Server config, in its own file so that merging this work never touches the rest of the mod's settings. */
 public final class GiantsConfig {
     static final ModConfigSpec SPEC;
-    public static final ModConfigSpec.BooleanValue natural,events,hurtShips,islands;
+    public static final ModConfigSpec.BooleanValue natural,events,hurtShips,islands,crews;
     public static final ModConfigSpec.IntValue monsterMinutes,animalMinutes,eventMinutes,limit,carcassMinutes,ghostMobs;
     public static final ModConfigSpec.DoubleValue health,damage,hull,swallow;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> weights;
@@ -29,6 +29,7 @@ public final class GiantsConfig {
         health=b.comment("Multiplica a vida dos gigantes.").defineInRange("health",1.,.05,20);
         damage=b.comment("Multiplica o dano dos gigantes e dos eventos em criaturas.").defineInRange("damage",1.,0,20);
         hurtShips=b.comment("Gigantes e eventos furam o casco dos navios.").define("hurt_ships",true);
+        crews=b.comment("Navios tripulados por perto entram na briga contra os monstros: quem tem canhão atira, quem não tem foge.").define("crews_fight_giants",true);
         hull=b.comment("Multiplica a força dos golpes no casco.").defineInRange("hull",1.,0,20);
         swallow=b.comment("Chance de a Baleia-Catedral engolir quem cai na frente da boca dela.").defineInRange("swallow",1.,0,1);
         carcassMinutes=b.comment("Minutos que a carcaça boia antes de afundar.").defineInRange("carcass_minutes",20,1,10_000);

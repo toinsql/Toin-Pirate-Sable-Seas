@@ -224,6 +224,11 @@ public final class Fantasma extends Giant {
         act(BANISH);
         GiantSounds.play(level,position().add(0,12,0),GiantSounds.BELL,8,.5f);
     }
+    @Override public void onRemovedFromLevel() {
+        // It isn't saved, so neither may its crew be.
+        if(level() instanceof ServerLevel level) for(var c:crew) if(!c.isRemoved()) c.discard();
+        super.onRemovedFromLevel();
+    }
     @Override public void remove(RemovalReason why) {
         if(level() instanceof ServerLevel level && why!=RemovalReason.UNLOADED_TO_CHUNK) vanish(level);
         super.remove(why);

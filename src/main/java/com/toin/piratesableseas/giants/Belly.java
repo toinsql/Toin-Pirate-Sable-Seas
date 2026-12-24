@@ -55,6 +55,8 @@ public final class Belly {
         }
         cell.sea=whale.level().dimension();
         cell.last=whale.position();
+        // The water around her would go to sleep the moment the last one out there is swallowed.
+        keep((ServerLevel)whale.level(),cell.last);
         cell.empty=0;
         var home=new CompoundTag();
         home.putString("dim",whale.level().dimension().location().toString());
@@ -72,6 +74,7 @@ public final class Belly {
         p.fallDistance=0;
         GiantSounds.play(level,t,GiantSounds.GULP,3,.9f);
     }
+    private static void keep(ServerLevel sea,Vec3 at) { var c=new ChunkPos((int)Math.floor(at.x)>>4,(int)Math.floor(at.z)>>4); sea.getChunkSource().addRegionTicket(HOLD,c,5,c); }
     private static boolean taken(int spot) { for(var c:CELLS) if(c.spot==spot) return true; return false; }
 
     /** The nerves won. The whale has to be able to sneeze before it does. */
@@ -120,16 +123,14 @@ public final class Belly {
             if(server.getTickCount()%40==0) level.getChunkSource().addRegionTicket(HOLD,chunk,4,chunk);
             var guests=c.body.guests();
             c.empty=guests.isEmpty()?c.empty+1:0;
+            if(sea!=null && server.getTickCount()%20==0) keep(sea,c.last);
             var whale=sea==null?null:sea.getEntity(c.whale) instanceof Baleia w && !w.carcass()?w:null;
             if(whale!=null) {
                 c.lost=0;
                 c.last=whale.position();
                 c.yaw=whale.m.yaw;
-                // Nobody is near her out there, but she has to keep going.
-                var at=whale.chunkPosition();
-                if(server.getTickCount()%20==0) sea.getChunkSource().addRegionTicket(HOLD,at,3,at);
                 if(c.sneezing && c.body.act()!=BellyAnim.SNEEZE && !whale.thrown) { whale.act(WhaleAnim.SNEEZE); c.body.act(BellyAnim.SNEEZE); }
-            } else if(sea!=null && ++c.lost>40) {
+            } else if(sea!=null && ++c.lost>100) {
                 // She is gone or dead: the way out is wherever she was.
                 var at=new Vec3(c.last.x,Waters.surface(sea,c.last.x,c.last.z)+1.5,c.last.z);
                 out(c,sea,at,new Vec3(0,.7,0));

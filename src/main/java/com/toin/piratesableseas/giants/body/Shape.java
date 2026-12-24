@@ -211,17 +211,46 @@ public final class Shape {
     }
     private static double sq(double v) { return v*v; }
 
-    /** Nearest piece to a point and its rough distance (0 inside). */
+    /** Nearest piece to a point and how far its skin is (0 inside). */
     public int nearest(double px,double py,double pz,double[] distance) {
         double lx=px-x,ly=py-y,lz=pz-z,best=1e18;
         int found=-1;
         for(int i=0;i<reach.length;i++) {
-            if(reach[i]==0) continue;
-            double d=gap(i,lx,ly,lz);
+            // The round hull around a piece is never further than the piece itself.
+            if(reach[i]==0 || gap(i,lx,ly,lz)>=Math.max(best,0)) continue;
+            double d=skin(i,lx,ly,lz);
             if(d<best) { best=d; found=i; }
         }
         if(distance!=null) distance[0]=Math.max(0,best);
         return found;
+    }
+    /** Distance to the faces of one piece, negative inside. */
+    private double skin(int i,double lx,double ly,double lz) {
+        var p=points(i);
+        var q=body.hunks[i].local;
+        int o=i*6;
+        double mx=(middle[o]+middle[o+3])*.5,my=(middle[o+1]+middle[o+4])*.5,mz=(middle[o+2]+middle[o+5])*.5,deep=-1e18,out=1e18;
+        for(int f=0;f<q.length;f+=4) for(int s=0;s<2;s++) {
+            int a=q[f]*3,b=q[f+1+s]*3,c=q[f+2+s]*3;
+            double ax=p[a],ay=p[a+1],az=p[a+2],ux=p[b]-ax,uy=p[b+1]-ay,uz=p[b+2]-az,vx=p[c]-ax,vy=p[c+1]-ay,vz=p[c+2]-az;
+            double nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,l=Math.sqrt(nx*nx+ny*ny+nz*nz);
+            if(l<1e-9) continue;
+            if((ax-mx)*nx+(ay-my)*ny+(az-mz)*nz<0) l=-l;
+            double wx=lx-ax,wy=ly-ay,wz=lz-az,h=(wx*nx+wy*ny+wz*nz)/l;
+            deep=Math.max(deep,h);
+            // Closest point of the triangle.
+            double uu=ux*ux+uy*uy+uz*uz,uv=ux*vx+uy*vy+uz*vz,vv=vx*vx+vy*vy+vz*vz,wu=wx*ux+wy*uy+wz*uz,wv=wx*vx+wy*vy+wz*vz,det=uu*vv-uv*uv;
+            double g=(wu*vv-wv*uv)/det,k=(wv*uu-wu*uv)/det;
+            if(g<0 || k<0 || g+k>1) {
+                double e1=uu<1e-12?0:Math.clamp(wu/uu,0,1),d1=sq(wx-ux*e1)+sq(wy-uy*e1)+sq(wz-uz*e1);
+                double e2=vv<1e-12?0:Math.clamp(wv/vv,0,1),d2=sq(wx-vx*e2)+sq(wy-vy*e2)+sq(wz-vz*e2);
+                double ex=vx-ux,ey=vy-uy,ez=vz-uz,ee=ex*ex+ey*ey+ez*ez,e3=ee<1e-12?0:Math.clamp(((wx-ux)*ex+(wy-uy)*ey+(wz-uz)*ez)/ee,0,1),d3=sq(wx-ux-ex*e3)+sq(wy-uy-ey*e3)+sq(wz-uz-ez*e3);
+                g=k=0;
+                double d=Math.min(d1,Math.min(d2,d3));
+                out=Math.min(out,d);
+            } else out=Math.min(out,h*h);
+        }
+        return deep<=0?deep:Math.sqrt(out);
     }
     private double gap(int i,double lx,double ly,double lz) {
         int o=i*6;

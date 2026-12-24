@@ -101,7 +101,7 @@ public final class Tamarutaca extends Giant {
                 // Somebody holds a lens to its eyes: it strikes at the thing in there, which is itself.
                 if(t>14 && t<THUNDER_HIT-4 && t%4==0) for(var p:level.players()) if(p.isUsingItem() && p.getUseItem().is(Items.SPYGLASS) && gazed(p)) {
                     int q=flag(CRACK_L)?1:0;
-                    if(!flag(q)) { crack(q,fist(q)); return; }
+                    if(!flag(q)) { crack(q,fist(q)); if(p instanceof ServerPlayer seen) Feats.give(seen,"segredo_tamarutaca"); return; }
                 }
                 if(t==THUNDER_HIT) {
                     punch(level,ship,flag(CRACK_L)?1:0,aim(),7.5,24,34,8);

@@ -18,6 +18,8 @@ public final class Waters {
     /** Height of the waves there. */
     public static double surface(Level level,double x,double z) {
         if(level.dimension()!=Level.OVERWORLD) return level.getSeaLevel()-.12;
+        // The shoreline over there is only known once the chunk is: asking for it early would load it on the spot.
+        if(!level.isClientSide && level.getChunkSource().getChunkNow((int)Math.floor(x)>>4,(int)Math.floor(z)>>4)==null) return calm(level)+com.toin.piratesableseas.ocean.SeaSwell.height(level,x,z,level.getGameTime());
         return level.isClientSide?GerstnerOcean.getVisualSurfaceHeight(level,x,z,level.getGameTime(),0)
                 :GerstnerOcean.getVisualSurfaceHeightFast(level,x,z,level.getGameTime(),0);
     }

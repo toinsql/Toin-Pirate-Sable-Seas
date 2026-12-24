@@ -1,6 +1,7 @@
 # Compila e testa a branch "monstros-e-eventos" (só ela dispara). Grupo próprio e resultados em monstros-ci/<trabalho>.
 #   [cenas:baleia,luta_boiuna]  cenas no jogo, uma máquina por cena, com fotos e medidas
 #   [cenas+iris:baleia]         a mesma cena com Sodium, Iris e um pacote de shaders
+#   [rede]                      um segundo jogador de verdade no mesmo mundo
 #   [api:pkg.Classe]            assinaturas de classes do Minecraft/NeoForge
 #   [sem-build]                 pula a compilação completa
 name: monstros
@@ -74,11 +75,14 @@ jobs:
               timeout 2400 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew -I tools/giants/verify-giants.gradle runGiantGallery "-Pscene=$what" $extra --console=plain > out/run.log 2>&1 || echo "exit $?" >> out/run.log
               cp build/giant-gallery/screenshots/*.png out/fotos/ 2>/dev/null || true ;;
             rede)
-              ./gradlew -I tools/giants/verify-giants.gradle runGiantHost runGiantGuest --console=plain > out/gradle.log 2>&1 || true ;;
+              ./gradlew -I tools/giants/verify-giants-lan.gradle runLanHost runLanGuest --console=plain > out/gradle.log 2>&1 || true
+              timeout 2000 tools/ship-test/lan.sh > out/lan.log 2>&1 || echo "exit $?" >> out/lan.log
+              cp build/lan/*.log out/ || true
+              cp build/lan/*/screenshots/*.png out/fotos/ 2>/dev/null || true ;;
           esac
           find out/fotos -name '*.png' -print0 | xargs -0 -r -n 20 -P 4 pngquant --force --ext .png --quality 75-95 --speed 4 || true
           find build -path '*crash-reports*' -name '*.txt' -exec cp {} out/ \; || true
-          grep -hE 'MONSTROS|FAIL|PASS|Exception|Caused by|at com.toin|error:|rror in|shader' out/*.log | grep -v 'at java\.' | tail -200 > out/resumo.txt || true
+          grep -hE 'MONSTROS|REDE|FAIL|PASS|Exception|Caused by|at com.toin|error:|rror in|shader' out/*.log | grep -v 'at java\.' | tail -900 > out/resumo.txt || true
           tail -120 out/resumo.txt
       - name: Hand the results over
         if: ${{ !cancelled() }}

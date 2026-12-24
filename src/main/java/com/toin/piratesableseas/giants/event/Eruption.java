@@ -60,7 +60,7 @@ final class Eruption extends SeaEvent {
             }
         }
         for(int i=stones.size()-1;i>=0;i--) if(stones.get(i).when<=t) land(stones.remove(i));
-        if(island && t>260 && t%4==0 && floor+layer<level.getSeaLevel()+4) grow();
+        if(island && t>260 && t%4==0 && floor+layer<level.getSeaLevel()+6) grow();
         if(t==life-160) for(var p:crowd()) p.displayClientMessage(net.minecraft.network.chat.Component.translatable(island?"message.sableseas.erupcao.island":"message.sableseas.erupcao.end"),false);
     }
     private void land(Stone s) {
@@ -73,8 +73,8 @@ final class Eruption extends SeaEvent {
     }
     /** One layer of the cone. Only water gives way, and nobody's ship. */
     private void grow() {
-        int y=floor+layer,high=level.getSeaLevel()+4-floor;
-        double r=2.6+7.5*Math.pow(1-layer/(double)high,.8);
+        int y=floor+layer,high=level.getSeaLevel()+6-floor;
+        double r=3.6+8.5*Math.pow(1-layer/(double)high,.7);
         int cx=(int)Math.floor(centre.x),cz=(int)Math.floor(centre.z),w=(int)Math.ceil(r)+1;
         var pos=new BlockPos.MutableBlockPos();
         for(int x=-w;x<=w;x++) for(int z=-w;z<=w;z++) {
@@ -93,7 +93,7 @@ final class Eruption extends SeaEvent {
             level.setBlock(pos,b,2);
         }
         layer++;
-        if(floor+layer==level.getSeaLevel()+4) loot("erupcao",new Vec3(cx+.5,floor+layer+1,cz+.5),new Vec3(0,.3,0),.12);
+        if(floor+layer==level.getSeaLevel()+6) loot("erupcao",new Vec3(cx+.5,floor+layer+1,cz+.5),new Vec3(0,.3,0),.12);
     }
     private static double noise(int x,int y,int z) { long h=x*374761393L+y*668265263L+z*2147483647L; h=(h^h>>>13)*1274126177L; return ((h^h>>>16)&0xffffff)/(double)0xffffff; }
 }
