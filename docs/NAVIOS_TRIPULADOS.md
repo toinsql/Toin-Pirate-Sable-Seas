@@ -14,6 +14,10 @@ Use a 0.7.0 ou mais nova em servidor. O 0.6.0 fecha o jogo de quem entra no mund
 
 Outros comandos: `ship strike` faz a tripulação mais próxima se render, `ship disband` transforma o navio em comum na hora e `ship hire` contrata os mobs em volta de você pro navio em que você está.
 
+Os três prontos são `sableseas:corsair` (corsário), `sableseas:merchant` (mercador) e `sableseas:ghost` (**Navio amaldiçoado**, só de noite). O Navio fantasma translúcido é outra coisa: é um [evento](MONSTROS_E_EVENTOS.md#os-eventos) e não dá pra tomar. Um não surge sozinho enquanto o outro está por perto.
+
+Desde a 0.10.0 o capitão põe a proa ou a popa na onda gigante, foge de redemoinho e erupção e atira em monstro mergulhado mirando na parte que está fora d'água.
+
 O item **Navio na garrafa** (aba do mod) faz o mesmo que o comando de spawn. Shift troca de navio, inclusive entre os de outros mods.
 
 ## Um navio novo sem código

@@ -94,6 +94,10 @@ A carne vira bife na fornalha, os ossos viram farinha e peças, e a banha de bal
 | `erupcao` | A água ferve e cospe lava | Saia de perto. No fim nasce uma ilhota de verdade |
 | `lanternas` | Lanternas de papel descem com a corrente | Siga até onde elas param |
 
+O navio de madeira com tripulação amaldiçoada é outro: chama **Navio amaldiçoado**, dá pra tomar e está no [guia dos navios](NAVIOS_TRIPULADOS.md).
+
+Perto da praia a onda gigante perde altura e quem cresce é a rebentação.
+
 <details><summary>Segredo (spoiler)</summary>
 
 - **Navio fantasma:** leve uma luz de alma (lanterna, tocha ou fogueira) e acenda no timão ou no poste. A tripulação descansa e deixa o melhor baú.

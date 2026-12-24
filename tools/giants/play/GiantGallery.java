@@ -113,6 +113,8 @@ public final class GiantGallery {
             return;
         }
         long t=level.getGameTime()-begun;
+        // Its patch of sea may go to sleep and wake up while the player is still on the way: the same animal comes back in a new body.
+        if(g!=null && g.isRemoved() && level.getEntity(g.getUUID()) instanceof Giant again) g=again;
         while(!script.isEmpty() && script.firstKey()<=t) for(var act:script.pollFirstEntry().getValue()) {
             try { act.accept(level); } catch(RuntimeException broken) { say("FAIL cena "+broken); broken.printStackTrace(); }
         }
