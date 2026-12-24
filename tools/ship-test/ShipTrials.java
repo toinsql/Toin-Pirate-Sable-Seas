@@ -25,7 +25,7 @@ public final class ShipTrials {
     static void say(String text) { System.out.println("NAVIOS "+text); }
     private static boolean skip(GameTestHelper test,String name) {
         var chosen=System.getProperty("sableseas.shipTests","");
-        if(chosen.isEmpty() || List.of(chosen.split(",")).contains(name)) return false;
+        if(chosen.isEmpty() && !Boolean.getBoolean("sableseas.seaSuite") || List.of(chosen.split(",")).contains(name)) return false;
         test.succeed();
         return true;
     }

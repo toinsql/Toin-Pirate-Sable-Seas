@@ -85,6 +85,7 @@ public final class ShipGallery {
             var found=level.findClosestBiome3d(x->x.is(BiomeTags.IS_DEEP_OCEAN),new BlockPos(1866,60,3),6000,64,64);
             sea=found==null?new BlockPos(1866,63,3):found.getFirst().atY(63);
             say("mar em "+sea);
+            level.getServer().tickRateManager().setTickRate(Float.parseFloat(System.getProperty("sableseas.rate","20")));
             player.setGameMode(GameType.SPECTATOR);
             player.teleportTo(level,sea.getX(),84,sea.getZ(),0,20);
             begun=level.getGameTime();
@@ -100,9 +101,11 @@ public final class ShipGallery {
         subject=fresh(level,subject);
         watching=fresh(level,watching);
         if(subject!=null && !subject.ship.isRemoved()) film(level,player);
-        if(beside!=null && t%2==0) {
-            var p=beside.get().at();
-            player.teleportTo(level,p.x+off.x,p.y+off.y-player.getEyeHeight(),p.z+off.z,(float)Seamanship.heading(-off.x,-off.z),(float)Math.toDegrees(Math.atan2(off.y+.8,Math.hypot(off.x,off.z))));
+        if(beside!=null) {
+            var p=beside.at();
+            var from=aboard?inside(off):new Vec3(p.x+off.x,p.y+off.y,p.z+off.z);
+            var d=(aboard?inside(look):new Vec3(p.x,p.y,p.z)).subtract(from);
+            player.teleportTo(level,from.x,from.y-player.getEyeHeight(),from.z,(float)Seamanship.heading(d.x,d.z),(float)-Math.toDegrees(Math.atan2(d.y,Math.hypot(d.x,d.z))));
         }
         for(var s:new CrewShip[]{a,b}) if(a!=null && b!=null) {
             long hit=com.toin.piratesableseas.navigation.CrewRig.struck(level,s.ship);
@@ -165,6 +168,7 @@ public final class ShipGallery {
             case "posse" -> prize();
             case "rede" -> lan();
             case "aguas" -> waters();
+            case "berco" -> birth();
             default -> say("cena desconhecida "+SCENE);
         }
     }
@@ -438,26 +442,41 @@ public final class ShipGallery {
     }
     private static ServerPlayer guest(ServerLevel l) { return l.getServer().getPlayerList().getPlayerByName("Marujo"); }
 
-    /** The hull and the water up close: gaps, slabs, stairs, a pier, an anchor cable and a hold with the sea outside. */
+    /** The hull and the water up close: gaps, slabs, stairs, a raft, and piers over and on the water. */
     private static void waters() {
         var fleet=new ArrayList<OpenSea.Craft>();
         String[] kinds={"lajes","escadas","aberto","forro","jangada"};
         at(200,l->{ for(int i=0;i<kinds.length;i++) fleet.add(OpenSea.launch(l,kinds[i],new BlockPos(sea.getX()+(i%3)*34,64,sea.getZ()+(i/3)*40),OpenSea.hull(kinds[i]))); });
         for(int i=0;i<kinds.length;i++) {
             int n=i;
-            at(260+i*120,l->{ beside=()->fleet.get(n); off=new Vec3(9,4,9); });
+            at(260+i*120,l->beside(fleet.get(n),new Vec3(13,8,9),Vec3.ZERO,false));
             shot(300+i*120,kinds[i]+"-fora");
-            at(310+i*120,l->off=new Vec3(1.2,2.4,3.6));
-            shot(360+i*120,kinds[i]+"-dentro");
+            at(302+i*120,l->beside(fleet.get(n),new Vec3(.5,.52,.12),new Vec3(.5,.1,.9),true));
+            shot(330+i*120,kinds[i]+"-dentro");
+            at(332+i*120,l->beside(fleet.get(n),new Vec3(.2,.7,.5),new Vec3(1,.05,.55),true));
+            shot(360+i*120,kinds[i]+"-lado");
         }
         int t=260+kinds.length*120;
         at(t,l->{ beside=null;
-            for(int x=-2;x<=2;x++) for(int z=-10;z<=10;z++) l.setBlock(new BlockPos(sea.getX()+100+x,64,sea.getZ()+z),net.minecraft.world.level.block.Blocks.SPRUCE_PLANKS.defaultBlockState(),2);
-            hero(l).teleportTo(l,sea.getX()+110,68,sea.getZ()+14,145,18); });
-        for(int i=0;i<4;i++) shot(t+400+i*25,"cais"+(char)('a'+i));
+            for(int x=-2;x<=2;x++) for(int z=-10;z<=10;z++) for(int up=0;up<2;up++) l.setBlock(new BlockPos(sea.getX()+100+16*up+x,63+up,sea.getZ()+z),net.minecraft.world.level.block.Blocks.SPRUCE_PLANKS.defaultBlockState(),2);
+            hero(l).teleportTo(l,sea.getX()+108,65.5-hero(l).getEyeHeight(),sea.getZ()+17,170,7); });
+        for(int i=0;i<4;i++) shot(t+60+i*110,"cais"+(char)('a'+i));
     }
-    private static Supplier<OpenSea.Craft> beside;
-    private static Vec3 off=Vec3.ZERO;
+    /** The spot where a ship was just assembled. Nothing may stay on the water once she is gone. */
+    private static void birth() {
+        at(160,l->{ focus=null; hero(l).teleportTo(l,sea.getX()+6,96,sea.getZ()+30,168,45); });
+        at(200,l->a=launch(l,"corsair",0,0,-60));
+        for(int i=0;i<10;i++) shot(230+i*50,"berco"+(char)('a'+i));
+    }
+    private static OpenSea.Craft beside;
+    /** Either blocks from the ship, on the world's axes, or a share of her box, on her own. */
+    private static Vec3 off=Vec3.ZERO,look=Vec3.ZERO;
+    private static boolean aboard;
+    private static void beside(OpenSea.Craft c,Vec3 eye,Vec3 to,boolean own) { beside=c; off=eye; look=to; aboard=own; }
+    private static Vec3 inside(Vec3 share) {
+        var b=beside.ship.getPlot().getBoundingBox();
+        return beside.ship.logicalPose().transformPosition(new Vec3(b.minX()+share.x*(b.maxX()+1-b.minX()),b.minY()+share.y*(b.maxY()+1-b.minY()),b.minZ()+share.z*(b.maxZ()+1-b.minZ())));
+    }
 
     private static void prize() {
         at(200,l->{ a=launch(l,"corsair",0,0,-60); b=launch(l,"merchant",80,0,-60); CrewFleet.command(b,null); });

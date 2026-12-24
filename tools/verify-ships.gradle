@@ -24,6 +24,7 @@ gradle.beforeProject { project ->
             gameDirectory.set(testDir)
             systemProperty('neoforge.enabledGameTestNamespaces', (project.findProperty('suite')=='sea'?'sableseas_sea':'sableseas_ships')+',minecraft')
             systemProperty('sableseas.shipTests', project.findProperty('tests')?.toString() ?: '')
+            systemProperty('sableseas.seaSuite', (project.findProperty('suite')=='sea').toString())
             taskBefore(testMods)
         }
         def galleryDir = project.layout.buildDirectory.dir('ship-gallery')
@@ -36,6 +37,7 @@ gradle.beforeProject { project ->
             client()
             gameDirectory.set(galleryDir)
             systemProperty('sableseas.shipGallery', project.findProperty('scenes')?.toString() ?: 'retrato')
+            systemProperty('sableseas.rate', project.findProperty('rate')?.toString() ?: '20')
             taskBefore(galleryMods)
         }
     }

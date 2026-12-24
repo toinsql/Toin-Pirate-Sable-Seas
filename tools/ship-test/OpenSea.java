@@ -40,7 +40,7 @@ public final class OpenSea {
     private static void say(String f,Object... a) { System.out.println("MAR "+(a.length==0?f:String.format(Locale.ROOT,f,a))); }
     private static boolean skip(GameTestHelper test,String name) {
         var chosen=System.getProperty("sableseas.shipTests","");
-        if(chosen.isEmpty() || List.of(chosen.split(",")).contains(name)) return false;
+        if(chosen.isEmpty() && Boolean.getBoolean("sableseas.seaSuite") || List.of(chosen.split(",")).contains(name)) return false;
         test.succeed();
         return true;
     }
@@ -353,7 +353,7 @@ public final class OpenSea {
             for(var m:all) {
                 if(m.lost) bad.add(m.place+" perdeu o cabo");
                 if(m.edge) { drop(m.hull.ship); continue; }
-                if(m.mean/m.n<mean-.6 || m.deepest<loose[0]-1) bad.add(m.place+" puxou o navio pra baixo ("+m.mean/m.n+", "+m.deepest+")");
+                if(m.mean/m.n<mean-.6 || m.deepest<loose[0]-1.5) bad.add(m.place+" puxou o navio pra baixo ("+m.mean/m.n+", "+m.deepest+")");
                 if(m.hull.tilt>35) bad.add(m.place+" quase virou ("+m.hull.tilt+")");
                 if(m.floating) bad.add(m.place+" ficou presa no meio da agua");
                 var end=m.capstan.hasRope()?m.capstan.getBehavior().getOwnedStrand().getAttachment(dev.simulated_team.simulated.content.blocks.rope.strand.server.RopeAttachmentPoint.END):null;

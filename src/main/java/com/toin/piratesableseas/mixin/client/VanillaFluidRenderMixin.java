@@ -54,7 +54,9 @@ public abstract class VanillaFluidRenderMixin {
             return;
         }
         if (direction != Direction.UP) return;
-        if (OceanEnvironment.isOpenOceanWaterSurface(blockGetter, blockPos)) info.setReturnValue(true);
-        else if (level != null) com.toin.piratesableseas.client.StillSeaTops.kept(blockPos.getX(), blockPos.getY(), blockPos.getZ());
+        if (OceanEnvironment.isOpenOceanWaterSurface(blockGetter, blockPos)) {
+            if (level != null) com.toin.piratesableseas.client.StillSeaTops.swept(blockPos.getX(), blockPos.getY(), blockPos.getZ());
+            info.setReturnValue(true);
+        } else if (level != null) com.toin.piratesableseas.client.StillSeaTops.kept(blockPos.getX(), blockPos.getY(), blockPos.getZ());
     }
 }
