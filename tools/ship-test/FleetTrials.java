@@ -411,6 +411,28 @@ public final class FleetTrials {
             }
         }); }
     }
+    /** Nobody around, and the barrels still fill up. */
+    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="frota10",timeoutTicks=3200)
+    public static void pesca(GameTestHelper test) {
+        if(skip(test,"pesca")) return;
+        var level=test.getLevel();
+        sea(level);
+        boolean[] over={false};
+        var boat=launch(test,"fisher",150,96,-90);
+        test.runAfterDelay(5,()->clear(level,boat));
+        for(int t=20;t<3100;t+=20) { int now=t; test.runAfterDelay(t,()->{
+            if(over[0]) return;
+            var fish=new TreeMap<String,Integer>();
+            for(var pos:Goods.holds(level,boat.ship)) { var h=Goods.of(level,pos); for(int i=0;i<h.getSlots();i++) if(!h.getStackInSlot(i).isEmpty()) fish.merge(h.getStackInSlot(i).getItem().toString(),h.getStackInSlot(i).getCount(),Integer::sum); }
+            if(now%300==0) say("pesca "+now+" "+fish+" "+state(boat));
+            if(fish.values().stream().mapToInt(x->x).sum()<4) return;
+            say("pesca pronta em "+now+" "+fish);
+            over[0]=true;
+            boat.disband();
+            boat.ship.markRemoved();
+            test.succeed();
+        }); }
+    }
     /** A habit from another mod, read from a ship file with its own settings. */
     @GameTest(templateNamespace="minecraft",template="igloo/top",batch="frota8",timeoutTicks=300)
     public static void habito(GameTestHelper test) {
