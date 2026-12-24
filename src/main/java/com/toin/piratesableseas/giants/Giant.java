@@ -194,6 +194,7 @@ public abstract class Giant extends Mob {
     // ------------------------------------------------------------ life
     @Override public void tick() {
         super.tick();
+        Giants.enter(this);
         since++;
         if(level() instanceof ServerLevel level) serve(level);
         else follow();
@@ -204,7 +205,8 @@ public abstract class Giant extends Mob {
         if(carcass()) rot(level);
         else {
             if(tickCount%5==0) riders=level.players().stream().filter(p->!p.isSpectator() && solid!=null && Footing.aboard(solid,p.getBoundingBox())).toList();
-            if(!puppet) think();
+            // Nothing to decide before there is a body to do it with.
+            if(!puppet && solid!=null) think();
             if(isRemoved()) return;
         }
         for(var p:riders) Footing.steady(p);

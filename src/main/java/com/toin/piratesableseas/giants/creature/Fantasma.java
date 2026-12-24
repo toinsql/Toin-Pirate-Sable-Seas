@@ -235,6 +235,9 @@ public final class Fantasma extends Giant {
     @Override public void onRemovedFromLevel() {
         // It isn't saved, so neither may its crew be.
         if(level() instanceof ServerLevel level) for(var c:crew) if(!c.isRemoved()) c.discard();
+        // Back from beyond the edge of the loaded sea, it takes on hands again.
+        crew.clear();
+        manned=false;
         super.onRemovedFromLevel();
     }
     @Override public void remove(RemovalReason why) {

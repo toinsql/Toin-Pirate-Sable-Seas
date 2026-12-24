@@ -23,7 +23,11 @@ public final class Giants {
         var list=SERVER.get(level);
         return list==null?List.of():list;
     }
-    static void enter(Giant g) { (g.level().isClientSide?CLIENT:SERVER.computeIfAbsent(g.level(),l->new CopyOnWriteArrayList<>())).add(g); }
+    /** A body that swims over the edge of the loaded sea and back leaves the level but is never added again: it says so itself, every tick. */
+    static void enter(Giant g) {
+        var list=g.level().isClientSide?CLIENT:SERVER.computeIfAbsent(g.level(),l->new CopyOnWriteArrayList<>());
+        if(!list.contains(g)) list.add(g);
+    }
     static void leave(Giant g) { in(g.level()).remove(g); }
     public static void clearClient() { CLIENT.clear(); }
 

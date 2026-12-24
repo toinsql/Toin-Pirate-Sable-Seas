@@ -402,7 +402,17 @@ final class GiantScenes {
             check("krakhul lembra das feridas",k!=null && Math.abs(k.getHealth()-200)<2 && (k.gone()&4)!=0,k==null?"sumiu":k.getHealth()+" perdido "+Long.toBinaryString(k.gone()));
             check("carcaça lembra dos cortes",t!=null && t.carcass() && t.flensed()==(long)notes.get("cuts"),t==null?"sumiu":t.carcass()+" cortes "+Long.toBinaryString(t.flensed()));
         });
-        at(770,l->{});
+        // Over the edge of the loaded sea and back, without its patch ever being stored: it has to come back solid.
+        at(780,l->{ launch(l,"arraia",30,0,0); g.puppet=true; });
+        at(810,l->{ notes.put("here",g.position()); g.setPos(g.getX()+900,g.getY(),g.getZ()); });
+        at(813,l->{ var h=(Vec3)notes.get("here"); g.setPos(h.x,h.y,h.z); });
+        at(840,l->{
+            var s=g.solid;
+            float life=g.getHealth();
+            Strike.hit(g,g.at("body"),l.damageSources().playerAttack(hero(l)),9);
+            check("volta sólida da beira do mar carregado",!g.isRemoved() && Giants.in(l).contains(g) && s!=null && Math.hypot(s.x-g.getX(),s.z-g.getZ())<4 && g.getHealth()<life,"na lista "+Giants.in(l).contains(g)+" corpo a "+(s==null?-1:Math.hypot(s.x-g.getX(),s.z-g.getZ()))+" vida "+life+" -> "+g.getHealth());
+        });
+        at(850,l->{});
     }
     /** A compass on the whale shark's back, in a world that has shipwrecks: it has to find one and get closer to it with the player on top. */
     private static void stars() {

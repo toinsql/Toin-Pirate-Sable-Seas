@@ -99,6 +99,7 @@ public final class Footing {
         // Water carries people off a back that dives or climbs, where gravity would have kept them on it. Until they jump or get hit, their
         // feet stay with the body.
         boolean held=me && under==g && e.isInWater() && e.getDeltaMovement().y<.32 && !GiantHooks.leaping.getAsBoolean();
+        boolean stood=me && under==g;
         int at=!held && e.getDeltaMovement().y>.12?-1:under(from,b);
         if(at<0 && held) {
             var found=new int[]{-1};
@@ -137,7 +138,7 @@ public final class Footing {
                 if(me) { rising=under==g && d.y>.35?rising+1:0; lift=d.lengthSqr()>1.2?d.scale(1.1/d.length()):d; under=g; piece=at; }
             }
         } else if(me && under==g) { under=null; piece=-1; }
-        clear(to,e,at>=0);
+        clear(to,e,at>=0 || stood);
     }
     private static boolean room(Entity e,double dx,double dy,double dz) {
         var box=e.getBoundingBox().move(dx,dy,dz).deflate(.02);
