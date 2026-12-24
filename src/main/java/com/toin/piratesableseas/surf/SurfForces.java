@@ -17,6 +17,8 @@ import net.minecraft.world.phys.Vec3;
 public final class SurfForces {
     /** Most a creature gains in one tick, in blocks per tick. */
     private static final double MOST = 0.06;
+    /** What {@code BoatWaveMixin} takes from the speed of a boat in one tick. */
+    private static final double DRAG = 0.065;
 
     private static final class Scratch {
         final SurfMotion.Sample sample = new SurfMotion.Sample();
@@ -64,7 +66,8 @@ public final class SurfForces {
     private static void wash(Entity self, SurfMotion.Film film, long tick, double grip) {
         if (!SurfWater.film(self.level(), self.getX(), self.getY(), self.getZ(), tick, film)) return;
         if (HullInteriorQuery.isDryInterior(self.level(), self.getX(), self.getY() + 0.1, self.getZ())) return;
-        double k = grip / 20 * Math.min(1, film.thickness / 0.15);
+        // The sheet is thinner on its way back but lasts longer. Whoever stands there is tugged as far out as in.
+        double k = grip / 20 * (film.back ? Math.min(1, film.thickness / 0.06) : Math.min(1, film.thickness / 0.15));
         if (self instanceof LivingEntity && self.isShiftKeyDown()) k *= 0.5;
         self.setDeltaMovement(self.getDeltaMovement().add(film.flowX * k, 0, film.flowZ * k));
         self.clearFire();
@@ -88,19 +91,26 @@ public final class SurfForces {
         return true;
     }
 
-    /** A small boat that lies broadside to a breaking wave throws everybody out. Server only. */
-    public static void boat(Boat boat) {
-        if (!(boat.level() instanceof ServerLevel level)) return;
+    /**
+     * A small boat goes with the water, and one that lies broadside to a breaking wave throws everybody out.
+     * @param afloat whether it rides the waves right now
+     */
+    public static void boat(Boat boat, boolean afloat) {
         var s = SCRATCH.get();
-        long tick = level.getGameTime();
-        if (boat.onGround()) {
-            wash(boat, s.film, tick, 0.12);
+        long tick = boat.level().getGameTime();
+        if (!afloat) {
+            if (boat.onGround()) wash(boat, s.film, tick, 0.12);
             return;
         }
-        if (boat.getPassengers().isEmpty() || !SurfConfig.capsize() || !boat.isInWater()) return;
-        if (!SurfWater.sample(level, boat.getX(), boat.getZ(), tick, 0, s.sample)) return;
+        if (!SurfWater.sample(boat.level(), boat.getX(), boat.getZ(), tick, 0, s.sample)) return;
         var water = s.sample;
-        if (water.breaking < 0.6 || water.crest < 1) return;
+        // The hull brakes towards standing still. In water that moves, that means moving along with it.
+        if (boat.isControlledByLocalInstance()) {
+            double dx = (water.flowX + water.boreX) / 20 * DRAG, dz = (water.flowZ + water.boreZ) / 20 * DRAG;
+            boat.setDeltaMovement(boat.getDeltaMovement().add(Mth.clamp(dx, -MOST, MOST), 0, Mth.clamp(dz, -MOST, MOST)));
+        }
+        if (!(boat.level() instanceof ServerLevel level) || boat.getPassengers().isEmpty() || !SurfConfig.capsize()) return;
+        if (water.breaking < 0.5 || water.crest < 0.9) return;
         float yaw = boat.getYRot() * Mth.DEG_TO_RAD;
         double headOn = Math.abs(-Mth.sin(yaw) * water.toX + Mth.cos(yaw) * water.toZ);
         if (headOn > 0.6) return;

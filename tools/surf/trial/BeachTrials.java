@@ -189,7 +189,8 @@ public final class BeachTrials {
             all.forEach((e, t) -> {
                 if (t.fastest > 7) bad.add("rapido demais " + t);
                 if (t.start >= 40 && (t.in < 0.1 || t.out < 0.05 || t.last < 12)) bad.add("nao boia direito " + t);
-                if (t.start == 18 && t.last > 14) bad.add("a onda nao trouxe " + t);
+                if (t.start == 10 && t.last > 6) bad.add("a onda nao trouxe " + t);
+                if (t.start < 0 && Math.abs(t.last - t.start) > 2.5) bad.add("nao para em pe na areia " + t);
                 e.discard();
             });
             test.assertTrue(top[0] > 0.8, "sem onda na praia");
@@ -199,13 +200,13 @@ public final class BeachTrials {
     }
 
     /** Held in the breakers: broadside it throws its passenger out, head on it does not. */
-    @GameTest(templateNamespace = "minecraft", template = "igloo/top", batch = "praia2", timeoutTicks = 4000)
+    @GameTest(templateNamespace = "minecraft", template = "igloo/top", batch = "praia2", timeoutTicks = 5000)
     public static void barco(GameTestHelper test) {
         if (skip(test, "barco")) return;
         var l = test.getLevel();
         var boats = new Boat[2];
         int[] thrown = {-1, -1};
-        play(test, 900, n -> {
+        play(test, 2400, n -> {
             for (int i = 0; i < 2; i++) {
                 double x = MIDDLE - 20 + 40 * i, z = SHORE - 11;
                 if (n == 0) {
@@ -218,7 +219,7 @@ public final class BeachTrials {
                 boats[i].setPos(x, boats[i].getY(), z);
                 boats[i].setYRot(i == 0 ? 90 : 0);
             }
-            if (n < 900) return;
+            if (n < 2400) return;
             say("barco de lado: virou no tick %d; de frente: %s", thrown[0], thrown[1] < 0 ? "nao virou" : "virou no tick " + thrown[1]);
             for (var b : boats) { b.getPassengers().forEach(Entity::discard); b.discard(); }
             for (var e : l.getEntities(EntityType.PIG, p -> true)) e.discard();
@@ -239,14 +240,14 @@ public final class BeachTrials {
             if (n == 0) {
                 int i = 0;
                 for (var kind : List.of("jangada", "bote", "aberto")) {
-                    var c = OpenSea.launch(l, kind, new BlockPos(MIDDLE - 100 + 25 * i++, SEA, SHORE - 34), OpenSea.hull(kind));
+                    var c = OpenSea.launch(l, kind, new BlockPos(MIDDLE - 100 + 25 * i++, SEA, SHORE - 20), OpenSea.hull(kind));
                     fleet.put(c, new Track(kind, off(c.at().z)));
                 }
                 var moored = OpenSea.launch(l, "ancorado", new BlockPos(MIDDLE - 20, SEA, SHORE - 34), OpenSea.moored());
                 capstan[0] = OpenSea.capstan(l, moored);
                 fleet.put(moored, new Track("ancorado", off(moored.at().z)));
                 for (int k = 0; k < 2; k++) {
-                    var s = ShipLauncher.launch(l, ResourceLocation.parse("sableseas:corsair"), new Vec3(MIDDLE + 25 + 50 * k, SEA, SHORE - 45), k * 90, CrewedShipEvent.Spawning.Reason.API).orElseThrow();
+                    var s = ShipLauncher.launch(l, ResourceLocation.parse("sableseas:corsair"), new Vec3(MIDDLE + 25 + 50 * k, SEA, SHORE - 36), k * 90, CrewedShipEvent.Spawning.Reason.API).orElseThrow();
                     s.disband();
                     for (var holder : s.ship.getPlot().getLoadedChunks()) for (var be : holder.getChunk().getBlockEntities().values()) if (CrewRig.canvas(be)) CrewRig.set(be, 0);
                     var c = new OpenSea.Craft("corsario " + (k == 0 ? "de ponta" : "de lado"), s.ship, 1307);

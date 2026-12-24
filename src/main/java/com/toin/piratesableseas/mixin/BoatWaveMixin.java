@@ -532,7 +532,7 @@ public abstract class BoatWaveMixin extends Entity implements WaveBoatAccess {
         this.sableSeas$prevPitch = this.sableSeas$currentPitch;
 
         Level world = this.level();
-        SurfForces.boat((Boat) (Object) this);
+        if (world != null) SurfForces.boat((Boat) (Object) this, this.sableSeas$inWaves && !this.sableSeas$isAirborne);
         if (world != null && !world.isClientSide() && world.dimension() == Level.OVERWORLD
                 && SurfWater.activity(world, this.getX(), this.getZ()) <= 0.05f
                 && !this.sableSeas$isAirborne && this.isInWater()

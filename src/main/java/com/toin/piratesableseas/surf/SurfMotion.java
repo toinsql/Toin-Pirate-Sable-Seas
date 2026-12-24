@@ -66,6 +66,8 @@ public final class SurfMotion {
     /** The water that runs up the sand. */
     public static final class Film {
         public double thickness, flowX, flowZ;
+        /** Whether it is on its way back to the sea. */
+        public boolean back;
     }
 
     private SurfMotion() {}
@@ -93,8 +95,9 @@ public final class SurfMotion {
         out.clear();
         out.toX = toX /= length;
         out.toZ = toZ /= length;
-        double growth = SurfMath.growth(out.mix(tile.depth)), speed = out.mix(tile.speed);
+        double pull = out.mix(tile.pull), speed = out.mix(tile.speed);
         double facing = SurfMath.exposure(toX, toZ, train.swellX, train.swellZ);
+        pull *= facing;
         time = Math.max(time, 0);
         double flow = 0;
         for (int slot = 0; slot < SurfTrain.SLOTS; slot++) {
@@ -105,9 +108,9 @@ public final class SurfMotion {
             double offshore = train.height[slot] * swell * facing * SurfMesher.uneven(x, z, train.seed[slot]);
             double rung = SurfTile.level(offshore), broken = out.fell(tile, rung);
             broken = broken < -0.3 ? 0 : out.kept(tile, rung) * SurfMath.smooth(-0.3, 0.3, broken);
-            // Whatever floats stays longer with a crest that carries it than with the water that runs back. Before the
+            // The same water that moves the drawn foam. Whatever floats stays longer with a crest that carries it than with the water that runs back. Before the
             // wave breaks both have to come out even, or the whole sea would drift ashore. After that it does.
-            double pace = SurfMath.current(after) * SurfMath.slosh(offshore * growth, speed);
+            double pace = SurfMath.current(after) * SurfMath.slosh(train.height[slot] * pull, speed);
             flow += pace / (1 + (1 - broken) * pace / speed)
                     - UNDERTOW * speed * broken * SurfMath.smooth(1.2, 2.6, after) * (1 - SurfMath.smooth(5, 7.8, after));
             double past = after * speed;
@@ -186,6 +189,7 @@ public final class SurfMotion {
                     : -2 * (age - SurfMath.UP) / (SurfMath.DOWN * SurfMath.DOWN);
             double flow = Math.clamp(reach * pace * (0.35 + 0.65 * run / edge), -3, 4) * strength;
             out.thickness = thickness;
+            out.back = pace < 0;
             out.flowX = toX * flow;
             out.flowZ = toZ * flow;
         }

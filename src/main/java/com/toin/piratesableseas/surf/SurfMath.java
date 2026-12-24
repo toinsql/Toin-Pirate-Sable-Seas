@@ -30,6 +30,11 @@ public final class SurfMath {
         return Math.sqrt(Math.sqrt(7 / Math.clamp(depth, 0.7, 7.0)));
     }
 
+    /** Share of the offshore height that moves the water here, by the share of it that stands here as a wave. */
+    public static double pull(double swell, double depth) {
+        return Math.sqrt(Math.max(swell, 0)) * growth(depth);
+    }
+
     public static double shoaling(double depth) {
         return growth(depth) / (BREAKING * Math.max(depth, 0.7));
     }

@@ -31,8 +31,8 @@ public final class SurfTile {
     public final float[] energy;
     /** Share of the offshore height a wave has here: the energy, fading out where the beach is not felt yet. */
     public final float[] swell;
-    /** How much taller the water depth makes it. */
-    public final float[] growth;
+    /** The offshore height times this moves the water back and forth. It is felt well before the wave shows. */
+    public final float[] pull;
     /** Blocks per second of a crest here. */
     public final float[] speed;
     /** Density of the thin lines of old foam that show the water moving. */
@@ -82,7 +82,7 @@ public final class SurfTile {
         shoaling = new float[corners];
         energy = new float[corners];
         swell = new float[corners];
-        growth = new float[corners];
+        pull = new float[corners];
         speed = new float[corners];
         lines = new float[corners];
         toX = new float[corners];
@@ -139,7 +139,7 @@ public final class SurfTile {
         for (int cx = 0; cx < N; cx++) for (int cz = 0; cz < N; cz++) {
             int c = corner(cx, cz), wx = x + cx, wz = z + cz;
             swell[c] = energy[c] * (float) (1 - SurfMath.smooth(SurfMath.GROWN, SurfMath.FEEL, distance[c]));
-            growth[c] = (float) SurfMath.growth(depth[c]);
+            pull[c] = (float) SurfMath.pull(swell[c], depth[c]);
             speed[c] = (float) SurfMath.speed(depth[c]);
             double place = Math.sin(wx * 0.061 + wz * 0.023 + 1) + Math.sin(wz * 0.071 - wx * 0.031 + 4) + Math.sin((wx + wz) * 0.027);
             lines[c] = 0.17f * swell[c] * (float) SurfMath.smooth(-0.5, 1.6, place);

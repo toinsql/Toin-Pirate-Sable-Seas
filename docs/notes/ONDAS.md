@@ -1,6 +1,6 @@
 # Ondas que quebram e praias vivas
 
-Feito em `ondas-e-praias`, a partir de `navios-tripulados` em `22f0973` (0.7.0). Só aparência e som por enquanto. A física está desenhada no fim deste arquivo e entra depois que o casco assentar.
+Feito em `ondas-e-praias`, a partir de `navios-tripulados`. A 0.8.0 trouxe aparência e som. A 0.9.0 traz a física, em cima do casco testado em `37922f2`.
 
 ## O que o jogador vê
 
@@ -44,7 +44,7 @@ Qualquer mod ou resource pack pode criar `assets/<mod>/surf_looks/<nome>.json`:
 
 ## Configuração
 
-- `sableseas-surf.toml` (servidor, igual para todos): `enabled` e `wave_height`.
+- `sableseas-surf.toml` (servidor, igual para todos): `enabled`, `wave_height`, `physics` (liga e desliga só a física), `current` (força do puxão e do empurrão, de 0 a 2) e `capsize_boats`.
 - `sableseas-surf-client.toml` (cada jogador): `distance`, `wet_ground`, `spray`, `night_glow` e `volume`.
 
 A altura também segue o vento, a altura do mar e o clima que o mod já tem.
@@ -52,67 +52,52 @@ A altura também segue o vento, a altura do mar e o clima que o mod já tem.
 ## Testar
 
 ```
-./gradlew test --tests '*SurfTest'
+./gradlew test --tests '*Surf*Test'
+tools/ship-test/fetch-cannons.sh run/cannons
+./gradlew -I tools/surf/verify-surf.gradle runSurfTrial -Ptests=soltos,cascos --no-daemon
 ./gradlew -I tools/surf/verify-surf.gradle runSurfGallery -Pscene=praia --no-daemon
 ```
 
-Cenas: `praia`, `falesia` (ergue uma muralha), `terra`, `clima`, `vitrine` (curta, para pacotes de shader) e `medida`. Na nuvem, `.github/workflows/ondas.yml` roda só nesta branch e entrega em `ondas-ci/*`. `tools/surf/sounds.py` e `tools/surf/foam_texture.py` refazem os sons e a textura, que são originais.
+Cenas: `praia`, `falesia` (ergue uma muralha), `terra`, `clima`, `vitrine` (curta, para pacotes de shader), `fisica` (barcos, bichos, caixotes e um corsário na arrebentação) e `medida`. Ensaios no servidor: `soltos`, `barco`, `cascos`, `tripulado`, `custo` e `obra`. Na nuvem, `.github/workflows/ondas.yml` roda só nesta branch e entrega em `ondas-ci/*`. `tools/surf/sounds.py` e `tools/surf/foam_texture.py` refazem os sons e a textura, que são originais.
 
-## Física: o desenho
+## Física
 
-Ainda não implementada. Fica escrita aqui para que o casco, as ondas e os monstros se encaixem sem um desfazer o outro.
+### O que o jogador sente
 
-### Uma pergunta só
+- De 44 blocos até a areia a água puxa para o mar antes da crista, empurra para a praia com ela e volta devagar. O puxão cresce chegando perto.
+- Antes da arrebentação ida e volta se compensam: uma boia a 40 blocos balança e fica por ali. Da arrebentação para dentro a onda traz tudo para a areia, com um repuxo mais fraco por baixo entre uma onda e outra.
+- A onda quebrada arrasta quem está na superfície. Mergulhar por baixo dela funciona: a força some entre 0,6 e 2,2 blocos de fundo.
+- Agachar segura melhor com o pé no chão.
+- Barco pequeno pego de lado por onda quebrando vira e joga os passageiros na água. De frente ele passa.
+- De pé na areia, a água que sobe empurra e depois puxa. Itens largados na beira vão junto e acabam na praia.
+- Navio sobe e desce na onda, é empurrado pelo rolo de espuma e encalha se ficar à deriva perto da praia. Com vela e tripulação ele sai.
 
-```java
-/** Mar da praia num ponto e instante. Falso fora do alcance das ondas. */
-SurfWater.sample(level, x, z, tick, out)
-// out.height     blocos acima do mar em volta (envelope da pose, sem a parte que tomba)
-// out.vx, vz     correnteza na superfície, em blocos por segundo
-// out.vy         subida e descida da superfície
-// out.breaking   0 a 1, quanto daquele ponto é onda quebrando
-```
+### Como funciona
 
-- Mesmas tabelas e mesma hora do mundo do desenho. O que o jogador vê é o que empurra.
-- A correnteza é `SurfMath.current(s) * slosh(altura, velocidade da crista)` na direção da praia, com `s` = segundos desde a crista. É a mesma função que já move a espuma: puxa para o mar, empurra, volta. Quebrando, soma a velocidade do rolo: `speed(profundidade) * 0,8 * breaking` na camada de cima.
-- Fora dos tiles resolvidos, em rio, lago ou porto, devolve falso e nada muda.
+| Peça | Papel |
+| --- | --- |
+| `surf/SurfMotion` | A conta, sem nada do Minecraft: altura, inclinação, subida, correnteza e rolo num ponto, e o filme de água na areia. Acha onde está a crista andando até ela pelo tempo de chegada, para usar a profundidade de lá. Usa o mesmo perfil do desenho, `SurfShape.face` e `heel`, com a frente quase vertical amaciada em 0,9 bloco. |
+| `surf/SurfWater` | A pergunta única, igual no cliente e no servidor: `sample`, `height`, `activity`, `film`. Guarda a última resposta, porque uma criatura pergunta do mesmo lugar várias vezes por tick. Responde só na thread dona de cada lado. |
+| `surf/SurfServer` | As praias que o servidor conhece. Só resolve um quadrado de 64 quando alguém pergunta dele, lendo até 0,2 ms de chunk por tick, nunca carrega chunk e esquece depois de um minuto sem uso. A conta pesada vai para a thread de prioridade mínima. Bloco mudado relê só o chunk dele. |
+| `surf/SurfForces` | Empurrões em criatura, item e barco, todos com teto de 0,06 bloco por tick a cada tick. |
+| `surf/SurfGrid` | A onda debaixo de um casco, numa malha mais fina que a do oceano. Só calcula os pontos que o casco pergunta. |
 
-### Servidor
+Nada passa pela rede: a mesma hora do mundo e o mesmo terreno dão a mesma onda dos dois lados.
 
-`SurfWorld` hoje é do cliente. O servidor ganha um irmão que resolve só os tiles com jogador, barco, navio ou bicho a até 48 blocos de uma praia, com o mesmo `SurfSolver`, na mesma thread de baixa prioridade. Sem chunk carregado não resolve, e nunca carrega chunk. Enquanto o tile não está pronto, vale o comportamento de hoje.
+### Onde entra nos arquivos do mar e do casco
 
-### Quem consome
-
-| Quem | Onde entra | O quê |
-| --- | --- | --- |
-| Jogador | `PlayerWaveMixin`, no cliente dono do movimento | Arrasto em direção à correnteza. Onda quebrando dá um tranco limitado e empurra para baixo por instantes. |
-| Bichos e itens | `EntityWaveMixin` | Só o arrasto, uma amostra por entidade a cada 2 ticks. |
-| Barcos | `BoatWaveMixin` | Altura da onda, correnteza e chance de virar com onda alta de lado. |
-| Navios | `hull/SeaField.solve`, na grade de nós que já existe | Soma `height` à superfície e a correnteza à velocidade da água. O casco já responde a isso por elemento: sobe, aderna, encalha e é arrastado sem código novo. Uma linha por nó. |
-| Pancada no casco | `NavalPhysics` | Com `breaking` e velocidade relativa altas, impulso no costado no ponto atingido, com teto por massa. |
-| Água na areia | `PlayerWaveMixin` e `EntityWaveMixin` | De pé na água que sobe: empurra praia acima, depois puxa de volta. Usa `SurfMath.rush` e a altura do filme. |
-
-### Para não brigar com o que existe
-
-- `ReturnCurrentMath` e `WaveSurgeMath` já puxam perto da praia. Onde `SurfPresence.at` é verdadeiro, eles valem zero, senão a força conta duas vezes.
-- `dampedSample` apaga as ondas do oceano a 16 blocos da terra. A altura da praia soma por cima disso, então não há degrau.
-- Tudo é função da hora do mundo. Não há estado para salvar, sincronizar ou dessincronizar.
-- Tetos: 0,06 bloco/tick² no jogador, 1 g no casco. Valor não finito descarta a amostra.
-- Ligado por `physics` em `sableseas-surf.toml`, separado de `enabled`.
-
-### Testes que ela precisa trazer
-
-1. Boia solta a 40 blocos: vai e volta, e o balanço médio em 10 ondas não passa de 3 blocos.
-2. Jogador parado com água na cintura: é puxado e empurrado, nunca passa de 6 blocos/s nem atravessa bloco.
-3. Navio de 1.300 blocos ancorado na praia: não treme, não ganha energia com o tempo.
-4. Mesmo navio sem o módulo: física idêntica à do casco, número por número.
-5. Custo: até 0,1 ms por tick com um navio e 20 bichos na água.
+| Arquivo | O que mudou |
+| --- | --- |
+| `ocean/GerstnerOcean` | As funções que recebem `Level` (altura visível, atividade, normal e velocidade da água) somam a onda da praia. `dampedSample` e as versões sem `Level` continuam só com o oceano. |
+| `hull/SeaField` | Um `SurfGrid` ao lado da malha do oceano. Dentro do alcance, soma altura, subida e inclinação. |
+| `hull/NavalPhysics` | A correnteza da praia entra no mesmo lugar da correnteza do mar. O rolo de espuma puxa cada pedaço molhado do casco até a velocidade dele, com teto de 5 m/s². Longe da praia nenhuma dessas linhas roda. |
+| `mixin/PlayerWaveMixin`, `EntityWaveMixin`, `BoatWaveMixin` | Chamam `SurfForces`. Onde a onda da praia manda, o antigo empurrão de costa, o `WaveSurgeMath` e o `ReturnCurrentMath` descansam, senão a força contaria duas vezes. |
 
 ## Para juntar com o casco e com os monstros
 
-- Base: `navios-tripulados` em `22f0973`. De `71c5a60` vieram só `crew/ShipDefinition.java` e o teste dele, idênticos, para o jogo não cair ao entrar em servidor.
-- Quase tudo é arquivo novo: pacote `surf/`, `client/Surf*`, `mixin/SurfEditMixin`, `sableseas-surf.mixins.json`, `surf_looks/`, `textures/surf/`, `sounds/surf_*`, `shaders/core/surf_*` e `tools/surf/`.
-- Arquivos que já existiam, 15 linhas ao todo:
+- Base: `navios-tripulados` em `37922f2`, trazido por merge. O que o casco fez depois disso falta juntar.
+- Quase tudo é arquivo novo: pacote `surf/`, `client/Surf*`, `mixin/SurfEditMixin`, `surf/mixin/SurfServerEditMixin`, `sableseas-surf.mixins.json`, `surf_looks/`, `textures/surf/`, `sounds/surf_*`, `shaders/core/surf_*` e `tools/surf/`.
+- Arquivos que já existiam:
 
 | Arquivo | O que mudou | Onde pode bater |
 | --- | --- | --- |
@@ -121,9 +106,12 @@ SurfWater.sample(level, x, z, tick, out)
 | `ocean/ShoreFoamMath.java` | a espuma antiga da beira se cala onde há onda | ninguém mais mexeu |
 | `META-INF/neoforge.mods.toml` | mais um `[[mixins]]` | os monstros podem acrescentar o deles |
 | `sounds.json`, `lang/en_us.json`, `lang/pt_br.json` | dois sons e duas legendas | vizinhança de linhas novas dos monstros |
-| `PROGRESS.md`, `PROGRESSO_DOS_CHATS.md`, `gradle.properties` | registro e versão 0.8.0 | os dois `PROGRESS` dão conflito, por duas entradas novas no topo. Ficam as duas |
+| `ocean/GerstnerOcean.java` | cinco funções com `Level` somam a onda da praia | monstro ou evento que também mexa na altura da água entra nas mesmas funções. As somas convivem |
+| `hull/SeaField.java`, `hull/NavalPhysics.java` | a malha da praia e as linhas `surfX`, `surfZ` e `breaker` | se o casco mudou depois de `37922f2`, conferir que a correnteza da praia continua entrando antes de `relative` e de `flowX`/`flowZ` |
+| `mixin/PlayerWaveMixin.java`, `mixin/EntityWaveMixin.java`, `mixin/BoatWaveMixin.java` | chamada de `SurfForces` e o descanso das forças antigas de costa | redemoinho ou tentáculo que empurre jogador soma sem problema |
+| `PROGRESS.md`, `PROGRESSO_DOS_CHATS.md`, `gradle.properties` | registro e versão 0.9.0 | os dois `PROGRESS` dão conflito, por duas entradas novas no topo. Ficam as duas |
 
 - Ordem de desenho: `SurfRenderer` escuta `AFTER_BLOCK_ENTITIES` com prioridade baixa e precisa vir depois do oceano. Conferir se ninguém mudou esse estágio.
 - A onda se cala dentro de navio por `HullInteriorQuery`. Se o casco trocar essa consulta, é só o `aboard` do `SurfRenderer`.
 - Monstro que mexe na altura do mar não atrapalha: a onda pega a altura do mar desenhado, por `OceanRenderer.displayedSurfaceHeight`, ponto a ponto. Redemoinho e onda gigante devem ficar a mais de 44 blocos da praia ou baixar a energia dali.
-- Depois de juntar, rodar `*SurfTest`, as cenas `praia`, `falesia` e `medida`, e os testes de mar e de navios.
+- Depois de juntar, rodar `*Surf*Test`, os ensaios `runSurfTrial`, as cenas `praia`, `falesia`, `fisica` e `medida`, e os testes de mar, de navios e de casco (`-Psuite=sea -Ptests=corrente,cascos,custo,tripulado,ancora`).

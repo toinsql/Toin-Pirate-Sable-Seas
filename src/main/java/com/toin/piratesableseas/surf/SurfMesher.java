@@ -373,14 +373,14 @@ public final class SurfMesher {
         cornerY[c] = Float.NaN;
         if (!(time > -0.5) || tile.swell[c] <= 0) return cornerA[c] = 0;
         int cx = tile.x + c / SurfTile.N, cz = tile.z + c % SurfTile.N;
-        double density = 0, moved = 0;
+        double density = 0, moved = 0, pull = tile.pull[c] * SurfMath.exposure(tile.toX[c], tile.toZ[c], train.swellX, train.swellZ);
         // Oldest first: a wave that breaks here sweeps the foam before it away.
         for (int slot = SurfTrain.SLOTS - 1; slot >= 0; slot--) {
             double after = train.age[slot] + time;
             if (after < -2.6) break;
             if (after > TRAIL) continue;
             double offshore = swell(tile, train, slot, c);
-            moved += SurfMath.carry(after) * SurfMath.slosh(offshore * tile.growth[c], tile.speed[c]);
+            moved += SurfMath.carry(after) * SurfMath.slosh(train.height[slot] * pull, tile.speed[c]);
             if (after <= -0.3) continue;
             double level = SurfTile.level(offshore), fallen = tile.fell(c, level);
             if (fallen <= 0) continue;
