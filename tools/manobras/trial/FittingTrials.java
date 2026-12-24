@@ -76,7 +76,7 @@ public final class FittingTrials {
                 test.assertTrue(Fittings.headsails(Yard.rig(l,ships[i],plans[i],Rotation.NONE,1,4,-7)).size()==1,"o beque nao achou a bujarrona");
             }
             // Todos no mesmo rumo, de través, senão um apanha mais vento que o outro.
-            if(t==30) { var w=Navigation.wind(l,wheels[0]); course[0]=net.minecraft.util.Mth.positiveModulo(Math.toDegrees(Math.atan2(w.x(),-w.z()))+80,360); }
+            if(t==30) course[0]=net.minecraft.util.Mth.positiveModulo(ShipControls.windFrom(l,wheels[0])+100,360);
             if(t>30 && t<1800) for(var w:wheels) ShipControls.steer(l,w,course[0]);
             if(t>=1000 && t<1800) for(int i=0;i<4;i++) v[i]+=speed(ships[i])/800;
             if(t==1850) {
@@ -102,6 +102,11 @@ public final class FittingTrials {
         });
     }
 
+    private static double deck(ServerLevel l,ServerSubLevel ship,Yard.Plan p,String id) {
+        double sum=0;
+        for(int x=-5;x<=5;x++) for(int z=-16;z<=16;z++) { var q=at(ship,p,x,7,z); if(ShipFloodManager.inside(l,id,q.getX(),q.getY(),q.getZ())) sum+=ShipFloodManager.levelAt(l,id,q.getX(),q.getY(),q.getZ()); }
+        return sum;
+    }
     /** Bomba, embornal e sino com água de verdade dentro do navio. */
     @GameTest(templateNamespace="minecraft",template="igloo/top",batch="manobra8",timeoutTicks=1500)
     public static void porao(GameTestHelper test) {
@@ -125,11 +130,11 @@ public final class FittingTrials {
                 test.assertTrue(ShipFloodManager.hasShip(l,id),"sem mapa do porao");
                 say("porao: seco, conves conta como dentro %s, embornal olha %s",ShipFloodManager.inside(l,id,in.getX(),in.getY(),in.getZ()),l.getBlockState(drain).getValue(BlockStateProperties.HORIZONTAL_FACING));
                 for(int i=0;i<4;i++) for(int k=0;k<4;k++) ShipFloodManager.addWater(l,id,in.getX()-i,in.getY(),in.getZ()+k,1);
-                seen[0]=ShipFloodManager.load(l,id)[0]; seen[1]=ShipFloodManager.share(l,id);
+                seen[1]=deck(l,ship[0],plan,id);
             }
             if(t==400) {
-                double left=ShipFloodManager.share(l,id);
-                say("porao embornal: conves tinha %.4f do casco, sobrou %.4f, virado para %s",seen[1],left,l.getBlockState(drain).getValue(BlockStateProperties.HORIZONTAL_FACING));
+                double left=deck(l,ship[0],plan,id);
+                say("porao embornal: conves tinha %.1f blocos de agua, sobrou %.1f, virado para %s",seen[1],left,l.getBlockState(drain).getValue(BlockStateProperties.HORIZONTAL_FACING));
                 seen[2]=left;
                 for(int x=-3;x<=3;x++) for(int z=-6;z<=6;z++) { var q=at(ship[0],plan,x,1,z); ShipFloodManager.addWater(l,id,q.getX(),q.getY(),q.getZ(),1); }
                 seen[3]=ShipFloodManager.share(l,id);
@@ -172,6 +177,7 @@ public final class FittingTrials {
         l.addFreshEntity(new com.simibubi.create.content.contraptions.glue.SuperGlueEntity(l,com.simibubi.create.content.contraptions.glue.SuperGlueEntity.span(at(ship,p,0,3,8),at(ship,p,0,1,8))));
         return wheel;
     }
+    private static final int[] OFF={95,140,55,-95,180};
     @GameTest(templateNamespace="minecraft",template="igloo/top",batch="manobra9",timeoutTicks=3400)
     public static void rumo(GameTestHelper test) {
         if(skip(test,"rumo")) return;
@@ -179,43 +185,38 @@ public final class FittingTrials {
         Basin.sea(l);
         OceanCurrents.setEnabled(false);
         var plan=steered();
-        var ship=new ServerSubLevel[1];
-        var wheel=new BlockPos[1];
-        double[] s=new double[6];
-        var bad=new ArrayList<String>();
-        run(test,3000,t->{
-            if(t==0) ship[0]=Yard.launch(l,new BlockPos(220,63,220),plan.blocks);
-            if(t==10) {
-                wheel[0]=steer(l,ship[0],plan);
-                Yard.dress(l,ship[0],plan,Rotation.NONE,ForeAft.GAFF,0xffffff);
+        final class Run { ServerSubLevel ship; BlockPos wheel,card; double course,sum,worst,after; int settled=-1; }
+        var all=new ArrayList<Run>();
+        run(test,2900,t->{
+            if(t==0) for(int i=0;i<OFF.length;i++) { var r=new Run(); r.ship=Yard.launch(l,new BlockPos(110+i*46,63,220),plan.blocks); all.add(r); }
+            if(t==10) for(var r:all) {
+                r.wheel=steer(l,r.ship,plan); r.card=at(r.ship,plan,1,7,8);
+                Yard.dress(l,r.ship,plan,Rotation.NONE,ForeAft.GAFF,0xffffff);
             }
-            if(t<300) return;
-            var card=at(ship[0],plan,1,7,8);
-            double now=ShipControls.heading(l,wheel[0]);
-            // Rumo de través ao vento desta hora, onde a vela rende e o navio puxa para um lado.
-            if(t==300) {
-                var w=Navigation.wind(l,wheel[0]);
-                double from=Math.toDegrees(Math.atan2(w.x(),-w.z()));
-                s[0]=net.minecraft.util.Mth.positiveModulo(from+90,360);
-                if(Math.abs(net.minecraft.util.Mth.wrapDegrees(s[0]-now))>120) s[0]=net.minecraft.util.Mth.positiveModulo(from-90,360);
-                test.assertTrue(ShipControls.hold(l,card,s[0]),"a bitacula nao achou o timao");
+            if(t<60) return;
+            double from=ShipControls.windFrom(l,all.getFirst().wheel);
+            if(t==60) for(int i=0;i<OFF.length;i++) { var r=all.get(i); r.course=net.minecraft.util.Mth.positiveModulo(from+OFF[i],360); test.assertTrue(ShipControls.hold(l,r.card,r.course),"a bitacula nao achou o timao"); }
+            var line=new StringBuilder();
+            for(int i=0;i<OFF.length;i++) {
+                var r=all.get(i);
+                // No meio, 40 graus para longe do vento, sem soltar.
+                if(t==1800) { r.course=net.minecraft.util.Mth.positiveModulo(r.course+(OFF[i]==180?-40:OFF[i]<0?-40:40),360); ShipControls.hold(l,r.card,r.course); }
+                double now=ShipControls.heading(l,r.wheel),off=Math.abs(net.minecraft.util.Mth.wrapDegrees(now-r.course));
+                if(off>12) r.settled=-1; else if(r.settled<0) r.settled=t;
+                if(t>=1300 && t<1800) { r.sum+=off/500; r.worst=Math.max(r.worst,off); if(t==1300) r.after=r.settled; }
+                if(t%200==0) line.append(String.format(Locale.ROOT," | %.0f>%.0f roda %.0f leme %d %.1f m/s",now,r.course,((DeckWheel.Drive)l.getBlockEntity(r.wheel)).getAngle(),
+                        l.getBlockEntity(r.wheel.below(2)) instanceof com.simibubi.create.content.contraptions.bearing.MechanicalBearingBlockEntity b && b.getMovedContraption()!=null?Math.round(b.getMovedContraption().getAngle(1)):999,speed(r.ship)));
             }
-            if(t%300==0) say("rumo %d: aponta %.0f, pedido %.0f, roda a %.0f, leme %d, %.2f m/s",t,now,s[0],((DeckWheel.Drive)l.getBlockEntity(wheel[0])).getAngle(),
-                    l.getBlockEntity(wheel[0].below(2)) instanceof com.simibubi.create.content.contraptions.bearing.MechanicalBearingBlockEntity b && b.getMovedContraption()!=null?Math.round(b.getMovedContraption().getAngle(1)):999,speed(ship[0]));
-            double off=Math.abs(net.minecraft.util.Mth.wrapDegrees(now-s[0]));
-            if(t>=1200 && t<1700) { s[1]+=off/500; s[2]=Math.max(s[2],off); }
-            // Vira 60 graus sem soltar.
-            if(t==1700) {
-                if(s[1]>9) bad.add("nao segurou o rumo: "+s[1]);
-                s[0]=net.minecraft.util.Mth.positiveModulo(s[0]+60,360);
-                ShipControls.hold(l,card,s[0]);
+            if(t%200==0) say("rumo %d vento de %.0f%s",t,from,line);
+            if(t<2900) return;
+            var bad=new ArrayList<String>();
+            for(int i=0;i<OFF.length;i++) {
+                var r=all.get(i);
+                say("rumo a %d do vento: erro medio %.1f, maior %.1f, chegou no tick %.0f; depois de virar 40, no rumo desde %d",OFF[i],r.sum,r.worst,r.after,r.settled);
+                if(r.sum>9 || r.settled<0) bad.add(OFF[i]+": "+r.sum);
+                ShipControls.hold(l,r.card,Double.NaN);
+                Basin.drop(r.ship);
             }
-            if(t>=2500) { s[3]+=off/500; s[4]=Math.max(s[4],off); }
-            if(t<3000) return;
-            if(s[3]>9) bad.add("nao chegou no rumo novo: "+s[3]);
-            ShipControls.hold(l,card,Double.NaN);
-            say("rumo: erro medio %.1f (maior %.1f) no primeiro, %.1f (maior %.1f) depois de virar 60 graus",s[1],s[2],s[3],s[4]);
-            Basin.drop(ship[0]);
             OceanCurrents.setEnabled(true);
             test.assertTrue(bad.isEmpty(),"rumo: "+bad);
             test.succeed();
@@ -312,7 +313,12 @@ public final class FittingTrials {
             }
             if(t<60) return;
             if(t%20==0) { ShipControls.trimAll(l,ship[0]); ShipControls.trimAll(l,ship[1]); }
-            if(t==60) { var w=Navigation.wind(l,wheel[0]); s[1]=net.minecraft.util.Mth.positiveModulo(Math.toDegrees(Math.atan2(w.x(),-w.z()))+80,360); }
+            if(t==60) {
+                // De través, para o lado que estiver mais perto da proa.
+                double from=ShipControls.windFrom(l,wheel[0]),now=ShipControls.heading(l,wheel[0]);
+                s[1]=net.minecraft.util.Mth.positiveModulo(from+(net.minecraft.util.Mth.wrapDegrees(now-from)<0?-100:100),360);
+                say("marujos: vento de %.0f, proa em %.0f, rumo %.0f",from,now,s[1]);
+            }
             if(t<1500) ShipControls.steer(l,wheel[0],s[1]);
             if(t>=1200 && t<1500) { s[2]+=Math.abs(net.minecraft.util.Mth.wrapDegrees(ShipControls.heading(l,wheel[0])-s[1]))/300; s[3]+=speed(ship[0])/300; }
             if(t==1500) test.assertTrue(ShipControls.astern(l,ship[0],true)==2 && ShipControls.astern(l,ship[1],true)==3,"alguem nao ouviu");

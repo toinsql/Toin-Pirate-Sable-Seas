@@ -459,6 +459,15 @@ public final class Navigation {
                     ahead = -SailingMath.backing(mass,astern,fwd,target) * active*-set/astern;
                 }
                 lateral = Math.clamp((wind.dot(side)-slip)*.025,-.35,.35) * active/(total+astern);
+                if (r.foreAft()) {
+                    // A heeling mast carries the drive out over the water and turns the ship into the wind. A fifth of that is left:
+                    // enough to feel in the wheel, little enough for the rudder of a small boat.
+                    var middle=shipCenter(level,block);
+                    if (middle!=null) {
+                        var up=q.transform(new Vector3d(0,1,0));
+                        point.fma(-.8*((point.x-middle.x)*up.x+(point.y-middle.y)*up.y+(point.z-middle.z)*up.z),up);
+                    }
+                }
                 applySailForce(level,block,mass*(ahead*bow.x+lateral*side.x),
                         mass*(ahead*bow.z+lateral*side.z),point.x,point.z,.05);
                 continue;

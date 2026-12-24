@@ -102,6 +102,11 @@ public final class ShipControls {
 
     // Steering
 
+    /** Degrees from north, clockwise, that the wind blows from at that place. A sail pulls best 60 to 130 degrees off it and hardly at all within 35. */
+    public static double windFrom(ServerLevel level,BlockPos pos) {
+        var w=Navigation.wind(level,pos);
+        return net.minecraft.util.Mth.positiveModulo(Math.toDegrees(Math.atan2(-w.x(),w.z())),360);
+    }
     /** Degrees from north, clockwise, that the ship points to. Needs a deck wheel, which tells the bow. */
     public static double heading(ServerLevel level,BlockPos deckWheel) {
         return level.getBlockEntity(deckWheel) instanceof DeckWheel.Drive w?CourseKeeper.heading(level,deckWheel,CourseKeeper.ahead(w)):Double.NaN;
