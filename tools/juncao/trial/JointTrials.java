@@ -172,9 +172,9 @@ public final class JointTrials {
             }
             if(t==1000) {
                 SeaSwell.forget(l);
-                // It opens forty blocks from the second ship.
+                // It opens thirty blocks from the second ship, on the side where the sea has room.
                 var p=s[1].position();
-                SeaSwell.add(l,new SeaSwell.Swell(77,SeaSwell.Shape.FUNNEL,Math.clamp(p.x+30,210,390),Math.clamp(p.z,60,260),0,0,9,17,0,l.getGameTime(),900));
+                SeaSwell.add(l,new SeaSwell.Swell(77,SeaSwell.Shape.FUNNEL,p.x>300?p.x-30:p.x+30,Math.clamp(p.z,60,260),0,0,9,17,0,l.getGameTime(),900));
             }
             if(t>1100 && t<1850) for(var w:SeaSwell.in(l)) if(w.id()==77) seen[1]=Math.min(seen[1],Math.hypot(s[1].position().x-w.x(),s[1].position().z-w.z()));
             if(t%100==0) for(var x:s) say("capitao %d %s",t,ShipTrials.state(x));

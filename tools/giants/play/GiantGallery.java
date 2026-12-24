@@ -116,11 +116,11 @@ public final class GiantGallery {
         while(!script.isEmpty() && script.firstKey()<=t) for(var act:script.pollFirstEntry().getValue()) {
             try { act.accept(level); } catch(RuntimeException broken) { say("FAIL cena "+broken); broken.printStackTrace(); }
         }
-        if(eye!=null && player.level()==level && (g==null || g.solid!=null)) {
+        if(eye!=null && player.level()==level && (g==null || g.solid!=null)) try {
             var from=eye.get();
             var d=aim.get().subtract(from);
             player.teleportTo(level,from.x,from.y-player.getEyeHeight(),from.z,(float)Math.toDegrees(Math.atan2(-d.x,d.z)),(float)-Math.toDegrees(Math.atan2(d.y,Math.hypot(d.x,d.z))));
-        }
+        } catch(RuntimeException broken) { eye=null; say("FAIL olhar "+broken); broken.printStackTrace(); }
         if(t%100==0 && g!=null) say(t+" "+g.kind.name()+" ato "+g.act()+" vida "+Math.round(g.getHealth())+"/"+Math.round(g.getMaxHealth())+" y "+Math.round(g.getY())+" mar "+Math.round(Waters.surface(level,g.getX(),g.getZ()))
                 +" custo "+Math.round(Giants.cost)+"us tick "+String.format(Locale.ROOT,"%.1f",event.getServer().getAverageTickTimeNanos()/1e6)+"ms jogador "+player.blockPosition().toShortString()+" vida "+Math.round(player.getHealth()));
         if(script.isEmpty()) over=true;

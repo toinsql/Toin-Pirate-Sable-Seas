@@ -37,6 +37,10 @@ run() {
   local time=$1 init=$2; shift 2
   # Teste que trava deixa a lista de threads antes de o tempo acabar.
   (sleep $((time-40)); pkill -QUIT java) >/dev/null 2>&1 &
+  # Cliente parado sete minutos sem dizer nada travou: deixa a lista de threads e termina.
+  [ ${#screen[@]} -gt 0 ] && (while sleep 20; do
+    [ -f out/run.log ] && [ $(($(date +%s)-$(stat -c %Y out/run.log))) -gt 420 ] && { pkill -QUIT java; sleep 10; echo "FAIL travou" >> out/run.log; pkill java; exit; }
+  done) >/dev/null 2>&1 &
   for try in 1 2 3 4; do
     timeout -k 20 "$time" "${screen[@]}" $G -I "$init" "$@" > out/run.log 2>&1 && break
     echo "exit $?" >> out/run.log
