@@ -15,7 +15,7 @@ O desenho, o casco, o jogador e os bichos perguntam ao mesmo lugar. As três som
 ## O que as partes fazem umas com as outras
 
 - **Casco e onda gigante.** `hull/SeaField` procurava água só até 15 blocos acima do mar e a onda gigante passa disso. O alcance agora cresce com `SeaSwell.peak`. Os mixins de altura do fluido seguem a mesma folga.
-- **Navio voando da crista.** A frente da onda gigante sobe mais rápido do que qualquer casco consegue descer. Sem freio, os cascos saltavam de 10 a 17 blocos. `NavalPhysics.leaving` tira 14% da velocidade de subida por tique enquanto o casco está saindo da água, só com onda gigante no mundo.
+- **Navio voando da crista.** A frente da onda gigante sobe mais rápido do que qualquer casco consegue descer. Sem freio, os cascos saltavam até 17 blocos. Agora o pior fica perto de 9 e a maioria abaixo de 5. `NavalPhysics.leaving` tira 14% da velocidade de subida por tique enquanto o casco está saindo da água, só com onda gigante no mundo.
 - **Praia e onda gigante.** `SeaSwell.landfall` diz quando a parede chega em cada ponto da praia, e `SurfTrain.lift` aumenta a rebentação daquela hora em até duas vezes e meia, com teto de 4 blocos. Longe da onda gigante a conta para na primeira linha.
 - **Capitão.** `SeaPilot.weather` põe a proa ou a popa na onda gigante e foge do redemoinho e da erupção. Vale para tripulação de qualquer mod que não troque a IA (`crew.brain`).
 - **Canhões.** `Giant.crest` dá a parte do monstro que está mesmo fora d'água. Antes a tripulação atirava na cabeça mergulhada.
@@ -27,7 +27,17 @@ O desenho, o casco, o jogador e os bichos perguntam ao mesmo lugar. As três som
 
 GitHub Actions, 4 núcleos, sem placa de vídeo. Ensaio `junto:custo`: oito cascos na praia, dois deles corsários de 1.307 blocos com tripulação, seis gigantes, onda gigante e redemoinho.
 
-@@MEDIDAS@@
+| O que | Mediana | 95% dos tiques | Pico |
+| --- | --- | --- | --- |
+| Casco de 8 navios na praia | 0,38 ms | 0,57 ms | 2,97 ms |
+| Os mesmos 8 com onda gigante e redemoinho | 0,41 ms | 0,77 ms | 1,20 ms |
+| Duas tripulações | 0,15 ms | 0,18 ms | 0,19 ms |
+| Seis gigantes nadando | 0,04 ms | 0,06 ms | 0,06 ms |
+| Servidor inteiro, praia vazia | 1,9 ms | 3,6 ms | 4,9 ms |
+| Servidor inteiro com 8 navios, 2 tripulados | 7,5 ms | 10,4 ms | 27,6 ms |
+| Servidor inteiro com tudo ao mesmo tempo | 8,2 ms | 11,8 ms | 24,6 ms |
+
+O tique tem 50 ms. Com tudo ligado, 54% do tempo é o Sable movendo os navios, 29% é o Sable Seas e 15% é o próprio Minecraft (perfil por amostra do mesmo ensaio). Em outras rodadas, em máquinas mais lentas, o servidor inteiro ficou em até 11,9 ms e o casco em até 0,58.
 
 ## Testar
 

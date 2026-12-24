@@ -29,7 +29,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 public final class GiantGallery {
     static final String SCENE=System.getProperty("sableseas.giantGallery","");
     private static final long BORN=System.nanoTime();
-    private static boolean entered,built;
+    private static boolean entered,built,awake;
     private static volatile String wanted;
     private static volatile boolean over;
     static long begun=-1;
@@ -112,9 +112,17 @@ public final class GiantGallery {
             GiantScenes.write(SCENE);
             return;
         }
+        // Nothing lives on water that the machine is still making. The clock of the scene starts when the sea around is awake.
+        if(!awake) {
+            awake=level.getGameTime()-begun>2400;
+            if(!awake) { awake=true; for(int x=-4;x<=4 && awake;x++) for(int z=-4;z<=4 && awake;z++) awake=level.isPositionEntityTicking(sea.offset(x*16,0,z*16)); }
+            if(!awake) return;
+            say("mar acordado em "+(level.getGameTime()-begun)+" tiques");
+            begun=level.getGameTime();
+        }
         long t=level.getGameTime()-begun;
         // Its patch of sea may go to sleep and wake up while the player is still on the way: the same animal comes back in a new body.
-        if(g!=null && g.isRemoved() && level.getEntity(g.getUUID()) instanceof Giant again) g=again;
+        if(g!=null && g.isRemoved() && level.getEntity(g.getUUID()) instanceof Giant again && again.solid!=null) g=again;
         while(!script.isEmpty() && script.firstKey()<=t) for(var act:script.pollFirstEntry().getValue()) {
             try { act.accept(level); } catch(RuntimeException broken) { say("FAIL cena "+broken); broken.printStackTrace(); }
         }
