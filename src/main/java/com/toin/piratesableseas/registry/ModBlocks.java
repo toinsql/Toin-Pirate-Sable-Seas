@@ -17,6 +17,9 @@ public final class ModBlocks {
             new CableGuideBlock(BlockBehaviour.Properties.of().strength(3.0F).sound(SoundType.WOOD).noOcclusion(), false));
     public static final DeferredBlock<CableGuideBlock> CABLE_GUIDE_ELBOW = BLOCKS.register("cable_guide_elbow", () ->
             new CableGuideBlock(BlockBehaviour.Properties.of().strength(3.0F).sound(SoundType.WOOD).noOcclusion(), true));
+    /** The same bore, cut through a plank of the bow so that the cable passes and the sea does not. */
+    public static final DeferredBlock<CableGuideBlock> HAWSEHOLE = BLOCKS.register("hawsehole", () ->
+            new CableGuideBlock(BlockBehaviour.Properties.of().strength(3.0F).sound(SoundType.WOOD).noOcclusion(), false));
     public static final DeferredBlock<AnchorBlock> ANCHOR = BLOCKS.register("anchor", () ->
             new AnchorBlock(BlockBehaviour.Properties.of().strength(4.0F).sound(SoundType.WOOD).noOcclusion()));
     public static final DeferredBlock<AnchorHeadBlock> ANCHOR_HEAD = BLOCKS.register("anchor_head", () ->

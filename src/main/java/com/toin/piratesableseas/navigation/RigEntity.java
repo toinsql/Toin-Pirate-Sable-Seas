@@ -21,6 +21,33 @@ public final class RigEntity extends BlockEntity {
     boolean hasSail;
     int cut, angle, trimTarget, damage, material;
     int tear=0x8080;
+    /** Canvas laid aback on purpose, to stop the ship and drive it astern. progress runs from 0 to ABACK. */
+    static final int ABACK=60;
+    int aback;
+    boolean backing;
+    /** Fore-and-aft sails mind their own sheet until somebody hauls on it. */
+    boolean auto=true;
+    /** Lean of the stay that carries the sail: blocks aft for each block up. */
+    float rake;
+    boolean swinging;
+    /** What a sweep is doing: -1 backs water, 1 pulls ahead. */
+    int stroke;
+    /** Width of the studding sails at each end of the yard, and how far they are run out. */
+    static final int STUD_TIME=30;
+    int stud,studOpen;
+    boolean running;
+    /** Bollard at the other end of the mooring rope, in the coordinates of its own level or plot, and how much rope is out. */
+    BlockPos moor;
+    float slack;
+    /** The boat that hangs from the davits. */
+    ItemStack stowed=ItemStack.EMPTY;
+    /** What the part shows: share of the hold under water, or the heading to keep. */
+    float gauge;
+    DeckWheel.Drive wheel;
+    boolean foreAft() { return hasSail && ForeAft.is(cut); }
+    ForeAft kindOfSail() { return ForeAft.of(cut); }
+    /** 1 when the canvas drives ahead, -1 when it lies flat aback. */
+    double set() { return 1-2.*aback/ABACK; }
     boolean measured, blocked, reverseMount;
     long hungAt=Long.MAX_VALUE;
     int mastHeight;
@@ -105,7 +132,8 @@ public final class RigEntity extends BlockEntity {
         return installationSide(d,hit.getDirection(),dx*d.getStepX()+dz*d.getStepZ());
     }
     double area() {
-        return !hasSail ? 0 : width * height * SailingMath.area(cut,profile) * opening / 60.0 * (4 - damage) / 4;
+        return !hasSail ? 0 : (width * height * SailingMath.area(cut,profile) + 1.8 * stud * height * studOpen / STUD_TIME)
+                * opening / 60.0 * (4 - damage) / 4;
     }
 
     void sync() {
@@ -126,7 +154,7 @@ public final class RigEntity extends BlockEntity {
         if (art.length > 0) t.putByteArray("Art",art.clone());
     }
     private void readPlan(CompoundTag t) {
-        cut = Math.clamp(t.getInt("Cut"),0,4);
+        cut = Math.clamp(t.getInt("Cut"),0,SailingMath.STUD);
         profile = t.getByteArray("Profile");
         if (!SailingMath.validProfile(profile)) profile = SailingMath.fullProfile();
         width = t.contains("Width") ? Math.clamp(t.getInt("Width"),2,12) : 5;
@@ -159,7 +187,16 @@ public final class RigEntity extends BlockEntity {
         t.putBoolean("Measured",measured);
         t.putInt("Angle",angle);
         if (hasSail) t.putInt("TrimTarget",trimTarget);
+        if (aback>0 || backing) { t.putInt("Aback",aback); t.putBoolean("Backing",backing); }
+        if (foreAft()) { t.putBoolean("Sheeted",!auto); t.putFloat("Rake",rake); }
+        if (stud>0) { t.putInt("Stud",stud); t.putInt("StudOpen",studOpen); }
+        if (moor!=null) { t.putLong("Moor",moor.asLong()); t.putFloat("Slack",slack); }
+        if (!stowed.isEmpty()) t.put("Stowed",stowed.save(lookup));
+        if (gauge!=0) t.putFloat("Gauge",gauge);
+        if (kind==Rig.SHIP_LANTERN && !auto) t.putBoolean("Out",true);
+        if (blocked) t.putBoolean("Blocked",true);
         t.putInt("Opening",opening);
+        if (stroke!=0) t.putInt("Stroke",stroke);
         t.putInt("Target",target);
         t.putFloat("Pressure",pressure);
         t.putInt("PortLead",portLead);
@@ -180,9 +217,22 @@ public final class RigEntity extends BlockEntity {
         reverseMount=hasSail && t.getBoolean("ReverseMount");
         hungAt=hasSail && t.contains("HungAt") ? t.getLong("HungAt") : Long.MAX_VALUE;
         measured=t.getBoolean("Measured");
-        angle = Math.clamp(t.getInt("Angle"),-75,75);
-        trimTarget=t.contains("TrimTarget") ? Math.clamp(t.getInt("TrimTarget"),-75,75) : angle;
+        int most=foreAft() ? ForeAft.LOOSE : 75;
+        angle = Math.clamp(t.getInt("Angle"),-most,most);
+        trimTarget=t.contains("TrimTarget") ? Math.clamp(t.getInt("TrimTarget"),-most,most) : angle;
+        aback=Math.clamp(t.getInt("Aback"),0,ABACK);
+        backing=t.getBoolean("Backing");
+        auto=!t.getBoolean("Sheeted") && !t.getBoolean("Out");
+        moor=t.contains("Moor") ? BlockPos.of(t.getLong("Moor")) : null;
+        slack=Math.clamp(t.getFloat("Slack"),0f,Moorings.LONGEST);
+        stowed=t.contains("Stowed") ? ItemStack.parseOptional(lookup,t.getCompound("Stowed")) : ItemStack.EMPTY;
+        gauge=t.getFloat("Gauge");
+        rake=Math.clamp(t.getFloat("Rake"),0f,4f);
+        blocked=t.getBoolean("Blocked");
+        stud=hasSail ? Math.clamp(t.getInt("Stud"),0,4) : 0;
+        studOpen=Math.clamp(t.getInt("StudOpen"),0,STUD_TIME);
         opening = Math.clamp(t.getInt("Opening"),0,60);
+        stroke=Math.clamp(t.getInt("Stroke"),-1,1);
         target = Math.clamp(t.getInt("Target"),0,60);
         pressure = t.getFloat("Pressure");
         offset = t.contains("Line") ? BlockPos.of(t.getLong("Line")) : null;
@@ -221,15 +271,26 @@ public final class RigEntity extends BlockEntity {
     boolean accepts(ItemStack s) {
         return s.is(Rig.TOOL.get()) || s.is(Rig.SAIL.get()) || s.is(Rig.PATCH.get()) || s.is(Items.SHEARS)
                 || s.is(Rig.KIT.get()) || s.is(Rig.EXTENDER.get()) || s.getItem() instanceof DyeItem
-                || s.is(Items.STICK) || kind==Rig.CLEAT && s.is(Items.STRING)
+                || s.is(Items.STICK) || kind==Rig.CLEAT && s.is(Items.STRING) || kind.fitting() && Fittings.accepts(kind,s)
                 || (kind == Rig.SAIL_LOFT && (s.is(ItemTags.WOOL) || s.is(Items.STRING)
                 || s.is(Items.LEATHER) || s.is(Items.PAPER)));
     }
 
+    ItemStack packStud() {
+        var spare=Rig.SAIL.get().getDefaultInstance();
+        var t=new CompoundTag();
+        t.putInt("Cut",SailingMath.STUD); t.putInt("Width",stud); t.putInt("Height",height); t.putInt("Color",color);
+        spare.set(DataComponents.CUSTOM_DATA,CustomData.of(t));
+        return spare;
+    }
+    static String title(int cut) {
+        return cut==SailingMath.STUD ? "Cutelo" : ForeAft.is(cut) ? ForeAft.of(cut).title : new String[]{"Retangular","Triangular","Buja","Trapezoidal","Livre"}[Math.clamp(cut,0,4)];
+    }
     static void tell(Player p, String msg) { p.displayClientMessage(Component.literal(msg),true); }
 
     void interact(Player p, ItemStack s, BlockHitResult hit) {
         if (!p.mayBuild()) return;
+        if (kind.fitting() && Fittings.interact(this,p,s,hit)) return;
         if (s.is(Rig.KIT.get()) || s.is(Rig.EXTENDER.get())) {
             NavalCombat.repair(this,p,s);
             return;
@@ -278,19 +339,23 @@ public final class RigEntity extends BlockEntity {
                 readPlan(s.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag());
                 damage = 0;
             } else if (s.is(Items.PAPER)) art = reverse = new byte[0];
-            else cut = (cut + 1) % 4;
+            else cut = cut>=ForeAft.FIRST ? 0 : (cut + 1) % 4;
             if (!s.is(ItemTags.WOOL)) RigSounds.play(this,SoundEvents.BOOK_PAGE_TURN,.53f,1.13f);
-            tell(p,new String[]{"Retangular","Triangular","Buja","Trapezoidal","Livre"}[cut] + " • " + width + " × " + height
+            tell(p,title(cut) + " • " + width + " × " + height
                     + " • " + new String[]{"Algodão","Lona","Lona reforçada"}[material]);
         } else if (kind == Rig.HELM) {
             var d = facing().getClockWise();
             double side = hit.getLocation().subtract(worldPosition.getCenter()).dot(net.minecraft.world.phys.Vec3.atLowerCornerOf(d.getNormal()));
+            if (p instanceof net.minecraft.server.level.ServerPlayer server && !server.isFakePlayer()) {
+                WinchControl.board(server,this,null,WinchControl.HELM);
+                return;
+            }
             angle = Math.abs(side) < .1 ? 0 : Math.clamp(angle + (side > 0 ? 15 : -15),-45,45);
             RigSounds.play(this,SoundEvents.WOODEN_BUTTON_CLICK_ON,.37f,.76f);
             tell(p,"Timão antigo • " + Math.round(speed * 10) / 10.0 + " m/s • Ligue o timão do Aeronautics ao rolamento mecânico.");
         } else if (kind == Rig.SAIL_WINCH || kind == Rig.CLEAT) {
             var end=SheetTool.endpoint(this);
-            if (kind==Rig.CLEAT && s.is(Items.STRING) && end!=null && end.hasSail) {
+            if (kind==Rig.CLEAT && s.is(Items.STRING) && end!=null && end.hasSail && !end.foreAft()) {
                 rigging.sheet=!rigging.sheet;
                 RigSounds.tie(this);
                 rigging.line.reset();
@@ -301,13 +366,37 @@ public final class RigEntity extends BlockEntity {
             if (s.is(Items.SHEARS) && offset!=null) { rigging.release(this,false); return; }
             else if(kind==Rig.SAIL_WINCH && p instanceof net.minecraft.server.level.ServerPlayer server
                     && end!=null && end.hasSail && !rigging.sheet) WinchControl.board(server,this,end);
+            else if(kind==Rig.CLEAT && end!=null && p instanceof net.minecraft.server.level.ServerPlayer server
+                    && !server.isFakePlayer() && (end.hasSail || end.kind==Rig.MAST_BAND))
+                WinchControl.board(server,this,end,!end.hasSail?WinchControl.SHROUD:rigging.sheet && !end.foreAft()?WinchControl.CLEW:WinchControl.BRACE);
             else SheetTool.operate(this,p);
             return;
         } else if (kind.carrier()) {
-            if (s.is(Rig.SAIL.get()) && !hasSail) {
+            var cloth=s.is(Rig.SAIL.get()) ? s.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag() : null;
+            if (cloth!=null && cloth.getInt("Cut")==SailingMath.STUD) {
+                if (kind!=Rig.YARD || !hasSail || foreAft()) { tell(p,"Cutelo • vai numa verga que já tem vela redonda"); return; }
+                if (stud>0) { tell(p,"Esta verga já tem cutelos"); return; }
+                stud=Math.clamp(cloth.getInt("Width"),2,4);
+                studOpen=0;
+                RigSounds.tie(this);
+                s.consume(1,p);
+                tell(p,"Cutelos • abrem sozinhos com o vento por trás e a vela toda aberta");
+            } else if (s.is(Items.SHEARS) && stud>0) {
+                p.getInventory().placeItemBackInInventory(packStud());
+                stud=studOpen=0;
+                RigSounds.play(this,SoundEvents.SHEEP_SHEAR,.68f,1.1f);
+            } else if (s.is(Rig.SAIL.get()) && !hasSail) {
                 var plan=s.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();
-                Direction front=installationSide(p,hit);
                 var bow=Navigation.bowSail(this);
+                if (ForeAft.is(plan.getInt("Cut"))) {
+                    if (!RigFit.raise(this,p,plan,hit,bow)) return;
+                    readPlan(plan);
+                    s.consume(1,p);
+                    sync();
+                    return;
+                }
+                if (kind==Rig.BOWSPRIT) { tell(p,"Gurupés • leva bujarrona ou vela de estai"); return; }
+                Direction front=installationSide(p,hit);
                 if (bow!=null && bow.facing()!=front) {
                     tell(p,"Instale pelo mesmo lado da primeira vela do navio");
                     return;
@@ -336,7 +425,9 @@ public final class RigEntity extends BlockEntity {
                 RigSounds.play(this,SoundEvents.SHEEP_SHEAR,.68f,.85f);
                 reverseMount=false;
                 hungAt=Long.MAX_VALUE;
-                measured=false;
+                measured=backing=false;
+                aback=0;
+                auto=true;
                 opening = target = damage = 0;
                 art = reverse = new byte[0];
             } else if (hasSail && s.getItem() instanceof DyeItem dye) {
@@ -344,11 +435,18 @@ public final class RigEntity extends BlockEntity {
                 color = dye.getDyeColor().getTextureDiffuseColor() & 0xffffff;
                 s.consume(1,p);
             } else if (hasSail && s.isEmpty()) {
+                if (p instanceof net.minecraft.server.level.ServerPlayer server && !server.isFakePlayer()
+                        && WinchControl.board(server,this,this,WinchControl.HAND)) return;
                 adjust(p,false);
                 return;
             } else return;
+        } else if (kind==Rig.SWEEP) {
+            if (p instanceof net.minecraft.server.level.ServerPlayer server) WinchControl.board(server,this,null,WinchControl.OAR);
+            return;
         } else {
             if(kind==Rig.WIND_CHICKEN) RigSounds.play(this,SoundEvents.CHICKEN_AMBIENT,.38f,1.2f);
+            if(kind==Rig.WIND_CHICKEN && p instanceof net.minecraft.server.level.ServerPlayer server && !server.isFakePlayer()
+                    && WinchControl.board(server,this,null,WinchControl.WEATHER)) return;
             var wind = Navigation.wind(level,worldPosition);
             tell(p,"Vento " + Math.round(Math.hypot(wind.x(),wind.z()) * 10) / 10.0 + " m/s");
         }
@@ -358,7 +456,8 @@ public final class RigEntity extends BlockEntity {
     void adjust(Player p, boolean trim) {
         if (lastOperatorTick == level.getGameTime() || damage >= 4) return;
         lastOperatorTick = level.getGameTime();
-        if (trim) trimTarget = Math.clamp(trimTarget + (p.isShiftKeyDown()?-15:15),-75,75);
+        if (trim && foreAft()) { auto=false; trimTarget = Math.clamp(Math.abs(trimTarget) + (p.isShiftKeyDown()?-15:15),ForeAft.CLOSE,ForeAft.LOOSE); }
+        else if (trim) trimTarget = Math.clamp(trimTarget + (p.isShiftKeyDown()?-15:15),-75,75);
         else target = Math.clamp(target + (p.isShiftKeyDown()?20:-20),0,60);
         tell(p,"Vela " + Math.round(target * 100f / 60) + "% • " + trimTarget + "°");
         sync();

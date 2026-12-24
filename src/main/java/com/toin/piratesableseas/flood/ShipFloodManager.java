@@ -64,6 +64,11 @@ public final class ShipFloodManager {
         var s=LEVELS.getOrDefault(level,Map.of()).get(id);
         return s==null || !SableSeasConfig.floodingEnabled.get()?new double[4]:s.load.clone();
     }
+    /** Part of the hold that is under water, from 0 to 1. */
+    public static double share(ServerLevel level,String id) {
+        var s=LEVELS.getOrDefault(level,Map.of()).get(id);
+        return s==null?0:Math.min(1,s.grid.totalVolume()/(double)Math.max(1,s.map.interiorCount()));
+    }
     public static boolean admits(ServerLevel level,String id,boolean lava) {
         var ship=LEVELS.getOrDefault(level,Map.of()).get(id);
         if(ship==null)return false;
@@ -152,6 +157,28 @@ public final class ShipFloodManager {
         float removed = ship.grid.drain(cellIndex, amount);
         if (removed > 0) ship.changed = true;
         return removed;
+    }
+
+    /** Pumps water out of the lowest part of the hold. Lava stays where it is. */
+    public static float bail(ServerLevel level, String shipId, float amount) {
+        ShipFlood ship = LEVELS.getOrDefault(level, Map.of()).get(shipId);
+        if (ship == null || ship.lava) return 0;
+        float removed = ship.grid.bail(amount);
+        ship.changed |= removed > 0;
+        return removed;
+    }
+    /** Lets water out of one cell, given in plot coordinates. */
+    public static float drainAt(ServerLevel level, String shipId, int x, int y, int z, float amount) {
+        ShipFlood ship = LEVELS.getOrDefault(level, Map.of()).get(shipId);
+        if (ship == null || ship.lava || !ship.map.isInterior(x, y, z)) return 0;
+        float removed = ship.grid.drain(ship.grid.index(x, y, z), amount);
+        ship.changed |= removed > 0;
+        return removed;
+    }
+    /** Whether that cell belongs to the dry inside of the hull. */
+    public static boolean inside(ServerLevel level, String shipId, int x, int y, int z) {
+        ShipFlood ship = LEVELS.getOrDefault(level, Map.of()).get(shipId);
+        return ship != null && ship.map.isInterior(x, y, z);
     }
 
     /** Collects up to one cell-volume, including a partially filled neighbourhood. */

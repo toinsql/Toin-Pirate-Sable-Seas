@@ -40,7 +40,7 @@ final class Sirens extends SeaEvent implements SeaEvents.Ears {
         if(v==0 || v==62) for(var p:crowd()) GiantSounds.play(level,p.position().add(way.scale(14)).add(0,2,0),GiantSounds.SIREN,3.4f,.92f+dice.nextFloat()*.16f);
         for(var p:crowd()) {
             if(p.isCreative()) continue;
-            if(waxed.contains(p.getUUID())) continue;
+            if(waxed.contains(p.getUUID()) || com.toin.piratesableseas.navigation.Fittings.deaf(level,p)) continue;
             if(v==1) {
                 var inv=p.getInventory();
                 int slot=inv.findSlotMatchingItem(Items.HONEYCOMB.getDefaultInstance());

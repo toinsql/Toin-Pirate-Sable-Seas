@@ -49,7 +49,8 @@ public final class CapstanPlayerAnimation implements IAnimation {
         }
         if(w!=null && type!=TransformType.ROTATION)return original;
         if(w!=null) {
-            double a=w.phase()+delta*w.command()*Math.PI/5;
+            if(w.duty()==com.toin.piratesableseas.navigation.WinchControl.WEATHER || w.duty()==com.toin.piratesableseas.navigation.WinchControl.LOOKOUT)return original;
+            double a=w.phase()+delta*w.effort()*Math.PI/5;
             float pull=(float)Math.sin(a),reach=(float)Math.cos(a);
             return switch(part) {
                 case "leftArm","left_arm" -> new Vec3f(-1.15f+.43f*pull,.22f,.12f*reach);

@@ -15,7 +15,8 @@ record RigPlacement(RigBlock block) implements IPlacementHelper {
         return switch (block.kind) {
             case MAST, MAST_HOOP, MAST_BAND, RUDDER, RATLINES -> Direction.Axis.Y;
             case YARD, BOOM -> facing.getClockWise().getAxis();
-            case KEEL -> facing.getAxis();
+            case KEEL, BOWSPRIT, BEAKHEAD -> facing.getAxis();
+            case CUTWATER -> Direction.Axis.Y;
             default -> null;
         };
     }

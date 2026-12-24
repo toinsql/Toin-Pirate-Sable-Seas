@@ -1,0 +1,46 @@
+// Altura na água, estações, ré e velas.
+// ./gradlew -I tools/manobras/verify.gradle runManeuverTrial -Ptests=calado,re --no-daemon
+// ./gradlew -I tools/manobras/verify.gradle runManeuverGallery -Pscene=velas --no-daemon
+gradle.beforeProject { project ->
+    project.pluginManager.withPlugin('net.neoforged.moddev') {
+        def mods = { name, dir, extra ->
+            project.tasks.register(name, Copy) {
+                from('run/mods') { include 'create*.jar', 'sable*.jar', 'player-animation*.jar' }
+                if(project.hasProperty('shaders')) from('run/mods') { include 'iris*.jar', 'sodium*.jar' }
+                from('run/cannons') { include '*.jar' }
+                into(dir.map { it.dir('mods') })
+                doLast { extra(dir.get()) }
+            }
+        }
+        if(gradle.startParameter.taskNames.any { it.contains('ManeuverTrial') }) {
+            project.sourceSets.main.java.srcDirs('tools/ship-test', 'tools/manobras/trial', 'tools/manobras/yard')
+            if(project.hasProperty('brokenLogs')) project.sourceSets.main.resources.srcDir('tools/ship-test/broken-logs')
+            def dir = project.layout.buildDirectory.dir("maneuver-trial/${System.currentTimeMillis()}")
+            def prepare = mods('prepareManeuverTrial', dir) { }
+            project.neoForge.runs.create('maneuverTrial') {
+                type = 'gameTestServer'
+                gameDirectory.set(dir)
+                systemProperty('neoforge.enabledGameTestNamespaces', 'sableseas_manobras,minecraft')
+                systemProperty('sableseas.maneuvers', project.findProperty('tests')?.toString() ?: '')
+                taskBefore(prepare)
+            }
+            return
+        }
+        project.sourceSets.main.java.srcDirs('tools/manobras/play', 'tools/manobras/yard')
+        def dir = project.layout.buildDirectory.dir('maneuver-gallery')
+        def prepare = mods('prepareManeuverGallery', dir) { game ->
+            game.dir('config').asFile.mkdirs()
+            new File(game.asFile,'defaultconfigs').mkdirs(); new File(game.asFile,'defaultconfigs/sableseas-giants.toml').text='[spawning]\nnatural = false\n[events]\nnatural = false\n'
+            game.file('config/fml.toml').asFile.text = 'earlyWindowControl = false\n'
+            game.file('options.txt').asFile.text = 'tutorialStep:none\nonboardAccessibility:false\npauseOnLostFocus:false\nrenderDistance:12\nsimulationDistance:10\nguiScale:2\nmaxFps:60\nlang:pt_br\n'
+        }
+        project.neoForge.runs.create('maneuverGallery') {
+            client()
+            gameDirectory.set(dir)
+            programArguments.addAll('--width','1280','--height','720')
+            systemProperty('sableseas.maneuverScene', project.findProperty('scene')?.toString() ?: 'velas')
+            systemProperty('sableseas.rate', project.findProperty('rate')?.toString() ?: '20')
+            taskBefore(prepare)
+        }
+    }
+}

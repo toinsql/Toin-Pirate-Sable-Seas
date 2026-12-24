@@ -7,6 +7,8 @@ public final class SailingMath {
     private SailingMath() {}
     public record Wind(double x, double z) {}
 
+    /** Cut of the studding sails, which go outside a square sail instead of on a mount of their own. */
+    static final int STUD=14;
     static final float OUTPUT_LOCK=45, RATIO=12, OUTPUT_STEP=.75f;
     // Integrate across tick boundaries while awaiting a server echo. Never run more than
     // three ticks ahead, and return to the actual shaft angle when input stops.
@@ -112,6 +114,8 @@ public final class SailingMath {
         return (p[base+index]+(p[base+index+1]-p[base+index])*(row-index))/16.;
     }
     static double area(int cut,byte[] p) {
+        if (ForeAft.is(cut)) return ForeAft.of(cut).fill;
+        if (cut==STUD) return 2;
         if (cut != 4) return areaFactor(cut);
         double sum=0;
         for (int i=0;i<16;i++) sum+=span(cut,i/16.,p)+span(cut,(i+1)/16.,p);
@@ -141,6 +145,28 @@ public final class SailingMath {
         capture = Math.min(1,capture / .8660254037844386);
         double bonus = (.05 + .6 * Math.sqrt(Math.max(0, (1 + alignment) / 2))) * (.55 + .45 * capture);
         return 1.35 * (6 - 2 * Math.clamp((mass - 20) / 1980, 0, 1)) * (.45 + Math.min(.85, speed / 10 * bonus));
+    }
+
+    /**
+     * Speed astern with the sails laid aback. The wind presses the canvas against the mast, best with the bow into it,
+     * and the ship gathers way backwards. Real ships did this to leave a dock, to stop, or to turn in a tight spot.
+     */
+    static double sternway(double mass,double along,double across) {
+        double speed=Math.hypot(along,across);
+        double ahead=speed<.001 ? .5 : .5-.5*along/speed;
+        return 1.35*(6-2*Math.clamp((mass-20)/1980,0,1))*(.17+.21*ahead)*(.6+.4*Math.min(1,speed/8));
+    }
+    /** Positive is a push toward the stern. A ship still going ahead gets the whole push as a brake. */
+    static double backing(double mass,double area,double forward,double target) {
+        double push=acceleration(mass,area,-forward,target)*.7;
+        return forward>0 ? push*(1+Math.min(.6,forward*.2)) : push;
+    }
+    /** What a square sail makes of this wind at this brace, against its best brace, from 0 to 1. */
+    static double braced(double along,double across,double trim) {
+        double speed=Math.hypot(along,across);
+        if(speed<.001) return 0;
+        double capture=Math.abs(along*Math.cos(trim)+across*Math.sin(trim))/speed;
+        return .55+.45*Math.min(1,capture/.8660254037844386);
     }
 
     static double dryFraction(double freeboard,double drop) {

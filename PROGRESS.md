@@ -12,6 +12,22 @@ Em `frota-npc`, a partir de `5b5957aa` (`navios-tripulados`). [Guia, roubo e com
 - A tripulação de todo navio conserta e usa o que tem a bordo: tapa furo (também embaixo do convés de barco pequeno), tira água, repõe tábua, mastro e verga com vela e cabos, costura vela, apaga fogo, toca o sino, acende velas à noite, abre e fecha porta e escotilha, larga e recolhe a âncora. Cada um tem caso no teste `navios:oficio` ou `navios:escotilha`.
 - Mudou em arquivos que já existiam: a lista está em `docs/notes/FROTA.md`.
 
+## 24/12/2026 — Altura na água, postos com câmera, ré e velas de lado na 0.11.0-manobras
+
+Em `manobras-e-velas`, a partir de `5b5957a` (`navios-tripulados`). [Guia de quem joga](docs/MANOBRAS_E_VELAS.md) e [como funciona por dentro](docs/notes/MANOBRAS.md).
+
+- **Altura.** O navio baixo demais era da 0.3.3, que contava mastro e vergas no calado. Um casco de 10 × 7 × 4 fica agora com 2,4 blocos na água. Casco mais pesado que madeira e navio mastreado demais ganham ajuda configurável (`hullAssist`, `balanceAssist`), que some com o porão alagado.
+- **Postos.** Cunho, guincho, mastro, estai, timões, bancada, cabo do mastro, remo e galinha do vento usam a mesma sessão, com caminhada até o posto, câmera no que se mexe e painel com o vento e o melhor ângulo.
+- **Ré.** Pano por davante em todas as velas, por S no timão ou no cunho e por Espaço na vela. Em 8 navios de ensaio, com vento de 33 a 146 graus da proa, parada em 2,1 a 2,4 s e de 1,2 a 1,8 m/s para trás.
+- **Velas.** Carangueja, bermuda, latina, pendão, junco, espicha, garra de caranguejo, bujarrona, vela de estai e cutelo, com molde, pintura, avaria, cabo e tiro valendo para todas.
+- **Remo longo** para sair do porto sem vento.
+- **Proa.** Gurupés, talha-mar, beque, figura de proa com quatro esculturas, esporão e escovém.
+- **Convés.** Bomba de porão, embornal, defensa, sino de bordo, cesto da gávea, bitácula que segura o rumo, cabeço de amarração, turco e lanterna de bordo.
+- **Aba.** Faixa própria do Sable Seas dentro da aba do Aeronautics, com 56 itens de navio.
+- **Ponder.** As 21 aulas foram reescritas e conferidas com o que os blocos fazem.
+- **Leme.** A pá guarda os ângulos pequenos, que o Create apagava ao parar.
+- **`ShipControls`** comanda tudo isso por código, sem jogador, para a tripulação NPC.
+
 ## 24/12/2026 — Casco, navios, ondas e monstros juntos na 0.10.0
 
 Em `navios-tripulados`, com o merge de `ondas-e-praias` (`6934ac3`) e `monstros-e-eventos` (`e6597b5`). [O que mudou por causa da junção](docs/notes/JUNCAO.md).

@@ -35,13 +35,14 @@ public final class NavalGuide extends Item {
         return InteractionResult.sidedSuccess(ctx.getLevel().isClientSide);
     }
     private static final class Pages extends net.minecraft.client.gui.screens.Screen {
+        private static final int PAGES=8;
         int page;
         Pages(){super(Component.translatable("item.sableseas.naval_manual"));}
         static void open(){net.minecraft.client.Minecraft.getInstance().setScreen(new Pages());}
         @Override protected void init(){
             for(int step:new int[]{-1,1})
                 addRenderableWidget(net.minecraft.client.gui.components.Button.builder(Component.literal(step<0?"<":">"),
-                    b->page=Math.floorMod(page+step,6)).bounds(width/2+step*108-12,height/2+76,24,18).build());
+                    b->page=Math.floorMod(page+step,PAGES)).bounds(width/2+step*108-12,height/2+76,24,18).build());
         }
         // Drawn with the background. Screen.render blurs everything painted before it.
         @Override public void renderBackground(net.minecraft.client.gui.GuiGraphics g,int mx,int my,float dt){
@@ -54,6 +55,7 @@ public final class NavalGuide extends Item {
             for(var line:font.split(Component.translatable("naval.page."+page),244))
                 g.drawString(font,line,x+13,y+30+11*i++,0xff382519,false);
             String[] section=switch(page){
+                case 6,7->new String[]{""};
                 case 1->new String[]{"#.....#","#.....#","#.....#","#######"};
                 case 2->new String[]{"##...##","-#...#-","-##.##-","--###--"};
                 case 3->new String[]{"#.#---#.#","#.#---#.#","#.#---#.#","###---###"};
@@ -67,7 +69,7 @@ public final class NavalGuide extends Item {
                 int color=ch=='#'?(page==4?0xff39294e:0xff814827):ch=='X'?0xff303434:ch=='-'?0xff5891a1:0xffdfc492;
                 g.fill(u,v,u+9,v+9,color);
             }
-            g.drawString(font,(page+1)+" / 6",width/2-12,y+181,0xff553320,false);
+            g.drawString(font,(page+1)+" / "+PAGES,width/2-12,y+181,0xff553320,false);
         }
         @Override public boolean isPauseScreen(){return false;}
     }

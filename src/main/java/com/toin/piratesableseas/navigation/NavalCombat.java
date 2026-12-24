@@ -42,6 +42,11 @@ public final class NavalCombat extends SavedData {
         var battle=get(level).battles.get(id);
         return battle==null?Long.MIN_VALUE:battle.last;
     }
+    /** Hit within the last half minute. */
+    static boolean engaged(ServerLevel level,UUID id) {
+        long last=struck(level,id),now=level.getGameTime();
+        return last<=now && last>=now-600;
+    }
     static Map<BlockPos,BlockState> wreckage(ServerLevel level,UUID id) {
         var battle=get(level).battles.get(id);
         return battle==null?Map.of():battle.missing;
@@ -118,7 +123,9 @@ public final class NavalCombat extends SavedData {
         if (blast && safe(state) && b.missing.size() < 4096) b.missing.putIfAbsent(pos.immutable(),state);
         if (level.getBlockEntity(pos) instanceof RigEntity r && r.kind != Rig.SAIL_LOFT) {
             if(r.damage<4 && (r.hasSail || r.offset!=null)) RigSounds.damage(r);
-            r.damage = Math.min(4,r.damage+(blast ? 2 : 1));
+            // Battens stop a tear at the next panel.
+            boolean held=r.foreAft() && r.kindOfSail()==ForeAft.JUNK && level.random.nextBoolean();
+            if(!held || blast) r.damage = Math.min(4,r.damage+(blast && !held ? 2 : 1));
             if (r.damage == 4) {
                 if (r.offset!=null) r.rigging.release(r,true);
                 r.target=0;

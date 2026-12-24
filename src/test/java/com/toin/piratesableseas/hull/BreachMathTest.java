@@ -29,4 +29,10 @@ class BreachMathTest {
         assertTrue(BreachMath.inflow(2, 0.3) > 0);
         assertEquals(BreachMath.inflow(4, 0.3), BreachMath.inflow(1000, 0.3));
     }
+    @Test void aRamOpensAPlankThatAPlainCollisionLeavesWholeAndAFenderHoldsIt() {
+        assertFalse(BreachMath.punctures(2, 3, 3, 1));
+        assertTrue(BreachMath.punctures(2, 3, 3, BreachMath.RAM));
+        assertFalse(BreachMath.punctures(2, 3, 3, BreachMath.RAM * BreachMath.FENDER));
+        assertTrue(BreachMath.punctures(2, 3, 12, BreachMath.RAM * BreachMath.FENDER));
+    }
 }
