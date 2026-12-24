@@ -89,9 +89,10 @@ final class Housekeeping {
             var at=crew.corner().offset(part.at());
             if(taken.contains(at) || !gone(at)) continue;
             if(timber<=0 && !planks(true)) return open;
-            var stand=near(at);
-            if(stand==null) continue;
-            crew.stations.add(new Errand(crew,Job.REBUILD,at,stand));
+            // Spars go up on a line, from the deck below.
+            var cell=crew.deck.reach(at,crew.walkable(),18);
+            if(cell==null) continue;
+            crew.stations.add(new Errand(crew,Job.REBUILD,at,crew.deck.point(cell)));
             open++;
         }
         return open;

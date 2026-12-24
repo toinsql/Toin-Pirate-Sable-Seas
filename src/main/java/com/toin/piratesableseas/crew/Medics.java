@@ -7,18 +7,20 @@ import com.toin.piratesableseas.api.crew.CrewedShip.Role;
 import com.toin.piratesableseas.crew.CrewPose.Act;
 import com.toin.piratesableseas.flood.ShipFloodManager;
 import com.toin.piratesableseas.hull.HullDamageData;
+import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import java.util.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.*;
 import net.minecraft.sounds.*;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.projectile.ThrownPotion;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.alchemy.*;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.*;
 
 /** Sees who is bleeding or taking water, throws potions over the rail and sends carpenters across to plug the holes. */
 final class Medics extends Social {
@@ -127,16 +129,26 @@ final class Medics extends Social {
         sound(s,SoundEvents.BUCKET_EMPTY);
     }
     private void sound(Sailor s,SoundEvent sound) { crew.level.playSound(null,s.mob.getX(),s.mob.getY(),s.mob.getZ(),sound,SoundSource.NEUTRAL,.8f,.9f); }
+    /** Flies past the healer's own people and breaks where it hits, not where it was a moment before. */
+    private static final class Dose extends ThrownPotion {
+        Dose(ServerLevel level,LivingEntity from) { super(level,from); }
+        @Override protected boolean canHitEntity(Entity e) { return !e.getPersistentData().contains(Sailor.TAG) && super.canHitEntity(e); }
+        @Override protected void onHit(HitResult hit) {
+            var at=Sable.HELPER.projectOutOfSubLevel(level(),hit.getLocation());
+            setPos(at.x,at.y,at.z);
+            super.onHit(hit);
+        }
+    }
     private void pour(ServerPlayer p) {
         var mob=hand(Role.MARINE,Role.CAPTAIN);
         var potion=BuiltInRegistries.POTION.getHolder(rules.potion).orElse(null);
         if(mob==null || potion==null) return;
-        var bottle=new ThrownPotion(crew.level,mob);
+        var bottle=new Dose(crew.level,mob);
         bottle.setItem(PotionContents.createItemStack(Items.SPLASH_POTION,potion));
-        // Harder the farther they are, and high enough to come down at their feet.
+        // Harder the farther they are, and high enough to clear the rail.
         double far=Math.hypot(p.getX()-mob.getX(),p.getZ()-mob.getZ()),speed=Math.min(2,.6+far*.065),time=far/speed;
         var lead=crew.motion(p).scale(time);
-        double x=p.getX()+lead.x-mob.getX(),y=p.getY()+.4+lead.y-mob.getEyeY(),z=p.getZ()+lead.z-mob.getZ();
+        double x=p.getX()+lead.x-mob.getX(),y=p.getY()+1+lead.y-mob.getEyeY(),z=p.getZ()+lead.z-mob.getZ();
         bottle.shoot(x,y+.027*time*time,z,(float)speed,1);
         crew.level.addFreshEntity(bottle);
         mob.swing(InteractionHand.MAIN_HAND,true);

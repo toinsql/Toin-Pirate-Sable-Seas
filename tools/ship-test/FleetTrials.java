@@ -582,7 +582,7 @@ public final class FleetTrials {
             long age=now-since[0];
             if(age%5!=0) return;
             boolean done=age>10 && c.done.getAsBoolean();
-            if(age%100==0 || done) say("oficio "+c.name+" "+age+": "+c.look.get()+"; "+s.stations.stream().filter(x->x instanceof Station.Errand).map(x->((Station.Errand)x).job+(x.manned()?"+":x.worker==null?"?":"-")).toList()+" "+s.house+" "+state(s));
+            if(age%100==0 || done) say("oficio "+c.name+" "+age+": "+c.look.get()+"; "+s.stations.stream().filter(x->x instanceof Station.Errand).map(Object::toString).toList()+" "+s.house+" "+state(s));
             if(done) {
                 say("oficio ok: "+c.name+" em "+age);
                 cases.poll();

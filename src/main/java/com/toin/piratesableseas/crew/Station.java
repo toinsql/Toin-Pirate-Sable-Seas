@@ -503,7 +503,8 @@ abstract class Station implements CrewStation {
                 case BAIL,DOUSE -> { worker.show(Act.THROW,pos); worker.carry(new ItemStack(done%14<7?Items.WATER_BUCKET:Items.BUCKET)); }
                 case RING -> worker.show(Act.HAUL,pos);
                 case LIGHT -> { worker.show(Act.POINT,pos); worker.carry(new ItemStack(Items.FLINT_AND_STEEL)); }
-                default -> worker.show(Act.HAMMER,pos);
+                // Spars and sails go up on a line.
+                default -> worker.show(pos.getY()-stand.y>4?Act.HAUL:Act.HAMMER,pos);
             }
             if(++done%14==1 || job==Job.RING && done%4==0) {
                 worker.swing();
@@ -512,5 +513,6 @@ abstract class Station implements CrewStation {
             }
             if(job==Job.BAIL?done%14==0:done>=job.time()) crew.finished(this);
         }
+        @Override public String toString() { return job+(manned()?"+":worker==null?"?":"-")+" "+pos.subtract(crew.anchor).toShortString(); }
     }
 }
