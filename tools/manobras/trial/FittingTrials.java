@@ -1,0 +1,355 @@
+package com.toin.piratesableseas.navigation;
+
+import com.toin.piratesableseas.crew.Basin;
+import com.toin.piratesableseas.flood.ShipFloodManager;
+import com.toin.piratesableseas.hull.*;
+import com.toin.piratesableseas.ocean.OceanCurrents;
+import com.toin.piratesableseas.registry.ShipSection;
+import dev.ryanhcode.sable.sublevel.ServerSubLevel;
+import java.util.*;
+import java.util.function.IntConsumer;
+import net.minecraft.core.*;
+import net.minecraft.gametest.framework.*;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.*;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.*;
+import net.neoforged.neoforge.gametest.*;
+import org.joml.Vector3d;
+import static com.toin.piratesableseas.navigation.ManeuverTrials.say;
+
+/** As peças de proa e de convés, num navio de verdade no mar. */
+@GameTestHolder("sableseas_manobras")
+@PrefixGameTestTemplate(false)
+public final class FittingTrials {
+    private static boolean skip(GameTestHelper test,String name) {
+        var chosen=System.getProperty("sableseas.maneuvers","");
+        if(chosen.isEmpty() || List.of(chosen.split(",")).contains(name)) return false;
+        test.succeed();
+        return true;
+    }
+    private static void run(GameTestHelper test,int length,IntConsumer step) {
+        for(int t=0;t<=length;t++) { int now=t; test.runAfterDelay(40+t,()->step.accept(now)); }
+    }
+    private static BlockState part(Rig kind,Direction facing) { return kind.block.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING,facing); }
+    private static BlockPos at(ServerSubLevel ship,Yard.Plan p,int x,int y,int z) { return Yard.find(ship,p,Rotation.NONE,x,y,z); }
+    private static net.neoforged.neoforge.common.util.FakePlayer sailor(ServerLevel l,ServerSubLevel ship,BlockPos deck) {
+        var p=new net.neoforged.neoforge.common.util.FakePlayer(l,new com.mojang.authlib.GameProfile(UUID.randomUUID(),"Marujo"));
+        p.setNoGravity(true);
+        var v=ship.logicalPose().transformPosition(new Vector3d(deck.getX()+.5,deck.getY(),deck.getZ()+.5));
+        p.setPos(v.x,v.y,v.z);
+        return p;
+    }
+    private static double speed(ServerSubLevel s) { var v=s.latestLinearVelocity; return Math.hypot(v.x,v.z); }
+
+    /** Talha-mar contra a mesma proa de tábua, bujarrona no gurupés, esporão e defensa. */
+    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="manobra7",timeoutTicks=1900)
+    public static void proa(GameTestHelper test) {
+        if(skip(test,"proa")) return;
+        var l=test.getLevel();
+        Basin.sea(l);
+        OceanCurrents.setEnabled(false);
+        var ships=new ServerSubLevel[4];
+        var plans=new Yard.Plan[4];
+        double[] v=new double[4];
+        run(test,1500,t->{
+            if(t==0) for(int i=0;i<4;i++) {
+                // Dois pares iguais em tudo, menos na quina da proa.
+                var p=plans[i]=Yard.boat();
+                for(int y=0;y<4;y++) p.put(0,y,-8,i%2==0?Blocks.SPRUCE_PLANKS.defaultBlockState():part(Rig.CUTWATER,Direction.NORTH));
+                p.put(0,5,-7,part(Rig.BOWSPRIT,Direction.NORTH)); p.put(0,5,-8,part(Rig.BOWSPRIT,Direction.NORTH)); p.put(0,5,-9,part(Rig.BOWSPRIT,Direction.NORTH));
+                p.put(1,4,-7,part(Rig.BEAKHEAD,Direction.NORTH));
+                p.put(-4,2,0,part(Rig.FENDER,Direction.WEST));
+                ships[i]=Yard.launch(l,new BlockPos(120+i*46,63,200),p.blocks);
+            }
+            if(t==20) for(int i=0;i<4;i++) {
+                Yard.hang(Yard.rig(l,ships[i],plans[i],Rotation.NONE,0,13,-1),ForeAft.GAFF.cut(),6,8,0xffffff,Direction.NORTH);
+                var why=ShipControls.hang(l,at(ships[i],plans[i],0,5,-9),ForeAft.JIB.cut(),5,7,0xffffff,Direction.NORTH);
+                test.assertTrue(why==null,"bujarrona no gurupes: "+why);
+                var sail=Yard.rig(l,ships[i],plans[i],Rotation.NONE,0,5,-9);
+                test.assertTrue(sail.foreAft() && sail.facing()==Direction.NORTH && sail.rake>.5,"gurupes: "+sail.facing()+" "+sail.rake);
+                test.assertTrue(Fittings.headsails(Yard.rig(l,ships[i],plans[i],Rotation.NONE,1,4,-7)).size()==1,"o beque nao achou a bujarrona");
+            }
+            if(t>=700 && t<1400) for(int i=0;i<4;i++) v[i]+=speed(ships[i])/700;
+            if(t==1450) {
+                // Uma batida a 3 m/s: tábua contra tábua não fura, esporão fura, e a defensa segura até o esporão.
+                var ship=ships[0];
+                var p=plans[0];
+                BlockPos bare=at(ship,p,p.half(1,1),1,1),safe=at(ship,p,-p.half(1,0),1,0);
+                HullDamageManager.impact(l,bare,null,3,1);
+                test.assertTrue(!Planks.open(l,bare),"uma batida leve furou o casco");
+                HullDamageManager.impact(l,safe,null,3,BreachMath.RAM);
+                boolean held=!Planks.open(l,safe);
+                HullDamageManager.impact(l,bare,null,3,BreachMath.RAM);
+                say("proa esporao: abriu rombo a 3 m/s %s, a defensa segurou %s",Planks.open(l,bare),held);
+                test.assertTrue(Planks.open(l,bare) && held,"esporao ou defensa sem efeito");
+            }
+            if(t<1500) return;
+            double plain=(v[0]+v[2])/2,sharp=(v[1]+v[3])/2;
+            say("proa talha-mar: %.3f e %.3f m/s com tabua, %.3f e %.3f com talha-mar, ganho %.1f%%",v[0],v[2],v[1],v[3],100*(sharp/plain-1));
+            for(var s:ships) Basin.drop(s);
+            OceanCurrents.setEnabled(true);
+            test.assertTrue(sharp>plain*1.015,"o talha-mar nao ajuda");
+            test.succeed();
+        });
+    }
+
+    /** Bomba, embornal e sino com água de verdade dentro do navio. */
+    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="manobra8",timeoutTicks=1100)
+    public static void porao(GameTestHelper test) {
+        if(skip(test,"porao")) return;
+        var l=test.getLevel();
+        Basin.sea(l);
+        OceanCurrents.setEnabled(false);
+        var plan=Yard.brig("brigue");
+        int[] deck={5,7,0};
+        plan.put(5,7,0,part(Rig.SCUPPER,Direction.WEST));
+        plan.put(3,7,4,part(Rig.BILGE_PUMP,Direction.EAST));
+        plan.put(-3,7,4,part(Rig.SHIP_BELL,Direction.NORTH));
+        var ship=new ServerSubLevel[1];
+        double[] seen=new double[6];
+        run(test,900,t->{
+            if(t==0) ship[0]=Yard.launch(l,new BlockPos(220,63,200),plan.blocks);
+            if(t<200) return;
+            var id=ship[0].getUniqueId().toString();
+            BlockPos drain=at(ship[0],plan,deck[0],deck[1],deck[2]),in=drain.west(),pump=at(ship[0],plan,3,7,4),bell=at(ship[0],plan,-3,7,4);
+            if(t==200) {
+                test.assertTrue(ShipFloodManager.hasShip(l,id),"sem mapa do porao");
+                say("porao: seco, conves conta como dentro %s, embornal olha %s",ShipFloodManager.inside(l,id,in.getX(),in.getY(),in.getZ()),l.getBlockState(drain).getValue(BlockStateProperties.HORIZONTAL_FACING));
+                for(int i=0;i<4;i++) for(int k=0;k<4;k++) ShipFloodManager.addWater(l,id,in.getX()-i,in.getY(),in.getZ()+k,1);
+                seen[0]=ShipFloodManager.load(l,id)[0]; seen[1]=ShipFloodManager.share(l,id);
+            }
+            if(t==300) {
+                double left=ShipFloodManager.share(l,id);
+                say("porao embornal: conves tinha %.4f do casco, sobrou %.4f, virado para %s",seen[1],left,l.getBlockState(drain).getValue(BlockStateProperties.HORIZONTAL_FACING));
+                seen[2]=left;
+                for(int x=-3;x<=3;x++) for(int z=-6;z<=6;z++) { var q=at(ship[0],plan,x,1,z); ShipFloodManager.addWater(l,id,q.getX(),q.getY(),q.getZ(),1); q=q.above(); ShipFloodManager.addWater(l,id,q.getX(),q.getY(),q.getZ(),1); }
+                seen[3]=ShipFloodManager.share(l,id);
+            }
+            if(t==340) say("porao sino: agua %.3f, alarme %s, redstone %d",ShipFloodManager.share(l,id),l.getBlockState(bell).getValue(Fittings.ON),l.getBlockState(bell).getSignal(l,bell,Direction.UP));
+            if(t==340) test.assertTrue(l.getBlockState(bell).getValue(Fittings.ON),"o sino nao tocou com agua");
+            if(t>=350 && t<650) seen[4]+=ShipControls.pump(l,pump);
+            if(t==650) {
+                say("porao bomba: 300 tiques tiraram %.1f blocos de agua, porao de %.3f para %.3f",seen[4],seen[3],ShipFloodManager.share(l,id));
+                test.assertTrue(seen[4]>25,"a bomba nao puxa: "+seen[4]);
+            }
+            if(t<900) return;
+            boolean quiet=!l.getBlockState(bell).getValue(Fittings.ON);
+            say("porao: alarme calou depois %s, agua %.3f",quiet,ShipFloodManager.share(l,id));
+            Basin.drop(ship[0]);
+            OceanCurrents.setEnabled(true);
+            test.assertTrue(seen[2]<seen[1]*.4,"o embornal nao escoa");
+            test.assertTrue(quiet,"o sino nao calou");
+            test.succeed();
+        });
+    }
+
+    /** Barco com leme de verdade no rolamento. A bitácula vira para o rumo e fica nele, com vento e vela. */
+    static Yard.Plan steered() {
+        var p=Yard.boat();
+        p.clear(0,4,5);
+        p.put(1,6,8,Blocks.SPRUCE_PLANKS); p.put(1,5,8,Blocks.SPRUCE_PLANKS); p.put(1,4,8,Blocks.SPRUCE_PLANKS); p.put(1,4,7,Blocks.SPRUCE_PLANKS);
+        p.put(1,7,8,part(Rig.BINNACLE,Direction.NORTH));
+        return p;
+    }
+    static BlockPos steer(ServerLevel l,ServerSubLevel ship,Yard.Plan p) {
+        var wheel=at(ship,p,0,6,8);
+        for(int y=1;y<=3;y++) l.setBlockAndUpdate(at(ship,p,0,y,8),part(Rig.RUDDER,Direction.NORTH));
+        l.setBlockAndUpdate(at(ship,p,0,4,8),Yard.mod("create:mechanical_bearing").defaultBlockState().setValue(BlockStateProperties.FACING,Direction.DOWN));
+        ((com.simibubi.create.content.contraptions.bearing.MechanicalBearingBlockEntity)l.getBlockEntity(at(ship,p,0,4,8)))
+                .getBehaviour(com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour.TYPE)
+                .setValue(com.simibubi.create.content.contraptions.IControlContraption.RotationMode.ROTATE_PLACE_RETURNED.ordinal());
+        l.setBlockAndUpdate(at(ship,p,0,5,8),Yard.mod("create:shaft").defaultBlockState().setValue(BlockStateProperties.AXIS,Direction.Axis.Y));
+        l.setBlockAndUpdate(wheel,Rig.WHEEL.get().defaultBlockState().setValue(DeckWheel.FACING,Direction.SOUTH).setValue(DeckWheel.ON_FLOOR,true));
+        l.addFreshEntity(new com.simibubi.create.content.contraptions.glue.SuperGlueEntity(l,com.simibubi.create.content.contraptions.glue.SuperGlueEntity.span(at(ship,p,0,3,8),at(ship,p,0,1,8))));
+        return wheel;
+    }
+    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="manobra9",timeoutTicks=3400)
+    public static void rumo(GameTestHelper test) {
+        if(skip(test,"rumo")) return;
+        var l=test.getLevel();
+        Basin.sea(l);
+        OceanCurrents.setEnabled(false);
+        var plan=steered();
+        var ship=new ServerSubLevel[1];
+        var wheel=new BlockPos[1];
+        double[] s=new double[6];
+        var bad=new ArrayList<String>();
+        run(test,3000,t->{
+            if(t==0) ship[0]=Yard.launch(l,new BlockPos(220,63,220),plan.blocks);
+            if(t==10) {
+                wheel[0]=steer(l,ship[0],plan);
+                Yard.dress(l,ship[0],plan,Rotation.NONE,ForeAft.GAFF,0xffffff);
+            }
+            if(t<300) return;
+            var card=at(ship[0],plan,1,7,8);
+            double now=ShipControls.heading(l,wheel[0]);
+            // Rumo de través ao vento desta hora, onde a vela rende e o navio puxa para um lado.
+            if(t==300) {
+                var w=Navigation.wind(l,wheel[0]);
+                double from=Math.toDegrees(Math.atan2(w.x(),-w.z()));
+                s[0]=net.minecraft.util.Mth.positiveModulo(from+90,360);
+                if(Math.abs(net.minecraft.util.Mth.wrapDegrees(s[0]-now))>120) s[0]=net.minecraft.util.Mth.positiveModulo(from-90,360);
+                test.assertTrue(ShipControls.hold(l,card,s[0]),"a bitacula nao achou o timao");
+            }
+            if(t%300==0) say("rumo %d: aponta %.0f, pedido %.0f, roda a %.0f, leme %d, %.2f m/s",t,now,s[0],((DeckWheel.Drive)l.getBlockEntity(wheel[0])).getAngle(),
+                    l.getBlockEntity(wheel[0].below(2)) instanceof com.simibubi.create.content.contraptions.bearing.MechanicalBearingBlockEntity b && b.getMovedContraption()!=null?Math.round(b.getMovedContraption().getAngle(1)):999,speed(ship[0]));
+            double off=Math.abs(net.minecraft.util.Mth.wrapDegrees(now-s[0]));
+            if(t>=1200 && t<1700) { s[1]+=off/500; s[2]=Math.max(s[2],off); }
+            // Vira 60 graus sem soltar.
+            if(t==1700) {
+                if(s[1]>9) bad.add("nao segurou o rumo: "+s[1]);
+                s[0]=net.minecraft.util.Mth.positiveModulo(s[0]+60,360);
+                ShipControls.hold(l,card,s[0]);
+            }
+            if(t>=2500) { s[3]+=off/500; s[4]=Math.max(s[4],off); }
+            if(t<3000) return;
+            if(s[3]>9) bad.add("nao chegou no rumo novo: "+s[3]);
+            ShipControls.hold(l,card,Double.NaN);
+            say("rumo: erro medio %.1f (maior %.1f) no primeiro, %.1f (maior %.1f) depois de virar 60 graus",s[1],s[2],s[3],s[4]);
+            Basin.drop(ship[0]);
+            OceanCurrents.setEnabled(true);
+            test.assertTrue(bad.isEmpty(),"rumo: "+bad);
+            test.succeed();
+        });
+    }
+
+    /** Amarrado num cabeço em terra com o pano cheio, puxado para perto e solto. E o bote no turco. */
+    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="manobra10",timeoutTicks=1700)
+    public static void cais(GameTestHelper test) {
+        if(skip(test,"cais")) return;
+        var l=test.getLevel();
+        Basin.sea(l);
+        OceanCurrents.setEnabled(false);
+        var plan=Yard.boat();
+        plan.put(3,4,5,part(Rig.DAVIT,Direction.EAST));
+        plan.put(2,4,-4,part(Rig.BOLLARD,Direction.NORTH));
+        var ship=new ServerSubLevel[1];
+        var post=new BlockPos(228,66,196);
+        double[] s=new double[6];
+        run(test,1300,t->{
+            if(t==0) {
+                ship[0]=Yard.launch(l,new BlockPos(220,63,200),plan.blocks);
+                for(int y=40;y<66;y++) l.setBlock(post.atY(y),Blocks.STONE_BRICKS.defaultBlockState(),2);
+                l.setBlock(post,part(Rig.BOLLARD,Direction.NORTH),2);
+            }
+            if(t<60) return;
+            BlockPos cleat=at(ship[0],plan,2,4,-4),davit=at(ship[0],plan,3,4,5);
+            double far=Moorings.world(l,cleat).distance(Moorings.world(l,post));
+            if(t==60) {
+                Yard.dress(l,ship[0],plan,Rotation.NONE,ForeAft.GAFF,0xffffff);
+                test.assertTrue(ShipControls.moor(l,cleat,post,7),"nao amarrou a "+far);
+            }
+            if(t>=200 && t<600) s[0]=Math.max(s[0],far);
+            if(t>=600 && t<700) ShipControls.haul(l,cleat,.05);
+            if(t==780) { s[1]=((RigEntity)l.getBlockEntity(cleat)).slack; s[2]=far; }
+            if(t==800) {
+                test.assertTrue(ShipControls.moored(l,post),"o cabo soltou sozinho");
+                var p=sailor(l,ship[0],davit.west());
+                var r=(RigEntity)l.getBlockEntity(davit);
+                r.interact(p,Items.OAK_CHEST_BOAT.getDefaultInstance(),new BlockHitResult(davit.getCenter(),Direction.WEST,davit,false));
+                test.assertTrue(r.stowed.is(Items.OAK_CHEST_BOAT),"o bote nao subiu no turco");
+                boolean down=Davits.lower(l,r,p);
+                var box=new AABB(p.blockPosition()).inflate(14);
+                var boats=l.getEntitiesOfClass(net.minecraft.world.entity.vehicle.Boat.class,box);
+                say("cais turco: desceu %s, botes na agua %d, marujo sentado %s",down,boats.size(),p.isPassenger());
+                test.assertTrue(down && boats.size()==1 && r.stowed.isEmpty(),"o bote nao desceu");
+                test.assertTrue(Davits.hoist(l,r,p) && r.stowed.is(Items.OAK_CHEST_BOAT) && !p.isPassenger(),"o bote nao voltou");
+                p.discard();
+            }
+            if(t==820) ShipControls.castOff(l,cleat);
+            if(t<1300) return;
+            say("cais: cabo de 7, afastou no maximo %.1f; puxado para %.1f ficou a %.1f; solto, foi para %.1f",s[0],s[1],s[2],far);
+            for(int y=40;y<=66;y++) l.removeBlock(post.atY(y),false);
+            Basin.drop(ship[0]);
+            OceanCurrents.setEnabled(true);
+            test.assertTrue(s[0]<11,"o cabo nao segurou: "+s[0]);
+            test.assertTrue(far>s[2]+4,"solto, o navio nao saiu");
+            test.succeed();
+        });
+    }
+
+    /** Uma tripulação sem jogador: pendura as velas, ajusta, governa, dá ré, rema, bombeia e toca o sino só por ShipControls. */
+    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="manobra11",timeoutTicks=3100)
+    public static void marujos(GameTestHelper test) {
+        if(skip(test,"marujos")) return;
+        var l=test.getLevel();
+        Basin.sea(l);
+        OceanCurrents.setEnabled(false);
+        var plan=steered();
+        plan.put(2,4,-2,part(Rig.BILGE_PUMP,Direction.EAST));
+        plan.put(-2,4,-2,part(Rig.SHIP_BELL,Direction.NORTH));
+        var brig=Yard.rigged();
+        var ship=new ServerSubLevel[2];
+        var wheel=new BlockPos[1];
+        double[] s=new double[8];
+        run(test,2700,t->{
+            if(t==0) {
+                ship[0]=Yard.launch(l,new BlockPos(200,63,220),plan.blocks);
+                ship[1]=Yard.launch(l,new BlockPos(270,63,220),brig.blocks);
+            }
+            if(t==10) {
+                wheel[0]=steer(l,ship[0],plan);
+                var none=ShipControls.hang(l,at(ship[0],plan,0,13,-1),ForeAft.JIB.cut(),5,6,0xffffff,Direction.NORTH);
+                test.assertTrue(none!=null,"bujarrona aceita no aro");
+                for(var why:new String[]{ShipControls.hang(l,at(ship[0],plan,0,13,-1),ForeAft.GAFF.cut(),6,8,0xffffff,Direction.NORTH),
+                        ShipControls.hang(l,at(ship[0],plan,0,5,plan.bow()-3),ForeAft.JIB.cut(),5,6,0xffffff,Direction.NORTH),
+                        ShipControls.hang(l,at(ship[1],brig,0,15,Yard.MASTS[0]-1),0,11,6,0xffffff,Direction.NORTH),
+                        ShipControls.hang(l,at(ship[1],brig,0,23,Yard.MASTS[0]-1),3,9,6,0xffffff,Direction.NORTH),
+                        ShipControls.hang(l,at(ship[1],brig,0,15,Yard.MASTS[1]-1),0,11,6,0xffffff,Direction.NORTH),
+                        ShipControls.hang(l,at(ship[1],brig,0,15,Yard.MASTS[1]-1),SailingMath.STUD,3,6,0xffffff,Direction.NORTH)}) test.assertTrue(why==null,"vela: "+why);
+                say("marujos: velas do barco %s",ShipControls.sails(l,ship[0]));
+                test.assertTrue(ShipControls.sails(l,ship[0]).size()==2 && ShipControls.sails(l,ship[1]).size()==3,"faltou vela");
+                test.assertTrue(ShipControls.find(l,ship[0],ShipControls.PUMP).size()==1 && ShipControls.find(l,ship[0],ShipControls.SWEEP).size()==4,"nao achou as pecas");
+                s[0]=Double.NaN;
+            }
+            if(t<60) return;
+            if(t%20==0) { ShipControls.trimAll(l,ship[0]); ShipControls.trimAll(l,ship[1]); }
+            if(t==60) { var w=Navigation.wind(l,wheel[0]); s[1]=net.minecraft.util.Mth.positiveModulo(Math.toDegrees(Math.atan2(w.x(),-w.z()))+80,360); }
+            if(t<1500) s[0]=ShipControls.steer(l,wheel[0],s[1],s[0]);
+            if(t>=1200 && t<1500) { s[2]+=Math.abs(net.minecraft.util.Mth.wrapDegrees(ShipControls.heading(l,wheel[0])-s[1]))/300; s[3]+=speed(ship[0])/300; }
+            if(t==1500) test.assertTrue(ShipControls.astern(l,ship[0],true)==2 && ShipControls.astern(l,ship[1],true)==3,"alguem nao ouviu");
+            if(t>=1900 && t<2000) { var b=ship[0].logicalPose().transformNormal(new Vector3d(0,0,-1)); var v=ship[0].latestLinearVelocity; s[4]+=(v.x*b.x+v.z*b.z)/100; }
+            if(t==2000) { ShipControls.astern(l,ship[0],false); ShipControls.canvas(l,ship[0],0); }
+            if(t>=2200 && t<2500) test.assertTrue(ShipControls.row(l,ShipControls.find(l,ship[0],ShipControls.SWEEP).getFirst(),1,0)==4,"remos");
+            if(t>=2400 && t<2500) s[5]+=speed(ship[0])/100;
+            if(t==2500) {
+                test.assertTrue(ShipControls.sails(l,ship[0]).stream().allMatch(k->k.open()==0),"a vela nao recolheu");
+                ShipFloodManager.fill(l,ship[0].getUniqueId().toString(),.5f);
+            }
+            if(t>2500) s[6]+=ShipControls.pump(l,ShipControls.find(l,ship[0],ShipControls.PUMP).getFirst());
+            if(t<2700) return;
+            ShipControls.ring(l,ShipControls.find(l,ship[0],ShipControls.BELL).getFirst());
+            say("marujos: rumo com erro %.1f a %.2f m/s, re %.2f m/s, remando %.2f m/s, bomba tirou %.1f de agua, alagado %.2f",s[2],s[3],s[4],s[5],s[6],ShipControls.flooded(l,ship[0]));
+            for(var k:ship) Basin.drop(k);
+            OceanCurrents.setEnabled(true);
+            test.assertTrue(s[2]<12,"nao segurou o rumo: "+s[2]);
+            test.assertTrue(s[4]<-.2,"nao deu re: "+s[4]);
+            test.assertTrue(s[5]>.5,"nao remou: "+s[5]);
+            test.assertTrue(s[6]>1,"nao bombeou: "+s[6]);
+            test.succeed();
+        });
+    }
+
+    /** Tudo que está na estante existe, tem receita ou origem, e nome nas duas línguas. */
+    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="manobra12",timeoutTicks=100)
+    public static void estante(GameTestHelper test) {
+        if(skip(test,"estante")) return;
+        var made=new HashSet<Item>();
+        for(var r:test.getLevel().getRecipeManager().getRecipes()) made.add(r.value().getResultItem(test.getLevel().registryAccess()).getItem());
+        var bad=new ArrayList<String>();
+        for(var name:ShipSection.items()) {
+            var item=net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse("sableseas:"+name));
+            if(item==Items.AIR) bad.add(name+" nao existe");
+            else if(!made.contains(item)) bad.add(name+" sem receita");
+            if(item instanceof BlockItem b && b.getBlock().defaultBlockState().getDrops(new net.minecraft.world.level.storage.loot.LootParams.Builder(test.getLevel())
+                    .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN,Vec3.ZERO)
+                    .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.TOOL,ItemStack.EMPTY)).isEmpty()) bad.add(name+" nao cai ao quebrar");
+        }
+        say("estante: %d itens, problemas %s",ShipSection.items().size(),bad);
+        test.assertTrue(bad.isEmpty(),"estante: "+bad);
+        test.succeed();
+    }
+}

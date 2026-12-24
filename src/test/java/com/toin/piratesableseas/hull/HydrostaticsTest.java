@@ -132,4 +132,10 @@ class HydrostaticsTest {
         assertEquals(CARRY*1.2,carry(-4,1.2),1e-9);
         assertEquals(0,carry(0,0));
     }
+    @Test void aSharpBowPartsTheWaterUpToFourBlades(){
+        assertEquals(1,parted(sharpness(0)));
+        assertTrue(parted(sharpness(2))<parted(sharpness(1)));
+        assertEquals(.7,parted(sharpness(4)),1e-9);
+        assertEquals(parted(sharpness(4)),parted(sharpness(40)),1e-9);
+    }
 }
