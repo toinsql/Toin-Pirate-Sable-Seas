@@ -3,7 +3,7 @@ package com.toin.piratesableseas.crew;
 import com.mojang.serialization.*;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.toin.piratesableseas.api.crew.*;
-import com.toin.piratesableseas.giants.Ships;
+import com.toin.piratesableseas.giants.*;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.*;
 import net.minecraft.world.entity.monster.Creeper;
@@ -26,7 +26,11 @@ final class FireShip implements ShipHabit {
     @Override public boolean think(CrewedShip ship) {
         var q=crew.quarry;
         long now=crew.level.getGameTime();
-        if(lit>0) { if(now-lit>=30) blow(); return true; }
+        if(lit>0) {
+            if(q!=null) crew.course(Seamanship.heading(q.at.x-crew.position().x,q.at.z-crew.position().z),1,false);
+            if(now-lit>=30) blow();
+            return true;
+        }
         if(q==null || !CrewConfig.ramming.get()) return false;
         crew.mood(CrewedShip.Mood.CHASE);
         double range=q.range(),dx=q.at.x-crew.position().x,dz=q.at.z-crew.position().z;
@@ -56,7 +60,19 @@ final class FireShip implements ShipHabit {
         var q=crew.quarry;
         var at=crew.position().add(Seamanship.x(crew.heading())*crew.length()*.4,1,Seamanship.z(crew.heading())*crew.length()*.4);
         var by=crew.sailors.isEmpty()?null:crew.sailors.getFirst().mob;
-        if(q!=null && q.ship!=null && !q.ship.isRemoved()) Ships.smash(crew.level,q.ship,at,rules.power+1,.9,by);
+        // The blow lands on the first planks of theirs on the way to the middle of the ship, a little under water.
+        if(q!=null && q.ship!=null && !q.ship.isRemoved()) {
+            var heart=new Vec3(q.at.x,crew.fleet.surface(q.at.x,q.at.y,q.at.z)-.6,q.at.z);
+            var side=new Vec3(at.x,heart.y,at.z);
+            for(double t=0;t<=.85;t+=.07) {
+                var p=side.lerp(heart,t);
+                if(p.distanceTo(side)>rules.power*3) break;
+                if(Ships.smash(crew.level,q.ship,p,Math.min(3.4,rules.power),rules.power*9,by)==0) continue;
+                Ships.push(q.ship,p,heart.subtract(side).normalize().scale(rules.power*.8).add(0,.8,0));
+                Fx.send(crew.level,Fx.Kind.DEBRIS,p,new Vec3(0,1,0),2.8,0x9a7650,40);
+                break;
+            }
+        }
         crew.level.explode(by,at.x,at.y,at.z,(float)rules.power,false,Level.ExplosionInteraction.MOB);
         crew.level.explode(by,crew.position().x,crew.position().y+1,crew.position().z,(float)rules.power,crew.level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING),Level.ExplosionInteraction.MOB);
         Ships.smash(crew.level,crew.ship,crew.position(),rules.power+2,1.6,null);
