@@ -496,7 +496,7 @@ public final class OpenSea {
             for(int i=0;i<84;i++) { var m=new Mooring(); int x=40+34*(i%12),z=32+44*(i/12); m.place=x+","+z; m.mean=1; m.hull=launch(l,"ancorado",new BlockPos(x,63,z),moored()); all.add(m); }
         });
         test.runAfterDelay(from+80,()->{ for(var m:all) { m.capstan=capstan(l,m.hull); m.last=connect(l,m.capstan,ModBlocks.ANCHOR_HEAD_SMALL.get()); } });
-        test.runAfterDelay(from+100,()->{ for(int i=0;i<all.size();i++) { var m=all.get(i); m.capstan.trial=(i/12+i%12)%4; m.capstan.toggle(); } });
+        test.runAfterDelay(from+100,()->{ for(int i=0;i<all.size();i++) { var m=all.get(i); m.capstan.trial=(i/12+i%12)%4; if(!flag("presa")) m.capstan.toggle(); } });
         for(int t=101;t<=900;t++) { int now=t; test.runAfterDelay(from+t,()->{ for(var m:all) {
             double up=m.hull.up(); m.mean=Math.min(m.mean,up);
             if(up<.85 && now>=m.n) { if(m.n==0) say("largada %s [%s] tombando: %s",m.place,m.last,String.join(" | ",m.trail)); m.n=now+20; say("largada %s em %d",tale(l,m),now); }
