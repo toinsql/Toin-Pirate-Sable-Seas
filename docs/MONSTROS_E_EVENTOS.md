@@ -1,6 +1,6 @@
 # Monstros, animais gigantes e eventos do mar
 
-Onze monstros, nove animais gigantes e doze eventos. O corpo inteiro que você vê é o corpo que colide: dá pra andar em cima de qualquer um, e toda flecha, espada e bala de canhão acerta onde encosta, inclusive dedo, antena e dente.
+Onze monstros, nove animais gigantes e doze eventos. O corpo inteiro que você vê é o corpo que colide: dá pra andar em cima de qualquer um, e toda flecha, espada e bala de canhão acerta onde encosta, inclusive dedo, antena e dente. Debaixo d'água seus pés continuam firmes nas costas dele até você pular: se ele mergulhar fundo demais, pule.
 
 Os segredos estão escondidos em **Segredo (spoiler)**. Clique só se quiser saber.
 

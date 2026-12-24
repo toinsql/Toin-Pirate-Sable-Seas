@@ -96,7 +96,15 @@ public final class Footing {
             if(me && under==g) { under=null; piece=-1; }
             return;
         }
-        int at=e.getDeltaMovement().y>.12?-1:under(from,b);
+        // Water carries people off a back that dives or climbs, where gravity would have kept them on it. Until they jump or get hit, their
+        // feet stay with the body.
+        boolean held=me && under==g && e.isInWater() && e.getDeltaMovement().y<.32 && !GiantHooks.leaping.getAsBoolean();
+        int at=!held && e.getDeltaMovement().y>.12?-1:under(from,b);
+        if(at<0 && held) {
+            var found=new int[]{-1};
+            from.top(b.minX,b.minZ,b.maxX,b.maxZ,b.minY-1.2,b.minY+.6,found);
+            at=found[0];
+        }
         if(at>=0) {
             var q=from.carry(to,at,e.getX(),e.getY(),e.getZ());
             var d=new Vec3(q[0]-e.getX(),q[1]-e.getY(),q[2]-e.getZ());
@@ -110,12 +118,14 @@ public final class Footing {
                     return;
                 }
                 double y=q[1],half=e.getBbWidth()/2;
-                double top=to.top(q[0]-half,q[2]-half,q[0]+half,q[2]+half,y-1.2,y+STEP,null);
-                if(top>y || top>y-.5 && e.onGround()) y=top;
+                double top=to.top(q[0]-half,q[2]-half,q[0]+half,q[2]+half,y-(held?1.6:1.2),y+STEP,null);
+                if(top>y || top>y-.5 && e.onGround() || held && top>y-1.6) y=top;
                 if(room(e,q[0]-e.getX(),y-e.getY(),q[2]-e.getZ())) {
                     e.setPos(q[0],y,q[2]);
                     e.fallDistance=0;
-                    if(e.getDeltaMovement().y<0) e.setDeltaMovement(e.getDeltaMovement().multiply(1,0,1));
+                    // Standing still, the current doesn't wash anyone off either.
+                    double grip=held && !GiantHooks.moving.getAsBoolean()?.3:1;
+                    if(held || e.getDeltaMovement().y<0) e.setDeltaMovement(e.getDeltaMovement().multiply(grip,0,grip));
                     if(top>Double.NEGATIVE_INFINITY) e.setOnGround(true);
                     if(me) { turned+=(float)q[3]; e.setYRot(e.getYRot()+(float)q[3]); }
                     else e.setYRot(e.getYRot()+(float)q[3]);

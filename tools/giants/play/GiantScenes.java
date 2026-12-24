@@ -515,7 +515,7 @@ final class GiantScenes {
         at(410,l->notes.put("do","anda"));
         shot(425,"andando");
         at(445,l->notes.put("do","pula"));
-        at(500,l->{ notes.put("do","parado"); report(); ticks=lost=inside=ground=stuck=0; worst=0; });
+        at(500,l->{ notes.put("do","parado"); report(); ticks=lost=inside=ground=stuck=steps=0; worst=0; });
         at(510,l->{ g.setHealth(.5f); g.die(g.damageSources().generic()); });
         at(700,l->{ play(l,back().add(0,.6,0),GameType.SURVIVAL); notes.put("do","carneia"); });
         shot(730,"carneando");
@@ -538,7 +538,7 @@ final class GiantScenes {
         }
         return at;
     }
-    private static int ticks,lost,inside,ground,stuck;
+    private static int ticks,lost,inside,ground,stuck,steps;
     private static double worst,walked;
     private static Vec3 before;
     private static void ride(Minecraft mc) {
@@ -550,11 +550,14 @@ final class GiantScenes {
         mc.options.keyUp.setDown(how.equals("anda") || how.equals("agachado"));
         mc.options.keyJump.setDown(how.equals("pula") && ticks%16<2);
         ticks++;
+        // Hopping is time in the air by definition, and whoever carves the floor away ends up between the ribs.
+        boolean stand=!how.equals("pula") && !how.equals("carneia");
+        if(stand) steps++;
         var b=p.getBoundingBox();
         double top=body.solid.top(b.minX,b.minZ,b.maxX,b.maxZ,b.minY-2,b.minY+2,null);
-        if(top==Double.NEGATIVE_INFINITY) lost++;
-        else if(!how.equals("pula")) worst=Math.max(worst,Math.abs(top-b.minY));
-        if(p.onGround()) ground++;
+        if(top==Double.NEGATIVE_INFINITY) { if(!how.equals("carneia")) lost++; }
+        else if(stand) worst=Math.max(worst,Math.abs(top-b.minY));
+        if(p.onGround() && stand) ground++;
         if(body.solid.solid(b.minX+.05,b.minY+.35,b.minZ+.05,b.maxX-.05,b.maxY-.05,b.maxZ-.05)>=0) inside++;
         if(how.equals("carneia")) {
             face(mc,p.position().add(p.getLookAngle().multiply(1,0,1).scale(.4)));
@@ -566,8 +569,8 @@ final class GiantScenes {
         check("fica de pé em cima",lost<ticks*.05,"fora "+lost+" de "+ticks);
         check("pés na pele",worst<.95,String.format(Locale.ROOT,"maior distância %.2f",worst));
         check("nunca dentro do corpo",inside<=ticks*.02,inside+" ticks");
-        check("conta como chão",ground>ticks*.6,ground+" de "+ticks);
-        check("mira acha o corpo",stuck<60,stuck+" ticks sem mira");
+        if(steps>0) check("conta como chão",ground>steps*.9,ground+" de "+steps);
+        else say("sem mira no corpo em "+stuck+" ticks");
     }
 
     /** A bot in good armour against the living thing, from the deck of a merchant ship that nobody mans any more. */

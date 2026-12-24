@@ -162,7 +162,6 @@ public final class Sorvedouro extends Giant {
                 setPos(x,wantY-30,z);
                 found=true;
             }
-            round=0;
             if(!found) wait=160;
             return;
         }

@@ -18,6 +18,8 @@ public final class GiantClient {
 
     public static void init(IEventBus mod) {
         GiantHooks.me=()->Minecraft.getInstance().player;
+        GiantHooks.leaping=()->Minecraft.getInstance().player.input.jumping;
+        GiantHooks.moving=()->{ var i=Minecraft.getInstance().player.input; return i.forwardImpulse!=0 || i.leftImpulse!=0; };
         Fx.show=SeaFx::show;
         com.toin.piratesableseas.giants.event.SeaMood.show=SeaMoods::show;
         mod.addListener((RegisterShadersEvent event)->{

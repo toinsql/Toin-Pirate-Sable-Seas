@@ -17,6 +17,8 @@ Cada criatura é uma malha de peças convexas presas a ossos. As mesmas faces s�
 
 `GiantEdgeMixin`, `GiantFootingMixin` e `GiantSteadyMixin` entram na colisão da entidade: o corpo devolve caixas pequenas alinhadas ao mundo, quem está em cima é levado junto com a peça onde pisa (rotação incluída), e o servidor não expulsa por voo. `GiantPickMixin` faz a mira achar o corpo.
 
+Na água não há gravidade que segure o pé: `Footing.take` mantém quem já estava em cima preso à peça (`held`) até a pessoa apertar o pulo ou levar um golpe, e segura a correnteza de quem está parado. Só o cliente do próprio jogador decide isso.
+
 ## Navios
 
 `Ships.meet` compara as peças do corpo com os blocos do sublevel a cada tick, empurra os dois conforme a massa e quebra blocos acima de certa força. Golpes usam `Ships.smash`, que respeita a resistência do bloco e a configuração. Água entra por `ShipFloodManager`.
