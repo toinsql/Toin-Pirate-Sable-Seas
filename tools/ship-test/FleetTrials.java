@@ -568,7 +568,7 @@ public final class FleetTrials {
             level.setDayTime(14000);
             plot.spots=find.apply(b->b.is(net.minecraft.tags.BlockTags.CANDLES));
         },()->plot.spots.size()==2 && plot.spots.stream().allMatch(at->level.getBlockState(at).getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT))
-                && !capstans.getFirst().raised() && s.speed()<.6 && ((com.toin.piratesableseas.anchor.AnchorBlockEntity)level.getBlockEntity(capstans.getFirst().pos)).getAnchorState()==com.toin.piratesableseas.anchor.AnchorBlockEntity.State.DRAGGING,
+                && !capstans.getFirst().raised() && s.speed()<.6 && ((com.toin.piratesableseas.anchor.AnchorBlockEntity)level.getBlockEntity(capstans.getFirst().pos)).getAnchorState()==com.toin.piratesableseas.anchor.AnchorBlockEntity.State.GROUNDED,
                 ()->"velas "+plot.spots.stream().filter(at->level.getBlockState(at).getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT)).count()+" ancora "+anchor(level,capstans)));
         cases.add(new Case("ancora icada e velas apagadas de manha",2200,()->level.setDayTime(500),()->capstans.getFirst().raised() && s.speed()>1
                 && plot.spots.stream().noneMatch(at->level.getBlockState(at).getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT)),()->"ancora "+anchor(level,capstans)+" posto "+capstans.stream().map(c->c.worker==null?"-":c.worker.role.toString()).toList()));

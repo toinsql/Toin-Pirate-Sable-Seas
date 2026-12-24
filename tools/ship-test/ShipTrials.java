@@ -40,7 +40,7 @@ public final class ShipTrials {
         for(int x=0;x<WIDE;x++) for(int z=0;z<DEEP;z++) {
             boolean edge=x==0 || z==0 || x==WIDE-1 || z==DEEP-1;
             for(int y=48;y<SEA;y++)
-                level.setBlock(p.set(x,y,z),(edge || y==48?Blocks.STONE:Blocks.WATER).defaultBlockState(),2|16);
+                level.setBlock(p.set(x,y,z),(edge?Blocks.STONE:y==48?Blocks.CLAY:Blocks.WATER).defaultBlockState(),2|16);
         }
         say("mar pronto em "+(System.nanoTime()-start)/1_000_000+" ms, nivel do mar "+level.getSeaLevel());
     }
