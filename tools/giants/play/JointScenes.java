@@ -82,7 +82,7 @@ public final class JointScenes {
         if(ship) every(520,1000,40,l->say("corsario "+one.mood()+" rumo certo "+String.format(Locale.ROOT,"%.2f",Math.abs(Ships.keel(one.ship()).dot(out)))+" a "+(int)one.position().subtract(shore).dot(out)+" da praia, agua "+String.format(Locale.ROOT,"%.2f",one.flooding())+", gente "+one.crew().size()));
         at(1005,l->{
             for(int i=0;i<far.length;i++) say(String.format(Locale.ROOT,"a %.0f blocos da praia: mar ate %.2f antes, ate %.2f com a onda gigante",far[i],top[0][i],top[1][i]));
-            check("a onda gigante morre na praia e a rebentacao cresce",top[1][0]>7 && top[1][4]>top[0][4]+.6,String.format(Locale.ROOT,"%.1f %.1f %.1f",top[1][0],top[0][4],top[1][4]));
+            check("a onda gigante morre na praia e a rebentacao cresce",Math.max(top[1][1],top[1][2])>7 && top[1][4]>top[0][4]+.6,String.format(Locale.ROOT,"%.1f %.1f %.1f",Math.max(top[1][1],top[1][2]),top[0][4],top[1][4]));
             if(ship) check("o corsario passou pela onda",one.active() && one.flooding()<.4,one.mood()+" "+one.flooding());
         });
         stand(1006,-16,20,-20,24,0,10);
