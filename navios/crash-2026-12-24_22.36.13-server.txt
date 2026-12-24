@@ -1,13 +1,13 @@
 ---- Minecraft Crash Report ----
 
-// It wasn't me (it probably was)
+// someone please advice devs that pancakes are serve
 Please make sure this issue is not caused by Sable before reporting it to other mod authors.
 If you cannot reproduce it without Sable, file a report on the issue tracker
 https://github.com/ryanhcode/sable/issues
 
-// There are four lights!
+// Who set us up the TNT?
 
-Time: 2026-12-24 22:30:17
+Time: 2026-12-24 22:36:13
 Description: Ticking entity
 
 java.lang.RuntimeException: Body has been removed
@@ -63,9 +63,9 @@ Stacktrace:
 -- Entity being ticked --
 Details:
 	Entity Type: minecraft:villager (net.minecraft.world.entity.npc.Villager)
-	Entity ID: 667
+	Entity ID: 751
 	Entity Name: Cleric
-	Entity's Exact location: 34.89, 63.40, 104.86
+	Entity's Exact location: 34.28, 63.47, 104.83
 	Entity's Block location: World: (34,63,104), Section: (at 2,15,8 in 2,3,6; chunk contains blocks 32,-64,96 to 47,319,111), Region: (0,0; contains chunks 0,0 to 31,31, blocks 0,-64,0 to 511,319,511)
 	Entity's Momentum: 0.00, -0.08, 0.00
 	Entity's Passengers: []
@@ -86,10 +86,10 @@ Stacktrace:
 -- Affected level --
 Details:
 	All players: 0 total; []
-	Chunk stats: 2768
+	Chunk stats: 2796
 	Level dimension: minecraft:overworld
 	Level spawn location: World: (0,60,0), Section: (at 0,12,0 in 0,3,0; chunk contains blocks 0,-64,0 to 15,319,15), Region: (0,0; contains chunks 0,0 to 31,31, blocks 0,-64,0 to 511,319,511)
-	Level time: 5657 game time, 1039 day time
+	Level time: 5698 game time, 1037 day time
 	Level name: Test Level
 	Level game mode: Game mode: creative (ID 1). Hardcore: false. Commands: true
 	Level weather: Rain time: 20000000 (now: false), thunder time: 20000000 (now: false)
@@ -97,7 +97,7 @@ Details:
 	Removed feature flags: 
 	Level was modded: true
 	Level storage version: 0x04ABD - Anvil
-	Loaded entity count: 208
+	Loaded entity count: 213
 Stacktrace:
 	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.level.ServerLevel.fillReportDetails(ServerLevel.java:1721) ~[neoforge-21.1.244.jar%23132!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:createbigcannons.mixins.json:ServerLevelMixin from mod createbigcannons,pl:mixin:APP:veil.network.mixins.json:NetworkServerLevelMixin from mod veil,pl:mixin:APP:sableseas-surf.mixins.json:SurfServerEditMixin from mod sableseas,pl:mixin:APP:create.mixins.json:accessor.ServerLevelAccessor from mod create,pl:mixin:APP:sable.mixins.json:block_decal_render.ServerLevelMixin from mod sable,pl:mixin:APP:sable.mixins.json:entity.entity_aabb_lookup.ServerLevelMixin from mod sable,pl:mixin:APP:sable.mixins.json:entity.entity_kicking.ServerLevelMixin from mod sable,pl:mixin:APP:sable.mixins.json:entity.server_entities_tick.ServerLevelMixin from mod sable,pl:mixin:APP:sable.mixins.json:explosion.ServerLevelMixin from mod sable,pl:mixin:APP:sable.mixins.json:particle.ServerLevelMixin from mod sable,pl:mixin:APP:sable.mixins.json:physics.ServerLevelMixin from mod sable,pl:mixin:APP:sable.mixins.json:plot.ServerLevelMixin from mod sable,pl:mixin:APP:sable.mixins.json:plot.container.ServerLevelMixin from mod sable,pl:mixin:APP:sable.mixins.json:stop_lightning.ServerLevelMixin from mod sable,pl:mixin:APP:sable.mixins.json:water_occlusion.ServerLevelMixin from mod sable,pl:mixin:A}
 	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.MinecraftServer.tickChildren(MinecraftServer.java:1040) ~[neoforge-21.1.244.jar%23132!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:veil.network.mixins.json:NetworkMinecraftServerMixin from mod veil,pl:mixin:APP:veil.scheduler.mixins.json:MinecraftServerMixin from mod veil,pl:mixin:APP:ponder-common.mixins.json:accessor.MinecraftServerAccessor from mod ponder,pl:mixin:APP:sable.mixins.json:udp.MinecraftServerMixin from mod sable,pl:mixin:A}
@@ -115,11 +115,11 @@ Details:
 	Operating System: Linux (amd64) version 7.0.0-1024-azure
 	Java Version: 21.0.13.1, Eclipse Adoptium
 	Java VM Version: OpenJDK 64-Bit Server VM (mixed mode, sharing), Eclipse Adoptium
-	Memory: 950337648 bytes (906 MiB) / 2017460224 bytes (1924 MiB) up to 4190109696 bytes (3996 MiB)
+	Memory: 632400624 bytes (603 MiB) / 1329594368 bytes (1268 MiB) up to 4190109696 bytes (3996 MiB)
 	CPUs: 4
 	Processor Vendor: AuthenticAMD
-	Processor Name: AMD EPYC 9V74 80-Core Processor
-	Identifier: AuthenticAMD Family 25 Model 17 Stepping 1
+	Processor Name: AMD EPYC 7763 64-Core Processor
+	Identifier: AuthenticAMD Family 25 Model 1 Stepping 1
 	Microarchitecture: Zen 3
 	Frequency (GHz): -0.00
 	Number of physical packages: 1
@@ -131,14 +131,14 @@ Details:
 	Graphics card #0 deviceId: unknown
 	Graphics card #0 versionInfo: unknown
 	Virtual memory max (MiB): 11063.50
-	Virtual memory used (MiB): 4434.59
+	Virtual memory used (MiB): 3740.91
 	Swap memory total (MiB): 3072.00
 	Swap memory used (MiB): 0.00
 	Space in storage for jna.tmpdir (MiB): <path not set>
 	Space in storage for org.lwjgl.system.SharedLibraryExtractPath (MiB): <path not set>
 	Space in storage for io.netty.native.workdir (MiB): <path not set>
-	Space in storage for java.io.tmpdir (MiB): available: 85755.81, total: 147813.48
-	Space in storage for workdir (MiB): available: 85755.81, total: 147813.48
+	Space in storage for java.io.tmpdir (MiB): available: 85755.73, total: 147813.48
+	Space in storage for workdir (MiB): available: 85755.73, total: 147813.48
 	JVM Flags: 0 total; 
 	Server Running: true
 	Player Count: 0 / 1; []
@@ -179,6 +179,6 @@ Details:
 		sable-companion-common-1.21.1-1.6.0.jar           |Sable Companion               |sablecompanion                |1.6.0               |Manifest: NOSIGNATURE
 		main                                              |Toin Pirate Sable Seas        |sableseas                     |0.11.0-frota        |Manifest: NOSIGNATURE
 		veil-neoforge-1.21.1-4.3.2.jar                    |Veil                          |veil                          |4.3.2               |Manifest: NOSIGNATURE
-	Crash Report UUID: bc80ee68-c94a-49b6-b3e8-4c3b10883120
+	Crash Report UUID: ff1f1dc7-9f23-481a-bd81-447d1896c73c
 	FML: 4.0.43
 	NeoForge: 21.1.244
