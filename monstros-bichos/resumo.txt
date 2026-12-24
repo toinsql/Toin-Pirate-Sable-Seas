@@ -1,56 +1,57 @@
-[18:50:35] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
-[18:50:35] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
-[18:50:36] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
-[18:50:36] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
-[18:50:36] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
-[18:50:36] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
-[18:50:36] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
-[18:50:36] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
-[18:50:36] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
-[18:50:36] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
-[18:50:36] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
-[18:50:36] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
-[18:50:48] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[19:10:30] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[19:10:30] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
+[19:10:31] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[19:10:31] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
+[19:10:31] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
+[19:10:31] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
+[19:10:31] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
+[19:10:31] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
+[19:10:31] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
+[19:10:31] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
+[19:10:31] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
+[19:10:31] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[19:10:45] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
 MONSTROS bichos mar em BlockPos{x=1866, y=63, z=3}
-MONSTROS bichos 200 tartaruga ato 0 vida 900/900 y 64 mar 63 custo 9us tick 17.1ms jogador 1896, 66, 3 vida 20
+MONSTROS bichos mar acordado em 284 tiques
+MONSTROS bichos 200 tartaruga ato 0 vida 900/900 y 64 mar 63 custo 21us tick 17.2ms jogador 1896, 66, 3 vida 20
 MONSTROS bichos alga CONSUME
-MONSTROS bichos foto tartaruga-aceita-alga fps 6 vertices 6592 desenho 21558us, 0 soltos, 0 formas
-MONSTROS bichos 300 tartaruga ato 1 vida 900/900 y 64 mar 64 custo 48us tick 15.4ms jogador 1903, 66, 3 vida 20
-MONSTROS bichos 400 tartaruga ato 0 vida 900/900 y 65 mar 63 custo 3us tick 17.2ms jogador 1912, 66, 4 vida 20
-MONSTROS bichos PASS tartaruga aceita alga (ato 1 vida 900 itens {kelp=3})
+MONSTROS bichos foto tartaruga-aceita-alga fps 5 vertices 6592 desenho 1104us, 0 soltos, 0 formas
+MONSTROS bichos 300 tartaruga ato 1 vida 900/900 y 65 mar 63 custo 3us tick 19.0ms jogador 1903, 66, 3 vida 20
+MONSTROS bichos 400 tartaruga ato 0 vida 900/900 y 64 mar 63 custo 2us tick 17.6ms jogador 1912, 66, 4 vida 20
+MONSTROS bichos PASS tartaruga aceita alga (ato 0 vida 900 itens {kelp=3})
 MONSTROS bichos altar CONSUME
-MONSTROS bichos 500 tartaruga ato 0 vida 900/900 y 65 mar 64 custo 75us tick 17.7ms jogador 1899, 66, 3 vida 20
-MONSTROS bichos PASS tartaruga: oferenda no altar (ato 0 vida 900 itens {ancient_debris=2, golden_apple=1, heart_of_the_sea=1})
-MONSTROS bichos foto tartaruga-oferenda-no-altar fps 5 vertices 6592 desenho 32287us, 0 soltos, 2 formas
-MONSTROS bichos 600 arraia ato 1 vida 220/220 y 69 mar 63 custo 3us tick 17.5ms jogador 1920, 66, 3 vida 20
-MONSTROS bichos foto arraia-salta-com-o-berrante fps 8 vertices 2572 desenho 765us, 7 soltos, 1 formas
-MONSTROS bichos PASS arraia salta com o berrante (ato 2 vida 220 itens {} altura 39.57163513409715)
-MONSTROS bichos 700 arraia ato 2 vida 220/220 y 104 mar 63 custo 2us tick 16.0ms jogador 2005, 66, 30 vida 20
+MONSTROS bichos 500 tartaruga ato 0 vida 900/900 y 65 mar 63 custo 69us tick 18.5ms jogador 1899, 66, 3 vida 20
+MONSTROS bichos PASS tartaruga: oferenda no altar (ato 0 vida 900 itens {ancient_debris=1, golden_apple=3, heart_of_the_sea=1})
+MONSTROS bichos foto tartaruga-oferenda-no-altar fps 6 vertices 6592 desenho 1228us, 1 soltos, 2 formas
+MONSTROS bichos 600 arraia ato 1 vida 220/220 y 69 mar 63 custo 3us tick 10.8ms jogador 1920, 66, 3 vida 20
+MONSTROS bichos foto arraia-salta-com-o-berrante fps 6 vertices 2572 desenho 2885us, 6 soltos, 1 formas
+MONSTROS bichos PASS arraia salta com o berrante (ato 2 vida 220 itens {} altura 39.507174883228714)
+MONSTROS bichos 700 arraia ato 2 vida 220/220 y 104 mar 63 custo 2us tick 15.9ms jogador 2005, 66, 29 vida 20
 MONSTROS bichos bússola SUCCESS
-MONSTROS bichos 800 tubarao ato 0 vida 420/420 y 58 mar 64 custo 2us tick 19.5ms jogador 1911, 67, 3 vida 20
+MONSTROS bichos 800 tubarao ato 0 vida 420/420 y 58 mar 64 custo 1us tick 11.6ms jogador 1911, 66, 3 vida 20
+MONSTROS bichos foto tubar-o-responde-b-ssola-num-mundo-sem-naufr-gio fps 12 vertices 2584 desenho 437us, 0 soltos, 0 formas
 MONSTROS bichos PASS tubarão responde à bússola num mundo sem naufrágio (ato 0 vida 420 itens {compass=1})
-MONSTROS bichos foto tubar-o-responde-b-ssola-num-mundo-sem-naufr-gio fps 14 vertices 2584 desenho 557us, 0 soltos, 0 formas
-MONSTROS bichos 900 peixelua ato 1 vida 240/240 y 52 mar 63 custo 2us tick 10.3ms jogador 1900, 66, 3 vida 20
-MONSTROS bichos foto peixe-lua-limpo fps 11 vertices 2688 desenho 7040us, 13 soltos, 0 formas
-MONSTROS bichos 1000 peixelua ato 1 vida 240/240 y 62 mar 64 custo 47us tick 8.8ms jogador 1901, 66, 3 vida 20
-MONSTROS bichos 1100 peixelua ato 3 vida 240/240 y 76 mar 63 custo 132us tick 9.1ms jogador 1910, 66, 3 vida 20
-MONSTROS bichos PASS peixe-lua limpo (ato 0 vida 240 itens {brush=1, emerald=6, moon_scale=3, nautilus_shell=2, prismarine_shard=10, slime_ball=4, string=6})
-MONSTROS bichos 1200 baiacu ato 1 vida 180/180 y 60 mar 63 custo 23us tick 9.4ms jogador 1882, 66, 3 vida 20
-MONSTROS bichos foto baiacu-infla-com-susto fps 14 vertices 4116 desenho 13502us, 0 soltos, 0 formas
-MONSTROS bichos 1300 baiacu ato 2 vida 180/180 y 70 mar 64 custo 2us tick 8.1ms jogador 1889, 66, 6 vida 20
-MONSTROS bichos 1400 baiacu ato 2 vida 180/180 y 82 mar 64 custo 2us tick 8.6ms jogador 1884, 66, 19 vida 20
-MONSTROS bichos PASS baiacu infla com susto (ato 2 vida 180 itens {} altura 22.6872472532216)
-MONSTROS bichos 1500 medusa ato 0 vida 150/150 y 56 mar 64 custo 2us tick 8.0ms jogador 1895, 66, 3 vida 20
-MONSTROS bichos PASS medusa ouve o sino (ato 0 vida 150 itens {amethyst_shard=3, sea_lantern=1})
-MONSTROS bichos foto medusa-ouve-o-sino fps 12 vertices 4992 desenho 808us, 0 soltos, 1 formas
+MONSTROS bichos 900 peixelua ato 1 vida 240/240 y 52 mar 63 custo 1us tick 6.6ms jogador 1900, 66, 3 vida 20
+MONSTROS bichos foto peixe-lua-limpo fps 9 vertices 2688 desenho 463us, 13 soltos, 0 formas
+MONSTROS bichos 1000 peixelua ato 1 vida 240/240 y 62 mar 63 custo 94us tick 7.9ms jogador 1901, 66, 3 vida 20
+MONSTROS bichos 1100 peixelua ato 3 vida 240/240 y 76 mar 63 custo 178us tick 8.4ms jogador 1911, 66, 3 vida 20
+MONSTROS bichos PASS peixe-lua limpo (ato 0 vida 240 itens {brush=1, emerald=3, moon_scale=3, nautilus_shell=1, prismarine_shard=7, slime_ball=4, string=2})
+MONSTROS bichos 1200 baiacu ato 1 vida 180/180 y 59 mar 64 custo 6us tick 6.9ms jogador 1882, 66, 3 vida 20
+MONSTROS bichos foto baiacu-infla-com-susto fps 11 vertices 4116 desenho 13338us, 0 soltos, 0 formas
+MONSTROS bichos 1300 baiacu ato 2 vida 180/180 y 70 mar 64 custo 1us tick 6.6ms jogador 1889, 67, -1 vida 20
+MONSTROS bichos 1400 baiacu ato 2 vida 180/180 y 82 mar 64 custo 1us tick 8.2ms jogador 1899, 67, -10 vida 20
+MONSTROS bichos PASS baiacu infla com susto (ato 2 vida 180 itens {} altura 22.897297108014556)
+MONSTROS bichos 1500 medusa ato 0 vida 150/150 y 56 mar 65 custo 1us tick 6.2ms jogador 1895, 67, 3 vida 20
+MONSTROS bichos PASS medusa ouve o sino (ato 0 vida 150 itens {amethyst_shard=2, sea_lantern=2})
+MONSTROS bichos foto medusa-ouve-o-sino fps 11 vertices 4992 desenho 11192us, 0 soltos, 1 formas
 MONSTROS bichos troca CONSUME
-MONSTROS bichos 1600 nautilo ato 2 vida 300/300 y 56 mar 63 custo 2us tick 8.1ms jogador 1895, 66, 3 vida 20
-MONSTROS bichos foto n-utilo-troca fps 12 vertices 4184 desenho 3828us, 0 soltos, 1 formas
-MONSTROS bichos PASS náutilo troca (ato 0 vida 300 itens {emerald=2, moon_scale=2})
-MONSTROS bichos 1700 nautilo ato 0 vida 300/300 y 60 mar 63 custo 49us tick 6.2ms jogador 1901, 66, 3 vida 20
-MONSTROS bichos 1800 cavalo ato 1 vida 260/260 y 64 mar 63 custo 19us tick 7.6ms jogador 1884, 69, 3 vida 20
-MONSTROS bichos foto cavalo-marinho-aceita-cavaleiro fps 30 vertices 4200 desenho 3228us, 0 soltos, 0 formas
-MONSTROS bichos 1900 cavalo ato 0 vida 260/260 y 63 mar 63 custo 2us tick 5.0ms jogador 1885, 69, 3 vida 20
-MONSTROS bichos 2000 cavalo ato 1 vida 260/260 y 62 mar 63 custo 17us tick 4.9ms jogador 1886, 70, 3 vida 20
+MONSTROS bichos 1600 nautilo ato 2 vida 300/300 y 56 mar 63 custo 1us tick 5.9ms jogador 1895, 66, 3 vida 20
+MONSTROS bichos foto n-utilo-troca fps 11 vertices 4184 desenho 7844us, 0 soltos, 1 formas
+MONSTROS bichos PASS náutilo troca (ato 0 vida 300 itens {emerald=2, prismarine_crystals=6})
+MONSTROS bichos 1700 nautilo ato 0 vida 300/300 y 60 mar 63 custo 28us tick 4.5ms jogador 1901, 66, 3 vida 20
+MONSTROS bichos 1800 cavalo ato 1 vida 260/260 y 62 mar 63 custo 19us tick 4.6ms jogador 1884, 69, 3 vida 20
+MONSTROS bichos foto cavalo-marinho-aceita-cavaleiro fps 19 vertices 4200 desenho 1908us, 0 soltos, 0 formas
+MONSTROS bichos 1900 cavalo ato 0 vida 260/260 y 62 mar 63 custo 19us tick 4.3ms jogador 1885, 70, 3 vida 20
+MONSTROS bichos 2000 cavalo ato 1 vida 260/260 y 62 mar 64 custo 30us tick 4.0ms jogador 1886, 70, 3 vida 20
 MONSTROS bichos montar CONSUME
-MONSTROS bichos PASS cavalo-marinho aceita cavaleiro (ato 1 vida 260 itens {golden_carrot=6} montado true)
+MONSTROS bichos PASS cavalo-marinho aceita cavaleiro (ato 1 vida 260 itens {golden_carrot=4} montado true)
