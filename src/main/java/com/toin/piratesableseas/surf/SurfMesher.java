@@ -273,7 +273,7 @@ public final class SurfMesher {
             if (gap(Math.min(ax, bx), Math.min(az, bz), 1) > CREST_MID) continue;
             double ox = tile.cliffOut[c * 2], oz = tile.cliffOut[c * 2 + 1];
             double face = SurfMath.exposure(-ox, -oz, train.swellX, train.swellZ) * tile.cliffEnergy[c] * train.height[slot];
-            for (int sheet = 0; sheet < 2; sheet++) {
+            for (int sheet = 0; sheet < 3; sheet++) {
                 double a0 = burst(ax, az, slot, sheet), a1 = burst(bx, bz, slot, sheet);
                 if (a0 <= 0 && a1 <= 0) continue;
                 double h0 = face * uneven(ax, az, train.seed[slot]), h1 = face * uneven(bx, bz, train.seed[slot]);
@@ -297,9 +297,9 @@ public final class SurfMesher {
     }
 
     private void spray(int n, double x, double z, double ox, double oz, double height, double flight, double up, int sheet, double seconds) {
-        double t = Math.max(flight, 0), ragged = 0.72 + 0.28 * sin(x * 1.9 + z * 1.7 + sheet * 1.3 + train.newest);
-        double rise = height * (sheet == 0 ? 3.2 : 1.7) * ragged * 4 * t * (1 - t);
-        double lean = 0.12 + (0.25 + 0.9 * t) * up * up * height * (sheet == 0 ? 0.45 : 0.95);
+        double t = Math.max(flight, 0), ragged = 0.80 + 0.20 * sin(x * 0.83 + z * 0.71 + sheet * 1.9 + train.newest);
+        double rise = height * (3.3 - 0.95 * sheet) * ragged * 4 * t * (1 - t);
+        double lean = 0.25 + 0.55 * sheet + (0.3 + 0.9 * t) * up * up * height * (0.55 + 0.35 * sheet);
         sprayX[n] = (float) (x + ox * lean - camX);
         sprayY[n] = (float) (sea.height(x + ox * 0.5, z + oz * 0.5) - 0.1 + rise * up - camY);
         sprayZ[n] = (float) (z + oz * lean - camZ);

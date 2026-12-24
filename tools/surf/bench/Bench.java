@@ -20,6 +20,7 @@ public class Bench {
             if(d>0){ y=62.2-0.17*d-0.0022*d*d; y=Math.max(y,40);} else y=62.4-0.105*d+(d<-22?(-d-22)*.25:0);
             y+=1.1*(vn(x*.11,z*.11,3)-.5)*(d>0?1.4:1);
             if(scene.equals("cliff") && x>190){ if(d>-3) y=Math.min(y,d>0?50:60); else y=68+4*vn(x*.1,z*.1,4); }
+            if(scene.equals("steep") && d>0) y=Math.max(44,Math.min(61.9,63.2-0.75*Math.max(0,d-1)+3*(vn(x*.09,z*.09,7)-.5)));
             if(scene.equals("reef") && d>14 && d<40) y=Math.max(y,60.4);
             int top=(int)Math.floor(y);
             h[x][z]=top; kind[x][z]= d<-26||top>66?1: (x>185&&!scene.equals("cliff"))?1:0;

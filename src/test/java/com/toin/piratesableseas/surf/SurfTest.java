@@ -57,6 +57,16 @@ class SurfTest {
         assertTrue(big > -30 && small < 0, big + " " + small);
     }
 
+    @Test void aCoastThatDropsOffStillHasSurfUnlessItIsAWall() {
+        var beach = solve((x, z) -> z < 0 ? Math.min(15, -z) : -(z / 7) * 16, 0, -64);
+        var wall = solve((x, z) -> z < 0 ? Math.min(15, -z) : -SurfTerrain.BLOCKED, 0, -64);
+        for (int x = 4; x < 60; x += 4) {
+            assertTrue(1.6 * at(beach.shoaling, beach, x, -7) > 1, "beach at " + x);
+            assertTrue(1.6 * at(beach.shoaling, beach, x, -25) < 1, "open water at " + x);
+            assertTrue(1.6 * at(wall.shoaling, wall, x, -7) < 1, "wall at " + x);
+        }
+    }
+
     @Test void neighbouringTilesMeetWithoutASeam() {
         Land bay = (x, z) -> {
             double shore = 9 * Math.sin(x * 0.06) + 5 * Math.sin(x * 0.15 + 1);

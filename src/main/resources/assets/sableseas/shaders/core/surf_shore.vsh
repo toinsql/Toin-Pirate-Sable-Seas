@@ -59,10 +59,10 @@ void main() {
     // Level with the sea where they meet, so no gap opens under the sheet.
     thickness *= kind == 2 ? 0.0 : smoothstep(-0.3, 1.4, run);
     ground = Position;
-    if (kind != 1) ground.y += Layer * (thickness + 0.004) + 0.003;
+    if (kind % 2 == 0) ground.y += Layer * (thickness + 0.004) + 0.003;
     eye = Origin + ground;
     // Lifted a little with distance, where the depth buffer gets coarse.
-    if (kind != 1) eye.y += length(eye) * 0.0006;
+    if (kind % 2 == 0) eye.y += length(eye) * 0.0006;
     vec4 view = ModelViewMat * vec4(eye, 1.0);
     gl_Position = ProjMat * view;
     vertexDistance = length(view.xyz);

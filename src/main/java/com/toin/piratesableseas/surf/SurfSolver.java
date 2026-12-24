@@ -4,7 +4,9 @@ import java.util.Arrays;
 
 /**
  * Turns terrain into surf: marches crests outwards from a rounded shoreline at the speed the depth allows,
- * then walks back in to find where each one has room to grow and where it has to break.
+ * then walks back in to find where each one has room to grow and where it has to break. Generated coasts drop off
+ * a few blocks from the beach, where no wave would have the space to fall, so beaches get a sandbar on top of
+ * their seabed that only the surf feels. Walls keep the depth they have.
  * Owns its scratch memory, so keep one per thread.
  */
 public final class SurfSolver {
@@ -22,12 +24,13 @@ public final class SurfSolver {
     private final float[] wet = new float[W * W], bed = new float[W * W], swap = new float[W * W];
     private final float[] time = new float[W * W], along = new float[W * W];
     private final float[] reach = new float[W * W], shoaling = new float[W * W], open = new float[W * W];
-    private final float[] energy = new float[W * W], climb = new float[W * W];
+    private final float[] energy = new float[W * W], climb = new float[W * W], bar = new float[W * W];
     private final int[] parent = new int[W * W], second = new int[W * W];
     private final float[] share = new float[W * W];
     private final boolean[] done = new boolean[W * W];
     private final int[] order = new int[W * W];
     private final Heap heap = new Heap(W * W * 2);
+    private int tileX, tileZ;
 
     /** Reads a window of {@link #W} columns that starts {@link #MARGIN} blocks before the tile. */
     public SurfTile solve(SurfTerrain in, int tileX, int tileZ) {
@@ -38,14 +41,17 @@ public final class SurfSolver {
             return tile;
         }
         shoreline(in);
+        beaches(in);
         Arrays.fill(time, FAR);
         Arrays.fill(done, false);
+        this.tileX = tileX;
+        this.tileZ = tileZ;
         int sea = march(true, 0);
         int all = march(false, sea);
         approach(in, sea);
         inland(sea, all);
-        round();
         walls(in, sea);
+        round();
         corners(tile);
         swash(in, tile, sea, all);
         cliffs(in, tile);
@@ -75,6 +81,22 @@ public final class SurfSolver {
         }
         for (int i = 0; i < W * W; i++) bed[i] = wet[i] > 0.05f ? Math.max(0.6f, bed[i] / wet[i]) : 0.6f;
         blur(bed);
+    }
+
+    /** How much of a beach the nearest shore is: 1 on ground the swash can climb, 0 in front of a wall. */
+    private void beaches(SurfTerrain in) {
+        for (int i = 0; i < W * W; i++) bar[i] = wall(in, i) ? 1 : 0;
+        for (int pass = 0; pass < 5; pass++) blur(bar);
+        for (int i = 0; i < W * W; i++) bar[i] = (float) (1 - SurfMath.smooth(0.12, 0.34, bar[i]));
+    }
+
+    /** Depth the surf feels this far from the shore. The bar has gaps, where the waves break later and the water runs back out. */
+    private float felt(int i, float along, float beach) {
+        if (beach <= 0) return bed[i];
+        int x = tileX - MARGIN + i / W, z = tileZ - MARGIN + i % W;
+        double gaps = Math.sin(x * 0.052 + z * 0.031 + 2) + Math.sin(z * 0.047 - x * 0.036);
+        float sand = (float) (0.75 + along * (0.15 + 0.022 * gaps));
+        return sand >= bed[i] ? bed[i] : bed[i] + beach * (sand - bed[i]);
     }
 
     /** Five-tap binomial in both directions. */
@@ -112,7 +134,7 @@ public final class SurfSolver {
             }
             if (inverse == 0) continue;
             along[i] = (float) (1 / Math.sqrt(inverse));
-            time[i] = (float) (along[i] / pace(i, sea));
+            time[i] = (float) (along[i] / (sea ? SurfMath.speed(felt(i, along[i], bar[i])) : LAND_SPEED));
             parent[i] = second[i] = -1;
             heap.push(time[i], i);
         }
@@ -133,16 +155,17 @@ public final class SurfSolver {
         return count;
     }
 
-    private double pace(int i, boolean sea) {
-        return sea ? SurfMath.speed(bed[i]) : LAND_SPEED;
-    }
-
     private void relax(int i, boolean sea) {
         if (done[i] || !side(i, sea)) return;
         int x = i / W, z = i % W;
         int nx = nearest(x > 0 ? i - W : -1, x < W - 1 ? i + W : -1, sea);
         int nz = nearest(z > 0 ? i - 1 : -1, z < W - 1 ? i + 1 : -1, sea);
-        double slow = 1 / pace(i, sea);
+        double slow = 1 / LAND_SPEED;
+        if (sea) {
+            int from = nz < 0 || nx >= 0 && time[nx] <= time[nz] ? nx : nz;
+            bar[i] = bar[from];
+            slow = 1 / SurfMath.speed(felt(i, along[from] + 1, bar[i]));
+        }
         double tx = nx < 0 ? FAR : time[nx], tz = nz < 0 ? FAR : time[nz];
         double t = Math.abs(tx - tz) < slow
                 ? (tx + tz + Math.sqrt(2 * slow * slow - (tx - tz) * (tx - tz))) / 2 : Math.min(tx, tz) + slow;
@@ -167,6 +190,8 @@ public final class SurfSolver {
     private void approach(SurfTerrain in, int sea) {
         for (int k = 0; k < sea; k++) {
             int i = order[k];
+            if (second[i] >= 0) bar[i] = share[i] * bar[parent[i]] + (1 - share[i]) * bar[second[i]];
+            bed[i] = felt(i, along[i], bar[i]);
             reach[i] = along[i];
             shoaling[i] = (float) SurfMath.shoaling(bed[i]);
             open[i] = in.ocean[i] ? 1 : 0;
@@ -220,7 +245,7 @@ public final class SurfSolver {
         ease(time);
         ease(along);
         for (int i = 0; i < 3; i++) ease(energy);
-        ease(shoaling);
+        for (int i = 0; i < 2; i++) ease(shoaling);
     }
 
     private void ease(float[] v) {

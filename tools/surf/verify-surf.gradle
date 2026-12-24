@@ -18,7 +18,7 @@ gradle.beforeProject { project ->
                     project.copy { from 'tools/surf/shaderpack'; into game.dir('shaderpacks/ondas-teste') }
                     game.file('config/iris.properties').asFile.text = 'enableShaders=true\nshaderPack=ondas-teste\n'
                 }
-                game.file('options.txt').asFile.text = 'tutorialStep:none\nonboardAccessibility:false\npauseOnLostFocus:false\nrenderDistance:9\nsimulationDistance:6\nguiScale:2\nmaxFps:120\nenableVsync:false\n'
+                game.file('options.txt').asFile.text = 'tutorialStep:none\nonboardAccessibility:false\npauseOnLostFocus:false\nrenderDistance:9\nsimulationDistance:6\nguiScale:2\nmaxFps:120\noverrideWidth:1280\noverrideHeight:720\nenableVsync:false\n'
             }
         }
         project.neoForge.runs.create('surfGallery') {

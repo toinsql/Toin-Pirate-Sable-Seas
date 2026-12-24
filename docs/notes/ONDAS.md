@@ -5,6 +5,7 @@ Feito em `ondas-e-praias`, a partir de `navios-tripulados` em `22f0973` (0.7.0).
 ## O que o jogador vê
 
 - A onda cresce a partir de 44 blocos da praia, vira para encarar a areia, fica em pé, joga a crista, faz tubo e cai. Ela quebra onde a altura passa de 0,74 da profundidade: onda grande quebra mais longe, onda pequena quase na beira, e um banco de areia no meio do caminho faz ela quebrar ali e se refazer depois.
+- O fundo gerado pelo Minecraft despenca a poucos blocos da areia, e assim quase nenhuma onda teria onde cair. Por isso a praia ganha um banco de areia que só as ondas sentem: sobe 0,15 bloco por bloco e tem falhas onde a onda quebra mais perto. Paredão não ganha banco: ali a onda chega inteira.
 - A espuma nasce onde a onda caiu, afina até virar renda e se move com a água: puxa para o mar antes da crista, empurra para a praia quando ela passa e volta devagar.
 - A água sobe pela areia, dá a volta nos obstáculos, escala degraus de até um bloco gastando força e volta. Fica uma linha de bolhas onde ela parou.
 - O chão molhado escurece e seca em mais ou menos meio minuto. Terra e grama viram lama na aparência. O bloco do mundo não muda.

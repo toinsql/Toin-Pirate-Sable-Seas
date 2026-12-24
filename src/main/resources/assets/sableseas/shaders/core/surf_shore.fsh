@@ -44,7 +44,9 @@ void main() {
     vec4 close = texture(Sampler0, world / 5.0 + broad.rg * 0.05);
     // The edge of the water is never a straight line.
     float wobble = (broad.r - 0.5) * 1.5 + (close.r - 0.5) * 0.45;
-    float here = run + (kind == 1 ? wobble * 0.5 : wobble);
+    bool side = kind == 1 || kind == 3;
+    float ragged = side ? wobble * 0.5 : wobble;
+    float here = run + ragged;
 
     float film = 0.0, foam = 0.0, damp = 0.0, fresh = 0.0, mark = 0.0, carried = 0.0;
     for (int i = 0; i < 10; i++) {
@@ -73,6 +75,13 @@ void main() {
             if (rest > 0.0) mark = max(mark, (1.0 - smoothstep(0.03, 0.34, far - here)) * exp(-rest / 5.5));
         }
     }
+    if (kind == 3) {
+        float end = 1.0 - smoothstep(0.35, 1.25, ground.y + (broad.r - 0.5) * 0.9);
+        film *= end;
+        foam *= end;
+        damp *= end;
+        mark = 0.0;
+    }
     vec3 toEye = normalize(-eye);
     float grazing = pow(1.0 - clamp(toEye.y, 0.0, 1.0), 4.0);
     vec3 sky = SkyTint.rgb;
@@ -100,13 +109,13 @@ void main() {
         if (film < 0.01) discard;
         vec2 moving = (world - inland * carried * 0.75) / SURF_SPAN;
         // Down a wall the water hangs in streaks instead of lying flat.
-        if (kind == 1) moving = vec2(world.x + world.y, ground.y * 0.55 + carried * 0.12) / SURF_SPAN;
+        if (side) moving = vec2(world.x + world.y, ground.y * 0.55 + carried * 0.12) / SURF_SPAN;
         vec4 coarse = texture(Sampler0, moving);
         vec4 fine = texture(Sampler0, moving * 2.7 + vec2(0.37, 0.71));
         float depth = clamp(thickness * 3.2, 0.0, 1.0);
         vec3 water = mix(WaterTint.rgb * light, sky, 0.12 + 0.55 * grazing);
         float sheet = film * (0.13 + 0.40 * depth + 0.24 * grazing);
-        if (kind == 1) sheet = film * 0.30;
+        if (side) sheet = film * 0.30;
         if (kind == 2) {
             float reach = smoothstep(-4.0, -0.8, run);
             sheet *= 0.35 * reach;
@@ -115,7 +124,8 @@ void main() {
         lay(color, water, sheet);
         float cover = surfFoam(coarse, fine, clamp(foam, 0.0, 1.0)) * smoothstep(0.0, 0.35, film);
         lay(color, surfWhite(coarse, fine) * light, cover * 0.95);
-        if (NightGlow > 0.0) color.rgb += surfGlow(coarse, fine, NightGlow * film * (0.10 + 0.70 * foam * foam)) * (kind == 2 ? 0.4 : 1.0);
+        float shine = kind == 2 ? 0.4 : 1.0;
+        if (NightGlow > 0.0) color.rgb += surfGlow(coarse, fine, NightGlow * film * (0.10 + 0.70 * foam * foam)) * shine;
     }
 
     if (color.a < 0.01) discard;

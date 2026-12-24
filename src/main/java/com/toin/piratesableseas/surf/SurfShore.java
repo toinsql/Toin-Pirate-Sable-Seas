@@ -5,7 +5,8 @@ package com.toin.piratesableseas.surf;
  * Coordinates are relative to the tile corner and to the sea plane.
  */
 public final class SurfShore {
-    public static final int GROUND = 0, SIDE = 1, WATER = 2;
+    /** TALL is a side that goes on above the mesh, so the water has to fade out before its end. */
+    public static final int GROUND = 0, SIDE = 1, WATER = 2, TALL = 3;
 
     @FunctionalInterface public interface Sink {
         /**
@@ -41,11 +42,12 @@ public final class SurfShore {
                 int b = side == 0 ? 1 : side == 1 ? 3 : side == 2 ? 0 : 2;
                 float ax = x + (a >= 2 ? 1 : 0), az = z + (a == 1 || a == 2 ? 1 : 0);
                 float bx = x + (b >= 2 ? 1 : 0), bz = z + (b == 1 || b == 2 ? 1 : 0);
+                int kindOfSide = rise > 1.4f ? TALL : SIDE;
                 float climb = (float) SurfMath.CLIMB * rise;
-                sink.vertex(i, SIDE, side, ax, y, az, run[i * 4 + a], 0, 1);
-                sink.vertex(i, SIDE, side, bx, y, bz, run[i * 4 + b], 1, 1);
-                sink.vertex(i, SIDE, side, bx, y + rise, bz, run[i * 4 + b] + climb, 1, 1 - Math.min(1, rise));
-                sink.vertex(i, SIDE, side, ax, y + rise, az, run[i * 4 + a] + climb, 0, 1 - Math.min(1, rise));
+                sink.vertex(i, kindOfSide, side, ax, y, az, run[i * 4 + a], 0, 1);
+                sink.vertex(i, kindOfSide, side, bx, y, bz, run[i * 4 + b], 1, 1);
+                sink.vertex(i, kindOfSide, side, bx, y + rise, bz, run[i * 4 + b] + climb, 1, 1 - Math.min(1, rise));
+                sink.vertex(i, kindOfSide, side, ax, y + rise, az, run[i * 4 + a] + climb, 0, 1 - Math.min(1, rise));
             }
         }
     }

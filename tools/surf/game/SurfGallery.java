@@ -221,7 +221,7 @@ public final class SurfGallery {
     private static void look(long tick, double out, double up, double along, double out2, double up2, double along2) {
         at(tick, l -> stand(out, up, along, out2, up2, along2));
     }
-    /** One whole wave: a picture every second for nine seconds. */
+    /** Pictures a fixed number of ticks apart. A wave takes about 170. */
     private static void series(long tick, String name, int count, int every) {
         for (int i = 0; i < count; i++) shot(tick + (long) i * every, name + (char) ('a' + i));
     }
@@ -233,12 +233,14 @@ public final class SurfGallery {
             case "praia", "falesia" -> {
                 look(1, -3, 2.4, -12, 9, 1.0, 10);
                 series(320, "beira", 9, 20);
-                look(520, 24, 3.4, -16, 4, 1.2, 6);
-                series(560, "mar", 9, 20);
-                look(760, -14, 17, -18, 10, 0, 12);
-                series(800, "alto", 9, 20);
-                look(1000, -4.5, 1.7, -4, 3, 0.2, 3);
-                series(1030, "areia", 9, 20);
+                look(520, 9, 1.9, -13, 13, 1.1, 9);
+                series(560, "tubo", 14, 9);
+                look(710, 26, 3.4, -16, 4, 1.2, 6);
+                series(750, "mar", 5, 34);
+                look(930, -14, 17, -18, 10, 0, 12);
+                series(970, "alto", 5, 34);
+                look(1150, -4.5, 1.7, -4, 3, 0.2, 3);
+                series(1180, "areia", 9, 20);
             }
             case "terra" -> {
                 at(20, SurfGallery::patchwork);
