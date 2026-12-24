@@ -66,12 +66,18 @@ public final class ManeuverGallery {
         if(!person) mc.options.hideGui=true;
         var act=client;
         if(act!=null) { client=null; act.accept(mc); }
+        if(lessons>=0) lessons(mc);
         var name=wanted;
         if(name!=null) {
             wanted=null;
             Screenshot.grab(mc.gameDirectory,SCENE+"-"+name+".png",mc.getMainRenderTarget(),c->say("foto "+name+" fps "+mc.getFps()));
         }
-        if(done==0) mc.stop();
+        if(done==0 && lessons<0) {
+            // Fechar com chunk ainda nascendo às vezes prende o próprio Minecraft num laço. As fotos já estão no disco.
+            var end=new Thread(()->{ try { Thread.sleep(40_000); } catch(InterruptedException stop) { return; } say("saiu sem esperar o mundo fechar"); Runtime.getRuntime().halt(0); },"fim da cena");
+            end.setDaemon(true); end.start();
+            mc.stop();
+        }
     }
     @SubscribeEvent public static void server(ServerTickEvent.Post event) {
         if(SCENE.isEmpty()) return;
@@ -269,11 +275,23 @@ public final class ManeuverGallery {
         on(430,mc->click(mc,30+46,16)); shot(446,"pintar");
         // Molde do cutelo e os tutoriais novos do Ponder.
         on(450,mc->click(mc,30,16)); on(454,mc->click(mc,40,214)); on(458,mc->click(mc,40,35+5*18+8)); shot(464,"cutelo");
-        on(470,mc->ponder(mc,"mast_hoop"));
-        shot(660,"ponder-vela"); shot(880,"ponder-estai"); shot(1000,"ponder-re");
-        on(1020,mc->ponder(mc,"sweep"));
-        shot(1180,"ponder-remo"); shot(1270,"ponder-remo-girando");
-        at(1280,l->{});
+        // O tutorial pausa o mundo, então daqui em diante quem conta é o relógio do cliente.
+        on(470,mc->{ lessons=0; ponder(mc,"mast_hoop"); });
+        at(480,l->{});
+    }
+    private static int lessons=-1;
+    private static void lessons(Minecraft mc) {
+        lessons++;
+        switch(lessons) {
+            case 190 -> wanted="ponder-vela";
+            case 260 -> wanted="ponder-escota";
+            case 400 -> wanted="ponder-estai";
+            case 500 -> wanted="ponder-re";
+            case 530 -> ponder(mc,"sweep");
+            case 700 -> wanted="ponder-remo";
+            case 790 -> wanted="ponder-remo-girando";
+            case 800 -> { lessons=-1; mc.setScreen(null); }
+        }
     }
     private static void ponder(Minecraft mc,String item) {
         var ui=net.createmod.ponder.foundation.ui.PonderUI.of(net.minecraft.resources.ResourceLocation.parse("sableseas:"+item));

@@ -85,6 +85,7 @@ public final class LoftScreen extends Screen {
             int j=i<5?i:SailingMath.STUD;
             key(9,35+i*18,86,SHAPES[i],cut==j,()->{
                 cut=j;
+                if(j==SailingMath.STUD) w=Math.min(w,4);
                 if(j==4 && !corners) {profile=new byte[]{16,16,16,16};corners=true;}
                 page(0);
             });
@@ -508,7 +509,7 @@ public final class LoftScreen extends Screen {
         }
         if(handle>=0) {
             if(b==0 && corners && cut==4) SailingMath.moveCorner(profile,handle,(mx-fx)/fw);
-            else w=Math.clamp(Math.round(dragW+(mx-dragX)*(handle<2?-1:1)/9),2,12);
+            else w=Math.clamp(Math.round(dragW+(mx-dragX)*(handle<2?-1:1)/9),2,cut==SailingMath.STUD?4:12);
             h=Math.clamp(Math.round(dragH+(my-dragY)*(handle%2==0?-1:1)/9),2,12);
             return true;
         }
