@@ -352,12 +352,6 @@ public final class Navigation {
         });
     }
 
-    public static final Map<Object,double[]> TRACE=new HashMap<>();
-    public static void trace(ServerLevel level,BlockPos block,int k,Vector3d point,double fx,double fz) {
-        var c=shipCenter(level,block);
-        if(c==null) return;
-        TRACE.computeIfAbsent(Sable.HELPER.getContaining(level,block),x->new double[8])[k]+=(point.z-c.z)*fx-(point.x-c.x)*fz;
-    }
     private static void drive(ServerLevel level, List<RigEntity> parts,double waterline) {
         parts.sort(Comparator.comparing(RigEntity::getBlockPos));
         RigEntity helm = null, first = null;
@@ -466,15 +460,11 @@ public final class Navigation {
                 }
                 lateral = Math.clamp((wind.dot(side)-slip)*.025,-.35,.35) * active/(total+astern);
                 if (r.foreAft()) {
-                    // A heeling mast carries the drive out over the water and turns the ship into the wind. A fifth of that is left:
-                    // enough to feel in the wheel, little enough for the rudder of a small boat.
+                    // A heeling mast and the boom carry the drive out over the water, and that turns the ship into the wind.
+                    // A fifth of it is left: enough to feel in the wheel, little enough for the rudder of a small boat.
                     var middle=shipCenter(level,block);
-                    if (middle!=null) {
-                        var up=q.transform(new Vector3d(0,1,0));
-                        point.fma(-.8*((point.x-middle.x)*up.x+(point.y-middle.y)*up.y+(point.z-middle.z)*up.z),up);
-                    }
+                    if (middle!=null) point.fma(-.8*((point.x-middle.x)*side.x+(point.z-middle.z)*side.z),side);
                 }
-                trace(level,block,0,point,ahead*bow.x,ahead*bow.z); trace(level,block,1,point,lateral*side.x,lateral*side.z);
                 applySailForce(level,block,mass*(ahead*bow.x+lateral*side.x),
                         mass*(ahead*bow.z+lateral*side.z),point.x,point.z,.05);
                 continue;
@@ -487,7 +477,6 @@ public final class Navigation {
             // Limit the heel lever of the keel assist. Native fluid drag already acts below the waterline.
             var center=shipCenter(level,block);
             double height=center==null?point.y:Math.max(point.y,center.y-.65);
-            trace(level,block,2,point,ahead*bow.x+lateral*side.x,ahead*bow.z+lateral*side.z);
             applyForceAtWorldPoint(level,block,mass*(ahead*bow.x+lateral*side.x),0,
                     mass*(ahead*bow.z+lateral*side.z),point.x,height,point.z,.05);
         }

@@ -502,9 +502,10 @@ public final class ManeuverGallery {
         on(858,mc->hold(mc,mc.options.keyDown,true)); on(884,mc->hold(mc,mc.options.keyDown,false));
         on(922,mc->hold(mc,mc.options.keyShift,true)); on(928,mc->hold(mc,mc.options.keyShift,false));
         // Quarta: sem pano, no remo.
-        at(932,l->{ for(var r:List.of(rig(l,1,0,13,-1),rig(l,1,0,5,plans.get(1).bow()-3))) { r.target=r.opening=0; r.sync(); } hero(l).setGameMode(GameType.SPECTATOR); show(false); });
-        look(934,1,11,6,9,0,2,-2);
-        for(int t=940;t<1080;t++) at(t,l->Oars.row(l,rig(l,1,3,4,0),1,0));
+        at(926,l->put(l,Yard.boat(),-44,-10));
+        at(932,l->{ Yard.dress(l,ships.get(2),plans.get(2),Rotation.NONE,ForeAft.GAFF,0xb5562c); for(var r:List.of(rig(l,2,0,13,-1),rig(l,2,0,5,plans.get(2).bow()-3))) { r.target=r.opening=0; r.sync(); } hero(l).setGameMode(GameType.SPECTATOR); show(false); });
+        look(934,2,11,6,9,0,2,-2);
+        for(int t=940;t<1080;t++) at(t,l->Oars.row(l,rig(l,2,3,4,0),1,0));
         for(int t=975;t<1080;t++) shot(t,String.format("q%04d",n++));
         at(1084,l->{});
     }

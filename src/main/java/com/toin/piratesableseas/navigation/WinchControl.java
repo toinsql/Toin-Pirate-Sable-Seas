@@ -123,7 +123,17 @@ public record WinchControl(BlockPos pos,int operator,int command,Vec3 station,Ve
         else {
             var base=Vec3.atBottomCenterOf(post);
             double distance=60;
-            for(var face:Direction.Plane.HORIZONTAL) {
+            if(duty==HAND && s!=null && s.foreAft() && !s.kindOfSail().stay) {
+                // Abaft the mast on the side away from the boom: the whole sail is in view, and the mast is not in the way.
+                Direction aft=s.facing().getOpposite(),boom=s.angle<0?s.facing().getClockWise():s.facing().getCounterClockWise();
+                for(var side:new Direction[]{boom.getOpposite(),boom}) for(int down=0;down<=1;down++) {
+                    var target=base.relative(side,1.45).relative(aft,1.15).add(0,-down,0);
+                    double far=target.distanceToSqr(stand)+(side==boom?9:0);
+                    if(target.distanceToSqr(stand)>=36 || far>=distance || !Footing.free(p,target) || !floor(p.level(),target)) continue;
+                    best=target;distance=far;
+                }
+            }
+            if(best==null) for(var face:Direction.Plane.HORIZONTAL) {
                 if((duty==HELM || duty==OAR) && face!=w.supportFacing().getOpposite()) continue;
                 for(int down=0;down<=(duty==HAND?1:0);down++) {
                     var target=base.relative(face,1.12).add(0,-down,0);

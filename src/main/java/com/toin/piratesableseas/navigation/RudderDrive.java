@@ -121,7 +121,6 @@ public final class RudderDrive {
         }
         // The hull resists side motion at its centre. Transfer the moment alone,
         // keeping the steering load horizontal even when the ship is heeling.
-        Navigation.TRACE.computeIfAbsent(dev.ryanhcode.sable.Sable.HELPER.getContaining(level,block),x->new double[8])[3]+=yaw/Math.sqrt(blades.size());
         if (yaw!=0) applyYawMoment(level,block,mass*yaw/Math.sqrt(blades.size()),.05);
     }
 }

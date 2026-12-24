@@ -186,7 +186,7 @@ public final class FittingTrials {
         Basin.sea(l);
         OceanCurrents.setEnabled(false);
         var plan=steered();
-        final class Run { ServerSubLevel ship; BlockPos wheel,card; double course,sum,worst,n,v; int settled=-1; double[] tr=new double[8]; }
+        final class Run { ServerSubLevel ship; BlockPos wheel,card; double course,sum,worst,n,v; int settled=-1; }
         var all=new ArrayList<Run>();
         run(test,1100,t->{
             if(t==0) {
@@ -212,15 +212,6 @@ public final class FittingTrials {
                 if(off>12) r.settled=-1; else if(r.settled<0) r.settled=t;
                 if(t>=750) { r.sum+=off; r.n++; r.v+=speed(r.ship); r.worst=Math.max(r.worst,off); }
                 var o=r.ship.logicalPose().position();
-                var tr=Navigation.TRACE.remove(r.ship);
-                if(tr!=null) for(int i=0;i<6;i++) r.tr[i]+=tr[i];
-                if(t%100==0) {
-                    var u=r.ship.logicalPose().transformNormal(new Vector3d(0,1,0)); var b=r.ship.logicalPose().transformNormal(new Vector3d(0,0,-1)); var v=r.ship.latestLinearVelocity;
-                    double fwd=v.x*b.x+v.z*b.z,slip=-v.x*b.z+v.z*b.x,heel=Math.toDegrees(Math.asin(-u.x*b.z+u.z*b.x));
-                    say("giro %d a %d: vela %.2f lado %.2f quilha %.2f leme %.2f agua %.2f freio %.2f; avante %.2f deriva %.2f aderna %.0f, giro %.1f g/s, vela %d bujarrona %d",OFF[all.indexOf(r)],t,r.tr[0]/100,r.tr[1]/100,r.tr[2]/100,r.tr[3]/100,r.tr[4]/100,r.tr[5]/100,fwd,slip,heel,Math.toDegrees(-r.ship.latestAngularVelocity.y()),
-                            Yard.rig(l,r.ship,plan,Rotation.NONE,0,13,-1).angle,Yard.rig(l,r.ship,plan,Rotation.NONE,0,5,plan.bow()-3).angle);
-                    r.tr=new double[8];
-                }
                 if(t%100==0) line.append(String.format(Locale.ROOT," | %.0f>%.0f leme %.0f %.1f m/s (%.0f %.0f)",now,r.course,((DeckWheel.Drive)l.getBlockEntity(r.wheel)).getAngle(),speed(r.ship),o.x(),o.z()));
             }
             if(t%100==0) say("rumo %d%s",t,line);
