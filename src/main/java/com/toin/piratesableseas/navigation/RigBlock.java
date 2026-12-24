@@ -68,6 +68,7 @@ public final class RigBlock extends Block implements EntityBlock {
             case STAY, BOOM -> north ? box(0,5,5,16,11,11) : box(5,5,0,11,11,16);
             case RUDDER, KEEL -> north ? box(6,0,0,10,16,16) : box(0,0,6,16,16,10);
             case CLEAT -> box(1,0,4,15,6,12);
+            case SWEEP -> box(4,0,4,12,10,12);
             case PULLEY -> box(3,2,3,13,15,13);
             default -> box(1,0,1,15,16,15);
         };

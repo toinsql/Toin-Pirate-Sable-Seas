@@ -9,7 +9,7 @@ import net.neoforged.neoforge.registries.*;
 
 public enum Rig {
     MAST, YARD, HELM, RUDDER, KEEL, WIND_CHICKEN, SAIL_WINCH, SAIL_LOFT, MAST_HOOP, CLEAT, STAY,
-    RATLINES, MAST_BASE, MAST_BAND, BOOM, PULLEY;
+    RATLINES, MAST_BASE, MAST_BAND, BOOM, PULLEY, SWEEP;
 
     public final DeferredBlock<RigBlock> block;
 

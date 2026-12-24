@@ -81,6 +81,12 @@ public final class StationHud {
                 keys.add(up); keys.add("reapertar");
                 dial=false;
             }
+            case WinchControl.OAR -> {
+                lines.add(r.stroke==0?"Remo parado":r.stroke>0?"Remando avante":"Remando para trás");
+                lines.add("Todos os remos acompanham");
+                keys.add(up); keys.add("avante"); keys.add(down); keys.add("ré"); keys.add(left+" "+right); keys.add("girar");
+                dial=false;
+            }
             case WinchControl.HELM -> {
                 lines.add("Leme "+Math.abs(r.angle)+"° "+(r.angle==0?"a meio":r.angle>0?"direita":"esquerda"));
                 keys.add(left+" "+right); keys.add("girar");

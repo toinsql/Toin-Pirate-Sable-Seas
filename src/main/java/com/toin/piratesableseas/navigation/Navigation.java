@@ -127,6 +127,7 @@ public final class Navigation {
         var level=mount.getLevel();
         var ship=Sable.HELPER.getContaining(level,mount.getBlockPos());
         if (ship==null) return null;
+        if (level.isClientSide) return null;
         RigEntity first=null;
         for (var r:loaded) {
             if (!r.hasSail || r.isRemoved() || r.getLevel()!=level || !level.hasChunkAt(r.getBlockPos())
@@ -190,6 +191,17 @@ public final class Navigation {
         }
         return heard;
     }
+    /** Every working part of one kind on the ship that carries this one, itself included. */
+    static List<RigEntity> shipmates(RigEntity one,Rig kind) {
+        var level=one.getLevel();
+        var ship=Sable.HELPER.getContaining(level,one.getBlockPos());
+        var found=new ArrayList<RigEntity>();
+        if (one.kind==kind) found.add(one);
+        if (ship==null) return found;
+        for (var r:loaded) if (r!=one && r.kind==kind && !r.isRemoved() && r.getLevel()==level && level.hasChunkAt(r.getBlockPos())
+                && Sable.HELPER.getContaining(level,r.getBlockPos())==ship) found.add(r);
+        return found;
+    }
     /** Yards on the same mast swing together, as if their braces led to one winch. */
     static List<RigEntity> sameMast(RigEntity yard) {
         var found=new ArrayList<RigEntity>();
@@ -227,6 +239,7 @@ public final class Navigation {
         for (var r : loaded) {
             if (r.isRemoved() || r.getLevel() != level || !level.hasChunkAt(r.getBlockPos())) continue;
 
+            if (r.kind == Rig.SWEEP) { Oars.tick(level,r); continue; }
             if (r.kind == Rig.HELM || r.kind == Rig.SAIL_WINCH) {
                 float rpm = WinchControl.occupied(r)?0:shaftSpeed(level,r);
                 if (rpm != 0 && r.damage < 4) {

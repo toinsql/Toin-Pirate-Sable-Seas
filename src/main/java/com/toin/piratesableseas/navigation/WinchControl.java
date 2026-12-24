@@ -115,7 +115,7 @@ public record WinchControl(BlockPos pos,int operator,int command,Vec3 station,Ve
             var base=Vec3.atBottomCenterOf(post);
             double distance=36;
             for(var face:Direction.Plane.HORIZONTAL) {
-                if(duty==HELM && face!=w.supportFacing().getOpposite()) continue;
+                if((duty==HELM || duty==OAR) && face!=w.supportFacing().getOpposite()) continue;
                 for(int down=0;down<=(duty==HAND?1:0);down++) {
                     var target=base.relative(face,1.12).add(0,-down,0);
                     var delta=project(p,target).subtract(p.position());
@@ -248,6 +248,15 @@ public record WinchControl(BlockPos pos,int operator,int command,Vec3 station,Ve
                 }
                 if(drive<0) done|=1;
             }
+            case OAR -> {
+                int pulling=Oars.row(level,s.winch,-drive,turn);
+                if(pulling>0) {
+                    // Rowing a ship is work. A meal carries a player for a few minutes of it.
+                    if(s.beat%20==0) p.causeFoodExhaustion(.12f);
+                    if(drive!=0) done|=1;
+                    if(turn!=0) done|=2;
+                }
+            }
             default -> {}
         }
         return done;
@@ -286,6 +295,7 @@ public record WinchControl(BlockPos pos,int operator,int command,Vec3 station,Ve
     }
     private static Vec3 focus(Session s) {
         var sail=s.sail;
+        if(s.duty==OAR) return s.post.getCenter().relative(s.winch.supportFacing(),3.4).add(0,-.9,0);
         if(s.duty==HELM) return s.post.getCenter().relative(s.winch.supportFacing(),24).add(0,1.5,0);
         if(s.duty==CLEW) return s.post.getCenter().add(RunningRigging.attachment(s.winch,sail,sail.angle));
         if(sail==null) return s.post.getCenter().add(0,s.duty==LOFT?.35:0,0);

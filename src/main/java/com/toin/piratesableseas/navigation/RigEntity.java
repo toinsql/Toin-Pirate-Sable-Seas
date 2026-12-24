@@ -30,6 +30,8 @@ public final class RigEntity extends BlockEntity {
     /** Lean of the stay that carries the sail: blocks aft for each block up. */
     float rake;
     boolean swinging;
+    /** What a sweep is doing: -1 backs water, 1 pulls ahead. */
+    int stroke;
     boolean foreAft() { return hasSail && ForeAft.is(cut); }
     ForeAft kindOfSail() { return ForeAft.of(cut); }
     /** 1 when the canvas drives ahead, -1 when it lies flat aback. */
@@ -175,6 +177,7 @@ public final class RigEntity extends BlockEntity {
         if (aback>0 || backing) { t.putInt("Aback",aback); t.putBoolean("Backing",backing); }
         if (foreAft()) { t.putBoolean("Sheeted",!auto); t.putFloat("Rake",rake); }
         t.putInt("Opening",opening);
+        if (stroke!=0) t.putInt("Stroke",stroke);
         t.putInt("Target",target);
         t.putFloat("Pressure",pressure);
         t.putInt("PortLead",portLead);
@@ -203,6 +206,7 @@ public final class RigEntity extends BlockEntity {
         auto=!t.getBoolean("Sheeted");
         rake=Math.clamp(t.getFloat("Rake"),0f,4f);
         opening = Math.clamp(t.getInt("Opening"),0,60);
+        stroke=Math.clamp(t.getInt("Stroke"),-1,1);
         target = Math.clamp(t.getInt("Target"),0,60);
         pressure = t.getFloat("Pressure");
         offset = t.contains("Line") ? BlockPos.of(t.getLong("Line")) : null;
@@ -388,6 +392,9 @@ public final class RigEntity extends BlockEntity {
                 adjust(p,false);
                 return;
             } else return;
+        } else if (kind==Rig.SWEEP) {
+            if (p instanceof net.minecraft.server.level.ServerPlayer server) WinchControl.board(server,this,null,WinchControl.OAR);
+            return;
         } else {
             if(kind==Rig.WIND_CHICKEN) RigSounds.play(this,SoundEvents.CHICKEN_AMBIENT,.38f,1.2f);
             if(kind==Rig.WIND_CHICKEN && p instanceof net.minecraft.server.level.ServerPlayer server && !server.isFakePlayer()

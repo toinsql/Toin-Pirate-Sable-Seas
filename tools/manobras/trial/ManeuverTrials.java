@@ -179,6 +179,35 @@ public final class ManeuverTrials {
             test.succeed();
         });
     }
+    /** Remos longos sem vela nem vento: avante, ré e giro parado. */
+    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="manobra5",timeoutTicks=1500)
+    public static void remos(GameTestHelper test) {
+        if(skip(test,"remos")) return;
+        var l=test.getLevel();
+        Basin.sea(l);
+        OceanCurrents.setEnabled(false);
+        var ship=new ServerSubLevel[1];
+        var plan=Yard.boat();
+        double[] sum=new double[4];
+        run(test,1200,t->{
+            if(t==0) ship[0]=Yard.launch(l,new BlockPos(260,63,160),plan.blocks);
+            if(t<100) return;
+            var oar=Yard.rig(l,ship[0],plan,Rotation.NONE,3,4,0);
+            double v=ahead(ship[0],Rotation.NONE);
+            // Sem vela e sem leme, a proa é a convenção do bloco. O sentido do primeiro empurrão diz qual é.
+            if(t<400) { Oars.row(l,oar,1,0); if(t>=300) sum[0]+=v/100; }
+            else if(t<800) { Oars.row(l,oar,-1,0); if(t>=700) sum[1]+=v/100; }
+            else if(t<1100) { Oars.row(l,oar,0,1); if(t>=1000) sum[2]+=ship[0].latestAngularVelocity.y()/100; }
+            if(t<1200) return;
+            say("remos: avante %.2f, re %.2f, giro %.1f graus por segundo, parados depois %d",sum[0],sum[1],Math.toDegrees(sum[2]),oar.stroke);
+            Basin.drop(ship[0]);
+            OceanCurrents.setEnabled(true);
+            test.assertTrue(Math.abs(sum[0])>.7 && sum[0]*sum[1]<0 && Math.abs(sum[1])>.7,"os remos nao empurram");
+            test.assertTrue(Math.abs(Math.toDegrees(sum[2]))>2,"os remos nao giram");
+            test.assertTrue(oar.stroke==0,"o remo nao parou");
+            test.succeed();
+        });
+    }
     private static net.neoforged.neoforge.common.util.FakePlayer sailor(net.minecraft.server.level.ServerLevel l,String name) {
         var p=new net.neoforged.neoforge.common.util.FakePlayer(l,new com.mojang.authlib.GameProfile(UUID.randomUUID(),name));
         p.setNoGravity(true);

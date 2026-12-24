@@ -32,7 +32,7 @@ public final class RigRenderer implements BlockEntityRenderer<RigEntity> {
             for(var guide:r.rigging.guides) box=box.minmax(new AABB(r.getBlockPos().offset(guide)));
             return box.minmax(new AABB(r.getBlockPos().offset(r.offset))).inflate(8);
         }
-        return r.hasSail || r.kind==Rig.PULLEY ? box.inflate(17) : box.inflate(1);
+        return r.hasSail || r.kind==Rig.PULLEY ? box.inflate(17) : box.inflate(r.kind==Rig.SWEEP?7:1);
     }
     @Override public int getViewDistance() { return 192; }
 
@@ -44,7 +44,7 @@ public final class RigRenderer implements BlockEntityRenderer<RigEntity> {
 
     @Override public void render(RigEntity r,float partial,PoseStack pose,MultiBufferSource source,int light,int overlay) {
         if (!r.hasSail && r.offset==null && r.kind!=Rig.WIND_CHICKEN && r.kind!=Rig.HELM
-                && r.kind!=Rig.PULLEY && r.kind!=Rig.YARD && r.kind!=Rig.RUDDER) return;
+                && r.kind!=Rig.PULLEY && r.kind!=Rig.YARD && r.kind!=Rig.RUDDER && r.kind!=Rig.SWEEP) return;
         var vc=source.getBuffer(FABRIC);
         double now=(r.getLevel().getGameTime()+partial)/20.;
         pose.pushPose();
@@ -106,7 +106,8 @@ public final class RigRenderer implements BlockEntityRenderer<RigEntity> {
                     box(vc,pose.last(),light,0,0,sign*.22,.28,.26,.08,0xd29c52);
                 }
             }
-            if (r.kind == Rig.HELM) {
+            if (r.kind == Rig.SWEEP) sweep(r,now,pose,vc,light);
+            else if (r.kind == Rig.HELM) {
                 pose.translate(0,.18,-.25);
                 pose.mulPose(Axis.ZP.rotationDegrees(-r.angle*3));
                 for (int i=0;i<12;i++) {
@@ -131,6 +132,24 @@ public final class RigRenderer implements BlockEntityRenderer<RigEntity> {
             }
         }
         pose.popPose();
+    }
+
+    /** Drawn with the block's own origin in the middle and z pointing out over the water. */
+    private void sweep(RigEntity r,double now,PoseStack pose,VertexConsumer vc,int light) {
+        var world=localToWorld(r.getLevel(),r.getBlockPos().getCenter());
+        double drop=Math.clamp((world==null?r.getBlockPos().getY()+.5:world.y)-r.getLevel().getSeaLevel()+.35,.4,4.8);
+        // x points to the left of somebody who looks out over the oar. A blade in the water travels away from the bow.
+        int way=r.stroke*(r.supportFacing().getCounterClockWise()==net.minecraft.core.Direction.from2DDataValue(r.angle)?1:-1);
+        double a=2*Math.PI*((now*20)%Oars.STROKE)/Oars.STROKE;
+        double reach=r.stroke==0?0:.62*Math.cos(a)*way,lift=r.stroke==0?.9:Math.max(-.1,-.55*Math.sin(a));
+        double length=4.6,x=Math.sin(reach)*length,z=Math.cos(reach)*length,y=-drop+lift*1.3;
+        // At rest the oar is tossed, out of the way of piers and of other ships.
+        if(r.stroke==0) { z=1.5; y=4.3; }
+        double in=-.34;
+        segment(pose,vc,light,x*in,.12+Math.max(-.7,y*in*.6),z*in,x,y,z,.13,0x8f6338);
+        segment(pose,vc,light,x*.8,y*.8+.02,z*.8,x,y,z,.24,0x9b6c3e);
+        box(vc,pose.last(),light,x*.93,y*.93,z*.93,.09,.44,.6,0xa87848);
+        box(vc,pose.last(),light,0,.06,0,.2,.3,.2,0x453833);
     }
 
     private void spar(VertexConsumer vc,PoseStack.Pose pose,int light,double span) {

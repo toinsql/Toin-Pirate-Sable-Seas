@@ -30,6 +30,7 @@ final class RigGuide {
             case "mast_hoop" -> new String[]{"Ponha no mastro, na altura do alto da vela.","Use uma vela de lado, clicando pela popa.","Depois clique no mastro para comandar:","W S sobem e descem, A D mexem na escota."};
             case "stay" -> new String[]{"Ponha na proa ou entre dois mastros,","com um mastro alinhado atrás dele.","Use uma bujarrona ou vela de estai.","Clique no estai para comandar a vela."};
             case "boom" -> new String[]{"Instale o suporte pelo eixo da vela.","Clique com a vela pelo lado da proa.","Gire com um cunho ligado à vela."};
+            case "sweep" -> new String[]{"Ponha na borda, virado para fora,","até uns 4 blocos acima da água.","Clique para remar: W avante, S ré, A D giram.","Todos os remos do navio acompanham."};
             case "ratlines" -> new String[]{"Ponha ao lado do mastro.","Os cabos de sustentação são ligados","separadamente entre cunho e cinta."};
             case "sail_patch" -> new String[]{"Use diretamente na peça atingida.","Cada remendo recupera um nível de dano."};
             case "ship_repair_kit" -> new String[]{"Espere 5 minutos sem novos impactos.","Leve os blocos originais no inventário.","Clique numa verga para repor até 15."};

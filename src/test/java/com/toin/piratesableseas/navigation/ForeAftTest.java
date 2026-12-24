@@ -70,4 +70,16 @@ class ForeAftTest {
         assertTrue(SailingMath.backing(400,60,4,2)>SailingMath.backing(400,60,0,2));
         assertEquals(0,SailingMath.backing(400,60,-2,2),1e-9);
     }
+    @Test void theOarsAgreeOnTheOrder() {
+        for(int side=-1;side<=1;side+=2) {
+            assertEquals(1,Oars.stroke(1,0,side));
+            assertEquals(-1,Oars.stroke(-1,0,side));
+            assertEquals(side,Oars.stroke(0,1,side));
+            assertEquals(-side,Oars.stroke(0,-1,side));
+        }
+        assertEquals(1,Oars.stroke(1,1,1));
+        assertEquals(0,Oars.stroke(1,1,-1));
+        assertEquals(0,Oars.stroke(0,0,1));
+        assertTrue(Oars.grip(0)==1 && Oars.grip(Oars.PACE)==0 && Oars.grip(-1)>1);
+    }
 }

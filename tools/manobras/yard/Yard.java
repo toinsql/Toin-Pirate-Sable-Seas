@@ -195,6 +195,8 @@ public final class Yard {
         p.put(2,4,1,Rig.SAIL_WINCH.block.get());
         for(int z=-4;z<=4;z++) p.put(0,-1,z,Rig.KEEL.block.get());
         p.put(-2,4,-3,Blocks.LANTERN); p.put(2,4,-3,Blocks.LANTERN);
+        for(int z:new int[]{0,3}) for(int s=-1;s<=1;s+=2)
+            p.put(s*3,4,z,Rig.SWEEP.block.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING,s>0?Direction.EAST:Direction.WEST));
         return p;
     }
     static final int[] MASTS={-8,4};
