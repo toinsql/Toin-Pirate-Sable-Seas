@@ -40,7 +40,7 @@ void main() {
     kind = UV1.y;
     run = float(UV1.x) / 256.0;
     inland = Normal.xz;
-    float energy = Color.r * (0.68 + 0.32 * dot(inland, Swell.xy));
+    float energy = Color.r * (0.79 + 0.21 * dot(inland, Swell.xy));
     float reach[10];
     thickness = 0.0;
     for (int i = 0; i < 10; i++) {

@@ -26,8 +26,6 @@ public final class SurfTile {
     public final float[] toZ = new float[N * N];
     public final float[] binMin = new float[BINS * BINS];
     public final float[] binMax = new float[BINS * BINS];
-    /** Smallest offshore height that breaks somewhere in the square. */
-    public final float[] binBreak = new float[BINS * BINS];
     public boolean hasWaves;
 
     /** Cells within reach of the swash, and the last few blocks of water before them. */
@@ -62,18 +60,16 @@ public final class SurfTile {
     void bins() {
         hasWaves = false;
         for (int bx = 0; bx < BINS; bx++) for (int bz = 0; bz < BINS; bz++) {
-            float lo = Float.POSITIVE_INFINITY, hi = Float.NEGATIVE_INFINITY, most = 0;
+            float lo = Float.POSITIVE_INFINITY, hi = Float.NEGATIVE_INFINITY;
             for (int i = 0; i <= BIN; i++) for (int j = 0; j <= BIN; j++) {
                 int c = corner(bx * BIN + i, bz * BIN + j);
                 float t = time[c];
                 if (!(t == t) || energy[c] <= 0) continue;
                 lo = Math.min(lo, t);
                 hi = Math.max(hi, t);
-                most = Math.max(most, shoaling[c] * energy[c]);
             }
             binMin[bx * BINS + bz] = lo;
             binMax[bx * BINS + bz] = hi;
-            binBreak[bx * BINS + bz] = most <= 0 ? Float.POSITIVE_INFINITY : 1 / most;
             hasWaves |= hi > 0;
         }
     }

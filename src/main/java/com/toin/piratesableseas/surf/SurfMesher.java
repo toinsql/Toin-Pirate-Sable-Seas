@@ -93,6 +93,14 @@ public final class SurfMesher {
             if (cull.hidden(tx - 8, low, tz - 8, tx + SurfTile.SIZE + 8, high, tz + SurfTile.SIZE + 8)) continue;
             if (tile.cliffCount > 0) for (int slot = 0; slot < SurfTrain.SLOTS; slot++)
                 if (train.age[slot] > -EARLY && train.age[slot] < FLIGHT + CREEP) splash(tile, slot);
+            for (int bx = 0; bx < SurfTile.BINS; bx++) for (int bz = 0; bz < SurfTile.BINS; bz++) {
+                if (!(tile.binMax[bx * SurfTile.BINS + bz] > 0)) continue;
+                double wx = tile.x + bx * SurfTile.BIN, wz = tile.z + bz * SurfTile.BIN;
+                double near = gap(wx, wz, SurfTile.BIN), rx = wx - camX, rz = wz - camZ;
+                if (near > radius || cull.hidden(rx, low, rz, rx + SurfTile.BIN, high, rz + SurfTile.BIN)) continue;
+                lather(tile, bx * SurfTile.BIN, bz * SurfTile.BIN, near < FOAM_NEAR ? 0 : near < FOAM_MID ? 1 : 2);
+            }
+            stamp += 3;
             for (int slot = 0; slot < SurfTrain.SLOTS; slot++) {
                 double iso = -train.age[slot];
                 if (iso < -10) break;
@@ -101,24 +109,22 @@ public final class SurfMesher {
                     float lo = tile.binMin[bin], hi = tile.binMax[bin];
                     if (hi < iso || hi <= 0) continue;
                     boolean crest = iso > -LANDING && Math.max(iso, SHORE) >= lo && Math.max(iso, SHORE) <= hi;
-                    boolean trail = lo - iso < TRAIL && hi > iso && train.height[slot] * 1.4 > tile.binBreak[bin];
-                    if (!crest && !trail) continue;
+                    if (!crest) continue;
                     double wx = tile.x + bx * SurfTile.BIN, wz = tile.z + bz * SurfTile.BIN;
                     double near = gap(wx, wz, SurfTile.BIN);
                     double rx = wx - camX, rz = wz - camZ;
                     if (near > radius || cull.hidden(rx - 5, low, rz - 5, rx + SurfTile.BIN + 5, high, rz + SurfTile.BIN + 5)) continue;
-                    if (crest) crest(tile, slot, bx * SurfTile.BIN, bz * SurfTile.BIN,
+                    crest(tile, slot, bx * SurfTile.BIN, bz * SurfTile.BIN,
                             near < CREST_NEAR ? 0 : near < CREST_MID ? 1 : 2, Math.max(iso, SHORE), iso);
-                    if (trail) trail(tile, slot, bx * SurfTile.BIN, bz * SurfTile.BIN, near < FOAM_NEAR ? 0 : near < FOAM_MID ? 1 : 2);
                 }
-                stamp += 6;
+                stamp += 3;
             }
         }
     }
 
     /** A crest stops at the shoreline and sinks there while the swash takes over. */
     private static final double SHORE = 0.05, LANDING = 0.9;
-    private static final double TRAIL = 9;
+    private static final double TRAIL = 10;
 
     private double gap(double x, double z, double size) {
         double dx = Math.max(0, Math.max(x - camX, camX - x - size)), dz = Math.max(0, Math.max(z - camZ, camZ - z - size));
@@ -321,22 +327,16 @@ public final class SurfMesher {
     /** Density of the foam a wave leaves, by seconds since it went by. */
     public static double foam(double strain, double after) {
         if (after <= 0 || strain <= 1) return 0;
-        return SurfMath.smooth(1, 1.14, strain) * (0.42 * Math.exp(-after / 1.2) + 0.58 * Math.exp(-after / 4.2));
+        return SurfMath.smooth(1, 1.14, strain) * (0.38 * Math.exp(-after / 1.4) + 0.62 * Math.exp(-after / 6));
     }
 
-    /** Blocks the water has carried its foam towards the beach since the crest, negative once it drains back. */
-    public static double drift(double after, double height) {
-        if (after <= 0) return 0;
-        double t = Math.min(after, 9);
-        return (1.3 * (1 - Math.exp(-t / 1.5)) - 0.42 * Math.max(0, t - 1.2)) * Math.min(height, 1.8);
-    }
-
-    private void trail(SurfTile tile, int slot, int x0, int z0, int detail) {
+    /** Foam on the water of one square: what broken waves left there, and thin lines that show the water moving. */
+    private void lather(SurfTile tile, int x0, int z0, int detail) {
         int mark = stamp + detail + 1, step = 1 << detail;
         for (int cx = x0; cx < x0 + SurfTile.BIN; cx += step) for (int cz = z0; cz < z0 + SurfTile.BIN; cz += step) {
             int c00 = SurfTile.corner(cx, cz), c01 = c00 + step, c10 = c00 + step * SurfTile.N, c11 = c10 + step;
-            if (Math.max(Math.max(lay(tile, slot, c00, mark), lay(tile, slot, c01, mark)),
-                    Math.max(lay(tile, slot, c11, mark), lay(tile, slot, c10, mark))) < 0.03 || quads == MAX_QUADS) continue;
+            if (Math.max(Math.max(lay(tile, c00, mark), lay(tile, c01, mark)),
+                    Math.max(lay(tile, c11, mark), lay(tile, c10, mark))) < 0.06 || quads == MAX_QUADS) continue;
             put(tile, c00);
             put(tile, c01);
             put(tile, c11);
@@ -344,24 +344,31 @@ public final class SurfMesher {
         }
     }
 
-    private float lay(SurfTile tile, int slot, int c, int mark) {
+    private float lay(SurfTile tile, int c, int mark) {
         if (cornerStamp[c] == mark) return cornerA[c];
         cornerStamp[c] = mark;
         float time = tile.time[c];
-        double after = train.age[slot] + time;
-        double offshore = after < TRAIL && time > -0.5 ? swell(tile, train, slot, c) : 0;
-        double strain = offshore * tile.shoaling[c], density = strain > 1 ? foam(strain, after) : 0;
-        // The next wave to break here sweeps this foam away.
-        if (density > 0 && slot > 0) {
-            double next = train.age[slot - 1] + time;
-            if (next > -0.3 && swell(tile, train, slot - 1, c) * tile.shoaling[c] > 1) density *= 1 - SurfMath.smooth(-0.3, 0.4, next);
-        }
+        cornerY[c] = Float.NaN;
+        if (!(time > -0.5) || tile.energy[c] <= 0) return cornerA[c] = 0;
         int cx = tile.x + c / SurfTile.N, cz = tile.z + c % SurfTile.N;
-        double drift = drift(after, offshore);
-        cornerU[c] = (float) ((cx - wrapX - tile.toX[c] * drift) / FOAM_SPAN);
-        cornerV[c] = (float) ((cz - wrapZ - tile.toZ[c] * drift) / FOAM_SPAN);
-        cornerY[c] = density > 0.004 ? (float) (sea.height(cx, cz) - camY) : Float.NaN;
-        return cornerA[c] = (float) density;
+        double density = 0, moved = 0;
+        // Oldest first: a wave that breaks here sweeps the foam before it away.
+        for (int slot = SurfTrain.SLOTS - 1; slot >= 0; slot--) {
+            double after = train.age[slot] + time;
+            if (after < -2.6) break;
+            if (after > TRAIL) continue;
+            double offshore = swell(tile, train, slot, c), strain = offshore * tile.shoaling[c];
+            moved += SurfMath.carry(after) * SurfMath.slosh(offshore * SurfMath.growth(tile.depth[c]));
+            if (strain <= 1 || after <= -0.3) continue;
+            density *= 1 - SurfMath.smooth(-0.3, 0.4, after);
+            density = Math.max(density, foam(strain, after));
+        }
+        double place = sin(cx * 0.061 + cz * 0.023 + 1) + sin(cz * 0.071 - cx * 0.031 + 4) + sin((cx + cz) * 0.027);
+        double lines = 0.17 * tile.energy[c] * SurfMath.smooth(-0.5, 1.6, place)
+                * (1 - SurfMath.smooth(SurfMath.GROWN, SurfMath.FEEL, tile.distance[c]));
+        cornerU[c] = (float) ((cx - wrapX - tile.toX[c] * moved) / FOAM_SPAN);
+        cornerV[c] = (float) ((cz - wrapZ - tile.toZ[c] * moved) / FOAM_SPAN);
+        return cornerA[c] = (float) Math.max(density, lines);
     }
 
     private void put(SurfTile tile, int c) {

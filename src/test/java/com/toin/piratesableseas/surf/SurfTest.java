@@ -162,6 +162,22 @@ class SurfTest {
         }
     }
 
+    @Test void theWaterGoesOutAndInAndEndsWhereItBegan() {
+        double least = 0, most = 0, sum = 0, step = 0.001;
+        for (double t = -4; t < 10; t += step) {
+            double here = SurfMath.carry(t);
+            least = Math.min(least, here);
+            most = Math.max(most, here);
+            sum += SurfMath.current(t) * step;
+            assertEquals(here, sum, 0.01, "the current adds up to the distance at " + t);
+        }
+        assertEquals(0, sum, 0.01);
+        assertTrue(least < -0.3 && most > 0.95);
+        assertTrue(SurfMath.current(-1.5) < 0, "it pulls out to sea before the crest");
+        assertTrue(SurfMath.current(0) > 0.8, "and shoves in under it");
+        assertTrue(SurfMath.current(4) < 0, "and drains back after it");
+    }
+
     @Test void theShadersUseTheSameNumbers() throws Exception {
         var glsl = Files.readString(Path.of("src/main/resources/assets/sableseas/shaders/include/surf.glsl"));
         assertTrue(glsl.contains("SURF_UP = " + SurfMath.UP));
@@ -169,6 +185,10 @@ class SurfTest {
         assertTrue(glsl.contains("SURF_SPAN = " + SurfMesher.FOAM_SPAN));
         assertTrue(glsl.contains("height <= 0.12 ? 0.0 : 0.6 + 3.6 * height"));
         assertEquals(0.6 + 3.6, SurfMath.reach(1), 1e-9);
+        assertTrue(Files.readString(Path.of("src/main/resources/assets/sableseas/shaders/core/surf_shore.vsh"))
+                .contains("(0.79 + 0.21 * dot(inland, Swell.xy))"));
+        assertEquals(1, SurfMath.exposure(0, 1, 0, 1), 1e-9);
+        assertEquals(0.58, SurfMath.exposure(0, 1, 0, -1), 1e-9);
         // Every pattern of the shore shader has to repeat inside the wrap.
         for (double span : new double[] {24, 5, 2.4, 7.5, 7.5 / 2.7}) assertEquals(0, Math.IEEEremainder(SurfMesher.WRAP / span, 1), 1e-9);
     }

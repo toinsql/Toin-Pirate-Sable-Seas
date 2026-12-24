@@ -46,9 +46,40 @@ public final class SurfMath {
                 + 0.09 * Math.sin((x + z) * 0.23 + seed * 5.3);
     }
 
-    /** How much of the swell reaches a shore facing this way. The lee side keeps a third. */
+    /** How much of the swell reaches a shore facing this way. The lee side keeps more than half. Repeated in surf_shore.vsh. */
     public static double exposure(double toX, double toZ, double swellX, double swellZ) {
-        return 0.68 + 0.32 * (toX * swellX + toZ * swellZ);
+        return 0.79 + 0.21 * (toX * swellX + toZ * swellZ);
+    }
+
+    /**
+     * Where a wave has carried the water, by seconds since its crest: a pull out to sea before it, a shove towards the
+     * beach as it goes by and a slow way back. In parts of {@link #slosh}, and zero again before the wave after next.
+     */
+    public static double carry(double after) {
+        if (after <= PULL || after >= REST) return 0;
+        if (after < -SHOVE) return -OUT * smooth(PULL, -SHOVE, after);
+        if (after < CARRIED) return (1 + OUT) * smooth(-SHOVE, CARRIED, after) - OUT;
+        return 1 - smooth(CARRIED, REST, after);
+    }
+
+    /** Its rate, which is the speed of the water in blocks per second for a slosh of one block. */
+    public static double current(double after) {
+        if (after <= PULL || after >= REST) return 0;
+        if (after < -SHOVE) return -OUT * slope(PULL, -SHOVE, after);
+        if (after < CARRIED) return (1 + OUT) * slope(-SHOVE, CARRIED, after);
+        return -slope(CARRIED, REST, after);
+    }
+
+    private static double slope(double a, double b, double x) {
+        double t = (x - a) / (b - a);
+        return 6 * t * (1 - t) / (b - a);
+    }
+
+    private static final double PULL = -2.6, SHOVE = 0.5, CARRIED = 0.9, REST = 7.8, OUT = 0.38;
+
+    /** Blocks the water travels under a wave of this height. */
+    public static double slosh(double height) {
+        return 1.45 * Math.min(height, 2);
     }
 
     /** Farthest run of a swash, in blocks over flat ground. Repeated in surf.glsl. */
