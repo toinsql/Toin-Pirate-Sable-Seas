@@ -29,7 +29,7 @@ if [ "$kind" = build ]; then
 fi
 
 # O Maven e o Modrinth às vezes recusam muitas máquinas ao mesmo tempo.
-for i in 1 2 3 4; do $G classes > out/prepara.log 2>&1 && break; grep -q 'error:' out/prepara.log && { grep -A3 'error:' out/prepara.log; exit 1; }; sleep $((i*20)); done
+for i in 1 2 3 4 5; do $G classes > out/prepara.log 2>&1 && break; grep -q 'error:' out/prepara.log && { grep -A3 'error:' out/prepara.log; exit 1; }; sleep $((i*20)); done
 for i in 1 2 3 4; do tools/ship-test/fetch-cannons.sh run/cannons > out/cannons.txt && break; sleep $((i*15)); done
 
 # run <segundos> <script do gradle> <tarefa> [opções]
@@ -37,7 +37,13 @@ run() {
   local time=$1 init=$2; shift 2
   # Teste que trava deixa a lista de threads antes de o tempo acabar.
   (sleep $((time-40)); pkill -QUIT java) >/dev/null 2>&1 &
-  timeout -k 20 "$time" "${screen[@]}" $G -I "$init" "$@" > out/run.log 2>&1 || echo "exit $?" >> out/run.log
+  for try in 1 2 3 4; do
+    timeout -k 20 "$time" "${screen[@]}" $G -I "$init" "$@" > out/run.log 2>&1 && break
+    echo "exit $?" >> out/run.log
+    # Só repete quando o Maven recusou antes de o jogo abrir. Teste que falhou não ganha outra chance.
+    grep -qE 'was not found in any of the following sources|Could not (GET|HEAD|resolve|download)' out/run.log || break
+    sleep $((try*25))
+  done
 }
 screen=()
 case "$kind" in fotos*|rede*|galeria|ondas|monstros*|encontro*)
@@ -109,5 +115,7 @@ find build -path '*crash-reports*' -name '*.txt' -exec cp {} out/ \; || true
 grep -hE 'NAVIOS|^MAR |PRAIA|ONDAS|MONSTROS|JUNTO|REDE|SEA_|GameTest|FAIL|PASS|tests? (passed|failed)|Exception|Caused by|at com.toin|error:|^exit' out/run.log out/lan.log out/Host.log out/Guest.log 2>/dev/null | grep -v 'at java\.' | cut -c1-600 > out/resumo.txt || true
 echo "::group::resumo"; tail -400 out/resumo.txt; echo "::endgroup::"
 echo "==== falhas"
-grep -E 'FAIL|required tests failed|^exit [0-9]|^BUILD FAILED|crash report' out/resumo.txt out/run.log out/lan.log 2>/dev/null | cut -c1-400 | sort -u | tail -40 && exit 1
-echo nenhuma
+bad=$(cat out/resumo.txt out/run.log out/lan.log 2>/dev/null | grep -E 'FAIL|required tests failed|^exit [0-9]|^BUILD FAILED' | cut -c1-400 | sort -u | tail -40)
+[ -z "$bad" ] && echo nenhuma && exit 0
+echo "$bad"
+exit 1

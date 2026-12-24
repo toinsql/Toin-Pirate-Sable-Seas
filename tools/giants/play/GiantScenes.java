@@ -235,7 +235,9 @@ final class GiantScenes {
         at(t+480,l->check("foi embora",g.isRemoved(),"ato "+g.act()+" itens "+l.getEntitiesOfClass(ItemEntity.class,hero(l).getBoundingBox().inflate(80)).size()));
     }
     /** A manned pirate, a manned merchant and a monster between them. Nobody but the creatures plays. */
+    private static int shots;
     private static void crewed(String name) {
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((com.toin.piratesableseas.api.crew.CrewedShipEvent.Fire e)->{ shots++; });
         at(140,l->{
             for(var id:List.of("corsair","merchant")) {
                 var at=new Vec3(sea.getX()+(id.equals("corsair")?-34:40),63,sea.getZ());
@@ -267,7 +269,7 @@ final class GiantScenes {
         at(1400,l->hero(l).setNoGravity(false));
         look(1401,()->g.position().add(46,20,34),()->g.position().add(-8,2,0));
         for(int i=0;i<8;i++) shot(1440+i*70L,String.format("lado%02d",i));
-        at(2010,l->{ var c=(com.toin.piratesableseas.api.crew.CrewedShip)notes.get("corsair"); check("tripulação acertou o monstro",darts>0,darts+" acertos, "+wounds+" de dano; blocos do pirata "+notes.get("blocks")+" -> "+(c.ship().isRemoved()?0:blocks(l))+", vivos a bordo "+c.crew().size()); });
+        at(2010,l->{ var c=(com.toin.piratesableseas.api.crew.CrewedShip)notes.get("corsair"); check("tripulação acertou o monstro",darts>0,shots+" tiros, "+darts+" acertos, "+wounds+" de dano; blocos do pirata "+notes.get("blocks")+" -> "+(c.ship().isRemoved()?0:blocks(l))+", vivos a bordo "+c.crew().size()); });
         at(2015,l->{});
     }
     /** What everything costs together: every living giant, then every carcass, then the events one by one. */

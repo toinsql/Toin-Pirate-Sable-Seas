@@ -674,10 +674,21 @@ public abstract class Giant extends Mob {
         for(var ship:com.toin.piratesableseas.api.crew.SeaCrewApi.active((ServerLevel)level()))
             if(ship.active() && flat(ship.position())<95 && !(ship.target().orElse(null) instanceof Giant g && g!=this && g.flat(ship.position())<flat(ship.position()))) ship.target(this);
     }
+    private int raised=-1;
     /** Where a gunner would aim: the head, or whatever of the body shows over the water. */
     public Vec3 crest() {
         var h=at("head|mantle|hood|bell|shell");
-        return solid==null?h:new Vec3(h.x,Math.max(sea()+1.5,Math.min(h.y,solid.maxY-1.5)),h.z);
+        double sea=sea();
+        if(solid==null) return h;
+        // A sunken head behind raised arms: the biggest piece in the air, and the same one for as long as it stays up.
+        if(h.y>sea+.5) raised=-1;
+        else if(raised<0 || raised>=body.hunks.length || solid.reach(raised)==0 || solid.middle(raised)[1]<sea+.8) {
+            raised=-1;
+            double most=0;
+            for(int i=0;i<body.hunks.length;i++) if(solid.reach(i)>most && solid.middle(i)[1]>sea+1.6) { most=solid.reach(i); raised=i; }
+        }
+        if(raised>=0) { var c=solid.middle(raised); return new Vec3(c[0],c[1],c[2]); }
+        return new Vec3(h.x,Math.max(sea+1.5,Math.min(h.y,solid.maxY-1.5)),h.z);
     }
     /** Too far inland or up in the sky. */
     protected boolean hidden(ServerPlayer p) { return p.getY()>level().getSeaLevel()+60 || p.getY()<level().getSeaLevel()-50 || Waters.depth(level(),p.getX(),p.getZ())<4 && Ships.under(p)==null; }
