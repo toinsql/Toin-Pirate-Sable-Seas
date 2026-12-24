@@ -30,6 +30,9 @@ final class Housekeeping {
     /** When the bell last rang. */
     long rung=-10_000;
     private long burning=-10_000;
+    private boolean toll;
+    /** Somebody has to go and ring, whatever the hour. */
+    void toll() { toll=true; }
 
     Housekeeping(CrewShip crew) { this.crew=crew; }
     void save(CompoundTag tag) {
@@ -56,11 +59,12 @@ final class Housekeeping {
             burning=now;
         }
         long now=crew.level.getGameTime();
-        if(open<room && now-rung>1200 && (crew.quarry!=null && crew.alarmed() || now-burning<40)) for(var at:bells) {
+        if(open<room && (toll || now-rung>1200 && (crew.quarry!=null && crew.alarmed() || now-burning<40))) for(var at:bells) {
             if(taken.contains(at) || !bell(at)) continue;
             var stand=beside(at);
             if(stand==null) continue;
             rung=now;
+            toll=false;
             crew.stations.add(new Errand(crew,Job.RING,at,stand));
             open++;
             break;

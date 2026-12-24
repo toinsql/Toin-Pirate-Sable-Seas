@@ -673,15 +673,17 @@ def report(y):
         s['banda'], s['reserva'], ' '.join('%d:%.2f' % a for a in s['braços']))
 
 
-if __name__ == '__main__':
+def main(fleet):
     args = sys.argv[1:]
     out = args.pop(args.index('--preview') + 1) if '--preview' in args else None
-    args = [a for a in args if not a.startswith('--')] or list(FLEET)
+    args = [a for a in args if not a.startswith('--')] or list(fleet)
     data = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'src', 'main', 'resources', 'data', 'sableseas')
     for name in args:
-        y = FLEET[name]()
+        y = fleet[name]()
         s, text = report(y)
         print(text)
+        for kind, found in y.clash().items():
+            print('   ', kind, 'encosta em', len(found), found[:6])
         if out:
             import vista
             vista.draw(y, os.path.join(out, name + '.png'), s['linha'])
@@ -698,3 +700,7 @@ if __name__ == '__main__':
             spec['posts'] = [{'role': r, 'pos': y.local(p)} for r, p in y.posts]
             with open(path, 'w', encoding='utf-8') as f:
                 f.write(json.dumps(spec, ensure_ascii=False, indent=2) + '\n')
+
+
+if __name__ == '__main__':
+    main(FLEET)

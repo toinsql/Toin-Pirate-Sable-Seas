@@ -10,7 +10,7 @@ public final class CrewConfig {
     static final ModConfigSpec.IntValue interval,limit,distance,release;
     static final ModConfigSpec.DoubleValue chance,speed,sight,reload,accuracy,cannonRange;
     static final ModConfigSpec.ConfigValue<List<? extends String>> blocked,lawful;
-    static final ModConfigSpec.BooleanValue robbery,witness,robCrews,ramming,law,letters;
+    static final ModConfigSpec.BooleanValue robbery,witness,robCrews,ramming,boarding,law,letters;
     static final ModConfigSpec.IntValue stacks,truce;
     static final ModConfigSpec.DoubleValue wanted,visits;
     static final ModConfigSpec.ConfigValue<String> robber;
@@ -49,7 +49,8 @@ public final class CrewConfig {
         b.pop().comment("Correio, cura, festa, loja e outras visitas.").push("visits");
         visits=b.comment("Multiplica o tempo entre duas visitas do mesmo tipo de navio.").defineInRange("cooldown",1.,0,100);
         letters=b.comment("O correio leva itens com o nome de um jogador até ele.").define("letters",true);
-        ramming=b.comment("Brulotes explodem quando encostam.").define("fire_ships",true);
+        ramming=b.comment("Brulotes explodem quando encostam, e galés batem com o esporão.").define("fire_ships",true);
+        boarding=b.comment("Saqueadores pulam no convés do outro navio para lutar.").define("boarding",true);
         b.pop();
         SPEC=b.build();
     }

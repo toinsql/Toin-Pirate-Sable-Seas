@@ -23,7 +23,7 @@ import net.minecraft.world.item.alchemy.*;
 import net.minecraft.world.phys.*;
 
 /** Sees who is bleeding or taking water, throws potions over the rail and sends carpenters across to plug the holes. */
-final class Medics extends Social {
+class Medics extends Social {
     record Settings(Manner manner,ResourceLocation potion,boolean repair) {
         static final MapCodec<Settings> CODEC=RecordCodecBuilder.mapCodec(i->i.group(
                 Manner.codec(110,12_000).forGetter(Settings::manner),
@@ -33,20 +33,21 @@ final class Medics extends Social {
     private final Settings rules;
     private final Map<Sailor,BlockPos> work=new HashMap<>(),stands=new HashMap<>();
     private final Map<Sailor,Integer> done=new HashMap<>();
-    private ServerSubLevel patient;
+    protected ServerSubLevel patient;
     private long dose,idle;
     private boolean leaving;
 
-    Medics(CrewedShip ship,Settings rules) { super(ship,rules.manner,"heal"); this.rules=rules; }
+    Medics(CrewedShip ship,Settings rules) { this(ship,rules,"heal"); }
+    protected Medics(CrewedShip ship,Settings rules,String kind) { super(ship,rules.manner,kind); this.rules=rules; }
 
     @Override protected double room() { return 2; }
     private static boolean hurt(ServerPlayer p) { return p.getHealth()<p.getMaxHealth()*.75; }
-    private List<HullDamageData.Damage> leaks(ServerSubLevel ship) {
+    protected List<HullDamageData.Damage> leaks(ServerSubLevel ship) {
         if(ship==null || !rules.repair) return List.of();
         var id=ship.getUniqueId().toString();
         return HullDamageData.get(crew.level).damage.values().stream().filter(d->d.shipId().equals(id) && d.leaks()).toList();
     }
-    private double water(ServerSubLevel ship) {
+    protected double water(ServerSubLevel ship) {
         var hold=ship==null || !rules.repair?null:ShipFloodManager.status(crew.level,ship.getUniqueId().toString());
         return hold==null || hold.interiorCells()==0?0:hold.volume()/hold.interiorCells();
     }
@@ -62,12 +63,7 @@ final class Medics extends Social {
 
     @Override protected boolean serve(long now,double gap) {
         gesture(Role.CAPTAIN,Act.WAVE,ItemStack.EMPTY);
-        boolean bleeding=false;
-        for(var p:crew.level.players()) {
-            if(p.isSpectator() || !p.isAlive() || crew.hostile(p) || !hurt(p) || p.distanceToSqr(crew.position())>24*24) continue;
-            bleeding=true;
-            if(now>=dose) { dose=now+50; pour(p); }
-        }
+        boolean bleeding=nurse(now);
         var leaks=leaks(patient);
         boolean wet=patient!=null && !patient.isRemoved() && (!leaks.isEmpty() || water(patient)>.02);
         leaving|=now-met>2400;
@@ -83,9 +79,21 @@ final class Medics extends Social {
         }
         boolean away=crew.sailors.stream().anyMatch(Sailor::visiting);
         idle=bleeding || wet || away?now:idle==0?now:idle;
-        if(now-idle>60) { crew.shout("healed"); return false; }
+        if(now-idle>60) return after(now);
         return !(leaving && !away) && now-met<3400;
     }
+    /** Potions for whoever bleeds. True while somebody does. */
+    protected boolean nurse(long now) {
+        boolean bleeding=false;
+        for(var p:crew.level.players()) {
+            if(p.isSpectator() || !p.isAlive() || crew.hostile(p) || !hurt(p) || p.distanceToSqr(crew.position())>24*24) continue;
+            bleeding=true;
+            if(now>=dose) { dose=now+50; pour(p); }
+        }
+        return bleeding;
+    }
+    /** Dry, healed and everybody back aboard. False says goodbye. */
+    protected boolean after(long now) { crew.shout("healed"); return false; }
     private void mend(Sailor s,List<HullDamageData.Damage> leaks) {
         if(s.mob==null || s.flying() || s.free()) return;
         if(s.floor()!=patient) { s.show(Act.NONE,BlockPos.ZERO); crew.cross(s.mob,patient); return; }

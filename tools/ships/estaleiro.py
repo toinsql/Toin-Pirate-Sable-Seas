@@ -19,7 +19,9 @@ PROFILE = nbt.Bytes([16] * 17)
 
 # Massas do Sable, com as peças do mod. O resto pesa 1.
 KNOWN = {'mast': .28, 'mast_base': .28, 'mast_band': .35, 'yard': .24, 'cleat': .15, 'pulley': .18, 'sail_winch': .45, 'keel': 1.5,
-         'ratlines': .09, 'wind_chicken': .2, 'rudder': .4, 'campfire': 1, 'soul_campfire': 1}
+         'ratlines': .09, 'wind_chicken': .2, 'rudder': .4, 'campfire': 1, 'soul_campfire': 1, 'mast_hoop': .18, 'stay': .2, 'bowsprit': .35, 'beakhead': .3,
+         'cutwater': .5, 'figurehead': .5, 'ram': 1.5, 'bilge_pump': .5, 'fender': .15, 'ship_bell': .4, 'crows_nest': .3, 'binnacle': .3, 'bollard': .3, 'davit': .5,
+         'ship_lantern': .2, 'sweep': .3, 'scupper': 1, 'hawsehole': 1}
 FAINT = ('slab', 'stairs', 'fence', 'door', 'pane', 'lantern', 'ladder', 'wool', 'carpet', 'leaves', 'candle', 'chain', 'iron_bars', 'flower_pot',
          'end_rod', 'lightning_rod', 'sail')
 LIGHT = ('planks', 'log', '_wood', 'stem', 'hyphae', 'chest', 'barrel', 'shaft', 'bamboo_block', 'mosaic', 'seat', 'note_block', 'jukebox', 'lectern', 'loom',
@@ -28,7 +30,43 @@ STONE = ('stone', 'andesite', 'cobble', 'blackstone', 'basalt', 'deepslate')
 METAL = ('iron_block', 'gold_block', 'coal_block', 'lapis_block', 'emerald_block')
 NOTHING = ('banner', 'cobweb', 'tripwire', 'torch', 'potted', 'button', 'sign', 'head', 'skull', 'rail', 'azalea')
 THIN = ('fence', 'pane', 'lantern', 'cleat', 'mast', 'yard', 'pulley', 'ratlines', 'ladder', 'chain', 'bars', 'carpet', 'candle', 'trapdoor', 'door', 'rod',
-        'pot', 'rudder', 'keel', 'wheel', 'winch', 'campfire', 'bell', 'chicken') + NOTHING
+        'pot', 'rudder', 'keel', 'wheel', 'winch', 'campfire', 'bell', 'chicken', 'stay', 'bowsprit', 'beakhead', 'pump', 'fender', 'crows_nest', 'binnacle',
+        'bollard', 'davit', 'sweep', 'figurehead') + NOTHING
+
+# Velas de proa a popa: o corte que a bancada grava e os quatro cantos, com as mesmas contas de ForeAft.java. s corre para a popa, y sobe.
+FORE = ('gaff', 'bermuda', 'lateen', 'lug', 'junk', 'sprit', 'claw', 'jib', 'staysail')
+
+
+def corners(kind, w, h, rake=0):
+    return {
+        'gaff': ((.32, -.1), (.32 + .52 * w, .56 * w), (.32, .35 - h), (w, .35 - h)),
+        'bermuda': ((.3, -.05), (.55, 0), (.3, .35 - h), (w, .4 - h)),
+        'lateen': ((-.42 * w, -.62 * h), (.42 * w, .62 * h), (-.42 * w, -.62 * h), (.58 * w, .45 - h)),
+        'lug': ((-.24 * w, -.09 * w), (.66 * w, .25 * w), (-.2 * w, .4 - h), (.8 * w, .4 - h)),
+        'junk': ((-.2 * w, -.02 * w), (.62 * w, .32 * w), (-.2 * w, .4 - h), (.8 * w, .45 - h)),
+        'sprit': ((.3, -.1), (.86 * w, .34 * w), (.3, .5 - h), (w, .8 - h)),
+        'claw': ((-.12 * w, .5 - h), (.3 * w, .32 * h), (-.12 * w, .5 - h), (.88 * w, -.42 * h)),
+        'jib': ((rake * h, h), (rake * h, h), (.25 * rake + .1, .25), (w, .65)),
+        'staysail': ((rake * h * .62, h * .62), (rake * h + .12 * w, h * .94), (.25 * rake + .1, .3), (w, .45)),
+    }[kind]
+
+
+def cloth(kind, w, h, rake=0, angle=0, n=12):
+    """Pontos do pano no mundo do navio, contados do meio do bloco que segura a vela. angle leva a retranca para bombordo."""
+    a, b, c, d = corners(kind, w, h, rake)
+    t = math.radians(angle)
+    for j in range(n + 1):
+        for i in range(n + 1):
+            u, v = i / n, j / n
+            ls, ly = a[0] + (c[0] - a[0]) * v, a[1] + (c[1] - a[1]) * v
+            rs, ry = b[0] + (d[0] - b[0]) * v, b[1] + (d[1] - b[1]) * v
+            s, y = ls + (rs - ls) * u, ly + (ry - ly) * u
+            if kind in ('jib', 'staysail'):
+                # Gira em volta do estai, que se inclina para a popa.
+                foot = rake * y
+                yield -(s - foot) * math.sin(t), y, foot + (s - foot) * math.cos(t)
+            else:
+                yield -s * math.sin(t), y, s * math.cos(t)
 
 
 def mass_of(name):
@@ -59,6 +97,7 @@ class Yard:
     def __init__(self, name):
         self.name, self.blocks, self.data, self.glue, self.posts, self.marks = name, {}, {}, [], [], {}
         self.hull, self.hold, self.deck = set(), set(), set()
+        self.sails, self.order = [], 0
 
     # ------------------------------------------------------------ peças
     def put(self, x, y, z, name, tag=None, **props):
@@ -209,6 +248,85 @@ class Yard:
                 sx, sy, sz = s['sheet']
                 self.line((x + d * sx, sy, sz), 'cleat', hub, arm=-d, sheet=True, guides=lead)
         return bands
+
+    # ------------------------------------------------------------ velas de proa a popa
+    def _sail(self, x, y, z, block, kind, w, h, color, fabric, rake, order, **props):
+        self.put(x, y, z, RIG + block, {'id': RIG + 'rig', 'Hung': nbt.Byte(1), 'ReverseMount': nbt.Byte(0), 'HungAt': nbt.Long(order), 'Measured': nbt.Byte(0),
+                 'Cut': 5 + FORE.index(kind), 'Profile': PROFILE, 'Width': w, 'Height': h, 'Color': color, 'Fabric': fabric, 'Damage': 0, 'Tear': 0x8080, 'Angle': 12,
+                 'TrimTarget': 45, 'Sheeted': nbt.Byte(0), 'Rake': nbt.Float(rake), 'Opening': 60, 'Target': 60, 'Pressure': nbt.Float(0)}, facing='north', **props)
+        self.sails.append(((x, y, z), kind, w, h, rake, color))
+
+    def pole(self, z, high, sails=(), foot=0, x=0, color=0xF3E7CE, fabric=1, shrouds=()):
+        """Mastro com aros. sails: kind, y do aro, w, h, winch e sheets, que são os cunhos das escotas. shrouds: cunhos dos brandais."""
+        hoops = {s['y'] for s in sails}
+        band = max(hoops) + 1 if hoops and max(hoops) < high else high
+        for y in range(foot, high + 1):
+            kind = 'mast_base' if y == foot else 'mast_band' if y == band and shrouds else 'mast'
+            self.put(x, y, z, RIG + kind, {'id': RIG + 'rig'} if kind == 'mast_band' else None, facing='north')
+        for s in sails:
+            self.order += 1
+            self._sail(x, s['y'], z, 'mast_hoop', s['kind'], s['w'], s['h'], s.get('color', color), fabric, 0, self.order)
+            hub = (x, s['y'], z)
+            self.line(s['winch'], 'sail_winch', hub)
+            for at in s.get('sheets', ()):
+                self.line(at, 'cleat', hub)
+        for bx, by, bz in shrouds:
+            for d in (-1, 1):
+                self.line((x + d * bx, by, bz), 'cleat', (x, band, z))
+        return band
+
+    def rake(self, x, y, z):
+        """Quanto o estai que sai daqui se inclina até o topo do primeiro mastro atrás, como em RigFit.stay."""
+        for i in range(1, 21):
+            for top in range(28, 2, -1):
+                if self.blocks.get((x, y + top, z + i), ('',))[0] in (RIG + 'mast', RIG + 'mast_base', RIG + 'mast_band', RIG + 'mast_hoop'):
+                    return i / top, i, top
+        raise ValueError('sem mastro atrás do estai em %s' % self.name)
+
+    def jib(self, x, y, z, kind, w, h, color=0xF3E7CE, winch=None, fabric=1):
+        """Vela num estai ou na ponta do gurupés. Chame depois de levantar os mastros. Sem guincho, quem comanda é o beque."""
+        rake, run, rise = self.rake(x, y, z)
+        assert h <= rise - 1 and w <= (run * 4 // 3 if kind == 'jib' else run), (self.name, 'a vela de proa pede no máximo', run * 4 // 3, rise - 1)
+        self.order += 1
+        name, props = self.blocks.get((x, y, z), (RIG + 'stay', ()))
+        self._sail(x, y, z, name.split(':')[1], kind, w, h, color, fabric, rake, self.order, **{k: v for k, v in props if k != 'facing'})
+        if winch:
+            self.line(winch, 'sail_winch', (x, y, z))
+
+    def bowsprit(self, y, z, length, x=0):
+        """Do convés para a frente. Devolve a ponta, onde vai a bujarrona."""
+        for i in range(length):
+            self.put(x, y, z - i, RIG + 'bowsprit', {'id': RIG + 'rig'}, facing='north', on=i == length - 1)
+        return x, y, z - length + 1
+
+    # ------------------------------------------------------------ peças de proa e de convés
+    def fit(self, x, y, z, kind, facing='north', **props):
+        quiet = ('cutwater', 'ram', 'fender')
+        self.put(x, y, z, RIG + kind, None if kind in quiet else {'id': RIG + 'rig'}, facing=facing, **props)
+
+    def lantern(self, x, y, z, glass=0, facing='north'):
+        self.fit(x, y, z, 'ship_lantern', facing, style=glass, on=False)
+
+    def abreast(self, x, y, z, kind, **props):
+        """Nos dois bordos, virado para fora."""
+        self.fit(x, y, z, kind, 'east', **props)
+        self.fit(-x, y, z, kind, 'west', **props)
+
+    def davit(self, x, y, z, boat='oak_boat'):
+        for s in (1, -1):
+            self.put(s * x, y, z, RIG + 'davit', {'id': RIG + 'rig', 'Stowed': {'id': MC + boat, 'count': 1}}, facing='east' if s > 0 else 'west')
+
+    def clash(self):
+        """Blocos sólidos no caminho das velas de proa a popa, com a retranca no meio e aberta para os dois lados."""
+        hit = {}
+        for (x, y, z), kind, w, h, rake, _ in self.sails:
+            for angle in (0, 25, -25, 50, -50):
+                for a, b, c in cloth(kind, w, h, rake, angle):
+                    p = math.floor(x + .5 + a), math.floor(y + .5 + b), math.floor(z + .5 + c)
+                    name = self.blocks.get(p, ('',))[0]
+                    if name and p != (x, y, z) and not any(k in name for k in NOTHING + ('mast', 'yard', 'ratlines', 'lantern', 'candle', 'pot', 'pulley', 'cleat', 'winch')):
+                        hit.setdefault(kind, set()).add((p, angle))
+        return {k: sorted(v) for k, v in hit.items()}
 
     def flag(self, x, y, z, color, patterns=(), rotation=8):
         self.put(x, y, z, color + '_banner', {'id': MC + 'banner', 'patterns': [{'pattern': MC + p, 'color': c} for p, c in patterns]}, rotation=rotation)

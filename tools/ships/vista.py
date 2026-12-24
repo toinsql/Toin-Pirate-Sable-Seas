@@ -11,6 +11,9 @@ OTHER = {'cannon': (62, 64, 70), 'yard': (120, 78, 44), 'mast': (134, 92, 54), '
          'pulley': (90, 60, 40), 'winch': (110, 80, 50), 'keel': (90, 60, 40), 'shaft': (150, 150, 140), 'bearing': (150, 130, 110), 'stone': (125, 125, 125),
          'bone': (225, 220, 195), 'campfire': (230, 120, 40), 'bell': (240, 200, 70), 'leaves': (55, 90, 45), 'glowstone': (250, 220, 130), 'iron': (215, 215, 215),
          'hay': (200, 170, 30), 'chain': (60, 66, 80), 'cobweb': (225, 228, 230), 'blackstone': (45, 40, 48), 'coal': (20, 20, 20), 'gold': (250, 210, 60),
+         'sweep': (180, 130, 80), 'bowsprit': (134, 92, 54), 'stay': (134, 92, 54), 'beakhead': (150, 105, 60), 'cutwater': (110, 70, 40), 'ram': (90, 95, 105), 'figurehead': (220, 170, 60),
+         'bilge_pump': (120, 125, 130), 'bollard': (80, 85, 90), 'binnacle': (200, 150, 60), 'davit': (120, 80, 45), 'crows_nest': (130, 90, 50), 'fender': (170, 140, 90), 'scupper': (110, 80, 50),
+         'hawsehole': (90, 90, 95), 'ship_bell': (240, 200, 70), 'ship_lantern': (250, 200, 90),
          'andesite': (135, 136, 137), 'andesite_encased': (140, 130, 120), 'note_block': (100, 67, 50), 'jukebox': (110, 75, 55), 'snow': (248, 252, 252)}
 
 
@@ -43,6 +46,16 @@ def shapes(name, props):
         return [(.35, 0, .35, .65, 1, .65)]
     if any(k in s for k in ('mast', 'yard')):
         return [(.3, 0, .3, .7, 1, .7)] if 'mast' in s else [(0, .35, .35, 1, .65, .65)]
+    if 'sweep' in s:
+        return [(.25, 0, .25, .75, .6, .75), (1, -.8, .4, 3.6, -.6, .6) if p.get('facing') == 'east' else (-2.6, -.8, .4, 0, -.6, .6)]
+    if 'cutwater' in s or 'ram' in s:
+        return [(.3, .1, 0, .7, .9, 1)]
+    if any(k in s for k in ('bowsprit', 'stay')):
+        return [(.3, .3, 0, .7, .7, 1)]
+    if 'beakhead' in s:
+        return [(0, .8, 0, 1, 1, 1)]
+    if any(k in s for k in ('bollard', 'binnacle', 'pump', 'fender', 'figurehead')):
+        return [(.25, 0, .25, .75, .9, .75)]
     if any(k in s for k in ('cleat', 'pulley', 'lantern', 'chain', 'shaft', 'bell', 'head', 'skull', 'pot', 'candle', 'rod', 'button', 'torch')):
         return [(.3, .1, .3, .7, .7, .7)]
     if 'banner' in s:
@@ -65,6 +78,11 @@ def view(yard, turn, level, scale=12, cloth=True):
             w, h = tag['Width'], tag['Height']
             for row in range(h * 2):
                 boxes.append((x + .5 - w / 2, y + .3 - (row + 1) / 2, z + .3 - .25 * (1 - ((row - h) / h) ** 2), x + .5 + w / 2, y + .3 - row / 2, z + .5, (v >> 16 & 255, v >> 8 & 255, v & 255)))
+    if cloth:
+        from estaleiro import cloth as pano
+        for (x, y, z), kind, w, h, rake, v in yard.sails:
+            for a, b, c in pano(kind, w, h, rake, 20, 14):
+                boxes.append((x + .3 + a, y + .3 + b, z + .3 + c, x + .7 + a, y + .7 + b, z + .7 + c, (v >> 16 & 255, v >> 8 & 255, v & 255)))
     faces = []
     for x0, y0, z0, x1, y1, z1, c in boxes:
         (a0, b0), (a1, b1) = rot(x0, z0), rot(x1, z1)

@@ -73,8 +73,10 @@ final class Sailor {
     }
     boolean free() { return loose>0; }
     boolean ready() { return mob!=null && mob.isAlive() && !free() && !visiting(); }
-    boolean visiting() { return abroad!=null || leap!=null; }
-    boolean flying() { return leap!=null; }
+    boolean visiting() { return abroad!=null || leap!=null || dive!=null; }
+    boolean flying() { return leap!=null || dive!=null; }
+    /** Down on the bank, holding their breath. */
+    boolean under() { return dive!=null; }
     ServerSubLevel floor() { return abroad!=null?abroad:crew.ship; }
     DeckMap deck() { return abroad!=null?ground:crew.deck; }
     Vec3 world() { return world(floor(),local); }
@@ -140,6 +142,65 @@ final class Sailor {
         leap=new Leap(floor(),local,to,map,end,(int)Math.clamp(far*2.2,7,26));
         crew.level.playSound(null,mob.getX(),mob.getY(),mob.getZ(),net.minecraft.sounds.SoundEvents.GOAT_LONG_JUMP,net.minecraft.sounds.SoundSource.HOSTILE,.7f,.9f+crew.level.random.nextFloat()*.2f);
     }
+    /** One breath: over the rail, down to the bottom, a while down there and up again. */
+    private static final class Dive {
+        static final int LEAP=15,SINK=46;
+        final Vec3 out;
+        final double floor;
+        final int stay;
+        final Runnable back;
+        Vec3 spot;
+        int time;
+        Dive(Vec3 out,double floor,int stay,Runnable back) { this.out=out; this.floor=floor; this.stay=stay; this.back=back; }
+    }
+    private Dive dive;
+    void dive(Vec3 out,double floor,int stay,Runnable back) {
+        if(visiting() || mob==null) return;
+        berth=local;
+        path=List.of();
+        goal=null;
+        dive=new Dive(out,floor,stay,back);
+    }
+    private void plunge() {
+        int t=++dive.time,down=Dive.LEAP+Dive.SINK,up=down+dive.stay,top=up+Dive.SINK;
+        var rail=world(crew.ship,berth);
+        var side=world(crew.ship,berth.add(dive.out));
+        var water=new Vec3(side.x,crew.fleet.surface(side.x,side.y,side.z)-.9,side.z);
+        var random=crew.level.random;
+        if(dive.spot==null) dive.spot=new Vec3(side.x+random.nextGaussian()*2,Math.min(dive.floor,water.y-1.5),side.z+random.nextGaussian()*2);
+        Vec3 at;
+        if(t<=Dive.LEAP) at=arc(rail,water,t/(double)Dive.LEAP);
+        else if(t<=down) at=water.lerp(dive.spot,ease((t-Dive.LEAP)/(double)Dive.SINK));
+        else if(t<=up) at=dive.spot.add(Math.sin(t*.06)*1.1,Math.sin(t*.13)*.2,Math.cos(t*.05)*1.1);
+        else if(t<=top) at=dive.spot.lerp(water,ease((t-up)/(double)Dive.SINK));
+        else at=arc(water,rail,Math.min(1,(t-top)/(double)Dive.LEAP));
+        boolean wet=t>Dive.LEAP && t<=top;
+        var way=at.subtract(mob.position());
+        mob.setPos(at.x,at.y,at.z);
+        mob.setDeltaMovement(Vec3.ZERO);
+        mob.resetFallDistance();
+        mob.setAirSupply(mob.getMaxAirSupply());
+        ((EntityMovementExtension)mob).sable$setTrackingSubLevel(null);
+        if(way.horizontalDistanceSqr()>1e-4) {
+            float yaw=(float)Seamanship.heading(way.x,way.z);
+            mob.setYRot(yaw); mob.setYBodyRot(yaw); mob.setYHeadRot(yaw);
+        }
+        show(wet?Act.SWIM:Act.NONE,BlockPos.ZERO);
+        if(t==Dive.LEAP || t==top) {
+            crew.level.sendParticles(net.minecraft.core.particles.ParticleTypes.SPLASH,at.x,water.y+1,at.z,40,.5,.1,.5,.25);
+            crew.level.playSound(null,at.x,at.y,at.z,SoundEvents.PLAYER_SPLASH,SoundSource.NEUTRAL,.7f,.9f+random.nextFloat()*.2f);
+        }
+        if(wet && t%5==0) crew.level.sendParticles(net.minecraft.core.particles.ParticleTypes.BUBBLE,at.x,at.y+mob.getBbHeight(),at.z,4,.2,.2,.2,.03);
+        if(t<top+Dive.LEAP) return;
+        var back=dive.back;
+        dive=null;
+        local=berth;
+        show(Act.NONE,BlockPos.ZERO);
+        hold();
+        back.run();
+    }
+    private static double ease(double t) { return t*t*(3-2*t); }
+    private static Vec3 arc(Vec3 from,Vec3 to,double t) { return from.lerp(to,t).add(0,4*1.3*t*(1-t),0); }
     private void fly() {
         var from=leap.from.isRemoved()?mob.position():world(leap.from,leap.start);
         if(leap.to.isRemoved()) { leap=null; home(); return; }
@@ -199,6 +260,7 @@ final class Sailor {
         if(!mob.isAlive()) return false;
         if(abroad!=null && abroad.isRemoved()) home();
         if(leap!=null) { fly(); return true; }
+        if(dive!=null) { plunge(); return true; }
         if(free()) return liberty();
         step();
         if(!watched && (crew.level.getGameTime()+mob.getId())%10!=0) return true;
@@ -308,6 +370,7 @@ final class Sailor {
         rearm();
         spill();
         leap=null;
+        dive=null;
         mob.setNoAi(false);
         mob.getPersistentData().remove(TAG);
     }

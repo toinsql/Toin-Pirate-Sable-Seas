@@ -31,6 +31,12 @@ public final class Habits {
         add("ram",FireShip.Settings.CODEC,FireShip::new);
         add("hunt",MonsterHunt.Settings.CODEC,MonsterHunt::new);
         add("guard",Patrol.Settings.CODEC,Patrol::new);
+        add("spur",Spur.Settings.CODEC,Spur::new);
+        add("board",Boarders.Settings.CODEC,Boarders::new);
+        add("dive",Divers.Settings.CODEC,Divers::new);
+        add("salvage",Salvage.Settings.CODEC,Salvage::new);
+        add("race",Regatta.Settings.CODEC,Regatta::new);
+        add("beacon",Beacon.Settings.CODEC,Beacon::new);
     }
     private Habits() {}
     private static <T> void add(String name,MapCodec<T> settings,ShipHabit.Factory<T> factory) {
