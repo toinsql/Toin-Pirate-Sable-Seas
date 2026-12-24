@@ -228,11 +228,24 @@ public final class WaterTrials {
         var ships=new ArrayList<CrewShip>();
         var beasts=new ArrayList<Giant>();
         double[] worst={0,0,0};
+        // A real server rests between two ticks, and that is when the water is worked out. The test server never rests by itself.
         var tick=List.of(new ArrayList<Double>(),new ArrayList<Double>());
+        int[] now={0};
+        long[] begun={0};
+        java.util.function.Consumer<net.neoforged.neoforge.event.tick.ServerTickEvent.Pre> pre=e->begun[0]=System.nanoTime();
+        java.util.function.Consumer<net.neoforged.neoforge.event.tick.ServerTickEvent.Post> post=e->{
+            int t=now[0];
+            if(t<900 || t>=2100) return;
+            if(t<1500 || t>1600) tick.get(t<1500?0:1).add((System.nanoTime()-begun[0])/1e6);
+            try { Thread.sleep(12); } catch(InterruptedException stop) { Thread.currentThread().interrupt(); }
+        };
+        var bus=net.neoforged.neoforge.common.NeoForge.EVENT_BUS;
+        bus.addListener(net.neoforged.bus.api.EventPriority.HIGHEST,false,net.neoforged.neoforge.event.tick.ServerTickEvent.Pre.class,pre);
+        bus.addListener(net.neoforged.bus.api.EventPriority.LOWEST,false,net.neoforged.neoforge.event.tick.ServerTickEvent.Post.class,post);
         run(test,2100,t->{
             // The same ships and giants once more, on the ocean as it was before.
             if(t==1500) set("enabled",false);
-            if(t>900 && t%100==0 && t!=1500 && t!=1600) tick.get(t<=1500?0:1).add(Arrays.stream(l.getServer().getTickTimesNanos()).average().orElse(0)/1e6);
+            now[0]=t;
             if(t==0) for(int i=0;i<4;i++) ships.add(corsair(l,220+(i%2)*110,70+(i/2)*140,45*i,true));
             if(t==200) for(var name:List.of("baleia","krakhul","tartaruga","cipactra")) {
                 var g=Giants.spawn(l,Kind.get(name),new Vec3(260+beasts.size()*30,SEA,110+beasts.size()*30),beasts.size()*90,true);
@@ -243,7 +256,7 @@ public final class WaterTrials {
             if(t>300 && t%240==0) for(var g:beasts) g.act(1+(t/240)%3);
             if(t<2100) return;
             set("enabled",true);
-            say("peso: o servidor inteiro leva %s ms por tique com a agua viva e %s sem",tick.get(0).stream().map(x->String.format(Locale.ROOT,"%.1f",x)).toList(),tick.get(1).stream().map(x->String.format(Locale.ROOT,"%.1f",x)).toList());
+            for(int i=0;i<2;i++) { var all=tick.get(i); Collections.sort(all); say("peso: servidor inteiro %s agua viva, mediana %.2f p95 %.2f pico %.2f ms por tique",i==0?"com":"sem",all.get(all.size()/2),all.get(all.size()*95/100),all.getLast()); }
             say("peso: no pior momento %.0f us por tique com %.0f pedacos, crista de %.2f",worst[0],worst[1],worst[2]);
             for(var g:beasts) g.discard();
             for(var s:ships) { s.disband(); OpenSea.drop(s.ship); }
