@@ -1,14 +1,18 @@
 // tools/ship-test/fetch-cannons.sh run/cannons
 // ./gradlew -I tools/verify-ships.gradle runShipTest --no-daemon
+// ./gradlew -I tools/verify-ships.gradle runShipTest -Psuite=sea -Ptests=ancora,cascos --no-daemon
+//   -PextraMods=run/extra   põe outros mods junto; -PbrokenLogs quebra #minecraft:logs como no modpack do Toin
 // ./gradlew -I tools/verify-ships.gradle runShipGallery -Pscenes=retrato,duelo --no-daemon
 gradle.beforeProject { project ->
     project.pluginManager.withPlugin('net.neoforged.moddev') {
         project.sourceSets.main.java.srcDir('tools/ship-test')
+        if(project.hasProperty('brokenLogs')) project.sourceSets.main.resources.srcDir('tools/ship-test/broken-logs')
         def cannons = project.providers.gradleProperty('cannons').orElse('run/cannons')
         def mods = { name, dir, extra ->
             project.tasks.register(name, Copy) {
                 from('run/mods') { include 'create*.jar', 'sable*.jar', 'player-animation*.jar' }
                 if(!project.hasProperty('noCannons')) from(cannons) { include '*.jar' }
+                if(project.hasProperty('extraMods')) from(project.property('extraMods')) { include '*.jar' }
                 into(dir.map { it.dir('mods') })
                 doLast { extra(dir.get()) }
             }
@@ -18,7 +22,7 @@ gradle.beforeProject { project ->
         project.neoForge.runs.create('shipTest') {
             type = 'gameTestServer'
             gameDirectory.set(testDir)
-            systemProperty('neoforge.enabledGameTestNamespaces', 'sableseas_ships,minecraft')
+            systemProperty('neoforge.enabledGameTestNamespaces', (project.findProperty('suite')=='sea'?'sableseas_sea':'sableseas_ships')+',minecraft')
             systemProperty('sableseas.shipTests', project.findProperty('tests')?.toString() ?: '')
             taskBefore(testMods)
         }

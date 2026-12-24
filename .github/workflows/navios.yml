@@ -1,6 +1,9 @@
 # Compila e testa a cópia "navios-tripulados" (só esta branch dispara).
 #   [mar]             testes de navegação que o mod já tinha
 #   [navios]          testes dos navios com tripulação; [navios:duelo,posse] escolhe alguns
+#   [casco]           casco, mar aberto, âncora, porto, Nether; [casco:ancora,porto] escolhe alguns
+#   [casco+mod:slug]  o mesmo com um mod do Modrinth junto; [casco+toras] com #minecraft:logs quebrada
+#   [mod:slug]        por onde um mod do Modrinth mexe na física dos navios
 #   [fotos:retrato]   cenas no jogo, com fotos, uma máquina por cena
 #   [api:pkg.Classe]  assinaturas de classes do Minecraft/NeoForge
 # Os resultados vão para as branches ci/<trabalho>.
@@ -31,6 +34,7 @@ jobs:
             case "$line" in *'[navios]'*) echo navios;; esac
             tests=$(pick navios); [ -n "$tests" ] && echo "navios:$tests"
             pick fotos | tr ',' '\n' | sed 's/^/fotos:/'
+            printf '%s' "$line" | grep -o '\[casco[^]]*\]\|\[mod:[^]]*\]' | tr -d '[]' || true
           } | grep -v ':$' | jq -R . | jq -sc . | sed 's/^/jobs=/' >> "$GITHUB_OUTPUT"
   run:
     needs: plan
@@ -73,6 +77,21 @@ jobs:
             navios)
               [ "$what" = navios ] && what=
               timeout 1800 ./gradlew -I tools/verify-ships.gradle runShipTest "-Ptests=$what" --console=plain > out/run.log 2>&1 || echo "exit $?" >> out/run.log ;;
+            casco*)
+              extra=
+              [ "$what" = "$kind" ] && what=
+              if [ "$kind" = casco+mod ]; then tools/ship-test/fetch-mod.sh run/extra "${what%%/*}"; extra=-PextraMods=run/extra; case "$what" in */*) what=${what#*/} ;; *) what= ;; esac; fi
+              [ "$kind" = casco+toras ] && extra=-PbrokenLogs
+              timeout 2400 ./gradlew -I tools/verify-ships.gradle runShipTest -Psuite=sea "-Ptests=$what" $extra --console=plain > out/run.log 2>&1 || echo "exit $?" >> out/run.log ;;
+            mod)
+              tools/ship-test/fetch-mod.sh run/extra "$what"
+              for jar in run/extra/*.jar; do
+                unzip -l "$jar" | awk '{print $4}' | grep -E '\.class$|mixins.*json|\.toml$' | grep -iE 'buoy|water|physic|boat|ballast|mixin|toml|Main|Mod\.class' | head -200
+                for c in $(unzip -l "$jar" | awk '{print $4}' | grep '\.class$'); do
+                  javap -p -c -cp "$jar:$(ls run/mods/sable-neo*.jar)" "$(printf '%s' "${c%.class}" | tr / .)" 2>/dev/null \
+                    | grep -E 'RigidBodyHandle\.(apply|add)|ForceTotal|applyImpulse|queueForce' | sed "s|^ *[0-9]*: |${c%.class}: |" | cut -c1-260
+                done | sort | uniq -c
+              done > out/mod.txt 2>&1 || true ;;
             fotos)
               sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils libopenal1 pngquant >/dev/null
               export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe ALSOFT_DRIVERS=null
@@ -81,7 +100,7 @@ jobs:
               find out/fotos -name '*.png' -print0 | xargs -0 -r -n 20 -P 4 pngquant --force --ext .png --quality 75-95 --speed 4 || true ;;
           esac
           find build -path '*crash-reports*' -name '*.txt' -exec cp {} out/ \; || true
-          grep -E 'NAVIOS|GameTest|FAIL|PASS|Exception|Caused by|at com.toin' out/run.log | tail -150 || true
+          grep -E 'NAVIOS|^MAR |GameTest|FAIL|PASS|Exception|Caused by|at com.toin' out/run.log | tail -150 || true
       - name: Hand the results over
         if: ${{ !cancelled() }}
         env:
