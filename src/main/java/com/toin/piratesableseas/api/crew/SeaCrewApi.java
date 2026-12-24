@@ -33,12 +33,12 @@ public final class SeaCrewApi {
      * Your own robbery system for thief ships, for "robbery": "yourmod:name" in the ship file or "system" in sableseas-crew.toml.
      * The thieves keep sailing, sneaking and running away by themselves. What they may take and what it means is yours.
      */
-    public static void registerRobbery(ResourceLocation id,Robbery robbery) { Thieves.register(id,robbery); }
+    public static void registerRobbery(ResourceLocation id,Robbery robbery) { CrewFleet.registerRobbery(id,robbery); }
 
     /** How much the coast guard wants this player, 0 for an honest sailor. */
-    public static double wanted(ServerPlayer player) { return SeaLedger.points(player.serverLevel(),player.getUUID()); }
+    public static double wanted(ServerPlayer player) { return CrewFleet.wanted(player); }
     /** Adds to it, or takes away with a negative number. */
-    public static void wanted(ServerPlayer player,double points) { SeaLedger.crime(player,points); }
+    public static void wanted(ServerPlayer player,double points) { CrewFleet.accuse(player,points); }
 
     /** Launches a ship on the water at that column. Empty when unknown, cancelled or without water. */
     public static Optional<CrewedShip> spawn(ServerLevel level,ResourceLocation ship,Vec3 at,float heading) {

@@ -64,6 +64,9 @@ public final class CrewFleet {
     public static CrewedShip crew(SubLevel ship) {
         return ship.getLevel() instanceof ServerLevel level && FLEETS.containsKey(level)?of(level).at(ship):null;
     }
+    public static void registerRobbery(ResourceLocation id,Robbery robbery) { Thieves.register(id,robbery); }
+    public static double wanted(ServerPlayer player) { return SeaLedger.points(player.serverLevel(),player.getUUID()); }
+    public static void accuse(ServerPlayer player,double points) { SeaLedger.crime(player,points); }
     public static void registerBrain(ResourceLocation id,CaptainBrain.Factory brain) { BRAINS.put(id,brain); }
     public static boolean command(CrewedShip ship,ResourceLocation id) {
         if(!(ship instanceof CrewShip crew)) return false;
