@@ -322,7 +322,7 @@ public final class OpenSea {
                 var m=all.get(i);
                 if(i==0 && m.capstan.hasRope()) say("ancora raio do cabo %.3f",m.capstan.getBehavior().getOwnedStrand().getCollisionRadius());
                 if(i%2==1) RigidBodyHandle.of(m.hull.ship).addLinearAndAngularVelocity(new Vector3d(0,0,-4),new Vector3d());
-                if(m.capstan.hasRope()) m.capstan.toggle();
+                if(m.capstan.hasRope() && !flag("quieta")) m.capstan.toggle();
             }
         });
         for(int t=151;t<=2200;t+=1) { int now=t; test.runAfterDelay(t,()->{
@@ -362,7 +362,7 @@ public final class OpenSea {
             for(var m:all) {
                 if(m.lost) bad.add(m.place+" perdeu o cabo");
                 if(flag("corta")) m.capstan.getBehavior().destroyRope(null,null,false);
-                if(m.edge) { drop(m.hull.ship); continue; }
+                if(m.edge) { if(flag("tudo")) { var h=body(l,m); if(h!=null) drop(h); } drop(m.hull.ship); continue; }
                 if(m.mean/m.n<mean-.6 || m.deepest<loose[0]-1.5) bad.add(m.place+" puxou o navio pra baixo ("+m.mean/m.n+", "+m.deepest+")");
                 if(m.hull.tilt>45) bad.add(m.place+" quase virou ("+m.hull.tilt+")");
                 if(m.floating) bad.add(m.place+" ficou presa no meio da agua");
@@ -600,6 +600,7 @@ public final class OpenSea {
             say("memoria depois: agua %.2f de %.2f, quilha %.2f",b0.water(l),was[0],b0.keel(l));
             if(Math.abs(b0.water(l)-was[0])>was[0]*.25+.5) bad.add("a agua do porao mudou de "+was[0]+" para "+b0.water(l));
             if(b0.keel(l)<-4) bad.add("o navio com agua afundou na volta");
+            if(flag("tudo")) for(var m:all) { var h=m.capstan==null?null:body(l,m); if(h!=null) drop(h); }
             for(var id:ids) if(box.getSubLevel(id) instanceof ServerSubLevel ship) drop(ship);
             OceanCurrents.setEnabled(true);
             test.assertTrue(bad.isEmpty(),bad.toString());
