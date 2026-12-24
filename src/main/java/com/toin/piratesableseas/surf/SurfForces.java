@@ -80,6 +80,8 @@ public final class SurfForces {
             return false;
         }
         if (!SurfWater.sample(level, self.getX(), self.getZ(), tick, 0, s.sample)) return false;
+        // Water in a hold goes nowhere without its ship.
+        if (HullInteriorQuery.isFloodInterior(level, self.getX(), self.getY() + 0.1, self.getZ())) return true;
         var v = self.getDeltaMovement();
         double x = (s.sample.flowX + s.sample.boreX) / 20 - v.x, z = (s.sample.flowZ + s.sample.boreZ) / 20 - v.z;
         self.setDeltaMovement(v.add(Mth.clamp(x * 0.12, -MOST, MOST), 0, Mth.clamp(z * 0.12, -MOST, MOST)));

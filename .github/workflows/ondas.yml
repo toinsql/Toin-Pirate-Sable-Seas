@@ -2,7 +2,7 @@
 #   [fotos:praia,terra]  cenas no jogo, com fotos, uma máquina por cena
 #   [fotos:praia+iris]   a mesma cena com Sodium e Iris instalados
 #   [fotos:vitrine+bsl-shaders]  com um pacote de shaders do Modrinth no perfil mais leve
-#   [servidor]           os testes de mar e de navios que já existiam, num servidor dedicado com as ondas dentro
+#   [servidor]           os testes de mar, de navios e de casco que já existiam, num servidor dedicado com as ondas dentro
 #   [fisica:tudo]        a física na praia, num servidor dedicado; [fisica:soltos+cascos,custo] escolhe e divide
 #   [api:pkg.Classe]     assinaturas de classes do Minecraft/NeoForge
 # Os resultados vão para as branches ondas-ci/<trabalho>, separadas das outras tarefas.
@@ -27,10 +27,11 @@ jobs:
           line=$(printf '%s' "$MSG" | tr '\n' ' ')
           {
             echo build
-            case "$line" in *'[servidor]'*) echo servidor:mar; echo servidor:navios;; esac
+            case "$line" in *'[servidor]'*) echo servidor:mar; echo servidor:navios; echo servidor:casco;; esac
             printf '%s' "$line" | sed -n 's/.*\[fotos:\([A-Za-z0-9_,+-]*\)\].*/\1/p' | tr ',' '\n' | sed 's/^/fotos:/'
+            echo
             printf '%s' "$line" | sed -n 's/.*\[fisica:\([a-z,+]*\)\].*/\1/p' | tr ',' '\n' | sed 's/^/fisica:/'
-          } | grep -v ':$' | jq -R . | jq -sc . | sed 's/^/jobs=/' >> "$GITHUB_OUTPUT"
+          } | grep -v ':$\|^$' | jq -R . | jq -sc . | sed 's/^/jobs=/' >> "$GITHUB_OUTPUT"
   run:
     needs: plan
     runs-on: ubuntu-latest
@@ -72,8 +73,9 @@ jobs:
             case "$what" in
               mar) timeout 1800 ./gradlew -I tools/verify-navigation.gradle runNavigationTest --console=plain > out/run.log 2>&1 || echo "exit $?" >> out/run.log ;;
               navios) timeout 1800 ./gradlew -I tools/verify-ships.gradle runShipTest "-Ptests=" --console=plain > out/run.log 2>&1 || echo "exit $?" >> out/run.log ;;
+              casco) timeout 1800 ./gradlew -I tools/verify-ships.gradle runShipTest -Psuite=sea -Ptests=corrente,cascos,custo,tripulado,ancora --console=plain > out/run.log 2>&1 || echo "exit $?" >> out/run.log ;;
             esac
-            grep -E 'NAVIOS|GameTest|FAIL|PASS|tests? (passed|failed)|Exception|Caused by|exit ' out/run.log | tail -150 || true
+            grep -E 'NAVIOS|MAR |GameTest|FAIL|PASS|tests? (passed|failed)|Exception|Caused by|exit ' out/run.log | tail -150 || true
             exit 0
           fi
           if [ "${JOB%%:*}" = fisica ]; then
