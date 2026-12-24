@@ -20,6 +20,7 @@ final class FleetGallery {
             case "frota1" -> portraits("canoe","skiff","fisher","thief","courier");
             case "frota2" -> portraits("trader","cutter","healer","gunboat","fireship");
             case "frota3" -> portraits("hunter","bards","noel","smuggler");
+            case "guarda" -> portraits("cutter");
             case "assalto" -> robbery("trader",false);
             case "abordagem" -> robbery("noel",true);
             case "festa" -> visit("bards",13_600,900,Items.AIR);

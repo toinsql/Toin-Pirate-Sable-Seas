@@ -132,9 +132,11 @@ final class Medics extends Social {
         if(mob==null || potion==null) return;
         var bottle=new ThrownPotion(crew.level,mob);
         bottle.setItem(PotionContents.createItemStack(Items.SPLASH_POTION,potion));
-        var lead=crew.motion(p).scale(10);
-        double x=p.getX()+lead.x-mob.getX(),y=p.getEyeY()-1.1-mob.getEyeY(),z=p.getZ()+lead.z-mob.getZ(),far=Math.hypot(x,z);
-        bottle.shoot(x,y+far*.2,z,.8f,2);
+        // Harder the farther they are, and high enough to come down at their feet.
+        double far=Math.hypot(p.getX()-mob.getX(),p.getZ()-mob.getZ()),speed=Math.min(2,.6+far*.065),time=far/speed;
+        var lead=crew.motion(p).scale(time);
+        double x=p.getX()+lead.x-mob.getX(),y=p.getY()+.4+lead.y-mob.getEyeY(),z=p.getZ()+lead.z-mob.getZ();
+        bottle.shoot(x,y+.027*time*time,z,(float)speed,1);
         crew.level.addFreshEntity(bottle);
         mob.swing(InteractionHand.MAIN_HAND,true);
         crew.level.playSound(null,mob.blockPosition(),SoundEvents.WITCH_THROW,SoundSource.NEUTRAL,1,1.2f);
