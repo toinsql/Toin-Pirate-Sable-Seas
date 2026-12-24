@@ -80,7 +80,7 @@ case "$kind" in
   cena|cena+iris|cena+pacote)
     extra=(); [ "$kind" = cena+iris ] && extra=(-Pshaders)
     if [ "$kind" = cena+pacote ]; then python3 tools/giants/shader-profile.py "${what%%/*}" build/maneuver-gallery | tee out/pacote.txt; what=${what#*/}; extra=(-Pshaders -Prate=5); fi
-    case "$what" in *filme*) extra+=(-Prate=3) ;; postos) extra+=(-Prate=7) ;; esac
+    case "$what" in *filme*) extra+=(-Prate=3) ;; postos*) extra+=(-Prate=7) ;; esac
     run 2700 tools/manobras/verify.gradle runManeuverGallery "-Pscene=$what" "${extra[@]}"; shots=build/maneuver-gallery/screenshots ;;
   rede) lan tools/verify-lan.gradle ;;
   rede+monstros) lan tools/giants/verify-giants-lan.gradle ;;

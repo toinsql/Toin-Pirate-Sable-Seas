@@ -9,6 +9,7 @@ import net.minecraft.core.*;
 import net.minecraft.server.level.*;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.*;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.levelgen.WorldOptions;
@@ -67,12 +68,13 @@ public final class ManeuverGallery {
         var act=client;
         if(act!=null) { client=null; act.accept(mc); }
         if(lessons>=0) lessons(mc);
+        if(school>=0) school(mc);
         var name=wanted;
         if(name!=null) {
             wanted=null;
             Screenshot.grab(mc.gameDirectory,SCENE+"-"+name+".png",mc.getMainRenderTarget(),c->say("foto "+name+" fps "+mc.getFps()));
         }
-        if(done==0 && lessons<0) {
+        if(done==0 && lessons<0 && school<0) {
             // Fechar com chunk ainda nascendo às vezes prende o próprio Minecraft num laço. As fotos já estão no disco.
             var end=new Thread(()->{ try { Thread.sleep(40_000); } catch(InterruptedException stop) { return; } say("saiu sem esperar o mundo fechar"); Runtime.getRuntime().halt(0); },"fim da cena");
             end.setDaemon(true); end.start();
@@ -138,6 +140,10 @@ public final class ManeuverGallery {
             case "filme" -> movie();
             case "molde" -> loft();
             case "cutelo" -> studs();
+            case "pecas" -> pieces();
+            case "postos2" -> moreStations();
+            case "aba" -> shelf();
+            case "aulas1","aulas2","aulas3" -> { at(160,l->client=mc->school=0); at(175,l->{}); }
             default -> say("cena desconhecida "+SCENE);
         }
     }
@@ -292,6 +298,159 @@ public final class ManeuverGallery {
             case 790 -> wanted="ponder-remo-girando";
             case 800 -> { lessons=-1; mc.setScreen(null); }
         }
+    }
+    /** Cada aula inteira, com uma foto por fala. O item é o que abre a aula, e o número é a posição dela na lista desse item. */
+    private static final String[] LESSONS={"sail_loft","yard","mast_hoop","yard/1","mast_base","cleat/1","rudder",
+            "binnacle","wind_chicken","sweep","cutwater","bowsprit/1","figurehead/1","bilge_pump","crows_nest","bollard","davit","anchor","hull_panel","obsidian_propeller","repair_plank"};
+    private static int school=-1,line,pause;
+    private static void school(Minecraft mc) {
+        int part=SCENE.charAt(SCENE.length()-1)-'1';
+        int n=part*7+school;
+        if(school>=7) {
+            if(pause==0) mc.setScreen(new net.createmod.ponder.foundation.ui.PonderTagScreen(net.minecraft.resources.ResourceLocation.parse("sableseas:ships")));
+            if(++pause==40) wanted="indice";
+            if(pause>60) { mc.setScreen(null); school=-1; }
+            return;
+        }
+        var name=LESSONS[n].split("/");
+        if(!(mc.screen instanceof net.createmod.ponder.foundation.ui.PonderUI ui)) {
+            ponder(mc,name[0]);
+            if(name.length>1) for(int i=0;i<Integer.parseInt(name[1]);i++) mc.screen.mouseScrolled(mc.screen.width/2.,mc.screen.height/2.,0,1);
+            line=0; pause=0;
+            return;
+        }
+        var scene=ui.getActiveScene();
+        int now=scene.getCurrentTime();
+        if(line<scene.getKeyframeCount() && now>=scene.getKeyframeTime(line)+56) {
+            if(line==0) say("aula "+scene.getTitle()+", "+scene.getKeyframeCount()+" falas, "+scene.getTotalTime()/20+" s");
+            wanted=String.format(Locale.ROOT,"%02d-%s-%d",n+1,name[0],++line);
+        } else if(line>=scene.getKeyframeCount() && ++pause>30) { pause=0; school++; mc.setScreen(null); }
+    }
+    /** A estante do Sable Seas dentro da aba do Aeronautics, linha por linha. */
+    private static void shelf() {
+        at(160,l->hero(l).setGameMode(GameType.CREATIVE));
+        on(170,mc->{
+            mc.options.hideGui=false;
+            var screen=new net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen(mc.player,mc.player.connection.enabledFeatures(),false);
+            mc.setScreen(screen);
+            for(var e:net.minecraft.core.registries.BuiltInRegistries.CREATIVE_MODE_TAB.entrySet()) if(e.getKey().location().getNamespace().equals("simulated")) try {
+                say("aba "+e.getKey().location()+" com "+e.getValue().getDisplayItems().size()+" itens");
+                var open=screen.getClass().getDeclaredMethod("selectTab",CreativeModeTab.class);
+                open.setAccessible(true);
+                open.invoke(screen,e.getValue());
+            } catch(ReflectiveOperationException broken) { say("sem aba "+broken); }
+        });
+        shot(190,"topo");
+        on(195,mc->{ var rows=dev.simulated_team.simulated.registrate.simulated_tab.SimulatedCreativeTab.SECTION_Y_VALUES; say("secoes "+rows); row=rows.getInt(net.minecraft.resources.ResourceLocation.parse("sableseas:sable_seas")); });
+        for(int i=0;i<4;i++) {
+            int k=i;
+            on(200+i*20,mc->{ for(int n=0;n<300 && dev.simulated_team.simulated.registrate.simulated_tab.SimulatedCreativeTab.CURRENT_ROW<row-1+k*2;n++) mc.screen.mouseScrolled(mc.screen.width/2.,mc.screen.height/2.,0,-1);
+                say("linha "+dev.simulated_team.simulated.registrate.simulated_tab.SimulatedCreativeTab.CURRENT_ROW+" de "+row); });
+            shot(212+i*20,"estante"+i);
+        }
+        // O mouse em cima de uma peça, para ler a explicação dela.
+        for(int i=0;i<3;i++) { int k=i; on(290+i*20,mc->point(mc,-80+k*54,-24)); shot(302+i*20,"dica"+i); }
+        on(350,mc->mc.setScreen(null));
+        at(356,l->{});
+    }
+    private static int row;
+    private static void point(Minecraft mc,double dx,double dy) {
+        try {
+            double scale=mc.getWindow().getGuiScale();
+            for(var f:new String[]{"xpos","ypos"}) {
+                var field=mc.mouseHandler.getClass().getDeclaredField(f);
+                field.setAccessible(true);
+                field.setDouble(mc.mouseHandler,f.equals("xpos")?mc.getWindow().getScreenWidth()/2.+dx*scale:mc.getWindow().getScreenHeight()/2.+dy*scale);
+            }
+        } catch(ReflectiveOperationException broken) { say("sem mouse "+broken); }
+    }
+    /** As peças de proa e de convés num brigue, no cais, navegando e de noite. */
+    private static void pieces() {
+        at(60,l->pier(l,true));
+        at(160,l->{ put(l,Yard.fitted(),0,0); var small=Yard.boat(); small.put(0,1,-8,Yard.part(Rig.RAM,Direction.NORTH)); small.put(0,2,-8,Yard.part(Rig.CUTWATER,Direction.NORTH)); small.put(0,3,-8,Yard.part(Rig.CUTWATER,Direction.NORTH)); put(l,small,-70,0); });
+        at(180,l->{
+            for(var r:Yard.dress(l,ships.get(0),plans.get(0),0xf4e7c8)) { r.target=r.opening=0; r.sync(); }
+            Yard.dress(l,ships.get(1),plans.get(1),Rotation.NONE,ForeAft.LATEEN,0x9c2f2a);
+        });
+        at(220,l->{ for(int z:new int[]{-3,8}) say("amarrou "+ShipControls.moor(l,find(0,4,7,z),sea.offset(12,4,z==8?12:-8),9)); });
+        look(181,0,30,12,26,7,5,0); shot(330,"cais");
+        look(340,0,9.5,8.5,14,6.5,4,0); shot(390,"cabo-defensas");
+        at(400,l->{ for(int z:new int[]{-3,8}) ShipControls.castOff(l,find(0,4,7,z)); pier(l,false); for(var r:sails(l)) { r.target=60; r.sync(); } });
+        look(401,0,12,7,32,0,6,17); shot(540,"proa");
+        look(550,0,15,4,19,0,5,17); shot(610,"proa-de-lado");
+        look(620,0,6,15,28,0,6,14); shot(680,"proa-de-cima");
+        for(int i=0;i<4;i++) { int k=i;
+            at(690+i*50,l->{ var pos=find(0,0,6,plans.get(0).bow()-1); l.setBlock(pos,l.getBlockState(pos).setValue(Fittings.STYLE,k),3); });
+            look(691+i*50,0,3.6,4.8,22,0,4.3,17.6); shot(735+i*50,"figura"+i);
+        }
+        look(900,0,-9,13,3,2,6,-5); shot(960,"conves");
+        look(970,0,14,7.5,-10,5.5,5,-2); shot(1020,"turco");
+        look(1030,0,4,12.5,-5,0.5,8.5,-13); shot(1080,"timao-bitacula");
+        look(1090,0,5,27,15,0,24.5,8); shot(1140,"cesto");
+        at(1150,l->l.setDayTime(13300));
+        look(1151,0,-20,9,-27,0,8,-4); shot(1260,"noite-bombordo");
+        look(1270,0,22,8,20,0,8,-2); shot(1330,"noite-boreste");
+        at(1340,l->l.setDayTime(2800));
+        look(1341,1,7,3,14,0,1.5,7); shot(1400,"esporao");
+        at(1410,l->{});
+    }
+    private static List<RigEntity> sails(ServerLevel l) {
+        var all=new ArrayList<RigEntity>();
+        for(int z:Yard.MASTS) for(int y:new int[]{15,23}) all.add(rig(l,0,0,y,z-1));
+        all.add(rig(l,0,0,7,plans.get(0).bow()-4));
+        return all;
+    }
+    private static void pier(ServerLevel l,boolean build) {
+        for(int z=-16;z<=20;z++) for(int x=11;x<=16;x++) {
+            boolean pile=Math.floorMod(z,6)==2 && (x==11 || x==16);
+            if(pile) for(int y=-16;y<=2;y++) l.setBlock(sea.offset(x,y,z),(build?Blocks.STRIPPED_SPRUCE_LOG:Blocks.WATER).defaultBlockState(),2);
+            l.setBlock(sea.offset(x,3,z),(build?Blocks.SPRUCE_PLANKS:Blocks.AIR).defaultBlockState(),2);
+            var top=!build?Blocks.AIR.defaultBlockState():x==12 && (z==12 || z==-8)?Yard.part(Rig.BOLLARD,Direction.WEST):x==15 && Math.floorMod(z,5)==1?Blocks.BARREL.defaultBlockState():null;
+            if(top!=null) l.setBlock(sea.offset(x,4,z),top,2);
+        }
+    }
+    /** Na pele de quem bombeia, vigia, manda nas velas de proa e puxa o cabo. */
+    private static void moreStations() {
+        at(160,l->{ put(l,Yard.fitted(),0,0); var small=Yard.boat(); small.put(-2,4,-4,Yard.part(Rig.BOLLARD,Direction.NORTH)); put(l,small,19,4); put(l,Yard.boat(),-60,-80); });
+        at(180,l->{ for(var r:Yard.dress(l,ships.get(0),plans.get(0),0xf4e7c8)) if(r.kind!=Rig.BOWSPRIT) { r.target=r.opening=0; r.sync(); }
+            Yard.dress(l,ships.get(2),plans.get(2),Rotation.NONE,ForeAft.GAFF,0xb5562c);
+            say("porao cheio "+com.toin.piratesableseas.flood.ShipFloodManager.fill(l,ships.get(0).getUniqueId().toString(),.12f)); });
+        at(200,l->{ stand(l,0,-3,7,1); show(true); });
+        at(203,l->say("bomba "+WinchControl.board(hero(l),rig(l,0,-4,7,0),null,WinchControl.PUMP)));
+        shot(250,"bomba");
+        on(252,mc->hold(mc,mc.options.keyUp,true)); shot(280,"bombeando"); shot(300,"bombeando2"); on(302,mc->hold(mc,mc.options.keyUp,false));
+        leave(304);
+        at(320,l->stand(l,0,0,28,-8));
+        at(323,l->say("gavea "+WinchControl.board(hero(l),rig(l,0,0,27,-8),null,WinchControl.LOOKOUT)));
+        shot(370,"gavea");
+        on(372,mc->hold(mc,mc.options.keyUp,true)); shot(410,"gavea-luneta"); on(412,mc->hold(mc,mc.options.keyUp,false));
+        leave(414);
+        at(430,l->stand(l,0,1,7,-16));
+        at(433,l->{ var b=rig(l,0,1,6,-16); say("beque "+WinchControl.board(hero(l),b,Fittings.headsails(b).getFirst(),WinchControl.HEADS)); });
+        shot(480,"beque");
+        on(482,mc->hold(mc,mc.options.keyRight,true)); shot(504,"beque-escota"); on(508,mc->hold(mc,mc.options.keyRight,false));
+        leave(512);
+        at(530,l->{ say("cabo "+ShipControls.moor(l,find(0,4,7,-3),find(1,-2,4,-4),16)); stand(l,0,3,7,-3); });
+        at(540,l->say("cabeco "+WinchControl.board(hero(l),rig(l,0,4,7,-3),null,WinchControl.MOOR)));
+        shot(590,"cabeco");
+        on(592,mc->hold(mc,mc.options.keyUp,true)); shot(630,"cabeco-puxando"); on(640,mc->hold(mc,mc.options.keyUp,false));
+        leave(644);
+        // Bitácula: um clique segura o rumo.
+        at(660,l->stand(l,0,1,11,14));
+        at(666,l->gaze(l,find(0,1,11,12)));
+        at(672,l->{ var pos=find(0,1,11,12); l.getBlockState(pos).useWithoutItem(l,hero(l),new net.minecraft.world.phys.BlockHitResult(pos.getCenter(),Direction.UP,pos,false)); });
+        at(680,l->gaze(l,find(0,1,11,12)));
+        shot(690,"bitacula");
+        at(700,l->{ stand(l,0,2,7,7); });
+        at(706,l->gaze(l,find(0,2,7,9)));
+        at(712,l->{ var pos=find(0,2,7,9); l.getBlockState(pos).useWithoutItem(l,hero(l),new net.minecraft.world.phys.BlockHitResult(pos.getCenter(),Direction.NORTH,pos,false)); });
+        shot(718,"sino");
+        at(724,l->{});
+    }
+    private static void leave(long tick) { on(tick,mc->hold(mc,mc.options.keyShift,true)); on(tick+6,mc->hold(mc,mc.options.keyShift,false)); }
+    private static void gaze(ServerLevel l,BlockPos pos) {
+        var v=ships.get(0).logicalPose().transformPosition(new Vector3d(pos.getX()+.5,pos.getY()+.6,pos.getZ()+.5));
+        hero(l).lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,new Vec3(v.x,v.y,v.z));
     }
     private static void ponder(Minecraft mc,String item) {
         var ui=net.createmod.ponder.foundation.ui.PonderUI.of(net.minecraft.resources.ResourceLocation.parse("sableseas:"+item));
