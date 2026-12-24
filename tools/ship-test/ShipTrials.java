@@ -299,11 +299,11 @@ public final class ShipTrials {
                 test.assertTrue(level.getBlockEntity(pos) instanceof com.toin.piratesableseas.navigation.DeckWheel.Drive,"o timao nao voltou");
                 var wheel=(com.toin.piratesableseas.navigation.DeckWheel.Drive)level.getBlockEntity(pos);
                 wheel.updateTargetAngle(now<520?35:-35);
-                if(now==240 || now==520) seen[0]=s.heading();
-                if(now==519) seen[1]=Seamanship.wrap(s.heading()-seen[0]);
-                if(now%70==0) say("timao "+now+" angulo "+wheel.getAngle()+" rolamento "+running(s)+" "+state(s));
+                if(now==240 || now==520) seen[0]=course(s);
+                if(now==519) seen[1]=Seamanship.wrap(course(s)-seen[0]);
+                if(now%70==0) say("timao "+now+" angulo "+wheel.getAngle()+" rolamento "+running(s)+" rumo "+(int)course(s)+" vel "+s.ship.latestLinearVelocity.length()+" prumo "+upright(s));
                 if(now==800) {
-                    double back=Seamanship.wrap(s.heading()-seen[0]);
+                    double back=Seamanship.wrap(course(s)-seen[0]);
                     say("timao virou "+seen[1]+" e voltou "+back);
                     test.assertTrue(Math.abs(seen[1])>12 && Math.abs(back)>12 && seen[1]*back<0,"o leme de verdade nao governa: "+seen[1]+", "+back);
                     s.ship.markRemoved();
@@ -311,6 +311,11 @@ public final class ShipTrials {
                 }
             });
         }
+    }
+    /** Straight from the hull. A ship without a crew no longer measures itself. */
+    static double course(CrewShip s) {
+        var f=s.ship.logicalPose().transformNormal(new Vector3d(s.bow.getStepX(),0,s.bow.getStepZ()));
+        return Seamanship.heading(f.x,f.z);
     }
     static String running(CrewShip s) {
         for(var holder:s.ship.getPlot().getLoadedChunks()) for(var be:holder.getChunk().getBlockEntities().values())

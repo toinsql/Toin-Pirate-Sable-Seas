@@ -316,10 +316,10 @@ public final class ShipGallery {
             say("caca luta acabou: ativo "+a.active()+" vida "+hero(l).getHealth());
             for(var man:List.copyOf(a.sailors)) if(man.mob!=null) man.mob.kill();
         });
-        at(2060,l->{ var p=hero(l); stand(p,a,new Vec3(0,4,13.12)); watching=null; });
-        at(2100,l->{ steer=1; say("caca proa antes "+(int)heading(a)); });
+        at(2060,l->watching=null);
+        at(2100,l->{ say("caca proa antes "+(int)heading(a)); });
         at(2110,l->say("caca casco "+com.toin.piratesableseas.hull.NavalPhysics.report(l,a.ship,false).replace('\n',' ')));
-        for(int i=0;i<16;i++) at(2105+i*20,ShipGallery::helm);
+        for(int i=0;i<16;i++) at(2065+i*22,ShipGallery::helm);
         shot(2160,"leme1");
         shot(2260,"leme2");
         at(2300,l->say("caca proa no meio "+(int)heading(a)+" vel "+a.ship.latestLinearVelocity.length()));
@@ -331,7 +331,16 @@ public final class ShipGallery {
         say("timao real: angulo "+(l.getBlockEntity(wheel) instanceof com.toin.piratesableseas.navigation.DeckWheel.Drive d?d.getAngle()+"":"?")
                 +" jogador "+com.toin.piratesableseas.navigation.CrewRig.steered(l,wheel)+" rolamento "+ShipTrials.running(a)
                 +" rumo "+(int)heading(a)+" vel "+a.ship.latestLinearVelocity.length());
+        // The ship sails on while the client loads the teleport, so the first jump can land beside the wheel.
+        if(com.toin.piratesableseas.navigation.CrewRig.steered(l,wheel)) return;
+        steer=0;
+        var p=hero(l);
+        say("timao solto: modo "+p.gameMode.getGameModeForPlayer()+" jogador em "+com.toin.piratesableseas.compat.aeronautics.SableSubLevelHandler.worldToLocal(l,p.position(),wheel)+" timao "+wheel.toShortString());
+        p.setGameMode(GameType.SURVIVAL);
+        stand(p,a,new Vec3(1.7,4,12.4));
+        hands=6;
     }
+    private static volatile int hands;
     private static ServerPlayer hero(ServerLevel l) { return l.getServer().getPlayerList().getPlayers().getFirst(); }
     /** Shipyard coordinates, the ones in tools/ships/corsair.py. */
     private static void stand(ServerPlayer p,CrewShip on,Vec3 yard) {
@@ -360,6 +369,7 @@ public final class ShipGallery {
                 player.swing(InteractionHand.MAIN_HAND);
             }
         }
+        if(hands>0 && --hands==0) steer=1;
         if(steer==1) {
             steer=2;
             var wheel=a.anchor.offset(-13/2+6,-28/2+12,-36/2+33);
@@ -385,9 +395,8 @@ public final class ShipGallery {
         look(620,()->a,6,-4.5,-26,0,-3,-10);
         shot(680,"leme");
         look(690,()->null,0,0,0,0,0,0);
-        at(700,l->{ var p=hero(l); p.setGameMode(GameType.SURVIVAL); stand(p,a,new Vec3(0,4,13.12)); watching=null; });
-        at(730,l->steer=1);
-        for(int i=0;i<16;i++) at(735+i*20,ShipGallery::helm);
+        at(700,l->{ var p=hero(l); p.setGameMode(GameType.SURVIVAL); watching=null; });
+        for(int i=0;i<16;i++) at(705+i*22,ShipGallery::helm);
         at(1060,l->steer=0);
         shot(1061,"pilotando");
     }
