@@ -38,18 +38,20 @@ final class FleetGallery {
         long t=200;
         for(var id:ids) {
             at(t,l->{ var old=List.copyOf(CrewFleet.of(l).ships()); for(var s:old) { s.disband(); s.ship.markRemoved(); }
-                for(var m:l.getEntitiesOfClass(Mob.class,new AABB(sea).inflate(300))) m.discard();
-                fleet.put(id,launch(l,id,0,0,-60)); });
-            double r=switch(id) { case "canoe" -> .62; case "skiff","gunboat" -> .68; case "fisher","fireship" -> .8; case "hunter","cutter" -> 1.15; default -> .95; };
+                for(var m:l.getEntitiesOfClass(Mob.class,new AABB(sea).inflate(300))) m.discard(); });
+            // A plot used again right away keeps the old picture on a slow client.
+            t+=60;
+            at(t,l->fleet.put(id,launch(l,id,0,0,-60)));
+            double r=switch(id) { case "canoe" -> .5; case "skiff","gunboat" -> .58; case "fisher","fireship" -> .68; case "hunter","cutter" -> .95; default -> .78; };
             look(t+1,()->of(id),21*r,8*r,9*r,0,3.2*r,0);
-            shot(t+150,id+"-lado");
-            look(t+152,()->of(id),-13*r,6*r,20*r,0,3*r,1);
-            shot(t+190,id+"-proa");
-            look(t+192,()->of(id),-9*r,10*r,-17*r,0,2*r,0);
-            shot(t+230,id+"-popa");
-            look(t+232,()->of(id),5*r,7.5*r,-7*r,-.5,1,2.5);
-            shot(t+270,id+"-conves");
-            t+=280;
+            shot(t+230,id+"-lado");
+            look(t+232,()->of(id),-13*r,6*r,20*r,0,3*r,1);
+            shot(t+262,id+"-proa");
+            look(t+264,()->of(id),-9*r,10*r,-17*r,0,2*r,0);
+            shot(t+294,id+"-popa");
+            look(t+296,()->of(id),5*r,7.5*r,-7*r,-.5,1,2.5);
+            shot(t+326,id+"-conves");
+            t+=330;
         }
     }
     private static Vec3 spot;
