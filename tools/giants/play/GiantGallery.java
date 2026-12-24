@@ -125,6 +125,8 @@ public final class GiantGallery {
         if(script.isEmpty()) over=true;
     }
     static Giant launch(ServerLevel l,String name,double dx,double dz,float yaw) {
+        // Whoever was just brought back from far away still has no sea under them.
+        l.getChunk((int)Math.floor(sea.getX()+dx)>>4,(int)Math.floor(sea.getZ()+dz)>>4);
         g=Giants.spawn(l,Kind.get(name),new Vec3(sea.getX()+dx,63,sea.getZ()+dz),yaw,true);
         if(g==null) throw new IllegalStateException("não nasceu "+name);
         return g;

@@ -19,6 +19,8 @@ public final class Footing {
     public static int piece=-1;
     public static Giant under;
     private static Vec3 lift=Vec3.ZERO;
+    /** Client: ticks in a row that the body has been shooting up under the player. */
+    private static int rising;
     private static final double STEP=1.05;
 
     /** Whether this side is the one that moves the entity. Players move themselves, everything else belongs to the server. */
@@ -100,10 +102,10 @@ public final class Footing {
             var d=new Vec3(q[0]-e.getX(),q[1]-e.getY(),q[2]-e.getZ());
             // Faster than that and it slips away from under the feet.
             if(d.lengthSqr()<9) {
-                // A body that stops dead throws off whoever isn't holding on.
-                if(me && under==g && !e.isShiftKeyDown() && lift.y>.42 && lift.y-d.y>.3) {
+                // A body that stops dead throws off whoever isn't holding on. A single hop is only a late packet, not a breach.
+                if(me && under==g && !e.isShiftKeyDown() && rising>=3 && lift.y>.42 && lift.y-d.y>.3) {
                     e.setDeltaMovement(e.getDeltaMovement().add(lift));
-                    under=null; piece=-1; lift=Vec3.ZERO;
+                    under=null; piece=-1; lift=Vec3.ZERO; rising=0;
                     e.setOnGround(false);
                     return;
                 }
@@ -119,7 +121,7 @@ public final class Footing {
                     else e.setYRot(e.getYRot()+(float)q[3]);
                 }
                 // Nobody is thrown harder than a good jump off a breaching whale.
-                if(me) { lift=d.lengthSqr()>1.2?d.scale(1.1/d.length()):d; under=g; piece=at; }
+                if(me) { rising=under==g && d.y>.35?rising+1:0; lift=d.lengthSqr()>1.2?d.scale(1.1/d.length()):d; under=g; piece=at; }
             }
         } else if(me && under==g) { under=null; piece=-1; }
         clear(to,e);

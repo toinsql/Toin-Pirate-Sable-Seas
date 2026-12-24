@@ -325,7 +325,7 @@ public final class Trophies {
         return true;
     }
     private static boolean chart(ServerLevel level,ServerPlayer p,ItemStack s) {
-        var found=level.findNearestMapStructure(StructureTags.DOLPHIN_LOCATED,p.blockPosition(),40,false);
+        var found=level.findNearestMapStructure(StructureTags.DOLPHIN_LOCATED,p.blockPosition(),12,false);
         if(found==null) { p.displayClientMessage(Component.translatable("message.sableseas.tubarao.nothing"),true); return true; }
         var way=new Vec3(found.getX()-p.getX(),0,found.getZ()-p.getZ());
         p.displayClientMessage(Component.translatable("message.sableseas.chart",(int)way.length()),true);

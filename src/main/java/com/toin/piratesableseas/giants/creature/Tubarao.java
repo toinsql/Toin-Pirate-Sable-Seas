@@ -37,7 +37,7 @@ public final class Tubarao extends Giant {
         if(!(stack.is(Items.COMPASS) || stack.is(Items.SPYGLASS) || stack.is(Items.MAP) || stack.is(Items.RECOVERY_COMPASS)) || tickCount<asked) return InteractionResult.PASS;
         if(level() instanceof ServerLevel level) {
             asked=tickCount+600;
-            wreck=level.findNearestMapStructure(StructureTags.DOLPHIN_LOCATED,blockPosition(),40,false);
+            wreck=level.findNearestMapStructure(StructureTags.DOLPHIN_LOCATED,blockPosition(),12,false);
             if(wreck==null) { player.displayClientMessage(Component.translatable("message.sableseas.tubarao.nothing"),true); return InteractionResult.SUCCESS; }
             guide=4800;
             act(POINT);

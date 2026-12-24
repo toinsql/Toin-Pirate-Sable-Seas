@@ -154,11 +154,11 @@ public final class Sorvedouro extends Giant {
         }
         if(dig==50) {
             var ship=ship(foe);
-            var goal=foe==null?null:ship==null?foe.position():Ships.centre(ship).add(Ships.speed(ship).multiply(40,0,40));
+            var goal=foe==null?null:ship==null?foe.position():Ships.centre(ship).add(Ships.speed(ship).multiply(70,0,70));
             boolean found=false;
             for(int i=0;i<16 && goal!=null && !found;i++) {
                 double a=dice.nextDouble()*Math.PI*2,r=6+i*1.6,x=goal.x+Math.cos(a)*r,z=goal.z+Math.sin(a)*r;
-                if(!Waters.room(level,x,z,12,kind.depth())) continue;
+                if(!Waters.room(level,x,z,9,20)) continue;
                 setPos(x,wantY-30,z);
                 found=true;
             }
