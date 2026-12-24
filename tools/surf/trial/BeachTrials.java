@@ -32,7 +32,7 @@ import net.neoforged.neoforge.gametest.*;
 @PrefixGameTestTemplate(false)
 public final class BeachTrials {
     /** The beach runs along x. Sea towards -z, sand from {@link #SHORE} on. */
-    private static final int X = 2048, W = 256, D = 288, SHORE = 240, SEA = 63, MIDDLE = X + W / 2;
+    static final int X = 2048, W = 256, D = 288, SHORE = 240, SEA = 63, MIDDLE = X + W / 2;
     private static boolean ready;
 
     private static void say(String f, Object... a) { System.out.println("PRAIA " + String.format(Locale.ROOT, f, a)); }
@@ -45,9 +45,9 @@ public final class BeachTrials {
     }
 
     /** Ground top: 1 block deep at the shore, one more every five, as in the unit tests. Sand rises one every eight. */
-    private static int floor(int z) { return z < SHORE ? SEA - Math.min(30, 1 + (SHORE - z) / 5) - 1 : SEA - 1 + (z - SHORE) / 8; }
+    static int floor(int z) { return z < SHORE ? SEA - Math.min(30, 1 + (SHORE - z) / 5) - 1 : SEA - 1 + (z - SHORE) / 8; }
 
-    private static void sea(ServerLevel l) {
+    static void sea(ServerLevel l) {
         for (int x = (X >> 4) - 2; x <= (X + W >> 4) + 1; x++) for (int z = -2; z <= (D >> 4) + 1; z++) l.setChunkForced(x, z, true);
         l.setDayTime(3000);
         l.setWeatherParameters(1_000_000, 0, false, false);
@@ -76,7 +76,7 @@ public final class BeachTrials {
     }
 
     /** Counts the ticks from the moment the server knows this beach, which takes the wall clock and not ticks. */
-    private static void play(GameTestHelper test, int length, IntConsumer step) {
+    static void play(GameTestHelper test, int length, IntConsumer step) {
         var l = test.getLevel();
         sea(l);
         int[] n = {-1, 0};

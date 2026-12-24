@@ -1,0 +1,48 @@
+// Casco, ondas da praia, navios com tripulação e monstros no mesmo lugar.
+// tools/ship-test/fetch-cannons.sh run/cannons
+// ./gradlew -I tools/juncao/verify-junto.gradle runJointTrial -Ptests=onda,fundeado --no-daemon
+// ./gradlew -I tools/juncao/verify-junto.gradle runJointGallery -Pscene=encontro_praia --no-daemon
+gradle.beforeProject { project ->
+    project.pluginManager.withPlugin('net.neoforged.moddev') {
+        def cannons = 'run/cannons'
+        if(gradle.startParameter.taskNames.any { it.contains('JointTrial') }) {
+            project.sourceSets.main.java.srcDirs('tools/ship-test', 'tools/surf/trial', 'tools/juncao/trial')
+            def dir = project.layout.buildDirectory.dir("joint-trial/${System.currentTimeMillis()}")
+            def mods = project.tasks.register('prepareJointTrial', Copy) {
+                from('run/mods') { include 'create*.jar', 'sable*.jar', 'player-animation*.jar' }
+                from(cannons) { include '*.jar' }
+                into(dir.map { it.dir('mods') })
+            }
+            project.neoForge.runs.create('jointTrial') {
+                type = 'gameTestServer'
+                gameDirectory.set(dir)
+                systemProperty('neoforge.enabledGameTestNamespaces', 'sableseas_junto,minecraft')
+                systemProperty('sableseas.jointTrials', project.findProperty('tests')?.toString() ?: '')
+                taskBefore(mods)
+            }
+            return
+        }
+        project.sourceSets.main.java.srcDir('tools/giants/play')
+        def dir = project.layout.buildDirectory.dir('joint-gallery')
+        def mods = project.tasks.register('prepareJointGallery', Copy) {
+            from('run/mods') { include 'create*.jar', 'sable*.jar', 'player-animation*.jar' }
+            if(project.hasProperty('shaders')) from('run/mods') { include 'iris*.jar', 'sodium*.jar' }
+            from(cannons) { include '*.jar' }
+            into(dir.map { it.dir('mods') })
+            doLast {
+                def game = dir.get()
+                game.dir('config').asFile.mkdirs()
+                game.file('config/fml.toml').asFile.text = 'earlyWindowControl = false\n'
+                game.file('options.txt').asFile.text = 'tutorialStep:none\nonboardAccessibility:false\npauseOnLostFocus:false\nrenderDistance:9\nsimulationDistance:9\nguiScale:2\nmaxFps:60\nlang:pt_br\n'
+            }
+        }
+        project.neoForge.runs.create('jointGallery') {
+            client()
+            gameDirectory.set(dir)
+            programArguments.addAll('--width','1280','--height','720')
+            systemProperty('sableseas.giantGallery', project.findProperty('scene')?.toString() ?: 'encontro_praia')
+            if(project.hasProperty('rate')) systemProperty('sableseas.rate', project.property('rate').toString())
+            taskBefore(mods)
+        }
+    }
+}
