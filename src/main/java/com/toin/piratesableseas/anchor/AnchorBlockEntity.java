@@ -139,6 +139,7 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
 
     public State getAnchorState() { return state; }
     /** False while the ship's chunk sleeps: physics may still run then, and a cable tied to the falling head would tow the hull down. */
+    public int trial = 0;
     public boolean isPayingOut(long now) { return state == State.LOWERING && now - fallTick <= 1; }
     public double getRopeLength() { return ropeLength; }
     public double getReelDelta() { return reelDelta; }
@@ -236,7 +237,7 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
         ServerRopeStrand strand = ropeHolder.getOwnedStrand();
         if (strand == null) return;
         // Give the head room to fall before the rope's first constraint can catch it.
-        moveRope(strand, Math.min(2.0, Math.max(0.0, maxRopeLength - ropeLength)));
+        if (trial == 0) moveRope(strand, Math.min(2.0, Math.max(0.0, maxRopeLength - ropeLength)));
         RopeAttachment end = strand.getAttachment(RopeAttachmentPoint.END);
         if (end == null) return;
         SubLevel body = Sable.HELPER.getContaining(server, end.blockAttachment());

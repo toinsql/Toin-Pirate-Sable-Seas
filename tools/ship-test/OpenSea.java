@@ -483,30 +483,30 @@ public final class OpenSea {
     private static double at(List<Double> v,double share) { var s=v.stream().sorted().toList(); return s.get(Math.min(s.size()-1,(int)(share*s.size()))); }
 
     /** Eighty-four hulls let go a second after they are fitted, while they still settle. None may stand on her nose. */
-    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="mar14",timeoutTicks=1500)
+    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="mar14",timeoutTicks=5500)
     public static void largada(GameTestHelper test) {
         if(skip(test,"largada")) return;
         var l=test.getLevel();
         sea(l);
         OceanCurrents.setEnabled(false);
         var all=new ArrayList<Mooring>();
-        test.runAfterDelay(20,()->{
+        int phase=0; for(int k=1;k<9;k++) if(flag("fase"+k)) phase=k*430;
+        int from=phase;
+        test.runAfterDelay(from+20,()->{
             for(int i=0;i<84;i++) { var m=new Mooring(); int x=40+34*(i%12),z=32+44*(i/12); m.place=x+","+z; m.mean=1; m.hull=launch(l,"ancorado",new BlockPos(x,63,z),moored()); all.add(m); }
         });
-        test.runAfterDelay(80,()->{ for(var m:all) { m.capstan=capstan(l,m.hull); m.last=connect(l,m.capstan,ModBlocks.ANCHOR_HEAD_SMALL.get()); } });
-        test.runAfterDelay(100,()->{ for(var m:all) m.capstan.toggle();
-            var ropes=dev.simulated_team.simulated.content.blocks.rope.strand.server.ServerLevelRopeManager.getOrCreate(l).getAllStrands();
-            say("largada: %d cabos no mundo, %d ativos, %d com o mesmo cabrestante de outro",ropes.size(),ropes.stream().filter(r->r.isActive()).count(),ropes.stream().filter(r->r.isActive() && all.stream().anyMatch(m->m.capstan.getBehavior().getOwnedStrand()!=r && r.getAttachment(dev.simulated_team.simulated.content.blocks.rope.strand.server.RopeAttachmentPoint.START)!=null && r.getAttachment(dev.simulated_team.simulated.content.blocks.rope.strand.server.RopeAttachmentPoint.START).blockAttachment().equals(m.capstan.getBlockPos()))).count()); });
-        for(int t=101;t<=900;t++) { int now=t; test.runAfterDelay(t,()->{ for(var m:all) {
+        test.runAfterDelay(from+80,()->{ for(var m:all) { m.capstan=capstan(l,m.hull); m.last=connect(l,m.capstan,ModBlocks.ANCHOR_HEAD_SMALL.get()); } });
+        test.runAfterDelay(from+100,()->{ for(int i=0;i<all.size();i++) { var m=all.get(i); m.capstan.trial=(i/12+i%12)%4; m.capstan.toggle(); } });
+        for(int t=101;t<=900;t++) { int now=t; test.runAfterDelay(from+t,()->{ for(var m:all) {
             double up=m.hull.up(); m.mean=Math.min(m.mean,up);
-            if(up<.85 && now>=m.n) { if(m.n==0) say("largada %s tombando: %s",m.place,String.join(" | ",m.trail)); m.n=now+20; say("largada %s em %d",tale(l,m),now); }
+            if(up<.85 && now>=m.n) { if(m.n==0) say("largada %s [%s] tombando: %s",m.place,m.last,String.join(" | ",m.trail)); m.n=now+20; say("largada %s em %d",tale(l,m),now); }
             var h=head(l,m);
             if(h==null || m.under) continue;
             var strand=m.capstan.getBehavior().getOwnedStrand();
             var out=Sable.HELPER.projectOutOfSubLevel(l,m.capstan.getAttachmentPoint(m.capstan.getBlockPos(),m.capstan.getBlockState()));
             var first=strand.getPoints().getFirst(); var last=strand.getPoints().getLast();
             var line=String.format(Locale.ROOT,"%d %s cabo %.1f cabeca %.2f %.2f %.2f prumo %.2f saida %.2f %.2f %.2f ponta %.2f %.2f %.2f inicio %.2f %.2f %.2f nos %d ext %.2f%s",now,m.capstan.getAnchorState(),m.capstan.getRopeLength(),h.x,h.y,h.z,up,
-                    out.x,out.y,out.z,last.x,last.y,last.z,first.x,first.y,first.z,strand.getPoints().size(),strand.getExtension(),strand.isActive()?"":" PARADO")+String.format(Locale.ROOT," sobe %.1f cabeca sobe %.1f",m.hull.ship.latestLinearVelocity.y(),body(l,m).latestLinearVelocity.y());
+                    out.x,out.y,out.z,last.x,last.y,last.z,first.x,first.y,first.z,strand.getPoints().size(),strand.getExtension(),strand.isActive()?"":" PARADO")+String.format(Locale.ROOT," meio %s sobe %.1f cabeca sobe %.1f",strand.getPoints().stream().skip(1).limit(Math.max(0,strand.getPoints().size()-2)).map(q->String.format(Locale.ROOT,"(%.2f %.2f %.2f)",q.x,q.y,q.z)).toList(),m.hull.ship.latestLinearVelocity.y(),body(l,m).latestLinearVelocity.y());
             if(m.rest==0 && !m.capstan.getAnchorState().name().equals("LOWERING")) m.rest=now;
             m.trail.addLast(line); if(m.trail.size()>24) m.trail.removeFirst();
             if(m.was!=null) m.side=Math.max(m.side,Math.hypot(m.was.x-h.x,m.was.z-h.z)*20);
@@ -514,13 +514,15 @@ public final class OpenSea {
             m.was=h;
             if(flung || solid(l,h)==-1) { m.under=true; say("largada %s %s, navio %.1f %.1f %.1f: %s",m.place,flung?"cabeca arremessada":"atravessou o chao",m.hull.at().x,m.hull.at().y,m.hull.at().z,String.join(" | ",m.trail)); }
         } }); }
-        test.runAfterDelay(910,()->{
+        test.runAfterDelay(from+910,()->{
             double[] least=all.stream().mapToDouble(m->m.mean).sorted().toArray();
+            for(int k=0;k<4;k++) { int g=k; var some=all.stream().filter(m->m.capstan.trial==g).toList();
+                say("largada jeito %d: %d navios, arremessadas %d, prumo pior %.2f, abaixo de .8 %d, viraram %d, lado medio %.1f, desce em %.0f ticks",g,some.size(),some.stream().filter(m->m.under).count(),
+                        some.stream().mapToDouble(m->m.mean).min().orElse(0),some.stream().filter(m->m.mean<.8).count(),some.stream().filter(m->m.mean<.5).count(),some.stream().mapToDouble(m->m.side).average().orElse(0),some.stream().mapToInt(m->m.rest-100).average().orElse(0)); }
             long thrown=all.stream().filter(m->m.under).count();
             var ids=new StringBuilder();
             for(var m:all) { var h=body(l,m); ids.append(String.format(Locale.ROOT," %s:%d/%d=%.2f",m.place,m.hull.ship.getRuntimeId(),h==null?-1:h.getRuntimeId(),m.mean)); }
             say("largada ids%s",ids);
-            say("largada: cabos velhos retirados %d",com.toin.piratesableseas.anchor.AnchorRope.stale);
             say("largada: arremessadas %d, lado medio %.1f blocos/s, desce em %.0f ticks, prumo pior %.2f, segundo %.2f, terceiro %.2f, mediana %.2f",thrown,all.stream().mapToDouble(m->m.side).average().orElse(0),
                     all.stream().mapToInt(m->m.rest-100).average().orElse(0),least[0],least[1],least[2],least[42]);
             long down=all.stream().filter(m->m.hull.up()<.6).count();
