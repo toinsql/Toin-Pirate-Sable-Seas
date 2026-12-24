@@ -119,7 +119,7 @@ public final class WaterScenes {
         every(390,600,1,l->{ far[0]=Math.max(far[0],centre().subtract(from[0]).x); var up=one.ship().logicalPose().transformNormal(new org.joml.Vector3d(0,1,0)); far[1]=Math.max(far[1],Math.toDegrees(Math.acos(Math.clamp(up.y,-1,1)))); });
         tell(200,600,40);
         film(380,220);
-        at(605,l->say(String.format(Locale.ROOT,"o corsario foi ate %.1f blocos pra longe e inclinou ate %.0f graus",far[0],far[1])));
+        at(605,l->check("o golpe empurra o corsario",far[0]>2 && far[1]<45,String.format(Locale.ROOT,"foi ate %.1f blocos pra longe e inclinou ate %.0f graus",far[0],far[1])));
         at(610,l->{});
     }
     private static void bombs() {

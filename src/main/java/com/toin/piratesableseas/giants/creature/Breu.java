@@ -185,6 +185,7 @@ public final class Breu extends Giant {
         GiantSounds.play(level,at,GiantSounds.CRASH,8,.5f);
         Fx.send(level,Fx.Kind.SHAKE,at,1.4);
         if(at.y<sea+5) { Fx.send(level,Fx.Kind.SPLASH,new Vec3(at.x,sea,at.z),Vec3.ZERO,r*1.5,0xffffff,42); Fx.send(level,Fx.Kind.RING,new Vec3(at.x,sea,at.z),Vec3.ZERO,r*5,0xffffff,60); }
+        wash(at,Math.min(13,r*1.4));
         burst(at,r,damage,1.8);
         for(var s:Ships.near(level,new AABB(at,at).inflate(r))) if(Ships.smash(level,s,at,3.2,hull,this)>0) { Ships.push(s,at,push); Fx.send(level,Fx.Kind.DEBRIS,at,new Vec3(0,1,0),2.6,0x9a7650,34); }
     }

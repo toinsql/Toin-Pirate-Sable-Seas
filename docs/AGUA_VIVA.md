@@ -25,7 +25,7 @@ todos sentem a mesma água. A espuma entra em `OceanTrails.FIELD`, que também a
 
 | Causa | O que acontece |
 |---|---|
-| Monstro ou animal gigante | Desloca água com o corpo inteiro: morro quando sobe, buraco quando mergulha, rastro quando nada, cratera e anéis em cada pancada |
+| Monstro ou animal gigante | Desloca água com o corpo inteiro: morro quando sobe, buraco quando mergulha, rastro quando nada, e em cada golpe uma cratera, anéis e uma onda que sai no rumo da pancada |
 | Navio | Onda de proa e rastro; se cai no mar, joga a água pros lados |
 | Explosão | Cratera e anel, mais forte perto da superfície |
 | Bala de canhão, saco de areia, jogador que pula do mastro | Anel do tamanho da queda |
@@ -94,7 +94,7 @@ Estes já existiam e mudaram:
 | `client/OceanTrails.java`, `client/TrailField.java` | Espuma da água viva no mesmo quadro das esteiras |
 | `mixin/BoatWaveMixin.java`, `mixin/PlayerWaveMixin.java` | O arrasto das ondas do oceano desconta a água viva, que já empurra por conta própria |
 | `giants/Fx.java`, `giants/body/Shape.java`, `giants/Trophies.java`, `client/giants/SeaFx.java` | Pancada mexe a água, corpo diz onde começa e acaba |
-| `giants/creature/Baleia.java`, `giants/creature/Tamarutaca.java` | Rabada e soco mandam onda dirigida |
+| `giants/Giant.java` e `giants/creature/` (`Baleia`, `Tamarutaca`, `Krakhul`, `Bernardo`, `Boiuna`, `Carranca`, `Cipactra`, `Breu`) | `wash`: cada golpe no mar manda uma onda no rumo da pancada |
 | `SableSeasMod.java` | Uma linha, `WaterModule.init` |
 | `tools/ci.sh`, `tools/ci-entrega.sh`, `tools/giants/play/` | Trabalhos `fisica` e `agua` |
 

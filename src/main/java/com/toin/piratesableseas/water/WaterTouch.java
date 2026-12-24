@@ -124,7 +124,9 @@ final class WaterTouch {
         if(HullInteriorQuery.isDryInterior(level,x,e.getY()+.1,z)) return;
         double grip=boat?.16:item?.2:e.onGround()?.12:.2;
         // The crest takes along more than the trough gives back, as for hulls.
-        double crest=Math.clamp(1+1.5*s.height,.15,boat?2.6:2);
+        double crest=Math.clamp(1+1.5*s.height,.15,boat?1.8:2);
+        // Boats already follow the bare flow a little, back and forth alike.
+        if(boat) crest+=(crest-1)*.15/grip;
         s.flowX*=crest; s.flowZ*=crest;
         // Dive, and it passes over.
         if(below>1) grip/=1+.35*(below-1);

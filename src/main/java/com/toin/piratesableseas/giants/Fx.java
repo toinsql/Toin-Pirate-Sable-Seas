@@ -48,7 +48,7 @@ public record Fx(Kind kind,Vec3 a,Vec3 b,float power,int color,int life,int enti
     void handle(IPayloadContext context) { context.enqueueWork(()->{ water(context.player().level()); show.accept(this); }); }
     /** A crown of water leaves a crater, and rings that run. Both sides get them from the same cue. */
     private void water(net.minecraft.world.level.Level level) {
-        if(kind==Kind.SPLASH && Math.abs(a.y-level.getSeaLevel())<9) com.toin.piratesableseas.water.LiveWater.splash(level,a.x,a.z,Math.max(2,power*.55),Math.min(4.6,power*.22));
+        if(kind==Kind.SPLASH && Math.abs(a.y-level.getSeaLevel())<9) com.toin.piratesableseas.water.LiveWater.splash(level,a.x,a.z,Math.max(2,power*.6),Math.min(5,power*.27));
     }
 
     /** b is relative to a for the ones with an end, so that floats stay exact far from spawn. */

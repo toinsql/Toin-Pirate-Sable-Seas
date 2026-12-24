@@ -127,6 +127,7 @@ public final class Bernardo extends Giant {
                     GiantSounds.play(level,at,GiantSounds.CRASH,7,.7f);
                     Fx.send(level,Fx.Kind.SHAKE,at,1.3);
                     if(at.y<sea+4) Fx.send(level,Fx.Kind.SPLASH,new Vec3(at.x,sea,at.z),Vec3.ZERO,10,0xffffff,38);
+                    wash(at,10);
                     burst(at,6,10,1.6);
                     for(var s:Ships.near(level,new AABB(at,at).inflate(6))) for(int i=0;i<5;i++) { var p=at.lerp(Ships.centre(s),i*.13); if(Ships.smash(level,s,p,3,34,this)>0) { Ships.push(s,p,new Vec3(0,-3.4,0)); Fx.send(level,Fx.Kind.DEBRIS,p,new Vec3(0,1,0),2.6,0x9a7650,34); break; } }
                 }
