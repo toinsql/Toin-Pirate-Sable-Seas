@@ -122,7 +122,10 @@ final class Moorings {
     }
     /** One end draws the rope, the same one that does the sum. */
     static boolean leads(RigEntity r) {
-        return r.moor!=null && Sable.HELPER.getContaining(r.getLevel(),r.getBlockPos())!=null
+        if(r.moor==null) return false;
+        // The world of a Ponder lesson has no ships, and only one end of its rope is told about the other.
+        if(r.getLevel().getClass().getSimpleName().equals("PonderLevel")) return true;
+        return Sable.HELPER.getContaining(r.getLevel(),r.getBlockPos())!=null
                 && (Sable.HELPER.getContaining(r.getLevel(),r.moor)==null || r.getBlockPos().compareTo(r.moor)<0);
     }
     /** Where the other bollard is now, seen from this one, in the frame of this one. Null when it is out of sight. */
