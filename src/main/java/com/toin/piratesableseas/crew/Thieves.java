@@ -110,7 +110,8 @@ final class Thieves implements ShipHabit {
                 // Home from a job that a save or a fight cut short.
                 if(now%40<5) for(var s:crew.sailors) if(!s.lent && !s.bag.isEmpty() && s.ready()) {
                     var holds=Goods.holds(crew.level,crew.ship);
-                    s.bag.removeIf(stack->Goods.stow(crew.level,holds,stack).isEmpty());
+                    s.bag.replaceAll(stack->Goods.stow(crew.level,holds,stack));
+                    s.bag.removeIf(ItemStack::isEmpty);
                     if(!s.bag.isEmpty()) s.spill(); else s.rearm();
                 }
                 if(now<rest || now%40>=5 || crew.troubled() || !CrewConfig.robbery.get() || rules.night && !crew.level.isNight()) return false;
