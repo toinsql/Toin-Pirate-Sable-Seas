@@ -49,6 +49,11 @@ public final class ShipTrials {
         test.assertTrue(ship.isPresent(),"o navio "+id+" nao foi lancado");
         return ship.get();
     }
+    /** Out of the way for the next test. A mob that is still on her deck would trip over a hull the physics has already dropped. */
+    static void retire(dev.ryanhcode.sable.sublevel.ServerSubLevel ship) {
+        for(var m:ship.getLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class,new net.minecraft.world.phys.AABB(BlockPos.containing(ship.logicalPose().position().x(),SEA,ship.logicalPose().position().z())).inflate(34,24,34))) m.discard();
+        ship.markRemoved();
+    }
     static double upright(CrewShip s) { return s.ship.logicalPose().transformNormal(new Vector3d(0,1,0)).y; }
     static String state(CrewShip s) {
         long sim=s.stations.stream().filter(Station::simulated).count();
@@ -79,7 +84,7 @@ public final class ShipTrials {
             test.assertTrue(Math.abs(Seamanship.wrap(s.heading()+90))<12,"rumo "+s.heading());
             test.assertTrue(s.speed()>3,"parado "+s.speed());
             s.disband();
-            test.runAfterDelay(5,()->{ s.ship.markRemoved(); test.succeed(); });
+            test.runAfterDelay(5,()->{ retire(s.ship); test.succeed(); });
         });
     }
 
@@ -106,7 +111,7 @@ public final class ShipTrials {
             say("bateria acertou depois de "+(test.getLevel().getGameTime()-begun)+" ticks e "+shots[0]+" tiros");
             net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(count);
             a.disband(); b.disband();
-            a.ship.markRemoved(); b.ship.markRemoved();
+            retire(a.ship); retire(b.ship);
         });
     }
 
@@ -186,7 +191,7 @@ public final class ShipTrials {
                 test.runAfterDelay(80,()->{
                     test.assertTrue(back.wheel()!=null && back.wheel().manned(),"timao vazio na volta");
                     back.disband();
-                    s.ship.markRemoved();
+                    retire(s.ship);
                     test.succeed();
                 });
             });
@@ -272,7 +277,7 @@ public final class ShipTrials {
             var gm=java.util.regex.Pattern.compile("GM (-?[0-9.]+)").matcher(report.summary());
             test.assertTrue(gm.find() && Double.parseDouble(gm.group(1))>.8,"casco instavel: "+report.summary());
             test.assertTrue(least[0]>.8 && upright(s)>.96,"adernou: pior "+least[0]+", agora "+upright(s));
-            s.ship.markRemoved();
+            retire(s.ship);
             test.succeed();
         });
     }
@@ -306,7 +311,7 @@ public final class ShipTrials {
                     double back=Seamanship.wrap(course(s)-seen[0]);
                     say("timao virou "+seen[1]+" e voltou "+back);
                     test.assertTrue(Math.abs(seen[1])>12 && Math.abs(back)>12 && seen[1]*back<0,"o leme de verdade nao governa: "+seen[1]+", "+back);
-                    s.ship.markRemoved();
+                    retire(s.ship);
                     test.succeed();
                 }
             });

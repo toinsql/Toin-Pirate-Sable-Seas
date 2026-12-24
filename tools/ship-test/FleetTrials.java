@@ -64,7 +64,7 @@ public final class FleetTrials {
                 if(!(least.get(id)>.55) || upright(s)<.97) wrong.add(id+" adernou "+least.get(id)+" "+upright(s));
                 if(!(gm>.2)) wrong.add(id+" GM "+gm);
                 if(!(Math.abs(draft-water)<.8)) wrong.add(id+" calado "+draft+" contra "+water);
-                s.ship.markRemoved();
+                retire(s.ship);
             });
             test.assertTrue(wrong.isEmpty(),String.join("; ",wrong));
             test.succeed();
@@ -118,9 +118,9 @@ public final class FleetTrials {
                     test.assertTrue(best[0]>=2,"so "+best[0]+" ladrao embarcou");
                     test.assertTrue(stolen+left==start[0],"diamantes sumiram: "+stolen+" + "+left+" de "+start[0]);
                     test.assertTrue(thieves.sailors.size()==start[1] && thieves.sailors.stream().noneMatch(Sailor::visiting),"alguem ficou para tras");
-                    shop.ship.markRemoved();
+                    retire(shop.ship);
                     thieves.disband();
-                    thieves.ship.markRemoved();
+                    retire(thieves.ship);
                     CrewConfig.witness.set(true);
                     over[0]=true;
                 test.succeed();
@@ -155,7 +155,7 @@ public final class FleetTrials {
                     if(reach==0) wrong.add(id);
                 }
                 s.disband();
-                s.ship.markRemoved();
+                retire(s.ship);
             });
             test.assertTrue(wrong.isEmpty(),"bau inalcancavel em "+wrong);
             test.succeed();
@@ -201,9 +201,9 @@ public final class FleetTrials {
                 CrewConfig.robber.set("");
                 CrewConfig.witness.set(true);
                 NeoForge.EVENT_BUS.unregister(hear);
-                boat.ship.markRemoved();
+                retire(boat.ship);
                 thieves.disband();
-                thieves.ship.markRemoved();
+                retire(thieves.ship);
                 for(var need:List.of("allowed","targets","effort","working","take","delivered","evento","finished limpo")) test.assertTrue(calls.containsKey(need),"faltou "+need+" em "+calls);
                 test.assertTrue(gold==14*calls.get("take") && calls.get("evento")==7*calls.get("take"),"o saque trocado nao chegou: "+gold+" "+calls);
                 over[0]=true;
@@ -276,7 +276,7 @@ public final class FleetTrials {
                     CrewConfig.witness.set(true);
                     test.assertTrue(crew.sailors.size()==now.men && lost==0,"sobraram "+crew.sailors.size()+" de "+now.men+", "+lost+" perdidos");
                     crew.disband();
-                    crew.ship.markRemoved();
+                    retire(crew.ship);
                     test.runAfterDelay(20,test::succeed);
                 }
             }
@@ -399,7 +399,7 @@ public final class FleetTrials {
             if(now%150==0) say("guarda "+now+" "+state(guard)+" alvo "+(guard.quarry==null?"-":(int)guard.quarry.range())+" pescador "+state(fisher));
             if(guard.quarry!=null && guard.quarry.ship==pirate.ship && guard.position().distanceTo(fisher.position())<far[0]-40) {
                 say("guarda chegou em "+now);
-                for(var s:List.of(fisher,guard,pirate)) { s.disband(); s.ship.markRemoved(); }
+                for(var s:List.of(fisher,guard,pirate)) { s.disband(); retire(s.ship); }
                 over[0]=true;
                 test.succeed();
             }
@@ -423,8 +423,8 @@ public final class FleetTrials {
                 say("brulote explodiu em "+now+" com "+holes+" danos");
                 target.disband();
                 fire.disband();
-                target.ship.markRemoved();
-                fire.ship.markRemoved();
+                retire(target.ship);
+                retire(fire.ship);
                 over[0]=true;
                 test.runAfterDelay(20,test::succeed);
             }
@@ -447,8 +447,8 @@ public final class FleetTrials {
             if(now==1000) {
                 say("comboio entre "+least[0]+" e "+most[0]);
                 test.assertTrue(least[0]>9 && most[0]<70,"formacao de "+least[0]+" a "+most[0]);
-                first.disband(); first.ship.markRemoved();
-                for(var m:mates) { m.disband(); m.ship.markRemoved(); }
+                first.disband(); retire(first.ship);
+                for(var m:mates) { m.disband(); retire(m.ship); }
                 test.succeed();
             }
         }); }
@@ -471,7 +471,7 @@ public final class FleetTrials {
             say("pesca pronta em "+now+" "+fish);
             over[0]=true;
             boat.disband();
-            boat.ship.markRemoved();
+            retire(boat.ship);
             test.succeed();
         }); }
     }
@@ -496,14 +496,14 @@ public final class FleetTrials {
             say("habito "+Arrays.toString(seen)+" rumo "+ship.heading());
             test.assertTrue(seen[0]>30 && seen[1]>150 && seen[2]==40,"habito "+Arrays.toString(seen));
             ship.disband();
-            ship.ship.markRemoved();
+            retire(ship.ship);
             test.succeed();
         });
     }
 
     // ------------------------------------------------------------ ofícios de bordo
     /** Everything there is to do on board, one thing after the other, by nobody but the crew. */
-    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="frota11",timeoutTicks=9000)
+    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="frota13",timeoutTicks=9000)
     public static void oficio(GameTestHelper test) {
         if(skip(test,"oficio")) return;
         var level=test.getLevel();
@@ -590,7 +590,7 @@ public final class FleetTrials {
                 if(cases.isEmpty()) {
                     over[0]=true;
                     s.disband();
-                    s.ship.markRemoved();
+                    retire(s.ship);
                     test.runAfterDelay(20,test::succeed);
                 }
             } else if(age>c.limit) { over[0]=true; test.fail("oficio "+c.name+": "+c.look.get()+" "+state(s)); }
@@ -627,7 +627,7 @@ public final class FleetTrials {
             say("escotilha ok em "+now);
             seen.over=true;
             s.disband();
-            s.ship.markRemoved();
+            retire(s.ship);
             test.runAfterDelay(20,test::succeed);
         }); }
     }

@@ -196,7 +196,13 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
         headGroundLocked = false;
         hasGroundLocalContact = false;
         ropeHolder.destroyRope(null, null, false);
-        body.markRemoved();
+        // Between ticks and in one piece: whoever stands on the head would meet a body the physics no longer has.
+        var host = server.getServer();
+        host.tell(new net.minecraft.server.TickTask(host.getTickCount(), () -> {
+            var container = dev.ryanhcode.sable.api.sublevel.SubLevelContainer.getContainer(server);
+            if (container != null && !body.isRemoved() && container.getSubLevel(body.getUniqueId()) == body)
+                container.removeSubLevel(body, dev.ryanhcode.sable.sublevel.storage.SubLevelRemovalReason.REMOVED);
+        }));
         hauled = head;
         slackTicks = 0;
         ropeLength = length;
