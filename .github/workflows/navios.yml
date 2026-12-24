@@ -106,7 +106,13 @@ jobs:
                 for c in $(unzip -l "$jar" | awk '{print $4}' | grep -E '(ServerRopeStrand|RopeStrandHolderBehavior|RapierVoxelColliderBakery)Mixin\.class$'); do
                   javap -p -v -cp "$jar" "$(printf '%s' "${c%.class}" | tr / .)" | grep -E 'method=|target=|value=|@At|Inject|Redirect|Modify|Wrap|ldc2?_w|ldc ' | cut -c1-200
                 done
-              done > out/mod.txt 2>&1 || true ;;
+              done > out/mod.txt 2>&1 || true
+              # Assinaturas do cabo do Simulated e de quem usa o raio dele, para devolver o raio da nossa âncora.
+              cp="$(find run/mods build ~/.gradle/caches -name '*.jar' 2>/dev/null | grep -iE 'sable|simulated|aeronautics' | tr '\n' ':')"
+              for c in dev.ryanhcode.sable.api.physics.object.rope.RopePhysicsObject dev.ryanhcode.sable.api.physics.object.rope.RopeHandle dev.simulated_team.simulated.content.blocks.rope.strand.server.ServerRopeStrand dev.simulated_team.simulated.content.blocks.rope.strand.server.RopeAttachment dev.simulated_team.simulated.content.blocks.rope.strand.server.ServerLevelRopeManager; do
+                javap -p -s -cp "$cp" "$c"
+                javap -p -c -cp "$cp" "$c" | grep -E '^  [a-z].*\(|[rR]adius|addRope|addObject|onAddition' | cut -c1-240
+              done > out/cabo.txt 2>&1 || true ;;
             rede)
               ./gradlew -I tools/verify-lan.gradle runLanHost runLanGuest --console=plain > out/gradle.log 2>&1 || true
               timeout 2000 tools/ship-test/lan.sh > out/lan.log 2>&1 || echo "exit $?" >> out/lan.log
@@ -125,6 +131,7 @@ jobs:
               mkdir -p out/fotos && cp build/ship-gallery/screenshots/*.png out/fotos/ 2>/dev/null || true ;;
             jogo)
               tools/ship-test/fetch-mod.sh run/extra "${what%%/*}"
+              cp run/mods/sodium-*.jar run/extra/ # O Deep Seas exige o Sodium no cliente.
               # Se o jogo travar com o outro mod, guarda onde ele parou.
               (sleep 270; for p in $(pgrep -x java); do jstack "$p" 2>/dev/null | grep -A40 -E '^"(Render thread|Server thread)"' | cut -c1-160; done > out/parado.txt) &
               timeout -k 20 330 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew -I tools/verify-ships.gradle runShipGallery "-Pscenes=${what#*/}" -PextraMods=run/extra --console=plain > out/run.log 2>&1 || echo "exit $?" >> out/run.log
