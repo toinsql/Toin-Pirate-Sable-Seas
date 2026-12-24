@@ -297,7 +297,7 @@ def dhow():
     y.chest(2, 0, 3, 'pearl_hold', kind='barrel')
     y.chest(2, 0, 4, 'pearl_hold', 'west')
     y.put(-2, 0, 4, 'sponge')
-    y.put(-2, 0, 5, 'hay_block', axis='z')
+    y.put(2, 0, 5, 'hay_block', axis='z')
     y.put(2, 0, -3, 'crafting_table')
     y.put(2, 1, -3, 'cyan_candle', candles=2, lit=False, waterlogged=False)
     y.put(-2, 0, -3, 'decorated_pot', {'id': MC + 'decorated_pot'}, facing='east', cracked=False, waterlogged=False)
@@ -387,7 +387,7 @@ def galleon():
     y.clear(1, 3, -19)
     y.clear(-1, 3, -19)
     tip = y.bowsprit(3, -20, 6)
-    y.both(3, -1, -16, RIG + 'hawsehole', axis='x')
+    y.both(3, 1, -16, RIG + 'hawsehole', axis='x')
     # Três mastros. O do meio tem varredouras, o cesto da gávea e a enxárcia até lá.
     gold, cream = 0xD9A93A, 0xF1E6CC
     y.mast(-16, 20, [dict(y=12, w=9, h=6, winch=(1, 3, -15), brace=(3, 3, -14), sheet=(3, 3, -15), color=gold, stud=2),

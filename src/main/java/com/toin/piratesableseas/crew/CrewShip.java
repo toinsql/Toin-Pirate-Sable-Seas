@@ -393,7 +393,7 @@ public final class CrewShip implements CrewedShip {
         return true;
     }
     /** Whoever is close to the davits goes down with the boats. The rest swims. */
-    private void lifeboats() {
+    void lifeboats() {
         var left=new ArrayList<>(sailors);
         left.removeIf(s->s.mob==null || !s.mob.isAlive() || s.visiting());
         for(var davit:davits) {
@@ -556,7 +556,8 @@ public final class CrewShip implements CrewedShip {
 
     // ------------------------------------------------------------ mooring ropes
     /** The own bollard with a rope to the ship alongside, and the bollard at the other end. */
-    private BlockPos hawser,cleat;
+    BlockPos hawser;
+    private BlockPos cleat;
     private ServerSubLevel friend;
     /** While she lies beside another ship and both have a bollard free, a rope goes across. It comes off before she leaves. */
     private void ropes() {
@@ -568,7 +569,7 @@ public final class CrewShip implements CrewedShip {
             return;
         }
         if(beside==null || quarry!=null || stations.stream().anyMatch(s->s instanceof Station.Errand e && e.job==Station.Errand.Job.TIE)) return;
-        double best=9;
+        double best=14;
         BlockPos own=null;
         for(var holder:beside.getPlot().getLoadedChunks()) for(var entity:holder.getChunk().getBlockEntities().values()) {
             if(!CrewRig.free(entity)) continue;

@@ -156,7 +156,7 @@ public final class FleetTrials {
                     var land=way.landing(from);
                     var map=new DeckMap(level);
                     var region=land==null?null:map.region(land);
-                    long reach=region==null?0:holds.stream().map(x->map.settle(x.getCenter())).filter(x->x!=null && region.contains(x.asLong())).count();
+                    long reach=region==null?0:holds.stream().filter(x->map.reach(x,region)!=null).count();
                     say("alcance "+id+(side<0?" bombordo ":" boreste ")+(land==null?"sem lugar":land.subtract(s.anchor).toShortString())+" area "+(region==null?0:region.size())+" baus "+reach+" de "+holds.size());
                     if(reach==0) wrong.add(id);
                 }
