@@ -272,6 +272,10 @@ public final class SurfGallery {
                 film(210, 0, 90);
                 at(400, l -> swim(l, 15));
                 film(420, 90, 130);
+                // A mesma boia no mar aberto, para comparar o sobe e desce.
+                at(700, l -> { bob("a 15 blocos"); swim(l, 90); });
+                for (int i = 0; i < 280; i++) { if (i >= 20) at(400 + i, l -> bob(l)); if (i >= 20) at(720 + i, l -> bob(l)); }
+                at(1001, l -> bob("a 90 blocos"));
             }
             case "vitrine" -> {
                 look(1, -3, 2.4, -12, 9, 1.0, 10);
@@ -369,6 +373,23 @@ public final class SurfGallery {
         seen = null;
         floating = true;
         say("jogador boiando a " + off + " blocos");
+    }
+    private static double over, least = 9, most = -9;
+    private static int bobs, out;
+    private static void bob(ServerLevel l) {
+        var player = l.players().getFirst();
+        double above = player.getY() - com.toin.piratesableseas.ocean.GerstnerOcean.getVisualSurfaceHeight(l, player.getX(), player.getZ(), l.getGameTime(), 0);
+        over += above;
+        least = Math.min(least, above);
+        most = Math.max(most, above);
+        bobs++;
+        if (above > 0) out++;
+    }
+    private static void bob(String place) {
+        say(String.format(Locale.ROOT, "boiando %s: pes de %.2f a %.2f da superficie, media %.2f, fora d'agua %d%% do tempo", place, least, most, over / bobs, out * 100 / bobs));
+        over = bobs = out = 0;
+        least = 9;
+        most = -9;
     }
     private static void where(ServerLevel l) {
         var player = l.players().getFirst();
