@@ -178,6 +178,77 @@ public final class FleetTrials {
         }
     }
 
+    /** The worst moments for things to go wrong: the world saves with loot in the air, then the victim is gone under their feet. */
+    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="frota9",timeoutTicks=4200)
+    public static void imprevistos(GameTestHelper test) {
+        if(skip(test,"imprevistos")) return;
+        var level=test.getLevel();
+        sea(level);
+        boolean[] over={false};
+        CrewConfig.witness.set(false);
+        var shop=launch(test,"trader",120,70,-90);
+        empty(shop);
+        var now=new Object() { CrewShip thieves=launch(test,"thief",84,108,-90); int start,men,stage; long since; };
+        test.runAfterDelay(5,()->{
+            clear(level,shop);
+            clear(level,now.thieves);
+            for(var pos:Goods.holds(level,shop.ship)) Goods.stow(level,List.of(pos),new ItemStack(Items.DIAMOND,20));
+        });
+        test.runAfterDelay(10,()->{ now.start=count(level,shop,Items.DIAMOND); now.men=now.thieves.sailors.size(); });
+        for(int t=20;t<4000;t++) { int tick=t; test.runAfterDelay(t,()->{
+            if(over[0]) return;
+            var crew=now.thieves;
+            if(tick%100==0) say("imprevistos "+tick+" fase "+now.stage+" "+crew.habits.values()+" "+state(crew));
+            switch(now.stage) {
+                case 0 -> {
+                    if(crew.sailors.stream().filter(s->s.visiting() && !s.bag.isEmpty()).count()<2) return;
+                    int away=crew.sailors.stream().flatMap(s->s.bag.stream()).mapToInt(ItemStack::getCount).sum();
+                    say("imprevistos salva com "+away+" diamantes na sacola");
+                    CrewFleet.saving(crew.ship);
+                    crew.fleet.dismiss(crew);
+                    crew.unload();
+                    now.stage=1;
+                    now.since=tick;
+                }
+                case 1 -> {
+                    if(tick-now.since<30) return;
+                    var back=crew.fleet.at(crew.ship);
+                    test.assertTrue(back!=null && back.active() && back.sailors.size()==now.men,"voltaram "+(back==null?-1:back.sailors.size())+" de "+now.men);
+                    now.thieves=back;
+                    now.stage=2;
+                    now.since=tick;
+                }
+                case 2 -> {
+                    if(tick-now.since<60) return;
+                    int here=count(level,crew,Items.DIAMOND),there=count(level,shop,Items.DIAMOND);
+                    say("imprevistos depois de carregar: "+here+" no porao, "+there+" na loja, de "+now.start);
+                    test.assertTrue(here>0 && here+there==now.start,"diamantes "+here+" + "+there+" de "+now.start);
+                    // Again, as if nobody had been robbed.
+                    SeaLedger.of(level).date("robbed",shop.ship.getUniqueId(),level.getGameTime()-1_000_000);
+                    now.stage=3;
+                }
+                case 3 -> {
+                    if(crew.sailors.stream().filter(Sailor::visiting).count()<2) return;
+                    say("imprevistos some a loja");
+                    shop.ship.markRemoved();
+                    now.stage=4;
+                    now.since=tick;
+                }
+                case 4 -> {
+                    if(tick-now.since<200) return;
+                    long lost=crew.sailors.stream().filter(s->s.visiting() || s.lent || s.mob==null || !s.mob.isAlive()).count();
+                    say("imprevistos fim: "+crew.sailors.size()+" a bordo, "+lost+" perdidos, "+crew.habits.values());
+                    over[0]=true;
+                    CrewConfig.witness.set(true);
+                    test.assertTrue(crew.sailors.size()==now.men && lost==0,"sobraram "+crew.sailors.size()+" de "+now.men+", "+lost+" perdidos");
+                    crew.disband();
+                    crew.ship.markRemoved();
+                    test.runAfterDelay(20,test::succeed);
+                }
+            }
+        }); }
+    }
+
     // ------------------------------------------------------------ visitas
     private static void place(ServerPlayer player,CrewShip on,net.minecraft.world.phys.Vec3 spot) {
         var at=Sailor.world(on.ship,spot);

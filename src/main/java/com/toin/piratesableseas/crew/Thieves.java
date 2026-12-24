@@ -107,6 +107,12 @@ final class Thieves implements ShipHabit {
         if(phase!=Phase.PROWL && (mark==null || mark.isRemoved())) { over(false); return false; }
         switch(phase) {
             case PROWL -> {
+                // Home from a job that a save or a fight cut short.
+                if(now%40<5) for(var s:crew.sailors) if(!s.lent && !s.bag.isEmpty() && s.ready()) {
+                    var holds=Goods.holds(crew.level,crew.ship);
+                    s.bag.removeIf(stack->Goods.stow(crew.level,holds,stack).isEmpty());
+                    if(!s.bag.isEmpty()) s.spill(); else s.rearm();
+                }
                 if(now<rest || now%40>=5 || crew.troubled() || !CrewConfig.robbery.get() || rules.night && !crew.level.isNight()) return false;
                 mark=prey(now);
                 if(mark==null) return false;
