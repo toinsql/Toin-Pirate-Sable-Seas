@@ -13,7 +13,7 @@ public final class DeckCinema {
     private static float bars,previous,lens,oldLens;
     private static int linger,last=99;
     private static WinchControl seen;
-    private static int age,held,wheel;
+    private static int age,held,wheel,capstan;
     private static boolean jumped;
     private static long nextClick;
     private static float stride,oldStride,effort,oldEffort;
@@ -34,7 +34,7 @@ public final class DeckCinema {
         if(z>0)e.setFOV(e.getFOV()*(1-.13*z*z*(3-2*z)));
     }
     public static void clear(){
-        WinchControl.views.clear(); seen=null; age=linger=held=wheel=0; bars=previous=lens=oldLens=effort=oldEffort=0;
+        WinchControl.views.clear(); seen=null; age=linger=held=wheel=capstan=0; bars=previous=lens=oldLens=effort=oldEffort=0;
         WheelControl.client=null;
         CapstanControlPayload.clientActive=false;
     }
@@ -72,6 +72,7 @@ public final class DeckCinema {
         boolean pulling=w!=null && w.effort()!=0;
         effort=Math.clamp(effort+(pulling?.2f:-.15f),0,1);
         if(effort>0)held++;
+        capstan=CapstanControlPayload.clientActive && !CapstanControlPayload.clientApproaching?capstan+1:0;
         wheel=WheelControl.client!=null && WheelControl.client.command()==0?wheel+1:0;
         WinchControl.views.keySet().removeIf(id->mc.level.getEntity(id)==null);
         if(w==null){last=99;return;}
@@ -141,6 +142,7 @@ public final class DeckCinema {
             if(w!=null && w.command()!=WinchControl.APPROACH && (fade>.05f || w.duty()==WinchControl.HELM))
                 StationHud.draw(gui,mc,w,w.duty()==WinchControl.HELM?1:Math.min(1,fade*2));
             else if(wheel>4 && wheel<200) StationHud.wheel(gui,mc,Math.min(1,Math.min(wheel-4,200-wheel)/12f));
+            else if(capstan>4 && capstan<200) StationHud.capstan(gui,mc,Math.min(1,Math.min(capstan-4,200-capstan)/12f));
         }
         if(previous+bars==0)return;
         float t=Mth.lerp(partial,previous,bars);

@@ -220,6 +220,11 @@ public final class ManeuverTrials {
                 if(t==431) say("velas %s: vento a %.0f graus, %.2f m/s, retranca %d, inclina ate %.0f, pressao %.1f",r.name,r.bearing/r.n,r.full/r.n,r.sails.getFirst().angle,r.tilt,r.sails.getFirst().pressure);
             }
             if(t<500) return;
+            // Custo de todas as velas juntas, no fim, quando mais um empurrão não estraga medida nenhuma.
+            double[] cost=new double[200];
+            for(int i=0;i<cost.length;i++) { long a=System.nanoTime(); Navigation.tick(l); cost[i]=(System.nanoTime()-a)/1e6; }
+            Arrays.sort(cost);
+            say("velas custo: %d navios com 2 velas, mediana %.3f ms por tick, p95 %.3f",runs.size(),cost[100],cost[190]);
             var bad=new ArrayList<String>();
             for(var r:runs) {
                 if(r.broken()) { bad.add(r.name+" sumiu"); continue; }

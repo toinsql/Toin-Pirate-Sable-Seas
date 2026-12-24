@@ -1,5 +1,16 @@
 # Sable Seas - Progress
 
+## 24/12/2026 — Altura na água, postos com câmera, ré e velas de lado na 0.11.0-manobras
+
+Em `manobras-e-velas`, a partir de `5b5957a` (`navios-tripulados`). [Guia de quem joga](docs/MANOBRAS_E_VELAS.md) e [como funciona por dentro](docs/notes/MANOBRAS.md).
+
+- **Altura.** O navio baixo demais era da 0.3.3, que contava mastro e vergas no calado. Um casco de 10 × 7 × 4 fica agora com 2,4 blocos na água. Casco mais pesado que madeira e navio mastreado demais ganham ajuda configurável (`hullAssist`, `balanceAssist`), que some com o porão alagado.
+- **Postos.** Cunho, guincho, mastro, estai, timões, bancada, cabo do mastro, remo e galo do vento usam a mesma sessão, com caminhada até o posto, câmera no que se mexe e painel com o vento e o melhor ângulo.
+- **Ré.** Pano por davante em todas as velas, por S no timão ou no cunho e por Espaço na vela. Em 8 navios de ensaio, parada em menos de 2 s depois que o pano vira e de 1,1 a 1,9 m/s para trás.
+- **Velas.** Carangueja, bermuda, latina, pendão, junco, espicha, garra de caranguejo, bujarrona, vela de estai e cutelo, com molde, pintura, avaria, cabo e tiro valendo para todas.
+- **Remo longo** para sair do porto sem vento.
+- Tutoriais novos no Ponder para as velas de lado, a ré e os remos.
+
 ## 24/12/2026 — Casco, navios, ondas e monstros juntos na 0.10.0
 
 Em `navios-tripulados`, com o merge de `ondas-e-praias` (`6934ac3`) e `monstros-e-eventos` (`e6597b5`). [O que mudou por causa da junção](docs/notes/JUNCAO.md).

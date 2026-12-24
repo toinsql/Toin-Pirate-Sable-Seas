@@ -117,6 +117,9 @@ public final class StationHud {
         keys(g,mc.font,List.of(label(mc.options.keyLeft)+" "+label(mc.options.keyRight),"timão",label(mc.options.keyDown),"ré",
                 label(mc.options.keyUp),"avante",mc.options.keyShift.getTranslatedKeyMessage().getString(),"sair"),g.guiWidth()/2,g.guiHeight()-48,a);
     }
+    public static void capstan(GuiGraphics g,Minecraft mc,float a) {
+        keys(g,mc.font,List.of(label(mc.options.keyUp),"içar a âncora",mc.options.keyShift.getTranslatedKeyMessage().getString(),"soltar"),g.guiWidth()/2,g.guiHeight()-48,a);
+    }
     private static String label(net.minecraft.client.KeyMapping k) { return k.getTranslatedKeyMessage().getString().toUpperCase(Locale.ROOT); }
     private static void keys(GuiGraphics g,Font font,List<String> keys,int cx,int y,float a) {
         int width=-6;

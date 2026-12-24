@@ -39,6 +39,7 @@ public final class ManeuverGallery {
     private static Rotation turn=Rotation.NONE;
     private static Vec3 eye=Vec3.ZERO,aim=Vec3.ZERO;
     private static boolean filming;
+    private static Vec3 tripod;
     private static final TreeMap<Long,List<Consumer<ServerLevel>>> script=new TreeMap<>();
     static void say(String text) { System.out.println("MANOBRA "+text); }
     private static void at(long tick,Consumer<ServerLevel> act) { script.computeIfAbsent(tick,k->new ArrayList<>()).add(act); }
@@ -46,7 +47,7 @@ public final class ManeuverGallery {
     private static void on(long tick,Consumer<Minecraft> act) { at(tick,l->client=act); }
     /** Câmera em metros a partir do navio: boreste, altura sobre o mar, para a proa. */
     private static void look(long tick,int ship,double ex,double ey,double ez,double ax,double ay,double az) {
-        at(tick,l->{ subject=ship; eye=new Vec3(ex,ey,ez); aim=new Vec3(ax,ay,az); filming=true; });
+        at(tick,l->{ subject=ship; eye=new Vec3(ex,ey,ez); aim=new Vec3(ax,ay,az); filming=true; tripod=null; });
     }
 
     @SubscribeEvent public static void client(ClientTickEvent.Post event) {
@@ -106,8 +107,12 @@ public final class ManeuverGallery {
         var p=ship.logicalPose().position();
         return new Vec3(p.x()+fx*off.z-fz*off.x,63+off.y,p.z()+fz*off.z+fx*off.x);
     }
+    /** Câmera parada no lugar em que estava em relação ao navio neste tick, seguindo o navio só com o olhar. */
+    private static void still(long tick,double ex,double ey,double ez,double ax,double ay,double az) {
+        at(tick,l->{ subject=0; eye=new Vec3(ex,ey,ez); aim=new Vec3(ax,ay,az); filming=true; tripod=around(ships.get(0),eye); });
+    }
     private static void film(ServerLevel level,ServerPlayer player) {
-        var from=around(ships.get(subject),eye);
+        var from=tripod!=null?tripod:around(ships.get(subject),eye);
         var d=around(ships.get(subject),aim).subtract(from);
         player.teleportTo(level,from.x,from.y-player.getEyeHeight(),from.z,(float)Math.toDegrees(Math.atan2(-d.x,d.z)),(float)-Math.toDegrees(Math.atan2(d.y,Math.hypot(d.x,d.z))));
     }
@@ -155,16 +160,23 @@ public final class ManeuverGallery {
     }
     /** Brigue de vento em popa: os cutelos abrem sozinhos nas pontas das vergas. */
     private static void studs() {
-        at(160,l->{ ships.add(Yard.launch(l,sea,Yard.rigged().turned(Rotation.CLOCKWISE_90))); plans.add(Yard.rigged()); turn=Rotation.CLOCKWISE_90; });
+        at(160,l->{
+            // A proa que fica mais a favor do vento desta hora.
+            var w=Navigation.wind(l,sea);
+            for(var r:Rotation.values()) if(tail(w,r)>tail(w,turn)) turn=r;
+            say("proa "+turn.rotate(Direction.NORTH)+", vento "+w);
+            ships.add(Yard.launch(l,sea,Yard.rigged().turned(turn))); plans.add(Yard.rigged());
+        });
         at(180,l->Yard.square(l,ships.getFirst(),plans.getFirst(),turn,0xf4e7c8));
-        look(181,0,22,14,34,0,13,0);
+        look(181,0,15,13,25,0,13,0);
         for(int i=0;i<5;i++) shot(200+i*12,"abrindo"+i);
         shot(330,"proa");
-        look(340,0,-26,16,-28,0,13,0);
+        look(340,0,-18,15,-24,0,13,0);
         shot(400,"popa");
         at(404,l->{ for(int z:Yard.MASTS) { var r=Yard.rig(l,ships.getFirst(),plans.getFirst(),turn,0,15,z-1); say(String.format(Locale.ROOT,"cutelo aberto %d de %d, area %.0f",r.studOpen,RigEntity.STUD_TIME,r.area())); } });
         at(410,l->{});
     }
+    private static double tail(SailingMath.Wind w,Rotation r) { var d=r.rotate(Direction.NORTH); return w.x()*d.getStepX()+w.z()*d.getStepZ(); }
     private static void astern() {
         at(160,l->put(l,Yard.rigged(),0,0));
         at(180,l->Yard.square(l,ships.getFirst(),plans.getFirst(),Rotation.NONE,0xf4e7c8));
@@ -277,13 +289,24 @@ public final class ManeuverGallery {
     }
     /** Quadros para o vídeo. */
     private static void movie() {
-        at(160,l->{ put(l,Yard.rigged(),0,0); put(l,Yard.boat(),-46,-6); });
+        // Um cais do outro lado, para dar para ver o navio andando para trás.
+        at(60,l->{ for(int z=-70;z<=30;z++) for(int x=-21;x<=-18;x++) {
+            boolean pile=z%7==0 && (x==-21 || x==-18);
+            if(pile) for(int y=-16;y<=4;y++) l.setBlock(sea.offset(x,y,z),Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState(),2);
+            l.setBlock(sea.offset(x,3,z),Blocks.SPRUCE_PLANKS.defaultBlockState(),2);
+            if(pile && x==-18 && z%14==0) l.setBlock(sea.offset(x,5,z),Blocks.LANTERN.defaultBlockState(),2);
+            if(x==-20 && Math.floorMod(z,11)==3) l.setBlock(sea.offset(x,4,z),Blocks.BARREL.defaultBlockState(),2);
+        } });
+        at(160,l->{ put(l,Yard.rigged(),0,0); put(l,Yard.boat(),46,-40); });
         at(180,l->{ Yard.square(l,ships.get(0),plans.get(0),Rotation.NONE,0xf4e7c8); Yard.dress(l,ships.get(1),plans.get(1),Rotation.NONE,ForeAft.GAFF,0xb5562c); });
         look(181,0,38,17,-24,0,11,0);
         int n=0;
         for(int t=300;t<560;t++) shot(t,String.format("q%04d",n++));
-        at(360,l->Navigation.order(l,find(0,0,11,13),true));
-        look(470,0,26,12,32,0,10,-4);
+        // Câmera parada: o navio vem, freia e volta.
+        still(296,24,11,-34,0,9,-4);
+        at(350,l->Navigation.order(l,find(0,0,11,13),true));
+        look(372,0,15,15,-21,0,14,-6);
+        still(430,25,12,2,0,8,0);
         // Segunda parte: na pele de quem gira a verga.
         at(562,l->{ stand(l,0,-3,7,-3); show(true); });
         at(564,l->{ var c=rig(l,0,-3,7,-6); WinchControl.board(hero(l),c,SheetTool.endpoint(c),WinchControl.BRACE); });
@@ -298,6 +321,12 @@ public final class ManeuverGallery {
         on(800,mc->hold(mc,mc.options.keyRight,true)); on(826,mc->hold(mc,mc.options.keyRight,false));
         on(836,mc->hold(mc,mc.options.keyUp,true)); on(852,mc->hold(mc,mc.options.keyUp,false));
         on(858,mc->hold(mc,mc.options.keyDown,true)); on(884,mc->hold(mc,mc.options.keyDown,false));
-        at(925,l->{});
+        on(922,mc->hold(mc,mc.options.keyShift,true)); on(928,mc->hold(mc,mc.options.keyShift,false));
+        // Quarta: sem pano, no remo.
+        at(932,l->{ for(var r:List.of(rig(l,1,0,13,-1),rig(l,1,0,5,plans.get(1).bow()-3))) { r.target=r.opening=0; r.sync(); } hero(l).setGameMode(GameType.SPECTATOR); show(false); });
+        look(934,1,11,6,9,0,2,-2);
+        for(int t=940;t<1080;t++) at(t,l->Oars.row(l,rig(l,1,3,4,0),1,0));
+        for(int t=975;t<1080;t++) shot(t,String.format("q%04d",n++));
+        at(1084,l->{});
     }
 }
