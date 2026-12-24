@@ -3,6 +3,7 @@
 #   [navios]          testes dos navios com tripulação; [navios:duelo,posse] escolhe alguns
 #   [casco]           casco, mar aberto, âncora, porto, Nether; [casco:ancora,porto] escolhe alguns
 #   [casco+mod:slug]  o mesmo com um mod do Modrinth junto; [casco+toras] com #minecraft:logs quebrada
+#   [cabo]            assinaturas e chamadas do cabo do Simulated
 #   [mod:slug]        por onde um mod do Modrinth mexe na física dos navios
 #   [rede]            dois clientes no mesmo mundo aberto para a rede local
 #   [galeria:sea]     galerias antigas do casco e do mar; [galeria:sea+iris] com Iris e Sodium
@@ -37,6 +38,7 @@ jobs:
             case "$line" in *'[mar]'*) echo mar;; esac
             case "$line" in *'[navios]'*) echo navios;; esac
             case "$line" in *'[rede]'*) echo rede;; esac
+            case "$line" in *'[cabo]'*) echo cabo;; esac
             tests=$(pick navios); [ -n "$tests" ] && echo "navios:$tests"
             { pick fotos; echo; } | tr ',' '\n' | sed '/^$/d;s/^/fotos:/'
             printf '%s' "$line" | grep -o '\[casco[^]]*\]\|\[mod:[^]]*\]\|\[galeria:[^]]*\]\|\[pacote:[^]]*\]\|\[jogo:[^]]*\]' | tr -d '[]' || true
@@ -107,11 +109,15 @@ jobs:
                   javap -p -v -cp "$jar" "$(printf '%s' "${c%.class}" | tr / .)" | grep -E 'method=|target=|value=|@At|Inject|Redirect|Modify|Wrap|ldc2?_w|ldc ' | cut -c1-200
                 done
               done > out/mod.txt 2>&1 || true
-              # Assinaturas do cabo do Simulated e de quem usa o raio dele, para devolver o raio da nossa âncora.
-              cp="$(find run/mods build ~/.gradle/caches -name '*.jar' 2>/dev/null | grep -iE 'sable|simulated|aeronautics' | tr '\n' ':')"
-              for c in dev.ryanhcode.sable.api.physics.object.rope.RopePhysicsObject dev.ryanhcode.sable.api.physics.object.rope.RopeHandle dev.simulated_team.simulated.content.blocks.rope.strand.server.ServerRopeStrand dev.simulated_team.simulated.content.blocks.rope.strand.server.RopeAttachment dev.simulated_team.simulated.content.blocks.rope.strand.server.ServerLevelRopeManager; do
-                javap -p -s -cp "$cp" "$c"
-                javap -p -c -cp "$cp" "$c" | grep -E '^  [a-z].*\(|[rR]adius|addRope|addObject|onAddition' | cut -c1-240
+              true ;;
+            cabo)
+              # Assinaturas e chamadas do cabo do Simulated, que vem dentro do jar do Create Aeronautics.
+              mkdir -p run/dentro && unzip -qo -j run/mods/create-aeronautics-bundled-*.jar 'META-INF/jarjar/*.jar' -d run/dentro
+              cp="$(ls run/dentro/*.jar run/mods/sable-neo*.jar | tr '\n' ':')"
+              r=dev.simulated_team.simulated.content.blocks.rope
+              for c in $r.strand.server.ServerRopeStrand $r.strand.server.RopeAttachment $r.strand.server.ServerLevelRopeManager $r.RopeStrandHolderBehavior dev.ryanhcode.sable.api.physics.object.rope.RopePhysicsObject dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem; do
+                echo "== $c"
+                javap -p -c -cp "$cp" "$c" | grep -E '^  [a-z].*[(;]|invoke|instanceof| if' | sed -E 's/^ +[0-9]+: (invoke[a-z]+|instanceof|if[a-z_]*) +(#[0-9]+)?(, +[0-9]+)? */    \1 /; s#// (Interface)?Method ##' | grep -vE 'joml|java/util|java/lang' | cut -c1-200
               done > out/cabo.txt 2>&1 || true ;;
             rede)
               ./gradlew -I tools/verify-lan.gradle runLanHost runLanGuest --console=plain > out/gradle.log 2>&1 || true
