@@ -137,25 +137,27 @@ public final class Footing {
                 if(me) { rising=under==g && d.y>.35?rising+1:0; lift=d.lengthSqr()>1.2?d.scale(1.1/d.length()):d; under=g; piece=at; }
             }
         } else if(me && under==g) { under=null; piece=-1; }
-        clear(to,e);
+        clear(to,e,at>=0);
     }
     private static boolean room(Entity e,double dx,double dy,double dz) {
         var box=e.getBoundingBox().move(dx,dy,dz).deflate(.02);
         return !e.level().getBlockCollisions(e,box).iterator().hasNext();
     }
-    /** Something swept over the entity: out it goes, by the nearest side. */
-    private static void clear(Shape s,Entity e) {
+    /** Something swept over the entity: out it goes, by the nearest side. Whoever has their feet on the body only steps up a step or gets
+     *  shouldered aside: a low beam in a cabin is no reason to end up on the roof. */
+    private static void clear(Shape s,Entity e,boolean standing) {
         var b=e.getBoundingBox().deflate(.05,.02,.05);
         int in=s.solid(b.minX,b.minY+.3,b.minZ,b.maxX,b.maxY,b.maxZ);
         if(in<0) return;
-        double top=s.top(b.minX,b.minZ,b.maxX,b.maxZ,b.minY,b.minY+2.2,null);
+        if(standing && s.solid(b.minX,b.minY+.3,b.minZ,b.maxX,b.minY+b.getYsize()*.7,b.maxZ)<0) return;
+        double top=s.top(b.minX,b.minZ,b.maxX,b.maxZ,b.minY,b.minY+(standing?1.3:2.2),null);
         if(top>b.minY && s.solid(b.minX,top+.05,b.minZ,b.maxX,top+b.getYsize(),b.maxZ)<0 && room(e,0,top-e.getY(),0)) {
             e.setPos(e.getX(),top,e.getZ());
             e.fallDistance=0;
             return;
         }
         var q=s.middle(in);
-        double dx=e.getX()-q[0],dy=(b.minY+b.maxY)*.5-q[1],dz=e.getZ()-q[2],l=Math.sqrt(dx*dx+dy*dy+dz*dz);
+        double dx=e.getX()-q[0],dy=standing?0:(b.minY+b.maxY)*.5-q[1],dz=e.getZ()-q[2],l=Math.sqrt(dx*dx+dy*dy+dz*dz);
         if(l<1e-3) { dx=1; l=1; }
         double k=.45/l;
         if(room(e,dx*k,dy*k,dz*k)) e.setPos(e.getX()+dx*k,e.getY()+dy*k,e.getZ()+dz*k);
