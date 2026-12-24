@@ -1,0 +1,150 @@
+package com.toin.piratesableseas.crew;
+
+import java.util.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.*;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.*;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.*;
+import static com.toin.piratesableseas.crew.ShipGallery.*;
+
+/** Cenas da frota de navios pequenos. */
+final class FleetGallery {
+    private static final Map<String,CrewShip> fleet=new LinkedHashMap<>();
+    private FleetGallery() {}
+    private static CrewShip of(String id) { return fleet.get(id); }
+
+    static boolean scene(String name) {
+        switch(name) {
+            case "frota1" -> portraits("canoe","skiff","fisher","thief","courier");
+            case "frota2" -> portraits("trader","cutter","healer","gunboat","fireship");
+            case "frota3" -> portraits("hunter","bards","noel","smuggler");
+            case "assalto" -> robbery();
+            case "festa" -> visit("bards",13_600,900,Items.AIR);
+            case "correio" -> visit("courier",3500,700,Items.AIR);
+            case "natal" -> visit("noel",12_900,700,Items.AIR);
+            case "loja" -> visit("trader",3500,700,Items.AIR);
+            case "cura" -> visit("healer",3500,900,Items.AIR);
+            case "cacada" -> monster();
+            case "brulote" -> fire();
+            case "esquadra" -> parade();
+            default -> { return false; }
+        }
+        return true;
+    }
+    /** Four views of each, one at a time, crew at work. */
+    private static void portraits(String... ids) {
+        long t=200;
+        for(var id:ids) {
+            at(t,l->{ var old=List.copyOf(CrewFleet.of(l).ships()); for(var s:old) { s.disband(); s.ship.markRemoved(); }
+                for(var m:l.getEntitiesOfClass(Mob.class,new AABB(sea).inflate(300))) m.discard();
+                fleet.put(id,launch(l,id,0,0,-60)); });
+            double r=switch(id) { case "canoe" -> .62; case "skiff","gunboat" -> .68; case "fisher","fireship" -> .8; case "hunter","cutter" -> 1.15; default -> .95; };
+            look(t+1,()->of(id),21*r,8*r,9*r,0,3.2*r,0);
+            shot(t+150,id+"-lado");
+            look(t+152,()->of(id),-13*r,6*r,20*r,0,3*r,1);
+            shot(t+190,id+"-proa");
+            look(t+192,()->of(id),-9*r,10*r,-17*r,0,2*r,0);
+            shot(t+230,id+"-popa");
+            look(t+232,()->of(id),5*r,7.5*r,-7*r,-.5,1,2.5);
+            shot(t+270,id+"-conves");
+            t+=280;
+        }
+    }
+    private static Vec3 spot;
+    private static void aboard(ServerLevel l,CrewShip on) {
+        var p=hero(l);
+        var at=Sailor.world(on.ship,spot);
+        p.teleportTo(l,at.x,at.y,at.z,p.getYRot(),0);
+    }
+    /** Thieves at a player's boat. */
+    private static void robbery() {
+        at(200,l->{
+            l.setDayTime(12_700);
+            CrewConfig.witness.set(false);
+            var shop=launch(l,"trader",0,0,-60);
+            fleet.put("loja",shop);
+            for(var man:List.copyOf(shop.sailors)) man.mob.discard();
+            shop.disband();
+            for(var pos:Goods.holds(l,shop.ship)) Goods.stow(l,List.of(pos),new ItemStack(Items.DIAMOND_BLOCK,12));
+            fleet.put("ladroes",launch(l,"thief",-34,40,-60));
+        });
+        look(201,()->of("ladroes"),-20,13,-14,3,2,2);
+        for(int i=0;i<34;i++) shot(300+i*30,"a"+(char)('a'+i/26)+(char)('a'+i%26));
+        for(int i=0;i<20;i++) at(260+i*60,l->say("assalto "+of("ladroes").habits.values()+" "+ShipTrials.state(of("ladroes"))));
+    }
+    /** A friendly ship beside a player who stands on a boat of their own. */
+    private static void visit(String id,int hour,int length,Item gift) {
+        at(200,l->{
+            l.setDayTime(hour);
+            var home=launch(l,"fisher",0,0,-60);
+            fleet.put("casa",home);
+            spot=home.stations.stream().filter(x->x instanceof Station.Post).findFirst().orElseThrow().stand;
+            for(var man:List.copyOf(home.sailors)) man.mob.discard();
+            home.disband();
+            fleet.put(id,launch(l,id,-50,52,-60));
+            var p=hero(l);
+            p.setGameMode(GameType.ADVENTURE);
+            if(id.equals("healer")) {
+                p.setHealth(5);
+                var box=home.ship.getPlot().getBoundingBox();
+                for(int z=box.minZ()+6;z<box.maxZ()-4;z+=3) com.toin.piratesableseas.hull.HullDamageManager.impact(l,new BlockPos(box.minX(),box.minY()+4,z),null,3,1);
+            }
+        });
+        for(int t=202;t<260+length;t++) at(t,l->{
+            var p=hero(l);
+            aboard(l,of("casa"));
+            var c=of(id).position();
+            p.connection.teleport(p.getX(),p.getY(),p.getZ(),(float)Seamanship.heading(c.x-p.getX(),c.z-p.getZ()),4);
+        });
+        for(int i=0;i<length/50;i++) shot(260+i*50,"a"+(char)('a'+i));
+        for(int i=0;i<length/100;i++) at(262+i*100,l->say("visita "+id+" a "+(int)of(id).position().distanceTo(hero(l).position())+" vida "+hero(l).getHealth()+" "+ShipTrials.state(of(id))));
+        // The same from outside.
+        long t=260+length;
+        at(t,l->{ hero(l).setGameMode(GameType.SPECTATOR); });
+        look(t+1,()->of(id),-19,11,-15,4,2.5,2);
+        for(int i=0;i<4;i++) shot(t+30+i*25,"b"+(char)('a'+i));
+    }
+    private static void monster() {
+        at(200,l->{
+            fleet.put("hunter",launch(l,"hunter",0,0,-60));
+            var g=com.toin.piratesableseas.giants.Giants.spawn(l,com.toin.piratesableseas.giants.creature.Creatures.KRAKHUL,new Vec3(sea.getX()+60,55,sea.getZ()+20),0,true);
+            say("cacada "+g);
+        });
+        look(201,()->of("hunter"),-22,14,-20,6,4,10);
+        for(int i=0;i<24;i++) shot(260+i*45,"a"+(char)('a'+i));
+        for(int i=0;i<14;i++) at(262+i*80,l->say("cacada "+ShipTrials.state(of("hunter"))+" alvo "+(of("hunter").quarry==null?"-":(int)of("hunter").quarry.range()+" "+of("hunter").quarry.body)));
+    }
+    private static void fire() {
+        at(200,l->{
+            l.setDayTime(12_900);
+            fleet.put("alvo",launch(l,"merchant",80,30,-60));
+            CrewFleet.command(of("alvo"),null);
+            of("alvo").course(-60,.2,true);
+            fleet.put("brulote",launch(l,"fireship",0,0,-90));
+        });
+        look(201,()->of("brulote"),-12,9,-18,0,2,8);
+        for(int i=0;i<30;i++) shot(300+i*16,"a"+(char)('a'+i/26)+(char)('a'+i%26));
+    }
+    /** All of them in one picture. */
+    private static void parade() {
+        String[] ids={"hunter","cutter","trader","thief","healer","bards","noel","courier","fisher","gunboat","fireship","skiff","canoe"};
+        at(200,l->{
+            for(int i=0;i<ids.length;i++) {
+                int row=i/5,col=i%5;
+                var s=launch(l,ids[i],(col-2)*21+row*5,row*34-30,0);
+                CrewFleet.command(s,null);
+                s.mood(com.toin.piratesableseas.api.crew.CrewedShip.Mood.MANUAL);
+                s.course(0,.12,false);
+                fleet.put(ids[i],s);
+            }
+        });
+        look(201,()->of("bards"),-46,34,-46,0,0,4);
+        shot(420,"a");
+        look(422,()->of("bards"),40,26,40,0,0,0);
+        shot(470,"b");
+        look(472,()->of("bards"),0,60,-30,0,0,0);
+        shot(520,"c");
+    }
+}
