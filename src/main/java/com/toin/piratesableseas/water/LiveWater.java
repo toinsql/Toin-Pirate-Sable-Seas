@@ -45,7 +45,7 @@ public final class LiveWater {
         var w=ready(level);
         return w==null || w.grid.calm()?null:w;
     }
-    static void forget(Level level) { ALL.remove(level); }
+    static void forget(Level level) { ALL.remove(level); if(ALL.isEmpty()) some=false; }
 
     /** One tile is one chunk. Reads how deep the water stands under sea level. */
     private boolean bed(int cx,int cz,float[] depth) {

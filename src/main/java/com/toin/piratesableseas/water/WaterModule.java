@@ -39,6 +39,7 @@ public final class WaterModule {
         if(!level.tickRateManager().runsNormally()) return;
         var w=LiveWater.of(level);
         if(w!=null) w.tick();
+        else LiveWater.forget(level); // Switched off while it was moving.
     }
     /** An explosion digs the deeper the closer it goes off to the surface. */
     private static void blast(ServerLevel level,ExplosionEvent.Detonate event) {

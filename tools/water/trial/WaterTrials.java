@@ -220,7 +220,7 @@ public final class WaterTrials {
     }
 
     /** Four giants and eight ships in the same water. */
-    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="agua5",timeoutTicks=2600)
+    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="agua5",timeoutTicks=3200)
     public static void peso(GameTestHelper test) {
         if(skip(test,"peso")) return;
         var l=test.getLevel();
@@ -228,16 +228,22 @@ public final class WaterTrials {
         var ships=new ArrayList<CrewShip>();
         var beasts=new ArrayList<Giant>();
         double[] worst={0,0,0};
-        run(test,1500,t->{
+        var tick=List.of(new ArrayList<Double>(),new ArrayList<Double>());
+        run(test,2100,t->{
+            // The same ships and giants once more, on the ocean as it was before.
+            if(t==1500) set("enabled",false);
+            if(t>900 && t%100==0 && t!=1500 && t!=1600) tick.get(t<=1500?0:1).add(Arrays.stream(l.getServer().getTickTimesNanos()).average().orElse(0)/1e6);
             if(t==0) for(int i=0;i<4;i++) ships.add(corsair(l,220+(i%2)*110,70+(i/2)*140,45*i,true));
             if(t==200) for(var name:List.of("baleia","krakhul","tartaruga","cipactra")) {
                 var g=Giants.spawn(l,Kind.get(name),new Vec3(260+beasts.size()*30,SEA,110+beasts.size()*30),beasts.size()*90,true);
                 if(g!=null) beasts.add(g);
             }
             if(t%100==0 && t>0) say("peso %d: %d pedacos em movimento, o jogo espera %.0f us, ao lado %.0f us (corpos %.0f), crista %.2f, gigantes %d",t,LiveWater.tiles(l),LiveWater.cost,LiveWater.beside,LiveWater.pressing,LiveWater.peak(l),beasts.size());
-            if(t>500) { worst[0]=Math.max(worst[0],LiveWater.cost); worst[1]=Math.max(worst[1],LiveWater.tiles(l)); worst[2]=Math.max(worst[2],LiveWater.peak(l)); }
+            if(t>500 && t<1500) { worst[0]=Math.max(worst[0],LiveWater.cost); worst[1]=Math.max(worst[1],LiveWater.tiles(l)); worst[2]=Math.max(worst[2],LiveWater.peak(l)); }
             if(t>300 && t%240==0) for(var g:beasts) g.act(1+(t/240)%3);
-            if(t<1500) return;
+            if(t<2100) return;
+            set("enabled",true);
+            say("peso: o servidor inteiro leva %s ms por tique com a agua viva e %s sem",tick.get(0).stream().map(x->String.format(Locale.ROOT,"%.1f",x)).toList(),tick.get(1).stream().map(x->String.format(Locale.ROOT,"%.1f",x)).toList());
             say("peso: no pior momento %.0f us por tique com %.0f pedacos, crista de %.2f",worst[0],worst[1],worst[2]);
             for(var g:beasts) g.discard();
             for(var s:ships) { s.disband(); OpenSea.drop(s.ship); }
