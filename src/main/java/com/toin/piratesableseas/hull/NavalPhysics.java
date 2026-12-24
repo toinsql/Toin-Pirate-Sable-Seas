@@ -1,5 +1,6 @@
 package com.toin.piratesableseas.hull;
 
+import com.toin.piratesableseas.navigation.Navigation;
 import com.toin.piratesableseas.SableSeasConfig;
 import com.toin.piratesableseas.compat.aeronautics.SableSubLevelHandler;
 import com.toin.piratesableseas.flood.*;
@@ -315,7 +316,7 @@ public final class NavalPhysics {
             double drift=resistance(relative.dot(across),wet,side,shape.beam,1,viscosity);
             state.drag=Math.abs(resistance);
             water.f.fma(resistance,bow).fma(drift,across);
-            { var tr=com.toin.piratesableseas.navigation.Navigation.TRACE.computeIfAbsent(ship,x->new double[8]); tr[4]+=water.moment.y/mass; tr[5]-=w.y*total*shape.length*shape.length*.035/mass; tr[6]++; }
+            { var tr=Navigation.TRACE.computeIfAbsent(ship,x->new double[8]); tr[4]+=water.moment.y/mass; tr[5]-=w.y*total*shape.length*shape.length*.035/mass; tr[6]++; }
             water.moment.y-=w.y*total*shape.length*shape.length*.035;
             // Skin resistance to roll and pitch acts on angular speed only, even when capsized.
             var spin=q.transformInverse(new Vector3d(w.x,0,w.z));
