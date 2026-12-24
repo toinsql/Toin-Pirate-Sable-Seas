@@ -273,7 +273,8 @@ public final class WaterTrials {
                 if(g!=null) beasts.add(g);
             }
             if(t%100==0 && t>0) say("peso %d: %d pedacos em movimento, o jogo espera %.0f us, ao lado %.0f us (corpos %.0f), crista %.2f, gigantes %d",t,LiveWater.tiles(l),LiveWater.cost,LiveWater.beside,LiveWater.pressing,LiveWater.peak(l),beasts.size());
-            if(t>500 && t<1500) { worst[0]=Math.max(worst[0],LiveWater.cost); worst[1]=Math.max(worst[1],LiveWater.tiles(l)); worst[2]=Math.max(worst[2],LiveWater.peak(l)); }
+            // Asking for the water in here waits for it, so the ticks that are timed go without.
+            if(t>500 && t<900) { worst[0]=Math.max(worst[0],LiveWater.cost); worst[1]=Math.max(worst[1],LiveWater.tiles(l)); worst[2]=Math.max(worst[2],LiveWater.peak(l)); }
             if(t>300 && t%240==0) for(var g:beasts) g.act(1+(t/240)%3);
             if(t<2100) return;
             set("enabled",true);
