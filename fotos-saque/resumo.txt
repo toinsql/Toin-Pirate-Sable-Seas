@@ -1,0 +1,228 @@
+[23:51:42] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[23:51:42] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
+[23:51:42] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[23:51:42] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
+[23:51:42] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
+[23:51:42] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
+[23:51:42] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
+[23:51:42] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
+[23:51:42] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
+[23:51:42] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
+[23:51:42] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
+[23:51:43] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[23:51:55] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+NAVIOS mar em BlockPos{x=1866, y=63, z=3}
+NAVIOS quadro: 342 em 32 s, mod 11.37 ms por quadro
+NAVIOS quadro   1.718 ms OceanEnvironment.computeChunkFactors
+NAVIOS quadro   1.554 ms GerstnerOcean.solveRestCoordinates
+NAVIOS quadro   1.342 ms OceanRenderer.renderOcean
+NAVIOS quadro   0.753 ms OceanRenderer.sampleWaterLight
+NAVIOS quadro   0.565 ms GerstnerOcean.computeAmbientFoam
+NAVIOS quadro   0.235 ms FoamField.advectAndMix
+NAVIOS quadro   0.212 ms OceanEnvironment.getWaveFactor
+NAVIOS quadro   0.188 ms ClientLevel.~skipEmptyBiomeAmbience
+NAVIOS quadro   0.188 ms OceanRenderer.sampleWaterColor
+NAVIOS quadro   0.165 ms OceanRenderer.sampleWhitecap
+NAVIOS quadro   0.141 ms ClientLevel.~filterAmbientWater
+NAVIOS quadro   0.141 ms FoamField.update
+NAVIOS quadro   0.141 ms OceanRenderer.renderRing0Quad
+NAVIOS quadro   0.118 ms GerstnerOcean.sampleForwardMesh
+NAVIOS quadro   8.850 ms OceanRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.447 ms SurfClient.lambda$init$1 <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.330 ms Level.getFluidState <- ClientLevel.mixinextras$bridge$getFluidState$133
+NAVIOS quadro   0.330 ms SableSeasClient.onClientTick <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.188 ms Camera.~injectWaveFluidInCamera <- Camera.getFluidInCamera
+NAVIOS quadro   0.188 ms ClientLevel.~skipEmptyBiomeAmbience <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.141 ms ClientLevel.~filterAmbientWater <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.141 ms WindTrails.render <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.071 ms FloodRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.071 ms GiantClient.lambda$init$8 <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.071 ms OceanRenderer.lambda$renderOcean$2 <- BiomeManager.getBiome
+NAVIOS quadro   0.071 ms SurfRenderer.render <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.047 ms FrameCost.frame <- EventBus.post
+NAVIOS quadro   0.047 ms GerstnerOcean.getVisualSurfaceHeight <- Entity.getSyncedWaveHeight
+NAVIOS quadro: 462 em 30 s, mod 5.07 ms por quadro
+NAVIOS quadro   0.687 ms OceanEnvironment.computeChunkFactors
+NAVIOS quadro   0.523 ms OceanRenderer.renderOcean
+NAVIOS quadro   0.458 ms GerstnerOcean.solveRestCoordinates
+NAVIOS quadro   0.360 ms OceanRenderer.sampleWaterLight
+NAVIOS quadro   0.262 ms OceanRenderer.sampleWaterColor
+NAVIOS quadro   0.262 ms OceanRenderer.sampleWhitecap
+NAVIOS quadro   0.163 ms StormFoamMath.computeStormFoamIntensity
+NAVIOS quadro   0.131 ms GerstnerOcean.computeAmbientFoam
+NAVIOS quadro   0.114 ms OceanRenderer$WaterColumns.read
+NAVIOS quadro   0.098 ms FoamField.advectAndMix
+NAVIOS quadro   0.098 ms OceanEnvironment.getMacroEnclosureFactor
+NAVIOS quadro   0.098 ms OceanEnvironment.getWaveFactor
+NAVIOS quadro   0.098 ms OceanRenderer.prepareNearSamples
+NAVIOS quadro   0.082 ms ClientLevel.~skipEmptyBiomeAmbience
+NAVIOS quadro   4.185 ms OceanRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.147 ms Level.getFluidState <- ClientLevel.mixinextras$bridge$getFluidState$133
+NAVIOS quadro   0.098 ms SurfClient.lambda$init$1 <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.082 ms ClientLevel.~skipEmptyBiomeAmbience <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.082 ms OceanRenderer.lambda$renderOcean$2 <- BiomeManager.getBiome
+NAVIOS quadro   0.082 ms SableSeasClient.onClientTick <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.065 ms Camera.~injectWaveFluidInCamera <- Camera.getFluidInCamera
+NAVIOS quadro   0.049 ms ClientLevel.~filterAmbientWater <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.049 ms WindTrails.render <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.033 ms SeaMoods.tone <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.033 ms SurfRenderer.render <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.016 ms FrameCost.frame <- EventBus.post
+NAVIOS quadro   0.016 ms GerstnerOcean.getVisualSurfaceHeight <- Entity.getSyncedWaveHeight
+NAVIOS quadro   0.016 ms HullDamageRenderer.render <- ConsumerEventHandler.invoke
+NAVIOS 200 pos 1926.0 62.58 29.0 rumo -60 vel 0.00 prumo 1.000 calado 63.39 fundo 24 agua 0.00 gente 6 postos 5 simulados 0 humor MANUAL alvo - custo 4
+NAVIOS 200 pos 1866.0 63.51 3.0 rumo -90 vel 0.00 prumo 1.000 calado 63.44 fundo 23 agua 0.00 gente 9 postos 13 simulados 0 humor PATROL alvo - custo 4
+NAVIOS 300 pos 1924.9 62.33 29.2 rumo -60 vel 0.40 prumo 0.999 calado 4.83 fundo 24 agua 0.00 gente 6 postos 8 simulados 1 humor MANUAL alvo - custo 1842
+NAVIOS 300 pos 1880.3 63.64 7.5 rumo -49 vel 5.66 prumo 1.000 calado 3.86 fundo 24 agua 0.00 gente 9 postos 13 simulados 8 humor CHASE alvo 49 custo 1842
+NAVIOS investida [cacando] a 48 pos 1880.8 63.62 7.8 rumo -48 vel 5.80 prumo 1.000 calado 4.09 fundo 24 agua 0.00 gente 9 postos 13 simulados 8 humor ENGAGE
+NAVIOS foto aaa fps 5 shader false
+NAVIOS foto aab fps 4 shader false
+NAVIOS foto aac fps 4 shader false
+NAVIOS investida [cacando] a 31 pos 1892.8 63.39 23.3 rumo -39 vel 6.06 prumo 0.998 calado 3.91 fundo 25 agua 0.00 gente 9 postos 13 simulados 8 humor ENGAGE
+NAVIOS foto aad fps 4 shader false
+NAVIOS foto aae fps 5 shader false
+NAVIOS 400 pos 1923.0 62.43 29.0 rumo -61 vel 0.48 prumo 0.999 calado 4.64 fundo 24 agua 0.00 gente 6 postos 6 simulados 1 humor MANUAL alvo - custo 1052
+NAVIOS 400 pos 1900.1 63.77 30.9 rumo -55 vel 6.55 prumo 0.996 calado 3.67 fundo 25 agua 0.00 gente 9 postos 13 simulados 8 humor ENGAGE alvo 23 custo 1052
+NAVIOS foto aaf fps 7 shader false
+NAVIOS investida [cacando] a 15 pos 1907.8 63.40 33.4 rumo -62 vel 6.95 prumo 0.999 calado 3.28 fundo 26 agua 0.00 gente 9 postos 13 simulados 8 humor ENGAGE
+NAVIOS foto aag fps 8 shader false
+NAVIOS foto aah fps 8 shader false
+NAVIOS foto aai fps 6 shader false
+NAVIOS investida [abordagem 5 de 5] a 10 pos 1924.0 63.60 39.2 rumo -73 vel 0.36 prumo 1.000 calado 4.23 fundo 24 agua 0.00 gente 9 postos 13 simulados 3 humor ENGAGE
+NAVIOS foto aaj fps 5 shader false
+NAVIOS 500 pos 1921.0 62.51 28.7 rumo -75 vel 0.53 prumo 0.998 calado 4.92 fundo 24 agua 0.00 gente 6 postos 5 simulados 1 humor MANUAL alvo - custo 2703
+NAVIOS 500 pos 1923.2 63.89 38.6 rumo -73 vel 1.59 prumo 1.000 calado 3.78 fundo 24 agua 0.00 gente 9 postos 13 simulados 2 humor ENGAGE alvo 10 custo 2703
+NAVIOS foto aak fps 7 shader false
+NAVIOS foto aal fps 6 shader false
+NAVIOS investida [abordagem 5 de 5] a 8 pos 1919.6 63.21 37.2 rumo -75 vel 1.89 prumo 1.000 calado 3.27 fundo 25 agua 0.00 gente 9 postos 13 simulados 3 humor ENGAGE
+NAVIOS foto aam fps 6 shader false
+NAVIOS foto aan fps 7 shader false
+NAVIOS foto aao fps 7 shader false
+NAVIOS 600 pos 1919.1 62.74 28.3 rumo -69 vel 0.44 prumo 1.000 calado 5.23 fundo 26 agua 0.00 gente 4 postos 5 simulados 1 humor MANUAL alvo - custo 1040
+NAVIOS 600 pos 1914.8 63.94 36.0 rumo -74 vel 1.07 prumo 1.000 calado 3.29 fundo 25 agua 0.00 gente 9 postos 13 simulados 3 humor ENGAGE alvo 8 custo 1040
+NAVIOS investida [abordagem 5 de 5] a 8 pos 1914.7 63.90 36.0 rumo -74 vel 1.03 prumo 1.000 calado 3.04 fundo 25 agua 0.00 gente 9 postos 13 simulados 3 humor ENGAGE
+NAVIOS foto aap fps 6 shader false
+NAVIOS foto aaq fps 6 shader false
+NAVIOS foto aar fps 7 shader false
+NAVIOS investida [abordagem 5 de 5] a 8 pos 1912.6 63.24 35.4 rumo -67 vel 0.78 prumo 1.000 calado 3.60 fundo 25 agua 0.00 gente 9 postos 13 simulados 3 humor ENGAGE
+NAVIOS foto aas fps 8 shader false
+NAVIOS foto aat fps 8 shader false
+NAVIOS quadro: 268 em 32 s, mod 19.16 ms por quadro
+NAVIOS quadro   3.094 ms CanvasMesh.solve
+NAVIOS quadro   1.250 ms GerstnerOcean.solveRestCoordinates
+NAVIOS quadro   1.071 ms OceanRenderer.renderOcean
+NAVIOS quadro   1.012 ms OceanEnvironment.computeChunkFactors
+NAVIOS quadro   0.625 ms OceanRenderer.sampleWaterLight
+NAVIOS quadro   0.595 ms CanvasMesh.integrate
+NAVIOS quadro   0.506 ms RigRenderer.vertex
+NAVIOS quadro   0.476 ms Level.~oceanWaveFluidState
+NAVIOS quadro   0.357 ms HullInteriorQuery$RenderHulls.clip
+NAVIOS quadro   0.327 ms RigRenderer.face
+NAVIOS quadro   0.298 ms GerstnerOcean.computeAmbientFoam
+NAVIOS quadro   0.298 ms LinePhysics$Span.solve
+NAVIOS quadro   0.268 ms HullQuadClip.clip
+NAVIOS quadro   0.268 ms OceanRenderer.renderStormFoamQuad
+NAVIOS quadro   7.587 ms OceanRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   5.594 ms RigRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
+NAVIOS quadro   1.339 ms Level.getFluidState <- ClientLevel.mixinextras$bridge$getFluidState$133
+NAVIOS quadro   0.952 ms SableSeasClient.onClientTick <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.655 ms HullClippedQuadConsumer.setUv2 <- VertexConsumer.setLight
+NAVIOS quadro   0.536 ms FloodRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.238 ms ClientLevel.~filterAmbientWater <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.208 ms FixtureRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
+NAVIOS quadro   0.179 ms Camera.~injectWaveFluidInCamera <- Camera.getFluidInCamera
+NAVIOS quadro   0.179 ms Level.getFluidState <- Entity.updateFluidHeightAndDoFluidPushing
+NAVIOS quadro   0.179 ms OceanRenderer.lambda$renderOcean$2 <- BiomeManager.getBiome
+NAVIOS quadro   0.179 ms ShipWindowViewRenderer.lambda$render$0 <- ReferencePipeline$2$1.accept
+NAVIOS quadro   0.149 ms SurfClient.lambda$init$1 <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.119 ms ShipWindowViewRenderer.render <- ConsumerEventHandler.invoke
+NAVIOS 700 pos 1910.9 63.64 35.4 rumo -61 vel 0.75 prumo 1.000 calado 2.87 fundo 26 agua 0.00 gente 9 postos 13 simulados 3 humor ENGAGE alvo 9 custo 674
+NAVIOS foto aau fps 8 shader false
+NAVIOS investida [abordagem 5 de 5] a 10 pos 1910.2 63.47 35.4 rumo -59 vel 0.46 prumo 1.000 calado 3.55 fundo 26 agua 0.00 gente 9 postos 13 simulados 3 humor ENGAGE
+NAVIOS foto aav fps 6 shader false
+NAVIOS foto aaw fps 1 shader false
+NAVIOS foto aax fps 8 shader false
+NAVIOS investida [cacando] a 10 pos 1908.8 63.50 35.2 rumo -52 vel 0.55 prumo 1.000 calado 3.67 fundo 26 agua 0.00 gente 9 postos 13 simulados 3 humor EVADE
+NAVIOS foto aay fps 10 shader false
+NAVIOS 800 pos 1909.4 63.50 36.1 rumo -43 vel 1.55 prumo 1.000 calado 3.24 fundo 26 agua 0.00 gente 9 postos 13 simulados 3 humor EVADE alvo 9 custo 611
+NAVIOS foto aaz fps 7 shader false
+NAVIOS foto aba fps 9 shader false
+NAVIOS investida [cacando] a 14 pos 1911.2 63.58 41.2 rumo -19 vel 3.88 prumo 0.996 calado 3.64 fundo 26 agua 0.00 gente 9 postos 13 simulados 7 humor EVADE
+NAVIOS foto abb fps 11 shader false
+NAVIOS foto abc fps 10 shader false
+NAVIOS foto abd fps 7 shader false
+NAVIOS 900 pos 1912.2 63.42 58.4 rumo 0 vel 7.30 prumo 0.999 calado 3.58 fundo 25 agua 0.00 gente 9 postos 13 simulados 7 humor EVADE alvo 32 custo 395
+NAVIOS foto abe fps 9 shader false
+NAVIOS investida [cacando] a 31 pos 1912.1 63.41 59.1 rumo 1 vel 7.34 prumo 0.999 calado 3.61 fundo 25 agua 0.00 gente 9 postos 13 simulados 7 humor EVADE
+NAVIOS foto abf fps 11 shader false
+NAVIOS foto abg fps 8 shader false
+NAVIOS investida [cacando] a 55 pos 1909.6 63.45 83.0 rumo 2 vel 8.12 prumo 0.998 calado 3.53 fundo 24 agua 0.00 gente 9 postos 13 simulados 7 humor EVADE
+NAVIOS foto abh fps 12 shader false
+NAVIOS foto abi fps 7 shader false
+NAVIOS 1000 pos 1907.7 63.47 99.3 rumo 1 vel 8.95 prumo 0.996 calado 4.13 fundo 23 agua 0.00 gente 9 postos 13 simulados 7 humor EVADE alvo 74 custo 402
+NAVIOS foto abj fps 9 shader false
+NAVIOS investida [cacando] a 81 pos 1906.6 63.77 108.7 rumo 1 vel 8.25 prumo 0.995 calado 5.02 fundo 23 agua 0.00 gente 9 postos 13 simulados 7 humor EVADE
+NAVIOS foto abk fps 8 shader false
+NAVIOS foto abl fps 6 shader false
+NAVIOS foto abm fps 6 shader false
+NAVIOS foto abn fps 9 shader false
+NAVIOS investida [cacando] a 108 pos 1904.2 63.48 135.5 rumo 0 vel 9.02 prumo 0.997 calado 4.07 fundo 23 agua 0.00 gente 9 postos 13 simulados 7 humor EVADE
+NAVIOS 1100 pos 1903.5 63.82 143.3 rumo 1 vel 8.31 prumo 0.995 calado 5.02 fundo 23 agua 0.00 gente 9 postos 13 simulados 7 humor EVADE alvo 119 custo 333
+NAVIOS foto abo fps 9 shader false
+NAVIOS foto abp fps 11 shader false
+NAVIOS investida [cacando] a 132 pos 1904.2 63.61 159.5 rumo -28 vel 6.26 prumo 0.997 calado 3.56 fundo 22 agua 0.00 gente 9 postos 13 simulados 7 humor PATROL
+NAVIOS foto abq fps 6 shader false
+NAVIOS foto abr fps 7 shader false
+NAVIOS foto abs fps 11 shader false
+NAVIOS 1200 pos 1914.5 63.57 170.8 rumo -78 vel 5.07 prumo 0.995 calado 4.01 fundo 24 agua 0.00 gente 9 postos 13 simulados 8 humor PATROL alvo - custo 434
+NAVIOS investida [cacando] a 142 pos 1915.0 63.58 171.0 rumo -80 vel 5.09 prumo 0.995 calado 3.57 fundo 24 agua 0.00 gente 9 postos 13 simulados 8 humor PATROL
+NAVIOS foto abt fps 9 shader false
+NAVIOS foto abu fps 13 shader false
+NAVIOS foto abv fps 12 shader false
+NAVIOS investida [cacando] a 141 pos 1929.9 63.38 168.9 rumo -110 vel 5.03 prumo 0.998 calado 3.48 fundo 24 agua 0.00 gente 9 postos 13 simulados 7 humor PATROL
+NAVIOS foto abw fps 9 shader false
+NAVIOS foto abx fps 10 shader false
+NAVIOS 1300 pos 1938.1 63.50 164.5 rumo -114 vel 4.89 prumo 0.997 calado 4.01 fundo 23 agua 0.00 gente 9 postos 13 simulados 7 humor PATROL alvo - custo 502
+NAVIOS foto aby fps 10 shader false
+NAVIOS quadro: 274 em 31 s, mod 18.14 ms por quadro
+NAVIOS quadro   3.341 ms CanvasMesh.solve
+NAVIOS quadro   1.571 ms GerstnerOcean.solveRestCoordinates
+NAVIOS quadro   1.228 ms OceanRenderer.renderOcean
+NAVIOS quadro   0.942 ms OceanEnvironment.computeChunkFactors
+NAVIOS quadro   0.543 ms CanvasMesh.integrate
+NAVIOS quadro   0.486 ms OceanRenderer.sampleWaterLight
+NAVIOS quadro   0.457 ms GerstnerOcean.computeAmbientFoam
+NAVIOS quadro   0.400 ms LinePhysics$Span.solve
+NAVIOS quadro   0.371 ms GerstnerOcean.getHeightAtRest
+NAVIOS quadro   0.343 ms HullQuadClip.clip
+NAVIOS quadro   0.286 ms Level.~oceanWaveFluidState
+NAVIOS quadro   0.286 ms OceanEnvironment.getChunkFactors
+NAVIOS quadro   0.286 ms RigRenderer.vertex
+NAVIOS quadro   0.257 ms OceanRenderer.sampleWhitecap
+NAVIOS quadro   7.483 ms OceanRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   4.855 ms RigRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
+NAVIOS quadro   1.457 ms Level.getFluidState <- ClientLevel.mixinextras$bridge$getFluidState$133
+NAVIOS quadro   0.514 ms SurfRenderer.render <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.486 ms HullClippedQuadConsumer.setUv2 <- VertexConsumer.setLight
+NAVIOS quadro   0.486 ms SableSeasClient.onClientTick <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.400 ms SurfClient.lambda$init$1 <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.286 ms OceanTrails.lambda$tick$0 <- Collection.removeIf
+NAVIOS quadro   0.200 ms ClientLevel.~skipEmptyBiomeAmbience <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.200 ms FixtureRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
+NAVIOS quadro   0.200 ms FloodRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.143 ms Camera.~injectWaveFluidInCamera <- Camera.getFluidInCamera
+NAVIOS quadro   0.143 ms ClientLevel.~filterAmbientWater <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.143 ms ShipWindowViewRenderer.lambda$render$0 <- ReferencePipeline$2$1.accept
+NAVIOS investida [cacando] a 136 pos 1942.9 63.77 161.7 rumo -114 vel 4.86 prumo 0.999 calado 3.67 fundo 23 agua 0.00 gente 9 postos 13 simulados 7 humor PATROL
+NAVIOS foto abz fps 11 shader false
+NAVIOS foto aca fps 10 shader false
+NAVIOS foto acb fps 13 shader false
+NAVIOS investida [cacando] a 132 pos 1955.3 63.28 154.6 rumo -112 vel 4.41 prumo 0.998 calado 3.39 fundo 24 agua 0.00 gente 9 postos 13 simulados 7 humor PATROL
+NAVIOS foto acc fps 13 shader false
+NAVIOS 1400 pos 1958.9 63.87 152.4 rumo -112 vel 4.64 prumo 0.994 calado 4.39 fundo 24 agua 0.00 gente 9 postos 13 simulados 7 humor PATROL alvo - custo 251
+NAVIOS foto acd fps 11 shader false
+NAVIOS foto ace fps 8 shader false
+NAVIOS investida [cacando] a 130 pos 1967.1 63.12 148.2 rumo -110 vel 3.93 prumo 0.999 calado 3.47 fundo 24 agua 0.00 gente 9 postos 13 simulados 1 humor PATROL
+NAVIOS foto acf fps 12 shader false
+NAVIOS foto acg fps 13 shader false
+NAVIOS foto ach fps 10 shader false
