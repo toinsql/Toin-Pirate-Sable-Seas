@@ -10,6 +10,7 @@ import net.minecraft.world.level.Level;
 public final class AnchorRope {
     /** Simulated's rope radius, as its constructor passes it. */
     public static double radius;
+    public static double thin;
 
     private AnchorRope() {}
 

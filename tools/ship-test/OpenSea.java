@@ -502,7 +502,7 @@ public final class OpenSea {
         test.runAfterDelay(from+20,()->{
             for(int i=0;i<84;i++) { var m=new Mooring(); int x=40+34*(i%12),z=32+44*(i/12); m.place=x+","+z; m.mean=1; m.hull=launch(l,"ancorado",new BlockPos(x,63,z),moored()); all.add(m); }
         });
-        test.runAfterDelay(from+80,()->{ for(var m:all) { m.capstan=capstan(l,m.hull); if(!flag("sem")) m.last=connect(l,m.capstan,ModBlocks.ANCHOR_HEAD_SMALL.get()); } });
+        test.runAfterDelay(from+80,()->{ for(var m:all) { m.capstan=capstan(l,m.hull); if(flag("fino")) com.toin.piratesableseas.anchor.AnchorRope.thin=.01; if(!flag("sem")) m.last=connect(l,m.capstan,ModBlocks.ANCHOR_HEAD_SMALL.get()); } });
         test.runAfterDelay(from+100,()->{ for(int i=0;i<all.size();i++) { var m=all.get(i); m.capstan.trial=(i/12+i%12)%4; if(!flag("presa") && !flag("sem")) m.capstan.toggle(); } });
         for(int t=101;t<=900;t++) { int now=t; test.runAfterDelay(from+t,()->{ for(var m:all) {
             double up=m.hull.up(); m.mean=Math.min(m.mean,up);
