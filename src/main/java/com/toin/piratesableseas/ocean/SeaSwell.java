@@ -29,7 +29,10 @@ public final class SeaSwell {
             double hit=ahead(px,pz,start)/pace(),b=aside(px,pz);
             // Behind the place where it rose, or farther than it gets.
             if(hit<30 || hit>life || b>1.4) return 0;
-            double late=(arrival-start-hit)/190,b2=b*b,t=now-start;
+            double late=(arrival-start-hit)/190;
+            // Most waves of a beach land long before or after: nothing to work out.
+            if(late*late>7) return 0;
+            double b2=b*b,t=now-start;
             double shown=Math.min(1,Math.max(0,t)/120)*Math.min(1,Math.max(0,life+400-t)/200);
             return height/15*shown*Math.exp(-late*late)*Math.exp(-b2*b2*2);
         }

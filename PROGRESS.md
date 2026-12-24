@@ -1,5 +1,18 @@
 # Sable Seas - Progress
 
+## 24/12/2026 — Casco, navios, ondas e monstros juntos na 0.10.0
+
+Em `navios-tripulados`, com o merge de `ondas-e-praias` (`6934ac3`) e `monstros-e-eventos` (`e6597b5`). [O que mudou por causa da junção](docs/notes/JUNCAO.md).
+
+- O casco e os fluidos enxergam a onda gigante até a crista. O navio não voa mais dela: os saltos de 10 a 17 blocos caíram para no máximo 8.
+- A rebentação cresce na hora em que a onda gigante chega na praia.
+- O capitão põe a proa ou a popa na onda gigante e foge do redemoinho e da erupção. Os canhões miram na parte do monstro que está fora d'água.
+- Monstro encostado no casco empurra, mas não vira mais o navio sozinho.
+- O navio fantasma tripulado passou a se chamar Navio amaldiçoado. O translúcido continua sendo o evento Navio fantasma, e os dois não surgem juntos.
+- Um workflow só, `testes.yml`, com os ensaios das quatro partes e os da junção.
+@@MEDIDAS_CURTAS@@
+- Falta: modpack, placa de vídeo de verdade, servidor dedicado, mais de dois jogadores e equilíbrio.
+
 ## 24/12/2026 — Monstros, animais gigantes e eventos do mar na 0.8.0-monstros
 
 Em `monstros-e-eventos`, a partir de `5836a16` (`navios-tripulados`). [Guia de quem joga](docs/MONSTROS_E_EVENTOS.md) e [como funciona por dentro](docs/notes/GIGANTES.md).
