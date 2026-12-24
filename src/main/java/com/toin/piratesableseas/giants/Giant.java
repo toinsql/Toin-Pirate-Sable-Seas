@@ -11,6 +11,7 @@ import net.minecraft.resources.*;
 import net.minecraft.server.level.*;
 import net.minecraft.sounds.*;
 import net.minecraft.tags.*;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.*;
 import net.minecraft.world.damagesource.*;
 import net.minecraft.world.entity.*;
@@ -574,7 +575,7 @@ public abstract class Giant extends Mob {
     @Override public void knockback(double a,double b,double c) {}
     @Override public boolean isInWall() { return false; }
     @Override protected boolean updateInWaterStateAndDoFluidPushing() { return false; }
-    @Override public boolean canBreatheUnderwater() { return true; }
+    @Override protected int decreaseAirSupply(int air) { return air; }
     @Override public boolean causeFallDamage(float a,float b,DamageSource c) { return false; }
     @Override protected boolean shouldDespawnInPeaceful() { return false; }
     @Override public boolean canBeLeashed() { return false; }

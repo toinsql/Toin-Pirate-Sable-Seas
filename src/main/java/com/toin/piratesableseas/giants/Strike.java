@@ -12,7 +12,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.*;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.*;
-import net.neoforged.neoforge.event.entity.EntityTickEvent;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
 
 /** Finds the exact place of the body that a sword, a ball or a blast reached. */
@@ -118,7 +118,7 @@ public final class Strike {
             double k=1-gap[0]/wide;
             now=near(g.solid,c);
             try {
-                g.struck(i,now.at,ex.getDamageSource(),(float)((k*k+k)*3.5*wide+1));
+                g.struck(i,now.at,level.damageSources().explosion(ex),(float)((k*k+k)*3.5*wide+1));
                 g.blasted(c,ex.radius());
             } finally { now=null; }
         }
