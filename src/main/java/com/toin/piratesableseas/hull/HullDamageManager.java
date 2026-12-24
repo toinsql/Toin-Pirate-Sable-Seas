@@ -1,6 +1,7 @@
 package com.toin.piratesableseas.hull;
 
 import com.toin.piratesableseas.SableSeasConfig;
+import com.toin.piratesableseas.navigation.Fittings;
 import com.toin.piratesableseas.compat.aeronautics.SableSubLevelHandler;
 import com.toin.piratesableseas.flood.ShipFloodManager;
 import com.toin.piratesableseas.network.HullDamagePayload;
@@ -29,7 +30,10 @@ public final class HullDamageManager {
     public static void impact(ServerLevel level, BlockPos pos, BlockPos other, double speed, double strength) {
         if (!level.hasChunk(pos.getX() >> 4, pos.getZ() >> 4)) return;
         var state = level.getBlockState(pos);
-        if (!state.blocksMotion() || !BreachMath.punctures(state.getDestroySpeed(level, pos), state.getBlock().getExplosionResistance(), speed, strength)) return;
+        double hardness = state.getDestroySpeed(level, pos), resistance = state.getBlock().getExplosionResistance();
+        if (!state.blocksMotion() || !BreachMath.punctures(hardness, resistance, speed, strength)) return;
+        // Rope fenders give way before the planks do.
+        if (Fittings.fended(level, pos) && !BreachMath.punctures(hardness, resistance, speed, strength * BreachMath.FENDER)) return;
         var data=HullDamageData.get(level);
         long now=level.getGameTime();
         if (now-data.lastImpact.getOrDefault(pos.asLong(),-100L)<12) return;

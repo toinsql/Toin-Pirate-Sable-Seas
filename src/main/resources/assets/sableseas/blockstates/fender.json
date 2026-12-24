@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "sableseas:block/fender",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "sableseas:block/fender",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "sableseas:block/fender",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "sableseas:block/fender",
+      "y": 270
+    }
+  }
+}

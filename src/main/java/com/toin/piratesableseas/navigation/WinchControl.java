@@ -31,6 +31,10 @@ public record WinchControl(BlockPos pos,int operator,int command,Vec3 station,Ve
     /** A small sail worked by hand from its own mast or stay. */
     public static final int HAND=3;
     public static final int HELM=4,LOFT=5,SHROUD=6,WEATHER=7,OAR=8;
+    /** The bilge pump, the lookout in the top, all the sails ahead of the masts together, and the rope that holds the ship to the quay. */
+    public static final int PUMP=9,LOOKOUT=10,HEADS=11,MOOR=12;
+    /** At these the player looks around freely. */
+    public static boolean gazes(int duty) { return duty==HELM || duty==LOOKOUT; }
     /** Commands besides -1, 0 and 1. The server answers with APPROACH while the player is still walking up. */
     public static final int LEAVE=2,APPROACH=3,TURN_ABACK=4,AUTO=5,OPEN=6;
 
@@ -55,12 +59,12 @@ public record WinchControl(BlockPos pos,int operator,int command,Vec3 station,Ve
         final Vec3 destination;
         final List<RigEntity> group;
         final int[] detour=new int[1];
-        int age, input, turn, beat;
+        int age, input, turn, beat, stuck;
         boolean ready;
         long last;
         Session(int duty,BlockPos post,RigEntity w,RigEntity s,Vec3 target) {
             this.duty=duty; this.post=post.immutable(); winch=w; sail=s; destination=target; last=w.getLevel().getGameTime();
-            group=s!=null && duty==BRACE?Navigation.sameMast(s):s==null?List.of():List.of(s);
+            group=s!=null && duty==BRACE?Navigation.sameMast(s):duty==HEADS?Fittings.headsails(w):s==null?List.of():List.of(s);
         }
     }
     public static Vec3 project(Player p,Vec3 local) {
@@ -86,11 +90,14 @@ public record WinchControl(BlockPos pos,int operator,int command,Vec3 station,Ve
             s.input=command;
             s.turn=turn;
             s.last=p.level().getGameTime();
-        } else if(s.ready && command==TURN_ABACK && s.sail!=null && s.sail.hasSail && s.duty<=HAND && s.duty!=CLEW) lay(p,s,!s.sail.backing);
+        } else if(s.ready && command==TURN_ABACK && s.sail!=null && s.sail.hasSail && (s.duty<=HAND && s.duty!=CLEW || s.duty==HEADS)) lay(p,s,!s.sail.backing);
         else if(s.ready && command==AUTO && s.sail!=null && s.sail.foreAft()) {
-            s.sail.auto=!s.sail.auto;
-            if(!s.sail.auto) s.sail.trimTarget=Math.max(ForeAft.CLOSE,Math.abs(s.sail.angle));
-            s.sail.sync();
+            boolean auto=!s.sail.auto;
+            for(var r:s.group) if(r.foreAft() && !r.isRemoved()) {
+                r.auto=auto;
+                if(!auto) r.trimTarget=Math.max(ForeAft.CLOSE,Math.abs(r.angle));
+                r.sync();
+            }
             RigEntity.tell(p,s.sail.auto?"Escota automática":"Escota na mão");
         }
     }
@@ -112,6 +119,8 @@ public record WinchControl(BlockPos pos,int operator,int command,Vec3 station,Ve
         Vec3 stand=here==null?p.position():new Vec3(here.x,here.y,here.z),best=null;
         // Nobody has to climb the mast to look at a vane or at a shroud.
         if(duty==WEATHER || duty==SHROUD) best=stand;
+        else if(duty==HEADS && project(p,Vec3.atBottomCenterOf(post).add(0,1,0)).distanceToSqr(p.position())<36) best=Vec3.atBottomCenterOf(post).add(0,1,0);
+        else if(duty==LOOKOUT) best=project(p,Vec3.atBottomCenterOf(post).add(0,.14,0)).distanceToSqr(p.position())<36?Vec3.atBottomCenterOf(post).add(0,.14,0):null;
         else {
             var base=Vec3.atBottomCenterOf(post);
             double distance=60;
@@ -121,7 +130,7 @@ public record WinchControl(BlockPos pos,int operator,int command,Vec3 station,Ve
                     var target=base.relative(face,1.12).add(0,-down,0);
                     var delta=project(p,target).subtract(p.position());
                     double far=delta.lengthSqr();
-                    if(far>=36 || far+shade(s,face,duty)>=distance || !p.level().noCollision(p,p.getBoundingBox().move(delta))) continue;
+                    if(far>=36 || far+shade(s,face,duty)>=distance || !free(p,delta)) continue;
                     if(duty!=REEF && !floor(p.level(),target)) continue;
                     best=target;distance=far+shade(s,face,duty);
                 }
@@ -159,7 +168,7 @@ public record WinchControl(BlockPos pos,int operator,int command,Vec3 station,Ve
         if(s.winch.isRemoved() || s.winch.damage>=4) return true;
         if(s.sail==null) return false;
         if(s.sail.isRemoved() || s.sail.damage>=4 || !s.sail.hasSail && s.duty!=SHROUD) return true;
-        return s.duty!=HAND && s.duty!=OAR && SheetTool.endpoint(s.winch)!=s.sail;
+        return s.duty!=HAND && s.duty!=OAR && s.duty!=HEADS && SheetTool.endpoint(s.winch)!=s.sail;
     }
     static void tick(ServerLevel level) {
         for(var it=sessions.entrySet().iterator();it.hasNext();) {
@@ -173,12 +182,17 @@ public record WinchControl(BlockPos pos,int operator,int command,Vec3 station,Ve
             boolean stop=p.serverLevel()!=level || !p.isAlive() || p.isRemoved() || p.isShiftKeyDown()
                     || p.isPassenger() || p.isSpectator() || !p.mayBuild() || s.input==LEAVE || elapsed>60
                     || broken(s) || delta.lengthSqr()>(s.ready?2.25:36) || !s.ready && ++s.age>44;
-            if(!s.ready && delta.length()>.19) delta=around(level,p,s.detour,delta.normalize().scale(.19));
+            if(!s.ready && delta.length()>.19) delta=around(p,s.detour,delta.normalize().scale(.19));
             else s.ready=true;
             boolean loft=s.ready && s.duty==LOFT;
-            if(stop || loft || !level.noCollision(p,p.getBoundingBox().move(delta))) {
-                if((s.duty==REEF || s.duty==HAND) && s.sail!=null && !s.sail.isRemoved() && s.sail.damage<4 && !s.sail.blocked){
-                    s.sail.target=s.sail.opening;s.sail.setChanged();
+            // A wave that tips the deck under somebody is no reason to let go of the ropes.
+            if(!free(p,delta) && !(s.ready && delta.lengthSqr()<.25)) {
+                if(++s.stuck>12) stop=true;
+                else delta=Vec3.ZERO;
+            } else s.stuck=0;
+            if(stop || loft) {
+                if(s.duty==REEF || s.duty==HAND || s.duty==HEADS) for(var r:s.group) if(!r.isRemoved() && r.hasSail && r.damage<4 && !r.blocked) {
+                    r.target=r.opening;r.setChanged();
                 }
                 it.remove();
                 if(!p.isRemoved() && !p.isFakePlayer()) PacketDistributor.sendToPlayersTrackingEntityAndSelf(p,
@@ -189,7 +203,7 @@ public record WinchControl(BlockPos pos,int operator,int command,Vec3 station,Ve
             var q=worldToLocal(level,p.position(),s.post);
             Vec3 at=s.ready?s.destination:q==null?p.position():new Vec3(q.x,q.y,q.z);
             Vec3 focus=focus(s);
-            if(!s.ready || s.duty!=HELM) {
+            if(!s.ready || !gazes(s.duty)) {
                 var aim=project(p,focus).subtract(p.getEyePosition());
                 p.setYRot((float)Math.toDegrees(Math.atan2(-aim.x,aim.z)));
                 p.setXRot((float)-Math.toDegrees(Math.atan2(aim.y,aim.horizontalDistance())));
@@ -205,13 +219,17 @@ public record WinchControl(BlockPos pos,int operator,int command,Vec3 station,Ve
                         new WinchControl(s.post,p.getId(),s.ready?drive:APPROACH,at,focus,phase(s),s.duty,turn,s.sail==null?s.post:s.sail.getBlockPos()));
         }
     }
+    /** Room for the body over there. The upright box of a player always cuts a little into a deck that leans, so the feet don't count. */
+    static boolean free(Player p,Vec3 step) {
+        var b=p.getBoundingBox().move(step);
+        return p.level().noCollision(p,new net.minecraft.world.phys.AABB(b.minX+.04,b.minY+.36,b.minZ+.04,b.maxX-.04,b.maxY,b.maxZ-.04));
+    }
     /** Step toward the post, or past a mast or a cleat that stands in the way. Keeps to one side until the way is free. */
-    static Vec3 around(ServerLevel level,ServerPlayer p,int[] detour,Vec3 step) {
-        var box=p.getBoundingBox();
-        if(level.noCollision(p,box.move(step))) return step;
+    static Vec3 around(ServerPlayer p,int[] detour,Vec3 step) {
+        if(free(p,step)) return step;
         for(int side:detour[0]!=0?detour:new int[]{1,-1}) for(int turn=35;turn<=105;turn+=35) {
             var way=new Vec3(step.x,0,step.z).yRot((float)Math.toRadians(side*turn));
-            if(way.lengthSqr()<1e-4 || !level.noCollision(p,box.move(way))) continue;
+            if(way.lengthSqr()<1e-4 || !free(p,way)) continue;
             detour[0]=side;
             return way;
         }
@@ -229,6 +247,25 @@ public record WinchControl(BlockPos pos,int operator,int command,Vec3 station,Ve
                 if(sail.target!=target && !sail.blocked){sail.target=target;sail.setChanged();}
                 if(drive>0 && sail.opening<60 || drive<0 && sail.opening>0) done|=1;
                 if(s.duty==HAND && turn!=0 && swing(p,s,turn)) done|=2;
+            }
+            case HEADS -> {
+                for(var r:s.group) {
+                    if(r.isRemoved() || !r.hasSail || r.damage>=4 || r.blocked) continue;
+                    int target=Math.clamp(r.opening+2*drive,0,60);
+                    if(r.target!=target) { r.target=target; r.setChanged(); }
+                    if(drive>0 && r.opening<60 || drive<0 && r.opening>0) done|=1;
+                }
+                if(turn!=0 && swing(p,s,turn)) done|=2;
+            }
+            case PUMP -> {
+                if(drive!=0) {
+                    if(Fittings.pump(level,s.winch,Fittings.HAND,true)>0 && s.beat%20==0) p.causeFoodExhaustion(.1f);
+                    done|=1;
+                }
+            }
+            case MOOR -> {
+                if(s.winch.moor==null) s.input=LEAVE;
+                else if(drive!=0 && Moorings.haul(s.winch,-.06*drive)) done|=1;
             }
             case BRACE -> {
                 if(drive!=0) {
@@ -287,11 +324,15 @@ public record WinchControl(BlockPos pos,int operator,int command,Vec3 station,Ve
             double right=-(b.x-a.x)*Math.cos(yaw)-(b.z-a.z)*Math.sin(yaw);
             int step=(right*turn>=0?1:-1)*2;
             int next=Math.clamp(sheet+step,ForeAft.CLOSE,ForeAft.LOOSE);
-            if(!sail.auto && next==Math.abs(sail.trimTarget)) return false;
-            sail.auto=false;
-            sail.trimTarget=next;
-            sail.setChanged();
-            return true;
+            boolean moved=false;
+            for(var r:s.group) {
+                if(r.isRemoved() || !r.foreAft() || r.damage>=4 || !r.auto && next==Math.abs(r.trimTarget)) continue;
+                r.auto=false;
+                r.trimTarget=next;
+                r.setChanged();
+                moved=true;
+            }
+            return moved;
         }
         boolean moved=false;
         for(var r:s.group) {
@@ -306,17 +347,29 @@ public record WinchControl(BlockPos pos,int operator,int command,Vec3 station,Ve
     private static Vec3 focus(Session s) {
         var sail=s.sail;
         if(s.duty==OAR) return s.post.getCenter().relative(s.winch.supportFacing(),3.4).add(0,-1.8,0);
-        if(s.duty==HELM) return s.post.getCenter().relative(s.winch.supportFacing(),24).add(0,1.5,0);
+        if(gazes(s.duty)) return s.post.getCenter().relative(s.winch.supportFacing(),24).add(0,1.5,0);
+        if(s.duty==PUMP) return s.post.getCenter().relative(s.winch.supportFacing(),.35).add(0,.1,0);
+        if(s.duty==MOOR) { var lead=Moorings.lead(s.winch); return s.post.getCenter().add(lead==null?new Vec3(0,.4,0):lead.scale(.5)); }
+        if(s.duty==HEADS) {
+            var sum=Vec3.ZERO;
+            int n=0;
+            for(var r:s.group) if(!r.isRemoved() && r.foreAft()) { sum=sum.add(middle(r)); n++; }
+            return n==0?s.post.getCenter():sum.scale(1./n);
+        }
         if(s.duty==CLEW) return s.post.getCenter().add(RunningRigging.attachment(s.winch,sail,sail.angle));
         if(sail==null) return s.post.getCenter().add(0,s.duty==LOFT?.35:0,0);
-        if(sail.foreAft()) return RigFit.toLocal(sail.getBlockPos(),sail.facing(),
-                sail.kindOfSail().point(sail.width,sail.height,sail.rake,sail.angle*.6,.35+.65*sail.opening/60.,.45,.5,new org.joml.Vector3d()));
+        if(sail.foreAft()) return middle(sail);
         return sail.getBlockPos().getCenter().add(0,s.duty==SHROUD?0:-sail.height*(s.duty==BRACE?.22:.38),0);
+    }
+    private static Vec3 middle(RigEntity sail) {
+        return RigFit.toLocal(sail.getBlockPos(),sail.facing(),
+                sail.kindOfSail().point(sail.width,sail.height,sail.rake,sail.angle*.6,.35+.65*sail.opening/60.,.45,.5,new org.joml.Vector3d()));
     }
     private static double phase(Session s) {
         return Math.PI*switch(s.duty) {
             case REEF -> s.sail.opening/10.;
-            case BRACE,HAND -> s.sail.opening/10.+s.sail.angle/12.+s.sail.aback/8.;
+            case BRACE,HAND,HEADS -> s.sail.opening/10.+s.sail.angle/12.+s.sail.aback/8.;
+            case PUMP -> s.beat/5.;
             case CLEW -> s.beat/10.;
             case HELM -> s.winch.angle/9.;
             default -> s.beat/14.;

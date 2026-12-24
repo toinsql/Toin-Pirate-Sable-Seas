@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "facing=north,on=false": {
+      "model": "sableseas:block/bowsprit",
+      "y": 0
+    },
+    "facing=north,on=true": {
+      "model": "sableseas:block/bowsprit_tip",
+      "y": 0
+    },
+    "facing=east,on=false": {
+      "model": "sableseas:block/bowsprit",
+      "y": 90
+    },
+    "facing=east,on=true": {
+      "model": "sableseas:block/bowsprit_tip",
+      "y": 90
+    },
+    "facing=south,on=false": {
+      "model": "sableseas:block/bowsprit",
+      "y": 180
+    },
+    "facing=south,on=true": {
+      "model": "sableseas:block/bowsprit_tip",
+      "y": 180
+    },
+    "facing=west,on=false": {
+      "model": "sableseas:block/bowsprit",
+      "y": 270
+    },
+    "facing=west,on=true": {
+      "model": "sableseas:block/bowsprit_tip",
+      "y": 270
+    }
+  }
+}

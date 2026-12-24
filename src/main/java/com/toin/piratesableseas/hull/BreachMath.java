@@ -2,6 +2,10 @@ package com.toin.piratesableseas.hull;
 
 /** Material resistance and independent face repairs; no game dependencies. */
 public final class BreachMath {
+    /** Share of a blow that is left behind a rope fender. */
+    public static final double FENDER = .3;
+    /** What the iron point of a ram makes of the same collision. */
+    public static final double RAM = 4.5;
     private BreachMath() {}
     public static boolean punctures(double hardness, double resistance, double speed, double impact) {
         if (hardness < 0 || !Double.isFinite(speed) || !Double.isFinite(impact) || impact <= 0) return false;

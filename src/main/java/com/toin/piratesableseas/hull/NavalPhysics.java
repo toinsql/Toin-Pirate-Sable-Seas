@@ -311,7 +311,7 @@ public final class NavalPhysics {
         if(bow.lengthSquared()>.0001){
             bow.normalize();var across=new Vector3d(-bow.z,0,bow.x);
             double viscosity=1+2*wetLava/Math.max(total,.01);
-            double resistance=resistance(relative.dot(bow),wet,front,shape.length,shape.entry,viscosity);
+            double resistance=resistance(relative.dot(bow),wet,front,shape.length,shape.entry,viscosity)*parted(shape.sharp);
             double drift=resistance(relative.dot(across),wet,side,shape.beam,1,viscosity);
             state.drag=Math.abs(resistance);
             water.f.fma(resistance,bow).fma(drift,across);

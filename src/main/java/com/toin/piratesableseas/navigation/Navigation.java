@@ -202,6 +202,15 @@ public final class Navigation {
                 && Sable.HELPER.getContaining(level,r.getBlockPos())==ship) found.add(r);
         return found;
     }
+    /** Every loaded part of one kind in a level. */
+    static List<RigEntity> parts(Level level,Rig kind) {
+        List<RigEntity> found=List.of();
+        for (var r:loaded) if (r.kind==kind && !r.isRemoved() && r.getLevel()==level && level.hasChunkAt(r.getBlockPos())) {
+            if (found.isEmpty()) found=new ArrayList<>();
+            found.add(r);
+        }
+        return found;
+    }
     /** Yards on the same mast swing together, as if their braces led to one winch. */
     static List<RigEntity> sameMast(RigEntity yard) {
         var found=new ArrayList<RigEntity>();
@@ -240,6 +249,7 @@ public final class Navigation {
             if (r.isRemoved() || r.getLevel() != level || !level.hasChunkAt(r.getBlockPos())) continue;
 
             if (r.kind == Rig.SWEEP) { Oars.tick(level,r); continue; }
+            if (r.kind.fitting() && !r.kind.carrier()) { Fittings.tick(level,r); continue; }
             if (r.kind == Rig.HELM || r.kind == Rig.SAIL_WINCH) {
                 float rpm = WinchControl.occupied(r)?0:shaftSpeed(level,r);
                 if (rpm != 0 && r.damage < 4) {

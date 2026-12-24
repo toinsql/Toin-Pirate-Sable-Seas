@@ -47,6 +47,7 @@ public final class StationHud {
         var level=mc.level;
         var font=mc.font;
         if(!(level.getBlockEntity(w.sail()) instanceof RigEntity r)) return;
+        if(w.duty()==WinchControl.LOOKOUT) { Lookout.draw(g,mc,r,a); }
         List<String> lines=new ArrayList<>(),keys=new ArrayList<>();
         String key=mc.options.keyJump.getTranslatedKeyMessage().getString();
         String up=label(mc.options.keyUp),down=label(mc.options.keyDown),left=label(mc.options.keyLeft),right=label(mc.options.keyRight),off=mc.options.keyShift.getTranslatedKeyMessage().getString();
@@ -55,8 +56,8 @@ public final class StationHud {
         boolean dial=true;
         int tone=CREAM;
         switch(w.duty()) {
-            case WinchControl.REEF,WinchControl.HAND,WinchControl.BRACE -> {
-                lines.add(RigEntity.title(r.cut)+" • "+Math.round(r.opening/.6f)+"%");
+            case WinchControl.REEF,WinchControl.HAND,WinchControl.BRACE,WinchControl.HEADS -> {
+                lines.add((w.duty()==WinchControl.HEADS?"Velas de proa":RigEntity.title(r.cut))+" • "+Math.round(r.opening/.6f)+"%");
                 lines.add((r.set()<0?"Ré • força ":r.aback>0?"Virando o pano • ":"Rende ")+Math.round(100*share)+"%");
                 tone=r.aback>0?RED:share>.88?GREEN:share>.7?GOLD:RED;
                 lines.add(Math.round(speed*10)/10.+" m/s • "+course(wind));
@@ -87,6 +88,28 @@ public final class StationHud {
                 lines.add(r.stroke==0?"Remo parado":r.stroke>0?"Remando avante":"Remando para trás");
                 lines.add("Todos os remos acompanham");
                 keys.add(up); keys.add("avante"); keys.add(down); keys.add("ré"); keys.add(left+" "+right); keys.add("girar");
+                dial=false;
+            }
+            case WinchControl.PUMP -> {
+                int share=Math.round(100*r.gauge);
+                lines.add(share>0?"Porão com "+share+"% de água":"Porão seco");
+                lines.add(share>0?"Bombeando para fora":"Nada para bombear");
+                tone=share>40?RED:share>0?GOLD:GREEN;
+                keys.add(up+" "+down); keys.add("bombear");
+                dial=false;
+            }
+            case WinchControl.MOOR -> {
+                var lead=Moorings.lead(r);
+                double far=lead==null?0:lead.length();
+                lines.add("Cabo "+Math.round(r.slack*10)/10.+" m");
+                lines.add(far>r.slack+.3?"Esticado":"Folgado");
+                tone=far>r.slack+3?RED:CREAM;
+                keys.add(up); keys.add("puxar"); keys.add(down); keys.add("dar cabo");
+                dial=false;
+            }
+            case WinchControl.LOOKOUT -> {
+                lines.add(Lookout.summary());
+                keys.add(up+" "+down); keys.add("luneta");
                 dial=false;
             }
             case WinchControl.HELM -> {

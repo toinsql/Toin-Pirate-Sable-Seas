@@ -32,8 +32,14 @@ public final class DeckCinema {
     public static void lens(ViewportEvent.ComputeFov e){
         float z=Mth.lerp((float)e.getPartialTick(),oldLens,lens);
         if(z>0)e.setFOV(e.getFOV()*(1-.13*z*z*(3-2*z)));
+        float glass=Mth.lerp((float)e.getPartialTick(),oldGlass,glass());
+        if(glass>0)e.setFOV(e.getFOV()*(1-.8*glass*(2-glass)));
     }
+    /** How far the lookout's spyglass is drawn out. */
+    private static float spyglass,oldGlass;
+    private static float glass(){return spyglass;}
     public static void clear(){
+        spyglass=oldGlass=0;
         WinchControl.views.clear(); seen=null; age=linger=held=wheel=capstan=0; bars=previous=lens=oldLens=effort=oldEffort=0;
         WheelControl.client=null;
         CapstanControlPayload.clientActive=false;
@@ -67,7 +73,7 @@ public final class DeckCinema {
         previous=bars;
         bars=Math.clamp(bars+(linger>0?.24f:-.14f),0,1);
         oldLens=lens;
-        lens=Math.clamp(lens+(w!=null && w.duty()!=WinchControl.HELM && w.command()!=WinchControl.APPROACH?.07f:-.1f),0,1);
+        lens=Math.clamp(lens+(w!=null && !WinchControl.gazes(w.duty()) && w.command()!=WinchControl.APPROACH?.07f:-.1f),0,1);
         oldEffort=effort;
         boolean pulling=w!=null && w.effort()!=0;
         effort=Math.clamp(effort+(pulling?.2f:-.15f),0,1);
@@ -75,6 +81,9 @@ public final class DeckCinema {
         capstan=CapstanControlPayload.clientActive && !CapstanControlPayload.clientApproaching?capstan+1:0;
         wheel=WheelControl.client!=null && WheelControl.client.command()==0?wheel+1:0;
         WinchControl.views.keySet().removeIf(id->mc.level.getEntity(id)==null);
+        oldGlass=spyglass;
+        boolean aloft=w!=null && w.duty()==WinchControl.LOOKOUT && w.command()!=WinchControl.APPROACH && mc.screen==null;
+        spyglass=Math.clamp(spyglass+(aloft?(mc.options.keyUp.isDown()?.05f:0)-(mc.options.keyDown.isDown()?.05f:0):-.2f),0,1);
         if(w==null){last=99;return;}
         if(w!=seen){age=0;seen=w;}
         if(++age>16 || !StationHud.stands(mc.level,w.pos())) {
@@ -83,7 +92,7 @@ public final class DeckCinema {
         boolean walking=w.command()==WinchControl.APPROACH;
         var at=WinchControl.project(p,w.station());
         if(walking || p.distanceToSqr(at)>.01) p.setPos(at);
-        if(walking || w.duty()!=WinchControl.HELM) {
+        if(walking || !WinchControl.gazes(w.duty())) {
             var aim=WinchControl.project(p,w.focus()).subtract(p.getEyePosition());
             float yaw=(float)Math.toDegrees(Math.atan2(-aim.x,aim.z));
             float pitch=(float)-Math.toDegrees(Math.atan2(aim.y,aim.horizontalDistance()));
@@ -91,7 +100,7 @@ public final class DeckCinema {
             p.setXRot(Mth.lerp(walking?.3f:.55f,p.getXRot(),pitch));
         }
         var hands=WinchControl.project(p,w.pos().getCenter()).subtract(p.position());
-        p.setYBodyRot((float)Math.toDegrees(Math.atan2(-hands.x,hands.z)));
+        if(w.duty()!=WinchControl.LOOKOUT)p.setYBodyRot((float)Math.toDegrees(Math.atan2(-hands.x,hands.z)));
         boolean busy=mc.screen!=null;
         int input=busy && w.duty()!=WinchControl.LOFT || mc.options.keyShift.isDown()?WinchControl.LEAVE:
                 (mc.options.keyDown.isDown()?1:0)-(mc.options.keyUp.isDown()?1:0);
@@ -109,7 +118,7 @@ public final class DeckCinema {
         var w=mc.player==null?null:WinchControl.views.get(mc.player.getId());
         if(w==null)return;
         e.setCanceled(true);
-        if(w.command()==WinchControl.APPROACH || w.duty()==WinchControl.WEATHER
+        if(w.command()==WinchControl.APPROACH || w.duty()==WinchControl.WEATHER || w.duty()==WinchControl.LOOKOUT
                 || e.getHand()!=net.minecraft.world.InteractionHand.MAIN_HAND || mc.player.isInvisible())return;
         if(!(mc.getEntityRenderDispatcher().getRenderer(mc.player) instanceof
                 net.minecraft.client.renderer.entity.player.PlayerRenderer body))return;
@@ -139,8 +148,8 @@ public final class DeckCinema {
         if(mc.player!=null && !mc.options.hideGui && mc.screen==null) {
             var w=WinchControl.views.get(mc.player.getId());
             float fade=Mth.lerp(partial,oldLens,lens);
-            if(w!=null && w.command()!=WinchControl.APPROACH && (fade>.05f || w.duty()==WinchControl.HELM))
-                StationHud.draw(gui,mc,w,w.duty()==WinchControl.HELM?1:Math.min(1,fade*2));
+            if(w!=null && w.command()!=WinchControl.APPROACH && (fade>.05f || WinchControl.gazes(w.duty())))
+                StationHud.draw(gui,mc,w,WinchControl.gazes(w.duty())?1:Math.min(1,fade*2));
             else if(wheel>4 && wheel<200) StationHud.wheel(gui,mc,Math.min(1,Math.min(wheel-4,200-wheel)/12f));
             else if(capstan>4 && capstan<200) StationHud.capstan(gui,mc,Math.min(1,Math.min(capstan-4,200-capstan)/12f));
         }

@@ -57,6 +57,7 @@ public class SableSeasClient {
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderHandEvent event)->{
             if (WheelControl.client!=null && WheelControl.client.command()==0) event.setCanceled(true);
         });
+        com.toin.piratesableseas.registry.ShipSection.add();
         net.createmod.ponder.foundation.PonderIndex.addPlugin(new com.toin.piratesableseas.navigation.NavigationPonder());
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.InputEvent.MouseScrollingEvent event) -> {
             var mc = net.minecraft.client.Minecraft.getInstance();

@@ -177,6 +177,20 @@ public final class FloodGrid {
         return removed;
     }
 
+    /** Takes water from the lowest cells first, as the foot of a pump does. Returns the amount removed. */
+    public float bail(float amount) {
+        if (!Float.isFinite(amount) || amount <= 0 || totalVolume() <= 0) return 0;
+        float left = amount;
+        for (int i = 0; i < level.length && left > 0; i++) {
+            if (level[i] <= 0) continue;
+            float taken = Math.min(level[i], left);
+            level[i] -= taken;
+            left -= taken;
+        }
+        if (left < amount) revision++;
+        return amount - left;
+    }
+
     public void load(float[] data) {
         Objects.requireNonNull(data, "data");
         if (data.length != level.length) throw new IllegalArgumentException("Incorrect grid size");

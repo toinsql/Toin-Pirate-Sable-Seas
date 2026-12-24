@@ -24,6 +24,8 @@ public final class ModItems {
             ITEMS.register("cable_guide", () -> new BlockItem(ModBlocks.CABLE_GUIDE.get(), new Item.Properties()));
     public static final DeferredItem<BlockItem> CABLE_GUIDE_ELBOW =
             ITEMS.register("cable_guide_elbow", () -> new BlockItem(ModBlocks.CABLE_GUIDE_ELBOW.get(), new Item.Properties()));
+    public static final DeferredItem<BlockItem> HAWSEHOLE =
+            ITEMS.register("hawsehole", () -> new BlockItem(ModBlocks.HAWSEHOLE.get(), new Item.Properties()));
     public static final DeferredItem<SteelRopeItem> STEEL_ROPE =
             ITEMS.register("steel_rope", () -> new SteelRopeItem(new Item.Properties().stacksTo(16)));
     public static final DeferredItem<BlockItem> ANCHOR =
@@ -46,6 +48,7 @@ public final class ModItems {
         TAB_ITEMS.add(ANCHOR_HEAD_LARGE);
         TAB_ITEMS.add(CABLE_GUIDE);
         TAB_ITEMS.add(CABLE_GUIDE_ELBOW);
+        TAB_ITEMS.add(HAWSEHOLE);
     }
 
     private ModItems() {}

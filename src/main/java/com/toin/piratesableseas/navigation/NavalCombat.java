@@ -42,6 +42,11 @@ public final class NavalCombat extends SavedData {
         var battle=get(level).battles.get(id);
         return battle==null?Long.MIN_VALUE:battle.last;
     }
+    /** Hit within the last half minute. */
+    static boolean engaged(ServerLevel level,UUID id) {
+        long last=struck(level,id),now=level.getGameTime();
+        return last<=now && last>=now-600;
+    }
     static Map<BlockPos,BlockState> wreckage(ServerLevel level,UUID id) {
         var battle=get(level).battles.get(id);
         return battle==null?Map.of():battle.missing;

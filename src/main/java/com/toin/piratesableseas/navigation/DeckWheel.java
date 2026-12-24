@@ -77,7 +77,7 @@ public final class DeckWheel extends SteeringWheelBlock {
             step=Math.clamp(tag.getFloat("DeckStep"),-SailingMath.OUTPUT_STEP,SailingMath.OUTPUT_STEP);
             if(clientPacket) operator=tag.contains("DeckOperator")?tag.getInt("DeckOperator"):-1;
         }
-        private int turn,age;
+        private int turn,age,stuck;
         private long nextOrder;
         private boolean docked;
         private final int[] detour=new int[1];
@@ -90,6 +90,16 @@ public final class DeckWheel extends SteeringWheelBlock {
             angleInput.value=45;
         }
 
+        boolean manned() { return pilot!=null || operator>=0; }
+        /** Turns the unmanned wheel toward a rudder angle, positive to starboard, no faster than two hands would. */
+        void steer(double right) {
+            if(pilot!=null) return;
+            float goal=(float)Math.clamp(right,-45,45)*shaftSign(getBlockState().getValue(FACING));
+            float step=Math.clamp(goal-targetAngleToUpdate,-SailingMath.OUTPUT_STEP,SailingMath.OUTPUT_STEP);
+            // Small corrections wait, so that the wheel does not hunt.
+            if(goal!=0 && Math.abs(goal-targetAngleToUpdate)<1.2f) return;
+            targetAngleToUpdate+=step;
+        }
         private void board(ServerPlayer p) {
             if(!valid(p)) return;
             var existing=STATIONS.get(p);
@@ -102,7 +112,7 @@ public final class DeckWheel extends SteeringWheelBlock {
             STATIONS.put(p,this);
             pilot=new WeakReference<>(p);
             last=level.getGameTime();
-            turn=age=0;
+            turn=age=stuck=0;
             docked=false;
         }
         private boolean valid(ServerPlayer p) {
@@ -173,9 +183,12 @@ public final class DeckWheel extends SteeringWheelBlock {
             var delta=target.subtract(p.position());
             if(delta.lengthSqr()>(docked?2.25:36) || !docked && ++age>40) {release(p);return;}
             boolean approach=!docked;
-            if(approach && delta.length()>.2) delta=WinchControl.around(server,p,detour,delta.normalize().scale(.19));
+            if(approach && delta.length()>.2) delta=WinchControl.around(p,detour,delta.normalize().scale(.19));
             else docked=true;
-            if(!server.noCollision(p,p.getBoundingBox().move(delta))) {release(p);return;}
+            if(!WinchControl.free(p,delta) && !(docked && delta.lengthSqr()<.25)) {
+                if(++stuck>12) {release(p);return;}
+                delta=Vec3.ZERO;
+            } else stuck=0;
             p.setPos(p.position().add(delta));
             var local=approach ? worldToLocal(level,p.position(),worldPosition) : null;
             var position=!approach ? station : local==null?p.position():new Vec3(local.x,local.y,local.z);

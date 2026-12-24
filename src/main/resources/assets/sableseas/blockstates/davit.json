@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "sableseas:block/davit",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "sableseas:block/davit",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "sableseas:block/davit",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "sableseas:block/davit",
+      "y": 270
+    }
+  }
+}

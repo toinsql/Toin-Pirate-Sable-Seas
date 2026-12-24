@@ -38,7 +38,7 @@ final class Oars {
         var side=sweep.supportFacing();
         if(sail!=null && sail.facing().getAxis()!=side.getAxis()) return sail.facing();
         // Without canvas the rudder tells the stern and a stay tells the bow.
-        for(var mark:new Rig[]{Rig.RUDDER,Rig.STAY}) for(var r:Navigation.shipmates(sweep,mark)) {
+        for(var mark:new Rig[]{Rig.RUDDER,Rig.STAY,Rig.BOWSPRIT,Rig.FIGUREHEAD}) for(var r:Navigation.shipmates(sweep,mark)) {
             var d=side.getClockWise();
             int ahead=(sweep.getBlockPos().getX()-r.getBlockPos().getX())*d.getStepX()+(sweep.getBlockPos().getZ()-r.getBlockPos().getZ())*d.getStepZ();
             if(ahead!=0) return ahead>0==(mark==Rig.RUDDER)?d:d.getOpposite();

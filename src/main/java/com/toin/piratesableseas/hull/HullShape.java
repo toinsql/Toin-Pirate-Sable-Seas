@@ -27,6 +27,8 @@ final class HullShape {
     private final List<Double> filled=new ArrayList<>();
     final List<BlockPos> containers=new ArrayList<>(),screws=new ArrayList<>();
     final double length,beam,rim,entry;
+    /** How much of the water a cutwater parts before the hull meets it, from 0 to 1. */
+    final double sharp;
     final Hydrostatics.Body body;
     final boolean longZ;
     final double[] cargo=new double[4];
@@ -76,7 +78,7 @@ final class HullShape {
                     }
             }
         }
-        int layer=sx*sz;
+        int layer=sx*sz,blades=0;
         for(int i=0;i<states.length;i++){
             var state=states[i];
             if(state==null)continue;
@@ -84,6 +86,10 @@ final class HullShape {
             p.set(x,y,z);
             if(state.hasBlockEntity())containers.add(p.immutable());
             if(state.is(NavalParts.SCREW.get()))screws.add(p.immutable());
+            if(com.toin.piratesableseas.navigation.Fittings.cutwater(state)){
+                int along=longZ?z-map.minZ():x-map.minX();
+                if(Math.min(along,length-1-along)<length/4)blades++;
+            }
             boolean air=map.isInterior(x,y,z),solid=state.blocksMotion();
             int from=cells.size();
             // Rails, ropes and other light trim still carry their own weight outside the hull.
@@ -134,6 +140,7 @@ final class HullShape {
         rim=edge>map.maxY() ? body.deck() : edge;
         bricks=Hydrostatics.bricks(cells,filled,ELEMENTS);
         double max=Arrays.stream(sections).max().orElse(1);
+        sharp=Hydrostatics.sharpness(blades);
         entry=Math.clamp((sections[0]+sections[sections.length-1])/(2*Math.max(1,max)),.1,1);
         // Shafts, cogs and most machines have no storage at all.
         containers.removeIf(c->level.getCapability(Capabilities.ItemHandler.BLOCK,c,null)==null

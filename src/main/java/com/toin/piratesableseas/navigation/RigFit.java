@@ -57,7 +57,7 @@ final class RigFit {
         int h=plan.contains("Height")?Math.clamp(plan.getInt("Height"),2,12):4;
         var level=r.getLevel();
         var pos=r.getBlockPos();
-        if(sail.stay && r.kind!=Rig.STAY) { RigEntity.tell(p,sail.title+" • vai num estai, à frente de um mastro"); return false; }
+        if(sail.stay && !r.kind.headstay()) { RigEntity.tell(p,sail.title+" • vai num estai ou no gurupés, à frente de um mastro"); return false; }
         if(!sail.stay && r.kind!=Rig.MAST_HOOP) { RigEntity.tell(p,sail.title+" • vai no aro do mastro"); return false; }
         Direction front;
         Stay line=null;
@@ -66,7 +66,7 @@ final class RigFit {
                 var found=stay(level,pos,d);
                 if(found!=null && (line==null || found.run<line.run)) line=found;
             }
-            if(line==null) { RigEntity.tell(p,"Falta um mastro atrás do estai, até 20 blocos"); return false; }
+            if(line==null) { RigEntity.tell(p,"Falta um mastro alinhado atrás, até 20 blocos"); return false; }
             front=line.aft.getOpposite();
             int high=Math.min(12,line.rise-1),wide=Math.min(12,sail==ForeAft.JIB?Math.max(2,line.run*4/3):Math.max(2,line.run));
             if(h>high || w>wide) { RigEntity.tell(p,sail.title+" • aqui cabe até "+wide+" × "+high); return false; }
@@ -98,7 +98,7 @@ final class RigFit {
         r.opening=4;
         r.target=60;
         RigSounds.tie(r);
-        RigEntity.tell(p,sail.title+" • a retranca acha o vento sozinha. "+(sail.stay?"Clique no estai":"Clique no mastro")+" para comandar");
+        RigEntity.tell(p,sail.title+" • a retranca acha o vento sozinha. "+(r.kind==Rig.BOWSPRIT?"Clique no gurupés ou no beque":sail.stay?"Clique no estai":"Clique no mastro")+" para comandar");
         return true;
     }
 

@@ -36,6 +36,8 @@ Aperte **S** no timão. Em 3 segundos as velas viram, o navio freia e começa a 
 
 O leme inverte quando o navio anda pra trás, igual carro.
 
+No timão do Aeronautics o **S** não faz isso. Com ele, dê ré pelo cunho, pelo guincho ou pelo mastro.
+
 ## Velas novas
 
 Corte na bancada, em **De lado**. As sete primeiras vão num **aro de mastro**, na altura do alto da vela: clique pelo lado da popa. As outras duas vão num **estai** na proa, com um mastro atrás. A retranca segue o vento sozinha.

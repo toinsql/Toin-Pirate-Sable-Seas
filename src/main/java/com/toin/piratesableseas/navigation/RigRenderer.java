@@ -32,6 +32,7 @@ public final class RigRenderer implements BlockEntityRenderer<RigEntity> {
             for(var guide:r.rigging.guides) box=box.minmax(new AABB(r.getBlockPos().offset(guide)));
             return box.minmax(new AABB(r.getBlockPos().offset(r.offset))).inflate(8);
         }
+        if (r.kind.fitting() && !r.hasSail) return box.inflate(r.moor!=null ? Moorings.LONGEST+Moorings.BREAKING : r.kind==Rig.DAVIT ? 3 : 1);
         return r.hasSail || r.kind==Rig.PULLEY ? box.inflate(17) : box.inflate(r.kind==Rig.SWEEP?7:1);
     }
     @Override public int getViewDistance() { return 192; }
@@ -43,6 +44,7 @@ public final class RigRenderer implements BlockEntityRenderer<RigEntity> {
     }
 
     @Override public void render(RigEntity r,float partial,PoseStack pose,MultiBufferSource source,int light,int overlay) {
+        if (r.kind.fitting() && !r.kind.carrier()) { FittingRenderer.draw(this,r,partial,pose,source,light,overlay); return; }
         if (!r.hasSail && r.offset==null && r.kind!=Rig.WIND_CHICKEN && r.kind!=Rig.HELM
                 && r.kind!=Rig.PULLEY && r.kind!=Rig.YARD && r.kind!=Rig.RUDDER && r.kind!=Rig.SWEEP) return;
         var vc=source.getBuffer(FABRIC);

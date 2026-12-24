@@ -149,6 +149,10 @@ public final class Hydrostatics {
         double wave=.014*Math.min(2,Math.pow(fn/.42,4));
         return -.5*density*speed*Math.abs(speed)*((.012+wave)*wet+(.25+.65*entry)*area);
     }
+    /** Four blocks of cutwater give the whole edge. More of them only reach higher. */
+    public static double sharpness(int blades){return Math.clamp(blades/4.,0,1);}
+    /** Share of the resistance ahead that is left behind such an edge. */
+    public static double parted(double sharp){return 1-.3*Math.clamp(sharp,0,1);}
     public static double thrust(double rpm,double inflow,double immersion,double density) {
         if(rpm==0 || !Double.isFinite(rpm))return 0;
         double n=Math.min(256,Math.abs(rpm))/60;

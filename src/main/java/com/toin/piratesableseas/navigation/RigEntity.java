@@ -36,6 +36,14 @@ public final class RigEntity extends BlockEntity {
     static final int STUD_TIME=30;
     int stud,studOpen;
     boolean running;
+    /** Bollard at the other end of the mooring rope, in the coordinates of its own level or plot, and how much rope is out. */
+    BlockPos moor;
+    float slack;
+    /** The boat that hangs from the davits. */
+    ItemStack stowed=ItemStack.EMPTY;
+    /** What the part shows: share of the hold under water, or the heading to keep. */
+    float gauge;
+    DeckWheel.Drive wheel;
     boolean foreAft() { return hasSail && ForeAft.is(cut); }
     ForeAft kindOfSail() { return ForeAft.of(cut); }
     /** 1 when the canvas drives ahead, -1 when it lies flat aback. */
@@ -182,6 +190,10 @@ public final class RigEntity extends BlockEntity {
         if (aback>0 || backing) { t.putInt("Aback",aback); t.putBoolean("Backing",backing); }
         if (foreAft()) { t.putBoolean("Sheeted",!auto); t.putFloat("Rake",rake); }
         if (stud>0) { t.putInt("Stud",stud); t.putInt("StudOpen",studOpen); }
+        if (moor!=null) { t.putLong("Moor",moor.asLong()); t.putFloat("Slack",slack); }
+        if (!stowed.isEmpty()) t.put("Stowed",stowed.save(lookup));
+        if (gauge!=0) t.putFloat("Gauge",gauge);
+        if (kind==Rig.SHIP_LANTERN && !auto) t.putBoolean("Out",true);
         if (blocked) t.putBoolean("Blocked",true);
         t.putInt("Opening",opening);
         if (stroke!=0) t.putInt("Stroke",stroke);
@@ -210,7 +222,11 @@ public final class RigEntity extends BlockEntity {
         trimTarget=t.contains("TrimTarget") ? Math.clamp(t.getInt("TrimTarget"),-most,most) : angle;
         aback=Math.clamp(t.getInt("Aback"),0,ABACK);
         backing=t.getBoolean("Backing");
-        auto=!t.getBoolean("Sheeted");
+        auto=!t.getBoolean("Sheeted") && !t.getBoolean("Out");
+        moor=t.contains("Moor") ? BlockPos.of(t.getLong("Moor")) : null;
+        slack=Math.clamp(t.getFloat("Slack"),0f,Moorings.LONGEST);
+        stowed=t.contains("Stowed") ? ItemStack.parseOptional(lookup,t.getCompound("Stowed")) : ItemStack.EMPTY;
+        gauge=t.getFloat("Gauge");
         rake=Math.clamp(t.getFloat("Rake"),0f,4f);
         blocked=t.getBoolean("Blocked");
         stud=hasSail ? Math.clamp(t.getInt("Stud"),0,4) : 0;
@@ -255,7 +271,7 @@ public final class RigEntity extends BlockEntity {
     boolean accepts(ItemStack s) {
         return s.is(Rig.TOOL.get()) || s.is(Rig.SAIL.get()) || s.is(Rig.PATCH.get()) || s.is(Items.SHEARS)
                 || s.is(Rig.KIT.get()) || s.is(Rig.EXTENDER.get()) || s.getItem() instanceof DyeItem
-                || s.is(Items.STICK) || kind==Rig.CLEAT && s.is(Items.STRING)
+                || s.is(Items.STICK) || kind==Rig.CLEAT && s.is(Items.STRING) || kind.fitting() && Fittings.accepts(kind,s)
                 || (kind == Rig.SAIL_LOFT && (s.is(ItemTags.WOOL) || s.is(Items.STRING)
                 || s.is(Items.LEATHER) || s.is(Items.PAPER)));
     }
@@ -274,6 +290,7 @@ public final class RigEntity extends BlockEntity {
 
     void interact(Player p, ItemStack s, BlockHitResult hit) {
         if (!p.mayBuild()) return;
+        if (kind.fitting() && Fittings.interact(this,p,s,hit)) return;
         if (s.is(Rig.KIT.get()) || s.is(Rig.EXTENDER.get())) {
             NavalCombat.repair(this,p,s);
             return;
@@ -378,6 +395,7 @@ public final class RigEntity extends BlockEntity {
                     sync();
                     return;
                 }
+                if (kind==Rig.BOWSPRIT) { tell(p,"Gurupés • leva bujarrona ou vela de estai"); return; }
                 Direction front=installationSide(p,hit);
                 if (bow!=null && bow.facing()!=front) {
                     tell(p,"Instale pelo mesmo lado da primeira vela do navio");
