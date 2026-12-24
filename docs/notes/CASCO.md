@@ -15,6 +15,17 @@ A carga também pesa. Entram itens de baús e máquinas, líquidos em tanques, j
 
 Navios antigos passam a usar essa física. Confira o calado antes de viajar com um navio de uma versão anterior. Para voltar ao cálculo antigo, use `displacement = false` em `config/sableseas-server.toml` e reinicie o mundo.
 
+## O que mudou na 0.6.0
+
+- **Jangadas.** Cada bloco conta como um elemento de flutuação e o balanço é resolvido junto com a rigidez da linha d'água. Cascos leves não saltam mais.
+- **Peso da madeira.** Se outro mod quebrar a tag `#minecraft:logs`, o Sable deixa a madeira com o peso da água. O Sable Seas devolve 0,5 à madeira que ficou sem massa própria.
+- **Correnteza.** A água arrasta qualquer navio à deriva, seja qual for a massa. O Sable freava cada bloco molhado como se o mar estivesse parado, e agora esse freio vale em relação à água em movimento. A inclinação da onda também empurra o casco.
+- **Vedação por formato.** Lajes, escadas, painéis e outros formatos são cortados pela forma real. O vão do lado do porão fica seco e o vão do lado do mar continua molhado. Por uma fresta no casco aparece a água encostada nela, e não o fundo escuro. Em água sem ondas o corte também segue o casco.
+- **Âncora.** Ao tocar o fundo, o cabo ganha folga conforme a profundidade. Se o fundo estiver além do alcance do cabo, a âncora solta em vez de puxar o navio. A cabeça agora também conecta com o navio inclinado pelas ondas. Ela não prende em rocha lisa.
+- **Portos.** Uma estrutura a menos de 8 blocos da água baixa as ondas embaixo dela, na proporção do vão, com transição de 12 blocos em volta. Uma obra nova leva até 15 segundos para fazer efeito.
+- **Outros mods.** Com `displacement = true`, a flutuação de barcos do Create Deep Seas não age sobre os navios. O lastro e as máquinas de submarino dele continuam funcionando.
+- **Desempenho.** O mar é calculado numa grade por navio, os cascos usam no máximo 384 elementos e o mapa só é refeito quando a forma muda. No cliente, navios fora da vista não são desenhados e suas máquinas animam menos.
+
 ## Construir o primeiro casco
 
 1. Faça um fundo fechado de 11 × 7 e três anéis de parede. Paredes ligadas só pela quina não vedam.

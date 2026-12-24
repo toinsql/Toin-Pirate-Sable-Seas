@@ -5,11 +5,9 @@ import com.toin.piratesableseas.flood.*;
 import com.toin.piratesableseas.ocean.*;
 import dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
-import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.*;
 import net.minecraft.core.*;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.Level;
 import org.joml.Quaterniond;
 import org.joml.Vector3d;
@@ -17,7 +15,7 @@ import static com.toin.piratesableseas.hull.Hydrostatics.*;
 
 /** One aggregate world-space impulse per body, after M8 has advanced. Gravity belongs to Sable. */
 public final class NavalPhysics {
-    private static final double DT=.05;
+    private static final double DT=.05,HEAVE=.27,SLOPE=.5;
     private static final Map<ServerSubLevel,State> states=new WeakHashMap<>();
     private static final class State {
         double protection;
@@ -28,45 +26,15 @@ public final class NavalPhysics {
     }
     public record Surface(double y,boolean lava,double vx,double vy,double vz){}
     private static final Surface DRY=new Surface(Double.NEGATIVE_INFINITY,false,0,0,0);
-    public static Surface surface(ServerLevel l,double x,double y,double z){return surface(l,x,y,z,null);}
-    // The wave depends on the column only. One hull shares its samples across every layer of the same tick.
-    private static Surface surface(ServerLevel l,double x,double y,double z,Long2ObjectOpenHashMap<Surface> waves){
-        var p=BlockPos.containing(x,y,z).mutable();
-        var chunk=l.getChunkSource().getChunkNow(p.getX()>>4,p.getZ()>>4);
-        if(chunk==null)return DRY;
-        int sea=l.getSeaLevel();
-        // Only project the ocean where a physical water column backs the wave.
-        if(l.dimension()==Level.OVERWORLD && Math.abs(y-sea)<15 &&
-                (chunk.getFluidState(p).is(FluidTags.WATER) || y>=sea-1 && chunk.getBlockState(p).isAir()) &&
-                chunk.getFluidState(p.setY(sea-1)).is(FluidTags.WATER)){
-            long column=BlockPos.asLong(p.getX(),0,p.getZ());
-            var wave=waves==null?null:waves.get(column);
-            if(wave==null){
-                wave=DRY;
-                if(GerstnerOcean.getWaveFactor(l,x,z)>GerstnerOcean.MIN_ACTIVE_FACTOR){
-                    var sample=GerstnerOcean.dampedSample(l,x,z,l.getGameTime(),0);
-                    var v=sample.velocity();
-                    wave=new Surface(sample.displacedY(),false,v.x(),v.y(),v.z());
-                }
-                if(waves!=null)waves.put(column,wave);
-            }
-            if(wave!=DRY)return wave;
-        }
-        p.setY((int)Math.floor(y));
-        var state=chunk.getFluidState(p);
-        for(int i=0;i<2 && state.isEmpty();i++)state=chunk.getFluidState(p.move(Direction.DOWN));
-        boolean lava=state.is(FluidTags.LAVA);
-        if(!lava && !state.is(FluidTags.WATER))return DRY;
-        var tag=lava?FluidTags.LAVA:FluidTags.WATER;
-        if(lava && !state.isSource() && !chunk.getFluidState(p.below()).is(tag))return DRY;
-        for(int i=0;i<12 && chunk.getFluidState(p.above()).is(tag);i++)p.move(Direction.UP);
-        return new Surface(p.getY()+chunk.getFluidState(p).getOwnHeight(),lava,0,0,0);
+    public static Surface surface(ServerLevel l,double x,double y,double z){
+        var sea=SeaField.single(l);
+        return sea.at(x,y,z)?new Surface(sea.y,sea.lava,sea.vx,sea.vy,sea.vz):DRY;
     }
     private static Vector3d transform(double[] t,double x,double y,double z,Vector3d out,Quaterniond q){
         return q.transform(out.set(t[7]*x,t[8]*y,t[9]*z)).add(t[0],t[1],t[2]);
     }
     private static double[] load(ServerLevel level,ServerSubLevel ship,HullShape shape) {
-        double[] load=shape.load(level,ship);
+        double[] load=shape.load(level,ship).clone();
         var wet=ShipFloodManager.load(level,ship.getUniqueId().toString());
         for(int i=0;i<4;i++)load[i]+=wet[i];
         return load;
@@ -170,36 +138,43 @@ public final class NavalPhysics {
         state.exposed=null;
         var water=new Forces(); var lava=new Forces();
         double wet=0,front=0,side=0,wetLava=0,total=0;
-        var samples=new Long2ObjectOpenHashMap<Surface>();
-        var waves=new Long2ObjectOpenHashMap<Surface>();
+        // Stiffness and damping of the waterline, used to keep light rafts stable at 20 ticks per second.
+        double stiff=0,damp=0,stiffTurn=0,dampTurn=0,rise=0,flowX=0,flowZ=0,solid=0;
+        var sea=SeaField.of(l,ship);
         double scale=Math.abs(t[7]*t[8]*t[9]);
-        for(var c:shape.bulk) {
-            transform(t,c.x(),c.y(),c.z(),r,q);
-            long key=BlockPos.asLong((int)Math.floor(r.x),(int)Math.floor(r.y),(int)Math.floor(r.z));
-            var s=samples.get(key);
-            if(s==null){s=surface(l,r.x,r.y,r.z,waves);samples.put(key,s);}
-            if(s==DRY)continue;
-            double fraction=fraction(s.y-r.y,Math.abs(up.x*t[7])*c.dx(),Math.abs(up.y*t[8])*c.dy(),Math.abs(up.z*t[9])*c.dz());
+        double ux=Math.abs(up.x*t[7]),uy=Math.abs(up.y*t[8]),uz=Math.abs(up.z*t[9]);
+        for(var c:shape.bricks) {
+            transform(t,c.x,c.y,c.z,r,q);
+            if(!sea.at(r.x,r.y,r.z))continue;
+            double fraction=fraction(sea.y-r.y,ux*c.dx,uy*c.dy,uz*c.dz);
             if(fraction<=0)continue;
-            double dv=c.volume()*scale*fraction;
+            double dv=c.volume*scale*fraction,density=sea.lava?LAVA:WATER;
+            double surface=sea.y;
             r.sub(com);
-            double rel=v.y+w.z*r.x-w.x*r.z-s.vy;
-            double buoyancy=(s.lava?LAVA:WATER)*dv*gravity;
-            double force=buoyancy*Math.clamp(1-.27*rel,0,2.5);
-            (s.lava?lava:water).add(r.x,r.y,r.z,0,force,0);
-            total+=dv;
-            if(s.lava) {
-                wetLava+=dv;
-                if(c.exterior() && !c.refractory())state.exposed=BlockPos.containing(c.x(),c.y(),c.z());
+            double rel=v.y+w.z*r.x-w.x*r.z-sea.vy;
+            double buoyancy=density*dv*gravity;
+            double lift=Math.clamp(1-HEAVE*rel,0,2.5);
+            // The sloping surface pushes the hull downhill with the same water that holds it up.
+            (sea.lava?lava:water).add(r.x,r.y,r.z,-SLOPE*sea.slopeX*buoyancy,buoyancy*lift,-SLOPE*sea.slopeZ*buoyancy);
+            double arm=r.x*r.x+r.z*r.z;
+            if(lift>0 && lift<2.5){damp+=HEAVE*buoyancy;dampTurn+=HEAVE*buoyancy*arm;}
+            if(fraction<1){
+                double k=density*gravity*c.volume*scale/Math.max(.05,ux*c.dx+uy*c.dy+uz*c.dz);
+                stiff+=k;stiffTurn+=k*arm;
             }
-            if(!c.exterior())continue;
-            double xArea=Integer.bitCount(c.faces()&48)*c.dy()*c.dz()*fraction;
-            double zArea=Integer.bitCount(c.faces()&12)*c.dy()*c.dx()*fraction;
-            wet+=xArea+zArea+Integer.bitCount(c.faces()&3)*c.dx()*c.dz()*fraction;
-            front+=(shape.longZ?zArea:xArea)*.5;
-            side+=(shape.longZ?xArea:zArea)*.5;
-            double impact=.06*dv;
-            (s.lava?lava:water).add(r.x,r.y,r.z,impact*s.vx,0,impact*s.vz);
+            total+=dv;rise+=dv*sea.vy;solid+=c.solid*scale*fraction;
+            if(sea.lava) {
+                wetLava+=dv;
+                for(var cell:c.cold){
+                    transform(t,cell.x(),cell.y(),cell.z(),r,q);
+                    if(fraction(surface-r.y,ux*cell.dx(),uy*cell.dy(),uz*cell.dz())>0){
+                        state.exposed=BlockPos.containing(cell.x(),cell.y(),cell.z());break;
+                    }
+                }
+            }
+            wet+=(c.ax+c.ay+c.az)*fraction;
+            front+=(shape.longZ?c.az:c.ax)*fraction*.5;
+            side+=(shape.longZ?c.ax:c.az)*fraction*.5;
         }
         String id=ship.getUniqueId().toString();
         boolean motor=false;
@@ -212,12 +187,11 @@ public final class NavalPhysics {
             if(!l.getBlockState(p.relative(dir)).getCollisionShape(l,p.relative(dir)).isEmpty())continue;
             motor=true;
             transform(t,p.getX()+.5,p.getY()+.5,p.getZ()+.5,r,q);
-            var s=surface(l,r.x,r.y,r.z);
-            if(s==DRY || s.lava && state.exposed!=null)continue;
+            if(!sea.at(r.x,r.y,r.z) || sea.lava && state.exposed!=null)continue;
             var axis=q.transform(new Vector3d(dir.getStepX(),0,dir.getStepZ()));
-            double thrust=thrust(axle.getSpeed()*dir.getAxisDirection().getStep(),-axis.dot(v),s.y-r.y+.5,s.lava?LAVA:WATER);
+            double thrust=thrust(axle.getSpeed()*dir.getAxisDirection().getStep(),-axis.dot(v),sea.y-r.y+.5,sea.lava?LAVA:WATER);
             r.sub(com);
-            (s.lava?lava:water).add(r.x,r.y,r.z,-axis.x*thrust,-axis.y*thrust,-axis.z*thrust);
+            (sea.lava?lava:water).add(r.x,r.y,r.z,-axis.x*thrust,-axis.y*thrust,-axis.z*thrust);
         }
         if(wetLava>0){
             boolean valid=motor && state.exposed==null;
@@ -249,6 +223,7 @@ public final class NavalPhysics {
             var current=OceanCurrents.sampleWithShore(GerstnerOcean.getConfig().seed(),com.x,com.z,l.getGameTime(),
                     GerstnerOcean.getWaveFactor(l,com.x,com.z));
             relative.sub(current.vx()*20,0,current.vz()*20);
+            flowX=current.vx()*20;flowZ=current.vz()*20;
         }
         var bow=q.transform(shape.longZ?new Vector3d(0,0,1):new Vector3d(1,0,0));
         bow.y=0;
@@ -265,11 +240,28 @@ public final class NavalPhysics {
             var drag=q.transform(data.getInertiaTensor().transform(spin));
             water.moment.fma(-1.2*Math.min(1,total/data.getMass()),drag);
         }
+        double mass=data.getMass();
+        if(total>0){
+            rise/=total;
+            double flow=Math.hypot(flowX,flowZ);
+            if(flow>1e-6){
+                double push=carry((v.x*flowX+v.z*flowZ)/flow,flow)*Math.min(1,2*total/mass)/flow;
+                // The engine brakes against still water. Give back the share that the moving water would not take.
+                push+=ENGINE_DRAG*solid/mass+dev.ryanhcode.sable.physics.config.dimension_physics.DimensionPhysicsData.getUniversalDrag(l);
+                water.f.add(mass*push*flowX,0,mass*push*flowZ);
+            }
+        }
+        // Solve heave with the waterline's own stiffness. Gravity is applied by Sable, so only its share is returned.
+        double heave=(DT*(water.f.y-mass*gravity)-DT*DT*stiff*(v.y-rise))/(mass+DT*damp+DT*DT*stiff);
+        if(total>0)water.f.y=mass*(heave/DT+gravity);
         var impulse=water.f.mul(DT);
         var angular=water.moment.mul(DT);
         if(!impulse.isFinite() || !angular.isFinite())return false;
         if(impulse.length()>data.getMass()*2)impulse.normalize(data.getMass()*2);
         var dw=q.transform(data.getInverseInertiaTensor().transform(q.transformInverse(new Vector3d(angular))));
+        var inertia=data.getInertiaTensor();
+        double settle=1+(DT*dampTurn+DT*DT*stiffTurn)/Math.max(1e-3,2*(inertia.m00()+inertia.m11()+inertia.m22())/3);
+        dw.x/=settle;dw.z/=settle;
         if(dw.length()>.35)dw.normalize(.35);
         // Same world-space velocity path as sail and rudder. Rapier impulse axes turn with the body.
         if(dw.isFinite())h.addLinearAndAngularVelocity(impulse.div(data.getMass()),dw);

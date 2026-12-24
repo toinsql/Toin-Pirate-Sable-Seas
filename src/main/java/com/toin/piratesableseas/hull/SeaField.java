@@ -1,0 +1,119 @@
+package com.toin.piratesableseas.hull;
+
+import com.toin.piratesableseas.ocean.GerstnerOcean;
+import dev.ryanhcode.sable.sublevel.ServerSubLevel;
+import java.util.Map;
+import java.util.WeakHashMap;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.level.Level;
+
+/**
+ * Sea state around one hull for one tick. Waves are solved on a small world grid and interpolated, so the cost
+ * does not grow with the number of blocks. The fluid itself is still read from the column under each point.
+ */
+public final class SeaField {
+    private static final int SPANS=8;
+    private static final Map<ServerSubLevel,SeaField> fields=new WeakHashMap<>();
+    private final ServerLevel level;
+    private final BlockPos.MutableBlockPos pos=new BlockPos.MutableBlockPos();
+    private long tick=Long.MIN_VALUE;
+    private double ox,oz,step;
+    private int nx,nz;
+    private boolean ocean;
+    private double[] nodes=new double[0];
+    /** Result of the last successful lookup. Velocity is in blocks per second. */
+    public double y,vx,vy,vz,slopeX,slopeZ;
+    public boolean lava;
+    private SeaField(ServerLevel level){this.level=level;}
+
+    public static SeaField of(ServerLevel level,ServerSubLevel ship){
+        var field=fields.get(ship);
+        if(field==null || field.level!=level)fields.put(ship,field=new SeaField(level));
+        var b=ship.boundingBox();
+        long age=level.getGameTime()-field.tick;
+        if(age==0 || age>0 && age<3 && field.covers(b.minX(),b.minZ(),b.maxX(),b.maxZ()) &&
+                !level.hasNearbyAlivePlayer((b.minX()+b.maxX())/2,(b.minY()+b.maxY())/2,(b.minZ()+b.maxZ())/2,128))return field;
+        field.solve(b.minX(),b.minY(),b.minZ(),b.maxX(),b.maxY(),b.maxZ());
+        return field;
+    }
+    private boolean covers(double x0,double z0,double x1,double z1){
+        return ocean && x0>=ox && z0>=oz && x1<=ox+step*(nx-1) && z1<=oz+step*(nz-1);
+    }
+    private void solve(double x0,double y0,double z0,double x1,double y1,double z1){
+        tick=level.getGameTime();
+        int sea=level.getSeaLevel();
+        ocean=level.dimension()==Level.OVERWORLD && y0<sea+15 && y1>sea-16 && x1-x0<1024 && z1-z0<1024;
+        if(!ocean)return;
+        step=Math.max(1.5,Math.max(x1-x0,z1-z0)/SPANS);
+        ox=Math.floor(x0/step)*step;oz=Math.floor(z0/step)*step;
+        nx=(int)Math.ceil((x1-ox)/step)+1;nz=(int)Math.ceil((z1-oz)/step)+1;
+        if(nodes.length<nx*nz*4)nodes=new double[nx*nz*4];
+        for(int k=0,i=0;k<nz;k++)for(int j=0;j<nx;j++,i+=4){
+            var s=GerstnerOcean.dampedSample(level,ox+j*step,oz+k*step,tick,0);
+            var v=s.velocity();
+            nodes[i]=s.displacedY();nodes[i+1]=v.x();nodes[i+2]=v.y();nodes[i+3]=v.z();
+        }
+    }
+    private void wave(double x,double z){
+        double a=(x-ox)/step,b=(z-oz)/step;
+        int i=(int)Math.floor(a),k=(int)Math.floor(b);
+        if(i<0 || k<0 || i>=nx-1 || k>=nz-1){
+            var s=GerstnerOcean.dampedSample(level,x,z,tick,0);
+            var v=s.velocity();var n=s.normal();
+            y=s.displacedY();vx=v.x();vy=v.y();vz=v.z();
+            slopeX=-n.x()/Math.max(.2,n.y());slopeZ=-n.z()/Math.max(.2,n.y());
+            return;
+        }
+        a-=i;b-=k;
+        int p=(k*nx+i)*4,q=p+nx*4;
+        y=mix(p,q,a,b);vx=mix(p+1,q+1,a,b);vy=mix(p+2,q+2,a,b);vz=mix(p+3,q+3,a,b);
+        slopeX=((nodes[p+4]-nodes[p])*(1-b)+(nodes[q+4]-nodes[q])*b)/step;
+        slopeZ=((nodes[q]-nodes[p])*(1-a)+(nodes[q+4]-nodes[p+4])*a)/step;
+    }
+    private double mix(int p,int q,double a,double b){
+        return (nodes[p]*(1-a)+nodes[p+4]*a)*(1-b)+(nodes[q]*(1-a)+nodes[q+4]*a)*b;
+    }
+    /** Finds the fluid column holding or directly below the point. */
+    public boolean at(double x,double py,double z){
+        pos.set((int)Math.floor(x),(int)Math.floor(py),(int)Math.floor(z));
+        var chunk=level.getChunkSource().getChunkNow(pos.getX()>>4,pos.getZ()>>4);
+        if(chunk==null)return false;
+        int sea=level.getSeaLevel();
+        var state=chunk.getFluidState(pos);
+        // Only project the ocean where a physical water column backs the wave.
+        if(ocean && Math.abs(py-sea)<15 && (state.is(FluidTags.WATER) || py>=sea-1 && chunk.getBlockState(pos).isAir())){
+            int own=pos.getY();
+            boolean backed=chunk.getFluidState(pos.setY(sea-1)).is(FluidTags.WATER);
+            pos.setY(own);
+            if(backed){lava=false;wave(x,z);return true;}
+        }
+        for(int i=0;i<4 && state.isEmpty();i++)state=chunk.getFluidState(pos.move(Direction.DOWN));
+        lava=state.is(FluidTags.LAVA);
+        if(!lava && !state.is(FluidTags.WATER))return false;
+        var tag=lava?FluidTags.LAVA:FluidTags.WATER;
+        if(lava && !state.isSource()){
+            boolean deep=chunk.getFluidState(pos.move(Direction.DOWN)).is(tag);
+            pos.move(Direction.UP);
+            if(!deep)return false;
+        }
+        int top=pos.getY();
+        for(int i=0;i<12;i++){
+            var above=chunk.getFluidState(pos.move(Direction.UP));
+            if(!above.is(tag))break;
+            state=above;top++;
+        }
+        y=top+state.getOwnHeight();
+        vx=vy=vz=slopeX=slopeZ=0;
+        return true;
+    }
+    /** One lookup without a hull, for rare callers. */
+    static SeaField single(ServerLevel level){
+        var field=new SeaField(level);
+        field.tick=level.getGameTime();
+        field.ocean=level.dimension()==Level.OVERWORLD;
+        return field;
+    }
+}

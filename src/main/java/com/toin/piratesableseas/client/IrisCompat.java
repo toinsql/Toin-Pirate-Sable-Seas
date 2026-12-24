@@ -80,6 +80,24 @@ public final class IrisCompat {
         return cachedShaderPack;
     }
 
+    private static java.lang.invoke.MethodHandle shadowPass;
+    private static boolean shadowPassResolved;
+
+    /** True while Iris draws the scene from the sun. */
+    public static boolean isShadowPass() {
+        if (!shadowPassResolved) {
+            shadowPassResolved = true;
+            try {
+                Class<?> api = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
+                Object instance = api.getMethod("getInstance").invoke(null);
+                shadowPass = java.lang.invoke.MethodHandles.publicLookup()
+                        .unreflect(api.getMethod("isRenderingShadowPass")).bindTo(instance);
+            } catch (Throwable ignored) {}
+        }
+        if (shadowPass == null) return false;
+        try { return (boolean) shadowPass.invoke(); } catch (Throwable ignored) { return false; }
+    }
+
     public static void invalidateShaderPackCache() {
         lastShaderCheckTick = lastBlockIdCheckTick = -1;
         cachedWaterBlockId = 11102;

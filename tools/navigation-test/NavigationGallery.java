@@ -106,7 +106,7 @@ public final class NavigationGallery {
     static int lastGlint;
     static long start;
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
-        if (!Boolean.getBoolean("sableseas.gallery") || Boolean.getBoolean("sableseas.hullView")) return;
+        if (!Boolean.getBoolean("sableseas.gallery") || Boolean.getBoolean("sableseas.hullView") || Boolean.getBoolean("sableseas.seaView")) return;
         Minecraft mc=Minecraft.getInstance();
         if (start==0) start=System.nanoTime();
         if (System.nanoTime()-start>180_000_000_000L) { mc.stop(); return; }
@@ -581,7 +581,7 @@ public final class NavigationGallery {
         } catch(ReflectiveOperationException ex) { throw new IllegalStateException(ex); }
     }
 
-    private static BlockPos anchorage(net.minecraft.server.level.ServerLevel l,BlockPos spawn) {
+    static BlockPos anchorage(net.minecraft.server.level.ServerLevel l,BlockPos spawn) {
         var source=l.getChunkSource();
         var generator=source.getGenerator();
         if (moving) spawn=new BlockPos(1818,65,3);

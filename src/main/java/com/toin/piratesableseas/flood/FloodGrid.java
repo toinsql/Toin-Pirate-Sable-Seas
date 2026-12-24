@@ -17,12 +17,76 @@ public final class FloodGrid {
     private final HullInteriorMap interior;
     private final int sx, sz;
     private final float[] level;
+    private final float[] before, available;
+    private double[] outgoing, incoming, delta;
+    private Topology frozen;
+    private int revision, summed = -1;
+    private final double[] sum = new double[4];
+
+    /** Flat neighbour tables for one hull geometry, so a step visits only the cells that can hold water. */
+    private final class Topology {
+        final int[] cells, near, openings;
+        final boolean[] floor;
+        Topology(HullInteriorMap.SolidQuery solid) {
+            int[] found = new int[interior.interiorCount()], links = new int[found.length * 6], open = new int[16];
+            boolean[] resting = new boolean[found.length];
+            int n = 0, count = 0;
+            for (int y = interior.minY(); y <= interior.maxY(); y++)
+                for (int z = interior.minZ(); z <= interior.maxZ(); z++)
+                    for (int x = interior.minX(); x <= interior.maxX(); x++) {
+                        if (!interior.isInterior(x, y, z) || solid.isSolid(x, y, z)) continue;
+                        for (int f = 0; f < 6; f++) {
+                            int nx = x + FACES[f][0], ny = y + FACES[f][1], nz = z + FACES[f][2];
+                            boolean closed = solid.isSolid(nx, ny, nz), room = interior.isInterior(nx, ny, nz);
+                            links[n * 6 + f] = room && !closed ? index(nx, ny, nz) : -1;
+                            if (f == 5) resting[n] = closed;
+                            if (room || closed) continue;
+                            if (count == open.length) open = java.util.Arrays.copyOf(open, count * 2);
+                            open[count++] = n * 6 + f;
+                        }
+                        found[n++] = index(x, y, z);
+                    }
+            cells = java.util.Arrays.copyOf(found, n);
+            near = java.util.Arrays.copyOf(links, n * 6);
+            floor = java.util.Arrays.copyOf(resting, n);
+            openings = java.util.Arrays.copyOf(open, count);
+        }
+        boolean supported(int n) {
+            return floor[n] || near[n * 6 + 5] >= 0 && level[near[n * 6 + 5]] >= 1;
+        }
+    }
+
+    /** Keeps one geometry for every later step. The owner builds a new grid whenever the hull changes. */
+    void freeze(HullInteriorMap.SolidQuery solid) { if (frozen == null) frozen = new Topology(solid); }
+    private Topology topology(HullInteriorMap.SolidQuery solid) { return frozen != null ? frozen : new Topology(solid); }
+
+    /** Changes with every change of water. */
+    int revision() { return revision; }
+
+    /** Volume and first moment in plot coordinates, recomputed only after a change. */
+    double[] contents() {
+        if (summed == revision) return sum;
+        summed = revision;
+        java.util.Arrays.fill(sum, 0);
+        int layer = sx * sz;
+        for (int i = 0; i < level.length; i++) {
+            float amount = level[i];
+            if (amount == 0) continue;
+            sum[0] += amount;
+            sum[1] += amount * (interior.minX() + i % sx + 0.5);
+            sum[2] += amount * (interior.minY() + i / layer + 0.5);
+            sum[3] += amount * (interior.minZ() + i / sx % sz + 0.5);
+        }
+        return sum;
+    }
 
     public FloodGrid(HullInteriorMap interior) {
         this.interior = Objects.requireNonNull(interior, "interior");
         sx = interior.maxX() - interior.minX() + 1;
         sz = interior.maxZ() - interior.minZ() + 1;
         level = new float[sx * sz * (interior.maxY() - interior.minY() + 1)];
+        before = new float[level.length];
+        available = new float[level.length];
     }
 
     public int index(int x, int y, int z) {
@@ -39,6 +103,7 @@ public final class FloodGrid {
         int i = index(x, y, z);
         float accepted = Math.min(amount, Math.max(0, 1 - level[i]));
         level[i] += accepted;
+        if (accepted > 0) revision++;
         return accepted;
     }
 
@@ -46,13 +111,10 @@ public final class FloodGrid {
         if (!Float.isFinite(value) || value < 0 || value > 1 || (!interior.isInterior(x, y, z) && value != 0))
             throw new IllegalArgumentException("Invalid water level");
         level[index(x, y, z)] = value;
+        revision++;
     }
 
-    public float totalVolume() {
-        double sum = 0;
-        for (float value : level) sum += value;
-        return (float) sum;
-    }
+    public float totalVolume() { return (float) contents()[0]; }
 
     /** Sets all interior cells to the requested level. */
     public void fill(float value) {
@@ -61,6 +123,7 @@ public final class FloodGrid {
             for (int z = interior.minZ(); z <= interior.maxZ(); z++)
                 for (int x = interior.minX(); x <= interior.maxX(); x++)
                     if (interior.isInterior(x, y, z)) level[index(x, y, z)] = value;
+        revision++;
     }
 
     /** Counts exposed interior faces, including dry openings and an open deck. */
@@ -110,6 +173,7 @@ public final class FloodGrid {
         if (!Float.isFinite(amount) || amount < 0) throw new IllegalArgumentException("Invalid drain amount");
         float removed = Math.min(level[cellIndex], amount);
         level[cellIndex] -= removed;
+        if (removed > 0) revision++;
         return removed;
     }
 
@@ -125,6 +189,7 @@ public final class FloodGrid {
                         throw new IllegalArgumentException("Invalid water level");
                 }
         System.arraycopy(data, 0, level, 0, level.length);
+        revision++;
     }
 
     public boolean step(HullInteriorMap.SolidQuery solid, InflowSource sea, double dt, double k) {
@@ -136,116 +201,107 @@ public final class FloodGrid {
         Objects.requireNonNull(sea, "sea");
         if (!Double.isFinite(dt) || !Double.isFinite(k) || dt < 0 || k < 0)
             throw new IllegalArgumentException("Invalid step parameters");
-        float[] before = level.clone();
-        float[] available = before.clone(); // A received parcel advances only one face in this step.
-        for (int y = interior.minY(); y <= interior.maxY(); y++)
-            for (int z = interior.minZ(); z <= interior.maxZ(); z++)
-                for (int x = interior.minX(); x <= interior.maxX(); x++) {
-                    if (!interior.isInterior(x, y, z) || solid.isSolid(x, y, z)) continue;
-                    int i = index(x, y, z);
-                    for (int[] d : FACES) {
-                        if (!openTop && d[1] > 0) continue; // Overtopping arrives as bounded spray parcels instead.
-                        int nx = x + d[0], ny = y + d[1], nz = z + d[2];
-                        if (interior.isInterior(nx, ny, nz) || solid.isSolid(nx, ny, nz)) continue;
-                        double head = sea.headAt(nx, ny, nz);
-                        double difference = ny + head - (y + level[i]);
-                        if (difference < 0) {
-                            level[i] -= (float) Math.min(level[i], k * Math.sqrt(-difference) * dt);
-                        } else if (head > 0 && difference > 0) {
-                            // Pressure at a submerged breach can feed the next layer through a full column.
-                            // Admit at most one face's flow, stopping at a closed deck or the sea surface.
-                            double remaining=k*Math.sqrt(head)*dt;
-                            for(int top=y;remaining>0 && top<=interior.maxY() && top<ny+head;top++) {
-                                if(top>y && (!interior.isInterior(x,top,z) || solid.isSolid(x,top,z))) break;
-                                int target=index(x,top,z);
-                                double room=Math.min(1,ny+head-top)-level[target];
-                                if(room>0) {
-                                    float admitted=(float)Math.min(room,remaining);
-                                    level[target]+=admitted;
-                                    remaining-=admitted;
-                                }
-                                if(level[target]<1) break;
-                            }
-                        }
+        var net = topology(solid);
+        boolean wet = contents()[0] > 0;
+        if (!wet && net.openings.length == 0) return false;
+        System.arraycopy(level, 0, before, 0, level.length);
+        System.arraycopy(level, 0, available, 0, level.length); // A received parcel advances only one face in this step.
+        int layer = sx * sz;
+        boolean entered = false;
+        for (int opening : net.openings) {
+            int face = opening % 6;
+            if (!openTop && face == 4) continue; // Overtopping arrives as bounded spray parcels instead.
+            int i = net.cells[opening / 6];
+            int x = interior.minX() + i % sx, y = interior.minY() + i / layer, z = interior.minZ() + i / sx % sz;
+            int ny = y + FACES[face][1];
+            double head = sea.headAt(x + FACES[face][0], ny, z + FACES[face][2]);
+            double difference = ny + head - (y + level[i]);
+            if (difference < 0) {
+                level[i] -= (float) Math.min(level[i], k * Math.sqrt(-difference) * dt);
+            } else if (head > 0 && difference > 0) {
+                // Pressure at a submerged breach can feed the next layer through a full column.
+                // Admit at most one face's flow, stopping at a closed deck or the sea surface.
+                double remaining = k * Math.sqrt(head) * dt;
+                entered = true;
+                for (int top = y, target = i; remaining > 0 && top <= interior.maxY() && top < ny + head; top++, target += layer) {
+                    if (top > y && (!interior.isInterior(x, top, z) || solid.isSolid(x, top, z))) break;
+                    double room = Math.min(1, ny + head - top) - level[target];
+                    if (room > 0) {
+                        float admitted = (float) Math.min(room, remaining);
+                        level[target] += admitted;
+                        remaining -= admitted;
                     }
+                    if (level[target] < 1) break;
                 }
-        for (int y = interior.minY() + 1; y <= interior.maxY(); y++)
-            for (int z = interior.minZ(); z <= interior.maxZ(); z++)
-                for (int x = interior.minX(); x <= interior.maxX(); x++) {
-                    if (!interior.isInterior(x, y, z) || !interior.isInterior(x, y - 1, z)
-                            || solid.isSolid(x, y, z) || solid.isSolid(x, y - 1, z)) continue;
-                    int i = index(x, y, z), below = index(x, y - 1, z);
-                    float move = Math.min(Math.min(available[i], Math.min(level[i], 1 - level[below])), 0.5f);
-                    level[i] -= move;
-                    available[i] -= move;
-                    level[below] += move;
-                }
+            }
+        }
+        if (!wet && !entered) return false;
+        for (int n = 0; n < net.cells.length; n++) {
+            int i = net.cells[n], below = net.near[n * 6 + 5];
+            if (below < 0) continue;
+            float move = Math.min(Math.min(available[i], Math.min(level[i], 1 - level[below])), 0.5f);
+            level[i] -= move;
+            available[i] -= move;
+            level[below] += move;
+        }
         // All horizontal transfers use the same state; scale competing transfers
         // to keep sources nonnegative and destinations within their capacity.
-        double[] outgoing = new double[level.length], incoming = new double[level.length];
-        for (int y = interior.minY(); y <= interior.maxY(); y++)
-            for (int z = interior.minZ(); z <= interior.maxZ(); z++)
-                for (int x = interior.minX(); x <= interior.maxX(); x++) {
-                    if (!supported(solid, x, y, z)) continue;
-                    int i = index(x, y, z);
-                    for (int n = 0; n < 4; n++) {
-                        int nx = x + FACES[n][0], nz = z + FACES[n][2];
-                        if (!interior.isInterior(nx, y, nz) || solid.isSolid(nx, y, nz)) continue;
-                        int j = index(nx, y, nz);
-                        double diff = level[i] - level[j];
-                        if (diff > 0.02) { outgoing[i] += diff * 0.25; incoming[j] += diff * 0.25; }
-                    }
-                }
-        double[] delta = new double[level.length];
-        for (int y = interior.minY(); y <= interior.maxY(); y++)
-            for (int z = interior.minZ(); z <= interior.maxZ(); z++)
-                for (int x = interior.minX(); x <= interior.maxX(); x++) {
-                    if (!supported(solid, x, y, z)) continue;
-                    int i = index(x, y, z);
-                    for (int n = 0; n < 4; n++) {
-                        int nx = x + FACES[n][0], nz = z + FACES[n][2];
-                        if (!interior.isInterior(nx, y, nz) || solid.isSolid(nx, y, nz)) continue;
-                        int j = index(nx, y, nz);
-                        double diff = level[i] - level[j];
-                        if (diff <= 0.02) continue;
-                        double scale = Math.min(1, Math.min(Math.min(available[i], level[i]) / outgoing[i], (1 - level[j]) / incoming[j]));
-                        double move = diff * 0.25 * scale;
-                        delta[i] -= move;
-                        delta[j] += move;
-                    }
-                }
-        boolean changed = false;
+        if (delta == null) { outgoing = new double[level.length]; incoming = new double[level.length]; delta = new double[level.length]; }
+        java.util.Arrays.fill(outgoing, 0);
+        java.util.Arrays.fill(incoming, 0);
+        java.util.Arrays.fill(delta, 0);
+        for (int n = 0; n < net.cells.length; n++) {
+            int i = net.cells[n];
+            if (level[i] <= 0.02 || !net.supported(n)) continue;
+            for (int f = 0; f < 4; f++) {
+                int j = net.near[n * 6 + f];
+                if (j < 0) continue;
+                double diff = level[i] - level[j];
+                if (diff > 0.02) { outgoing[i] += diff * 0.25; incoming[j] += diff * 0.25; }
+            }
+        }
+        for (int n = 0; n < net.cells.length; n++) {
+            int i = net.cells[n];
+            if (outgoing[i] == 0) continue;
+            for (int f = 0; f < 4; f++) {
+                int j = net.near[n * 6 + f];
+                if (j < 0) continue;
+                double diff = level[i] - level[j];
+                if (diff <= 0.02) continue;
+                double scale = Math.min(1, Math.min(Math.min(available[i], level[i]) / outgoing[i], (1 - level[j]) / incoming[j]));
+                double move = diff * 0.25 * scale;
+                delta[i] -= move;
+                delta[j] += move;
+            }
+        }
+        boolean changed = false, moved = false;
         for (int i = 0; i < level.length; i++) {
             level[i] = (float) (level[i] + delta[i]);
+            moved |= level[i] != before[i];
             if (Math.abs(level[i] - before[i]) > 0.001f) changed = true;
         }
+        if (moved) revision++;
         return changed;
     }
 
     /** Equalize gravitational head along each shared face, including inverted hulls. */
     public void tilt(HullInteriorMap.SolidQuery solid,double gx,double gy,double gz){
-        if(gy>.99999)return;
+        if(gy>.99999 || contents()[0]<=0)return;
         double[] slope={gx,gz,gy};
-        for(int y=interior.minY();y<=interior.maxY();y++)
-            for(int z=interior.minZ();z<=interior.maxZ();z++)
-                for(int x=interior.minX();x<=interior.maxX();x++){
-                    if(!interior.isInterior(x,y,z)||solid.isSolid(x,y,z))continue;
-                    int i=index(x,y,z);
-                    for(int n=0;n<3;n++){
-                        int[] d=FACES[n*2];
-                        int a=x+d[0],b=y+d[1],c=z+d[2];
-                        if(!interior.isInterior(a,b,c)||solid.isSolid(a,b,c))continue;
-                        int j=index(a,b,c);
-                        double head=level[i]-level[j]-slope[n];
-                        float flow=(float)Math.clamp(head*.25,-Math.min(level[j],1-level[i]),Math.min(level[i],1-level[j]));
-                        level[i]-=flow;level[j]+=flow;
-                    }
-                }
-    }
-
-    private boolean supported(HullInteriorMap.SolidQuery solid, int x, int y, int z) {
-        if (!interior.isInterior(x, y, z) || solid.isSolid(x, y, z)) return false;
-        if (solid.isSolid(x, y - 1, z)) return true;
-        return interior.isInterior(x, y - 1, z) && get(x, y - 1, z) >= 1;
+        var net=topology(solid);
+        boolean moved=false;
+        for(int n=0;n<net.cells.length;n++){
+            int i=net.cells[n];
+            for(int k=0;k<3;k++){
+                int j=net.near[n*6+k*2];
+                if(j<0 || level[i]==0 && level[j]==0)continue;
+                double head=level[i]-level[j]-slope[k];
+                float flow=(float)Math.clamp(head*.25,-Math.min(level[j],1-level[i]),Math.min(level[i],1-level[j]));
+                if(Math.abs(flow)<1e-5f)continue;
+                level[i]-=flow;level[j]+=flow;
+                moved=true;
+            }
+        }
+        if(moved)revision++;
     }
 }

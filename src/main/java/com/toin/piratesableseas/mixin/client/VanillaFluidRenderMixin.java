@@ -34,10 +34,16 @@ public abstract class VanillaFluidRenderMixin {
             CallbackInfoReturnable<Boolean> info
     ) {
         // Worker threads read only the tick-published immutable hull/pose snapshot.
-        // TODO: chunk meshes are not rebuilt when a hull moves or its interior map changes.
+        // Meshes are not rebuilt when a hull moves. CalmHullWater owns the sea surface around hulls for that reason.
         Level level = blockGetter instanceof Level l ? l
                 : blockGetter instanceof RenderChunkRegionAccessor region ? region.sableseas$getLevel()
                 : blockGetter instanceof SodiumLevelSliceAccessor slice ? slice.sableseas$getLevel() : null;
+        if (direction == Direction.UP && level != null && blockGetter.getFluidState(blockPos).is(FluidTags.WATER)
+                && com.toin.piratesableseas.client.CalmHullWater.takes(level, blockPos.getX(), blockPos.getY(),
+                        blockPos.getZ(), blockGetter.getFluidState(blockPos).isSource())) {
+            info.setReturnValue(true);
+            return;
+        }
         if (level != null && (blockGetter.getFluidState(blockPos).is(FluidTags.WATER)
                         && HullInteriorQuery.isDryBlockClientSnapshot(
                                 level, blockPos.getX(), blockPos.getY(), blockPos.getZ())
@@ -47,8 +53,8 @@ public abstract class VanillaFluidRenderMixin {
             info.setReturnValue(true);
             return;
         }
-        if (direction == Direction.UP && OceanEnvironment.isOpenOceanWaterSurface(blockGetter, blockPos)) {
-            info.setReturnValue(true);
-        }
+        if (direction != Direction.UP) return;
+        if (OceanEnvironment.isOpenOceanWaterSurface(blockGetter, blockPos)) info.setReturnValue(true);
+        else if (level != null) com.toin.piratesableseas.client.StillSeaTops.kept(blockPos.getX(), blockPos.getY(), blockPos.getZ());
     }
 }

@@ -71,6 +71,14 @@ public final class HullSurfaceMask {
 
     public HullQuadClip clip() { return activeClip; }
 
+    double width() { return corners[2][0] - corners[0][0]; }
+
+    /** Looks for an opening of the hull under this point of the surface. */
+    boolean opening(double u, double v, double reach, double[] down) {
+        return hulls != null && hulls.opening(corners[0][0] + width() * u, height((float) u, (float) v),
+                corners[0][2] + (corners[2][2] - corners[0][2]) * v, reach, down);
+    }
+
     public double surfaceY() { return corners[0][1]; }
 
     /** Also exclude the overlay's displayed height on a tilted hull. */

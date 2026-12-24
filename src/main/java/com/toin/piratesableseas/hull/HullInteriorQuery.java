@@ -207,6 +207,28 @@ public final class HullInteriorQuery {
             return dx * dx + dz * dz <= c.radiusSquared;
         }
 
+        /**
+         * Finds an opening under a point at the edge of the cut sea. Writes the vector from the surface
+         * to the bottom of that opening, along the hull's own vertical.
+         */
+        public boolean opening(double x, double y, double z, double reach, double[] down) {
+            double[] point = local[0], base = local[1];
+            for (Candidate c : candidates) {
+                if (!overlaps(c, x, x, z, z)) continue;
+                HullTransformMath.worldToLocal(x, y, z, c.ox, c.oy, c.oz, c.qx, c.qy, c.qz, c.qw, point);
+                // The point must be where the sea was cut, not water of the next quad.
+                if (!c.map.excludesWater(point[0] / c.sx, point[1] / c.sy, point[2] / c.sz)) continue;
+                double depth = c.map.openingDepth(point[0] / c.sx, point[1] / c.sy, point[2] / c.sz, reach);
+                if (depth <= 0) continue;
+                depth += .25; // Tuck the lower edge behind the planks.
+                HullTransformMath.localToWorld(point[0], point[1] - depth * c.sy, point[2],
+                        c.ox, c.oy, c.oz, c.qx, c.qy, c.qz, c.qw, base);
+                down[0] = base[0] - x; down[1] = base[1] - y; down[2] = base[2] - z;
+                return true;
+            }
+            return false;
+        }
+
         /** Cheap world rejection, then exact clipping against cached plot-space boxes. */
         public void clip(HullQuadClip clip, double[][] corners,
                 double minX, double maxX, double minY, double maxY, double minZ, double maxZ) {

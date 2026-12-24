@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class HullPlotMixin {
     @Inject(method = "onBlockChange", at = @At("TAIL"), remap = false)
     private void sableseas$refreshInteriorAfterEdit(BlockPos pos, BlockState state, CallbackInfo ci) {
-        HullInteriorManager.plotChanged(this);
+        HullInteriorManager.plotChanged(this, pos, state);
         com.toin.piratesableseas.hull.HullGlassRevision.changed(this);
     }
 }

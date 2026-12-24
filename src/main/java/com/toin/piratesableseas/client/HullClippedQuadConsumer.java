@@ -14,6 +14,7 @@ final class HullClippedQuadConsumer implements VertexConsumer {
     private int cellX, cellZ, fineX, fineZ, fineSteps;
     private double layerOffset;
     private Matrix4f matrix;
+    private final double[] down = new double[3];
     private int next;
     private int corner;
     private boolean underside;
@@ -136,6 +137,74 @@ final class HullClippedQuadConsumer implements VertexConsumer {
                 emitTriangle(u, v, bu, bv, cu, cv, faceCamera ? reverseForCamera(u, v, bu, bv, cu, cv) : underside);
             }
         }
+        if (water && !underside) emitOpenings(clip);
+    }
+
+    /**
+     * The hull holds the sea back at its skin. Through a gap in that skin the cut would show the unlit seabed,
+     * so the water standing against the gap gets a face of its own. Only the dry side can see it.
+     */
+    private void emitOpenings(HullQuadClip clip) {
+        HullSurfaceMask cell = mask.subdivisions() == 0 ? mask : contactCell;
+        double width = cell.width();
+        for (int polygon = 0; polygon < clip.polygonCount(); polygon++) {
+            int count = clip.vertexCount(polygon);
+            double centerU = 0, centerV = 0;
+            for (int i = 0; i < count; i++) { centerU += clip.u(polygon, i) / count; centerV += clip.v(polygon, i) / count; }
+            for (int i = 0; i < count; i++) {
+                float au = clip.u(polygon, i), av = clip.v(polygon, i);
+                float bu = clip.u(polygon, (i + 1) % count), bv = clip.v(polygon, (i + 1) % count);
+                double nu = bv - av, nv = au - bu, length = Math.hypot(nu, nv);
+                if (length * width < 1e-5) continue;
+                double mu = (au + bu) * .5, mv = (av + bv) * .5;
+                if (nu * (mu - centerU) + nv * (mv - centerV) < 0) length = -length;
+                nu /= length; nv /= length;
+                float x = sample(0, parentU((float) mu), parentV((float) mv)), z = sample(2, parentU((float) mu), parentV((float) mv));
+                if (x * nu + z * nv >= 0 || x * x + z * z > OPENING_RANGE * OPENING_RANGE) continue;
+                // One edge can run past planks and gaps alike, so each short stretch is tested by itself.
+                int parts = Math.max(1, (int) Math.ceil(Math.abs(length) * width / OPENING_PART));
+                for (int part = 0; part < parts; part++) {
+                    float from = part / (float) parts, to = (part + 1) / (float) parts;
+                    emitOpening(clip, cell, width, au + (bu - au) * from, av + (bv - av) * from,
+                            au + (bu - au) * to, av + (bv - av) * to, nu, nv);
+                }
+            }
+        }
+    }
+
+    private void emitOpening(HullQuadClip clip, HullSurfaceMask cell, double width,
+            float au, float av, float bu, float bv, double nu, double nv) {
+        double beyondU = (au + bu) * .5 + nu * SKIN / width, beyondV = (av + bv) * .5 + nv * SKIN / width;
+        // Seams between pieces and between neighbouring quads are not edges of the sea.
+        if (clip.covers(beyondU, beyondV) || !cell.opening(beyondU, beyondV, OPENING_REACH, down)) return;
+        double depth = -down[1] / width;
+        float lowAu = (float) Math.clamp(au - nu * depth, 0, 1), lowAv = (float) Math.clamp(av - nv * depth, 0, 1);
+        float lowBu = (float) Math.clamp(bu - nu * depth, 0, 1), lowBv = (float) Math.clamp(bv - nv * depth, 0, 1);
+        // Counter-clockwise as seen from the dry side.
+        if ((bu - au) * nv - (bv - av) * nu > 0) {
+            float t = au; au = bu; bu = t; t = av; av = bv; bv = t;
+            t = lowAu; lowAu = lowBu; lowBu = t; t = lowAv; lowAv = lowBv; lowBv = t;
+        }
+        emitFace(au, av, au, av, false);
+        emitFace(au, av, lowAu, lowAv, true);
+        emitFace(bu, bv, lowBu, lowBv, true);
+        emitFace(bu, bv, bu, bv, false);
+    }
+
+    private static final double SKIN = .02, OPENING_REACH = 3, OPENING_RANGE = 24, OPENING_PART = .25;
+
+    private void emitFace(float u, float v, float textureU, float textureV, boolean bottom) {
+        float y = surfaceY(u, v);
+        u = parentU(u); v = parentV(v);
+        textureU = parentU(textureU); textureV = parentV(textureV);
+        float x = sample(0, u, v), z = sample(2, u, v);
+        if (bottom) { x += (float) down[0]; y += (float) down[1]; z += (float) down[2]; }
+        target.addVertex(matrix, x, y, z)
+                .setColor(Math.round(sample(3, u, v)), Math.round(sample(4, u, v)),
+                        Math.round(sample(5, u, v)), Math.round(sample(6, u, v)))
+                .setUv(sample(7, textureU, textureV), sample(8, textureU, textureV))
+                .setUv2(Math.round(sample(9, u, v)), Math.round(sample(10, u, v)))
+                .setNormal(0, 1, 0);
     }
 
     private void emitTriangle(float u, float v, float bu, float bv, float cu, float cv, boolean reverse) {

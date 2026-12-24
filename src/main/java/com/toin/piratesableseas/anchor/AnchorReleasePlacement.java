@@ -46,8 +46,9 @@ public final class AnchorReleasePlacement {
         BoundingBox3d bounds = new BoundingBox3d(model).transform(headBody.logicalPose()).move(delta.x, delta.y, delta.z);
         AABB target = box(bounds).deflate(0.001);
         var route = mount.getGuideRoute();
-        var ignoredGuides = route.guides().stream()
-                .map(cell -> new BlockPos(cell.x(), cell.y(), cell.z())).toList();
+        var ignoredGuides = new java.util.ArrayList<>(route.guides().stream()
+                .map(cell -> new BlockPos(cell.x(), cell.y(), cell.z())).toList());
+        ignoredGuides.add(mount.getBlockPos());
         SubLevel mountBody = dev.ryanhcode.sable.Sable.HELPER.getContaining(level, mount.getBlockPos());
         if (!hasClearSpace(level, target, headBody, mountBody, ignoredGuides)) return false;
 

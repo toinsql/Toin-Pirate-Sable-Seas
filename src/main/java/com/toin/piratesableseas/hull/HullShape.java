@@ -1,6 +1,7 @@
 package com.toin.piratesableseas.hull;
 
 import dev.ryanhcode.sable.Sable;
+import dev.ryanhcode.sable.physics.config.block_properties.PhysicsBlockPropertyHelper;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import java.util.*;
 import net.minecraft.core.*;
@@ -10,6 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import org.joml.Vector3d;
@@ -19,56 +21,121 @@ final class HullShape {
     static final TagKey<Block> THERMAL=TagKey.create(Registries.BLOCK,ResourceLocation.fromNamespaceAndPath("sableseas","obsidian_hull"));
     private static final Map<HullInteriorMap,HullShape> cache=new WeakHashMap<>();
     final List<Cell> cells=new ArrayList<>();
-    /** Same volume and first moment as cells, with the enclosed bulk grouped for the per-tick integral. */
-    final List<Cell> bulk;
+    static final int ELEMENTS=384;
+    /** Same volume and first moment as cells, in a bounded number of force elements. */
+    final List<Brick> bricks;
+    private final List<Double> filled=new ArrayList<>();
     final List<BlockPos> containers=new ArrayList<>(),screws=new ArrayList<>();
     final double length,beam,rim,entry;
     final boolean longZ;
     final double[] cargo=new double[4];
-    long cargoTick=Long.MIN_VALUE;
+    private final double[] crew=new double[4],load=new double[4];
+    private final long built;
+    private boolean stale;
+    long cargoTick=Long.MIN_VALUE,crewTick=Long.MIN_VALUE;
     boolean incomplete;
+    // These mods already add stored items to the body's own mass.
+    private static final boolean EXTERNAL_CARGO=net.neoforged.fml.ModList.get()!=null
+            && net.neoforged.fml.ModList.get().isLoaded("sable_beyond");
     static void invalidate(HullInteriorMap map){cache.remove(map);}
     static HullShape of(ServerLevel level,HullInteriorMap map){
-        return cache.computeIfAbsent(map,m->new HullShape(level,m));
+        var shape=cache.get(map);
+        if(shape==null || shape.stale && level.getGameTime()-shape.built>=20)cache.put(map,shape=new HullShape(level,map));
+        return shape;
+    }
+    /** Same geometry with other blocks. The rebuild waits so that flickering machines cost nothing. */
+    static void touch(HullInteriorMap map){
+        var shape=cache.get(map);
+        if(shape!=null)shape.stale=true;
     }
     private HullShape(ServerLevel level,HullInteriorMap map) {
-        int sx=map.maxX()-map.minX()+1,sz=map.maxZ()-map.minZ()+1;
+        built=level.getGameTime();
+        int sx=map.maxX()-map.minX()+1,sy=map.maxY()-map.minY()+1,sz=map.maxZ()-map.minZ()+1;
         length=Math.max(sx,sz);beam=Math.min(sx,sz);longZ=sz>=sx;
         double edge=map.maxY()+1;
         double[] sections=new double[(int)length];
         var p=new BlockPos.MutableBlockPos();
-        for(int y=map.minY();y<=map.maxY();y++) for(int z=map.minZ();z<=map.maxZ();z++)
-            for(int x=map.minX();x<=map.maxX();x++) {
-                p.set(x,y,z);
-                if(!level.hasChunkAt(p))continue;
-                var state=level.getBlockState(p);
-                if(state.hasBlockEntity())containers.add(p.immutable());
-                if(state.is(NavalParts.SCREW.get()))screws.add(p.immutable());
-                boolean air=map.isInterior(x,y,z);
-                if(!air && !state.blocksMotion())continue;
-                int faces=0;
-                for(var side:Direction.values()){
-                    var near=p.relative(side);
-                    if(!map.isInterior(near.getX(),near.getY(),near.getZ()) &&
-                            (!level.hasChunkAt(near) || !level.getBlockState(near).blocksMotion()))
-                        faces|=1<<side.get3DDataValue();
-                }
-                if(air && (faces&2)!=0)edge=Math.min(edge,y+1);
-                var parts=air?List.of(new AABB(0,0,0,1,1,1)):HullInteriorManager.blockShape(state,level,p).toAabbs();
-                for(var piece:parts){
-                    var b=piece.intersect(new AABB(0,0,0,1,1,1));
-                    var v=b.getCenter();
-                    var c=new Cell(x+v.x,y+v.y,z+v.z,b.getXsize(),b.getYsize(),b.getZsize(),
-                            !air && faces!=0,state.is(THERMAL),air?0:faces);
-                    if(c.volume()<=0)continue;
-                    cells.add(c);
-                    sections[longZ?z-map.minZ():x-map.minX()]+=c.volume();
-                }
+        var states=new BlockState[sx*sy*sz];
+        var closed=new BitSet(states.length);
+        for(int cz=map.minZ()>>4;cz<=map.maxZ()>>4;cz++)for(int cx=map.minX()>>4;cx<=map.maxX()>>4;cx++){
+            if(!level.hasChunk(cx,cz))continue;
+            var chunk=level.getChunk(cx,cz);
+            for(int y=map.minY();y<=map.maxY();y++){
+                int section=chunk.getSectionIndex(y);
+                boolean empty=section<0 || section>=chunk.getSections().length || chunk.getSection(section).hasOnlyAir();
+                for(int z=Math.max(map.minZ(),cz<<4);z<=Math.min(map.maxZ(),(cz<<4)+15);z++)
+                    for(int x=Math.max(map.minX(),cx<<4);x<=Math.min(map.maxX(),(cx<<4)+15);x++){
+                        boolean air=map.isInterior(x,y,z);
+                        if(empty && !air)continue;
+                        int i=((y-map.minY())*sz+z-map.minZ())*sx+x-map.minX();
+                        var state=empty?net.minecraft.world.level.block.Blocks.AIR.defaultBlockState():chunk.getBlockState(p.set(x,y,z));
+                        if(state.isAir() && !air)continue;
+                        states[i]=state;
+                        if(air || state.blocksMotion())closed.set(i);
+                    }
             }
+        }
+        int layer=sx*sz;
+        for(int i=0;i<states.length;i++){
+            var state=states[i];
+            if(state==null)continue;
+            int x=map.minX()+i%sx,z=map.minZ()+i/sx%sz,y=map.minY()+i/layer;
+            p.set(x,y,z);
+            if(state.hasBlockEntity())containers.add(p.immutable());
+            if(state.is(NavalParts.SCREW.get()))screws.add(p.immutable());
+            boolean air=map.isInterior(x,y,z),solid=state.blocksMotion();
+            int from=cells.size();
+            // Rails, ropes and other light trim still carry their own weight outside the hull.
+            double least=air || state.isAir() || PhysicsBlockPropertyHelper.getMass(level,p,state)<=0?0:
+                    Math.min(1,PhysicsBlockPropertyHelper.getVolume(state));
+            if(!air && !solid){
+                if(least>0){
+                    filled.add(0.);
+                    cells.add(atLeast(new Cell(x+.5,y+.5,z+.5,.5,.5,.5,false,true,0),least));
+                    sections[longZ?z-map.minZ():x-map.minX()]+=least;
+                }
+                continue;
+            }
+            int faces=0;
+            if(y==map.minY() || !closed.get(i-layer))faces|=1<<Direction.DOWN.get3DDataValue();
+            if(y==map.maxY() || !closed.get(i+layer))faces|=1<<Direction.UP.get3DDataValue();
+            if(z==map.minZ() || !closed.get(i-sx))faces|=1<<Direction.NORTH.get3DDataValue();
+            if(z==map.maxZ() || !closed.get(i+sx))faces|=1<<Direction.SOUTH.get3DDataValue();
+            if(x==map.minX() || !closed.get(i-1))faces|=1<<Direction.WEST.get3DDataValue();
+            if(x==map.maxX() || !closed.get(i+1))faces|=1<<Direction.EAST.get3DDataValue();
+            if(air && (faces&2)!=0)edge=Math.min(edge,y+1);
+            // Dry air beside a slab or stair displaces water just like the room it opens to.
+            var dry=air?null:map.dryBoxes(x,y,z);
+            int first=cells.size();
+            double volume=0;
+            if(dry==null)cells.add(new Cell(x+.5,y+.5,z+.5,1,1,1,!air && faces!=0,state.is(THERMAL),air?0:faces));
+            else if(!dry.isEmpty())for(var b:dry)
+                cells.add(new Cell((b.minX()+b.maxX())/2,(b.minY()+b.maxY())/2,(b.minZ()+b.maxZ())/2,
+                        b.maxX()-b.minX(),b.maxY()-b.minY(),b.maxZ()-b.minZ(),faces!=0,state.is(THERMAL),faces));
+            else for(var piece:HullInteriorManager.blockShape(state,level,p).toAabbs()){
+                var b=piece.intersect(new AABB(0,0,0,1,1,1));
+                var v=b.getCenter();
+                var c=new Cell(x+v.x,y+v.y,z+v.z,b.getXsize(),b.getYsize(),b.getZsize(),faces!=0,state.is(THERMAL),faces);
+                if(c.volume()>1e-6)cells.add(c);
+            }
+            for(int k=first;k<cells.size();k++)volume+=cells.get(k).volume();
+            if(volume>0 && volume<least){
+                double scale=least/volume;
+                for(int k=first;k<cells.size();k++)cells.set(k,atLeast(cells.get(k),Math.min(1,cells.get(k).volume()*scale)));
+                volume=least;
+            }
+            sections[longZ?z-map.minZ():x-map.minX()]+=volume;
+            double body=solid?Math.min(1,PhysicsBlockPropertyHelper.getVolume(state)):0;
+            for(int k=from;k<cells.size();k++)filled.add(body*cells.get(k).volume()/volume);
+        }
         rim=edge;
-        bulk=Hydrostatics.group(cells);
+        bricks=Hydrostatics.bricks(cells,filled,ELEMENTS);
         double max=Arrays.stream(sections).max().orElse(1);
         entry=Math.clamp((sections[0]+sections[sections.length-1])/(2*Math.max(1,max)),.1,1);
+        // Shafts, cogs and most machines have no storage at all.
+        containers.removeIf(c->level.getCapability(Capabilities.ItemHandler.BLOCK,c,null)==null
+                && level.getCapability(Capabilities.FluidHandler.BLOCK,c,null)==null);
+        cargoTick=built-40;
     }
 
     private static void add(double[] load,double m,double x,double y,double z){
@@ -76,8 +143,10 @@ final class HullShape {
     }
     // Read exposed contents only. Never simulate extraction or recurse into nested stacks.
     double[] load(ServerLevel level,ServerSubLevel ship){
-        if(level.getGameTime()-cargoTick>=10 || cargoTick==Long.MIN_VALUE){
-            cargoTick=level.getGameTime();
+        long now=level.getGameTime();
+        if(EXTERNAL_CARGO)return load;
+        if(now-cargoTick>=40 || now<cargoTick){
+            cargoTick=now;
             Arrays.fill(cargo,0);
             int budget=8192;
             incomplete=false;
@@ -101,14 +170,18 @@ final class HullShape {
                 if(budget<=0){incomplete=true;break;}
             }
         }
-        var load=cargo.clone();
-        var b=ship.boundingBox();
-        var range=new AABB(b.minX(),b.minY(),b.minZ(),b.maxX(),b.maxY()+3,b.maxZ());
-        for(var e:level.getEntitiesOfClass(LivingEntity.class,range)){
-            if(e.isSpectator() || !e.onGround() || Sable.HELPER.getTrackingOrVehicleSubLevel(e)!=ship)continue;
-            var p=ship.logicalPose().transformPositionInverse(e.position());
-            add(load,Math.clamp(.15*e.getBbHeight()*e.getBbWidth(),.04,1),p.x,p.y+.6,p.z);
+        if(now-crewTick>=4 || now<crewTick){
+            crewTick=now;
+            Arrays.fill(crew,0);
+            var b=ship.boundingBox();
+            var range=new AABB(b.minX(),b.minY(),b.minZ(),b.maxX(),b.maxY()+3,b.maxZ());
+            for(var e:level.getEntitiesOfClass(LivingEntity.class,range)){
+                if(e.isSpectator() || !e.onGround() || Sable.HELPER.getTrackingOrVehicleSubLevel(e)!=ship)continue;
+                var p=ship.logicalPose().transformPositionInverse(e.position());
+                add(crew,Math.clamp(.15*e.getBbHeight()*e.getBbWidth(),.04,1),p.x,p.y+.6,p.z);
+            }
         }
+        for(int i=0;i<4;i++)load[i]=cargo[i]+crew[i];
         return load;
     }
 }

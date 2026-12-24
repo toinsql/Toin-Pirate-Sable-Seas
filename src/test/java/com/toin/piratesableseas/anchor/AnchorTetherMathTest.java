@@ -81,4 +81,17 @@ class AnchorTetherMathTest {
             assertEquals(expected[i], actual[i], 1e-9);
         }
     }
+
+    @Test void groundedRopeNeverPullsTheHullStraightDown() {
+        assertEquals(34, AnchorTetherMath.scope(20, 21, 48), 1e-9);
+        assertEquals(48, AnchorTetherMath.scope(40, 21, 48), 1e-9);
+        assertEquals(40, AnchorTetherMath.scope(10, 40, 48), 1e-9);
+        assertEquals(25, AnchorTetherMath.slackFor(20, 25, 48), 1e-9);
+        assertEquals(22, AnchorTetherMath.slackFor(20, 20.4, 48), 1e-9);
+        // Inside the swinging circle the hull is free.
+        assertEquals(0, AnchorTetherMath.restrain(5, 20, 34, 3), 1e-9);
+        assertTrue(AnchorTetherMath.restrain(29, 20, 34, 2) > 0.9 * 0.35);
+        assertTrue(AnchorTetherMath.restrain(27.2, 20, 34, 0) > 0);
+        assertEquals(0.35, AnchorTetherMath.restrain(60, 20, 34, 9), 1e-9);
+    }
 }

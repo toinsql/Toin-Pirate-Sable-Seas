@@ -200,4 +200,29 @@ class FloodGridTest {
         assertEquals(0, remaining, 0.000001);
         assertEquals(1, after.totalVolume(), 0.00001);
     }
+
+    @org.junit.jupiter.api.Test void frozenGeometryGivesTheSameWaterAndTracksItsContents() {
+        FloodGrid live = hull(), fast = hull();
+        fast.freeze(solid);
+        int dry = fast.revision();
+        fast.step(solid, (a, b, c) -> 0, 0.1, .3, false);
+        assertEquals(dry, fast.revision());
+        for (var grid : java.util.List.of(live, fast)) grid.set(OX + 4, OY + 2, OZ + 3, 1);
+        for (int i = 0; i < 40; i++) {
+            for (var grid : java.util.List.of(live, fast)) {
+                grid.step(solid, (a, b, c) -> i0(b), 0.1, .3, false);
+                grid.tilt(solid, .2, 0.96, -.1);
+            }
+        }
+        assertArrayEquals(live.snapshot(), fast.snapshot());
+        double sum = 0, moment = 0;
+        for (int y = OY - 9; y <= OY + 40; y++) for (int z = OZ - 9; z < OZ + 40; z++) for (int x = OX - 9; x < OX + 40; x++) {
+            float held;
+            try { held = fast.get(x, y, z); } catch (IndexOutOfBoundsException outside) { continue; }
+            sum += held; moment += held * (x + .5);
+        }
+        assertEquals(sum, fast.contents()[0], 1e-6);
+        assertEquals(moment, fast.contents()[1], 1e-4);
+    }
+    private static double i0(int y) { return y <= OY + 1 ? 1 : 0; }
 }

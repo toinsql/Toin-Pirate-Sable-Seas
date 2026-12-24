@@ -322,8 +322,16 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
     private boolean groundHeadForShip(ServerLevel server, BlockPos headPos, SubLevel body) {
         if (!groundHead(server, headPos, body)) return false;
         boolean canHold = anchorCanHoldShip(server, headPos);
-        if (canHold && AnchorGroundMaterial.canGrip(dragGroundState)) {
+        ServerRopeStrand strand = ropeHolder.getOwnedStrand();
+        Vector3d rope = strand == null ? null : tether(server, strand);
+        double depth = rope == null ? 0 : Math.abs(rope.y), max = maxRopeLength - guidedLength;
+        if (canHold && AnchorGroundMaterial.canGrip(dragGroundState) && depth + 0.25 <= max) {
             if (!fixHeadToGround(server, headPos, body)) return false;
+            if (rope != null) {
+                double free = ropeLength - guidedLength;
+                double scope = AnchorTetherMath.scope(depth, free, max);
+                if (scope > free) moveRope(strand, scope - free);
+            }
             headGroundLocked = true;
             dragTicks = 0;
             state = State.DRAGGING;
@@ -336,6 +344,47 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
         loweringPlayer = null;
         sync();
         return true;
+    }
+
+    /** Vector from the rope outlet to the head, in world space. */
+    private Vector3d tether(ServerLevel server, ServerRopeStrand strand) {
+        RopeAttachment end = strand.getAttachment(RopeAttachmentPoint.END);
+        if (end == null || !(server.getBlockEntity(end.blockAttachment()) instanceof AnchorHeadBlockEntity head)) return null;
+        SubLevel body = Sable.HELPER.getContaining(server, end.blockAttachment());
+        if (body == null) return null;
+        Vec3 eye = head.getAttachmentPoint(end.blockAttachment(), head.getBlockState());
+        Vec3 start = worldFromLocal(getAttachmentPoint(worldPosition, getBlockState()));
+        return body.logicalPose().transformPosition(new Vector3d(eye.x, eye.y, eye.z)).sub(start.x, start.y, start.z);
+    }
+
+    /**
+     * A grounded head must hold the ship sideways only. Keep vertical slack for the waves and
+     * return the hull to its swinging circle before a steep rope can pull it under.
+     */
+    private void easeTether(ServerLevel server, ServerRopeStrand strand) {
+        Vector3d rope = tether(server, strand);
+        if (rope == null) return;
+        double depth = Math.abs(rope.y), free = ropeLength - guidedLength, max = maxRopeLength - guidedLength;
+        if (depth + 0.25 > max) {
+            // The seabed is out of reach. Let go instead of dragging the hull down to it.
+            releaseGroundConstraint();
+            headGroundLocked = false;
+            hasGroundLocalContact = false;
+            state = State.HANGING;
+            sync();
+            return;
+        }
+        double wanted = AnchorTetherMath.slackFor(depth, free, max);
+        if (wanted > free) moveRope(strand, wanted - free);
+        double horizontal = Math.hypot(rope.x, rope.z);
+        if (!headGroundLocked || horizontal < 1.0e-3
+                || !(Sable.HELPER.getContaining(server, worldPosition) instanceof ServerSubLevel ship)) return;
+        RigidBodyHandle handle = RigidBodyHandle.of(ship);
+        if (!handle.isValid()) return;
+        double nx = rope.x / horizontal, nz = rope.z / horizontal;
+        var velocity = handle.getLinearVelocity(new Vector3d());
+        double pull = AnchorTetherMath.restrain(horizontal, depth, ropeLength - guidedLength, -(velocity.x * nx + velocity.z * nz));
+        if (pull > 0) handle.addLinearAndAngularVelocity(new Vector3d(nx * pull, 0, nz * pull), new Vector3d());
     }
 
     private void dragHead(ServerLevel server, ServerRopeStrand strand) {
@@ -742,8 +791,11 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
                 if (body != null) anchor.groundHeadForShip(server, headPos, body);
             }
         } else if (anchor.state == State.DRAGGING && level instanceof ServerLevel server) {
-            anchor.dragHead(server, strand);
+            anchor.easeTether(server, strand);
+            if (anchor.state == State.DRAGGING) anchor.dragHead(server, strand);
         } else if (anchor.state == State.GROUNDED && level instanceof ServerLevel server) {
+            anchor.easeTether(server, strand);
+            if (anchor.state != State.GROUNDED) return;
             RopeAttachment end = strand.getAttachment(RopeAttachmentPoint.END);
             if (end != null && anchor.anchorCanHoldShip(server, end.blockAttachment())) {
                 SubLevel body = Sable.HELPER.getContaining(server, end.blockAttachment());
@@ -766,6 +818,14 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
             double work = anchor.collectOperatorWork(server);
             RopeAttachment end = strand.getAttachment(RopeAttachmentPoint.END);
             if (anchor.headGroundLocked && (end == null || !anchor.anchorCanHoldShip(server, end.blockAttachment()))) {
+                anchor.releaseGroundConstraint();
+                anchor.headGroundLocked = false;
+                anchor.hasGroundLocalContact = false;
+                anchor.sync();
+            }
+            Vector3d rope = anchor.headGroundLocked ? anchor.tether(server, strand) : null;
+            if (rope != null && Math.abs(rope.y) > anchor.ropeLength - anchor.guidedLength) {
+                // Up and down: the ship's own lift breaks the head out of the seabed.
                 anchor.releaseGroundConstraint();
                 anchor.headGroundLocked = false;
                 anchor.hasGroundLocalContact = false;

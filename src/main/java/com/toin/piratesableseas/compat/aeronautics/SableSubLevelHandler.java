@@ -313,8 +313,13 @@ public final class SableSubLevelHandler {
                 if (com.toin.piratesableseas.SableSeasConfig.displacement.get() &&
                         subLevel instanceof dev.ryanhcode.sable.sublevel.ServerSubLevel ship) {
                     if (isRemoved(ship) || isDetachedAnchorHead(level,ship)) continue;
-                    ShipFloodManager.tick(level,ship,gameTime);
-                    com.toin.piratesableseas.hull.NavalPhysics.tick(level,ship);
+                    // One broken ship must never leave the others without water under them.
+                    try {
+                        ShipFloodManager.tick(level,ship,gameTime);
+                        com.toin.piratesableseas.hull.NavalPhysics.tick(level,ship);
+                    } catch (Throwable t) {
+                        if (gameTime % 200 == 0) LOGGER.warn("[SableSeas] Naval physics failed for {}", ship.getUniqueId(), t);
+                    }
                     continue;
                 }
                 var hydrostatics = ShipFloodManager.tick(level, subLevel, gameTime);
@@ -1213,6 +1218,7 @@ public final class SableSubLevelHandler {
 
     public static boolean isRemoved(Object subLevel) {
         if (subLevel == null) return true;
+        if (subLevel instanceof dev.ryanhcode.sable.sublevel.SubLevel body) return body.isRemoved();
         try {
             Method m = subLevel.getClass().getMethod("isRemoved");
             return (Boolean) m.invoke(subLevel);
@@ -1561,6 +1567,15 @@ public final class SableSubLevelHandler {
             Object pose = Float.isFinite(partialTick) && subLevel instanceof dev.ryanhcode.sable.companion.ClientSubLevelAccess client
                     ? client.renderPose(partialTick) : getPose(subLevel);
             if (pose == null) return false;
+            if (pose instanceof dev.ryanhcode.sable.companion.math.Pose3dc p) {
+                var start = p.transformPosition(new Vector3d());
+                var turn = p.orientation();
+                var size = p.scale();
+                out[0] = start.x; out[1] = start.y; out[2] = start.z;
+                out[3] = turn.x(); out[4] = turn.y(); out[5] = turn.z(); out[6] = turn.w();
+                out[7] = size.x(); out[8] = size.y(); out[9] = size.z();
+                return true;
+            }
             Vec3 origin = (Vec3) pose.getClass().getMethod("transformPosition", Vec3.class).invoke(pose, Vec3.ZERO);
             Quaterniond q = getOrientationFromPose(pose);
             Object scale = pose.getClass().getMethod("scale").invoke(pose);
@@ -1586,6 +1601,7 @@ public final class SableSubLevelHandler {
 
     private static Object getPose(Object subLevel) {
         if (subLevel == null) return null;
+        if (subLevel instanceof dev.ryanhcode.sable.sublevel.SubLevel body) return body.logicalPose();
 
         try {
             Method m = subLevel.getClass().getMethod("logicalPose");

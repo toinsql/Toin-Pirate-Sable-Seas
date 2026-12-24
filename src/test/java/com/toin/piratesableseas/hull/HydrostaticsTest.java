@@ -57,22 +57,51 @@ class HydrostaticsTest {
         for(int i=-15;i<=15;i++)assertTrue(i*resistance(i,100,30,15,1,1)<=0);
         assertTrue(resistance(5,100,30,15,.5,1)>resistance(5,100,30,15,1,1));
     }
-    @Test void groupingKeepsVolumeMomentAndDraft(){
+    @Test void bricksKeepVolumeMomentDraftAndABoundedCount(){
         List<Cell> cells=new ArrayList<>();
-        for(int x=-7;x<6;x++)for(int y=-3;y<6;y++)for(int z=3;z<14;z++){
-            boolean skin=x==-7||x==5||y==-3||z==3||z==13;
-            cells.add(new Cell(x+.5,y+.5,z+.5,1,1,1,skin,false,skin?1:0));
+        for(int x=-27;x<16;x++)for(int y=-3;y<9;y++)for(int z=3;z<46;z++){
+            boolean skin=x==-27||x==15||y==-3||z==3||z==45;
+            cells.add(new Cell(x+.5,y+.5,z+.5,1,1,1,skin,false,x==-27?16:0));
         }
-        var grouped=group(cells);
-        assertTrue(grouped.size()<cells.size()*.6);
+        var bricks=bricks(cells,384);
+        assertTrue(bricks.size()<=384 && bricks.size()>200);
         double[] a=new double[4],b=new double[4];
         for(var c:cells){a[0]+=c.volume();a[1]+=c.volume()*c.x();a[2]+=c.volume()*c.y();a[3]+=c.volume()*c.z();}
-        for(var c:grouped){b[0]+=c.volume();b[1]+=c.volume()*c.x();b[2]+=c.volume()*c.y();b[3]+=c.volume()*c.z();}
-        assertArrayEquals(a,b,1e-7);
-        var fine=project(cells,400,-.4,0,8.3,1,6,false);
-        var coarse=project(grouped,400,-.4,0,8.3,1,6,false);
-        assertEquals(fine.draft(),coarse.draft(),1e-6);
-        assertEquals(fine.gm(),coarse.gm(),1e-6);
-        assertEquals(fine.list(),coarse.list(),1e-6);
+        double skin=0;
+        for(var c:bricks){b[0]+=c.volume;b[1]+=c.volume*c.x;b[2]+=c.volume*c.y;b[3]+=c.volume*c.z;skin+=c.ax;}
+        assertArrayEquals(a,b,1e-5);
+        assertEquals(12*43,skin,1e-6);
+        // Same lift at any depth and heel, within half a percent of the full hull.
+        for(double tilt:new double[]{0,.1,.3})for(double level=-2;level<8;level+=.7){
+            double fine=0,coarse=0,c=Math.cos(tilt),s=Math.sin(tilt);
+            for(var e:cells)fine+=e.volume()*fraction(level-(e.y()*c+(e.x()+5)*s),e.dx()*s,e.dy()*c,0);
+            for(var e:bricks)coarse+=e.volume*fraction(level-(e.y*c+(e.x+5)*s),e.dx*s,e.dy*c,0);
+            assertEquals(fine,coarse,a[0]*.005);
+        }
+    }
+    @Test void bricksKeepTheFilledVolumeApartFromAir(){
+        var cells=prism(20,10,20);
+        List<Double> filled=new ArrayList<>();
+        for(int i=0;i<cells.size();i++)filled.add(i%3==0?1.:0.);
+        var bricks=bricks(cells,filled,100);
+        assertTrue(bricks.size()<=100);
+        assertEquals(filled.stream().mapToDouble(v->v).sum(),bricks.stream().mapToDouble(b->b.solid).sum(),1e-9);
+    }
+    @Test void smallHullsKeepOneElementPerBlock(){
+        assertEquals(15,bricks(prism(3,1,5),384).size());
+    }
+    @Test void trimDisplacesAtLeastItsPhysicalVolume(){
+        var post=new Cell(.5,.5,.5,.25,1,.25,true,true,1);
+        assertEquals(.25,atLeast(post,.25).volume(),1e-6);
+        assertEquals(1,atLeast(post,1).volume(),1e-6);
+        assertEquals(post,atLeast(post,.01));
+    }
+    @Test void waterCarriesEveryMassAlikeAndNeverBrakes(){
+        double v=0;
+        for(int i=0;i<200;i++)v+=carry(v,1.2)*.05;
+        assertEquals(1.2,v,.01);
+        assertEquals(0,carry(5,1.2));
+        assertEquals(CARRY*1.2,carry(-4,1.2),1e-9);
+        assertEquals(0,carry(0,0));
     }
 }

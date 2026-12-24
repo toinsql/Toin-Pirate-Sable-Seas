@@ -10,6 +10,8 @@
     "BoatItemWaveMixin",
     "BoatWaveMixin",
     "EntityWaveMixin",
+    "WoodMassMixin",
+    "DeepSeasBuoyancyMixin",
     "HullPlotMixin",
     "HullCollisionMixin",
     "HullVolumeMixin",
@@ -21,6 +23,8 @@
     "RegistrateDevFixMixin"
   ],
   "client": [
+    "client.ShipCullMixin",
+    "client.ShipTickMixin",
     "client.SableSnapshotMixin",
     "client.SableTrackingMixin",
     "client.CapstanCameraMixin",

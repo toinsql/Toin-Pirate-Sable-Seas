@@ -761,7 +761,7 @@ public final class OceanEnvironment {
                 for (int pz = 0; pz <= 16; pz += 4) {
                     int qz = Math.min(15, pz);
                     pos.set(originX + qx, seaY - 1, originZ + qz);
-                    if (queryLevel.getBlockState(pos).getFluidState().is(FluidTags.WATER)) {
+                    if (queryLevel.getFluidState(pos).is(FluidTags.WATER)) {
                         waterProbes++;
                     }
                 }
@@ -779,6 +779,7 @@ public final class OceanEnvironment {
         int size = 16 + 2 * scanDist;
         boolean[] boundary = new boolean[size * size];
         boolean anyContact = false;
+        float[] roof = null;
 
         for (int mx = 0; mx < size; mx++) {
             for (int mz = 0; mz < size; mz++) {
@@ -790,8 +791,8 @@ public final class OceanEnvironment {
                 }
 
                 pos.set(wx, seaY - 1, wz);
-                BlockState stateYMinus1 = queryLevel.getBlockState(pos);
-                if (!stateYMinus1.getFluidState().is(FluidTags.WATER)) {
+                // Other mods hide water inside ships from getBlockState. The fluid itself is still there.
+                if (!queryLevel.getFluidState(pos).is(FluidTags.WATER)) {
                     boundary[mx * size + mz] = true;
                     anyContact = true;
                     continue;
@@ -805,6 +806,15 @@ public final class OceanEnvironment {
                     continue;
                 }
 
+                float clear = clearance(queryLevel, world, wx, seaY, wz, pos);
+                if (clear < SHELTER_HEIGHT) {
+                    if (roof == null) {
+                        roof = new float[size * size];
+                        java.util.Arrays.fill(roof, SHELTER_REACH);
+                    }
+                    // Expressed as distance so the same transform spreads it smoothly around the structure.
+                    roof[mx * size + mz] = clear / SHELTER_HEIGHT * SHELTER_REACH;
+                }
             }
         }
 
@@ -813,20 +823,42 @@ public final class OceanEnvironment {
         double curMin = minFactor;
 
         // Fast path: if no contact anywhere in mask, open ocean is guaranteed 100% full waves
-        if (!anyContact) {
+        if (!anyContact && roof == null) {
             return ALL_ONE;
         }
 
-        // Two-pass chamfer distance transform
         float[] dist = new float[size * size];
         float INF = 1e6f;
         for (int i = 0; i < boundary.length; i++) {
             dist[i] = boundary[i] ? 0.0f : INF;
         }
 
-        float W_ORTHO = 1.0f;
-        float W_DIAG = 1.4142f;
+        spread(dist, size);
+        if (roof != null) spread(roof, size);
 
+        byte[] factors = new byte[256];
+        for (int lz = 0; lz < 16; lz++) {
+            for (int lx = 0; lx < 16; lx++) {
+                int idx = (lz << 4) | lx;
+                int cmx = lx + scanDist;
+                int cmz = lz + scanDist;
+                float d = dist[cmx * size + cmz];
+                float factor = shoreFactorForDistance(d, curFlat, curBlend, curMin, falloff);
+                if (roof != null) factor = Math.min(factor, Math.min(1, roof[cmx * size + cmz] / SHELTER_REACH));
+                int bVal = (int) Math.round(factor * 255.0);
+                if (bVal == 0 && factor > 0.0f) {
+                    bVal = 1;
+                }
+                factors[idx] = (byte) Math.clamp(bVal, 0, 255);
+            }
+        }
+
+        return ALL_ONE_IF_UNIFORM(factors);
+    }
+
+    /** Two-pass chamfer distance transform, in place. */
+    private static void spread(float[] dist, int size) {
+        final float W_ORTHO = 1.0f, W_DIAG = 1.4142f;
         // Forward pass: propagate from top-left to bottom-right
         for (int mx = 0; mx < size; mx++) {
             int rowBase = mx * size;
@@ -884,24 +916,24 @@ public final class OceanEnvironment {
                 dist[rowBase + mz] = d;
             }
         }
+    }
 
-        byte[] factors = new byte[256];
-        for (int lz = 0; lz < 16; lz++) {
-            for (int lx = 0; lx < 16; lx++) {
-                int idx = (lz << 4) | lx;
-                int cmx = lx + scanDist;
-                int cmz = lz + scanDist;
-                float d = dist[cmx * size + cmz];
-                float factor = shoreFactorForDistance(d, curFlat, curBlend, curMin, falloff);
-                int bVal = (int) Math.round(factor * 255.0);
-                if (bVal == 0 && factor > 0.0f) {
-                    bVal = 1;
-                }
-                factors[idx] = (byte) Math.clamp(bVal, 0, 255);
-            }
+    /** Structures closer to the water than this lower the waves beneath them, in proportion to the gap. */
+    static final float SHELTER_HEIGHT = 8;
+    /** Blocks needed to return from a sheltered column to full waves. */
+    static final float SHELTER_REACH = 12;
+
+    /** Height of the lowest solid shape over a water column, above the still surface. */
+    private static float clearance(BlockGetter level, Level world, int x, int seaY, int z, BlockPos.MutableBlockPos pos) {
+        int top = seaY + (int) SHELTER_HEIGHT;
+        if (world != null) top = Math.min(top, world.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x, z));
+        for (int y = seaY; y < top; y++) {
+            BlockState state = level.getBlockState(pos.set(x, y, z));
+            if (state.isAir()) continue;
+            var shape = state.getCollisionShape(level, pos);
+            if (!shape.isEmpty()) return (float) Math.max(0, y - seaY + shape.min(net.minecraft.core.Direction.Axis.Y));
         }
-
-        return ALL_ONE_IF_UNIFORM(factors);
+        return SHELTER_HEIGHT;
     }
 
     private static byte[] ALL_ONE_IF_UNIFORM(byte[] factors) {
