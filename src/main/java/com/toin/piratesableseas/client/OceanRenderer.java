@@ -1439,9 +1439,14 @@ public class OceanRenderer {
             boolean below, double camX, double camY, double camZ) {
         ClientLevel level = Minecraft.getInstance().level;
         int sea = (int) GerstnerOcean.getSeaLevel();
-        for (int x = x0; x < x0 + step; x++) for (int z = z0; z < z0 + step; z++)
-            if (StillSeaTops.SWEPT.out(x, z) && !CalmHullWater.hidden(x, z) && hasSourceWaterColumn(level, mutPos.set(x, sea - 1, z)))
-                renderFlatTop(x, z, consumer, poseMatrix, irisBuilder, waterBlockId, level, y, sea, u0, u1, v0, v1, below, camX, camY, camZ);
+        for (int sx = x0 & ~15; sx < x0 + step; sx += 16) for (int sz = z0 & ~15; sz < z0 + step; sz += 16) {
+            long[] bits = StillSeaTops.SWEPT.bits(sx, sz);
+            if (bits == null) continue;
+            for (int x = Math.max(x0, sx); x < Math.min(x0 + step, sx + 16); x++)
+                for (int z = Math.max(z0, sz); z < Math.min(z0 + step, sz + 16); z++)
+                    if (SectionTops.has(bits, x, z) && !CalmHullWater.hidden(x, z) && hasSourceWaterColumn(level, mutPos.set(x, sea - 1, z)))
+                        renderFlatTop(x, z, consumer, poseMatrix, irisBuilder, waterBlockId, level, y, sea, u0, u1, v0, v1, below, camX, camY, camZ);
+        }
     }
 
     private static void renderFlatTop(int x, int z, VertexConsumer consumer, Matrix4f poseMatrix,

@@ -32,15 +32,21 @@ final class SectionTops {
 
     /** Whether the mesh on screen leaves out this top. */
     boolean out(int x, int z) {
-        if (shown.isEmpty()) return false;
-        long[] bits = shown.get(key(x, z));
+        long[] bits = bits(x, z);
         return bits != null && has(bits, x, z);
     }
+
+    /** The tops that the mesh on screen leaves out in the section of a column, or null when it draws them all. */
+    long[] bits(int x, int z) { return shown.isEmpty() ? null : shown.get(key(x, z)); }
 
     boolean known(long key) { return built.containsKey(key) || shown.containsKey(key); }
     boolean isEmpty() { return shown.isEmpty(); }
     void forget(long key) { built.remove(key); shown.remove(key); }
     void forget(long key, int x, int z) { mark(built, key, x, z, false); mark(shown, key, x, z, false); }
+    void forgetIf(java.util.function.LongPredicate gone) {
+        built.keySet().removeIf(gone::test);
+        shown.keySet().removeIf(gone::test);
+    }
     void clear() { built.clear(); shown.clear(); }
 
     static boolean has(long[] bits, int x, int z) {

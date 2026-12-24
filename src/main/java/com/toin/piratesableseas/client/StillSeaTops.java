@@ -22,7 +22,7 @@ public final class StillSeaTops {
     private static final Map<Long, long[]> KEPT = new ConcurrentHashMap<>();
     /** Tops that the mesh leaves to the waves. */
     static final SectionTops SWEPT = new SectionTops();
-    private record Rebuild(long next, int wait) {}
+    private record Rebuild(long next, int pause) {}
     private static final Map<Long, Rebuild> REBUILDS = new java.util.HashMap<>();
     private static Iterator<Map.Entry<Long, long[]>> keptCursor, sweptCursor;
     private static int rebuilt;
@@ -55,23 +55,24 @@ public final class StillSeaTops {
     private static Iterator<Map.Entry<Long, long[]>> sweep(Minecraft mc, Map<Long, long[]> tops,
             Iterator<Map.Entry<Long, long[]>> cursor, boolean kept) {
         if (tops.isEmpty()) return null;
-        if (cursor == null || !cursor.hasNext()) cursor = tops.entrySet().iterator();
+        if (cursor == null || !cursor.hasNext()) {
+            java.util.function.LongPredicate gone = key -> !mc.level.hasChunk(SectionPos.x(key), SectionPos.z(key));
+            if (kept) { KEPT.keySet().removeIf(gone::test); REBUILDS.keySet().removeIf(gone::test); }
+            else SWEPT.forgetIf(gone);
+            cursor = tops.entrySet().iterator();
+        }
         long now = mc.level.getGameTime();
         for (int n = 0; n < SECTIONS_PER_TICK && cursor.hasNext(); n++) {
             var entry = cursor.next();
             long key = entry.getKey();
             int cx = SectionPos.x(key), cz = SectionPos.z(key);
-            if (!mc.level.hasChunk(cx, cz)) {
-                if (kept) KEPT.remove(key); else SWEPT.forget(key);
-                REBUILDS.remove(key);
-                continue;
-            }
+            if (!mc.level.hasChunk(cx, cz)) continue;
             var last = REBUILDS.get(key);
             if (last != null && now < last.next || !disagrees(mc, entry.getValue(), cx << 4, cz << 4, kept)) continue;
             if (kept) KEPT.remove(key);
             // A mesher that keeps disagreeing gets to rebuild the same section less and less often.
-            int wait = last == null || now - last.next > LONGEST_WAIT ? FIRST_WAIT : Math.min(LONGEST_WAIT, last.wait * 2);
-            REBUILDS.put(key, new Rebuild(now + wait, wait));
+            int pause = last == null || now - last.next > LONGEST_WAIT ? FIRST_WAIT : Math.min(LONGEST_WAIT, last.pause * 2);
+            REBUILDS.put(key, new Rebuild(now + pause, pause));
             rebuilt++;
             mc.levelRenderer.setSectionDirty(cx, SectionPos.y(key), cz);
         }
