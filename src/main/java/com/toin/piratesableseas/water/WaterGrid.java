@@ -231,7 +231,7 @@ public final class WaterGrid {
         for(int i=W;i<N-W;i++) u[i]=faster(u[i],sx[i])*ox[i];
         for(int i=W;i<N-W;i++) v[i]=faster(v[i],sz[i])*oz[i];
         // Tumbling fronts turn white.
-        if(white) for(int i=W;i<N-W;i++) foam[i]=white(above(foam[i]*.985f-.006f),above(Math.abs(sx[i])+Math.abs(sz[i])-.13f)*1.7f);
+        if(white) for(int i=W;i<N-W;i++) foam[i]=white(above(foam[i]*.975f-.008f),above(Math.abs(sx[i])+Math.abs(sz[i])-.13f)*1.7f);
         // Where the known water ends, waves leave instead of coming back.
         if(t.east==null) for(int k=1;k<=SIZE;k++) { int i=k*W+SIZE; u[i]=leave(t.h[i],t.deepX[i]); }
         if(t.south==null) for(int k=1;k<=SIZE;k++) { int i=SIZE*W+k; v[i]=leave(t.h[i],t.deepZ[i]); }

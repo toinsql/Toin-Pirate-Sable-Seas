@@ -22,6 +22,7 @@ gradle.beforeProject { project ->
             gameDirectory.set(galleryDir)
             systemProperty('sableseas.giantGallery', project.findProperty('scene')?.toString() ?: 'baleia')
             if(project.hasProperty('rate')) systemProperty('sableseas.rate', project.property('rate').toString())
+            if(project.hasProperty('hd')) programArguments.addAll('--width', '1280', '--height', '720')
             taskBefore(mods)
         }
     }

@@ -106,7 +106,7 @@ case "$kind" in
     run 2400 tools/giants/verify-giants.gradle runGiantGallery "-Pscene=$what" "${extra[@]}"; shots=build/giant-gallery/screenshots ;;
   agua|agua+iris|agua+pacote)
     # Um quadro por tick: o jogo espera o desenho.
-    extra=(-Prate=4); [ "$kind" = agua+iris ] && extra=(-Prate=4 -Pshaders)
+    extra=(-Phd -Prate=4); [ "$kind" = agua+iris ] && extra=(-Prate=4 -Pshaders)
     if [ "$kind" = agua+pacote ]; then python3 tools/giants/shader-profile.py "${what%%/*}" build/giant-gallery | tee out/pacote.txt; what=${what#*/}; extra=(-Pshaders -Prate=4); fi
     run 2700 tools/giants/verify-giants.gradle runGiantGallery "-Pscene=agua_$what" "${extra[@]}"; shots=build/giant-gallery/screenshots ;;
   encontro|encontro+pacote)

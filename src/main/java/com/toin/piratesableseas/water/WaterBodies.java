@@ -24,7 +24,7 @@ final class WaterBodies {
     /** How fast a body is felt less at the surface the deeper it swims, in blocks. */
     private static final double DIM=7;
     private static final double NEAR=150;
-    private static final float GIANT=.65f,HULL=.34f,FALL=.62f;
+    private static final float GIANT=.65f,HULL=.34f,FALL=.85f;
     private static final int MOST_SHIPS=12;
 
     /** For trials on a server without players. */
