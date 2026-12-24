@@ -1,176 +1,394 @@
-[22:21:13] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
-[22:21:13] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
-[22:21:13] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
-[22:21:13] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
-[22:21:13] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
-[22:21:13] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
-[22:21:13] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
-[22:21:13] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
-[22:21:13] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
-[22:21:13] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
-[22:21:13] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
-[22:21:14] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
-[22:21:30] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[22:39:27] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[22:39:28] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
+[22:39:28] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[22:39:28] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
+[22:39:28] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
+[22:39:28] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
+[22:39:28] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
+[22:39:28] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
+[22:39:28] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
+[22:39:28] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
+[22:39:28] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
+[22:39:29] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[22:39:44] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
 NAVIOS mar em BlockPos{x=1866, y=63, z=3}
-NAVIOS quadro: 260 em 33 s, mod 15.68 ms por quadro
-NAVIOS quadro   2.539 ms GerstnerOcean.solveRestCoordinates
-NAVIOS quadro   1.724 ms OceanEnvironment.computeChunkFactors
-NAVIOS quadro   1.223 ms OceanRenderer.renderOcean
-NAVIOS quadro   1.066 ms GerstnerOcean.computeAmbientFoam
-NAVIOS quadro   0.784 ms OceanRenderer.sampleWaterLight
-NAVIOS quadro   0.408 ms ClientLevel.~filterAmbientWater
-NAVIOS quadro   0.408 ms OceanRenderer.sampleWaterColor
-NAVIOS quadro   0.314 ms OceanRenderer$WaterColumns.read
-NAVIOS quadro   0.314 ms OceanRenderer.renderRing0Quad
-NAVIOS quadro   0.282 ms OceanEnvironment.stored
-NAVIOS quadro   0.251 ms FoamField.advectAndMix
-NAVIOS quadro   0.251 ms StormFoamMath.computeStormFoamIntensity
-NAVIOS quadro   0.219 ms OceanRenderer.renderQuadTop
-NAVIOS quadro   0.188 ms OceanEnvironment.fillClientWaveFactors
-NAVIOS quadro   11.913 ms OceanRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
-NAVIOS quadro   0.627 ms SableSeasClient.onClientTick <- ConsumerEventHandler.invoke
-NAVIOS quadro   0.533 ms Level.getFluidState <- ClientLevel.mixinextras$bridge$getFluidState$133
-NAVIOS quadro   0.439 ms ClientLevel.~filterAmbientWater <- ClientLevel.doAnimateTick
-NAVIOS quadro   0.376 ms SurfClient.lambda$init$1 <- ConsumerEventHandler.invoke
-NAVIOS quadro   0.251 ms WindTrails.render <- ConsumerEventHandler.invoke
-NAVIOS quadro   0.219 ms Camera.~injectWaveFluidInCamera <- Camera.getFluidInCamera
-NAVIOS quadro   0.125 ms ClientLevel.~skipEmptyBiomeAmbience <- ClientLevel.doAnimateTick
-NAVIOS quadro   0.125 ms ShipWindowViewRenderer.render <- ConsumerEventHandler.invoke
-NAVIOS quadro   0.094 ms FloodRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
-NAVIOS quadro   0.094 ms OceanRenderer.prepareFrame <- ConsumerEventHandler.invoke
-NAVIOS quadro   0.094 ms SurfRenderer.render <- ConsumerEventHandler.invoke
-NAVIOS quadro   0.063 ms ClientLevel.~filterWaterBlockEffects <- ClientLevel.doAnimateTick
-NAVIOS quadro   0.063 ms Entity.~sableSeas$dryBodyFluidType <- Entity.updateFluidHeightAndDoFluidPushing
-NAVIOS quadro: 313 em 30 s, mod 8.67 ms por quadro
-NAVIOS quadro   1.263 ms GerstnerOcean.solveRestCoordinates
-NAVIOS quadro   0.850 ms OceanEnvironment.computeChunkFactors
-NAVIOS quadro   0.850 ms OceanRenderer.sampleWaterLight
-NAVIOS quadro   0.802 ms OceanRenderer.renderOcean
-NAVIOS quadro   0.534 ms GerstnerOcean.computeAmbientFoam
-NAVIOS quadro   0.291 ms OceanRenderer.sampleWaterColor
-NAVIOS quadro   0.267 ms OceanEnvironment.getMacroEnclosureFactor
-NAVIOS quadro   0.267 ms OceanRenderer.sampleWhitecap
-NAVIOS quadro   0.243 ms OceanRenderer$WaterColumns.read
-NAVIOS quadro   0.194 ms OceanRenderer.renderRing0Quad
-NAVIOS quadro   0.170 ms GerstnerOcean.sampleForwardMesh
-NAVIOS quadro   0.146 ms OceanEnvironment.getBiomeSafely
-NAVIOS quadro   0.121 ms GerstnerOcean.getWarpedX
-NAVIOS quadro   0.121 ms OceanVisibility.outside
-NAVIOS quadro   7.312 ms OceanRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
-NAVIOS quadro   0.243 ms Level.getFluidState <- ClientLevel.mixinextras$bridge$getFluidState$133
-NAVIOS quadro   0.219 ms SableSeasClient.onClientTick <- ConsumerEventHandler.invoke
-NAVIOS quadro   0.121 ms FloodRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
-NAVIOS quadro   0.121 ms SurfClient.lambda$init$1 <- ConsumerEventHandler.invoke
-NAVIOS quadro   0.097 ms ClientLevel.~filterAmbientWater <- ClientLevel.doAnimateTick
-NAVIOS quadro   0.097 ms WindTrails.render <- ConsumerEventHandler.invoke
-NAVIOS quadro   0.073 ms Camera.~injectWaveFluidInCamera <- Camera.getFluidInCamera
-NAVIOS quadro   0.073 ms ClientLevel.~skipEmptyBiomeAmbience <- ClientLevel.doAnimateTick
-NAVIOS quadro   0.073 ms OceanRenderer.lambda$renderOcean$2 <- BiomeManager.getBiome
-NAVIOS quadro   0.073 ms SurfRenderer.render <- ConsumerEventHandler.invoke
-NAVIOS quadro   0.024 ms LevelRenderer.~uploaded <- LevelRenderer.addRecentlyCompiledSection
-NAVIOS quadro   0.024 ms LivingEntity.~injectWaveHydrodynamics <- LivingEntity.travel
-NAVIOS quadro   0.024 ms OceanFoamRenderType.lambda$static$0 <- RenderStateShard.setupRenderState
-NAVIOS 200 pos 1866.0 62.92 3.0 rumo -60 vel 0.00 prumo 1.000 calado 63.45 fundo 23 agua 0.00 gente 6 postos 9 simulados 0 humor PATROL alvo - custo 4
-NAVIOS ancorado madeira 96 lampioes 0 sinos 0 pecas 379 [true false, true false] pos 1868.2 62.59 4.6 rumo -70 vel 0.60 prumo 0.999 calado 4.72 fundo 23 agua 0.00 gente 6 postos 12 simulados 1 humor PATROL
-NAVIOS 300 pos 1867.8 63.06 4.5 rumo -73 vel 0.51 prumo 0.997 calado 5.47 fundo 23 agua 0.00 gente 6 postos 13 simulados 2 humor PATROL alvo - custo 1185
-NAVIOS ancorado madeira 96 lampioes 3 sinos 0 pecas 379 [true false, true false] pos 1867.7 63.13 4.5 rumo -73 vel 0.51 prumo 0.997 calado 5.60 fundo 23 agua 0.00 gente 6 postos 13 simulados 2 humor PATROL
-NAVIOS foto aa fps 6 shader false
+NAVIOS quadro: 270 em 33 s, mod 16.86 ms por quadro
+NAVIOS quadro   2.396 ms GerstnerOcean.solveRestCoordinates
+NAVIOS quadro   2.181 ms OceanEnvironment.computeChunkFactors
+NAVIOS quadro   1.536 ms OceanRenderer.renderOcean
+NAVIOS quadro   1.075 ms GerstnerOcean.computeAmbientFoam
+NAVIOS quadro   0.799 ms OceanRenderer.sampleWaterLight
+NAVIOS quadro   0.461 ms OceanRenderer.sampleWhitecap
+NAVIOS quadro   0.369 ms OceanEnvironment.getBiomeSafely
+NAVIOS quadro   0.307 ms ClientLevel.~filterAmbientWater
+NAVIOS quadro   0.307 ms Level.~oceanWaveFluidState
+NAVIOS quadro   0.307 ms OceanRenderer.sampleWaterColor
+NAVIOS quadro   0.276 ms GerstnerOcean.sampleForwardMesh
+NAVIOS quadro   0.276 ms OceanEnvironment.getWaveFactor
+NAVIOS quadro   0.276 ms OceanRenderer.renderQuadTop
+NAVIOS quadro   0.246 ms GerstnerOcean.getHeightAtRest
+NAVIOS quadro   12.625 ms OceanRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.829 ms Level.getFluidState <- ClientLevel.mixinextras$bridge$getFluidState$133
+NAVIOS quadro   0.584 ms SableSeasClient.onClientTick <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.584 ms SurfClient.lambda$init$1 <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.307 ms ClientLevel.~filterAmbientWater <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.246 ms SeaWindSound.tick <- SoundEngine.tickNonPaused
+NAVIOS quadro   0.215 ms Camera.~injectWaveFluidInCamera <- Camera.getFluidInCamera
+NAVIOS quadro   0.215 ms WindTrails.render <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.184 ms ClientLevel.~filterWaterBlockEffects <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.184 ms ClientLevel.~skipEmptyBiomeAmbience <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.092 ms Entity.~injectDynamicOceanIsEyeInFluid <- Entity.isEyeInFluid
+NAVIOS quadro   0.092 ms GerstnerOcean.getVisualSurfaceHeight <- Entity.getSyncedWaveHeight
+NAVIOS quadro   0.061 ms GerstnerOcean.isWaveColumn <- Entity.isInsideOceanWaterColumn
+NAVIOS quadro   0.061 ms Level.getFluidState <- Entity.isInsideOceanWaterColumn
+NAVIOS quadro: 312 em 31 s, mod 8.87 ms por quadro
+NAVIOS quadro   1.281 ms OceanEnvironment.computeChunkFactors
+NAVIOS quadro   1.157 ms GerstnerOcean.solveRestCoordinates
+NAVIOS quadro   0.960 ms OceanRenderer.renderOcean
+NAVIOS quadro   0.517 ms GerstnerOcean.computeAmbientFoam
+NAVIOS quadro   0.468 ms OceanRenderer.sampleWaterLight
+NAVIOS quadro   0.296 ms OceanEnvironment.getWaveFactor
+NAVIOS quadro   0.271 ms OceanRenderer.sampleWhitecap
+NAVIOS quadro   0.246 ms OceanRenderer.sampleWaterColor
+NAVIOS quadro   0.222 ms OceanRenderer.prepareNearSamples
+NAVIOS quadro   0.197 ms OceanRenderer$WaterColumns.read
+NAVIOS quadro   0.172 ms FoamTickCache.prepare
+NAVIOS quadro   0.172 ms GerstnerOcean.getWarpedX
+NAVIOS quadro   0.172 ms StormFoamMath.computeStormFoamIntensity
+NAVIOS quadro   0.148 ms FoamField.advectAndMix
+NAVIOS quadro   7.314 ms OceanRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.320 ms Level.getFluidState <- ClientLevel.mixinextras$bridge$getFluidState$133
+NAVIOS quadro   0.148 ms SurfClient.lambda$init$1 <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.123 ms SableSeasClient.onClientTick <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.123 ms SurfRenderer.render <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.123 ms WindTrails.render <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.099 ms Camera.~injectWaveFluidInCamera <- Camera.getFluidInCamera
+NAVIOS quadro   0.099 ms ClientLevel.~filterAmbientWater <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.099 ms ClientLevel.~filterWaterBlockEffects <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.049 ms GerstnerOcean.isWaveColumn <- Entity.isInsideOceanWaterColumn
+NAVIOS quadro   0.049 ms SeaWindSound.tick <- SoundEngine.tickNonPaused
+NAVIOS quadro   0.025 ms CapstanPlayerAnimation.isActive <- AnimationStack.getFirstPersonMode
+NAVIOS quadro   0.025 ms CapstanPlayerAnimation.isActive <- AnimationStack.tick
+NAVIOS quadro   0.025 ms ClientLevel.~skipEmptyBiomeAmbience <- ClientLevel.doAnimateTick
+NAVIOS 200 pos 1866.0 62.84 3.0 rumo -60 vel 0.00 prumo 1.000 calado 63.38 fundo 23 agua 0.00 gente 6 postos 9 simulados 0 humor PATROL alvo - custo 4
+NAVIOS 200 pos 1922.0 63.78 13.0 rumo -60 vel 0.00 prumo 1.000 calado 63.79 fundo 24 agua 0.00 gente 5 postos 8 simulados 0 humor PATROL alvo - custo 4
+NAVIOS 200 pos 1846.0 62.39 73.0 rumo -60 vel 0.00 prumo 1.000 calado 62.91 fundo 15 agua 0.00 gente 12 postos 14 simulados 0 humor PATROL alvo - custo 4
+NAVIOS 200 pos 1806.0 62.51 13.0 rumo -60 vel 0.00 prumo 1.000 calado 63.01 fundo 12 agua 0.00 gente 7 postos 7 simulados 0 humor PATROL alvo - custo 4
+NAVIOS 200 pos 1912.0 62.76 73.0 rumo -60 vel 0.00 prumo 1.000 calado 62.91 fundo 25 agua 0.00 gente 6 postos 7 simulados 0 humor PATROL alvo - custo 4
+NAVIOS ancorado bards [RAISED, RAISED] pos 1867.9 62.55 4.2 rumo -77 vel 1.17 prumo 0.999 calado 4.69 fundo 23 agua 0.00 gente 6 postos 12 simulados 1 humor PATROL
+NAVIOS ancorado fisher [RAISED, RAISED] pos 1922.9 63.42 14.0 rumo -76 vel 0.20 prumo 0.996 calado 2.79 fundo 24 agua 0.00 gente 5 postos 9 simulados 2 humor PATROL
+NAVIOS ancorado cutter [RAISED, RAISED] pos 1847.1 63.30 74.5 rumo -51 vel 0.85 prumo 1.000 calado 5.05 fundo 15 agua 0.00 gente 12 postos 14 simulados 8 humor PATROL
+NAVIOS ancorado healer [RAISED, RAISED] pos 1807.3 62.68 13.9 rumo -77 vel 0.66 prumo 1.000 calado 4.74 fundo 12 agua 0.00 gente 7 postos 9 simulados 2 humor PATROL
+NAVIOS ancorado courier [RAISED, RAISED] pos 1913.7 63.32 75.2 rumo -42 vel 2.02 prumo 0.995 calado 4.36 fundo 25 agua 0.00 gente 6 postos 9 simulados 3 humor PATROL
+NAVIOS ancorado pior prumo {bards=0.9993124463863633, courier=0.9946615661283352, cutter=0.9997326096183372, fisher=0.9964074660669194, healer=0.999429681577252}
+NAVIOS 300 pos 1868.0 63.08 4.2 rumo -81 vel 0.47 prumo 0.997 calado 5.55 fundo 23 agua 0.00 gente 6 postos 13 simulados 2 humor PATROL alvo - custo 2797
+NAVIOS 300 pos 1922.1 64.66 13.7 rumo -79 vel 0.31 prumo 0.998 calado 1.47 fundo 24 agua 0.00 gente 5 postos 9 simulados 2 humor PATROL alvo - custo 2797
+NAVIOS 300 pos 1846.7 62.77 75.0 rumo -48 vel 0.55 prumo 0.999 calado 4.55 fundo 15 agua 0.00 gente 12 postos 14 simulados 8 humor PATROL alvo - custo 2797
+NAVIOS 300 pos 1807.0 63.42 13.7 rumo -82 vel 0.41 prumo 0.998 calado 6.06 fundo 12 agua 0.00 gente 7 postos 8 simulados 2 humor PATROL alvo - custo 2797
+NAVIOS 300 pos 1913.7 63.40 76.2 rumo -36 vel 0.59 prumo 0.999 calado 3.83 fundo 25 agua 0.00 gente 6 postos 11 simulados 3 humor PATROL alvo - custo 2797
+NAVIOS ancorado bards [RAISED, RAISED] pos 1868.0 63.20 4.1 rumo -81 vel 0.49 prumo 0.997 calado 5.60 fundo 23 agua 0.00 gente 6 postos 13 simulados 2 humor PATROL
+NAVIOS ancorado fisher [RAISED, RAISED] pos 1922.1 64.32 13.8 rumo -79 vel 0.29 prumo 0.995 calado 1.79 fundo 24 agua 0.00 gente 5 postos 9 simulados 2 humor PATROL
+NAVIOS ancorado cutter [RAISED, RAISED] pos 1846.6 62.75 75.0 rumo -48 vel 0.58 prumo 0.999 calado 4.71 fundo 15 agua 0.00 gente 12 postos 14 simulados 8 humor PATROL
+NAVIOS ancorado healer [RAISED, RAISED] pos 1806.9 63.56 13.7 rumo -82 vel 0.43 prumo 0.999 calado 5.77 fundo 12 agua 0.00 gente 7 postos 8 simulados 2 humor PATROL
+NAVIOS ancorado courier [RAISED, RAISED] pos 1913.6 63.45 76.1 rumo -36 vel 0.59 prumo 0.999 calado 3.82 fundo 25 agua 0.00 gente 6 postos 11 simulados 3 humor PATROL
+NAVIOS ancorado pior prumo {bards=0.9967542657696687, courier=0.9946615661283352, cutter=0.996991221865391, fisher=0.9843133729710863, healer=0.9965997636234449}
+NAVIOS foto aa fps 3 shader false
 NAVIOS foto ab fps 5 shader false
-NAVIOS ancorado madeira 93 lampioes 4 sinos 0 pecas 379 [true true, true false] pos 1867.0 62.72 4.3 rumo -75 vel 0.31 prumo 0.998 calado 4.88 fundo 23 agua 0.00 gente 6 postos 12 simulados 2 humor PATROL
-NAVIOS foto ac fps 5 shader false
-NAVIOS foto ad fps 3 shader false
-NAVIOS ancorado madeira 93 lampioes 4 sinos 0 pecas 379 [true true, true false] pos 1866.2 62.80 4.2 rumo -76 vel 0.42 prumo 1.000 calado 4.45 fundo 23 agua 0.00 gente 6 postos 13 simulados 1 humor PATROL
-NAVIOS 400 pos 1865.7 63.22 4.0 rumo -76 vel 0.56 prumo 0.997 calado 4.85 fundo 23 agua 0.00 gente 6 postos 12 simulados 1 humor PATROL alvo - custo 1368
-NAVIOS foto ae fps 3 shader false
-NAVIOS ancorado madeira 93 lampioes 4 sinos 0 pecas 379 [true true, true false] pos 1865.3 63.29 3.8 rumo -75 vel 0.28 prumo 0.999 calado 4.45 fundo 23 agua 0.00 gente 6 postos 10 simulados 1 humor PATROL
-NAVIOS foto af fps 6 shader false
-NAVIOS foto ag fps 4 shader false
-NAVIOS ancorado madeira 93 lampioes 4 sinos 0 pecas 379 [false false, false false] pos 1864.4 63.16 3.9 rumo -76 vel 0.45 prumo 0.964 calado 6.74 fundo 23 agua 0.00 gente 6 postos 9 simulados 1 humor PATROL
-NAVIOS foto ah fps 3 shader false
-NAVIOS 500 pos 1863.4 65.18 3.5 rumo -76 vel 0.19 prumo 0.921 calado 8.32 fundo 25 agua 0.01 gente 6 postos 9 simulados 1 humor PATROL alvo - custo 1574
-NAVIOS ancorado madeira 93 lampioes 4 sinos 0 pecas 379 [false false, false false] pos 1863.4 65.50 3.5 rumo -76 vel 0.17 prumo 0.921 calado 7.84 fundo 25 agua 0.01 gente 6 postos 9 simulados 1 humor PATROL
-NAVIOS foto ai fps 6 shader false
-NAVIOS foto aj fps 5 shader false
-NAVIOS ancorado madeira 93 lampioes 4 sinos 0 pecas 379 [false false, false false] pos 1862.9 62.41 3.6 rumo -78 vel 0.35 prumo 1.000 calado 4.47 fundo 25 agua 0.01 gente 6 postos 9 simulados 1 humor PATROL
-NAVIOS foto ak fps 5 shader false
-NAVIOS foto al fps 5 shader false
-NAVIOS ancorado madeira 93 lampioes 4 sinos 0 pecas 379 [false false, false false] pos 1861.9 63.43 3.4 rumo -79 vel 0.53 prumo 0.999 calado 4.11 fundo 25 agua 0.01 gente 6 postos 9 simulados 1 humor PATROL
-NAVIOS 600 pos 1861.5 63.35 3.4 rumo -79 vel 0.54 prumo 0.999 calado 4.28 fundo 25 agua 0.01 gente 6 postos 9 simulados 1 humor PATROL alvo - custo 560
-NAVIOS foto am fps 5 shader false
-NAVIOS ancorado madeira 93 lampioes 4 sinos 0 pecas 379 [false false, false false] pos 1860.9 62.96 3.5 rumo -80 vel 0.64 prumo 0.996 calado 5.76 fundo 25 agua 0.01 gente 6 postos 9 simulados 1 humor PATROL
-NAVIOS foto an fps 7 shader false
-NAVIOS foto ao fps 7 shader false
-NAVIOS ancorado madeira 93 lampioes 4 sinos 0 pecas 379 [false false, false false] pos 1859.3 62.84 3.5 rumo -83 vel 0.96 prumo 0.996 calado 4.93 fundo 25 agua 0.01 gente 6 postos 9 simulados 1 humor PATROL
-NAVIOS foto ap fps 6 shader false
-NAVIOS quadro: 208 em 31 s, mod 24.33 ms por quadro
-NAVIOS quadro   2.034 ms CanvasMesh.solve
-NAVIOS quadro   1.996 ms GerstnerOcean.solveRestCoordinates
-NAVIOS quadro   1.506 ms OceanEnvironment.computeChunkFactors
-NAVIOS quadro   1.318 ms OceanRenderer.renderOcean
-NAVIOS quadro   0.979 ms CanvasMesh.integrate
-NAVIOS quadro   0.941 ms HullInteriorQuery$RenderHulls.clip
-NAVIOS quadro   0.716 ms OceanRenderer.sampleWaterLight
-NAVIOS quadro   0.678 ms GerstnerOcean.computeAmbientFoam
-NAVIOS quadro   0.678 ms Level.~oceanWaveFluidState
-NAVIOS quadro   0.452 ms CanvasMesh.normals
-NAVIOS quadro   0.452 ms OceanEnvironment.getChunkFactors
-NAVIOS quadro   0.452 ms OceanRenderer$WaterColumns.read
-NAVIOS quadro   0.414 ms HullQuadClip.clip
-NAVIOS quadro   0.339 ms GerstnerOcean.getWarpedX
-NAVIOS quadro   10.959 ms OceanRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
-NAVIOS quadro   4.858 ms RigRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
-NAVIOS quadro   1.883 ms Level.getFluidState <- ClientLevel.mixinextras$bridge$getFluidState$133
-NAVIOS quadro   1.318 ms HullClippedQuadConsumer.setUv2 <- VertexConsumer.setLight
-NAVIOS quadro   1.017 ms SableSeasClient.onClientTick <- ConsumerEventHandler.invoke
-NAVIOS quadro   0.716 ms FloodRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
-NAVIOS quadro   0.339 ms ClientLevel.~filterAmbientWater <- ClientLevel.doAnimateTick
-NAVIOS quadro   0.301 ms AnchorRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
-NAVIOS quadro   0.301 ms ClientLevel.~filterWaterBlockEffects <- ClientLevel.doAnimateTick
-NAVIOS quadro   0.226 ms FixtureRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
-NAVIOS quadro   0.188 ms Level.getFluidState <- Camera.getFluidInCamera
-NAVIOS quadro   0.151 ms ClientLevel.~skipEmptyBiomeAmbience <- ClientLevel.doAnimateTick
-NAVIOS quadro   0.151 ms Entity.~injectDynamicOceanFluidPhysics <- Entity.updateFluidHeightAndDoFluidPushing
-NAVIOS quadro   0.151 ms ShipWindowViewRenderer.lambda$render$0 <- ReferencePipeline$2$1.accept
-NAVIOS 700 pos 1857.8 63.62 3.1 rumo -84 vel 0.50 prumo 0.989 calado 5.02 fundo 25 agua 0.01 gente 6 postos 9 simulados 1 humor PATROL alvo - custo 410
-NAVIOS ancorado madeira 93 lampioes 4 sinos 0 pecas 379 [false false, false false] pos 1857.8 63.52 3.1 rumo -84 vel 0.50 prumo 0.988 calado 5.07 fundo 25 agua 0.01 gente 6 postos 9 simulados 1 humor PATROL
+NAVIOS ancorado bards [RAISED, RAISED] pos 1867.3 62.61 4.0 rumo -83 vel 0.33 prumo 0.999 calado 4.83 fundo 23 agua 0.00 gente 6 postos 12 simulados 2 humor PATROL
+NAVIOS ancorado fisher [RAISED+, RAISED] pos 1921.3 63.30 13.8 rumo -81 vel 0.48 prumo 0.996 calado 3.04 fundo 24 agua 0.00 gente 5 postos 9 simulados 1 humor PATROL
+NAVIOS ancorado cutter [RAISED+, RAISED] pos 1845.4 63.82 74.8 rumo -47 vel 0.52 prumo 1.000 calado 5.32 fundo 15 agua 0.00 gente 12 postos 14 simulados 5 humor PATROL
+NAVIOS ancorado healer [RAISED+, RAISED] pos 1806.2 62.78 13.7 rumo -84 vel 0.44 prumo 0.999 calado 4.64 fundo 12 agua 0.00 gente 7 postos 7 simulados 1 humor PATROL
+NAVIOS ancorado courier [RAISED+, RAISED] pos 1912.5 63.20 76.1 rumo -34 vel 0.61 prumo 0.999 calado 4.10 fundo 25 agua 0.00 gente 6 postos 10 simulados 1 humor PATROL
+NAVIOS ancorado pior prumo {bards=0.9967154650569539, courier=0.9946615661283352, cutter=0.996991221865391, fisher=0.9843133729710863, healer=0.9962323633524469}
+NAVIOS foto ac fps 2 shader false
+NAVIOS ancorado bards [RAISED+, RAISED] pos 1866.4 62.84 3.8 rumo -84 vel 0.46 prumo 0.999 calado 4.38 fundo 23 agua 0.00 gente 6 postos 13 simulados 1 humor PATROL
+NAVIOS ancorado fisher [RAISED+, RAISED] pos 1920.6 64.06 13.5 rumo -81 vel 0.18 prumo 0.998 calado 2.47 fundo 24 agua 0.00 gente 5 postos 9 simulados 1 humor PATROL
+NAVIOS ancorado cutter [RAISED+, RAISED] pos 1844.5 62.93 74.9 rumo -47 vel 0.44 prumo 0.999 calado 4.88 fundo 15 agua 0.00 gente 12 postos 14 simulados 5 humor PATROL
+NAVIOS ancorado healer [LOWERING, LOWERING] pos 1805.0 62.94 13.5 rumo -84 vel 0.66 prumo 0.991 calado 5.47 fundo 12 agua 0.00 gente 7 postos 7 simulados 1 humor PATROL
+NAVIOS ancorado courier [RAISED+, RAISED] pos 1911.2 63.03 75.9 rumo -34 vel 0.63 prumo 0.999 calado 3.88 fundo 25 agua 0.00 gente 6 postos 10 simulados 1 humor PATROL
+NAVIOS ancorado pior prumo {bards=0.9967154650569539, courier=0.9946615661283352, cutter=0.9958382275180035, fisher=0.9843133729710863, healer=0.9919435915855865}
+NAVIOS foto ad fps 2 shader false
+NAVIOS 400 pos 1865.9 63.23 3.6 rumo -84 vel 0.97 prumo 0.996 calado 4.82 fundo 23 agua 0.00 gente 6 postos 12 simulados 1 humor PATROL alvo - custo 3487
+NAVIOS 400 pos 1920.0 63.20 13.6 rumo -81 vel 0.80 prumo 0.993 calado 3.48 fundo 25 agua 0.00 gente 5 postos 8 simulados 1 humor PATROL alvo - custo 3487
+NAVIOS 400 pos 1844.0 62.71 74.9 rumo -47 vel 1.01 prumo 1.000 calado 4.88 fundo 15 agua 0.00 gente 12 postos 14 simulados 5 humor PATROL alvo - custo 3487
+NAVIOS 400 pos 1804.5 63.25 13.4 rumo -84 vel 0.60 prumo 0.990 calado 5.56 fundo 12 agua 0.00 gente 7 postos 7 simulados 1 humor PATROL alvo - custo 3487
+NAVIOS 400 pos 1910.7 63.56 75.8 rumo -33 vel 0.66 prumo 0.998 calado 4.36 fundo 25 agua 0.00 gente 6 postos 10 simulados 1 humor PATROL alvo - custo 3487
+NAVIOS foto ae fps 2 shader false
+NAVIOS ancorado bards [LOWERING, LOWERING] pos 1865.5 63.65 3.6 rumo -83 vel 0.26 prumo 0.953 calado 7.30 fundo 23 agua 0.00 gente 6 postos 10 simulados 1 humor PATROL
+NAVIOS ancorado fisher [LOWERING, LOWERING] pos 1919.4 63.76 13.6 rumo -82 vel 0.43 prumo 0.967 calado 4.62 fundo 25 agua 0.00 gente 5 postos 8 simulados 1 humor PATROL
+NAVIOS ancorado cutter [LOWERING, LOWERING] pos 1843.2 63.34 74.9 rumo -49 vel 0.71 prumo 0.972 calado 7.60 fundo 15 agua 0.00 gente 12 postos 14 simulados 5 humor PATROL
+NAVIOS ancorado healer [DRAGGING, DRAGGING] pos 1804.0 63.95 13.5 rumo -83 vel 0.36 prumo 0.946 calado 7.06 fundo 12 agua 0.01 gente 7 postos 7 simulados 1 humor PATROL
+NAVIOS ancorado courier [RAISED+, RAISED] pos 1910.0 63.55 75.7 rumo -33 vel 0.51 prumo 0.999 calado 3.62 fundo 25 agua 0.00 gente 6 postos 10 simulados 1 humor PATROL
+NAVIOS ancorado pior prumo {bards=0.9541117918792339, courier=0.9946615661283352, cutter=0.9741958001054865, fisher=0.9661462698156215, healer=0.9449097471388217}
+NAVIOS foto af fps 2 shader false
+NAVIOS foto ag fps 2 shader false
+NAVIOS ancorado bards [DRAGGING, DRAGGING] pos 1864.5 63.62 3.6 rumo -84 vel 0.56 prumo 0.990 calado 5.06 fundo 23 agua 0.00 gente 6 postos 9 simulados 1 humor PATROL
+NAVIOS ancorado fisher [DRAGGING, DRAGGING] pos 1918.3 64.14 13.2 rumo -79 vel 0.63 prumo 0.998 calado 2.82 fundo 25 agua 0.00 gente 5 postos 8 simulados 1 humor PATROL
+NAVIOS ancorado cutter [DRAGGING, DRAGGING] pos 1841.5 65.17 75.3 rumo -53 vel 0.77 prumo 0.977 calado 5.37 fundo 15 agua 0.00 gente 12 postos 15 simulados 5 humor PATROL
+NAVIOS ancorado healer [DRAGGING, DRAGGING] pos 1803.3 62.93 13.6 rumo -85 vel 0.41 prumo 0.999 calado 4.67 fundo 12 agua 0.01 gente 7 postos 7 simulados 1 humor PATROL
+NAVIOS ancorado courier [RAISED+, RAISED] pos 1908.9 63.09 75.6 rumo -33 vel 0.64 prumo 0.999 calado 3.70 fundo 25 agua 0.00 gente 6 postos 9 simulados 1 humor PATROL
+NAVIOS ancorado pior prumo {bards=0.9489653416325684, courier=0.9946615661283352, cutter=0.9516673205985997, fisher=0.9539599638392772, healer=0.9449097471388217}
+NAVIOS foto ah fps 5 shader false
+NAVIOS 500 pos 1863.5 63.95 3.4 rumo -87 vel 0.57 prumo 0.999 calado 5.34 fundo 25 agua 0.00 gente 6 postos 9 simulados 1 humor PATROL alvo - custo 1867
+NAVIOS 500 pos 1917.4 63.62 13.2 rumo -79 vel 0.38 prumo 0.990 calado 3.29 fundo 25 agua 0.00 gente 5 postos 8 simulados 1 humor PATROL alvo - custo 1867
+NAVIOS 500 pos 1840.2 62.60 75.6 rumo -57 vel 0.67 prumo 0.999 calado 5.18 fundo 15 agua 0.00 gente 12 postos 15 simulados 5 humor PATROL alvo - custo 1867
+NAVIOS 500 pos 1802.4 63.49 13.4 rumo -85 vel 0.30 prumo 0.993 calado 4.79 fundo 12 agua 0.01 gente 7 postos 7 simulados 1 humor PATROL alvo - custo 1867
+NAVIOS 500 pos 1907.4 63.91 75.2 rumo -36 vel 0.76 prumo 0.972 calado 5.90 fundo 25 agua 0.00 gente 6 postos 8 simulados 1 humor PATROL alvo - custo 1867
+NAVIOS ancorado bards [DRAGGING, DRAGGING] pos 1863.5 64.00 3.4 rumo -87 vel 0.50 prumo 0.999 calado 5.03 fundo 25 agua 0.00 gente 6 postos 9 simulados 1 humor PATROL
+NAVIOS ancorado fisher [DRAGGING, DRAGGING] pos 1917.3 63.51 13.2 rumo -80 vel 0.35 prumo 0.990 calado 3.38 fundo 25 agua 0.00 gente 5 postos 8 simulados 1 humor PATROL
+NAVIOS ancorado cutter [DRAGGING, DRAGGING] pos 1840.1 62.69 75.6 rumo -57 vel 0.67 prumo 0.999 calado 5.25 fundo 15 agua 0.00 gente 12 postos 15 simulados 5 humor PATROL
+NAVIOS ancorado healer [DRAGGING, DRAGGING] pos 1802.4 63.32 13.4 rumo -85 vel 0.29 prumo 0.992 calado 5.01 fundo 12 agua 0.01 gente 7 postos 7 simulados 1 humor PATROL
+NAVIOS ancorado courier [LOWERING, LOWERING] pos 1907.3 64.07 75.2 rumo -37 vel 0.78 prumo 0.964 calado 6.16 fundo 25 agua 0.00 gente 6 postos 8 simulados 1 humor PATROL
+NAVIOS ancorado pior prumo {bards=0.9489653416325684, courier=0.9664907831490861, cutter=0.9516673205985997, fisher=0.9539599638392772, healer=0.9449097471388217}
+NAVIOS foto ai fps 5 shader false
+NAVIOS foto aj fps 4 shader false
+NAVIOS ancorado bards [DRAGGING, DRAGGING] pos 1862.8 62.64 3.5 rumo -88 vel 0.38 prumo 1.000 calado 4.39 fundo 25 agua 0.00 gente 6 postos 9 simulados 1 humor PATROL
+NAVIOS ancorado fisher [GROUNDED, GROUNDED] pos 1916.5 63.63 13.1 rumo -83 vel 0.57 prumo 0.997 calado 3.51 fundo 25 agua 0.01 gente 5 postos 8 simulados 1 humor PATROL
+NAVIOS ancorado cutter [DRAGGING, DRAGGING] pos 1838.7 63.15 75.5 rumo -57 vel 0.56 prumo 0.998 calado 5.77 fundo 13 agua 0.00 gente 12 postos 14 simulados 5 humor PATROL
+NAVIOS ancorado healer [GROUNDED, GROUNDED] pos 1801.4 62.80 13.5 rumo -87 vel 0.68 prumo 1.000 calado 4.84 fundo 12 agua 0.01 gente 7 postos 7 simulados 1 humor PATROL
+NAVIOS ancorado courier [RAISING+, RAISING+] pos 1905.8 65.86 75.6 rumo -41 vel 0.53 prumo 0.883 calado 6.07 fundo 25 agua 0.00 gente 6 postos 7 simulados 1 humor PATROL
+NAVIOS ancorado pior prumo {bards=0.9489653416325684, courier=0.8673673030654064, cutter=0.9516673205985997, fisher=0.9539599638392772, healer=0.9449097471388217}
+NAVIOS foto ak fps 4 shader false
+NAVIOS foto al fps 4 shader false
+NAVIOS ancorado bards [GROUNDED, GROUNDED] pos 1861.6 63.50 3.2 rumo -88 vel 0.84 prumo 0.999 calado 4.16 fundo 25 agua 0.00 gente 6 postos 9 simulados 1 humor PATROL
+NAVIOS ancorado fisher [GROUNDED, GROUNDED] pos 1915.4 63.63 13.1 rumo -85 vel 0.44 prumo 0.989 calado 3.43 fundo 25 agua 0.00 gente 5 postos 8 simulados 1 humor PATROL
+NAVIOS ancorado cutter [GROUNDED, GROUNDED] pos 1837.2 62.84 75.6 rumo -59 vel 0.96 prumo 1.000 calado 4.35 fundo 13 agua 0.00 gente 12 postos 14 simulados 3 humor PATROL
+NAVIOS ancorado healer [GROUNDED, GROUNDED] pos 1799.9 63.32 13.1 rumo -88 vel 0.74 prumo 1.000 calado 4.82 fundo 12 agua 0.01 gente 7 postos 7 simulados 1 humor PATROL
+NAVIOS ancorado courier [RAISING+, RAISING+] pos 1905.0 63.47 75.4 rumo -42 vel 0.47 prumo 0.996 calado 4.02 fundo 25 agua 0.00 gente 6 postos 7 simulados 1 humor PATROL
+NAVIOS ancorado pior prumo {bards=0.9489653416325684, courier=0.8673673030654064, cutter=0.9516673205985997, fisher=0.9539599638392772, healer=0.9449097471388217}
+NAVIOS 600 pos 1860.9 63.35 3.1 rumo -89 vel 0.68 prumo 1.000 calado 4.07 fundo 25 agua 0.00 gente 6 postos 9 simulados 1 humor PATROL alvo - custo 1183
+NAVIOS 600 pos 1914.9 63.22 13.2 rumo -86 vel 0.71 prumo 0.999 calado 2.87 fundo 25 agua 0.00 gente 5 postos 8 simulados 1 humor PATROL alvo - custo 1183
+NAVIOS 600 pos 1836.3 62.93 75.4 rumo -60 vel 1.00 prumo 0.999 calado 4.67 fundo 13 agua 0.00 gente 12 postos 14 simulados 1 humor PATROL alvo - custo 1183
+NAVIOS 600 pos 1799.4 63.03 13.1 rumo -88 vel 0.49 prumo 0.996 calado 5.15 fundo 12 agua 0.01 gente 7 postos 7 simulados 1 humor PATROL alvo - custo 1183
+NAVIOS 600 pos 1904.6 63.37 75.3 rumo -41 vel 0.53 prumo 1.000 calado 3.19 fundo 25 agua 0.00 gente 6 postos 7 simulados 1 humor PATROL alvo - custo 1183
+NAVIOS foto am fps 4 shader false
+NAVIOS ancorado bards [GROUNDED, GROUNDED] pos 1860.2 62.87 3.2 rumo -90 vel 0.65 prumo 0.997 calado 5.71 fundo 25 agua 0.00 gente 6 postos 9 simulados 1 humor PATROL
+NAVIOS ancorado fisher [GROUNDED, GROUNDED] pos 1914.0 63.10 13.1 rumo -86 vel 0.67 prumo 0.999 calado 3.27 fundo 25 agua 0.01 gente 5 postos 9 simulados 1 humor PATROL
+NAVIOS ancorado cutter [GROUNDED, GROUNDED] pos 1835.2 63.78 75.3 rumo -60 vel 0.94 prumo 1.000 calado 5.41 fundo 13 agua 0.00 gente 12 postos 14 simulados 3 humor PATROL
+NAVIOS ancorado healer [GROUNDED, GROUNDED] pos 1798.7 62.52 13.1 rumo -88 vel 0.61 prumo 1.000 calado 4.82 fundo 12 agua 0.01 gente 7 postos 7 simulados 1 humor PATROL
+NAVIOS ancorado courier [RAISING+, RAISING+] pos 1903.9 63.54 75.3 rumo -40 vel 0.61 prumo 1.000 calado 4.83 fundo 25 agua 0.00 gente 6 postos 7 simulados 1 humor PATROL
+NAVIOS ancorado pior prumo {bards=0.9489653416325684, courier=0.8673673030654064, cutter=0.9516673205985997, fisher=0.9539599638392772, healer=0.9449097471388217}
+NAVIOS foto an fps 5 shader false
+NAVIOS foto ao fps 4 shader false
+NAVIOS ancorado bards [GROUNDED, GROUNDED] pos 1858.7 62.87 3.2 rumo -91 vel 0.95 prumo 0.994 calado 5.00 fundo 25 agua 0.00 gente 6 postos 9 simulados 1 humor PATROL
+NAVIOS ancorado fisher [GROUNDED, GROUNDED] pos 1912.6 63.54 12.8 rumo -86 vel 0.64 prumo 0.998 calado 2.90 fundo 25 agua 0.01 gente 5 postos 9 simulados 1 humor PATROL
+NAVIOS ancorado cutter [GROUNDED, GROUNDED] pos 1833.2 62.77 75.5 rumo -61 vel 0.93 prumo 0.999 calado 4.96 fundo 13 agua 0.00 gente 12 postos 14 simulados 1 humor PATROL
+NAVIOS ancorado healer [GROUNDED, GROUNDED] pos 1797.3 63.38 12.7 rumo -88 vel 0.81 prumo 0.999 calado 5.21 fundo 12 agua 0.01 gente 7 postos 7 simulados 1 humor PATROL
+NAVIOS ancorado courier [RAISING+, RAISING+] pos 1902.7 63.41 75.1 rumo -40 vel 0.68 prumo 0.999 calado 3.49 fundo 25 agua 0.00 gente 6 postos 7 simulados 1 humor PATROL
+NAVIOS ancorado pior prumo {bards=0.9489653416325684, courier=0.8673673030654064, cutter=0.9516673205985997, fisher=0.9539599638392772, healer=0.9449097471388217}
+NAVIOS foto ap fps 4 shader false
+NAVIOS quadro: 172 em 32 s, mod 35.72 ms por quadro
+NAVIOS quadro   2.939 ms CanvasMesh.solve
+NAVIOS quadro   2.663 ms GerstnerOcean.solveRestCoordinates
+NAVIOS quadro   2.296 ms OceanEnvironment.computeChunkFactors
+NAVIOS quadro   1.699 ms HullInteriorQuery$RenderHulls.clip
+NAVIOS quadro   1.378 ms LinePhysics$Span.solve
+NAVIOS quadro   1.332 ms OceanRenderer.renderOcean
+NAVIOS quadro   0.964 ms HullQuadClip.clip
+NAVIOS quadro   0.827 ms GerstnerOcean.computeAmbientFoam
+NAVIOS quadro   0.735 ms AnchorRenderer.render
+NAVIOS quadro   0.689 ms Level.~oceanWaveFluidState
+NAVIOS quadro   0.643 ms Entity.~injectDynamicOceanFluidPhysics
+NAVIOS quadro   0.643 ms GerstnerOcean.getHeightAtRest
+NAVIOS quadro   0.597 ms CanvasMesh.integrate
+NAVIOS quadro   0.597 ms HullInteriorQuery.isDryInterior
+NAVIOS quadro   12.168 ms OceanRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   7.530 ms RigRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
+NAVIOS quadro   3.031 ms HullClippedQuadConsumer.setUv2 <- VertexConsumer.setLight
+NAVIOS quadro   2.617 ms Level.getFluidState <- ClientLevel.mixinextras$bridge$getFluidState$133
+NAVIOS quadro   2.020 ms SableSeasClient.onClientTick <- ConsumerEventHandler.invoke
+NAVIOS quadro   1.194 ms FloodRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.872 ms AnchorRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
+NAVIOS quadro   0.689 ms ClientLevel.~filterWaterBlockEffects <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.643 ms Entity.~injectDynamicOceanFluidPhysics <- Entity.updateFluidHeightAndDoFluidPushing
+NAVIOS quadro   0.413 ms FixtureRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
+NAVIOS quadro   0.367 ms SurfClient.lambda$init$1 <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.321 ms ClientLevel.~skipEmptyBiomeAmbience <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.276 ms HullInteriorQuery.isDryInterior <- Entity.sableSeas$isDryAt
+NAVIOS quadro   0.230 ms Camera.~injectWaveFluidInCamera <- Camera.getFluidInCamera
+NAVIOS 700 pos 1857.2 63.50 2.7 rumo -91 vel 0.49 prumo 0.993 calado 4.78 fundo 25 agua 0.00 gente 6 postos 9 simulados 1 humor PATROL alvo - custo 1008
+NAVIOS 700 pos 1911.5 63.33 12.8 rumo -86 vel 0.54 prumo 0.995 calado 3.22 fundo 24 agua 0.00 gente 5 postos 9 simulados 1 humor PATROL alvo - custo 1008
+NAVIOS 700 pos 1831.5 63.04 75.6 rumo -63 vel 1.00 prumo 1.000 calado 4.57 fundo 13 agua 0.00 gente 12 postos 14 simulados 1 humor PATROL alvo - custo 1008
+NAVIOS 700 pos 1796.2 62.77 12.7 rumo -88 vel 0.52 prumo 0.997 calado 5.43 fundo 12 agua 0.01 gente 7 postos 7 simulados 1 humor PATROL alvo - custo 1008
+NAVIOS 700 pos 1901.4 63.51 75.1 rumo -40 vel 0.54 prumo 0.997 calado 3.65 fundo 25 agua 0.00 gente 6 postos 7 simulados 1 humor PATROL alvo - custo 1008
+NAVIOS ancorado bards [GROUNDED, GROUNDED] pos 1857.1 63.24 2.7 rumo -92 vel 0.47 prumo 0.991 calado 5.06 fundo 25 agua 0.00 gente 6 postos 9 simulados 1 humor PATROL
+NAVIOS ancorado fisher [GROUNDED, GROUNDED] pos 1911.4 63.27 12.8 rumo -86 vel 0.55 prumo 0.995 calado 3.23 fundo 24 agua 0.00 gente 5 postos 9 simulados 1 humor PATROL
+NAVIOS ancorado cutter [GROUNDED, GROUNDED] pos 1831.3 63.07 75.6 rumo -63 vel 1.00 prumo 1.000 calado 4.51 fundo 13 agua 0.00 gente 12 postos 14 simulados 1 humor PATROL
+NAVIOS ancorado healer [GROUNDED, GROUNDED] pos 1796.1 62.75 12.8 rumo -88 vel 0.54 prumo 0.997 calado 5.33 fundo 12 agua 0.01 gente 7 postos 7 simulados 1 humor PATROL
+NAVIOS ancorado courier [RAISING+, RAISING+] pos 1901.4 63.41 75.1 rumo -40 vel 0.55 prumo 0.998 calado 3.73 fundo 25 agua 0.00 gente 6 postos 7 simulados 1 humor PATROL
+NAVIOS ancorado pior prumo {bards=0.9489653416325684, courier=0.8673673030654064, cutter=0.9516673205985997, fisher=0.9539599638392772, healer=0.9449097471388217}
 NAVIOS foto ba fps 5 shader false
-NAVIOS ancorado madeira 93 lampioes 4 sinos 0 pecas 379 [false false, false false] pos 1856.6 62.43 3.3 rumo -86 vel 0.71 prumo 1.000 calado 4.58 fundo 25 agua 0.01 gente 6 postos 9 simulados 1 humor PATROL
-NAVIOS foto bb fps 6 shader false
-NAVIOS ancorado madeira 93 lampioes 4 sinos 0 pecas 379 [false false, false false] pos 1855.2 63.58 2.6 rumo -86 vel 0.68 prumo 0.995 calado 5.43 fundo 24 agua 0.01 gente 6 postos 9 simulados 1 humor PATROL
-NAVIOS foto bc fps 8 shader false
-NAVIOS 800 pos 1854.7 63.14 2.6 rumo -85 vel 0.45 prumo 0.994 calado 4.95 fundo 24 agua 0.01 gente 6 postos 9 simulados 1 humor PATROL alvo - custo 309
-NAVIOS foto bd fps 6 shader false
-NAVIOS ancorado madeira 93 lampioes 4 sinos 0 pecas 379 [false false, false false] pos 1854.1 62.51 2.7 rumo -86 vel 0.63 prumo 0.999 calado 4.91 fundo 24 agua 0.01 gente 6 postos 9 simulados 1 humor PATROL
-NAVIOS foto ca fps 9 shader false
-NAVIOS ancorado madeira 93 lampioes 4 sinos 0 pecas 379 [false true, false true] pos 1852.8 62.85 2.4 rumo -85 vel 0.51 prumo 0.998 calado 5.03 fundo 24 agua 0.01 gente 6 postos 11 simulados 1 humor PATROL
-NAVIOS foto cb fps 7 shader false
-NAVIOS foto cc fps 8 shader false
-NAVIOS 900 pos 1852.1 63.52 2.3 rumo -83 vel 0.39 prumo 0.988 calado 5.70 fundo 24 agua 0.01 gente 6 postos 12 simulados 2 humor PATROL alvo - custo 560
-NAVIOS ancorado madeira 94 lampioes 4 sinos 0 pecas 379 [false true, false true] pos 1852.1 63.52 2.3 rumo -83 vel 0.39 prumo 0.988 calado 5.43 fundo 24 agua 0.01 gente 6 postos 12 simulados 2 humor PATROL
-NAVIOS foto cd fps 7 shader false
-NAVIOS foto ce fps 7 shader false
-NAVIOS ancorado madeira 94 lampioes 4 sinos 0 pecas 379 [false true, false true] pos 1851.8 63.17 2.5 rumo -83 vel 0.33 prumo 0.977 calado 6.90 fundo 24 agua 0.01 gente 6 postos 12 simulados 2 humor PATROL
-NAVIOS foto cf fps 7 shader false
-NAVIOS foto cg fps 8 shader false
-NAVIOS ancorado madeira 94 lampioes 4 sinos 0 pecas 379 [false true, false true] pos 1854.4 65.82 3.1 rumo -82 vel 2.47 prumo 0.755 calado 8.05 fundo 24 agua 0.01 gente 6 postos 11 simulados 1 humor PATROL
-NAVIOS foto ch fps 9 shader false
-NAVIOS 1000 pos 1857.0 66.53 3.7 rumo -82 vel 3.35 prumo 0.641 calado 7.52 fundo 25 agua 0.02 gente 6 postos 11 simulados 1 humor PATROL alvo - custo 365
-NAVIOS foto ci fps 8 shader false
-NAVIOS ancorado madeira 94 lampioes 4 sinos 0 pecas 379 [false true, false true] pos 1860.7 66.86 4.3 rumo -84 vel 3.57 prumo 0.572 calado 8.65 fundo 25 agua 0.02 gente 6 postos 10 simulados 1 humor PATROL
-NAVIOS foto cj fps 7 shader false
-NAVIOS foto ck fps 7 shader false
-NAVIOS ancorado madeira 94 lampioes 4 sinos 0 pecas 379 [false true, false true] pos 1867.4 66.73 5.5 rumo -84 vel 2.91 prumo 0.262 calado 8.40 fundo 23 agua 0.04 gente 6 postos 9 simulados 1 humor REPAIR
-NAVIOS foto cl fps 7 shader false
-NAVIOS foto cm fps 7 shader false
-NAVIOS 1100 pos 1872.3 65.11 6.1 rumo -14 vel 1.59 prumo 0.002 calado 9.34 fundo 23 agua 0.07 gente 6 postos 9 simulados 2 humor REPAIR alvo - custo 256
-NAVIOS ancorado madeira 94 lampioes 4 sinos 0 pecas 379 [false true, false true] pos 1872.5 64.98 6.1 rumo 42 vel 1.46 prumo -0.005 calado 9.52 fundo 23 agua 0.07 gente 6 postos 9 simulados 2 humor REPAIR
-NAVIOS foto cn fps 8 shader false
-NAVIOS foto co fps 9 shader false
-NAVIOS ancorado madeira 94 lampioes 4 sinos 0 pecas 379 [false true, false true] pos 1873.4 62.00 6.1 rumo 71 vel 0.39 prumo -0.036 calado 12.68 fundo 23 agua 0.11 gente 6 postos 9 simulados 2 humor REPAIR
+NAVIOS ancorado bards [GROUNDED, GROUNDED] pos 1856.0 62.47 2.9 rumo -93 vel 0.68 prumo 1.000 calado 4.47 fundo 25 agua 0.00 gente 6 postos 9 simulados 1 humor PATROL
+NAVIOS ancorado fisher [GROUNDED, GROUNDED] pos 1909.9 63.88 12.5 rumo -87 vel 0.82 prumo 0.999 calado 2.95 fundo 24 agua 0.00 gente 5 postos 8 simulados 1 humor PATROL
+NAVIOS ancorado cutter [GROUNDED, GROUNDED] pos 1829.5 62.94 75.5 rumo -63 vel 0.76 prumo 0.998 calado 5.38 fundo 13 agua 0.00 gente 12 postos 14 simulados 1 humor PATROL
+NAVIOS ancorado healer [GROUNDED, GROUNDED] pos 1794.8 62.83 12.6 rumo -89 vel 0.86 prumo 0.997 calado 4.88 fundo 12 agua 0.01 gente 7 postos 7 simulados 1 humor PATROL
+NAVIOS ancorado courier [RAISING+, RAISING+] pos 1900.1 63.42 74.9 rumo -40 vel 0.69 prumo 0.997 calado 4.42 fundo 25 agua 0.00 gente 6 postos 7 simulados 1 humor PATROL
+NAVIOS ancorado pior prumo {bards=0.9489653416325684, courier=0.8673673030654064, cutter=0.9516673205985997, fisher=0.9539599638392772, healer=0.9449097471388217}
+NAVIOS foto bb fps 3 shader false
+NAVIOS ancorado bards [GROUNDED, GROUNDED] pos 1854.5 63.64 2.1 rumo -92 vel 0.76 prumo 0.995 calado 5.21 fundo 24 agua 0.00 gente 6 postos 9 simulados 1 humor PATROL
+NAVIOS ancorado fisher [GROUNDED, GROUNDED] pos 1908.8 63.34 12.6 rumo -87 vel 0.56 prumo 0.997 calado 3.13 fundo 24 agua 0.00 gente 5 postos 8 simulados 1 humor PATROL
+NAVIOS ancorado cutter [GROUNDED, GROUNDED] pos 1827.7 62.91 75.7 rumo -65 vel 0.97 prumo 1.000 calado 4.26 fundo 13 agua 0.00 gente 12 postos 14 simulados 1 humor PATROL
+NAVIOS ancorado healer [GROUNDED, GROUNDED] pos 1793.3 63.44 12.2 rumo -90 vel 0.51 prumo 0.990 calado 4.95 fundo 12 agua 0.01 gente 7 postos 7 simulados 1 humor PATROL
+NAVIOS ancorado courier [RAISING+, RAISING+] pos 1899.1 63.22 74.7 rumo -40 vel 0.43 prumo 0.998 calado 4.07 fundo 25 agua 0.00 gente 6 postos 7 simulados 1 humor PATROL
+NAVIOS ancorado pior prumo {bards=0.9489653416325684, courier=0.8673673030654064, cutter=0.9516673205985997, fisher=0.9539599638392772, healer=0.9449097471388217}
+NAVIOS foto bc fps 2 shader false
+NAVIOS 800 pos 1854.1 63.10 2.0 rumo -91 vel 0.47 prumo 0.996 calado 4.83 fundo 24 agua 0.00 gente 6 postos 9 simulados 1 humor PATROL alvo - custo 1232
+NAVIOS 800 pos 1908.2 63.15 12.5 rumo -87 vel 0.64 prumo 0.999 calado 2.90 fundo 24 agua 0.00 gente 5 postos 8 simulados 1 humor PATROL alvo - custo 1232
+NAVIOS 800 pos 1826.9 62.89 75.6 rumo -66 vel 0.95 prumo 1.000 calado 4.50 fundo 13 agua 0.00 gente 12 postos 14 simulados 1 humor PATROL alvo - custo 1232
+NAVIOS 800 pos 1793.0 62.80 12.4 rumo -91 vel 0.54 prumo 0.998 calado 5.01 fundo 12 agua 0.01 gente 7 postos 7 simulados 1 humor PATROL alvo - custo 1232
+NAVIOS 800 pos 1898.6 63.08 74.6 rumo -40 vel 0.60 prumo 1.000 calado 3.58 fundo 25 agua 0.01 gente 6 postos 7 simulados 1 humor PATROL alvo - custo 1232
+NAVIOS foto bd fps 4 shader false
+NAVIOS ancorado bards [GROUNDED, GROUNDED] pos 1853.5 62.47 2.1 rumo -92 vel 0.62 prumo 0.999 calado 4.81 fundo 24 agua 0.00 gente 6 postos 9 simulados 1 humor PATROL
+NAVIOS ancorado fisher [GROUNDED, GROUNDED] pos 1907.4 63.20 12.3 rumo -87 vel 0.72 prumo 1.000 calado 3.08 fundo 24 agua 0.00 gente 5 postos 8 simulados 1 humor PATROL
+NAVIOS ancorado cutter [GROUNDED, GROUNDED] pos 1825.9 62.93 75.6 rumo -67 vel 0.78 prumo 0.999 calado 5.80 fundo 13 agua 0.00 gente 12 postos 14 simulados 1 humor PATROL
+NAVIOS ancorado healer [GROUNDED, GROUNDED] pos 1792.3 62.67 12.5 rumo -91 vel 0.62 prumo 1.000 calado 4.70 fundo 12 agua 0.01 gente 7 postos 7 simulados 1 humor PATROL
+NAVIOS ancorado courier [RAISING+, RAISING+] pos 1897.9 63.43 74.4 rumo -40 vel 0.65 prumo 0.999 calado 4.28 fundo 25 agua 0.01 gente 6 postos 7 simulados 1 humor PATROL
+NAVIOS ancorado pior prumo {bards=0.9489653416325684, courier=0.8673673030654064, cutter=0.9516673205985997, fisher=0.9539599638392772, healer=0.9449097471388217}
+NAVIOS foto ca fps 6 shader false
+NAVIOS ancorado bards [GROUNDED+, GROUNDED+] pos 1852.0 63.00 1.8 rumo -91 vel 0.88 prumo 0.999 calado 4.37 fundo 24 agua 0.00 gente 6 postos 11 simulados 1 humor PATROL
+NAVIOS ancorado fisher [GROUNDED, GROUNDED] pos 1906.3 63.45 12.0 rumo -87 vel 0.51 prumo 0.996 calado 3.11 fundo 24 agua 0.00 gente 5 postos 9 simulados 1 humor PATROL
+NAVIOS ancorado cutter [RAISING+, RAISING+] pos 1824.7 62.89 75.6 rumo -74 vel 0.16 prumo 1.000 calado 4.29 fundo 13 agua 0.00 gente 12 postos 15 simulados 1 humor PATROL
+NAVIOS ancorado healer [RAISING+, RAISING+] pos 1791.3 63.59 12.1 rumo -92 vel 0.05 prumo 0.997 calado 4.94 fundo 12 agua 0.01 gente 7 postos 7 simulados 1 humor PATROL
+NAVIOS ancorado courier [RAISING+, RAISING+] pos 1897.0 63.26 74.6 rumo -30 vel 0.50 prumo 0.999 calado 3.60 fundo 25 agua 0.00 gente 6 postos 9 simulados 2 humor PATROL
+NAVIOS ancorado pior prumo {bards=0.9489653416325684, courier=0.8673673030654064, cutter=0.9516673205985997, fisher=0.9539599638392772, healer=0.9449097471388217}
+NAVIOS foto cb fps 4 shader false
+NAVIOS foto cc fps 5 shader false
+NAVIOS 900 pos 1850.6 63.02 1.6 rumo -90 vel 0.56 prumo 0.998 calado 5.68 fundo 24 agua 0.00 gente 6 postos 12 simulados 2 humor PATROL alvo - custo 1255
+NAVIOS 900 pos 1905.0 63.33 11.9 rumo -87 vel 0.72 prumo 0.998 calado 3.56 fundo 24 agua 0.00 gente 5 postos 9 simulados 1 humor PATROL alvo - custo 1255
+NAVIOS 900 pos 1825.1 63.15 75.8 rumo -85 vel 0.63 prumo 0.999 calado 4.54 fundo 13 agua 0.00 gente 12 postos 14 simulados 3 humor PATROL alvo - custo 1255
+NAVIOS 900 pos 1791.6 62.49 12.3 rumo -93 vel 0.23 prumo 1.000 calado 4.82 fundo 12 agua 0.01 gente 7 postos 7 simulados 2 humor PATROL alvo - custo 1255
+NAVIOS 900 pos 1896.6 63.17 76.1 rumo -12 vel 1.12 prumo 0.999 calado 3.55 fundo 25 agua 0.01 gente 6 postos 9 simulados 2 humor PATROL alvo - custo 1255
+NAVIOS ancorado bards [GROUNDED+, GROUNDED+] pos 1850.6 63.02 1.6 rumo -90 vel 0.55 prumo 0.997 calado 5.52 fundo 24 agua 0.00 gente 6 postos 12 simulados 2 humor PATROL
+NAVIOS ancorado fisher [GROUNDED, GROUNDED] pos 1904.9 63.42 11.9 rumo -87 vel 0.73 prumo 0.998 calado 3.47 fundo 24 agua 0.00 gente 5 postos 9 simulados 1 humor PATROL
+NAVIOS ancorado cutter [RAISING+, RAISING+] pos 1825.2 63.12 75.8 rumo -86 vel 0.71 prumo 0.999 calado 4.52 fundo 13 agua 0.00 gente 12 postos 14 simulados 3 humor PATROL
+NAVIOS ancorado healer [RAISING+, RAISING+] pos 1791.6 62.50 12.3 rumo -94 vel 0.26 prumo 1.000 calado 4.74 fundo 12 agua 0.01 gente 7 postos 7 simulados 2 humor PATROL
+NAVIOS ancorado courier [RAISING+, RAISING+] pos 1896.6 63.16 76.3 rumo -11 vel 1.16 prumo 0.999 calado 3.47 fundo 25 agua 0.01 gente 6 postos 9 simulados 2 humor PATROL
+NAVIOS ancorado pior prumo {bards=0.9489653416325684, courier=0.8673673030654064, cutter=0.9516673205985997, fisher=0.9539599638392772, healer=0.9449097471388217}
+NAVIOS foto cd fps 4 shader false
+NAVIOS foto ce fps 5 shader false
+NAVIOS ancorado bards [RAISING+, RAISING+] pos 1850.0 62.97 1.5 rumo -98 vel 0.31 prumo 0.992 calado 5.30 fundo 24 agua 0.00 gente 6 postos 12 simulados 2 humor PATROL
+NAVIOS ancorado fisher [GROUNDED, GROUNDED] pos 1903.7 63.27 11.8 rumo -87 vel 0.64 prumo 0.998 calado 2.98 fundo 23 agua 0.00 gente 5 postos 9 simulados 1 humor PATROL
+NAVIOS ancorado cutter [RAISING+, RAISING+] pos 1827.2 62.86 75.6 rumo -104 vel 1.34 prumo 1.000 calado 4.91 fundo 13 agua 0.00 gente 12 postos 14 simulados 2 humor PATROL
+NAVIOS ancorado healer [RAISING+, RAISING+] pos 1792.6 63.44 12.0 rumo -95 vel 0.84 prumo 0.999 calado 5.29 fundo 12 agua 0.01 gente 7 postos 7 simulados 2 humor PATROL
+NAVIOS ancorado courier [RAISING+, RAISING+] pos 1895.0 64.18 79.0 rumo 19 vel 2.14 prumo 0.992 calado 3.89 fundo 25 agua 0.00 gente 6 postos 9 simulados 1 humor PATROL
+NAVIOS ancorado pior prumo {bards=0.9489653416325684, courier=0.8673673030654064, cutter=0.9516673205985997, fisher=0.9539599638392772, healer=0.9449097471388217}
+NAVIOS foto cf fps 4 shader false
+NAVIOS foto cg fps 3 shader false
+NAVIOS ancorado bards [RAISING+, RAISING+] pos 1851.8 62.86 0.8 rumo -118 vel 1.34 prumo 0.998 calado 4.71 fundo 24 agua 0.00 gente 6 postos 11 simulados 1 humor PATROL
+NAVIOS ancorado fisher [GROUNDED, GROUNDED] pos 1902.3 63.38 11.8 rumo -88 vel 0.60 prumo 0.993 calado 3.31 fundo 23 agua 0.00 gente 5 postos 9 simulados 1 humor PATROL
+NAVIOS ancorado cutter [RAISING+, RAISING+] pos 1830.5 63.05 73.9 rumo -118 vel 2.42 prumo 0.999 calado 5.26 fundo 13 agua 0.00 gente 12 postos 14 simulados 1 humor PATROL
+NAVIOS ancorado healer [RAISING+, RAISING+] pos 1795.6 62.52 11.6 rumo -96 vel 1.52 prumo 0.999 calado 4.95 fundo 12 agua 0.01 gente 7 postos 7 simulados 1 humor PATROL
+NAVIOS ancorado courier [RAISING+, RAISING+] pos 1891.8 63.03 83.1 rumo 36 vel 2.90 prumo 0.998 calado 4.01 fundo 24 agua 0.01 gente 6 postos 9 simulados 2 humor PATROL
+NAVIOS ancorado pior prumo {bards=0.9489653416325684, courier=0.8673673030654064, cutter=0.9516673205985997, fisher=0.9539599638392772, healer=0.9449097471388217}
+NAVIOS foto ch fps 3 shader false
+NAVIOS 1000 pos 1852.6 62.81 0.0 rumo -128 vel 1.37 prumo 0.999 calado 5.11 fundo 24 agua 0.00 gente 6 postos 11 simulados 1 humor PATROL alvo - custo 876
+NAVIOS 1000 pos 1901.7 63.38 11.7 rumo -89 vel 0.81 prumo 0.999 calado 2.77 fundo 23 agua 0.00 gente 5 postos 8 simulados 1 humor PATROL alvo - custo 876
+NAVIOS 1000 pos 1832.5 62.67 72.6 rumo -122 vel 2.70 prumo 1.000 calado 4.75 fundo 13 agua 0.00 gente 12 postos 14 simulados 1 humor PATROL alvo - custo 876
+NAVIOS 1000 pos 1796.9 62.60 11.4 rumo -96 vel 1.47 prumo 0.999 calado 4.70 fundo 12 agua 0.01 gente 7 postos 7 simulados 1 humor PATROL alvo - custo 876
+NAVIOS 1000 pos 1889.8 63.69 84.8 rumo 38 vel 3.17 prumo 0.989 calado 4.51 fundo 24 agua 0.01 gente 6 postos 9 simulados 2 humor PATROL alvo - custo 876
+NAVIOS foto ci fps 3 shader false
+NAVIOS ancorado bards [RAISING+, RAISING+] pos 1853.8 62.50 -1.4 rumo -142 vel 1.66 prumo 1.000 calado 4.60 fundo 24 agua 0.00 gente 6 postos 10 simulados 1 humor PATROL
+NAVIOS ancorado fisher [GROUNDED, GROUNDED] pos 1900.8 63.53 11.4 rumo -89 vel 0.72 prumo 0.998 calado 3.22 fundo 23 agua 0.00 gente 5 postos 8 simulados 1 humor PATROL
+NAVIOS ancorado cutter [RAISING+, RAISING+] pos 1834.8 62.73 70.6 rumo -125 vel 2.63 prumo 0.999 calado 4.59 fundo 15 agua 0.00 gente 12 postos 14 simulados 1 humor PATROL
+NAVIOS ancorado healer [RAISING+, RAISING+] pos 1798.7 63.50 10.9 rumo -96 vel 1.71 prumo 0.998 calado 4.48 fundo 12 agua 0.01 gente 7 postos 7 simulados 1 humor PATROL
+NAVIOS ancorado courier [RAISED, RAISED] pos 1886.8 64.41 87.4 rumo 41 vel 3.44 prumo 0.997 calado 3.81 fundo 25 agua 0.01 gente 6 postos 9 simulados 1 humor PATROL
+NAVIOS ancorado pior prumo {bards=0.9489653416325684, courier=0.8673673030654064, cutter=0.9516673205985997, fisher=0.9539599638392772, healer=0.9449097471388217}
+NAVIOS foto cj fps 2 shader false
+NAVIOS foto ck fps 5 shader false
+NAVIOS ancorado bards [RAISING+, RAISING+] pos 1854.6 63.59 -5.3 rumo -171 vel 2.25 prumo 0.991 calado 5.08 fundo 24 agua 0.00 gente 6 postos 9 simulados 1 humor PATROL
+NAVIOS ancorado fisher [GROUNDED, GROUNDED] pos 1899.6 63.26 11.6 rumo -89 vel 0.66 prumo 0.999 calado 3.14 fundo 23 agua 0.00 gente 5 postos 8 simulados 1 humor PATROL
+NAVIOS ancorado cutter [RAISING+, RAISING+] pos 1839.2 63.55 66.3 rumo -128 vel 3.17 prumo 0.999 calado 4.47 fundo 15 agua 0.00 gente 12 postos 14 simulados 1 humor PATROL
+NAVIOS ancorado healer [RAISING+, RAISING+] pos 1802.5 62.58 10.5 rumo -96 vel 1.79 prumo 0.999 calado 4.91 fundo 12 agua 0.01 gente 7 postos 7 simulados 1 humor PATROL
+NAVIOS ancorado courier [RAISED, RAISED] pos 1882.0 63.00 92.1 rumo 44 vel 3.10 prumo 0.998 calado 4.30 fundo 23 agua 0.01 gente 6 postos 9 simulados 1 humor PATROL
+NAVIOS ancorado pior prumo {bards=0.9489653416325684, courier=0.8673673030654064, cutter=0.9516673205985997, fisher=0.9539599638392772, healer=0.9449097471388217}
+NAVIOS foto cl fps 3 shader false
+NAVIOS foto cm fps 3 shader false
+NAVIOS 1100 pos 1854.0 62.63 -9.6 rumo 166 vel 2.33 prumo 1.000 calado 4.51 fundo 23 agua 0.00 gente 6 postos 9 simulados 1 humor PATROL alvo - custo 1101
+NAVIOS 1100 pos 1898.3 63.43 11.4 rumo -89 vel 0.78 prumo 0.999 calado 3.34 fundo 23 agua 0.00 gente 5 postos 8 simulados 1 humor PATROL alvo - custo 1101
+NAVIOS 1100 pos 1843.5 62.55 62.3 rumo -127 vel 2.84 prumo 1.000 calado 4.87 fundo 15 agua 0.00 gente 12 postos 14 simulados 1 humor PATROL alvo - custo 1101
+NAVIOS 1100 pos 1805.9 63.35 9.8 rumo -96 vel 2.11 prumo 0.998 calado 4.49 fundo 12 agua 0.01 gente 7 postos 7 simulados 1 humor PATROL alvo - custo 1101
+NAVIOS 1100 pos 1876.7 64.61 95.7 rumo 48 vel 3.80 prumo 0.994 calado 4.54 fundo 24 agua 0.01 gente 6 postos 7 simulados 1 humor PATROL alvo - custo 1101
+NAVIOS ancorado bards [RAISING+, RAISING+] pos 1853.8 62.59 -9.9 rumo 165 vel 2.33 prumo 1.000 calado 4.39 fundo 23 agua 0.00 gente 6 postos 9 simulados 2 humor PATROL
+NAVIOS ancorado fisher [GROUNDED, GROUNDED] pos 1898.2 63.50 11.3 rumo -88 vel 0.75 prumo 0.999 calado 3.43 fundo 23 agua 0.00 gente 5 postos 8 simulados 1 humor PATROL
+NAVIOS ancorado cutter [RAISING+, RAISING+] pos 1843.8 62.61 62.0 rumo -127 vel 2.83 prumo 0.999 calado 4.76 fundo 15 agua 0.00 gente 12 postos 14 simulados 1 humor PATROL
+NAVIOS ancorado healer [RAISING+, RAISING+] pos 1806.3 63.29 9.7 rumo -96 vel 2.11 prumo 0.998 calado 4.48 fundo 12 agua 0.01 gente 7 postos 7 simulados 1 humor PATROL
+NAVIOS ancorado courier [RAISED, RAISED] pos 1876.3 64.59 96.1 rumo 48 vel 3.92 prumo 0.995 calado 4.23 fundo 24 agua 0.01 gente 6 postos 7 simulados 1 humor PATROL
+NAVIOS ancorado pior prumo {bards=0.9489653416325684, courier=0.8673673030654064, cutter=0.9516673205985997, fisher=0.9539599638392772, healer=0.9449097471388217}
+NAVIOS foto cn fps 4 shader false
+NAVIOS foto co fps 7 shader false
+NAVIOS ancorado bards [RAISING+, RAISING+] pos 1851.6 63.11 -14.5 rumo 158 vel 2.68 prumo 0.993 calado 5.20 fundo 23 agua 0.00 gente 6 postos 9 simulados 1 humor PATROL
+NAVIOS ancorado fisher [GROUNDED, GROUNDED] pos 1897.1 63.23 11.3 rumo -88 vel 0.53 prumo 0.997 calado 3.21 fundo 23 agua 0.00 gente 5 postos 8 simulados 1 humor PATROL
+NAVIOS ancorado cutter [RAISING+, RAISING+] pos 1848.4 63.17 57.4 rumo -126 vel 3.38 prumo 0.998 calado 4.95 fundo 16 agua 0.00 gente 12 postos 14 simulados 1 humor PATROL
+NAVIOS ancorado healer [RAISING+, RAISING+] pos 1810.5 62.78 9.1 rumo -96 vel 2.13 prumo 0.998 calado 4.91 fundo 15 agua 0.01 gente 7 postos 7 simulados 1 humor PATROL
+NAVIOS ancorado courier [RAISED, RAISED] pos 1870.4 62.79 100.8 rumo 47 vel 3.12 prumo 0.999 calado 4.03 fundo 25 agua 0.01 gente 6 postos 7 simulados 1 humor PATROL
+NAVIOS ancorado pior prumo {bards=0.9489653416325684, courier=0.8673673030654064, cutter=0.9516673205985997, fisher=0.9539599638392772, healer=0.9449097471388217}
 NAVIOS foto cp fps 7 shader false
-NAVIOS foto cq fps 8 shader false
-NAVIOS ancorado madeira 94 lampioes 4 sinos 0 pecas 379 [false true, false true] pos 1871.7 69.39 5.4 rumo 75 vel 0.70 prumo -0.098 calado 6.50 fundo 23 agua 0.13 gente 6 postos 9 simulados 2 humor REPAIR
-NAVIOS foto cr fps 7 shader false
-NAVIOS 1200 pos 1870.9 69.02 5.3 rumo 20 vel 1.03 prumo -0.020 calado 5.71 fundo 23 agua 0.11 gente 6 postos 9 simulados 1 humor REPAIR alvo - custo 381
-NAVIOS foto cs fps 6 shader false
+NAVIOS foto cq fps 7 shader false
+NAVIOS ancorado bards [RAISING+, RAISING+] pos 1849.0 62.99 -19.3 rumo 155 vel 2.45 prumo 0.999 calado 4.32 fundo 23 agua 0.00 gente 6 postos 9 simulados 1 humor PATROL
+NAVIOS ancorado fisher [GROUNDED, GROUNDED] pos 1895.7 63.76 10.8 rumo -89 vel 0.80 prumo 0.998 calado 3.46 fundo 24 agua 0.00 gente 5 postos 8 simulados 1 humor PATROL
+NAVIOS ancorado cutter [RAISING+, RAISING+] pos 1853.3 62.97 52.7 rumo -126 vel 3.64 prumo 0.998 calado 4.71 fundo 18 agua 0.00 gente 12 postos 14 simulados 1 humor PATROL
+NAVIOS ancorado healer [RAISED, RAISED] pos 1814.2 63.37 8.3 rumo -96 vel 1.88 prumo 0.997 calado 4.71 fundo 15 agua 0.01 gente 7 postos 7 simulados 1 humor PATROL
+NAVIOS ancorado courier [RAISED, RAISED] pos 1864.5 64.26 104.8 rumo 49 vel 3.95 prumo 0.994 calado 3.87 fundo 25 agua 0.01 gente 6 postos 7 simulados 1 humor PATROL
+NAVIOS ancorado pior prumo {bards=0.9489653416325684, courier=0.8673673030654064, cutter=0.9516673205985997, fisher=0.9539599638392772, healer=0.9449097471388217}
+NAVIOS foto cr fps 4 shader false
+NAVIOS 1200 pos 1848.0 62.81 -21.1 rumo 155 vel 2.29 prumo 0.999 calado 4.42 fundo 23 agua 0.00 gente 6 postos 9 simulados 1 humor PATROL alvo - custo 1070
+NAVIOS 1200 pos 1895.1 63.91 10.7 rumo -87 vel 0.43 prumo 0.989 calado 3.47 fundo 24 agua 0.00 gente 5 postos 8 simulados 1 humor PATROL alvo - custo 1070
+NAVIOS 1200 pos 1855.5 62.58 50.8 rumo -126 vel 3.04 prumo 1.000 calado 4.54 fundo 18 agua 0.00 gente 12 postos 14 simulados 1 humor PATROL alvo - custo 1070
+NAVIOS 1200 pos 1815.9 62.79 8.1 rumo -99 vel 1.86 prumo 0.999 calado 4.91 fundo 15 agua 0.01 gente 7 postos 7 simulados 1 humor PATROL alvo - custo 1070
+NAVIOS 1200 pos 1861.8 63.58 106.9 rumo 49 vel 3.96 prumo 0.997 calado 4.35 fundo 23 agua 0.01 gente 6 postos 7 simulados 1 humor PATROL alvo - custo 1070
+NAVIOS foto cs fps 4 shader false
+NAVIOS ancorado bards [RAISING+, RAISING+] pos 1846.6 62.80 -23.4 rumo 157 vel 2.34 prumo 0.997 calado 4.93 fundo 23 agua 0.00 gente 6 postos 9 simulados 1 humor PATROL
+NAVIOS ancorado fisher [GROUNDED, GROUNDED] pos 1894.6 63.38 10.9 rumo -87 vel 0.54 prumo 0.997 calado 2.95 fundo 24 agua 0.00 gente 5 postos 8 simulados 1 humor PATROL
+NAVIOS ancorado cutter [RAISING+, RAISING+] pos 1858.2 63.28 48.1 rumo -125 vel 3.45 prumo 0.994 calado 5.32 fundo 23 agua 0.00 gente 12 postos 14 simulados 1 humor PATROL
+NAVIOS ancorado healer [RAISED, RAISED] pos 1817.7 62.83 7.7 rumo -94 vel 1.48 prumo 0.998 calado 5.07 fundo 15 agua 0.01 gente 7 postos 7 simulados 1 humor PATROL
+NAVIOS ancorado courier [RAISED, RAISED] pos 1858.2 62.92 109.7 rumo 46 vel 3.52 prumo 0.999 calado 4.03 fundo 23 agua 0.01 gente 6 postos 7 simulados 1 humor PATROL
+NAVIOS ancorado pior prumo {bards=0.9489653416325684, courier=0.8673673030654064, cutter=0.9516673205985997, fisher=0.9539599638392772, healer=0.9449097471388217}
 NAVIOS foto ct fps 6 shader false
+NAVIOS foto cu fps 5 shader false
+NAVIOS ancorado bards [RAISING+, RAISING+] pos 1844.0 63.33 -27.9 rumo 157 vel 2.67 prumo 0.999 calado 4.75 fundo 22 agua 0.00 gente 6 postos 9 simulados 1 humor PATROL
+NAVIOS ancorado fisher [GROUNDED, GROUNDED] pos 1893.5 63.55 10.7 rumo -87 vel 0.47 prumo 0.994 calado 3.16 fundo 24 agua 0.00 gente 5 postos 8 simulados 1 humor PATROL
+NAVIOS ancorado cutter [RAISING+, RAISING+] pos 1863.7 63.44 43.9 rumo -111 vel 3.49 prumo 0.999 calado 4.32 fundo 23 agua 0.00 gente 12 postos 14 simulados 1 humor PATROL
+NAVIOS ancorado healer [RAISED, RAISED] pos 1820.9 63.02 7.0 rumo -97 vel 1.81 prumo 0.999 calado 4.65 fundo 15 agua 0.01 gente 7 postos 7 simulados 1 humor PATROL
+NAVIOS ancorado courier [RAISED, RAISED] pos 1852.5 64.06 113.7 rumo 47 vel 3.56 prumo 0.999 calado 3.88 fundo 19 agua 0.01 gente 6 postos 7 simulados 1 humor PATROL
+NAVIOS ancorado pior prumo {bards=0.9489653416325684, courier=0.8673673030654064, cutter=0.9516673205985997, fisher=0.9539599638392772, healer=0.9449097471388217}
+NAVIOS foto cv fps 6 shader false
+NAVIOS foto cw fps 3 shader false
+NAVIOS 1300 pos 1841.8 62.85 -32.1 rumo 158 vel 2.44 prumo 0.998 calado 4.71 fundo 22 agua 0.00 gente 6 postos 9 simulados 1 humor PATROL alvo - custo 982
+NAVIOS 1300 pos 1892.4 63.69 10.6 rumo -87 vel 0.36 prumo 0.998 calado 3.82 fundo 24 agua 0.00 gente 5 postos 8 simulados 1 humor PATROL alvo - custo 982
+NAVIOS 1300 pos 1869.4 62.64 41.7 rumo -102 vel 2.97 prumo 1.000 calado 4.79 fundo 24 agua 0.00 gente 12 postos 14 simulados 1 humor PATROL alvo - custo 982
+NAVIOS 1300 pos 1824.2 62.91 6.6 rumo -92 vel 1.57 prumo 1.000 calado 4.97 fundo 16 agua 0.01 gente 7 postos 7 simulados 1 humor PATROL alvo - custo 982
+NAVIOS ancorado bards [RAISING+, RAISING+] pos 1841.7 62.87 -32.4 rumo 159 vel 2.45 prumo 0.997 calado 4.83 fundo 22 agua 0.00 gente 6 postos 9 simulados 1 humor PATROL
+NAVIOS ancorado fisher [GROUNDED, GROUNDED] pos 1892.4 63.68 10.6 rumo -86 vel 0.31 prumo 0.996 calado 3.89 fundo 24 agua 0.00 gente 5 postos 8 simulados 1 humor PATROL
+NAVIOS ancorado cutter [RAISING+, RAISING+] pos 1869.8 62.67 41.6 rumo -101 vel 2.96 prumo 1.000 calado 4.72 fundo 24 agua 0.00 gente 12 postos 14 simulados 1 humor PATROL
+NAVIOS ancorado healer [RAISED, RAISED] pos 1824.4 62.91 6.6 rumo -93 vel 1.63 prumo 1.000 calado 4.83 fundo 16 agua 0.01 gente 7 postos 7 simulados 1 humor PATROL
+NAVIOS cena falhou java.lang.NullPointerException: Cannot invoke "com.toin.piratesableseas.anchor.AnchorBlockEntity.getAnchorState()" because the return value of "net.minecraft.server.level.ServerLevel.getBlockEntity(net.minecraft.core.BlockPos)" is null
+java.lang.NullPointerException: Cannot invoke "com.toin.piratesableseas.anchor.AnchorBlockEntity.getAnchorState()" because the return value of "net.minecraft.server.level.ServerLevel.getBlockEntity(net.minecraft.core.BlockPos)" is null
+NAVIOS quadro: 141 em 32 s, mod 42.23 ms por quadro
+NAVIOS quadro   5.419 ms CanvasMesh.solve
+NAVIOS quadro   2.905 ms GerstnerOcean.solveRestCoordinates
+NAVIOS quadro   2.402 ms OceanEnvironment.computeChunkFactors
+NAVIOS quadro   2.011 ms LinePhysics$Span.solve
+NAVIOS quadro   1.732 ms HullInteriorQuery$RenderHulls.clip
+NAVIOS quadro   1.732 ms HullQuadClip.clip
+NAVIOS quadro   1.397 ms CanvasMesh.integrate
+NAVIOS quadro   1.341 ms TrailField.dab
+NAVIOS quadro   1.285 ms OceanRenderer.renderOcean
+NAVIOS quadro   1.117 ms RigRenderer.box
+NAVIOS quadro   0.950 ms GerstnerOcean.computeAmbientFoam
+NAVIOS quadro   0.838 ms OceanRenderer.sampleWaterLight
+NAVIOS quadro   0.782 ms OceanEnvironment.getWaveFactor
+NAVIOS quadro   0.726 ms HullInteriorQuery.isDryInterior
+NAVIOS quadro   12.681 ms RigRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
+NAVIOS quadro   12.346 ms OceanRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   3.463 ms HullClippedQuadConsumer.setUv2 <- VertexConsumer.setLight
+NAVIOS quadro   2.961 ms Level.getFluidState <- ClientLevel.mixinextras$bridge$getFluidState$133
+NAVIOS quadro   1.843 ms SableSeasClient.onClientTick <- ConsumerEventHandler.invoke
+NAVIOS quadro   1.173 ms OceanTrails.lambda$tick$0 <- Collection.removeIf
+NAVIOS quadro   1.061 ms Level.getFluidState <- Entity.updateFluidHeightAndDoFluidPushing
+NAVIOS quadro   0.838 ms SurfClient.lambda$init$1 <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.670 ms ClientLevel.~filterAmbientWater <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.614 ms FixtureRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
+NAVIOS quadro   0.503 ms FloodRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.447 ms AnchorBlockEntity.tick <- LevelChunk$BoundTickingBlockEntity.tick
+NAVIOS quadro   0.391 ms ClientLevel.~filterWaterBlockEffects <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.391 ms Entity.~injectDynamicOceanFluidPhysics <- Entity.updateFluidHeightAndDoFluidPushing
