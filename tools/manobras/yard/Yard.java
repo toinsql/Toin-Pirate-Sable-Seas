@@ -27,6 +27,12 @@ public final class Yard {
         public void put(int x,int y,int z,BlockState s) { blocks.put(new BlockPos(x,y,z),s); }
         public void clear(int x,int y,int z) { blocks.remove(new BlockPos(x,y,z)); }
         public boolean has(int x,int y,int z) { return blocks.containsKey(new BlockPos(x,y,z)); }
+        /** O mesmo navio com a proa virada. */
+        public Map<BlockPos,BlockState> turned(Rotation r) {
+            var map=new LinkedHashMap<BlockPos,BlockState>();
+            for(var e:blocks.entrySet()) map.put(e.getKey().rotate(r),e.getValue().rotate(r));
+            return map;
+        }
         int bow() { return -length/2; }
         int stern() { return bow()+length-1; }
         /** Meia boca: proa em curva, meio cheio, popa mais fina, fundo mais estreito. */
@@ -171,16 +177,98 @@ public final class Yard {
         };
     }
 
+    /** Barco de um mastro com aro e estai, sem velas ainda. O casco tem as medidas do navio do Toin, com proa e popa. */
+    public static Plan boat() {
+        var p=hull("barco",15,7,4);
+        for(int z=p.bow();z<=p.stern();z++) for(int x=-3;x<=3;x++) {
+            if(!p.hull(x,3,z)) continue;
+            boolean edge=!p.hull(x+1,3,z) || !p.hull(x-1,3,z) || !p.hull(x,3,z+1) || !p.hull(x,3,z-1);
+            if(edge) p.put(x,4,z,Blocks.DARK_OAK_SLAB);
+        }
+        for(int i=1;i<=4;i++) p.put(0,4,p.bow()-i+1,Blocks.STRIPPED_SPRUCE_LOG);
+        p.put(0,5,p.bow()-3,Rig.STAY.block.get());
+        for(int y=4;y<=14;y++) p.put(0,y,-1,Rig.MAST.block.get());
+        p.put(0,13,-1,Rig.MAST_HOOP.block.get());
+        p.put(0,15,-1,Rig.WIND_CHICKEN.block.get());
+        p.put(0,4,5,Rig.WHEEL.get());
+        p.put(-2,4,1,Rig.CLEAT.block.get());
+        p.put(2,4,1,Rig.SAIL_WINCH.block.get());
+        for(int z=-4;z<=4;z++) p.put(0,-1,z,Rig.KEEL.block.get());
+        p.put(-2,4,-3,Blocks.LANTERN); p.put(2,4,-3,Blocks.LANTERN);
+        return p;
+    }
+    static final int[] MASTS={-8,4};
+    /** Brigue com o aparelho do mod: dois mastros, duas vergas em cada um, guincho e cunho no convés. */
+    public static Plan rigged() {
+        var p=hull("brigue_de_verga",33,11,7,3);
+        fittings(p,true);
+        cabin(p,10,1);
+        for(int z:MASTS) {
+            for(int y=7;y<=26;y++) p.put(0,y,z,Rig.MAST.block.get());
+            for(int y:new int[]{15,23}) for(int x=-5;x<=5;x++) p.put(x,y,z-1,Rig.YARD.block.get());
+            p.put(-3,7,z+2,Rig.CLEAT.block.get()); p.put(3,7,z+2,Rig.CLEAT.block.get());
+            p.put(-3,7,z+1,Rig.SAIL_WINCH.block.get()); p.put(3,7,z+1,Rig.SAIL_WINCH.block.get());
+        }
+        p.put(0,27,4,Rig.WIND_CHICKEN.block.get());
+        p.put(0,11,13,Rig.WHEEL.get());
+        for(int z=-12;z<=12;z++) p.put(0,-1,z,Rig.KEEL.block.get());
+        return p;
+    }
+    /** O bloco do plano depois de montado no navio. */
+    public static BlockPos find(ServerSubLevel ship,Plan p,Rotation r,int x,int y,int z) {
+        int mx=99,my=99,mz=99;
+        for(var q:p.blocks.keySet()) { var t=q.rotate(r); mx=Math.min(mx,t.getX()); my=Math.min(my,t.getY()); mz=Math.min(mz,t.getZ()); }
+        return corner(ship).offset(new BlockPos(x,y,z).rotate(r)).offset(-mx,-my,-mz);
+    }
+    static RigEntity rig(ServerLevel l,ServerSubLevel ship,Plan p,Rotation r,int x,int y,int z) { return (RigEntity)l.getBlockEntity(find(ship,p,r,x,y,z)); }
+    /** Vela já no lugar e aberta, como o jogador deixaria. */
+    static void hang(RigEntity r,int cut,int w,int h,int color,Direction bow) {
+        r.cut=cut; r.width=w; r.height=h; r.color=color; r.material=1;
+        r.hungAt=r.getLevel().getGameTime(); r.hasSail=true; r.auto=true; r.damage=0;
+        r.opening=r.target=60; r.angle=r.trimTarget=0;
+        if(ForeAft.is(cut)) {
+            r.getLevel().setBlock(r.getBlockPos(),r.getBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING,bow),2);
+            r.reverseMount=false; r.measured=false;
+            var stay=ForeAft.of(cut).stay?RigFit.stay(r.getLevel(),r.getBlockPos(),bow.getOpposite()):null;
+            r.rake=stay==null?0:stay.rake();
+        } else { r.reverseMount=r.supportFacing()!=bow; r.measured=true; r.blocked=false; }
+        r.sync();
+    }
+    static void line(RigEntity deck,RigEntity sail,int arm) { deck.offset=sail.getBlockPos().subtract(deck.getBlockPos()); deck.rigging.arm=arm; deck.sync(); }
+    /** Velas do barco: a grande, do tipo pedido, e a bujarrona. */
+    static void dress(ServerLevel l,ServerSubLevel ship,Plan p,Rotation r,ForeAft main,int color) {
+        var bow=r.rotate(Direction.NORTH);
+        int h=main==ForeAft.LATEEN || main==ForeAft.CLAW?8:8,w=main==ForeAft.LATEEN?7:main==ForeAft.CLAW?7:main==ForeAft.BERMUDA?7:6;
+        var hoop=rig(l,ship,p,r,0,13,-1);
+        hang(hoop,main.cut(),w,h,color,bow);
+        hang(rig(l,ship,p,r,0,5,p.bow()-3),ForeAft.JIB.cut(),6,7,color,bow);
+        line(rig(l,ship,p,r,-2,4,1),hoop,1);
+        line(rig(l,ship,p,r,2,4,1),hoop,1);
+    }
+    static List<RigEntity> square(ServerLevel l,ServerSubLevel ship,Plan p,Rotation r,int color) {
+        var bow=r.rotate(Direction.NORTH);
+        var all=new ArrayList<RigEntity>();
+        for(int z:MASTS) for(int y:new int[]{15,23}) {
+            var yard=rig(l,ship,p,r,0,y,z-1);
+            hang(yard,y==15?0:3,y==15?11:9,y==15?7:6,color,bow);
+            line(rig(l,ship,p,r,y==15?-3:3,7,z+2),yard,y==15?1:-1);
+            line(rig(l,ship,p,r,y==15?-3:3,7,z+1),yard,1);
+            all.add(yard);
+        }
+        return all;
+    }
+
+    /** o fica no fundo do casco. Montar dentro da água deixa um buraco no mar, então use a altura da superfície. */
     public static ServerSubLevel launch(ServerLevel l,BlockPos o,Map<BlockPos,BlockState> blocks) {
         int[] a={99,99,99,-99,-99,-99};
-        for(var e:blocks.entrySet()) {
-            var p=e.getKey();
-            l.setBlock(o.offset(p),e.getValue(),2|16);
+        for(var p:blocks.keySet()) {
             a[0]=Math.min(a[0],p.getX()); a[1]=Math.min(a[1],p.getY()); a[2]=Math.min(a[2],p.getZ());
             a[3]=Math.max(a[3],p.getX()); a[4]=Math.max(a[4],p.getY()); a[5]=Math.max(a[5],p.getZ());
         }
-        var list=blocks.keySet().stream().map(o::offset).toList();
-        return (ServerSubLevel)SubLevelAssemblyHelper.assembleBlocks(l,list.getFirst(),list,new BoundingBox3i(o.offset(a[0],a[1],a[2]),o.offset(a[3],a[4],a[5])));
+        var base=o.above(-a[1]);
+        for(var e:blocks.entrySet()) l.setBlock(base.offset(e.getKey()),e.getValue(),2|16);
+        var list=blocks.keySet().stream().map(base::offset).toList();
+        return (ServerSubLevel)SubLevelAssemblyHelper.assembleBlocks(l,list.getFirst(),list,new BoundingBox3i(base.offset(a[0],a[1],a[2]),base.offset(a[3],a[4],a[5])));
     }
     /** Canto mínimo do casco no plot, para achar um bloco do plano depois de montado. */
     public static BlockPos corner(ServerSubLevel ship) { var b=ship.getPlot().getBoundingBox(); return new BlockPos(b.minX(),b.minY(),b.minZ()); }
