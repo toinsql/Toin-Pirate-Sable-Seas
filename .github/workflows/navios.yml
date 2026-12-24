@@ -168,4 +168,4 @@ jobs:
           git add -A && git commit -q -m "saída de $JOB para ${GITHUB_SHA}"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" "out:refs/heads/ci/$name"
           # O job só fica verde se o que rodou nele passou.
-          if [ -f run.log ] && grep -qE 'required tests failed|^BUILD FAILED|^exit [0-9]' run.log; then grep -E 'failed|^exit' run.log | tail -8; exit 1; fi
+          for log in run.log lan.log; do if [ -f $log ] && grep -qE 'required tests failed|^BUILD FAILED|^exit [0-9]' $log; then grep -E 'failed|^exit' $log | tail -8; exit 1; fi; done
