@@ -63,6 +63,25 @@ public final class Ships {
     }
     public static Vec3 speed(ServerSubLevel ship) { var v=ship.latestLinearVelocity; return new Vec3(v.x/20,v.y/20,v.z/20); }
 
+    /** Pours water into the hold. how much: share of the whole hold. */
+    public static void pour(ServerLevel level,ServerSubLevel ship,double much) {
+        var id=ship.getUniqueId().toString();
+        var hold=com.toin.piratesableseas.flood.ShipFloodManager.status(level,id);
+        if(hold==null || hold.interiorCells()==0 || !GiantsConfig.get(GiantsConfig.hurtShips)) return;
+        double now=hold.volume()/hold.interiorCells();
+        com.toin.piratesableseas.flood.ShipFloodManager.fill(level,id,(float)Math.min(.92,now+much));
+    }
+    /** Looks for a block of the ship near a place of the world. */
+    public static Vec3 seek(ServerLevel level,ServerSubLevel ship,Vec3 near,int range,java.util.function.Predicate<net.minecraft.world.level.block.state.BlockState> what) {
+        var pose=ship.logicalPose();
+        var p=pose.transformPositionInverse(new Vector3d(near.x,near.y,near.z));
+        var c=BlockPos.containing(p.x,p.y,p.z);
+        for(var q:BlockPos.betweenClosed(c.offset(-range,-range,-range),c.offset(range,range,range))) if(what.test(level.getBlockState(q))) {
+            var w=pose.transformPosition(new Vector3d(q.getX()+.5,q.getY()+.5,q.getZ()+.5));
+            return new Vec3(w.x,w.y,w.z);
+        }
+        return null;
+    }
     /** Blocks of a ship in a ball of the world take a blow. Returns how many blocks were in reach. */
     public static int smash(ServerLevel level,ServerSubLevel ship,Vec3 at,double radius,double power,Entity by) {
         var pose=ship.logicalPose();

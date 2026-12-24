@@ -22,6 +22,14 @@ BEASTS = {
     'boiuna': ('Boiúna', 'Boiúna', dict(meat=[('minecraft:slime_ball', 0, 1)], prize=[(S + 'boiuna_lantern', 1, 1), ('minecraft:emerald', 3, 8)], secret=[(S + 'norato_ring', 1, 1)])),
     'tamarutaca': ('Tamarutaca-Trovão', 'Thunder Mantis', dict(meat=[('minecraft:prismarine_shard', 0, 2)], prize=[(S + 'thunder_club', 1, 1), ('minecraft:prismarine_crystals', 6, 14)])),
     'krakhul': ('Krakhul', 'Krakhul', dict(meat=[('minecraft:ink_sac', 0, 2)], arm=[(S + 'kraken_arm', 1, 2)], prize=[(S + 'kraken_grapple', 1, 1), ('minecraft:heart_of_the_sea', 0, 1)], secret=[('minecraft:music_disc_relic', 1, 1), ('minecraft:diamond', 4, 9), (S + 'kraken_arm', 2, 4)])),
+    'bernardo': ('Bernardo, o Eremita', 'Bernard the Hermit', dict(meat=[('minecraft:kelp', 0, 1)], prize=[(S + 'hermit_conch', 1, 1)], galleon=[('minecraft:gunpowder', 6, 14), ('minecraft:iron_ingot', 6, 12), ('minecraft:gold_ingot', 3, 8), ('minecraft:spruce_planks', 16, 32)], secret=[('minecraft:gold_block', 1, 2), ('minecraft:diamond', 2, 5), ('minecraft:emerald', 6, 12), ('minecraft:spyglass', 1, 1), ('minecraft:music_disc_creator_music_box', 1, 1, .5)])),
+    'breu': ('Breu, o Monge do Mar', 'Pitch, the Sea Monk', dict(meat=[('minecraft:ink_sac', 1, 2)], prize=[('minecraft:echo_shard', 3, 6), (S + 'umibozu_ladle', 1, 1)], secret=[(S + 'umibozu_ladle', 1, 1), ('minecraft:echo_shard', 1, 3)])),
+    'raijura': ('Raijura', 'Raijura', dict(meat=[('minecraft:glowstone_dust', 0, 2)], prize=[(S + 'storm_harpoon', 1, 1)], secret=[('minecraft:lightning_rod', 1, 1), ('minecraft:nether_star', 1, 1, .1), ('minecraft:diamond', 1, 3)])),
+    'candeeiro': ('Candeeiro do Abismo', 'Lamp of the Abyss', dict(meat=[('minecraft:glow_ink_sac', 0, 2)], lamp=[(S + 'abyss_lure', 1, 1)], prize=[('minecraft:sea_lantern', 4, 9), ('minecraft:prismarine_crystals', 6, 14)], secret=[('minecraft:diamond', 3, 7), ('minecraft:heart_of_the_sea', 1, 1), ('minecraft:enchanted_golden_apple', 1, 1, .25), (S + 'giant_bone', 3, 6)])),
+    'sorvedouro': ('Sorvedouro', 'The Drain', dict(bone=[('minecraft:prismarine', 1, 3)], prize=[(S + 'maelstrom_heart', 1, 1)], secret=[('minecraft:gold_ingot', 4, 12), ('minecraft:emerald', 3, 8), ('minecraft:iron_block', 1, 2), ('minecraft:nautilus_shell', 1, 3), ('minecraft:trident', 1, 1, .2), ('minecraft:diamond', 1, 3)])),
+    'cipactra': ('Cipactra', 'Cipactra', dict(meat=[('minecraft:leather', 0, 2)], tooth=[('minecraft:emerald', 1, 3), (S + 'giant_bone', 1, 2)], prize=[(S + 'maw_blade', 1, 1)], secret=[('minecraft:golden_boots', 1, 1), ('minecraft:ancient_debris', 1, 2), ('minecraft:diamond', 1, 3)])),
+    'carranca': ('Carranca-Rei', 'The Figurehead King', dict(meat=[('minecraft:red_dye', 0, 1)], mask=[(S + 'carranca_mask', 1, 1)], prize=[('minecraft:netherite_scrap', 2, 4), ('minecraft:diamond', 4, 9)], secret=[('minecraft:totem_of_undying', 1, 1), ('minecraft:emerald', 8, 16)])),
+    'comelua': ('Come-Lua', 'Moon-Eater', dict(meat=[(S + 'moon_scale', 0, 2)], prize=[(S + 'moon_shard', 1, 1), ('minecraft:netherite_ingot', 1, 2), ('minecraft:diamond', 6, 12)], secret=[('minecraft:enchanted_golden_apple', 1, 1), (S + 'moon_scale', 4, 9)])),
     'tartaruga': ('Tartaruga-Ilha', 'Island Turtle', dict(meat=[('minecraft:moss_block', 0, 2)], bone=[('minecraft:turtle_scute', 0, 2)], prize=[('minecraft:turtle_scute', 6, 12), ('minecraft:emerald', 4, 9)], secret=[('minecraft:heart_of_the_sea', 1, 1), ('minecraft:ancient_debris', 1, 2), ('minecraft:golden_apple', 1, 3)])),
     'arraia': ('Arraia-Véu', 'Veil Ray', dict(meat=[('minecraft:phantom_membrane', 0, 1)], prize=[(S + 'veil_cape', 1, 1)])),
     'tubarao': ('Tubarão-Constelação', 'Constellation Shark', dict(meat=[('minecraft:glow_ink_sac', 0, 1)], prize=[(S + 'star_chart', 1, 1), ('minecraft:amethyst_shard', 5, 12)])),
@@ -84,6 +92,19 @@ WORDS = {
     'message.sableseas.tubarao.here': ('É aqui embaixo.', 'It is down here.'),
     'message.sableseas.peixelua.clean': ('Limpinho! Segura que ele vai pular de alegria.', 'All clean! Hold on, it is about to jump for joy.'),
     'message.sableseas.cavalo.bow': ('O rei devolveu a reverência. Toque nele pra montar.', 'The king bows back. Touch it to ride.'),
+    'message.sableseas.breu.ask': ('A mão enorme se abre: "...empresta um balde?"', 'The huge hand opens: "...lend me a bucket?"'),
+    'message.sableseas.breu.bucket': ('Ele agradece. E começa a encher o seu navio.', 'It thanks you. And starts filling your ship.'),
+    'message.sableseas.breu.scoop': ('Ele tenta encher o balde sem fundo. De novo. E de novo.', 'It tries to fill the bucket with no bottom. Again. And again.'),
+    'message.sableseas.breu.bow': ('O monge abaixa a cabeça. Você ganhou dele.', 'The monk lowers its head. You have beaten it.'),
+    'message.sableseas.candeeiro.sleep': ('A luz apaga, e o bicho dorme de boca aberta.', 'The light goes out, and the beast sleeps with its mouth open.'),
+    'message.sableseas.carranca.bow': ('O rei vê a sua cara de abóbora e faz uma reverência.', 'The king sees your pumpkin face and bows.'),
+    'message.sableseas.comelua.dark': ('A lua sumiu do céu. Dizem que ele não aguenta sino, panela nem berrante.', 'The moon is gone from the sky. They say it cannot stand bells, pots or horns.'),
+    'message.sableseas.comelua.noise': ('Barulho: %s%%', 'Racket: %s%%'),
+    'message.sableseas.comelua.out': ('Ele cuspiu a lua! Agora!', 'It spat out the moon! Now!'),
+    'message.sableseas.comelua.keep': ('A lua fica com você mais um pouco.', 'The moon stays with you a little longer.'),
+    'message.sableseas.comelua.back': ('A lua volta pro céu.', 'The moon goes back to the sky.'),
+    'message.sableseas.bernardo.bare': ('O galeão desabou! Bernardo está pelado e com vergonha.', 'The galleon is gone! Bernard is bare and embarrassed.'),
+    'message.sableseas.bernardo.cabin': ('A cabine do capitão ainda estava trancada.', 'The captain\'s cabin was still locked.'),
     'message.sableseas.boiuna.free': ('O leite quebra o encanto. A pele de cobra fica no mar, e o que morava nela vai embora livre.', 'The milk breaks the spell. The snake\'s skin stays in the sea, and what lived in it leaves free.'),
 }
 
@@ -107,6 +128,16 @@ def drops(rows):
 
 
 HANDHELD = {'thunder_club', 'maw_blade', 'storm_harpoon', 'umibozu_ladle', 'kraken_grapple', 'abyss_lure'}
+
+
+CAPTIONS = {
+    'clang': ('Golpe ricocheteia', 'Blow glances off'), 'chip': ('Casca racha', 'Shell chips'), 'squish': ('Carne cede', 'Flesh gives'), 'tear': ('Carne se rasga', 'Flesh tears'),
+    'splash': ('Algo enorme cai na água', 'Something huge hits the water'), 'crash': ('O mar explode', 'The sea explodes'), 'roar': ('Gigante ruge', 'Giant roars'), 'growl': ('Gigante rosna', 'Giant growls'),
+    'screech': ('Gigante guincha', 'Giant screeches'), 'hiss': ('Gigante sibila', 'Giant hisses'), 'song': ('Gigante canta', 'Giant sings'), 'sneeze': ('Baleia espirra', 'Whale sneezes'),
+    'gulp': ('Algo é engolido', 'Something is swallowed'), 'crack': ('Madeira estala', 'Timber cracks'), 'boom': ('Estrondo', 'Boom'), 'charge': ('Energia se acumula', 'Power builds up'),
+    'zap': ('Descarga elétrica', 'Electric discharge'), 'hum': ('Zumbido', 'Humming'), 'whisper': ('Sussurros', 'Whispers'), 'bell': ('Sino ao longe', 'Distant bell'), 'breath': ('Respiração funda', 'Deep breath'),
+    'step': ('Passo pesado', 'Heavy step'), 'heart': ('Coração bate', 'Heart beats'), 'hail': ('Granizo cai', 'Hail falls'), 'wind': ('Vento uiva', 'Wind howls'), 'drone': ('Zunido profundo', 'Deep drone'), 'chime': ('Sinos de cristal', 'Crystal chimes'),
+}
 
 
 def recipes():
@@ -145,6 +176,8 @@ def main():
         pt[i], en[i], pt[i + '.tip'], en[i + '.tip'] = p, e, tp, te
         put(f'{A}/models/item/{k}.json', {'parent': 'minecraft:item/' + ('handheld' if k in HANDHELD else 'generated'), 'textures': {'layer0': f'sableseas:item/{k}'}})
     recipes()
+    for k, (p, e) in CAPTIONS.items():
+        pt[f'subtitles.sableseas.giant_{k}'], en[f'subtitles.sableseas.giant_{k}'] = p, e
     for k, (p, e) in WORDS.items():
         pt[k], en[k] = p, e
     put(f'{OWN}/lang/pt_br.json', pt)

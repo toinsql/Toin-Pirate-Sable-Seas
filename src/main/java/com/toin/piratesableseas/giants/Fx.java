@@ -31,7 +31,8 @@ public record Fx(Kind kind,Vec3 a,Vec3 b,float power,int color,int life,int enti
         /** Fire and smoke. */ BLAST,
         /** Big words on the screen: entity is an index into the titles. */ TITLE,
         /** Column of water, steam or fire that climbs from a to b. */ JET,
-        /** Tints the whole view for a while. */ TINT
+        /** Tints the whole view for a while. */ TINT,
+        /** A ball that flies from a to a+b in its life, with an arc as high as power, and smokes. */ SHOT
     }
     static final Type<Fx> TYPE=new Type<>(ResourceLocation.fromNamespaceAndPath("sableseas","giant_fx"));
     static final StreamCodec<FriendlyByteBuf,Fx> CODEC=StreamCodec.of((b,f)->{

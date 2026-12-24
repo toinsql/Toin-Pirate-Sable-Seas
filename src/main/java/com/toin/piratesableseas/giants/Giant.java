@@ -204,6 +204,7 @@ public abstract class Giant extends Mob {
             if(isRemoved()) return;
         }
         for(var p:riders) Footing.steady(p);
+        if(!lobs.isEmpty()) land(level);
         move(level);
         entityData.set(HEADING,new Vector3f(m.yaw,m.pitch,m.roll));
         if(tickCount%40==0) entityData.set(STROKE,m.stroke);
@@ -336,6 +337,14 @@ public abstract class Giant extends Mob {
         if(solid!=null) for(int i=0;i<own.length;i++) if(own[i] && solid.reach(i)>0) { var p=solid.middle(i); return new Vec3(p[0],p[1],p[2]); }
         return position();
     }
+    /** Middle of one of its pieces, whichever. */
+    protected Vec3 any(String part) {
+        var own=part(part);
+        int n=0;
+        Vec3 out=position();
+        if(solid!=null) for(int i=0;i<own.length;i++) if(own[i] && solid.reach(i)>0 && dice.nextInt(++n)==0) { var p=solid.middle(i); out=new Vec3(p[0],p[1],p[2]); }
+        return out;
+    }
     /** Which pieces belong to parts that start like this. */
     protected boolean[] part(String prefix) {
         return parts.computeIfAbsent(prefix,p->{
@@ -413,6 +422,60 @@ public abstract class Giant extends Mob {
         if(push==0) return;
         e.setDeltaMovement(e.getDeltaMovement().scale(.3).add(dir.x*push,Math.max(.25*Math.min(1,push),dir.y*push),dir.z*push));
         e.hurtMarked=true;
+    }
+
+    // ------------------------------------------------------------ things thrown
+    private record Lob(Vec3 at,long when,double radius,double damage,double hull,int color) {}
+    private final List<Lob> lobs=new ArrayList<>();
+    /** Throws something heavy that lands where it was aimed, after a while. The sea shows where. */
+    protected void lob(Vec3 from,Vec3 to,double arc,int ticks,double radius,double damage,double hull,int color) {
+        var level=(ServerLevel)level();
+        lobs.add(new Lob(to,level.getGameTime()+ticks,radius,damage,hull,color));
+        Fx.send(level,Fx.Kind.SHOT,from,to.subtract(from),arc,color,ticks);
+        if(to.y<Waters.surface(level,to.x,to.z)+7) Fx.send(level,Fx.Kind.RING,new Vec3(to.x,Waters.surface(level,to.x,to.z),to.z),Vec3.ZERO,radius,0xff6a4a,ticks);
+    }
+    private void land(ServerLevel level) {
+        for(int i=lobs.size()-1;i>=0;i--) {
+            var l=lobs.get(i);
+            if(level.getGameTime()<l.when) continue;
+            lobs.remove(i);
+            double sea=Waters.surface(level,l.at.x,l.at.z);
+            GiantSounds.play(level,l.at,GiantSounds.BOOM,4,.9f+dice.nextFloat()*.3f);
+            Fx.send(level,Fx.Kind.BLAST,l.at,Vec3.ZERO,l.radius*.7,l.color,18);
+            if(l.at.y<sea+3) Fx.send(level,Fx.Kind.SPLASH,new Vec3(l.at.x,sea,l.at.z),Vec3.ZERO,l.radius,0xffffff,30);
+            Fx.send(level,Fx.Kind.SHAKE,l.at,.5);
+            for(var e:level.getEntitiesOfClass(LivingEntity.class,new AABB(l.at,l.at).inflate(l.radius),this::fair)) {
+                var d=e.getBoundingBox().getCenter().subtract(l.at);
+                double k=1-d.length()/l.radius;
+                if(k<=0) continue;
+                fling(e,d.lengthSqr()<.01?new Vec3(0,1,0):d.normalize(),.5+k);
+                e.hurt(wrath(),force(l.damage*(.4+.6*k)));
+            }
+            if(l.hull>0) for(var s:Ships.near(level,new AABB(l.at,l.at).inflate(l.radius))) if(Ships.smash(level,s,l.at,Math.min(3,l.radius*.6),l.hull,this)>0) {
+                Fx.send(level,Fx.Kind.DEBRIS,l.at,new Vec3(0,1,0),2,0x9a7650,28);
+                Ships.push(s,l.at,Ships.centre(s).subtract(l.at).multiply(1,0,1).normalize().scale(1.2));
+            }
+        }
+    }
+    /** A cut that comes off a living body: a mask, a lamp, a whole galleon. */
+    protected void lose(int cut) { entityData.set(GONE,gone()|1L<<cut); }
+    /** Pulls everything that floats towards a point: people, boats, items and ships. */
+    protected void drag(Vec3 to,double range,double pull,double spin,double sink) {
+        var level=(ServerLevel)level();
+        for(var e:level.getEntitiesOfClass(Entity.class,new AABB(to,to).inflate(range,range*.8,range),e->!(e instanceof Giant) && !e.isPassenger() && (e instanceof LivingEntity l?fair(l):!e.noPhysics))) {
+            if(Ships.under(e)!=null) continue;
+            var d=to.subtract(e.position());
+            double r=Math.max(1.5,Math.hypot(d.x,d.z));
+            if(r>range) continue;
+            double k=(1-r/range)*(e.isInWater() || e.getY()<sea()+2?1:.25);
+            e.setDeltaMovement(e.getDeltaMovement().scale(.93).add((d.x*pull-d.z*spin)/r*k,r<range*.3?-sink*k:0,(d.z*pull+d.x*spin)/r*k));
+            e.hurtMarked=true;
+        }
+        if(tickCount%4==0) for(var s:Ships.near(level,new AABB(to,to).inflate(range,range*.5,range))) {
+            var d=to.subtract(Ships.centre(s));
+            double r=Math.max(4,Math.hypot(d.x,d.z));
+            if(r<range) Ships.push(s,Ships.centre(s),new Vec3((d.x*pull-d.z*spin)/r,0,(d.z*pull+d.x*spin)/r).scale((1-r/range)*14));
+        }
     }
 
     // ------------------------------------------------------------ being hit

@@ -73,6 +73,8 @@ public final class Rig {
         if(size[b]!=1) m.scale(size[b]);
         return m;
     }
+    /** Settles a bone after everything it hangs from. */
+    public Matrix4f settleAll(int b) { if(body.parent[b]>=0) settleAll(body.parent[b]); return settle(b); }
     /** Twelve numbers per bone, rows of a 3x4 matrix. */
     public float[] bake(float[] out) {
         if(out==null) out=new float[count*12];

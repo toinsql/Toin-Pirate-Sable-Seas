@@ -37,6 +37,14 @@ final class GiantScenes {
             case "tamarutaca" -> new int[][]{{1,26},{2,17},{3,46},{3,53},{4,40}};
             case "boiuna" -> new int[][]{{1,34},{3,50},{2,20},{2,31}};
             case "krakhul" -> new int[][]{{1,60},{2,22},{2,33},{4,70},{7,30},{6,40}};
+            case "bernardo" -> new int[][]{{1,40},{2,22},{2,30},{3,40},{6,17}};
+            case "breu" -> new int[][]{{2,60},{4,26},{4,31},{3,46},{6,32}};
+            case "raijura" -> new int[][]{{1,40},{6,26},{3,36}};
+            case "candeeiro" -> new int[][]{{1,60},{2,24},{3,20},{4,21}};
+            case "sorvedouro" -> new int[][]{{1,80},{2,40},{3,30}};
+            case "cipactra" -> new int[][]{{1,13},{1,21},{2,34},{3,27},{5,40}};
+            case "carranca" -> new int[][]{{1,40},{4,44},{2,24},{2,31},{7,60}};
+            case "comelua" -> new int[][]{{1,40},{2,80},{3,70},{5,27}};
             case "tartaruga" -> new int[][]{{1,60},{2,30},{5,30}};
             case "arraia" -> new int[][]{{1,30},{2,40}};
             case "tubarao" -> new int[][]{{1,60},{2,30}};

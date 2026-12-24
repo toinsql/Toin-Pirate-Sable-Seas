@@ -300,6 +300,12 @@ public final class SeaFx {
                 for(int i=0;i<3;i++) ribbon(x,y,z,f.b().scale(s*(1-.13*i)).add(Math.sin(q.seed+i*2.1)*w*.3,0,Math.cos(q.seed+i*2.1)*w*.3),w*(1+.45*i)*(.6+.8*t),rgba(f.color(),.8f*fade*(1-.2f*i),false),COLUMN,q.seed+i*17,t);
                 if(q.age<f.life()*.55 && partial<.5f && R.nextInt(2)==0) { var p=add(DROP,f.a().add(any(w*.25)),f.b().normalize().scale(.5+R.nextDouble()*.7).add(any(.09)),.1+R.nextDouble()*.12,60,0xf2fbff); p.fall=.035f; }
             }
+            case SHOT -> {
+                double rise=w*4*t*(1-t),bx=f.b().x*t,by=f.b().y*t+rise,bz=f.b().z*t;
+                flat(x+bx,y+by,z+bz,1.1,0,rgba(f.color(),1,false),PUFF,q.seed,.1f,1);
+                flat(x+bx,y+by,z+bz,1.9,0,rgba(f.color(),.7f,true),GLOW,q.seed,t,1);
+                if(partial<.5f) { var p=add(PUFF,f.a().add(bx,by,bz),any(.02),.7,26,0xcfd4d8); p.alpha=.4f; p.grow=.03f; }
+            }
             case BOLT -> bolt(x,y,z,f.b(),w,rgba(f.color(),1-t*t,true),q.seed+q.age/2*7);
             default -> {}
         }
