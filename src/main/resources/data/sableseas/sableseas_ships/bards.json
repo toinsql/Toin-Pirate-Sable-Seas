@@ -1,0 +1,201 @@
+{
+  "name": {
+    "translate": "ship.sableseas.bards"
+  },
+  "model": {
+    "structure": "sableseas:ships/bards",
+    "bow": "north",
+    "waterline": 4.28,
+    "glue": [
+      [
+        [
+          4,
+          2,
+          17
+        ],
+        [
+          4,
+          3,
+          17
+        ]
+      ]
+    ]
+  },
+  "handling": {
+    "speed": 5.8,
+    "acceleration": 0.9,
+    "turn_rate": 17,
+    "draft": 5,
+    "wind_influence": 0.35
+  },
+  "behavior": {
+    "stance": "evasive",
+    "sight": 112,
+    "preferred_range": 20,
+    "courage": 0.2,
+    "patrol_radius": 500
+  },
+  "crew": [
+    {
+      "role": "captain",
+      "entity": "minecraft:villager",
+      "equipment": {
+        "head": "minecraft:magenta_carpet"
+      },
+      "names": [
+        "Maestro Sem Nota",
+        "Dona Sanfona",
+        "Zabumba",
+        "Cavaquinha"
+      ],
+      "nbt": {
+        "VillagerData": {
+          "profession": "minecraft:shepherd",
+          "level": 5,
+          "type": "minecraft:savanna"
+        }
+      }
+    },
+    {
+      "role": "helmsman",
+      "entity": "minecraft:villager",
+      "equipment": {
+        "head": "minecraft:yellow_carpet"
+      },
+      "nbt": {
+        "VillagerData": {
+          "profession": "minecraft:shepherd",
+          "level": 2,
+          "type": "minecraft:jungle"
+        }
+      }
+    },
+    {
+      "role": "marine",
+      "entity": "minecraft:villager",
+      "equipment": {
+        "head": "minecraft:cyan_carpet"
+      },
+      "nbt": {
+        "VillagerData": {
+          "profession": "minecraft:butcher",
+          "level": 2,
+          "type": "minecraft:jungle"
+        }
+      }
+    },
+    {
+      "role": "marine",
+      "entity": "minecraft:villager",
+      "equipment": {
+        "head": "minecraft:orange_carpet"
+      },
+      "nbt": {
+        "VillagerData": {
+          "profession": "minecraft:shepherd",
+          "level": 2,
+          "type": "minecraft:desert"
+        }
+      }
+    },
+    {
+      "role": "marine",
+      "entity": "minecraft:villager",
+      "equipment": {
+        "head": "minecraft:lime_carpet"
+      },
+      "nbt": {
+        "VillagerData": {
+          "profession": "minecraft:fletcher",
+          "level": 2,
+          "type": "minecraft:savanna"
+        }
+      }
+    },
+    {
+      "role": "sailor",
+      "entity": "minecraft:villager",
+      "equipment": {
+        "head": "minecraft:pink_carpet"
+      },
+      "nbt": {
+        "VillagerData": {
+          "profession": "minecraft:shepherd",
+          "level": 2,
+          "type": "minecraft:swamp"
+        }
+      }
+    }
+  ],
+  "posts": [
+    {
+      "role": "captain",
+      "pos": [
+        4,
+        5,
+        10
+      ]
+    },
+    {
+      "role": "marine",
+      "pos": [
+        5,
+        5,
+        9
+      ]
+    },
+    {
+      "role": "marine",
+      "pos": [
+        3,
+        5,
+        9
+      ]
+    },
+    {
+      "role": "marine",
+      "pos": [
+        4,
+        5,
+        8
+      ]
+    },
+    {
+      "role": "sailor",
+      "pos": [
+        5,
+        5,
+        13
+      ]
+    }
+  ],
+  "habits": [
+    {
+      "type": "sableseas:perform",
+      "range": 110,
+      "play_ticks": 1500,
+      "cooldown_ticks": 18000,
+      "effects": [
+        "minecraft:luck",
+        "minecraft:speed"
+      ],
+      "fireworks": true,
+      "shout": {
+        "translate": "message.sableseas.crew.order.party"
+      }
+    }
+  ],
+  "spawns": [
+    {
+      "type": "sea",
+      "weight": 6,
+      "biomes": [
+        "#minecraft:is_ocean"
+      ]
+    }
+  ],
+  "allegiance": {
+    "faction": "folk",
+    "hostile_to": []
+  }
+}

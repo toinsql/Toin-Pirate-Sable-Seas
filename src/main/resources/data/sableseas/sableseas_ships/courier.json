@@ -1,0 +1,149 @@
+{
+  "name": {
+    "translate": "ship.sableseas.courier"
+  },
+  "model": {
+    "structure": "sableseas:ships/courier",
+    "bow": "north",
+    "waterline": 3.58,
+    "glue": [
+      [
+        [
+          4,
+          1,
+          17
+        ],
+        [
+          4,
+          2,
+          17
+        ]
+      ]
+    ]
+  },
+  "handling": {
+    "speed": 9.6,
+    "acceleration": 1.4,
+    "turn_rate": 20,
+    "draft": 4,
+    "wind_influence": 0.35
+  },
+  "behavior": {
+    "stance": "evasive",
+    "sight": 128,
+    "preferred_range": 20,
+    "courage": 0.2,
+    "patrol_radius": 900
+  },
+  "crew": [
+    {
+      "role": "captain",
+      "entity": "minecraft:villager",
+      "equipment": {
+        "mainhand": "minecraft:paper",
+        "head": "minecraft:red_carpet"
+      },
+      "names": [
+        "Carteiro Gaivota",
+        "Carteira Albatroz",
+        "Selo Molhado",
+        "Dona Encomenda"
+      ],
+      "nbt": {
+        "VillagerData": {
+          "profession": "minecraft:librarian",
+          "level": 3,
+          "type": "minecraft:snow"
+        }
+      }
+    },
+    {
+      "role": "helmsman",
+      "entity": "minecraft:villager",
+      "nbt": {
+        "VillagerData": {
+          "profession": "minecraft:librarian",
+          "level": 2,
+          "type": "minecraft:plains"
+        }
+      }
+    },
+    {
+      "role": "sailor",
+      "entity": "minecraft:villager",
+      "count": 2,
+      "nbt": {
+        "VillagerData": {
+          "profession": "minecraft:librarian",
+          "level": 2,
+          "type": "minecraft:plains"
+        }
+      }
+    },
+    {
+      "role": "marine",
+      "entity": "minecraft:villager",
+      "equipment": {
+        "mainhand": "minecraft:writable_book",
+        "head": "minecraft:red_carpet"
+      },
+      "nbt": {
+        "VillagerData": {
+          "profession": "minecraft:cartographer",
+          "level": 2,
+          "type": "minecraft:snow"
+        }
+      }
+    },
+    {
+      "role": "lookout",
+      "entity": "minecraft:parrot",
+      "nbt": {
+        "Variant": 4
+      }
+    }
+  ],
+  "posts": [
+    {
+      "role": "captain",
+      "pos": [
+        4,
+        4,
+        5
+      ]
+    },
+    {
+      "role": "marine",
+      "pos": [
+        4,
+        4,
+        13
+      ]
+    }
+  ],
+  "habits": [
+    {
+      "type": "sableseas:deliver",
+      "news": true,
+      "letters": true,
+      "range": 120,
+      "cooldown_ticks": 30000,
+      "shout": {
+        "translate": "message.sableseas.crew.order.mail"
+      }
+    }
+  ],
+  "spawns": [
+    {
+      "type": "sea",
+      "weight": 8,
+      "biomes": [
+        "#minecraft:is_ocean"
+      ]
+    }
+  ],
+  "allegiance": {
+    "faction": "folk",
+    "hostile_to": []
+  }
+}

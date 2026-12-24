@@ -1,0 +1,166 @@
+{
+  "name": {
+    "translate": "ship.sableseas.noel"
+  },
+  "model": {
+    "structure": "sableseas:ships/noel",
+    "bow": "north",
+    "waterline": 4.0,
+    "glue": [
+      [
+        [
+          4,
+          2,
+          17
+        ],
+        [
+          4,
+          3,
+          17
+        ]
+      ]
+    ]
+  },
+  "handling": {
+    "speed": 6.4,
+    "acceleration": 1,
+    "turn_rate": 18,
+    "draft": 5,
+    "wind_influence": 0.2
+  },
+  "behavior": {
+    "stance": "evasive",
+    "sight": 128,
+    "preferred_range": 20,
+    "courage": 0.2,
+    "patrol_radius": 600
+  },
+  "crew": [
+    {
+      "role": "captain",
+      "entity": "minecraft:villager",
+      "equipment": {
+        "head": "minecraft:red_wool"
+      },
+      "names": [
+        "Papai Noel"
+      ],
+      "nbt": {
+        "VillagerData": {
+          "profession": "minecraft:butcher",
+          "level": 5,
+          "type": "minecraft:snow"
+        }
+      }
+    },
+    {
+      "role": "helmsman",
+      "entity": "minecraft:villager",
+      "equipment": {
+        "head": "minecraft:green_carpet"
+      },
+      "nbt": {
+        "VillagerData": {
+          "profession": "minecraft:toolsmith",
+          "level": 2,
+          "type": "minecraft:snow"
+        }
+      }
+    },
+    {
+      "role": "sailor",
+      "entity": "minecraft:villager",
+      "count": 2,
+      "equipment": {
+        "head": "minecraft:green_carpet"
+      },
+      "nbt": {
+        "VillagerData": {
+          "profession": "minecraft:toolsmith",
+          "level": 2,
+          "type": "minecraft:snow"
+        }
+      }
+    },
+    {
+      "role": "marine",
+      "entity": "minecraft:allay",
+      "count": 2
+    },
+    {
+      "role": "lookout",
+      "entity": "minecraft:goat",
+      "count": 2
+    }
+  ],
+  "posts": [
+    {
+      "role": "lookout",
+      "pos": [
+        5,
+        5,
+        4
+      ]
+    },
+    {
+      "role": "lookout",
+      "pos": [
+        3,
+        5,
+        4
+      ]
+    },
+    {
+      "role": "captain",
+      "pos": [
+        4,
+        5,
+        14
+      ]
+    },
+    {
+      "role": "marine",
+      "pos": [
+        6,
+        5,
+        11
+      ]
+    },
+    {
+      "role": "marine",
+      "pos": [
+        2,
+        5,
+        11
+      ]
+    }
+  ],
+  "habits": [
+    {
+      "type": "sableseas:deliver",
+      "gifts": "sableseas:chests/noel_gift",
+      "gift_count": 3,
+      "range": 130,
+      "cooldown_ticks": 24000,
+      "shout": {
+        "translate": "message.sableseas.crew.order.noel"
+      }
+    }
+  ],
+  "spawns": [
+    {
+      "type": "sea",
+      "weight": 24,
+      "biomes": [
+        "#minecraft:is_ocean"
+      ],
+      "months": [
+        12
+      ]
+    }
+  ],
+  "allegiance": {
+    "faction": "folk",
+    "hostile_to": []
+  }
+}

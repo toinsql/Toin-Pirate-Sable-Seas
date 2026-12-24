@@ -31,7 +31,8 @@ class ShipFilesTest {
                 var aboard=new ArrayList<String>();
                 for(var hand:ship.getAsJsonArray("crew")) aboard.add(hand.getAsJsonObject().get("role").getAsString());
                 assertTrue(roles.containsAll(aboard),"roles "+aboard);
-                assertTrue(aboard.containsAll(List.of("captain","helmsman","gunner","sailor")),file+" cannot sail and fight");
+                assertTrue(aboard.containsAll(List.of("captain","helmsman")),file+" cannot sail");
+                if(ship.has("gunnery")) assertTrue(aboard.containsAll(List.of("gunner","sailor")),file+" cannot fight");
             }
         }
         assertTrue(count>=3);

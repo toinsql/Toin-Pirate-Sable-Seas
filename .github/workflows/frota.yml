@@ -1,0 +1,47 @@
+# Os mesmos trabalhos de testes.yml, só para a branch frota-npc e com entrega na branch frota-ci,
+# para uma tarefa não cair nos testes da outra. Etiqueta no commit: [testes: build navios:cascos fotos:frota]
+name: frota
+on:
+  push:
+    branches: [frota-npc]
+permissions:
+  contents: write
+concurrency:
+  group: frota-${{ github.sha }}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      jobs: ${{ steps.plan.outputs.jobs }}
+    steps:
+      - id: plan
+        env:
+          MSG: ${{ github.event.head_commit.message }}
+        run: |
+          list=$(printf '%s' "$MSG" | tr '\n' ' ' | grep -o '\[testes:[^]]*\]' | sed 's/^\[testes://;s/\]$//' | tr -s ' ' '\n' | grep -E '^[A-Za-z0-9_.,:+/$-]+$' || true)
+          printf '%s\n' "${list:-build}" | sort -u | jq -R . | jq -sc . | sed 's/^/jobs=/' >> "$GITHUB_OUTPUT"
+  run:
+    needs: plan
+    name: ${{ matrix.job }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJson(needs.plan.outputs.jobs) }}
+    env:
+      JOB: ${{ matrix.job }}
+      DESTINO: frota-ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { cache-read-only: false }
+      - name: Roda
+        run: bash tools/ci.sh "$JOB"
+      - name: Entrega
+        if: ${{ !cancelled() }}
+        env:
+          TOKEN: ${{ github.token }}
+        run: bash tools/ci-entrega.sh "$JOB"

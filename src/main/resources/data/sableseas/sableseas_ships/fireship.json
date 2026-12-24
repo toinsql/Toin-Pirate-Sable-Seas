@@ -1,0 +1,126 @@
+{
+  "name": {
+    "translate": "ship.sableseas.fireship"
+  },
+  "model": {
+    "structure": "sableseas:ships/fireship",
+    "bow": "north",
+    "waterline": 3.64,
+    "glue": [
+      [
+        [
+          2,
+          1,
+          14
+        ],
+        [
+          2,
+          2,
+          14
+        ]
+      ]
+    ]
+  },
+  "handling": {
+    "speed": 9.2,
+    "acceleration": 1.6,
+    "turn_rate": 20,
+    "draft": 4,
+    "wind_influence": 0.1
+  },
+  "behavior": {
+    "stance": "aggressive",
+    "sight": 104,
+    "preferred_range": 8,
+    "courage": 1,
+    "patrol_radius": 420,
+    "give_up_ticks": 900
+  },
+  "crew": [
+    {
+      "role": "captain",
+      "entity": "minecraft:husk",
+      "equipment": {
+        "head": "minecraft:red_carpet"
+      },
+      "names": [
+        "Fagulha",
+        "Tição",
+        "Brasa Morta"
+      ],
+      "nbt": {
+        "IsBaby": false
+      }
+    },
+    {
+      "role": "helmsman",
+      "entity": "minecraft:husk",
+      "nbt": {
+        "IsBaby": false
+      }
+    },
+    {
+      "role": "marine",
+      "entity": "minecraft:creeper",
+      "count": 4
+    }
+  ],
+  "posts": [
+    {
+      "role": "captain",
+      "pos": [
+        2,
+        4,
+        3
+      ]
+    },
+    {
+      "role": "marine",
+      "pos": [
+        2,
+        4,
+        9
+      ]
+    },
+    {
+      "role": "marine",
+      "pos": [
+        2,
+        4,
+        8
+      ]
+    },
+    {
+      "role": "marine",
+      "pos": [
+        2,
+        4,
+        11
+      ]
+    }
+  ],
+  "habits": [
+    {
+      "type": "sableseas:ram",
+      "power": 3.2,
+      "fuse_range": 5
+    }
+  ],
+  "spawns": [
+    {
+      "type": "sea",
+      "weight": 3,
+      "biomes": [
+        "#minecraft:is_ocean"
+      ]
+    }
+  ],
+  "allegiance": {
+    "faction": "pirates",
+    "hostile_to": [
+      "players",
+      "merchants",
+      "navy"
+    ]
+  }
+}

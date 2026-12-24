@@ -1,0 +1,106 @@
+{
+  "name": {
+    "translate": "ship.sableseas.canoe"
+  },
+  "model": {
+    "structure": "sableseas:ships/canoe",
+    "bow": "north",
+    "waterline": 3.12,
+    "glue": [
+      [
+        [
+          2,
+          0,
+          9
+        ],
+        [
+          2,
+          1,
+          9
+        ]
+      ]
+    ]
+  },
+  "handling": {
+    "speed": 5.2,
+    "acceleration": 1.1,
+    "turn_rate": 24,
+    "draft": 3,
+    "wind_influence": 0.2
+  },
+  "behavior": {
+    "stance": "evasive",
+    "sight": 72,
+    "preferred_range": 16,
+    "courage": 0.15,
+    "patrol_radius": 260
+  },
+  "crew": [
+    {
+      "role": "captain",
+      "entity": "minecraft:villager",
+      "equipment": {
+        "head": "minecraft:green_carpet"
+      },
+      "names": [
+        "Tica das Correntes",
+        "Rumo Certo",
+        "Vô Maresia",
+        "Pé de Pato"
+      ],
+      "nbt": {
+        "VillagerData": {
+          "profession": "minecraft:cartographer",
+          "level": 3,
+          "type": "minecraft:jungle"
+        }
+      }
+    },
+    {
+      "role": "helmsman",
+      "entity": "minecraft:villager",
+      "nbt": {
+        "VillagerData": {
+          "profession": "minecraft:fisherman",
+          "level": 2,
+          "type": "minecraft:jungle"
+        }
+      }
+    }
+  ],
+  "posts": [
+    {
+      "role": "captain",
+      "pos": [
+        2,
+        3,
+        5
+      ]
+    }
+  ],
+  "habits": [
+    {
+      "type": "sableseas:guide",
+      "structures": [
+        "#minecraft:shipwreck",
+        "#minecraft:ocean_ruin",
+        "minecraft:monument"
+      ],
+      "range": 64,
+      "cooldown_ticks": 24000
+    }
+  ],
+  "spawns": [
+    {
+      "type": "sea",
+      "weight": 9,
+      "biomes": [
+        "#minecraft:is_ocean"
+      ]
+    }
+  ],
+  "allegiance": {
+    "faction": "folk",
+    "hostile_to": []
+  }
+}

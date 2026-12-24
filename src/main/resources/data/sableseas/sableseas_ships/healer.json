@@ -1,0 +1,152 @@
+{
+  "name": {
+    "translate": "ship.sableseas.healer"
+  },
+  "model": {
+    "structure": "sableseas:ships/healer",
+    "bow": "north",
+    "waterline": 4.63,
+    "glue": [
+      [
+        [
+          3,
+          2,
+          15
+        ],
+        [
+          3,
+          3,
+          15
+        ]
+      ]
+    ]
+  },
+  "handling": {
+    "speed": 5.6,
+    "acceleration": 0.9,
+    "turn_rate": 17,
+    "draft": 5,
+    "wind_influence": 0.3
+  },
+  "behavior": {
+    "stance": "evasive",
+    "sight": 112,
+    "preferred_range": 20,
+    "courage": 0.2,
+    "patrol_radius": 450
+  },
+  "crew": [
+    {
+      "role": "captain",
+      "entity": "minecraft:villager",
+      "equipment": {
+        "head": "minecraft:white_carpet"
+      },
+      "names": [
+        "Doutora Alga",
+        "Doutor Iodo",
+        "Enfermeira Brisa",
+        "Doutor Curativo"
+      ],
+      "nbt": {
+        "VillagerData": {
+          "profession": "minecraft:cleric",
+          "level": 5,
+          "type": "minecraft:snow"
+        }
+      }
+    },
+    {
+      "role": "helmsman",
+      "entity": "minecraft:villager",
+      "nbt": {
+        "VillagerData": {
+          "profession": "minecraft:cleric",
+          "level": 2,
+          "type": "minecraft:plains"
+        }
+      }
+    },
+    {
+      "role": "sailor",
+      "entity": "minecraft:villager",
+      "count": 3,
+      "equipment": {
+        "head": "minecraft:pink_carpet"
+      },
+      "nbt": {
+        "VillagerData": {
+          "profession": "minecraft:mason",
+          "level": 2,
+          "type": "minecraft:snow"
+        }
+      }
+    },
+    {
+      "role": "marine",
+      "entity": "minecraft:villager",
+      "count": 2,
+      "equipment": {
+        "head": "minecraft:white_carpet"
+      },
+      "nbt": {
+        "VillagerData": {
+          "profession": "minecraft:cleric",
+          "level": 2,
+          "type": "minecraft:snow"
+        }
+      }
+    }
+  ],
+  "posts": [
+    {
+      "role": "captain",
+      "pos": [
+        4,
+        5,
+        7
+      ]
+    },
+    {
+      "role": "marine",
+      "pos": [
+        2,
+        5,
+        7
+      ]
+    },
+    {
+      "role": "marine",
+      "pos": [
+        3,
+        5,
+        10
+      ]
+    }
+  ],
+  "habits": [
+    {
+      "type": "sableseas:heal",
+      "range": 110,
+      "cooldown_ticks": 12000,
+      "potion": "minecraft:healing",
+      "repair": true,
+      "shout": {
+        "translate": "message.sableseas.crew.order.medic"
+      }
+    }
+  ],
+  "spawns": [
+    {
+      "type": "sea",
+      "weight": 6,
+      "biomes": [
+        "#minecraft:is_ocean"
+      ]
+    }
+  ],
+  "allegiance": {
+    "faction": "folk",
+    "hostile_to": []
+  }
+}
