@@ -33,7 +33,7 @@ public interface Robbery {
     List<BlockPos> targets(Heist heist);
     /** Ticks one thief needs there. usual is what the ship file says. */
     default int effort(Heist heist,Mob thief,BlockPos at,int usual) { return usual; }
-    /** Ten times per second while a thief is busy there, with the share of the work that is done. For lockpicking bars, alarms and noise. */
+    /** Four times per second while a thief is busy there, with the share of the work that is done. For lockpicking bars, alarms and noise. */
     default void working(Heist heist,Mob thief,BlockPos at,double done) {}
     /** Takes something from there. What comes back travels in the thief's bag, falls with them and ends up in their hold. */
     List<ItemStack> take(Heist heist,Mob thief,BlockPos at);

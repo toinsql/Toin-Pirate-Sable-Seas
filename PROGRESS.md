@@ -1,5 +1,16 @@
 # Sable Seas - Progress
 
+## 24/12/2026 — Frota de 14 navios de NPC com vida própria na 0.11.0-frota
+
+Em `frota-npc`, a partir de `5b5957aa` (`navios-tripulados`). [Guia, roubo e como criar os seus](docs/FROTA_NPC.md).
+
+- Quatorze navios novos em 13 cascos desenhados por código (`tools/ships/frota.py`), de 109 blocos pra cima: canoa, pesqueiro, correio, mercearia, hospital, guarda-costeira, caçador de monstros, bardos, Papai Noel em dezembro, bote e veleiro de ladrões, contrabandista, lancha canhoneira e brulote.
+- `habits` no arquivo do navio diz o que ele faz: roubar, pescar, entregar, vender, curar, tocar, guiar, explodir, caçar e guardar. Outro mod registra os seus com `SeaCrewApi.registerHabit`.
+- Tripulação pula de um navio pro outro (`Gangway`), anda no convés alheio e volta. O piloto encosta e fica do lado.
+- Roubo é uma peça trocável: `Robbery` decide o que, quanto e o que acontece. Troca por arquivo, por config pra todos ou por evento, com comandos e tags pra quem não quer código.
+- Pedido de socorro, guarda que responde, jogador procurado, escolta em formação e cartas entre jogadores, salvos em `SeaLedger`.
+- Mudou em arquivos que já existiam: a lista está em `docs/notes/FROTA.md`.
+
 ## 24/12/2026 — Casco, navios, ondas e monstros juntos na 0.10.0
 
 Em `navios-tripulados`, com o merge de `ondas-e-praias` (`6934ac3`) e `monstros-e-eventos` (`e6597b5`). [O que mudou por causa da junção](docs/notes/JUNCAO.md).

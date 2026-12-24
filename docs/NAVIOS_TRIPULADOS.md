@@ -14,7 +14,9 @@ Use a 0.7.0 ou mais nova em servidor. O 0.6.0 fecha o jogo de quem entra no mund
 
 Outros comandos: `ship strike` faz a tripulação mais próxima se render, `ship disband` transforma o navio em comum na hora e `ship hire` contrata os mobs em volta de você pro navio em que você está.
 
-Os três prontos são `sableseas:corsair` (corsário), `sableseas:merchant` (mercador) e `sableseas:ghost` (**Navio amaldiçoado**, só de noite). O Navio fantasma translúcido é outra coisa: é um [evento](MONSTROS_E_EVENTOS.md#os-eventos) e não dá pra tomar. Um não surge sozinho enquanto o outro está por perto.
+Desde a 0.11.0 há mais 14 navios, quase todos pequenos: pesca, correio, mercearia, hospital, bardos, guarda-costeira, ladrões e outros. [Quem é quem, e como ligar os ladrões ao seu sistema de roubo](FROTA_NPC.md).
+
+Os três primeiros são `sableseas:corsair` (corsário), `sableseas:merchant` (mercador) e `sableseas:ghost` (**Navio amaldiçoado**, só de noite). O Navio fantasma translúcido é outra coisa: é um [evento](MONSTROS_E_EVENTOS.md#os-eventos) e não dá pra tomar. Um não surge sozinho enquanto o outro está por perto.
 
 Desde a 0.10.0 o capitão põe a proa ou a popa na onda gigante, foge de redemoinho e erupção e atira em monstro mergulhado mirando na parte que está fora d'água.
 
@@ -75,6 +77,9 @@ Ponha lastro no fundo do porão. Com tripulação o piloto ajuda a manter o navi
 | `crew.role` | `captain`, `helmsman`, `gunner`, `sailor`, `lookout`, `marine` |
 | `crew.entity` | Qualquer mob, de qualquer mod |
 | `spawns.type` | `sea`, `structure` ou `position` |
+| `spawns.months` | Meses do ano em que esse surgimento vale, de 1 a 12 |
+| `habits` | O que ele faz além de navegar e lutar. [Lista](FROTA_NPC.md#criar-navios-com-hábitos) |
+| `escorts` | Navios que surgem junto e andam em formação |
 
 `/reload` relê tudo. Um arquivo com o mesmo id de um navio do mod substitui o do mod.
 

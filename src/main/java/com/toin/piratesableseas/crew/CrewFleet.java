@@ -170,6 +170,8 @@ public final class CrewFleet {
         var by=event.getSource().getEntity();
         crew.provoke(by);
         if(by instanceof ServerPlayer player && CrewConfig.lawful(crew.faction())) SeaLedger.crime(player,event.getEntity().isDeadOrDying()?4:.5);
+        // One pirate less at sea makes up for something.
+        else if(by instanceof ServerPlayer player && crew.def!=null && event.getEntity().isDeadOrDying()) SeaLedger.crime(player,-1);
         if(by instanceof LivingEntity foe && crewOf(foe)==null && foe.distanceToSqr(event.getEntity())<64) crew.defend(foe);
     }
     static void impact(ProjectileImpactEvent event) {

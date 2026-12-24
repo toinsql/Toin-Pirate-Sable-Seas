@@ -20,9 +20,9 @@ public final class CrewConfig {
         enabled=b.comment("Liga a tripulação. Desligado, os navios já criados viram navios comuns.").define("enabled",true);
         natural=b.comment("Permite que navios surjam sozinhos no mar.").define("natural_spawning",true);
         interval=b.comment("Ticks entre as tentativas de surgimento.").defineInRange("spawn_interval",1200,20,1_000_000);
-        chance=b.comment("Chance de cada tentativa, por jogador perto do mar.").defineInRange("spawn_chance",.12,0,1);
-        limit=b.comment("Navios tripulados carregados ao mesmo tempo, por dimensão.").defineInRange("ship_limit",6,0,256);
-        distance=b.comment("Distância mínima entre dois navios que surgem sozinhos, em blocos.").defineInRange("spacing",320,0,10_000);
+        chance=b.comment("Chance de cada tentativa, por jogador perto do mar.").defineInRange("spawn_chance",.2,0,1);
+        limit=b.comment("Navios tripulados carregados ao mesmo tempo, por dimensão.").defineInRange("ship_limit",8,0,256);
+        distance=b.comment("Distância mínima entre dois navios que surgem sozinhos, em blocos.").defineInRange("spacing",240,0,10_000);
         blocked=b.comment("Navios que nunca surgem sozinhos, por exemplo [\"sableseas:corsair\"].")
                 .defineListAllowEmpty("blocked",List.of(),()->"",o->o instanceof String);
         b.pop().push("combat");
@@ -44,7 +44,7 @@ public final class CrewConfig {
         robber=b.comment("Sistema de roubo que vale para todos os navios ladrões, por exemplo \"meusmp:roubo\". Vazio usa o que cada navio pede.").define("system","");
         b.pop().comment("A guarda-costeira e quem ela procura.").push("law");
         law=b.comment("Atacar navios do bem deixa o jogador procurado pela guarda.").define("enabled",true);
-        wanted=b.comment("Pontos para a guarda começar a caçar. Cada acerto vale meio, cada morte quatro, e um ponto some por minuto.").defineInRange("wanted_points",5.,.5,1000);
+        wanted=b.comment("Pontos para a guarda começar a caçar. Cada acerto vale meio, cada morte quatro, e um ponto some por minuto ou por pirata derrotado.").defineInRange("wanted_points",5.,.5,1000);
         lawful=b.comment("Facções protegidas pela guarda.").defineListAllowEmpty("lawful_factions",List.of("folk","merchants","navy","hunters"),()->"",o->o instanceof String);
         b.pop().comment("Correio, cura, festa, loja e outras visitas.").push("visits");
         visits=b.comment("Multiplica o tempo entre duas visitas do mesmo tipo de navio.").defineInRange("cooldown",1.,0,100);
