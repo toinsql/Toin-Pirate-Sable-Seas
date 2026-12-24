@@ -1,0 +1,22 @@
+// Navios de verdade na água que se move, sem tela.
+// tools/ship-test/fetch-cannons.sh run/cannons
+// ./gradlew -I tools/water/verify-water.gradle runWaterTrial -Ptests=pancada,viagem --no-daemon
+gradle.beforeProject { project ->
+    project.pluginManager.withPlugin('net.neoforged.moddev') {
+        project.sourceSets.main.java.srcDirs('tools/ship-test', 'tools/water/trial')
+        def dir = project.layout.buildDirectory.dir("water-trial/${System.currentTimeMillis()}")
+        def mods = project.tasks.register('prepareWaterTrial', Copy) {
+            from('run/mods') { include 'create*.jar', 'sable*.jar', 'player-animation*.jar' }
+            from('run/cannons') { include '*.jar' }
+            into(dir.map { it.dir('mods') })
+        }
+        project.neoForge.runs.create('waterTrial') {
+            type = 'gameTestServer'
+            gameDirectory.set(dir)
+            systemProperty('neoforge.enabledGameTestNamespaces', 'sableseas_agua,minecraft')
+            systemProperty('sableseas.waterTrials', project.findProperty('tests')?.toString() ?: '')
+            systemProperty('sableseas.waterEverywhere', 'true')
+            taskBefore(mods)
+        }
+    }
+}

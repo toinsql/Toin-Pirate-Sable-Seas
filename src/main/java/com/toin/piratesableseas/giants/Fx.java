@@ -45,11 +45,17 @@ public record Fx(Kind kind,Vec3 a,Vec3 b,float power,int color,int life,int enti
     /** Set by the client. */
     public static Consumer<Fx> show=f->{};
     @Override public Type<Fx> type() { return TYPE; }
-    void handle(IPayloadContext context) { context.enqueueWork(()->show.accept(this)); }
+    void handle(IPayloadContext context) { context.enqueueWork(()->{ water(context.player().level()); show.accept(this); }); }
+    /** A crown of water leaves a crater, and rings that run. Both sides get them from the same cue. */
+    private void water(net.minecraft.world.level.Level level) {
+        if(kind==Kind.SPLASH && Math.abs(a.y-level.getSeaLevel())<9) com.toin.piratesableseas.water.LiveWater.splash(level,a.x,a.z,Math.max(2,power*.55),Math.min(4.6,power*.22));
+    }
 
     /** b is relative to a for the ones with an end, so that floats stay exact far from spawn. */
     public static void send(ServerLevel level,Kind kind,Vec3 a,Vec3 b,double power,int color,int life,int entity) {
-        PacketDistributor.sendToPlayersNear(level,null,a.x,a.y,a.z,220,new Fx(kind,a,b,(float)power,color,life,entity));
+        var cue=new Fx(kind,a,b,(float)power,color,life,entity);
+        cue.water(level);
+        PacketDistributor.sendToPlayersNear(level,null,a.x,a.y,a.z,220,cue);
     }
     public static void send(ServerLevel level,Kind kind,Vec3 a,Vec3 b,double power,int color,int life) { send(level,kind,a,b,power,color,life,0); }
     public static void send(ServerLevel level,Kind kind,Vec3 a,double power) { send(level,kind,a,Vec3.ZERO,power,0xffffff,20,0); }

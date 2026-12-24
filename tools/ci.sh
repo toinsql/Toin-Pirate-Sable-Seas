@@ -8,11 +8,13 @@
 #   casco+toras[:testes]        o mesmo com #minecraft:logs quebrada
 #   praia[:soltos,cascos]       a física da onda na praia
 #   junto[:onda,ancorado]       casco, ondas, navios e monstros no mesmo lugar
+#   fisica[:pancada,viagem]     navios na água que se move
 #   rede, rede+monstros         dois clientes no mesmo mundo
 #   galeria:sea[+iris]          galerias antigas do casco e do mar
 #   fotos:cena                  cenas dos navios; fotos+pacote:slug/cena com shader; fotos+mod:slug/cena com outro mod
 #   ondas:cena[+iris|+slug]     cenas da praia
 #   monstros:cena               cenas dos gigantes e eventos; monstros+iris:cena; monstros+pacote:slug/cena
+#   agua:cena                   cenas da água que se move, filmadas; agua+iris:cena; agua+pacote:slug/cena
 #   encontro:cena               cenas da junção; encontro+pacote:slug/cena
 set -uo pipefail
 JOB=$1 kind=${1%%:*} what=
@@ -50,7 +52,7 @@ run() {
   done
 }
 screen=()
-case "$kind" in fotos*|rede*|galeria|ondas|monstros*|encontro*)
+case "$kind" in agua*|fotos*|rede*|galeria|ondas|monstros*|encontro*)
   sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils libopenal1 pngquant ffmpeg >/dev/null
   export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe ALSOFT_DRIVERS=null
   screen=(xvfb-run -a -s "-screen 0 1280x720x24") ;;
@@ -71,6 +73,7 @@ case "$kind" in
     [ "$kind" = casco+toras ] && extra=(-PbrokenLogs)
     run 1500 tools/verify-ships.gradle runShipTest -Psuite=sea "-Ptests=$what" "${extra[@]}" ;;
   praia) run 1800 tools/surf/verify-surf.gradle runSurfTrial "-Ptests=$what" ;;
+  fisica) run 1800 tools/water/verify-water.gradle runWaterTrial "-Ptests=$what" ;;
   junto) run 1800 tools/juncao/verify-junto.gradle runJointTrial "-Ptests=$what" ;;
   rede) lan tools/verify-lan.gradle ;;
   rede+monstros) lan tools/giants/verify-giants-lan.gradle ;;
@@ -101,6 +104,11 @@ case "$kind" in
     extra=(); [ "$kind" = monstros+iris ] && extra=(-Pshaders)
     if [ "$kind" = monstros+pacote ]; then python3 tools/giants/shader-profile.py "${what%%/*}" build/giant-gallery | tee out/pacote.txt; what=${what#*/}; extra=(-Pshaders -Prate=5); fi
     run 2400 tools/giants/verify-giants.gradle runGiantGallery "-Pscene=$what" "${extra[@]}"; shots=build/giant-gallery/screenshots ;;
+  agua|agua+iris|agua+pacote)
+    # Um quadro por tick: o jogo espera o desenho.
+    extra=(-Prate=4); [ "$kind" = agua+iris ] && extra=(-Prate=4 -Pshaders)
+    if [ "$kind" = agua+pacote ]; then python3 tools/giants/shader-profile.py "${what%%/*}" build/giant-gallery | tee out/pacote.txt; what=${what#*/}; extra=(-Pshaders -Prate=4); fi
+    run 2700 tools/giants/verify-giants.gradle runGiantGallery "-Pscene=agua_$what" "${extra[@]}"; shots=build/giant-gallery/screenshots ;;
   encontro|encontro+pacote)
     extra=()
     # As cenas filmadas guardam um quadro por tick: o jogo tem que esperar o desenho.
@@ -118,7 +126,7 @@ for first in out/fotos/*-q0000.png; do
 done
 find out/fotos -name '*.png' -print0 | xargs -0 -r -n 20 -P 4 pngquant --force --ext .png --quality 75-95 --speed 4 || true
 find build -path '*crash-reports*' -name '*.txt' -exec cp {} out/ \; || true
-grep -hE 'NAVIOS|^MAR |PRAIA|ONDAS|MONSTROS|JUNTO|REDE|SEA_|GameTest|FAIL|PASS|tests? (passed|failed)|Exception|Caused by|at com.toin|error:|^exit' out/run.log out/lan.log out/Host.log out/Guest.log 2>/dev/null | grep -v 'at java\.' | cut -c1-600 > out/resumo.txt || true
+grep -hE 'NAVIOS|^MAR |PRAIA|ONDAS|MONSTROS|JUNTO|^AGUA |REDE|SEA_|GameTest|FAIL|PASS|tests? (passed|failed)|Exception|Caused by|at com.toin|error:|^exit' out/run.log out/lan.log out/Host.log out/Guest.log 2>/dev/null | grep -v 'at java\.' | cut -c1-600 > out/resumo.txt || true
 echo "::group::resumo"; tail -400 out/resumo.txt; echo "::endgroup::"
 echo "==== falhas"
 bad=$(cat out/resumo.txt out/run.log out/lan.log 2>/dev/null | grep -E 'FAIL|required tests failed|^exit [0-9]|^BUILD FAILED' | cut -c1-400 | sort -u | tail -40)

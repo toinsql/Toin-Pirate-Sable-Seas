@@ -22,10 +22,12 @@ public final class NavalPhysics {
     private static final double BORE=1.4;
     /** Share of the pull and push of a beach that a hull takes on at once. The water around it speeds up and slows down as a whole. */
     private static final double SURGE=.6;
+    /** How soon a hull goes along with water that runs past it, per second. A slap of the sea moves the whole ship. */
+    private static final double RUSH=1.5;
     private static final Map<ServerSubLevel,State> states=new WeakHashMap<>();
     private static final class State {
-        double protection,surfX,surfZ;
-        long surfTick;
+        double protection,surfX,surfZ,runX,runZ;
+        long surfTick,runTick;
         boolean mounted;
         BlockPos exposed;
         double drag;
@@ -172,7 +174,7 @@ public final class NavalPhysics {
         var water=new Forces(); var lava=new Forces();
         double wet=0,front=0,side=0,wetLava=0,total=0,mass=data.getMass();
         // Stiffness and damping of the waterline, used to keep light rafts stable at 20 ticks per second.
-        double stiff=0,damp=0,stiffTurn=0,dampTurn=0,rise=0,flowX=0,flowZ=0,solid=0,awash=0,slideX=0,slideZ=0,surfX=0,surfZ=0;
+        double stiff=0,damp=0,stiffTurn=0,dampTurn=0,rise=0,flowX=0,flowZ=0,solid=0,awash=0,slideX=0,slideZ=0,surfX=0,surfZ=0,runX=0,runZ=0,twist=0;
         boolean beach=false;
         var sea=SeaField.of(l,ship);
         double scale=Math.abs(t[7]*t[8]*t[9]);
@@ -201,6 +203,10 @@ public final class NavalPhysics {
                 stiff+=k;stiffTurn+=k*arm;
             }
             total+=dv;rise+=dv*sea.vy;
+            if(sea.runs){
+                runX+=dv*sea.runX;runZ+=dv*sea.runZ;
+                twist+=density*dv*(r.z*sea.runX-r.x*sea.runZ);
+            }
             if(sea.surf){
                 beach=true;
                 surfX+=dv*sea.breakers.flowX;surfZ+=dv*sea.breakers.flowZ;
@@ -280,6 +286,22 @@ public final class NavalPhysics {
             double share=SURGE*Math.min(1,total/mass)/DT*mass;
             if(steady)water.f.add(share*Math.clamp(surfX-state.surfX,-.5,.5),0,share*Math.clamp(surfZ-state.surfZ,-.5,.5));
             state.surfX=surfX;state.surfZ=surfZ;state.surfTick=l.getGameTime();
+        }
+        if(sea.runs){
+            double push=com.toin.piratesableseas.water.WaterConfig.ships();
+            runX*=push/total;runZ*=push/total;
+            relative.sub(runX,0,runZ);
+            // The water around the hull speeds up as a whole and takes it along, then drags it on for as long as it runs.
+            boolean steady=state.runTick==l.getGameTime()-1;
+            double share=SURGE*Math.min(1,total/mass)/DT*mass,rush=RUSH*Math.min(1,total/mass)*mass,run=Math.hypot(runX,runZ);
+            if(steady)water.f.add(share*Math.clamp(runX-state.runX,-.6,.6),0,share*Math.clamp(runZ-state.runZ,-.6,.6));
+            if(run>.02){
+                double along=(v.x*runX+v.z*runZ)/run,gap=Math.clamp(run-along,0,run);
+                water.f.add(rush*gap*runX/run,0,rush*gap*runZ/run);
+                // One end feels it more than the other and the ship swings.
+                water.moment.y+=RUSH*push*twist*.5;
+            }
+            state.runX=runX;state.runZ=runZ;state.runTick=l.getGameTime();
         }
         var bow=q.transform(shape.longZ?new Vector3d(0,0,1):new Vector3d(1,0,0));
         bow.y=0;

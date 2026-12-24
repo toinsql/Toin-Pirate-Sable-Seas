@@ -31,6 +31,7 @@ final class GiantScenes {
         if(scene.equals("abordagem")) { boarding(); return; }
         if(scene.equals("estrelas")) { stars(); return; }
         if(scene.startsWith("evento_")) { event(scene.substring(7)); return; }
+        if(scene.startsWith("agua_")) { WaterScenes.write(scene.substring(5)); return; }
         if(scene.startsWith("encontro_")) { JointScenes.write(scene.substring(9)); return; }
         say("FAIL cena desconhecida "+scene);
     }

@@ -1,0 +1,49 @@
+# Compila e testa a branch da água que se move. Igual a testes.yml, com resultados em agua-ci para não misturar.
+# O texto do commit diz o que rodar, uma máquina por palavra:   [agua: build mar navios casco:ancora,porto fotos:retrato]
+# A lista de trabalhos e o que cada um faz está em tools/ci.sh. Sem a etiqueta, só compila.
+# Os resultados vão para a branch agua-ci, uma pasta por trabalho.
+name: agua
+on:
+  push:
+    branches: [agua-viva]
+permissions:
+  contents: write
+concurrency:
+  group: agua-${{ github.sha }}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      jobs: ${{ steps.plan.outputs.jobs }}
+    steps:
+      - id: plan
+        env:
+          MSG: ${{ github.event.head_commit.message }}
+        run: |
+          list=$(printf '%s' "$MSG" | tr '\n' ' ' | grep -o '\[agua:[^]]*\]' | sed 's/^\[agua://;s/\]$//' | tr -s ' ' '\n' | grep -E '^[A-Za-z0-9_.,:+/$-]+$' || true)
+          printf '%s\n' "${list:-build}" | sort -u | jq -R . | jq -sc . | sed 's/^/jobs=/' >> "$GITHUB_OUTPUT"
+  run:
+    needs: plan
+    name: ${{ matrix.job }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJson(needs.plan.outputs.jobs) }}
+    env:
+      JOB: ${{ matrix.job }}
+      RESULTADOS: agua-ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { cache-read-only: false }
+      - name: Roda
+        run: bash tools/ci.sh "$JOB"
+      - name: Entrega
+        if: ${{ !cancelled() }}
+        env:
+          TOKEN: ${{ github.token }}
+        run: bash tools/ci-entrega.sh "$JOB"
