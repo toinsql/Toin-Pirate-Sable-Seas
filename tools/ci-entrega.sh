@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Põe out/ na pasta deste trabalho dentro da branch testes-ci. Muitas máquinas escrevem nela, então tenta de novo quando perde a vez.
+# Põe out/ na pasta deste trabalho dentro da branch testes-ci (ou a que RESULTADOS disser). Muitas máquinas escrevem nela, então tenta de novo quando perde a vez.
 set -uo pipefail
-JOB=$1
+JOB=$1 branch=${RESULTADOS:-testes-ci}
 [ "${JOB%%:*}" = build ] && cp build/libs/*.jar out/ 2>/dev/null
 mkdir -p out; find out -size +60M -delete; gzip -f out/run.log out/build.log out/Host.log out/Guest.log 2>/dev/null
 echo "$GITHUB_SHA" > out/commit.txt
@@ -15,13 +15,13 @@ tree=$(git write-tree)
 for i in $(seq 1 15); do
   rm -f .git/index
   parent=
-  if git fetch -q --depth 1 --filter=blob:none origin testes-ci 2>/dev/null; then
+  if git fetch -q --depth 1 --filter=blob:none origin "$branch" 2>/dev/null; then
     git read-tree FETCH_HEAD; parent="-p $(git rev-parse FETCH_HEAD)"
     git rm -r -q --cached --ignore-unmatch "$name" >/dev/null
   fi
   git read-tree --prefix="$name/" "$tree"
   c=$(git commit-tree "$(git write-tree --missing-ok)" $parent -m "$JOB em ${GITHUB_SHA:0:8}")
-  git push -q origin "$c:refs/heads/testes-ci" && exit 0
+  git push -q origin "$c:refs/heads/$branch" && exit 0
   sleep $((RANDOM%8+2))
 done
 exit 1

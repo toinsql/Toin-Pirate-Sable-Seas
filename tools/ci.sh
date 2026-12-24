@@ -13,6 +13,8 @@
 #   fotos:cena                  cenas dos navios; fotos+pacote:slug/cena com shader; fotos+mod:slug/cena com outro mod
 #   ondas:cena[+iris|+slug]     cenas da praia
 #   monstros:cena               cenas dos gigantes e eventos; monstros+iris:cena; monstros+pacote:slug/cena
+#   manobras[:calado,re]       altura na água, ré, velas e estações, em servidor; manobras+toras com #minecraft:logs quebrada
+#   cena:nome                   cenas das velas e das estações; cena+iris:nome; cena+pacote:slug/nome
 #   encontro:cena               cenas da junção; encontro+pacote:slug/cena
 set -uo pipefail
 JOB=$1 kind=${1%%:*} what=
@@ -50,7 +52,7 @@ run() {
   done
 }
 screen=()
-case "$kind" in fotos*|rede*|galeria|ondas|monstros*|encontro*)
+case "$kind" in fotos*|rede*|galeria|ondas|monstros*|encontro*|cena*)
   sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils libopenal1 pngquant ffmpeg >/dev/null
   export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe ALSOFT_DRIVERS=null
   screen=(xvfb-run -a -s "-screen 0 1280x720x24") ;;
@@ -72,6 +74,14 @@ case "$kind" in
     run 1500 tools/verify-ships.gradle runShipTest -Psuite=sea "-Ptests=$what" "${extra[@]}" ;;
   praia) run 1800 tools/surf/verify-surf.gradle runSurfTrial "-Ptests=$what" ;;
   junto) run 1800 tools/juncao/verify-junto.gradle runJointTrial "-Ptests=$what" ;;
+  manobras|manobras+toras)
+    extra=(); [ "$kind" = manobras+toras ] && extra=(-PbrokenLogs)
+    run 1800 tools/manobras/verify.gradle runManeuverTrial "-Ptests=$what" "${extra[@]}" ;;
+  cena|cena+iris|cena+pacote)
+    extra=(); [ "$kind" = cena+iris ] && extra=(-Pshaders)
+    if [ "$kind" = cena+pacote ]; then python3 tools/giants/shader-profile.py "${what%%/*}" build/maneuver-gallery | tee out/pacote.txt; what=${what#*/}; extra=(-Pshaders -Prate=5); fi
+    case "$what" in *filme*) extra+=(-Prate=4) ;; esac
+    run 2700 tools/manobras/verify.gradle runManeuverGallery "-Pscene=$what" "${extra[@]}"; shots=build/maneuver-gallery/screenshots ;;
   rede) lan tools/verify-lan.gradle ;;
   rede+monstros) lan tools/giants/verify-giants-lan.gradle ;;
   galeria)
@@ -118,7 +128,7 @@ for first in out/fotos/*-q0000.png; do
 done
 find out/fotos -name '*.png' -print0 | xargs -0 -r -n 20 -P 4 pngquant --force --ext .png --quality 75-95 --speed 4 || true
 find build -path '*crash-reports*' -name '*.txt' -exec cp {} out/ \; || true
-grep -hE 'NAVIOS|^MAR |PRAIA|ONDAS|MONSTROS|JUNTO|REDE|SEA_|GameTest|FAIL|PASS|tests? (passed|failed)|Exception|Caused by|at com.toin|error:|^exit' out/run.log out/lan.log out/Host.log out/Guest.log 2>/dev/null | grep -v 'at java\.' | cut -c1-600 > out/resumo.txt || true
+grep -hE 'MANOBRA|NAVIOS|^MAR |PRAIA|ONDAS|MONSTROS|JUNTO|REDE|SEA_|GameTest|FAIL|PASS|tests? (passed|failed)|Exception|Caused by|at com.toin|error:|^exit' out/run.log out/lan.log out/Host.log out/Guest.log 2>/dev/null | grep -v 'at java\.' | cut -c1-600 > out/resumo.txt || true
 echo "::group::resumo"; tail -400 out/resumo.txt; echo "::endgroup::"
 echo "==== falhas"
 bad=$(cat out/resumo.txt out/run.log out/lan.log 2>/dev/null | grep -E 'FAIL|required tests failed|^exit [0-9]|^BUILD FAILED' | cut -c1-400 | sort -u | tail -40)

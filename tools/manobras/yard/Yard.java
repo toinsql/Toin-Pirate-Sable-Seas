@@ -1,0 +1,171 @@
+package com.toin.piratesableseas.navigation;
+
+import dev.ryanhcode.sable.api.SubLevelAssemblyHelper;
+import dev.ryanhcode.sable.companion.math.BoundingBox3i;
+import dev.ryanhcode.sable.sublevel.ServerSubLevel;
+import java.util.*;
+import net.minecraft.core.*;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.*;
+import org.joml.Vector3d;
+
+/** Navios como um jogador faria: casco de tábuas de um bloco, conveses, cabine, mastros e tralha. A proa olha para o norte. */
+public final class Yard {
+    private Yard() {}
+
+    /** Blocos, a altura do topo do convés a partir do fundo e o que mais a prova precisa saber. */
+    public static final class Plan {
+        public final String name;
+        public final Map<BlockPos,BlockState> blocks=new LinkedHashMap<>();
+        public final int length,beam,depth;
+        Plan(String name,int length,int beam,int depth) { this.name=name; this.length=length; this.beam=beam; this.depth=depth; }
+        public void put(int x,int y,int z,Block b) { put(x,y,z,b.defaultBlockState()); }
+        public void put(int x,int y,int z,BlockState s) { blocks.put(new BlockPos(x,y,z),s); }
+        public void clear(int x,int y,int z) { blocks.remove(new BlockPos(x,y,z)); }
+        public boolean has(int x,int y,int z) { return blocks.containsKey(new BlockPos(x,y,z)); }
+        int bow() { return -length/2; }
+        int stern() { return bow()+length-1; }
+        /** Meia boca: proa em curva, meio cheio, popa mais fina, fundo mais estreito. */
+        int half(int y,int z) {
+            double t=(z-bow())/(double)(length-1);
+            double plan=t<.32?Math.pow(t/.32,.55):t<.85?1:1-.35*(t-.85)/.15;
+            double section=beam<5?1:y==0?.55:y==1?.78:y==2?.92:1;
+            return Math.max(0,(int)Math.round(beam/2*plan*section));
+        }
+        boolean hull(int x,int y,int z) { return y>=0 && y<depth && z>=bow() && z<=stern() && Math.abs(x)<=half(y,z); }
+        boolean shell(int x,int y,int z) {
+            return hull(x,y,z) && !(hull(x+1,y,z) && hull(x-1,y,z) && hull(x,y,z+1) && hull(x,y,z-1) && hull(x,y-1,z));
+        }
+    }
+
+    static Plan hull(String name,int length,int beam,int depth,int... decks) {
+        var p=new Plan(name,length,beam,depth);
+        for(int y=0;y<depth;y++) for(int z=p.bow();z<=p.stern();z++) for(int x=-beam/2;x<=beam/2;x++) {
+            if(!p.hull(x,y,z)) continue;
+            int level=y;
+            boolean deck=y==depth-1 || Arrays.stream(decks).anyMatch(d->d==level);
+            if(p.shell(x,y,z)) p.put(x,y,z,y==0?Blocks.DARK_OAK_PLANKS:y==depth-1?Blocks.STRIPPED_SPRUCE_LOG:Blocks.SPRUCE_PLANKS);
+            else if(deck) p.put(x,y,z,Blocks.OAK_PLANKS);
+        }
+        return p;
+    }
+    /** Borda falsa de tábua com cerca em cima, e a escotilha com escada. */
+    static void fittings(Plan p,boolean fence) {
+        int d=p.depth;
+        for(int z=p.bow();z<=p.stern();z++) for(int x=-p.beam/2;x<=p.beam/2;x++) {
+            if(!p.hull(x,d-1,z)) continue;
+            boolean edge=!p.hull(x+1,d-1,z) || !p.hull(x-1,d-1,z) || !p.hull(x,d-1,z+1) || !p.hull(x,d-1,z-1);
+            if(!edge) continue;
+            p.put(x,d,z,Blocks.DARK_OAK_PLANKS);
+            if(fence) p.put(x,d+1,z,Blocks.DARK_OAK_FENCE);
+        }
+        if(d<5) return;
+        for(int y=1;y<d;y++) { p.put(0,y,2,Blocks.STRIPPED_SPRUCE_LOG); p.put(0,y,1,Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING,Direction.NORTH)); }
+    }
+    static void cabin(Plan p,int from,int floors) {
+        int d=p.depth;
+        for(int f=0;f<floors;f++) for(int z=from+f*3;z<=p.stern();z++) for(int x=-p.beam/2;x<=p.beam/2;x++) {
+            if(!p.hull(x,d-1,z)) continue;
+            boolean edge=!p.hull(x+1,d-1,z) || !p.hull(x-1,d-1,z) || z==from+f*3 || z==p.stern();
+            int y=d+f*4;
+            if(edge) for(int i=0;i<3;i++) p.put(x,y+i,z,i==1 && (x+z)%3==0?Blocks.GLASS_PANE:Blocks.SPRUCE_PLANKS);
+            p.put(x,y+3,z,Blocks.OAK_PLANKS);
+            if(edge && f==floors-1) p.put(x,y+4,z,Blocks.DARK_OAK_FENCE);
+        }
+        p.clear(0,d,from); p.clear(0,d+1,from);
+    }
+    /** Mastro de toras com pano de lã, do jeito que quem não usa o aparelho do mod faz. */
+    static void woolMast(Plan p,int z,int high,int width,int height) {
+        for(int y=p.depth;y<p.depth+high;y++) p.put(0,y,z,Blocks.STRIPPED_OAK_LOG);
+        int top=p.depth+high-2;
+        for(int x=-width/2;x<=width/2;x++) {
+            p.put(x,top,z-1,Blocks.OAK_FENCE);
+            for(int i=1;i<=height;i++) p.put(x,top-i,z-1,Blocks.WHITE_WOOL);
+        }
+    }
+    static void clutter(Plan p) {
+        int d=p.depth;
+        for(int i=0;i<3;i++) { p.put(-1,1,i*2-4,Blocks.CHEST); p.put(1,1,i*2-4,Blocks.BARREL); }
+        p.put(-1,1,6,Blocks.CRAFTING_TABLE); p.put(1,1,6,Blocks.FURNACE); p.put(1,1,7,Blocks.ANVIL); p.put(-1,1,7,Blocks.GRINDSTONE);
+        for(int z=p.bow()+4;z<p.stern();z+=6) for(int s=-1;s<=1;s+=2) if(p.has(s*p.half(d-1,z),d+1,z)) p.put(s*p.half(d-1,z),d+2,z,Blocks.LANTERN);
+    }
+    static Block mod(String id) { return BuiltInRegistries.BLOCK.get(ResourceLocation.parse(id)); }
+    static void guns(Plan p,int y,int from,int to) {
+        for(int z=from;z<=to;z+=4) for(int s=-1;s<=1;s+=2) {
+            int edge=p.half(p.depth-1,z);
+            for(int i=0;i<4;i++) {
+                var b=mod("createbigcannons:cast_iron_cannon_"+(i==3?"end":i==2?"chamber":"barrel"));
+                p.put(s*(edge-i),y+1,z,b==Blocks.AIR?Blocks.IRON_BLOCK:b);
+            }
+            p.put(s*(edge-2),y,z,Blocks.STRIPPED_DARK_OAK_LOG);
+        }
+    }
+
+    public static Plan sloop() {
+        var p=hull("chalupa",17,7,4);
+        fittings(p,true);
+        cabin(p,4,1);
+        woolMast(p,-2,12,7,7);
+        return p;
+    }
+    public static Plan brig(String name) {
+        var p=hull(name,33,11,7,3);
+        fittings(p,true);
+        cabin(p,8,2);
+        woolMast(p,-8,16,9,9);
+        woolMast(p,2,19,11,11);
+        clutter(p);
+        return p;
+    }
+    public static Plan galleon() {
+        var p=hull("galeao",45,15,9,3,6);
+        fittings(p,true);
+        cabin(p,11,3);
+        woolMast(p,-13,18,11,10);
+        woolMast(p,-1,23,15,13);
+        woolMast(p,10,17,11,9);
+        clutter(p);
+        guns(p,9,-10,6);
+        return p;
+    }
+    public static Plan plan(String kind) {
+        return switch(kind) {
+            case "casco_vazio" -> hull(kind,33,11,7);
+            case "chalupa" -> sloop();
+            case "brigue" -> brig(kind);
+            case "brigue_canhoes" -> { var p=brig(kind); guns(p,7,-10,4); yield p; }
+            case "brigue_pedra" -> { var p=brig(kind); for(int z=p.bow();z<=p.stern();z++) for(int x=-5;x<=5;x++) if(p.shell(x,0,z) || p.hull(x,1,z) && !p.shell(x,1,z) && !p.has(x,1,z)) p.put(x,p.shell(x,0,z)?0:1,z,Blocks.COBBLESTONE); yield p; }
+            // Portinholas abertas na coberta de baixo, sem canhão tapando.
+            case "brigue_portinholas" -> { var p=brig(kind); for(int z=-10;z<=6;z+=4) for(int s=-1;s<=1;s+=2) p.clear(s*p.half(4,z),4,z); yield p; }
+            // Cheio por dentro, como quem faz uma estátua de navio.
+            case "brigue_macico" -> { var p=brig(kind); for(int y=0;y<p.depth;y++) for(int z=p.bow();z<=p.stern();z++) for(int x=-5;x<=5;x++) if(p.hull(x,y,z) && !p.has(x,y,z)) p.put(x,y,z,Blocks.SPRUCE_PLANKS); yield p; }
+            case "brigue_furado" -> { var p=brig(kind); p.clear(2,0,3); yield p; }
+            case "brigue_cobre" -> { var p=brig(kind); for(var e:p.blocks.entrySet()) if(e.getKey().getY()<3 && e.getValue().is(Blocks.SPRUCE_PLANKS)) e.setValue(Blocks.WAXED_CUT_COPPER.defaultBlockState()); yield p; }
+            case "galeao" -> galleon();
+            default -> throw new IllegalArgumentException(kind);
+        };
+    }
+
+    public static ServerSubLevel launch(ServerLevel l,BlockPos o,Map<BlockPos,BlockState> blocks) {
+        int[] a={99,99,99,-99,-99,-99};
+        for(var e:blocks.entrySet()) {
+            var p=e.getKey();
+            l.setBlock(o.offset(p),e.getValue(),2|16);
+            a[0]=Math.min(a[0],p.getX()); a[1]=Math.min(a[1],p.getY()); a[2]=Math.min(a[2],p.getZ());
+            a[3]=Math.max(a[3],p.getX()); a[4]=Math.max(a[4],p.getY()); a[5]=Math.max(a[5],p.getZ());
+        }
+        var list=blocks.keySet().stream().map(o::offset).toList();
+        return (ServerSubLevel)SubLevelAssemblyHelper.assembleBlocks(l,list.getFirst(),list,new BoundingBox3i(o.offset(a[0],a[1],a[2]),o.offset(a[3],a[4],a[5])));
+    }
+    /** Canto mínimo do casco no plot, para achar um bloco do plano depois de montado. */
+    public static BlockPos corner(ServerSubLevel ship) { var b=ship.getPlot().getBoundingBox(); return new BlockPos(b.minX(),b.minY(),b.minZ()); }
+    /** Altura do mar no casco, em blocos acima do fundo dele. */
+    public static double waterline(ServerSubLevel ship,double sea) {
+        var p=ship.logicalPose().position();
+        return ship.logicalPose().transformPositionInverse(new Vector3d(p.x(),sea,p.z())).y-ship.getPlot().getBoundingBox().minY();
+    }
+}
