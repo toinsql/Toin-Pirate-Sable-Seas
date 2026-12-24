@@ -25,12 +25,12 @@ Um arquivo em `data/<seu mod>/sableseas_ships/<nome>.json` e uma estrutura em `d
   "model": {
     "structure": [ { "id": "meumod:navios/galeao", "weight": 3 }, "meumod:navios/galeao_velho" ],
     "bow": "north",
-    "waterline": 5.3,
+    "waterline": 6,
     "glue": [ [ [6, 2, 33], [6, 5, 33] ] ],
     "replace": { "minecraft:spruce_planks": "minecraft:mangrove_planks" },
     "sails": { "color": "#a83232", "fabric": 1 }
   },
-  "handling": { "speed": 7, "acceleration": 0.9, "turn_rate": 11, "draft": 7, "wind_influence": 0.4 },
+  "handling": { "speed": 7, "acceleration": 0.9, "turn_rate": 11, "draft": 8, "wind_influence": 0.4 },
   "behavior": { "stance": "aggressive", "sight": 144, "preferred_range": 44, "courage": 0.65, "patrol_radius": 600 },
   "gunnery": { "round": "createbigcannons:shot", "accuracy": 0.6, "reload_ticks": 180, "charge": 4 },
   "crew": [
@@ -50,6 +50,8 @@ Um arquivo em `data/<seu mod>/sableseas_ships/<nome>.json` e uma estrutura em `d
 ```
 
 Só `model.structure` e `crew` são obrigatórios. O resto tem padrão.
+
+Ponha lastro no fundo do porão. Com tripulação o piloto ajuda a manter o navio em pé, mas depois da tomada quem segura é o peso. O corsário leva pedra no fundo, e o relatório do casco do mod mostra o GM: acima de 0,8 ele aguenta mar e vela.
 
 | Campo | O que faz |
 | --- | --- |

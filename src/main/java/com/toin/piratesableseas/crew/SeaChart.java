@@ -82,7 +82,7 @@ final class SeaChart {
         byte d=read(x,z);
         if(d==LAND_GUESS) return 9;
         if(d>=0 && d<draft) return Double.POSITIVE_INFINITY;
-        double cost=d==UNKNOWN?.3:d<draft+2?1.2:0;
+        double cost=d==UNKNOWN?.3:d<draft+2?1.2:d<draft+5?.5:0;
         // Half a hull is as wide as a cell, so the neighbours count too.
         for(int[] s:NEAR) {
             byte n=read(x+s[0],z+s[1]);

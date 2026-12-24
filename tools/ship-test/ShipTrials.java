@@ -204,8 +204,8 @@ public final class ShipTrials {
         int[] thoughts={0},posts={0};
         SeaCrewApi.registerBrain(brain,ship->own->{ thoughts[0]++; own.course(-90,.7,true); });
         var json=com.google.gson.JsonParser.parseString("""
-                {"model":{"structure":"sableseas:ships/corsair","waterline":5.33,"replace":{"minecraft:spruce_planks":"minecraft:cherry_planks"}},
-                 "behavior":{"brain":"outromod:comboio","stance":"defensive"},"handling":{"draft":7},
+                {"model":{"structure":"sableseas:ships/corsair","waterline":6,"replace":{"minecraft:spruce_planks":"minecraft:cherry_planks"}},
+                 "behavior":{"brain":"outromod:comboio","stance":"defensive"},"handling":{"draft":8},
                  "crew":[{"role":"helmsman","entity":"minecraft:piglin_brute"},{"role":"gunner","entity":"minecraft:zombie","count":2}],
                  "allegiance":{"faction":"comboio","hostile_to":[]}}""");
         SeaCrewApi.registerShip(id,ShipDefinition.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE,json).getOrThrow());
@@ -239,6 +239,41 @@ public final class ShipTrials {
                 ship.ship().markRemoved();
                 test.succeed();
             });
+        });
+    }
+
+    /** Nobody aboard, full canvas and a hard shove sideways: the ballast alone has to bring her back up. */
+    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="navio6",timeoutTicks=1400)
+    public static void lastro(GameTestHelper test) {
+        if(skip(test,"lastro")) return;
+        var level=test.getLevel();
+        sea(level);
+        var s=launch(test,"corsair",90,96,-90);
+        CrewFleet.command(s,null);
+        s.mood(CrewedShip.Mood.MANUAL);
+        s.course(-90,0,false);
+        double[] least={1};
+        test.runAfterDelay(60,()->{
+            for(var man:List.copyOf(s.sailors)) man.mob.kill();
+        });
+        test.runAfterDelay(140,()->{
+            test.assertTrue(!s.active(),"a tripulacao caiu e o navio continua deles");
+            for(var holder:s.ship.getPlot().getLoadedChunks()) for(var be:holder.getChunk().getBlockEntities().values())
+                if(CrewRig.canvas(be)) CrewRig.set(be,1);
+            var bow=s.ship.logicalPose().transformNormal(new org.joml.Vector3d(0,0,-1));
+            dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle.of(s.ship).addLinearAndAngularVelocity(new org.joml.Vector3d(),bow.mul(.45));
+        });
+        for(int t=145;t<=1140;t+=5) test.runAfterDelay(t,()->least[0]=Math.min(least[0],upright(s)));
+        for(int t=160;t<=1140;t+=140) test.runAfterDelay(t,()->say("lastro prumo "+upright(s)+" pior "+least[0]+" "+
+                com.toin.piratesableseas.hull.NavalPhysics.report(level,s.ship,false).replace('\n',' ')));
+        test.runAfterDelay(1150,()->{
+            var report=com.toin.piratesableseas.hull.NavalPhysics.reading(level,s.ship,false);
+            test.assertTrue(report!=null,"casco sem leitura");
+            var gm=java.util.regex.Pattern.compile("GM (-?[0-9.]+)").matcher(report.summary());
+            test.assertTrue(gm.find() && Double.parseDouble(gm.group(1))>.8,"casco instavel: "+report.summary());
+            test.assertTrue(least[0]>.8 && upright(s)>.96,"adernou: pior "+least[0]+", agora "+upright(s));
+            s.ship.markRemoved();
+            test.succeed();
         });
     }
 }

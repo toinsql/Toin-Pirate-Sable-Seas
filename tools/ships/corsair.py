@@ -229,6 +229,17 @@ rig(0, 16, fore, 'wind_chicken')
 for z in (-6, -3, 0, 3, 6):
     rig(0, -8, z, 'keel')
 
+# ---------------------------------------------------------------- lastro
+# Pedra no fundo e no meio do porão. Sem ela os mastros e canhões viram o casco assim que a tripulação some.
+STONES = ('cobblestone', 'andesite', 'cobblestone', 'stone', 'mossy_cobblestone')
+for x in (-1, 0, 1):
+    for z in range(-13, 8):
+        bottom = blocks.get((x, -6, z), ('',))[0].endswith('planks')
+        if bottom:
+            put(x, -6, z, STONES[(x * 7 + z * 3) % 5])
+        if z > -11 and (x, -5, z) in hold and (x, -5, z) not in blocks:
+            put(x, -5, z, STONES[(x * 5 + z * 2 + 1) % 5])
+
 # ---------------------------------------------------------------- carga e luzes
 for x, z in ((-2, 5), (-2, 6), (-1, 6)):
     put(x, -5, z, CBC + 'powder_charge', axis='y', waterlogged=False, damp=False)
@@ -275,7 +286,7 @@ def weigh():
     """Mesma conta do NavalPhysics: massa do Sable contra o volume do casco e do ar que ele fecha."""
     light = ('planks', 'log', 'chest', 'barrel', 'shaft')
     faint = ('slab', 'stairs', 'fence', 'door', 'pane', 'lantern', 'ladder')
-    known = {'mast': .28, 'mast_band': .35, 'yard': .24, 'cleat': .15, 'pulley': .18, 'sail_winch': .45, 'keel': 1.5,
+    known = {'cobblestone': 2, 'mossy_cobblestone': 2, 'andesite': 2, 'stone': 2, 'mast': .28, 'mast_band': .35, 'yard': .24, 'cleat': .15, 'pulley': .18, 'sail_winch': .45, 'keel': 1.5,
              'ratlines': .09, 'black_banner': 0}
     mass = moment = 0
     for (x, y, z), (name, _) in blocks.items():

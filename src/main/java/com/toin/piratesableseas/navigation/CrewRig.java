@@ -18,6 +18,11 @@ public final class CrewRig {
     public static void pilot(SubLevel ship,boolean held) { if(held) piloted.add(ship); else piloted.remove(ship); }
     public static boolean piloted(SubLevel ship) { return piloted.contains(ship); }
 
+    /** Whether a player is holding that wheel. */
+    public static boolean steered(ServerLevel level,BlockPos pos) {
+        return level.getBlockEntity(pos) instanceof DeckWheel.Drive wheel && wheel.operator>=0;
+    }
+
     public static boolean winch(BlockEntity entity) { return entity instanceof RigEntity r && r.kind==Rig.SAIL_WINCH; }
     /** The sail at the other end of a winch, or null. */
     public static BlockEntity sail(BlockEntity winch) {

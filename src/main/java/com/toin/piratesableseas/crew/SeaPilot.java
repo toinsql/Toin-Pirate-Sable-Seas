@@ -146,6 +146,16 @@ final class SeaPilot {
         rudder=Math.clamp(error*1.1-turning*.8,-38,38);
     }
     void drift() { push*=.95; twist*=.9; rudder*=.95; }
+    /** Everybody is busy with boarders. She lies to, so that the fight doesn't end on the rocks. */
+    void heave() {
+        var body=RigidBodyHandle.of(crew.ship);
+        if(body==null || !body.isValid()) return;
+        var way=body.getLinearVelocity(new Vector3d());
+        double hold=DT*1.2*crew.wetness();
+        var linear=new Vector3d(-way.x*hold,0,-way.z*hold);
+        var angular=new Vector3d(0,-body.getAngularVelocity(new Vector3d()).y*hold,0);
+        if(linear.isFinite() && angular.isFinite()) body.addLinearAndAngularVelocity(linear,angular);
+    }
     private double openWater() {
         var at=crew.position();
         double best=crew.heading(),score=-1;

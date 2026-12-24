@@ -256,7 +256,11 @@ public final class CrewShip implements CrewedShip {
         if(held && (w==null || w.manned())) {
             pilot.steer();
             if(w!=null) w.rudder(pilot.rudder);
-        } else pilot.drift();
+        } else {
+            pilot.drift();
+            // A boarder who takes the wheel from them does get to steer.
+            if(def!=null && !resting() && w!=null && !CrewRig.steered(level,w.pos)) pilot.heave();
+        }
         gunnery(now);
     }
 

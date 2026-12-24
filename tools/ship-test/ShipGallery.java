@@ -317,6 +317,7 @@ public final class ShipGallery {
         });
         at(2060,l->{ var p=hero(l); stand(p,a,new Vec3(0,4,13.12)); watching=null; });
         at(2100,l->{ steer=1; say("caca proa antes "+(int)heading(a)); });
+        at(2110,l->say("caca casco "+com.toin.piratesableseas.hull.NavalPhysics.report(l,a.ship,false).replace('\n',' ')));
         shot(2160,"leme1");
         shot(2260,"leme2");
         at(2300,l->say("caca proa no meio "+(int)heading(a)+" vel "+a.ship.latestLinearVelocity.length()));
