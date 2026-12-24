@@ -38,7 +38,7 @@ public final class Footing {
         List<VoxelShape> out=null;
         for(var g:near) {
             var s=g.solid;
-            if(s==null || !s.touches(region.minX,region.minY-.1,region.minZ,region.maxX,region.maxY+up,region.maxZ)) continue;
+            if(s==null || !g.firm(e) || !s.touches(region.minX,region.minY-.1,region.minZ,region.maxX,region.maxY+up,region.maxZ)) continue;
             if(out==null) out=new ArrayList<>(known);
             var list=out;
             var box=e.getBoundingBox();
@@ -52,7 +52,7 @@ public final class Footing {
     }
     /** Whether some body fills part of a box. Sneaking asks this before it steps over an edge. */
     public static boolean ground(Entity e,AABB box) {
-        for(var g:Giants.in(e.level())) if(g.solid!=null && g.solid.solid(box.minX,box.minY,box.minZ,box.maxX,box.maxY,box.maxZ)>=0) return true;
+        for(var g:Giants.in(e.level())) if(g.solid!=null && g.firm(e) && g.solid.solid(box.minX,box.minY,box.minZ,box.maxX,box.maxY,box.maxZ)>=0) return true;
         return false;
     }
     /** Piece under some feet, or -1. */
@@ -96,6 +96,7 @@ public final class Footing {
             if(me && under==g) { under=null; piece=-1; }
             return;
         }
+        if(!g.firm(e)) return;
         // Water carries people off a back that dives or climbs, where gravity would have kept them on it. Until they jump or get hit, their
         // feet stay with the body.
         boolean held=me && under==g && e.isInWater() && e.getDeltaMovement().y<.32 && !GiantHooks.leaping.getAsBoolean();
@@ -106,7 +107,9 @@ public final class Footing {
             from.top(b.minX,b.minZ,b.maxX,b.maxZ,b.minY-1.2,b.minY+.6,found);
             at=found[0];
         }
+        if(at>=0 && Ships.holds(e)) at=-1;
         if(at>=0) {
+            Ships.release(e);
             var q=from.carry(to,at,e.getX(),e.getY(),e.getZ());
             var d=new Vec3(q[0]-e.getX(),q[1]-e.getY(),q[2]-e.getZ());
             // Faster than that and it slips away from under the feet. What counts is the limb against the trunk: a late packet moves the

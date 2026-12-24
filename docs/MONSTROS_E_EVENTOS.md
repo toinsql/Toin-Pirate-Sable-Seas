@@ -81,7 +81,7 @@ A carne vira bife na fornalha, os ossos viram farinha e peças, e a banha de bal
 
 | Nome no comando | O que acontece | O que fazer |
 |---|---|---|
-| `navio_fantasma` | Um navio translúcido te segue de noite, atravessa o seu casco e manda a tripulação aos poucos | Quebre as três lanternas de alma, ou aguente até amanhecer. Dá pra subir a bordo |
+| `navio_fantasma` | Um navio translúcido te segue de noite, atravessa o seu casco e manda a tripulação aos poucos | Quebre as três lanternas de alma, ou aguente até amanhecer. Dá pra subir a bordo, mas a tripulação te empurra pra fora |
 | `granizo` | Pedra de gelo racha o convés, começando por vidro e lã, e machuca quem está sem capacete | Entre no navio, use capacete ou faça um teto. As pedras grandes trazem coisa congelada |
 | `onda_gigante` | O mar recua e vem uma parede de quinze blocos | Aponte a proa. De lado ela enche quase um terço do porão |
 | `tromba_dagua` | Um tornado de água persegue o navio e levanta gente | Agache pra se segurar. Canhão, explosão ou foguete desmancham em três acertos |

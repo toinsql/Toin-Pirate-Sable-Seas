@@ -141,6 +141,8 @@ public abstract class Giant extends Mob {
     public int ember() { return 0; }
     /** Whether hulls and it push each other. A ghost goes through. */
     protected boolean meets() { return true; }
+    /** Whether somebody can touch it at all right now. */
+    protected boolean firm(Entity e) { return true; }
     /** Client: whose turn it is to have its light looked up. */
     public int lit;
     /** Blood of this one. */

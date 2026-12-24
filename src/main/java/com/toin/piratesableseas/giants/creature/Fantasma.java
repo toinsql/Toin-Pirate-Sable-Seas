@@ -43,6 +43,8 @@ public final class Fantasma extends Giant {
         width=14; cruise=0; draft=9; turnMost=.95f; thrust=.012; climb=.4;
     }
     @Override protected boolean meets() { return false; }
+    // It goes through a ship and through whoever stands on her, and leaves them where they were.
+    @Override protected boolean firm(Entity e) { return act()!=PASS || !Ships.inside(e); }
     @Override public int ember() { return 11; }
     @Override public float shine() { return .3f; }
     @Override protected float pace() { return .02f; }

@@ -107,7 +107,7 @@ final class GiantScenes {
         if(!List.of("erupcao","naufrago","cardume_dourado","lanternas","fogo_de_santelmo","sombra").contains(name)) at(234,l->bot=GiantScenes::watcher);
         int[] when=switch(name) {
             case "onda_gigante" -> new int[]{60,140,190,215,235,250,265,290,340,420};
-            case "navio_fantasma" -> new int[]{40,80,120,200,300,420,560,720,860,1000};
+            case "navio_fantasma" -> new int[]{40,80,120,200,300,420,560,720,860,1200};
             case "erupcao" -> new int[]{120,232,250,275,340,440,560,800,1100,1400};
             case "sombra" -> new int[]{100,250,350,420,470,540,640};
             case "sereias" -> new int[]{100,150,330,560,790,1020};
@@ -130,9 +130,11 @@ final class GiantScenes {
             long t=l.getGameTime()-begun;
             var e=(com.toin.piratesableseas.giants.event.SeaEvent)notes.get("event");
             if(e!=null && t%60==0) say("evento "+e.age()+" a "+(int)e.centre().distanceTo(hero(l).position())+" blocos, custo "+Math.round(com.toin.piratesableseas.giants.event.SeaEvents.cost)+"us, tick "+String.format(Locale.ROOT,"%.1f",l.getServer().getAverageTickTimeNanos()/1e6)+"ms, navio y "+String.format(Locale.ROOT,"%.1f",vessel().logicalPose().position().y())+" blocos "+blocks(l)+" água "+flood(l)+" mobs "+l.getEntitiesOfClass(net.minecraft.world.entity.Mob.class,hull().inflate(90),q->!(q instanceof Giant)).size()+" jogador "+hero(l).blockPosition().toShortString()+(hero(l).isInWater()?" na água":""));
+            // Straight through the ship and whoever is on her, who has to stay on her.
+            if(name.equals("navio_fantasma") && bot!=null && g!=null && g.act()==com.toin.piratesableseas.giants.anim.ShipAnim.PASS && g.getBoundingBox().deflate(2,4,2).contains(hero(l).position())) notes.merge(Ships.under(hero(l))==null?"perdido":"firme",1,(a,b)->(int)a+(int)b);
             if(bot!=null && hero(l).isInWater() && ++wet>80) { wet=0; aboard(l); }
         });
-        if(name.equals("navio_fantasma")) lamps(last+10);
+        if(name.equals("navio_fantasma")) { at(last+5,l->check("atravessa sem derrubar",(int)notes.getOrDefault("firme",0)>0 && (int)notes.getOrDefault("perdido",0)==0,notes.get("firme")+" ticks dentro dele, "+notes.get("perdido")+" fora do navio")); lamps(last+10); }
         // From outside
         int out=last+(name.equals("navio_fantasma")?520:10);
         look(out,()->far(name,1),()->centre(name));
@@ -157,11 +159,13 @@ final class GiantScenes {
     private static String flood(ServerLevel l) { var h=com.toin.piratesableseas.flood.ShipFloodManager.status(l,vessel().getUniqueId().toString()); return h==null || h.interiorCells()==0?"?":String.format(Locale.ROOT,"%.2f",h.volume()/h.interiorCells()); }
     /** The screen shows a charging ship several blocks behind where the server has it, so a jump by the server's numbers can land in the sea. */
     private static void again(ServerLevel l) {
-        // The crew would shove a hero who never moves over the rail, which is their right, but this is about the deck.
-        for(var x:l.getEntitiesOfClass(net.minecraft.world.entity.Mob.class,g.getBoundingBox().inflate(50),q->q.getTags().contains("sableseas_ghost"))) x.setNoAi(true);
         if(Footing.under!=null && hero(l).getY()>g.sea()+3) return;
         play(l,waist(),GameType.SURVIVAL);
         hero(l).setInvulnerable(true);
+    }
+    /** The crew holds still while the deck is on trial: shoving a hero who never moves over the rail is their right, and another matter. */
+    private static void still(ServerLevel l,boolean on) {
+        for(var x:l.getEntitiesOfClass(net.minecraft.world.entity.Mob.class,g.getBoundingBox().inflate(50),q->q.getTags().contains("sableseas_ghost"))) x.setNoAi(on);
     }
     /** The open deck between the masts: as far from every rail as it gets. */
     private static Vec3 waist() {
@@ -175,6 +179,9 @@ final class GiantScenes {
         var c=me==null || me.level()==null?null:Giants.in(me.level()).stream().filter(x->x.getId()==g.getId()).findFirst().orElse(null);
         if(c==null) return;
         double a=Math.toRadians(c.m.yaw),x=me.getX()-c.getX(),z=me.getZ()-c.getZ();
+        var here=new Vec3(-Math.sin(a)*x+Math.cos(a)*z,0,Math.cos(a)*x+Math.sin(a)*z);
+        notes.putIfAbsent("step",here);
+        notes.put("slip",here.distanceTo((Vec3)notes.get("step")));
         say(String.format(Locale.ROOT,"pegada %d proa %.1f lado %.1f alto %.1f peça %d dono %b chão %b ato %d vel %.2f passageiro %b",l.getGameTime()-begun,-Math.sin(a)*x+Math.cos(a)*z,Math.cos(a)*x+Math.sin(a)*z,me.getY()-c.getY(),Footing.piece,Footing.under!=null,me.onGround(),g.act(),g.m.speed,g.riders().contains(hero(l))));
     }
     /** Aboard the ghost six times over, while it lies in wait and while it charges through the ship. */
@@ -189,7 +196,10 @@ final class GiantScenes {
                 play(l,waist(),GameType.SURVIVAL);
                 hero(l).setInvulnerable(true);
             });
-            every(t+2,t+140,3,GiantScenes::footprint);
+            at(t+29,l->still(l,true));
+            at(t+30,l->{ notes.remove("step"); });
+            every(t+31,t+150,3,GiantScenes::footprint);
+            at(t+152,l->{ still(l,false); check("não escorrega no convés",(double)notes.getOrDefault("slip",99.)<2.2,String.format(Locale.ROOT,"%.1f blocos",notes.getOrDefault("slip",99.))); });
             at(t+8,GiantScenes::again);
             at(t+16,GiantScenes::again);
             every(t+20,t+150,1,l->notes.merge(Footing.aboard(g.solid,hero(l).getBoundingBox())?"on":"off",1,(a,b)->(int)a+(int)b));
@@ -210,7 +220,10 @@ final class GiantScenes {
         });
         at(t+8,GiantScenes::again);
         at(t+16,GiantScenes::again);
-        every(t+2,t+140,3,GiantScenes::footprint);
+        at(t+29,l->still(l,true));
+        at(t+30,l->{ notes.remove("step"); });
+        every(t+31,t+140,3,GiantScenes::footprint);
+        at(t+141,l->{ still(l,false); check("não escorrega no convés",(double)notes.getOrDefault("slip",99.)<2.2,String.format(Locale.ROOT,"%.1f blocos",notes.getOrDefault("slip",99.))); });
         at(t+2,l->Minecraft.getInstance().execute(()->Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON)));
         for(int i=1;i<=4;i++) shot(t+i*30,"abordo"+i);
         every(t+25,t+140,1,l->notes.merge(Footing.aboard(g.solid,hero(l).getBoundingBox())?"on":"off",1,(a,b)->(int)a+(int)b));

@@ -19,6 +19,8 @@ Cada criatura é uma malha de peças convexas presas a ossos. As mesmas faces s�
 
 Na água não há gravidade que segure o pé: `Footing.take` mantém quem já estava em cima preso à peça (`held`) até a pessoa apertar o pulo ou levar um golpe, e segura a correnteza de quem está parado. Só o cliente do próprio jogador decide isso.
 
+O Sable lembra o último navio em que a pessoa pisou e continua somando o movimento dele até ela bater em alguma coisa que ele conheça. Corpo de gigante não é bloco, então `Ships.release` avisa: pisou no bicho, larga o navio. Se um convés de verdade está segurando a pessoa naquele tique (`Ships.holds`), quem manda é o navio.
+
 `Giants` guarda a lista dos corpos sólidos. O NeoForge avisa quando a entidade sai da área carregada, mas não quando ela volta sem ter sido guardada, então cada gigante se inscreve de novo a cada tique (`Giants.enter`). Sem isso ele voltava pra tela sem corpo. A cena `memoria` prova.
 
 ## Navios

@@ -7,6 +7,7 @@ import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.companion.math.BoundingBox3d;
+import dev.ryanhcode.sable.mixinterface.entity.entity_sublevel_collision.*;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import java.util.*;
 import net.minecraft.core.BlockPos;
@@ -21,6 +22,25 @@ public final class Ships {
 
     public static ServerSubLevel under(Entity e) {
         return Sable.HELPER.getTrackingOrVehicleSubLevel(e) instanceof ServerSubLevel s && !s.isRemoved()?s:null;
+    }
+    /** Whether a deck carries it this very tick. Sable remembers the last ship somebody stood on until they land on something it knows. */
+    static boolean holds(Entity e) {
+        var x=(EntityMovementExtension)e;
+        var info=x.sable$getCollisionInfo();
+        return x.sable$getTrackingSubLevel()!=null && info!=null && info.verticalCollisionBelow;
+    }
+    /** Within a ship and still counted as hers, feet on the deck or in the air over it. */
+    public static boolean inside(Entity e) {
+        var ship=((EntityMovementExtension)e).sable$getTrackingSubLevel();
+        if(ship==null || ship.isRemoved()) return false;
+        var b=ship.boundingBox();
+        return e.getX()>b.minX()-1 && e.getX()<b.maxX()+1 && e.getY()>b.minY()-1 && e.getY()<b.maxY()+3 && e.getZ()>b.minZ()-1 && e.getZ()<b.maxZ()+1;
+    }
+    /** Feet on a body: the ship they came from stops dragging them along. */
+    static void release(Entity e) {
+        var x=(EntityMovementExtension)e;
+        if(x.sable$getTrackingSubLevel()!=null) x.sable$setTrackingSubLevel(null);
+        if(e instanceof LivingEntityMovementExtension l) l.sable$getInheritedVelocity().zero();
     }
     public static List<ServerSubLevel> near(ServerLevel level,AABB box) {
         var all=SubLevelContainer.getContainer(level);

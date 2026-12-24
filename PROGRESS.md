@@ -10,6 +10,8 @@ Em `monstros-e-eventos`, a partir de `5836a16` (`navios-tripulados`). [Guia de q
 - A baleia engole de verdade: a barriga é uma dimensão própria, com cócegas, maré de suco e saída pelo espirro.
 - Navio fantasma aceita mobs de outros mods por arquivo, tag, código ou evento.
 - Mudou em arquivos que já existiam: a lista está em `docs/notes/GIGANTES.md`.
+- Jogado na CI: os 12 segredos, os 9 animais, os 12 eventos, lutas com um robô, segundo jogador pela rede, volta de quem saiu da área carregada, navio tripulado contra o Krakhul, sem pacote, com Iris e com BSL. 19 gigantes vivos custam menos de 1 ms por tique no servidor.
+- Falta: modpack, placa de vídeo de verdade, servidor dedicado, som de ouvido e equilíbrio na mão de quem joga.
 
 ## 24/12/2026 — Navios com tripulação na 0.6.0
 
