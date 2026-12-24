@@ -1,0 +1,175 @@
+package com.toin.piratesableseas.surf;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import org.junit.jupiter.api.Test;
+
+class SurfTest {
+    /** Depth of water, or minus the height of the ground above the sea plane in sixteenths, or null without a chunk. */
+    private interface Land { Integer at(int x, int z); }
+
+    /** Sea towards -z that deepens by one block every five, and a beach that rises by one every eight. */
+    private static final Land BEACH = (x, z) -> z < 0 ? Math.min(15, 1 + -z / 5) : -(z / 8) * 16;
+
+    private static SurfTile solve(Land land, int tx, int tz) {
+        return solve(land, tx, tz, true);
+    }
+
+    private static SurfTile solve(Land land, int tx, int tz, boolean ocean) {
+        var in = new SurfTerrain(SurfSolver.W);
+        for (int x = 0; x < in.size; x++) for (int z = 0; z < in.size; z++) {
+            int i = in.index(x, z);
+            var here = land.at(tx - SurfSolver.MARGIN + x, tz - SurfSolver.MARGIN + z);
+            in.ocean[i] = ocean;
+            if (here == null) in.depth[i] = SurfTerrain.UNLOADED;
+            else if (here > 0) in.depth[i] = (byte) (int) here;
+            else in.top[i] = (byte) Math.min(-here, SurfTerrain.BLOCKED);
+        }
+        return new SurfSolver().solve(in, tx, tz);
+    }
+
+    private static float at(float[] field, SurfTile tile, int x, int z) {
+        return field[SurfTile.corner(x - tile.x, z - tile.z)];
+    }
+
+    @Test void crestsComeStraightInAndArriveInOrder() {
+        var tile = solve(BEACH, 0, -64);
+        assertTrue(tile.hasWaves);
+        for (int z = -40; z < -2; z++) {
+            assertTrue(at(tile.time, tile, 32, z) > at(tile.time, tile, 32, z + 1), "time at " + z);
+            assertEquals(1, at(tile.toZ, tile, 32, z), 0.01);
+            assertEquals(1, at(tile.energy, tile, 32, z), 0.01);
+            assertTrue(at(tile.shoaling, tile, 32, z) <= at(tile.shoaling, tile, 32, z + 1) + 1e-4, "shoaling at " + z);
+        }
+        assertEquals(20, at(tile.distance, tile, 32, -20), 0.6);
+    }
+
+    @Test void aBiggerWaveBreaksFartherOut() {
+        var tile = solve(BEACH, 0, -64);
+        int small = 0, big = 0;
+        for (int z = -45; z < 0; z++) {
+            if (0.8 * at(tile.shoaling, tile, 32, z) < 1) small = z;
+            if (2.0 * at(tile.shoaling, tile, 32, z) < 1) big = z;
+        }
+        assertTrue(big < small - 2, big + " " + small);
+        assertTrue(big > -30 && small < 0, big + " " + small);
+    }
+
+    @Test void neighbouringTilesMeetWithoutASeam() {
+        Land bay = (x, z) -> {
+            double shore = 9 * Math.sin(x * 0.06) + 5 * Math.sin(x * 0.15 + 1);
+            return z < shore ? Math.min(15, 1 + (int) ((shore - z) / 4)) : -(int) ((z - shore) / 7) * 16;
+        };
+        var a = solve(bay, 0, -64);
+        var b = solve(bay, 64, -64);
+        for (int z = -30; z < 0; z++) {
+            float t = at(a.time, a, 64, z);
+            assertEquals(t, at(b.time, b, 64, z), 0.06, "time at " + z);
+            assertEquals(at(a.shoaling, a, 64, z), at(b.shoaling, b, 64, z), 0.05, "shoaling at " + z);
+            assertEquals(at(a.energy, a, 64, z), at(b.energy, b, 64, z), 0.05, "energy at " + z);
+        }
+    }
+
+    @Test void stillWatersStayStill() {
+        Land pond = (x, z) -> Math.hypot(x - 32, z - 32) < 9 ? 3 : 0;
+        assertFalse(solve(pond, 0, 0).hasWaves);
+        assertFalse(solve(BEACH, 0, -64, false).hasWaves, "a lake as wide as the sea has no swell");
+        assertFalse(solve((x, z) -> 15, 0, 0).hasWaves);
+        assertFalse(solve((x, z) -> 0, 0, 0).hasWaves);
+        assertFalse(solve((x, z) -> null, 0, 0).hasWaves);
+    }
+
+    @Test void aPostDoesNotBendTheWave() {
+        var free = solve(BEACH, 0, -64);
+        var post = solve((x, z) -> x == 32 && z == -12 ? Integer.valueOf(-32) : BEACH.at(x, z), 0, -64);
+        for (int z = -40; z < -1; z++) assertEquals(at(free.time, free, 36, z), at(post.time, post, 36, z), 0.35, "time at " + z);
+        assertEquals(0, post.cliffCount);
+    }
+
+    @Test void theSwashClimbsStepsButNotWalls() {
+        var beach = solve(BEACH, 0, -8);
+        int wet = 0;
+        for (int i = 0; i < beach.shoreCount; i++) {
+            if (beach.shoreWater[i]) continue;
+            wet++;
+            float least = Float.MAX_VALUE;
+            for (int k = 0; k < 4; k++) least = Math.min(least, beach.shoreRun[i * 4 + k]);
+            assertTrue(least < 16, "run " + least);
+            if (beach.shoreTop[i] > 0.5f) assertTrue(least > 8, "the step costs run: " + least);
+        }
+        assertTrue(wet > 64 * 8, "cells " + wet);
+        var wall = solve((x, z) -> z < 0 ? 12 : -127, 0, -32);
+        for (int i = 0; i < wall.shoreCount; i++) assertTrue(wall.shoreWater[i], "no water stands on a cliff");
+        assertTrue(wall.cliffCount >= 64);
+        for (int c = 0; c < wall.cliffCount; c++) assertEquals(-1, wall.cliffOut[c * 2 + 1]);
+    }
+
+    @Test void everyoneSeesTheSameWave() {
+        var one = new SurfTrain();
+        var two = new SurfTrain();
+        one.set(12345.6, 1.8, 0, 1);
+        two.set(1, 1, 1, 0);
+        two.set(12345.6 + 3, 1.8, 0, 1);
+        for (int i = 0; i < SurfTrain.SLOTS; i++) for (int j = 0; j < SurfTrain.SLOTS; j++) {
+            if (one.newest - i != two.newest - j) continue;
+            assertEquals(one.age[i] + 3, two.age[j], 1e-6);
+            assertEquals(one.height[i], two.height[j], 1e-9);
+            assertEquals(one.seed[i], two.seed[j], 1e-9);
+        }
+        for (int i = 1; i < SurfTrain.SLOTS; i++) assertTrue(one.age[i] > one.age[i - 1] + 5);
+    }
+
+    @Test void theMeshIsFiniteAndStandsOnTheSea() {
+        var field = new SurfField();
+        for (int x = -64; x <= 64; x += 64) field.put(solve(BEACH, x, -64));
+        var train = new SurfTrain();
+        var mesh = new SurfMesher();
+        int broken = 0, tubes = 0;
+        for (double t = 5000; t < 5060; t += 0.35) {
+            train.set(t, 2.0, 0, 1);
+            mesh.build(field, train, 20, 66, 4, 96, 63, (x, z) -> 62.9, (a, b, c, d, e, f) -> false);
+            assertTrue(mesh.frames > 0 && mesh.frames < SurfMesher.MAX_FRAMES);
+            for (int s = 0; s < mesh.slices; s++) for (int f : new int[] {mesh.sliceA[s], mesh.sliceB[s]}) {
+                for (int p : SurfMesher.SKIN[mesh.sliceDetail[s]]) {
+                    int i = f * SurfMesher.P + p;
+                    float y = mesh.y[i] + 66;
+                    assertTrue(y > 62.7 && y < 67.5, "height " + y);
+                    assertTrue(Math.abs(mesh.x[i]) < 120 && Math.abs(mesh.z[i]) < 120);
+                    assertTrue(mesh.u[i] == mesh.u[i] && mesh.alpha[i] >= 0 && mesh.alpha[i] <= 1);
+                }
+                if (mesh.framePose[f] > 3) broken++;
+                if (mesh.framePose[f] > 1.8 && mesh.framePose[f] < 3) tubes++;
+            }
+            for (int q = 0; q < mesh.quads * 4; q++) {
+                assertTrue(mesh.foamA[q] >= 0 && mesh.foamA[q] <= 1);
+                assertTrue(mesh.foamZ[q] + 4 < 1, "foam stays on the water");
+            }
+        }
+        assertTrue(broken > 0 && tubes > 0);
+    }
+
+    @Test void aSmallSeaDoesNotBreakFarOut() {
+        var field = new SurfField();
+        field.put(solve(BEACH, 0, -64));
+        var train = new SurfTrain();
+        var mesh = new SurfMesher();
+        for (double t = 900; t < 960; t += 0.5) {
+            train.set(t, 0.5, 0, 1);
+            mesh.build(field, train, 32, 66, 0, 96, 63, (x, z) -> 62.9, (a, b, c, d, e, f) -> false);
+            for (int f = 0; f < mesh.frames; f++) assertFalse(mesh.framePose[f] > 1.01 && mesh.frameZ[f] < -9);
+        }
+    }
+
+    @Test void theShadersUseTheSameNumbers() throws Exception {
+        var glsl = Files.readString(Path.of("src/main/resources/assets/sableseas/shaders/include/surf.glsl"));
+        assertTrue(glsl.contains("SURF_UP = " + SurfMath.UP));
+        assertTrue(glsl.contains("SURF_DOWN = " + SurfMath.DOWN));
+        assertTrue(glsl.contains("SURF_SPAN = " + SurfMesher.FOAM_SPAN));
+        assertTrue(glsl.contains("height <= 0.12 ? 0.0 : 0.6 + 3.6 * height"));
+        assertEquals(0.6 + 3.6, SurfMath.reach(1), 1e-9);
+        // Every pattern of the shore shader has to repeat inside the wrap.
+        for (double span : new double[] {24, 5, 2.4, 7.5, 7.5 / 2.7}) assertEquals(0, Math.IEEEremainder(SurfMesher.WRAP / span, 1), 1e-9);
+    }
+}

@@ -96,6 +96,8 @@ void main() {
     } else {
         if (film < 0.01) discard;
         vec2 moving = (world - inland * carried * 0.75) / SURF_SPAN;
+        // Down a wall the water hangs in streaks instead of lying flat.
+        if (kind == 1) moving = vec2(world.x + world.y, ground.y * 0.55 + carried * 0.12) / SURF_SPAN;
         vec4 coarse = texture(Sampler0, moving);
         vec4 fine = texture(Sampler0, moving * 2.7 + vec2(0.37, 0.71));
         float depth = clamp(thickness * 3.2, 0.0, 1.0);

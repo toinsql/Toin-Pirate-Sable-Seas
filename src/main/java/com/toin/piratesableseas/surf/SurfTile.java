@@ -44,6 +44,12 @@ public final class SurfTile {
     public float[] shoreToX = new float[0];
     public float[] shoreToZ = new float[0];
 
+    /** Walls the sea hits head on: two corners per wall in tile blocks, the way out to sea, and the surf in front. */
+    public int cliffCount;
+    public float[] cliffEdge = new float[0];
+    public float[] cliffOut = new float[0];
+    public float[] cliffEnergy = new float[0];
+
     public SurfTile(int x, int z) {
         this.x = x;
         this.z = z;

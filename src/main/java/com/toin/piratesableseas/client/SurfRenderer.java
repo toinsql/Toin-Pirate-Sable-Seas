@@ -322,6 +322,8 @@ final class SurfRenderer {
                     .setColor(FastColor.ARGB32.color(tone(m.foamA[k]), 0, 255, 0))
                     .setUv(m.foamU[k], m.foamV[k]).setLight(open);
         }
+        if (SurfConfig.spray()) for (int k = 0; k < m.sprays * 4; k++) out.addVertex(pose, m.sprayX[k], m.sprayY[k], m.sprayZ[k])
+                .setColor(FastColor.ARGB32.color(tone(m.sprayA[k]), 0, 255, 255)).setUv(m.sprayU[k], m.sprayV[k]).setLight(open);
         for (int s = 0; s < m.slices; s++) {
             int a = m.sliceA[s], b = m.sliceB[s];
             if (m.framePose[a] < 0.4f && m.framePose[b] < 0.4f) continue;

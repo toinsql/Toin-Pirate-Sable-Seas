@@ -29,7 +29,7 @@ void main() {
     // Spray has no net to hold it together: a soft cloud with grains of water in it.
     float cloud = density * (0.30 + 0.70 * smoothstep(0.30, 0.75, 0.55 * coarse.r + 0.45 * fine.r));
     float grains = smoothstep(1.02 - 0.55 * density, 1.10 - 0.55 * density, texture(Sampler0, pattern * 6.1).a);
-    cover = mix(cover, clamp(cloud * 0.75 + grains * 0.5 * smoothstep(0.0, 0.2, density), 0.0, 1.0), mist);
+    cover = mix(cover, clamp(cloud * 0.92 + grains * 0.55 * smoothstep(0.0, 0.2, density), 0.0, 1.0), mist);
     if (cover < 0.01) discard;
     vec3 color = surfWhite(coarse, fine) * light * (0.55 + 0.45 * shade) * ColorModulator.rgb;
     float fog = smoothstep(FogStart, FogEnd, vertexDistance);

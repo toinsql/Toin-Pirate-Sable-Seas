@@ -50,6 +50,12 @@ public final class SurfMesher {
     public final float[] foamU = new float[MAX_QUADS * 4], foamV = new float[MAX_QUADS * 4], foamA = new float[MAX_QUADS * 4];
     public int quads;
 
+    /** Spray thrown up by the walls the waves run into, four vertices per quad. */
+    public static final int MAX_SPRAY = 3000;
+    public final float[] sprayX = new float[MAX_SPRAY * 4], sprayY = new float[MAX_SPRAY * 4], sprayZ = new float[MAX_SPRAY * 4];
+    public final float[] sprayU = new float[MAX_SPRAY * 4], sprayV = new float[MAX_SPRAY * 4], sprayA = new float[MAX_SPRAY * 4];
+    public int sprays;
+
     private static final int EDGES = SurfTile.N * SurfTile.N * 2;
     private final int[] edgeFrame = new int[EDGES], edgeStamp = new int[EDGES];
     private int stamp;
@@ -66,7 +72,7 @@ public final class SurfMesher {
 
     /** Nothing to draw this frame. */
     public void clear() {
-        frames = slices = quads = cursor = 0;
+        frames = slices = quads = cursor = sprays = 0;
     }
 
     public void build(SurfField field, SurfTrain train, double camX, double camY, double camZ, double radius, double seaLevel,
@@ -85,6 +91,8 @@ public final class SurfMesher {
             if (!tile.hasWaves || gap(tile.x, tile.z, SurfTile.SIZE) > radius) continue;
             double tx = tile.x - camX, tz = tile.z - camZ;
             if (cull.hidden(tx - 8, low, tz - 8, tx + SurfTile.SIZE + 8, high, tz + SurfTile.SIZE + 8)) continue;
+            if (tile.cliffCount > 0) for (int slot = 0; slot < SurfTrain.SLOTS; slot++)
+                if (train.age[slot] > -EARLY && train.age[slot] < FLIGHT + CREEP) splash(tile, slot);
             for (int slot = 0; slot < SurfTrain.SLOTS; slot++) {
                 double iso = -train.age[slot];
                 if (iso < -10) break;
@@ -247,6 +255,54 @@ public final class SurfMesher {
                 veilV[i] = (float) ((wz - wrapZ + toZ * skin) / FOAM_SPAN);
             }
         }
+    }
+
+    /** Seconds the spray stays up, and how uneven its start is along the wall. */
+    private static final double FLIGHT = 1.9, CREEP = 0.35, EARLY = 0.7;
+
+    private void splash(SurfTile tile, int slot) {
+        double seconds = train.seconds;
+        for (int c = 0; c < tile.cliffCount && sprays + 6 <= MAX_SPRAY; c++) {
+            double ax = tile.x + tile.cliffEdge[c * 4], az = tile.z + tile.cliffEdge[c * 4 + 1];
+            double bx = tile.x + tile.cliffEdge[c * 4 + 2], bz = tile.z + tile.cliffEdge[c * 4 + 3];
+            if (gap(Math.min(ax, bx), Math.min(az, bz), 1) > CREST_MID) continue;
+            double ox = tile.cliffOut[c * 2], oz = tile.cliffOut[c * 2 + 1];
+            double face = SurfMath.exposure(-ox, -oz, train.swellX, train.swellZ) * tile.cliffEnergy[c] * train.height[slot];
+            for (int sheet = 0; sheet < 2; sheet++) {
+                double a0 = burst(ax, az, slot, sheet), a1 = burst(bx, bz, slot, sheet);
+                if (a0 <= 0 && a1 <= 0) continue;
+                double h0 = face * uneven(ax, az, train.seed[slot]), h1 = face * uneven(bx, bz, train.seed[slot]);
+                if (Math.max(h0, h1) < 0.35) continue;
+                for (int k = 0; k < 2; k++) {
+                    int n = sprays++ * 4;
+                    spray(n, ax, az, ox, oz, h0, a0, k * 0.5, sheet, seconds);
+                    spray(n + 1, bx, bz, ox, oz, h1, a1, k * 0.5, sheet, seconds);
+                    spray(n + 2, bx, bz, ox, oz, h1, a1, k * 0.5 + 0.5, sheet, seconds);
+                    spray(n + 3, ax, az, ox, oz, h0, a0, k * 0.5 + 0.5, sheet, seconds);
+                }
+            }
+        }
+    }
+
+    /** Seconds since the water shot up at this point of the wall, in parts of its flight. */
+    private double burst(double x, double z, int slot, int sheet) {
+        double late = CREEP * (0.5 + 0.5 * sin(x * 0.9 + z * 1.1 + train.seed[slot] + sheet * 2)) + sheet * 0.12;
+        double t = (train.age[slot] - late + EARLY) / FLIGHT;
+        return t >= 1 ? 0 : t;
+    }
+
+    private void spray(int n, double x, double z, double ox, double oz, double height, double flight, double up, int sheet, double seconds) {
+        double t = Math.max(flight, 0), ragged = 0.72 + 0.28 * sin(x * 1.9 + z * 1.7 + sheet * 1.3 + train.newest);
+        double rise = height * (sheet == 0 ? 3.2 : 1.7) * ragged * 4 * t * (1 - t);
+        double lean = 0.12 + (0.25 + 0.9 * t) * up * up * height * (sheet == 0 ? 0.45 : 0.95);
+        sprayX[n] = (float) (x + ox * lean - camX);
+        sprayY[n] = (float) (sea.height(x + ox * 0.5, z + oz * 0.5) - 0.1 + rise * up - camY);
+        sprayZ[n] = (float) (z + oz * lean - camZ);
+        double fade = SurfMath.smooth(0, 0.08, t) * (1 - t * t) * Math.min(1, height * 1.4);
+        sprayA[n] = (float) (fade * (up == 0 ? 1 : up < 0.9 ? 0.85 : 0));
+        // The pattern climbs with the water and lags behind when it falls.
+        sprayU[n] = (float) (((x - wrapX) + (z - wrapZ) + sheet * 3.1) / FOAM_SPAN);
+        sprayV[n] = (float) ((rise * up * 0.8 - 2.2 * t) / FOAM_SPAN + 0.37 * sheet);
     }
 
     /** Seconds since this part of the crest met water too shallow for it, found by looking back along its path. */

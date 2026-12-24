@@ -73,7 +73,7 @@ public final class SurfGallery {
         if (name == null) return;
         var m = SurfRenderer.MESHER;
         Screenshot.grab(mc.gameDirectory, SCENE + "-" + name + ".png", mc.getMainRenderTarget(), c -> say(String.format(Locale.ROOT,
-                "foto %s fps %d tiles %d cristas %d fatias %d espuma %d malha %.2f ms desenho %.2f ms", name, mc.getFps(),
+                "foto %s fps %d altura %.2f tiles %d cristas %d fatias %d espuma %d malha %.2f ms desenho %.2f ms", name, mc.getFps(), SurfRenderer.TRAIN.height[1],
                 SurfWorld.FIELD.tiles().size(), m.frames, m.slices, m.quads, SurfRenderer.meshNanos / 1e6, SurfRenderer.drawNanos / 1e6)));
     }
 
@@ -98,7 +98,7 @@ public final class SurfGallery {
         if (coast == null) {
             if (t < 120) return;
             coast = search(level, player.blockPosition());
-            if (coast == null || coast.score < 0.45 && !tries.isEmpty()) {
+            if (coast == null || coast.score < 0.82 && !tries.isEmpty()) {
                 say("sem praia boa em " + player.blockPosition().toShortString() + " nota " + (coast == null ? 0 : coast.score));
                 if (coast != null && (best == null || coast.score > best.score)) best = coast;
                 coast = null;
@@ -157,23 +157,38 @@ public final class SurfGallery {
         return 12;
     }
 
-    /** A gentle beach with open sea in front of it. */
+    /** A sandy beach (or a cliff) with nothing but open sea in front of it. */
     private static Coast search(ServerLevel l, BlockPos c) {
         Coast top = null;
+        boolean cliff = SCENE.equals("falesia");
         for (int x = c.getX() - 72; x <= c.getX() + 72; x += 3) for (int z = c.getZ() - 72; z <= c.getZ() + 72; z += 3) {
             if (depth(l, x, z) != 0 || l.getBlockState(new BlockPos(x, 62, z)).isAir()) continue;
             for (int side = 0; side < 4; side++) {
                 int dx = side == 0 ? 1 : side == 1 ? -1 : 0, dz = side == 2 ? 1 : side == 3 ? -1 : 0;
                 if (depth(l, x + dx, z + dz) == 0) continue;
                 double score = 0;
-                for (int k = 2; k <= 44; k += 3) {
-                    int d = depth(l, x + dx * k, z + dz * k);
-                    score += d == 0 ? -0.10 : k < 20 && d <= 5 ? 0.055 : k >= 20 && d >= 4 ? 0.045 : 0.015;
+                // A fan of rays: every step over ocean counts, land in the way ends the ray.
+                for (int ray = -3; ray <= 3; ray++) for (int k = 6; k <= 72; k += 6) {
+                    double turn = Math.toRadians(ray * 20), out = k * Math.cos(turn), along = k * Math.sin(turn);
+                    int px = (int) (x + dx * out - dz * along), pz = (int) (z + dz * out + dx * along);
+                    if (depth(l, px, pz) == 0) break;
+                    if (k < 16 || l.getBiome(new BlockPos(px, 62, pz)).is(BiomeTags.IS_OCEAN)) score += 0.6 / 84;
                 }
-                for (int side2 = -24; side2 <= 24; side2 += 8) for (int k = 1; k <= 7; k += 2) {
-                    int px = x - dx * k + dz * side2, pz = z - dz * k + dx * side2;
-                    if (l.getBlockState(new BlockPos(px, 62, pz)).is(Blocks.SAND) && l.getBlockState(new BlockPos(px, 64, pz)).isAir()) score += 0.012;
-                    if (depth(l, x + dx * (k + 6) + dz * side2, z + dz * (k + 6) + dx * side2) > 0) score += 0.006;
+                for (int along = -24; along <= 24; along += 6) {
+                    int sx = x - dz * along, sz = z + dx * along;
+                    for (int k = -8; k <= 8; k++) {
+                        int px = sx + dx * k, pz = sz + dz * k;
+                        if (depth(l, px, pz) != 0 || depth(l, px + dx, pz + dz) == 0) continue;
+                        if (cliff) {
+                            if (!l.getBlockState(new BlockPos(px, 65, pz)).isAir() && depth(l, px + dx, pz + dz) > 2) score += 0.045;
+                            break;
+                        }
+                        for (int in = 0; in < 6; in++) {
+                            var p = new BlockPos(px - dx * in, 62, pz - dz * in);
+                            if (l.getBlockState(p).is(Blocks.SAND) && l.getBlockState(p.above(2)).isAir()) score += 0.007;
+                        }
+                        break;
+                    }
                 }
                 if (top == null || score > top.score) top = new Coast(x, z, dx, dz, score);
             }
@@ -185,6 +200,13 @@ public final class SurfGallery {
     private static void stand(double out, double up, double along, double out2, double up2, double along2) {
         eye = place(out, up, along);
         aim = place(out2, up2, along2);
+        // Never inside the ground.
+        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer().overworld();
+        var at = BlockPos.containing(eye);
+        while (!server.getBlockState(at).getCollisionShape(server, at).isEmpty()) {
+            at = at.above();
+            eye = new Vec3(eye.x, at.getY() + 1.6, eye.z);
+        }
     }
     private static Vec3 place(double out, double up, double along) {
         return new Vec3(coast.x + 0.5 + coast.dx * out - coast.dz * along, 63 + up, coast.z + 0.5 + coast.dz * out + coast.dx * along);
@@ -208,7 +230,7 @@ public final class SurfGallery {
                 series(560, "mar", 9, 20);
                 look(760, -14, 17, -18, 10, 0, 12);
                 series(800, "alto", 9, 20);
-                look(1000, -2.5, 1.0, 0, 6, 0.4, 3);
+                look(1000, -4.5, 1.7, -4, 3, 0.2, 3);
                 series(1030, "areia", 9, 20);
             }
             case "terra" -> {

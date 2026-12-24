@@ -45,8 +45,10 @@ public final class SurfSolver {
         approach(in, sea);
         inland(sea, all);
         round();
+        walls(in, sea);
         corners(tile);
         swash(in, tile, sea, all);
+        cliffs(in, tile);
         tile.bins();
         return tile;
     }
@@ -235,6 +237,52 @@ public final class SurfSolver {
                 weight += w;
             }
             v[i] = (float) (sum / weight);
+        }
+    }
+
+    /** Ground too high for the swash: the wave has to stop here. */
+    private static boolean wall(SurfTerrain in, int i) {
+        return in.depth[i] == 0 && in.top[i] > 1.2 * SurfTerrain.UNITS;
+    }
+
+    /** A wave that comes in over deep water meets a wall unbroken and falls against it. */
+    private void walls(SurfTerrain in, int sea) {
+        for (int k = 0; k < sea && along[order[k]] < 6; k++) {
+            int i = order[k], x = i / W, z = i % W, count = 0;
+            if (along[i] > 2.6f || x < 2 || z < 2 || x > W - 3 || z > W - 3) continue;
+            for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) if (wall(in, i + dx * W + dz)) count++;
+            // Fewer than that is a post, not a wall.
+            if (count > 3) shoaling[i] = Math.max(shoaling[i], 3);
+        }
+    }
+
+    private void cliffs(SurfTerrain in, SurfTile tile) {
+        for (int pass = 0; pass < 2; pass++) {
+            int count = 0;
+            for (int x = 0; x < SurfTile.SIZE; x++) for (int z = 0; z < SurfTile.SIZE; z++) {
+                int i = (x + MARGIN) * W + z + MARGIN;
+                if (in.depth[i] <= 0 || !done[i] || energy[i] < 0.1f) continue;
+                for (int side = 0; side < 4; side++) {
+                    int dx = side == 0 ? -1 : side == 1 ? 1 : 0, dz = side == 2 ? -1 : side == 3 ? 1 : 0;
+                    int across = dx == 0 ? W : 1, n = i + dx * W + dz;
+                    if (!wall(in, n) || !wall(in, n - across) && !wall(in, n + across)) continue;
+                    if (pass == 1) {
+                        tile.cliffEdge[count * 4] = x + (dx > 0 ? 1 : 0);
+                        tile.cliffEdge[count * 4 + 1] = z + (dz > 0 ? 1 : 0);
+                        tile.cliffEdge[count * 4 + 2] = x + (dx < 0 ? 0 : 1);
+                        tile.cliffEdge[count * 4 + 3] = z + (dz < 0 ? 0 : 1);
+                        tile.cliffOut[count * 2] = -dx;
+                        tile.cliffOut[count * 2 + 1] = -dz;
+                        tile.cliffEnergy[count] = energy[i];
+                    }
+                    count++;
+                }
+            }
+            if (pass == 1) break;
+            tile.cliffCount = count;
+            tile.cliffEdge = new float[count * 4];
+            tile.cliffOut = new float[count * 2];
+            tile.cliffEnergy = new float[count];
         }
     }
 
