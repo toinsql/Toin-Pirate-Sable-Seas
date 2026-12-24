@@ -52,6 +52,20 @@ class AnchorTetherMathTest {
     }
 
     @Test
+    void fallingHeadKeepsTheShipsWayButNotAKnockFromTheCable() {
+        assertEquals(1.0, AnchorTetherMath.sideways(0.8, 0.0), 1e-9);
+        assertEquals(1.0, AnchorTetherMath.sideways(4.0, 4.5), 1e-9);
+        assertEquals(0.0625, AnchorTetherMath.sideways(16.0, 0.3), 1e-9);
+    }
+
+    @Test
+    void fallingHeadSlowsDownBeforeTheCableEnds() {
+        assertTrue(AnchorTetherMath.fastestFall(20.0) > 40.0);
+        assertEquals(5.0, AnchorTetherMath.fastestFall(1.0), 1e-9);
+        assertEquals(2.0, AnchorTetherMath.fastestFall(-0.3), 1e-9);
+    }
+
+    @Test
     void reelingKeepsHeadFixedUntilUpwardPullOrMinimumRopeLength() {
         assertTrue(!AnchorTetherMath.canLiftGroundedHead(-24.5, 10.0, 48.0, 0.025));
         assertTrue(!AnchorTetherMath.canLiftGroundedHead(0.0, 10.0, 48.0, 0.025));

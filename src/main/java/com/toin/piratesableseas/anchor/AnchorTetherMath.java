@@ -74,6 +74,17 @@ public final class AnchorTetherMath {
         return excess <= 0 ? 0 : Math.min(0.35, Math.max(0.0, outwardSpeed) * 0.5 + excess * 0.08);
     }
 
+    /** Share of a falling head's sideways speed to keep. The ship's own way carries it along, a knock from the cable does not. */
+    static double sideways(double speed, double shipSpeed) {
+        double allowed = Math.max(1.0, shipSpeed);
+        return speed <= allowed ? 1.0 : allowed / speed;
+    }
+
+    /** Fastest fall, in blocks per second, that the last of the cable can still stop without a jerk on the bow. */
+    static double fastestFall(double cableLeft) {
+        return 2.0 + 3.0 * Math.max(0.0, cableLeft);
+    }
+
     /** Pays out enough slack for the current separation and the next physics tick. */
     public static double freeFallLength(double current, double max, double distance, double outwardSpeed) {
         double required = distance + Math.max(0.0, outwardSpeed) / 20.0 + 0.35;

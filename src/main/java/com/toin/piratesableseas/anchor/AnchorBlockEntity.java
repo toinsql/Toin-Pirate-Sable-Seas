@@ -247,6 +247,17 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
         SubLevelPhysicsSystem.require(server).getPipeline().wakeUp(headBody);
     }
 
+    /** The cable sinks faster than the head, catches up with it and throws it aside. Keep the fall upright and brake it at the end. */
+    private static void steadyFall(ServerSubLevel headBody, Vector3d ship, double cableLeft) {
+        RigidBodyHandle handle = RigidBodyHandle.of(headBody);
+        if (!handle.isValid()) return;
+        Vector3d velocity = handle.getLinearVelocity(new Vector3d());
+        double keep = AnchorTetherMath.sideways(Math.hypot(velocity.x, velocity.z), ship == null ? 0 : Math.hypot(ship.x, ship.z));
+        double excess = Math.max(0.0, -velocity.y - AnchorTetherMath.fastestFall(cableLeft));
+        if (keep < 1.0 || excess > 0) handle.addLinearAndAngularVelocity(
+                new Vector3d(velocity.x * (keep - 1.0), excess, velocity.z * (keep - 1.0)), new Vector3d());
+    }
+
     private void releaseOperator(ServerPlayer player) {
         releaseOperator(player, true);
     }
@@ -825,6 +836,8 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
                 outwardSpeed = relative.dot(difference) / distance;
             }
             if (!anchor.groundHeadForShip(server, headPos, body)) {
+                if (body instanceof ServerSubLevel headBody) steadyFall(headBody, mountVelocity,
+                        anchor.maxRopeLength - anchor.guidedLength - distance);
                 double wanted = anchor.guidedLength + AnchorTetherMath.freeFallLength(anchor.ropeLength - anchor.guidedLength,
                         anchor.maxRopeLength - anchor.guidedLength, distance, outwardSpeed);
                 if (wanted > anchor.ropeLength) anchor.moveRope(strand, wanted - anchor.ropeLength);
