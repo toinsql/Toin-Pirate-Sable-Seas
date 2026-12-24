@@ -351,6 +351,64 @@ public final class FittingTrials {
         });
     }
 
+    /** Cada posto num convés que balança e aderna, com vela cheia: quem chega fica até soltar. */
+    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="manobra13",timeoutTicks=900)
+    public static void bordo(GameTestHelper test) {
+        if(skip(test,"bordo")) return;
+        var l=test.getLevel();
+        Basin.sea(l);
+        OceanCurrents.setEnabled(false);
+        Yard.Plan boat=Yard.boat(),brig=Yard.fitted();
+        var ship=new ServerSubLevel[2];
+        record Post(String name,net.neoforged.neoforge.common.util.FakePlayer who,BlockPos at,java.util.function.BooleanSupplier held) {}
+        var posts=new ArrayList<Post>();
+        double[] lean=new double[2];
+        run(test,560,t->{
+            if(t==0) { ship[0]=Yard.launch(l,new BlockPos(180,63,250),boat.blocks); ship[1]=Yard.launch(l,new BlockPos(330,63,250),brig.blocks); }
+            if(t==20) { Yard.dress(l,ship[0],boat,Rotation.NONE,ForeAft.GAFF,0xffffff); Yard.dress(l,ship[1],brig,0xffffff); }
+            if(t<300) return;
+            for(int i=0;i<2;i++) lean[i]=Math.max(lean[i],Math.toDegrees(Math.acos(Math.clamp(ship[i].logicalPose().transformNormal(new Vector3d(0,1,0)).y,-1,1))));
+            if(t==300) {
+                record Try(String name,int ship,int[] from,int[] at,int[] sail,int duty) {}
+                for(var k:List.of(new Try("mastro",0,new int[]{1,4,3},new int[]{0,5,-1},new int[]{0,13,-1},WinchControl.HAND),
+                        new Try("remo",0,new int[]{1,4,0},new int[]{3,4,0},null,WinchControl.OAR),
+                        new Try("guincho",1,new int[]{3,7,-3},new int[]{3,7,-7},new int[]{0,23,-9},WinchControl.REEF),
+                        new Try("cunho",1,new int[]{-3,7,-3},new int[]{-3,7,-6},new int[]{0,15,-9},WinchControl.BRACE),
+                        new Try("bomba",1,new int[]{-3,7,1},new int[]{-4,7,0},null,WinchControl.PUMP),
+                        new Try("gavea",1,new int[]{0,28,-8},new int[]{0,27,-8},null,WinchControl.LOOKOUT),
+                        new Try("beque",1,new int[]{-1,7,-16},new int[]{-1,6,-16},new int[]{0,7,-20},WinchControl.HEADS))) {
+                    var p=k.ship==0?boat:brig;
+                    var s=ship[k.ship];
+                    var who=sailor(l,s,at(s,p,k.from[0],k.from[1],k.from[2]));
+                    who.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+                    var post=at(s,p,k.at[0],k.at[1],k.at[2]);
+                    var sail=k.sail==null?null:Yard.rig(l,s,p,Rotation.NONE,k.sail[0],k.sail[1],k.sail[2]);
+                    var rig=k.duty==WinchControl.HAND?sail:(RigEntity)l.getBlockEntity(post);
+                    if(k.duty==WinchControl.REEF || k.duty==WinchControl.BRACE) sail=SheetTool.endpoint(rig);
+                    test.assertTrue(WinchControl.board(who,post,rig,sail,k.duty),k.name+" nao aceitou");
+                    posts.add(new Post(k.name,who,post,()->WinchControl.occupied(rig)));
+                }
+                for(int i=0;i<2;i++) {
+                    var p=i==0?boat:brig;
+                    var wheel=i==0?at(ship[0],p,0,4,5):at(ship[1],p,0,11,13);
+                    var who=sailor(l,ship[i],i==0?at(ship[0],p,0,4,3):at(ship[1],p,0,11,15));
+                    who.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+                    l.getBlockState(wheel).useWithoutItem(l,who,new BlockHitResult(wheel.getCenter(),Direction.UP,wheel,false));
+                    posts.add(new Post(i==0?"timao":"timao do brigue",who,wheel,()->((DeckWheel.Drive)l.getBlockEntity(wheel)).manned()));
+                }
+            }
+            for(var k:posts) if(l.getBlockEntity(k.at) instanceof DeckWheel.Drive d) d.input(k.who,0); else WinchControl.input(k.who,k.at,0,0);
+            if(t<560) return;
+            var lost=posts.stream().filter(k->!k.held.getAsBoolean()).map(Post::name).toList();
+            say("bordo: %d postos por 13 segundos, o barco inclinou ate %.0f graus e o brigue %.0f, largaram %s",posts.size(),lean[0],lean[1],lost);
+            for(var k:posts) k.who.discard();
+            for(var s:ship) Basin.drop(s);
+            OceanCurrents.setEnabled(true);
+            test.assertTrue(lost.isEmpty(),"largaram o posto: "+lost);
+            test.succeed();
+        });
+    }
+
     /** Tudo que está na estante existe, tem receita ou origem, e nome nas duas línguas. */
     @GameTest(templateNamespace="minecraft",template="igloo/top",batch="manobra12",timeoutTicks=100)
     public static void estante(GameTestHelper test) {

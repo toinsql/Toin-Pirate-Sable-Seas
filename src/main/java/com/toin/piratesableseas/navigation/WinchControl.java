@@ -130,7 +130,7 @@ public record WinchControl(BlockPos pos,int operator,int command,Vec3 station,Ve
                     var target=base.relative(face,1.12).add(0,-down,0);
                     var delta=project(p,target).subtract(p.position());
                     double far=delta.lengthSqr();
-                    if(far>=36 || far+shade(s,face,duty)>=distance || !free(p,delta)) continue;
+                    if(far>=36 || far+shade(s,face,duty)>=distance || !free(p,post,delta)) continue;
                     if(duty!=REEF && !floor(p.level(),target)) continue;
                     best=target;distance=far+shade(s,face,duty);
                 }
@@ -182,11 +182,11 @@ public record WinchControl(BlockPos pos,int operator,int command,Vec3 station,Ve
             boolean stop=p.serverLevel()!=level || !p.isAlive() || p.isRemoved() || p.isShiftKeyDown()
                     || p.isPassenger() || p.isSpectator() || !p.mayBuild() || s.input==LEAVE || elapsed>60
                     || broken(s) || delta.lengthSqr()>(s.ready?2.25:36) || !s.ready && ++s.age>44;
-            if(!s.ready && delta.length()>.19) delta=around(p,s.detour,delta.normalize().scale(.19));
+            if(!s.ready && delta.length()>.19) delta=around(p,s.post,s.detour,delta.normalize().scale(.19));
             else s.ready=true;
             boolean loft=s.ready && s.duty==LOFT;
             // A wave that tips the deck under somebody is no reason to let go of the ropes.
-            if(!free(p,delta) && !(s.ready && delta.lengthSqr()<.25)) {
+            if(!free(p,s.post,delta) && !(s.ready && delta.lengthSqr()<.25)) {
                 if(++s.stuck>12) stop=true;
                 else delta=Vec3.ZERO;
             } else s.stuck=0;
@@ -219,17 +219,22 @@ public record WinchControl(BlockPos pos,int operator,int command,Vec3 station,Ve
                         new WinchControl(s.post,p.getId(),s.ready?drive:APPROACH,at,focus,phase(s),s.duty,turn,s.sail==null?s.post:s.sail.getBlockPos()));
         }
     }
-    /** Room for the body over there. The upright box of a player always cuts a little into a deck that leans, so the feet don't count. */
-    static boolean free(Player p,Vec3 step) {
+    /**
+     * Room for the body over there. A player stands upright while the deck leans, so near a mast or a wheel the head would always
+     * touch the wood. Aboard, the room is measured the way the ship sees it, with the body square to the deck.
+     */
+    static boolean free(Player p,BlockPos post,Vec3 step) {
+        var to=worldToLocal(p.level(),p.position().add(step),post);
+        if(to!=null) return p.level().noCollision(null,new net.minecraft.world.phys.AABB(to.x-.24,to.y+.3,to.z-.24,to.x+.24,to.y+1.75,to.z+.24));
         var b=p.getBoundingBox().move(step);
         return p.level().noCollision(p,new net.minecraft.world.phys.AABB(b.minX+.04,b.minY+.36,b.minZ+.04,b.maxX-.04,b.maxY,b.maxZ-.04));
     }
     /** Step toward the post, or past a mast or a cleat that stands in the way. Keeps to one side until the way is free. */
-    static Vec3 around(ServerPlayer p,int[] detour,Vec3 step) {
-        if(free(p,step)) return step;
+    static Vec3 around(ServerPlayer p,BlockPos post,int[] detour,Vec3 step) {
+        if(free(p,post,step)) return step;
         for(int side:detour[0]!=0?detour:new int[]{1,-1}) for(int turn=35;turn<=105;turn+=35) {
             var way=new Vec3(step.x,0,step.z).yRot((float)Math.toRadians(side*turn));
-            if(way.lengthSqr()<1e-4 || !free(p,way)) continue;
+            if(way.lengthSqr()<1e-4 || !free(p,post,way)) continue;
             detour[0]=side;
             return way;
         }

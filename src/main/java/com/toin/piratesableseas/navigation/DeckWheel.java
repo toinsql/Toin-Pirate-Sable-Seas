@@ -186,9 +186,9 @@ public final class DeckWheel extends SteeringWheelBlock {
             var delta=target.subtract(p.position());
             if(delta.lengthSqr()>(docked?2.25:36) || !docked && ++age>40) {release(p);return;}
             boolean approach=!docked;
-            if(approach && delta.length()>.2) delta=WinchControl.around(p,detour,delta.normalize().scale(.19));
+            if(approach && delta.length()>.2) delta=WinchControl.around(p,worldPosition,detour,delta.normalize().scale(.19));
             else docked=true;
-            if(!WinchControl.free(p,delta) && !(docked && delta.lengthSqr()<.25)) {
+            if(!WinchControl.free(p,worldPosition,delta) && !(docked && delta.lengthSqr()<.25)) {
                 if(++stuck>12) {release(p);return;}
                 delta=Vec3.ZERO;
             } else stuck=0;
