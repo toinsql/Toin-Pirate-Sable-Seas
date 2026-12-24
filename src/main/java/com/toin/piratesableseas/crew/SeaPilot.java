@@ -62,7 +62,9 @@ final class SeaPilot {
         moored=crew.level.getGameTime();
         double far=flat(spot);
         wish=far>14?Seamanship.heading(spot.x-crew.position().x,spot.z-crew.position().z):lie;
-        throttle=Math.clamp(far/30+way.horizontalDistance()/Math.max(1,crew.speedLimit()),.15,1);
+        // Slow enough to stop there, and slower still while the bow points somewhere else: a wide turn never gets alongside.
+        double off=Math.abs(Seamanship.wrap(wish-crew.heading()));
+        throttle=Math.clamp((far/50)*Math.clamp(1.3-off/110,.3,1)+way.horizontalDistance()/Math.max(1,crew.speedLimit()),.15,1);
         careful=true;
         destination=null;
     }
@@ -185,7 +187,7 @@ final class SeaPilot {
         boolean near=mooring() && hurry<0 && flat(spot)<22;
         if(near) {
             var p=crew.position();
-            double vx=way.x+(spot.x-p.x)*.5,vz=way.z+(spot.z-p.z)*.5;
+            double vx=way.x+(spot.x-p.x)*.35,vz=way.z+(spot.z-p.z)*.35;
             wanted=Math.clamp(vx*fx+vz*fz,-.5*top,1.1*top);
             sidle=Math.clamp(vz*fx-vx*fz,-3,3);
             stuck=backing=0;
@@ -198,7 +200,10 @@ final class SeaPilot {
         double lag=wanted-ahead;
         push=Math.clamp(push+lag*.02,-handling.acceleration()*.5,handling.acceleration()*12);
         if(Math.abs(wanted)<.05) push*=.9;
-        double drive=Math.clamp(lag*1.2,-handling.acceleration(),handling.acceleration())+push;
+        // Oars and boat hooks take the way off a ship that lies down beside another faster than any sail.
+        if(near && lag*push<0) push*=.85;
+        double brake=near?Math.max(3,handling.acceleration()):handling.acceleration();
+        double drive=Math.clamp(lag*1.2,-brake,handling.acceleration())+push;
         drive*=crew.wetness();
         double slip=(sidle-aside)*Math.min(1,DT*(near?3.2:1.6))*crew.wetness();
 

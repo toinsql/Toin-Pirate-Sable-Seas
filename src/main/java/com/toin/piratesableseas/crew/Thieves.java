@@ -117,7 +117,9 @@ final class Thieves implements ShipHabit {
                 if(crew.alongside(mark,1.6)<4.2 && calm()) board(now);
             }
             case ABOARD -> {
-                crew.alongside(mark,1.6);
+                // With the last hand back over the rail she is off, and the loot goes below on the way.
+                if(party.stream().allMatch(t->t.back && t.who.floor()==crew.ship && !t.who.flying())) crew.course(Seamanship.wrap(crew.bearing(Sailor.world(mark,middle()))+180),1,true);
+                else crew.alongside(mark,1.6);
                 boolean chased=crew.troubled() && !alone(),late=now-since>1500;
                 if(chased && clean) { clean=false; crew.shout("caught"); }
                 for(var t:List.copyOf(party)) act(t,!clean || now-since>900);

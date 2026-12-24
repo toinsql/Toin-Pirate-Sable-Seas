@@ -194,7 +194,9 @@ public final class FleetTrials {
         var home=launch(test,"fisher",150,96,-90);
         var spot=home.stations.stream().filter(x->x instanceof Station.Post).findFirst().orElseThrow().stand;
         empty(home);
-        var player=test.makeMockServerPlayerInLevel();
+        var player=new net.neoforged.neoforge.common.util.FakePlayer(level,new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"Toin"));
+        place(player,home,spot);
+        level.addNewPlayer(player);
         var name=player.getGameProfile().getName();
         SeaLedger.of(level).post(name,"Fulano",new ItemStack(Items.DIAMOND,3));
         var order=new ArrayDeque<>(List.of("courier","trader","healer","bards","noel","canoe"));
@@ -204,7 +206,7 @@ public final class FleetTrials {
             place(player,home,spot);
             if(now.ship==null) {
                 now.id=order.poll();
-                if(now.id==null) { home.ship.markRemoved(); player.discard(); over[0]=true;
+                if(now.id==null) { home.ship.markRemoved(); level.removePlayerImmediately(player,net.minecraft.world.entity.Entity.RemovalReason.DISCARDED); over[0]=true;
                 test.succeed(); return; }
                 now.since=level.getGameTime();
                 if(now.id.equals("healer")) {
