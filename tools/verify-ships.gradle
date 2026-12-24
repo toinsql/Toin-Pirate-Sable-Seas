@@ -37,6 +37,7 @@ gradle.beforeProject { project ->
             client()
             gameDirectory.set(galleryDir)
             systemProperty('sableseas.shipGallery', project.findProperty('scenes')?.toString() ?: 'retrato')
+            if(project.hasProperty('hd')) { programArguments.addAll('--width','1280','--height','720') }
             systemProperty('sableseas.warm', project.findProperty('warm')?.toString() ?: '0')
             systemProperty('sableseas.rate', project.findProperty('rate')?.toString() ?: '20')
             taskBefore(galleryMods)
