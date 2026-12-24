@@ -276,4 +276,48 @@ public final class ShipTrials {
             test.succeed();
         });
     }
+
+    /** The prize answers her own wheel: shaft, bearing, glue and blades have to work together again. */
+    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="navio7",timeoutTicks=1000)
+    public static void timao(GameTestHelper test) {
+        if(skip(test,"timao")) return;
+        var level=test.getLevel();
+        sea(level);
+        var s=launch(test,"corsair",90,96,-90);
+        CrewFleet.command(s,null);
+        s.mood(CrewedShip.Mood.MANUAL);
+        s.course(-90,.8,false);
+        var pos=s.wheel().pos;
+        double[] seen={0,0};
+        test.runAfterDelay(200,()->{
+            test.assertTrue(s.wheel().simulated(),"o timao nunca foi simulado");
+            for(var man:List.copyOf(s.sailors)) man.mob.kill();
+        });
+        for(int t=240;t<=800;t++) {
+            int now=t;
+            test.runAfterDelay(t,()->{
+                test.assertTrue(level.getBlockEntity(pos) instanceof com.toin.piratesableseas.navigation.DeckWheel.Drive,"o timao nao voltou");
+                var wheel=(com.toin.piratesableseas.navigation.DeckWheel.Drive)level.getBlockEntity(pos);
+                wheel.updateTargetAngle(now<520?35:-35);
+                if(now==240 || now==520) seen[0]=s.heading();
+                if(now==519) seen[1]=Seamanship.wrap(s.heading()-seen[0]);
+                if(now%70==0) say("timao "+now+" angulo "+wheel.getAngle()+" rolamento "+running(s)+" "+state(s));
+                if(now==800) {
+                    double back=Seamanship.wrap(s.heading()-seen[0]);
+                    say("timao virou "+seen[1]+" e voltou "+back);
+                    test.assertTrue(Math.abs(seen[1])>12 && Math.abs(back)>12 && seen[1]*back<0,"o leme de verdade nao governa: "+seen[1]+", "+back);
+                    s.ship.markRemoved();
+                    test.succeed();
+                }
+            });
+        }
+    }
+    static String running(CrewShip s) {
+        for(var holder:s.ship.getPlot().getLoadedChunks()) for(var be:holder.getChunk().getBlockEntities().values())
+            if(be instanceof MechanicalBearingBlockEntity bearing) {
+                var rotor=bearing.getMovedContraption();
+                return bearing.isRunning()+"/"+bearing.getSpeed()+"/"+(rotor==null?"-":rotor.getContraption().getBlocks().size());
+            }
+        return "nenhum";
+    }
 }
