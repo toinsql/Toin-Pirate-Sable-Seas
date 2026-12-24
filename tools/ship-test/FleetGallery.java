@@ -57,6 +57,21 @@ final class FleetGallery {
         }
     }
     private static Vec3 spot;
+    /** On top of the wheelhouse, with nothing in the way. */
+    private static Vec3 roof(ServerLevel l,CrewShip on) {
+        var box=on.ship.getPlot().getBoundingBox();
+        var tops=new ArrayList<Vec3>();
+        for(int x=box.minX();x<=box.maxX();x++) for(int z=box.minZ();z<=box.maxZ();z++) for(int y=on.anchor.getY()+5;y>on.anchor.getY()+1;y--) {
+            var pos=new BlockPos(x,y,z);
+            var shape=l.getBlockState(pos).getCollisionShape(l,pos);
+            if(shape.isEmpty()) continue;
+            if(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(l.getBlockState(pos).getBlock()).getPath().contains("mangrove")) tops.add(new Vec3(x+.5,y+shape.max(net.minecraft.core.Direction.Axis.Y),z+.5));
+            break;
+        }
+        double mx=tops.stream().mapToDouble(v->v.x).average().orElse(on.anchor.getX()),mz=tops.stream().mapToDouble(v->v.z).average().orElse(on.anchor.getZ());
+        say("telhado "+tops.size()+" blocos");
+        return tops.stream().min(Comparator.comparingDouble(v->Math.hypot(v.x-mx,v.z-mz))).orElse(on.anchor.getCenter().add(0,4,0));
+    }
     private static void aboard(ServerLevel l,CrewShip on) {
         var p=hero(l);
         var at=Sailor.world(on.ship,spot);
@@ -92,7 +107,7 @@ final class FleetGallery {
             l.setDayTime(hour);
             var home=launch(l,"fisher",0,0,-60);
             fleet.put("casa",home);
-            spot=home.stations.stream().filter(x->x instanceof Station.Post).findFirst().orElseThrow().stand;
+            spot=roof(l,home);
             for(var man:List.copyOf(home.sailors)) man.mob.discard();
             home.disband();
             fleet.put(id,launch(l,id,-50,52,-60));
@@ -108,7 +123,7 @@ final class FleetGallery {
             var p=hero(l);
             aboard(l,of("casa"));
             var c=of(id).position();
-            p.connection.teleport(p.getX(),p.getY(),p.getZ(),(float)Seamanship.heading(c.x-p.getX(),c.z-p.getZ()),4);
+            p.connection.teleport(p.getX(),p.getY(),p.getZ(),(float)Seamanship.heading(c.x-p.getX(),c.z-p.getZ()),(float)Math.clamp(Math.toDegrees(Math.atan2(p.getEyeY()-c.y-2.5,Math.hypot(c.x-p.getX(),c.z-p.getZ()))),-10,35));
         });
         for(int i=0;i<length/50;i++) shot(260+i*50,"a"+(char)('a'+i));
         for(int i=0;i<length/100;i++) at(262+i*100,l->say("visita "+id+" a "+(int)of(id).position().distanceTo(hero(l).position())+" vida "+hero(l).getHealth()+" "+ShipTrials.state(of(id))));
