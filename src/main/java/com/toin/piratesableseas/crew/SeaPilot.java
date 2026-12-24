@@ -191,8 +191,10 @@ final class SeaPilot {
             push=twist=0;
             stuck=backing=0;
             var up=crew.ship.logicalPose().transformNormal(new Vector3d(0,1,0));
-            var level=up.cross(0,1,0).mul(1.3*DT*crew.wetness());
+            var level=new Vector3d(up).cross(0,1,0).mul(1.3*DT*crew.wetness());
             if(crew.flooding()<.45 && level.isFinite()) body.addLinearAndAngularVelocity(new Vector3d(),level);
+            // The chain is pulling her over: let the ground go at once and haul it in.
+            if(up.y<.88) { idle=0; for(var s:crew.stations) if(s instanceof Station.Capstan c) c.weigh(); }
             return;
         }
 

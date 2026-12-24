@@ -181,6 +181,10 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
         if (state != State.RAISING) {
             state = State.RAISING;
             releaseOperators();
+            // Heaving a light ship short over a held anchor drags her bow under the next wave.
+            releaseGroundConstraint();
+            headGroundLocked = false;
+            hasGroundLocalContact = false;
             sync();
         }
         crewWork += CapstanMath.WORK_PER_TICK * share;

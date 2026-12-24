@@ -181,9 +181,17 @@ final class FleetGallery {
         look(1423,()->of("bards"),-30,11,-44,6,2,10);
         shot(1500,"d");
     }
-    /** Dusk, the anchor goes down and the candles come on. In the morning two hands walk it home. */
+    /** Dusk, the anchor goes down and the candles come on. In the morning two hands walk it home. The others ride out the same waves. */
     private static void anchored() {
-        at(200,l->{ l.setDayTime(12_400); fleet.put("bards",launch(l,"bards",0,0,-60)); });
+        var low=new TreeMap<String,Double>();
+        at(200,l->{
+            l.setDayTime(12_400);
+            fleet.put("bards",launch(l,"bards",0,0,-60));
+            fleet.put("fisher",launch(l,"fisher",56,10,-60));
+            fleet.put("cutter",launch(l,"cutter",-20,70,-60));
+            fleet.put("healer",launch(l,"healer",-60,10,-60));
+            fleet.put("courier",launch(l,"courier",46,70,-60));
+        });
         look(201,()->of("bards"),-9,7,17,0,2.5,4);
         at(260,l->l.setDayTime(13_050));
         for(int i=0;i<16;i++) shot(300+i*25,"a"+(char)('a'+i));
@@ -191,8 +199,12 @@ final class FleetGallery {
         for(int i=0;i<4;i++) shot(730+i*25,"b"+(char)('a'+i));
         at(832,l->l.setDayTime(100));
         look(833,()->of("bards"),-4.5,5.5,1,0,1,7);
-        for(int i=0;i<20;i++) shot(850+i*20,"c"+(char)('a'+i));
-        for(int i=0;i<24;i++) at(262+i*40,l->say("ancorado "+of("bards").house+" "+of("bards").stations.stream().filter(x->x instanceof Station.Capstan).map(x->((Station.Capstan)x).raised()+" "+(x.worker!=null)).toList()+" "+ShipTrials.state(of("bards"))));
+        for(int i=0;i<24;i++) shot(850+i*20,"c"+(char)('a'+i));
+        for(int t=262;t<1500;t+=5) at(t,l->fleet.forEach((id,s)->low.merge(id,ShipTrials.upright(s),Math::min)));
+        for(int i=0;i<30;i++) at(263+i*40,l->{
+            fleet.forEach((id,s)->say("ancorado "+id+" "+s.stations.stream().filter(x->x instanceof Station.Capstan).map(x->((com.toin.piratesableseas.anchor.AnchorBlockEntity)l.getBlockEntity(x.pos)).getAnchorState()+(x.worker!=null?"+":"")).toList()+" "+ShipTrials.state(s)));
+            say("ancorado pior prumo "+low);
+        });
     }
     /** A piece of the side shot away, a yard gone and fire on deck, and what they do about it. */
     private static void repairs() {
