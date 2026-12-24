@@ -23,6 +23,8 @@ import net.minecraft.world.phys.*;
 public final class Krakhul extends Giant {
     private static final float ARM=46;
     private final float[] hurt=new float[ARMS];
+    @Override protected float[] wear() { return hurt.clone(); }
+    @Override protected void wear(float[] kept) { System.arraycopy(kept,0,hurt,0,kept.length); }
     private int round,music,danced;
     private LivingEntity held;
     public Krakhul(EntityType<? extends Giant> type,Level level,Kind kind) {

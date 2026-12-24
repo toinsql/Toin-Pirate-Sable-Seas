@@ -24,6 +24,8 @@ public final class Candeeiro extends Giant {
     private float lamp;
     private int round,side=1;
     private boolean looted;
+    @Override protected float[] wear() { return new float[]{lamp,looted?1:0}; }
+    @Override protected void wear(float[] kept) { lamp=kept[0]; looted=kept[1]>0; }
     public Candeeiro(EntityType<? extends Giant> type,Level level,Kind kind) {
         super(type,level,kind,new LampAnim());
         width=15; cruise=12; draft=20; turnMost=1.5f; thrust=.03; climb=.3;

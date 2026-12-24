@@ -20,6 +20,8 @@ import net.minecraft.world.phys.*;
  */
 public final class Cipactra extends Giant {
     private final float[] mouth=new float[MOUTHS.length];
+    @Override protected float[] wear() { return mouth.clone(); }
+    @Override protected void wear(float[] kept) { System.arraycopy(kept,0,mouth,0,kept.length); }
     private int round,side=1;
     private boolean lured,landed;
     private ItemEntity boot;

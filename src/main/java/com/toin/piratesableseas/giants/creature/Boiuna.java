@@ -22,6 +22,8 @@ import net.minecraft.world.phys.*;
  */
 public final class Boiuna extends Giant {
     private final float[] eyes=new float[2];
+    @Override protected float[] wear() { return eyes.clone(); }
+    @Override protected void wear(float[] kept) { System.arraycopy(kept,0,eyes,0,kept.length); }
     private int side=1,round;
     private double turnAt;
     public Boiuna(EntityType<? extends Giant> type,Level level,Kind kind) {

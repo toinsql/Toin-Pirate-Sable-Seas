@@ -690,16 +690,22 @@ public abstract class Giant extends Mob {
     @Override protected SoundEvent getDeathSound() { return null; }
     @Override public boolean shouldRenderAtSqrDistance(double d) { return true; }
 
+    /** What the fight has already worn down, for the save: the same numbers go out and come back in the same order. */
+    protected float[] wear() { return new float[0]; }
+    protected void wear(float[] kept) {}
     @Override public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putInt("Phase",phase());
         tag.putInt("Marks",entityData.get(FLAGS));
         tag.putFloat("Heading",m.yaw);
+        tag.putLong("Gone",gone());
+        var kept=new net.minecraft.nbt.ListTag();
+        for(float w:wear()) kept.add(net.minecraft.nbt.FloatTag.valueOf(w));
+        tag.put("Wear",kept);
         if(!carcass()) return;
         tag.putBoolean("Carcass",true);
         tag.putLong("Died",died);
         tag.putLong("Flensed",flensed());
-        tag.putLong("Gone",gone());
         tag.putBoolean("Prized",prized);
         tag.putFloat("Lie",wantRoll);
         var a=new int[body.cuts];
@@ -711,11 +717,15 @@ public abstract class Giant extends Mob {
         phase(tag.getInt("Phase"));
         entityData.set(FLAGS,tag.getInt("Marks"));
         m.yaw=wantYaw=tag.getFloat("Heading");
+        entityData.set(GONE,tag.getLong("Gone"));
+        var kept=tag.getList("Wear",net.minecraft.nbt.Tag.TAG_FLOAT);
+        var wear=new float[kept.size()];
+        for(int i=0;i<wear.length;i++) wear[i]=kept.getFloat(i);
+        if(wear.length==wear().length) wear(wear);
         if(!tag.getBoolean("Carcass")) return;
         entityData.set(CARCASS,true);
         died=tag.getLong("Died");
         entityData.set(FLENSED,tag.getLong("Flensed"));
-        entityData.set(GONE,tag.getLong("Gone"));
         prized=tag.getBoolean("Prized");
         wantRoll=m.roll=tag.getFloat("Lie");
         m.dead=1;

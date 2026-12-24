@@ -109,7 +109,7 @@ final class GiantScenes {
         every(240,last,1,l->{
             long t=l.getGameTime()-begun;
             var e=(com.toin.piratesableseas.giants.event.SeaEvent)notes.get("event");
-            if(e!=null && t%60==0) say("evento "+e.age()+" a "+(int)e.centre().distanceTo(hero(l).position())+" blocos, custo "+Math.round(com.toin.piratesableseas.giants.event.SeaEvents.cost)+"us, tick "+String.format(Locale.ROOT,"%.1f",l.getServer().getAverageTickTimeNanos()/1e6)+"ms, navio y "+String.format(Locale.ROOT,"%.1f",ship().logicalPose().position().y())+" blocos "+blocks(l)+" água "+flood(l)+" mobs "+l.getEntitiesOfClass(net.minecraft.world.entity.Mob.class,hull().inflate(90),q->!(q instanceof Giant)).size()+" jogador "+hero(l).blockPosition().toShortString()+(hero(l).isInWater()?" na água":""));
+            if(e!=null && t%60==0) say("evento "+e.age()+" a "+(int)e.centre().distanceTo(hero(l).position())+" blocos, custo "+Math.round(com.toin.piratesableseas.giants.event.SeaEvents.cost)+"us, tick "+String.format(Locale.ROOT,"%.1f",l.getServer().getAverageTickTimeNanos()/1e6)+"ms, navio y "+String.format(Locale.ROOT,"%.1f",vessel().logicalPose().position().y())+" blocos "+blocks(l)+" água "+flood(l)+" mobs "+l.getEntitiesOfClass(net.minecraft.world.entity.Mob.class,hull().inflate(90),q->!(q instanceof Giant)).size()+" jogador "+hero(l).blockPosition().toShortString()+(hero(l).isInWater()?" na água":""));
             if(hero(l).isInWater() && ++wet>80) { wet=0; aboard(l); }
         });
         if(name.equals("navio_fantasma")) lamps(last+10);
@@ -124,15 +124,15 @@ final class GiantScenes {
     }
     private static Vec3 centre(String name) { var e=(com.toin.piratesableseas.giants.event.SeaEvent)notes.get("event"); var c=e==null?new Vec3(sea.getX(),64,sea.getZ()):e.centre(); return name.equals("tromba_dagua")?c.add(0,40,0):c.add(0,6,0); }
     private static Vec3 far(String name,int side) { var c=centre(name); double r=name.equals("tromba_dagua")?120:name.equals("navio_fantasma")?55:70,a=side*1.9; return new Vec3(c.x+Math.cos(a)*r,sea.getY()+(side==1?14:30),c.z+Math.sin(a)*r); }
-    private static dev.ryanhcode.sable.sublevel.ServerSubLevel ship() { return (dev.ryanhcode.sable.sublevel.ServerSubLevel)notes.get("ship"); }
-    private static AABB hull() { var b=ship().boundingBox(); return new AABB(b.minX(),b.minY(),b.minZ(),b.maxX(),b.maxY(),b.maxZ()); }
+    private static dev.ryanhcode.sable.sublevel.ServerSubLevel vessel() { return (dev.ryanhcode.sable.sublevel.ServerSubLevel)notes.get("ship"); }
+    private static AABB hull() { var b=vessel().boundingBox(); return new AABB(b.minX(),b.minY(),b.minZ(),b.maxX(),b.maxY(),b.maxZ()); }
     private static int blocks(ServerLevel l) {
-        var b=ship().getPlot().getBoundingBox();
+        var b=vessel().getPlot().getBoundingBox();
         int n=0;
         for(var p:net.minecraft.core.BlockPos.betweenClosed(b.minX(),b.minY(),b.minZ(),b.maxX(),b.maxY(),b.maxZ())) if(!l.getBlockState(p).isAir()) n++;
         return n;
     }
-    private static String flood(ServerLevel l) { var h=com.toin.piratesableseas.flood.ShipFloodManager.status(l,ship().getUniqueId().toString()); return h==null || h.interiorCells()==0?"?":String.format(Locale.ROOT,"%.2f",h.volume()/h.interiorCells()); }
+    private static String flood(ServerLevel l) { var h=com.toin.piratesableseas.flood.ShipFloodManager.status(l,vessel().getUniqueId().toString()); return h==null || h.interiorCells()==0?"?":String.format(Locale.ROOT,"%.2f",h.volume()/h.interiorCells()); }
     /** Goes aboard the ghost and puts its lamps out. */
     private static void lamps(int t) {
         at(t,l->{

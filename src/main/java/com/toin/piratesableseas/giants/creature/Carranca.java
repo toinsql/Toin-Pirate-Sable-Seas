@@ -26,6 +26,8 @@ import net.minecraft.world.phys.*;
 public final class Carranca extends Giant {
     private static final int FACE=13;
     private float mask=190;
+    @Override protected float[] wear() { return new float[]{mask}; }
+    @Override protected void wear(float[] kept) { mask=kept[0]; }
     private int round,side=1;
     private UUID kin;
     public Carranca(EntityType<? extends Giant> type,Level level,Kind kind) {

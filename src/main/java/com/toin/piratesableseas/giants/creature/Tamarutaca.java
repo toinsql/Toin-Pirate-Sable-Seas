@@ -20,6 +20,8 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class Tamarutaca extends Giant {
     private float left,right;
+    @Override protected float[] wear() { return new float[]{left,right}; }
+    @Override protected void wear(float[] kept) { left=kept[0]; right=kept[1]; }
     private int side=1,blows;
     public Tamarutaca(EntityType<? extends Giant> type,Level level,Kind kind) {
         super(type,level,kind,new MantisAnim());

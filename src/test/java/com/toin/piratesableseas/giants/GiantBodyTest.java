@@ -35,8 +35,7 @@ class GiantBodyTest {
                 if(hit==null) missedHit++;
                 if(ny<.5) continue;
                 // Whiskers thinner than a foot are left out.
-                double wide=Math.min(Math.hypot(ax,az),Math.hypot(bx,bz));
-                if(wide<.45) continue;
+                if(l*.5/Math.max(Math.hypot(ax,az),Math.hypot(bx,bz))<.4) continue;
                 floors++;
                 // Feet over a face that looks up find a floor at its height or above it.
                 double top=s.top(x-.3,z-.3,x+.3,z+.3,y-.7,y+60,null);

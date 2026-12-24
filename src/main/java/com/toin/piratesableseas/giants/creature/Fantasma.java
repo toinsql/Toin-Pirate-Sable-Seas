@@ -36,6 +36,8 @@ public final class Fantasma extends Giant {
     /** Whoever it came for. */
     public UUID prey;
     private int broken;
+    @Override protected float[] wear() { return new float[]{broken,manned?1:0,robbed?1:0}; }
+    @Override protected void wear(float[] kept) { broken=(int)kept[0]; manned=kept[1]>0; robbed=kept[2]>0; }
     public Fantasma(EntityType<? extends Giant> type,Level level,Kind kind) {
         super(type,level,kind,new ShipAnim());
         width=14; cruise=0; draft=9; turnMost=.95f; thrust=.012; climb=.4;

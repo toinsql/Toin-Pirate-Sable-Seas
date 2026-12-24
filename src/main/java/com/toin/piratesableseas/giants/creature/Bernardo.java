@@ -24,6 +24,8 @@ public final class Bernardo extends Giant {
     private float galleon=300;
     private int round,side=1;
     private boolean looted;
+    @Override protected float[] wear() { return new float[]{galleon,looted?1:0}; }
+    @Override protected void wear(float[] kept) { galleon=kept[0]; looted=kept[1]>0; }
     private final List<Integer> guns=new ArrayList<>();
     public Bernardo(EntityType<? extends Giant> type,Level level,Kind kind) {
         super(type,level,kind,new HermitAnim());

@@ -25,6 +25,8 @@ import net.minecraft.world.phys.*;
 public final class Breu extends Giant {
     private int lit,asked,round,pours;
     private boolean fooled;
+    @Override protected float[] wear() { return new float[]{fooled?1:0,asked}; }
+    @Override protected void wear(float[] kept) { fooled=kept[0]>0; asked=(int)kept[1]; }
     public Breu(EntityType<? extends Giant> type,Level level,Kind kind) {
         super(type,level,kind,new MonkAnim());
         width=14; cruise=58; draft=18; turnMost=.9f; thrust=.015; climb=.34;
