@@ -47,8 +47,9 @@ public abstract class SteelRopeFreeFallMixin {
         if (!(body instanceof ServerSubLevel headBody)) return;
         Vec3 local = head.getAttachmentPoint(end.blockAttachment(), head.getBlockState());
         ServerRopeStrand strand = (ServerRopeStrand) (Object) this;
-        if (mount.getAnchorState() == AnchorBlockEntity.State.LOWERING) {
+        if (mount.trial != 0 && mount.getAnchorState() == AnchorBlockEntity.State.LOWERING) {
             Vector3d world = headBody.logicalPose().transformPosition(new Vector3d(local.x, local.y, local.z));
+            if (mount.trial != 3) world.y += 0.75;
             strand.setAttachment(RopeHandle.AttachmentPoint.END, world, null);
             sableseas$freeFalling = true;
         } else if (sableseas$freeFalling) {
