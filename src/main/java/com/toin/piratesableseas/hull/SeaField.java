@@ -80,7 +80,7 @@ public final class SeaField {
             for(int k=0,i=0;k<nz;k++)for(int j=0;j<nx;j++,i+=2){
                 boolean moves=com.toin.piratesableseas.water.LiveWater.sample(level,ox+j*step,oz+k*step,spot);
                 // A crest carries off what it passes under. The trough behind it runs back below the hull and hardly takes hold.
-                double hold=moves?20*Math.clamp(1+1.2*spot.height,.2,2):0;
+                double hold=moves?20*Math.clamp(1+1.5*spot.height,.15,2.6):0;
                 run[i]=spot.flowX*hold;run[i+1]=spot.flowZ*hold;
                 runs|=moves;
             }

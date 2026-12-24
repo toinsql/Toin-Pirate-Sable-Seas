@@ -333,7 +333,12 @@ final class GiantScenes {
             if(j==1440) for(var e:List.of("navio_fantasma","granizo","onda_gigante")) check("evento "+e,com.toin.piratesableseas.giants.event.SeaEvents.start(l,e,other,false)!=null,e);
             if(j>1420 && j<1800 && j%4==0) other.teleportTo(l,sea.getX(),74,sea.getZ(),j*.8f,12);
             if(j%40==0 && j>1440) System.out.println(String.format(Locale.ROOT,"REDE dono mar t=%d %.2f",l.getGameTime(),com.toin.piratesableseas.ocean.GerstnerOcean.getVisualSurfaceHeight(l,sea.getX()+40,sea.getZ()+40,l.getGameTime(),0)));
-            if(j==1800) { say("rede fim"); done(); }
+            // A wave sent on the server reaches the swimmer's own sea, at the same moment and as tall.
+            if(j==1800) { com.toin.piratesableseas.giants.event.SeaEvents.stop(l); com.toin.piratesableseas.ocean.SeaSwell.forget(l); other.setGameMode(GameType.SURVIVAL); other.teleportTo(l,sea.getX()+30.5,63,sea.getZ()+30.5,0,0); }
+            if(j==1870) { notes.put("swim",other.position()); com.toin.piratesableseas.api.water.SeaWater.wave(l,other.position().add(-16,0,0),new Vec3(1,0,0),9,3.2); }
+            if(j>1870 && j<=1990 && j%5==0) System.out.println(String.format(Locale.ROOT,"REDE dono agua t=%d %.2f",l.getGameTime(),com.toin.piratesableseas.water.LiveWater.height(l,sea.getX()+30.5,sea.getZ()+30.5,l.getGameTime())));
+            if(j==1990) { var from=(Vec3)notes.get("swim"); check("a onda leva o convidado que boia",other.getX()-from.x>1,String.format(Locale.ROOT,"%.1f blocos",other.getX()-from.x)); }
+            if(j==2000) { say("rede fim"); done(); }
         });
         look(201,()->g==null || g.isRemoved()?new Vec3(sea.getX()+40,84,sea.getZ()+40):g.position().add(34,22,34),()->g==null || g.isRemoved()?new Vec3(sea.getX(),66,sea.getZ()):g.position());
     }

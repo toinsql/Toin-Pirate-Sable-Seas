@@ -1,6 +1,7 @@
 package com.toin.piratesableseas.water;
 
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -63,15 +64,22 @@ public final class WaterGrid {
     /** Highest and lowest that any cell stands now. */
     public float peak;
     private Tile last;
+    /** Places without a drop of water, so that nobody measures the same beach every tick. Forgotten now and then. */
+    private final LongOpenHashSet dry=new LongOpenHashSet();
+    /** Tiles that something touched while {@link #away}: they come with {@link #serve}. */
+    private final LongOpenHashSet wanted=new LongOpenHashSet();
+    private int age;
+    /** True while another thread works here, which must not read the ground. */
+    public boolean away;
     private final float[] s1=new float[N],s2=new float[N],s3=new float[N],s4=new float[N];
 
     public WaterGrid(Bed ground) { this.ground=ground; }
 
-    static long key(int tx,int tz) { return (long)tx<<32^tz&0xffffffffL; }
+    static long key(int tx,int tz) { return (long)tx<<32|tz&0xffffffffL; }
     static int at(int x,int z) { return ((z&15)+1)*W+(x&15)+1; }
     public boolean calm() { return live.isEmpty(); }
     public int size() { return live.size(); }
-    public void clear() { tiles.clear(); live.clear(); last=null; peak=0; }
+    public void clear() { tiles.clear(); live.clear(); dry.clear(); wanted.clear(); last=null; peak=0; }
 
     private Tile find(int tx,int tz) {
         var t=last;
@@ -83,12 +91,15 @@ public final class WaterGrid {
     private Tile wake(int tx,int tz) {
         var t=find(tx,tz);
         if(t!=null || live.size()>=limit) return t;
+        long key=key(tx,tz);
+        if(dry.contains(key)) return null;
+        if(away) { wanted.add(key); return null; }
         if(!ground.read(tx,tz,depth)) return null;
         t=new Tile(tx,tz);
         boolean wet=false;
         for(int i=0;i<depth.length;i++) { t.bed[i]=Math.min(DEEP,depth[i]); wet|=depth[i]>0; }
-        if(!wet) return null;
-        tiles.put(key(tx,tz),t);
+        if(!wet) { dry.add(key); return null; }
+        tiles.put(key,t);
         live.add(t);
         t.west=tiles.get(key(tx-1,tz)); t.east=tiles.get(key(tx+1,tz)); t.north=tiles.get(key(tx,tz-1)); t.south=tiles.get(key(tx,tz+1));
         if(t.west!=null) { t.west.east=t; faces(t.west); }
@@ -141,9 +152,19 @@ public final class WaterGrid {
     }
 
     /** Lets the water move for one tick. */
-    public void step() {
-        if(live.isEmpty()) { peak=0; return; }
+    public void step() { serve(); advance(); }
+    /** First half of a step: makes room where the water goes next. Reads the ground. */
+    public void serve() {
+        if(++age%200==0) dry.clear();
+        if(!wanted.isEmpty()) {
+            for(long k:wanted.toLongArray()) wake((int)(k>>32),(int)k);
+            wanted.clear();
+        }
         spread();
+    }
+    /** Second half: the water moves. Any thread, as long as nobody else is here. */
+    public void advance() {
+        if(live.isEmpty()) { peak=0; return; }
         for(int i=0,n=live.size();i<n;i++) edges(live.get(i));
         for(int i=0,n=live.size();i<n;i++) soften(live.get(i));
         for(int i=0,n=live.size();i<n;i++) run(live.get(i));
@@ -272,12 +293,14 @@ public final class WaterGrid {
         t.quiet=0;
     }
     /** The same for something that keeps pressing: the higher the water already stands there, the more of it runs off at once. */
-    public void press(int x,int z,float much,float most) {
+    public boolean press(int x,int z,float much,float most) {
         var t=wake(x>>4,z>>4);
-        if(t==null) return;
+        // Not there yet, but on its way: whoever presses may come back with it.
+        if(t==null) return !away || !wanted.contains(key(x>>4,z>>4));
         float h=t.h[at(x,z)];
         if(h*much>0) much*=Math.max(0,1-Math.abs(h)/most);
         add(x,z,much);
+        return true;
     }
     /** Pushes the water of a cell. */
     public void shove(int x,int z,float du,float dv) {
@@ -315,7 +338,7 @@ public final class WaterGrid {
             double px=(cx+dx+.5-x)/r,pz=(cz+dz+.5-z)/r,q=px*px+pz*pz;
             if(q>5.8) continue;
             double fall=Math.exp(-q);
-            add(cx+dx,cz+dz,(float)(depth*fall*(RIM*q-1+q)));
+            press(cx+dx,cz+dz,(float)(depth*fall*(RIM*q-1+q)),6);
             // The faces lie half a cell further on.
             double fx=px+.5/r,fz=pz+.5/r;
             shove(cx+dx,cz+dz,(float)(kick*2*fx*Math.exp(-fx*fx-pz*pz)),(float)(kick*2*fz*Math.exp(-px*px-fz*fz)));

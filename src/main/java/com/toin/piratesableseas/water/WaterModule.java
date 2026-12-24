@@ -20,6 +20,7 @@ public final class WaterModule {
     private WaterModule() {}
 
     public static void init(IEventBus mod,ModContainer container) {
+        TideDrum.init();
         container.registerConfig(ModConfig.Type.SERVER,WaterConfig.SERVER,"sableseas-water.toml");
         container.registerConfig(ModConfig.Type.CLIENT,WaterConfig.CLIENT,"sableseas-water-client.toml");
         mod.addListener((RegisterPayloadHandlersEvent event)->event.registrar("sableseas_water").versioned("1").playToClient(WaterCue.TYPE,WaterCue.CODEC,WaterCue::handle));

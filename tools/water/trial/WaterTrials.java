@@ -139,7 +139,7 @@ public final class WaterTrials {
             if(k>120 && k<560) for(int i=0;i<2;i++) RigidBodyHandle.of(c[i].ship).addLinearAndAngularVelocity(new Vector3d(i==0?.34:.26,0,0),new Vector3d());
             if(k>300 && k<560) { seen[round][0]+=speed(c[0]).x/259; seen[round][1]+=speed(c[1]).x/259; seen[round][2]=Math.max(seen[round][2],tilt(c[0])); seen[round][3]+=c[0].ride(l)/259;
                 for(int d=8;d<34;d++) { var p=c[0].at(); seen[round][4]=Math.max(seen[round][4],Math.abs(LiveWater.height(l,p.x-10,p.z+d,l.getGameTime()))); } }
-            if(k==699) { for(var x:c) OpenSea.drop(x.ship); say("viagem %s: corsario %.2f m/s, casco aberto %.2f m/s, inclinou ate %.1f, altura %.2f, rastro de ate %.2f blocos, %d pedacos, %.0f us (corpos %.0f)",round==0?"sem":"com",seen[round][0],seen[round][1],seen[round][2],seen[round][3],seen[round][4],LiveWater.tiles(l),LiveWater.cost,LiveWater.pressing); }
+            if(k==699) { for(var x:c) OpenSea.drop(x.ship); say("viagem %s: corsario %.2f m/s, casco aberto %.2f m/s, inclinou ate %.1f, altura %.2f, rastro de ate %.2f blocos, %d pedacos, %.0f us (ao lado %.0f)",round==0?"sem":"com",seen[round][0],seen[round][1],seen[round][2],seen[round][3],seen[round][4],LiveWater.tiles(l),LiveWater.cost,LiveWater.beside); }
             if(t<1400) return;
             set("hulls",true);
             OceanCurrents.setEnabled(true);
@@ -233,14 +233,14 @@ public final class WaterTrials {
                 var g=Giants.spawn(l,Kind.get(name),new Vec3(260+beasts.size()*30,SEA,110+beasts.size()*30),beasts.size()*90,true);
                 if(g!=null) beasts.add(g);
             }
-            if(t%100==0 && t>0) say("peso %d: %d pedacos em movimento, agua %.0f us por tique (corpos %.0f), crista %.2f, gigantes %d",t,LiveWater.tiles(l),LiveWater.cost,LiveWater.pressing,LiveWater.peak(l),beasts.size());
+            if(t%100==0 && t>0) say("peso %d: %d pedacos em movimento, o jogo espera %.0f us, ao lado %.0f us (corpos %.0f), crista %.2f, gigantes %d",t,LiveWater.tiles(l),LiveWater.cost,LiveWater.beside,LiveWater.pressing,LiveWater.peak(l),beasts.size());
             if(t>300) { worst[0]=Math.max(worst[0],LiveWater.cost); worst[1]=Math.max(worst[1],LiveWater.tiles(l)); worst[2]=Math.max(worst[2],LiveWater.peak(l)); }
             if(t>300 && t%240==0) for(var g:beasts) g.act(1+(t/240)%3);
             if(t<1500) return;
             say("peso: no pior momento %.0f us por tique com %.0f pedacos, crista de %.2f",worst[0],worst[1],worst[2]);
             for(var g:beasts) g.discard();
             for(var s:ships) { s.disband(); OpenSea.drop(s.ship); }
-            test.assertTrue(worst[0]<2500,"a agua pesa "+worst[0]+" us");
+            test.assertTrue(worst[0]<600,"a agua pesa "+worst[0]+" us");
             test.assertTrue(worst[2]>.3,"os gigantes nao mexem a agua");
             test.succeed();
         });

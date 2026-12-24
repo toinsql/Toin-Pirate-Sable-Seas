@@ -20,7 +20,7 @@ final class WaterCommand {
                         .then(Commands.argument("height",DoubleArgumentType.doubleArg(.1,7)).executes(c->wave(c,number(c,"radius"),number(c,"height"))))));
         water.then(Commands.literal("info").executes(c->{
             int n=LiveWater.tiles(c.getSource().getLevel());
-            c.getSource().sendSuccess(()->Component.translatable("commands.sableseas.water.info",n,n*256,Math.round(LiveWater.cost)),false);
+            c.getSource().sendSuccess(()->Component.translatable("commands.sableseas.water.info",n,n*256,Math.round(LiveWater.cost),Math.round(LiveWater.beside)),false);
             return n;
         }));
         event.getDispatcher().register(Commands.literal("sableseas").then(water));
