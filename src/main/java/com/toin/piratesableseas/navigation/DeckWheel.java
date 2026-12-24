@@ -44,6 +44,9 @@ public final class DeckWheel extends SteeringWheelBlock {
         private WeakReference<ServerPlayer> pilot;
         int operator=-1;
         private float output,previous,step;
+        final CourseKeeper.Feel feel=new CourseKeeper.Feel();
+        /** Degrees that the shaft under the wheel turns in this tick. */
+        float step() { return getSpeed()==0?0:step; }
 
         @Override public float getAngle() { return output; }
         @Override public float getInteractionAngle(float partial) {
@@ -97,7 +100,7 @@ public final class DeckWheel extends SteeringWheelBlock {
             float goal=(float)Math.clamp(right,-45,45)*shaftSign(getBlockState().getValue(FACING));
             float step=Math.clamp(goal-targetAngleToUpdate,-SailingMath.OUTPUT_STEP,SailingMath.OUTPUT_STEP);
             // Small corrections wait, so that the wheel does not hunt.
-            if(goal!=0 && Math.abs(goal-targetAngleToUpdate)<1.2f) return;
+            if(goal!=0 && Math.abs(goal-targetAngleToUpdate)<2) return;
             targetAngleToUpdate+=step;
         }
         private void board(ServerPlayer p) {
@@ -157,7 +160,7 @@ public final class DeckWheel extends SteeringWheelBlock {
             if(step!=0 && getSpeed()!=0) output=Math.clamp(output+step,-45f,45f);
             if(!level.isClientSide && previous!=output) {
                 int cue=SailingMath.wheelCue(previous,output);
-                if(cue!=0) RigSounds.play(this,
+                if(cue!=0 && manned()) RigSounds.play(this,
                         cue==2?net.minecraft.sounds.SoundEvents.BELL_BLOCK:net.minecraft.sounds.SoundEvents.TRIPWIRE_CLICK_ON,
                         cue==2?.35f:.72f,cue==2?1.65f:.72f);
             }

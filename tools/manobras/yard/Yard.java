@@ -216,6 +216,45 @@ public final class Yard {
         for(int z=-12;z<=12;z++) p.put(0,-1,z,Rig.KEEL.block.get());
         return p;
     }
+    static BlockState part(Rig kind,Direction facing) { return kind.block.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING,facing); }
+    /** O brigue com todas as peças de proa e de convés no lugar. */
+    public static Plan fitted() {
+        var p=rigged();
+        var n=Direction.NORTH;
+        int bow=p.bow();
+        for(int z=bow+1;z>=bow-4;z--) p.put(0,7,z,part(Rig.BOWSPRIT,n).setValue(Fittings.ON,z==bow-4));
+        p.clear(0,8,bow); p.clear(0,8,bow+1);
+        for(int s=-1;s<=1;s+=2) {
+            var side=s>0?Direction.EAST:Direction.WEST;
+            // Passagem do convés para o beque.
+            p.clear(s,7,bow+1); p.clear(s,8,bow+1);
+            p.put(s,6,bow,part(Rig.BEAKHEAD,n)); p.put(s,6,bow-1,part(Rig.BEAKHEAD,n));
+            p.put(s*3,5,bow+4,com.toin.piratesableseas.registry.ModBlocks.HAWSEHOLE.get().defaultBlockState().setValue(BlockStateProperties.AXIS,Direction.Axis.X));
+            for(int z:new int[]{-5,1,7}) p.put(s*5,7,z,part(Rig.SCUPPER,side));
+            for(int z:new int[]{-6,-1,5}) p.put(s*6,5,z,part(Rig.FENDER,side));
+            p.put(s*4,7,-3,part(Rig.BOLLARD,n)); p.put(s*4,7,8,part(Rig.BOLLARD,n));
+            p.put(s*5,8,2,part(Rig.DAVIT,side));
+            p.put(s*5,9,-2,part(Rig.SHIP_LANTERN,side).setValue(Fittings.STYLE,s>0?2:1));
+        }
+        for(int y=0;y<=3;y++) p.put(0,y,bow-1,part(Rig.CUTWATER,n));
+        p.put(0,6,bow-1,part(Rig.FIGUREHEAD,n)); p.put(0,5,bow-1,Blocks.DARK_OAK_PLANKS); p.put(0,4,bow-1,part(Rig.CUTWATER,n));
+        p.put(-4,7,0,part(Rig.BILGE_PUMP,Direction.WEST));
+        p.put(2,7,9,part(Rig.SHIP_BELL,n));
+        p.put(0,27,MASTS[0],Rig.CROWS_NEST.block.get());
+        p.put(0,11,13,Rig.WHEEL.get().defaultBlockState().setValue(DeckWheel.FACING,Direction.SOUTH));
+        p.put(1,11,12,part(Rig.BINNACLE,n));
+        p.put(0,12,p.stern(),part(Rig.SHIP_LANTERN,Direction.SOUTH).setValue(Fittings.STYLE,3));
+        return p;
+    }
+    /** As velas do brigue e a bujarrona na ponta do gurupés. */
+    static List<RigEntity> dress(ServerLevel l,ServerSubLevel ship,Plan p,int color) {
+        var all=square(l,ship,p,Rotation.NONE,color);
+        var jib=rig(l,ship,p,Rotation.NONE,0,7,p.bow()-4);
+        hang(jib,ForeAft.JIB.cut(),7,9,color,Direction.NORTH);
+        all.add(jib);
+        for(int s=-1;s<=1;s+=2) { var d=rig(l,ship,p,Rotation.NONE,s*5,8,2); d.stowed=(s>0?net.minecraft.world.item.Items.OAK_BOAT:net.minecraft.world.item.Items.SPRUCE_CHEST_BOAT).getDefaultInstance(); d.sync(); }
+        return all;
+    }
     /** O bloco do plano depois de montado no navio. */
     public static BlockPos find(ServerSubLevel ship,Plan p,Rotation r,int x,int y,int z) {
         int mx=99,my=99,mz=99;

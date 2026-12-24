@@ -221,12 +221,16 @@ public final class Fittings {
             out=d;
             break;
         }
-        var in=pos.relative(out.getOpposite());
-        if(ShipFloodManager.levelAt(level,id,in.getX(),in.getY(),in.getZ())<=.01f) return;
         var mouth=localToWorld(level,pos.getCenter().add(out.getStepX()*.6,-.38,out.getStepZ()*.6));
         // The flap falls shut as soon as the sea stands higher than the deck.
         if(mouth==null || floodWaterSurface(level,mouth.x,mouth.y,mouth.z,level.getGameTime())>mouth.y) return;
-        float got=ShipFloodManager.drainAt(level,id,in.getX(),in.getY(),in.getZ(),.35f);
+        // The deck slopes a little toward the hole: the water of seven blocks of deck comes to it, the nearest first.
+        float got=0;
+        var side=out.getClockWise();
+        for(int d=1;d<=4 && got<.6f;d++) for(int w=-Math.min(3,d);w<=Math.min(3,d) && got<.6f;w++) {
+            int x=pos.getX()-out.getStepX()*d+side.getStepX()*w,z=pos.getZ()-out.getStepZ()*d+side.getStepZ()*w;
+            got+=ShipFloodManager.drainAt(level,id,x,pos.getY(),z,.6f-got);
+        }
         if(got>.004f) level.sendParticles(ParticleTypes.FALLING_WATER,mouth.x,mouth.y+.08,mouth.z,3,.08,.02,.08,0);
         if(got>.05f && level.getGameTime()%24<4) RigSounds.play(r,SoundEvents.POINTED_DRIPSTONE_DRIP_WATER,.5f,.7f);
     }

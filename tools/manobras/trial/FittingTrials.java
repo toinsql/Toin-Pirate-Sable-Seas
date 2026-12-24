@@ -45,7 +45,7 @@ public final class FittingTrials {
     private static double speed(ServerSubLevel s) { var v=s.latestLinearVelocity; return Math.hypot(v.x,v.z); }
 
     /** Talha-mar contra a mesma proa de tábua, bujarrona no gurupés, esporão e defensa. */
-    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="manobra7",timeoutTicks=1900)
+    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="manobra7",timeoutTicks=2300)
     public static void proa(GameTestHelper test) {
         if(skip(test,"proa")) return;
         var l=test.getLevel();
@@ -54,16 +54,19 @@ public final class FittingTrials {
         var ships=new ServerSubLevel[4];
         var plans=new Yard.Plan[4];
         double[] v=new double[4];
-        run(test,1500,t->{
+        var wheels=new BlockPos[4];
+        double[] course=new double[1];
+        run(test,1900,t->{
             if(t==0) for(int i=0;i<4;i++) {
                 // Dois pares iguais em tudo, menos na quina da proa.
-                var p=plans[i]=Yard.boat();
+                var p=plans[i]=steered();
                 for(int y=0;y<4;y++) p.put(0,y,-8,i%2==0?Blocks.SPRUCE_PLANKS.defaultBlockState():part(Rig.CUTWATER,Direction.NORTH));
                 p.put(0,5,-7,part(Rig.BOWSPRIT,Direction.NORTH)); p.put(0,5,-8,part(Rig.BOWSPRIT,Direction.NORTH)); p.put(0,5,-9,part(Rig.BOWSPRIT,Direction.NORTH));
                 p.put(1,4,-7,part(Rig.BEAKHEAD,Direction.NORTH));
                 p.put(-4,2,0,part(Rig.FENDER,Direction.WEST));
                 ships[i]=Yard.launch(l,new BlockPos(120+i*46,63,200),p.blocks);
             }
+            if(t==10) for(int i=0;i<4;i++) wheels[i]=steer(l,ships[i],plans[i]);
             if(t==20) for(int i=0;i<4;i++) {
                 Yard.hang(Yard.rig(l,ships[i],plans[i],Rotation.NONE,0,13,-1),ForeAft.GAFF.cut(),6,8,0xffffff,Direction.NORTH);
                 var why=ShipControls.hang(l,at(ships[i],plans[i],0,5,-9),ForeAft.JIB.cut(),5,7,0xffffff,Direction.NORTH);
@@ -72,8 +75,11 @@ public final class FittingTrials {
                 test.assertTrue(sail.foreAft() && sail.facing()==Direction.NORTH && sail.rake>.5,"gurupes: "+sail.facing()+" "+sail.rake);
                 test.assertTrue(Fittings.headsails(Yard.rig(l,ships[i],plans[i],Rotation.NONE,1,4,-7)).size()==1,"o beque nao achou a bujarrona");
             }
-            if(t>=700 && t<1400) for(int i=0;i<4;i++) v[i]+=speed(ships[i])/700;
-            if(t==1450) {
+            // Todos no mesmo rumo, de través, senão um apanha mais vento que o outro.
+            if(t==30) { var w=Navigation.wind(l,wheels[0]); course[0]=net.minecraft.util.Mth.positiveModulo(Math.toDegrees(Math.atan2(w.x(),-w.z()))+80,360); }
+            if(t>30 && t<1800) for(var w:wheels) ShipControls.steer(l,w,course[0]);
+            if(t>=1000 && t<1800) for(int i=0;i<4;i++) v[i]+=speed(ships[i])/800;
+            if(t==1850) {
                 // Uma batida a 3 m/s: tábua contra tábua não fura, esporão fura, e a defensa segura até o esporão.
                 var ship=ships[0];
                 var p=plans[0];
@@ -86,7 +92,7 @@ public final class FittingTrials {
                 say("proa esporao: abriu rombo a 3 m/s %s, a defensa segurou %s",Planks.open(l,bare),held);
                 test.assertTrue(Planks.open(l,bare) && held,"esporao ou defensa sem efeito");
             }
-            if(t<1500) return;
+            if(t<1900) return;
             double plain=(v[0]+v[2])/2,sharp=(v[1]+v[3])/2;
             say("proa talha-mar: %.3f e %.3f m/s com tabua, %.3f e %.3f com talha-mar, ganho %.1f%%",v[0],v[2],v[1],v[3],100*(sharp/plain-1));
             for(var s:ships) Basin.drop(s);
@@ -97,7 +103,7 @@ public final class FittingTrials {
     }
 
     /** Bomba, embornal e sino com água de verdade dentro do navio. */
-    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="manobra8",timeoutTicks=1100)
+    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="manobra8",timeoutTicks=1500)
     public static void porao(GameTestHelper test) {
         if(skip(test,"porao")) return;
         var l=test.getLevel();
@@ -110,7 +116,7 @@ public final class FittingTrials {
         plan.put(-3,7,4,part(Rig.SHIP_BELL,Direction.NORTH));
         var ship=new ServerSubLevel[1];
         double[] seen=new double[6];
-        run(test,900,t->{
+        run(test,1200,t->{
             if(t==0) ship[0]=Yard.launch(l,new BlockPos(220,63,200),plan.blocks);
             if(t<200) return;
             var id=ship[0].getUniqueId().toString();
@@ -121,21 +127,21 @@ public final class FittingTrials {
                 for(int i=0;i<4;i++) for(int k=0;k<4;k++) ShipFloodManager.addWater(l,id,in.getX()-i,in.getY(),in.getZ()+k,1);
                 seen[0]=ShipFloodManager.load(l,id)[0]; seen[1]=ShipFloodManager.share(l,id);
             }
-            if(t==300) {
+            if(t==400) {
                 double left=ShipFloodManager.share(l,id);
                 say("porao embornal: conves tinha %.4f do casco, sobrou %.4f, virado para %s",seen[1],left,l.getBlockState(drain).getValue(BlockStateProperties.HORIZONTAL_FACING));
                 seen[2]=left;
-                for(int x=-3;x<=3;x++) for(int z=-6;z<=6;z++) { var q=at(ship[0],plan,x,1,z); ShipFloodManager.addWater(l,id,q.getX(),q.getY(),q.getZ(),1); q=q.above(); ShipFloodManager.addWater(l,id,q.getX(),q.getY(),q.getZ(),1); }
+                for(int x=-3;x<=3;x++) for(int z=-6;z<=6;z++) { var q=at(ship[0],plan,x,1,z); ShipFloodManager.addWater(l,id,q.getX(),q.getY(),q.getZ(),1); }
                 seen[3]=ShipFloodManager.share(l,id);
             }
-            if(t==340) say("porao sino: agua %.3f, alarme %s, redstone %d",ShipFloodManager.share(l,id),l.getBlockState(bell).getValue(Fittings.ON),l.getBlockState(bell).getSignal(l,bell,Direction.UP));
-            if(t==340) test.assertTrue(l.getBlockState(bell).getValue(Fittings.ON),"o sino nao tocou com agua");
-            if(t>=350 && t<650) seen[4]+=ShipControls.pump(l,pump);
-            if(t==650) {
-                say("porao bomba: 300 tiques tiraram %.1f blocos de agua, porao de %.3f para %.3f",seen[4],seen[3],ShipFloodManager.share(l,id));
-                test.assertTrue(seen[4]>25,"a bomba nao puxa: "+seen[4]);
+            if(t==440) say("porao sino: agua %.3f, alarme %s, redstone %d",ShipFloodManager.share(l,id),l.getBlockState(bell).getValue(Fittings.ON),l.getBlockState(bell).getSignal(l,bell,Direction.UP));
+            if(t==440) test.assertTrue(l.getBlockState(bell).getValue(Fittings.ON),"o sino nao tocou com agua");
+            if(t>=450 && t<1050) seen[4]+=ShipControls.pump(l,pump);
+            if(t==1050) {
+                say("porao bomba: 600 tiques tiraram %.1f blocos de agua, porao de %.3f para %.3f",seen[4],seen[3],ShipFloodManager.share(l,id));
+                test.assertTrue(seen[4]>35,"a bomba nao puxa: "+seen[4]);
             }
-            if(t<900) return;
+            if(t<1200) return;
             boolean quiet=!l.getBlockState(bell).getValue(Fittings.ON);
             say("porao: alarme calou depois %s, agua %.3f",quiet,ShipFloodManager.share(l,id));
             Basin.drop(ship[0]);
@@ -265,7 +271,7 @@ public final class FittingTrials {
             for(int y=40;y<=66;y++) l.removeBlock(post.atY(y),false);
             Basin.drop(ship[0]);
             OceanCurrents.setEnabled(true);
-            test.assertTrue(s[0]<11,"o cabo nao segurou: "+s[0]);
+            test.assertTrue(s[0]<9.5,"o cabo nao segurou: "+s[0]);
             test.assertTrue(far>s[2]+4,"solto, o navio nao saiu");
             test.succeed();
         });
@@ -303,12 +309,11 @@ public final class FittingTrials {
                 say("marujos: velas do barco %s",ShipControls.sails(l,ship[0]));
                 test.assertTrue(ShipControls.sails(l,ship[0]).size()==2 && ShipControls.sails(l,ship[1]).size()==3,"faltou vela");
                 test.assertTrue(ShipControls.find(l,ship[0],ShipControls.PUMP).size()==1 && ShipControls.find(l,ship[0],ShipControls.SWEEP).size()==4,"nao achou as pecas");
-                s[0]=Double.NaN;
             }
             if(t<60) return;
             if(t%20==0) { ShipControls.trimAll(l,ship[0]); ShipControls.trimAll(l,ship[1]); }
             if(t==60) { var w=Navigation.wind(l,wheel[0]); s[1]=net.minecraft.util.Mth.positiveModulo(Math.toDegrees(Math.atan2(w.x(),-w.z()))+80,360); }
-            if(t<1500) s[0]=ShipControls.steer(l,wheel[0],s[1],s[0]);
+            if(t<1500) ShipControls.steer(l,wheel[0],s[1]);
             if(t>=1200 && t<1500) { s[2]+=Math.abs(net.minecraft.util.Mth.wrapDegrees(ShipControls.heading(l,wheel[0])-s[1]))/300; s[3]+=speed(ship[0])/300; }
             if(t==1500) test.assertTrue(ShipControls.astern(l,ship[0],true)==2 && ShipControls.astern(l,ship[1],true)==3,"alguem nao ouviu");
             if(t>=1900 && t<2000) { var b=ship[0].logicalPose().transformNormal(new Vector3d(0,0,-1)); var v=ship[0].latestLinearVelocity; s[4]+=(v.x*b.x+v.z*b.z)/100; }

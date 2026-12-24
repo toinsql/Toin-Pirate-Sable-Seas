@@ -22,7 +22,7 @@ final class Moorings {
     /** Speed that the rope gives back per second, for a stretch in blocks and the speed at which its ends run apart. */
     static double pull(double stretch,double parting) {
         if(stretch<=0) return 0;
-        return Math.clamp(1.1*stretch+1.6*parting*Math.min(1,stretch),0,7);
+        return Math.clamp(3*stretch+2.6*parting*Math.min(1,stretch),0,14);
     }
     static RigEntity end(RigEntity r) {
         return r.moor!=null && r.getLevel().hasChunkAt(r.moor) && r.getLevel().getBlockEntity(r.moor) instanceof RigEntity o

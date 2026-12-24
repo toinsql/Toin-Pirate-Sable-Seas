@@ -23,7 +23,9 @@ final class CourseKeeper {
     }
     static String name(double heading) { return String.format("%03d° ",Math.floorMod(Math.round(heading),360L))+POINTS[(int)Math.floorMod(Math.round(heading/45),8L)]; }
     /** Rudder that brings the bow back: positive to starboard. It eases off before the ship swings past. */
-    static double rudder(double error,double rate) { return Math.clamp(1.3*(error-2.2*rate),-40,40); }
+    static double rudder(double error,double rate) { return Math.clamp(1.25*error-8.5*rate,-40,40); }
+    /** Weather helm: the rudder that a steady wind asks for, learned while the ship is near her course and not swinging. */
+    static double lean(double lean,double error,double rate) { return Math.abs(error)<25 && Math.abs(rate)<1.2?Math.clamp(lean+error*.003,-25,25):lean; }
 
     static DeckWheel.Drive wheel(Level level,BlockPos pos) {
         DeckWheel.Drive best=null;
@@ -46,7 +48,6 @@ final class CourseKeeper {
     static void hold(ServerLevel level,RigEntity r,DeckWheel.Drive wheel,boolean on,double heading) {
         if(!on && wheel!=null) wheel.steer(0);
         r.gauge=(float)Mth.positiveModulo(heading,360);
-        r.travel=Double.NaN;
         if(r.getBlockState().getValue(Fittings.ON)!=on) level.setBlock(r.getBlockPos(),r.getBlockState().setValue(Fittings.ON,on),3);
         r.sync();
     }
@@ -59,18 +60,27 @@ final class CourseKeeper {
         if(wheel.manned()) {
             // The helmsman sets the new course by letting go of the wheel.
             if(Math.abs(Mth.wrapDegrees(now-r.gauge))>.5) { r.gauge=(float)now; if(level.getGameTime()%10==0) r.sync(); }
-            r.travel=now;
             return;
         }
-        keep(level,wheel,r.gauge,Double.isNaN(r.travel)?now:r.travel);
-        r.travel=now;
+        keep(level,wheel,r.gauge);
     }
-    /** One tick at the wheel. before is the heading of the last tick. Returns the heading now. */
-    static double keep(ServerLevel level,DeckWheel.Drive wheel,double course,double before) {
+    /** What the hand at the wheel remembers from one tick to the next. */
+    static final class Feel { long last=Long.MIN_VALUE; double heading,rate,lean; }
+    /** One tick at the wheel. Returns the heading now. */
+    static double keep(ServerLevel level,DeckWheel.Drive wheel,double course) {
         var ahead=ahead(wheel);
+        var feel=wheel.feel;
         double now=heading(level,wheel.getBlockPos(),ahead);
-        double rate=Mth.wrapDegrees(now-before)*20;
-        double want=rudder(Mth.wrapDegrees(course-now),rate);
+        long time=level.getGameTime();
+        if(time==feel.last) return now;
+        if(time-feel.last>20 || time<feel.last) { feel.rate=feel.lean=0; feel.heading=now; }
+        // Waves shake the bow each few ticks. Only the swing that lasts counts.
+        feel.rate+=(Mth.wrapDegrees(now-feel.heading)*20-feel.rate)*.15;
+        feel.heading=now;
+        feel.last=time;
+        double error=Mth.wrapDegrees(course-now);
+        feel.lean=lean(feel.lean,error,feel.rate);
+        double want=Math.clamp(rudder(error,feel.rate)+feel.lean,-40,40);
         var at=localToWorld(level,wheel.getBlockPos().getCenter());
         var v=at==null?null:getVelocityAtWorldPoint(level,wheel.getBlockPos(),at);
         double yaw=Math.toRadians(now);

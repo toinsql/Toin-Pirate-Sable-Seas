@@ -106,10 +106,10 @@ public final class ShipControls {
     public static double heading(ServerLevel level,BlockPos deckWheel) {
         return level.getBlockEntity(deckWheel) instanceof DeckWheel.Drive w?CourseKeeper.heading(level,deckWheel,CourseKeeper.ahead(w)):Double.NaN;
     }
-    /** One tick at the deck wheel toward a course. Pass the value it returned last tick, or NaN at first. Does nothing while a player holds the wheel. */
-    public static double steer(ServerLevel level,BlockPos deckWheel,double course,double before) {
+    /** One tick at the deck wheel toward a course. Call it every tick. Returns the heading, or NaN while a player holds the wheel. */
+    public static double steer(ServerLevel level,BlockPos deckWheel,double course) {
         if(!(level.getBlockEntity(deckWheel) instanceof DeckWheel.Drive w) || w.manned()) return Double.NaN;
-        return CourseKeeper.keep(level,w,course,Double.isNaN(before)?heading(level,deckWheel):before);
+        return CourseKeeper.keep(level,w,course);
     }
     /** Leaves the course to the binnacle, which then steers by itself. NaN lets go. */
     public static boolean hold(ServerLevel level,BlockPos binnacle,double course) {
