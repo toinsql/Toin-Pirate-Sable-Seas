@@ -36,6 +36,12 @@ final class FleetGallery {
             case "esquadra" -> parade();
             case "ancorado" -> anchored();
             case "conserto" -> repairs();
+            case "esporao" -> clash("galley","merchant",66,16,0,-18,9,-14,0,2,-10,40,24);
+            case "saque" -> clash("longship","trader",60,26,-60,-13,8,-15,2,2,3,60,20);
+            case "mergulho" -> pearls();
+            case "reboque" -> towed();
+            case "regata" -> race();
+            case "farol" -> night();
             default -> { return false; }
         }
         return true;
@@ -159,6 +165,86 @@ final class FleetGallery {
         });
         look(201,()->of("brulote"),-12,9,-18,0,2,8);
         for(int i=0;i<30;i++) shot(300+i*16,"a"+(char)('a'+i/26)+(char)('a'+i%26));
+    }
+    /** One goes for the other, seen from close to the first. */
+    private static void clash(String id,String prey,double dx,double dz,float lie,double ex,double ey,double ez,double ax,double ay,double az,int shots,int every) {
+        at(200,l->{
+            l.setDayTime(3000);
+            var other=launch(l,prey,dx,dz,lie);
+            fleet.put("presa",other);
+            CrewFleet.command(other,null);
+            fleet.put(id,launch(l,id,0,0,-90));
+        });
+        for(int t=205;t<300+shots*every;t+=5) at(t,l->{ if(of("presa").active()) of("presa").course(lie,0,true); });
+        look(201,()->of(id),ex,ey,ez,ax,ay,az);
+        for(int i=0;i<shots;i++) shot(300+i*every,"a"+(char)('a'+i/26)+(char)('a'+i%26));
+        for(int i=0;i<shots*every/60;i++) at(302+i*60,l->say("investida "+of(id).habits.values()+" a "+(int)of(id).position().distanceTo(of("presa").position())+" "+ShipTrials.state(of(id))));
+    }
+    /** The divers of the dhow from outside, then down where the pearls are. */
+    private static void pearls() {
+        at(200,l->{ l.setDayTime(5000); fleet.put("dhow",launch(l,"dhow",0,0,-60)); });
+        look(201,()->of("dhow"),-13,7,-9,0,1,0);
+        for(int i=0;i<20;i++) shot(500+i*20,"a"+(char)('a'+i));
+        look(902,()->of("dhow"),-9,-6,-8,-3,-9,0);
+        for(int i=0;i<30;i++) shot(930+i*20,"b"+(char)('a'+i/26)+(char)('a'+i%26));
+        for(int i=0;i<16;i++) at(500+i*60,l->say("perola "+of("dhow").habits.values()+" embaixo "+of("dhow").sailors.stream().filter(Sailor::under).count()+" "+ShipTrials.state(of("dhow"))));
+    }
+    /** A boat of the player without a crew and with the canvas rolled up. */
+    private static CrewShip home(ServerLevel l,String id,double dx,double dz) {
+        var home=launch(l,id,dx,dz,-60);
+        fleet.put("casa",home);
+        for(var e:home.machines()) if(com.toin.piratesableseas.navigation.CrewRig.canvas(e)) com.toin.piratesableseas.navigation.CrewRig.set(e,0);
+        spot=roof(l,home);
+        for(var man:List.copyOf(home.sailors)) man.mob.discard();
+        home.disband();
+        var p=hero(l);
+        p.setGameMode(GameType.ADVENTURE);
+        return home;
+    }
+    private static void ask(ServerLevel l,String id) {
+        var s=of(id);
+        var p=hero(l);
+        var habit=s.habits.values().stream().filter(h->h instanceof Social).map(h->(Social)h).findFirst().orElseThrow();
+        if(s.position().distanceTo(p.position())<26) habit.talk(s,s.sailors.getFirst().mob,p,net.minecraft.world.InteractionHand.MAIN_HAND);
+    }
+    private static void towed() {
+        at(200,l->{
+            l.setDayTime(10_800);
+            var home=home(l,"fisher",0,0);
+            var box=home.ship.getPlot().getBoundingBox();
+            var map=new DeckMap(l);
+            for(var at:BlockPos.betweenClosed(box.minX(),box.minY(),box.minZ(),box.maxX(),box.maxY()-4,box.minZ()+4))
+                if(l.isEmptyBlock(at) && l.getBlockState(at.below()).isSolid() && map.stands(at)) { l.setBlockAndUpdate(at.immutable(),com.toin.piratesableseas.navigation.Rig.BOLLARD.block.get().defaultBlockState()); break; }
+            hero(l).setRespawnPosition(l.dimension(),BlockPos.containing(sea.getX()+600,64,sea.getZ()),0,true,false);
+            for(int z=box.minZ()+6;z<box.maxZ()-4;z+=4) com.toin.piratesableseas.hull.HullDamageManager.impact(l,new BlockPos(box.minX(),box.minY()+4,z),null,3,1);
+            fleet.put("tug",launch(l,"tug",-44,30,-60));
+        });
+        for(int t=202;t<3000;t++) { int tick=t; at(t,l->{ aboard(l,of("casa")); if(tick%40==0 && !of("tug").tow) ask(l,"tug"); }); }
+        look(201,()->of("tug"),-17,9,-19,3,2,-4);
+        for(int i=0;i<44;i++) shot(500+i*50,"a"+(char)('a'+i/26)+(char)('a'+i%26));
+        for(int i=0;i<24;i++) at(502+i*100,l->say("reboque "+of("tug").habits.values()+" a "+(int)of("tug").position().distanceTo(hero(l).position())+" "+ShipTrials.state(of("tug"))));
+    }
+    private static void race() {
+        at(200,l->{
+            l.setDayTime(3500);
+            home(l,"skiff",0,0);
+            fleet.put("racer",launch(l,"racer",-40,34,-60));
+        });
+        for(int t=202;t<1700;t++) { int tick=t; at(t,l->{ aboard(l,of("casa")); if(tick>700 && tick%40==0) ask(l,"racer"); }); }
+        look(201,()->of("racer"),-15,7,-15,1,3,3);
+        for(int i=0;i<40;i++) shot(420+i*30,"a"+(char)('a'+i/26)+(char)('a'+i%26));
+        for(int i=0;i<14;i++) at(422+i*80,l->say("regata "+of("racer").habits.values()+" a "+(int)of("racer").position().distanceTo(hero(l).position())+" "+ShipTrials.state(of("racer"))));
+    }
+    /** The light at sea after sunset. */
+    private static void night() {
+        at(200,l->{ l.setDayTime(12_700); fleet.put("lightship",launch(l,"lightship",0,0,-60)); });
+        look(201,()->of("lightship"),23,7,15,0,6,0);
+        for(int i=0;i<8;i++) shot(420+i*40,"a"+(char)('a'+i));
+        at(760,l->l.setDayTime(14_500));
+        for(int i=0;i<12;i++) shot(800+i*20,"b"+(char)('a'+i));
+        look(1045,()->of("lightship"),-8,8,14,0,7,-4);
+        for(int i=0;i<8;i++) shot(1080+i*20,"c"+(char)('a'+i));
+        for(int i=0;i<8;i++) at(422+i*100,l->say("farol "+of("lightship").habits.values()+" "+ShipTrials.state(of("lightship"))));
     }
     /** All of them in one picture. */
     private static void parade() {

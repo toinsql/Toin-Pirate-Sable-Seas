@@ -46,7 +46,8 @@ final class Regatta extends Social {
         if(buoy!=null) return true;
         var under=Social.under(who);
         if(under==null || under==crew.ship) return false;
-        if(guest!=who) { if(guest!=null) return false; guest=who; met=crew.level.getGameTime(); arrived(); }
+        if(guest!=null && guest!=who) return false;
+        meet(who);
         buoy=course();
         if(buoy==null) { say("noroom"); return true; }
         begun=crew.level.getGameTime()+COUNT;

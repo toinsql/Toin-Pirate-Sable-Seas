@@ -63,14 +63,10 @@ final class Salvage extends Medics {
         if(!(player instanceof ServerPlayer who) || crew.troubled()) return false;
         var under=Social.under(who);
         if(goal!=null) { if(who==guest) finish("harbour"); return true; }
-        if(guest==null) {
-            // Called over without a leak: everybody may ask for a tow.
-            if(under==null || under==crew.ship) return false;
-            guest=who;
-            met=crew.level.getGameTime();
-            arrived();
-        }
-        if(who!=guest) return false;
+        if(guest!=null && guest!=who) return false;
+        // Called over without a leak: everybody may ask for a tow.
+        if(guest==null && (under==null || under==crew.ship)) return false;
+        meet(who);
         if(patient==null && under!=null && under!=crew.ship) patient=under;
         asked=true;
         return true;

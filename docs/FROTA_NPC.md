@@ -32,7 +32,7 @@ Pra ver qualquer um: `/sableseas ship spawn sableseas:<nome>` olhando pro mar, o
 
 | Nome | Navio | Vela | O que ele faz |
 | --- | --- | --- | --- |
-| `junk` | Junco das especiarias | Três de junco | Encosta, amarra um cabo no seu cabeço e vende o que ninguém vende: chá de mel, foguete, muda de cerejeira, vento engarrafado. Dois pandas fazem a segurança. Mais comum em mar quente |
+| `junk` | Junco das especiarias | Três de junco | Encosta, amarra um cabo no seu cabeço e vende o que ninguém vende: mel, foguete, muda de cerejeira, carga de vento. Dois pandas fazem a segurança. Mais comum em mar quente |
 | `galley` | Galé do esporão | Duas latinas | Pirata. Dez remos e uma ponta de ferro na proa. Fura seu casco, dá ré remando e vem de novo. Não depende do vento |
 | `longship` | Drakkar dos saqueadores | Uma quadrada | Doze remos, sem canhão. Encosta, pula no seu convés, briga com quem achar e volta com o que valer a pena. Mais comum em mar frio |
 | `schooner` | Escuna corsária | Duas caranguejas, estai e bujarrona | Pirata. Quatro canhões. Anda perto do vento, onde o corsário grande não anda |

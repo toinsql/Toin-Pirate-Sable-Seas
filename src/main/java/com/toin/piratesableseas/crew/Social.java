@@ -58,14 +58,17 @@ abstract class Social implements ShipHabit {
         }
         if(crew.troubled() || guest.isRemoved() || !guest.isAlive() || guest.level()!=crew.level || crew.hostile(guest) || met==0 && now-since>1800) { leave(now); return false; }
         double gap=stays() || met==0?approach():guest.position().distanceTo(crew.position());
-        if(met==0 && gap<reach()) {
-            met=now;
-            SeaLedger.of(crew.level).date(kind,guest.getUUID(),now);
-            manner.words.ifPresent(crew::say);
-            arrived();
-        }
+        if(met==0 && gap<reach()) { manner.words.ifPresent(crew::say); meet(guest); }
         if(met>0 && !serve(now,gap)) { leave(now); return false; }
         return true;
+    }
+    /** Beside that player from now on, also when they called over from farther away. */
+    protected final void meet(ServerPlayer who) {
+        if(guest==who && met>0) return;
+        guest=who;
+        met=crew.level.getGameTime();
+        SeaLedger.of(crew.level).date(kind,who.getUUID(),met);
+        arrived();
     }
     private void leave(long now) {
         rest=now+(met>0?400:900);

@@ -286,8 +286,10 @@ def dhow():
     # Bico comprido que avança por cima da água.
     y.put(0, 0, -10, 'stripped_acacia_log', axis='y')
     y.put(0, 1, -10, 'stripped_acacia_log', axis='y')
-    for z, h in ((-11, 1), (-12, 2), (-13, 2)):
-        y.put(0, h, z, 'stripped_acacia_log', axis='z')
+    y.put(0, 1, -11, 'stripped_acacia_log', axis='z')
+    y.put(0, 1, -12, *stair('acacia', 'south', 'top'))
+    for z in (-12, -13):
+        y.put(0, 2, z, *slab('acacia'))
     y.anchor(-8, -10)
     # Entalhes azuis no espelho da popa.
     y.both(1, 1, 10, 'warped_planks')

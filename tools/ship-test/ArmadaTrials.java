@@ -358,7 +358,6 @@ public final class ArmadaTrials {
         var spot=deck(home);
         empty(home);
         var player=guest(level);
-        for(var plank:List.of(Items.JUNGLE_PLANKS,Items.SPRUCE_PLANKS,Items.OAK_PLANKS)) player.getInventory().add(new ItemStack(plank,64));
         var kit=new ItemStack(Rig.KIT.get());
         var foe=launch(test,"schooner",130,70,-90);
         var seen=new Object() { boolean battle,refused,gone; int lost; long since; String last=""; };
@@ -387,6 +386,8 @@ public final class ArmadaTrials {
                 return false;
             }
             if(!seen.last.startsWith("Reparo")) { seen.lost=lost; return false; }
+            player.setItemInHand(InteractionHand.MAIN_HAND,kit);
+            for(var state:CrewRig.wreckage(level,home.ship).values()) player.getInventory().add(new ItemStack(state.getBlock()));
             use.accept(kit);
             int left=(int)CrewRig.wreckage(level,home.ship).keySet().stream().filter(level::isEmptyBlock).count();
             say("combate reparo abriu em "+(level.getGameTime()-seen.since)+" ticks: faltavam "+lost+", faltam "+left);
