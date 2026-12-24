@@ -212,6 +212,61 @@ EVENTS = {
 }
 
 
+# The logbook. name: (title pt, en, text pt, en, icon, parent, frame). Hunts are given by the game, the rest by Feats.java.
+HUNTS = {
+    'boiuna': ('minecraft:lantern', 'Aquela luz não era um navio', 'That light was no ship', 'Derrote a Boiúna', 'Defeat the Boiúna'), 'tamarutaca': (S + 'thunder_club', 'Luva de pelica', 'Kid gloves', 'Derrote a Tamarutaca-Trovão', 'Defeat the Thunder Mantis'),
+    'krakhul': (S + 'kraken_arm', 'Abraço apertado', 'A tight hug', 'Derrote o Krakhul', 'Defeat Krakhul'), 'bernardo': (S + 'hermit_conch', 'Ordem de despejo', 'Eviction notice', 'Derrote Bernardo, o Eremita', 'Defeat Bernard the Hermit'),
+    'breu': (S + 'umibozu_ladle', 'Luz no breu', 'A light in the pitch', 'Derrote o Monge do Mar', 'Defeat the Sea Monk'), 'raijura': (S + 'storm_harpoon', 'Para-raios', 'Lightning rod', 'Derrote a Raijura', 'Defeat Raijura'),
+    'candeeiro': (S + 'abyss_lure', 'Apaga a luz', 'Lights out', 'Derrote o Candeeiro do Abismo', 'Defeat the Lamp of the Abyss'), 'sorvedouro': (S + 'maelstrom_heart', 'Indigestão', 'Indigestion', 'Derrote o Sorvedouro', 'Defeat the Drain'),
+    'cipactra': (S + 'maw_blade', 'Sete bocas a menos', 'Seven mouths fewer', 'Derrote a Cipactra', 'Defeat Cipactra'), 'carranca': (S + 'carranca_mask', 'Cai a máscara', 'The mask comes off', 'Derrote o Carranca-Rei', 'Defeat the Figurehead King'),
+    'comelua': (S + 'moon_shard', 'Devolve a lua', 'Give back the moon', 'Derrote o Come-Lua', 'Defeat the Moon-Eater'),
+}
+FEATS = {
+    'jonas': ('Jonas', 'Jonah', 'Entre na baleia e saia de lá', 'Go into the whale and come back out', S + 'ambergris', 'raiz', 'goal'),
+    'amigo_tartaruga': ('Ilha à venda', 'Island for sale', 'Conquiste a Tartaruga-Ilha', 'Win over the Island Turtle', 'minecraft:kelp', 'raiz', 'task'),
+    'amigo_cavalo': ('Vossa majestade', 'Your majesty', 'Receba a reverência do Cavalo-Marinho-Rei', 'Be bowed to by the Seahorse King', 'minecraft:golden_carrot', 'raiz', 'task'),
+    'amigo_tubarao': ('Segue a estrela', 'Follow the star', 'Chegue a um naufrágio nas costas do Tubarão-Constelação', 'Reach a wreck on the back of the Constellation Shark', S + 'star_chart', 'raiz', 'task'),
+    'onda': ('De proa', 'Bow first', 'Suba uma onda gigante de frente', 'Climb a rogue wave head on', 'minecraft:heart_of_the_sea', 'raiz', 'goal'),
+    'tromba': ('Tiro no vento', 'A shot in the wind', 'Desmanche uma tromba d\'água', 'Break a waterspout', 'minecraft:wind_charge', 'raiz', 'goal'),
+    'sereias': ('Amarrado no mastro', 'Tied to the mast', 'Ouça a canção inteira das sereias e sobreviva', 'Hear the whole song of the sirens and live', 'minecraft:honeycomb', 'raiz', 'challenge'),
+    'sombra': ('Nem um pio', 'Not a peep', 'Deixe a Sombra passar sem ela saber de você', 'Let the Shadow pass without it knowing about you', 'minecraft:sculk', 'raiz', 'goal'),
+    'naufrago': ('Um prato de comida', 'A plate of food', 'Salve um náufrago', 'Save a castaway', 'minecraft:bread', 'raiz', 'task'),
+    'lanternas': ('Pra onde elas vão', 'Where they go', 'Siga as lanternas dos afogados até o fim', 'Follow the lanterns of the drowned to the end', 'minecraft:lantern', 'raiz', 'task'),
+    'fantasma': ('Descansem em paz', 'Rest in peace', 'Livre o mar do navio fantasma', 'Rid the sea of the ghost ship', 'minecraft:soul_lantern', 'raiz', 'goal'),
+}
+# Hidden until found.
+SECRETS = {
+    'boiuna': ('A cobra Norato', 'Norato the snake', 'Quebre o encanto da Boiúna', 'Break the Boiúna\'s spell'), 'krakhul': ('Pé de valsa', 'Eight left feet', 'Faça o Krakhul dançar até o fim da música', 'Make Krakhul dance the whole song'),
+    'bernardo': ('Serviço de quarto', 'Room service', 'Abra a cabine do capitão', 'Open the captain\'s cabin'), 'breu': ('Balde furado', 'A bucket with a hole', 'Vença o monge na esperteza', 'Outwit the monk'),
+    'raijura': ('Curto-circuito', 'Short circuit', 'Descarregue a Raijura', 'Discharge Raijura'), 'candeeiro': ('Boa noite', 'Good night', 'Ponha o Candeeiro pra dormir', 'Put the Lamp of the Abyss to sleep'),
+    'sorvedouro': ('Comida estragada', 'Bad food', 'Dê ao Sorvedouro algo que não desce', 'Feed the Drain something that won\'t go down'), 'cipactra': ('Perdeu a bota', 'Lost a boot', 'Dê à Cipactra o que ela sempre pega', 'Give Cipactra what she always takes'),
+    'carranca': ('Entre reis', 'Between kings', 'Seja reconhecido pelo Carranca-Rei', 'Be recognised by the Figurehead King'), 'comelua': ('Lua cheia', 'Full moon', 'Fique com a lua', 'Keep the moon'),
+    'barriga': ('Pimenta no nariz', 'Pepper up the nose', 'Ache a saída mais curta da baleia', 'Find the short way out of the whale'), 'fantasma': ('Uma luz por eles', 'A light for them', 'Dê paz à tripulação do navio fantasma', 'Give the crew of the ghost ship peace'),
+}
+
+
+def logbook(pt, en):
+    def page(name, icon, title, text, criteria, parent='raiz', frame='task', hidden=False, root=False):
+        i = f'advancement.sableseas.{name}'
+        pt[i], en[i], pt[i + '.text'], en[i + '.text'] = title[0], title[1], text[0], text[1]
+        d = {'icon': {'id': icon}, 'title': {'translate': i}, 'description': {'translate': i + '.text'}, 'frame': frame, 'hidden': hidden, 'announce_to_chat': not root, 'show_toast': not root}
+        if root:
+            d['background'] = 'minecraft:textures/block/dark_prismarine.png'
+        o = {'display': d, 'criteria': criteria}
+        if not root:
+            o['parent'] = f'sableseas_giants:{parent}'
+        put(f'{RES}/data/sableseas_giants/advancement/{name}.json', o)
+    done = {'done': {'trigger': 'minecraft:impossible'}}
+    page('raiz', S + 'giant_bone', ('Diário de bordo', 'Logbook'), ('O que existe lá fora, e o que você fez a respeito', 'What is out there, and what you did about it'), {'at_sea': {'trigger': 'minecraft:location', 'conditions': {'player': [{'condition': 'minecraft:location_check', 'predicate': {'biomes': '#minecraft:is_ocean'}}]}}}, root=True)
+    for n, (icon, p, e, tp, te) in HUNTS.items():
+        page(f'caca_{n}', icon, (p, e), (tp, te), {'felled': {'trigger': 'minecraft:player_killed_entity', 'conditions': {'entity': [{'condition': 'minecraft:entity_properties', 'entity': 'this', 'predicate': {'type': S + n}}]}}}, frame='challenge' if n in ('comelua', 'carranca', 'krakhul') else 'goal')
+    for n, (p, e, tp, te, icon, parent, frame) in FEATS.items():
+        page(n, icon, (p, e), (tp, te), done, parent, frame)
+    for n, (p, e, tp, te) in SECRETS.items():
+        parent = f'caca_{n}' if n in HUNTS else 'jonas' if n == 'barriga' else n
+        page(f'segredo_{n}', 'minecraft:spyglass', (p, e), (tp, te), done, parent, 'challenge', hidden=True)
+
+
 def drops(rows):
     pools = []
     for r in rows:
@@ -282,6 +337,7 @@ def main():
     recipes()
     for k, (p, e) in CAPTIONS.items():
         pt[f'subtitles.sableseas.giant_{k}'], en[f'subtitles.sableseas.giant_{k}'] = p, e
+    logbook(pt, en)
     for k, (p, e) in WORDS.items():
         pt[k], en[k] = p, e
     put(f'{OWN}/lang/pt_br.json', pt)

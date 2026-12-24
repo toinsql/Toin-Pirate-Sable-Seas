@@ -28,7 +28,7 @@ final class Shadow extends SeaEvent {
         if(beast.isRemoved()) {
             if(!beast.woken && beast.gone && !spared) {
                 spared=true;
-                for(var p:crowd()) { p.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.sableseas.sombra.spared"),false); p.giveExperiencePoints(110); }
+                for(var p:crowd()) { p.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.sableseas.sombra.spared"),false); p.giveExperiencePoints(110); Feats.give(p,"sombra"); }
                 var p=target();
                 // Things it had on its back come up in its wake.
                 if(p!=null) for(int i=0;i<3;i++) { var at=on(p.getX()+dice.nextGaussian()*7,p.getZ()+dice.nextGaussian()*7); Fx.send(level,Fx.Kind.BUBBLES,at,new Vec3(0,1,0),3,0x9fd8e0,40); loot("sombra",at.add(0,.3,0),new Vec3(0,.2,0),.05); }

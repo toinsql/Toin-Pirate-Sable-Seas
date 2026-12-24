@@ -595,10 +595,15 @@ public abstract class Giant extends Mob {
             // Some cuts have no skeleton to leave behind.
             boolean skeleton=false;
             for(var h:body.hunks) skeleton|=h.cut==cut && h.bone();
-            if(!skeleton) entityData.set(GONE,gone()|bit);
+            if(!skeleton) {
+                entityData.set(GONE,gone()|bit);
+                // What it had for bones comes with the last of the meat.
+                for(;bones[cut]>0;bones[cut]--) loot(level,"bone",at,by);
+            }
         } else entityData.set(GONE,gone()|bit);
     }
     protected void loot(ServerLevel level,String what,Vec3 at,Entity by) {
+        if(what.equals("secret")) Feats.near(level,at,80,"segredo_"+kind.name());
         var key=ResourceKey.create(Registries.LOOT_TABLE,ResourceLocation.fromNamespaceAndPath("sableseas","giants/"+kind.name()+"_"+what));
         var table=level.getServer().reloadableRegistries().getLootTable(key);
         var params=new LootParams.Builder(level).withParameter(LootContextParams.THIS_ENTITY,this).withParameter(LootContextParams.ORIGIN,at)

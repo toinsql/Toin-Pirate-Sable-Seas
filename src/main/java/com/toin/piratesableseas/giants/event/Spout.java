@@ -83,7 +83,7 @@ final class Spout extends SeaEvent implements SeaEvents.Ears {
         fading=t;
         GiantSounds.play(level,centre,GiantSounds.CRASH,10,.5f);
         Fx.send(level,Fx.Kind.SPLASH,centre,Vec3.ZERO,24,0xffffff,60);
-        for(var p:crowd()) { p.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.sableseas.tromba.gone"),true); p.giveExperiencePoints(70); }
+        for(var p:crowd()) { p.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.sableseas.tromba.gone"),true); p.giveExperiencePoints(70); Feats.give(p,"tromba"); }
         // Everything it had picked up comes down.
         for(int i=0;i<10;i++) { double a=dice.nextDouble()*6.28,r=dice.nextDouble()*22; loot("tromba",centre.add(Math.cos(a)*r,38+dice.nextDouble()*20,Math.sin(a)*r),Vec3.ZERO,.2); }
     }

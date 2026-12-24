@@ -1,0 +1,34 @@
+{
+  "display": {
+    "icon": {
+      "id": "sableseas:kraken_arm"
+    },
+    "title": {
+      "translate": "advancement.sableseas.caca_krakhul"
+    },
+    "description": {
+      "translate": "advancement.sableseas.caca_krakhul.text"
+    },
+    "frame": "challenge",
+    "hidden": false,
+    "announce_to_chat": true,
+    "show_toast": true
+  },
+  "criteria": {
+    "felled": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "sableseas:krakhul"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "parent": "sableseas_giants:raiz"
+}

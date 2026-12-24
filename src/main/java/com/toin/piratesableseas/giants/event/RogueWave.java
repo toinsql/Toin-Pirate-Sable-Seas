@@ -60,7 +60,7 @@ final class RogueWave extends SeaEvent {
             if(!good) { Ships.smash(level,s,c.subtract(way.scale(Ships.half(s)*.4)),2.4,11,null); GiantSounds.play(level,c,GiantSounds.CRACK,4,.6f); }
             for(var p:level.players()) if(Ships.under(p)==s) {
                 p.displayClientMessage(net.minecraft.network.chat.Component.translatable(good?"message.sableseas.onda.good":"message.sableseas.onda.bad"),true);
-                if(good) p.giveExperiencePoints(60);
+                if(good) { p.giveExperiencePoints(60); Feats.give(p,"onda"); }
             }
             // It leaves part of what it was carrying.
             loot("onda",c.add(0,9,0),way.scale(.1),.25);

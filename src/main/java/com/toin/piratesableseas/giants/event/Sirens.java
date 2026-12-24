@@ -61,6 +61,7 @@ final class Sirens extends SeaEvent implements SeaEvents.Ears {
                     p.addEffect(new MobEffectInstance(MobEffects.CONDUIT_POWER,12000,0));
                     loot("sereias",p.position().add(0,2,0),Vec3.ZERO,.1);
                     p.giveExperiencePoints(120);
+                    Feats.give(p,"sereias");
                 }
                 continue;
             }

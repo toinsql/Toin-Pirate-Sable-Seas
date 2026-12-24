@@ -82,6 +82,7 @@ public final class Cavalo extends Giant {
                     act(BOW);
                     GiantSounds.play(level,at("head"),GiantSounds.CHIME,4,.6f);
                     near.displayClientMessage(Component.translatable("message.sableseas.cavalo.bow"),true);
+                    if(near instanceof net.minecraft.server.level.ServerPlayer s) com.toin.piratesableseas.giants.Feats.give(s,"amigo_cavalo");
                     loot(level,"secret",at("head"),near);
                 }
             }

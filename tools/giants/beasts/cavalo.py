@@ -49,7 +49,7 @@ def make():
         for j in range(steps):
             p0, p1 = a + t * j / steps, a + t * (j + 1) / steps
             ra, rb = r0 + (r1 - r0) * j / steps, r0 + (r1 - r0) * (j + 1) / steps
-            b.tube('plate', [Ring(p0, ellipse(ra * .9, ra * 1.0, n=8, power=2, turn=math.pi / 8), bone, up=up, t=t), Ring(p0 + (p1 - p0) * .55, ellipse(ra * 1.02, ra * 1.12, n=8, turn=math.pi / 8), bone, up=up, t=t), Ring(p0 + (p1 - p0) * 1.02, ellipse(rb * 1.12, rb * 1.22, n=8, turn=math.pi / 8), bone, up=up, t=t)], plate, cut=cut, flags=ARMOR, share='plate%d' % min(i, 8), hard=False)
+            b.tube('plate', [Ring(p0, ellipse(ra * .9, ra * 1.0, n=8, power=2, turn=math.pi / 8), bone, up=up, t=t), Ring(p0 + (p1 - p0) * .55, ellipse(ra * 1.02, ra * 1.12, n=8, turn=math.pi / 8), bone, up=up, t=t), Ring(p0 + (p1 - p0) * 1.02, ellipse(rb * 1.12, rb * 1.22, n=8, turn=math.pi / 8), bone, up=up, t=t)], plate, cut=cut, flags=ARMOR, share='plate%d' % min(i, 8), hard=False, ribs=dict(thick=.34, reach=.8))
     hc = cuts[0]
 
     def face(k):

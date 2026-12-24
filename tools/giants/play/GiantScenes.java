@@ -284,6 +284,8 @@ final class GiantScenes {
         });
         at(200,l->{
             launch(l,name,55,25,120);
+            l.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_KEEPINVENTORY).set(true,l.getServer());
+            l.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DO_IMMEDIATE_RESPAWN).set(true,l.getServer());
             var p=hero(l);
             for(var e:List.of(Items.NETHERITE_HELMET,Items.NETHERITE_CHESTPLATE,Items.NETHERITE_LEGGINGS,Items.NETHERITE_BOOTS)) { var st=new ItemStack(e); p.setItemSlot(p.getEquipmentSlotForItem(st),st); }
             var magic=l.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
@@ -308,6 +310,7 @@ final class GiantScenes {
         hero(l).addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOW_FALLING,80));
     }
     private static int darts,falls,wet;
+    private static boolean back;
     private static float lifeBefore=-1;
     private static int blows,deaths,lastAct=-1;
     private static float wounds,held=-1;
@@ -320,7 +323,8 @@ final class GiantScenes {
         lifeBefore=g.getHealth();
         // Back aboard, as if somebody had thrown a rope.
         if(p.isInWater() && ++wet>90) { wet=0; falls++; aboard(l); } else if(!p.isInWater()) wet=0;
-        if(p.isDeadOrDying()) deaths++;
+        if(p.isDeadOrDying()) { deaths++; back=true; return; }
+        if(back) { back=false; aboard(l); }
         if(p.getHealth()<8) p.setHealth(20);
     }
     private static void duel(Minecraft mc) {

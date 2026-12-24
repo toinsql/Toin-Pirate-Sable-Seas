@@ -24,7 +24,7 @@ final class Shoal extends SeaEvent {
         for(int i=0;i<14;i++) {
             var f=dice.nextInt(3)==0?EntityType.SALMON.create(level):EntityType.TROPICAL_FISH.create(level);
             f.moveTo(at.x+dice.nextGaussian()*7,at.y-2-dice.nextDouble()*3,at.z+dice.nextGaussian()*7,0,0);
-            if(f instanceof TropicalFish q) q.setPackedVariant(0x04040000|1<<8);
+            if(f instanceof TropicalFish q) { var gold=new net.minecraft.nbt.CompoundTag(); gold.putInt(TropicalFish.BUCKET_VARIANT_TAG,0x04040000|1<<8); q.loadFromBucketTag(gold); q.setFromBucket(false); }
             level.addFreshEntity(f);
             fish.add(f);
         }

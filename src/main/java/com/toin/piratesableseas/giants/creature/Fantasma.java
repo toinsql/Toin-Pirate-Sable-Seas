@@ -267,7 +267,7 @@ public final class Fantasma extends Giant {
     private void reward(ServerLevel level) {
         if(done) return;
         done=true;
-        for(var p:level.players()) if(p.distanceToSqr(this)<120*120) p.giveExperiencePoints(120);
+        for(var p:level.players()) if(p.distanceToSqr(this)<120*120) { p.giveExperiencePoints(120); Feats.give(p,"fantasma"); }
     }
     @Override protected InteractionResult touched(Player player,InteractionHand hand,Body.Hunk hunk,Vec3 at) {
         var item=player.getItemInHand(hand);

@@ -81,6 +81,7 @@ final class Castaway extends SeaEvent {
             level.broadcastEntityEvent(c.man,(byte)14);
             c.loot("naufrago",c.man.position().add(0,1.2,0),event.getEntity().position().subtract(c.man.position()).normalize().scale(.2),.05);
             ((ServerPlayer)event.getEntity()).giveExperiencePoints(80);
+            Feats.give((ServerPlayer)event.getEntity(),"naufrago");
             event.getEntity().displayClientMessage(Component.translatable("message.sableseas.naufrago.saved"),false);
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.SUCCESS);

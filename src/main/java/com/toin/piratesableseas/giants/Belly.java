@@ -86,6 +86,7 @@ public final class Belly {
         int n=0;
         for(var p:c.body.guests()) {
             free(p,sea,at.add((n%3-1)*1.2,(n/3)*1.2,0),way);
+            Feats.give(p,"jonas");
             n++;
         }
         for(var i:level.getEntitiesOfClass(ItemEntity.class,new AABB(c.body.position(),c.body.position()).inflate(70))) {

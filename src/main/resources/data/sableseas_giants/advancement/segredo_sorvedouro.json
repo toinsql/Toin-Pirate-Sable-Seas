@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:spyglass"
+    },
+    "title": {
+      "translate": "advancement.sableseas.segredo_sorvedouro"
+    },
+    "description": {
+      "translate": "advancement.sableseas.segredo_sorvedouro.text"
+    },
+    "frame": "challenge",
+    "hidden": true,
+    "announce_to_chat": true,
+    "show_toast": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "sableseas_giants:caca_sorvedouro"
+}

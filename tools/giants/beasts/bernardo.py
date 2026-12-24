@@ -59,7 +59,7 @@ def make():
     # ------------------------------------------------ the galleon, keel up on its back, bow to the rear
     sc = [cuts[6], cuts[7], cuts[8], cuts[9]]
 
-    def plank(k):
+    def plank(k, trim=True):
         grain = fbm(k.p * np.array([1.2, 1.2, .25]), .9, 6, 4)
         row = (k.p[..., 1] / 1.25)
         seam = np.abs((row % 1) - .5) > .44
@@ -71,7 +71,8 @@ def make():
         on, sh, pit = barnacles(k, .3, .9, 5)
         c = mix(c, ramp(sh, ['#6f6b5c', '#b4ab92', '#e2dac0'], 4), on & (k.p[..., 1] < 11))
         band = np.abs(k.p[..., 1] - 15.2) < .7
-        c = mix(c, ramp(.6 + .4 * (grain - .5), ['#5a3208', '#b0701a', '#f0b83a'], 4), band)
+        if trim:
+            c = mix(c, ramp(.6 + .4 * (grain - .5), ['#5a3208', '#b0701a', '#f0b83a'], 4), band)
         return c
 
     def _r(i): return _hash(np.asarray(i), np.asarray(i) * 0, np.asarray(i) * 0, 9)
@@ -88,7 +89,7 @@ def make():
                 P = P[::-1]
             rs.append(Ring((0, keel, z), P, 'ship', t=(0, 0, 1)))
         b.tube('hull', rs, plank, cut=[sc[0], sc[0], sc[1], sc[1], sc[2], sc[2]], flags=ARMOR, share='hull')
-    deck = lambda k: plank(k)
+    deck = lambda k: plank(k, False)
     b.tube('deck', [Ring((0, rail - 2.6, z), np.array([(0, .5), (w * .9, .5), (w * .9, -.5), (0, -.5), (-w * .9, -.5), (-w * .9, .5)]), 'ship', t=(0, 0, 1)) for z, w, keel, rail in st], deck, cut=[sc[0], sc[0], sc[1], sc[1], sc[2], sc[2]], flags=ARMOR)
     # Stern castle over the crab's head, with the captain's windows
     def castle(k, glass=False):

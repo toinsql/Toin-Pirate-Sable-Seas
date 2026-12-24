@@ -1,0 +1,33 @@
+{
+  "display": {
+    "icon": {
+      "id": "sableseas:giant_bone"
+    },
+    "title": {
+      "translate": "advancement.sableseas.raiz"
+    },
+    "description": {
+      "translate": "advancement.sableseas.raiz.text"
+    },
+    "frame": "task",
+    "hidden": false,
+    "announce_to_chat": false,
+    "show_toast": false,
+    "background": "minecraft:textures/block/dark_prismarine.png"
+  },
+  "criteria": {
+    "at_sea": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "biomes": "#minecraft:is_ocean"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

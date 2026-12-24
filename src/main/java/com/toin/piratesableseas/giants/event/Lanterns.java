@@ -43,7 +43,7 @@ final class Lanterns extends SeaEvent {
             Fx.send(level,Fx.Kind.RING,at,Vec3.ZERO,26,0xffe2a8,80);
             loot("lanternas",at.add(0,1,0),new Vec3(0,.45,0),.12);
             if(given) loot("lanternas_oferta",at.add(0,1.4,0),new Vec3(0,.5,0),.1);
-            for(var q:crowd()) { q.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.sableseas.lanternas.end"),false); q.giveExperiencePoints(90); }
+            for(var q:crowd()) { q.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.sableseas.lanternas.end"),false); q.giveExperiencePoints(90); Feats.give(q,"lanternas"); }
             break;
         }
     }

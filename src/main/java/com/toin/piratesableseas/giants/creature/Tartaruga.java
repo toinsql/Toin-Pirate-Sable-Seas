@@ -43,7 +43,7 @@ public final class Tartaruga extends Giant {
                 sulk=0;
                 if(act()!=CALL) act(CALL);
                 GiantSounds.play(level,at("head"),GiantSounds.SONG,6,.55f);
-                for(var p:riders()) p.displayClientMessage(Component.translatable("message.sableseas.tartaruga.friend"),true);
+                for(var p:riders()) { p.displayClientMessage(Component.translatable("message.sableseas.tartaruga.friend"),true); com.toin.piratesableseas.giants.Feats.give(p,"amigo_tartaruga"); }
                 player.displayClientMessage(Component.translatable("message.sableseas.tartaruga.friend"),true);
             } else if(tickCount>=offered) {
                 // The stones on its back are older than any map.

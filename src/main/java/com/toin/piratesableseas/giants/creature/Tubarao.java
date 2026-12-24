@@ -64,7 +64,7 @@ public final class Tubarao extends Giant {
             if(d<34) {
                 guide=0;
                 for(int i=0;i<5;i++) Fx.send(level,Fx.Kind.GLOW,new Vec3(wreck.getX()+.5,level.getSeaLevel()-4-i*4,wreck.getZ()+.5),Vec3.ZERO,3,0xbfe0ff,300);
-                for(var p:riders()) p.displayClientMessage(Component.translatable("message.sableseas.tubarao.here"),true);
+                for(var p:riders()) { p.displayClientMessage(Component.translatable("message.sableseas.tubarao.here"),true); com.toin.piratesableseas.giants.Feats.give(p,"amigo_tubarao"); }
                 GiantSounds.play(level,position(),GiantSounds.SONG,6,.9f);
             }
         }

@@ -1,0 +1,34 @@
+{
+  "display": {
+    "icon": {
+      "id": "sableseas:thunder_club"
+    },
+    "title": {
+      "translate": "advancement.sableseas.caca_tamarutaca"
+    },
+    "description": {
+      "translate": "advancement.sableseas.caca_tamarutaca.text"
+    },
+    "frame": "goal",
+    "hidden": false,
+    "announce_to_chat": true,
+    "show_toast": true
+  },
+  "criteria": {
+    "felled": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "sableseas:tamarutaca"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "parent": "sableseas_giants:raiz"
+}
