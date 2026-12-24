@@ -31,10 +31,11 @@ public final class ShipTrials {
     }
     /** A basin near the origin, where Rapier still has its full precision. */
     static void sea(ServerLevel level) {
+        // Every batch ends by releasing the forced chunks.
+        for(int x=-1;x<=WIDE>>4;x++) for(int z=-1;z<=DEEP>>4;z++) level.setChunkForced(x,z,true);
         if(flooded) return;
         flooded=true;
         long start=System.nanoTime();
-        for(int x=-1;x<=WIDE>>4;x++) for(int z=-1;z<=DEEP>>4;z++) level.setChunkForced(x,z,true);
         var p=new BlockPos.MutableBlockPos();
         for(int x=0;x<WIDE;x++) for(int z=0;z<DEEP;z++) {
             boolean edge=x==0 || z==0 || x==WIDE-1 || z==DEEP-1;

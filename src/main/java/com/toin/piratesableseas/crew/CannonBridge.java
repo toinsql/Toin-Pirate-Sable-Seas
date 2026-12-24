@@ -81,10 +81,12 @@ final class CannonBridge {
     private static boolean closed(Level level,BlockPos pos) {
         var state=level.getBlockState(pos);
         try {
-            var opening=method(state.getBlock().getClass(),"getOpeningType",3);
-            if(opening==null) for(var m:CANNON.getMethods()) if(m.getName().equals("getOpeningType") && m.getParameterCount()==3) opening=m;
+            // The same name also exists for assembled contraptions.
+            Method opening=null;
+            for(var m:CANNON.getMethods())
+                if(m.getName().equals("getOpeningType") && m.getParameterCount()==3 && m.getParameterTypes()[0].isInstance(level)) opening=m;
             return opening!=null && !opening.invoke(state.getBlock(),level,state,pos).toString().equals("OPEN");
-        } catch(ReflectiveOperationException broken) {
+        } catch(ReflectiveOperationException | IllegalArgumentException broken) {
             return BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath().endsWith("_end");
         }
     }
