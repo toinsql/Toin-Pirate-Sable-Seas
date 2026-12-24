@@ -1,0 +1,34 @@
+{
+  "display": {
+    "icon": {
+      "id": "sableseas:carranca_mask"
+    },
+    "title": {
+      "translate": "advancement.sableseas.caca_carranca"
+    },
+    "description": {
+      "translate": "advancement.sableseas.caca_carranca.text"
+    },
+    "frame": "challenge",
+    "hidden": false,
+    "announce_to_chat": true,
+    "show_toast": true
+  },
+  "criteria": {
+    "felled": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "sableseas:carranca"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "parent": "sableseas_giants:raiz"
+}

@@ -1,0 +1,34 @@
+{
+  "display": {
+    "icon": {
+      "id": "sableseas:storm_harpoon"
+    },
+    "title": {
+      "translate": "advancement.sableseas.caca_raijura"
+    },
+    "description": {
+      "translate": "advancement.sableseas.caca_raijura.text"
+    },
+    "frame": "goal",
+    "hidden": false,
+    "announce_to_chat": true,
+    "show_toast": true
+  },
+  "criteria": {
+    "felled": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "sableseas:raijura"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "parent": "sableseas_giants:raiz"
+}

@@ -1,5 +1,17 @@
 # Sable Seas - Progress
 
+## 24/12/2026 — Monstros, animais gigantes e eventos do mar na 0.8.0-monstros
+
+Em `monstros-e-eventos`, a partir de `5836a16` (`navios-tripulados`). [Guia de quem joga](docs/MONSTROS_E_EVENTOS.md) e [como funciona por dentro](docs/notes/GIGANTES.md).
+
+- Onze monstros, nove animais gigantes e doze eventos, com comando pra chamar cada um, surgimento natural configurável, 17 troféus, carcaça que se carneia e 39 conquistas.
+- O corpo desenhado é o corpo que colide e leva golpe. `GiantBodyTest` confere isso face por face nos 24 corpos.
+- `ocean/SeaSwell` soma ondulações passageiras (onda gigante, redemoinho, erupção) à altura do mar que o jogo desenha, na física dos navios e na água do jogador.
+- A baleia engole de verdade: a barriga é uma dimensão própria, com cócegas, maré de suco e saída pelo espirro.
+- Navio fantasma aceita mobs de outros mods por arquivo, tag, código ou evento.
+- Mudou em arquivos que já existiam: a lista está em `docs/notes/GIGANTES.md`.
+- Jogado na CI: os 12 segredos, os 9 animais, os 12 eventos, lutas com um robô, segundo jogador pela rede, volta de quem saiu da área carregada, navio tripulado contra o Krakhul, sem pacote, com Iris e com BSL. 19 gigantes vivos custam menos de 1 ms por tique no servidor.
+- Falta: modpack, placa de vídeo de verdade, servidor dedicado, som de ouvido e equilíbrio na mão de quem joga.
 ## 24/12/2026 — Física das ondas da praia na 0.9.0
 
 Em `ondas-e-praias`, em cima do casco testado em `37922f2` (merge, sem tocar em `navios-tripulados`). [Como funciona e o que conferir ao juntar](docs/notes/ONDAS.md#física).

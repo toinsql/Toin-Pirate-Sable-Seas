@@ -22,7 +22,11 @@
     "SteelRopeRadiusMixin",
     "SteelRopeAdditionMixin",
     "SteelRopeCutParticlesMixin",
-    "RegistrateDevFixMixin"
+    "RegistrateDevFixMixin",
+    "GiantEdgeMixin",
+    "GiantFootingMixin",
+    "GiantProjectileInvoker",
+    "GiantSteadyMixin"
   ],
   "client": [
     "client.ShipCullMixin",
@@ -49,7 +53,8 @@
     "client.SodiumSectionUploadMixin",
     "client.SteelRopeRenderMixin",
     "client.VanillaFluidRenderMixin",
-    "client.VanillaSectionUploadMixin"
+    "client.VanillaSectionUploadMixin",
+    "client.GiantPickMixin"
   ],
   "injectors": {
     "defaultRequire": 1

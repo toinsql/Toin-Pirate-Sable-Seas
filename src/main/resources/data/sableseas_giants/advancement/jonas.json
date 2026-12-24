@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "id": "sableseas:ambergris"
+    },
+    "title": {
+      "translate": "advancement.sableseas.jonas"
+    },
+    "description": {
+      "translate": "advancement.sableseas.jonas.text"
+    },
+    "frame": "goal",
+    "hidden": false,
+    "announce_to_chat": true,
+    "show_toast": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "sableseas_giants:raiz"
+}

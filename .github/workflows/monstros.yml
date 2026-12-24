@@ -1,0 +1,104 @@
+# Compila e testa a branch "monstros-e-eventos" (só ela dispara). Grupo próprio e resultados em monstros-ci/<trabalho>.
+#   [cenas:baleia,luta_boiuna]  cenas no jogo, uma máquina por cena, com fotos e medidas
+#   [cenas+iris:baleia]         a mesma cena com Sodium, Iris e um pacote de shaders
+#   [pacote:bsl-shaders/baleia] a mesma cena com um pacote de shaders do Modrinth no perfil mais leve
+#   [rede]                      um segundo jogador de verdade no mesmo mundo
+#   [api:pkg.Classe]            assinaturas de classes do Minecraft/NeoForge
+#   [sem-build]                 pula a compilação completa
+name: monstros
+on:
+  push:
+    branches: [monstros-e-eventos]
+permissions:
+  contents: write
+concurrency:
+  group: monstros-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      jobs: ${{ steps.plan.outputs.jobs }}
+    steps:
+      - id: plan
+        env:
+          MSG: ${{ github.event.head_commit.message }}
+        run: |
+          line=$(printf '%s' "$MSG" | tr '\n' ' ')
+          pick() { printf '%s\n' "$line" | sed -n "s/.*\[$1:\([A-Za-z0-9_.,;$/-]*\)\].*/\1/p" | tr ',' '\n' | sed "s/^/$2:/"; }
+          {
+            case "$line" in *'[sem-build]'*) ;; *) echo build;; esac
+            pick cenas cenas
+            pick 'cenas+iris' iris
+            pick pacote pacote
+            case "$line" in *'[rede]'*) echo rede;; esac
+          } | grep -v ':$' | jq -R . | jq -sc . | sed 's/^/jobs=/' >> "$GITHUB_OUTPUT"
+  run:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        job: ${{ fromJson(needs.plan.outputs.jobs) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { cache-read-only: false }
+      - name: Build
+        if: ${{ matrix.job == 'build' }}
+        run: |
+          mkdir -p out && chmod +x gradlew && set -o pipefail
+          ./gradlew build --console=plain --stacktrace 2>&1 | tee out/build.log
+      - name: Signatures
+        if: ${{ !cancelled() && matrix.job == 'build' && contains(github.event.head_commit.message, '[api:') }}
+        env:
+          MSG: ${{ github.event.head_commit.message }}
+        run: |
+          jar=$(find build/moddev/artifacts -name '*merged*.jar' -o -name 'neoforge-*[0-9].jar' | grep -v sources | head -1)
+          printf '%s' "$MSG" | tr '\n' ' ' | sed -n 's/.*\[api:\([A-Za-z0-9_.,$]*\)\].*/\1/p' | tr ',' '\n' \
+            | while read -r c; do javap -protected -cp "$jar" "$c" || true; done > out/api.txt 2>&1
+      - name: Play
+        if: ${{ matrix.job != 'build' }}
+        env:
+          JOB: ${{ matrix.job }}
+        run: |
+          mkdir -p out/fotos && chmod +x gradlew tools/ship-test/*.sh
+          kind=${JOB%%:*} what=${JOB#*:}
+          tools/ship-test/fetch-cannons.sh run/cannons | tee out/cannons.txt
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils libopenal1 pngquant >/dev/null
+          export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe ALSOFT_DRIVERS=null
+          # O Maven às vezes recusa muitas máquinas ao mesmo tempo.
+          for try in 1 2 3 4; do ./gradlew compileJava --console=plain > out/compila.log 2>&1 && break; grep -q 'error:' out/compila.log && break; sleep $((try*20)); done
+          case "$kind" in
+            cenas|iris|pacote)
+              extra= ; [ "$kind" = iris ] && extra=-Pshaders
+              if [ "$kind" = pacote ]; then python3 tools/giants/shader-profile.py "${what%%/*}" build/giant-gallery | tee out/pacote.txt; what=${what#*/}; extra='-Pshaders -Prate=5'; fi
+              timeout 2400 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew -I tools/giants/verify-giants.gradle runGiantGallery "-Pscene=$what" $extra --console=plain > out/run.log 2>&1 || echo "exit $?" >> out/run.log
+              cp build/giant-gallery/screenshots/*.png out/fotos/ 2>/dev/null || true ;;
+            rede)
+              ./gradlew -I tools/giants/verify-giants-lan.gradle runLanHost runLanGuest --console=plain > out/gradle.log 2>&1 || true
+              timeout 2000 tools/ship-test/lan.sh > out/lan.log 2>&1 || echo "exit $?" >> out/lan.log
+              cp build/lan/*.log out/ || true
+              cp build/lan/*/screenshots/*.png out/fotos/ 2>/dev/null || true ;;
+          esac
+          find out/fotos -name '*.png' -print0 | xargs -0 -r -n 20 -P 4 pngquant --force --ext .png --quality 75-95 --speed 4 || true
+          find build -path '*crash-reports*' -name '*.txt' -exec cp {} out/ \; || true
+          grep -hE 'MONSTROS|REDE|FAIL|PASS|Exception|Caused by|at com.toin|error:|rror in|shader' out/*.log | grep -v 'at java\.' | tail -900 > out/resumo.txt || true
+          tail -120 out/resumo.txt
+      - name: Hand the results over
+        if: ${{ !cancelled() }}
+        env:
+          JOB: ${{ matrix.job }}
+        run: |
+          mkdir -p out
+          if [ "$JOB" = build ]; then cp build/libs/*.jar out/ 2>/dev/null || true; fi
+          find out -size +60M -delete
+          name=$(printf '%s' "$JOB" | tr -c 'A-Za-z0-9_\n' '-' | cut -c1-60)
+          cd out && git init -q && git checkout -q -b out
+          git config user.name ci && git config user.email ci@users.noreply.github.com
+          git add -A && git commit -q -m "saída de $JOB para ${GITHUB_SHA}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" "out:refs/heads/monstros-ci/$name"
