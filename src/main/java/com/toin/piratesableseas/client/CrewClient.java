@@ -40,7 +40,12 @@ public final class CrewClient {
                 case HAMMER -> -.9f+.4f*Mth.sin(age*.7f);
                 case CARRY, LAY -> -.98f;
                 case POINT, SPY -> -1.3f;
-                case YIELD -> -2.4f;
+                case YIELD, CHEER -> -2.4f+.25f*Mth.sin(age*.6f);
+                case FISH -> -1.15f+.06f*Mth.sin(age*.1f);
+                case WAVE -> -2f+.45f*Mth.sin(age*.5f);
+                case THROW -> -2.2f+1.2f*Math.abs(Mth.sin(age*.2f));
+                case PLAY -> -1.05f+.16f*Mth.sin(age*.63f);
+                case LOOT -> -.55f+.2f*Mth.sin(age*.8f);
                 case NONE -> arms.xRot;
             };
         }
@@ -71,6 +76,16 @@ public final class CrewClient {
                 set(right,-2.9f+shake,0,.28f);
                 set(left,-2.9f-shake,0,-.28f);
             }
+            case FISH -> { set(right,-1.05f+.05f*Mth.sin(age*.1f),-.25f,0); set(left,-1.15f+.05f*Mth.sin(age*.1f),.45f,0); }
+            case WAVE -> { set(right,-2.75f,0,.35f+.35f*Mth.sin(age*.45f)); set(left,-.1f,0,-.1f); }
+            case CHEER -> {
+                float beat=Mth.sin(age*.63f+entity.getId());
+                set(right,-2.6f+.35f*beat,0,.45f+.2f*beat);
+                set(left,-2.6f-.35f*beat,0,-.45f+.2f*beat);
+            }
+            case THROW -> { set(right,-2.7f+1.9f*Math.abs(Mth.sin(age*.2f)),0,0); set(left,-.5f,.2f,0); }
+            case PLAY -> { set(right,-1.15f+.12f*Mth.sin(age*.63f),-.75f,0); set(left,-1.25f,.35f,.1f*Mth.sin(age*.31f)); }
+            case LOOT -> { set(right,-.75f+.3f*Mth.sin(age*.8f),-.15f,0); set(left,-.75f-.3f*Mth.sin(age*.8f),.15f,0); }
             case NONE -> {}
         }
     }

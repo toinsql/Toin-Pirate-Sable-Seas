@@ -3,6 +3,7 @@ package com.toin.piratesableseas.crew;
 import com.toin.piratesableseas.api.crew.CrewedShip.Role;
 import com.toin.piratesableseas.crew.CrewPose.Act;
 import dev.ryanhcode.sable.Sable;
+import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.mixinterface.entity.entity_sublevel_collision.EntityMovementExtension;
 import java.util.*;
 import net.minecraft.core.BlockPos;
@@ -45,6 +46,18 @@ final class Sailor {
     private boolean borrowed;
     /** Point in the world the head turns to. */
     Vec3 look;
+    /** A habit gives this one orders, so the captain leaves them alone. */
+    boolean lent;
+    /** What was taken from somebody else and not put away yet. */
+    final List<ItemStack> bag=new ArrayList<>();
+    /** The deck of another ship while on a visit. Then {@link #local} counts in that ship's plot. */
+    private ServerSubLevel abroad;
+    private DeckMap ground;
+    /** Last place on the own deck. */
+    private Vec3 berth;
+    private Leap leap;
+    private int air;
+    private record Leap(ServerSubLevel from,Vec3 start,ServerSubLevel to,DeckMap ground,Vec3 end,int length) {}
 
     Sailor(CrewShip crew,Mob mob,Role role,Vec3 local) {
         this.crew=crew;
@@ -55,7 +68,22 @@ final class Sailor {
         weapon=mob.getMainHandItem().copy();
     }
     boolean free() { return loose>0; }
-    boolean ready() { return mob!=null && mob.isAlive() && !free(); }
+    boolean ready() { return mob!=null && mob.isAlive() && !free() && !visiting(); }
+    boolean visiting() { return abroad!=null || leap!=null; }
+    boolean flying() { return leap!=null; }
+    ServerSubLevel floor() { return abroad!=null?abroad:crew.ship; }
+    DeckMap deck() { return abroad!=null?ground:crew.deck; }
+    Vec3 world() { return world(floor(),local); }
+    static Vec3 world(ServerSubLevel ship,Vec3 at) {
+        var p=ship.logicalPose().transformPosition(new Vector3d(at.x,at.y,at.z));
+        return new Vec3(p.x,p.y,p.z);
+    }
+    /** Degrees between the grid of the deck underfoot and the world. */
+    private double turn() {
+        if(abroad==null) return crew.turn();
+        var f=abroad.logicalPose().transformNormal(new Vector3d(0,0,1));
+        return Seamanship.heading(f.x,f.z);
+    }
     boolean arrived() { return path.isEmpty(); }
     boolean at(Vec3 point) { return arrived() && local.distanceToSqr(point)<.09; }
 
@@ -70,18 +98,78 @@ final class Sailor {
     }
 
     void go(Vec3 point) {
-        var cell=crew.deck.settle(point);
+        var deck=deck();
+        var cell=deck.settle(point);
         if(cell==null) return;
         long now=crew.level.getGameTime();
-        if(cell.equals(goal) && (!path.isEmpty() || local.distanceToSqr(crew.deck.point(cell))<.02 || now<repath)) return;
-        var from=crew.deck.settle(local);
+        if(cell.equals(goal) && (!path.isEmpty() || local.distanceToSqr(deck.point(cell))<.02 || now<repath)) return;
+        var from=deck.settle(local);
         goal=cell;
         repath=now+40;
         leg=0;
-        if(from==null) { local=crew.deck.point(cell); path=List.of(); return; }
-        path=crew.deck.walk(from,cell);
+        if(from==null) { local=deck.point(cell); path=List.of(); return; }
+        path=deck.walk(from,cell);
         // A blown up ladder must not strand the gun crew forever.
-        if(path.isEmpty() && !from.equals(cell) && crew.level.random.nextInt(4)==0) local=crew.deck.point(cell);
+        if(abroad==null && path.isEmpty() && !from.equals(cell) && crew.level.random.nextInt(4)==0) local=deck.point(cell);
+    }
+    /** A way to that cell of the deck underfoot. */
+    boolean reaches(BlockPos cell) {
+        var from=deck().settle(local);
+        return from!=null && (from.equals(cell) || !deck().walk(from,cell).isEmpty());
+    }
+
+    // ------------------------------------------------------------ from deck to deck
+    void leap(ServerSubLevel to,DeckMap map,Vec3 end) {
+        if(leap!=null || mob==null) return;
+        leave();
+        if(abroad==null) berth=local;
+        double far=world().distanceTo(world(to,end));
+        path=List.of();
+        goal=null;
+        air=0;
+        leap=new Leap(floor(),local,to,map,end,(int)Math.clamp(far*2.2,7,26));
+        crew.level.playSound(null,mob.getX(),mob.getY(),mob.getZ(),net.minecraft.sounds.SoundEvents.GOAT_LONG_JUMP,net.minecraft.sounds.SoundSource.HOSTILE,.7f,.9f+crew.level.random.nextFloat()*.2f);
+    }
+    private void fly() {
+        var from=leap.from.isRemoved()?mob.position():world(leap.from,leap.start);
+        if(leap.to.isRemoved()) { leap=null; home(); return; }
+        var to=world(leap.to,leap.end);
+        double t=++air/(double)leap.length;
+        var at=from.lerp(to,t).add(0,4*(.8+from.distanceTo(to)*.16)*t*(1-t),0);
+        mob.setPos(at.x,at.y,at.z);
+        mob.setDeltaMovement(Vec3.ZERO);
+        mob.resetFallDistance();
+        mob.setOnGround(false);
+        ((EntityMovementExtension)mob).sable$setTrackingSubLevel(null);
+        float yaw=(float)Seamanship.heading(to.x-from.x,to.z-from.z);
+        mob.setYRot(yaw);
+        mob.setYBodyRot(yaw);
+        mob.setYHeadRot(yaw);
+        if(t<1) return;
+        abroad=leap.to==crew.ship?null:leap.to;
+        ground=abroad==null?null:leap.ground;
+        local=leap.end;
+        leap=null;
+        facing=(float)Seamanship.wrap(yaw-turn());
+        crew.level.playSound(null,at.x,at.y,at.z,net.minecraft.sounds.SoundEvents.WOOD_FALL,net.minecraft.sounds.SoundSource.HOSTILE,.8f,.8f);
+    }
+    /** The other deck is gone. They swim back as best they can. */
+    private void home() {
+        abroad=null;
+        ground=null;
+        path=List.of();
+        goal=null;
+        if(berth!=null) local=berth;
+    }
+    /** Everything in the bag falls where they stand. */
+    void spill() {
+        if(mob!=null) for(var stack:bag) {
+            var item=new net.minecraft.world.entity.item.ItemEntity(crew.level,mob.getX(),mob.getY()+.4,mob.getZ(),stack);
+            item.setDefaultPickUpDelay();
+            crew.level.addFreshEntity(item);
+        }
+        bag.clear();
+        rearm();
     }
     void face(Vec3 point) { facing=(float)Seamanship.heading(point.x-local.x,point.z-local.z); }
 
@@ -99,6 +187,8 @@ final class Sailor {
         }
         missing=0;
         if(!mob.isAlive()) return false;
+        if(abroad!=null && abroad.isRemoved()) home();
+        if(leap!=null) { fly(); return true; }
         if(free()) return liberty();
         step();
         if(!watched && (crew.level.getGameTime()+mob.getId())%10!=0) return true;
@@ -109,14 +199,14 @@ final class Sailor {
     private Mob recall(Mob gone) {
         var tag=new CompoundTag();
         gone.saveAsPassenger(tag);
-        var at=crew.ship.logicalPose().transformPosition(new Vector3d(local.x,local.y,local.z));
+        var at=world();
         if(!crew.level.isLoaded(BlockPos.containing(at.x,at.y,at.z))) return null;
         var entity=EntityType.loadEntityRecursive(tag,crew.level,e->{ e.moveTo(at.x,at.y,at.z); return e; });
         return entity instanceof Mob back && crew.level.addFreshEntity(back)?back:null;
     }
     private void step() {
         if(path.isEmpty()) return;
-        double left=crew.alarmed()?RUN:WALK;
+        double left=crew.alarmed() || lent?RUN:WALK;
         while(left>1e-4 && leg<path.size()) {
             var next=path.get(leg);
             var way=next.subtract(local);
@@ -135,14 +225,14 @@ final class Sailor {
     }
     /** Pins the mob to its point of the deck. */
     private void hold() {
-        var pose=crew.ship.logicalPose();
-        var at=pose.transformPosition(new Vector3d(local.x,local.y,local.z));
-        mob.setPos(at.x,at.y,at.z);
+        var at=world();
+        // Dancing feet leave the deck for a moment.
+        mob.setPos(at.x,at.y+(act==Act.CHEER?.22*Math.abs(Math.sin((crew.level.getGameTime()+mob.getId())*.32)):0),at.z);
         mob.setDeltaMovement(Vec3.ZERO);
         mob.resetFallDistance();
         mob.setOnGround(true);
-        ((EntityMovementExtension)mob).sable$setTrackingSubLevel(crew.ship);
-        float yaw=(float)Seamanship.wrap(facing+crew.turn());
+        ((EntityMovementExtension)mob).sable$setTrackingSubLevel(floor());
+        float yaw=(float)Seamanship.wrap(facing+turn());
         mob.setYRot(yaw);
         mob.setYBodyRot(yaw);
         float head=yaw,tilt=0;
@@ -171,15 +261,15 @@ final class Sailor {
         if(enemy!=null && mob.getTarget()!=enemy && mob.canAttack(enemy)) mob.setTarget(enemy);
     }
     private boolean liberty() {
-        boolean aboard=Sable.HELPER.getTrackingOrVehicleSubLevel(mob)==crew.ship;
+        boolean aboard=Sable.HELPER.getTrackingOrVehicleSubLevel(mob)==floor();
         adrift=aboard?0:adrift+1;
         if(adrift>240) { discharge(); return false; }
         if(crew.level.getGameTime()<loose || !aboard) return true;
-        var at=crew.ship.logicalPose().transformPositionInverse(new Vector3d(mob.getX(),mob.getY(),mob.getZ()));
-        var cell=crew.deck.settle(new Vec3(at.x,at.y,at.z));
+        var at=floor().logicalPose().transformPositionInverse(new Vector3d(mob.getX(),mob.getY(),mob.getZ()));
+        var cell=deck().settle(new Vec3(at.x,at.y,at.z));
         if(cell==null) return true;
         local=new Vec3(at.x,at.y,at.z);
-        facing=(float)(mob.getYRot()-crew.turn());
+        facing=(float)(mob.getYRot()-turn());
         loose=0;
         mob.setNoAi(true);
         mob.setTarget(null);
@@ -191,6 +281,8 @@ final class Sailor {
         if(mob==null) return;
         show(Act.NONE,BlockPos.ZERO);
         rearm();
+        spill();
+        leap=null;
         mob.setNoAi(false);
         mob.getPersistentData().remove(TAG);
     }
@@ -261,9 +353,15 @@ final class Sailor {
             tag.put("Mob",body);
         }
         tag.putString("Role",role.name());
-        tag.putDouble("X",local.x-crew.anchor.getX());
-        tag.putDouble("Y",local.y-crew.anchor.getY());
-        tag.putDouble("Z",local.z-crew.anchor.getZ());
+        var at=visiting() && berth!=null?berth:local;
+        tag.putDouble("X",at.x-crew.anchor.getX());
+        tag.putDouble("Y",at.y-crew.anchor.getY());
+        tag.putDouble("Z",at.z-crew.anchor.getZ());
+        if(!bag.isEmpty()) {
+            var loot=new net.minecraft.nbt.ListTag();
+            for(var stack:bag) if(!stack.isEmpty()) loot.add(stack.save(crew.level.registryAccess()));
+            tag.put("Bag",loot);
+        }
         tag.putFloat("Facing",facing);
         tag.putBoolean("Hired",hired);
         return tag;

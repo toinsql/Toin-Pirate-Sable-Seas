@@ -12,7 +12,7 @@ import net.minecraft.util.ExtraCodecs;
 
 /** One file in data/&lt;mod&gt;/sableseas_ships/. Everything has a default except the structure and the crew. */
 public record ShipDefinition(List<String> requiredMods,Component name,Model model,Handling handling,Behavior behavior,
-        Gunnery gunnery,List<Hand> crew,List<Post> posts,List<Spawn> spawns,Allegiance allegiance) {
+        Gunnery gunnery,List<Hand> crew,List<Post> posts,List<Spawn> spawns,Allegiance allegiance,List<Habits.Entry<?>> habits,List<Escort> escorts) {
 
     /** What the ship looks like. The palette swaps let several ships share one structure. */
     public record Model(List<Variant> structures,Direction bow,Optional<Double> waterline,List<List<BlockPos>> glue,
@@ -115,7 +115,7 @@ public record ShipDefinition(List<String> requiredMods,Component name,Model mode
         /** A fixed spot of the map, given as x and z. */ POSITION
     }
     public record Spawn(Place place,int weight,List<String> biomes,List<String> structures,double radius,
-            ResourceLocation dimension,int x,int z,int respawn,boolean nightOnly) {
+            ResourceLocation dimension,int x,int z,int respawn,boolean nightOnly,List<Integer> months) {
         static final Codec<Spawn> CODEC=RecordCodecBuilder.create(i->i.group(
                 Fields.named(Place.values()).optionalFieldOf("type",Place.SEA).forGetter(Spawn::place),
                 Codec.intRange(0,10000).optionalFieldOf("weight",10).forGetter(Spawn::weight),
@@ -126,9 +126,17 @@ public record ShipDefinition(List<String> requiredMods,Component name,Model mode
                 Codec.INT.optionalFieldOf("x",0).forGetter(Spawn::x),
                 Codec.INT.optionalFieldOf("z",0).forGetter(Spawn::z),
                 Codec.intRange(0,Integer.MAX_VALUE).optionalFieldOf("respawn_ticks",24000).forGetter(Spawn::respawn),
-                Codec.BOOL.optionalFieldOf("night_only",false).forGetter(Spawn::nightOnly)).apply(i,Spawn::new));
+                Codec.BOOL.optionalFieldOf("night_only",false).forGetter(Spawn::nightOnly),
+                Codec.intRange(1,12).listOf().optionalFieldOf("months",List.of()).forGetter(Spawn::months)).apply(i,Spawn::new));
     }
-    /** Factions are free names. "players" stands for every player ship. */
+    /** A ship that appears together with this one and stays with it. */
+    public record Escort(ResourceLocation ship,int count,double chance) {
+        static final Codec<Escort> CODEC=RecordCodecBuilder.create(i->i.group(
+                ResourceLocation.CODEC.fieldOf("ship").forGetter(Escort::ship),
+                Codec.intRange(1,8).optionalFieldOf("count",1).forGetter(Escort::count),
+                Fields.within(0,1).optionalFieldOf("chance",1.).forGetter(Escort::chance)).apply(i,Escort::new));
+    }
+    /** Factions are free names. "players" stands for every player ship and "outlaws" for players wanted by the guard. */
     public record Allegiance(String faction,Set<String> hostile) {
         static final Allegiance DEFAULT=new Allegiance("pirates",Set.of("players"));
         static final Codec<Allegiance> CODEC=RecordCodecBuilder.create(i->i.group(
@@ -147,7 +155,9 @@ public record ShipDefinition(List<String> requiredMods,Component name,Model mode
             Hand.CODEC.listOf(1,64).fieldOf("crew").forGetter(ShipDefinition::crew),
             Post.CODEC.listOf().optionalFieldOf("posts",List.of()).forGetter(ShipDefinition::posts),
             Spawn.CODEC.listOf().optionalFieldOf("spawns",List.of()).forGetter(ShipDefinition::spawns),
-            Allegiance.CODEC.optionalFieldOf("allegiance",Allegiance.DEFAULT).forGetter(ShipDefinition::allegiance)).apply(i,ShipDefinition::new));
+            Allegiance.CODEC.optionalFieldOf("allegiance",Allegiance.DEFAULT).forGetter(ShipDefinition::allegiance),
+            Habits.CODEC.listOf().optionalFieldOf("habits",List.of()).forGetter(ShipDefinition::habits),
+            Escort.CODEC.listOf().optionalFieldOf("escorts",List.of()).forGetter(ShipDefinition::escorts)).apply(i,ShipDefinition::new));
 
     /**
      * Apart from the outer class on purpose. A client that joins a server loads Behavior first, and a helper of the outer

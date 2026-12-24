@@ -30,6 +30,11 @@ final class SeaPilot {
     /** Throttle that the sea itself asks for, or -1 while it asks for nothing. */
     private double hurry=-1;
     private int warned;
+    /** A spot in the sea to lie at, how it moves in metres per second, and the ship it belongs to. Forgotten after a second. */
+    private Vec3 spot,way=Vec3.ZERO;
+    private double lie;
+    private dev.ryanhcode.sable.sublevel.SubLevel friend;
+    private long moored=Long.MIN_VALUE;
 
     SeaPilot(CrewShip crew) { this.crew=crew; wish=course=crew.heading(); }
 
@@ -38,14 +43,30 @@ final class SeaPilot {
         this.throttle=Math.clamp(throttle,-.4,1);
         this.careful=careful;
         destination=null;
+        spot=null;
     }
     void sailTo(Vec3 to,double throttle) {
         if(destination==null || destination.distanceToSqr(to)>24*24) { planned=Long.MIN_VALUE; route=List.of(); }
         destination=to;
+        spot=null;
         this.throttle=Math.clamp(throttle,0,1);
         careful=true;
     }
     boolean arrived() { return destination==null || flat(destination)<26; }
+    /** Sails up to a spot that may be moving and stays on it with oars and boat hooks, the bow at the given heading. */
+    void moor(Vec3 spot,Vec3 way,double lie,dev.ryanhcode.sable.sublevel.SubLevel friend) {
+        this.spot=spot;
+        this.way=way;
+        this.lie=lie;
+        this.friend=friend;
+        moored=crew.level.getGameTime();
+        double far=flat(spot);
+        wish=far>14?Seamanship.heading(spot.x-crew.position().x,spot.z-crew.position().z):lie;
+        throttle=Math.clamp(far/30+way.horizontalDistance()/Math.max(1,crew.speedLimit()),.15,1);
+        careful=true;
+        destination=null;
+    }
+    private boolean mooring() { return spot!=null && crew.level.getGameTime()-moored<20; }
     private double flat(Vec3 to) { var p=crew.position(); return Math.hypot(to.x-p.x,to.z-p.z); }
 
     /** Follows the route, planned again every few seconds because the chart grows as chunks load. */
@@ -86,7 +107,7 @@ final class SeaPilot {
         }
         var container=SubLevelContainer.getContainer(crew.level);
         if(container!=null) for(var other:container.getAllSubLevels()) {
-            if(other==crew.ship || other.isRemoved()) continue;
+            if(other==crew.ship || other.isRemoved() || mooring() && other==friend && flat(spot)<36) continue;
             var box=other.boundingBox();
             double ox=(box.minX()+box.maxX())*.5,oz=(box.minZ()+box.maxZ())*.5;
             double dx=ox-at.x,dz=oz-at.z,far=Math.hypot(dx,dz);
@@ -160,9 +181,18 @@ final class SeaPilot {
         if(backing>0) { backing--; wanted=-.35*top; error=Seamanship.wrap(openWater()-heading)*.5; }
         else if(throttle>.35 && Math.abs(ahead)<.35 && crew.afloat()) { if(++stuck>140) { stuck=0; backing=130; } }
         else stuck=Math.max(0,stuck-2);
+        double sidle=0;
+        boolean near=mooring() && hurry<0 && flat(spot)<22;
+        if(near) {
+            var p=crew.position();
+            double vx=way.x+(spot.x-p.x)*.5,vz=way.z+(spot.z-p.z)*.5;
+            wanted=Math.clamp(vx*fx+vz*fz,-.5*top,1.1*top);
+            sidle=Math.clamp(vz*fx-vx*fz,-3,3);
+            stuck=backing=0;
+        }
         // A hard turn or a wall right ahead takes the way off her.
         wanted*=1-.45*Math.clamp((Math.abs(error)-35)/110,0,1);
-        if(careful && backing==0) wanted*=1-.7*risk(heading)*risk(heading);
+        if(careful && backing==0 && !near) wanted*=1-.7*risk(heading)*risk(heading);
 
         // The integral carries the drag of the hull, whatever the sea and the load make of it.
         double lag=wanted-ahead;
@@ -170,7 +200,7 @@ final class SeaPilot {
         if(Math.abs(wanted)<.05) push*=.9;
         double drive=Math.clamp(lag*1.2,-handling.acceleration(),handling.acceleration())+push;
         drive*=crew.wetness();
-        double slip=-aside*Math.min(1,DT*1.6)*crew.wetness();
+        double slip=(sidle-aside)*Math.min(1,DT*(near?3.2:1.6))*crew.wetness();
 
         double bite=.4+.6*Math.min(1,Math.abs(ahead)/Math.max(1,top*.45));
         double rate=Math.clamp(error*.55,-handling.turnRate(),handling.turnRate())*bite*crew.steering();

@@ -2,6 +2,8 @@ package com.toin.piratesableseas.api.crew;
 
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import java.util.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.*;
@@ -35,6 +37,17 @@ public interface CrewedShip {
     void course(double heading,double throttle,boolean careful);
     /** Sails there around land and shoals, then keeps station. */
     void sailTo(Vec3 destination,double throttle);
+
+    /** True with somebody to fight or to run from, boarders on deck or nobody fit to sail her. A good reason to drop whatever a habit was doing. */
+    boolean troubled();
+    /** Lies beside another ship with that many blocks of water between the hulls, moving along with her. Call it every few ticks. Returns the gap. */
+    double alongside(ServerSubLevel other,double gap);
+    /** Sends one hand to the edge of the deck and over to another ship, or home again when it is their own. Call it until it is true. */
+    boolean cross(Mob mob,ServerSubLevel to);
+    /** Walks a hand to a plot position of the deck they stand on. Call it until it is true. {@link #assign} with null ends their errand. */
+    boolean walk(Mob mob,BlockPos pos);
+    /** The captain says something to everybody near. */
+    void say(Component words);
 
     /** Adds a mob to the crew. It walks to free posts and works them until released or killed. */
     boolean hire(Mob mob,Role role);

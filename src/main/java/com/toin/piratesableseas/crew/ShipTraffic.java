@@ -53,6 +53,7 @@ final class ShipTraffic extends SavedData {
         // One haunted ship at a time: the cursed crew stays away while the translucent one is about.
         if(ShipDefinitions.get(id).filter(d->d.allegiance().faction().equals(GHOSTS)).isPresent()
                 && com.toin.piratesableseas.giants.event.SeaEvents.in(level).stream().anyMatch(e->"navio_fantasma".equals(e.name))) return false;
+        if(!rule.months().isEmpty() && !rule.months().contains(java.time.LocalDate.now().getMonthValue())) return false;
         return rule.weight()>0 && rule.dimension().equals(level.dimension().location()) && !(rule.nightOnly() && !level.isNight())
                 && !CrewConfig.blocked.get().contains(id.toString());
     }
@@ -78,7 +79,7 @@ final class ShipTraffic extends SavedData {
             if(total==0) continue;
             int left=level.random.nextInt(total);
             for(var choice:choices) if((left-=choice.rule.weight())<0)
-                return ShipLauncher.launch(level,choice.id,new Vec3(x,level.getSeaLevel(),z),level.random.nextInt(360)-180,Reason.NATURAL).isPresent();
+                return ShipLauncher.convoy(level,choice.id,new Vec3(x,level.getSeaLevel(),z),level.random.nextInt(360)-180,Reason.NATURAL).isPresent();
         }
         return false;
     }
@@ -121,7 +122,7 @@ final class ShipTraffic extends SavedData {
                     if(level.players().stream().noneMatch(p->Math.hypot(p.getX()-site.getX(),p.getZ()-site.getZ())<170)) continue;
                     var water=water(fleet,site,rule.radius(),ship.getValue().handling().draft());
                     if(water==null) continue;
-                    if(ShipLauncher.launch(level,ship.getKey(),water,level.random.nextInt(360)-180,Reason.SITE).isPresent()) {
+                    if(ShipLauncher.convoy(level,ship.getKey(),water,level.random.nextInt(360)-180,Reason.SITE).isPresent()) {
                         data.sites.put(key,level.getGameTime());
                         data.setDirty();
                         return;

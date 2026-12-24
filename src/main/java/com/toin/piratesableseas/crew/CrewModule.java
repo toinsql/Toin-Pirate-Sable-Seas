@@ -37,5 +37,7 @@ public final class CrewModule {
         bus.addListener(CrewFleet::seen);
         bus.addListener(CrewFleet::hurt);
         bus.addListener(CrewFleet::impact);
+        bus.addListener(CrewFleet::talked);
+        bus.addListener(CrewFleet::opened);
     }
 }

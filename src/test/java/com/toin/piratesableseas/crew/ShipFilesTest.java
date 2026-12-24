@@ -43,7 +43,8 @@ class ShipFilesTest {
         var shout=Pattern.compile("shout\\(([^;]*)\\);");
         var word=Pattern.compile("\"([a-z_]+)\"");
         int found=0;
-        for(var name:List.of("crew/Captain.java","crew/CrewShip.java")) {
+        for(var name:List.of("crew/Captain.java","crew/CrewShip.java","crew/CrewFleet.java","crew/Thieves.java","crew/Fishery.java","crew/Medics.java","crew/Minstrels.java",
+                "crew/Guide.java","crew/FireShip.java","crew/MonsterHunt.java","crew/Patrol.java")) {
             var calls=shout.matcher(Files.readString(CODE.resolve(name),StandardCharsets.UTF_8));
             while(calls.find()) {
                 var words=word.matcher(calls.group(1));

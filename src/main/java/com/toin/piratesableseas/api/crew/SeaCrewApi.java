@@ -1,10 +1,11 @@
 package com.toin.piratesableseas.api.crew;
 
 import com.toin.piratesableseas.crew.*;
+import com.mojang.serialization.MapCodec;
 import dev.ryanhcode.sable.sublevel.*;
 import java.util.*;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.*;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
 
@@ -22,6 +23,22 @@ public final class SeaCrewApi {
     public static void registerShip(ResourceLocation id,ShipDefinition ship) { ShipDefinitions.register(id,ship); }
     /** A captain other ships can ask for with "behavior": {"brain": "yourmod:name"}. */
     public static void registerBrain(ResourceLocation id,CaptainBrain.Factory brain) { CrewFleet.registerBrain(id,brain); }
+
+    /**
+     * Something ships can do besides sailing and fighting, for "habits": [{"type": "yourmod:name", ...}]. The settings are
+     * read from the same object with your codec. Call it while your mod loads, before any world opens.
+     */
+    public static <T> void registerHabit(ResourceLocation id,MapCodec<T> settings,ShipHabit.Factory<T> habit) { Habits.register(id,settings,habit); }
+    /**
+     * Your own robbery system for thief ships, for "robbery": "yourmod:name" in the ship file or "system" in sableseas-crew.toml.
+     * The thieves keep sailing, sneaking and running away by themselves. What they may take and what it means is yours.
+     */
+    public static void registerRobbery(ResourceLocation id,Robbery robbery) { Thieves.register(id,robbery); }
+
+    /** How much the coast guard wants this player, 0 for an honest sailor. */
+    public static double wanted(ServerPlayer player) { return SeaLedger.points(player.serverLevel(),player.getUUID()); }
+    /** Adds to it, or takes away with a negative number. */
+    public static void wanted(ServerPlayer player,double points) { SeaLedger.crime(player,points); }
 
     /** Launches a ship on the water at that column. Empty when unknown, cancelled or without water. */
     public static Optional<CrewedShip> spawn(ServerLevel level,ResourceLocation ship,Vec3 at,float heading) {

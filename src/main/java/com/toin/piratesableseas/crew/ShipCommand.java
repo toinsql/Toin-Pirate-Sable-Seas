@@ -49,7 +49,7 @@ final class ShipCommand {
             double angle=look+(i%2==0?1:-1)*(i+1)/2*15;
             var at=source.getPosition().add(Seamanship.x(angle)*distance,0,Seamanship.z(angle)*distance);
             if(!ShipTraffic.deep(fleet,at.x,at.z,def.handling().draft())) continue;
-            var ship=ShipLauncher.launch(source.getLevel(),id,at,Float.isNaN(heading)?(float)Seamanship.wrap(angle+90):heading,Reason.COMMAND);
+            var ship=ShipLauncher.convoy(source.getLevel(),id,at,Float.isNaN(heading)?(float)Seamanship.wrap(angle+90):heading,Reason.COMMAND);
             if(ship.isEmpty()) break;
             source.sendSuccess(()->say("spawned",def.name(),ship.get().sailors.size(),(int)Math.round(distance)),true);
             return 1;

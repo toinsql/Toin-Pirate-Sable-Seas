@@ -48,7 +48,7 @@ public final class BottledShip extends Item {
         for(double far=48;far<=96;far+=12) {
             var at=new Vec3(player.getX()+Seamanship.x(look)*far,server.getSeaLevel(),player.getZ()+Seamanship.z(look)*far);
             if(!ShipTraffic.deep(fleet,at.x,at.z,draft)) continue;
-            if(ShipLauncher.launch(server,id,at,(float)Seamanship.wrap(look+90),Reason.ITEM).isEmpty()) break;
+            if(ShipLauncher.convoy(server,id,at,(float)Seamanship.wrap(look+90),Reason.ITEM).isEmpty()) break;
             stack.consume(1,player);
             level.playSound(null,player.blockPosition(),SoundEvents.SPLASH_POTION_THROW,SoundSource.PLAYERS,1,.7f);
             return InteractionResultHolder.consume(stack);

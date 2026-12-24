@@ -44,6 +44,12 @@ public final class CrewShip implements CrewedShip {
     final List<Station> stations=new ArrayList<>();
     CaptainBrain brain;
     ResourceLocation brainId;
+    /** What this kind of ship does besides sailing and fighting, most important first. */
+    final Map<ResourceLocation,ShipHabit> habits=new LinkedHashMap<>();
+    /** The ship this one keeps close to. */
+    UUID leader;
+    int berth;
+    private Gangway side;
     Quarry quarry;
     Vec3 home;
     private Mood mood=Mood.PATROL;
@@ -71,8 +77,9 @@ public final class CrewShip implements CrewedShip {
         home=position;
         pilot=new SeaPilot(this);
         scan();
-        if(def==null) mood=Mood.MANUAL;
-        else CrewFleet.command(this,def.behavior().brain());
+        if(def==null) { mood=Mood.MANUAL; return; }
+        CrewFleet.command(this,def.behavior().brain());
+        for(var h:def.habits()) habits.put(h.kind().id(),h.start(this));
     }
 
     // ------------------------------------------------------------ state
@@ -107,6 +114,7 @@ public final class CrewShip implements CrewedShip {
     double turn() { return Seamanship.wrap(heading-bow.toYRot()); }
     double bearing(Vec3 point) { return Seamanship.heading(point.x-position.x,point.z-position.z); }
     boolean boarding(SubLevel other) { return quarry!=null && quarry.ship==other; }
+    @Override public boolean troubled() { return quarry!=null || !boarders.isEmpty() || underFire() || resting(); }
     boolean alarmed() { return level.getGameTime()-alarm<200; }
     boolean underFire() { return level.getGameTime()-hit<160; }
     boolean resting() { return mood==Mood.STRUCK || mood==Mood.SINKING; }
@@ -226,6 +234,7 @@ public final class CrewShip implements CrewedShip {
             var s=it.next();
             if(s.tick(watched)) continue;
             s.leave();
+            s.spill();
             sailors.remove(s);
             if(s.mob!=null && !s.mob.isAlive()) alarm=now;
         }
@@ -244,10 +253,16 @@ public final class CrewShip implements CrewedShip {
             muster();
         }
         if((now+ship.getRuntimeId())%5==0) {
-            if(brain!=null && !resting()) brain.think(this);
+            if(brain!=null && !resting()) {
+                brain.look(this);
+                boolean busy=false;
+                for(var h:habits.values()) if(busy=h.think(this)) break;
+                if(!busy) brain.think(this);
+            }
             pilot.look();
             pilot.trim(stations);
         }
+        if(brain!=null && !resting()) for(var h:habits.values()) h.tick(this);
         for(var s:List.copyOf(stations)) s.tick(watched);
         stations.removeIf(s->s instanceof Station.Errand e && e.over && e.worker==null);
         boolean held=!resting() && (rigged?wheel()!=null && wheel().simulated():!sailors.isEmpty() && def!=null);
@@ -278,7 +293,7 @@ public final class CrewShip implements CrewedShip {
         if(found.isEmpty() || resting()) return;
         alarm=now;
         var fighters=new ArrayList<>(sailors);
-        fighters.removeIf(s->s.mob==null);
+        fighters.removeIf(s->s.mob==null || s.visiting());
         fighters.sort(Comparator.comparingDouble(s->rank(s)*6+s.mob.distanceTo(nearest(s,found))));
         int calls=2+3*found.size();
         for(var s:fighters) {
@@ -317,7 +332,8 @@ public final class CrewShip implements CrewedShip {
         mood=Mood.STRUCK;
         quarry=null;
         shout("struck");
-        for(var s:sailors) { s.leave(); s.show(Act.YIELD,BlockPos.ZERO); s.look=null; }
+        habits.values().forEach(h->h.end(this));
+        for(var s:sailors) { s.leave(); s.lent=false; s.show(Act.YIELD,BlockPos.ZERO); s.look=null; }
         handOver();
         CrewRig.pilot(ship,false);
         NeoForge.EVENT_BUS.post(new CrewedShipEvent.Struck(this));
@@ -328,6 +344,7 @@ public final class CrewShip implements CrewedShip {
     }
     void finish(CrewedShipEvent.Defeated.Cause cause) {
         if(!active) return;
+        habits.values().forEach(h->h.end(this));
         active=false;
         for(var s:List.copyOf(sailors)) s.discharge();
         handOver();
@@ -354,7 +371,7 @@ public final class CrewShip implements CrewedShip {
     // ------------------------------------------------------------ who does what
     private List<Sailor> spare(java.util.function.Predicate<Sailor> fit) {
         var list=new ArrayList<Sailor>();
-        for(var s:sailors) if(s.ready() && !s.pinned && s.post==null && fit.test(s)) list.add(s);
+        for(var s:sailors) if(s.ready() && !s.pinned && !s.lent && s.post==null && fit.test(s)) list.add(s);
         return list;
     }
     private void fill(Station station,Role... roles) {
@@ -420,6 +437,7 @@ public final class CrewShip implements CrewedShip {
     /** People without a post still behave like people: they look at the enemy, shoot from the rail or stroll about. */
     private void idle(boolean action) {
         for(var s:sailors) {
+            if(s.lent) continue;
             if(!s.ready() || s.post!=null) { if(s.post==null) s.look=null; continue; }
             s.show(action && s.role==Role.CAPTAIN?Act.POINT:Act.NONE,BlockPos.ZERO);
             s.look=action?quarry.at:null;
@@ -538,6 +556,14 @@ public final class CrewShip implements CrewedShip {
         }
         return all==0?0:(double)ready/all;
     }
+    /** Loaded guns of the whole ship. */
+    long loaded() { return stations.stream().filter(s->s instanceof Station.Gun g && g.loaded()).count(); }
+    /** Every gun looks over the bow. */
+    boolean chaser() {
+        boolean any=false;
+        for(var s:stations) if(s instanceof Station.Gun g) { if(g.gun.muzzle()!=bow) return false; any=true; }
+        return any;
+    }
     boolean armed() { return stations.stream().anyMatch(s->s instanceof Station.Gun); }
     Vec3 mark() { return quarry==null?null:quarry.at; }
     void fired(Station.Gun gun) {
@@ -601,7 +627,9 @@ public final class CrewShip implements CrewedShip {
     // ------------------------------------------------------------ friends and foes
     boolean hostile(Entity who) {
         if(grudges.contains(who.getUUID())) return true;
-        return who instanceof Player && def!=null && def.allegiance().hostile().contains("players");
+        if(!(who instanceof Player player) || def==null) return false;
+        var foes=def.allegiance().hostile();
+        return foes.contains("players") || foes.contains("outlaws") && SeaLedger.wanted(level,player);
     }
     boolean hates(CrewedShip other) {
         if(other instanceof CrewShip c && grudges.contains(c.ship.getUniqueId())) return true;
@@ -621,15 +649,23 @@ public final class CrewShip implements CrewedShip {
         if(by==null || resting()) return;
         if(by instanceof Mob mob && mob.getPersistentData().contains(Sailor.TAG)) {
             var other=mob.getPersistentData().getCompound(Sailor.TAG).getUUID("Ship");
-            if(!other.equals(ship.getUniqueId())) grudges.add(other);
-        } else if(by instanceof Player player && !player.isCreative() && !player.isSpectator()) grudges.add(by.getUUID());
+            if(!other.equals(ship.getUniqueId())) resent(other);
+        } else if(by instanceof Player player && !player.isCreative() && !player.isSpectator()) resent(by.getUUID());
+        fleet.distress(this,by);
     }
+    /** Friends in the same convoy take it personally too. */
+    private void resent(UUID who) {
+        grudges.add(who);
+        for(var mate:fleet.ships()) if(mate!=this && (mate.ship.getUniqueId().equals(leader) || ship.getUniqueId().equals(mate.leader)
+                || leader!=null && leader.equals(mate.leader))) mate.grudges.add(who);
+    }
+    void remember(UUID foe) { grudges.add(foe); }
     /** Something bit one of the crew at close quarters. The nearest armed hands answer. */
     void defend(LivingEntity foe) {
         if(resting() || foe.level()!=level || foe instanceof Player p && (p.isCreative() || p.isSpectator())) return;
         int calls=3;
         for(var s:List.copyOf(sailors)) {
-            if(s.mob==null || s.mob==foe || s.post instanceof Station.Wheel || s.mob.distanceToSqr(foe)>144) continue;
+            if(s.mob==null || s.mob==foe || s.visiting() || s.post instanceof Station.Wheel || s.mob.distanceToSqr(foe)>144) continue;
             if(s.role!=Role.MARINE && s.mob.distanceToSqr(foe)>16) continue;
             s.unleash(foe,90);
             if(--calls==0) return;
@@ -642,9 +678,12 @@ public final class CrewShip implements CrewedShip {
         long now=level.getGameTime();
         if(!CrewConfig.shouts.get() || def!=null && !def.behavior().shouts() || now<quiet && !order.equals("struck") && !order.equals("abandon")) return;
         quiet=now+90;
+        say(Component.translatable("message.sableseas.crew.order."+order));
+    }
+    @Override public void say(Component words) {
         var captain=sailors.stream().filter(s->s.role==Role.CAPTAIN && s.mob!=null).findFirst();
         Component who=captain.<Component>map(s->s.mob.getDisplayName()).orElse(name());
-        tell(Component.translatable("message.sableseas.crew.shout",who,Component.translatable("message.sableseas.crew.order."+order)),110);
+        tell(Component.translatable("message.sableseas.crew.shout",who,words),110);
     }
     private void tell(Component text,double far) {
         for(var player:level.players()) if(player.distanceToSqr(position)<far*far) player.displayClientMessage(text,true);
@@ -676,7 +715,7 @@ public final class CrewShip implements CrewedShip {
     @Override public boolean assign(Mob mob,CrewStation station) {
         var s=sailor(mob);
         if(s==null) return false;
-        if(station==null) { s.pinned=false; return true; }
+        if(station==null) { s.pinned=s.lent=false; return true; }
         // Asking a ship for its stations before it had a crew gives objects of an older scan.
         var own=stations.stream().filter(x->x==station || x.pos.equals(station.pos()) && x.kind()==station.kind()).findFirst().orElse(null);
         if(own==null) return false;
@@ -689,6 +728,30 @@ public final class CrewShip implements CrewedShip {
         if(s==null) return;
         s.discharge();
         sailors.remove(s);
+    }
+    @Override public double alongside(ServerSubLevel other,double gap) {
+        if(side==null || side.other!=other) side=new Gangway(this,other);
+        side.approach(gap);
+        return side.gap();
+    }
+    @Override public boolean cross(Mob mob,ServerSubLevel to) {
+        var s=sailor(mob);
+        if(s==null) return false;
+        if(s.floor()==to && !s.flying()) return true;
+        var way=to==ship?s.floor():to;
+        if(side==null || side.other!=way) side=new Gangway(this,way);
+        s.lent=true;
+        return to==ship?side.back(s):side.over(s);
+    }
+    @Override public boolean walk(Mob mob,BlockPos pos) {
+        var s=sailor(mob);
+        if(s==null || s.flying() || s.free()) return false;
+        var cell=s.deck().settle(Vec3.atBottomCenterOf(pos));
+        if(cell==null) return false;
+        if(s.floor()==ship) s.leave();
+        s.lent=true;
+        s.go(s.deck().point(cell));
+        return s.at(s.deck().point(cell));
     }
     @Override public Optional<Entity> target() { return Optional.ofNullable(quarry).map(q->q.body!=null?q.body:null); }
     @Override public void target(LivingEntity target) {
@@ -711,6 +774,10 @@ public final class CrewShip implements CrewedShip {
         tag.putInt("Strength",strength);
         tag.putDouble("HomeX",home.x);
         tag.putDouble("HomeZ",home.z);
+        if(leader!=null) { tag.putUUID("Leader",leader); tag.putInt("Berth",berth); }
+        var ways=new CompoundTag();
+        habits.forEach((name,h)->{ var kept=h.save(); if(!kept.isEmpty()) ways.put(name.toString(),kept); });
+        if(!ways.isEmpty()) tag.put("Habits",ways);
         var crew=new ListTag();
         for(var s:sailors) crew.add(s.save());
         tag.put("Crew",crew);
@@ -721,6 +788,8 @@ public final class CrewShip implements CrewedShip {
         home=new Vec3(tag.getDouble("HomeX"),position.y,tag.getDouble("HomeZ"));
         try { mood=Mood.valueOf(tag.getString("Mood")); } catch(IllegalArgumentException old) { mood=Mood.PATROL; }
         if(mood==Mood.CHASE || mood==Mood.ENGAGE) mood=Mood.PATROL;
+        if(tag.hasUUID("Leader")) { leader=tag.getUUID("Leader"); berth=tag.getInt("Berth"); }
+        habits.forEach((name,h)->{ if(tag.getCompound("Habits").contains(name.toString())) h.load(tag.getCompound("Habits").getCompound(name.toString())); });
         for(var each:tag.getList("Crew",Tag.TAG_COMPOUND)) {
             var data=(CompoundTag)each;
             if(!data.contains("Mob")) continue;
@@ -733,6 +802,7 @@ public final class CrewShip implements CrewedShip {
             var sailor=new Sailor(this,mob,role,local);
             sailor.facing=data.getFloat("Facing");
             sailor.hired=data.getBoolean("Hired");
+            for(var loot:data.getList("Bag",Tag.TAG_COMPOUND)) net.minecraft.world.item.ItemStack.parse(level.registryAccess(),loot).ifPresent(sailor.bag::add);
             enlist(sailor);
             if(mood==Mood.STRUCK) sailor.show(Act.YIELD,BlockPos.ZERO);
             level.addFreshEntity(mob);

@@ -43,6 +43,24 @@ public final class CrewFleet {
 
     public Collection<CrewShip> ships() { return List.copyOf(ships.values()); }
     CrewShip at(SubLevel ship) { return ships.get(ship.getUniqueId()); }
+    CrewShip ship(UUID id) { return ships.get(id); }
+
+    /** Somebody lawful is under attack. foe is the ship or the player that did it. */
+    record Call(Vec3 at,long time,UUID foe) {}
+    Call call;
+    private long flare;
+    /** Red over the horizon. The guard comes when it is near enough to see it. */
+    void distress(CrewShip victim,Entity by) {
+        long now=level.getGameTime();
+        if(by==null || !CrewConfig.lawful(victim.faction())) return;
+        var foe=crewOf(by) instanceof CrewShip c?c.ship.getUniqueId():by.getUUID();
+        if(foe.equals(victim.ship.getUniqueId())) return;
+        call=new Call(victim.position(),now,foe);
+        if(now-flare<500 && now>=flare || victim.mark()==null && !victim.underFire()) return;
+        flare=now;
+        victim.shout("help");
+        Fireworks.flare(level,victim.position().add(0,6,0),0xff3020);
+    }
     public static CrewedShip crew(SubLevel ship) {
         return ship.getLevel() instanceof ServerLevel level && FLEETS.containsKey(level)?of(level).at(ship):null;
     }
@@ -148,6 +166,7 @@ public final class CrewFleet {
         if(crew==null) return;
         var by=event.getSource().getEntity();
         crew.provoke(by);
+        if(by instanceof ServerPlayer player && CrewConfig.lawful(crew.faction())) SeaLedger.crime(player,event.getEntity().isDeadOrDying()?4:.5);
         if(by instanceof LivingEntity foe && crewOf(foe)==null && foe.distanceToSqr(event.getEntity())<64) crew.defend(foe);
     }
     static void impact(ProjectileImpactEvent event) {
@@ -160,6 +179,28 @@ public final class CrewFleet {
         if(fleet==null || fleet.ships.isEmpty()) return;
         var ship=Sable.HELPER.getContaining(level,pos);
         var crew=ship==null?null:fleet.at(ship);
-        if(crew!=null) crew.provoke(shot instanceof net.minecraft.world.entity.projectile.Projectile p?p.getOwner():shot);
+        if(crew==null) return;
+        var by=shot instanceof net.minecraft.world.entity.projectile.Projectile p?p.getOwner():shot;
+        crew.provoke(by);
+        if(by instanceof ServerPlayer player && CrewConfig.lawful(crew.faction())) SeaLedger.crime(player,.5);
+    }
+    /** Somebody used a crew member. Whoever has nothing to say about it leaves the vanilla answer alone. */
+    static void talked(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract event) {
+        var crew=event.getLevel().isClientSide()?null:crewOf(event.getTarget());
+        if(crew==null || !(event.getTarget() instanceof Mob mob) || crew.resting()) return;
+        for(var h:crew.habits.values()) if(h.talk(crew,mob,event.getEntity(),event.getHand())) {
+            event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+            event.setCanceled(true);
+            return;
+        }
+    }
+    /** Hands in somebody else's chest while they look on. */
+    static void opened(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
+        if(!(event.getLevel() instanceof ServerLevel level) || !(event.getEntity() instanceof ServerPlayer player) || player.isCreative()) return;
+        var ship=Sable.HELPER.getContaining(level,event.getPos());
+        var crew=ship==null?null:crew(ship) instanceof CrewShip c?c:null;
+        if(crew==null || crew.def==null || crew.resting() || !CrewConfig.lawful(crew.faction()) || Goods.of(level,event.getPos())==null) return;
+        crew.shout("mine");
+        SeaLedger.crime(player,1);
     }
 }

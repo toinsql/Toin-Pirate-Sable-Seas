@@ -9,7 +9,11 @@ public final class CrewConfig {
     static final ModConfigSpec.BooleanValue enabled,natural,shipBattles,shouts;
     static final ModConfigSpec.IntValue interval,limit,distance,release;
     static final ModConfigSpec.DoubleValue chance,speed,sight,reload,accuracy,cannonRange;
-    static final ModConfigSpec.ConfigValue<List<? extends String>> blocked;
+    static final ModConfigSpec.ConfigValue<List<? extends String>> blocked,lawful;
+    static final ModConfigSpec.BooleanValue robbery,witness,robCrews,ramming,law,letters;
+    static final ModConfigSpec.IntValue stacks,truce;
+    static final ModConfigSpec.DoubleValue wanted,visits;
+    static final ModConfigSpec.ConfigValue<String> robber;
     static {
         var b=new ModConfigSpec.Builder();
         b.comment("Navios com tripulação / crewed ships").push("ships");
@@ -31,10 +35,26 @@ public final class CrewConfig {
         shouts=b.comment("Mostra as ordens do capitão para quem está perto.").define("shouts",true);
         b.pop().push("machines");
         release=b.comment("Ticks sem ninguém no posto até o canhão ou o timão voltarem a ser blocos de verdade.").defineInRange("release_ticks",60,5,1200);
+        b.pop().comment("Navios ladrões. O que eles levam vai para o baú do navio deles, e volta com quem os alcançar.").push("robbery");
+        robbery=b.comment("Liga os roubos. Desligado, os ladrões só passeiam.").define("enabled",true);
+        witness=b.comment("Só roubam navio com algum jogador a bordo ou por perto.").define("only_with_players_near",true);
+        robCrews=b.comment("Também roubam navios de NPC.").define("rob_crewed_ships",true);
+        stacks=b.comment("Pilhas de itens que um roubo inteiro pode levar. O arquivo de cada navio pode pedir menos.").defineInRange("max_stacks",6,0,256);
+        truce=b.comment("Minutos de sossego do navio que acabou de ser roubado.").defineInRange("truce_minutes",20,0,100_000);
+        robber=b.comment("Sistema de roubo que vale para todos os navios ladrões, por exemplo \"meusmp:roubo\". Vazio usa o que cada navio pede.").define("system","");
+        b.pop().comment("A guarda-costeira e quem ela procura.").push("law");
+        law=b.comment("Atacar navios do bem deixa o jogador procurado pela guarda.").define("enabled",true);
+        wanted=b.comment("Pontos para a guarda começar a caçar. Cada acerto vale meio, cada morte quatro, e um ponto some por minuto.").defineInRange("wanted_points",5.,.5,1000);
+        lawful=b.comment("Facções protegidas pela guarda.").defineListAllowEmpty("lawful_factions",List.of("folk","merchants","navy","hunters"),()->"",o->o instanceof String);
+        b.pop().comment("Correio, cura, festa, loja e outras visitas.").push("visits");
+        visits=b.comment("Multiplica o tempo entre duas visitas do mesmo tipo de navio.").defineInRange("cooldown",1.,0,100);
+        letters=b.comment("O correio leva itens com o nome de um jogador até ele.").define("letters",true);
+        ramming=b.comment("Brulotes explodem quando encostam.").define("fire_ships",true);
         b.pop();
         SPEC=b.build();
     }
     private CrewConfig() {}
+    static boolean lawful(String faction) { return SPEC.isLoaded()?lawful.get().contains(faction):faction.equals("folk"); }
     static boolean on() { return !SPEC.isLoaded() || enabled.get(); }
     static int releaseDelay() { return SPEC.isLoaded()?release.get():60; }
 }

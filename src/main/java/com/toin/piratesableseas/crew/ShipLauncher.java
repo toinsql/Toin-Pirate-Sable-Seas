@@ -36,6 +36,23 @@ public final class ShipLauncher {
     private static final int QUIET=Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE|Block.UPDATE_SUPPRESS_DROPS;
     private ShipLauncher() {}
 
+    /** The ship and whoever travels with her. */
+    public static Optional<CrewShip> convoy(ServerLevel level,ResourceLocation id,Vec3 at,float heading,Reason reason) {
+        var first=launch(level,id,at,heading,reason);
+        if(first.isEmpty() || first.get().def==null) return first;
+        int berth=0;
+        for(var escort:first.get().def.escorts()) for(int i=0;i<escort.count();i++) {
+            if(level.random.nextDouble()>=escort.chance()) continue;
+            var def=ShipDefinitions.get(escort.ship()).orElse(null);
+            if(def==null) continue;
+            double wide=(berth%2==0?1:-1)*30,back=26+18*(berth/2);
+            var spot=at.add(-Seamanship.x(heading)*back-Seamanship.z(heading)*wide,0,-Seamanship.z(heading)*back+Seamanship.x(heading)*wide);
+            if(!ShipTraffic.deep(CrewFleet.of(level),spot.x,spot.z,def.handling().draft())) continue;
+            int place=berth++;
+            launch(level,escort.ship(),spot,heading,reason).ifPresent(s->{ s.leader=first.get().ship.getUniqueId(); s.berth=place; CrewFleet.saving(s.ship); });
+        }
+        return first;
+    }
     public static Optional<CrewShip> launch(ServerLevel level,ResourceLocation id,Vec3 at,float heading,Reason reason) {
         var def=ShipDefinitions.get(id).orElse(null);
         var container=SubLevelContainer.getContainer(level);

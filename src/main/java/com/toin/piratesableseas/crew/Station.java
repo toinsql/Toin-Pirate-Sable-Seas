@@ -388,6 +388,16 @@ abstract class Station implements CrewStation {
     // ================================================================ lookout and rail
     static final class Post extends Station {
         final CrewedShip.Role role;
+        /** What a habit wants done here, if anything. */
+        private Act act=Act.NONE;
+        private ItemStack tool=ItemStack.EMPTY;
+        private Vec3 toward;
+        void duty(Act act,ItemStack tool,Vec3 toward) { this.act=act; this.tool=tool; this.toward=toward; }
+        void rest() {
+            if(act==Act.NONE) return;
+            duty(Act.NONE,ItemStack.EMPTY,null);
+            if(worker!=null) { worker.show(Act.NONE,BlockPos.ZERO); worker.rearm(); }
+        }
         Post(CrewShip crew,BlockPos pos,CrewedShip.Role role) {
             super(crew,pos);
             this.role=role;
@@ -398,6 +408,12 @@ abstract class Station implements CrewStation {
         @Override boolean present() { return crew.deck.settle(stand)!=null; }
         @Override void work(boolean watched) {
             var mark=crew.mark();
+            if(act!=Act.NONE) {
+                if(toward!=null) worker.face(toward);
+                worker.show(act,BlockPos.ZERO);
+                if(!tool.isEmpty()) worker.carry(tool);
+                return;
+            }
             if(role==CrewedShip.Role.LOOKOUT) {
                 worker.look=mark;
                 if(mark==null && crew.level.getGameTime()%90==0) worker.facing=crew.level.random.nextInt(360);
