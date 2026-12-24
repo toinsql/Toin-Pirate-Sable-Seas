@@ -43,10 +43,10 @@ public final class SurfTrain {
         return 0.62 + 0.36 * set * set + 0.14 * (hash(n, 2) - 0.5);
     }
 
-    /** Height of the swell offshore for a sea state, before sets and coast. About 1.8 blocks on the mod's normal sea. */
+    /** Height of the swell offshore for a sea state, before sets and coast. About 1.8 blocks on the mod's normal sea, 3 in a thunderstorm. */
     public static double offshore(double heightScale, double windSpeed, double weather) {
         double sea = 0.95 + 0.42 * heightScale + 0.022 * (windSpeed - 10);
-        return Math.clamp(sea * (0.55 + 0.45 * weather), 0.3, 3.6);
+        return Math.clamp(sea * (0.15 + 0.85 * weather), 0.3, 3.6);
     }
 
     private static double hash(long n, int salt) {
