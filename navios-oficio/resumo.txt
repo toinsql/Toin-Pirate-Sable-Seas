@@ -1,318 +1,247 @@
-[22:20:53] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
-[22:20:53] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
-[22:20:54] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[22:23:41] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[22:23:41] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[22:23:42] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
 java.nio.file.NoSuchFileException: server.properties
-[22:21:04] [main/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: [sableseas_ships, minecraft]
-[22:21:08] [Server thread/INFO] [minecraft/GameTestServer]: Started game test server
-[22:21:08] [Server thread/INFO] [minecraft/GameTestServer]: 34 tests are now running at position 11480925, -59, -13938053!
-[22:21:08] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio4:0' (1 tests)...
-[22:21:09] [Server thread/INFO] [minecraft/GameTestServer]: [                                  ]
-[22:21:09] [Server thread/INFO] [minecraft/GameTestServer]: [                                  ]
-[22:21:09] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio3:0' (1 tests)...
-[22:21:09] [Server thread/INFO] [minecraft/GameTestServer]: [+                                 ]
-[22:21:09] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio2:0' (1 tests)...
-[22:21:09] [Server thread/INFO] [minecraft/GameTestServer]: [++                                ]
-[22:21:09] [Server thread/INFO] [minecraft/GameTestServer]: [++                                ]
-[22:21:09] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio1:0' (1 tests)...
-[22:21:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++                               ]
-[22:21:09] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio7:0' (1 tests)...
-[22:21:09] [Server thread/INFO] [minecraft/GameTestServer]: [++++                              ]
-[22:21:09] [Server thread/INFO] [minecraft/GameTestServer]: [++++                              ]
-[22:21:09] [Server thread/INFO] [minecraft/GameTestServer]: [++++                              ]
-[22:21:09] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio6:0' (1 tests)...
-[22:21:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++                             ]
-[22:21:09] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio5:0' (1 tests)...
-[22:21:09] [Server thread/INFO] [minecraft/GameTestServer]: [++++++                            ]
-[22:21:09] [Server thread/INFO] [minecraft/GameTestServer]: [++++++                            ]
-[22:21:09] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar10:0' (1 tests)...
-[22:21:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++                           ]
-[22:21:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++                           ]
-[22:21:09] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar12:0' (1 tests)...
-[22:21:09] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++                          ]
-[22:21:09] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++                          ]
-[22:21:09] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar11:0' (1 tests)...
-[22:21:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++                         ]
-[22:21:09] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar1:0' (1 tests)...
-[22:21:10] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++                        ]
-[22:21:10] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota8:0' (1 tests)...
-[22:21:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++                       ]
-[22:21:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++                       ]
-[22:21:10] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota9:0' (1 tests)...
-[22:21:10] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++                      ]
-[22:21:10] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar5:0' (1 tests)...
-[22:21:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++                     ]
-[22:21:10] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar4:0' (1 tests)...
-[22:21:10] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++                    ]
-[22:21:10] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++                    ]
-[22:21:10] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar3:0' (1 tests)...
-[22:21:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++                   ]
-[22:21:10] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota11:0' (2 tests)...
-[22:21:10] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++                  ]
-NAVIOS mar pronto em 2885 ms, nivel do mar 63
-[22:21:16] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:18] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:18] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:23:52] [main/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: [minecraft, sableseas_ships]
+[22:23:56] [Server thread/INFO] [minecraft/GameTestServer]: Started game test server
+[22:23:56] [Server thread/INFO] [minecraft/GameTestServer]: 34 tests are now running at position 7543081, -59, -701417!
+[22:23:56] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio4:0' (1 tests)...
+[22:23:57] [Server thread/INFO] [minecraft/GameTestServer]: [                                  ]
+[22:23:57] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio3:0' (1 tests)...
+[22:23:57] [Server thread/INFO] [minecraft/GameTestServer]: [+                                 ]
+[22:23:57] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio2:0' (1 tests)...
+[22:23:57] [Server thread/INFO] [minecraft/GameTestServer]: [++                                ]
+[22:23:57] [Server thread/INFO] [minecraft/GameTestServer]: [++                                ]
+[22:23:57] [Server thread/INFO] [minecraft/GameTestServer]: [++                                ]
+[22:23:57] [Server thread/INFO] [minecraft/GameTestServer]: [++                                ]
+[22:23:57] [Server thread/INFO] [minecraft/GameTestServer]: [++                                ]
+[22:23:57] [Server thread/INFO] [minecraft/GameTestServer]: [++                                ]
+[22:23:57] [Server thread/INFO] [minecraft/GameTestServer]: [++                                ]
+[22:23:57] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio1:0' (1 tests)...
+[22:23:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++                               ]
+[22:23:57] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio7:0' (1 tests)...
+[22:23:57] [Server thread/INFO] [minecraft/GameTestServer]: [++++                              ]
+[22:23:57] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio6:0' (1 tests)...
+[22:23:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++                             ]
+[22:23:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++                             ]
+[22:23:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++                             ]
+[22:23:57] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio5:0' (1 tests)...
+[22:23:57] [Server thread/INFO] [minecraft/GameTestServer]: [++++++                            ]
+[22:23:57] [Server thread/INFO] [minecraft/GameTestServer]: [++++++                            ]
+[22:23:57] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar10:0' (1 tests)...
+[22:23:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++                           ]
+[22:23:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++                           ]
+[22:23:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++                           ]
+[22:23:57] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar12:0' (1 tests)...
+[22:23:58] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++                          ]
+[22:23:58] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++                          ]
+[22:23:58] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar11:0' (1 tests)...
+[22:23:58] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++                         ]
+[22:23:58] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar1:0' (1 tests)...
+[22:23:58] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++                        ]
+[22:23:58] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota8:0' (1 tests)...
+[22:23:58] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++                       ]
+[22:23:58] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota9:0' (1 tests)...
+[22:23:58] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++                      ]
+[22:23:58] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar5:0' (1 tests)...
+[22:23:58] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++                     ]
+[22:23:58] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar4:0' (1 tests)...
+[22:23:58] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++                    ]
+[22:23:58] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++                    ]
+[22:23:58] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar3:0' (1 tests)...
+[22:23:58] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++                   ]
+[22:23:58] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota11:0' (2 tests)...
+[22:23:58] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++                  ]
+[22:23:58] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++                  ]
+NAVIOS mar pronto em 2442 ms, nivel do mar 63
+[22:24:03] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
 NAVIOS oficio furos 4
-[22:21:18] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:18] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:18] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:18] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:18] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-NAVIOS oficio furo e agua no porao 100: furos 4 agua 0.008090054616332054; [REBUILD- 3, -4, 7, PLUG- -1, -6, -5, PLUG- 1, -6, -5, PLUG? -1, -8, -5] madeira 95 lampioes 0 sinos 0 pecas 310 pos 170.4 62.87 95.9 rumo -90 vel 3.20 prumo 0.999 calado 4.04 fundo 14 agua 0.01 gente 6 postos 11 simulados 1 humor PATROL
-[22:21:18] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:18] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:19] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:19] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:19] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-NAVIOS oficio furo e agua no porao 200: furos 3 agua 0.016829295083880424; [PLUG+ 1, -6, -5, PLUG- -1, -8, -5, PLUG+ 1, -8, -5] madeira 94 lampioes 2 sinos 0 pecas 310 pos 187.8 62.88 95.9 rumo -90 vel 3.45 prumo 0.999 calado 4.03 fundo 14 agua 0.02 gente 6 postos 10 simulados 1 humor PATROL
-[22:21:19] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:19] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:19] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:19] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:19] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-NAVIOS oficio furo e agua no porao 300: furos 1 agua 0.024923965334892273; [PLUG+ -1, -8, -5, BAIL+ -1, -8, 0, BAIL- 1, -8, -2] madeira 95 lampioes 2 sinos 1 pecas 310 pos 206.0 62.87 95.9 rumo -90 vel 3.50 prumo 0.999 calado 4.05 fundo 14 agua 0.02 gente 6 postos 10 simulados 1 humor PATROL
-[22:21:19] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:19] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:19] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-NAVIOS oficio furo e agua no porao 360: furos 0 agua 0.0010877643944695592; [BAIL+ -1, -8, 0, BAIL+ 1, -8, -2] madeira 95 lampioes 2 sinos 1 pecas 310 pos 217.1 62.86 95.9 rumo -90 vel 3.58 prumo 0.999 calado 3.97 fundo 14 agua 0.00 gente 6 postos 9 simulados 1 humor PATROL
-NAVIOS oficio ok: furo e agua no porao em 360
-[22:21:19] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:19] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:19] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:19] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:19] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-NAVIOS oficio tabua arrancada 100: 3 de 3 faltando; [BAIL+ 1, -8, -2, REBUILD- 1, -7, 5, REBUILD- 2, -7, 9, REBUILD? 2, -6, 9] madeira 95 lampioes 2 sinos 1 pecas 310 pos 236.4 62.92 95.9 rumo -90 vel 3.70 prumo 0.999 calado 4.03 fundo 14 agua 0.00 gente 6 postos 11 simulados 1 humor PATROL
-[22:21:20] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:20] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:20] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:20] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:20] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-NAVIOS oficio tabua arrancada 200: 1 de 3 faltando; [REBUILD- 2, -6, 9] madeira 93 lampioes 2 sinos 1 pecas 310 pos 255.6 62.91 96.0 rumo -90 vel 3.66 prumo 0.999 calado 4.03 fundo 14 agua 0.00 gente 6 postos 8 simulados 1 humor PATROL
-[22:21:20] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:20] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:20] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-NAVIOS oficio tabua arrancada 255: 0 de 3 faltando; [] madeira 92 lampioes 2 sinos 1 pecas 310 pos 266.1 62.91 96.0 rumo -90 vel 3.68 prumo 0.999 calado 3.99 fundo 14 agua 0.00 gente 6 postos 7 simulados 1 humor PATROL
-NAVIOS oficio ok: tabua arrancada em 255
-[22:21:20] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:20] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:20] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:20] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:20] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-NAVIOS oficio verga derrubada com vela e tudo 100: 1 de 1 faltando, guinchos com vela 2; [REBUILD- 0, 1, -2] madeira 92 lampioes 2 sinos 1 pecas 310 pos 285.2 62.85 96.1 rumo -90 vel 3.66 prumo 0.999 calado 4.00 fundo 14 agua 0.00 gente 6 postos 8 simulados 1 humor PATROL
-[22:21:20] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:20] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:20] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:20] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:20] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-NAVIOS oficio verga derrubada com vela e tudo 200: 0 de 1 faltando, guinchos com vela 1; [REBUILD- 1, -6, 0, REBUILD- -3, -4, 1, REBUILD- -3, -4, 2, REBUILD? 3, -4, 1] madeira 91 lampioes 2 sinos 1 pecas 310 pos 304.2 62.86 96.2 rumo -90 vel 3.65 prumo 0.999 calado 3.99 fundo 14 agua 0.00 gente 6 postos 10 simulados 1 humor PATROL
-[22:21:20] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:21] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:21] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:21] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:21] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-NAVIOS oficio verga derrubada com vela e tudo 300: 0 de 1 faltando, guinchos com vela 1; [REBUILD+ -3, -4, 1, REBUILD- 3, -4, 1, REBUILD? 3, -4, 2] madeira 91 lampioes 2 sinos 1 pecas 310 pos 321.3 62.91 101.0 rumo -38 vel 3.52 prumo 0.999 calado 4.01 fundo 14 agua 0.00 gente 6 postos 9 simulados 1 humor PATROL
-[22:21:21] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-NAVIOS oficio verga derrubada com vela e tudo 330: 0 de 1 faltando, guinchos com vela 2; [REBUILD- 3, -4, 1, REBUILD- 3, -4, 2] madeira 92 lampioes 2 sinos 1 pecas 310 pos 324.4 62.90 105.6 rumo -22 vel 3.73 prumo 0.999 calado 4.00 fundo 14 agua 0.00 gente 6 postos 9 simulados 2 humor PATROL
-NAVIOS oficio ok: verga derrubada com vela e tudo em 330
-[22:21:21] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:21] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:21] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:21] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:21] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-NAVIOS oficio vela rasgada 100: condicao 0.5; [REBUILD+ 3, -4, 2] madeira 92 lampioes 2 sinos 1 pecas 310 pos 327.7 62.85 117.7 rumo -12 vel 1.87 prumo 1.000 calado 3.79 fundo 14 agua 0.00 gente 6 postos 8 simulados 2 humor REPAIR
-[22:21:21] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:21] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:21] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:21] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:21] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-NAVIOS oficio vela rasgada 200: condicao 0.5909090909090909; [] madeira 92 lampioes 2 sinos 1 pecas 310 pos 328.8 62.86 126.1 rumo -1 vel 1.42 prumo 1.000 calado 3.74 fundo 14 agua 0.00 gente 6 postos 7 simulados 3 humor REPAIR
-[22:21:21] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:21] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:21] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:22] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:22] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-NAVIOS oficio vela rasgada 300: condicao 0.5909090909090909; [] madeira 92 lampioes 2 sinos 1 pecas 310 pos 328.2 62.84 132.2 rumo 30 vel 0.94 prumo 0.999 calado 3.81 fundo 14 agua 0.00 gente 6 postos 7 simulados 3 humor REPAIR
-[22:21:22] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:22] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:22] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:22] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:22] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-NAVIOS oficio vela rasgada 400: condicao 0.8409090909090909; [] madeira 92 lampioes 2 sinos 1 pecas 310 pos 321.8 62.87 135.6 rumo 97 vel 2.00 prumo 0.999 calado 3.95 fundo 14 agua 0.00 gente 6 postos 7 simulados 3 humor PATROL
-[22:21:22] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:22] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:22] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:22] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-NAVIOS oficio vela rasgada 465: condicao 1.0; [] madeira 92 lampioes 2 sinos 1 pecas 310 pos 315.5 62.85 132.3 rumo 150 vel 2.47 prumo 0.999 calado 3.96 fundo 14 agua 0.00 gente 6 postos 7 simulados 3 humor PATROL
-NAVIOS oficio ok: vela rasgada em 465
+[22:24:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+NAVIOS oficio furo e agua no porao 100: furos 4 agua 0.007429835852235556; [PLUG- -1, -6, -5, PLUG- 1, -6, -5, PLUG? -1, -8, -5] madeira 94 lampioes 2 sinos 0 pecas 310 pos 167.3 62.88 95.8 rumo -90 vel 3.05 prumo 0.999 calado 3.93 fundo 14 agua 0.01 gente 6 postos 10 simulados 2 humor PATROL
+[22:24:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+NAVIOS oficio furo e agua no porao 200: furos 4 agua 0.016679123044013977; [PLUG+ -1, -6, -5, PLUG- 1, -6, -5, PLUG+ -1, -8, -5, PLUG? 1, -8, -5] madeira 94 lampioes 2 sinos 0 pecas 310 pos 183.9 62.84 95.8 rumo -90 vel 3.35 prumo 0.999 calado 4.00 fundo 14 agua 0.02 gente 6 postos 11 simulados 1 humor PATROL
+[22:24:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+NAVIOS oficio furo e agua no porao 300: furos 1 agua 0.02342684380710125; [PLUG+ 1, -8, -5] madeira 94 lampioes 2 sinos 1 pecas 310 pos 201.8 62.89 95.9 rumo -90 vel 3.51 prumo 0.999 calado 3.99 fundo 14 agua 0.02 gente 6 postos 8 simulados 1 humor PATROL
+[22:24:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+NAVIOS oficio furo e agua no porao 370: furos 0 agua 0.0013107609702274203; [BAIL+ 0, -8, -2] madeira 94 lampioes 2 sinos 1 pecas 310 pos 214.6 62.87 95.9 rumo -90 vel 3.59 prumo 0.999 calado 3.99 fundo 14 agua 0.00 gente 6 postos 8 simulados 1 humor PATROL
+NAVIOS oficio ok: furo e agua no porao em 370
+[22:24:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+NAVIOS oficio tabua arrancada 100: 3 de 3 faltando; [BAIL+ 0, -8, -2, REBUILD- 1, -7, 5, REBUILD+ 2, -7, 9, REBUILD? 2, -6, 9] madeira 94 lampioes 2 sinos 1 pecas 310 pos 233.9 62.91 95.9 rumo -90 vel 3.68 prumo 0.999 calado 4.01 fundo 14 agua 0.00 gente 6 postos 11 simulados 1 humor PATROL
+[22:24:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+NAVIOS oficio tabua arrancada 155: 0 de 3 faltando; [] madeira 91 lampioes 2 sinos 1 pecas 310 pos 244.3 62.90 96.0 rumo -90 vel 3.67 prumo 0.999 calado 3.98 fundo 14 agua 0.00 gente 6 postos 7 simulados 1 humor PATROL
+NAVIOS oficio ok: tabua arrancada em 155
+[22:24:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+NAVIOS oficio verga derrubada com vela e tudo 100: 1 de 1 faltando, guinchos com vela 1; [REBUILD- 0, 1, -2] madeira 92 lampioes 2 sinos 1 pecas 310 pos 263.4 62.88 96.1 rumo -90 vel 3.70 prumo 0.999 calado 3.97 fundo 14 agua 0.00 gente 6 postos 7 simulados 1 humor PATROL
+[22:24:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+NAVIOS oficio verga derrubada com vela e tudo 200: 0 de 1 faltando, guinchos com vela 1; [] madeira 91 lampioes 2 sinos 1 pecas 310 pos 282.4 62.85 96.2 rumo -90 vel 3.64 prumo 0.999 calado 3.99 fundo 14 agua 0.00 gente 6 postos 6 simulados 1 humor PATROL
+[22:24:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+NAVIOS oficio verga derrubada com vela e tudo 300: 0 de 1 faltando, guinchos com vela 1; [REBUILD+ -3, -4, 1, REBUILD+ -3, -4, 2, REBUILD- 3, -4, 1, REBUILD? 3, -4, 2] madeira 91 lampioes 2 sinos 1 pecas 310 pos 301.6 62.89 96.3 rumo -90 vel 3.73 prumo 0.999 calado 3.98 fundo 14 agua 0.00 gente 6 postos 10 simulados 1 humor PATROL
+[22:24:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+NAVIOS oficio verga derrubada com vela e tudo 400: 0 de 1 faltando, guinchos com vela 1; [REBUILD+ 3, -4, 1, REBUILD- 3, -4, 2] madeira 91 lampioes 2 sinos 1 pecas 310 pos 319.5 62.90 99.3 rumo -47 vel 3.46 prumo 0.999 calado 3.99 fundo 14 agua 0.00 gente 6 postos 8 simulados 1 humor PATROL
+[22:24:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+NAVIOS oficio verga derrubada com vela e tudo 420: 0 de 1 faltando, guinchos com vela 2; [REBUILD+ 3, -4, 1, REBUILD+ 3, -4, 2] madeira 91 lampioes 2 sinos 1 pecas 310 pos 322.0 62.90 101.9 rumo -33 vel 3.60 prumo 0.999 calado 4.04 fundo 14 agua 0.00 gente 6 postos 9 simulados 2 humor PATROL
+NAVIOS oficio ok: verga derrubada com vela e tudo em 420
+[22:24:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+NAVIOS oficio vela rasgada 100: condicao 0.5; [] madeira 91 lampioes 2 sinos 1 pecas 310 pos 326.6 62.85 113.8 rumo -12 vel 1.76 prumo 1.000 calado 3.78 fundo 14 agua 0.00 gente 6 postos 7 simulados 3 humor REPAIR
+[22:24:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+NAVIOS oficio vela rasgada 200: condicao 0.5909090909090909; [] madeira 91 lampioes 2 sinos 1 pecas 310 pos 328.2 62.85 121.6 rumo -12 vel 1.40 prumo 1.000 calado 3.76 fundo 14 agua 0.00 gente 6 postos 7 simulados 3 humor REPAIR
+[22:24:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+NAVIOS oficio vela rasgada 300: condicao 0.75; [] madeira 92 lampioes 2 sinos 1 pecas 310 pos 328.9 62.85 128.7 rumo -1 vel 1.31 prumo 1.000 calado 3.71 fundo 14 agua 0.00 gente 6 postos 7 simulados 3 humor REPAIR
+[22:24:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+NAVIOS oficio vela rasgada 370: condicao 0.8409090909090909; [] madeira 92 lampioes 2 sinos 1 pecas 310 pos 328.8 62.85 134.6 rumo 1 vel 2.35 prumo 1.000 calado 3.78 fundo 14 agua 0.00 gente 6 postos 7 simulados 3 humor PATROL
+NAVIOS oficio ok: vela rasgada em 370
 NAVIOS oficio fogo em 3 3
-[22:21:22] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:22] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:22] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:22] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:22] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-NAVIOS oficio fogo e sino 100: chamas 1 sino true; [DOUSE- 0, -6, -4, DOUSE- 1, -6, -4, RING- -2, -5, 4] madeira 92 lampioes 2 sinos 1 pecas 310 pos 317.4 62.89 117.3 rumo -146 vel 3.40 prumo 0.999 calado 3.98 fundo 14 agua 0.00 gente 6 postos 10 simulados 1 humor PATROL
-[22:21:23] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:23] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:23] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:23] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:23] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-NAVIOS oficio fogo e sino 200: chamas 1 sino true; [DOUSE- 1, -6, -4] madeira 93 lampioes 2 sinos 1 pecas 310 pos 326.2 62.94 101.2 rumo -161 vel 3.77 prumo 0.999 calado 4.03 fundo 14 agua 0.00 gente 6 postos 8 simulados 1 humor PATROL
-[22:21:23] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-NAVIOS oficio fogo e sino 235: chamas 0 sino true; [] madeira 93 lampioes 2 sinos 1 pecas 310 pos 328.2 62.89 95.8 rumo -146 vel 2.86 prumo 0.999 calado 3.98 fundo 14 agua 0.00 gente 6 postos 7 simulados 1 humor PATROL
-NAVIOS oficio ok: fogo e sino em 235
-[22:21:23] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:23] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:23] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:23] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:23] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-NAVIOS oficio velas acesas e ancora no fundo a noite 100: velas 0 ancora RAISED cabo nenhum; [LIGHT- -1, -5, -3, LIGHT- 1, -5, -3] madeira 93 lampioes 2 sinos 1 pecas 310 pos 329.5 62.88 93.7 rumo -164 vel 0.00 prumo 1.000 calado 3.63 fundo 14 agua 0.00 gente 6 postos 9 simulados 2 humor PATROL
-[22:21:23] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:23] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:23] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:23] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:23] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-NAVIOS oficio velas acesas e ancora no fundo a noite 200: velas 2 ancora HANGING cabo 16.2; [] madeira 93 lampioes 2 sinos 1 pecas 310 pos 329.4 64.65 93.8 rumo -168 vel 0.31 prumo 0.923 calado 6.13 fundo 14 agua 0.00 gente 6 postos 7 simulados 2 humor PATROL
-[22:21:23] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:23] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:23] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-NAVIOS oficio velas acesas e ancora no fundo a noite 300: velas 2 ancora HANGING cabo 16.2; [] madeira 93 lampioes 2 sinos 1 pecas 310 pos 329.3 62.80 93.8 rumo -169 vel 0.02 prumo 0.999 calado 4.03 fundo 14 agua 0.00 gente 6 postos 7 simulados 1 humor PATROL
-[22:21:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-NAVIOS oficio velas acesas e ancora no fundo a noite 400: velas 2 ancora HANGING cabo 16.2; [] madeira 93 lampioes 2 sinos 1 pecas 310 pos 329.1 62.81 93.8 rumo -171 vel 0.02 prumo 0.999 calado 4.03 fundo 14 agua 0.00 gente 6 postos 7 simulados 1 humor PATROL
-[22:21:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-NAVIOS oficio velas acesas e ancora no fundo a noite 500: velas 2 ancora HANGING cabo 16.2; [] madeira 93 lampioes 2 sinos 1 pecas 310 pos 329.0 62.86 93.8 rumo -172 vel 0.03 prumo 0.999 calado 4.07 fundo 14 agua 0.00 gente 6 postos 7 simulados 1 humor PATROL
-[22:21:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-NAVIOS oficio velas acesas e ancora no fundo a noite 600: velas 2 ancora HANGING cabo 16.2; [] madeira 94 lampioes 2 sinos 1 pecas 310 pos 328.9 62.84 93.8 rumo -174 vel 0.04 prumo 0.999 calado 4.06 fundo 14 agua 0.00 gente 6 postos 7 simulados 1 humor PATROL
-[22:21:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:25] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:25] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-NAVIOS oficio velas acesas e ancora no fundo a noite 700: velas 2 ancora HANGING cabo 16.2; [] madeira 94 lampioes 2 sinos 1 pecas 310 pos 328.8 62.78 93.8 rumo -175 vel 0.01 prumo 0.999 calado 4.00 fundo 14 agua 0.00 gente 6 postos 7 simulados 1 humor PATROL
-[22:21:25] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:25] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:25] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:25] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:25] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-NAVIOS oficio velas acesas e ancora no fundo a noite 800: velas 2 ancora HANGING cabo 16.2; [] madeira 94 lampioes 2 sinos 1 pecas 310 pos 328.6 62.80 93.8 rumo -175 vel 0.02 prumo 0.999 calado 4.00 fundo 14 agua 0.00 gente 6 postos 7 simulados 1 humor PATROL
-[22:21:25] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:25] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:25] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:25] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:25] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-NAVIOS oficio velas acesas e ancora no fundo a noite 900: velas 2 ancora HANGING cabo 16.2; [] madeira 94 lampioes 2 sinos 1 pecas 310 pos 328.5 62.83 93.8 rumo -176 vel 0.03 prumo 0.999 calado 4.07 fundo 14 agua 0.00 gente 6 postos 7 simulados 1 humor PATROL
-[22:21:25] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:25] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:25] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:25] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:25] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-NAVIOS oficio velas acesas e ancora no fundo a noite 1000: velas 2 ancora HANGING cabo 16.2; [] madeira 94 lampioes 2 sinos 1 pecas 310 pos 328.4 62.81 93.8 rumo -177 vel 0.03 prumo 0.999 calado 4.06 fundo 14 agua 0.00 gente 6 postos 7 simulados 1 humor PATROL
-[22:21:25] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:25] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:25] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:25] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:25] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-NAVIOS oficio velas acesas e ancora no fundo a noite 1100: velas 2 ancora HANGING cabo 16.2; [] madeira 94 lampioes 2 sinos 1 pecas 310 pos 328.3 62.81 93.8 rumo -177 vel 0.02 prumo 0.999 calado 4.01 fundo 14 agua 0.00 gente 6 postos 7 simulados 1 humor PATROL
-[22:21:26] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:26] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:26] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:26] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:26] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-NAVIOS oficio velas acesas e ancora no fundo a noite 1200: velas 2 ancora HANGING cabo 16.2; [] madeira 94 lampioes 2 sinos 1 pecas 310 pos 328.1 62.89 93.7 rumo -177 vel 0.03 prumo 0.999 calado 4.02 fundo 14 agua 0.00 gente 6 postos 7 simulados 1 humor PATROL
-[22:21:26] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:26] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:26] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:26] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:26] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-NAVIOS oficio velas acesas e ancora no fundo a noite 1300: velas 2 ancora HANGING cabo 16.2; [] madeira 95 lampioes 2 sinos 1 pecas 310 pos 328.0 62.84 93.7 rumo -177 vel 0.03 prumo 0.999 calado 3.95 fundo 14 agua 0.00 gente 6 postos 7 simulados 1 humor PATROL
-[22:21:26] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:26] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:26] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:26] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:26] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-NAVIOS oficio velas acesas e ancora no fundo a noite 1400: velas 2 ancora HANGING cabo 16.2; [] madeira 95 lampioes 2 sinos 1 pecas 310 pos 327.9 62.81 93.7 rumo -178 vel 0.02 prumo 1.000 calado 3.93 fundo 14 agua 0.00 gente 6 postos 7 simulados 1 humor PATROL
-[22:21:26] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:26] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:26] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:26] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:26] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-NAVIOS oficio velas acesas e ancora no fundo a noite 1500: velas 2 ancora HANGING cabo 16.2; [] madeira 95 lampioes 2 sinos 1 pecas 310 pos 327.8 62.80 93.7 rumo -178 vel 0.02 prumo 0.999 calado 4.00 fundo 14 agua 0.00 gente 6 postos 7 simulados 1 humor PATROL
-[22:21:26] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:26] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:26] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:26] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:26] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-NAVIOS oficio velas acesas e ancora no fundo a noite 1600: velas 2 ancora HANGING cabo 16.2; [] madeira 95 lampioes 2 sinos 1 pecas 310 pos 327.7 62.80 93.7 rumo -178 vel 0.03 prumo 0.999 calado 4.03 fundo 14 agua 0.00 gente 6 postos 7 simulados 1 humor PATROL
-[22:21:27] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:27] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:27] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:27] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:27] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-NAVIOS oficio velas acesas e ancora no fundo a noite 1700: velas 2 ancora HANGING cabo 16.2; [] madeira 95 lampioes 2 sinos 1 pecas 310 pos 327.5 62.79 93.7 rumo -178 vel 0.02 prumo 0.999 calado 3.99 fundo 14 agua 0.00 gente 6 postos 7 simulados 1 humor PATROL
-[22:21:27] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:27] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:27] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:27] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:27] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-NAVIOS oficio velas acesas e ancora no fundo a noite 1800: velas 2 ancora HANGING cabo 16.2; [] madeira 95 lampioes 2 sinos 1 pecas 310 pos 327.4 62.87 93.7 rumo -178 vel 0.02 prumo 0.999 calado 3.92 fundo 14 agua 0.00 gente 6 postos 7 simulados 1 humor PATROL
-[22:21:27] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
-[22:21:27] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota12:0' (1 tests)...
-[22:21:27] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++X                ]
-[22:21:27] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar2:0' (1 tests)...
-[22:21:27] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++X+               ]
-[22:21:27] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar9:0' (1 tests)...
-[22:21:27] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++X++              ]
-[22:21:27] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota1:0' (1 tests)...
-[22:21:27] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++X+++             ]
-[22:21:27] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar8:0' (1 tests)...
-[22:21:27] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++X++++            ]
-[22:21:27] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar7:0' (1 tests)...
-[22:21:27] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++X+++++           ]
-[22:21:27] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota2:0' (1 tests)...
-[22:21:27] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++X++++++          ]
-[22:21:27] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++X++++++          ]
-[22:21:27] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++X++++++          ]
-[22:21:27] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota3:0' (1 tests)...
-[22:21:27] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++X+++++++         ]
-[22:21:27] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++X+++++++         ]
-[22:21:27] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar6:0' (1 tests)...
-[22:21:27] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++X++++++++        ]
-[22:21:27] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota4:0' (1 tests)...
-[22:21:27] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++X+++++++++       ]
-[22:21:27] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar14:0' (1 tests)...
-[22:21:27] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++X++++++++++      ]
-[22:21:27] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar13:0' (1 tests)...
-[22:21:27] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++X+++++++++++     ]
-[22:21:27] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota5:0' (1 tests)...
-[22:21:27] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++X++++++++++++    ]
-[22:21:28] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++X++++++++++++    ]
-[22:21:28] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota6:0' (1 tests)...
-[22:21:28] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++X+++++++++++++   ]
-[22:21:28] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota7:0' (1 tests)...
-[22:21:28] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++X++++++++++++++  ]
-[22:21:28] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++X++++++++++++++  ]
-[22:21:28] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota10:0' (1 tests)...
-[22:21:28] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++X+++++++++++++++ ]
-[22:21:28] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++X++++++++++++++++]
-[22:21:28] [Server thread/INFO] [minecraft/GameTestServer]: ========= 34 GAME TESTS COMPLETE IN 19.54 s ======================
-[22:21:28] [Server thread/INFO] [minecraft/GameTestServer]: 1 required tests failed :(
-[22:21:28] [Server thread/INFO] [minecraft/GameTestServer]:    - oficio
-[22:21:28] [Server thread/INFO] [minecraft/GameTestServer]: ====================================================
-[22:21:29] [Server thread/INFO] [minecraft/GameTestServer]: Game test server shutting down
-> Task :runShipTest FAILED
-FAILURE: Build failed with an exception.
-BUILD FAILED in 50s
-exit 1
+[22:24:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+NAVIOS oficio fogo e sino 100: chamas 3 sino true; [DOUSE- -1, -6, -4, DOUSE- 0, -6, -4, DOUSE- 1, -6, -4, RING? -2, -5, 4] madeira 92 lampioes 2 sinos 1 pecas 310 pos 324.4 62.87 143.9 rumo 63 vel 2.15 prumo 0.999 calado 3.95 fundo 14 agua 0.00 gente 6 postos 11 simulados 1 humor PATROL
+[22:24:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+NAVIOS oficio fogo e sino 165: chamas 0 sino true; [DOUSE+ -1, -6, -4, DOUSE+ 1, -6, -4, RING? -2, -5, 4] madeira 92 lampioes 2 sinos 1 pecas 310 pos 316.8 62.86 144.8 rumo 114 vel 2.52 prumo 0.999 calado 4.02 fundo 14 agua 0.00 gente 6 postos 10 simulados 1 humor PATROL
+NAVIOS oficio ok: fogo e sino em 165
+[22:24:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+NAVIOS oficio velas acesas e ancora no fundo a noite 100: velas 0 ancora RAISED cabo nenhum; [LIGHT? -1, -5, -3, LIGHT? 1, -5, -3] madeira 92 lampioes 2 sinos 1 pecas 310 pos 314.8 62.86 144.0 rumo 136 vel 0.02 prumo 1.000 calado 3.59 fundo 14 agua 0.00 gente 6 postos 9 simulados 3 humor PATROL
+[22:24:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+NAVIOS oficio velas acesas e ancora no fundo a noite 200: velas 0 ancora RAISED cabo nenhum; [LIGHT- -1, -5, -3, LIGHT- 1, -5, -3] madeira 92 lampioes 2 sinos 1 pecas 310 pos 314.8 62.87 144.0 rumo 140 vel 0.02 prumo 1.000 calado 3.58 fundo 14 agua 0.00 gente 6 postos 9 simulados 1 humor PATROL
+[22:24:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+NAVIOS oficio velas acesas e ancora no fundo a noite 300: velas 2 ancora DRAGGING cabo 21.8; [] madeira 92 lampioes 2 sinos 1 pecas 310 pos 314.1 63.61 143.6 rumo 143 vel 0.32 prumo 0.999 calado 3.34 fundo 14 agua 0.00 gente 6 postos 7 simulados 1 humor PATROL
+[22:24:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:12] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:12] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+NAVIOS oficio velas acesas e ancora no fundo a noite 345: velas 2 ancora GROUNDED cabo 21.8; [] madeira 92 lampioes 2 sinos 1 pecas 310 pos 314.0 62.80 143.7 rumo 144 vel 0.02 prumo 1.000 calado 3.81 fundo 14 agua 0.00 gente 6 postos 7 simulados 1 humor PATROL
+NAVIOS oficio ok: velas acesas e ancora no fundo a noite em 345
+[22:24:12] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:12] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:12] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:12] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:12] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+NAVIOS oficio ancora icada e velas apagadas de manha 100: ancora RAISING cabo 15.8 posto [SAILOR, SAILOR]; [LIGHT? -1, -5, -3, LIGHT? 1, -5, -3] madeira 93 lampioes 2 sinos 1 pecas 310 pos 313.9 62.87 143.7 rumo 145 vel 0.06 prumo 0.998 calado 4.25 fundo 14 agua 0.00 gente 6 postos 9 simulados 2 humor PATROL
+[22:24:12] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:12] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:12] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:12] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:12] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+NAVIOS oficio ancora icada e velas apagadas de manha 200: ancora RAISING cabo 8.2 posto [SAILOR, SAILOR]; [LIGHT? -1, -5, -3, LIGHT? 1, -5, -3] madeira 93 lampioes 2 sinos 1 pecas 310 pos 313.8 62.89 143.7 rumo 147 vel 0.02 prumo 0.999 calado 3.99 fundo 14 agua 0.00 gente 6 postos 9 simulados 2 humor PATROL
+[22:24:12] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:12] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+NAVIOS oficio ancora icada e velas apagadas de manha 300: ancora RAISED cabo 5.0 posto [-, -]; [LIGHT- 1, -5, -3] madeira 93 lampioes 2 sinos 1 pecas 310 pos 312.8 62.83 142.4 rumo 147 vel 0.77 prumo 1.000 calado 3.93 fundo 14 agua 0.00 gente 6 postos 8 simulados 1 humor PATROL
+[22:24:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+NAVIOS oficio ancora icada e velas apagadas de manha 380: ancora RAISED cabo 5.0 posto [-, -]; [] madeira 93 lampioes 2 sinos 1 pecas 310 pos 310.1 62.86 138.3 rumo 139 vel 2.00 prumo 0.999 calado 4.02 fundo 14 agua 0.00 gente 6 postos 7 simulados 2 humor PATROL
+NAVIOS oficio ok: ancora icada e velas apagadas de manha em 380
+[22:24:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                ]
+[22:24:13] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota12:0' (1 tests)...
+[22:24:13] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++                ]
+[22:24:13] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar2:0' (1 tests)...
+[22:24:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++               ]
+[22:24:13] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar9:0' (1 tests)...
+[22:24:13] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++              ]
+[22:24:13] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota1:0' (1 tests)...
+[22:24:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++             ]
+[22:24:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++             ]
+[22:24:13] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar8:0' (1 tests)...
+[22:24:13] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++            ]
+[22:24:13] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar7:0' (1 tests)...
+[22:24:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++           ]
+[22:24:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++           ]
+[22:24:14] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota2:0' (1 tests)...
+[22:24:14] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++          ]
+[22:24:14] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota3:0' (1 tests)...
+[22:24:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++         ]
+[22:24:14] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar6:0' (1 tests)...
+[22:24:14] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++        ]
+[22:24:14] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota4:0' (1 tests)...
+[22:24:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++       ]
+[22:24:14] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar14:0' (1 tests)...
+[22:24:14] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++      ]
+[22:24:14] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar13:0' (1 tests)...
+[22:24:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++     ]
+[22:24:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++     ]
+[22:24:14] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota5:0' (1 tests)...
+[22:24:14] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++    ]
+[22:24:14] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota6:0' (1 tests)...
+[22:24:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++   ]
+[22:24:14] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota7:0' (1 tests)...
+[22:24:14] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++  ]
+[22:24:14] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++  ]
+[22:24:14] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota10:0' (1 tests)...
+[22:24:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++ ]
+[22:24:14] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++]
+[22:24:14] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++]
+[22:24:14] [Server thread/INFO] [minecraft/GameTestServer]: ========= 34 GAME TESTS COMPLETE IN 17.79 s ======================
+[22:24:14] [Server thread/INFO] [minecraft/GameTestServer]: All 34 required tests passed :)
+[22:24:14] [Server thread/INFO] [minecraft/GameTestServer]: ====================================================
+[22:24:15] [Server thread/INFO] [minecraft/GameTestServer]: Game test server shutting down
