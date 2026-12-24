@@ -331,6 +331,7 @@ final class Thieves implements ShipHabit {
         phase=Phase.PROWL;
     }
     @Override public void end(CrewedShip ship) { if(phase!=Phase.PROWL) over(false); }
+    @Override public String toString() { return phase+(job==null?"":" levaram "+job.taken+" turma "+party.stream().map(t->(t.who.visiting()?"la":"ca")+(t.back?"-volta":"")+" "+t.progress).toList()); }
 
     // ------------------------------------------------------------ the system that comes with the mod
     /** Chests, barrels and whatever else holds items, one stack at a time. */

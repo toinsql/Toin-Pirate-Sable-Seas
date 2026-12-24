@@ -5,7 +5,14 @@ import com.toin.piratesableseas.hull.NavalPhysics;
 import dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle;
 import java.util.*;
 import java.util.regex.Pattern;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.*;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.*;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.*;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.gametest.*;
 import org.joml.Vector3d;
 import static com.toin.piratesableseas.crew.ShipTrials.*;
@@ -59,6 +66,285 @@ public final class FleetTrials {
                 s.ship.markRemoved();
             });
             test.assertTrue(wrong.isEmpty(),String.join("; ",wrong));
+            test.succeed();
+        });
+    }
+
+    // ------------------------------------------------------------ roubo
+    private static void empty(CrewShip s) {
+        for(var man:List.copyOf(s.sailors)) man.mob.discard();
+        s.disband();
+    }
+    private static int count(ServerLevel level,CrewShip s,net.minecraft.world.item.Item item) {
+        int sum=0;
+        for(var pos:Goods.holds(level,s.ship)) { var h=Goods.of(level,pos); for(int i=0;i<h.getSlots();i++) if(h.getStackInSlot(i).is(item)) sum+=h.getStackInSlot(i).getCount(); }
+        return sum;
+    }
+    private static void clear(ServerLevel level,CrewShip s) {
+        for(var pos:Goods.holds(level,s.ship)) { var h=Goods.of(level,pos); for(int i=0;i<h.getSlots();i++) h.extractItem(i,64,false); }
+    }
+    /** A crewless shop with diamonds in the barrels, and thieves who saw it. Everything they take has to turn up in their own hold. */
+    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="frota2",timeoutTicks=3200)
+    public static void roubo(GameTestHelper test) {
+        if(skip(test,"roubo")) return;
+        var level=test.getLevel();
+        sea(level);
+        boolean[] over={false};
+        CrewConfig.witness.set(false);
+        var shop=launch(test,"trader",120,70,-90);
+        empty(shop);
+        var thieves=launch(test,"thief",70,128,-90);
+        test.runAfterDelay(5,()->{
+            clear(level,shop);
+            clear(level,thieves);
+            var holds=Goods.holds(level,shop.ship);
+            say("roubo bau "+holds.size()+" lugares");
+            for(int i=0;i<holds.size();i++) Goods.stow(level,List.of(holds.get(i)),new ItemStack(Items.DIAMOND,10+i));
+        });
+        int[] start={0,0},best={0};
+        test.runAfterDelay(10,()->{ start[0]=count(level,shop,Items.DIAMOND); start[1]=thieves.sailors.size(); say("roubo comeca com "+start[0]); });
+        var habit=(Thieves)thieves.habits.values().iterator().next();
+        for(int t=20;t<3000;t++) {
+            int now=t;
+            test.runAfterDelay(t,()->{
+                if(over[0]) return;
+                if(now%60==0) say("roubo "+now+" "+habit+" vao "+String.format(Locale.ROOT,"%.1f",thieves.position().distanceTo(Sailor.world(shop.ship,shop.anchor.getCenter())))+" "+state(thieves)+" "
+                        +thieves.sailors.stream().filter(s->s.visiting()).map(s->String.format(Locale.ROOT,"%s %.1f/%.1f/%.1f",s.role,s.local.x-shop.anchor.getX(),s.local.y-shop.anchor.getY(),s.local.z-shop.anchor.getZ())).toList());
+                best[0]=Math.max(best[0],(int)thieves.sailors.stream().filter(Sailor::visiting).count());
+                int stolen=count(level,thieves,Items.DIAMOND),left=count(level,shop,Items.DIAMOND);
+                if(habit.toString().startsWith("RUN") && stolen>0) {
+                    say("roubo fim em "+now+": levaram "+stolen+" de "+start[0]+", sobraram "+left+", "+best[0]+" ladroes a bordo ao mesmo tempo, tripulacao "+thieves.sailors.size()+" de "+start[1]);
+                    test.assertTrue(best[0]>=2,"so "+best[0]+" ladrao embarcou");
+                    test.assertTrue(stolen+left==start[0],"diamantes sumiram: "+stolen+" + "+left+" de "+start[0]);
+                    test.assertTrue(thieves.sailors.size()==start[1] && thieves.sailors.stream().noneMatch(Sailor::visiting),"alguem ficou para tras");
+                    shop.ship.markRemoved();
+                    thieves.disband();
+                    thieves.ship.markRemoved();
+                    CrewConfig.witness.set(true);
+                    over[0]=true;
+                test.succeed();
+                }
+            });
+        }
+    }
+
+    /** The SMP's side of it: its own rules in charge of the same thieves, and the events any mod can listen to. */
+    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="frota3",timeoutTicks=3200)
+    public static void sistema(GameTestHelper test) {
+        if(skip(test,"sistema")) return;
+        var level=test.getLevel();
+        sea(level);
+        boolean[] over={false};
+        var calls=new TreeMap<String,Integer>();
+        var id=ResourceLocation.parse("meusmp:roubo");
+        SeaCrewApi.registerRobbery(id,new Robbery() {
+            private void call(String name) { calls.merge(name,1,Integer::sum); }
+            @Override public boolean allowed(Heist heist) { call("allowed"); return true; }
+            @Override public List<BlockPos> targets(Heist heist) { call("targets"); var all=Goods.holds(level,heist.victim()); return heist.taken()>=2 || all.isEmpty()?List.of():all.subList(0,1); }
+            @Override public int effort(Heist heist,Mob thief,BlockPos at,int usual) { call("effort"); return 30; }
+            @Override public void working(Heist heist,Mob thief,BlockPos at,double done) { call("working"); }
+            @Override public List<ItemStack> take(Heist heist,Mob thief,BlockPos at) { call("take"); return List.of(new ItemStack(Items.EMERALD,7)); }
+            @Override public void delivered(Heist heist,Mob thief,List<ItemStack> loot) { call("delivered"); loot.replaceAll(s->new ItemStack(Items.GOLD_INGOT,s.getCount()*2)); }
+            @Override public void finished(Heist heist,boolean clean) { call("finished"+(clean?" limpo":" sujo")); }
+        });
+        java.util.function.Consumer<HeistEvent.Take> hear=event->calls.merge("evento",event.loot().getFirst().getCount(),Integer::sum);
+        NeoForge.EVENT_BUS.addListener(HeistEvent.Take.class,hear);
+        CrewConfig.witness.set(false);
+        CrewConfig.robber.set(id.toString());
+        var boat=launch(test,"fisher",120,70,-90);
+        empty(boat);
+        var thieves=launch(test,"skiff",84,110,-90);
+        test.runAfterDelay(5,()->clear(level,thieves));
+        var habit=thieves.habits.values().iterator().next();
+        for(int t=20;t<3000;t++) {
+            int now=t;
+            test.runAfterDelay(t,()->{
+                if(over[0]) return;
+                if(now%100==0) say("sistema "+now+" "+habit+" "+calls+" "+state(thieves));
+                if(!calls.containsKey("finished limpo") && !calls.containsKey("finished sujo")) return;
+                int gold=count(level,thieves,Items.GOLD_INGOT);
+                say("sistema fim "+calls+" ouro "+gold);
+                CrewConfig.robber.set("");
+                CrewConfig.witness.set(true);
+                NeoForge.EVENT_BUS.unregister(hear);
+                boat.ship.markRemoved();
+                thieves.disband();
+                thieves.ship.markRemoved();
+                for(var need:List.of("allowed","targets","effort","working","take","delivered","evento","finished limpo")) test.assertTrue(calls.containsKey(need),"faltou "+need+" em "+calls);
+                test.assertTrue(gold==14*calls.get("take") && calls.get("evento")==7*calls.get("take"),"o saque trocado nao chegou: "+gold+" "+calls);
+                over[0]=true;
+                test.succeed();
+            });
+        }
+    }
+
+    // ------------------------------------------------------------ visitas
+    private static void place(ServerPlayer player,CrewShip on,net.minecraft.world.phys.Vec3 spot) {
+        var at=Sailor.world(on.ship,spot);
+        player.setPos(at.x,at.y,at.z);
+        ((dev.ryanhcode.sable.mixinterface.entity.entity_sublevel_collision.EntityMovementExtension)player).sable$setTrackingSubLevel(on.ship);
+    }
+    /** The good ones, one after the other, at the side of the same boat. */
+    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="frota4",timeoutTicks=9000)
+    public static void visitas(GameTestHelper test) {
+        if(skip(test,"visitas")) return;
+        var level=test.getLevel();
+        sea(level);
+        boolean[] over={false};
+        var home=launch(test,"fisher",150,96,-90);
+        var spot=home.stations.stream().filter(x->x instanceof Station.Post).findFirst().orElseThrow().stand;
+        empty(home);
+        var player=test.makeMockServerPlayerInLevel();
+        var name=player.getGameProfile().getName();
+        SeaLedger.of(level).post(name,"Fulano",new ItemStack(Items.DIAMOND,3));
+        var order=new ArrayDeque<>(List.of("courier","trader","healer","bards","noel","canoe"));
+        var now=new Object() { String id; CrewShip ship; long since; boolean holed; };
+        for(int t=40;t<8900;t++) test.runAfterDelay(t,()->{
+            if(over[0]) return;
+            place(player,home,spot);
+            if(now.ship==null) {
+                now.id=order.poll();
+                if(now.id==null) { home.ship.markRemoved(); player.discard(); over[0]=true;
+                test.succeed(); return; }
+                now.since=level.getGameTime();
+                if(now.id.equals("healer")) {
+                    player.setHealth(5);
+                    var box=home.ship.getPlot().getBoundingBox();
+                    for(int z=box.minZ()+6;z<box.maxZ()-4;z+=3) com.toin.piratesableseas.hull.HullDamageManager.impact(level,new BlockPos(box.minX(),box.minY()+4,z),null,3,1);
+                    say("visita furos "+leaks(level,home));
+                }
+                now.ship=launch(test,now.id,96,60,-90);
+                return;
+            }
+            var s=now.ship;
+            long age=level.getGameTime()-now.since;
+            double far=s.position().distanceTo(player.position());
+            var near=level.getEntitiesOfClass(ItemEntity.class,player.getBoundingBox().inflate(7));
+            if(age%100==0) say("visita "+now.id+" "+age+" a "+(int)far+" blocos "+state(s)+" coisas "+near.stream().map(i->i.getItem().toString()).toList()
+                    +(now.id.equals("healer")?" vida "+player.getHealth()+" furos "+leaks(level,home)+" la "+s.sailors.stream().filter(Sailor::visiting).count():""));
+            boolean done=switch(now.id) {
+                case "courier" -> near.stream().anyMatch(i->i.getItem().is(Items.WRITTEN_BOOK)) && near.stream().anyMatch(i->i.getItem().is(Items.DIAMOND));
+                case "trader" -> far<14 && s.speed()<.6 && s.sailors.stream().anyMatch(m->m.mob instanceof net.minecraft.world.entity.npc.AbstractVillager v && v.getOffers().size()==14);
+                case "healer" -> player.getHealth()>12 && leaks(level,home)==0 && s.sailors.stream().noneMatch(Sailor::visiting) && age>200;
+                case "bards" -> player.hasEffect(net.minecraft.world.effect.MobEffects.LUCK);
+                case "noel" -> near.size()>=3;
+                default -> far<20;
+            };
+            if(done) {
+                say("visita "+now.id+" pronta em "+age);
+                for(var i:near) i.discard();
+                s.disband();
+                for(var m:level.getEntitiesOfClass(Mob.class,new net.minecraft.world.phys.AABB(BlockPos.containing(s.position())).inflate(26,12,26))) m.discard();
+                s.ship.markRemoved();
+                now.ship=null;
+            } else if(age>=1450) { over[0]=true; test.fail(now.id+" nao fez a visita: a "+far+" blocos, "+state(s)); }
+        });
+    }
+    private static long leaks(ServerLevel level,CrewShip s) {
+        var id=s.ship.getUniqueId().toString();
+        return com.toin.piratesableseas.hull.HullDamageData.get(level).damage.values().stream().filter(d->d.shipId().equals(id) && d.leaks()).count();
+    }
+
+    // ------------------------------------------------------------ lei, fogo e companhia
+    /** A pirate goes for a fisherman, the red flare goes up and the guard comes. */
+    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="frota5",timeoutTicks=1600)
+    public static void guarda(GameTestHelper test) {
+        if(skip(test,"guarda")) return;
+        var level=test.getLevel();
+        sea(level);
+        boolean[] over={false};
+        var fisher=launch(test,"fisher",60,60,-90);
+        var guard=launch(test,"cutter",290,130,90);
+        var pirate=launch(test,"corsair",60,130,-90);
+        CrewFleet.command(pirate,null);
+        double[] far={0};
+        test.runAfterDelay(60,()->{
+            guard.quarry=null;
+            far[0]=guard.position().distanceTo(fisher.position());
+            fisher.provoke(pirate.sailors.getFirst().mob);
+            test.assertTrue(fisher.fleet.call!=null,"ninguem pediu socorro");
+        });
+        for(int t=80;t<1500;t++) { int now=t; test.runAfterDelay(t,()->{
+            if(over[0]) return;
+            if(now%150==0) say("guarda "+now+" "+state(guard)+" alvo "+(guard.quarry==null?"-":(int)guard.quarry.range())+" pescador "+state(fisher));
+            if(guard.quarry!=null && guard.quarry.ship==pirate.ship && guard.position().distanceTo(fisher.position())<far[0]-40) {
+                say("guarda chegou em "+now);
+                for(var s:List.of(fisher,guard,pirate)) { s.disband(); s.ship.markRemoved(); }
+                over[0]=true;
+                test.succeed();
+            }
+        }); }
+    }
+    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="frota6",timeoutTicks=1500)
+    public static void brulote(GameTestHelper test) {
+        if(skip(test,"brulote")) return;
+        var level=test.getLevel();
+        sea(level);
+        boolean[] over={false};
+        var target=launch(test,"merchant",240,96,-90);
+        CrewFleet.command(target,null);
+        target.course(-90,0,false);
+        var fire=launch(test,"fireship",150,60,-90);
+        for(int t=40;t<1450;t++) { int now=t; test.runAfterDelay(t,()->{
+            if(over[0]) return;
+            long holes=com.toin.piratesableseas.hull.HullDamageData.get(level).damage.values().stream().filter(d->d.shipId().equals(target.ship.getUniqueId().toString())).count();
+            if(now%80==0) say("brulote "+now+" "+(fire.active()?state(fire):"acabou")+" alvo a "+(int)fire.position().distanceTo(target.position())+" danos "+holes);
+            if(holes>0 && (!fire.active() || fire.sailors.size()<=3)) {
+                say("brulote explodiu em "+now+" com "+holes+" danos");
+                target.disband();
+                fire.disband();
+                target.ship.markRemoved();
+                fire.ship.markRemoved();
+                over[0]=true;
+                test.succeed();
+            }
+        }); }
+    }
+    /** Two boats behind a leader keep their places without touching. */
+    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="frota7",timeoutTicks=1100)
+    public static void comboio(GameTestHelper test) {
+        if(skip(test,"comboio")) return;
+        var level=test.getLevel();
+        sea(level);
+        var first=launch(test,"gunboat",60,96,-90);
+        var mates=List.of(launch(test,"gunboat",36,70,-90),launch(test,"gunboat",36,122,-90));
+        for(int i=0;i<2;i++) { mates.get(i).leader=first.ship.getUniqueId(); mates.get(i).berth=i; }
+        double[] least={99},most={0};
+        for(int t=300;t<=1000;t++) { int now=t; test.runAfterDelay(t,()->{
+            for(var m:mates) { double d=m.position().distanceTo(first.position()); least[0]=Math.min(least[0],d); if(now>600) most[0]=Math.max(most[0],d); }
+            least[0]=Math.min(least[0],mates.get(0).position().distanceTo(mates.get(1).position()));
+            if(now%100==0) say("comboio "+now+" "+state(first)+" / "+state(mates.get(0))+" / "+state(mates.get(1)));
+            if(now==1000) {
+                say("comboio entre "+least[0]+" e "+most[0]);
+                test.assertTrue(least[0]>9 && most[0]<70,"formacao de "+least[0]+" a "+most[0]);
+                first.disband(); first.ship.markRemoved();
+                for(var m:mates) { m.disband(); m.ship.markRemoved(); }
+                test.succeed();
+            }
+        }); }
+    }
+    /** A habit from another mod, read from a ship file with its own settings. */
+    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="frota8",timeoutTicks=300)
+    public static void habito(GameTestHelper test) {
+        if(skip(test,"habito")) return;
+        var level=test.getLevel();
+        sea(level);
+        var seen=new int[3];
+        SeaCrewApi.registerHabit(ResourceLocation.parse("meusmp:gira"),com.mojang.serialization.Codec.INT.optionalFieldOf("volta",5),(ship,turn)->new ShipHabit() {
+            @Override public boolean think(CrewedShip s) { seen[0]++; seen[2]=turn; s.course(s.heading()+turn,.5,true); return true; }
+            @Override public void tick(CrewedShip s) { seen[1]++; }
+        });
+        var file="{\"model\":{\"structure\":\"sableseas:ships/skiff\",\"waterline\":3.6},\"crew\":[{\"role\":\"helmsman\",\"entity\":\"minecraft:villager\"}],\"habits\":[{\"type\":\"meusmp:gira\",\"volta\":40},\"sableseas:fish\"]}";
+        var read=ShipDefinition.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE,com.google.gson.JsonParser.parseString(file)).getOrThrow();
+        test.assertTrue(read.habits().size()==2,"habitos lidos "+read.habits());
+        test.assertTrue(ShipDefinition.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE,com.google.gson.JsonParser.parseString(file.replace("meusmp:gira","meusmp:nada"))).error().isPresent(),"habito inexistente passou");
+        SeaCrewApi.registerShip(ResourceLocation.parse("meusmp:barco"),read);
+        var ship=(CrewShip)SeaCrewApi.spawn(level,ResourceLocation.parse("meusmp:barco"),new net.minecraft.world.phys.Vec3(150,63,96),0).orElseThrow();
+        test.runAfterDelay(200,()->{
+            say("habito "+Arrays.toString(seen)+" rumo "+ship.heading());
+            test.assertTrue(seen[0]>30 && seen[1]>150 && seen[2]==40,"habito "+Arrays.toString(seen));
+            ship.disband();
+            ship.ship.markRemoved();
             test.succeed();
         });
     }

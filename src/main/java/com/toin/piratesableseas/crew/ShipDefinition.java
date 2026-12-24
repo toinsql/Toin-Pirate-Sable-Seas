@@ -156,7 +156,8 @@ public record ShipDefinition(List<String> requiredMods,Component name,Model mode
             Post.CODEC.listOf().optionalFieldOf("posts",List.of()).forGetter(ShipDefinition::posts),
             Spawn.CODEC.listOf().optionalFieldOf("spawns",List.of()).forGetter(ShipDefinition::spawns),
             Allegiance.CODEC.optionalFieldOf("allegiance",Allegiance.DEFAULT).forGetter(ShipDefinition::allegiance),
-            Habits.CODEC.listOf().optionalFieldOf("habits",List.of()).forGetter(ShipDefinition::habits),
+            // Read late: some habits need the game's own items, which are not there yet when a client first asks for a part of this.
+            Codec.lazyInitialized(()->Habits.CODEC).listOf().optionalFieldOf("habits",List.of()).forGetter(ShipDefinition::habits),
             Escort.CODEC.listOf().optionalFieldOf("escorts",List.of()).forGetter(ShipDefinition::escorts)).apply(i,ShipDefinition::new));
 
     /**
