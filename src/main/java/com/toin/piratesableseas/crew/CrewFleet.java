@@ -6,12 +6,14 @@ import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.sublevel.*;
 import dev.ryanhcode.sable.sublevel.*;
 import dev.ryanhcode.sable.sublevel.storage.SubLevelRemovalReason;
+import com.toin.piratesableseas.navigation.CrewRig;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.*;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.*;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.*;
@@ -61,6 +63,41 @@ public final class CrewFleet {
         victim.shout("help");
         Fireworks.flare(level,victim.position().add(0,6,0),0xff3020);
     }
+    // ------------------------------------------------------------ combat mode
+    /** Hulls in a fight with a crew, and when it was last seen going on. */
+    private final Map<UUID,Long> fights=new HashMap<>();
+    private static final int CALM=200;
+    void fighting(SubLevel hull) {
+        CrewRig.engage(level,hull);
+        if(fights.put(hull.getUniqueId(),level.getGameTime())==null) call(hull,"begin",SoundEvents.BELL_BLOCK,.7f);
+    }
+    /** Once nobody has fought for a while the repairs may start, without the wait that a duel between players has. */
+    private void peace(SubLevelContainer container) {
+        long now=level.getGameTime();
+        for(var it=fights.entrySet().iterator();it.hasNext();) {
+            var fight=it.next();
+            if(now-fight.getValue()<CALM) continue;
+            it.remove();
+            if(container.getSubLevel(fight.getKey()) instanceof SubLevel hull && CrewRig.settle(level,hull)) call(hull,"end",SoundEvents.PLAYER_LEVELUP,.8f);
+        }
+    }
+    private void call(SubLevel hull,String word,net.minecraft.sounds.SoundEvent sound,float pitch) {
+        for(var player:level.players()) {
+            if(Sable.HELPER.getTrackingOrVehicleSubLevel(player)!=hull) continue;
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.sableseas.battle."+word),true);
+            player.playNotifySound(sound,net.minecraft.sounds.SoundSource.PLAYERS,.7f,pitch);
+        }
+    }
+    /** The hull under whoever attacked, when it is not the victim's own. */
+    private void battle(CrewShip crew,Entity by) {
+        if(!(by instanceof ServerPlayer player) || player.isCreative() || player.isSpectator() || crew.resting()) return;
+        fighting(crew.ship);
+        var under=Sable.HELPER.getTrackingOrVehicleSubLevel(player);
+        if(under!=null && under!=crew.ship) fighting(under);
+    }
+    /** Somebody who belongs to the crew of a ship. */
+    public static boolean aboard(Entity entity) { return entity!=null && entity.getPersistentData().contains(Sailor.TAG); }
+
     public static CrewedShip crew(SubLevel ship) {
         return ship.getLevel() instanceof ServerLevel level && FLEETS.containsKey(level)?of(level).at(ship):null;
     }
@@ -113,6 +150,7 @@ public final class CrewFleet {
         if(level.getGameTime()%10==0) fleet.adopt(container);
         if(!fleet.ships.isEmpty()) fleet.chart.tick();
         for(var crew:fleet.ships()) if(crew.active()) crew.tick();
+        if(level.getGameTime()%20==0) fleet.peace(container);
         ShipTraffic.tick(fleet);
         fleet.cost+=((System.nanoTime()-begun)/1000.-fleet.cost)*.02;
     }
@@ -169,6 +207,7 @@ public final class CrewFleet {
         if(crew==null) return;
         var by=event.getSource().getEntity();
         crew.provoke(by);
+        crew.fleet.battle(crew,by);
         if(by instanceof ServerPlayer player && CrewConfig.lawful(crew.faction())) SeaLedger.crime(player,event.getEntity().isDeadOrDying()?4:.5);
         // One pirate less at sea makes up for something.
         else if(by instanceof ServerPlayer player && crew.def!=null && event.getEntity().isDeadOrDying()) SeaLedger.crime(player,-1);
@@ -187,6 +226,7 @@ public final class CrewFleet {
         if(crew==null) return;
         var by=shot instanceof net.minecraft.world.entity.projectile.Projectile p?p.getOwner():shot;
         crew.provoke(by);
+        fleet.battle(crew,by);
         if(by instanceof ServerPlayer player && CrewConfig.lawful(crew.faction())) SeaLedger.crime(player,.5);
     }
     private static boolean kind(net.minecraft.world.entity.projectile.ThrownPotion bottle) {

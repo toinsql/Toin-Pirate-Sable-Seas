@@ -43,13 +43,13 @@ def fire(y, x, z, y0, kind='campfire'):
     y.put(x, y0, z, kind, {'id': MC + 'campfire'}, facing='north', lit=True, signal_fire=False, waterlogged=False)
 
 
-def boat(name, z0, digits, tuck, skin, wall, rail=None, gaps=(), wheel=True, blades=2):
+def boat(name, z0, digits, tuck, skin, wall, rail=None, gaps=(), wheel=True, blades=2, run=None):
     """Casco com convés fechado, borda em volta e o timão na popa, ligado ao rolamento que gira o leme."""
     y = Yard(name)
     plan = y.plan(z0, digits)
     stern = max(plan)
     low = min(tuck)
-    y.loft(plan, tuck, {h: -1 - h for h in tuck}, {h: 0 if h == -1 else 1 - h for h in tuck}, skin)
+    y.loft(plan, tuck, {h: -1 - h for h in tuck}, run or {h: 0 if h == -1 else 1 - h for h in tuck}, skin)
     for x, z in y.rim():
         if (abs(x), z) in gaps:
             continue

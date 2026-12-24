@@ -1,5 +1,6 @@
 package com.toin.piratesableseas.navigation;
 
+import com.toin.piratesableseas.crew.CrewFleet;
 import dev.ryanhcode.sable.Sable;
 import java.util.*;
 import net.minecraft.core.*;
@@ -20,6 +21,8 @@ public final class NavalCombat extends SavedData {
     private static final int PERIOD = 6000;
     private static final class Battle {
         long last;
+        /** The last blow that did not come from a crew of the sea. */
+        long rival=Long.MIN_VALUE/2;
         int extensions;
         Map<BlockPos,BlockState> missing = new LinkedHashMap<>();
         long expires() { return last + (2L+extensions)*PERIOD; }
@@ -46,6 +49,26 @@ public final class NavalCombat extends SavedData {
     static boolean engaged(ServerLevel level,UUID id) {
         long last=struck(level,id),now=level.getGameTime();
         return last<=now && last>=now-600;
+    }
+    /** A crew of the sea is fighting with this ship. From here on the planks she loses can be put back. */
+    static void engage(ServerLevel level,UUID id) {
+        var data=get(level);
+        long now=level.getGameTime();
+        var b=data.battles.computeIfAbsent(id,k->new Battle());
+        if(now>=b.expires()) b.missing.clear();
+        b.last=now;
+        b.extensions=0;
+        data.setDirty();
+    }
+    /** That crew is beaten or gone. The time for repairs starts at once, unless somebody else is still in the fight. */
+    static boolean settle(ServerLevel level,UUID id) {
+        var data=get(level);
+        var b=data.battles.get(id);
+        long now=level.getGameTime();
+        if(b==null || now>=b.last+PERIOD || now<b.rival+PERIOD) return false;
+        b.last=now-PERIOD;
+        data.setDirty();
+        return true;
     }
     static Map<BlockPos,BlockState> wreckage(ServerLevel level,UUID id) {
         var battle=get(level).battles.get(id);
@@ -88,12 +111,13 @@ public final class NavalCombat extends SavedData {
         if (e.getProjectile().level() instanceof ServerLevel l && e.getRayTraceResult() instanceof BlockHitResult hit
                 && e.getProjectile().getDeltaMovement().lengthSqr() > .25
                 && !(e.getProjectile() instanceof com.toin.piratesableseas.entity.ThrownWaterEntity)) {
-            strike(l,hit.getBlockPos(),false);
+            strike(l,hit.getBlockPos(),false,CrewFleet.aboard(e.getProjectile().getOwner()));
         }
     }
     public static void explosion(ExplosionEvent.Detonate e) {
         if (e.getLevel() instanceof ServerLevel l) {
-            for (BlockPos pos : e.getAffectedBlocks()) strike(l,pos,true);
+            boolean crew=CrewFleet.aboard(e.getExplosion().getIndirectSourceEntity());
+            for (BlockPos pos : e.getAffectedBlocks()) strike(l,pos,true,crew);
         }
     }
 
@@ -102,12 +126,15 @@ public final class NavalCombat extends SavedData {
                 || s.is(net.minecraft.world.level.block.Blocks.IRON_BLOCK));
     }
 
-    public static void cannonImpact(ServerLevel level,BlockPos pos) {
+    public static void cannonImpact(ServerLevel level,BlockPos pos,net.minecraft.world.entity.Entity shot) {
         // CBC handles penetration and block destruction. Snapshot repairable material before it does.
-        strike(level,pos,true);
+        strike(level,pos,true,shot instanceof net.minecraft.world.entity.projectile.Projectile p && CrewFleet.aboard(p.getOwner()));
     }
 
-    static void strike(ServerLevel level,BlockPos pos,boolean blast) {
+    /** A shot went through a sail. */
+    static void canvas(ServerLevel level,BlockPos pos,net.minecraft.world.entity.projectile.Projectile shot) { strike(level,pos,false,CrewFleet.aboard(shot.getOwner())); }
+    static void strike(ServerLevel level,BlockPos pos,boolean blast) { strike(level,pos,blast,false); }
+    private static void strike(ServerLevel level,BlockPos pos,boolean blast,boolean crew) {
         var ship = Sable.HELPER.getContaining(level,pos);
         if (ship == null || level.isEmptyBlock(pos)) return;
         var data = get(level);
@@ -116,6 +143,7 @@ public final class NavalCombat extends SavedData {
         var b = data.battles.computeIfAbsent(id,k -> new Battle());
         if (now >= b.expires()) b.missing.clear();
         b.last = now;
+        if (!crew) b.rival = now;
         b.extensions = 0;
         var state = level.getBlockState(pos);
         if (blast && (state.is(Rig.MAST.block.get()) || state.is(Rig.MAST_BAND.block.get())
@@ -186,6 +214,7 @@ public final class NavalCombat extends SavedData {
             CompoundTag t = new CompoundTag();
             t.putUUID("Ship",id);
             t.putLong("Last",b.last);
+            t.putLong("Rival",b.rival);
             t.putInt("Extensions",b.extensions);
             ListTag blocks = new ListTag();
             b.missing.forEach((pos,s) -> {
@@ -206,6 +235,7 @@ public final class NavalCombat extends SavedData {
             var t = (CompoundTag)entry;
             var b = new Battle();
             b.last = t.getLong("Last");
+            b.rival = t.contains("Rival") ? t.getLong("Rival") : b.last;
             b.extensions = Math.clamp(t.getInt("Extensions"),0,6);
             for (Tag block : t.getList("Blocks",10)) {
                 CompoundTag s = (CompoundTag)block;

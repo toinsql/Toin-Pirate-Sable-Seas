@@ -305,6 +305,7 @@ public final class CrewShip implements CrewedShip {
         if((now+ship.getRuntimeId())%10==0) {
             welcome();
             if(!judge()) return;
+            battle();
             muster();
         }
         if((now+ship.getRuntimeId())%5==0) {
@@ -358,6 +359,13 @@ public final class CrewShip implements CrewedShip {
             if(steers && !cornered) continue;
             if(calls-->0 || cornered) s.unleash(foe,70);
         }
+    }
+    /** While shots, a ram or a boarding party go between two hulls, both are in combat mode: what they lose is kept for the repair kit. */
+    private void battle() {
+        if(resting() || quarry==null && boarders.isEmpty()) return;
+        boolean ships=quarry!=null && quarry.ship!=null && !quarry.ship.isRemoved();
+        if(!boarders.isEmpty() || ships && (mood==Mood.ENGAGE || underFire())) fleet.fighting(ship);
+        if(ships && (mood==Mood.ENGAGE || underFire() || !boarders.isEmpty())) fleet.fighting(quarry.ship);
     }
     private static Player nearest(Sailor s,List<Player> players) {
         return players.stream().min(Comparator.comparingDouble(p->p.distanceToSqr(s.mob))).orElseThrow();

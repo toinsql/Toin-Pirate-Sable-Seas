@@ -78,7 +78,7 @@ public final class Navigation {
                 var found=r.kindOfSail().hit(r.width,r.height,r.rake,r.angle,r.opening/60.,a.rotateY(yaw),delta.rotateY(yaw));
                 if (found!=null) {
                     r.tear=(int)Math.round(255*found[1]) | (int)Math.round(255*found[2])<<8;
-                    NavalCombat.strike(level,pos,false);
+                    NavalCombat.canvas(level,pos,shot);
                 }
                 continue;
             }
@@ -93,7 +93,7 @@ public final class Navigation {
                 double span=Math.max(.001,SailingMath.span(r.cut,v,r.profile));
                 double u=((a.x+delta.x*t)/r.width-SailingMath.offset(r.cut,v,r.profile))/span+.5;
                 r.tear=Math.clamp(Math.round(255*u),0,255) | Math.clamp(Math.round(255*v),0,255)<<8;
-                NavalCombat.strike(level,pos,false);
+                NavalCombat.canvas(level,pos,shot);
             }
         }
     }

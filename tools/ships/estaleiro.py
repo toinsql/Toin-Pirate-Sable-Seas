@@ -234,7 +234,7 @@ class Yard:
                 self.rig(x + c, y, z - 1, 'yard')
             self.rig(x, y, z - 1, 'yard', Hung=nbt.Byte(1), ReverseMount=nbt.Byte(0), HungAt=nbt.Long(1 + i), Measured=nbt.Byte(1), Cut=0, Profile=PROFILE,
                      Width=w, Height=h, Color=s.get('color', color), Fabric=fabric, Damage=0, Tear=0x8080, Angle=0, TrimTarget=0, Opening=60, Target=60,
-                     Pressure=nbt.Float(0))
+                     Pressure=nbt.Float(0), Stud=s.get('stud', 0), StudOpen=0)
             side = s.get('side', 1 if i == 0 else -1)
             block = self.rig(x + side, y, z, 'pulley')
             hub = (x, y, z - 1)

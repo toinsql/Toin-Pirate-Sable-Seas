@@ -145,6 +145,11 @@ public final class CrewRig {
     /** Planks and logs lost in this battle, for the carpenter. */
     public static Map<BlockPos,BlockState> wreckage(ServerLevel level,SubLevel ship) { return NavalCombat.wreckage(level,ship.getUniqueId()); }
 
+    /** Combat mode, the same that a duel between players starts, and its end. False when somebody else keeps the fight going. */
+    public static void engage(ServerLevel level,SubLevel ship) { NavalCombat.engage(level,ship.getUniqueId()); }
+    public static boolean settle(ServerLevel level,SubLevel ship) { return NavalCombat.settle(level,ship.getUniqueId()); }
+    /** What the rigging tool reads at the wheel: combat, repairs or neither. */
+    public static String battle(ServerLevel level,SubLevel ship) { return NavalCombat.watch(level,ship.getUniqueId()); }
     /** Game time of the last hit on that ship, or Long.MIN_VALUE. */
     public static long struck(ServerLevel level,SubLevel ship) { return NavalCombat.struck(level,ship.getUniqueId()); }
 

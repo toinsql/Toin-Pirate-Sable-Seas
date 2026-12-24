@@ -73,7 +73,7 @@ def view(yard, turn, level, scale=12, cloth=True):
         for a, b, c, d, e, f in shapes(name, props):
             boxes.append((x + a, y + b, z + c, x + d, y + e, z + f, color(name)))
         tag = yard.data.get((x, y, z)) or {}
-        if cloth and tag.get('Hung'):
+        if cloth and tag.get('Hung') and tag['Cut'] < 5:
             v = tag['Color']
             w, h = tag['Width'], tag['Height']
             for row in range(h * 2):
