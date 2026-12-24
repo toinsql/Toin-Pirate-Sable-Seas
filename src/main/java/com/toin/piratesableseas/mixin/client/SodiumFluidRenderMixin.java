@@ -59,7 +59,9 @@ public abstract class SodiumFluidRenderMixin {
             return;
         }
         if (dir != Direction.UP) return;
-        if (OceanEnvironment.isOpenOceanWaterSurface(world, x, y, z)) info.setReturnValue(false);
-        else if (level != null) com.toin.piratesableseas.client.StillSeaTops.kept(x, y, z);
+        if (OceanEnvironment.isOpenOceanWaterSurface(world, x, y, z)) {
+            if (level != null) com.toin.piratesableseas.client.StillSeaTops.swept(x, y, z);
+            info.setReturnValue(false);
+        } else if (level != null) com.toin.piratesableseas.client.StillSeaTops.kept(x, y, z);
     }
 }

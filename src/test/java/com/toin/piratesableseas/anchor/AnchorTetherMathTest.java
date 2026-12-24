@@ -94,4 +94,21 @@ class AnchorTetherMathTest {
         assertTrue(AnchorTetherMath.restrain(27.2, 20, 34, 0) > 0);
         assertEquals(0.35, AnchorTetherMath.restrain(60, 20, 34, 9), 1e-9);
     }
+
+    @Test
+    void draggedHeadFollowsTheSeabedAndStopsAtWallsAndCliffs() {
+        assertEquals(0.0, AnchorTetherMath.step(0.0), 1e-9);
+        assertEquals(1.0, AnchorTetherMath.step(1.0), 1e-9);
+        assertEquals(-1.0, AnchorTetherMath.step(-1.0), 1e-9);
+        assertEquals(Double.POSITIVE_INFINITY, AnchorTetherMath.step(1.5));
+        assertEquals(Double.NEGATIVE_INFINITY, AnchorTetherMath.step(Double.NEGATIVE_INFINITY));
+    }
+
+    @Test
+    void headSlidesOnlyWhileTheShipIsBeyondItsRope() {
+        assertEquals(0.0, AnchorTetherMath.slip(3.9, 3.0, 5.0), 1e-9);
+        assertEquals(0.25, AnchorTetherMath.slip(5.0, -3.0, 5.0), 1e-9);
+        assertEquals(0.5, AnchorTetherMath.slip(40.0, 3.0, 5.0), 1e-9);
+        assertEquals(0.5, AnchorTetherMath.slip(4.0, 9.0, 5.0), 1e-9);
+    }
 }

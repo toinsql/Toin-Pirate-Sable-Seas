@@ -1297,7 +1297,8 @@ public class OceanRenderer {
 
         if (factorVal0[idx00] <= 0.0f && factorVal0[idx01] <= 0.0f
                 && factorVal0[idx11] <= 0.0f && factorVal0[idx10] <= 0.0f
-                && !(isWaterCol0[idx00] && CalmHullWater.hidden((int) x0, (int) z0))) {
+                && !(isWaterCol0[idx00] && (CalmHullWater.hidden((int) x0, (int) z0)
+                        || StillSeaTops.SWEPT.out((int) x0, (int) z0)))) {
             if (hasWhitecaps0) {
                 double cx = (x0 + x1) * 0.5;
                 double cz = (z0 + z1) * 0.5;
@@ -1431,6 +1432,28 @@ public class OceanRenderer {
         if (sampleMeshWaveFactor(level, x, z) > 0 || sampleMeshWaveFactor(level, x + 1, z) > 0
                 || sampleMeshWaveFactor(level, x, z + 1) > 0 || sampleMeshWaveFactor(level, x + 1, z + 1) > 0
                 || !hasSourceWaterColumn(level, mutPos.set(x, sea - 1, z))) return;
+        renderFlatTop(x, z, consumer, poseMatrix, irisBuilder, waterBlockId, level, y, sea, u0, u1, v0, v1, below, camX, camY, camZ);
+    }
+
+    /** Still water in a mesh that left it to the waves: close the hole until the section is rebuilt. */
+    private static void renderSweptTops(int x0, int z0, int step, VertexConsumer consumer, Matrix4f poseMatrix,
+            Object irisBuilder, int waterBlockId, float y, float u0, float u1, float v0, float v1,
+            boolean below, double camX, double camY, double camZ) {
+        ClientLevel level = Minecraft.getInstance().level;
+        int sea = (int) GerstnerOcean.getSeaLevel();
+        for (int sx = x0 & ~15; sx < x0 + step; sx += 16) for (int sz = z0 & ~15; sz < z0 + step; sz += 16) {
+            long[] bits = StillSeaTops.SWEPT.bits(sx, sz);
+            if (bits == null) continue;
+            for (int x = Math.max(x0, sx); x < Math.min(x0 + step, sx + 16); x++)
+                for (int z = Math.max(z0, sz); z < Math.min(z0 + step, sz + 16); z++)
+                    if (SectionTops.has(bits, x, z) && !CalmHullWater.hidden(x, z) && hasSourceWaterColumn(level, mutPos.set(x, sea - 1, z)))
+                        renderFlatTop(x, z, consumer, poseMatrix, irisBuilder, waterBlockId, level, y, sea, u0, u1, v0, v1, below, camX, camY, camZ);
+        }
+    }
+
+    private static void renderFlatTop(int x, int z, VertexConsumer consumer, Matrix4f poseMatrix,
+            Object irisBuilder, int waterBlockId, ClientLevel level, float y, int sea,
+            float u0, float u1, float v0, float v1, boolean below, double camX, double camY, double camZ) {
         if (!renderHulls.isEmpty() && renderHulls.mayClip(x, x + 1, z, z + 1)) {
             HULL_MASK.sample(renderHulls, x, x + 1, z, z + 1, y, y, y, y);
             if (HULL_MASK.isEmpty()) return;
@@ -1471,6 +1494,7 @@ public class OceanRenderer {
         if (!isWaterCol1[idx00] && !isWaterCol1[idx10] && !isWaterCol1[idx11] && !isWaterCol1[idx01]) {
             return;
         }
+        VertexConsumer water = consumer;
         if ((VISIBLE_TILES.hidden((int) x0, (int) z0)
                 || VISIBILITY.outside(x0 - camX, z0 - camZ, STEP_1, camY, vertY1, idx00, idx10))
                 && !DISPLAYED_SURFACE.contact.affects((int) x0, (int) z0, STEP_1)) return;
@@ -1494,6 +1518,8 @@ public class OceanRenderer {
         boolean hasWhitecaps1 = !isCameraUnderwater && whitecapsConsumer != null && (wc00 > 0.02f || wc01 > 0.02f || wc11 > 0.02f || wc10 > 0.02f);
 
         if (factorVal1[idx00] <= 0.0f && factorVal1[idx01] <= 0.0f && factorVal1[idx10] <= 0.0f && factorVal1[idx11] <= 0.0f) {
+            renderSweptTops((int) x0, (int) z0, STEP_1, water, poseMatrix, irisBuilder, waterBlockId, baseWaterLevel,
+                    u0, u1, v0, v1, isCameraUnderwater, camX, camY, camZ);
             if (hasWhitecaps1) {
                 double cx = (x0 + x1) * 0.5;
                 double cz = (z0 + z1) * 0.5;
@@ -1711,6 +1737,7 @@ public class OceanRenderer {
         if (!isWaterCol2[idx00] && !isWaterCol2[idx10] && !isWaterCol2[idx11] && !isWaterCol2[idx01]) {
             return;
         }
+        VertexConsumer water = consumer;
         if ((VISIBLE_TILES.hidden((int) x0, (int) z0)
                 || VISIBILITY.outside(x0 - camX, z0 - camZ, step2, camY, vertY2, idx00, idx10))
                 && !DISPLAYED_SURFACE.contact.affects((int) x0, (int) z0, step2)) return;
@@ -1731,6 +1758,8 @@ public class OceanRenderer {
         boolean hasWhitecaps2 = !isCameraUnderwater && whitecapsConsumer != null && (wc00 > 0.02f || wc01 > 0.02f || wc11 > 0.02f || wc10 > 0.02f);
 
         if (factorVal2[idx00] <= 0.0f && factorVal2[idx01] <= 0.0f && factorVal2[idx10] <= 0.0f && factorVal2[idx11] <= 0.0f) {
+            renderSweptTops((int) x0, (int) z0, step2, water, poseMatrix, irisBuilder, waterBlockId, baseWaterLevel,
+                    u0, u1, v0, v1, isCameraUnderwater, camX, camY, camZ);
             if (hasWhitecaps2) {
                 double cx = (x0 + x1) * 0.5;
                 double cz = (z0 + z1) * 0.5;

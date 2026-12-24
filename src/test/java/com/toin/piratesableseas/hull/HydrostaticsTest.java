@@ -96,11 +96,12 @@ class HydrostaticsTest {
         assertEquals(1,atLeast(post,1).volume(),1e-6);
         assertEquals(post,atLeast(post,.01));
     }
-    @Test void waterCarriesEveryMassAlikeAndNeverBrakes(){
+    @Test void waterCarriesEveryMassAlikeAndFreesAShipUnderWay(){
         double v=0;
         for(int i=0;i<200;i++)v+=carry(v,1.2)*.05;
         assertEquals(1.2,v,.01);
-        assertEquals(0,carry(5,1.2));
+        assertEquals(0,carry(5,1.2),1e-4);
+        for(double way=1.2;way<9;way+=.1)assertTrue(carry(way,1.2)<=0 && carry(way,1.2)>-.08);
         assertEquals(CARRY*1.2,carry(-4,1.2),1e-9);
         assertEquals(0,carry(0,0));
     }

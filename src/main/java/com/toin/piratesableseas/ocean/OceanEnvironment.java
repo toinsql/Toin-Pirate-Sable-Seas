@@ -761,7 +761,8 @@ public final class OceanEnvironment {
                 for (int pz = 0; pz <= 16; pz += 4) {
                     int qz = Math.min(15, pz);
                     pos.set(originX + qx, seaY - 1, originZ + qz);
-                    if (queryLevel.getFluidState(pos).is(FluidTags.WATER)) {
+                    var column = stored(queryLevel, pos.getX() >> 4, pos.getZ() >> 4);
+                    if (column != null && column.getFluidState(pos).is(FluidTags.WATER)) {
                         waterProbes++;
                     }
                 }
@@ -781,32 +782,38 @@ public final class OceanEnvironment {
         boolean anyContact = false;
         float[] roof = null;
 
+        BlockGetter column = null;
+        int columnX = Integer.MIN_VALUE, columnZ = 0;
         for (int mx = 0; mx < size; mx++) {
             for (int mz = 0; mz < size; mz++) {
                 int wx = originX - scanDist + mx;
                 int wz = originZ - scanDist + mz;
 
-                if (!isLoaded(queryLevel, wx, wz)) {
+                if (wx >> 4 != columnX || wz >> 4 != columnZ) {
+                    columnX = wx >> 4;
+                    columnZ = wz >> 4;
+                    column = stored(queryLevel, columnX, columnZ);
+                }
+                if (column == null) {
                     continue;
                 }
 
                 pos.set(wx, seaY - 1, wz);
-                // Other mods hide water inside ships from getBlockState. The fluid itself is still there.
-                if (!queryLevel.getFluidState(pos).is(FluidTags.WATER)) {
+                if (!column.getFluidState(pos).is(FluidTags.WATER)) {
                     boundary[mx * size + mz] = true;
                     anyContact = true;
                     continue;
                 }
 
                 pos.set(wx, seaY, wz);
-                BlockState stateSea = queryLevel.getBlockState(pos);
+                BlockState stateSea = column.getBlockState(pos);
                 if (stateSea.blocksMotion() && !stateSea.getFluidState().is(FluidTags.WATER)) {
                     boundary[mx * size + mz] = true;
                     anyContact = true;
                     continue;
                 }
 
-                float clear = clearance(queryLevel, world, wx, seaY, wz, pos);
+                float clear = clearance(queryLevel, column, wx, seaY, wz, pos);
                 if (clear < SHELTER_HEIGHT) {
                     if (roof == null) {
                         roof = new float[size * size];
@@ -923,12 +930,22 @@ public final class OceanEnvironment {
     /** Blocks needed to return from a sheltered column to full waves. */
     static final float SHELTER_REACH = 12;
 
+    /**
+     * The blocks as saved. On the client, Level.getFluidState finds no water inside a hull, and the ship would count as
+     * land and flatten the sea there until the cache expires.
+     */
+    private static BlockGetter stored(BlockGetter level, int chunkX, int chunkZ) {
+        if (!isLoaded(level, chunkX << 4, chunkZ << 4)) return null;
+        return level instanceof LevelReader reader ? reader.getChunkForCollisions(chunkX, chunkZ) : level;
+    }
+
     /** Height of the lowest solid shape over a water column, above the still surface. */
-    private static float clearance(BlockGetter level, Level world, int x, int seaY, int z, BlockPos.MutableBlockPos pos) {
+    private static float clearance(BlockGetter level, BlockGetter column, int x, int seaY, int z, BlockPos.MutableBlockPos pos) {
         int top = seaY + (int) SHELTER_HEIGHT;
-        if (world != null) top = Math.min(top, world.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x, z));
+        if (column instanceof net.minecraft.world.level.chunk.ChunkAccess chunk)
+            top = Math.min(top, chunk.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x & 15, z & 15) + 1);
         for (int y = seaY; y < top; y++) {
-            BlockState state = level.getBlockState(pos.set(x, y, z));
+            BlockState state = column.getBlockState(pos.set(x, y, z));
             if (state.isAir()) continue;
             var shape = state.getCollisionShape(level, pos);
             if (!shape.isEmpty()) return (float) Math.max(0, y - seaY + shape.min(net.minecraft.core.Direction.Axis.Y));

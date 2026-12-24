@@ -41,6 +41,7 @@ gradle.beforeProject { project ->
             systemProperty('sableseas.seaView',project.hasProperty('seaView').toString())
             systemProperty('sableseas.ships',(project.findProperty('ships') ?: '').toString())
             systemProperty('sableseas.trial',project.hasProperty('seaTrial').toString())
+            systemProperty('sableseas.patience',(project.findProperty('patience') ?: '170').toString())
             systemProperty('sableseas.movie',project.hasProperty('seaMovie').toString())
             taskBefore(galleryMods)
         }

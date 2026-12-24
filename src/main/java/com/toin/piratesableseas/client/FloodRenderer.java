@@ -157,6 +157,11 @@ public final class FloodRenderer {
                     int index = (y * sz + z) * sx + x;
                     float amount = levels[index];
                     boolean flowing = ingress.flowing(x, y, z);
+                    // Most of a hold is dry. Decide that from the levels alone, before any block is read.
+                    if (!flowing && amount <= FloodSurfaceMath.VISIBLE && !(x > 0 && levels[index - 1] > FloodSurfaceMath.VISIBLE
+                            || x + 1 < sx && levels[index + 1] > FloodSurfaceMath.VISIBLE
+                            || z > 0 && levels[index - sx] > FloodSurfaceMath.VISIBLE
+                            || z + 1 < sz && levels[index + sx] > FloodSurfaceMath.VISIBLE)) continue;
                     int bx = flood.minX() + x, by = flood.minY() + y, bz = flood.minZ() + z;
                     LevelChunk chunk = chunks.get(ChunkPos.asLong(bx >> 4, bz >> 4));
                     if (chunk == null) continue;

@@ -2,6 +2,8 @@
 
 Navios de verdade, com gente de verdade a bordo. O casco é um sublevel do Sable e segue ondas, calado, rombos e colisões como qualquer outro. Quem está no timão, nos canhões e nos guinchos trabalha em blocos **simulados**. Quando ninguém usa o posto, ele volta a ser o bloco de verdade, com o que tinha dentro.
 
+Use a 0.7.0 ou mais nova em servidor. O 0.6.0 fecha o jogo de quem entra no mundo de outra pessoa.
+
 ## Testar em cinco minutos
 
 1. Instale o Create Big Cannons 5.11.7 junto dos mods que o Sable Seas já pede. Sem ele o jogo abre normal, mas os três navios prontos ficam desligados, porque o modelo usa canhões do CBC.

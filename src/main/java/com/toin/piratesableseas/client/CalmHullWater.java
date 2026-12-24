@@ -6,7 +6,6 @@ import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.Level;
@@ -15,10 +14,10 @@ import net.minecraft.world.phys.AABB;
 /**
  * Chunk meshes own the water where the sea is calm, and they cannot be cut to the shape of a hull.
  * Around each nearby hull the mesher gives its water tops up and the ocean renderer draws them, clipped.
- * The bitmaps say which tops the current meshes left out, so nothing is drawn twice or left open.
+ * The bitmaps say which tops the meshes on screen left out, so nothing is drawn twice or left open.
  */
 public final class CalmHullWater {
-    static final int MARGIN = 5, TRIGGER = 1, RANGE = 72, RELEASE = 96, RETRY_TICKS = 40;
+    static final int MARGIN = 5, TRIGGER = 1, RANGE = 72, RELEASE = 96, RETRY_TICKS = 200;
 
     record Area(int x0, int z0, int x1, int z1) {
         boolean has(int x, int z) { return x >= x0 && x < x1 && z >= z0 && z < z1; }
@@ -31,8 +30,7 @@ public final class CalmHullWater {
         }
     }
 
-    /** Section to the 16 x 16 tops that its mesh leaves out. Written by meshing workers. */
-    private static final Map<Long, long[]> HIDDEN = new ConcurrentHashMap<>();
+    private static final SectionTops HIDDEN = new SectionTops();
     private static final Map<Object, Area> AREAS = new IdentityHashMap<>();
     private static final Map<Long, Long> RELEASING = new java.util.HashMap<>();
     private static volatile Area[] published = new Area[0];
@@ -43,9 +41,17 @@ public final class CalmHullWater {
     public static boolean takes(Level level, int x, int y, int z, boolean source) {
         if (level == null || level != owner || y != StillSeaTops.surfaceBlock()) return false;
         boolean take = source && within(published, x, z);
-        long key = SectionPos.asLong(x >> 4, y >> 4, z >> 4);
-        if (take || HIDDEN.containsKey(key)) mark(HIDDEN, key, x, z, take);
+        HIDDEN.mark(x, z, take);
         return take;
+    }
+
+    /** Called by the chunk renderers when the mesh of a section goes on screen. */
+    public static void uploaded(int x, int y, int z) {
+        SectionTops.uploads = true;
+        if (y != StillSeaTops.surfaceBlock() >> 4) return;
+        long key = SectionPos.asLong(x, y, z);
+        HIDDEN.uploaded(key);
+        StillSeaTops.SWEPT.uploaded(key);
     }
 
     static boolean within(Area[] areas, int x, int z) {
@@ -53,28 +59,13 @@ public final class CalmHullWater {
         return false;
     }
 
-    static void mark(Map<Long, long[]> map, long key, int x, int z, boolean on) {
-        int bit = (z & 15) << 4 | x & 15;
-        map.compute(key, (k, old) -> {
-            long[] bits = old == null ? new long[4] : old.clone();
-            if (on) bits[bit >> 6] |= 1L << bit; else bits[bit >> 6] &= ~(1L << bit);
-            return (bits[0] | bits[1] | bits[2] | bits[3]) == 0 ? null : bits;
-        });
-    }
-
     static boolean isEmpty() { return HIDDEN.isEmpty(); }
-
-    static boolean hidden(int x, int z) {
-        if (HIDDEN.isEmpty()) return false;
-        long[] bits = HIDDEN.get(SectionPos.asLong(x >> 4, StillSeaTops.surfaceBlock() >> 4, z >> 4));
-        int bit = (z & 15) << 4 | x & 15;
-        return bits != null && (bits[bit >> 6] >>> bit & 1) != 0;
-    }
+    static boolean hidden(int x, int z) { return HIDDEN.out(x, z); }
 
     interface Column { void at(int x, int z); }
 
     static void forEach(Column column) {
-        for (var e : HIDDEN.entrySet()) {
+        for (var e : HIDDEN.shown.entrySet()) {
             int x = SectionPos.x(e.getKey()) << 4, z = SectionPos.z(e.getKey()) << 4;
             for (int word = 0; word < 4; word++)
                 for (long left = e.getValue()[word]; left != 0; left &= left - 1) {
@@ -122,7 +113,9 @@ public final class CalmHullWater {
             for (Area a : dirty)
                 for (int x = a.x0 >> 4; x <= a.x1 - 1 >> 4; x++)
                     for (int z = a.z0 >> 4; z <= a.z1 - 1 >> 4; z++) sections.add(SectionPos.asLong(x, y, z));
-            for (long key : sections) if (mc.level.hasChunk(SectionPos.x(key), SectionPos.z(key))) dirty(mc, key);
+            // In the open sea the mesh draws no tops, so a ship under way has nothing to ask of it.
+            for (long key : sections) if ((StillSeaTops.keeps(key) || HIDDEN.known(key))
+                    && mc.level.hasChunk(SectionPos.x(key), SectionPos.z(key))) dirty(mc, key);
         }
         release(mc);
     }
@@ -131,11 +124,11 @@ public final class CalmHullWater {
     private static void release(Minecraft mc) {
         long now = mc.level.getGameTime();
         Area[] areas = published;
-        RELEASING.keySet().removeIf(key -> !HIDDEN.containsKey(key));
-        for (var e : HIDDEN.entrySet()) {
+        RELEASING.keySet().removeIf(key -> !HIDDEN.shown.containsKey(key));
+        for (var e : HIDDEN.shown.entrySet()) {
             long key = e.getKey();
             int cx = SectionPos.x(key), cz = SectionPos.z(key);
-            if (!mc.level.hasChunk(cx, cz)) { HIDDEN.remove(key); continue; }
+            if (!mc.level.hasChunk(cx, cz)) { HIDDEN.forget(key); continue; }
             boolean stale = false;
             for (int i = 0; i < 256 && !stale; i++)
                 stale = (e.getValue()[i >> 6] >>> i & 1) != 0 && !within(areas, (cx << 4) + (i & 15), (cz << 4) + (i >> 4));
@@ -145,7 +138,7 @@ public final class CalmHullWater {
             else if (now - since > RETRY_TICKS) {
                 for (int i = 0; i < 256; i++) {
                     int x = (cx << 4) + (i & 15), z = (cz << 4) + (i >> 4);
-                    if ((e.getValue()[i >> 6] >>> i & 1) != 0 && !within(areas, x, z)) mark(HIDDEN, key, x, z, false);
+                    if ((e.getValue()[i >> 6] >>> i & 1) != 0 && !within(areas, x, z)) HIDDEN.forget(key, x, z);
                 }
                 RELEASING.remove(key);
             }

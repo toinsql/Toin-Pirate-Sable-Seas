@@ -28,8 +28,9 @@ public final class ShipGallery {
     private static final String SCENE=System.getProperty("sableseas.shipGallery","");
     private static final long BORN=System.nanoTime();
     private static boolean entered,built;
+    private static int stuck;
     private static volatile String wanted;
-    private static long begun=-1,done=Long.MAX_VALUE;
+    private static long begun=-1,done=Long.MAX_VALUE,ready;
     private static BlockPos sea;
     private static CrewShip a,b;
     /** Camera: ship, offset in metres (starboard, up, ahead) and the same for the point it looks at. */
@@ -59,17 +60,39 @@ public final class ShipGallery {
                     new WorldOptions(771L,false,false),WorldPresets::createNormalWorldDimensions,mc.screen);
             return;
         }
+        // Another mod may put a notice in front of the title or of the world.
+        if(mc.player==null && mc.screen!=null && !(mc.screen instanceof TitleScreen) && mc.getOverlay()==null && ++stuck%200==0) {
+            say("parado na tela "+mc.screen.getClass().getName()+": "+mc.screen.getTitle().getString());
+            Screenshot.grab(mc.gameDirectory,"tela-"+stuck+".png",mc.getMainRenderTarget(),c->{});
+            if(!entered) mc.setScreen(new TitleScreen());
+        }
         if(mc.player==null) return;
         mc.options.hideGui=!SCENE.equals("caca");
         var name=wanted;
         if(name!=null) {
             wanted=null;
-            Screenshot.grab(mc.gameDirectory,SCENE+"-"+name+".png",mc.getMainRenderTarget(),c->say("foto "+name+" fps "+mc.getFps()));
+            Screenshot.grab(mc.gameDirectory,SCENE+"-"+name+".png",mc.getMainRenderTarget(),c->say("foto "+name+" fps "+mc.getFps()+" shader "+com.toin.piratesableseas.client.IrisCompat.isShaderPackActive(mc.level.getGameTime())));
         }
+        if(name!=null && SCENE.equals("berco")) still(mc);
         if(SCENE.equals("caca")) play(mc);
         if(done==0) mc.stop();
     }
 
+    /** Columns of open sea that the client holds as still, and what stands there. */
+    private static void still(Minecraft mc) {
+        int n=0; var why=new TreeMap<String,Integer>(); var box=new int[]{999,-999,999,-999};
+        var pos=new BlockPos.MutableBlockPos();
+        for(int x=-40;x<=40;x++) for(int z=-40;z<=40;z++) {
+            int wx=sea.getX()+x,wz=sea.getZ()+z;
+            for(int y=62;y<72;y++) {
+                var state=mc.level.getBlockState(pos.set(wx,y,wz));
+                if(y==62?!mc.level.getChunkAt(pos).getFluidState(pos).is(net.minecraft.tags.FluidTags.WATER):!state.isAir()) why.merge(x+" "+y+" "+z+" "+state,1,Integer::sum);
+            }
+            if(com.toin.piratesableseas.ocean.OceanEnvironment.getWaveFactor(mc.level,wx+.5,wz+.5)>0) continue;
+            n++; box[0]=Math.min(box[0],x); box[1]=Math.max(box[1],x); box[2]=Math.min(box[2],z); box[3]=Math.max(box[3],z);
+        }
+        say("agua parada "+n+" colunas em "+Arrays.toString(box)+", navio "+(a==null?"-":BlockPos.containing(a.ship.logicalPose().position().x()-sea.getX(),63,a.ship.logicalPose().position().z()-sea.getZ()).toShortString())+", motivos "+why.size()+" "+why.keySet().stream().limit(6).toList());
+    }
     @SubscribeEvent public static void server(ServerTickEvent.Post event) {
         if(SCENE.isEmpty()) return;
         var level=event.getServer().overworld();
@@ -85,12 +108,16 @@ public final class ShipGallery {
             var found=level.findClosestBiome3d(x->x.is(BiomeTags.IS_DEEP_OCEAN),new BlockPos(1866,60,3),6000,64,64);
             sea=found==null?new BlockPos(1866,63,3):found.getFirst().atY(63);
             say("mar em "+sea);
+            level.getServer().tickRateManager().setTickRate(Float.parseFloat(System.getProperty("sableseas.rate","20")));
             player.setGameMode(GameType.SPECTATOR);
             player.teleportTo(level,sea.getX(),84,sea.getZ(),0,20);
+            ready=System.nanoTime()+Long.getLong("sableseas.warm",0L)*1_000_000_000L;
             begun=level.getGameTime();
             scene();
             return;
         }
+        // Let the sea floor load before the first ship, or the photos show a sea without a bottom.
+        if(System.nanoTime()<ready) { begun=level.getGameTime(); return; }
         long t=level.getGameTime()-begun;
         while(!script.isEmpty() && script.firstKey()<=t) for(var act:script.pollFirstEntry().getValue()) {
             try { act.accept(level); } catch(RuntimeException broken) { say("cena falhou "+broken); broken.printStackTrace(); done=0; }
@@ -100,6 +127,12 @@ public final class ShipGallery {
         subject=fresh(level,subject);
         watching=fresh(level,watching);
         if(subject!=null && !subject.ship.isRemoved()) film(level,player);
+        if(beside!=null) {
+            var p=beside.at();
+            var from=aboard?inside(off):new Vec3(p.x+off.x,p.y+off.y,p.z+off.z);
+            var d=(aboard?inside(look):new Vec3(p.x,p.y,p.z)).subtract(from);
+            player.teleportTo(level,from.x,from.y-player.getEyeHeight(),from.z,(float)Seamanship.heading(d.x,d.z),(float)-Math.toDegrees(Math.atan2(d.y,Math.hypot(d.x,d.z))));
+        }
         for(var s:new CrewShip[]{a,b}) if(a!=null && b!=null) {
             long hit=com.toin.piratesableseas.navigation.CrewRig.struck(level,s.ship);
             if(hit>0 && !Objects.equals(hits.put(s,hit),hit)) say(t+" acerto no "+(s==a?"primeiro":"segundo")+", a "+(int)gap()+" blocos");
@@ -159,6 +192,10 @@ public final class ShipGallery {
             case "caca" -> hunt();
             case "uso" -> daily();
             case "posse" -> prize();
+            case "rede" -> lan();
+            case "aguas" -> waters();
+            case "berco" -> birth();
+            case "vitrine" -> showcase();
             default -> say("cena desconhecida "+SCENE);
         }
     }
@@ -384,6 +421,110 @@ public final class ShipGallery {
         player.setYRot((float)Seamanship.heading(d.x,d.z));
         player.setXRot((float)-Math.toDegrees(Math.atan2(d.y,Math.hypot(d.x,d.z))));
     }
+    /** The world opens to the network. A second player joins, looks, boards a taken ship and steers her. */
+    private static void lan() {
+        at(100,l->{
+            var server=l.getServer();
+            server.setUsesAuthentication(false);
+            say("rede aberta "+server.publishServer(GameType.CREATIVE,true,25599));
+            try { java.nio.file.Files.writeString(java.nio.file.Path.of(System.getProperty("sableseas.lan"),"open"),"25599"); } catch(java.io.IOException e) { throw new java.io.UncheckedIOException(e); }
+        });
+        at(200,l->{
+            a=launch(l,"corsair",0,0,-60);
+            CrewFleet.command(a,null);
+            a.course(-60,.4,true);
+        });
+        for(int t=220;t<14000;t++) at(t,l->{
+            if(l.getGameTime()%20==0) Guest.report("dono",l);
+            var other=guest(l);
+            if(other==null) { if(joined>0) { say("rede o convidado saiu"); script.clear(); } return; }
+            if(joined++==0) { say("rede convidado chegou"); other.setGameMode(GameType.CREATIVE); other.getAbilities().flying=true; other.onUpdateAbilities(); }
+            // A flooded hull and an anchored one beside the ship, while the guest watches.
+            if(joined==40) {
+                var p=a.ship.logicalPose().position();
+                flooded=OpenSea.launch(l,"aberto",BlockPos.containing(p.x()+34,64,p.z()-20),OpenSea.hull("aberto"));
+                moored=OpenSea.launch(l,"ancorado",BlockPos.containing(p.x()+4,64,p.z()+34),OpenSea.moored());
+            }
+            if(joined==100) say("rede ancora "+OpenSea.connect(l,OpenSea.capstan(l,moored),com.toin.piratesableseas.registry.ModBlocks.ANCHOR_HEAD_SMALL.get()));
+            if(joined==120) OpenSea.capstan(l,moored).toggle();
+            if(joined==140) com.toin.piratesableseas.flood.ShipFloodManager.fill(l,flooded.ship.getUniqueId().toString(),.2f);
+            if(joined<500) { var p=a.ship.logicalPose().position(); if(joined%4==0) other.teleportTo(l,p.x()+28,76,p.z()+10,(float)Seamanship.heading(-28,-10),12); }
+            if(joined==500) for(var man:List.copyOf(a.sailors)) if(man.mob!=null) man.mob.kill();
+            if(joined==560) { other.getAbilities().flying=false; other.onUpdateAbilities(); stand(other,a,new Vec3(1.7,4,12.4)); }
+            if(joined==640) {
+                say("rede convidado a bordo "+(dev.ryanhcode.sable.Sable.HELPER.getTrackingOrVehicleSubLevel(other)==a.ship)+" rumo "+(int)heading(a));
+                var stick=new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STICK);
+                stick.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,net.minecraft.network.chat.Component.literal(""+wheel().asLong()));
+                other.getInventory().setItem(other.getInventory().selected,stick);
+                CrewRigSails(l);
+            }
+            if(joined>640 && joined%60==0) say("rede leme: timao na mao "+com.toin.piratesableseas.navigation.CrewRig.steered(l,wheel())+" rolamento "+ShipTrials.running(a)+" rumo "+(int)heading(a)+" a bordo "
+                    +(dev.ryanhcode.sable.Sable.HELPER.getTrackingOrVehicleSubLevel(other)==a.ship)+" vel "+a.ship.latestLinearVelocity.length());
+            if(joined==1240) { say("rede fim"); script.clear(); }
+        });
+        look(201,()->a,34,14,10,0,7,0);
+        for(int i=0;i<4;i++) shot(420+i*200,"dono"+(char)('a'+i));
+    }
+    private static int joined;
+    private static OpenSea.Craft flooded,moored;
+    private static BlockPos wheel() { return a.anchor.offset(-13/2+6,-28/2+12,-36/2+33); }
+    private static void CrewRigSails(ServerLevel l) {
+        for(var holder:a.ship.getPlot().getLoadedChunks()) for(var be:holder.getChunk().getBlockEntities().values())
+            if(com.toin.piratesableseas.navigation.CrewRig.canvas(be)) com.toin.piratesableseas.navigation.CrewRig.set(be,1);
+    }
+    private static ServerPlayer guest(ServerLevel l) { return l.getServer().getPlayerList().getPlayerByName("Marujo"); }
+
+    /** The hull and the water up close: gaps, slabs, stairs, a raft, and piers over and on the water. */
+    private static void waters() {
+        var fleet=new ArrayList<OpenSea.Craft>();
+        String[] kinds={"lajes","escadas","aberto","forro","jangada"};
+        at(200,l->{ for(int i=0;i<kinds.length;i++) fleet.add(OpenSea.launch(l,kinds[i],new BlockPos(sea.getX()+(i%3)*34,64,sea.getZ()+(i/3)*40),OpenSea.hull(kinds[i]))); });
+        for(int i=0;i<kinds.length;i++) {
+            int n=i;
+            at(260+i*120,l->beside(fleet.get(n),new Vec3(13,8,9),Vec3.ZERO,false));
+            shot(300+i*120,kinds[i]+"-fora");
+            at(302+i*120,l->beside(fleet.get(n),new Vec3(.5,.52,.12),new Vec3(.5,.1,.9),true));
+            shot(330+i*120,kinds[i]+"-dentro");
+            at(332+i*120,l->beside(fleet.get(n),new Vec3(.2,.7,.5),new Vec3(1,.05,.55),true));
+            shot(360+i*120,kinds[i]+"-lado");
+        }
+        int t=260+kinds.length*120;
+        at(t,l->{ beside=null;
+            for(int x=-2;x<=2;x++) for(int z=-10;z<=10;z++) for(int up=0;up<2;up++) l.setBlock(new BlockPos(sea.getX()+100+16*up+x,63+up,sea.getZ()+z),net.minecraft.world.level.block.Blocks.SPRUCE_PLANKS.defaultBlockState(),2);
+            hero(l).teleportTo(l,sea.getX()+108,65.5-hero(l).getEyeHeight(),sea.getZ()+17,170,7); });
+        for(int i=0;i<4;i++) shot(t+60+i*110,"cais"+(char)('a'+i));
+    }
+    /** A few views for the slow shader packs. */
+    private static void showcase() {
+        var slabs=new OpenSea.Craft[1];
+        at(60,l->{ slabs[0]=OpenSea.launch(l,"lajes",new BlockPos(sea.getX(),64,sea.getZ()),OpenSea.hull("lajes")); a=launch(l,"corsair",60,20,-60); });
+        at(120,l->beside(slabs[0],new Vec3(13,8,9),Vec3.ZERO,false));
+        shot(160,"lajes-fora");
+        at(162,l->beside(slabs[0],new Vec3(.5,.52,.12),new Vec3(.5,.1,.9),true));
+        shot(190,"lajes-dentro");
+        at(192,l->beside=null);
+        look(193,()->a,34,14,10,0,7,0);
+        shot(240,"navio");
+        look(242,()->a,14,9,-34,0,6,0);
+        shot(290,"popa");
+    }
+    /** The spot where a ship was just assembled. Nothing may stay on the water once she is gone. */
+    private static void birth() {
+        at(160,l->{ focus=null; hero(l).teleportTo(l,sea.getX()+6,96,sea.getZ()+30,168,45); });
+        at(200,l->a=launch(l,"corsair",0,0,-60));
+        for(int i=0;i<6;i++) shot(203+i*5,"nasce"+(char)('a'+i));
+        for(int i=0;i<10;i++) shot(240+i*50,"berco"+(char)('a'+i));
+    }
+    private static OpenSea.Craft beside;
+    /** Either blocks from the ship, on the world's axes, or a share of her box, on her own. */
+    private static Vec3 off=Vec3.ZERO,look=Vec3.ZERO;
+    private static boolean aboard;
+    private static void beside(OpenSea.Craft c,Vec3 eye,Vec3 to,boolean own) { beside=c; off=eye; look=to; aboard=own; }
+    private static Vec3 inside(Vec3 share) {
+        var b=beside.ship.getPlot().getBoundingBox();
+        return beside.ship.logicalPose().transformPosition(new Vec3(b.minX()+share.x*(b.maxX()+1-b.minX()),b.minY()+share.y*(b.maxY()+1-b.minY()),b.minZ()+share.z*(b.maxZ()+1-b.minZ())));
+    }
+
     private static void prize() {
         at(200,l->{ a=launch(l,"corsair",0,0,-60); b=launch(l,"merchant",80,0,-60); CrewFleet.command(b,null); });
         look(201,()->a,-3.2,6.4,-5,3.5,4.6,0);

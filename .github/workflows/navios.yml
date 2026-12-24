@@ -1,7 +1,14 @@
 # Compila e testa a cópia "navios-tripulados" (só esta branch dispara).
 #   [mar]             testes de navegação que o mod já tinha
 #   [navios]          testes dos navios com tripulação; [navios:duelo,posse] escolhe alguns
+#   [casco]           casco, mar aberto, âncora, porto, Nether; [casco:ancora,porto] escolhe alguns
+#   [casco+mod:slug]  o mesmo com um mod do Modrinth junto; [casco+toras] com #minecraft:logs quebrada
+#   [mod:slug]        por onde um mod do Modrinth mexe na física dos navios
+#   [rede]            dois clientes no mesmo mundo aberto para a rede local
+#   [galeria:sea]     galerias antigas do casco e do mar; [galeria:sea+iris] com Iris e Sodium
 #   [fotos:retrato]   cenas no jogo, com fotos, uma máquina por cena
+#   [pacote:slug/cena]  a mesma cena com Iris, Sodium e um pacote de shaders do Modrinth no perfil mais leve
+#   [jogo:slug/cena]  a mesma cena com outro mod do Modrinth
 #   [api:pkg.Classe]  assinaturas de classes do Minecraft/NeoForge
 # Os resultados vão para as branches ci/<trabalho>.
 name: navios
@@ -29,8 +36,10 @@ jobs:
             echo build
             case "$line" in *'[mar]'*) echo mar;; esac
             case "$line" in *'[navios]'*) echo navios;; esac
+            case "$line" in *'[rede]'*) echo rede;; esac
             tests=$(pick navios); [ -n "$tests" ] && echo "navios:$tests"
-            pick fotos | tr ',' '\n' | sed 's/^/fotos:/'
+            { pick fotos; echo; } | tr ',' '\n' | sed '/^$/d;s/^/fotos:/'
+            printf '%s' "$line" | grep -o '\[casco[^]]*\]\|\[mod:[^]]*\]\|\[galeria:[^]]*\]\|\[pacote:[^]]*\]\|\[jogo:[^]]*\]' | tr -d '[]' || true
           } | grep -v ':$' | jq -R . | jq -sc . | sed 's/^/jobs=/' >> "$GITHUB_OUTPUT"
   run:
     needs: plan
@@ -68,20 +77,65 @@ jobs:
           mkdir -p out && chmod +x gradlew
           kind=${JOB%%:*} what=${JOB#*:}
           tools/ship-test/fetch-cannons.sh run/cannons | tee out/cannons.txt
+          case "$kind" in fotos|rede|galeria|pacote|jogo)
+            sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils libopenal1 pngquant >/dev/null
+            export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe ALSOFT_DRIVERS=null ;;
+          esac
+          # A test that hangs leaves its threads in the log before the clock runs out.
+          case "$kind" in mar|navios|casco*) (sleep 660; pkill -QUIT java; sleep 5; pkill -QUIT java) >/dev/null 2>&1 & ;; esac
           case "$kind" in
-            mar) timeout 1800 ./gradlew -I tools/verify-navigation.gradle runNavigationTest --console=plain > out/run.log 2>&1 || echo "exit $?" >> out/run.log ;;
+            mar) timeout 700 ./gradlew -I tools/verify-navigation.gradle runNavigationTest --console=plain > out/run.log 2>&1 || echo "exit $?" >> out/run.log ;;
             navios)
               [ "$what" = navios ] && what=
-              timeout 1800 ./gradlew -I tools/verify-ships.gradle runShipTest "-Ptests=$what" --console=plain > out/run.log 2>&1 || echo "exit $?" >> out/run.log ;;
+              timeout 700 ./gradlew -I tools/verify-ships.gradle runShipTest "-Ptests=$what" --console=plain > out/run.log 2>&1 || echo "exit $?" >> out/run.log ;;
+            casco*)
+              extra=
+              [ "$what" = "$kind" ] && what=
+              if [ "$kind" = casco+mod ]; then tools/ship-test/fetch-mod.sh run/extra "${what%%/*}"; extra=-PextraMods=run/extra; case "$what" in */*) what=${what#*/} ;; *) what= ;; esac; fi
+              [ "$kind" = casco+toras ] && extra=-PbrokenLogs
+              timeout 900 ./gradlew -I tools/verify-ships.gradle runShipTest -Psuite=sea "-Ptests=$what" $extra --console=plain > out/run.log 2>&1 || echo "exit $?" >> out/run.log ;;
+            mod)
+              tools/ship-test/fetch-mod.sh run/extra "$what"
+              for jar in run/extra/*.jar; do
+                unzip -l "$jar" | awk '{print $4}' | grep -E '\.class$|mixins.*json|\.toml$' | grep -iE 'buoy|water|physic|boat|ballast|mixin|toml|Main|Mod\.class' | head -200
+                for c in $(unzip -l "$jar" | awk '{print $4}' | grep '\.class$'); do
+                  javap -p -c -cp "$jar:$(ls run/mods/sable-neo*.jar)" "$(printf '%s' "${c%.class}" | tr / .)" 2>/dev/null \
+                    | grep -E 'RigidBodyHandle\.(apply|add)|ForceTotal|applyImpulse|queueForce' | sed "s|^ *[0-9]*: |${c%.class}: |" | cut -c1-260
+                done | sort | uniq -c
+                # Só os pontos em que ele mexe nos cabos e nos colisores, para saber se sobra algo em cima da âncora.
+                for c in $(unzip -l "$jar" | awk '{print $4}' | grep -E '(ServerRopeStrand|RopeStrandHolderBehavior|RapierVoxelColliderBakery)Mixin\.class$'); do
+                  javap -p -v -cp "$jar" "$(printf '%s' "${c%.class}" | tr / .)" | grep -E 'method=|target=|value=|@At|Inject|Redirect|Modify|Wrap|ldc2?_w|ldc ' | cut -c1-200
+                done
+              done > out/mod.txt 2>&1 || true ;;
+            rede)
+              ./gradlew -I tools/verify-lan.gradle runLanHost runLanGuest --console=plain > out/gradle.log 2>&1 || true
+              timeout 2000 tools/ship-test/lan.sh > out/lan.log 2>&1 || echo "exit $?" >> out/lan.log
+              cp build/lan/*.log out/ || true
+              mkdir -p out/fotos && cp build/lan/*/screenshots/*.png out/fotos/ 2>/dev/null || true ;;
+            galeria)
+              shader= ; case "$what" in *+iris) shader=-PmarineShader; what=${what%+iris} ;; esac
+              timeout 2400 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew -I tools/verify-navigation.gradle runNavigationGallery "-P${what}View" $shader -Ppatience=1500 --console=plain > out/run.log 2>&1 || echo "exit $?" >> out/run.log
+              mkdir -p out/fotos && find build/navigation-gallery -name '*.png' -exec cp {} out/fotos/ \; ;;
+            pacote)
+              scene=${what#*/} what=${what%%/*}
+              tools/ship-test/fetch-mod.sh run/packs "$what"
+              mkdir -p run/extra && cp run/mods/iris-*.jar run/mods/sodium-*.jar run/extra/
+              python3 tools/ship-test/shader-profile.py "$(ls run/packs/*.zip | head -1)" build/ship-gallery | tee out/pacote.txt
+              timeout 2700 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew -I tools/verify-ships.gradle runShipGallery "-Pscenes=$scene" -PextraMods=run/extra -Prate=5 -Phd --console=plain > out/run.log 2>&1 || echo "exit $?" >> out/run.log
+              mkdir -p out/fotos && cp build/ship-gallery/screenshots/*.png out/fotos/ 2>/dev/null || true ;;
+            jogo)
+              tools/ship-test/fetch-mod.sh run/extra "${what%%/*}"
+              # Se o jogo travar com o outro mod, guarda onde ele parou.
+              (sleep 270; for p in $(pgrep -x java); do jstack "$p" 2>/dev/null | grep -A40 -E '^"(Render thread|Server thread)"' | cut -c1-160; done > out/parado.txt) &
+              timeout -k 20 330 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew -I tools/verify-ships.gradle runShipGallery "-Pscenes=${what#*/}" -PextraMods=run/extra --console=plain > out/run.log 2>&1 || echo "exit $?" >> out/run.log
+              mkdir -p out/fotos && cp build/ship-gallery/screenshots/*.png out/fotos/ 2>/dev/null || true ;;
             fotos)
-              sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils libopenal1 pngquant >/dev/null
-              export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe ALSOFT_DRIVERS=null
-              timeout 2400 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew -I tools/verify-ships.gradle runShipGallery "-Pscenes=$what" --console=plain > out/run.log 2>&1 || echo "exit $?" >> out/run.log
-              mkdir -p out/fotos && cp build/ship-gallery/screenshots/*.png out/fotos/ 2>/dev/null || true
-              find out/fotos -name '*.png' -print0 | xargs -0 -r -n 20 -P 4 pngquant --force --ext .png --quality 75-95 --speed 4 || true ;;
+              timeout 2400 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew -I tools/verify-ships.gradle runShipGallery "-Pscenes=$what" -Pwarm=60 --console=plain > out/run.log 2>&1 || echo "exit $?" >> out/run.log
+              mkdir -p out/fotos && cp build/ship-gallery/screenshots/*.png out/fotos/ 2>/dev/null || true ;;
           esac
+          [ -d out/fotos ] && { find out/fotos -name '*.png' -print0 | xargs -0 -r -n 20 -P 4 pngquant --force --ext .png --quality 75-95 --speed 4 || true; }
           find build -path '*crash-reports*' -name '*.txt' -exec cp {} out/ \; || true
-          grep -E 'NAVIOS|GameTest|FAIL|PASS|Exception|Caused by|at com.toin' out/run.log | tail -150 || true
+          grep -hE 'NAVIOS|^MAR |REDE|SEA_|GameTest|FAIL|PASS|Exception|Caused by|at com.toin' out/*.log | tail -150 || true
       - name: Hand the results over
         if: ${{ !cancelled() }}
         env:

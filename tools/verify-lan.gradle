@@ -1,0 +1,38 @@
+// Um mundo aberto para a rede local e um segundo jogador de verdade, em outro processo.
+// ./gradlew -I tools/verify-lan.gradle runLanHost runLanGuest   só prepara; quem abre os dois é tools/ship-test/lan.sh
+gradle.beforeProject { project ->
+    project.pluginManager.withPlugin('net.neoforged.moddev') {
+        project.sourceSets.main.java.srcDir('tools/ship-test')
+        def root=project.layout.buildDirectory.dir('lan').get().asFile
+        ['Host','Guest'].each { role ->
+            def path=new File(root,role)
+            def prep=project.tasks.register("prepareLan${role}",Copy) {
+                from('run/mods') { include 'create*.jar','sable*.jar','player-animation*.jar' }
+                from('run/cannons') { include '*.jar' }
+                into(new File(path,'mods'))
+                doLast {
+                    new File(path,'config').mkdirs()
+                    new File(path,'config/fml.toml').text='earlyWindowControl = false\n'
+                    new File(path,'options.txt').text='tutorialStep:none\nonboardAccessibility:false\npauseOnLostFocus:false\nrenderDistance:6\nsimulationDistance:6\nguiScale:2\nmaxFps:30\nparticles:2\ngraphicsMode:0\nskipMultiplayerWarning:true\njoinedFirstServer:true\n'
+                }
+            }
+            project.neoForge.runs.create("lan${role}") {
+                client()
+                programArguments.addAll('--username',role=='Host'?'Capitao':'Marujo')
+                if(role=='Guest') programArguments.addAll('--quickPlayMultiplayer','127.0.0.1:25599')
+                gameDirectory.set(path)
+                systemProperty(role=='Host'?'sableseas.shipGallery':'sableseas.guest','rede')
+                systemProperty('sableseas.lan',root.absolutePath)
+                taskBefore(prep)
+            }
+            project.tasks.matching { it.name=="runLan${role}" }.configureEach { task ->
+                task.doFirst {
+                    def vm=task.allJvmArgs.collect{it.toString()}.findAll{!it.startsWith('@') && !it.startsWith('-Xmx')}
+                    def launch=vm+['-cp',project.sourceSets.main.runtimeClasspath.asPath]
+                    new File(path,'launch.txt').text=launch.collect{'"'+it.replace('\\','/')+'"'}.join('\n')
+                    throw new org.gradle.api.tasks.StopExecutionException()
+                }
+            }
+        }
+    }
+}

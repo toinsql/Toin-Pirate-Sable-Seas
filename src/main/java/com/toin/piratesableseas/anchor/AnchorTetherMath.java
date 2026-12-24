@@ -52,6 +52,16 @@ public final class AnchorTetherMath {
         return Math.min(Math.max(0.0, max), Math.max(current, depth * 1.6 + 2.0));
     }
 
+    /** Slide per tick of a head that has not bitten yet, once the ship is outside the circle its rope allows. */
+    static double slip(double horizontal, double depth, double length) {
+        return Math.clamp((horizontal - Math.sqrt(Math.max(0.0, length * length - depth * depth))) * 0.25, 0.0, 0.5);
+    }
+
+    /** How far the dragged head climbs or drops. Positive infinity is a wall, negative infinity a cliff. */
+    static double step(double ground) {
+        return ground < -1.05 ? Double.NEGATIVE_INFINITY : ground > 1.05 ? Double.POSITIVE_INFINITY : ground;
+    }
+
     /** Length a grounded anchor needs so that a rising wave can lift the hull freely. */
     static double slackFor(double depth, double current, double max) {
         return depth + 1.0 <= current ? current : Math.min(Math.max(0.0, max), depth + 2.0);
