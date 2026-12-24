@@ -255,14 +255,22 @@ final class Captain implements CaptainBrain {
             nearestAt=begun=crew.level.getGameTime();
             return true;
         }
-        double h=first.heading(),wide=(crew.berth%2==0?1:-1)*(16+first.length()*.4),back=(crew.berth/2+1)*(14+first.length()*.5);
-        var at=first.position().add(-Seamanship.x(h)*back-Seamanship.z(h)*wide,0,-Seamanship.z(h)*back+Seamanship.x(h)*wide);
+        // Two that would have to cross each other's bows trade places instead.
+        for(var mate:crew.fleet.ships()) if(mate!=crew && crew.leader.equals(mate.leader) && mate.berth!=crew.berth) {
+            Vec3 mine=place(first,crew.berth),theirs=place(first,mate.berth);
+            if(flat(crew,theirs)+flat(mate,mine)+4<flat(crew,mine)+flat(mate,theirs)) { int swap=mate.berth; mate.berth=crew.berth; crew.berth=swap; }
+        }
+        var at=place(first,crew.berth);
         crew.home=first.home;
-        double far=Math.hypot(at.x-crew.position().x,at.z-crew.position().z);
-        if(far>70 || !open(at)) crew.sailTo(at,1);
-        else crew.pilot.moor(at,first.velocity().scale(20),h,null);
+        if(flat(crew,at)>34 || !open(at)) crew.sailTo(at,1);
+        else crew.pilot.moor(at,first.velocity().scale(20),first.heading(),null);
         return true;
     }
+    private static Vec3 place(CrewShip first,int berth) {
+        double h=first.heading(),wide=(berth%2==0?1:-1)*(16+first.length()*.4),back=(berth/2+1)*(14+first.length()*.5);
+        return first.position().add(-Seamanship.x(h)*back-Seamanship.z(h)*wide,0,-Seamanship.z(h)*back+Seamanship.x(h)*wide);
+    }
+    private static double flat(CrewShip ship,Vec3 to) { return Math.hypot(to.x-ship.position().x,to.z-ship.position().z); }
     /** A point of deep water within the patrol, not straight back where we came from. */
     private Vec3 next() {
         var random=crew.level.random;

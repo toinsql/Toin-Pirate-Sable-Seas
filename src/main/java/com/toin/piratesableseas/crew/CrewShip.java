@@ -505,7 +505,7 @@ public final class CrewShip implements CrewedShip {
             stations.add(new Station.Errand(this,Station.Errand.Job.PLANK,lost.getKey(),deck.point(stand)));
             open++;
         }
-        for(int hands=flood>.08?3:flood>.006?1:0;hands>0 && open<4;hands--) {
+        for(int hands=flood>.08?3:flood>.003?1:0;hands>0 && open<4;hands--) {
             var low=puddle();
             var stand=low==null?null:deck.stands(low) && walkable().contains(low.asLong())?low:deck.reach(low,walkable());
             if(stand!=null && !taken.contains(low)) { stations.add(new Station.Errand(this,Station.Errand.Job.BAIL,low,deck.point(stand))); taken.add(low); open++; }
