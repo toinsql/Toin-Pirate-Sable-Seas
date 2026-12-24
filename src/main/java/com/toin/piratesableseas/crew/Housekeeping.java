@@ -1,5 +1,6 @@
 package com.toin.piratesableseas.crew;
 
+import com.toin.piratesableseas.navigation.CrewRig;
 import com.toin.piratesableseas.crew.Station.Errand;
 import com.toin.piratesableseas.crew.Station.Errand.Job;
 import java.util.*;
@@ -87,7 +88,7 @@ final class Housekeeping {
             if(cursor>=plan.parts.size()) { cursor=0; break; }
             var part=plan.parts.get(cursor++);
             var at=crew.corner().offset(part.at());
-            if(taken.contains(at) || !gone(at)) continue;
+            if(taken.contains(at) || !gone(at) && !loose(part,at)) continue;
             if(timber<=0 && !planks(true)) return open;
             // Spars go up on a line, from the deck below.
             var cell=crew.deck.reach(at,crew.walkable(),18);
@@ -103,7 +104,7 @@ final class Housekeeping {
             case DOUSE -> state.is(BlockTags.FIRE);
             case RING -> state.getBlock() instanceof BellBlock;
             case LIGHT -> dusk(e.pos) && crew.quarry==null;
-            case REBUILD -> gone(e.pos) && crew.quarry==null && (timber>0 || planks(true));
+            case REBUILD -> crew.quarry==null && (gone(e.pos)?timber>0 || planks(true):plan!=null && loose(plan.at(e.pos.subtract(crew.corner())),e.pos));
             default -> false;
         };
     }
@@ -131,14 +132,12 @@ final class Housekeeping {
             case REBUILD -> {
                 var plan=plan();
                 if(plan==null) return;
-                var rel=e.pos.subtract(crew.corner());
-                for(var part:plan.parts) if(part.at().equals(rel)) {
-                    if(timber>0) timber--; else if(!planks(false)) return;
-                    Blueprint.place(level,e.pos,part);
-                    e.sound(part.state().getSoundType().getPlaceSound(),.9f,.9f);
-                    crew.deck.forget();
-                    break;
-                }
+                var part=plan.at(e.pos.subtract(crew.corner()));
+                if(part==null || gone(e.pos) && timber--<=0 && !planks(false)) return;
+                timber=Math.max(0,timber);
+                plan.place(level,e.pos,part);
+                e.sound(part.state().getSoundType().getPlaceSound(),.9f,.9f);
+                crew.deck.forget();
             }
             default -> {}
         }
@@ -160,6 +159,10 @@ final class Housekeeping {
                 if(!hold.extractItem(i,1,look).isEmpty()) return true;
         }
         return false;
+    }
+    /** Still there, but its line went with the yard. */
+    private boolean loose(Blueprint.Part part,BlockPos at) {
+        return part!=null && part.data()!=null && part.data().contains("Line") && CrewRig.loose(crew.level.getBlockEntity(at),part.data());
     }
     private boolean gone(BlockPos at) {
         var state=crew.level.getBlockState(at);

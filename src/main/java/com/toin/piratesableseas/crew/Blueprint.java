@@ -1,5 +1,6 @@
 package com.toin.piratesableseas.crew;
 
+import com.toin.piratesableseas.navigation.CrewRig;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
@@ -17,16 +18,23 @@ final class Blueprint {
     private static final Map<List<Object>,Blueprint> READY=new ConcurrentHashMap<>();
     /** From the keel up, counted from the corner of the structure. */
     final List<Part> parts;
+    private final Map<BlockPos,Part> index=new HashMap<>();
+    private final Optional<ShipDefinition.Sailcloth> sails;
 
-    private Blueprint(List<Part> parts) { this.parts=parts; }
+    private Blueprint(List<Part> parts,Optional<ShipDefinition.Sailcloth> sails) {
+        this.parts=parts;
+        this.sails=sails;
+        for(var part:parts) index.put(part.at,part);
+    }
+    Part at(BlockPos pos) { return index.get(pos); }
     static void forget() { READY.clear(); }
 
     static Blueprint of(ServerLevel level,ResourceLocation structure,ShipDefinition.Model model) {
-        return READY.computeIfAbsent(List.of(structure,model.replace(),model.glue()),key->read(level,structure,model));
+        return READY.computeIfAbsent(List.of(structure,model.replace(),model.glue(),model.sails()),key->read(level,structure,model));
     }
     private static Blueprint read(ServerLevel level,ResourceLocation structure,ShipDefinition.Model model) {
         var template=level.getStructureManager().get(structure).orElse(null);
-        if(template==null) return new Blueprint(List.of());
+        if(template==null) return new Blueprint(List.of(),model.sails());
         var tag=template.save(new CompoundTag());
         var blocks=level.registryAccess().lookupOrThrow(Registries.BLOCK);
         var palette=new ArrayList<BlockState>();
@@ -43,7 +51,7 @@ final class Blueprint {
             parts.add(new Part(at,state,block.contains("nbt")?block.getCompound("nbt"):null));
         }
         parts.sort(Comparator.comparingInt(p->p.at.getY()));
-        return new Blueprint(List.copyOf(parts));
+        return new Blueprint(List.copyOf(parts),model.sails());
     }
     private static boolean within(BlockPos p,BlockPos a,BlockPos b) {
         return p.getX()>=Math.min(a.getX(),b.getX()) && p.getX()<=Math.max(a.getX(),b.getX()) && p.getY()>=Math.min(a.getY(),b.getY())
@@ -60,7 +68,7 @@ final class Blueprint {
     private static boolean rigging(String path) {
         return switch(path) { case "rudder","helm","deck_wheel","crew_fixture","anchor","anchor_head","anchor_head_small","anchor_head_large" -> false; default -> true; };
     }
-    static void place(ServerLevel level,BlockPos pos,Part part) {
+    void place(ServerLevel level,BlockPos pos,Part part) {
         level.setBlock(pos,part.state,Block.UPDATE_ALL|Block.UPDATE_KNOWN_SHAPE);
         var entity=part.data==null?null:level.getBlockEntity(pos);
         if(entity==null) return;
@@ -69,6 +77,7 @@ final class Blueprint {
         tag.putInt("y",pos.getY());
         tag.putInt("z",pos.getZ());
         entity.loadWithComponents(tag,level.registryAccess());
+        if(CrewRig.canvas(entity)) sails.ifPresent(cloth->CrewRig.dye(entity,cloth.color(),cloth.fabric()));
         entity.setChanged();
         level.sendBlockUpdated(pos,part.state,part.state,Block.UPDATE_ALL);
     }

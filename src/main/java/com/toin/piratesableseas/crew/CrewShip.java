@@ -396,6 +396,16 @@ public final class CrewShip implements CrewedShip {
             station.take(closest(hands,station.stand));
             return;
         }
+        // A place to stand is the first thing to leave when there is work.
+        if(station instanceof Station.Post) return;
+        for(var role:roles) {
+            var hands=sailors.stream().filter(s->s.role==role && s.ready() && !s.pinned && !s.lent && s.post instanceof Station.Post).toList();
+            if(hands.isEmpty()) continue;
+            var hand=closest(hands,station.stand);
+            hand.leave();
+            station.take(hand);
+            return;
+        }
     }
     private static Sailor closest(List<Sailor> hands,Vec3 to) {
         return hands.stream().min(Comparator.comparingDouble(s->s.local.distanceToSqr(to))).orElseThrow();

@@ -63,6 +63,12 @@ public final class CrewRig {
         RigSounds.play(r,net.minecraft.sounds.SoundEvents.WOOL_PLACE,.86f,1.3f);
         r.sync();
     }
+    /** A winch or a cleat that lost its line, with both ends of it back in place. */
+    public static boolean loose(BlockEntity entity,net.minecraft.nbt.CompoundTag plan) {
+        if(!(entity instanceof RigEntity r) || r.offset!=null || !plan.contains("Line")) return false;
+        var end=r.getLevel().getBlockEntity(r.getBlockPos().offset(BlockPos.of(plan.getLong("Line"))));
+        return end instanceof RigEntity e && (e.kind.carrier() || e.kind==Rig.MAST_BAND);
+    }
     public static int damage(BlockEntity entity) { return entity instanceof RigEntity r?r.damage:0; }
 
     public static boolean rudder(BlockState state) { return state.is(Rig.RUDDER.block.get()); }

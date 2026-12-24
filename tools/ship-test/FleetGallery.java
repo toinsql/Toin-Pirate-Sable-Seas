@@ -194,27 +194,35 @@ final class FleetGallery {
         for(int i=0;i<20;i++) shot(850+i*20,"c"+(char)('a'+i));
         for(int i=0;i<24;i++) at(262+i*40,l->say("ancorado "+of("bards").house+" "+of("bards").stations.stream().filter(x->x instanceof Station.Capstan).map(x->((Station.Capstan)x).raised()+" "+(x.worker!=null)).toList()+" "+ShipTrials.state(of("bards"))));
     }
-    /** Holes, fire and a yard on the ground, and what they do about it. */
+    /** A piece of the side shot away, a yard gone and fire on deck, and what they do about it. */
     private static void repairs() {
         at(200,l->{
             l.setDayTime(3500);
             fleet.put("cutter",launch(l,"cutter",0,0,-60));
         });
-        look(201,()->of("cutter"),13,9,2,0,2,2);
-        at(330,l->{
+        look(201,()->of("cutter"),11,8,-4,0,2,-1);
+        // The slow client needs the whole ship on screen before anything happens to it.
+        at(430,l->{
             var s=of("cutter");
             var box=s.ship.getPlot().getBoundingBox();
+            var deck=BlockPos.containing(s.stations.stream().filter(x->x instanceof Station.Post).findFirst().orElseThrow().stand);
             int rail=0,lit=0;
-            for(var pos:BlockPos.betweenClosed(s.anchor.offset(-5,0,-6),s.anchor.offset(5,6,8))) {
-                var id=net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(l.getBlockState(pos).getBlock()).getPath();
-                if(rail<14 && pos.getX()>s.anchor.getX() && (id.equals("birch_slab") || id.equals("birch_planks") || id.equals("warped_slab"))) { l.destroyBlock(pos.immutable(),false); rail++; }
+            for(int z=box.minZ()+12;z<box.maxZ()-3;z++) for(int y=1;y>=-1;y--) {
+                var at=new BlockPos(s.anchor.getX(),deck.getY()+y,z);
+                for(int x=box.maxX();x>s.anchor.getX();x--) if(!l.isEmptyBlock(at.offset(x-at.getX(),0,0))) {
+                    var hit=new BlockPos(x,at.getY(),z);
+                    var id=net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(l.getBlockState(hit).getBlock()).getPath();
+                    if(rail<16 && (id.contains("birch") || id.contains("warped"))) { l.destroyBlock(hit,false); rail++; }
+                    break;
+                }
             }
-            for(var st:s.stations) if(st instanceof Station.Post && lit<4) for(var at:BlockPos.betweenClosed(BlockPos.containing(st.stand).offset(-1,0,-1),BlockPos.containing(st.stand).offset(1,0,1)))
-                if(lit<4 && l.isEmptyBlock(at) && l.getBlockState(at.below()).isSolid()) { l.setBlockAndUpdate(at.immutable(),net.minecraft.world.level.block.Blocks.FIRE.defaultBlockState()); lit++; }
-            for(int z=box.minZ()+6;z<box.maxZ()-4;z+=4) com.toin.piratesableseas.hull.HullDamageManager.puncture(l,new BlockPos(box.maxX(),box.minY()+3,z),null,false);
+            for(var at:BlockPos.betweenClosed(box.minX(),box.minY(),box.minZ(),box.maxX(),box.maxY(),box.maxZ()))
+                if(l.getBlockEntity(at)!=null && com.toin.piratesableseas.navigation.CrewRig.canvas(l.getBlockEntity(at))) { l.destroyBlock(at.immutable(),false); break; }
+            for(var st:s.stations) if(st instanceof Station.Post && lit<3) for(var at:BlockPos.betweenClosed(BlockPos.containing(st.stand).offset(-1,0,-1),BlockPos.containing(st.stand).offset(1,0,1)))
+                if(lit<3 && l.isEmptyBlock(at) && l.getBlockState(at.below()).isSolid()) { l.setBlockAndUpdate(at.immutable(),net.minecraft.world.level.block.Blocks.FIRE.defaultBlockState()); lit++; }
             say("conserto borda "+rail+" fogo "+lit);
         });
-        for(int i=0;i<40;i++) shot(332+i*20,"a"+(char)('a'+i/26)+(char)('a'+i%26));
-        for(int i=0;i<20;i++) at(334+i*40,l->say("conserto "+of("cutter").stations.stream().filter(x->x instanceof Station.Errand).map(x->((Station.Errand)x).job+(x.manned()?"+":"")).toList()+" "+of("cutter").house+" "+ShipTrials.state(of("cutter"))));
+        for(int i=0;i<44;i++) shot(424+i*25,"a"+(char)('a'+i/26)+(char)('a'+i%26));
+        for(int i=0;i<27;i++) at(434+i*40,l->say("conserto "+of("cutter").stations.stream().filter(x->x instanceof Station.Errand).map(Object::toString).toList()+" "+of("cutter").house+" "+ShipTrials.state(of("cutter"))));
     }
 }
