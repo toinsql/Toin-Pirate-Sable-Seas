@@ -25,7 +25,7 @@ final class CourseKeeper {
     /** Rudder that brings the bow back: positive to starboard. It eases off before the ship swings past. */
     static double rudder(double error,double rate) { return Math.clamp(1.25*error-8.5*rate,-40,40); }
     /** Weather helm: the rudder that a steady wind asks for, learned while the ship is not far off her course and hardly swinging. */
-    static double lean(double lean,double error,double rate) { return Math.abs(error)<50 && Math.abs(rate)<2.5?Math.clamp(lean+error*.003,-25,25):lean; }
+    static double lean(double lean,double error,double rate) { return Math.abs(error)<50 && Math.abs(rate)<2.5?Math.clamp(lean+error*.005,-25,25):lean; }
 
     static DeckWheel.Drive wheel(Level level,BlockPos pos) {
         DeckWheel.Drive best=null;
