@@ -12,6 +12,7 @@ gradle.beforeProject { project ->
                 into(new File(path,'mods'))
                 doLast {
                     new File(path,'config').mkdirs()
+                    new File(path,'defaultconfigs').mkdirs(); new File(path,'defaultconfigs/sableseas-giants.toml').text='[spawning]\nnatural = false\n[events]\nnatural = false\n'
                     new File(path,'config/fml.toml').text='earlyWindowControl = false\n'
                     new File(path,'options.txt').text='tutorialStep:none\nonboardAccessibility:false\npauseOnLostFocus:false\nrenderDistance:6\nsimulationDistance:6\nguiScale:2\nmaxFps:30\nparticles:2\ngraphicsMode:0\nskipMultiplayerWarning:true\njoinedFirstServer:true\n'
                 }

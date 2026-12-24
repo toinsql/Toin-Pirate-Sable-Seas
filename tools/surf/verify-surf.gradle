@@ -35,6 +35,7 @@ gradle.beforeProject { project ->
             doLast {
                 def game = dir.get()
                 game.dir('config').asFile.mkdirs()
+                new File(game.asFile,'defaultconfigs').mkdirs(); new File(game.asFile,'defaultconfigs/sableseas-giants.toml').text='[spawning]\nnatural = false\n[events]\nnatural = false\n'
                 game.file('config/fml.toml').asFile.text = 'earlyWindowControl = false\n'
                 if(project.hasProperty('iris') && !project.hasProperty('pack')) {
                     project.copy { from 'tools/surf/shaderpack'; into game.dir('shaderpacks/ondas-teste') }

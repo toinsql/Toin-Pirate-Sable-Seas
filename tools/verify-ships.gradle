@@ -30,6 +30,7 @@ gradle.beforeProject { project ->
         def galleryDir = project.layout.buildDirectory.dir('ship-gallery')
         def galleryMods = mods('prepareShipGallery', galleryDir) { dir ->
             dir.file('config').asFile.mkdirs()
+            new File(dir.asFile,'defaultconfigs').mkdirs(); new File(dir.asFile,'defaultconfigs/sableseas-giants.toml').text='[spawning]\nnatural = false\n[events]\nnatural = false\n'
             dir.file('config/fml.toml').asFile.text = 'earlyWindowControl = false\n'
             dir.file('options.txt').asFile.text = 'tutorialStep:none\nonboardAccessibility:false\npauseOnLostFocus:false\nrenderDistance:8\nsimulationDistance:8\nguiScale:2\nmaxFps:60\n'
         }

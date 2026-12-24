@@ -23,6 +23,7 @@ gradle.beforeProject { project ->
             if(project.hasProperty('marineShader')) from('run/mods') { include 'iris-*.jar','sodium-*.jar' }
             into(gallery.map { it.dir('mods') })
             doLast {
+                new File(gallery.get().asFile,'defaultconfigs').mkdirs(); new File(gallery.get().asFile,'defaultconfigs/sableseas-giants.toml').text='[spawning]\nnatural = false\n[events]\nnatural = false\n'
                 def distance = project.hasProperty('marineShader') ? 5 : project.hasProperty('trailView') ? 9 : 5
                 gallery.get().file('options.txt').asFile.text = "tutorialStep:none\nonboardAccessibility:false\npauseOnLostFocus:false\nrenderDistance:${distance}\nsimulationDistance:5\n"
             }
