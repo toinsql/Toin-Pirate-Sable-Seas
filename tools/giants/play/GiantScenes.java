@@ -157,7 +157,9 @@ final class GiantScenes {
     private static String flood(ServerLevel l) { var h=com.toin.piratesableseas.flood.ShipFloodManager.status(l,vessel().getUniqueId().toString()); return h==null || h.interiorCells()==0?"?":String.format(Locale.ROOT,"%.2f",h.volume()/h.interiorCells()); }
     /** The screen shows a charging ship several blocks behind where the server has it, so a jump by the server's numbers can land in the sea. */
     private static void again(ServerLevel l) {
-        if(Footing.aboard(g.solid,hero(l).getBoundingBox()) && hero(l).getY()>g.sea()+3) return;
+        // The crew would shove a hero who never moves over the rail, which is their right, but this is about the deck.
+        for(var x:l.getEntitiesOfClass(net.minecraft.world.entity.Mob.class,g.getBoundingBox().inflate(50),q->q.getTags().contains("sableseas_ghost"))) x.setNoAi(true);
+        if(Footing.under!=null && hero(l).getY()>g.sea()+3) return;
         play(l,waist(),GameType.SURVIVAL);
         hero(l).setInvulnerable(true);
     }
