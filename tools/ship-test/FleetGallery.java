@@ -144,18 +144,22 @@ final class FleetGallery {
         at(200,l->{
             for(int i=0;i<ids.length;i++) {
                 int row=i/5,col=i%5;
-                var s=launch(l,ids[i],(col-2)*21+row*5,row*34-30,0);
+                var s=launch(l,ids[i],(col-2)*17+row*5,row*29-26,0);
                 CrewFleet.command(s,null);
                 s.mood(com.toin.piratesableseas.api.crew.CrewedShip.Mood.MANUAL);
                 s.course(0,.12,false);
                 fleet.put(ids[i],s);
             }
         });
-        look(201,()->of("bards"),-46,34,-46,0,0,4);
-        shot(420,"a");
-        look(422,()->of("bards"),40,26,40,0,0,0);
-        shot(470,"b");
-        look(472,()->of("bards"),0,60,-30,0,0,0);
-        shot(520,"c");
+        // The sea bed takes a while to load on a slow machine.
+        look(201,()->of("bards"),-34,17,-46,2,0,6);
+        shot(1300,"a");
+        look(1302,()->of("bards"),38,15,44,-4,0,-4);
+        shot(1360,"b");
+        look(1362,()->of("bards"),-52,12,4,0,1,2);
+        shot(1420,"c");
+        at(1422,l->l.setDayTime(12_600));
+        look(1423,()->of("bards"),-30,11,-44,6,2,10);
+        shot(1500,"d");
     }
 }
