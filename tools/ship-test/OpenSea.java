@@ -494,7 +494,7 @@ public final class OpenSea {
         var all=new ArrayList<Mooring>();
         int from=430*java.util.stream.IntStream.range(1,9).filter(k->flag("fase"+k)).max().orElse(0);
         test.runAfterDelay(from+20,()->{
-            for(int i=0;i<84;i++) { var m=new Mooring(); int x=40+34*(i%12),z=32+44*(i/12); m.place=x+","+z; m.mean=1; m.hull=launch(l,"ancorado",new BlockPos(x,63,z),moored()); all.add(m); }
+            for(int i=0;i<84;i++) { var m=new Mooring(); int x=40+33*(i%12),z=32+44*(i/12); m.place=x+","+z; m.mean=1; m.hull=launch(l,"ancorado",new BlockPos(x,63,z),moored()); all.add(m); }
         });
         test.runAfterDelay(from+80,()->{ for(var m:all) { m.capstan=capstan(l,m.hull); m.last=connect(l,m.capstan,ModBlocks.ANCHOR_HEAD_SMALL.get()); } });
         test.runAfterDelay(from+100,()->{ if(!flag("presa")) for(var m:all) m.capstan.toggle(); });
