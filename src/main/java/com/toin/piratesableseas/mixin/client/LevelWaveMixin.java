@@ -35,7 +35,7 @@ public abstract class LevelWaveMixin {
 
         double seaLevel = GerstnerOcean.getSeaLevel();
         int py = pos.getY();
-        if (py < seaLevel - 6 || py > seaLevel + 6) {
+        if (py < seaLevel - 6 || py > seaLevel + 6 && py > seaLevel + 6 + com.toin.piratesableseas.ocean.SeaSwell.peak(self)) {
             return;
         }
 

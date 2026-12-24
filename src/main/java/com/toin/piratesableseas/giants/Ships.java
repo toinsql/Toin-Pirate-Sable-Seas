@@ -52,6 +52,12 @@ public final class Ships {
         }
         return out==null?List.of():out;
     }
+    /** Whether the sea has hold of it: not an airship passing over, nor an anchor on the bottom. */
+    public static boolean afloat(ServerLevel level,ServerSubLevel ship) {
+        var b=ship.boundingBox();
+        double sea=Waters.surface(level,(b.minX()+b.maxX())*.5,(b.minZ()+b.maxZ())*.5);
+        return b.minY()<sea+1.5 && b.maxY()>sea-6;
+    }
     public static Vec3 centre(ServerSubLevel ship) { var p=ship.logicalPose().position(); return new Vec3(p.x(),p.y(),p.z()); }
     public static double mass(ServerSubLevel ship) { var t=ship.getMassTracker(); return t==null?0:t.getMass(); }
     /** Blocks over the water from a point to the side of the hull. The box turns with the ship. */

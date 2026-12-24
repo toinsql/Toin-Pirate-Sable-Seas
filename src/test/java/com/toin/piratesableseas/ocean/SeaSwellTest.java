@@ -29,4 +29,23 @@ class SeaSwellTest {
             assertEquals(0,last,1e-9);
         }
     }
+    @Test void theBeachTakesOverWhatTheWallCarried() {
+        var w=new SeaSwell.Swell(1,SeaSwell.Shape.WALL,0,0,.8,0,15,24,150,100,600);
+        // It gets to x=240 at tick 400.
+        assertEquals(1,w.landfall(240,0,400,400),.01);
+        assertTrue(w.landfall(240,0,400+168,400)<.6,"the next one is smaller");
+        assertEquals(0,w.landfall(240,300,400,400),"out of its breadth");
+        assertEquals(0,w.landfall(-50,0,400,400),"behind it");
+        assertEquals(0,w.landfall(240,0,400,100),"nothing changes the moment it is born");
+        assertEquals(0,new SeaSwell.Swell(2,SeaSwell.Shape.WALL,0,0,.8,0,-2.6,20,150,100,600).landfall(240,0,400,400),"the dip before it");
+        double last=0;
+        for(double now=100;now<=1100;now++) { double v=w.landfall(240,0,400,now); assertTrue(Math.abs(v-last)<.012,"step at "+now); last=v; }
+        assertEquals(0,last,1e-9);
+    }
+    @Test void aheadAndAside() {
+        var w=new SeaSwell.Swell(1,SeaSwell.Shape.WALL,0,0,0,.5,15,24,150,100,600);
+        assertEquals(100,w.ahead(30,100,100),1e-9);
+        assertEquals(50,w.ahead(30,100,200),1e-9);
+        assertEquals(.2,w.aside(30,100),1e-9);
+    }
 }

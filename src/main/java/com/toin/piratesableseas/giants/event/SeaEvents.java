@@ -93,12 +93,17 @@ public final class SeaEvents {
             if(Giants.in(level).stream().anyMatch(g->g.kind.monster() && !g.carcass() && g.distanceToSqr(p)<200*200)) continue;
             int depth=Waters.depth(level,p.getX(),p.getZ());
             double sum=0;
-            for(var t:TYPES.values()) if(t.depth<=depth) sum+=chance(level,t);
+            for(var t:TYPES.values()) if(t.depth<=depth && !twice(level,p,t)) sum+=chance(level,t);
             for(int tries=0;tries<4;tries++) {
                 double pick=level.random.nextDouble()*sum;
-                for(var t:TYPES.values()) if(t.depth<=depth && (pick-=chance(level,t))<0) { if(start(level,t.name,p,true)!=null) return; break; }
+                for(var t:TYPES.values()) if(t.depth<=depth && !twice(level,p,t) && (pick-=chance(level,t))<0) { if(start(level,t.name,p,true)!=null) return; break; }
             }
         }
+    }
+    /** The ghost ship doesn't come where the cursed one with a crew of its own already sails. */
+    private static boolean twice(ServerLevel level,ServerPlayer p,Type t) {
+        return t.name.equals("navio_fantasma") && com.toin.piratesableseas.api.crew.SeaCrewApi.active(level).stream()
+                .anyMatch(s->"ghosts".equals(s.faction()) && s.position().distanceToSqr(p.position())<400*400);
     }
     private static double chance(ServerLevel level,Type t) { return GiantsConfig.weight(t.name,t.weight)*t.mood.of(level); }
 

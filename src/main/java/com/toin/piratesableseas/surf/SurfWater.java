@@ -3,6 +3,7 @@ package com.toin.piratesableseas.surf;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
 import com.toin.piratesableseas.ocean.OceanConfig;
 import com.toin.piratesableseas.ocean.RegionalSea;
+import com.toin.piratesableseas.ocean.SeaSwell;
 import net.minecraft.world.level.Level;
 
 /**
@@ -24,7 +25,18 @@ public final class SurfWater {
         private SurfTile lastTile;
         private boolean lastFound;
 
-        SurfTrain train(double x, double z, double seconds) {
+        /** The waves as a giant wave leaves them at one place. Only used while there is one. */
+        private final SurfTrain lifted = new SurfTrain();
+
+        SurfTrain train(Level level, double x, double z, double seconds) {
+            var train = train(x, z, seconds);
+            if (!SeaSwell.walls(level)) return train;
+            lifted.copy(train);
+            lifted.lift(level, x, z);
+            return lifted;
+        }
+
+        private SurfTrain train(double x, double z, double seconds) {
             var wind = RegionalSea.config(x, z);
             for (int i = 0; i < 2; i++) if (trains[i].seconds == seconds && winds[i] == wind) return trains[i];
             turn ^= 1;
@@ -68,13 +80,13 @@ public final class SurfWater {
 
     public static double height(Level level, double x, double z, long tick, float partial) {
         var side = side(level);
-        return side != null && sample(side, x, z, (tick + (double) partial) / GerstnerOcean.TICKS_PER_SECOND) ? side.last.height : 0;
+        return side != null && sample(level, side, x, z, (tick + (double) partial) / GerstnerOcean.TICKS_PER_SECOND) ? side.last.height : 0;
     }
 
     /** False, and nothing to add, out of reach of the surf. */
     public static boolean sample(Level level, double x, double z, long tick, float partial, SurfMotion.Sample out) {
         var side = side(level);
-        if (side == null || !sample(side, x, z, (tick + (double) partial) / GerstnerOcean.TICKS_PER_SECOND)) {
+        if (side == null || !sample(level, side, x, z, (tick + (double) partial) / GerstnerOcean.TICKS_PER_SECOND)) {
             out.clear();
             return false;
         }
@@ -93,7 +105,7 @@ public final class SurfWater {
         return any;
     }
 
-    private static boolean sample(Side side, double x, double z, double seconds) {
+    private static boolean sample(Level level, Side side, double x, double z, double seconds) {
         var tile = tile(side, (int) Math.floor(x), (int) Math.floor(z));
         if (tile == null) return false;
         if (x == side.lastX && z == side.lastZ && seconds == side.lastSeconds && tile == side.lastTile) return side.lastFound;
@@ -101,7 +113,7 @@ public final class SurfWater {
         side.lastZ = z;
         side.lastSeconds = seconds;
         side.lastTile = tile;
-        return side.lastFound = SurfMotion.sample(tile, side.train(x, z, seconds), x, z, SurfConfig.current(), side.last);
+        return side.lastFound = SurfMotion.sample(tile, side.train(level, x, z, seconds), x, z, SurfConfig.current(), side.last);
     }
 
     /** The swash under somebody's feet. False on dry sand, or if they are not standing on it. */
@@ -109,7 +121,7 @@ public final class SurfWater {
         var side = side(level);
         if (side == null || y > level.getSeaLevel() + 4.2 || y < level.getSeaLevel() - 1.2) return false;
         var tile = tile(side, (int) Math.floor(x), (int) Math.floor(z));
-        return tile != null && tile.shoreCount > 0 && SurfMotion.film(tile, side.train(x, z, tick / GerstnerOcean.TICKS_PER_SECOND),
+        return tile != null && tile.shoreCount > 0 && SurfMotion.film(tile, side.train(level, x, z, tick / GerstnerOcean.TICKS_PER_SECOND),
                 x, y - level.getSeaLevel(), z, SurfConfig.current(), out);
     }
 }

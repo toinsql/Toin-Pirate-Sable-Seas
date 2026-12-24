@@ -234,6 +234,7 @@ final class SurfRenderer {
         var wind = RegionalSea.config(camX, camZ);
         double height = SurfTrain.offshore(wind.heightScale(), wind.windSpeed(), GerstnerOcean.getWeatherIntensity()) * SurfConfig.height();
         TRAIN.set(tick / GerstnerOcean.TICKS_PER_SECOND, height, -wind.windDirX(), -wind.windDirZ());
+        TRAIN.lift(level, camX, camZ);
     }
 
     /** On the three darkest nights of the moon the breaking water lights up. */

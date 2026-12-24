@@ -214,7 +214,7 @@ public abstract class PlayerWaveMixin extends Entity {
         if (!inWater && !HullInteriorQuery.isDryInterior(world, self.getX(), self.getY() + 0.1, self.getZ())) {
             double seaLevel = GerstnerOcean.getSeaLevel();
             double py = self.getY();
-            if (py <= seaLevel + 6.0 && py >= seaLevel - 30.0 && GerstnerOcean.isWaveColumn(world, self.getX(), self.getZ())) {
+            if (py <= seaLevel + 6.0 + com.toin.piratesableseas.ocean.SeaSwell.peak(world) && py >= seaLevel - 30.0 && GerstnerOcean.isWaveColumn(world, self.getX(), self.getZ())) {
                 float waveY = GerstnerOcean.getVisualSurfaceHeight(world, self.getX(), self.getZ(), world.getGameTime(), 0.0f);
                 if (py <= waveY + 0.35) {
                     inWater = true;

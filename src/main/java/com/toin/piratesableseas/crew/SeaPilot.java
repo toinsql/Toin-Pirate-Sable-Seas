@@ -1,6 +1,7 @@
 package com.toin.piratesableseas.crew;
 
 import com.toin.piratesableseas.navigation.CrewRig;
+import com.toin.piratesableseas.ocean.*;
 import dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.physics.config.dimension_physics.DimensionPhysicsData;
@@ -26,6 +27,9 @@ final class SeaPilot {
     private long planned=Long.MIN_VALUE;
     private int stuck,backing;
     boolean blocked;
+    /** Throttle that the sea itself asks for, or -1 while it asks for nothing. */
+    private double hurry=-1;
+    private int warned;
 
     SeaPilot(CrewShip crew) { this.crew=crew; wish=course=crew.heading(); }
 
@@ -67,8 +71,10 @@ final class SeaPilot {
     /** Every five ticks: rays around the hull for shoals, land and other ships. */
     void look() {
         if(destination!=null) navigate();
-        course=wish;
-        if(!careful) return;
+        // Orders from another mod are carried out to the letter.
+        double want=crew.brain==null?calm():weather();
+        course=want;
+        if(!careful && hurry<0) return;
         var at=crew.position();
         double speed=Math.max(3,crew.speed()),length=crew.length();
         double limit=Math.min(88,length*.7+speed*7);
@@ -94,7 +100,47 @@ final class SeaPilot {
                 if(close[1]<room && close[0]<14) danger[i]=Math.max(danger[i],Math.clamp((1-close[1]/room)*1.6*(1-close[0]/16),0,1));
             }
         }
-        course=Seamanship.avoid(wish,crew.heading(),danger);
+        if(crew.brain!=null) holes();
+        course=Seamanship.avoid(want,crew.heading(),danger);
+    }
+    private double calm() { hurry=-1; return wish; }
+    /** Blocks around a whirlpool or a boiling sea where no captain wants to be. */
+    private static double berth(SeaSwell.Swell s) { return s.shape()==SeaSwell.Shape.FUNNEL?64:48; }
+    private boolean hole(SeaSwell.Swell s) { return !(s.shape()==SeaSwell.Shape.WALL) && Math.abs(s.height())>1.5 && crew.level.getGameTime()<s.start()+s.life(); }
+    /** Bow or stern to a giant wave, and out of a whirlpool with everything she has. */
+    private double weather() {
+        calm();
+        var at=crew.position();
+        long now=crew.level.getGameTime();
+        double want=wish;
+        for(var s:SeaSwell.in(crew.level)) {
+            if(s.wall() && now<s.start()+s.life()) {
+                double d=s.ahead(at.x,at.z,now),eta=d/s.pace();
+                if(d<-40 || eta>380 || s.aside(at.x,at.z)>1.3 || GerstnerOcean.getWaveFactor(crew.level,at.x,at.z)<.2) continue;
+                double bow=Seamanship.heading(-s.dx(),-s.dz()),stern=Seamanship.wrap(bow+180);
+                want=Math.abs(Seamanship.wrap(bow-crew.heading()))<120?bow:stern;
+                hurry=.6;
+                warn(s.id(),"wave");
+                return want;
+            }
+            if(hole(s) && Math.hypot(at.x-s.x(),at.z-s.z())<berth(s)) {
+                want=Seamanship.heading(at.x-s.x(),at.z-s.z());
+                hurry=1;
+                warn(s.id(),"whirl");
+            }
+        }
+        return want;
+    }
+    private void warn(int id,String order) { if(warned!=id) { warned=id; crew.shout(order); } }
+    /** What lies in the way counts as a shoal, long before the pull is felt. */
+    private void holes() {
+        var at=crew.position();
+        for(var s:SeaSwell.in(crew.level)) if(hole(s)) {
+            double far=Math.hypot(s.x()-at.x,s.z()-at.z),room=berth(s);
+            if(far>room+70) continue;
+            double bearing=Seamanship.heading(s.x()-at.x,s.z()-at.z),wide=far<=room?95:Math.toDegrees(Math.asin(room/far));
+            for(int i=0;i<danger.length;i++) if(Math.abs(Seamanship.wrap(i*360./danger.length-bearing))<wide) danger[i]=Math.max(danger[i],.85);
+        }
     }
     double risk(double heading) {
         return danger[Math.floorMod((int)Math.round(heading*danger.length/360),danger.length)];
@@ -108,7 +154,7 @@ final class SeaPilot {
         double heading=crew.heading(),fx=Seamanship.x(heading),fz=Seamanship.z(heading);
         double ahead=way.x*fx+way.z*fz,aside=-way.x*fz+way.z*fx;
         var handling=crew.handling();
-        double top=crew.speedLimit(),wanted=throttle*top;
+        double throttle=hurry<0?this.throttle:hurry,top=crew.speedLimit(),wanted=throttle*top;
         double error=Seamanship.wrap(course-heading);
 
         if(backing>0) { backing--; wanted=-.35*top; error=Seamanship.wrap(openWater()-heading)*.5; }
@@ -187,6 +233,7 @@ final class SeaPilot {
 
     /** Yards square to the wind that reaches them, and as much canvas as the captain can use. */
     void trim(List<Station> stations) {
+        double throttle=hurry<0?this.throttle:hurry;
         boolean reef=crew.level.isThundering();
         double share=backing>0?0:Math.abs(throttle)<.05?0:Math.clamp(.35+.65*throttle,0,1)*(reef?.6:1);
         var wind=CrewRig.wind(crew.level,crew.anchor);

@@ -1,6 +1,7 @@
 package com.toin.piratesableseas.hull;
 
 import com.toin.piratesableseas.ocean.GerstnerOcean;
+import com.toin.piratesableseas.ocean.SeaSwell;
 import com.toin.piratesableseas.surf.SurfGrid;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import java.util.Map;
@@ -17,11 +18,13 @@ import net.minecraft.world.level.Level;
  */
 public final class SeaField {
     private static final int SPANS=8;
+    /** Blocks over and under sea level where the waves of the ocean can still reach. A giant wave adds its own height. */
+    private static final double REACH=15;
     private static final Map<ServerSubLevel,SeaField> fields=new WeakHashMap<>();
     private final ServerLevel level;
     private final BlockPos.MutableBlockPos pos=new BlockPos.MutableBlockPos();
     private long tick=Long.MIN_VALUE;
-    private double ox,oz,step;
+    private double ox,oz,step,reach=REACH;
     private int nx,nz;
     private boolean ocean;
     private double[] nodes=new double[0];
@@ -53,7 +56,8 @@ public final class SeaField {
         tick=level.getGameTime();
         beach=false;
         int sea=level.getSeaLevel();
-        ocean=level.dimension()==Level.OVERWORLD && y0<sea+15 && y1>sea-16 && x1-x0<1024 && z1-z0<1024;
+        reach=REACH+SeaSwell.peak(level);
+        ocean=level.dimension()==Level.OVERWORLD && y0<sea+reach && y1>sea-16 && x1-x0<1024 && z1-z0<1024;
         if(!ocean)return;
         step=Math.max(1.5,Math.max(x1-x0,z1-z0)/SPANS);
         ox=Math.floor(x0/step)*step;oz=Math.floor(z0/step)*step;
@@ -99,7 +103,7 @@ public final class SeaField {
         int sea=level.getSeaLevel();
         var state=chunk.getFluidState(pos);
         // Only project the ocean where a physical water column backs the wave.
-        if(ocean && Math.abs(py-sea)<15 && (state.is(FluidTags.WATER) || py>=sea-1 && chunk.getBlockState(pos).isAir())){
+        if(ocean && py-sea<reach && sea-py<REACH && (state.is(FluidTags.WATER) || py>=sea-1 && chunk.getBlockState(pos).isAir())){
             int own=pos.getY();
             boolean backed=chunk.getFluidState(pos.setY(sea-1)).is(FluidTags.WATER);
             pos.setY(own);
@@ -130,6 +134,7 @@ public final class SeaField {
         field.tick=level.getGameTime();
         field.ocean=level.dimension()==Level.OVERWORLD;
         field.alone=true;
+        field.reach=REACH+SeaSwell.peak(level);
         return field;
     }
 }

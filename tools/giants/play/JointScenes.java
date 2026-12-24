@@ -1,0 +1,226 @@
+package com.toin.piratesableseas.giants;
+
+import static com.toin.piratesableseas.giants.GiantGallery.*;
+
+import com.toin.piratesableseas.api.crew.*;
+import com.toin.piratesableseas.client.giants.*;
+import com.toin.piratesableseas.giants.event.*;
+import com.toin.piratesableseas.ocean.*;
+import java.util.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.*;
+
+/** Cenas em que as partes se encontram: a onda gigante na praia e nos navios, o redemoinho, os dois navios fantasmas e tudo de uma vez. */
+@net.neoforged.fml.common.EventBusSubscriber(modid="sableseas",value=net.neoforged.api.distmarker.Dist.CLIENT)
+public final class JointScenes {
+    private JointScenes() {}
+    /** Beach of seed 771 that the surf scenes also use, and the way out to sea from it. */
+    private static final BlockPos BEACH=new BlockPos(3891,63,1488);
+    private static Vec3 shore,out;
+    private static CrewedShip one,two;
+
+    static void write(String name) {
+        switch(name) {
+            case "praia" -> beach(false);
+            case "praia_navio" -> beach(true);
+            case "onda" -> wave();
+            case "redemoinho" -> whirl();
+            case "fantasmas" -> ghosts();
+            case "tudo" -> all();
+            default -> say("FAIL cena desconhecida encontro_"+name);
+        }
+    }
+    private static CrewedShip crewed(ServerLevel l,String id,Vec3 at,float heading) {
+        return SeaCrewApi.spawn(l,ResourceLocation.parse("sableseas:"+id),at,heading).orElseThrow(()->new IllegalStateException("sem navio "+id));
+    }
+    private static float towards(Vec3 way) { return (float)Math.toDegrees(Math.atan2(-way.x,way.z)); }
+    private static void wall(ServerLevel l,Vec3 from,Vec3 way) {
+        long born=l.getGameTime()+20;
+        SwellCue.send(l,new SeaSwell.Swell(900_001,SeaSwell.Shape.WALL,from.x,from.z,way.x*.82,way.z*.82,15,24,150,born,590));
+        SwellCue.send(l,new SeaSwell.Swell(910_001,SeaSwell.Shape.WALL,from.x+way.x*46,from.z+way.z*46,way.x*.82,way.z*.82,-2.6,20,135,born,590));
+    }
+    private static void film(long from,int count) { for(int i=0;i<count;i++) { int n=i; at(from+i,l->wantedNow(String.format("q%04d",n))); } }
+
+    // ------------------------------------------------------------ the beach
+    private static int depth(ServerLevel l,double x,double z) {
+        int bx=(int)Math.floor(x),bz=(int)Math.floor(z);
+        return l.getFluidState(new BlockPos(bx,62,bz)).isEmpty()?0:63-l.getHeight(Heightmap.Types.OCEAN_FLOOR,bx,bz);
+    }
+    /** Edge of the sand nearest to the place, with the longest run of deep water in front of it. */
+    private static void survey(ServerLevel l) {
+        double best=-1;
+        for(int x=BEACH.getX()-70;x<=BEACH.getX()+70;x+=4) for(int z=BEACH.getZ()-70;z<=BEACH.getZ()+70;z+=4) {
+            if(depth(l,x,z)!=0) continue;
+            for(int k=0;k<8;k++) {
+                double a=k*Math.PI/4,dx=Math.cos(a),dz=Math.sin(a);
+                if(depth(l,x+dx*3,z+dz*3)==0) continue;
+                double run=0;
+                for(int side=-2;side<=2;side++) for(int d=6;d<=120;d+=6) {
+                    double c=Math.cos(side*.28),s=Math.sin(side*.28),wx=dx*c-dz*s,wz=dz*c+dx*s;
+                    if(depth(l,x+wx*d,z+wz*d)==0) break;
+                    run++;
+                }
+                // Something to stand on, and a flat one.
+                int h=l.getHeight(Heightmap.Types.MOTION_BLOCKING,(int)(x-dx*8),(int)(z-dz*8));
+                if(h>67) run-=(h-67)*4;
+                if(run>best) { best=run; shore=new Vec3(x+.5,63,z+.5); out=new Vec3(dx,0,dz); }
+            }
+        }
+        say("praia em "+shore+" para "+out+" nota "+best);
+        sea=BlockPos.containing(shore);
+    }
+    private static Vec3 spot(double away,double up,double along) { return shore.add(out.scale(away)).add(-out.z*along,up,out.x*along); }
+    private static void stand(long tick,double a,double u,double s,double a2,double u2,double s2) { look(tick,()->clear(spot(a,u,s)),()->spot(a2,u2,s2)); }
+    /** Never inside the ground. */
+    private static Vec3 clear(Vec3 p) {
+        var l=net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer().overworld();
+        double top=l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,(int)Math.floor(p.x),(int)Math.floor(p.z))+1.8;
+        return p.y<top?new Vec3(p.x,top,p.z):p;
+    }
+    private static void beach(boolean ship) {
+        double[][] top=new double[2][5];
+        double[] far={90,60,44,24,10};
+        at(5,l->hero(l).teleportTo(l,BEACH.getX(),92,BEACH.getZ(),0,40));
+        at(160,l->survey(l));
+        stand(161,-7,5.5,-16,46,5,12);
+        if(ship) at(260,l->{ one=crewed(l,"corsair",spot(74,0,6),towards(new Vec3(-out.z,0,out.x))); });
+        // The surf needs a moment to learn the ground.
+        every(340,1000,2,l->{ for(int i=0;i<far.length;i++) { var p=spot(far[i],0,0); int k=l.getGameTime()-begun<520?0:1; top[k][i]=Math.max(top[k][i],GerstnerOcean.getVisualSurfaceHeight(l,p.x,p.z,l.getGameTime(),0)-63); } });
+        shot(500,"antes");
+        at(520,l->wall(l,spot(235,0,0),out.scale(-1)));
+        for(int i=0;i<12;i++) shot(560+i*18L,String.format("vem%02d",i));
+        film(730,250);
+        if(ship) every(520,1000,40,l->say("corsario "+one.mood()+" rumo certo "+String.format(Locale.ROOT,"%.2f",Math.abs(Ships.keel(one.ship()).dot(out)))+" a "+(int)one.position().subtract(shore).dot(out)+" da praia, agua "+String.format(Locale.ROOT,"%.2f",one.flooding())+", gente "+one.crew().size()));
+        at(1005,l->{
+            for(int i=0;i<far.length;i++) say(String.format(Locale.ROOT,"a %.0f blocos da praia: mar ate %.2f antes, ate %.2f com a onda gigante",far[i],top[0][i],top[1][i]));
+            check("a onda gigante morre na praia e a rebentacao cresce",top[1][0]>7 && top[1][4]>top[0][4]+.6,String.format(Locale.ROOT,"%.1f %.1f %.1f",top[1][0],top[0][4],top[1][4]));
+            if(ship) check("o corsario passou pela onda",one.active() && one.flooding()<.4,one.mood()+" "+one.flooding());
+        });
+        stand(1006,-16,20,-20,24,0,10);
+        shot(1040,"depois");
+        at(1050,l->{});
+    }
+
+    // ------------------------------------------------------------ open sea
+    private static void wave() {
+        var way=new Vec3(1,0,0);
+        double[] lean={0,0,0};
+        at(140,l->{
+            one=crewed(l,"corsair",new Vec3(sea.getX(),63,sea.getZ()),10);
+            two=crewed(l,"merchant",new Vec3(sea.getX()+30,63,sea.getZ()+52),-170);
+        });
+        look(141,()->one.position().add(30,13,-46),()->one.position().add(4,4,16));
+        shot(330,"antes");
+        at(360,l->wall(l,one.position().add(-205,0,20),way));
+        every(361,820,1,l->{ int k=0; for(var s:List.of(one,two)) {
+            if(!s.active()) continue;
+            var up=s.ship().logicalPose().transformNormal(new org.joml.Vector3d(0,1,0));
+            lean[k]=Math.max(lean[k],Math.toDegrees(Math.acos(Math.clamp(up.y,-1,1)))); k++;
+            double y=GerstnerOcean.getVisualSurfaceHeight(l,s.position().x,s.position().z,l.getGameTime(),0)-63;
+            if(y>12 && l.getGameTime()%8==0) say(String.format(Locale.ROOT,"%s no alto da onda, a %.1f: de frente %.2f, casco %.1f acima do mar",s==one?"corsario":"mercador",y,Math.abs(Ships.keel(s.ship()).dot(way)),s.ship().boundingBox().minY()-63-y));
+        } });
+        film(520,260);
+        at(830,l->{
+            say(String.format(Locale.ROOT,"inclinaram ate %.0f e %.0f graus",lean[0],lean[1]));
+            check("as duas tripulacoes passaram pela onda gigante",one.active() && two.active() && lean[0]<50 && lean[1]<50 && one.flooding()<.35 && two.flooding()<.35,one.flooding()+" "+two.flooding());
+        });
+        shot(840,"depois");
+        at(850,l->{});
+    }
+    private static void whirl() {
+        double[] near={1e9};
+        at(140,l->{ launch(l,"sorvedouro",0,0,0); one=crewed(l,"corsair",new Vec3(sea.getX()+58,63,sea.getZ()),90); });
+        // Bait over the hole, or it stays asleep.
+        at(200,l->{ play(l,new Vec3(sea.getX()+14,82,sea.getZ()),GameType.SURVIVAL); hero(l).setInvulnerable(true); hero(l).setNoGravity(true); });
+        every(201,900,1,l->hero(l).teleportTo(l,g.getX()+14,82,g.getZ(),90,55));
+        every(230,900,1,l->near[0]=Math.min(near[0],Math.hypot(one.position().x-g.getX(),one.position().z-g.getZ())));
+        every(240,900,60,l->say("corsario a "+(int)Math.hypot(one.position().x-g.getX(),one.position().z-g.getZ())+" do redemoinho, "+one.mood()+", agua "+String.format(Locale.ROOT,"%.2f",one.flooding())+", ato "+g.act()+", vida dele "+(int)g.getHealth()));
+        look(901,()->g.position().add(70,48,50),()->new Vec3(g.getX(),60,g.getZ()));
+        at(902,l->{ g.act(1); var p=hero(l); p.setGameMode(GameType.SPECTATOR); });
+        for(int i=0;i<5;i++) shot(960+i*40L,"alto"+i);
+        at(1180,l->{ check("o corsario nao caiu no redemoinho",one.active() && near[0]>22,(int)near[0]+" blocos no pior momento"); });
+        at(1190,l->{});
+    }
+    /** The cursed ship with its crew and the translucent one, side by side, to tell them apart. */
+    private static void ghosts() {
+        at(20,l->l.setDayTime(14200));
+        at(140,l->{ one=crewed(l,"ghost",new Vec3(sea.getX(),63,sea.getZ()),0); });
+        at(150,l->{ g=Giants.spawn(l,com.toin.piratesableseas.giants.creature.Creatures.FANTASMA,new Vec3(sea.getX()+44,63,sea.getZ()+6),0,true); g.puppet=true; });
+        look(151,()->one.position().add(22,12,62),()->one.position().add(22,7,0));
+        for(int i=0;i<4;i++) shot(420+i*40L,"lado"+i);
+        at(560,l->say("nomes: "+net.minecraft.network.chat.Component.translatable("ship.sableseas.ghost").getString()+" e "+g.getName().getString()));
+        at(570,l->{});
+    }
+
+    // ------------------------------------------------------------ everything at once
+    private static final List<Double> tick=new ArrayList<>();
+    private static final long[][] frames=new long[3][40000];
+    private static final int[] count=new int[3];
+    private static volatile int mode=-1;
+    private static long before;
+    @net.neoforged.bus.api.SubscribeEvent public static void frame(net.neoforged.neoforge.client.event.RenderFrameEvent.Post event) {
+        long now=System.nanoTime(),spent=now-before;
+        before=now;
+        int m=mode;
+        if(m>=0 && count[m]<40000) frames[m][count[m]++]=spent;
+    }
+    private static String line(String what,double[] v) {
+        Arrays.sort(v);
+        return v.length==0?what+" sem amostras":String.format(Locale.ROOT,"medida %s: mediana %.2f ms, p95 %.2f ms, pico %.2f ms (%d amostras)",what,v[v.length/2],v[(int)(v.length*.95)],v[v.length-1],v.length);
+    }
+    private static final String[] NAMES={"praia vazia","mais 4 navios com tripulacao","mais 4 gigantes, granizo e onda gigante"};
+    private static void report(int m,ServerLevel l) {
+        mode=-1;
+        say(line("tick do servidor, "+NAMES[m],tick.stream().mapToDouble(d->d).toArray()));
+        say(line("quadro, "+NAMES[m],Arrays.stream(frames[m],0,count[m]).mapToDouble(n->n/1e6).toArray()));
+        say(String.format(Locale.ROOT,"medida partes, %s: tripulacoes %.0f us, gigantes %.0f us, eventos %.0f us por tick; desenho dos gigantes %d us por quadro",NAMES[m],cost(l),Giants.cost,SeaEvents.cost,GiantRenderer.spent/1000));
+        tick.clear();
+    }
+    private static double cost(ServerLevel l) {
+        try { var f=com.toin.piratesableseas.crew.CrewFleet.class.getDeclaredField("cost"); f.setAccessible(true); return f.getDouble(com.toin.piratesableseas.crew.CrewFleet.of(l)); }
+        catch(ReflectiveOperationException e) { return -1; }
+    }
+    private static void all() {
+        var ships=new ArrayList<CrewedShip>();
+        var beasts=new ArrayList<Giant>();
+        at(5,l->hero(l).teleportTo(l,BEACH.getX(),92,BEACH.getZ(),0,40));
+        at(160,l->survey(l));
+        stand(161,40,15,-52,34,2,14);
+        every(162,2400,1,l->{ if(mode>=0) tick.add(l.getServer().getTickTimesNanos()[(int)((l.getServer().getTickCount()+99)%100)]/1e6); });
+        at(420,l->mode=0);
+        at(780,l->report(0,l));
+        at(790,l->{ for(int i=0;i<4;i++) ships.add(crewed(l,i%2==0?"corsair":"merchant",spot(62+(i%2)*48,0,-45+i*32),towards(new Vec3(-out.z,0,out.x)))); });
+        at(1000,l->mode=1);
+        at(1360,l->report(1,l));
+        shot(1362,"navios");
+        at(1370,l->{
+            String[] names={"baleia","tartaruga","cipactra","krakhul"};
+            for(int i=0;i<4;i++) {
+                var p=spot(86+(i%2)*26,0,-60+i*40);
+                var b=Giants.spawn(l,Kind.get(names[i]),p,i*80,true);
+                if(b!=null) beasts.add(b); else say("sem lugar para "+names[i]);
+            }
+            say("gigantes "+beasts.size());
+            var p=hero(l);
+            // Somebody to go after, out of their reach.
+            p.setGameMode(GameType.SURVIVAL);
+            p.setInvulnerable(true);
+            p.setNoGravity(true);
+            var hail=SeaEvents.start(l,"granizo",p,false);
+            say("granizo "+(hail!=null));
+        });
+        at(1560,l->{ mode=2; wall(l,spot(235,0,0),out.scale(-1)); });
+        for(int i=0;i<8;i++) shot(1700+i*30L,"tudo"+i);
+        at(2000,l->{
+            report(2,l);
+            for(var s:ships) say("navio "+s.mood()+" gente "+s.crew().size()+" agua "+String.format(Locale.ROOT,"%.2f",s.flooding())+" ativo "+s.active());
+            long alive=beasts.stream().filter(b->!b.isRemoved()).count();
+            check("ninguem sumiu",alive>=beasts.size()-1 && ships.stream().filter(CrewedShip::active).count()>=3,alive+" gigantes, "+ships.stream().filter(CrewedShip::active).count()+" navios");
+        });
+        at(2010,l->{});
+    }
+}

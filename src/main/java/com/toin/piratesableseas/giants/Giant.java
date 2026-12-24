@@ -484,7 +484,7 @@ public abstract class Giant extends Mob {
         if(tickCount%4==0) for(var s:Ships.near(level,new AABB(to,to).inflate(range,range*.5,range))) {
             var d=to.subtract(Ships.centre(s));
             double r=Math.max(4,Math.hypot(d.x,d.z));
-            if(r<range) Ships.push(s,Ships.centre(s),new Vec3((d.x*pull-d.z*spin)/r,0,(d.z*pull+d.x*spin)/r).scale((1-r/range)*14));
+            if(r<range && Ships.afloat(level,s)) Ships.push(s,Ships.centre(s),new Vec3((d.x*pull-d.z*spin)/r,0,(d.z*pull+d.x*spin)/r).scale((1-r/range)*14));
         }
     }
 

@@ -17,8 +17,14 @@ final class RogueWave extends SeaEvent {
     RogueWave(ServerLevel level,ServerPlayer p) { super(level,p,620); radius=190; }
     @Override protected SeaMood.Kind mood() { return SeaMood.Kind.WAVE; }
     @Override protected boolean begin() {
-        double a=dice.nextDouble()*Math.PI*2;
-        way=new Vec3(Math.cos(a),0,Math.sin(a));
+        // It comes in from the open sea. Between two shores, from the longer side.
+        double best=-1;
+        for(int i=0;i<16 && best<off;i++) {
+            double a=dice.nextDouble()*Math.PI*2,open=0;
+            var from=new Vec3(Math.cos(a),0,Math.sin(a));
+            while(open<off && Waters.depth(level,centre.x-from.x*(open+15),centre.z-from.z*(open+15))>=10) open+=15;
+            if(open>best) { best=open; way=from; }
+        }
         from=centre.subtract(way.scale(off));
         born=level.getGameTime()+20;
         SwellCue.send(level,new SeaSwell.Swell(900_000+id,SeaSwell.Shape.WALL,from.x,from.z,way.x*FAST,way.z*FAST,HIGH,LONG,WIDE,born,590));
@@ -34,6 +40,8 @@ final class RogueWave extends SeaEvent {
         return net.minecraft.network.chat.Component.translatable("message.sableseas.wind."+d);
     }
     private double along(Vec3 p) { return (p.x-from.x)*way.x+(p.z-from.z)*way.z-FAST*Math.max(0,level.getGameTime()-born); }
+    /** Share of the wave that reaches a place. */
+    private double left(Vec3 p) { return com.toin.piratesableseas.ocean.GerstnerOcean.getWaveFactor(level,p.x,p.z); }
     @Override protected void tick() {
         var crest=from.add(way.scale(FAST*Math.max(0,level.getGameTime()-born)));
         var side=new Vec3(-way.z,0,way.x);
@@ -49,15 +57,18 @@ final class RogueWave extends SeaEvent {
         for(var s:Ships.near(level,new AABB(crest,crest).inflate(radius,50,radius))) {
             var c=Ships.centre(s);
             double d=along(c);
-            if(d>14 || d<-10 || !hit.add(s.getUniqueId())) continue;
+            if(d>14 || d<-10 || hit.contains(s.getUniqueId()) || !Ships.afloat(level,s)) continue;
+            // Behind a breakwater, up a river or close to the beach there is not much left of it.
+            double left=left(c);
+            if(left<.2 || !hit.add(s.getUniqueId())) continue;
             double bow=Math.abs(Ships.keel(s).dot(way));
             boolean good=bow>.72;
             Fx.send(level,Fx.Kind.SPLASH,c.subtract(way.scale(Ships.half(s)*.7)).add(0,-1,0),Vec3.ZERO,good?12:20,0xffffff,46);
             Fx.send(level,Fx.Kind.SHAKE,c,good?1:2);
             GiantSounds.play(level,c,GiantSounds.CRASH,8,good?.8f:.5f);
-            Ships.push(s,c.add(0,4,0),way.scale(good?2:5).add(0,1.5,0));
-            Ships.pour(level,s,good?.05:.30);
-            if(!good) { Ships.smash(level,s,c.subtract(way.scale(Ships.half(s)*.4)),2.4,11,null); GiantSounds.play(level,c,GiantSounds.CRACK,4,.6f); }
+            Ships.push(s,c.add(0,4,0),way.scale(good?2:5).add(0,1.5,0).scale(left));
+            Ships.pour(level,s,(good?.05:.30)*left);
+            if(!good) { Ships.smash(level,s,c.subtract(way.scale(Ships.half(s)*.4)),2.4,11*left,null); GiantSounds.play(level,c,GiantSounds.CRACK,4,.6f); }
             for(var p:level.players()) if(Ships.under(p)==s) {
                 p.displayClientMessage(net.minecraft.network.chat.Component.translatable(good?"message.sableseas.onda.good":"message.sableseas.onda.bad"),true);
                 if(good) { p.giveExperiencePoints(60); Feats.give(p,"onda"); }
@@ -67,10 +78,11 @@ final class RogueWave extends SeaEvent {
         }
         if(t%2==0) for(var e:level.getEntitiesOfClass(Entity.class,new AABB(crest,crest).inflate(radius,30,radius),e->!(e instanceof Giant) && e.isInWater() && (!(e instanceof LivingEntity l) || fair(l)))) {
             double d=along(e.position());
-            if(d<-6 || d>16) continue;
-            e.setDeltaMovement(e.getDeltaMovement().scale(.8).add(way.scale(.24)).add(0,.10,0));
+            double left=d<-6 || d>16?0:left(e.position());
+            if(left<.2) continue;
+            e.setDeltaMovement(e.getDeltaMovement().scale(.8).add(way.scale(.24*left)).add(0,.10*left,0));
             e.hurtMarked=true;
-            if(e instanceof LivingEntity l && hit.add(l.getUUID())) l.hurt(harm(),force(4));
+            if(e instanceof LivingEntity l && hit.add(l.getUUID())) l.hurt(harm(),force(4*left));
         }
     }
 }

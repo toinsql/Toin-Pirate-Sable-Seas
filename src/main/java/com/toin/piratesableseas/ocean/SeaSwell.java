@@ -16,6 +16,23 @@ public final class SeaSwell {
         /** A wave that travels along (dx,dz), in blocks per tick, steeper in front. width is its half length, side its half breadth. */ WALL
     }
     public record Swell(int id,Shape shape,double x,double z,double dx,double dz,double height,double width,double side,long start,int life) {
+        public boolean wall() { return shape==Shape.WALL && height>TALL; }
+        /** Its speed, in blocks per tick. */
+        public double pace() { return Math.sqrt(dx*dx+dz*dz); }
+        /** Blocks that a place lies ahead of the crest. Negative once it went by. */
+        public double ahead(double px,double pz,double tick) { double v=pace(); return ((px-x)*dx+(pz-z)*dz)/v-v*Math.max(0,tick-start); }
+        /** How far to the side of its middle a place lies, in half breadths. */
+        public double aside(double px,double pz) { return Math.abs((pz-z)*dx-(px-x)*dz)/pace()/side; }
+        /** Share of itself that it leaves to the wave of a beach landing at this place at that moment. */
+        double landfall(double px,double pz,double arrival,double now) {
+            if(!wall()) return 0;
+            double hit=ahead(px,pz,start)/pace(),b=aside(px,pz);
+            // Behind the place where it rose, or farther than it gets.
+            if(hit<30 || hit>life || b>1.4) return 0;
+            double late=(arrival-start-hit)/190,b2=b*b,t=now-start;
+            double shown=Math.min(1,Math.max(0,t)/120)*Math.min(1,Math.max(0,life+400-t)/200);
+            return height/15*shown*Math.exp(-late*late)*Math.exp(-b2*b2*2);
+        }
         /** Height it adds at a place, before the shore calms it. */
         public double at(double px,double pz,double tick) {
             double t=tick-start;
@@ -47,13 +64,45 @@ public final class SeaSwell {
             }
         }
     }
+    /** The most that any of them lifts the sea right now. The usual reach over sea level goes up by this. */
+    public static double peak(Level level) {
+        if(!some || level==null) return 0;
+        var list=ALL.get(level);
+        if(list==null) return 0;
+        double top=0;
+        long now=level.getGameTime();
+        for(var s:list) if(s.shape!=Shape.FUNNEL && now<s.start+s.life) top+=Math.max(0,s.height);
+        return top;
+    }
+    /** Whether a tall wall is about. While there is none the beaches need not ask where they are. */
+    public static boolean walls(Level level) {
+        if(!some || level==null) return false;
+        var list=ALL.get(level);
+        if(list!=null) for(var s:list) if(s.wall()) return true;
+        return false;
+    }
+    /**
+     * How much taller the wave of a beach is that lands there at some moment because of a wall that lands with it: 0 for no change.
+     * The wall itself dies over the shoal, as every other wave out of the open sea. What it carried goes on in the breakers.
+     */
+    public static double landfall(Level level,double x,double z,double arrival,double now) {
+        if(!some || level==null) return 0;
+        var list=ALL.get(level);
+        if(list==null) return 0;
+        double most=0;
+        for(var s:list) most=Math.max(most,s.landfall(x,z,arrival,now));
+        return most;
+    }
     private static final Map<Level,List<Swell>> ALL=new ConcurrentHashMap<>();
     private static volatile boolean some;
+    /** Walls this tall wake up the beaches they reach. */
+    private static final double TALL=5;
     private SeaSwell() {}
 
     public static void add(Level level,Swell s) {
         var list=ALL.computeIfAbsent(level,l->new CopyOnWriteArrayList<>());
-        list.removeIf(o->o.id==s.id || level.getGameTime()-o.start>o.life);
+        // A wall outlives its water for a while: the breakers it raised are still coming in.
+        list.removeIf(o->o.id==s.id || level.getGameTime()-o.start>o.life+(o.wall()?400:0));
         list.add(s);
         some=true;
     }

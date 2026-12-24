@@ -18,6 +18,7 @@ final class ShipTraffic extends SavedData {
     private static final Factory<ShipTraffic> FACTORY=new Factory<>(ShipTraffic::new,ShipTraffic::read);
     /** Game time of the last ship at each fixed place. */
     private final Map<String,Long> sites=new HashMap<>();
+    private static final String GHOSTS="ghosts";
     private record Choice(ResourceLocation id,Spawn rule) {}
 
     static ShipTraffic get(ServerLevel level) { return level.getDataStorage().computeIfAbsent(FACTORY,"sableseas_ship_traffic"); }
@@ -49,6 +50,9 @@ final class ShipTraffic extends SavedData {
         // Peaceful worlds would strip a pirate ship of its crew on the first tick.
         if(level.getDifficulty()==net.minecraft.world.Difficulty.PEACEFUL && ShipDefinitions.get(id).stream().flatMap(d->d.crew().stream())
                 .anyMatch(h->!net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(h.entity()).getCategory().isFriendly())) return false;
+        // One haunted ship at a time: the cursed crew stays away while the translucent one is about.
+        if(ShipDefinitions.get(id).filter(d->d.allegiance().faction().equals(GHOSTS)).isPresent()
+                && com.toin.piratesableseas.giants.event.SeaEvents.in(level).stream().anyMatch(e->"navio_fantasma".equals(e.name))) return false;
         return rule.weight()>0 && rule.dimension().equals(level.dimension().location()) && !(rule.nightOnly() && !level.isNight())
                 && !CrewConfig.blocked.get().contains(id.toString());
     }
