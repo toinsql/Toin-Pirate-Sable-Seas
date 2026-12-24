@@ -1,5 +1,15 @@
 # Sable Seas - Progress
 
+## 24/12/2026 — Segunda leva da frota e modo combate com NPC na 0.12.0-frota
+
+Em `frota-npc`, a partir de `70b9bbf` (0.11.0-frota) com o merge de `manobras-e-velas` (`2af41d9`). [Guia](docs/FROTA_NPC.md) e [notas pra juntar](docs/notes/FROTA.md).
+
+- Dez navios novos com as velas de lado e as peças de proa e de convés: junco mercante, galé com esporão, drakkar, escuna corsária, dhow de mergulhadores, galeão do tesouro (1.724 blocos), rebocador, catamarã, veleiro de um tripulante e barca-farol. Cascos em `tools/ships/armada.py`.
+- Seis hábitos novos: `spur`, `board`, `dive`, `salvage`, `race` e `beacon`.
+- A tripulação usa remo, bomba com mangueira pro casco do lado, vela de proa a popa, bujarrona pelo beque, cesto da gávea, bitácula, cabeço, turco com bote, sino e lanterna de bordo, e freia ou dá ré com o pano por davante. Um caso por peça em `ArmadaTrials`.
+- Modo combate liga na briga com navio de NPC, nos dois cascos. Dez segundos depois que a briga acaba abre a janela do kit de reparo, sem os 5 minutos de espera. Entre jogadores nada mudou.
+- `CrewStation.Kind` ganhou `SWEEP` e `PUMP`, `course` aceita ré e tripulação só com capitão é válida.
+
 ## 24/12/2026 — Frota de 14 navios de NPC com vida própria na 0.11.0-frota
 
 Em `frota-npc`, a partir de `5b5957aa` (`navios-tripulados`). [Guia, roubo e como criar os seus](docs/FROTA_NPC.md).

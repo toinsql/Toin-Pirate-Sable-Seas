@@ -14,7 +14,7 @@ Use a 0.7.0 ou mais nova em servidor. O 0.6.0 fecha o jogo de quem entra no mund
 
 Outros comandos: `ship strike` faz a tripulação mais próxima se render, `ship disband` transforma o navio em comum na hora e `ship hire` contrata os mobs em volta de você pro navio em que você está.
 
-Desde a 0.11.0 há mais 14 navios, quase todos pequenos: pesca, correio, mercearia, hospital, bardos, guarda-costeira, ladrões e outros. [Quem é quem, e como ligar os ladrões ao seu sistema de roubo](FROTA_NPC.md).
+Desde a 0.12.0 há mais 24 navios, da canoa ao galeão do tesouro: pesca, correio, mercearia, hospital, regata, reboque, farol, guarda-costeira, ladrões, corsários e outros. [Quem é quem, e como ligar os ladrões ao seu sistema de roubo](FROTA_NPC.md).
 
 Os três primeiros são `sableseas:corsair` (corsário), `sableseas:merchant` (mercador) e `sableseas:ghost` (**Navio amaldiçoado**, só de noite). O Navio fantasma translúcido é outra coisa: é um [evento](MONSTROS_E_EVENTOS.md#os-eventos) e não dá pra tomar. Um não surge sozinho enquanto o outro está por perto.
 
@@ -74,7 +74,7 @@ Ponha lastro no fundo do porão. Com tripulação o piloto ajuda a manter o navi
 | `behavior.brain` | Capitão usado. O padrão é `sableseas:captain` |
 | `gunnery.charge` | Velocidade na boca do canhão. Cada carga de pólvora do CBC vale 2 |
 | `gunnery.round`, `close_round` | Entidade do projétil, de longe e de perto. Serve qualquer uma do CBC ou de um addon |
-| `crew.role` | `captain`, `helmsman`, `gunner`, `sailor`, `lookout`, `marine` |
+| `crew.role` | `captain`, `helmsman`, `gunner`, `sailor`, `lookout`, `marine`. Só com `captain` também funciona: ponha uma bitácula perto do timão, que ela segura o rumo enquanto ele mexe nas velas |
 | `crew.entity` | Qualquer mob, de qualquer mod |
 | `spawns.type` | `sea`, `structure` ou `position` |
 | `spawns.months` | Meses do ano em que esse surgimento vale, de 1 a 12 |
@@ -98,6 +98,7 @@ navio.hire(meuNpc, CrewedShip.Role.GUNNER);
 navio.hire(outroNpc, CrewedShip.Role.HELMSMAN);
 navio.target(inimigo);          // os artilheiros miram, atiram e recarregam sozinhos
 navio.course(90, 1, true);      // rumo, acelerador, desviar de terra e de outros navios
+navio.course(90, -0.4, true);   // de ré, com a proa nesse rumo
 
 // Escolher o posto à mão
 for (CrewStation posto : navio.stations())
@@ -106,6 +107,8 @@ for (CrewStation posto : navio.stations())
         if (canhao.aim(alvo, velocidade) && canhao.laid()) canhao.fire();
     } else if (posto instanceof CrewStation.Sail vela) vela.canvas(0.5);
     else if (posto instanceof CrewStation.Capstan ancora) ancora.drop();
+    else if (posto instanceof CrewStation.Sweep remos) remos.row(1, 0);
+    else if (posto instanceof CrewStation.Pump bomba) bomba.pump();
 
 navio.release(meuNpc);          // devolve a vontade própria do NPC, e o posto vira bloco de verdade
 ```

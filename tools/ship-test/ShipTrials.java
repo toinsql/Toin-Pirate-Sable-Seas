@@ -52,7 +52,8 @@ public final class ShipTrials {
     /** Out of the way for the next test. A mob that is still on her deck would trip over a hull the physics has already dropped. */
     static void retire(dev.ryanhcode.sable.sublevel.ServerSubLevel ship) {
         for(var m:ship.getLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class,new net.minecraft.world.phys.AABB(BlockPos.containing(ship.logicalPose().position().x(),SEA,ship.logicalPose().position().z())).inflate(34,24,34))) m.discard();
-        ship.markRemoved();
+        // Through Sable's own door. With the body gone first, a cannonball stuck in the wood takes the server down.
+        if(!ship.isRemoved()) dev.ryanhcode.sable.api.sublevel.SubLevelContainer.getContainer(ship.getLevel()).removeSubLevel(ship,dev.ryanhcode.sable.sublevel.storage.SubLevelRemovalReason.REMOVED);
     }
     static double upright(CrewShip s) { return s.ship.logicalPose().transformNormal(new Vector3d(0,1,0)).y; }
     static String state(CrewShip s) {

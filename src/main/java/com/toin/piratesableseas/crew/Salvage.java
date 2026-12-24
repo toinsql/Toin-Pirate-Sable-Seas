@@ -102,19 +102,23 @@ final class Salvage extends Medics {
         if(patient==null || patient.isRemoved()) { finish(null); return false; }
         var p=patient.logicalPose().position();
         var her=new Vec3(p.x(),p.y(),p.z());
-        double way=Seamanship.heading(goal.x-her.x,goal.z-her.z);
         gesture(Role.CAPTAIN,Act.POINT,ItemStack.EMPTY);
         if(own==null) {
-            // Ahead of her, stern to her bow, then the rope goes across.
-            var box=patient.boundingBox();
-            double off=Math.max(box.maxX()-box.minX(),box.maxZ()-box.minZ())*.5+crew.length()*.5+4;
-            var spot=new Vec3(her.x+Seamanship.x(way)*off,0,her.z+Seamanship.z(way)*off);
-            crew.pilot.moor(spot,Vec3.ZERO,way,null);
-            if(now-since>1200) { finish("ropegone"); return false; }
-            if(Math.hypot(spot.x-crew.position().x,spot.z-crew.position().z)>9 || now%10>=5) return true;
-            var mine=bollard(crew,crew.ship,her);
-            var hers=mine==null?null:bollard(crew,patient,Sailor.world(crew.ship,mine.getCenter()));
-            if(hers==null || !CrewRig.moor(crew.level,mine,hers)) return now-since<1100 || ended();
+            // Stern to the end where her bollard is, then the rope goes across.
+            var hers=bollard(crew,patient,her.add((goal.x-her.x)*9,0,(goal.z-her.z)*9));
+            if(hers==null || now-since>1800) { finish("ropegone"); return false; }
+            var ring=Sailor.world(patient,hers.getCenter());
+            double out=Math.hypot(ring.x-her.x,ring.z-her.z);
+            double way=out>2?Seamanship.heading(ring.x-her.x,ring.z-her.z):Seamanship.heading(goal.x-her.x,goal.z-her.z);
+            double fx=Seamanship.x(way),fz=Seamanship.z(way),half=crew.length()*.5,off=Math.max(out+half+4,reach(patient)*.5+half+2);
+            double dx=crew.position().x-her.x,dz=crew.position().z-her.z,along=dx*fx+dz*fz,side=dz*fx-dx*fz;
+            // Around her, not through her.
+            boolean clear=along>off-6;
+            double aside=clear?0:Math.copySign(Math.max(13,Math.abs(side)),side),ahead=clear?off:Math.min(off,along+14);
+            crew.pilot.moor(new Vec3(her.x+fx*ahead-fz*aside,0,her.z+fz*ahead+fx*aside),Vec3.ZERO,way,null);
+            if(now%10>=5 || Math.hypot(dx-fx*off,dz-fz*off)>7) return true;
+            var mine=bollard(crew,crew.ship,ring);
+            if(mine==null || !CrewRig.moor(crew.level,mine,hers)) return true;
             own=mine;
             since=now;
             return true;
@@ -126,7 +130,10 @@ final class Salvage extends Medics {
         crew.sailTo(goal,rules.pace);
         return true;
     }
-    private boolean ended() { finish("ropegone"); return false; }
+    private static double reach(ServerSubLevel ship) {
+        var box=ship.getPlot().getBoundingBox();
+        return Math.max(box.maxX()-box.minX(),box.maxZ()-box.minZ())+1;
+    }
     private void finish(String word) {
         if(word!=null) say(word);
         if(own!=null) CrewRig.castOff(crew.level,own);

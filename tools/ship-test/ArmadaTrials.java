@@ -278,7 +278,7 @@ public final class ArmadaTrials {
             return seen.tied && p.x()>seen.from+90;
         },()->help+" furos "+leaks(level,wreck)+" tapado "+seen.dry+" pedido "+seen.asked+" cabo "+seen.tied+at(wreck)+" "+state(s),()->{
             bye(level,player);
-            wreck.ship.markRemoved();
+            retire(wreck.ship);
             leave(test,s).run();
         });
     }
@@ -308,7 +308,7 @@ public final class ArmadaTrials {
         },()->race+at(boat)+" boia "+seen.buoy+(seen.buoy==null?"":String.format(Locale.ROOT," de %.0f para %.0f blocos",seen.from,s.position().distanceTo(seen.buoy)))+" premio "+player.getInventory().items.stream().filter(i->!i.isEmpty()).toList()+" "+state(s),()->{
             test.assertTrue(s.position().distanceTo(seen.buoy)<seen.from-15,"ele nao correu");
             bye(level,player);
-            boat.ship.markRemoved();
+            retire(boat.ship);
             leave(test,s).run();
         });
     }
@@ -395,7 +395,7 @@ public final class ArmadaTrials {
         },()->seen.last+" tabuas perdidas "+seen.lost+" kit recusado na briga "+seen.refused+" fim "+seen.gone+(foe.active()?" "+state(foe):""),()->{
             test.assertTrue(seen.refused,"o kit funcionou no meio da briga");
             bye(level,player);
-            home.ship.markRemoved();
+            retire(home.ship);
             leave(test).run();
         });
     }
@@ -418,7 +418,7 @@ public final class ArmadaTrials {
             return seen.tied && s.hawser==null && !CrewRig.moored(level,seen.at);
         },()->"amarrado "+seen.tied+" agora "+(s.hawser!=null)+" a "+(int)s.position().distanceTo(player.position())+" "+s.habits.values()+" "+state(s),()->{
             bye(level,player);
-            home.ship.markRemoved();
+            retire(home.ship);
             leave(test,s).run();
         });
     }

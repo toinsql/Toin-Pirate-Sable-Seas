@@ -165,5 +165,6 @@ class Medics extends Social {
     @Override protected void gone() {
         work.clear();
         for(var s:List.copyOf(crew.sailors)) if(s.visiting()) { s.lent=false; s.discharge(); crew.sailors.remove(s); }
+        patient=null;
     }
 }
