@@ -57,6 +57,21 @@ class WaterGridTest {
         g.add(3,3,2);
         assertEquals(after+2,g.volume(),.01);
     }
+    /** Somebody builds a wall while the sea is already moving: behind it, it stays calm. */
+    @Test void aWallBuiltLaterCountsToo() {
+        boolean[] built={false};
+        var g=new WaterGrid((tx,tz,d)->{ java.util.Arrays.fill(d,20); if(built[0] && tx==1) for(int z=0;z<16;z++) d[z*16+8]=0; return true; });
+        g.limit=60;
+        double open=0,shut=0;
+        g.splash(0,8,5,4);
+        for(int i=0;i<140;i++) { g.step(); open=Math.max(open,Math.abs(g.height(29.5,8.5,1))); }
+        built[0]=true;
+        for(int i=0;i<200;i++) g.step();
+        assertEquals(0,g.height(24.5,8.5,1),1e-6);
+        g.splash(0,8,5,4);
+        for(int i=0;i<60;i++) { g.step(); shut=Math.max(shut,Math.abs(g.height(29.5,8.5,1))); }
+        assertTrue(open>.3 && shut<open*.4,open+" "+shut);
+    }
     @Test void wallsHoldAndSendItBack() {
         var g=pool(30);
         g.splash(0,0,5,4);

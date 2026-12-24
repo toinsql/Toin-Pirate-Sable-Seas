@@ -156,11 +156,27 @@ public final class WaterGrid {
     /** First half of a step: makes room where the water goes next. Reads the ground. */
     public void serve() {
         if(++age%200==0) dry.clear();
+        if(!live.isEmpty()) look(live.get(age%live.size()));
         if(!wanted.isEmpty()) {
             for(long k:wanted.toLongArray()) wake((int)(k>>32),(int)k);
             wanted.clear();
         }
         spread();
+    }
+    /** One tile per tick has its ground read again: somebody may have built a wall there, or dug a canal. */
+    private void look(Tile t) {
+        if(!ground.read(t.x,t.z,depth)) return;
+        boolean same=true;
+        for(int i=0;i<depth.length && same;i++) same=t.bed[i]==Math.min(DEEP,depth[i]);
+        if(same) return;
+        for(int i=0;i<depth.length;i++) {
+            t.bed[i]=Math.min(DEEP,depth[i]);
+            if(depth[i]>0) continue;
+            int c=at(i&15,i>>4);
+            t.h[c]=t.was[c]=t.foam[c]=0;
+        }
+        faces(t);
+        for(var n:new Tile[]{t.west,t.east,t.north,t.south}) if(n!=null) faces(n);
     }
     /** Second half: the water moves. Any thread, as long as nobody else is here. */
     public void advance() {
