@@ -39,6 +39,24 @@ public final class SurfMath {
         return 0.16 + 0.44 * Math.min(depth, 3.2);
     }
 
+    /**
+     * Height of a crest over the sea around it.
+     * @param pose pose of its outline, see {@link SurfShape}
+     * @param broken how much of the broken wave is left, 0 before it falls
+     */
+    public static double standing(double offshore, double depth, double pose, double broken) {
+        double height = offshore * growth(depth);
+        if (broken <= 0) return height;
+        double low = Math.min(height, depth + 0.45), spent = smooth(3.2, 5, pose);
+        low += (Math.min(low, boreHeight(depth)) - low) * spent;
+        return height + (low - height) * broken;
+    }
+
+    /** What is left of a crest by the seconds since it reached the shoreline, where the swash takes over. */
+    public static double landed(double age) {
+        return 1 - smooth(-0.05, 0.9, age);
+    }
+
     /** Uneven crests: each wave is taller in some places than in others. Repeated in surf.glsl. */
     public static double unevenness(double x, double z, double seed) {
         return 1 + 0.17 * Math.sin(x * 0.083 + z * 0.047 + seed * 2.1)

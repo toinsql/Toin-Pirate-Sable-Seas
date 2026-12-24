@@ -1,5 +1,7 @@
 package com.toin.piratesableseas.ocean;
 
+import com.toin.piratesableseas.surf.SurfForces;
+import com.toin.piratesableseas.surf.SurfWater;
 import net.minecraft.world.level.Level;
 
 import java.util.ArrayList;
@@ -1412,8 +1414,7 @@ public final class GerstnerOcean {
     }
 
     public static float getSurfaceActivity(Level level, double x, double z) {
-        // M18 uses this field for shore foam and currents. It adds no physical surface activity.
-        return Math.max(getWaveFactor(level, x, z), 0.0f);
+        return Math.max(getWaveFactor(level, x, z), SurfWater.activity(level, x, z));
     }
 
     /** Converts a raw Gerstner elevation into the final surface height, scaled by the shoreline factor. */
@@ -1433,13 +1434,13 @@ public final class GerstnerOcean {
     public static float getVisualSurfaceHeight(Level level, double x, double z, long worldTime, float partialTick) {
         float factor = getWaveFactor(level, x, z);
         double raw = factor <= 0.0f ? seaLevel : getWaveHeight(x, z, worldTime, partialTick);
-        return toVisualSurfaceHeight(raw, factor);
+        return toVisualSurfaceHeight(raw, factor, SurfWater.height(level, x, z, worldTime, partialTick));
     }
 
     public static float getVisualSurfaceHeightFast(Level level, double x, double z, long worldTime, float partialTick) {
         float factor = getWaveFactor(level, x, z);
         double raw = factor <= 0.0f ? seaLevel : getWaveHeightFast(x, z, worldTime, partialTick);
-        return toVisualSurfaceHeight(raw, factor);
+        return toVisualSurfaceHeight(raw, factor, SurfWater.height(level, x, z, worldTime, partialTick));
     }
 
     public static float getVisualSurfaceHeightRaw(Level level, double x, double z, long worldTime, float partialTick) {
@@ -1453,17 +1454,17 @@ public final class GerstnerOcean {
     }
 
     public static WaveVec3 getSurfaceNormal(Level level, double x, double z, long worldTime, float partialTick) {
-        return dampedSample(level, x, z, worldTime, partialTick).normal();
+        return SurfForces.normal(level, x, z, worldTime, partialTick, dampedSample(level, x, z, worldTime, partialTick).normal());
     }
 
     public static WaveVec3 getWaterFlowVelocity(Level level, double x, double z, long worldTime, float partialTick) {
-        return dampedSample(level, x, z, worldTime, partialTick).velocity();
+        return SurfForces.flow(level, x, z, worldTime, partialTick, dampedSample(level, x, z, worldTime, partialTick).velocity());
     }
 
     /**
      * Full physics sample at (x, z) with shoreline/inland damping applied. {@code displacedY()} of the
-     * returned sample is already the FINAL surface height (identical to {@link #getVisualSurfaceHeight}),
-     * normal/velocity/foam are scaled by the same factor, so physics and rendering always agree.
+     * returned sample is already the FINAL height of the ocean surface, and normal/velocity/foam are scaled by
+     * the same factor, so physics and rendering always agree. The surf of a beach comes on top: {@link SurfWater}.
      */
     public static WaveSample dampedSample(Level level, double x, double z, long worldTime, float partialTick) {
         float factor = getWaveFactor(level, x, z);

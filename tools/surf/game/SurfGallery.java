@@ -226,7 +226,7 @@ public final class SurfGallery {
 
     private static void scene() {
         at(200, l -> say(String.format(Locale.ROOT, "leitura %d chunks %.1f ms, %d tiles resolvidos em %.1f ms, fora da thread do jogo",
-                SurfWorld.chunksRead, SurfWorld.readNanos / 1e6, SurfWorld.tilesSolved, SurfWorld.solveNanos / 1e6)));
+                SurfWorld.chunksRead, SurfWorld.readNanos / 1e6, SurfWorld.tilesSolved, com.toin.piratesableseas.surf.SurfWorker.nanos / 1e6)));
         switch (SCENE) {
             case "praia" -> {
                 look(1, -3, 2.4, -12, 9, 1.0, 10);

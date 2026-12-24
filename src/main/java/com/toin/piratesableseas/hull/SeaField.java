@@ -1,6 +1,7 @@
 package com.toin.piratesableseas.hull;
 
 import com.toin.piratesableseas.ocean.GerstnerOcean;
+import com.toin.piratesableseas.surf.SurfGrid;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -29,6 +30,10 @@ public final class SeaField {
     /** Top of the water blocks themselves, the flat sea that the physics engine knows. */
     public double still;
     public boolean lava;
+    /** The waves of a beach on top of the ocean. Its results are only good while {@link #surf} is true. */
+    public final SurfGrid breakers=new SurfGrid();
+    public boolean surf;
+    private boolean beach,alone;
     private SeaField(ServerLevel level){this.level=level;}
 
     public static SeaField of(ServerLevel level,ServerSubLevel ship){
@@ -46,6 +51,7 @@ public final class SeaField {
     }
     private void solve(double x0,double y0,double z0,double x1,double y1,double z1){
         tick=level.getGameTime();
+        beach=false;
         int sea=level.getSeaLevel();
         ocean=level.dimension()==Level.OVERWORLD && y0<sea+15 && y1>sea-16 && x1-x0<1024 && z1-z0<1024;
         if(!ocean)return;
@@ -58,6 +64,7 @@ public final class SeaField {
             var v=s.velocity();
             nodes[i]=s.displacedY();nodes[i+1]=v.x();nodes[i+2]=v.y();nodes[i+3]=v.z();
         }
+        beach=breakers.solve(level,x0,z0,x1,z1,tick);
     }
     private void wave(double x,double z){
         double a=(x-ox)/step,b=(z-oz)/step;
@@ -75,6 +82,12 @@ public final class SeaField {
         slopeX=((nodes[p+4]-nodes[p])*(1-b)+(nodes[q+4]-nodes[q])*b)/step;
         slopeZ=((nodes[q]-nodes[p])*(1-a)+(nodes[q+4]-nodes[p+4])*a)/step;
     }
+    private void breakers(double x,double z){
+        surf=(beach || alone && breakers.solve(level,x,z,x,z,tick)) && breakers.at(x,z);
+        if(!surf)return;
+        y+=breakers.height;vy+=breakers.rise;
+        slopeX+=breakers.slopeX;slopeZ+=breakers.slopeZ;
+    }
     private double mix(int p,int q,double a,double b){
         return (nodes[p]*(1-a)+nodes[p+4]*a)*(1-b)+(nodes[q]*(1-a)+nodes[q+4]*a)*b;
     }
@@ -90,7 +103,7 @@ public final class SeaField {
             int own=pos.getY();
             boolean backed=chunk.getFluidState(pos.setY(sea-1)).is(FluidTags.WATER);
             pos.setY(own);
-            if(backed){lava=false;still=sea;wave(x,z);return true;}
+            if(backed){lava=false;still=sea;wave(x,z);breakers(x,z);return true;}
         }
         for(int i=0;i<4 && state.isEmpty();i++)state=chunk.getFluidState(pos.move(Direction.DOWN));
         lava=state.is(FluidTags.LAVA);
@@ -108,7 +121,7 @@ public final class SeaField {
             state=above;top++;
         }
         y=top+state.getOwnHeight();still=top+1;
-        vx=vy=vz=slopeX=slopeZ=0;
+        vx=vy=vz=slopeX=slopeZ=0;surf=false;
         return true;
     }
     /** One lookup without a hull, for rare callers. */
@@ -116,6 +129,7 @@ public final class SeaField {
         var field=new SeaField(level);
         field.tick=level.getGameTime();
         field.ocean=level.dimension()==Level.OVERWORLD;
+        field.alone=true;
         return field;
     }
 }

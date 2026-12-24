@@ -1,6 +1,6 @@
 package com.toin.piratesableseas.surf;
 
-/** Tells the older shore foam where the surf draws its own. Read on the render thread. */
+/** Tells the older shore foam where the surf draws its own, and the physics of this screen which waves it shows. */
 public final class SurfPresence {
     private static volatile SurfField field;
 
@@ -8,6 +8,8 @@ public final class SurfPresence {
 
     public static void show(SurfField shown) {
         field = shown;
+        SurfWater.CLIENT.owner = Thread.currentThread();
+        SurfWater.CLIENT.field = shown;
     }
 
     public static boolean at(double x, double z) {

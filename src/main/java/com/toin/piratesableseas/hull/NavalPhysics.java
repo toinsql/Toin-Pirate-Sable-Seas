@@ -18,6 +18,8 @@ public final class NavalPhysics {
     private static final double DT=.05,HEAVE=.27,SLOPE=.5;
     /** Seconds over which one hull's answer to passing waves is averaged. */
     private static final double SWELL=5;
+    /** Pull of a breaking wave on the hull in it, per second. */
+    private static final double BORE=1.4;
     private static final Map<ServerSubLevel,State> states=new WeakHashMap<>();
     private static final class State {
         double protection;
@@ -128,6 +130,17 @@ public final class NavalPhysics {
                 h.getAngularVelocity(new Vector3d()).mul(-.3));
         return true;
     }
+    /** Tumbling water runs into the hull and drags along what it hits, never faster than it runs itself. */
+    private static void breaker(com.toin.piratesableseas.surf.SurfGrid surf,double water,double mass,Vector3d r,Vector3d v,Vector3d w,Forces out){
+        double bore=Math.hypot(surf.boreX,surf.boreZ);
+        if(bore<.05)return;
+        double x=surf.boreX/bore,z=surf.boreZ/bore;
+        double closing=bore-(v.x+w.y*r.z-w.z*r.y)*x-(v.z+w.x*r.y-w.y*r.x)*z;
+        if(closing<=0)return;
+        // A hull that sits deep holds more water than it weighs when a crest climbs it. Its share stays under half a g.
+        double f=Math.min(BORE*closing,5)*Math.min(water,mass);
+        out.add(r.x,r.y,r.z,f*x,0,f*z);
+    }
     public static boolean tick(ServerLevel l,ServerSubLevel ship){
         var map=HullInteriorManager.getOrCompute(l,ship,l.getGameTime());
         var data=ship.getMassTracker();
@@ -148,9 +161,9 @@ public final class NavalPhysics {
         var state=states.computeIfAbsent(ship,k->new State());
         state.exposed=null;
         var water=new Forces(); var lava=new Forces();
-        double wet=0,front=0,side=0,wetLava=0,total=0;
+        double wet=0,front=0,side=0,wetLava=0,total=0,mass=data.getMass();
         // Stiffness and damping of the waterline, used to keep light rafts stable at 20 ticks per second.
-        double stiff=0,damp=0,stiffTurn=0,dampTurn=0,rise=0,flowX=0,flowZ=0,solid=0,awash=0,slideX=0,slideZ=0;
+        double stiff=0,damp=0,stiffTurn=0,dampTurn=0,rise=0,flowX=0,flowZ=0,solid=0,awash=0,slideX=0,slideZ=0,surfX=0,surfZ=0;
         var sea=SeaField.of(l,ship);
         double scale=Math.abs(t[7]*t[8]*t[9]);
         double ux=Math.abs(up.x*t[7]),uy=Math.abs(up.y*t[8]),uz=Math.abs(up.z*t[9]);
@@ -178,6 +191,10 @@ public final class NavalPhysics {
                 stiff+=k;stiffTurn+=k*arm;
             }
             total+=dv;rise+=dv*sea.vy;
+            if(sea.surf){
+                surfX+=dv*sea.breakers.flowX;surfZ+=dv*sea.breakers.flowZ;
+                breaker(sea.breakers,density*dv,mass,r,v,w,water);
+            }
             if(sea.lava) {
                 wetLava+=dv;
                 for(var cell:c.cold){
@@ -240,6 +257,11 @@ public final class NavalPhysics {
             relative.sub(current.vx()*20,0,current.vz()*20);
             flowX=current.vx()*20;flowZ=current.vz()*20;
         }
+        if(surfX!=0 || surfZ!=0){
+            surfX/=total;surfZ/=total;
+            relative.sub(surfX,0,surfZ);
+            flowX+=surfX;flowZ+=surfZ;
+        }
         var bow=q.transform(shape.longZ?new Vector3d(0,0,1):new Vector3d(1,0,0));
         bow.y=0;
         if(bow.lengthSquared()>.0001){
@@ -255,7 +277,6 @@ public final class NavalPhysics {
             var drag=q.transform(data.getInertiaTensor().transform(spin));
             water.moment.fma(-1.2*Math.min(1,total/data.getMass()),drag);
         }
-        double mass=data.getMass();
         if(total>0){
             rise/=total;
             // A hull rides each wave but takes no lasting way from them. Light boats would outrun the current otherwise.

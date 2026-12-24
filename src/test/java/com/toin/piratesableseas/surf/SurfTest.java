@@ -8,12 +8,12 @@ import org.junit.jupiter.api.Test;
 
 class SurfTest {
     /** Depth of water, or minus the height of the ground above the sea plane in sixteenths, or null without a chunk. */
-    private interface Land { Integer at(int x, int z); }
+    interface Land { Integer at(int x, int z); }
 
     /** Sea towards -z that deepens by one block every five, and a beach that rises by one every eight. */
-    private static final Land BEACH = (x, z) -> z < 0 ? Math.min(15, 1 + -z / 5) : -(z / 8) * 16;
+    static final Land BEACH = (x, z) -> z < 0 ? Math.min(15, 1 + -z / 5) : -(z / 8) * 16;
 
-    private static SurfTile solve(Land land, int tx, int tz) {
+    static SurfTile solve(Land land, int tx, int tz) {
         return solve(land, tx, tz, true);
     }
 

@@ -61,6 +61,62 @@ public final class SurfShape {
             0, 1, 2, 3, 3.6, 4.3, 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10, 10.6, 11.2, 12, 12.8, 13.5, 14.2, 15});
     public static final SurfShape FAR = new SurfShape(new double[] {0, 1.5, 3, 4.3, 5, 6, 7, 8, 9.5, 11.2, 12.8, 14.2, 15});
 
+    /** How far the outline is kept in front of the crest, in heights, and in how many steps. The back is one back length. */
+    private static final double AHEAD = 4.3;
+    private static final int CUTS = 64;
+    private static final float[] FACE = new float[ROWS * (CUTS + 1)], HEEL = new float[FACE.length];
+    static {
+        double[] behind = new double[CUTS + 1];
+        for (int k = 0; k <= CUTS; k++) {
+            behind[k] = 5;
+            while (behind[k] > 0 && curve(BACK, behind[k]) < k / (double) CUTS) behind[k] -= 0.01;
+        }
+        // Only the six drawn poses have a clear inside. Between them the body swells from one to the next.
+        var drawn = new double[(int) LAST + 1][CUTS + 1];
+        for (int pose = 0; pose <= LAST; pose++) {
+            double x0 = FRONT[pose][5], y0 = UP[pose][5];
+            for (int k = 0; k <= CUTS; k++) drawn[pose][k] = k * AHEAD / CUTS <= x0 ? y0 : 9;
+            for (double at = 5.04; at < 15.02; at += 0.04) {
+                double x1 = curve(FRONT[pose], Math.min(at, 15)), y1 = curve(UP[pose], Math.min(at, 15));
+                for (int k = Math.max(0, (int) Math.ceil(Math.min(x0, x1) * CUTS / AHEAD)); k <= CUTS && k * AHEAD / CUTS <= Math.max(x0, x1); k++)
+                    drawn[pose][k] = Math.min(drawn[pose][k], Math.max(0, x1 == x0 ? y1 : y0 + (y1 - y0) * (k * AHEAD / CUTS - x0) / (x1 - x0)));
+                x0 = x1;
+                y0 = y1;
+            }
+            for (int k = 0; k <= CUTS; k++) if (drawn[pose][k] > 2) drawn[pose][k] = 0;
+        }
+        for (int row = 0; row < ROWS; row++) {
+            double pose = row / (double) STEP;
+            int a = Math.min((int) pose, (int) LAST - 1), base = row * (CUTS + 1);
+            for (int k = 0; k <= CUTS; k++) {
+                HEEL[base + k] = (float) Math.max(0, blend(UP, pose, behind[k]));
+                FACE[base + k] = (float) (drawn[a][k] + (drawn[a + 1][k] - drawn[a][k]) * share(pose, a));
+            }
+        }
+    }
+
+    /** Height of the body of the wave in front of its crest, by the distance in crest heights. The lip hangs over it. */
+    static double face(double pose, double ahead) {
+        return cut(FACE, pose, ahead * (CUTS / AHEAD));
+    }
+
+    /** Height behind the crest, by the distance in back lengths. */
+    static double heel(double pose, double behind) {
+        return cut(HEEL, pose, behind * CUTS);
+    }
+
+    private static double cut(float[] outline, double pose, double at) {
+        int k = (int) at;
+        if (k >= CUTS) return 0;
+        int i = (int) (Math.clamp(pose, 0, LAST) * STEP + 0.5) * (CUTS + 1) + k;
+        return outline[i] + (outline[i + 1] - outline[i]) * (at - k);
+    }
+
+    /** Length of the back of a crest in blocks. */
+    static double back(double pose, double height) {
+        return 2.4 + (2.1 - 0.12 * pose) * height;
+    }
+
     private SurfShape(double[] at) {
         points = at.length;
         back = new float[ROWS * points];
@@ -97,10 +153,15 @@ public final class SurfShape {
         return (int) (Math.clamp(pose, 0, LAST) * STEP + 0.5) * points;
     }
 
+    /** How far a pose is on its way from the drawn one before it to the next. */
+    private static double share(double pose, int before) {
+        double t = pose - before, s = t * t * (3 - 2 * t);
+        return before == 2 ? t : 0.5 * (s + t);
+    }
+
     private static double blend(double[][] poses, double pose, double at) {
         int a = Math.min((int) pose, poses.length - 2);
-        double t = pose - a;
-        double s = t * t * (3 - 2 * t), e = a == 2 ? t : 0.5 * (s + t);
+        double e = share(pose, a);
         return curve(poses[a], at) * (1 - e) + curve(poses[a + 1], at) * e;
     }
 

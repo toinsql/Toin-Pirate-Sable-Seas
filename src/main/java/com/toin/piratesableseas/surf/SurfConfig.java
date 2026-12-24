@@ -8,8 +8,8 @@ public final class SurfConfig {
     static final ModConfigSpec SERVER;
     /** What each player picks for their own machine. */
     static final ModConfigSpec CLIENT;
-    private static final ModConfigSpec.BooleanValue enabled, wetGround, spray, glow;
-    private static final ModConfigSpec.DoubleValue height, volume;
+    private static final ModConfigSpec.BooleanValue enabled, physics, capsize, wetGround, spray, glow;
+    private static final ModConfigSpec.DoubleValue height, current, volume;
     private static final ModConfigSpec.IntValue distance;
 
     static {
@@ -17,6 +17,9 @@ public final class SurfConfig {
         enabled = s.comment("Ondas que quebram na praia / waves that break on the beach.").define("enabled", true);
         height = s.comment("Multiplica a altura das ondas na praia. O vento e o clima continuam valendo.")
                 .defineInRange("wave_height", 1.0, 0.1, 2.0);
+        physics = s.comment("As ondas da praia levantam, puxam e empurram jogador, bicho, item, barco e navio.").define("physics", true);
+        current = s.comment("Força do puxão e do empurrão da água.").defineInRange("current", 1.0, 0.0, 2.0);
+        capsize = s.comment("Onda que quebra de lado vira o barco pequeno e joga quem está nele na água.").define("capsize_boats", true);
         SERVER = s.build();
         var c = new ModConfigSpec.Builder();
         distance = c.comment("Até quantos blocos da câmera as ondas e a areia molhada aparecem.").defineInRange("distance", 128, 32, 160);
@@ -31,6 +34,9 @@ public final class SurfConfig {
 
     public static boolean on() { return !SERVER.isLoaded() || enabled.get(); }
     public static double height() { return SERVER.isLoaded() ? height.get() : 1; }
+    public static boolean physics() { return on() && (!SERVER.isLoaded() || physics.get()); }
+    public static double current() { return SERVER.isLoaded() ? current.get() : 1; }
+    public static boolean capsize() { return !SERVER.isLoaded() || capsize.get(); }
     public static int distance() { return CLIENT.isLoaded() ? distance.get() : 128; }
     public static boolean wetGround() { return !CLIENT.isLoaded() || wetGround.get(); }
     public static boolean spray() { return !CLIENT.isLoaded() || spray.get(); }

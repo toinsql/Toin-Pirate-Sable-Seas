@@ -1,46 +1,24 @@
 package com.toin.piratesableseas.client;
 
 import com.toin.piratesableseas.ocean.GerstnerOcean;
-import com.toin.piratesableseas.ocean.OceanEnvironment;
 import com.toin.piratesableseas.surf.*;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.ArrayDeque;
-import java.util.Arrays;
 import java.util.concurrent.ConcurrentLinkedQueue;
-import java.util.concurrent.Executor;
-import java.util.concurrent.Executors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.LevelChunk;
 
 /**
  * Keeps the surf around the camera solved. Loaded chunks are read once in small slices of a tick and again only
  * where a block changed. The solving happens on a thread of its own, at the lowest priority.
  */
 public final class SurfWorld {
-    /** Highest ground above the sea plane the water could ever climb. */
-    private static final int RISE = 4;
     private static final long READ_BUDGET = 350_000;
     private static final int NEAR_CHUNKS = 49, CHUNKS_PER_TICK = 160, REACH = 18;
     private static final int SETTLE = 5, LATEST = 40, SOLVING = 2;
-
-    /** The part of a chunk the surf depends on. */
-    private static final class Columns {
-        final byte[] depth = new byte[256], top = new byte[256];
-        /** One bit per biome cell of four by four columns. */
-        int ocean;
-        LevelChunk chunk;
-        boolean stale;
-
-        boolean same(Columns o) {
-            return o != null && ocean == o.ocean && Arrays.equals(depth, o.depth) && Arrays.equals(top, o.top);
-        }
-    }
 
     /** One tile on screen or on its way. */
     static final class Slot {
@@ -69,19 +47,15 @@ public final class SurfWorld {
 
     static final SurfField FIELD = new SurfField();
     static final Long2ObjectOpenHashMap<Slot> SLOTS = new Long2ObjectOpenHashMap<>();
-    private static final Long2ObjectOpenHashMap<Columns> CHUNKS = new Long2ObjectOpenHashMap<>();
+    private static final Long2ObjectOpenHashMap<SurfColumns> CHUNKS = new Long2ObjectOpenHashMap<>();
     private static final ConcurrentLinkedQueue<Solved> DONE = new ConcurrentLinkedQueue<>();
     private static final ArrayDeque<SurfTerrain> WINDOWS = new ArrayDeque<>();
-    private static final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
     /** Chunk offsets from the camera, nearest first. */
     private static final int[] SPIRAL = spiral();
-    private static Executor worker;
-    private static SurfSolver solver;
     private static ClientLevel level;
     private static int clock, cursor, solving, generation, sea = 63;
     /** Time spent, for the performance log. */
     static long readNanos;
-    static volatile long solveNanos;
     static int chunksRead, tilesSolved;
 
     private SurfWorld() {}
@@ -116,7 +90,7 @@ public final class SurfWorld {
 
     /** Called for every block change the client sees. */
     public static void edited(BlockPos at) {
-        if (level == null || at.getY() < sea - SurfTerrain.MAX_DEPTH - 1 || at.getY() > sea + RISE + 2) return;
+        if (level == null || !SurfColumns.matters(at.getY(), sea)) return;
         var columns = CHUNKS.get(ChunkPos.asLong(at.getX() >> 4, at.getZ() >> 4));
         if (columns == null) return;
         columns.stale = true;
@@ -180,64 +154,11 @@ public final class SurfWorld {
         }
         if (known != null && known.chunk == chunk && !known.stale) return true;
         if (System.nanoTime() - start > READ_BUDGET) return false;
-        var next = columns(chunk);
+        var next = SurfColumns.read(chunk, sea);
         if (!next.same(known)) touch(cx, cz);
         CHUNKS.put(key, next);
         chunksRead++;
         return true;
-    }
-
-    private static Columns columns(LevelChunk chunk) {
-        var out = new Columns();
-        out.chunk = chunk;
-        int x0 = chunk.getPos().getMinBlockX(), z0 = chunk.getPos().getMinBlockZ();
-        for (int i = 0; i < 16; i++) {
-            var biome = chunk.getNoiseBiome((x0 >> 2) + (i >> 2), sea - 1 >> 2, (z0 >> 2) + (i & 3));
-            if (OceanEnvironment.isStrictOceanBiome(biome)) out.ocean |= 1 << i;
-        }
-        for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) {
-            int i = x * 16 + z;
-            pos.set(x0 + x, sea - 1, z0 + z);
-            if (water(chunk)) {
-                int least = 1, most = SurfTerrain.MAX_DEPTH;
-                while (least < most) {
-                    int middle = least + most + 1 >> 1;
-                    pos.setY(sea - middle);
-                    if (water(chunk)) least = middle; else most = middle - 1;
-                }
-                out.depth[i] = (byte) least;
-            } else {
-                out.top[i] = top(chunk);
-            }
-        }
-        return out;
-    }
-
-    private static boolean water(LevelChunk chunk) {
-        return chunk.getFluidState(pos).is(FluidTags.WATER);
-    }
-
-    private static byte top(LevelChunk chunk) {
-        int top = SurfTerrain.BLOCKED;
-        for (int up = 0; up <= RISE; up++) {
-            pos.setY(sea - 1 + up);
-            int height = height(chunk, chunk.getBlockState(pos));
-            if (height < 0) return (byte) top;
-            top = (up - 1) * SurfTerrain.UNITS + height;
-            if (height < SurfTerrain.UNITS) return (byte) top;
-        }
-        return SurfTerrain.BLOCKED;
-    }
-
-    /** Height of the block's top in sixteenths if it covers its whole cell, -1 for plants, posts and air. */
-    private static int height(LevelChunk chunk, BlockState state) {
-        if (state.isAir()) return -1;
-        if (state.isCollisionShapeFullBlock(chunk, pos)) return SurfTerrain.UNITS;
-        var shape = state.getCollisionShape(chunk, pos);
-        if (shape.isEmpty()) return -1;
-        var box = shape.bounds();
-        if (box.minX > 0.13 || box.maxX < 0.87 || box.minZ > 0.13 || box.maxZ < 0.87) return -1;
-        return Math.clamp(Math.round(box.maxY * SurfTerrain.UNITS), 1, SurfTerrain.UNITS);
     }
 
     /** The tiles that read this chunk have to be solved again. */
@@ -289,36 +210,9 @@ public final class SurfWorld {
 
     private static void submit(Slot slot) {
         var window = WINDOWS.isEmpty() ? new SurfTerrain(SurfSolver.W) : WINDOWS.pop();
-        int chunks = SurfSolver.W / 16, x0 = slot.x - SurfSolver.MARGIN >> 4, z0 = slot.z - SurfSolver.MARGIN >> 4;
-        for (int cx = 0; cx < chunks; cx++) for (int cz = 0; cz < chunks; cz++) {
-            var columns = CHUNKS.get(ChunkPos.asLong(x0 + cx, z0 + cz));
-            for (int x = 0; x < 16; x++) {
-                int to = window.index(cx * 16 + x, cz * 16);
-                if (columns == null) {
-                    Arrays.fill(window.depth, to, to + 16, SurfTerrain.UNLOADED);
-                    Arrays.fill(window.ocean, to, to + 16, false);
-                    continue;
-                }
-                System.arraycopy(columns.depth, x * 16, window.depth, to, 16);
-                System.arraycopy(columns.top, x * 16, window.top, to, 16);
-                for (int z = 0; z < 16; z++) window.ocean[to + z] = (columns.ocean >> (x >> 2) * 4 + (z >> 2) & 1) != 0;
-            }
-        }
-        if (worker == null) worker = Executors.newSingleThreadExecutor(Thread.ofPlatform().daemon()
-                .priority(Thread.MIN_PRIORITY).name("Sable Seas surf").factory());
+        SurfColumns.window(CHUNKS, slot.x, slot.z, window);
         int when = generation;
-        worker.execute(() -> {
-            long start = System.nanoTime();
-            SurfTile tile = null;
-            try {
-                if (solver == null) solver = new SurfSolver();
-                tile = solver.solve(window, slot.x, slot.z);
-            } catch (RuntimeException broken) {
-                com.mojang.logging.LogUtils.getLogger().error("Surf at {} {} could not be solved", slot.x, slot.z, broken);
-            }
-            solveNanos += System.nanoTime() - start;
-            DONE.add(new Solved(slot, tile, window, when));
-        });
+        SurfWorker.solve(window, slot.x, slot.z, tile -> DONE.add(new Solved(slot, tile, window, when)));
     }
 
     /** Takes over what the worker finished and builds at most one beach per tick. */

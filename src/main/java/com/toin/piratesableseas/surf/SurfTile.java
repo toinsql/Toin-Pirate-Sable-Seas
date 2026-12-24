@@ -13,12 +13,12 @@ public final class SurfTile {
 
     public final int x, z;
     /** Seconds a crest still needs to reach the shoreline. Negative past it, NaN where there is no surf. */
-    public final float[] time = new float[N * N];
+    public final float[] time;
     /** Blocks to the shoreline along the crest's path. */
-    public final float[] distance = new float[N * N];
-    public final float[] depth = new float[N * N];
+    public final float[] distance;
+    public final float[] depth;
     /** A wave of offshore height H breaks where H times this value passes 1. Never falls towards the beach. */
-    public final float[] shoaling = new float[N * N];
+    public final float[] shoaling;
     /** Offshore heights that the breaking of a wave is solved for, each a quarter taller than the one before. */
     static final int LEVELS = 12;
     private static final double LOWEST = 0.3, OCTAVE = Math.log(1.25);
@@ -28,20 +28,20 @@ public final class SurfTile {
     /** For each corner and level: how much of the broken wave is left. Over deeper water it calms down and stands up again. */
     byte[] kept = new byte[0];
     /** 0 in ponds, rivers and harbours, 1 on a coast with room for the swell to grow. */
-    public final float[] energy = new float[N * N];
+    public final float[] energy;
     /** Share of the offshore height a wave has here: the energy, fading out where the beach is not felt yet. */
-    public final float[] swell = new float[N * N];
+    public final float[] swell;
     /** How much taller the water depth makes it. */
-    public final float[] growth = new float[N * N];
+    public final float[] growth;
     /** Blocks per second of a crest here. */
-    public final float[] speed = new float[N * N];
+    public final float[] speed;
     /** Density of the thin lines of old foam that show the water moving. */
-    public final float[] lines = new float[N * N];
+    public final float[] lines;
     /** Unit vector towards the beach. */
-    public final float[] toX = new float[N * N];
-    public final float[] toZ = new float[N * N];
-    public final float[] binMin = new float[BINS * BINS];
-    public final float[] binMax = new float[BINS * BINS];
+    public final float[] toX;
+    public final float[] toZ;
+    public final float[] binMin;
+    public final float[] binMax;
     public boolean hasWaves;
 
     /** Cells within reach of the swash, and the last few blocks of water before them. */
@@ -64,9 +64,36 @@ public final class SurfTile {
     public float[] cliffOut = new float[0];
     public float[] cliffEnergy = new float[0];
 
+    /** Position in the lists above of each column of the tile plus one, 0 where the swash never comes. */
+    short[] shoreAt = new short[0];
+    /** Free for the owner: when somebody last asked for it. */
+    int used;
+
     public SurfTile(int x, int z) {
+        this(x, z, N * N, BINS * BINS);
+    }
+
+    private SurfTile(int x, int z, int corners, int bins) {
         this.x = x;
         this.z = z;
+        time = new float[corners];
+        distance = new float[corners];
+        depth = new float[corners];
+        shoaling = new float[corners];
+        energy = new float[corners];
+        swell = new float[corners];
+        growth = new float[corners];
+        speed = new float[corners];
+        lines = new float[corners];
+        toX = new float[corners];
+        toZ = new float[corners];
+        binMin = new float[bins];
+        binMax = new float[bins];
+    }
+
+    /** A square without surf, in next to no memory. */
+    static SurfTile still(int x, int z) {
+        return new SurfTile(x, z, 0, 0);
     }
 
     public static int corner(int x, int z) {
@@ -118,6 +145,8 @@ public final class SurfTile {
             lines[c] = 0.17f * swell[c] * (float) SurfMath.smooth(-0.5, 1.6, place);
         }
         bins();
+        shoreAt = new short[shoreCount == 0 ? 0 : SIZE * SIZE];
+        for (int i = 0; i < shoreCount; i++) shoreAt[shoreCell[i] / N * SIZE + shoreCell[i] % N] = (short) (i + 1);
     }
 
     private void bins() {

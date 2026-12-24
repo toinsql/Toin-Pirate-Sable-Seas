@@ -191,15 +191,9 @@ public final class SurfMesher {
         frameToX[f] = (float) toX;
         frameToZ[f] = (float) toZ;
         double depth = mix(tile.depth, a, b, s), strain = offshore * mix(tile.shoaling, a, b, s);
-        double height = offshore * SurfMath.growth(depth);
         double rung = SurfTile.level(offshore), fallen = tile.fell(a, rung) * (1 - s) + tile.fell(b, rung) * s;
         double left = fallen <= 0 ? 0 : tile.kept(a, rung) * (1 - s) + tile.kept(b, rung) * s, pose = pose(fallen, strain);
-        if (left > 0) {
-            double low = Math.min(height, depth + 0.45), spent = SurfMath.smooth(3.2, 5, pose);
-            low += (Math.min(low, SurfMath.boreHeight(depth)) - low) * spent;
-            height += (low - height) * left;
-        }
-        if (real < SHORE) height *= 1 - SurfMath.smooth(-SHORE, LANDING, -real);
+        double height = SurfMath.standing(offshore, depth, pose, left) * SurfMath.landed(-real);
         framePose[f] = (float) pose;
         frameHeight[f] = height < 0.07 ? 0 : (float) height;
         if (height < 0.07) height = 0.001;
@@ -210,7 +204,7 @@ public final class SurfMesher {
         float keep = (float) left;
         double stand = calming ? rising(-fallen, strain) : 0, mean = calming ? stand + (pose - stand) * left : pose;
         int row = shape.row(pose), other = calming ? shape.row(stand) : 0, base = f * P;
-        double back = 2.4 + (2.1 - 0.12 * mean) * height;
+        double back = SurfShape.back(mean, height);
         double sea0 = sea.height(wx - toX * back, wz - toZ * back), sea1 = sea.height(wx, wz);
         double reach = 2.2 * height, sea2 = sea.height(wx + toX * reach, wz + toZ * reach);
         double rough = SurfMath.smooth(3.1, 4, pose) * height * left, seconds = train.seconds;
