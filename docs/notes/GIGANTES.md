@@ -19,6 +19,8 @@ Cada criatura é uma malha de peças convexas presas a ossos. As mesmas faces s�
 
 Na água não há gravidade que segure o pé: `Footing.take` mantém quem já estava em cima preso à peça (`held`) até a pessoa apertar o pulo ou levar um golpe, e segura a correnteza de quem está parado. Só o cliente do próprio jogador decide isso.
 
+`Giants` guarda a lista dos corpos sólidos. O NeoForge avisa quando a entidade sai da área carregada, mas não quando ela volta sem ter sido guardada, então cada gigante se inscreve de novo a cada tique (`Giants.enter`). Sem isso ele voltava pra tela sem corpo. A cena `memoria` prova.
+
 ## Navios
 
 `Ships.meet` compara as peças do corpo com os blocos do sublevel a cada tick, empurra os dois conforme a massa e quebra blocos acima de certa força. Golpes usam `Ships.smash`, que respeita a resistência do bloco e a configuração. Água entra por `ShipFloodManager`.

@@ -155,7 +155,15 @@ final class GiantScenes {
         return n;
     }
     private static String flood(ServerLevel l) { var h=com.toin.piratesableseas.flood.ShipFloodManager.status(l,vessel().getUniqueId().toString()); return h==null || h.interiorCells()==0?"?":String.format(Locale.ROOT,"%.2f",h.volume()/h.interiorCells()); }
-    /** Aboard the ghost five times over, while it lies in wait and while it charges through the ship. */
+    /** The screen shows a charging ship several blocks behind where the server has it, so a jump by the server's numbers can land in the sea. */
+    private static void again(ServerLevel l) {
+        if(Footing.aboard(g.solid,hero(l).getBoundingBox()) && hero(l).getY()>g.sea()+3) return;
+        var c=g.at("deck");
+        double top=g.solid.top(c.x-.3,c.z-.3,c.x+.3,c.z+.3,g.getY()+4,g.getY()+9,null);
+        play(l,new Vec3(c.x,top+.2,c.z),GameType.SURVIVAL);
+        hero(l).setInvulnerable(true);
+    }
+    /** Aboard the ghost six times over, while it lies in wait and while it charges through the ship. */
     private static void boarding() {
         event("navio_fantasma");
         cut(450);
@@ -176,6 +184,8 @@ final class GiantScenes {
                 say(String.format(Locale.ROOT,"abordo %d.%d eu %.2f %.2f %.2f v %.2f %.2f %.2f chão %b peça %d dono %b | servidor eu %.2f %.2f %.2f | navio %.2f %.2f %.2f rumo %.1f ato %d | visto %s",n,l.getGameTime()-begun,me.getX(),me.getY(),me.getZ(),me.getDeltaMovement().x,me.getDeltaMovement().y,me.getDeltaMovement().z,me.onGround(),Footing.piece,Footing.under!=null,
                         hero(l).getX(),hero(l).getY(),hero(l).getZ(),g.getX(),g.getY(),g.getZ(),g.m.yaw,g.act(),c==null?"nada":String.format(Locale.ROOT,"%.2f %.2f %.2f rumo %.1f",c.getX(),c.getY(),c.getZ(),c.m.yaw)));
             });
+            at(t+8,GiantScenes::again);
+            at(t+16,GiantScenes::again);
             every(t+20,t+150,1,l->notes.merge(Footing.aboard(g.solid,hero(l).getBoundingBox())?"on":"off",1,(a,b)->(int)a+(int)b));
             shot(t+30,"abordo"+k+"a"); shot(t+80,"abordo"+k+"b");
             at(t+151,l->check("de pé no navio fantasma, "+(n%2==0?"em investida":"à espreita"),(int)notes.get("on")>120,notes.get("on")+" ticks em cima, "+notes.get("off")+" fora"));
@@ -192,6 +202,8 @@ final class GiantScenes {
             play(l,new Vec3(c.x,top+.2,c.z),GameType.SURVIVAL);
             hero(l).setInvulnerable(true);
         });
+        at(t+8,GiantScenes::again);
+        at(t+16,GiantScenes::again);
         at(t+2,l->Minecraft.getInstance().execute(()->Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON)));
         for(int i=1;i<=4;i++) shot(t+i*30,"abordo"+i);
         every(t+25,t+140,1,l->notes.merge(Footing.aboard(g.solid,hero(l).getBoundingBox())?"on":"off",1,(a,b)->(int)a+(int)b));
