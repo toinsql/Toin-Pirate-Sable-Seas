@@ -13,6 +13,9 @@ Guia de quem usa: [A frota](../FROTA_NPC.md). Feito em `frota-npc`, a partir de 
 - `Thieves` tem quatro fases: passear, chegar, a bordo e fugir. `Robbery` responde o que dá pra levar.
 
 - `Housekeeping` cuida do que ninguém manda: fogo, sino, velas de cera e peças que sumiram. `Blueprint` é a planta de cada modelo, lida uma vez da estrutura e dividida por todos os navios iguais. Fica de fora o que é máquina, canhão, baú e o leme colado no rolamento.
+- Furo ou água embaixo do convés de barco pequeno não tem descida. `DeckMap.reach` procura até 7 blocos acima e o serviço é feito dali, como se levantassem uma tábua. Antes disso esses furos nunca eram tapados.
+- `CrewShip.fill` tira gente do posto parado quando não sobra ninguém. Sem isso, no barco de pesca todo mundo tinha posto fixo e nada era consertado.
+- Quando a verga cai, os guinchos e cunhos soltam o cabo. `CrewRig.loose` acha quem ficou sem linha e o carpinteiro amarra de novo com os dados da planta.
 - `Station.Capstan` usa a âncora que já existe no mod. `AnchorBlockEntity` ganhou cinco métodos pra isso (`drop`, `lean`, `rig`, `handle` e o trabalho somado no tick) e continua igual pro jogador. O navio com âncora no chão não recebe empurrão do piloto.
 - A âncora fica na proa em cima da borda, com o cabo saindo pelas guias acima da linha d'água. Guia tem furo de verdade, então abaixo da água ela alaga o porão.
 

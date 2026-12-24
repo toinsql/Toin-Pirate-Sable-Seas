@@ -70,6 +70,8 @@ final class SeaPilot {
         careful=true;
         destination=null;
     }
+    /** She was lying at anchor when the world was saved. */
+    void rest() { idle=100; }
     /** Time to let the anchor hold her: nowhere to go, nobody around who bites, and a bottom the chain can reach. */
     boolean riding() { return idle>70 && crew.quarry==null && !crew.alarmed() && crew.fleet.chart.depth(crew.position().x,crew.position().z)<40; }
     private boolean mooring() { return spot!=null && crew.level.getGameTime()-moored<20; }

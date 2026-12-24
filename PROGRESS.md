@@ -9,6 +9,7 @@ Em `frota-npc`, a partir de `5b5957aa` (`navios-tripulados`). [Guia, roubo e com
 - Tripulação pula de um navio pro outro (`Gangway`), anda no convés alheio e volta. O piloto encosta e fica do lado.
 - Roubo é uma peça trocável: `Robbery` decide o que, quanto e o que acontece. Troca por arquivo, por config pra todos ou por evento, com comandos e tags pra quem não quer código.
 - Pedido de socorro, guarda que responde, jogador procurado, escolta em formação e cartas entre jogadores, salvos em `SeaLedger`.
+- A tripulação de todo navio conserta e usa o que tem a bordo: tapa furo (também embaixo do convés de barco pequeno), tira água, repõe tábua, mastro e verga com vela e cabos, costura vela, apaga fogo, toca o sino, acende velas à noite, abre e fecha porta e escotilha, larga e recolhe a âncora. Cada um tem caso no teste `navios:oficio` ou `navios:escotilha`.
 - Mudou em arquivos que já existiam: a lista está em `docs/notes/FROTA.md`.
 
 ## 24/12/2026 — Casco, navios, ondas e monstros juntos na 0.10.0

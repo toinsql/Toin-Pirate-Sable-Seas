@@ -54,7 +54,7 @@ Vale pra todos os navios com tripulação, dos 14 ao corsário. Cada linha tem u
 | Timão e leme | O timoneiro gira a roda, e o leme gira junto |
 | Guincho e escota | Abrem, recolhem e giram as velas com o vento |
 | Canhão | Limpam, carregam, miram e atiram |
-| Âncora | Largam quando param, e à noite se o fundo estiver perto. Dois giram o cabrestante pra subir |
+| Âncora | Largam quando param, e à noite se o fundo estiver perto. Dois giram o cabrestante pra subir. Em fundo de pedra ela escorrega, igual à sua |
 | Sino | Tocam quando começa briga ou fogo |
 | Vela de cera e fogueira | Acendem quando escurece e apagam de manhã |
 | Porta, portão e escotilha em cima de escada | Abrem pra passar e fecham atrás |

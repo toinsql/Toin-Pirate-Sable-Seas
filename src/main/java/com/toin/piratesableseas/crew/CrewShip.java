@@ -839,6 +839,7 @@ public final class CrewShip implements CrewedShip {
     void restore(CompoundTag tag) {
         strength=tag.getInt("Strength");
         house.load(tag);
+        if(anchored()) pilot.rest();
         home=new Vec3(tag.getDouble("HomeX"),position.y,tag.getDouble("HomeZ"));
         try { mood=Mood.valueOf(tag.getString("Mood")); } catch(IllegalArgumentException old) { mood=Mood.PATROL; }
         if(mood==Mood.CHASE || mood==Mood.ENGAGE) mood=Mood.PATROL;
