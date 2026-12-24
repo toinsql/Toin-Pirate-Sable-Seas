@@ -252,6 +252,7 @@ public final class CrewShip implements CrewedShip {
         stations.removeIf(s->s instanceof Station.Errand e && e.over && e.worker==null);
         boolean held=!resting() && (rigged?wheel()!=null && wheel().simulated():!sailors.isEmpty() && def!=null);
         CrewRig.pilot(ship,held);
+        if(def!=null && !resting() && flood<.45) pilot.support();
         var w=wheel();
         if(held && (w==null || w.manned())) {
             pilot.steer();

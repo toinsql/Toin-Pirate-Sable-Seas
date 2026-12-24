@@ -300,6 +300,7 @@ public final class ShipGallery {
             stand(p,b,new Vec3(-2.5,4,11));
         });
         at(230,l->{ a=launch(l,"corsair",-60,118,-120); watching=a; });
+        for(int i=0;i<9;i++) at(235+i*10,l->say("caca na beira "+ShipTrials.state(a)));
         for(int i=0;i<16;i++) shot(300+i*70,"a"+(char)('a'+i));
         at(1440,l->{
             var p=hero(l);

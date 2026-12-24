@@ -3,6 +3,7 @@ package com.toin.piratesableseas.crew;
 import com.toin.piratesableseas.navigation.CrewRig;
 import dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
+import dev.ryanhcode.sable.physics.config.dimension_physics.DimensionPhysicsData;
 import java.util.*;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3d;
@@ -144,6 +145,23 @@ final class SeaPilot {
         if(crew.flooding()<.45) angular.add(new Vector3d(up).cross(0,1,0).mul(1.3*DT*crew.wetness()));
         if(linear.isFinite() && angular.isFinite()) body.addLinearAndAngularVelocity(linear,angular);
         rudder=Math.clamp(error*1.1-turning*.8,-38,38);
+    }
+    /** The sea only holds a hull up over loaded chunks. At the edge of the world somebody loaded, the pilot does the rest. */
+    void support() {
+        var body=RigidBodyHandle.of(crew.ship);
+        if(body==null || !body.isValid()) return;
+        var box=crew.ship.boundingBox();
+        int lost=0;
+        for(int i=0;i<9;i++) {
+            double x=box.minX()+(box.maxX()-box.minX())*(i%3)/2,z=box.minZ()+(box.maxZ()-box.minZ())*(i/3)/2;
+            if(crew.level.getChunkSource().getChunkNow((int)Math.floor(x)>>4,(int)Math.floor(z)>>4)==null) lost++;
+        }
+        var at=crew.position();
+        double deep=crew.fleet.surface(at.x,at.y,at.z)-box.minY()-crew.draft();
+        if(lost==0 && deep<=0) return;
+        double gravity=Math.abs(DimensionPhysicsData.getGravity(crew.level).y),rise=body.getLinearVelocity(new Vector3d()).y;
+        double lift=gravity*lost/9.-rise*1.5*(deep>0?1:lost/9.)+Math.max(0,deep)*5;
+        body.addLinearAndAngularVelocity(new Vector3d(0,Math.clamp(lift,-4,20)*DT,0),new Vector3d());
     }
     void drift() { push*=.95; twist*=.9; rudder*=.95; }
     /** Everybody is busy with boarders. She lies to, so that the fight doesn't end on the rocks. */

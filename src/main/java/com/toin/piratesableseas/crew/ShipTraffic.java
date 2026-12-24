@@ -61,7 +61,7 @@ final class ShipTraffic extends SavedData {
             double angle=level.random.nextDouble()*Math.PI*2,far=view*(.7+.3*level.random.nextDouble());
             double x=player.getX()+Math.cos(angle)*far,z=player.getZ()+Math.sin(angle)*far;
             if(level.players().stream().anyMatch(p->p.distanceToSqr(x,p.getY(),z)<72*72) || crowded(fleet,x,z)) continue;
-            if(level.getChunkSource().getChunkNow((int)Math.floor(x)>>4,(int)Math.floor(z)>>4)==null) continue;
+            if(!loaded(level,x,z)) continue;
             var biome=level.getBiome(BlockPos.containing(x,level.getSeaLevel()-1,z));
             var choices=new ArrayList<Choice>();
             int total=0;
@@ -77,6 +77,12 @@ final class ShipTraffic extends SavedData {
                 return ShipLauncher.launch(level,choice.id,new Vec3(x,level.getSeaLevel(),z),level.random.nextInt(360)-180,Reason.NATURAL).isPresent();
         }
         return false;
+    }
+    /** The whole hull has to land on loaded water, not only its middle. */
+    private static boolean loaded(ServerLevel level,double x,double z) {
+        for(int dx=-24;dx<=24;dx+=16) for(int dz=-24;dz<=24;dz+=16)
+            if(level.getChunkSource().getChunkNow((int)Math.floor(x+dx)>>4,(int)Math.floor(z+dz)>>4)==null) return false;
+        return true;
     }
     private static boolean matches(Holder<net.minecraft.world.level.biome.Biome> biome,String rule) {
         if(rule.startsWith("#")) { var id=ResourceLocation.tryParse(rule.substring(1)); return id!=null && biome.is(TagKey.create(Registries.BIOME,id)); }
