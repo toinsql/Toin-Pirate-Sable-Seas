@@ -8,10 +8,11 @@ Em `navios-tripulados`, cópia de `codex/m8-flooding` a partir de `66ce2e2`. A b
 - O casco é um sublevel comum. Timão, eixo, rolamento, leme e canhões viram `crew_fixture` só enquanto alguém trabalha neles. Cada célula guarda o bloco real, os dados, a forma e a massa em oito degraus, e o conjunto se devolve sozinho se a tripulação sumir por qualquer motivo.
 - Corsário de 1.307 blocos, com lastro de pedra (GM perto de 1,2 pela conta do próprio mod), gerado por `tools/ships/corsair.py`. Mercador e navio fantasma usam o mesmo casco com troca de blocos no JSON.
 - Os canhões usam projéteis, partículas e som do Create Big Cannons 5.11.7 por nome de registro e reflexão. Sem ele o mod abre e os três navios ficam desligados.
-- Testado na CI, num servidor de verdade: os 16 testes de navegação que já existiam e mais seis novos (`leva`, `bateria`, `posse`, `viagem`, `api`, `lastro`). `posse` mata a tripulação e confere que não sobra nenhum bloco simulado e que os seis canhões viram canhões reais do CBC, os prontos com pólvora e bala. `lastro` abre todas as velas sem ninguém a bordo, empurra o casco de lado e exige que ele volte.
-- Testado num cliente com jogador no sobrevivência: o corsário persegue desde 130 blocos, acerta os primeiros tiros entre 60 e 70, é abordado, a tripulação luta, e o timão real vira o navio tomado.
+- Testado na CI, num servidor de verdade: os 16 testes de navegação que já existiam e mais sete novos (`leva`, `bateria`, `posse`, `viagem`, `api`, `lastro`, `timao`). `posse` mata a tripulação e confere que não sobra nenhum bloco simulado e que os seis canhões viram canhões reais do CBC, os prontos com pólvora e bala. `lastro` abre todas as velas sem ninguém a bordo, empurra o casco de lado e exige que ele volte. `timao` gira o timão real depois da tomada e exige que eixo, rolamento e leme virem o navio pros dois lados.
+- Testado num cliente com jogador no sobrevivência: o corsário persegue desde 130 blocos, acerta os primeiros tiros entre 60 e 70, é abordado, a tripulação luta, e o jogador pega o timão e vira o navio tomado.
 - Custo no servidor: de 0,3 a 0,8 ms por tick com dois navios em combate, na máquina da CI. O pico ao traçar rota nova passa de 1 ms.
 - Falta ver num jogo de verdade: o modpack do servidor, várias pessoas a bordo, shaders, e o equilíbrio de dano, vida e recompensa.
+
 
 ## 23/12/2026 — Casco realista, lava e estações do convés na 0.5.0
 

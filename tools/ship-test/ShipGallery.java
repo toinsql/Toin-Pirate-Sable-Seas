@@ -394,10 +394,5 @@ public final class ShipGallery {
         shot(610,"timao");
         look(620,()->a,6,-4.5,-26,0,-3,-10);
         shot(680,"leme");
-        look(690,()->null,0,0,0,0,0,0);
-        at(700,l->{ var p=hero(l); p.setGameMode(GameType.SURVIVAL); watching=null; });
-        for(int i=0;i<16;i++) at(705+i*22,ShipGallery::helm);
-        at(1060,l->steer=0);
-        shot(1061,"pilotando");
     }
 }
