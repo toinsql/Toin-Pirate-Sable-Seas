@@ -1,0 +1,16 @@
+-proc:none
+-d
+/tmp/parse
+-Xmaxerrs
+30000
+-sourcepath
+src/main/java:/tmp/empty
+src/main/java/com/toin/piratesableseas/anchor/AnchorHeadBlock.java
+src/main/java/com/toin/piratesableseas/anchor/AnchorRope.java
+src/main/java/com/toin/piratesableseas/compat/aeronautics/HullColliders.java
+src/main/java/com/toin/piratesableseas/mixin/SteelRopeAdditionMixin.java
+tools/ship-test/FrameCost.java
+tools/ship-test/Guest.java
+tools/ship-test/OpenSea.java
+tools/ship-test/ShipGallery.java
+tools/ship-test/ShipTrials.java

@@ -33,7 +33,7 @@ public class AnchorHeadBlock extends BaseEntityBlock implements RopeHolderBlock<
     // The large head has a broad crown and flukes, with a taller, narrower shank.
     private static final VoxelShape LARGE_COLLISION_SHAPE = Shapes.or(
             Block.box(-18.4, 4.4, -3.2, 34.4, 35.2, 19.2),
-            Block.box(3.6, 13.2, 2.4, 12.4, 66, 13.6)).optimize();
+            Block.box(3.6, 13.2, 2.4, 12.4, 62.5, 13.6)).optimize();
     private final AnchorSize size;
 
     public AnchorHeadBlock(Properties properties) { this(properties, AnchorSize.MEDIUM); }
@@ -51,9 +51,10 @@ public class AnchorHeadBlock extends BaseEntityBlock implements RopeHolderBlock<
             case LARGE -> Block.box(-18.4, 4.4, -3.2, 34.4, 66, 19.2);
         };
     }
+    /** Every shape ends a cable's radius short of the eye, so that the cable tied there never presses on the head. */
     @Override protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return switch (size) {
-            case SMALL -> Block.box(6, 0.5, 6, 10, 14, 10);
+            case SMALL -> Block.box(6, 0.5, 6, 10, 10.5, 10);
             case MEDIUM -> COLLISION_SHAPE;
             case LARGE -> LARGE_COLLISION_SHAPE;
         };
