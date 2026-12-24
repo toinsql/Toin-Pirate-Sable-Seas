@@ -460,10 +460,10 @@ public final class Navigation {
                 }
                 lateral = Math.clamp((wind.dot(side)-slip)*.025,-.35,.35) * active/(total+astern);
                 if (r.foreAft()) {
-                    // A heeling mast and the boom carry the drive out over the water, and that turns the ship into the wind.
-                    // A fifth of it is left: enough to feel in the wheel, little enough for the rudder of a small boat.
+                    // A heeling mast carries the drive out over the water, and that turns the ship into the wind. On a boat with 30 degrees
+                    // of heel a fifth of it was still twice what the rudder can hold. A tenth is felt in the wheel and no more.
                     var middle=shipCenter(level,block);
-                    if (middle!=null) point.fma(-.8*((point.x-middle.x)*side.x+(point.z-middle.z)*side.z),side);
+                    if (middle!=null) point.fma(-.9*((point.x-middle.x)*side.x+(point.z-middle.z)*side.z),side);
                 }
                 applySailForce(level,block,mass*(ahead*bow.x+lateral*side.x),
                         mass*(ahead*bow.z+lateral*side.z),point.x,point.z,.05);

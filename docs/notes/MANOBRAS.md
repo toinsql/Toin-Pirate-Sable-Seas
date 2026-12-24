@@ -12,7 +12,7 @@ Feito em `manobras-e-velas`, a partir de `navios-tripulados` (`5b5957a`, 0.10.0)
 
 ## Postos do convés
 
-`WinchControl` virou a sessão de todo posto. O registro do cliente é `sableseas:deck_station`, e `duty` diz o que as teclas fazem: `REEF`, `BRACE`, `CLEW`, `HAND`, `HELM`, `LOFT`, `SHROUD`, `WEATHER` e `OAR`. O servidor anda com o jogador até o posto, mira a câmera em `focus` e confere distância, dano e cabo a cada tick. O cliente só manda teclas. `StationHud` desenha a rosa com o vento, a vela e a marca verde do melhor ângulo.
+`WinchControl` virou a sessão de todo posto. O registro do cliente é `sableseas:deck_station`, e `duty` diz o que as teclas fazem: `REEF`, `BRACE`, `CLEW`, `HAND`, `HELM`, `LOFT`, `SHROUD`, `WEATHER` e `OAR`. O servidor anda com o jogador até o posto, mira a câmera em `focus` e confere distância, dano e cabo a cada tick. O cliente só manda teclas. A caminhada mora em `Footing` e usa as coordenadas do navio: no mundo o convés corre mais que o passo do jogador, e quem ia ao posto ficava para trás. `StationHud` desenha a rosa com o vento, a vela e a marca verde do melhor ângulo.
 
 ## Ré
 
@@ -44,9 +44,9 @@ São novos `Rig`, no fim do enum, com o bloco e a entidade que o aparelho já us
 
 ## Leme
 
-O Create devolve uma contraption a blocos quando ela para a menos de 22,5 graus da posição inicial. Uma pá com 10 graus de leme voltava reta e o timão perdia a referência. `RudderBearingMixin` agora responde por `isNearInitialAngle` quando há pá de leme: ela só volta com o timão no meio. `RudderDrive.align` desfaz o arredondamento que cada inversão causa.
+O Create devolve uma contraption a blocos quando ela para a menos de 22,5 graus da posição inicial. Uma pá com 10 graus de leme voltava reta e o timão perdia a referência. `RudderBearingMixin` agora responde por `isNearInitialAngle` quando há pá de leme: ela só volta com o timão no meio. `RudderDrive.align` desfaz o arredondamento que cada inversão causa. As duas coisas só valem com os eixos inteiros entre o timão e o rolamento, conferidos bloco a bloco.
 
-Nas velas de lado, a força deixou de agir no alto do mastro inclinado. Fica um quinto do braço, para o barco pequeno não orçar sozinho mais do que o leme segura.
+Nas velas de lado, a força deixou de agir em cima da água, onde o mastro inclinado a leva. Fica um décimo do braço, para o barco pequeno não orçar sozinho mais do que o leme segura: com 30 graus de inclinação, um quinto já pedia o dobro do que ele tem. O ensaio `rumo` mede com cinco ventos.
 
 ## Estante na aba do Aeronautics
 
@@ -60,12 +60,12 @@ Nas velas de lado, a força deixou de agir no alto do mastro inclinado. Fica um 
 
 `.github/workflows/manobras.yml` usa os trabalhos de `tools/ci.sh`:
 
-- `manobras:calado`, `re`, `velas`, `remos`, `postos`, `prontos`, `proa`, `porao`, `rumo`, `cais`, `marujos` e `estante`, em servidor. `manobras+toras:calado` repete com `#minecraft:logs` quebrada.
+- `manobras:calado`, `re`, `velas`, `remos`, `postos`, `prontos`, `proa`, `porao`, `rumo`, `cais`, `marujos`, `estante` e `bordo` (nove postos com o barco correndo), em servidor. `manobras+toras:calado` repete com `#minecraft:logs` quebrada.
 - `cena:frota`, `re`, `postos`, `postos2`, `molde`, `cutelo`, `pecas`, `aba`, `aulas1` a `aulas3` e `filme`, em cliente.
 
 ## Arquivos que já existiam e mudaram
 
-- `hull/`: `BreachMath`, `HullDamageManager`, `HullShape`, `Hydrostatics`, `NavalPhysics`. `flood/`: `FloodGrid`, `ShipFloodManager`.
+- `hull/`: `BreachMath`, `HullDamageManager`, `HullShape`, `Hydrostatics`, `NavalGuide`, `NavalPhysics`. `flood/`: `FloodGrid`, `ShipFloodManager`.
 - `giants/Giants` e `giants/event/Sirens`: perguntam pela figura de proa.
 - `navigation/`: `CanvasMesh`, `DeckWheel`, `LoftEdit`, `LoftScreen`, `NavalCombat`, `Navigation`, `NavigationPonder`, `Rig`, `RigBlock`, `RigEntity`, `RigLayout`, `RigPlacement`, `RigRenderer`, `RudderDrive`, `RunningRigging`, `SailingMath`, `SheetTool`, `WheelControl`, `WinchControl`. `mixin/RudderBearingMixin`.
 - `client/`: `CapstanPlayerAnimation`, `DeckCinema`, `RigGuide`, `SableSeasClient`. `registry/`: `ModBlocks`, `ModItems`.
