@@ -643,6 +643,8 @@ public final class CrewShip implements CrewedShip {
     }
     /** Somebody hit the ship or one of the crew. */
     void provoke(Entity by) {
+        // A bottle or a bolt of their own that lands on the wrong deck.
+        if(by instanceof Mob mate && sailor(mate)!=null) return;
         long now=level.getGameTime();
         hit=now;
         alarm=now;

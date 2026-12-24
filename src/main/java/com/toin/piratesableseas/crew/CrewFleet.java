@@ -181,13 +181,18 @@ public final class CrewFleet {
     /** Something hit a block. Big cannon rounds come here on their own road, without the vanilla event. */
     public static void struck(ServerLevel level,BlockPos pos,Entity shot) {
         var fleet=FLEETS.get(level);
-        if(fleet==null || fleet.ships.isEmpty()) return;
+        if(fleet==null || fleet.ships.isEmpty() || shot instanceof net.minecraft.world.entity.projectile.ThrownPotion bottle && kind(bottle)) return;
         var ship=Sable.HELPER.getContaining(level,pos);
         var crew=ship==null?null:fleet.at(ship);
         if(crew==null) return;
         var by=shot instanceof net.minecraft.world.entity.projectile.Projectile p?p.getOwner():shot;
         crew.provoke(by);
         if(by instanceof ServerPlayer player && CrewConfig.lawful(crew.faction())) SeaLedger.crime(player,.5);
+    }
+    private static boolean kind(net.minecraft.world.entity.projectile.ThrownPotion bottle) {
+        var potion=bottle.getItem().getOrDefault(net.minecraft.core.component.DataComponents.POTION_CONTENTS,net.minecraft.world.item.alchemy.PotionContents.EMPTY);
+        for(var effect:potion.getAllEffects()) if(!effect.getEffect().value().isBeneficial()) return false;
+        return true;
     }
     /** Somebody used a crew member. Whoever has nothing to say about it leaves the vanilla answer alone. */
     static void talked(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract event) {
