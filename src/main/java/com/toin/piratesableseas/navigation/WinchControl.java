@@ -113,15 +113,16 @@ public record WinchControl(BlockPos pos,int operator,int command,Vec3 station,Ve
         if(duty==WEATHER || duty==SHROUD) best=stand;
         else {
             var base=Vec3.atBottomCenterOf(post);
-            double distance=36;
+            double distance=60;
             for(var face:Direction.Plane.HORIZONTAL) {
                 if((duty==HELM || duty==OAR) && face!=w.supportFacing().getOpposite()) continue;
                 for(int down=0;down<=(duty==HAND?1:0);down++) {
                     var target=base.relative(face,1.12).add(0,-down,0);
                     var delta=project(p,target).subtract(p.position());
-                    if(delta.lengthSqr()>=distance || !p.level().noCollision(p,p.getBoundingBox().move(delta))) continue;
+                    double far=delta.lengthSqr();
+                    if(far>=36 || far+shade(s,face,duty)>=distance || !p.level().noCollision(p,p.getBoundingBox().move(delta))) continue;
                     if(duty!=REEF && !floor(p.level(),target)) continue;
-                    best=target;distance=delta.lengthSqr();
+                    best=target;distance=far+shade(s,face,duty);
                 }
             }
         }
@@ -136,24 +137,18 @@ public record WinchControl(BlockPos pos,int operator,int command,Vec3 station,Ve
         }
         var session=new Session(duty,post,w,s,best);
         sessions.put(p,session);
-        RigEntity.tell(p,hint(session));
         return true;
+    }
+    /** At the mast, the side away from the boom sees the whole sail. Under the boom there is only wood to look at. */
+    private static double shade(RigEntity s,Direction face,int duty) {
+        if(duty!=HAND || s==null || !s.foreAft() || s.kindOfSail().stay) return 0;
+        var bow=s.facing();
+        if(face==bow.getOpposite()) return 16;
+        return face.getAxis()!=bow.getAxis() && face==(s.angle<0?bow.getClockWise():bow.getCounterClockWise())?9:0;
     }
     private static boolean floor(net.minecraft.world.level.Level l,Vec3 feet) {
         var q=BlockPos.containing(feet.x,feet.y-.4,feet.z);
         return l.hasChunkAt(q) && !l.getBlockState(q).getCollisionShape(l,q).isEmpty();
-    }
-    private static String hint(Session s) {
-        return switch(s.duty) {
-            case REEF -> "W • recolher   S • abrir   Espaço • ré   Shift • soltar";
-            case BRACE -> s.sail.foreAft()?"A D • escota   S • ré   W • avante   Shift • soltar":"A D • girar a verga   S • ré   W • avante   Shift • soltar";
-            case CLEW -> "W • caçar a escota   S • folgar   Shift • soltar";
-            case HAND -> "W S • vela   A D • ângulo   Espaço • ré   Shift • soltar";
-            case HELM -> "A D • girar   Shift • soltar";
-            case SHROUD -> "W • reapertar o cabo   Shift • soltar";
-            case OAR -> "W • avante   S • ré   A D • girar o navio   Shift • soltar";
-            default -> "Shift • sair";
-        };
     }
     static boolean occupied(RigEntity w) {
         for(var s:sessions.values()) if(s.winch==w) return true;
@@ -173,8 +168,9 @@ public record WinchControl(BlockPos pos,int operator,int command,Vec3 station,Ve
             if(s.winch.getLevel()!=level)continue;
             var delta=project(p,s.destination).subtract(p.position());
             long elapsed=level.getGameTime()-s.last;
+            // A stall of a second or two on either side must not throw anybody off the ropes.
             boolean stop=p.serverLevel()!=level || !p.isAlive() || p.isRemoved() || p.isShiftKeyDown()
-                    || p.isPassenger() || p.isSpectator() || !p.mayBuild() || s.input==LEAVE || elapsed>30
+                    || p.isPassenger() || p.isSpectator() || !p.mayBuild() || s.input==LEAVE || elapsed>60
                     || broken(s) || delta.lengthSqr()>(s.ready?2.25:36) || !s.ready && ++s.age>44;
             if(!s.ready && delta.length()>.19) delta=delta.normalize().scale(.19);
             else s.ready=true;
@@ -295,7 +291,7 @@ public record WinchControl(BlockPos pos,int operator,int command,Vec3 station,Ve
     }
     private static Vec3 focus(Session s) {
         var sail=s.sail;
-        if(s.duty==OAR) return s.post.getCenter().relative(s.winch.supportFacing(),3.4).add(0,-.9,0);
+        if(s.duty==OAR) return s.post.getCenter().relative(s.winch.supportFacing(),3.4).add(0,-1.8,0);
         if(s.duty==HELM) return s.post.getCenter().relative(s.winch.supportFacing(),24).add(0,1.5,0);
         if(s.duty==CLEW) return s.post.getCenter().add(RunningRigging.attachment(s.winch,sail,sail.angle));
         if(sail==null) return s.post.getCenter().add(0,s.duty==LOFT?.35:0,0);

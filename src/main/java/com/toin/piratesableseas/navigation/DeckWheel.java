@@ -103,7 +103,6 @@ public final class DeckWheel extends SteeringWheelBlock {
             last=level.getGameTime();
             turn=age=0;
             docked=false;
-            RigEntity.tell(p,"A D • girar   S • ré   W • avante   Shift • soltar");
         }
         private boolean valid(ServerPlayer p) {
             return p!=null && p.level()==level && p.isAlive() && !p.isSpectator() && !p.isPassenger()

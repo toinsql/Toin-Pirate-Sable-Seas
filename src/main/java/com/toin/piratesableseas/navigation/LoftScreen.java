@@ -248,6 +248,8 @@ public final class LoftScreen extends Screen {
         var vc=g.bufferSource().getBuffer(net.minecraft.client.renderer.RenderType.gui());
         var mat=g.pose().last().pose();
         double top=sail.stay?h+.4:Math.max(.6,.25*w),low=sail.stay?0:-h-.4,run=rake;
+        // Leave the line of text above the drawing free.
+        top=Math.min(top,(oy-44)/k);
         quad(vc,mat,0xff7a4a2b,ox+k*(run*top-.1),oy-k*top,ox+k*(run*low-.1),oy-k*low,ox+k*(run*low+.1),oy-k*low,ox+k*(run*top+.1),oy-k*top);
         final int n=16;
         var p=new org.joml.Vector3d[(n+1)*(n+1)];

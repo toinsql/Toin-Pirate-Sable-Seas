@@ -22,7 +22,7 @@ public final class RigEntity extends BlockEntity {
     int cut, angle, trimTarget, damage, material;
     int tear=0x8080;
     /** Canvas laid aback on purpose, to stop the ship and drive it astern. progress runs from 0 to ABACK. */
-    static final int ABACK=40;
+    static final int ABACK=60;
     int aback;
     boolean backing;
     /** Fore-and-aft sails mind their own sheet until somebody hauls on it. */
@@ -182,6 +182,7 @@ public final class RigEntity extends BlockEntity {
         if (aback>0 || backing) { t.putInt("Aback",aback); t.putBoolean("Backing",backing); }
         if (foreAft()) { t.putBoolean("Sheeted",!auto); t.putFloat("Rake",rake); }
         if (stud>0) { t.putInt("Stud",stud); t.putInt("StudOpen",studOpen); }
+        if (blocked) t.putBoolean("Blocked",true);
         t.putInt("Opening",opening);
         if (stroke!=0) t.putInt("Stroke",stroke);
         t.putInt("Target",target);
@@ -211,6 +212,7 @@ public final class RigEntity extends BlockEntity {
         backing=t.getBoolean("Backing");
         auto=!t.getBoolean("Sheeted");
         rake=Math.clamp(t.getFloat("Rake"),0f,4f);
+        blocked=t.getBoolean("Blocked");
         stud=hasSail ? Math.clamp(t.getInt("Stud"),0,4) : 0;
         studOpen=Math.clamp(t.getInt("StudOpen"),0,STUD_TIME);
         opening = Math.clamp(t.getInt("Opening"),0,60);

@@ -60,6 +60,7 @@ public final class StationHud {
                 lines.add((r.set()<0?"Ré • força ":r.aback>0?"Virando o pano • ":"Rende ")+Math.round(100*share)+"%");
                 tone=r.aback>0?RED:share>.88?GREEN:share>.7?GOLD:RED;
                 lines.add(Math.round(speed*10)/10.+" m/s • "+course(wind));
+                if(r.blocked) { lines.set(1,"Presa: tire o bloco do caminho"); tone=RED; }
                 if(r.stud>0) lines.add(r.studOpen>0?"Cutelos abertos":"Cutelos esperam vento de popa");
                 if(r.foreAft()) lines.add(r.auto?"Escota automática":"Escota na mão "+Math.abs(r.angle)+"°");
                 if(w.duty()!=WinchControl.BRACE) { keys.add(up); keys.add("recolher"); keys.add(down); keys.add("abrir"); }
@@ -104,7 +105,7 @@ public final class StationHud {
         int text=0;
         for(var s:lines) text=Math.max(text,font.width(s));
         int width=(dial?58:8)+text+10,height=Math.max(dial?54:14,12+lines.size()*11);
-        int x=(g.guiWidth()-width)/2,y=g.guiHeight()-52-height;
+        int x=(g.guiWidth()-width)/2,y=g.guiHeight()-72-height;
         g.fill(x,y,x+width,y+height,fade(INK,.62*a));
         g.fill(x,y,x+width,y+1,fade(GOLD,.8*a));
         if(dial) dial(g,x+30,y+height/2,r,wind,a);

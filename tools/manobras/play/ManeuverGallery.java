@@ -189,7 +189,7 @@ public final class ManeuverGallery {
         p.setGameMode(GameType.CREATIVE);
         var at=ships.get(ship).logicalPose().transformPosition(Vector3dOf(find(ship,x,y,z)));
         p.getAbilities().flying=false; p.onUpdateAbilities();
-        p.teleportTo(l,at.x,at.y+.1,at.z,0,0);
+        p.teleportTo(l,at.x,at.y+.5,at.z,0,0);
     }
     private static Vector3d Vector3dOf(BlockPos p) { return new Vector3d(p.getX()+.5,p.getY(),p.getZ()+.5); }
     private static void show(boolean on) { person=on; client=mc->{ mc.options.hideGui=!on; mc.options.setCameraType(CameraType.FIRST_PERSON); }; }
@@ -200,43 +200,45 @@ public final class ManeuverGallery {
         shot(230,"barco");
         // Mastro da carangueja.
         at(240,l->{ stand(l,0,1,4,3); show(true); });
-        at(262,l->say("mastro "+WinchControl.board(hero(l),find(0,0,5,-1),rig(l,0,0,13,-1),rig(l,0,0,13,-1),WinchControl.HAND)));
-        shot(268,"mastro-andando");
+        at(243,l->say("mastro "+WinchControl.board(hero(l),find(0,0,5,-1),rig(l,0,0,13,-1),rig(l,0,0,13,-1),WinchControl.HAND)));
+        shot(249,"mastro-andando");
         shot(300,"mastro");
         on(302,mc->hold(mc,mc.options.keyRight,true)); shot(326,"mastro-escota"); on(328,mc->hold(mc,mc.options.keyRight,false));
-        on(332,mc->hold(mc,mc.options.keyUp,true)); shot(346,"mastro-recolhendo"); on(350,mc->hold(mc,mc.options.keyUp,false));
-        on(352,mc->hold(mc,mc.options.keyJump,true)); on(356,mc->hold(mc,mc.options.keyJump,false)); shot(400,"mastro-re");
+        on(332,mc->hold(mc,mc.options.keyUp,true)); shot(343,"mastro-recolhendo"); on(345,mc->hold(mc,mc.options.keyUp,false));
+        on(346,mc->hold(mc,mc.options.keyDown,true)); on(366,mc->hold(mc,mc.options.keyDown,false));
+        on(352,mc->hold(mc,mc.options.keyJump,true)); on(356,mc->hold(mc,mc.options.keyJump,false)); shot(402,"mastro-re");
         on(404,mc->hold(mc,mc.options.keyShift,true)); on(410,mc->hold(mc,mc.options.keyShift,false));
         // Cunho do brigue: gira as vergas.
         at(420,l->stand(l,1,-3,7,-3));
-        at(442,l->{ var c=rig(l,1,-3,7,-6); say("cunho "+WinchControl.board(hero(l),c,SheetTool.endpoint(c),WinchControl.BRACE)); });
+        at(422,l->{ var c=rig(l,1,-3,7,-6); say("cunho "+WinchControl.board(hero(l),c,SheetTool.endpoint(c),WinchControl.BRACE)); });
         shot(480,"cunho");
         on(482,mc->hold(mc,mc.options.keyRight,true)); shot(504,"cunho-girando"); on(510,mc->hold(mc,mc.options.keyRight,false)); shot(530,"cunho-girado");
         on(532,mc->hold(mc,mc.options.keyDown,true)); shot(556,"cunho-re"); on(560,mc->hold(mc,mc.options.keyDown,false)); shot(600,"cunho-re2");
         on(602,mc->hold(mc,mc.options.keyShift,true)); on(608,mc->hold(mc,mc.options.keyShift,false));
         // Guincho.
         at(620,l->stand(l,1,3,7,-3));
-        at(640,l->{ var c=rig(l,1,3,7,-7); WinchControl.board(hero(l),c,SheetTool.endpoint(c)); });
+        at(622,l->{ var c=rig(l,1,3,7,-7); WinchControl.board(hero(l),c,SheetTool.endpoint(c)); });
         shot(680,"guincho");
         on(684,mc->hold(mc,mc.options.keyShift,true)); on(690,mc->hold(mc,mc.options.keyShift,false));
         // Timão de convés: S manda dar ré.
         at(700,l->stand(l,0,0,4,6));
-        at(720,l->l.getBlockState(find(0,0,4,5)).useWithoutItem(l,hero(l),new net.minecraft.world.phys.BlockHitResult(find(0,0,4,5).getCenter(),Direction.UP,find(0,0,4,5),false)));
+        at(702,l->l.getBlockState(find(0,0,4,5)).useWithoutItem(l,hero(l),new net.minecraft.world.phys.BlockHitResult(find(0,0,4,5).getCenter(),Direction.UP,find(0,0,4,5),false)));
         shot(770,"timao");
         at(774,l->{ if(l.getBlockEntity(find(0,0,4,5)) instanceof DeckWheel.Drive d) d.input(hero(l),WheelControl.command(0,WheelControl.ASTERN)); });
         shot(830,"timao-re");
         on(834,mc->hold(mc,mc.options.keyShift,true)); on(840,mc->hold(mc,mc.options.keyShift,false));
         // Vento.
         at(850,l->stand(l,0,1,4,2));
-        at(866,l->WinchControl.board(hero(l),rig(l,0,0,15,-1),null,WinchControl.WEATHER));
+        at(853,l->WinchControl.board(hero(l),rig(l,0,0,15,-1),null,WinchControl.WEATHER));
         shot(900,"vento");
         on(904,mc->hold(mc,mc.options.keyShift,true)); on(910,mc->hold(mc,mc.options.keyShift,false));
         // Remo longo, com a vela recolhida.
         at(916,l->{ for(var r:List.of(rig(l,0,0,13,-1),rig(l,0,0,5,plans.get(0).bow()-3))) { r.target=0; r.sync(); } stand(l,0,1,4,0); });
-        at(936,l->say("remo "+WinchControl.board(hero(l),rig(l,0,3,4,0),null,WinchControl.OAR)));
+        at(919,l->say("remo "+WinchControl.board(hero(l),rig(l,0,3,4,0),null,WinchControl.OAR)));
         shot(960,"remo");
         on(962,mc->hold(mc,mc.options.keyUp,true)); shot(990,"remo-avante"); shot(1006,"remo-avante2"); on(1008,mc->hold(mc,mc.options.keyUp,false));
-        at(1012,l->{});
+        on(1012,mc->hold(mc,mc.options.keyShift,true)); on(1018,mc->hold(mc,mc.options.keyShift,false));
+        at(1024,l->{});
     }
     /** A bancada com as velas de lado. */
     private static void loft() {
@@ -253,7 +255,18 @@ public final class ManeuverGallery {
         }
         on(400,mc->click(mc,30+92,16)); shot(420,"3d");
         on(430,mc->click(mc,30+46,16)); shot(446,"pintar");
-        at(460,l->{});
+        // Molde do cutelo e os tutoriais novos do Ponder.
+        on(450,mc->click(mc,30,16)); on(454,mc->click(mc,40,214)); on(458,mc->click(mc,40,35+5*18+8)); shot(464,"cutelo");
+        on(470,mc->ponder(mc,"mast_hoop"));
+        shot(660,"ponder-vela"); shot(880,"ponder-estai"); shot(1000,"ponder-re");
+        on(1020,mc->ponder(mc,"sweep"));
+        shot(1180,"ponder-remo"); shot(1270,"ponder-remo-girando");
+        at(1280,l->{});
+    }
+    private static void ponder(Minecraft mc,String item) {
+        var ui=net.createmod.ponder.foundation.ui.PonderUI.of(net.minecraft.resources.ResourceLocation.parse("sableseas:"+item));
+        if(ui==null) { say("sem ponder "+item); return; }
+        mc.setScreen(ui);
     }
     private static void click(Minecraft mc,double x,double y) {
         if(mc.screen==null) { say("sem tela"); return; }
@@ -273,15 +286,15 @@ public final class ManeuverGallery {
         look(470,0,26,12,32,0,10,-4);
         // Segunda parte: na pele de quem gira a verga.
         at(562,l->{ stand(l,0,-3,7,-3); show(true); });
-        at(584,l->{ var c=rig(l,0,-3,7,-6); WinchControl.board(hero(l),c,SheetTool.endpoint(c),WinchControl.BRACE); });
-        for(int t=584;t<720;t++) shot(t,String.format("q%04d",n++));
+        at(564,l->{ var c=rig(l,0,-3,7,-6); WinchControl.board(hero(l),c,SheetTool.endpoint(c),WinchControl.BRACE); });
+        for(int t=566;t<720;t++) shot(t,String.format("q%04d",n++));
         on(630,mc->hold(mc,mc.options.keyUp,true)); on(650,mc->hold(mc,mc.options.keyUp,false));
         on(656,mc->hold(mc,mc.options.keyRight,true)); on(700,mc->hold(mc,mc.options.keyRight,false));
         on(722,mc->hold(mc,mc.options.keyShift,true)); on(728,mc->hold(mc,mc.options.keyShift,false));
         // Terceira: a carangueja do barco, do mastro.
         at(740,l->stand(l,1,1,4,3));
-        at(760,l->WinchControl.board(hero(l),find(1,0,5,-1),rig(l,1,0,13,-1),rig(l,1,0,13,-1),WinchControl.HAND));
-        for(int t=760;t<920;t++) shot(t,String.format("q%04d",n++));
+        at(742,l->WinchControl.board(hero(l),find(1,0,5,-1),rig(l,1,0,13,-1),rig(l,1,0,13,-1),WinchControl.HAND));
+        for(int t=744;t<920;t++) shot(t,String.format("q%04d",n++));
         on(800,mc->hold(mc,mc.options.keyRight,true)); on(826,mc->hold(mc,mc.options.keyRight,false));
         on(836,mc->hold(mc,mc.options.keyUp,true)); on(852,mc->hold(mc,mc.options.keyUp,false));
         on(858,mc->hold(mc,mc.options.keyDown,true)); on(884,mc->hold(mc,mc.options.keyDown,false));

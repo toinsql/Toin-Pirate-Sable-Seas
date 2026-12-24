@@ -81,5 +81,6 @@ class ForeAftTest {
         assertEquals(0,Oars.stroke(1,1,-1));
         assertEquals(0,Oars.stroke(0,0,1));
         assertTrue(Oars.grip(0)==1 && Oars.grip(Oars.PACE)==0 && Oars.grip(-1)>1);
+        assertTrue(Oars.push(800)>Oars.push(100) && Oars.push(800)/800<Oars.push(100)/100);
     }
 }

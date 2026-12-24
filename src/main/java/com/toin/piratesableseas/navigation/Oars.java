@@ -14,8 +14,13 @@ import static com.toin.piratesableseas.compat.aeronautics.SableSubLevelHandler.*
  */
 final class Oars {
     private Oars() {}
-    /** Push of one sweep on a ship at rest, and the speed at which the blade finds no more water to push. */
-    static final double PUSH=34,PACE=2.9;
+    /** The speed at which the blade finds no more water to push. */
+    static final double PACE=2.9;
+    /**
+     * Push of one sweep on a ship at rest. A bigger ship has longer sweeps with more hands on each, so four of them move
+     * a sloop well and a ship of the line needs a full bank, but never an absurd one.
+     */
+    static double push(double mass) { return 12*Math.sqrt(Math.max(1,mass)); }
     /** Ticks for a whole stroke. */
     static final int STROKE=34;
     private static final double REACH=3.6;
@@ -78,7 +83,7 @@ final class Oars {
         f.normalize();
         var v=getVelocityAtWorldPoint(level,r.getBlockPos(),blade);
         if(v==null) return;
-        double push=PUSH*1.35*effort*r.stroke*grip(v.dot(f)*r.stroke)*(4-r.damage)/4;
+        double push=push(getSubLevelMass(level,r.getBlockPos()))*1.35*effort*r.stroke*grip(v.dot(f)*r.stroke)*(4-r.damage)/4;
         applySailForce(level,r.getBlockPos(),f.x*push,f.z*push,blade.x,blade.z,.05);
         if(now%STROKE==4) {
             level.sendParticles(ParticleTypes.SPLASH,blade.x,surface+.1,blade.z,9,.35,.05,.35,.12);

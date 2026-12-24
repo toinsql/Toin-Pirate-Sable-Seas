@@ -83,6 +83,51 @@ public final class ManeuverTrials {
         return (v.x()*f.x+v.z()*f.z)/Math.max(.01,Math.hypot(f.x,f.z));
     }
     private static double tilt(ServerSubLevel ship) { return Math.toDegrees(Math.acos(Math.clamp(ship.logicalPose().transformNormal(new Vector3d(0,1,0)).y,-1,1))); }
+    /** Os navios prontos sozinhos no mar, longe uns dos outros: a ajuda aos cascos dos jogadores não pode mexer neles. */
+    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="manobra6",timeoutTicks=3200)
+    public static void prontos(GameTestHelper test) {
+        if(skip(test,"prontos")) return;
+        var l=test.getLevel();
+        Basin.sea(l);
+        OceanCurrents.setEnabled(false);
+        final class Row { String name; ServerSubLevel ship; double tilt,sum; int n,when; String place=""; }
+        var rows=new ArrayList<Row>();
+        var ids=List.of("corsair","merchant","ghost");
+        run(test,3000,t->{
+            if(t==0) for(int i=0;i<6;i++) {
+                var r=new Row();
+                r.name=ids.get(i%3)+(i<3?"":" de lado");
+                r.ship=Basin.ready(l,"sableseas:"+ids.get(i%3),130+(i%3)*150,70+(i/3)*150,i<3?0:90);
+                rows.add(r);
+            }
+            if(t<100) return;
+            for(var r:rows) if(!r.ship.isRemoved()) {
+                var p=r.ship.logicalPose().position();
+                double a=tilt(r.ship);
+                if(a>r.tilt) {
+                    r.tilt=a; r.when=t;
+                    double near=999;
+                    for(var o:rows) if(o!=r && !o.ship.isRemoved()) near=Math.min(near,o.ship.logicalPose().position().distance(p));
+                    r.place=String.format(Locale.ROOT,"em %.0f %.0f, vizinho a %.0f, %.1f m/s",p.x(),p.z(),near,Math.hypot(r.ship.latestLinearVelocity.x(),r.ship.latestLinearVelocity.z()));
+                }
+                if(t%5==0) { r.sum+=Yard.waterline(r.ship,Basin.height(l,p.x(),p.z())); r.n++; }
+            }
+            if(t<3000) return;
+            var bad=new ArrayList<String>();
+            for(var r:rows) {
+                if(r.ship.isRemoved()) { bad.add(r.name+" afundou"); continue; }
+                String gauge=NavalPhysics.report(l,r.ship,false).replace('\n',' ');
+                say("prontos %s: agua ate %.2f de 9, inclina ate %.0f no tick %d %s, porao %.1f",r.name,r.sum/r.n,r.tilt,r.when,r.place,
+                        ShipFloodManager.load(l,r.ship.getUniqueId().toString())[0]);
+                if(gauge.contains("Ajuda do mar")) bad.add(r.name+" recebeu ajuda: "+gauge);
+                if(r.sum/r.n>6.6) bad.add(r.name+" ficou fundo");
+                Basin.drop(r.ship);
+            }
+            OceanCurrents.setEnabled(true);
+            test.assertTrue(bad.isEmpty(),"prontos: "+bad);
+            test.succeed();
+        });
+    }
     private static final class Run {
         String name; ServerSubLevel ship; Yard.Plan plan; Rotation turn; List<RigEntity> sails=new ArrayList<>();
         double full,back,tilt,bearing; int n,m,stopped=-1,stud; Vector3d from;
@@ -293,12 +338,12 @@ public final class ManeuverTrials {
             if(t==156) test.assertTrue(WinchControl.board(q,c,hoop,WinchControl.BRACE) && WinchControl.occupied(c),"sem lugar no cunho");
             if(t>=170 && t<185) WinchControl.input(q,cleat,-1,0);
             if(t==185) test.assertTrue(!hoop.backing,"W nao encheu o pano");
-            if(t>=185 && t<235) WinchControl.input(q,cleat,1,0);
-            if(t==235) { test.assertTrue(hoop.backing && hoop.aback==RigEntity.ABACK,"S nao virou o pano: "+hoop.aback); WinchControl.input(q,cleat,WinchControl.LEAVE,0); }
+            if(t>=185 && t<250) WinchControl.input(q,cleat,1,0);
+            if(t==250) { test.assertTrue(hoop.backing && hoop.aback==RigEntity.ABACK,"S nao virou o pano: "+hoop.aback); WinchControl.input(q,cleat,WinchControl.LEAVE,0); }
             // Timão antigo.
-            if(t==240) { q.setPos(helm.getBlockPos().getX()+.5,o.getY(),helm.getBlockPos().getZ()+2.5); test.assertTrue(WinchControl.board(q,helm,null,WinchControl.HELM),"timao"); }
-            if(t>=255 && t<275) WinchControl.input(q,helm.getBlockPos(),0,1);
-            if(t==275) { test.assertTrue(helm.angle>10,"D nao girou o timao: "+helm.angle); WinchControl.input(q,helm.getBlockPos(),WinchControl.LEAVE,0); }
+            if(t==255) { q.setPos(helm.getBlockPos().getX()+.5,o.getY(),helm.getBlockPos().getZ()+2.5); test.assertTrue(WinchControl.board(q,helm,null,WinchControl.HELM),"timao"); }
+            if(t>=275 && t<295) WinchControl.input(q,helm.getBlockPos(),0,1);
+            if(t==295) { test.assertTrue(helm.angle>10,"D nao girou o timao: "+helm.angle); WinchControl.input(q,helm.getBlockPos(),WinchControl.LEAVE,0); }
             if(t<400) return;
             say("postos: tudo obedeceu, carangueja a %d graus, bujarrona a %d",hoop.angle,stay.angle);
             p.discard(); q.discard();

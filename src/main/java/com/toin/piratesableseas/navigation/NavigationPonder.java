@@ -16,6 +16,9 @@ public final class NavigationPonder implements PonderPlugin {
         helper.addStoryBoard(ResourceLocation.parse("simulated:steering_wheel"),"navigation",NavigationPonder::rudder);
         helper.addStoryBoard(Rig.SAIL.getId(),"navigation",NavigationPonder::rig);
         helper.addStoryBoard(Rig.TOOL.getId(),"navigation",NavigationPonder::rig);
+        for(String item:new String[]{"mast_hoop","stay","cut_sail","sail_loft","mast","cleat","deck_wheel"})
+            helper.addStoryBoard(ResourceLocation.parse("sableseas:"+item),"navigation",NavigationPonder::along);
+        helper.addStoryBoard(Rig.SWEEP.block.getId(),"navigation",NavigationPonder::sweeps);
         lessons(helper,"sail_loft,cut_sail","loft_design","Sailmaking",
                 new Step("sableseas:sail_loft",1,1,2,"Right-drag a corner to size the sail. Left-drag to cut its outline."),
                 new Step("minecraft:white_wool",2,1,2,"Paint either side or drop a photo. Save the pattern and use wool on the table."),
@@ -100,6 +103,83 @@ public final class NavigationPonder implements PonderPlugin {
             }
             scene.markAsFinished();
         });
+    }
+    private static void say(SceneBuilder scene,SceneBuildingUtil util,String text,int x,int y,int z,int ticks) {
+        scene.overlay().showText(ticks).text(text).pointAt(util.vector().centerOf(x,y,z)).placeNearTarget().attachKeyFrame();
+    }
+    private static void change(SceneBuilder scene,BlockPos pos,int ticks,java.util.function.BiConsumer<RigEntity,Integer> act) {
+        for(int i=1;i<=ticks;i++) {
+            int k=i;
+            scene.world().modifyBlockEntity(pos,RigEntity.class,r->act.accept(r,k));
+            scene.idle(1);
+        }
+    }
+    /** Fore-and-aft sails, and how to stop a ship and send her astern with canvas alone. */
+    private static void along(SceneBuilder scene,SceneBuildingUtil util) {
+        scene.title("fore_and_aft","Fore-and-aft sails and going astern");
+        scene.configureBasePlate(0,0,7);
+        scene.scaleSceneView(.76f);
+        scene.showBasePlate();
+        var hoop=new BlockPos(3,5,3);
+        var stay=new BlockPos(3,1,0);
+        for(int y=1;y<=4;y++) scene.world().setBlock(new BlockPos(3,y,3),Rig.MAST.block.get().defaultBlockState(),false);
+        scene.world().setBlock(hoop,Rig.MAST_HOOP.block.get().defaultBlockState(),false);
+        scene.idle(10);
+        scene.world().showSection(util.select().fromTo(3,1,3,3,5,3),Direction.DOWN);
+        say(scene,util,"Put a mast hoop where the head of the sail will be. Cut a sail along the ship at the Sail Loft.",3,5,3,95);
+        scene.idle(100);
+        say(scene,util,"Click the hoop from the stern. The boom follows the wind by itself.",3,3,4,95);
+        scene.world().modifyBlockEntity(hoop,RigEntity.class,r->{
+            r.hasSail=true; r.measured=true; r.cut=ForeAft.GAFF.cut(); r.width=3; r.height=4; r.angle=12;
+        });
+        change(scene,hoop,30,(r,k)->r.opening=2*k);
+        change(scene,hoop,24,(r,k)->r.angle=12+k);
+        scene.idle(45);
+        say(scene,util,"Click the mast to take command. W / S raise and lower the sail, A / D work the sheet.",3,2,3,100);
+        change(scene,hoop,20,(r,k)->r.angle=36-k);
+        change(scene,hoop,20,(r,k)->r.opening=60-2*k);
+        change(scene,hoop,20,(r,k)->r.opening=20+2*k);
+        scene.idle(45);
+        scene.world().setBlock(stay,Rig.STAY.block.get().defaultBlockState(),false);
+        scene.world().showSection(util.select().position(stay),Direction.DOWN);
+        say(scene,util,"A jib hangs from a stay at the bow, with a mast in line behind it.",3,1,0,90);
+        scene.world().modifyBlockEntity(stay,RigEntity.class,r->{
+            r.hasSail=true; r.measured=true; r.cut=ForeAft.JIB.cut(); r.width=2; r.height=4; r.rake=.6f; r.angle=14;
+        });
+        change(scene,stay,30,(r,k)->r.opening=2*k);
+        scene.idle(65);
+        say(scene,util,"Space lays the canvas aback. The wind then stops the ship and pushes her astern. S at a wheel or a cleat does the same.",3,3,3,120);
+        for(int i=1;i<=30;i++) {
+            int k=i;
+            for(var pos:new BlockPos[]{hoop,stay}) scene.world().modifyBlockEntity(pos,RigEntity.class,r->{ r.backing=true; r.aback=2*k; r.angle=Math.round((r.kind==Rig.STAY?14:16)-k*1.9f); });
+            scene.idle(1);
+        }
+        scene.idle(85);
+        scene.markAsFinished();
+    }
+    private static void sweeps(SceneBuilder scene,SceneBuildingUtil util) {
+        scene.title("sweeps","Rowing without wind");
+        scene.configureBasePlate(0,0,7);
+        scene.scaleSceneView(.7f);
+        scene.showBasePlate();
+        var side=net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
+        for(int x=2;x<=4;x++) for(int z=1;z<=5;z++) scene.world().setBlock(new BlockPos(x,1,z),net.minecraft.world.level.block.Blocks.SPRUCE_PLANKS.defaultBlockState(),false);
+        scene.world().showSection(util.select().fromTo(2,1,1,4,1,5),Direction.DOWN);
+        scene.idle(10);
+        var oars=new BlockPos[]{new BlockPos(2,2,2),new BlockPos(4,2,2),new BlockPos(2,2,4),new BlockPos(4,2,4)};
+        for(var pos:oars) scene.world().setBlock(pos,Rig.SWEEP.block.get().defaultBlockState().setValue(side,pos.getX()<3?Direction.WEST:Direction.EAST),false);
+        scene.world().showSection(util.select().fromTo(2,2,2,4,2,4),Direction.DOWN);
+        say(scene,util,"Set sweeps on the rail, facing outward, up to four blocks above the water.",2,2,2,95);
+        scene.idle(100);
+        say(scene,util,"Click one of them to row. W pulls ahead and S goes astern. Every sweep of the ship keeps your stroke.",4,2,2,110);
+        for(var pos:oars) scene.world().modifyBlockEntity(pos,RigEntity.class,r->{ r.angle=Direction.NORTH.get2DDataValue(); r.stroke=1; });
+        scene.idle(115);
+        say(scene,util,"A / D turn the ship on the spot, to leave a harbour without wind.",2,2,4,95);
+        for(var pos:oars) scene.world().modifyBlockEntity(pos,RigEntity.class,r->r.stroke=pos.getX()<3?1:-1);
+        scene.idle(100);
+        for(var pos:oars) scene.world().modifyBlockEntity(pos,RigEntity.class,r->r.stroke=0);
+        scene.idle(10);
+        scene.markAsFinished();
     }
     private static void rudder(SceneBuilder scene, SceneBuildingUtil util) {
         var blocks=net.minecraft.core.registries.BuiltInRegistries.BLOCK;
