@@ -521,6 +521,17 @@ public final class OpenSea {
             m.was=h;
             if(flung || solid(l,h)==-1) { m.under=true; say("largada %s %s, navio %.1f %.1f %.1f: %s",m.place,flung?"cabeca arremessada":"atravessou o chao",m.hull.at().x,m.hull.at().y,m.hull.at().z,String.join(" | ",m.trail)); }
         } }); }
+        if(flag("peso")) {
+            var heads=new HashMap<Mooring,ServerSubLevel>(); var sick=new ArrayList<Mooring>(); var well=new ArrayList<Mooring>();
+            test.runAfterDelay(from+200,()->{ for(var m:all) { (m.mean<.85?sick:well).add(m); var h=body(l,m); if(h!=null) heads.put(m,h); }
+                for(var g:List.of(sick,well)) for(int i=0;i<Math.min(3,g.size());i++) { var m=g.get(i); say("peso %s %s; navio %s",g==sick?"doente":"sadio",tale(l,m),com.toin.piratesableseas.hull.NavalPhysics.report(l,m.hull.ship,false).replace('\n',' ')); }
+                for(var m:all) m.capstan.getBehavior().destroyRope(null,null,false); });
+            for(int t=190;t<=260;t+=t>198 && t<212?1:4) { int now=t; test.runAfterDelay(from+t,()->{ for(var g:List.of(sick,well)) {
+                if(g.isEmpty()) continue;
+                say("peso em %d %s %d: navio prumo %.3f y %.2f vy %.2f; cabeca y %.2f vy %.2f vh %.2f",now,g==sick?"doentes":"sadios",g.size(),g.stream().mapToDouble(m->m.hull.up()).average().orElse(0),g.stream().mapToDouble(m->m.hull.at().y).average().orElse(0),g.stream().mapToDouble(m->m.hull.ship.latestLinearVelocity.y()).average().orElse(0),
+                        g.stream().mapToDouble(m->heads.get(m).logicalPose().position().y()).average().orElse(0),g.stream().mapToDouble(m->heads.get(m).latestLinearVelocity.y()).average().orElse(0),g.stream().mapToDouble(m->Math.hypot(heads.get(m).latestLinearVelocity.x(),heads.get(m).latestLinearVelocity.z())).average().orElse(0));
+            } }); }
+        }
         test.runAfterDelay(from+910,()->{
             double[] least=all.stream().mapToDouble(m->m.mean).sorted().toArray();
             for(int k=0;k<4;k++) { int g=k; var some=all.stream().filter(m->m.capstan.trial==g).toList();

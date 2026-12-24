@@ -120,7 +120,9 @@ jobs:
                 javap -p -c -cp "$cp" "$c" | grep -E '^  [a-z].*[(;]|invoke|instanceof| if' | sed -E 's/^ +[0-9]+: (invoke[a-z]+|instanceof|if[a-z_]*) +(#[0-9]+)?(, +[0-9]+)? */    \1 /; s#// (Interface)?Method ##' | grep -vE 'joml|java/util|java/lang' | cut -c1-200
               done > out/cabo.txt 2>&1 || true
               # Só assinaturas do motor de física do Sable.
-              for jar in run/mods/sable-neo*.jar run/dentro/*.jar; do unzip -l "$jar" | awk '{print $4}' | grep -E 'physics/.*(Rapier|Rope|Pipeline|Constraint)[A-Za-z0-9]*\.class$' | sed 's/\.class$//' | tr / . | while read -r c; do echo "== $c"; javap -p -cp "$cp" "$c" | grep -E '^  ' | cut -c1-260; done; done > out/motor.txt 2>&1 || true ;;
+              unzip -qo -j run/mods/sable-neo*.jar 'META-INF/jarjar/*.jar' -d run/dentro || true
+              cp="$(ls run/dentro/*.jar run/mods/sable-neo*.jar | tr '\n' ':')"
+              for jar in run/dentro/*rapier*.jar run/mods/sable-neo*.jar; do unzip -l "$jar" | awk '{print $4}' | grep -E 'rapier/.*\.class$' | sed 's/\.class$//' | tr / . | while read -r c; do echo "== $c"; javap -p -cp "$cp" "$c" | grep -E '^  ' | cut -c1-260; done; done > out/motor.txt 2>&1 || true ;;
             rede)
               ./gradlew -I tools/verify-lan.gradle runLanHost runLanGuest --console=plain > out/gradle.log 2>&1 || true
               timeout 2000 tools/ship-test/lan.sh > out/lan.log 2>&1 || echo "exit $?" >> out/lan.log
