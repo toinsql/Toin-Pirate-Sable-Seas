@@ -80,10 +80,10 @@ public final class DeckWheel extends SteeringWheelBlock {
             step=Math.clamp(tag.getFloat("DeckStep"),-SailingMath.OUTPUT_STEP,SailingMath.OUTPUT_STEP);
             if(clientPacket) operator=tag.contains("DeckOperator")?tag.getInt("DeckOperator"):-1;
         }
-        private int turn,age,stuck;
+        private int turn,age;
         private long nextOrder;
-        private boolean docked;
-        private final int[] detour=new int[1];
+        private Footing feet;
+        private boolean docked() { return feet!=null && feet.arrived; }
         private long last;
         Drive(BlockPos pos,BlockState state) { super(Rig.DRIVE.get(),pos,state); }
 
@@ -115,8 +115,8 @@ public final class DeckWheel extends SteeringWheelBlock {
             STATIONS.put(p,this);
             pilot=new WeakReference<>(p);
             last=level.getGameTime();
-            turn=age=stuck=0;
-            docked=false;
+            turn=age=0;
+            feet=new Footing(p,worldPosition);
         }
         private boolean valid(ServerPlayer p) {
             return p!=null && p.level()==level && p.isAlive() && !p.isSpectator() && !p.isPassenger()
@@ -129,7 +129,7 @@ public final class DeckWheel extends SteeringWheelBlock {
             if(value < -1 || value > 1 || order<0 || order>2) { release(p); return; }
             last=level.getGameTime();
             turn=value;
-            if(order==0 || !docked || last<nextOrder) return;
+            if(order==0 || !docked() || last<nextOrder) return;
             // The captain calls for it from the wheel and every sail of the ship answers.
             nextOrder=last+10;
             int sails=Navigation.order(level,worldPosition,order==WheelControl.ASTERN);
@@ -166,7 +166,7 @@ public final class DeckWheel extends SteeringWheelBlock {
             }
             if(!level.isClientSide && pilot!=null) {
                 var p=pilot.get();
-                if(valid(p) && docked && !p.isShiftKeyDown()) {
+                if(valid(p) && docked() && !p.isShiftKeyDown()) {
                     int input=level.getGameTime()-last>6?0:turn;
                     float next=SailingMath.wheel(targetAngleToUpdate,input*shaftSign(getBlockState().getValue(FACING)));
                     targetAngleToUpdate=next;
@@ -181,20 +181,9 @@ public final class DeckWheel extends SteeringWheelBlock {
             if(!valid(p) || STATIONS.get(p)!=this || elapsed>60 || p.isShiftKeyDown()) {release(p);return;}
             var face=getBlockState().getValue(FACING);
             var station=Vec3.atBottomCenterOf(worldPosition).relative(face,1.12);
-            var projected=localToWorld(level,station);
-            var target=projected==null?station:new Vec3(projected.x,projected.y,projected.z);
-            var delta=target.subtract(p.position());
-            if(delta.lengthSqr()>(docked?2.25:36) || !docked && ++age>40) {release(p);return;}
-            boolean approach=!docked;
-            if(approach && delta.length()>.2) delta=WinchControl.around(p,worldPosition,detour,delta.normalize().scale(.19));
-            else docked=true;
-            if(!WinchControl.free(p,worldPosition,delta) && !(docked && delta.lengthSqr()<.25)) {
-                if(++stuck>12) {release(p);return;}
-                delta=Vec3.ZERO;
-            } else stuck=0;
-            p.setPos(p.position().add(delta));
-            var local=approach ? worldToLocal(level,p.position(),worldPosition) : null;
-            var position=!approach ? station : local==null?p.position():new Vec3(local.x,local.y,local.z);
+            if(feet.lost(p) || !docked() && ++age>60 || !feet.step(p,station)) {release(p);return;}
+            boolean approach=!docked();
+            var position=feet.here();
             float yaw=WheelControl.heading(p,worldPosition,face);
             if(approach) p.setYRot(yaw);
             if(!p.isFakePlayer() && (approach || !held || level.getGameTime()%10==0))

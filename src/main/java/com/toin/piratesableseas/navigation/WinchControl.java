@@ -58,11 +58,11 @@ public record WinchControl(BlockPos pos,int operator,int command,Vec3 station,Ve
         final RigEntity winch, sail;
         final Vec3 destination;
         final List<RigEntity> group;
-        final int[] detour=new int[1];
-        int age, input, turn, beat, stuck;
-        boolean ready;
+        final Footing feet;
+        int age, input, turn, beat;
         long last;
-        Session(int duty,BlockPos post,RigEntity w,RigEntity s,Vec3 target) {
+        Session(Player p,int duty,BlockPos post,RigEntity w,RigEntity s,Vec3 target) {
+            feet=new Footing(p,post);
             this.duty=duty; this.post=post.immutable(); winch=w; sail=s; destination=target; last=w.getLevel().getGameTime();
             group=s!=null && duty==BRACE?Navigation.sameMast(s):duty==HEADS?Fittings.headsails(w):s==null?List.of():List.of(s);
         }
@@ -90,8 +90,8 @@ public record WinchControl(BlockPos pos,int operator,int command,Vec3 station,Ve
             s.input=command;
             s.turn=turn;
             s.last=p.level().getGameTime();
-        } else if(s.ready && command==TURN_ABACK && s.sail!=null && s.sail.hasSail && (s.duty<=HAND && s.duty!=CLEW || s.duty==HEADS)) lay(p,s,!s.sail.backing);
-        else if(s.ready && command==AUTO && s.sail!=null && s.sail.foreAft()) {
+        } else if(s.feet.arrived && command==TURN_ABACK && s.sail!=null && s.sail.hasSail && (s.duty<=HAND && s.duty!=CLEW || s.duty==HEADS)) lay(p,s,!s.sail.backing);
+        else if(s.feet.arrived && command==AUTO && s.sail!=null && s.sail.foreAft()) {
             boolean auto=!s.sail.auto;
             for(var r:s.group) if(r.foreAft() && !r.isRemoved()) {
                 r.auto=auto;
@@ -115,8 +115,7 @@ public record WinchControl(BlockPos pos,int operator,int command,Vec3 station,Ve
         if(duty!=WEATHER) for(var entry:sessions.values()) if(entry.post.equals(post) || s!=null && entry.sail==s && entry.duty==duty) {
             RigEntity.tell(p,"Posto ocupado"); return true;
         }
-        var here=worldToLocal(p.level(),p.position(),post);
-        Vec3 stand=here==null?p.position():new Vec3(here.x,here.y,here.z),best=null;
+        Vec3 stand=Footing.local(p,post),best=null;
         // Nobody has to climb the mast to look at a vane or at a shroud.
         if(duty==WEATHER || duty==SHROUD) best=stand;
         else if(duty==HEADS && project(p,Vec3.atBottomCenterOf(post).add(0,1,0)).distanceToSqr(p.position())<36) best=Vec3.atBottomCenterOf(post).add(0,1,0);
@@ -128,9 +127,8 @@ public record WinchControl(BlockPos pos,int operator,int command,Vec3 station,Ve
                 if((duty==HELM || duty==OAR) && face!=w.supportFacing().getOpposite()) continue;
                 for(int down=0;down<=(duty==HAND?1:0);down++) {
                     var target=base.relative(face,1.12).add(0,-down,0);
-                    var delta=project(p,target).subtract(p.position());
-                    double far=delta.lengthSqr();
-                    if(far>=36 || far+shade(s,face,duty)>=distance || !free(p,post,delta)) continue;
+                    double far=target.distanceToSqr(stand);
+                    if(far>=36 || far+shade(s,face,duty)>=distance || !Footing.free(p,target)) continue;
                     if(duty!=REEF && !floor(p.level(),target)) continue;
                     best=target;distance=far+shade(s,face,duty);
                 }
@@ -145,7 +143,7 @@ public record WinchControl(BlockPos pos,int operator,int command,Vec3 station,Ve
             RigEntity.tell(p,"Libere espaço junto ao posto");
             return true;
         }
-        var session=new Session(duty,post,w,s,best);
+        var session=new Session(p,duty,post,w,s,best);
         sessions.put(p,session);
         return true;
     }
@@ -176,20 +174,13 @@ public record WinchControl(BlockPos pos,int operator,int command,Vec3 station,Ve
             var p=entry.getKey();var s=entry.getValue();
             if(s.winch.getLevel()==null || p.isRemoved()){it.remove();continue;}
             if(s.winch.getLevel()!=level)continue;
-            var delta=project(p,s.destination).subtract(p.position());
             long elapsed=level.getGameTime()-s.last;
             // A stall of a second or two on either side must not throw anybody off the ropes.
             boolean stop=p.serverLevel()!=level || !p.isAlive() || p.isRemoved() || p.isShiftKeyDown()
                     || p.isPassenger() || p.isSpectator() || !p.mayBuild() || s.input==LEAVE || elapsed>60
-                    || broken(s) || delta.lengthSqr()>(s.ready?2.25:36) || !s.ready && ++s.age>44;
-            if(!s.ready && delta.length()>.19) delta=around(p,s.post,s.detour,delta.normalize().scale(.19));
-            else s.ready=true;
-            boolean loft=s.ready && s.duty==LOFT;
-            // A wave that tips the deck under somebody is no reason to let go of the ropes.
-            if(!free(p,s.post,delta) && !(s.ready && delta.lengthSqr()<.25)) {
-                if(++s.stuck>12) stop=true;
-                else delta=Vec3.ZERO;
-            } else s.stuck=0;
+                    || broken(s) || s.feet.lost(p) || !s.feet.arrived && ++s.age>60;
+            stop|=!stop && !s.feet.step(p,s.destination);
+            boolean loft=s.feet.arrived && s.duty==LOFT;
             if(stop || loft) {
                 if(s.duty==REEF || s.duty==HAND || s.duty==HEADS) for(var r:s.group) if(!r.isRemoved() && r.hasSail && r.damage<4 && !r.blocked) {
                     r.target=r.opening;r.setChanged();
@@ -199,47 +190,23 @@ public record WinchControl(BlockPos pos,int operator,int command,Vec3 station,Ve
                         new WinchControl(s.post,p.getId(),loft && !stop?OPEN:LEAVE,Vec3.ZERO,Vec3.ZERO,0,s.duty,0,s.post));
                 continue;
             }
-            p.setPos(p.position().add(delta));
-            var q=worldToLocal(level,p.position(),s.post);
-            Vec3 at=s.ready?s.destination:q==null?p.position():new Vec3(q.x,q.y,q.z);
+            Vec3 at=s.feet.here();
             Vec3 focus=focus(s);
-            if(!s.ready || !gazes(s.duty)) {
+            if(!s.feet.arrived || !gazes(s.duty)) {
                 var aim=project(p,focus).subtract(p.getEyePosition());
                 p.setYRot((float)Math.toDegrees(Math.atan2(-aim.x,aim.z)));
                 p.setXRot((float)-Math.toDegrees(Math.atan2(aim.y,aim.horizontalDistance())));
             }
             int drive=elapsed>6?0:s.input,turn=elapsed>6?0:s.turn;
-            if(s.ready) {
+            if(s.feet.arrived) {
                 int done=work(level,p,s,drive,turn);
                 if((done&1)==0) drive=0;
                 if((done&2)==0) turn=0;
             }
-            if(!p.isFakePlayer() && (!s.ready || drive!=0 || turn!=0 || level.getGameTime()%3==0))
+            if(!p.isFakePlayer() && (!s.feet.arrived || drive!=0 || turn!=0 || level.getGameTime()%3==0))
                 PacketDistributor.sendToPlayersTrackingEntityAndSelf(p,
-                        new WinchControl(s.post,p.getId(),s.ready?drive:APPROACH,at,focus,phase(s),s.duty,turn,s.sail==null?s.post:s.sail.getBlockPos()));
+                        new WinchControl(s.post,p.getId(),s.feet.arrived?drive:APPROACH,at,focus,phase(s),s.duty,turn,s.sail==null?s.post:s.sail.getBlockPos()));
         }
-    }
-    /**
-     * Room for the body over there. A player stands upright while the deck leans, so near a mast or a wheel the head would always
-     * touch the wood. Aboard, the room is measured the way the ship sees it, with the body square to the deck.
-     */
-    static boolean free(Player p,BlockPos post,Vec3 step) {
-        var to=worldToLocal(p.level(),p.position().add(step),post);
-        if(to!=null) return p.level().noCollision(null,new net.minecraft.world.phys.AABB(to.x-.24,to.y+.3,to.z-.24,to.x+.24,to.y+1.75,to.z+.24));
-        var b=p.getBoundingBox().move(step);
-        return p.level().noCollision(p,new net.minecraft.world.phys.AABB(b.minX+.04,b.minY+.36,b.minZ+.04,b.maxX-.04,b.maxY,b.maxZ-.04));
-    }
-    /** Step toward the post, or past a mast or a cleat that stands in the way. Keeps to one side until the way is free. */
-    static Vec3 around(ServerPlayer p,BlockPos post,int[] detour,Vec3 step) {
-        if(free(p,post,step)) return step;
-        for(int side:detour[0]!=0?detour:new int[]{1,-1}) for(int turn=35;turn<=105;turn+=35) {
-            var way=new Vec3(step.x,0,step.z).yRot((float)Math.toRadians(side*turn));
-            if(way.lengthSqr()<1e-4 || !free(p,post,way)) continue;
-            detour[0]=side;
-            return way;
-        }
-        detour[0]=0;
-        return step;
     }
     /** Bit 1 when forward and back did something this tick, bit 2 when left and right did. */
     private static int work(ServerLevel level,ServerPlayer p,Session s,int drive,int turn) {
