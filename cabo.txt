@@ -1,0 +1,794 @@
+== dev.simulated_team.simulated.content.blocks.rope.strand.server.ServerRopeStrand
+  public static final com.mojang.serialization.Codec<dev.simulated_team.simulated.content.blocks.rope.strand.server.ServerRopeStrand> CODEC;
+  public static final double SEGMENT_LENGTH;
+  private final java.util.UUID uuid;
+  private final java.util.Map<dev.simulated_team.simulated.content.blocks.rope.strand.server.RopeAttachmentPoint, dev.simulated_team.simulated.content.blocks.rope.strand.server.RopeAttachment> attachm
+  private int lastPointCount;
+  private dev.ryanhcode.sable.api.physics.constraint.PhysicsConstraintHandle constraint;
+  private double lastExtensionGoal;
+  private double extensionGoal;
+  private double lastFirstSegmentExtension;
+  private boolean attachmentsDirty;
+  public boolean networkingStopped;
+  private final java.util.Set<java.util.UUID> trackingPlayers;
+  static final boolean $assertionsDisabled;
+    invokespecial it/unimi/dsi/fastutil/objects/Object2ObjectOpenHashMap."<init>":()V
+    invokespecial it/unimi/dsi/fastutil/objects/ObjectArrayList."<init>":()V
+    invokespecial it/unimi/dsi/fastutil/objects/ObjectOpenHashSet."<init>":()V
+  public boolean needsSync();
+    invokeinterface it/unimi/dsi/fastutil/objects/ObjectList.size:()I
+    if_icmpeq 23
+    invokestatic net/minecraft/util/Mth.square:(D)D
+    invokeinterface it/unimi/dsi/fastutil/objects/ObjectList.size:()I
+    if_icmpge 87
+    ifle 81
+  public void justSynced();
+    invokeinterface it/unimi/dsi/fastutil/objects/ObjectList.iterator:()Lit/unimi/dsi/fastutil/objects/ObjectListIterator;
+    ifeq 59
+  public void updateFirstSegmentExtension(double);
+  public java.util.Set<java.util.UUID> getTrackingPlayers();
+  public java.util.UUID getUUID();
+  public boolean isOwnerLoaded(net.minecraft.server.level.ServerLevel);
+    invokestatic dev/ryanhcode/sable/api/sublevel/SubLevelContainer.getContainer:(Lnet/minecraft/server/level/ServerLevel;)Ldev/ryanhcode/sable/api/sublevel/ServerSubLevelContainer;
+    ifne 23
+    ifnonnull 23
+    ifnull 61
+    ifnonnull 61
+    invokevirtual dev/simulated_team/simulated/content/blocks/rope/strand/server/RopeAttachment.blockAttachment:()Lnet/minecraft/core/BlockPos;
+    invokevirtual net/minecraft/core/BlockPos.getX:()I
+    invokevirtual net/minecraft/core/BlockPos.getZ:()I
+    invokestatic dev/ryanhcode/sable/sublevel/system/ticket/PhysicsChunkTicketManager.isChunkLoadedEnough:(Lnet/minecraft/server/level/ServerLevel;II)Z
+  public boolean areAttachmentsLoaded(net.minecraft.server.level.ServerLevel);
+    invokestatic dev/ryanhcode/sable/api/sublevel/SubLevelContainer.getContainer:(Lnet/minecraft/server/level/ServerLevel;)Ldev/ryanhcode/sable/api/sublevel/ServerSubLevelContainer;
+    ifne 23
+    ifnonnull 23
+    ifeq 123
+    ifnull 90
+    ifnull 88
+    invokevirtual dev/simulated_team/simulated/content/blocks/rope/strand/server/RopeAttachment.blockAttachment:()Lnet/minecraft/core/BlockPos;
+    invokevirtual net/minecraft/core/BlockPos.getX:()I
+    invokevirtual net/minecraft/core/BlockPos.getZ:()I
+    invokestatic dev/ryanhcode/sable/sublevel/system/ticket/PhysicsChunkTicketManager.isChunkLoadedEnough:(Lnet/minecraft/server/level/ServerLevel;II)Z
+    ifne 120
+  public double getCurrentExtension();
+    invokeinterface it/unimi/dsi/fastutil/objects/ObjectList.size:()I
+    if_icmpge 67
+  public void addAttachment(net.minecraft.server.level.ServerLevel, dev.simulated_team.simulated.content.blocks.rope.strand.server.RopeAttachmentPoint, dev.simulated_team.simulated.content.blocks.rope
+    invokevirtual removeConstraints:()V
+    invokevirtual isActive:()Z
+    ifeq 29
+    invokevirtual applyAttachment:(Ldev/simulated_team/simulated/content/blocks/rope/strand/server/RopeAttachment;Lnet/minecraft/server/level/ServerLevel;)V
+  public void removeConstraints();
+    ifnull 16
+    invokeinterface dev/ryanhcode/sable/api/physics/constraint/PhysicsConstraintHandle.remove:()V
+  public void reattachConstraints(net.minecraft.server.level.ServerLevel);
+    invokevirtual removeConstraints:()V
+    invokestatic dev/ryanhcode/sable/api/sublevel/SubLevelContainer.getContainer:(Lnet/minecraft/server/level/ServerLevel;)Ldev/ryanhcode/sable/api/sublevel/ServerSubLevelContainer;
+    ifne 27
+    ifnonnull 27
+    ifnull 69
+    ifnonnull 70
+    ifnull 100
+    ifnull 120
+    if_acmpne 131
+    invokevirtual dev/ryanhcode/sable/api/sublevel/ServerSubLevelContainer.physicsSystem:()Ldev/ryanhcode/sable/sublevel/system/SubLevelPhysicsSystem;
+    invokevirtual dev/ryanhcode/sable/sublevel/system/SubLevelPhysicsSystem.getPipeline:()Ldev/ryanhcode/sable/api/physics/PhysicsPipeline;
+    invokevirtual dev/simulated_team/simulated/content/blocks/rope/strand/server/RopeAttachment.blockAttachment:()Lnet/minecraft/core/BlockPos;
+    invokevirtual net/minecraft/core/BlockPos.getCenter:()Lnet/minecraft/world/phys/Vec3;
+    invokevirtual dev/simulated_team/simulated/content/blocks/rope/strand/server/RopeAttachment.blockAttachment:()Lnet/minecraft/core/BlockPos;
+    invokevirtual net/minecraft/core/BlockPos.getCenter:()Lnet/minecraft/world/phys/Vec3;
+    invokeinterface dev/ryanhcode/sable/api/physics/PhysicsPipeline.addConstraint:(Ldev/ryanhcode/sable/api/physics/PhysicsPipelineBody;Ldev/ryanhcode/sable/api/physics/PhysicsPipelineBody;Ldev/ryanhc
+    if_icmpge 249
+    invokeinterface dev/ryanhcode/sable/api/physics/constraint/PhysicsConstraintHandle.setMotor:(Ldev/ryanhcode/sable/api/physics/constraint/ConstraintJointAxis;DDDZD)V
+    if_icmpge 300
+    invokeinterface dev/ryanhcode/sable/api/physics/constraint/PhysicsConstraintHandle.setMotor:(Ldev/ryanhcode/sable/api/physics/constraint/ConstraintJointAxis;DDDZD)V
+  public java.lang.Iterable<dev.simulated_team.simulated.content.blocks.rope.strand.server.RopeAttachment> getAttachments();
+  public dev.simulated_team.simulated.content.blocks.rope.strand.server.RopeAttachment getAttachment(dev.simulated_team.simulated.content.blocks.rope.strand.server.RopeAttachmentPoint);
+  public void onRemoved();
+    invokespecial dev/ryanhcode/sable/api/physics/object/rope/RopePhysicsObject.onRemoved:()V
+    invokevirtual removeConstraints:()V
+  public void onUnloaded(dev.ryanhcode.sable.sublevel.storage.holding.SubLevelHoldingChunkMap, net.minecraft.world.level.ChunkPos);
+    invokespecial dev/ryanhcode/sable/api/physics/object/rope/RopePhysicsObject.onUnloaded:(Ldev/ryanhcode/sable/sublevel/storage/holding/SubLevelHoldingChunkMap;Lnet/minecraft/world/level/ChunkPos;)V
+    invokevirtual removeConstraints:()V
+  public void onAddition(dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem);
+    invokespecial dev/ryanhcode/sable/api/physics/object/rope/RopePhysicsObject.onAddition:(Ldev/ryanhcode/sable/sublevel/system/SubLevelPhysicsSystem;)V
+    invokevirtual setFirstSegmentLength:(D)V
+    invokevirtual dev/ryanhcode/sable/sublevel/system/SubLevelPhysicsSystem.getLevel:()Lnet/minecraft/server/level/ServerLevel;
+    ifeq 63
+    invokevirtual applyAttachment:(Ldev/simulated_team/simulated/content/blocks/rope/strand/server/RopeAttachment;Lnet/minecraft/server/level/ServerLevel;)V
+  private void applyAttachment(dev.simulated_team.simulated.content.blocks.rope.strand.server.RopeAttachment, net.minecraft.server.level.ServerLevel);
+    invokevirtual dev/simulated_team/simulated/content/blocks/rope/strand/server/RopeAttachment.point:()Ldev/simulated_team/simulated/content/blocks/rope/strand/server/RopeAttachmentPoint;
+    if_acmpne 18
+    invokevirtual dev/simulated_team/simulated/content/blocks/rope/strand/server/RopeAttachment.blockAttachment:()Lnet/minecraft/core/BlockPos;
+    invokevirtual net/minecraft/server/level/ServerLevel.getBlockEntity:(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/entity/BlockEntity;
+    instanceof // class com/simibubi/create/foundation/blockEntity/SmartBlockEntity
+    ifeq 55
+    invokevirtual com/simibubi/create/foundation/blockEntity/SmartBlockEntity.getBehaviour:(Lcom/simibubi/create/foundation/blockEntity/behaviour/BehaviourType;)Lcom/simibubi/create/foundation/blockEn
+    ifnonnull 75
+    invokevirtual dev/simulated_team/simulated/content/blocks/rope/RopeStrandHolderBehavior.getAttachmentPoint:()Lnet/minecraft/world/phys/Vec3;
+    invokestatic dev/ryanhcode/sable/api/sublevel/SubLevelContainer.getContainer:(Lnet/minecraft/server/level/ServerLevel;)Ldev/ryanhcode/sable/api/sublevel/ServerSubLevelContainer;
+    ifnull 116
+  public double getExtension();
+  public void prePhysicsTick(dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem, net.minecraft.server.level.ServerLevel, double);
+    ifnull 19
+    invokeinterface dev/ryanhcode/sable/api/physics/constraint/PhysicsConstraintHandle.isValid:()Z
+    ifne 27
+    invokevirtual dev/ryanhcode/sable/sublevel/system/SubLevelPhysicsSystem.getLevel:()Lnet/minecraft/server/level/ServerLevel;
+    invokevirtual reattachConstraints:(Lnet/minecraft/server/level/ServerLevel;)V
+    invokeinterface it/unimi/dsi/fastutil/objects/ObjectList.size:()I
+    if_icmpeq 64
+    invokeinterface it/unimi/dsi/fastutil/objects/ObjectList.size:()I
+    invokevirtual dev/ryanhcode/sable/sublevel/system/SubLevelPhysicsSystem.getPartialPhysicsTick:()D
+    invokestatic net/minecraft/util/Mth.lerp:(DDD)D
+    invokestatic net/minecraft/util/Mth.equal:(DD)Z
+    ifne 105
+    invokevirtual setFirstSegmentLength:(D)V
+    ifeq 165
+    ifeq 160
+    invokevirtual applyAttachment:(Ldev/simulated_team/simulated/content/blocks/rope/strand/server/RopeAttachment;Lnet/minecraft/server/level/ServerLevel;)V
+  public void removeFirstPoint();
+    invokespecial dev/ryanhcode/sable/api/physics/object/rope/RopePhysicsObject.removeFirstPoint:()V
+  private static com.mojang.datafixers.kinds.App lambda$static$4(com.mojang.serialization.codecs.RecordCodecBuilder$Instance);
+    invokeinterface com/mojang/serialization/Codec.listOf:()Lcom/mojang/serialization/Codec;
+    invokeinterface com/mojang/serialization/Codec.listOf:()Lcom/mojang/serialization/Codec;
+    invokevirtual com/mojang/serialization/codecs/RecordCodecBuilder$Instance.group:(Lcom/mojang/datafixers/kinds/App;Lcom/mojang/datafixers/kinds/App;Lcom/mojang/datafixers/kinds/App;Lcom/mojang/data
+    invokedynamic // InvokeDynamic #6:apply:()Lcom/mojang/datafixers/util/Function4;
+    invokevirtual com/mojang/datafixers/Products$P4.apply:(Lcom/mojang/datafixers/kinds/Applicative;Lcom/mojang/datafixers/util/Function4;)Lcom/mojang/datafixers/kinds/App;
+  private static dev.simulated_team.simulated.content.blocks.rope.strand.server.ServerRopeStrand lambda$static$3(java.util.UUID, java.util.List, java.util.List, java.lang.Double);
+    invokespecial it/unimi/dsi/fastutil/objects/ObjectArrayList."<init>":()V
+    ifeq 57
+    ifeq 120
+    invokevirtual dev/simulated_team/simulated/content/blocks/rope/strand/server/RopeAttachment.point:()Ldev/simulated_team/simulated/content/blocks/rope/strand/server/RopeAttachmentPoint;
+  private static java.lang.Double lambda$static$2(dev.simulated_team.simulated.content.blocks.rope.strand.server.ServerRopeStrand);
+  private static java.util.List lambda$static$1(dev.simulated_team.simulated.content.blocks.rope.strand.server.ServerRopeStrand);
+  private static java.util.List lambda$static$0(dev.simulated_team.simulated.content.blocks.rope.strand.server.ServerRopeStrand);
+    invokevirtual getPoints:()Lit/unimi/dsi/fastutil/objects/ObjectList;
+  static {};
+    ifne 12
+== dev.simulated_team.simulated.content.blocks.rope.strand.server.RopeAttachment
+  private final dev.simulated_team.simulated.content.blocks.rope.strand.server.RopeAttachmentPoint point;
+  private final java.util.UUID subLevelID;
+  private final net.minecraft.core.BlockPos blockAttachment;
+  private static final com.mojang.serialization.Codec<dev.simulated_team.simulated.content.blocks.rope.strand.server.RopeAttachmentPoint> ATTACHMENT_POINT_CODEC;
+  public static final com.mojang.serialization.Codec<dev.simulated_team.simulated.content.blocks.rope.strand.server.RopeAttachment> CODEC;
+  private dev.simulated_team.simulated.content.blocks.rope.strand.server.RopeAttachment(dev.simulated_team.simulated.content.blocks.rope.strand.server.RopeAttachmentPoint, java.util.Optional<java.util
+  public dev.simulated_team.simulated.content.blocks.rope.strand.server.RopeAttachment(dev.simulated_team.simulated.content.blocks.rope.strand.server.RopeAttachmentPoint, java.util.UUID, net.minecraft
+  public final java.lang.String toString();
+  public final int hashCode();
+    invokedynamic // InvokeDynamic #8:hashCode:(Ldev/simulated_team/simulated/content/blocks/rope/strand/server/RopeAttachment;)I
+  public final boolean equals(java.lang.Object);
+  public dev.simulated_team.simulated.content.blocks.rope.strand.server.RopeAttachmentPoint point();
+  public java.util.UUID subLevelID();
+  public net.minecraft.core.BlockPos blockAttachment();
+  private static com.mojang.datafixers.kinds.App lambda$static$3(com.mojang.serialization.codecs.RecordCodecBuilder$Instance);
+    invokevirtual com/mojang/serialization/codecs/RecordCodecBuilder$Instance.group:(Lcom/mojang/datafixers/kinds/App;Lcom/mojang/datafixers/kinds/App;Lcom/mojang/datafixers/kinds/App;)Lcom/mojang/dat
+    invokedynamic // InvokeDynamic #5:apply:()Lcom/mojang/datafixers/util/Function3;
+    invokevirtual com/mojang/datafixers/Products$P3.apply:(Lcom/mojang/datafixers/kinds/Applicative;Lcom/mojang/datafixers/util/Function3;)Lcom/mojang/datafixers/kinds/App;
+  private static java.util.Optional lambda$static$2(dev.simulated_team.simulated.content.blocks.rope.strand.server.RopeAttachment);
+  private static java.util.Optional lambda$static$1(java.util.Optional);
+  private static java.util.Optional lambda$static$0(java.util.Optional);
+  static {};
+== dev.simulated_team.simulated.content.blocks.rope.strand.server.ServerLevelRopeManager
+  private static final net.createmod.catnip.data.WorldAttached<dev.simulated_team.simulated.content.blocks.rope.strand.server.ServerLevelRopeManager> worldAttached;
+  private final net.minecraft.world.level.Level level;
+  private final java.util.Map<java.util.UUID, dev.simulated_team.simulated.content.blocks.rope.strand.server.ServerRopeStrand> ropeStrands;
+  public dev.simulated_team.simulated.content.blocks.rope.strand.server.ServerLevelRopeManager(net.minecraft.world.level.Level);
+    invokespecial it/unimi/dsi/fastutil/objects/Object2ObjectOpenHashMap."<init>":()V
+  public static dev.simulated_team.simulated.content.blocks.rope.strand.server.ServerLevelRopeManager getOrCreate(net.minecraft.world.level.Level);
+  private static dev.simulated_team.simulated.content.blocks.rope.strand.server.ServerLevelRopeManager create(net.minecraft.world.level.LevelAccessor);
+    instanceof // class net/minecraft/server/level/ServerLevel
+    ifeq 15
+    invokespecial "<init>":(Lnet/minecraft/world/level/Level;)V
+  public void addStrand(dev.simulated_team.simulated.content.blocks.rope.strand.server.ServerRopeStrand);
+  public dev.simulated_team.simulated.content.blocks.rope.strand.server.ServerRopeStrand getStrand(java.util.UUID);
+  public void removeStrand(java.util.UUID);
+  public java.util.Collection<dev.simulated_team.simulated.content.blocks.rope.strand.server.ServerRopeStrand> getAllStrands();
+  public void physicsTick(dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem, double);
+    invokevirtual dev/ryanhcode/sable/sublevel/system/SubLevelPhysicsSystem.getLevel:()Lnet/minecraft/server/level/ServerLevel;
+    ifeq 96
+    invokevirtual dev/simulated_team/simulated/content/blocks/rope/strand/server/ServerRopeStrand.isActive:()Z
+    ifne 55
+    invokevirtual dev/simulated_team/simulated/content/blocks/rope/strand/server/ServerRopeStrand.isOwnerLoaded:(Lnet/minecraft/server/level/ServerLevel;)Z
+    ifeq 75
+    invokevirtual dev/simulated_team/simulated/content/blocks/rope/strand/server/ServerRopeStrand.areAttachmentsLoaded:(Lnet/minecraft/server/level/ServerLevel;)Z
+    ifne 84
+    invokevirtual dev/ryanhcode/sable/sublevel/system/SubLevelPhysicsSystem.removeObject:(Ldev/ryanhcode/sable/api/physics/object/ArbitraryPhysicsObject;)V
+    invokevirtual dev/simulated_team/simulated/content/blocks/rope/strand/server/ServerRopeStrand.prePhysicsTick:(Ldev/ryanhcode/sable/sublevel/system/SubLevelPhysicsSystem;Lnet/minecraft/server/level
+  static {};
+== dev.simulated_team.simulated.content.blocks.rope.RopeStrandHolderBehavior
+  public static final com.simibubi.create.foundation.blockEntity.behaviour.BehaviourType<dev.simulated_team.simulated.content.blocks.rope.RopeStrandHolderBehavior> TYPE;
+  private java.util.UUID attachedRopeID;
+  private boolean strandOwner;
+  private dev.simulated_team.simulated.content.blocks.rope.strand.server.ServerRopeStrand ownedServerStrand;
+  private boolean queuedLevelAddition;
+  private dev.simulated_team.simulated.content.blocks.rope.strand.client.ClientRopeStrand ownedClientStrand;
+  public boolean renderAttached;
+  static final boolean $assertionsDisabled;
+  public dev.simulated_team.simulated.content.blocks.rope.RopeStrandHolderBehavior(com.simibubi.create.foundation.blockEntity.SmartBlockEntity);
+    invokespecial com/simibubi/create/foundation/blockEntity/behaviour/BlockEntityBehaviour."<init>":(Lcom/simibubi/create/foundation/blockEntity/SmartBlockEntity;)V
+  public void tick();
+    invokespecial com/simibubi/create/foundation/blockEntity/behaviour/BlockEntityBehaviour.tick:()V
+    ifnull 119
+    ifeq 31
+    invokevirtual addServerStrand:(Ldev/simulated_team/simulated/content/blocks/rope/strand/server/ServerRopeStrand;)V
+    invokevirtual getPhysicsSystem:()Ldev/ryanhcode/sable/sublevel/system/SubLevelPhysicsSystem;
+    invokevirtual dev/ryanhcode/sable/sublevel/system/SubLevelPhysicsSystem.getLevel:()Lnet/minecraft/server/level/ServerLevel;
+    invokevirtual dev/simulated_team/simulated/content/blocks/rope/strand/server/ServerRopeStrand.areAttachmentsLoaded:(Lnet/minecraft/server/level/ServerLevel;)Z
+    invokevirtual dev/simulated_team/simulated/content/blocks/rope/strand/server/ServerRopeStrand.isActive:()Z
+    ifne 87
+    ifeq 87
+    invokevirtual dev/ryanhcode/sable/sublevel/system/SubLevelPhysicsSystem.getTicketManager:()Ldev/ryanhcode/sable/sublevel/system/ticket/PhysicsChunkTicketManager;
+    invokevirtual dev/ryanhcode/sable/sublevel/system/ticket/PhysicsChunkTicketManager.wouldBeLoaded:(Lnet/minecraft/world/level/Level;Ldev/ryanhcode/sable/api/physics/object/ArbitraryPhysicsObject;)Z
+    ifeq 87
+    invokevirtual dev/ryanhcode/sable/sublevel/system/SubLevelPhysicsSystem.addObject:(Ldev/ryanhcode/sable/api/physics/object/ArbitraryPhysicsObject;)V
+    invokevirtual dev/simulated_team/simulated/content/blocks/rope/strand/server/ServerRopeStrand.isActive:()Z
+    ifeq 104
+    invokevirtual dev/simulated_team/simulated/content/blocks/rope/strand/server/ServerRopeStrand.updatePose:()V
+    invokevirtual tickStrandTrackingPlayers:()V
+    invokevirtual destroyRopeIfAttachmentBroken:()V
+    invokevirtual com/simibubi/create/foundation/blockEntity/SmartBlockEntity.setChanged:()V
+    ifnull 140
+    invokevirtual getLevel:()Lnet/minecraft/world/level/Level;
+    invokestatic dev/simulated_team/simulated/content/blocks/rope/strand/client/ClientLevelRopeManager.getOrCreate:(Lnet/minecraft/world/level/Level;)Ldev/simulated_team/simulated/content/blocks/rope/
+    invokevirtual dev/simulated_team/simulated/content/blocks/rope/strand/client/ClientLevelRopeManager.addStrand:(Ldev/simulated_team/simulated/content/blocks/rope/strand/client/ClientRopeStrand;)V
+  private void tickStrandTrackingPlayers();
+    ifne 21
+    ifnonnull 21
+    invokevirtual dev/simulated_team/simulated/content/blocks/rope/strand/server/ServerRopeStrand.isActive:()Z
+    ifne 32
+    ifeq 111
+    invokevirtual getLevel:()Lnet/minecraft/world/level/Level;
+    ifnull 102
+    ifne 108
+    ifeq 190
+    ifeq 187
+    invokevirtual dev/simulated_team/simulated/content/blocks/rope/strand/server/ServerRopeStrand.updatePose:()V
+    invokestatic foundry/veil/api/network/VeilPacketManager.player:(Lnet/minecraft/server/level/ServerPlayer;)Lfoundry/veil/api/network/VeilPacketManager$PacketSink;
+    invokevirtual makeUpdatePacket:()Ldev/simulated_team/simulated/network/packets/rope/ClientboundRopeDataPacket;
+    invokeinterface foundry/veil/api/network/VeilPacketManager$PacketSink.sendPacket:([Lnet/minecraft/network/protocol/common/custom/CustomPacketPayload;)V
+  public foundry.veil.api.network.VeilPacketManager$PacketSink getStrandPacketSink();
+  public java.util.List<net.minecraft.server.level.ServerPlayer> getStrandTrackingPlayers();
+    invokevirtual getLevel:()Lnet/minecraft/world/level/Level;
+    ifnonnull 16
+    invokevirtual getPos:()Lnet/minecraft/core/BlockPos;
+    invokespecial net/minecraft/world/level/ChunkPos."<init>":(Lnet/minecraft/core/BlockPos;)V
+    invokevirtual net/minecraft/server/level/ServerLevel.getChunkSource:()Lnet/minecraft/server/level/ServerChunkCache;
+  public dev.simulated_team.simulated.network.packets.rope.ClientboundRopeDataPacket makeUpdatePacket();
+    invokevirtual getLevel:()Lnet/minecraft/world/level/Level;
+    invokestatic dev/ryanhcode/sable/api/sublevel/SubLevelContainer.getContainer:(Lnet/minecraft/world/level/Level;)Ldev/ryanhcode/sable/api/sublevel/SubLevelContainer;
+    ifne 29
+    ifnonnull 29
+    invokevirtual dev/ryanhcode/sable/api/sublevel/ServerSubLevelContainer.trackingSystem:()Ldev/ryanhcode/sable/sublevel/system/SubLevelTrackingSystem;
+    invokevirtual dev/simulated_team/simulated/content/blocks/rope/strand/server/ServerRopeStrand.getAttachment:(Ldev/simulated_team/simulated/content/blocks/rope/strand/server/RopeAttachmentPoint;)Ld
+    invokevirtual dev/simulated_team/simulated/content/blocks/rope/strand/server/ServerRopeStrand.getAttachment:(Ldev/simulated_team/simulated/content/blocks/rope/strand/server/RopeAttachmentPoint;)Ld
+    invokevirtual dev/ryanhcode/sable/sublevel/system/SubLevelTrackingSystem.getInterpolationTick:()I
+    invokevirtual com/simibubi/create/foundation/blockEntity/SmartBlockEntity.getBlockPos:()Lnet/minecraft/core/BlockPos;
+    invokevirtual dev/simulated_team/simulated/content/blocks/rope/strand/server/ServerRopeStrand.getPoints:()Lit/unimi/dsi/fastutil/objects/ObjectList;
+    invokespecial it/unimi/dsi/fastutil/objects/ObjectArrayList."<init>":(Lit/unimi/dsi/fastutil/objects/ObjectList;)V
+    ifnull 104
+    invokevirtual dev/simulated_team/simulated/content/blocks/rope/strand/server/RopeAttachment.blockAttachment:()Lnet/minecraft/core/BlockPos;
+    ifnull 118
+    invokevirtual dev/simulated_team/simulated/content/blocks/rope/strand/server/RopeAttachment.blockAttachment:()Lnet/minecraft/core/BlockPos;
+  public dev.simulated_team.simulated.network.packets.rope.ClientboundRopeStoppedPacket makeStopPacket();
+    invokevirtual com/simibubi/create/foundation/blockEntity/SmartBlockEntity.getBlockPos:()Lnet/minecraft/core/BlockPos;
+    invokespecial dev/simulated_team/simulated/network/packets/rope/ClientboundRopeStoppedPacket."<init>":(Lnet/minecraft/core/BlockPos;)V
+  private void destroyRopeIfAttachmentBroken();
+    ifne 23
+    ifnonnull 23
+    invokevirtual getLevel:()Lnet/minecraft/world/level/Level;
+    invokevirtual dev/simulated_team/simulated/content/blocks/rope/strand/server/ServerRopeStrand.areAttachmentsLoaded:(Lnet/minecraft/server/level/ServerLevel;)Z
+    ifne 40
+    invokevirtual dev/simulated_team/simulated/content/blocks/rope/strand/server/ServerRopeStrand.getAttachment:(Ldev/simulated_team/simulated/content/blocks/rope/strand/server/RopeAttachmentPoint;)Ld
+    invokevirtual net/minecraft/server/level/ServerLevel.getGameRules:()Lnet/minecraft/world/level/GameRules;
+    invokevirtual net/minecraft/world/level/GameRules.getBoolean:(Lnet/minecraft/world/level/GameRules$Key;)Z
+    ifnonnull 76
+    invokevirtual getAttachmentPoint:()Lnet/minecraft/world/phys/Vec3;
+    invokevirtual destroyRope:(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/phys/Vec3;Z)V
+    invokevirtual dev/simulated_team/simulated/content/blocks/rope/strand/server/RopeAttachment.blockAttachment:()Lnet/minecraft/core/BlockPos;
+    invokevirtual net/minecraft/server/level/ServerLevel.getBlockEntity:(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/entity/BlockEntity;
+    ifnonnull 108
+    invokevirtual net/minecraft/core/BlockPos.getCenter:()Lnet/minecraft/world/phys/Vec3;
+    invokevirtual destroyRope:(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/phys/Vec3;Z)V
+    instanceof // class com/simibubi/create/foundation/blockEntity/SmartBlockEntity
+    ifeq 126
+    invokevirtual net/minecraft/core/BlockPos.getCenter:()Lnet/minecraft/world/phys/Vec3;
+    invokevirtual destroyRope:(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/phys/Vec3;Z)V
+    invokevirtual com/simibubi/create/foundation/blockEntity/SmartBlockEntity.getBehaviour:(Lcom/simibubi/create/foundation/blockEntity/behaviour/BehaviourType;)Lcom/simibubi/create/foundation/blockEn
+    ifnonnull 169
+    invokevirtual net/minecraft/core/BlockPos.getCenter:()Lnet/minecraft/world/phys/Vec3;
+    invokevirtual destroyRope:(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/phys/Vec3;Z)V
+  public boolean createRope(dev.simulated_team.simulated.content.blocks.rope.RopeStrandHolderBehavior, boolean);
+    if_acmpne 7
+    ifnull 16
+    invokevirtual getLevel:()Lnet/minecraft/world/level/Level;
+    invokevirtual getAttachmentPoint:()Lnet/minecraft/world/phys/Vec3;
+    invokevirtual getAttachmentPoint:()Lnet/minecraft/world/phys/Vec3;
+    invokevirtual dev/ryanhcode/sable/ActiveSableCompanion.getContaining:(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/Position;)Ldev/ryanhcode/sable/sublevel/SubLevel;
+    invokevirtual dev/ryanhcode/sable/ActiveSableCompanion.getContaining:(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/Position;)Ldev/ryanhcode/sable/sublevel/SubLevel;
+    invokevirtual dev/ryanhcode/sable/ActiveSableCompanion.projectOutOfSubLevel:(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;
+    invokevirtual dev/ryanhcode/sable/ActiveSableCompanion.projectOutOfSubLevel:(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;
+    invokeinterface dev/simulated_team/simulated/service/SimConfigService.server:()Ldev/simulated_team/simulated/config/server/SimServer;
+    invokevirtual net/minecraft/world/phys/Vec3.closerThan:(Lnet/minecraft/core/Position;D)Z
+    ifne 123
+    ifeq 147
+    invokevirtual net/minecraft/server/level/ServerLevel.getGameRules:()Lnet/minecraft/world/level/GameRules;
+    invokevirtual net/minecraft/world/level/GameRules.getBoolean:(Lnet/minecraft/world/level/GameRules$Key;)Z
+    ifeq 147
+    invokevirtual destroyRope:(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/phys/Vec3;Z)V
+    invokevirtual net/minecraft/world/phys/Vec3.distanceTo:(Lnet/minecraft/world/phys/Vec3;)D
+    invokestatic net/minecraft/util/Mth.floor:(D)I
+    invokevirtual net/minecraft/world/phys/Vec3.subtract:(Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;
+    invokevirtual net/minecraft/world/phys/Vec3.normalize:()Lnet/minecraft/world/phys/Vec3;
+    invokespecial it/unimi/dsi/fastutil/objects/ObjectArrayList."<init>":()V
+    if_icmpge 262
+    invokevirtual net/minecraft/world/phys/Vec3.scale:(D)Lnet/minecraft/world/phys/Vec3;
+    invokevirtual net/minecraft/world/phys/Vec3.add:(Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;
+    invokevirtual dev/simulated_team/simulated/content/blocks/rope/strand/server/ServerRopeStrand.updateFirstSegmentExtension:(D)V
+    invokevirtual com/simibubi/create/foundation/blockEntity/SmartBlockEntity.getBlockPos:()Lnet/minecraft/core/BlockPos;
+    invokevirtual dev/simulated_team/simulated/content/blocks/rope/strand/server/ServerRopeStrand.addAttachment:(Lnet/minecraft/server/level/ServerLevel;Ldev/simulated_team/simulated/content/blocks/ro
+    invokevirtual com/simibubi/create/foundation/blockEntity/SmartBlockEntity.getBlockPos:()Lnet/minecraft/core/BlockPos;
+    invokevirtual dev/simulated_team/simulated/content/blocks/rope/strand/server/ServerRopeStrand.addAttachment:(Lnet/minecraft/server/level/ServerLevel;Ldev/simulated_team/simulated/content/blocks/ro
+    invokevirtual addServerStrand:(Ldev/simulated_team/simulated/content/blocks/rope/strand/server/ServerRopeStrand;)V
+    invokevirtual com/simibubi/create/foundation/blockEntity/SmartBlockEntity.notifyUpdate:()V
+    invokevirtual com/simibubi/create/foundation/blockEntity/SmartBlockEntity.notifyUpdate:()V
+  private net.minecraft.world.level.Level getLevel();
+    invokevirtual com/simibubi/create/foundation/blockEntity/SmartBlockEntity.getLevel:()Lnet/minecraft/world/level/Level;
+  public dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem getPhysicsSystem();
+    invokevirtual getLevel:()Lnet/minecraft/world/level/Level;
+    invokestatic dev/ryanhcode/sable/api/sublevel/SubLevelContainer.getContainer:(Lnet/minecraft/server/level/ServerLevel;)Ldev/ryanhcode/sable/api/sublevel/ServerSubLevelContainer;
+    invokevirtual dev/ryanhcode/sable/api/sublevel/ServerSubLevelContainer.physicsSystem:()Ldev/ryanhcode/sable/sublevel/system/SubLevelPhysicsSystem;
+  public void unload();
+    invokevirtual getLevel:()Lnet/minecraft/world/level/Level;
+    ifnull 17
+    invokevirtual removeServerStrand:(Lnet/minecraft/world/level/Level;)V
+    ifnull 32
+    ifeq 32
+    invokevirtual removeClientStrand:()V
+  private void removeServerStrand(net.minecraft.world.level.Level);
+    invokevirtual dev/simulated_team/simulated/content/blocks/rope/strand/server/ServerRopeStrand.isActive:()Z
+    ifeq 17
+    invokevirtual dev/simulated_team/simulated/content/blocks/rope/strand/server/ServerRopeStrand.updatePose:()V
+    invokevirtual getPhysicsSystem:()Ldev/ryanhcode/sable/sublevel/system/SubLevelPhysicsSystem;
+    invokevirtual dev/ryanhcode/sable/sublevel/system/SubLevelPhysicsSystem.removeObject:(Ldev/ryanhcode/sable/api/physics/object/ArbitraryPhysicsObject;)V
+    invokestatic dev/simulated_team/simulated/content/blocks/rope/strand/server/ServerLevelRopeManager.getOrCreate:(Lnet/minecraft/world/level/Level;)Ldev/simulated_team/simulated/content/blocks/rope/
+  private void addServerStrand(dev.simulated_team.simulated.content.blocks.rope.strand.server.ServerRopeStrand);
+    invokevirtual getLevel:()Lnet/minecraft/world/level/Level;
+    invokestatic dev/simulated_team/simulated/content/blocks/rope/strand/server/ServerLevelRopeManager.getOrCreate:(Lnet/minecraft/world/level/Level;)Ldev/simulated_team/simulated/content/blocks/rope/
+    invokevirtual dev/simulated_team/simulated/content/blocks/rope/strand/server/ServerLevelRopeManager.addStrand:(Ldev/simulated_team/simulated/content/blocks/rope/strand/server/ServerRopeStrand;)V
+  public void destroyRope(net.minecraft.server.level.ServerPlayer, net.minecraft.world.phys.Vec3, boolean);
+    ifeq 14
+    ifnonnull 15
+    invokevirtual getLevel:()Lnet/minecraft/world/level/Level;
+    ifnonnull 27
+    invokevirtual getOwnedStrand:()Ldev/simulated_team/simulated/content/blocks/rope/strand/server/ServerRopeStrand;
+    ifnull 392
+    invokevirtual dev/simulated_team/simulated/content/blocks/rope/strand/server/ServerRopeStrand.getAttachment:(Ldev/simulated_team/simulated/content/blocks/rope/strand/server/RopeAttachmentPoint;)Ld
+    ifnull 115
+    invokevirtual dev/simulated_team/simulated/content/blocks/rope/strand/server/RopeAttachment.blockAttachment:()Lnet/minecraft/core/BlockPos;
+    invokevirtual net/minecraft/world/level/Level.getBlockEntity:(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/entity/BlockEntity;
+    instanceof // class com/simibubi/create/foundation/blockEntity/SmartBlockEntity
+    ifeq 115
+    invokevirtual com/simibubi/create/foundation/blockEntity/SmartBlockEntity.getBehaviour:(Lcom/simibubi/create/foundation/blockEntity/behaviour/BehaviourType;)Lcom/simibubi/create/foundation/blockEn
+    ifnull 115
+    invokevirtual detachRope:()V
+    invokevirtual com/simibubi/create/foundation/blockEntity/SmartBlockEntity.notifyUpdate:()V
+    invokevirtual dev/simulated_team/simulated/content/blocks/rope/strand/server/ServerRopeStrand.getPoints:()Lit/unimi/dsi/fastutil/objects/ObjectList;
+    ifeq 261
+    invokespecial net/minecraft/world/item/ItemStack."<init>":(Lnet/minecraft/world/level/ItemLike;)V
+    ifnull 207
+    invokevirtual net/minecraft/server/level/ServerPlayer.hasInfiniteMaterials:()Z
+    ifeq 195
+    invokevirtual net/minecraft/server/level/ServerPlayer.getInventory:()Lnet/minecraft/world/entity/player/Inventory;
+    invokevirtual net/minecraft/world/entity/player/Inventory.contains:(Lnet/minecraft/world/item/ItemStack;)Z
+    ifne 261
+    invokevirtual net/minecraft/server/level/ServerPlayer.getInventory:()Lnet/minecraft/world/entity/player/Inventory;
+    invokevirtual net/minecraft/world/entity/player/Inventory.placeItemBackInInventory:(Lnet/minecraft/world/item/ItemStack;)V
+    ifnull 229
+    invokespecial net/minecraft/world/entity/item/ItemEntity."<init>":(Lnet/minecraft/world/level/Level;DDDLnet/minecraft/world/item/ItemStack;)V
+    invokevirtual net/minecraft/world/level/Level.addFreshEntity:(Lnet/minecraft/world/entity/Entity;)Z
+    ifeq 392
+    invokevirtual net/minecraft/world/level/Level.playSound:(Lnet/minecraft/world/entity/player/Player;DDDLnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundSource;FF)V
+    instanceof // class net/minecraft/server/level/ServerLevel
+    ifeq 389
+    invokevirtual com/tterrag/registrate/util/entry/BlockEntry.getDefaultState:()Lnet/minecraft/world/level/block/state/BlockState;
+    invokespecial net/minecraft/core/particles/BlockParticleOption."<init>":(Lnet/minecraft/core/particles/ParticleType;Lnet/minecraft/world/level/block/state/BlockState;)V
+    invokevirtual net/minecraft/server/level/ServerLevel.sendParticles:(Lnet/minecraft/core/particles/ParticleOptions;DDDIDDDD)I
+    ifnull 405
+    invokevirtual removeServerStrand:(Lnet/minecraft/world/level/Level;)V
+    invokevirtual com/simibubi/create/foundation/blockEntity/SmartBlockEntity.notifyUpdate:()V
+  public net.minecraft.world.phys.Vec3 getAttachmentPoint();
+    invokevirtual com/simibubi/create/foundation/blockEntity/SmartBlockEntity.getBlockPos:()Lnet/minecraft/core/BlockPos;
+    invokevirtual com/simibubi/create/foundation/blockEntity/SmartBlockEntity.getBlockState:()Lnet/minecraft/world/level/block/state/BlockState;
+    invokeinterface dev/simulated_team/simulated/content/blocks/rope/RopeStrandHolderBlockEntity.getAttachmentPoint:(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Lne
+  public net.minecraft.world.phys.Vec3 getVisualAttachmentPoint();
+    invokevirtual com/simibubi/create/foundation/blockEntity/SmartBlockEntity.getBlockPos:()Lnet/minecraft/core/BlockPos;
+    invokevirtual com/simibubi/create/foundation/blockEntity/SmartBlockEntity.getBlockState:()Lnet/minecraft/world/level/block/state/BlockState;
+    invokeinterface dev/simulated_team/simulated/content/blocks/rope/RopeStrandHolderBlockEntity.getVisualAttachmentPoint:(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockStat
+  public com.simibubi.create.foundation.blockEntity.behaviour.BehaviourType<?> getType();
+  public dev.simulated_team.simulated.content.blocks.rope.strand.server.ServerRopeStrand getOwnedStrand();
+  public dev.simulated_team.simulated.content.blocks.rope.strand.server.ServerRopeStrand getAttachedStrand();
+    invokevirtual getLevel:()Lnet/minecraft/world/level/Level;
+    invokestatic dev/simulated_team/simulated/content/blocks/rope/strand/server/ServerLevelRopeManager.getOrCreate:(Lnet/minecraft/world/level/Level;)Ldev/simulated_team/simulated/content/blocks/rope/
+    ifnull 30
+    ifnull 30
+  public void write(net.minecraft.nbt.CompoundTag, net.minecraft.core.HolderLookup$Provider, boolean);
+    invokespecial com/simibubi/create/foundation/blockEntity/behaviour/BlockEntityBehaviour.write:(Lnet/minecraft/nbt/CompoundTag;Lnet/minecraft/core/HolderLookup$Provider;Z)V
+    ifnull 36
+    invokevirtual getOwnedStrand:()Ldev/simulated_team/simulated/content/blocks/rope/strand/server/ServerRopeStrand;
+    ifnull 87
+    ifeq 87
+    ifne 87
+  public void read(net.minecraft.nbt.CompoundTag, net.minecraft.core.HolderLookup$Provider, boolean);
+    invokespecial com/simibubi/create/foundation/blockEntity/behaviour/BlockEntityBehaviour.read:(Lnet/minecraft/nbt/CompoundTag;Lnet/minecraft/core/HolderLookup$Provider;Z)V
+    ifeq 42
+    ifeq 65
+    ifne 97
+    invokevirtual removeClientStrand:()V
+    ifeq 97
+    ifnonnull 97
+    invokevirtual loadServerStrand:(Lnet/minecraft/nbt/CompoundTag;)V
+  private void removeClientStrand();
+    ifnull 29
+    invokevirtual getLevel:()Lnet/minecraft/world/level/Level;
+    invokestatic dev/simulated_team/simulated/content/blocks/rope/strand/client/ClientLevelRopeManager.getOrCreate:(Lnet/minecraft/world/level/Level;)Ldev/simulated_team/simulated/content/blocks/rope/
+    ifnonnull 19
+    invokevirtual getLevel:()Lnet/minecraft/world/level/Level;
+    invokestatic dev/simulated_team/simulated/content/blocks/rope/strand/client/ClientLevelRopeManager.getOrCreate:(Lnet/minecraft/world/level/Level;)Ldev/simulated_team/simulated/content/blocks/rope/
+    invokevirtual dev/simulated_team/simulated/content/blocks/rope/strand/client/ClientLevelRopeManager.addStrand:(Ldev/simulated_team/simulated/content/blocks/rope/strand/client/ClientRopeStrand;)V
+    invokevirtual getAttachmentPoint:(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/phys/Vec3;
+    invokevirtual getAttachmentPoint:(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/phys/Vec3;
+    ifnull 63
+    ifnull 77
+    invokevirtual dev/simulated_team/simulated/content/blocks/rope/strand/client/ClientRopeStrand.getPoints:()Lit/unimi/dsi/fastutil/objects/ObjectArrayList;
+    invokevirtual dev/simulated_team/simulated/content/blocks/rope/strand/client/ClientRopeStrand.setStopped:(Z)V
+    invokevirtual it/unimi/dsi/fastutil/objects/ObjectArrayList.size:()I
+    if_icmpge 173
+    invokevirtual it/unimi/dsi/fastutil/objects/ObjectArrayList.size:()I
+    invokespecial it/unimi/dsi/fastutil/objects/ObjectArrayList."<init>":()V
+    invokevirtual it/unimi/dsi/fastutil/objects/ObjectArrayList.size:()I
+    if_icmple 196
+    if_icmpge 259
+    invokevirtual dev/simulated_team/simulated/content/blocks/rope/strand/client/ClientRopePoint.snapshots:()Lit/unimi/dsi/fastutil/objects/ObjectList;
+  private net.minecraft.world.phys.Vec3 getAttachmentPoint(net.minecraft.core.BlockPos);
+    ifnonnull 6
+    invokevirtual getLevel:()Lnet/minecraft/world/level/Level;
+    invokevirtual net/minecraft/world/level/Level.getBlockEntity:(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/entity/BlockEntity;
+    instanceof // class com/simibubi/create/foundation/blockEntity/SmartBlockEntity
+    ifeq 30
+    invokevirtual com/simibubi/create/foundation/blockEntity/SmartBlockEntity.getBehaviour:(Lcom/simibubi/create/foundation/blockEntity/behaviour/BehaviourType;)Lcom/simibubi/create/foundation/blockEn
+    ifnonnull 51
+    invokevirtual getAttachmentPoint:()Lnet/minecraft/world/phys/Vec3;
+  private net.minecraft.world.phys.Vec3 getVisualAttachmentPoint(net.minecraft.core.BlockPos);
+    ifnonnull 6
+    invokevirtual getLevel:()Lnet/minecraft/world/level/Level;
+    invokevirtual net/minecraft/world/level/Level.getBlockEntity:(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/entity/BlockEntity;
+    instanceof // class com/simibubi/create/foundation/blockEntity/SmartBlockEntity
+    ifeq 30
+    invokevirtual com/simibubi/create/foundation/blockEntity/SmartBlockEntity.getBehaviour:(Lcom/simibubi/create/foundation/blockEntity/behaviour/BehaviourType;)Lcom/simibubi/create/foundation/blockEn
+    ifnonnull 51
+    invokevirtual getVisualAttachmentPoint:()Lnet/minecraft/world/phys/Vec3;
+  private void loadServerStrand(net.minecraft.nbt.CompoundTag);
+  public void destroy();
+    invokevirtual getAttachedStrand:()Ldev/simulated_team/simulated/content/blocks/rope/strand/server/ServerRopeStrand;
+    invokevirtual getLevel:()Lnet/minecraft/world/level/Level;
+    ifnull 25
+    ifeq 25
+    invokevirtual removeClientStrand:()V
+    invokevirtual net/minecraft/world/level/Level.getGameRules:()Lnet/minecraft/world/level/GameRules;
+    invokevirtual net/minecraft/world/level/GameRules.getBoolean:(Lnet/minecraft/world/level/GameRules$Key;)Z
+    ifne 122
+    ifnull 122
+    invokevirtual dev/simulated_team/simulated/content/blocks/rope/strand/server/ServerRopeStrand.getAttachment:(Ldev/simulated_team/simulated/content/blocks/rope/strand/server/RopeAttachmentPoint;)Ld
+    invokevirtual dev/simulated_team/simulated/content/blocks/rope/strand/server/RopeAttachment.blockAttachment:()Lnet/minecraft/core/BlockPos;
+    invokevirtual net/minecraft/world/level/Level.getBlockEntity:(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/entity/BlockEntity;
+    instanceof // class com/simibubi/create/foundation/blockEntity/SmartBlockEntity
+    ifeq 122
+    invokevirtual com/simibubi/create/foundation/blockEntity/SmartBlockEntity.getBehaviour:(Lcom/simibubi/create/foundation/blockEntity/behaviour/BehaviourType;)Lcom/simibubi/create/foundation/blockEn
+    ifnull 122
+    invokevirtual getAttachmentPoint:()Lnet/minecraft/world/phys/Vec3;
+    invokevirtual destroyRope:(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/phys/Vec3;Z)V
+    invokevirtual getAttachmentPoint:()Lnet/minecraft/world/phys/Vec3;
+    invokevirtual destroyRope:(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/phys/Vec3;Z)V
+  public boolean isAttached();
+    ifnull 11
+  public boolean ownsRope();
+  public void detachRope();
+  public dev.simulated_team.simulated.content.blocks.rope.strand.client.ClientRopeStrand getClientStrand();
+  public void giveFakeClientStrand(dev.simulated_team.simulated.content.blocks.rope.strand.client.ClientRopeStrand);
+  public void giveFakeClientStrand(java.util.UUID);
+  public void takeOwnedStrand(dev.simulated_team.simulated.content.blocks.rope.strand.server.ServerRopeStrand);
+  public void receiveClientStrandStopped();
+    ifnull 15
+    invokevirtual dev/simulated_team/simulated/content/blocks/rope/strand/client/ClientRopeStrand.setStopped:(Z)V
+  private static void lambda$getStrandPacketSink$0(java.util.List, net.minecraft.network.protocol.Packet);
+    ifeq 37
+    invokevirtual net/minecraft/server/network/ServerGamePacketListenerImpl.send:(Lnet/minecraft/network/protocol/Packet;)V
+  static {};
+    ifne 12
+== dev.ryanhcode.sable.api.physics.object.rope.RopePhysicsObject
+  protected final double collisionRadius;
+  protected boolean active;
+  protected dev.ryanhcode.sable.api.physics.object.rope.RopeHandle handle;
+  protected dev.ryanhcode.sable.sublevel.ServerSubLevel startAttachmentSubLevel;
+    invokestatic it/unimi/dsi/fastutil/objects/ObjectLists.unmodifiable:(Lit/unimi/dsi/fastutil/objects/ObjectList;)Lit/unimi/dsi/fastutil/objects/ObjectList;
+  public void getBoundingBox(dev.ryanhcode.sable.companion.math.BoundingBox3d);
+    invokevirtual dev/ryanhcode/sable/companion/math/BoundingBox3d.set:(DDDDDD)Ldev/ryanhcode/sable/companion/math/BoundingBox3d;
+    invokeinterface it/unimi/dsi/fastutil/objects/ObjectList.iterator:()Lit/unimi/dsi/fastutil/objects/ObjectListIterator;
+    ifeq 145
+    invokevirtual dev/ryanhcode/sable/companion/math/BoundingBox3d.expandTo:(DDD)Ldev/ryanhcode/sable/companion/math/BoundingBox3d;
+    invokevirtual dev/ryanhcode/sable/companion/math/BoundingBox3d.expandTo:(DDD)Ldev/ryanhcode/sable/companion/math/BoundingBox3d;
+  public double getCollisionRadius();
+  public void updatePose();
+  public void setFirstSegmentLength(double);
+    invokeinterface dev/ryanhcode/sable/api/physics/object/rope/RopeHandle.setFirstSegmentLength:(D)V
+  public void removeFirstPoint();
+    invokevirtual isActive:()Z
+    ifeq 26
+    invokeinterface dev/ryanhcode/sable/api/physics/object/rope/RopeHandle.removeFirstPoint:()V
+    ifnull 48
+    invokevirtual isActive:()Z
+    ifeq 34
+    ifnull 56
+    if_acmpne 24
+    invokevirtual isActive:()Z
+    ifeq 43
+  public void onUnloaded(dev.ryanhcode.sable.sublevel.storage.holding.SubLevelHoldingChunkMap, net.minecraft.world.level.ChunkPos);
+    invokevirtual remove:()V
+  public void onRemoved();
+    invokevirtual remove:()V
+  protected void remove();
+    invokeinterface dev/ryanhcode/sable/api/physics/object/rope/RopeHandle.remove:()V
+  public void onAddition(dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem);
+    invokevirtual dev/ryanhcode/sable/sublevel/system/SubLevelPhysicsSystem.getPipeline:()Ldev/ryanhcode/sable/api/physics/PhysicsPipeline;
+    invokeinterface dev/ryanhcode/sable/api/physics/PhysicsPipeline.addRope:(Ldev/ryanhcode/sable/api/physics/object/rope/RopePhysicsObject;)Ldev/ryanhcode/sable/api/physics/object/rope/RopeHandle;
+  public void wakeUp();
+    invokevirtual isActive:()Z
+    ifeq 16
+    invokeinterface dev/ryanhcode/sable/api/physics/object/rope/RopeHandle.wakeUp:()V
+  public boolean isActive();
+== dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem
+  public static final int DEFAULT_RESIDENT_CAPACITY;
+  public static final boolean USE_TICKETS_FOR_QUERIES;
+  public static boolean IN_PHYSICS_STEP;
+  public static dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem currentlySteppingSystem;
+  private final dev.ryanhcode.sable.api.physics.PhysicsPipeline pipeline;
+  private final net.minecraft.server.level.ServerLevel level;
+  private final it.unimi.dsi.fastutil.objects.Object2IntMap<java.util.UUID> punchCooldowns;
+  private final dev.ryanhcode.sable.physics.config.PhysicsConfigData config;
+  private final dev.ryanhcode.sable.sublevel.system.ticket.PhysicsChunkTicketManager ticketManager;
+  private final dev.ryanhcode.sable.companion.math.Pose3d storagePose;
+  private final java.util.Collection<dev.ryanhcode.sable.api.physics.object.ArbitraryPhysicsObject> arbitraryObjects;
+  private boolean paused;
+  private int currentSubstep;
+  private final java.util.Collection<dev.ryanhcode.sable.api.physics.object.ArbitraryPhysicsObject> queuedWakeUps;
+  static final boolean $assertionsDisabled;
+  public dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem(net.minecraft.server.level.ServerLevel);
+    invokespecial it/unimi/dsi/fastutil/objects/Object2IntOpenHashMap."<init>":()V
+    invokespecial dev/ryanhcode/sable/physics/config/PhysicsConfigData."<init>":()V
+    invokespecial dev/ryanhcode/sable/sublevel/system/ticket/PhysicsChunkTicketManager."<init>":()V
+    invokespecial dev/ryanhcode/sable/companion/math/Pose3d."<init>":()V
+    invokespecial it/unimi/dsi/fastutil/objects/ReferenceOpenHashSet."<init>":()V
+    invokespecial it/unimi/dsi/fastutil/objects/ReferenceOpenHashSet."<init>":()V
+    invokevirtual net/minecraft/server/level/ServerLevel.dimension:()Lnet/minecraft/resources/ResourceKey;
+    invokeinterface dev/ryanhcode/sable/api/physics/PhysicsPipelineProvider.createPipeline:(Lnet/minecraft/server/level/ServerLevel;)Ldev/ryanhcode/sable/api/physics/PhysicsPipeline;
+  public static dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem get(net.minecraft.world.level.Level);
+    invokestatic dev/ryanhcode/sable/api/sublevel/SubLevelContainer.getContainer:(Lnet/minecraft/world/level/Level;)Ldev/ryanhcode/sable/api/sublevel/SubLevelContainer;
+    instanceof // class dev/ryanhcode/sable/api/sublevel/ServerSubLevelContainer
+    ifeq 22
+    invokevirtual dev/ryanhcode/sable/api/sublevel/ServerSubLevelContainer.physicsSystem:()Ldev/ryanhcode/sable/sublevel/system/SubLevelPhysicsSystem;
+  public static dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem require(net.minecraft.world.level.Level);
+    invokestatic dev/ryanhcode/sable/api/sublevel/SubLevelContainer.getContainer:(Lnet/minecraft/world/level/Level;)Ldev/ryanhcode/sable/api/sublevel/SubLevelContainer;
+    instanceof // class dev/ryanhcode/sable/api/sublevel/ServerSubLevelContainer
+    ifeq 28
+    invokevirtual dev/ryanhcode/sable/api/sublevel/ServerSubLevelContainer.physicsSystem:()Ldev/ryanhcode/sable/sublevel/system/SubLevelPhysicsSystem;
+  public static dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem getCurrentlySteppingSystem();
+    ifnonnull 16
+  public void initialize();
+    invokestatic dev/ryanhcode/sable/physics/config/dimension_physics/DimensionPhysicsData.getUniversalDrag:(Lnet/minecraft/server/level/ServerLevel;)D
+    invokevirtual dev/ryanhcode/sable/physics/config/PhysicsConfigData.updateFromConfig:()V
+    invokeinterface dev/ryanhcode/sable/api/physics/PhysicsPipeline.updateConfigFrom:(Ldev/ryanhcode/sable/physics/config/PhysicsConfigData;)V
+  public void onConfigUpdated();
+    invokeinterface dev/ryanhcode/sable/api/physics/PhysicsPipeline.updateConfigFrom:(Ldev/ryanhcode/sable/physics/config/PhysicsConfigData;)V
+  public void onSubLevelAdded(dev.ryanhcode.sable.sublevel.SubLevel);
+    instanceof // class dev/ryanhcode/sable/sublevel/ServerSubLevel
+    ifeq 33
+    invokevirtual dev/ryanhcode/sable/sublevel/ServerSubLevel.buildMassTracker:()V
+    invokevirtual dev/ryanhcode/sable/sublevel/ServerSubLevel.logicalPose:()Ldev/ryanhcode/sable/companion/math/Pose3d;
+    invokeinterface dev/ryanhcode/sable/api/physics/PhysicsPipeline.add:(Ldev/ryanhcode/sable/sublevel/ServerSubLevel;Ldev/ryanhcode/sable/companion/math/Pose3dc;)V
+  public void onSubLevelRemoved(dev.ryanhcode.sable.sublevel.SubLevel, dev.ryanhcode.sable.sublevel.storage.SubLevelRemovalReason);
+    instanceof // class dev/ryanhcode/sable/sublevel/ServerSubLevel
+    ifeq 25
+    invokeinterface dev/ryanhcode/sable/api/physics/PhysicsPipeline.remove:(Ldev/ryanhcode/sable/sublevel/ServerSubLevel;)V
+  public void tick(dev.ryanhcode.sable.api.sublevel.SubLevelContainer);
+    invokevirtual tickPunchCooldowns:()V
+    invokevirtual dev/ryanhcode/sable/sublevel/system/ticket/PhysicsChunkTicketManager.update:(Lnet/minecraft/server/level/ServerLevel;Ldev/ryanhcode/sable/api/sublevel/ServerSubLevelContainer;Ldev/ry
+    ifeq 116
+    invokevirtual dev/ryanhcode/sable/sublevel/ServerSubLevel.updateLastPose:()V
+    invokevirtual dev/ryanhcode/sable/sublevel/ServerSubLevel.getPlot:()Ldev/ryanhcode/sable/sublevel/plot/ServerLevelPlot;
+    ifeq 113
+    invokeinterface dev/ryanhcode/sable/api/block/BlockEntitySubLevelActor.sable$tick:(Ldev/ryanhcode/sable/sublevel/ServerSubLevel;)V
+    invokeinterface dev/ryanhcode/sable/api/physics/PhysicsPipeline.tick:()V
+    ifne 192
+    invokevirtual tickPipelinePhysics:(Ldev/ryanhcode/sable/api/sublevel/ServerSubLevelContainer;)V
+    invokevirtual net/minecraft/server/level/ServerLevel.dimension:()Lnet/minecraft/resources/ResourceKey;
+    invokespecial net/minecraft/ReportedException."<init>":(Lnet/minecraft/CrashReport;)V
+  private void tickPipelinePhysics(dev.ryanhcode.sable.api.sublevel.ServerSubLevelContainer);
+    invokeinterface dev/ryanhcode/sable/api/physics/PhysicsPipeline.prePhysicsTicks:()V
+    if_icmpge 382
+    ifeq 93
+    invokevirtual dev/ryanhcode/sable/sublevel/ServerSubLevel.isRemoved:()Z
+    ifeq 85
+    invokevirtual dev/ryanhcode/sable/sublevel/ServerSubLevel.prePhysicsTickBegin:()V
+    ifeq 150
+    invokevirtual dev/ryanhcode/sable/sublevel/ServerSubLevel.isRemoved:()Z
+    ifeq 137
+    invokevirtual getPartialPhysicsTick:()D
+    invokevirtual dev/ryanhcode/sable/sublevel/ServerSubLevel.updateMergedMassData:(F)V
+    ifeq 210
+    invokevirtual dev/ryanhcode/sable/sublevel/ServerSubLevel.isRemoved:()Z
+    ifeq 194
+    invokevirtual getPhysicsHandle:(Ldev/ryanhcode/sable/sublevel/ServerSubLevel;)Ldev/ryanhcode/sable/api/physics/handle/RigidBodyHandle;
+    invokevirtual dev/ryanhcode/sable/sublevel/ServerSubLevel.prePhysicsTick:(Ldev/ryanhcode/sable/sublevel/system/SubLevelPhysicsSystem;Ldev/ryanhcode/sable/api/physics/handle/RigidBodyHandle;D)V
+    invokeinterface dev/ryanhcode/sable/platform/SableEventPublishPlatform.prePhysicsTick:(Ldev/ryanhcode/sable/sublevel/system/SubLevelPhysicsSystem;D)V
+    ifeq 280
+    invokevirtual dev/ryanhcode/sable/sublevel/ServerSubLevel.isRemoved:()Z
+    ifeq 264
+    invokevirtual getPhysicsHandle:(Ldev/ryanhcode/sable/sublevel/ServerSubLevel;)Ldev/ryanhcode/sable/api/physics/handle/RigidBodyHandle;
+    invokevirtual dev/ryanhcode/sable/sublevel/ServerSubLevel.applyQueuedForces:(Ldev/ryanhcode/sable/sublevel/system/SubLevelPhysicsSystem;Ldev/ryanhcode/sable/api/physics/handle/RigidBodyHandle;D)V
+    invokeinterface dev/ryanhcode/sable/api/physics/PhysicsPipeline.physicsTick:(D)V
+    invokevirtual dev/ryanhcode/sable/api/sublevel/ServerSubLevelContainer.processSubLevelRemovals:()V
+    invokevirtual updateAllPoses:(Ldev/ryanhcode/sable/api/sublevel/ServerSubLevelContainer;)V
+    ifeq 350
+    invokeinterface dev/ryanhcode/sable/api/physics/object/ArbitraryPhysicsObject.wakeUp:()V
+    invokeinterface dev/ryanhcode/sable/platform/SableEventPublishPlatform.postPhysicsTick:(Ldev/ryanhcode/sable/sublevel/system/SubLevelPhysicsSystem;D)V
+    invokeinterface dev/ryanhcode/sable/api/physics/PhysicsPipeline.postPhysicsTicks:()V
+  private void updateAllPoses(dev.ryanhcode.sable.api.sublevel.ServerSubLevelContainer);
+    ifeq 47
+    invokevirtual dev/ryanhcode/sable/sublevel/ServerSubLevel.isRemoved:()Z
+    ifeq 39
+    invokevirtual updatePose:(Ldev/ryanhcode/sable/sublevel/ServerSubLevel;)V
+  public void updatePose(dev.ryanhcode.sable.sublevel.ServerSubLevel);
+    invokeinterface dev/ryanhcode/sable/api/physics/PhysicsPipeline.readPose:(Ldev/ryanhcode/sable/sublevel/ServerSubLevel;Ldev/ryanhcode/sable/companion/math/Pose3d;)Ldev/ryanhcode/sable/companion/ma
+    ifne 101
+    ifne 101
+    ifne 101
+    ifne 101
+    ifne 101
+    ifne 101
+    ifeq 164
+    invokevirtual recoverSubLevel:(Ldev/ryanhcode/sable/sublevel/ServerSubLevel;)Z
+    ifne 149
+    invokeinterface dev/ryanhcode/sable/api/physics/PhysicsPipeline.readPose:(Ldev/ryanhcode/sable/sublevel/ServerSubLevel;Ldev/ryanhcode/sable/companion/math/Pose3d;)Ldev/ryanhcode/sable/companion/ma
+    invokevirtual dev/ryanhcode/sable/sublevel/ServerSubLevel.logicalPose:()Ldev/ryanhcode/sable/companion/math/Pose3d;
+    invokevirtual dev/ryanhcode/sable/sublevel/ServerSubLevel.lastPose:()Ldev/ryanhcode/sable/companion/math/Pose3dc;
+    invokevirtual dev/ryanhcode/sable/sublevel/ServerSubLevel.lastPose:()Ldev/ryanhcode/sable/companion/math/Pose3dc;
+    ifgt 297
+  public boolean recoverSubLevel(dev.ryanhcode.sable.sublevel.ServerSubLevel);
+    invokevirtual net/minecraft/server/level/ServerLevel.getServer:()Lnet/minecraft/server/MinecraftServer;
+    instanceof // class dev/ryanhcode/sable/mixinterface/toast/SableToastableServer
+    ifeq 39
+    invokeinterface dev/ryanhcode/sable/mixinterface/toast/SableToastableServer.sable$reportSubLevelPhysicsFailure:(Ldev/ryanhcode/sable/sublevel/ServerSubLevel;)V
+    invokeinterface dev/ryanhcode/sable/api/physics/PhysicsPipeline.remove:(Ldev/ryanhcode/sable/sublevel/ServerSubLevel;)V
+    invokevirtual dev/ryanhcode/sable/sublevel/ServerSubLevel.buildMassTracker:()V
+    invokevirtual dev/ryanhcode/sable/sublevel/ServerSubLevel.logicalPose:()Ldev/ryanhcode/sable/companion/math/Pose3d;
+    invokeinterface dev/ryanhcode/sable/api/physics/PhysicsPipeline.add:(Ldev/ryanhcode/sable/sublevel/ServerSubLevel;Ldev/ryanhcode/sable/companion/math/Pose3dc;)V
+    invokevirtual dev/ryanhcode/sable/sublevel/ServerSubLevel.getMassTracker:()Ldev/ryanhcode/sable/api/physics/mass/MassData;
+    ifnonnull 106
+    invokestatic dev/ryanhcode/sable/api/sublevel/SubLevelContainer.getContainer:(Lnet/minecraft/server/level/ServerLevel;)Ldev/ryanhcode/sable/api/sublevel/ServerSubLevelContainer;
+    invokevirtual dev/ryanhcode/sable/api/sublevel/ServerSubLevelContainer.removeSubLevel:(Ldev/ryanhcode/sable/sublevel/SubLevel;Ldev/ryanhcode/sable/sublevel/storage/SubLevelRemovalReason;)V
+    invokevirtual dev/ryanhcode/sable/sublevel/ServerSubLevel.getPlot:()Ldev/ryanhcode/sable/sublevel/plot/ServerLevelPlot;
+    ifeq 235
+    invokevirtual dev/ryanhcode/sable/sublevel/plot/PlotChunkHolder.getChunk:()Lnet/minecraft/world/level/chunk/LevelChunk;
+    invokevirtual net/minecraft/world/level/chunk/LevelChunk.getPos:()Lnet/minecraft/world/level/ChunkPos;
+    invokevirtual net/minecraft/world/level/chunk/LevelChunk.getSections:()[Lnet/minecraft/world/level/chunk/LevelChunkSection;
+    invokevirtual net/minecraft/world/level/chunk/LevelChunk.getSectionsCount:()I
+    if_icmpge 232
+    invokevirtual net/minecraft/world/level/chunk/LevelChunkSection.hasOnlyAir:()Z
+    ifne 226
+    invokevirtual net/minecraft/world/level/chunk/LevelChunk.getSectionYFromSectionIndex:(I)I
+    invokeinterface dev/ryanhcode/sable/api/physics/PhysicsPipeline.handleChunkSectionAddition:(Lnet/minecraft/world/level/chunk/LevelChunkSection;IIIZ)V
+  private void tickPunchCooldowns();
+    invokeinterface it/unimi/dsi/fastutil/objects/Object2IntMap.object2IntEntrySet:()Lit/unimi/dsi/fastutil/objects/ObjectSet;
+    invokeinterface it/unimi/dsi/fastutil/objects/ObjectSet.iterator:()Lit/unimi/dsi/fastutil/objects/ObjectIterator;
+    invokeinterface it/unimi/dsi/fastutil/objects/ObjectIterator.hasNext:()Z
+    ifeq 67
+    invokeinterface it/unimi/dsi/fastutil/objects/Object2IntMap$Entry.getIntValue:()I
+    ifgt 56
+    invokeinterface it/unimi/dsi/fastutil/objects/ObjectIterator.remove:()V
+    invokeinterface it/unimi/dsi/fastutil/objects/Object2IntMap$Entry.setValue:(I)I
+  public boolean tryPunch(java.util.UUID, int);
+    ifle 18
+    invokevirtual net/neoforged/neoforge/common/ModConfigSpec$IntValue.getAsInt:()I
+  public dev.ryanhcode.sable.api.physics.PhysicsPipeline getPipeline();
+  public dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle getPhysicsHandle(dev.ryanhcode.sable.sublevel.ServerSubLevel);
+    invokespecial dev/ryanhcode/sable/api/physics/handle/RigidBodyHandle."<init>":(Ldev/ryanhcode/sable/api/physics/PhysicsPipelineBody;Ldev/ryanhcode/sable/sublevel/system/SubLevelPhysicsSystem;)V
+  public void handleBlockChange(net.minecraft.core.SectionPos, net.minecraft.world.level.chunk.LevelChunkSection, int, int, int, net.minecraft.world.level.block.state.BlockState, net.minecraft.world.l
+    invokevirtual net/minecraft/core/SectionPos.chunk:()Lnet/minecraft/world/level/ChunkPos;
+    invokeinterface dev/ryanhcode/sable/mixinterface/plot/SubLevelContainerHolder.sable$getPlotContainer:()Ldev/ryanhcode/sable/api/sublevel/SubLevelContainer;
+    invokevirtual dev/ryanhcode/sable/api/sublevel/SubLevelContainer.getPlot:(Lnet/minecraft/world/level/ChunkPos;)Ldev/ryanhcode/sable/sublevel/plot/LevelPlot;
+    ifnull 47
+    invokevirtual dev/ryanhcode/sable/sublevel/system/ticket/PhysicsChunkTicketManager.addSectionIfNotTracked:(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/level/chunk/LevelChunkSectio
+    invokevirtual net/minecraft/core/SectionPos.x:()I
+    invokevirtual net/minecraft/core/SectionPos.y:()I
+    invokevirtual net/minecraft/core/SectionPos.z:()I
+    invokevirtual dev/ryanhcode/sable/ActiveSableCompanion.getContaining:(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/SectionPos;)Ldev/ryanhcode/sable/sublevel/SubLevel;
+    invokespecial net/minecraft/core/BlockPos."<init>":(III)V
+    ifne 126
+    invokevirtual updateMassDataFromBlockChange:(Ldev/ryanhcode/sable/sublevel/SubLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/
+    invokeinterface dev/ryanhcode/sable/api/physics/PhysicsPipeline.handleBlockChange:(Lnet/minecraft/core/SectionPos;Lnet/minecraft/world/level/chunk/LevelChunkSection;IIILnet/minecraft/world/level/b
+    invokevirtual wakeUpObjectsAt:(III)V
+  public void wakeUpObjectsAt(int, int, int);
+    invokespecial dev/ryanhcode/sable/companion/math/BoundingBox3d."<init>":(DDDDDD)V
+    invokevirtual dev/ryanhcode/sable/companion/math/BoundingBox3d.expand:(DLdev/ryanhcode/sable/companion/math/BoundingBox3d;)Ldev/ryanhcode/sable/companion/math/BoundingBox3d;
+    ifeq 123
+    instanceof // class dev/ryanhcode/sable/sublevel/ServerSubLevel
+    ifeq 120
+    invokevirtual dev/ryanhcode/sable/sublevel/ServerSubLevel.isRemoved:()Z
+    ifeq 109
+    invokeinterface dev/ryanhcode/sable/api/physics/PhysicsPipeline.wakeUp:(Ldev/ryanhcode/sable/api/physics/PhysicsPipelineBody;)V
+    ifeq 136
+    invokespecial dev/ryanhcode/sable/companion/math/BoundingBox3d."<init>":()V
+    ifeq 228
+    invokeinterface dev/ryanhcode/sable/api/physics/object/ArbitraryPhysicsObject.getBoundingBox:(Ldev/ryanhcode/sable/companion/math/BoundingBox3d;)V
+    invokevirtual dev/ryanhcode/sable/companion/math/BoundingBox3d.intersects:(Ldev/ryanhcode/sable/companion/math/BoundingBox3dc;)Z
+    ifeq 225
+    ifeq 218
+    invokeinterface dev/ryanhcode/sable/api/physics/object/ArbitraryPhysicsObject.wakeUp:()V
+  public void updateMassDataFromBlockChange(dev.ryanhcode.sable.sublevel.SubLevel, net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.block.state.
+    instanceof // class dev/ryanhcode/sable/sublevel/ServerSubLevel
+    ifeq 250
+    invokevirtual net/minecraft/world/level/block/state/BlockState.isAir:()Z
+    ifeq 24
+    invokestatic dev/ryanhcode/sable/physics/config/block_properties/PhysicsBlockPropertyHelper.getInertia:(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/lev
+    invokevirtual net/minecraft/world/level/block/state/BlockState.isAir:()Z
+    ifeq 47
+    invokestatic dev/ryanhcode/sable/physics/config/block_properties/PhysicsBlockPropertyHelper.getInertia:(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/lev
+    invokevirtual net/minecraft/world/level/block/state/BlockState.isAir:()Z
+    ifeq 70
+    invokestatic dev/ryanhcode/sable/physics/config/block_properties/PhysicsBlockPropertyHelper.getMass:(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/
+    invokevirtual net/minecraft/world/level/block/state/BlockState.isAir:()Z
+    ifeq 93
+    invokestatic dev/ryanhcode/sable/physics/config/block_properties/PhysicsBlockPropertyHelper.getMass:(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/
+    ifne 140
+    if_acmpeq 133
+    ifne 140
+    ifne 140
+    if_acmpeq 250
+    invokevirtual dev/ryanhcode/sable/sublevel/SubLevel.getLevel:()Lnet/minecraft/world/level/Level;
+    invokevirtual dev/ryanhcode/sable/sublevel/ServerSubLevel.getSelfMassTracker:()Ldev/ryanhcode/sable/api/physics/mass/MassTracker;
+    ifeq 174
+    invokevirtual dev/ryanhcode/sable/api/physics/mass/MassTracker.addBlockMass:(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;D
+    ifeq 195
+    invokevirtual dev/ryanhcode/sable/api/physics/mass/MassTracker.addBlockMass:(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;D
+    invokevirtual dev/ryanhcode/sable/sublevel/SubLevel.isRemoved:()Z
+    ifne 224
+    invokevirtual dev/ryanhcode/sable/api/physics/mass/MassTracker.isInvalid:()Z
+    ifeq 224
+    invokevirtual dev/ryanhcode/sable/sublevel/ServerSubLevel.getPlot:()Ldev/ryanhcode/sable/sublevel/plot/ServerLevelPlot;
+    invokevirtual dev/ryanhcode/sable/sublevel/plot/ServerLevelPlot.destroyAllBlocks:()V
+    invokevirtual dev/ryanhcode/sable/sublevel/ServerSubLevel.markRemoved:()V
+    ifeq 250
+    invokevirtual getPartialPhysicsTick:()D
+    invokevirtual dev/ryanhcode/sable/sublevel/ServerSubLevel.updateMergedMassData:(F)V
+    invokeinterface dev/ryanhcode/sable/api/physics/PhysicsPipeline.onStatsChanged:(Ldev/ryanhcode/sable/sublevel/ServerSubLevel;)V
+  public double getPartialPhysicsTick();
+  public boolean getPaused();
+  public void setPaused(boolean);
+  public java.lang.Iterable<dev.ryanhcode.sable.sublevel.SubLevel> queryIntersecting(dev.ryanhcode.sable.companion.math.BoundingBox3dc);
+    invokestatic dev/ryanhcode/sable/api/sublevel/SubLevelContainer.getContainer:(Lnet/minecraft/server/level/ServerLevel;)Ldev/ryanhcode/sable/api/sublevel/ServerSubLevelContainer;
+    ifne 29
+    ifnonnull 29
+  public dev.ryanhcode.sable.physics.config.PhysicsConfigData getConfig();
+  public java.lang.Iterable<dev.ryanhcode.sable.api.physics.object.ArbitraryPhysicsObject> getArbitraryObjects();
+  public net.minecraft.server.level.ServerLevel getLevel();
+  public dev.ryanhcode.sable.sublevel.system.ticket.PhysicsChunkTicketManager getTicketManager();
+  public void addObject(dev.ryanhcode.sable.api.physics.object.ArbitraryPhysicsObject);
+    ifeq 20
+    invokeinterface dev/ryanhcode/sable/api/physics/object/ArbitraryPhysicsObject.onAddition:(Ldev/ryanhcode/sable/sublevel/system/SubLevelPhysicsSystem;)V
+  public void removeObject(dev.ryanhcode.sable.api.physics.object.ArbitraryPhysicsObject);
+    ifeq 19
+    invokeinterface dev/ryanhcode/sable/api/physics/object/ArbitraryPhysicsObject.onRemoved:()V
+  public int getNextRuntimeID();
+    invokeinterface dev/ryanhcode/sable/api/physics/PhysicsPipeline.getNextRuntimeID:()I
+  static {};
+    ifne 12
