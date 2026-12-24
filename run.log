@@ -1,0 +1,392 @@
+Downloading https://services.gradle.org/distributions/gradle-9.6.0-bin.zip
+.............10%.............20%..............30%.............40%..............50%.............60%.............70%..............80%.............90%..............100%
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Creating Minecraft artifacts without recompilation.
+
+> Task :createMinecraftArtifacts
+Loaded 131 artifacts from /home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
+[1m*** Started working on [4mdownloadJson[0m[0m
+ [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.02s
+[1m*** Started working on [4mdownloadClientMappings[0m[0m
+[1m*** Started working on [4mdownloadClient[0m[0m
+[1m*** Started working on [4mdownloadServer[0m[0m
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 0.04s
+ [1m[92m✓[0m Completed [4mdownloadClientMappings[0m in 0.04s
+ [1m[92m✓[0m Completed [4mdownloadServer[0m in 0.04s
+[1m*** Started working on [4mmergeMappings[0m[0m
+ [1m[92m♻[0m Used cache of [4mmergeMappings[0m in 0.00s
+[1m*** Started working on [4mstripClient[0m[0m
+ [1m[92m♻[0m Used cache of [4mstripClient[0m in 0.00s
+[1m*** Started working on [4mextractServer[0m[0m
+ [1m[92m♻[0m Used cache of [4mextractServer[0m in 0.00s
+[1m*** Started working on [4mstripServer[0m[0m
+ [1m[92m♻[0m Used cache of [4mstripServer[0m in 0.00s
+[1m*** Started working on [4mmerge[0m[0m
+ [1m[92m♻[0m Used cache of [4mmerge[0m in 0.00s
+[1m*** Started working on [4mrename[0m[0m
+ [1m[92m♻[0m Used cache of [4mrename[0m in 0.00s
+[1m*** Started working on [4mbinaryPatch[0m[0m
+ [1m[92m♻[0m Used cache of [4mbinaryPatch[0m in 0.00s
+[1m*** Started working on [4mcopyUnpatchedClasses[0m[0m
+ [1m[92m♻[0m Used cache of [4mcopyUnpatchedClasses[0m in 0.00s
+[1m*** Started working on [4mapplyDevTransforms[0m[0m
+ [1m[92m♻[0m Used cache of [4mapplyDevTransforms[0m in 0.00s
+[1m*** Started working on [4mbinaryWithNeoForge[0m[0m
+ [1m[92m♻[0m Used cache of [4mbinaryWithNeoForge[0m in 0.00s
+Total runtime: 1.12s
+
+
+> Task :compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: /home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/src/main/java/com/toin/piratesableseas/ocean/OceanEnvironment.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+
+> Task :processResources
+> Task :classes
+> Task :prepareShipTest
+
+> Task :downloadAssets
+Loaded 131 artifacts from /home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/build/tmp/downloadAssets/nfrt_artifact_manifest.properties
+Downloading asset index 17
+Using Minecraft asset root: /home/runner/.gradle/caches/neoformruntime/assets
+  ↓ https://piston-meta.mojang.com/v1/packages/c1feca4b523888876f22164a64feb377e463085f/17.json
+
+> Task :writeShipTestLegacyClasspath
+> Task :prepareShipTestRun
+
+> Task :runShipTest
+WARN StatusConsoleListener Advanced terminal features are not available in this environment
+[17:08:39] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeserverdev, --gameDir, ., --fml.fmlVersion, 4.0.43, --fml.mcVersion, 1.21.1, --fml.neoForgeVersion, 21.1.244, --fml.neoFormVersion, 20240808.144430]
+[17:08:39] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: JVM identified as Eclipse Adoptium OpenJDK 64-Bit Server VM 21.0.13.1+2-LTS
+[17:08:39] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher 11.0.5+main.901c6ea8 starting: java version 21.0.13.1 by Eclipse Adoptium; OS Linux arch amd64 version 7.0.0-1024-azure
+[17:08:39] [main/INFO] [ne.ne.fm.lo.ImmediateWindowHandler/]: ImmediateWindowProvider not loading because launch target is forgeserverdev
+[17:08:39] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.15.2+mixin.0.8.7/2af2f021d8e02a0220dc27a7a72b4666d66d44ca/sponge-mixin-0.15.2+mixin.0.8.7.jar%2394!/ Service=ModLauncher Env=SERVER
+[17:08:40] [main/WARN] [ne.ne.ja.se.JarSelector/]: Attempted to select a dependency jar for JarJar which was passed in as source: sablecompanion. Using Mod File: /home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/build/ship-test/1798132093852/mods/sable-companion-common-1.21.1-1.6.0.jar
+[17:08:40] [main/INFO] [ne.ne.fm.lo.mo.lo.JarInJarDependencyLocator/]: Found 12 dependencies adding them to mods collection
+[17:08:40] [main/INFO] [ne.ne.fm.lo.mo.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Create 6.0.10 (create)
+		Create Aeronautics 1.3.2 (aeronautics)
+		Create Aeronautics 1.3.2 (aeronautics_bundled)
+		Create Big Cannons 5.11.7 (createbigcannons)
+		Create Offroad 1.3.2 (offroad)
+		Create Simulated 1.3.2 (simulated)
+		Flywheel 1.0.6 (flywheel)
+		Minecraft 1.21.1 (minecraft)
+		NeoForge 21.1.244 (neoforge)
+		Player Animator 2.0.4+1.21.1 (playeranimator)
+		Ponder 1.0.82+mc1.21.1 (ponder)
+		Ritchie's Projectile Library 2.1.2 (ritchiesprojectilelib)
+		Sable 2.0.5 (sable)
+		Sable Companion 1.6.0 (sablecompanion)
+		Toin Pirate Sable Seas 0.7.0 (sableseas)
+		Veil 4.3.2 (veil)
+[17:08:40] [main/INFO] [mixin/]: Compatibility level set to JAVA_17
+[17:08:40] [main/INFO] [mixin/]: Compatibility level set to JAVA_21
+[17:08:41] [main/INFO] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeserverdev' with arguments [--gameDir, .]
+[17:08:41] [main/WARN] [mixin/]: Reference map 'simulated.refmap.json' for simulated.mixins.json could not be read. If this is a development environment you can ignore this message
+[17:08:41] [main/WARN] [mixin/]: Reference map 'aeronautics.refmap.json' for aeronautics.mixins.json could not be read. If this is a development environment you can ignore this message
+[17:08:41] [main/WARN] [mixin/]: Reference map 'ponder.refmap.json' for ponder-common.mixins.json could not be read. If this is a development environment you can ignore this message
+[17:08:41] [main/INFO] [de.ry.sa.mi.AbstractSableMixinPlugin/]: Using Vanilla renderer mixins
+[17:08:41] [main/INFO] [de.ry.sa.mi.AbstractSableMixinPlugin/]: Using Vanilla renderer mixins
+[17:08:41] [main/WARN] [mixin/]: Reference map 'offroad.refmap.json' for offroad.mixins.json could not be read. If this is a development environment you can ignore this message
+[17:08:41] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[17:08:41] [main/WARN] [mixin/]: @Mixin target xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity was not found createbigcannons.mixins.json:compat.framedblocks.FramedAdjustableDoubleBlockEntityAccessor from mod createbigcannons
+[17:08:42] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[17:08:42] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[17:08:42] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.3).
+[17:08:51] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[17:08:51] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[17:08:51] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[17:08:51] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[17:08:51] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[17:08:51] [modloading-worker-0/INFO] [Veil/]: Veil is initializing.
+[17:08:51] [modloading-worker-0/INFO] [co.si.cr.Create/]: Create 6.0.10 initializing! Commit hash: ac0c444d9828da3453ae8cc65338e8de063286fb
+[17:08:52] [modloading-worker-0/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.244, for MC 1.21.1
+[17:08:53] [modloading-worker-0/INFO] [de.ry.sa.Sable/]: Sable loaded!
+[17:08:56] [main/ERROR] [minecraft/Settings]: Failed to load properties from file: server.properties
+java.nio.file.NoSuchFileException: server.properties
+	at java.base/sun.nio.fs.UnixException.translateToIOException(UnixException.java:92) ~[?:?] {}
+	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:106) ~[?:?] {}
+	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:111) ~[?:?] {}
+	at java.base/sun.nio.fs.UnixFileSystemProvider.newByteChannel(UnixFileSystemProvider.java:261) ~[?:?] {}
+	at java.base/java.nio.file.Files.newByteChannel(Files.java:380) ~[?:?] {}
+	at java.base/java.nio.file.Files.newByteChannel(Files.java:432) ~[?:?] {}
+	at java.base/java.nio.file.spi.FileSystemProvider.newInputStream(FileSystemProvider.java:420) ~[?:?] {}
+	at java.base/java.nio.file.Files.newInputStream(Files.java:160) ~[?:?] {}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.dedicated.Settings.loadFromFile(Settings.java:38) ~[neoforge-21.1.244.jar%23132!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.dedicated.DedicatedServerProperties.fromFile(DedicatedServerProperties.java:132) ~[neoforge-21.1.244.jar%23132!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.dedicated.DedicatedServerSettings.<init>(DedicatedServerSettings.java:12) ~[neoforge-21.1.244.jar%23132!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.Main.main(Main.java:125) ~[neoforge-21.1.244.jar%23132!/:?] {re:classloading}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.43.jar%23102!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.CommonLaunchHandler.serverService(CommonLaunchHandler.java:128) ~[loader-4.0.43.jar%23102!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.NeoForgeServerDevLaunchHandler.runService(NeoForgeServerDevLaunchHandler.java:23) ~[loader-4.0.43.jar%23102!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.43.jar%23102!/:4.0] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%2382!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%2382!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%2382!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%2382!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%2382!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%2382!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%2382!/:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?] {}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?] {}
+[17:08:56] [main/INFO] [mojang/YggdrasilAuthenticationService]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[17:08:56] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [create] Starting version check at https://api.modrinth.com/updates/create/forge_updates.json?neoforge=only
+[17:08:56] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/build/moddev/artifacts/neoforge-21.1.244.jar%23132!/assets/.mcassetsroot' uses unexpected schema
+[17:08:56] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/build/moddev/artifacts/neoforge-21.1.244.jar%23132!/data/.mcassetsroot' uses unexpected schema
+[17:08:56] [main/INFO] [co.si.cr.Create/]: Created 157 recipes which will be injected into the game
+[17:08:56] [main/INFO] [co.si.cr.Create/]: Created 0 tags which will be injected into the game
+[17:08:56] [main/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: [minecraft, sableseas_sea]
+[17:08:56] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [create] Found status: OUTDATED Current: 6.0.10 Target: 6.0.10+mc1.21.1
+[17:08:58] [main/INFO] [minecraft/RecipeManager]: Loaded 3134 recipes
+[17:08:59] [main/INFO] [minecraft/AdvancementTree]: Loaded 2719 advancements
+[17:08:59] [main/INFO] [co.to.pi.cr.ShipDefinitions/]: Loaded 3 crewed ships
+[17:09:00] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:overworld] using RapierPhysicsPipelineProvider
+[17:09:00] [Server thread/INFO] [de.ry.sa.Sable/]: Using game directory relative Sable Rapier native directory /home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/build/ship-test/1798132093852/.sable/natives
+[2026-12-24T17:09:00.672318253Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[17:09:01] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:the_end] using RapierPhysicsPipelineProvider
+[2026-12-24T17:09:01.424910058Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[17:09:01] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:the_nether] using RapierPhysicsPipelineProvider
+[2026-12-24T17:09:01.500912598Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[17:09:01] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[17:09:01] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[17:09:01] [Server thread/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 374 ms
+[17:09:01] [Server thread/INFO] [minecraft/GameTestServer]: Started game test server
+[17:09:01] [Server thread/INFO] [ne.ne.ne.se.pe.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[17:09:02] [Server thread/INFO] [co.to.pi.co.ae.SableSubLevelHandler/]: [SableSeas] Successfully linked to Sable SubLevel physics subsystem! (serverContainer: getContainer, clientContainer: null, handleOf: of, addVelocity: addLinearAndAngularVelocity, applyImpulse: applyLinearAndAngularImpulse)
+[17:09:02] [Server thread/INFO] [minecraft/GameTestServer]: 21 tests are now running at position 10447979, -59, 12492924!
+[17:09:02] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar1:0' (1 tests)...
+[17:09:02] [Server thread/INFO] [minecraft/GameTestServer]: [                     ]
+[17:09:02] [Server thread/INFO] [minecraft/GameTestServer]: [                     ]
+[17:09:02] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar5:0' (1 tests)...
+[17:09:02] [Server thread/INFO] [minecraft/GameTestServer]: [+                    ]
+[17:09:02] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar4:0' (1 tests)...
+[17:09:02] [Server thread/INFO] [minecraft/GameTestServer]: [++                   ]
+[17:09:02] [Server thread/INFO] [minecraft/GameTestServer]: [++                   ]
+[17:09:02] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar3:0' (1 tests)...
+[17:09:02] [Server thread/INFO] [minecraft/GameTestServer]: [+++                  ]
+[17:09:02] [Server thread/INFO] [minecraft/GameTestServer]: [+++                  ]
+[17:09:03] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar2:0' (1 tests)...
+[17:09:03] [Server thread/INFO] [minecraft/GameTestServer]: [++++                 ]
+[17:09:03] [Server thread/INFO] [minecraft/GameTestServer]: [++++                 ]
+[17:09:03] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio4:0' (1 tests)...
+[17:09:03] [Server thread/INFO] [minecraft/GameTestServer]: [+++++                ]
+[17:09:03] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar9:0' (1 tests)...
+[17:09:03] [Server thread/INFO] [minecraft/GameTestServer]: [++++++               ]
+[17:09:03] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar8:0' (1 tests)...
+[17:09:03] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++              ]
+[17:09:03] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++              ]
+[17:09:03] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++              ]
+[17:09:03] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio3:0' (1 tests)...
+[17:09:03] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++             ]
+[17:09:03] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar7:0' (1 tests)...
+[17:09:03] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++            ]
+MAR pronto em 839 ms
+[17:09:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:12] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:12] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:12] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:12] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+MAR memoria antes 250,200: GROUNDED, cabo 48.0, navio 249.7 64.2 200.1, prumo 0.98, agua 0.0, flutua 0.80, cabeca 251.4 27.5 189.9
+MAR memoria antes 250,40: LOWERING, cabo 3.0, navio 249.8 63.9 39.1, prumo 1.00, agua 0.0, flutua 1.01, cabeca 254.2 62.7 29.1
+MAR memoria antes 250,100: LOWERING, cabo 5.7, navio 249.0 64.1 99.0, prumo 1.00, agua 0.0, flutua 0.91, cabeca 252.5 60.7 88.9
+MAR memoria antes 250,290: LOWERING, cabo 9.0, navio 248.8 64.2 288.7, prumo 1.00, agua 0.0, flutua 0.79, cabeca 254.0 57.5 279.0
+MAR memoria antes 150,70: LOWERING, cabo 12.4, navio 149.7 64.3 69.5, prumo 0.99, agua 0.0, flutua 1.35, cabeca 154.7 53.4 60.4
+MAR memoria antes 150,160: LOWERING, cabo 16.8, navio 149.4 63.9 159.1, prumo 1.00, agua 0.0, flutua 0.99, cabeca 152.9 49.7 148.4
+MAR memoria antes 150,250: GROUNDED, cabo 37.9, navio 149.0 63.6 249.5, prumo 1.00, agua 0.0, flutua 0.74, cabeca 152.9 43.5 239.6
+MAR memoria antes 440,190: GROUNDED, cabo 37.9, navio 438.8 64.5 189.0, prumo 0.99, agua 0.0, flutua 0.50, cabeca 442.8 43.5 178.8
+[17:09:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+MAR memoria longe: 0 de 9 ainda carregados
+[17:09:16] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:17] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:17] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:17] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:18] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:18] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:18] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:19] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:19] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:20] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:20] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:20] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:21] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:21] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:22] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:22] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:22] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:23] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:23] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[17:09:23] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+MAR memoria depois 250,200: GROUNDED, cabo 48.0, navio 248.6 64.0 200.1, prumo 0.99, agua 0.0, flutua 0.94, cabeca 251.4 27.5 189.9, pior -0.14
+MAR memoria depois 250,40: GROUNDED, cabo 48.0, navio 248.8 64.5 38.5, prumo 0.98, agua 0.0, flutua 0.27, cabeca 254.3 27.5 28.9, pior 0.21
+MAR memoria depois 250,100: GROUNDED, cabo 48.0, navio 248.3 63.6 98.6, prumo 1.00, agua 0.0, flutua 0.66, cabeca 251.8 27.5 88.8, pior 0.53
+MAR memoria depois 250,290: HANGING, cabo 37.9, navio 248.4 63.4 288.6, prumo 0.99, agua 0.0, flutua 0.52, cabeca 255.2 27.2 279.5, pior 0.18
+MAR memoria depois 150,70: GROUNDED, cabo 35.5, navio 149.0 64.3 69.2, prumo 0.99, agua 0.0, flutua 0.19, cabeca 154.9 43.5 60.4, pior 0.10
+MAR memoria depois 150,160: GROUNDED, cabo 36.5, navio 149.1 63.7 158.7, prumo 1.00, agua 0.0, flutua 0.75, cabeca 152.7 43.5 148.3, pior 0.57
+MAR memoria depois 150,250: GROUNDED, cabo 37.9, navio 147.3 64.2 248.2, prumo 0.99, agua 0.0, flutua 0.81, cabeca 152.9 43.5 239.6, pior -0.27
+MAR memoria depois 440,190: GROUNDED, cabo 37.9, navio 437.5 64.7 187.7, prumo 0.99, agua 0.0, flutua 1.01, cabeca 442.8 43.5 178.8, pior 0.31
+[17:09:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+MAR memoria depois: agua 33.75 de 33.75, quilha -1.31
+[17:09:24] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio2:0' (1 tests)...
+[17:09:24] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++           ]
+[17:09:24] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio1:0' (1 tests)...
+[17:09:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++          ]
+[17:09:24] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar6:0' (1 tests)...
+[17:09:24] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++         ]
+[17:09:24] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++         ]
+[17:09:24] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar14:0' (1 tests)...
+[17:09:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++        ]
+[17:09:25] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[17:09:27] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[17:09:28] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[17:09:29] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[17:09:30] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[17:09:31] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+MAR largada 346,208 cabeca arremessada, navio 346.6 63.6 208.1: 101 LOWERING cabo 3.0 cabeca 346.45 65.48 196.95 prumo 1.00 | 102 LOWERING cabo 3.0 cabeca 346.42 65.31 197.00 prumo 1.00 | 103 LOWERING cabo 3.0 cabeca 346.39 65.12 197.04 prumo 1.00 | 104 LOWERING cabo 3.0 cabeca 346.36 64.89 197.09 prumo 1.00 | 105 LOWERING cabo 3.0 cabeca 346.33 64.64 197.12 prumo 1.00 | 106 LOWERING cabo 3.0 cabeca 346.31 64.35 197.16 prumo 1.00 | 107 LOWERING cabo 3.1 cabeca 346.30 64.04 197.19 prumo 1.00 | 108 LOWERING cabo 3.5 cabeca 346.29 63.70 197.22 prumo 1.00 | 109 LOWERING cabo 3.8 cabeca 346.29 63.34 197.23 prumo 1.00 | 110 LOWERING cabo 4.1 cabeca 346.33 62.98 197.21 prumo 1.00 | 111 LOWERING cabo 4.5 cabeca 346.39 62.60 197.18 prumo 1.00 | 112 LOWERING cabo 4.8 cabeca 346.48 62.21 197.14 prumo 1.00 | 113 LOWERING cabo 5.2 cabeca 346.60 61.82 197.08 prumo 1.00 | 114 LOWERING cabo 5.5 cabeca 346.76 61.42 197.01 prumo 1.00 | 115 LOWERING cabo 5.9 cabeca 346.97 61.04 196.91 prumo 1.00 | 116 LOWERING cabo 6.4 cabeca 347.27 60.65 196.74 prumo 1.00 | 117 LOWERING cabo 6.9 cabeca 347.59 60.26 196.52 prumo 1.00 | 118 LOWERING cabo 7.4 cabeca 347.98 59.85 196.19 prumo 1.00 | 119 LOWERING cabo 7.9 cabeca 348.35 59.48 195.62 prumo 1.00 | 120 LOWERING cabo 7.9 cabeca 348.55 59.29 194.82 prumo 1.00
+[17:09:32] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[17:09:34] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[17:09:36] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[17:09:39] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[17:09:41] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[17:09:44] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[17:09:47] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[17:09:49] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[17:09:52] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[17:09:55] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[17:09:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[17:10:00] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[17:10:03] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[17:10:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[17:10:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[17:10:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[17:10:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[17:10:16] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[17:10:18] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[17:10:21] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[17:10:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[17:10:26] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[17:10:29] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[17:10:31] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[17:10:34] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[17:10:37] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[17:10:39] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[17:10:42] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[17:10:45] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[17:10:47] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[17:10:50] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[17:10:53] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[17:10:55] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[17:10:58] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[17:11:01] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[17:11:03] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[17:11:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[17:11:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[17:11:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+MAR largada: arremessadas 1, lado medio 1.4 blocos/s, desce em 66 ticks, prumo pior 0.92, segundo 0.92, terceiro 0.92, mediana 0.96
+[17:11:13] [Server thread/ERROR] [minecraft/LogTestReporter]: largada failed at 10448039, -60, 12492938! 1 cabecas arremessadas, 0 navios de pe na proa, pior prumo 0.9185381956425692
+[17:11:13] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio7:0' (1 tests)...
+[17:11:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++X       ]
+[17:11:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++X       ]
+[17:11:14] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar13:0' (1 tests)...
+[17:11:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++X+      ]
+[17:11:14] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio6:0' (1 tests)...
+[17:11:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++X++     ]
+[17:11:14] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio5:0' (1 tests)...
+[17:11:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++X+++    ]
+[17:11:14] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar10:0' (1 tests)...
+[17:11:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++X++++   ]
+[17:11:14] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar12:0' (1 tests)...
+[17:11:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++X+++++  ]
+[17:11:14] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar11:0' (1 tests)...
+[17:11:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++X++++++ ]
+[17:11:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++X+++++++]
+[17:11:14] [Server thread/INFO] [minecraft/GameTestServer]: ========= 21 GAME TESTS COMPLETE IN 2.207 min ======================
+[17:11:14] [Server thread/INFO] [minecraft/GameTestServer]: 1 required tests failed :(
+[17:11:14] [Server thread/INFO] [minecraft/GameTestServer]:    - largada
+[17:11:14] [Server thread/INFO] [minecraft/GameTestServer]: ====================================================
+[17:11:14] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[17:11:14] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[17:11:14] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[17:11:14] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[Test Level]'/minecraft:overworld
+[17:11:14] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[Test Level]'/minecraft:overworld
+[17:11:15] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[Test Level]'/minecraft:the_end
+[17:11:15] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[Test Level]'/minecraft:the_end
+[17:11:15] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[Test Level]'/minecraft:the_nether
+[17:11:15] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[Test Level]'/minecraft:the_nether
+[17:11:15] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[17:11:15] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[17:11:15] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[17:11:15] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+[17:11:15] [Server thread/INFO] [minecraft/GameTestServer]: Game test server shutting down
+
+> Task :runShipTest FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1798132079997.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':runShipTest' (registered in build file 'build.gradle.kts').
+> Process 'command '/usr/lib/jvm/temurin-21-jdk-amd64/bin/java'' finished with non-zero exit value 1
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 3m 22s
+8 actionable tasks: 8 executed
+exit 1
