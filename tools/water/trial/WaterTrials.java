@@ -51,6 +51,8 @@ public final class WaterTrials {
     private static double tilt(OpenSea.Craft c) { return Math.toDegrees(Math.acos(Math.clamp(c.up(),-1,1))); }
     private static double turned(OpenSea.Craft c) { var d=c.ship.logicalPose().transformNormal(new Vector3d(0,0,1)); return Math.toDegrees(Math.atan2(d.x,d.z)); }
 
+    private static void bad(GameTestHelper test,String what) { test.fail(what); }
+
     /** What one blow does to a hull: how far it goes, how fast, how much it leans. */
     private static final class Shove {
         final OpenSea.Craft c; final double dx,dz; Vector3d from; double yaw,fast,lean,before,back,far;
@@ -189,7 +191,8 @@ public final class WaterTrials {
         OceanCurrents.setEnabled(false);
         var e=new Entity[3];
         var from=new Vec3[3];
-        double[] ring={0,0},best={-9,-9,-9};
+        double[] ring={0,0,0},best={-9,-9,-9};
+        var shot=new Entity[1];
         run(test,560,t->{
             if(t==0) {
                 var i=new ItemEntity(l,250,SEA,60,new ItemStack(Items.OAK_PLANKS)); i.setUnlimitedLifetime(); i.setNeverPickUp(); i.setDeltaMovement(Vec3.ZERO); e[0]=i;
@@ -204,10 +207,16 @@ public final class WaterTrials {
                 // A sandbag from the masthead.
                 var b=new FallingBlockEntity(EntityType.FALLING_BLOCK,l); b.setPos(300,SEA+22,200); l.addFreshEntity(b);
                 var tnt=new PrimedTnt(l,300,SEA+.5,100,null); tnt.setFuse(20); l.addFreshEntity(tnt);
+                // A shot from Create Big Cannons that misses.
+                var kind=net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(ResourceLocation.parse("createbigcannons:shot"));
+                shot[0]=kind.map(k->k.create(l)).orElse(null);
+                if(shot[0]!=null) { shot[0].setPos(280,SEA+12,30); shot[0].setDeltaMovement(new Vec3(2.4,-1.1,0)); l.addFreshEntity(shot[0]); }
             }
             if(t>400) for(int d=2;d<14;d++) { ring[0]=Math.max(ring[0],Math.abs(LiveWater.height(l,300+d,200,l.getGameTime()))); ring[1]=Math.max(ring[1],Math.abs(LiveWater.height(l,300+d,100,l.getGameTime()))); }
+            if(t>400) for(int x=282;x<345;x+=2) ring[2]=Math.max(ring[2],Math.abs(LiveWater.height(l,x,30,l.getGameTime())));
             if(t<560) return;
-            say("miudos: saco que caiu fez onda de %.2f, a dinamite de %.2f",ring[0],ring[1]);
+            say("miudos: saco que caiu fez onda de %.2f, a dinamite de %.2f, a bala de canhao de %.2f%s",ring[0],ring[1],ring[2],shot[0]==null?" (sem o mod)":"");
+            if(shot[0]!=null && ring[2]<.2) bad(test,"bala de canhao sem anel");
             var bad=new ArrayList<String>();
             if(best[0]<1) bad.add("item nao foi");
             if(Math.max(best[1],best[2])<1.5) bad.add("barco nao foi");
