@@ -137,6 +137,10 @@ public abstract class Giant extends Mob {
     public float shine() { return carcass()?.35f:.6f; }
     /** Client: 0 flesh, 1 a ghost. */
     public float ghost() { return 0; }
+    /** Client: block light it always has. */
+    public int ember() { return 0; }
+    /** Whether hulls and it push each other. A ghost goes through. */
+    protected boolean meets() { return true; }
     /** Client: whose turn it is to have its light looked up. */
     public int lit;
     /** Blood of this one. */
@@ -210,7 +214,7 @@ public abstract class Giant extends Mob {
         if(tickCount%40==0) entityData.set(STROKE,m.stroke);
         bar(level);
     }
-    private void move(ServerLevel level) {
+    protected void move(ServerLevel level) {
         double x=getX(),y=getY(),z=getZ(),sea=Waters.surface(level,x,z);
         float yaw=m.yaw,pitch=m.pitch;
         if(thrown) {
@@ -489,7 +493,7 @@ public abstract class Giant extends Mob {
         var hit=Strike.find(this,by);
         return hit!=null && struck(hit.hunk(),hit.at(),by,amount);
     }
-    boolean struck(int hunk,Vec3 at,DamageSource by,float amount) {
+    protected boolean struck(int hunk,Vec3 at,DamageSource by,float amount) {
         var piece=body.hunks[hunk];
         if(carcass()) {
             carve(piece,at,by.getEntity(),amount,by.getDirectEntity());
@@ -613,7 +617,7 @@ public abstract class Giant extends Mob {
     protected String title() { return "entity.sableseas."+kind.name(); }
     /** Whether the fight is on, which is when the bar shows. */
     protected boolean fighting() { return kind.monster() && getTarget()!=null; }
-    private void bar(ServerLevel level) {
+    protected void bar(ServerLevel level) {
         if(carcass() || !kind.monster()) return;
         if(!fighting()) { if(bar!=null && ++seen>100) { bar.removeAllPlayers(); bar=null; } return; }
         seen=0;

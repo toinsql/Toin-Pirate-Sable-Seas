@@ -10,7 +10,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * This package has no Minecraft in it, which lets the art bench run the real animation.
  */
 public final class Body {
-    public static final int BONE=1,SOFT=2,WEAK=4,ARMOR=8;
+    public static final int BONE=1,SOFT=2,WEAK=4,ARMOR=8,AIR=16;
     private static final Map<String,Body> ALL=new ConcurrentHashMap<>();
 
     public final String name;
@@ -43,6 +43,8 @@ public final class Body {
         public boolean soft() { return (flags&SOFT)!=0; }
         public boolean weak() { return (flags&WEAK)!=0; }
         public boolean armor() { return (flags&ARMOR)!=0; }
+        /** Only drawn: nothing stands on it, nothing hits it. */
+        public boolean air() { return (flags&AIR)!=0; }
         public int from() { return verts[verts.length-2]; }
         public int to() { return verts[verts.length-1]; }
     }

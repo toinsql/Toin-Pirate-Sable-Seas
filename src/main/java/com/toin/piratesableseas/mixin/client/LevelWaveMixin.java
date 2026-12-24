@@ -71,9 +71,10 @@ public abstract class LevelWaveMixin {
                 return;
             }
 
-            // smoothSwell is nonnegative. Below the rounded rest height no inverse solve is needed.
-            if (py < (float) GerstnerOcean.getRestSurfaceHeight() || py < GerstnerOcean.toVisualSurfaceHeight(
-                    GerstnerOcean.getWaveHeight(x, z, self.getGameTime(), 0.0f), factor)) {
+            // smoothSwell is nonnegative. Below the rounded rest height no inverse solve is needed, unless something digs a hole.
+            double dent = com.toin.piratesableseas.ocean.SeaSwell.height(self, x, z, self.getGameTime()) * factor;
+            if (dent >= 0 && py < (float) GerstnerOcean.getRestSurfaceHeight() || py < GerstnerOcean.toVisualSurfaceHeight(
+                    GerstnerOcean.getWaveHeight(x, z, self.getGameTime(), 0.0f), factor) + dent) {
                 if (chunk.getBlockState(pos).getCollisionShape(self, pos).isEmpty()) {
                     cir.setReturnValue(Fluids.WATER.getSource(false));
                 }

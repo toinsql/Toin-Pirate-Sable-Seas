@@ -35,6 +35,7 @@ public final class Shape {
             if(!there(h)) continue;
             put(h.from(),middle,i*6);
             put(h.to(),middle,i*6+3);
+            if(h.air()) continue;
             int m=body.first[h.from()]*12;
             float scale=(float)Math.sqrt(frame[m]*frame[m]+frame[m+4]*frame[m+4]+frame[m+8]*frame[m+8]);
             float r=reach[i]=h.radius*Math.max(1,scale)+.05f;

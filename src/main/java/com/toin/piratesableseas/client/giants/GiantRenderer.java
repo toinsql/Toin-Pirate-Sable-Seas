@@ -210,7 +210,7 @@ public final class GiantRenderer extends EntityRenderer<Giant> {
         double sea=Waters.surface(g.level(),g.getX(),g.getZ());
         int step=first?1:12,start=first?0:g.lit++%step;
         for(int i=start;i<all.length;i+=step) {
-            if(s.reach(i)==0) continue;
+            if(s.reach(i)==0 && !g.body.hunks[i].air()) continue;
             var p=s.middle(i);
             double up=p[1]+s.reach(i)*.7;
             AT.set(p[0],up,p[2]);
@@ -220,7 +220,7 @@ public final class GiantRenderer extends EntityRenderer<Giant> {
                 int over=g.level().getBrightness(LightLayer.SKY,AT);
                 sky=Math.max(sky,(int)Math.max(Math.min(over,5),over-(sea-up)*.42));
             }
-            all[i]=LightTexture.pack(block,sky);
+            all[i]=LightTexture.pack(Math.max(block,g.ember()),sky);
         }
         return all;
     }

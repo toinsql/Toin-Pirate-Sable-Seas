@@ -26,6 +26,7 @@ public final class GiantClient {
             } catch(IOException e) { throw new UncheckedIOException(e); }
         });
         mod.addListener((EntityRenderersEvent.RegisterRenderers event)->{ for(var k:Kind.all()) event.registerEntityRenderer(k.type().get(),GiantRenderer::new); });
+        mod.addListener((RegisterDimensionSpecialEffectsEvent event)->event.register(id("belly"),new BellyEffects()));
         var bus=NeoForge.EVENT_BUS;
         bus.addListener(EventPriority.HIGHEST,GiantRenderer::stage);
         bus.addListener(EventPriority.LOWEST,GiantRenderer::late);

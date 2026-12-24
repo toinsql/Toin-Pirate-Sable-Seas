@@ -30,7 +30,7 @@ public final class Giants {
     static void tick(ServerLevel level) {
         long start=System.nanoTime();
         var all=in(level);
-        for(var g:all) { g.settle(); Ships.meet(level,g); }
+        for(var g:all) { g.settle(); if(g.meets()) Ships.meet(level,g); }
         cost+=((System.nanoTime()-start)/1000.-cost)*.02;
         if(level.dimension()==Level.OVERWORLD && level.getGameTime()%100==17 && GiantsConfig.get(GiantsConfig.natural)) turnUp(level,all);
     }

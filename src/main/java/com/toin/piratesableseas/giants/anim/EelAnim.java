@@ -30,6 +30,11 @@ abstract class EelAnim extends Anim {
         if(jx*jx+jy*jy+jz*jz>400) for(int i=0;i<=n;i++) { p[i*3]+=jx; p[i*3+1]+=jy; p[i*3+2]+=jz; }
         p[0]=m.x; p[1]=m.y; p[2]=m.z;
         drag(p,n+1,seg,.10);
+        if(m.dead>0) {
+            // Dead, it lies along the surface with a little sag, whatever it was doing when it died.
+            for(int i=1;i<=n;i++) p[i*3+1]+=(m.y+.8*Math.sin(i*.5)-Math.min(2.5,i*.12)-p[i*3+1])*.05;
+            return;
+        }
         if(loose(m)) return;
         double floor=m.y+m.sea-2.6;
         for(int i=neck;i<=n;i++) p[i*3+1]+=(Math.min(floor,p[i*3+1]+.5)-p[i*3+1])*.07;

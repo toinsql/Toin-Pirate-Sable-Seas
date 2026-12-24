@@ -9,6 +9,7 @@ import com.toin.piratesableseas.ocean.CoastalWaveMath;
 import com.toin.piratesableseas.ocean.FoamField;
 import com.toin.piratesableseas.ocean.FoamSettings;
 import com.toin.piratesableseas.ocean.GerstnerOcean;
+import com.toin.piratesableseas.ocean.SeaSwell;
 import com.toin.piratesableseas.ocean.OceanConfig;
 import com.toin.piratesableseas.ocean.RegionalSea;
 import com.toin.piratesableseas.ocean.OceanEnvironment;
@@ -818,7 +819,7 @@ public class OceanRenderer {
                     if (outerSpectrum == null || !outerSpectrum.isCurrent(totalOctaves) || !FAR_PREPASS.read(i, idx, meshSample)) {
                         GerstnerOcean.sampleOuterMesh(wx, wz, timeSec, farOctaves, totalOctaves, meshSample);
                     }
-                    vertY2[idx] = GerstnerOcean.toVisualSurfaceHeight(meshSample.height(), factor * fogFade) + 0.015f;
+                    vertY2[idx] = GerstnerOcean.toVisualSurfaceHeight(meshSample.height(), factor * fogFade) + 0.015f + (float) (SeaSwell.height(level, wx, wz, coastalTick) * factor * fogFade);
                     foamVal2[idx] = Math.max(meshSample.crestFoam() * factor, shoreFoam);
 
                     stormFoam2[idx] = stormFoam(vertY2[idx] - baseWaterLevel, weather, timeSec, wx, wz, stormThreshold) * factor;
@@ -877,7 +878,7 @@ public class OceanRenderer {
                     if (outerSpectrum == null || !outerSpectrum.isCurrent(totalOctaves) || !MID_PREPASS.read(i, idx, meshSample)) {
                         GerstnerOcean.sampleOuterMesh(wx, wz, timeSec, midOctaves, totalOctaves, meshSample);
                     }
-                    float midY = GerstnerOcean.toVisualSurfaceHeight(meshSample.height(), factor) + 0.015f;
+                    float midY = GerstnerOcean.toVisualSurfaceHeight(meshSample.height(), factor) + 0.015f + (float) SeaSwell.height(level, wx, wz, coastalTick) * factor;
 
                     float fieldFoam1 = Math.max(FOAM_FIELD.getFoam(wx, wz), OceanTrails.FIELD.foam((int)wx, (int)wz));
                     foamVal1[idx] = Math.max(Math.max(meshSample.crestFoam(), fieldFoam1) * factor, shoreFoam);
@@ -951,7 +952,7 @@ public class OceanRenderer {
                 if (!sampledNear) GerstnerOcean.sampleNearMesh(wx, wz, timeSec, totalOctaves, restCoordinates, meshSample);
                 float fieldFoam0 = Math.max(FOAM_FIELD.getFoam(wx, wz), OceanTrails.FIELD.foam((int)wx, (int)wz));
                 foamVal0[idx] = Math.max(Math.max(sampledNear ? nearCrest[idx] : meshSample.crestFoam(), fieldFoam0) * factor, shoreFoam);
-                float fineY = GerstnerOcean.toVisualSurfaceHeight(sampledNear ? nearHeight[idx] : meshSample.height(), factor) + 0.015f;
+                float fineY = GerstnerOcean.toVisualSurfaceHeight(sampledNear ? nearHeight[idx] : meshSample.height(), factor) + 0.015f + (float) SeaSwell.height(level, wx, wz, coastalTick) * factor;
 
                 // Morph Ring 0 vertices in border/transition zone directly to connect to Ring 1 faces
                 if (r2 > radius0) {

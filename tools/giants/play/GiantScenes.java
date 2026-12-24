@@ -18,10 +18,14 @@ final class GiantScenes {
         if(scene.startsWith("retrato_")) { portrait(scene.substring(8)); return; }
         if(scene.startsWith("andar_")) { walk(scene.substring(6)); return; }
         if(scene.startsWith("luta_")) { fight(scene.substring(5)); return; }
+        if(scene.equals("barriga")) { belly(); return; }
         say("FAIL cena desconhecida "+scene);
     }
     /** Every act, seen from a good place. */
     private static void portrait(String name) {
+        // Some only make sense in the dark, or under a storm.
+        if(List.of("breu","candeeiro","comelua","medusa").contains(name)) at(20,l->l.setDayTime(13150));
+        if(name.equals("raijura")) at(20,l->l.setWeatherParameters(0,24000,true,true));
         at(140,l->{ launch(l,name,0,0,-60); g.puppet=true; g.swim(-60,.1,Double.NaN); });
         double r=Kind.get(name).room();
         look(141,by(r*1.1,r*.32,r*.5),by(0,-2,0));
@@ -69,6 +73,41 @@ final class GiantScenes {
     }
     private static void bare(ServerLevel l,int cut) {
         for(var h:g.body.hunks) if(h.cut==cut && !h.bone()) { for(int i=0;i<12 && (g.flensed()&1L<<cut)==0;i++) g.struck(h.index,new Vec3(g.solid.middle(h.index)[0],g.solid.middle(h.index)[1],g.solid.middle(h.index)[2]),g.damageSources().generic(),4); return; }
+    }
+
+    /** Swallowed, pokes his way out, and is spat back into the sea. */
+    private static void belly() {
+        at(140,l->{ launch(l,"baleia",0,0,-60); });
+        at(200,l->{ play(l,g.at("head").add(0,8,0),GameType.SURVIVAL); hero(l).setInvulnerable(true); hero(l).getInventory().setItem(0,new ItemStack(Items.NETHERITE_SWORD)); });
+        at(214,l->Belly.swallow((com.toin.piratesableseas.giants.creature.Baleia)g,hero(l)));
+        shot(236,"caindo");
+        at(260,l->check("está lá dentro",hero(l).level().dimension()==Belly.PLACE,hero(l).level().dimension().location()+" "+hero(l).position()));
+        shot(300,"nave");
+        at(310,l->bot=GiantScenes::poker);
+        for(int i=0;i<16;i++) shot(340+i*45L,String.format("dentro%02d",i));
+        every(300,3000,1,l->{
+            var p=hero(l);
+            if(notes.containsKey("out")) return;
+            if(p.level()==l) { notes.put("out",l.getGameTime()-begun); say("PASS cuspido no tick "+notes.get("out")+" em "+p.position()+" veloz "+p.getDeltaMovement()+" baleia "+g.position()+" cutucadas "+pokes); bot=null; }
+            else if((l.getGameTime()-begun)%100==0) for(var b:Giants.in(p.level())) say("dentro: jogador "+p.position()+" vida "+p.getHealth()+" ato "+b.act()+" luzes "+Integer.toBinaryString(b.m.flags)+" cutucadas "+pokes+" itens "+p.getInventory().items.stream().filter(s->!s.isEmpty()).count());
+        });
+        for(long t=300;t<3000;t+=8) { final long k=t; at(t,l->{ if(notes.get("out") instanceof Long o && k-o>=4 && k-o<100) { wantedNow("cuspido"+(k-o)); } if(notes.get("out") instanceof Long o && k-o>140) done(); }); }
+        at(3010,l->check("saiu",notes.containsKey("out"),pokes+" cutucadas"));
+    }
+    private static int pokes;
+    private static void poker(Minecraft mc) {
+        var p=mc.player;
+        var all=Giants.in(mc.level);
+        if(all.isEmpty() || all.get(0).solid==null || !all.get(0).kind.name().equals("barriga")) return;
+        var b=all.get(0);
+        Vec3 best=null;
+        double d=1e9;
+        for(int i=0;i<8;i++) if(b.flag(i)) { var q=b.at(String.format("nerve%02d",i)); double k=q.distanceTo(p.position()); if(k<d) { d=k; best=q; } }
+        mc.options.keyUp.setDown(best!=null && d>2.6);
+        mc.options.keyJump.setDown(best!=null && p.horizontalCollision || p.isInWater());
+        if(best==null) return;
+        face(mc,best);
+        if(p.getAttackStrengthScale(0)>=1 && mc.hitResult instanceof EntityHitResult e && e.getEntity()==b && p.getEyePosition().distanceTo(best)<4) { click(mc); pokes++; }
     }
 
     /** Stands, sneaks, jumps and strolls on the moving back, then on the carcass, and carves it. */

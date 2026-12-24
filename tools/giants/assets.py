@@ -38,6 +38,7 @@ BEASTS = {
     'medusa': ('Medusa-Lanterna', 'Lantern Jelly', dict(meat=[('minecraft:glowstone_dust', 1, 3), ('minecraft:slime_ball', 0, 2)], prize=[('minecraft:sea_lantern', 3, 6), ('minecraft:glow_berries', 4, 9)], secret=[('minecraft:sea_lantern', 1, 2), ('minecraft:amethyst_shard', 2, 5)])),
     'nautilo': ('Náutilo-Torre', 'Tower Nautilus', dict(meat=[('minecraft:ink_sac', 0, 1)], bone=[('minecraft:nautilus_shell', 0, 1)], prize=[('minecraft:nautilus_shell', 4, 8), (S + 'moon_scale', 2, 4)])),
     'cavalo': ('Cavalo-Marinho-Rei', 'Seahorse King', dict(meat=[('minecraft:kelp', 0, 2)], prize=[('minecraft:saddle', 1, 1), ('minecraft:gold_ingot', 6, 14), ('minecraft:tube_coral', 2, 5)], secret=[('minecraft:golden_carrot', 2, 5)])),
+    'barriga': ('Barriga da baleia', 'Whale belly', dict(crate=[(S + 'ambergris', 1, 1, .35), ('minecraft:gold_ingot', 1, 5, .6), ('minecraft:emerald', 1, 4, .5), ('minecraft:cooked_cod', 1, 4, .7), ('minecraft:gunpowder', 1, 3, .8), ('minecraft:experience_bottle', 1, 4, .4), ('minecraft:diamond', 1, 2, .25), ('minecraft:torch', 1, 4, .5)], prize=[(S + 'ambergris', 1, 3), ('minecraft:cod', 2, 6)], secret=[(S + 'ambergris', 2, 4), ('minecraft:totem_of_undying', 1, 1, .25), ('minecraft:diamond', 2, 5)])),
     'baleia': ('Baleia-Catedral', 'Cathedral Whale', dict(meat=[(S + 'blubber', 0, 2)], prize=[(S + 'ambergris', 1, 3)])),
 }
 
@@ -72,6 +73,16 @@ TROPHIES = {
 }
 
 WORDS = {
+    'bossbar.sableseas.tickle': ('Cócegas na baleia', 'Tickling the whale'),
+    'message.sableseas.belly.hint': ('A baleia te engoliu inteiro. Tem umas luzinhas saindo da parede... e ela parece sentir cócegas.', 'The whale swallowed you whole. Little lights grow out of the walls... and she seems to be ticklish.'),
+    'message.sableseas.belly.tide': ('O estômago roncou. Sai do chão!', 'The stomach rumbles. Get off the floor!'),
+    'message.sableseas.belly.laugh': ('Cócegas: %s%%', 'Tickles: %s%%'),
+    'message.sableseas.belly.sneeze': ('Aaah... aaaaAAAH...', 'Aaah... aaaaAAAH...'),
+    'book.sableseas.guest': ('Diário do último hóspede', 'Diary of the last guest'),
+    'book.sableseas.guest.1': ('Dia 1\n\nEngolido. Navio, tripulação, jantar, tudo.\n\nÉ mais bonito do que eu esperava. Parece uma igreja.', 'Day 1\n\nSwallowed. Ship, crew, dinner, all of it.\n\nIt is prettier than I expected. It looks like a church.'),
+    'book.sableseas.guest.2': ('Dia 4\n\nEncostei sem querer numa das luzes da parede e o chão inteiro tremeu.\n\nAcho que ela RIU.', 'Day 4\n\nI brushed against one of the lights on the wall and the whole floor shook.\n\nI think she LAUGHED.'),
+    'book.sableseas.guest.3': ('Dia 9\n\nQuando o estômago ronca, o suco sobe. As dobras da parede e o convés do meu barco ficam secos.\n\nFumaça também faz cócegas nela.', 'Day 9\n\nWhen the stomach rumbles, the juice rises. The folds of the wall and the deck of my boat stay dry.\n\nSmoke tickles her too.'),
+    'book.sableseas.guest.4': ('Dia 12\n\nLembrei da minha avó: pimenta no nariz e a gente espirra.\n\nPimenta eu não tenho. Mas tenho pólvora, e aquela campainha pendurada na garganta...\n\nAmanhã eu tento.', 'Day 12\n\nI remembered my grandmother: pepper up the nose and out comes the sneeze.\n\nI have no pepper. I do have gunpowder, and that thing hanging in the throat...\n\nTomorrow I will try.'),
     'commands.sableseas.giant.spawned': ('%s a %s blocos', '%s, %s blocks away'),
     'commands.sableseas.giant.unknown': ('Não existe gigante chamado %s', 'No giant is called %s'),
     'commands.sableseas.giant.no_water': ('Falta mar fundo por aqui', 'The sea is too shallow around here'),

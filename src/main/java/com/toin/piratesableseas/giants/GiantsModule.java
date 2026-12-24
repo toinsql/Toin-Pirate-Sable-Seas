@@ -34,7 +34,8 @@ public final class GiantsModule {
         });
         var bus=NeoForge.EVENT_BUS;
         bus.addListener((LevelTickEvent.Post event)->{ if(event.getLevel() instanceof ServerLevel level) { Giants.tick(level); Trophies.tick(level); } });
-        bus.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent event)->Trophies.forget());
+        bus.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent event)->{ Trophies.forget(); Belly.forget(); });
+        bus.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post event)->Belly.tick(event.getServer()));
         bus.addListener((LevelEvent.Unload event)->{ if(event.getLevel() instanceof net.minecraft.world.level.Level level) Waters.forget(level); });
         bus.addListener(Strike::flight);
         bus.addListener(Strike::blast);

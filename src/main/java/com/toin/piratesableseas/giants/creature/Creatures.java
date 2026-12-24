@@ -24,7 +24,9 @@ public final class Creatures {
             MEDUSA=Kind.of("medusa",false,150,9,16,18,1,0,Medusa::new),
             NAUTILO=Kind.of("nautilo",false,300,6,16,18,2,3,Nautilo::new),
             CAVALO=Kind.of("cavalo",false,260,7,16,16,2,2,Cavalo::new),
-            BALEIA=Kind.of("baleia",false,700,10,22,44,6,4,Baleia::new);
+            BALEIA=Kind.of("baleia",false,700,10,22,44,6,4,Baleia::new),
+            // Never drawn by itself: the inside of the whale.
+            BARRIGA=Kind.of("barriga",false,1000,0,999,0,0,0,Barriga::new);
     private Creatures() {}
     public static void init() {}
 }

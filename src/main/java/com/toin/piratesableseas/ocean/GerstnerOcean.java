@@ -1433,13 +1433,13 @@ public final class GerstnerOcean {
     public static float getVisualSurfaceHeight(Level level, double x, double z, long worldTime, float partialTick) {
         float factor = getWaveFactor(level, x, z);
         double raw = factor <= 0.0f ? seaLevel : getWaveHeight(x, z, worldTime, partialTick);
-        return toVisualSurfaceHeight(raw, factor);
+        return toVisualSurfaceHeight(raw, factor) + (float) SeaSwell.height(level, x, z, worldTime + (double) partialTick) * factor;
     }
 
     public static float getVisualSurfaceHeightFast(Level level, double x, double z, long worldTime, float partialTick) {
         float factor = getWaveFactor(level, x, z);
         double raw = factor <= 0.0f ? seaLevel : getWaveHeightFast(x, z, worldTime, partialTick);
-        return toVisualSurfaceHeight(raw, factor);
+        return toVisualSurfaceHeight(raw, factor) + (float) SeaSwell.height(level, x, z, worldTime + (double) partialTick) * factor;
     }
 
     public static float getVisualSurfaceHeightRaw(Level level, double x, double z, long worldTime, float partialTick) {
@@ -1467,7 +1467,7 @@ public final class GerstnerOcean {
      */
     public static WaveSample dampedSample(Level level, double x, double z, long worldTime, float partialTick) {
         float factor = getWaveFactor(level, x, z);
-        return factor <= 0.0f ? flatSample(x, z) : dampSample(sampleWave(x, z, worldTime, partialTick), factor);
+        return factor <= 0.0f ? flatSample(x, z) : SeaSwell.lift(dampSample(sampleWave(x, z, worldTime, partialTick), factor), level, x, z, worldTime + (double) partialTick, factor);
     }
 
     /** Same as {@link #dampedSample} but evaluates the ambient wave at the supplied fractional time. */

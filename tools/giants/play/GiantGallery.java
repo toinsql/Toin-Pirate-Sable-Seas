@@ -46,6 +46,8 @@ public final class GiantGallery {
     static void check(String what,boolean good,Object seen) { say((good?"PASS ":"FAIL ")+what+" ("+seen+")"); }
     static void at(long tick,Consumer<ServerLevel> act) { script.computeIfAbsent(tick,k->new ArrayList<>()).add(act); }
     static void every(long from,long to,long step,Consumer<ServerLevel> act) { for(long t=from;t<=to;t+=step) at(t,act); }
+    static void wantedNow(String name) { wanted=name; }
+    static void done() { script.clear(); }
     static void shot(long tick,String name) { at(tick,l->wanted=name); }
     static void look(long tick,Supplier<Vec3> from,Supplier<Vec3> to) { at(tick,l->{ eye=from; aim=to; }); }
     /** Around the giant, in its own directions: right, up from the sea, ahead. */
@@ -56,7 +58,7 @@ public final class GiantGallery {
         };
     }
     static Supplier<Vec3> fixed(double x,double y,double z) { return ()->new Vec3(sea.getX()+x,62.9+y,sea.getZ()+z); }
-    static ServerPlayer hero(ServerLevel l) { return l.players().getFirst(); }
+    static ServerPlayer hero(ServerLevel l) { return l.getServer().getPlayerList().getPlayers().getFirst(); }
 
     @SubscribeEvent public static void client(ClientTickEvent.Post event) {
         if(SCENE.isEmpty()) return;
@@ -109,7 +111,7 @@ public final class GiantGallery {
         while(!script.isEmpty() && script.firstKey()<=t) for(var act:script.pollFirstEntry().getValue()) {
             try { act.accept(level); } catch(RuntimeException broken) { say("FAIL cena "+broken); broken.printStackTrace(); }
         }
-        if(eye!=null && (g==null || g.solid!=null)) {
+        if(eye!=null && player.level()==level && (g==null || g.solid!=null)) {
             var from=eye.get();
             var d=aim.get().subtract(from);
             player.teleportTo(level,from.x,from.y-player.getEyeHeight(),from.z,(float)Math.toDegrees(Math.atan2(-d.x,d.z)),(float)-Math.toDegrees(Math.atan2(d.y,Math.hypot(d.x,d.z))));

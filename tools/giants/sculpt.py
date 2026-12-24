@@ -11,7 +11,8 @@ from PIL import Image
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 OUT = os.path.join(ROOT, 'src/main/resources/assets/sableseas')
 
-BONE, TRANSLUCENT, WEAK, ARMOR = 1, 2, 4, 8
+# AIR is only drawn: nothing stands on it or hits it.
+BONE, TRANSLUCENT, WEAK, ARMOR, AIR = 1, 2, 4, 8, 16
 
 
 # ------------------------------------------------------------------ noise
