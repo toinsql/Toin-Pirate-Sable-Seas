@@ -37,6 +37,8 @@ public final class Baleia extends Giant {
         int t=t();
         breath--; hunger--; play--;
         if(thrown) { leap(level,sea); return; }
+        // Whoever sneezes or claps has to lie level for it, or the sky it aims at is the sea floor.
+        steep=act()==SNEEZE || act()==SLAP?5:34;
         switch(act()) {
             case SWIM -> {
                 roam(.26);
@@ -83,7 +85,7 @@ public final class Baleia extends Giant {
                 if(t>92) { hunger=1500+dice.nextInt(900); setTarget(null); act(SWIM); }
             }
             case SNEEZE -> {
-                wantSpeed=.05; wantY=sea-7;
+                wantSpeed=.05; wantY=sea-6;
                 if(t==4 || t==24) GiantSounds.play(level,at("head"),GiantSounds.BREATH,6,1.3f);
                 if(t==40) {
                     var mouth=mouth();

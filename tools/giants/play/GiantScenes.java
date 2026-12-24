@@ -28,6 +28,7 @@ final class GiantScenes {
         if(scene.equals("sozinho")) { alone(); return; }
         if(scene.equals("memoria")) { memory(); return; }
         if(scene.equals("tripulantes")) { hands(); return; }
+        if(scene.equals("abordagem")) { boarding(); return; }
         if(scene.equals("estrelas")) { stars(); return; }
         if(scene.startsWith("evento_")) { event(scene.substring(7)); return; }
         say("FAIL cena desconhecida "+scene);
@@ -154,6 +155,32 @@ final class GiantScenes {
         return n;
     }
     private static String flood(ServerLevel l) { var h=com.toin.piratesableseas.flood.ShipFloodManager.status(l,vessel().getUniqueId().toString()); return h==null || h.interiorCells()==0?"?":String.format(Locale.ROOT,"%.2f",h.volume()/h.interiorCells()); }
+    /** Aboard the ghost five times over, while it lies in wait and while it charges through the ship. */
+    private static void boarding() {
+        event("navio_fantasma");
+        cut(450);
+        for(int k=0;k<6;k++) {
+            final int n=k,t=480+k*190;
+            at(t-25,l->{ bot=null; if(n%2==0) g.act(com.toin.piratesableseas.giants.anim.ShipAnim.PASS); });
+            at(t,l->{
+                var s=g.solid;
+                var c=g.at("deck");
+                double top=s.top(c.x-.3,c.z-.3,c.x+.3,c.z+.3,g.getY()+4,g.getY()+9,null);
+                notes.put("on",0); notes.put("off",0);
+                play(l,new Vec3(c.x,top+.2,c.z),GameType.SURVIVAL);
+                hero(l).setInvulnerable(true);
+            });
+            every(t+2,t+60,1,l->{
+                var me=Minecraft.getInstance().player;
+                var c=me.level()==null?null:Giants.in(me.level()).stream().filter(x->x.getId()==g.getId()).findFirst().orElse(null);
+                say(String.format(Locale.ROOT,"abordo %d.%d eu %.2f %.2f %.2f v %.2f %.2f %.2f chão %b peça %d dono %b | servidor eu %.2f %.2f %.2f | navio %.2f %.2f %.2f rumo %.1f ato %d | visto %s",n,l.getGameTime()-begun,me.getX(),me.getY(),me.getZ(),me.getDeltaMovement().x,me.getDeltaMovement().y,me.getDeltaMovement().z,me.onGround(),Footing.piece,Footing.under!=null,
+                        hero(l).getX(),hero(l).getY(),hero(l).getZ(),g.getX(),g.getY(),g.getZ(),g.m.yaw,g.act(),c==null?"nada":String.format(Locale.ROOT,"%.2f %.2f %.2f rumo %.1f",c.getX(),c.getY(),c.getZ(),c.m.yaw)));
+            });
+            every(t+20,t+150,1,l->notes.merge(Footing.aboard(g.solid,hero(l).getBoundingBox())?"on":"off",1,(a,b)->(int)a+(int)b));
+            shot(t+30,"abordo"+k+"a"); shot(t+80,"abordo"+k+"b");
+            at(t+151,l->check("de pé no navio fantasma, "+(n%2==0?"em investida":"à espreita"),(int)notes.get("on")>120,notes.get("on")+" ticks em cima, "+notes.get("off")+" fora"));
+        }
+    }
     /** Goes aboard the ghost and puts its lamps out. */
     private static void lamps(int t) {
         at(t,l->{
@@ -469,7 +496,7 @@ final class GiantScenes {
         every(300,3000,1,l->{
             var p=hero(l);
             if(notes.containsKey("out")) return;
-            if(p.level()==l) { notes.put("out",l.getGameTime()-begun); say("PASS cuspido no tick "+notes.get("out")+" em "+p.position()+" veloz "+p.getDeltaMovement()+" baleia "+g.position()+" cutucadas "+pokes); bot=null; }
+            if(p.level()==l) { notes.put("out",l.getGameTime()-begun); say((p.getY()>62.5?"PASS":"FAIL")+" cuspido pro alto no tick "+notes.get("out")+" em "+p.position()+" veloz "+p.getDeltaMovement()+" baleia "+g.position()+" cutucadas "+pokes); bot=null; }
             else if((l.getGameTime()-begun)%100==0) for(var b:Giants.in(p.level())) say("dentro: jogador "+p.position()+" vida "+p.getHealth()+" ato "+b.act()+" luzes "+Integer.toBinaryString(b.m.flags)+" cutucadas "+pokes+" itens "+p.getInventory().items.stream().filter(s->!s.isEmpty()).count());
         });
         for(long t=300;t<3000;t+=8) { final long k=t; at(t,l->{ if(notes.get("out") instanceof Long o && k-o>=4 && k-o<100) { wantedNow("cuspido"+(k-o)); } if(notes.get("out") instanceof Long o && k-o>140) done(); }); }

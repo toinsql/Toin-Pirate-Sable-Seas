@@ -234,7 +234,7 @@ public abstract class Giant extends Mob {
             double vy=way.y+(rise-way.y)*.14;
             double a=Math.toRadians(m.yaw);
             way=new Vec3(-Math.sin(a)*speed,vy,Math.cos(a)*speed);
-            float want=Rig.clamp((float)-Math.toDegrees(Math.atan2(vy,speed+.18)),-34,34);
+            float want=Rig.clamp((float)-Math.toDegrees(Math.atan2(vy,speed+.18)),-steep,steep);
             m.pitch+=(want-m.pitch)*.09f;
         }
         m.roll+=(wantRoll-m.roll)*.05f;
@@ -250,6 +250,8 @@ public abstract class Giant extends Mob {
         m.dive+=(m.pitch-pitch-m.dive)*.15f;
         m.speed+=((float)Math.sqrt((nx-x)*(nx-x)+(nz-z)*(nz-z))-m.speed)*.2f;
     }
+    /** How far it may tip up or down while it swims, in degrees. */
+    protected float steep=34;
     /** Rough half thickness. */
     protected double body0() { return width*.5; }
     /** The course closest to the one it wants that stays over deep water. */

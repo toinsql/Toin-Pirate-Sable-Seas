@@ -51,4 +51,4 @@ Textos e sons ficam no espaço próprio `sableseas_giants`, e a configuração e
 
 ## Testar
 
-`.github/workflows/monstros.yml` roda só na branch `monstros-e-eventos`. No texto do commit: `[cenas:retrato_boiuna,luta_boiuna,andar_baleia,barriga,evento_granizo,tripulado_krakhul,peso,segredos,bichos,trofeus,sozinho,memoria,tripulantes,estrelas]`, `[cenas+iris:...]` com Iris, `[pacote:bsl-shaders/retrato_boiuna]` com um pacote de shaders do Modrinth, `[rede]` com um segundo jogador de verdade. Cada cena devolve fotos e um resumo numa branch `monstros-ci/<cena>`.
+`.github/workflows/monstros.yml` roda só na branch `monstros-e-eventos`. No texto do commit: `[cenas:retrato_boiuna,luta_boiuna,andar_baleia,barriga,evento_granizo,tripulado_krakhul,peso,segredos,bichos,trofeus,sozinho,memoria,tripulantes,estrelas,abordagem]`, `[cenas+iris:...]` com Iris, `[pacote:bsl-shaders/retrato_boiuna]` com um pacote de shaders do Modrinth, `[rede]` com um segundo jogador de verdade. Cada cena devolve fotos e um resumo numa branch `monstros-ci/<cena>`.

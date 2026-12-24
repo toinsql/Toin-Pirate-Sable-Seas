@@ -47,6 +47,7 @@ public final class GiantGallery {
     static void at(long tick,Consumer<ServerLevel> act) { script.computeIfAbsent(tick,k->new ArrayList<>()).add(act); }
     static void every(long from,long to,long step,Consumer<ServerLevel> act) { for(long t=from;t<=to;t+=step) at(t,act); }
     static void wantedNow(String name) { wanted=name; }
+    static void cut(long from) { script.tailMap(from).clear(); }
     static void done() { script.clear(); }
     static void shot(long tick,String name) { at(tick,l->wanted=name); }
     static void look(long tick,Supplier<Vec3> from,Supplier<Vec3> to) { at(tick,l->{ eye=from; aim=to; }); }

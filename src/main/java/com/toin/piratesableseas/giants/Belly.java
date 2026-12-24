@@ -93,6 +93,10 @@ public final class Belly {
     private static void out(Cell c,ServerLevel sea,Vec3 at,Vec3 way) {
         var level=(ServerLevel)c.body.level();
         int n=0;
+        // Into the open air, wherever her mouth happens to be: over the waves, and over whatever stands there.
+        int bx=(int)Math.floor(at.x),bz=(int)Math.floor(at.z);
+        sea.getChunk(bx>>4,bz>>4);
+        at=new Vec3(at.x,Math.max(at.y,Math.max(Waters.surface(sea,at.x,at.z),sea.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING,bx,bz))+1.5),at.z);
         for(var p:c.body.guests()) {
             free(p,sea,at.add((n%3-1)*1.2,(n/3)*1.2,0),way);
             Feats.give(p,"jonas");
