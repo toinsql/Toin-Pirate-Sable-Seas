@@ -66,10 +66,26 @@ public final class ShipGallery {
             wanted=null;
             Screenshot.grab(mc.gameDirectory,SCENE+"-"+name+".png",mc.getMainRenderTarget(),c->say("foto "+name+" fps "+mc.getFps()+" shader "+com.toin.piratesableseas.client.IrisCompat.isShaderPackActive(mc.level.getGameTime())));
         }
+        if(name!=null && SCENE.equals("berco")) still(mc);
         if(SCENE.equals("caca")) play(mc);
         if(done==0) mc.stop();
     }
 
+    /** Columns of open sea that the client holds as still, and what stands there. */
+    private static void still(Minecraft mc) {
+        int n=0; var why=new TreeMap<String,Integer>(); var box=new int[]{999,-999,999,-999};
+        var pos=new BlockPos.MutableBlockPos();
+        for(int x=-40;x<=40;x++) for(int z=-40;z<=40;z++) {
+            int wx=sea.getX()+x,wz=sea.getZ()+z;
+            for(int y=62;y<72;y++) {
+                var state=mc.level.getBlockState(pos.set(wx,y,wz));
+                if(y==62?!mc.level.getChunkAt(pos).getFluidState(pos).is(net.minecraft.tags.FluidTags.WATER):!state.isAir()) why.merge(x+" "+y+" "+z+" "+state,1,Integer::sum);
+            }
+            if(com.toin.piratesableseas.ocean.OceanEnvironment.getWaveFactor(mc.level,wx+.5,wz+.5)>0) continue;
+            n++; box[0]=Math.min(box[0],x); box[1]=Math.max(box[1],x); box[2]=Math.min(box[2],z); box[3]=Math.max(box[3],z);
+        }
+        say("agua parada "+n+" colunas em "+Arrays.toString(box)+", navio "+(a==null?"-":BlockPos.containing(a.ship.logicalPose().position().x()-sea.getX(),63,a.ship.logicalPose().position().z()-sea.getZ()).toShortString())+", motivos "+why.size()+" "+why.keySet().stream().limit(6).toList());
+    }
     @SubscribeEvent public static void server(ServerTickEvent.Post event) {
         if(SCENE.isEmpty()) return;
         var level=event.getServer().overworld();

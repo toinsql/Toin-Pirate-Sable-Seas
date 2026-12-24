@@ -212,8 +212,11 @@ public final class SeaGallery {
     private static int calm()throws ReflectiveOperationException{
         var f=Class.forName("com.toin.piratesableseas.client.CalmHullWater").getDeclaredField("HIDDEN");
         f.setAccessible(true);
+        var tops=f.get(null);
+        var shown=tops.getClass().getDeclaredField("shown");
+        shown.setAccessible(true);
         int n=0;
-        for(var bits:((Map<?,?>)f.get(null)).values())for(long w:(long[])bits)n+=Long.bitCount(w);
+        for(var bits:((Map<?,?>)shown.get(tops)).values())for(long w:(long[])bits)n+=Long.bitCount(w);
         return n;
     }
     /** Looks for sea or hold water that the client would draw over the floor of the slab hull. */

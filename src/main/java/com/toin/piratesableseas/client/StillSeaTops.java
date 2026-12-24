@@ -86,7 +86,7 @@ public final class StillSeaTops {
             for (long left = kept ? bits[word] : bits[word] & 0x1111_0000_1111_0000L; left != 0; left &= left - 1) {
                 int bit = word << 6 | Long.numberOfTrailingZeros(left), bx = x + (bit & 15), bz = z + (bit >> 4);
                 if (OceanEnvironment.isOpenOceanWaterSurface(mc.level, bx, y, bz) == kept
-                        && (kept || mc.level.getFluidState(new BlockPos(bx, y, bz)).is(net.minecraft.tags.FluidTags.WATER))) return true;
+                        && (kept || OceanRenderer.hasSourceWaterColumn(mc.level, new BlockPos(bx, y, bz)))) return true;
             }
         return false;
     }

@@ -150,7 +150,7 @@ public final class NavalPhysics {
         var water=new Forces(); var lava=new Forces();
         double wet=0,front=0,side=0,wetLava=0,total=0;
         // Stiffness and damping of the waterline, used to keep light rafts stable at 20 ticks per second.
-        double stiff=0,damp=0,stiffTurn=0,dampTurn=0,rise=0,flowX=0,flowZ=0,solid=0,slideX=0,slideZ=0;
+        double stiff=0,damp=0,stiffTurn=0,dampTurn=0,rise=0,flowX=0,flowZ=0,solid=0,awash=0,slideX=0,slideZ=0;
         var sea=SeaField.of(l,ship);
         double scale=Math.abs(t[7]*t[8]*t[9]);
         double ux=Math.abs(up.x*t[7]),uy=Math.abs(up.y*t[8]),uz=Math.abs(up.z*t[9]);
@@ -160,6 +160,7 @@ public final class NavalPhysics {
             if(c.solid>0)solid+=c.solid*scale*fraction(sea.still-r.y,ux*c.dx,uy*c.dy,uz*c.dz);
             double fraction=fraction(sea.y-r.y,ux*c.dx,uy*c.dy,uz*c.dz);
             if(fraction<=0)continue;
+            awash+=c.solid*scale*fraction;
             double dv=c.volume*scale*fraction,density=sea.lava?LAVA:WATER;
             double surface=sea.y;
             r.sub(com);
@@ -260,6 +261,10 @@ public final class NavalPhysics {
             // A hull rides each wave but takes no lasting way from them. Light boats would outrun the current otherwise.
             state.follow(l.getGameTime(),slideX/mass,slideZ/mass,v);
             water.f.x-=mass*state.pushX;water.f.z-=mass*state.pushZ;
+            // The engine's sea is flat, so it lets go of a hull on a crest. The real water there holds it all the same.
+            double hold=ENGINE_DRAG*Math.max(0,awash-solid)/mass;
+            hold/=1+DT*hold;
+            water.f.add(mass*hold*(flowX-v.x),0,mass*hold*(flowZ-v.z));
             double flow=Math.hypot(flowX,flowZ);
             if(flow>1e-6){
                 double push=carry((state.wayX*flowX+state.wayZ*flowZ)/flow,flow)*Math.min(1,2*total/mass)/flow;
