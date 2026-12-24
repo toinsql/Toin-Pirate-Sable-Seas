@@ -29,7 +29,7 @@ public final class ShipGallery {
     private static final long BORN=System.nanoTime();
     private static boolean entered,built;
     private static volatile String wanted;
-    private static long begun=-1,done=Long.MAX_VALUE;
+    private static long begun=-1,done=Long.MAX_VALUE,ready;
     private static BlockPos sea;
     private static CrewShip a,b;
     /** Camera: ship, offset in metres (starboard, up, ahead) and the same for the point it looks at. */
@@ -104,10 +104,13 @@ public final class ShipGallery {
             level.getServer().tickRateManager().setTickRate(Float.parseFloat(System.getProperty("sableseas.rate","20")));
             player.setGameMode(GameType.SPECTATOR);
             player.teleportTo(level,sea.getX(),84,sea.getZ(),0,20);
+            ready=System.nanoTime()+Long.getLong("sableseas.warm",0L)*1_000_000_000L;
             begun=level.getGameTime();
             scene();
             return;
         }
+        // Let the sea floor load before the first ship, or the photos show a sea without a bottom.
+        if(System.nanoTime()<ready) { begun=level.getGameTime(); return; }
         long t=level.getGameTime()-begun;
         while(!script.isEmpty() && script.firstKey()<=t) for(var act:script.pollFirstEntry().getValue()) {
             try { act.accept(level); } catch(RuntimeException broken) { say("cena falhou "+broken); broken.printStackTrace(); done=0; }

@@ -931,8 +931,8 @@ public final class OceanEnvironment {
     static final float SHELTER_REACH = 12;
 
     /**
-     * The blocks as saved. On the client, Level.getFluidState answers with the waves and with the dry inside of hulls:
-     * a trough or a passing ship would count as land and flatten the sea there until the cache expires.
+     * The blocks as saved. On the client, Level.getFluidState finds no water inside a hull, and the ship would count as
+     * land and flatten the sea there until the cache expires.
      */
     private static BlockGetter stored(BlockGetter level, int chunkX, int chunkZ) {
         if (!isLoaded(level, chunkX << 4, chunkZ << 4)) return null;

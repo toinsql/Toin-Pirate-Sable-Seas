@@ -17,10 +17,10 @@ Navios antigos passam a usar essa física. Confira o calado antes de viajar com 
 
 ## O que mudou na 0.7.0
 
-- **Correnteza.** O desconto do freio que o Sable aplica em cada bloco era medido contra as ondas, mas o Sable usa a água plana. Agora os dois usam a mesma conta. Do barco a remo ao cargueiro, todos derivam na velocidade da corrente. A inclinação das ondas balança o casco sem empurrá-lo sempre para o mesmo lado.
-- **Buraco escuro no mar.** Onde um navio era montado ou um píer construído, as ondas abaixavam e ninguém desenhava a água por alguns segundos. Aparecia o fundo, como uma caverna. Agora a água parada cobre esse trecho na hora.
+- **Correnteza.** O desconto do freio que o Sable aplica em cada bloco era medido contra as ondas, mas o Sable usa a água plana. Agora os dois usam a mesma conta. Na crista de uma onda o Sable soltava o barco, e os leves escorregavam para a frente. A água de verdade segura todos do mesmo jeito. A inclinação das ondas balança o casco sem empurrá-lo sempre para o mesmo lado.
+- **Buraco escuro no mar.** O jogo de quem olha tomava por terra firme o lugar onde um navio passava. Ali as ondas paravam por até 20 segundos e às vezes ninguém desenhava a água, então aparecia o fundo escuro, como uma caverna. Agora o mapa das ondas lê os blocos de verdade, igual ao servidor. Se a água parar por outro motivo, como um píer novo, uma tampa plana cobre o trecho na hora.
 - **Água piscando ao lado do casco.** O jogo troca o desenho da água de um chunk alguns quadros depois de recalculá-lo. O Sable Seas agora espera essa troca antes de desenhar a parte dele.
-- **Âncora.** A cabeça arrastada acompanha subidas e descidas do fundo, para em paredes, cai em barrancos e se solta se cavarem o chão embaixo dela.
+- **Âncora.** Às vezes a cabeça caía tão rápido que atravessava o fundo, o cabo corria até o fim e puxava o navio. Agora ela para no chão que ficou no caminho. Arrastada, acompanha subidas e descidas do fundo, para em paredes, cai em barrancos e se solta se cavarem o chão embaixo dela.
 - **Multiplayer.** O 0.6.0 com navios tripulados fechava o jogo de quem entrava no mundo de outra pessoa. Corrigido.
 
 ## O que mudou na 0.6.0

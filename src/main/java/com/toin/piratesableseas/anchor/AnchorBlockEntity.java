@@ -47,6 +47,9 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
     private double ropeLength;
     private double maxRopeLength = 48.0;
     private double headWorldX, headWorldY, headWorldZ;
+    /** Underside of the falling head at the last check, and when that was. */
+    private double fallFeet;
+    private long fallTick = -10;
     private boolean powered;
     private UUID loweringPlayer;
     private RopeStrandHolderBehavior ropeHolder;
@@ -692,6 +695,12 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
         // Sable 2.0.5 predicts contacts within 0.005 blocks; include that boundary.
         AABB feet = new AABB(bounds.minX + 0.01, bounds.minY - 0.006, bounds.minZ + 0.01,
                 bounds.maxX - 0.01, bounds.minY + 0.005, bounds.maxZ - 0.01);
+        // A heavy head can cross the seabed between two ticks. Look for ground all the way down from its last place.
+        long now = server.getGameTime();
+        double from = now - fallTick <= 2 ? Math.max(fallFeet, bounds.minY) : bounds.minY;
+        fallTick = now;
+        fallFeet = bounds.minY;
+        AABB path = feet.setMaxY(from + 0.005);
         if (!server.hasChunkAt(BlockPos.containing(feet.minX, feet.minY, feet.minZ))
                 || !server.hasChunkAt(BlockPos.containing(feet.maxX, feet.minY, feet.maxZ))) return false;
         double groundTop = feet.minY < server.getMinBuildHeight() ? server.getMinBuildHeight() : Double.NEGATIVE_INFINITY;
@@ -701,14 +710,13 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
         // Query world blocks explicitly: Sable's collision query can include the
         // head's own moving collider and incorrectly report contact in midair.
         // SubLevel block positions are local coordinates, not world seabed.
-        for (BlockPos block : BlockPos.betweenClosed(BlockPos.containing(feet.minX, feet.minY, feet.minZ),
-                BlockPos.containing(feet.maxX, feet.maxY, feet.maxZ))) {
+        for (BlockPos block : BlockPos.betweenClosed(BlockPos.containing(path.minX, path.minY, path.minZ),
+                BlockPos.containing(path.maxX, path.maxY, path.maxZ))) {
             if (Sable.HELPER.getContaining(server, block) != null) continue;
             var groundShape = server.getBlockState(block).getCollisionShape(server, block);
             for (AABB box : groundShape.toAabbs()) {
                 AABB worldBox = box.move(block);
-                double aboveBottom = worldBox.maxY - bounds.minY;
-                if (worldBox.intersects(feet) && aboveBottom <= 0.1) {
+                if (worldBox.intersects(path) && worldBox.maxY <= from + 0.1) {
                     touching = true;
                     if (worldBox.maxY >= groundTop) {
                         groundTop = worldBox.maxY;
@@ -737,6 +745,7 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
             }
         }
         if (!touching) return false;
+        fallTick = -10;
         headGroundedInWater = touchingWater;
         dragGroundState = contactState;
         if (Double.isFinite(groundTop)) {

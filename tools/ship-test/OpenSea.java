@@ -268,7 +268,7 @@ public final class OpenSea {
 
     // ------------------------------------------------------------ anchors
     private static final class Mooring {
-        Craft hull; AnchorBlockEntity capstan; String place; double deepest=1e9,mean,far; int n; String story="",last=""; boolean lost,floating,edge;
+        Craft hull; AnchorBlockEntity capstan; String place; double deepest=1e9,mean,far; int n; String story="",last=""; boolean lost,floating,edge,under;
     }
     static Map<BlockPos,BlockState> moored() {
         var m=box(7,5,15,Blocks.OAK_PLANKS);
@@ -328,6 +328,8 @@ public final class OpenSea {
                 var s=m.capstan.getAnchorState().name();
                 if(!m.story.endsWith(s)) m.story+=(m.story.isEmpty()?"":" > ")+now+" "+s;
                 if(!m.capstan.hasRope() && !m.lost) { m.lost=true; m.story+=" > "+now+" SEM CABO"; }
+                var deep=m.under?null:head(l,m);
+                if(deep!=null && solid(l,deep)==-1) { m.under=true; say("ancora %s atravessou o chao em %d, %s, cabeca %.1f %.1f %.1f",m.place,now,s,deep.x,deep.y,deep.z); }
                 if(now<200) continue;
                 var at=m.hull.at();
                 m.edge|=at.x<14 || at.z<14 || at.x>W-14 || at.z>D-14;
@@ -361,6 +363,7 @@ public final class OpenSea {
                 if(m.mean/m.n<mean-.6 || m.deepest<loose[0]-1.5) bad.add(m.place+" puxou o navio pra baixo ("+m.mean/m.n+", "+m.deepest+")");
                 if(m.hull.tilt>35) bad.add(m.place+" quase virou ("+m.hull.tilt+")");
                 if(m.floating) bad.add(m.place+" ficou presa no meio da agua");
+                if(m.under) bad.add(m.place+" atravessou o chao");
                 var end=m.capstan.hasRope()?m.capstan.getBehavior().getOwnedStrand().getAttachment(dev.simulated_team.simulated.content.blocks.rope.strand.server.RopeAttachmentPoint.END):null;
                 if(end!=null && Sable.HELPER.getContaining(l,end.blockAttachment()) instanceof ServerSubLevel h) drop(h);
                 drop(m.hull.ship);

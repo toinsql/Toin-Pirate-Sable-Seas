@@ -124,7 +124,7 @@ jobs:
               timeout 2400 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew -I tools/verify-ships.gradle runShipGallery "-Pscenes=${what#*/}" -PextraMods=run/extra --console=plain > out/run.log 2>&1 || echo "exit $?" >> out/run.log
               mkdir -p out/fotos && cp build/ship-gallery/screenshots/*.png out/fotos/ 2>/dev/null || true ;;
             fotos)
-              timeout 2400 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew -I tools/verify-ships.gradle runShipGallery "-Pscenes=$what" --console=plain > out/run.log 2>&1 || echo "exit $?" >> out/run.log
+              timeout 2400 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew -I tools/verify-ships.gradle runShipGallery "-Pscenes=$what" -Pwarm=60 --console=plain > out/run.log 2>&1 || echo "exit $?" >> out/run.log
               mkdir -p out/fotos && cp build/ship-gallery/screenshots/*.png out/fotos/ 2>/dev/null || true ;;
           esac
           [ -d out/fotos ] && { find out/fotos -name '*.png' -print0 | xargs -0 -r -n 20 -P 4 pngquant --force --ext .png --quality 75-95 --speed 4 || true; }

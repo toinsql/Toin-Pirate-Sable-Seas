@@ -3,6 +3,7 @@ package com.toin.piratesableseas.client;
 import com.toin.piratesableseas.SableSeasConfig;
 import com.toin.piratesableseas.flood.ClientFloodCache;
 import com.toin.piratesableseas.hull.HullInteriorManager;
+import com.toin.piratesableseas.hull.HullInteriorMap;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -50,79 +51,101 @@ final class FloodIngressRenderer {
         double[] world = new double[3];
         boolean[] free = new boolean[f.sizeX() * f.sizeZ()];
         int[] distance = new int[free.length], queue = new int[free.length];
-        for (int y = 0; y < f.sizeY() && result.openings < 32; y++)
-            for (int z = 0; z < f.sizeZ() && result.openings < 32; z++)
-                for (int x = 0; x < f.sizeX() && result.openings < 32; x++) {
-                    int bx = f.minX() + x, by = f.minY() + y, bz = f.minZ() + z;
-                    if (!map.isInterior(bx, by, bz) || solid(chunks, pos, bx, by, bz)) continue;
-                    for (int[] d : FACES) {
-                        if (result.openings >= 32) break;
-                        int nx = bx + d[0], nz = bz + d[1];
-                        if (map.isInterior(nx, by, nz) || solid(chunks, pos, nx, by, nz)) continue;
-                        boolean lintel = false;
-                        for (int yy = by + 1; yy <= map.maxY(); yy++) {
-                            if (solid(chunks, pos, nx, yy, nz)) { lintel = true; break; }
-                        }
-                        if (!lintel) continue; // Open rim/deck is not a hull breach.
-                        double source = OceanRenderer.displayedSurfaceLocalHeight(level, pose, bx + 0.5 + d[0] * 0.54,
-                                by + 0.5, bz + 0.5 + d[1] * 0.54, world);
-                        // Match the fan's lateral axis for all four faces.
-                        double left = OceanRenderer.displayedSurfaceLocalHeight(level, pose, bx + 0.5 + d[0] * 0.54 - d[1] * 0.5,
-                                by + 0.5, bz + 0.5 + d[1] * 0.54 + d[0] * 0.5, world);
-                        double right = OceanRenderer.displayedSurfaceLocalHeight(level, pose, bx + 0.5 + d[0] * 0.54 + d[1] * 0.5,
-                                by + 0.5, bz + 0.5 + d[1] * 0.54 - d[0] * 0.5, world);
-                        if (!Double.isFinite(source) && !Double.isFinite(left) && !Double.isFinite(right)) continue;
-                        int fy = FloodSurfaceMath.receivingLayer(full, f.sizeX() * f.sizeZ(), z * f.sizeX() + x,
-                                y, f.sizeY(), yy -> solid(chunks, pos, bx, f.minY() + yy, bz));
-                        int floor = f.minY() + fy;
-                        float receiver = floor + FloodSurfaceMath.height(
-                                FloodSurfaceMath.corner(water, f.sizeX(), f.sizeZ(), fy, x, z),
-                                FloodSurfaceMath.corner(water, f.sizeX(), f.sizeZ(), fy, x, z + 1),
-                                FloodSurfaceMath.corner(water, f.sizeX(), f.sizeZ(), fy, x + 1, z + 1),
-                                FloodSurfaceMath.corner(water, f.sizeX(), f.sizeZ(), fy, x + 1, z), 0.5f, 0.5f);
-                        float leftInlet = FloodIngressMath.contactInlet(left, receiver, by, map.maxY() + 1);
-                        float centreInlet = FloodIngressMath.contactInlet(source, receiver, by, map.maxY() + 1);
-                        float rightInlet = FloodIngressMath.contactInlet(right, receiver, by, map.maxY() + 1);
-                        if (Math.max(centreInlet, Math.max(leftInlet, rightInlet)) <= receiver + 0.0001f) continue;
-                        // Build a connected two-face-neighbour fan, without crossing walls/fixtures.
-                        for (int zz = 0; zz < f.sizeZ(); zz++) for (int xx = 0; xx < f.sizeX(); xx++) {
-                            int px = f.minX() + xx, pz = f.minZ() + zz;
-                            boolean clear = Math.abs(xx - x) + Math.abs(zz - z) <= 2 && map.isInterior(px, floor, pz)
-                                    && (solid(chunks, pos, px, floor - 1, pz) || (fy > 0 && full[((fy - 1) * f.sizeZ() + zz) * f.sizeX() + xx]));
-                            for (int yy = floor; clear && yy <= by; yy++) clear = !solid(chunks, pos, px, yy, pz);
-                            free[zz * f.sizeX() + xx] = clear;
-                        }
-                        FloodIngressMath.footprint(free, f.sizeX(), f.sizeZ(), z * f.sizeX() + x, distance, queue);
-                        if (distance[z * f.sizeX() + x] < 0) continue;
-                        for (int i = 0; i < distance.length; i++) if (distance[i] >= 0) result.cells[fy * distance.length + i] = true;
-                        // A submerged opening saturates at its ceiling, not an
-                        // arbitrary 0.85-block floor head. No vertical lip is drawn.
-                        double ex = x + 0.5 + d[0] * 0.5, ez = z + 0.5 + d[1] * 0.5;
-                        for (int vz = Math.max(0, z - 2); vz <= Math.min(f.sizeZ(), z + 3); vz++)
-                            for (int vx = Math.max(0, x - 2); vx <= Math.min(f.sizeX(), x + 3); vx++) {
-                                boolean touches = false, edge = false;
-                                for (int zz = vz - 1; zz <= vz; zz++) for (int xx = vx - 1; xx <= vx; xx++) {
-                                    if (xx < 0 || zz < 0 || xx >= f.sizeX() || zz >= f.sizeZ()) continue;
-                                    if (distance[zz * f.sizeX() + xx] >= 0) touches = true;
-                                    else edge = true;
-                                }
-                                if (!touches) continue;
-                                double inward = -((vx - ex) * d[0] + (vz - ez) * d[1]);
-                                double lateral = (vx - ex) * d[1] - (vz - ez) * d[0];
-                                if (inward < -0.01) continue;
-                                float profileHeight = FloodIngressMath.openingFanHeight(leftInlet, centreInlet, rightInlet,
-                                        receiver, floor, inward, lateral);
-                                float height = edge && inward > 0.01 ? receiver - floor + 0.003f
-                                        : Math.max(receiver - floor + 0.003f, profileHeight);
-                                if (inward < 0.01) height = profileHeight;
-                                int index = (fy * (f.sizeZ() + 1) + vz) * (f.sizeX() + 1) + vx;
-                                result.vertices[index] = Math.max(result.vertices[index], height);
-                            }
-                        result.openings++;
+        for (int packed : openings(level, map, f, chunks, pos)) {
+            if (result.openings >= 32) break;
+            int[] d = FACES[packed & 3];
+            int cell = packed >> 2, x = cell % f.sizeX(), z = cell / f.sizeX() % f.sizeZ(), y = cell / (f.sizeX() * f.sizeZ());
+            int bx = f.minX() + x, by = f.minY() + y, bz = f.minZ() + z;
+            double source = OceanRenderer.displayedSurfaceLocalHeight(level, pose, bx + 0.5 + d[0] * 0.54,
+                    by + 0.5, bz + 0.5 + d[1] * 0.54, world);
+            // Match the fan's lateral axis for all four faces.
+            double left = OceanRenderer.displayedSurfaceLocalHeight(level, pose, bx + 0.5 + d[0] * 0.54 - d[1] * 0.5,
+                    by + 0.5, bz + 0.5 + d[1] * 0.54 + d[0] * 0.5, world);
+            double right = OceanRenderer.displayedSurfaceLocalHeight(level, pose, bx + 0.5 + d[0] * 0.54 + d[1] * 0.5,
+                    by + 0.5, bz + 0.5 + d[1] * 0.54 - d[0] * 0.5, world);
+            if (!Double.isFinite(source) && !Double.isFinite(left) && !Double.isFinite(right)) continue;
+            int fy = FloodSurfaceMath.receivingLayer(full, f.sizeX() * f.sizeZ(), z * f.sizeX() + x,
+                    y, f.sizeY(), yy -> solid(chunks, pos, bx, f.minY() + yy, bz));
+            int floor = f.minY() + fy;
+            float receiver = floor + FloodSurfaceMath.height(
+                    FloodSurfaceMath.corner(water, f.sizeX(), f.sizeZ(), fy, x, z),
+                    FloodSurfaceMath.corner(water, f.sizeX(), f.sizeZ(), fy, x, z + 1),
+                    FloodSurfaceMath.corner(water, f.sizeX(), f.sizeZ(), fy, x + 1, z + 1),
+                    FloodSurfaceMath.corner(water, f.sizeX(), f.sizeZ(), fy, x + 1, z), 0.5f, 0.5f);
+            float leftInlet = FloodIngressMath.contactInlet(left, receiver, by, map.maxY() + 1);
+            float centreInlet = FloodIngressMath.contactInlet(source, receiver, by, map.maxY() + 1);
+            float rightInlet = FloodIngressMath.contactInlet(right, receiver, by, map.maxY() + 1);
+            if (Math.max(centreInlet, Math.max(leftInlet, rightInlet)) <= receiver + 0.0001f) continue;
+            // Build a connected two-face-neighbour fan, without crossing walls/fixtures.
+            for (int zz = 0; zz < f.sizeZ(); zz++) for (int xx = 0; xx < f.sizeX(); xx++) {
+                int px = f.minX() + xx, pz = f.minZ() + zz;
+                boolean clear = Math.abs(xx - x) + Math.abs(zz - z) <= 2 && map.isInterior(px, floor, pz)
+                        && (solid(chunks, pos, px, floor - 1, pz) || (fy > 0 && full[((fy - 1) * f.sizeZ() + zz) * f.sizeX() + xx]));
+                for (int yy = floor; clear && yy <= by; yy++) clear = !solid(chunks, pos, px, yy, pz);
+                free[zz * f.sizeX() + xx] = clear;
+            }
+            FloodIngressMath.footprint(free, f.sizeX(), f.sizeZ(), z * f.sizeX() + x, distance, queue);
+            if (distance[z * f.sizeX() + x] < 0) continue;
+            for (int i = 0; i < distance.length; i++) if (distance[i] >= 0) result.cells[fy * distance.length + i] = true;
+            // A submerged opening saturates at its ceiling, not an
+            // arbitrary 0.85-block floor head. No vertical lip is drawn.
+            double ex = x + 0.5 + d[0] * 0.5, ez = z + 0.5 + d[1] * 0.5;
+            for (int vz = Math.max(0, z - 2); vz <= Math.min(f.sizeZ(), z + 3); vz++)
+                for (int vx = Math.max(0, x - 2); vx <= Math.min(f.sizeX(), x + 3); vx++) {
+                    boolean touches = false, edge = false;
+                    for (int zz = vz - 1; zz <= vz; zz++) for (int xx = vx - 1; xx <= vx; xx++) {
+                        if (xx < 0 || zz < 0 || xx >= f.sizeX() || zz >= f.sizeZ()) continue;
+                        if (distance[zz * f.sizeX() + xx] >= 0) touches = true;
+                        else edge = true;
                     }
+                    if (!touches) continue;
+                    double inward = -((vx - ex) * d[0] + (vz - ez) * d[1]);
+                    double lateral = (vx - ex) * d[1] - (vz - ez) * d[0];
+                    if (inward < -0.01) continue;
+                    float profileHeight = FloodIngressMath.openingFanHeight(leftInlet, centreInlet, rightInlet,
+                            receiver, floor, inward, lateral);
+                    float height = edge && inward > 0.01 ? receiver - floor + 0.003f
+                            : Math.max(receiver - floor + 0.003f, profileHeight);
+                    if (inward < 0.01) height = profileHeight;
+                    int index = (fy * (f.sizeZ() + 1) + vz) * (f.sizeX() + 1) + vx;
+                    result.vertices[index] = Math.max(result.vertices[index], height);
                 }
+            result.openings++;
+        }
         animation.apply(result.cells, level.getGameTime() + partial);
         return result;
+    }
+
+    /** Faces between the hold and the open air under a lintel. The scan covers the whole hull, so it is not done per frame. */
+    private record Openings(ClientFloodCache.ClientFlood flood, long until, int[] faces) {}
+    private static final int SCAN_TICKS = 5;
+    private static final java.util.Map<HullInteriorMap, Openings> OPENINGS = new java.util.WeakHashMap<>();
+
+    private static int[] openings(ClientLevel level, HullInteriorMap map, ClientFloodCache.ClientFlood f,
+            Long2ObjectOpenHashMap<LevelChunk> chunks, BlockPos.MutableBlockPos pos) {
+        long now = level.getGameTime();
+        var last = OPENINGS.get(map);
+        if (last != null && now < last.until && now >= last.until - SCAN_TICKS && sameBox(last.flood, f)) return last.faces;
+        var faces = new it.unimi.dsi.fastutil.ints.IntArrayList();
+        for (int y = 0; y < f.sizeY(); y++) for (int z = 0; z < f.sizeZ(); z++) for (int x = 0; x < f.sizeX(); x++) {
+            int bx = f.minX() + x, by = f.minY() + y, bz = f.minZ() + z;
+            if (!map.isInterior(bx, by, bz) || solid(chunks, pos, bx, by, bz)) continue;
+            for (int face = 0; face < 4; face++) {
+                int nx = bx + FACES[face][0], nz = bz + FACES[face][1];
+                if (map.isInterior(nx, by, nz) || solid(chunks, pos, nx, by, nz)) continue;
+                // Open rim/deck is not a hull breach.
+                for (int yy = by + 1; yy <= map.maxY(); yy++) if (solid(chunks, pos, nx, yy, nz)) {
+                    faces.add(((y * f.sizeZ() + z) * f.sizeX() + x) << 2 | face);
+                    break;
+                }
+            }
+        }
+        OPENINGS.put(map, new Openings(f, now + SCAN_TICKS, faces.toIntArray()));
+        return faces.toIntArray();
+    }
+    private static boolean sameBox(ClientFloodCache.ClientFlood a, ClientFloodCache.ClientFlood b) {
+        return a == b || a.minX() == b.minX() && a.minY() == b.minY() && a.minZ() == b.minZ()
+                && a.sizeX() == b.sizeX() && a.sizeY() == b.sizeY() && a.sizeZ() == b.sizeZ();
     }
 
     private static boolean solid(Long2ObjectOpenHashMap<LevelChunk> chunks, BlockPos.MutableBlockPos pos, int x, int y, int z) {
