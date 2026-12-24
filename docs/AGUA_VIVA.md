@@ -100,3 +100,7 @@ Estes já existiam e mudaram:
 
 `Hydrostatics` e `HullShape` não mudaram. Se a altura do navio na água mudar em `NavalPhysics`, o bloco da água viva pode
 ficar como está: ele usa a área lateral molhada e a velocidade do casco, não o calado.
+
+`docs/notes/JUNCAO.md` continua valendo. Ensaio de merge feito em 24/12 com `manobras-e-velas` e `frota-npc`: `NavalPhysics` se
+junta sozinho, e o conflito que sobra é só no histórico (`PROGRESS.md`, `PROGRESSO_DOS_CHATS.md`), na versão
+(`gradle.properties`) e em `tools/ci.sh` e `tools/ci-entrega.sh`, onde cada parte pôs os seus trabalhos.

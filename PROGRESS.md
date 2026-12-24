@@ -6,8 +6,8 @@ Em `agua-viva`, a partir de `5b5957aa` (`navios-tripulados`). [Guia, API e lista
 
 - `water/WaterGrid` simula a água por cima das ondas do oceano: anel, rastro em V, eco num rochedo e espuma saem da mesma conta. Só existe o pedaço de mar onde algo se mexe.
 - Mexe a água: gigantes com o corpo inteiro, cascos, explosões, balas de canhão, barco, bicho, item, jogador, comando, API e o Tambor da Maré.
-- A água empurra navio, barco, jogador, bicho e item. Onda dirigida de 3 blocos: corsário anda 3 a 5 blocos, casco pequeno 6 a 9.
-- A conta roda em threads próprias entre dois tiques. O jogo espera cerca de 0,1 ms com 350 pedaços em movimento.
+- A água empurra navio, barco, jogador, bicho e item. Onda dirigida de 3 blocos: corsário anda 3 a 7 blocos, casco pequeno 6 a 9. Três golpes do Krakhul levam o corsário 15 blocos.
+- A conta roda em threads próprias entre dois tiques. Com 4 gigantes batendo, 4 navios tripulados e 420 pedaços de mar em movimento, a mediana do servidor inteiro foi de 7,25 para 7,70 ms por tique (`tools/ci.sh fisica:peso`).
 - Falta: modpack, placa de vídeo de verdade, servidor dedicado, muitos jogadores e equilíbrio.
 
 ## 24/12/2026 — Casco, navios, ondas e monstros juntos na 0.10.0
