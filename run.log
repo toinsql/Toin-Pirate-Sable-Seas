@@ -1,0 +1,622 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Creating Minecraft artifacts without recompilation.
+
+> Task :createMinecraftArtifacts
+Loaded 131 artifacts from /home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
+[1m*** Started working on [4mdownloadJson[0m[0m
+ [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.02s
+[1m*** Started working on [4mdownloadServer[0m[0m
+[1m*** Started working on [4mdownloadClientMappings[0m[0m
+[1m*** Started working on [4mdownloadClient[0m[0m
+ [1m[92m✓[0m Completed [4mdownloadClientMappings[0m in 0.03s
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 0.03s
+ [1m[92m✓[0m Completed [4mdownloadServer[0m in 0.03s
+[1m*** Started working on [4mmergeMappings[0m[0m
+ [1m[92m♻[0m Used cache of [4mmergeMappings[0m in 0.00s
+[1m*** Started working on [4mstripClient[0m[0m
+ [1m[92m♻[0m Used cache of [4mstripClient[0m in 0.00s
+[1m*** Started working on [4mextractServer[0m[0m
+ [1m[92m♻[0m Used cache of [4mextractServer[0m in 0.00s
+[1m*** Started working on [4mstripServer[0m[0m
+ [1m[92m♻[0m Used cache of [4mstripServer[0m in 0.00s
+[1m*** Started working on [4mmerge[0m[0m
+ [1m[92m♻[0m Used cache of [4mmerge[0m in 0.00s
+[1m*** Started working on [4mrename[0m[0m
+ [1m[92m♻[0m Used cache of [4mrename[0m in 0.00s
+[1m*** Started working on [4mbinaryPatch[0m[0m
+ [1m[92m♻[0m Used cache of [4mbinaryPatch[0m in 0.00s
+[1m*** Started working on [4mcopyUnpatchedClasses[0m[0m
+ [1m[92m♻[0m Used cache of [4mcopyUnpatchedClasses[0m in 0.00s
+[1m*** Started working on [4mapplyDevTransforms[0m[0m
+ [1m[92m♻[0m Used cache of [4mapplyDevTransforms[0m in 0.00s
+[1m*** Started working on [4mbinaryWithNeoForge[0m[0m
+ [1m[92m♻[0m Used cache of [4mbinaryWithNeoForge[0m in 0.00s
+Total runtime: 1.31s
+
+
+> Task :compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: /home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/src/main/java/com/toin/piratesableseas/ocean/OceanEnvironment.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+
+> Task :processResources
+> Task :classes
+> Task :prepareShipTest
+
+> Task :downloadAssets
+Loaded 131 artifacts from /home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/build/tmp/downloadAssets/nfrt_artifact_manifest.properties
+Downloading asset index 17
+Using Minecraft asset root: /home/runner/.gradle/caches/neoformruntime/assets
+  ↓ https://piston-meta.mojang.com/v1/packages/c1feca4b523888876f22164a64feb377e463085f/17.json
+
+> Task :writeShipTestLegacyClasspath
+> Task :prepareShipTestRun
+
+> Task :runShipTest
+WARN StatusConsoleListener Advanced terminal features are not available in this environment
+[16:33:53] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeserverdev, --gameDir, ., --fml.fmlVersion, 4.0.43, --fml.mcVersion, 1.21.1, --fml.neoForgeVersion, 21.1.244, --fml.neoFormVersion, 20240808.144430]
+[16:33:53] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: JVM identified as Eclipse Adoptium OpenJDK 64-Bit Server VM 21.0.13.1+2-LTS
+[16:33:53] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher 11.0.5+main.901c6ea8 starting: java version 21.0.13.1 by Eclipse Adoptium; OS Linux arch amd64 version 7.0.0-1024-azure
+[16:33:53] [main/INFO] [ne.ne.fm.lo.ImmediateWindowHandler/]: ImmediateWindowProvider not loading because launch target is forgeserverdev
+[16:33:53] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.15.2+mixin.0.8.7/2af2f021d8e02a0220dc27a7a72b4666d66d44ca/sponge-mixin-0.15.2+mixin.0.8.7.jar%2394!/ Service=ModLauncher Env=SERVER
+[16:33:54] [main/WARN] [ne.ne.ja.se.JarSelector/]: Attempted to select a dependency jar for JarJar which was passed in as source: sablecompanion. Using Mod File: /home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/build/ship-test/1798130016056/mods/sable-companion-common-1.21.1-1.6.0.jar
+[16:33:54] [main/INFO] [ne.ne.fm.lo.mo.lo.JarInJarDependencyLocator/]: Found 12 dependencies adding them to mods collection
+[16:33:54] [main/INFO] [ne.ne.fm.lo.mo.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Create 6.0.10 (create)
+		Create Aeronautics 1.3.2 (aeronautics)
+		Create Aeronautics 1.3.2 (aeronautics_bundled)
+		Create Big Cannons 5.11.7 (createbigcannons)
+		Create Offroad 1.3.2 (offroad)
+		Create Simulated 1.3.2 (simulated)
+		Flywheel 1.0.6 (flywheel)
+		Minecraft 1.21.1 (minecraft)
+		NeoForge 21.1.244 (neoforge)
+		Player Animator 2.0.4+1.21.1 (playeranimator)
+		Ponder 1.0.82+mc1.21.1 (ponder)
+		Ritchie's Projectile Library 2.1.2 (ritchiesprojectilelib)
+		Sable 2.0.5 (sable)
+		Sable Companion 1.6.0 (sablecompanion)
+		Toin Pirate Sable Seas 0.7.0 (sableseas)
+		Veil 4.3.2 (veil)
+[16:33:54] [main/INFO] [mixin/]: Compatibility level set to JAVA_17
+[16:33:54] [main/INFO] [mixin/]: Compatibility level set to JAVA_21
+[16:33:54] [main/INFO] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeserverdev' with arguments [--gameDir, .]
+[16:33:55] [main/WARN] [mixin/]: Reference map 'simulated.refmap.json' for simulated.mixins.json could not be read. If this is a development environment you can ignore this message
+[16:33:55] [main/WARN] [mixin/]: Reference map 'aeronautics.refmap.json' for aeronautics.mixins.json could not be read. If this is a development environment you can ignore this message
+[16:33:55] [main/WARN] [mixin/]: Reference map 'ponder.refmap.json' for ponder-common.mixins.json could not be read. If this is a development environment you can ignore this message
+[16:33:55] [main/INFO] [de.ry.sa.mi.AbstractSableMixinPlugin/]: Using Vanilla renderer mixins
+[16:33:55] [main/INFO] [de.ry.sa.mi.AbstractSableMixinPlugin/]: Using Vanilla renderer mixins
+[16:33:55] [main/WARN] [mixin/]: Reference map 'offroad.refmap.json' for offroad.mixins.json could not be read. If this is a development environment you can ignore this message
+[16:33:55] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[16:33:55] [main/WARN] [mixin/]: @Mixin target xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity was not found createbigcannons.mixins.json:compat.framedblocks.FramedAdjustableDoubleBlockEntityAccessor from mod createbigcannons
+[16:33:55] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[16:33:56] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[16:33:56] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.3).
+[16:34:03] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[16:34:03] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[16:34:03] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[16:34:03] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[16:34:03] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[16:34:03] [modloading-worker-0/INFO] [Veil/]: Veil is initializing.
+[16:34:03] [modloading-worker-0/INFO] [co.si.cr.Create/]: Create 6.0.10 initializing! Commit hash: ac0c444d9828da3453ae8cc65338e8de063286fb
+[16:34:04] [modloading-worker-0/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.244, for MC 1.21.1
+[16:34:05] [modloading-worker-0/INFO] [de.ry.sa.Sable/]: Sable loaded!
+[16:34:06] [main/ERROR] [minecraft/Settings]: Failed to load properties from file: server.properties
+java.nio.file.NoSuchFileException: server.properties
+	at java.base/sun.nio.fs.UnixException.translateToIOException(UnixException.java:92) ~[?:?] {}
+	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:106) ~[?:?] {}
+	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:111) ~[?:?] {}
+	at java.base/sun.nio.fs.UnixFileSystemProvider.newByteChannel(UnixFileSystemProvider.java:261) ~[?:?] {}
+	at java.base/java.nio.file.Files.newByteChannel(Files.java:380) ~[?:?] {}
+	at java.base/java.nio.file.Files.newByteChannel(Files.java:432) ~[?:?] {}
+	at java.base/java.nio.file.spi.FileSystemProvider.newInputStream(FileSystemProvider.java:420) ~[?:?] {}
+	at java.base/java.nio.file.Files.newInputStream(Files.java:160) ~[?:?] {}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.dedicated.Settings.loadFromFile(Settings.java:38) ~[neoforge-21.1.244.jar%23132!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.dedicated.DedicatedServerProperties.fromFile(DedicatedServerProperties.java:132) ~[neoforge-21.1.244.jar%23132!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.dedicated.DedicatedServerSettings.<init>(DedicatedServerSettings.java:12) ~[neoforge-21.1.244.jar%23132!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.Main.main(Main.java:125) ~[neoforge-21.1.244.jar%23132!/:?] {re:classloading}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.43.jar%23102!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.CommonLaunchHandler.serverService(CommonLaunchHandler.java:128) ~[loader-4.0.43.jar%23102!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.NeoForgeServerDevLaunchHandler.runService(NeoForgeServerDevLaunchHandler.java:23) ~[loader-4.0.43.jar%23102!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.43/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.43.jar%23102!/:4.0] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%2382!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%2382!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%2382!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%2382!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%2382!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%2382!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%2382!/:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?] {}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?] {}
+[16:34:06] [main/INFO] [mojang/YggdrasilAuthenticationService]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[16:34:06] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/build/moddev/artifacts/neoforge-21.1.244.jar%23132!/assets/.mcassetsroot' uses unexpected schema
+[16:34:06] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/build/moddev/artifacts/neoforge-21.1.244.jar%23132!/data/.mcassetsroot' uses unexpected schema
+[16:34:06] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [create] Starting version check at https://api.modrinth.com/updates/create/forge_updates.json?neoforge=only
+[16:34:06] [main/INFO] [co.si.cr.Create/]: Created 157 recipes which will be injected into the game
+[16:34:06] [main/INFO] [co.si.cr.Create/]: Created 0 tags which will be injected into the game
+[16:34:06] [main/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: [minecraft, sableseas_sea]
+[16:34:07] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [create] Found status: OUTDATED Current: 6.0.10 Target: 6.0.10+mc1.21.1
+[16:34:08] [main/INFO] [minecraft/RecipeManager]: Loaded 3134 recipes
+[16:34:08] [main/INFO] [minecraft/AdvancementTree]: Loaded 2719 advancements
+[16:34:08] [main/INFO] [co.to.pi.cr.ShipDefinitions/]: Loaded 3 crewed ships
+[16:34:09] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:overworld] using RapierPhysicsPipelineProvider
+[16:34:09] [Server thread/INFO] [de.ry.sa.Sable/]: Using game directory relative Sable Rapier native directory /home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/build/ship-test/1798130016056/.sable/natives
+[2026-12-24T16:34:09.853574289Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[16:34:10] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:the_nether] using RapierPhysicsPipelineProvider
+[2026-12-24T16:34:10.409998102Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[16:34:10] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:the_end] using RapierPhysicsPipelineProvider
+[2026-12-24T16:34:10.438819351Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[16:34:10] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[16:34:10] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[16:34:10] [Server thread/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 230 ms
+[16:34:10] [Server thread/INFO] [minecraft/GameTestServer]: Started game test server
+[16:34:10] [Server thread/INFO] [ne.ne.ne.se.pe.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[16:34:10] [Server thread/INFO] [co.to.pi.co.ae.SableSubLevelHandler/]: [SableSeas] Successfully linked to Sable SubLevel physics subsystem! (serverContainer: getContainer, clientContainer: null, handleOf: of, addVelocity: addLinearAndAngularVelocity, applyImpulse: applyLinearAndAngularImpulse)
+[16:34:10] [Server thread/INFO] [minecraft/GameTestServer]: 21 tests are now running at position -3393788, -59, -9060622!
+[16:34:11] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar1:0' (1 tests)...
+[16:34:11] [Server thread/INFO] [minecraft/GameTestServer]: [                     ]
+[16:34:11] [Server thread/INFO] [minecraft/GameTestServer]: [                     ]
+[16:34:11] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar5:0' (1 tests)...
+[16:34:11] [Server thread/INFO] [minecraft/GameTestServer]: [+                    ]
+[16:34:11] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar4:0' (1 tests)...
+[16:34:11] [Server thread/INFO] [minecraft/GameTestServer]: [++                   ]
+[16:34:11] [Server thread/INFO] [minecraft/GameTestServer]: [++                   ]
+[16:34:11] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar3:0' (1 tests)...
+[16:34:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++                  ]
+[16:34:11] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar2:0' (1 tests)...
+[16:34:11] [Server thread/INFO] [minecraft/GameTestServer]: [++++                 ]
+[16:34:11] [Server thread/INFO] [minecraft/GameTestServer]: [++++                 ]
+[16:34:11] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio4:0' (1 tests)...
+[16:34:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++                ]
+[16:34:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++                ]
+[16:34:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++                ]
+[16:34:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++                ]
+[16:34:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++                ]
+[16:34:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++                ]
+[16:34:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++                ]
+[16:34:11] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar9:0' (1 tests)...
+[16:34:11] [Server thread/INFO] [minecraft/GameTestServer]: [++++++               ]
+[16:34:11] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio3:0' (1 tests)...
+[16:34:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++              ]
+[16:34:11] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar8:0' (1 tests)...
+[16:34:12] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++             ]
+[16:34:12] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar7:0' (1 tests)...
+[16:34:12] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++            ]
+[16:34:12] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++            ]
+MAR pronto em 620 ms
+[16:34:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:15] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:15] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:15] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:15] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:16] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:16] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:16] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:16] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:16] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:16] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:17] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:17] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:17] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:17] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:17] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:17] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:17] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:18] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:18] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:18] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:18] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:18] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:18] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:19] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:19] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:19] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+MAR memoria antes 250,200: GROUNDED, cabo 48.0, navio 249.9 63.7 200.1, prumo 0.99, agua 0.0, flutua 0.62, cabeca 249.5 27.5 188.8
+MAR memoria antes 250,40: LOWERING, cabo 3.0, navio 249.9 63.7 39.4, prumo 1.00, agua 0.0, flutua 0.77, cabeca 249.8 62.9 28.7
+MAR memoria antes 250,100: LOWERING, cabo 5.5, navio 249.4 63.9 99.3, prumo 1.00, agua 0.0, flutua 1.02, cabeca 249.1 61.0 88.9
+MAR memoria antes 250,290: LOWERING, cabo 10.2, navio 249.0 64.3 288.9, prumo 0.99, agua 0.0, flutua 1.24, cabeca 248.0 57.2 277.7
+MAR memoria antes 150,70: LOWERING, cabo 12.1, navio 150.2 63.7 69.6, prumo 1.00, agua 0.0, flutua 0.58, cabeca 149.7 53.7 60.0
+MAR memoria antes 150,160: LOWERING, cabo 16.8, navio 149.8 63.9 159.3, prumo 1.00, agua 0.0, flutua 0.99, cabeca 148.5 49.5 147.4
+MAR memoria antes 150,250: GROUNDED, cabo 37.9, navio 149.7 64.6 249.4, prumo 0.99, agua 0.0, flutua 0.28, cabeca 151.1 43.5 239.6
+MAR memoria antes 440,190: GROUNDED, cabo 34.1, navio 439.2 64.3 189.6, prumo 0.99, agua 0.0, flutua 0.60, cabeca 440.0 44.5 178.3
+[16:34:19] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:19] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:19] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:20] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:20] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:20] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:20] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:20] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:20] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:20] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:20] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:20] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:20] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:20] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:20] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+MAR memoria longe: 0 de 9 ainda carregados
+[16:34:21] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:22] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:22] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:22] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:23] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:23] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:23] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:25] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:25] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:25] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:25] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:25] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:26] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:26] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:26] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+[16:34:26] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_           ]
+MAR memoria depois 250,200: GROUNDED, cabo 48.0, navio 249.5 64.0 200.3, prumo 0.99, agua 0.0, flutua 0.57, cabeca 249.5 27.5 188.8, pior -0.15
+MAR memoria depois 250,40: GROUNDED, cabo 48.0, navio 249.6 63.9 39.4, prumo 0.99, agua 0.0, flutua 1.00, cabeca 249.9 27.5 28.4, pior 0.02
+MAR memoria depois 250,100: GROUNDED, cabo 48.0, navio 249.0 63.8 99.0, prumo 1.00, agua 0.0, flutua 0.70, cabeca 249.1 27.5 89.1, pior 0.07
+MAR memoria depois 250,290: HANGING, cabo 38.1, navio 248.6 63.9 288.6, prumo 1.00, agua 0.0, flutua 0.84, cabeca 248.0 27.5 277.7, pior -0.03
+MAR memoria depois 150,70: GROUNDED, cabo 36.5, navio 149.9 64.1 69.5, prumo 0.99, agua 0.0, flutua 1.23, cabeca 149.7 43.5 60.2, pior 0.08
+MAR memoria depois 150,160: GROUNDED, cabo 36.6, navio 148.9 63.9 158.8, prumo 1.00, agua 0.0, flutua 0.92, cabeca 148.4 43.5 147.2, pior 0.34
+MAR memoria depois 150,250: GROUNDED, cabo 37.9, navio 149.3 64.0 248.8, prumo 0.99, agua 0.0, flutua 1.08, cabeca 151.1 43.5 239.6, pior -0.31
+MAR memoria depois 440,190: GROUNDED, cabo 34.1, navio 438.5 64.3 189.0, prumo 0.98, agua 0.0, flutua 0.74, cabeca 440.0 44.5 178.3, pior -0.07
+MAR memoria depois: agua 33.75 de 33.75, quilha -1.74
+[16:34:27] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio2:0' (1 tests)...
+[16:34:27] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++           ]
+[16:34:27] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++           ]
+[16:34:27] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio1:0' (1 tests)...
+[16:34:27] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++          ]
+[16:34:27] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar6:0' (1 tests)...
+[16:34:27] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++         ]
+[16:34:27] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar14:0' (1 tests)...
+[16:34:27] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++        ]
+[16:34:27] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[16:34:29] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[16:34:30] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[16:34:30] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[16:34:31] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+[16:34:31] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+MAR largada 108,164 [Anchor connected below the capstan] tombando: 101 RAISED cabo 1.0 cabeca 109.38 61.98 152.69 prumo 0.93 saida 108.92 63.16 153.06 ponta 109.39 62.37 152.68 inicio 108.92 63.16 153.06 nos 2 ext 1.00 meio [] sobe -0.2 cabeca sobe -2.4 | 102 RAISED cabo 1.0 cabeca 109.38 61.87 152.68 prumo 0.93 saida 108.93 63.03 153.08 ponta 109.39 62.25 152.68 inicio 108.93 63.02 153.08 nos 2 ext 1.00 meio [] sobe -0.2 cabeca sobe -2.2 | 103 RAISED cabo 1.0 cabeca 109.38 61.74 152.67 prumo 0.93 saida 108.94 62.89 153.10 ponta 109.38 62.12 152.68 inicio 108.93 62.88 153.11 nos 2 ext 1.00 meio [] sobe -0.3 cabeca sobe -2.5 | 104 RAISED cabo 1.0 cabeca 109.37 61.60 152.67 prumo 0.92 saida 108.94 62.74 153.13 ponta 109.38 61.99 152.68 inicio 108.94 62.74 153.14 nos 2 ext 1.00 meio [] sobe -0.4 cabeca sobe -2.9 | 105 RAISED cabo 1.0 cabeca 109.37 61.44 152.66 prumo 0.92 saida 108.95 62.59 153.16 ponta 109.38 61.84 152.68 inicio 108.95 62.59 153.16 nos 2 ext 1.00 meio [] sobe -0.4 cabeca sobe -3.1 | 106 RAISED cabo 1.0 cabeca 109.35 61.31 152.68 prumo 0.91 saida 108.96 62.44 153.20 ponta 109.36 61.70 152.70 inicio 108.96 62.44 153.20 nos 2 ext 1.00 meio [] sobe -0.5 cabeca sobe -2.6 | 107 RAISED cabo 1.0 cabeca 109.34 61.17 152.69 prumo 0.91 saida 108.97 62.29 153.23 ponta 109.34 61.55 152.71 inicio 108.97 62.29 153.23 nos 2 ext 1.00 meio [] sobe -0.6 cabeca sobe -2.8 | 108 RAISED cabo 1.0 cabeca 109.32 61.01 152.70 prumo 0.90 saida 108.98 62.14 153.26 ponta 109.32 61.39 152.72 inicio 108.98 62.13 153.27 nos 2 ext 1.00 meio [] sobe -0.6 cabeca sobe -3.2 | 109 RAISED cabo 1.0 cabeca 109.31 60.84 152.71 prumo 0.90 saida 108.99 61.98 153.30 ponta 109.30 61.23 152.72 inicio 108.99 61.98 153.30 nos 2 ext 1.00 meio [] sobe -0.7 cabeca sobe -3.5 | 110 RAISED cabo 1.0 cabeca 109.28 60.71 152.75 prumo 0.89 saida 109.00 61.83 153.34 ponta 109.27 61.10 152.77 inicio 109.00 61.82 153.34 nos 2 ext 1.00 meio [] sobe -0.7 cabeca sobe -2.6 | 111 RAISED cabo 1.0 cabeca 109.25 60.57 152.80 prumo 0.89 saida 109.01 61.67 153.38 ponta 109.24 60.96 152.81 inicio 109.01 61.67 153.38 nos 2 ext 1.00 meio [] sobe -0.7 cabeca sobe -2.8 | 112 RAISED cabo 1.0 cabeca 109.22 60.41 152.84 prumo 0.88 saida 109.01 61.51 153.42 ponta 109.21 60.81 152.85 inicio 109.01 61.51 153.42 nos 2 ext 1.00 meio [] sobe -0.7 cabeca sobe -3.1 | 113 RAISED cabo 1.0 cabeca 109.20 60.24 152.87 prumo 0.88 saida 109.02 61.36 153.46 ponta 109.19 60.63 152.88 inicio 109.02 61.36 153.46 nos 2 ext 1.00 meio [] sobe -0.7 cabeca sobe -3.4 | 114 RAISED cabo 1.0 cabeca 109.19 60.06 152.90 prumo 0.87 saida 109.03 61.21 153.50 ponta 109.17 60.44 152.91 inicio 109.03 61.20 153.50 nos 2 ext 1.00 meio [] sobe -0.6 cabeca sobe -3.7 | 115 RAISED cabo 1.0 cabeca 109.17 59.89 152.94 prumo 0.87 saida 109.04 61.05 153.54 ponta 109.15 60.26 152.94 inicio 109.04 61.05 153.55 nos 2 ext 1.00 meio [] sobe -0.6 cabeca sobe -3.4 | 116 RAISED cabo 1.0 cabeca 109.15 59.73 152.99 prumo 0.86 saida 109.04 60.90 153.59 ponta 109.13 60.13 152.99 inicio 109.04 60.90 153.59 nos 2 ext 1.00 meio [] sobe -0.6 cabeca sobe -3.1 | 117 RAISED cabo 1.0 cabeca 109.13 59.57 153.04 prumo 0.85 saida 109.05 60.76 153.63 ponta 109.11 59.97 153.04 inicio 109.05 60.75 153.64 nos 2 ext 1.00 meio [] sobe -0.5 cabeca sobe -3.2
+MAR largada 108,164: RAISED, cabo 1.0, navio 108.1 64.7 163.8, prumo 0.85, agua 0.0, flutua 1.78, cabeca 109.1 59.4 153.1 em 118
+MAR largada 312,296 [Anchor connected below the capstan] tombando: 101 RAISED cabo 1.0 cabeca 313.09 61.59 284.98 prumo 0.95 saida 312.99 62.94 285.23 ponta 313.09 61.97 284.98 inicio 312.99 62.94 285.23 nos 2 ext 1.00 meio [] sobe -0.8 cabeca sobe -4.1 | 102 RAISED cabo 1.0 cabeca 313.12 61.48 284.97 prumo 0.94 saida 312.99 62.78 285.25 ponta 313.12 61.86 284.97 inicio 312.99 62.77 285.25 nos 2 ext 1.00 meio [] sobe -0.8 cabeca sobe -2.1 | 103 RAISED cabo 1.0 cabeca 313.14 61.36 284.96 prumo 0.94 saida 313.00 62.61 285.27 ponta 313.15 61.74 284.96 inicio 312.99 62.61 285.27 nos 2 ext 1.00 meio [] sobe -0.8 cabeca sobe -2.4 | 104 RAISED cabo 1.0 cabeca 313.17 61.23 284.95 prumo 0.93 saida 313.00 62.45 285.29 ponta 313.17 61.61 284.95 inicio 313.00 62.45 285.29 nos 2 ext 1.00 meio [] sobe -0.7 cabeca sobe -2.7 | 105 RAISED cabo 1.0 cabeca 313.19 61.07 284.94 prumo 0.93 saida 313.00 62.30 285.31 ponta 313.19 61.45 284.94 inicio 313.00 62.30 285.31 nos 2 ext 1.00 meio [] sobe -0.7 cabeca sobe -3.1 | 106 RAISED cabo 1.0 cabeca 313.21 60.91 284.92 prumo 0.93 saida 313.00 62.15 285.34 ponta 313.21 61.29 284.93 inicio 313.00 62.14 285.34 nos 2 ext 1.00 meio [] sobe -0.6 cabeca sobe -3.3 | 107 RAISED cabo 1.0 cabeca 313.23 60.75 284.92 prumo 0.92 saida 313.00 62.00 285.36 ponta 313.22 61.13 284.92 inicio 313.00 62.00 285.36 nos 2 ext 1.00 meio [] sobe -0.5 cabeca sobe -3.1 | 108 RAISED cabo 1.0 cabeca 313.23 60.63 284.94 prumo 0.92 saida 313.00 61.86 285.39 ponta 313.21 61.00 284.93 inicio 313.00 61.86 285.39 nos 2 ext 1.00 meio [] sobe -0.4 cabeca sobe -2.4 | 109 RAISED cabo 1.0 cabeca 313.22 60.50 284.95 prumo 0.91 saida 313.00 61.73 285.41 ponta 313.21 60.89 284.95 inicio 313.00 61.72 285.41 nos 2 ext 1.00 meio [] sobe -0.3 cabeca sobe -2.6 | 110 RAISED cabo 1.0 cabeca 313.22 60.35 284.96 prumo 0.91 saida 313.00 61.60 285.44 ponta 313.20 60.75 284.96 inicio 313.00 61.59 285.44 nos 2 ext 1.00 meio [] sobe -0.2 cabeca sobe -2.9 | 111 RAISED cabo 1.0 cabeca 313.20 60.25 284.99 prumo 0.90 saida 313.00 61.47 285.46 ponta 313.19 60.64 285.00 inicio 313.00 61.47 285.47 nos 2 ext 1.00 meio [] sobe -0.0 cabeca sobe -2.1 | 112 RAISED cabo 1.0 cabeca 313.19 60.14 285.02 prumo 0.90 saida 312.99 61.36 285.49 ponta 313.17 60.53 285.03 inicio 312.99 61.35 285.49 nos 2 ext 1.00 meio [] sobe 0.1 cabeca sobe -2.2 | 113 RAISED cabo 1.0 cabeca 313.17 60.01 285.05 prumo 0.90 saida 312.99 61.25 285.52 ponta 313.16 60.40 285.05 inicio 312.99 61.24 285.52 nos 2 ext 1.00 meio [] sobe 0.2 cabeca sobe -2.5 | 114 RAISED cabo 1.0 cabeca 313.15 59.89 285.07 prumo 0.89 saida 312.99 61.14 285.55 ponta 313.14 60.27 285.08 inicio 312.99 61.14 285.55 nos 2 ext 1.00 meio [] sobe 0.4 cabeca sobe -2.5 | 115 RAISED cabo 1.0 cabeca 313.13 59.79 285.11 prumo 0.88 saida 312.98 61.04 285.57 ponta 313.12 60.17 285.13 inicio 312.98 61.04 285.58 nos 2 ext 1.00 meio [] sobe 0.5 cabeca sobe -1.9 | 116 RAISED cabo 1.0 cabeca 313.11 59.69 285.15 prumo 0.88 saida 312.98 60.95 285.60 ponta 313.10 60.08 285.17 inicio 312.98 60.95 285.61 nos 2 ext 1.00 meio [] sobe 0.6 cabeca sobe -2.1 | 117 RAISED cabo 1.0 cabeca 313.09 59.59 285.19 prumo 0.87 saida 312.97 60.86 285.63 ponta 313.09 59.98 285.22 inicio 312.97 60.86 285.64 nos 2 ext 1.00 meio [] sobe 0.8 cabeca sobe -2.1 | 118 RAISED cabo 1.0 cabeca 313.06 59.50 285.24 prumo 0.87 saida 312.97 60.78 285.66 ponta 313.06 59.89 285.27 inicio 312.97 60.78 285.67 nos 2 ext 1.00 meio [] sobe 0.9 cabeca sobe -1.8 | 119 RAISED cabo 1.0 cabeca 313.04 59.41 285.28 prumo 0.86 saida 312.96 60.71 285.69 ponta 313.04 59.79 285.31 inicio 312.96 60.70 285.70 nos 2 ext 1.00 meio [] sobe 1.0 cabeca sobe -1.7 | 120 RAISED cabo 1.0 cabeca 313.02 59.34 285.33 prumo 0.86 saida 312.95 60.64 285.72 ponta 313.02 59.72 285.36 inicio 312.95 60.64 285.73 nos 2 ext 1.00 meio [] sobe 1.1 cabeca sobe -1.4 | 121 RAISED cabo 1.0 cabeca 313.00 59.27 285.37 prumo 0.85 saida 312.94 60.57 285.76 ponta 313.00 59.64 285.42 inicio 312.94 60.57 285.76 nos 2 ext 1.00 meio [] sobe 1.1 cabeca sobe -1.5
+MAR largada 312,296: RAISED, cabo 1.0, navio 312.6 64.6 296.0, prumo 0.85, agua 0.0, flutua 1.66, cabeca 313.0 59.2 285.4 em 122
+MAR largada 312,252 [Anchor connected below the capstan] tombando: 102 RAISED cabo 1.0 cabeca 312.90 61.90 240.97 prumo 0.96 saida 312.88 63.24 241.20 ponta 312.91 62.28 240.97 inicio 312.88 63.24 241.20 nos 2 ext 1.00 meio [] sobe 0.6 cabeca sobe -1.8 | 103 RAISED cabo 1.0 cabeca 312.90 61.80 240.95 prumo 0.96 saida 312.88 63.15 241.19 ponta 312.90 62.19 240.95 inicio 312.88 63.15 241.20 nos 2 ext 1.00 meio [] sobe 0.6 cabeca sobe -1.9 | 104 RAISED cabo 1.0 cabeca 312.90 61.73 240.93 prumo 0.95 saida 312.87 63.06 241.19 ponta 312.90 62.11 240.93 inicio 312.87 63.06 241.19 nos 2 ext 1.00 meio [] sobe 0.6 cabeca sobe -1.5 | 105 RAISED cabo 1.0 cabeca 312.89 61.66 240.92 prumo 0.95 saida 312.87 62.97 241.18 ponta 312.89 62.04 240.93 inicio 312.87 62.97 241.19 nos 2 ext 1.00 meio [] sobe 0.6 cabeca sobe -1.4 | 106 RAISED cabo 1.0 cabeca 312.89 61.57 240.91 prumo 0.95 saida 312.86 62.88 241.18 ponta 312.89 61.95 240.91 inicio 312.86 62.88 241.18 nos 2 ext 1.00 meio [] sobe 0.7 cabeca sobe -1.7 | 107 RAISED cabo 1.0 cabeca 312.89 61.47 240.89 prumo 0.94 saida 312.86 62.79 241.18 ponta 312.88 61.85 240.89 inicio 312.86 62.79 241.18 nos 2 ext 1.00 meio [] sobe 0.7 cabeca sobe -2.0 | 108 RAISED cabo 1.0 cabeca 312.88 61.36 240.87 prumo 0.94 saida 312.85 62.70 241.18 ponta 312.86 61.75 240.87 inicio 312.85 62.70 241.18 nos 2 ext 1.00 meio [] sobe 0.7 cabeca sobe -2.3 | 109 RAISED cabo 1.0 cabeca 312.87 61.32 240.88 prumo 0.93 saida 312.84 62.61 241.18 ponta 312.84 61.70 240.87 inicio 312.84 62.60 241.18 nos 2 ext 1.00 meio [] sobe 0.7 cabeca sobe -0.7 | 110 RAISED cabo 1.0 cabeca 312.87 61.27 240.88 prumo 0.93 saida 312.84 62.52 241.18 ponta 312.82 61.65 240.87 inicio 312.84 62.51 241.18 nos 2 ext 1.00 meio [] sobe 0.7 cabeca sobe -1.0 | 111 RAISED cabo 1.0 cabeca 312.86 61.20 240.88 prumo 0.92 saida 312.83 62.43 241.18 ponta 312.80 61.59 240.87 inicio 312.83 62.42 241.18 nos 2 ext 1.00 meio [] sobe 0.7 cabeca sobe -1.5 | 112 RAISED cabo 1.0 cabeca 312.86 61.11 240.87 prumo 0.92 saida 312.83 62.34 241.18 ponta 312.80 61.49 240.86 inicio 312.83 62.34 241.19 nos 2 ext 1.00 meio [] sobe 0.7 cabeca sobe -1.8 | 113 RAISED cabo 1.0 cabeca 312.85 61.00 240.86 prumo 0.92 saida 312.82 62.26 241.19 ponta 312.79 61.37 240.85 inicio 312.82 62.25 241.19 nos 2 ext 1.00 meio [] sobe 0.7 cabeca sobe -2.1 | 114 RAISED cabo 1.0 cabeca 312.85 60.88 240.85 prumo 0.91 saida 312.82 62.16 241.20 ponta 312.78 61.27 240.84 inicio 312.82 62.16 241.20 nos 2 ext 1.00 meio [] sobe 0.7 cabeca sobe -2.4 | 115 RAISED cabo 1.0 cabeca 312.85 60.77 240.84 prumo 0.91 saida 312.81 62.07 241.21 ponta 312.77 61.15 240.84 inicio 312.81 62.07 241.21 nos 2 ext 1.00 meio [] sobe 0.7 cabeca sobe -2.3 | 116 RAISED cabo 1.0 cabeca 312.85 60.72 240.85 prumo 0.90 saida 312.81 61.98 241.22 ponta 312.77 61.10 240.86 inicio 312.81 61.98 241.23 nos 2 ext 1.00 meio [] sobe 0.6 cabeca sobe -1.0 | 117 RAISED cabo 1.0 cabeca 312.85 60.65 240.87 prumo 0.90 saida 312.80 61.89 241.24 ponta 312.77 61.04 240.87 inicio 312.80 61.88 241.24 nos 2 ext 1.00 meio [] sobe 0.6 cabeca sobe -1.2 | 118 RAISED cabo 1.0 cabeca 312.85 60.57 240.88 prumo 0.89 saida 312.79 61.79 241.26 ponta 312.77 60.95 240.88 inicio 312.79 61.79 241.26 nos 2 ext 1.00 meio [] sobe 0.6 cabeca sobe -1.6 | 119 RAISED cabo 1.0 cabeca 312.85 60.47 240.88 prumo 0.89 saida 312.79 61.70 241.28 ponta 312.77 60.85 240.88 inicio 312.79 61.70 241.28 nos 2 ext 1.00 meio [] sobe 0.6 cabeca sobe -2.0 | 120 RAISED cabo 1.0 cabeca 312.84 60.35 240.87 prumo 0.88 saida 312.78 61.61 241.30 ponta 312.77 60.72 240.88 inicio 312.78 61.60 241.31 nos 2 ext 1.00 meio [] sobe 0.6 cabeca sobe -2.3 | 121 RAISED cabo 1.0 cabeca 312.84 60.24 240.87 prumo 0.87 saida 312.78 61.51 241.33 ponta 312.77 60.63 240.88 inicio 312.78 61.51 241.33 nos 2 ext 1.00 meio [] sobe 0.6 cabeca sobe -2.3 | 122 RAISED cabo 1.0 cabeca 312.84 60.16 240.90 prumo 0.87 saida 312.77 61.42 241.36 ponta 312.76 60.55 240.90 inicio 312.77 61.41 241.36 nos 2 ext 1.00 meio [] sobe 0.5 cabeca sobe -1.5 | 123 RAISED cabo 1.0 cabeca 312.84 60.09 240.92 prumo 0.86 saida 312.76 61.32 241.39 ponta 312.76 60.47 240.92 inicio 312.76 61.32 241.39 nos 2 ext 1.00 meio [] sobe 0.5 cabeca sobe -1.4 | 124 RAISED cabo 1.0 cabeca 312.84 60.00 240.94 prumo 0.86 saida 312.76 61.22 241.42 ponta 312.76 60.37 240.94 inicio 312.76 61.22 241.43 nos 2 ext 1.00 meio [] sobe 0.5 cabeca sobe -1.8 | 125 RAISED cabo 1.0 cabeca 312.84 59.89 240.96 prumo 0.85 saida 312.75 61.13 241.46 ponta 312.75 60.28 240.95 inicio 312.75 61.12 241.46 nos 2 ext 1.00 meio [] sobe 0.5 cabeca sobe -2.2
+MAR largada 312,252: RAISED, cabo 1.0, navio 312.7 65.1 251.7, prumo 0.84, agua 0.0, flutua 1.93, cabeca 312.8 59.8 241.0 em 126
+[16:34:32] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+MAR largada 244,296 [Anchor connected below the capstan] tombando: 106 RAISED cabo 1.0 cabeca 244.74 62.04 285.07 prumo 0.96 saida 244.69 63.33 285.33 ponta 244.75 62.42 285.06 inicio 244.69 63.33 285.33 nos 2 ext 1.00 meio [] sobe 1.3 cabeca sobe -1.3 | 107 RAISED cabo 1.0 cabeca 244.73 61.96 285.05 prumo 0.95 saida 244.69 63.28 285.32 ponta 244.75 62.35 285.04 inicio 244.69 63.28 285.32 nos 2 ext 1.00 meio [] sobe 1.4 cabeca sobe -1.5 | 108 RAISED cabo 1.0 cabeca 244.71 61.91 285.04 prumo 0.95 saida 244.68 63.24 285.31 ponta 244.73 62.30 285.03 inicio 244.68 63.24 285.31 nos 2 ext 1.00 meio [] sobe 1.4 cabeca sobe -1.0 | 109 RAISED cabo 1.0 cabeca 244.70 61.86 285.04 prumo 0.94 saida 244.68 63.19 285.31 ponta 244.71 62.25 285.02 inicio 244.68 63.19 285.31 nos 2 ext 1.00 meio [] sobe 1.4 cabeca sobe -0.9 | 110 RAISED cabo 1.0 cabeca 244.68 61.81 285.04 prumo 0.94 saida 244.67 63.15 285.30 ponta 244.70 62.20 285.02 inicio 244.67 63.15 285.30 nos 2 ext 1.00 meio [] sobe 1.5 cabeca sobe -1.0 | 111 RAISED cabo 1.0 cabeca 244.67 61.77 285.04 prumo 0.93 saida 244.66 63.11 285.29 ponta 244.68 62.16 285.02 inicio 244.66 63.10 285.29 nos 2 ext 1.00 meio [] sobe 1.5 cabeca sobe -0.8 | 112 RAISED cabo 1.0 cabeca 244.66 61.73 285.04 prumo 0.93 saida 244.66 63.06 285.29 ponta 244.67 62.11 285.02 inicio 244.66 63.06 285.29 nos 2 ext 1.00 meio [] sobe 1.5 cabeca sobe -0.8 | 113 RAISED cabo 1.0 cabeca 244.64 61.69 285.05 prumo 0.93 saida 244.65 63.02 285.28 ponta 244.65 62.08 285.02 inicio 244.65 63.02 285.28 nos 2 ext 1.00 meio [] sobe 1.5 cabeca sobe -0.8 | 114 RAISED cabo 1.0 cabeca 244.63 61.65 285.05 prumo 0.92 saida 244.64 62.98 285.28 ponta 244.62 62.04 285.01 inicio 244.64 62.98 285.28 nos 2 ext 1.00 meio [] sobe 1.5 cabeca sobe -0.9 | 115 RAISED cabo 1.0 cabeca 244.61 61.59 285.04 prumo 0.92 saida 244.64 62.94 285.28 ponta 244.59 61.97 284.99 inicio 244.64 62.93 285.28 nos 2 ext 1.00 meio [] sobe 1.5 cabeca sobe -1.2 | 116 RAISED cabo 1.0 cabeca 244.59 61.58 285.04 prumo 0.91 saida 244.63 62.89 285.27 ponta 244.57 61.97 284.99 inicio 244.63 62.89 285.28 nos 2 ext 1.00 meio [] sobe 1.4 cabeca sobe -0.1 | 117 RAISED cabo 1.0 cabeca 244.58 61.57 285.04 prumo 0.91 saida 244.63 62.84 285.27 ponta 244.55 61.94 284.99 inicio 244.63 62.84 285.28 nos 2 ext 1.00 meio [] sobe 1.4 cabeca sobe -0.3 | 118 RAISED cabo 1.0 cabeca 244.56 61.53 285.04 prumo 0.90 saida 244.63 62.79 285.28 ponta 244.54 61.92 285.00 inicio 244.63 62.79 285.28 nos 2 ext 1.00 meio [] sobe 1.4 cabeca sobe -0.8 | 119 RAISED cabo 1.0 cabeca 244.55 61.47 285.03 prumo 0.90 saida 244.62 62.74 285.28 ponta 244.53 61.87 285.01 inicio 244.62 62.74 285.28 nos 2 ext 1.00 meio [] sobe 1.3 cabeca sobe -1.1 | 120 RAISED cabo 1.0 cabeca 244.54 61.40 285.02 prumo 0.89 saida 244.62 62.69 285.29 ponta 244.52 61.79 285.01 inicio 244.62 62.69 285.29 nos 2 ext 1.00 meio [] sobe 1.3 cabeca sobe -1.5 | 121 RAISED cabo 1.0 cabeca 244.53 61.31 285.01 prumo 0.89 saida 244.61 62.64 285.29 ponta 244.51 61.70 285.00 inicio 244.61 62.64 285.30 nos 2 ext 1.00 meio [] sobe 1.2 cabeca sobe -1.7 | 122 RAISED cabo 1.0 cabeca 244.53 61.27 285.01 prumo 0.88 saida 244.61 62.58 285.30 ponta 244.50 61.65 285.00 inicio 244.61 62.58 285.30 nos 2 ext 1.00 meio [] sobe 1.1 cabeca sobe -0.9 | 123 RAISED cabo 1.0 cabeca 244.53 61.23 285.02 prumo 0.88 saida 244.61 62.52 285.31 ponta 244.49 61.63 285.01 inicio 244.61 62.51 285.32 nos 2 ext 1.00 meio [] sobe 1.1 cabeca sobe -0.8 | 124 RAISED cabo 1.0 cabeca 244.53 61.17 285.02 prumo 0.87 saida 244.61 62.45 285.33 ponta 244.48 61.56 285.03 inicio 244.61 62.45 285.33 nos 2 ext 1.00 meio [] sobe 1.0 cabeca sobe -1.1 | 125 RAISED cabo 1.0 cabeca 244.52 61.10 285.02 prumo 0.87 saida 244.61 62.38 285.35 ponta 244.47 61.49 285.04 inicio 244.61 62.37 285.35 nos 2 ext 1.00 meio [] sobe 0.9 cabeca sobe -1.6 | 126 RAISED cabo 1.0 cabeca 244.51 61.00 285.02 prumo 0.86 saida 244.61 62.30 285.37 ponta 244.45 61.38 285.04 inicio 244.61 62.30 285.37 nos 2 ext 1.00 meio [] sobe 0.8 cabeca sobe -1.8 | 127 RAISED cabo 1.0 cabeca 244.51 60.92 285.02 prumo 0.86 saida 244.62 62.22 285.39 ponta 244.47 61.31 285.05 inicio 244.62 62.22 285.39 nos 2 ext 1.00 meio [] sobe 0.7 cabeca sobe -1.7 | 128 RAISED cabo 1.0 cabeca 244.51 60.84 285.03 prumo 0.86 saida 244.62 62.13 285.42 ponta 244.50 61.23 285.05 inicio 244.62 62.13 285.42 nos 2 ext 1.00 meio [] sobe 0.6 cabeca sobe -1.6 | 129 RAISED cabo 1.0 cabeca 244.51 60.75 285.03 prumo 0.85 saida 244.63 62.04 285.45 ponta 244.51 61.13 285.06 inicio 244.63 62.04 285.45 nos 2 ext 1.00 meio [] sobe 0.5 cabeca sobe -1.8
+MAR largada 244,296: RAISED, cabo 1.0, navio 243.8 65.8 295.7, prumo 0.85, agua 0.0, flutua 2.23, cabeca 244.5 60.7 285.0 em 130
+MAR largada 142,164 [Anchor connected below the capstan] tombando: 112 RAISED cabo 1.0 cabeca 142.84 62.24 152.99 prumo 0.95 saida 142.82 63.58 153.26 ponta 142.84 62.62 153.00 inicio 142.82 63.58 153.26 nos 2 ext 1.00 meio [] sobe 1.4 cabeca sobe -0.9 | 113 RAISED cabo 1.0 cabeca 142.83 62.20 152.99 prumo 0.94 saida 142.82 63.53 153.25 ponta 142.83 62.58 152.99 inicio 142.82 63.53 153.25 nos 2 ext 1.00 meio [] sobe 1.4 cabeca sobe -0.8 | 114 RAISED cabo 1.0 cabeca 142.82 62.17 152.99 prumo 0.94 saida 142.81 63.49 153.24 ponta 142.84 62.56 152.99 inicio 142.81 63.49 153.25 nos 2 ext 1.00 meio [] sobe 1.5 cabeca sobe -0.7 | 115 RAISED cabo 1.0 cabeca 142.81 62.12 152.98 prumo 0.94 saida 142.80 63.45 153.24 ponta 142.84 62.50 152.99 inicio 142.80 63.45 153.24 nos 2 ext 1.00 meio [] sobe 1.5 cabeca sobe -1.0 | 116 RAISED cabo 1.0 cabeca 142.80 62.06 152.97 prumo 0.93 saida 142.80 63.41 153.23 ponta 142.84 62.45 152.98 inicio 142.80 63.41 153.23 nos 2 ext 1.00 meio [] sobe 1.5 cabeca sobe -1.2 | 117 RAISED cabo 1.0 cabeca 142.79 62.03 152.97 prumo 0.93 saida 142.79 63.36 153.22 ponta 142.84 62.42 152.98 inicio 142.79 63.36 153.23 nos 2 ext 1.00 meio [] sobe 1.5 cabeca sobe -0.5 | 118 RAISED cabo 1.0 cabeca 142.78 62.00 152.97 prumo 0.92 saida 142.79 63.32 153.22 ponta 142.83 62.38 152.98 inicio 142.79 63.32 153.22 nos 2 ext 1.00 meio [] sobe 1.5 cabeca sobe -0.6 | 119 RAISED cabo 1.0 cabeca 142.77 61.95 152.97 prumo 0.92 saida 142.79 63.28 153.22 ponta 142.82 62.33 152.97 inicio 142.79 63.28 153.22 nos 2 ext 1.00 meio [] sobe 1.5 cabeca sobe -1.0 | 120 RAISED cabo 1.0 cabeca 142.77 61.89 152.96 prumo 0.92 saida 142.78 63.24 153.21 ponta 142.80 62.28 152.97 inicio 142.78 63.23 153.22 nos 2 ext 1.00 meio [] sobe 1.5 cabeca sobe -1.4 | 121 RAISED cabo 1.0 cabeca 142.76 61.87 152.96 prumo 0.91 saida 142.78 63.19 153.21 ponta 142.78 62.26 152.98 inicio 142.78 63.19 153.22 nos 2 ext 1.00 meio [] sobe 1.4 cabeca sobe -0.4 | 122 RAISED cabo 1.0 cabeca 142.76 61.85 152.97 prumo 0.91 saida 142.78 63.14 153.21 ponta 142.78 62.24 152.98 inicio 142.78 63.14 153.22 nos 2 ext 1.00 meio [] sobe 1.4 cabeca sobe -0.4 | 123 RAISED cabo 1.0 cabeca 142.75 61.80 152.97 prumo 0.90 saida 142.78 63.09 153.22 ponta 142.77 62.19 152.98 inicio 142.78 63.09 153.22 nos 2 ext 1.00 meio [] sobe 1.3 cabeca sobe -0.8 | 124 RAISED cabo 1.0 cabeca 142.75 61.74 152.96 prumo 0.90 saida 142.78 63.04 153.22 ponta 142.77 62.12 152.97 inicio 142.78 63.03 153.22 nos 2 ext 1.00 meio [] sobe 1.2 cabeca sobe -1.2 | 125 RAISED cabo 1.0 cabeca 142.75 61.67 152.95 prumo 0.90 saida 142.79 62.98 153.22 ponta 142.75 62.04 152.96 inicio 142.79 62.97 153.23 nos 2 ext 1.00 meio [] sobe 1.2 cabeca sobe -1.5 | 126 RAISED cabo 1.0 cabeca 142.75 61.57 152.94 prumo 0.89 saida 142.79 62.91 153.23 ponta 142.74 61.97 152.95 inicio 142.79 62.91 153.23 nos 2 ext 1.00 meio [] sobe 1.1 cabeca sobe -1.9 | 127 RAISED cabo 1.0 cabeca 142.75 61.53 152.94 prumo 0.89 saida 142.79 62.84 153.24 ponta 142.73 61.91 152.95 inicio 142.79 62.84 153.24 nos 2 ext 1.00 meio [] sobe 1.0 cabeca sobe -0.9 | 128 RAISED cabo 1.0 cabeca 142.75 61.47 152.94 prumo 0.88 saida 142.80 62.77 153.24 ponta 142.73 61.85 152.95 inicio 142.80 62.77 153.25 nos 2 ext 1.00 meio [] sobe 0.9 cabeca sobe -1.0 | 129 RAISED cabo 1.0 cabeca 142.75 61.40 152.94 prumo 0.88 saida 142.81 62.69 153.25 ponta 142.73 61.78 152.94 inicio 142.81 62.69 153.26 nos 2 ext 1.00 meio [] sobe 0.8 cabeca sobe -1.4 | 130 RAISED cabo 1.0 cabeca 142.75 61.31 152.93 prumo 0.88 saida 142.81 62.61 153.27 ponta 142.74 61.71 152.94 inicio 142.81 62.61 153.27 nos 2 ext 1.00 meio [] sobe 0.7 cabeca sobe -1.8 | 131 RAISED cabo 1.0 cabeca 142.75 61.21 152.92 prumo 0.87 saida 142.82 62.52 153.28 ponta 142.74 61.60 152.92 inicio 142.82 62.52 153.28 nos 2 ext 1.00 meio [] sobe 0.6 cabeca sobe -2.0 | 132 RAISED cabo 1.0 cabeca 142.76 61.14 152.92 prumo 0.87 saida 142.82 62.42 153.30 ponta 142.74 61.54 152.92 inicio 142.82 62.42 153.30 nos 2 ext 1.00 meio [] sobe 0.5 cabeca sobe -1.3 | 133 RAISED cabo 1.0 cabeca 142.77 61.07 152.92 prumo 0.86 saida 142.83 62.32 153.32 ponta 142.75 61.46 152.93 inicio 142.83 62.32 153.32 nos 2 ext 1.00 meio [] sobe 0.4 cabeca sobe -1.5 | 134 RAISED cabo 1.0 cabeca 142.78 60.98 152.92 prumo 0.86 saida 142.83 62.22 153.34 ponta 142.76 61.36 152.93 inicio 142.83 62.22 153.35 nos 2 ext 1.00 meio [] sobe 0.4 cabeca sobe -1.9 | 135 RAISED cabo 1.0 cabeca 142.78 60.87 152.91 prumo 0.85 saida 142.84 62.11 153.37 ponta 142.77 61.24 152.92 inicio 142.84 62.10 153.37 nos 2 ext 1.00 meio [] sobe 0.2 cabeca sobe -2.2
+MAR largada 142,164: RAISED, cabo 1.0, navio 141.7 66.0 163.5, prumo 0.85, agua 0.0, flutua 3.10, cabeca 142.8 60.7 152.9 em 136
+MAR largada 108,164: RAISED, cabo 1.0, navio 108.3 65.1 163.6, prumo 0.69, agua 0.2, flutua 2.21, cabeca 109.1 57.4 154.4 em 138
+MAR largada 346,252 [Anchor connected below the capstan] tombando: 114 RAISED cabo 1.0 cabeca 345.88 61.53 240.71 prumo 0.96 saida 345.89 62.85 241.00 ponta 345.87 61.92 240.70 inicio 345.89 62.85 241.01 nos 2 ext 1.00 meio [] sobe 0.8 cabeca sobe -1.5 | 115 RAISED cabo 1.0 cabeca 345.89 61.46 240.72 prumo 0.95 saida 345.89 62.78 241.00 ponta 345.88 61.84 240.71 inicio 345.89 62.77 241.01 nos 2 ext 1.00 meio [] sobe 0.9 cabeca sobe -1.3 | 116 RAISED cabo 1.0 cabeca 345.89 61.38 240.73 prumo 0.95 saida 345.88 62.70 241.01 ponta 345.88 61.76 240.71 inicio 345.89 62.70 241.01 nos 2 ext 1.00 meio [] sobe 0.9 cabeca sobe -1.7 | 117 RAISED cabo 1.0 cabeca 345.89 61.29 240.73 prumo 0.95 saida 345.88 62.63 241.01 ponta 345.89 61.68 240.73 inicio 345.88 62.63 241.01 nos 2 ext 1.00 meio [] sobe 1.0 cabeca sobe -1.8 | 118 RAISED cabo 1.0 cabeca 345.90 61.24 240.75 prumo 0.94 saida 345.88 62.56 241.01 ponta 345.89 61.63 240.74 inicio 345.88 62.56 241.02 nos 2 ext 1.00 meio [] sobe 1.0 cabeca sobe -1.1 | 119 RAISED cabo 1.0 cabeca 345.89 61.17 240.75 prumo 0.94 saida 345.88 62.49 241.02 ponta 345.89 61.56 240.75 inicio 345.88 62.49 241.02 nos 2 ext 1.00 meio [] sobe 1.0 cabeca sobe -1.4 | 120 RAISED cabo 1.0 cabeca 345.89 61.09 240.76 prumo 0.93 saida 345.87 62.43 241.02 ponta 345.89 61.46 240.76 inicio 345.87 62.42 241.03 nos 2 ext 1.00 meio [] sobe 1.1 cabeca sobe -1.6 | 121 RAISED cabo 1.0 cabeca 345.89 61.04 240.77 prumo 0.93 saida 345.87 62.36 241.03 ponta 345.89 61.43 240.77 inicio 345.87 62.36 241.03 nos 2 ext 1.00 meio [] sobe 1.1 cabeca sobe -0.8 | 122 RAISED cabo 1.0 cabeca 345.89 61.02 240.80 prumo 0.93 saida 345.87 62.30 241.04 ponta 345.88 61.41 240.81 inicio 345.87 62.30 241.04 nos 2 ext 1.00 meio [] sobe 1.1 cabeca sobe -0.6 | 123 RAISED cabo 1.0 cabeca 345.88 60.97 240.81 prumo 0.92 saida 345.87 62.24 241.04 ponta 345.88 61.35 240.83 inicio 345.87 62.24 241.05 nos 2 ext 1.00 meio [] sobe 1.2 cabeca sobe -0.9 | 124 RAISED cabo 1.0 cabeca 345.88 60.90 240.82 prumo 0.92 saida 345.87 62.18 241.05 ponta 345.87 61.29 240.85 inicio 345.87 62.18 241.05 nos 2 ext 1.00 meio [] sobe 1.2 cabeca sobe -1.4 | 125 RAISED cabo 1.0 cabeca 345.87 60.82 240.83 prumo 0.91 saida 345.87 62.12 241.06 ponta 345.87 61.21 240.86 inicio 345.87 62.12 241.06 nos 2 ext 1.00 meio [] sobe 1.2 cabeca sobe -1.7 | 126 RAISED cabo 1.0 cabeca 345.87 60.72 240.84 prumo 0.91 saida 345.87 62.07 241.07 ponta 345.86 61.10 240.87 inicio 345.87 62.06 241.07 nos 2 ext 1.00 meio [] sobe 1.2 cabeca sobe -1.9 | 127 RAISED cabo 1.0 cabeca 345.87 60.67 240.85 prumo 0.90 saida 345.87 62.00 241.08 ponta 345.86 61.05 240.87 inicio 345.87 62.00 241.08 nos 2 ext 1.00 meio [] sobe 1.2 cabeca sobe -1.0 | 128 RAISED cabo 1.0 cabeca 345.86 60.64 240.87 prumo 0.90 saida 345.87 61.95 241.10 ponta 345.85 61.04 240.88 inicio 345.87 61.94 241.10 nos 2 ext 1.00 meio [] sobe 1.2 cabeca sobe -0.5 | 129 RAISED cabo 1.0 cabeca 345.86 60.60 240.88 prumo 0.89 saida 345.87 61.89 241.11 ponta 345.85 60.99 240.89 inicio 345.88 61.89 241.11 nos 2 ext 1.00 meio [] sobe 1.2 cabeca sobe -0.9 | 130 RAISED cabo 1.0 cabeca 345.86 60.53 240.89 prumo 0.89 saida 345.88 61.83 241.12 ponta 345.84 60.92 240.89 inicio 345.88 61.83 241.13 nos 2 ext 1.00 meio [] sobe 1.2 cabeca sobe -1.3 | 131 RAISED cabo 1.0 cabeca 345.86 60.45 240.89 prumo 0.88 saida 345.88 61.77 241.14 ponta 345.84 60.84 240.89 inicio 345.88 61.77 241.14 nos 2 ext 1.00 meio [] sobe 1.2 cabeca sobe -1.6 | 132 RAISED cabo 1.0 cabeca 345.86 60.37 240.89 prumo 0.88 saida 345.88 61.71 241.15 ponta 345.84 60.74 240.89 inicio 345.88 61.71 241.16 nos 2 ext 1.00 meio [] sobe 1.2 cabeca sobe -1.8 | 133 RAISED cabo 1.0 cabeca 345.86 60.33 240.91 prumo 0.87 saida 345.88 61.65 241.17 ponta 345.84 60.71 240.90 inicio 345.88 61.65 241.17 nos 2 ext 1.00 meio [] sobe 1.2 cabeca sobe -0.6 | 134 RAISED cabo 1.0 cabeca 345.86 60.28 240.92 prumo 0.87 saida 345.88 61.59 241.19 ponta 345.85 60.68 240.92 inicio 345.88 61.59 241.19 nos 2 ext 1.00 meio [] sobe 1.2 cabeca sobe -1.1 | 135 RAISED cabo 1.0 cabeca 345.86 60.21 240.92 prumo 0.86 saida 345.89 61.52 241.21 ponta 345.85 60.61 240.92 inicio 345.89 61.52 241.21 nos 2 ext 1.00 meio [] sobe 1.1 cabeca sobe -1.4 | 136 RAISED cabo 1.0 cabeca 345.86 60.13 240.92 prumo 0.86 saida 345.89 61.46 241.23 ponta 345.85 60.52 240.91 inicio 345.89 61.46 241.23 nos 2 ext 1.00 meio [] sobe 1.1 cabeca sobe -1.7 | 137 RAISED cabo 1.0 cabeca 345.87 60.09 240.93 prumo 0.85 saida 345.89 61.39 241.25 ponta 345.85 60.48 240.93 inicio 345.89 61.39 241.26 nos 2 ext 1.00 meio [] sobe 1.0 cabeca sobe -0.7
+MAR largada 346,252: RAISED, cabo 1.0, navio 345.7 65.4 251.4, prumo 0.85, agua 0.0, flutua 2.16, cabeca 345.9 60.0 240.9 em 138
+MAR largada 312,296: RAISED, cabo 1.0, navio 312.6 65.8 295.6, prumo 0.69, agua 0.2, flutua 2.49, cabeca 312.7 58.1 286.1 em 142
+MAR largada 312,252: RAISED, cabo 1.0, navio 312.7 65.9 251.4, prumo 0.69, agua 0.2, flutua 2.35, cabeca 312.7 58.1 242.1 em 146
+[16:34:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+MAR largada 244,296: RAISED, cabo 1.0, navio 243.7 65.6 295.6, prumo 0.70, agua 0.2, flutua 2.64, cabeca 244.9 58.2 286.0 em 150
+MAR largada 142,164: RAISED, cabo 1.0, navio 142.0 65.4 163.3, prumo 0.69, agua 0.1, flutua 2.38, cabeca 143.2 57.8 153.9 em 156
+MAR largada 108,164: RAISED, cabo 1.0, navio 108.2 66.6 162.9, prumo 0.49, agua 0.7, flutua 2.54, cabeca 109.0 56.9 155.6 em 158
+MAR largada 346,252: RAISED, cabo 1.0, navio 346.0 65.8 251.0, prumo 0.69, agua 0.0, flutua 2.89, cabeca 346.1 58.2 241.5 em 158
+MAR largada 312,296: RAISED, cabo 1.0, navio 312.6 66.2 295.1, prumo 0.51, agua 0.5, flutua 2.53, cabeca 312.6 56.6 287.4 em 162
+MAR largada 312,252: RAISED, cabo 1.0, navio 312.7 66.2 250.7, prumo 0.48, agua 0.6, flutua 3.33, cabeca 312.7 56.5 243.2 em 166
+[16:34:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+MAR largada 244,296: RAISED, cabo 1.0, navio 243.9 65.9 295.1, prumo 0.51, agua 0.7, flutua 3.03, cabeca 245.0 56.3 287.7 em 170
+MAR largada 142,164: RAISED, cabo 1.0, navio 142.2 66.3 162.8, prumo 0.50, agua 0.6, flutua 3.02, cabeca 143.1 56.6 155.6 em 176
+MAR largada 108,164: RAISED, cabo 1.0, navio 108.3 67.3 162.0, prumo 0.29, agua 1.3, flutua 4.20, cabeca 109.0 56.2 156.7 em 178
+MAR largada 346,252: RAISED, cabo 1.0, navio 346.3 66.3 250.5, prumo 0.50, agua 0.3, flutua 2.13, cabeca 346.1 56.7 243.1 em 178
+MAR largada 312,296: RAISED, cabo 1.0, navio 312.8 66.9 294.2, prumo 0.30, agua 1.0, flutua 3.95, cabeca 312.5 56.0 288.4 em 182
+MAR largada 312,252: RAISED, cabo 1.0, navio 312.8 66.3 250.0, prumo 0.28, agua 1.0, flutua 3.16, cabeca 312.6 55.2 244.7 em 186
+[16:34:34] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+MAR largada 244,296: RAISED, cabo 1.0, navio 244.0 66.6 294.4, prumo 0.30, agua 1.2, flutua 2.82, cabeca 245.0 55.6 289.0 em 190
+MAR largada 142,164: RAISED, cabo 1.0, navio 142.3 66.9 162.1, prumo 0.30, agua 1.0, flutua 3.96, cabeca 142.9 56.0 156.5 em 196
+MAR largada 108,164: RAISED, cabo 1.0, navio 108.6 67.1 161.3, prumo 0.08, agua 2.0, flutua 3.67, cabeca 109.1 55.2 158.2 em 198
+MAR largada 346,252: RAISED, cabo 1.0, navio 346.2 67.1 249.8, prumo 0.30, agua 1.1, flutua 4.16, cabeca 345.7 56.1 244.2 em 198
+MAR largada 312,296: RAISED, cabo 1.0, navio 312.8 66.9 293.5, prumo 0.10, agua 1.7, flutua 3.36, cabeca 312.4 55.2 289.8 em 202
+MAR largada 312,252: RAISED, cabo 1.0, navio 312.4 68.1 248.7, prumo 0.07, agua 2.0, flutua 3.26, cabeca 312.2 56.3 245.5 em 206
+[16:34:35] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+MAR largada 244,296: RAISED, cabo 1.0, navio 243.9 67.6 293.2, prumo 0.10, agua 1.8, flutua 3.76, cabeca 244.8 55.7 290.0 em 210
+MAR largada 142,164: RAISED, cabo 1.0, navio 142.6 66.9 161.4, prumo 0.10, agua 1.7, flutua 3.47, cabeca 142.9 55.0 158.2 em 216
+MAR largada 108,164: RAISED, cabo 1.0, navio 108.5 67.0 160.5, prumo -0.12, agua 3.3, flutua 4.01, cabeca 108.5 54.7 159.4 em 218
+MAR largada 346,252: RAISED, cabo 1.0, navio 346.6 66.6 249.1, prumo 0.10, agua 2.0, flutua 3.63, cabeca 345.9 54.7 245.8 em 218
+MAR largada 312,296: RAISED, cabo 1.0, navio 313.0 67.0 292.5, prumo -0.10, agua 2.3, flutua 3.92, cabeca 312.0 54.9 291.0 em 222
+MAR largada 312,252: RAISED, cabo 1.0, navio 312.4 67.5 247.8, prumo -0.13, agua 2.7, flutua 4.58, cabeca 311.9 55.4 246.5 em 226
+[16:34:35] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+MAR largada 244,296: RAISED, cabo 1.0, navio 244.1 67.0 292.3, prumo -0.09, agua 2.4, flutua 4.11, cabeca 245.0 54.9 291.0 em 230
+MAR largada 142,164: RAISED, cabo 1.0, navio 142.7 67.2 160.4, prumo -0.10, agua 2.2, flutua 3.60, cabeca 142.6 54.9 159.2 em 236
+MAR largada 108,164: RAISED, cabo 1.0, navio 108.8 66.3 159.6, prumo -0.34, agua 4.0, flutua 3.39, cabeca 108.7 54.1 161.2 em 238
+MAR largada 346,252: RAISED, cabo 1.0, navio 346.6 67.5 248.2, prumo -0.10, agua 2.7, flutua 3.23, cabeca 345.5 55.3 246.9 em 238
+MAR largada 312,296: RAISED, cabo 1.0, navio 313.3 66.6 291.5, prumo -0.32, agua 3.1, flutua 3.64, cabeca 312.1 54.6 292.4 em 242
+MAR largada 312,252: RAISED, cabo 1.0, navio 312.6 66.6 246.9, prumo -0.37, agua 4.0, flutua 3.69, cabeca 312.4 54.6 248.7 em 246
+[16:34:36] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+MAR largada 244,296: RAISED, cabo 1.0, navio 244.1 66.8 291.4, prumo -0.31, agua 3.2, flutua 3.62, cabeca 245.3 54.7 292.8 em 250
+MAR largada 142,164: RAISED, cabo 1.0, navio 142.9 66.7 159.6, prumo -0.32, agua 3.2, flutua 3.77, cabeca 142.2 54.6 160.7 em 256
+MAR largada 108,164: RAISED, cabo 1.0, navio 108.6 67.0 158.2, prumo -0.59, agua 5.1, flutua 3.11, cabeca 108.4 55.8 162.9 em 258
+MAR largada 346,252: RAISED, cabo 1.0, navio 346.8 67.0 247.4, prumo -0.31, agua 3.4, flutua 4.08, cabeca 344.7 55.1 248.4 em 258
+MAR largada 312,296: RAISED, cabo 1.0, navio 313.2 67.0 290.1, prumo -0.57, agua 4.7, flutua 2.66, cabeca 311.2 55.9 294.2 em 262
+MAR largada 312,252: RAISED, cabo 1.0, navio 312.3 66.8 245.6, prumo -0.62, agua 5.2, flutua 2.62, cabeca 311.8 56.0 250.3 em 266
+[16:34:37] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+MAR largada 244,296: RAISED, cabo 1.0, navio 244.1 66.4 290.1, prumo -0.54, agua 4.4, flutua 3.31, cabeca 245.2 55.0 294.1 em 270
+MAR largada 142,164: RAISED, cabo 1.0, navio 143.2 66.2 158.5, prumo -0.59, agua 4.7, flutua 3.23, cabeca 142.0 55.0 163.0 em 276
+MAR largada 108,164: RAISED, cabo 1.0, navio 108.6 66.0 156.9, prumo -0.84, agua 6.4, flutua 2.03, cabeca 107.4 57.2 164.9 em 278
+MAR largada 346,252: RAISED, cabo 1.0, navio 347.3 66.0 246.4, prumo -0.57, agua 5.1, flutua 3.04, cabeca 344.5 55.2 250.9 em 278
+MAR largada 312,296: RAISED, cabo 1.0, navio 313.7 65.4 288.7, prumo -0.79, agua 6.1, flutua 2.49, cabeca 310.4 57.0 296.3 em 282
+MAR largada 312,252: RAISED, cabo 1.0, navio 312.5 65.3 244.4, prumo -0.87, agua 7.0, flutua 2.02, cabeca 311.8 57.3 253.0 em 286
+[16:34:37] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+MAR largada 244,296: RAISED, cabo 1.0, navio 244.1 65.3 288.7, prumo -0.83, agua 5.9, flutua 2.13, cabeca 245.7 56.8 296.8 em 290
+MAR largada 142,164: RAISED, cabo 1.0, navio 143.4 65.7 156.9, prumo -0.86, agua 6.2, flutua 1.68, cabeca 141.1 57.2 165.1 em 296
+MAR largada 108,164: RAISED, cabo 1.0, navio 109.0 64.3 156.0, prumo -0.98, agua 7.9, flutua 1.44, cabeca 108.1 59.4 166.6 em 298
+MAR largada 346,252: RAISED, cabo 1.0, navio 347.7 65.2 244.9, prumo -0.84, agua 7.0, flutua 1.65, cabeca 343.5 57.6 252.8 em 298
+MAR largada 312,296: RAISED, cabo 1.0, navio 314.1 64.1 287.5, prumo -0.98, agua 7.9, flutua 1.23, cabeca 311.1 59.7 297.6 em 302
+MAR largada 312,252: RAISED, cabo 1.0, navio 312.6 64.4 243.2, prumo -0.99, agua 8.7, flutua 1.48, cabeca 312.2 60.5 254.1 em 306
+[16:34:38] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+MAR largada 244,296: RAISED, cabo 1.0, navio 243.7 64.7 287.1, prumo -0.96, agua 7.4, flutua 1.46, cabeca 245.1 60.5 298.0 em 310
+MAR largada 142,164: RAISED, cabo 1.0, navio 143.6 64.7 155.9, prumo -0.98, agua 8.2, flutua 1.50, cabeca 140.8 59.7 166.2 em 316
+MAR largada 108,164: RAISED, cabo 1.0, navio 109.2 64.6 155.4, prumo -1.00, agua 9.8, flutua 1.27, cabeca 108.5 61.9 166.8 em 318
+MAR largada 346,252: RAISED, cabo 1.0, navio 348.2 64.6 243.6, prumo -0.94, agua 8.9, flutua 1.49, cabeca 343.3 60.2 253.3 em 318
+MAR largada 312,296: RAISED, cabo 1.0, navio 313.7 65.3 286.4, prumo -1.00, agua 9.6, flutua 1.27, cabeca 310.8 63.0 296.8 em 322
+MAR largada 312,252: RAISED, cabo 1.0, navio 312.4 65.2 242.4, prumo -0.99, agua 10.2, flutua 1.14, cabeca 311.9 63.8 253.9 em 326
+[16:34:38] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+MAR largada 244,296: RAISED, cabo 1.0, navio 243.4 65.2 286.2, prumo -0.98, agua 9.1, flutua 1.83, cabeca 244.1 63.2 297.7 em 330
+MAR largada 142,164: RAISED, cabo 1.0, navio 144.1 64.5 155.3, prumo -0.99, agua 10.5, flutua 1.60, cabeca 141.3 62.0 166.4 em 336
+MAR largada 108,164: RAISED, cabo 1.0, navio 109.0 65.2 154.9, prumo -0.97, agua 11.3, flutua 1.98, cabeca 108.5 64.8 166.5 em 338
+MAR largada 346,252: RAISED, cabo 1.0, navio 348.5 64.6 242.8, prumo -0.95, agua 10.6, flutua 1.43, cabeca 344.8 62.8 253.7 em 338
+MAR largada 312,296: RAISED, cabo 1.0, navio 313.7 65.2 285.9, prumo -0.94, agua 11.2, flutua 2.24, cabeca 310.9 65.1 296.4 em 342
+MAR largada 312,252: RAISED, cabo 1.0, navio 312.2 65.5 241.9, prumo -0.94, agua 12.4, flutua 2.28, cabeca 311.6 66.5 253.4 em 346
+[16:34:39] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+MAR largada 244,296: RAISED, cabo 1.0, navio 243.6 64.8 286.0, prumo -0.95, agua 10.5, flutua 1.84, cabeca 243.7 65.4 297.7 em 350
+MAR largada 142,164: RAISED, cabo 1.0, navio 144.2 65.1 154.9, prumo -0.96, agua 11.8, flutua 1.53, cabeca 141.9 64.9 166.2 em 356
+MAR largada 108,164: RAISED, cabo 1.0, navio 109.1 65.4 154.5, prumo -0.88, agua 13.3, flutua 2.40, cabeca 108.7 67.6 165.8 em 358
+MAR largada 346,252: RAISED, cabo 1.0, navio 348.7 65.1 242.4, prumo -0.91, agua 12.9, flutua 1.97, cabeca 346.7 66.0 253.8 em 358
+MAR largada 312,296: RAISED, cabo 1.0, navio 314.1 65.5 285.6, prumo -0.86, agua 13.0, flutua 2.01, cabeca 312.4 67.5 296.1 em 362
+MAR largada 312,252: RAISED, cabo 1.0, navio 312.5 65.4 241.4, prumo -0.82, agua 13.9, flutua 2.51, cabeca 312.3 69.0 252.4 em 366
+[16:34:40] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+MAR largada 244,296: RAISED, cabo 1.0, navio 243.8 65.4 285.7, prumo -0.84, agua 12.7, flutua 2.43, cabeca 243.5 68.5 297.0 em 370
+MAR largada 142,164: RAISED, cabo 1.0, navio 144.0 65.8 154.3, prumo -0.88, agua 13.8, flutua 2.60, cabeca 141.9 68.3 165.4 em 376
+MAR largada 108,164: RAISED, cabo 1.0, navio 109.4 66.1 153.9, prumo -0.75, agua 14.8, flutua 2.30, cabeca 109.6 71.0 164.3 em 378
+MAR largada 346,252: RAISED, cabo 1.0, navio 348.9 65.5 242.1, prumo -0.79, agua 14.6, flutua 2.46, cabeca 348.0 68.7 253.0 em 378
+MAR largada 312,296: RAISED, cabo 1.0, navio 314.1 66.5 285.2, prumo -0.74, agua 15.2, flutua 3.11, cabeca 313.5 70.7 295.2 em 382
+MAR largada 312,252: RAISED, cabo 1.0, navio 312.8 66.4 240.8, prumo -0.67, agua 16.1, flutua 1.39, cabeca 313.3 72.6 250.6 em 386
+[16:34:40] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+MAR largada 244,296: RAISED, cabo 1.0, navio 243.4 66.4 285.3, prumo -0.69, agua 14.1, flutua 2.27, cabeca 242.4 72.0 295.4 em 390
+MAR largada 142,164: RAISED, cabo 1.0, navio 144.4 66.0 153.8, prumo -0.72, agua 15.8, flutua 3.00, cabeca 142.9 71.2 164.0 em 396
+MAR largada 108,164: RAISED, cabo 1.0, navio 109.3 67.0 153.2, prumo -0.57, agua 16.7, flutua 3.88, cabeca 110.0 74.4 162.0 em 398
+MAR largada 346,252: RAISED, cabo 1.0, navio 349.6 65.9 241.8, prumo -0.62, agua 15.9, flutua 2.86, cabeca 350.4 71.0 251.7 em 398
+MAR largada 312,296: RAISED, cabo 1.0, navio 314.6 65.9 285.1, prumo -0.52, agua 17.3, flutua 3.02, cabeca 315.9 71.6 294.1 em 402
+MAR largada 312,252: RAISED, cabo 1.0, navio 312.8 67.8 239.7, prumo -0.46, agua 17.9, flutua 4.75, cabeca 313.4 76.2 247.7 em 406
+[16:34:41] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+MAR largada 244,296: RAISED, cabo 1.0, navio 243.3 66.9 284.6, prumo -0.51, agua 16.9, flutua 3.91, cabeca 241.5 74.7 292.9 em 410
+MAR largada 142,164: RAISED, cabo 1.0, navio 144.7 66.6 153.2, prumo -0.53, agua 17.9, flutua 3.00, cabeca 144.4 74.2 161.9 em 416
+MAR largada 108,164: RAISED, cabo 1.0, navio 109.6 66.6 152.5, prumo -0.33, agua 19.5, flutua 3.67, cabeca 111.0 75.9 159.3 em 418
+MAR largada 346,252: RAISED, cabo 1.0, navio 350.3 66.5 241.2, prumo -0.46, agua 18.2, flutua 2.50, cabeca 352.9 72.2 250.2 em 418
+MAR largada 312,296: RAISED, cabo 1.0, navio 315.8 65.9 284.8, prumo -0.36, agua 19.1, flutua 2.05, cabeca 319.3 71.9 293.2 em 422
+MAR largada 312,252: RAISED, cabo 1.0, navio 313.4 66.7 238.9, prumo -0.21, agua 20.1, flutua 3.83, cabeca 314.8 76.7 244.7 em 426
+[16:34:42] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+MAR largada 244,296: RAISED, cabo 1.0, navio 243.2 66.7 283.8, prumo -0.27, agua 18.4, flutua 3.76, cabeca 240.6 75.9 290.2 em 430
+MAR largada 142,164: RAISED, cabo 1.0, navio 145.0 67.0 152.4, prumo -0.29, agua 19.6, flutua 4.07, cabeca 145.8 76.4 159.2 em 436
+MAR largada 108,164: RAISED, cabo 1.0, navio 110.1 66.8 151.6, prumo -0.11, agua 21.0, flutua 2.90, cabeca 112.6 77.2 156.2 em 438
+MAR largada 346,252: RAISED, cabo 1.0, navio 350.8 66.3 240.9, prumo -0.31, agua 19.4, flutua 3.32, cabeca 353.7 72.6 249.3 em 438
+MAR largada 312,296: RAISED, cabo 1.0, navio 316.6 66.4 284.3, prumo -0.16, agua 21.6, flutua 3.05, cabeca 322.5 72.1 291.7 em 442
+MAR largada 312,252: RAISED, cabo 1.0, navio 313.9 67.0 238.0, prumo 0.01, agua 22.2, flutua 2.62, cabeca 317.0 77.6 241.6 em 446
+[16:34:42] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+MAR largada 244,296: RAISED, cabo 1.0, navio 242.5 66.8 282.8, prumo -0.05, agua 20.3, flutua 2.81, cabeca 238.5 76.9 287.0 em 450
+MAR largada 142,164: RAISED, cabo 1.0, navio 145.9 66.4 151.6, prumo -0.04, agua 21.1, flutua 3.44, cabeca 148.5 76.6 156.3 em 456
+MAR largada 108,164: RAISED, cabo 1.0, navio 110.5 67.1 150.5, prumo 0.14, agua 22.3, flutua 3.86, cabeca 115.4 77.4 152.6 em 458
+MAR largada 346,252: RAISED, cabo 1.0, navio 351.5 65.4 240.8, prumo -0.12, agua 21.6, flutua 2.45, cabeca 355.3 72.1 248.8 em 458
+MAR largada 312,296: RAISED, cabo 1.0, navio 317.6 65.4 283.9, prumo 0.02, agua 24.8, flutua 2.47, cabeca 324.2 71.5 290.4 em 462
+MAR largada 312,252: RAISED, cabo 1.0, navio 314.6 66.6 236.8, prumo 0.28, agua 23.7, flutua 3.61, cabeca 320.7 76.5 237.8 em 466
+[16:34:43] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+MAR largada 244,296: RAISED, cabo 1.0, navio 242.0 65.9 281.8, prumo 0.22, agua 22.4, flutua 2.90, cabeca 235.3 75.1 283.6 em 470
+MAR largada 142,164: RAISED, cabo 1.0, navio 146.7 66.5 150.6, prumo 0.27, agua 24.8, flutua 1.79, cabeca 152.4 76.3 153.0 em 476
+MAR largada 108,164: RAISED, cabo 1.0, navio 111.6 65.1 149.7, prumo 0.45, agua 25.3, flutua 2.16, cabeca 119.6 73.6 148.9 em 478
+MAR largada 346,252: RAISED, cabo 1.0, navio 352.3 65.3 240.5, prumo 0.25, agua 23.8, flutua 1.88, cabeca 357.9 71.7 247.6 em 478
+MAR largada 312,296: RAISED, cabo 1.0, navio 318.5 64.7 283.6, prumo 0.21, agua 27.2, flutua 1.40, cabeca 326.0 70.9 288.9 em 482
+MAR largada 312,252: RAISED, cabo 1.0, navio 316.1 64.5 236.0, prumo 0.60, agua 25.6, flutua 1.20, cabeca 325.3 71.5 234.2 em 486
+[16:34:44] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+MAR largada 244,296: RAISED, cabo 1.0, navio 240.4 64.7 280.8, prumo 0.54, agua 24.2, flutua 1.75, cabeca 230.3 70.4 280.8 em 490
+MAR largada 142,164: RAISED, cabo 1.0, navio 147.8 65.1 149.6, prumo 0.53, agua 27.5, flutua 2.16, cabeca 157.3 71.8 150.4 em 496
+MAR largada 108,164: RAISED, cabo 1.0, navio 112.9 63.8 148.5, prumo 0.81, agua 27.0, flutua -0.11, cabeca 123.0 66.5 145.8 em 498
+MAR largada 346,252: RAISED, cabo 1.0, navio 353.5 64.4 239.9, prumo 0.70, agua 26.8, flutua 0.95, cabeca 361.1 68.8 246.6 em 498
+MAR largada 312,296: RAISED, cabo 1.0, navio 319.1 64.6 283.0, prumo 0.43, agua 30.3, flutua 1.65, cabeca 327.4 70.6 286.9 em 502
+[16:34:44] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+MAR largada 142,164: RAISED, cabo 1.0, navio 149.0 63.4 149.1, prumo 0.84, agua 29.6, flutua -0.03, cabeca 158.9 65.6 147.4 em 516
+MAR largada 312,296: RAISED, cabo 1.0, navio 319.7 64.6 282.3, prumo 0.63, agua 32.4, flutua 0.60, cabeca 328.5 70.5 285.6 em 522
+[16:34:45] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+MAR largada 312,296: RAISED, cabo 1.0, navio 319.8 64.6 281.7, prumo 0.81, agua 34.5, flutua 0.98, cabeca 329.2 70.2 284.3 em 542
+[16:34:45] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+MAR largada 244,296: RAISED, cabo 1.0, navio 238.9 64.5 279.1, prumo 0.84, agua 25.6, flutua 1.55, cabeca 229.1 59.9 275.1 em 559
+MAR largada 108,164: RAISED, cabo 1.0, navio 113.9 64.4 147.3, prumo 0.85, agua 29.7, flutua 0.70, cabeca 123.4 59.8 142.9 em 560
+MAR largada 312,252: RAISED, cabo 1.0, navio 317.8 64.8 234.3, prumo 0.85, agua 28.5, flutua 0.80, cabeca 327.7 60.0 230.9 em 560
+MAR largada 346,252: RAISED, cabo 1.0, navio 355.0 64.9 239.6, prumo 0.85, agua 30.6, flutua 1.80, cabeca 365.1 60.4 243.6 em 563
+[16:34:46] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+MAR largada 142,164: RAISED, cabo 1.0, navio 149.4 65.3 147.6, prumo 0.84, agua 31.4, flutua 0.96, cabeca 159.5 60.6 144.4 em 575
+MAR largada 244,296: RAISED, cabo 1.0, navio 238.7 65.0 279.1, prumo 0.70, agua 26.0, flutua 0.32, cabeca 230.3 58.0 275.1 em 579
+MAR largada 108,164: RAISED, cabo 1.0, navio 114.5 64.7 147.4, prumo 0.69, agua 29.9, flutua 1.81, cabeca 122.7 57.8 142.8 em 580
+MAR largada 312,252: RAISED, cabo 1.0, navio 318.3 65.0 234.5, prumo 0.69, agua 28.7, flutua 2.09, cabeca 327.0 58.0 230.9 em 580
+MAR largada 346,252: RAISED, cabo 1.0, navio 355.5 65.4 239.7, prumo 0.72, agua 31.0, flutua 1.23, cabeca 364.8 58.7 242.6 em 583
+[16:34:47] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+MAR largada 142,164: RAISED, cabo 1.0, navio 150.1 64.6 148.0, prumo 0.67, agua 31.4, flutua 1.71, cabeca 158.9 57.5 144.6 em 595
+MAR largada 244,296: RAISED, cabo 1.0, navio 237.8 66.8 278.7, prumo 0.51, agua 26.3, flutua 3.60, cabeca 231.4 57.7 275.0 em 599
+MAR largada 108,164: RAISED, cabo 1.0, navio 115.0 65.8 147.2, prumo 0.51, agua 30.7, flutua 2.52, cabeca 121.2 56.7 142.9 em 600
+MAR largada 312,252: RAISED, cabo 1.0, navio 318.9 65.6 234.6, prumo 0.50, agua 29.5, flutua 2.48, cabeca 325.6 56.5 231.1 em 600
+MAR largada 346,252: RAISED, cabo 1.0, navio 356.1 65.3 240.2, prumo 0.53, agua 31.1, flutua 2.40, cabeca 364.1 56.6 242.0 em 603
+[16:34:47] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+MAR largada 142,164: RAISED, cabo 1.0, navio 150.8 65.7 148.1, prumo 0.51, agua 31.9, flutua 2.46, cabeca 157.4 56.7 144.5 em 615
+MAR largada 244,296: RAISED, cabo 1.0, navio 237.1 66.3 278.6, prumo 0.27, agua 26.8, flutua 3.41, cabeca 232.6 56.1 275.3 em 619
+MAR largada 108,164: RAISED, cabo 1.0, navio 115.6 66.7 146.7, prumo 0.28, agua 31.2, flutua 2.74, cabeca 119.6 56.1 143.1 em 620
+MAR largada 312,252: RAISED, cabo 1.0, navio 319.7 65.9 234.7, prumo 0.28, agua 30.2, flutua 2.95, cabeca 324.1 55.4 231.3 em 620
+MAR largada 346,252: RAISED, cabo 1.0, navio 356.6 65.9 240.7, prumo 0.34, agua 32.0, flutua 2.45, cabeca 362.8 55.7 241.2 em 623
+[16:34:48] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+MAR largada 142,164: RAISED, cabo 1.0, navio 151.4 66.6 148.1, prumo 0.27, agua 32.9, flutua 3.08, cabeca 155.8 56.1 144.6 em 635
+MAR largada 244,296: RAISED, cabo 1.0, navio 236.3 66.3 278.6, prumo 0.03, agua 27.3, flutua 2.71, cabeca 235.0 55.0 276.2 em 639
+MAR largada 108,164: RAISED, cabo 1.0, navio 116.9 66.0 146.6, prumo 0.03, agua 32.1, flutua 3.13, cabeca 118.2 54.7 143.6 em 640
+MAR largada 312,252: RAISED, cabo 1.0, navio 320.7 66.1 234.6, prumo 0.05, agua 31.2, flutua 2.76, cabeca 322.5 54.9 231.6 em 640
+MAR largada 346,252: RAISED, cabo 1.0, navio 357.4 65.9 241.1, prumo 0.14, agua 33.1, flutua 2.92, cabeca 361.7 54.8 240.5 em 643
+[16:34:48] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+MAR largada 142,164: RAISED, cabo 1.0, navio 152.4 66.5 148.1, prumo 0.06, agua 33.8, flutua 2.55, cabeca 154.2 55.2 144.8 em 655
+MAR largada 244,296: RAISED, cabo 1.0, navio 235.0 67.0 278.3, prumo -0.20, agua 28.4, flutua 3.02, cabeca 236.1 55.8 276.0 em 659
+MAR largada 108,164: RAISED, cabo 1.0, navio 117.9 66.1 146.5, prumo -0.21, agua 33.3, flutua 2.09, cabeca 116.6 54.6 144.4 em 660
+MAR largada 312,252: RAISED, cabo 1.0, navio 321.3 66.9 234.3, prumo -0.16, agua 32.3, flutua 2.90, cabeca 320.3 55.6 231.2 em 660
+MAR largada 346,252: RAISED, cabo 1.0, navio 357.9 66.7 241.4, prumo -0.05, agua 34.2, flutua 2.69, cabeca 360.2 55.3 239.4 em 663
+[16:34:49] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+MAR largada 142,164: RAISED, cabo 1.0, navio 153.4 66.0 148.0, prumo -0.16, agua 35.0, flutua 3.04, cabeca 152.4 54.9 144.2 em 675
+MAR largada 244,296: RAISED, cabo 1.0, navio 234.0 65.9 278.3, prumo -0.48, agua 29.0, flutua 3.01, cabeca 238.7 55.7 276.9 em 679
+MAR largada 108,164: RAISED, cabo 1.0, navio 119.1 65.8 146.4, prumo -0.41, agua 34.2, flutua 2.88, cabeca 114.4 55.5 143.7 em 680
+MAR largada 312,252: RAISED, cabo 1.0, navio 322.4 65.4 234.7, prumo -0.37, agua 32.9, flutua 2.51, cabeca 317.9 55.4 231.0 em 680
+MAR largada 346,252: RAISED, cabo 1.0, navio 358.3 66.5 241.9, prumo -0.26, agua 35.5, flutua 3.52, cabeca 358.4 55.5 238.0 em 683
+[16:34:50] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+MAR largada 142,164: RAISED, cabo 1.0, navio 154.7 65.0 148.4, prumo -0.37, agua 35.9, flutua 2.10, cabeca 150.2 55.3 144.0 em 695
+MAR largada 244,296: RAISED, cabo 1.0, navio 232.4 65.0 278.2, prumo -0.70, agua 30.8, flutua 1.83, cabeca 240.4 57.4 276.6 em 699
+MAR largada 108,164: RAISED, cabo 1.0, navio 120.6 65.1 146.4, prumo -0.66, agua 35.9, flutua 0.46, cabeca 112.8 56.9 144.3 em 700
+MAR largada 312,252: RAISED, cabo 1.0, navio 323.9 64.5 235.0, prumo -0.59, agua 34.7, flutua 0.69, cabeca 316.4 56.7 231.4 em 700
+MAR largada 346,252: RAISED, cabo 1.0, navio 359.4 64.7 243.0, prumo -0.45, agua 36.2, flutua 1.76, cabeca 357.3 55.1 237.1 em 703
+[16:34:50] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+MAR largada 312,296: RAISED, cabo 1.0, navio 320.6 65.0 281.1, prumo 0.85, agua 37.0, flutua -0.01, cabeca 331.7 62.5 282.3 em 708
+MAR largada 142,164: RAISED, cabo 1.0, navio 156.1 64.6 148.6, prumo -0.57, agua 37.6, flutua 1.17, cabeca 148.7 57.3 143.8 em 715
+MAR largada 244,296: RAISED, cabo 1.0, navio 231.2 63.9 278.1, prumo -0.84, agua 32.8, flutua 0.87, cabeca 241.2 59.1 278.0 em 719
+MAR largada 108,164: RAISED, cabo 1.0, navio 121.5 64.5 146.1, prumo -0.76, agua 38.1, flutua 1.60, cabeca 111.6 60.0 144.1 em 720
+MAR largada 312,252: RAISED, cabo 1.0, navio 324.9 64.8 234.9, prumo -0.75, agua 36.6, flutua 1.61, cabeca 315.4 60.0 231.5 em 720
+MAR largada 346,252: RAISED, cabo 1.0, navio 360.4 64.6 243.8, prumo -0.64, agua 37.7, flutua 0.24, cabeca 356.0 57.5 236.3 em 723
+[16:34:51] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+MAR largada 312,296: RAISED, cabo 1.0, navio 321.1 64.3 281.6, prumo 0.79, agua 37.1, flutua 1.39, cabeca 331.8 60.7 282.4 em 728
+MAR largada 142,164: RAISED, cabo 1.0, navio 156.9 64.8 148.4, prumo -0.70, agua 39.6, flutua 0.87, cabeca 147.6 60.1 144.5 em 735
+MAR largada 244,296: RAISED, cabo 1.0, navio 230.5 64.2 277.8, prumo -0.93, agua 35.2, flutua 1.17, cabeca 241.3 61.5 279.2 em 739
+MAR largada 108,164: RAISED, cabo 1.0, navio 122.3 64.0 146.4, prumo -0.81, agua 40.9, flutua 1.01, cabeca 111.4 61.4 146.2 em 740
+MAR largada 312,252: RAISED, cabo 1.0, navio 325.6 64.7 234.7, prumo -0.81, agua 39.0, flutua 1.23, cabeca 315.2 61.9 233.4 em 740
+MAR largada 346,252: RAISED, cabo 1.0, navio 361.1 64.9 244.1, prumo -0.79, agua 40.1, flutua 1.68, cabeca 354.8 60.9 236.2 em 743
+[16:34:51] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+MAR largada 312,296: RAISED, cabo 1.0, navio 321.1 64.9 281.8, prumo 0.71, agua 37.5, flutua 1.88, cabeca 331.3 60.3 282.3 em 748
+MAR largada 142,164: RAISED, cabo 1.0, navio 157.6 64.2 148.3, prumo -0.78, agua 41.4, flutua 1.27, cabeca 147.0 61.8 146.2 em 755
+MAR largada 244,296: RAISED, cabo 1.0, navio 230.0 64.9 277.5, prumo -0.91, agua 38.0, flutua 1.91, cabeca 240.8 64.5 280.2 em 759
+MAR largada 108,164: RAISED, cabo 1.0, navio 122.6 64.5 146.3, prumo -0.82, agua 42.3, flutua 1.00, cabeca 111.6 63.6 148.5 em 760
+MAR largada 312,252: RAISED, cabo 1.0, navio 326.1 64.0 235.0, prumo -0.79, agua 41.8, flutua 1.09, cabeca 315.4 62.9 235.7 em 760
+MAR largada 346,252: RAISED, cabo 1.0, navio 361.9 64.1 244.5, prumo -0.85, agua 42.4, flutua 0.85, cabeca 354.2 62.4 237.1 em 763
+[16:34:52] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+MAR largada 312,296: RAISED, cabo 1.0, navio 321.3 64.8 282.2, prumo 0.64, agua 37.9, flutua 1.70, cabeca 331.0 59.3 282.3 em 768
+MAR largada 142,164: RAISED, cabo 1.0, navio 158.1 64.0 148.2, prumo -0.79, agua 43.9, flutua 1.10, cabeca 147.0 62.9 148.8 em 775
+MAR largada 244,296: RAISED, cabo 1.0, navio 229.7 65.2 277.6, prumo -0.83, agua 40.2, flutua 1.06, cabeca 240.1 67.1 282.2 em 779
+MAR largada 108,164: RAISED, cabo 1.0, navio 122.5 65.2 146.2, prumo -0.83, agua 45.3, flutua 1.74, cabeca 112.8 65.5 151.6 em 780
+MAR largada 312,252: RAISED, cabo 1.0, navio 326.2 64.6 235.3, prumo -0.80, agua 44.1, flutua 1.72, cabeca 316.0 64.6 239.2 em 780
+MAR largada 346,252: RAISED, cabo 1.0, navio 362.3 64.3 244.9, prumo -0.81, agua 44.4, flutua 1.36, cabeca 353.1 64.3 239.2 em 783
+[16:34:53] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+MAR largada 312,296: RAISED, cabo 1.0, navio 321.1 66.1 281.9, prumo 0.56, agua 38.9, flutua 2.14, cabeca 330.4 59.5 281.6 em 788
+MAR largada 142,164: RAISED, cabo 1.0, navio 158.2 64.7 148.2, prumo -0.81, agua 45.8, flutua 1.48, cabeca 147.6 64.8 151.5 em 795
+MAR largada 244,296: RAISED, cabo 1.0, navio 229.1 65.5 278.0, prumo -0.66, agua 41.9, flutua 2.59, cabeca 237.4 68.9 284.7 em 799
+MAR largada 108,164: RAISED, cabo 1.0, navio 122.4 65.4 146.3, prumo -0.74, agua 48.0, flutua 2.03, cabeca 114.7 66.8 154.3 em 800
+MAR largada 312,252: RAISED, cabo 1.0, navio 325.9 65.6 235.4, prumo -0.78, agua 46.1, flutua 1.54, cabeca 317.6 66.1 243.2 em 800
+MAR largada 346,252: RAISED, cabo 1.0, navio 361.8 65.3 245.2, prumo -0.72, agua 46.4, flutua 2.22, cabeca 351.1 65.9 242.9 em 803
+[16:34:53] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+MAR largada 312,296: RAISED, cabo 1.0, navio 321.1 65.7 282.2, prumo 0.43, agua 39.6, flutua 2.57, cabeca 329.7 58.2 281.5 em 808
+MAR largada 142,164: RAISED, cabo 1.0, navio 158.0 65.6 148.0, prumo -0.78, agua 48.4, flutua 1.66, cabeca 148.8 66.9 154.0 em 815
+MAR largada 244,296: RAISED, cabo 1.0, navio 228.5 64.6 279.0, prumo -0.50, agua 45.9, flutua 1.66, cabeca 233.9 68.0 288.4 em 819
+MAR largada 108,164: RAISED, cabo 1.0, navio 123.0 64.2 147.3, prumo -0.54, agua 51.3, flutua 1.31, cabeca 118.2 66.1 157.3 em 820
+MAR largada 312,252: RAISED, cabo 1.0, navio 325.9 65.5 235.9, prumo -0.67, agua 49.7, flutua 2.17, cabeca 320.9 66.5 245.6 em 820
+MAR largada 346,252: RAISED, cabo 1.0, navio 361.2 65.5 245.7, prumo -0.59, agua 49.2, flutua 1.04, cabeca 350.1 66.0 247.9 em 823
+[16:34:54] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+MAR largada 312,296: RAISED, cabo 1.0, navio 321.5 64.8 282.9, prumo 0.37, agua 40.5, flutua 1.93, cabeca 329.4 56.7 281.7 em 828
+MAR largada 142,164: RAISED, cabo 1.0, navio 158.0 65.3 148.4, prumo -0.62, agua 51.1, flutua 2.01, cabeca 151.3 67.2 157.1 em 835
+MAR largada 244,296: RAISED, cabo 1.0, navio 227.7 64.4 280.1, prumo -0.38, agua 48.2, flutua 1.18, cabeca 229.2 66.6 291.2 em 839
+MAR largada 108,164: RAISED, cabo 1.0, navio 123.8 64.2 148.1, prumo -0.47, agua 54.3, flutua 0.93, cabeca 122.5 65.8 159.3 em 840
+MAR largada 312,252: RAISED, cabo 1.0, navio 327.1 64.0 237.0, prumo -0.54, agua 51.9, flutua 1.09, cabeca 325.8 64.7 248.1 em 840
+MAR largada 346,252: RAISED, cabo 1.0, navio 361.4 64.2 247.0, prumo -0.51, agua 51.4, flutua 1.31, cabeca 351.6 64.9 252.3 em 843
+[16:34:54] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+MAR largada 312,296: RAISED, cabo 1.0, navio 321.7 65.5 283.1, prumo 0.28, agua 41.8, flutua 2.43, cabeca 328.8 56.8 281.4 em 848
+MAR largada 142,164: RAISED, cabo 1.0, navio 158.8 63.9 149.7, prumo -0.46, agua 53.8, flutua 1.02, cabeca 155.4 65.4 160.4 em 855
+MAR largada 244,296: RAISED, cabo 1.0, navio 226.7 64.8 280.6, prumo -0.24, agua 50.4, flutua 1.26, cabeca 225.0 66.5 291.5 em 859
+MAR largada 108,164: RAISED, cabo 1.0, navio 124.4 65.0 148.4, prumo -0.42, agua 57.7, flutua 1.02, cabeca 126.6 66.5 159.5 em 860
+MAR largada 312,252: RAISED, cabo 1.0, navio 327.9 64.3 237.6, prumo -0.51, agua 55.5, flutua 1.14, cabeca 329.8 64.8 248.7 em 860
+MAR largada 346,252: RAISED, cabo 1.0, navio 361.6 64.0 247.9, prumo -0.49, agua 54.3, flutua 1.13, cabeca 353.9 64.2 256.2 em 863
+[16:34:55] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+MAR largada 312,296: RAISED, cabo 1.0, navio 321.8 66.2 283.3, prumo 0.20, agua 42.8, flutua 2.37, cabeca 328.0 56.9 281.1 em 868
+MAR largada 142,164: RAISED, cabo 1.0, navio 159.5 64.4 150.3, prumo -0.44, agua 56.4, flutua 1.37, cabeca 159.1 66.1 161.5 em 875
+MAR largada 244,296: RAISED, cabo 1.0, navio 225.6 64.9 280.5, prumo -0.10, agua 52.3, flutua 0.97, cabeca 220.8 65.9 290.8 em 879
+MAR largada 108,164: RAISED, cabo 1.0, navio 125.0 64.8 148.3, prumo -0.36, agua 60.7, flutua 1.50, cabeca 130.4 65.5 158.2 em 880
+MAR largada 312,252: RAISED, cabo 1.0, navio 328.4 64.7 237.6, prumo -0.45, agua 58.6, flutua 0.93, cabeca 333.4 65.7 247.8 em 880
+MAR largada 346,252: RAISED, cabo 1.0, navio 361.6 64.7 248.3, prumo -0.48, agua 57.6, flutua 1.13, cabeca 356.5 65.5 258.5 em 883
+[16:34:56] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+MAR largada 312,296: RAISED, cabo 1.0, navio 322.3 66.0 283.4, prumo 0.11, agua 44.1, flutua 2.60, cabeca 327.4 56.2 280.8 em 888
+MAR largada 142,164: RAISED, cabo 1.0, navio 159.9 65.3 150.2, prumo -0.39, agua 59.1, flutua 0.74, cabeca 162.4 67.1 161.1 em 895
+MAR largada 244,296: RAISED, cabo 1.0, navio 225.2 63.8 280.6, prumo 0.02, agua 53.4, flutua 0.87, cabeca 217.9 64.6 289.2 em 899
+MAR largada 108,164: RAISED, cabo 1.0, navio 125.8 64.0 148.5, prumo -0.34, agua 63.9, flutua 1.07, cabeca 133.9 64.2 156.4 em 900
+MAR largada 312,252: RAISED, cabo 1.0, navio 328.9 64.9 237.3, prumo -0.41, agua 60.0, flutua 1.52, cabeca 336.5 65.8 245.6 em 900
+[16:34:56] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_       ]
+MAR largada jeito 0: 21 navios, arremessadas 0, prumo pior -0.98, abaixo de .8 1, viraram 1, lado medio 2.4, desce em 1 ticks
+MAR largada jeito 1: 21 navios, arremessadas 0, prumo pior -1.00, abaixo de .8 2, viraram 2, lado medio 2.6, desce em 1 ticks
+MAR largada jeito 2: 21 navios, arremessadas 0, prumo pior -1.00, abaixo de .8 3, viraram 3, lado medio 2.6, desce em 1 ticks
+MAR largada jeito 3: 21 navios, arremessadas 0, prumo pior 0.96, abaixo de .8 0, viraram 0, lado medio 2.1, desce em 1 ticks
+MAR largada ids 40,32:34;m135.5;7x6x19;20481032,128,20481028;c3.5,2.1,11.3/118;m2.0;1x1x1;20481032,128,20653064;c0.5,0.5,0.5=1.00 74,32:35;m135.5;7x6x19;20481032,128,20483076;c3.5,2.1,11.3/119;m2.0;1x1x1;20481032,128,20655112;c0.5,0.5,0.5=1.00 108,32:36;m135.5;7x6x19;20481032,128,20485124;c3.5,2.1,11.3/120;m2.0;1x1x1;20481032,128,20657160;c0.5,0.5,0.5=0.98 142,32:37;m135.5;7x6x19;20481032,128,20487172;c3.5,2.1,11.3/121;m2.0;1x1x1;20481032,128,20659208;c0.5,0.5,0.5=0.98 176,32:38;m135.5;7x6x19;20481032,128,20489220;c3.5,2.1,11.3/122;m2.0;1x1x1;20481032,128,20661256;c0.5,0.5,0.5=0.97 210,32:39;m135.5;7x6x19;20481032,128,20491268;c3.5,2.1,11.3/123;m2.0;1x1x1;20481032,128,20663304;c0.5,0.5,0.5=0.98 244,32:40;m135.5;7x6x19;20481032,128,20493316;c3.5,2.1,11.3/124;m2.0;1x1x1;20481032,128,20665352;c0.5,0.5,0.5=0.97 278,32:41;m135.5;7x6x19;20481032,128,20495364;c3.5,2.1,11.3/125;m2.0;1x1x1;20481032,128,20667400;c0.5,0.5,0.5=0.98 312,32:42;m135.5;7x6x19;20481032,128,20497412;c3.5,2.1,11.3/126;m2.0;1x1x1;20481032,128,20669448;c0.5,0.5,0.5=0.98 346,32:43;m135.5;7x6x19;20481032,128,20499460;c3.5,2.1,11.3/127;m2.0;1x1x1;20481032,128,20671496;c0.5,0.5,0.5=0.98 380,32:44;m135.5;7x6x19;20481032,128,20501508;c3.5,2.1,11.3/128;m2.0;1x1x1;20481032,128,20673544;c0.5,0.5,0.5=0.98 414,32:45;m135.5;7x6x19;20481032,128,20503556;c3.5,2.1,11.3/129;m2.0;1x1x1;20481032,128,20675592;c0.5,0.5,0.5=0.97 40,76:46;m135.5;7x6x19;20481032,128,20505604;c3.5,2.1,11.3/130;m2.0;1x1x1;20481032,128,20677640;c0.5,0.5,0.5=1.00 74,76:47;m135.5;7x6x19;20481032,128,20507652;c3.5,2.1,11.3/131;m2.0;1x1x1;20481032,128,20679688;c0.5,0.5,0.5=1.00 108,76:48;m135.5;7x6x19;20481032,128,20509700;c3.5,2.1,11.3/132;m2.0;1x1x1;20481032,128,20681736;c0.5,0.5,0.5=0.97 142,76:49;m135.5;7x6x19;20481032,128,20511748;c3.5,2.1,11.3/133;m2.0;1x1x1;20481032,128,20683784;c0.5,0.5,0.5=0.97 176,76:50;m135.5;7x6x19;20481032,128,20513796;c3.5,2.1,11.3/134;m2.0;1x1x1;20481032,128,20685832;c0.5,0.5,0.5=0.97 210,76:51;m135.5;7x6x19;20481032,128,20515844;c3.5,2.1,11.3/135;m2.0;1x1x1;20481032,128,20687880;c0.5,0.5,0.5=0.98 244,76:52;m135.5;7x6x19;20481032,128,20517892;c3.5,2.1,11.3/136;m2.0;1x1x1;20481032,128,20689928;c0.5,0.5,0.5=0.98 278,76:53;m135.5;7x6x19;20481032,128,20519940;c3.5,2.1,11.3/137;m2.0;1x1x1;20481032,128,20691976;c0.5,0.5,0.5=0.98 312,76:54;m135.5;7x6x19;20481032,128,20521988;c3.5,2.1,11.3/138;m2.0;1x1x1;20481032,128,20694024;c0.5,0.5,0.5=0.97 346,76:55;m135.5;7x6x19;20481032,128,20524036;c3.5,2.1,11.3/139;m2.0;1x1x1;20481032,128,20696072;c0.5,0.5,0.5=0.96 380,76:56;m135.5;7x6x19;20481032,128,20526084;c3.5,2.1,11.3/140;m2.0;1x1x1;20481032,128,20698120;c0.5,0.5,0.5=0.98 414,76:57;m135.5;7x6x19;20481032,128,20528132;c3.5,2.1,11.3/141;m2.0;1x1x1;20481032,128,20700168;c0.5,0.5,0.5=0.98 40,120:58;m135.5;7x6x19;20481032,128,20530180;c3.5,2.1,11.3/142;m2.0;1x1x1;20481032,128,20702216;c0.5,0.5,0.5=1.00 74,120:59;m135.5;7x6x19;20481032,128,20532228;c3.5,2.1,11.3/143;m2.0;1x1x1;20481032,128,20704264;c0.5,0.5,0.5=1.00 108,120:60;m135.5;7x6x19;20481032,128,20534276;c3.5,2.1,11.3/144;m2.0;1x1x1;20481032,128,20706312;c0.5,0.5,0.5=0.99 142,120:61;m135.5;7x6x19;20481032,128,20536324;c3.5,2.1,11.3/145;m2.0;1x1x1;20481032,128,20708360;c0.5,0.5,0.5=0.98 176,120:62;m135.5;7x6x19;20481032,128,20538372;c3.5,2.1,11.3/146;m2.0;1x1x1;20481032,128,20710408;c0.5,0.5,0.5=0.98 210,120:63;m135.5;7x6x19;20481032,128,20540420;c3.5,2.1,11.3/147;m2.0;1x1x1;20481032,128,20712456;c0.5,0.5,0.5=0.98 244,120:64;m135.5;7x6x19;20481032,128,20542468;c3.5,2.1,11.3/148;m2.0;1x1x1;20481032,128,20714504;c0.5,0.5,0.5=0.97 278,120:65;m135.5;7x6x19;20481032,128,20544516;c3.5,2.1,11.3/149;m2.0;1x1x1;20481032,128,20716552;c0.5,0.5,0.5=0.97 312,120:66;m135.5;7x6x19;20481032,128,20546564;c3.5,2.1,11.3/150;m2.0;1x1x1;20481032,128,20718600;c0.5,0.5,0.5=0.98 346,120:67;m135.5;7x6x19;20481032,128,20548612;c3.5,2.1,11.3/151;m2.0;1x1x1;20481032,128,20720648;c0.5,0.5,0.5=0.98 380,120:68;m135.5;7x6x19;20481032,128,20550660;c3.5,2.1,11.3/152;m2.0;1x1x1;20481032,128,20722696;c0.5,0.5,0.5=0.98 414,120:69;m135.5;7x6x19;20481032,128,20552708;c3.5,2.1,11.3/153;m2.0;1x1x1;20481032,128,20724744;c0.5,0.5,0.5=0.98 40,164:70;m135.5;7x6x19;20481032,128,20554756;c3.5,2.1,11.3/154;m2.0;1x1x1;20481032,128,20726792;c0.5,0.5,0.5=1.00 74,164:71;m135.5;7x6x19;20481032,128,20556804;c3.5,2.1,11.3/155;m2.0;1x1x1;20481032,128,20728840;c0.5,0.5,0.5=1.00 108,164:72;m135.5;7x6x19;20481032,128,20558852;c3.5,2.1,11.3/156;m2.0;1x1x1;20481032,128,20730888;c0.5,0.5,0.5=-1.00 142,164:73;m135.5;7x6x19;20481032,128,20560900;c3.5,2.1,11.3/157;m2.0;1x1x1;20481032,128,20732936;c0.5,0.5,0.5=-0.99 176,164:74;m135.5;7x6x19;20481032,128,20562948;c3.5,2.1,11.3/158;m2.0;1x1x1;20481032,128,20734984;c0.5,0.5,0.5=0.98 210,164:75;m135.5;7x6x19;20481032,128,20564996;c3.5,2.1,11.3/159;m2.0;1x1x1;20481032,128,20737032;c0.5,0.5,0.5=0.99 244,164:76;m135.5;7x6x19;20481032,128,20567044;c3.5,2.1,11.3/160;m2.0;1x1x1;20481032,128,20739080;c0.5,0.5,0.5=0.98 278,164:77;m135.5;7x6x19;20481032,128,20569092;c3.5,2.1,11.3/161;m2.0;1x1x1;20481032,128,20741128;c0.5,0.5,0.5=0.98 312,164:78;m135.5;7x6x19;20481032,128,20571140;c3.5,2.1,11.3/162;m2.0;1x1x1;20483080,128,20481032;c0.5,0.5,0.5=0.96 346,164:79;m135.5;7x6x19;20481032,128,20573188;c3.5,2.1,11.3/163;m2.0;1x1x1;20483080,128,20483080;c0.5,0.5,0.5=0.97 380,164:80;m135.5;7x6x19;20481032,128,20575236;c3.5,2.1,11.3/164;m2.0;1x1x1;20483080,128,20485128;c0.5,0.5,0.5=0.98 414,164:81;m135.5;7x6x19;20481032,128,20577284;c3.5,2.1,11.3/165;m2.0;1x1x1;20483080,128,20487176;c0.5,0.5,0.5=0.98 40,208:82;m135.5;7x6x19;20481032,128,20579332;c3.5,2.1,11.3/166;m2.0;1x1x1;20483080,128,20489224;c0.5,0.5,0.5=1.00 74,208:83;m135.5;7x6x19;20481032,128,20581380;c3.5,2.1,11.3/167;m2.0;1x1x1;20483080,128,20491272;c0.5,0.5,0.5=1.00 108,208:84;m135.5;7x6x19;20481032,128,20583428;c3.5,2.1,11.3/168;m2.0;1x1x1;20483080,128,20493320;c0.5,0.5,0.5=0.97 142,208:85;m135.5;7x6x19;20481032,128,20585476;c3.5,2.1,11.3/169;m2.0;1x1x1;20483080,128,20495368;c0.5,0.5,0.5=0.96 176,208:86;m135.5;7x6x19;20481032,128,20587524;c3.5,2.1,11.3/170;m2.0;1x1x1;20483080,128,20497416;c0.5,0.5,0.5=0.98 210,208:87;m135.5;7x6x19;20481032,128,20589572;c3.5,2.1,11.3/171;m2.0;1x1x1;20483080,128,20499464;c0.5,0.5,0.5=0.97 244,208:88;m135.5;7x6x19;20481032,128,20591620;c3.5,2.1,11.3/172;m2.0;1x1x1;20483080,128,20501512;c0.5,0.5,0.5=0.97 278,208:89;m135.5;7x6x19;20481032,128,20593668;c3.5,2.1,11.3/173;m2.0;1x1x1;20483080,128,20503560;c0.5,0.5,0.5=0.97 312,208:90;m135.5;7x6x19;20481032,128,20595716;c3.5,2.1,11.3/174;m2.0;1x1x1;20483080,128,20505608;c0.5,0.5,0.5=0.98 346,208:91;m135.5;7x6x19;20481032,128,20597764;c3.5,2.1,11.3/175;m2.0;1x1x1;20483080,128,20507656;c0.5,0.5,0.5=0.98 380,208:92;m135.5;7x6x19;20481032,128,20599812;c3.5,2.1,11.3/176;m2.0;1x1x1;20483080,128,20509704;c0.5,0.5,0.5=0.98 414,208:93;m135.5;7x6x19;20481032,128,20601860;c3.5,2.1,11.3/177;m2.0;1x1x1;20483080,128,20511752;c0.5,0.5,0.5=0.98 40,252:94;m135.5;7x6x19;20481032,128,20603908;c3.5,2.1,11.3/178;m2.0;1x1x1;20483080,128,20513800;c0.5,0.5,0.5=0.99 74,252:95;m135.5;7x6x19;20481032,128,20605956;c3.5,2.1,11.3/179;m2.0;1x1x1;20483080,128,20515848;c0.5,0.5,0.5=0.99 108,252:96;m135.5;7x6x19;20481032,128,20608004;c3.5,2.1,11.3/180;m2.0;1x1x1;20483080,128,20517896;c0.5,0.5,0.5=0.98 142,252:97;m135.5;7x6x19;20481032,128,20610052;c3.5,2.1,11.3/181;m2.0;1x1x1;20483080,128,20519944;c0.5,0.5,0.5=0.98 176,252:98;m135.5;7x6x19;20481032,128,20612100;c3.5,2.1,11.3/182;m2.0;1x1x1;20483080,128,20521992;c0.5,0.5,0.5=0.98 210,252:99;m135.5;7x6x19;20481032,128,20614148;c3.5,2.1,11.3/183;m2.0;1x1x1;20483080,128,20524040;c0.5,0.5,0.5=0.98 244,252:100;m135.5;7x6x19;20481032,128,20616196;c3.5,2.1,11.3/184;m2.0;1x1x1;20483080,128,20526088;c0.5,0.5,0.5=0.98 278,252:101;m135.5;7x6x19;20481032,128,20618244;c3.5,2.1,11.3/185;m2.0;1x1x1;20483080,128,20528136;c0.5,0.5,0.5=0.97 312,252:102;m135.5;7x6x19;20481032,128,20620292;c3.5,2.1,11.3/186;m2.0;1x1x1;20483080,128,20530184;c0.5,0.5,0.5=-1.00 346,252:103;m135.5;7x6x19;20481032,128,20622340;c3.5,2.1,11.3/187;m2.0;1x1x1;20483080,128,20532232;c0.5,0.5,0.5=-0.96 380,252:104;m135.5;7x6x19;20481032,128,20624388;c3.5,2.1,11.3/188;m2.0;1x1x1;20483080,128,20534280;c0.5,0.5,0.5=0.97 414,252:105;m135.5;7x6x19;20481032,128,20626436;c3.5,2.1,11.3/189;m2.0;1x1x1;20483080,128,20536328;c0.5,0.5,0.5=0.97 40,296:106;m135.5;7x6x19;20481032,128,20628484;c3.5,2.1,11.3/190;m2.0;1x1x1;20483080,128,20538376;c0.5,0.5,0.5=0.97 74,296:107;m135.5;7x6x19;20481032,128,20630532;c3.5,2.1,11.3/191;m2.0;1x1x1;20483080,128,20540424;c0.5,0.5,0.5=0.97 108,296:108;m135.5;7x6x19;20481032,128,20632580;c3.5,2.1,11.3/192;m2.0;1x1x1;20483080,128,20542472;c0.5,0.5,0.5=0.96 142,296:109;m135.5;7x6x19;20481032,128,20634628;c3.5,2.1,11.3/193;m2.0;1x1x1;20483080,128,20544520;c0.5,0.5,0.5=0.98 176,296:110;m135.5;7x6x19;20481032,128,20636676;c3.5,2.1,11.3/194;m2.0;1x1x1;20483080,128,20546568;c0.5,0.5,0.5=0.99 210,296:111;m135.5;7x6x19;20481032,128,20638724;c3.5,2.1,11.3/195;m2.0;1x1x1;20483080,128,20548616;c0.5,0.5,0.5=0.98 244,296:112;m135.5;7x6x19;20481032,128,20640772;c3.5,2.1,11.3/196;m2.0;1x1x1;20483080,128,20550664;c0.5,0.5,0.5=-0.98 278,296:113;m135.5;7x6x19;20481032,128,20642820;c3.5,2.1,11.3/197;m2.0;1x1x1;20483080,128,20552712;c0.5,0.5,0.5=0.97 312,296:114;m135.5;7x6x19;20481032,128,20644868;c3.5,2.1,11.3/198;m2.0;1x1x1;20483080,128,20554760;c0.5,0.5,0.5=-1.00 346,296:115;m135.5;7x6x19;20481032,128,20646916;c3.5,2.1,11.3/199;m2.0;1x1x1;20483080,128,20556808;c0.5,0.5,0.5=0.98 380,296:116;m135.5;7x6x19;20481032,128,20648964;c3.5,2.1,11.3/200;m2.0;1x1x1;20483080,128,20558856;c0.5,0.5,0.5=0.98 414,296:117;m135.5;7x6x19;20481032,128,20651012;c3.5,2.1,11.3/201;m2.0;1x1x1;20483080,128,20560904;c0.5,0.5,0.5=0.97
+MAR largada: arremessadas 0, lado medio 2.4 blocos/s, desce em 1 ticks, prumo pior -1.00, segundo -1.00, terceiro -1.00, mediana 0.98
+[16:34:56] [Server thread/ERROR] [minecraft/LogTestReporter]: largada failed at -3393728, -60, -9060608! 0 cabecas arremessadas, 6 navios de pe na proa, pior prumo -0.9994840986800464
+[16:34:56] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio7:0' (1 tests)...
+[16:34:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++X       ]
+[16:34:57] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar13:0' (1 tests)...
+[16:34:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++X+      ]
+[16:34:57] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio6:0' (1 tests)...
+[16:34:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++X++     ]
+[16:34:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++X++     ]
+[16:34:57] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio5:0' (1 tests)...
+[16:34:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++X+++    ]
+[16:34:57] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar10:0' (1 tests)...
+[16:34:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++X++++   ]
+[16:34:57] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar12:0' (1 tests)...
+[16:34:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++X+++++  ]
+[16:34:57] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar11:0' (1 tests)...
+[16:34:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++X++++++ ]
+[16:34:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++X++++++ ]
+[16:34:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++X+++++++]
+[16:34:57] [Server thread/INFO] [minecraft/GameTestServer]: ========= 21 GAME TESTS COMPLETE IN 46.40 s ======================
+[16:34:57] [Server thread/INFO] [minecraft/GameTestServer]: 1 required tests failed :(
+[16:34:57] [Server thread/INFO] [minecraft/GameTestServer]:    - largada
+[16:34:57] [Server thread/INFO] [minecraft/GameTestServer]: ====================================================
+[16:34:57] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[16:34:57] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[16:34:57] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[16:34:57] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[Test Level]'/minecraft:overworld
+[16:34:57] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[Test Level]'/minecraft:overworld
+[16:34:58] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[Test Level]'/minecraft:the_nether
+[16:34:58] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[Test Level]'/minecraft:the_nether
+[16:34:58] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[Test Level]'/minecraft:the_end
+[16:34:58] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[Test Level]'/minecraft:the_end
+[16:34:58] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[16:34:58] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[16:34:58] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[16:34:58] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+[16:34:58] [Server thread/INFO] [minecraft/GameTestServer]: Game test server shutting down
+
+> Task :runShipTest FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1798130013800.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/Toin-Pirate-Sable-Seas/Toin-Pirate-Sable-Seas/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':runShipTest' (registered in build file 'build.gradle.kts').
+> Process 'command '/usr/lib/jvm/temurin-21-jdk-amd64/bin/java'' finished with non-zero exit value 1
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 1m 31s
+8 actionable tasks: 8 executed
+exit 1
