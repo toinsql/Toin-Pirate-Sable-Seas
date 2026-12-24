@@ -35,6 +35,8 @@ public final class SurfMesher {
     public final float[] frameToX = new float[MAX_FRAMES], frameToZ = new float[MAX_FRAMES];
     /** Which of the {@link SurfTrain} slots the crest belongs to. */
     public final byte[] frameSlot = new byte[MAX_FRAMES];
+    /** Row of {@link #SKIN} whose points were filled in. */
+    public final byte[] frameDetail = new byte[MAX_FRAMES];
     public int frames;
     /** Torn water over a crest: a sheet blown off the lip, then the splash where it lands. Three points per frame, root first. */
     public static final int VEIL = 3;
@@ -182,6 +184,7 @@ public final class SurfMesher {
         double wz = tile.z + a % SurfTile.N + s * (b % SurfTile.N - a % SurfTile.N);
         int f = frames++;
         frameSlot[f] = (byte) slot;
+        frameDetail[f] = (byte) detail;
         frameX[f] = (float) (wx - camX);
         frameZ[f] = (float) (wz - camZ);
         double offshore = swell(tile, train, slot, a) * (1 - s) + swell(tile, train, slot, b) * s;

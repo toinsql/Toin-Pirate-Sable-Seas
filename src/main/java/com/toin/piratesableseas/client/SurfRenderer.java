@@ -18,6 +18,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
@@ -185,7 +186,9 @@ final class SurfRenderer {
 
         var hulls = HullInteriorQuery.renderHulls(level, partial);
         light();
+        paint();
         var pose = event.getPoseStack().last().pose();
+        plain = (pose.properties() & Matrix4f.PROPERTY_IDENTITY) != 0;
         if (MESHER.slices > 0) {
             if (pack) {
                 // Opened first: Iris only picks its wider vertex layout while the switch below is untouched.
@@ -266,24 +269,45 @@ final class SurfRenderer {
         return !hulls.isEmpty() && hulls.mayClip(camX + x - reach, camX + x + reach, camZ + z - reach, camZ + z + reach);
     }
 
-    private static final int[] quad = new int[4];
+    /** Colour of the water and of the foam at each point of the cross-sections, shared by the faces around it. */
+    private static final int[] tint = new int[SurfMesher.MAX_FRAMES * SurfMesher.P], coat = new int[tint.length];
+    /** Nothing but a translation by zero in the pose, which is the usual case and saves turning every vertex. */
+    private static boolean plain;
+
+    private static void paint() {
+        var m = MESHER;
+        for (int f = 0; f < m.frames; f++) {
+            int rgb = OceanRenderer.sampleWaterColor((float) (camX + m.frameX[f]), (float) (camZ + m.frameZ[f]));
+            float red = (rgb >> 16 & 255) / 255f, green = (rgb >> 8 & 255) / 255f, blue = (rgb & 255) / 255f;
+            for (int p : SurfMesher.SKIN[m.frameDetail[f]]) {
+                int i = f * SurfMesher.P + p;
+                float x = m.x[i], y = m.y[i], z = m.z[i], d = (float) Math.sqrt(x * x + z * z);
+                float sky = Math.min(1, d / (d + Math.abs(y) * 2.2f + 0.8f)), glow = m.glow[i] * 0.6f, shade = m.shade[i];
+                float r = OceanMeshMath.balanceWaterColor(red, 0.20f, 0.45f, sky);
+                float g = OceanMeshMath.balanceWaterColor(green, 0.32f, 0.60f, sky);
+                float b = OceanMeshMath.balanceWaterColor(blue, 0.45f, 0.85f, sky);
+                tint[i] = FastColor.ARGB32.color(tone((0.62f + sky * 0.27f) * m.alpha[i]), tone((r + (0.50f - r) * glow) * shade),
+                        tone((g + (0.92f - g) * glow) * shade), tone((b + (0.90f - b) * glow) * shade));
+                float density = m.foam[i] * Math.min(1, m.alpha[i] * 1.2f + 0.1f * m.foam[i]);
+                coat[i] = FastColor.ARGB32.color(tone(density), tone(m.glow[i] * m.alpha[i]), tone(shade), 0);
+            }
+        }
+    }
 
     /** The moving water of each crest, in the colours the ocean uses around it. */
     private static void skin(VertexConsumer out, Matrix4f pose, HullInteriorQuery.RenderHulls hulls, long gameTime) {
         var m = MESHER;
         TextureAtlasSprite water = Minecraft.getInstance().getModelManager().getAtlas(TextureAtlas.LOCATION_BLOCKS)
                 .getSprite(ResourceLocation.withDefaultNamespace("block/water_still"));
-        float u0 = water.getU0(), du = water.getU1() - u0, v0 = water.getV0(), dv = water.getV1() - v0;
+        float u0 = water.getU0(), u1 = water.getU1(), v0 = water.getV0(), dv = water.getV1() - v0;
         Object iris = gameTime < 0 ? null : IrisCompat.findBlockSensitiveBuilder(out);
         int block = iris == null ? 0 : IrisCompat.getWaterBlockId(gameTime);
         // Some packs give all water the same alpha, so its thin edges stay out of theirs.
         float thin = gameTime >= 0 ? 0.35f : 0.02f;
         for (int s = 0; s < m.slices; s++) {
-            int a = m.sliceA[s], b = m.sliceB[s];
+            int a = m.sliceA[s], b = m.sliceB[s], lightA = frameLight[a], lightB = frameLight[b];
             int[] points = SurfMesher.SKIN[m.sliceDetail[s]];
             boolean hull = nearHull(hulls, m.frameX[a], m.frameZ[a], 5);
-            int rgb = OceanRenderer.sampleWaterColor((float) (camX + m.frameX[a]), (float) (camZ + m.frameZ[a]));
-            float red = (rgb >> 16 & 255) / 255f, green = (rgb >> 8 & 255) / 255f, blue = (rgb & 255) / 255f;
             if (iris != null) IrisCompat.beginWaterBlock(iris, block, (int) Math.floor(m.frameX[a]),
                     (int) Math.floor(m.y[a * SurfMesher.P]), (int) Math.floor(m.frameZ[a]));
             for (int k = 1; k < points.length; k++) {
@@ -291,38 +315,29 @@ final class SurfRenderer {
                 int i2 = b * SurfMesher.P + points[k], i3 = a * SurfMesher.P + points[k];
                 if (m.alpha[i0] + m.alpha[i1] + m.alpha[i2] + m.alpha[i3] < thin) continue;
                 if (hull && (aboard(hulls, m.x[i0], m.y[i0], m.z[i0]) || aboard(hulls, m.x[i2], m.y[i2], m.z[i2]))) continue;
-                quad[0] = i0;
-                quad[1] = i1;
-                quad[2] = i2;
-                quad[3] = i3;
                 // Normal of the face, up and out of the water.
                 float ex = m.x[i2] - m.x[i0], ey = m.y[i2] - m.y[i0], ez = m.z[i2] - m.z[i0];
                 float fx = m.x[i3] - m.x[i1], fy = m.y[i3] - m.y[i1], fz = m.z[i3] - m.z[i1];
                 float nx = ey * fz - ez * fy, ny = ez * fx - ex * fz, nz = ex * fy - ey * fx;
                 float length = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
-                if (length < 1e-6f) length = 1;
-                float flip = (ny < 0 ? -1 : 1) / length;
-                float t = v0 + dv * ((points[k - 1] & 7) / 8f), step = dv * Math.min(points[k] - points[k - 1], 8 - (points[k - 1] & 7)) / 8f;
-                for (int q = 0; q < 4; q++) {
-                    int i = quad[q];
-                    float x = m.x[i], y = m.y[i], z = m.z[i];
-                    float d = (float) Math.sqrt(x * x + z * z), sky = Math.min(1, d / (d + Math.abs(y) * 2.2f + 0.8f));
-                    float glow = m.glow[i] * 0.6f, shade = m.shade[i];
-                    float r = OceanMeshMath.balanceWaterColor(red, 0.20f, 0.45f, sky);
-                    float g = OceanMeshMath.balanceWaterColor(green, 0.32f, 0.60f, sky);
-                    float bl = OceanMeshMath.balanceWaterColor(blue, 0.45f, 0.85f, sky);
-                    r = (r + (0.50f - r) * glow) * shade;
-                    g = (g + (0.92f - g) * glow) * shade;
-                    bl = (bl + (0.90f - bl) * glow) * shade;
-                    out.addVertex(pose, x, y, z)
-                            .setColor(FastColor.ARGB32.color(tone((0.62f + sky * 0.27f) * m.alpha[i]), tone(r), tone(g), tone(bl)))
-                            .setUv(q == 1 || q == 2 ? u0 + du : u0, q > 1 ? t + step : t)
-                            .setLight(frameLight[q == 1 || q == 2 ? b : a])
-                            .setNormal(nx * flip, ny * flip, nz * flip);
-                }
+                float flip = length < 1e-6f ? 0 : (ny < 0 ? -1 : 1) / length;
+                nx *= flip;
+                ny *= flip;
+                nz *= flip;
+                float t = v0 + dv * ((points[k - 1] & 7) / 8f), end = t + dv * Math.min(points[k] - points[k - 1], 8 - (points[k - 1] & 7)) / 8f;
+                water(out, pose, i0, u0, t, lightA, nx, ny, nz);
+                water(out, pose, i1, u1, t, lightB, nx, ny, nz);
+                water(out, pose, i2, u1, end, lightB, nx, ny, nz);
+                water(out, pose, i3, u0, end, lightA, nx, ny, nz);
             }
             if (iris != null) IrisCompat.endWaterBlock(iris);
         }
+    }
+
+    private static void water(VertexConsumer out, Matrix4f pose, int i, float u, float v, int light, float nx, float ny, float nz) {
+        var m = MESHER;
+        if (plain) out.addVertex(m.x[i], m.y[i], m.z[i], tint[i], u, v, OverlayTexture.NO_OVERLAY, light, nx, ny, nz);
+        else out.addVertex(pose, m.x[i], m.y[i], m.z[i]).setColor(tint[i]).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(nx, ny, nz);
     }
 
     private static int tone(float v) {
@@ -345,7 +360,7 @@ final class SurfRenderer {
                     .setColor(FastColor.ARGB32.color(tone(m.foamA[k]), 0, 255, 0))
                     .setUv(m.foamU[k], m.foamV[k]).setLight(open);
         }
-        if (SurfConfig.spray()) for (int k = 0; k < m.sprays * 4; k++) out.addVertex(pose, m.sprayX[k], m.sprayY[k], m.sprayZ[k])
+        if (SurfConfig.spray()) for (int k = 0; k < m.sprays * 4; k++) at(out, pose, m.sprayX[k], m.sprayY[k], m.sprayZ[k])
                 .setColor(FastColor.ARGB32.color(tone(m.sprayA[k]), 0, 255, 255)).setUv(m.sprayU[k], m.sprayV[k]).setLight(open);
         for (int s = 0; s < m.slices; s++) {
             int a = m.sliceA[s], b = m.sliceB[s];
@@ -378,7 +393,11 @@ final class SurfRenderer {
     private static VertexConsumer closer(VertexConsumer out, Matrix4f pose, float x, float y, float z) {
         float k = 0.998f;
         if (sway > 0) k = Math.max(0.6f, k - sway / (float) Math.sqrt(x * x + y * y + z * z + 0.01f));
-        return out.addVertex(pose, x * k, y * k, z * k);
+        return at(out, pose, x * k, y * k, z * k);
+    }
+
+    private static VertexConsumer at(VertexConsumer out, Matrix4f pose, float x, float y, float z) {
+        return plain ? out.addVertex(x, y, z) : out.addVertex(pose, x, y, z);
     }
 
     /** Shader packs rock the water they draw by a fraction of a block, and the foam would sink into it. */
@@ -387,15 +406,14 @@ final class SurfRenderer {
 
     private static void onSkin(VertexConsumer out, Matrix4f pose, int i, int light) {
         var m = MESHER;
-        float density = m.foam[i] * Math.min(1, m.alpha[i] * 1.2f + 0.1f * m.foam[i]);
         closer(out, pose, m.x[i], m.y[i], m.z[i])
-                .setColor(FastColor.ARGB32.color(tone(density), tone(m.glow[i] * m.alpha[i]), tone(m.shade[i]), 0))
+                .setColor(coat[i])
                 .setUv(m.u[i], m.v[i]).setLight(light);
     }
 
     private static void mist(VertexConsumer out, Matrix4f pose, int i, int light) {
         var m = MESHER;
-        out.addVertex(pose, m.veilX[i], m.veilY[i], m.veilZ[i])
+        at(out, pose, m.veilX[i], m.veilY[i], m.veilZ[i])
                 .setColor(FastColor.ARGB32.color(tone(m.veilA[i]), 0, 255, 255))
                 .setUv(m.veilU[i], m.veilV[i]).setLight(light);
     }
