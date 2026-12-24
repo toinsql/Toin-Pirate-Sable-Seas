@@ -108,8 +108,11 @@ public final class Footing {
         if(at>=0) {
             var q=from.carry(to,at,e.getX(),e.getY(),e.getZ());
             var d=new Vec3(q[0]-e.getX(),q[1]-e.getY(),q[2]-e.getZ());
-            // Faster than that and it slips away from under the feet.
-            if(d.lengthSqr()<9) {
+            // Faster than that and it slips away from under the feet. What counts is the limb against the trunk: a late packet moves the
+            // whole body several blocks at once, and nobody should fall off for that.
+            var r=from.carry(to,0,e.getX(),e.getY(),e.getZ());
+            double fx=q[0]-r[0],fy=q[1]-r[1],fz=q[2]-r[2];
+            if(d.lengthSqr()<9 || me && under==g && d.lengthSqr()<144 && fx*fx+fy*fy+fz*fz<6) {
                 // A body that stops dead throws off whoever isn't holding on. A single hop is only a late packet, not a breach.
                 if(me && under==g && !e.isShiftKeyDown() && rising>=3 && lift.y>.42 && lift.y-d.y>.3) {
                     e.setDeltaMovement(e.getDeltaMovement().add(lift));

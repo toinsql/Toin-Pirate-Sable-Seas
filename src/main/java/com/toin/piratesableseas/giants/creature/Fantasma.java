@@ -4,7 +4,7 @@ import static com.toin.piratesableseas.giants.anim.ShipAnim.*;
 
 import com.toin.piratesableseas.giants.*;
 import com.toin.piratesableseas.giants.anim.ShipAnim;
-import com.toin.piratesableseas.giants.body.Body;
+import com.toin.piratesableseas.giants.body.*;
 import com.toin.piratesableseas.giants.event.GhostCrew;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import java.util.*;
@@ -100,6 +100,7 @@ public final class Fantasma extends Giant {
             // Boarded. It drifts on with its visitor, and leaves the welcome to the crew.
             if(act()!=HAUNT) act(HAUNT);
             wantSpeed=.07; cross=Math.max(cross,300);
+            wantYaw=m.yaw+Rig.clamp(Rig.wrap(wantYaw-m.yaw),-4,4);
             for(var m:crew) if(m.getTarget()==null && m.distanceToSqr(foe)<30*30 && fair(foe)) m.setTarget(foe);
             return;
         }
