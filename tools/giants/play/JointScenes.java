@@ -185,7 +185,7 @@ public final class JointScenes {
         every(162,2400,1,l->{ if(mode>=0) tick.add(l.getServer().getTickTimesNanos()[(int)((l.getServer().getTickCount()+99)%100)]/1e6); });
         at(420,l->{ mode=0; mark("comeca"); });
         at(780,l->report(0,l));
-        at(790,l->{ for(int i=0;i<4;i++) ships.add(crewed(l,i%2==0?"corsair":"merchant",spot(62+(i%2)*48,0,-45+i*32),towards(new Vec3(-out.z,0,out.x)))); });
+        at(790,l->{ for(int i=0;i<4;i++) ships.add(crewed(l,i%2==0?"corsair":"merchant",spot(62-(i%2)*18,0,-60+i*42),towards(new Vec3(-out.z,0,out.x)))); });
         at(1000,l->{ mode=1; mark("montagem dos navios"); });
         at(1360,l->report(1,l));
         shot(1362,"navios");
@@ -211,9 +211,10 @@ public final class JointScenes {
             report(2,l);
             for(var s:ships) say("navio "+s.mood()+" gente "+s.crew().size()+" agua "+String.format(Locale.ROOT,"%.2f",s.flooding())+" ativo "+s.active());
             long alive=beasts.stream().filter(b->!b.isRemoved()).count();
-// Ships that sail out of the loaded sea sleep with their crew aboard. That is no loss.
-            long lost=ships.stream().filter(s->s.flooding()>.5 || s.crew().isEmpty()).count();
-            check("ninguem sumiu",alive>=beasts.size()-1 && lost<=1,alive+" gigantes, "+lost+" navios perdidos");
+            // Ships that sail out of the loaded sea sleep with their crew aboard. One that a giant rolls over is abandoned, and says so.
+            long over=ships.stream().filter(s->s.mood()==CrewedShip.Mood.SINKING || s.mood()==CrewedShip.Mood.STRUCK).count();
+            long gone=ships.stream().filter(s->s.crew().isEmpty() && s.mood()!=CrewedShip.Mood.SINKING && s.mood()!=CrewedShip.Mood.STRUCK).count();
+            check("ninguem sumiu",alive>=beasts.size()-1 && gone==0 && over<ships.size(),alive+" gigantes, "+over+" navios derrotados, "+gone+" sem explicacao");
         });
         at(2010,l->{});
     }
