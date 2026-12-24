@@ -50,6 +50,7 @@ public final class CrewShip implements CrewedShip {
     UUID leader;
     int berth;
     private Gangway side;
+    final Housekeeping house=new Housekeeping(this);
     Quarry quarry;
     Vec3 home;
     private Mood mood=Mood.PATROL;
@@ -106,6 +107,8 @@ public final class CrewShip implements CrewedShip {
     ShipDefinition.Behavior behavior() { return def==null?ShipDefinition.Behavior.DEFAULT:def.behavior(); }
     Component name() { return def==null?Component.translatable("ship.sableseas.unnamed"):def.name(); }
     double draft() { return handling().draft(); }
+    /** Plot position of the structure's corner, or null for ships that came from no file. */
+    BlockPos corner() { return corner==null?null:anchor.offset(corner); }
     double speed() { return velocity.horizontalDistance()*20; }
     double length() { return length; }
     double wetness() { return wet; }
@@ -207,6 +210,11 @@ public final class CrewShip implements CrewedShip {
             if(entity instanceof FixtureEntity f) {
                 if(f.isCore()) found=f.kind()==FixtureEntity.Kind.HELM?Station.Wheel.find(this,pos):Station.Gun.find(this,pos);
             } else if(CrewRig.winch(entity)) { if(CrewRig.sail(entity)!=null) found=new Station.Winch(this,pos); }
+            else if(entity instanceof com.toin.piratesableseas.anchor.AnchorBlockEntity) {
+                // Two hands on opposite handles.
+                stations.add(new Station.Capstan(this,pos,0));
+                found=new Station.Capstan(this,pos,2);
+            }
             else if(CannonBridge.mount(entity)) found=Station.Gun.find(this,pos);
             else if(Station.Wheel.wheel(entity.getBlockState())) found=Station.Wheel.find(this,pos);
             if(found!=null) { stations.add(found); known.add(pos); }
@@ -218,6 +226,11 @@ public final class CrewShip implements CrewedShip {
     Station.Wheel wheel() {
         for(var s:stations) if(s instanceof Station.Wheel w) return w;
         return null;
+    }
+    /** Down or on its way: she stays where she is until it is home. */
+    boolean anchored() {
+        for(var s:stations) if(s instanceof Station.Capstan c && !c.raised()) return true;
+        return false;
     }
     /** Without a hand on the wheel she only drifts. Hulls that never had one steer by themselves. */
     double steering() { var w=wheel(); return w==null || w.manned()?1:0; }
@@ -427,6 +440,10 @@ public final class CrewShip implements CrewedShip {
             double pending=w.pending();
             if(pending>most) { most=pending; slack=w; }
         }
+        for(var s:stations) if(s instanceof Station.Capstan c) {
+            if(c.wanted()) fill(c,Role.SAILOR,Role.MARINE,Role.GUNNER);
+            else if(c.worker!=null && !c.worker.pinned) c.worker.leave();
+        }
         if(slack!=null) fill(slack,action?new Role[]{Role.SAILOR,Role.MARINE}:new Role[]{Role.SAILOR,Role.MARINE,Role.GUNNER});
         for(var s:List.copyOf(stations)) {
             if(s instanceof Station.Post p) fill(p,p.role);
@@ -456,6 +473,7 @@ public final class CrewShip implements CrewedShip {
         var taken=new HashSet<BlockPos>();
         for(var s:stations) if(s instanceof Station.Errand e) { open++; taken.add(e.pos); }
         if(open>=4) return;
+        open+=house.alarm(4-open,taken);
         var self=ship.getUniqueId().toString();
         var harm=HullDamageData.get(level);
         for(var d:harm.damage.values()) {
@@ -478,8 +496,9 @@ public final class CrewShip implements CrewedShip {
         }
         if(flood>.02 && open<4) {
             var low=puddle();
-            if(low!=null && !taken.contains(low)) stations.add(new Station.Errand(this,Station.Errand.Job.BAIL,low,deck.point(low)));
+            if(low!=null && !taken.contains(low)) { stations.add(new Station.Errand(this,Station.Errand.Job.BAIL,low,deck.point(low))); open++; }
         }
+        if(quarry==null) house.rounds(4-open,taken);
     }
     private boolean plank(Map.Entry<BlockPos,net.minecraft.world.level.block.state.BlockState> lost) {
         return level.isEmptyBlock(lost.getKey()) && !lost.getValue().hasBlockEntity()
@@ -502,6 +521,7 @@ public final class CrewShip implements CrewedShip {
             case PLUG -> { var d=HullDamageData.get(level).damage.get(e.pos.asLong()); yield d!=null && d.leaks(); }
             case PLANK -> CrewRig.wreckage(level,ship).containsKey(e.pos) && level.isEmptyBlock(e.pos);
             case BAIL -> flood>.01 && quarry==null;
+            default -> house.needed(e);
         };
     }
     void finished(Station.Errand e) {
@@ -524,6 +544,7 @@ public final class CrewShip implements CrewedShip {
                 for(int i=0;i<3;i++) out+=ShipFloodManager.scoopVolume(level,self,e.pos.getX(),e.pos.getY(),e.pos.getZ());
                 if(out<=0) e.over=true;
             }
+            default -> house.finished(e);
         }
         if(e.over && e.worker!=null) e.worker.leave();
     }
@@ -780,6 +801,7 @@ public final class CrewShip implements CrewedShip {
         var ways=new CompoundTag();
         habits.forEach((name,h)->{ var kept=h.save(); if(!kept.isEmpty()) ways.put(name.toString(),kept); });
         if(!ways.isEmpty()) tag.put("Habits",ways);
+        house.save(tag);
         var crew=new ListTag();
         for(var s:sailors) crew.add(s.save());
         tag.put("Crew",crew);
@@ -787,6 +809,7 @@ public final class CrewShip implements CrewedShip {
     }
     void restore(CompoundTag tag) {
         strength=tag.getInt("Strength");
+        house.load(tag);
         home=new Vec3(tag.getDouble("HomeX"),position.y,tag.getDouble("HomeZ"));
         try { mood=Mood.valueOf(tag.getString("Mood")); } catch(IllegalArgumentException old) { mood=Mood.PATROL; }
         if(mood==Mood.CHASE || mood==Mood.ENGAGE) mood=Mood.PATROL;

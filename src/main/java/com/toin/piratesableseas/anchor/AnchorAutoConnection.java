@@ -25,6 +25,16 @@ import net.minecraft.world.level.block.state.BlockState;
 final class AnchorAutoConnection {
     private AnchorAutoConnection() {}
 
+    /** The same for a crew that brings its own rope. */
+    static boolean rig(ServerLevel level, AnchorBlockEntity mount, AnchorHeadBlock head) {
+        var hand = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);
+        hand.getAbilities().instabuild = true;
+        hand.getInventory().setItem(9, new ItemStack(ModItems.STEEL_ROPE.get()));
+        connect(level, mount, hand, new ItemStack(head));
+        hand.getInventory().clearContent();
+        return mount.hasRope();
+    }
+
     static String connect(ServerLevel level, AnchorBlockEntity mount, Player player, ItemStack anchorStack) {
         if (mount.hasRope()) return "This capstan already has an anchor connected";
         if (!(anchorStack.getItem() instanceof BlockItem item) || !(item.getBlock() instanceof AnchorHeadBlock anchorBlock)) {

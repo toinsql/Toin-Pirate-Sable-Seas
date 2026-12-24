@@ -31,13 +31,18 @@ final class DeckMap {
     private static boolean soft(BlockState state) {
         return state.getBlock() instanceof DoorBlock || state.getBlock() instanceof FenceGateBlock || state.is(BlockTags.CLIMBABLE);
     }
+    /** A trapdoor over a ladder is a way through, open or not. */
+    private boolean hatch(BlockPos pos) {
+        var state=level.getBlockState(pos);
+        return state.getBlock() instanceof TrapDoorBlock && !state.is(Blocks.IRON_TRAPDOOR) && level.getBlockState(pos.below()).is(BlockTags.CLIMBABLE);
+    }
     private double top(BlockPos pos) {
         var state=level.getBlockState(pos);
-        if(soft(state)) return 0;
+        if(soft(state) || hatch(pos)) return 0;
         var shape=state.getCollisionShape(level,pos);
         return shape.isEmpty()?0:shape.max(Direction.Axis.Y);
     }
-    boolean ladder(BlockPos pos) { return level.getBlockState(pos).is(BlockTags.CLIMBABLE); }
+    boolean ladder(BlockPos pos) { return level.getBlockState(pos).is(BlockTags.CLIMBABLE) || hatch(pos); }
 
     /** Height of the feet inside that cell, 0 to 1, or NaN when nobody can stand there. */
     float foot(BlockPos pos) {

@@ -235,8 +235,15 @@ final class Captain implements CaptainBrain {
         boolean broken=crew.flooding()>.03 || crew.rigging()<.8;
         crew.mood(broken?Mood.REPAIR:Mood.PATROL);
         if(convoy()) return;
+        if(!broken && sleepy()) { crew.course(crew.heading(),0,true); return; }
         if(waypoint==null || crew.pilot.arrived() || crew.pilot.blocked) waypoint=next();
         crew.sailTo(waypoint,broken?.25:.55);
+    }
+    /** With an anchor on board nobody sails through the night if the bottom is close enough. */
+    private boolean sleepy() {
+        if(!crew.level.isNight()) return false;
+        double depth=crew.fleet.chart.depth(crew.position().x,crew.position().z);
+        return depth>crew.draft()+1.5 && depth<36 && crew.stations.stream().anyMatch(s->s instanceof Station.Capstan);
     }
     /** Keeps the place in the wake of the leader, one to each side. */
     private boolean convoy() {

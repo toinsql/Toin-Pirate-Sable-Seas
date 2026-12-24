@@ -118,15 +118,24 @@ final class Gangway {
             if(part.size()>best.size()) best=part;
             if(++tries>=6 || best.size()>400) break;
         }
-        land.put(ship,new Land(best,now));
+        land.put(ship,new Land(best,now,new LongOpenHashSet(),new LongOpenHashSet()));
         return best;
     }
-    private record Land(LongSet cells,long read) {}
+    private record Land(LongSet cells,long read,LongSet good,LongSet trap) {}
     private final Map<ServerSubLevel,Land> land=new IdentityHashMap<>();
     private BlockPos ledge(ServerSubLevel ship,DeckMap map,Vec3 to) {
         var near=ledges(crew.level,ship,map,to);
         var main=mainland(ship,map,near);
-        for(var cell:near) if(main.contains(cell.asLong())) return cell;
+        var home=land.get(ship);
+        for(var cell:near) {
+            long key=cell.asLong();
+            if(!main.contains(key) || home.trap.contains(key)) continue;
+            if(home.good.contains(key)) return cell;
+            // From the rail one can drop to a runner, but nobody climbs back up from there.
+            var part=map.region(cell);
+            if(part.size()*4>=main.size()) { home.good.add(key); return cell; }
+            home.trap.addAll(part);
+        }
         return null;
     }
     /** Where somebody who jumps from there comes down. */

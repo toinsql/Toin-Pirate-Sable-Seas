@@ -3,7 +3,9 @@ package com.toin.piratesableseas.crew;
 import com.simibubi.create.content.contraptions.bearing.MechanicalBearingBlockEntity;
 import com.toin.piratesableseas.api.crew.*;
 import com.toin.piratesableseas.crew.CrewPose.Act;
+import com.toin.piratesableseas.anchor.AnchorBlockEntity;
 import com.toin.piratesableseas.navigation.*;
+import com.toin.piratesableseas.registry.ModBlocks;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import java.util.*;
 import net.minecraft.core.*;
@@ -11,7 +13,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.*;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.*;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -424,10 +426,70 @@ abstract class Station implements CrewStation {
         }
     }
 
+    // ================================================================ anchor
+    /** One handle of an anchor capstan. Whoever holds it lets the anchor go or walks it home, round and round. */
+    static final class Capstan extends Station implements CrewStation.Capstan {
+        private static final double REACH=1.3;
+        final int slot;
+        private long tried=-10_000;
+        Capstan(CrewShip crew,BlockPos pos,int slot) {
+            super(crew,pos);
+            this.slot=slot;
+            stand=footing(Vec3.atBottomCenterOf(pos).add(slot==0?1.2:-1.2,0,0));
+        }
+        private AnchorBlockEntity drum() { return crew.level.getBlockEntity(pos) instanceof AnchorBlockEntity a?a:null; }
+        @Override public Kind kind() { return Kind.CAPSTAN; }
+        @Override public boolean simulated() { return false; }
+        @Override boolean present() { return drum()!=null; }
+        @Override public boolean raised() { var d=drum(); return d==null || !d.hasRope() || d.getAnchorState()==AnchorBlockEntity.State.RAISED; }
+        @Override public boolean drop() { var d=drum(); return d!=null && d.drop(); }
+        @Override public void weigh() { var d=drum(); if(d!=null) d.lean(crew.alarmed()?2.2:1.5); }
+        boolean wanted() {
+            var d=drum();
+            if(d==null) return false;
+            if(!raised()) return !crew.pilot.riding();
+            return slot==0 && crew.pilot.riding() && (d.hasRope() || crew.def!=null && crew.level.getGameTime()-tried>1200);
+        }
+        /** Room to walk all the way around. */
+        private boolean circle() {
+            for(int x=-1;x<=1;x++) for(int z=-1;z<=1;z++) if((x!=0 || z!=0) && !crew.deck.stands(pos.offset(x,0,z))) return false;
+            return true;
+        }
+        @Override void tick(boolean watched) {
+            // On the handles the feet follow the drum, not a path over the deck.
+            if(worker!=null && worker.ready() && !raised() && wanted() && worker.local.distanceToSqr(Vec3.atBottomCenterOf(pos))<2.4*2.4 && worker.arrived()) { work(watched); return; }
+            super.tick(watched);
+        }
+        @Override void work(boolean watched) {
+            var d=drum();
+            if(d==null || !wanted()) return;
+            if(raised()) {
+                worker.face(pos.getCenter());
+                if(!d.hasRope()) { tried=crew.level.getGameTime(); d.rig(crew.level,ModBlocks.ANCHOR_HEAD_SMALL.get(),ModBlocks.ANCHOR_HEAD.get()); }
+                if(d.drop()) { worker.swing(); crew.shout("anchor"); }
+                worker.leave();
+                return;
+            }
+            if(d.getAnchorState()!=AnchorBlockEntity.State.RAISING) crew.shout("weigh");
+            weigh();
+            worker.show(Act.HAUL,pos);
+            if(circle()) {
+                var at=d.handle(slot,REACH);
+                worker.local=worker.local.lerp(new Vec3(at.x,pos.getY()+crew.deck.foot(BlockPos.containing(at)),at.z),.35);
+                var ahead=d.handle(slot,REACH).subtract(pos.getCenter());
+                worker.facing=(float)Seamanship.heading(ahead.z,-ahead.x);
+                stand=worker.local;
+            } else worker.face(pos.getCenter());
+        }
+    }
+
     // ================================================================ odd jobs
-    /** Work that ends: a leak, a lost plank, water in the hold. */
+    /** Work that ends: a leak, a lost plank, water in the hold, a fire, a lamp. */
     static final class Errand extends Station {
-        enum Job { PLUG, PLANK, BAIL }
+        enum Job { PLUG, PLANK, BAIL, REBUILD, DOUSE, RING, LIGHT;
+            /** Ticks it takes. */
+            int time() { return switch(this) { case BAIL -> 14; case DOUSE -> 16; case RING -> 12; case LIGHT -> 20; case REBUILD -> 46; default -> 70; }; }
+        }
         final Job job;
         private int done;
         boolean over;
@@ -437,13 +499,18 @@ abstract class Station implements CrewStation {
         @Override boolean present() { return !over && crew.needed(this); }
         @Override void work(boolean watched) {
             worker.face(pos.getCenter());
-            worker.show(Act.HAMMER,pos);
-            if(++done%14==1) {
+            switch(job) {
+                case BAIL,DOUSE -> { worker.show(Act.THROW,pos); worker.carry(new ItemStack(done%14<7?Items.WATER_BUCKET:Items.BUCKET)); }
+                case RING -> worker.show(Act.HAUL,pos);
+                case LIGHT -> { worker.show(Act.POINT,pos); worker.carry(new ItemStack(Items.FLINT_AND_STEEL)); }
+                default -> worker.show(Act.HAMMER,pos);
+            }
+            if(++done%14==1 || job==Job.RING && done%4==0) {
                 worker.swing();
                 if(job==Job.BAIL) sound(SoundEvents.BUCKET_FILL,.5f,.9f);
-                else sound(SoundEvents.WOOD_HIT,.9f,.8f);
+                else if(job==Job.PLUG || job==Job.PLANK || job==Job.REBUILD) sound(SoundEvents.WOOD_HIT,.9f,.8f);
             }
-            if(job==Job.BAIL?done%14==0:done>=70) crew.finished(this);
+            if(job==Job.BAIL?done%14==0:done>=job.time()) crew.finished(this);
         }
     }
 }

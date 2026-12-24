@@ -168,7 +168,6 @@ def fisher():
         if z < 2:
             y.put(x, 1, z, *(('warped_planks',) if z < -5 else slab('bamboo')))
     y.put(0, 1, -8, 'stripped_mangrove_log', axis='y')
-    y.put(0, 0, -8, 'stripped_mangrove_log', axis='y')
     y.put(0, 2, -8, *lamp())
     y.both(1, 2, -7, *slab('bamboo'))
     # Casa do leme, com teto vermelho.
@@ -197,8 +196,10 @@ def fisher():
     y.put(2, 1, 0, 'orange_carpet')
     y.chest(-2, 0, 5, 'fisher_cabin', 'east')
     y.put(2, 0, 5, 'crafting_table')
+    y.anchor(-6, -8)
+    y.candle(2, 1, 5, n=2)
     y.ballast(floor(y, -2), gm=1)
-    y.post('captain', 0, 0, -6)
+    y.post('captain', 1, 0, -5)
     y.post('sailor', 2, 0, -2)
     y.post('sailor', -2, 0, -3)
     y.post('sailor', 0, 0, 0)
@@ -262,8 +263,9 @@ def courier():
     y = boat('courier', -10, '011122333333333322', {-1: 0, -2: 0, -3: 1}, skin, 'birch_planks')
     for x, z in y.rim():
         y.put(x, 1, z, *(('mangrove_planks',) if z <= -7 else slab('mangrove')))
-    for h in range(3):
+    for h in (1, 2):
         y.put(0, h, -10, 'stripped_birch_log', axis='y')
+    y.anchor(-8, -10)
     for z, h in ((-11, 2), (-12, 3)):
         y.put(0, h, z, 'stripped_birch_log', axis='z')
     y.put(0, 2, -9, *slab('mangrove'))
@@ -274,15 +276,17 @@ def courier():
     y.put(2, 1, 1, 'red_carpet')
     y.put(-2, 0, 1, 'lectern', facing='east', has_book=False, powered=False)
     y.put(-2, 0, 2, 'loom', facing='east')
-    y.put(-2, 1, 2, 'bell', {'id': MC + 'bell'}, attachment='floor', facing='north', powered=False)
+    y.bell(-2, 1, 2)
     y.mast(-3, 14, [dict(y=7, w=7, h=5, winch=(1, 0, -2), brace=(3, 2, -1), sheet=(3, 2, 0)),
                     dict(y=12, w=5, h=4, winch=(-1, 0, -2), brace=(3, 2, 2), sheet=(3, 2, 3))], color=0xF7F1E3)
     y.flag(0, 15, -3, 'red', [('stripe_middle', 'white'), ('rhombus', 'yellow')])
     y.both(3, 2, 5, *lamp())
     y.both(1, 0, -5, 'barrel', {'id': MC + 'barrel'}, facing='up', open=False)
+    y.candle(1, 1, -5, 'red')
+    y.candle(-1, 1, -5, 'white', 2)
     y.keel(-4, -4, -2, 0)
     y.ballast(floor(y, -2), gm=1)
-    y.post('captain', 0, 0, -7)
+    y.post('captain', 0, 0, -6)
     y.post('marine', 0, 0, 1)
     return y
 
@@ -330,6 +334,10 @@ def trader():
     for x, z in ((-1, -4), (1, -4), (-1, 4), (1, 3)):
         y.put(x, 2, z, *lamp(hanging=True))
     y.put(0, 4, -4, *lamp())
+    y.bell(2, 1, 3, 'east')
+    y.candle(2, 1, -3, 'yellow')
+    y.candle(-2, 1, -5, 'orange')
+    y.candle(-2, 1, 4, 'red', 2)
     y.keel(-5, -4, 0, 2)
     y.ballast(floor(y, -3), gm=1.2)
     y.post('captain', 1, 0, -1)
@@ -356,8 +364,9 @@ def cutter():
     for s, zs in ((1, (-4, 1)), (-1, (-4, 1))):
         for z in zs:
             y.gun(s * 2, z, s)
-    for h in range(3):
+    for h in (1, 2):
         y.put(0, h, -12, 'stripped_birch_log', axis='y')
+    y.anchor(-10, -12)
     for z, h in ((-13, 2), (-14, 2), (-15, 3)):
         y.put(0, h, z, 'stripped_spruce_log', axis='z')
     # Tombadilho de um degrau, com lanternas e a bandeira.
@@ -368,13 +377,14 @@ def cutter():
         y.put(0, h, -6, RIG + 'ratlines', facing='north')
     y.flag(0, 13, 4, 'blue', [('cross', 'white'), ('border', 'light_blue')])
     y.both(2, 2, 10, *lamp())
-    y.put(0, 3, -12, 'bell', {'id': MC + 'bell'}, attachment='floor', facing='north', powered=False)
+    y.bell(0, 3, -12)
+    y.candle(-1, 1, 6, 'light_blue')
     y.chest(1, 0, 6, 'cutter_locker', 'west')
     y.put(-1, 0, 6, 'cartography_table')
     y.keel(-5, -4, -1, 2)
     y.ballast(floor(y, -3), gm=1.2, most=80)
     y.post('captain', 1, 0, 8)
-    y.post('lookout', 0, 0, -10)
+    y.post('lookout', 0, 0, -9)
     y.post('marine', 1, 0, -9)
     y.post('marine', -1, 0, -9)
     return y
@@ -413,8 +423,9 @@ def healer():
         y.put(x, 1, -5, name)
     y.mast(-5, 11, [dict(y=10, w=7, h=6, winch=(1, 0, -4), brace=(3, 1, -5), sheet=(3, 1, -4), color=0xFFFFFF)])
     y.flag(0, 12, -5, 'white', [('straight_cross', 'red')])
-    for h in range(3):
+    for h in (1, 2):
         y.put(0, h, -9, 'stripped_cherry_log', axis='y')
+    y.anchor(-7, -9)
     y.put(0, 3, -9, *lamp())
     y.both(1, 2, 3, *lamp(hanging=True))
     y.keel(-5, -3, 0)
@@ -532,6 +543,9 @@ def hunter():
     y.chest(1, 0, 8, 'hunter_trophies', 'west')
     y.chest(-1, 0, 8, 'hunter_trophies', 'east')
     y.both(3, 2, 11, *lamp())
+    y.both(1, 1, 8, 'gray_candle', candles=3, lit=False, waterlogged=False)
+    y.put(0, 0, 8, 'dark_oak_log', axis='y')
+    y.bell(0, 1, 8)
     y.keel(-5, -5, -2, 1, 3)
     y.ballast(floor(y, -3), gm=1.4, most=120)
     y.post('captain', 1, 0, 9)
@@ -580,8 +594,11 @@ def bards():
         y.put(x, 6, 6, c + '_carpet')
     for i, z in enumerate((-4, -1, 1, 3)):
         y.both(3, 1, z, *lamp(('lantern', 'soul_lantern')[i % 2])) if (3, 1, z) not in y.blocks else None
-    for h in range(3):
+    for h in (1, 2):
         y.put(0, h, -9, 'stripped_cherry_log', axis='y')
+    y.anchor(-7, -9)
+    for x, z, c in ((2, -1, 'magenta'), (-2, -1, 'lime'), (-2, 2, 'light_blue'), (-2, 0, 'yellow')):
+        y.candle(x, 1, z, c)
     y.put(0, 3, -9, 'jack_o_lantern', facing='north')
     y.keel(-5, -3, 0, 2)
     y.ballast(floor(y, -3), gm=1.2)

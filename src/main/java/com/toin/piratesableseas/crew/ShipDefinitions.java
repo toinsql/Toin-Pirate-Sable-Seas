@@ -29,6 +29,7 @@ public final class ShipDefinitions extends SimpleJsonResourceReloadListener {
                             else LOGGER.info("Ship {} waits for {}",file.getKey(),missing);
                         }));
         loaded=next;
+        Blueprint.forget();
         LOGGER.info("Loaded {} crewed ships",next.size());
     }
 

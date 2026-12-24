@@ -154,6 +154,20 @@ class Yard:
         self.glue.append([[x, under - blades, z], [x, under - 1, z]])
         self.marks['helm'] = (x, y, z)
 
+    def anchor(self, z, bow, y=0):
+        """Cabrestante em cima do cotovelo e o cabo saindo pela proa, acima da linha d'água para não furar o casco."""
+        self.put(0, y + 1, z, RIG + 'anchor', {'id': RIG + 'anchor'})
+        self.put(0, y, z, RIG + 'cable_guide_elbow', facing='north', half='top', axis='y', connected_first=False, connected_second=True)
+        for at in range(bow, z):
+            self.put(0, y, at, RIG + 'cable_guide', axis='z', facing='north', half='top', connected_first=at > bow, connected_second=True)
+
+    def bell(self, x, y, z, facing='north'):
+        self.put(x, y, z, 'bell', {'id': MC + 'bell'}, attachment='floor', facing=facing, powered=False)
+
+    def candle(self, x, y, z, color='', n=3):
+        """Apagada: quem acende é a tripulação, quando escurece."""
+        self.put(x, y, z, (color + '_' if color else '') + 'candle', candles=n, lit=False, waterlogged=False)
+
     def keel(self, y, *zs):
         for z in zs:
             self.rig(0, y, z, 'keel')

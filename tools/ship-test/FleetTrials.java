@@ -313,8 +313,8 @@ public final class FleetTrials {
         level.addNewPlayer(player);
         var name=player.getGameProfile().getName();
         SeaLedger.of(level).post(name,"Fulano",new ItemStack(Items.DIAMOND,3));
-        var order=new ArrayDeque<>(List.of("courier","trader","bards","noel","canoe","healer"));
-        var now=new Object() { String id; CrewShip ship; long since; boolean holed; };
+        var order=new ArrayDeque<>(List.of("noel","canoe","healer","courier","trader","bards"));
+        var now=new Object() { String id; CrewShip ship; long since; final Set<UUID> gifts=new HashSet<>(); };
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.entity.ProjectileImpactEvent.class,e->{
             if(e.getProjectile() instanceof net.minecraft.world.entity.projectile.ThrownPotion p) {
                 var hit=e.getRayTraceResult().getLocation();
@@ -348,6 +348,7 @@ public final class FleetTrials {
             long age=level.getGameTime()-now.since;
             double far=s.position().distanceTo(player.position());
             var near=level.getEntitiesOfClass(ItemEntity.class,player.getBoundingBox().inflate(7));
+            for(var i:level.getEntitiesOfClass(ItemEntity.class,player.getBoundingBox().inflate(20))) if(s.sailors.stream().allMatch(m->m.mob==null || i.distanceToSqr(m.mob)>4)) now.gifts.add(i.getUUID());
             if(age%100==0) say("visita "+now.id+" "+age+" a "+(int)far+" blocos "+state(s)+" coisas "+near.stream().map(i->i.getItem().toString()).toList()
                     +(now.id.equals("healer")?" vida "+player.getHealth()+" furos "+leaks(level,home)+" la "+s.sailors.stream().filter(Sailor::visiting).count():""));
             boolean done=switch(now.id) {
@@ -355,7 +356,7 @@ public final class FleetTrials {
                 case "trader" -> far<14 && s.speed()<.6 && s.sailors.stream().anyMatch(m->m.mob instanceof net.minecraft.world.entity.npc.AbstractVillager v && v.getOffers().size()==14);
                 case "healer" -> player.getHealth()>12 && leaks(level,home)==0 && s.sailors.stream().noneMatch(Sailor::visiting) && age>200;
                 case "bards" -> player.hasEffect(net.minecraft.world.effect.MobEffects.LUCK);
-                case "noel" -> near.size()>=3;
+                case "noel" -> now.gifts.size()>=4;
                 default -> far<20;
             };
             if(done) {
@@ -365,6 +366,7 @@ public final class FleetTrials {
                 for(var m:level.getEntitiesOfClass(Mob.class,new net.minecraft.world.phys.AABB(BlockPos.containing(s.position())).inflate(26,12,26))) m.discard();
                 s.ship.markRemoved();
                 now.ship=null;
+                now.gifts.clear();
             } else if(age>=1450) { over[0]=true; test.fail(now.id+" nao fez a visita: a "+far+" blocos, "+state(s)); }
         });
     }
@@ -497,5 +499,136 @@ public final class FleetTrials {
             ship.ship.markRemoved();
             test.succeed();
         });
+    }
+
+    // ------------------------------------------------------------ ofícios de bordo
+    /** Everything there is to do on board, one thing after the other, by nobody but the crew. */
+    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="frota11",timeoutTicks=9000)
+    public static void oficio(GameTestHelper test) {
+        if(skip(test,"oficio")) return;
+        var level=test.getLevel();
+        sea(level);
+        level.setDayTime(1000);
+        var s=launch(test,"courier",150,96,-90);
+        var plot=new Object() { List<BlockPos> spots=List.of(); List<net.minecraft.world.level.block.state.BlockState> was=List.of(); long rung; double wettest; };
+        record Case(String name,int limit,Runnable start,java.util.function.BooleanSupplier done,java.util.function.Supplier<String> look) {}
+        var cases=new ArrayDeque<Case>();
+        java.util.function.Function<java.util.function.Predicate<net.minecraft.world.level.block.state.BlockState>,List<BlockPos>> find=is->{
+            var box=s.ship.getPlot().getBoundingBox();
+            var out=new ArrayList<BlockPos>();
+            for(var at:BlockPos.betweenClosed(box.minX(),box.minY(),box.minZ(),box.maxX(),box.maxY(),box.maxZ())) if(is.test(level.getBlockState(at))) out.add(at.immutable());
+            return out;
+        };
+        java.util.function.Consumer<List<BlockPos>> smash=spots->{
+            plot.spots=spots;
+            plot.was=spots.stream().map(level::getBlockState).toList();
+            for(var at:spots) level.destroyBlock(at,false);
+        };
+        java.util.function.BooleanSupplier whole=()->{
+            for(int i=0;i<plot.spots.size();i++) if(!level.getBlockState(plot.spots.get(i)).is(plot.was.get(i).getBlock())) return false;
+            return true;
+        };
+        java.util.function.Supplier<String> gaps=()->plot.spots.stream().filter(level::isEmptyBlock).count()+" de "+plot.spots.size()+" faltando";
+        var capstans=s.stations.stream().filter(x->x instanceof Station.Capstan).map(x->(Station.Capstan)x).toList();
+        test.assertTrue(capstans.size()==2,"cabrestantes "+capstans.size());
+        cases.add(new Case("furo e agua no porao",2600,()->{
+            var box=s.ship.getPlot().getBoundingBox();
+            int holes=0;
+            for(var pos:BlockPos.betweenClosed(box.minX(),box.minY()+2,box.minZ()+5,box.maxX(),box.minY()+4,box.maxZ()-5))
+                if(holes<4 && pos.getZ()%3==0 && com.toin.piratesableseas.hull.HullDamageManager.puncture(level,pos.immutable(),null,false)) holes++;
+            say("oficio furos "+holes);
+        },()->{ plot.wettest=Math.max(plot.wettest,s.flooding()); return leaks(level,s)==0 && s.flooding()<.004 && plot.wettest>0; },()->"furos "+leaks(level,s)+" agua "+s.flooding()));
+        cases.add(new Case("tabua arrancada",1500,()->{
+            var rail=find.apply(b->b.is(net.minecraft.world.level.block.Blocks.BIRCH_PLANKS));
+            smash.accept(List.of(rail.getLast(),rail.get(rail.size()-6),rail.get(rail.size()*3/4)));
+        },whole,gaps));
+        cases.add(new Case("verga derrubada com vela e tudo",2400,()->{
+            var yard=find.apply(b->true).stream().filter(at->{ var be=level.getBlockEntity(at); return be!=null && com.toin.piratesableseas.navigation.CrewRig.canvas(be); }).findFirst().orElseThrow();
+            smash.accept(List.of(yard));
+        },()->whole.getAsBoolean() && s.stations.stream().filter(x->x instanceof Station.Winch).count()==2 && s.stations.stream().filter(x->x instanceof Station.Winch)
+                .allMatch(x->com.toin.piratesableseas.navigation.CrewRig.sail(level.getBlockEntity(x.pos))!=null),()->gaps.get()+", guinchos com vela "+s.stations.stream().filter(x->x instanceof Station.Winch).count()));
+        cases.add(new Case("vela rasgada",1500,()->{
+            plot.spots=find.apply(b->true).stream().filter(at->{ var be=level.getBlockEntity(at); return be!=null && com.toin.piratesableseas.navigation.CrewRig.canvas(be); }).toList();
+            for(var at:plot.spots) {
+                var be=level.getBlockEntity(at);
+                var tag=be.saveWithFullMetadata(level.registryAccess());
+                tag.putInt("Damage",2);
+                be.loadWithComponents(tag,level.registryAccess());
+            }
+        },()->plot.spots.stream().allMatch(at->com.toin.piratesableseas.navigation.CrewRig.damage(level.getBlockEntity(at))==0),()->"condicao "+s.rigging()));
+        cases.add(new Case("fogo e sino",900,()->{
+            plot.rung=s.house.rung;
+            var deck=s.stations.stream().filter(x->x instanceof Station.Post).map(x->BlockPos.containing(x.stand)).findFirst().orElseThrow();
+            plot.spots=java.util.stream.StreamSupport.stream(BlockPos.betweenClosed(deck.offset(-1,0,0),deck.offset(1,0,2)).spliterator(),false).map(BlockPos::immutable)
+                    .filter(at->level.isEmptyBlock(at) && level.getBlockState(at.below()).isSolid()).limit(3).toList();
+            for(var at:plot.spots) level.setBlockAndUpdate(at,net.minecraft.world.level.block.Blocks.FIRE.defaultBlockState());
+            say("oficio fogo em "+plot.spots.size()+" "+find.apply(b->b.is(net.minecraft.tags.BlockTags.FIRE)).size());
+        },()->find.apply(b->b.is(net.minecraft.tags.BlockTags.FIRE)).isEmpty() && s.house.rung>plot.rung,()->"chamas "+find.apply(b->b.is(net.minecraft.tags.BlockTags.FIRE)).size()+" sino "+(s.house.rung>plot.rung)));
+        cases.add(new Case("velas acesas e ancora no fundo a noite",1800,()->{
+            level.setDayTime(14000);
+            plot.spots=find.apply(b->b.is(net.minecraft.tags.BlockTags.CANDLES));
+        },()->plot.spots.size()==2 && plot.spots.stream().allMatch(at->level.getBlockState(at).getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT))
+                && !capstans.getFirst().raised() && s.speed()<.6 && ((com.toin.piratesableseas.anchor.AnchorBlockEntity)level.getBlockEntity(capstans.getFirst().pos)).getAnchorState()==com.toin.piratesableseas.anchor.AnchorBlockEntity.State.DRAGGING,
+                ()->"velas "+plot.spots.stream().filter(at->level.getBlockState(at).getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT)).count()+" ancora "+anchor(level,capstans)));
+        cases.add(new Case("ancora icada e velas apagadas de manha",2200,()->level.setDayTime(500),()->capstans.getFirst().raised() && s.speed()>1
+                && plot.spots.stream().noneMatch(at->level.getBlockState(at).getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT)),()->"ancora "+anchor(level,capstans)+" posto "+capstans.stream().map(c->c.worker==null?"-":c.worker.role.toString()).toList()));
+        boolean[] over={false};
+        long[] since={-1};
+        for(int t=60;t<8900;t++) test.runAfterDelay(t,()->{
+            if(over[0]) return;
+            long now=level.getGameTime();
+            var c=cases.peek();
+            if(since[0]<0) { since[0]=now; c.start.run(); return; }
+            long age=now-since[0];
+            if(age%5!=0) return;
+            boolean done=age>10 && c.done.getAsBoolean();
+            if(age%100==0 || done) say("oficio "+c.name+" "+age+": "+c.look.get()+"; "+s.stations.stream().filter(x->x instanceof Station.Errand).map(x->((Station.Errand)x).job+(x.manned()?"+":x.worker==null?"?":"-")).toList()+" "+s.house+" "+state(s));
+            if(done) {
+                say("oficio ok: "+c.name+" em "+age);
+                cases.poll();
+                since[0]=-1;
+                if(cases.isEmpty()) {
+                    over[0]=true;
+                    s.disband();
+                    s.ship.markRemoved();
+                    test.runAfterDelay(20,test::succeed);
+                }
+            } else if(age>c.limit) { over[0]=true; test.fail("oficio "+c.name+": "+c.look.get()+" "+state(s)); }
+        });
+    }
+    private static String anchor(ServerLevel level,List<Station.Capstan> capstans) {
+        return level.getBlockEntity(capstans.getFirst().pos) instanceof com.toin.piratesableseas.anchor.AnchorBlockEntity a?a.getAnchorState()+" cabo "+(a.hasRope()?String.format(Locale.ROOT,"%.1f",a.getRopeLength()):"nenhum"):"sumiu";
+    }
+    /** Down through the hatch to a hole in the hold, and the hatch shut again. */
+    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="frota12",timeoutTicks=2600)
+    public static void escotilha(GameTestHelper test) {
+        if(skip(test,"escotilha")) return;
+        var level=test.getLevel();
+        sea(level);
+        level.setDayTime(1000);
+        var s=launch(test,"corsair",150,96,-90);
+        var seen=new Object() { BlockPos hatch; boolean opened,over; };
+        test.runAfterDelay(60,()->{
+            var box=s.ship.getPlot().getBoundingBox();
+            for(var at:BlockPos.betweenClosed(box.minX(),box.minY(),box.minZ(),box.maxX(),box.maxY(),box.maxZ()))
+                if(level.getBlockState(at).getBlock() instanceof net.minecraft.world.level.block.TrapDoorBlock && level.getBlockState(at.below()).is(net.minecraft.tags.BlockTags.CLIMBABLE)) seen.hatch=at.immutable();
+            test.assertTrue(seen.hatch!=null,"sem escotilha");
+            int holes=0;
+            for(var pos:BlockPos.betweenClosed(box.minX(),box.minY()+2,box.minZ()+9,box.maxX(),box.minY()+3,box.maxZ()-9))
+                if(holes<3 && pos.getZ()%4==0 && com.toin.piratesableseas.hull.HullDamageManager.puncture(level,pos.immutable(),null,false)) holes++;
+            test.assertTrue(holes==3,"furos "+holes);
+        });
+        for(int t=70;t<2500;t++) { int now=t; test.runAfterDelay(t,()->{
+            if(seen.over) return;
+            boolean open=level.getBlockState(seen.hatch).getValue(net.minecraft.world.level.block.TrapDoorBlock.OPEN);
+            seen.opened|=open;
+            if(now%200==0) say("escotilha "+now+" aberta "+open+" ja abriu "+seen.opened+" furos "+leaks(level,s)+" "+state(s));
+            if(!seen.opened || open || leaks(level,s)>0 || s.flooding()>.004) return;
+            say("escotilha ok em "+now);
+            seen.over=true;
+            s.disband();
+            s.ship.markRemoved();
+            test.runAfterDelay(20,test::succeed);
+        }); }
     }
 }

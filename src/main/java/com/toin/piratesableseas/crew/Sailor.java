@@ -8,11 +8,14 @@ import dev.ryanhcode.sable.mixinterface.entity.entity_sublevel_collision.EntityM
 import java.util.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.sounds.*;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.item.*;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.joml.Vector3d;
@@ -34,7 +37,8 @@ final class Sailor {
     Station post;
     boolean pinned,hired;
     private List<Vec3> path=List.of();
-    private int leg;
+    private int leg,checked=-1;
+    private final List<BlockPos> ajar=new ArrayList<>();
     private BlockPos goal;
     private long repath;
     /** Own mind until this tick, or 0 on duty. */
@@ -107,6 +111,7 @@ final class Sailor {
         goal=cell;
         repath=now+40;
         leg=0;
+        checked=-1;
         if(from==null) { local=deck.point(cell); path=List.of(); return; }
         path=deck.walk(from,cell);
         // A blown up ladder must not strand the gun crew forever.
@@ -209,19 +214,34 @@ final class Sailor {
         double left=crew.alarmed() || lent?RUN:WALK;
         while(left>1e-4 && leg<path.size()) {
             var next=path.get(leg);
+            if(leg!=checked) { checked=leg; door(next); }
             var way=next.subtract(local);
             double far=way.length();
             if(way.horizontalDistanceSqr()>1e-4) facing=Mth.approachDegrees(facing,(float)Seamanship.heading(way.x,way.z),18);
-            if(far<=left) { local=next; left-=far; leg++; door(next); }
+            if(far<=left) { local=next; left-=far; leg++; }
             else { local=local.add(way.scale(left/far)); left=0; }
         }
-        if(leg>=path.size()) { path=List.of(); leg=0; }
+        if(leg>=path.size()) { path=List.of(); leg=0; checked=-1; }
+        if(!ajar.isEmpty() && ajar.getFirst().getCenter().distanceToSqr(local)>5) swing(ajar.removeFirst(),false);
     }
+    /** Doors, gates and hatches open for whoever comes and close behind them. */
     private void door(Vec3 at) {
-        var pos=BlockPos.containing(at);
+        var pos=BlockPos.containing(at.x,at.y+.05,at.z);
+        if(swing(pos,true)) ajar.add(pos);
+    }
+    private boolean swing(BlockPos pos,boolean open) {
         var state=crew.level.getBlockState(pos);
-        if(state.getBlock() instanceof net.minecraft.world.level.block.DoorBlock door && !door.isOpen(state))
-            door.setOpen(mob,crew.level,state,pos,true);
+        var block=state.getBlock();
+        if(block instanceof DoorBlock door) {
+            if(door.isOpen(state)==open || !door.type().canOpenByHand()) return false;
+            door.setOpen(mob,crew.level,state,pos,open);
+            return true;
+        }
+        if(!(block instanceof TrapDoorBlock || block instanceof FenceGateBlock) || state.getValue(BlockStateProperties.OPEN)==open || state.is(Blocks.IRON_TRAPDOOR)) return false;
+        crew.level.setBlock(pos,state.setValue(BlockStateProperties.OPEN,open),10);
+        crew.level.playSound(null,mob.getX(),mob.getY(),mob.getZ(),block instanceof FenceGateBlock?open?SoundEvents.FENCE_GATE_OPEN:SoundEvents.FENCE_GATE_CLOSE
+                :open?SoundEvents.WOODEN_TRAPDOOR_OPEN:SoundEvents.WOODEN_TRAPDOOR_CLOSE,SoundSource.BLOCKS,.7f,1);
+        return true;
     }
     /** Pins the mob to its point of the deck. */
     private void hold() {

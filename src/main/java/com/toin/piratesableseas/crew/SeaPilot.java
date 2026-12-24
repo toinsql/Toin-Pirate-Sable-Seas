@@ -35,6 +35,8 @@ final class SeaPilot {
     private double lie;
     private dev.ryanhcode.sable.sublevel.SubLevel friend;
     private long moored=Long.MIN_VALUE;
+    /** Ticks without an order to go anywhere. */
+    private int idle;
 
     SeaPilot(CrewShip crew) { this.crew=crew; wish=course=crew.heading(); }
 
@@ -68,6 +70,8 @@ final class SeaPilot {
         careful=true;
         destination=null;
     }
+    /** Time to let the anchor hold her: nowhere to go, nobody around who bites, and a bottom the chain can reach. */
+    boolean riding() { return idle>70 && crew.quarry==null && !crew.alarmed() && crew.fleet.chart.depth(crew.position().x,crew.position().z)<40; }
     private boolean mooring() { return spot!=null && crew.level.getGameTime()-moored<20; }
     private double flat(Vec3 to) { var p=crew.position(); return Math.hypot(to.x-p.x,to.z-p.z); }
 
@@ -179,6 +183,16 @@ final class SeaPilot {
         var handling=crew.handling();
         double throttle=hurry<0?this.throttle:hurry,top=crew.speedLimit(),wanted=throttle*top;
         double error=Seamanship.wrap(course-heading);
+        idle=hurry<0 && destination==null && !mooring() && Math.abs(throttle)<.01?idle+1:0;
+        if(crew.anchored()) {
+            // The chain does the work now. The hands only keep her upright.
+            push=twist=0;
+            stuck=backing=0;
+            var up=crew.ship.logicalPose().transformNormal(new Vector3d(0,1,0));
+            var level=up.cross(0,1,0).mul(1.3*DT*crew.wetness());
+            if(crew.flooding()<.45 && level.isFinite()) body.addLinearAndAngularVelocity(new Vector3d(),level);
+            return;
+        }
 
         if(backing>0) { backing--; wanted=-.35*top; error=Seamanship.wrap(openWater()-heading)*.5; }
         else if(throttle>.35 && Math.abs(ahead)<.35 && crew.afloat()) { if(++stuck>140) { stuck=0; backing=130; } }

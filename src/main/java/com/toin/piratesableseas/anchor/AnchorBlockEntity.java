@@ -66,6 +66,8 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
     private double groundLocalX, groundLocalY, groundLocalZ;
     private final Map<UUID, Operator> operators = new LinkedHashMap<>();
     private double reelDelta;
+    /** Push of hands that do not belong to a player, collected until the next tick. */
+    private double crewWork;
     private double visualRopeLength;
     private double previousVisualRopeLength;
     private boolean visualLengthInitialized;
@@ -165,6 +167,39 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
         loweringPlayer = lowering && player != null ? player.getUUID() : null;
         sync();
         return lowering;
+    }
+
+    /** For a ship's crew: lets a raised anchor go. */
+    public boolean drop() {
+        if (state != State.RAISED || !hasRope() || guideRouteBlocked) return false;
+        toggle();
+        return true;
+    }
+    /** For a ship's crew: one tick of somebody leaning on a handle. */
+    public void lean(double share) {
+        if (state == State.RAISED || !hasRope()) return;
+        if (state != State.RAISING) {
+            state = State.RAISING;
+            releaseOperators();
+            sync();
+        }
+        crewWork += CapstanMath.WORK_PER_TICK * share;
+    }
+    /** For a ship's crew: hangs the first anchor that can hold her under a capstan that has none. */
+    public boolean rig(ServerLevel server, AnchorHeadBlock... heads) {
+        if (hasRope()) return true;
+        SubLevel ship = Sable.HELPER.getContaining(server, worldPosition);
+        for (AnchorHeadBlock head : heads) {
+            int limit = head.getAnchorSize().shipBlockLimit();
+            if (ship != null && !head.getAnchorSize().canHoldShip(AnchorShipBlockCounter.countUpTo(ship, limit))) continue;
+            return AnchorAutoConnection.rig(server, this, head);
+        }
+        return false;
+    }
+    /** Where the person on that handle walks, in the ship's own grid. */
+    public Vec3 handle(int slot, double radius) {
+        double angle = CapstanMath.operatorAngle(ropeLength, slot);
+        return new Vec3(worldPosition.getX() + 0.5 + Math.cos(angle) * radius, worldPosition.getY(), worldPosition.getZ() + 0.5 + Math.sin(angle) * radius);
     }
 
     public void updatePower(boolean power) {
@@ -875,7 +910,8 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
                 anchor.sync();
             }
         } else if (anchor.state == State.RAISING && level instanceof ServerLevel server) {
-            double work = anchor.collectOperatorWork(server);
+            double work = anchor.collectOperatorWork(server) + anchor.crewWork;
+            anchor.crewWork = 0;
             RopeAttachment end = strand.getAttachment(RopeAttachmentPoint.END);
             if (anchor.headGroundLocked && (end == null || !anchor.anchorCanHoldShip(server, end.blockAttachment()))) {
                 anchor.releaseGroundConstraint();
