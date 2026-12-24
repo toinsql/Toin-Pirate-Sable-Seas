@@ -1,7 +1,7 @@
 package com.toin.piratesableseas.crew;
 
 import com.toin.piratesableseas.anchor.AnchorBlockEntity;
-import com.toin.piratesableseas.api.crew.CrewedShipEvent;
+import com.toin.piratesableseas.api.crew.*;
 import com.toin.piratesableseas.hull.*;
 import com.toin.piratesableseas.navigation.CrewRig;
 import com.toin.piratesableseas.ocean.*;

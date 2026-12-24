@@ -18,7 +18,11 @@ public final class SurfWater {
         private final SurfTrain[] trains = {new SurfTrain(), new SurfTrain()};
         private final OceanConfig[] winds = new OceanConfig[2];
         private int turn;
-        final SurfMotion.Sample spare = new SurfMotion.Sample();
+        /** The last answer. One creature asks about the same place up to six times in a tick. */
+        private final SurfMotion.Sample last = new SurfMotion.Sample();
+        private double lastX, lastZ, lastSeconds = Double.NaN;
+        private SurfTile lastTile;
+        private boolean lastFound;
 
         SurfTrain train(double x, double z, double seconds) {
             var wind = RegionalSea.config(x, z);
@@ -64,15 +68,18 @@ public final class SurfWater {
 
     public static double height(Level level, double x, double z, long tick, float partial) {
         var side = side(level);
-        return side != null && sample(side, x, z, (tick + (double) partial) / GerstnerOcean.TICKS_PER_SECOND, side.spare) ? side.spare.height : 0;
+        return side != null && sample(side, x, z, (tick + (double) partial) / GerstnerOcean.TICKS_PER_SECOND) ? side.last.height : 0;
     }
 
     /** False, and nothing to add, out of reach of the surf. */
     public static boolean sample(Level level, double x, double z, long tick, float partial, SurfMotion.Sample out) {
         var side = side(level);
-        if (side != null && sample(side, x, z, (tick + (double) partial) / GerstnerOcean.TICKS_PER_SECOND, out)) return true;
-        out.clear();
-        return false;
+        if (side == null || !sample(side, x, z, (tick + (double) partial) / GerstnerOcean.TICKS_PER_SECOND)) {
+            out.clear();
+            return false;
+        }
+        out.copy(side.last);
+        return true;
     }
 
     /** Whether any wave can reach this box. Asks for the squares it does not know yet. */
@@ -86,10 +93,15 @@ public final class SurfWater {
         return any;
     }
 
-    private static boolean sample(Side side, double x, double z, double seconds, SurfMotion.Sample out) {
-        int ix = (int) Math.floor(x), iz = (int) Math.floor(z);
-        var tile = tile(side, ix, iz);
-        return tile != null && SurfMotion.sample(tile, side.train(x, z, seconds), x, z, SurfConfig.current(), out);
+    private static boolean sample(Side side, double x, double z, double seconds) {
+        var tile = tile(side, (int) Math.floor(x), (int) Math.floor(z));
+        if (tile == null) return false;
+        if (x == side.lastX && z == side.lastZ && seconds == side.lastSeconds && tile == side.lastTile) return side.lastFound;
+        side.lastX = x;
+        side.lastZ = z;
+        side.lastSeconds = seconds;
+        side.lastTile = tile;
+        return side.lastFound = SurfMotion.sample(tile, side.train(x, z, seconds), x, z, SurfConfig.current(), side.last);
     }
 
     /** The swash under somebody's feet. False on dry sand, or if they are not standing on it. */

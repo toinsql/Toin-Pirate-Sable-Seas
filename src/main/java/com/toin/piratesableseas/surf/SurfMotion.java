@@ -21,6 +21,21 @@ public final class SurfMotion {
             height = rise = slopeX = slopeZ = flowX = flowZ = boreX = boreZ = breaking = crest = toX = toZ = 0;
         }
 
+        void copy(Sample o) {
+            height = o.height;
+            rise = o.rise;
+            slopeX = o.slopeX;
+            slopeZ = o.slopeZ;
+            flowX = o.flowX;
+            flowZ = o.flowZ;
+            boreX = o.boreX;
+            boreZ = o.boreZ;
+            breaking = o.breaking;
+            crest = o.crest;
+            toX = o.toX;
+            toZ = o.toZ;
+        }
+
         /** Where the tables are being read: a corner and the weights of the four around that place. */
         private int c;
         private double a, b, d, e;
