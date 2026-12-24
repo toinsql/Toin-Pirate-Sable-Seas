@@ -242,6 +242,26 @@ public final class WaterTrials {
         var bus=net.neoforged.neoforge.common.NeoForge.EVENT_BUS;
         bus.addListener(net.neoforged.bus.api.EventPriority.HIGHEST,false,net.neoforged.neoforge.event.tick.ServerTickEvent.Pre.class,pre);
         bus.addListener(net.neoforged.bus.api.EventPriority.LOWEST,false,net.neoforged.neoforge.event.tick.ServerTickEvent.Post.class,post);
+        // Who takes the time: looks at the server thread every other millisecond.
+        var seen=List.of(new HashMap<String,Integer>(),new HashMap<String,Integer>());
+        int[] looks={0,0};
+        var thread=Thread.currentThread();
+        var spy=new Thread(()->{
+            while(now[0]<2100) {
+                int t=now[0],k=t<1500?0:1;
+                if(t>900 && (t<1500 || t>1600)) {
+                    var names=new HashSet<String>();
+                    boolean rests=false;
+                    for(var f:thread.getStackTrace()) {
+                        rests|=f.getMethodName().equals("sleep");
+                        if(f.getClassName().startsWith("com.toin") || f.getClassName().startsWith("dev.ryanhcode")) names.add(f.getClassName().replaceAll(".*\\.","")+"."+f.getMethodName());
+                    }
+                    if(!rests) { looks[k]++; for(var n:names) seen.get(k).merge(n,1,Integer::sum); }
+                }
+                try { Thread.sleep(2); } catch(InterruptedException stop) { return; }
+            }
+        },"olheiro");
+        spy.setDaemon(true); spy.start();
         run(test,2100,t->{
             // The same ships and giants once more, on the ocean as it was before.
             if(t==1500) set("enabled",false);
@@ -257,6 +277,8 @@ public final class WaterTrials {
             if(t<2100) return;
             set("enabled",true);
             for(int i=0;i<2;i++) { var all=tick.get(i); Collections.sort(all); say("peso: servidor inteiro %s agua viva, mediana %.2f p95 %.2f pico %.2f ms por tique",i==0?"com":"sem",all.get(all.size()/2),all.get(all.size()*95/100),all.getLast()); }
+            for(int k=0;k<2;k++) { int all=looks[k]; double mean=tick.get(k).stream().mapToDouble(x->x).average().orElse(0); int j=k;
+                seen.get(k).entrySet().stream().sorted((a,b)->b.getValue()-a.getValue()).limit(48).forEach(e->say("quem %s %.2f ms %s",j==0?"com":"sem",e.getValue()*mean/all,e.getKey())); }
             say("peso: no pior momento %.0f us por tique com %.0f pedacos, crista de %.2f",worst[0],worst[1],worst[2]);
             for(var g:beasts) g.discard();
             for(var s:ships) { s.disband(); OpenSea.drop(s.ship); }
