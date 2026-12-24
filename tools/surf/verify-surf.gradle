@@ -1,0 +1,27 @@
+// ./gradlew -I tools/surf/verify-surf.gradle runSurfGallery -Pscene=praia --no-daemon
+// -Piris instala Sodium e Iris (sem shader).
+gradle.beforeProject { project ->
+    project.pluginManager.withPlugin('net.neoforged.moddev') {
+        project.sourceSets.main.java.srcDir('tools/surf/game')
+        def dir = project.layout.buildDirectory.dir('surf-gallery')
+        def mods = project.tasks.register('prepareSurfGallery', Copy) {
+            from('run/mods') {
+                include 'create*.jar', 'sable*.jar', 'player-animation*.jar'
+                if(project.hasProperty('iris')) include 'sodium*.jar', 'iris*.jar'
+            }
+            into(dir.map { it.dir('mods') })
+            doLast {
+                def game = dir.get()
+                game.dir('config').asFile.mkdirs()
+                game.file('config/fml.toml').asFile.text = 'earlyWindowControl = false\n'
+                game.file('options.txt').asFile.text = 'tutorialStep:none\nonboardAccessibility:false\npauseOnLostFocus:false\nrenderDistance:9\nsimulationDistance:6\nguiScale:2\nmaxFps:120\nenableVsync:false\n'
+            }
+        }
+        project.neoForge.runs.create('surfGallery') {
+            client()
+            gameDirectory.set(dir)
+            systemProperty('sableseas.surfGallery', project.findProperty('scene')?.toString() ?: 'praia')
+            taskBefore(mods)
+        }
+    }
+}

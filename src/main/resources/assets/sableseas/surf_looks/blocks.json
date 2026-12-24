@@ -1,0 +1,15 @@
+{
+  "looks": [
+    {"blocks": ["#minecraft:sand", "#c:sands", "#minecraft:concrete_powder", "minecraft:suspicious_sand", "minecraft:soul_sand"], "darken": 0.42, "gloss": 0.62},
+    {"blocks": ["#c:gravels", "minecraft:gravel", "minecraft:suspicious_gravel", "minecraft:clay"], "darken": 0.36, "gloss": 0.55},
+    {"blocks": ["#minecraft:dirt", "minecraft:farmland", "minecraft:dirt_path", "minecraft:soul_soil"], "becomes": "minecraft:block/mud", "cover": 0.94, "darken": 0.12, "gloss": 0.55},
+    {"blocks": ["minecraft:mud", "minecraft:muddy_mangrove_roots", "minecraft:packed_mud"], "darken": 0.14, "gloss": 0.60},
+    {"blocks": ["#minecraft:planks", "#minecraft:logs", "#minecraft:wooden_slabs", "#minecraft:wooden_stairs"], "darken": 0.34, "gloss": 0.35},
+    {"blocks": ["#minecraft:wool", "#minecraft:wool_carpets"], "darken": 0.40, "gloss": 0.05},
+    {"blocks": ["#minecraft:base_stone_overworld", "#c:stones", "#c:cobblestones", "#minecraft:stone_bricks"], "darken": 0.28, "gloss": 0.50},
+    {"blocks": ["#c:sandstone/blocks", "minecraft:sandstone", "minecraft:red_sandstone"], "darken": 0.32, "gloss": 0.35},
+    {"blocks": ["#minecraft:leaves", "minecraft:prismarine", "minecraft:prismarine_bricks", "minecraft:dark_prismarine"], "darken": 0.12, "gloss": 0.40},
+    {"blocks": ["#c:glass_blocks", "#minecraft:ice", "#c:storage_blocks/iron", "#c:storage_blocks/gold", "#c:storage_blocks/copper", "#c:glazed_terracottas"], "darken": 0.04, "gloss": 0.80},
+    {"blocks": ["#minecraft:snow", "minecraft:magma_block", "minecraft:lava"], "darken": 0.0, "gloss": 0.0}
+  ]
+}

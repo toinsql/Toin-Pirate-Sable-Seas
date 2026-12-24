@@ -1,0 +1,67 @@
+package com.toin.piratesableseas.surf;
+
+/**
+ * The surf as plain functions of place and time. Nothing here is accumulated or sent over the network:
+ * whoever knows the terrain and the world time gets the same wave. The shaders repeat the marked constants.
+ */
+public final class SurfMath {
+    public static final double GRAVITY = 9.81;
+    /** Blocks from the beach where the swell starts to feel it, and where it is fully up. */
+    public static final double FEEL = 44, GROWN = 26;
+    /** Height over depth at which a crest falls. */
+    public static final double BREAKING = 0.74;
+    /** Extra run, in blocks, spent on climbing one block. */
+    public static final double CLIMB = 3.1;
+
+    private SurfMath() {}
+
+    public static double smooth(double a, double b, double x) {
+        double t = Math.clamp((x - a) / (b - a), 0.0, 1.0);
+        return t * t * (3 - 2 * t);
+    }
+
+    /** Crest speed. Shallow water slows it, which bunches the waves up and turns them to face the beach. */
+    public static double speed(double depth) {
+        return Math.clamp(0.52 * Math.sqrt(GRAVITY * Math.max(depth, 0)), 1.5, 4.4);
+    }
+
+    /** Green's law: the same energy in less water stands taller. */
+    public static double growth(double depth) {
+        return Math.sqrt(Math.sqrt(7 / Math.clamp(depth, 0.7, 7.0)));
+    }
+
+    public static double shoaling(double depth) {
+        return growth(depth) / (BREAKING * Math.max(depth, 0.7));
+    }
+
+    /** Height left in a broken wave rolling over this depth. */
+    public static double boreHeight(double depth) {
+        return 0.16 + 0.44 * Math.min(depth, 3.2);
+    }
+
+    /** Uneven crests: each wave is taller in some places than in others. Repeated in surf.glsl. */
+    public static double unevenness(double x, double z, double seed) {
+        return 1 + 0.17 * Math.sin(x * 0.083 + z * 0.047 + seed * 2.1)
+                + 0.15 * Math.sin(z * 0.091 - x * 0.039 + seed * 3.7)
+                + 0.09 * Math.sin((x + z) * 0.23 + seed * 5.3);
+    }
+
+    /** How much of the swell reaches a shore facing this way. The lee side keeps a third. */
+    public static double exposure(double toX, double toZ, double swellX, double swellZ) {
+        return 0.68 + 0.32 * (toX * swellX + toZ * swellZ);
+    }
+
+    /** Farthest run of a swash, in blocks over flat ground. Repeated in surf.glsl. */
+    public static double reach(double height) {
+        return height <= 0.12 ? 0 : 0.6 + 3.6 * height;
+    }
+
+    /** Fraction of that run covered after some seconds: a fast rush up and a slower return. Repeated in surf.glsl. */
+    public static double rush(double age) {
+        if (age <= 0 || age >= UP + DOWN) return 0;
+        double t = age < UP ? 1 - age / UP : (age - UP) / DOWN;
+        return 1 - t * t;
+    }
+
+    public static final double UP = 1.5, DOWN = 3.7;
+}

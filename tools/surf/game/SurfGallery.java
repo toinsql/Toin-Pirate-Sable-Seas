@@ -1,0 +1,303 @@
+package com.toin.piratesableseas.client;
+
+import com.toin.piratesableseas.surf.*;
+import java.util.*;
+import java.util.function.Consumer;
+import net.minecraft.client.*;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.*;
+import net.minecraft.tags.BiomeTags;
+import net.minecraft.world.*;
+import net.minecraft.world.level.*;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+/** Praias de um mundo de verdade, fotografadas e medidas. Só entra no jogo pela tarefa runSurfGallery. */
+@EventBusSubscriber(modid = "sableseas", value = Dist.CLIENT)
+public final class SurfGallery {
+    private static final String SCENE = System.getProperty("sableseas.surfGallery", "");
+    private static final long BORN = System.nanoTime();
+    private static final ArrayDeque<String> wanted = new ArrayDeque<>();
+    private static final TreeMap<Long, List<Consumer<ServerLevel>>> script = new TreeMap<>();
+    private static boolean entered, built, framed;
+    private static volatile boolean finished;
+    private static long begun;
+    private static final List<BlockPos> tries = new ArrayList<>();
+    /** Shoreline found: position and unit vector towards the sea. */
+    private static Coast coast;
+    private static Vec3 eye, aim;
+
+    private record Coast(int x, int z, int dx, int dz, double score) {}
+
+    static void say(String text) { System.out.println("ONDAS " + text); }
+    private static void at(long tick, Consumer<ServerLevel> act) { script.computeIfAbsent(tick, k -> new ArrayList<>()).add(act); }
+    private static void shot(long tick, String name) { at(tick, l -> { synchronized (wanted) { wanted.add(name); } }); }
+
+    @SubscribeEvent public static void client(ClientTickEvent.Post event) {
+        if (SCENE.isEmpty()) return;
+        var mc = Minecraft.getInstance();
+        if (System.nanoTime() - BORN > 2_200_000_000_000L) { say("tempo esgotado"); mc.stop(); return; }
+        mc.options.pauseOnLostFocus = false;
+        if (!entered && mc.screen instanceof TitleScreen && mc.getOverlay() == null) {
+            entered = true;
+            say("maquina " + Runtime.getRuntime().availableProcessors() + " nucleos, " + org.lwjgl.opengl.GL11.glGetString(org.lwjgl.opengl.GL11.GL_RENDERER));
+            mc.createWorldOpenFlows().createFreshLevel("Ondas-" + System.currentTimeMillis(),
+                    new LevelSettings("Ondas", GameType.SPECTATOR, false, Difficulty.PEACEFUL, true, new GameRules(), WorldDataConfiguration.DEFAULT),
+                    new WorldOptions(771L, false, false), WorldPresets::createNormalWorldDimensions, mc.screen);
+            return;
+        }
+        if (mc.player != null) mc.options.hideGui = true;
+        if (finished) mc.stop();
+    }
+
+    @SubscribeEvent public static void frame(RenderFrameEvent.Post event) {
+        if (SCENE.isEmpty()) return;
+        var mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null) return;
+        Measure.frame();
+        String name;
+        synchronized (wanted) { name = wanted.poll(); }
+        if (name == null) return;
+        var m = SurfRenderer.MESHER;
+        Screenshot.grab(mc.gameDirectory, SCENE + "-" + name + ".png", mc.getMainRenderTarget(), c -> say(String.format(Locale.ROOT,
+                "foto %s fps %d tiles %d cristas %d fatias %d espuma %d malha %.2f ms desenho %.2f ms", name, mc.getFps(),
+                SurfWorld.FIELD.tiles().size(), m.frames, m.slices, m.quads, SurfRenderer.meshNanos / 1e6, SurfRenderer.drawNanos / 1e6)));
+    }
+
+    @SubscribeEvent public static void server(ServerTickEvent.Post event) {
+        if (SCENE.isEmpty() || finished) return;
+        var level = event.getServer().overworld();
+        var players = event.getServer().getPlayerList().getPlayers();
+        if (players.isEmpty()) return;
+        var player = players.getFirst();
+        if (!built) {
+            built = true;
+            rule(level, GameRules.RULE_DOMOBSPAWNING);
+            rule(level, GameRules.RULE_WEATHER_CYCLE);
+            rule(level, GameRules.RULE_DAYLIGHT);
+            level.setDayTime(3200);
+            player.setGameMode(GameType.SPECTATOR);
+            candidates(level);
+            next(level, player);
+            return;
+        }
+        long t = level.getGameTime() - begun;
+        if (coast == null) {
+            if (t < 120) return;
+            coast = search(level, player.blockPosition());
+            if (coast == null || coast.score < 0.45 && !tries.isEmpty()) {
+                say("sem praia boa em " + player.blockPosition().toShortString() + " nota " + (coast == null ? 0 : coast.score));
+                if (coast != null && (best == null || coast.score > best.score)) best = coast;
+                coast = null;
+                if (!tries.isEmpty()) { next(level, player); return; }
+                coast = best;
+                if (coast == null) { say("nenhuma praia"); finished = true; return; }
+            }
+            say("praia " + coast);
+            begun = level.getGameTime();
+            stand(-2, 2.2, -10, 10, 1.2, 14);
+            scene();
+            return;
+        }
+        while (!script.isEmpty() && script.firstKey() <= t) for (var act : script.pollFirstEntry().getValue()) {
+            try { act.accept(level); } catch (RuntimeException broken) { say("cena falhou " + broken); broken.printStackTrace(); finished = true; }
+        }
+        if (eye != null) {
+            var d = aim.subtract(eye);
+            player.teleportTo(level, eye.x, eye.y - player.getEyeHeight(), eye.z, (float) Math.toDegrees(Math.atan2(-d.x, d.z)),
+                    (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z))));
+        }
+        if (script.isEmpty()) {
+            boolean left;
+            synchronized (wanted) { left = !wanted.isEmpty(); }
+            if (!left) finished = true;
+        }
+    }
+    private static Coast best;
+
+    private static void rule(ServerLevel l, GameRules.Key<GameRules.BooleanValue> key) {
+        l.getGameRules().getRule(key).set(false, l.getServer());
+    }
+
+    private static void next(ServerLevel l, ServerPlayer p) {
+        var to = tries.removeFirst();
+        p.teleportTo(l, to.getX(), 90, to.getZ(), 0, 30);
+        begun = l.getGameTime();
+    }
+
+    /** Beaches of the world's biome map, a few hundred blocks apart. */
+    private static void candidates(ServerLevel l) {
+        boolean stony = SCENE.equals("falesia");
+        for (int i = 0; i < 14; i++) {
+            double a = i * 2.399, r = 500 + 420 * i;
+            var from = new BlockPos((int) (Math.cos(a) * r), 63, (int) (Math.sin(a) * r));
+            var found = l.findClosestBiome3d(b -> stony ? b.is(ResourceKey.create(Registries.BIOME, ResourceLocation.withDefaultNamespace("stony_shore")))
+                    : b.is(BiomeTags.IS_BEACH) && !b.is(ResourceKey.create(Registries.BIOME, ResourceLocation.withDefaultNamespace("snowy_beach"))), from, 900, 32, 64);
+            if (found != null && tries.stream().noneMatch(p -> p.distManhattan(found.getFirst()) < 200)) tries.add(found.getFirst().atY(63));
+        }
+        say("candidatas " + tries.size());
+        if (tries.isEmpty()) finished = true;
+    }
+
+    private static int depth(ServerLevel l, int x, int z) {
+        for (int d = 0; d < 12; d++) if (!l.getFluidState(new BlockPos(x, 62 - d, z)).is(Fluids.WATER)) return d;
+        return 12;
+    }
+
+    /** A gentle beach with open sea in front of it. */
+    private static Coast search(ServerLevel l, BlockPos c) {
+        Coast top = null;
+        for (int x = c.getX() - 72; x <= c.getX() + 72; x += 3) for (int z = c.getZ() - 72; z <= c.getZ() + 72; z += 3) {
+            if (depth(l, x, z) != 0 || l.getBlockState(new BlockPos(x, 62, z)).isAir()) continue;
+            for (int side = 0; side < 4; side++) {
+                int dx = side == 0 ? 1 : side == 1 ? -1 : 0, dz = side == 2 ? 1 : side == 3 ? -1 : 0;
+                if (depth(l, x + dx, z + dz) == 0) continue;
+                double score = 0;
+                for (int k = 2; k <= 44; k += 3) {
+                    int d = depth(l, x + dx * k, z + dz * k);
+                    score += d == 0 ? -0.10 : k < 20 && d <= 5 ? 0.055 : k >= 20 && d >= 4 ? 0.045 : 0.015;
+                }
+                for (int side2 = -24; side2 <= 24; side2 += 8) for (int k = 1; k <= 7; k += 2) {
+                    int px = x - dx * k + dz * side2, pz = z - dz * k + dx * side2;
+                    if (l.getBlockState(new BlockPos(px, 62, pz)).is(Blocks.SAND) && l.getBlockState(new BlockPos(px, 64, pz)).isAir()) score += 0.012;
+                    if (depth(l, x + dx * (k + 6) + dz * side2, z + dz * (k + 6) + dx * side2) > 0) score += 0.006;
+                }
+                if (top == null || score > top.score) top = new Coast(x, z, dx, dz, score);
+            }
+        }
+        return top;
+    }
+
+    /** Camera and target as blocks out to sea, height over the sea plane, and blocks along the beach. */
+    private static void stand(double out, double up, double along, double out2, double up2, double along2) {
+        eye = place(out, up, along);
+        aim = place(out2, up2, along2);
+    }
+    private static Vec3 place(double out, double up, double along) {
+        return new Vec3(coast.x + 0.5 + coast.dx * out - coast.dz * along, 63 + up, coast.z + 0.5 + coast.dz * out + coast.dx * along);
+    }
+    private static void look(long tick, double out, double up, double along, double out2, double up2, double along2) {
+        at(tick, l -> stand(out, up, along, out2, up2, along2));
+    }
+    /** One whole wave: a picture every second for nine seconds. */
+    private static void series(long tick, String name, int count, int every) {
+        for (int i = 0; i < count; i++) shot(tick + (long) i * every, name + (char) ('a' + i));
+    }
+
+    private static void scene() {
+        at(200, l -> say(String.format(Locale.ROOT, "leitura %d chunks %.1f ms, %d tiles resolvidos em %.1f ms, fora da thread do jogo",
+                SurfWorld.chunksRead, SurfWorld.readNanos / 1e6, SurfWorld.tilesSolved, SurfWorld.solveNanos / 1e6)));
+        switch (SCENE) {
+            case "praia", "falesia" -> {
+                look(1, -3, 2.4, -12, 9, 1.0, 10);
+                series(320, "beira", 9, 20);
+                look(520, 24, 3.4, -16, 4, 1.2, 6);
+                series(560, "mar", 9, 20);
+                look(760, -14, 17, -18, 10, 0, 12);
+                series(800, "alto", 9, 20);
+                look(1000, -2.5, 1.0, 0, 6, 0.4, 3);
+                series(1030, "areia", 9, 20);
+            }
+            case "terra" -> {
+                at(20, SurfGallery::patchwork);
+                look(1, -9, 4.6, 0, 2, 0, 0);
+                series(320, "blocos", 9, 20);
+                look(520, -3, 2.0, -14, -2, 0, 6);
+                series(560, "lado", 9, 20);
+            }
+            case "clima" -> {
+                look(1, -3, 2.6, -12, 9, 1.2, 10);
+                at(5, l -> l.setDayTime(12700));
+                series(320, "tarde", 5, 34);
+                at(500, l -> l.setDayTime(17500));
+                series(560, "noite", 5, 34);
+                at(740, l -> { l.setDayTime(5000); l.setWeatherParameters(0, 100000, true, true); });
+                series(1100, "tempestade", 5, 34);
+            }
+            case "medida" -> {
+                look(1, -3, 2.4, -12, 9, 1.0, 10);
+                Measure.plan();
+            }
+            default -> say("cena desconhecida " + SCENE);
+        }
+    }
+
+    /** A strip of beach in other materials: grass, dirt, stone, planks, wool, gravel and concrete. */
+    private static void patchwork(ServerLevel l) {
+        var blocks = List.of(Blocks.GRASS_BLOCK, Blocks.DIRT, Blocks.STONE_BRICKS, Blocks.OAK_PLANKS, Blocks.WHITE_WOOL, Blocks.GRAVEL,
+                Blocks.LIGHT_BLUE_CONCRETE, Blocks.COARSE_DIRT);
+        for (int along = -16; along < 16; along++) for (int in = 0; in < 14; in++) {
+            var at = BlockPos.containing(place(-in, 0, along));
+            for (int y = 66; y >= 61; y--) {
+                var p = at.atY(y);
+                if (l.getBlockState(p).isCollisionShapeFullBlock(l, p)) l.setBlock(p, blocks.get(Math.floorDiv(along + 16, 4) % blocks.size()).defaultBlockState(), 3);
+            }
+        }
+        say("blocos trocados");
+    }
+
+    /** The same view with and without the surf, taken in turns so the machine's mood hits both. */
+    private static final class Measure {
+        private static final long[][] frames = new long[2][20000];
+        private static final long[] mesh = new long[20000], draw = new long[20000];
+        private static final int[] count = new int[2];
+        private static volatile int mode = -1;
+        private static long before;
+
+        static void plan() {
+            long t = 400;
+            for (int round = 0; round < 6; round++) for (int on = 1; on >= 0; on--) {
+                int now = on;
+                at(t, l -> { mode = -1; enable(now == 1); });
+                at(t + 200, l -> mode = now);
+                t += 600;
+            }
+            shot(t - 610, "sem");
+            at(t, l -> { mode = -1; report(); });
+        }
+
+        private static void enable(boolean on) {
+            try {
+                var field = SurfConfig.class.getDeclaredField("enabled");
+                field.setAccessible(true);
+                @SuppressWarnings("unchecked") var value = (net.neoforged.neoforge.common.ModConfigSpec.BooleanValue) field.get(null);
+                value.set(on);
+            } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
+        }
+
+        static void frame() {
+            long now = System.nanoTime(), spent = now - before;
+            before = now;
+            int m = mode;
+            if (m < 0 || count[m] == 20000) return;
+            if (m == 1) { mesh[count[1]] = SurfRenderer.meshNanos; draw[count[1]] = SurfRenderer.drawNanos; }
+            frames[m][count[m]++] = spent;
+        }
+
+        private static void report() {
+            for (int m = 1; m >= 0; m--) line(m == 1 ? "quadro com ondas" : "quadro sem ondas", frames[m], count[m]);
+            line("malha por quadro", mesh, count[1]);
+            line("envio por quadro", draw, count[1]);
+        }
+
+        private static void line(String name, long[] v, int n) {
+            var s = Arrays.copyOf(v, n);
+            Arrays.sort(s);
+            if (n == 0) { say(name + " sem amostras"); return; }
+            say(String.format(Locale.ROOT, "medida %s: %d amostras, mediana %.3f ms, p95 %.3f ms", name, n, s[n / 2] / 1e6, s[(int) (n * 0.95)] / 1e6));
+        }
+    }
+}

@@ -1,0 +1,412 @@
+package com.toin.piratesableseas.surf;
+
+import java.util.Arrays;
+
+/**
+ * Turns terrain into surf: marches crests outwards from a rounded shoreline at the speed the depth allows,
+ * then walks back in to find where each one has room to grow and where it has to break.
+ * Owns its scratch memory, so keep one per thread.
+ */
+public final class SurfSolver {
+    /** Blocks read around a tile. Nothing farther can change it. */
+    public static final int MARGIN = 48;
+    public static final int W = SurfTile.SIZE + 2 * MARGIN;
+    private static final double SEA_LIMIT = MARGIN - 2;
+    private static final double LAND_LIMIT = 13;
+    private static final double LAND_SPEED = 1.5;
+    /** The sheet of the swash starts this far out, and the still water lies a ninth of a block under the sea plane. */
+    private static final double SHALLOWS = 4;
+    private static final float STILL = -1 / 9f;
+    private static final float FAR = Float.POSITIVE_INFINITY;
+
+    private final float[] wet = new float[W * W], bed = new float[W * W], swap = new float[W * W];
+    private final float[] time = new float[W * W], along = new float[W * W];
+    private final float[] reach = new float[W * W], shoaling = new float[W * W], open = new float[W * W];
+    private final float[] energy = new float[W * W], climb = new float[W * W];
+    private final int[] parent = new int[W * W], second = new int[W * W];
+    private final float[] share = new float[W * W];
+    private final boolean[] done = new boolean[W * W];
+    private final int[] order = new int[W * W];
+    private final Heap heap = new Heap(W * W * 2);
+
+    /** Reads a window of {@link #W} columns that starts {@link #MARGIN} blocks before the tile. */
+    public SurfTile solve(SurfTerrain in, int tileX, int tileZ) {
+        var tile = new SurfTile(tileX, tileZ);
+        Arrays.fill(tile.time, Float.NaN);
+        if (!mixed(in)) {
+            tile.bins();
+            return tile;
+        }
+        shoreline(in);
+        Arrays.fill(time, FAR);
+        Arrays.fill(done, false);
+        int sea = march(true, 0);
+        int all = march(false, sea);
+        approach(in, sea);
+        inland(sea, all);
+        round();
+        corners(tile);
+        swash(in, tile, sea, all);
+        tile.bins();
+        return tile;
+    }
+
+    private static boolean mixed(SurfTerrain in) {
+        boolean dry = false, water = false;
+        for (byte d : in.depth) {
+            dry |= d == 0;
+            water |= d > 0;
+        }
+        return dry && water;
+    }
+
+    /** Blurs the block edges, so lone posts and single notches do not bend the waves. */
+    private void shoreline(SurfTerrain in) {
+        for (int i = 0; i < W * W; i++) {
+            boolean water = in.depth[i] != 0;
+            wet[i] = water ? 1 : 0;
+            bed[i] = in.depth[i] < 0 ? 8 : in.depth[i];
+        }
+        for (int pass = 0; pass < 2; pass++) {
+            blur(wet);
+            blur(bed);
+        }
+        for (int i = 0; i < W * W; i++) bed[i] = wet[i] > 0.05f ? Math.max(0.6f, bed[i] / wet[i]) : 0.6f;
+        blur(bed);
+    }
+
+    /** Five-tap binomial in both directions. */
+    private void blur(float[] v) {
+        for (int x = 0; x < W; x++) for (int z = 0; z < W; z++) {
+            int row = x * W;
+            swap[row + z] = (v[row + Math.max(z - 2, 0)] + v[row + Math.min(z + 2, W - 1)]
+                    + 4 * (v[row + Math.max(z - 1, 0)] + v[row + Math.min(z + 1, W - 1)]) + 6 * v[row + z]) / 16;
+        }
+        for (int x = 0; x < W; x++) {
+            int a = Math.max(x - 2, 0) * W, b = Math.max(x - 1, 0) * W, c = x * W;
+            int d = Math.min(x + 1, W - 1) * W, e = Math.min(x + 2, W - 1) * W;
+            for (int z = 0; z < W; z++)
+                v[c + z] = (swap[a + z] + swap[e + z] + 4 * (swap[b + z] + swap[d + z]) + 6 * swap[c + z]) / 16;
+        }
+    }
+
+    private boolean side(int i, boolean sea) {
+        return wet[i] > 0.5f == sea;
+    }
+
+    /** Fast marching away from the half-wet contour. Returns the end of the accepted cells in {@link #order}. */
+    private int march(boolean sea, int count) {
+        heap.clear();
+        for (int x = 1; x < W - 1; x++) for (int z = 1; z < W - 1; z++) {
+            int i = x * W + z;
+            if (!side(i, sea)) continue;
+            double inverse = 0;
+            for (int axis = 0; axis < 2; axis++) {
+                int step = axis == 0 ? W : 1;
+                double near = Double.POSITIVE_INFINITY;
+                for (int n = i - step; n <= i + step; n += 2 * step)
+                    if (!side(n, sea)) near = Math.min(near, (wet[i] - 0.5) / (wet[i] - wet[n]));
+                if (near < 2) inverse += 1 / Math.max(1e-4, near * near);
+            }
+            if (inverse == 0) continue;
+            along[i] = (float) (1 / Math.sqrt(inverse));
+            time[i] = (float) (along[i] / pace(i, sea));
+            parent[i] = second[i] = -1;
+            heap.push(time[i], i);
+        }
+        double limit = sea ? SEA_LIMIT : LAND_LIMIT;
+        while (!heap.isEmpty()) {
+            float key = heap.key();
+            int i = heap.pop();
+            if (done[i] || key > time[i]) continue;
+            done[i] = true;
+            order[count++] = i;
+            if (along[i] > limit) continue;
+            int x = i / W, z = i % W;
+            if (x > 0) relax(i - W, sea);
+            if (x < W - 1) relax(i + W, sea);
+            if (z > 0) relax(i - 1, sea);
+            if (z < W - 1) relax(i + 1, sea);
+        }
+        return count;
+    }
+
+    private double pace(int i, boolean sea) {
+        return sea ? SurfMath.speed(bed[i]) : LAND_SPEED;
+    }
+
+    private void relax(int i, boolean sea) {
+        if (done[i] || !side(i, sea)) return;
+        int x = i / W, z = i % W;
+        int nx = nearest(x > 0 ? i - W : -1, x < W - 1 ? i + W : -1, sea);
+        int nz = nearest(z > 0 ? i - 1 : -1, z < W - 1 ? i + 1 : -1, sea);
+        double slow = 1 / pace(i, sea);
+        double tx = nx < 0 ? FAR : time[nx], tz = nz < 0 ? FAR : time[nz];
+        double t = Math.abs(tx - tz) < slow
+                ? (tx + tz + Math.sqrt(2 * slow * slow - (tx - tz) * (tx - tz))) / 2 : Math.min(tx, tz) + slow;
+        if (t >= time[i]) return;
+        double wx = nx < 0 ? 0 : Math.max(0, t - tx) / slow, wz = nz < 0 ? 0 : Math.max(0, t - tz) / slow;
+        double sum = wx + wz;
+        time[i] = (float) t;
+        along[i] = (float) (((wx > 0 ? wx * along[nx] : 0) + (wz > 0 ? wz * along[nz] : 0) + 1) / sum);
+        boolean first = wx >= wz;
+        parent[i] = first ? nx : nz;
+        second[i] = Math.min(wx, wz) > 0 ? first ? nz : nx : -1;
+        share[i] = (float) (Math.max(wx, wz) / sum);
+        heap.push((float) t, i);
+    }
+
+    private int nearest(int a, int b, boolean sea) {
+        boolean useA = a >= 0 && done[a] && side(a, sea), useB = b >= 0 && done[b] && side(b, sea);
+        return useA && (!useB || time[a] <= time[b]) ? a : useB ? b : -1;
+    }
+
+    /** From the far end of every path back to the beach: room to grow, shallowest water met, open sea or not. */
+    private void approach(SurfTerrain in, int sea) {
+        for (int k = 0; k < sea; k++) {
+            int i = order[k];
+            reach[i] = along[i];
+            shoaling[i] = (float) SurfMath.shoaling(bed[i]);
+            open[i] = in.ocean[i] ? 1 : 0;
+        }
+        for (int k = sea - 1; k >= 0; k--) {
+            int i = order[k];
+            for (int n = 0; n < 2; n++) {
+                int p = n == 0 ? parent[i] : second[i];
+                if (p < 0 || n == 1 && share[i] > 0.7f) continue;
+                reach[p] = Math.max(reach[p], reach[i]);
+                // Past a reef the wave slowly gathers itself again.
+                shoaling[p] = Math.max(shoaling[p], shoaling[i] * 0.975f);
+                open[p] = Math.max(open[p], open[i]);
+            }
+        }
+        for (int k = 0; k < sea; k++) {
+            int i = order[k];
+            energy[i] = (float) SurfMath.smooth(11, 30, reach[i]) * open[i];
+        }
+    }
+
+    /** Dry cells inherit the surf of the shore in front of them. */
+    private void inland(int sea, int all) {
+        for (int k = sea; k < all; k++) {
+            int i = order[k];
+            time[i] = -time[i];
+            along[i] = -along[i];
+        }
+        for (int k = sea; k < all; k++) {
+            int i = order[k];
+            if (parent[i] < 0) {
+                float best = 0;
+                int x = i / W, z = i % W;
+                for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
+                    int nx = x + dx, nz = z + dz;
+                    if (nx < 0 || nz < 0 || nx >= W || nz >= W) continue;
+                    int n = nx * W + nz;
+                    if (done[n] && wet[n] > 0.5f) best = Math.max(best, energy[n]);
+                }
+                energy[i] = best;
+            } else {
+                energy[i] = second[i] < 0 ? energy[parent[i]]
+                        : share[i] * energy[parent[i]] + (1 - share[i]) * energy[second[i]];
+            }
+        }
+    }
+
+    /** One light blur over the solved cells hides the grid without moving the shoreline. */
+    private void round() {
+        ease(time);
+        ease(time);
+        ease(along);
+        for (int i = 0; i < 3; i++) ease(energy);
+        ease(shoaling);
+    }
+
+    private void ease(float[] v) {
+        System.arraycopy(v, 0, swap, 0, v.length);
+        for (int x = 1; x < W - 1; x++) for (int z = 1; z < W - 1; z++) {
+            int i = x * W + z;
+            if (!done[i]) continue;
+            double sum = 4 * swap[i], weight = 4;
+            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+                int n = i + dx * W + dz;
+                if (n == i || !done[n] || v == shoaling && wet[n] <= 0.5f) continue;
+                double w = dx == 0 || dz == 0 ? 2 : 1;
+                sum += w * swap[n];
+                weight += w;
+            }
+            v[i] = (float) (sum / weight);
+        }
+    }
+
+    private void corners(SurfTile tile) {
+        for (int x = 0; x < SurfTile.N; x++) for (int z = 0; z < SurfTile.N; z++) {
+            int c = SurfTile.corner(x, z);
+            int i11 = (x + MARGIN) * W + z + MARGIN, i10 = i11 - 1, i01 = i11 - W, i00 = i01 - 1;
+            if (!done[i00] || !done[i01] || !done[i10] || !done[i11]) continue;
+            float t = (time[i00] + time[i01] + time[i10] + time[i11]) / 4;
+            float gx = time[i10] + time[i11] - time[i00] - time[i01];
+            float gz = time[i01] + time[i11] - time[i00] - time[i10];
+            float length = (float) Math.sqrt(gx * gx + gz * gz);
+            tile.time[c] = t;
+            tile.distance[c] = (along[i00] + along[i01] + along[i10] + along[i11]) / 4;
+            tile.toX[c] = length > 1e-5f ? -gx / length : 0;
+            tile.toZ[c] = length > 1e-5f ? -gz / length : 0;
+            float e = 0, h = 0, s = 0;
+            int n = 0;
+            for (int k = 0; k < 4; k++) {
+                int i = k == 0 ? i00 : k == 1 ? i01 : k == 2 ? i10 : i11;
+                e += energy[i];
+                h += bed[i];
+                if (wet[i] <= 0.5f) continue;
+                s += shoaling[i];
+                n++;
+            }
+            // Two shores meeting head on cancel here: their crests cross instead of breaking.
+            float agree = Math.min(1, length * (float) SurfMath.speed(h / 4) / 1.5f);
+            tile.energy[c] = e / 4 * agree;
+            tile.depth[c] = h / 4;
+            tile.shoaling[c] = n == 0 ? (float) SurfMath.shoaling(0.7) : s / n;
+        }
+    }
+
+    /** Finds the dry cells the sea can climb to, one step at a time. */
+    private void swash(SurfTerrain in, SurfTile tile, int sea, int all) {
+        Arrays.fill(climb, FAR);
+        heap.clear();
+        for (int k = 0; k < all; k++) {
+            int i = order[k];
+            if (in.depth[i] != 0 || in.top[i] == SurfTerrain.BLOCKED || along[i] < -LAND_LIMIT) continue;
+            int x = i / W, z = i % W;
+            if (x == 0 || z == 0 || x == W - 1 || z == W - 1) continue;
+            float up = Math.max(0, in.top[i]) / (float) SurfTerrain.UNITS;
+            if (up > 1.2f || in.depth[i - W] == 0 && in.depth[i + W] == 0 && in.depth[i - 1] == 0 && in.depth[i + 1] == 0) continue;
+            climb[i] = up;
+            heap.push(up, i);
+        }
+        while (!heap.isEmpty()) {
+            float key = heap.key();
+            int i = heap.pop();
+            if (key > climb[i]) continue;
+            int x = i / W, z = i % W;
+            for (int k = 0; k < 4; k++) {
+                int n = k == 0 ? i - W : k == 1 ? i + W : k == 2 ? i - 1 : i + 1;
+                if (k == 0 && x == 0 || k == 1 && x == W - 1 || k == 2 && z == 0 || k == 3 && z == W - 1) continue;
+                if (!done[n] || in.depth[n] != 0 || in.top[n] == SurfTerrain.BLOCKED) continue;
+                float rise = (in.top[n] - in.top[i]) / (float) SurfTerrain.UNITS;
+                float total = climb[i] + Math.max(0, rise);
+                if (rise > 1.2f || total > 3 || total >= climb[n]) continue;
+                climb[n] = total;
+                heap.push(total, n);
+            }
+        }
+        int count = 0;
+        for (int pass = 0; pass < 2; pass++) {
+            if (pass == 1) {
+                tile.shoreCount = count;
+                tile.shoreCell = new int[count];
+                tile.shoreTop = new float[count];
+                tile.shoreWater = new boolean[count];
+                tile.shoreWall = new float[count * 4];
+                tile.shoreRun = new float[count * 4];
+                tile.shoreEnergy = new float[count];
+                tile.shoreToX = new float[count];
+                tile.shoreToZ = new float[count];
+                count = 0;
+            }
+            for (int x = 0; x < SurfTile.SIZE; x++) for (int z = 0; z < SurfTile.SIZE; z++) {
+                int i = (x + MARGIN) * W + z + MARGIN;
+                boolean water = in.depth[i] > 0;
+                if (!done[i] || !water && climb[i] == FAR || energy[i] < 0.02f) continue;
+                if (water ? along[i] > SHALLOWS : -along[i] + SurfMath.CLIMB * climb[i] > LAND_LIMIT) continue;
+                if (pass == 1) {
+                    tile.shoreCell[count] = SurfTile.corner(x, z);
+                    tile.shoreTop[count] = water ? STILL : in.top[i] / (float) SurfTerrain.UNITS;
+                    tile.shoreWater[count] = water;
+                    tile.shoreEnergy[count] = energy[i];
+                    for (int k = 0; k < 4; k++) {
+                        int n = k == 0 ? i - W : k == 1 ? i + W : k == 2 ? i - 1 : i + 1;
+                        float top = in.depth[n] != 0 ? STILL : in.top[n] == SurfTerrain.BLOCKED ? 4 : in.top[n] / (float) SurfTerrain.UNITS;
+                        tile.shoreWall[count * 4 + k] = Math.clamp(top - tile.shoreTop[count], 0, 1.5f);
+                    }
+                    float up = water ? 0 : (float) SurfMath.CLIMB * climb[i];
+                    tile.shoreRun[count * 4] = run(i, -W, -1) + up;
+                    tile.shoreRun[count * 4 + 1] = run(i, -W, 1) + up;
+                    tile.shoreRun[count * 4 + 2] = run(i, W, 1) + up;
+                    tile.shoreRun[count * 4 + 3] = run(i, W, -1) + up;
+                    float gx = slope(i, W), gz = slope(i, 1), length = (float) Math.hypot(gx, gz);
+                    tile.shoreToX[count] = length > 1e-5f ? -gx / length : 0;
+                    tile.shoreToZ[count] = length > 1e-5f ? -gz / length : 0;
+                }
+                count++;
+            }
+        }
+    }
+
+    private float run(int i, int dx, int dz) {
+        float sum = 0;
+        int n = 0;
+        for (int k = 0; k < 4; k++) {
+            int c = i + ((k & 1) == 0 ? 0 : dx) + ((k & 2) == 0 ? 0 : dz);
+            if (!done[c]) continue;
+            sum -= along[c];
+            n++;
+        }
+        return sum / n;
+    }
+
+    private float slope(int i, int step) {
+        float a = done[i - step] ? along[i - step] : along[i], b = done[i + step] ? along[i + step] : along[i];
+        return b - a;
+    }
+
+    /** Binary heap of cells by key. Stale entries are skipped by the caller. */
+    private static final class Heap {
+        private float[] keys;
+        private int[] cells;
+        private int size;
+
+        Heap(int capacity) {
+            keys = new float[capacity];
+            cells = new int[capacity];
+        }
+
+        void clear() { size = 0; }
+        boolean isEmpty() { return size == 0; }
+        float key() { return keys[0]; }
+
+        void push(float key, int cell) {
+            if (size == keys.length) {
+                keys = Arrays.copyOf(keys, size * 2);
+                cells = Arrays.copyOf(cells, size * 2);
+            }
+            int at = size++;
+            while (at > 0) {
+                int up = (at - 1) >> 1;
+                if (keys[up] <= key) break;
+                keys[at] = keys[up];
+                cells[at] = cells[up];
+                at = up;
+            }
+            keys[at] = key;
+            cells[at] = cell;
+        }
+
+        int pop() {
+            int cell = cells[0];
+            float key = keys[--size];
+            int moved = cells[size], at = 0;
+            while (true) {
+                int down = 2 * at + 1;
+                if (down >= size) break;
+                if (down + 1 < size && keys[down + 1] < keys[down]) down++;
+                if (keys[down] >= key) break;
+                keys[at] = keys[down];
+                cells[at] = cells[down];
+                at = down;
+            }
+            keys[at] = key;
+            cells[at] = moved;
+            return cell;
+        }
+    }
+}

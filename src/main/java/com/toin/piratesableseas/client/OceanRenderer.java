@@ -165,6 +165,8 @@ public class OceanRenderer {
     private static final FoamSurfaceNormals FOAM_NORMALS1 = new FoamSurfaceNormals(TOTAL_VERT_1_MAX);
     private static final FoamSurfaceNormals FOAM_NORMALS2 = new FoamSurfaceNormals(TOTAL_VERT_2);
     private static boolean shaderOceanPending, shaderFoamPending, shaderWhitecapsPending;
+    /** True from the moment the sea is meshed until a shader pack draws it: the surf joins that same batch. */
+    static boolean oceanBatchOpen() { return shaderOceanPending; }
     private static boolean orientContactForCulling;
     private static final RenderedOceanSurface DISPLAYED_SURFACE = new RenderedOceanSurface();
     private static ClientLevel displayedSurfaceLevel;
