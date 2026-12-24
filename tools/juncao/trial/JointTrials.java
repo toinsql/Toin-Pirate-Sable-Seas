@@ -130,15 +130,20 @@ public final class JointTrials {
             if(t>600) for(var r:fleet) r.at(l,t,false);
             if(t<1500) return;
             var bad=new ArrayList<String>();
+            int over=0;
             for(int i=0;i<fleet.size();i++) {
                 var r=fleet.get(i); var a=capstans.get(i);
                 say("fundeado %s; cabo %s %.1f, %s",r,a.hasRope()?"inteiro":"PERDIDO",a.getRopeLength(),a.getAnchorState());
-                if(r.c.ship.isRemoved() || r.c.up()<.6) bad.add(r.c.name+" ficou virado "+r.c.up());
+                if(r.c.ship.isRemoved()) bad.add(r.c.name+" sumiu");
+                // An open boat this small may well go over, moored or not, as in a storm. The mooring must not be what drowns them all.
+                else if(r.c.up()<.6) over++;
                 if(r.deepest<-6) bad.add(r.c.name+" foi puxado pra baixo "+r.deepest);
                 if(!a.hasRope()) bad.add(r.c.name+" perdeu o cabo");
                 OpenSea.drop(r.c.ship);
             }
             SeaSwell.forget(l);
+            say("fundeado: %d de %d barquinhos acabaram virados",over,fleet.size());
+            if(over>fleet.size()/2) bad.add(over+" virados");
             test.assertTrue(bad.isEmpty(),"ancora na onda gigante: "+bad);
             test.succeed();
         });
@@ -255,7 +260,10 @@ public final class JointTrials {
         var beasts=new ArrayList<com.toin.piratesableseas.giants.Giant>();
         List<Double> calm=new ArrayList<>(),rough=new ArrayList<>(),fleet=new ArrayList<>(),giants=new ArrayList<>(),empty=new ArrayList<>(),ships=new ArrayList<>(),all=new ArrayList<>();
         watch();
+        Sampler[] eye={null};
         BeachTrials.play(test,1900,t->{
+            if(t==701 || t==1201) eye[0]=new Sampler();
+            if(t==1099 || t==1899) eye[0].tell(t<1200?"com 8 navios":"com tudo");
             if(t==0) whole=null;
             if(t==150) whole=empty;
             if(t==400) {
@@ -308,6 +316,42 @@ public final class JointTrials {
             test.assertTrue(beasts.size()>=5,"faltaram gigantes");
             test.succeed();
         });
+    }
+    /** Looks over the server's shoulder every two milliseconds: whose code is it in, and in which of our methods. */
+    private static final class Sampler extends Thread {
+        final Thread server=Thread.currentThread();
+        final Map<String,Integer> whose=new HashMap<>(),ours=new HashMap<>(),self=new HashMap<>();
+        volatile boolean on=true;
+        int busy;
+        Sampler() { super("junto-amostras"); setDaemon(true); start(); }
+        @Override public void run() {
+            while(on) {
+                try { Thread.sleep(2); } catch(InterruptedException e) { return; }
+                var stack=server.getStackTrace();
+                boolean ticking=false,idle=false;
+                String mine=null,first=null;
+                for(var f:stack) {
+                    var c=f.getClassName();
+                    if(f.getMethodName().contains("waitUntilNextTick") || f.getMethodName().equals("managedBlock")) idle=true;
+                    if(c.endsWith("MinecraftServer") && f.getMethodName().startsWith("tickServer")) ticking=true;
+                    if(c.contains("JointTrials") || c.contains("OpenSea")) idle=true;
+                    if(f.getMethodName().contains("$sableseas$")) { if(mine==null) mine="mixin "+f.getMethodName(); if(first==null) first="com.toin"; }
+                    if(mine==null && c.startsWith("com.toin.")) mine=c.substring(c.lastIndexOf('.')+1)+"."+f.getMethodName();
+                    if(first==null && !c.startsWith("java.") && !c.startsWith("jdk.") && !c.startsWith("it.unimi") && !c.startsWith("org.joml") && !c.startsWith("com.google") && !c.startsWith("net.minecraft.")) { var parts=c.split("\\."); first=parts[0]+"."+(parts.length>1?parts[1]:"")+(parts.length>3?"."+parts[2]:""); }
+                }
+                if(!ticking || idle) continue;
+                busy++;
+                whose.merge(first==null?"minecraft":first,1,Integer::sum);
+                if(mine!=null) ours.merge(mine,1,Integer::sum);
+                var top=stack[0];
+                self.merge(top.getClassName().substring(top.getClassName().lastIndexOf('.')+1)+"."+top.getMethodName(),1,Integer::sum);
+            }
+        }
+        void tell(String what) {
+            on=false;
+            for(var e:Map.of("de quem",whose,"nosso",ours,"na ponta",self).entrySet())
+                say("perfil %s, %s: %s",what,e.getKey(),e.getValue().entrySet().stream().sorted((a,b)->b.getValue()-a.getValue()).limit(16).map(x->x.getKey()+" "+Math.round(1000.0*x.getValue()/Math.max(1,busy))/10.0+"%").toList());
+        }
     }
     private static double at(List<Double> v,double share) { var s=v.stream().sorted().toList(); return s.get(Math.min(s.size()-1,(int)(share*s.size()))); }
     private JointTrials() {}

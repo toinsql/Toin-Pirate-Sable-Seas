@@ -55,4 +55,4 @@ Textos e sons ficam no espaço próprio `sableseas_giants`, e a configuração e
 
 ## Testar
 
-`.github/workflows/monstros.yml` roda só na branch `monstros-e-eventos`. No texto do commit: `[cenas:retrato_boiuna,luta_boiuna,andar_baleia,barriga,evento_granizo,tripulado_krakhul,peso,segredos,bichos,trofeus,sozinho,memoria,tripulantes,estrelas,abordagem]`, `[cenas+iris:...]` com Iris, `[pacote:bsl-shaders/retrato_boiuna]` com um pacote de shaders do Modrinth, `[rede]` com um segundo jogador de verdade. Cada cena devolve fotos e um resumo numa branch `monstros-ci/<cena>`.
+Na nuvem, `.github/workflows/testes.yml`. No texto do commit: `[testes: monstros:luta_boiuna monstros:peso]`. As cenas são `retrato_<bicho>`, `luta_<bicho>`, `tripulado_<bicho>`, `andar_baleia`, `barriga`, `evento_<evento>`, `peso`, `segredos`, `bichos`, `trofeus`, `sozinho`, `memoria`, `tripulantes`, `estrelas` e `abordagem`. `monstros+iris:cena` roda com Iris, `monstros+pacote:bsl-shaders/cena` com um pacote de shaders do Modrinth e `rede+monstros` com um segundo jogador de verdade. O resto está em [JUNCAO.md](JUNCAO.md#testar).

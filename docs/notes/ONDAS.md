@@ -58,7 +58,7 @@ tools/ship-test/fetch-cannons.sh run/cannons
 ./gradlew -I tools/surf/verify-surf.gradle runSurfGallery -Pscene=praia --no-daemon
 ```
 
-Cenas: `praia`, `falesia` (ergue uma muralha), `terra`, `clima`, `vitrine` (curta, para pacotes de shader), `fisica` (barcos, bichos, caixotes e um corsário na arrebentação) e `medida`. Ensaios no servidor: `soltos`, `barco`, `cascos`, `tripulado`, `custo` e `obra`. Na nuvem, `.github/workflows/ondas.yml` roda só nesta branch e entrega em `ondas-ci/*`. `tools/surf/sounds.py` e `tools/surf/foam_texture.py` refazem os sons e a textura, que são originais.
+Cenas: `praia`, `falesia` (ergue uma muralha), `terra`, `clima`, `vitrine` (curta, para pacotes de shader), `fisica` (barcos, bichos, caixotes e um corsário na arrebentação) e `medida`. Ensaios no servidor: `soltos`, `barco`, `cascos`, `tripulado`, `custo` e `obra`. Na nuvem, `.github/workflows/testes.yml`, com `ondas:cena` e `praia:ensaio` ([como pedir](JUNCAO.md#testar)). `tools/surf/sounds.py` e `tools/surf/foam_texture.py` refazem os sons e a textura, que são originais.
 
 ## Física
 

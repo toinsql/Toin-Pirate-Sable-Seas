@@ -8,7 +8,7 @@
 #   casco+toras[:testes]        o mesmo com #minecraft:logs quebrada
 #   praia[:soltos,cascos]       a física da onda na praia
 #   junto[:onda,ancorado]       casco, ondas, navios e monstros no mesmo lugar
-#   rede, rede+monstros, rede+junto   dois clientes no mesmo mundo
+#   rede, rede+monstros         dois clientes no mesmo mundo
 #   galeria:sea[+iris]          galerias antigas do casco e do mar
 #   fotos:cena                  cenas dos navios; fotos+pacote:slug/cena com shader; fotos+mod:slug/cena com outro mod
 #   ondas:cena[+iris|+slug]     cenas da praia
