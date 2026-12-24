@@ -474,6 +474,34 @@ public final class OpenSea {
     }
     private static double at(List<Double> v,double share) { var s=v.stream().sorted().toList(); return s.get(Math.min(s.size()-1,(int)(share*s.size()))); }
 
+    /** Thirty-five hulls let go a second after they are fitted, while they still settle. None may stand on her nose. */
+    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="mar14",timeoutTicks=1500)
+    public static void largada(GameTestHelper test) {
+        if(skip(test,"largada")) return;
+        var l=test.getLevel();
+        sea(l);
+        OceanCurrents.setEnabled(false);
+        var all=new ArrayList<Mooring>();
+        test.runAfterDelay(20,()->{
+            for(int i=0;i<35;i++) { var m=new Mooring(); int x=60+50*(i%7),z=40+60*(i/7); m.place=x+","+z; m.mean=1; m.hull=launch(l,"ancorado",new BlockPos(x,63,z),moored()); all.add(m); }
+        });
+        test.runAfterDelay(80,()->{ for(var m:all) { m.capstan=capstan(l,m.hull); m.last=connect(l,m.capstan,ModBlocks.ANCHOR_HEAD_SMALL.get()); } });
+        test.runAfterDelay(100,()->{ for(var m:all) m.capstan.toggle(); });
+        for(int t=101;t<=900;t++) { int now=t; test.runAfterDelay(t,()->{ for(var m:all) {
+            double up=m.hull.up(); m.mean=Math.min(m.mean,up);
+            if(up<.8 && now>=m.n) { m.n=now+20; say("largada %s em %d",tale(l,m),now); }
+        } }); }
+        test.runAfterDelay(910,()->{
+            double[] least=all.stream().mapToDouble(m->m.mean).sorted().toArray();
+            say("largada: prumo pior %.2f, segundo %.2f, terceiro %.2f, mediana %.2f",least[0],least[1],least[2],least[17]);
+            long down=all.stream().filter(m->m.hull.up()<.6).count();
+            for(var m:all) drop(m.hull.ship);
+            OceanCurrents.setEnabled(true);
+            test.assertTrue(down==0 && least[0]>.5,down+" de pe na proa, pior prumo "+least[0]);
+            test.succeed();
+        });
+    }
+
     // ------------------------------------------------------------ away and back
     /** Water in the hold and an anchor on the bottom survive the chunk going to sleep. */
     @GameTest(templateNamespace="minecraft",template="igloo/top",batch="mar7",timeoutTicks=3000)
@@ -492,7 +520,7 @@ public final class OpenSea {
         test.runAfterDelay(80,()->{ for(var m:all) { m.capstan=capstan(l,m.hull); m.last=connect(l,m.capstan,ModBlocks.ANCHOR_HEAD_SMALL.get()); if(!m.capstan.hasRope()) say("memoria %s nao conectou: %s",m.place,m.last); } });
         // Two ships let go late and leave while the head is still falling.
         for(int i=0;i<at.length;i++) { int n=i; test.runAfterDelay(i==1?595:i==2?560:100+30*i,()->all.get(n).capstan.toggle()); }
-        for(int t=30;t<=600;t+=10) { int now=t; test.runAfterDelay(t,()->{ for(var m:all) if(!m.under && m.hull.ride(l)<-2) { m.under=true; say("memoria %s afundou antes de sair, em %d: %s",m.place,now,m.capstan==null?String.format(Locale.ROOT,"flutua %.2f agua %.1f",m.hull.ride(l),m.hull.water(l)):tale(l,m)); } }); }
+        for(int t=30;t<=600;t+=10) { int now=t; test.runAfterDelay(t,()->{ for(var m:all) if(!m.under && (m.hull.ride(l)<-2 || m.hull.up()<.6)) { m.under=true; say("memoria %s afundou antes de sair, em %d: %s",m.place,now,m.capstan==null?String.format(Locale.ROOT,"flutua %.2f agua %.1f",m.hull.ride(l),m.hull.water(l)):tale(l,m)); } }); }
         double[] was={0};
         var ids=new ArrayList<UUID>();
         test.runAfterDelay(500,()->ShipFloodManager.fill(l,dry[0].ship.getUniqueId().toString(),.15f));
@@ -520,12 +548,12 @@ public final class OpenSea {
                 if(m.capstan==null) continue;
                 double ride=m.hull.ride(l);
                 m.deepest=Math.min(m.deepest,ride);
-                if(ride<-2 && !m.lost) { m.lost=true; say("memoria %s fundo em %d",tale(l,m),now); }
+                if((ride<-2 || m.hull.up()<.6) && !m.lost) { m.lost=true; say("memoria %s fundo em %d",tale(l,m),now); }
                 if(now==1300) {
                     say("memoria depois %s, pior %.2f",tale(l,m),m.deepest);
                     if(!m.capstan.hasRope()) bad.add(m.place+" perdeu o cabo");
                     if(m.under) bad.add(m.place+" afundou antes de sair");
-                    if(m.deepest<-2) bad.add(m.place+" afundou na volta");
+                    if(m.lost) bad.add(m.place+" afundou na volta");
                 }
             }
         }); }
@@ -545,8 +573,8 @@ public final class OpenSea {
     }
     private static String tale(ServerLevel l,Mooring m) {
         var p=m.hull.at(); var h=head(l,m);
-        return String.format(Locale.ROOT,"%s: %s, cabo %.1f, navio %.1f %.1f %.1f, flutua %.2f, cabeca %s",m.place,m.capstan.getAnchorState(),m.capstan.getRopeLength(),
-                p.x,p.y,p.z,m.hull.ride(l),h==null?"-":String.format(Locale.ROOT,"%.1f %.1f %.1f",h.x,h.y,h.z));
+        return String.format(Locale.ROOT,"%s: %s, cabo %.1f, navio %.1f %.1f %.1f, prumo %.2f, agua %.1f, flutua %.2f, cabeca %s",m.place,m.capstan.getAnchorState(),m.capstan.getRopeLength(),
+                p.x,p.y,p.z,m.hull.up(),m.hull.water(l),m.hull.ride(l),h==null?"-":String.format(Locale.ROOT,"%.1f %.1f %.1f",h.x,h.y,h.z));
     }
 
     // ------------------------------------------------------------ the Nether
