@@ -63,6 +63,21 @@ public final class HullQuadClip {
     public float u(int polygon, int vertex) { return (float) result.uv[polygon][vertex * 2]; }
     public float v(int polygon, int vertex) { return (float) result.uv[polygon][vertex * 2 + 1]; }
 
+    /** Whether the remaining surface includes this point. */
+    public boolean covers(double u, double v) {
+        for (int polygon = 0; polygon < result.count; polygon++) {
+            double[] uv = result.uv[polygon];
+            int length = result.size[polygon];
+            boolean left = false, right = false;
+            for (int i = 0, j = length - 2; i < length; j = i, i += 2) {
+                double side = (uv[i] - uv[j]) * (v - uv[j + 1]) - (uv[i + 1] - uv[j + 1]) * (u - uv[j]);
+                if (side > 0) left = true; else if (side < 0) right = true;
+            }
+            if (!(left && right)) return true;
+        }
+        return false;
+    }
+
     /** Corner order is 00, 01, 11, 10. Local XYZ is affine on each of the original triangles. */
     public void subtract(double[][] corners, HullInteriorMap.Box box) {
         plane(0, 1, 0, 0, 0); plane(1, -1, 0, 0, box.maxX() - box.minX());

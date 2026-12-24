@@ -33,6 +33,7 @@ public final class HullInteriorMap {
     private final List<Box> renderBoxes, contactBoxes;
     private final int[] partialKeys;
     private final List<Box>[] partialBoxes;
+    private final Map<Integer, List<Box>> skin;
     public final long version;
     private volatile HullCrestMask crestMask;
 
@@ -50,6 +51,7 @@ public final class HullInteriorMap {
         this.renderBoxes = mask.boxes;
         this.contactBoxes = mask.contact;
         this.waterExcluded = mask.full;
+        this.skin = mask.skin;
         this.partialKeys = mask.partial.keySet().stream().mapToInt(Integer::intValue).sorted().toArray();
         @SuppressWarnings("unchecked") List<Box>[] indexed = (List<Box>[]) new List<?>[partialKeys.length];
         for (int i = 0; i < partialKeys.length; i++) indexed[i] = mask.partial.get(partialKeys[i]);
@@ -189,11 +191,12 @@ public final class HullInteriorMap {
         return false;
     }
 
-    private record RenderMask(List<Box> boxes,List<Box> contact, BitSet full, Map<Integer, List<Box>> partial) {}
+    private record RenderMask(List<Box> boxes,List<Box> contact, BitSet full, Map<Integer, List<Box>> partial,
+            Map<Integer, List<Box>> skin) {}
 
     private static RenderMask buildRenderBoxes(SolidQuery solid, BitSet interior, int ox, int oy, int oz,
             int sx, int sy, int sz, Map<Integer, List<Box>> partialShapes) {
-        if (interior.isEmpty()) return new RenderMask(List.of(),List.of(), new BitSet(), Map.of());
+        if (interior.isEmpty()) return new RenderMask(List.of(),List.of(), new BitSet(), Map.of(), Map.of());
         BitSet pending = (BitSet) interior.clone();
         int layer = sx * sz;
         for (int i = interior.nextSetBit(0); i >= 0; i = interior.nextSetBit(i + 1)) {
@@ -229,33 +232,30 @@ public final class HullInteriorMap {
         List<Box> boxes = new ArrayList<>();
         List<Box> contacts=new ArrayList<>();
         Map<Integer, List<Box>> partial = new HashMap<>();
-        for (var entry : partialShapes.entrySet()) {
-            int index = entry.getKey();
+        List<Integer> open = new ArrayList<>();
+        for (int index : partialShapes.keySet()) {
             if (!pending.get(index) || interior.get(index)) continue;
             int x = index % sx, z = (index / sx) % sz;
             // A fixture surrounded by the same dry room must not reintroduce water
-            // into the air around its base. Boundary pieces retain their exact shape.
+            // into the air around its base.
             if (x > 0 && x + 1 < sx && z > 0 && z + 1 < sz
                     && interior.get(index-1) && interior.get(index+1)
                     && interior.get(index-sx) && interior.get(index+sx)) continue;
+            open.add(index);
+        }
+        var cavities = HullCavities.resolve(solid, interior, partialShapes, open, ox, oy, oz, sx, sy, sz);
+        Map<Integer, List<Box>> skin = new HashMap<>();
+        for (int index : open) {
+            skin.put(index, partialShapes.get(index));
+            var dry = cavities.get(index);
+            // Contacts keep the real shape; the mask also removes water from the room side of the cell.
+            contacts.addAll(partialShapes.get(index));
+            if (dry == null) continue;
             pending.clear(index);
-            // The solid is only the panel thickness. The rest of its cell on the
-            // room side is dry air, while the opposite side must remain wet.
-            contacts.addAll(entry.getValue());
-            List<Box> shape = new ArrayList<>();
-            for(Box b:entry.getValue()) {
-                double x0=b.minX,y0=b.minY,z0=b.minZ,x1=b.maxX,y1=b.maxY,z1=b.maxZ;
-                if(y1-y0>=.99999 && z1-z0>=.99999) {
-                    if(x>0 && interior.get(index-1)) x0=ox+x;
-                    if(x+1<sx && interior.get(index+1)) x1=ox+x+1;
-                }
-                if(b.maxY-b.minY>=.99999 && b.maxX-b.minX>=.99999) {
-                    if(z>0 && interior.get(index-sx)) z0=oz+z;
-                    if(z+1<sz && interior.get(index+sx)) z1=oz+z+1;
-                }
-                shape.add(new Box(x0,y0,z0,x1,y1,z1));
-            }
-            shape=List.copyOf(shape);
+            List<Box> shape = new ArrayList<>(partialShapes.get(index));
+            shape.addAll(dry);
+            mergeShapeBoxes(shape);
+            shape = List.copyOf(shape);
             partial.put(index, shape);
             boxes.addAll(shape);
         }
@@ -286,7 +286,7 @@ public final class HullInteriorMap {
         }
         contacts.addAll(boxes.subList(partialEnd,boxes.size()));
         var immutable=List.copyOf(boxes);
-        return new RenderMask(immutable,contacts.equals(boxes)?immutable:List.copyOf(contacts),full,partial);
+        return new RenderMask(immutable,contacts.equals(boxes)?immutable:List.copyOf(contacts),full,partial,skin);
     }
 
     // Only at map refresh: coalesce exact neighbours, retaining every fractional edge.
@@ -399,6 +399,31 @@ public final class HullInteriorMap {
         return false;
     }
 
+    /** Air kept dry by the hull, as opposed to the planks themselves. The sea can be seen through it. */
+    public boolean dryAir(double x, double y, double z) {
+        if (!excludesWater(x, y, z)) return false;
+        int bx = (int) Math.floor(x), by = (int) Math.floor(y), bz = (int) Math.floor(z);
+        int index = ((by - minY) * sizeZ + bz - minZ) * sizeX + bx - minX;
+        if (interior.get(index)) return true;
+        List<Box> shape = skin.get(index);
+        if (shape == null) return false;
+        for (int i = 0; i < shape.size(); i++) {
+            Box box = shape.get(i);
+            if (x >= box.minX && x < box.maxX && y >= box.minY && y < box.maxY
+                    && z >= box.minZ && z < box.maxZ) return false;
+        }
+        return true;
+    }
+
+    /** How far below a point the lowest dry air within reach ends, or zero when planks cover all of it. */
+    public double openingDepth(double x, double y, double z, double reach) {
+        double depth = 0;
+        // Start right at the surface, or a film of water over a sill is missed.
+        for (double d = .005; d < reach; d += OPENING_STEP) if (dryAir(x, y - d, z)) depth = d + OPENING_STEP * .5;
+        return depth;
+    }
+    private static final double OPENING_STEP = .125;
+
     /** Conservative whole-face meshing guard: partial cells cannot hide an entire world fluid block. */
     public boolean coversFullBox(double x0, double y0, double z0, double x1, double y1, double z1) {
         int ax = (int) Math.floor(x0), ay = (int) Math.floor(y0), az = (int) Math.floor(z0);
@@ -410,6 +435,14 @@ public final class HullInteriorMap {
             if (waterExcluded.nextClearBit(start) < start + bx - ax + 1) return false;
         }
         return true;
+    }
+
+    /** Volume that keeps water out of a hull cell: null for the whole cell, empty when the map does not cover it. */
+    List<Box> dryBoxes(int x, int y, int z) {
+        int index = ((y - minY) * sizeZ + (z - minZ)) * sizeX + (x - minX);
+        if (waterExcluded.get(index)) return null;
+        int slot = Arrays.binarySearch(partialKeys, index);
+        return slot < 0 ? List.of() : partialBoxes[slot];
     }
 
     public int interiorCount() { return interior.cardinality(); }

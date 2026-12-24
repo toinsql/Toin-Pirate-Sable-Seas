@@ -35,6 +35,9 @@ public final class ShipFloodManager {
         long lastSeen;
         long nextWaterSound;
         byte[] sent;
+        int sentRevision = -1;
+        FloodGrid sentGrid;
+        final com.toin.piratesableseas.hull.HullInteriorMap.SolidQuery solid;
         int minX, minY, minZ, sizeX, sizeY, sizeZ;
         double worldX, worldY, worldZ;
         final double[] pose = new double[10];
@@ -47,7 +50,12 @@ public final class ShipFloodManager {
         long[] nextImpact;
         int impactCursor;
         final List<Pour> pours = new ArrayList<>();
-        ShipFlood(HullInteriorMap map) { this.map = map; grid = new FloodGrid(map); }
+        ShipFlood(ServerLevel level, HullInteriorMap map) {
+            this.map = map;
+            grid = new FloodGrid(map);
+            BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+            solid = (x, y, z) -> !level.hasChunk(x >> 4, z >> 4) || level.getBlockState(pos.set(x, y, z)).blocksMotion();
+        }
     }
     private record Pour(long due, int x, int y, int z, float amount) {}
 
@@ -163,17 +171,16 @@ public final class ShipFloodManager {
 
     /** Updates flood weight and returns the flotation available to the hull this tick. */
     public static FloodBuoyancyMath.Hydrostatics tick(ServerLevel level, Object subLevel, long gameTime) {
+        if (!(subLevel instanceof dev.ryanhcode.sable.sublevel.ServerSubLevel body)) return FloodBuoyancyMath.DRY;
         if (!SableSeasConfig.floodingEnabled.get() || SableSubLevelHandler.isRemoved(subLevel)) return FloodBuoyancyMath.DRY;
         try {
-            Object rawId = subLevel.getClass().getMethod("getUniqueId").invoke(subLevel);
-            if (rawId == null) return FloodBuoyancyMath.DRY;
-            String id = rawId.toString();
+            String id = body.getUniqueId().toString();
             HullInteriorMap map = HullInteriorManager.getOrComputeFloodInterior(level, subLevel, gameTime);
             if (map == null) return FloodBuoyancyMath.DRY;
             Map<String, ShipFlood> ships = LEVELS.computeIfAbsent(level, ignored -> new HashMap<>());
             ShipFlood ship = ships.get(id);
             if (ship == null) {
-                ship = new ShipFlood(map);
+                ship = new ShipFlood(level, map);
                 restore(ship, FloodSavedData.get(level).get(id));
                 ships.put(id, ship);
             } else if (ship.map != map) {
@@ -211,14 +218,15 @@ public final class ShipFloodManager {
             }
             if (gameTime % 2 == 0) {
                 current.submergedFaces=0;
-                BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
                 double[] world = new double[3];
                 double[] opening = new double[3];
                 boolean[] wetOpening = {false};
                 float volumeBefore = ship.grid.totalVolume();
-                float[] before = ship.grid.snapshot();
-                HullInteriorMap.SolidQuery solid = (x, y, z) -> !level.hasChunk(x >> 4, z >> 4)
-                                || level.getBlockState(pos.set(x, y, z)).blocksMotion();
+                int revision = ship.grid.revision();
+                HullInteriorMap.SolidQuery solid = ship.solid;
+                // The structural map is replaced whenever a block opens or closes, and brings a new grid with it.
+                ship.grid.freeze(solid);
+                var sea = com.toin.piratesableseas.hull.SeaField.of(level, body);
                 var crest = map.crestMask();
                 if (ship.impactMask != crest) {
                     ship.impactMask = crest;
@@ -234,15 +242,18 @@ public final class ShipFloodManager {
                     if (gameTime < ship.nextImpact[i]) continue;
                     var rim = crest.rims().get(i);
                     double head = 0;
+                    boolean molten = false;
                     for (int sample = -1; sample <= 1; sample++) {
                         double side = sample * 0.49;
                         transform(pose, rim.x() + rim.dx() * 0.04 + rim.dz() * side, rim.y(),
                                 rim.z() + rim.dz() * 0.04 - rim.dx() * side, world);
-                        double surface = SableSubLevelHandler.floodWaterSurface(level, world[0], world[1], world[2], gameTime);
-                        if (Double.isFinite(surface)) head = Math.max(head, surface - world[1]);
+                        if (sea.at(world[0], world[1], world[2])) {
+                            head = Math.max(head, sea.y - world[1]);
+                            molten = sea.lava;
+                        }
                     }
                     if (head <= 0.01) continue;
-                    if(!admits(level,id,com.toin.piratesableseas.hull.NavalPhysics.surface(level,world[0],world[1],world[2]).lava()))continue;
+                    if(!admits(level,id,molten))continue;
                     var overflow = WaveImpactMath.overflow(map, rim);
                     if (overflow != null) {
                         double receiver = WaveImpactMath.receivingSurface(map, solid, ship.grid::get, overflow);
@@ -279,9 +290,9 @@ public final class ShipFloodManager {
                 ship.grid.step(solid,
                         (x, y, z) -> {
                             transform(pose, x + 0.5, y + 0.5, z + 0.5, world);
-                            double head = Math.max(0, SableSubLevelHandler.floodWaterSurface(level, world[0], world[1], world[2], gameTime)
-                                    - (world[1] - 0.5));
-                            if(head>0 && !admits(level,id,com.toin.piratesableseas.hull.NavalPhysics.surface(level,world[0],world[1],world[2]).lava()))return 0;
+                            if (!sea.at(world[0], world[1], world[2])) return 0;
+                            double head = Math.max(0, sea.y - (world[1] - 0.5));
+                            if(head>0 && !admits(level,id,sea.lava))return 0;
                             if (head > .5) current.submergedFaces++;
                             if (head > 0 && !wetOpening[0]) {
                                 System.arraycopy(world, 0, opening, 0, 3);
@@ -294,7 +305,7 @@ public final class ShipFloodManager {
                     double c=2*(pose[4]*pose[5]-pose[3]*pose[6]);
                     ship.grid.tilt(solid,a,b,c);
                 }
-                current.changed |= !Arrays.equals(before, ship.grid.snapshot());
+                current.changed |= revision != ship.grid.revision();
                 if (gameTime % 4 == 0 && wetOpening[0] && ship.grid.totalVolume() > volumeBefore + 0.00001f) {
                     ingressSound(level,id,opening,false);
                     double vx = ship.worldX - opening[0], vy = ship.worldY - opening[1], vz = ship.worldZ - opening[2];
@@ -305,12 +316,8 @@ public final class ShipFloodManager {
                 }
             }
             if (gameTime % 4 == 0) syncNearby(level, id, ship);
-            double volume = 0, cx = 0, cy = 0, cz = 0;
-            for (int y = map.minY(); y <= map.maxY(); y++) for (int z = map.minZ(); z <= map.maxZ(); z++)
-                for (int x = map.minX(); x <= map.maxX(); x++) {
-                    float amount = ship.grid.get(x, y, z);
-                    volume += amount; cx += amount * (x + 0.5); cy += amount * (y + 0.5); cz += amount * (z + 0.5);
-                }
+            double[] held = ship.grid.contents();
+            double volume = held[0], cx = held[1], cy = held[2], cz = held[3];
             double massScale = SableSeasConfig.waterMassPerCell.get();
             double waterLoad = FloodBuoyancyMath.waterLoad(volume, massScale);
             double rho=(ship.lava?1.6:1)*massScale/1000;
@@ -375,9 +382,7 @@ public final class ShipFloodManager {
         Map<String, ShipFlood> ships = LEVELS.get(level);
         ShipFlood ship = ships == null ? null : ships.get(id);
         if (ship == null) return null;
-        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        int openings = ship.grid.countOpenings((x, y, z) -> !level.hasChunk(x >> 4, z >> 4)
-                || level.getBlockState(pos.set(x, y, z)).blocksMotion());
+        int openings = ship.grid.countOpenings(ship.solid);
         return new DebugStatus(id, ship.map.interiorCount(), ship.grid.totalVolume(), openings);
     }
 
@@ -405,18 +410,28 @@ public final class ShipFloodManager {
     }
 
     private static void syncNearby(ServerLevel level, String id, ShipFlood ship) {
-        FloodSavedData.Snapshot data = snapshot(ship);
-        byte[] values = data.levels();
-        if (values.length > FloodSyncPayload.MAX_CELLS) {
+        Set<UUID> audience = new HashSet<>();
+        for (ServerPlayer player : level.players()) if (near(player, ship)) audience.add(player.getUUID());
+        HullInteriorMap m = ship.map;
+        int cells = (m.maxX() - m.minX() + 1) * (m.maxY() - m.minY() + 1) * (m.maxZ() - m.minZ() + 1);
+        if (cells > FloodSyncPayload.MAX_CELLS) {
             if (!ship.tooLargeReported) {
                 com.mojang.logging.LogUtils.getLogger().warn("Flood sync skipped for ship {}: {} cells exceeds {}",
-                        id, values.length, FloodSyncPayload.MAX_CELLS);
+                        id, cells, FloodSyncPayload.MAX_CELLS);
                 ship.tooLargeReported = true;
             }
             ship.sent = null;
             ship.receivers.clear();
             return;
         }
+        // Nothing to send while the water is still and the same players are watching.
+        if (audience.isEmpty()) { ship.receivers.clear(); ship.sent = null; return; }
+        if (ship.sent != null && ship.sentRevision == ship.grid.revision() && ship.sentGrid == ship.grid
+                && audience.equals(ship.receivers)) return;
+        ship.sentRevision = ship.grid.revision();
+        ship.sentGrid = ship.grid;
+        FloodSavedData.Snapshot data = snapshot(ship);
+        byte[] values = data.levels();
         ship.tooLargeReported = false;
         boolean reset = !sameBounds(ship, data) || ship.sent == null;
         int[] indices = new int[values.length];

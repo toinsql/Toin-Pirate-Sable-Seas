@@ -133,6 +133,44 @@ public class HullTrial {
         test.runAfterDelay(22,test::succeed);
     }
 
+    /** Rafts and hulls built only of slabs. The slab hold must stay dry and wood must weigh less than water. */
+    @GameTest(templateNamespace="minecraft",template="igloo/top",timeoutTicks=160)
+    public static void lightCraft(GameTestHelper test) {
+        var level=test.getLevel();
+        var origin=new BlockPos(136,170,72);
+        for(int x=6;x<=10;x++)for(int z=3;z<=5;z++)level.setChunkForced(x,z,true);
+        var bodies=new java.util.ArrayList<dev.ryanhcode.sable.sublevel.ServerSubLevel>();
+        for(int kind=0;kind<2;kind++){
+            var o=origin.offset(24*kind,0,0);
+            var parts=new java.util.ArrayList<BlockPos>();
+            for(var p:BlockPos.betweenClosed(o.offset(kind==0?-1:-3,0,kind==0?-2:-5),o.offset(kind==0?1:3,kind==0?0:4,kind==0?2:5))){
+                if(p.getY()>170 && Math.abs(p.getX()-o.getX())<3 && Math.abs(p.getZ()-o.getZ())<5)continue;
+                level.setBlock(p,(kind==0?Blocks.OAK_LOG:Blocks.SPRUCE_SLAB).defaultBlockState(),2);
+                parts.add(p.immutable());
+            }
+            var min=parts.getFirst();var max=parts.getLast();
+            bodies.add((dev.ryanhcode.sable.sublevel.ServerSubLevel)dev.ryanhcode.sable.api.SubLevelAssemblyHelper.assembleBlocks(level,o,parts,
+                    new dev.ryanhcode.sable.companion.math.BoundingBox3i(min,max)));
+            for(var p:BlockPos.betweenClosed(o.offset(-9,-8,-10),o.offset(9,0,10)))
+                level.setBlock(p,(p.getY()==162 || Math.abs(p.getX()-o.getX())==9 || Math.abs(p.getZ()-o.getZ())==10
+                        ?Blocks.STONE:Blocks.WATER).defaultBlockState(),2);
+        }
+        test.assertTrue(dev.ryanhcode.sable.physics.config.block_properties.PhysicsBlockPropertyHelper.getMass(level,origin,
+                Blocks.BOOKSHELF.defaultBlockState())<=.5,"Untagged wood weighs as much as water");
+        test.runAfterDelay(110,()->{
+            for(int kind=0;kind<2;kind++){
+                var body=bodies.get(kind);
+                double keel=body.boundingBox().minY(),vy=body.latestLinearVelocity.y();
+                double wet=com.toin.piratesableseas.flood.ShipFloodManager.load(level,body.getUniqueId().toString())[0];
+                System.out.println("LIGHT_CRAFT "+kind+" keel="+keel+" vy="+vy+" wet="+wet+" "
+                        +com.toin.piratesableseas.hull.NavalPhysics.report(level,body,false));
+                test.assertTrue(keel>169.5 && keel<171 && Math.abs(vy)<.2,"Light craft did not float "+kind);
+                test.assertTrue(wet<.01,"Water entered through slabs");
+            }
+            test.succeed();
+        });
+    }
+
     /** Above the asynchronous map threshold. It must not drop while the map is pending. */
     @GameTest(templateNamespace="minecraft",template="igloo/top",timeoutTicks=160)
     public static void largeHull(GameTestHelper test) {

@@ -31,21 +31,80 @@ public final class Hydrostatics {
     }
     private static double sq(double x){return x>0?x*x:0;}
     private static double cube(double x){return x>0?x*x*x:0;}
-    /** Merge complete 2x2x2 groups of enclosed unit cells. Skin, partial shapes and loose cells keep full detail. */
-    public static List<Cell> group(List<Cell> cells){
-        var blocks=new java.util.HashMap<List<Integer>,List<Cell>>();
-        var result=new java.util.ArrayList<Cell>();
-        for(var c:cells){
-            if(c.exterior || c.faces!=0 || c.dx!=1 || c.dy!=1 || c.dz!=1)result.add(c);
-            else blocks.computeIfAbsent(List.of(Math.floorDiv((int)Math.floor(c.x),2),Math.floorDiv((int)Math.floor(c.y),2),
-                    Math.floorDiv((int)Math.floor(c.z),2)),k->new java.util.ArrayList<>()).add(c);
-        }
-        blocks.forEach((k,part)->{
-            if(part.size()<8)result.addAll(part);
-            else result.add(new Cell(k.get(0)*2+1,k.get(1)*2+1,k.get(2)*2+1,2,2,2,false,false,0));
-        });
-        return result;
+    /** One force element of the hull. Volume, centre and spread match the cells it replaces. */
+    public static final class Brick {
+        public double x,y,z,dx,dy,dz,volume;
+        /** Part of the volume filled by blocks rather than air. */
+        public double solid;
+        /** Wetted skin per axis. */
+        public double ax,ay,az;
+        /** Outer cells that lava can destroy. */
+        public final List<Cell> cold=new java.util.ArrayList<>();
     }
+    /** Groups cells into the smallest cubes that keep the per-tick work bounded for any hull size. */
+    public static List<Brick> bricks(List<Cell> cells,int limit){return bricks(cells,List.of(),limit);}
+    public static List<Brick> bricks(List<Cell> cells,List<Double> solid,int limit){
+        for(int size=1;;size++){
+            var blocks=new java.util.HashMap<Long,Brick>();
+            int index=0;
+            for(var c:cells){
+                double filled=index<solid.size()?solid.get(index):0;index++;
+                long key=net.minecraft.core.BlockPos.asLong(Math.floorDiv((int)Math.floor(c.x),size),
+                        Math.floorDiv((int)Math.floor(c.y),size),Math.floorDiv((int)Math.floor(c.z),size));
+                if(blocks.size()>limit)break;
+                var b=blocks.computeIfAbsent(key,k->new Brick());
+                double v=c.volume();
+                b.solid+=filled;
+                b.volume+=v;b.x+=v*c.x;b.y+=v*c.y;b.z+=v*c.z;
+                if(!c.exterior)continue;
+                b.ax+=Integer.bitCount(c.faces&48)*c.dy*c.dz;
+                b.ay+=Integer.bitCount(c.faces&3)*c.dx*c.dz;
+                b.az+=Integer.bitCount(c.faces&12)*c.dx*c.dy;
+                if(!c.refractory)b.cold.add(c);
+            }
+            if(blocks.size()>limit && size<32)continue;
+            for(var b:blocks.values()){b.x/=b.volume;b.y/=b.volume;b.z/=b.volume;}
+            for(var c:cells){
+                var b=blocks.get(net.minecraft.core.BlockPos.asLong(Math.floorDiv((int)Math.floor(c.x),size),
+                        Math.floorDiv((int)Math.floor(c.y),size),Math.floorDiv((int)Math.floor(c.z),size)));
+                if(b==null)continue;
+                double v=c.volume()/b.volume;
+                b.dx+=v*(12*(c.x-b.x)*(c.x-b.x)+c.dx*c.dx);
+                b.dy+=v*(12*(c.y-b.y)*(c.y-b.y)+c.dy*c.dy);
+                b.dz+=v*(12*(c.z-b.z)*(c.z-b.z)+c.dz*c.dz);
+            }
+            for(var b:blocks.values()){
+                b.dx=Math.min(size,Math.sqrt(b.dx));b.dy=Math.min(size,Math.sqrt(b.dy));b.dz=Math.min(size,Math.sqrt(b.dz));
+            }
+            return List.copyOf(blocks.values());
+        }
+    }
+    /** Blocks never displace less than the volume the physics data gives them, so trim and rails cannot sink a hull. */
+    static Cell atLeast(Cell c,double volume){
+        double dx=c.dx,dy=c.dy,dz=c.dz;
+        for(int i=0;i<4 && dx*dy*dz<volume-1e-6;i++){
+            int free=(dx<1?1:0)+(dy<1?1:0)+(dz<1?1:0);
+            if(free==0)break;
+            double k=Math.pow(volume/(dx*dy*dz),1./free);
+            if(dx<1)dx=Math.min(1,dx*k);
+            if(dy<1)dy=Math.min(1,dy*k);
+            if(dz<1)dz=Math.min(1,dz*k);
+        }
+        return new Cell(c.x,c.y,c.z,dx,dy,dz,c.exterior,c.refractory,c.faces);
+    }
+    /**
+     * Acceleration the water gives a body that it carries. It depends on the water, never on the body's mass,
+     * and stops once the body moves with the flow, so it does not hold back a ship under way.
+     */
+    public static double carry(double along,double flow){
+        return flow<=0 || along>=flow?0:CARRY*Math.min(flow-along,flow);
+    }
+    public static final double CARRY=.6;
+    /**
+     * The physics engine slows every submerged block against still water, by about twice its volume per second
+     * over the body's mass. A current must be added back at the same rate or large hulls never drift.
+     */
+    public static final double ENGINE_DRAG=2;
     public static double resistance(double speed,double wet,double area,double length,double entry,double density){
         double fn=Math.abs(speed)/Math.sqrt(9.81*Math.max(1,length));
         double wave=.014*Math.min(2,Math.pow(fn/.42,4));

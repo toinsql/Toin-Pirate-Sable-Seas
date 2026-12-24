@@ -21,10 +21,15 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Caches interior maps independently for each level and sublevel. */
 public final class HullInteriorManager {
-    private static final int MAX_MAPS = 64;
-    private static final int ASYNC_THRESHOLD = 20_000;
-    private static final long REFRESH_TICKS = 40;
-    private static final LinkedHashMap<Key, Entry> CACHE = new LinkedHashMap<>(MAX_MAPS, 0.75f, true);
+    private static final int MAX_MAPS = 512;
+    private static final int ASYNC_THRESHOLD = 8_000;
+    // Edits mark the map dirty at once. The periodic check only covers late chunks, and backs off while nothing changes.
+    private static final long REFRESH_TICKS = 40, MAX_REFRESH_TICKS = 1200;
+    private static final long EDIT_DELAY = 10;
+    // The logical sides never wait for each other's work in singleplayer.
+    private static final LinkedHashMap<Key, Entry> SERVER = new LinkedHashMap<>(16, 0.75f, true);
+    private static final LinkedHashMap<Key, Entry> CLIENT = new LinkedHashMap<>(16, 0.75f, true);
+    private static LinkedHashMap<Key, Entry> cache(Level level) { return level.isClientSide ? CLIENT : SERVER; }
     private static final ScheduledThreadPoolExecutor EXECUTOR = new ScheduledThreadPoolExecutor(1, task -> {
         Thread thread = new Thread(task, "sableseas-hull-interior");
         thread.setDaemon(true);
@@ -51,6 +56,7 @@ public final class HullInteriorManager {
         boolean dirty;
         private BlockSnapshot geometry;
         private long checkedAt;
+        private long interval = REFRESH_TICKS, startedAt = Long.MIN_VALUE / 2;
         Bounds pendingBounds;
         Future<?> pending;
         long generation;
@@ -61,7 +67,7 @@ public final class HullInteriorManager {
         }
 
         boolean fresh(Bounds bounds, long tick) {
-            return !dirty && matches(map, bounds) && tick >= checkedAt && tick - checkedAt < REFRESH_TICKS;
+            return !dirty && matches(map, bounds) && tick >= checkedAt && tick - checkedAt < interval;
         }
 
         boolean unchanged(BlockSnapshot snapshot, Bounds bounds) {
@@ -73,7 +79,8 @@ public final class HullInteriorManager {
             if (!unchanged(snapshot, bounds)) {
                 map = compute(snapshot, bounds, tick, map);
                 geometry = snapshot;
-            }
+                interval = REFRESH_TICKS;
+            } else interval = Math.min(MAX_REFRESH_TICKS, interval * 2);
             checkedAt = tick;
             dirty = false;
             return map;
@@ -89,16 +96,15 @@ public final class HullInteriorManager {
     public static HullInteriorMap getOrCompute(Level level, Object subLevel, long gameTime) {
         try {
             if (level == null || subLevel == null || SableSubLevelHandler.isRemoved(subLevel)) return null;
-            Object plot = subLevel.getClass().getMethod("getPlot").invoke(subLevel);
+            if (!(subLevel instanceof dev.ryanhcode.sable.sublevel.SubLevel body)) return null;
+            var plot = body.getPlot();
             if (plot == null) return null;
-            Object rawBounds = plot.getClass().getMethod("getBoundingBox").invoke(plot);
-            if (rawBounds == null) return null;
-            Bounds bounds = new Bounds(coord(rawBounds, "minX"), coord(rawBounds, "minY"), coord(rawBounds, "minZ"),
-                    coord(rawBounds, "maxX"), coord(rawBounds, "maxY"), coord(rawBounds, "maxZ"));
+            var box = plot.getBoundingBox();
+            if (box == null) return null;
+            Bounds bounds = new Bounds(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ());
             if (!valid(bounds)) return null;
-            Object id;
-            try { id = subLevel.getClass().getMethod("getUniqueId").invoke(subLevel); }
-            catch (Throwable ignored) { id = null; }
+            Object id = body.getUniqueId();
+            var CACHE = cache(level);
             Key key = new Key(level, id != null ? id : new Identity(subLevel));
             synchronized (CACHE) {
                 Entry entry = CACHE.get(key);
@@ -114,6 +120,10 @@ public final class HullInteriorManager {
                 }
                 if (entry.pending == null && entry.fresh(bounds, gameTime)) return entry.map;
                 if (entry.pending != null && bounds.equals(entry.pendingBounds)) return entry.map;
+                // A machine that keeps moving blocks must not rescan a large hull on every tick.
+                if (entry.map != null && bounds.cells() > 2_000 && gameTime >= entry.startedAt
+                        && gameTime - entry.startedAt < EDIT_DELAY) return entry.map;
+                entry.startedAt = gameTime;
                 if (entry.pending != null) entry.pending.cancel(true);
                 entry.pending = null;
                 entry.pendingBounds = null;
@@ -125,6 +135,7 @@ public final class HullInteriorManager {
                 }
                 if (entry.unchanged(solids, bounds)) {
                     entry.checkedAt = gameTime;
+                    entry.interval = Math.min(MAX_REFRESH_TICKS, entry.interval * 2);
                     entry.dirty = false;
                     return entry.map;
                 }
@@ -141,6 +152,7 @@ public final class HullInteriorManager {
                                 target.map = result;
                                 target.geometry = solids;
                                 target.checkedAt = gameTime;
+                                target.interval = REFRESH_TICKS;
                                 target.dirty = false;
                             }
                             target.pending = null;
@@ -155,19 +167,36 @@ public final class HullInteriorManager {
         }
     }
 
-    /** Coalesces plot edits until the next level tick. */
-    public static void plotChanged(Object plot) {
-        synchronized (CACHE) {
-            for (Entry entry : CACHE.values()) {
+    /** Coalesces plot edits until the next level tick. Edits that keep the shape leave the map alone. */
+    public static void plotChanged(Object plot, BlockPos pos, BlockState state) {
+        for (var side : List.of(SERVER, CLIENT)) synchronized (side) {
+            for (Entry entry : side.values()) {
                 if (entry.plot != plot) continue;
-                invalidateEntry(entry);
+                if (entry.pending == null && !entry.dirty && sameShape(entry, pos, state)) {
+                    if (!entry.level.isClientSide) HullShape.touch(entry.map);
+                } else invalidateEntry(entry);
             }
         }
+    }
+
+    private static boolean sameShape(Entry entry, BlockPos pos, BlockState state) {
+        var map = entry.map;
+        if (map == null || entry.geometry == null || pos.getX() < map.minX() || pos.getX() > map.maxX()
+                || pos.getY() < map.minY() || pos.getY() > map.maxY() || pos.getZ() < map.minZ() || pos.getZ() > map.maxZ()) return false;
+        int sx = map.maxX() - map.minX() + 1, sz = map.maxZ() - map.minZ() + 1;
+        int index = ((pos.getY() - map.minY()) * sz + pos.getZ() - map.minZ()) * sx + pos.getX() - map.minX();
+        if (entry.geometry.solids.get(index) != state.blocksMotion()) return false;
+        if (!state.blocksMotion()) return true;
+        VoxelShape shape = blockShape(state, entry.level, pos);
+        var known = entry.geometry.partialShapes.get(index);
+        return Block.isShapeFullBlock(shape) ? known == null
+                : known != null && known.equals(boxes(shape.toAabbs(), pos.getX(), pos.getY(), pos.getZ()));
     }
 
     /** Invalidates the structural map and cancels obsolete work. */
     public static void invalidate(Level level, Object subLevel) {
         if (level == null || subLevel == null) return;
+        var CACHE = cache(level);
         synchronized (CACHE) {
             for (Entry entry : CACHE.values()) {
                 if (entry.level == level && entry.subLevel == subLevel) invalidateEntry(entry);
@@ -188,6 +217,7 @@ public final class HullInteriorManager {
     /** Removes maps whose sublevels have been removed from the given level. */
     public static void cleanup(Level level) {
         try {
+            var CACHE = cache(level);
             synchronized (CACHE) {
                 for (var it = CACHE.values().iterator(); it.hasNext();) {
                     Entry entry = it.next();
@@ -203,6 +233,7 @@ public final class HullInteriorManager {
     /** Cancels queued/running work and drops strong references to an unloaded level. */
     public static void unload(Level level) {
         try {
+            var CACHE = cache(level);
             synchronized (CACHE) {
                 for (var it = CACHE.values().iterator(); it.hasNext();) {
                     Entry entry = it.next();
@@ -213,10 +244,6 @@ public final class HullInteriorManager {
                 }
             }
         } catch (Throwable ignored) {}
-    }
-
-    private static int coord(Object bounds, String name) throws ReflectiveOperationException {
-        return ((Number) bounds.getClass().getMethod(name).invoke(bounds)).intValue();
     }
 
     private static boolean valid(Bounds b) {
@@ -261,6 +288,7 @@ public final class HullInteriorManager {
             int minY = Math.max(b.minY, chunk.getMinBuildHeight()), maxY = Math.min(b.maxY, chunk.getMaxBuildHeight() - 1);
             for (int z = minZ; z <= maxZ; z++) for (int x = minX; x <= maxX; x++) {
                 for (int y = minY; y <= maxY; y++) {
+                    if (chunk.getSection(chunk.getSectionIndex(y)).hasOnlyAir()) { y |= 15; continue; }
                     var state = chunk.getBlockState(pos.set(x, y, z));
                     if (state.blocksMotion()) {
                         int index = ((y - b.minY) * sz + z - b.minZ) * sx + x - b.minX;
@@ -269,21 +297,25 @@ public final class HullInteriorManager {
                         VoxelShape shape = blockShape(state, chunk.getLevel(), pos);
                         if (Block.isShapeFullBlock(shape)) continue;
                         var parts = decomposed.computeIfAbsent(shape, VoxelShape::toAabbs);
-                        List<HullInteriorMap.Box> boxes = new ArrayList<>(parts.size());
-                        // The cell index and broad phase cover this cell. Geometry projecting
-                        // into other cells is depth-tested normally instead of overcutting water.
-                        for (var part : parts) {
-                            double ax = Math.max(0, part.minX), ay = Math.max(0, part.minY), az = Math.max(0, part.minZ);
-                            double bx = Math.min(1, part.maxX), by = Math.min(1, part.maxY), bz = Math.min(1, part.maxZ);
-                            if (ax < bx && ay < by && az < bz) boxes.add(new HullInteriorMap.Box(
-                                    x + ax, y + ay, z + az, x + bx, y + by, z + bz));
-                        }
-                        partial.put(index, List.copyOf(boxes));
+                        partial.put(index, boxes(parts, x, y, z));
                     }
                 }
             }
         }
         return new BlockSnapshot(solids, Map.copyOf(partial));
+    }
+
+    // The cell index and broad phase cover this cell. Geometry projecting
+    // into other cells is depth-tested normally instead of overcutting water.
+    private static List<HullInteriorMap.Box> boxes(List<net.minecraft.world.phys.AABB> parts, int x, int y, int z) {
+        List<HullInteriorMap.Box> boxes = new ArrayList<>(parts.size());
+        for (var part : parts) {
+            double ax = Math.max(0, part.minX), ay = Math.max(0, part.minY), az = Math.max(0, part.minZ);
+            double bx = Math.min(1, part.maxX), by = Math.min(1, part.maxY), bz = Math.min(1, part.maxZ);
+            if (ax < bx && ay < by && az < bz) boxes.add(new HullInteriorMap.Box(
+                    x + ax, y + ay, z + az, x + bx, y + by, z + bz));
+        }
+        return List.copyOf(boxes);
     }
 
     public static VoxelShape blockShape(BlockState state, BlockGetter blocks, BlockPos pos) {

@@ -1185,6 +1185,14 @@ public class OceanRenderer {
                     }
                 }
             }
+            if (!CalmHullWater.isEmpty()) {
+                VertexConsumer water = consumer;
+                CalmHullWater.forEach((x, z) -> {
+                    if (x >= minX0 && x < minX0 + steps0 && z >= minZ0 && z < minZ0 + steps0) return;
+                    renderCalmHullQuad(x, z, water, poseMatrix, irisBuilder, waterBlockId, level, (float) baseWaterLevel,
+                            (int) seaLevel, u0, u1, v0, v1, isCameraUnderwater, camX, camY, camZ);
+                });
+            }
         } finally {
             if (irisBuilder != null) {
                 IrisCompat.endWaterBlock(irisBuilder);
@@ -1286,7 +1294,8 @@ public class OceanRenderer {
         boolean hasWhitecaps0 = !isCameraUnderwater && whitecapsConsumer != null && (wc00 > 0.02f || wc01 > 0.02f || wc11 > 0.02f || wc10 > 0.02f);
 
         if (factorVal0[idx00] <= 0.0f && factorVal0[idx01] <= 0.0f
-                && factorVal0[idx11] <= 0.0f && factorVal0[idx10] <= 0.0f) {
+                && factorVal0[idx11] <= 0.0f && factorVal0[idx10] <= 0.0f
+                && !(isWaterCol0[idx00] && CalmHullWater.hidden((int) x0, (int) z0))) {
             if (hasWhitecaps0) {
                 double cx = (x0 + x1) * 0.5;
                 double cz = (z0 + z1) * 0.5;
@@ -1411,6 +1420,27 @@ public class OceanRenderer {
                     distYOffset, camX, camY, camZ
             );
         }
+    }
+
+    /** One calm top around a hull beyond the near mesh. */
+    private static void renderCalmHullQuad(int x, int z, VertexConsumer consumer, Matrix4f poseMatrix,
+            Object irisBuilder, int waterBlockId, ClientLevel level, float y, int sea,
+            float u0, float u1, float v0, float v1, boolean below, double camX, double camY, double camZ) {
+        if (sampleMeshWaveFactor(level, x, z) > 0 || sampleMeshWaveFactor(level, x + 1, z) > 0
+                || sampleMeshWaveFactor(level, x, z + 1) > 0 || sampleMeshWaveFactor(level, x + 1, z + 1) > 0
+                || !hasSourceWaterColumn(level, mutPos.set(x, sea - 1, z))) return;
+        if (!renderHulls.isEmpty() && renderHulls.mayClip(x, x + 1, z, z + 1)) {
+            HULL_MASK.sample(renderHulls, x, x + 1, z, z + 1, y, y, y, y);
+            if (HULL_MASK.isEmpty()) return;
+            if (!HULL_MASK.isFull()) consumer = CLIPPED_WATER.bind(consumer, HULL_MASK, below, camY, orientContactForCulling);
+        }
+        int rgb = sampleWaterColor(x, z), light = sampleWaterLight(level, x, z, y, sea);
+        float r = (rgb >> 16 & 255) / 255f, g = (rgb >> 8 & 255) / 255f, b = (rgb & 255) / 255f;
+        float a = OceanMeshMath.computeFresnelAlpha(x, z, y, camX, camY, camZ);
+        if (below) renderQuadBottom(consumer, poseMatrix, irisBuilder, waterBlockId, x, x + 1, z, z + 1, y, y, y, y,
+                light, light, light, light, r, g, b, a, r, g, b, a, r, g, b, a, r, g, b, a, u0, u1, v0, v1, camX, camY, camZ);
+        else renderQuadTop(consumer, poseMatrix, irisBuilder, waterBlockId, x, x + 1, z, z + 1, y, y, y, y,
+                light, light, light, light, r, g, b, a, r, g, b, a, r, g, b, a, r, g, b, a, u0, u1, v0, v1, camX, camY, camZ);
     }
 
     private static void renderRing1Quad(

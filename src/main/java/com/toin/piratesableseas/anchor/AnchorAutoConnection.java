@@ -45,16 +45,19 @@ final class AnchorAutoConnection {
         Vec3 start = Sable.HELPER.projectOutOfSubLevel(level,
                 mount.getAttachmentPoint(mount.getBlockPos(), mount.getBlockState()));
         SubLevel mountBody = Sable.HELPER.getContaining(level, mount.getBlockPos());
-        var guideBlocks = route.guides().stream()
-                .map(cell -> new BlockPos(cell.x(), cell.y(), cell.z())).toList();
+        // On a heeling ship the space below the outlet overlaps the capstan's own base.
+        var guideBlocks = new java.util.ArrayList<>(route.guides().stream()
+                .map(cell -> new BlockPos(cell.x(), cell.y(), cell.z())).toList());
+        guideBlocks.add(mount.getBlockPos());
         double freeLength = 1.0;
         Vec3 eye = null;
         BlockPos placement = null;
         double availableLength = com.toin.piratesableseas.item.SteelRopeStats.MAX_ROPE_LENGTH - route.length();
         for (; freeLength <= availableLength; freeLength += 0.25) {
             Vec3 candidate = start.add(0, -freeLength, 0);
+            // Only the newest stretch: a long box would grow sideways when turned into a heeling ship's space.
             AABB ropeSpace = new AABB(start.x - 0.04, candidate.y, start.z - 0.04,
-                    start.x + 0.04, start.y - 0.001, start.z + 0.04);
+                    start.x + 0.04, candidate.y + (freeLength == 1.0 ? 0.999 : 0.25), start.z + 0.04);
             // A blocked passage cannot be bypassed by spawning farther below it.
             if (!AnchorReleasePlacement.hasClearSpace(level, ropeSpace, null, mountBody, guideBlocks)) break;
             AABB target = size.modelBounds().move(candidate.x - 0.5, candidate.y - size.eyeHeight(), candidate.z - 0.5).deflate(0.001);

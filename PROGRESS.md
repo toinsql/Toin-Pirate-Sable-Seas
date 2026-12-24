@@ -1,5 +1,27 @@
 # Sable Seas - Progress
 
+## 23/12/2026 — Revisão do casco realista na 0.6.0
+
+Em `codex/m8-flooding`, revisão pedida pelo usuário por navios afundando, travamentos, âncora, deriva, portos e lajes. [Guia](docs/notes/CASCO.md#o-que-mudou-na-060).
+
+- **Afundamento.** No modpack do jogador `#minecraft:logs` falha ao carregar, a tag `sable:light` cai junto e a madeira pesa 1,0, igual à água. `WoodMassMixin` devolve 0,5 à madeira sem massa própria. Peças decorativas agora deslocam ao menos o volume físico que o Sable lhes dá.
+- **Física.** `Hydrostatics.bricks` limita o casco a 384 elementos com o mesmo volume e momento. `SeaField` calcula o mar uma vez por navio e tick. Arfagem, balanço e subida são semi-implícitos. A correnteza acelera todas as massas igualmente. O Rapier do Sable freia cada bloco submerso contra água parada, a cerca de `2 × volume / massa` por segundo (medido em seis cascos). `NavalPhysics` devolve essa parcela na direção da corrente.
+- **Formatos.** `HullCavities` corta cada célula parcial pelos planos da forma e decide quais bolsões pertencem ao interior.
+- **Deep Seas.** `DeepSeasBuoyancyMixin` descarta só as forças de `BoatBuoyancySystem` quando `displacement` está ligado.
+- **Âncora.** Folga conforme a profundidade, retorno horizontal ao raio de giro e soltura quando o fundo está além do cabo. O cabrestante e o cabo antigo não bloqueiam mais a conexão da cabeça com o navio inclinado.
+- **Portos.** `OceanEnvironment` reduz a onda pelo vão livre da estrutura, igual no cliente e no servidor.
+- **Cliente.** `ShipCullMixin` descarta navios fora do campo de visão no renderizador padrão do Sable. `ShipTickMixin` espaça a animação de máquinas de navios fora da vista ou distantes, nunca a menos de 24 blocos ou com o jogador a bordo.
+- **Frestas.** A superfície do mar é cortada na face externa do casco, e por uma fresta aparecia o fundo sem luz. `HullClippedQuadConsumer.emitOpenings` desenha a água encostada em cada fresta, vista só do lado seco.
+- **Água parada.** Uma seção montada antes dos chunks vizinhos ficava com o topo da água vanilla, visível dentro de cascos inclinados. `StillSeaTops` guarda essas seções e as remonta quando as ondas passam a valer, no máximo quatro vezes cada.
+- **Água calma.** Sem ondas, o topo da água pertence à malha do chunk, em blocos inteiros, e não acompanhava o casco. `CalmHullWater` retira esse topo a até 5 blocos de cada navio próximo e `OceanRenderer` o desenha cortado pelo casco. Ao chegar perto do navio, a água antiga ainda pode aparecer até o chunk ser remontado. Na piscina de teste ela estava na primeira foto e sumiu na seguinte, 6 ticks depois.
+- 17 GameTests passaram. No casco de 43 × 43 × 12, a mediana caiu de 2,87 para 0,05 a 0,14 ms por tick, conforme a rodada, e o máximo de 7,4 para até 0,82 ms. A medição chama só a física do casco, com o mapa pronto e navio parado.
+- Mar aberto em cliente de desenvolvimento, sem shaders, com sete cascos à deriva. Três são cópias de navios do save do jogador (19, 239 e 1.101 blocos). Todos flutuaram e a física custou no máximo 0,15 ms por casco. Com corrente de 1,06 a 1,09 bloco/s no fim do ensaio, o casco de 2.742 de massa derivou entre 0,8 e 1,17 e o de 1.101 blocos a 0,69. O navio de 239 blocos embarcou até 4,3 blocos de água em 30 s pela borda aberta.
+- A âncora arrastou, firmou em areia e manteve o navio dentro do raio do cabo em todas as rodadas concluídas com fundo de areia. A queda relatada pelo jogador não foi reproduzida.
+- Sob um píer 1 bloco acima do mar, a água ficou abaixo de 63,4, com o piso em 65.
+- Rodada final de 24/12, com nove cascos e sem shaders. As fotos do casco de lajes no mar e na piscina calma não mostram mancha de água nem fundo escuro nas frestas, salvo a primeira foto da piscina. A física teve mediana de até 0,045 ms e pico de 0,26 ms por casco. No casco de 43 × 43 × 12, mediana de 0,09 e máximo de 0,26 ms. A âncora firmou. O casco de 2.742 de massa derivou em média a 0,60 com corrente de 1,08. O navio de 239 blocos embarcou 2,79 blocos de água e continuou flutuando. O píer manteve a água abaixo de 63,8. O casco de 19 blocos derivou para fora da área carregada e saiu da medição.
+- 513 JUnit aprovados e 3 ignorados. JAR 0.6.0 com nome, TOML, CRC, 348 recursos e 38 mixins conferidos, sem classes de teste. SHA-256 `c4a3e8895faf757607b66829a3aafb8eb3498e847aa44fdf376ef9a7523a176a`.
+- Falta conferir no modpack do jogador: Create Deep Seas (não está no ambiente de desenvolvimento), Iris/Sodium, multiplayer e Nether.
+
 ## 23/12/2026 — Casco realista, lava e estações do convés na 0.5.0
 
 Em `codex/m8-flooding`, NavalPhysics substitui o suporte proporcional à massa por empuxo integrado sobre blocos e porão. HullPipelineMixin zera o volume nativo do Sable apenas nos plots, para não somar dois empuxos. [Guia de uso](docs/notes/CASCO.md).

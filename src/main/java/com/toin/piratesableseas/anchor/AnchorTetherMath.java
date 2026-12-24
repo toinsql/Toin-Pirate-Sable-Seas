@@ -47,6 +47,23 @@ public final class AnchorTetherMath {
         return upwardJointImpulse > 1.0e-4 || nextRopeLength(current, max, reelAmount, false) <= 1.0;
     }
 
+    /** Rope laid out when the head bites, so the pull stays low instead of straight down through the hull. */
+    static double scope(double depth, double current, double max) {
+        return Math.min(Math.max(0.0, max), Math.max(current, depth * 1.6 + 2.0));
+    }
+
+    /** Length a grounded anchor needs so that a rising wave can lift the hull freely. */
+    static double slackFor(double depth, double current, double max) {
+        return depth + 1.0 <= current ? current : Math.min(Math.max(0.0, max), depth + 2.0);
+    }
+
+    /** Horizontal speed that returns a hull to its swinging circle before the rope has to drag it down. */
+    static double restrain(double horizontal, double depth, double length, double outwardSpeed) {
+        double radius = Math.sqrt(Math.max(0.0, length * length - depth * depth)) - 0.5;
+        double excess = horizontal - Math.max(0.0, radius);
+        return excess <= 0 ? 0 : Math.min(0.35, Math.max(0.0, outwardSpeed) * 0.5 + excess * 0.08);
+    }
+
     /** Pays out enough slack for the current separation and the next physics tick. */
     public static double freeFallLength(double current, double max, double distance, double outwardSpeed) {
         double required = distance + Math.max(0.0, outwardSpeed) / 20.0 + 0.35;

@@ -112,6 +112,8 @@ public class SableSeasClient {
     private static void clearFloodEffects() {
         DeckCinema.clear();
         LavaMask.clear();
+        StillSeaTops.clear();
+        CalmHullWater.clear();
         com.toin.piratesableseas.navigation.WindSample.clear();
         com.toin.piratesableseas.ocean.OceanEnvironment.clearClientLakeEnclosures();
         com.toin.piratesableseas.flood.ClientFloodCache.clear();
@@ -207,11 +209,14 @@ public class SableSeasClient {
             if (tick % 200 == 0) HullInteriorManager.cleanup(mc.level);
             HullInteriorQuery.update(mc.level, ships, tick);
         }
+        ShipDetail.tick(mc, ships);
         MarineAudio.begin(mc);
         OceanTrails.tick(mc, ships);
         MarineAudio.mix(mc);
         HullInteriorQuery.publishClientSnapshot(mc.level);
         LavaMask.tick(mc);
+        StillSeaTops.tick(mc);
+        CalmHullWater.tick(mc);
     }
 
     /**
