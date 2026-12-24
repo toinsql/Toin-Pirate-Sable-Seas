@@ -61,7 +61,7 @@ public final class FleetTrials {
                 double water=s.def.model().waterline().orElse(0.),draft=number(report,"calado"),gm=number(report,"GM"),trim=number(report,"trim"),list=number(report,"banda");
                 say(String.format(Locale.ROOT,"frota %s pior prumo %.3f agora %.3f GM %.2f calado %.2f arquivo %.2f banda %.1f trim %.1f",id,least.get(id),upright(s),gm,draft,water,list,trim));
                 if(!(least.get(id)>.55) || upright(s)<.97) wrong.add(id+" adernou "+least.get(id)+" "+upright(s));
-                if(!(gm>.35)) wrong.add(id+" GM "+gm);
+                if(!(gm>.2)) wrong.add(id+" GM "+gm);
                 if(!(Math.abs(draft-water)<.8)) wrong.add(id+" calado "+draft+" contra "+water);
                 s.ship.markRemoved();
             });

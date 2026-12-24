@@ -72,7 +72,7 @@ def floor(y, *also):
 # ================================================================ canoa do explorador
 @ship
 def canoe():
-    """Canoa com flutuador de lado, uma vela e lugar para dois."""
+    """Canoa com flutuador dos dois lados, uma vela e lugar para dois."""
     y = Yard('canoe')
     y.art(-2, -3, """
         .v.
@@ -112,14 +112,14 @@ def canoe():
     y.put(0, 2, -6, *lamp())
     y.put(0, 1, 6, *slab('dark_oak'))
     y.put(0, 1, 5, *slab('dark_oak'))
-    # Flutuador com duas pedras amarradas e os braços que o seguram.
+    # Um flutuador de cada lado e os braços que os seguram: com um só ela virava na primeira onda alta.
     for z in range(-2, 4):
-        y.put(4, -1, z, *(('andesite',) if z in (0, 1) else log('stripped_oak_log')))
-    y.put(4, -1, -3, *stair('oak', 'south', 'top'))
-    y.put(4, -1, 4, *stair('oak', 'north', 'top'))
+        y.both(4, -1, z, *log('stripped_oak_log'))
+    y.both(4, -1, -3, *stair('oak', 'south', 'top'))
+    y.both(4, -1, 4, *stair('oak', 'north', 'top'))
     for z in (-1, 2):
         for x in (2, 3, 4):
-            y.put(x, 0, z, *slab('oak'))
+            y.both(x, 0, z, *slab('oak'))
     y.mast(-2, 7, [dict(y=6, w=5, h=5, winch=(1, 1, -1), brace=(1, 1, 1), sheet=(1, 1, 2), color=0xE8C48A)])
     y.helm(3, under=-1, blades=2)
     y.chest(0, 0, -3, 'canoe', kind='barrel')
@@ -132,7 +132,7 @@ def canoe():
 @ship
 def skiff():
     """Bote preto e baixo, com pano escuro e espaço para o que foi roubado."""
-    y = boat('skiff', -6, '011222222221', {-1: 0, -2: 0, -3: 0}, lambda x, h, z: 'spruce_planks' if h == -1 and not y_edge(x, z) else 'dark_oak_planks', 'dark_oak_planks')
+    y = boat('skiff', -6, '011223333222', {-1: 0, -2: 0, -3: 0}, lambda x, h, z: 'spruce_planks' if h == -1 and not y_edge(x, z) else 'dark_oak_planks', 'dark_oak_planks')
     for z in range(-6, -3):
         for x in (-1, 0, 1):
             if (x, z) in y.deck and y.edge(x, z):
@@ -143,7 +143,7 @@ def skiff():
     y.chest(1, 0, -3, 'thief_loot', 'south')
     y.chest(-1, 0, -3, 'thief_loot', kind='barrel')
     y.both(2, 1, -3, *lamp('soul_lantern'))
-    y.both(3, 0, 0, 'dark_oak_trapdoor', facing='east', half='bottom', open=True, powered=False, waterlogged=False)
+    y.both(3, 0, -2, 'dark_oak_trapdoor', facing='east', half='bottom', open=True, powered=False, waterlogged=False)
     y.keel(-4, -2, -1, 0)
     y.ballast(floor(y, -2), gm=1)
     y.post('captain', 0, 0, -4)
