@@ -1,247 +1,243 @@
-[02:12:01] [main/WARN] [mixin/]: Error loading class: com/portingdeadmods/cable_facades/events/GameClientEvents$2 (java.lang.ClassNotFoundException: com.portingdeadmods.cable_facades.events.GameClientEvents$2)
-[02:12:01] [main/WARN] [mixin/]: Error loading class: com/direwolf20/justdirethings/client/renderers/OurRenderTypes (java.lang.ClassNotFoundException: com.direwolf20.justdirethings.client.renderers.OurRenderTypes)
-[02:12:01] [main/WARN] [mixin/]: Error loading class: mekanism/client/render/entity/RenderFlame (java.lang.ClassNotFoundException: mekanism.client.render.entity.RenderFlame)
-[02:12:01] [main/WARN] [mixin/]: Error loading class: mekanism/client/render/armor/MekaSuitArmor (java.lang.ClassNotFoundException: mekanism.client.render.armor.MekaSuitArmor)
-[02:12:01] [main/WARN] [mixin/]: Error loading class: mekanism/client/render/lib/effect/BillboardingEffectRenderer (java.lang.ClassNotFoundException: mekanism.client.render.lib.effect.BillboardingEffectRenderer)
-[02:12:01] [main/WARN] [mixin/]: Error loading class: blusunrize/immersiveengineering/client/utils/IEGLShaders (java.lang.ClassNotFoundException: blusunrize.immersiveengineering.client.utils.IEGLShaders)
-[02:12:01] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
-[02:12:01] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
-[02:12:02] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
-[02:12:15] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[02:30:02] [main/WARN] [mixin/]: Error loading class: com/portingdeadmods/cable_facades/events/GameClientEvents$2 (java.lang.ClassNotFoundException: com.portingdeadmods.cable_facades.events.GameClientEvents$2)
+[02:30:02] [main/WARN] [mixin/]: Error loading class: com/direwolf20/justdirethings/client/renderers/OurRenderTypes (java.lang.ClassNotFoundException: com.direwolf20.justdirethings.client.renderers.OurRenderTypes)
+[02:30:02] [main/WARN] [mixin/]: Error loading class: mekanism/client/render/entity/RenderFlame (java.lang.ClassNotFoundException: mekanism.client.render.entity.RenderFlame)
+[02:30:02] [main/WARN] [mixin/]: Error loading class: mekanism/client/render/armor/MekaSuitArmor (java.lang.ClassNotFoundException: mekanism.client.render.armor.MekaSuitArmor)
+[02:30:02] [main/WARN] [mixin/]: Error loading class: mekanism/client/render/lib/effect/BillboardingEffectRenderer (java.lang.ClassNotFoundException: mekanism.client.render.lib.effect.BillboardingEffectRenderer)
+[02:30:02] [main/WARN] [mixin/]: Error loading class: blusunrize/immersiveengineering/client/utils/IEGLShaders (java.lang.ClassNotFoundException: blusunrize.immersiveengineering.client.utils.IEGLShaders)
+[02:30:02] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[02:30:02] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[02:30:03] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[02:30:17] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
 MONSTROS encontro_armada_onda mar em BlockPos{x=1866, y=63, z=3}
-MONSTROS encontro_armada_onda mar acordado em 32 tiques
-MONSTROS encontro_armada_onda foto antes fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_armada_onda armada: galleon PATROL, gente 20, a 2 graus, agua 0.00, mar vivo -0.06
-MONSTROS encontro_armada_onda armada: longship ENGAGE, gente 9, a 7 graus, agua 0.00, mar vivo -0.40
-MONSTROS encontro_armada_onda armada: junk EVADE, gente 8, a 3 graus, agua 0.00, mar vivo -0.11
-MONSTROS encontro_armada_onda armada: canoe EVADE, gente 2, a 4 graus, agua 0.10, mar vivo -0.01
-MONSTROS encontro_armada_onda armada: tug EVADE, gente 6, a 10 graus, agua 0.00, mar vivo -0.24
-MONSTROS encontro_armada_onda armada: dhow EVADE, gente 6, a 2 graus, agua 0.00, mar vivo -0.12
+MONSTROS encontro_armada_onda mar acordado em 31 tiques
+MONSTROS encontro_armada_onda foto antes fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda armada: galleon PATROL, gente 20, a 2 graus, agua 0.00, mar vivo -0.03
+MONSTROS encontro_armada_onda armada: solo PATROL, gente 2, a 10 graus, agua 0.00, mar vivo -0.02
+MONSTROS encontro_armada_onda armada: junk PATROL, gente 8, a 1 graus, agua 0.00, mar vivo -0.07
+MONSTROS encontro_armada_onda armada: canoe REPAIR, gente 2, a 2 graus, agua 0.04, mar vivo -0.23
+MONSTROS encontro_armada_onda armada: tug PATROL, gente 6, a 3 graus, agua 0.00, mar vivo -0.08
+MONSTROS encontro_armada_onda armada: dhow PATROL, gente 6, a 4 graus, agua 0.00, mar vivo -0.08
 MONSTROS encontro_armada_onda foto q0000 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0002 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0003 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0004 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0006 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0001 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0002 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0004 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0005 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_armada_onda foto q0007 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_armada_onda foto q0008 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0010 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0010 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_armada_onda foto q0011 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0012 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_armada_onda foto q0013 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0015 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0016 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0014 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0016 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_armada_onda foto q0017 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0018 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0019 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0020 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0022 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0023 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0019 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0020 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0021 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0023 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_armada_onda foto q0024 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0025 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0027 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0025 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0027 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_armada_onda foto q0028 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0029 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0030 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0032 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0029 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0031 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0032 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_armada_onda foto q0033 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0034 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0034 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_armada_onda foto q0035 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0036 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0036 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_armada_onda foto q0038 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0039 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0040 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0041 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0039 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0041 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0042 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_armada_onda foto q0043 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0044 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_armada_onda foto q0045 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0047 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0046 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_armada_onda foto q0048 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0049 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0050 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0052 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0053 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0054 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0049 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0051 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0052 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0054 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_armada_onda foto q0055 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0057 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0058 fps 3 vertices 0 desenho 0us, 2 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0059 fps 2 vertices 0 desenho 0us, 2 soltos, 0 formas
-MONSTROS encontro_armada_onda armada: galleon PATROL, gente 20, a 21 graus, agua 0.00, mar vivo -1.09
-MONSTROS encontro_armada_onda armada: longship ENGAGE, gente 9, a 25 graus, agua 0.00, mar vivo 0.45
-MONSTROS encontro_armada_onda armada: junk EVADE, gente 8, a 15 graus, agua 0.00, mar vivo -0.05
-MONSTROS encontro_armada_onda armada: canoe EVADE, gente 2, a 2 graus, agua 0.09, mar vivo -0.14
-MONSTROS encontro_armada_onda armada: tug EVADE, gente 6, a 5 graus, agua 0.00, mar vivo -0.17
-MONSTROS encontro_armada_onda armada: dhow EVADE, gente 6, a 1 graus, agua 0.00, mar vivo 0.01
-MONSTROS encontro_armada_onda foto q0060 fps 2 vertices 0 desenho 0us, 2 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0062 fps 2 vertices 0 desenho 0us, 4 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0063 fps 3 vertices 0 desenho 0us, 5 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0064 fps 3 vertices 0 desenho 0us, 5 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0065 fps 2 vertices 0 desenho 0us, 9 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0066 fps 2 vertices 0 desenho 0us, 10 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0068 fps 2 vertices 0 desenho 0us, 18 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0069 fps 3 vertices 0 desenho 0us, 18 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0070 fps 3 vertices 0 desenho 0us, 20 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0071 fps 2 vertices 0 desenho 0us, 21 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0072 fps 2 vertices 0 desenho 0us, 23 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0073 fps 2 vertices 0 desenho 0us, 26 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0075 fps 3 vertices 0 desenho 0us, 30 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0076 fps 3 vertices 0 desenho 0us, 33 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0077 fps 2 vertices 0 desenho 0us, 34 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0078 fps 2 vertices 0 desenho 0us, 35 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0079 fps 2 vertices 0 desenho 0us, 37 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0081 fps 3 vertices 0 desenho 0us, 41 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0082 fps 3 vertices 0 desenho 0us, 42 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0083 fps 2 vertices 0 desenho 0us, 44 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0084 fps 2 vertices 0 desenho 0us, 44 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0085 fps 2 vertices 0 desenho 0us, 43 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0087 fps 3 vertices 0 desenho 0us, 43 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0088 fps 3 vertices 0 desenho 0us, 42 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0089 fps 2 vertices 0 desenho 0us, 41 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0090 fps 2 vertices 0 desenho 0us, 41 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0091 fps 2 vertices 0 desenho 0us, 41 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0093 fps 3 vertices 0 desenho 0us, 40 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0094 fps 3 vertices 0 desenho 0us, 36 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0095 fps 2 vertices 0 desenho 0us, 35 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0096 fps 2 vertices 0 desenho 0us, 35 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0098 fps 2 vertices 0 desenho 0us, 33 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0099 fps 3 vertices 0 desenho 0us, 30 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0100 fps 3 vertices 0 desenho 0us, 31 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0101 fps 2 vertices 0 desenho 0us, 31 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0103 fps 3 vertices 0 desenho 0us, 27 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0104 fps 3 vertices 0 desenho 0us, 23 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0105 fps 2 vertices 0 desenho 0us, 21 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0106 fps 2 vertices 0 desenho 0us, 19 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0108 fps 2 vertices 0 desenho 0us, 18 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0109 fps 3 vertices 0 desenho 0us, 16 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0110 fps 3 vertices 0 desenho 0us, 15 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0112 fps 2 vertices 0 desenho 0us, 11 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0113 fps 3 vertices 0 desenho 0us, 11 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0114 fps 3 vertices 0 desenho 0us, 11 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0115 fps 2 vertices 0 desenho 0us, 9 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0117 fps 3 vertices 0 desenho 0us, 7 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0118 fps 3 vertices 0 desenho 0us, 6 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0119 fps 2 vertices 0 desenho 0us, 5 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0121 fps 3 vertices 0 desenho 0us, 4 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0122 fps 3 vertices 0 desenho 0us, 2 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0123 fps 2 vertices 0 desenho 0us, 2 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0125 fps 3 vertices 0 desenho 0us, 2 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0126 fps 3 vertices 0 desenho 0us, 2 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0127 fps 2 vertices 0 desenho 0us, 2 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0129 fps 3 vertices 0 desenho 0us, 2 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0130 fps 3 vertices 0 desenho 0us, 2 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0131 fps 2 vertices 0 desenho 0us, 1 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0132 fps 2 vertices 0 desenho 0us, 1 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0134 fps 2 vertices 0 desenho 0us, 1 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0135 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0136 fps 3 vertices 0 desenho 0us, 2 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0137 fps 2 vertices 0 desenho 0us, 5 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0139 fps 3 vertices 0 desenho 0us, 11 soltos, 0 formas
-MONSTROS encontro_armada_onda armada: galleon PATROL, gente 20, a 15 graus, agua 0.00, mar vivo 0.50
-MONSTROS encontro_armada_onda armada: longship ENGAGE, gente 9, a 59 graus, agua 0.02, mar vivo 0.14
-MONSTROS encontro_armada_onda armada: junk EVADE, gente 8, a 3 graus, agua 0.00, mar vivo 0.01
-MONSTROS encontro_armada_onda armada: canoe REPAIR, gente 2, a 5 graus, agua 0.09, mar vivo 0.18
-MONSTROS encontro_armada_onda armada: tug EVADE, gente 6, a 28 graus, agua 0.05, mar vivo 0.37
-MONSTROS encontro_armada_onda armada: dhow EVADE, gente 6, a 4 graus, agua 0.00, mar vivo -0.03
-MONSTROS encontro_armada_onda foto q0140 fps 3 vertices 0 desenho 0us, 14 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0141 fps 2 vertices 0 desenho 0us, 19 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0142 fps 2 vertices 0 desenho 0us, 27 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0143 fps 2 vertices 0 desenho 0us, 32 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0145 fps 3 vertices 0 desenho 0us, 38 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0146 fps 3 vertices 0 desenho 0us, 41 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0147 fps 2 vertices 0 desenho 0us, 44 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0148 fps 2 vertices 0 desenho 0us, 46 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0150 fps 3 vertices 0 desenho 0us, 47 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0151 fps 2 vertices 0 desenho 0us, 46 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0152 fps 2 vertices 0 desenho 0us, 46 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0154 fps 2 vertices 0 desenho 0us, 47 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0155 fps 3 vertices 0 desenho 0us, 46 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0156 fps 3 vertices 0 desenho 0us, 44 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0158 fps 2 vertices 0 desenho 0us, 38 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0159 fps 3 vertices 0 desenho 0us, 33 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0160 fps 3 vertices 0 desenho 0us, 31 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0162 fps 2 vertices 0 desenho 0us, 25 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0163 fps 3 vertices 0 desenho 0us, 21 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0164 fps 3 vertices 0 desenho 0us, 19 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0166 fps 2 vertices 0 desenho 0us, 15 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0167 fps 3 vertices 0 desenho 0us, 13 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0168 fps 3 vertices 0 desenho 0us, 11 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0056 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0058 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0059 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda armada: galleon PATROL, gente 20, a 21 graus, agua 0.00, mar vivo -1.10
+MONSTROS encontro_armada_onda armada: solo PATROL, gente 2, a 33 graus, agua 0.02, mar vivo -0.31
+MONSTROS encontro_armada_onda armada: junk PATROL, gente 8, a 31 graus, agua 0.00, mar vivo -0.13
+MONSTROS encontro_armada_onda armada: canoe REPAIR, gente 2, a 4 graus, agua 0.06, mar vivo 0.00
+MONSTROS encontro_armada_onda armada: tug PATROL, gente 6, a 5 graus, agua 0.00, mar vivo -0.01
+MONSTROS encontro_armada_onda armada: dhow PATROL, gente 6, a 6 graus, agua 0.00, mar vivo -0.14
+MONSTROS encontro_armada_onda foto q0060 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0061 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0062 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0063 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0065 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0066 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0067 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0068 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0070 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0072 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0073 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0074 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0075 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0076 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0077 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0078 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0079 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0080 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0081 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0082 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0084 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0085 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0086 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0087 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0088 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0089 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0091 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0092 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0094 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0095 fps 2 vertices 0 desenho 0us, 3 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0096 fps 3 vertices 0 desenho 0us, 5 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0098 fps 2 vertices 0 desenho 0us, 8 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0099 fps 2 vertices 0 desenho 0us, 8 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0101 fps 3 vertices 0 desenho 0us, 11 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0102 fps 3 vertices 0 desenho 0us, 12 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0103 fps 3 vertices 0 desenho 0us, 13 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0104 fps 2 vertices 0 desenho 0us, 13 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0105 fps 2 vertices 0 desenho 0us, 17 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0106 fps 3 vertices 0 desenho 0us, 19 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0107 fps 3 vertices 0 desenho 0us, 20 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0108 fps 3 vertices 0 desenho 0us, 23 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0109 fps 3 vertices 0 desenho 0us, 26 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0110 fps 2 vertices 0 desenho 0us, 28 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0111 fps 2 vertices 0 desenho 0us, 29 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0112 fps 3 vertices 0 desenho 0us, 29 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0113 fps 3 vertices 0 desenho 0us, 29 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0114 fps 2 vertices 0 desenho 0us, 29 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0115 fps 2 vertices 0 desenho 0us, 33 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0116 fps 2 vertices 0 desenho 0us, 35 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0117 fps 2 vertices 0 desenho 0us, 35 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0118 fps 2 vertices 0 desenho 0us, 35 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0119 fps 2 vertices 0 desenho 0us, 35 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0121 fps 2 vertices 0 desenho 0us, 34 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0122 fps 3 vertices 0 desenho 0us, 30 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0123 fps 3 vertices 0 desenho 0us, 30 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0124 fps 2 vertices 0 desenho 0us, 30 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0125 fps 2 vertices 0 desenho 0us, 28 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0127 fps 2 vertices 0 desenho 0us, 28 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0128 fps 2 vertices 0 desenho 0us, 27 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0129 fps 2 vertices 0 desenho 0us, 26 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0130 fps 3 vertices 0 desenho 0us, 22 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0131 fps 3 vertices 0 desenho 0us, 22 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0133 fps 2 vertices 0 desenho 0us, 20 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0134 fps 3 vertices 0 desenho 0us, 18 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0135 fps 3 vertices 0 desenho 0us, 17 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0136 fps 2 vertices 0 desenho 0us, 16 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0137 fps 2 vertices 0 desenho 0us, 16 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0138 fps 3 vertices 0 desenho 0us, 16 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0139 fps 3 vertices 0 desenho 0us, 16 soltos, 0 formas
+MONSTROS encontro_armada_onda armada: galleon PATROL, gente 20, a 3 graus, agua 0.00, mar vivo 0.19
+MONSTROS encontro_armada_onda armada: solo PATROL, gente 2, a 1 graus, agua 0.00, mar vivo -0.04
+MONSTROS encontro_armada_onda armada: junk PATROL, gente 8, a 7 graus, agua 0.00, mar vivo -0.28
+MONSTROS encontro_armada_onda armada: canoe REPAIR, gente 2, a 49 graus, agua 0.27, mar vivo -0.11
+MONSTROS encontro_armada_onda armada: tug PATROL, gente 6, a 41 graus, agua 0.02, mar vivo -0.23
+MONSTROS encontro_armada_onda armada: dhow PATROL, gente 6, a 36 graus, agua 0.02, mar vivo 0.22
+MONSTROS encontro_armada_onda foto q0141 fps 2 vertices 0 desenho 0us, 21 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0142 fps 3 vertices 0 desenho 0us, 22 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0143 fps 3 vertices 0 desenho 0us, 22 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0145 fps 2 vertices 0 desenho 0us, 22 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0146 fps 3 vertices 0 desenho 0us, 22 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0147 fps 3 vertices 0 desenho 0us, 22 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0149 fps 2 vertices 0 desenho 0us, 19 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0150 fps 3 vertices 0 desenho 0us, 17 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0151 fps 3 vertices 0 desenho 0us, 17 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0152 fps 2 vertices 0 desenho 0us, 16 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0153 fps 2 vertices 0 desenho 0us, 16 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0154 fps 3 vertices 0 desenho 0us, 16 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0156 fps 2 vertices 0 desenho 0us, 15 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0157 fps 2 vertices 0 desenho 0us, 15 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0158 fps 3 vertices 0 desenho 0us, 14 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0160 fps 3 vertices 0 desenho 0us, 12 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0161 fps 3 vertices 0 desenho 0us, 9 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0163 fps 2 vertices 0 desenho 0us, 9 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0165 fps 3 vertices 0 desenho 0us, 7 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0166 fps 3 vertices 0 desenho 0us, 8 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0168 fps 2 vertices 0 desenho 0us, 8 soltos, 0 formas
 MONSTROS encontro_armada_onda foto q0169 fps 2 vertices 0 desenho 0us, 8 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0170 fps 2 vertices 0 desenho 0us, 8 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0171 fps 2 vertices 0 desenho 0us, 8 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0172 fps 2 vertices 0 desenho 0us, 6 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0174 fps 3 vertices 0 desenho 0us, 5 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0175 fps 2 vertices 0 desenho 0us, 4 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0170 fps 3 vertices 0 desenho 0us, 7 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0171 fps 3 vertices 0 desenho 0us, 6 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0173 fps 3 vertices 0 desenho 0us, 5 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0174 fps 3 vertices 0 desenho 0us, 4 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0176 fps 3 vertices 0 desenho 0us, 3 soltos, 0 formas
 MONSTROS encontro_armada_onda foto q0177 fps 3 vertices 0 desenho 0us, 3 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0178 fps 3 vertices 0 desenho 0us, 2 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0179 fps 2 vertices 0 desenho 0us, 1 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0178 fps 2 vertices 0 desenho 0us, 3 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0179 fps 2 vertices 0 desenho 0us, 3 soltos, 0 formas
 MONSTROS encontro_armada_onda foto q0181 fps 3 vertices 0 desenho 0us, 2 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0182 fps 3 vertices 0 desenho 0us, 2 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0183 fps 2 vertices 0 desenho 0us, 5 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0185 fps 3 vertices 0 desenho 0us, 5 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0186 fps 3 vertices 0 desenho 0us, 4 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0188 fps 2 vertices 0 desenho 0us, 4 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0189 fps 3 vertices 0 desenho 0us, 4 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0190 fps 3 vertices 0 desenho 0us, 4 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0191 fps 2 vertices 0 desenho 0us, 4 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0192 fps 2 vertices 0 desenho 0us, 4 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0193 fps 2 vertices 0 desenho 0us, 4 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0195 fps 3 vertices 0 desenho 0us, 4 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0196 fps 3 vertices 0 desenho 0us, 4 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0197 fps 2 vertices 0 desenho 0us, 5 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0199 fps 3 vertices 0 desenho 0us, 6 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0200 fps 3 vertices 0 desenho 0us, 5 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0201 fps 2 vertices 0 desenho 0us, 5 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0203 fps 3 vertices 0 desenho 0us, 5 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0204 fps 3 vertices 0 desenho 0us, 5 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0206 fps 2 vertices 0 desenho 0us, 5 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0207 fps 3 vertices 0 desenho 0us, 5 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0208 fps 3 vertices 0 desenho 0us, 6 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0210 fps 3 vertices 0 desenho 0us, 4 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0212 fps 2 vertices 0 desenho 0us, 4 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0213 fps 3 vertices 0 desenho 0us, 4 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0214 fps 3 vertices 0 desenho 0us, 4 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0216 fps 2 vertices 0 desenho 0us, 3 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0217 fps 3 vertices 0 desenho 0us, 3 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0219 fps 3 vertices 0 desenho 0us, 3 soltos, 0 formas
-MONSTROS encontro_armada_onda armada: galleon PATROL, gente 20, a 2 graus, agua 0.00, mar vivo -0.16
-MONSTROS encontro_armada_onda armada: longship ENGAGE, gente 9, a 87 graus, agua 0.07, mar vivo 0.37
-MONSTROS encontro_armada_onda armada: junk EVADE, gente 8, a 2 graus, agua 0.00, mar vivo -0.06
-MONSTROS encontro_armada_onda armada: canoe REPAIR, gente 2, a 34 graus, agua 0.36, mar vivo 0.01
-MONSTROS encontro_armada_onda armada: tug EVADE, gente 6, a 12 graus, agua 0.00, mar vivo -0.03
-MONSTROS encontro_armada_onda armada: dhow EVADE, gente 6, a 3 graus, agua 0.06, mar vivo -0.07
-MONSTROS encontro_armada_onda foto q0220 fps 3 vertices 0 desenho 0us, 3 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0222 fps 2 vertices 0 desenho 0us, 3 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0223 fps 3 vertices 0 desenho 0us, 3 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0225 fps 3 vertices 0 desenho 0us, 3 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0226 fps 3 vertices 0 desenho 0us, 3 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0228 fps 2 vertices 0 desenho 0us, 3 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0229 fps 3 vertices 0 desenho 0us, 3 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0231 fps 3 vertices 0 desenho 0us, 2 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0232 fps 3 vertices 0 desenho 0us, 2 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0234 fps 2 vertices 0 desenho 0us, 2 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0235 fps 3 vertices 0 desenho 0us, 1 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0236 fps 3 vertices 0 desenho 0us, 1 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0238 fps 3 vertices 0 desenho 0us, 1 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0239 fps 2 vertices 0 desenho 0us, 2 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0241 fps 3 vertices 0 desenho 0us, 2 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0242 fps 3 vertices 0 desenho 0us, 3 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0244 fps 2 vertices 0 desenho 0us, 2 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0245 fps 3 vertices 0 desenho 0us, 2 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0246 fps 3 vertices 0 desenho 0us, 2 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0248 fps 2 vertices 0 desenho 0us, 2 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0249 fps 3 vertices 0 desenho 0us, 2 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0250 fps 3 vertices 0 desenho 0us, 2 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0252 fps 2 vertices 0 desenho 0us, 2 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0253 fps 3 vertices 0 desenho 0us, 2 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0254 fps 3 vertices 0 desenho 0us, 2 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0256 fps 2 vertices 0 desenho 0us, 2 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0257 fps 3 vertices 0 desenho 0us, 2 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0258 fps 3 vertices 0 desenho 0us, 2 soltos, 0 formas
-MONSTROS encontro_armada_onda foto q0259 fps 2 vertices 0 desenho 0us, 2 soltos, 0 formas
-MONSTROS encontro_armada_onda depois: galleon PATROL, gente 20, a 1 graus, agua 0.00, mar vivo -0.02
-MONSTROS encontro_armada_onda depois: longship SINKING, gente 0, a -1 graus, agua 0.06, mar vivo 0.00
-MONSTROS encontro_armada_onda depois: junk PATROL, gente 8, a -1 graus, agua 0.00, mar vivo -0.07
-MONSTROS encontro_armada_onda depois: canoe REPAIR, gente 2, a 5 graus, agua 0.20, mar vivo 0.03
-MONSTROS encontro_armada_onda depois: tug EVADE, gente 6, a 3 graus, agua 0.00, mar vivo -0.70
-MONSTROS encontro_armada_onda depois: dhow EVADE, gente 6, a 1 graus, agua 0.00, mar vivo 0.00
-MONSTROS encontro_armada_onda FAIL ninguem afundou na onda ([PATROL 0.0020228750072419643, SINKING 0.05579666793346405, PATROL 0.0012541500618681312, REPAIR 0.19761492311954498, EVADE 0.0010854197898879647, EVADE 0.0013660440454259515])
+MONSTROS encontro_armada_onda foto q0183 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0184 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0185 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0186 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0188 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0190 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0191 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0193 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0195 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0196 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0198 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0200 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0202 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0203 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0205 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0207 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0209 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0210 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0212 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0213 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0214 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0215 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0216 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0217 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0218 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda armada: galleon PATROL, gente 20, a 3 graus, agua 0.00, mar vivo -0.18
+MONSTROS encontro_armada_onda armada: solo PATROL, gente 2, a 2 graus, agua 0.00, mar vivo 0.05
+MONSTROS encontro_armada_onda armada: junk PATROL, gente 8, a 7 graus, agua 0.00, mar vivo 0.15
+MONSTROS encontro_armada_onda armada: canoe REPAIR, gente 2, a 5 graus, agua 0.29, mar vivo 0.34
+MONSTROS encontro_armada_onda armada: tug PATROL, gente 6, a 5 graus, agua 0.00, mar vivo -0.04
+MONSTROS encontro_armada_onda armada: dhow PATROL, gente 6, a 7 graus, agua 0.00, mar vivo 0.12
+MONSTROS encontro_armada_onda foto q0220 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0222 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0223 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0225 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0227 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0229 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0230 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0231 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0232 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0233 fps 1 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0234 fps 1 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0235 fps 1 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0236 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0237 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0238 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0240 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0241 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0242 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0243 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0245 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0247 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0249 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0251 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0253 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0254 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0255 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0256 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0258 fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda foto q0259 fps 2 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_armada_onda depois: galleon PATROL, gente 20, a 3 graus, agua 0.00, mar vivo -0.07
+MONSTROS encontro_armada_onda depois: solo PATROL, gente 2, a 6 graus, agua 0.00, mar vivo -0.02
+MONSTROS encontro_armada_onda depois: junk PATROL, gente 8, a 2 graus, agua 0.00, mar vivo -0.06
+MONSTROS encontro_armada_onda depois: canoe REPAIR, gente 2, a 5 graus, agua 0.22, mar vivo -0.01
+MONSTROS encontro_armada_onda depois: tug PATROL, gente 6, a 9 graus, agua 0.00, mar vivo -0.02
+MONSTROS encontro_armada_onda depois: dhow PATROL, gente 6, a 16 graus, agua 0.00, mar vivo -0.04
+MONSTROS encontro_armada_onda PASS quem tem conves passou pela onda ([PATROL 9.835578966885805E-4, PATROL 0.0, PATROL 0.0, REPAIR 0.22055856883525848, PATROL 8.382542291656137E-4, PATROL 0.0020752297714352608])
 MONSTROS encontro_armada_onda foto depois fps 3 vertices 0 desenho 0us, 0 soltos, 0 formas
