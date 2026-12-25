@@ -34,6 +34,37 @@ class HullViewMaskTest {
             assertEquals(serial.heightAt(i / 8.0, j / 8.0), parallel.heightAt(i / 8.0, j / 8.0));
     }
 
+    @Test void skippingCalmTilesLeavesTheSameContact() throws Exception {
+        int bent = 0;
+        for (int round = 0; round < 60; round++) {
+            var random = new java.util.Random(round);
+            double pitch = (random.nextDouble() - .5) * .5, turn = random.nextDouble() * 6;
+            // The same small tilt about a level axis after any heading.
+            var q = new org.joml.Quaterniond().rotateY(turn).rotateX(pitch);
+            var hull = hulls(new double[]{0, 0, 0, q.x, q.y, q.z, q.w, 1, 1, 1});
+            var sparse = new RenderedOceanSurface();
+            var full = new RenderedOceanSurface();
+            full.contact.whole = true;
+            float[] heights = new float[33 * 33];
+            boolean[] wet = new boolean[heights.length];
+            double phase = random.nextDouble() * 6, lift = 2 + random.nextDouble() * 3;
+            for (int i = 0; i < heights.length; i++) {
+                heights[i] = (float) (lift + 1.6 * Math.sin(phase + i / 33 * .55 + i % 33 * .3));
+                wet[i] = true;
+            }
+            for (var surface : List.of(sparse, full)) {
+                surface.set(0, heights, wet, -16, -16, 1, 32, 33);
+                surface.contact.prepare(surface, hull, 0, 10, 0, 32, 3);
+            }
+            for (int i = -80; i <= 80; i++) for (int j = -80; j <= 80; j++) {
+                float expected = full.contact.at(i / 8.0, j / 8.0);
+                assertEquals(expected, sparse.contact.at(i / 8.0, j / 8.0), "round " + round + " at " + i + " " + j);
+                if (expected != 0) bent++;
+            }
+        }
+        assertTrue(bent > 1000, "The waves have to reach some decks: " + bent);
+    }
+
     @Test void contactDistanceMatchesFloatHypotNearRoundingBoundaries() {
         for (float edge : new float[]{0.1f, 0.65f, 1.0f, 1.7f, Float.MIN_NORMAL, Float.MAX_VALUE}) {
             double midpoint = ((double) edge + Math.nextDown(edge)) / 2;

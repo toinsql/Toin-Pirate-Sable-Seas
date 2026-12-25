@@ -34,6 +34,8 @@ final class HullWaveContact {
     private static final int TILE_SIZE = 1 << TILE_BITS;
     private static final int TILE_MASK = TILE_SIZE - 1;
     private static final int MAX_TILES = 512;
+    /** Covers what rounding to a float can move. */
+    private static final double ALMOST = 1.000001;
     private static final long EMPTY_SAMPLE = packSample(Float.POSITIVE_INFINITY, 0.0f);
     private final Long2LongOpenHashMap overflowSamples = new Long2LongOpenHashMap();
     private final Long2ObjectOpenHashMap<long[]> tiles = new Long2ObjectOpenHashMap<>();
@@ -106,13 +108,13 @@ final class HullWaveContact {
         for (var view : views) {
             var crest = view.map().crestMask();
             double waterAboveHull = leastCover(ocean, view, cx, cy, cz, seaLevel);
+            sparse = false;
             double upY = 1 - 2 * (view.qx() * view.qx() + view.qz() * view.qz());
             double tiltStrength = OceanMeshMath.smoothstep(TILTED_CONTACT_UP, LEVEL_CONTACT_UP, upY);
             double strength = 1 - OceanMeshMath.smoothstep(COVER_START, COVER_END, waterAboveHull);
             double reach = lerp(EDGE * 2, REACH, tiltStrength);
             if (waterAboveHull > 0) submerged.add(view.sublevel());
             if (strength > 0 && reachable(ocean, view, cx, cy, cz, seaLevel, reach)) for (var support : crest.contactSurfaces()) {
-                if (!inReach(view, cx, cy, cz, support, reach)) continue;
                 project(view, cx, cy, cz, support.minX(), support.y(), support.minZ(), a);
                 project(view, cx, cy, cz, support.maxX(), support.y(), support.minZ(), b);
                 project(view, cx, cy, cz, support.minX(), support.y(), support.maxZ(), c);
@@ -122,28 +124,34 @@ final class HullWaveContact {
         }
     }
 
-    private double hotX0, hotZ0, hotX1, hotZ1;
+    /** Tiles where some sample of this ship can differ from zero. */
+    private final LongOpenHashSet hot = new LongOpenHashSet();
+    private boolean sparse;
+    /** For the test that compares this with working out everything. */
+    boolean whole;
 
     /**
-     * Only a wave higher than the edge of a deck bends to that deck, and most of the time none is. Finds the rectangle where it
-     * can happen. Outside of it every sample would be zero.
+     * Only a wave higher than the edge of a deck bends to that deck, and most of the time none is. Finds the tiles where it
+     * can happen. Outside of them every sample would be zero.
      */
     private boolean reachable(RenderedOceanSurface ocean, WaterView view, double cx, double cy, double cz, double seaLevel, double reach) {
-        hotX0 = hotZ0 = Double.POSITIVE_INFINITY;
-        hotX1 = hotZ1 = Double.NEGATIVE_INFINITY;
+        if (whole) return true;
+        hot.clear();
+        sparse = true;
         for (var support : view.map().crestMask().contactSurfaces()) {
             bounds(view, cx, cy, cz, support);
             double x0 = box[0] - reach, z0 = box[1] - reach, x1 = box[2] + reach, z1 = box[3] + reach;
-            if (x0 >= hotX0 && z0 >= hotZ0 && x1 <= hotX1 && z1 <= hotZ1) continue;
-            if (ocean.highest(x0, z0, x1, z1) <= Math.max(box[4], seaLevel)) continue;
-            hotX0 = Math.min(hotX0, x0); hotZ0 = Math.min(hotZ0, z0);
-            hotX1 = Math.max(hotX1, x1); hotZ1 = Math.max(hotZ1, z1);
+            double edge = Math.max(box[4], seaLevel);
+            int tx0 = (int) Math.floor(Math.max(x0, ocean.minX) * STEPS) >> TILE_BITS, tx1 = (int) Math.ceil(Math.min(x1, ocean.maxX) * STEPS) >> TILE_BITS;
+            int tz0 = (int) Math.floor(Math.max(z0, ocean.minZ) * STEPS) >> TILE_BITS, tz1 = (int) Math.ceil(Math.min(z1, ocean.maxZ) * STEPS) >> TILE_BITS;
+            double wide = TILE_SIZE / (double) STEPS;
+            for (int tx = tx0; tx <= tx1; tx++) for (int tz = tz0; tz <= tz1; tz++) {
+                long tile = key(tx, tz);
+                if (hot.contains(tile)) continue;
+                if (ocean.highest(Math.max(x0, tx * wide), Math.max(z0, tz * wide), Math.min(x1, (tx + 1) * wide), Math.min(z1, (tz + 1) * wide)) > edge) hot.add(tile);
+            }
         }
-        return hotX1 >= hotX0;
-    }
-    private boolean inReach(WaterView view, double cx, double cy, double cz, ContactSurface support, double reach) {
-        bounds(view, cx, cy, cz, support);
-        return box[0] - reach <= hotX1 && box[2] + reach >= hotX0 && box[1] - reach <= hotZ1 && box[3] + reach >= hotZ0;
+        return !hot.isEmpty();
     }
     /** Rectangle and lowest corner of a deck, in the world. */
     private final double[] box = new double[5];
@@ -269,29 +277,35 @@ final class HullWaveContact {
         maxZ = Math.min(maxZ, ocean.maxZ * STEPS);
         double nx = uy * vz - vy * uz, nz = ux * vy - vx * uy;
         double normalY = det / Math.sqrt(det * det + nx * nx + nz * nz);
-        double lowered = inset / Math.max(0.25, normalY);
+        double lowered = inset / Math.max(0.25, normalY), far = reach * reach * ALMOST;
         for (int x = Math.max(minX, ocean.minX * STEPS); x <= maxX; x++) {
             long tilePrefix = key(x >> TILE_BITS, 0);
             int tileRow = (x & TILE_MASK) << TILE_BITS;
             long activeTileKey = Long.MIN_VALUE;
             long[] tile = null;
+            boolean open = !sparse;
             for (int z = Math.max(minZ, ocean.minZ * STEPS); z <= maxZ; z++) {
+                long tileKey = tilePrefix | ((z >> TILE_BITS) & 0xffffffffL);
+                if (tileKey != activeTileKey) {
+                    activeTileKey = tileKey;
+                    open = !sparse || hot.contains(tileKey);
+                    tile = open ? tiles.get(tileKey) : null;
+                }
+                if (!open) { z |= TILE_MASK; continue; }
             double wx = x / (double) STEPS, wz = z / (double) STEPS;
             double dx = wx - origin[0], dz = wz - origin[2];
             double s = (dx * vz - dz * vx) / det, t = (ux * dz - uz * dx) / det;
             double supportX = Math.clamp(s, 0, 1), supportZ = Math.clamp(t, 0, 1);
             double ds = s - supportX, dt = t - supportZ;
-            float distance = contactDistance(ds * ux + dt * vx, ds * uz + dt * vz);
-            if (distance >= reach) continue;
-                long tileKey = tilePrefix | ((z >> TILE_BITS) & 0xffffffffL);
-                if (tileKey != activeTileKey) {
-                    tile = tiles.get(tileKey);
-                    activeTileKey = tileKey;
-                }
+            double ex = ds * ux + dt * vx, ez = ds * uz + dt * vz, square = ex * ex + ez * ez;
+            // The exact root only for those that come close to counting.
+            if (square > far) continue;
                 int tileIndex = tileRow | (z & TILE_MASK);
                 long previous = tile != null ? tile[tileIndex] ^ EMPTY_SAMPLE : overflowSample(x, z);
             float previousDistance = Float.intBitsToFloat((int) (previous >>> 32));
-            if (distance > previousDistance) continue;
+            if (square > (double) previousDistance * previousDistance * ALMOST) continue;
+            float distance = contactDistance(ex, ez);
+            if (distance >= reach || distance > previousDistance) continue;
             // Outside the actual block use its edge height. Extending the tilted
             // plane across open sea would make the water lift or sink with the hull.
             double rimY = origin[1] + supportX * uy + supportZ * vy;

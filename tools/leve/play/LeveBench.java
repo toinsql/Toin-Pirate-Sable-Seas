@@ -52,6 +52,17 @@ public final class LeveBench {
     private static final TreeMap<Long,List<Consumer<ServerLevel>>> script=new TreeMap<>();
     private static LongFunction<Vec3> eye,aim;
 
+    /** Ships, giants and storms that come by chance would weigh on one side of the comparison only. */
+    private static void still() {
+        for(var name:List.of("crew.CrewConfig.natural","giants.GiantsConfig.natural","giants.GiantsConfig.events")) try {
+            int cut=name.lastIndexOf('.');
+            var f=Class.forName("com.toin.piratesableseas."+name.substring(0,cut)).getDeclaredField(name.substring(cut+1));
+            f.setAccessible(true);
+            ((net.neoforged.neoforge.common.ModConfigSpec.BooleanValue)f.get(null)).set(false);
+        } catch(ReflectiveOperationException | RuntimeException e) { say("FAIL acaso ligado "+name+" "+e); }
+    }
+    private static int bodies(ServerLevel l) { var c=dev.ryanhcode.sable.api.sublevel.SubLevelContainer.getContainer(l); int n=0; for(var ignored:c.getAllSubLevels()) n++; return n; }
+
     static void say(String text) { System.out.println("LEVE "+VARIANT+" "+text); }
     private static void at(long tick,Consumer<ServerLevel> act) { script.computeIfAbsent(tick,k->new ArrayList<>()).add(act); }
 
@@ -187,7 +198,7 @@ public final class LeveBench {
     }
     private static void read(Path file,String what,Window w) throws java.io.IOException {
         record Key(String thread,boolean tick) {}
-        Map<Key,Map<String,Integer>> root=new HashMap<>(),leaf=new HashMap<>(),whose=new HashMap<>(),top=new HashMap<>(),through=new HashMap<>();
+        Map<Key,Map<String,Integer>> root=new HashMap<>(),leaf=new HashMap<>(),whose=new HashMap<>(),top=new HashMap<>(),through=new HashMap<>(),drawn=new HashMap<>();
         Map<Key,Integer> all=new HashMap<>(),mine=new HashMap<>();
         Map<String,Map<String,Long>> bytes=new HashMap<>();
         try(var in=new RecordingFile(file)) {
@@ -208,7 +219,7 @@ public final class LeveBench {
                 if(thread==null || stack==null || thread.getJavaName()==null) continue;
                 var t=thread.getJavaName().replaceAll("[0-9#]+","N");
                 if(!t.equals("Render thread") && !t.equals("Server thread") && !t.contains("Sable Seas") && !t.contains("sableseas")) continue;
-                boolean tick=false,rest=false; String outer=null,inner=null,lib=null;
+                boolean tick=false,rest=false; String outer=null,inner=null,lib=null,asked=null;
                 var passed=new HashSet<String>();
                 for(var f:stack.getFrames()) {
                     var m=f.getMethod(); var c=m.getType().getName();
@@ -217,6 +228,8 @@ public final class LeveBench {
                     if(t.equals("Render thread") && c.equals("net.minecraft.client.Minecraft") && m.getName().equals("tick")) tick=true;
                     if(t.equals("Server thread") && (m.getName().equals("waitUntilNextTick") || m.getName().equals("managedBlock"))) rest=true;
                     if(ours(c) || m.getName().contains("sableseas$")) { if(inner==null) inner=name(m); outer=name(m); }
+                    // Who waits for the driver, past the layers that everybody draws through.
+                    if("driver".equals(lib) && asked==null && !c.startsWith("org.lwjgl") && !c.startsWith("com.mojang.blaze3d") && !c.contains("MultiBufferSource") && !c.endsWith("RenderType") && !c.contains("ShaderInstance")) asked=name(m)+":"+f.getLineNumber();
                     if(lib==null && !c.startsWith("java.") && !c.startsWith("jdk.") && !c.startsWith("sun.") && !c.startsWith("it.unimi") && !c.startsWith("org.joml") && !c.startsWith("com.google")) lib=m.getName().contains("sableseas$")?"sableseas":family(c);
                 }
                 if(rest) continue;
@@ -225,6 +238,7 @@ public final class LeveBench {
                 for(var p:passed) through.computeIfAbsent(key,k->new HashMap<>()).merge(p,1,Integer::sum);
                 if(inner!=null) { mine.merge(key,1,Integer::sum); root.computeIfAbsent(key,k->new HashMap<>()).merge(outer,1,Integer::sum); leaf.computeIfAbsent(key,k->new HashMap<>()).merge(inner,1,Integer::sum); }
                 whose.computeIfAbsent(key,k->new HashMap<>()).merge(lib==null?"?":lib,1,Integer::sum);
+                if(asked!=null) drawn.computeIfAbsent(key,k->new HashMap<>()).merge(asked,1,Integer::sum);
                 var tip=stack.getFrames().getFirst().getMethod();
                 top.computeIfAbsent(key,k->new HashMap<>()).merge(name(tip),1,Integer::sum);
             }
@@ -240,6 +254,7 @@ public final class LeveBench {
             var where=what+(key.thread.equals("Render thread")?key.tick?" tique":" quadro":key.thread.equals("Server thread")?" servidor":" "+key.thread.replace(' ','_'));
             say(String.format(Locale.ROOT,"parte %s amostras %d, do mod %.1f%% = %.3f ms",where,n,100.*mine.getOrDefault(key,0)/n,ms*mine.getOrDefault(key,0)/n));
             tell(where+" de_quem",whose.get(key),n,ms,12);
+            if(drawn.containsKey(key)) tell(where+" driver_de",drawn.get(key),n,ms,22);
             tell(where+" entrada",root.get(key),n,ms,26);
             tell(where+" metodo",leaf.get(key),n,ms,34);
             tell(where+" ponta",top.get(key),n,ms,14);
@@ -374,6 +389,7 @@ public final class LeveBench {
             scene=left.poll();
             begun=level.getGameTime();
             eye=aim=null;
+            still();
             write(scene);
             return;
         }
@@ -396,7 +412,7 @@ public final class LeveBench {
     private static Vec3 open(double x,double y,double z) { return new Vec3(sea.getX()+x,63+y,sea.getZ()+z); }
     /** The camera travels like somebody at the rail of a ship that makes six metres a second. */
     private static void ride(Vec3 from,Vec3 to,double dx,double dz) { eye=t->from.add(dx*t,.3*Math.sin(t*.06),dz*t); aim=t->to.add(dx*t,0,dz*t); }
-    private static void measure(long from,long length,String name) { at(from,l->open(name)); at(from+length,l->close()); if(PHOTOS) at(from+length/2,l->photo=scene+"."+name); }
+    private static void measure(long from,long length,String name) { at(from,l->{ say("corpos em "+scene+"."+name+" "+bodies(l)); open(name); }); at(from+length,l->close()); if(PHOTOS) at(from+length/2,l->photo=scene+"."+name); }
 
     private static void write(String name) {
         switch(name) {

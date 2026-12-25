@@ -95,11 +95,12 @@ public final class SeaField {
         if(field.asked!=level.getGameTime()){field.asked=level.getGameTime();field.round++;field.near=null;}
         var b=ship.boundingBox();
         long age=level.getGameTime()-field.tick;
-        // Between two solutions the water rises as fast as it was seen to rise. Giant waves and moving water are worked out every tick.
+        // Between two solutions the water rises as fast as it was seen to rise. Near somebody, giant waves and moving water are worked out every tick.
         field.ahead=0;
         if(age==0)return field;
-        if(age>0 && age<(far(level,ship)?5:2) && !field.wild && field.covers(b.minX(),b.minZ(),b.maxX(),b.maxZ())){
-            field.ahead=age*.05;
+        int keep=level.players().isEmpty()?3:far(level,ship)?field.wild?3:5:field.wild?1:2;
+        if(age>0 && age<keep && field.covers(b.minX(),b.minZ(),b.maxX(),b.maxZ())){
+            field.ahead=field.wild?0:age*.05;
             return field;
         }
         field.solve(b.minX(),b.minY(),b.minZ(),b.maxX(),b.maxY(),b.maxZ());
