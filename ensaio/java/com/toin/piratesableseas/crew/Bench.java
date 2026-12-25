@@ -47,7 +47,7 @@ final class Bench {
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST,(ServerTickEvent.Pre e)->{ allocated=THREADS.getThreadAllocatedBytes(id); begun=System.nanoTime(); });
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,(ServerTickEvent.Post e)->{
             var r=open;
-            if(r!=null) { r.ms.add((System.nanoTime()-begun)/1e6); r.kb.add((THREADS.getThreadAllocatedBytes(id)-allocated)/1024.); }
+            if(r!=null && begun!=0) { r.ms.add((System.nanoTime()-begun)/1e6); r.kb.add((THREADS.getThreadAllocatedBytes(id)-allocated)/1024.); }
             answer(e.getServer());
             // A real server rests between two ticks. Work that is done beside it must not pile up here.
             try { Thread.sleep(8); } catch(InterruptedException stop) { Thread.currentThread().interrupt(); }

@@ -11,7 +11,8 @@
     "TrackingMixin",
     "ServerContainerMixin",
     "ServerSubLevelMixin",
-    "RopeMixin"
+    "RopeMixin",
+    "BoxMixin"
   ],
   "injectors": { "defaultRequire": 1 },
   "mixinextras": { "minVersion": "0.4.0" }

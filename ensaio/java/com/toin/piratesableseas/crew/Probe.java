@@ -79,5 +79,32 @@ final class Probe {
     static String rest(ServerSubLevel ship) { return com.toin.calmaria.api.Calmaria.rest(ship).name(); }
     static String why(ServerSubLevel ship) { return com.toin.calmaria.rest.RestKeeper.why(ship); }
     static List<String> report(ServerLevel l) { return com.toin.calmaria.rest.RestKeeper.of(l).report(); }
-    static String counters(ServerLevel l) { var w=water(l); return w==null?"agua no motor":"pedacos poupados "+w.kept+", mandados "+w.sent+", contas "+w.passes+", reaproveitadas "+w.reused; }
+    static String counters(ServerLevel l) { var w=water(l); return w==null?"agua no motor":"pedacos poupados "+w.kept+", mandados "+w.sent+", contas "+w.passes+", reaproveitadas "+w.reused+", caixas descartadas "+touch(); }
+    /** The quick look at two boxes against Sable's full check, which reaches the same "apart" by another road. */
+    static String boxes() {
+        var sink=new dev.ryanhcode.sable.api.math.LevelReusedVectors();
+        var r=new Random(3);
+        int wrong=0,quick=0,apart=0,n=200000;
+        var pairs=new ArrayList<dev.ryanhcode.sable.api.math.OrientedBoundingBox3d[]>();
+        for(int i=0;i<n;i++) {
+            var a=box(r,sink,1000+r.nextDouble()*2,1.9); var b=box(r,sink,1000+r.nextDouble()*2,1);
+            boolean clear=com.toin.calmaria.crowd.Boxes.apart(a.getPosition(),a.getDimensions(),a.getOrientation(),b.getPosition(),b.getDimensions(),b.getOrientation());
+            boolean full=dev.ryanhcode.sable.api.math.OrientedBoundingBox3d.satToleranced(a,b,0).lengthSquared()==0;
+            if(clear) quick++; if(full) apart++;
+            if(clear && !full) wrong++;
+            if(i<2000) pairs.add(new dev.ryanhcode.sable.api.math.OrientedBoundingBox3d[]{a,b});
+        }
+        long slow=0,fast=0; double sum=0;
+        for(int k=0;k<60;k++) {
+            long t0=System.nanoTime(); for(var p:pairs) sum+=dev.ryanhcode.sable.api.math.OrientedBoundingBox3d.satToleranced(p[0],p[1],0).x();
+            long t1=System.nanoTime(); var out=new Vector3d(); for(var p:pairs) sum+=dev.ryanhcode.sable.api.math.OrientedBoundingBox3d.sat(p[0],p[1],out).x;
+            long t2=System.nanoTime(); if(k>=30) { slow+=t1-t0; fast+=t2-t1; }
+        }
+        return String.format(Locale.ROOT,"%s%d pares, %d separados, %d descartados de cara, %d errados; %.0f ns cheio, %.0f ns com o atalho (%.1f)",wrong>0?"ERRO ":"",n,apart,quick,wrong,slow/60000.,fast/60000.,sum*0);
+    }
+    private static dev.ryanhcode.sable.api.math.OrientedBoundingBox3d box(Random r,dev.ryanhcode.sable.api.math.LevelReusedVectors sink,double at,double size) {
+        var q=new org.joml.Quaterniond().rotationXYZ(r.nextGaussian()*.3,r.nextDouble()*6,r.nextGaussian()*.3);
+        return new dev.ryanhcode.sable.api.math.OrientedBoundingBox3d(at,64+r.nextDouble()*2,1000+r.nextDouble()*2,.1+r.nextDouble()*size,.1+r.nextDouble()*size,.1+r.nextDouble()*size,q,sink);
+    }
+    static String touch() { return com.toin.calmaria.crowd.Boxes.spared+" de "+com.toin.calmaria.crowd.Boxes.asked; }
 }

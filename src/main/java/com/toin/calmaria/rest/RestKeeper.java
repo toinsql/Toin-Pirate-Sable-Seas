@@ -27,7 +27,7 @@ import org.joml.*;
 public final class RestKeeper {
     private static final Map<ServerLevel,RestKeeper> ALL=new IdentityHashMap<>();
     /** Sum of small pushes in one second that a resting ship may swallow, in blocks per second, and the largest single one. */
-    private static final double NUDGE=.06,NUDGES=.35;
+    private static final double NUDGE=.15,NUDGES=1.2;
 
     /** What is known about one ship. */
     private static final class Berth {
@@ -39,6 +39,16 @@ public final class RestKeeper {
         long awakeUntil,since,pushedAt;
         double pushed;
         String why="acabou de aparecer";
+        /** Where she was during the last seconds, to tell way from the to and fro of the waves. */
+        private final double[] trailX=new double[8],trailZ=new double[8];
+        private int trail;
+        double way;
+        void pace() {
+            var p=ship.logicalPose().position();
+            int at=trail%8;
+            way=trail<8?Math.hypot(ship.latestLinearVelocity.x,ship.latestLinearVelocity.z):Math.hypot(p.x-trailX[at],p.z-trailZ[at])/4;
+            trailX[at]=p.x; trailZ[at]=p.z; trail++;
+        }
         Berth(ServerSubLevel ship) { this.ship=ship; }
     }
     private final ServerLevel level;
@@ -149,6 +159,7 @@ public final class RestKeeper {
                 var b=berths.computeIfAbsent(ship,s->{ var fresh=new Berth(s); fresh.awakeUntil=now+100; return fresh; });
                 if(b.raft!=null) continue;
                 long turn=now+ship.getRuntimeId();
+                if(turn%10==0) b.pace();
                 if(turn%Watch.STEP==0) observe(b,now);
                 if(turn%20==0) consider(b,pipeline,now);
             }
@@ -162,6 +173,7 @@ public final class RestKeeper {
             var ship=b.ship;
             if(ship.isRemoved()) continue;
             if(Tide.near(level,ship,near)) { wake(ship,"jogador perto"); continue; }
+            if(b.raft.strained()) { wake(ship,"onda alta"); continue; }
             long turn=now+ship.getRuntimeId();
             if(turn%10==0) {
                 var busy=Sea.get().busy(level,ship);
@@ -171,12 +183,14 @@ public final class RestKeeper {
             boolean seen=b.raft.lifts() && Tide.near(level,ship,view);
             b.rest=seen?ShipRest.AFLOAT:ShipRest.STILL;
             if(seen) b.raft.swing(level); else b.raft.hold();
-            if(b.raft.strained()) wake(ship,"onda alta");
         }
         for(var mover:ships) {
-            if(mover.isRemoved() || asleep(mover) || mover.latestLinearVelocity.lengthSquared()<.09) continue;
+            if(mover.isRemoved() || asleep(mover)) continue;
+            var by=berths.get(mover);
+            // Ships that bob side by side do not wake each other. One that comes alongside does.
+            if(by==null || by.way<.5 && mover.latestLinearVelocity.lengthSquared()<9) continue;
             var m=mover.boundingBox();
-            double ahead=4+mover.latestLinearVelocity.length()*1.5;
+            double ahead=3+Math.max(by.way,mover.latestLinearVelocity.length()-2)*2;
             for(var b:berths.values()) {
                 if(b.raft==null) continue;
                 var s=b.ship.boundingBox();
@@ -242,7 +256,10 @@ public final class RestKeeper {
         b.raft=new Raft(ship,b.watch,v,w);
         // Bodies on a joint would each find their own way in the swell.
         if(stiff) b.raft.freeze();
-        b.rest=b.raft.lifts()?ShipRest.AFLOAT:ShipRest.STILL;
+        // The engine moves nobody who rests, so this tick is hers already.
+        boolean seen=b.raft.lifts() && Tide.near(level,ship,Settings.swayDistance());
+        b.rest=seen?ShipRest.AFLOAT:ShipRest.STILL;
+        if(seen) b.raft.swing(level); else b.raft.hold();
         b.why="dormindo";
         b.since=now;
         b.pushed=0;

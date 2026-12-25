@@ -5,7 +5,7 @@ import net.neoforged.neoforge.common.ModConfigSpec.*;
 
 /** calmaria-server.toml. Every part can be switched off by itself; off means Sable's own way. */
 public final class Settings {
-    private static final BooleanValue lightWater,lightTerrain,rest,sway;
+    private static final BooleanValue lightWater,lightTerrain,lightTouch,rest,sway;
     private static final IntValue farDistance,farPace,calmSeconds,restDistance,wakeDistance,driftDistance,swayDistance,awakeSeconds;
     private static final DoubleValue wander;
     static final ModConfigSpec SPEC;
@@ -23,11 +23,15 @@ public final class Settings {
         lightTerrain=b.comment("Pedaço de mundo que só tem ar e água não vai pro motor, e o resto é lido de uma vez.").define("leve",true);
         b.pop();
 
+        b.comment("Bicho, tripulante e item em cima ou do lado do navio, batendo nos blocos dele.").push("contato");
+        lightTouch=b.comment("Descarta de cara os blocos que nem encostam na criatura. O resultado é o mesmo.").define("leve",true);
+        b.pop();
+
         b.comment("Navio parado sai do motor de física e volta na hora em que alguém precisa dele.",
                 "Continua sendo de blocos de verdade: baú, fornalha e redstone a bordo seguem funcionando.").push("repouso");
         rest=b.define("ligado",true);
         calmSeconds=b.comment("Quantos segundos o navio precisa ficar quieto antes de dormir.").defineInRange("segundosQuieto",8,2,19);
-        wander=b.comment("Quanto ele pode ter andado nesse tempo e ainda contar como quieto, em blocos. Navio ancorado gira um pouco no cabo.").defineInRange("folga",2.5,.1,16);
+        wander=b.comment("Quanto ele pode ter andado nesse tempo e ainda contar como quieto, em blocos. Navio ancorado gira um pouco no cabo.").defineInRange("folga",4.,.1,16);
         restDistance=b.comment("Só dorme sem nenhum jogador a menos blocos que isto do casco.").defineInRange("distanciaDormir",24,4,512);
         wakeDistance=b.comment("Acorda quando um jogador chega a esta distância do casco. Deixe menor que distanciaDormir, senão ele fica dormindo e acordando.").defineInRange("distanciaAcordar",12,2,512);
         driftDistance=b.comment("Navio à deriva, sem âncora nem cabo, só dorme quando não há jogador a menos blocos que isto. Dormindo, ele para de ser levado pela corrente. 0 desliga.").defineInRange("distanciaDeriva",96,0,1024);
@@ -43,6 +47,7 @@ public final class Settings {
 
     public static boolean lightWater() { return on(lightWater); }
     public static boolean lightTerrain() { return on(lightTerrain); }
+    public static boolean lightTouch() { return on(lightTouch); }
     public static int farDistance() { return of(farDistance); }
     public static int farPace() { return of(farPace); }
     public static boolean rest() { return on(rest); }

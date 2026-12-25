@@ -50,6 +50,7 @@ public final class CalmariaTrials {
             for(int r=0;r<4;r++) {
                 int from=600+r*500,left=List.of(10,5,1,0).get(r);
                 if(t==from) round[0]=new Round("parados "+left);
+                if(t==from+200) say("seres;parados %d;%s",left,beings(l));
                 if(t!=from+400) continue;
                 round[0].close(left);
                 int next=r==3?0:List.of(5,1,0).get(r);
@@ -60,6 +61,12 @@ public final class CalmariaTrials {
             leave();
             test.succeed();
         });
+    }
+    /** Who is about, and who of them stands on a ship. */
+    static Map<String,Integer> beings(ServerLevel l) {
+        var m=new TreeMap<String,Integer>();
+        for(var e:l.getAllEntities()) m.merge(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath()+(dev.ryanhcode.sable.Sable.HELPER.getTrackingSubLevel(e)!=null?"*":""),1,Integer::sum);
+        return m;
     }
     /** The worst hour: eight crews at war all over the map, two more hulls, and a player beside each of eight ships. */
     @GameTest(templateNamespace="minecraft",template="igloo/top",batch="calma2",timeoutTicks=4000)
@@ -79,6 +86,7 @@ public final class CalmariaTrials {
             // Everybody stays at the rail of a ship, so no ship is far from a player.
             if(t>0) for(int i=0;i<crowd.size();i++) { var s=fleet.get(i); if(!s.ship.isRemoved()) { var p=s.ship.logicalPose().position(); crowd.get(i).moveTo(p.x+6,SEA+8,p.z+6,0,0); } }
             if(t%200==100) for(var s:fleet) if(!s.ship.isRemoved()) CrewRig.engage(l,s.ship);
+            if(t==1000) say("seres;batalha;%s",beings(l));
             if(t==600) round[0]=new Round("batalha");
             if(t==1400) round[0].close(10);
             if(t<1500) return;
@@ -101,7 +109,11 @@ public final class CalmariaTrials {
             if(t==0) { for(int i=0;i<20;i++) fleet.add(parked(l,KINDS.get(i%10),60+(i%5)*110,45+(i/5)*75,90)); join(test,300,75,300); }
             if(CALM && t%200==0) say("porto %d: %s",t,Probe.report(l));
             if(t==1000) round[0]=new Round("porto");
-            if(t==1800) round[0].close(20);
+            if(t==1800) {
+                round[0].close(20);
+                var map=dev.ryanhcode.sable.api.sublevel.SubLevelContainer.getContainer(l).getHoldingChunkMap();
+                for(int k=0;k<4;k++) { long begin=System.nanoTime(); map.saveAll(); say("salvar;20;%.1f",(System.nanoTime()-begin)/1e6); }
+            }
             if(t<1900) return;
             for(var s:fleet) if(!s.ship.isRemoved()) OpenSea.drop(s.ship);
             OceanCurrents.setEnabled(true);
@@ -114,7 +126,7 @@ public final class CalmariaTrials {
     private static final class Trace {
         final String name; final dev.ryanhcode.sable.sublevel.ServerSubLevel ship;
         final Vector3d last=new Vector3d(),step=new Vector3d(); org.joml.Quaterniond turned; double spin; int n;
-        double jerk,jerkAwake,jerkChange,twist,twistAwake,twistChange,ride,ride2,rideAsleep,rideAsleep2; int awake,asleep; int since=1000; String state="",story="";
+        int mute=-1; String worst=""; double jerk,jerkAwake,jerkChange,twist,twistAwake,twistChange,ride,ride2,rideAsleep,rideAsleep2; int awake,asleep; int since=1000; String state="",story="";
         Trace(String name,dev.ryanhcode.sable.sublevel.ServerSubLevel ship) { this.name=name; this.ship=ship; }
         void at(ServerLevel l,int t) {
             if(ship.isRemoved()) { if(!story.endsWith("sumiu")) story+=" > "+t+" sumiu"; return; }
@@ -123,6 +135,8 @@ public final class CalmariaTrials {
             if(!now.equals(state)) { story+=(story.isEmpty()?"":" > ")+t+" "+now+(now.equals("AWAKE")?" ("+Probe.why(ship)+")":""); state=now; since=0; } else since++;
             var move=new Vector3d(p).sub(last);
             double a=n>1?move.distance(step)*20:0,w=turned==null?0:2*Math.acos(Math.min(1,Math.abs(q.dot(turned))))*20,b=n>1?Math.abs(w-spin):0;
+            if(t>=mute && t<mute+4) { step.set(move); last.set(p); turned=new org.joml.Quaterniond(q); spin=w; n++; return; }
+            if(since<15 && n>40 && a>jerkChange) worst=t+" "+state;
             if(since<15 && n>40) { jerkChange=Math.max(jerkChange,a); twistChange=Math.max(twistChange,b); }
             else if(n>40 && now.equals("AWAKE")) { jerkAwake=Math.max(jerkAwake,a); twistAwake=Math.max(twistAwake,b); }
             else if(n>40) { jerk=Math.max(jerk,a); twist=Math.max(twist,b); }
@@ -131,7 +145,7 @@ public final class CalmariaTrials {
             step.set(move); last.set(p); turned=new org.joml.Quaterniond(q); spin=w; n++;
         }
         private static String spread(double s,double s2,int n) { return n==0?"-":String.format(Locale.ROOT,"%.2f+-%.2f",s/n,Math.sqrt(Math.max(0,s2/n-s/n*s/n))); }
-        @Override public String toString() { return String.format(Locale.ROOT,"%s: %s; tranco por tique na troca %.2f m/s e %.2f rad/s, acordado %.2f e %.2f, dormindo %.2f e %.2f; altura sobre o mar acordado %s, dormindo %s",name,story,jerkChange,twistChange,jerkAwake,twistAwake,jerk,twist,spread(ride,ride2,awake),spread(rideAsleep,rideAsleep2,asleep)); }
+        @Override public String toString() { return String.format(Locale.ROOT,"%s: %s; tranco por tique na troca %.2f m/s (em %s) e %.2f rad/s, acordado %.2f e %.2f, dormindo %.2f e %.2f; altura sobre o mar acordado %s, dormindo %s",name,story,jerkChange,worst,twistChange,jerkAwake,twistAwake,jerk,twist,spread(ride,ride2,awake),spread(rideAsleep,rideAsleep2,asleep)); }
     }
     /** Ships that go to rest and what wakes them: a visitor, a shot, a giant wave, a crew at war beside them. */
     @GameTest(templateNamespace="minecraft",template="igloo/top",batch="calma6",timeoutTicks=6000)
@@ -171,7 +185,7 @@ public final class CalmariaTrials {
             if(t==1400) crowd.get(0).moveTo(260,75,110,0,0);
             if(t==1210 && !Probe.rest(all.get(0).ship).equals("AWAKE")) bad.add("nao acordou com gente a bordo");
             // A shove, as a shot or a monster gives.
-            if(t==1500) { say("dormir: empurrao no %s, que esta %s",all.get(1).name,Probe.rest(all.get(1).ship)); dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle.of(all.get(1).ship).addLinearAndAngularVelocity(new Vector3d(2,1,0),new Vector3d()); if(!Probe.rest(all.get(1).ship).equals("AWAKE")) bad.add("nao acordou com o empurrao"); }
+            if(t==1500) { all.get(1).mute=1500; say("dormir: empurrao no %s, que esta %s",all.get(1).name,Probe.rest(all.get(1).ship)); dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle.of(all.get(1).ship).addLinearAndAngularVelocity(new Vector3d(2,1,0),new Vector3d()); if(!Probe.rest(all.get(1).ship).equals("AWAKE")) bad.add("nao acordou com o empurrao"); }
             if(t==1502 && all.get(1).ship.latestLinearVelocity.x<.8) bad.add("o empurrao sumiu: "+all.get(1).ship.latestLinearVelocity.x);
             // A hole in the side.
             if(t==1600) { var b=all.get(2).ship.getPlot().getBoundingBox(); var at=new BlockPos(b.minX(),b.minY(),(b.minZ()+b.maxZ())/2); say("dormir: buraco no %s, que esta %s",all.get(2).name,Probe.rest(all.get(2).ship)); l.setBlock(at,Blocks.AIR.defaultBlockState(),3); if(!Probe.rest(all.get(2).ship).equals("AWAKE")) bad.add("nao acordou com o buraco"); }
@@ -235,6 +249,7 @@ public final class CalmariaTrials {
         for(int i=0;i<30000;i++) l.setBlock(new BlockPos(16+random.nextInt(48),random.nextInt(70),16+random.nextInt(48)),some.get(random.nextInt(some.size())).defaultBlockState(),2|16);
         var said=Probe.scan(l,1,30);
         say("terreno: %s",said);
+        if(CALM) { var boxes=Probe.boxes(); say("caixas: %s",boxes); if(boxes.contains("ERRO")) { test.fail(boxes); return; } }
         test.assertTrue(said.contains(" 0 blocos diferentes"),said);
         test.succeed();
     }

@@ -16,7 +16,9 @@ final class Raft {
     /** Places under the hull where the sea is felt, as a share of her half length and half beam. */
     private static final double[][] FEET={{0,0},{.7,0},{-.7,0},{0,.7},{0,-.7},{.6,.6},{-.6,-.6},{.6,-.6},{-.6,.6}};
     final ServerSubLevel ship;
-    private final double x,z,halfX,halfZ,midX,midZ;
+    private final double halfX,halfZ,midX,midZ;
+    /** Way that she still had on when she went to rest. It runs out within a few seconds. */
+    private double x,z,wayX,wayZ,wayTurn;
     /** Heading alone. Everything else is the tilt. */
     private final Quaterniond heading=new Quaterniond();
     private double y,rise,tiltX,tiltZ,turnX,turnZ;
@@ -39,6 +41,7 @@ final class Raft {
         tiltX=angle(up)*axisX(up); tiltZ=angle(up)*axisZ(up);
         heading.set(tilt).conjugate().mul(p.orientation());
         rise=v.y(); turnX=w.x(); turnZ=w.z();
+        wayX=v.x(); wayZ=v.z(); wayTurn=w.y();
         var b=ship.getPlot().getBoundingBox();
         var com=ship.getMassTracker().getCenterOfMass();
         halfX=(b.maxX()-b.minX()+1)/2.; halfZ=(b.maxZ()-b.minZ()+1)/2.;
@@ -91,18 +94,32 @@ final class Raft {
         turnX+=DT*(turnRate*turnRate*(goalX-tiltX)+2*.6*turnRate*(followX-turnX));
         turnZ+=DT*(turnRate*turnRate*(goalZ-tiltZ)+2*.6*turnRate*(followZ-turnZ));
         y+=DT*rise; tiltX+=DT*turnX; tiltZ+=DT*turnZ;
+        glide(.94);
         place();
     }
     /** Stays as she lies. */
-    void hold() { moving=false; rise=turnX=turnZ=0; last[0]=Double.NaN; place(); }
+    void hold() {
+        moving=false; last[0]=Double.NaN;
+        y+=DT*rise; tiltX+=DT*turnX; tiltZ+=DT*turnZ;
+        rise*=.85; turnX*=.85; turnZ*=.85;
+        glide(.85);
+        place();
+    }
+    private void glide(double left) {
+        x+=DT*wayX; z+=DT*wayZ;
+        if(wayTurn!=0) heading.rotateLocalY(DT*wayTurn);
+        wayX*=left; wayZ*=left; wayTurn*=left;
+        if(Math.abs(wayX)+Math.abs(wayZ)+Math.abs(wayTurn)<1e-3) wayX=wayZ=wayTurn=0;
+        if(Math.abs(rise)+Math.abs(turnX)+Math.abs(turnZ)<1e-4) rise=turnX=turnZ=0;
+    }
     private void place() {
         double a=Math.hypot(tiltX,tiltZ);
         if(a<1e-9) tilt.identity(); else tilt.identity().rotateAxis(a,tiltX/a,0,tiltZ/a);
         pose.position().set(x,y,z);
         tilt.mul(heading,pose.orientation());
-        speed.set(0,rise,0);
-        spin.set(turnX,0,turnZ);
+        speed.set(wayX,rise,wayZ);
+        spin.set(turnX,wayTurn,turnZ);
     }
     /** Something the springs were not made for: she would lie on her side or shoot out of the water. */
-    boolean strained() { return Math.abs(rise)>3.5 || Math.hypot(tiltX-listX,tiltZ-listZ)>.35 || !Double.isFinite(y+tiltX+tiltZ); }
+    boolean strained() { return Math.abs(rise)>5 || Math.hypot(tiltX-listX,tiltZ-listZ)>.6 || !Double.isFinite(y+tiltX+tiltZ); }
 }
