@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Procura qual mudança trouxe um problema: pega um commit, devolve algumas partes ao que eram noutro, e repete os mesmos testes de navio.
-#   tools/leve/volta.sh <commit>+<parte>.../<testes>     parte: nada, casco, agua, mar, costa, leme (ver abaixo); quatro voltas. Sem testes roda todos, e junto.nome vai para a junção
+#   tools/leve/volta.sh <commit ou aqui>+<parte>.../<testes>     parte: nada, casco, agua, mar, costa, leme (ver abaixo); quatro voltas. Sem testes roda todos, e junto.nome vai para a junção
 set -uo pipefail
 what=$1 testes=${1#*/}; what=${what%%/*}; commit=${what%%+*} partes=${what#*+}
+[ "$commit" = aqui ] && commit=$(git rev-parse HEAD)
 antes=46c4939b2 S=src/main/java/com/toin/piratesableseas
 here=$PWD dir=$PWD/../leve-volta; mkdir -p out
 git fetch -q --depth 1000 origin leve && git worktree add -q --detach "$dir" "$commit" || exit 1
@@ -10,6 +11,7 @@ mkdir -p "$dir/run/cannons"; tools/ship-test/fetch-cannons.sh "$dir/run/cannons"
 cd "$dir" && chmod +x gradlew
 for p in ${partes//+/ }; do case $p in
   nada) ;;
+  sono) sed -i 's/^            if (anchor.level != level || anchor.minded == now) continue;/&\n            System.out.println("NAVIOS vigia "+now+" "+anchor.state+" cabo "+anchor.ropeLength+" bloqueado "+anchor.guideRouteBlocked+" visto "+anchor.minded+" chunk "+level.shouldTickBlocksAt(anchor.worldPosition));/' $S/anchor/AnchorBlockEntity.java ;;
   casco) git checkout -q "$antes" -- $S/compat $S/hull/HullInteriorQuery.java ;;
   agua) git checkout -q "$antes" -- $S/flood/FloodGrid.java $S/flood/ShipFloodManager.java ;;
   mar) git checkout -q "$antes" -- $S/hull/SeaField.java ;;
