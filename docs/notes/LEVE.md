@@ -65,7 +65,7 @@ O filtro `casco:cascos` roda dois testes com o mesmo nome: o de `OpenSea` e o de
 
 O teste `bomba` ficava em cima da linha: pedia mais de 20 tiques de bomba e 0,0040 de água no pior momento, e a tripulação costuma dar 20 a 50 tiques e chegar a 0,0040 a 0,0058. Falhava em cerca de 1 a cada 7 voltas, na 0.13.0 também (1 de 4). Agora pede 15 tiques e 0,0035.
 
-Outros testes têm sorte no meio, e na 0.13.0 também: `monstros:tripulado_cipactra` (o monstro às vezes ganha), `monstros:abordagem` em máquina que desenha a 1 quadro por segundo, e `FleetTrials.cascos` quando roda com ondas altas, porque olha a inclinação de um instante só. Antes de culpar uma mudança, rode `a+antes+<trabalho>` e `a+<trabalho>` algumas vezes.
+Outros testes têm sorte no meio, e na 0.13.0 também: `monstros:tripulado_cipactra` (o monstro às vezes ganha), `monstros:abordagem` em máquina que desenha a 1 quadro por segundo, e `FleetTrials.cascos` quando roda com ondas altas, porque olha a inclinação de um instante só. Com ondas altas, a inclinação final dos navios da frota é a mesma: 4,3 graus na 0.13.0 e 4,5 agora nas rodadas repetidas, 3,1 e 3,0 nas outras, com 3% e 4% dos navios acima de 10 graus. Com o Calmaria junto e nenhum jogador no mundo do teste, os navios dormem: `corrente` e `nether`, que esperam navio andando sozinho, reprovam por isso, e `ancora` às vezes. Antes de culpar uma mudança, rode `a+antes+<trabalho>` e `a+<trabalho>` algumas vezes.
 
 ## Resultado
 
