@@ -32,11 +32,20 @@ O perfil só muda o desenho. `GerstnerOcean`, `SurfWater`, `LiveWater`, `SeaSwel
 
 ## Âncora que levava o navio
 
-Ao soltar a âncora, o navio às vezes descia uns 10 blocos em segundo e meio. Vinha da 0.13.0 e de antes, e estava anotado como não reproduzido. Aparece depois que outros cabos compridos já saíram do mundo: aí o cabo encosta nas tábuas do próprio casco e fica mais comprido que a linha reta entre o cabrestante e a cabeça.
+Ao soltar a âncora, o navio às vezes descia uns 10 blocos em segundo e meio, e às vezes levantava de proa. Vinha de antes da 0.13.0 e estava anotado como não reproduzido. Só aparece depois que outros cabos compridos já saíram do mundo, porque aí o motor deixa um cabo encostar no próprio navio.
 
-Enquanto a âncora cai, a ponta do cabo fica presa no mundo, no lugar da cabeça. O cabo só corria quando a linha reta passava do comprimento dele. Preso no casco, ele esticava antes disso e a cabeça descia puxando o navio com força sem limite: o empuxo chegava a 11.500 com o navio pesando 2.000, e ele descia mesmo assim. E como o navio ia junto, a linha reta não crescia.
+A corrente sai pela última guia, e cada elo novo nasce ali. Encostando, o elo travava dentro da própria guia. Enquanto a âncora cai, a ponta de baixo fica presa no mundo no lugar da cabeça, e a cabeça descia puxando o elo travado com força sem limite: o empuxo chegava a 11.500 com o navio pesando 2.000, e ele descia mesmo assim.
 
-`AnchorTetherMath.runOut` agora solta também tanto cabo quanto a cabeça caiu no tique, faça o navio o que fizer. `tools/leve/volta.sh` com a parte `espia` conta tique por tique o que a corrente e a flutuação fizeram.
+- `HullColliders` não põe mais nada sólido na guia para o motor, como já fazia com o cabrestante. Peso, desenho e a colisão com jogador não mudam.
+- `AnchorTetherMath.runOut` solta também tanto cabo quanto a cabeça caiu no tique. Antes media só a linha reta, que não cresce quando o navio vai junto.
+
+Em 20 largadas, quatro rodadas do grupo inteiro de ensaios, a altura do navio mudou no máximo 0,1 bloco. Antes eram de 2 a 10. Prender a ponta na cabeça, prender as duas pontas no mundo ou encolher o cabo antes de tirá-lo do motor não resolveram. `tools/leve/volta.sh` com a parte `espia` conta tique por tique o que a corrente e a flutuação fizeram.
+
+## Navio que perde a posição quando dois cascos se encostam
+
+O registro do Sable mostra às vezes `Invalid position (NaN ...)` e `Attempting to recover physics state` no meio de uma batalha. Já acontecia na 0.13.0. A parte `nan` de `volta.sh` guarda os últimos 45 empurrões de cada navio e quem os deu. Em sete ocorrências, tudo que entrou no motor era número normal, e os navios que se perderam juntos estavam a 11 a 25 blocos um do outro, com os cascos encostados. A conta quebra dentro do passo do Rapier, no contato entre os dois.
+
+É do motor do Sable, e ele mesmo põe os navios de volta no último lugar bom, parados. Do nosso lado, `NavalPhysics` não deixa mais uma velocidade quebrada entrar nas médias da flutuação, que sem isso ficariam quebradas pra sempre.
 
 ## Medir
 
@@ -47,6 +56,7 @@ Enquanto a âncora cai, a ponta do cabo fica presa no mundo, no lugar da cabeça
 - `medir+puro:custo,tudo/antes,agora`: só servidor.
 - `medir+memoria:...`: objetos, texturas e sons.
 - `medir+hd:...`: 1280 × 720, com foto.
+- `calma+<trabalho>`: o mesmo trabalho com o Calmaria 1.0.0 junto.
 - `volta:<commit>+<parte>/<testes>`: repete os ensaios de navio quatro vezes, com partes do código como eram antes.
 
 Só compare variantes do mesmo trabalho. As máquinas da nuvem variam até o dobro entre si. Navio de NPC que surge por acaso no meio da medida estraga a comparação, por isso a bancada desliga os surgimentos.

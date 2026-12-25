@@ -193,6 +193,8 @@ public final class NavalPhysics {
         var com=transform(t,g.x(),g.y(),g.z(),new Vector3d(),q);
         var v=h.getLinearVelocity(new Vector3d());
         var w=h.getAngularVelocity(new Vector3d());
+        // The engine can lose a body for a tick. The running means below must never learn from that.
+        if(!v.isFinite() || !w.isFinite())return false;
         var up=q.transformInverse(new Vector3d(0,1,0));
         var r=new Vector3d();
         var state=states.computeIfAbsent(ship,k->new State());

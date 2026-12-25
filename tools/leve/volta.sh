@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Procura qual mudança trouxe um problema: pega um commit, devolve algumas partes ao que eram noutro, e repete os mesmos testes de navio.
-#   tools/leve/volta.sh <commit ou aqui>+<parte>.../<testes>     parte: nada, espia (conta o que houve com cada âncora solta), guia, solta, encolhe, cabeca e nan (tools/leve/partes.py), casco, agua, mar, costa, leme (ver abaixo); quatro voltas. Sem testes roda todos, e junto.nome vai para a junção
+#   tools/leve/volta.sh <commit ou aqui>+<parte>.../<testes>     parte: nada, espia (conta o que houve com cada âncora solta), nan (quem empurrou o navio que perdeu a posição), casco, agua, mar, costa, leme (ver abaixo); quatro voltas. Sem testes roda todos, e junto.nome vai para a junção
 set -uo pipefail
 what=$1 testes=${1#*/}; what=${what%%/*}; commit=${what%%+*} partes=${what#*+}
 [ "$commit" = aqui ] && commit=$(git rev-parse HEAD)
@@ -12,7 +12,7 @@ cd "$dir" && chmod +x gradlew
 for p in ${partes//+/ }; do case $p in
   nada) ;;
   espia) python3 "$here/tools/leve/espia.py" $S || exit 1 ;;
-  guia|solta|encolhe|cabeca|nan) python3 "$here/tools/leve/partes.py" $p . || exit 1 ;;
+  nan) python3 "$here/tools/leve/partes.py" $p . || exit 1 ;;
   casco) git checkout -q "$antes" -- $S/compat $S/hull/HullInteriorQuery.java ;;
   agua) git checkout -q "$antes" -- $S/flood/FloodGrid.java $S/flood/ShipFloodManager.java ;;
   mar) git checkout -q "$antes" -- $S/hull/SeaField.java ;;
