@@ -1,0 +1,215 @@
+[04:59:04] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[04:59:04] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
+[04:59:05] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[04:59:05] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
+[04:59:05] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
+[04:59:05] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
+[04:59:05] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
+[04:59:05] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
+[04:59:05] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
+[04:59:05] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
+[04:59:05] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
+[04:59:05] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[04:59:15] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+MONSTROS encontro_tudo mar em BlockPos{x=1866, y=63, z=3}
+MONSTROS encontro_tudo mar acordado em 351 tiques
+MONSTROS encontro_tudo praia em (-4293.5, 63.0, 1699.5), fundo a cada 12 blocos [3, 14, 15, 18, 15, 12, 10, 9, 5]
+NAVIOS quadro comeca: 395 em 37 s, mod 9.22 ms por quadro
+NAVIOS quadro   1.346 ms GerstnerOcean.solveRestCoordinates
+NAVIOS quadro   0.897 ms ClientLevel.~plainWater
+NAVIOS quadro   0.571 ms OceanRenderer.sampleSea
+NAVIOS quadro   0.347 ms GerstnerOcean.computeAmbientFoam
+NAVIOS quadro   0.224 ms OceanRenderer.prepareNearSamples
+NAVIOS quadro   0.163 ms GerstnerOcean.getHeightAtRest
+NAVIOS quadro   0.163 ms GerstnerOcean.sampleForwardMesh
+NAVIOS quadro   0.163 ms OceanRenderer.sampleWaterLight
+NAVIOS quadro   0.163 ms SurfMesher.lather
+NAVIOS quadro   0.143 ms SurfRenderer.skin
+NAVIOS quadro   0.143 ms SurfWorld.read
+NAVIOS quadro   0.122 ms GerstnerOcean.getWarpedX
+NAVIOS quadro   0.122 ms OceanRenderer.renderOcean
+NAVIOS quadro   0.122 ms OceanRenderer.sampleWhitecap
+NAVIOS quadro   4.853 ms OceanRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   1.019 ms SurfRenderer.render <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.897 ms ClientLevel.~plainWater <- ClientLevel.animateTick
+NAVIOS quadro   0.591 ms SurfClient.lambda$init$1 <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.551 ms SableSeasClient.onClientTick <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.204 ms Camera.~injectWaveFluidInCamera <- Camera.getFluidInCamera
+NAVIOS quadro   0.143 ms WindTrails.render <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.122 ms ClientLevel.~filterWaterBlockEffects <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.102 ms ShipWindowViewRenderer.render <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.082 ms Entity.~injectDynamicOceanFluidPhysics <- Entity.updateFluidHeightAndDoFluidPushing
+NAVIOS quadro   0.082 ms LivingEntity.~injectWaveHydrodynamics <- LivingEntity.travel
+NAVIOS quadro   0.061 ms ClientLevel.~skipEmptyBiomeAmbience <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.061 ms FloodRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.041 ms FrameCost.frame <- EventBus.post
+NAVIOS quadro praia vazia: 195 em 18 s, mod 8.85 ms por quadro
+NAVIOS quadro   0.929 ms GerstnerOcean.solveRestCoordinates
+NAVIOS quadro   0.768 ms ClientLevel.~plainWater
+NAVIOS quadro   0.687 ms OceanRenderer.sampleSea
+NAVIOS quadro   0.485 ms SurfMesher.lather
+NAVIOS quadro   0.323 ms GerstnerOcean.computeAmbientFoam
+NAVIOS quadro   0.323 ms SurfRenderer.skin
+NAVIOS quadro   0.283 ms OceanRenderer.sampleWaterLight
+NAVIOS quadro   0.242 ms SurfRenderer.paint
+NAVIOS quadro   0.202 ms GerstnerOcean.getHeightAtRest
+NAVIOS quadro   0.202 ms GerstnerOcean.getWarpedX
+NAVIOS quadro   0.202 ms GerstnerOcean.sampleAmbientFoamSnapshot
+NAVIOS quadro   0.202 ms OceanRenderer$WaterColumns.read
+NAVIOS quadro   0.162 ms CoastalWaveField$State.node
+NAVIOS quadro   0.162 ms GerstnerOcean.sampleForwardMesh
+NAVIOS quadro   4.566 ms OceanRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   2.061 ms SurfRenderer.render <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.768 ms ClientLevel.~plainWater <- ClientLevel.animateTick
+NAVIOS quadro   0.404 ms SableSeasClient.onClientTick <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.162 ms LivingEntity.~injectWaveHydrodynamics <- LivingEntity.travel
+NAVIOS quadro   0.162 ms OceanRenderer.lambda$sampleSea$2 <- BiomeManager.getBiome
+NAVIOS quadro   0.121 ms WindTrails.render <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.081 ms GerstnerOcean.isWaveColumn <- Entity.isInsideOceanWaterColumn
+NAVIOS quadro   0.081 ms SurfClient.lambda$init$1 <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.040 ms Camera.~injectWaveFluidInCamera <- Camera.getFluidInCamera
+NAVIOS quadro   0.040 ms ClientLevel.~filterWaterBlockEffects <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.040 ms Entity.~injectDynamicOceanFluidPhysics <- Entity.updateFluidHeightAndDoFluidPushing
+NAVIOS quadro   0.040 ms Entity.~limitWheelLook <- Entity.turn$mixinextras$wrapped$597
+NAVIOS quadro   0.040 ms FloodRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+MONSTROS encontro_tudo medida tick do servidor, praia vazia: mediana 13.00 ms, p95 40.99 ms, pico 81.19 ms (360 amostras)
+MONSTROS encontro_tudo medida quadro, praia vazia: mediana 70.36 ms, p95 190.96 ms, pico 344.83 ms (195 amostras)
+MONSTROS encontro_tudo medida partes, praia vazia: tripulacoes 5 us, gigantes 0 us, eventos 0 us por tick; desenho dos gigantes 0 us por quadro
+NAVIOS quadro montagem dos navios: 69 em 11 s, mod 23.75 ms por quadro
+NAVIOS quadro   1.351 ms ClientLevel.~plainWater
+NAVIOS quadro   1.238 ms GerstnerOcean.solveRestCoordinates
+NAVIOS quadro   0.901 ms HullQuadClip.clip
+NAVIOS quadro   0.901 ms OceanRenderer.sampleSea
+NAVIOS quadro   0.788 ms FixtureRenderer.model
+NAVIOS quadro   0.563 ms HullQuadClip.subtractPlanes
+NAVIOS quadro   0.563 ms HullWaveContact.reachable
+NAVIOS quadro   0.563 ms RigRenderer.render
+NAVIOS quadro   0.450 ms FixtureRenderer.gun
+NAVIOS quadro   0.450 ms GerstnerOcean.computeAmbientFoam
+NAVIOS quadro   0.450 ms OceanRenderer$WaterColumns.read
+NAVIOS quadro   0.450 ms SurfMesher.lather
+NAVIOS quadro   0.450 ms WaterGrid.faces
+NAVIOS quadro   0.338 ms CanvasTexture.bake
+NAVIOS quadro   7.880 ms OceanRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   3.039 ms RigRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
+NAVIOS quadro   1.801 ms SableSeasClient.onClientTick <- ConsumerEventHandler.invoke
+NAVIOS quadro   1.689 ms FixtureRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
+NAVIOS quadro   1.576 ms SurfRenderer.render <- ConsumerEventHandler.invoke
+NAVIOS quadro   1.463 ms HullClippedQuadConsumer.setUv2 <- VertexConsumer.setLight
+NAVIOS quadro   1.351 ms ClientLevel.~plainWater <- ClientLevel.animateTick
+NAVIOS quadro   1.126 ms WaterSpray.next <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.338 ms FloodRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.338 ms WaterModule.lambda$init$4 <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.225 ms Camera.~injectWaveFluidInCamera <- Camera.getFluidInCamera
+NAVIOS quadro   0.225 ms HullInteriorQuery.isDryInterior <- Entity.sableSeas$isDryAt
+NAVIOS quadro   0.225 ms RigBlock.getShape <- BlockBehaviour$BlockStateBase.getShape
+NAVIOS quadro   0.225 ms RigEntity.loadAdditional <- BlockEntity.loadWithComponents
+MONSTROS encontro_tudo medida tick do servidor, mais 4 navios com tripulacao: mediana 20.52 ms, p95 47.09 ms, pico 92.55 ms (360 amostras)
+MONSTROS encontro_tudo medida quadro, mais 4 navios com tripulacao: mediana 104.49 ms, p95 182.12 ms, pico 310.44 ms (155 amostras)
+MONSTROS encontro_tudo medida partes, mais 4 navios com tripulacao: tripulacoes 911 us, gigantes 0 us, eventos 0 us por tick; desenho dos gigantes 0 us por quadro
+NAVIOS quadro mais 4 navios com tripulacao: 156 em 18 s, mod 16.52 ms por quadro
+NAVIOS quadro   1.583 ms HullQuadClip.clip
+NAVIOS quadro   1.434 ms GerstnerOcean.solveRestCoordinates
+NAVIOS quadro   0.692 ms ClientLevel.~plainWater
+NAVIOS quadro   0.495 ms RigBlock.getShape
+NAVIOS quadro   0.495 ms RigRenderer.render
+NAVIOS quadro   0.445 ms GerstnerOcean.computeAmbientFoam
+NAVIOS quadro   0.445 ms RigBrush.box
+NAVIOS quadro   0.396 ms FixtureRenderer.model
+NAVIOS quadro   0.396 ms RenderedOceanSurface.highest
+NAVIOS quadro   0.346 ms OceanRenderer.sampleSea
+NAVIOS quadro   0.297 ms CoastalWaveField$State.node
+NAVIOS quadro   0.297 ms HullClippedQuadConsumer.emitTriangle
+NAVIOS quadro   0.297 ms OceanRenderer$WaterColumns.read
+NAVIOS quadro   0.297 ms RigRenderer.cloth
+NAVIOS quadro   6.826 ms OceanRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   1.880 ms RigRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
+NAVIOS quadro   1.187 ms HullClippedQuadConsumer.setUv2 <- VertexConsumer.setLight
+NAVIOS quadro   0.940 ms FixtureRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
+NAVIOS quadro   0.890 ms SableSeasClient.onClientTick <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.692 ms ClientLevel.~plainWater <- ClientLevel.animateTick
+NAVIOS quadro   0.643 ms SurfRenderer.render <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.495 ms RigBlock.getShape <- BlockBehaviour$BlockStateBase.getShape
+NAVIOS quadro   0.297 ms WaterModule.lambda$init$4 <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.247 ms Level.getFluidState <- Entity.updateFluidHeightAndDoFluidPushing
+NAVIOS quadro   0.198 ms ClientLevel.~filterAmbientWater <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.198 ms Entity.~injectDynamicOceanFluidPhysics <- Entity.updateFluidHeightAndDoFluidPushing
+NAVIOS quadro   0.198 ms LivingEntity.~injectWaveHydrodynamics <- LivingEntity.travel
+NAVIOS quadro   0.148 ms HullInteriorQuery.isDryInterior <- Entity.sableSeas$isDryAt
+MONSTROS encontro_tudo foto navios fps 10 vertices 0 desenho 0us, 6 soltos, 0 formas
+MONSTROS encontro_tudo gigantes 4
+MONSTROS encontro_tudo granizo true
+NAVIOS quadro montagem dos gigantes: 64 em 10 s, mod 26.40 ms por quadro
+NAVIOS quadro   1.687 ms GerstnerOcean.solveRestCoordinates
+NAVIOS quadro   1.446 ms GiantRenderer.emit
+NAVIOS quadro   1.205 ms ClientLevel.~plainWater
+NAVIOS quadro   1.205 ms FixtureRenderer.model
+NAVIOS quadro   0.964 ms Shape.<init>
+NAVIOS quadro   0.844 ms HullQuadClip.clip
+NAVIOS quadro   0.844 ms OceanRenderer.sampleSea
+NAVIOS quadro   0.723 ms GerstnerOcean.getHeightAtRest
+NAVIOS quadro   0.723 ms TrailField.dab
+NAVIOS quadro   0.603 ms Entity.~injectDynamicOceanFluidPhysics
+NAVIOS quadro   0.482 ms HullInteriorMap.excludesWater
+NAVIOS quadro   0.482 ms OceanEnvironment.getChunkFactors
+NAVIOS quadro   0.482 ms RigRenderer.render
+NAVIOS quadro   0.362 ms CoastalWaveField$State.node
+NAVIOS quadro   7.835 ms OceanRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   2.170 ms GiantRenderer.stage <- ConsumerEventHandler.invoke
+NAVIOS quadro   1.567 ms Giant.tick <- ClientLevel.tickNonPassenger
+NAVIOS quadro   1.446 ms RigRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
+NAVIOS quadro   1.205 ms ClientLevel.~plainWater <- ClientLevel.animateTick
+NAVIOS quadro   1.205 ms FixtureRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
+NAVIOS quadro   1.085 ms SableSeasClient.onClientTick <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.844 ms ShipWindowViewRenderer.render <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.844 ms SurfRenderer.render <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.603 ms Entity.~injectDynamicOceanFluidPhysics <- Entity.updateFluidHeightAndDoFluidPushing
+NAVIOS quadro   0.603 ms GiantClient.lambda$init$8 <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.603 ms Level.getFluidState <- BlockGetter.mdcdbf23$sable$lambda$originalClip$0$1
+NAVIOS quadro   0.603 ms OceanTrails.lambda$tick$0 <- Collection.removeIf
+NAVIOS quadro   0.603 ms SeaFx.render <- ConsumerEventHandler.invoke
+MONSTROS encontro_tudo foto tudo0 fps 5 vertices 23016 desenho 1800us, 5022 soltos, 0 formas
+MONSTROS encontro_tudo foto tudo1 fps 6 vertices 23016 desenho 12610us, 5201 soltos, 2 formas
+MONSTROS encontro_tudo foto tudo2 fps 8 vertices 23016 desenho 1747us, 5082 soltos, 1 formas
+MONSTROS encontro_tudo foto tudo3 fps 9 vertices 23016 desenho 1547us, 5099 soltos, 0 formas
+MONSTROS encontro_tudo foto tudo4 fps 6 vertices 23016 desenho 1594us, 5094 soltos, 0 formas
+MONSTROS encontro_tudo foto tudo5 fps 8 vertices 23016 desenho 1717us, 4763 soltos, 2 formas
+MONSTROS encontro_tudo foto tudo6 fps 6 vertices 23016 desenho 4628us, 4846 soltos, 1 formas
+MONSTROS encontro_tudo foto tudo7 fps 7 vertices 23016 desenho 1644us, 5068 soltos, 0 formas
+MONSTROS encontro_tudo medida tick do servidor, mais 4 gigantes, granizo e onda gigante: mediana 24.38 ms, p95 47.70 ms, pico 82.84 ms (440 amostras)
+MONSTROS encontro_tudo medida quadro, mais 4 gigantes, granizo e onda gigante: mediana 124.31 ms, p95 198.22 ms, pico 294.22 ms (166 amostras)
+MONSTROS encontro_tudo medida partes, mais 4 gigantes, granizo e onda gigante: tripulacoes 687 us, gigantes 19 us, eventos 176 us por tick; desenho dos gigantes 741 us por quadro
+MONSTROS encontro_tudo navio EVADE gente 2 agua 0.00 ativo true
+MONSTROS encontro_tudo navio EVADE gente 2 agua 0.00 ativo true
+MONSTROS encontro_tudo navio EVADE gente 4 agua 0.00 ativo true
+MONSTROS encontro_tudo navio EVADE gente 12 agua 0.00 ativo true
+NAVIOS quadro mais 4 gigantes, granizo e onda gigante: 166 em 22 s, mod 23.85 ms por quadro
+NAVIOS quadro   2.334 ms GerstnerOcean.solveRestCoordinates
+NAVIOS quadro   1.167 ms GiantRenderer.emit
+NAVIOS quadro   1.120 ms ClientLevel.~plainWater
+NAVIOS quadro   0.840 ms SeaFx.tick
+NAVIOS quadro   0.794 ms HullQuadClip.clip
+NAVIOS quadro   0.747 ms SeaFx.render
+NAVIOS quadro   0.654 ms FixtureRenderer.model
+NAVIOS quadro   0.607 ms Shape.<init>
+NAVIOS quadro   0.607 ms WaterGrid.foam
+NAVIOS quadro   0.513 ms GerstnerOcean.getHeightAtRest
+NAVIOS quadro   0.513 ms TrailField.dab
+NAVIOS quadro   0.467 ms GerstnerOcean.computeAmbientFoam
+NAVIOS quadro   0.420 ms Level.~oceanWaveFluidState
+NAVIOS quadro   0.420 ms OceanEnvironment.getWaveFactor
+NAVIOS quadro   7.142 ms OceanRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   1.494 ms Level.getFluidState <- BlockGetter.mdcdbf23$sable$lambda$originalClip$0$1
+NAVIOS quadro   1.354 ms GiantRenderer.stage <- ConsumerEventHandler.invoke
+NAVIOS quadro   1.354 ms SableSeasClient.onClientTick <- ConsumerEventHandler.invoke
+NAVIOS quadro   1.307 ms GiantClient.lambda$init$8 <- ConsumerEventHandler.invoke
+NAVIOS quadro   1.120 ms ClientLevel.~plainWater <- ClientLevel.animateTick
+NAVIOS quadro   1.027 ms FixtureRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
+NAVIOS quadro   0.980 ms HullClippedQuadConsumer.setUv2 <- VertexConsumer.setLight
+NAVIOS quadro   0.980 ms RigRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
+NAVIOS quadro   0.887 ms SurfRenderer.render <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.794 ms Giant.tick <- ClientLevel.tickNonPassenger
+NAVIOS quadro   0.794 ms SeaFx.render <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.560 ms Level.getFluidState <- LiquidBlock.getCollisionShape
+NAVIOS quadro   0.513 ms OceanTrails.lambda$tick$0 <- Collection.removeIf
+MONSTROS encontro_tudo PASS ninguem sumiu (4 gigantes, 0 navios derrotados, 0 sem explicacao)
