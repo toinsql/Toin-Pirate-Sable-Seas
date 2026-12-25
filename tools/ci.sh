@@ -3,6 +3,7 @@
 #   build                       compila e roda os JUnit; build:pkg.Classe,...  mostra também as assinaturas dessas classes
 #   mar                         testes de navegação que o mod já tinha
 #   navios[:duelo,posse]        navios com tripulação
+#   navios+agua, casco+agua, manobras+agua: o mesmo com a água se movendo no mar inteiro, mesmo sem jogador por perto
 #   casco[:ancora,porto]        casco em mar aberto, âncora, porto, Nether
 #   casco+mod:slug[/testes]     o mesmo com um mod do Modrinth junto
 #   casco+toras[:testes]        o mesmo com #minecraft:logs quebrada
@@ -69,16 +70,18 @@ lan() {
 case "$kind" in
   mar) run 900 tools/verify-navigation.gradle runNavigationTest ;;
   navios) run 1200 tools/verify-ships.gradle runShipTest "-Ptests=$what" ;;
-  casco|casco+mod|casco+toras)
-    extra=()
+  navios+agua) run 1500 tools/verify-ships.gradle runShipTest "-Ptests=$what" -PlivingWater ;;
+  casco|casco+mod|casco+toras|casco+agua)
+    extra=(); [ "$kind" = casco+agua ] && extra=(-PlivingWater)
     if [ "$kind" = casco+mod ]; then tools/ship-test/fetch-mod.sh run/extra "${what%%/*}"; extra=(-PextraMods=run/extra); case "$what" in */*) what=${what#*/} ;; *) what= ;; esac; fi
     [ "$kind" = casco+toras ] && extra=(-PbrokenLogs)
     run 1500 tools/verify-ships.gradle runShipTest -Psuite=sea "-Ptests=$what" "${extra[@]}" ;;
   praia) run 1800 tools/surf/verify-surf.gradle runSurfTrial "-Ptests=$what" ;;
   fisica) run 1800 tools/water/verify-water.gradle runWaterTrial "-Ptests=$what" ;;
   junto) run 1800 tools/juncao/verify-junto.gradle runJointTrial "-Ptests=$what" ;;
-  manobras|manobras+toras)
-    extra=(); [ "$kind" = manobras+toras ] && extra=(-PbrokenLogs)
+  manobras|manobras+toras|manobras+agua)
+    extra=(); [ "$kind" = manobras+agua ] && extra=(-PlivingWater)
+    [ "$kind" = manobras+toras ] && extra=(-PbrokenLogs)
     run 1800 tools/manobras/verify.gradle runManeuverTrial "-Ptests=$what" "${extra[@]}" ;;
   cena|cena+iris|cena+pacote)
     extra=(); [ "$kind" = cena+iris ] && extra=(-Pshaders)

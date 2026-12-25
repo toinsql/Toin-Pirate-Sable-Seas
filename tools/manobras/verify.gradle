@@ -22,6 +22,7 @@ gradle.beforeProject { project ->
                 gameDirectory.set(dir)
                 systemProperty('neoforge.enabledGameTestNamespaces', 'sableseas_manobras,minecraft')
                 systemProperty('sableseas.maneuvers', project.findProperty('tests')?.toString() ?: '')
+                if(project.hasProperty('livingWater')) systemProperty('sableseas.waterEverywhere', 'true')
                 taskBefore(prepare)
             }
             return

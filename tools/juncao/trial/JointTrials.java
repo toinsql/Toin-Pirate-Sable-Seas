@@ -344,7 +344,7 @@ public final class JointTrials {
         OpenSea.sea(l);
         OceanCurrents.setEnabled(false);
         var kinds=List.of("canoe","skiff","fisher","solo","thief","cutter","tug","longship","junk","galley");
-        class One { final CrewShip s; final Ride r; final int crew; double worst; int over; One(CrewShip s,Ride r,int crew) { this.s=s; this.r=r; this.crew=crew; } }
+        class One { final CrewShip s; final Ride r; final int crew; double worst; int over; final Map<net.minecraft.world.entity.Mob,String> gone=new HashMap<>(); final List<net.minecraft.world.entity.Mob> men=new ArrayList<>(); One(CrewShip s,Ride r,int crew) { this.s=s; this.r=r; this.crew=crew; } }
         var fleet=new ArrayList<One>();
         double[] crest={0};
         run(test,1200,t->{
@@ -354,6 +354,14 @@ public final class JointTrials {
                 if(t>120 && t<=260) o.r.at(l,t,true);
                 if(t>260) { o.r.at(l,t,false); double d=lean(o.s); o.worst=Math.max(o.worst,d); if(d>70) o.over++; var p=o.r.c.at(); crest[0]=Math.max(crest[0],OpenSea.height(l,p.x,p.z)); }
             }
+            // The guard and the thieves fight as always. Only those the sea takes count.
+            for(var o:fleet) {
+                if(t==200) for(var x:o.s.sailors) if(x.mob!=null) o.men.add(x.mob);
+                for(var m:o.men) if((!m.isAlive() || m.isRemoved()) && !o.gone.containsKey(m)) {
+                    var by=m.getLastDamageSource();
+                    o.gone.put(m,by==null?"sumiu":by.getMsgId()+(by.getEntity()!=null?" por "+by.getEntity().getType().toShortString():"")+" "+m.getRemovalReason()+" t"+t+" y"+(int)m.getY());
+                }
+            }
             if(t<1200) return;
             var bad=new ArrayList<String>();
             say("frota: crista passou a y %.1f",crest[0]);
@@ -362,7 +370,9 @@ public final class JointTrials {
                 say("frota %s | tripulacao %d de %d, agora a %.0f graus e %.1f m/s, %d tiques deitado, agua %.1f",o.r,left,o.crew,lean(o.s),speed(o.s),o.over,o.r.c.water(l));
                 if(o.s.ship.isRemoved() || o.r.deepest<-6) bad.add(o.r.c.name+" afundou "+o.r.deepest);
                 if(lean(o.s)>45) bad.add(o.r.c.name+" ficou tombado "+lean(o.s));
-                if(left<Math.max(1,o.crew-1)) bad.add(o.r.c.name+" perdeu gente "+left+" de "+o.crew);
+                long sea=o.gone.values().stream().filter(w->!w.contains(" por ")).count();
+                if(!o.gone.isEmpty()) say("frota %s perdeu: %s",o.r.c.name,o.gone.values());
+                if(sea>1) bad.add(o.r.c.name+" perdeu "+sea+" pro mar");
                 o.s.disband(); OpenSea.drop(o.s.ship);
             }
             if(crest[0]<72) bad.add("a onda nao chegou");
