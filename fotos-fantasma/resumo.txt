@@ -1,0 +1,112 @@
+[05:12:58] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[05:12:58] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
+[05:12:58] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[05:12:58] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
+[05:12:58] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
+[05:12:58] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
+[05:12:58] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
+[05:12:58] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
+[05:12:58] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
+[05:12:58] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
+[05:12:58] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
+[05:12:59] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[05:13:17] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+NAVIOS mar em BlockPos{x=1866, y=63, z=3}
+NAVIOS quadro: 250 em 33 s, mod 18.07 ms por quadro
+NAVIOS quadro   3.870 ms GerstnerOcean.solveRestCoordinates
+NAVIOS quadro   2.820 ms ClientLevel.~plainWater
+NAVIOS quadro   0.918 ms GerstnerOcean.computeAmbientFoam
+NAVIOS quadro   0.590 ms OceanRenderer$WaterColumns.read
+NAVIOS quadro   0.590 ms OceanRenderer.sampleSea
+NAVIOS quadro   0.525 ms GerstnerOcean.getWarpedX
+NAVIOS quadro   0.459 ms GerstnerOcean.getHeightAtRest
+NAVIOS quadro   0.394 ms GerstnerOcean.sampleForwardMesh
+NAVIOS quadro   0.394 ms OceanRenderer.renderOcean
+NAVIOS quadro   0.361 ms OceanRenderer.renderStormFoamQuad
+NAVIOS quadro   0.328 ms OceanRenderer.sampleWaterLight
+NAVIOS quadro   0.262 ms FoamField.advectAndMix
+NAVIOS quadro   0.230 ms GerstnerOcean.getWarpedZ
+NAVIOS quadro   0.197 ms ClientLevel.~filterAmbientWater
+NAVIOS quadro   11.839 ms OceanRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   2.820 ms ClientLevel.~plainWater <- ClientLevel.animateTick
+NAVIOS quadro   0.787 ms SableSeasClient.onClientTick <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.590 ms SurfClient.lambda$init$1 <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.230 ms ClientLevel.~filterAmbientWater <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.230 ms GerstnerOcean.getVisualSurfaceHeight <- Entity.getSyncedWaveHeight
+NAVIOS quadro   0.164 ms ClientLevel.~skipEmptyBiomeAmbience <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.164 ms Level.getFluidState <- Entity.isInsideOceanWaterColumn
+NAVIOS quadro   0.164 ms WindTrails.render <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.131 ms ShipWindowViewRenderer.render <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.098 ms ClientLevel.~filterWaterBlockEffects <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.098 ms Entity.~injectDynamicOceanIsInWater <- Entity.isInWater
+NAVIOS quadro   0.066 ms Camera.~injectWaveFluidInCamera <- Camera.getFluidInCamera
+NAVIOS quadro   0.066 ms FloodRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro: 283 em 31 s, mod 9.29 ms por quadro
+NAVIOS quadro   2.112 ms GerstnerOcean.solveRestCoordinates
+NAVIOS quadro   0.785 ms ClientLevel.~plainWater
+NAVIOS quadro   0.542 ms GerstnerOcean.getHeightAtRest
+NAVIOS quadro   0.487 ms OceanRenderer.sampleSea
+NAVIOS quadro   0.460 ms GerstnerOcean.sampleForwardMesh
+NAVIOS quadro   0.433 ms GerstnerOcean.computeAmbientFoam
+NAVIOS quadro   0.379 ms OceanRenderer$WaterColumns.read
+NAVIOS quadro   0.298 ms GerstnerOcean.getWarpedX
+NAVIOS quadro   0.298 ms OceanRenderer.sampleWaterLight
+NAVIOS quadro   0.190 ms OceanRenderer.renderOcean
+NAVIOS quadro   0.162 ms GerstnerOcean.getWarpedZ
+NAVIOS quadro   0.162 ms OceanEnvironment.getClientLakeAmplitude
+NAVIOS quadro   0.162 ms OceanEnvironment.getWaveFactor
+NAVIOS quadro   0.135 ms ClientLevel.~skipEmptyBiomeAmbience
+NAVIOS quadro   6.824 ms OceanRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.785 ms ClientLevel.~plainWater <- ClientLevel.animateTick
+NAVIOS quadro   0.406 ms SableSeasClient.onClientTick <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.217 ms SurfClient.lambda$init$1 <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.135 ms ClientLevel.~skipEmptyBiomeAmbience <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.108 ms Camera.~injectWaveFluidInCamera <- Camera.getFluidInCamera
+NAVIOS quadro   0.108 ms SurfRenderer.render <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.081 ms ClientLevel.~filterAmbientWater <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.081 ms HullDamageRenderer.render <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.081 ms OceanRenderer.lambda$sampleSea$2 <- BiomeManager.getBiome
+NAVIOS quadro   0.081 ms WaterSpray.next <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.054 ms ClientLevel.~filterWaterBlockEffects <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.054 ms GerstnerOcean.isWaveColumn <- Entity.isInsideOceanWaterColumn
+NAVIOS quadro   0.027 ms CoastalWaveSyncPayload.lambda$handle$0 <- ClientPayloadContext.enqueueWork
+NAVIOS 200 pos 1866.0 63.74 3.0 rumo -60 vel 0.00 prumo 1.000 calado 63.21 fundo 23 agua 0.00 gente 14 postos 16 simulados 0 humor PATROL alvo - custo 5
+NAVIOS 300 pos 1872.5 64.01 6.2 rumo -81 vel 2.67 prumo 1.000 calado 6.62 fundo 23 agua 0.00 gente 14 postos 16 simulados 9 humor PATROL alvo - custo 2069
+NAVIOS 400 pos 1887.5 63.48 4.0 rumo -106 vel 3.19 prumo 0.999 calado 6.83 fundo 24 agua 0.00 gente 14 postos 16 simulados 7 humor PATROL alvo - custo 1292
+NAVIOS foto lado fps 4 shader false
+NAVIOS 500 pos 1902.8 63.52 -1.5 rumo -107 vel 3.14 prumo 0.999 calado 6.42 fundo 25 agua 0.00 gente 14 postos 16 simulados 7 humor PATROL alvo - custo 1234
+NAVIOS foto proa fps 4 shader false
+NAVIOS foto popa fps 8 shader false
+NAVIOS 600 pos 1918.2 64.21 -7.0 rumo -106 vel 3.14 prumo 0.999 calado 6.25 fundo 24 agua 0.00 gente 14 postos 16 simulados 7 humor PATROL alvo - custo 635
+NAVIOS foto leme fps 8 shader false
+NAVIOS 700 pos 1934.1 63.74 -12.1 rumo -108 vel 3.31 prumo 0.999 calado 7.03 fundo 22 agua 0.00 gente 14 postos 16 simulados 1 humor PATROL alvo - custo 920
+NAVIOS quadro: 211 em 32 s, mod 24.05 ms por quadro
+NAVIOS quadro   3.011 ms GerstnerOcean.solveRestCoordinates
+NAVIOS quadro   2.134 ms ClientLevel.~plainWater
+NAVIOS quadro   0.839 ms OceanRenderer$WaterColumns.read
+NAVIOS quadro   0.762 ms OceanRenderer.sampleSea
+NAVIOS quadro   0.686 ms GerstnerOcean.sampleForwardMesh
+NAVIOS quadro   0.648 ms GerstnerOcean.computeAmbientFoam
+NAVIOS quadro   0.610 ms LiveWater.bed
+NAVIOS quadro   0.534 ms HullQuadClip.clip
+NAVIOS quadro   0.419 ms FixtureRenderer.model
+NAVIOS quadro   0.419 ms GerstnerOcean.getWarpedX
+NAVIOS quadro   0.381 ms ClientLevel.~filterAmbientWater
+NAVIOS quadro   0.381 ms WaterGrid.foam
+NAVIOS quadro   0.343 ms OceanRenderer.renderRing0Quad
+NAVIOS quadro   0.305 ms GerstnerOcean.getHeightAtRest
+NAVIOS quadro   11.777 ms OceanRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   2.134 ms ClientLevel.~plainWater <- ClientLevel.animateTick
+NAVIOS quadro   1.753 ms SableSeasClient.onClientTick <- ConsumerEventHandler.invoke
+NAVIOS quadro   1.639 ms RigRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
+NAVIOS quadro   0.953 ms FixtureRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
+NAVIOS quadro   0.915 ms WaterSpray.next <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.534 ms HullClippedQuadConsumer.setUv2 <- VertexConsumer.setLight
+NAVIOS quadro   0.534 ms SurfClient.lambda$init$1 <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.381 ms ClientLevel.~filterAmbientWater <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.381 ms FloodRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.267 ms WaterModule.lambda$init$4 <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.229 ms Entity.~injectDynamicOceanFluidPhysics <- Entity.updateFluidHeightAndDoFluidPushing
+NAVIOS quadro   0.191 ms Level.getFluidState <- Entity.isInsideOceanWaterColumn
+NAVIOS quadro   0.191 ms OceanRenderer.lambda$sampleSea$2 <- BiomeManager.getBiome
+NAVIOS foto alto fps 5 shader false
