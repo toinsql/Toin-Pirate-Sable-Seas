@@ -18,7 +18,7 @@ final class Bench {
         test.succeed();
         return true;
     }
-    static void run(GameTestHelper test,int length,IntConsumer step) { for(int t=0;t<=length;t++) { int now=t; test.runAfterDelay(40+t,()->step.accept(now)); } }
+    static void run(GameTestHelper test,int length,IntConsumer step) { for(int t=0;t<=length;t++) { int now=t; test.runAfterDelay(40+t,()->{ try { step.accept(now); } catch(RuntimeException e) { say("FAIL no tique %d: %s",now,e); e.printStackTrace(System.out); throw e; } }); } }
 
     // ------------------------------------------------------------ the clock
     private static final com.sun.management.ThreadMXBean THREADS=(com.sun.management.ThreadMXBean)java.lang.management.ManagementFactory.getThreadMXBean();

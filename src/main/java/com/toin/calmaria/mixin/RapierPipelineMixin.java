@@ -8,11 +8,12 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import dev.ryanhcode.sable.api.physics.PhysicsPipelineBody;
 import dev.ryanhcode.sable.api.physics.constraint.*;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
-import dev.ryanhcode.sable.companion.math.Pose3d;
+import dev.ryanhcode.sable.companion.math.*;
 import dev.ryanhcode.sable.physics.impl.rapier.*;
 import dev.ryanhcode.sable.physics.impl.rapier.collider.RapierVoxelColliderBakery;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.util.LevelAccelerator;
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import org.joml.*;
@@ -28,6 +29,8 @@ public abstract class RapierPipelineMixin implements SeaPipeline {
     @Shadow @Final private LevelAccelerator accelerator;
     @Shadow @Final private RapierVoxelColliderBakery colliderBakery;
     @Shadow protected abstract long getSceneHandle();
+    /** Bodies that the engine has already let go of. */
+    @Unique private final IntOpenHashSet calmaria$left=new IntOpenHashSet();
     /** Null while the water still goes through the engine. */
     @Unique private WaterMirror calmaria$mirror;
     @Unique private SectionScan calmaria$scan;
@@ -78,8 +81,10 @@ public abstract class RapierPipelineMixin implements SeaPipeline {
         original.call(scene,x,y,z,packed);
         if(plot.getSubLevel() instanceof ServerSubLevel ship) calmaria$mirror.changeHull(ship.getRuntimeId(),x,y,z,packed);
     }
+    @Inject(method="add(Ldev/ryanhcode/sable/sublevel/ServerSubLevel;Ldev/ryanhcode/sable/companion/math/Pose3dc;)V",at=@At("HEAD"))
+    private void calmaria$come(ServerSubLevel ship,Pose3dc pose,CallbackInfo ci) { calmaria$left.remove(ship.getRuntimeId()); }
     @Inject(method="remove(Ldev/ryanhcode/sable/sublevel/ServerSubLevel;)V",at=@At("TAIL"))
-    private void calmaria$gone(ServerSubLevel ship,CallbackInfo ci) { if(calmaria$mirror!=null) calmaria$mirror.removeHull(ship.getRuntimeId()); RestKeeper.gone(ship); }
+    private void calmaria$gone(ServerSubLevel ship,CallbackInfo ci) { calmaria$left.add(ship.getRuntimeId()); if(calmaria$mirror!=null) calmaria$mirror.removeHull(ship.getRuntimeId()); RestKeeper.gone(ship); }
 
     // ------------------------------------------------------------ the tick
     @WrapOperation(method="prePhysicsTicks",at=@At(value="INVOKE",target=CALMARIA$RAPIER+"tick(JD)V"))
@@ -108,6 +113,8 @@ public abstract class RapierPipelineMixin implements SeaPipeline {
     @Inject(method="readPose",at=@At("HEAD"),cancellable=true)
     private void calmaria$pose(ServerSubLevel ship,Pose3d dest,CallbackInfoReturnable<Pose3d> cir) {
         var pose=RestKeeper.pose(ship);
+        // The engine takes the whole server down when it is asked for a body that it no longer has.
+        if(pose==null && calmaria$left.contains(ship.getRuntimeId())) { CalmariaMod.LOG.warn("O Sable perguntou onde está um navio que já saiu do motor: {}",ship); pose=ship.logicalPose(); }
         if(pose==null) return;
         dest.position().set(pose.position());
         dest.orientation().set(pose.orientation());

@@ -52,7 +52,7 @@ roda() { # nome, opções
     sleep $((try*20))
   done
   grep -hE 'CALMA|FAIL|LogTestReporter|error:|^exit|Exception|Caused by|at com.toin.calmaria|tests? (passed|failed)' "out/$name.log" | cut -c1-3000 > "out/$name.txt"
-  find mar/build/calmaria -path '*crash-reports*' -name '*.txt' -exec cp {} out/ \; 2>/dev/null
+  find mar -maxdepth 6 \( -path '*crash-reports*.txt' -o -name 'hs_err*.log' \) -exec cp {} out/ \; 2>/dev/null
 }
 case "$kind" in
   par) roda sem -Pjar=nao; roda com ;;

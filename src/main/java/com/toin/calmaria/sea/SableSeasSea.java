@@ -1,14 +1,18 @@
 package com.toin.calmaria.sea;
 
+import com.toin.calmaria.CalmariaMod;
 import com.toin.calmaria.rest.RestKeeper;
 import com.toin.piratesableseas.crew.CrewFleet;
 import com.toin.piratesableseas.flood.ShipFloodManager;
-import com.toin.piratesableseas.navigation.CrewRig;
+import com.toin.piratesableseas.navigation.*;
 import com.toin.piratesableseas.ocean.*;
 import com.toin.piratesableseas.water.LiveWater;
+import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.companion.math.BoundingBox3dc;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
+import java.lang.reflect.Field;
 import java.util.*;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 
 /** The sea of Toin Pirate Sable Seas. Only loaded when that mod is there. */
@@ -40,5 +44,25 @@ final class SableSeasSea implements Sea {
             if(Math.abs(SeaSwell.height(level,px,pz,level.getGameTime()+ahead))>RIDE) return true;
         }
         return false;
+    }
+    /** The other bollard of a mooring rope. Not public in Sable Seas. */
+    private static final Field MOOR;
+    static {
+        Field f=null;
+        try { f=RigEntity.class.getDeclaredField("moor"); f.setAccessible(true); } catch(ReflectiveOperationException | RuntimeException changed) { CalmariaMod.LOG.warn("Não achei o cabo de amarração do Sable Seas: navios amarrados vão se acordar um ao outro",changed); }
+        MOOR=f;
+    }
+    @Override public List<ServerSubLevel> tied(ServerSubLevel ship) {
+        if(MOOR==null || ship.getPlot()==null) return List.of();
+        List<ServerSubLevel> out=List.of();
+        for(var chunk:ship.getPlot().getLoadedChunks()) for(var part:chunk.getChunk().getBlockEntities().values()) {
+            if(!(part instanceof RigEntity r)) continue;
+            try {
+                if(!(MOOR.get(r) instanceof BlockPos other) || !(Sable.HELPER.getContaining(ship.getLevel(),other) instanceof ServerSubLevel o) || o==ship || o.isRemoved()) continue;
+                if(out.isEmpty()) out=new ArrayList<>();
+                out.add(o);
+            } catch(IllegalAccessException closed) { return List.of(); }
+        }
+        return out;
     }
 }

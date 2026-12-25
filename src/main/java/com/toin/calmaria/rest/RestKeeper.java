@@ -85,7 +85,9 @@ public final class RestKeeper {
         long now=b.ship.getLevel().getGameTime();
         b.pushed=b.pushed*Math.pow(.9,Math.max(0,now-b.pushedAt))+kick;
         b.pushedAt=now;
-        if(kick<NUDGE && b.pushed<NUDGES) return true;
+        // Her own anchor tugs at her in every swell. That is no reason to get up.
+        double loose=Ropes.any(b.ship)?2.5:1;
+        if(kick<NUDGE*loose && b.pushed<NUDGES*loose) return true;
         wake(b.ship,"empurrão de "+Math.round(kick*100)/100.+" m/s");
         return false;
     }
@@ -145,6 +147,7 @@ public final class RestKeeper {
             for(var o:SubLevelHelper.getConnectedChain(s)) if(o instanceof ServerSubLevel other && !all.contains(other)) next.add(other);
             for(var j:joints) { if(j.a==s && j.b!=null) next.add(j.b); if(j.b==s && j.a!=null) next.add(j.a); }
             for(var o:Ropes.tied(s)) next.add(o);
+            for(var o:Sea.get().tied(s)) next.add(o);
         }
         return all;
     }

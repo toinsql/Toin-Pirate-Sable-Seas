@@ -21,7 +21,7 @@ public final class CalmariaMod {
     public CalmariaMod(IEventBus bus,ModContainer mod) {
         mod.registerConfig(ModConfig.Type.SERVER,Settings.SPEC);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,(ServerTickEvent.Post e)->Meter.endTick());
-        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e)->{ Meter.clear(); Relief.clear(); });
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e)->{ Meter.clear(); Relief.clear(); com.toin.calmaria.crowd.Around.clear(); });
         NeoForge.EVENT_BUS.addListener((LevelEvent.Unload e)->{ if(e.getLevel() instanceof ServerLevel l) RestKeeper.forget(l); });
         NeoForge.EVENT_BUS.addListener(Command::register);
     }

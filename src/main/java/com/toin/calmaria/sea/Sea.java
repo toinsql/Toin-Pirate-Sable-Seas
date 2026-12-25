@@ -3,6 +3,7 @@ package com.toin.calmaria.sea;
 import com.toin.calmaria.CalmariaMod;
 import dev.ryanhcode.sable.companion.math.BoundingBox3dc;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
+import java.util.List;
 import net.minecraft.server.level.ServerLevel;
 import net.neoforged.fml.ModList;
 
@@ -14,6 +15,9 @@ public interface Sea {
     String busy(ServerLevel level,ServerSubLevel ship);
     /** Whether something is going on in the water around here that a resting ship could not follow. */
     boolean rough(ServerLevel level,BoundingBox3dc box);
+
+    /** Ships on the other end of ropes that only this sea knows. */
+    default List<ServerSubLevel> tied(ServerSubLevel ship) { return List.of(); }
 
     Sea FLAT=new Sea() {
         @Override public double height(ServerLevel level,double x,double z) { return Double.NaN; }

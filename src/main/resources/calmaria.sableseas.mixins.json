@@ -3,6 +3,6 @@
   "minVersion": "0.8",
   "package": "com.toin.calmaria.mixin.sableseas",
   "compatibilityLevel": "JAVA_21",
-  "mixins": [ "NavalPhysicsMixin", "ShipFloodMixin" ],
+  "mixins": [ "NavalPhysicsMixin", "ShipFloodMixin", "MooringsMixin" ],
   "injectors": { "defaultRequire": 0 }
 }
