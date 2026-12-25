@@ -1,15 +1,15 @@
 posições inválidas (NaN) que o Sable recuperou: 0
-[04:03:27] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
-[04:03:27] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
-[04:03:28] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[04:31:45] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[04:31:45] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[04:31:45] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
 java.nio.file.NoSuchFileException: server.properties
 	at java.base/sun.nio.fs.UnixException.translateToIOException(UnixException.java:92) ~[?:?] {}
 	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:106) ~[?:?] {}
 	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:111) ~[?:?] {}
-[04:03:56] [Server thread/INFO] [co.to.ca.CalmariaMod/]: Servidor em 63 ms por tick: a física passa a dar um passo por tick
-[04:04:10] [Server thread/INFO] [co.to.ca.CalmariaMod/]: Servidor em 35 ms por tick: a física volta a dar todos os passos
-CALMA guardar: tudo de uma vez 95.3 ms, salvamento automatico 20.8 ms no tique dele e mais 8 tiques, o pior com 26.2 ms no total
+[04:32:04] [Server thread/INFO] [co.to.ca.CalmariaMod/]: Servidor em 45 ms por tick: a física passa a dar um passo por tick
+[04:32:10] [Server thread/INFO] [co.to.ca.CalmariaMod/]: Servidor em 30 ms por tick: a física volta a dar todos os passos
+CALMA guardar: tudo de uma vez 80.6 ms, salvamento automatico 15.1 ms no tique dele e mais 8 tiques, o pior com 20.4 ms no total
 CALMA guardar: sai do mundo STILL com 317 blocos
-CALMA guardar 960: voltou AWAKE (acabou de aparecer), a 0.12 blocos de onde saiu, 0.06 acima do mar
-CALMA guardar 1690: voltou STILL (dormindo), a 0.07 blocos de onde saiu, 0.16 acima do mar
-[04:04:42] [Server thread/INFO] [minecraft/GameTestServer]: All 56 required tests passed :)
+CALMA guardar 960: voltou AWAKE (acabou de aparecer), a 0.09 blocos de onde saiu, 0.02 acima do mar
+CALMA guardar 1690: voltou STILL (dormindo), a 0.09 blocos de onde saiu, 0.19 acima do mar
+[04:32:30] [Server thread/INFO] [minecraft/GameTestServer]: All 57 required tests passed :)
