@@ -1,361 +1,379 @@
-[05:33:23] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
-[05:33:23] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
-[05:33:23] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
-[05:33:23] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
-[05:33:23] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
-[05:33:23] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
-[05:33:23] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
-[05:33:23] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
-[05:33:23] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
-[05:33:23] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
-[05:33:23] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
-[05:33:23] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
-[05:33:34] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[06:01:47] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[06:01:47] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
+[06:01:48] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[06:01:48] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
+[06:01:48] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
+[06:01:48] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
+[06:01:48] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
+[06:01:48] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
+[06:01:48] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
+[06:01:48] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
+[06:01:48] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
+[06:01:48] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[06:02:05] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
 MONSTROS rede mar em BlockPos{x=1866, y=63, z=3}
-MONSTROS rede mar acordado em 339 tiques
+MONSTROS rede mar acordado em 352 tiques
 MONSTROS rede rede aberta true
 MONSTROS rede convidado chegou
-REDE dono t=1248 baleia ato 0 vida 700 pos 1867.26 50.56 3.85 rumo -53.2 convidado 1897.14 80.00 33.76 no corpo false dim minecraft:overworld
-MONSTROS rede 900 baleia ato 0 vida 700/700 y 51 mar 64 custo 8us tick 20.9ms jogador 1902, 71, 38 vida 20
-REDE dono t=1268 baleia ato 0 vida 700 pos 1870.12 51.68 6.47 rumo -42.6 convidado 1899.98 80.00 36.32 no corpo false dim minecraft:overworld
-REDE dono t=1288 baleia ato 0 vida 700 pos 1872.51 52.80 9.66 rumo -31.6 convidado 1902.41 80.00 39.49 no corpo false dim minecraft:overworld
-REDE dono t=1308 baleia ato 0 vida 700 pos 1874.25 53.37 13.26 rumo -20.6 convidado 1904.18 80.00 43.07 no corpo false dim minecraft:overworld
-REDE dono t=1328 baleia ato 0 vida 700 pos 1875.27 54.06 17.12 rumo -9.6 convidado 1905.24 80.00 46.92 no corpo false dim minecraft:overworld
-REDE dono t=1348 baleia ato 0 vida 700 pos 1875.54 54.21 21.11 rumo 1.4 convidado 1905.54 80.00 50.91 no corpo false dim minecraft:overworld
-MONSTROS rede 1000 baleia ato 0 vida 700/700 y 54 mar 64 custo 4us tick 30.2ms jogador 1909, 74, 56 vida 20
-REDE dono t=1368 baleia ato 0 vida 700 pos 1875.04 54.55 25.07 rumo 11.2 convidado 1905.08 80.00 54.87 no corpo false dim minecraft:overworld
-REDE dono t=1388 baleia ato 0 vida 700 pos 1874.40 53.53 29.02 rumo 8.3 convidado 1874.10 62.97 31.97 no corpo false dim minecraft:overworld
-REDE dono t=1408 baleia ato 0 vida 700 pos 1873.78 51.16 32.97 rumo 9.1 convidado 1873.10 59.62 38.42 no corpo false dim minecraft:overworld
-REDE dono t=1428 baleia ato 0 vida 700 pos 1872.92 48.38 36.87 rumo 12.9 convidado 1871.63 56.47 42.70 no corpo true dim minecraft:overworld
-REDE dono t=1448 baleia ato 0 vida 700 pos 1872.18 47.36 40.80 rumo 11.6 convidado 1871.29 55.12 46.10 no corpo false dim minecraft:overworld
-MONSTROS rede 1100 baleia ato 0 vida 700/700 y 48 mar 63 custo 9us tick 31.1ms jogador 1905, 68, 76 vida 20
-REDE dono t=1468 baleia ato 0 vida 700 pos 1871.43 49.79 44.73 rumo 10.4 convidado 1871.16 58.65 46.25 no corpo false dim minecraft:overworld
-REDE dono t=1488 baleia ato 0 vida 700 pos 1870.74 51.29 48.67 rumo 9.5 convidado 1870.52 60.99 50.63 no corpo true dim minecraft:overworld
-REDE dono t=1508 baleia ato 0 vida 700 pos 1870.11 53.06 52.62 rumo 8.4 convidado 1869.35 62.62 54.47 no corpo true dim minecraft:overworld
-REDE dono t=1528 baleia ato 0 vida 700 pos 1869.54 53.00 56.58 rumo 8.3 convidado 1868.36 62.13 60.64 no corpo true dim minecraft:overworld
-REDE dono t=1548 baleia ato 0 vida 700 pos 1869.01 53.90 60.55 rumo 6.7 convidado 1867.94 63.20 64.26 no corpo true dim minecraft:overworld
-MONSTROS rede 1200 baleia ato 0 vida 700/700 y 54 mar 64 custo 4us tick 23.4ms jogador 1902, 74, 95 vida 20
-REDE dono t=1568 baleia ato 0 vida 700 pos 1868.35 54.33 64.49 rumo 12.7 convidado 1866.80 63.79 68.85 no corpo true dim minecraft:overworld
-REDE dono t=1588 baleia ato 0 vida 700 pos 1867.62 53.98 68.42 rumo 9.5 convidado 1866.02 62.99 74.17 no corpo true dim minecraft:overworld
-REDE dono t=1608 baleia ato 0 vida 700 pos 1866.92 51.72 72.36 rumo 8.3 convidado 1864.95 59.58 79.70 no corpo false dim minecraft:overworld
-REDE dono t=1628 baleia ato 0 vida 700 pos 1866.55 48.94 76.34 rumo 4.1 convidado 1865.14 56.17 84.29 no corpo true dim minecraft:overworld
+REDE dono t=1621 baleia ato 0 vida 700 pos 1867.26 50.70 3.85 rumo -53.2 convidado 1897.14 80.00 33.76 no corpo false dim minecraft:overworld
+REDE dono t=1641 baleia ato 0 vida 700 pos 1870.12 52.14 6.47 rumo -42.6 convidado 1899.98 80.00 36.32 no corpo false dim minecraft:overworld
+REDE dono t=1661 baleia ato 0 vida 700 pos 1872.51 52.71 9.66 rumo -31.6 convidado 1902.41 80.00 39.49 no corpo false dim minecraft:overworld
+MONSTROS rede 1300 baleia ato 0 vida 700/700 y 54 mar 64 custo 4us tick 35.8ms jogador 1907, 73, 46 vida 20
+REDE dono t=1681 baleia ato 0 vida 700 pos 1874.25 53.78 13.26 rumo -20.6 convidado 1904.18 80.00 43.07 no corpo false dim minecraft:overworld
+REDE dono t=1701 baleia ato 0 vida 700 pos 1875.27 54.09 17.12 rumo -9.6 convidado 1905.24 80.00 46.92 no corpo false dim minecraft:overworld
+REDE dono t=1721 baleia ato 0 vida 700 pos 1875.54 54.28 21.11 rumo 1.4 convidado 1905.54 80.00 50.91 no corpo false dim minecraft:overworld
+REDE dono t=1741 baleia ato 0 vida 700 pos 1875.04 54.59 25.07 rumo 11.2 convidado 1905.08 80.00 54.87 no corpo false dim minecraft:overworld
+REDE dono t=1761 baleia ato 0 vida 700 pos 1874.40 54.71 29.02 rumo 8.3 convidado 1874.60 63.97 28.71 no corpo true dim minecraft:overworld
+MONSTROS rede 1400 baleia ato 0 vida 700/700 y 54 mar 63 custo 4us tick 33.2ms jogador 1907, 74, 65 vida 20
+REDE dono t=1781 baleia ato 0 vida 700 pos 1873.78 53.00 32.97 rumo 9.1 convidado 1874.03 63.71 33.11 no corpo false dim minecraft:overworld
+REDE dono t=1801 baleia ato 0 vida 700 pos 1872.92 50.27 36.87 rumo 12.9 convidado 1872.97 60.71 39.10 no corpo false dim minecraft:overworld
+REDE dono t=1821 baleia ato 0 vida 700 pos 1872.18 47.78 40.80 rumo 11.6 convidado 1871.65 57.76 43.20 no corpo false dim minecraft:overworld
+REDE dono t=1841 baleia ato 0 vida 700 pos 1871.43 46.85 44.73 rumo 10.4 convidado 1870.84 55.05 48.72 no corpo false dim minecraft:overworld
+REDE dono t=1861 baleia ato 0 vida 700 pos 1870.74 49.04 48.67 rumo 9.5 convidado 1869.26 58.53 52.78 no corpo true dim minecraft:overworld
+MONSTROS rede 1500 baleia ato 0 vida 700/700 y 51 mar 63 custo 3us tick 27.2ms jogador 1904, 70, 85 vida 20
+REDE dono t=1881 baleia ato 0 vida 700 pos 1870.11 50.80 52.62 rumo 8.4 convidado 1868.77 60.62 54.56 no corpo true dim minecraft:overworld
+REDE dono t=1901 baleia ato 0 vida 700 pos 1869.54 51.98 56.58 rumo 8.3 convidado 1867.85 61.56 60.48 no corpo true dim minecraft:overworld
+REDE dono t=1921 baleia ato 0 vida 700 pos 1869.01 52.99 60.55 rumo 6.7 convidado 1866.95 62.62 66.18 no corpo true dim minecraft:overworld
+REDE dono t=1941 baleia ato 0 vida 700 pos 1868.35 53.39 64.49 rumo 12.7 convidado 1866.70 62.78 68.15 no corpo true dim minecraft:overworld
+REDE dono t=1961 baleia ato 0 vida 700 pos 1867.62 53.92 68.42 rumo 9.5 convidado 1865.05 63.15 75.01 no corpo true dim minecraft:overworld
+MONSTROS rede 1600 baleia ato 0 vida 700/700 y 54 mar 63 custo 3us tick 26.4ms jogador 1901, 74, 105 vida 20
+REDE dono t=1981 baleia ato 0 vida 700 pos 1866.92 54.23 72.36 rumo 8.3 convidado 1864.10 63.28 79.62 no corpo true dim minecraft:overworld
+REDE dono t=2001 baleia ato 0 vida 700 pos 1866.55 54.49 76.34 rumo 4.1 convidado 1864.31 63.21 84.11 no corpo true dim minecraft:overworld
 MONSTROS rede PASS convidado fica em cima da baleia que nada (200 de 200 ticks)
-REDE dono t=1648 baleia ato 0 vida 700 pos 1866.31 46.58 80.33 rumo 0.8 convidado 1865.00 53.37 88.46 no corpo true dim minecraft:overworld
-MONSTROS rede 1300 baleia ato 9 vida 1/700 y 47 mar 62 custo 3us tick 23.2ms jogador 1900, 66, 115 vida 20
-REDE dono t=1668 baleia ato 9 vida 1 pos 1866.34 47.37 82.27 rumo 1.3 convidado 1863.20 55.66 88.76 no corpo false dim minecraft:overworld
-REDE dono t=1688 baleia ato 9 vida 1 pos 1866.34 48.93 82.27 rumo 11.4 convidado 1860.43 57.75 85.27 no corpo true dim minecraft:overworld
-REDE dono t=1708 baleia ato 9 vida 1 pos 1866.34 50.53 82.27 rumo 22.3 convidado 1859.68 57.88 84.64 no corpo true dim minecraft:overworld
-REDE dono t=1728 baleia ato 9 vida 1 pos 1866.34 52.13 82.27 rumo 33.3 convidado 1858.60 58.66 84.16 no corpo false dim minecraft:overworld
-REDE dono t=1748 baleia ato 9 vida 1 pos 1866.34 53.73 82.27 rumo 44.3 convidado 1857.31 58.16 83.84 no corpo false dim minecraft:overworld
-MONSTROS rede 1400 baleia ato 9 vida 1/700 y 54 mar 65 custo 59us tick 24.2ms jogador 1900, 74, 116 vida 20
-REDE dono t=1768 baleia ato 9 vida 1 pos 1866.34 55.33 82.27 rumo 55.3 convidado 1857.12 57.66 84.30 no corpo false dim minecraft:overworld
-REDE dono t=1788 baleia ato 9 vida 1 pos 1866.34 56.93 82.27 rumo 66.3 convidado 1855.73 57.16 84.04 no corpo false dim minecraft:overworld
-REDE dono t=1808 baleia ato 9 vida 1 pos 1866.34 58.34 82.27 rumo 77.3 convidado 1852.11 56.66 82.13 no corpo true dim minecraft:overworld
+REDE dono t=2021 baleia ato 0 vida 700 pos 1866.31 54.54 80.33 rumo 0.8 convidado 1864.14 63.55 87.78 no corpo true dim minecraft:overworld
+REDE dono t=2041 baleia ato 9 vida 1 pos 1866.40 54.65 83.07 rumo -1.5 convidado 1866.77 63.18 92.29 no corpo true dim minecraft:overworld
+REDE dono t=2061 baleia ato 9 vida 1 pos 1866.40 56.14 83.07 rumo 8.1 convidado 1867.87 63.61 90.61 no corpo false dim minecraft:overworld
+MONSTROS rede 1700 baleia ato 9 vida 1/700 y 57 mar 63 custo 109us tick 30.0ms jogador 1900, 77, 117 vida 20
+REDE dono t=2081 baleia ato 9 vida 1 pos 1866.40 57.52 83.07 rumo 19.0 convidado 1867.56 62.42 90.47 no corpo false dim minecraft:overworld
+REDE dono t=2101 baleia ato 9 vida 1 pos 1866.40 58.35 83.07 rumo 30.0 convidado 1866.31 61.42 90.37 no corpo true dim minecraft:overworld
+REDE dono t=2121 baleia ato 9 vida 1 pos 1866.40 58.54 83.07 rumo 41.0 convidado 1864.20 60.83 90.50 no corpo false dim minecraft:overworld
+REDE dono t=2141 baleia ato 9 vida 1 pos 1866.40 58.02 83.07 rumo 52.0 convidado 1863.36 58.54 91.50 no corpo false dim minecraft:overworld
+REDE dono t=2161 baleia ato 9 vida 1 pos 1866.40 58.05 83.07 rumo 63.0 convidado 1862.56 58.03 91.52 no corpo false dim minecraft:overworld
+MONSTROS rede 1800 baleia ato 9 vida 1/700 y 58 mar 63 custo 2us tick 24.4ms jogador 1900, 78, 117 vida 20
+REDE dono t=2181 baleia ato 9 vida 1 pos 1866.40 58.26 83.07 rumo 74.0 convidado 1861.18 56.48 90.96 no corpo true dim minecraft:overworld
 MONSTROS rede PASS golpe do convidado mata (vida 1.0)
-REDE dono t=1828 baleia ato 9 vida 1 pos 1866.34 58.86 82.27 rumo 88.3 convidado 1850.32 56.28 81.06 no corpo false dim minecraft:overworld
-REDE dono t=1848 baleia ato 9 vida 1 pos 1866.34 58.28 82.27 rumo 99.3 convidado 1849.38 55.78 81.05 no corpo false dim minecraft:overworld
-MONSTROS rede 1500 baleia ato 9 vida 1/700 y 58 mar 63 custo 25us tick 15.9ms jogador 1900, 78, 116 vida 20
-REDE dono t=1868 baleia ato 9 vida 1 pos 1866.34 58.42 82.27 rumo 110.3 convidado 1848.59 55.28 81.06 no corpo false dim minecraft:overworld
-REDE dono t=1888 baleia ato 9 vida 1 pos 1866.34 58.66 82.27 rumo 121.3 convidado 1847.80 54.78 81.02 no corpo false dim minecraft:overworld
-REDE dono t=1908 baleia ato 9 vida 1 pos 1866.34 58.15 82.27 rumo 132.3 convidado 1845.31 54.28 79.99 no corpo false dim minecraft:overworld
-REDE dono t=1928 baleia ato 9 vida 1 pos 1866.34 58.27 82.27 rumo 142.0 convidado 1844.25 53.78 79.79 no corpo false dim minecraft:overworld
-REDE dono t=1948 baleia ato 9 vida 1 pos 1866.34 58.82 82.27 rumo 144.5 convidado 1843.44 53.28 79.79 no corpo false dim minecraft:overworld
-MONSTROS rede 1600 baleia ato 9 vida 1/700 y 59 mar 63 custo 18us tick 12.3ms jogador 1900, 78, 116 vida 20
-REDE dono t=1968 baleia ato 9 vida 1 pos 1866.34 58.17 82.27 rumo 144.0 convidado 1842.61 52.78 79.78 no corpo false dim minecraft:overworld
-REDE dono t=1988 baleia ato 9 vida 1 pos 1866.34 58.41 82.27 rumo 143.7 convidado 1841.79 52.28 79.77 no corpo false dim minecraft:overworld
-REDE dono t=2008 baleia ato 9 vida 1 pos 1866.34 58.46 82.27 rumo 143.7 convidado 1841.02 51.78 79.76 no corpo false dim minecraft:overworld
-REDE dono t=2028 baleia ato 9 vida 1 pos 1866.34 58.18 82.27 rumo 143.8 convidado 1840.19 51.26 79.75 no corpo false dim minecraft:overworld
-REDE dono t=2048 baleia ato 9 vida 1 pos 1866.34 58.46 82.27 rumo 143.8 convidado 1867.06 67.97 85.29 no corpo false dim minecraft:overworld
-MONSTROS rede 1700 baleia ato 9 vida 1/700 y 58 mar 62 custo 31us tick 12.5ms jogador 1900, 78, 116 vida 20
-REDE dono t=2068 baleia ato 9 vida 1 pos 1866.34 57.64 82.27 rumo 143.8 convidado 1866.68 60.92 84.81 no corpo false dim minecraft:overworld
-REDE dono t=2088 baleia ato 9 vida 1 pos 1866.34 57.96 82.27 rumo 143.8 convidado 1866.05 58.50 84.75 no corpo false dim minecraft:overworld
-REDE dono t=2108 baleia ato 9 vida 1 pos 1866.34 58.78 82.27 rumo 143.8 convidado 1865.32 57.98 84.74 no corpo false dim minecraft:overworld
-REDE dono t=2128 baleia ato 9 vida 1 pos 1866.34 58.62 82.27 rumo 143.8 convidado 1864.40 57.48 84.72 no corpo false dim minecraft:overworld
-REDE dono t=2148 baleia ato 9 vida 1 pos 1866.34 58.09 82.27 rumo 143.8 convidado 1863.65 56.98 84.71 no corpo false dim minecraft:overworld
-MONSTROS rede 1800 baleia ato 9 vida 1/700 y 58 mar 63 custo 5us tick 11.6ms jogador 1900, 78, 116 vida 20
-REDE dono t=2168 baleia ato 9 vida 1 pos 1866.34 58.08 82.27 rumo 143.8 convidado 1862.90 56.48 84.70 no corpo false dim minecraft:overworld
-REDE dono t=2188 baleia ato 9 vida 1 pos 1866.34 58.24 82.27 rumo 143.8 convidado 1862.05 55.98 84.68 no corpo false dim minecraft:overworld
-REDE dono t=2208 baleia ato 9 vida 1 pos 1866.34 58.65 82.27 rumo 143.8 convidado 1861.19 55.48 84.67 no corpo false dim minecraft:overworld
-REDE dono t=2228 baleia ato 9 vida 1 pos 1866.34 58.21 82.27 rumo 143.8 convidado 1860.33 54.98 84.65 no corpo false dim minecraft:overworld
-REDE dono t=2248 baleia ato 9 vida 1 pos 1866.34 57.92 82.27 rumo 143.8 convidado 1859.48 54.48 84.64 no corpo false dim minecraft:overworld
-MONSTROS rede 1900 baleia ato 9 vida 1/700 y 58 mar 63 custo 4us tick 11.5ms jogador 1900, 78, 116 vida 20
-REDE dono t=2268 baleia ato 9 vida 1 pos 1866.34 57.95 82.27 rumo 143.8 convidado 1858.62 53.98 84.63 no corpo false dim minecraft:overworld
-REDE dono t=2288 baleia ato 9 vida 1 pos 1866.34 58.84 82.27 rumo 143.8 convidado 1857.55 53.48 84.47 no corpo false dim minecraft:overworld
-MONSTROS rede PASS convidado carneia (4 cortes, carne na mochila 40)
-REDE dono t=2328 baleia ato 0 vida 700 pos 1866.00 50.09 3.00 rumo -60.0 convidado 1855.42 52.48 84.02 no corpo false dim minecraft:overworld
-REDE dono t=2348 baleia ato 0 vida 700 pos 1866.00 50.69 3.00 rumo -60.0 convidado 1854.65 51.98 84.00 no corpo false dim minecraft:overworld
-MONSTROS rede 2000 baleia ato 0 vida 700/700 y 51 mar 63 custo 6us tick 13.6ms jogador 1900, 70, 37 vida 20
-REDE dono t=2368 baleia ato 0 vida 700 pos 1866.00 50.32 3.00 rumo -60.0 convidado 8.23 105.30 33.85 no corpo false dim sableseas:belly
-REDE dono t=2388 baleia ato 0 vida 700 pos 1866.00 50.17 3.00 rumo -60.0 convidado 8.22 101.17 31.57 no corpo false dim sableseas:belly
-REDE dono t=2408 baleia ato 0 vida 700 pos 1866.00 50.12 3.00 rumo -60.0 convidado 8.22 101.19 31.57 no corpo false dim sableseas:belly
+REDE dono t=2201 baleia ato 9 vida 1 pos 1866.40 58.79 83.07 rumo 85.0 convidado 1859.62 56.43 89.96 no corpo true dim minecraft:overworld
+REDE dono t=2221 baleia ato 9 vida 1 pos 1866.40 58.34 83.07 rumo 96.0 convidado 1858.78 53.09 89.38 no corpo false dim minecraft:overworld
+REDE dono t=2241 baleia ato 9 vida 1 pos 1866.40 58.09 83.07 rumo 107.0 convidado 1857.09 51.53 91.27 no corpo false dim minecraft:overworld
+REDE dono t=2261 baleia ato 9 vida 1 pos 1866.40 58.09 83.07 rumo 118.0 convidado 1856.19 50.87 91.58 no corpo false dim minecraft:overworld
+MONSTROS rede 1900 baleia ato 9 vida 1/700 y 58 mar 65 custo 2us tick 17.2ms jogador 1900, 78, 117 vida 20
+REDE dono t=2281 baleia ato 9 vida 1 pos 1866.40 58.74 83.07 rumo 129.0 convidado 1855.24 50.34 91.29 no corpo false dim minecraft:overworld
+REDE dono t=2301 baleia ato 9 vida 1 pos 1866.40 58.83 83.07 rumo 138.7 convidado 1854.40 49.87 90.98 no corpo false dim minecraft:overworld
+REDE dono t=2321 baleia ato 9 vida 1 pos 1866.40 58.16 83.07 rumo 141.2 convidado 1853.39 49.34 90.61 no corpo false dim minecraft:overworld
+REDE dono t=2341 baleia ato 9 vida 1 pos 1866.40 58.22 83.07 rumo 140.7 convidado 1852.49 48.87 90.31 no corpo false dim minecraft:overworld
+REDE dono t=2361 baleia ato 9 vida 1 pos 1866.40 58.51 83.07 rumo 140.4 convidado 1853.03 48.34 91.01 no corpo false dim minecraft:overworld
+MONSTROS rede 2000 baleia ato 9 vida 1/700 y 59 mar 63 custo 2us tick 16.8ms jogador 1900, 79, 117 vida 20
+REDE dono t=2381 baleia ato 9 vida 1 pos 1866.40 58.72 83.07 rumo 140.4 convidado 1852.05 47.87 90.83 no corpo false dim minecraft:overworld
+REDE dono t=2401 baleia ato 9 vida 1 pos 1866.40 58.31 83.07 rumo 140.5 convidado 1850.82 47.34 90.44 no corpo false dim minecraft:overworld
+REDE dono t=2421 baleia ato 9 vida 1 pos 1866.40 58.07 83.07 rumo 140.5 convidado 1868.46 68.46 85.13 no corpo false dim minecraft:overworld
+REDE dono t=2441 baleia ato 9 vida 1 pos 1866.40 58.05 83.07 rumo 140.5 convidado 1868.64 66.18 85.34 no corpo true dim minecraft:overworld
+REDE dono t=2461 baleia ato 9 vida 1 pos 1866.40 58.95 83.07 rumo 140.5 convidado 1869.80 66.00 86.75 no corpo true dim minecraft:overworld
+MONSTROS rede 2100 baleia ato 9 vida 1/700 y 59 mar 63 custo 4us tick 17.1ms jogador 1900, 79, 117 vida 20
+REDE dono t=2481 baleia ato 9 vida 1 pos 1866.40 58.53 83.07 rumo 140.5 convidado 1868.67 66.87 85.38 no corpo false dim minecraft:overworld
+REDE dono t=2501 baleia ato 9 vida 1 pos 1866.40 58.02 83.07 rumo 140.5 convidado 1868.09 66.54 84.67 no corpo true dim minecraft:overworld
+REDE dono t=2521 baleia ato 9 vida 1 pos 1866.40 58.04 83.07 rumo 140.5 convidado 1868.67 66.16 85.37 no corpo true dim minecraft:overworld
+REDE dono t=2541 baleia ato 9 vida 1 pos 1866.40 58.71 83.07 rumo 140.5 convidado 1869.53 66.05 86.42 no corpo true dim minecraft:overworld
+REDE dono t=2561 baleia ato 9 vida 1 pos 1866.40 58.47 83.07 rumo 140.5 convidado 1868.75 66.73 85.48 no corpo true dim minecraft:overworld
+MONSTROS rede 2200 baleia ato 9 vida 1/700 y 58 mar 63 custo 2us tick 14.5ms jogador 1900, 78, 117 vida 20
+REDE dono t=2581 baleia ato 9 vida 1 pos 1866.40 58.22 83.07 rumo 140.5 convidado 1868.40 66.53 85.05 no corpo true dim minecraft:overworld
+REDE dono t=2601 baleia ato 9 vida 1 pos 1866.40 58.01 83.07 rumo 140.5 convidado 1868.52 66.32 85.20 no corpo true dim minecraft:overworld
+REDE dono t=2621 baleia ato 9 vida 1 pos 1866.40 58.00 83.07 rumo 140.5 convidado 1868.60 66.12 85.29 no corpo true dim minecraft:overworld
+REDE dono t=2641 baleia ato 9 vida 1 pos 1866.40 59.12 83.07 rumo 140.5 convidado 1870.02 65.90 87.02 no corpo true dim minecraft:overworld
+REDE dono t=2661 baleia ato 9 vida 1 pos 1866.40 58.48 83.07 rumo 140.5 convidado 1868.41 66.99 85.07 no corpo true dim minecraft:overworld
+MONSTROS rede PASS convidado carneia (2 cortes, carne na mochila 21)
+MONSTROS rede 2300 baleia ato 9 vida 1/700 y 58 mar 63 custo 1us tick 14.4ms jogador 1906, 82, 43 vida 20
+REDE dono t=2701 baleia ato 0 vida 700 pos 1866.00 49.64 3.00 rumo -60.0 convidado 1867.15 59.46 84.82 no corpo false dim minecraft:overworld
+REDE dono t=2721 baleia ato 0 vida 700 pos 1866.00 49.98 3.00 rumo -60.0 convidado 1866.38 58.98 84.79 no corpo false dim minecraft:overworld
+REDE dono t=2741 baleia ato 0 vida 700 pos 1866.00 50.36 3.00 rumo -60.0 convidado 8.45 105.50 35.00 no corpo false dim sableseas:belly
+REDE dono t=2761 baleia ato 0 vida 700 pos 1866.00 51.22 3.00 rumo -60.0 convidado 8.45 104.68 31.85 no corpo false dim sableseas:belly
+MONSTROS rede 2400 baleia ato 0 vida 700/700 y 51 mar 63 custo 3us tick 20.9ms jogador 1900, 71, 37 vida 20
+REDE dono t=2781 baleia ato 0 vida 700 pos 1866.00 51.10 3.00 rumo -60.0 convidado 8.46 101.07 31.31 no corpo false dim sableseas:belly
 MONSTROS rede PASS convidado dentro da baleia, dono fora (sableseas:belly)
-REDE dono t=2428 baleia ato 0 vida 700 pos 1866.00 50.39 3.00 rumo -60.0 convidado 8.23 101.14 31.57 no corpo false dim sableseas:belly
-REDE dono t=2448 baleia ato 0 vida 700 pos 1866.00 50.24 3.00 rumo -60.0 convidado 8.23 101.13 31.58 no corpo false dim sableseas:belly
-MONSTROS rede 2100 baleia ato 0 vida 700/700 y 50 mar 63 custo 2us tick 16.4ms jogador 1900, 70, 37 vida 20
-REDE dono t=2468 baleia ato 0 vida 700 pos 1866.00 49.83 3.00 rumo -60.0 convidado 8.23 101.11 31.56 no corpo false dim sableseas:belly
-REDE dono t=2488 baleia ato 0 vida 700 pos 1866.00 50.53 3.00 rumo -60.0 convidado 8.23 101.10 31.56 no corpo false dim sableseas:belly
-REDE dono t=2508 baleia ato 0 vida 700 pos 1866.00 50.78 3.00 rumo -60.0 convidado 8.23 101.15 31.56 no corpo false dim sableseas:belly
-REDE dono t=2528 baleia ato 0 vida 700 pos 1866.00 50.11 3.00 rumo -60.0 convidado 8.22 101.18 31.55 no corpo false dim sableseas:belly
-REDE dono t=2548 baleia ato 0 vida 700 pos 1866.00 50.02 3.00 rumo -60.0 convidado 8.22 101.16 31.57 no corpo false dim sableseas:belly
-MONSTROS rede 2200 baleia ato 0 vida 700/700 y 50 mar 63 custo 2us tick 9.4ms jogador 1900, 70, 37 vida 20
-REDE dono t=2568 baleia ato 0 vida 700 pos 1866.00 49.98 3.00 rumo -60.0 convidado 8.22 101.17 31.58 no corpo false dim sableseas:belly
-REDE dono t=2588 baleia ato 0 vida 700 pos 1866.00 50.58 3.00 rumo -60.0 convidado 1906.23 71.04 26.10 no corpo false dim minecraft:overworld
-REDE dono t=2608 baleia ato 0 vida 700 pos 1866.00 50.74 3.00 rumo -60.0 convidado 1907.02 67.58 26.41 no corpo false dim minecraft:overworld
-REDE dono t=2628 baleia ato 0 vida 700 pos 1866.00 49.87 3.00 rumo -60.0 convidado 1906.97 64.28 26.35 no corpo false dim minecraft:overworld
-MONSTROS rede PASS convidado cuspido (minecraft:overworld (1906.9737240841596, 64.2848095399922, 26.34643712756452))
-MONSTROS rede 2300 baleia ato 0 vida 700/700 y 50 mar 64 custo 1us tick 17.5ms jogador 1906, 82, 43 vida 20
-REDE dono agua t=2690 0.78
-REDE dono agua t=2695 1.66
-REDE dono agua t=2700 2.65
-REDE dono agua t=2705 2.36
-REDE dono agua t=2710 1.22
-REDE dono agua t=2715 0.50
-REDE dono agua t=2720 -0.26
-REDE dono agua t=2725 -0.77
-REDE dono agua t=2730 -1.17
-REDE dono agua t=2735 -1.36
-REDE dono agua t=2740 -1.31
-REDE dono agua t=2745 -1.08
-REDE dono agua t=2750 -0.92
-REDE dono agua t=2755 -0.82
-MONSTROS rede 2400 baleia ato 0 vida 700/700 y 50 mar 64 custo 0us tick 16.7ms jogador 1906, 82, 43 vida 20
-REDE dono agua t=2760 -0.15
-REDE dono agua t=2765 0.95
-REDE dono agua t=2770 0.44
-REDE dono agua t=2775 0.19
-REDE dono agua t=2780 0.34
-REDE dono agua t=2785 0.04
-REDE dono agua t=2790 0.19
-REDE dono agua t=2795 0.05
-MONSTROS rede PASS a onda leva o barco do convidado (1.9 blocos)
+REDE dono t=2801 baleia ato 0 vida 700 pos 1866.00 50.04 3.00 rumo -60.0 convidado 8.46 101.06 31.32 no corpo false dim sableseas:belly
+REDE dono t=2821 baleia ato 0 vida 700 pos 1866.00 49.84 3.00 rumo -60.0 convidado 8.46 101.04 31.30 no corpo false dim sableseas:belly
+REDE dono t=2841 baleia ato 0 vida 700 pos 1866.00 51.14 3.00 rumo -60.0 convidado 8.47 101.01 31.29 no corpo false dim sableseas:belly
+REDE dono t=2861 baleia ato 0 vida 700 pos 1866.00 50.87 3.00 rumo -60.0 convidado 8.46 101.06 31.30 no corpo false dim sableseas:belly
+MONSTROS rede 2500 baleia ato 0 vida 700/700 y 50 mar 63 custo 2us tick 19.6ms jogador 1900, 70, 37 vida 20
+REDE dono t=2881 baleia ato 0 vida 700 pos 1866.00 49.94 3.00 rumo -60.0 convidado 8.46 101.09 31.29 no corpo false dim sableseas:belly
+REDE dono t=2901 baleia ato 0 vida 700 pos 1866.00 49.48 3.00 rumo -60.0 convidado 8.46 101.09 31.31 no corpo false dim sableseas:belly
+REDE dono t=2921 baleia ato 0 vida 700 pos 1866.00 50.02 3.00 rumo -60.0 convidado 8.45 101.10 31.32 no corpo false dim sableseas:belly
+REDE dono t=2941 baleia ato 0 vida 700 pos 1866.00 51.50 3.00 rumo -60.0 convidado 8.46 101.07 31.30 no corpo false dim sableseas:belly
+REDE dono t=2961 baleia ato 0 vida 700 pos 1866.00 50.97 3.00 rumo -60.0 convidado 1903.34 80.71 24.62 no corpo false dim minecraft:overworld
+MONSTROS rede 2600 baleia ato 0 vida 700/700 y 50 mar 63 custo 1us tick 17.7ms jogador 1900, 70, 37 vida 20
+REDE dono t=2981 baleia ato 0 vida 700 pos 1866.00 49.74 3.00 rumo -60.0 convidado 1905.13 77.56 25.33 no corpo false dim minecraft:overworld
+REDE dono t=3001 baleia ato 0 vida 700 pos 1866.00 50.05 3.00 rumo -60.0 convidado 1905.28 72.56 25.37 no corpo false dim minecraft:overworld
+MONSTROS rede PASS convidado cuspido (minecraft:overworld (1905.2818171373838, 72.55637437954184, 25.37293888405131))
+REDE dono agua t=3065 1.17
+REDE dono agua t=3070 2.13
+REDE dono agua t=3075 2.69
+MONSTROS rede 2700 baleia ato 0 vida 700/700 y 50 mar 63 custo 0us tick 24.6ms jogador 1906, 82, 43 vida 20
+REDE dono agua t=3080 1.66
+REDE dono agua t=3085 0.82
+REDE dono agua t=3090 0.05
+REDE dono agua t=3095 -0.60
+REDE dono agua t=3100 -1.06
+REDE dono agua t=3105 -1.40
+REDE dono agua t=3110 -1.53
+REDE dono agua t=3115 -1.45
+REDE dono agua t=3120 -1.24
+REDE dono agua t=3125 -1.09
+REDE dono agua t=3130 -0.90
+REDE dono agua t=3135 -0.07
+REDE dono agua t=3140 0.93
+REDE dono agua t=3145 0.23
+REDE dono agua t=3150 0.19
+REDE dono agua t=3155 0.24
+REDE dono agua t=3160 0.01
+REDE dono agua t=3165 0.15
+REDE dono agua t=3170 0.00
+MONSTROS rede PASS a onda leva o barco do convidado (2.0 blocos)
+MONSTROS rede 2800 baleia ato 0 vida 700/700 y 50 mar 64 custo 0us tick 14.8ms jogador 1906, 82, 43 vida 20
 MONSTROS rede PASS evento navio_fantasma (navio_fantasma)
 MONSTROS rede PASS evento granizo (granizo)
 MONSTROS rede PASS evento onda_gigante (onda_gigante)
-REDE dono mar t=2848 63.43
-MONSTROS rede 2500 baleia ato 0 vida 700/700 y 50 mar 63 custo 2us tick 12.3ms jogador 1906, 82, 43 vida 20
-REDE dono mar t=2888 63.96
-REDE dono mar t=2928 63.06
-MONSTROS rede 2600 baleia ato 0 vida 700/700 y 50 mar 63 custo 1us tick 15.1ms jogador 1906, 82, 43 vida 20
-REDE dono mar t=2968 62.92
-REDE dono mar t=3008 64.25
-REDE dono mar t=3048 63.48
-MONSTROS rede 2700 baleia ato 0 vida 700/700 y 50 mar 61 custo 102us tick 16.0ms jogador 1906, 82, 43 vida 20
-REDE dono mar t=3088 60.85
-REDE dono mar t=3128 67.18
-MONSTROS rede 2800 baleia ato 0 vida 700/700 y 50 mar 65 custo 90us tick 13.7ms jogador 1906, 82, 43 vida 20
-REDE dono mar t=3168 73.48
-REDE dono mar t=3208 63.81
+REDE dono mar t=3221 62.94
+REDE dono mar t=3261 63.54
+MONSTROS rede 2900 baleia ato 0 vida 700/700 y 50 mar 63 custo 1us tick 17.9ms jogador 1906, 82, 43 vida 20
+REDE dono mar t=3301 63.36
+REDE dono mar t=3341 63.86
+MONSTROS rede 3000 baleia ato 0 vida 700/700 y 50 mar 63 custo 707us tick 24.2ms jogador 1906, 82, 43 vida 20
+REDE dono mar t=3381 62.89
+REDE dono mar t=3421 63.61
+REDE dono mar t=3461 60.67
+MONSTROS rede 3100 baleia ato 0 vida 700/700 y 50 mar 79 custo 312us tick 23.7ms jogador 1906, 82, 43 vida 20
+REDE dono mar t=3501 73.38
+REDE dono mar t=3541 71.42
+MONSTROS rede 3200 baleia ato 0 vida 700/700 y 50 mar 62 custo 390us tick 19.9ms jogador 1906, 82, 43 vida 20
+REDE dono mar t=3581 63.34
 MONSTROS rede rede fim
-[05:34:19] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
-[05:34:20] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
-[05:34:20] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
-[05:34:20] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
-[05:34:20] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
-[05:34:20] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
-[05:34:20] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
-[05:34:20] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
-[05:34:20] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
-[05:34:20] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
-[05:34:20] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
-[05:34:22] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
-[05:34:41] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
-REDE convidado entrou em 1240
-REDE convidado t=1240 baleia ato 0 vida 700 pos 1866.51 49.56 3.35 rumo -52.2 eu 1897.52 80.00 34.05 no corpo false chão false desenho 0us fps 0
-REDE convidado mar t=1240 ondulações 0 minecraft:overworld
-REDE convidado t=1280 baleia ato 0 vida 700 pos 1869.50 51.47 6.51 rumo -43.3 eu 1903.55 80.00 41.60 no corpo false chão false desenho 0us fps 0
-REDE convidado mar t=1280 ondulações 0 minecraft:overworld
-REDE convidado t=1300 baleia ato 0 vida 700 pos 1873.87 53.27 12.48 rumo -23.2 eu 1904.75 80.00 44.78 no corpo false chão false desenho 139386us fps 1
-REDE convidado t=1320 baleia ato 0 vida 700 pos 1874.81 53.74 15.04 rumo -15.5 eu 1905.08 80.00 46.14 no corpo false chão false desenho 24393us fps 1
-REDE convidado mar t=1320 ondulações 0 minecraft:overworld
-REDE convidado t=1340 baleia ato 0 vida 700 pos 1875.39 54.13 18.11 rumo -6.9 eu 1905.52 80.00 49.51 no corpo false chão false desenho 6801us fps 2
-REDE convidado t=1360 baleia ato 0 vida 700 pos 1875.47 54.31 21.90 rumo 3.5 eu 1905.30 80.00 53.69 no corpo false chão false desenho 9810us fps 3
-REDE convidado mar t=1360 ondulações 0 minecraft:overworld
-REDE convidado t=1380 baleia ato 0 vida 700 pos 1874.98 54.53 25.40 rumo 11.1 eu 1874.43 63.72 29.26 no corpo true chão true desenho 15362us fps 2
-REDE convidado t=1380 baleia ato 0 vida 700 pos 1874.79 54.29 26.51 rumo 10.0 eu 1874.23 63.30 30.86 no corpo true chão true desenho 13966us fps 2
-REDE convidado t=1400 baleia ato 0 vida 700 pos 1874.09 52.50 30.92 rumo 9.1 eu 1873.25 60.54 37.03 no corpo true chão true desenho 9813us fps 2
-REDE convidado mar t=1400 ondulações 0 minecraft:overworld
-REDE convidado t=1420 baleia ato 0 vida 700 pos 1873.39 49.78 34.93 rumo 12.7 eu 1871.97 57.09 41.87 no corpo true chão true desenho 10361us fps 2
-REDE convidado t=1420 baleia ato 0 vida 700 pos 1873.33 49.59 35.19 rumo 13.1 eu 1871.84 56.88 42.15 no corpo true chão true desenho 8089us fps 2
-REDE convidado t=1440 baleia ato 0 vida 700 pos 1872.58 47.29 38.64 rumo 10.0 eu 1871.40 54.64 45.63 no corpo true chão true desenho 1011us fps 5
-REDE convidado mar t=1440 ondulações 0 minecraft:overworld
-REDE convidado t=1460 baleia ato 0 vida 700 pos 1871.82 48.34 42.57 rumo 11.4 eu 1871.13 57.89 46.06 no corpo true chão true desenho 1078us fps 5
-REDE convidado t=1460 baleia ato 0 vida 700 pos 1871.77 48.52 42.83 rumo 10.9 eu 1871.16 58.17 46.06 no corpo true chão true desenho 11062us fps 5
-REDE convidado t=1480 baleia ato 0 vida 700 pos 1871.12 50.64 46.44 rumo 9.8 eu 1870.82 60.71 48.89 no corpo true chão true desenho 5064us fps 5
-REDE convidado mar t=1480 ondulações 0 minecraft:overworld
-REDE convidado t=1480 baleia ato 0 vida 700 pos 1871.07 50.73 46.72 rumo 9.9 eu 1870.75 60.77 49.30 no corpo true chão true desenho 1516us fps 5
-REDE convidado mar t=1480 ondulações 0 minecraft:overworld
-REDE convidado t=1500 baleia ato 0 vida 700 pos 1870.47 51.88 50.32 rumo 8.9 eu 1869.72 61.76 53.52 no corpo true chão true desenho 3994us fps 7
-REDE convidado t=1520 baleia ato 0 vida 700 pos 1869.88 53.03 54.34 rumo 7.9 eu 1868.78 62.58 58.55 no corpo true chão true desenho 13066us fps 4
-REDE convidado mar t=1520 ondulações 0 minecraft:overworld
-REDE convidado t=1520 baleia ato 0 vida 700 pos 1869.80 52.97 54.87 rumo 8.3 eu 1868.61 62.34 59.42 no corpo true chão true desenho 747us fps 4
-REDE convidado mar t=1520 ondulações 0 minecraft:overworld
-REDE convidado t=1540 baleia ato 0 vida 700 pos 1869.27 53.49 58.56 rumo 7.9 eu 1868.08 62.98 63.18 no corpo true chão true desenho 960us fps 5
-REDE convidado t=1560 baleia ato 0 vida 700 pos 1868.79 54.30 62.26 rumo 8.5 eu 1867.37 63.94 67.08 no corpo true chão true desenho 4980us fps 6
-REDE convidado mar t=1560 ondulações 0 minecraft:overworld
-REDE convidado t=1560 baleia ato 0 vida 700 pos 1868.67 54.34 62.92 rumo 9.9 eu 1867.11 63.89 67.90 no corpo true chão true desenho 849us fps 6
-REDE convidado mar t=1560 ondulações 0 minecraft:overworld
-REDE convidado t=1580 baleia ato 0 vida 700 pos 1867.99 54.33 66.18 rumo 10.9 eu 1866.14 63.42 72.04 no corpo true chão true desenho 972us fps 6
-REDE convidado t=1600 baleia ato 0 vida 700 pos 1867.30 53.16 70.12 rumo 10.8 eu 1865.17 61.09 77.63 no corpo true chão true desenho 808us fps 4
-REDE convidado mar t=1600 ondulações 0 minecraft:overworld
-REDE convidado t=1600 baleia ato 0 vida 700 pos 1867.22 52.93 70.52 rumo 10.7 eu 1865.07 60.69 78.22 no corpo true chão true desenho 930us fps 4
-REDE convidado mar t=1600 ondulações 0 minecraft:overworld
-REDE convidado t=1620 baleia ato 0 vida 700 pos 1866.71 50.47 74.15 rumo 5.6 eu 1865.01 57.07 83.03 no corpo true chão true desenho 649us fps 7
-REDE convidado t=1640 baleia ato 0 vida 700 pos 1866.40 47.69 78.13 rumo 4.2 eu 1864.83 53.97 87.30 no corpo true chão true desenho 673us fps 14
-REDE convidado mar t=1640 ondulações 0 minecraft:overworld
-REDE convidado t=1660 baleia ato 9 vida 1 pos 1866.33 46.71 81.92 rumo -1.6 eu 1864.24 54.91 89.37 no corpo true chão true desenho 7918us fps 11
-REDE convidado t=1680 baleia ato 9 vida 1 pos 1866.34 48.09 82.27 rumo 5.5 eu 1860.94 57.31 85.95 no corpo true chão true desenho 3724us fps 7
-REDE convidado mar t=1680 ondulações 0 minecraft:overworld
-REDE convidado t=1680 baleia ato 9 vida 1 pos 1866.34 48.18 82.27 rumo 6.2 eu 1860.81 57.40 85.78 no corpo true chão true desenho 3520us fps 7
-REDE convidado mar t=1680 ondulações 0 minecraft:overworld
-REDE convidado t=1700 baleia ato 9 vida 1 pos 1866.34 49.70 82.27 rumo 16.4 eu 1859.87 58.03 84.64 no corpo false chão false desenho 3906us fps 8
-REDE convidado t=1720 baleia ato 9 vida 1 pos 1866.34 51.17 82.27 rumo 26.5 eu 1859.27 58.83 84.41 no corpo false chão false desenho 9716us fps 8
+[06:03:06] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[06:03:07] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
+[06:03:08] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[06:03:08] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
+[06:03:08] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
+[06:03:08] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
+[06:03:08] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
+[06:03:08] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
+[06:03:08] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
+[06:03:08] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
+[06:03:08] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
+[06:03:10] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[06:03:37] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+REDE convidado entrou em 1620
+REDE convidado t=1620 baleia ato 0 vida 700 pos 1866.38 49.54 3.25 rumo -53.7 eu 1897.26 80.00 33.85 no corpo false chão false desenho 0us fps 0
+REDE convidado t=1700 baleia ato 0 vida 700 pos 1869.85 51.78 8.21 rumo -38.7 eu 1905.30 80.00 47.32 no corpo false chão false desenho 0us fps 0
+REDE convidado t=1720 baleia ato 0 vida 700 pos 1875.36 54.15 18.38 rumo -6.5 eu 1905.54 80.00 51.11 no corpo false chão false desenho 227388us fps 1
 REDE convidado mar t=1720 ondulações 0 minecraft:overworld
-REDE convidado t=1720 baleia ato 9 vida 1 pos 1866.34 51.25 82.27 rumo 27.2 eu 1859.21 58.81 84.39 no corpo false chão false desenho 1022us fps 8
-REDE convidado mar t=1720 ondulações 0 minecraft:overworld
-REDE convidado t=1740 baleia ato 9 vida 1 pos 1866.34 52.85 82.27 rumo 38.1 eu 1857.69 58.34 83.90 no corpo false chão false desenho 736us fps 13
-REDE convidado t=1760 baleia ato 9 vida 1 pos 1866.34 54.45 82.27 rumo 49.1 eu 1857.28 57.84 84.17 no corpo false chão false desenho 854us fps 12
+REDE convidado t=1740 baleia ato 0 vida 700 pos 1875.18 54.49 24.28 rumo 8.9 eu 1875.04 64.15 27.07 no corpo true chão false desenho 11458us fps 2
+REDE convidado t=1760 baleia ato 0 vida 700 pos 1874.69 54.65 27.11 rumo 10.3 eu 1874.40 63.88 30.18 no corpo true chão true desenho 9728us fps 1
 REDE convidado mar t=1760 ondulações 0 minecraft:overworld
-REDE convidado t=1780 baleia ato 9 vida 1 pos 1866.34 56.08 82.27 rumo 60.3 eu 1856.72 57.34 84.48 no corpo false chão false desenho 791us fps 16
-REDE convidado t=1800 baleia ato 9 vida 1 pos 1866.34 57.70 82.27 rumo 71.5 eu 1853.12 56.84 82.68 no corpo false chão false desenho 729us fps 10
+REDE convidado t=1780 baleia ato 0 vida 700 pos 1874.09 53.95 30.93 rumo 9.5 eu 1873.68 62.76 35.13 no corpo true chão true desenho 21204us fps 1
+REDE convidado t=1800 baleia ato 0 vida 700 pos 1873.41 51.79 34.73 rumo 10.9 eu 1872.53 59.73 40.47 no corpo true chão true desenho 18203us fps 1
 REDE convidado mar t=1800 ondulações 0 minecraft:overworld
-REDE convidado t=1820 baleia ato 9 vida 1 pos 1866.34 58.77 82.27 rumo 82.2 eu 1850.84 56.44 81.23 no corpo false chão false desenho 446us fps 9
-REDE convidado t=1840 baleia ato 9 vida 1 pos 1866.34 58.61 82.27 rumo 93.2 eu 1849.68 55.96 81.05 no corpo false chão false desenho 466us fps 17
+REDE convidado t=1820 baleia ato 0 vida 700 pos 1872.09 47.71 41.26 rumo 10.4 eu 1871.12 55.59 47.10 no corpo true chão true desenho 9821us fps 1
+REDE convidado t=1840 baleia ato 0 vida 700 pos 1871.48 47.10 44.40 rumo 9.9 eu 1870.81 55.83 48.88 no corpo true chão true desenho 21310us fps 2
 REDE convidado mar t=1840 ondulações 0 minecraft:overworld
-REDE convidado t=1860 baleia ato 9 vida 1 pos 1866.34 58.19 82.27 rumo 104.3 eu 1848.87 55.46 81.06 no corpo false chão false desenho 344us fps 22
-REDE convidado t=1880 baleia ato 9 vida 1 pos 1866.34 58.71 82.27 rumo 115.1 eu 1848.13 54.96 81.06 no corpo false chão false desenho 334us fps 24
+REDE convidado t=1860 baleia ato 0 vida 700 pos 1870.75 49.00 48.61 rumo 9.5 eu 1869.01 59.32 53.22 no corpo true chão true desenho 8808us fps 2
+REDE convidado t=1880 baleia ato 0 vida 700 pos 1870.20 50.64 52.03 rumo 9.0 eu 1868.33 60.92 57.05 no corpo true chão true desenho 1578us fps 2
 REDE convidado mar t=1880 ondulações 0 minecraft:overworld
-REDE convidado t=1900 baleia ato 9 vida 1 pos 1866.34 58.41 82.27 rumo 126.0 eu 1846.18 54.46 80.35 no corpo false chão false desenho 388us fps 23
-REDE convidado t=1920 baleia ato 9 vida 1 pos 1866.34 58.05 82.27 rumo 137.1 eu 1844.54 53.96 79.81 no corpo false chão false desenho 345us fps 22
+REDE convidado t=1880 baleia ato 0 vida 700 pos 1870.16 50.71 52.29 rumo 8.7 eu 1868.28 60.93 57.45 no corpo true chão true desenho 7812us fps 2
+REDE convidado mar t=1880 ondulações 0 minecraft:overworld
+REDE convidado t=1900 baleia ato 0 vida 700 pos 1869.73 51.64 55.33 rumo 8.4 eu 1867.74 61.65 61.09 no corpo true chão true desenho 1650us fps 4
+REDE convidado t=1920 baleia ato 0 vida 700 pos 1869.11 52.80 59.75 rumo 7.3 eu 1866.96 62.62 66.16 no corpo true chão true desenho 1423us fps 4
 REDE convidado mar t=1920 ondulações 0 minecraft:overworld
-REDE convidado t=1940 baleia ato 9 vida 1 pos 1866.34 58.74 82.27 rumo 143.9 eu 1843.72 53.46 79.79 no corpo false chão false desenho 482us fps 19
-REDE convidado t=1960 baleia ato 9 vida 1 pos 1866.34 58.50 82.27 rumo 144.3 eu 1842.91 52.96 79.78 no corpo false chão false desenho 339us fps 18
+REDE convidado t=1920 baleia ato 0 vida 700 pos 1869.04 52.90 60.28 rumo 7.2 eu 1866.88 62.67 66.80 no corpo true chão true desenho 4424us fps 3
+REDE convidado mar t=1920 ondulações 0 minecraft:overworld
+REDE convidado t=1940 baleia ato 0 vida 700 pos 1868.71 53.21 62.45 rumo 9.1 eu 1866.24 62.74 69.39 no corpo true chão true desenho 1315us fps 1
+REDE convidado t=1960 baleia ato 0 vida 700 pos 1867.91 53.73 66.64 rumo 10.2 eu 1865.11 63.05 74.10 no corpo true chão true desenho 3052us fps 1
 REDE convidado mar t=1960 ondulações 0 minecraft:overworld
-REDE convidado t=1980 baleia ato 9 vida 1 pos 1866.34 58.07 82.27 rumo 143.8 eu 1842.06 52.46 79.77 no corpo false chão false desenho 376us fps 22
-REDE convidado t=1980 baleia ato 9 vida 1 pos 1866.34 58.08 82.27 rumo 143.8 eu 1842.02 52.43 79.77 no corpo false chão false desenho 435us fps 22
-REDE convidado t=2000 baleia ato 9 vida 1 pos 1866.34 58.63 82.27 rumo 143.7 eu 1841.29 51.96 79.77 no corpo false chão false desenho 508us fps 26
+REDE convidado t=1960 baleia ato 0 vida 700 pos 1867.69 53.88 67.96 rumo 9.5 eu 1864.90 63.12 75.60 no corpo true chão true desenho 1231us fps 3
+REDE convidado mar t=1960 ondulações 0 minecraft:overworld
+REDE convidado t=1980 baleia ato 0 vida 700 pos 1866.98 54.20 71.96 rumo 8.8 eu 1864.10 63.27 80.08 no corpo true chão true desenho 6071us fps 3
+REDE convidado t=2000 baleia ato 0 vida 700 pos 1866.61 54.33 75.34 rumo 3.9 eu 1864.33 63.21 84.12 no corpo true chão true desenho 2534us fps 3
 REDE convidado mar t=2000 ondulações 0 minecraft:overworld
-REDE convidado t=2020 baleia ato 9 vida 1 pos 1866.34 58.25 82.27 rumo 143.8 eu 1840.51 51.46 79.76 no corpo false chão false desenho 332us fps 23
-REDE convidado t=2040 baleia ato 9 vida 1 pos 1866.34 58.37 82.27 rumo 143.8 eu 1866.98 68.43 85.18 no corpo true chão true desenho 645us fps 24
+REDE convidado t=2000 baleia ato 0 vida 700 pos 1866.59 54.40 75.74 rumo 4.0 eu 1864.29 63.35 84.44 no corpo true chão true desenho 1192us fps 4
+REDE convidado mar t=2000 ondulações 0 minecraft:overworld
+REDE convidado t=2020 baleia ato 0 vida 700 pos 1866.34 54.62 79.33 rumo 2.6 eu 1864.24 63.41 88.33 no corpo true chão true desenho 6010us fps 3
+REDE convidado t=2040 baleia ato 9 vida 1 pos 1866.39 54.38 82.85 rumo -2.9 eu 1866.83 63.19 92.29 no corpo true chão true desenho 1186us fps 3
 REDE convidado mar t=2040 ondulações 0 minecraft:overworld
-REDE convidado t=2060 baleia ato 9 vida 1 pos 1866.34 58.02 82.27 rumo 143.8 eu 1866.72 65.31 84.82 no corpo false chão false desenho 6514us fps 11
-REDE convidado t=2080 baleia ato 9 vida 1 pos 1866.34 57.67 82.27 rumo 143.8 eu 1866.30 58.76 84.76 no corpo false chão false desenho 414us fps 12
+REDE convidado t=2040 baleia ato 9 vida 1 pos 1866.40 54.53 82.93 rumo -2.1 eu 1867.16 63.82 91.89 no corpo true chão true desenho 16265us fps 3
+REDE convidado mar t=2040 ondulações 0 minecraft:overworld
+REDE convidado t=2060 baleia ato 9 vida 1 pos 1866.40 55.66 83.07 rumo 4.7 eu 1867.87 63.62 90.59 no corpo true chão true desenho 1353us fps 3
+REDE convidado t=2060 baleia ato 9 vida 1 pos 1866.40 55.82 83.07 rumo 5.9 eu 1867.83 63.86 90.51 no corpo false chão false desenho 6491us fps 3
+REDE convidado t=2080 baleia ato 9 vida 1 pos 1866.40 57.28 83.07 rumo 16.6 eu 1867.53 62.36 90.47 no corpo false chão false desenho 7559us fps 2
 REDE convidado mar t=2080 ondulações 0 minecraft:overworld
-REDE convidado t=2080 baleia ato 9 vida 1 pos 1866.34 57.69 82.27 rumo 143.8 eu 1866.26 58.72 84.76 no corpo false chão false desenho 397us fps 12
-REDE convidado mar t=2080 ondulações 0 minecraft:overworld
-REDE convidado t=2100 baleia ato 9 vida 1 pos 1866.34 58.33 82.27 rumo 143.8 eu 1865.62 58.16 84.74 no corpo false chão false desenho 373us fps 20
-REDE convidado t=2120 baleia ato 9 vida 1 pos 1866.34 58.85 82.27 rumo 143.8 eu 1864.72 57.66 84.73 no corpo false chão false desenho 413us fps 22
+REDE convidado t=2100 baleia ato 9 vida 1 pos 1866.40 58.11 83.07 rumo 26.5 eu 1866.15 61.46 90.39 no corpo true chão true desenho 1378us fps 3
+REDE convidado t=2120 baleia ato 9 vida 1 pos 1866.40 58.67 83.07 rumo 36.9 eu 1864.53 61.29 90.45 no corpo true chão true desenho 1379us fps 3
 REDE convidado mar t=2120 ondulações 0 minecraft:overworld
-REDE convidado t=2140 baleia ato 9 vida 1 pos 1866.34 58.35 82.27 rumo 143.8 eu 1863.90 57.16 84.72 no corpo false chão false desenho 378us fps 19
-REDE convidado t=2140 baleia ato 9 vida 1 pos 1866.34 58.32 82.27 rumo 143.8 eu 1863.86 57.13 84.72 no corpo false chão false desenho 382us fps 19
-REDE convidado t=2160 baleia ato 9 vida 1 pos 1866.34 58.03 82.27 rumo 143.8 eu 1863.17 56.66 84.70 no corpo false chão false desenho 361us fps 22
+REDE convidado t=2120 baleia ato 9 vida 1 pos 1866.40 58.64 83.07 rumo 38.1 eu 1864.32 61.00 90.48 no corpo true chão true desenho 1241us fps 5
+REDE convidado mar t=2120 ondulações 0 minecraft:overworld
+REDE convidado t=2140 baleia ato 9 vida 1 pos 1866.40 58.09 83.07 rumo 48.8 eu 1863.36 58.54 91.50 no corpo false chão false desenho 1294us fps 5
+REDE convidado t=2140 baleia ato 9 vida 1 pos 1866.40 58.06 83.07 rumo 50.1 eu 1863.33 58.52 91.52 no corpo false chão false desenho 1277us fps 4
+REDE convidado t=2160 baleia ato 9 vida 1 pos 1866.40 58.02 83.07 rumo 60.9 eu 1862.56 58.03 91.52 no corpo false chão false desenho 1306us fps 4
 REDE convidado mar t=2160 ondulações 0 minecraft:overworld
-REDE convidado t=2180 baleia ato 9 vida 1 pos 1866.34 58.09 82.27 rumo 143.8 eu 1862.38 56.16 84.69 no corpo false chão false desenho 439us fps 23
-REDE convidado t=2180 baleia ato 9 vida 1 pos 1866.34 58.09 82.27 rumo 143.8 eu 1862.33 56.13 84.69 no corpo false chão false desenho 380us fps 23
-REDE convidado t=2200 baleia ato 9 vida 1 pos 1866.34 58.52 82.27 rumo 143.8 eu 1861.47 55.66 84.67 no corpo false chão false desenho 374us fps 22
+REDE convidado t=2160 baleia ato 9 vida 1 pos 1866.40 58.04 83.07 rumo 62.3 eu 1862.48 57.98 91.52 no corpo false chão false desenho 1256us fps 4
+REDE convidado mar t=2160 ondulações 0 minecraft:overworld
+REDE convidado t=2180 baleia ato 9 vida 1 pos 1866.40 58.24 83.07 rumo 72.9 eu 1861.03 56.35 90.87 no corpo true chão true desenho 21244us fps 4
+REDE convidado t=2200 baleia ato 9 vida 1 pos 1866.40 58.74 83.07 rumo 82.7 eu 1859.50 56.41 89.84 no corpo true chão true desenho 1485us fps 6
 REDE convidado mar t=2200 ondulações 0 minecraft:overworld
-REDE convidado t=2220 baleia ato 9 vida 1 pos 1866.34 58.45 82.27 rumo 143.8 eu 1860.64 55.16 84.66 no corpo false chão false desenho 366us fps 21
-REDE convidado t=2220 baleia ato 9 vida 1 pos 1866.34 58.43 82.27 rumo 143.8 eu 1860.60 55.13 84.66 no corpo false chão false desenho 361us fps 21
-REDE convidado t=2240 baleia ato 9 vida 1 pos 1866.34 58.04 82.27 rumo 143.8 eu 1859.77 54.66 84.65 no corpo false chão false desenho 519us fps 22
+REDE convidado t=2220 baleia ato 9 vida 1 pos 1866.40 58.45 83.07 rumo 93.5 eu 1858.90 53.22 89.17 no corpo false chão false desenho 3078us fps 9
+REDE convidado t=2240 baleia ato 9 vida 1 pos 1866.40 58.12 83.07 rumo 104.1 eu 1857.26 51.69 91.03 no corpo false chão false desenho 1033us fps 9
 REDE convidado mar t=2240 ondulações 0 minecraft:overworld
-REDE convidado t=2260 baleia ato 9 vida 1 pos 1866.34 57.91 82.27 rumo 143.8 eu 1858.92 54.16 84.64 no corpo false chão false desenho 401us fps 18
-REDE convidado t=2260 baleia ato 9 vida 1 pos 1866.34 57.91 82.27 rumo 143.8 eu 1858.88 54.13 84.64 no corpo false chão false desenho 1550us fps 18
-REDE convidado t=2280 baleia ato 9 vida 1 pos 1866.34 58.22 82.27 rumo 143.8 eu 1858.06 53.66 84.62 no corpo false chão false desenho 459us fps 20
+REDE convidado t=2240 baleia ato 9 vida 1 pos 1866.40 58.10 83.07 rumo 105.4 eu 1857.01 51.47 91.36 no corpo false chão false desenho 983us fps 9
+REDE convidado mar t=2240 ondulações 0 minecraft:overworld
+REDE convidado t=2260 baleia ato 9 vida 1 pos 1866.40 58.08 83.07 rumo 116.1 eu 1856.14 50.85 91.58 no corpo false chão false desenho 1052us fps 15
+REDE convidado t=2280 baleia ato 9 vida 1 pos 1866.40 58.50 83.07 rumo 126.5 eu 1855.28 50.37 91.31 no corpo false chão false desenho 1062us fps 9
 REDE convidado mar t=2280 ondulações 0 minecraft:overworld
-REDE convidado t=2320 baleia ato 0 vida 700 pos 1866.00 49.36 3.00 rumo -60.0 eu 1855.65 52.63 84.02 no corpo false chão false desenho 5us fps 23
+REDE convidado t=2300 baleia ato 9 vida 1 pos 1866.40 59.01 83.07 rumo 136.8 eu 1854.40 49.87 90.98 no corpo false chão false desenho 1046us fps 9
+REDE convidado t=2300 baleia ato 9 vida 1 pos 1866.40 58.96 83.07 rumo 137.3 eu 1854.36 49.84 90.97 no corpo false chão false desenho 1026us fps 11
+REDE convidado t=2320 baleia ato 9 vida 1 pos 1866.40 58.24 83.07 rumo 141.1 eu 1853.39 49.34 90.61 no corpo false chão false desenho 3897us fps 16
 REDE convidado mar t=2320 ondulações 0 minecraft:overworld
-REDE convidado t=2340 baleia ato 0 vida 700 pos 1866.00 50.56 3.00 rumo -60.0 eu 1854.92 52.16 84.01 no corpo false chão false desenho 7us fps 22
-REDE convidado t=2400 barriga ato 0 vida 1000 pos 8.00 96.00 8.00 rumo 0.0 eu 8.22 101.19 31.57 no corpo true chão true desenho 22920us fps 12
-REDE convidado mar t=2400 ondulações 0 sableseas:belly
-REDE convidado t=2420 barriga ato 0 vida 1000 pos 8.00 96.00 8.00 rumo 0.0 eu 8.22 101.16 31.57 no corpo true chão true desenho 2659us fps 19
-REDE convidado t=2440 barriga ato 0 vida 1000 pos 8.00 96.00 8.00 rumo 0.0 eu 8.23 101.13 31.59 no corpo true chão true desenho 7288us fps 26
-REDE convidado mar t=2440 ondulações 0 sableseas:belly
-REDE convidado t=2480 barriga ato 0 vida 1000 pos 8.00 96.00 8.00 rumo 0.0 eu 8.23 101.09 31.55 no corpo true chão true desenho 2118us fps 24
-REDE convidado mar t=2480 ondulações 0 sableseas:belly
-REDE convidado t=2500 barriga ato 0 vida 1000 pos 8.00 96.00 8.00 rumo 0.0 eu 8.23 101.13 31.56 no corpo true chão true desenho 2406us fps 25
-REDE convidado t=2520 barriga ato 0 vida 1000 pos 8.00 96.00 8.00 rumo 0.0 eu 8.22 101.18 31.55 no corpo true chão true desenho 1946us fps 26
-REDE convidado mar t=2520 ondulações 0 sableseas:belly
-REDE convidado t=2540 barriga ato 0 vida 1000 pos 8.00 96.00 8.00 rumo 0.0 eu 8.22 101.17 31.56 no corpo true chão true desenho 1960us fps 26
-REDE convidado t=2580 baleia ato 0 vida 700 pos 1866.00 50.05 3.00 rumo -60.0 eu 1902.56 66.61 24.63 no corpo false chão false desenho 4925us fps 21
-REDE convidado t=2600 baleia ato 0 vida 700 pos 1866.00 50.53 3.00 rumo -60.0 eu 1906.46 70.69 26.19 no corpo false chão false desenho 488us fps 21
+REDE convidado t=2340 baleia ato 9 vida 1 pos 1866.40 58.15 83.07 rumo 140.8 eu 1852.48 48.84 90.32 no corpo false chão false desenho 666us fps 17
+REDE convidado t=2360 baleia ato 9 vida 1 pos 1866.40 58.45 83.07 rumo 140.5 eu 1853.06 48.37 91.01 no corpo false chão false desenho 1072us fps 17
+REDE convidado mar t=2360 ondulações 0 minecraft:overworld
+REDE convidado t=2380 baleia ato 9 vida 1 pos 1866.40 58.75 83.07 rumo 140.4 eu 1852.05 47.87 90.83 no corpo false chão false desenho 956us fps 17
+REDE convidado t=2400 baleia ato 9 vida 1 pos 1866.40 58.39 83.07 rumo 140.5 eu 1850.86 47.37 90.45 no corpo false chão false desenho 6988us fps 17
+REDE convidado mar t=2400 ondulações 0 minecraft:overworld
+REDE convidado t=2400 baleia ato 9 vida 1 pos 1866.40 58.37 83.07 rumo 140.5 eu 1850.82 47.34 90.44 no corpo false chão false desenho 942us fps 17
+REDE convidado mar t=2400 ondulações 0 minecraft:overworld
+REDE convidado t=2420 baleia ato 9 vida 1 pos 1866.40 58.12 83.07 rumo 140.5 eu 1868.47 68.44 85.14 no corpo false chão false desenho 6470us fps 6
+REDE convidado t=2440 baleia ato 9 vida 1 pos 1866.40 58.00 83.07 rumo 140.5 eu 1868.64 66.18 85.34 no corpo true chão true desenho 1260us fps 6
+REDE convidado mar t=2440 ondulações 0 minecraft:overworld
+REDE convidado t=2440 baleia ato 9 vida 1 pos 1866.40 58.02 83.07 rumo 140.5 eu 1868.72 66.15 85.43 no corpo true chão true desenho 1317us fps 5
+REDE convidado mar t=2440 ondulações 0 minecraft:overworld
+REDE convidado t=2460 baleia ato 9 vida 1 pos 1866.40 58.78 83.07 rumo 140.5 eu 1869.80 66.00 86.75 no corpo true chão true desenho 7488us fps 5
+REDE convidado t=2480 baleia ato 9 vida 1 pos 1866.40 58.70 83.07 rumo 140.5 eu 1868.61 66.90 85.31 no corpo true chão true desenho 1275us fps 5
+REDE convidado mar t=2480 ondulações 0 minecraft:overworld
+REDE convidado t=2480 baleia ato 9 vida 1 pos 1866.40 58.64 83.07 rumo 140.5 eu 1868.48 66.92 85.15 no corpo true chão true desenho 9337us fps 7
+REDE convidado mar t=2480 ondulações 0 minecraft:overworld
+REDE convidado t=2500 baleia ato 9 vida 1 pos 1866.40 58.05 83.07 rumo 140.5 eu 1868.10 66.52 84.69 no corpo true chão true desenho 1309us fps 7
+REDE convidado t=2500 baleia ato 9 vida 1 pos 1866.40 58.04 83.07 rumo 140.5 eu 1868.14 66.49 84.74 no corpo true chão true desenho 1364us fps 7
+REDE convidado t=2520 baleia ato 9 vida 1 pos 1866.40 58.01 83.07 rumo 140.5 eu 1868.73 66.13 85.46 no corpo true chão true desenho 1398us fps 7
+REDE convidado mar t=2520 ondulações 0 minecraft:overworld
+REDE convidado t=2540 baleia ato 9 vida 1 pos 1866.40 58.62 83.07 rumo 140.5 eu 1869.58 66.07 86.48 no corpo true chão true desenho 1319us fps 7
+REDE convidado t=2560 baleia ato 9 vida 1 pos 1866.40 58.53 83.07 rumo 140.5 eu 1868.57 66.76 85.26 no corpo true chão true desenho 10344us fps 7
+REDE convidado mar t=2560 ondulações 0 minecraft:overworld
+REDE convidado t=2580 baleia ato 9 vida 1 pos 1866.40 58.21 83.07 rumo 140.5 eu 1868.47 66.49 85.13 no corpo true chão true desenho 4368us fps 6
+REDE convidado t=2600 baleia ato 9 vida 1 pos 1866.40 58.05 83.07 rumo 140.5 eu 1868.51 66.31 85.19 no corpo true chão true desenho 1288us fps 6
 REDE convidado mar t=2600 ondulações 0 minecraft:overworld
-REDE convidado t=2600 baleia ato 0 vida 700 pos 1866.00 50.94 3.00 rumo -60.0 eu 1906.89 69.07 26.36 no corpo false chão false desenho 481us fps 6
+REDE convidado t=2600 baleia ato 9 vida 1 pos 1866.40 58.04 83.07 rumo 140.5 eu 1868.50 66.31 85.17 no corpo true chão true desenho 1299us fps 8
 REDE convidado mar t=2600 ondulações 0 minecraft:overworld
-REDE convidado t=2620 baleia ato 0 vida 700 pos 1866.00 50.31 3.00 rumo -60.0 eu 1907.07 64.80 26.39 no corpo false chão false desenho 506us fps 9
+REDE convidado t=2620 baleia ato 9 vida 1 pos 1866.40 57.92 83.07 rumo 140.5 eu 1868.66 66.09 85.37 no corpo true chão true desenho 1340us fps 7
+REDE convidado t=2640 baleia ato 9 vida 1 pos 1866.40 58.97 83.07 rumo 140.5 eu 1870.04 65.91 87.04 no corpo true chão true desenho 1416us fps 7
 REDE convidado mar t=2640 ondulações 0 minecraft:overworld
-REDE convidado agua t=2640 -0.34, barco foi 0.0
-REDE convidado agua t=2645 -0.29, barco foi -0.0
-REDE convidado agua t=2650 -0.20, barco foi -0.0
-REDE convidado agua t=2655 -0.10, barco foi -0.1
-REDE convidado agua t=2660 -0.08, barco foi -0.1
-REDE convidado agua t=2660 -0.09, barco foi -0.1
-REDE convidado agua t=2665 -0.17, barco foi -0.1
-REDE convidado agua t=2670 -0.22, barco foi -0.1
-REDE convidado agua t=2675 -0.19, barco foi -0.1
+REDE convidado t=2640 baleia ato 9 vida 1 pos 1866.40 59.03 83.07 rumo 140.5 eu 1870.02 66.00 87.01 no corpo true chão true desenho 3935us fps 8
+REDE convidado mar t=2640 ondulações 0 minecraft:overworld
+REDE convidado t=2660 baleia ato 9 vida 1 pos 1866.40 58.65 83.07 rumo 140.5 eu 1868.32 67.01 84.95 no corpo true chão true desenho 1325us fps 8
 REDE convidado mar t=2680 ondulações 0 minecraft:overworld
-REDE convidado agua t=2680 -0.12, barco foi -0.1
-REDE convidado mar t=2680 ondulações 0 minecraft:overworld
-REDE convidado agua t=2680 -0.10, barco foi -0.1
-REDE convidado agua t=2685 -0.03, barco foi 0.1
-REDE convidado agua t=2690 0.65, barco foi 0.2
-REDE convidado agua t=2695 1.40, barco foi 0.3
-REDE convidado agua t=2700 2.43, barco foi 0.6
-REDE convidado agua t=2705 2.51, barco foi 0.9
-REDE convidado agua t=2710 1.36, barco foi 1.2
-REDE convidado agua t=2715 0.63, barco foi 1.4
+REDE convidado t=2700 baleia ato 0 vida 700 pos 1866.00 49.49 3.00 rumo -60.0 eu 1867.20 59.48 84.82 no corpo false chão false desenho 7us fps 11
+REDE convidado t=2720 baleia ato 0 vida 700 pos 1866.00 49.95 3.00 rumo -60.0 eu 1866.38 58.98 84.79 no corpo false chão false desenho 4us fps 11
 REDE convidado mar t=2720 ondulações 0 minecraft:overworld
-REDE convidado agua t=2720 -0.11, barco foi 1.6
-REDE convidado agua t=2725 -0.49, barco foi 1.7
-REDE convidado agua t=2730 -1.22, barco foi 1.6
-REDE convidado agua t=2735 -1.18, barco foi 1.5
-REDE convidado agua t=2740 -1.34, barco foi 1.6
-REDE convidado agua t=2745 -1.00, barco foi 1.6
-REDE convidado agua t=2750 -1.05, barco foi 1.7
-REDE convidado agua t=2755 -0.73, barco foi 1.7
-REDE convidado mar t=2760 ondulações 0 minecraft:overworld
-REDE convidado agua t=2760 -0.26, barco foi 1.7
-REDE convidado agua t=2765 0.73, barco foi 1.6
-REDE convidado agua t=2770 0.64, barco foi 1.6
-REDE convidado agua t=2775 0.14, barco foi 1.8
-REDE convidado agua t=2780 0.40, barco foi 1.8
-REDE convidado agua t=2785 0.05, barco foi 1.9
-REDE convidado agua t=2790 0.15, barco foi 2.0
-REDE convidado agua t=2795 0.05, barco foi 2.0
-REDE convidado mar t=2800 ondulações 0 minecraft:overworld
-REDE convidado clima: GHOST WAVE gigantes 1
-REDE convidado t=2840 fantasma ato 1 vida 1000 pos 1827.56 47.54 -60.05 rumo -22.1 eu 1866.00 74.00 3.00 no corpo false chão false desenho 62us fps 12
-REDE convidado mar t=2840 ondulações 2 minecraft:overworld
-REDE convidado t=2860 fantasma ato 1 vida 1000 pos 1828.39 49.60 -58.02 rumo -22.1 eu 1866.00 74.00 3.00 no corpo false chão false desenho 5us fps 7
-REDE convidado clima: GHOST HAIL WAVE gigantes 1
-REDE convidado t=2880 fantasma ato 1 vida 1000 pos 1829.31 53.18 -55.75 rumo -22.1 eu 1866.00 72.85 3.00 no corpo false chão false desenho 4us fps 10
-REDE convidado mar t=2880 ondulações 2 minecraft:overworld
-REDE convidado t=2880 fantasma ato 1 vida 1000 pos 1829.37 53.50 -55.60 rumo -22.1 eu 1866.00 74.00 3.00 no corpo false chão false desenho 5us fps 10
-REDE convidado mar t=2880 ondulações 2 minecraft:overworld
-REDE convidado t=2900 fantasma ato 1 vida 1000 pos 1830.21 57.75 -53.53 rumo -22.1 eu 1866.00 74.00 3.00 no corpo false chão false desenho 3us fps 8
-REDE convidado t=2920 fantasma ato 1 vida 1000 pos 1831.12 61.53 -51.27 rumo -22.1 eu 1866.00 74.00 3.00 no corpo false chão false desenho 3us fps 9
-REDE convidado mar t=2920 ondulações 2 minecraft:overworld
-REDE convidado t=2940 fantasma ato 1 vida 1000 pos 1832.01 63.40 -49.09 rumo -22.1 eu 1866.00 74.00 3.00 no corpo false chão false desenho 2us fps 9
-REDE convidado t=2960 fantasma ato 0 vida 1000 pos 1833.27 63.05 -45.66 rumo -18.1 eu 1866.00 74.00 3.00 no corpo false chão false desenho 3us fps 10
-REDE convidado mar t=2960 ondulações 2 minecraft:overworld
-REDE convidado t=2980 fantasma ato 0 vida 1000 pos 1835.15 62.70 -37.87 rumo -9.7 eu 1866.00 74.00 3.00 no corpo false chão false desenho 2us fps 10
-REDE convidado t=3000 fantasma ato 0 vida 1000 pos 1835.67 63.18 -30.37 rumo 1.3 eu 1866.00 74.00 3.00 no corpo false chão false desenho 2us fps 9
-REDE convidado mar t=3000 ondulações 2 minecraft:overworld
-REDE convidado t=3020 fantasma ato 0 vida 1000 pos 1835.09 62.05 -24.75 rumo 9.0 eu 1866.00 73.54 3.00 no corpo false chão false desenho 2us fps 10
-REDE convidado t=3020 fantasma ato 0 vida 1000 pos 1835.05 62.01 -24.50 rumo 9.2 eu 1866.00 74.00 3.00 no corpo false chão false desenho 2us fps 10
-REDE convidado t=3040 fantasma ato 0 vida 1000 pos 1834.19 62.60 -19.69 rumo 10.3 eu 1866.00 74.00 3.00 no corpo false chão false desenho 3us fps 9
-REDE convidado mar t=3040 ondulações 2 minecraft:overworld
-REDE convidado t=3060 fantasma ato 0 vida 1000 pos 1833.33 64.21 -14.50 rumo 8.4 eu 1866.00 74.00 3.00 no corpo false chão false desenho 2us fps 10
-REDE convidado t=3080 fantasma ato 0 vida 1000 pos 1832.73 64.81 -9.39 rumo 5.1 eu 1866.00 73.77 3.00 no corpo false chão false desenho 2us fps 10
-REDE convidado mar t=3080 ondulações 2 minecraft:overworld
-REDE convidado t=3100 fantasma ato 0 vida 1000 pos 1832.49 70.08 -4.40 rumo 0.6 eu 1865.16 73.99 2.50 no corpo false chão false desenho 3us fps 9
-REDE convidado t=3100 fantasma ato 0 vida 1000 pos 1832.49 70.59 -4.05 rumo 0.2 eu 1865.84 74.00 2.91 no corpo false chão false desenho 3us fps 9
-REDE convidado t=3120 fantasma ato 0 vida 1000 pos 1832.72 76.08 1.03 rumo -5.2 eu 1866.01 74.00 3.01 no corpo false chão false desenho 2us fps 12
-REDE convidado mar t=3120 ondulações 2 minecraft:overworld
-REDE convidado t=3140 fantasma ato 0 vida 1000 pos 1833.51 75.59 6.09 rumo -12.3 eu 1866.00 74.00 3.00 no corpo false chão false desenho 2us fps 13
-REDE convidado t=3160 fantasma ato 0 vida 1000 pos 1834.91 71.78 10.87 rumo -19.6 eu 1866.00 73.23 3.00 no corpo false chão false desenho 2us fps 10
-REDE convidado mar t=3160 ondulações 2 minecraft:overworld
-REDE convidado t=3160 fantasma ato 0 vida 1000 pos 1834.97 71.62 11.02 rumo -20.0 eu 1866.00 74.00 3.00 no corpo false chão false desenho 3us fps 10
-REDE convidado mar t=3160 ondulações 2 minecraft:overworld
-REDE convidado t=3180 fantasma ato 0 vida 1000 pos 1836.94 67.71 15.40 rumo -27.7 eu 1866.00 74.00 3.00 no corpo false chão false desenho 3us fps 8
-REDE convidado t=3200 fantasma ato 0 vida 1000 pos 1839.15 66.18 19.00 rumo -34.7 eu 1866.00 65.42 3.00 no corpo false chão false desenho 3us fps 9
+REDE convidado t=2720 baleia ato 0 vida 700 pos 1866.00 49.96 3.00 rumo -60.0 eu 1866.34 58.95 84.79 no corpo false chão false desenho 4us fps 13
+REDE convidado mar t=2720 ondulações 0 minecraft:overworld
+REDE convidado t=2780 barriga ato 0 vida 1000 pos 8.00 96.00 8.00 rumo 0.0 eu 8.46 101.08 31.31 no corpo true chão true desenho 6181us fps 0
+REDE convidado t=2820 barriga ato 0 vida 1000 pos 8.00 96.00 8.00 rumo 0.0 eu 8.46 101.04 31.30 no corpo true chão true desenho 7919us fps 10
+REDE convidado t=2840 barriga ato 0 vida 1000 pos 8.00 96.00 8.00 rumo 0.0 eu 8.47 101.01 31.29 no corpo true chão true desenho 8178us fps 15
+REDE convidado mar t=2840 ondulações 0 sableseas:belly
+REDE convidado t=2860 barriga ato 0 vida 1000 pos 8.00 96.00 8.00 rumo 0.0 eu 8.46 101.06 31.30 no corpo true chão true desenho 4944us fps 15
+REDE convidado t=2880 barriga ato 0 vida 1000 pos 8.00 96.00 8.00 rumo 0.0 eu 8.46 101.09 31.29 no corpo true chão true desenho 4698us fps 14
+REDE convidado mar t=2880 ondulações 0 sableseas:belly
+REDE convidado t=2900 barriga ato 0 vida 1000 pos 8.00 96.00 8.00 rumo 0.0 eu 8.46 101.09 31.31 no corpo true chão true desenho 6016us fps 17
+REDE convidado t=2920 barriga ato 0 vida 1000 pos 8.00 96.00 8.00 rumo 0.0 eu 8.45 101.10 31.32 no corpo true chão true desenho 4493us fps 15
+REDE convidado mar t=2920 ondulações 0 sableseas:belly
+REDE convidado t=2960 baleia ato 0 vida 700 pos 1866.00 51.27 3.00 rumo -60.0 eu 1903.52 80.81 24.69 no corpo false chão false desenho 0us fps 3
+REDE convidado mar t=2960 ondulações 0 minecraft:overworld
+REDE convidado t=2980 baleia ato 0 vida 700 pos 1866.00 49.99 3.00 rumo -60.0 eu 1905.04 78.38 25.30 no corpo false chão false desenho 869us fps 3
+REDE convidado t=2980 baleia ato 0 vida 700 pos 1866.00 49.89 3.00 rumo -60.0 eu 1905.09 77.98 25.31 no corpo false chão false desenho 796us fps 5
+REDE convidado t=3000 baleia ato 0 vida 700 pos 1866.00 49.83 3.00 rumo -60.0 eu 1905.28 72.86 25.37 no corpo false chão false desenho 829us fps 5
+REDE convidado mar t=3000 ondulações 0 minecraft:overworld
+REDE convidado mar t=3000 ondulações 0 minecraft:overworld
+REDE convidado agua t=3010 -0.41, barco foi 0.0
+REDE convidado agua t=3015 -0.35, barco foi 0.0
+REDE convidado agua t=3020 -0.21, barco foi 0.0
+REDE convidado agua t=3025 -0.02, barco foi 0.1
+REDE convidado agua t=3030 0.12, barco foi 0.2
+REDE convidado agua t=3035 0.11, barco foi 0.3
+REDE convidado mar t=3040 ondulações 0 minecraft:overworld
+REDE convidado agua t=3040 0.07, barco foi 0.3
+REDE convidado agua t=3045 0.04, barco foi 0.3
+REDE convidado agua t=3050 0.17, barco foi 0.2
+REDE convidado agua t=3055 0.22, barco foi 0.1
+REDE convidado agua t=3060 0.08, barco foi -0.1
+REDE convidado agua t=3060 0.06, barco foi -0.1
+REDE convidado agua t=3065 1.19, barco foi -0.1
+REDE convidado agua t=3070 2.16, barco foi 0.1
+REDE convidado agua t=3075 2.64, barco foi 0.5
+REDE convidado mar t=3080 ondulações 0 minecraft:overworld
+REDE convidado agua t=3080 1.66, barco foi 1.0
+REDE convidado mar t=3080 ondulações 0 minecraft:overworld
+REDE convidado agua t=3080 1.20, barco foi 1.2
+REDE convidado agua t=3085 0.50, barco foi 1.5
+REDE convidado agua t=3090 -0.28, barco foi 1.8
+REDE convidado agua t=3095 -0.80, barco foi 1.8
+REDE convidado agua t=3100 -1.05, barco foi 1.8
+REDE convidado agua t=3105 -1.38, barco foi 1.8
+REDE convidado agua t=3110 -1.47, barco foi 1.6
+REDE convidado agua t=3115 -1.33, barco foi 1.4
+REDE convidado mar t=3120 ondulações 0 minecraft:overworld
+REDE convidado agua t=3120 -1.06, barco foi 1.3
+REDE convidado mar t=3120 ondulações 0 minecraft:overworld
+REDE convidado agua t=3120 -0.98, barco foi 1.3
+REDE convidado agua t=3125 -0.91, barco foi 1.3
+REDE convidado agua t=3130 -0.53, barco foi 1.3
+REDE convidado agua t=3135 0.57, barco foi 1.3
+REDE convidado agua t=3140 0.82, barco foi 1.4
+REDE convidado agua t=3145 0.03, barco foi 1.6
+REDE convidado agua t=3150 0.42, barco foi 1.7
+REDE convidado agua t=3155 0.06, barco foi 1.8
+REDE convidado mar t=3160 ondulações 0 minecraft:overworld
+REDE convidado agua t=3160 0.02, barco foi 1.8
+REDE convidado agua t=3165 0.18, barco foi 1.8
+REDE convidado agua t=3170 0.03, barco foi 1.8
+REDE convidado mar t=3200 ondulações 0 minecraft:overworld
+REDE convidado t=3200 fantasma ato 1 vida 1000 pos 1849.52 47.00 -73.91 rumo -71.6 eu 1866.00 74.00 3.00 no corpo false chão false desenho 0us fps 9
 REDE convidado mar t=3200 ondulações 2 minecraft:overworld
+REDE convidado clima: GHOST WAVE gigantes 1
+REDE convidado t=3220 fantasma ato 1 vida 1000 pos 1850.72 48.29 -73.52 rumo -71.6 eu 1866.00 73.54 3.00 no corpo false chão false desenho 5us fps 4
+REDE convidado clima: GHOST HAIL WAVE gigantes 1
+REDE convidado t=3240 fantasma ato 1 vida 1000 pos 1853.00 51.43 -72.76 rumo -71.6 eu 1866.00 73.92 3.00 no corpo false chão false desenho 5us fps 4
+REDE convidado mar t=3240 ondulações 2 minecraft:overworld
+REDE convidado t=3240 fantasma ato 1 vida 1000 pos 1853.19 51.66 -72.70 rumo -71.6 eu 1866.00 74.00 3.00 no corpo false chão false desenho 4us fps 7
+REDE convidado mar t=3240 ondulações 2 minecraft:overworld
+REDE convidado t=3260 fantasma ato 1 vida 1000 pos 1855.20 54.65 -72.03 rumo -71.6 eu 1866.00 74.00 3.00 no corpo false chão false desenho 5us fps 6
+REDE convidado t=3280 fantasma ato 1 vida 1000 pos 1857.44 58.40 -71.29 rumo -71.6 eu 1866.00 73.92 3.00 no corpo false chão false desenho 4us fps 6
+REDE convidado mar t=3280 ondulações 2 minecraft:overworld
+REDE convidado t=3280 fantasma ato 1 vida 1000 pos 1857.70 58.84 -71.20 rumo -71.6 eu 1866.00 74.00 3.00 no corpo false chão false desenho 4us fps 5
+REDE convidado mar t=3280 ondulações 2 minecraft:overworld
+REDE convidado t=3300 fantasma ato 1 vida 1000 pos 1859.68 62.42 -70.54 rumo -71.6 eu 1866.00 74.00 3.00 no corpo false chão false desenho 5us fps 4
+REDE convidado t=3320 fantasma ato 1 vida 1000 pos 1861.88 63.67 -69.81 rumo -71.6 eu 1866.00 72.41 3.00 no corpo false chão false desenho 3us fps 4
+REDE convidado mar t=3320 ondulações 2 minecraft:overworld
+REDE convidado t=3320 fantasma ato 0 vida 1000 pos 1862.04 63.60 -69.76 rumo -71.5 eu 1866.00 74.00 3.00 no corpo false chão false desenho 3us fps 4
+REDE convidado mar t=3320 ondulações 2 minecraft:overworld
+REDE convidado t=3340 fantasma ato 0 vida 1000 pos 1866.15 62.81 -67.91 rumo -60.7 eu 1866.00 74.00 3.00 no corpo false chão false desenho 3us fps 6
+REDE convidado t=3340 fantasma ato 0 vida 1000 pos 1867.11 62.82 -67.31 rumo -58.0 eu 1866.00 74.00 3.00 no corpo false chão false desenho 3us fps 5
+REDE convidado t=3360 fantasma ato 0 vida 1000 pos 1874.43 63.36 -60.50 rumo -39.4 eu 1866.00 74.00 3.00 no corpo false chão false desenho 2us fps 5
+REDE convidado mar t=3360 ondulações 2 minecraft:overworld
+REDE convidado t=3380 fantasma ato 0 vida 1000 pos 1879.40 63.31 -51.98 rumo -22.4 eu 1866.00 74.00 3.00 no corpo false chão false desenho 2us fps 4
+REDE convidado t=3400 fantasma ato 0 vida 1000 pos 1881.32 64.84 -43.73 rumo -4.9 eu 1866.00 73.92 3.00 no corpo false chão false desenho 2us fps 4
+REDE convidado mar t=3400 ondulações 2 minecraft:overworld
+REDE convidado t=3400 fantasma ato 0 vida 1000 pos 1881.34 64.76 -43.21 rumo -3.5 eu 1866.00 73.77 3.00 no corpo false chão false desenho 2us fps 6
+REDE convidado mar t=3400 ondulações 2 minecraft:overworld
+REDE convidado t=3420 fantasma ato 0 vida 1000 pos 1880.61 63.45 -36.32 rumo 15.2 eu 1866.00 73.77 3.00 no corpo false chão false desenho 2us fps 6
+REDE convidado t=3420 fantasma ato 0 vida 1000 pos 1880.56 63.49 -36.15 rumo 16.3 eu 1866.00 73.54 3.00 no corpo false chão false desenho 2us fps 7
+REDE convidado t=3440 fantasma ato 0 vida 1000 pos 1877.88 63.79 -31.13 rumo 37.3 eu 1866.00 74.00 3.00 no corpo false chão false desenho 6us fps 6
+REDE convidado mar t=3440 ondulações 2 minecraft:overworld
+REDE convidado t=3460 fantasma ato 0 vida 1000 pos 1874.38 62.19 -27.90 rumo 55.3 eu 1866.00 74.00 3.00 no corpo false chão false desenho 2us fps 4
+REDE convidado t=3480 fantasma ato 0 vida 1000 pos 1870.73 62.88 -26.16 rumo 73.4 eu 1865.89 74.00 2.94 no corpo false chão false desenho 2us fps 3
+REDE convidado mar t=3480 ondulações 2 minecraft:overworld
+REDE convidado t=3500 fantasma ato 0 vida 1000 pos 1867.27 71.29 -25.72 rumo 88.6 eu 1866.12 73.99 3.12 no corpo false chão false desenho 2us fps 7
+REDE convidado t=3520 fantasma ato 0 vida 1000 pos 1863.73 75.07 -25.69 rumo 88.4 eu 1866.00 73.77 3.00 no corpo false chão false desenho 2us fps 7
+REDE convidado mar t=3520 ondulações 2 minecraft:overworld
+REDE convidado t=3520 fantasma ato 0 vida 1000 pos 1863.50 74.76 -25.68 rumo 87.8 eu 1866.00 74.00 3.00 no corpo false chão false desenho 3us fps 6
+REDE convidado mar t=3520 ondulações 2 minecraft:overworld
+REDE convidado t=3540 fantasma ato 0 vida 1000 pos 1860.04 67.78 -25.29 rumo 80.0 eu 1866.00 73.77 3.00 no corpo false chão false desenho 2us fps 6
+REDE convidado t=3540 fantasma ato 0 vida 1000 pos 1859.81 67.37 -25.24 rumo 79.3 eu 1866.00 74.00 3.00 no corpo false chão false desenho 2us fps 6
+REDE convidado t=3560 fantasma ato 0 vida 1000 pos 1856.53 64.41 -24.37 rumo 71.9 eu 1866.00 73.23 3.00 no corpo false chão false desenho 2us fps 5
+REDE convidado mar t=3560 ondulações 2 minecraft:overworld
+REDE convidado t=3580 fantasma ato 0 vida 1000 pos 1853.38 64.00 -23.10 rumo 65.1 eu 1865.87 57.33 2.93 no corpo false chão false desenho 2us fps 6
+REDE convidado saiu: Connection Lost
 REDE convidado saiu: Connection Lost
