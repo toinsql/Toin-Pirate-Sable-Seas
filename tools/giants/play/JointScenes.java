@@ -30,6 +30,9 @@ public final class JointScenes {
             case "onda" -> wave();
             case "redemoinho" -> whirl();
             case "fantasmas" -> ghosts();
+            case "armada_onda" -> armada();
+            case "krakhul_onda" -> arms();
+            case "baleia_onda" -> whale();
             case "tudo" -> all();
             default -> say("FAIL cena desconhecida encontro_"+name);
         }
@@ -141,6 +144,57 @@ public final class JointScenes {
         for(int i=0;i<4;i++) shot(420+i*40L,"lado"+i);
         at(560,l->say("nomes: "+net.minecraft.network.chat.Component.translatable("ship.sableseas.ghost").getString()+" e "+g.getName().getString()));
         at(570,l->{});
+    }
+
+    // ------------------------------------------------------------ the new ships on the water that moves
+    private static final List<CrewedShip> fleet=new ArrayList<>();
+    private static void sail(ServerLevel l,String id,double x,double z,float heading) { fleet.add(crewed(l,id,new Vec3(sea.getX()+x,63,sea.getZ()+z),heading)); }
+    private static double tilt(CrewedShip s) { return Math.toDegrees(Math.acos(Math.clamp(s.ship().logicalPose().transformNormal(new org.joml.Vector3d(0,1,0)).y,-1,1))); }
+    private static void health(ServerLevel l,String when) {
+        for(var s:fleet) say(String.format(Locale.ROOT,"%s: %s %s, gente %d, a %.0f graus, agua %.2f, mar vivo %.2f",when,s.name().getString(),s.mood(),s.crew().size(),s.active()?tilt(s):-1,s.flooding(),com.toin.piratesableseas.water.LiveWater.height(l,s.position().x,s.position().z,l.getGameTime())));
+    }
+    /** Six kinds of ship, each with its crew, over the giant wave. */
+    private static void armada() {
+        at(140,l->{ sail(l,"galleon",0,0,90); sail(l,"longship",34,-30,90); sail(l,"junk",30,34,90); sail(l,"canoe",58,-6,90); sail(l,"thief",70,-44,90); sail(l,"lightship",72,30,90); });
+        look(141,()->fleet.get(1).position().add(28,16,-54),()->fleet.get(3).position().add(-26,6,10));
+        shot(340,"antes");
+        at(350,l->wall(l,new Vec3(sea.getX()-190,63,sea.getZ()),new Vec3(1,0,0)));
+        for(int t=480;t<800;t+=80) at(t,l->health(l,"armada"));
+        film(500,260);
+        at(860,l->{ health(l,"depois"); check("ninguem afundou na onda",fleet.stream().allMatch(s->s.active() && s.flooding()<.5),""+fleet.stream().map(s->s.mood()+" "+s.flooding()).toList()); });
+        shot(870,"depois");
+        at(880,l->{});
+    }
+    /** Its arms come down among the small ones, and the water takes them along. */
+    private static void arms() {
+        at(140,l->{ launch(l,"krakhul",0,0,0); g.puppet=true; sail(l,"longship",42,-4,180); sail(l,"fisher",36,34,180); sail(l,"skiff",66,18,180); });
+        look(141,()->new Vec3(sea.getX()+30,sea.getY()+17,sea.getZ()+80),()->new Vec3(sea.getX()+28,sea.getY()+2,sea.getZ()));
+        at(300,l->g.act(1));
+        for(int i=0;i<3;i++) at(360+i*62L,l->{ var p=fleet.getFirst().position(); g.aim(p.add(-16,0,0)); g.act(2); });
+        for(int t=360;t<640;t+=40) at(t,l->health(l,"braco"));
+        film(350,240);
+        at(700,l->{ health(l,"depois"); check("os navios seguem inteiros ao lado do Krakhul",fleet.stream().filter(CrewedShip::active).count()>=2,""+fleet.stream().map(CrewedShip::mood).toList()); });
+        at(710,l->{});
+    }
+    /** The great leap between a galleon and a canoe. */
+    private static void whale() {
+        at(140,l->{ launch(l,"baleia",0,0,0); g.puppet=true; });
+        look(141,()->new Vec3(sea.getX()-70,sea.getY()+22,sea.getZ()-30),()->new Vec3(sea.getX(),sea.getY(),sea.getZ()));
+        at(320,l->{ var p=g.position().subtract(Vec3.atLowerCornerOf(sea)); sail(l,"galleon",p.x+46,p.z+40,0); sail(l,"canoe",p.x+30,p.z+4,0); sail(l,"dhow",p.x-34,p.z+52,0); });
+        look(330,()->new Vec3(g.getX()+88,sea.getY()+17,g.getZ()-26),()->new Vec3(g.getX()+10,sea.getY()+4,g.getZ()+22));
+        at(440,l->{ g.puppet=false; try { var f=g.getClass().getDeclaredField("play"); f.setAccessible(true); f.setInt(g,0); } catch(ReflectiveOperationException e) { say("FAIL "+e); } });
+        long[] start={-1};
+        every(441,1100,1,l->{
+            long now=l.getGameTime()-begun;
+            if(start[0]<0 && g.act()==2) { start[0]=now; say("salto em "+now); }
+            if(start[0]<0) return;
+            long k=now-start[0];
+            if(k<240) wantedNow(String.format("q%04d",k));
+            if(k%40==0) health(l,"salto "+k);
+            if(k==245) check("os navios aguentaram o salto",fleet.stream().filter(CrewedShip::active).count()>=2,""+fleet.stream().map(CrewedShip::mood).toList());
+            if(k>246) cut(now+1);
+        });
+        at(1110,l->check("a baleia saltou",start[0]>=0,""));
     }
 
     // ------------------------------------------------------------ everything at once
