@@ -1,44 +1,274 @@
-[00:18:04] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
-[00:18:05] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
-[00:18:05] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
-[00:18:05] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
-[00:18:05] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
-[00:18:05] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
-[00:18:05] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
-[00:18:05] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
-[00:18:05] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
-[00:18:05] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
-[00:18:05] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
-[00:18:06] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
-[00:18:20] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[00:18:34] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[00:18:35] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
+[00:18:35] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[00:18:35] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
+[00:18:35] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
+[00:18:35] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
+[00:18:35] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
+[00:18:35] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
+[00:18:35] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
+[00:18:35] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
+[00:18:35] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
+[00:18:35] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[00:18:53] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
 NAVIOS mar em BlockPos{x=1866, y=63, z=3}
-NAVIOS cena desconhecida esquadra2
-NAVIOS quadro: 300 em 32 s, mod 13.97 ms por quadro
-NAVIOS quadro   2.181 ms GerstnerOcean.solveRestCoordinates
-NAVIOS quadro   1.696 ms OceanEnvironment.computeChunkFactors
-NAVIOS quadro   1.265 ms OceanRenderer.renderOcean
-NAVIOS quadro   0.727 ms GerstnerOcean.computeAmbientFoam
-NAVIOS quadro   0.673 ms OceanRenderer.sampleWaterLight
-NAVIOS quadro   0.350 ms OceanRenderer.sampleWhitecap
-NAVIOS quadro   0.323 ms ClientLevel.~filterAmbientWater
-NAVIOS quadro   0.323 ms OceanEnvironment.getBiomeSafely
-NAVIOS quadro   0.296 ms GerstnerOcean.getWarpedX
-NAVIOS quadro   0.296 ms OceanRenderer.renderQuadTop
-NAVIOS quadro   0.269 ms ClientLevel.~skipEmptyBiomeAmbience
-NAVIOS quadro   0.269 ms GerstnerOcean.sampleForwardMesh
-NAVIOS quadro   0.188 ms OceanRenderer.renderRing0Quad
-NAVIOS quadro   0.188 ms StormFoamMath.computeStormFoamIntensity
-NAVIOS quadro   10.553 ms OceanRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
-NAVIOS quadro   0.646 ms Level.getFluidState <- ClientLevel.mixinextras$bridge$getFluidState$133
-NAVIOS quadro   0.538 ms SableSeasClient.onClientTick <- ConsumerEventHandler.invoke
-NAVIOS quadro   0.323 ms ClientLevel.~filterAmbientWater <- ClientLevel.doAnimateTick
-NAVIOS quadro   0.269 ms ClientLevel.~skipEmptyBiomeAmbience <- ClientLevel.doAnimateTick
-NAVIOS quadro   0.188 ms Camera.~injectWaveFluidInCamera <- Camera.getFluidInCamera
-NAVIOS quadro   0.188 ms WindTrails.render <- ConsumerEventHandler.invoke
-NAVIOS quadro   0.162 ms ClientLevel.~filterWaterBlockEffects <- ClientLevel.doAnimateTick
-NAVIOS quadro   0.135 ms SeaWindSound.tick <- SoundEngine.tickNonPaused
-NAVIOS quadro   0.135 ms SurfClient.lambda$init$1 <- ConsumerEventHandler.invoke
-NAVIOS quadro   0.081 ms SurfRenderer.render <- ConsumerEventHandler.invoke
-NAVIOS quadro   0.054 ms Camera.~sableSeas$dryHullCamera <- Camera.getFluidInCamera
-NAVIOS quadro   0.054 ms FloodRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
-NAVIOS quadro   0.054 ms GerstnerOcean.getVisualSurfaceHeight <- Entity.getSyncedWaveHeight
+NAVIOS quadro: 234 em 33 s, mod 18.62 ms por quadro
+NAVIOS quadro   3.161 ms GerstnerOcean.solveRestCoordinates
+NAVIOS quadro   2.248 ms OceanEnvironment.computeChunkFactors
+NAVIOS quadro   1.405 ms OceanRenderer.renderOcean
+NAVIOS quadro   1.019 ms GerstnerOcean.computeAmbientFoam
+NAVIOS quadro   0.948 ms OceanRenderer.sampleWaterLight
+NAVIOS quadro   0.421 ms OceanRenderer.renderQuadTop
+NAVIOS quadro   0.351 ms ClientLevel.~filterAmbientWater
+NAVIOS quadro   0.351 ms OceanEnvironment.getWaveFactor
+NAVIOS quadro   0.351 ms OceanRenderer.prepareNearSamples
+NAVIOS quadro   0.316 ms OceanEnvironment.getChunkFactors
+NAVIOS quadro   0.281 ms GerstnerOcean.getWarpedX
+NAVIOS quadro   0.281 ms OceanEnvironment.getBiomeSafely
+NAVIOS quadro   0.246 ms ClientLevel.~skipEmptyBiomeAmbience
+NAVIOS quadro   0.246 ms SurfColumns.water
+NAVIOS quadro   14.119 ms OceanRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.843 ms Level.getFluidState <- ClientLevel.mixinextras$bridge$getFluidState$133
+NAVIOS quadro   0.702 ms SurfClient.lambda$init$1 <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.527 ms SableSeasClient.onClientTick <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.386 ms WindTrails.render <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.351 ms ClientLevel.~filterAmbientWater <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.316 ms Camera.~injectWaveFluidInCamera <- Camera.getFluidInCamera
+NAVIOS quadro   0.246 ms ClientLevel.~skipEmptyBiomeAmbience <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.140 ms ClientLevel.~filterWaterBlockEffects <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.105 ms SurfRenderer.render <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.070 ms GerstnerOcean.getVisualSurfaceHeight <- Entity.getSyncedWaveHeight
+NAVIOS quadro   0.070 ms GiantRenderer.stage <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.070 ms Level.getFluidState <- Entity.isInsideOceanWaterColumn
+NAVIOS quadro   0.070 ms OceanRenderer.lambda$renderOcean$2 <- BiomeManager.getBiome
+NAVIOS quadro: 317 em 31 s, mod 7.58 ms por quadro
+NAVIOS quadro   1.279 ms GerstnerOcean.solveRestCoordinates
+NAVIOS quadro   0.966 ms OceanEnvironment.computeChunkFactors
+NAVIOS quadro   0.724 ms OceanRenderer.sampleWaterLight
+NAVIOS quadro   0.676 ms OceanRenderer.renderOcean
+NAVIOS quadro   0.555 ms GerstnerOcean.computeAmbientFoam
+NAVIOS quadro   0.266 ms OceanRenderer.sampleWhitecap
+NAVIOS quadro   0.217 ms OceanRenderer.sampleWaterColor
+NAVIOS quadro   0.169 ms GerstnerOcean.getWarpedX
+NAVIOS quadro   0.169 ms OceanEnvironment.getWaveFactor
+NAVIOS quadro   0.145 ms OceanEnvironment.getMacroEnclosureFactor
+NAVIOS quadro   0.145 ms OceanRenderer.prepareNearSamples
+NAVIOS quadro   0.121 ms ClientLevel.~filterAmbientWater
+NAVIOS quadro   0.121 ms OceanRenderer.lambda$renderOcean$2
+NAVIOS quadro   0.121 ms StormFoamMath.computeStormFoamIntensity
+NAVIOS quadro   6.349 ms OceanRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.266 ms Level.getFluidState <- ClientLevel.mixinextras$bridge$getFluidState$133
+NAVIOS quadro   0.169 ms WindTrails.render <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.121 ms ClientLevel.~filterAmbientWater <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.121 ms OceanRenderer.lambda$renderOcean$2 <- BiomeManager.getBiome
+NAVIOS quadro   0.097 ms SableSeasClient.onClientTick <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.097 ms SurfClient.lambda$init$1 <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.048 ms ClientLevel.~filterWaterBlockEffects <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.048 ms ClientLevel.~skipEmptyBiomeAmbience <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.048 ms CoastalWaveSyncPayload.lambda$handle$0 <- ClientPayloadContext.enqueueWork
+NAVIOS quadro   0.048 ms SurfRenderer.render <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.024 ms Camera.~injectWaveFluidInCamera <- Camera.getFluidInCamera
+NAVIOS quadro   0.024 ms FloodRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.024 ms Level.getFluidState <- Entity.isInsideOceanWaterColumn
+NAVIOS 200 pos 1833.0 62.35 -34.8 rumo -0 vel 0.00 prumo 1.000 calado 63.29 fundo 23 agua 0.00 gente 12 postos 16 simulados 0 humor MANUAL alvo - custo 5
+NAVIOS 200 pos 1855.0 63.33 -34.8 rumo -0 vel 0.00 prumo 1.000 calado 62.98 fundo 22 agua 0.00 gente 8 postos 10 simulados 0 humor MANUAL alvo - custo 5
+NAVIOS 200 pos 1877.0 63.58 -34.8 rumo -0 vel 0.00 prumo 1.000 calado 63.28 fundo 22 agua 0.00 gente 11 postos 13 simulados 0 humor MANUAL alvo - custo 5
+NAVIOS 200 pos 1899.0 63.38 -34.8 rumo -0 vel 0.00 prumo 1.000 calado 63.04 fundo 23 agua 0.00 gente 6 postos 11 simulados 0 humor MANUAL alvo - custo 5
+NAVIOS 200 pos 1838.0 63.80 7.2 rumo -0 vel 0.00 prumo 1.000 calado 63.74 fundo 15 agua 0.00 gente 9 postos 13 simulados 0 humor MANUAL alvo - custo 5
+NAVIOS 200 pos 1860.0 63.39 7.2 rumo -0 vel 0.00 prumo 1.000 calado 63.23 fundo 25 agua 0.00 gente 20 postos 24 simulados 0 humor MANUAL alvo - custo 5
+NAVIOS 200 pos 1882.0 64.52 7.2 rumo -0 vel 0.00 prumo 1.000 calado 63.94 fundo 24 agua 0.00 gente 5 postos 7 simulados 0 humor MANUAL alvo - custo 5
+NAVIOS 200 pos 1904.0 63.23 7.2 rumo -0 vel 0.00 prumo 1.000 calado 62.91 fundo 24 agua 0.00 gente 5 postos 5 simulados 0 humor MANUAL alvo - custo 5
+NAVIOS 200 pos 1843.0 61.95 49.2 rumo -0 vel 0.00 prumo 1.000 calado 62.91 fundo 15 agua 0.00 gente 6 postos 7 simulados 0 humor MANUAL alvo - custo 5
+NAVIOS 200 pos 1865.0 64.55 49.2 rumo -0 vel 0.00 prumo 1.000 calado 64.12 fundo 24 agua 0.00 gente 2 postos 5 simulados 0 humor MANUAL alvo - custo 5
+NAVIOS 300 pos 1831.7 62.33 -31.7 rumo 0 vel 0.51 prumo 1.000 calado 4.65 fundo 23 agua 0.00 gente 12 postos 16 simulados 9 humor MANUAL alvo - custo 3968
+NAVIOS 300 pos 1853.5 63.79 -31.7 rumo 0 vel 0.33 prumo 1.000 calado 4.15 fundo 22 agua 0.00 gente 8 postos 10 simulados 2 humor MANUAL alvo - custo 3968
+NAVIOS 300 pos 1875.7 63.73 -32.4 rumo 0 vel 0.43 prumo 0.999 calado 3.13 fundo 22 agua 0.00 gente 11 postos 13 simulados 4 humor MANUAL alvo - custo 3968
+NAVIOS 300 pos 1897.2 63.61 -31.7 rumo 0 vel 0.29 prumo 0.999 calado 3.47 fundo 23 agua 0.00 gente 6 postos 11 simulados 3 humor MANUAL alvo - custo 3968
+NAVIOS 300 pos 1836.5 63.30 10.1 rumo 0 vel 0.61 prumo 0.999 calado 4.24 fundo 15 agua 0.00 gente 9 postos 13 simulados 8 humor MANUAL alvo - custo 3968
+NAVIOS 300 pos 1858.4 63.64 9.8 rumo 0 vel 0.51 prumo 1.000 calado 5.46 fundo 24 agua 0.00 gente 20 postos 24 simulados 13 humor MANUAL alvo - custo 3968
+NAVIOS 300 pos 1880.4 64.36 9.1 rumo -0 vel 0.46 prumo 0.997 calado 4.52 fundo 23 agua 0.00 gente 5 postos 7 simulados 1 humor MANUAL alvo - custo 3968
+NAVIOS 300 pos 1902.2 63.23 9.2 rumo 0 vel 0.49 prumo 1.000 calado 2.76 fundo 23 agua 0.00 gente 5 postos 5 simulados 1 humor MANUAL alvo - custo 3968
+NAVIOS 300 pos 1841.0 62.19 51.8 rumo -0 vel 0.41 prumo 1.000 calado 4.54 fundo 15 agua 0.00 gente 6 postos 8 simulados 2 humor MANUAL alvo - custo 3968
+NAVIOS 300 pos 1862.7 64.42 52.1 rumo 0 vel 0.91 prumo 0.992 calado 3.99 fundo 23 agua 0.00 gente 2 postos 5 simulados 1 humor MANUAL alvo - custo 3968
+NAVIOS 400 pos 1830.2 62.73 -29.3 rumo -0 vel 0.63 prumo 0.999 calado 4.64 fundo 23 agua 0.00 gente 12 postos 16 simulados 5 humor MANUAL alvo - custo 3917
+NAVIOS 400 pos 1852.1 63.75 -30.3 rumo 1 vel 0.45 prumo 0.998 calado 4.38 fundo 22 agua 0.00 gente 8 postos 10 simulados 1 humor MANUAL alvo - custo 3917
+NAVIOS 400 pos 1874.2 63.99 -30.1 rumo -0 vel 0.74 prumo 0.999 calado 3.08 fundo 22 agua 0.00 gente 11 postos 13 simulados 6 humor MANUAL alvo - custo 3917
+NAVIOS 400 pos 1895.8 63.61 -30.5 rumo 1 vel 0.47 prumo 0.997 calado 3.66 fundo 24 agua 0.00 gente 6 postos 11 simulados 1 humor MANUAL alvo - custo 3917
+NAVIOS 400 pos 1834.9 63.17 13.6 rumo 1 vel 0.75 prumo 0.999 calado 3.46 fundo 15 agua 0.00 gente 9 postos 13 simulados 7 humor MANUAL alvo - custo 3917
+NAVIOS 400 pos 1856.7 63.82 11.7 rumo 0 vel 0.50 prumo 1.000 calado 6.86 fundo 24 agua 0.00 gente 20 postos 24 simulados 10 humor MANUAL alvo - custo 3917
+NAVIOS 400 pos 1879.0 63.82 9.7 rumo 1 vel 0.32 prumo 0.996 calado 4.86 fundo 23 agua 0.00 gente 5 postos 7 simulados 1 humor MANUAL alvo - custo 3917
+NAVIOS 400 pos 1900.3 63.72 11.6 rumo 0 vel 0.50 prumo 0.997 calado 3.67 fundo 23 agua 0.02 gente 5 postos 5 simulados 1 humor MANUAL alvo - custo 3917
+NAVIOS 400 pos 1838.5 63.05 53.5 rumo 2 vel 0.69 prumo 0.983 calado 6.10 fundo 15 agua 0.00 gente 6 postos 7 simulados 3 humor MANUAL alvo - custo 3917
+NAVIOS 400 pos 1860.4 63.68 55.3 rumo 3 vel 0.84 prumo 0.986 calado 4.78 fundo 23 agua 0.00 gente 2 postos 5 simulados 1 humor MANUAL alvo - custo 3917
+NAVIOS 500 pos 1829.0 62.38 -26.5 rumo 0 vel 0.60 prumo 1.000 calado 4.96 fundo 23 agua 0.00 gente 12 postos 16 simulados 5 humor MANUAL alvo - custo 2891
+NAVIOS 500 pos 1851.0 63.85 -28.4 rumo 0 vel 0.40 prumo 1.000 calado 3.86 fundo 22 agua 0.00 gente 8 postos 10 simulados 1 humor MANUAL alvo - custo 2891
+NAVIOS 500 pos 1872.7 63.74 -26.5 rumo -0 vel 0.86 prumo 0.998 calado 3.81 fundo 22 agua 0.00 gente 11 postos 13 simulados 6 humor MANUAL alvo - custo 2891
+NAVIOS 500 pos 1894.3 63.37 -28.7 rumo -0 vel 0.42 prumo 0.999 calado 3.46 fundo 24 agua 0.00 gente 6 postos 11 simulados 1 humor MANUAL alvo - custo 2891
+NAVIOS 500 pos 1833.1 63.69 17.6 rumo 0 vel 0.84 prumo 0.999 calado 3.34 fundo 15 agua 0.00 gente 9 postos 13 simulados 7 humor MANUAL alvo - custo 2891
+NAVIOS 500 pos 1855.0 63.65 13.8 rumo -0 vel 0.60 prumo 1.000 calado 5.95 fundo 23 agua 0.00 gente 20 postos 24 simulados 9 humor MANUAL alvo - custo 2891
+NAVIOS 500 pos 1877.3 63.80 10.8 rumo -0 vel 0.38 prumo 0.998 calado 4.49 fundo 23 agua 0.00 gente 5 postos 7 simulados 1 humor MANUAL alvo - custo 2891
+NAVIOS 500 pos 1898.4 64.26 14.4 rumo 0 vel 0.73 prumo 0.984 calado 4.80 fundo 23 agua 0.01 gente 5 postos 5 simulados 1 humor MANUAL alvo - custo 2891
+NAVIOS 500 pos 1836.5 62.91 56.3 rumo 0 vel 0.68 prumo 0.999 calado 5.36 fundo 15 agua 0.00 gente 6 postos 7 simulados 3 humor MANUAL alvo - custo 2891
+NAVIOS 500 pos 1858.0 63.65 58.3 rumo 0 vel 0.69 prumo 0.997 calado 3.78 fundo 23 agua 0.00 gente 2 postos 5 simulados 1 humor MANUAL alvo - custo 2891
+NAVIOS 600 pos 1827.7 62.40 -23.5 rumo 0 vel 0.59 prumo 0.999 calado 4.88 fundo 23 agua 0.00 gente 12 postos 16 simulados 1 humor MANUAL alvo - custo 2539
+NAVIOS 600 pos 1849.4 64.51 -26.4 rumo 0 vel 0.50 prumo 0.999 calado 3.95 fundo 22 agua 0.00 gente 8 postos 10 simulados 1 humor MANUAL alvo - custo 2539
+NAVIOS 600 pos 1871.2 63.47 -22.6 rumo 1 vel 0.77 prumo 1.000 calado 3.09 fundo 22 agua 0.00 gente 11 postos 13 simulados 6 humor MANUAL alvo - custo 2539
+NAVIOS 600 pos 1892.6 64.16 -27.0 rumo 1 vel 0.42 prumo 0.998 calado 4.04 fundo 24 agua 0.01 gente 6 postos 11 simulados 1 humor MANUAL alvo - custo 2539
+NAVIOS 600 pos 1831.1 64.31 22.1 rumo 0 vel 1.02 prumo 0.994 calado 4.27 fundo 15 agua 0.00 gente 9 postos 13 simulados 7 humor MANUAL alvo - custo 2539
+NAVIOS 600 pos 1853.2 63.68 16.0 rumo -0 vel 0.56 prumo 0.999 calado 5.78 fundo 22 agua 0.00 gente 20 postos 24 simulados 2 humor MANUAL alvo - custo 2539
+NAVIOS 600 pos 1875.7 63.82 11.8 rumo 1 vel 0.45 prumo 1.000 calado 3.94 fundo 23 agua 0.00 gente 5 postos 7 simulados 1 humor MANUAL alvo - custo 2539
+NAVIOS 600 pos 1896.5 63.76 18.1 rumo 0 vel 0.95 prumo 0.992 calado 3.44 fundo 25 agua 0.01 gente 5 postos 7 simulados 1 humor MANUAL alvo - custo 2539
+NAVIOS 600 pos 1834.0 63.25 59.3 rumo -0 vel 0.89 prumo 0.998 calado 4.38 fundo 15 agua 0.00 gente 6 postos 7 simulados 3 humor MANUAL alvo - custo 2539
+NAVIOS 600 pos 1855.6 63.59 60.8 rumo 1 vel 0.69 prumo 0.999 calado 3.15 fundo 16 agua 0.00 gente 2 postos 5 simulados 1 humor MANUAL alvo - custo 2539
+NAVIOS quadro: 147 em 32 s, mod 47.79 ms por quadro
+NAVIOS quadro   2.384 ms RigRenderer.vertex
+NAVIOS quadro   2.113 ms HullQuadClip.clip
+NAVIOS quadro   2.005 ms OceanEnvironment.computeChunkFactors
+NAVIOS quadro   1.951 ms GerstnerOcean.solveRestCoordinates
+NAVIOS quadro   1.788 ms HullInteriorQuery$RenderHulls.clip
+NAVIOS quadro   1.517 ms FloodRenderer.renderShip
+NAVIOS quadro   1.463 ms OceanRenderer.renderOcean
+NAVIOS quadro   1.246 ms Entity.~injectDynamicOceanFluidPhysics
+NAVIOS quadro   1.138 ms LinePhysics$Span.solve
+NAVIOS quadro   1.138 ms OceanRenderer.sampleWaterLight
+NAVIOS quadro   0.975 ms Level.~oceanWaveFluidState
+NAVIOS quadro   0.867 ms HullInteriorQuery.isDryInterior
+NAVIOS quadro   0.704 ms HullClippedQuadConsumer.emitTriangle
+NAVIOS quadro   0.704 ms HullInteriorManager.snapshot
+NAVIOS quadro   14.143 ms OceanRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   8.236 ms RigRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
+NAVIOS quadro   4.497 ms SableSeasClient.onClientTick <- ConsumerEventHandler.invoke
+NAVIOS quadro   3.522 ms HullClippedQuadConsumer.setUv2 <- VertexConsumer.setLight
+NAVIOS quadro   3.034 ms FloodRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   1.734 ms FixtureRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
+NAVIOS quadro   1.246 ms Entity.~injectDynamicOceanFluidPhysics <- Entity.updateFluidHeightAndDoFluidPushing
+NAVIOS quadro   1.084 ms Level.getFluidState <- Entity.updateFluidHeightAndDoFluidPushing
+NAVIOS quadro   0.759 ms HullInteriorQuery.isDryInterior <- Entity.sableSeas$isDryAt
+NAVIOS quadro   0.759 ms LivingEntity.~injectWaveHydrodynamics <- LivingEntity.travel
+NAVIOS quadro   0.704 ms Level.getFluidState <- ClientLevel.mixinextras$bridge$getFluidState$133
+NAVIOS quadro   0.488 ms AnchorRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
+NAVIOS quadro   0.488 ms ClientLevel.~filterWaterBlockEffects <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.433 ms HullInteriorQuery.floodLevelAt <- Entity.sableSeas$floodFeet
+NAVIOS 700 pos 1826.4 62.74 -20.5 rumo 0 vel 0.61 prumo 1.000 calado 4.87 fundo 23 agua 0.00 gente 12 postos 16 simulados 1 humor MANUAL alvo - custo 1883
+NAVIOS 700 pos 1848.1 63.96 -24.3 rumo -0 vel 0.63 prumo 0.999 calado 3.94 fundo 22 agua 0.00 gente 8 postos 10 simulados 1 humor MANUAL alvo - custo 1883
+NAVIOS 700 pos 1869.5 63.65 -18.7 rumo -0 vel 0.81 prumo 1.000 calado 3.27 fundo 22 agua 0.00 gente 11 postos 13 simulados 6 humor MANUAL alvo - custo 1883
+NAVIOS 700 pos 1891.0 64.59 -25.2 rumo 0 vel 0.58 prumo 0.990 calado 4.94 fundo 24 agua 0.00 gente 6 postos 11 simulados 1 humor MANUAL alvo - custo 1883
+NAVIOS 700 pos 1829.3 63.38 26.9 rumo 0 vel 1.09 prumo 0.998 calado 3.84 fundo 15 agua 0.00 gente 9 postos 14 simulados 7 humor MANUAL alvo - custo 1883
+NAVIOS 700 pos 1851.3 63.63 18.1 rumo -0 vel 0.57 prumo 1.000 calado 5.16 fundo 22 agua 0.00 gente 20 postos 24 simulados 1 humor MANUAL alvo - custo 1883
+NAVIOS 700 pos 1874.0 63.74 12.9 rumo 0 vel 0.43 prumo 0.999 calado 4.20 fundo 23 agua 0.00 gente 5 postos 7 simulados 1 humor MANUAL alvo - custo 1883
+NAVIOS 700 pos 1894.5 63.46 21.3 rumo -1 vel 0.72 prumo 0.999 calado 3.26 fundo 25 agua 0.00 gente 5 postos 5 simulados 1 humor MANUAL alvo - custo 1883
+NAVIOS 700 pos 1831.9 62.34 62.5 rumo -0 vel 0.78 prumo 0.999 calado 4.62 fundo 15 agua 0.00 gente 6 postos 7 simulados 3 humor MANUAL alvo - custo 1883
+NAVIOS 700 pos 1853.0 63.80 63.1 rumo 0 vel 0.58 prumo 1.000 calado 2.95 fundo 16 agua 0.00 gente 2 postos 5 simulados 1 humor MANUAL alvo - custo 1883
+NAVIOS 800 pos 1824.7 63.14 -17.5 rumo 0 vel 0.76 prumo 0.998 calado 6.00 fundo 23 agua 0.00 gente 12 postos 16 simulados 1 humor MANUAL alvo - custo 1569
+NAVIOS 800 pos 1846.5 63.69 -22.1 rumo -0 vel 0.55 prumo 0.998 calado 4.58 fundo 23 agua 0.00 gente 8 postos 10 simulados 1 humor MANUAL alvo - custo 1569
+NAVIOS 800 pos 1867.5 64.27 -14.7 rumo 1 vel 0.89 prumo 0.995 calado 4.52 fundo 23 agua 0.00 gente 11 postos 13 simulados 6 humor MANUAL alvo - custo 1569
+NAVIOS 800 pos 1889.4 64.09 -23.2 rumo 0 vel 0.58 prumo 1.000 calado 3.72 fundo 26 agua 0.00 gente 6 postos 11 simulados 1 humor MANUAL alvo - custo 1569
+NAVIOS 800 pos 1827.3 63.32 31.6 rumo -0 vel 1.01 prumo 1.000 calado 3.43 fundo 15 agua 0.00 gente 9 postos 14 simulados 7 humor MANUAL alvo - custo 1569
+NAVIOS 800 pos 1849.2 63.60 20.3 rumo 0 vel 0.58 prumo 1.000 calado 5.19 fundo 22 agua 0.00 gente 20 postos 24 simulados 1 humor MANUAL alvo - custo 1569
+NAVIOS 800 pos 1872.1 64.35 13.9 rumo 1 vel 0.45 prumo 0.997 calado 5.18 fundo 23 agua 0.00 gente 5 postos 7 simulados 1 humor MANUAL alvo - custo 1569
+NAVIOS 800 pos 1892.3 63.28 24.5 rumo 0 vel 0.68 prumo 0.999 calado 2.95 fundo 25 agua 0.00 gente 5 postos 5 simulados 1 humor MANUAL alvo - custo 1569
+NAVIOS 800 pos 1829.4 62.44 65.7 rumo -0 vel 0.83 prumo 0.998 calado 4.84 fundo 14 agua 0.00 gente 6 postos 7 simulados 3 humor MANUAL alvo - custo 1569
+NAVIOS 800 pos 1850.1 64.18 65.4 rumo 0 vel 0.82 prumo 0.990 calado 4.15 fundo 15 agua 0.00 gente 2 postos 5 simulados 1 humor MANUAL alvo - custo 1569
+NAVIOS 900 pos 1823.4 62.70 -14.2 rumo 0 vel 0.74 prumo 0.999 calado 4.92 fundo 23 agua 0.00 gente 12 postos 16 simulados 1 humor MANUAL alvo - custo 1461
+NAVIOS 900 pos 1845.0 63.61 -20.0 rumo -0 vel 0.54 prumo 1.000 calado 4.09 fundo 23 agua 0.00 gente 8 postos 10 simulados 1 humor MANUAL alvo - custo 1461
+NAVIOS 900 pos 1865.7 63.82 -10.9 rumo 1 vel 0.76 prumo 1.000 calado 2.72 fundo 23 agua 0.00 gente 11 postos 13 simulados 6 humor MANUAL alvo - custo 1461
+NAVIOS 900 pos 1887.6 63.93 -21.0 rumo -0 vel 0.62 prumo 0.997 calado 4.25 fundo 26 agua 0.00 gente 6 postos 11 simulados 1 humor MANUAL alvo - custo 1461
+NAVIOS 900 pos 1825.0 63.60 36.4 rumo 1 vel 0.95 prumo 0.998 calado 3.82 fundo 14 agua 0.00 gente 9 postos 13 simulados 7 humor MANUAL alvo - custo 1461
+NAVIOS 900 pos 1847.2 63.58 22.4 rumo -0 vel 0.59 prumo 1.000 calado 5.19 fundo 16 agua 0.00 gente 20 postos 24 simulados 1 humor MANUAL alvo - custo 1461
+NAVIOS 900 pos 1870.4 64.06 15.5 rumo -2 vel 0.65 prumo 0.998 calado 4.30 fundo 24 agua 0.00 gente 5 postos 7 simulados 1 humor MANUAL alvo - custo 1461
+NAVIOS 900 pos 1890.1 63.63 27.8 rumo -0 vel 0.85 prumo 0.998 calado 2.64 fundo 25 agua 0.02 gente 5 postos 6 simulados 1 humor MANUAL alvo - custo 1461
+NAVIOS 900 pos 1826.5 63.00 68.7 rumo 1 vel 0.73 prumo 0.995 calado 5.68 fundo 14 agua 0.00 gente 6 postos 7 simulados 3 humor MANUAL alvo - custo 1461
+NAVIOS 900 pos 1847.6 63.57 68.1 rumo 1 vel 0.70 prumo 0.997 calado 4.02 fundo 15 agua 0.00 gente 2 postos 5 simulados 1 humor MANUAL alvo - custo 1461
+NAVIOS 1000 pos 1821.6 62.64 -11.1 rumo -0 vel 0.72 prumo 0.999 calado 4.65 fundo 23 agua 0.00 gente 12 postos 16 simulados 1 humor MANUAL alvo - custo 1159
+NAVIOS 1000 pos 1843.1 63.62 -17.9 rumo 1 vel 0.56 prumo 0.998 calado 4.44 fundo 23 agua 0.00 gente 8 postos 10 simulados 1 humor MANUAL alvo - custo 1159
+NAVIOS 1000 pos 1863.2 63.90 -8.1 rumo -0 vel 0.72 prumo 0.999 calado 3.08 fundo 23 agua 0.00 gente 11 postos 13 simulados 6 humor MANUAL alvo - custo 1159
+NAVIOS 1000 pos 1885.8 63.35 -18.9 rumo 1 vel 0.52 prumo 1.000 calado 3.39 fundo 26 agua 0.00 gente 6 postos 11 simulados 1 humor MANUAL alvo - custo 1159
+NAVIOS 1000 pos 1822.7 63.38 41.1 rumo -0 vel 1.03 prumo 0.998 calado 3.55 fundo 15 agua 0.00 gente 9 postos 13 simulados 7 humor MANUAL alvo - custo 1159
+NAVIOS 1000 pos 1844.9 63.58 24.6 rumo 0 vel 0.64 prumo 1.000 calado 5.39 fundo 17 agua 0.00 gente 20 postos 24 simulados 1 humor MANUAL alvo - custo 1159
+NAVIOS 1000 pos 1868.4 64.05 18.2 rumo -2 vel 0.73 prumo 0.996 calado 4.22 fundo 23 agua 0.00 gente 5 postos 7 simulados 1 humor MANUAL alvo - custo 1159
+NAVIOS 1000 pos 1887.6 63.91 31.0 rumo -0 vel 0.95 prumo 0.997 calado 3.09 fundo 25 agua 0.02 gente 5 postos 7 simulados 1 humor MANUAL alvo - custo 1159
+NAVIOS 1000 pos 1824.2 62.38 71.9 rumo -0 vel 0.81 prumo 0.999 calado 4.77 fundo 14 agua 0.01 gente 6 postos 7 simulados 3 humor MANUAL alvo - custo 1159
+NAVIOS 1000 pos 1844.7 63.82 70.4 rumo 0 vel 0.70 prumo 0.997 calado 3.68 fundo 15 agua 0.00 gente 2 postos 5 simulados 1 humor MANUAL alvo - custo 1159
+NAVIOS 1100 pos 1819.9 62.54 -8.0 rumo 0 vel 0.65 prumo 0.999 calado 4.80 fundo 23 agua 0.00 gente 12 postos 16 simulados 1 humor MANUAL alvo - custo 1149
+NAVIOS 1100 pos 1841.3 63.82 -15.7 rumo -0 vel 0.50 prumo 1.000 calado 4.23 fundo 23 agua 0.00 gente 8 postos 10 simulados 1 humor MANUAL alvo - custo 1149
+NAVIOS 1100 pos 1861.2 63.60 -4.8 rumo -1 vel 0.80 prumo 1.000 calado 3.48 fundo 23 agua 0.00 gente 11 postos 13 simulados 6 humor MANUAL alvo - custo 1149
+NAVIOS 1100 pos 1883.7 63.71 -17.0 rumo -0 vel 0.52 prumo 1.000 calado 3.09 fundo 26 agua 0.00 gente 6 postos 11 simulados 1 humor MANUAL alvo - custo 1149
+NAVIOS 1100 pos 1820.3 63.33 45.7 rumo -0 vel 1.04 prumo 0.999 calado 3.71 fundo 15 agua 0.00 gente 9 postos 13 simulados 7 humor MANUAL alvo - custo 1149
+NAVIOS 1100 pos 1842.6 63.59 26.8 rumo -0 vel 0.62 prumo 1.000 calado 5.18 fundo 17 agua 0.00 gente 20 postos 24 simulados 1 humor MANUAL alvo - custo 1149
+NAVIOS 1100 pos 1866.4 64.32 21.2 rumo -1 vel 0.76 prumo 1.000 calado 4.33 fundo 23 agua 0.00 gente 5 postos 7 simulados 1 humor MANUAL alvo - custo 1149
+NAVIOS 1100 pos 1885.0 63.39 34.7 rumo -0 vel 0.84 prumo 0.999 calado 2.85 fundo 25 agua 0.00 gente 5 postos 5 simulados 1 humor MANUAL alvo - custo 1149
+NAVIOS 1100 pos 1821.5 62.41 75.1 rumo -0 vel 0.84 prumo 0.998 calado 4.74 fundo 13 agua 0.00 gente 6 postos 7 simulados 3 humor MANUAL alvo - custo 1149
+NAVIOS 1100 pos 1841.8 63.78 72.8 rumo 1 vel 0.76 prumo 0.995 calado 3.64 fundo 15 agua 0.00 gente 2 postos 5 simulados 1 humor MANUAL alvo - custo 1149
+NAVIOS 1200 pos 1818.0 62.33 -5.1 rumo -0 vel 0.69 prumo 1.000 calado 4.99 fundo 17 agua 0.00 gente 12 postos 16 simulados 1 humor MANUAL alvo - custo 1107
+NAVIOS 1200 pos 1839.1 64.03 -13.6 rumo 0 vel 0.68 prumo 0.997 calado 5.02 fundo 23 agua 0.00 gente 8 postos 10 simulados 1 humor MANUAL alvo - custo 1107
+NAVIOS 1200 pos 1859.0 63.46 -1.3 rumo -1 vel 0.75 prumo 1.000 calado 4.10 fundo 23 agua 0.00 gente 11 postos 13 simulados 6 humor MANUAL alvo - custo 1107
+NAVIOS 1200 pos 1881.5 63.95 -15.0 rumo 1 vel 0.73 prumo 0.991 calado 4.52 fundo 26 agua 0.00 gente 6 postos 11 simulados 1 humor MANUAL alvo - custo 1107
+NAVIOS 1200 pos 1817.9 63.68 50.4 rumo 0 vel 1.01 prumo 0.996 calado 4.55 fundo 15 agua 0.00 gente 9 postos 13 simulados 7 humor MANUAL alvo - custo 1107
+NAVIOS 1200 pos 1840.2 63.58 28.9 rumo -0 vel 0.65 prumo 1.000 calado 5.54 fundo 17 agua 0.00 gente 20 postos 24 simulados 1 humor MANUAL alvo - custo 1107
+NAVIOS 1200 pos 1864.3 64.18 24.6 rumo -1 vel 0.82 prumo 1.000 calado 3.59 fundo 24 agua 0.00 gente 5 postos 7 simulados 1 humor MANUAL alvo - custo 1107
+NAVIOS 1200 pos 1882.4 63.25 37.9 rumo -1 vel 0.69 prumo 0.999 calado 2.93 fundo 25 agua 0.00 gente 5 postos 5 simulados 1 humor MANUAL alvo - custo 1107
+NAVIOS 1200 pos 1819.0 62.30 78.1 rumo 1 vel 0.77 prumo 0.994 calado 5.14 fundo 13 agua 0.00 gente 6 postos 7 simulados 3 humor MANUAL alvo - custo 1107
+NAVIOS 1200 pos 1839.1 64.12 75.2 rumo 1 vel 0.66 prumo 0.999 calado 2.97 fundo 13 agua 0.00 gente 2 postos 5 simulados 1 humor MANUAL alvo - custo 1107
+NAVIOS quadro: 154 em 31 s, mod 41.94 ms por quadro
+NAVIOS quadro   4.688 ms LinePhysics$Span.solve
+NAVIOS quadro   4.339 ms HullInteriorQuery$RenderHulls.clip
+NAVIOS quadro   3.242 ms RigRenderer.vertex
+NAVIOS quadro   2.294 ms HullQuadClip.clip
+NAVIOS quadro   1.895 ms GerstnerOcean.solveRestCoordinates
+NAVIOS quadro   1.845 ms TrailField.dab
+NAVIOS quadro   1.646 ms OceanEnvironment.computeChunkFactors
+NAVIOS quadro   0.997 ms FloodRenderer.renderShip
+NAVIOS quadro   0.948 ms OceanRenderer.renderOcean
+NAVIOS quadro   0.848 ms HullClippedQuadConsumer.emitTriangle
+NAVIOS quadro   0.798 ms GerstnerOcean.computeAmbientFoam
+NAVIOS quadro   0.748 ms HullQuadClip.subtractPlanes
+NAVIOS quadro   0.748 ms Level.~oceanWaveFluidState
+NAVIOS quadro   0.698 ms CanvasMesh.solve
+NAVIOS quadro   12.866 ms OceanRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   11.320 ms RigRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
+NAVIOS quadro   5.436 ms HullClippedQuadConsumer.setUv2 <- VertexConsumer.setLight
+NAVIOS quadro   1.845 ms SableSeasClient.onClientTick <- ConsumerEventHandler.invoke
+NAVIOS quadro   1.646 ms FloodRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   1.496 ms OceanTrails.lambda$tick$0 <- Collection.removeIf
+NAVIOS quadro   0.898 ms FixtureRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
+NAVIOS quadro   0.898 ms Level.getFluidState <- Entity.updateFluidHeightAndDoFluidPushing
+NAVIOS quadro   0.798 ms Level.getFluidState <- ClientLevel.mixinextras$bridge$getFluidState$133
+NAVIOS quadro   0.648 ms HullInteriorQuery.floodLevelAt <- Entity.sableSeas$floodFeet
+NAVIOS quadro   0.449 ms Entity.~injectDynamicOceanFluidPhysics <- Entity.updateFluidHeightAndDoFluidPushing
+NAVIOS quadro   0.299 ms ClientLevel.~filterAmbientWater <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.199 ms AnchorRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
+NAVIOS quadro   0.199 ms ClientLevel.~filterWaterBlockEffects <- ClientLevel.doAnimateTick
+NAVIOS 1300 pos 1816.0 62.77 -2.1 rumo 0 vel 0.75 prumo 1.000 calado 4.35 fundo 16 agua 0.00 gente 12 postos 16 simulados 1 humor MANUAL alvo - custo 959
+NAVIOS 1300 pos 1837.3 63.56 -11.5 rumo 0 vel 0.56 prumo 1.000 calado 4.25 fundo 23 agua 0.00 gente 8 postos 10 simulados 1 humor MANUAL alvo - custo 959
+NAVIOS 1300 pos 1856.5 64.03 3.4 rumo 0 vel 1.46 prumo 0.999 calado 3.10 fundo 25 agua 0.00 gente 11 postos 13 simulados 6 humor MANUAL alvo - custo 959
+NAVIOS 1300 pos 1879.4 63.56 -13.0 rumo 0 vel 0.56 prumo 0.998 calado 3.72 fundo 23 agua 0.00 gente 6 postos 11 simulados 1 humor MANUAL alvo - custo 959
+NAVIOS 1300 pos 1815.5 63.53 55.0 rumo 0 vel 1.03 prumo 0.997 calado 3.97 fundo 14 agua 0.00 gente 9 postos 13 simulados 7 humor MANUAL alvo - custo 959
+NAVIOS 1300 pos 1837.6 63.67 31.0 rumo 0 vel 0.63 prumo 1.000 calado 5.54 fundo 15 agua 0.00 gente 20 postos 24 simulados 1 humor MANUAL alvo - custo 959
+NAVIOS 1300 pos 1861.6 64.58 27.0 rumo 5 vel 0.38 prumo 0.999 calado 4.13 fundo 23 agua 0.00 gente 5 postos 7 simulados 1 humor MANUAL alvo - custo 959
+NAVIOS 1300 pos 1879.5 63.66 41.3 rumo 0 vel 0.77 prumo 0.992 calado 3.59 fundo 24 agua 0.02 gente 5 postos 5 simulados 1 humor MANUAL alvo - custo 959
+NAVIOS 1300 pos 1816.5 62.30 81.3 rumo -0 vel 0.72 prumo 0.999 calado 4.83 fundo 13 agua 0.00 gente 6 postos 7 simulados 3 humor MANUAL alvo - custo 959
+NAVIOS 1300 pos 1836.2 64.34 77.5 rumo 0 vel 0.81 prumo 0.996 calado 3.32 fundo 13 agua 0.00 gente 2 postos 5 simulados 1 humor MANUAL alvo - custo 959
+NAVIOS foto a fps 6 shader false
+NAVIOS foto b fps 4 shader false
+NAVIOS 1400 pos 1813.9 62.55 1.0 rumo 0 vel 0.74 prumo 0.999 calado 4.78 fundo 15 agua 0.00 gente 12 postos 16 simulados 1 humor MANUAL alvo - custo 1711
+NAVIOS 1400 pos 1835.0 63.77 -9.4 rumo -0 vel 0.56 prumo 1.000 calado 4.25 fundo 23 agua 0.00 gente 8 postos 10 simulados 1 humor MANUAL alvo - custo 1711
+NAVIOS 1400 pos 1853.8 63.67 7.1 rumo 1 vel 0.98 prumo 0.995 calado 3.38 fundo 24 agua 0.00 gente 11 postos 13 simulados 6 humor MANUAL alvo - custo 1711
+NAVIOS 1400 pos 1876.9 63.69 -11.0 rumo -0 vel 0.67 prumo 0.997 calado 3.99 fundo 23 agua 0.00 gente 6 postos 11 simulados 1 humor MANUAL alvo - custo 1711
+NAVIOS 1400 pos 1813.0 64.01 59.8 rumo 0 vel 1.20 prumo 0.997 calado 3.28 fundo 13 agua 0.00 gente 9 postos 13 simulados 7 humor MANUAL alvo - custo 1711
+NAVIOS 1400 pos 1835.1 63.70 33.1 rumo 0 vel 0.61 prumo 1.000 calado 6.06 fundo 14 agua 0.00 gente 20 postos 24 simulados 1 humor MANUAL alvo - custo 1711
+NAVIOS 1400 pos 1859.5 64.02 30.2 rumo 0 vel 0.96 prumo 0.995 calado 4.65 fundo 23 agua 0.00 gente 5 postos 7 simulados 1 humor MANUAL alvo - custo 1711
+NAVIOS 1400 pos 1876.8 64.33 44.8 rumo 0 vel 0.95 prumo 0.996 calado 3.82 fundo 24 agua 0.01 gente 5 postos 6 simulados 1 humor MANUAL alvo - custo 1711
+NAVIOS 1400 pos 1813.6 63.66 84.2 rumo 3 vel 0.76 prumo 0.973 calado 7.08 fundo 12 agua 0.00 gente 6 postos 7 simulados 3 humor MANUAL alvo - custo 1711
+NAVIOS 1400 pos 1833.2 64.50 79.8 rumo 1 vel 0.86 prumo 0.994 calado 3.28 fundo 13 agua 0.00 gente 2 postos 5 simulados 1 humor MANUAL alvo - custo 1711
+NAVIOS foto c fps 3 shader false
+NAVIOS 1500 pos 1811.7 62.38 4.2 rumo 0 vel 0.69 prumo 0.999 calado 4.73 fundo 15 agua 0.00 gente 12 postos 16 simulados 1 humor MANUAL alvo - custo 1296
+NAVIOS 1500 pos 1832.7 63.82 -7.3 rumo 1 vel 0.71 prumo 0.996 calado 4.69 fundo 19 agua 0.00 gente 8 postos 10 simulados 1 humor MANUAL alvo - custo 1296
+NAVIOS 1500 pos 1850.8 63.56 11.2 rumo -0 vel 1.33 prumo 0.998 calado 3.26 fundo 23 agua 0.00 gente 11 postos 13 simulados 6 humor MANUAL alvo - custo 1296
+NAVIOS 1500 pos 1874.6 63.29 -8.9 rumo 1 vel 0.61 prumo 1.000 calado 3.39 fundo 23 agua 0.00 gente 6 postos 11 simulados 1 humor MANUAL alvo - custo 1296
+NAVIOS 1500 pos 1810.7 63.27 64.5 rumo -0 vel 1.06 prumo 0.998 calado 4.04 fundo 12 agua 0.00 gente 9 postos 13 simulados 7 humor MANUAL alvo - custo 1296
+NAVIOS 1500 pos 1832.6 63.70 35.3 rumo 0 vel 0.70 prumo 1.000 calado 5.77 fundo 14 agua 0.00 gente 20 postos 25 simulados 1 humor MANUAL alvo - custo 1296
+NAVIOS 1500 pos 1857.2 63.58 33.6 rumo 1 vel 0.38 prumo 0.998 calado 4.87 fundo 24 agua 0.00 gente 5 postos 8 simulados 1 humor MANUAL alvo - custo 1296
+NAVIOS 1500 pos 1873.7 65.21 48.2 rumo 1 vel 1.21 prumo 0.994 calado 3.20 fundo 24 agua 0.01 gente 5 postos 5 simulados 1 humor MANUAL alvo - custo 1296
+NAVIOS 1500 pos 1811.5 62.80 87.6 rumo -0 vel 0.80 prumo 0.999 calado 4.56 fundo 12 agua 0.00 gente 6 postos 7 simulados 3 humor MANUAL alvo - custo 1296
+NAVIOS 1500 pos 1830.8 63.88 82.4 rumo 0 vel 0.78 prumo 0.997 calado 4.34 fundo 12 agua 0.00 gente 2 postos 5 simulados 1 humor MANUAL alvo - custo 1296
+NAVIOS foto d fps 6 shader false
