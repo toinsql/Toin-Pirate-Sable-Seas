@@ -87,17 +87,18 @@ final class Salvage extends Medics {
         var home=guest.getRespawnPosition()!=null && guest.getRespawnDimension()==crew.level.dimension()?guest.getRespawnPosition():crew.level.getSharedSpawnPos();
         var to=new Vec3(home.getX()+.5,crew.level.getSeaLevel(),home.getZ()+.5);
         if(Math.hypot(to.x-crew.position().x,to.z-crew.position().z)<70) { say("home"); return; }
+        crew.towing(true);
         if(bollard(crew,patient,crew.position())==null) {
             var mob=hand(Role.CAPTAIN,Role.HELMSMAN,Role.SAILOR);
             if(!gift && mob!=null) { gift=true; Goods.toss(crew.level,mob,guest.position().add(0,1,0),new ItemStack(Rig.BOLLARD.block.get())); }
             waiting=now;
+            crew.towing(false);
             say("nocleat");
             return;
         }
         goal=to;
         since=now;
         own=null;
-        crew.tow=true;
         say("tow");
     }
     private boolean tow(long now) {
@@ -141,7 +142,7 @@ final class Salvage extends Medics {
         if(own!=null) CrewRig.castOff(crew.level,own);
         own=null;
         goal=null;
-        crew.tow=false;
+        crew.towing(false);
     }
     @Override protected void gone() {
         var pump=crew.pump();

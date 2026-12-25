@@ -596,8 +596,15 @@ public final class CrewShip implements CrewedShip {
         stations.add(new Station.Errand(this,job,at,deck.point(stand)));
         return true;
     }
-    /** A habit that tows wants the ropes for itself. */
+    /** A habit that tows wants the ropes for itself, so the one that held her alongside comes off first. */
     boolean tow;
+    void towing(boolean on) {
+        tow=on;
+        if(!on) return;
+        for(var s:stations) if(s instanceof Station.Errand e && (e.job==Station.Errand.Job.TIE || e.job==Station.Errand.Job.UNTIE)) { e.over=true; if(e.worker!=null) e.worker.leave(); }
+        if(hawser!=null) CrewRig.castOff(level,hawser);
+        hawser=null;
+    }
     List<BlockPos> bollards() { return bollards; }
     Station.Pump pump() { for(var s:stations) if(s instanceof Station.Pump p) return p; return null; }
     /** People without a post still behave like people: they look at the enemy, shoot from the rail or stroll about. */
