@@ -4,8 +4,9 @@
 
 A 0.13.0, em `navios-tripulados`, traz `frota-npc` (`0f7008b`, com `manobras-e-velas` `2af41d9` dentro) e `agua-viva` (`137e293`) pra cima da 0.10.0. Guias: [frota](../FROTA_NPC.md), [manobras e velas](../MANOBRAS_E_VELAS.md), [água viva](../AGUA_VIVA.md). O código Java juntou sozinho. O que mudou depois foi pra uma parte reagir à outra:
 
-- **Capitão e água viva.** `SeaPilot.weather` só conhecia a onda gigante e o redemoinho. `slap` olha a água viva em volta do navio, a cada passo do piloto e só quando ela passa de 1,2 bloco (1,7 em navio de 24 blocos ou mais), acha de onde vem a crista e vira a ponta mais próxima pra ela. Quem está ancorado, encostando ou amarrado não larga o que faz.
+- **Capitão e água viva.** `SeaPilot.weather` só conhecia a onda gigante e o redemoinho. `slap` olha a água viva em volta do navio, a cada passo do piloto e só quando ela passa de 1,2 bloco (1,7 em navio de 24 blocos ou mais, e 1,3 a mais pra quem está atirando, que não larga a bordada por qualquer marola), acha de onde vem a crista e vira a ponta mais próxima pra ela. Quem está ancorado, encostando ou amarrado não larga o que faz.
 - **Navio pequeno e onda gigante.** Os cascos novos são leves e saltavam até 10 blocos da crista. `spray` tira até 23% da subida por tique de quem já está todo fora da água. Quem ainda toca nela continua com 14%.
+- **Navio longe na onda gigante.** O desenho do mar ia baixando nos últimos 32 blocos da distância de visão, e um navio ali parecia no ar. A onda gigante agora só baixa nos últimos 12.
 - **Quem mexe a água.** `WaterBodies` aceita 16 cascos. Com mais que isso valem os mais perto de algum jogador.
 - **Casco furado no ar.** Navio com água no porão e sem tocar o mar dividia zero por zero no bloco da água viva em `NavalPhysics`.
 - **Amarrado com o mar batendo.** Um cabo entre dois cascos passa por uma vaga de lado, uma pancada entre os dois e a onda gigante sem soltar.
@@ -15,7 +16,16 @@ A 0.13.0, em `navios-tripulados`, traz `frota-npc` (`0f7008b`, com `manobras-e-v
 
 GitHub Actions, 4 núcleos, sem placa de vídeo. Ensaio `junto:tudo`: dez navios, oito com tripulação (do bote ao galeão), seis gigantes batendo, onda gigante e redemoinho.
 
-@@MEDIDAS@@
+| O que | Mediana | 95% dos tiques | Pico |
+| --- | --- | --- | --- |
+| Oito tripulações | 0,94 ms | 1,75 ms | 1,97 ms |
+| Seis gigantes | 0,06 ms | 0,11 ms | 0,14 ms |
+| Água viva, na parte que o jogo espera | 0,15 ms | 0,18 ms | 0,18 ms |
+| Servidor inteiro, mar vazio | 1,5 ms | 5,9 ms | 56,6 ms |
+| Servidor inteiro, tudo ligado sem a água viva | 13,3 ms | 17,7 ms | 30,9 ms |
+| Servidor inteiro, tudo ligado com a água viva | 14,1 ms | 20,5 ms | 33,3 ms |
+
+O resto da conta da água, até 4,5 ms, roda ao lado do jogo em outro núcleo. As máquinas da nuvem variam: a mesma cena deu 10,9 ms numa e 14,4 ms noutra. Perto de metade do tempo (42% a 57%) é o Sable movendo os navios, e de 25% a 36% é o Sable Seas.
 
 ### Ensaios novos
 
@@ -23,7 +33,20 @@ GitHub Actions, 4 núcleos, sem placa de vídeo. Ensaio `junto:tudo`: dez navios
 - `navios+agua`, `casco+agua` e `manobras+agua` repetem os ensaios de cada parte com `sableseas.waterEverywhere`, que mexe a água do mar inteiro mesmo sem jogador perto.
 - `encontro:encontro_armada_onda`, `encontro_krakhul_onda` e `encontro_baleia_onda`, em cliente.
 
-@@RODADA@@
+### A rodada de 25/12/2026
+
+130 trabalhos no mesmo código (`e3d8724f`), 128 verdes. Os dois que falharam e o que saiu dali:
+
+- `monstros:tripulado_cipactra`: o pirata errou os três tiros e não voltou a atirar. O capitão virava a proa pra cada marola do bicho, e isso tirava a bordada da mira. Quem está atirando agora só faz isso com vaga grande, e os ensaios de tripulação, combate e abordagem rodaram de novo.
+- `praia:soltos,barco,obra`: os ensaios de praia, da água e da junção rodavam também os 48 da frota, num mar que não é o deles. Cada um roda só os seus.
+
+Depois disso entrou a onda gigante inteira até a borda do que é desenhado (`OceanRenderer`), com as cenas do cliente repetidas.
+
+### Limites da 0.13.0
+
+- Atrás da crista da onda gigante o mar cai mais rápido que o navio. Ainda há saltos de até uns 8 blocos.
+- Canoa aberta pode encher e afundar na onda gigante. Um drakkar encostado no galeão pra abordar virou numa das rodadas, porque os dois cascos bateram na crista.
+- Com quatro monstros batendo ao mesmo tempo, um navio pode perder a tripulação inteira.
 
 # A primeira junção: casco, navios, ondas e monstros
 

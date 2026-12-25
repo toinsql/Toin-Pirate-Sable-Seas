@@ -158,9 +158,9 @@ public final class JointScenes {
     private static void health(ServerLevel l,String when) {
         for(var s:fleet) say(String.format(Locale.ROOT,"%s: %s %s, gente %d, a %.0f graus, agua %.2f, mar vivo %.2f",when,s.definition().map(ResourceLocation::getPath).orElse("?"),s.mood(),s.crew().size(),s.active()?tilt(s):-1,s.flooding(),com.toin.piratesableseas.water.LiveWater.height(l,s.position().x,s.position().z,l.getGameTime())));
     }
-    /** Six kinds of ship, each with its crew, over the giant wave. */
+    /** Six kinds of ship, each with its crew, over the giant wave. None of them is out to board another: two hulls against each other roll over. */
     private static void armada() {
-        at(140,l->{ sail(l,"galleon",0,8,90); sail(l,"longship",4,-26,90); sail(l,"junk",-6,44,90); sail(l,"canoe",30,-8,90); sail(l,"tug",34,24,90); sail(l,"dhow",44,-34,90); });
+        at(140,l->{ sail(l,"galleon",0,8,90); sail(l,"solo",4,-26,90); sail(l,"junk",-6,44,90); sail(l,"canoe",30,-8,90); sail(l,"tug",34,24,90); sail(l,"dhow",44,-34,90); });
         // They make for the wave, and the camera keeps up. Beyond the edge of what is drawn a ship has no water under it.
         look(141,()->middle().add(34,21,-58),()->middle().add(0,6,0));
         shot(340,"antes");
