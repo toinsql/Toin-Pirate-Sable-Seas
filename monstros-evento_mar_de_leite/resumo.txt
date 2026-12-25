@@ -1,40 +1,41 @@
-[19:01:13] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
-[19:01:13] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
-[19:01:13] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
-[19:01:13] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
-[19:01:13] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
-[19:01:13] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
-[19:01:13] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
-[19:01:13] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
-[19:01:13] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
-[19:01:13] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
-[19:01:13] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
-[19:01:14] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
-[19:01:31] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[01:55:42] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[01:55:42] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
+[01:55:43] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[01:55:43] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
+[01:55:43] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
+[01:55:43] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
+[01:55:43] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
+[01:55:43] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
+[01:55:43] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
+[01:55:43] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
+[01:55:43] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
+[01:55:43] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[01:56:00] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
 MONSTROS evento_mar_de_leite mar em BlockPos{x=1866, y=63, z=3}
+MONSTROS evento_mar_de_leite mar acordado em 478 tiques
 MONSTROS evento_mar_de_leite PASS começou (mar_de_leite)
-MONSTROS evento_mar_de_leite evento 8 a 0 blocos, custo 16us, tick 44.1ms, navio y 63.7 blocos 1307 água 0.00 mobs 0 jogador 1870, 81, 5
-MONSTROS evento_mar_de_leite evento 68 a 0 blocos, custo 104us, tick 28.5ms, navio y 63.9 blocos 1307 água 0.00 mobs 0 jogador 1870, 70, 5
-MONSTROS evento_mar_de_leite foto dentro00_60 fps 2 vertices 0 desenho 0us, 33 soltos, 0 formas
-MONSTROS evento_mar_de_leite evento 128 a 0 blocos, custo 98us, tick 24.4ms, navio y 63.9 blocos 1307 água 0.00 mobs 0 jogador 1876, 65, 10
-MONSTROS evento_mar_de_leite foto dentro01_140 fps 4 vertices 0 desenho 0us, 264 soltos, 0 formas
-MONSTROS evento_mar_de_leite evento 188 a 0 blocos, custo 61us, tick 27.0ms, navio y 64.0 blocos 1307 água 0.00 mobs 0 jogador 1882, 65, 15
-MONSTROS evento_mar_de_leite evento 248 a 0 blocos, custo 235us, tick 29.5ms, navio y 64.0 blocos 1307 água 0.00 mobs 6 jogador 1888, 65, 21
-MONSTROS evento_mar_de_leite foto dentro02_240 fps 0 vertices 0 desenho 0us, 581 soltos, 42 formas
-MONSTROS evento_mar_de_leite evento 308 a 0 blocos, custo 670us, tick 30.4ms, navio y 63.9 blocos 1307 água 0.00 mobs 6 jogador 1894, 65, 26
-MONSTROS evento_mar_de_leite foto dentro03_360 fps 3 vertices 0 desenho 74us, 632 soltos, 34 formas
-MONSTROS evento_mar_de_leite evento 368 a 0 blocos, custo 253us, tick 30.6ms, navio y 63.8 blocos 1307 água 0.00 mobs 6 jogador 1900, 65, 31
-MONSTROS evento_mar_de_leite evento 428 a 0 blocos, custo 106us, tick 31.3ms, navio y 63.8 blocos 1307 água 0.00 mobs 6 jogador 1907, 65, 36
-MONSTROS evento_mar_de_leite evento 488 a 0 blocos, custo 141us, tick 30.7ms, navio y 63.8 blocos 1307 água 0.00 mobs 6 jogador 1914, 65, 40
-MONSTROS evento_mar_de_leite foto dentro04_520 fps 2 vertices 9984 desenho 16669us, 629 soltos, 12 formas
-MONSTROS evento_mar_de_leite evento 548 a 0 blocos, custo 81us, tick 31.0ms, navio y 63.8 blocos 1307 água 0.00 mobs 6 jogador 1921, 65, 44
-MONSTROS evento_mar_de_leite evento 608 a 0 blocos, custo 134us, tick 30.4ms, navio y 63.9 blocos 1307 água 0.00 mobs 6 jogador 1928, 65, 49
-MONSTROS evento_mar_de_leite evento 668 a 0 blocos, custo 60us, tick 30.1ms, navio y 63.8 blocos 1307 água 0.00 mobs 6 jogador 1935, 65, 53
-MONSTROS evento_mar_de_leite foto dentro05_700 fps 5 vertices 4992 desenho 868us, 617 soltos, 0 formas
-MONSTROS evento_mar_de_leite evento 728 a 0 blocos, custo 144us, tick 30.4ms, navio y 63.8 blocos 1307 água 0.00 mobs 6 jogador 1942, 65, 56
-MONSTROS evento_mar_de_leite evento 788 a 0 blocos, custo 56us, tick 26.6ms, navio y 63.7 blocos 1307 água 0.00 mobs 6 jogador 1949, 65, 59
-MONSTROS evento_mar_de_leite evento 848 a 0 blocos, custo 64us, tick 28.2ms, navio y 63.7 blocos 1307 água 0.00 mobs 6 jogador 1956, 65, 61
-MONSTROS evento_mar_de_leite foto dentro06_900 fps 5 vertices 0 desenho 8us, 630 soltos, 1 formas
-MONSTROS evento_mar_de_leite foto fora0 fps 5 vertices 0 desenho 0us, 647 soltos, 0 formas
-MONSTROS evento_mar_de_leite no fim: blocos 1307 -> 1307, água 0.00 -> 0.00
-MONSTROS evento_mar_de_leite foto fora1 fps 2 vertices 4992 desenho 795us, 638 soltos, 0 formas
+MONSTROS evento_mar_de_leite evento 8 a 0 blocos, custo 56us, tick 34.7ms, navio y 63.9 blocos 1308 água 0.00 mobs 0 jogador 1870, 86, 5
+MONSTROS evento_mar_de_leite foto dentro00_60 fps 2 vertices 0 desenho 0us, 46 soltos, 0 formas
+MONSTROS evento_mar_de_leite evento 68 a 3 blocos, custo 93us, tick 31.1ms, navio y 63.7 blocos 1308 água 0.00 mobs 0 jogador 1870, 65, 5
+MONSTROS evento_mar_de_leite evento 128 a 0 blocos, custo 57us, tick 31.4ms, navio y 63.7 blocos 1308 água 0.00 mobs 0 jogador 1878, 65, 8
+MONSTROS evento_mar_de_leite foto dentro01_140 fps 3 vertices 0 desenho 0us, 278 soltos, 0 formas
+MONSTROS evento_mar_de_leite evento 188 a 0 blocos, custo 74us, tick 27.4ms, navio y 63.8 blocos 1308 água 0.00 mobs 0 jogador 1885, 65, 11
+MONSTROS evento_mar_de_leite foto dentro02_240 fps 0 vertices 0 desenho 0us, 484 soltos, 30 formas
+MONSTROS evento_mar_de_leite evento 248 a 0 blocos, custo 83us, tick 27.4ms, navio y 63.8 blocos 1308 água 0.00 mobs 6 jogador 1893, 65, 13
+MONSTROS evento_mar_de_leite evento 308 a 0 blocos, custo 408us, tick 29.5ms, navio y 63.7 blocos 1308 água 0.00 mobs 6 jogador 1901, 65, 16
+MONSTROS evento_mar_de_leite foto dentro03_360 fps 3 vertices 0 desenho 13us, 643 soltos, 37 formas
+MONSTROS evento_mar_de_leite evento 368 a 0 blocos, custo 189us, tick 32.6ms, navio y 63.6 blocos 1308 água 0.00 mobs 6 jogador 1908, 65, 19
+MONSTROS evento_mar_de_leite evento 428 a 0 blocos, custo 78us, tick 30.3ms, navio y 63.7 blocos 1308 água 0.00 mobs 6 jogador 1916, 65, 21
+MONSTROS evento_mar_de_leite evento 488 a 0 blocos, custo 185us, tick 25.8ms, navio y 63.8 blocos 1308 água 0.00 mobs 6 jogador 1924, 65, 24
+MONSTROS evento_mar_de_leite foto dentro04_520 fps 5 vertices 0 desenho 12us, 652 soltos, 9 formas
+MONSTROS evento_mar_de_leite evento 548 a 0 blocos, custo 210us, tick 27.9ms, navio y 64.0 blocos 1308 água 0.00 mobs 6 jogador 1931, 65, 26
+MONSTROS evento_mar_de_leite evento 608 a 0 blocos, custo 85us, tick 23.9ms, navio y 64.1 blocos 1308 água 0.00 mobs 6 jogador 1938, 65, 29
+MONSTROS evento_mar_de_leite evento 668 a 0 blocos, custo 37us, tick 20.5ms, navio y 63.9 blocos 1308 água 0.00 mobs 6 jogador 1946, 65, 32
+MONSTROS evento_mar_de_leite foto dentro05_700 fps 7 vertices 0 desenho 11us, 658 soltos, 0 formas
+MONSTROS evento_mar_de_leite evento 728 a 0 blocos, custo 35us, tick 19.8ms, navio y 63.7 blocos 1308 água 0.00 mobs 6 jogador 1953, 65, 35
+MONSTROS evento_mar_de_leite evento 788 a 0 blocos, custo 56us, tick 16.5ms, navio y 63.6 blocos 1308 água 0.00 mobs 6 jogador 1960, 65, 37
+MONSTROS evento_mar_de_leite evento 848 a 0 blocos, custo 27us, tick 11.5ms, navio y 63.7 blocos 1308 água 0.00 mobs 6 jogador 1968, 65, 39
+MONSTROS evento_mar_de_leite foto dentro06_900 fps 4 vertices 4992 desenho 19745us, 670 soltos, 0 formas
+MONSTROS evento_mar_de_leite foto fora0 fps 4 vertices 4992 desenho 5421us, 650 soltos, 0 formas
+MONSTROS evento_mar_de_leite no fim: blocos 1308 -> 1308, água 0.00 -> 0.00
+MONSTROS evento_mar_de_leite foto fora1 fps 4 vertices 4992 desenho 48538us, 652 soltos, 0 formas
