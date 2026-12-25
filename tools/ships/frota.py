@@ -9,7 +9,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from estaleiro import CREATE, MC, RIG, Yard  # noqa: E402
+from estaleiro import CREATE, MC, RIG, State, Yard  # noqa: E402
 
 FLEET = {}
 
@@ -20,23 +20,23 @@ def ship(f):
 
 
 def log(name, axis='z'):
-    return name, {'axis': axis}
+    return name, State(axis=axis)
 
 
 def slab(name, kind='bottom'):
-    return name + '_slab', {'type': kind, 'waterlogged': False}
+    return name + '_slab', State(type=kind, waterlogged=False)
 
 
 def stair(name, facing, half='bottom'):
-    return name + '_stairs', {'facing': facing, 'half': half, 'shape': 'straight', 'waterlogged': False}
+    return name + '_stairs', State(facing=facing, half=half, shape='straight', waterlogged=False)
 
 
 def door(name, facing, half='bottom', opened=False):
-    return name + '_trapdoor', {'facing': facing, 'half': half, 'open': opened, 'powered': False, 'waterlogged': False}
+    return name + '_trapdoor', State(facing=facing, half=half, open=opened, powered=False, waterlogged=False)
 
 
 def lamp(kind='lantern', hanging=False):
-    return kind, {'hanging': hanging, 'waterlogged': False}
+    return kind, State(hanging=hanging, waterlogged=False)
 
 
 def fire(y, x, z, y0, kind='campfire'):

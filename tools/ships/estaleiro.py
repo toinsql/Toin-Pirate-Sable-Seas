@@ -93,6 +93,10 @@ def as_long(x, y, z):
     return nbt.Long(((x & 0x3FFFFFF) << 38) | ((z & 0x3FFFFFF) << 12) | (y & 0xFFF))
 
 
+class State(dict):
+    """Propriedades de um bloco, para vir junto do nome sem se passar por NBT."""
+
+
 class Yard:
     def __init__(self, name):
         self.name, self.blocks, self.data, self.glue, self.posts, self.marks = name, {}, {}, [], [], {}
@@ -103,6 +107,8 @@ class Yard:
     def put(self, x, y, z, name, tag=None, **props):
         if ':' not in name:
             name = MC + name
+        if isinstance(tag, State):
+            props, tag = {**tag, **props}, None
         self.blocks[x, y, z] = (name, tuple(sorted((k, str(v).lower()) for k, v in props.items())))
         self.data.pop((x, y, z), None)
         if tag is not None:
@@ -110,6 +116,8 @@ class Yard:
 
     def both(self, x, y, z, name, tag=None, **props):
         """O mesmo nos dois bordos, espelhado."""
+        if isinstance(tag, State):
+            props, tag = {**tag, **props}, None
         self.put(x, y, z, name, tag, **props)
         if x:
             self.put(-x, y, z, name, tag, **{k: SWAP.get(v, v) for k, v in props.items()})

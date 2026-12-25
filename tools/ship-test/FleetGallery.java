@@ -201,6 +201,10 @@ final class FleetGallery {
         p.setGameMode(GameType.ADVENTURE);
         return home;
     }
+    /** On deck by themselves, so the game knows which ship they stand on. Back there when a wave throws them off. */
+    private static void keep(ServerLevel l,int tick) {
+        if(tick<230 || tick%20==0 && Sailor.world(of("casa").ship,spot).distanceTo(hero(l).position())>5) aboard(l,of("casa"));
+    }
     private static void ask(ServerLevel l,String id) {
         var s=of(id);
         var p=hero(l);
@@ -219,7 +223,7 @@ final class FleetGallery {
             for(int z=box.minZ()+6;z<box.maxZ()-4;z+=4) com.toin.piratesableseas.hull.HullDamageManager.impact(l,new BlockPos(box.minX(),box.minY()+4,z),null,3,1);
             fleet.put("tug",launch(l,"tug",-44,30,-60));
         });
-        for(int t=202;t<3000;t++) { int tick=t; at(t,l->{ aboard(l,of("casa")); if(tick%40==0 && !of("tug").tow) ask(l,"tug"); }); }
+        for(int t=202;t<3000;t++) { int tick=t; at(t,l->{ keep(l,tick); if(tick%40==0 && !of("tug").tow) ask(l,"tug"); }); }
         look(201,()->of("tug"),-17,9,-19,3,2,-4);
         for(int i=0;i<44;i++) shot(500+i*50,"a"+(char)('a'+i/26)+(char)('a'+i%26));
         for(int i=0;i<24;i++) at(502+i*100,l->say("reboque "+of("tug").habits.values()+" a "+(int)of("tug").position().distanceTo(hero(l).position())+" "+ShipTrials.state(of("tug"))));
@@ -230,10 +234,10 @@ final class FleetGallery {
             home(l,"skiff",0,0);
             fleet.put("racer",launch(l,"racer",-40,34,-60));
         });
-        for(int t=202;t<1700;t++) { int tick=t; at(t,l->{ aboard(l,of("casa")); if(tick>700 && tick%40==0) ask(l,"racer"); }); }
+        for(int t=202;t<1700;t++) { int tick=t; at(t,l->{ keep(l,tick); if(tick>700 && tick%40==0) ask(l,"racer"); }); }
         look(201,()->of("racer"),-15,7,-15,1,3,3);
         for(int i=0;i<40;i++) shot(420+i*30,"a"+(char)('a'+i/26)+(char)('a'+i%26));
-        for(int i=0;i<14;i++) at(422+i*80,l->say("regata "+of("racer").habits.values()+" a "+(int)of("racer").position().distanceTo(hero(l).position())+" "+ShipTrials.state(of("racer"))));
+        for(int i=0;i<14;i++) at(422+i*80,l->say("regata "+Social.under(hero(l))+" "+of("racer").habits.values()+" a "+(int)of("racer").position().distanceTo(hero(l).position())+" "+ShipTrials.state(of("racer"))));
     }
     /** The light at sea after sunset. */
     private static void night() {
