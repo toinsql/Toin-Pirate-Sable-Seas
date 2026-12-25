@@ -20,7 +20,7 @@ O perfil só muda o desenho. `GerstnerOcean`, `SurfWater`, `LiveWater`, `SeaSwel
 
 ## Servidor
 
-- **Mar por navio.** `SeaField` lê o mar numa grade por casco, guarda por 1 a 5 tiques conforme o mar e quem está perto, e pula pedaço de casco que nem a crista alcança.
+- **Mar por navio.** `SeaField` lê o mar numa grade por casco, guarda por 1 a 3 tiques conforme o mar e quem está perto, e pula pedaço de casco que nem a crista alcança. Perto de alguém são 2 tiques, com a altura subindo no segundo. Longe são 3 com tudo parado, como na 0.13.0: subir a altura com a velocidade parada por mais tempo fazia o bote balançar 37 graus em vez de 35 e pegar um terço de água a mais (`volta:aqui+nada/cascos`, parte `compara` para ver ponto a ponto).
 - **Navio longe.** Com todos a mais de `performance.far_ships` blocos, `HullShape.few()` troca até 384 pedaços por até 48 de mesmo volume e mesmo momento. O porão seco é olhado duas vezes por segundo.
 - **Tripulação longe.** `CrewShip` em paz e longe mantém o rumo e pensa a cada 5 tiques (`performance.far_crews`).
 - **Porão.** `ShipFloodManager` manda só o que mudou. `FloodGrid.inside` evita perguntar ao mapa do casco célula por célula.
