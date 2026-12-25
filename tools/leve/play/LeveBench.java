@@ -450,14 +450,28 @@ public final class LeveBench {
             this.at=at; double a=i*.785; dx=.22*Math.cos(a); dz=.22*Math.sin(a);
             body=new FakePlayer(l,new com.mojang.authlib.GameProfile(new UUID(77,i),"Marujo"+i));
             body.setPos(at.x,at.y,at.z);
+            // Like somebody who joined: the chunks around come with the player, and every system sees one more of them.
+            body.setServerLevel(l);
+            try {
+                var list=net.minecraft.server.players.PlayerList.class.getDeclaredField("players");
+                list.setAccessible(true);
+                @SuppressWarnings("unchecked") var players=(List<ServerPlayer>)list.get(l.getServer().getPlayerList());
+                players.add(body);
+            } catch(ReflectiveOperationException e) { throw new IllegalStateException(e); }
             l.addNewPlayer(body);
-            l.getServer().getPlayerList().getPlayers().add(body);
         }
         void move(ServerLevel l) {
             if(ship!=null && !ship.ship().isRemoved()) at=ship.position().add(0,4,0); else at=at.add(dx,0,dz);
             body.setPos(at.x,at.y,at.z);
             l.getChunkSource().move(body);
         }
+    }
+    private static void quit(ServerLevel l,FakePlayer body) {
+        try {
+            var list=net.minecraft.server.players.PlayerList.class.getDeclaredField("players");
+            list.setAccessible(true);
+            ((List<?>)list.get(l.getServer().getPlayerList())).remove(body);
+        } catch(ReflectiveOperationException e) { throw new IllegalStateException(e); }
     }
     private static void crowd() {
         var kinds=List.of("corsair","galleon","junk","longship","schooner","cutter","merchant","dhow");
@@ -483,7 +497,7 @@ public final class LeveBench {
             say("navios vivos "+crowd.stream().filter(g->!g.ship.ship().isRemoved()).count()+" e "+fleet.stream().filter(CrewedShip::active).count());
             remember="servidor cheio";
         });
-        at(4020,l->{ for(var g:crowd) { l.getServer().getPlayerList().getPlayers().remove(g.body); l.removePlayerImmediately(g.body,net.minecraft.world.entity.Entity.RemovalReason.DISCARDED); } crowd.clear(); });
+        at(4020,l->{ for(var g:crowd) { quit(l,g.body); l.removePlayerImmediately(g.body,net.minecraft.world.entity.Entity.RemovalReason.DISCARDED); } crowd.clear(); });
         at(4040,l->{});
     }
 }

@@ -11,13 +11,13 @@ final class LineContact {
     private int count;
     private double next;
 
-    void resolve(Level level, BlockPos origin, LinePhysics.Span span,double now) {
-        var p=span.p;
+    /** Finds the blocks along the rope. Reads the world, so it belongs to the thread that draws. */
+    void look(Level level, BlockPos origin,double[] x,double[] y,double[] z,int length,double now) {
         if (now>=next || now<next-.25) {
             next=now+.2;
             count=0;
-            for(int i=1;i<span.count;i++) {
-                cursor.set(origin.getX()+.5+p.x[i],origin.getY()+.5+p.y[i],origin.getZ()+.5+p.z[i]);
+            for(int i=1;i<length;i++) {
+                cursor.set(origin.getX()+.5+x[i],origin.getY()+.5+y[i],origin.getZ()+.5+z[i]);
                 if (origin.equals(cursor) || !level.hasChunkAt(cursor)) continue;
                 var state=level.getBlockState(cursor);
                 if (state.isAir() || state.getBlock() instanceof RigBlock rig && rig.kind!=Rig.MAST
@@ -27,9 +27,13 @@ final class LineContact {
                         cursor.getY()-origin.getY()-.5,cursor.getZ()-origin.getZ()-.5).inflate(.025);
             }
         }
+    }
+
+    /** Keeps the rope outside of what {@link #look} found. */
+    void press(Particles p,int length) {
         for(int b=0;b<count;b++) {
             var box=bounds[b];
-            for (int i=1;i<span.count;i++) {
+            for (int i=1;i<length;i++) {
                 double x=p.x[i],y=p.y[i],z=p.z[i];
                 if (!box.contains(x,y,z)) continue;
                 double dx=x-box.minX<box.maxX-x?box.minX-x:box.maxX-x;

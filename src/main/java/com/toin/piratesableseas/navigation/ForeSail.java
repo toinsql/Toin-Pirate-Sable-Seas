@@ -3,7 +3,6 @@ package com.toin.piratesableseas.navigation;
 import com.mojang.blaze3d.vertex.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import org.joml.Vector3d;
 import static com.toin.piratesableseas.compat.aeronautics.SableSubLevelHandler.*;
 
@@ -75,17 +74,19 @@ final class ForeSail {
         var world=localToWorld(r.getLevel(),r.getBlockPos().getCenter());
         var camera=Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
         double d=world==null?camera.distanceToSqr(r.getBlockPos().getCenter()):camera.distanceToSqr(world.x,world.y,world.z);
-        solve(r,m,now,d<1024?16:d<4096?10:d<16384?6:3);
-        boolean near=d<4096;
+        int fine=com.toin.piratesableseas.client.Quality.now().cloth();
+        solve(r,m,now,d<1024?fine>=24?16:fine>=16?12:8:d<4096?fine>=16?10:6:d<16384?6:3);
+        boolean near=d<(fine>=16?4096:1024);
         spars(renderer,r,m,pose,wood,light,near);
         if(opening<.03) {
             stowed(renderer,r,pose,wood,light);
             return;
         }
-        boolean shared=r.reverse.length==0;
-        var front=source.getBuffer(CanvasTexture.get(r,r.art));
-        face(front,pose.last(),light,false,false);
-        face(shared?front:source.getBuffer(CanvasTexture.get(r,r.reverse)),pose.last(),light,true,!shared);
+        boolean shared=r.reverse.length==0,all=RigRenderer.whole(r);
+        RigBrush.spread(pose.last(),n,x,y,z,nx,ny,nz,1,0,0);
+        var front=source.getBuffer(RigRenderer.canvas(r,false));
+        RigBrush.face(front,light,n,true,1,false,all,k->shade(k,1));
+        RigBrush.face(shared?front:source.getBuffer(RigRenderer.canvas(r,true)),light,n,false,-1,!shared,all,k->shade(k,-1));
         if(near && r.kindOfSail()==ForeAft.JUNK) {
             var bamboo=source.getBuffer(RigRenderer.FABRIC);
             for(int k=1;k<=5;k++) {
@@ -140,18 +141,5 @@ final class ForeSail {
             renderer.segment(pose,vc,light,(x[a]+x[b])/2,y[a]/2+y[b]/2+lift-.19,(z[a]+z[b])/2,(x[a]+x[b])/2,y[a]/2+y[b]/2+lift+.19,(z[a]+z[b])/2,.37,0x694429);
         }
     }
-    private void face(VertexConsumer vc,PoseStack.Pose pose,int light,boolean back,boolean flip) {
-        int w=n+1;
-        for(int j=0;j<n;j++) for(int i=0;i<n;i++) {
-            int a=j*w+i,b=a+w,c=b+1,e=a+1;
-            int way=back?-1:1;
-            put(vc,pose,light,a,way,flip); put(vc,pose,light,back?b:e,way,flip); put(vc,pose,light,c,way,flip); put(vc,pose,light,back?e:b,way,flip);
-        }
-    }
-    private void put(VertexConsumer vc,PoseStack.Pose pose,int light,int k,int way,boolean flip) {
-        double u=k%(n+1)/(double)n,v=k/(n+1)/(double)n;
-        int shade=Math.clamp((int)(230+way*(24*nx[k]+34*ny[k])),158,255);
-        vc.addVertex(pose,(float)x[k],(float)y[k],(float)z[k]).setColor(shade,shade,shade,254).setUv((float)(flip?1-u:u),(float)v)
-                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose,(float)nx[k]*way,(float)ny[k]*way,(float)nz[k]*way);
-    }
+    private int shade(int k,int way) { return Math.clamp((int)(230+way*(24*nx[k]+34*ny[k])),158,255); }
 }

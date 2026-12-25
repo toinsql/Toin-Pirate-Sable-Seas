@@ -65,6 +65,7 @@ public class SableSeasMod {
         ModCreativeTabs.register(modEventBus);
 
         modContainer.registerConfig(ModConfig.Type.CLIENT, SableSeasConfig.CLIENT_SPEC);
+        modContainer.registerConfig(ModConfig.Type.CLIENT, com.toin.piratesableseas.client.Quality.SPEC, "sableseas-qualidade.toml");
         modContainer.registerConfig(ModConfig.Type.COMMON, SableSeasConfig.COMMON_SPEC);
         modContainer.registerConfig(ModConfig.Type.SERVER, SableSeasConfig.SERVER_SPEC);
 

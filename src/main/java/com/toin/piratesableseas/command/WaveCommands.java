@@ -851,10 +851,16 @@ public final class WaveCommands {
             return 0;
         }
 
-        SableSeasConfig.preset.set(preset);
+        SableSeasConfig.preset.set(GraphicsPreset.HIGH);
         try {
             SableSeasConfig.CLIENT_SPEC.save();
         } catch (Throwable ignored) {}
+        com.toin.piratesableseas.client.Quality.choose(switch (preset) {
+            case LOW -> com.toin.piratesableseas.client.Quality.Choice.FRACO;
+            case MEDIUM -> com.toin.piratesableseas.client.Quality.Choice.MEDIO;
+            case ULTRA -> com.toin.piratesableseas.client.Quality.Choice.ULTRA;
+            default -> com.toin.piratesableseas.client.Quality.Choice.BONITO;
+        });
 
         src.sendSuccess(() -> Component.literal("§a[SableSeas] Graphics quality preset set to §e" + preset.name()), false);
         return 1;

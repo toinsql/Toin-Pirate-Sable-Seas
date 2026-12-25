@@ -20,6 +20,8 @@
 #   agua:cena                   cenas da água que se move, filmadas; agua+iris:cena; agua+pacote:slug/cena
 #   encontro:cena               cenas da junção; encontro+pacote:slug/cena
 set -uo pipefail
+# Máquina de teste não tem placa de vídeo e cairia sozinha no perfil fraco. As cenas conferem o visual completo.
+export SABLESEAS_PERFIL=BONITO
 JOB=$1 kind=${1%%:*} what=
 case "$JOB" in *:*) what=${JOB#*:} ;; esac
 mkdir -p out/fotos

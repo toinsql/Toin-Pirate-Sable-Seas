@@ -66,12 +66,13 @@ public final class OceanEnvironment {
     }
 
     /** Cache lifetime for fully-resolved chunks (so player-built docks/terrain changes are picked up). */
-    private static final long STABLE_TTL_NANOS = 15_000_000_000L;
+    private static final long STABLE_TTL_NANOS = 10_000_000_000L;
     /** Short lifetime used while a neighbouring chunk is not loaded yet. */
     private static final long PARTIAL_TTL_NANOS = 750_000_000L;
-    private static final int MAX_CACHE_SIZE = 2048;
+    private static final int MAX_CACHE_SIZE = 4096;
 
-    private record Entry(byte[] data, long expiresAtNanos) {}
+    /** @param around which chunks within reach were loaded when it was worked out */
+    private record Entry(byte[] data, long expiresAtNanos, long around, long madeAtNanos) {}
 
     private static final Object CACHE_LOCK = new Object();
     private static final Long2ObjectLinkedOpenHashMap<Entry> CHUNK_CACHE = new Long2ObjectLinkedOpenHashMap<>(512);
@@ -157,6 +158,8 @@ public final class OceanEnvironment {
         LakeEnclosureScheduler.clear();
         synchronized (CACHE_LOCK) {
             CHUNK_CACHE.clear();
+            COLUMNS.clear();
+            INLAND.clear();
             LAND_CACHE.clear();
             CLIENT_LAKE_CACHE.clear();
             cacheEpoch++;
@@ -431,45 +434,82 @@ public final class OceanEnvironment {
         long now = System.nanoTime();
 
         ThreadChunkCache local = LOCAL_CHUNK.get();
-        byte[] chunkData;
-
-        if (local.epoch == cacheEpoch && local.chunkKey == chunkKey && now < local.expiresAtNanos) {
-            chunkData = local.data;
-        } else {
-            chunkData = null;
-            Entry entry = null;
-            synchronized (CACHE_LOCK) {
-                Entry e = CHUNK_CACHE.getAndMoveToLast(chunkKey);
-                if (e != null && now < e.expiresAtNanos()) {
-                    chunkData = e.data();
-                    entry = e;
-                }
-            }
-
-            if (chunkData == null) {
-                boolean[] complete = new boolean[1];
-                chunkData = computeChunkFactors(level, chunkX, chunkZ, complete);
-                long ttl = complete[0] ? STABLE_TTL_NANOS + ((chunkKey & 0x3FFL) * 4_000_000L) : PARTIAL_TTL_NANOS;
-                long expires = now + ttl;
-                synchronized (CACHE_LOCK) {
-                    while (CHUNK_CACHE.size() >= MAX_CACHE_SIZE) {
-                        CHUNK_CACHE.removeFirst();
-                    }
-                    CHUNK_CACHE.putAndMoveToLast(chunkKey, new Entry(chunkData, expires));
-                }
-                local.epoch = cacheEpoch;
-                local.chunkKey = chunkKey;
-                local.data = chunkData;
-                local.expiresAtNanos = expires;
-            } else {
-                local.epoch = cacheEpoch;
-                local.chunkKey = chunkKey;
-                local.data = chunkData;
-                local.expiresAtNanos = entry != null ? entry.expiresAtNanos() : (now + PARTIAL_TTL_NANOS);
-            }
+        if (local.epoch == cacheEpoch && local.chunkKey == chunkKey && now < local.expiresAtNanos) return local.data;
+        Entry entry;
+        synchronized (CACHE_LOCK) {
+            entry = CHUNK_CACHE.getAndMoveToLast(chunkKey);
         }
+        if (entry == null || now >= entry.expiresAtNanos()) {
+            // The thread that draws never stops for this while an older answer will do. Its own tick renews them, a few at a time.
+            if (Thread.currentThread() == patient && (entry != null || !urgent(chunkX, chunkZ))) {
+                if (WAITING.size() < MAX_CACHE_SIZE) WAITING.add(ChunkPos.asLong(chunkX, chunkZ));
+                return entry != null ? entry.data() : ALL_ZERO;
+            }
+            entry = renew(level, chunkX, chunkZ, chunkKey, entry, now);
+        }
+        local.epoch = cacheEpoch;
+        local.chunkKey = chunkKey;
+        local.data = entry.data();
+        local.expiresAtNanos = entry.expiresAtNanos();
+        return entry.data();
+    }
 
-        return chunkData;
+    private static Entry renew(BlockGetter level, int chunkX, int chunkZ, long chunkKey, Entry old, long now) {
+        long around = loadedAround(level, chunkX, chunkZ);
+        boolean complete = around == ALL_AROUND;
+        byte[] data;
+        long made = now;
+        if (old != null && !complete && old.around() == around && now - old.madeAtNanos() < STABLE_TTL_NANOS) {
+            // Nothing arrived since. The edge of the loaded world stays unfinished for as long as nobody moves.
+            data = old.data();
+            made = old.madeAtNanos();
+        } else {
+            data = computeChunkFactors(level, chunkX, chunkZ, complete, chunkKey, now);
+        }
+        long ttl = complete ? STABLE_TTL_NANOS + ((chunkKey & 0x3FFL) * 4_000_000L) : PARTIAL_TTL_NANOS;
+        Entry entry = new Entry(data, now + ttl, around, made);
+        synchronized (CACHE_LOCK) {
+            while (CHUNK_CACHE.size() >= MAX_CACHE_SIZE) CHUNK_CACHE.removeFirst();
+            CHUNK_CACHE.putAndMoveToLast(chunkKey, entry);
+        }
+        return entry;
+    }
+
+    /** The thread that draws the game, and the chunks whose answer it wants to be renewed. */
+    private static volatile Thread patient;
+    private static final it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet WAITING = new it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet();
+    private static int eyeX, eyeZ;
+    private static final int RENEWALS_PER_TICK = 6;
+
+    /** Right around the player the water must answer at once: they swim in it. */
+    private static boolean urgent(int chunkX, int chunkZ) {
+        return Math.abs(chunkX - eyeX) <= 2 && Math.abs(chunkZ - eyeZ) <= 2;
+    }
+
+    /** Called once per client tick from the thread that draws. The nearest chunks go first. */
+    public static void renewClient(Level level, double x, double z) {
+        patient = level == null ? null : Thread.currentThread();
+        if (level == null) { WAITING.clear(); return; }
+        eyeX = Mth.floor(x) >> 4;
+        eyeZ = Mth.floor(z) >> 4;
+        if (WAITING.isEmpty()) return;
+        long salt = dimensionSalt(level), now = System.nanoTime();
+        for (int done = 0; done < RENEWALS_PER_TICK && !WAITING.isEmpty(); done++) {
+            long best = 0;
+            int nearest = Integer.MAX_VALUE;
+            for (var it = WAITING.iterator(); it.hasNext();) {
+                long key = it.nextLong();
+                int dx = ChunkPos.getX(key) - eyeX, dz = ChunkPos.getZ(key) - eyeZ, d = dx * dx + dz * dz;
+                if (d < nearest) { nearest = d; best = key; }
+            }
+            WAITING.remove(best);
+            int cx = ChunkPos.getX(best), cz = ChunkPos.getZ(best);
+            if (!isLoaded(level, cx << 4, cz << 4)) continue;
+            long key = (((long) cx) << 32) ^ (cz & 0xFFFFFFFFL) ^ (salt * 0x9E3779B97F4A7C15L);
+            Entry old;
+            synchronized (CACHE_LOCK) { old = CHUNK_CACHE.get(key); }
+            if (old == null || now >= old.expiresAtNanos()) renew(level, cx, cz, key, old, now);
+        }
     }
 
     /** Fill one frame's foam grid from the same per-chunk shore cache as the scalar path. */
@@ -706,7 +746,100 @@ public final class OceanEnvironment {
         return 0L;
     }
 
-    private static byte[] computeChunkFactors(BlockGetter level, int chunkX, int chunkZ, boolean[] complete) {
+    /** One bit for each chunk within reach that is there, and all of them for {@link #ALL_AROUND}. */
+    private static long loadedAround(BlockGetter level, int chunkX, int chunkZ) {
+        Level world = getLevel(level);
+        BlockGetter from = world != null ? world : level;
+        int reach = Mth.ceil(Math.ceil(falloffRadius) / 16.0), bit = 0;
+        long around = 0;
+        boolean all = true;
+        for (int cx = -reach; cx <= reach; cx++)
+            for (int cz = -reach; cz <= reach; cz++, bit++) {
+                if (isLoaded(from, chunkX + cx << 4, chunkZ + cz << 4)) around ^= Long.rotateLeft(0x9E3779B97F4A7C15L, bit) ^ 1L << (bit & 63);
+                else all = false;
+            }
+        return all ? ALL_AROUND : around == ALL_AROUND ? 1 : around;
+    }
+    private static final long ALL_AROUND = Long.MIN_VALUE;
+
+    /**
+     * What the columns of one chunk mean for the waves in and around it. Nine chunks ask for each of them.
+     * @param contact solid coast, one bit per column: no water at seaY-1, or solid at seaY (blocks higher above the water do not flatten it)
+     * @param roof null under open sky, else the gap under the lowest thing over each column, as a distance
+     */
+    private record Columns(long[] contact, float[] roof, long madeAtNanos) {
+        boolean contact(int x, int z) { return contact != null && (contact[x >> 2] >>> ((x & 3) << 4 | z) & 1) != 0; }
+    }
+    private static final long COLUMNS_TTL_NANOS = 7_000_000_000L;
+    private static final Long2ObjectLinkedOpenHashMap<Columns> COLUMNS = new Long2ObjectLinkedOpenHashMap<>(512);
+    /** Chunks with no ocean in or around them. Biomes stay, the water in them may not. */
+    private static final it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet INLAND = new it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet(512);
+
+    private static Columns columns(BlockGetter level, int chunkX, int chunkZ, long salt, long now) {
+        long key = (((long) chunkX) << 32) ^ (chunkZ & 0xFFFFFFFFL) ^ (salt * 0x9E3779B97F4A7C15L);
+        synchronized (CACHE_LOCK) {
+            Columns known = COLUMNS.getAndMoveToLast(key);
+            if (known != null && now - known.madeAtNanos() < COLUMNS_TTL_NANOS) return known;
+        }
+        BlockGetter column = stored(level, chunkX, chunkZ);
+        if (column == null) return null;
+        Columns fresh = scan(level, column, chunkX << 4, chunkZ << 4, now);
+        synchronized (CACHE_LOCK) {
+            while (COLUMNS.size() >= MAX_CACHE_SIZE) COLUMNS.removeFirst();
+            COLUMNS.putAndMoveToLast(key, fresh);
+        }
+        return fresh;
+    }
+
+    private static Columns scan(BlockGetter level, BlockGetter column, int originX, int originZ, long now) {
+        int seaY = (int) Math.round(GerstnerOcean.getSeaLevel());
+        BlockPos.MutableBlockPos pos = THREAD_POS.get();
+        long[] contact = null;
+        float[] roof = null;
+        for (int x = 0; x < 16; x++) {
+            for (int z = 0; z < 16; z++) {
+                int wx = originX + x, wz = originZ + z;
+                boolean solid = !column.getFluidState(pos.set(wx, seaY - 1, wz)).is(FluidTags.WATER);
+                if (!solid) {
+                    BlockState above = column.getBlockState(pos.set(wx, seaY, wz));
+                    solid = !above.isAir() && above.blocksMotion() && !above.getFluidState().is(FluidTags.WATER);
+                }
+                if (solid) {
+                    if (contact == null) contact = new long[4];
+                    contact[x >> 2] |= 1L << ((x & 3) << 4 | z);
+                    continue;
+                }
+                float clear = clearance(level, column, wx, seaY, wz, pos);
+                if (clear < SHELTER_HEIGHT) {
+                    if (roof == null) {
+                        roof = new float[256];
+                        java.util.Arrays.fill(roof, SHELTER_REACH);
+                    }
+                    // Expressed as distance so the same transform spreads it smoothly around the structure.
+                    roof[x << 4 | z] = clear / SHELTER_HEIGHT * SHELTER_REACH;
+                }
+            }
+        }
+        return new Columns(contact, roof, now);
+    }
+
+    private static boolean oceanNear(BlockGetter level, BlockGetter queryLevel, int originX, int originZ, int seaY) {
+        BlockPos.MutableBlockPos pos = THREAD_POS.get();
+        // Biome probe across the chunk; if not found inside, check the surrounding 2-chunk radius
+        for (int px = 0; px <= 16; px += 4)
+            for (int pz = 0; pz <= 16; pz += 4)
+                if (ocean(level, queryLevel, pos.set(originX + Math.min(15, px), seaY - 1, originZ + Math.min(15, pz)))) return true;
+        for (int px = -16; px <= 32; px += 16)
+            for (int pz = -16; pz <= 32; pz += 16)
+                if (ocean(level, queryLevel, pos.set(originX + px, seaY - 1, originZ + pz))) return true;
+        return false;
+    }
+
+    private static boolean ocean(BlockGetter level, BlockGetter queryLevel, BlockPos pos) {
+        return isOceanBiome(level, pos) || queryLevel != level && isOceanBiome(queryLevel, pos);
+    }
+
+    private static byte[] computeChunkFactors(BlockGetter level, int chunkX, int chunkZ, boolean complete, long chunkKey, long now) {
         int originX = chunkX << 4;
         int originZ = chunkZ << 4;
         int seaY = (int) Math.round(GerstnerOcean.getSeaLevel());
@@ -715,130 +848,61 @@ public final class OceanEnvironment {
 
         Level world = getLevel(level);
         BlockGetter queryLevel = (world != null) ? world : level;
-
-        // Neighbouring chunks within the scan radius must be loaded to give a trustworthy answer.
-        boolean neighboursLoaded = true;
-        int chunkRadius = (int) Math.ceil(scanDist / 16.0);
-        for (int cx = -chunkRadius; cx <= chunkRadius && neighboursLoaded; cx++) {
-            for (int cz = -chunkRadius; cz <= chunkRadius; cz++) {
-                if (!isLoaded(queryLevel, originX + (cx << 4), originZ + (cz << 4))) {
-                    neighboursLoaded = false;
-                    break;
-                }
-            }
-        }
-        complete[0] = neighboursLoaded;
-
         BlockPos.MutableBlockPos pos = THREAD_POS.get();
 
-        // Biome probe across the chunk; if not found inside, check the surrounding 2-chunk radius
-        int oceanProbes = 0;
-        for (int px = 0; px <= 16; px += 4) {
-            int qx = Math.min(15, px);
-            for (int pz = 0; pz <= 16; pz += 4) {
-                int qz = Math.min(15, pz);
-                pos.set(originX + qx, seaY - 1, originZ + qz);
-                if (isOceanBiome(level, pos) || isOceanBiome(queryLevel, pos)) {
-                    oceanProbes++;
-                }
+        boolean inland;
+        synchronized (CACHE_LOCK) { inland = INLAND.contains(chunkKey); }
+        if (!inland && !oceanNear(level, queryLevel, originX, originZ, seaY)) {
+            inland = true;
+            if (complete) synchronized (CACHE_LOCK) {
+                if (INLAND.size() >= MAX_CACHE_SIZE) INLAND.removeFirstLong();
+                INLAND.add(chunkKey);
             }
         }
-        if (oceanProbes == 0) {
-            for (int px = -16; px <= 32; px += 16) {
-                for (int pz = -16; pz <= 32; pz += 16) {
-                    pos.set(originX + px, seaY - 1, originZ + pz);
-                    if (isOceanBiome(level, pos) || isOceanBiome(queryLevel, pos)) {
-                        oceanProbes++;
-                    }
-                }
-            }
-        }
-        if (oceanProbes == 0) {
+        if (inland) {
             // Failsafe: if water is present across the probe lattice at sea level in the Overworld, treat as ocean
             int waterProbes = 0;
-            for (int px = 0; px <= 16; px += 4) {
-                int qx = Math.min(15, px);
-                for (int pz = 0; pz <= 16; pz += 4) {
-                    int qz = Math.min(15, pz);
-                    pos.set(originX + qx, seaY - 1, originZ + qz);
-                    var column = stored(queryLevel, pos.getX() >> 4, pos.getZ() >> 4);
-                    if (column != null && column.getFluidState(pos).is(FluidTags.WATER)) {
-                        waterProbes++;
-                    }
-                }
-            }
-            if (waterProbes >= 15) {
-                oceanProbes = waterProbes;
-            }
-        }
-        if (oceanProbes == 0) {
-            return ALL_ZERO;
+            var column = stored(queryLevel, chunkX, chunkZ);
+            for (int px = 0; px <= 16 && column != null; px += 4)
+                for (int pz = 0; pz <= 16; pz += 4)
+                    if (column.getFluidState(pos.set(originX + Math.min(15, px), seaY - 1, originZ + Math.min(15, pz))).is(FluidTags.WATER)) waterProbes++;
+            if (waterProbes < 15) return ALL_ZERO;
         }
 
-        // Contact mask around (and slightly beyond) the chunk:
-        // A column is a contact column if physical solid coast: no water at seaY-1, or solid at seaY (blocks higher above the water do not flatten it).
-        int size = 16 + 2 * scanDist;
-        boolean[] boundary = new boolean[size * size];
-        boolean anyContact = false;
-        float[] roof = null;
+        // Contact mask around (and slightly beyond) the chunk
+        int size = 16 + 2 * scanDist, reach = Mth.ceil(scanDist / 16.0), span = 2 * reach + 1;
+        Columns[] near = new Columns[span * span];
+        boolean anyContact = false, anyRoof = false;
+        long salt = dimensionSalt(level);
+        for (int cx = 0; cx < span; cx++)
+            for (int cz = 0; cz < span; cz++) {
+                Columns c = columns(queryLevel, chunkX + cx - reach, chunkZ + cz - reach, salt, now);
+                near[cx * span + cz] = c;
+                if (c == null) continue;
+                anyContact |= c.contact() != null;
+                anyRoof |= c.roof() != null;
+            }
 
-        BlockGetter column = null;
-        int columnX = Integer.MIN_VALUE, columnZ = 0;
+        // Fast path: if no contact anywhere in mask, open ocean is guaranteed 100% full waves
+        if (!anyContact && !anyRoof) return ALL_ONE;
+
+        float INF = 1e6f;
+        float[] dist = new float[size * size], roof = null;
+        if (anyRoof) roof = new float[size * size];
+        int edge = reach * 16 - scanDist;
         for (int mx = 0; mx < size; mx++) {
+            int ax = mx + edge;
             for (int mz = 0; mz < size; mz++) {
-                int wx = originX - scanDist + mx;
-                int wz = originZ - scanDist + mz;
-
-                if (wx >> 4 != columnX || wz >> 4 != columnZ) {
-                    columnX = wx >> 4;
-                    columnZ = wz >> 4;
-                    column = stored(queryLevel, columnX, columnZ);
-                }
-                if (column == null) {
-                    continue;
-                }
-
-                pos.set(wx, seaY - 1, wz);
-                if (!column.getFluidState(pos).is(FluidTags.WATER)) {
-                    boundary[mx * size + mz] = true;
-                    anyContact = true;
-                    continue;
-                }
-
-                pos.set(wx, seaY, wz);
-                BlockState stateSea = column.getBlockState(pos);
-                if (stateSea.blocksMotion() && !stateSea.getFluidState().is(FluidTags.WATER)) {
-                    boundary[mx * size + mz] = true;
-                    anyContact = true;
-                    continue;
-                }
-
-                float clear = clearance(queryLevel, column, wx, seaY, wz, pos);
-                if (clear < SHELTER_HEIGHT) {
-                    if (roof == null) {
-                        roof = new float[size * size];
-                        java.util.Arrays.fill(roof, SHELTER_REACH);
-                    }
-                    // Expressed as distance so the same transform spreads it smoothly around the structure.
-                    roof[mx * size + mz] = clear / SHELTER_HEIGHT * SHELTER_REACH;
-                }
+                int az = mz + edge;
+                Columns c = near[(ax >> 4) * span + (az >> 4)];
+                dist[mx * size + mz] = c != null && c.contact(ax & 15, az & 15) ? 0 : INF;
+                if (roof != null) roof[mx * size + mz] = c == null || c.roof() == null ? SHELTER_REACH : c.roof()[(ax & 15) << 4 | az & 15];
             }
         }
 
         double curFlat = flatRadius;
         double curBlend = blendWidth;
         double curMin = minFactor;
-
-        // Fast path: if no contact anywhere in mask, open ocean is guaranteed 100% full waves
-        if (!anyContact && roof == null) {
-            return ALL_ONE;
-        }
-
-        float[] dist = new float[size * size];
-        float INF = 1e6f;
-        for (int i = 0; i < boundary.length; i++) {
-            dist[i] = boundary[i] ? 0.0f : INF;
-        }
 
         spread(dist, size);
         if (roof != null) spread(roof, size);

@@ -10,6 +10,8 @@ import net.minecraft.resources.ResourceLocation;
 /** UVs cover a whole piece of sailcloth. The stitch spacing stays close to 16 texels per metre. */
 final class CanvasTexture {
     private static final LinkedHashMap<Key,ResourceLocation> CACHE=new LinkedHashMap<>(32,.75f,true);
+    /** Goes up whenever pictures are thrown away, so nobody keeps drawing with one of them. */
+    static int dropped;
     private record Key(int width,int height,int tint,int fabric,int damage,int tear,byte[] art) {
         @Override public boolean equals(Object o) {
             return o instanceof Key k && k.width==width && k.height==height && k.tint==tint &&
@@ -25,7 +27,7 @@ final class CanvasTexture {
         var id=CACHE.get(key);
         if (id==null) {
             var manager=Minecraft.getInstance().getTextureManager();
-            if (CACHE.size()>=96) manager.release(CACHE.pollFirstEntry().getValue());
+            if (CACHE.size()>=96) { manager.release(CACHE.pollFirstEntry().getValue()); dropped++; }
             id=manager.register("sableseas_canvas",bake(key));
             CACHE.put(key,id);
         }
@@ -36,11 +38,14 @@ final class CanvasTexture {
         var manager=Minecraft.getInstance().getTextureManager();
         CACHE.values().forEach(manager::release);
         CACHE.clear();
+        dropped++;
     }
 
     private static DynamicTexture bake(Key k) {
         int size=(int)Math.sqrt(k.art.length/3);
-        int w=Math.max(size,k.width*16),h=Math.max(size,k.height*16);
+        // A small memory gets eight threads to the metre instead of sixteen. Painted sails keep their picture.
+        int fine=com.toin.piratesableseas.client.Quality.now().looks()>1?8:16;
+        int w=Math.max(size,k.width*fine),h=Math.max(size,k.height*fine);
         var tex=new DynamicTexture(w,h,false);
         var pixels=tex.getPixels();
         for(int y=0;y<h;y++) for(int x=0;x<w;x++) {
@@ -63,7 +68,7 @@ final class CanvasTexture {
             if (corner<3) rgb=0x996129;
             int a=255;
             if (k.damage>0 && edge>1) {
-                double dx=x-(k.tear&255)*w/255.,dy=y-((k.tear>>8)&255)*h/255.;
+                double dx=(x-(k.tear&255)*w/255.)*16/fine,dy=(y-((k.tear>>8)&255)*h/255.)*16/fine;
                 double radius=Math.hypot(dx+.34*dy,dy*.58)+grain*.13;
                 if (radius<k.damage*2.1+1) a=0;
                 else if (radius<k.damage*2.1+2) value*=.53;

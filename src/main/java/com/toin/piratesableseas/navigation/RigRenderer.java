@@ -2,6 +2,7 @@ package com.toin.piratesableseas.navigation;
 
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.math.Axis;
+import com.toin.piratesableseas.client.Quality;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.*;
 import net.minecraft.client.renderer.blockentity.*;
@@ -15,13 +16,11 @@ import static com.toin.piratesableseas.compat.aeronautics.SableSubLevelHandler.*
 public final class RigRenderer implements BlockEntityRenderer<RigEntity> {
     static final RenderType FABRIC = RenderType.entityCutoutNoCull(
             ResourceLocation.withDefaultNamespace("textures/block/white_wool.png"));
-    private final WeakHashMap<RigEntity,LinePhysics.Span[]> clewlines=new WeakHashMap<>();
+    private final WeakHashMap<RigEntity,RigLoom.Rope[]> clewlines=new WeakHashMap<>();
     private final WeakHashMap<RigEntity,ForeSail> alongship=new WeakHashMap<>();
-    private final WeakHashMap<RigEntity,CanvasMesh> meshes = new WeakHashMap<>();
+    private final WeakHashMap<RigEntity,RigLoom.Sail> meshes = new WeakHashMap<>();
     private final WeakHashMap<RigEntity,RigMotion> motions=new WeakHashMap<>();
-    private final WeakHashMap<RigEntity,LinePhysics.Span[]> lines=new WeakHashMap<>();
-    private final WeakHashMap<LinePhysics.Span,LineContact> contacts=new WeakHashMap<>();
-    private final org.joml.Quaternionf spin=new org.joml.Quaternionf();
+    private final WeakHashMap<RigEntity,RigLoom.Rope[]> lines=new WeakHashMap<>();
 
     public RigRenderer(BlockEntityRendererProvider.Context context) {}
     public static void reload() { CanvasTexture.clear(); }
@@ -178,13 +177,13 @@ public final class RigRenderer implements BlockEntityRenderer<RigEntity> {
         if (end==null) return;
         var m=motion(r,now);
         var guides=r.rigging.guides;
-        var spans=lines.computeIfAbsent(r,k->new LinePhysics.Span[RunningRigging.MAX_GUIDES+1]);
+        var spans=lines.computeIfAbsent(r,k->new RigLoom.Rope[RunningRigging.MAX_GUIDES+1]);
         var start=RunningRigging.start(r);
         var tip=RunningRigging.attachment(r,end,motion(end,now).angle);
         if (r.rigging.sheet && end.hasSail && !end.foreAft()) {
             var mesh=surface(end,now,motion(end,now));
             int k=mesh.corner(r.rigging.arm);
-            tip=RunningRigging.tip(r,mesh.p.x[k],-mesh.p.y[k]-.07,.41+mesh.p.z[k],
+            tip=RunningRigging.tip(r,mesh.x[k],-mesh.y[k]-.07,.41+mesh.z[k],
                     Math.toRadians(end.facing().toYRot()+motion(end,now).angle));
         }
         double paid=r.rigging.line.paid;
@@ -193,67 +192,78 @@ public final class RigRenderer implements BlockEntityRenderer<RigEntity> {
         boolean standing=end.kind==Rig.MAST_BAND;
         for(int j=0;j<=guides.length;j++) {
             var stop=j<guides.length ? guide(r,guides[j],now) : tip;
-            if (spans[j]==null) spans[j]=new LinePhysics.Span();
-            var line=spans[j];
-            line.solve(now,start.x,start.y,start.z,stop.x,stop.y,stop.z,standing?.002:slack,
-                    m.gravity.x+.18*m.wind.x,m.gravity.y,m.gravity.z+.18*m.wind.z);
-            var p=line.p;
-            contacts.computeIfAbsent(line,k->new LineContact()).resolve(r.getLevel(),r.getBlockPos(),line,now);
-            for(int i=0;i<line.count;i++) {
-                int color=standing ? 0x493933 : (i%3==0 ? 0x865633 : 0xab7948);
-                segment(pose,vc,light,p.x[i],p.y[i],p.z[i],p.x[i+1],p.y[i+1],p.z[i+1],
-                        standing?.072:.052,color);
-            }
+            if (spans[j]==null) spans[j]=new RigLoom.Rope();
+            double far=eye(r,pose,(start.x+stop.x)*.5,(start.y+stop.y)*.5,(start.z+stop.z)*.5)-.5*start.distanceTo(stop);
+            spans[j].hang(now,start.x,start.y,start.z,stop.x,stop.y,stop.z,standing?.002:slack,
+                    m.gravity.x+.18*m.wind.x,m.gravity.y,m.gravity.z+.18*m.wind.z,
+                    far<Quality.now().ropeMotion(),far,r.getLevel(),r.getBlockPos());
+            line(pose,vc,light,spans[j],far,standing?.072:.052,standing?0x493933:0xab7948,standing?0x493933:0x865633);
             start=stop;
         }
     }
 
-    void segment(PoseStack pose,VertexConsumer vc,int light,double x,double y,double z,
-                         double bx,double by,double bz,double diameter,int color) {
-        double dx=bx-x,dy=by-y,dz=bz-z;
-        double length=Math.sqrt(dx*dx+dy*dy+dz*dz);
-        if (length<1e-5) return;
-        pose.pushPose();
-        pose.translate((x+bx)*.5,(y+by)*.5,(z+bz)*.5);
-        pose.mulPose(spin.rotationTo(0,1,0,(float)dx,(float)dy,(float)dz));
-        box(vc,pose.last(),light,0,0,0,diameter,length+.008,diameter,color);
-        pose.popPose();
+    /** How far the eye is from a point of this pose. Scenes that are not the world around the player count as close. */
+    private static double eye(RigEntity r,PoseStack pose,double x,double y,double z) {
+        return r.getLevel()==Minecraft.getInstance().level ? RigBrush.distance(pose.last(),x,y,z) : 0;
+    }
+    /** The sun looks from elsewhere, and so do the scenes of a book: they need every side. */
+    static boolean whole(RigEntity r) {
+        return r.getLevel()!=Minecraft.getInstance().level || com.toin.piratesableseas.client.IrisCompat.isShadowPass();
+    }
+    /** Thirds of a rope alternate between two colors until they are too small to tell apart. */
+    private static void line(PoseStack pose,VertexConsumer vc,int light,RigLoom.Rope rope,double far,double thick,int rgb,int dark) {
+        boolean shadow=com.toin.piratesableseas.client.IrisCompat.isShadowPass(),round=far<Quality.now().ropeRound() || shadow;
+        int stride=shadow?3:far<Quality.now().ropeRound()*2?1:2;
+        if(stride>1) rgb=dark=mix(rgb,dark);
+        RigBrush.rope(vc,pose.last(),light,rope.x,rope.y,rope.z,rope.count,stride,thick,round,rgb,dark);
+    }
+    private static int mix(int rgb,int dark) {
+        int c=0;
+        for(int s=0;s<24;s+=8) c|=(2*(rgb>>s&255)+(dark>>s&255))/3<<s;
+        return c;
     }
 
-    private CanvasMesh surface(RigEntity r,double now,RigMotion m) {
-        var mesh=meshes.computeIfAbsent(r,k->new CanvasMesh());
-        if (mesh.frame==now) return mesh;
-        mesh.frame=now;
-        mesh.mast(r.measured && RigLayout.column(r.getLevel(),r.getBlockPos().relative(r.facing())),
-                Math.toRadians(m.angle));
-        mesh.portLead=r.portLead;
-        mesh.starboardLead=r.starboardLead;
+    void segment(PoseStack pose,VertexConsumer vc,int light,double x,double y,double z,
+                         double bx,double by,double bz,double diameter,int color) {
+        RigBrush.stick(vc,pose.last(),light,x,y,z,bx,by,bz,diameter,color);
+    }
+
+    private static int cells(double d2) {
+        int most=Quality.now().cloth();
+        if(most>=24) return d2<1024?24:d2<4096?16:d2<16384?8:4;
+        return d2<(most>8?784:400)?most:d2<4096?8:4;
+    }
+
+    private RigLoom.Sail surface(RigEntity r,double now,RigMotion m) {
+        var mesh=meshes.computeIfAbsent(r,k->new RigLoom.Sail());
+        if (mesh.asked==now || !mesh.free()) return mesh;
+        boolean first=mesh.asked!=mesh.asked;
+        mesh.asked=now;
+        mesh.rig(r.measured && RigLayout.column(r.getLevel(),r.getBlockPos().relative(r.facing())),
+                Math.toRadians(m.angle),r.aback/(double)RigEntity.ABACK,r.portLead,r.starboardLead,r.portSheet,r.starboardSheet);
         var world=localToWorld(r.getLevel(),r.getBlockPos().getCenter());
         var camera=Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
         double d=world==null ? camera.distanceToSqr(r.getBlockPos().getCenter()) : camera.distanceToSqr(world.x,world.y,world.z);
-        int n=d<1024?24:d<4096?16:d<16384?8:4;
         double theta=Math.toRadians(r.facing().toYRot()+m.angle);
         var wind=new Vector3d(m.wind).rotateY(theta);
         var g=new Vector3d(m.gravity).rotateY(theta);
         double pressure=m.aboard ? r.pressure : wind.z;
-        mesh.aback(r.aback/(double)RigEntity.ABACK);
-        mesh.port=r.portSheet;
-        mesh.starboard=r.starboardSheet;
-        mesh.simulate(now,n,r.opening/60.,pressure,wind.x,r.width,r.height,1+.25*r.material,r.cut,r.profile,
+        mesh.blow(now,cells(d),r.opening/60.,pressure,wind.x,r.width,r.height,1+.25*r.material,r.cut,r.profile,
                 g.x,-g.y,g.z,r.getLevel().getRainLevel(0),(r.getBlockPos().asLong()&255)*.13);
+        if(first) mesh.begin(); else mesh.ask();
         return mesh;
     }
 
     private void cloth(RigEntity r,double now,PoseStack pose,MultiBufferSource source,int light,RigMotion m) {
         var mesh=surface(r,now,m);
-        int n=mesh.resolution();
+        int n=mesh.n;
         double offset=.41;
         var wood=source.getBuffer(FABRIC);
-        var p=mesh.p;
+        double far=eye(r,pose,0,-.5*r.height,offset)-.5*r.width;
         for(int i=0;i<=n;i+=Math.max(1,n/8)) {
-            segment(pose,wood,light,p.x[i],.045,0,p.x[i],-.07,offset,.04,0x8f673c);
+            segment(pose,wood,light,mesh.x[i],.045,0,mesh.x[i],-.07,offset,.04,0x8f673c);
         }
-        var tackles=clewlines.computeIfAbsent(r,k->new LinePhysics.Span[]{new LinePhysics.Span(),new LinePhysics.Span()});
+        var tackles=clewlines.computeIfAbsent(r,k->new RigLoom.Rope[]{new RigLoom.Rope(),new RigLoom.Rope()});
         int mast=RigLayout.column(r.getLevel(),r.getBlockPos().relative(r.facing()))?1:
                 RigLayout.column(r.getLevel(),r.getBlockPos().relative(r.facing().getOpposite()))?-1:0;
         double yaw=Math.toRadians(m.angle);
@@ -263,22 +273,20 @@ public final class RigRenderer implements BlockEntityRenderer<RigEntity> {
         for(int i=0;i<=n;i+=n) {
             int side=i==0?-1:1;
             // Head earrings secure the upper corners to the yardarms.
-            segment(pose,wood,light,p.x[i],-.07,offset,side*(r.width*.5-.08),0,0,.057,0xb48a54);
+            segment(pose,wood,light,mesh.x[i],-.07,offset,side*(r.width*.5-.08),0,0,.057,0xb48a54);
             int clew=mesh.corner(side);
             var line=tackles[i/n];
             // Bring each clew back through a block on the mast collar as the yard turns.
             double ax=mast*Math.sin(yaw)+side*.17, az=mast*Math.cos(yaw);
-            line.solve(now,ax,-.14,az,p.x[clew],-p.y[clew]-.07,offset+p.z[clew],
-                    .003+.032*mesh.opening,g.x+.12*wind.x,g.y,g.z+.12*wind.z);
-            var q=line.p;
-            for(int j=0;j<line.count;j++)
-                segment(pose,wood,light,q.x[j],q.y[j],q.z[j],q.x[j+1],q.y[j+1],q.z[j+1],.045,0x946638);
+            line.hang(now,ax,-.14,az,mesh.x[clew],-mesh.y[clew]-.07,offset+mesh.z[clew],
+                    .003+.032*mesh.opening,g.x+.12*wind.x,g.y,g.z+.12*wind.z,far<Quality.now().ropeMotion(),far,null,null);
+            line(pose,wood,light,line,far,.045,0x946638,0x946638);
             int b=n*(n+1)+i;
-            box(wood,pose.last(),light,p.x[b],-p.y[b]-.07,offset+p.z[b],.113,.113,.113,0x785133);
+            box(wood,pose.last(),light,mesh.x[b],-mesh.y[b]-.07,offset+mesh.z[b],.113,.113,.113,0x785133);
         }
         if (mesh.opening<.025) {
             for (int i=1;i<n;i+=Math.max(2,n/5)) {
-                double x=p.x[i];
+                double x=mesh.x[i];
                 segment(pose,wood,light,x,.08,0,x,-.04,.57,.047,0x694429);
                 segment(pose,wood,light,x,-.04,.57,x,-.43,.54,.047,0x694429);
                 segment(pose,wood,light,x,-.43,.54,x,-.34,.25,.047,0x694429);
@@ -286,40 +294,32 @@ public final class RigRenderer implements BlockEntityRenderer<RigEntity> {
             }
         }
         // Both sides need outward normals. Preserve the mirrored print when there is no separate reverse.
-        var front=source.getBuffer(CanvasTexture.get(r,r.art));
-        face(front,pose,light,mesh,n,offset,false,false);
+        boolean all=whole(r);
+        RigBrush.spread(pose.last(),n,mesh.x,mesh.y,mesh.z,mesh.nx,mesh.ny,mesh.nz,-1,-.07,offset);
+        var front=source.getBuffer(canvas(r,false));
+        RigBrush.face(front,light,n,false,1,false,all,i->shade(mesh,i,1));
         boolean shared=r.reverse.length==0;
-        face(shared ? front : source.getBuffer(CanvasTexture.get(r,r.reverse)),pose,light,mesh,n,offset,true,shared);
+        RigBrush.face(shared ? front : source.getBuffer(canvas(r,true)),light,n,true,-1,!shared,all,i->shade(mesh,i,-1));
+    }
+    private static int shade(RigLoom.Sail m,int i,int side) {
+        return Math.clamp((int)(232+side*(28*m.nx[i]-36*m.ny[i])),155,255);
     }
 
-    private static void face(VertexConsumer vc,PoseStack pose,int light,CanvasMesh mesh,int n,double offset,boolean back,boolean mirror) {
-        int stride=n+1;
-        for(int y=0;y<n;y++) for(int x=0;x<n;x++) {
-            int i=y*stride+x+(back?1:0);
-            int step=back?-1:1;
-            int u=mirror?x+1:back?n-1-x:x;
-            int next=mirror?x:u+1;
-            corner(vc,pose.last(),light,mesh,i,u,y,n,offset,step);
-            corner(vc,pose.last(),light,mesh,i+stride,u,y+1,n,offset,step);
-            corner(vc,pose.last(),light,mesh,i+stride+step,next,y+1,n,offset,step);
-            corner(vc,pose.last(),light,mesh,i+step,next,y,n,offset,step);
+    /** Looking a picture up by its content reads all of it, so each sail remembers its own. */
+    private static final class Dress { RenderType type; byte[] art; int width,height,tint,fabric,damage,tear,baked; }
+    private static final WeakHashMap<RigEntity,Dress[]> dresses=new WeakHashMap<>();
+    static RenderType canvas(RigEntity r,boolean back) {
+        var both=dresses.computeIfAbsent(r,k->new Dress[]{new Dress(),new Dress()});
+        var d=both[back?1:0];
+        var art=back?r.reverse:r.art;
+        if(d.type==null || d.art!=art || d.width!=r.width || d.height!=r.height || d.tint!=r.color || d.fabric!=r.material
+                || d.damage!=r.damage || d.tear!=r.tear || d.baked!=CanvasTexture.dropped) {
+            d.type=CanvasTexture.get(r,art);
+            d.art=art; d.width=r.width; d.height=r.height; d.tint=r.color; d.fabric=r.material; d.damage=r.damage; d.tear=r.tear;
+            d.baked=CanvasTexture.dropped;
         }
+        return d.type;
     }
-
-    private static void corner(VertexConsumer vc,PoseStack.Pose pose,int light,CanvasMesh m,
-                               int i,int x,int y,int n,double offset,int step) {
-        int shade=Math.clamp((int)(232+step*(28*m.nx[i]-36*m.ny[i])),155,255);
-        vc.addVertex(pose,(float)m.p.x[i],(float)(-m.p.y[i]-.07),(float)(offset+m.p.z[i]))
-                .setColor(shade,shade,shade,254).setUv((float)x/n,(float)y/n)
-                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light)
-                .setNormal(pose,(float)m.nx[i]*step,(float)-m.ny[i]*step,(float)m.nz[i]*step);
-    }
-    private static void vertex(VertexConsumer vc,PoseStack.Pose p,int light,double x,double y,double z,int rgb,float u,float v,int face) {
-        vc.addVertex(p,(float)x,(float)y,(float)z).setColor(0xff000000|rgb).setUv(u,v)
-                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(p,NORMALS[face],NORMALS[face+1],NORMALS[face+2]);
-    }
-    private static final int[] NORMALS = {0,0,-1, 0,0,1, -1,0,0, 1,0,0, 0,-1,0, 0,1,0};
-    private static final int[] FACES = {0,2,3,1,4,5,7,6,0,4,6,2,1,3,7,5,0,1,5,4,2,6,7,3};
     public static void blade(MultiBufferSource source,PoseStack.Pose pose,int light) { blade(source.getBuffer(FABRIC),pose,light); }
     private static void blade(VertexConsumer vc,PoseStack.Pose pose,int light) {
         box(vc,pose,light,0,0,0,.2,1,1,0x97653c);
@@ -327,10 +327,6 @@ public final class RigRenderer implements BlockEntityRenderer<RigEntity> {
     }
     public static void box(VertexConsumer vc,PoseStack.Pose pose,int light,double x,double y,double z,
                             double w,double h,double d,int color) {
-        for (int i=0;i<FACES.length;i++) {
-            int b=FACES[i];
-            vertex(vc,pose,light,x+((b&1)-.5)*w,y+(((b>>1)&1)-.5)*h,z+((b>>2)-.5)*d,
-                    color,(i>>1)&1,(i^(i>>1))&1,3*(i/4));
-        }
+        RigBrush.box(vc,pose,light,x,y,z,w*.5,0,0,0,h*.5,0,0,0,d*.5,color);
     }
 }

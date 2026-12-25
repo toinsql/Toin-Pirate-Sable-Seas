@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Mede as mesmas cenas no código de antes (tools/leve/BASE) e no de agora, uma vez cada, na mesma máquina.
 #   tools/leve/bench.sh <cenas> [variantes]
-#   variantes: antes, agora, agora:FRACO ... (padrão: antes agora agora:FRACO)
+#   variantes: antes, agora, agora:FRACO ... (padrão: antes agora:BONITO agora:FRACO)
 set -uo pipefail
 cenas=$1; shift
-[ $# -eq 0 ] && set -- antes agora agora:FRACO
+[ $# -eq 0 ] && set -- antes agora:BONITO agora:FRACO
 here=$PWD; mkdir -p out/fotos
 opts=(); [ -n "${JANELA:-}" ] && opts+=("-Pjanela=$JANELA"); [ -n "${FOTOS:-}" ] && opts+=(-Pfotos)
 for v in "$@"; do

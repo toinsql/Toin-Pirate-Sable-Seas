@@ -45,7 +45,7 @@ public class SableSeasConfig {
         builder.comment("Graphics quality preset and ocean rendering configuration.");
 
         preset = builder
-                .comment("Graphics quality preset (LOW, MEDIUM, HIGH, ULTRA, CUSTOM).",
+                .comment("Mesh of the sea (LOW, MEDIUM, HIGH, ULTRA, CUSTOM). HIGH follows the profile in sableseas-qualidade.toml; any other value wins over it.",
                         "If set to CUSTOM, the individual radius, distance, and octave settings below are used.")
                 .defineEnum("preset", GraphicsPreset.HIGH);
 
@@ -170,15 +170,7 @@ public class SableSeasConfig {
         }
 
         public static GraphicsPreset preset() {
-            if (CLIENT_SPEC == null || !CLIENT_SPEC.isLoaded()) {
-                return GraphicsPreset.HIGH;
-            }
-            try {
-                GraphicsPreset p = SableSeasConfig.preset.get();
-                return p != null ? p : GraphicsPreset.HIGH;
-            } catch (Throwable ignored) {
-                return GraphicsPreset.HIGH;
-            }
+            return com.toin.piratesableseas.client.Quality.now().sea();
         }
 
         public static int nearRadius() {

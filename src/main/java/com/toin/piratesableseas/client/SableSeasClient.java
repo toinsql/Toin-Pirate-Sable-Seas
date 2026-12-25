@@ -74,6 +74,11 @@ public class SableSeasClient {
         CapstanPlayerAnimation.register();
         modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
 
+        // The first shaders load on the thread that draws, before any picture of the mod: the moment to see which card this is.
+        modEventBus.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, (net.neoforged.neoforge.client.event.RegisterShadersEvent event) ->
+                Quality.look(com.mojang.blaze3d.platform.GlUtil.getRenderer()));
+        modEventBus.addListener((net.neoforged.fml.event.config.ModConfigEvent.Loading event) -> settings(event));
+        modEventBus.addListener((net.neoforged.fml.event.config.ModConfigEvent.Reloading event) -> settings(event));
         modEventBus.addListener(OceanFoamRenderType::onRegisterShaders);
         modEventBus.addListener(MarineViewRenderer::registerShader);
         modEventBus.addListener(SableSeasClient::registerAnchorRenderer);
@@ -95,6 +100,10 @@ public class SableSeasClient {
         NeoForge.EVENT_BUS.addListener(FloodRenderer::onRenderLevelStage);
         NeoForge.EVENT_BUS.addListener(WaterSprayRenderer::render);
         NeoForge.EVENT_BUS.addListener(com.toin.piratesableseas.navigation.WindTrails::render);
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderLevelStageEvent event) -> {
+            if (event.getStage() == net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES)
+                com.toin.piratesableseas.navigation.RigLoom.flush();
+        });
         NeoForge.EVENT_BUS.addListener(WaterSprayRenderer::tick);
         modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent event) ->
                 event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) manager -> {
@@ -118,6 +127,10 @@ public class SableSeasClient {
         NeoForge.EVENT_BUS.addListener(DeckCinema::click);
         NeoForge.EVENT_BUS.addListener(DeckCinema::hands);
         NeoForge.EVENT_BUS.addListener(WaveCommands::onRegisterClientCommands);
+    }
+
+    private static void settings(net.neoforged.fml.event.config.ModConfigEvent event) {
+        if (event.getConfig().getSpec() == Quality.SPEC || event.getConfig().getSpec() == com.toin.piratesableseas.SableSeasConfig.CLIENT_SPEC) Quality.refresh();
     }
 
     private static void clearFloodEffects() {
@@ -187,6 +200,8 @@ public class SableSeasClient {
             ShipWindowViewRenderer.release();
             OceanFoamRenderType.releaseShaderResources();
         }
+        // Scenes in books never reach the stage that hands the ropes over.
+        com.toin.piratesableseas.navigation.RigLoom.flush();
         com.toin.piratesableseas.navigation.SeaWindSound.update(mc);
         CapstanAnimation.tick(mc);
         DeckCinema.tick(mc);
@@ -213,6 +228,8 @@ public class SableSeasClient {
             SteelRopeSelection.tick(mc);
             GerstnerOcean.setCurrentWorldTime(mc.level.getGameTime());
         }
+        var eye = mc.gameRenderer.getMainCamera().getPosition();
+        com.toin.piratesableseas.ocean.OceanEnvironment.renewClient(mc.level, eye.x, eye.z);
         // Refresh the client mask independently of trail visibility and emission.
         var ships = mc.level == null ? java.util.List.<Object>of() : SableSubLevelHandler.getClientSubLevels(mc.level);
         if (mc.level != null) {
