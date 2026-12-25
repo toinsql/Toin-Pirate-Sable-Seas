@@ -10,6 +10,7 @@
 #   junto:navios               sem o Calmaria e com ele, os dois ao lado dos mods de ensaio/VIZINHOS
 #   leve:navios                par, com o Sable Seas de ensaio/LEVE (branch leve) no lugar do de ensaio/MAR
 #   cliente:frota[/FRACO]      a bancada de cliente do Sable Seas (branch leve, versão de ensaio/CLIENTE), sem o Calmaria e com ele
+# Ensaios: navios (1, 5 e 10 parados), porto (20), batalha, dormir, lado (pares encostados), guardar, rota, terreno, firme (um passo por tique).
 set -uo pipefail
 JOB=$1 kind=${1%%:*} what=
 case "$JOB" in *:*) what=${JOB#*:} ;; esac
