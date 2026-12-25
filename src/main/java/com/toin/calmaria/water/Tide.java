@@ -12,7 +12,7 @@ public final class Tide {
         var container=SubLevelContainer.getContainer(level);
         if(container==null) return;
         int far=Settings.farDistance(),pace=Settings.farPace();
-        mirror.measure(pipeline,container.getAllSubLevels(),level.getGameTime(),ship->false,ship->far>0 && pace>1 && !near(level,ship,far)?pace:1);
+        mirror.measure(pipeline,container.getAllSubLevels(),level.getGameTime(),com.toin.calmaria.rest.RestKeeper::asleep,ship->far>0 && pace>1 && !near(level,ship,far)?pace:1);
     }
     /** Whether a player is within so many blocks of the ship's hull. */
     public static boolean near(ServerLevel level,ServerSubLevel ship,double distance) {

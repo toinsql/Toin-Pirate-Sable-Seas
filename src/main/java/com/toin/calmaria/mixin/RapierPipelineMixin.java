@@ -2,18 +2,23 @@ package com.toin.calmaria.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.*;
 import com.toin.calmaria.*;
+import com.toin.calmaria.rest.RestKeeper;
 import com.toin.calmaria.water.*;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import dev.ryanhcode.sable.api.physics.PhysicsPipelineBody;
+import dev.ryanhcode.sable.api.physics.constraint.*;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
+import dev.ryanhcode.sable.companion.math.Pose3d;
 import dev.ryanhcode.sable.physics.impl.rapier.*;
 import dev.ryanhcode.sable.physics.impl.rapier.collider.RapierVoxelColliderBakery;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.util.LevelAccelerator;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.chunk.LevelChunkSection;
-import org.joml.Vector3dc;
+import org.joml.*;
 import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.*;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.*;
 
 /** Stands between Sable and its physics engine: water stays here, and everything is timed. */
 @Mixin(value=RapierPhysicsPipeline.class,remap=false)
@@ -74,7 +79,7 @@ public abstract class RapierPipelineMixin implements SeaPipeline {
         if(plot.getSubLevel() instanceof ServerSubLevel ship) calmaria$mirror.changeHull(ship.getRuntimeId(),x,y,z,packed);
     }
     @Inject(method="remove(Ldev/ryanhcode/sable/sublevel/ServerSubLevel;)V",at=@At("TAIL"))
-    private void calmaria$gone(ServerSubLevel ship,CallbackInfo ci) { if(calmaria$mirror!=null) calmaria$mirror.removeHull(ship.getRuntimeId()); }
+    private void calmaria$gone(ServerSubLevel ship,CallbackInfo ci) { if(calmaria$mirror!=null) calmaria$mirror.removeHull(ship.getRuntimeId()); RestKeeper.gone(ship); }
 
     // ------------------------------------------------------------ the tick
     @WrapOperation(method="prePhysicsTicks",at=@At(value="INVOKE",target=CALMARIA$RAPIER+"tick(JD)V"))
@@ -97,5 +102,42 @@ public abstract class RapierPipelineMixin implements SeaPipeline {
         }
         original.call(scene,step);
         Meter.add(Meter.Phase.NATIVE_STEP,Meter.since(begin));
+    }
+
+    // ------------------------------------------------------------ ships at rest
+    @Inject(method="readPose",at=@At("HEAD"),cancellable=true)
+    private void calmaria$pose(ServerSubLevel ship,Pose3d dest,CallbackInfoReturnable<Pose3d> cir) {
+        var pose=RestKeeper.pose(ship);
+        if(pose==null) return;
+        dest.position().set(pose.position());
+        dest.orientation().set(pose.orientation());
+        cir.setReturnValue(dest);
+    }
+    @Inject(method="getLinearVelocity",at=@At("HEAD"),cancellable=true)
+    private void calmaria$speed(PhysicsPipelineBody body,Vector3d dest,CallbackInfoReturnable<Vector3d> cir) { var v=RestKeeper.speed(body); if(v!=null) cir.setReturnValue(dest.set(v)); }
+    @Inject(method="getAngularVelocity",at=@At("HEAD"),cancellable=true)
+    private void calmaria$spin(PhysicsPipelineBody body,Vector3d dest,CallbackInfoReturnable<Vector3d> cir) { var v=RestKeeper.spin(body); if(v!=null) cir.setReturnValue(dest.set(v)); }
+
+    @Inject(method="applyImpulse",at=@At("HEAD"),cancellable=true)
+    private void calmaria$hit(PhysicsPipelineBody body,Vector3dc at,Vector3dc force,CallbackInfo ci) {
+        if(RestKeeper.swallows(body,force.length()*body.getMassTracker().getInverseMass())) ci.cancel();
+    }
+    @Inject(method="applyLinearAndAngularImpulse",at=@At("HEAD"),cancellable=true)
+    private void calmaria$push(PhysicsPipelineBody body,Vector3dc force,Vector3dc torque,boolean wake,CallbackInfo ci) {
+        if(RestKeeper.swallows(body,(force.length()+torque.length()/4)*body.getMassTracker().getInverseMass())) ci.cancel();
+    }
+    @Inject(method="addLinearAndAngularVelocity",at=@At("HEAD"),cancellable=true)
+    private void calmaria$kick(PhysicsPipelineBody body,Vector3dc v,Vector3dc w,CallbackInfo ci) { if(RestKeeper.swallows(body,v.length()+2*w.length())) ci.cancel(); }
+    @Inject(method="teleport",at=@At("HEAD"))
+    private void calmaria$move(PhysicsPipelineBody body,Vector3dc to,Quaterniondc turn,CallbackInfo ci) { RestKeeper.disturb(body,"teleporte"); }
+    @Inject(method="wakeUp",at=@At("HEAD"),cancellable=true)
+    private void calmaria$wake(PhysicsPipelineBody body,CallbackInfo ci) { if(RestKeeper.sleepsOn(body)) ci.cancel(); }
+    @WrapMethod(method="addConstraint")
+    private PhysicsConstraintHandle calmaria$join(PhysicsPipelineBody a,PhysicsPipelineBody b,PhysicsConstraintConfiguration<?> how,Operation<PhysicsConstraintHandle> original) {
+        if(a!=null) RestKeeper.disturb(a,"junta nova");
+        if(b!=null) RestKeeper.disturb(b,"junta nova");
+        var handle=original.call(a,b,how);
+        RestKeeper.joined(level,a,b,handle);
+        return handle;
     }
 }

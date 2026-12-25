@@ -5,8 +5,9 @@ import net.neoforged.neoforge.common.ModConfigSpec.*;
 
 /** calmaria-server.toml. Every part can be switched off by itself; off means Sable's own way. */
 public final class Settings {
-    private static final BooleanValue lightWater,lightTerrain;
-    private static final IntValue farDistance,farPace;
+    private static final BooleanValue lightWater,lightTerrain,rest,sway;
+    private static final IntValue farDistance,farPace,calmSeconds,restDistance,wakeDistance,driftDistance,swayDistance,awakeSeconds;
+    private static final DoubleValue wander;
     static final ModConfigSpec SPEC;
 
     static {
@@ -17,17 +18,40 @@ public final class Settings {
         farDistance=b.comment("Navio acordado a mais blocos que isto de todo jogador refaz a parte molhada do casco com menos frequência. 0 desliga.").defineInRange("distanciaLonge",64,0,1024);
         farPace=b.comment("De quantos em quantos ticks o navio longe refaz essa conta.").defineInRange("intervaloLonge",4,1,20);
         b.pop();
+
         b.comment("O terreno que o Sable entrega pro motor de física em volta de cada navio.").push("terreno");
         lightTerrain=b.comment("Pedaço de mundo que só tem ar e água não vai pro motor, e o resto é lido de uma vez.").define("leve",true);
+        b.pop();
+
+        b.comment("Navio parado sai do motor de física e volta na hora em que alguém precisa dele.",
+                "Continua sendo de blocos de verdade: baú, fornalha e redstone a bordo seguem funcionando.").push("repouso");
+        rest=b.define("ligado",true);
+        calmSeconds=b.comment("Quantos segundos o navio precisa ficar quieto antes de dormir.").defineInRange("segundosQuieto",8,2,19);
+        wander=b.comment("Quanto ele pode ter andado nesse tempo e ainda contar como quieto, em blocos. Navio ancorado gira um pouco no cabo.").defineInRange("folga",2.5,.1,16);
+        restDistance=b.comment("Só dorme sem nenhum jogador a menos blocos que isto do casco.").defineInRange("distanciaDormir",24,4,512);
+        wakeDistance=b.comment("Acorda quando um jogador chega a esta distância do casco. Deixe menor que distanciaDormir, senão ele fica dormindo e acordando.").defineInRange("distanciaAcordar",12,2,512);
+        driftDistance=b.comment("Navio à deriva, sem âncora nem cabo, só dorme quando não há jogador a menos blocos que isto. Dormindo, ele para de ser levado pela corrente. 0 desliga.").defineInRange("distanciaDeriva",96,0,1024);
+        sway=b.comment("Navio dormindo continua subindo, descendo e inclinando com a onda.").define("balancar",true);
+        swayDistance=b.comment("Mais longe que isto de todo jogador, o navio dormindo nem balança.").defineInRange("distanciaBalancar",160,16,1024);
+        awakeSeconds=b.comment("Quantos segundos o navio fica acordado depois de acordar, no mínimo.").defineInRange("segundosAcordado",10,1,600);
         b.pop();
         SPEC=b.build();
     }
     private static boolean on(BooleanValue v) { return SPEC.isLoaded()?v.get():v.getDefault(); }
     private static int of(IntValue v) { return SPEC.isLoaded()?v.get():v.getDefault(); }
+    private static double of(DoubleValue v) { return SPEC.isLoaded()?v.get():v.getDefault(); }
 
     public static boolean lightWater() { return on(lightWater); }
     public static boolean lightTerrain() { return on(lightTerrain); }
     public static int farDistance() { return of(farDistance); }
     public static int farPace() { return of(farPace); }
+    public static boolean rest() { return on(rest); }
+    public static int calmTicks() { return of(calmSeconds)*20; }
+    public static double wander() { return of(wander); }
+    public static int restDistance() { return of(restDistance); }
+    public static int wakeDistance() { return Math.min(of(wakeDistance),of(restDistance)); }
+    public static int driftDistance() { return of(driftDistance); }
+    public static int swayDistance() { return on(sway)?of(swayDistance):0; }
+    public static int awakeTicks() { return of(awakeSeconds)*20; }
     private Settings() {}
 }

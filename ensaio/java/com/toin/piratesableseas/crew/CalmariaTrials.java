@@ -88,6 +88,117 @@ public final class CalmariaTrials {
             test.succeed();
         });
     }
+    /** Twenty ships at rest in a harbour, a player strolling forty blocks off. */
+    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="calma5",timeoutTicks=4000)
+    public static void porto(GameTestHelper test) {
+        if(skip(test,"porto")) return;
+        var l=test.getLevel();
+        OpenSea.sea(l);
+        OceanCurrents.setEnabled(false);
+        var fleet=new ArrayList<CrewShip>();
+        Round[] round={null};
+        run(test,1900,t->{
+            if(t==0) { for(int i=0;i<20;i++) fleet.add(parked(l,KINDS.get(i%10),60+(i%5)*110,45+(i/5)*75,90)); join(test,300,75,300); }
+            if(CALM && t%200==0) say("porto %d: %s",t,Probe.report(l));
+            if(t==1000) round[0]=new Round("porto");
+            if(t==1800) round[0].close(20);
+            if(t<1900) return;
+            for(var s:fleet) if(!s.ship.isRemoved()) OpenSea.drop(s.ship);
+            OceanCurrents.setEnabled(true);
+            leave();
+            test.succeed();
+        });
+    }
+
+    /** What one ship did around a change of state: the worst jump of a single tick, against the worst in ordinary swell. */
+    private static final class Trace {
+        final String name; final dev.ryanhcode.sable.sublevel.ServerSubLevel ship;
+        final Vector3d last=new Vector3d(),step=new Vector3d(); org.joml.Quaterniond turned; double spin; int n;
+        double jerk,jerkAwake,jerkChange,twist,twistAwake,twistChange,ride,ride2,rideAsleep,rideAsleep2; int awake,asleep; int since=1000; String state="",story="";
+        Trace(String name,dev.ryanhcode.sable.sublevel.ServerSubLevel ship) { this.name=name; this.ship=ship; }
+        void at(ServerLevel l,int t) {
+            if(ship.isRemoved()) { if(!story.endsWith("sumiu")) story+=" > "+t+" sumiu"; return; }
+            var p=ship.logicalPose().position(); var q=ship.logicalPose().orientation();
+            var now=Probe.rest(ship);
+            if(!now.equals(state)) { story+=(story.isEmpty()?"":" > ")+t+" "+now+(now.equals("AWAKE")?" ("+Probe.why(ship)+")":""); state=now; since=0; } else since++;
+            var move=new Vector3d(p).sub(last);
+            double a=n>1?move.distance(step)*20:0,w=turned==null?0:2*Math.acos(Math.min(1,Math.abs(q.dot(turned))))*20,b=n>1?Math.abs(w-spin):0;
+            if(since<15 && n>40) { jerkChange=Math.max(jerkChange,a); twistChange=Math.max(twistChange,b); }
+            else if(n>40 && now.equals("AWAKE")) { jerkAwake=Math.max(jerkAwake,a); twistAwake=Math.max(twistAwake,b); }
+            else if(n>40) { jerk=Math.max(jerk,a); twist=Math.max(twist,b); }
+            double r=p.y-OpenSea.height(l,p.x,p.z);
+            if(now.equals("AWAKE") && since>60) { ride+=r; ride2+=r*r; awake++; } else if(now.equals("AFLOAT")) { rideAsleep+=r; rideAsleep2+=r*r; asleep++; }
+            step.set(move); last.set(p); turned=new org.joml.Quaterniond(q); spin=w; n++;
+        }
+        private static String spread(double s,double s2,int n) { return n==0?"-":String.format(Locale.ROOT,"%.2f+-%.2f",s/n,Math.sqrt(Math.max(0,s2/n-s/n*s/n))); }
+        @Override public String toString() { return String.format(Locale.ROOT,"%s: %s; tranco por tique na troca %.2f m/s e %.2f rad/s, acordado %.2f e %.2f, dormindo %.2f e %.2f; altura sobre o mar acordado %s, dormindo %s",name,story,jerkChange,twistChange,jerkAwake,twistAwake,jerk,twist,spread(ride,ride2,awake),spread(rideAsleep,rideAsleep2,asleep)); }
+    }
+    /** Ships that go to rest and what wakes them: a visitor, a shot, a giant wave, a crew at war beside them. */
+    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="calma6",timeoutTicks=6000)
+    public static void dormir(GameTestHelper test) {
+        if(skip(test,"dormir") || !CALM) { if(!CALM) test.succeed(); return; }
+        var l=test.getLevel();
+        OpenSea.sea(l);
+        var all=new ArrayList<Trace>();
+        var anchored=new ArrayList<OpenSea.Craft>();
+        CrewShip[] tied=new CrewShip[2]; CrewShip[] war=new CrewShip[1];
+        var bad=new ArrayList<String>();
+        BlockPos[] ends=new BlockPos[2];
+        run(test,3400,t->{
+            if(t==0) {
+                for(int k=0;k<3;k++) { var c=OpenSea.launch(l,"ancorado",new BlockPos(120+k*60,SEA,80),OpenSea.moored()); anchored.add(c); all.add(new Trace("ancorado "+k,c.ship)); }
+                all.add(new Trace("solto longe",parked(l,"galleon",520,250,0).ship));
+                all.add(new Trace("solto perto",parked(l,"cutter",330,120,0).ship));
+                tied[0]=parked(l,"tug",200,200,90); tied[1]=parked(l,"junk",200,222,90);
+                all.add(new Trace("amarrado A",tied[0].ship)); all.add(new Trace("amarrado B",tied[1].ship));
+                war[0]=crewed(l,"corsair",90,260,0); all.add(new Trace("tripulado",war[0].ship));
+                // Dry land for one of them.
+                for(int x=0;x<24;x++) for(int z=0;z<14;z++) for(int y=54;y<64;y++) l.setBlock(new BlockPos(20+x,y,130+z),Blocks.STONE.defaultBlockState(),2|16);
+                var c=OpenSea.launch(l,"bote",new BlockPos(31,65,137),OpenSea.hull("bote")); all.add(new Trace("em terra",c.ship));
+                join(test,260,75,110);
+            }
+            if(t==60) for(var c:anchored) OpenSea.connect(l,OpenSea.capstan(l,c),com.toin.piratesableseas.registry.ModBlocks.ANCHOR_HEAD_SMALL.get());
+            if(t==90) for(var c:anchored) { var a=OpenSea.capstan(l,c); if(a.hasRope()) a.toggle(); else bad.add("ancora sem cabo"); }
+            if(t==150) {
+                double best=1e9;
+                for(var a:bollards(tied[0])) for(var b:bollards(tied[1])) { double d=post(tied[0],a).distance(post(tied[1],b)); if(d<best) { best=d; ends[0]=a; ends[1]=b; } }
+                if(ends[0]==null || !CrewRig.moor(l,ends[0],ends[1])) bad.add("nao amarrou");
+            }
+            if(t>0) for(var x:all) x.at(l,t);
+            if(t%200==0) say("dormir %d: %s",t,Probe.report(l));
+            // A visitor comes aboard the first anchored ship and walks off again.
+            if(t>=1200 && t<1400) { var p=all.get(0).ship.logicalPose().position(); crowd.get(0).moveTo(p.x,p.y+3,p.z,0,0); }
+            if(t==1400) crowd.get(0).moveTo(260,75,110,0,0);
+            if(t==1210 && !Probe.rest(all.get(0).ship).equals("AWAKE")) bad.add("nao acordou com gente a bordo");
+            // A shove, as a shot or a monster gives.
+            if(t==1500) { say("dormir: empurrao no %s, que esta %s",all.get(1).name,Probe.rest(all.get(1).ship)); dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle.of(all.get(1).ship).addLinearAndAngularVelocity(new Vector3d(2,1,0),new Vector3d()); if(!Probe.rest(all.get(1).ship).equals("AWAKE")) bad.add("nao acordou com o empurrao"); }
+            if(t==1502 && all.get(1).ship.latestLinearVelocity.x<.8) bad.add("o empurrao sumiu: "+all.get(1).ship.latestLinearVelocity.x);
+            // A hole in the side.
+            if(t==1600) { var b=all.get(2).ship.getPlot().getBoundingBox(); var at=new BlockPos(b.minX(),b.minY(),(b.minZ()+b.maxZ())/2); say("dormir: buraco no %s, que esta %s",all.get(2).name,Probe.rest(all.get(2).ship)); l.setBlock(at,Blocks.AIR.defaultBlockState(),3); if(!Probe.rest(all.get(2).ship).equals("AWAKE")) bad.add("nao acordou com o buraco"); }
+            // The giant wave.
+            if(t==2500) { say("dormir: onda gigante, e agora %s",Probe.report(l)); SeaSwell.add(l,new SeaSwell.Swell(900_001,SeaSwell.Shape.WALL,10,160,.82,0,12,24,150,l.getGameTime()+20,590)); }
+            if(t>2500 && t<3100 && t%10==0) for(var x:all) { if(x.ship.isRemoved() || x.name.equals("em terra") || Probe.rest(x.ship).equals("AWAKE")) continue; var p=x.ship.logicalPose().position(); double h=SeaSwell.height(l,p.x,p.z,l.getGameTime()); if(Math.abs(h)>1.5) bad.add(x.name+" dormiu com a onda gigante em cima, "+Math.round(h)+" blocos"); }
+            if(t<3400) return;
+            for(var x:all) say("dormir: %s",x);
+            for(var x:all) {
+                if(x.name.equals("tripulado") && x.story.contains("AFLOAT")) bad.add("dormiu com tripulacao");
+                if(!x.name.equals("tripulado") && !x.story.contains("AFLOAT") && !x.story.contains("STILL")) bad.add(x.name+" nunca dormiu");
+                if(x.jerkChange>1.2*Math.max(.5,x.jerkAwake)) bad.add(x.name+" deu tranco de "+x.jerkChange);
+                if(!x.ship.isRemoved()) OpenSea.drop(x.ship);
+            }
+            if(ends[0]!=null && !CrewRig.moored(l,ends[0])) say("dormir: o cabo entre os dois soltou");
+            leave(); SeaSwell.forget(l);
+            test.assertTrue(bad.isEmpty(),"dormir: "+bad);
+            test.succeed();
+        });
+    }
+    private static Vector3d post(CrewShip s,BlockPos at) { return s.ship.logicalPose().transformPosition(new Vector3d(at.getX()+.5,at.getY()+.5,at.getZ()+.5)); }
+    private static List<BlockPos> bollards(CrewShip s) {
+        var out=new ArrayList<BlockPos>();
+        for(var holder:s.ship.getPlot().getLoadedChunks()) for(var be:holder.getChunk().getBlockEntities().values()) if(CrewRig.free(be)) out.add(be.getBlockPos());
+        return out;
+    }
+
     /** Where every hull goes in the same water. The two runs are compared from outside. */
     @GameTest(templateNamespace="minecraft",template="igloo/top",batch="calma3",timeoutTicks=2000)
     public static void rota(GameTestHelper test) {

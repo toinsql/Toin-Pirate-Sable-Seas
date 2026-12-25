@@ -76,5 +76,8 @@ final class Probe {
         }
         return String.format(Locale.ROOT,"%d pedacos, %d blocos diferentes %s, %.3f ms contra %.3f ms cada",read,bad,first,fast/1e6/Math.max(1,read),slow/1e6/Math.max(1,read));
     }
+    static String rest(ServerSubLevel ship) { return com.toin.calmaria.api.Calmaria.rest(ship).name(); }
+    static String why(ServerSubLevel ship) { return com.toin.calmaria.rest.RestKeeper.why(ship); }
+    static List<String> report(ServerLevel l) { return com.toin.calmaria.rest.RestKeeper.of(l).report(); }
     static String counters(ServerLevel l) { var w=water(l); return w==null?"agua no motor":"pedacos poupados "+w.kept+", mandados "+w.sent+", contas "+w.passes+", reaproveitadas "+w.reused; }
 }

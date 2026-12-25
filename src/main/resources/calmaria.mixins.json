@@ -9,7 +9,9 @@
     "RapierPipelineMixin",
     "PhysicsSystemMixin",
     "TrackingMixin",
-    "ServerContainerMixin"
+    "ServerContainerMixin",
+    "ServerSubLevelMixin",
+    "RopeMixin"
   ],
   "injectors": { "defaultRequire": 1 },
   "mixinextras": { "minVersion": "0.4.0" }

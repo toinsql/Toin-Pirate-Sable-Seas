@@ -15,6 +15,9 @@ e o cliente desenha só o que aparece. Funciona com o Sable sozinho e segue o ma
 [[mixins]]
 config = "calmaria.mixins.json"
 
+[[mixins]]
+config = "calmaria.sableseas.mixins.json"
+
 [[dependencies.calmaria]]
 modId = "neoforge"
 type = "required"
