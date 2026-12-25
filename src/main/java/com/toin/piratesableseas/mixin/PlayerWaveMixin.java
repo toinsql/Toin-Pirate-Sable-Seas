@@ -149,15 +149,17 @@ public abstract class PlayerWaveMixin extends Entity {
             }
 
             if (SableSeasConfig.Resolved.enableWaveSurge() && !surf) {
+                // Only the ocean's own waves run that way. The water that moves by itself carries the swimmer on its own.
+                double aheadX = posX - wave.dirX() * WaveSurgeMath.SAMPLE_DISTANCE_AHEAD, aheadZ = posZ - wave.dirZ() * WaveSurgeMath.SAMPLE_DISTANCE_AHEAD;
                 float waveHeightAhead = GerstnerOcean.getVisualSurfaceHeight(
                         world,
-                        posX - wave.dirX() * WaveSurgeMath.SAMPLE_DISTANCE_AHEAD,
-                        posZ - wave.dirZ() * WaveSurgeMath.SAMPLE_DISTANCE_AHEAD,
+                        aheadX,
+                        aheadZ,
                         worldTime,
                         partialTick
-                );
+                ) - com.toin.piratesableseas.water.LiveWater.added(world, aheadX, aheadZ, worldTime + (double) partialTick);
                 WaveSurgeMath.SurgeVelocity surge = WaveSurgeMath.computeSurge(
-                        waveHeight,
+                        waveHeight - com.toin.piratesableseas.water.LiveWater.added(world, posX, posZ, worldTime + (double) partialTick),
                         waveHeightAhead,
                         GerstnerOcean.getSeaLevel(),
                         wave.dirX(), // refracted wave travel direction (opposite the wind vector in open ocean)

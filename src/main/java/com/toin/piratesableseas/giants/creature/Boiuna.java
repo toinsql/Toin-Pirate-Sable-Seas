@@ -121,6 +121,7 @@ public final class Boiuna extends Giant {
                         Fx.send(level,Fx.Kind.DEBRIS,at,new Vec3(0,1,0),2.4,0x9a7650,30);
                     }
                     if(at.y<sea+3) Fx.send(level,Fx.Kind.SPLASH,new Vec3(at.x,sea,at.z),Vec3.ZERO,6,0xffffff,30);
+                    wash(at,8);
                 }
                 if(t>66) { if(rage && dice.nextInt(3)!=0) act(STRIKE); else rest(46); }
             }

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Põe out/ na pasta deste trabalho dentro da branch testes-ci, ou na que DESTINO ou RESULTADOS disser. Muitas máquinas escrevem nela, então tenta de novo quando perde a vez.
+# Põe out/ na pasta deste trabalho dentro da branch testes-ci, ou na que DESTINO disser. Muitas máquinas escrevem nela, então tenta de novo quando perde a vez.
 set -uo pipefail
 JOB=$1
 [ "${JOB%%:*}" = build ] && cp build/libs/*.jar out/ 2>/dev/null
 mkdir -p out; find out -size +60M -delete; gzip -f out/run.log out/build.log out/Host.log out/Guest.log 2>/dev/null
 echo "$GITHUB_SHA" > out/commit.txt
-to=${DESTINO:-${RESULTADOS:-testes-ci}}
+to=${DESTINO:-testes-ci}
 name=$(printf '%s' "$JOB" | tr -c 'A-Za-z0-9_\n' '-' | cut -c1-80)
 url="https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.git"
 export GIT_AUTHOR_NAME=ci GIT_AUTHOR_EMAIL=ci@users.noreply.github.com GIT_COMMITTER_NAME=ci GIT_COMMITTER_EMAIL=ci@users.noreply.github.com

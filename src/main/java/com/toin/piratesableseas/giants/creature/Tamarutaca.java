@@ -170,7 +170,10 @@ public final class Tamarutaca extends Giant {
         Fx.send(level,Fx.Kind.BEAM,from,to.subtract(from),.9,0xbdf2ff,7);
         Fx.send(level,Fx.Kind.SHAKE,to,.5+shove*.08);
         double sea=sea();
-        if(to.y<sea+5) Fx.send(level,Fx.Kind.SPLASH,new Vec3(to.x,sea,to.z),Vec3.ZERO,wide,0xffffff,26);
+        if(to.y<sea+5) {
+            Fx.send(level,Fx.Kind.SPLASH,new Vec3(to.x,sea,to.z),Vec3.ZERO,wide,0xffffff,26);
+            com.toin.piratesableseas.api.water.SeaWater.wave(level,to,dir,wide*.8,Math.min(3,wide*.35));
+        }
         burst(to,wide,damage,1.1+shove*.12);
         blow("club",1.2,damage,1.2);
         if(ship==null) for(var s:Ships.near(level,new net.minecraft.world.phys.AABB(to,to).inflate(wide))) ship=s;

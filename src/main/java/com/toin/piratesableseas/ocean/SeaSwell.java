@@ -68,11 +68,15 @@ public final class SeaSwell {
         }
     }
     /** The most that any of them lifts the sea right now. The usual reach over sea level goes up by this. */
-    public static double peak(Level level) {
-        if(!some || level==null) return 0;
+    public static double peak(Level level) { return walls(level,com.toin.piratesableseas.water.LiveWater.peak(level)); }
+    /** The same around one place: water that a giant heaves up far away is no reason to look higher here. */
+    public static double peak(Level level,double x0,double z0,double x1,double z1) { return walls(level,com.toin.piratesableseas.water.LiveWater.peak(level,x0,z0,x1,z1)); }
+    /** Only the tall walls, without the water that moves by itself. */
+    public static double wall(Level level) { return walls(level,0); }
+    private static double walls(Level level,double top) {
+        if(!some || level==null) return top;
         var list=ALL.get(level);
-        if(list==null) return 0;
-        double top=0;
+        if(list==null) return top;
         long now=level.getGameTime();
         for(var s:list) if(s.shape!=Shape.FUNNEL && now<s.start+s.life) top+=Math.max(0,s.height);
         return top;
@@ -114,6 +118,10 @@ public final class SeaSwell {
     public static void forget(Level level) { ALL.remove(level); some=!ALL.isEmpty(); }
     /** Extra height there. */
     public static double height(Level level,double x,double z,double tick) {
+        // The water that moves by itself lies on top of all of them.
+        return swell(level,x,z,tick)+com.toin.piratesableseas.water.LiveWater.height(level,x,z,tick);
+    }
+    private static double swell(Level level,double x,double z,double tick) {
         if(!some || level==null) return 0;
         var list=ALL.get(level);
         if(list==null) return 0;
@@ -121,13 +129,26 @@ public final class SeaSwell {
         for(var s:list) h+=s.at(x,z,tick);
         return h;
     }
+    /** The same for the water that moves by itself. Its flow is real: it takes along whatever swims. */
+    private static GerstnerOcean.WaveSample live(GerstnerOcean.WaveSample w,Level level,double x,double z) {
+        var s=new com.toin.piratesableseas.water.WaterGrid.Spot();
+        if(!com.toin.piratesableseas.water.LiveWater.sample(level,x,z,s)) return w;
+        var n=w.normal();
+        var v=w.velocity();
+        double sx=-n.x()/Math.max(.05,n.y())+s.slopeX,sz=-n.z()/Math.max(.05,n.y())+s.slopeZ,l=Math.sqrt(sx*sx+sz*sz+1);
+        return new GerstnerOcean.WaveSample(w.displacedX(),w.displacedY()+s.height,w.displacedZ(),new WaveVec3(-sx/l,1/l,-sz/l),w.tangent(),w.binormal(),
+                new WaveVec3(v.x()+s.flowX*20,v.y()+s.rise*20,v.z()+s.flowZ*20),w.jacobian(),w.foamFactor());
+    }
     /** The wave sample with the swell on top: height, slope and the push of a slope that moves. */
     static GerstnerOcean.WaveSample lift(GerstnerOcean.WaveSample w,Level level,double x,double z,double tick,double factor) {
-        if(!some || level==null) return w;
-        double h=height(level,x,z,tick);
-        double e=1.5,gx=(height(level,x+e,z,tick)-height(level,x-e,z,tick))/(2*e),gz=(height(level,x,z+e,tick)-height(level,x,z-e,tick))/(2*e);
+        var live=com.toin.piratesableseas.water.LiveWater.moving(level);
+        if(level==null || !some && live==null) return w;
+        if(live!=null) w=live(w,level,x,z);
+        if(!some) return w;
+        double h=swell(level,x,z,tick);
+        double e=1.5,gx=(swell(level,x+e,z,tick)-swell(level,x-e,z,tick))/(2*e),gz=(swell(level,x,z+e,tick)-swell(level,x,z-e,tick))/(2*e);
         if(h==0 && gx==0 && gz==0) return w;
-        double f=Math.max(0,Math.min(1,factor)),up=(height(level,x,z,tick+1)-h)*20*f;
+        double f=Math.max(0,Math.min(1,factor)),up=(swell(level,x,z,tick+1)-h)*20*f;
         var n=w.normal();
         double sx=-n.x()/Math.max(.05,n.y())+gx*f,sz=-n.z()/Math.max(.05,n.y())+gz*f,l=Math.sqrt(sx*sx+sz*sz+1);
         var v=w.velocity();

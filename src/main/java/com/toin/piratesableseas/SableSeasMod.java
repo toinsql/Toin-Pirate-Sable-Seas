@@ -56,6 +56,7 @@ public class SableSeasMod {
         com.toin.piratesableseas.crew.CrewModule.init(modEventBus, modContainer);
         com.toin.piratesableseas.surf.SurfModule.init(modEventBus, modContainer);
         com.toin.piratesableseas.giants.GiantsModule.init(modEventBus, modContainer);
+        com.toin.piratesableseas.water.WaterModule.init(modEventBus, modContainer);
         ModBlocks.register(modEventBus);
         ModItems.register(modEventBus);
         ModEntities.register(modEventBus);

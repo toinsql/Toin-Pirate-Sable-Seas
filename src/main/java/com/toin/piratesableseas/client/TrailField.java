@@ -63,6 +63,17 @@ final class TrailField {
         active = true;
     }
 
+    /** One block of the moving water: its foam, and how much light shines through where it stands high. */
+    void cell(int x, int z, float foam, float glow) {
+        x -= originX;
+        z -= originZ;
+        if (((x | z) & ~MASK) != 0) return;
+        int k = x + z*SIZE;
+        white[k] = Math.max(white[k], foam);
+        air[k] = Math.max(air[k], Math.max(glow, .8f*foam));
+        active = true;
+    }
+
     void contact(double x, double z, float strength) {
         if (strength > .005f) dab(x,z,1.6,strength,.72f*strength);
     }

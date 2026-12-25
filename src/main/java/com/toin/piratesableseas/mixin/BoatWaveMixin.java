@@ -22,6 +22,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
+import com.toin.piratesableseas.water.LiveWater;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.Boat;
@@ -389,14 +390,16 @@ public abstract class BoatWaveMixin extends Entity implements WaveBoatAccess {
             }
 
             if (SableSeasConfig.Resolved.enableWaveSurge() && !surf) {
-                float waveHeight = GerstnerOcean.getVisualSurfaceHeight(world, boatX, boatZ, worldTime, 0.0f);
+                // Only the ocean's own waves run that way. The water that moves by itself carries the boat on its own.
+                double aheadX = boatX - wave.dirX() * WaveSurgeMath.SAMPLE_DISTANCE_AHEAD, aheadZ = boatZ - wave.dirZ() * WaveSurgeMath.SAMPLE_DISTANCE_AHEAD;
+                float waveHeight = GerstnerOcean.getVisualSurfaceHeight(world, boatX, boatZ, worldTime, 0.0f) - LiveWater.added(world, boatX, boatZ, worldTime);
                 float waveHeightAhead = GerstnerOcean.getVisualSurfaceHeight(
                         world,
-                        boatX - wave.dirX() * WaveSurgeMath.SAMPLE_DISTANCE_AHEAD,
-                        boatZ - wave.dirZ() * WaveSurgeMath.SAMPLE_DISTANCE_AHEAD,
+                        aheadX,
+                        aheadZ,
                         worldTime,
                         0.0f
-                );
+                ) - LiveWater.added(world, aheadX, aheadZ, worldTime);
                 WaveSurgeMath.SurgeVelocity surge = WaveSurgeMath.computeSurge(
                         waveHeight,
                         waveHeightAhead,

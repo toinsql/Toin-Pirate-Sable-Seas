@@ -28,6 +28,12 @@ public final class SeaField {
     private int nx,nz;
     private boolean ocean;
     private double[] nodes=new double[0];
+    /** Flow of the water that moves by itself, at the same nodes, in blocks per second. */
+    private double[] run=new double[0];
+    private final com.toin.piratesableseas.water.WaterGrid.Spot spot=new com.toin.piratesableseas.water.WaterGrid.Spot();
+    public double runX,runZ;
+    /** Whether such water is near this hull now. */
+    public boolean runs;
     /** Result of the last successful lookup. Velocity is in blocks per second. */
     public double y,vx,vy,vz,slopeX,slopeZ;
     /** Top of the water blocks themselves, the flat sea that the physics engine knows. */
@@ -56,7 +62,7 @@ public final class SeaField {
         tick=level.getGameTime();
         beach=false;
         int sea=level.getSeaLevel();
-        reach=REACH+SeaSwell.peak(level);
+        reach=REACH+SeaSwell.peak(level,x0,z0,x1,z1);
         ocean=level.dimension()==Level.OVERWORLD && y0<sea+reach && y1>sea-16 && x1-x0<1024 && z1-z0<1024;
         if(!ocean)return;
         step=Math.max(1.5,Math.max(x1-x0,z1-z0)/SPANS);
@@ -68,6 +74,17 @@ public final class SeaField {
             var v=s.velocity();
             nodes[i]=s.displacedY();nodes[i+1]=v.x();nodes[i+2]=v.y();nodes[i+3]=v.z();
         }
+        runs=false;
+        if(com.toin.piratesableseas.water.LiveWater.moving(level)!=null){
+            if(run.length<nx*nz*2)run=new double[nx*nz*2];
+            for(int k=0,i=0;k<nz;k++)for(int j=0;j<nx;j++,i+=2){
+                boolean moves=com.toin.piratesableseas.water.LiveWater.sample(level,ox+j*step,oz+k*step,spot);
+                // A crest carries off what it passes under. The trough behind it runs back below the hull and hardly takes hold.
+                double hold=moves?20*Math.clamp(1+1.5*spot.height,.15,2.6):0;
+                run[i]=spot.flowX*hold;run[i+1]=spot.flowZ*hold;
+                runs|=moves;
+            }
+        }
         beach=breakers.solve(level,x0,z0,x1,z1,tick);
     }
     private void wave(double x,double z){
@@ -78,6 +95,7 @@ public final class SeaField {
             var v=s.velocity();var n=s.normal();
             y=s.displacedY();vx=v.x();vy=v.y();vz=v.z();
             slopeX=-n.x()/Math.max(.2,n.y());slopeZ=-n.z()/Math.max(.2,n.y());
+            runX=runZ=0;
             return;
         }
         a-=i;b-=k;
@@ -85,6 +103,11 @@ public final class SeaField {
         y=mix(p,q,a,b);vx=mix(p+1,q+1,a,b);vy=mix(p+2,q+2,a,b);vz=mix(p+3,q+3,a,b);
         slopeX=((nodes[p+4]-nodes[p])*(1-b)+(nodes[q+4]-nodes[q])*b)/step;
         slopeZ=((nodes[q]-nodes[p])*(1-a)+(nodes[q+4]-nodes[p+4])*a)/step;
+        if(runs){
+            p/=2;q/=2;
+            runX=(run[p]*(1-a)+run[p+2]*a)*(1-b)+(run[q]*(1-a)+run[q+2]*a)*b;
+            runZ=(run[p+1]*(1-a)+run[p+3]*a)*(1-b)+(run[q+1]*(1-a)+run[q+3]*a)*b;
+        }else runX=runZ=0;
     }
     private void breakers(double x,double z){
         surf=(beach || alone && breakers.solve(level,x,z,x,z,tick)) && breakers.at(x,z);
@@ -125,7 +148,7 @@ public final class SeaField {
             state=above;top++;
         }
         y=top+state.getOwnHeight();still=top+1;
-        vx=vy=vz=slopeX=slopeZ=0;surf=false;
+        vx=vy=vz=slopeX=slopeZ=runX=runZ=0;surf=false;
         return true;
     }
     /** One lookup without a hull, for rare callers. */

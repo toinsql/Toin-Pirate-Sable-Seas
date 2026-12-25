@@ -467,6 +467,12 @@ public abstract class Giant extends Mob {
             }
         }
     }
+    /** A blow on the sea: the wave it raises runs on the way the blow came, and takes along whatever floats there. */
+    protected void wash(Vec3 at,double size) {
+        if(!(level() instanceof ServerLevel level) || at.y>Waters.surface(level,at.x,at.z)+5) return;
+        var way=at.subtract(position()).multiply(1,0,1);
+        com.toin.piratesableseas.api.water.SeaWater.wave(level,at,way.lengthSqr()<16?ahead():way,size,Math.min(4.2,size*.36));
+    }
     /** A cut that comes off a living body: a mask, a lamp, a whole galleon. */
     protected void lose(int cut) { entityData.set(GONE,gone()|1L<<cut); }
     /** Pulls everything that floats towards a point: people, boats, items and ships. */

@@ -31,6 +31,7 @@ final class GiantScenes {
         if(scene.equals("abordagem")) { boarding(); return; }
         if(scene.equals("estrelas")) { stars(); return; }
         if(scene.startsWith("evento_")) { event(scene.substring(7)); return; }
+        if(scene.startsWith("agua_")) { WaterScenes.write(scene.substring(5)); return; }
         if(scene.startsWith("encontro_")) { JointScenes.write(scene.substring(9)); return; }
         say("FAIL cena desconhecida "+scene);
     }
@@ -329,10 +330,19 @@ final class GiantScenes {
             if(j==1200) check("convidado dentro da baleia, dono fora",other.level().dimension()==Belly.PLACE && hero(l).level()==l,other.level().dimension().location());
             if(j==1360) Belly.spit((com.toin.piratesableseas.giants.creature.Baleia)g,g.at("head").add(0,9,0),new Vec3(.5,1.1,.2));
             if(j==1420) { check("convidado cuspido",other.level()==l,other.level().dimension().location()+" "+other.position()); g.discard(); other.setGameMode(GameType.CREATIVE); }
-            if(j==1440) for(var e:List.of("navio_fantasma","granizo","onda_gigante")) check("evento "+e,com.toin.piratesableseas.giants.event.SeaEvents.start(l,e,other,false)!=null,e);
-            if(j>1420 && j<1800 && j%4==0) other.teleportTo(l,sea.getX(),74,sea.getZ(),j*.8f,12);
-            if(j%40==0 && j>1440) System.out.println(String.format(Locale.ROOT,"REDE dono mar t=%d %.2f",l.getGameTime(),com.toin.piratesableseas.ocean.GerstnerOcean.getVisualSurfaceHeight(l,sea.getX()+40,sea.getZ()+40,l.getGameTime(),0)));
-            if(j==1800) { say("rede fim"); done(); }
+            if(j==1620) for(var e:List.of("navio_fantasma","granizo","onda_gigante")) check("evento "+e,com.toin.piratesableseas.giants.event.SeaEvents.start(l,e,other,false)!=null,e);
+            if(j>1600 && j<1980 && j%4==0) other.teleportTo(l,sea.getX(),74,sea.getZ(),j*.8f,12);
+            if(j%40==0 && j>1620) System.out.println(String.format(Locale.ROOT,"REDE dono mar t=%d %.2f",l.getGameTime(),com.toin.piratesableseas.ocean.GerstnerOcean.getVisualSurfaceHeight(l,sea.getX()+40,sea.getZ()+40,l.getGameTime(),0)));
+            // A wave sent on the server reaches the guest's own sea, at the same moment and as tall, and takes their boat.
+            if(j==1430) {
+                var b=new net.minecraft.world.entity.vehicle.Boat(l,sea.getX()+30.5,63.4,sea.getZ()+30.5); l.addFreshEntity(b); notes.put("boat",b);
+                other.setGameMode(GameType.SURVIVAL); other.teleportTo(l,b.getX(),b.getY()+.5,b.getZ(),0,0); other.startRiding(b,true);
+            }
+            if(j==1480) { notes.put("swim",((net.minecraft.world.entity.Entity)notes.get("boat")).position()); com.toin.piratesableseas.api.water.SeaWater.wave(l,new Vec3(sea.getX()+14.5,63,sea.getZ()+30.5),new Vec3(1,0,0),9,3.2); }
+            if(j>1480 && j<=1590 && l.getGameTime()%5==0) System.out.println(String.format(Locale.ROOT,"REDE dono agua t=%d %.2f",l.getGameTime(),com.toin.piratesableseas.water.LiveWater.height(l,sea.getX()+30.5,sea.getZ()+30.5,l.getGameTime())));
+            if(j>1480 && j<1590) notes.merge("far",((net.minecraft.world.entity.Entity)notes.get("boat")).getX()-((Vec3)notes.get("swim")).x,(x,y)->Math.max((double)x,(double)y));
+            if(j==1590) { check("a onda leva o barco do convidado",(double)notes.get("far")>1.5,String.format(Locale.ROOT,"%.1f blocos",(double)notes.get("far"))); other.stopRiding(); ((net.minecraft.world.entity.Entity)notes.get("boat")).discard(); other.setGameMode(GameType.CREATIVE); }
+            if(j==2000) { say("rede fim"); done(); }
         });
         look(201,()->g==null || g.isRemoved()?new Vec3(sea.getX()+40,84,sea.getZ()+40):g.position().add(34,22,34),()->g==null || g.isRemoved()?new Vec3(sea.getX(),66,sea.getZ()):g.position());
     }

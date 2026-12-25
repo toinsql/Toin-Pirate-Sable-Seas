@@ -587,7 +587,7 @@ public class OceanRenderer {
         WaterRenderVisibility waterView = WaterRenderVisibility.forStage(event, level);
         if (waterView.sealedBelowSea(waterY)
                 || !VISIBLE_TILES.prepare(level, waterView, snapX, snapZ, meshRadius,
-                        waterY, restY - 6.0, restY + GerstnerOcean.maxVisualSwell() + 6.0)) return;
+                        waterY, restY - 6.0, restY + GerstnerOcean.maxVisualSwell() + 6.0 + SeaSwell.peak(level))) return;
 
         PoseStack poseStack = event.getPoseStack();
         Matrix4f poseMatrix = poseStack.last().pose();

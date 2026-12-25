@@ -260,6 +260,11 @@ public final class Shape {
     }
     /** Rough distance from a point to one piece. */
     public double distance(int piece,double px,double py,double pz) { return Math.max(0,gap(piece,px-x,py-y,pz-z)); }
+    /** Both ends of the axis of a piece in the world. */
+    public double[] ends(int i) {
+        int o=i*6;
+        return new double[]{x+middle[o],y+middle[o+1],z+middle[o+2],x+middle[o+3],y+middle[o+4],z+middle[o+5]};
+    }
     /** Middle of a piece in the world. */
     public double[] middle(int i) {
         int o=i*6;

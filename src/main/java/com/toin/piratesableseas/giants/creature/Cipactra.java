@@ -132,6 +132,7 @@ public final class Cipactra extends Giant {
                     GiantSounds.play(level,f,GiantSounds.CRASH,7,.8f);
                     Fx.send(level,Fx.Kind.SPLASH,new Vec3(f.x,sea,f.z),Vec3.ZERO,12,0xffffff,40);
                     var d=goal.subtract(f).multiply(1,0,1).normalize();
+                    com.toin.piratesableseas.api.water.SeaWater.wave(level,f,d,12,3.8);
                     for(int i=1;i<5;i++) Fx.send(level,Fx.Kind.SPRAY,f.add(d.scale(i*4)).add(0,2,0),d.scale(1).add(0,.35,0),3.4,0xffffff,26);
                     for(var s:Ships.near(level,new AABB(f,f).inflate(22))) { Ships.push(s,f.lerp(Ships.centre(s),.7),d.scale(5).add(0,1,0)); Ships.smash(level,s,f.lerp(Ships.centre(s),.5),2,16,this); }
                 }

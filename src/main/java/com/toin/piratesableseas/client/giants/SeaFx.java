@@ -61,7 +61,7 @@ public final class SeaFx {
     public static void ember(Vec3 at,Vec3 way,double size,int life,int color) { var p=add(GLOW,at,way,size,life,color); p.lit=true; }
     public static void mist(Vec3 at,Vec3 way,double size,int life,int color,float alpha) { var p=add(PUFF,at,way,size,life,color); p.alpha=alpha; p.grow=.02f; }
 
-    static void drop(Vec3 at,Vec3 way,double size,int life,int color) { var p=add(DROP,at,way,size,life,color); p.fall=.028f; }
+    public static void drop(Vec3 at,Vec3 way,double size,int life,int color) { var p=add(DROP,at,way,size,life,color); p.fall=.028f; }
     static void fish(Vec3 at,Vec3 way,double size,int life) { var p=add(FISH,at,way,size,life,0xffc83a); p.fall=.028f; p.drag=1; p.lit=true; }
     /** A hailstone that knows where it will land. */
     static void stone(Vec3 at,Vec3 way,float size,int life,Vec3 to,boolean lands,boolean wets) { var p=add(STONE,at,way,size,life,0xf2fbff); p.drag=1; p.to=to; p.lands=lands; p.wets=wets; }

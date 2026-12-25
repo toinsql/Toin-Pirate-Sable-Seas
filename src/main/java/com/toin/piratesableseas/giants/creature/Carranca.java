@@ -107,6 +107,7 @@ public final class Carranca extends Giant {
                     GiantSounds.play(level,at,GiantSounds.CLANG,8,.45f);
                     Fx.send(level,Fx.Kind.SHAKE,at,1.2);
                     if(at.y<sea+4) Fx.send(level,Fx.Kind.SPLASH,new Vec3(at.x,sea,at.z),Vec3.ZERO,10,0xffffff,36);
+                    wash(at,9);
                     for(var s:Ships.near(level,new AABB(at,at).inflate(7))) for(int i=0;i<6;i++) {
                         var p=at.lerp(Ships.centre(s),i*.12);
                         if(Ships.smash(level,s,p,3.4,40,this)==0) continue;

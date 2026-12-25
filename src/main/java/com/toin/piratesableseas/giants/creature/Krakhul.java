@@ -136,6 +136,7 @@ public final class Krakhul extends Giant {
                     GiantSounds.play(level,at,GiantSounds.CRASH,7,.8f);
                     Fx.send(level,Fx.Kind.SHAKE,at,1.1);
                     if(at.y<sea+4) { Fx.send(level,Fx.Kind.SPLASH,new Vec3(at.x,sea,at.z),Vec3.ZERO,9,0xffffff,38); Fx.send(level,Fx.Kind.RING,new Vec3(at.x,sea,at.z),Vec3.ZERO,24,0xffffff,50); }
+                    wash(at,10);
                     burst(at,5,9,1.4);
                     for(var s:Ships.near(level,new AABB(at,at).inflate(5))) if(Ships.smash(level,s,at,2.8,24,this)>0) {
                         Ships.push(s,at,new Vec3(0,-3.2,0));

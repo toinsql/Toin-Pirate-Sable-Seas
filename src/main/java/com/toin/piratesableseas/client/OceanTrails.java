@@ -91,6 +91,7 @@ final class OceanTrails {
             if (boat && track!=null) MarineAudio.vessel(camera,entity.getUUID(),x,sea,z,.72,track,false);
         }
         tracks.values().removeIf(track -> !track.draw(FIELD,simulationTick));
+        com.toin.piratesableseas.water.LiveWater.foam(level,FIELD::cell);
     }
 
     private static boolean near(Vec3 camera, double x, double z) {
