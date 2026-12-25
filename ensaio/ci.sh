@@ -29,7 +29,7 @@ if [ "$kind" = sozinho ]; then
     grep -hE 'CALMA|CalmariaMod|FAIL|LogTestReporter|error:|^exit|Exception|Caused by|at com.toin.calmaria|tests? (passed|failed)' "out/$v.log" | cut -c1-2000 > "out/$v.txt"
   done
   cat out/*.txt | cut -c1-400
-  ! grep -qE 'FAIL|required tests failed|^exit [0-9]|error:' out/inteiro.txt; exit
+  grep -q 'required tests passed' out/inteiro.txt && ! grep -qE 'FAIL|required tests failed|^exit [0-9]|error:' out/inteiro.txt; exit
 fi
 for i in 1 2 3 4; do (cd mar && tools/ship-test/fetch-cannons.sh run/cannons) > out/cannons.txt && break; sleep $((i*15)); done
 

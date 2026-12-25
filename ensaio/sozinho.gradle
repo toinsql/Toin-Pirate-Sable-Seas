@@ -16,7 +16,8 @@ gradle.beforeProject { project ->
         project.neoForge.runs.create('sozinho') {
             type = 'gameTestServer'
             gameDirectory.set(dir)
-            systemProperty('neoforge.enabledGameTestNamespaces', 'calmaria')
+            systemProperty('neoforge.enabledGameTestNamespaces', 'minecraft')
+            if(project.hasProperty('ajustes')) systemProperty('calmaria.nada', 'true')
             taskBefore(mods)
         }
     }

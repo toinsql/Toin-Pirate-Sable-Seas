@@ -42,9 +42,11 @@ public final class Sozinho {
     }
     private static void step(GameTestHelper test,int t,List<ServerSubLevel> fleet,double[] high,UUID[] away,List<String> bad) {
         var l=test.getLevel();
-        if(t%200==0) say("%d: %s",t,RestKeeper.of(l).report());
+        if(t%200==0) say("%d: %.2f ms por tique, %s",t,l.getServer().getAverageTickTimeNanos()/1e6,RestKeeper.of(l).report());
         if(t==400) for(int k=0;k<4;k++) { high[k]=fleet.get(k).logicalPose().position().y; say("altura do %d no tique 400: %.4f",k,high[k]); if(high[k]<37 || high[k]>43) bad.add("nao boia: "+high[k]); }
-        if(t==600) for(var s:fleet) if(Calmaria.rest(s)==ShipRest.AWAKE) bad.add("nao dormiu: "+RestKeeper.why(s));
+        // With everything switched off this only shows what plain Sable does.
+        boolean on=!Boolean.getBoolean("calmaria.nada");
+        if(on && t==600) for(var s:fleet) if(Calmaria.rest(s)==ShipRest.AWAKE) bad.add("nao dormiu: "+RestKeeper.why(s));
         if(t==610) for(int k=0;k<4;k++) if(Math.abs(fleet.get(k).logicalPose().position().y-high[k])>.3) bad.add("dormindo saiu do lugar");
         if(t==620) {
             dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle.of(fleet.get(0)).addLinearAndAngularVelocity(new Vector3d(3,0,0),new Vector3d());
