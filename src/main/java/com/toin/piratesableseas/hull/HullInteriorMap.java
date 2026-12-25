@@ -169,6 +169,44 @@ public final class HullInteriorMap {
 
     List<Box> contactBoxes() { return contactBoxes; }
     public List<Box> renderBoxes() { return renderBoxes; }
+
+    /** The boxes of a hull by squares of its deck, so a small quad only meets the ones around it. */
+    static final class BoxGrid {
+        private static final int CELL = 4;
+        final double minX, minY, minZ, maxX, maxY, maxZ;
+        private final int nx, nz;
+        private final Box[][] cells;
+
+        BoxGrid(List<Box> boxes) {
+            double x0 = Double.POSITIVE_INFINITY, y0 = x0, z0 = x0, x1 = Double.NEGATIVE_INFINITY, y1 = x1, z1 = x1;
+            for (Box box : boxes) {
+                x0 = Math.min(x0, box.minX); y0 = Math.min(y0, box.minY); z0 = Math.min(z0, box.minZ);
+                x1 = Math.max(x1, box.maxX); y1 = Math.max(y1, box.maxY); z1 = Math.max(z1, box.maxZ);
+            }
+            minX = x0; minY = y0; minZ = z0; maxX = x1; maxY = y1; maxZ = z1;
+            nx = boxes.isEmpty() ? 0 : (int) ((x1 - x0) / CELL) + 1;
+            nz = boxes.isEmpty() ? 0 : (int) ((z1 - z0) / CELL) + 1;
+            @SuppressWarnings("unchecked") List<Box>[] lists = (List<Box>[]) new List<?>[nx * nz];
+            for (Box box : boxes)
+                for (int i = column(box.minX); i <= column(box.maxX); i++)
+                    for (int j = row(box.minZ); j <= row(box.maxZ); j++) {
+                        if (lists[i * nz + j] == null) lists[i * nz + j] = new java.util.ArrayList<>();
+                        lists[i * nz + j].add(box);
+                    }
+            cells = new Box[nx * nz][];
+            for (int i = 0; i < cells.length; i++) if (lists[i] != null) cells[i] = lists[i].toArray(Box[]::new);
+        }
+        int column(double x) { return Math.clamp((int) ((x - minX) / CELL), 0, nx - 1); }
+        int row(double z) { return Math.clamp((int) ((z - minZ) / CELL), 0, nz - 1); }
+        boolean isEmpty() { return cells.length == 0; }
+        Box[] at(int column, int row) { return cells[column * nz + row]; }
+    }
+    private volatile BoxGrid boxGrid;
+    BoxGrid boxGrid() {
+        BoxGrid grid = boxGrid;
+        if (grid == null) boxGrid = grid = new BoxGrid(renderBoxes);
+        return grid;
+    }
     public HullCrestMask crestMask() {
         HullCrestMask result = crestMask;
         if (result == null) synchronized (this) {

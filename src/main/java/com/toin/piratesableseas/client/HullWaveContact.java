@@ -111,7 +111,8 @@ final class HullWaveContact {
             double strength = 1 - OceanMeshMath.smoothstep(COVER_START, COVER_END, waterAboveHull);
             double reach = lerp(EDGE * 2, REACH, tiltStrength);
             if (waterAboveHull > 0) submerged.add(view.sublevel());
-            if (strength > 0) for (var support : crest.contactSurfaces()) {
+            if (strength > 0 && reachable(ocean, view, cx, cy, cz, seaLevel, reach)) for (var support : crest.contactSurfaces()) {
+                if (!inReach(view, cx, cy, cz, support, reach)) continue;
                 project(view, cx, cy, cz, support.minX(), support.y(), support.minZ(), a);
                 project(view, cx, cy, cz, support.maxX(), support.y(), support.minZ(), b);
                 project(view, cx, cy, cz, support.minX(), support.y(), support.maxZ(), c);
@@ -119,6 +120,41 @@ final class HullWaveContact {
                         Math.min(reach,Math.min(support.maxX()-support.minX(),support.maxZ()-support.minZ())*REACH),seaLevel);
             }
         }
+    }
+
+    private double hotX0, hotZ0, hotX1, hotZ1;
+
+    /**
+     * Only a wave higher than the edge of a deck bends to that deck, and most of the time none is. Finds the rectangle where it
+     * can happen. Outside of it every sample would be zero.
+     */
+    private boolean reachable(RenderedOceanSurface ocean, WaterView view, double cx, double cy, double cz, double seaLevel, double reach) {
+        hotX0 = hotZ0 = Double.POSITIVE_INFINITY;
+        hotX1 = hotZ1 = Double.NEGATIVE_INFINITY;
+        for (var support : view.map().crestMask().contactSurfaces()) {
+            bounds(view, cx, cy, cz, support);
+            double x0 = box[0] - reach, z0 = box[1] - reach, x1 = box[2] + reach, z1 = box[3] + reach;
+            if (x0 >= hotX0 && z0 >= hotZ0 && x1 <= hotX1 && z1 <= hotZ1) continue;
+            if (ocean.highest(x0, z0, x1, z1) <= Math.max(box[4], seaLevel)) continue;
+            hotX0 = Math.min(hotX0, x0); hotZ0 = Math.min(hotZ0, z0);
+            hotX1 = Math.max(hotX1, x1); hotZ1 = Math.max(hotZ1, z1);
+        }
+        return hotX1 >= hotX0;
+    }
+    private boolean inReach(WaterView view, double cx, double cy, double cz, ContactSurface support, double reach) {
+        bounds(view, cx, cy, cz, support);
+        return box[0] - reach <= hotX1 && box[2] + reach >= hotX0 && box[1] - reach <= hotZ1 && box[3] + reach >= hotZ0;
+    }
+    /** Rectangle and lowest corner of a deck, in the world. */
+    private final double[] box = new double[5];
+    private void bounds(WaterView view, double cx, double cy, double cz, ContactSurface support) {
+        project(view, cx, cy, cz, support.minX(), support.y(), support.minZ(), a);
+        project(view, cx, cy, cz, support.maxX(), support.y(), support.minZ(), b);
+        project(view, cx, cy, cz, support.minX(), support.y(), support.maxZ(), c);
+        double ux = b[0] - a[0], uz = b[2] - a[2], uy = b[1] - a[1], vx = c[0] - a[0], vz = c[2] - a[2], vy = c[1] - a[1];
+        box[0] = a[0] + Math.min(0, ux) + Math.min(0, vx); box[1] = a[2] + Math.min(0, uz) + Math.min(0, vz);
+        box[2] = a[0] + Math.max(0, ux) + Math.max(0, vx); box[3] = a[2] + Math.max(0, uz) + Math.max(0, vz);
+        box[4] = a[1] + Math.min(0, uy) + Math.min(0, vy);
     }
 
     private void prepareRims(RenderedOceanSurface ocean, List<WaterView> views,
@@ -137,8 +173,12 @@ final class HullWaveContact {
                 motion.partial = partial;
             }
             Map<Rim, Contact> wet = new HashMap<>();
+            double top = Double.NaN;
             for (var rim : crest.rims()) {
                 project(view, cx, cy, cz, rim.x(), rim.y(), rim.z(), a);
+                // The three points of an edge are at most half a block from its middle.
+                if (top != top) top = shipTop(ocean, view, cx, cy, cz);
+                if (a[1] - 0.6 * view.sy() >= top) continue;
                 double left = incidentHead(ocean, view, cx, cy, cz, rim, -0.5);
                 double center = incidentHead(ocean, view, cx, cy, cz, rim, 0);
                 double right = incidentHead(ocean, view, cx, cy, cz, rim, 0.5);
@@ -157,6 +197,14 @@ final class HullWaveContact {
             }
             if (!wet.isEmpty()) contacts.put(view.sublevel(), wet);
         }
+    }
+
+    private double shipTop(RenderedOceanSurface ocean, WaterView view, double cx, double cy, double cz) {
+        var map = view.map();
+        project(view, cx, cy, cz, (map.minX() + map.maxX() + 1) * .5, (map.minY() + map.maxY() + 1) * .5, (map.minZ() + map.maxZ() + 1) * .5, b);
+        double x = map.maxX() - map.minX() + 1, y = map.maxY() - map.minY() + 1, z = map.maxZ() - map.minZ() + 1;
+        double r = Math.sqrt(x * x + y * y + z * z) * .5 * Math.max(view.sx(), Math.max(view.sy(), view.sz())) + 2;
+        return ocean.highest(b[0] - r, b[2] - r, b[0] + r, b[2] + r);
     }
 
     static double motionInterval(long ticks, float partial, float previousPartial) {

@@ -78,6 +78,19 @@ final class RenderedOceanSurface {
         maxX = Math.max(maxX, minX + step * steps);
         maxZ = Math.max(maxZ, minZ + step * steps);
     }
+    /** At least as high as every point of the sea in this rectangle, before any contact with a hull. */
+    double highest(double x0, double z0, double x1, double z1) {
+        double top = Double.NEGATIVE_INFINITY;
+        for (Grid g : grids) {
+            if (g.steps <= 0 || x1 < g.minX || z1 < g.minZ || x0 > g.minX + g.step * g.steps || z0 > g.minZ + g.step * g.steps) continue;
+            int i0 = Math.max(0, (int) Math.floor((x0 - g.minX) / g.step)), i1 = Math.min(g.steps, (int) Math.ceil((x1 - g.minX) / g.step));
+            int j0 = Math.max(0, (int) Math.floor((z0 - g.minZ) / g.step)), j1 = Math.min(g.steps, (int) Math.ceil((z1 - g.minZ) / g.step));
+            for (int i = i0; i <= i1; i++) for (int j = j0; j <= j1; j++) top = Math.max(top, g.heights[i * g.count + j]);
+            // The finer meshes come first and hide the ones around them.
+            if (x0 >= g.minX && z0 >= g.minZ && x1 <= g.minX + g.step * g.steps && z1 <= g.minZ + g.step * g.steps) break;
+        }
+        return top;
+    }
     double heightAt(double x, double z) {
         return rawHeightAt(x, z) + contact.at(x, z);
     }

@@ -4,7 +4,7 @@ import com.toin.piratesableseas.ocean.GerstnerOcean;
 import com.toin.piratesableseas.ocean.OceanSamplingWorker;
 import java.util.concurrent.CompletableFuture;
 
-/** Last frame predicts which positions to evaluate, never their heights or water coverage. */
+/** The last reading of the sea predicts which positions to evaluate, never their heights or water coverage. */
 final class NearWavePrepass {
     private final boolean[] mask;
     private final float[] height, crest;
@@ -49,7 +49,7 @@ final class NearWavePrepass {
 
     boolean copyIfReady(int minX, int minZ, int count, double seconds, int octaves,
             boolean[] water, float[] factors, float[] shore, float[] heights, float[] crests) {
-        if (pending == null || !pending.isDone() || seconds != time || minX != x || minZ != z
+        if (pending == null || seconds != time || minX != x || minZ != z
                 || width != count || !spectrum.isCurrent(octaves)) return false;
         pending.join();
         for (int i = 0; i < count * count; i++) {

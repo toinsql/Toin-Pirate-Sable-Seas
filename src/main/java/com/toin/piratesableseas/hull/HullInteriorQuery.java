@@ -156,7 +156,35 @@ public final class HullInteriorQuery {
         private static final RenderHulls EMPTY = new RenderHulls(new Candidate[0]);
         private final Candidate[] candidates;
         private final double[][] local = new double[4][3];
-        private RenderHulls(Candidate[] candidates) { this.candidates = candidates; }
+        private final double[][] shadows;
+        private RenderHulls(Candidate[] candidates) {
+            this.candidates = candidates;
+            shadows = new double[candidates.length][];
+            for (int i = 0; i < candidates.length; i++) shadows[i] = shadow(candidates[i]);
+        }
+
+        /** The rectangle that a hull covers seen from above: first along the world, then along the hull itself. */
+        private double[] shadow(Candidate c) {
+            var grid = c.map.boxGrid();
+            if (grid.isEmpty()) return null;
+            double[] point = local[0], out = new double[10];
+            double ux = 1 - 2 * (c.qy * c.qy + c.qz * c.qz), uz = 2 * (c.qx * c.qz - c.qw * c.qy), length = Math.hypot(ux, uz);
+            if (length < 1e-3) { ux = 1; uz = 0; length = 1; }
+            out[0] = ux /= length;
+            out[1] = uz /= length;
+            for (int i = 2; i < 10; i += 2) { out[i] = Double.POSITIVE_INFINITY; out[i + 1] = Double.NEGATIVE_INFINITY; }
+            for (int k = 0; k < 8; k++) {
+                HullTransformMath.localToWorld(((k & 1) == 0 ? grid.minX : grid.maxX) * c.sx, ((k & 2) == 0 ? grid.minY : grid.maxY) * c.sy,
+                        ((k & 4) == 0 ? grid.minZ : grid.maxZ) * c.sz, c.ox, c.oy, c.oz, c.qx, c.qy, c.qz, c.qw, point);
+                double x = point[0], z = point[2], along = x * ux + z * uz, across = z * ux - x * uz;
+                out[2] = Math.min(out[2], x); out[3] = Math.max(out[3], x);
+                out[4] = Math.min(out[4], z); out[5] = Math.max(out[5], z);
+                out[6] = Math.min(out[6], along); out[7] = Math.max(out[7], along);
+                out[8] = Math.min(out[8], across); out[9] = Math.max(out[9], across);
+            }
+            return out;
+        }
+        private static final double MARGIN = 0.05;
 
         public boolean isEmpty() { return candidates.length == 0; }
 
@@ -195,16 +223,19 @@ public final class HullInteriorQuery {
 
         // Raised foam shares the water quad's XZ footprint. A rejection covers every layer.
         public boolean mayClip(double minX, double maxX, double minZ, double maxZ) {
-            for (Candidate c : candidates)
-                if (overlaps(c, minX, maxX, minZ, maxZ)) return true;
+            for (double[] shadow : shadows)
+                if (overlaps(shadow, minX, maxX, minZ, maxZ)) return true;
             return false;
         }
 
-        private static boolean overlaps(Candidate c, double minX, double maxX, double minZ, double maxZ) {
-            if (c.map.renderBoxes().isEmpty()) return false;
-            double dx = Math.max(0, Math.max(minX - c.cx, c.cx - maxX));
-            double dz = Math.max(0, Math.max(minZ - c.cz, c.cz - maxZ));
-            return dx * dx + dz * dz <= c.radiusSquared;
+        private static boolean overlaps(double[] s, double minX, double maxX, double minZ, double maxZ) {
+            if (s == null || maxX < s[2] - MARGIN || minX > s[3] + MARGIN || maxZ < s[4] - MARGIN || minZ > s[5] + MARGIN) return false;
+            double x = (minX + maxX) * 0.5, z = (minZ + maxZ) * 0.5, hx = (maxX - minX) * 0.5, hz = (maxZ - minZ) * 0.5;
+            double along = x * s[0] + z * s[1], reach = Math.abs(s[0]) * hx + Math.abs(s[1]) * hz + MARGIN;
+            if (along + reach < s[6] || along - reach > s[7]) return false;
+            double across = z * s[0] - x * s[1];
+            reach = Math.abs(s[0]) * hz + Math.abs(s[1]) * hx + MARGIN;
+            return across + reach >= s[8] && across - reach <= s[9];
         }
 
         /**
@@ -213,8 +244,9 @@ public final class HullInteriorQuery {
          */
         public boolean opening(double x, double y, double z, double reach, double[] down) {
             double[] point = local[0], base = local[1];
-            for (Candidate c : candidates) {
-                if (!overlaps(c, x, x, z, z)) continue;
+            for (int hull = 0; hull < candidates.length; hull++) {
+                if (!overlaps(shadows[hull], x, x, z, z)) continue;
+                Candidate c = candidates[hull];
                 HullTransformMath.worldToLocal(x, y, z, c.ox, c.oy, c.oz, c.qx, c.qy, c.qz, c.qw, point);
                 // The point must be where the sea was cut, not water of the next quad.
                 if (!c.map.excludesWater(point[0] / c.sx, point[1] / c.sy, point[2] / c.sz)) continue;
@@ -232,9 +264,10 @@ public final class HullInteriorQuery {
         /** Cheap world rejection, then exact clipping against cached plot-space boxes. */
         public void clip(HullQuadClip clip, double[][] corners,
                 double minX, double maxX, double minY, double maxY, double minZ, double maxZ) {
-            for (Candidate c : candidates) {
-                if (!overlaps(c, minX, maxX, minZ, maxZ)) continue;
-                List<HullInteriorMap.Box> boxes = c.map.renderBoxes();
+            for (int hull = 0; hull < candidates.length; hull++) {
+                if (!overlaps(shadows[hull], minX, maxX, minZ, maxZ)) continue;
+                Candidate c = candidates[hull];
+                var grid = c.map.boxGrid();
                 double lx0 = Double.POSITIVE_INFINITY, ly0 = lx0, lz0 = lx0;
                 double lx1 = Double.NEGATIVE_INFINITY, ly1 = lx1, lz1 = lx1;
                 for (int i = 0; i < 4; i++) {
@@ -251,12 +284,19 @@ public final class HullInteriorQuery {
                     ly1 = Math.max(ly1, point[1]);
                     lz1 = Math.max(lz1, point[2]);
                 }
-                for (int i = 0; i < boxes.size(); i++) {
-                    HullInteriorMap.Box box = boxes.get(i);
-                    if (lx1 < box.minX() || lx0 >= box.maxX() || ly1 < box.minY() || ly0 >= box.maxY()
-                            || lz1 < box.minZ() || lz0 >= box.maxZ()) continue;
-                    clip.subtract(local, box);
-                    if (clip.isEmpty()) return;
+                if (lx1 < grid.minX || lx0 >= grid.maxX || ly1 < grid.minY || ly0 >= grid.maxY || lz1 < grid.minZ || lz0 >= grid.maxZ) continue;
+                int column0 = grid.column(lx0), column1 = grid.column(lx1), row0 = grid.row(lz0), row1 = grid.row(lz1);
+                for (int column = column0; column <= column1; column++) for (int row = row0; row <= row1; row++) {
+                    HullInteriorMap.Box[] boxes = grid.at(column, row);
+                    if (boxes == null) continue;
+                    for (HullInteriorMap.Box box : boxes) {
+                        if (lx1 < box.minX() || lx0 >= box.maxX() || ly1 < box.minY() || ly0 >= box.maxY()
+                                || lz1 < box.minZ() || lz0 >= box.maxZ()) continue;
+                        // A box that spans several squares is cut out in the first one.
+                        if (Math.max(column0, grid.column(box.minX())) != column || Math.max(row0, grid.row(box.minZ())) != row) continue;
+                        clip.subtract(local, box);
+                        if (clip.isEmpty()) return;
+                    }
                 }
             }
         }

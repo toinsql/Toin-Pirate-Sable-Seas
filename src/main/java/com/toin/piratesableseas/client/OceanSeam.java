@@ -20,6 +20,26 @@ record OceanSeam(float[] height, float[] foam, float[] storm, float[] whitecaps,
         edge(last, count, outer, min * outerCount + max, outerCount, last, sealColor);
     }
 
+    void sealAlpha(int count, OceanSeam outer, int outerCount) {
+        int last = count - 1;
+        int min = (outerCount - 1 - last / 4) / 2;
+        int max = outerCount - 1 - min;
+        int first = min * outerCount + min;
+        edgeAlpha(0, 1, outer, first, 1, last);
+        edgeAlpha(last * count, 1, outer, max * outerCount + min, 1, last);
+        edgeAlpha(0, count, outer, first, outerCount, last);
+        edgeAlpha(last, count, outer, min * outerCount + max, outerCount, last);
+    }
+
+    private void edgeAlpha(int dst, int stride, OceanSeam outer, int src, int step, int last) {
+        for (int i = 0; ; i += 4, dst += stride * 4, src += step) {
+            alpha[dst] = outer.alpha[src];
+            if (i >= last) return;
+            for (int d = 1; d < 4; d++)
+                alpha[dst + d * stride] = (1 - d * 0.25f) * outer.alpha[src] + d * 0.25f * outer.alpha[src + step];
+        }
+    }
+
     private void edge(int dst, int stride, OceanSeam outer, int src, int step, int last, boolean sealColor) {
         for (int i = 0; i <= last; i += 4, dst += stride * 4, src += step) {
             // Keep the independently sampled packed light between shared vertices.
