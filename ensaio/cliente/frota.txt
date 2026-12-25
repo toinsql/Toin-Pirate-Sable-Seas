@@ -5,8 +5,20 @@
                 at(1,l->ride(open(0,11,0),open(40,2,34),0,0));
                 for(int k=0;k<16;k++) { int n=k; at(200+k*12,l->{ var s=sail(l,kinds.get(n%8),open((n%4-1.5)*52,0,(n/4-1.5)*46),90); s.disband(); fleet.add(s); }); }
                 measure(900,600,"dezesseis");
-                for(int k=0;k<6;k++) at(910+k*100,l->{ try { var v=Class.forName("com.toin.calmaria.client.View"); System.out.println("LEVE pedacos de navio pedidos "+v.getField("lastAsked").getInt(null)+", desenhados "+v.getField("lastDrawn").getInt(null)); } catch(ReflectiveOperationException none) {} });
+                for(int k=0;k<6;k++) at(910+k*100,l->{ try { var v=Class.forName("com.toin.calmaria.client.View"); System.out.println("LEVE pedacos de navio pedidos "+v.getField("lastAsked").getInt(null)+", desenhados "+v.getField("lastDrawn").getInt(null)+", refeitos "+v.getField("built").getLong(null)+", adiados "+v.getField("left").getLong(null)); } catch(ReflectiveOperationException none) {} });
                 at(1510,l->remember="frota");
                 at(1520,l->drop(l,fleet));
                 at(1560,l->{});
+            }
+            // The same four crews at war as in the next scene, seen from the middle of them, as from the deck of a fifth ship.
+            case "briga" -> {
+                var fleet=new ArrayList<CrewedShip>();
+                at(1,l->ride(open(0,9,0),open(40,3,10),0,0));
+                at(300,l->{ int i=0; for(var id:List.of("corsair","merchant","galleon","longship")) fleet.add(sail(l,id,open((i%2)*70-35,0,(i/2)*64-32),90*i++)); });
+                at(302,l->{ eye=t->middle(fleet).add(0,9,0); aim=t->middle(fleet).add(40,3,10); });
+                measure(620,600,"cercado");
+                for(int k=0;k<6;k++) at(630+k*100,l->{ try { var v=Class.forName("com.toin.calmaria.client.View"); System.out.println("LEVE pedacos de navio pedidos "+v.getField("lastAsked").getInt(null)+", desenhados "+v.getField("lastDrawn").getInt(null)+", refeitos "+v.getField("built").getLong(null)+", adiados "+v.getField("left").getLong(null)); } catch(ReflectiveOperationException none) {} });
+                at(1230,l->remember="briga");
+                at(1240,l->drop(l,fleet));
+                at(1300,l->{});
             }

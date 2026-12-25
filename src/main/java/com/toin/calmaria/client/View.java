@@ -4,7 +4,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.AABB;
 import org.joml.Vector3d;
@@ -24,6 +24,20 @@ public final class View {
     public static boolean blocks(ClientSubLevel ship,BlockPos origin) { boolean yes=seen(ship,origin,0,Looks.fog() && !shaders()); asked++; if(yes) drawn++; return yes; }
     /** Whether to draw what stands in this piece. Sails and ropes reach far beyond the block that holds them. */
     public static boolean machines(ClientSubLevel ship,BlockPos origin) { return seen(ship,origin,48,false); }
+
+    /** Whether changes on board may wait to be shown. */
+    public static boolean patient() { return Looks.patient(); }
+    /** Whether a piece that changed can keep its old look for now. */
+    public static boolean waits(ClientSubLevel ship,BlockPos origin,Camera camera,long sinceBuilt) {
+        if(!seen(ship,origin,0,Looks.fog() && !shaders())) return true;
+        var eye=camera.getPosition();
+        ship.renderPose().transformPosition(at.set(origin.getX()+8,origin.getY()+8,origin.getZ()+8));
+        double d=at.distance(eye.x,eye.y,eye.z);
+        return d>40 && sinceBuilt<Math.min(1500,(d-40)*12);
+    }
+    /** How many pieces were built again since the game began, and how often one was left for later. */
+    public static long built,left;
+    public static void built(int now,int later) { built+=now; left+=later; }
 
     private static boolean seen(ClientSubLevel ship,BlockPos origin,double margin,boolean fog) {
         // The sun sees other pieces than the player does.

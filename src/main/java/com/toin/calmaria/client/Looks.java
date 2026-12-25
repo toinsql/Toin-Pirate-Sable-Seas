@@ -10,7 +10,7 @@ import net.neoforged.neoforge.common.ModConfigSpec.*;
 public final class Looks {
     public enum Profile { AUTO, LEVE, COMPLETO }
     private static final EnumValue<Profile> profile;
-    private static final BooleanValue cut,fog,machines;
+    private static final BooleanValue cut,fog,patient,machines;
     public static final ModConfigSpec SPEC;
     static {
         var b=new ModConfigSpec.Builder();
@@ -19,6 +19,7 @@ public final class Looks {
                 "COMPLETO deixa como está na configuração do Sable. AUTO escolhe LEVE com menos de 9 GB de memória no computador.").defineEnum("perfil",Profile.AUTO);
         cut=b.comment("Desenha só os pedaços do navio que estão na tela, em vez do navio inteiro.").define("recorte",true);
         fog=b.comment("Não desenha o pedaço do navio que a neblina já escondeu.").define("neblina",true);
+        patient=b.comment("Casco que muda fora da tela só é redesenhado quando aparece, e o de longe espera até um segundo e meio. Alivia o processador numa batalha.").define("esperar",true);
         machines=b.comment("Máquina de navio longe ou fora da tela se mexe menos vezes por segundo neste computador. O servidor continua igual.",
                 "Com o Toin Pirate Sable Seas quem cuida disso é ele.").define("maquinas",true);
         SPEC=b.build();
@@ -26,6 +27,7 @@ public final class Looks {
     private static boolean on(BooleanValue v) { return !SPEC.isLoaded() || v.get(); }
     static boolean cut() { return on(cut); }
     static boolean fog() { return on(fog); }
+    static boolean patient() { return on(patient); }
     public static boolean machines() { return !SEAS && on(machines); }
     private static final boolean SEAS=ModList.get().isLoaded("sableseas");
 
