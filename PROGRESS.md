@@ -1,5 +1,15 @@
 # Sable Seas - Progress
 
+## 25/12/2026 — Cliente e servidor mais leves na 0.14.0
+
+Em `leve`, a partir da 0.13.0 (`345ae410`). [Guia de desempenho](docs/DESEMPENHO.md) e [notas](docs/notes/LEVE.md).
+
+- Perfis de desempenho Fraco, Médio, Bonito e Ultra em `sableseas-qualidade.toml`, com escolha automática pela memória, pelo processador e pela placa de vídeo. `/sableseas quality` mostra e troca. Nenhum perfil muda a altura do mar nem a física.
+- Mar, cabos, velas, casco contra onda, alagamento, costa e borrifo desenham a mesma coisa com menos conta.
+- No servidor, navio e tripulação de NPC longe de todo mundo usam uma conta mais grossa (`performance.far_ships`, `performance.far_crews`), e mar por casco, costa e porão guardam o que já calcularam.
+- Navio que descia até 10 blocos ao soltar a própria âncora.
+- Bancada em `tools/leve`, com antes e depois na mesma máquina.
+
 ## 25/12/2026 — Frota, manobras e água viva no mesmo jar na 0.13.0
 
 Em `navios-tripulados`, com o merge de `frota-npc` (`0f7008b`, que já trazia `manobras-e-velas` `2af41d9`) e de `agua-viva` (`137e293`). [Como as partes reagem, medidas e limites](docs/notes/JUNCAO.md#013-0-frota-manobras-e-água-viva).
