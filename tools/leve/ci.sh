@@ -4,9 +4,11 @@
 #   medir+memoria:...                           também diz quem segura a memória
 #   medir+hd:...                                o mesmo em 1280x720, com fotos
 #   medir+puro:custo,tudo/antes,agora           só servidor: os ensaios de custo de tools/juncao, duas voltas cada
+#   volta:028684f4+mar+casco/oficio             tools/leve/volta.sh, para achar que mudança trouxe um problema
 #   o resto vai para tools/ci.sh
 set -uo pipefail
 JOB=$1
+case "$JOB" in volta:*) chmod +x tools/ship-test/*.sh; exec bash tools/leve/volta.sh "${JOB#*:}" ;; esac
 case "$JOB" in medir*) ;; *) exec bash tools/ci.sh "$JOB" ;; esac
 kind=${JOB%%:*} what=${JOB#*:}
 variants=(); case "$what" in */*) IFS=, read -ra variants <<< "${what#*/}"; what=${what%%/*} ;; esac
