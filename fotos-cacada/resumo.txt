@@ -1,0 +1,181 @@
+[01:18:10] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[01:18:10] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
+[01:18:10] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[01:18:10] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
+[01:18:10] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
+[01:18:10] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
+[01:18:10] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
+[01:18:10] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
+[01:18:10] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
+[01:18:10] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
+[01:18:10] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
+[01:18:11] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[01:18:21] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+NAVIOS mar em BlockPos{x=1866, y=63, z=3}
+NAVIOS quadro: 490 em 31 s, mod 5.56 ms por quadro
+NAVIOS quadro   0.801 ms OceanRenderer.renderOcean
+NAVIOS quadro   0.416 ms OceanRenderer.sampleWaterLight
+NAVIOS quadro   0.368 ms GerstnerOcean.solveRestCoordinates
+NAVIOS quadro   0.320 ms OceanEnvironment.computeChunkFactors
+NAVIOS quadro   0.256 ms GerstnerOcean.computeAmbientFoam
+NAVIOS quadro   0.192 ms OceanRenderer.sampleWhitecap
+NAVIOS quadro   0.112 ms ClientLevel.~filterAmbientWater
+NAVIOS quadro   0.112 ms OceanEnvironment.getMacroEnclosureFactor
+NAVIOS quadro   0.112 ms OceanRenderer$WaterColumns.read
+NAVIOS quadro   0.096 ms ClientLevel.~skipEmptyBiomeAmbience
+NAVIOS quadro   0.096 ms GerstnerOcean.getHeightAtRest
+NAVIOS quadro   0.096 ms Level.~oceanWaveFluidState
+NAVIOS quadro   0.096 ms OceanEnvironment.getWaveFactor
+NAVIOS quadro   0.096 ms OceanRenderer.renderQuadTop
+NAVIOS quadro   4.101 ms OceanRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.240 ms Level.getFluidState <- ClientLevel.mixinextras$bridge$getFluidState$133
+NAVIOS quadro   0.192 ms SableSeasClient.onClientTick <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.192 ms SurfClient.lambda$init$1 <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.144 ms WindTrails.render <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.112 ms ClientLevel.~filterAmbientWater <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.096 ms ClientLevel.~skipEmptyBiomeAmbience <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.064 ms ClientLevel.~filterWaterBlockEffects <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.048 ms SeaWindSound.tick <- SoundEngine.tickNonPaused
+NAVIOS quadro   0.048 ms SurfRenderer.render <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.032 ms GameRenderer.~body <- GameRenderer.pick
+NAVIOS quadro   0.032 ms OceanRenderer.lambda$renderOcean$2 <- BiomeManager.getBiome
+NAVIOS quadro   0.032 ms SeaMoods.tone <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.016 ms Camera.~injectWaveFluidInCamera <- Camera.getFluidInCamera
+NAVIOS quadro: 636 em 30 s, mod 2.53 ms por quadro
+NAVIOS quadro   0.379 ms OceanRenderer.renderOcean
+NAVIOS quadro   0.296 ms OceanRenderer.sampleWaterLight
+NAVIOS quadro   0.189 ms OceanEnvironment.computeChunkFactors
+NAVIOS quadro   0.178 ms OceanRenderer.sampleWhitecap
+NAVIOS quadro   0.118 ms OceanRenderer.renderRing1Quad
+NAVIOS quadro   0.107 ms OceanRenderer$NearMaterials.shade
+NAVIOS quadro   0.107 ms OceanRenderer.renderRing0Quad
+NAVIOS quadro   0.095 ms OceanEnvironment.getWaveFactor
+NAVIOS quadro   0.083 ms OceanRenderer.renderQuadTop
+NAVIOS quadro   0.083 ms OceanVisibility.outside
+NAVIOS quadro   0.059 ms OceanRenderer.renderFoamQuad
+NAVIOS quadro   0.047 ms ClientLevel.~filterAmbientWater
+NAVIOS quadro   0.047 ms GerstnerOcean.sampleForwardMesh
+NAVIOS quadro   0.047 ms OceanEnvironment.getBiomeSafely
+NAVIOS quadro   2.155 ms OceanRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.047 ms ClientLevel.~filterAmbientWater <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.036 ms Level.getFluidState <- ClientLevel.mixinextras$bridge$getFluidState$133
+NAVIOS quadro   0.036 ms SableSeasClient.onClientTick <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.036 ms SurfRenderer.render <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.024 ms Camera.~injectWaveFluidInCamera <- Camera.getFluidInCamera
+NAVIOS quadro   0.024 ms HullDamageRenderer.render <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.024 ms OceanRenderer.lambda$renderOcean$2 <- BiomeManager.getBiome
+NAVIOS quadro   0.024 ms OceanRenderer.prepareFrame <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.024 ms ShipWindowViewRenderer.render <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.012 ms CoastalWaveSyncPayload.lambda$handle$0 <- ClientPayloadContext.enqueueWork
+NAVIOS quadro   0.012 ms Entity.~injectDynamicOceanIsEyeInFluid <- Entity.isEyeInFluid
+NAVIOS quadro   0.012 ms FloodRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.012 ms GerstnerOcean.isWaveColumn <- Entity.isInsideOceanWaterColumn
+NAVIOS cacada Krakhul['Krakhul'/130, l='ServerLevel[Navios]', x=1926.00, y=37.00, z=23.00]
+NAVIOS 200 pos 1866.0 62.99 3.0 rumo -60 vel 0.00 prumo 1.000 calado 63.11 fundo 23 agua 0.00 gente 15 postos 14 simulados 0 humor PATROL alvo - custo 5
+NAVIOS cacada pos 1868.9 63.23 5.0 rumo -56 vel 2.26 prumo 0.999 calado 4.48 fundo 23 agua 0.00 gente 15 postos 14 simulados 7 humor CHASE alvo 61 Krakhul['Krakhul'/130, l='ServerLevel[Navios]', x=1926.00, y=40.59, z=31.28]
+NAVIOS foto aa fps 4 shader false
+NAVIOS 300 pos 1873.6 63.47 8.9 rumo -49 vel 3.92 prumo 1.000 calado 5.24 fundo 23 agua 0.00 gente 15 postos 14 simulados 4 humor CHASE alvo 55 custo 1348
+NAVIOS foto ab fps 8 shader false
+NAVIOS cacada pos 1881.1 63.15 15.8 rumo -49 vel 4.99 prumo 0.999 calado 4.93 fundo 23 agua 0.00 gente 15 postos 14 simulados 4 humor CHASE alvo 48 Krakhul['Krakhul'/130, l='ServerLevel[Navios]', x=1926.00, y=39.90, z=42.48]
+NAVIOS foto ac fps 7 shader false
+NAVIOS foto ad fps 9 shader false
+NAVIOS 400 pos 1892.7 63.19 25.8 rumo -65 vel 4.51 prumo 1.000 calado 5.40 fundo 25 agua 0.00 gente 15 postos 14 simulados 4 humor ENGAGE alvo 36 custo 921
+NAVIOS cacada pos 1897.6 63.03 28.0 rumo -78 vel 4.81 prumo 0.998 calado 4.74 fundo 25 agua 0.00 gente 15 postos 14 simulados 4 humor ENGAGE alvo 31 Krakhul['Krakhul'/130, l='ServerLevel[Navios]', x=1926.76, y=39.63, z=53.64]
+NAVIOS foto ae fps 13 shader false
+NAVIOS foto af fps 14 shader false
+NAVIOS 500 pos 1909.7 63.20 28.5 rumo -98 vel 0.77 prumo 0.997 calado 4.99 fundo 25 agua 0.00 gente 15 postos 14 simulados 5 humor ENGAGE alvo 33 custo 872
+NAVIOS cacada pos 1909.8 63.17 28.5 rumo -98 vel 0.65 prumo 0.998 calado 4.86 fundo 25 agua 0.00 gente 15 postos 14 simulados 5 humor ENGAGE alvo 33 Krakhul['Krakhul'/130, l='ServerLevel[Navios]', x=1928.00, y=39.78, z=64.77]
+NAVIOS foto ag fps 11 shader false
+NAVIOS foto ah fps 16 shader false
+NAVIOS cacada pos 1912.1 63.27 28.9 rumo -94 vel 2.16 prumo 0.997 calado 4.82 fundo 26 agua 0.00 gente 15 postos 14 simulados 4 humor ENGAGE alvo 42 Krakhul['Krakhul'/130, l='ServerLevel[Navios]', x=1925.55, y=39.55, z=75.31]
+NAVIOS 600 pos 1914.4 63.23 28.8 rumo -85 vel 2.86 prumo 0.999 calado 4.85 fundo 26 agua 0.00 gente 15 postos 14 simulados 5 humor ENGAGE alvo 44 custo 596
+NAVIOS foto ai fps 15 shader false
+NAVIOS quadro: 419 em 31 s, mod 11.83 ms por quadro
+NAVIOS quadro   1.701 ms CanvasMesh.solve
+NAVIOS quadro   0.703 ms OceanRenderer.renderOcean
+NAVIOS quadro   0.481 ms CanvasMesh.integrate
+NAVIOS quadro   0.407 ms OceanRenderer.sampleWaterLight
+NAVIOS quadro   0.351 ms GerstnerOcean.solveRestCoordinates
+NAVIOS quadro   0.351 ms GiantRenderer.emit
+NAVIOS quadro   0.277 ms HullInteriorQuery$RenderHulls.clip
+NAVIOS quadro   0.277 ms HullQuadClip.clip
+NAVIOS quadro   0.277 ms OceanEnvironment.computeChunkFactors
+NAVIOS quadro   0.222 ms OceanRenderer$NearMaterials.shade
+NAVIOS quadro   0.222 ms RigRenderer.face
+NAVIOS quadro   0.166 ms GerstnerOcean.getHeightAtRest
+NAVIOS quadro   0.166 ms LinePhysics$Span.solve
+NAVIOS quadro   0.166 ms WaterGrid.foam
+NAVIOS quadro   4.364 ms OceanRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   3.162 ms RigRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
+NAVIOS quadro   0.647 ms HullClippedQuadConsumer.setUv2 <- VertexConsumer.setLight
+NAVIOS quadro   0.629 ms SableSeasClient.onClientTick <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.481 ms Level.getFluidState <- ClientLevel.mixinextras$bridge$getFluidState$133
+NAVIOS quadro   0.425 ms GiantRenderer.stage <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.296 ms FloodRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.240 ms FixtureRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
+NAVIOS quadro   0.166 ms Giant.tick <- ClientLevel.tickNonPassenger
+NAVIOS quadro   0.166 ms WaterSpray.next <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.129 ms OceanTrails.lambda$tick$0 <- Collection.removeIf
+NAVIOS quadro   0.111 ms ShipWindowViewRenderer.render <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.092 ms ClientLevel.~filterAmbientWater <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.092 ms WaterSpray.tick <- ConsumerEventHandler.invoke
+NAVIOS cacada pos 1926.7 63.15 34.4 rumo -48 vel 5.08 prumo 1.000 calado 5.42 fundo 24 agua 0.00 gente 15 postos 14 simulados 7 humor ENGAGE alvo 44 Krakhul['Krakhul'/130, l='ServerLevel[Navios]', x=1920.36, y=40.50, z=85.24]
+NAVIOS foto aj fps 10 shader false
+NAVIOS 700 pos 1932.7 63.20 42.0 rumo -33 vel 5.19 prumo 1.000 calado 4.62 fundo 25 agua 0.00 gente 15 postos 14 simulados 4 humor ENGAGE alvo 45 custo 543
+NAVIOS foto ak fps 12 shader false
+NAVIOS cacada pos 1937.4 62.94 53.5 rumo -16 vel 6.14 prumo 0.998 calado 5.16 fundo 25 agua 0.00 gente 15 postos 14 simulados 4 humor ENGAGE alvo 51 Krakhul['Krakhul'/130, l='ServerLevel[Navios]', x=1912.57, y=41.50, z=92.83]
+NAVIOS foto al fps 13 shader false
+NAVIOS 800 pos 1937.1 63.48 72.6 rumo 8 vel 6.43 prumo 0.999 calado 6.65 fundo 24 agua 0.00 gente 15 postos 14 simulados 4 humor ENGAGE alvo 40 custo 352
+NAVIOS foto am fps 11 shader false
+NAVIOS cacada pos 1935.6 63.02 79.9 rumo 9 vel 6.89 prumo 0.999 calado 4.76 fundo 24 agua 0.00 gente 15 postos 14 simulados 4 humor ENGAGE alvo 42 Krakhul['Krakhul'/130, l='ServerLevel[Navios]', x=1903.00, y=41.50, z=98.66]
+NAVIOS foto an fps 11 shader false
+NAVIOS foto ao fps 7 shader false
+NAVIOS 900 pos 1926.8 63.05 102.6 rumo 19 vel 5.14 prumo 0.993 calado 6.27 fundo 23 agua 0.00 gente 15 postos 14 simulados 4 humor ENGAGE alvo 34 custo 531
+NAVIOS cacada pos 1926.5 63.20 103.1 rumo 19 vel 5.18 prumo 0.993 calado 6.56 fundo 23 agua 0.00 gente 15 postos 14 simulados 4 humor ENGAGE alvo 34 Krakhul['Krakhul'/130, l='ServerLevel[Navios]', x=1894.83, y=41.50, z=106.15]
+NAVIOS foto ap fps 14 shader false
+NAVIOS cacada pos 1918.3 63.17 125.2 rumo 19 vel 5.74 prumo 0.998 calado 4.89 fundo 24 agua 0.00 gente 15 postos 14 simulados 5 humor ENGAGE alvo 31 Krakhul['Krakhul'/130, l='ServerLevel[Navios]', x=1889.01, y=39.50, z=115.50]
+NAVIOS foto aq fps 17 shader false
+NAVIOS 1000 pos 1916.2 62.91 129.8 rumo 22 vel 5.03 prumo 1.000 calado 4.85 fundo 23 agua 0.00 gente 15 postos 14 simulados 4 humor ENGAGE alvo 31 custo 496
+NAVIOS foto ar fps 11 shader false
+NAVIOS cacada pos 1905.9 62.72 142.4 rumo 50 vel 4.68 prumo 0.998 calado 4.83 fundo 23 agua 0.00 gente 15 postos 14 simulados 4 humor ENGAGE alvo 29 Krakhul['Krakhul'/130, l='ServerLevel[Navios]', x=1888.01, y=40.50, z=126.56]
+NAVIOS foto as fps 13 shader false
+NAVIOS 1100 pos 1898.6 64.13 147.9 rumo 49 vel 4.95 prumo 0.991 calado 5.40 fundo 22 agua 0.00 gente 15 postos 14 simulados 4 humor ENGAGE alvo 23 custo 438
+NAVIOS foto at fps 14 shader false
+NAVIOS cacada pos 1888.4 65.08 156.5 rumo 51 vel 7.20 prumo 0.993 calado 4.91 fundo 21 agua 0.00 gente 15 postos 14 simulados 6 humor ENGAGE alvo 21 Krakhul['Krakhul'/130, l='ServerLevel[Navios]', x=1890.70, y=40.50, z=137.22]
+NAVIOS foto au fps 9 shader false
+NAVIOS 1200 pos 1874.0 63.74 162.3 rumo 88 vel 5.04 prumo 0.999 calado 4.57 fundo 15 agua 0.00 gente 15 postos 14 simulados 7 humor ENGAGE alvo 23 custo 445
+NAVIOS foto av fps 9 shader false
+NAVIOS cacada pos 1868.5 63.55 162.1 rumo 103 vel 4.54 prumo 0.999 calado 4.65 fundo 12 agua 0.00 gente 15 postos 14 simulados 7 humor ENGAGE alvo 27 Krakhul['Krakhul'/130, l='ServerLevel[Navios]', x=1892.44, y=42.50, z=148.05]
+NAVIOS foto aw fps 14 shader false
+NAVIOS quadro: 366 em 31 s, mod 17.58 ms por quadro
+NAVIOS quadro   3.094 ms CanvasMesh.solve
+NAVIOS quadro   0.946 ms HullInteriorQuery$RenderHulls.clip
+NAVIOS quadro   0.774 ms OceanRenderer.renderOcean
+NAVIOS quadro   0.688 ms GerstnerOcean.solveRestCoordinates
+NAVIOS quadro   0.623 ms HullQuadClip.clip
+NAVIOS quadro   0.623 ms OceanEnvironment.computeChunkFactors
+NAVIOS quadro   0.559 ms CanvasMesh.integrate
+NAVIOS quadro   0.516 ms OceanRenderer.sampleWaterLight
+NAVIOS quadro   0.430 ms RigRenderer.box
+NAVIOS quadro   0.408 ms GiantRenderer.emit
+NAVIOS quadro   0.408 ms WaterGrid.foam
+NAVIOS quadro   0.387 ms RigRenderer.face
+NAVIOS quadro   0.365 ms LinePhysics$Span.solve
+NAVIOS quadro   0.301 ms HullClippedQuadConsumer.emitPieces
+NAVIOS quadro   6.167 ms OceanRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   4.986 ms RigRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
+NAVIOS quadro   1.676 ms HullClippedQuadConsumer.setUv2 <- VertexConsumer.setLight
+NAVIOS quadro   0.645 ms Level.getFluidState <- ClientLevel.mixinextras$bridge$getFluidState$133
+NAVIOS quadro   0.623 ms SableSeasClient.onClientTick <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.580 ms GiantRenderer.stage <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.279 ms FixtureRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
+NAVIOS quadro   0.279 ms SurfRenderer.render <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.215 ms FloodRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.193 ms ClientLevel.~filterAmbientWater <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.172 ms SurfClient.lambda$init$1 <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.172 ms WaterSpray.next <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.150 ms Camera.~injectWaveFluidInCamera <- Camera.getFluidInCamera
+NAVIOS quadro   0.150 ms ClientLevel.~filterWaterBlockEffects <- ClientLevel.doAnimateTick
+NAVIOS foto ax fps 16 shader false
+NAVIOS 1300 pos 1855.2 62.71 153.8 rumo 149 vel 4.28 prumo 0.999 calado 4.89 fundo 10 agua 0.00 gente 15 postos 14 simulados 7 humor ENGAGE alvo 39 custo 431
+NAVIOS cacada pos 1854.9 62.73 153.5 rumo 150 vel 4.33 prumo 0.999 calado 4.87 fundo 10 agua 0.00 gente 15 postos 14 simulados 7 humor ENGAGE alvo 39 Krakhul['Krakhul'/130, l='ServerLevel[Navios]', x=1896.42, y=40.50, z=158.51]
