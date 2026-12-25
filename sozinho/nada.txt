@@ -1,25 +1,25 @@
-[04:17:18] [main/WARN] [mixin/]: Error loading class: com/toin/piratesableseas/hull/NavalPhysics (java.lang.ClassNotFoundException: com.toin.piratesableseas.hull.NavalPhysics)
-[04:17:18] [main/WARN] [mixin/]: Error loading class: com/toin/piratesableseas/flood/ShipFloodManager (java.lang.ClassNotFoundException: com.toin.piratesableseas.flood.ShipFloodManager)
-[04:17:18] [main/WARN] [mixin/]: Error loading class: com/toin/piratesableseas/navigation/Moorings (java.lang.ClassNotFoundException: com.toin.piratesableseas.navigation.Moorings)
+[04:26:40] [main/WARN] [mixin/]: Error loading class: com/toin/piratesableseas/hull/NavalPhysics (java.lang.ClassNotFoundException: com.toin.piratesableseas.hull.NavalPhysics)
+[04:26:40] [main/WARN] [mixin/]: Error loading class: com/toin/piratesableseas/flood/ShipFloodManager (java.lang.ClassNotFoundException: com.toin.piratesableseas.flood.ShipFloodManager)
+[04:26:40] [main/WARN] [mixin/]: Error loading class: com/toin/piratesableseas/navigation/Moorings (java.lang.ClassNotFoundException: com.toin.piratesableseas.navigation.Moorings)
 java.nio.file.NoSuchFileException: server.properties
 	at java.base/sun.nio.fs.UnixException.translateToIOException(UnixException.java:92) ~[?:?] {}
 	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:106) ~[?:?] {}
 	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:111) ~[?:?] {}
-CALMA sozinho: 200: 1.95 ms por tique, []
-CALMA sozinho: 400: 1.64 ms por tique, []
+CALMA sozinho: 200: 1.45 ms por tique, []
+CALMA sozinho: 400: 1.61 ms por tique, []
 CALMA sozinho: altura do 0 no tique 400: 40.1627
 CALMA sozinho: altura do 1 no tique 400: 40.1627
 CALMA sozinho: altura do 2 no tique 400: 40.1627
 CALMA sozinho: altura do 3 no tique 400: 40.4462
-CALMA sozinho: 600: 1.30 ms por tique, []
+CALMA sozinho: 600: 1.35 ms por tique, []
 CALMA sozinho: a fornalha trabalha com o navio AWAKE
-CALMA sozinho: 800: 1.14 ms por tique, []
-CALMA sozinho: 1000: 1.22 ms por tique, []
+CALMA sozinho: 800: 1.03 ms por tique, []
+CALMA sozinho: 1000: 0.98 ms por tique, []
 CALMA sozinho: a fornalha trabalha com o navio AWAKE
-CALMA sozinho: 1200: 1.02 ms por tique, []
+CALMA sozinho: 1200: 0.92 ms por tique, []
 CALMA sozinho: no bau do navio AWAKE: 3 lingotes
 CALMA sozinho: comandos sem erro 
 CALMA sozinho: sai do mundo AWAKE
 CALMA sozinho: voltou a 40.439 de altura
-CALMA sozinho: 1400: 2.85 ms por tique, [navio 2: acordado (pedido de outro mod), navio 1: acordado (pedido de outro mod), navio 0: acordado (pedido de outro mod)]
-[04:17:33] [Server thread/INFO] [minecraft/GameTestServer]: All 1 required tests passed :)
+CALMA sozinho: 1400: 2.04 ms por tique, [navio 2: acordado (pedido de outro mod), navio 1: acordado (pedido de outro mod), navio 0: acordado (pedido de outro mod)]
+[04:26:52] [Server thread/INFO] [minecraft/GameTestServer]: All 1 required tests passed :)

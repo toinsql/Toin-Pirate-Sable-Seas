@@ -1,25 +1,25 @@
-[04:16:50] [main/WARN] [mixin/]: Error loading class: com/toin/piratesableseas/hull/NavalPhysics (java.lang.ClassNotFoundException: com.toin.piratesableseas.hull.NavalPhysics)
-[04:16:50] [main/WARN] [mixin/]: Error loading class: com/toin/piratesableseas/flood/ShipFloodManager (java.lang.ClassNotFoundException: com.toin.piratesableseas.flood.ShipFloodManager)
-[04:16:50] [main/WARN] [mixin/]: Error loading class: com/toin/piratesableseas/navigation/Moorings (java.lang.ClassNotFoundException: com.toin.piratesableseas.navigation.Moorings)
+[04:26:18] [main/WARN] [mixin/]: Error loading class: com/toin/piratesableseas/hull/NavalPhysics (java.lang.ClassNotFoundException: com.toin.piratesableseas.hull.NavalPhysics)
+[04:26:18] [main/WARN] [mixin/]: Error loading class: com/toin/piratesableseas/flood/ShipFloodManager (java.lang.ClassNotFoundException: com.toin.piratesableseas.flood.ShipFloodManager)
+[04:26:18] [main/WARN] [mixin/]: Error loading class: com/toin/piratesableseas/navigation/Moorings (java.lang.ClassNotFoundException: com.toin.piratesableseas.navigation.Moorings)
 java.nio.file.NoSuchFileException: server.properties
 	at java.base/sun.nio.fs.UnixException.translateToIOException(UnixException.java:92) ~[?:?] {}
 	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:106) ~[?:?] {}
 	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:111) ~[?:?] {}
-CALMA sozinho: 200: 1.04 ms por tique, [navio 0: dormindo, parado, navio 1: dormindo, parado, navio 2: dormindo, parado, navio 3: dormindo, parado]
-CALMA sozinho: 400: 1.23 ms por tique, [navio 0: dormindo, parado, navio 1: dormindo, parado, navio 2: dormindo, parado, navio 3: acordado (bloco mudou a bordo)]
-CALMA sozinho: altura do 0 no tique 400: 40.2295
-CALMA sozinho: altura do 1 no tique 400: 40.2295
-CALMA sozinho: altura do 2 no tique 400: 40.2294
-CALMA sozinho: altura do 3 no tique 400: 40.4544
-CALMA sozinho: 600: 1.26 ms por tique, [navio 0: dormindo, parado, navio 1: dormindo, parado, navio 2: dormindo, parado, navio 3: dormindo, parado]
+CALMA sozinho: 200: 1.06 ms por tique, [navio 3: dormindo, parado, navio 0: dormindo, parado, navio 2: dormindo, parado, navio 1: dormindo, parado]
+CALMA sozinho: 400: 0.76 ms por tique, [navio 3: acordado (bloco mudou a bordo), navio 0: dormindo, parado, navio 2: dormindo, parado, navio 1: dormindo, parado]
+CALMA sozinho: altura do 0 no tique 400: 40.1971
+CALMA sozinho: altura do 1 no tique 400: 40.2265
+CALMA sozinho: altura do 2 no tique 400: 40.2275
+CALMA sozinho: altura do 3 no tique 400: 40.4531
+CALMA sozinho: 600: 1.00 ms por tique, [navio 3: dormindo, parado, navio 0: dormindo, parado, navio 2: dormindo, parado, navio 1: dormindo, parado]
 CALMA sozinho: a fornalha trabalha com o navio STILL
-CALMA sozinho: 800: 0.62 ms por tique, [navio 0: acordado (empurrão de 3.0 m/s), navio 1: acordado (bloco mudou a bordo), navio 2: acordado (ensaio), navio 3: dormindo, parado]
-CALMA sozinho: 1000: 0.67 ms por tique, [navio 0: dormindo, parado, navio 1: dormindo, parado, navio 2: dormindo, parado, navio 3: dormindo, parado]
+CALMA sozinho: 800: 0.76 ms por tique, [navio 3: dormindo, parado, navio 0: acordado (empurrão de 3.0 m/s), navio 2: acordado (ensaio), navio 1: acordado (bloco mudou a bordo)]
+CALMA sozinho: 1000: 0.51 ms por tique, [navio 3: dormindo, parado, navio 0: dormindo, parado, navio 2: dormindo, parado, navio 1: dormindo, parado]
 CALMA sozinho: a fornalha trabalha com o navio STILL
-CALMA sozinho: 1200: 0.51 ms por tique, [navio 0: dormindo, parado, navio 1: dormindo, parado, navio 2: dormindo, parado, navio 3: dormindo, parado]
+CALMA sozinho: 1200: 0.35 ms por tique, [navio 3: dormindo, parado, navio 0: dormindo, parado, navio 2: dormindo, parado, navio 1: dormindo, parado]
 CALMA sozinho: no bau do navio STILL: 3 lingotes
 CALMA sozinho: comandos sem erro 
 CALMA sozinho: sai do mundo AWAKE
-CALMA sozinho: voltou a 40.446 de altura
-CALMA sozinho: 1400: 1.84 ms por tique, [navio 0: acordado (pedido de outro mod), navio 1: acordado (pedido de outro mod), navio 2: acordado (pedido de outro mod), navio 4: acordado (acabou de aparecer)]
-[04:17:05] [Server thread/INFO] [minecraft/GameTestServer]: All 1 required tests passed :)
+CALMA sozinho: voltou a 40.445 de altura
+CALMA sozinho: 1400: 1.40 ms por tique, [navio 0: acordado (pedido de outro mod), navio 2: acordado (pedido de outro mod), navio 1: acordado (pedido de outro mod), navio 4: acordado (acabou de aparecer)]
+[04:26:30] [Server thread/INFO] [minecraft/GameTestServer]: All 1 required tests passed :)
