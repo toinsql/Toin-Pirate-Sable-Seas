@@ -1,0 +1,27 @@
+posições inválidas (NaN) que o Sable recuperou: 0
+[03:49:59] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[03:49:59] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[03:50:00] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+java.nio.file.NoSuchFileException: server.properties
+	at java.base/sun.nio.fs.UnixException.translateToIOException(UnixException.java:92) ~[?:?] {}
+	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:106) ~[?:?] {}
+	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:111) ~[?:?] {}
+CALMA conta: a forca difere ate 0.00000 e o momento ate 0.00000 da soma bloco a bloco, em 0 contas
+CALMA FAIL no tique 887: net.minecraft.gametest.framework.GameTestAssertException: poucas contas: 0
+net.minecraft.gametest.framework.GameTestAssertException: poucas contas: 0
+[03:50:21] [Server thread/ERROR] [minecraft/LogTestReporter]: rota failed at 7291315, -60, 2368032! poucas contas: 0
+CALMA firme;corsair;inclinou ate 8 graus antes da onda gigante, tranco 1.02 m/s e 0.03 rad/s, altura 0.25+-0.57, no mar com 1244 blocos
+CALMA firme;galleon;inclinou ate 6 graus antes da onda gigante, tranco 1.14 m/s e 0.09 rad/s, altura 0.36+-0.64, no mar com 1673 blocos
+CALMA firme;longship;inclinou ate 26 graus antes da onda gigante, tranco 4.64 m/s e 0.41 rad/s, altura 0.62+-1.12, no mar com 452 blocos
+CALMA firme;thief;inclinou ate 11 graus antes da onda gigante, tranco 2.80 m/s e 0.18 rad/s, altura -0.40+-0.44, no mar com 386 blocos
+CALMA firme;fisher;inclinou ate 20 graus antes da onda gigante, tranco 1.32 m/s e 0.58 rad/s, altura 0.07+-0.19, no mar com 317 blocos
+CALMA firme;cutter;inclinou ate 11 graus antes da onda gigante, tranco 1.45 m/s e 0.10 rad/s, altura -0.24+-0.58, no mar com 484 blocos
+CALMA firme;junk;inclinou ate 10 graus antes da onda gigante, tranco 1.47 m/s e 0.10 rad/s, altura 0.47+-0.49, no mar com 830 blocos
+CALMA firme;tug;inclinou ate 13 graus antes da onda gigante, tranco 0.39 m/s e 0.05 rad/s, altura -0.64+-0.45, no mar com 401 blocos
+CALMA firme;ancorado 0;inclinou ate 24 graus antes da onda gigante, tranco 0.64 m/s e 0.25 rad/s, altura 0.64+-0.38, no mar com ancora
+CALMA firme;ancorado 1;inclinou ate 20 graus antes da onda gigante, tranco 0.41 m/s e 0.16 rad/s, altura 0.66+-0.41, no mar com ancora
+[03:50:56] [Server thread/INFO] [minecraft/GameTestServer]: 1 required tests failed :(
+> Task :runCalmaria FAILED
+FAILURE: Build failed with an exception.
+BUILD FAILED in 1m 12s
+exit 1
