@@ -1,91 +1,98 @@
-[18:54:00] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
-[18:54:00] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
-[18:54:00] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
-[18:54:00] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
-[18:54:00] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
-[18:54:00] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
-[18:54:00] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
-[18:54:00] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
-[18:54:00] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
-[18:54:00] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
-[18:54:00] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
-[18:54:01] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
-[18:54:18] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[02:00:56] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[02:00:56] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
+[02:00:56] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[02:00:56] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
+[02:00:56] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
+[02:00:56] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
+[02:00:56] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
+[02:00:56] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
+[02:00:56] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
+[02:00:56] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
+[02:00:56] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
+[02:00:57] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[02:01:07] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
 MONSTROS luta_boiuna mar em BlockPos{x=1866, y=63, z=3}
-MONSTROS luta_boiuna 200 boiuna ato 0 vida 480/480 y 60 mar 63 custo 0us tick 37.2ms jogador 1869, 86, 5 vida 20
-MONSTROS luta_boiuna ato -1 -> 0 a 55 blocos, vida dele 480
-MONSTROS luta_boiuna 300 boiuna ato 0 vida 480/480 y 60 mar 63 custo 2us tick 33.2ms jogador 1870, 65, 6 vida 12
-MONSTROS luta_boiuna foto 00 fps 2 vertices 9816 desenho 11671us, 0 soltos, 0 formas
-MONSTROS luta_boiuna 400 boiuna ato 0 vida 480/480 y 60 mar 63 custo 1us tick 44.5ms jogador 1881, 65, 16 vida 16
-MONSTROS luta_boiuna foto 01 fps 4 vertices 9816 desenho 14043us, 0 soltos, 0 formas
-MONSTROS luta_boiuna foto 02 fps 3 vertices 9816 desenho 5658us, 0 soltos, 0 formas
-MONSTROS luta_boiuna 500 boiuna ato 0 vida 480/480 y 62 mar 63 custo 59us tick 40.6ms jogador 1891, 65, 25 vida 17
-MONSTROS luta_boiuna foto 03 fps 4 vertices 9816 desenho 1611us, 0 soltos, 0 formas
-MONSTROS luta_boiuna 600 boiuna ato 0 vida 480/480 y 62 mar 64 custo 157us tick 38.6ms jogador 1901, 66, 32 vida 18
-MONSTROS luta_boiuna foto 04 fps 2 vertices 9816 desenho 1566us, 21 soltos, 0 formas
-MONSTROS luta_boiuna foto 05 fps 3 vertices 9816 desenho 39255us, 7 soltos, 0 formas
-MONSTROS luta_boiuna 700 boiuna ato 0 vida 480/480 y 62 mar 63 custo 37us tick 41.9ms jogador 1905, 67, 43 vida 18
-MONSTROS luta_boiuna foto 06 fps 3 vertices 9816 desenho 34064us, 0 soltos, 0 formas
-MONSTROS luta_boiuna 800 boiuna ato 0 vida 480/480 y 62 mar 63 custo 7us tick 41.8ms jogador 1912, 66, 49 vida 18
-MONSTROS luta_boiuna foto 07 fps 2 vertices 9816 desenho 1613us, 0 soltos, 0 formas
-MONSTROS luta_boiuna foto 08 fps 4 vertices 9816 desenho 10506us, 0 soltos, 0 formas
-MONSTROS luta_boiuna 900 boiuna ato 0 vida 480/480 y 61 mar 63 custo 11us tick 39.8ms jogador 1925, 65, 44 vida 18
+MONSTROS luta_boiuna mar acordado em 217 tiques
+MONSTROS luta_boiuna 200 boiuna ato 0 vida 480/480 y 60 mar 64 custo 1us tick 28.0ms jogador 1870, 86, 5 vida 20
+MONSTROS luta_boiuna ato -1 -> 0 a 40 blocos, vida dele 480
+MONSTROS luta_boiuna 300 boiuna ato 0 vida 480/480 y 63 mar 64 custo 56us tick 31.4ms jogador 1872, 65, 6 vida 20
+MONSTROS luta_boiuna foto 00 fps 6 vertices 9816 desenho 4722us, 383 soltos, 0 formas
+MONSTROS luta_boiuna 400 boiuna ato 0 vida 480/480 y 63 mar 64 custo 11us tick 28.3ms jogador 1883, 65, 14 vida 20
+MONSTROS luta_boiuna foto 01 fps 5 vertices 9816 desenho 1029us, 448 soltos, 0 formas
+MONSTROS luta_boiuna foto 02 fps 6 vertices 9816 desenho 889us, 356 soltos, 0 formas
+MONSTROS luta_boiuna 500 boiuna ato 0 vida 480/480 y 64 mar 64 custo 22us tick 24.2ms jogador 1892, 66, 24 vida 20
+MONSTROS luta_boiuna foto 03 fps 10 vertices 9816 desenho 2746us, 685 soltos, 0 formas
+MONSTROS luta_boiuna 600 boiuna ato 0 vida 480/480 y 64 mar 65 custo 31us tick 14.8ms jogador 1900, 66, 37 vida 20
+MONSTROS luta_boiuna foto 04 fps 12 vertices 9816 desenho 1908us, 408 soltos, 0 formas
+MONSTROS luta_boiuna foto 05 fps 10 vertices 9816 desenho 1058us, 1033 soltos, 0 formas
+MONSTROS luta_boiuna 700 boiuna ato 0 vida 480/480 y 62 mar 62 custo 7us tick 13.0ms jogador 1909, 66, 43 vida 20
 MONSTROS luta_boiuna ato 0 -> 1 a 24 blocos, vida dele 480
-MONSTROS luta_boiuna ato 1 -> 2 a 28 blocos, vida dele 480
-MONSTROS luta_boiuna foto 09 fps 4 vertices 9816 desenho 9743us, 12 soltos, 1 formas
-MONSTROS luta_boiuna 1000 boiuna ato 2 vida 480/480 y 61 mar 64 custo 17us tick 42.1ms jogador 1937, 65, 38 vida 18
+MONSTROS luta_boiuna ato 1 -> 2 a 27 blocos, vida dele 480
+MONSTROS luta_boiuna foto 06 fps 12 vertices 9816 desenho 879us, 609 soltos, 1 formas
+MONSTROS luta_boiuna 800 boiuna ato 2 vida 480/480 y 61 mar 65 custo 13us tick 11.5ms jogador 1922, 67, 46 vida 20
 MONSTROS luta_boiuna ato 2 -> 0 a 36 blocos, vida dele 480
-MONSTROS luta_boiuna foto 10 fps 4 vertices 9816 desenho 7483us, 9 soltos, 1 formas
-MONSTROS luta_boiuna 1100 boiuna ato 0 vida 480/480 y 61 mar 63 custo 3us tick 41.5ms jogador 1951, 65, 31 vida 18
-MONSTROS luta_boiuna foto 11 fps 5 vertices 9816 desenho 1449us, 0 soltos, 0 formas
-MONSTROS luta_boiuna foto 12 fps 5 vertices 9816 desenho 1394us, 21 soltos, 0 formas
-MONSTROS luta_boiuna 1200 boiuna ato 0 vida 480/480 y 61 mar 64 custo 92us tick 35.5ms jogador 1970, 66, 41 vida 18
-MONSTROS luta_boiuna ato 0 -> 1 a 17 blocos, vida dele 480
-MONSTROS luta_boiuna foto 13 fps 4 vertices 9816 desenho 8938us, 88 soltos, 2 formas
-MONSTROS luta_boiuna ato 1 -> 3 a 18 blocos, vida dele 480
-MONSTROS luta_boiuna 1300 boiuna ato 3 vida 480/480 y 62 mar 63 custo 20us tick 32.0ms jogador 1976, 66, 38 vida 18
-MONSTROS luta_boiuna foto 14 fps 4 vertices 9816 desenho 1850us, 0 soltos, 0 formas
-MONSTROS luta_boiuna foto 15 fps 3 vertices 9816 desenho 1980us, 0 soltos, 0 formas
-MONSTROS luta_boiuna ato 3 -> 0 a 18 blocos, vida dele 480
-MONSTROS luta_boiuna 1400 boiuna ato 0 vida 480/480 y 61 mar 63 custo 5us tick 25.8ms jogador 1977, 65, 18 vida 18
-MONSTROS luta_boiuna ato 0 -> 1 a 11 blocos, vida dele 480
-MONSTROS luta_boiuna foto 16 fps 4 vertices 9816 desenho 6041us, 67 soltos, 2 formas
-MONSTROS luta_boiuna ato 1 -> 2 a 14 blocos, vida dele 480
-MONSTROS luta_boiuna 1500 boiuna ato 2 vida 480/480 y 62 mar 63 custo 40us tick 18.0ms jogador 1975, 62, -6 vida 18
-MONSTROS luta_boiuna foto 17 fps 5 vertices 9816 desenho 1624us, 93 soltos, 2 formas
-MONSTROS luta_boiuna ato 2 -> 0 a 29 blocos, vida dele 480
-MONSTROS luta_boiuna foto 18 fps 4 vertices 9816 desenho 1615us, 0 soltos, 0 formas
-MONSTROS luta_boiuna 1600 boiuna ato 0 vida 480/480 y 62 mar 64 custo 7us tick 23.6ms jogador 1978, 64, -24 vida 18
-MONSTROS luta_boiuna foto 19 fps 8 vertices 9816 desenho 1454us, 0 soltos, 0 formas
-MONSTROS luta_boiuna 1700 boiuna ato 0 vida 480/480 y 61 mar 63 custo 60us tick 15.9ms jogador 1984, 66, -21 vida 18
-MONSTROS luta_boiuna ato 0 -> 1 a 14 blocos, vida dele 480
-MONSTROS luta_boiuna foto 20 fps 4 vertices 9816 desenho 1821us, 123 soltos, 2 formas
-MONSTROS luta_boiuna ato 1 -> 4 a 15 blocos, vida dele 480
-MONSTROS luta_boiuna 1800 boiuna ato 4 vida 480/480 y 62 mar 63 custo 54us tick 23.8ms jogador 1999, 66, -31 vida 18
-MONSTROS luta_boiuna foto 21 fps 6 vertices 9816 desenho 13619us, 21 soltos, 0 formas
-MONSTROS luta_boiuna foto 22 fps 6 vertices 9816 desenho 1730us, 0 soltos, 0 formas
-MONSTROS luta_boiuna 1900 boiuna ato 4 vida 480/480 y 62 mar 63 custo 11us tick 16.1ms jogador 1998, 64, -36 vida 18
-MONSTROS luta_boiuna foto 23 fps 8 vertices 9816 desenho 7623us, 0 soltos, 0 formas
-MONSTROS luta_boiuna 2000 boiuna ato 4 vida 480/480 y 62 mar 63 custo 4us tick 12.9ms jogador 2006, 65, -34 vida 18
-MONSTROS luta_boiuna ato 4 -> 0 a 63 blocos, vida dele 480
-MONSTROS luta_boiuna foto 24 fps 7 vertices 9816 desenho 1722us, 0 soltos, 0 formas
-MONSTROS luta_boiuna foto 25 fps 6 vertices 9816 desenho 1745us, 0 soltos, 0 formas
-MONSTROS luta_boiuna 2100 boiuna ato 0 vida 480/480 y 61 mar 64 custo 1us tick 12.8ms jogador 2005, 64, -34 vida 18
-MONSTROS luta_boiuna foto 26 fps 8 vertices 9816 desenho 1306us, 0 soltos, 0 formas
-MONSTROS luta_boiuna 2200 boiuna ato 0 vida 480/480 y 61 mar 63 custo 19us tick 12.1ms jogador 2011, 66, -30 vida 18
-MONSTROS luta_boiuna foto 27 fps 7 vertices 9816 desenho 1876us, 10 soltos, 0 formas
-MONSTROS luta_boiuna foto 28 fps 6 vertices 9816 desenho 6719us, 0 soltos, 0 formas
-MONSTROS luta_boiuna 2300 boiuna ato 0 vida 480/480 y 61 mar 63 custo 4us tick 12.9ms jogador 2008, 65, -34 vida 18
-MONSTROS luta_boiuna foto 29 fps 7 vertices 9816 desenho 1589us, 0 soltos, 0 formas
-MONSTROS luta_boiuna 2400 boiuna ato 0 vida 480/480 y 61 mar 63 custo 3us tick 12.7ms jogador 2007, 64, -34 vida 18
-MONSTROS luta_boiuna foto 30 fps 7 vertices 9816 desenho 1409us, 0 soltos, 0 formas
-MONSTROS luta_boiuna 2500 boiuna ato 0 vida 480/480 y 61 mar 63 custo 61us tick 11.2ms jogador 2007, 64, -35 vida 18
-MONSTROS luta_boiuna foto 31 fps 6 vertices 9816 desenho 985us, 21 soltos, 0 formas
-MONSTROS luta_boiuna ato 0 -> 1 a 20 blocos, vida dele 480
-MONSTROS luta_boiuna ato 1 -> 3 a 20 blocos, vida dele 480
-MONSTROS luta_boiuna foto 32 fps 10 vertices 9816 desenho 1718us, 19 soltos, 1 formas
-MONSTROS luta_boiuna 2600 boiuna ato 3 vida 480/480 y 61 mar 63 custo 2us tick 9.5ms jogador 2007, 65, -34 vida 18
-MONSTROS luta_boiuna foto 33 fps 8 vertices 9816 desenho 1640us, 0 soltos, 0 formas
-MONSTROS luta_boiuna ato 3 -> 0 a 14 blocos, vida dele 480
-MONSTROS luta_boiuna 2700 boiuna ato 0 vida 480/480 y 61 mar 63 custo 69us tick 11.9ms jogador 2010, 65, -31 vida 18
-MONSTROS luta_boiuna fim da luta: vida 480.0 golpes 0 flechas certeiras 0 danos no jogador 0.0 mortes 0 quedas no mar 0
+MONSTROS luta_boiuna foto 07 fps 7 vertices 9816 desenho 1011us, 186 soltos, 1 formas
+MONSTROS luta_boiuna foto 08 fps 13 vertices 9816 desenho 896us, 907 soltos, 0 formas
+MONSTROS luta_boiuna 900 boiuna ato 0 vida 480/480 y 62 mar 64 custo 2us tick 10.2ms jogador 1934, 65, 42 vida 20
+MONSTROS luta_boiuna foto 09 fps 11 vertices 9816 desenho 1119us, 976 soltos, 0 formas
+MONSTROS luta_boiuna 1000 boiuna ato 0 vida 480/480 y 63 mar 69 custo 22us tick 14.1ms jogador 1947, 64, 26 vida 20
+MONSTROS luta_boiuna foto 10 fps 9 vertices 9816 desenho 1205us, 987 soltos, 0 formas
+MONSTROS luta_boiuna ato 0 -> 1 a 23 blocos, vida dele 480
+MONSTROS luta_boiuna ato 1 -> 3 a 26 blocos, vida dele 480
+MONSTROS luta_boiuna 1100 boiuna ato 3 vida 480/480 y 62 mar 65 custo 8us tick 13.4ms jogador 1962, 63, 22 vida 20
+MONSTROS luta_boiuna foto 11 fps 13 vertices 9816 desenho 692us, 155 soltos, 1 formas
+MONSTROS luta_boiuna foto 12 fps 12 vertices 9816 desenho 2247us, 71 soltos, 0 formas
+MONSTROS luta_boiuna 1200 boiuna ato 3 vida 461/480 y 62 mar 63 custo 10us tick 14.1ms jogador 1957, 64, 40 vida 20
+MONSTROS luta_boiuna ato 3 -> 0 a 14 blocos, vida dele 461
+MONSTROS luta_boiuna foto 13 fps 13 vertices 9816 desenho 1058us, 709 soltos, 0 formas
+MONSTROS luta_boiuna ato 0 -> 1 a 14 blocos, vida dele 453
+MONSTROS luta_boiuna ato 1 -> 2 a 16 blocos, vida dele 453
+MONSTROS luta_boiuna 1300 boiuna ato 2 vida 440/480 y 61 mar 63 custo 29us tick 11.2ms jogador 1956, 64, 44 vida 20
+MONSTROS luta_boiuna foto 14 fps 19 vertices 9816 desenho 998us, 168 soltos, 1 formas
+MONSTROS luta_boiuna ato 2 -> 0 a 20 blocos, vida dele 440
+MONSTROS luta_boiuna foto 15 fps 7 vertices 9816 desenho 1001us, 817 soltos, 0 formas
+MONSTROS luta_boiuna ato 0 -> 1 a 18 blocos, vida dele 436
+MONSTROS luta_boiuna 1400 boiuna ato 1 vida 436/480 y 60 mar 62 custo 33us tick 15.0ms jogador 1964, 61, 54 vida 20
+MONSTROS luta_boiuna ato 1 -> 4 a 29 blocos, vida dele 436
+MONSTROS luta_boiuna foto 16 fps 7 vertices 9816 desenho 930us, 676 soltos, 1 formas
+MONSTROS luta_boiuna 1500 boiuna ato 4 vida 436/480 y 63 mar 64 custo 26us tick 14.6ms jogador 1957, 61, 68 vida 20
+MONSTROS luta_boiuna foto 17 fps 11 vertices 9816 desenho 1065us, 959 soltos, 0 formas
+MONSTROS luta_boiuna foto 18 fps 10 vertices 9816 desenho 948us, 972 soltos, 0 formas
+MONSTROS luta_boiuna 1600 boiuna ato 4 vida 436/480 y 64 mar 65 custo 10us tick 12.5ms jogador 1948, 61, 59 vida 20
+MONSTROS luta_boiuna foto 19 fps 14 vertices 9816 desenho 881us, 1077 soltos, 0 formas
+MONSTROS luta_boiuna ato 4 -> 0 a 33 blocos, vida dele 436
+MONSTROS luta_boiuna 1700 boiuna ato 0 vida 436/480 y 63 mar 65 custo 13us tick 8.3ms jogador 1956, 62, 48 vida 20
+MONSTROS luta_boiuna foto 20 fps 11 vertices 9816 desenho 930us, 1025 soltos, 0 formas
+MONSTROS luta_boiuna 1800 boiuna ato 0 vida 436/480 y 63 mar 65 custo 74us tick 11.4ms jogador 1967, 62, 50 vida 20
+MONSTROS luta_boiuna foto 21 fps 6 vertices 9816 desenho 584us, 1001 soltos, 0 formas
+MONSTROS luta_boiuna ato 0 -> 1 a 26 blocos, vida dele 436
+MONSTROS luta_boiuna foto 22 fps 12 vertices 9816 desenho 915us, 1158 soltos, 2 formas
+MONSTROS luta_boiuna ato 1 -> 3 a 24 blocos, vida dele 436
+MONSTROS luta_boiuna 1900 boiuna ato 3 vida 436/480 y 62 mar 62 custo 16us tick 8.2ms jogador 1958, 61, 41 vida 20
+MONSTROS luta_boiuna foto 23 fps 15 vertices 9816 desenho 973us, 182 soltos, 0 formas
+MONSTROS luta_boiuna 2000 boiuna ato 3 vida 436/480 y 61 mar 63 custo 12us tick 9.4ms jogador 1966, 60, 42 vida 20
+MONSTROS luta_boiuna foto 24 fps 17 vertices 9816 desenho 972us, 38 soltos, 0 formas
+MONSTROS luta_boiuna ato 3 -> 0 a 16 blocos, vida dele 436
+MONSTROS luta_boiuna foto 25 fps 11 vertices 9816 desenho 906us, 961 soltos, 0 formas
+MONSTROS luta_boiuna 2100 boiuna ato 0 vida 436/480 y 62 mar 64 custo 95us tick 8.8ms jogador 1969, 61, 37 vida 20
+MONSTROS luta_boiuna foto 26 fps 11 vertices 9816 desenho 793us, 989 soltos, 0 formas
+MONSTROS luta_boiuna 2200 boiuna ato 0 vida 436/480 y 63 mar 66 custo 25us tick 9.4ms jogador 1981, 62, 46 vida 20
+MONSTROS luta_boiuna foto 27 fps 11 vertices 9816 desenho 1065us, 986 soltos, 0 formas
+MONSTROS luta_boiuna ato 0 -> 1 a 16 blocos, vida dele 436
+MONSTROS luta_boiuna ato 1 -> 2 a 20 blocos, vida dele 436
+MONSTROS luta_boiuna foto 28 fps 19 vertices 9816 desenho 1057us, 215 soltos, 1 formas
+MONSTROS luta_boiuna 2300 boiuna ato 2 vida 436/480 y 61 mar 63 custo 6us tick 9.6ms jogador 1994, 63, 51 vida 20
+MONSTROS luta_boiuna ato 2 -> 0 a 26 blocos, vida dele 436
+MONSTROS luta_boiuna foto 29 fps 13 vertices 9816 desenho 1224us, 801 soltos, 0 formas
+MONSTROS luta_boiuna ato 0 -> 1 a 19 blocos, vida dele 436
+MONSTROS luta_boiuna 2400 boiuna ato 1 vida 436/480 y 64 mar 61 custo 19us tick 8.6ms jogador 1990, 62, 63 vida 20
+MONSTROS luta_boiuna foto 30 fps 18 vertices 9816 desenho 619us, 984 soltos, 2 formas
+MONSTROS luta_boiuna ato 1 -> 2 a 19 blocos, vida dele 436
+MONSTROS luta_boiuna ato 2 -> 0 a 20 blocos, vida dele 436
+MONSTROS luta_boiuna 2500 boiuna ato 0 vida 436/480 y 61 mar 63 custo 3us tick 8.8ms jogador 1987, 61, 79 vida 20
+MONSTROS luta_boiuna foto 31 fps 12 vertices 9816 desenho 2289us, 374 soltos, 1 formas
+MONSTROS luta_boiuna foto 32 fps 10 vertices 9816 desenho 986us, 886 soltos, 0 formas
+MONSTROS luta_boiuna 2600 boiuna ato 0 vida 436/480 y 62 mar 65 custo 5us tick 11.0ms jogador 1970, 60, 85 vida 20
+MONSTROS luta_boiuna foto 33 fps 12 vertices 9816 desenho 957us, 958 soltos, 0 formas
+MONSTROS luta_boiuna 2700 boiuna ato 0 vida 436/480 y 62 mar 61 custo 11us tick 7.9ms jogador 1943, 62, 87 vida 20
+MONSTROS luta_boiuna fim da luta: vida 436.05 golpes 2 flechas certeiras 5 danos no jogador 0.0 mortes 0 quedas no mar 0
