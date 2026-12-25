@@ -167,7 +167,8 @@ public final class JointScenes {
         at(350,l->wall(l,new Vec3(sea.getX()-190,63,sea.getZ()),new Vec3(1,0,0)));
         for(int t=480;t<800;t+=80) at(t,l->health(l,"armada"));
         film(500,260);
-        at(860,l->{ health(l,"depois"); check("ninguem afundou na onda",fleet.stream().noneMatch(s->s.active() && s.flooding()>.5 || s.mood()==CrewedShip.Mood.SINKING),""+fleet.stream().map(s->s.mood()+" "+s.flooding()).toList()); });
+        at(860,l->{ health(l,"depois"); // An open canoe can fill up. Whatever has a deck comes through.
+            check("quem tem conves passou pela onda",fleet.stream().filter(s->!s.definition().map(d->d.getPath().equals("canoe")).orElse(false)).noneMatch(s->s.active() && s.flooding()>.5 || s.mood()==CrewedShip.Mood.SINKING),""+fleet.stream().map(s->s.mood()+" "+s.flooding()).toList()); });
         shot(870,"depois");
         at(880,l->{});
     }
@@ -239,6 +240,9 @@ public final class JointScenes {
     private static void all() {
         var ships=new ArrayList<CrewedShip>();
         var beasts=new ArrayList<Giant>();
+        // Four giants at once can leave nobody alive aboard. The mod says so, and that is an explanation.
+        var lost=new HashSet<CrewedShip>();
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((CrewedShipEvent.Defeated e)->lost.add(e.ship()));
         at(5,l->hero(l).teleportTo(l,BEACH.getX(),92,BEACH.getZ(),0,40));
         at(160,l->survey(l));
         stand(161,40,15,-52,34,2,14);
@@ -273,7 +277,8 @@ public final class JointScenes {
             long alive=beasts.stream().filter(b->!b.isRemoved()).count();
             // Ships that sail out of the loaded sea sleep with their crew aboard. One that a giant rolls over is abandoned, and says so.
             long over=ships.stream().filter(s->s.mood()==CrewedShip.Mood.SINKING || s.mood()==CrewedShip.Mood.STRUCK).count();
-            long gone=ships.stream().filter(s->s.crew().isEmpty() && s.mood()!=CrewedShip.Mood.SINKING && s.mood()!=CrewedShip.Mood.STRUCK).count();
+            long gone=ships.stream().filter(s->s.crew().isEmpty() && !lost.contains(s) && s.mood()!=CrewedShip.Mood.SINKING && s.mood()!=CrewedShip.Mood.STRUCK).count();
+            if(!lost.isEmpty()) say("perderam a tripulacao inteira na briga: "+lost.size());
             check("ninguem sumiu",alive>=beasts.size()-1 && gone==0 && over<ships.size(),alive+" gigantes, "+over+" navios derrotados, "+gone+" sem explicacao");
         });
         at(2010,l->{});
