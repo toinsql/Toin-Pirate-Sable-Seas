@@ -1,86 +1,87 @@
-[19:00:52] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
-[19:00:52] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
-[19:00:52] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
-[19:00:52] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
-[19:00:52] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
-[19:00:52] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
-[19:00:52] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
-[19:00:52] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
-[19:00:52] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
-[19:00:52] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
-[19:00:52] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
-[19:00:53] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
-[19:01:04] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[01:57:47] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[01:57:48] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
+[01:57:48] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[01:57:48] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
+[01:57:48] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
+[01:57:48] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
+[01:57:48] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
+[01:57:48] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
+[01:57:48] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
+[01:57:48] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
+[01:57:48] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
+[01:57:48] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[01:58:03] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
 MONSTROS tripulado_boiuna mar em BlockPos{x=1866, y=63, z=3}
-MONSTROS tripulado_boiuna 200 boiuna ato 0 vida 480/480 y 60 mar 63 custo 1us tick 41.6ms jogador 1829, 79, 7 vida 20
-MONSTROS tripulado_boiuna pirata ENGAGE alvo player gente 15 água 0.00 | mercador EVADE gente 12 | boiuna ato 0 vida 480 acertos 0 dano 0 a 1021 tick 38.0
-MONSTROS tripulado_boiuna pirata ENGAGE alvo boiuna gente 15 água 0.00 | mercador EVADE gente 12 | boiuna ato 0 vida 480 acertos 0 dano 0 a 1708 tick 39.1
-MONSTROS tripulado_boiuna 300 boiuna ato 0 vida 480/480 y 61 mar 63 custo 49us tick 39.1ms jogador 1824, 79, 33 vida 20
-MONSTROS tripulado_boiuna foto alto00 fps 5 vertices 9816 desenho 7010us, 0 soltos, 0 formas
-MONSTROS tripulado_boiuna pirata ENGAGE alvo boiuna gente 15 água 0.00 | mercador EVADE gente 12 | boiuna ato 0 vida 480 acertos 0 dano 0 a 2490 tick 45.1
-MONSTROS tripulado_boiuna 400 boiuna ato 0 vida 480/480 y 62 mar 64 custo 69us tick 42.4ms jogador 1832, 80, 59 vida 20
-MONSTROS tripulado_boiuna foto alto01 fps 6 vertices 9816 desenho 7279us, 0 soltos, 0 formas
-MONSTROS tripulado_boiuna pirata ENGAGE alvo boiuna gente 15 água 0.00 | mercador EVADE gente 12 | boiuna ato 0 vida 480 acertos 0 dano 0 a 2679 tick 57.8
-MONSTROS tripulado_boiuna foto alto02 fps 6 vertices 9816 desenho 15369us, 0 soltos, 0 formas
-MONSTROS tripulado_boiuna pirata ENGAGE alvo boiuna gente 15 água 0.00 | mercador EVADE gente 12 | boiuna ato 0 vida 480 acertos 0 dano 0 a 2751 tick 56.8
-MONSTROS tripulado_boiuna 500 boiuna ato 0 vida 480/480 y 62 mar 64 custo 3us tick 51.4ms jogador 1856, 79, 66 vida 20
-MONSTROS tripulado_boiuna pirata ENGAGE alvo boiuna gente 15 água 0.00 | mercador EVADE gente 12 | boiuna ato 0 vida 480 acertos 0 dano 0 a 2699 tick 39.3
-MONSTROS tripulado_boiuna foto alto03 fps 5 vertices 9816 desenho 8394us, 0 soltos, 0 formas
-MONSTROS tripulado_boiuna pirata ENGAGE alvo boiuna gente 15 água 0.00 | mercador EVADE gente 12 | boiuna ato 0 vida 464 acertos 1 dano 16 a 1869 tick 38.9
-MONSTROS tripulado_boiuna 600 boiuna ato 0 vida 464/480 y 61 mar 64 custo 30us tick 38.9ms jogador 1877, 79, 46 vida 20
-MONSTROS tripulado_boiuna foto alto04 fps 3 vertices 9816 desenho 4332us, 26 soltos, 0 formas
-MONSTROS tripulado_boiuna pirata ENGAGE alvo boiuna gente 15 água 0.00 | mercador EVADE gente 12 | boiuna ato 0 vida 464 acertos 1 dano 16 a 469 tick 44.7
-MONSTROS tripulado_boiuna foto alto05 fps 4 vertices 9816 desenho 1246us, 143 soltos, 2 formas
-MONSTROS tripulado_boiuna 700 boiuna ato 1 vida 464/480 y 61 mar 63 custo 90us tick 44.3ms jogador 1879, 82, 7 vida 20
-MONSTROS tripulado_boiuna pirata ENGAGE alvo boiuna gente 15 água 0.00 | mercador EVADE gente 12 | boiuna ato 2 vida 464 acertos 1 dano 16 a 1139 tick 37.6
-MONSTROS tripulado_boiuna foto alto06 fps 4 vertices 9816 desenho 1335us, 8 soltos, 0 formas
-MONSTROS tripulado_boiuna pirata ENGAGE alvo boiuna gente 15 água 0.00 | mercador EVADE gente 12 | boiuna ato 0 vida 464 acertos 1 dano 16 a 1939 tick 39.8
-MONSTROS tripulado_boiuna 800 boiuna ato 0 vida 464/480 y 61 mar 63 custo 6us tick 34.5ms jogador 1865, 80, -12 vida 20
-MONSTROS tripulado_boiuna foto alto07 fps 4 vertices 9816 desenho 1332us, 0 soltos, 0 formas
-MONSTROS tripulado_boiuna pirata ENGAGE alvo boiuna gente 15 água 0.00 | mercador EVADE gente 12 | boiuna ato 0 vida 462 acertos 2 dano 18 a 1284 tick 27.8
-MONSTROS tripulado_boiuna foto alto08 fps 7 vertices 9816 desenho 3511us, 21 soltos, 0 formas
-MONSTROS tripulado_boiuna pirata ENGAGE alvo boiuna gente 15 água 0.00 | mercador EVADE gente 12 | boiuna ato 0 vida 462 acertos 2 dano 18 a 802 tick 23.4
-MONSTROS tripulado_boiuna 900 boiuna ato 0 vida 462/480 y 62 mar 64 custo 58us tick 23.4ms jogador 1838, 79, -13 vida 20
-MONSTROS tripulado_boiuna pirata ENGAGE alvo boiuna gente 15 água 0.00 | mercador EVADE gente 12 | boiuna ato 0 vida 462 acertos 2 dano 18 a 343 tick 20.2
-MONSTROS tripulado_boiuna foto alto09 fps 10 vertices 9816 desenho 1439us, 43 soltos, 0 formas
-MONSTROS tripulado_boiuna 1000 boiuna ato 1 vida 462/480 y 61 mar 63 custo 8us tick 14.9ms jogador 1809, 80, -10 vida 20
-MONSTROS tripulado_boiuna pirata ENGAGE alvo boiuna gente 15 água 0.00 | mercador EVADE gente 12 | boiuna ato 3 vida 462 acertos 2 dano 18 a 574 tick 14.8
-MONSTROS tripulado_boiuna foto alto10 fps 8 vertices 9816 desenho 3103us, 3 soltos, 3 formas
-MONSTROS tripulado_boiuna pirata ENGAGE alvo boiuna gente 15 água 0.00 | mercador EVADE gente 12 | boiuna ato 3 vida 462 acertos 2 dano 18 a 999 tick 18.0
-MONSTROS tripulado_boiuna 1100 boiuna ato 3 vida 462/480 y 61 mar 64 custo 2us tick 18.3ms jogador 1803, 79, 7 vida 20
-MONSTROS tripulado_boiuna foto alto11 fps 9 vertices 9816 desenho 1181us, 0 soltos, 3 formas
-MONSTROS tripulado_boiuna pirata ENGAGE alvo boiuna gente 15 água 0.00 | mercador EVADE gente 12 | boiuna ato 0 vida 445 acertos 3 dano 35 a 1269 tick 15.4
-MONSTROS tripulado_boiuna foto alto12 fps 10 vertices 9816 desenho 1248us, 26 soltos, 0 formas
-MONSTROS tripulado_boiuna pirata ENGAGE alvo boiuna gente 15 água 0.00 | mercador EVADE gente 12 | boiuna ato 0 vida 445 acertos 3 dano 35 a 472 tick 12.8
-MONSTROS tripulado_boiuna 1200 boiuna ato 0 vida 445/480 y 61 mar 63 custo 8us tick 12.8ms jogador 1809, 79, 23 vida 20
-MONSTROS tripulado_boiuna foto alto13 fps 10 vertices 9816 desenho 895us, 83 soltos, 2 formas
-MONSTROS tripulado_boiuna pirata ENGAGE alvo boiuna gente 15 água 0.00 | mercador EVADE gente 12 | boiuna ato 2 vida 445 acertos 3 dano 35 a 578 tick 11.7
-MONSTROS tripulado_boiuna 1300 boiuna ato 2 vida 445/480 y 61 mar 63 custo 9us tick 12.3ms jogador 1798, 79, 38 vida 20
-MONSTROS tripulado_boiuna pirata ENGAGE alvo boiuna gente 15 água 0.00 | mercador EVADE gente 12 | boiuna ato 0 vida 445 acertos 3 dano 35 a 981 tick 12.3
-MONSTROS tripulado_boiuna pirata ENGAGE alvo boiuna gente 15 água 0.00 | mercador EVADE gente 12 | boiuna ato 0 vida 445 acertos 3 dano 35 a 1320 tick 15.2
-MONSTROS tripulado_boiuna 1400 boiuna ato 0 vida 445/480 y 61 mar 63 custo 49us tick 15.0ms jogador 1785, 79, 50 vida 20
-MONSTROS tripulado_boiuna pirata ENGAGE alvo boiuna gente 15 água 0.00 | mercador EVADE gente 12 | boiuna ato 0 vida 445 acertos 3 dano 35 a 395 tick 16.7
-MONSTROS tripulado_boiuna foto lado00 fps 9 vertices 9816 desenho 15970us, 21 soltos, 0 formas
-MONSTROS tripulado_boiuna pirata ENGAGE alvo boiuna gente 15 água 0.01 | mercador EVADE gente 12 | boiuna ato 0 vida 445 acertos 3 dano 35 a 1220 tick 16.8
-MONSTROS tripulado_boiuna 1500 boiuna ato 0 vida 445/480 y 61 mar 64 custo 28us tick 16.8ms jogador 1841, 79, 96 vida 20
-MONSTROS tripulado_boiuna foto lado01 fps 14 vertices 9816 desenho 1167us, 26 soltos, 0 formas
-MONSTROS tripulado_boiuna pirata CHASE alvo boiuna gente 15 água 0.01 | mercador EVADE gente 12 | boiuna ato 0 vida 445 acertos 3 dano 35 a 8148 tick 21.1
-MONSTROS tripulado_boiuna foto lado02 fps 7 vertices 9816 desenho 1256us, 0 soltos, 0 formas
-MONSTROS tripulado_boiuna 1600 boiuna ato 0 vida 445/480 y 61 mar 63 custo 2us tick 30.4ms jogador 1899, 79, 139 vida 20
-MONSTROS tripulado_boiuna pirata CHASE alvo boiuna gente 15 água 0.01 | mercador EVADE gente 12 | boiuna ato 0 vida 445 acertos 3 dano 35 a 20817 tick 32.4
-MONSTROS tripulado_boiuna foto lado03 fps 5 vertices 9816 desenho 7299us, 0 soltos, 0 formas
-MONSTROS tripulado_boiuna pirata CHASE alvo boiuna gente 15 água 0.01 | mercador EVADE gente 12 | boiuna ato 0 vida 445 acertos 3 dano 35 a 35251 tick 25.5
-MONSTROS tripulado_boiuna 1700 boiuna ato 0 vida 445/480 y 61 mar 63 custo 1us tick 23.8ms jogador 1957, 79, 182 vida 20
-MONSTROS tripulado_boiuna foto lado04 fps 7 vertices 9816 desenho 1251us, 0 soltos, 0 formas
-MONSTROS tripulado_boiuna pirata CHASE alvo boiuna gente 15 água 0.01 | mercador EVADE gente 12 | boiuna ato 0 vida 445 acertos 3 dano 35 a 53335 tick 23.3
-MONSTROS tripulado_boiuna foto lado05 fps 7 vertices 9816 desenho 1192us, 0 soltos, 0 formas
-MONSTROS tripulado_boiuna pirata CHASE alvo boiuna gente 15 água 0.01 | mercador EVADE gente 12 | boiuna ato 0 vida 445 acertos 3 dano 35 a 74680 tick 26.3
-MONSTROS tripulado_boiuna 1800 boiuna ato 0 vida 445/480 y 61 mar 63 custo 2us tick 26.3ms jogador 2019, 79, 216 vida 20
-MONSTROS tripulado_boiuna pirata CHASE alvo boiuna gente 15 água 0.01 | mercador EVADE gente 12 | boiuna ato 0 vida 445 acertos 3 dano 35 a 99399 tick 22.0
-MONSTROS tripulado_boiuna foto lado06 fps 10 vertices 9816 desenho 4773us, 0 soltos, 0 formas
-MONSTROS tripulado_boiuna 1900 boiuna ato 0 vida 445/480 y 61 mar 63 custo 2us tick 18.6ms jogador 2082, 79, 249 vida 20
-MONSTROS tripulado_boiuna pirata CHASE alvo boiuna gente 15 água 0.01 | mercador EVADE gente 12 | boiuna ato 0 vida 445 acertos 3 dano 35 a 128402 tick 18.1
-MONSTROS tripulado_boiuna foto lado07 fps 9 vertices 9816 desenho 7376us, 0 soltos, 0 formas
-MONSTROS tripulado_boiuna pirata CHASE alvo boiuna gente 15 água 0.01 | mercador EVADE gente 12 | boiuna ato 0 vida 445 acertos 3 dano 35 a 161160 tick 21.6
-MONSTROS tripulado_boiuna 2000 boiuna ato 0 vida 445/480 y 62 mar 63 custo 33us tick 20.5ms jogador 2140, 79, 292 vida 20
-MONSTROS tripulado_boiuna PASS tripulação acertou o monstro (4 tiros, 3 acertos, 34.625 de dano; blocos do pirata 1307 -> 0, vivos a bordo 15)
+MONSTROS tripulado_boiuna mar acordado em 340 tiques
+MONSTROS tripulado_boiuna 200 boiuna ato 0 vida 480/480 y 60 mar 63 custo 0us tick 36.4ms jogador 1829, 80, 7 vida 20
+MONSTROS tripulado_boiuna pirata ENGAGE alvo player gente 15 água 0.00 | mercador EVADE gente 12 | boiuna ato 0 vida 480 acertos 0 dano 0 a 1054 tick 49.2
+MONSTROS tripulado_boiuna pirata ENGAGE alvo boiuna gente 15 água 0.00 | mercador EVADE gente 12 | boiuna ato 0 vida 480 acertos 0 dano 0 a 1913 tick 39.8
+MONSTROS tripulado_boiuna 300 boiuna ato 0 vida 480/480 y 62 mar 64 custo 46us tick 39.8ms jogador 1819, 79, 30 vida 20
+MONSTROS tripulado_boiuna foto alto00 fps 1 vertices 9816 desenho 2234us, 716 soltos, 0 formas
+MONSTROS tripulado_boiuna pirata ENGAGE alvo boiuna gente 15 água 0.00 | mercador EVADE gente 12 | boiuna ato 0 vida 480 acertos 0 dano 0 a 2785 tick 30.5
+MONSTROS tripulado_boiuna 400 boiuna ato 0 vida 480/480 y 63 mar 64 custo 15us tick 31.6ms jogador 1806, 79, 50 vida 20
+MONSTROS tripulado_boiuna foto alto01 fps 2 vertices 9816 desenho 2742us, 375 soltos, 0 formas
+MONSTROS tripulado_boiuna pirata ENGAGE alvo boiuna gente 15 água 0.00 | mercador EVADE gente 12 | boiuna ato 0 vida 480 acertos 0 dano 0 a 3235 tick 33.4
+MONSTROS tripulado_boiuna foto alto02 fps 3 vertices 9816 desenho 13059us, 571 soltos, 0 formas
+MONSTROS tripulado_boiuna pirata ENGAGE alvo boiuna gente 15 água 0.00 | mercador EVADE gente 12 | boiuna ato 0 vida 480 acertos 0 dano 0 a 3074 tick 35.1
+MONSTROS tripulado_boiuna 500 boiuna ato 0 vida 480/480 y 62 mar 64 custo 3us tick 36.1ms jogador 1814, 79, 73 vida 20
+MONSTROS tripulado_boiuna pirata ENGAGE alvo boiuna gente 15 água 0.00 | mercador EVADE gente 12 | boiuna ato 0 vida 480 acertos 0 dano 0 a 2812 tick 37.9
+MONSTROS tripulado_boiuna foto alto03 fps 4 vertices 9816 desenho 12895us, 528 soltos, 0 formas
+MONSTROS tripulado_boiuna pirata ENGAGE alvo boiuna gente 15 água 0.00 | mercador EVADE gente 12 | boiuna ato 0 vida 480 acertos 0 dano 0 a 3027 tick 43.8
+MONSTROS tripulado_boiuna 600 boiuna ato 0 vida 480/480 y 63 mar 64 custo 2us tick 43.8ms jogador 1832, 79, 91 vida 20
+MONSTROS tripulado_boiuna foto alto04 fps 4 vertices 9816 desenho 2566us, 366 soltos, 0 formas
+MONSTROS tripulado_boiuna pirata ENGAGE alvo boiuna gente 15 água 0.00 | mercador EVADE gente 12 | boiuna ato 0 vida 480 acertos 0 dano 0 a 3307 tick 39.3
+MONSTROS tripulado_boiuna foto alto05 fps 2 vertices 9816 desenho 1712us, 302 soltos, 0 formas
+MONSTROS tripulado_boiuna 700 boiuna ato 0 vida 480/480 y 62 mar 63 custo 2us tick 35.2ms jogador 1852, 79, 101 vida 20
+MONSTROS tripulado_boiuna pirata ENGAGE alvo boiuna gente 13 água 0.00 | mercador EVADE gente 12 | boiuna ato 0 vida 480 acertos 0 dano 0 a 3117 tick 35.7
+MONSTROS tripulado_boiuna foto alto06 fps 2 vertices 9816 desenho 4382us, 543 soltos, 5 formas
+MONSTROS tripulado_boiuna pirata ENGAGE alvo boiuna gente 12 água 0.00 | mercador EVADE gente 12 | boiuna ato 0 vida 480 acertos 0 dano 0 a 2683 tick 42.3
+MONSTROS tripulado_boiuna 800 boiuna ato 0 vida 480/480 y 63 mar 64 custo 2us tick 40.7ms jogador 1874, 79, 87 vida 20
+MONSTROS tripulado_boiuna foto alto07 fps 3 vertices 9816 desenho 1703us, 578 soltos, 0 formas
+MONSTROS tripulado_boiuna pirata ENGAGE alvo boiuna gente 12 água 0.00 | mercador EVADE gente 12 | boiuna ato 0 vida 480 acertos 0 dano 0 a 3110 tick 36.9
+MONSTROS tripulado_boiuna foto alto08 fps 2 vertices 9816 desenho 14891us, 400 soltos, 0 formas
+MONSTROS tripulado_boiuna pirata ENGAGE alvo boiuna gente 12 água 0.00 | mercador EVADE gente 12 | boiuna ato 0 vida 480 acertos 0 dano 0 a 3415 tick 41.2
+MONSTROS tripulado_boiuna 900 boiuna ato 0 vida 480/480 y 63 mar 65 custo 2us tick 41.2ms jogador 1890, 80, 64 vida 20
+MONSTROS tripulado_boiuna pirata CHASE alvo boiuna gente 12 água 0.00 | mercador EVADE gente 12 | boiuna ato 0 vida 480 acertos 0 dano 0 a 3694 tick 38.5
+MONSTROS tripulado_boiuna foto alto09 fps 4 vertices 9816 desenho 9227us, 382 soltos, 0 formas
+MONSTROS tripulado_boiuna 1000 boiuna ato 0 vida 480/480 y 63 mar 64 custo 2us tick 31.2ms jogador 1894, 79, 36 vida 20
+MONSTROS tripulado_boiuna pirata CHASE alvo boiuna gente 12 água 0.00 | mercador EVADE gente 12 | boiuna ato 0 vida 480 acertos 0 dano 0 a 4158 tick 30.3
+MONSTROS tripulado_boiuna foto alto10 fps 4 vertices 9816 desenho 1707us, 297 soltos, 0 formas
+MONSTROS tripulado_boiuna pirata CHASE alvo boiuna gente 12 água 0.00 | mercador EVADE gente 12 | boiuna ato 0 vida 480 acertos 0 dano 0 a 3274 tick 34.0
+MONSTROS tripulado_boiuna 1100 boiuna ato 0 vida 480/480 y 63 mar 66 custo 2us tick 37.3ms jogador 1897, 80, 5 vida 20
+MONSTROS tripulado_boiuna foto alto11 fps 3 vertices 9816 desenho 23557us, 635 soltos, 0 formas
+MONSTROS tripulado_boiuna pirata ENGAGE alvo boiuna gente 12 água 0.00 | mercador EVADE gente 12 | boiuna ato 0 vida 480 acertos 0 dano 0 a 1177 tick 35.5
+MONSTROS tripulado_boiuna foto alto12 fps 6 vertices 9816 desenho 2462us, 988 soltos, 0 formas
+MONSTROS tripulado_boiuna pirata ENGAGE alvo boiuna gente 12 água 0.00 | mercador EVADE gente 12 | boiuna ato 0 vida 480 acertos 0 dano 0 a 624 tick 32.7
+MONSTROS tripulado_boiuna 1200 boiuna ato 0 vida 480/480 y 60 mar 62 custo 45us tick 32.7ms jogador 1905, 79, -32 vida 20
+MONSTROS tripulado_boiuna foto alto13 fps 3 vertices 9816 desenho 4478us, 938 soltos, 0 formas
+MONSTROS tripulado_boiuna pirata ENGAGE alvo boiuna gente 12 água 0.00 | mercador EVADE gente 12 | boiuna ato 1 vida 480 acertos 0 dano 0 a 473 tick 30.9
+MONSTROS tripulado_boiuna 1300 boiuna ato 2 vida 480/480 y 60 mar 63 custo 5us tick 28.2ms jogador 1910, 83, -74 vida 20
+MONSTROS tripulado_boiuna pirata ENGAGE alvo boiuna gente 12 água 0.00 | mercador EVADE gente 12 | boiuna ato 2 vida 480 acertos 0 dano 0 a 1648 tick 28.8
+MONSTROS tripulado_boiuna pirata ENGAGE alvo boiuna gente 12 água 0.00 | mercador EVADE gente 12 | boiuna ato 0 vida 480 acertos 0 dano 0 a 1602 tick 32.8
+MONSTROS tripulado_boiuna 1400 boiuna ato 0 vida 480/480 y 62 mar 67 custo 19us tick 32.4ms jogador 1904, 79, -86 vida 20
+MONSTROS tripulado_boiuna pirata ENGAGE alvo boiuna gente 12 água 0.00 | mercador EVADE gente 12 | boiuna ato 0 vida 449 acertos 2 dano 32 a 352 tick 29.9
+MONSTROS tripulado_boiuna foto lado00 fps 5 vertices 9816 desenho 1542us, 1007 soltos, 0 formas
+MONSTROS tripulado_boiuna pirata ENGAGE alvo boiuna gente 12 água 0.00 | mercador EVADE gente 12 | boiuna ato 0 vida 449 acertos 2 dano 32 a 1945 tick 27.4
+MONSTROS tripulado_boiuna 1500 boiuna ato 0 vida 449/480 y 63 mar 65 custo 18us tick 27.4ms jogador 1965, 81, -40 vida 20
+MONSTROS tripulado_boiuna foto lado01 fps 4 vertices 9816 desenho 1672us, 906 soltos, 0 formas
+MONSTROS tripulado_boiuna pirata CHASE alvo boiuna gente 12 água 0.01 | mercador EVADE gente 12 | boiuna ato 0 vida 449 acertos 2 dano 32 a 9765 tick 27.3
+MONSTROS tripulado_boiuna foto lado02 fps 7 vertices 9816 desenho 1915us, 1025 soltos, 0 formas
+MONSTROS tripulado_boiuna 1600 boiuna ato 0 vida 449/480 y 62 mar 63 custo 2us tick 27.1ms jogador 2017, 79, 5 vida 20
+MONSTROS tripulado_boiuna pirata CHASE alvo boiuna gente 12 água 0.01 | mercador EVADE gente 12 | boiuna ato 0 vida 449 acertos 2 dano 32 a 22004 tick 30.1
+MONSTROS tripulado_boiuna foto lado03 fps 6 vertices 9816 desenho 1765us, 1014 soltos, 0 formas
+MONSTROS tripulado_boiuna pirata CHASE alvo boiuna gente 12 água 0.02 | mercador EVADE gente 12 | boiuna ato 0 vida 449 acertos 2 dano 32 a 37274 tick 35.1
+MONSTROS tripulado_boiuna 1700 boiuna ato 0 vida 449/480 y 62 mar 64 custo 2us tick 34.1ms jogador 2041, 80, 71 vida 20
+MONSTROS tripulado_boiuna foto lado04 fps 7 vertices 9816 desenho 4822us, 1029 soltos, 0 formas
+MONSTROS tripulado_boiuna pirata CHASE alvo boiuna gente 12 água 0.02 | mercador EVADE gente 12 | boiuna ato 0 vida 449 acertos 2 dano 32 a 55073 tick 30.2
+MONSTROS tripulado_boiuna foto lado05 fps 7 vertices 9816 desenho 1889us, 1035 soltos, 0 formas
+MONSTROS tripulado_boiuna pirata CHASE alvo boiuna gente 12 água 0.02 | mercador EVADE gente 12 | boiuna ato 0 vida 449 acertos 2 dano 32 a 76003 tick 31.7
+MONSTROS tripulado_boiuna 1800 boiuna ato 0 vida 449/480 y 62 mar 65 custo 9us tick 31.7ms jogador 2098, 80, 115 vida 20
+MONSTROS tripulado_boiuna pirata CHASE alvo boiuna gente 12 água 0.02 | mercador EVADE gente 12 | boiuna ato 0 vida 449 acertos 2 dano 32 a 100687 tick 29.1
+MONSTROS tripulado_boiuna foto lado06 fps 5 vertices 9816 desenho 1722us, 1032 soltos, 0 formas
+MONSTROS tripulado_boiuna 1900 boiuna ato 0 vida 449/480 y 62 mar 64 custo 5us tick 29.8ms jogador 2159, 80, 151 vida 20
+MONSTROS tripulado_boiuna pirata CHASE alvo boiuna gente 12 água 0.02 | mercador EVADE gente 12 | boiuna ato 0 vida 449 acertos 2 dano 32 a 125637 tick 28.2
+MONSTROS tripulado_boiuna foto lado07 fps 8 vertices 9816 desenho 1598us, 991 soltos, 0 formas
+MONSTROS tripulado_boiuna pirata CHASE alvo boiuna gente 12 água 0.02 | mercador EVADE gente 12 | boiuna ato 0 vida 449 acertos 2 dano 32 a 157342 tick 26.6
+MONSTROS tripulado_boiuna 2000 boiuna ato 0 vida 449/480 y 61 mar 63 custo 2us tick 26.3ms jogador 2220, 79, 188 vida 20
+MONSTROS tripulado_boiuna PASS tripulação acertou o monstro (5 tiros, 2 acertos, 31.5 de dano; blocos do pirata 1308 -> 0, vivos a bordo 12)
