@@ -28,6 +28,8 @@ final class Salvage extends Medics {
     private final Settings rules;
     private boolean asked,gift;
     private long waiting;
+    /** The last thing they said. */
+    private String word="";
     /** On the way with a ship in tow. */
     private Vec3 goal;
     private BlockPos own;
@@ -56,7 +58,7 @@ final class Salvage extends Medics {
         if(asked) { asked=false; begin(now); }
         return goal!=null || now-waiting<700;
     }
-    private void say(String order) { crew.say(Component.translatable("message.sableseas.crew.order."+order)); }
+    private void say(String order) { word=order; crew.say(Component.translatable("message.sableseas.crew.order."+order)); }
 
     // ------------------------------------------------------------ towing
     @Override public boolean talk(CrewedShip ship,Mob mob,Player player,InteractionHand hand) {
@@ -147,5 +149,5 @@ final class Salvage extends Medics {
         if(goal!=null) finish(null);
         super.gone();
     }
-    @Override public String toString() { return goal==null?patient==null?"procurando":"socorrendo":own==null?"passando o cabo":"rebocando"; }
+    @Override public String toString() { return (goal==null?patient==null?"procurando":"socorrendo":own==null?"passando o cabo":"rebocando")+" "+word; }
 }

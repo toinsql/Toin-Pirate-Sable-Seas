@@ -258,7 +258,7 @@ public final class ArmadaTrials {
         player.setRespawnPosition(level.dimension(),new BlockPos(322,64,96),0,true,false);
         var s=launch(test,"tug",110,60,-90);
         var help=habit(s,Salvage.class);
-        var seen=new Object() { boolean dry,asked,tied; double from; };
+        var seen=new Object() { boolean dry,asked,tied; double from; String word=""; };
         test.runAfterDelay(30,()->{
             say("reboque furos "+holes(level,wreck,4));
             // The bollard that the player would have put on the bow.
@@ -270,6 +270,7 @@ public final class ArmadaTrials {
         until(test,"reboque",60,7300,()->{
             var p=wreck.ship.logicalPose().position();
             if(!seen.dry && leaks(level,wreck)==0 && help.toString().startsWith("socorrendo")) { seen.dry=true; seen.from=p.x(); say("reboque: casco tapado"); }
+            if(!help.toString().equals(seen.word)) say("reboque "+(seen.word=help.toString())+" "+s.troubled()+" tiro "+s.underFire()+" presa "+(s.quarry!=null)+" intrusos "+s.boarders().size()+" "+state(s));
             if(seen.dry && !seen.asked) {
                 var captain=s.sailors.stream().filter(x->x.role==CrewedShip.Role.CAPTAIN).findFirst().orElseThrow().mob;
                 if(help.talk(s,captain,player,InteractionHand.MAIN_HAND)) seen.asked=true;
