@@ -56,13 +56,19 @@ final class Bench {
 
     // ------------------------------------------------------------ the players
     static final List<ServerPlayer> crowd=new ArrayList<>();
-    @SuppressWarnings("removal") static ServerPlayer join(GameTestHelper test,double x,double y,double z) {
-        var p=test.makeMockServerPlayerInLevel();
+    static ServerPlayer join(GameTestHelper test,double x,double y,double z) {
+        var l=test.getLevel();
+        var who=new com.mojang.authlib.GameProfile(UUID.randomUUID(),"marujo"+crowd.size());
+        var p=new ServerPlayer(l.getServer(),l,who,ClientInformation.createDefault());
+        var connection=new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
+        new io.netty.channel.embedded.EmbeddedChannel(connection);
+        net.neoforged.neoforge.network.registration.NetworkRegistry.configureMockConnection(connection);
+        l.getServer().getPlayerList().placeNewPlayer(connection,p,net.minecraft.server.network.CommonListenerCookie.createInitial(who,false));
         p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
         p.getAbilities().flying=true;
         p.setNoGravity(true);
         p.moveTo(x,y,z,0,0);
-        p.serverLevel().getChunkSource().move(p);
+        l.getChunkSource().move(p);
         crowd.add(p);
         return p;
     }

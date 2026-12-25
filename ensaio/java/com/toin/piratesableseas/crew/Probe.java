@@ -23,9 +23,11 @@ final class Probe {
 
     /** The push on a ship, block by block and with nothing left out, against the one that Calmaria made. Worst gap relative to the push. */
     static double[] gap(ServerLevel l,ServerSubLevel ship) {
+        var pipe=pipeline(l);
+        // Once more for this very moment. The next tick starts its own sum.
+        water(l).measure(pipe,List.of(ship),l.getGameTime(),s->false,s->0);
         var push=water(l).pushOn(ship);
         if(push==null) return null;
-        var pipe=pipeline(l);
         var v=pipe.getLinearVelocity(ship,new Vector3d()); var w=pipe.getAngularVelocity(ship,new Vector3d());
         var pose=ship.logicalPose();
         var com=ship.getMassTracker().getCenterOfMass();
