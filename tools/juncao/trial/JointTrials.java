@@ -8,6 +8,8 @@ import com.toin.piratesableseas.navigation.CrewRig;
 import com.toin.piratesableseas.ocean.*;
 import com.toin.piratesableseas.registry.ModBlocks;
 import com.toin.piratesableseas.surf.*;
+import com.toin.piratesableseas.water.*;
+import dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle;
 import java.util.*;
 import java.util.function.IntConsumer;
 import net.minecraft.core.BlockPos;
@@ -17,6 +19,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.*;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.gametest.*;
 import org.joml.Vector3d;
 
@@ -246,7 +249,14 @@ public final class JointTrials {
         watching=true;
         var bus=net.neoforged.neoforge.common.NeoForge.EVENT_BUS;
         bus.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Pre e)->{ begun=System.nanoTime(); });
-        bus.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post e)->{ var w=whole; if(w!=null) w.add((System.nanoTime()-begun)/1e6); });
+        bus.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post e)->{ var w=whole; if(w!=null) w.add((System.nanoTime()-begun)/1e6);
+            // A real server rests between two ticks, and that is when the water is worked out beside it.
+            if(rests) try { Thread.sleep(12); } catch(InterruptedException stop) { Thread.currentThread().interrupt(); } });
+    }
+    private static boolean rests;
+    @SuppressWarnings("unchecked") private static <T> void water(String name,T value) {
+        try { var f=WaterConfig.class.getDeclaredField(name); f.setAccessible(true); ((ModConfigSpec.ConfigValue<T>)f.get(null)).set(value); }
+        catch(ReflectiveOperationException e) { throw new IllegalStateException(e); }
     }
     private static void tell(String what,List<Double> v) { if(!v.isEmpty()) say("custo %s: mediana %.3f p95 %.3f pico %.3f ms por tick",what,at(v,.5),at(v,.95),at(v,1)); }
 
@@ -264,7 +274,8 @@ public final class JointTrials {
         BeachTrials.play(test,1900,t->{
             if(t==701 || t==1201) eye[0]=new Sampler();
             if(t==1099 || t==1899) eye[0].tell(t<1200?"com 8 navios":"com tudo");
-            if(t==0) whole=null;
+            // The water that moves has a measure of its own, in tudo.
+            if(t==0) { whole=null; water("enabled",false); }
             if(t==150) whole=empty;
             if(t==400) {
                 whole=null;
@@ -300,6 +311,7 @@ public final class JointTrials {
             }
             if(t<1900) return;
             whole=null;
+            water("enabled",true);
             tell("de 8 cascos na praia",calm);
             tell("dos mesmos 8 com onda gigante e redemoinho",rough);
             tell("das 2 tripulacoes",fleet);
@@ -314,6 +326,198 @@ public final class JointTrials {
             SeaSwell.forget(l);
             test.assertTrue(at(rough,.95)<2,"passou de 2 ms: "+at(rough,.95));
             test.assertTrue(beasts.size()>=5,"faltaram gigantes");
+            test.succeed();
+        });
+    }
+
+    private static CrewShip crewed(ServerLevel l,String kind,double x,double z,float heading) {
+        return ShipLauncher.launch(l,ResourceLocation.parse("sableseas:"+kind),new Vec3(x,SEA,z),heading,CrewedShipEvent.Spawning.Reason.API).orElseThrow();
+    }
+    private static double lean(CrewShip s) { return Math.toDegrees(Math.acos(Math.clamp(s.ship.logicalPose().transformNormal(new Vector3d(0,1,0)).y,-1,1))); }
+    private static double speed(CrewShip s) { return RigidBodyHandle.of(s.ship).getLinearVelocity(new Vector3d()).length(); }
+
+    /** The small and the new ones over the giant wave, with their crews at work. */
+    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="junto6",timeoutTicks=2400)
+    public static void frota(GameTestHelper test) {
+        if(skip(test,"frota")) return;
+        var l=test.getLevel();
+        OpenSea.sea(l);
+        OceanCurrents.setEnabled(false);
+        var kinds=List.of("canoe","skiff","fisher","solo","thief","cutter","tug","longship","junk","galley");
+        class One { final CrewShip s; final Ride r; final int crew; double worst; int over; One(CrewShip s,Ride r,int crew) { this.s=s; this.r=r; this.crew=crew; } }
+        var fleet=new ArrayList<One>();
+        double[] crest={0};
+        run(test,1200,t->{
+            if(t==0) { int i=0; for(var kind:kinds) { var s=crewed(l,kind,300+(i%2)*70,45+(i/2)*54,90); fleet.add(new One(s,new Ride(new OpenSea.Craft(kind,s.ship,500)),s.sailors.size())); i++; } }
+            if(t==260) wall(l,60,160,1,0);
+            for(var o:fleet) if(!o.s.ship.isRemoved()) {
+                if(t>120 && t<=260) o.r.at(l,t,true);
+                if(t>260) { o.r.at(l,t,false); double d=lean(o.s); o.worst=Math.max(o.worst,d); if(d>70) o.over++; var p=o.r.c.at(); crest[0]=Math.max(crest[0],OpenSea.height(l,p.x,p.z)); }
+            }
+            if(t<1200) return;
+            var bad=new ArrayList<String>();
+            say("frota: crista passou a y %.1f",crest[0]);
+            for(var o:fleet) {
+                int left=o.s.ship.isRemoved()?0:(int)o.s.sailors.stream().filter(x->x.mob==null || x.mob.isAlive()).count();
+                say("frota %s | tripulacao %d de %d, agora a %.0f graus e %.1f m/s, %d tiques deitado, agua %.1f",o.r,left,o.crew,lean(o.s),speed(o.s),o.over,o.r.c.water(l));
+                if(o.s.ship.isRemoved() || o.r.deepest<-6) bad.add(o.r.c.name+" afundou "+o.r.deepest);
+                if(lean(o.s)>45) bad.add(o.r.c.name+" ficou tombado "+lean(o.s));
+                if(left<Math.max(1,o.crew-1)) bad.add(o.r.c.name+" perdeu gente "+left+" de "+o.crew);
+                o.s.disband(); OpenSea.drop(o.s.ship);
+            }
+            if(crest[0]<72) bad.add("a onda nao chegou");
+            OceanCurrents.setEnabled(true); SeaSwell.forget(l);
+            test.assertTrue(bad.isEmpty(),"frota na onda gigante: "+bad);
+            test.succeed();
+        });
+    }
+
+    /** The water that a blow sets moving against the new hulls, from the side: it takes them along, and the captains turn to meet it. */
+    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="junto7",timeoutTicks=2600)
+    public static void vaga(GameTestHelper test) {
+        if(skip(test,"vaga")) return;
+        var l=test.getLevel();
+        OpenSea.sea(l);
+        OceanCurrents.setEnabled(false);
+        var kinds=List.of("canoe","skiff","fisher","thief","tug","longship","galleon");
+        class One { final CrewShip s; final String name; double lean,fast,far; Vector3d from; int turned=-1; double least=180; One(CrewShip s,String n) { this.s=s; name=n; } }
+        var fleet=new ArrayList<One>();
+        double[] crest={0};
+        run(test,900,t->{
+            if(t==0) { int i=0; for(var kind:kinds) { var s=crewed(l,kind,330,40+40*i++,0); fleet.add(new One(s,kind)); } }
+            for(var o:fleet) {
+                if(o.s.ship.isRemoved()) continue;
+                var p=o.s.position();
+                if(t==240) { o.from=new Vector3d(p.x,p.y,p.z); double b=o.s.length(); WaterCue.send(l,new WaterCue(p.x-26-b/2,p.z,1,0,10,3.4f)); }
+                if(t<=240) continue;
+                o.lean=Math.max(o.lean,lean(o.s)); o.fast=Math.max(o.fast,RigidBodyHandle.of(o.s.ship).getLinearVelocity(new Vector3d()).x); o.far=Math.max(o.far,p.x-o.from.x);
+                crest[0]=Math.max(crest[0],LiveWater.height(l,p.x,p.z,l.getGameTime()));
+                if(o.s.pilot.meeting()) { if(o.turned<0) o.turned=t-240; }
+            }
+            if(t<900) return;
+            var bad=new ArrayList<String>();
+            int met=0;
+            for(var o:fleet) {
+                say("vaga %s: levado %.1f blocos, ate %.1f m/s pro lado da onda, inclinou %.0f, no fim %.0f graus, capitao virou no tique %d, tripulacao %d",o.name,o.far,o.fast,o.lean,lean(o.s),o.turned,o.s.sailors.size());
+                if(o.turned>=0) met++;
+                if(o.fast>14) bad.add(o.name+" voou");
+                if(lean(o.s)>30) bad.add(o.name+" nao se endireitou");
+                if(o.fast<.3) bad.add("a agua nao empurrou "+o.name);
+                o.s.disband(); OpenSea.drop(o.s.ship);
+            }
+            say("vaga: crista ate %.2f junto dos cascos, %d de %d capitaes viraram",crest[0],met,fleet.size());
+            if(met<fleet.size()/2) bad.add("so "+met+" capitaes reagiram");
+            OceanCurrents.setEnabled(true);
+            test.assertTrue(bad.isEmpty(),"vaga: "+bad);
+            test.succeed();
+        });
+    }
+
+    /** Two hulls tied side by side, a blow to the water beside them and then the giant wave. The rope and the hulls must live. */
+    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="junto8",timeoutTicks=2400)
+    public static void amarrados(GameTestHelper test) {
+        if(skip(test,"amarrados")) return;
+        var l=test.getLevel();
+        OpenSea.sea(l);
+        OceanCurrents.setEnabled(false);
+        CrewShip[] two=new CrewShip[2];
+        BlockPos[] ends=new BlockPos[2];
+        double[] worst={0,1e9,0,0};
+        double[] rope={0};
+        int[] lost={-1};
+        run(test,1300,t->{
+            if(t==0) {
+                two[0]=crewed(l,"tug",280,150,90); two[1]=crewed(l,"junk",280,172,90);
+                for(var s:two) { s.disband(); for(var holder:s.ship.getPlot().getLoadedChunks()) for(var be:holder.getChunk().getBlockEntities().values()) if(CrewRig.canvas(be)) CrewRig.set(be,0); }
+            }
+            if(t==150) {
+                double best=1e9;
+                for(var a:bollards(two[0])) for(var b:bollards(two[1])) { double d=post(two[0],a).distance(post(two[1],b)); if(d<best) { best=d; ends[0]=a; ends[1]=b; } }
+                rope[0]=best;
+                test.assertTrue(ends[0]!=null && CrewRig.moor(l,ends[0],ends[1]),"nao amarrou a "+best);
+                say("amarrados: corda de %.1f blocos",best);
+            }
+            if(t==300) { var p=two[0].position(); WaterCue.send(l,new WaterCue(p.x-10,p.z-30,0,1,11,4)); }
+            if(t==520) { var p=two[0].position(); WaterCue.send(l,new WaterCue(p.x,p.z-14,0,0,9,4.6f)); }
+            if(t==700) wall(l,60,160,1,0);
+            if(t>150) {
+                double d=post(two[0],ends[0]).distance(post(two[1],ends[1]));
+                worst[0]=Math.max(worst[0],d);
+                for(var s:two) { worst[2]=Math.max(worst[2],lean(s)); worst[3]=Math.max(worst[3],speed(s)); }
+                if(lost[0]<0 && !CrewRig.moored(l,ends[0])) lost[0]=t;
+                if(t%100==0) say("amarrados %d: distancia %.1f, corda %s, inclina %.0f e %.0f, agua viva %.2f",t,d,lost[0]<0?"presa":"solta",lean(two[0]),lean(two[1]),LiveWater.peak(l));
+            }
+            if(t<1300) return;
+            say("amarrados: corda de %.1f esticou ate %.1f, inclinou ate %.0f, ate %.1f m/s, solta em %d",rope[0],worst[0],worst[2],worst[3],lost[0]);
+            var bad=new ArrayList<String>();
+            if(lost[0]>=0) bad.add("a corda soltou no tique "+lost[0]);
+            if(worst[3]>18) bad.add("casco voou a "+worst[3]);
+            for(var s:two) { if(s.ship.isRemoved() || lean(s)>40) bad.add("casco tombado"); OpenSea.drop(s.ship); }
+            OceanCurrents.setEnabled(true); SeaSwell.forget(l);
+            test.assertTrue(bad.isEmpty(),"amarrados: "+bad);
+            test.succeed();
+        });
+    }
+    private static Vector3d post(CrewShip s,BlockPos at) { return s.ship.logicalPose().transformPosition(new Vector3d(at.getX()+.5,at.getY()+.5,at.getZ()+.5)); }
+    private static List<BlockPos> bollards(CrewShip s) {
+        var out=new ArrayList<BlockPos>();
+        for(var holder:s.ship.getPlot().getLoadedChunks()) for(var be:holder.getChunk().getBlockEntities().values()) if(CrewRig.free(be)) out.add(be.getBlockPos());
+        return out;
+    }
+
+    /** All of it at once: ten hulls, eight of them with crews, six giants that strike, the giant wave, a whirlpool, and the water moving or not. */
+    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="junto9",timeoutTicks=3600)
+    public static void tudo(GameTestHelper test) {
+        if(skip(test,"tudo")) return;
+        var l=test.getLevel();
+        OpenSea.sea(l);
+        var crews=new ArrayList<CrewShip>();
+        var hulls=new ArrayList<OpenSea.Craft>();
+        var beasts=new ArrayList<com.toin.piratesableseas.giants.Giant>();
+        List<Double> with=new ArrayList<>(),without=new ArrayList<>(),fleet=new ArrayList<>(),giants=new ArrayList<>(),live=new ArrayList<>(),none=new ArrayList<>();
+        watch();
+        Sampler[] eye={null};
+        double[] top={0,0};
+        run(test,2300,t->{
+            if(t==0) { rests=true; whole=null; }
+            if(t==60) whole=none;
+            if(t==200) {
+                whole=null;
+                int i=0;
+                for(var kind:List.of("corsair","galleon","longship","thief","fisher","cutter","skiff","junk")) crews.add(crewed(l,kind,150+(i%4)*95,75+(i/4)*120,i++*45));
+                hulls.add(OpenSea.launch(l,"aberto",new BlockPos(330,SEA,140),OpenSea.hull("aberto")));
+                hulls.add(OpenSea.launch(l,"lajes",new BlockPos(210,SEA,140),OpenSea.hull("lajes")));
+            }
+            if(t==400) {
+                int i=0;
+                for(var name:List.of("baleia","tartaruga","krakhul","cipactra","boiuna","arraia")) { var g=com.toin.piratesableseas.giants.Giants.spawn(l,com.toin.piratesableseas.giants.Kind.get(name),new Vec3(190+(i%3)*100,SEA-4,120+(i/3)*90),i*60,true); i++; if(g!=null) beasts.add(g); }
+            }
+            // The same round twice, the second one on the ocean as it was before the water moved.
+            for(int r=0;r<2;r++) {
+                int at=600+r*850;
+                if(t==at-20) { if(r==1) water("enabled",false); wall(l,60,160,1,0); SeaSwell.add(l,new SeaSwell.Swell(78+r,SeaSwell.Shape.FUNNEL,330,240,0,0,9,17,0,l.getGameTime(),800)); }
+                if(t==at+20) { whole=r==0?with:without; eye[0]=new Sampler(); }
+                if(t==at+640) { whole=null; eye[0].tell(r==0?"com tudo e agua viva":"com tudo sem agua viva"); }
+            }
+            if(t>400 && t%240==0) for(var g:beasts) if(!g.isRemoved()) g.act(1+(t/240)%3);
+            if(whole==with) { fleet.add(CrewFleet.of(l).cost/1000); giants.add(com.toin.piratesableseas.giants.Giants.cost/1000); live.add(LiveWater.cost/1000); top[0]=Math.max(top[0],LiveWater.beside/1000); }
+            if(t<2300) return;
+            whole=null; rests=false; water("enabled",true);
+            tell("do servidor inteiro, mar vazio",none);
+            tell("do servidor inteiro, tudo ligado com agua viva",with);
+            tell("do servidor inteiro, tudo ligado sem agua viva",without);
+            tell("das 8 tripulacoes",fleet);
+            tell("de "+beasts.size()+" gigantes",giants);
+            tell("da agua viva no jogo",live);
+            say("tudo: a agua viva trabalha ao lado ate %.2f ms, com %d nucleos",top[0],Runtime.getRuntime().availableProcessors());
+            int afloat=0;
+            for(var s:crews) { if(!s.ship.isRemoved()) { afloat++; s.disband(); OpenSea.drop(s.ship); } }
+            for(var c:hulls) if(!c.ship.isRemoved()) OpenSea.drop(c.ship);
+            for(var g:beasts) g.discard();
+            SeaSwell.forget(l);
+            say("tudo: %d de 8 navios com tripulacao ainda a tona",afloat);
+            test.assertTrue(at(with,.5)<25,"o servidor inteiro passa de 25 ms: "+at(with,.5));
+            test.assertTrue(at(live,.95)<1,"a agua viva pesa "+at(live,.95));
             test.succeed();
         });
     }

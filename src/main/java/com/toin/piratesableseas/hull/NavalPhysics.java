@@ -313,7 +313,7 @@ public final class NavalPhysics {
             if(steady)water.f.add(share*Math.clamp(surfX-state.surfX,-.5,.5),0,share*Math.clamp(surfZ-state.surfZ,-.5,.5));
             state.surfX=surfX;state.surfZ=surfZ;state.surfTick=l.getGameTime();
         }
-        if(sea.runs){
+        if(sea.runs && total>0){
             double push=WaterConfig.ships();
             runX*=push/total;runZ*=push/total;
             relative.sub(runX,0,runZ);

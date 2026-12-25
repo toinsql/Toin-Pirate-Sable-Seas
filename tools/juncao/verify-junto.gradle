@@ -18,6 +18,7 @@ gradle.beforeProject { project ->
                 gameDirectory.set(dir)
                 systemProperty('neoforge.enabledGameTestNamespaces', 'sableseas_junto,minecraft')
                 systemProperty('sableseas.jointTrials', project.findProperty('tests')?.toString() ?: '')
+                systemProperty('sableseas.waterEverywhere', 'true')
                 taskBefore(mods)
             }
             return

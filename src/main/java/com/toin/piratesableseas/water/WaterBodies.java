@@ -25,7 +25,7 @@ final class WaterBodies {
     private static final double DIM=7;
     private static final double NEAR=150;
     private static final float GIANT=.65f,HULL=.34f,FALL=.85f;
-    private static final int MOST_SHIPS=12;
+    private static final int MOST_SHIPS=16;
 
     /** For trials on a server without players. */
     private static final boolean EVERYWHERE=Boolean.getBoolean("sableseas.waterEverywhere");
@@ -221,16 +221,27 @@ final class WaterBodies {
         var level=water.level;
         var all=SubLevelContainer.getContainer(level);
         if(all==null) return;
-        int left=MOST_SHIPS;
+        var fleet=new java.util.ArrayList<SubLevel>();
         for(var ship:all.getAllSubLevels()) {
             if(ship==null || ship.isRemoved()) continue;
             var b=ship.boundingBox();
             double cx=(b.minX()+b.maxX())*.5,cz=(b.minZ()+b.maxZ())*.5;
             int sea=level.getSeaLevel();
             if(b.minY()>sea+12 || b.maxY()<sea-6 || b.maxX()-b.minX()>400 || b.maxZ()-b.minZ()>400 || !near(cx,cz,NEAR) || !LiveWater.sea(level,cx,cz)) { ships.remove(ship); continue; }
-            if(--left<0) break;
-            hull(ship,cx,cz,jobs);
+            fleet.add(ship);
         }
+        // With a whole armada around, the ones nearest to somebody stir the water.
+        if(fleet.size()>MOST_SHIPS && !level.players().isEmpty()) fleet.sort(java.util.Comparator.comparingDouble(this::off));
+        for(var ship:fleet.subList(0,Math.min(MOST_SHIPS,fleet.size()))) {
+            var b=ship.boundingBox();
+            hull(ship,(b.minX()+b.maxX())*.5,(b.minZ()+b.maxZ())*.5,jobs);
+        }
+    }
+    private double off(SubLevel ship) {
+        var b=ship.boundingBox();
+        double x=(b.minX()+b.maxX())*.5,z=(b.minZ()+b.maxZ())*.5,best=1e18;
+        for(Player p:water.level.players()) best=Math.min(best,(p.getX()-x)*(p.getX()-x)+(p.getZ()-z)*(p.getZ()-z));
+        return best;
     }
     private void hull(SubLevel ship,double cx,double cz,List<Runnable> jobs) {
         var level=water.level;

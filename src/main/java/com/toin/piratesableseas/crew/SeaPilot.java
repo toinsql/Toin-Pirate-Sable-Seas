@@ -2,6 +2,7 @@ package com.toin.piratesableseas.crew;
 
 import com.toin.piratesableseas.navigation.CrewRig;
 import com.toin.piratesableseas.ocean.*;
+import com.toin.piratesableseas.water.LiveWater;
 import dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.physics.config.dimension_physics.DimensionPhysicsData;
@@ -169,7 +170,36 @@ final class SeaPilot {
                 warn(s.id(),"whirl");
             }
         }
-        return want;
+        return hurry<0?slap(want):want;
+    }
+    private final com.toin.piratesableseas.water.WaterGrid.Spot wave=new com.toin.piratesableseas.water.WaterGrid.Spot();
+    private double meet;
+    private long braced=Long.MIN_VALUE,cried=Long.MIN_VALUE;
+    /** Whether she is turned to a wave of the moving water. */
+    boolean meeting() { return braced!=Long.MIN_VALUE && crew.level.getGameTime()-braced<=30; }
+    /** Water that a giant or a blast threw at her: the nearer end goes to the crest until it has passed. */
+    private double slap(double want) {
+        long now=crew.level.getGameTime();
+        if(mooring() || crew.anchored()) return want;
+        var at=crew.position();
+        double half=crew.length()*.5,far=half+30,tall=crew.length()<24?1.2:1.7;
+        if(LiveWater.peak(crew.level,at.x-far,at.z-far,at.x+far,at.z+far)>=tall) {
+            double top=tall,from=0;
+            for(int i=0;i<16;i++) for(double d=half+4;d<=far;d+=8) {
+                double h=i*22.5,x=Seamanship.x(h),z=Seamanship.z(h);
+                // Only what runs towards her.
+                if(!LiveWater.sample(crew.level,at.x+x*d,at.z+z*d,wave) || wave.height<=top || wave.flowX*x+wave.flowZ*z>-.02) continue;
+                top=wave.height; from=h;
+            }
+            if(top>tall) {
+                meet=Math.abs(Seamanship.wrap(from-crew.heading()))<100?from:Seamanship.wrap(from+180);
+                if(cried==Long.MIN_VALUE || now-cried>600 || now<cried) { cried=now; crew.shout("slap"); }
+                braced=now;
+            }
+        }
+        if(braced==Long.MIN_VALUE || now-braced>30 || now<braced) return want;
+        hurry=Math.max(.5,throttle);
+        return meet;
     }
     private void warn(int id,String order) { if(warned!=id) { warned=id; crew.shout(order); } }
     /** What lies in the way counts as a shoal, long before the pull is felt. */
