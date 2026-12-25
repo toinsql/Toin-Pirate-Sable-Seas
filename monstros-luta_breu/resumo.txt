@@ -1,98 +1,109 @@
-[18:52:52] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
-[18:52:52] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
-[18:52:53] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
-[18:52:53] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
-[18:52:53] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
-[18:52:53] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
-[18:52:53] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
-[18:52:53] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
-[18:52:53] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
-[18:52:53] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
-[18:52:53] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
-[18:52:53] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
-[18:53:08] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[02:01:48] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[02:01:48] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
+[02:01:48] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[02:01:48] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
+[02:01:48] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
+[02:01:48] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
+[02:01:48] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
+[02:01:48] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
+[02:01:48] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
+[02:01:48] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
+[02:01:48] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
+[02:01:49] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[02:02:05] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
 MONSTROS luta_breu mar em BlockPos{x=1866, y=63, z=3}
-MONSTROS luta_breu 200 breu ato 0 vida 520/520 y 5 mar 63 custo 1us tick 32.4ms jogador 1869, 86, 4 vida 20
-MONSTROS luta_breu ato -1 -> 0 a 81 blocos, vida dele 520
-MONSTROS luta_breu 300 breu ato 0 vida 520/520 y 5 mar 63 custo 1us tick 28.2ms jogador 1871, 65, 5 vida 12
-MONSTROS luta_breu foto 00 fps 4 vertices 4600 desenho 5273us, 0 soltos, 0 formas
-MONSTROS luta_breu ato 0 -> 1 a 54 blocos, vida dele 520
-MONSTROS luta_breu 400 breu ato 1 vida 504/520 y 57 mar 63 custo 61us tick 25.2ms jogador 1881, 66, 18 vida 15
-MONSTROS luta_breu foto 01 fps 3 vertices 4600 desenho 955us, 25 soltos, 3 formas
-MONSTROS luta_breu ato 1 -> 2 a 33 blocos, vida dele 492
-MONSTROS luta_breu ato 2 -> 4 a 31 blocos, vida dele 474
-MONSTROS luta_breu foto 02 fps 4 vertices 4600 desenho 946us, 194 soltos, 3 formas
-MONSTROS luta_breu 500 breu ato 4 vida 458/520 y 62 mar 63 custo 32us tick 30.3ms jogador 1894, 60, 44 vida 16
-MONSTROS luta_breu ato 4 -> 1 a 28 blocos, vida dele 458
-MONSTROS luta_breu foto 03 fps 3 vertices 4600 desenho 4294us, 16 soltos, 2 formas
-MONSTROS luta_breu ato 1 -> 4 a 34 blocos, vida dele 458
-MONSTROS luta_breu 600 breu ato 4 vida 458/520 y 62 mar 64 custo 52us tick 35.4ms jogador 1900, 56, 57 vida 17
-MONSTROS luta_breu foto 04 fps 5 vertices 4600 desenho 4022us, 137 soltos, 3 formas
-MONSTROS luta_breu ato 4 -> 1 a 27 blocos, vida dele 458
-MONSTROS luta_breu foto 05 fps 3 vertices 4600 desenho 1080us, 0 soltos, 1 formas
-MONSTROS luta_breu ato 1 -> 6 a 20 blocos, vida dele 458
-MONSTROS luta_breu 700 breu ato 6 vida 458/520 y 62 mar 64 custo 53us tick 30.1ms jogador 1898, 58, 63 vida 17
-MONSTROS luta_breu jogador levou 1.7294788 no ato 6
-MONSTROS luta_breu foto 06 fps 5 vertices 4600 desenho 3906us, 24 soltos, 1 formas
-MONSTROS luta_breu ato 6 -> 1 a 16 blocos, vida dele 426
-MONSTROS luta_breu 800 breu ato 1 vida 405/520 y 62 mar 63 custo 40us tick 30.2ms jogador 1896, 63, 63 vida 16
-MONSTROS luta_breu foto 07 fps 4 vertices 4600 desenho 954us, 23 soltos, 2 formas
-MONSTROS luta_breu ato 1 -> 4 a 15 blocos, vida dele 369
-MONSTROS luta_breu foto 08 fps 6 vertices 4600 desenho 905us, 24 soltos, 0 formas
-MONSTROS luta_breu ato 4 -> 1 a 14 blocos, vida dele 337
-MONSTROS luta_breu 900 breu ato 1 vida 337/520 y 62 mar 63 custo 77us tick 26.2ms jogador 1895, 63, 61 vida 16
-MONSTROS luta_breu ato 1 -> 5 a 13 blocos, vida dele 291
-MONSTROS luta_breu foto 09 fps 8 vertices 4600 desenho 867us, 37 soltos, 2 formas
-MONSTROS luta_breu 1000 breu ato 5 vida 262/520 y 62 mar 64 custo 8us tick 18.1ms jogador 1896, 63, 59 vida 16
-MONSTROS luta_breu foto 10 fps 5 vertices 4600 desenho 604us, 33 soltos, 0 formas
-MONSTROS luta_breu ato 5 -> 1 a 12 blocos, vida dele 205
-MONSTROS luta_breu 1100 breu ato 1 vida 176/520 y 62 mar 63 custo 2us tick 16.7ms jogador 1895, 62, 59 vida 16
-MONSTROS luta_breu foto 11 fps 6 vertices 4600 desenho 578us, 23 soltos, 1 formas
-MONSTROS luta_breu ato 1 -> 4 a 12 blocos, vida dele 149
-MONSTROS luta_breu foto 12 fps 7 vertices 4600 desenho 634us, 36 soltos, 1 formas
-MONSTROS luta_breu ato 4 -> 1 a 11 blocos, vida dele 71
-MONSTROS luta_breu 1200 breu ato 1 vida 71/520 y 62 mar 63 custo 2us tick 13.3ms jogador 1895, 63, 58 vida 16
-MONSTROS luta_breu foto 13 fps 8 vertices 4600 desenho 701us, 23 soltos, 2 formas
-MONSTROS luta_breu ato 1 -> 6 a 12 blocos, vida dele 65
-MONSTROS luta_breu jogador levou 1.5740528 no ato 6
-MONSTROS luta_breu 1300 breu ato 6 vida 60/520 y 62 mar 63 custo 1us tick 10.8ms jogador 1896, 63, 56 vida 14
-MONSTROS luta_breu foto 14 fps 15 vertices 4600 desenho 620us, 33 soltos, 1 formas
-MONSTROS luta_breu ato 6 -> 1 a 10 blocos, vida dele 57
-MONSTROS luta_breu foto 15 fps 9 vertices 4600 desenho 523us, 34 soltos, 2 formas
-MONSTROS luta_breu ato 1 -> 4 a 10 blocos, vida dele 52
-MONSTROS luta_breu 1400 breu ato 4 vida 49/520 y 61 mar 63 custo 2us tick 9.3ms jogador 1898, 64, 58 vida 14
-MONSTROS luta_breu foto 16 fps 21 vertices 4600 desenho 737us, 5 soltos, 0 formas
-MONSTROS luta_breu ato 4 -> 1 a 15 blocos, vida dele 47
-MONSTROS luta_breu 1500 breu ato 1 vida 27/520 y 61 mar 63 custo 5us tick 13.4ms jogador 1887, 62, 51 vida 14
-MONSTROS luta_breu ato 1 -> 4 a 16 blocos, vida dele 12
-MONSTROS luta_breu foto 17 fps 21 vertices 4600 desenho 763us, 22 soltos, 2 formas
-MONSTROS luta_breu ato 4 -> 9 a 16 blocos, vida dele 1
-MONSTROS luta_breu foto 18 fps 11 vertices 4600 desenho 892us, 67 soltos, 0 formas
-MONSTROS luta_breu 1600 breu ato 9 vida 1/520 y 57 mar 64 custo 12us tick 9.8ms jogador 1887, 62, 50 vida 14
-MONSTROS luta_breu foto 19 fps 9 vertices 5704 desenho 947us, 26 soltos, 0 formas
-MONSTROS luta_breu 1700 breu ato 9 vida 1/520 y 57 mar 65 custo 103us tick 11.1ms jogador 1887, 62, 47 vida 14
-MONSTROS luta_breu foto 20 fps 6 vertices 3784 desenho 870us, 38 soltos, 0 formas
-MONSTROS luta_breu 1800 breu ato 9 vida 1/520 y 56 mar 64 custo 42us tick 15.0ms jogador 1887, 62, 47 vida 14
-MONSTROS luta_breu foto 21 fps 8 vertices 3848 desenho 841us, 21 soltos, 0 formas
-MONSTROS luta_breu foto 22 fps 8 vertices 3848 desenho 801us, 22 soltos, 0 formas
-MONSTROS luta_breu 1900 breu ato 9 vida 1/520 y 56 mar 63 custo 65us tick 11.6ms jogador 1888, 62, 48 vida 14
-MONSTROS luta_breu foto 23 fps 7 vertices 3848 desenho 778us, 50 soltos, 0 formas
-MONSTROS luta_breu 2000 breu ato 9 vida 1/520 y 56 mar 63 custo 143us tick 13.3ms jogador 1888, 63, 48 vida 14
-MONSTROS luta_breu foto 24 fps 5 vertices 3848 desenho 829us, 44 soltos, 0 formas
-MONSTROS luta_breu foto 25 fps 8 vertices 3848 desenho 773us, 44 soltos, 0 formas
-MONSTROS luta_breu 2100 breu ato 9 vida 1/520 y 56 mar 64 custo 209us tick 12.5ms jogador 1890, 63, 48 vida 14
-MONSTROS luta_breu foto 26 fps 7 vertices 3848 desenho 773us, 35 soltos, 0 formas
-MONSTROS luta_breu 2200 breu ato 9 vida 1/520 y 56 mar 64 custo 240us tick 10.2ms jogador 1890, 62, 48 vida 14
-MONSTROS luta_breu foto 27 fps 7 vertices 3848 desenho 799us, 31 soltos, 0 formas
-MONSTROS luta_breu foto 28 fps 6 vertices 3848 desenho 763us, 40 soltos, 0 formas
-MONSTROS luta_breu 2300 breu ato 9 vida 1/520 y 57 mar 63 custo 309us tick 11.8ms jogador 1891, 63, 49 vida 14
-MONSTROS luta_breu foto 29 fps 6 vertices 3848 desenho 772us, 37 soltos, 0 formas
-MONSTROS luta_breu 2400 breu ato 9 vida 1/520 y 56 mar 63 custo 361us tick 12.9ms jogador 1891, 64, 48 vida 14
-MONSTROS luta_breu foto 30 fps 7 vertices 3848 desenho 764us, 27 soltos, 0 formas
-MONSTROS luta_breu 2500 breu ato 9 vida 1/520 y 56 mar 63 custo 352us tick 11.1ms jogador 1891, 63, 48 vida 14
-MONSTROS luta_breu foto 31 fps 7 vertices 3848 desenho 813us, 30 soltos, 0 formas
-MONSTROS luta_breu foto 32 fps 7 vertices 3848 desenho 774us, 34 soltos, 0 formas
-MONSTROS luta_breu 2600 breu ato 9 vida 1/520 y 56 mar 63 custo 404us tick 11.6ms jogador 1888, 62, 46 vida 14
-MONSTROS luta_breu foto 33 fps 7 vertices 3848 desenho 822us, 35 soltos, 0 formas
-MONSTROS luta_breu 2700 breu ato 9 vida 1/520 y 56 mar 63 custo 526us tick 12.7ms jogador 1888, 63, 46 vida 14
-MONSTROS luta_breu fim da luta: vida 1.0 golpes 35 flechas certeiras 54 danos no jogador 3.3035316 mortes 0 quedas no mar 0
+MONSTROS luta_breu mar acordado em 450 tiques
+MONSTROS luta_breu 200 breu ato 0 vida 520/520 y 5 mar 63 custo 0us tick 44.0ms jogador 1870, 87, 5 vida 20
+MONSTROS luta_breu ato -1 -> 1 a 38 blocos, vida dele 520
+MONSTROS luta_breu 300 breu ato 1 vida 520/520 y 40 mar 65 custo 75us tick 28.7ms jogador 1870, 67, 6 vida 9
+MONSTROS luta_breu foto 00 fps 1 vertices 4600 desenho 40408us, 524 soltos, 2 formas
+MONSTROS luta_breu ato 1 -> 2 a 21 blocos, vida dele 503
+MONSTROS luta_breu ato 2 -> 4 a 21 blocos, vida dele 487
+MONSTROS luta_breu 400 breu ato 4 vida 472/520 y 62 mar 64 custo 64us tick 43.4ms jogador 1872, 69, 22 vida 12
+MONSTROS luta_breu foto 01 fps 2 vertices 4600 desenho 6631us, 396 soltos, 2 formas
+MONSTROS luta_breu ato 4 -> 1 a 21 blocos, vida dele 472
+MONSTROS luta_breu foto 02 fps 2 vertices 4600 desenho 5764us, 219 soltos, 1 formas
+MONSTROS luta_breu 500 breu ato 1 vida 427/520 y 62 mar 63 custo 74us tick 39.9ms jogador 1873, 66, 16 vida 13
+MONSTROS luta_breu ato 1 -> 3 a 23 blocos, vida dele 427
+MONSTROS luta_breu foto 03 fps 3 vertices 4600 desenho 9342us, 106 soltos, 1 formas
+MONSTROS luta_breu jogador levou 1.5426254 no ato 3
+MONSTROS luta_breu ato 3 -> 1 a 22 blocos, vida dele 392
+MONSTROS luta_breu 600 breu ato 1 vida 392/520 y 62 mar 63 custo 53us tick 40.6ms jogador 1872, 64, 18 vida 13
+MONSTROS luta_breu foto 04 fps 3 vertices 4600 desenho 10083us, 346 soltos, 1 formas
+MONSTROS luta_breu ato 1 -> 6 a 21 blocos, vida dele 341
+MONSTROS luta_breu foto 05 fps 3 vertices 4600 desenho 13954us, 78 soltos, 1 formas
+MONSTROS luta_breu jogador levou 2.2424345 no ato 6
+MONSTROS luta_breu 700 breu ato 6 vida 325/520 y 62 mar 63 custo 75us tick 32.7ms jogador 1869, 65, 16 vida 11
+MONSTROS luta_breu ato 6 -> 1 a 16 blocos, vida dele 296
+MONSTROS luta_breu foto 06 fps 4 vertices 4600 desenho 4637us, 171 soltos, 0 formas
+MONSTROS luta_breu ato 1 -> 3 a 19 blocos, vida dele 262
+MONSTROS luta_breu 800 breu ato 3 vida 262/520 y 61 mar 63 custo 79us tick 27.2ms jogador 1876, 66, 6 vida 11
+MONSTROS luta_breu foto 07 fps 5 vertices 4600 desenho 7155us, 182 soltos, 1 formas
+MONSTROS luta_breu jogador levou 1.4122086 no ato 3
+MONSTROS luta_breu ato 3 -> 1 a 16 blocos, vida dele 262
+MONSTROS luta_breu foto 08 fps 7 vertices 4600 desenho 6322us, 155 soltos, 1 formas
+MONSTROS luta_breu 900 breu ato 1 vida 262/520 y 62 mar 63 custo 31us tick 28.8ms jogador 1888, 65, 2 vida 9
+MONSTROS luta_breu ato 1 -> 5 a 14 blocos, vida dele 262
+MONSTROS luta_breu foto 09 fps 12 vertices 4600 desenho 5966us, 18 soltos, 2 formas
+MONSTROS luta_breu jogador levou 0.67199993 no ato 5
+MONSTROS luta_breu jogador levou 0.67199993 no ato 5
+MONSTROS luta_breu jogador levou 0.6720009 no ato 5
+MONSTROS luta_breu 1000 breu ato 5 vida 262/520 y 63 mar 63 custo 110us tick 20.2ms jogador 1889, 77, -3 vida 19
+MONSTROS luta_breu jogador levou 0.6720009 no ato 5
+MONSTROS luta_breu jogador levou 0.6720009 no ato 5
+MONSTROS luta_breu jogador levou 0.6720009 no ato 5
+MONSTROS luta_breu foto 10 fps 4 vertices 4600 desenho 14943us, 287 soltos, 0 formas
+MONSTROS luta_breu jogador levou 0.6720009 no ato 5
+MONSTROS luta_breu jogador levou 0.67199993 no ato 5
+MONSTROS luta_breu jogador levou 0.67199993 no ato 5
+MONSTROS luta_breu ato 5 -> 1 a 28 blocos, vida dele 262
+MONSTROS luta_breu 1100 breu ato 1 vida 262/520 y 62 mar 64 custo 42us tick 23.2ms jogador 1878, 62, -9 vida 15
+MONSTROS luta_breu foto 11 fps 8 vertices 4600 desenho 11018us, 390 soltos, 1 formas
+MONSTROS luta_breu ato 1 -> 4 a 30 blocos, vida dele 262
+MONSTROS luta_breu foto 12 fps 7 vertices 4600 desenho 8351us, 923 soltos, 3 formas
+MONSTROS luta_breu ato 4 -> 1 a 29 blocos, vida dele 225
+MONSTROS luta_breu 1200 breu ato 1 vida 225/520 y 63 mar 65 custo 49us tick 23.6ms jogador 1880, 61, -19 vida 15
+MONSTROS luta_breu foto 13 fps 8 vertices 4600 desenho 12560us, 243 soltos, 2 formas
+MONSTROS luta_breu ato 1 -> 6 a 26 blocos, vida dele 200
+MONSTROS luta_breu jogador levou 1.9165564 no ato 6
+MONSTROS luta_breu 1300 breu ato 6 vida 188/520 y 62 mar 64 custo 52us tick 21.1ms jogador 1886, 62, -16 vida 13
+MONSTROS luta_breu foto 14 fps 8 vertices 4600 desenho 12831us, 396 soltos, 1 formas
+MONSTROS luta_breu ato 6 -> 1 a 16 blocos, vida dele 169
+MONSTROS luta_breu ato 1 -> 3 a 12 blocos, vida dele 136
+MONSTROS luta_breu foto 15 fps 5 vertices 4600 desenho 13529us, 267 soltos, 2 formas
+MONSTROS luta_breu 1400 breu ato 3 vida 112/520 y 63 mar 64 custo 36us tick 14.7ms jogador 1892, 64, -9 vida 13
+MONSTROS luta_breu jogador levou 1.0171604 no ato 3
+MONSTROS luta_breu foto 16 fps 6 vertices 4600 desenho 15478us, 431 soltos, 3 formas
+MONSTROS luta_breu ato 3 -> 1 a 10 blocos, vida dele 39
+MONSTROS luta_breu 1500 breu ato 1 vida 15/520 y 62 mar 64 custo 15us tick 12.8ms jogador 1880, 65, -6 vida 12
+MONSTROS luta_breu foto 17 fps 9 vertices 4600 desenho 9495us, 166 soltos, 2 formas
+MONSTROS luta_breu ato 1 -> 9 a 10 blocos, vida dele 1
+MONSTROS luta_breu foto 18 fps 4 vertices 7368 desenho 15010us, 119 soltos, 0 formas
+MONSTROS luta_breu 1600 breu ato 9 vida 1/520 y 56 mar 63 custo 20us tick 18.6ms jogador 1878, 63, 0 vida 12
+MONSTROS luta_breu foto 19 fps 7 vertices 7368 desenho 18522us, 49 soltos, 0 formas
+MONSTROS luta_breu 1700 breu ato 9 vida 1/520 y 56 mar 63 custo 17us tick 14.5ms jogador 1876, 62, 3 vida 12
+MONSTROS luta_breu foto 20 fps 8 vertices 3496 desenho 23867us, 61 soltos, 0 formas
+MONSTROS luta_breu 1800 breu ato 9 vida 1/520 y 56 mar 63 custo 34us tick 14.8ms jogador 1876, 62, 4 vida 12
+MONSTROS luta_breu foto 21 fps 5 vertices 3496 desenho 16479us, 38 soltos, 0 formas
+MONSTROS luta_breu foto 22 fps 6 vertices 3496 desenho 18658us, 27 soltos, 0 formas
+MONSTROS luta_breu 1900 breu ato 9 vida 1/520 y 56 mar 64 custo 65us tick 14.5ms jogador 1876, 63, 3 vida 12
+MONSTROS luta_breu foto 23 fps 5 vertices 3496 desenho 7855us, 35 soltos, 0 formas
+MONSTROS luta_breu 2000 breu ato 9 vida 1/520 y 56 mar 63 custo 122us tick 15.2ms jogador 1876, 63, 2 vida 12
+MONSTROS luta_breu foto 24 fps 4 vertices 3496 desenho 12663us, 28 soltos, 0 formas
+MONSTROS luta_breu foto 25 fps 5 vertices 3496 desenho 16697us, 29 soltos, 0 formas
+MONSTROS luta_breu 2100 breu ato 9 vida 1/520 y 56 mar 63 custo 172us tick 12.8ms jogador 1877, 61, 2 vida 12
+MONSTROS luta_breu foto 26 fps 5 vertices 3496 desenho 7403us, 35 soltos, 0 formas
+MONSTROS luta_breu 2200 breu ato 9 vida 1/520 y 56 mar 63 custo 310us tick 13.8ms jogador 1877, 62, 2 vida 12
+MONSTROS luta_breu foto 27 fps 6 vertices 3496 desenho 9941us, 28 soltos, 0 formas
+MONSTROS luta_breu foto 28 fps 5 vertices 3496 desenho 13406us, 32 soltos, 0 formas
+MONSTROS luta_breu 2300 breu ato 9 vida 1/520 y 56 mar 63 custo 293us tick 13.5ms jogador 1877, 62, 1 vida 12
+MONSTROS luta_breu foto 29 fps 5 vertices 3496 desenho 12059us, 28 soltos, 0 formas
+MONSTROS luta_breu 2400 breu ato 9 vida 1/520 y 56 mar 63 custo 269us tick 13.3ms jogador 1878, 63, 1 vida 12
+MONSTROS luta_breu foto 30 fps 6 vertices 3496 desenho 9763us, 27 soltos, 0 formas
+MONSTROS luta_breu 2500 breu ato 9 vida 1/520 y 57 mar 65 custo 325us tick 14.0ms jogador 1880, 62, 1 vida 12
+MONSTROS luta_breu foto 31 fps 6 vertices 3496 desenho 13835us, 27 soltos, 0 formas
+MONSTROS luta_breu foto 32 fps 6 vertices 3496 desenho 23385us, 23 soltos, 0 formas
+MONSTROS luta_breu 2600 breu ato 9 vida 1/520 y 56 mar 64 custo 333us tick 14.2ms jogador 1880, 63, 1 vida 12
+MONSTROS luta_breu foto 33 fps 6 vertices 3496 desenho 16496us, 35 soltos, 0 formas
+MONSTROS luta_breu 2700 breu ato 9 vida 1/520 y 56 mar 63 custo 342us tick 12.9ms jogador 1879, 64, 0 vida 12
+MONSTROS luta_breu fim da luta: vida 1.0 golpes 20 flechas certeiras 38 danos no jogador 14.178989 mortes 0 quedas no mar 0
