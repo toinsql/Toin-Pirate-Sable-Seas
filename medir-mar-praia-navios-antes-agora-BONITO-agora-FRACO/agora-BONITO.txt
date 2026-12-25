@@ -1,0 +1,1042 @@
+Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
+LEVE agora-BONITO menu em 10358 ms desde a primeira classe
+LEVE agora-BONITO perfil BONITO
+LEVE agora-BONITO memoria no menu heap 804.7 MB, fora 263.6 MB, buffers 10.8 MB, processo 2381 MB
+LEVE agora-BONITO memoria no menu objetos do mod 61K; maiores [[B 238577K, [Ljava.lang.Object; 83795K, [I 52297K, java.lang.String 21664K, java.util.HashMap$Node 17803K, net.minecraft.client.renderer.block.model.multipart.KeyValueCondition$$Lambda/0x00007f3e35a3a9e0 15791K, net.minecraft.world.phys.shapes.SubShape 15698K, com.google.common.collect.ImmutableMapEntry 14723K, net.minecraft.client.renderer.block.model.BakedQuad 13686K, [Ljdk.internal.vm.FillerElement; 12893K, [D 12641K, java.util.ArrayList 12447K, it.unimi.dsi.fastutil.longs.Long2ObjectArrayMap 12421K, [F 12148K]
+LEVE agora-BONITO texturas do mod 0.0 MB de 57.8 MB; []
+LEVE agora-BONITO medida mar.navegando {"fios_ms_por_s":{"Chunk Render Task Executor N":48.273,"Flywheel Task Executor N":7.183,"IO-Worker-N":33.713,"Netty Local Client IO N":7.815,"Netty Server IO N":12.453,"Render thread":377.34,"Sable Seas ocean prefetch":52.709,"Sable Seas ocean sampler":21.232,"Sable Seas surf":105.025,"Server thread":266.943,"Sound engine":10.882,"init_biomes":288.5,"wgen_fill_noise":547.414},"gc_ms_por_s":10.551,"pixels_mil":637.8,"processo_nucleos":3.847,"quadro_cpu_med":28.619,"quadro_cpu_media":31.449,"quadro_cpu_p95":56.227,"quadro_kb":465.611,"quadro_tela_med":97.36,"quadro_tela_p95":342.84,"quadros":237,"segundo_a_60fps_ms":2004.494,"segundos":29.948,"servidor_kb":1549.403,"servidor_max":167.453,"servidor_med":23.62,"servidor_p95":63.536,"servidor_tiques":600,"tique_cpu_med":3.447,"tique_cpu_media":5.878,"tique_cpu_p95":14.747,"tique_kb":772.175,"tiques":578,"vertices_mil":338.35}
+LEVE agora-BONITO parte mar.navegando quadro amostras 287, do mod 42.5% = 13.369 ms
+LEVE agora-BONITO perfil mar.navegando quadro de_quem 43.6% 13.697 driver
+LEVE agora-BONITO perfil mar.navegando quadro de_quem 32.8% 10.300 sableseas
+LEVE agora-BONITO perfil mar.navegando quadro de_quem 15.7% 4.931 minecraft
+LEVE agora-BONITO perfil mar.navegando quadro de_quem 3.1% 0.986 net.caffeinemc.mods
+LEVE agora-BONITO perfil mar.navegando quadro de_quem 1.7% 0.548 dev.engine_room.flywheel
+LEVE agora-BONITO perfil mar.navegando quadro de_quem 0.7% 0.219 foundry.veil.api
+LEVE agora-BONITO perfil mar.navegando quadro de_quem 0.7% 0.219 net.neoforged.neoforge
+LEVE agora-BONITO perfil mar.navegando quadro de_quem 0.3% 0.110 net.neoforged.bus
+LEVE agora-BONITO perfil mar.navegando quadro de_quem 0.3% 0.110 org.spongepowered.asm
+LEVE agora-BONITO perfil mar.navegando quadro de_quem 0.3% 0.110 foundry.veil.impl
+LEVE agora-BONITO perfil mar.navegando quadro de_quem 0.3% 0.110 dev.ryanhcode.sable
+LEVE agora-BONITO perfil mar.navegando quadro de_quem 0.3% 0.110 com.simibubi.create
+LEVE agora-BONITO perfil mar.navegando quadro entrada 35.5% 11.177 0x00007f3e35453238.accept
+LEVE agora-BONITO perfil mar.navegando quadro entrada 5.6% 1.753 0x00007f3e3531e418.accept
+LEVE agora-BONITO perfil mar.navegando quadro entrada 0.3% 0.110 ~RenderSection.uploaded
+LEVE agora-BONITO perfil mar.navegando quadro entrada 0.3% 0.110 ~Camera.injectWaveFluidInCamera
+LEVE agora-BONITO perfil mar.navegando quadro entrada 0.3% 0.110 0x00007f3e35466578.accept
+LEVE agora-BONITO perfil mar.navegando quadro entrada 0.3% 0.110 0x00007f3e35464250.accept
+LEVE agora-BONITO perfil mar.navegando quadro metodo 3.1% 0.986 GerstnerOcean.solveRestCoordinates
+LEVE agora-BONITO perfil mar.navegando quadro metodo 2.8% 0.877 OceanNoise.noise2D
+LEVE agora-BONITO perfil mar.navegando quadro metodo 2.4% 0.767 OceanRenderer$WaterColumns.read
+LEVE agora-BONITO perfil mar.navegando quadro metodo 1.7% 0.548 OceanRenderer.renderQuadTop
+LEVE agora-BONITO perfil mar.navegando quadro metodo 1.4% 0.438 OceanRenderer.sampleSea
+LEVE agora-BONITO perfil mar.navegando quadro metodo 1.4% 0.438 FoamField.advectAndMix
+LEVE agora-BONITO perfil mar.navegando quadro metodo 1.4% 0.438 OceanRenderer.sampleWaterLight
+LEVE agora-BONITO perfil mar.navegando quadro metodo 1.4% 0.438 OceanEnvironment.getChunkFactors
+LEVE agora-BONITO perfil mar.navegando quadro metodo 1.4% 0.438 SurfMesher.lay
+LEVE agora-BONITO perfil mar.navegando quadro metodo 1.4% 0.438 GerstnerOcean.computeAmbientFoam
+LEVE agora-BONITO perfil mar.navegando quadro metodo 1.0% 0.329 OceanFoamMath$WhitecapCells.sample
+LEVE agora-BONITO perfil mar.navegando quadro metodo 1.0% 0.329 WaveProfileMath.peakedCos
+LEVE agora-BONITO perfil mar.navegando quadro metodo 1.0% 0.329 OceanRenderer.renderFoamQuad
+LEVE agora-BONITO perfil mar.navegando quadro metodo 0.7% 0.219 OceanEnvironment.getClientLakeAmplitude
+LEVE agora-BONITO perfil mar.navegando quadro metodo 0.7% 0.219 OceanRenderer.lambda$sampleSea$2
+LEVE agora-BONITO perfil mar.navegando quadro metodo 0.7% 0.219 ShoreFoamStabilizer.sample
+LEVE agora-BONITO perfil mar.navegando quadro metodo 0.7% 0.219 OceanSeam.setColor
+LEVE agora-BONITO perfil mar.navegando quadro metodo 0.7% 0.219 SurfRenderer.light
+LEVE agora-BONITO perfil mar.navegando quadro metodo 0.7% 0.219 GerstnerOcean.getHeightAtRest
+LEVE agora-BONITO perfil mar.navegando quadro metodo 0.7% 0.219 OceanEnvironment.blendClientWaveFactor
+LEVE agora-BONITO perfil mar.navegando quadro metodo 0.7% 0.219 SurfTile.between
+LEVE agora-BONITO perfil mar.navegando quadro metodo 0.7% 0.219 OceanVisibility.outside
+LEVE agora-BONITO perfil mar.navegando quadro metodo 0.7% 0.219 GerstnerOcean.sampleForwardMesh
+LEVE agora-BONITO perfil mar.navegando quadro metodo 0.7% 0.219 FoamField.shiftGrid
+LEVE agora-BONITO perfil mar.navegando quadro metodo 0.7% 0.219 OceanRenderer.renderStormFoamQuad
+LEVE agora-BONITO perfil mar.navegando quadro metodo 0.3% 0.110 SurfMesher.frame
+LEVE agora-BONITO perfil mar.navegando quadro metodo 0.3% 0.110 OceanNoise.fastFloor
+LEVE agora-BONITO perfil mar.navegando quadro metodo 0.3% 0.110 SurfRenderer.paint
+LEVE agora-BONITO perfil mar.navegando quadro metodo 0.3% 0.110 FoamField.cell
+LEVE agora-BONITO perfil mar.navegando quadro metodo 0.3% 0.110 StormFoamMath.computeStormFoamIntensity
+LEVE agora-BONITO perfil mar.navegando quadro metodo 0.3% 0.110 OceanEnvironment.isOpenOcean
+LEVE agora-BONITO perfil mar.navegando quadro metodo 0.3% 0.110 FoamField.sampleGrid
+LEVE agora-BONITO perfil mar.navegando quadro metodo 0.3% 0.110 GerstnerOcean.smoothstep
+LEVE agora-BONITO perfil mar.navegando quadro metodo 0.3% 0.110 OceanRenderer.nearShoreFoam
+LEVE agora-BONITO perfil mar.navegando quadro ponta 15.7% 4.931 GL32C.nglMultiDrawElementsBaseVertex
+LEVE agora-BONITO perfil mar.navegando quadro ponta 12.2% 3.835 GL11C.glDrawArrays
+LEVE agora-BONITO perfil mar.navegando quadro ponta 4.9% 1.534 GL44C.nglClearTexImage
+LEVE agora-BONITO perfil mar.navegando quadro ponta 4.5% 1.425 GL30C.glBlitFramebuffer
+LEVE agora-BONITO perfil mar.navegando quadro ponta 3.1% 0.986 GerstnerOcean.solveRestCoordinates
+LEVE agora-BONITO perfil mar.navegando quadro ponta 2.8% 0.877 GL11C.glClear
+LEVE agora-BONITO perfil mar.navegando quadro ponta 2.8% 0.877 OceanNoise.noise2D
+LEVE agora-BONITO perfil mar.navegando quadro ponta 1.4% 0.438 SurfMesher.lay
+LEVE agora-BONITO perfil mar.navegando quadro ponta 1.4% 0.438 FoamField.advectAndMix
+LEVE agora-BONITO perfil mar.navegando quadro ponta 1.4% 0.438 GerstnerOcean.computeAmbientFoam
+LEVE agora-BONITO perfil mar.navegando quadro ponta 1.0% 0.329 OceanRenderer.sampleSea
+LEVE agora-BONITO perfil mar.navegando quadro ponta 1.0% 0.329 PalettedContainer.get
+LEVE agora-BONITO perfil mar.navegando quadro ponta 1.0% 0.329 OceanFoamMath$WhitecapCells.sample
+LEVE agora-BONITO perfil mar.navegando quadro ponta 1.0% 0.329 ParticleEngine.render
+LEVE agora-BONITO parte mar.navegando Sable_Seas_ocean_prefetch amostras 56, do mod 100.0% = 0.000 ms
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_ocean_prefetch de_quem 100.0% 0.000 sableseas
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_ocean_prefetch entrada 66.1% 0.000 0x00007f3e3605e6c0.run
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_ocean_prefetch entrada 21.4% 0.000 0x00007f3e36025b00.run
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_ocean_prefetch entrada 12.5% 0.000 0x00007f3e36025f30.run
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_ocean_prefetch metodo 39.3% 0.000 GerstnerOcean.solveRestCoordinates
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_ocean_prefetch metodo 26.8% 0.000 OceanNoise.noise2D
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_ocean_prefetch metodo 10.7% 0.000 GerstnerOcean.computeAmbientFoam
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_ocean_prefetch metodo 7.1% 0.000 WaveProfileMath.peakedCos
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_ocean_prefetch metodo 3.6% 0.000 GerstnerOcean.crestFoamFromJacobian
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_ocean_prefetch metodo 3.6% 0.000 OceanNoise.fastFloor
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_ocean_prefetch metodo 3.6% 0.000 GerstnerOcean.getHeightAtRest
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_ocean_prefetch metodo 1.8% 0.000 GerstnerOcean.getWarpedZ
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_ocean_prefetch metodo 1.8% 0.000 GerstnerOcean.smoothstep
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_ocean_prefetch metodo 1.8% 0.000 GerstnerOcean.sampleForwardMesh
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_ocean_prefetch ponta 35.7% 0.000 GerstnerOcean.solveRestCoordinates
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_ocean_prefetch ponta 26.8% 0.000 OceanNoise.noise2D
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_ocean_prefetch ponta 10.7% 0.000 GerstnerOcean.computeAmbientFoam
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_ocean_prefetch ponta 7.1% 0.000 WaveProfileMath.peakedCos
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_ocean_prefetch ponta 3.6% 0.000 GerstnerOcean.crestFoamFromJacobian
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_ocean_prefetch ponta 3.6% 0.000 OceanNoise.fastFloor
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_ocean_prefetch ponta 3.6% 0.000 GerstnerOcean.getHeightAtRest
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_ocean_prefetch ponta 1.8% 0.000 ThreadLocal.get
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_ocean_prefetch ponta 1.8% 0.000 Math.min
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_ocean_prefetch ponta 1.8% 0.000 GerstnerOcean.getWarpedZ
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_ocean_prefetch ponta 1.8% 0.000 ThreadLocal$ThreadLocalMap.getEntry
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_ocean_prefetch ponta 1.8% 0.000 GerstnerOcean.sampleForwardMesh
+LEVE agora-BONITO parte mar.navegando servidor amostras 272, do mod 27.2% = 7.636 ms
+LEVE agora-BONITO perfil mar.navegando servidor de_quem 48.2% 13.519 minecraft
+LEVE agora-BONITO perfil mar.navegando servidor de_quem 32.7% 9.184 dev.ryanhcode.sable
+LEVE agora-BONITO perfil mar.navegando servidor de_quem 14.0% 3.921 sableseas
+LEVE agora-BONITO perfil mar.navegando servidor de_quem 1.5% 0.413 org.spongepowered.asm
+LEVE agora-BONITO perfil mar.navegando servidor de_quem 1.1% 0.310 io.netty.channel
+LEVE agora-BONITO perfil mar.navegando servidor de_quem 0.7% 0.206 net.neoforged.bus
+LEVE agora-BONITO perfil mar.navegando servidor de_quem 0.4% 0.103 io.netty.buffer
+LEVE agora-BONITO perfil mar.navegando servidor de_quem 0.4% 0.103 rbasamoyai.ritchiesprojectilelib.chunkloading
+LEVE agora-BONITO perfil mar.navegando servidor de_quem 0.4% 0.103 io.netty.util
+LEVE agora-BONITO perfil mar.navegando servidor de_quem 0.4% 0.103 com.simibubi.create
+LEVE agora-BONITO perfil mar.navegando servidor de_quem 0.4% 0.103 ?
+LEVE agora-BONITO perfil mar.navegando servidor entrada 23.5% 6.605 0x00007f3e354ac010.accept
+LEVE agora-BONITO perfil mar.navegando servidor entrada 1.5% 0.413 ~Entity.injectDynamicOceanFluidPhysics
+LEVE agora-BONITO perfil mar.navegando servidor entrada 1.1% 0.310 0x00007f3e35314468.accept
+LEVE agora-BONITO perfil mar.navegando servidor entrada 0.7% 0.206 ~Entity.returnCurrent
+LEVE agora-BONITO perfil mar.navegando servidor entrada 0.4% 0.103 0x00007f3e35490ed0.accept
+LEVE agora-BONITO perfil mar.navegando servidor metodo 10.7% 2.993 CoastalWaveField.scanChunk
+LEVE agora-BONITO perfil mar.navegando servidor metodo 6.3% 1.754 CoastalWaveField$State.flags
+LEVE agora-BONITO perfil mar.navegando servidor metodo 2.2% 0.619 CoastalWaveField.build
+LEVE agora-BONITO perfil mar.navegando servidor metodo 0.7% 0.206 EnclosureMath$ClusterSearch.contains
+LEVE agora-BONITO perfil mar.navegando servidor metodo 0.7% 0.206 CoastalWaveField.tick
+LEVE agora-BONITO perfil mar.navegando servidor metodo 0.7% 0.206 LakeEnclosureScheduler.amplitude
+LEVE agora-BONITO perfil mar.navegando servidor metodo 0.4% 0.103 CoastalShoreCandidates.consider
+LEVE agora-BONITO perfil mar.navegando servidor metodo 0.4% 0.103 SableSubLevelHandler.refreshInteriorQuery
+LEVE agora-BONITO perfil mar.navegando servidor metodo 0.4% 0.103 SurfMotion$Sample.clear
+LEVE agora-BONITO perfil mar.navegando servidor metodo 0.4% 0.103 CoastalWaveMath.clearWaterPath
+LEVE agora-BONITO perfil mar.navegando servidor metodo 0.4% 0.103 CoastalCoverageMath.missingCouldBeCloser
+LEVE agora-BONITO perfil mar.navegando servidor metodo 0.4% 0.103 SurfColumns.water
+LEVE agora-BONITO perfil mar.navegando servidor metodo 0.4% 0.103 CoastalWaveField.send
+LEVE agora-BONITO perfil mar.navegando servidor metodo 0.4% 0.103 SurfColumns.top
+LEVE agora-BONITO perfil mar.navegando servidor metodo 0.4% 0.103 SurfServer.read
+LEVE agora-BONITO perfil mar.navegando servidor metodo 0.4% 0.103 WaterEnclosureDetector$ServerLandQuery.read
+LEVE agora-BONITO perfil mar.navegando servidor metodo 0.4% 0.103 ~Entity.injectDynamicOceanFluidPhysics
+LEVE agora-BONITO perfil mar.navegando servidor metodo 0.4% 0.103 GerstnerOcean.solveRestCoordinates
+LEVE agora-BONITO perfil mar.navegando servidor metodo 0.4% 0.103 CoastalWaveField.dependencies
+LEVE agora-BONITO perfil mar.navegando servidor metodo 0.4% 0.103 SableSeasMod.lambda$new$6
+LEVE agora-BONITO perfil mar.navegando servidor metodo 0.4% 0.103 OceanEnvironment.getBiomeSafely
+LEVE agora-BONITO perfil mar.navegando servidor metodo 0.4% 0.103 EnclosureMath.calculateReduction
+LEVE agora-BONITO perfil mar.navegando servidor ponta 32.4% 9.081 Rapier3D.step
+LEVE agora-BONITO perfil mar.navegando servidor ponta 4.4% 1.238 ServerChunkCache.tickChunks
+LEVE agora-BONITO perfil mar.navegando servidor ponta 3.7% 1.032 PalettedContainer.swapPalette
+LEVE agora-BONITO perfil mar.navegando servidor ponta 2.9% 0.826 LevelChunk.getBlockState
+LEVE agora-BONITO perfil mar.navegando servidor ponta 2.6% 0.722 CoastalWaveField$State.flags
+LEVE agora-BONITO perfil mar.navegando servidor ponta 2.2% 0.619 CoastalWaveField.build
+LEVE agora-BONITO perfil mar.navegando servidor ponta 2.2% 0.619 CoastalWaveField.scanChunk
+LEVE agora-BONITO perfil mar.navegando servidor ponta 1.8% 0.516 PalettedContainer.get
+LEVE agora-BONITO perfil mar.navegando servidor ponta 1.8% 0.516 ChunkPos.asLong
+LEVE agora-BONITO perfil mar.navegando servidor ponta 1.8% 0.516 Level.dimensionType
+LEVE agora-BONITO perfil mar.navegando servidor ponta 1.5% 0.413 SimpleBitStorage.unpack
+LEVE agora-BONITO perfil mar.navegando servidor ponta 1.5% 0.413 Arrays.fill
+LEVE agora-BONITO perfil mar.navegando servidor ponta 1.5% 0.413 Long2ObjectLinkedOpenHashMap.get
+LEVE agora-BONITO perfil mar.navegando servidor ponta 1.1% 0.310 PalettedContainer.pack
+LEVE agora-BONITO parte mar.navegando Sable_Seas_surf amostras 234, do mod 100.0% = 0.000 ms
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_surf de_quem 100.0% 0.000 sableseas
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_surf entrada 100.0% 0.000 0x00007f3e3603af50.run
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_surf metodo 21.4% 0.000 SurfSolver.ease
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_surf metodo 17.5% 0.000 SurfSolver.breaking
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_surf metodo 11.1% 0.000 SurfSolver.blur
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_surf metodo 5.6% 0.000 SurfSolver.approach
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_surf metodo 5.6% 0.000 SurfSolver.march
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_surf metodo 5.1% 0.000 SurfSolver$Heap.pop
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_surf metodo 5.1% 0.000 SurfSolver.relax
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_surf metodo 3.4% 0.000 SurfSolver.side
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_surf metodo 3.0% 0.000 SurfSolver.corners
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_surf metodo 3.0% 0.000 SurfWorker.solve
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_surf metodo 2.6% 0.000 SurfMath.smooth
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_surf metodo 1.7% 0.000 SurfSolver.shoreline
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_surf metodo 1.7% 0.000 SurfMath.speed
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_surf metodo 1.7% 0.000 SurfSolver.mixed
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_surf metodo 1.7% 0.000 SurfTile.breaking
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_surf metodo 1.7% 0.000 SurfSolver.felt
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_surf metodo 1.3% 0.000 SurfMath.growth
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_surf metodo 1.3% 0.000 SurfSolver.beside
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_surf metodo 0.9% 0.000 SurfSolver.solve
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_surf metodo 0.9% 0.000 SurfSolver.beaches
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_surf metodo 0.4% 0.000 SurfMath.shoaling
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_surf metodo 0.4% 0.000 SurfSolver.wall
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_surf metodo 0.4% 0.000 SurfSolver.inland
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_surf metodo 0.4% 0.000 SurfSolver$Heap.push
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_surf metodo 0.4% 0.000 SurfTile.<init>
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_surf metodo 0.4% 0.000 SurfSolver.round
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_surf metodo 0.4% 0.000 SurfSolver.cliffs
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_surf metodo 0.4% 0.000 SurfSolver.swash
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_surf metodo 0.4% 0.000 SurfTile.bins
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_surf ponta 21.4% 0.000 SurfSolver.ease
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_surf ponta 17.1% 0.000 SurfSolver.breaking
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_surf ponta 8.5% 0.000 SurfSolver.blur
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_surf ponta 5.6% 0.000 SurfSolver.march
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_surf ponta 5.1% 0.000 SurfSolver.approach
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_surf ponta 5.1% 0.000 SurfSolver$Heap.pop
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_surf ponta 5.1% 0.000 SurfSolver.relax
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_surf ponta 4.3% 0.000 Math.min
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_surf ponta 3.4% 0.000 SurfSolver.side
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_surf ponta 3.0% 0.000 SurfSolver.corners
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_surf ponta 2.6% 0.000 Math.clamp
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_surf ponta 2.1% 0.000 Math.max
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_surf ponta 1.7% 0.000 SurfSolver.shoreline
+LEVE agora-BONITO perfil mar.navegando Sable_Seas_surf ponta 1.7% 0.000 SurfSolver.mixed
+LEVE agora-BONITO parte mar.navegando tique amostras 129, do mod 44.2% = 2.597 ms
+LEVE agora-BONITO perfil mar.navegando tique de_quem 63.6% 3.736 minecraft
+LEVE agora-BONITO perfil mar.navegando tique de_quem 23.3% 1.367 sableseas
+LEVE agora-BONITO perfil mar.navegando tique de_quem 6.2% 0.365 dev.ryanhcode.sable
+LEVE agora-BONITO perfil mar.navegando tique de_quem 2.3% 0.137 org.spongepowered.asm
+LEVE agora-BONITO perfil mar.navegando tique de_quem 1.6% 0.091 net.neoforged.bus
+LEVE agora-BONITO perfil mar.navegando tique de_quem 0.8% 0.046 com.tterrag.registrate
+LEVE agora-BONITO perfil mar.navegando tique de_quem 0.8% 0.046 rbasamoyai.ritchiesprojectilelib.neoforge
+LEVE agora-BONITO perfil mar.navegando tique de_quem 0.8% 0.046 io.netty.channel
+LEVE agora-BONITO perfil mar.navegando tique de_quem 0.8% 0.046 net.createmod.catnip
+LEVE agora-BONITO perfil mar.navegando tique entrada 23.3% 1.367 ~ClientLevel.filterAmbientWater
+LEVE agora-BONITO perfil mar.navegando tique entrada 7.0% 0.410 0x00007f3e354667a8.accept
+LEVE agora-BONITO perfil mar.navegando tique entrada 5.4% 0.319 0x00007f3e3531dd50.accept
+LEVE agora-BONITO perfil mar.navegando tique entrada 3.9% 0.228 ~ClientLevel.skipEmptyBiomeAmbience
+LEVE agora-BONITO perfil mar.navegando tique entrada 2.3% 0.137 ~Entity.injectDynamicOceanIsEyeInFluid
+LEVE agora-BONITO perfil mar.navegando tique entrada 0.8% 0.046 ~ClientLevel.filterWaterBlockEffects
+LEVE agora-BONITO perfil mar.navegando tique entrada 0.8% 0.046 ~Level.oceanWaveFluidState
+LEVE agora-BONITO perfil mar.navegando tique entrada 0.8% 0.046 CapstanPlayerAnimation.isActive
+LEVE agora-BONITO perfil mar.navegando tique metodo 10.9% 0.638 ~Level.oceanWaveFluidState
+LEVE agora-BONITO perfil mar.navegando tique metodo 4.7% 0.273 ~ClientLevel.filterAmbientWater
+LEVE agora-BONITO perfil mar.navegando tique metodo 3.1% 0.182 OceanNoise.noise2D
+LEVE agora-BONITO perfil mar.navegando tique metodo 3.1% 0.182 ~ClientLevel.skipEmptyBiomeAmbience
+LEVE agora-BONITO perfil mar.navegando tique metodo 2.3% 0.137 SurfWorld.read
+LEVE agora-BONITO perfil mar.navegando tique metodo 2.3% 0.137 OceanEnvironment.getLakeAmplitude
+LEVE agora-BONITO perfil mar.navegando tique metodo 2.3% 0.137 OceanEnvironment.isLoaded
+LEVE agora-BONITO perfil mar.navegando tique metodo 1.6% 0.091 OceanEnvironment.isOpenOceanWaterSurface
+LEVE agora-BONITO perfil mar.navegando tique metodo 1.6% 0.091 GerstnerOcean.solveRestCoordinates
+LEVE agora-BONITO perfil mar.navegando tique metodo 1.6% 0.091 OceanEnvironment.spread
+LEVE agora-BONITO perfil mar.navegando tique metodo 1.6% 0.091 SurfColumns.window
+LEVE agora-BONITO perfil mar.navegando tique metodo 0.8% 0.046 OceanEnvironment.getWaveFactor
+LEVE agora-BONITO perfil mar.navegando tique metodo 0.8% 0.046 ~ClientLevel.lambda$static$0$1
+LEVE agora-BONITO perfil mar.navegando tique metodo 0.8% 0.046 HullInteriorQuery.isDryInterior
+LEVE agora-BONITO perfil mar.navegando tique metodo 0.8% 0.046 SurfShore.build
+LEVE agora-BONITO perfil mar.navegando tique metodo 0.8% 0.046 SurfColumns.water
+LEVE agora-BONITO perfil mar.navegando tique metodo 0.8% 0.046 OceanEnvironment.renewClient
+LEVE agora-BONITO perfil mar.navegando tique metodo 0.8% 0.046 WheelControl.stationFor
+LEVE agora-BONITO perfil mar.navegando tique metodo 0.8% 0.046 ~Entity.injectDynamicOceanIsEyeInFluid
+LEVE agora-BONITO perfil mar.navegando tique metodo 0.8% 0.046 OceanEnvironment.columns
+LEVE agora-BONITO perfil mar.navegando tique metodo 0.8% 0.046 SurfMotion.sample
+LEVE agora-BONITO perfil mar.navegando tique metodo 0.8% 0.046 OceanEnvironment.clearance
+LEVE agora-BONITO perfil mar.navegando tique metodo 0.8% 0.046 EnclosureMath.interpolateBilinear
+LEVE agora-BONITO perfil mar.navegando tique ponta 9.3% 0.547 ParticleEngine.tickParticleList
+LEVE agora-BONITO perfil mar.navegando tique ponta 4.7% 0.273 ClientChunkCache.getChunk
+LEVE agora-BONITO perfil mar.navegando tique ponta 3.1% 0.182 BiomeManager.getFiddledDistance
+LEVE agora-BONITO perfil mar.navegando tique ponta 3.1% 0.182 OceanNoise.noise2D
+LEVE agora-BONITO perfil mar.navegando tique ponta 3.1% 0.182 AtomicLong.compareAndSet
+LEVE agora-BONITO perfil mar.navegando tique ponta 3.1% 0.182 LevelChunk.getBlockState
+LEVE agora-BONITO perfil mar.navegando tique ponta 2.3% 0.137 BoundingBox3d.<init>
+LEVE agora-BONITO perfil mar.navegando tique ponta 2.3% 0.137 ClientChunkCache$Storage.getChunk
+LEVE agora-BONITO perfil mar.navegando tique ponta 2.3% 0.137 LevelReader.getChunk
+LEVE agora-BONITO perfil mar.navegando tique ponta 2.3% 0.137 ImmutableCollections$SetN.probe
+LEVE agora-BONITO perfil mar.navegando tique ponta 2.3% 0.137 OceanEnvironment.getLakeAmplitude
+LEVE agora-BONITO perfil mar.navegando tique ponta 2.3% 0.137 CallbackInfoReturnable.<init>
+LEVE agora-BONITO perfil mar.navegando tique ponta 1.6% 0.091 FlowingFluid.getSource
+LEVE agora-BONITO perfil mar.navegando tique ponta 1.6% 0.091 LinearCongruentialGenerator.next
+LEVE agora-BONITO bytes mar.navegando Render_thread 167.37 MB/s ~ClientLevel.filterWaterBlockEffects
+LEVE agora-BONITO bytes mar.navegando Render_thread 1.22 MB/s ~ClientLevel.filterAmbientWater
+LEVE agora-BONITO bytes mar.navegando Render_thread 0.63 MB/s ~Level.oceanWaveFluidState
+LEVE agora-BONITO bytes mar.navegando Render_thread 0.17 MB/s OceanRenderer.renderOcean
+LEVE agora-BONITO bytes mar.navegando Render_thread 0.12 MB/s OceanEnvironment.computeChunkFactors
+LEVE agora-BONITO bytes mar.navegando Render_thread 0.09 MB/s SeaMoods.tone
+LEVE agora-BONITO bytes mar.navegando Render_thread 0.07 MB/s OceanEnvironment.isLoaded
+LEVE agora-BONITO bytes mar.navegando Render_thread 0.07 MB/s HullInteriorQuery.clientHullBounds
+LEVE agora-BONITO bytes mar.navegando Render_thread 0.07 MB/s OceanRenderer.sampleSea
+LEVE agora-BONITO bytes mar.navegando Render_thread 0.06 MB/s SurfRenderer.shore
+LEVE agora-BONITO bytes mar.navegando Render_thread 0.05 MB/s GerstnerOcean.dampSample
+LEVE agora-BONITO bytes mar.navegando Render_thread 0.04 MB/s OceanTileVisibility.visible
+LEVE agora-BONITO bytes mar.navegando Server_thread 0.67 MB/s ~Entity.injectDynamicOceanIsEyeInFluid
+LEVE agora-BONITO bytes mar.navegando Server_thread 0.24 MB/s CoastalWaveField.tick
+LEVE agora-BONITO bytes mar.navegando Server_thread 0.23 MB/s CoastalWaveField.dependencies
+LEVE agora-BONITO bytes mar.navegando Server_thread 0.14 MB/s ~Entity.sableSeas$dryBodyFluidType
+LEVE agora-BONITO bytes mar.navegando Server_thread 0.10 MB/s SableSubLevelHandler.refreshInteriorQuery
+LEVE agora-BONITO bytes mar.navegando Server_thread 0.07 MB/s CoastalWaveField.build
+LEVE agora-BONITO bytes mar.navegando Server_thread 0.04 MB/s GerstnerOcean.dampSample
+LEVE agora-BONITO bytes mar.navegando Server_thread 0.04 MB/s OceanEnvironment.isLoaded
+LEVE agora-BONITO bytes mar.navegando Server_thread 0.04 MB/s HullInteriorQuery.update
+LEVE agora-BONITO bytes mar.navegando Server_thread 0.00 MB/s CoastalWaveField.scanChunk
+LEVE agora-BONITO medida mar.parado {"fios_ms_por_s":{"Download-N":1.902,"Flywheel Task Executor N":2.286,"IO-Worker-N":13.635,"Netty Local Client IO N":3.991,"Netty Server IO N":6.091,"Render thread":677.333,"Sable Seas ocean prefetch":109.447,"Sable Seas ocean sampler":2.41,"Sable Seas surf":9.509,"Server thread":122.582,"Sound engine":7.754,"Worker-Main-N":4.717},"gc_ms_por_s":1.403,"pixels_mil":655.99,"processo_nucleos":2.809,"quadro_cpu_med":23.447,"quadro_cpu_media":24.579,"quadro_cpu_p95":31.992,"quadro_kb":154.797,"quadro_tela_med":35.772,"quadro_tela_p95":59.527,"quadros":502,"segundo_a_60fps_ms":1520.908,"segundos":19.955,"servidor_kb":690.385,"servidor_max":50.823,"servidor_med":5.347,"servidor_p95":21.873,"servidor_tiques":400,"tique_cpu_med":2.172,"tique_cpu_media":2.307,"tique_cpu_p95":3.091,"tique_kb":451.78,"tiques":399,"vertices_mil":586.054}
+LEVE agora-BONITO parte mar.parado quadro amostras 373, do mod 33.8% = 8.303 ms
+LEVE agora-BONITO perfil mar.parado quadro de_quem 63.8% 15.683 driver
+LEVE agora-BONITO perfil mar.parado quadro de_quem 18.8% 4.613 sableseas
+LEVE agora-BONITO perfil mar.parado quadro de_quem 15.8% 3.888 minecraft
+LEVE agora-BONITO perfil mar.parado quadro de_quem 0.8% 0.198 net.caffeinemc.mods
+LEVE agora-BONITO perfil mar.parado quadro de_quem 0.3% 0.066 net.neoforged.bus
+LEVE agora-BONITO perfil mar.parado quadro de_quem 0.3% 0.066 foundry.veil.impl
+LEVE agora-BONITO perfil mar.parado quadro de_quem 0.3% 0.066 foundry.veil.api
+LEVE agora-BONITO perfil mar.parado quadro entrada 18.2% 4.481 0x00007f3e35453238.accept
+LEVE agora-BONITO perfil mar.parado quadro entrada 14.7% 3.624 0x00007f3e3531e418.accept
+LEVE agora-BONITO perfil mar.parado quadro entrada 0.5% 0.132 0x00007f3e35464250.accept
+LEVE agora-BONITO perfil mar.parado quadro entrada 0.3% 0.066 0x00007f3e35466578.accept
+LEVE agora-BONITO perfil mar.parado quadro metodo 2.7% 0.659 SurfRenderer.shore
+LEVE agora-BONITO perfil mar.parado quadro metodo 1.9% 0.461 SurfMesher.lay
+LEVE agora-BONITO perfil mar.parado quadro metodo 1.9% 0.461 OceanRenderer.renderOcean
+LEVE agora-BONITO perfil mar.parado quadro metodo 1.6% 0.395 OceanRenderer.sampleSea
+LEVE agora-BONITO perfil mar.parado quadro metodo 1.6% 0.395 OceanRenderer.sampleWaterLight
+LEVE agora-BONITO perfil mar.parado quadro metodo 1.3% 0.329 SurfRenderer.render
+LEVE agora-BONITO perfil mar.parado quadro metodo 1.3% 0.329 OceanRenderer$WaterColumns.read
+LEVE agora-BONITO perfil mar.parado quadro metodo 1.3% 0.329 SurfRenderer.water
+LEVE agora-BONITO perfil mar.parado quadro metodo 1.3% 0.329 SurfRenderer.overlays
+LEVE agora-BONITO perfil mar.parado quadro metodo 1.1% 0.264 OceanFoamMath$WhitecapCells.sample
+LEVE agora-BONITO perfil mar.parado quadro metodo 1.1% 0.264 SurfRenderer.foam
+LEVE agora-BONITO perfil mar.parado quadro metodo 0.8% 0.198 OceanEnvironment.getClientLakeAmplitude
+LEVE agora-BONITO perfil mar.parado quadro metodo 0.8% 0.198 SurfTile.between
+LEVE agora-BONITO perfil mar.parado quadro metodo 0.8% 0.198 FoamField.getFoam
+LEVE agora-BONITO perfil mar.parado quadro metodo 0.8% 0.198 OceanRenderer.renderRing0Quad
+LEVE agora-BONITO perfil mar.parado quadro metodo 0.8% 0.198 FoamField.update
+LEVE agora-BONITO perfil mar.parado quadro metodo 0.8% 0.198 SurfMesher.crest
+LEVE agora-BONITO perfil mar.parado quadro metodo 0.5% 0.132 SurfMesher.frame
+LEVE agora-BONITO perfil mar.parado quadro metodo 0.5% 0.132 SurfRenderer.skin
+LEVE agora-BONITO perfil mar.parado quadro metodo 0.5% 0.132 GerstnerOcean.toVisualSurfaceHeight
+LEVE agora-BONITO perfil mar.parado quadro metodo 0.5% 0.132 BiomeWaterColorGrid.sample
+LEVE agora-BONITO perfil mar.parado quadro metodo 0.5% 0.132 WindTrails.draw
+LEVE agora-BONITO perfil mar.parado quadro metodo 0.5% 0.132 OceanEnvironment.getWaveFactor
+LEVE agora-BONITO perfil mar.parado quadro metodo 0.5% 0.132 OceanNoise.noise2D
+LEVE agora-BONITO perfil mar.parado quadro metodo 0.5% 0.132 OceanRenderer.renderQuadTop
+LEVE agora-BONITO perfil mar.parado quadro metodo 0.3% 0.066 SurfRenderer.tone
+LEVE agora-BONITO perfil mar.parado quadro metodo 0.3% 0.066 OceanNoise.fastFloor
+LEVE agora-BONITO perfil mar.parado quadro metodo 0.3% 0.066 OceanRenderer.lambda$sampleSea$2
+LEVE agora-BONITO perfil mar.parado quadro metodo 0.3% 0.066 SurfRenderer.paint
+LEVE agora-BONITO perfil mar.parado quadro metodo 0.3% 0.066 ShoreFoamStabilizer.sample
+LEVE agora-BONITO perfil mar.parado quadro metodo 0.3% 0.066 OceanEnvironment.getMacroEnclosureFactor
+LEVE agora-BONITO perfil mar.parado quadro metodo 0.3% 0.066 GerstnerOcean$MeshSpectrum.isCurrent
+LEVE agora-BONITO perfil mar.parado quadro metodo 0.3% 0.066 SurfRenderer.face
+LEVE agora-BONITO perfil mar.parado quadro metodo 0.3% 0.066 SurfRenderer.light
+LEVE agora-BONITO perfil mar.parado quadro ponta 40.8% 10.016 GL32C.nglMultiDrawElementsBaseVertex
+LEVE agora-BONITO perfil mar.parado quadro ponta 9.7% 2.372 GL11C.glDrawArrays
+LEVE agora-BONITO perfil mar.parado quadro ponta 6.7% 1.647 GL11C.nglDrawElements
+LEVE agora-BONITO perfil mar.parado quadro ponta 3.5% 0.857 ArrayDeque.inc
+LEVE agora-BONITO perfil mar.parado quadro ponta 1.9% 0.461 SurfMesher.lay
+LEVE agora-BONITO perfil mar.parado quadro ponta 1.9% 0.461 GL30C.glBlitFramebuffer
+LEVE agora-BONITO perfil mar.parado quadro ponta 1.6% 0.395 OceanRenderer.sampleSea
+LEVE agora-BONITO perfil mar.parado quadro ponta 1.3% 0.329 JNI.invokePV
+LEVE agora-BONITO perfil mar.parado quadro ponta 1.1% 0.264 OceanFoamMath$WhitecapCells.sample
+LEVE agora-BONITO perfil mar.parado quadro ponta 0.8% 0.198 ClientChunkCache$Storage.getChunk
+LEVE agora-BONITO perfil mar.parado quadro ponta 0.8% 0.198 LevelChunk.getFluidState
+LEVE agora-BONITO perfil mar.parado quadro ponta 0.8% 0.198 SurfTile.between
+LEVE agora-BONITO perfil mar.parado quadro ponta 0.8% 0.198 JNI.invokeV
+LEVE agora-BONITO perfil mar.parado quadro ponta 0.8% 0.198 FoamField.getFoam
+LEVE agora-BONITO parte mar.parado Sable_Seas_ocean_prefetch amostras 96, do mod 100.0% = 0.000 ms
+LEVE agora-BONITO perfil mar.parado Sable_Seas_ocean_prefetch de_quem 100.0% 0.000 sableseas
+LEVE agora-BONITO perfil mar.parado Sable_Seas_ocean_prefetch entrada 64.6% 0.000 0x00007f3e3605e6c0.run
+LEVE agora-BONITO perfil mar.parado Sable_Seas_ocean_prefetch entrada 30.2% 0.000 0x00007f3e36025b00.run
+LEVE agora-BONITO perfil mar.parado Sable_Seas_ocean_prefetch entrada 5.2% 0.000 0x00007f3e36025f30.run
+LEVE agora-BONITO perfil mar.parado Sable_Seas_ocean_prefetch metodo 52.1% 0.000 GerstnerOcean.solveRestCoordinates
+LEVE agora-BONITO perfil mar.parado Sable_Seas_ocean_prefetch metodo 15.6% 0.000 GerstnerOcean.computeAmbientFoam
+LEVE agora-BONITO perfil mar.parado Sable_Seas_ocean_prefetch metodo 8.3% 0.000 OceanNoise.noise2D
+LEVE agora-BONITO perfil mar.parado Sable_Seas_ocean_prefetch metodo 4.2% 0.000 WaveProfileMath.peakedCos
+LEVE agora-BONITO perfil mar.parado Sable_Seas_ocean_prefetch metodo 4.2% 0.000 GerstnerOcean.getHeightAtRest
+LEVE agora-BONITO perfil mar.parado Sable_Seas_ocean_prefetch metodo 4.2% 0.000 GerstnerOcean.crestFoamFactor
+LEVE agora-BONITO perfil mar.parado Sable_Seas_ocean_prefetch metodo 4.2% 0.000 GerstnerOcean.smoothstep
+LEVE agora-BONITO perfil mar.parado Sable_Seas_ocean_prefetch metodo 2.1% 0.000 GerstnerOcean.sampleForwardMesh
+LEVE agora-BONITO perfil mar.parado Sable_Seas_ocean_prefetch metodo 1.0% 0.000 OceanRenderer$OuterMeshPrepass.fill
+LEVE agora-BONITO perfil mar.parado Sable_Seas_ocean_prefetch metodo 1.0% 0.000 GerstnerOcean$MeshSpectrum.sample
+LEVE agora-BONITO perfil mar.parado Sable_Seas_ocean_prefetch metodo 1.0% 0.000 GerstnerOcean.sampleAmbientFoamSnapshot
+LEVE agora-BONITO perfil mar.parado Sable_Seas_ocean_prefetch metodo 1.0% 0.000 GerstnerOcean.getWarpedX
+LEVE agora-BONITO perfil mar.parado Sable_Seas_ocean_prefetch metodo 1.0% 0.000 GerstnerOcean$FoamGridSource.cacheIndex
+LEVE agora-BONITO perfil mar.parado Sable_Seas_ocean_prefetch ponta 50.0% 0.000 GerstnerOcean.solveRestCoordinates
+LEVE agora-BONITO perfil mar.parado Sable_Seas_ocean_prefetch ponta 15.6% 0.000 GerstnerOcean.computeAmbientFoam
+LEVE agora-BONITO perfil mar.parado Sable_Seas_ocean_prefetch ponta 8.3% 0.000 OceanNoise.noise2D
+LEVE agora-BONITO perfil mar.parado Sable_Seas_ocean_prefetch ponta 4.2% 0.000 WaveProfileMath.peakedCos
+LEVE agora-BONITO perfil mar.parado Sable_Seas_ocean_prefetch ponta 4.2% 0.000 GerstnerOcean.getHeightAtRest
+LEVE agora-BONITO perfil mar.parado Sable_Seas_ocean_prefetch ponta 4.2% 0.000 GerstnerOcean.crestFoamFactor
+LEVE agora-BONITO perfil mar.parado Sable_Seas_ocean_prefetch ponta 4.2% 0.000 GerstnerOcean.smoothstep
+LEVE agora-BONITO perfil mar.parado Sable_Seas_ocean_prefetch ponta 2.1% 0.000 GerstnerOcean.sampleForwardMesh
+LEVE agora-BONITO perfil mar.parado Sable_Seas_ocean_prefetch ponta 1.0% 0.000 OceanRenderer$OuterMeshPrepass.fill
+LEVE agora-BONITO perfil mar.parado Sable_Seas_ocean_prefetch ponta 1.0% 0.000 ThreadLocal.get
+LEVE agora-BONITO perfil mar.parado Sable_Seas_ocean_prefetch ponta 1.0% 0.000 GerstnerOcean$MeshSpectrum.sample
+LEVE agora-BONITO perfil mar.parado Sable_Seas_ocean_prefetch ponta 1.0% 0.000 ThreadLocal$ThreadLocalMap.getEntry
+LEVE agora-BONITO perfil mar.parado Sable_Seas_ocean_prefetch ponta 1.0% 0.000 GerstnerOcean.sampleAmbientFoamSnapshot
+LEVE agora-BONITO perfil mar.parado Sable_Seas_ocean_prefetch ponta 1.0% 0.000 GerstnerOcean.getWarpedX
+LEVE agora-BONITO parte mar.parado servidor amostras 105, do mod 38.1% = 3.120 ms
+LEVE agora-BONITO perfil mar.parado servidor de_quem 52.4% 4.290 minecraft
+LEVE agora-BONITO perfil mar.parado servidor de_quem 28.6% 2.340 sableseas
+LEVE agora-BONITO perfil mar.parado servidor de_quem 16.2% 1.326 dev.ryanhcode.sable
+LEVE agora-BONITO perfil mar.parado servidor de_quem 1.9% 0.156 net.neoforged.bus
+LEVE agora-BONITO perfil mar.parado servidor de_quem 1.0% 0.078 net.neoforged.neoforge
+LEVE agora-BONITO perfil mar.parado servidor entrada 32.4% 2.652 0x00007f3e354ac010.accept
+LEVE agora-BONITO perfil mar.parado servidor entrada 1.9% 0.156 0x00007f3e35314468.accept
+LEVE agora-BONITO perfil mar.parado servidor entrada 1.0% 0.078 ~Entity.bodies
+LEVE agora-BONITO perfil mar.parado servidor entrada 1.0% 0.078 0x00007f3e35490ed0.accept
+LEVE agora-BONITO perfil mar.parado servidor entrada 1.0% 0.078 ~Entity.sableSeas$setFloodWaterType
+LEVE agora-BONITO perfil mar.parado servidor entrada 1.0% 0.078 0x00007f3e353e11b0.accept
+LEVE agora-BONITO perfil mar.parado servidor metodo 14.3% 1.170 CoastalWaveField$State.flags
+LEVE agora-BONITO perfil mar.parado servidor metodo 5.7% 0.468 CoastalWaveField.scanChunk
+LEVE agora-BONITO perfil mar.parado servidor metodo 1.9% 0.156 CoastalCoverageMath.missingCouldBeCloser
+LEVE agora-BONITO perfil mar.parado servidor metodo 1.9% 0.156 SurfServer.read
+LEVE agora-BONITO perfil mar.parado servidor metodo 1.9% 0.156 CoastalWaveField.coastalChunkEnclosure
+LEVE agora-BONITO perfil mar.parado servidor metodo 1.9% 0.156 CoastalWaveField.build
+LEVE agora-BONITO perfil mar.parado servidor metodo 1.0% 0.078 CoastalWaveField$State.lambda$new$2
+LEVE agora-BONITO perfil mar.parado servidor metodo 1.0% 0.078 HullInteriorQuery.isDryInterior
+LEVE agora-BONITO perfil mar.parado servidor metodo 1.0% 0.078 WaterEnclosureDetector.isGroundBlock
+LEVE agora-BONITO perfil mar.parado servidor metodo 1.0% 0.078 CoastalWaveField.addBounded
+LEVE agora-BONITO perfil mar.parado servidor metodo 1.0% 0.078 CoastalWaveMath.squaredHalfBlockOffset
+LEVE agora-BONITO perfil mar.parado servidor metodo 1.0% 0.078 SeaEvents.in
+LEVE agora-BONITO perfil mar.parado servidor metodo 1.0% 0.078 EnclosureMath$ClusterSearch.contains
+LEVE agora-BONITO perfil mar.parado servidor metodo 1.0% 0.078 CoastalWaveField.dependencies
+LEVE agora-BONITO perfil mar.parado servidor metodo 1.0% 0.078 CoastalWaveField.tick
+LEVE agora-BONITO perfil mar.parado servidor metodo 1.0% 0.078 HullDamageData.get
+LEVE agora-BONITO perfil mar.parado servidor metodo 1.0% 0.078 Footing.add
+LEVE agora-BONITO perfil mar.parado servidor ponta 16.2% 1.326 Rapier3D.step
+LEVE agora-BONITO perfil mar.parado servidor ponta 10.5% 0.858 ServerChunkCache.tickChunks
+LEVE agora-BONITO perfil mar.parado servidor ponta 6.7% 0.546 CoastalWaveField$State.flags
+LEVE agora-BONITO perfil mar.parado servidor ponta 6.7% 0.546 Long2ObjectLinkedOpenHashMap.get
+LEVE agora-BONITO perfil mar.parado servidor ponta 4.8% 0.390 PalettedContainer.get
+LEVE agora-BONITO perfil mar.parado servidor ponta 2.9% 0.234 CrudeIncrementalIntIdentityHashBiMap.hash
+LEVE agora-BONITO perfil mar.parado servidor ponta 2.9% 0.234 FlowingFluid.getSlopeDistance
+LEVE agora-BONITO perfil mar.parado servidor ponta 2.9% 0.234 Level.dimensionType
+LEVE agora-BONITO perfil mar.parado servidor ponta 1.9% 0.156 SimpleBitStorage.get
+LEVE agora-BONITO perfil mar.parado servidor ponta 1.9% 0.156 ChunkHolder.broadcastChanges
+LEVE agora-BONITO perfil mar.parado servidor ponta 1.9% 0.156 CoastalCoverageMath.missingCouldBeCloser
+LEVE agora-BONITO perfil mar.parado servidor ponta 1.9% 0.156 LevelChunk.getBlockState
+LEVE agora-BONITO perfil mar.parado servidor ponta 1.0% 0.078 CoastalWaveField$State.lambda$new$2
+LEVE agora-BONITO perfil mar.parado servidor ponta 1.0% 0.078 PalettedContainer.lambda$pack$11
+LEVE agora-BONITO parte mar.parado tique amostras 54, do mod 31.5% = 0.726 ms
+LEVE agora-BONITO perfil mar.parado tique de_quem 68.5% 1.581 minecraft
+LEVE agora-BONITO perfil mar.parado tique de_quem 13.0% 0.299 sableseas
+LEVE agora-BONITO perfil mar.parado tique de_quem 9.3% 0.214 dev.ryanhcode.sable
+LEVE agora-BONITO perfil mar.parado tique de_quem 1.9% 0.043 driver
+LEVE agora-BONITO perfil mar.parado tique de_quem 1.9% 0.043 org.spongepowered.asm
+LEVE agora-BONITO perfil mar.parado tique de_quem 1.9% 0.043 com.tterrag.registrate
+LEVE agora-BONITO perfil mar.parado tique de_quem 1.9% 0.043 dev.eriksonn.aeronautics
+LEVE agora-BONITO perfil mar.parado tique de_quem 1.9% 0.043 net.neoforged.neoforge
+LEVE agora-BONITO perfil mar.parado tique entrada 18.5% 0.427 ~ClientLevel.filterAmbientWater
+LEVE agora-BONITO perfil mar.parado tique entrada 3.7% 0.085 0x00007f3e354667a8.accept
+LEVE agora-BONITO perfil mar.parado tique entrada 3.7% 0.085 ~ClientLevel.skipEmptyBiomeAmbience
+LEVE agora-BONITO perfil mar.parado tique entrada 1.9% 0.043 ~Entity.injectDynamicOceanFluidHeight
+LEVE agora-BONITO perfil mar.parado tique entrada 1.9% 0.043 ~ClientLevel.filterWaterBlockEffects
+LEVE agora-BONITO perfil mar.parado tique entrada 1.9% 0.043 0x00007f3e3531dd50.accept
+LEVE agora-BONITO perfil mar.parado tique metodo 11.1% 0.256 ~Level.oceanWaveFluidState
+LEVE agora-BONITO perfil mar.parado tique metodo 3.7% 0.085 OceanEnvironment.getClientLakeAmplitude
+LEVE agora-BONITO perfil mar.parado tique metodo 3.7% 0.085 HullInteriorQuery.isDryInterior
+LEVE agora-BONITO perfil mar.parado tique metodo 1.9% 0.043 GerstnerOcean.solveRestCoordinates
+LEVE agora-BONITO perfil mar.parado tique metodo 1.9% 0.043 SurfWorld.read
+LEVE agora-BONITO perfil mar.parado tique metodo 1.9% 0.043 ~ClientLevel.lambda$static$0$1
+LEVE agora-BONITO perfil mar.parado tique metodo 1.9% 0.043 ~ClientLevel.skipEmptyBiomeAmbience
+LEVE agora-BONITO perfil mar.parado tique metodo 1.9% 0.043 GerstnerOcean.getHeightAtRest
+LEVE agora-BONITO perfil mar.parado tique metodo 1.9% 0.043 ~ClientLevel.filterAmbientWater
+LEVE agora-BONITO perfil mar.parado tique metodo 1.9% 0.043 OceanEnvironment.isLoaded
+LEVE agora-BONITO perfil mar.parado tique ponta 7.4% 0.171 FlowingFluid.getSource
+LEVE agora-BONITO perfil mar.parado tique ponta 7.4% 0.171 ArrayDeque.inc
+LEVE agora-BONITO perfil mar.parado tique ponta 7.4% 0.171 BiomeManager.getFiddledDistance
+LEVE agora-BONITO perfil mar.parado tique ponta 5.6% 0.128 BoundingBox3d.<init>
+LEVE agora-BONITO perfil mar.parado tique ponta 5.6% 0.128 ClientChunkCache$Storage.getChunk
+LEVE agora-BONITO perfil mar.parado tique ponta 3.7% 0.085 SubLevelContainer.getContainer
+LEVE agora-BONITO perfil mar.parado tique ponta 3.7% 0.085 Long2FloatOpenHashMap.get
+LEVE agora-BONITO perfil mar.parado tique ponta 1.9% 0.043 GL11C.nglTexSubImage2D
+LEVE agora-BONITO perfil mar.parado tique ponta 1.9% 0.043 WaterFluid.wrapOperation$blg000$sable$addUnderwaterParticle
+LEVE agora-BONITO perfil mar.parado tique ponta 1.9% 0.043 SectionPos.blockToSectionCoord
+LEVE agora-BONITO perfil mar.parado tique ponta 1.9% 0.043 SuspendedParticle.move
+LEVE agora-BONITO perfil mar.parado tique ponta 1.9% 0.043 ~ClientLevel.lambda$static$0$1
+LEVE agora-BONITO perfil mar.parado tique ponta 1.9% 0.043 ParticleEngine.tickParticleList
+LEVE agora-BONITO perfil mar.parado tique ponta 1.9% 0.043 CallbackInfoReturnable.getReturnValueD
+LEVE agora-BONITO bytes mar.parado Render_thread 0.79 MB/s ~ClientLevel.filterAmbientWater
+LEVE agora-BONITO bytes mar.parado Render_thread 0.45 MB/s ~Level.oceanWaveFluidState
+LEVE agora-BONITO bytes mar.parado Render_thread 0.36 MB/s OceanTileVisibility.visible
+LEVE agora-BONITO bytes mar.parado Render_thread 0.25 MB/s SeaMoods.fog
+LEVE agora-BONITO bytes mar.parado Render_thread 0.17 MB/s SableSeasClient.onRenderFog
+LEVE agora-BONITO bytes mar.parado Render_thread 0.15 MB/s SurfRenderer.prepare
+LEVE agora-BONITO bytes mar.parado Render_thread 0.11 MB/s SurfRenderer.shore
+LEVE agora-BONITO bytes mar.parado Render_thread 0.11 MB/s MarineAudio.mix
+LEVE agora-BONITO bytes mar.parado Render_thread 0.10 MB/s OceanTrails.tick
+LEVE agora-BONITO bytes mar.parado Render_thread 0.09 MB/s WindTrails.draw
+LEVE agora-BONITO bytes mar.parado Render_thread 0.07 MB/s SableSeasClient.onComputeFogColor
+LEVE agora-BONITO bytes mar.parado Render_thread 0.06 MB/s ShipWindowViewRenderer.render
+LEVE agora-BONITO bytes mar.parado Server_thread 0.22 MB/s CoastalWaveField.tick
+LEVE agora-BONITO bytes mar.parado Server_thread 0.10 MB/s HullInteriorQuery.update
+LEVE agora-BONITO bytes mar.parado Server_thread 0.05 MB/s HullDamageManager.tick
+LEVE agora-BONITO bytes mar.parado Server_thread 0.05 MB/s ~Entity.injectDynamicOceanIsInWater
+LEVE agora-BONITO bytes mar.parado Server_thread 0.05 MB/s CoastalWaveField.scanChunk
+LEVE agora-BONITO bytes mar.parado Server_thread 0.05 MB/s GerstnerOcean.dampSample
+LEVE agora-BONITO memoria mar aberto heap 983.0 MB, fora 293.9 MB, buffers 11.6 MB, processo 3294 MB
+LEVE agora-BONITO memoria mar aberto objetos do mod 232K; maiores [[B 257143K, [Ljava.lang.Object; 91117K, [I 58264K, [J 43914K, [D 25997K, [F 23604K, java.util.HashMap$Node 23367K, java.lang.String 22775K, [Ljdk.internal.vm.FillerElement; 15997K, net.minecraft.client.renderer.block.model.multipart.KeyValueCondition$$Lambda/0x00007f3e35a3a9e0 15791K, net.minecraft.world.phys.shapes.SubShape 15726K, com.google.common.collect.ImmutableMapEntry 14777K, net.minecraft.client.renderer.block.model.BakedQuad 13686K, java.util.ArrayList 12760K]
+LEVE agora-BONITO texturas do mod 13.4 MB de 72.2 MB; [dynamic/wave_runoff 6142K, textures/ocean/foam.png 4096K, dynamic/surf_foam 1365K, dynamic/wave_mist_cards+dynamic/wave_wet_cards 1024K, dynamic/hull_leak_stream 64K]
+LEVE agora-BONITO medida praia.rebentacao {"fios_ms_por_s":{"Chunk Render Task Executor N":2.705,"Flywheel Task Executor N":2.366,"IO-Worker-N":12.065,"Netty Local Client IO N":4.191,"Netty Server IO N":6.18,"Render thread":722.809,"Sable Seas ocean prefetch":82.474,"Sable Seas surf":7.735,"Server thread":139.265,"Sound engine":9.165,"Worker-Main-N":6.065},"gc_ms_por_s":0.567,"pixels_mil":663.956,"processo_nucleos":2.586,"quadro_cpu_med":22.59,"quadro_cpu_media":22.718,"quadro_cpu_p95":26.098,"quadro_kb":210.211,"quadro_tela_med":33.325,"quadro_tela_p95":41.725,"quadros":884,"segundo_a_60fps_ms":1404.629,"segundos":29.981,"servidor_kb":886.128,"servidor_max":26.012,"servidor_med":5.887,"servidor_p95":14.807,"servidor_tiques":600,"tique_cpu_med":2.022,"tique_cpu_media":2.077,"tique_cpu_p95":2.52,"tique_kb":290.071,"tiques":599,"vertices_mil":552.622}
+LEVE agora-BONITO parte praia.rebentacao quadro amostras 621, do mod 44.8% = 10.170 ms
+LEVE agora-BONITO perfil praia.rebentacao quadro de_quem 61.0% 13.865 driver
+LEVE agora-BONITO perfil praia.rebentacao quadro de_quem 20.5% 4.646 sableseas
+LEVE agora-BONITO perfil praia.rebentacao quadro de_quem 15.0% 3.402 minecraft
+LEVE agora-BONITO perfil praia.rebentacao quadro de_quem 1.9% 0.439 net.caffeinemc.mods
+LEVE agora-BONITO perfil praia.rebentacao quadro de_quem 0.3% 0.073 org.apache.commons
+LEVE agora-BONITO perfil praia.rebentacao quadro de_quem 0.3% 0.073 net.neoforged.bus
+LEVE agora-BONITO perfil praia.rebentacao quadro de_quem 0.3% 0.073 net.neoforged.neoforge
+LEVE agora-BONITO perfil praia.rebentacao quadro de_quem 0.2% 0.037 foundry.veil.api
+LEVE agora-BONITO perfil praia.rebentacao quadro de_quem 0.2% 0.037 com.simibubi.create
+LEVE agora-BONITO perfil praia.rebentacao quadro de_quem 0.2% 0.037 dev.ryanhcode.sable
+LEVE agora-BONITO perfil praia.rebentacao quadro de_quem 0.2% 0.037 dev.eriksonn.aeronautics
+LEVE agora-BONITO perfil praia.rebentacao quadro entrada 27.5% 6.256 0x00007f3e3531e418.accept
+LEVE agora-BONITO perfil praia.rebentacao quadro entrada 15.9% 3.622 0x00007f3e35453238.accept
+LEVE agora-BONITO perfil praia.rebentacao quadro entrada 0.5% 0.110 0x00007f3e35464250.accept
+LEVE agora-BONITO perfil praia.rebentacao quadro entrada 0.3% 0.073 ~Level.oceanWaveFluidState
+LEVE agora-BONITO perfil praia.rebentacao quadro entrada 0.2% 0.037 ~Camera.injectWaveFluidInCamera
+LEVE agora-BONITO perfil praia.rebentacao quadro entrada 0.2% 0.037 0x00007f3e35466578.accept
+LEVE agora-BONITO perfil praia.rebentacao quadro entrada 0.2% 0.037 0x00007f3e3541e7b0.accept
+LEVE agora-BONITO perfil praia.rebentacao quadro metodo 9.7% 2.195 SurfRenderer.shore
+LEVE agora-BONITO perfil praia.rebentacao quadro metodo 2.3% 0.512 SurfRenderer.render
+LEVE agora-BONITO perfil praia.rebentacao quadro metodo 2.3% 0.512 OceanRenderer.renderOcean
+LEVE agora-BONITO perfil praia.rebentacao quadro metodo 1.9% 0.439 SurfRenderer.foam
+LEVE agora-BONITO perfil praia.rebentacao quadro metodo 1.8% 0.402 OceanRenderer.renderRing0Quad
+LEVE agora-BONITO perfil praia.rebentacao quadro metodo 1.8% 0.402 SurfMesher.lay
+LEVE agora-BONITO perfil praia.rebentacao quadro metodo 1.6% 0.366 OceanRenderer.renderQuadTop
+LEVE agora-BONITO perfil praia.rebentacao quadro metodo 1.4% 0.329 SurfRenderer.light
+LEVE agora-BONITO perfil praia.rebentacao quadro metodo 1.4% 0.329 SurfRenderer.water
+LEVE agora-BONITO perfil praia.rebentacao quadro metodo 1.4% 0.329 OceanRenderer.sampleWaterLight
+LEVE agora-BONITO perfil praia.rebentacao quadro metodo 1.3% 0.293 OceanRenderer$WaterColumns.read
+LEVE agora-BONITO perfil praia.rebentacao quadro metodo 1.0% 0.220 SurfMesher.frame
+LEVE agora-BONITO perfil praia.rebentacao quadro metodo 0.8% 0.183 SurfTile.between
+LEVE agora-BONITO perfil praia.rebentacao quadro metodo 0.8% 0.183 SurfMesher.swell
+LEVE agora-BONITO perfil praia.rebentacao quadro metodo 0.6% 0.146 SurfRenderer.skin
+LEVE agora-BONITO perfil praia.rebentacao quadro metodo 0.6% 0.146 SurfRenderer.tone
+LEVE agora-BONITO perfil praia.rebentacao quadro metodo 0.6% 0.146 OceanVisibility.outside
+LEVE agora-BONITO perfil praia.rebentacao quadro metodo 0.6% 0.146 OceanRenderer.renderStormFoamQuad
+LEVE agora-BONITO perfil praia.rebentacao quadro metodo 0.5% 0.110 SurfMesher.mix
+LEVE agora-BONITO perfil praia.rebentacao quadro metodo 0.5% 0.110 OceanFoamMath$WhitecapCells.sample
+LEVE agora-BONITO perfil praia.rebentacao quadro metodo 0.5% 0.110 SurfRenderer.face
+LEVE agora-BONITO perfil praia.rebentacao quadro metodo 0.5% 0.110 WindTrails.draw
+LEVE agora-BONITO perfil praia.rebentacao quadro metodo 0.5% 0.110 CoastalWaveMath.sampleColumns
+LEVE agora-BONITO perfil praia.rebentacao quadro metodo 0.5% 0.110 SurfRenderer.overlays
+LEVE agora-BONITO perfil praia.rebentacao quadro metodo 0.5% 0.110 OceanRenderer.renderRing1Quad
+LEVE agora-BONITO perfil praia.rebentacao quadro metodo 0.3% 0.073 OceanRenderer.sampleSea
+LEVE agora-BONITO perfil praia.rebentacao quadro metodo 0.3% 0.073 OceanEnvironment.getClientLakeAmplitude
+LEVE agora-BONITO perfil praia.rebentacao quadro metodo 0.3% 0.073 OceanRenderer.lambda$sampleSea$2
+LEVE agora-BONITO perfil praia.rebentacao quadro metodo 0.3% 0.073 SurfRenderer.paint
+LEVE agora-BONITO perfil praia.rebentacao quadro metodo 0.3% 0.073 OceanRenderer$Keys.fresnel
+LEVE agora-BONITO perfil praia.rebentacao quadro metodo 0.3% 0.073 OceanMeshMath.computeFresnelAlpha
+LEVE agora-BONITO perfil praia.rebentacao quadro metodo 0.3% 0.073 BiomeWaterColorGrid.sample
+LEVE agora-BONITO perfil praia.rebentacao quadro metodo 0.3% 0.073 OceanEnvironment.getBiomeSafely
+LEVE agora-BONITO perfil praia.rebentacao quadro metodo 0.3% 0.073 SurfTile.level
+LEVE agora-BONITO perfil praia.rebentacao quadro ponta 34.5% 7.829 GL32C.nglMultiDrawElementsBaseVertex
+LEVE agora-BONITO perfil praia.rebentacao quadro ponta 14.0% 3.183 GL11C.nglDrawElements
+LEVE agora-BONITO perfil praia.rebentacao quadro ponta 8.7% 1.976 GL44C.nglClearTexImage
+LEVE agora-BONITO perfil praia.rebentacao quadro ponta 2.4% 0.549 ArrayDeque.inc
+LEVE agora-BONITO perfil praia.rebentacao quadro ponta 1.8% 0.402 SurfMesher.lay
+LEVE agora-BONITO perfil praia.rebentacao quadro ponta 1.3% 0.293 ClientChunkCache$Storage.getChunk
+LEVE agora-BONITO perfil praia.rebentacao quadro ponta 1.3% 0.293 OceanRenderer.renderRing0Quad
+LEVE agora-BONITO perfil praia.rebentacao quadro ponta 1.0% 0.220 SurfRenderer.foam
+LEVE agora-BONITO perfil praia.rebentacao quadro ponta 1.0% 0.220 SurfMesher.frame
+LEVE agora-BONITO perfil praia.rebentacao quadro ponta 1.0% 0.220 OceanRenderer.renderQuadTop
+LEVE agora-BONITO perfil praia.rebentacao quadro ponta 0.8% 0.183 PalettedContainer.get
+LEVE agora-BONITO perfil praia.rebentacao quadro ponta 0.8% 0.183 SurfTile.between
+LEVE agora-BONITO perfil praia.rebentacao quadro ponta 0.8% 0.183 OcclusionCuller.visitNode
+LEVE agora-BONITO perfil praia.rebentacao quadro ponta 0.8% 0.183 SurfMesher.swell
+LEVE agora-BONITO parte praia.rebentacao Sable_Seas_ocean_prefetch amostras 87, do mod 98.9% = 0.000 ms
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_ocean_prefetch de_quem 98.9% 0.000 sableseas
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_ocean_prefetch de_quem 1.1% 0.000 ?
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_ocean_prefetch entrada 67.8% 0.000 0x00007f3e36025b00.run
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_ocean_prefetch entrada 23.0% 0.000 0x00007f3e3605e6c0.run
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_ocean_prefetch entrada 8.0% 0.000 0x00007f3e36025f30.run
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_ocean_prefetch metodo 57.5% 0.000 GerstnerOcean.solveRestCoordinates
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_ocean_prefetch metodo 8.0% 0.000 OceanNoise.noise2D
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_ocean_prefetch metodo 5.7% 0.000 WaveProfileMath.peakedCos
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_ocean_prefetch metodo 5.7% 0.000 GerstnerOcean.getHeightAtRest
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_ocean_prefetch metodo 4.6% 0.000 GerstnerOcean.sampleForwardMesh
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_ocean_prefetch metodo 4.6% 0.000 OceanNoise.fastFloor
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_ocean_prefetch metodo 2.3% 0.000 GerstnerOcean.computeAmbientFoam
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_ocean_prefetch metodo 2.3% 0.000 GerstnerOcean.smoothstep
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_ocean_prefetch metodo 1.1% 0.000 GerstnerOcean.crestFoamFromJacobian
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_ocean_prefetch metodo 1.1% 0.000 OceanRenderer$OuterMeshPrepass.fill
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_ocean_prefetch metodo 1.1% 0.000 RegionalSea.snapshot
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_ocean_prefetch metodo 1.1% 0.000 NearWavePrepass.fill
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_ocean_prefetch metodo 1.1% 0.000 RegionalSea.lookup
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_ocean_prefetch metodo 1.1% 0.000 GerstnerOcean.getWarpedZ
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_ocean_prefetch metodo 1.1% 0.000 GerstnerOcean$FoamGridSource.fillRows
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_ocean_prefetch ponta 56.3% 0.000 GerstnerOcean.solveRestCoordinates
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_ocean_prefetch ponta 8.0% 0.000 OceanNoise.noise2D
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_ocean_prefetch ponta 5.7% 0.000 WaveProfileMath.peakedCos
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_ocean_prefetch ponta 5.7% 0.000 GerstnerOcean.getHeightAtRest
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_ocean_prefetch ponta 4.6% 0.000 GerstnerOcean.sampleForwardMesh
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_ocean_prefetch ponta 4.6% 0.000 OceanNoise.fastFloor
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_ocean_prefetch ponta 2.3% 0.000 GerstnerOcean.computeAmbientFoam
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_ocean_prefetch ponta 2.3% 0.000 GerstnerOcean.smoothstep
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_ocean_prefetch ponta 1.1% 0.000 GerstnerOcean.crestFoamFromJacobian
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_ocean_prefetch ponta 1.1% 0.000 OceanRenderer$OuterMeshPrepass.fill
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_ocean_prefetch ponta 1.1% 0.000 ThreadLocal$ThreadLocalMap.getEntry
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_ocean_prefetch ponta 1.1% 0.000 RegionalSea.snapshot
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_ocean_prefetch ponta 1.1% 0.000 NearWavePrepass.fill
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_ocean_prefetch ponta 1.1% 0.000 RegionalSea.lookup
+LEVE agora-BONITO parte praia.rebentacao servidor amostras 209, do mod 39.2% = 2.781 ms
+LEVE agora-BONITO perfil praia.rebentacao servidor de_quem 60.8% 4.307 minecraft
+LEVE agora-BONITO perfil praia.rebentacao servidor de_quem 26.3% 1.865 sableseas
+LEVE agora-BONITO perfil praia.rebentacao servidor de_quem 7.7% 0.543 dev.ryanhcode.sable
+LEVE agora-BONITO perfil praia.rebentacao servidor de_quem 1.4% 0.102 net.neoforged.bus
+LEVE agora-BONITO perfil praia.rebentacao servidor de_quem 1.4% 0.102 io.netty.channel
+LEVE agora-BONITO perfil praia.rebentacao servidor de_quem 1.0% 0.068 org.apache.commons
+LEVE agora-BONITO perfil praia.rebentacao servidor de_quem 1.0% 0.068 net.neoforged.neoforge
+LEVE agora-BONITO perfil praia.rebentacao servidor de_quem 0.5% 0.034 net.createmod.catnip
+LEVE agora-BONITO perfil praia.rebentacao servidor entrada 31.1% 2.204 0x00007f3e354ac010.accept
+LEVE agora-BONITO perfil praia.rebentacao servidor entrada 1.9% 0.136 0x00007f3e35314468.accept
+LEVE agora-BONITO perfil praia.rebentacao servidor entrada 1.4% 0.102 ~Entity.returnCurrent
+LEVE agora-BONITO perfil praia.rebentacao servidor entrada 0.5% 0.034 ~Entity.injectDynamicOceanIsInWater
+LEVE agora-BONITO perfil praia.rebentacao servidor entrada 0.5% 0.034 ~Entity.bodies
+LEVE agora-BONITO perfil praia.rebentacao servidor entrada 0.5% 0.034 0x00007f3e35490ed0.accept
+LEVE agora-BONITO perfil praia.rebentacao servidor entrada 0.5% 0.034 0x00007f3e353e8908.accept
+LEVE agora-BONITO perfil praia.rebentacao servidor entrada 0.5% 0.034 ~Entity.injectDynamicOceanFluidPhysics
+LEVE agora-BONITO perfil praia.rebentacao servidor entrada 0.5% 0.034 ~Entity.sableSeas$clearDryWaterType
+LEVE agora-BONITO perfil praia.rebentacao servidor entrada 0.5% 0.034 ~Entity.injectDynamicOceanIsEyeInFluid
+LEVE agora-BONITO perfil praia.rebentacao servidor entrada 0.5% 0.034 ~LivingEntity.injectWaveHydrodynamics
+LEVE agora-BONITO perfil praia.rebentacao servidor entrada 0.5% 0.034 0x00007f3e353e8000.accept
+LEVE agora-BONITO perfil praia.rebentacao servidor entrada 0.5% 0.034 0x00007f3e353e3c88.accept
+LEVE agora-BONITO perfil praia.rebentacao servidor metodo 12.9% 0.916 CoastalWaveField$State.flags
+LEVE agora-BONITO perfil praia.rebentacao servidor metodo 5.7% 0.407 CoastalWaveField.scanChunk
+LEVE agora-BONITO perfil praia.rebentacao servidor metodo 1.9% 0.136 CoastalWaveField.dependencies
+LEVE agora-BONITO perfil praia.rebentacao servidor metodo 1.9% 0.136 CoastalWaveField.tick
+LEVE agora-BONITO perfil praia.rebentacao servidor metodo 1.9% 0.136 SurfServer.read
+LEVE agora-BONITO perfil praia.rebentacao servidor metodo 1.9% 0.136 EnclosureMath$ClusterSearch.contains
+LEVE agora-BONITO perfil praia.rebentacao servidor metodo 1.4% 0.102 CoastalShoreCandidates.find
+LEVE agora-BONITO perfil praia.rebentacao servidor metodo 1.4% 0.102 WaterEnclosureDetector$ServerLandQuery.read
+LEVE agora-BONITO perfil praia.rebentacao servidor metodo 1.0% 0.068 CoastalWaveField$State.lambda$new$2
+LEVE agora-BONITO perfil praia.rebentacao servidor metodo 1.0% 0.068 SurfTile.dry
+LEVE agora-BONITO perfil praia.rebentacao servidor metodo 1.0% 0.068 OceanEnvironment.getWaveFactor
+LEVE agora-BONITO perfil praia.rebentacao servidor metodo 1.0% 0.068 CoastalWaveMath.distanceToColumn
+LEVE agora-BONITO perfil praia.rebentacao servidor metodo 0.5% 0.034 CoastalWaveField.request
+LEVE agora-BONITO perfil praia.rebentacao servidor metodo 0.5% 0.034 SableSubLevelHandler.refreshInteriorQuery
+LEVE agora-BONITO perfil praia.rebentacao servidor metodo 0.5% 0.034 HullInteriorQuery.floodAt
+LEVE agora-BONITO perfil praia.rebentacao servidor metodo 0.5% 0.034 CoastalWaveField.build
+LEVE agora-BONITO perfil praia.rebentacao servidor metodo 0.5% 0.034 ~Entity.injectDynamicOceanIsEyeInFluid
+LEVE agora-BONITO perfil praia.rebentacao servidor metodo 0.5% 0.034 SurfForces.living
+LEVE agora-BONITO perfil praia.rebentacao servidor metodo 0.5% 0.034 HullInteriorQuery.isDryInterior
+LEVE agora-BONITO perfil praia.rebentacao servidor metodo 0.5% 0.034 CoastalCoverageMath.missingCouldBeCloser
+LEVE agora-BONITO perfil praia.rebentacao servidor metodo 0.5% 0.034 CoastalWaveField.send
+LEVE agora-BONITO perfil praia.rebentacao servidor metodo 0.5% 0.034 SurfMotion$Sample.mix
+LEVE agora-BONITO perfil praia.rebentacao servidor metodo 0.5% 0.034 GiantsModule.lambda$init$9
+LEVE agora-BONITO perfil praia.rebentacao servidor metodo 0.5% 0.034 Giants.in
+LEVE agora-BONITO perfil praia.rebentacao servidor metodo 0.5% 0.034 LiveWater.bed
+LEVE agora-BONITO perfil praia.rebentacao servidor ponta 10.5% 0.746 Long2ObjectLinkedOpenHashMap.get
+LEVE agora-BONITO perfil praia.rebentacao servidor ponta 10.0% 0.712 ServerChunkCache.tickChunks
+LEVE agora-BONITO perfil praia.rebentacao servidor ponta 6.7% 0.475 Rapier3D.step
+LEVE agora-BONITO perfil praia.rebentacao servidor ponta 4.3% 0.305 PalettedContainer.get
+LEVE agora-BONITO perfil praia.rebentacao servidor ponta 2.4% 0.170 BlockCollisions.computeNext
+LEVE agora-BONITO perfil praia.rebentacao servidor ponta 1.9% 0.136 PersistentEntitySectionManager.canPositionTick
+LEVE agora-BONITO perfil praia.rebentacao servidor ponta 1.9% 0.136 ChunkMap.getVisibleChunkIfPresent
+LEVE agora-BONITO perfil praia.rebentacao servidor ponta 1.4% 0.102 VarHandleReferences$Array.getVolatile
+LEVE agora-BONITO perfil praia.rebentacao servidor ponta 1.4% 0.102 BlockBehaviour$BlockStateBase.getBlock
+LEVE agora-BONITO perfil praia.rebentacao servidor ponta 1.4% 0.102 EnclosureMath$ClusterSearch.contains
+LEVE agora-BONITO perfil praia.rebentacao servidor ponta 1.4% 0.102 CoastalWaveField$State.flags
+LEVE agora-BONITO perfil praia.rebentacao servidor ponta 1.4% 0.102 Level.dimensionType
+LEVE agora-BONITO perfil praia.rebentacao servidor ponta 1.4% 0.102 EventFD.set0
+LEVE agora-BONITO perfil praia.rebentacao servidor ponta 1.0% 0.068 RegularImmutableMap.get
+LEVE agora-BONITO parte praia.rebentacao tique amostras 87, do mod 48.3% = 1.002 ms
+LEVE agora-BONITO perfil praia.rebentacao tique de_quem 69.0% 1.432 minecraft
+LEVE agora-BONITO perfil praia.rebentacao tique de_quem 27.6% 0.573 sableseas
+LEVE agora-BONITO perfil praia.rebentacao tique de_quem 1.1% 0.024 org.apache.commons
+LEVE agora-BONITO perfil praia.rebentacao tique de_quem 1.1% 0.024 cpw.mods.jarhandling
+LEVE agora-BONITO perfil praia.rebentacao tique de_quem 1.1% 0.024 net.neoforged.neoforge
+LEVE agora-BONITO perfil praia.rebentacao tique entrada 20.7% 0.430 ~ClientLevel.filterAmbientWater
+LEVE agora-BONITO perfil praia.rebentacao tique entrada 5.7% 0.119 0x00007f3e354667a8.accept
+LEVE agora-BONITO perfil praia.rebentacao tique entrada 4.6% 0.095 0x00007f3e3531dd50.accept
+LEVE agora-BONITO perfil praia.rebentacao tique entrada 4.6% 0.095 ~LivingEntity.injectWaveHydrodynamics
+LEVE agora-BONITO perfil praia.rebentacao tique entrada 3.4% 0.072 0x00007f3e353e9e68.accept
+LEVE agora-BONITO perfil praia.rebentacao tique entrada 1.1% 0.024 ~Entity.injectDynamicOceanIsInWater
+LEVE agora-BONITO perfil praia.rebentacao tique entrada 1.1% 0.024 0x00007f3e353e8908.accept
+LEVE agora-BONITO perfil praia.rebentacao tique entrada 1.1% 0.024 ~Entity.injectDynamicOceanFluidPhysics
+LEVE agora-BONITO perfil praia.rebentacao tique entrada 1.1% 0.024 ~Level.restingShips
+LEVE agora-BONITO perfil praia.rebentacao tique entrada 1.1% 0.024 ~Entity.sableSeas$clearDryWaterType
+LEVE agora-BONITO perfil praia.rebentacao tique entrada 1.1% 0.024 0x00007f3e360366e8.test
+LEVE agora-BONITO perfil praia.rebentacao tique entrada 1.1% 0.024 ~Entity.injectDynamicOceanIsEyeInFluid
+LEVE agora-BONITO perfil praia.rebentacao tique entrada 1.1% 0.024 0x00007f3e353e9c38.accept
+LEVE agora-BONITO perfil praia.rebentacao tique metodo 5.7% 0.119 ~Level.oceanWaveFluidState
+LEVE agora-BONITO perfil praia.rebentacao tique metodo 3.4% 0.072 OceanEnvironment.getClientLakeAmplitude
+LEVE agora-BONITO perfil praia.rebentacao tique metodo 3.4% 0.072 OceanEnvironment.getWaveFactor
+LEVE agora-BONITO perfil praia.rebentacao tique metodo 3.4% 0.072 SurfWorld.read
+LEVE agora-BONITO perfil praia.rebentacao tique metodo 2.3% 0.048 OceanEnvironment.getChunkFactors
+LEVE agora-BONITO perfil praia.rebentacao tique metodo 2.3% 0.048 GerstnerOcean.solveRestCoordinates
+LEVE agora-BONITO perfil praia.rebentacao tique metodo 2.3% 0.048 LiveWater.bed
+LEVE agora-BONITO perfil praia.rebentacao tique metodo 1.1% 0.024 ~Entity.injectDynamicOceanIsInWater
+LEVE agora-BONITO perfil praia.rebentacao tique metodo 1.1% 0.024 DeckCinema.tick
+LEVE agora-BONITO perfil praia.rebentacao tique metodo 1.1% 0.024 RigPlacement.lambda$getItemPredicate$0
+LEVE agora-BONITO perfil praia.rebentacao tique metodo 1.1% 0.024 RegionalSea.snapshot
+LEVE agora-BONITO perfil praia.rebentacao tique metodo 1.1% 0.024 SableSeasClient.onClientTick
+LEVE agora-BONITO perfil praia.rebentacao tique metodo 1.1% 0.024 0x00007f3e353e9e68.accept
+LEVE agora-BONITO perfil praia.rebentacao tique metodo 1.1% 0.024 WaterConfig.spray
+LEVE agora-BONITO perfil praia.rebentacao tique metodo 1.1% 0.024 OceanEnvironment.isLoaded
+LEVE agora-BONITO perfil praia.rebentacao tique metodo 1.1% 0.024 SurfForces.living
+LEVE agora-BONITO perfil praia.rebentacao tique metodo 1.1% 0.024 OceanNoise.noise2D
+LEVE agora-BONITO perfil praia.rebentacao tique metodo 1.1% 0.024 MarineAudio.coast
+LEVE agora-BONITO perfil praia.rebentacao tique metodo 1.1% 0.024 HullInteriorQuery.isDryInterior
+LEVE agora-BONITO perfil praia.rebentacao tique metodo 1.1% 0.024 GerstnerOcean.getHeightAtRest
+LEVE agora-BONITO perfil praia.rebentacao tique metodo 1.1% 0.024 OceanEnvironment.isOpenOceanWaterSurface
+LEVE agora-BONITO perfil praia.rebentacao tique metodo 1.1% 0.024 ShipDetail.resting
+LEVE agora-BONITO perfil praia.rebentacao tique metodo 1.1% 0.024 SurfField.at
+LEVE agora-BONITO perfil praia.rebentacao tique metodo 1.1% 0.024 OceanEnvironment.scan
+LEVE agora-BONITO perfil praia.rebentacao tique metodo 1.1% 0.024 ~LivingEntity.injectWaveHydrodynamics
+LEVE agora-BONITO perfil praia.rebentacao tique metodo 1.1% 0.024 OceanEnvironment.dimensionSalt
+LEVE agora-BONITO perfil praia.rebentacao tique metodo 1.1% 0.024 LiveWater.tick
+LEVE agora-BONITO perfil praia.rebentacao tique metodo 1.1% 0.024 ~ClientLevel.filterAmbientWater
+LEVE agora-BONITO perfil praia.rebentacao tique metodo 1.1% 0.024 SurfConfig.distance
+LEVE agora-BONITO perfil praia.rebentacao tique ponta 6.9% 0.143 Math.floorMod
+LEVE agora-BONITO perfil praia.rebentacao tique ponta 4.6% 0.095 FlowingFluid.getSource
+LEVE agora-BONITO perfil praia.rebentacao tique ponta 4.6% 0.095 PalettedContainer.get
+LEVE agora-BONITO perfil praia.rebentacao tique ponta 3.4% 0.072 LinearCongruentialGenerator.next
+LEVE agora-BONITO perfil praia.rebentacao tique ponta 3.4% 0.072 ClientChunkCache$Storage.getChunk
+LEVE agora-BONITO perfil praia.rebentacao tique ponta 3.4% 0.072 OceanEnvironment.getWaveFactor
+LEVE agora-BONITO perfil praia.rebentacao tique ponta 3.4% 0.072 Long2FloatOpenHashMap.get
+LEVE agora-BONITO perfil praia.rebentacao tique ponta 2.3% 0.048 BiomeManager.getFiddledDistance
+LEVE agora-BONITO perfil praia.rebentacao tique ponta 2.3% 0.048 ArrayDeque.inc
+LEVE agora-BONITO perfil praia.rebentacao tique ponta 2.3% 0.048 AtomicLong.compareAndSet
+LEVE agora-BONITO perfil praia.rebentacao tique ponta 2.3% 0.048 GerstnerOcean.solveRestCoordinates
+LEVE agora-BONITO perfil praia.rebentacao tique ponta 2.3% 0.048 LevelChunk.getBlockState
+LEVE agora-BONITO perfil praia.rebentacao tique ponta 1.1% 0.024 Object2ObjectOpenHashMap.get
+LEVE agora-BONITO perfil praia.rebentacao tique ponta 1.1% 0.024 Player.tick
+LEVE agora-BONITO parte praia.rebentacao Sable_Seas_surf amostras 22, do mod 100.0% = 0.000 ms
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_surf de_quem 100.0% 0.000 sableseas
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_surf entrada 100.0% 0.000 0x00007f3e3603af50.run
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_surf metodo 22.7% 0.000 SurfSolver.march
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_surf metodo 22.7% 0.000 SurfSolver.ease
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_surf metodo 18.2% 0.000 SurfSolver$Heap.pop
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_surf metodo 9.1% 0.000 SurfSolver.beside
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_surf metodo 4.5% 0.000 SurfSolver.blur
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_surf metodo 4.5% 0.000 SurfSolver.felt
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_surf metodo 4.5% 0.000 SurfSolver.breaking
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_surf metodo 4.5% 0.000 SurfSolver.corners
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_surf metodo 4.5% 0.000 SurfSolver.relax
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_surf metodo 4.5% 0.000 SurfSolver.walls
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_surf ponta 22.7% 0.000 SurfSolver.march
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_surf ponta 22.7% 0.000 SurfSolver.ease
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_surf ponta 18.2% 0.000 SurfSolver$Heap.pop
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_surf ponta 9.1% 0.000 SurfSolver.beside
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_surf ponta 4.5% 0.000 SurfSolver.blur
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_surf ponta 4.5% 0.000 SurfSolver.felt
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_surf ponta 4.5% 0.000 SurfSolver.breaking
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_surf ponta 4.5% 0.000 SurfSolver.corners
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_surf ponta 4.5% 0.000 SurfSolver.relax
+LEVE agora-BONITO perfil praia.rebentacao Sable_Seas_surf ponta 4.5% 0.000 SurfSolver.walls
+LEVE agora-BONITO bytes praia.rebentacao Render_thread 0.75 MB/s ~ClientLevel.filterAmbientWater
+LEVE agora-BONITO bytes praia.rebentacao Render_thread 0.45 MB/s SurfRenderer.prepare
+LEVE agora-BONITO bytes praia.rebentacao Render_thread 0.26 MB/s OceanTileVisibility.visible
+LEVE agora-BONITO bytes praia.rebentacao Render_thread 0.17 MB/s SurfRenderer.shore
+LEVE agora-BONITO bytes praia.rebentacao Render_thread 0.17 MB/s SableSeasClient.onRenderFog
+LEVE agora-BONITO bytes praia.rebentacao Render_thread 0.14 MB/s ~Level.oceanWaveFluidState
+LEVE agora-BONITO bytes praia.rebentacao Render_thread 0.10 MB/s OceanEnvironment.computeChunkFactors
+LEVE agora-BONITO bytes praia.rebentacao Render_thread 0.10 MB/s SeaMoods.tone
+LEVE agora-BONITO bytes praia.rebentacao Render_thread 0.10 MB/s SeaMoods.fog
+LEVE agora-BONITO bytes praia.rebentacao Render_thread 0.10 MB/s WindTrails.draw
+LEVE agora-BONITO bytes praia.rebentacao Render_thread 0.07 MB/s FoamField.shiftGrid
+LEVE agora-BONITO bytes praia.rebentacao Render_thread 0.07 MB/s SableSeasClient.onComputeFogColor
+LEVE agora-BONITO bytes praia.rebentacao Server_thread 320.02 MB/s CoastalWaveField.tick
+LEVE agora-BONITO bytes praia.rebentacao Server_thread 0.12 MB/s SableSubLevelHandler.refreshInteriorQuery
+LEVE agora-BONITO bytes praia.rebentacao Server_thread 0.10 MB/s ~Entity.injectDynamicOceanIsInWater
+LEVE agora-BONITO bytes praia.rebentacao Server_thread 0.03 MB/s GerstnerOcean.sampleRest
+LEVE agora-BONITO bytes praia.rebentacao Server_thread 0.03 MB/s CoastalWaveField.scanChunk
+LEVE agora-BONITO bytes praia.rebentacao Server_thread 0.03 MB/s OceanEnvironment.computeChunkFactors
+LEVE agora-BONITO bytes praia.rebentacao Server_thread 0.03 MB/s SurfForces.wash
+LEVE agora-BONITO bytes praia.rebentacao Server_thread 0.03 MB/s ~Entity.injectDynamicOceanFluidPhysics
+LEVE agora-BONITO memoria praia heap 989.4 MB, fora 291.9 MB, buffers 11.4 MB, processo 3619 MB
+LEVE agora-BONITO memoria praia objetos do mod 284K; maiores [[B 257655K, [Ljava.lang.Object; 91665K, [I 58538K, [J 47403K, [D 24389K, [F 23185K, java.lang.String 22807K, java.util.HashMap$Node 22771K, [Ljdk.internal.vm.FillerElement; 16177K, net.minecraft.client.renderer.block.model.multipart.KeyValueCondition$$Lambda/0x00007f3e35a3a9e0 15791K, net.minecraft.world.phys.shapes.SubShape 15726K, com.google.common.collect.ImmutableMapEntry 14777K, net.minecraft.client.renderer.block.model.BakedQuad 13686K, java.util.ArrayList 12818K]
+LEVE agora-BONITO texturas do mod 13.4 MB de 72.3 MB; [dynamic/wave_runoff 6142K, textures/ocean/foam.png 4096K, dynamic/surf_foam 1365K, dynamic/wave_mist_cards+dynamic/wave_wet_cards 1024K, dynamic/hull_leak_stream 64K]
+LEVE agora-BONITO medida navios.quatro {"fios_ms_por_s":{"Chunk Render Task Executor N":56.649,"Flywheel Task Executor N":2.672,"IO-Worker-N":27.088,"JFR Recorder Thread":1.183,"Netty Local Client IO N":6.015,"Netty Server IO N":9.961,"Render thread":526.925,"Sable Seas ocean prefetch":43.161,"Sable Seas ocean sampler":17.057,"Sable Seas rigging":71.422,"Sable Seas surf":7.885,"Sable Seas water":58.959,"Server thread":310.74,"Sound engine":8.905,"Worker-Main-N":345.491,"sableseas-hull-interior":5.347,"worldgen":171.994},"gc_ms_por_s":10.158,"pixels_mil":644.821,"processo_nucleos":3.607,"quadro_cpu_med":53.856,"quadro_cpu_media":54.907,"quadro_cpu_p95":72.435,"quadro_kb":1254.506,"quadro_tela_med":121.43,"quadro_tela_p95":225.583,"quadros":232,"segundo_a_60fps_ms":3387.821,"segundos":30.025,"servidor_kb":2193.596,"servidor_max":125.558,"servidor_med":27.778,"servidor_p95":65.284,"servidor_tiques":600,"tique_cpu_med":4.316,"tique_cpu_media":4.669,"tique_cpu_p95":8.119,"tique_kb":1421.872,"tiques":599,"vertices_mil":881.41}
+LEVE agora-BONITO parte navios.quatro quadro amostras 522, do mod 54.2% = 29.768 ms
+LEVE agora-BONITO perfil navios.quatro quadro de_quem 43.5% 23.877 driver
+LEVE agora-BONITO perfil navios.quatro quadro de_quem 40.4% 22.194 sableseas
+LEVE agora-BONITO perfil navios.quatro quadro de_quem 13.4% 7.363 minecraft
+LEVE agora-BONITO perfil navios.quatro quadro de_quem 1.9% 1.052 net.caffeinemc.mods
+LEVE agora-BONITO perfil navios.quatro quadro de_quem 0.6% 0.316 dev.ryanhcode.sable
+LEVE agora-BONITO perfil navios.quatro quadro de_quem 0.2% 0.105 foundry.veil.api
+LEVE agora-BONITO perfil navios.quatro quadro entrada 41.0% 22.510 0x00007f3e35453238.accept
+LEVE agora-BONITO perfil navios.quatro quadro entrada 5.0% 2.735 RigRenderer.render
+LEVE agora-BONITO perfil navios.quatro quadro entrada 3.6% 1.999 FixtureRenderer.render
+LEVE agora-BONITO perfil navios.quatro quadro entrada 2.9% 1.578 0x00007f3e3545e008.accept
+LEVE agora-BONITO perfil navios.quatro quadro entrada 0.6% 0.316 0x00007f3e3541cc60.accept
+LEVE agora-BONITO perfil navios.quatro quadro entrada 0.6% 0.316 0x00007f3e35446000.accept
+LEVE agora-BONITO perfil navios.quatro quadro entrada 0.2% 0.105 0x00007f3e3531e418.accept
+LEVE agora-BONITO perfil navios.quatro quadro entrada 0.2% 0.105 ~Level.oceanWaveFluidState
+LEVE agora-BONITO perfil navios.quatro quadro entrada 0.2% 0.105 0x00007f3e35464250.accept
+LEVE agora-BONITO perfil navios.quatro quadro metodo 4.4% 2.419 HullQuadClip.clip
+LEVE agora-BONITO perfil navios.quatro quadro metodo 3.4% 1.893 HullWaveContact.contactDistance
+LEVE agora-BONITO perfil navios.quatro quadro metodo 2.9% 1.578 HullQuadClip.subtractPlanes
+LEVE agora-BONITO perfil navios.quatro quadro metodo 2.3% 1.262 HullWaveContact.stamp
+LEVE agora-BONITO perfil navios.quatro quadro metodo 2.1% 1.157 HullInteriorQuery$RenderHulls.clip
+LEVE agora-BONITO perfil navios.quatro quadro metodo 1.5% 0.841 DeckWheelRenderer.draw
+LEVE agora-BONITO perfil navios.quatro quadro metodo 1.3% 0.736 OceanFoamMath$WhitecapCells.sample
+LEVE agora-BONITO perfil navios.quatro quadro metodo 1.3% 0.736 FloodRenderer.renderShip
+LEVE agora-BONITO perfil navios.quatro quadro metodo 1.3% 0.736 RigRenderer.render
+LEVE agora-BONITO perfil navios.quatro quadro metodo 1.3% 0.736 FixtureRenderer.model
+LEVE agora-BONITO perfil navios.quatro quadro metodo 1.1% 0.631 OceanRenderer.sampleSea
+LEVE agora-BONITO perfil navios.quatro quadro metodo 1.1% 0.631 GerstnerOcean.solveRestCoordinates
+LEVE agora-BONITO perfil navios.quatro quadro metodo 1.1% 0.631 RenderedOceanSurface.rawHeightAt
+LEVE agora-BONITO perfil navios.quatro quadro metodo 1.0% 0.526 HullClippedQuadConsumer.emitVertex
+LEVE agora-BONITO perfil navios.quatro quadro metodo 1.0% 0.526 HullQuadClip.area
+LEVE agora-BONITO perfil navios.quatro quadro metodo 0.8% 0.421 GerstnerOcean.crestFoamFromJacobian
+LEVE agora-BONITO perfil navios.quatro quadro metodo 0.8% 0.421 RenderedOceanSurface.highest
+LEVE agora-BONITO perfil navios.quatro quadro metodo 0.8% 0.421 OceanRenderer$WaterColumns.read
+LEVE agora-BONITO perfil navios.quatro quadro metodo 0.8% 0.421 OceanRenderer.lambda$sampleSea$2
+LEVE agora-BONITO perfil navios.quatro quadro metodo 0.8% 0.421 HullQuadClip.distance
+LEVE agora-BONITO perfil navios.quatro quadro metodo 0.8% 0.421 RigRenderer.cloth
+LEVE agora-BONITO perfil navios.quatro quadro metodo 0.8% 0.421 GerstnerOcean.computeAmbientFoam
+LEVE agora-BONITO perfil navios.quatro quadro metodo 0.8% 0.421 OceanRenderer.renderOcean
+LEVE agora-BONITO perfil navios.quatro quadro metodo 0.6% 0.316 WaterGrid.find
+LEVE agora-BONITO perfil navios.quatro quadro metodo 0.6% 0.316 SeaFx.render
+LEVE agora-BONITO perfil navios.quatro quadro metodo 0.6% 0.316 RigLayout.column
+LEVE agora-BONITO perfil navios.quatro quadro metodo 0.6% 0.316 HullClippedQuadConsumer.sample
+LEVE agora-BONITO perfil navios.quatro quadro metodo 0.6% 0.316 HullClippedQuadConsumer.emitOpenings
+LEVE agora-BONITO perfil navios.quatro quadro metodo 0.6% 0.316 OceanMeshMath.computeFresnelAlpha
+LEVE agora-BONITO perfil navios.quatro quadro metodo 0.6% 0.316 OceanRenderer.sampleWaterLight
+LEVE agora-BONITO perfil navios.quatro quadro metodo 0.6% 0.316 OceanNoise.noise2D
+LEVE agora-BONITO perfil navios.quatro quadro metodo 0.4% 0.210 HullSurfaceMask.cellHeight
+LEVE agora-BONITO perfil navios.quatro quadro metodo 0.4% 0.210 RunningRigging.intact
+LEVE agora-BONITO perfil navios.quatro quadro metodo 0.4% 0.210 OceanEnvironment.getChunkFactors
+LEVE agora-BONITO perfil navios.quatro quadro ponta 17.4% 9.572 GL32C.nglMultiDrawElementsBaseVertex
+LEVE agora-BONITO perfil navios.quatro quadro ponta 10.9% 5.996 GL11C.nglDrawElements
+LEVE agora-BONITO perfil navios.quatro quadro ponta 9.2% 5.049 GL44C.nglClearTexImage
+LEVE agora-BONITO perfil navios.quatro quadro ponta 4.4% 2.419 HullQuadClip.clip
+LEVE agora-BONITO perfil navios.quatro quadro ponta 3.4% 1.893 HullWaveContact.contactDistance
+LEVE agora-BONITO perfil navios.quatro quadro ponta 2.9% 1.578 HullQuadClip.subtractPlanes
+LEVE agora-BONITO perfil navios.quatro quadro ponta 2.1% 1.157 HullInteriorQuery$RenderHulls.clip
+LEVE agora-BONITO perfil navios.quatro quadro ponta 1.5% 0.841 HullWaveContact.stamp
+LEVE agora-BONITO perfil navios.quatro quadro ponta 1.3% 0.736 OceanFoamMath$WhitecapCells.sample
+LEVE agora-BONITO perfil navios.quatro quadro ponta 1.3% 0.736 GL30C.glBlitFramebuffer
+LEVE agora-BONITO perfil navios.quatro quadro ponta 1.1% 0.631 OceanRenderer.sampleSea
+LEVE agora-BONITO perfil navios.quatro quadro ponta 1.1% 0.631 GerstnerOcean.solveRestCoordinates
+LEVE agora-BONITO perfil navios.quatro quadro ponta 1.1% 0.631 RenderedOceanSurface.rawHeightAt
+LEVE agora-BONITO perfil navios.quatro quadro ponta 1.0% 0.526 PalettedContainer.get
+LEVE agora-BONITO parte navios.quatro Sable_Seas_ocean_prefetch amostras 33, do mod 100.0% = 0.000 ms
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_ocean_prefetch de_quem 100.0% 0.000 sableseas
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_ocean_prefetch entrada 84.8% 0.000 0x00007f3e3605e6c0.run
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_ocean_prefetch entrada 9.1% 0.000 0x00007f3e36025b00.run
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_ocean_prefetch entrada 6.1% 0.000 0x00007f3e36025f30.run
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_ocean_prefetch metodo 42.4% 0.000 GerstnerOcean.solveRestCoordinates
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_ocean_prefetch metodo 21.2% 0.000 GerstnerOcean.computeAmbientFoam
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_ocean_prefetch metodo 15.2% 0.000 OceanNoise.noise2D
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_ocean_prefetch metodo 6.1% 0.000 WaveProfileMath.peakedCos
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_ocean_prefetch metodo 6.1% 0.000 OceanNoise.fastFloor
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_ocean_prefetch metodo 6.1% 0.000 GerstnerOcean$FoamGridSource.fillRows
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_ocean_prefetch metodo 3.0% 0.000 GerstnerOcean.getWarpedZ
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_ocean_prefetch ponta 42.4% 0.000 GerstnerOcean.solveRestCoordinates
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_ocean_prefetch ponta 21.2% 0.000 GerstnerOcean.computeAmbientFoam
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_ocean_prefetch ponta 15.2% 0.000 OceanNoise.noise2D
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_ocean_prefetch ponta 6.1% 0.000 WaveProfileMath.peakedCos
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_ocean_prefetch ponta 6.1% 0.000 OceanNoise.fastFloor
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_ocean_prefetch ponta 6.1% 0.000 GerstnerOcean$FoamGridSource.fillRows
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_ocean_prefetch ponta 3.0% 0.000 GerstnerOcean.getWarpedZ
+LEVE agora-BONITO parte navios.quatro servidor amostras 416, do mod 36.3% = 11.921 ms
+LEVE agora-BONITO perfil navios.quatro servidor de_quem 41.3% 13.579 dev.ryanhcode.sable
+LEVE agora-BONITO perfil navios.quatro servidor de_quem 33.7% 11.053 minecraft
+LEVE agora-BONITO perfil navios.quatro servidor de_quem 21.2% 6.947 sableseas
+LEVE agora-BONITO perfil navios.quatro servidor de_quem 1.2% 0.395 org.spongepowered.asm
+LEVE agora-BONITO perfil navios.quatro servidor de_quem 1.0% 0.316 net.neoforged.bus
+LEVE agora-BONITO perfil navios.quatro servidor de_quem 0.5% 0.158 com.simibubi.create
+LEVE agora-BONITO perfil navios.quatro servidor de_quem 0.5% 0.158 net.neoforged.neoforge
+LEVE agora-BONITO perfil navios.quatro servidor de_quem 0.2% 0.079 org.apache.commons
+LEVE agora-BONITO perfil navios.quatro servidor de_quem 0.2% 0.079 io.netty.channel
+LEVE agora-BONITO perfil navios.quatro servidor de_quem 0.2% 0.079 net.createmod.catnip
+LEVE agora-BONITO perfil navios.quatro servidor entrada 15.1% 4.974 0x00007f3e35490ed0.accept
+LEVE agora-BONITO perfil navios.quatro servidor entrada 8.9% 2.921 0x00007f3e353068d0.accept
+LEVE agora-BONITO perfil navios.quatro servidor entrada 5.3% 1.737 0x00007f3e354ac010.accept
+LEVE agora-BONITO perfil navios.quatro servidor entrada 2.6% 0.868 0x00007f3e353e8000.accept
+LEVE agora-BONITO perfil navios.quatro servidor entrada 2.4% 0.789 ~Entity.injectDynamicOceanFluidPhysics
+LEVE agora-BONITO perfil navios.quatro servidor entrada 0.5% 0.158 ~LivingEntity.injectWaveHydrodynamics
+LEVE agora-BONITO perfil navios.quatro servidor entrada 0.5% 0.158 ~Entity.injectDynamicOceanIsInWater
+LEVE agora-BONITO perfil navios.quatro servidor entrada 0.5% 0.158 ~Level.restingShips
+LEVE agora-BONITO perfil navios.quatro servidor entrada 0.2% 0.079 0x00007f3e360fb918.tick
+LEVE agora-BONITO perfil navios.quatro servidor entrada 0.2% 0.079 0x00007f3e3612ebf8.tick
+LEVE agora-BONITO perfil navios.quatro servidor metodo 2.9% 0.947 Navigation.tick
+LEVE agora-BONITO perfil navios.quatro servidor metodo 2.2% 0.711 CoastalWaveField.scanChunk
+LEVE agora-BONITO perfil navios.quatro servidor metodo 1.7% 0.553 ~Entity.injectDynamicOceanFluidPhysics
+LEVE agora-BONITO perfil navios.quatro servidor metodo 1.7% 0.553 LiveWater.bed
+LEVE agora-BONITO perfil navios.quatro servidor metodo 1.7% 0.553 FloodGrid.step
+LEVE agora-BONITO perfil navios.quatro servidor metodo 1.4% 0.474 DeckMap.foot
+LEVE agora-BONITO perfil navios.quatro servidor metodo 1.4% 0.474 HullShape.<init>
+LEVE agora-BONITO perfil navios.quatro servidor metodo 1.2% 0.395 CoastalWaveField.tick
+LEVE agora-BONITO perfil navios.quatro servidor metodo 1.0% 0.316 NavalPhysics.tick
+LEVE agora-BONITO perfil navios.quatro servidor metodo 1.0% 0.316 CoastalWaveField$State.flags
+LEVE agora-BONITO perfil navios.quatro servidor metodo 0.7% 0.237 WaterGrid.spread
+LEVE agora-BONITO perfil navios.quatro servidor metodo 0.7% 0.237 ClientFloodCache.get
+LEVE agora-BONITO perfil navios.quatro servidor metodo 0.7% 0.237 ShipFloodManager.syncNearby
+LEVE agora-BONITO perfil navios.quatro servidor metodo 0.7% 0.237 SeaField.wave
+LEVE agora-BONITO perfil navios.quatro servidor metodo 0.7% 0.237 RunningRigging.intact
+LEVE agora-BONITO perfil navios.quatro servidor metodo 0.7% 0.237 HullInteriorManager.snapshot
+LEVE agora-BONITO perfil navios.quatro servidor metodo 0.7% 0.237 SeaField.at
+LEVE agora-BONITO perfil navios.quatro servidor metodo 0.5% 0.158 DeckMap.settle
+LEVE agora-BONITO perfil navios.quatro servidor metodo 0.5% 0.158 Sailor.hold
+LEVE agora-BONITO perfil navios.quatro servidor metodo 0.5% 0.158 ShipDetail.resting
+LEVE agora-BONITO perfil navios.quatro servidor metodo 0.5% 0.158 DeckMap.hatch
+LEVE agora-BONITO perfil navios.quatro servidor metodo 0.5% 0.158 DeckMap.read
+LEVE agora-BONITO perfil navios.quatro servidor metodo 0.5% 0.158 RunningRigging.loaded
+LEVE agora-BONITO perfil navios.quatro servidor metodo 0.5% 0.158 SeaChart.sound
+LEVE agora-BONITO perfil navios.quatro servidor metodo 0.5% 0.158 Hydrostatics.bricks
+LEVE agora-BONITO perfil navios.quatro servidor metodo 0.2% 0.079 DeckMap.ladder
+LEVE agora-BONITO perfil navios.quatro servidor metodo 0.2% 0.079 CoastalWaveField$State.lambda$new$2
+LEVE agora-BONITO perfil navios.quatro servidor metodo 0.2% 0.079 WindSample.lookup
+LEVE agora-BONITO perfil navios.quatro servidor metodo 0.2% 0.079 LakeEnclosureScheduler.state
+LEVE agora-BONITO perfil navios.quatro servidor metodo 0.2% 0.079 WaterGrid.sample
+LEVE agora-BONITO perfil navios.quatro servidor metodo 0.2% 0.079 GerstnerOcean.toVisualSurfaceHeight
+LEVE agora-BONITO perfil navios.quatro servidor metodo 0.2% 0.079 Hydrostatics.cube
+LEVE agora-BONITO perfil navios.quatro servidor metodo 0.2% 0.079 HullCrestMask$Rim.z
+LEVE agora-BONITO perfil navios.quatro servidor metodo 0.2% 0.079 CoastalWaveField.dependencies
+LEVE agora-BONITO perfil navios.quatro servidor ponta 25.0% 8.211 Rapier3D.tick
+LEVE agora-BONITO perfil navios.quatro servidor ponta 7.0% 2.289 Rapier3D.step
+LEVE agora-BONITO perfil navios.quatro servidor ponta 3.1% 1.026 ServerChunkCache.tickChunks
+LEVE agora-BONITO perfil navios.quatro servidor ponta 2.4% 0.789 PalettedContainer.get
+LEVE agora-BONITO perfil navios.quatro servidor ponta 1.9% 0.632 PalettedContainer.swapPalette
+LEVE agora-BONITO perfil navios.quatro servidor ponta 1.7% 0.553 Navigation.tick
+LEVE agora-BONITO perfil navios.quatro servidor ponta 1.7% 0.553 FloodGrid.step
+LEVE agora-BONITO perfil navios.quatro servidor ponta 1.4% 0.474 OrientedBoundingBox3d.checkSeparation
+LEVE agora-BONITO perfil navios.quatro servidor ponta 1.4% 0.474 HashMap.getNode
+LEVE agora-BONITO perfil navios.quatro servidor ponta 1.4% 0.474 Long2ObjectLinkedOpenHashMap.get
+LEVE agora-BONITO perfil navios.quatro servidor ponta 1.2% 0.395 Long2ObjectLinkedOpenHashMap$EntryIterator.next
+LEVE agora-BONITO perfil navios.quatro servidor ponta 1.2% 0.395 CallbackInfoReturnable.<init>
+LEVE agora-BONITO perfil navios.quatro servidor ponta 1.0% 0.316 ServerChunkCache.getChunk
+LEVE agora-BONITO perfil navios.quatro servidor ponta 1.0% 0.316 Long2FloatOpenHashMap.containsKey
+LEVE agora-BONITO parte navios.quatro tique amostras 185, do mod 58.4% = 2.726 ms
+LEVE agora-BONITO perfil navios.quatro tique de_quem 51.9% 2.423 minecraft
+LEVE agora-BONITO perfil navios.quatro tique de_quem 40.5% 1.893 sableseas
+LEVE agora-BONITO perfil navios.quatro tique de_quem 5.4% 0.252 dev.ryanhcode.sable
+LEVE agora-BONITO perfil navios.quatro tique de_quem 0.5% 0.025 dev.simulated_team.simulated
+LEVE agora-BONITO perfil navios.quatro tique de_quem 0.5% 0.025 driver
+LEVE agora-BONITO perfil navios.quatro tique de_quem 0.5% 0.025 foundry.veil.impl
+LEVE agora-BONITO perfil navios.quatro tique de_quem 0.5% 0.025 net.neoforged.neoforge
+LEVE agora-BONITO perfil navios.quatro tique entrada 27.0% 1.262 0x00007f3e354667a8.accept
+LEVE agora-BONITO perfil navios.quatro tique entrada 14.6% 0.681 ~ClientLevel.filterAmbientWater
+LEVE agora-BONITO perfil navios.quatro tique entrada 5.4% 0.252 ~Entity.injectDynamicOceanFluidPhysics
+LEVE agora-BONITO perfil navios.quatro tique entrada 2.2% 0.101 0x00007f3e353e9c38.accept
+LEVE agora-BONITO perfil navios.quatro tique entrada 2.2% 0.101 0x00007f3e3531dd50.accept
+LEVE agora-BONITO perfil navios.quatro tique entrada 1.6% 0.076 0x00007f3e353e9e68.accept
+LEVE agora-BONITO perfil navios.quatro tique entrada 1.1% 0.050 ~Entity.injectDynamicOceanIsEyeInFluid
+LEVE agora-BONITO perfil navios.quatro tique entrada 1.1% 0.050 ~ClientLevel.skipEmptyBiomeAmbience
+LEVE agora-BONITO perfil navios.quatro tique entrada 1.1% 0.050 ~Entity.injectDynamicOceanIsInWater
+LEVE agora-BONITO perfil navios.quatro tique entrada 1.1% 0.050 0x00007f3e353e8908.accept
+LEVE agora-BONITO perfil navios.quatro tique entrada 0.5% 0.025 ~ClientboundSableSnapshotDualPacket.ready
+LEVE agora-BONITO perfil navios.quatro tique entrada 0.5% 0.025 ~LivingEntity.injectWaveHydrodynamics
+LEVE agora-BONITO perfil navios.quatro tique metodo 9.7% 0.454 WaterGrid.foam
+LEVE agora-BONITO perfil navios.quatro tique metodo 5.9% 0.278 TrailField.dab
+LEVE agora-BONITO perfil navios.quatro tique metodo 5.4% 0.252 ~Level.oceanWaveFluidState
+LEVE agora-BONITO perfil navios.quatro tique metodo 3.2% 0.151 TrailField$Track.draw
+LEVE agora-BONITO perfil navios.quatro tique metodo 2.7% 0.126 GerstnerOcean.solveRestCoordinates
+LEVE agora-BONITO perfil navios.quatro tique metodo 2.2% 0.101 ~Entity.injectDynamicOceanFluidPhysics
+LEVE agora-BONITO perfil navios.quatro tique metodo 2.2% 0.101 OceanEnvironment.getChunkFactors
+LEVE agora-BONITO perfil navios.quatro tique metodo 2.2% 0.101 WaterGrid.crests
+LEVE agora-BONITO perfil navios.quatro tique metodo 2.2% 0.101 ~ClientLevel.filterAmbientWater
+LEVE agora-BONITO perfil navios.quatro tique metodo 1.6% 0.076 ClientFloodCache.levelAt
+LEVE agora-BONITO perfil navios.quatro tique metodo 1.6% 0.076 TrailField.cell
+LEVE agora-BONITO perfil navios.quatro tique metodo 1.1% 0.050 LavaMask.refresh
+LEVE agora-BONITO perfil navios.quatro tique metodo 1.1% 0.050 MarineAudio.mix
+LEVE agora-BONITO perfil navios.quatro tique metodo 1.1% 0.050 SurfWorld.read
+LEVE agora-BONITO perfil navios.quatro tique metodo 1.1% 0.050 HullInteriorQuery.isDryInterior
+LEVE agora-BONITO perfil navios.quatro tique metodo 1.1% 0.050 HullInteriorManager.blockShape
+LEVE agora-BONITO perfil navios.quatro tique metodo 1.1% 0.050 GerstnerOcean.getHeightAtRest
+LEVE agora-BONITO perfil navios.quatro tique metodo 1.1% 0.050 OceanTrails.tick
+LEVE agora-BONITO perfil navios.quatro tique metodo 0.5% 0.025 ~ClientLevel.lambda$static$0$1
+LEVE agora-BONITO perfil navios.quatro tique metodo 0.5% 0.025 ClientFloodCache.get
+LEVE agora-BONITO perfil navios.quatro tique metodo 0.5% 0.025 SurfColumns.water
+LEVE agora-BONITO perfil navios.quatro tique metodo 0.5% 0.025 WaterBodies.keel
+LEVE agora-BONITO perfil navios.quatro tique metodo 0.5% 0.025 HullTransformMath.worldToLocal
+LEVE agora-BONITO perfil navios.quatro tique metodo 0.5% 0.025 HullInteriorManager.snapshot
+LEVE agora-BONITO perfil navios.quatro tique metodo 0.5% 0.025 SurfColumns.window
+LEVE agora-BONITO perfil navios.quatro tique metodo 0.5% 0.025 HullInteriorQuery.contains
+LEVE agora-BONITO perfil navios.quatro tique metodo 0.5% 0.025 LakeEnclosureScheduler.amplitude
+LEVE agora-BONITO perfil navios.quatro tique metodo 0.5% 0.025 EnclosureMath.interpolateBilinear
+LEVE agora-BONITO perfil navios.quatro tique metodo 0.5% 0.025 OceanNoise.noise2D
+LEVE agora-BONITO perfil navios.quatro tique metodo 0.5% 0.025 WaterGrid.mix
+LEVE agora-BONITO perfil navios.quatro tique metodo 0.5% 0.025 ~ClientboundSableSnapshotDualPacket.ready
+LEVE agora-BONITO perfil navios.quatro tique metodo 0.5% 0.025 HullInteriorManager$Key.equals
+LEVE agora-BONITO perfil navios.quatro tique metodo 0.5% 0.025 HullInteriorQuery.clientHullBounds
+LEVE agora-BONITO perfil navios.quatro tique metodo 0.5% 0.025 OceanEnvironment.scan
+LEVE agora-BONITO perfil navios.quatro tique ponta 9.7% 0.454 WaterGrid.foam
+LEVE agora-BONITO perfil navios.quatro tique ponta 5.9% 0.278 TrailField.dab
+LEVE agora-BONITO perfil navios.quatro tique ponta 5.9% 0.278 Particle.wrapMethod$bnp000$sable$moveWithSubLevels
+LEVE agora-BONITO perfil navios.quatro tique ponta 3.8% 0.177 FlowingFluid.getSource
+LEVE agora-BONITO perfil navios.quatro tique ponta 3.8% 0.177 PalettedContainer.get
+LEVE agora-BONITO perfil navios.quatro tique ponta 3.2% 0.151 LevelChunk.getBlockState
+LEVE agora-BONITO perfil navios.quatro tique ponta 2.7% 0.126 ClientChunkCache$Storage.getChunk
+LEVE agora-BONITO perfil navios.quatro tique ponta 2.7% 0.126 TrailField$Track.draw
+LEVE agora-BONITO perfil navios.quatro tique ponta 2.7% 0.126 GerstnerOcean.solveRestCoordinates
+LEVE agora-BONITO perfil navios.quatro tique ponta 2.2% 0.101 HashMap.getNode
+LEVE agora-BONITO perfil navios.quatro tique ponta 2.2% 0.101 WaterGrid.crests
+LEVE agora-BONITO perfil navios.quatro tique ponta 1.6% 0.076 LinearCongruentialGenerator.next
+LEVE agora-BONITO perfil navios.quatro tique ponta 1.6% 0.076 ArrayDeque.inc
+LEVE agora-BONITO perfil navios.quatro tique ponta 1.6% 0.076 TrailField.cell
+LEVE agora-BONITO parte navios.quatro Sable_Seas_rigging amostras 179, do mod 100.0% = 0.000 ms
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_rigging de_quem 100.0% 0.000 sableseas
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_rigging entrada 100.0% 0.000 0x00007f3e36136c50.run
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_rigging metodo 85.5% 0.000 Particles.constrain
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_rigging metodo 6.1% 0.000 CanvasMesh.integrate
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_rigging metodo 5.6% 0.000 CanvasMesh.solve
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_rigging metodo 1.1% 0.000 Particles.advance
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_rigging metodo 1.1% 0.000 CanvasMesh.normals
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_rigging metodo 0.6% 0.000 LinePhysics$Span.solve
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_rigging ponta 85.5% 0.000 Particles.constrain
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_rigging ponta 6.1% 0.000 CanvasMesh.integrate
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_rigging ponta 5.6% 0.000 CanvasMesh.solve
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_rigging ponta 1.1% 0.000 Particles.advance
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_rigging ponta 1.1% 0.000 CanvasMesh.normals
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_rigging ponta 0.6% 0.000 LinePhysics$Span.solve
+LEVE agora-BONITO parte navios.quatro Sable_Seas_water amostras 129, do mod 97.7% = 0.000 ms
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_water de_quem 97.7% 0.000 sableseas
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_water de_quem 2.3% 0.000 ?
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_water entrada 97.7% 0.000 0x00007f3e360a4878.run
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_water metodo 43.4% 0.000 WaterGrid.fill
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_water metodo 10.1% 0.000 WaterGrid.most
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_water metodo 8.5% 0.000 WaterGrid.run
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_water metodo 5.4% 0.000 WaterGrid.soften
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_water metodo 5.4% 0.000 WaterBodies.part
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_water metodo 3.9% 0.000 WaterBodies.draught
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_water metodo 3.1% 0.000 WaterBodies.one
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_water metodo 3.1% 0.000 WaterGrid.advance
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_water metodo 3.1% 0.000 WaterGrid.find
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_water metodo 3.1% 0.000 WaterGrid.white
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_water metodo 2.3% 0.000 WaterGrid.edges
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_water metodo 2.3% 0.000 WaterGrid.flux
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_water metodo 1.6% 0.000 WaterGrid.add
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_water metodo 0.8% 0.000 WaterGrid.drag
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_water metodo 0.8% 0.000 WaterGrid.press
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_water metodo 0.8% 0.000 WaterGrid.faster
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_water ponta 43.4% 0.000 WaterGrid.fill
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_water ponta 10.1% 0.000 WaterGrid.most
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_water ponta 8.5% 0.000 WaterGrid.run
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_water ponta 5.4% 0.000 WaterGrid.soften
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_water ponta 5.4% 0.000 WaterBodies.part
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_water ponta 3.9% 0.000 WaterBodies.draught
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_water ponta 3.1% 0.000 WaterBodies.one
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_water ponta 3.1% 0.000 WaterGrid.advance
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_water ponta 3.1% 0.000 WaterGrid.white
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_water ponta 3.1% 0.000 Long2ObjectOpenHashMap.get
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_water ponta 2.3% 0.000 WaterGrid.edges
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_water ponta 2.3% 0.000 WaterGrid.flux
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_water ponta 1.6% 0.000 WaterGrid.add
+LEVE agora-BONITO perfil navios.quatro Sable_Seas_water ponta 0.8% 0.000 ThreadPoolExecutor.runWorker
+LEVE agora-BONITO bytes navios.quatro Render_thread 1.91 MB/s ~Entity.injectDynamicOceanFluidPhysics
+LEVE agora-BONITO bytes navios.quatro Render_thread 1.21 MB/s RigLayout.column
+LEVE agora-BONITO bytes navios.quatro Render_thread 1.16 MB/s ~ClientLevel.filterAmbientWater
+LEVE agora-BONITO bytes navios.quatro Render_thread 0.97 MB/s RigBlock.getShape
+LEVE agora-BONITO bytes navios.quatro Render_thread 0.96 MB/s RigRenderer.render
+LEVE agora-BONITO bytes navios.quatro Render_thread 0.65 MB/s ~Level.oceanWaveFluidState
+LEVE agora-BONITO bytes navios.quatro Render_thread 0.57 MB/s FloodIngressRenderer$Surface.<init>
+LEVE agora-BONITO bytes navios.quatro Render_thread 0.54 MB/s RigLayout.inspect
+LEVE agora-BONITO bytes navios.quatro Render_thread 0.30 MB/s ~ClientLevel.skipEmptyBiomeAmbience
+LEVE agora-BONITO bytes navios.quatro Render_thread 0.29 MB/s OceanRenderer.sampleWaterLight
+LEVE agora-BONITO bytes navios.quatro Render_thread 0.25 MB/s MarineViewRenderer.glassBoxes
+LEVE agora-BONITO bytes navios.quatro Render_thread 0.19 MB/s DeckWheelRenderer.draw
+LEVE agora-BONITO bytes navios.quatro Server_thread 1.43 MB/s ShipFloodManager.syncNearby
+LEVE agora-BONITO bytes navios.quatro Server_thread 1.40 MB/s ~Entity.injectDynamicOceanFluidPhysics
+LEVE agora-BONITO bytes navios.quatro Server_thread 1.18 MB/s CoastalWaveField.tick
+LEVE agora-BONITO bytes navios.quatro Server_thread 0.96 MB/s SeaField.at
+LEVE agora-BONITO bytes navios.quatro Server_thread 0.70 MB/s RigBlock.getShape
+LEVE agora-BONITO bytes navios.quatro Server_thread 0.68 MB/s Sailor.hold
+LEVE agora-BONITO bytes navios.quatro Server_thread 0.67 MB/s SeaSwell.live
+LEVE agora-BONITO bytes navios.quatro Server_thread 0.57 MB/s HullShape.<init>
+LEVE agora-BONITO bytes navios.quatro Server_thread 0.49 MB/s Station$Winch.condition
+LEVE agora-BONITO bytes navios.quatro Server_thread 0.33 MB/s GerstnerOcean.sampleRest
+LEVE agora-BONITO bytes navios.quatro Server_thread 0.33 MB/s GerstnerOcean.dampSample
+LEVE agora-BONITO bytes navios.quatro Server_thread 0.31 MB/s FloodGrid.snapshot
+LEVE agora-BONITO memoria navios heap 1101.3 MB, fora 322.7 MB, buffers 11.5 MB, processo 3987 MB
+LEVE agora-BONITO memoria navios objetos do mod 3050K; maiores [[B 256608K, [Ljava.lang.Object; 94071K, [I 59027K, [J 57572K, [F 32792K, [D 28593K, java.util.HashMap$Node 23526K, java.lang.String 23275K, [Ljdk.internal.vm.FillerElement; 16405K, net.minecraft.client.renderer.block.model.multipart.KeyValueCondition$$Lambda/0x00007f3e35a3a9e0 15791K, net.minecraft.world.phys.shapes.SubShape 15726K, com.google.common.collect.ImmutableMapEntry 14807K, net.minecraft.client.renderer.block.model.BakedQuad 13686K, java.util.ArrayList 12958K]
+LEVE agora-BONITO texturas do mod 15.7 MB de 75.1 MB; [dynamic/wave_runoff 6142K, textures/ocean/foam.png 4096K, dynamic/surf_foam 1365K, dynamic/wave_mist_cards+dynamic/wave_wet_cards 1024K, textures/environment/rim_foam.png+textures/environment/rim_sheet.png 768K, minecraft:dynamic/sableseas_canvas_8 88K, minecraft:dynamic/sableseas_canvas_5 77K, minecraft:dynamic/sableseas_canvas_10+minecraft:dynamic/sableseas_canvas_11 72K, minecraft:dynamic/sableseas_canvas_14+minecraft:dynamic/sableseas_canvas_3 66K, dynamic/hull_leak_stream 64K, minecraft:dynamic/sableseas_canvas_6+minecraft:dynamic/sableseas_canvas_9+minecraft:dynamic/sableseas_canvas_16 54K, minecraft:dynamic/sableseas_canvas_12+minecraft:dynamic/sableseas_canvas_1 45K, minecraft:dynamic/sableseas_canvas_15+minecraft:dynamic/sableseas_canvas_4 36K, minecraft:dynamic/sableseas_canvas_7 35K, minecraft:dynamic/sableseas_canvas_13+minecraft:dynamic/sableseas_canvas_2 21K]
