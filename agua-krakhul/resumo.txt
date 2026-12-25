@@ -1,252 +1,230 @@
-[01:41:02] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
-[01:41:02] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
-[01:41:03] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
-[01:41:03] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
-[01:41:03] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
-[01:41:03] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
-[01:41:03] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
-[01:41:03] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
-[01:41:03] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
-[01:41:03] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
-[01:41:03] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
-[01:41:03] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
-[01:41:19] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[02:20:35] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[02:20:35] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
+[02:20:35] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[02:20:36] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
+[02:20:36] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
+[02:20:36] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
+[02:20:36] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
+[02:20:36] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
+[02:20:36] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
+[02:20:36] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
+[02:20:36] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
+[02:20:36] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[02:20:49] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
 MONSTROS agua_krakhul mar em BlockPos{x=1866, y=63, z=3}
-MONSTROS agua_krakhul mar acordado em 58 tiques
-MONSTROS agua_krakhul agua 41 pedacos, crista 0.88, 741 us por tique
-MONSTROS agua_krakhul 200 krakhul ato 0 vida 640/640 y 41 mar 63 custo 5us tick 45.4ms jogador 1882, 76, 65 vida 20
-MONSTROS agua_krakhul agua 68 pedacos, crista 0.98, 622 us por tique
-MONSTROS agua_krakhul agua 100 pedacos, crista 1.38, 497 us por tique
-MONSTROS agua_krakhul 300 krakhul ato 1 vida 640/640 y 41 mar 63 custo 12us tick 23.3ms jogador 1882, 76, 65 vida 20
-MONSTROS agua_krakhul agua 140 pedacos, crista 2.55, 491 us por tique
-MONSTROS agua_krakhul agua 183 pedacos, crista 1.12, 461 us por tique
-MONSTROS agua_krakhul foto q0000 fps 8 vertices 7612 desenho 1267us, 37 soltos, 0 formas
-MONSTROS agua_krakhul foto q0001 fps 7 vertices 7612 desenho 1285us, 33 soltos, 0 formas
-MONSTROS agua_krakhul foto q0002 fps 7 vertices 7612 desenho 1291us, 35 soltos, 0 formas
-MONSTROS agua_krakhul foto q0003 fps 7 vertices 7612 desenho 1274us, 35 soltos, 0 formas
-MONSTROS agua_krakhul foto q0004 fps 6 vertices 7612 desenho 1294us, 35 soltos, 0 formas
-MONSTROS agua_krakhul foto q0005 fps 6 vertices 7612 desenho 1319us, 36 soltos, 0 formas
-MONSTROS agua_krakhul foto q0006 fps 6 vertices 7612 desenho 1252us, 34 soltos, 0 formas
-MONSTROS agua_krakhul foto q0007 fps 7 vertices 7612 desenho 1251us, 35 soltos, 0 formas
-MONSTROS agua_krakhul foto q0008 fps 7 vertices 7612 desenho 1310us, 33 soltos, 0 formas
-MONSTROS agua_krakhul foto q0009 fps 7 vertices 7612 desenho 1313us, 32 soltos, 0 formas
-MONSTROS agua_krakhul foto q0010 fps 7 vertices 7612 desenho 1481us, 36 soltos, 0 formas
-MONSTROS agua_krakhul foto q0011 fps 7 vertices 7612 desenho 1297us, 34 soltos, 0 formas
-MONSTROS agua_krakhul foto q0012 fps 7 vertices 7612 desenho 1344us, 33 soltos, 0 formas
-MONSTROS agua_krakhul foto q0013 fps 7 vertices 7612 desenho 1285us, 39 soltos, 0 formas
-MONSTROS agua_krakhul foto q0014 fps 7 vertices 7612 desenho 1420us, 38 soltos, 0 formas
-MONSTROS agua_krakhul foto q0015 fps 7 vertices 7612 desenho 1298us, 40 soltos, 0 formas
-MONSTROS agua_krakhul foto q0016 fps 7 vertices 7612 desenho 1265us, 40 soltos, 0 formas
-MONSTROS agua_krakhul foto q0017 fps 7 vertices 7612 desenho 1242us, 46 soltos, 0 formas
-MONSTROS agua_krakhul foto q0018 fps 7 vertices 7612 desenho 1293us, 55 soltos, 0 formas
-MONSTROS agua_krakhul agua 217 pedacos, crista 1.57, 525 us por tique
-MONSTROS agua_krakhul 400 krakhul ato 2 vida 640/640 y 41 mar 64 custo 32us tick 21.7ms jogador 1882, 76, 65 vida 20
-MONSTROS agua_krakhul foto q0019 fps 6 vertices 7612 desenho 1265us, 60 soltos, 0 formas
-MONSTROS agua_krakhul foto q0020 fps 6 vertices 7612 desenho 1295us, 71 soltos, 0 formas
-MONSTROS agua_krakhul foto q0021 fps 6 vertices 7612 desenho 1242us, 79 soltos, 0 formas
-MONSTROS agua_krakhul foto q0022 fps 7 vertices 7612 desenho 2292us, 91 soltos, 0 formas
-MONSTROS agua_krakhul foto q0023 fps 7 vertices 7612 desenho 1337us, 101 soltos, 0 formas
-MONSTROS agua_krakhul foto q0024 fps 7 vertices 7612 desenho 1309us, 111 soltos, 0 formas
-MONSTROS agua_krakhul foto q0025 fps 7 vertices 7612 desenho 1347us, 119 soltos, 0 formas
-MONSTROS agua_krakhul foto q0026 fps 7 vertices 7612 desenho 1281us, 128 soltos, 0 formas
-MONSTROS agua_krakhul foto q0027 fps 7 vertices 7612 desenho 1335us, 136 soltos, 0 formas
-MONSTROS agua_krakhul foto q0028 fps 7 vertices 7612 desenho 1377us, 141 soltos, 0 formas
-MONSTROS agua_krakhul foto q0029 fps 7 vertices 7612 desenho 1263us, 144 soltos, 0 formas
-MONSTROS agua_krakhul foto q0030 fps 7 vertices 7612 desenho 1350us, 145 soltos, 0 formas
-MONSTROS agua_krakhul foto q0031 fps 6 vertices 7612 desenho 1317us, 146 soltos, 0 formas
-MONSTROS agua_krakhul foto q0032 fps 6 vertices 7612 desenho 1355us, 152 soltos, 0 formas
-MONSTROS agua_krakhul foto q0033 fps 6 vertices 7612 desenho 1329us, 146 soltos, 0 formas
-MONSTROS agua_krakhul foto q0034 fps 7 vertices 7612 desenho 1246us, 140 soltos, 0 formas
-MONSTROS agua_krakhul foto q0035 fps 7 vertices 7612 desenho 1288us, 140 soltos, 0 formas
-MONSTROS agua_krakhul foto q0036 fps 7 vertices 7612 desenho 1311us, 144 soltos, 0 formas
-MONSTROS agua_krakhul foto q0037 fps 7 vertices 7612 desenho 1238us, 145 soltos, 0 formas
-MONSTROS agua_krakhul foto q0038 fps 7 vertices 7612 desenho 1274us, 152 soltos, 0 formas
-MONSTROS agua_krakhul foto q0039 fps 7 vertices 7612 desenho 1304us, 143 soltos, 0 formas
-MONSTROS agua_krakhul foto q0040 fps 6 vertices 7612 desenho 1319us, 140 soltos, 0 formas
-MONSTROS agua_krakhul foto q0041 fps 6 vertices 7612 desenho 1302us, 139 soltos, 0 formas
-MONSTROS agua_krakhul foto q0042 fps 6 vertices 7612 desenho 1322us, 135 soltos, 0 formas
-MONSTROS agua_krakhul foto q0043 fps 7 vertices 7612 desenho 1253us, 129 soltos, 0 formas
-MONSTROS agua_krakhul foto q0044 fps 7 vertices 7612 desenho 1190us, 125 soltos, 0 formas
-MONSTROS agua_krakhul foto q0045 fps 7 vertices 7612 desenho 1284us, 124 soltos, 0 formas
-MONSTROS agua_krakhul foto q0046 fps 7 vertices 7612 desenho 1295us, 118 soltos, 0 formas
-MONSTROS agua_krakhul foto q0047 fps 7 vertices 7612 desenho 1254us, 113 soltos, 0 formas
-MONSTROS agua_krakhul foto q0048 fps 7 vertices 7612 desenho 1244us, 114 soltos, 0 formas
-MONSTROS agua_krakhul foto q0049 fps 6 vertices 7612 desenho 1302us, 114 soltos, 0 formas
-MONSTROS agua_krakhul foto q0050 fps 6 vertices 7612 desenho 1349us, 112 soltos, 0 formas
-MONSTROS agua_krakhul foto q0051 fps 6 vertices 7612 desenho 1279us, 114 soltos, 0 formas
-MONSTROS agua_krakhul foto q0052 fps 7 vertices 7612 desenho 1286us, 117 soltos, 0 formas
-MONSTROS agua_krakhul foto q0053 fps 7 vertices 7612 desenho 1268us, 109 soltos, 0 formas
-MONSTROS agua_krakhul foto q0054 fps 7 vertices 7612 desenho 1290us, 107 soltos, 0 formas
-MONSTROS agua_krakhul foto q0055 fps 8 vertices 7612 desenho 1264us, 99 soltos, 0 formas
-MONSTROS agua_krakhul foto q0056 fps 8 vertices 7612 desenho 1247us, 96 soltos, 0 formas
-MONSTROS agua_krakhul foto q0057 fps 8 vertices 7612 desenho 1286us, 95 soltos, 0 formas
-MONSTROS agua_krakhul foto q0058 fps 6 vertices 7612 desenho 1286us, 94 soltos, 0 formas
-MONSTROS agua_krakhul foto q0059 fps 6 vertices 7612 desenho 1278us, 95 soltos, 0 formas
-MONSTROS agua_krakhul agua 238 pedacos, crista 1.67, 564 us por tique
-MONSTROS agua_krakhul foto q0060 fps 6 vertices 7612 desenho 1319us, 101 soltos, 0 formas
-MONSTROS agua_krakhul foto q0061 fps 6 vertices 7612 desenho 1313us, 101 soltos, 0 formas
-MONSTROS agua_krakhul foto q0062 fps 6 vertices 7612 desenho 1324us, 98 soltos, 0 formas
-MONSTROS agua_krakhul foto q0063 fps 6 vertices 7612 desenho 5316us, 103 soltos, 0 formas
-MONSTROS agua_krakhul foto q0064 fps 7 vertices 7612 desenho 1297us, 102 soltos, 0 formas
-MONSTROS agua_krakhul foto q0065 fps 7 vertices 7612 desenho 1335us, 104 soltos, 0 formas
-MONSTROS agua_krakhul foto q0066 fps 7 vertices 7612 desenho 1326us, 103 soltos, 0 formas
-MONSTROS agua_krakhul foto q0067 fps 7 vertices 7612 desenho 1311us, 99 soltos, 0 formas
-MONSTROS agua_krakhul foto q0068 fps 7 vertices 7612 desenho 1268us, 102 soltos, 0 formas
-MONSTROS agua_krakhul foto q0069 fps 7 vertices 7612 desenho 1247us, 102 soltos, 0 formas
-MONSTROS agua_krakhul foto q0070 fps 7 vertices 7612 desenho 1314us, 98 soltos, 0 formas
-MONSTROS agua_krakhul foto q0071 fps 7 vertices 7612 desenho 1311us, 95 soltos, 0 formas
-MONSTROS agua_krakhul foto q0072 fps 7 vertices 7612 desenho 1313us, 101 soltos, 0 formas
-MONSTROS agua_krakhul foto q0073 fps 6 vertices 7612 desenho 1332us, 110 soltos, 0 formas
-MONSTROS agua_krakhul foto q0074 fps 6 vertices 7612 desenho 1248us, 117 soltos, 0 formas
-MONSTROS agua_krakhul foto q0075 fps 6 vertices 7612 desenho 1415us, 121 soltos, 0 formas
-MONSTROS agua_krakhul foto q0076 fps 7 vertices 7612 desenho 1314us, 128 soltos, 0 formas
-MONSTROS agua_krakhul foto q0077 fps 7 vertices 7612 desenho 1383us, 138 soltos, 0 formas
-MONSTROS agua_krakhul foto q0078 fps 7 vertices 7612 desenho 1235us, 142 soltos, 0 formas
-MONSTROS agua_krakhul foto q0079 fps 7 vertices 7612 desenho 1259us, 146 soltos, 0 formas
-MONSTROS agua_krakhul foto q0080 fps 7 vertices 7612 desenho 1152us, 153 soltos, 0 formas
-MONSTROS agua_krakhul foto q0081 fps 7 vertices 7612 desenho 1254us, 165 soltos, 0 formas
-MONSTROS agua_krakhul foto q0082 fps 7 vertices 7612 desenho 1261us, 184 soltos, 0 formas
-MONSTROS agua_krakhul foto q0083 fps 7 vertices 7612 desenho 1268us, 193 soltos, 0 formas
-MONSTROS agua_krakhul foto q0084 fps 7 vertices 7612 desenho 1158us, 208 soltos, 0 formas
-MONSTROS agua_krakhul foto q0085 fps 7 vertices 7612 desenho 1295us, 220 soltos, 0 formas
-MONSTROS agua_krakhul foto q0086 fps 7 vertices 7612 desenho 1284us, 229 soltos, 0 formas
-MONSTROS agua_krakhul foto q0087 fps 7 vertices 7612 desenho 1404us, 237 soltos, 0 formas
-MONSTROS agua_krakhul foto q0088 fps 6 vertices 7612 desenho 1358us, 241 soltos, 0 formas
-MONSTROS agua_krakhul foto q0089 fps 6 vertices 7612 desenho 1282us, 245 soltos, 0 formas
-MONSTROS agua_krakhul foto q0090 fps 6 vertices 7612 desenho 1283us, 246 soltos, 0 formas
-MONSTROS agua_krakhul foto q0091 fps 7 vertices 7612 desenho 1327us, 257 soltos, 0 formas
-MONSTROS agua_krakhul foto q0092 fps 7 vertices 7612 desenho 1313us, 253 soltos, 0 formas
-MONSTROS agua_krakhul foto q0093 fps 7 vertices 7612 desenho 1272us, 255 soltos, 0 formas
-MONSTROS agua_krakhul foto q0094 fps 7 vertices 7612 desenho 1207us, 259 soltos, 0 formas
-MONSTROS agua_krakhul foto q0095 fps 7 vertices 7612 desenho 1267us, 264 soltos, 0 formas
-MONSTROS agua_krakhul foto q0096 fps 7 vertices 7612 desenho 1342us, 258 soltos, 0 formas
-MONSTROS agua_krakhul foto q0097 fps 5 vertices 7612 desenho 1355us, 255 soltos, 0 formas
-MONSTROS agua_krakhul foto q0098 fps 5 vertices 7612 desenho 1464us, 246 soltos, 0 formas
-MONSTROS agua_krakhul agua 257 pedacos, crista 2.17, 644 us por tique
-MONSTROS agua_krakhul foto q0099 fps 5 vertices 7612 desenho 1333us, 240 soltos, 0 formas
-MONSTROS agua_krakhul foto q0100 fps 5 vertices 7612 desenho 1299us, 234 soltos, 0 formas
-MONSTROS agua_krakhul foto q0101 fps 5 vertices 7612 desenho 1278us, 231 soltos, 0 formas
-MONSTROS agua_krakhul foto q0102 fps 5 vertices 7612 desenho 1302us, 242 soltos, 0 formas
-MONSTROS agua_krakhul foto q0103 fps 5 vertices 7612 desenho 1315us, 225 soltos, 0 formas
-MONSTROS agua_krakhul foto q0104 fps 5 vertices 7612 desenho 1306us, 218 soltos, 0 formas
-MONSTROS agua_krakhul foto q0105 fps 5 vertices 7612 desenho 1269us, 206 soltos, 0 formas
-MONSTROS agua_krakhul foto q0106 fps 7 vertices 7612 desenho 1275us, 191 soltos, 0 formas
-MONSTROS agua_krakhul foto q0107 fps 7 vertices 7612 desenho 1295us, 188 soltos, 0 formas
-MONSTROS agua_krakhul foto q0108 fps 7 vertices 7612 desenho 1295us, 182 soltos, 0 formas
-MONSTROS agua_krakhul foto q0109 fps 7 vertices 7612 desenho 1311us, 173 soltos, 0 formas
-MONSTROS agua_krakhul foto q0110 fps 7 vertices 7612 desenho 1270us, 162 soltos, 0 formas
-MONSTROS agua_krakhul foto q0111 fps 7 vertices 7612 desenho 1264us, 160 soltos, 0 formas
-MONSTROS agua_krakhul foto q0112 fps 5 vertices 7612 desenho 1278us, 151 soltos, 0 formas
-MONSTROS agua_krakhul foto q0113 fps 5 vertices 7612 desenho 1237us, 145 soltos, 0 formas
-MONSTROS agua_krakhul foto q0114 fps 5 vertices 7612 desenho 1313us, 143 soltos, 0 formas
-MONSTROS agua_krakhul foto q0115 fps 6 vertices 7612 desenho 2597us, 142 soltos, 0 formas
-MONSTROS agua_krakhul foto q0116 fps 6 vertices 7612 desenho 1285us, 142 soltos, 0 formas
-MONSTROS agua_krakhul foto q0117 fps 6 vertices 7612 desenho 1268us, 133 soltos, 0 formas
-MONSTROS agua_krakhul foto q0118 fps 7 vertices 7612 desenho 3951us, 129 soltos, 0 formas
-MONSTROS agua_krakhul 500 krakhul ato 2 vida 640/640 y 41 mar 63 custo 23us tick 24.9ms jogador 1882, 76, 65 vida 20
-MONSTROS agua_krakhul foto q0119 fps 7 vertices 7612 desenho 1298us, 130 soltos, 0 formas
-MONSTROS agua_krakhul foto q0120 fps 7 vertices 7612 desenho 1267us, 122 soltos, 0 formas
-MONSTROS agua_krakhul foto q0121 fps 7 vertices 7612 desenho 1282us, 125 soltos, 0 formas
-MONSTROS agua_krakhul foto q0122 fps 7 vertices 7612 desenho 1257us, 117 soltos, 0 formas
-MONSTROS agua_krakhul foto q0123 fps 7 vertices 7612 desenho 1357us, 113 soltos, 0 formas
-MONSTROS agua_krakhul foto q0124 fps 7 vertices 7612 desenho 1275us, 109 soltos, 0 formas
-MONSTROS agua_krakhul foto q0125 fps 7 vertices 7612 desenho 1268us, 103 soltos, 0 formas
-MONSTROS agua_krakhul foto q0126 fps 7 vertices 7612 desenho 1268us, 97 soltos, 0 formas
-MONSTROS agua_krakhul foto q0127 fps 7 vertices 7612 desenho 1305us, 99 soltos, 0 formas
-MONSTROS agua_krakhul foto q0128 fps 7 vertices 7612 desenho 1342us, 106 soltos, 0 formas
-MONSTROS agua_krakhul foto q0129 fps 7 vertices 7612 desenho 1425us, 106 soltos, 0 formas
-MONSTROS agua_krakhul foto q0130 fps 6 vertices 7612 desenho 1254us, 114 soltos, 0 formas
-MONSTROS agua_krakhul foto q0131 fps 6 vertices 7612 desenho 1275us, 115 soltos, 0 formas
-MONSTROS agua_krakhul foto q0132 fps 6 vertices 7612 desenho 1306us, 112 soltos, 0 formas
-MONSTROS agua_krakhul foto q0133 fps 7 vertices 7612 desenho 1229us, 115 soltos, 0 formas
-MONSTROS agua_krakhul foto q0134 fps 7 vertices 7612 desenho 1623us, 115 soltos, 0 formas
-MONSTROS agua_krakhul foto q0135 fps 7 vertices 7612 desenho 1228us, 119 soltos, 0 formas
-MONSTROS agua_krakhul foto q0136 fps 7 vertices 7612 desenho 6889us, 127 soltos, 0 formas
-MONSTROS agua_krakhul foto q0137 fps 7 vertices 7612 desenho 1299us, 142 soltos, 0 formas
-MONSTROS agua_krakhul foto q0138 fps 7 vertices 7612 desenho 1285us, 155 soltos, 0 formas
-MONSTROS agua_krakhul foto q0139 fps 8 vertices 7612 desenho 1905us, 174 soltos, 0 formas
-MONSTROS agua_krakhul agua 276 pedacos, crista 1.67, 842 us por tique
-MONSTROS agua_krakhul foto q0140 fps 8 vertices 7612 desenho 1207us, 187 soltos, 0 formas
-MONSTROS agua_krakhul foto q0141 fps 8 vertices 7612 desenho 1243us, 198 soltos, 0 formas
-MONSTROS agua_krakhul foto q0142 fps 7 vertices 7612 desenho 1247us, 200 soltos, 0 formas
-MONSTROS agua_krakhul foto q0143 fps 7 vertices 7612 desenho 1292us, 217 soltos, 0 formas
-MONSTROS agua_krakhul foto q0144 fps 7 vertices 7612 desenho 1285us, 233 soltos, 0 formas
-MONSTROS agua_krakhul foto q0145 fps 6 vertices 7612 desenho 1272us, 253 soltos, 0 formas
-MONSTROS agua_krakhul foto q0146 fps 6 vertices 7612 desenho 1268us, 273 soltos, 0 formas
-MONSTROS agua_krakhul foto q0147 fps 6 vertices 7612 desenho 1271us, 282 soltos, 0 formas
-MONSTROS agua_krakhul foto q0148 fps 7 vertices 7612 desenho 1297us, 294 soltos, 0 formas
-MONSTROS agua_krakhul foto q0149 fps 7 vertices 7612 desenho 4397us, 307 soltos, 0 formas
-MONSTROS agua_krakhul foto q0150 fps 7 vertices 7612 desenho 1298us, 307 soltos, 0 formas
-MONSTROS agua_krakhul foto q0151 fps 7 vertices 7612 desenho 1289us, 314 soltos, 0 formas
-MONSTROS agua_krakhul foto q0152 fps 6 vertices 7612 desenho 4330us, 307 soltos, 0 formas
-MONSTROS agua_krakhul foto q0153 fps 6 vertices 7612 desenho 1295us, 306 soltos, 0 formas
-MONSTROS agua_krakhul foto q0154 fps 5 vertices 7612 desenho 4310us, 299 soltos, 0 formas
-MONSTROS agua_krakhul foto q0155 fps 5 vertices 7612 desenho 1298us, 299 soltos, 0 formas
-MONSTROS agua_krakhul foto q0156 fps 5 vertices 7612 desenho 1295us, 301 soltos, 0 formas
-MONSTROS agua_krakhul foto q0157 fps 5 vertices 7612 desenho 1275us, 292 soltos, 0 formas
-MONSTROS agua_krakhul foto q0158 fps 5 vertices 7612 desenho 1308us, 292 soltos, 0 formas
-MONSTROS agua_krakhul foto q0159 fps 5 vertices 7612 desenho 1233us, 286 soltos, 0 formas
-MONSTROS agua_krakhul foto q0160 fps 5 vertices 7612 desenho 4341us, 274 soltos, 0 formas
-MONSTROS agua_krakhul foto q0161 fps 5 vertices 7612 desenho 1261us, 270 soltos, 0 formas
-MONSTROS agua_krakhul foto q0162 fps 5 vertices 7612 desenho 1302us, 288 soltos, 0 formas
-MONSTROS agua_krakhul foto q0163 fps 6 vertices 7612 desenho 1273us, 273 soltos, 0 formas
-MONSTROS agua_krakhul foto q0164 fps 6 vertices 7612 desenho 1474us, 273 soltos, 0 formas
-MONSTROS agua_krakhul foto q0165 fps 4 vertices 7612 desenho 1288us, 274 soltos, 0 formas
-MONSTROS agua_krakhul foto q0166 fps 4 vertices 7612 desenho 1383us, 274 soltos, 0 formas
-MONSTROS agua_krakhul foto q0167 fps 4 vertices 7612 desenho 2269us, 270 soltos, 0 formas
-MONSTROS agua_krakhul foto q0168 fps 4 vertices 7612 desenho 1247us, 261 soltos, 0 formas
-MONSTROS agua_krakhul foto q0169 fps 7 vertices 7612 desenho 1228us, 252 soltos, 0 formas
-MONSTROS agua_krakhul foto q0170 fps 7 vertices 7612 desenho 1234us, 247 soltos, 0 formas
-MONSTROS agua_krakhul foto q0171 fps 7 vertices 7612 desenho 1267us, 239 soltos, 0 formas
-MONSTROS agua_krakhul foto q0172 fps 6 vertices 7612 desenho 1241us, 235 soltos, 0 formas
-MONSTROS agua_krakhul foto q0173 fps 6 vertices 7612 desenho 1118us, 229 soltos, 0 formas
-MONSTROS agua_krakhul foto q0174 fps 6 vertices 7612 desenho 1492us, 227 soltos, 0 formas
-MONSTROS agua_krakhul foto q0175 fps 7 vertices 7612 desenho 1328us, 226 soltos, 0 formas
-MONSTROS agua_krakhul foto q0176 fps 7 vertices 7612 desenho 1224us, 219 soltos, 0 formas
-MONSTROS agua_krakhul foto q0177 fps 7 vertices 7612 desenho 1284us, 207 soltos, 0 formas
-MONSTROS agua_krakhul foto q0178 fps 7 vertices 7612 desenho 1271us, 204 soltos, 0 formas
-MONSTROS agua_krakhul foto q0179 fps 7 vertices 7612 desenho 1266us, 204 soltos, 0 formas
-MONSTROS agua_krakhul agua 305 pedacos, crista 1.43, 984 us por tique
-MONSTROS agua_krakhul foto q0180 fps 7 vertices 7612 desenho 1355us, 195 soltos, 0 formas
-MONSTROS agua_krakhul foto q0181 fps 6 vertices 7612 desenho 1280us, 189 soltos, 0 formas
-MONSTROS agua_krakhul foto q0182 fps 6 vertices 7612 desenho 1273us, 186 soltos, 0 formas
-MONSTROS agua_krakhul foto q0183 fps 6 vertices 7612 desenho 1313us, 183 soltos, 0 formas
-MONSTROS agua_krakhul foto q0184 fps 7 vertices 7612 desenho 1298us, 175 soltos, 0 formas
-MONSTROS agua_krakhul foto q0185 fps 7 vertices 7612 desenho 1251us, 169 soltos, 0 formas
-MONSTROS agua_krakhul foto q0186 fps 7 vertices 7612 desenho 1328us, 165 soltos, 0 formas
-MONSTROS agua_krakhul foto q0187 fps 7 vertices 7612 desenho 1267us, 164 soltos, 0 formas
-MONSTROS agua_krakhul foto q0188 fps 7 vertices 7612 desenho 1319us, 163 soltos, 0 formas
-MONSTROS agua_krakhul foto q0189 fps 7 vertices 7612 desenho 1256us, 157 soltos, 0 formas
-MONSTROS agua_krakhul foto q0190 fps 6 vertices 7612 desenho 1316us, 157 soltos, 0 formas
-MONSTROS agua_krakhul foto q0191 fps 6 vertices 7612 desenho 1280us, 161 soltos, 0 formas
-MONSTROS agua_krakhul foto q0192 fps 6 vertices 7612 desenho 1274us, 162 soltos, 0 formas
-MONSTROS agua_krakhul foto q0193 fps 7 vertices 7612 desenho 1264us, 162 soltos, 0 formas
-MONSTROS agua_krakhul foto q0194 fps 7 vertices 7612 desenho 1302us, 155 soltos, 0 formas
-MONSTROS agua_krakhul foto q0195 fps 7 vertices 7612 desenho 1205us, 151 soltos, 0 formas
-MONSTROS agua_krakhul foto q0196 fps 7 vertices 7612 desenho 1312us, 150 soltos, 0 formas
-MONSTROS agua_krakhul foto q0197 fps 7 vertices 7612 desenho 1252us, 149 soltos, 0 formas
-MONSTROS agua_krakhul foto q0198 fps 7 vertices 7612 desenho 1210us, 151 soltos, 0 formas
-MONSTROS agua_krakhul foto q0199 fps 7 vertices 7612 desenho 1290us, 160 soltos, 0 formas
-MONSTROS agua_krakhul foto q0200 fps 7 vertices 7612 desenho 1309us, 158 soltos, 0 formas
-MONSTROS agua_krakhul foto q0201 fps 7 vertices 7612 desenho 1248us, 152 soltos, 0 formas
-MONSTROS agua_krakhul foto q0202 fps 6 vertices 7612 desenho 1272us, 155 soltos, 0 formas
-MONSTROS agua_krakhul foto q0203 fps 6 vertices 7612 desenho 1288us, 152 soltos, 0 formas
-MONSTROS agua_krakhul foto q0204 fps 6 vertices 7612 desenho 1329us, 154 soltos, 0 formas
-MONSTROS agua_krakhul foto q0205 fps 7 vertices 7612 desenho 1300us, 154 soltos, 0 formas
-MONSTROS agua_krakhul foto q0206 fps 7 vertices 7612 desenho 1299us, 156 soltos, 0 formas
-MONSTROS agua_krakhul foto q0207 fps 7 vertices 7612 desenho 1283us, 155 soltos, 0 formas
-MONSTROS agua_krakhul foto q0208 fps 6 vertices 7612 desenho 1297us, 154 soltos, 0 formas
-MONSTROS agua_krakhul foto q0209 fps 6 vertices 7612 desenho 1271us, 151 soltos, 0 formas
-MONSTROS agua_krakhul foto q0210 fps 6 vertices 7612 desenho 1280us, 148 soltos, 0 formas
-MONSTROS agua_krakhul foto q0211 fps 7 vertices 7612 desenho 1274us, 148 soltos, 0 formas
-MONSTROS agua_krakhul foto q0212 fps 7 vertices 7612 desenho 1319us, 147 soltos, 0 formas
-MONSTROS agua_krakhul foto q0213 fps 7 vertices 7612 desenho 1322us, 140 soltos, 0 formas
-MONSTROS agua_krakhul foto q0214 fps 7 vertices 7612 desenho 1304us, 134 soltos, 0 formas
-MONSTROS agua_krakhul foto q0215 fps 7 vertices 7612 desenho 1268us, 134 soltos, 0 formas
-MONSTROS agua_krakhul foto q0216 fps 7 vertices 7612 desenho 1335us, 129 soltos, 0 formas
-MONSTROS agua_krakhul foto q0217 fps 7 vertices 7612 desenho 1282us, 130 soltos, 0 formas
-MONSTROS agua_krakhul foto q0218 fps 7 vertices 7612 desenho 1279us, 127 soltos, 0 formas
-MONSTROS agua_krakhul agua 319 pedacos, crista 1.27, 1018 us por tique
-MONSTROS agua_krakhul 600 krakhul ato 2 vida 640/640 y 40 mar 63 custo 4us tick 25.8ms jogador 1882, 76, 65 vida 20
-MONSTROS agua_krakhul foto q0219 fps 7 vertices 7612 desenho 1290us, 127 soltos, 0 formas
-MONSTROS agua_krakhul PASS o golpe empurra o corsario (foi ate 12.9 blocos pra longe e inclinou ate 27 graus)
+MONSTROS agua_krakhul mar acordado em 206 tiques
+MONSTROS agua_krakhul agua 42 pedacos, crista 1.14, 710 us por tique
+MONSTROS agua_krakhul 200 krakhul ato 0 vida 640/640 y 41 mar 64 custo 4us tick 40.5ms jogador 1882, 76, 65 vida 20
+MONSTROS agua_krakhul agua 69 pedacos, crista 0.70, 665 us por tique
+MONSTROS agua_krakhul agua 103 pedacos, crista 0.82, 633 us por tique
+MONSTROS agua_krakhul 300 krakhul ato 1 vida 640/640 y 41 mar 63 custo 9us tick 20.5ms jogador 1882, 76, 65 vida 20
+MONSTROS agua_krakhul agua 140 pedacos, crista 2.44, 478 us por tique
+MONSTROS agua_krakhul agua 186 pedacos, crista 1.10, 550 us por tique
+MONSTROS agua_krakhul foto q0000 fps 10 vertices 7612 desenho 1053us, 39 soltos, 0 formas
+MONSTROS agua_krakhul foto q0001 fps 9 vertices 7612 desenho 1045us, 40 soltos, 0 formas
+MONSTROS agua_krakhul foto q0002 fps 9 vertices 7612 desenho 1051us, 43 soltos, 0 formas
+MONSTROS agua_krakhul foto q0003 fps 9 vertices 7612 desenho 1054us, 44 soltos, 0 formas
+MONSTROS agua_krakhul foto q0004 fps 9 vertices 7612 desenho 1055us, 45 soltos, 0 formas
+MONSTROS agua_krakhul foto q0005 fps 9 vertices 7612 desenho 697us, 46 soltos, 0 formas
+MONSTROS agua_krakhul foto q0006 fps 8 vertices 7612 desenho 1042us, 46 soltos, 0 formas
+MONSTROS agua_krakhul foto q0007 fps 8 vertices 7612 desenho 943us, 47 soltos, 0 formas
+MONSTROS agua_krakhul foto q0008 fps 8 vertices 7612 desenho 2398us, 45 soltos, 0 formas
+MONSTROS agua_krakhul foto q0009 fps 8 vertices 7612 desenho 1047us, 47 soltos, 0 formas
+MONSTROS agua_krakhul foto q0010 fps 9 vertices 7612 desenho 1052us, 47 soltos, 0 formas
+MONSTROS agua_krakhul foto q0011 fps 9 vertices 7612 desenho 1056us, 45 soltos, 0 formas
+MONSTROS agua_krakhul foto q0012 fps 8 vertices 7612 desenho 1044us, 45 soltos, 0 formas
+MONSTROS agua_krakhul foto q0013 fps 8 vertices 7612 desenho 1042us, 45 soltos, 0 formas
+MONSTROS agua_krakhul foto q0014 fps 8 vertices 7612 desenho 1040us, 44 soltos, 0 formas
+MONSTROS agua_krakhul foto q0016 fps 9 vertices 7612 desenho 1057us, 57 soltos, 0 formas
+MONSTROS agua_krakhul foto q0017 fps 9 vertices 7612 desenho 1041us, 55 soltos, 0 formas
+MONSTROS agua_krakhul foto q0018 fps 9 vertices 7612 desenho 1026us, 57 soltos, 0 formas
+MONSTROS agua_krakhul foto q0019 fps 9 vertices 7612 desenho 1044us, 58 soltos, 0 formas
+MONSTROS agua_krakhul agua 224 pedacos, crista 1.65, 710 us por tique
+MONSTROS agua_krakhul 400 krakhul ato 2 vida 640/640 y 41 mar 63 custo 15us tick 16.9ms jogador 1882, 76, 65 vida 20
+MONSTROS agua_krakhul foto q0020 fps 9 vertices 7612 desenho 1023us, 63 soltos, 0 formas
+MONSTROS agua_krakhul foto q0022 fps 9 vertices 7612 desenho 1047us, 70 soltos, 0 formas
+MONSTROS agua_krakhul foto q0024 fps 9 vertices 7612 desenho 1047us, 89 soltos, 0 formas
+MONSTROS agua_krakhul foto q0025 fps 9 vertices 7612 desenho 1054us, 95 soltos, 0 formas
+MONSTROS agua_krakhul foto q0026 fps 9 vertices 7612 desenho 991us, 101 soltos, 0 formas
+MONSTROS agua_krakhul foto q0027 fps 9 vertices 7612 desenho 1053us, 101 soltos, 0 formas
+MONSTROS agua_krakhul foto q0028 fps 9 vertices 7612 desenho 999us, 103 soltos, 0 formas
+MONSTROS agua_krakhul foto q0029 fps 9 vertices 7612 desenho 1055us, 105 soltos, 0 formas
+MONSTROS agua_krakhul foto q0030 fps 8 vertices 7612 desenho 1062us, 107 soltos, 0 formas
+MONSTROS agua_krakhul foto q0031 fps 8 vertices 7612 desenho 1032us, 115 soltos, 0 formas
+MONSTROS agua_krakhul foto q0033 fps 9 vertices 7612 desenho 1042us, 113 soltos, 0 formas
+MONSTROS agua_krakhul foto q0034 fps 9 vertices 7612 desenho 1050us, 110 soltos, 0 formas
+MONSTROS agua_krakhul foto q0035 fps 9 vertices 7612 desenho 1047us, 108 soltos, 0 formas
+MONSTROS agua_krakhul foto q0036 fps 9 vertices 7612 desenho 1048us, 105 soltos, 0 formas
+MONSTROS agua_krakhul foto q0037 fps 9 vertices 7612 desenho 1048us, 107 soltos, 0 formas
+MONSTROS agua_krakhul foto q0038 fps 9 vertices 7612 desenho 1046us, 105 soltos, 0 formas
+MONSTROS agua_krakhul foto q0039 fps 9 vertices 7612 desenho 1068us, 100 soltos, 0 formas
+MONSTROS agua_krakhul foto q0040 fps 9 vertices 7612 desenho 1032us, 96 soltos, 0 formas
+MONSTROS agua_krakhul foto q0041 fps 9 vertices 7612 desenho 1784us, 97 soltos, 0 formas
+MONSTROS agua_krakhul foto q0042 fps 9 vertices 7612 desenho 1054us, 95 soltos, 0 formas
+MONSTROS agua_krakhul foto q0043 fps 8 vertices 7612 desenho 1047us, 93 soltos, 0 formas
+MONSTROS agua_krakhul foto q0044 fps 8 vertices 7612 desenho 1039us, 92 soltos, 0 formas
+MONSTROS agua_krakhul foto q0045 fps 8 vertices 7612 desenho 1052us, 86 soltos, 0 formas
+MONSTROS agua_krakhul foto q0046 fps 8 vertices 7612 desenho 1050us, 86 soltos, 0 formas
+MONSTROS agua_krakhul foto q0047 fps 8 vertices 7612 desenho 1057us, 84 soltos, 0 formas
+MONSTROS agua_krakhul foto q0048 fps 8 vertices 7612 desenho 1044us, 81 soltos, 0 formas
+MONSTROS agua_krakhul foto q0049 fps 9 vertices 7612 desenho 1052us, 82 soltos, 0 formas
+MONSTROS agua_krakhul foto q0050 fps 9 vertices 7612 desenho 1040us, 81 soltos, 0 formas
+MONSTROS agua_krakhul foto q0051 fps 9 vertices 7612 desenho 1041us, 76 soltos, 0 formas
+MONSTROS agua_krakhul foto q0052 fps 9 vertices 7612 desenho 1043us, 75 soltos, 0 formas
+MONSTROS agua_krakhul foto q0053 fps 9 vertices 7612 desenho 2029us, 75 soltos, 0 formas
+MONSTROS agua_krakhul foto q0054 fps 8 vertices 7612 desenho 1041us, 71 soltos, 0 formas
+MONSTROS agua_krakhul foto q0055 fps 8 vertices 7612 desenho 1053us, 69 soltos, 0 formas
+MONSTROS agua_krakhul foto q0056 fps 8 vertices 7612 desenho 1051us, 68 soltos, 0 formas
+MONSTROS agua_krakhul foto q0058 fps 9 vertices 7612 desenho 1052us, 66 soltos, 0 formas
+MONSTROS agua_krakhul foto q0059 fps 9 vertices 7612 desenho 1041us, 66 soltos, 0 formas
+MONSTROS agua_krakhul agua 249 pedacos, crista 1.38, 760 us por tique
+MONSTROS agua_krakhul foto q0060 fps 9 vertices 7612 desenho 1064us, 64 soltos, 0 formas
+MONSTROS agua_krakhul foto q0061 fps 9 vertices 7612 desenho 1090us, 68 soltos, 0 formas
+MONSTROS agua_krakhul foto q0062 fps 9 vertices 7612 desenho 1045us, 69 soltos, 0 formas
+MONSTROS agua_krakhul foto q0063 fps 8 vertices 7612 desenho 1051us, 67 soltos, 0 formas
+MONSTROS agua_krakhul foto q0064 fps 8 vertices 7612 desenho 1040us, 72 soltos, 0 formas
+MONSTROS agua_krakhul foto q0065 fps 8 vertices 7612 desenho 1057us, 69 soltos, 0 formas
+MONSTROS agua_krakhul foto q0066 fps 8 vertices 7612 desenho 1044us, 68 soltos, 0 formas
+MONSTROS agua_krakhul foto q0068 fps 9 vertices 7612 desenho 1061us, 72 soltos, 0 formas
+MONSTROS agua_krakhul foto q0069 fps 9 vertices 7612 desenho 1044us, 73 soltos, 0 formas
+MONSTROS agua_krakhul foto q0071 fps 9 vertices 7612 desenho 1043us, 74 soltos, 0 formas
+MONSTROS agua_krakhul foto q0072 fps 9 vertices 7612 desenho 1000us, 86 soltos, 0 formas
+MONSTROS agua_krakhul foto q0073 fps 10 vertices 7612 desenho 1083us, 86 soltos, 0 formas
+MONSTROS agua_krakhul foto q0074 fps 10 vertices 7612 desenho 1179us, 100 soltos, 0 formas
+MONSTROS agua_krakhul foto q0075 fps 10 vertices 7612 desenho 1102us, 122 soltos, 0 formas
+MONSTROS agua_krakhul foto q0076 fps 9 vertices 7612 desenho 1063us, 129 soltos, 0 formas
+MONSTROS agua_krakhul foto q0077 fps 9 vertices 7612 desenho 1065us, 134 soltos, 0 formas
+MONSTROS agua_krakhul foto q0078 fps 8 vertices 7612 desenho 1004us, 140 soltos, 0 formas
+MONSTROS agua_krakhul foto q0080 fps 8 vertices 7612 desenho 1017us, 173 soltos, 0 formas
+MONSTROS agua_krakhul foto q0081 fps 9 vertices 7612 desenho 1018us, 187 soltos, 0 formas
+MONSTROS agua_krakhul foto q0083 fps 9 vertices 7612 desenho 1048us, 210 soltos, 0 formas
+MONSTROS agua_krakhul foto q0085 fps 9 vertices 7612 desenho 1046us, 259 soltos, 0 formas
+MONSTROS agua_krakhul foto q0086 fps 9 vertices 7612 desenho 1054us, 272 soltos, 0 formas
+MONSTROS agua_krakhul foto q0087 fps 8 vertices 7612 desenho 3991us, 286 soltos, 0 formas
+MONSTROS agua_krakhul foto q0088 fps 8 vertices 7612 desenho 1063us, 301 soltos, 0 formas
+MONSTROS agua_krakhul foto q0090 fps 8 vertices 7612 desenho 1049us, 323 soltos, 0 formas
+MONSTROS agua_krakhul foto q0091 fps 8 vertices 7612 desenho 1035us, 333 soltos, 0 formas
+MONSTROS agua_krakhul foto q0092 fps 8 vertices 7612 desenho 1041us, 335 soltos, 0 formas
+MONSTROS agua_krakhul foto q0093 fps 8 vertices 7612 desenho 2324us, 342 soltos, 0 formas
+MONSTROS agua_krakhul foto q0094 fps 8 vertices 7612 desenho 1067us, 354 soltos, 0 formas
+MONSTROS agua_krakhul foto q0095 fps 8 vertices 7612 desenho 1043us, 357 soltos, 0 formas
+MONSTROS agua_krakhul foto q0096 fps 8 vertices 7612 desenho 1049us, 349 soltos, 0 formas
+MONSTROS agua_krakhul foto q0097 fps 10 vertices 7612 desenho 1047us, 342 soltos, 0 formas
+MONSTROS agua_krakhul foto q0098 fps 10 vertices 7612 desenho 1038us, 333 soltos, 0 formas
+MONSTROS agua_krakhul foto q0099 fps 10 vertices 7612 desenho 1081us, 335 soltos, 0 formas
+MONSTROS agua_krakhul agua 262 pedacos, crista 2.09, 689 us por tique
+MONSTROS agua_krakhul foto q0100 fps 9 vertices 7612 desenho 1038us, 330 soltos, 0 formas
+MONSTROS agua_krakhul foto q0101 fps 9 vertices 7612 desenho 1043us, 316 soltos, 0 formas
+MONSTROS agua_krakhul foto q0102 fps 9 vertices 7612 desenho 1090us, 319 soltos, 0 formas
+MONSTROS agua_krakhul foto q0103 fps 9 vertices 7612 desenho 1063us, 310 soltos, 0 formas
+MONSTROS agua_krakhul foto q0104 fps 9 vertices 7612 desenho 1053us, 303 soltos, 0 formas
+MONSTROS agua_krakhul foto q0105 fps 9 vertices 7612 desenho 1057us, 295 soltos, 0 formas
+MONSTROS agua_krakhul foto q0106 fps 9 vertices 7612 desenho 1038us, 270 soltos, 0 formas
+MONSTROS agua_krakhul foto q0107 fps 9 vertices 7612 desenho 1046us, 261 soltos, 0 formas
+MONSTROS agua_krakhul foto q0108 fps 9 vertices 7612 desenho 1042us, 254 soltos, 0 formas
+MONSTROS agua_krakhul foto q0109 fps 9 vertices 7612 desenho 1069us, 243 soltos, 0 formas
+MONSTROS agua_krakhul foto q0110 fps 9 vertices 7612 desenho 1058us, 228 soltos, 0 formas
+MONSTROS agua_krakhul foto q0111 fps 9 vertices 7612 desenho 1063us, 213 soltos, 0 formas
+MONSTROS agua_krakhul foto q0112 fps 9 vertices 7612 desenho 1040us, 210 soltos, 0 formas
+MONSTROS agua_krakhul foto q0113 fps 9 vertices 7612 desenho 1044us, 199 soltos, 0 formas
+MONSTROS agua_krakhul foto q0114 fps 9 vertices 7612 desenho 1047us, 185 soltos, 0 formas
+MONSTROS agua_krakhul foto q0115 fps 9 vertices 7612 desenho 1070us, 174 soltos, 0 formas
+MONSTROS agua_krakhul foto q0117 fps 9 vertices 7612 desenho 1041us, 142 soltos, 0 formas
+MONSTROS agua_krakhul foto q0118 fps 9 vertices 7612 desenho 1034us, 135 soltos, 0 formas
+MONSTROS agua_krakhul foto q0119 fps 9 vertices 7612 desenho 1060us, 130 soltos, 0 formas
+MONSTROS agua_krakhul 500 krakhul ato 2 vida 640/640 y 41 mar 63 custo 17us tick 17.7ms jogador 1882, 76, 65 vida 20
+MONSTROS agua_krakhul foto q0120 fps 9 vertices 7612 desenho 1042us, 114 soltos, 0 formas
+MONSTROS agua_krakhul foto q0121 fps 9 vertices 7612 desenho 1065us, 101 soltos, 0 formas
+MONSTROS agua_krakhul foto q0122 fps 9 vertices 7612 desenho 1046us, 99 soltos, 0 formas
+MONSTROS agua_krakhul foto q0123 fps 8 vertices 7612 desenho 1118us, 93 soltos, 0 formas
+MONSTROS agua_krakhul foto q0124 fps 8 vertices 7612 desenho 1026us, 84 soltos, 0 formas
+MONSTROS agua_krakhul foto q0125 fps 8 vertices 7612 desenho 1035us, 82 soltos, 0 formas
+MONSTROS agua_krakhul foto q0126 fps 9 vertices 7612 desenho 1027us, 82 soltos, 0 formas
+MONSTROS agua_krakhul foto q0127 fps 9 vertices 7612 desenho 1045us, 85 soltos, 0 formas
+MONSTROS agua_krakhul foto q0128 fps 9 vertices 7612 desenho 1033us, 86 soltos, 0 formas
+MONSTROS agua_krakhul foto q0129 fps 9 vertices 7612 desenho 1034us, 79 soltos, 0 formas
+MONSTROS agua_krakhul foto q0130 fps 10 vertices 7612 desenho 1037us, 80 soltos, 0 formas
+MONSTROS agua_krakhul foto q0131 fps 10 vertices 7612 desenho 1036us, 86 soltos, 0 formas
+MONSTROS agua_krakhul foto q0132 fps 10 vertices 7612 desenho 1023us, 83 soltos, 0 formas
+MONSTROS agua_krakhul foto q0133 fps 9 vertices 7612 desenho 982us, 80 soltos, 0 formas
+MONSTROS agua_krakhul foto q0134 fps 9 vertices 7612 desenho 1043us, 82 soltos, 0 formas
+MONSTROS agua_krakhul foto q0135 fps 9 vertices 7612 desenho 1036us, 84 soltos, 0 formas
+MONSTROS agua_krakhul foto q0136 fps 8 vertices 7612 desenho 1242us, 93 soltos, 0 formas
+MONSTROS agua_krakhul foto q0137 fps 8 vertices 7612 desenho 1047us, 109 soltos, 0 formas
+MONSTROS agua_krakhul foto q0138 fps 8 vertices 7612 desenho 1064us, 122 soltos, 0 formas
+MONSTROS agua_krakhul foto q0139 fps 9 vertices 7612 desenho 1036us, 136 soltos, 0 formas
+MONSTROS agua_krakhul agua 275 pedacos, crista 1.95, 703 us por tique
+MONSTROS agua_krakhul foto q0140 fps 9 vertices 7612 desenho 995us, 148 soltos, 0 formas
+MONSTROS agua_krakhul foto q0141 fps 9 vertices 7612 desenho 991us, 164 soltos, 0 formas
+MONSTROS agua_krakhul foto q0142 fps 9 vertices 7612 desenho 956us, 174 soltos, 0 formas
+MONSTROS agua_krakhul foto q0143 fps 9 vertices 7612 desenho 1012us, 192 soltos, 0 formas
+MONSTROS agua_krakhul foto q0144 fps 9 vertices 7612 desenho 1024us, 213 soltos, 0 formas
+MONSTROS agua_krakhul foto q0145 fps 9 vertices 7612 desenho 1025us, 238 soltos, 0 formas
+MONSTROS agua_krakhul foto q0146 fps 9 vertices 7612 desenho 1034us, 270 soltos, 0 formas
+MONSTROS agua_krakhul foto q0147 fps 9 vertices 7612 desenho 1049us, 295 soltos, 0 formas
+MONSTROS agua_krakhul foto q0148 fps 9 vertices 7612 desenho 1686us, 316 soltos, 0 formas
+MONSTROS agua_krakhul foto q0149 fps 9 vertices 7612 desenho 1039us, 332 soltos, 0 formas
+MONSTROS agua_krakhul foto q0150 fps 9 vertices 7612 desenho 1039us, 347 soltos, 0 formas
+MONSTROS agua_krakhul foto q0151 fps 9 vertices 7612 desenho 1034us, 351 soltos, 0 formas
+MONSTROS agua_krakhul foto q0152 fps 9 vertices 7612 desenho 1035us, 358 soltos, 0 formas
+MONSTROS agua_krakhul foto q0153 fps 8 vertices 7612 desenho 1039us, 365 soltos, 0 formas
+MONSTROS agua_krakhul foto q0154 fps 8 vertices 7612 desenho 1051us, 369 soltos, 0 formas
+MONSTROS agua_krakhul foto q0155 fps 8 vertices 7612 desenho 1058us, 363 soltos, 0 formas
+MONSTROS agua_krakhul foto q0157 fps 9 vertices 7612 desenho 1048us, 356 soltos, 0 formas
+MONSTROS agua_krakhul foto q0159 fps 9 vertices 7612 desenho 1056us, 337 soltos, 0 formas
+MONSTROS agua_krakhul foto q0160 fps 9 vertices 7612 desenho 1055us, 308 soltos, 0 formas
+MONSTROS agua_krakhul foto q0161 fps 9 vertices 7612 desenho 1038us, 298 soltos, 0 formas
+MONSTROS agua_krakhul foto q0162 fps 9 vertices 7612 desenho 1036us, 310 soltos, 0 formas
+MONSTROS agua_krakhul foto q0163 fps 9 vertices 7612 desenho 1036us, 309 soltos, 0 formas
+MONSTROS agua_krakhul foto q0165 fps 9 vertices 7612 desenho 1035us, 295 soltos, 0 formas
+MONSTROS agua_krakhul foto q0166 fps 9 vertices 7612 desenho 1037us, 285 soltos, 0 formas
+MONSTROS agua_krakhul foto q0167 fps 9 vertices 7612 desenho 1067us, 276 soltos, 0 formas
+MONSTROS agua_krakhul foto q0168 fps 8 vertices 7612 desenho 1025us, 265 soltos, 0 formas
+MONSTROS agua_krakhul foto q0170 fps 8 vertices 7612 desenho 1021us, 256 soltos, 0 formas
+MONSTROS agua_krakhul foto q0172 fps 9 vertices 7612 desenho 1040us, 237 soltos, 0 formas
+MONSTROS agua_krakhul foto q0173 fps 9 vertices 7612 desenho 1027us, 233 soltos, 0 formas
+MONSTROS agua_krakhul foto q0174 fps 9 vertices 7612 desenho 1043us, 226 soltos, 0 formas
+MONSTROS agua_krakhul foto q0175 fps 9 vertices 7612 desenho 1052us, 231 soltos, 0 formas
+MONSTROS agua_krakhul foto q0176 fps 9 vertices 7612 desenho 930us, 220 soltos, 0 formas
+MONSTROS agua_krakhul foto q0177 fps 9 vertices 7612 desenho 1061us, 220 soltos, 0 formas
+MONSTROS agua_krakhul foto q0178 fps 8 vertices 7612 desenho 1032us, 211 soltos, 0 formas
+MONSTROS agua_krakhul agua 288 pedacos, crista 1.82, 679 us por tique
+MONSTROS agua_krakhul foto q0179 fps 8 vertices 7612 desenho 1034us, 211 soltos, 0 formas
+MONSTROS agua_krakhul foto q0180 fps 9 vertices 7612 desenho 1031us, 204 soltos, 0 formas
+MONSTROS agua_krakhul foto q0182 fps 9 vertices 7612 desenho 1031us, 203 soltos, 0 formas
+MONSTROS agua_krakhul foto q0183 fps 9 vertices 7612 desenho 1054us, 206 soltos, 0 formas
+MONSTROS agua_krakhul foto q0184 fps 9 vertices 7612 desenho 1047us, 197 soltos, 0 formas
+MONSTROS agua_krakhul foto q0185 fps 9 vertices 7612 desenho 1058us, 192 soltos, 0 formas
+MONSTROS agua_krakhul foto q0186 fps 9 vertices 7612 desenho 1032us, 186 soltos, 0 formas
+MONSTROS agua_krakhul foto q0187 fps 9 vertices 7612 desenho 1031us, 192 soltos, 0 formas
+MONSTROS agua_krakhul foto q0188 fps 9 vertices 7612 desenho 1039us, 199 soltos, 0 formas
+MONSTROS agua_krakhul foto q0189 fps 9 vertices 7612 desenho 1025us, 203 soltos, 0 formas
+MONSTROS agua_krakhul foto q0190 fps 9 vertices 7612 desenho 1046us, 200 soltos, 0 formas
+MONSTROS agua_krakhul foto q0191 fps 9 vertices 7612 desenho 1035us, 189 soltos, 0 formas
+MONSTROS agua_krakhul foto q0192 fps 8 vertices 7612 desenho 1127us, 185 soltos, 0 formas
+MONSTROS agua_krakhul foto q0193 fps 8 vertices 7612 desenho 1036us, 182 soltos, 0 formas
+MONSTROS agua_krakhul foto q0194 fps 8 vertices 7612 desenho 1030us, 181 soltos, 0 formas
+MONSTROS agua_krakhul foto q0195 fps 9 vertices 7612 desenho 1033us, 174 soltos, 0 formas
+MONSTROS agua_krakhul foto q0196 fps 9 vertices 7612 desenho 1027us, 166 soltos, 0 formas
+MONSTROS agua_krakhul foto q0197 fps 9 vertices 7612 desenho 1034us, 165 soltos, 0 formas
+MONSTROS agua_krakhul foto q0198 fps 9 vertices 7612 desenho 1044us, 165 soltos, 0 formas
+MONSTROS agua_krakhul foto q0199 fps 9 vertices 7612 desenho 1078us, 161 soltos, 0 formas
+MONSTROS agua_krakhul foto q0201 fps 9 vertices 7612 desenho 1025us, 156 soltos, 0 formas
+MONSTROS agua_krakhul foto q0202 fps 9 vertices 7612 desenho 1031us, 155 soltos, 0 formas
+MONSTROS agua_krakhul foto q0203 fps 9 vertices 7612 desenho 1052us, 155 soltos, 0 formas
+MONSTROS agua_krakhul foto q0204 fps 9 vertices 7612 desenho 1043us, 147 soltos, 0 formas
+MONSTROS agua_krakhul foto q0205 fps 9 vertices 7612 desenho 1032us, 148 soltos, 0 formas
+MONSTROS agua_krakhul foto q0206 fps 9 vertices 7612 desenho 1034us, 138 soltos, 0 formas
+MONSTROS agua_krakhul foto q0208 fps 9 vertices 7612 desenho 950us, 131 soltos, 0 formas
+MONSTROS agua_krakhul foto q0209 fps 9 vertices 7612 desenho 1043us, 127 soltos, 0 formas
+MONSTROS agua_krakhul foto q0210 fps 8 vertices 7612 desenho 4045us, 122 soltos, 0 formas
+MONSTROS agua_krakhul foto q0212 fps 8 vertices 7612 desenho 1042us, 116 soltos, 0 formas
+MONSTROS agua_krakhul foto q0213 fps 8 vertices 7612 desenho 1033us, 110 soltos, 0 formas
+MONSTROS agua_krakhul foto q0214 fps 10 vertices 7612 desenho 1031us, 107 soltos, 0 formas
+MONSTROS agua_krakhul foto q0215 fps 10 vertices 7612 desenho 1047us, 109 soltos, 0 formas
+MONSTROS agua_krakhul foto q0216 fps 10 vertices 7612 desenho 1042us, 104 soltos, 0 formas
+MONSTROS agua_krakhul foto q0217 fps 8 vertices 7612 desenho 1030us, 99 soltos, 0 formas
+MONSTROS agua_krakhul foto q0219 fps 8 vertices 7612 desenho 1024us, 97 soltos, 0 formas
+MONSTROS agua_krakhul agua 290 pedacos, crista 1.30, 641 us por tique
+MONSTROS agua_krakhul 600 krakhul ato 2 vida 640/640 y 41 mar 63 custo 4us tick 17.5ms jogador 1882, 76, 65 vida 20
+MONSTROS agua_krakhul PASS o golpe empurra o corsario (foi ate 4.9 blocos pra longe e inclinou ate 17 graus)
