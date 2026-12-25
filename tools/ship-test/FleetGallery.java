@@ -33,7 +33,8 @@ final class FleetGallery {
             case "cura" -> visit("healer",3500,900,Items.AIR);
             case "cacada" -> monster();
             case "brulote" -> fire();
-            case "esquadra" -> parade();
+            case "esquadra" -> parade("bards",17,29,5,"hunter","cutter","trader","thief","healer","bards","noel","courier","fisher","gunboat","fireship","skiff","canoe");
+            case "esquadra2" -> parade("galleon",22,42,4,"schooner","junk","galley","dhow","longship","galleon","lightship","racer","tug","solo");
             case "ancorado" -> anchored();
             case "conserto" -> repairs();
             case "esporao" -> clash("galley","merchant",66,16,0,-19,8,33,2,2,17,40,24);
@@ -244,12 +245,12 @@ final class FleetGallery {
         for(int i=0;i<8;i++) at(422+i*100,l->say("farol "+of("lightship").habits.values()+" "+ShipTrials.state(of("lightship"))));
     }
     /** All of them in one picture. */
-    private static void parade() {
-        String[] ids={"hunter","cutter","trader","thief","healer","bards","noel","courier","fisher","gunboat","fireship","skiff","canoe"};
+    private static void parade(String middle,int wide,int deep,int row,String... ids) {
+        double r=wide/17.;
         at(200,l->{
             for(int i=0;i<ids.length;i++) {
-                int row=i/5,col=i%5;
-                var s=launch(l,ids[i],(col-2)*17+row*5,row*29-26,0);
+                int line=i/row,col=i%row;
+                var s=launch(l,ids[i],(col-(row-1)/2.)*wide+line*5,line*deep-deep*.9,0);
                 CrewFleet.command(s,null);
                 s.mood(com.toin.piratesableseas.api.crew.CrewedShip.Mood.MANUAL);
                 s.course(0,.12,false);
@@ -257,14 +258,14 @@ final class FleetGallery {
             }
         });
         // The sea bed takes a while to load on a slow machine.
-        look(201,()->of("bards"),-34,17,-46,2,0,6);
+        look(201,()->of(middle),-34*r,17*r,-46*r,2,0,6);
         shot(1300,"a");
-        look(1302,()->of("bards"),38,15,44,-4,0,-4);
+        look(1302,()->of(middle),38*r,15*r,44*r,-4,0,-4);
         shot(1360,"b");
-        look(1362,()->of("bards"),-52,12,4,0,1,2);
+        look(1362,()->of(middle),-52*r,12*r,4*r,0,1,2);
         shot(1420,"c");
         at(1422,l->l.setDayTime(12_600));
-        look(1423,()->of("bards"),-30,11,-44,6,2,10);
+        look(1423,()->of(middle),-30*r,11*r,-44*r,6,2,10);
         shot(1500,"d");
     }
     /** Dusk, the anchor goes down and the candles come on. In the morning two hands walk it home. The others ride out the same waves. */
