@@ -37,7 +37,7 @@ O resto da conta da água, até 4,5 ms, roda ao lado do jogo em outro núcleo. A
 
 130 trabalhos no mesmo código (`e3d8724f`), 128 verdes. Os dois que falharam e o que saiu dali:
 
-- `monstros:tripulado_cipactra`: o pirata errou os três tiros e não voltou a atirar. O capitão virava a proa pra cada marola do bicho, e isso tirava a bordada da mira. Quem está atirando agora só faz isso com vaga grande, e os ensaios de tripulação, combate e abordagem rodaram de novo.
+- `monstros:tripulado_cipactra`: o pirata errou os três tiros e não voltou a atirar. O capitão virava a proa pra cada marola do bicho, e isso tirava a bordada da mira. Quem está atirando agora só faz isso com vaga grande, e os ensaios de tripulação, combate e abordagem rodaram de novo. Repetida duas vezes no código final, a luta passou numa e na outra o Cipactra virou o corsário antes do primeiro tiro. Essa briga tem sorteio, e o monstro às vezes ganha.
 - `praia:soltos,barco,obra`: os ensaios de praia, da água e da junção rodavam também os 48 da frota, num mar que não é o deles. Cada um roda só os seus.
 
 Depois disso entrou a onda gigante inteira até a borda do que é desenhado (`OceanRenderer`), com as cenas do cliente repetidas.
