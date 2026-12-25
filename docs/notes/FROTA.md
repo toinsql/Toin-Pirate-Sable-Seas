@@ -46,6 +46,8 @@ O que conferir depois de juntar:
 - Antes de rebocar, `CrewShip.towing` solta o cabo que segurava os dois lado a lado. Ele ocupa o cabeço do outro barco, que muitas vezes é o único.
 - `BeaconCue` diz ao cliente qual lanterna está girando, a cada dois segundos, e `BeaconLight` desenha o feixe por cima do mundo pronto, como as fitas de vento. Só vai pra quem está a menos de 320 blocos.
 - Os testes de navio desligam os eventos e os monstros naturais. Uma erupção no meio do ensaio já matou a tripulação inteira do rebocador e reprovou o teste.
+- Rode `manobras:marujos` num trabalho só dele. Depois de `prontos` e `calado` no mesmo servidor o barco de teste fica quase parado e perde o rumo (14 a 25 graus de erro). Sozinho passa, com 2,3. Não descobri o que os outros dois deixam pra trás.
+- A canoa de explorador só nota quem está a menos de 64 blocos. A prova `visitas` lançava ela a 72 e às vezes o primeiro rumo da patrulha levava embora.
 - Falar com alguém a bordo antes de o navio encostar conta como encontro (`Social.meet`). Sem isso o pedido era esquecido na chegada.
 - Cesto da gávea já é posto de vigia. Um `posts` no mesmo lugar é ignorado, senão o vigia fica trocando de um pro outro sem subir.
 - Esporão tem que passar pelo menos dois blocos de qualquer outra coisa na proa. Na primeira versão a figura da galé batia antes e o ferro não furava nada.
