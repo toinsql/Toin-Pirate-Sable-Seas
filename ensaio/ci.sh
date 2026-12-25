@@ -6,6 +6,7 @@
 #   ajuste/nada:navios         com ensaio/ajustes/nada.toml
 #   sem:rota                   só sem o Calmaria
 #   novo:navios                com o Calmaria e o Sable de ensaio/SABLE no lugar do 2.0.5
+#   sozinho                    só com o Sable: com o Calmaria inteiro e com tudo desligado
 #   junto:navios               sem o Calmaria e com ele, os dois ao lado dos mods de ensaio/VIZINHOS
 #   cliente:frota[/FRACO]      a bancada de cliente do Sable Seas (branch leve, versão de ensaio/CLIENTE), sem o Calmaria e com ele
 set -uo pipefail
@@ -21,6 +22,15 @@ tenta $G build -Psable_seas="$mar" || exit 1
 grep -E 'warning:' out/prepara.log | head -20
 cp build/libs/*.jar out/
 [ "$kind" = compila ] && exit 0
+if [ "$kind" = sozinho ]; then
+  for v in inteiro nada; do
+    aj=(); [ $v = nada ] && aj=("-Pajustes=$here/ensaio/ajustes/nada.toml")
+    timeout -k 20 1200 $G -I ensaio/sozinho.gradle runSozinho -Psable_seas="$mar" "${aj[@]}" > "out/$v.log" 2>&1 || echo "exit $?" >> "out/$v.log"
+    grep -hE 'CALMA|CalmariaMod|FAIL|LogTestReporter|error:|^exit|Exception|Caused by|at com.toin.calmaria|tests? (passed|failed)' "out/$v.log" | cut -c1-2000 > "out/$v.txt"
+  done
+  cat out/*.txt | cut -c1-400
+  ! grep -qE 'FAIL|required tests failed|^exit [0-9]|error:' out/inteiro.txt; exit
+fi
 for i in 1 2 3 4; do (cd mar && tools/ship-test/fetch-cannons.sh run/cannons) > out/cannons.txt && break; sleep $((i*15)); done
 
 if [ "$kind" = cliente ]; then

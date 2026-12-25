@@ -1,0 +1,23 @@
+// O Calmaria só com o Sable, sem Create e sem o Toin Pirate Sable Seas.
+//   ./gradlew -I ensaio/sozinho.gradle runSozinho -Psable_seas=<Sable Seas> [-Pajustes=<toml>]
+gradle.beforeProject { project ->
+    project.pluginManager.withPlugin('net.neoforged.moddev') {
+        project.sourceSets.main.java.srcDirs('ensaio/sozinho')
+        def sea = new File(project.property('sable_seas').toString())
+        def dir = project.layout.buildDirectory.dir("sozinho/${System.currentTimeMillis()}")
+        def mods = project.tasks.register('prepareSozinho', Copy) {
+            from(new File(sea, 'run/mods')) { include 'sable-neoforge*.jar' }
+            into(dir.map { it.dir('mods') })
+            doLast {
+                def config = dir.get().dir('config').asFile; config.mkdirs()
+                if(project.hasProperty('ajustes')) new File(config, 'calmaria-server.toml').text = new File(project.property('ajustes').toString()).text
+            }
+        }
+        project.neoForge.runs.create('sozinho') {
+            type = 'gameTestServer'
+            gameDirectory.set(dir)
+            systemProperty('neoforge.enabledGameTestNamespaces', 'calmaria')
+            taskBefore(mods)
+        }
+    }
+}
