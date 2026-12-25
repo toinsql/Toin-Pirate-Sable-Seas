@@ -65,7 +65,7 @@ O filtro `casco:cascos` roda dois testes com o mesmo nome: o de `OpenSea` e o de
 
 O teste `bomba` ficava em cima da linha: pedia mais de 20 tiques de bomba e 0,0040 de água no pior momento, e a tripulação costuma dar 20 a 50 tiques e chegar a 0,0040 a 0,0058. Falhava em cerca de 1 a cada 7 voltas, na 0.13.0 também (1 de 4). Agora pede 15 tiques e 0,0035.
 
-Outros testes têm sorte no meio, e na 0.13.0 também: `monstros:tripulado_cipactra` (o monstro às vezes ganha), `monstros:abordagem` em máquina que desenha a 1 quadro por segundo, e `FleetTrials.cascos` quando roda com ondas altas, porque olha a inclinação de um instante só. Com ondas altas, a inclinação final dos navios da frota é a mesma: 4,3 graus na 0.13.0 e 4,5 agora nas rodadas repetidas, 3,1 e 3,0 nas outras, com 3% e 4% dos navios acima de 10 graus. Com o Calmaria junto e nenhum jogador no mundo do teste, os navios dormem: `corrente` e `nether`, que esperam navio andando sozinho, reprovam por isso, e `ancora` às vezes. Antes de culpar uma mudança, rode `a+antes+<trabalho>` e `a+<trabalho>` algumas vezes.
+Outros testes têm sorte no meio, e na 0.13.0 também: `monstros:tripulado_cipactra` (o monstro às vezes ganha), `monstros:abordagem` em máquina que desenha a 1 quadro por segundo, e `FleetTrials.cascos` quando roda com ondas altas, porque olha a inclinação de um instante só. Com ondas altas, a inclinação final dos navios da frota é a mesma: 4,3 graus na 0.13.0 e 4,5 agora nas rodadas repetidas, 3,1 e 3,0 nas outras, com 3% e 4% dos navios acima de 10 graus. Com o Calmaria junto e nenhum jogador no mundo do teste, os navios dormem: `corrente`, `nether` e `ancora`, que esperam navio andando sozinho, reprovam por isso, na 0.13.0 também (`antes+calma+casco`). Antes de culpar uma mudança, rode `a+antes+<trabalho>` e `a+<trabalho>` algumas vezes.
 
 ## Resultado
 
@@ -89,9 +89,9 @@ Entre rodadas o quadro inteiro do Bonito em `mar` varia de -18% a +10%: ali não
 | água viva no jogo (4) | 0,17 (0,23) | 0,10 (0,21) |
 | 6 gigantes (4) | 0,09 (0,15) | 0,12 (0,23) |
 | servidor inteiro, tudo ligado (4) | 12,7 (21,1) | 12,5 (20,5) |
-| 9 jogadores e 8 navios: parte do mod (2 rodadas) | 13,0 | 10,0 |
-| 9 jogadores e 8 navios: tique inteiro (2) | 31,7 (71,7) | 35,3 (81,8) |
-| 9 jogadores e 16 navios: parte do mod (2) | 21,3 | 16,9 |
-| 9 jogadores e 16 navios: tique inteiro (2) | 71,4 (123,6) | 61,8 (108,9) |
+| 9 jogadores e 8 navios: parte do mod (4 rodadas) | 13,5 | 10,6 |
+| 9 jogadores e 8 navios: tique inteiro (4) | 31,6 (72,9) | 32,4 (77,9) |
+| 9 jogadores e 16 navios: parte do mod (4) | 19,6 | 15,9 |
+| 9 jogadores e 16 navios: tique inteiro (4) | 62,3 (113,4) | 52,3 (100,2) |
 
-O tique inteiro com jogadores é quase todo `Rapier3D.step` e `ServerChunkCache.tickChunks`, e varia de 14% a mais até 32% a menos de uma rodada para a outra.
+O tique inteiro com jogadores é quase todo `Rapier3D.step` e `ServerChunkCache.tickChunks`, e varia de 14% a mais até 38% a menos de uma rodada para a outra.
