@@ -1,131 +1,125 @@
-[18:53:32] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
-[18:53:32] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
-[18:53:32] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
-[18:53:32] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
-[18:53:32] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
-[18:53:32] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
-[18:53:32] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
-[18:53:32] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
-[18:53:32] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
-[18:53:32] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
-[18:53:32] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
-[18:53:32] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
-[18:53:41] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[01:55:54] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[01:55:54] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
+[01:55:54] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[01:55:54] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
+[01:55:54] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
+[01:55:54] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
+[01:55:54] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
+[01:55:54] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
+[01:55:54] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
+[01:55:54] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
+[01:55:54] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
+[01:55:55] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[01:56:07] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
 MONSTROS luta_carranca mar em BlockPos{x=1866, y=63, z=3}
-MONSTROS luta_carranca 200 carranca ato 0 vida 820/820 y 59 mar 63 custo 1us tick 38.6ms jogador 1869, 86, 5 vida 20
-MONSTROS luta_carranca ato -1 -> 0 a 54 blocos, vida dele 820
-MONSTROS luta_carranca 300 carranca ato 0 vida 820/820 y 59 mar 63 custo 1us tick 43.9ms jogador 1871, 65, 6 vida 20
-MONSTROS luta_carranca foto 00 fps 7 vertices 8700 desenho 21747us, 0 soltos, 0 formas
-MONSTROS luta_carranca ato 0 -> 1 a 29 blocos, vida dele 820
-MONSTROS luta_carranca ato 1 -> 2 a 27 blocos, vida dele 820
-MONSTROS luta_carranca 400 carranca ato 2 vida 820/820 y 61 mar 64 custo 11us tick 43.6ms jogador 1879, 65, 19 vida 20
-MONSTROS luta_carranca foto 01 fps 3 vertices 8700 desenho 45349us, 44 soltos, 2 formas
+MONSTROS luta_carranca mar acordado em 372 tiques
+MONSTROS luta_carranca 200 carranca ato 0 vida 820/820 y 59 mar 63 custo 0us tick 39.3ms jogador 1869, 87, 4 vida 20
+MONSTROS luta_carranca ato -1 -> 0 a 27 blocos, vida dele 820
+MONSTROS luta_carranca 300 carranca ato 0 vida 820/820 y 62 mar 63 custo 241us tick 43.1ms jogador 1864, 89, 1 vida 17
+MONSTROS luta_carranca jogador levou 17.866669 no ato 0
+MONSTROS luta_carranca foto 00 fps 2 vertices 8700 desenho 5386us, 1228 soltos, 0 formas
+MONSTROS luta_carranca 400 carranca ato 0 vida 809/820 y 60 mar 64 custo 136us tick 37.2ms jogador 1882, 74, -31 vida 20
+MONSTROS luta_carranca foto 01 fps 2 vertices 8700 desenho 30801us, 900 soltos, 0 formas
+MONSTROS luta_carranca foto 02 fps 3 vertices 8700 desenho 12090us, 916 soltos, 0 formas
+MONSTROS luta_carranca 500 carranca ato 0 vida 809/820 y 62 mar 66 custo 83us tick 29.4ms jogador 1863, 61, -38 vida 20
+MONSTROS luta_carranca foto 03 fps 3 vertices 8700 desenho 42049us, 912 soltos, 0 formas
+MONSTROS luta_carranca ato 0 -> 1 a 19 blocos, vida dele 803
+MONSTROS luta_carranca 600 carranca ato 1 vida 803/820 y 59 mar 62 custo 193us tick 28.7ms jogador 1877, 77, -32 vida 20
+MONSTROS luta_carranca foto 04 fps 5 vertices 8700 desenho 5150us, 1074 soltos, 2 formas
+MONSTROS luta_carranca ato 1 -> 2 a 28 blocos, vida dele 803
 MONSTROS luta_carranca jogador levou 7.200001 no ato 2
-MONSTROS luta_carranca ato 2 -> 3 a 25 blocos, vida dele 820
-MONSTROS luta_carranca foto 02 fps 8 vertices 8700 desenho 22358us, 118 soltos, 1 formas
-MONSTROS luta_carranca 500 carranca ato 3 vida 820/820 y 60 mar 64 custo 11us tick 44.0ms jogador 1873, 68, 35 vida 16
-MONSTROS luta_carranca ato 3 -> 0 a 39 blocos, vida dele 820
-MONSTROS luta_carranca foto 03 fps 9 vertices 8700 desenho 25756us, 91 soltos, 0 formas
-MONSTROS luta_carranca ato 0 -> 1 a 22 blocos, vida dele 820
-MONSTROS luta_carranca 600 carranca ato 1 vida 820/820 y 60 mar 63 custo 17us tick 44.2ms jogador 1877, 63, 47 vida 17
-MONSTROS luta_carranca ato 1 -> 2 a 20 blocos, vida dele 820
-MONSTROS luta_carranca foto 04 fps 4 vertices 8700 desenho 20598us, 53 soltos, 2 formas
-MONSTROS luta_carranca ato 2 -> 3 a 16 blocos, vida dele 820
-MONSTROS luta_carranca foto 05 fps 6 vertices 8700 desenho 17547us, 122 soltos, 1 formas
-MONSTROS luta_carranca 700 carranca ato 3 vida 820/820 y 61 mar 63 custo 7us tick 45.3ms jogador 1889, 65, 47 vida 18
-MONSTROS luta_carranca ato 3 -> 0 a 4 blocos, vida dele 820
-MONSTROS luta_carranca foto 06 fps 9 vertices 8700 desenho 30918us, 122 soltos, 0 formas
-MONSTROS luta_carranca ato 0 -> 1 a 21 blocos, vida dele 820
-MONSTROS luta_carranca 800 carranca ato 1 vida 820/820 y 60 mar 63 custo 16us tick 41.2ms jogador 1912, 66, 52 vida 18
-MONSTROS luta_carranca foto 07 fps 7 vertices 8700 desenho 18920us, 95 soltos, 2 formas
-MONSTROS luta_carranca ato 1 -> 4 a 27 blocos, vida dele 820
+MONSTROS luta_carranca ato 2 -> 0 a 34 blocos, vida dele 803
+MONSTROS luta_carranca foto 05 fps 7 vertices 8700 desenho 7323us, 467 soltos, 0 formas
+MONSTROS luta_carranca 700 carranca ato 0 vida 803/820 y 60 mar 65 custo 55us tick 21.4ms jogador 1864, 72, -22 vida 15
+MONSTROS luta_carranca ato 0 -> 1 a 11 blocos, vida dele 792
+MONSTROS luta_carranca foto 06 fps 5 vertices 8700 desenho 39170us, 1225 soltos, 2 formas
+MONSTROS luta_carranca ato 1 -> 2 a 47 blocos, vida dele 785
+MONSTROS luta_carranca jogador levou 7.200001 no ato 2
+MONSTROS luta_carranca 800 carranca ato 2 vida 785/820 y 61 mar 64 custo 13us tick 24.2ms jogador 1876, 108, -68 vida 9
+MONSTROS luta_carranca foto 07 fps 5 vertices 8700 desenho 6475us, 587 soltos, 0 formas
+MONSTROS luta_carranca ato 2 -> 0 a 61 blocos, vida dele 785
+MONSTROS luta_carranca ato 0 -> 1 a 12 blocos, vida dele 785
+MONSTROS luta_carranca foto 08 fps 12 vertices 8700 desenho 8992us, 1135 soltos, 2 formas
+MONSTROS luta_carranca 900 carranca ato 1 vida 779/820 y 59 mar 62 custo 11us tick 19.4ms jogador 1862, 102, -42 vida 11
+MONSTROS luta_carranca ato 1 -> 4 a 49 blocos, vida dele 779
+MONSTROS luta_carranca foto 09 fps 7 vertices 8700 desenho 32384us, 800 soltos, 2 formas
+MONSTROS luta_carranca ato 4 -> 0 a 64 blocos, vida dele 773
+MONSTROS luta_carranca 1000 carranca ato 0 vida 773/820 y 60 mar 63 custo 18us tick 18.1ms jogador 1840, 94, -11 vida 11
+MONSTROS luta_carranca foto 10 fps 10 vertices 8700 desenho 11844us, 1050 soltos, 0 formas
+MONSTROS luta_carranca ato 0 -> 1 a 13 blocos, vida dele 756
+MONSTROS luta_carranca ato 1 -> 2 a 49 blocos, vida dele 740
+MONSTROS luta_carranca ato 2 -> 6 a 52 blocos, vida dele 735
+MONSTROS luta_carranca 1100 carranca ato 6 vida 732/820 y 61 mar 65 custo 10us tick 13.0ms jogador 1829, 110, -22 vida 11
+MONSTROS luta_carranca foto 11 fps 16 vertices 8700 desenho 2872us, 803 soltos, 1 formas
+MONSTROS luta_carranca foto 12 fps 17 vertices 8700 desenho 7508us, 656 soltos, 0 formas
+MONSTROS luta_carranca ato 6 -> 0 a 66 blocos, vida dele 732
+MONSTROS luta_carranca 1200 carranca ato 0 vida 732/820 y 60 mar 63 custo 15us tick 13.3ms jogador 1837, 109, -47 vida 11
+MONSTROS luta_carranca foto 13 fps 7 vertices 8700 desenho 16452us, 915 soltos, 0 formas
+MONSTROS luta_carranca ato 0 -> 1 a 12 blocos, vida dele 725
+MONSTROS luta_carranca 1300 carranca ato 1 vida 725/820 y 61 mar 63 custo 80us tick 13.7ms jogador 1824, 55, -43 vida 11
+MONSTROS luta_carranca foto 14 fps 13 vertices 8700 desenho 3589us, 1180 soltos, 2 formas
+MONSTROS luta_carranca ato 1 -> 2 a 9 blocos, vida dele 717
+MONSTROS luta_carranca ato 2 -> 3 a 9 blocos, vida dele 717
+MONSTROS luta_carranca ato 3 -> 0 a 9 blocos, vida dele 717
+MONSTROS luta_carranca ato 0 -> 1 a 9 blocos, vida dele 716
+MONSTROS luta_carranca foto 15 fps 10 vertices 8700 desenho 6325us, 1049 soltos, 2 formas
+MONSTROS luta_carranca 1400 carranca ato 1 vida 708/820 y 59 mar 63 custo 60us tick 11.7ms jogador 1840, 85, -31 vida 11
+MONSTROS luta_carranca ato 1 -> 4 a 47 blocos, vida dele 700
+MONSTROS luta_carranca foto 16 fps 9 vertices 8700 desenho 13295us, 867 soltos, 3 formas
+MONSTROS luta_carranca 1500 carranca ato 4 vida 661/820 y 61 mar 64 custo 6us tick 11.2ms jogador 1869, 95, -61 vida 11
+MONSTROS luta_carranca ato 4 -> 0 a 58 blocos, vida dele 650
+MONSTROS luta_carranca foto 17 fps 10 vertices 8700 desenho 15674us, 745 soltos, 0 formas
+MONSTROS luta_carranca ato 0 -> 1 a 9 blocos, vida dele 630
+MONSTROS luta_carranca ato 1 -> 2 a 38 blocos, vida dele 618
+MONSTROS luta_carranca foto 18 fps 10 vertices 8700 desenho 14574us, 843 soltos, 1 formas
+MONSTROS luta_carranca 1600 carranca ato 2 vida 615/820 y 59 mar 62 custo 2us tick 11.1ms jogador 1820, 94, -57 vida 11
+MONSTROS luta_carranca ato 2 -> 0 a 38 blocos, vida dele 599
+MONSTROS luta_carranca foto 19 fps 12 vertices 8700 desenho 6219us, 621 soltos, 0 formas
+MONSTROS luta_carranca ato 0 -> 1 a 14 blocos, vida dele 579
+MONSTROS luta_carranca 1700 carranca ato 1 vida 571/820 y 61 mar 62 custo 2us tick 13.6ms jogador 1825, 79, -44 vida 11
+MONSTROS luta_carranca ato 1 -> 2 a 38 blocos, vida dele 551
+MONSTROS luta_carranca foto 20 fps 11 vertices 8700 desenho 1746us, 882 soltos, 1 formas
+MONSTROS luta_carranca ato 2 -> 6 a 53 blocos, vida dele 551
+MONSTROS luta_carranca jogador levou 5.0 no ato 6
+MONSTROS luta_carranca 1800 carranca ato 6 vida 539/820 y 61 mar 63 custo 6us tick 10.7ms jogador 1855, 97, -28 vida 20
+MONSTROS luta_carranca foto 21 fps 10 vertices 9104 desenho 7417us, 651 soltos, 0 formas
+MONSTROS luta_carranca ato 6 -> 0 a 51 blocos, vida dele 507
+MONSTROS luta_carranca foto 22 fps 9 vertices 9104 desenho 10421us, 393 soltos, 0 formas
+MONSTROS luta_carranca ato 0 -> 1 a 13 blocos, vida dele 491
+MONSTROS luta_carranca 1900 carranca ato 1 vida 486/820 y 59 mar 61 custo 24us tick 11.4ms jogador 1850, 90, -32 vida 20
+MONSTROS luta_carranca ato 1 -> 4 a 40 blocos, vida dele 486
 MONSTROS luta_carranca jogador levou 0.4319992 no ato 4
 MONSTROS luta_carranca jogador levou 0.4319992 no ato 4
+MONSTROS luta_carranca foto 23 fps 9 vertices 9104 desenho 11926us, 522 soltos, 3 formas
 MONSTROS luta_carranca jogador levou 0.4319992 no ato 4
-MONSTROS luta_carranca foto 08 fps 6 vertices 8700 desenho 23181us, 0 soltos, 2 formas
-MONSTROS luta_carranca 900 carranca ato 4 vida 820/820 y 60 mar 63 custo 9us tick 23.5ms jogador 1917, 57, 65 vida 17
-MONSTROS luta_carranca ato 4 -> 0 a 32 blocos, vida dele 820
-MONSTROS luta_carranca ato 0 -> 1 a 22 blocos, vida dele 820
-MONSTROS luta_carranca foto 09 fps 10 vertices 8700 desenho 12613us, 227 soltos, 2 formas
-MONSTROS luta_carranca ato 1 -> 2 a 18 blocos, vida dele 820
-MONSTROS luta_carranca 1000 carranca ato 2 vida 820/820 y 60 mar 63 custo 26us tick 16.0ms jogador 1911, 61, 61 vida 17
-MONSTROS luta_carranca jogador levou 7.200001 no ato 2
-MONSTROS luta_carranca ato 2 -> 3 a 12 blocos, vida dele 820
-MONSTROS luta_carranca ato 3 -> 0 a 13 blocos, vida dele 820
-MONSTROS luta_carranca foto 10 fps 12 vertices 8700 desenho 853us, 189 soltos, 3 formas
-MONSTROS luta_carranca ato 0 -> 1 a 11 blocos, vida dele 820
-MONSTROS luta_carranca ato 1 -> 2 a 11 blocos, vida dele 820
-MONSTROS luta_carranca 1100 carranca ato 2 vida 820/820 y 61 mar 63 custo 54us tick 12.1ms jogador 1911, 62, 57 vida 10
-MONSTROS luta_carranca foto 11 fps 9 vertices 8700 desenho 797us, 82 soltos, 1 formas
-MONSTROS luta_carranca jogador levou 7.200001 no ato 2
-MONSTROS luta_carranca ato 2 -> 0 a 10 blocos, vida dele 820
-MONSTROS luta_carranca foto 12 fps 13 vertices 8700 desenho 3804us, 9 soltos, 1 formas
-MONSTROS luta_carranca ato 0 -> 1 a 8 blocos, vida dele 802
-MONSTROS luta_carranca 1200 carranca ato 1 vida 802/820 y 60 mar 63 custo 65us tick 10.8ms jogador 1921, 65, 59 vida 20
-MONSTROS luta_carranca ato 1 -> 4 a 6 blocos, vida dele 802
-MONSTROS luta_carranca foto 13 fps 9 vertices 8700 desenho 887us, 16 soltos, 1 formas
-MONSTROS luta_carranca 1300 carranca ato 4 vida 767/820 y 60 mar 63 custo 39us tick 11.1ms jogador 1896, 69, 78 vida 20
-MONSTROS luta_carranca foto 14 fps 11 vertices 8700 desenho 785us, 77 soltos, 1 formas
-MONSTROS luta_carranca ato 4 -> 0 a 49 blocos, vida dele 764
-MONSTROS luta_carranca ato 0 -> 1 a 11 blocos, vida dele 753
-MONSTROS luta_carranca foto 15 fps 19 vertices 8700 desenho 2141us, 214 soltos, 2 formas
-MONSTROS luta_carranca ato 1 -> 2 a 40 blocos, vida dele 748
-MONSTROS luta_carranca 1400 carranca ato 2 vida 748/820 y 60 mar 63 custo 22us tick 11.8ms jogador 1902, 88, 46 vida 20
-MONSTROS luta_carranca jogador levou 7.200001 no ato 2
-MONSTROS luta_carranca foto 16 fps 14 vertices 8700 desenho 615us, 94 soltos, 0 formas
-MONSTROS luta_carranca ato 2 -> 0 a 47 blocos, vida dele 723
-MONSTROS luta_carranca 1500 carranca ato 0 vida 706/820 y 60 mar 64 custo 26us tick 10.9ms jogador 1901, 67, 54 vida 13
-MONSTROS luta_carranca ato 0 -> 1 a 11 blocos, vida dele 706
-MONSTROS luta_carranca foto 17 fps 17 vertices 8700 desenho 720us, 209 soltos, 2 formas
-MONSTROS luta_carranca ato 1 -> 2 a 43 blocos, vida dele 706
-MONSTROS luta_carranca foto 18 fps 10 vertices 8700 desenho 716us, 75 soltos, 0 formas
-MONSTROS luta_carranca 1600 carranca ato 2 vida 701/820 y 61 mar 64 custo 18us tick 11.1ms jogador 1929, 87, 65 vida 13
-MONSTROS luta_carranca ato 2 -> 0 a 40 blocos, vida dele 701
-MONSTROS luta_carranca ato 0 -> 1 a 13 blocos, vida dele 680
-MONSTROS luta_carranca foto 19 fps 18 vertices 8700 desenho 863us, 206 soltos, 2 formas
-MONSTROS luta_carranca ato 1 -> 4 a 39 blocos, vida dele 670
-MONSTROS luta_carranca 1700 carranca ato 4 vida 667/820 y 61 mar 63 custo 7us tick 8.6ms jogador 1906, 84, 82 vida 13
-MONSTROS luta_carranca jogador levou 0.43200016 no ato 4
-MONSTROS luta_carranca foto 20 fps 12 vertices 8700 desenho 949us, 43 soltos, 2 formas
-MONSTROS luta_carranca jogador levou 0.43200016 no ato 4
-MONSTROS luta_carranca ato 4 -> 0 a 52 blocos, vida dele 667
-MONSTROS luta_carranca 1800 carranca ato 0 vida 659/820 y 60 mar 63 custo 43us tick 11.3ms jogador 1899, 63, 102 vida 12
-MONSTROS luta_carranca foto 21 fps 14 vertices 8700 desenho 900us, 19 soltos, 0 formas
-MONSTROS luta_carranca ato 0 -> 5 a 36 blocos, vida dele 659
-MONSTROS luta_carranca foto 22 fps 16 vertices 8700 desenho 878us, 726 soltos, 0 formas
-MONSTROS luta_carranca ato 5 -> 0 a 34 blocos, vida dele 643
-MONSTROS luta_carranca 1900 carranca ato 0 vida 643/820 y 60 mar 63 custo 51us tick 10.1ms jogador 1898, 63, 102 vida 12
-MONSTROS luta_carranca foto 23 fps 16 vertices 8700 desenho 828us, 0 soltos, 0 formas
-MONSTROS luta_carranca 2000 carranca ato 0 vida 640/820 y 60 mar 63 custo 64us tick 8.6ms jogador 1894, 63, 104 vida 12
-MONSTROS luta_carranca foto 24 fps 17 vertices 8700 desenho 885us, 21 soltos, 0 formas
-MONSTROS luta_carranca ato 0 -> 5 a 33 blocos, vida dele 632
-MONSTROS luta_carranca foto 25 fps 16 vertices 8700 desenho 891us, 57 soltos, 0 formas
+MONSTROS luta_carranca ato 4 -> 0 a 47 blocos, vida dele 469
+MONSTROS luta_carranca 2000 carranca ato 0 vida 469/820 y 60 mar 63 custo 15us tick 12.3ms jogador 1866, 62, -9 vida 19
+MONSTROS luta_carranca ato 0 -> 5 a 41 blocos, vida dele 459
+MONSTROS luta_carranca foto 24 fps 11 vertices 9104 desenho 11385us, 447 soltos, 0 formas
 MONSTROS luta_carranca jogador levou 4.799999 no ato 5
-MONSTROS luta_carranca 2100 carranca ato 5 vida 632/820 y 60 mar 63 custo 122us tick 8.3ms jogador 1891, 63, 104 vida 20
-MONSTROS luta_carranca ato 5 -> 0 a 13 blocos, vida dele 625
-MONSTROS luta_carranca foto 26 fps 17 vertices 8700 desenho 722us, 567 soltos, 0 formas
-MONSTROS luta_carranca ato 0 -> 6 a 17 blocos, vida dele 619
-MONSTROS luta_carranca 2200 carranca ato 6 vida 619/820 y 60 mar 63 custo 169us tick 11.6ms jogador 1885, 61, 23 vida 20
-MONSTROS luta_carranca foto 27 fps 15 vertices 8700 desenho 883us, 89 soltos, 0 formas
-MONSTROS luta_carranca foto 28 fps 13 vertices 8700 desenho 810us, 0 soltos, 0 formas
-MONSTROS luta_carranca ato 6 -> 0 a 14 blocos, vida dele 618
-MONSTROS luta_carranca 2300 carranca ato 0 vida 618/820 y 60 mar 63 custo 159us tick 8.5ms jogador 1882, 63, 26 vida 20
-MONSTROS luta_carranca ato 0 -> 1 a 11 blocos, vida dele 618
-MONSTROS luta_carranca ato 1 -> 2 a 12 blocos, vida dele 618
-MONSTROS luta_carranca foto 29 fps 14 vertices 8700 desenho 703us, 107 soltos, 1 formas
-MONSTROS luta_carranca 2400 carranca ato 2 vida 618/820 y 61 mar 63 custo 21us tick 8.6ms jogador 1879, 63, 21 vida 20
-MONSTROS luta_carranca ato 2 -> 0 a 11 blocos, vida dele 618
-MONSTROS luta_carranca foto 30 fps 12 vertices 8700 desenho 902us, 61 soltos, 1 formas
-MONSTROS luta_carranca ato 0 -> 1 a 7 blocos, vida dele 605
-MONSTROS luta_carranca ato 1 -> 2 a 41 blocos, vida dele 603
-MONSTROS luta_carranca 2500 carranca ato 2 vida 603/820 y 61 mar 64 custo 6us tick 10.2ms jogador 1873, 88, 38 vida 20
-MONSTROS luta_carranca foto 31 fps 16 vertices 8700 desenho 646us, 85 soltos, 1 formas
-MONSTROS luta_carranca jogador levou 7.200001 no ato 2
-MONSTROS luta_carranca ato 2 -> 0 a 54 blocos, vida dele 599
-MONSTROS luta_carranca foto 32 fps 15 vertices 8700 desenho 1006us, 122 soltos, 0 formas
-MONSTROS luta_carranca 2600 carranca ato 0 vida 583/820 y 60 mar 63 custo 7us tick 8.0ms jogador 1889, 69, 22 vida 13
-MONSTROS luta_carranca ato 0 -> 1 a 11 blocos, vida dele 583
-MONSTROS luta_carranca ato 1 -> 4 a 27 blocos, vida dele 571
-MONSTROS luta_carranca foto 33 fps 15 vertices 8700 desenho 934us, 90 soltos, 2 formas
-MONSTROS luta_carranca 2700 carranca ato 4 vida 558/820 y 60 mar 63 custo 8us tick 11.2ms jogador 1851, 86, 15 vida 13
-MONSTROS luta_carranca fim da luta: vida 558.4795 golpes 68 flechas certeiras 47 danos no jogador 42.96 mortes 0 quedas no mar 0
+MONSTROS luta_carranca ato 5 -> 0 a 29 blocos, vida dele 423
+MONSTROS luta_carranca foto 25 fps 7 vertices 9104 desenho 15883us, 1678 soltos, 0 formas
+MONSTROS luta_carranca 2100 carranca ato 0 vida 420/820 y 62 mar 64 custo 27us tick 13.9ms jogador 1874, 68, 11 vida 14
+MONSTROS luta_carranca foto 26 fps 10 vertices 9104 desenho 16584us, 969 soltos, 0 formas
+MONSTROS luta_carranca ato 0 -> 5 a 32 blocos, vida dele 415
+MONSTROS luta_carranca 2200 carranca ato 5 vida 401/820 y 61 mar 66 custo 35us tick 17.5ms jogador 1866, 68, 63 vida 14
+MONSTROS luta_carranca foto 27 fps 16 vertices 9104 desenho 7587us, 1750 soltos, 0 formas
+MONSTROS luta_carranca ato 5 -> 0 a 54 blocos, vida dele 391
+MONSTROS luta_carranca foto 28 fps 11 vertices 9104 desenho 9806us, 988 soltos, 0 formas
+MONSTROS luta_carranca 2300 carranca ato 0 vida 373/820 y 62 mar 61 custo 25us tick 12.5ms jogador 1846, 67, 25 vida 14
+MONSTROS luta_carranca ato 0 -> 5 a 57 blocos, vida dele 369
+MONSTROS luta_carranca foto 29 fps 12 vertices 9104 desenho 10164us, 1564 soltos, 0 formas
+MONSTROS luta_carranca ato 5 -> 0 a 12 blocos, vida dele 365
+MONSTROS luta_carranca 2400 carranca ato 0 vida 360/820 y 63 mar 66 custo 23us tick 12.1ms jogador 1844, 64, 21 vida 14
+MONSTROS luta_carranca foto 30 fps 11 vertices 9104 desenho 16802us, 955 soltos, 0 formas
+MONSTROS luta_carranca ato 0 -> 5 a 49 blocos, vida dele 346
+MONSTROS luta_carranca 2500 carranca ato 5 vida 325/820 y 63 mar 64 custo 23us tick 13.9ms jogador 1817, 62, 13 vida 14
+MONSTROS luta_carranca foto 31 fps 8 vertices 9104 desenho 12668us, 1602 soltos, 0 formas
+MONSTROS luta_carranca ato 5 -> 0 a 89 blocos, vida dele 325
+MONSTROS luta_carranca foto 32 fps 11 vertices 9104 desenho 15887us, 886 soltos, 0 formas
+MONSTROS luta_carranca 2600 carranca ato 0 vida 325/820 y 62 mar 64 custo 27us tick 13.0ms jogador 1813, 63, 14 vida 14
+MONSTROS luta_carranca ato 0 -> 5 a 46 blocos, vida dele 325
+MONSTROS luta_carranca foto 33 fps 9 vertices 9104 desenho 23470us, 1067 soltos, 0 formas
+MONSTROS luta_carranca jogador levou 4.799999 no ato 5
+MONSTROS luta_carranca 2700 carranca ato 5 vida 253/820 y 64 mar 66 custo 66us tick 14.3ms jogador 1798, 67, -17 vida 9
+MONSTROS luta_carranca fim da luta: vida 201.24847 golpes 145 flechas certeiras 89 danos no jogador 48.162666 mortes 7 quedas no mar 1
