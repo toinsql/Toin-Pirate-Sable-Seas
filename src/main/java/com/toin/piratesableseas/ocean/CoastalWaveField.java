@@ -44,7 +44,16 @@ public final class CoastalWaveField {
     private static final Map<Level, State> STATES = new WeakHashMap<>();
 
     /** @param stamp changes only when the blocks do */
-    private record Terrain(short[] flags, byte[] supportDepth, byte[] waterDepth, long expiresAtNanos, long stamp) {}
+    private record Terrain(short[] flags, byte[] supportDepth, byte[] waterDepth, long expiresAtNanos, long stamp, boolean open) {
+        Terrain(short[] flags, byte[] supportDepth, byte[] waterDepth, long expiresAtNanos, long stamp) {
+            this(flags, supportDepth, waterDepth, expiresAtNanos, stamp, open(flags));
+        }
+        /** Water from edge to edge with nothing in it or over it. */
+        private static boolean open(short[] flags) {
+            for (short f : flags) if (f != (WATER | VALID)) return false;
+            return true;
+        }
+    }
     private record EnclosureEntry(float amplitude, long expiresAtNanos) {}
     private record Snapshot(int[] nodes, long revision, long activeFrom, long expiresAt,
                             boolean complete, boolean hasWaves, long basis, long built) {
@@ -424,6 +433,19 @@ public final class CoastalWaveField {
         return pending ? 0 : complete ? 1 : 2;
     }
 
+    private static final int[] OPEN_SEA = new int[256];
+    static { Arrays.fill(OPEN_SEA, CoastalWaveMath.pack(CoastalWaveMath.SEARCH_RADIUS, CoastalWaveMath.NONE, 0.0)); }
+    /** No shore as far as anybody would look for one. */
+    private static boolean openSea(State state, long key) {
+        int ox = ChunkPos.getX(key) << 4, oz = ChunkPos.getZ(key) << 4;
+        for (int cx = (ox - HALO) >> 4; cx <= (ox + 15 + HALO) >> 4; cx++)
+            for (int cz = (oz - HALO) >> 4; cz <= (oz + 15 + HALO) >> 4; cz++) {
+                Terrain terrain = state.terrain.get(ChunkPos.asLong(cx, cz));
+                if (terrain == null || !terrain.open()) return false;
+            }
+        return true;
+    }
+
     /** What the field of this chunk was made from. Zero when part of it is missing. */
     private static long basis(State state, long key) {
         int ox = ChunkPos.getX(key) << 4, oz = ChunkPos.getZ(key) << 4;
@@ -469,10 +491,13 @@ public final class CoastalWaveField {
         }
         int ox = ChunkPos.getX(key) << 4;
         int oz = ChunkPos.getZ(key) << 4;
+        // Over the open sea there is only air, and whole sections of it can be passed over.
+        int highest = 3;
+        while (highest >= 0 && chunk.getSection(chunk.getSectionIndex(sea + highest)).hasOnlyAir()) highest--;
         for (int z = 0; z < 16; z++) {
             for (int x = 0; x < 16; x++) {
                 int flags = VALID;
-                for (int dy = -2; dy <= 3; dy++) {
+                for (int dy = -2; dy <= highest; dy++) {
                     pos.set(ox + x, sea + dy, oz + z);
                     int kind = kind(level, chunk.getBlockState(pos), pos);
                     boolean water = (kind & KIND_WATER) != 0, solid = (kind & KIND_SOLID) != 0;
@@ -492,7 +517,9 @@ public final class CoastalWaveField {
                 // Geometry-only grounding: connect the boundary down to its adjacent seabed depth.
                 if ((flags & (WATER | BASE)) != 0) {
                     boolean land = (flags & BASE) != 0;
-                    for (int depth = 1; depth <= WaterEnclosureDetector.MAX_DEPTH_SCAN; depth++) {
+                    // Nothing between the surface and the sea floor stops anybody, so the search may begin right above it.
+                    int from = land ? 1 : Math.clamp(sea - 2 - chunk.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR, x, z), 1, WaterEnclosureDetector.MAX_DEPTH_SCAN);
+                    for (int depth = from; depth <= WaterEnclosureDetector.MAX_DEPTH_SCAN; depth++) {
                         if (sea - 1 - depth < level.getMinBuildHeight()) break;
                         pos.set(ox + x, sea - 1 - depth, oz + z);
                         boolean solid = (kind(level, chunk.getBlockState(pos), pos) & KIND_SOLID) != 0;
@@ -513,9 +540,14 @@ public final class CoastalWaveField {
     }
 
     private static Snapshot build(ServerLevel level, State state, long key, boolean complete) {
+        long tick = level.getGameTime();
+        if (complete && openSea(state, key)) {
+            Snapshot before = state.fields.get(key);
+            return new Snapshot(shared(OPEN_SEA), ++state.revision, before != null && before.nodes().length == 256 && before.expiresAt() > tick
+                    ? before.activeFrom() : tick + 5, tick + COMPLETE_TTL_TICKS, true, false);
+        }
         int[] nodes = new int[256];
         Arrays.fill(nodes, UNKNOWN_NODE);
-        long tick = level.getGameTime();
         int ox = ChunkPos.getX(key) << 4;
         int oz = ChunkPos.getZ(key) << 4;
         int r = CoastalWaveMath.SEARCH_RADIUS;

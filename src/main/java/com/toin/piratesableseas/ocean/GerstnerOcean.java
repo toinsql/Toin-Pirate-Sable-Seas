@@ -1467,7 +1467,11 @@ public final class GerstnerOcean {
      * the same factor, so physics and rendering always agree. The surf of a beach comes on top: {@link SurfWater}.
      */
     public static WaveSample dampedSample(Level level, double x, double z, long worldTime, float partialTick) {
-        float factor = getWaveFactor(level, x, z);
+        return dampedSample(level, x, z, worldTime, partialTick, getWaveFactor(level, x, z));
+    }
+
+    /** The same for a caller that already knows how much of the waves gets there. */
+    public static WaveSample dampedSample(Level level, double x, double z, long worldTime, float partialTick, float factor) {
         return factor <= 0.0f ? flatSample(x, z) : SeaSwell.lift(dampSample(sampleWave(x, z, worldTime, partialTick), factor), level, x, z, worldTime + (double) partialTick, factor);
     }
 

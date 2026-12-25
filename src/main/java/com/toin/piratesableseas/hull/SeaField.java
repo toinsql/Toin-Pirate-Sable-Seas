@@ -95,8 +95,13 @@ public final class SeaField {
         if(field.asked!=level.getGameTime()){field.asked=level.getGameTime();field.round++;field.near=null;}
         var b=ship.boundingBox();
         long age=level.getGameTime()-field.tick;
-        if(age==0 || age>0 && age<3 && field.covers(b.minX(),b.minZ(),b.maxX(),b.maxZ()) &&
-                !level.hasNearbyAlivePlayer((b.minX()+b.maxX())/2,(b.minY()+b.maxY())/2,(b.minZ()+b.maxZ())/2,128))return field;
+        // Between two solutions the water rises as fast as it was seen to rise. Giant waves and moving water are worked out every tick.
+        field.ahead=0;
+        if(age==0)return field;
+        if(age>0 && age<(far(level,ship)?5:2) && !field.wild && field.covers(b.minX(),b.minZ(),b.maxX(),b.maxZ())){
+            field.ahead=age*.05;
+            return field;
+        }
         field.solve(b.minX(),b.minY(),b.minZ(),b.maxX(),b.maxY(),b.maxZ());
         return field;
     }
@@ -108,15 +113,18 @@ public final class SeaField {
         beach=false;
         top=Double.POSITIVE_INFINITY;
         int sea=level.getSeaLevel();
-        reach=REACH+SeaSwell.peak(level,x0,z0,x1,z1);
+        double tall=SeaSwell.peak(level,x0,z0,x1,z1);
+        reach=REACH+tall;
+        wild=SeaSwell.active(level) || com.toin.piratesableseas.water.LiveWater.peak(level,x0,z0,x1,z1)>.15;
         ocean=level.dimension()==Level.OVERWORLD && y0<sea+reach && y1>sea-16 && x1-x0<1024 && z1-z0<1024;
         if(!ocean)return;
         step=Math.max(1.5,Math.max(x1-x0,z1-z0)/SPANS);
         ox=Math.floor(x0/step)*step;oz=Math.floor(z0/step)*step;
         nx=(int)Math.ceil((x1-ox)/step)+1;nz=(int)Math.ceil((z1-oz)/step)+1;
         if(nodes.length<nx*nz*4)nodes=new double[nx*nz*4];
+        float even=even(x0,z0,x1,z1);
         for(int k=0,i=0;k<nz;k++)for(int j=0;j<nx;j++,i+=4){
-            var s=GerstnerOcean.dampedSample(level,ox+j*step,oz+k*step,tick,0);
+            var s=even>=0?GerstnerOcean.dampedSample(level,ox+j*step,oz+k*step,tick,0,even):GerstnerOcean.dampedSample(level,ox+j*step,oz+k*step,tick,0);
             var v=s.velocity();
             nodes[i]=s.displacedY();nodes[i+1]=v.x();nodes[i+2]=v.y();nodes[i+3]=v.z();
         }
@@ -132,10 +140,30 @@ public final class SeaField {
             }
         }
         beach=breakers.solve(level,x0,z0,x1,z1,tick);
+        // What a beach adds changes too fast to be guessed.
+        wild|=beach;
         if(!beach){
-            top=sea+1;
+            top=sea+1.25;
             for(int i=0;i<nx*nz*4;i+=4)top=Math.max(top,nodes[i]);
         }
+    }
+    private boolean wild;
+    /** Seconds since the last solution. */
+    private double ahead;
+    private float calmness=-1;
+    private long measured=Long.MIN_VALUE;
+    private double ex=Double.NaN,ez;
+    /** Out at sea the shore takes nothing from the waves, and one number does for the whole hull. Negative where it differs from place to place. */
+    private float even(double x0,double z0,double x1,double z1){
+        double cx=(x0+x1)/2,cz=(z0+z1)/2;
+        if(tick-measured<20 && tick>=measured && Math.abs(cx-ex)<4 && Math.abs(cz-ez)<4)return calmness;
+        measured=tick;ex=cx;ez=cz;
+        float least=2,most=-1;
+        for(int i=0;i<9;i++){
+            float f=GerstnerOcean.getWaveFactor(level,x0-6+(x1-x0+12)*(i%3)/2,z0-6+(z1-z0+12)*(i/3)/2);
+            least=Math.min(least,f);most=Math.max(most,f);
+        }
+        return calmness=most-least<.002f?(least+most)/2:-1;
     }
     /** Whether the sea cannot reach that height here and nothing else wet hangs in the air. Most of a ship stands above the water. */
     boolean clear(double x,double low,double z){
@@ -166,6 +194,7 @@ public final class SeaField {
         y=mix(p,q,a,b);vx=mix(p+1,q+1,a,b);vy=mix(p+2,q+2,a,b);vz=mix(p+3,q+3,a,b);
         slopeX=((nodes[p+4]-nodes[p])*(1-b)+(nodes[q+4]-nodes[q])*b)/step;
         slopeZ=((nodes[q]-nodes[p])*(1-a)+(nodes[q+4]-nodes[p+4])*a)/step;
+        if(ahead>0)y+=ahead*Math.clamp(vy-vx*slopeX-vz*slopeZ,-6,6);
         if(runs){
             p/=2;q/=2;
             runX=(run[p]*(1-a)+run[p+2]*a)*(1-b)+(run[q]*(1-a)+run[q+2]*a)*b;

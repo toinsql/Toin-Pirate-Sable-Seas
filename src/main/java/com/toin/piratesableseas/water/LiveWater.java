@@ -61,6 +61,12 @@ public final class LiveWater {
         int sea=level.getSeaLevel(),deep=(int)WaterGrid.DEEP;
         var sections=chunk.getSections();
         for(int i=0;i<256;i++) depth[i]=0;
+        // The server knows the height of the sea floor of every column, so open water is told from its top block alone.
+        int top=chunk.getSectionIndex(sea-1),left=256;
+        if(!level.isClientSide && top>=0 && top<sections.length && !sections[top].hasOnlyAir())
+            for(int i=0;i<256;i++) if(chunk.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR,i&15,i>>4)+1<=sea-deep
+                    && sections[top].getFluidState(i&15,(sea-1)&15,i>>4).is(FluidTags.WATER)) { depth[i]=deep; left--; }
+        if(left==0) return true;
         for(int y=sea-1,down=1;down<=deep;y--,down++) {
             int s=chunk.getSectionIndex(y);
             if(s<0 || s>=sections.length || sections[s].hasOnlyAir()) break;

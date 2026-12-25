@@ -492,6 +492,8 @@ public final class LeveBench {
         var kinds=List.of("corsair","galleon","junk","longship","schooner","cutter","merchant","dhow");
         var fleet=new ArrayList<CrewedShip>();
         at(1,l->{ Minecraft.getInstance().execute(()->Minecraft.getInstance().options.framerateLimit().set(10)); ride(open(0,30,0),open(0,0,10),0,0); });
+        // Nobody looks. The picture would take the cores away from the server.
+        at(60,l->Minecraft.getInstance().noRender=true);
         measure(400,300,"um_jogador");
         at(720,l->{
             int found=0;
@@ -516,6 +518,6 @@ public final class LeveBench {
             remember="servidor cheio";
         });
         at(4820,l->{ for(var g:crowd) { quit(l,g.body); l.removePlayerImmediately(g.body,net.minecraft.world.entity.Entity.RemovalReason.DISCARDED); } crowd.clear(); });
-        at(4840,l->{});
+        at(4840,l->Minecraft.getInstance().noRender=false);
     }
 }

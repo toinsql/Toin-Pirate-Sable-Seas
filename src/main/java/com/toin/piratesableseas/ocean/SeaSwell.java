@@ -71,6 +71,8 @@ public final class SeaSwell {
     public static double peak(Level level) { return walls(level,com.toin.piratesableseas.water.LiveWater.peak(level)); }
     /** The same around one place: water that a giant heaves up far away is no reason to look higher here. */
     public static double peak(Level level,double x0,double z0,double x1,double z1) { return walls(level,com.toin.piratesableseas.water.LiveWater.peak(level,x0,z0,x1,z1)); }
+    /** Whether any of these waves is about in this world, however far away. */
+    public static boolean active(Level level) { var list=some?ALL.get(level):null; return list!=null && !list.isEmpty(); }
     /** Only the tall walls, without the water that moves by itself. */
     public static double wall(Level level) { return walls(level,0); }
     private static double walls(Level level,double top) {

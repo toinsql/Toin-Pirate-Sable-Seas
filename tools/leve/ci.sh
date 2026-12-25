@@ -3,6 +3,7 @@
 #   medir:mar,praia[/antes,agora,agora:FRACO]   tools/leve/bench.sh
 #   medir+memoria:...                           também diz quem segura a memória
 #   medir+hd:...                                o mesmo em 1280x720, com fotos
+#   medir+puro:custo,tudo/antes,agora           só servidor: os ensaios de custo de tools/juncao, duas voltas cada
 #   o resto vai para tools/ci.sh
 set -uo pipefail
 JOB=$1
@@ -16,6 +17,7 @@ for i in 1 2 3 4; do tools/ship-test/fetch-cannons.sh run/cannons > out/cannons.
 sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils libopenal1 pngquant >/dev/null
 export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe ALSOFT_DRIVERS=null
 [ "$kind" = medir+memoria ] && export MEMORIA=1
+[ "$kind" = medir+puro ] && export PURO=1
 [ "$kind" = medir+hd ] && export JANELA=1280x720 FOTOS=1
 tools/leve/bench.sh "$what" "${variants[@]}"; code=$?
 find out/fotos -name '*.png' -print0 | xargs -0 -r -n 20 -P 4 pngquant --force --ext .png --quality 75-95 --speed 4 || true

@@ -21,6 +21,15 @@ for v in "$@"; do
   fi
   name=$(printf '%s' "$v" | tr ':' '-')
   echo "==== $name"
+  # Só servidor: os ensaios de custo da junção, sem ninguém desenhando ao lado.
+  if [ -n "${PURO:-}" ]; then
+    for volta in 1 2; do
+      (cd "$dir" && chmod +x gradlew && timeout -k 20 900 ./gradlew --console=plain -I tools/juncao/verify-junto.gradle runJointTrial "-Ptests=$cenas") > "out/$name-$volta.log" 2>&1 || echo "exit $?" >> "out/$name-$volta.log"
+      grep -hE '^JUNTO (custo|perfil|tudo)|error:|^exit ' "out/$name-$volta.log" | cut -c1-1500 | sed "s/^JUNTO/PURO $name $volta/" > "out/$name-$volta.txt"
+      gzip -f "out/$name-$volta.log"
+    done
+    continue
+  fi
   (cd "$dir" && rm -rf build/leve && chmod +x gradlew && timeout -k 20 "${TEMPO:-1500}" xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew --console=plain -I tools/leve/leve.gradle runLeve \
      "-Pcenas=$cenas" "-Pvariante=$name" "-Pperfil=$perfil" "${opts[@]}") > "out/$name.log" 2>&1 || echo "exit $?" >> "out/$name.log"
   cp "$dir"/build/leve/screenshots/*.png out/fotos/ 2>/dev/null
@@ -29,5 +38,5 @@ for v in "$@"; do
   gzip -f "out/$name.log"
   for h in heap/*.hprof; do [ -f "$h" ] && java -Xmx6g tools/leve/Heap.java "$h" > "out/memoria-$(basename "$h" .hprof).txt" 2>&1; rm -f "$h"; done
 done
-cat out/*.txt | grep -E 'medida|memoria|texturas|FAIL|exit|error:' | cut -c1-1500
+cat out/*.txt | grep -E 'medida|memoria|texturas|FAIL|exit|error:|mediana' | cut -c1-1500
 ! grep -qE 'FAIL|^exit|error:' out/*.txt
