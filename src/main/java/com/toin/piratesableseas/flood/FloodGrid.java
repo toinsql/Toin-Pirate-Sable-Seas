@@ -18,6 +18,8 @@ public final class FloodGrid {
     private final int sx, sz;
     private final float[] level;
     private final float[] before, available;
+    /** Every cell that can ever hold water, in rising order. The box around a hull is mostly sea and masts. */
+    private final int[] inside;
     private double[] outgoing, incoming, delta;
     private Topology frozen;
     private int revision, summed = -1;
@@ -69,7 +71,7 @@ public final class FloodGrid {
         summed = revision;
         java.util.Arrays.fill(sum, 0);
         int layer = sx * sz;
-        for (int i = 0; i < level.length; i++) {
+        for (int i : inside) {
             float amount = level[i];
             if (amount == 0) continue;
             sum[0] += amount;
@@ -87,6 +89,12 @@ public final class FloodGrid {
         level = new float[sx * sz * (interior.maxY() - interior.minY() + 1)];
         before = new float[level.length];
         available = new float[level.length];
+        int[] cells = new int[interior.interiorCount()];
+        int n = 0;
+        for (int y = interior.minY(); y <= interior.maxY(); y++)
+            for (int z = interior.minZ(); z <= interior.maxZ(); z++)
+                for (int x = interior.minX(); x <= interior.maxX(); x++) if (interior.isInterior(x, y, z)) cells[n++] = index(x, y, z);
+        inside = n == cells.length ? cells : java.util.Arrays.copyOf(cells, n);
     }
 
     public int index(int x, int y, int z) {
@@ -144,6 +152,13 @@ public final class FloodGrid {
 
     public float[] snapshot() { return level.clone(); }
 
+    /** Levels in 255 steps, the way they are sent and saved. */
+    byte[] bytes() {
+        byte[] bytes = new byte[level.length];
+        for (int i : inside) if (level[i] != 0) bytes[i] = (byte) Math.round(level[i] * 255);
+        return bytes;
+    }
+
     /** Copies levels at coordinates that remain interior in both maps. */
     public static float[] remap(HullInteriorMap oldMap, float[] oldLevels, HullInteriorMap newMap) {
         Objects.requireNonNull(oldMap, "oldMap");
@@ -181,7 +196,8 @@ public final class FloodGrid {
     public float bail(float amount) {
         if (!Float.isFinite(amount) || amount <= 0 || totalVolume() <= 0) return 0;
         float left = amount;
-        for (int i = 0; i < level.length && left > 0; i++) {
+        for (int k = 0; k < inside.length && left > 0; k++) {
+            int i = inside[k];
             if (level[i] <= 0) continue;
             float taken = Math.min(level[i], left);
             level[i] -= taken;
@@ -218,8 +234,7 @@ public final class FloodGrid {
         var net = topology(solid);
         boolean wet = contents()[0] > 0;
         if (!wet && net.openings.length == 0) return false;
-        System.arraycopy(level, 0, before, 0, level.length);
-        System.arraycopy(level, 0, available, 0, level.length); // A received parcel advances only one face in this step.
+        for (int i : inside) before[i] = available[i] = level[i]; // A received parcel advances only one face in this step.
         int layer = sx * sz;
         boolean entered = false;
         for (int opening : net.openings) {
@@ -261,9 +276,7 @@ public final class FloodGrid {
         // All horizontal transfers use the same state; scale competing transfers
         // to keep sources nonnegative and destinations within their capacity.
         if (delta == null) { outgoing = new double[level.length]; incoming = new double[level.length]; delta = new double[level.length]; }
-        java.util.Arrays.fill(outgoing, 0);
-        java.util.Arrays.fill(incoming, 0);
-        java.util.Arrays.fill(delta, 0);
+        for (int i : inside) outgoing[i] = incoming[i] = delta[i] = 0;
         for (int n = 0; n < net.cells.length; n++) {
             int i = net.cells[n];
             if (level[i] <= 0.02 || !net.supported(n)) continue;
@@ -289,7 +302,7 @@ public final class FloodGrid {
             }
         }
         boolean changed = false, moved = false;
-        for (int i = 0; i < level.length; i++) {
+        for (int i : inside) {
             level[i] = (float) (level[i] + delta[i]);
             moved |= level[i] != before[i];
             if (Math.abs(level[i] - before[i]) > 0.001f) changed = true;

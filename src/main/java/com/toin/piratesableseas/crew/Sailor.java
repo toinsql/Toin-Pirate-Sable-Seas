@@ -39,7 +39,10 @@ final class Sailor {
     private List<Vec3> path=List.of();
     private int leg,checked=-1;
     private final List<BlockPos> ajar=new ArrayList<>();
-    private BlockPos goal;
+    private BlockPos goal,answer;
+    private Vec3 asked;
+    private DeckMap charted;
+    private long heard;
     private long repath;
     /** Own mind until this tick, or 0 on duty. */
     private long loose;
@@ -105,9 +108,14 @@ final class Sailor {
 
     void go(Vec3 point) {
         var deck=deck();
-        var cell=deck.settle(point);
-        if(cell==null) return;
         long now=crew.level.getGameTime();
+        // The same order comes every tick, and the deck does not change that fast.
+        if(asked!=point && !point.equals(asked) || deck!=charted || now-heard>=20 || now<heard) {
+            asked=point;charted=deck;heard=now;
+            answer=deck.settle(point);
+        }
+        var cell=answer;
+        if(cell==null) return;
         if(cell.equals(goal) && (!path.isEmpty() || local.distanceToSqr(deck.point(cell))<.02 || now<repath)) return;
         var from=deck.settle(local);
         goal=cell;

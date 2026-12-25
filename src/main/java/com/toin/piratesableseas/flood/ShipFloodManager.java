@@ -270,13 +270,16 @@ public final class ShipFloodManager {
                     var rim = crest.rims().get(i);
                     double head = 0;
                     boolean molten = false;
-                    for (int sample = -1; sample <= 1; sample++) {
+                    // The middle first. With the sea well below it neither end of the edge is under water.
+                    for (int point = 0; point < 3; point++) {
+                        int sample = point == 0 ? 0 : point * 2 - 3;
                         double side = sample * 0.49;
                         transform(pose, rim.x() + rim.dx() * 0.04 + rim.dz() * side, rim.y(),
                                 rim.z() + rim.dz() * 0.04 - rim.dx() * side, world);
                         if (sea.at(world[0], world[1], world[2])) {
                             head = Math.max(head, sea.y - world[1]);
                             molten = sea.lava;
+                            if (point == 0 && sea.y - world[1] < -1.5) break;
                         }
                     }
                     if (head <= 0.01) continue;
@@ -461,12 +464,27 @@ public final class ShipFloodManager {
         byte[] values = data.levels();
         ship.tooLargeReported = false;
         boolean reset = !sameBounds(ship, data) || ship.sent == null;
-        int[] indices = new int[values.length];
-        byte[] changedValues = new byte[values.length];
+        int[] indices = new int[64];
+        byte[] changedValues = new byte[64];
         int count = 0;
-        if (!reset) for (int i = 0; i < values.length; i++) if (values[i] != ship.sent[i]) {
-            indices[count] = i;
-            changedValues[count++] = values[i];
+        // Water in a rolling hold never comes to rest. Less than a centimetre waits for the next full round.
+        int least = level.getGameTime() % 40 == 0 ? 1 : 3;
+        byte[] shown = values;
+        boolean left = false;
+        if (!reset) {
+            shown = ship.sent.clone();
+            for (int i = 0; i < values.length; i++) {
+                int now = values[i] & 255, last = shown[i] & 255;
+                if (now == last) continue;
+                if (Math.abs(now - last) < least && now != 0 && last != 0) { left = true; continue; }
+                if (count == indices.length) {
+                    indices = Arrays.copyOf(indices, count * 4);
+                    changedValues = Arrays.copyOf(changedValues, count * 4);
+                }
+                indices[count] = i;
+                shown[i] = changedValues[count++] = values[i];
+            }
+            if (left) ship.sentRevision = -1;
         }
         FloodSyncPayload full = payload(id, data, true, new int[0], values);
         FloodSyncPayload delta = count == 0 ? null : payload(id, data, false,
@@ -483,7 +501,7 @@ public final class ShipFloodManager {
             } catch (Throwable ignored) { ship.receivers.remove(playerId); }
         }
         ship.receivers.retainAll(nearby);
-        ship.sent = values;
+        ship.sent = shown;
         ship.minX = data.minX(); ship.minY = data.minY(); ship.minZ = data.minZ();
         ship.sizeX = data.sizeX(); ship.sizeY = data.sizeY(); ship.sizeZ = data.sizeZ();
     }
@@ -513,9 +531,7 @@ public final class ShipFloodManager {
 
     private static FloodSavedData.Snapshot snapshot(ShipFlood ship) {
         HullInteriorMap m = ship.map;
-        float[] levels = ship.grid.snapshot();
-        byte[] bytes = new byte[levels.length];
-        for (int i = 0; i < levels.length; i++) bytes[i] = (byte) Math.round(levels[i] * 255);
+        byte[] bytes = ship.grid.bytes();
         return new FloodSavedData.Snapshot(m.minX(), m.minY(), m.minZ(), m.maxX() - m.minX() + 1,
                 m.maxY() - m.minY() + 1, m.maxZ() - m.minZ() + 1, bytes,ship.lava);
     }

@@ -71,7 +71,8 @@ public final class HullInteriorQuery {
                 double[] pose = new double[10];
                 if (!SableSubLevelHandler.getInteriorTransform(sublevel, pose)) continue;
                 String id = null;
-                try { Object value = sublevel.getClass().getMethod("getUniqueId").invoke(sublevel);
+                try { Object value = sublevel instanceof dev.ryanhcode.sable.sublevel.SubLevel body ? body.getUniqueId()
+                        : sublevel.getClass().getMethod("getUniqueId").invoke(sublevel);
                     if (value != null) id = value.toString(); } catch (Throwable ignored) {}
                 Candidate candidate = candidate(sublevel, map, id, pose);
                 if (candidate == null) continue;

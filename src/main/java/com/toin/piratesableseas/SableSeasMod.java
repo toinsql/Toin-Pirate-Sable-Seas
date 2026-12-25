@@ -131,6 +131,7 @@ public class SableSeasMod {
                 com.toin.piratesableseas.hull.HullInteriorQuery.unload(level);
             }
         });
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.TagsUpdatedEvent event) -> CoastalWaveField.forgetKinds());
         NeoForge.EVENT_BUS.addListener((ChunkEvent.Load event) -> {
             if (event.getLevel() instanceof ServerLevel level) {
                 ChunkPos pos = event.getChunk().getPos();

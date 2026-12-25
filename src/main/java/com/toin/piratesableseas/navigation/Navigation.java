@@ -244,9 +244,12 @@ public final class Navigation {
         }
         if (loaded.isEmpty()) return;
         Map<SubLevel,List<RigEntity>> ships = new IdentityHashMap<>();
-        for (var r:loaded) if (r.getLevel()==level && r.kind==Rig.MAST_BAND) r.supportMask=0;
-        for (var r : loaded) {
-            if (r.isRemoved() || r.getLevel() != level || !level.hasChunkAt(r.getBlockPos())) continue;
+        // The set holds the parts of every level and side, so what belongs here is picked out once.
+        var here = new ArrayList<RigEntity>();
+        for (var r:loaded) if (r!=null && r.getLevel()==level && !r.isRemoved()) here.add(r);
+        for (var r:here) if (r.kind==Rig.MAST_BAND) r.supportMask=0;
+        for (var r : here) {
+            if (r.isRemoved() || !level.hasChunkAt(r.getBlockPos())) continue;
 
             if (r.kind == Rig.SWEEP) { Oars.tick(level,r); continue; }
             if (r.kind.fitting() && !r.kind.carrier()) { Fittings.tick(level,r); continue; }
@@ -317,12 +320,11 @@ public final class Navigation {
             if (ship != null) ships.computeIfAbsent(ship,k -> new ArrayList<>()).add(r);
         }
         // Evaluate all cables against the same tick's spar and sail positions.
-        for (var r:loaded) if (r.offset!=null && !r.isRemoved() && r.getLevel()==level
-                && level.hasChunkAt(r.getBlockPos())) r.rigging.tick(r);
+        for (var r:here) if (r.offset!=null && !r.isRemoved() && level.hasChunkAt(r.getBlockPos())) r.rigging.tick(r);
         if (level.getGameTime()%10==0)
-            for (var r:loaded) if (r.kind==Rig.MAST_BAND && r.getLevel()==level) r.shroudLoad=0;
-        for (var r:loaded) {
-            if (r.isRemoved() || r.getLevel()!=level || !r.hasSail) continue;
+            for (var r:here) if (r.kind==Rig.MAST_BAND) r.shroudLoad=0;
+        for (var r:here) {
+            if (r.isRemoved() || !r.hasSail) continue;
             if (r.measured && level.getGameTime()%10==0) RigLayout.check(r);
             if ((r.portLead!=r.nextPortLead || r.starboardLead!=r.nextStarboardLead
                     || Math.abs(r.portForce-r.portSheet)>.05 || Math.abs(r.starboardForce-r.starboardSheet)>.05)

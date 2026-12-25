@@ -1173,6 +1173,10 @@ public final class SableSubLevelHandler {
 
     private static Object getRigidBodyHandle(Object subLevel, ServerLevel level) {
         if (subLevel == null) return null;
+        if (subLevel instanceof dev.ryanhcode.sable.sublevel.ServerSubLevel body) {
+            var known = dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle.of(body);
+            if (known != null) return known;
+        }
         if (handleOfSubLevelMethod != null) {
             try {
                 Object h = handleOfSubLevelMethod.invoke(null, subLevel);
@@ -1207,6 +1211,7 @@ public final class SableSubLevelHandler {
 
     private static boolean isHandleValid(Object handle) {
         if (handle == null) return false;
+        if (handle instanceof dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle body) return body.isValid();
         if (handleIsValidMethod != null) {
             try {
                 return (Boolean) handleIsValidMethod.invoke(handle);
@@ -1461,6 +1466,11 @@ public final class SableSubLevelHandler {
 
     private static void getVelocities(Object handle, Object subLevel, Vector3d outLin, Vector3d outAng) {
         boolean fetched = false;
+        if (handle instanceof dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle body) {
+            body.getLinearVelocity(outLin);
+            body.getAngularVelocity(outAng);
+            return;
+        }
         if (handle != null) {
             if (handleGetLinVelMethod != null && handleGetAngVelMethod != null) {
                 try {
@@ -1539,6 +1549,7 @@ public final class SableSubLevelHandler {
         try {
             Object pose = getPose(subLevel);
             if (pose == null) return null;
+            if (pose instanceof dev.ryanhcode.sable.companion.math.Pose3dc known) return known.transformPositionInverse(new Vector3d(x, y, z));
             Vec3 result = (Vec3) pose.getClass().getMethod("transformPositionInverse", Vec3.class)
                     .invoke(pose, new Vec3(x, y, z));
             return new Vector3d(result.x, result.y, result.z);
@@ -1639,6 +1650,7 @@ public final class SableSubLevelHandler {
 
     private static Vector3d getPositionFromPose(Object pose) {
         if (pose == null) return null;
+        if (pose instanceof dev.ryanhcode.sable.companion.math.Pose3dc known) return new Vector3d(known.position());
 
         try {
             Method m = pose.getClass().getMethod("position");
@@ -1664,6 +1676,7 @@ public final class SableSubLevelHandler {
 
     private static Quaterniond getOrientationFromPose(Object pose) {
         if (pose == null) return null;
+        if (pose instanceof dev.ryanhcode.sable.companion.math.Pose3dc known) return new Quaterniond(known.orientation());
 
         try {
             Method m = pose.getClass().getMethod("orientation");
@@ -1875,11 +1888,11 @@ public final class SableSubLevelHandler {
 
         // Try reading plot bounding box (safe read-only inspection)
         try {
-            Method getPlotMethod = subLevel.getClass().getMethod("getPlot");
-            Object plot = getPlotMethod.invoke(subLevel);
+            Object plot = subLevel instanceof dev.ryanhcode.sable.sublevel.SubLevel body ? body.getPlot()
+                    : subLevel.getClass().getMethod("getPlot").invoke(subLevel);
             if (plot != null) {
-                Method getBoundsMethod = plot.getClass().getMethod("getBoundingBox");
-                Object bounds = getBoundsMethod.invoke(plot);
+                Object bounds = plot instanceof dev.ryanhcode.sable.sublevel.plot.LevelPlot p ? p.getBoundingBox()
+                        : plot.getClass().getMethod("getBoundingBox").invoke(plot);
                 if (bounds != null) {
                     double bMinX = getBoundCoord(bounds, "minX", false);
                     double bMaxX = getBoundCoord(bounds, "maxX", true);
@@ -2065,6 +2078,14 @@ public final class SableSubLevelHandler {
     }
 
     private static double getBoundCoord(Object bounds, String name, boolean isMax) {
+        if (bounds instanceof dev.ryanhcode.sable.companion.math.BoundingBox3ic b) return switch (name) {
+            case "minX" -> b.minX(); case "minY" -> b.minY(); case "minZ" -> b.minZ();
+            case "maxX" -> b.maxX() + (isMax ? 1 : 0); case "maxY" -> b.maxY() + (isMax ? 1 : 0); default -> b.maxZ() + (isMax ? 1 : 0);
+        };
+        if (bounds instanceof dev.ryanhcode.sable.companion.math.BoundingBox3dc b) return switch (name) {
+            case "minX" -> b.minX(); case "minY" -> b.minY(); case "minZ" -> b.minZ();
+            case "maxX" -> b.maxX(); case "maxY" -> b.maxY(); default -> b.maxZ();
+        };
         double val = readRawBoundCoord(bounds, name);
         if (isMax && bounds != null) {
             String className = bounds.getClass().getSimpleName();

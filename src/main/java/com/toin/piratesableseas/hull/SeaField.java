@@ -23,7 +23,7 @@ public final class SeaField {
     private static final Map<ServerSubLevel,SeaField> fields=new WeakHashMap<>();
     private final ServerLevel level;
     private final BlockPos.MutableBlockPos pos=new BlockPos.MutableBlockPos();
-    private long tick=Long.MIN_VALUE;
+    private long tick=Long.MIN_VALUE,asked=Long.MIN_VALUE;
     private double ox,oz,step,reach=REACH;
     private int nx,nz;
     private boolean ocean;
@@ -43,11 +43,28 @@ public final class SeaField {
     public final SurfGrid breakers=new SurfGrid();
     public boolean surf;
     private boolean beach,alone;
+    /** Chunk of the last lookup, and which columns have the ocean under them, for one round of lookups. */
+    private net.minecraft.world.level.chunk.LevelChunk near;
+    private int nearX,nearZ,round=1;
+    private final long[] columns=new long[256];
+    private final int[] rounds=new int[256];
+    private final boolean[] backing=new boolean[256];
+    private boolean backed(net.minecraft.world.level.chunk.LevelChunk chunk,int x,int z,int sea){
+        int slot=(x*31+z)&255;
+        long key=(long)x<<32|z&0xffffffffL;
+        if(rounds[slot]==round && columns[slot]==key)return backing[slot];
+        int own=pos.getY();
+        boolean found=chunk.getFluidState(pos.setY(sea-1)).is(FluidTags.WATER);
+        pos.setY(own);
+        rounds[slot]=round;columns[slot]=key;
+        return backing[slot]=found;
+    }
     private SeaField(ServerLevel level){this.level=level;}
 
     public static SeaField of(ServerLevel level,ServerSubLevel ship){
         var field=fields.get(ship);
         if(field==null || field.level!=level)fields.put(ship,field=new SeaField(level));
+        if(field.asked!=level.getGameTime()){field.asked=level.getGameTime();field.round++;field.near=null;}
         var b=ship.boundingBox();
         long age=level.getGameTime()-field.tick;
         if(age==0 || age>0 && age<3 && field.covers(b.minX(),b.minZ(),b.maxX(),b.maxZ()) &&
@@ -121,16 +138,17 @@ public final class SeaField {
     /** Finds the fluid column holding or directly below the point. */
     public boolean at(double x,double py,double z){
         pos.set((int)Math.floor(x),(int)Math.floor(py),(int)Math.floor(z));
-        var chunk=level.getChunkSource().getChunkNow(pos.getX()>>4,pos.getZ()>>4);
-        if(chunk==null)return false;
+        var chunk=near;
+        if(chunk==null || alone || nearX!=pos.getX()>>4 || nearZ!=pos.getZ()>>4){
+            chunk=level.getChunkSource().getChunkNow(nearX=pos.getX()>>4,nearZ=pos.getZ()>>4);
+            near=chunk;
+            if(chunk==null)return false;
+        }
         int sea=level.getSeaLevel();
         var state=chunk.getFluidState(pos);
         // Only project the ocean where a physical water column backs the wave.
         if(ocean && py-sea<reach && sea-py<REACH && (state.is(FluidTags.WATER) || py>=sea-1 && chunk.getBlockState(pos).isAir())){
-            int own=pos.getY();
-            boolean backed=chunk.getFluidState(pos.setY(sea-1)).is(FluidTags.WATER);
-            pos.setY(own);
-            if(backed){lava=false;still=sea;wave(x,z);breakers(x,z);return true;}
+            if(backed(chunk,pos.getX(),pos.getZ(),sea)){lava=false;still=sea;wave(x,z);breakers(x,z);return true;}
         }
         for(int i=0;i<4 && state.isEmpty();i++)state=chunk.getFluidState(pos.move(Direction.DOWN));
         lava=state.is(FluidTags.LAVA);
