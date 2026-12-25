@@ -1,0 +1,27 @@
+posições inválidas (NaN) que o Sable recuperou: 0
+[04:26:50] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[04:26:50] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[04:26:51] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+java.nio.file.NoSuchFileException: server.properties
+	at java.base/sun.nio.fs.UnixException.translateToIOException(UnixException.java:92) ~[?:?] {}
+	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:106) ~[?:?] {}
+	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:111) ~[?:?] {}
+CALMA lado: par 0, cabo de 16.8 blocos, amarrado
+CALMA lado: par 1, cabo de 1000000000.0 blocos, solto
+CALMA lado: par 2, cabo de 1000000000.0 blocos, solto
+CALMA lado 900: par 0 acorda, folga de 7.65 blocos entre as caixas
+CALMA lado 1400: par 0 acorda, folga de 5.47 blocos entre as caixas
+CALMA lado 1900: par 0 acorda, folga de 3.34 blocos entre as caixas
+CALMA lado 2900: par 0 acorda, folga de 5.92 blocos entre as caixas
+CALMA lado 2900: par 1 acorda, folga de -12.13 blocos entre as caixas
+CALMA lado 3400: par 1 acorda, folga de -11.17 blocos entre as caixas
+CALMA lado 3900: par 0 acorda, folga de 5.76 blocos entre as caixas
+CALMA lado 3900: par 1 acorda, folga de -6.90 blocos entre as caixas
+CALMA lado 3900: par 2 acorda, folga de -0.68 blocos entre as caixas
+CALMA lado: tug: 1 AWAKE (acabou de aparecer) > 278 AFLOAT > 901 AWAKE (ensaio) > 1117 AFLOAT > 1401 AWAKE (ensaio) > 1817 AFLOAT > 1901 AWAKE (ensaio) > 2517 AFLOAT > 2901 AWAKE (ensaio) > 3717 AFLOAT > 3901 AWAKE (ensaio); tranco por tique na troca 0.32 m/s (em 278 AFLOAT) e 0.03 rad/s, acordado 0.17 e 0.03, dormindo 0.26 e 0.10; altura sobre o mar acordado -0.81+-0.14, dormindo -0.76+-0.25
+CALMA lado: junk: 1 AWAKE (acabou de aparecer) > 117 AFLOAT > 901 AWAKE (ensaio) > 1117 AFLOAT > 1401 AWAKE (ensaio) > 1817 AFLOAT > 1901 AWAKE (ensaio) > 2517 AFLOAT > 2901 AWAKE (ensaio) > 3717 AFLOAT > 3901 AWAKE (ensaio); tranco por tique na troca 0.30 m/s (em 117 AFLOAT) e 0.04 rad/s, acordado 0.09 e 0.02, dormindo 0.18 e 0.06; altura sobre o mar acordado 0.53+-0.21, dormindo 0.53+-0.32
+CALMA lado: cutter: 1 AWAKE (acabou de aparecer) > 2836 AFLOAT > 2901 AWAKE (ensaio) > 3116 AFLOAT > 3401 AWAKE (ensaio) > 3816 AFLOAT > 3901 AWAKE (ensaio); tranco por tique na troca 0.48 m/s (em 2836 AFLOAT) e 0.05 rad/s, acordado 2.69 e 0.66, dormindo 0.16 e 0.06; altura sobre o mar acordado -0.39+-0.37, dormindo -0.31+-0.44
+CALMA lado: fisher: 1 AWAKE (acabou de aparecer) > 2755 AFLOAT; tranco por tique na troca 0.32 m/s (em 2755 AFLOAT) e 0.04 rad/s, acordado 0.42 e 0.06, dormindo 0.46 e 0.12; altura sobre o mar acordado 0.06+-0.31, dormindo 0.04+-0.34
+CALMA lado: thief: 1 AWAKE (acabou de aparecer) > 3674 AFLOAT > 3901 AWAKE (ensaio); tranco por tique na troca 0.34 m/s (em 3674 AFLOAT) e 0.05 rad/s, acordado 0.21 e 0.06, dormindo 0.09 e 0.04; altura sobre o mar acordado -0.51+-0.31, dormindo -0.52+-0.29
+CALMA lado: longship: 1 AWAKE (acabou de aparecer); tranco por tique na troca 0.00 m/s (em ) e 0.00 rad/s, acordado 0.20 e 0.03, dormindo 0.00 e 0.00; altura sobre o mar acordado 0.14+-0.34, dormindo -
+[04:27:43] [Server thread/INFO] [minecraft/GameTestServer]: All 57 required tests passed :)
