@@ -157,7 +157,7 @@ public final class CalmariaTrials {
         var anchored=new ArrayList<OpenSea.Craft>();
         CrewShip[] tied=new CrewShip[2]; CrewShip[] war=new CrewShip[1];
         var bad=new ArrayList<String>();
-        BlockPos[] ends=new BlockPos[2];
+        BlockPos[] ends=new BlockPos[2]; int[] loose={0};
         run(test,3400,t->{
             if(t==0) {
                 for(int k=0;k<3;k++) { var c=OpenSea.launch(l,"ancorado",new BlockPos(120+k*60,SEA,80),OpenSea.moored()); anchored.add(c); all.add(new Trace("ancorado "+k,c.ship)); }
@@ -179,6 +179,7 @@ public final class CalmariaTrials {
                 if(ends[0]==null || !CrewRig.moor(l,ends[0],ends[1])) bad.add("nao amarrou");
             }
             if(t>0) for(var x:all) x.at(l,t);
+            if(t>160 && ends[0]!=null && loose[0]==0 && !CrewRig.moored(l,ends[0])) { loose[0]=t; say("dormir %d: o cabo entre os dois soltou, a %.1f blocos, %s e %s",t,post(tied[0],ends[0]).distance(post(tied[1],ends[1])),Probe.rest(tied[0].ship),Probe.rest(tied[1].ship)); }
             if(t%200==0) say("dormir %d: %s",t,Probe.report(l));
             // A visitor comes aboard the first anchored ship and walks off again.
             if(t>=1200 && t<1400) { var p=all.get(0).ship.logicalPose().position(); crowd.get(0).moveTo(p.x,p.y+3,p.z,0,0); }
@@ -200,7 +201,8 @@ public final class CalmariaTrials {
                 if(x.jerkChange>1.2*Math.max(.5,x.jerkAwake)) bad.add(x.name+" deu tranco de "+x.jerkChange);
                 if(!x.ship.isRemoved()) OpenSea.drop(x.ship);
             }
-            if(ends[0]!=null && !CrewRig.moored(l,ends[0])) say("dormir: o cabo entre os dois soltou");
+            // With the giant wave it also parts between ships that never rest.
+            if(loose[0]>0 && loose[0]<2500) bad.add("o cabo soltou no mar normal");
             leave(); SeaSwell.forget(l);
             test.assertTrue(bad.isEmpty(),"dormir: "+bad);
             test.succeed();
