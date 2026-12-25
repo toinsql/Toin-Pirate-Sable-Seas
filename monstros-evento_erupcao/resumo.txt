@@ -1,52 +1,53 @@
-[18:51:46] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
-[18:51:46] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
-[18:51:46] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
-[18:51:46] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
-[18:51:46] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
-[18:51:46] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
-[18:51:46] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
-[18:51:46] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
-[18:51:46] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
-[18:51:46] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
-[18:51:46] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
-[18:51:47] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
-[18:52:02] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[02:04:48] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[02:04:48] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
+[02:04:48] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[02:04:48] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
+[02:04:48] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
+[02:04:48] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
+[02:04:48] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
+[02:04:48] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
+[02:04:48] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
+[02:04:48] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
+[02:04:48] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
+[02:04:49] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[02:05:05] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
 MONSTROS evento_erupcao mar em BlockPos{x=1866, y=63, z=3}
+MONSTROS evento_erupcao mar acordado em 478 tiques
 MONSTROS evento_erupcao PASS começou (erupcao)
-MONSTROS evento_erupcao evento 8 a 45 blocos, custo 21us, tick 32.1ms, navio y 63.7 blocos 1307 água 0.00 mobs 0 jogador 1929, 74, 3
-MONSTROS evento_erupcao evento 68 a 45 blocos, custo 24us, tick 32.5ms, navio y 63.9 blocos 1307 água 0.00 mobs 0 jogador 1920, 74, 8
-MONSTROS evento_erupcao foto dentro00_120 fps 4 vertices 0 desenho 0us, 364 soltos, 0 formas
-MONSTROS evento_erupcao evento 128 a 44 blocos, custo 299us, tick 27.2ms, navio y 63.9 blocos 1307 água 0.00 mobs 0 jogador 1910, 74, 10
-MONSTROS evento_erupcao evento 188 a 44 blocos, custo 118us, tick 26.1ms, navio y 64.0 blocos 1307 água 0.00 mobs 0 jogador 1899, 74, 10
-MONSTROS evento_erupcao foto dentro01_232 fps 4 vertices 0 desenho 0us, 371 soltos, 0 formas
-MONSTROS evento_erupcao evento 248 a 44 blocos, custo 170us, tick 23.9ms, navio y 64.0 blocos 1307 água 0.00 mobs 0 jogador 1889, 74, 8
-MONSTROS evento_erupcao foto dentro02_250 fps 4 vertices 0 desenho 0us, 350 soltos, 0 formas
-MONSTROS evento_erupcao foto dentro03_275 fps 3 vertices 0 desenho 0us, 422 soltos, 0 formas
-MONSTROS evento_erupcao evento 308 a 44 blocos, custo 2046us, tick 32.1ms, navio y 63.9 blocos 1307 água 0.00 mobs 0 jogador 1879, 74, 3
-MONSTROS evento_erupcao foto dentro04_340 fps 4 vertices 0 desenho 0us, 452 soltos, 17 formas
-MONSTROS evento_erupcao evento 368 a 44 blocos, custo 1293us, tick 34.3ms, navio y 63.8 blocos 1307 água 0.00 mobs 0 jogador 1871, 74, -4
-MONSTROS evento_erupcao evento 428 a 44 blocos, custo 481us, tick 31.9ms, navio y 63.8 blocos 1307 água 0.00 mobs 0 jogador 1865, 74, -12
-MONSTROS evento_erupcao foto dentro05_440 fps 3 vertices 0 desenho 0us, 482 soltos, 16 formas
-MONSTROS evento_erupcao evento 488 a 44 blocos, custo 510us, tick 31.3ms, navio y 63.8 blocos 1307 água 0.00 mobs 0 jogador 1861, 74, -22
-MONSTROS evento_erupcao evento 548 a 44 blocos, custo 192us, tick 32.9ms, navio y 63.9 blocos 1307 água 0.00 mobs 0 jogador 1860, 74, -32
-MONSTROS evento_erupcao foto dentro06_560 fps 4 vertices 0 desenho 0us, 680 soltos, 17 formas
-MONSTROS evento_erupcao evento 608 a 44 blocos, custo 91us, tick 31.8ms, navio y 63.8 blocos 1307 água 0.00 mobs 0 jogador 1861, 74, -43
-MONSTROS evento_erupcao evento 668 a 45 blocos, custo 103us, tick 30.0ms, navio y 63.8 blocos 1307 água 0.00 mobs 0 jogador 1864, 74, -53
-MONSTROS evento_erupcao evento 728 a 45 blocos, custo 46us, tick 28.4ms, navio y 63.7 blocos 1307 água 0.00 mobs 0 jogador 1870, 74, -62
-MONSTROS evento_erupcao evento 788 a 45 blocos, custo 226us, tick 29.0ms, navio y 63.7 blocos 1307 água 0.00 mobs 0 jogador 1878, 74, -69
-MONSTROS evento_erupcao foto dentro07_800 fps 4 vertices 0 desenho 0us, 541 soltos, 19 formas
-MONSTROS evento_erupcao evento 848 a 45 blocos, custo 132us, tick 28.5ms, navio y 63.8 blocos 1307 água 0.00 mobs 0 jogador 1887, 74, -74
-MONSTROS evento_erupcao evento 908 a 45 blocos, custo 65us, tick 25.0ms, navio y 63.9 blocos 1307 água 0.00 mobs 0 jogador 1897, 74, -77
-MONSTROS evento_erupcao evento 968 a 45 blocos, custo 158us, tick 21.0ms, navio y 64.1 blocos 1307 água 0.00 mobs 0 jogador 1907, 74, -77
-MONSTROS evento_erupcao evento 1028 a 45 blocos, custo 57us, tick 20.0ms, navio y 64.1 blocos 1307 água 0.00 mobs 0 jogador 1918, 74, -75
-MONSTROS evento_erupcao evento 1088 a 45 blocos, custo 45us, tick 16.3ms, navio y 64.0 blocos 1307 água 0.00 mobs 0 jogador 1927, 74, -71
-MONSTROS evento_erupcao foto dentro08_1100 fps 8 vertices 0 desenho 0us, 525 soltos, 17 formas
-MONSTROS evento_erupcao evento 1148 a 45 blocos, custo 46us, tick 14.7ms, navio y 63.9 blocos 1307 água 0.00 mobs 0 jogador 1935, 74, -64
-MONSTROS evento_erupcao evento 1208 a 45 blocos, custo 36us, tick 20.3ms, navio y 63.8 blocos 1307 água 0.00 mobs 0 jogador 1942, 74, -56
-MONSTROS evento_erupcao evento 1268 a 45 blocos, custo 49us, tick 17.2ms, navio y 63.8 blocos 1307 água 0.00 mobs 0 jogador 1946, 74, -46
-MONSTROS evento_erupcao evento 1328 a 45 blocos, custo 43us, tick 13.2ms, navio y 63.9 blocos 1307 água 0.00 mobs 0 jogador 1948, 74, -35
-MONSTROS evento_erupcao evento 1388 a 45 blocos, custo 26us, tick 15.0ms, navio y 63.7 blocos 1307 água 0.00 mobs 0 jogador 1947, 74, -25
-MONSTROS evento_erupcao foto dentro09_1400 fps 9 vertices 0 desenho 0us, 372 soltos, 0 formas
-MONSTROS evento_erupcao foto fora0 fps 7 vertices 0 desenho 0us, 360 soltos, 0 formas
-MONSTROS evento_erupcao no fim: blocos 1307 -> 0, água 0.00 -> 0.00
-MONSTROS evento_erupcao foto fora1 fps 3 vertices 0 desenho 0us, 385 soltos, 0 formas
+MONSTROS evento_erupcao evento 8 a 45 blocos, custo 57us, tick 41.1ms, navio y 63.8 blocos 1308 água 0.00 mobs 0 jogador 1914, 74, -17
+MONSTROS evento_erupcao evento 68 a 45 blocos, custo 46us, tick 25.5ms, navio y 63.8 blocos 1308 água 0.00 mobs 0 jogador 1905, 74, -12
+MONSTROS evento_erupcao foto dentro00_120 fps 2 vertices 0 desenho 0us, 348 soltos, 0 formas
+MONSTROS evento_erupcao evento 128 a 44 blocos, custo 96us, tick 36.2ms, navio y 63.7 blocos 1308 água 0.00 mobs 0 jogador 1895, 74, -9
+MONSTROS evento_erupcao evento 188 a 44 blocos, custo 105us, tick 41.0ms, navio y 63.8 blocos 1308 água 0.00 mobs 0 jogador 1884, 74, -9
+MONSTROS evento_erupcao foto dentro01_232 fps 2 vertices 0 desenho 0us, 355 soltos, 0 formas
+MONSTROS evento_erupcao evento 248 a 44 blocos, custo 92us, tick 42.1ms, navio y 63.7 blocos 1308 água 0.00 mobs 0 jogador 1874, 74, -11
+MONSTROS evento_erupcao foto dentro02_250 fps 3 vertices 0 desenho 0us, 357 soltos, 0 formas
+MONSTROS evento_erupcao foto dentro03_275 fps 5 vertices 0 desenho 0us, 368 soltos, 0 formas
+MONSTROS evento_erupcao evento 308 a 44 blocos, custo 1331us, tick 41.3ms, navio y 63.7 blocos 1308 água 0.00 mobs 0 jogador 1865, 74, -16
+MONSTROS evento_erupcao foto dentro04_340 fps 2 vertices 0 desenho 0us, 502 soltos, 17 formas
+MONSTROS evento_erupcao evento 368 a 44 blocos, custo 1094us, tick 40.1ms, navio y 63.7 blocos 1308 água 0.00 mobs 0 jogador 1857, 74, -23
+MONSTROS evento_erupcao evento 428 a 45 blocos, custo 559us, tick 40.7ms, navio y 63.7 blocos 1308 água 0.00 mobs 0 jogador 1851, 74, -31
+MONSTROS evento_erupcao foto dentro05_440 fps 2 vertices 0 desenho 0us, 429 soltos, 16 formas
+MONSTROS evento_erupcao evento 488 a 45 blocos, custo 264us, tick 41.2ms, navio y 63.8 blocos 1308 água 0.00 mobs 0 jogador 1847, 74, -41
+MONSTROS evento_erupcao evento 548 a 45 blocos, custo 249us, tick 42.7ms, navio y 63.8 blocos 1308 água 0.00 mobs 0 jogador 1845, 74, -51
+MONSTROS evento_erupcao foto dentro06_560 fps 3 vertices 0 desenho 0us, 932 soltos, 14 formas
+MONSTROS evento_erupcao evento 608 a 45 blocos, custo 128us, tick 38.0ms, navio y 63.9 blocos 1308 água 0.00 mobs 0 jogador 1846, 74, -62
+MONSTROS evento_erupcao evento 668 a 45 blocos, custo 163us, tick 30.9ms, navio y 64.1 blocos 1308 água 0.00 mobs 0 jogador 1850, 74, -72
+MONSTROS evento_erupcao evento 728 a 45 blocos, custo 125us, tick 29.6ms, navio y 64.0 blocos 1308 água 0.00 mobs 0 jogador 1855, 74, -81
+MONSTROS evento_erupcao evento 788 a 45 blocos, custo 141us, tick 28.8ms, navio y 63.8 blocos 1308 água 0.00 mobs 0 jogador 1863, 74, -88
+MONSTROS evento_erupcao foto dentro07_800 fps 4 vertices 0 desenho 0us, 543 soltos, 20 formas
+MONSTROS evento_erupcao evento 848 a 45 blocos, custo 106us, tick 24.4ms, navio y 63.7 blocos 1308 água 0.00 mobs 0 jogador 1872, 74, -93
+MONSTROS evento_erupcao evento 908 a 45 blocos, custo 63us, tick 22.0ms, navio y 63.8 blocos 1308 água 0.00 mobs 0 jogador 1882, 74, -96
+MONSTROS evento_erupcao evento 968 a 45 blocos, custo 133us, tick 22.2ms, navio y 63.8 blocos 0 água 0.00 mobs 0 jogador 1893, 74, -96
+MONSTROS evento_erupcao evento 1028 a 45 blocos, custo 67us, tick 24.4ms, navio y 63.8 blocos 0 água 0.00 mobs 0 jogador 1903, 74, -94
+MONSTROS evento_erupcao evento 1088 a 45 blocos, custo 47us, tick 20.4ms, navio y 63.8 blocos 0 água 0.00 mobs 0 jogador 1913, 74, -90
+MONSTROS evento_erupcao foto dentro08_1100 fps 8 vertices 0 desenho 0us, 555 soltos, 17 formas
+MONSTROS evento_erupcao evento 1148 a 45 blocos, custo 175us, tick 18.0ms, navio y 63.8 blocos 0 água 0.00 mobs 0 jogador 1921, 74, -83
+MONSTROS evento_erupcao evento 1208 a 45 blocos, custo 99us, tick 22.5ms, navio y 63.8 blocos 0 água 0.00 mobs 0 jogador 1927, 74, -75
+MONSTROS evento_erupcao evento 1268 a 45 blocos, custo 93us, tick 17.4ms, navio y 63.8 blocos 0 água 0.00 mobs 0 jogador 1931, 74, -65
+MONSTROS evento_erupcao evento 1328 a 45 blocos, custo 50us, tick 16.3ms, navio y 63.8 blocos 0 água 0.00 mobs 0 jogador 1933, 74, -55
+MONSTROS evento_erupcao evento 1388 a 45 blocos, custo 31us, tick 16.9ms, navio y 63.8 blocos 0 água 0.00 mobs 0 jogador 1932, 74, -44
+MONSTROS evento_erupcao foto dentro09_1400 fps 8 vertices 0 desenho 0us, 403 soltos, 0 formas
+MONSTROS evento_erupcao foto fora0 fps 5 vertices 0 desenho 0us, 369 soltos, 0 formas
+MONSTROS evento_erupcao no fim: blocos 1308 -> 0, água 0.00 -> 0.00
+MONSTROS evento_erupcao foto fora1 fps 4 vertices 0 desenho 0us, 353 soltos, 0 formas
