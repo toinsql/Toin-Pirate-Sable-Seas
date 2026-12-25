@@ -22,3 +22,23 @@
                 at(1240,l->drop(l,fleet));
                 at(1300,l->{});
             }
+            // The settings as the player finds them. The game stands still behind them, so a clock of its own turns the pages.
+            case "telas" -> {
+                at(1,l->ride(open(0,8,0),open(40,3,10),0,0));
+                at(200,l->new Thread(()->{
+                    try {
+                        var mc=Minecraft.getInstance();
+                        var mod=net.neoforged.fml.ModList.get().getModContainerById("calmaria");
+                        if(mod.isEmpty()) return;
+                        mc.execute(()->mc.setScreen(new net.neoforged.neoforge.client.gui.ConfigurationScreen(mod.get(),null)));
+                        Thread.sleep(3000); photo="telas.inicio"; Thread.sleep(2000);
+                        for(var config:net.neoforged.fml.config.ModConfigs.getModConfigs("calmaria")) {
+                            var kind=config.getType();
+                            mc.execute(()->mc.setScreen(new net.neoforged.neoforge.client.gui.ConfigurationScreen.ConfigurationSectionScreen(null,kind,config,net.minecraft.network.chat.Component.translatable("calmaria.configuration.section.calmaria."+kind.extension()+".toml.title"))));
+                            Thread.sleep(3000); photo="telas."+kind.extension(); Thread.sleep(2000);
+                        }
+                        mc.execute(()->mc.setScreen(null));
+                    } catch(InterruptedException stop) {}
+                }).start());
+                at(260,l->{});
+            }
