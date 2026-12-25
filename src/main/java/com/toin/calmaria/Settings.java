@@ -5,8 +5,8 @@ import net.neoforged.neoforge.common.ModConfigSpec.*;
 
 /** calmaria-server.toml. Every part can be switched off by itself; off means Sable's own way. */
 public final class Settings {
-    private static final BooleanValue lightWater,lightTerrain,lightTouch,rest,sway;
-    private static final IntValue farDistance,farPace,calmSeconds,restDistance,wakeDistance,driftDistance,swayDistance,awakeSeconds;
+    private static final BooleanValue lightWater,lightTerrain,lightTouch,rest,sway,reach,relief,slices;
+    private static final IntValue farDistance,farPace,calmSeconds,restDistance,wakeDistance,driftDistance,swayDistance,awakeSeconds,reachMargin,busyAt,sliceTime;
     private static final DoubleValue wander;
     static final ModConfigSpec SPEC;
 
@@ -39,6 +39,23 @@ public final class Settings {
         swayDistance=b.comment("Mais longe que isto de todo jogador, o navio dormindo nem balança.").defineInRange("distanciaBalancar",160,16,1024);
         awakeSeconds=b.comment("Quantos segundos o navio fica acordado depois de acordar, no mínimo.").defineInRange("segundosAcordado",10,1,600);
         b.pop();
+
+        b.comment("O que o servidor manda pra cada jogador.").push("rede");
+        reach=b.comment("Cada jogador só recebe os navios que cabem na distância de visão dele. Quem joga com visão curta guarda menos navio na memória.",
+                "Desligado, todo mundo recebe tudo até a distância da configuração do Sable (320 blocos).").define("alcancePorJogador",true);
+        reachMargin=b.comment("Quantos blocos além do último chunk visível o navio ainda é mandado. O navio é medido pelo meio dele.").defineInRange("folga",48,0,512);
+        b.pop();
+
+        b.comment("Salvar o mundo sem engasgo.").push("salvar");
+        slices=b.comment("No salvamento automático, grava os navios aos poucos em vez de todos no mesmo tick. Ao fechar o servidor e no /save-all grava tudo de uma vez.").define("aosPoucos",true);
+        sliceTime=b.comment("Quantos milissegundos por tick podem ir pra isso. Pelo menos um navio é gravado por tick.").defineInRange("msPorTick",3,1,40);
+        b.pop();
+
+        b.comment("Última defesa quando o servidor não dá conta.").push("alivio");
+        relief=b.comment("Com o servidor perto do limite, a física faz um passo por tick em vez de dois, até ele folgar de novo.",
+                "Enquanto isso, batida forte entre navios fica menos precisa.").define("passos",true);
+        busyAt=b.comment("Média de milissegundos por tick em que o alívio entra. Ele sai 10 ms abaixo disto. O limite do jogo é 50.").defineInRange("comecaEm",45,20,200);
+        b.pop();
         SPEC=b.build();
     }
     private static boolean on(BooleanValue v) { return SPEC.isLoaded()?v.get():v.getDefault(); }
@@ -58,5 +75,11 @@ public final class Settings {
     public static int driftDistance() { return of(driftDistance); }
     public static int swayDistance() { return on(sway)?of(swayDistance):0; }
     public static int awakeTicks() { return of(awakeSeconds)*20; }
+    public static boolean reach() { return on(reach); }
+    public static int reachMargin() { return of(reachMargin); }
+    public static boolean slices() { return on(slices); }
+    public static int sliceTime() { return of(sliceTime); }
+    public static boolean relief() { return on(relief); }
+    public static int busyAt() { return of(busyAt); }
     private Settings() {}
 }

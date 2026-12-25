@@ -5,6 +5,7 @@
 #   com:rota,terreno           só com o Calmaria
 #   ajuste/nada:navios         com ensaio/ajustes/nada.toml
 #   sem:rota                   só sem o Calmaria
+#   cliente:frota[/FRACO]      a bancada de cliente do Sable Seas (branch leve, versão de ensaio/CLIENTE), sem o Calmaria e com ele
 set -uo pipefail
 JOB=$1 kind=${1%%:*} what=
 case "$JOB" in *:*) what=${JOB#*:} ;; esac
@@ -19,6 +20,28 @@ grep -E 'warning:' out/prepara.log | head -20
 cp build/libs/*.jar out/
 [ "$kind" = compila ] && exit 0
 for i in 1 2 3 4; do (cd mar && tools/ship-test/fetch-cannons.sh run/cannons) > out/cannons.txt && break; sleep $((i*15)); done
+
+if [ "$kind" = cliente ]; then
+  perfis=FRACO; case "$what" in */*) perfis=${what#*/}; what=${what%%/*} ;; esac
+  sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils libopenal1 >/dev/null
+  export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe ALSOFT_DRIVERS=null
+  git fetch -q --depth 1 origin "$(cat ensaio/CLIENTE)" && git worktree add -q --detach ../leve "$(cat ensaio/CLIENTE)" || exit 1
+  cd ../leve; mkdir -p run/cannons out; cp "$here"/mar/run/cannons/*.jar run/cannons/
+  sed -i "/^            \/\/ Four hulls with crews/{
+r $here/ensaio/cliente/frota.txt
+N
+}" tools/leve/play/LeveBench.java
+  grep -c 'case "frota"' tools/leve/play/LeveBench.java
+  chmod +x gradlew tools/ship-test/*.sh tools/leve/*.sh
+  for i in 1 2 3 4 5; do ./gradlew --console=plain classes > out/prepara.log 2>&1 && break; sleep $((i*15)); done
+  export JANELA=${JANELA:-854x480} FOTOS=1
+  for perfil in ${perfis//,/ }; do
+    rm -f run/cannons/calmaria*.jar; tools/leve/bench.sh "$what" "sem:$perfil"
+    cp "$here"/build/libs/calmaria*.jar run/cannons/; tools/leve/bench.sh "$what" "com:$perfil"
+  done
+  cp -r out/* "$here/out/"; cd "$here"
+  ! grep -qE 'FAIL|^exit|error:' out/com-*.txt; exit
+fi
 
 roda() { # nome, opções
   local name=$1; shift
