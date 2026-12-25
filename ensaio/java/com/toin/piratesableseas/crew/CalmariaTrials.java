@@ -192,7 +192,7 @@ public final class CalmariaTrials {
             if(t==1600) { var b=all.get(2).ship.getPlot().getBoundingBox(); var at=new BlockPos(b.minX(),b.minY(),(b.minZ()+b.maxZ())/2); say("dormir: buraco no %s, que esta %s",all.get(2).name,Probe.rest(all.get(2).ship)); l.setBlock(at,Blocks.AIR.defaultBlockState(),3); if(!Probe.rest(all.get(2).ship).equals("AWAKE")) bad.add("nao acordou com o buraco"); }
             // The giant wave.
             if(t==2500) { say("dormir: onda gigante, e agora %s",Probe.report(l)); SeaSwell.add(l,new SeaSwell.Swell(900_001,SeaSwell.Shape.WALL,10,160,.82,0,12,24,150,l.getGameTime()+20,590)); }
-            if(t>2500 && t<3100 && t%10==0) for(var x:all) { if(x.ship.isRemoved() || x.name.equals("em terra") || Probe.rest(x.ship).equals("AWAKE")) continue; var p=x.ship.logicalPose().position(); double h=SeaSwell.height(l,p.x,p.z,l.getGameTime()); if(Math.abs(h)>1.5) bad.add(x.name+" dormiu com a onda gigante em cima, "+Math.round(h)+" blocos"); }
+            if(t>2500 && t<3100 && t%10==0) for(var x:all) { if(x.ship.isRemoved() || !Probe.rest(x.ship).equals("AFLOAT")) continue; /* STILL is out of everybody's sight, and sleeps through it on purpose. */ var p=x.ship.logicalPose().position(); double h=SeaSwell.height(l,p.x,p.z,l.getGameTime()); if(Math.abs(h)>1.5) bad.add(x.name+" dormiu com a onda gigante em cima, "+Math.round(h)+" blocos"); }
             if(t<3400) return;
             for(var x:all) say("dormir: %s",x);
             for(var x:all) {
