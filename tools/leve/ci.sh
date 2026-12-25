@@ -5,9 +5,15 @@
 #   medir+hd:...                                o mesmo em 1280x720, com fotos
 #   medir+puro:custo,tudo/antes,agora           só servidor: os ensaios de custo de tools/juncao, duas voltas cada
 #   volta:028684f4+mar+casco/oficio             tools/leve/volta.sh, para achar que mudança trouxe um problema
+#   calma+navios                                qualquer trabalho daqui ou de tools/ci.sh com o Calmaria 1.0.0 junto
 #   o resto vai para tools/ci.sh
 set -uo pipefail
 JOB=$1
+case "$JOB" in calma+*)  # o jar entregue do Calmaria ao lado, como na pasta mods de quem joga
+  JOB=${JOB#calma+}; mkdir -p run/cannons
+  git fetch -q --depth 1 origin calmaria-ci && git show FETCH_HEAD:compila/calmaria-1.0.0.jar > run/cannons/calmaria-1.0.0.jar || exit 1
+  echo "4c260753d62a164cda0f439f1ea31ef671c53d595fd0ae1f51e6e60e9b666052  run/cannons/calmaria-1.0.0.jar" | sha256sum -c || exit 1 ;;
+esac
 case "$JOB" in volta:*) chmod +x tools/ship-test/*.sh; exec bash tools/leve/volta.sh "${JOB#*:}" ;; esac
 case "$JOB" in medir*) ;; *) exec bash tools/ci.sh "$JOB" ;; esac
 kind=${JOB%%:*} what=${JOB#*:}
