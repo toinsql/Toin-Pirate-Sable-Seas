@@ -132,7 +132,7 @@ public final class CalmariaTrials {
             if(ship.isRemoved()) { if(!story.endsWith("sumiu")) story+=" > "+t+" sumiu"; return; }
             var p=ship.logicalPose().position(); var q=ship.logicalPose().orientation();
             var now=Probe.rest(ship);
-            if(!now.equals(state)) { story+=(story.isEmpty()?"":" > ")+t+" "+now+(now.equals("AWAKE")?" ("+Probe.why(ship)+")":""); state=now; since=0; } else since++;
+            if(!now.equals(state)) { story+=(story.isEmpty()?"":" > ")+t+" "+now+(now.equals("AWAKE")?" ("+Probe.why(ship)+")":""); state=now; since=0; if(now.equals("AWAKE") && Probe.why(ship).matches("empurr.o de ([1-9]|0\\.[5-9]).*")) mute=t; /* A real blow jolts her, and should. */ } else since++;
             var move=new Vector3d(p).sub(last);
             double a=n>1?move.distance(step)*20:0,w=turned==null?0:2*Math.acos(Math.min(1,Math.abs(q.dot(turned))))*20,b=n>1?Math.abs(w-spin):0;
             if(t>=mute && t<mute+4) { step.set(move); last.set(p); turned=new org.joml.Quaterniond(q); spin=w; n++; return; }
@@ -157,7 +157,7 @@ public final class CalmariaTrials {
         var anchored=new ArrayList<OpenSea.Craft>();
         CrewShip[] tied=new CrewShip[2]; CrewShip[] war=new CrewShip[1];
         var bad=new ArrayList<String>();
-        BlockPos[] ends=new BlockPos[2]; int[] loose={0};
+        BlockPos[] ends=new BlockPos[2]; int[] loose={0}; double[] before={0};
         run(test,3400,t->{
             if(t==0) {
                 for(int k=0;k<3;k++) { var c=OpenSea.launch(l,"ancorado",new BlockPos(120+k*60,SEA,80),OpenSea.moored()); anchored.add(c); all.add(new Trace("ancorado "+k,c.ship)); }
@@ -186,8 +186,8 @@ public final class CalmariaTrials {
             if(t==1400) crowd.get(0).moveTo(260,75,110,0,0);
             if(t==1210 && !Probe.rest(all.get(0).ship).equals("AWAKE")) bad.add("nao acordou com gente a bordo");
             // A shove, as a shot or a monster gives.
-            if(t==1500) { all.get(1).mute=1500; say("dormir: empurrao no %s, que esta %s",all.get(1).name,Probe.rest(all.get(1).ship)); dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle.of(all.get(1).ship).addLinearAndAngularVelocity(new Vector3d(2,1,0),new Vector3d()); if(!Probe.rest(all.get(1).ship).equals("AWAKE")) bad.add("nao acordou com o empurrao"); }
-            if(t==1502 && all.get(1).ship.latestLinearVelocity.x<.8) bad.add("o empurrao sumiu: "+all.get(1).ship.latestLinearVelocity.x);
+            if(t==1500) { before[0]=all.get(1).ship.latestLinearVelocity.x; all.get(1).mute=1500; say("dormir: empurrao no %s, que esta %s",all.get(1).name,Probe.rest(all.get(1).ship)); dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle.of(all.get(1).ship).addLinearAndAngularVelocity(new Vector3d(2,1,0),new Vector3d()); if(!Probe.rest(all.get(1).ship).equals("AWAKE")) bad.add("nao acordou com o empurrao"); }
+            if(t==1502) { double now=all.get(1).ship.latestLinearVelocity.x; say("dormir: ia a %.2f antes do empurrao de 2 m/s e a %.2f depois",before[0],now); if(now-before[0]<.8) bad.add("o empurrao sumiu: "+before[0]+" > "+now); }
             // A hole in the side.
             if(t==1600) { var b=all.get(2).ship.getPlot().getBoundingBox(); var at=new BlockPos(b.minX(),b.minY(),(b.minZ()+b.maxZ())/2); say("dormir: buraco no %s, que esta %s",all.get(2).name,Probe.rest(all.get(2).ship)); l.setBlock(at,Blocks.AIR.defaultBlockState(),3); if(!Probe.rest(all.get(2).ship).equals("AWAKE")) bad.add("nao acordou com o buraco"); }
             // The giant wave.
