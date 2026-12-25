@@ -1,40 +1,41 @@
-[18:55:42] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
-[18:55:42] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
-[18:55:43] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
-[18:55:43] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
-[18:55:43] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
-[18:55:43] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
-[18:55:43] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
-[18:55:43] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
-[18:55:43] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
-[18:55:43] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
-[18:55:43] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
-[18:55:43] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
-[18:55:55] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[01:56:09] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[01:56:10] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
+[01:56:10] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[01:56:10] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
+[01:56:10] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
+[01:56:10] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
+[01:56:10] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
+[01:56:10] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
+[01:56:10] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
+[01:56:10] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
+[01:56:10] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
+[01:56:11] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[01:56:26] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
 MONSTROS evento_cardume_dourado mar em BlockPos{x=1866, y=63, z=3}
+MONSTROS evento_cardume_dourado mar acordado em 452 tiques
 MONSTROS evento_cardume_dourado PASS começou (cardume_dourado)
-MONSTROS evento_cardume_dourado evento 8 a 17 blocos, custo 89us, tick 32.1ms, navio y 63.8 blocos 1307 água 0.00 mobs 14 jogador 1856, 69, 3
-MONSTROS evento_cardume_dourado foto dentro00_60 fps 5 vertices 0 desenho 0us, 137 soltos, 0 formas
-MONSTROS evento_cardume_dourado evento 68 a 17 blocos, custo 121us, tick 31.5ms, navio y 63.9 blocos 1307 água 0.00 mobs 14 jogador 1855, 69, 5
-MONSTROS evento_cardume_dourado evento 128 a 17 blocos, custo 123us, tick 37.0ms, navio y 63.9 blocos 1307 água 0.00 mobs 14 jogador 1853, 69, 4
-MONSTROS evento_cardume_dourado foto dentro01_140 fps 6 vertices 0 desenho 0us, 109 soltos, 0 formas
-MONSTROS evento_cardume_dourado evento 188 a 18 blocos, custo 205us, tick 33.3ms, navio y 63.8 blocos 1307 água 0.00 mobs 14 jogador 1850, 69, 1
-MONSTROS evento_cardume_dourado foto dentro02_240 fps 5 vertices 0 desenho 0us, 139 soltos, 0 formas
-MONSTROS evento_cardume_dourado evento 248 a 17 blocos, custo 174us, tick 32.0ms, navio y 63.8 blocos 1307 água 0.00 mobs 14 jogador 1845, 69, -3
-MONSTROS evento_cardume_dourado evento 308 a 18 blocos, custo 73us, tick 32.6ms, navio y 63.8 blocos 1307 água 0.00 mobs 14 jogador 1841, 69, -8
-MONSTROS evento_cardume_dourado foto dentro03_360 fps 5 vertices 0 desenho 0us, 90 soltos, 0 formas
-MONSTROS evento_cardume_dourado evento 368 a 17 blocos, custo 62us, tick 28.1ms, navio y 63.8 blocos 1307 água 0.00 mobs 14 jogador 1838, 69, -13
-MONSTROS evento_cardume_dourado evento 428 a 18 blocos, custo 78us, tick 30.8ms, navio y 63.8 blocos 1307 água 0.00 mobs 14 jogador 1836, 69, -19
-MONSTROS evento_cardume_dourado evento 488 a 18 blocos, custo 67us, tick 28.6ms, navio y 63.9 blocos 1307 água 0.00 mobs 14 jogador 1834, 69, -26
-MONSTROS evento_cardume_dourado foto dentro04_520 fps 6 vertices 0 desenho 0us, 105 soltos, 0 formas
-MONSTROS evento_cardume_dourado evento 548 a 17 blocos, custo 39us, tick 23.3ms, navio y 63.9 blocos 1307 água 0.00 mobs 14 jogador 1835, 69, -33
-MONSTROS evento_cardume_dourado evento 608 a 18 blocos, custo 25us, tick 17.8ms, navio y 63.8 blocos 1307 água 0.00 mobs 14 jogador 1836, 69, -35
-MONSTROS evento_cardume_dourado evento 668 a 18 blocos, custo 26us, tick 16.3ms, navio y 63.8 blocos 1307 água 0.00 mobs 14 jogador 1836, 69, -37
-MONSTROS evento_cardume_dourado foto dentro05_700 fps 13 vertices 0 desenho 0us, 95 soltos, 0 formas
-MONSTROS evento_cardume_dourado evento 728 a 17 blocos, custo 19us, tick 12.4ms, navio y 63.8 blocos 1307 água 0.00 mobs 14 jogador 1836, 69, -41
-MONSTROS evento_cardume_dourado evento 788 a 18 blocos, custo 21us, tick 9.5ms, navio y 63.9 blocos 1307 água 0.00 mobs 10 jogador 1836, 69, -46
-MONSTROS evento_cardume_dourado evento 848 a 18 blocos, custo 19us, tick 13.2ms, navio y 64.0 blocos 1307 água 0.00 mobs 0 jogador 1841, 69, -50
-MONSTROS evento_cardume_dourado foto dentro06_900 fps 10 vertices 0 desenho 0us, 90 soltos, 0 formas
-MONSTROS evento_cardume_dourado foto fora0 fps 7 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS evento_cardume_dourado no fim: blocos 1307 -> 0, água 0.00 -> 0.00
-MONSTROS evento_cardume_dourado foto fora1 fps 7 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS evento_cardume_dourado evento 8 a 18 blocos, custo 114us, tick 36.0ms, navio y 63.8 blocos 1308 água 0.00 mobs 13 jogador 1918, 69, 30
+MONSTROS evento_cardume_dourado foto dentro00_60 fps 0 vertices 0 desenho 0us, 139 soltos, 0 formas
+MONSTROS evento_cardume_dourado evento 68 a 17 blocos, custo 60us, tick 39.0ms, navio y 64.0 blocos 1308 água 0.00 mobs 13 jogador 1907, 69, 30
+MONSTROS evento_cardume_dourado evento 128 a 18 blocos, custo 106us, tick 42.3ms, navio y 63.8 blocos 1308 água 0.00 mobs 13 jogador 1904, 69, 30
+MONSTROS evento_cardume_dourado foto dentro01_140 fps 4 vertices 0 desenho 0us, 154 soltos, 0 formas
+MONSTROS evento_cardume_dourado evento 188 a 17 blocos, custo 111us, tick 42.7ms, navio y 63.9 blocos 1308 água 0.00 mobs 13 jogador 1900, 69, 31
+MONSTROS evento_cardume_dourado foto dentro02_240 fps 3 vertices 0 desenho 0us, 94 soltos, 0 formas
+MONSTROS evento_cardume_dourado evento 248 a 17 blocos, custo 57us, tick 40.3ms, navio y 63.8 blocos 1308 água 0.00 mobs 13 jogador 1894, 69, 31
+MONSTROS evento_cardume_dourado evento 308 a 18 blocos, custo 80us, tick 40.8ms, navio y 63.8 blocos 1308 água 0.00 mobs 13 jogador 1891, 69, 26
+MONSTROS evento_cardume_dourado evento 368 a 17 blocos, custo 81us, tick 37.7ms, navio y 63.7 blocos 1308 água 0.00 mobs 13 jogador 1886, 69, 23
+MONSTROS evento_cardume_dourado foto dentro03_360 fps 3 vertices 0 desenho 0us, 96 soltos, 0 formas
+MONSTROS evento_cardume_dourado evento 428 a 17 blocos, custo 132us, tick 36.7ms, navio y 63.8 blocos 1308 água 0.00 mobs 13 jogador 1883, 69, 18
+MONSTROS evento_cardume_dourado evento 488 a 18 blocos, custo 51us, tick 34.3ms, navio y 63.8 blocos 1308 água 0.00 mobs 13 jogador 1882, 69, 12
+MONSTROS evento_cardume_dourado foto dentro04_520 fps 4 vertices 0 desenho 0us, 106 soltos, 0 formas
+MONSTROS evento_cardume_dourado evento 548 a 18 blocos, custo 27us, tick 27.6ms, navio y 64.0 blocos 1308 água 0.00 mobs 13 jogador 1883, 69, 11
+MONSTROS evento_cardume_dourado evento 608 a 17 blocos, custo 88us, tick 27.8ms, navio y 64.0 blocos 1308 água 0.00 mobs 13 jogador 1885, 69, 9
+MONSTROS evento_cardume_dourado evento 668 a 18 blocos, custo 38us, tick 21.3ms, navio y 64.0 blocos 1308 água 0.00 mobs 13 jogador 1889, 69, 7
+MONSTROS evento_cardume_dourado foto dentro05_700 fps 5 vertices 0 desenho 0us, 92 soltos, 0 formas
+MONSTROS evento_cardume_dourado evento 728 a 18 blocos, custo 22us, tick 18.5ms, navio y 63.9 blocos 1308 água 0.00 mobs 13 jogador 1894, 69, 4
+MONSTROS evento_cardume_dourado evento 788 a 18 blocos, custo 84us, tick 15.1ms, navio y 63.8 blocos 1308 água 0.00 mobs 13 jogador 1898, 69, -1
+MONSTROS evento_cardume_dourado evento 848 a 18 blocos, custo 38us, tick 17.2ms, navio y 63.7 blocos 1308 água 0.00 mobs 13 jogador 1903, 69, -3
+MONSTROS evento_cardume_dourado foto dentro06_900 fps 8 vertices 0 desenho 0us, 99 soltos, 0 formas
+MONSTROS evento_cardume_dourado foto fora0 fps 4 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS evento_cardume_dourado no fim: blocos 1308 -> 1308, água 0.00 -> 0.00
+MONSTROS evento_cardume_dourado foto fora1 fps 4 vertices 0 desenho 0us, 0 soltos, 0 formas
