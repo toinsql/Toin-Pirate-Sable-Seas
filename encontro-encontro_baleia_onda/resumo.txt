@@ -1,283 +1,237 @@
-[01:44:06] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
-[01:44:06] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
-[01:44:06] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
-[01:44:07] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
-[01:44:07] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
-[01:44:07] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
-[01:44:07] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
-[01:44:07] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
-[01:44:07] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
-[01:44:07] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
-[01:44:07] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
-[01:44:07] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
-[01:44:21] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[02:15:31] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[02:15:31] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
+[02:15:31] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[02:15:31] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
+[02:15:31] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
+[02:15:31] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
+[02:15:31] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
+[02:15:31] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
+[02:15:31] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
+[02:15:31] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
+[02:15:31] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
+[02:15:32] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[02:15:43] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
 MONSTROS encontro_baleia_onda mar em BlockPos{x=1866, y=63, z=3}
-MONSTROS encontro_baleia_onda mar acordado em 188 tiques
-MONSTROS encontro_baleia_onda 200 baleia ato 0 vida 700/700 y 50 mar 63 custo 4us tick 27.7ms jogador 1796, 83, -27 vida 20
-MONSTROS encontro_baleia_onda 300 baleia ato 0 vida 700/700 y 50 mar 64 custo 4us tick 12.2ms jogador 1796, 83, -27 vida 20
-MONSTROS encontro_baleia_onda 400 baleia ato 0 vida 700/700 y 51 mar 65 custo 59us tick 50.3ms jogador 1940, 72, -19 vida 20
-MONSTROS encontro_baleia_onda salto em 487
-MONSTROS encontro_baleia_onda salto 0: galleon PATROL, gente 20, a 2 graus, agua 0.00, mar vivo 0.07
-MONSTROS encontro_baleia_onda salto 0: canoe REPAIR, gente 2, a 7 graus, agua 0.04, mar vivo -0.16
-MONSTROS encontro_baleia_onda salto 0: dhow PATROL, gente 6, a 6 graus, agua 0.00, mar vivo 0.03
-MONSTROS encontro_baleia_onda foto q0000 fps 10 vertices 5552 desenho 897us, 9 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0001 fps 10 vertices 5552 desenho 898us, 10 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0002 fps 10 vertices 5552 desenho 879us, 10 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0003 fps 8 vertices 5552 desenho 879us, 12 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0004 fps 8 vertices 5552 desenho 878us, 11 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0005 fps 8 vertices 5552 desenho 886us, 12 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0006 fps 8 vertices 5552 desenho 900us, 13 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0007 fps 8 vertices 5552 desenho 925us, 12 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0008 fps 8 vertices 5552 desenho 880us, 15 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0009 fps 9 vertices 5552 desenho 902us, 19 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0010 fps 9 vertices 5552 desenho 885us, 20 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0011 fps 9 vertices 5552 desenho 900us, 22 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0012 fps 8 vertices 5552 desenho 904us, 22 soltos, 0 formas
-MONSTROS encontro_baleia_onda 500 baleia ato 2 vida 700/700 y 56 mar 66 custo 8us tick 22.0ms jogador 1938, 72, -5 vida 20
-MONSTROS encontro_baleia_onda foto q0013 fps 8 vertices 5552 desenho 864us, 26 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0014 fps 8 vertices 5552 desenho 885us, 213 soltos, 2 formas
-MONSTROS encontro_baleia_onda foto q0015 fps 8 vertices 5552 desenho 906us, 219 soltos, 2 formas
-MONSTROS encontro_baleia_onda foto q0016 fps 8 vertices 5552 desenho 890us, 229 soltos, 2 formas
-MONSTROS encontro_baleia_onda foto q0017 fps 8 vertices 5552 desenho 894us, 234 soltos, 2 formas
-MONSTROS encontro_baleia_onda foto q0018 fps 9 vertices 5552 desenho 874us, 239 soltos, 2 formas
-MONSTROS encontro_baleia_onda foto q0019 fps 9 vertices 5552 desenho 858us, 249 soltos, 2 formas
-MONSTROS encontro_baleia_onda foto q0020 fps 9 vertices 5552 desenho 866us, 255 soltos, 2 formas
-MONSTROS encontro_baleia_onda foto q0021 fps 9 vertices 5552 desenho 869us, 263 soltos, 2 formas
-MONSTROS encontro_baleia_onda foto q0022 fps 9 vertices 5552 desenho 882us, 455 soltos, 4 formas
-MONSTROS encontro_baleia_onda foto q0023 fps 8 vertices 5552 desenho 984us, 461 soltos, 4 formas
-MONSTROS encontro_baleia_onda foto q0024 fps 8 vertices 5552 desenho 916us, 463 soltos, 4 formas
-MONSTROS encontro_baleia_onda foto q0025 fps 8 vertices 5552 desenho 901us, 475 soltos, 4 formas
-MONSTROS encontro_baleia_onda foto q0026 fps 8 vertices 5552 desenho 874us, 488 soltos, 4 formas
-MONSTROS encontro_baleia_onda foto q0027 fps 9 vertices 5552 desenho 908us, 498 soltos, 4 formas
-MONSTROS encontro_baleia_onda foto q0028 fps 9 vertices 5552 desenho 923us, 505 soltos, 4 formas
-MONSTROS encontro_baleia_onda foto q0029 fps 9 vertices 5552 desenho 996us, 519 soltos, 4 formas
-MONSTROS encontro_baleia_onda foto q0030 fps 8 vertices 5552 desenho 886us, 534 soltos, 4 formas
-MONSTROS encontro_baleia_onda foto q0031 fps 8 vertices 5552 desenho 1073us, 547 soltos, 4 formas
-MONSTROS encontro_baleia_onda foto q0032 fps 7 vertices 5552 desenho 890us, 560 soltos, 4 formas
-MONSTROS encontro_baleia_onda foto q0033 fps 7 vertices 5552 desenho 906us, 575 soltos, 4 formas
-MONSTROS encontro_baleia_onda foto q0034 fps 7 vertices 5552 desenho 978us, 584 soltos, 4 formas
-MONSTROS encontro_baleia_onda foto q0035 fps 7 vertices 5552 desenho 649us, 595 soltos, 4 formas
-MONSTROS encontro_baleia_onda foto q0036 fps 7 vertices 5552 desenho 815us, 605 soltos, 4 formas
-MONSTROS encontro_baleia_onda foto q0037 fps 7 vertices 5552 desenho 1052us, 607 soltos, 4 formas
-MONSTROS encontro_baleia_onda foto q0038 fps 7 vertices 5552 desenho 929us, 615 soltos, 4 formas
-MONSTROS encontro_baleia_onda foto q0039 fps 9 vertices 5552 desenho 840us, 617 soltos, 4 formas
-MONSTROS encontro_baleia_onda salto 40: galleon PATROL, gente 20, a 3 graus, agua 0.00, mar vivo -0.22
-MONSTROS encontro_baleia_onda salto 40: canoe REPAIR, gente 2, a 6 graus, agua 0.04, mar vivo 0.70
-MONSTROS encontro_baleia_onda salto 40: dhow PATROL, gente 6, a 2 graus, agua 0.00, mar vivo -0.05
-MONSTROS encontro_baleia_onda foto q0040 fps 9 vertices 5552 desenho 849us, 622 soltos, 4 formas
-MONSTROS encontro_baleia_onda foto q0041 fps 9 vertices 5552 desenho 808us, 1553 soltos, 15 formas
-MONSTROS encontro_baleia_onda foto q0042 fps 7 vertices 5552 desenho 840us, 1560 soltos, 15 formas
-MONSTROS encontro_baleia_onda foto q0043 fps 7 vertices 5552 desenho 920us, 1564 soltos, 15 formas
-MONSTROS encontro_baleia_onda foto q0044 fps 8 vertices 5552 desenho 909us, 1578 soltos, 15 formas
-MONSTROS encontro_baleia_onda foto q0045 fps 8 vertices 5552 desenho 898us, 1591 soltos, 15 formas
-MONSTROS encontro_baleia_onda foto q0046 fps 8 vertices 5552 desenho 871us, 1617 soltos, 15 formas
-MONSTROS encontro_baleia_onda foto q0047 fps 8 vertices 5552 desenho 924us, 1629 soltos, 15 formas
-MONSTROS encontro_baleia_onda foto q0048 fps 8 vertices 5552 desenho 868us, 1649 soltos, 15 formas
-MONSTROS encontro_baleia_onda foto q0049 fps 8 vertices 5552 desenho 955us, 1663 soltos, 15 formas
-MONSTROS encontro_baleia_onda foto q0050 fps 7 vertices 5552 desenho 888us, 1687 soltos, 15 formas
-MONSTROS encontro_baleia_onda foto q0051 fps 7 vertices 5552 desenho 903us, 1708 soltos, 15 formas
-MONSTROS encontro_baleia_onda foto q0052 fps 7 vertices 5552 desenho 882us, 1715 soltos, 15 formas
-MONSTROS encontro_baleia_onda foto q0053 fps 8 vertices 5552 desenho 864us, 1728 soltos, 15 formas
-MONSTROS encontro_baleia_onda foto q0054 fps 8 vertices 5552 desenho 882us, 1745 soltos, 14 formas
-MONSTROS encontro_baleia_onda foto q0055 fps 8 vertices 5552 desenho 644us, 1762 soltos, 14 formas
-MONSTROS encontro_baleia_onda foto q0056 fps 8 vertices 5552 desenho 1013us, 1779 soltos, 14 formas
-MONSTROS encontro_baleia_onda foto q0057 fps 8 vertices 5552 desenho 901us, 1793 soltos, 14 formas
-MONSTROS encontro_baleia_onda foto q0058 fps 8 vertices 5552 desenho 768us, 1810 soltos, 14 formas
-MONSTROS encontro_baleia_onda foto q0059 fps 7 vertices 5552 desenho 872us, 1828 soltos, 14 formas
-MONSTROS encontro_baleia_onda foto q0060 fps 7 vertices 5552 desenho 859us, 1836 soltos, 14 formas
-MONSTROS encontro_baleia_onda foto q0061 fps 7 vertices 5552 desenho 879us, 1839 soltos, 14 formas
-MONSTROS encontro_baleia_onda foto q0062 fps 8 vertices 5552 desenho 828us, 1850 soltos, 13 formas
-MONSTROS encontro_baleia_onda foto q0063 fps 8 vertices 5552 desenho 827us, 1863 soltos, 13 formas
-MONSTROS encontro_baleia_onda foto q0064 fps 8 vertices 5552 desenho 845us, 1868 soltos, 13 formas
-MONSTROS encontro_baleia_onda foto q0065 fps 8 vertices 5552 desenho 827us, 1869 soltos, 13 formas
-MONSTROS encontro_baleia_onda foto q0066 fps 8 vertices 5552 desenho 840us, 1861 soltos, 13 formas
-MONSTROS encontro_baleia_onda foto q0067 fps 8 vertices 5552 desenho 821us, 1845 soltos, 13 formas
-MONSTROS encontro_baleia_onda foto q0068 fps 8 vertices 5552 desenho 855us, 1831 soltos, 13 formas
-MONSTROS encontro_baleia_onda foto q0069 fps 7 vertices 5552 desenho 3067us, 1815 soltos, 13 formas
-MONSTROS encontro_baleia_onda foto q0070 fps 7 vertices 5552 desenho 868us, 1778 soltos, 13 formas
-MONSTROS encontro_baleia_onda foto q0071 fps 8 vertices 5552 desenho 835us, 1740 soltos, 13 formas
-MONSTROS encontro_baleia_onda foto q0072 fps 8 vertices 5552 desenho 839us, 1698 soltos, 13 formas
-MONSTROS encontro_baleia_onda foto q0073 fps 8 vertices 5552 desenho 846us, 1653 soltos, 13 formas
-MONSTROS encontro_baleia_onda foto q0074 fps 8 vertices 5552 desenho 812us, 1625 soltos, 13 formas
-MONSTROS encontro_baleia_onda foto q0075 fps 8 vertices 5552 desenho 845us, 1586 soltos, 13 formas
-MONSTROS encontro_baleia_onda foto q0076 fps 8 vertices 5552 desenho 1113us, 1561 soltos, 13 formas
-MONSTROS encontro_baleia_onda foto q0077 fps 8 vertices 5552 desenho 2053us, 1522 soltos, 13 formas
-MONSTROS encontro_baleia_onda foto q0078 fps 7 vertices 5552 desenho 841us, 1481 soltos, 13 formas
-MONSTROS encontro_baleia_onda foto q0079 fps 7 vertices 5552 desenho 893us, 1418 soltos, 13 formas
-MONSTROS encontro_baleia_onda salto 80: galleon PATROL, gente 20, a 5 graus, agua 0.00, mar vivo 1.08
-MONSTROS encontro_baleia_onda salto 80: canoe REPAIR, gente 2, a 9 graus, agua 0.11, mar vivo 1.17
-MONSTROS encontro_baleia_onda salto 80: dhow PATROL, gente 6, a 8 graus, agua 0.00, mar vivo 0.66
-MONSTROS encontro_baleia_onda foto q0080 fps 7 vertices 5552 desenho 887us, 1354 soltos, 13 formas
-MONSTROS encontro_baleia_onda foto q0081 fps 6 vertices 5552 desenho 977us, 1300 soltos, 13 formas
-MONSTROS encontro_baleia_onda foto q0082 fps 6 vertices 5552 desenho 861us, 1248 soltos, 13 formas
-MONSTROS encontro_baleia_onda foto q0083 fps 6 vertices 5552 desenho 974us, 1202 soltos, 13 formas
-MONSTROS encontro_baleia_onda foto q0084 fps 6 vertices 5552 desenho 870us, 1131 soltos, 13 formas
-MONSTROS encontro_baleia_onda foto q0085 fps 6 vertices 5552 desenho 948us, 1068 soltos, 13 formas
-MONSTROS encontro_baleia_onda foto q0086 fps 6 vertices 5552 desenho 906us, 1000 soltos, 13 formas
-MONSTROS encontro_baleia_onda foto q0087 fps 8 vertices 5552 desenho 901us, 959 soltos, 13 formas
-MONSTROS encontro_baleia_onda foto q0088 fps 8 vertices 5552 desenho 903us, 890 soltos, 13 formas
-MONSTROS encontro_baleia_onda foto q0089 fps 8 vertices 5552 desenho 880us, 808 soltos, 13 formas
-MONSTROS encontro_baleia_onda foto q0090 fps 7 vertices 5552 desenho 882us, 744 soltos, 12 formas
-MONSTROS encontro_baleia_onda foto q0091 fps 7 vertices 5552 desenho 865us, 685 soltos, 12 formas
-MONSTROS encontro_baleia_onda foto q0092 fps 8 vertices 5552 desenho 884us, 636 soltos, 12 formas
-MONSTROS encontro_baleia_onda foto q0093 fps 8 vertices 5552 desenho 831us, 574 soltos, 12 formas
-MONSTROS encontro_baleia_onda foto q0094 fps 8 vertices 5552 desenho 912us, 541 soltos, 12 formas
-MONSTROS encontro_baleia_onda foto q0095 fps 8 vertices 5552 desenho 914us, 513 soltos, 12 formas
-MONSTROS encontro_baleia_onda foto q0096 fps 8 vertices 5552 desenho 914us, 499 soltos, 12 formas
-MONSTROS encontro_baleia_onda foto q0097 fps 8 vertices 5552 desenho 906us, 473 soltos, 12 formas
-MONSTROS encontro_baleia_onda foto q0098 fps 8 vertices 5552 desenho 916us, 456 soltos, 11 formas
-MONSTROS encontro_baleia_onda foto q0099 fps 8 vertices 5552 desenho 1333us, 426 soltos, 11 formas
-MONSTROS encontro_baleia_onda foto q0100 fps 8 vertices 5552 desenho 901us, 405 soltos, 11 formas
-MONSTROS encontro_baleia_onda foto q0101 fps 8 vertices 5552 desenho 913us, 396 soltos, 6 formas
-MONSTROS encontro_baleia_onda foto q0102 fps 8 vertices 5552 desenho 900us, 381 soltos, 6 formas
-MONSTROS encontro_baleia_onda foto q0103 fps 8 vertices 5552 desenho 899us, 370 soltos, 6 formas
-MONSTROS encontro_baleia_onda foto q0104 fps 8 vertices 5552 desenho 891us, 359 soltos, 6 formas
-MONSTROS encontro_baleia_onda foto q0105 fps 9 vertices 5552 desenho 867us, 350 soltos, 6 formas
-MONSTROS encontro_baleia_onda foto q0106 fps 9 vertices 5552 desenho 885us, 348 soltos, 6 formas
-MONSTROS encontro_baleia_onda foto q0107 fps 8 vertices 5552 desenho 875us, 333 soltos, 6 formas
-MONSTROS encontro_baleia_onda foto q0108 fps 8 vertices 5552 desenho 909us, 319 soltos, 6 formas
-MONSTROS encontro_baleia_onda foto q0109 fps 8 vertices 5552 desenho 881us, 305 soltos, 6 formas
-MONSTROS encontro_baleia_onda foto q0110 fps 8 vertices 5552 desenho 905us, 294 soltos, 6 formas
-MONSTROS encontro_baleia_onda foto q0111 fps 8 vertices 5552 desenho 920us, 284 soltos, 6 formas
-MONSTROS encontro_baleia_onda foto q0112 fps 8 vertices 5552 desenho 873us, 268 soltos, 6 formas
-MONSTROS encontro_baleia_onda 600 baleia ato 2 vida 700/700 y 62 mar 63 custo 24us tick 20.6ms jogador 1936, 72, 10 vida 20
-MONSTROS encontro_baleia_onda foto q0113 fps 7 vertices 5552 desenho 899us, 256 soltos, 6 formas
-MONSTROS encontro_baleia_onda foto q0114 fps 7 vertices 5552 desenho 886us, 254 soltos, 6 formas
-MONSTROS encontro_baleia_onda foto q0115 fps 7 vertices 5552 desenho 909us, 250 soltos, 6 formas
-MONSTROS encontro_baleia_onda foto q0116 fps 7 vertices 5552 desenho 925us, 246 soltos, 6 formas
-MONSTROS encontro_baleia_onda foto q0117 fps 8 vertices 5552 desenho 1002us, 250 soltos, 6 formas
-MONSTROS encontro_baleia_onda foto q0118 fps 8 vertices 5552 desenho 861us, 253 soltos, 6 formas
-MONSTROS encontro_baleia_onda foto q0119 fps 8 vertices 5552 desenho 934us, 252 soltos, 6 formas
-MONSTROS encontro_baleia_onda salto 120: galleon PATROL, gente 20, a 3 graus, agua 0.00, mar vivo 0.06
-MONSTROS encontro_baleia_onda salto 120: canoe REPAIR, gente 2, a 8 graus, agua 0.08, mar vivo -0.23
-MONSTROS encontro_baleia_onda salto 120: dhow PATROL, gente 6, a 3 graus, agua 0.00, mar vivo 0.31
-MONSTROS encontro_baleia_onda foto q0120 fps 8 vertices 5552 desenho 913us, 255 soltos, 6 formas
-MONSTROS encontro_baleia_onda foto q0121 fps 8 vertices 5552 desenho 881us, 249 soltos, 6 formas
-MONSTROS encontro_baleia_onda foto q0122 fps 8 vertices 5552 desenho 876us, 254 soltos, 6 formas
-MONSTROS encontro_baleia_onda foto q0123 fps 8 vertices 5552 desenho 887us, 254 soltos, 6 formas
-MONSTROS encontro_baleia_onda foto q0124 fps 8 vertices 5552 desenho 863us, 255 soltos, 6 formas
-MONSTROS encontro_baleia_onda foto q0125 fps 8 vertices 5552 desenho 878us, 263 soltos, 6 formas
-MONSTROS encontro_baleia_onda foto q0126 fps 8 vertices 5552 desenho 878us, 251 soltos, 6 formas
-MONSTROS encontro_baleia_onda foto q0127 fps 8 vertices 5552 desenho 902us, 253 soltos, 6 formas
-MONSTROS encontro_baleia_onda foto q0128 fps 7 vertices 5552 desenho 860us, 271 soltos, 6 formas
-MONSTROS encontro_baleia_onda foto q0129 fps 7 vertices 5552 desenho 897us, 276 soltos, 6 formas
-MONSTROS encontro_baleia_onda foto q0130 fps 7 vertices 5552 desenho 867us, 279 soltos, 6 formas
-MONSTROS encontro_baleia_onda foto q0131 fps 7 vertices 5552 desenho 847us, 278 soltos, 5 formas
-MONSTROS encontro_baleia_onda foto q0132 fps 9 vertices 5552 desenho 874us, 275 soltos, 5 formas
-MONSTROS encontro_baleia_onda foto q0133 fps 9 vertices 5552 desenho 869us, 273 soltos, 5 formas
-MONSTROS encontro_baleia_onda foto q0134 fps 9 vertices 5552 desenho 843us, 268 soltos, 5 formas
-MONSTROS encontro_baleia_onda foto q0135 fps 8 vertices 5552 desenho 865us, 265 soltos, 5 formas
-MONSTROS encontro_baleia_onda foto q0136 fps 8 vertices 5552 desenho 903us, 268 soltos, 5 formas
-MONSTROS encontro_baleia_onda foto q0137 fps 8 vertices 5552 desenho 884us, 265 soltos, 5 formas
-MONSTROS encontro_baleia_onda foto q0138 fps 8 vertices 5552 desenho 863us, 267 soltos, 5 formas
-MONSTROS encontro_baleia_onda foto q0139 fps 8 vertices 5552 desenho 864us, 259 soltos, 5 formas
-MONSTROS encontro_baleia_onda foto q0140 fps 8 vertices 5552 desenho 871us, 255 soltos, 5 formas
-MONSTROS encontro_baleia_onda foto q0141 fps 8 vertices 5552 desenho 886us, 256 soltos, 5 formas
-MONSTROS encontro_baleia_onda foto q0142 fps 8 vertices 5552 desenho 895us, 271 soltos, 5 formas
-MONSTROS encontro_baleia_onda foto q0143 fps 8 vertices 5552 desenho 890us, 264 soltos, 5 formas
-MONSTROS encontro_baleia_onda foto q0144 fps 9 vertices 5552 desenho 900us, 264 soltos, 5 formas
-MONSTROS encontro_baleia_onda foto q0145 fps 9 vertices 5552 desenho 872us, 254 soltos, 5 formas
-MONSTROS encontro_baleia_onda foto q0146 fps 7 vertices 5552 desenho 927us, 246 soltos, 5 formas
-MONSTROS encontro_baleia_onda foto q0147 fps 7 vertices 5552 desenho 923us, 234 soltos, 5 formas
-MONSTROS encontro_baleia_onda foto q0148 fps 7 vertices 5552 desenho 854us, 242 soltos, 5 formas
-MONSTROS encontro_baleia_onda foto q0149 fps 7 vertices 5552 desenho 867us, 237 soltos, 5 formas
-MONSTROS encontro_baleia_onda foto q0150 fps 8 vertices 5552 desenho 882us, 235 soltos, 5 formas
-MONSTROS encontro_baleia_onda foto q0151 fps 8 vertices 5552 desenho 883us, 240 soltos, 5 formas
-MONSTROS encontro_baleia_onda foto q0152 fps 8 vertices 5552 desenho 1382us, 239 soltos, 5 formas
-MONSTROS encontro_baleia_onda foto q0153 fps 8 vertices 5552 desenho 890us, 241 soltos, 5 formas
-MONSTROS encontro_baleia_onda foto q0154 fps 8 vertices 5552 desenho 1102us, 245 soltos, 5 formas
-MONSTROS encontro_baleia_onda foto q0155 fps 7 vertices 5552 desenho 895us, 255 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0156 fps 7 vertices 5552 desenho 900us, 254 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0157 fps 7 vertices 5552 desenho 930us, 275 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0158 fps 9 vertices 5552 desenho 925us, 268 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0159 fps 9 vertices 5552 desenho 917us, 275 soltos, 0 formas
-MONSTROS encontro_baleia_onda salto 160: galleon PATROL, gente 20, a 19 graus, agua 0.00, mar vivo -0.73
-MONSTROS encontro_baleia_onda salto 160: canoe REPAIR, gente 2, a 6 graus, agua 0.06, mar vivo -0.94
-MONSTROS encontro_baleia_onda salto 160: dhow PATROL, gente 6, a 2 graus, agua 0.00, mar vivo 0.36
-MONSTROS encontro_baleia_onda foto q0160 fps 9 vertices 5552 desenho 4100us, 272 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0161 fps 8 vertices 5552 desenho 803us, 276 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0162 fps 8 vertices 5552 desenho 915us, 273 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0163 fps 8 vertices 5552 desenho 920us, 274 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0164 fps 8 vertices 5552 desenho 900us, 273 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0165 fps 9 vertices 5552 desenho 912us, 273 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0166 fps 9 vertices 5552 desenho 884us, 265 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0167 fps 8 vertices 5552 desenho 889us, 261 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0168 fps 8 vertices 5552 desenho 906us, 254 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0169 fps 8 vertices 5552 desenho 891us, 256 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0170 fps 8 vertices 5552 desenho 824us, 254 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0171 fps 8 vertices 5552 desenho 890us, 258 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0172 fps 8 vertices 5552 desenho 870us, 254 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0173 fps 9 vertices 5552 desenho 887us, 247 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0174 fps 9 vertices 5552 desenho 844us, 244 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0175 fps 9 vertices 5552 desenho 885us, 241 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0176 fps 8 vertices 5552 desenho 936us, 240 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0177 fps 8 vertices 5552 desenho 853us, 230 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0178 fps 8 vertices 5552 desenho 869us, 225 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0179 fps 9 vertices 5552 desenho 888us, 221 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0180 fps 9 vertices 5552 desenho 871us, 214 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0181 fps 9 vertices 5552 desenho 919us, 210 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0182 fps 8 vertices 5552 desenho 898us, 203 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0183 fps 8 vertices 5552 desenho 901us, 205 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0184 fps 8 vertices 5552 desenho 910us, 207 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0185 fps 8 vertices 5552 desenho 902us, 203 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0186 fps 10 vertices 5552 desenho 925us, 189 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0187 fps 10 vertices 5552 desenho 897us, 176 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0188 fps 10 vertices 5552 desenho 897us, 172 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0189 fps 9 vertices 5552 desenho 923us, 169 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0190 fps 9 vertices 5552 desenho 913us, 165 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0191 fps 9 vertices 5552 desenho 901us, 164 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0192 fps 9 vertices 5552 desenho 904us, 166 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0193 fps 9 vertices 5552 desenho 910us, 165 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0194 fps 9 vertices 5552 desenho 898us, 160 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0195 fps 9 vertices 5552 desenho 917us, 156 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0196 fps 9 vertices 5552 desenho 918us, 152 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0197 fps 9 vertices 5552 desenho 919us, 171 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0198 fps 9 vertices 5552 desenho 899us, 174 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0199 fps 9 vertices 5552 desenho 893us, 169 soltos, 0 formas
-MONSTROS encontro_baleia_onda salto 200: galleon PATROL, gente 20, a 3 graus, agua 0.00, mar vivo 0.19
-MONSTROS encontro_baleia_onda salto 200: canoe REPAIR, gente 2, a 11 graus, agua 0.12, mar vivo -0.04
-MONSTROS encontro_baleia_onda salto 200: dhow PATROL, gente 6, a 3 graus, agua 0.00, mar vivo -0.18
-MONSTROS encontro_baleia_onda foto q0200 fps 9 vertices 5552 desenho 911us, 170 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0201 fps 7 vertices 5552 desenho 901us, 170 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0202 fps 7 vertices 5552 desenho 1173us, 173 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0203 fps 7 vertices 5552 desenho 6017us, 169 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0204 fps 7 vertices 5552 desenho 885us, 162 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0205 fps 7 vertices 5552 desenho 900us, 163 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0206 fps 9 vertices 5552 desenho 903us, 164 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0207 fps 9 vertices 5552 desenho 912us, 162 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0208 fps 9 vertices 5552 desenho 916us, 161 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0209 fps 9 vertices 5552 desenho 932us, 163 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0210 fps 9 vertices 5552 desenho 892us, 158 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0211 fps 9 vertices 5552 desenho 907us, 153 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0212 fps 9 vertices 5552 desenho 906us, 147 soltos, 0 formas
-MONSTROS encontro_baleia_onda 700 baleia ato 2 vida 700/700 y 61 mar 63 custo 33us tick 19.5ms jogador 1936, 72, 11 vida 20
-MONSTROS encontro_baleia_onda foto q0213 fps 9 vertices 5552 desenho 877us, 146 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0214 fps 9 vertices 5552 desenho 882us, 144 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0215 fps 8 vertices 5552 desenho 901us, 140 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0216 fps 8 vertices 5552 desenho 890us, 136 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0217 fps 8 vertices 5552 desenho 905us, 133 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0218 fps 9 vertices 5552 desenho 901us, 128 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0219 fps 9 vertices 5552 desenho 904us, 122 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0220 fps 9 vertices 5552 desenho 894us, 125 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0221 fps 9 vertices 5552 desenho 881us, 125 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0222 fps 9 vertices 5552 desenho 908us, 119 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0223 fps 9 vertices 5552 desenho 886us, 140 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0224 fps 8 vertices 5552 desenho 859us, 135 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0226 fps 8 vertices 5552 desenho 861us, 136 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0227 fps 8 vertices 5552 desenho 866us, 128 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0228 fps 7 vertices 5552 desenho 862us, 121 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0229 fps 7 vertices 5552 desenho 4965us, 119 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0230 fps 7 vertices 5552 desenho 863us, 117 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0231 fps 7 vertices 5552 desenho 906us, 121 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0232 fps 7 vertices 5552 desenho 869us, 122 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0233 fps 7 vertices 5552 desenho 881us, 130 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0234 fps 8 vertices 5552 desenho 890us, 135 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0235 fps 8 vertices 5552 desenho 890us, 143 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0236 fps 8 vertices 5552 desenho 920us, 143 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0237 fps 9 vertices 5552 desenho 893us, 145 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0238 fps 9 vertices 5552 desenho 895us, 143 soltos, 0 formas
-MONSTROS encontro_baleia_onda foto q0239 fps 9 vertices 5552 desenho 885us, 168 soltos, 0 formas
-MONSTROS encontro_baleia_onda salto 240: galleon PATROL, gente 20, a 7 graus, agua 0.00, mar vivo -0.14
-MONSTROS encontro_baleia_onda salto 240: canoe REPAIR, gente 2, a 1 graus, agua 0.11, mar vivo 0.23
-MONSTROS encontro_baleia_onda salto 240: dhow PATROL, gente 6, a 2 graus, agua 0.00, mar vivo -0.08
+MONSTROS encontro_baleia_onda mar acordado em 190 tiques
+MONSTROS encontro_baleia_onda 200 baleia ato 0 vida 700/700 y 50 mar 63 custo 4us tick 27.9ms jogador 1796, 83, -27 vida 20
+MONSTROS encontro_baleia_onda 300 baleia ato 0 vida 700/700 y 50 mar 64 custo 3us tick 13.4ms jogador 1796, 83, -27 vida 20
+MONSTROS encontro_baleia_onda 400 baleia ato 0 vida 700/700 y 51 mar 65 custo 14us tick 41.9ms jogador 1940, 72, -19 vida 20
+MONSTROS encontro_baleia_onda salto em 486
+MONSTROS encontro_baleia_onda salto 0: galleon PATROL, gente 20, a 1 graus, agua 0.00, mar vivo 0.02
+MONSTROS encontro_baleia_onda salto 0: canoe REPAIR, gente 2, a 1 graus, agua 0.05, mar vivo -0.17
+MONSTROS encontro_baleia_onda salto 0: dhow PATROL, gente 6, a 6 graus, agua 0.00, mar vivo -0.01
+MONSTROS encontro_baleia_onda foto q0000 fps 11 vertices 5552 desenho 788us, 9 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0001 fps 11 vertices 5552 desenho 801us, 8 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0003 fps 10 vertices 5552 desenho 782us, 6 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0004 fps 10 vertices 5552 desenho 831us, 6 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0006 fps 10 vertices 5552 desenho 815us, 5 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0007 fps 9 vertices 5552 desenho 797us, 6 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0008 fps 9 vertices 5552 desenho 800us, 5 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0010 fps 9 vertices 5552 desenho 745us, 5 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0011 fps 10 vertices 5552 desenho 736us, 5 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0013 fps 10 vertices 5552 desenho 743us, 10 soltos, 0 formas
+MONSTROS encontro_baleia_onda 500 baleia ato 2 vida 700/700 y 58 mar 61 custo 30us tick 18.7ms jogador 1940, 72, -5 vida 20
+MONSTROS encontro_baleia_onda foto q0014 fps 10 vertices 5552 desenho 772us, 195 soltos, 2 formas
+MONSTROS encontro_baleia_onda foto q0016 fps 10 vertices 5552 desenho 763us, 202 soltos, 2 formas
+MONSTROS encontro_baleia_onda foto q0017 fps 10 vertices 5552 desenho 765us, 209 soltos, 2 formas
+MONSTROS encontro_baleia_onda foto q0018 fps 10 vertices 5552 desenho 543us, 217 soltos, 2 formas
+MONSTROS encontro_baleia_onda foto q0019 fps 10 vertices 5552 desenho 818us, 233 soltos, 2 formas
+MONSTROS encontro_baleia_onda foto q0020 fps 9 vertices 5552 desenho 816us, 243 soltos, 2 formas
+MONSTROS encontro_baleia_onda foto q0021 fps 9 vertices 5552 desenho 812us, 256 soltos, 2 formas
+MONSTROS encontro_baleia_onda foto q0022 fps 10 vertices 5552 desenho 836us, 463 soltos, 4 formas
+MONSTROS encontro_baleia_onda foto q0023 fps 10 vertices 5552 desenho 753us, 477 soltos, 4 formas
+MONSTROS encontro_baleia_onda foto q0024 fps 10 vertices 5552 desenho 791us, 494 soltos, 4 formas
+MONSTROS encontro_baleia_onda foto q0025 fps 8 vertices 5552 desenho 598us, 507 soltos, 4 formas
+MONSTROS encontro_baleia_onda foto q0026 fps 8 vertices 5552 desenho 791us, 521 soltos, 4 formas
+MONSTROS encontro_baleia_onda foto q0027 fps 8 vertices 5552 desenho 749us, 536 soltos, 4 formas
+MONSTROS encontro_baleia_onda foto q0028 fps 9 vertices 5552 desenho 521us, 552 soltos, 4 formas
+MONSTROS encontro_baleia_onda foto q0029 fps 9 vertices 5552 desenho 822us, 566 soltos, 4 formas
+MONSTROS encontro_baleia_onda foto q0031 fps 9 vertices 5552 desenho 812us, 577 soltos, 4 formas
+MONSTROS encontro_baleia_onda foto q0032 fps 9 vertices 5552 desenho 560us, 592 soltos, 4 formas
+MONSTROS encontro_baleia_onda foto q0034 fps 9 vertices 5552 desenho 907us, 622 soltos, 4 formas
+MONSTROS encontro_baleia_onda foto q0035 fps 7 vertices 5552 desenho 790us, 630 soltos, 4 formas
+MONSTROS encontro_baleia_onda foto q0036 fps 7 vertices 5552 desenho 828us, 634 soltos, 4 formas
+MONSTROS encontro_baleia_onda foto q0037 fps 8 vertices 5552 desenho 784us, 651 soltos, 4 formas
+MONSTROS encontro_baleia_onda foto q0038 fps 8 vertices 5552 desenho 780us, 657 soltos, 4 formas
+MONSTROS encontro_baleia_onda salto 40: galleon PATROL, gente 20, a 2 graus, agua 0.00, mar vivo 0.00
+MONSTROS encontro_baleia_onda salto 40: canoe REPAIR, gente 2, a 5 graus, agua 0.06, mar vivo 0.12
+MONSTROS encontro_baleia_onda salto 40: dhow PATROL, gente 6, a 1 graus, agua 0.00, mar vivo -0.06
+MONSTROS encontro_baleia_onda foto q0039 fps 8 vertices 5552 desenho 784us, 668 soltos, 4 formas
+MONSTROS encontro_baleia_onda foto q0040 fps 8 vertices 5552 desenho 503us, 668 soltos, 4 formas
+MONSTROS encontro_baleia_onda foto q0041 fps 8 vertices 5552 desenho 791us, 1569 soltos, 15 formas
+MONSTROS encontro_baleia_onda foto q0042 fps 8 vertices 5552 desenho 739us, 1581 soltos, 15 formas
+MONSTROS encontro_baleia_onda foto q0044 fps 9 vertices 5552 desenho 681us, 1594 soltos, 15 formas
+MONSTROS encontro_baleia_onda foto q0045 fps 9 vertices 5552 desenho 865us, 1609 soltos, 15 formas
+MONSTROS encontro_baleia_onda foto q0047 fps 9 vertices 5552 desenho 792us, 1635 soltos, 15 formas
+MONSTROS encontro_baleia_onda foto q0049 fps 9 vertices 5552 desenho 818us, 1658 soltos, 15 formas
+MONSTROS encontro_baleia_onda foto q0050 fps 9 vertices 5552 desenho 851us, 1676 soltos, 15 formas
+MONSTROS encontro_baleia_onda foto q0051 fps 9 vertices 5552 desenho 571us, 1693 soltos, 15 formas
+MONSTROS encontro_baleia_onda foto q0052 fps 9 vertices 5552 desenho 778us, 1705 soltos, 15 formas
+MONSTROS encontro_baleia_onda foto q0054 fps 9 vertices 5552 desenho 780us, 1732 soltos, 15 formas
+MONSTROS encontro_baleia_onda foto q0056 fps 9 vertices 5552 desenho 799us, 1766 soltos, 14 formas
+MONSTROS encontro_baleia_onda foto q0057 fps 9 vertices 5552 desenho 759us, 1804 soltos, 14 formas
+MONSTROS encontro_baleia_onda foto q0058 fps 9 vertices 5552 desenho 765us, 1825 soltos, 14 formas
+MONSTROS encontro_baleia_onda foto q0059 fps 9 vertices 5552 desenho 709us, 1835 soltos, 14 formas
+MONSTROS encontro_baleia_onda foto q0060 fps 9 vertices 5552 desenho 776us, 1839 soltos, 14 formas
+MONSTROS encontro_baleia_onda foto q0062 fps 8 vertices 5552 desenho 745us, 1851 soltos, 14 formas
+MONSTROS encontro_baleia_onda foto q0063 fps 8 vertices 5552 desenho 746us, 1869 soltos, 13 formas
+MONSTROS encontro_baleia_onda foto q0064 fps 9 vertices 5552 desenho 754us, 1912 soltos, 13 formas
+MONSTROS encontro_baleia_onda foto q0065 fps 9 vertices 5552 desenho 864us, 1916 soltos, 13 formas
+MONSTROS encontro_baleia_onda foto q0066 fps 9 vertices 5552 desenho 753us, 1926 soltos, 13 formas
+MONSTROS encontro_baleia_onda foto q0068 fps 8 vertices 5552 desenho 763us, 1931 soltos, 13 formas
+MONSTROS encontro_baleia_onda foto q0070 fps 8 vertices 5552 desenho 753us, 1887 soltos, 13 formas
+MONSTROS encontro_baleia_onda foto q0071 fps 9 vertices 5552 desenho 721us, 1863 soltos, 13 formas
+MONSTROS encontro_baleia_onda foto q0072 fps 9 vertices 5552 desenho 776us, 1788 soltos, 13 formas
+MONSTROS encontro_baleia_onda foto q0073 fps 8 vertices 5552 desenho 754us, 1745 soltos, 13 formas
+MONSTROS encontro_baleia_onda foto q0074 fps 8 vertices 5552 desenho 766us, 1720 soltos, 13 formas
+MONSTROS encontro_baleia_onda foto q0076 fps 8 vertices 5552 desenho 801us, 1688 soltos, 13 formas
+MONSTROS encontro_baleia_onda foto q0077 fps 9 vertices 5552 desenho 740us, 1651 soltos, 13 formas
+MONSTROS encontro_baleia_onda foto q0078 fps 9 vertices 5552 desenho 668us, 1621 soltos, 13 formas
+MONSTROS encontro_baleia_onda foto q0079 fps 9 vertices 5552 desenho 763us, 1592 soltos, 13 formas
+MONSTROS encontro_baleia_onda salto 80: galleon PATROL, gente 20, a 1 graus, agua 0.00, mar vivo 0.01
+MONSTROS encontro_baleia_onda salto 80: canoe REPAIR, gente 2, a 16 graus, agua 0.11, mar vivo -0.23
+MONSTROS encontro_baleia_onda salto 80: dhow PATROL, gente 6, a 7 graus, agua 0.00, mar vivo 0.93
+MONSTROS encontro_baleia_onda foto q0080 fps 8 vertices 5552 desenho 772us, 1548 soltos, 13 formas
+MONSTROS encontro_baleia_onda foto q0081 fps 8 vertices 5552 desenho 766us, 1507 soltos, 13 formas
+MONSTROS encontro_baleia_onda foto q0082 fps 9 vertices 5552 desenho 796us, 1390 soltos, 13 formas
+MONSTROS encontro_baleia_onda foto q0083 fps 9 vertices 5552 desenho 813us, 1336 soltos, 13 formas
+MONSTROS encontro_baleia_onda foto q0084 fps 9 vertices 5552 desenho 837us, 1295 soltos, 13 formas
+MONSTROS encontro_baleia_onda foto q0085 fps 8 vertices 5552 desenho 786us, 1249 soltos, 13 formas
+MONSTROS encontro_baleia_onda foto q0087 fps 8 vertices 5552 desenho 756us, 1186 soltos, 13 formas
+MONSTROS encontro_baleia_onda foto q0088 fps 8 vertices 5552 desenho 832us, 1116 soltos, 13 formas
+MONSTROS encontro_baleia_onda foto q0089 fps 9 vertices 5552 desenho 749us, 1050 soltos, 13 formas
+MONSTROS encontro_baleia_onda foto q0090 fps 9 vertices 5552 desenho 754us, 998 soltos, 13 formas
+MONSTROS encontro_baleia_onda foto q0091 fps 9 vertices 5552 desenho 783us, 940 soltos, 12 formas
+MONSTROS encontro_baleia_onda foto q0092 fps 9 vertices 5552 desenho 768us, 881 soltos, 12 formas
+MONSTROS encontro_baleia_onda foto q0093 fps 9 vertices 5552 desenho 796us, 820 soltos, 12 formas
+MONSTROS encontro_baleia_onda foto q0094 fps 9 vertices 5552 desenho 770us, 786 soltos, 12 formas
+MONSTROS encontro_baleia_onda foto q0096 fps 9 vertices 5552 desenho 791us, 678 soltos, 12 formas
+MONSTROS encontro_baleia_onda foto q0097 fps 9 vertices 5552 desenho 773us, 678 soltos, 12 formas
+MONSTROS encontro_baleia_onda foto q0098 fps 5 vertices 5552 desenho 3514us, 626 soltos, 11 formas
+MONSTROS encontro_baleia_onda foto q0099 fps 5 vertices 5552 desenho 916us, 626 soltos, 11 formas
+MONSTROS encontro_baleia_onda foto q0100 fps 5 vertices 5552 desenho 845us, 602 soltos, 11 formas
+MONSTROS encontro_baleia_onda foto q0101 fps 5 vertices 5552 desenho 829us, 588 soltos, 11 formas
+MONSTROS encontro_baleia_onda foto q0102 fps 5 vertices 5552 desenho 715us, 572 soltos, 11 formas
+MONSTROS encontro_baleia_onda foto q0103 fps 5 vertices 5552 desenho 803us, 541 soltos, 6 formas
+MONSTROS encontro_baleia_onda foto q0104 fps 7 vertices 5552 desenho 720us, 536 soltos, 6 formas
+MONSTROS encontro_baleia_onda foto q0105 fps 7 vertices 5552 desenho 787us, 487 soltos, 6 formas
+MONSTROS encontro_baleia_onda foto q0107 fps 8 vertices 5552 desenho 797us, 465 soltos, 6 formas
+MONSTROS encontro_baleia_onda foto q0108 fps 8 vertices 5552 desenho 790us, 446 soltos, 6 formas
+MONSTROS encontro_baleia_onda foto q0109 fps 8 vertices 5552 desenho 761us, 435 soltos, 6 formas
+MONSTROS encontro_baleia_onda foto q0110 fps 9 vertices 5552 desenho 760us, 417 soltos, 6 formas
+MONSTROS encontro_baleia_onda foto q0111 fps 9 vertices 5552 desenho 801us, 409 soltos, 6 formas
+MONSTROS encontro_baleia_onda foto q0112 fps 9 vertices 5552 desenho 765us, 387 soltos, 6 formas
+MONSTROS encontro_baleia_onda 600 baleia ato 0 vida 700/700 y 50 mar 62 custo 14us tick 22.4ms jogador 1940, 72, 21 vida 20
+MONSTROS encontro_baleia_onda foto q0113 fps 9 vertices 5552 desenho 845us, 366 soltos, 6 formas
+MONSTROS encontro_baleia_onda foto q0115 fps 9 vertices 5552 desenho 775us, 352 soltos, 6 formas
+MONSTROS encontro_baleia_onda foto q0116 fps 7 vertices 5552 desenho 758us, 351 soltos, 6 formas
+MONSTROS encontro_baleia_onda foto q0117 fps 7 vertices 5552 desenho 778us, 346 soltos, 6 formas
+MONSTROS encontro_baleia_onda foto q0118 fps 7 vertices 5552 desenho 1133us, 349 soltos, 6 formas
+MONSTROS encontro_baleia_onda foto q0119 fps 9 vertices 5552 desenho 810us, 346 soltos, 6 formas
+MONSTROS encontro_baleia_onda salto 120: galleon PATROL, gente 20, a 2 graus, agua 0.00, mar vivo 0.79
+MONSTROS encontro_baleia_onda salto 120: canoe REPAIR, gente 2, a 10 graus, agua 0.11, mar vivo -0.56
+MONSTROS encontro_baleia_onda salto 120: dhow PATROL, gente 6, a 2 graus, agua 0.00, mar vivo 0.65
+MONSTROS encontro_baleia_onda foto q0120 fps 9 vertices 5552 desenho 788us, 349 soltos, 6 formas
+MONSTROS encontro_baleia_onda foto q0121 fps 9 vertices 5552 desenho 578us, 334 soltos, 6 formas
+MONSTROS encontro_baleia_onda foto q0122 fps 8 vertices 5552 desenho 766us, 332 soltos, 6 formas
+MONSTROS encontro_baleia_onda foto q0123 fps 8 vertices 5552 desenho 776us, 336 soltos, 6 formas
+MONSTROS encontro_baleia_onda foto q0124 fps 8 vertices 5552 desenho 797us, 341 soltos, 6 formas
+MONSTROS encontro_baleia_onda foto q0125 fps 9 vertices 5552 desenho 812us, 346 soltos, 6 formas
+MONSTROS encontro_baleia_onda foto q0126 fps 9 vertices 5552 desenho 789us, 349 soltos, 6 formas
+MONSTROS encontro_baleia_onda foto q0127 fps 9 vertices 5552 desenho 829us, 346 soltos, 6 formas
+MONSTROS encontro_baleia_onda foto q0128 fps 9 vertices 5552 desenho 779us, 336 soltos, 6 formas
+MONSTROS encontro_baleia_onda foto q0130 fps 9 vertices 5552 desenho 809us, 330 soltos, 6 formas
+MONSTROS encontro_baleia_onda foto q0131 fps 8 vertices 5552 desenho 789us, 331 soltos, 6 formas
+MONSTROS encontro_baleia_onda foto q0132 fps 8 vertices 5552 desenho 807us, 312 soltos, 6 formas
+MONSTROS encontro_baleia_onda foto q0134 fps 9 vertices 5552 desenho 783us, 298 soltos, 5 formas
+MONSTROS encontro_baleia_onda foto q0135 fps 9 vertices 5552 desenho 795us, 296 soltos, 5 formas
+MONSTROS encontro_baleia_onda foto q0136 fps 9 vertices 5552 desenho 793us, 293 soltos, 5 formas
+MONSTROS encontro_baleia_onda foto q0137 fps 9 vertices 5552 desenho 842us, 289 soltos, 5 formas
+MONSTROS encontro_baleia_onda foto q0138 fps 9 vertices 5552 desenho 754us, 286 soltos, 5 formas
+MONSTROS encontro_baleia_onda foto q0140 fps 8 vertices 5552 desenho 805us, 278 soltos, 5 formas
+MONSTROS encontro_baleia_onda foto q0141 fps 8 vertices 5552 desenho 795us, 272 soltos, 5 formas
+MONSTROS encontro_baleia_onda foto q0142 fps 8 vertices 5552 desenho 782us, 271 soltos, 5 formas
+MONSTROS encontro_baleia_onda foto q0143 fps 9 vertices 5552 desenho 763us, 271 soltos, 5 formas
+MONSTROS encontro_baleia_onda foto q0145 fps 9 vertices 5552 desenho 829us, 256 soltos, 5 formas
+MONSTROS encontro_baleia_onda foto q0146 fps 9 vertices 5552 desenho 660us, 251 soltos, 5 formas
+MONSTROS encontro_baleia_onda foto q0148 fps 9 vertices 5552 desenho 775us, 252 soltos, 5 formas
+MONSTROS encontro_baleia_onda foto q0149 fps 9 vertices 5552 desenho 779us, 259 soltos, 5 formas
+MONSTROS encontro_baleia_onda foto q0151 fps 9 vertices 5552 desenho 794us, 251 soltos, 5 formas
+MONSTROS encontro_baleia_onda foto q0152 fps 9 vertices 5552 desenho 766us, 244 soltos, 5 formas
+MONSTROS encontro_baleia_onda foto q0153 fps 9 vertices 5552 desenho 759us, 236 soltos, 5 formas
+MONSTROS encontro_baleia_onda foto q0154 fps 10 vertices 5552 desenho 766us, 227 soltos, 5 formas
+MONSTROS encontro_baleia_onda foto q0155 fps 10 vertices 5552 desenho 787us, 218 soltos, 5 formas
+MONSTROS encontro_baleia_onda foto q0157 fps 10 vertices 5552 desenho 3880us, 213 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0158 fps 7 vertices 5552 desenho 784us, 208 soltos, 0 formas
+MONSTROS encontro_baleia_onda salto 160: galleon PATROL, gente 20, a 1 graus, agua 0.00, mar vivo -0.01
+MONSTROS encontro_baleia_onda salto 160: canoe REPAIR, gente 2, a 9 graus, agua 0.10, mar vivo -0.68
+MONSTROS encontro_baleia_onda salto 160: dhow PATROL, gente 6, a 5 graus, agua 0.00, mar vivo 0.11
+MONSTROS encontro_baleia_onda foto q0159 fps 7 vertices 5552 desenho 800us, 205 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0160 fps 7 vertices 5552 desenho 815us, 199 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0161 fps 7 vertices 5552 desenho 812us, 197 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0163 fps 7 vertices 5552 desenho 3760us, 200 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0165 fps 9 vertices 5552 desenho 797us, 188 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0166 fps 9 vertices 5552 desenho 778us, 188 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0167 fps 9 vertices 5552 desenho 800us, 176 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0169 fps 9 vertices 5552 desenho 780us, 171 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0170 fps 10 vertices 5552 desenho 813us, 165 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0171 fps 10 vertices 5552 desenho 799us, 168 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0173 fps 10 vertices 5552 desenho 868us, 158 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0174 fps 10 vertices 5552 desenho 764us, 147 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0175 fps 10 vertices 5552 desenho 804us, 141 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0176 fps 9 vertices 5552 desenho 684us, 135 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0177 fps 9 vertices 5552 desenho 784us, 120 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0178 fps 9 vertices 5552 desenho 779us, 119 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0179 fps 9 vertices 5552 desenho 756us, 128 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0180 fps 9 vertices 5552 desenho 816us, 117 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0182 fps 10 vertices 5552 desenho 762us, 114 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0183 fps 10 vertices 5552 desenho 752us, 114 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0185 fps 10 vertices 5552 desenho 775us, 99 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0187 fps 10 vertices 5552 desenho 772us, 95 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0188 fps 10 vertices 5552 desenho 790us, 93 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0189 fps 10 vertices 5552 desenho 776us, 93 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0190 fps 11 vertices 5552 desenho 780us, 87 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0192 fps 11 vertices 5552 desenho 824us, 88 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0194 fps 10 vertices 5552 desenho 759us, 92 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0195 fps 10 vertices 5552 desenho 763us, 87 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0197 fps 10 vertices 5552 desenho 796us, 88 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0198 fps 10 vertices 5552 desenho 755us, 86 soltos, 0 formas
+MONSTROS encontro_baleia_onda salto 200: galleon PATROL, gente 20, a 1 graus, agua 0.00, mar vivo 0.49
+MONSTROS encontro_baleia_onda salto 200: canoe REPAIR, gente 2, a 12 graus, agua 0.13, mar vivo -0.45
+MONSTROS encontro_baleia_onda salto 200: dhow PATROL, gente 6, a 4 graus, agua 0.00, mar vivo -0.49
+MONSTROS encontro_baleia_onda foto q0199 fps 11 vertices 5552 desenho 728us, 87 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0200 fps 11 vertices 5552 desenho 762us, 85 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0202 fps 11 vertices 5552 desenho 764us, 87 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0203 fps 10 vertices 5552 desenho 777us, 83 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0204 fps 10 vertices 5552 desenho 783us, 72 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0205 fps 11 vertices 5552 desenho 779us, 65 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0206 fps 11 vertices 5552 desenho 755us, 68 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0207 fps 11 vertices 5552 desenho 772us, 72 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0209 fps 9 vertices 5552 desenho 746us, 72 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0210 fps 9 vertices 5552 desenho 733us, 76 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0211 fps 11 vertices 5552 desenho 738us, 75 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0213 fps 11 vertices 5552 desenho 723us, 77 soltos, 0 formas
+MONSTROS encontro_baleia_onda 700 baleia ato 0 vida 700/700 y 49 mar 62 custo 20us tick 19.6ms jogador 1940, 72, 47 vida 20
+MONSTROS encontro_baleia_onda foto q0214 fps 11 vertices 5552 desenho 747us, 79 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0216 fps 11 vertices 5552 desenho 770us, 76 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0217 fps 11 vertices 5552 desenho 732us, 65 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0219 fps 11 vertices 5552 desenho 752us, 62 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0221 fps 6 vertices 5552 desenho 761us, 60 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0222 fps 6 vertices 5552 desenho 736us, 63 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0223 fps 9 vertices 5552 desenho 778us, 64 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0224 fps 9 vertices 5552 desenho 737us, 63 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0225 fps 9 vertices 5552 desenho 740us, 61 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0227 fps 10 vertices 5552 desenho 782us, 62 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0228 fps 10 vertices 5552 desenho 782us, 64 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0229 fps 10 vertices 5552 desenho 761us, 66 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0230 fps 10 vertices 5552 desenho 753us, 64 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0231 fps 10 vertices 5552 desenho 744us, 68 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0233 fps 10 vertices 5552 desenho 782us, 66 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0234 fps 10 vertices 5552 desenho 818us, 67 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0236 fps 10 vertices 5552 desenho 771us, 62 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0237 fps 10 vertices 5552 desenho 782us, 60 soltos, 0 formas
+MONSTROS encontro_baleia_onda foto q0239 fps 10 vertices 5552 desenho 786us, 53 soltos, 0 formas
+MONSTROS encontro_baleia_onda salto 240: galleon PATROL, gente 20, a 1 graus, agua 0.00, mar vivo 0.53
+MONSTROS encontro_baleia_onda salto 240: canoe REPAIR, gente 2, a 6 graus, agua 0.12, mar vivo -0.35
+MONSTROS encontro_baleia_onda salto 240: dhow PATROL, gente 6, a 4 graus, agua 0.00, mar vivo -0.68
 MONSTROS encontro_baleia_onda PASS os navios aguentaram o salto ([PATROL, REPAIR, PATROL])
