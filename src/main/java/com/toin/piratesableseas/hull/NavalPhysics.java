@@ -172,6 +172,8 @@ public final class NavalPhysics {
     }
     /** Share of its upward speed that a hull loses per tick to the sheet of water it drags along over the crest of a giant wave. */
     private static final double SPRAY=.14;
+    /** Small hulls leave it whole. Clear of the water they lose more, or they sail over the crest as if thrown. */
+    private static double spray(double dry){return SPRAY+.09*Math.clamp(dry*2-1,0,1);}
     /** The front of a giant wave climbs faster than anything can follow back down. Without this whole ships fly off its crest. */
     private static boolean leaving(ServerLevel l,ServerSubLevel ship,Vector3d v,double dry){
         return dry>.05 && v.y>1.5 && SeaSwell.wall(l)>5 && l.dimension()==Level.OVERWORLD && ship.boundingBox().minY()<l.getSeaLevel()+32;
@@ -293,7 +295,7 @@ public final class NavalPhysics {
             water.add(r.x,r.y,r.z,0,-gravity*load[0],0);
         }
         if(total<=0 && load[0]==0){
-            if(leaving(l,ship,v,1))h.addLinearAndAngularVelocity(new Vector3d(0,-SPRAY*v.y,0),new Vector3d());
+            if(leaving(l,ship,v,1))h.addLinearAndAngularVelocity(new Vector3d(0,-spray(1)*v.y,0),new Vector3d());
             return true;
         }
         var relative=new Vector3d(v);
@@ -373,7 +375,7 @@ public final class NavalPhysics {
         double heave=(DT*(water.f.y-mass*gravity)-DT*DT*stiff*(v.y-rise))/(mass+DT*damp+DT*DT*stiff);
         if(total>0)water.f.y=mass*(heave/DT+gravity);
         double dry=1-Math.min(1,held*total/mass);
-        if(leaving(l,ship,v,dry))water.f.y-=mass*SPRAY*dry*v.y/DT;
+        if(leaving(l,ship,v,dry))water.f.y-=mass*spray(dry)*dry*v.y/DT;
         var impulse=water.f.mul(DT);
         var angular=water.moment.mul(DT);
         if(!impulse.isFinite() || !angular.isFinite())return false;

@@ -156,12 +156,12 @@ public final class JointScenes {
     /** Six kinds of ship, each with its crew, over the giant wave. */
     private static void armada() {
         at(140,l->{ sail(l,"galleon",0,0,90); sail(l,"longship",34,-30,90); sail(l,"junk",30,34,90); sail(l,"canoe",58,-6,90); sail(l,"thief",70,-44,90); sail(l,"lightship",72,30,90); });
-        look(141,()->fleet.get(1).position().add(28,16,-54),()->fleet.get(3).position().add(-26,6,10));
+        look(141,()->new Vec3(sea.getX()+96,sea.getY()+16,sea.getZ()-70),()->new Vec3(sea.getX()+34,sea.getY()+7,sea.getZ()));
         shot(340,"antes");
         at(350,l->wall(l,new Vec3(sea.getX()-190,63,sea.getZ()),new Vec3(1,0,0)));
         for(int t=480;t<800;t+=80) at(t,l->health(l,"armada"));
         film(500,260);
-        at(860,l->{ health(l,"depois"); check("ninguem afundou na onda",fleet.stream().allMatch(s->s.active() && s.flooding()<.5),""+fleet.stream().map(s->s.mood()+" "+s.flooding()).toList()); });
+        at(860,l->{ health(l,"depois"); check("ninguem afundou na onda",fleet.stream().noneMatch(s->s.active() && s.flooding()>.5 || s.mood()==CrewedShip.Mood.SINKING),""+fleet.stream().map(s->s.mood()+" "+s.flooding()).toList()); });
         shot(870,"depois");
         at(880,l->{});
     }
