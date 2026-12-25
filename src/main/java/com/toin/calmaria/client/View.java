@@ -15,8 +15,13 @@ public final class View {
     private static final double CORNER=8*Math.sqrt(3);
     private static final Vector3d at=new Vector3d();
 
+    /** How many pieces were asked for and how many drawn, in this frame and in the last whole one. Every layer of a piece counts. */
+    private static int asked,drawn;
+    public static int lastAsked,lastDrawn;
+    static void turn() { lastAsked=asked; lastDrawn=drawn; asked=drawn=0; }
+
     /** Whether to draw the blocks of this piece. */
-    public static boolean blocks(ClientSubLevel ship,BlockPos origin) { return seen(ship,origin,0,Looks.fog() && !shaders()); }
+    public static boolean blocks(ClientSubLevel ship,BlockPos origin) { boolean yes=seen(ship,origin,0,Looks.fog() && !shaders()); asked++; if(yes) drawn++; return yes; }
     /** Whether to draw what stands in this piece. Sails and ropes reach far beyond the block that holds them. */
     public static boolean machines(ClientSubLevel ship,BlockPos origin) { return seen(ship,origin,48,false); }
 

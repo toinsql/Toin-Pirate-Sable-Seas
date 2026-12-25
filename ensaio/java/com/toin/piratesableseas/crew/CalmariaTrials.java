@@ -206,6 +206,33 @@ public final class CalmariaTrials {
             test.succeed();
         });
     }
+    /** Everybody awake and nobody at peace: does the hull stay whole and on the water with one step a tick? Runs once with ajuste/acordado and once with ajuste/aperto. */
+    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="calma8",timeoutTicks=4000)
+    public static void firme(GameTestHelper test) {
+        if(skip(test,"firme")) return;
+        var l=test.getLevel();
+        OpenSea.sea(l);
+        var all=new ArrayList<Trace>(); var war=new ArrayList<CrewShip>(); var anchored=new ArrayList<OpenSea.Craft>();
+        double[] tilt=new double[16];
+        run(test,2200,t->{
+            if(t==0) {
+                for(int i=0;i<8;i++) { var s=crewed(l,KINDS.get(i),90+(i%4)*60,90+(i/4)*70,i*45); war.add(s); all.add(new Trace(KINDS.get(i),s.ship)); }
+                for(int k=0;k<2;k++) { var c=OpenSea.launch(l,"ancorado",new BlockPos(400+k*60,SEA,80),OpenSea.moored()); anchored.add(c); all.add(new Trace("ancorado "+k,c.ship)); }
+                join(test,220,75,130);
+            }
+            if(t==60) for(var c:anchored) OpenSea.connect(l,OpenSea.capstan(l,c),com.toin.piratesableseas.registry.ModBlocks.ANCHOR_HEAD_SMALL.get());
+            if(t==90) for(var c:anchored) { var a=OpenSea.capstan(l,c); if(a.hasRope()) a.toggle(); }
+            if(t>=500 && t%200==100) for(var s:war) if(!s.ship.isRemoved()) CrewRig.engage(l,s.ship);
+            if(t==1400) SeaSwell.add(l,new SeaSwell.Swell(900_001,SeaSwell.Shape.WALL,10,160,.82,0,8,24,150,l.getGameTime()+20,590));
+            for(int i=0;i<all.size();i++) { var x=all.get(i); if(t>0) x.at(l,t); if(t>60 && t<1400 && !x.ship.isRemoved()) tilt[i]=Math.max(tilt[i],Math.toDegrees(Math.acos(Math.max(-1,Math.min(1,x.ship.logicalPose().orientation().transform(new Vector3d(0,1,0)).y))))); }
+            if(t<2200) return;
+            for(int i=0;i<all.size();i++) { var x=all.get(i); say("firme;%s;inclinou ate %.0f graus antes da onda gigante, tranco %.2f m/s e %.2f rad/s, altura %s, %s",x.name,tilt[i],x.jerkAwake,x.twistAwake,Trace.spread(x.ride,x.ride2,x.awake),x.ship.isRemoved()?"sumiu":"no mar com "+(i<8?blocks(war.get(i))+" blocos":"ancora")); }
+            for(var s:war) if(!s.ship.isRemoved()) { s.disband(); OpenSea.drop(s.ship); }
+            for(var c:anchored) if(!c.ship.isRemoved()) OpenSea.drop(c.ship);
+            leave(); SeaSwell.forget(l);
+            test.succeed();
+        });
+    }
     private static Vector3d post(CrewShip s,BlockPos at) { return s.ship.logicalPose().transformPosition(new Vector3d(at.getX()+.5,at.getY()+.5,at.getZ()+.5)); }
     private static List<BlockPos> bollards(CrewShip s) {
         var out=new ArrayList<BlockPos>();

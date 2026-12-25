@@ -54,7 +54,7 @@ public final class Settings {
         b.comment("Última defesa quando o servidor não dá conta.").push("alivio");
         relief=b.comment("Com o servidor perto do limite, a física faz um passo por tick em vez de dois, até ele folgar de novo.",
                 "Enquanto isso, batida forte entre navios fica menos precisa.").define("passos",true);
-        busyAt=b.comment("Média de milissegundos por tick em que o alívio entra. Ele sai 10 ms abaixo disto. O limite do jogo é 50.").defineInRange("comecaEm",45,20,200);
+        busyAt=b.comment("Média de milissegundos por tick em que o alívio entra. Ele sai 10 ms abaixo disto. O limite do jogo é 50. Com 1, o passo único vale sempre.").defineInRange("comecaEm",45,1,200);
         b.pop();
         SPEC=b.build();
     }

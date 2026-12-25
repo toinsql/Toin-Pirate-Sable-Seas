@@ -106,6 +106,12 @@ public abstract class RapierPipelineMixin implements SeaPipeline {
         Meter.add(Meter.Phase.NATIVE_STEP,Meter.since(begin));
     }
 
+    // ------------------------------------------------------------ ships that left the engine
+    /** Asking the engine for a body it no longer has ends the whole server, so nothing about such a ship goes through. */
+    @Unique private static boolean calmaria$left(PhysicsPipelineBody body) { return body instanceof Body b && b.calmaria$out(); }
+    @Inject(method="onStatsChanged",at=@At("HEAD"),cancellable=true)
+    private void calmaria$weigh(ServerSubLevel ship,CallbackInfo ci) { if(calmaria$left(ship)) ci.cancel(); }
+
     // ------------------------------------------------------------ ships at rest
     @Inject(method="readPose",at=@At("HEAD"),cancellable=true)
     private void calmaria$pose(ServerSubLevel ship,Pose3d dest,CallbackInfoReturnable<Pose3d> cir) {
@@ -117,24 +123,24 @@ public abstract class RapierPipelineMixin implements SeaPipeline {
         cir.setReturnValue(dest);
     }
     @Inject(method="getLinearVelocity",at=@At("HEAD"),cancellable=true)
-    private void calmaria$speed(PhysicsPipelineBody body,Vector3d dest,CallbackInfoReturnable<Vector3d> cir) { var v=RestKeeper.speed(body); if(v!=null) cir.setReturnValue(dest.set(v)); }
+    private void calmaria$speed(PhysicsPipelineBody body,Vector3d dest,CallbackInfoReturnable<Vector3d> cir) { var v=RestKeeper.speed(body); if(v!=null) cir.setReturnValue(dest.set(v)); else if(calmaria$left(body)) cir.setReturnValue(dest.zero()); }
     @Inject(method="getAngularVelocity",at=@At("HEAD"),cancellable=true)
-    private void calmaria$spin(PhysicsPipelineBody body,Vector3d dest,CallbackInfoReturnable<Vector3d> cir) { var v=RestKeeper.spin(body); if(v!=null) cir.setReturnValue(dest.set(v)); }
+    private void calmaria$spin(PhysicsPipelineBody body,Vector3d dest,CallbackInfoReturnable<Vector3d> cir) { var v=RestKeeper.spin(body); if(v!=null) cir.setReturnValue(dest.set(v)); else if(calmaria$left(body)) cir.setReturnValue(dest.zero()); }
 
     @Inject(method="applyImpulse",at=@At("HEAD"),cancellable=true)
     private void calmaria$hit(PhysicsPipelineBody body,Vector3dc at,Vector3dc force,CallbackInfo ci) {
-        if(RestKeeper.swallows(body,force.length()*body.getMassTracker().getInverseMass())) ci.cancel();
+        if(calmaria$left(body) || RestKeeper.swallows(body,force.length()*body.getMassTracker().getInverseMass())) ci.cancel();
     }
     @Inject(method="applyLinearAndAngularImpulse",at=@At("HEAD"),cancellable=true)
     private void calmaria$push(PhysicsPipelineBody body,Vector3dc force,Vector3dc torque,boolean wake,CallbackInfo ci) {
-        if(RestKeeper.swallows(body,(force.length()+torque.length()/4)*body.getMassTracker().getInverseMass())) ci.cancel();
+        if(calmaria$left(body) || RestKeeper.swallows(body,(force.length()+torque.length()/4)*body.getMassTracker().getInverseMass())) ci.cancel();
     }
     @Inject(method="addLinearAndAngularVelocity",at=@At("HEAD"),cancellable=true)
-    private void calmaria$kick(PhysicsPipelineBody body,Vector3dc v,Vector3dc w,CallbackInfo ci) { if(RestKeeper.swallows(body,v.length()+2*w.length())) ci.cancel(); }
+    private void calmaria$kick(PhysicsPipelineBody body,Vector3dc v,Vector3dc w,CallbackInfo ci) { if(calmaria$left(body) || RestKeeper.swallows(body,v.length()+2*w.length())) ci.cancel(); }
     @Inject(method="teleport",at=@At("HEAD"),cancellable=true)
-    private void calmaria$move(PhysicsPipelineBody body,Vector3dc to,Quaterniondc turn,CallbackInfo ci) { if(body instanceof Body b && b.calmaria$out()) ci.cancel(); else RestKeeper.disturb(body,"teleporte"); }
+    private void calmaria$move(PhysicsPipelineBody body,Vector3dc to,Quaterniondc turn,CallbackInfo ci) { if(calmaria$left(body)) ci.cancel(); else RestKeeper.disturb(body,"teleporte"); }
     @Inject(method="wakeUp",at=@At("HEAD"),cancellable=true)
-    private void calmaria$wake(PhysicsPipelineBody body,CallbackInfo ci) { if(RestKeeper.sleepsOn(body)) ci.cancel(); }
+    private void calmaria$wake(PhysicsPipelineBody body,CallbackInfo ci) { if(calmaria$left(body) || RestKeeper.sleepsOn(body)) ci.cancel(); }
     @WrapMethod(method="addConstraint")
     private PhysicsConstraintHandle calmaria$join(PhysicsPipelineBody a,PhysicsPipelineBody b,PhysicsConstraintConfiguration<?> how,Operation<PhysicsConstraintHandle> original) {
         if(a!=null) RestKeeper.disturb(a,"junta nova");

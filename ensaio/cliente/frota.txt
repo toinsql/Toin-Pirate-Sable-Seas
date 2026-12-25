@@ -5,6 +5,7 @@
                 at(1,l->ride(open(0,11,0),open(40,2,34),0,0));
                 for(int k=0;k<16;k++) { int n=k; at(200+k*12,l->{ var s=sail(l,kinds.get(n%8),open((n%4-1.5)*52,0,(n/4-1.5)*46),90); s.disband(); fleet.add(s); }); }
                 measure(900,600,"dezesseis");
+                for(int k=0;k<6;k++) at(910+k*100,l->{ try { var v=Class.forName("com.toin.calmaria.client.View"); System.out.println("LEVE pedacos de navio pedidos "+v.getField("lastAsked").getInt(null)+", desenhados "+v.getField("lastDrawn").getInt(null)); } catch(ReflectiveOperationException none) {} });
                 at(1510,l->remember="frota");
                 at(1520,l->drop(l,fleet));
                 at(1560,l->{});
