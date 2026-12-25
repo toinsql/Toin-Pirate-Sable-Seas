@@ -1,15 +1,18 @@
-[02:51:07] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
-[02:51:07] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
-[02:51:07] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[02:55:59] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[02:55:59] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[02:56:00] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
 java.nio.file.NoSuchFileException: server.properties
 	at java.base/sun.nio.fs.UnixException.translateToIOException(UnixException.java:92) ~[?:?] {}
 	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:106) ~[?:?] {}
 	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:111) ~[?:?] {}
-[02:51:27] [Server thread/ERROR] [ne.ne.bu.EventBus/EVENTBUS]: Exception caught during firing event: Payload simulated:end_sea may not be sent to the client!
-java.lang.UnsupportedOperationException: Payload simulated:end_sea may not be sent to the client!
-[02:51:27] [Server thread/ERROR] [minecraft/LogTestReporter]: batalha failed at -8507083, -60, -5237135! Payload simulated:end_sea may not be sent to the client!
-[02:51:29] [Server thread/INFO] [minecraft/GameTestServer]: 1 required tests failed :(
-> Task :runCalmaria FAILED
-FAILURE: Build failed with an exception.
-BUILD FAILED in 35s
-exit 1
+CALMA medida;batalha;10;359.663;13.807;20.675;276440.293;6787
+CALMA parte;batalha;NATIVE_TICK;0.015;0.019;0.084
+CALMA parte;batalha;NATIVE_STEP;0.880;3.562;6.347
+CALMA parte;batalha;WATER;0.399;0.487;0.700
+CALMA parte;batalha;SECTIONS;0.000;0.162;0.725
+CALMA parte;batalha;PHYSICS;1.494;4.239;6.973
+CALMA parte;batalha;SHIPS;1.612;4.393;7.050
+CALMA parte;batalha;TRACKING;0.063;0.130;0.552
+CALMA perfil;batalha;aberto;[ServerLevel.tick 56.9, ServerLevel.lambda$tick$2 29.4, SableSeasMod.onLevelTick 29.4, ServerLevel.tickNonPassenger 29.2, SableSubLevelHandler.onServerLevelTick 25.5, SableSubLevelHandler.processSubLevels 24.4, ServerSubLevelContainer.tick 15.1, ServerLevel.handler$zlm000$sable$tickPlotContainer 15.1, ServerSubLevelContainer.wrapMethod$bcf002$calmaria$tick 15.1, ServerSubLevelContainer.tick$mixinextras$wrapped$25 15.0, ServerSubLevelContainer.mixinextras$bridge$tick$mixinextras$wrapped$25$26 15.0, SubLevelContainer.tick 15.0, SubLevelContainer.lambda$tick$0 14.7, SubLevelPhysicsSystem.mixinextras$bridge$tick$mixinextras$wrapped$33$34 14.1, SubLevelPhysicsSystem.tick$mixinextras$wrapped$33 14.1, SubLevelPhysicsSystem.wrapMethod$bcd000$calmaria$tick 14.1, SubLevelPhysicsSystem.tick 14.1, SeaField.of 14.0, SeaField.solve 13.9, SubLevelPhysicsSystem.tickPipelinePhysics 13.6, GerstnerOcean.dampedSample 12.8, ShipFloodManager.tick 12.2, NavalPhysics.tick 11.7, SubLevelEntityCollision.collide 11.4, ServerChunkCache.tick 11.2, RapierPhysicsPipeline.wrapOperation$bcc000$calmaria$step 10.2, RapierPhysicsPipeline.physicsTick 10.2, Rapier3D.step 10.1, RapierPhysicsPipeline.mixinextras$bridge$step$55 10.1, CrewFleet.tick 8.2, CrewModule.lambda$init$3 8.2, CrewShip.tick 8.0, OceanEnvironment.getWaveFactor 7.4, GerstnerOcean.getWaveFactor 7.3, GerstnerOcean.sampleWave 7.1, GerstnerOcean.regionalSample 7.0, ChunkMap.tick 6.2, ChunkMap.processUnloads 5.7, LiveWater.sample 5.4, OceanEnvironment.getServerLakeAmplitude 4.8, OceanEnvironment.getMacroEnclosureFactor 4.8, OceanEnvironment.getLakeAmplitude 4.8, OrientedBoundingBox3d.sat 4.7, ServerChunkCache.tickChunks 4.5, LakeEnclosureScheduler.amplitude 4.3, SeaField.at 3.9, Navigation.tick 3.8, GerstnerOcean.solveRestCoordinates 3.7, ChunkMap.saveChunkIfNeeded 3.5, SeaSwell.lift 3.1, SeaSwell.live 3.1, GerstnerOcean.sampleRest 3.1, RapierPhysicsPipeline.prePhysicsTicks 2.8, RapierPhysicsPipeline.wrapOperation$bcc000$calmaria$tick 2.8, WaterMirror.measure 2.7, Tide.measure 2.7, WaterModule.lambda$init$2 2.7, LiveWater.tick 2.7, LiveWater.next 2.7, OrientedBoundingBox3d.checkSeparation 2.6]
+CALMA perfil;batalha;ponta;[Rapier3D.step 10.1, CompletableFuture.getNow 4.1, GerstnerOcean.solveRestCoordinates 3.7, ImmutableCollections$SetN.probe 3.4, SubLevelEntityCollision.collide 3.0, GerstnerOcean.sampleRest 3.0, Vector3d.lengthSquared 2.9, PalettedContainer.get 2.9, Map.computeIfAbsent 2.5, WaterMirror.wet 2.3, ChunkMap.processUnloads 2.2, Long2FloatLinkedOpenHashMap.getAndMoveToLast 1.9, NavalPhysics.tick 1.6, OceanEnvironment.getWaveFactor 1.6, FluidState.is 1.5, BlockCollisions.computeNext 1.5, OrientedBoundingBox3d.checkSeparation 1.4, Collections$SynchronizedMap.get 1.2]
+[02:56:57] [Server thread/INFO] [minecraft/GameTestServer]: All 52 required tests passed :)
