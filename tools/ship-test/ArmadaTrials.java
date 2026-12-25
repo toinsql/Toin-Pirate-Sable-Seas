@@ -47,7 +47,7 @@ public final class ArmadaTrials {
         };
     }
     /** Nobody aboard and the canvas rolled up, or she sails away by herself. */
-    private static void empty(CrewShip s) {
+    static void empty(CrewShip s) {
         for(var e:s.machines()) if(CrewRig.canvas(e)) CrewRig.set(e,0);
         for(var man:List.copyOf(s.sailors)) man.mob.discard();
         s.disband();
@@ -70,14 +70,14 @@ public final class ArmadaTrials {
     }
     private static double ahead(CrewShip s) { return (s.velocity().x*Seamanship.x(s.heading())+s.velocity().z*Seamanship.z(s.heading()))*20; }
     private static double upwind(ServerLevel level) { var w=CrewRig.wind(level,new BlockPos(176,63,96)); return Seamanship.heading(-w.x,-w.z); }
-    private static FakePlayer guest(ServerLevel level) {
+    static FakePlayer guest(ServerLevel level) {
         var player=new FakePlayer(level,new com.mojang.authlib.GameProfile(UUID.randomUUID(),"Toin"));
         player.setPos(176,64,96);
         level.addNewPlayer(player);
         return player;
     }
     private static void bye(ServerLevel level,ServerPlayer player) { level.removePlayerImmediately(player,net.minecraft.world.entity.Entity.RemovalReason.DISCARDED); }
-    private static void stand(ServerPlayer player,ServerSubLevel on,Vec3 spot) {
+    static void stand(ServerPlayer player,ServerSubLevel on,Vec3 spot) {
         var at=Sailor.world(on,spot);
         player.setPos(at.x,at.y,at.z);
         ((dev.ryanhcode.sable.mixinterface.entity.entity_sublevel_collision.EntityMovementExtension)player).sable$setTrackingSubLevel(on);

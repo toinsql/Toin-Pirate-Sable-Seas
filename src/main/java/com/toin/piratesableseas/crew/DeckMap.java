@@ -64,6 +64,7 @@ final class DeckMap {
         if(ladder(pos)) return 0;
         if(here>0) return (float)here;
         if(ladder(pos.below())) return 0;
+        if(CrewRig.outboard(level.getBlockState(pos.below()))) return NONE;
         double below=top(pos.below());
         return below>.8 && below<=1.01?(float)(below-1):NONE;
     }

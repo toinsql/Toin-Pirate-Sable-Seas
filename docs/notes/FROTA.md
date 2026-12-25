@@ -43,6 +43,9 @@ O que conferir depois de juntar:
 - `CrewRig` é a porta entre a tripulação e o aparelho de `navigation/`: abrir, brasear, pano por davante, cabeços, turcos, beque, gávea e modo combate. Se uma peça mudar de nome ou de campo, é só ali.
 - Barco com um tripulante só: a `Bitácula` segura o rumo enquanto ele mexe no pano. Antes disso ele nunca largava o timão. `ShipFilesTest` aceita tripulação só com capitão.
 - Dois cascos no mesmo cabo: `CrewRig.moor` amarra de cabeço a cabeço, até 14 blocos. No reboque quem puxa é o cabo de verdade, e o rebocador anda a 70%.
+- Antes de rebocar, `CrewShip.towing` solta o cabo que segurava os dois lado a lado. Ele ocupa o cabeço do outro barco, que muitas vezes é o único.
+- `BeaconCue` diz ao cliente qual lanterna está girando, a cada dois segundos, e `BeaconLight` desenha o feixe por cima do mundo pronto, como as fitas de vento. Só vai pra quem está a menos de 320 blocos.
+- Os testes de navio desligam os eventos e os monstros naturais. Uma erupção no meio do ensaio já matou a tripulação inteira do rebocador e reprovou o teste.
 - Falar com alguém a bordo antes de o navio encostar conta como encontro (`Social.meet`). Sem isso o pedido era esquecido na chegada.
 - Cesto da gávea já é posto de vigia. Um `posts` no mesmo lugar é ignorado, senão o vigia fica trocando de um pro outro sem subir.
 - Esporão tem que passar pelo menos dois blocos de qualquer outra coisa na proa. Na primeira versão a figura da galé batia antes e o ferro não furava nada.
@@ -66,6 +69,8 @@ O que conferir depois de juntar:
 
 Os 14 da primeira leva usam `sail_winch`, `sail_spool`, bloco de escota e lã como o corsário, pela função `mast` de `tools/ships/estaleiro.py`. Os dez da segunda usam as velas de `manobras-e-velas`, por `pole` (aro no mastro) e `jib` (estai e gurupés), em `tools/ships/armada.py`.
 
+- Lanterna de navio pendura num suporte e precisa de madeira atrás. `lantern` acha a face de fora do casco, e o programa avisa se alguma ficou solta.
+- `slab`, `stair`, `log`, `door` e `lamp` devolvem `State`, que `put` e `both` leem como propriedades do bloco. Um dicionário comum ali vira NBT, e era assim que a direção se perdia até a 0.11.0.
 - `HullInteriorMap` só chama uma célula de porão se achar parede em 6 de 8 direções a até 32 blocos. Casco mais comprido que isso precisa de antepara no porão, como a do galeão em z 7 e -7.
 - Escovém tem furo de verdade. No galeão ele fica em y 1, porque em y -1 entrava água.
 

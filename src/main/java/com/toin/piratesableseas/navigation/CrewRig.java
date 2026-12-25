@@ -115,6 +115,10 @@ public final class CrewRig {
         return part(level.getBlockEntity(davit))==Part.DAVIT?Davits.launch(level,(RigEntity)level.getBlockEntity(davit),why->{}):null;
     }
     public static boolean ram(BlockState state) { return state.is(Rig.RAM.block.get()); }
+    /** Hung outside the hull. It would carry a sailor, but nobody has any business there. */
+    public static boolean outboard(BlockState state) {
+        return state.is(Rig.FENDER.block.get()) || state.is(Rig.SHIP_LANTERN.block.get()) || state.is(Rig.RAM.block.get()) || state.is(Rig.FIGUREHEAD.block.get()) || state.is(Rig.CUTWATER.block.get());
+    }
     public static boolean nest(BlockState state) { return state.is(Rig.CROWS_NEST.block.get()); }
 
     public static void dye(BlockEntity sail,int color,int fabric) {

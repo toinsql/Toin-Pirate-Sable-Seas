@@ -189,27 +189,20 @@ final class FleetGallery {
         for(int i=0;i<30;i++) shot(930+i*20,"b"+(char)('a'+i/26)+(char)('a'+i%26));
         for(int i=0;i<16;i++) at(500+i*60,l->say("perola "+of("dhow").habits.values()+" embaixo "+of("dhow").sailors.stream().filter(Sailor::under).count()+" "+ShipTrials.state(of("dhow"))));
     }
-    /** A boat of the player without a crew and with the canvas rolled up. */
+    /** A boat without a crew and somebody on deck who needs help or wants a race. */
+    private static ServerPlayer mate;
     private static CrewShip home(ServerLevel l,String id,double dx,double dz) {
         var home=launch(l,id,dx,dz,-60);
         fleet.put("casa",home);
-        for(var e:home.machines()) if(com.toin.piratesableseas.navigation.CrewRig.canvas(e)) com.toin.piratesableseas.navigation.CrewRig.set(e,0);
         spot=home.stations.stream().filter(x->x instanceof Station.Post || x instanceof Station.Wheel).findFirst().orElseThrow().stand;
-        for(var man:List.copyOf(home.sailors)) man.mob.discard();
-        home.disband();
-        var p=hero(l);
-        p.setGameMode(GameType.ADVENTURE);
+        ArmadaTrials.empty(home);
+        mate=ArmadaTrials.guest(l);
         return home;
     }
-    /** On deck by themselves, so the game knows which ship they stand on. Back there when a wave throws them off. */
-    private static void keep(ServerLevel l,int tick) {
-        if(tick<230 || tick%20==0 && Sailor.world(of("casa").ship,spot).distanceTo(hero(l).position())>5) aboard(l,of("casa"));
-    }
-    private static void ask(ServerLevel l,String id) {
+    private static void ask(String id) {
         var s=of(id);
-        var p=hero(l);
         var habit=s.habits.values().stream().filter(h->h instanceof Social).map(h->(Social)h).findFirst().orElseThrow();
-        if(s.position().distanceTo(p.position())<26) habit.talk(s,s.sailors.getFirst().mob,p,net.minecraft.world.InteractionHand.MAIN_HAND);
+        if(s.position().distanceTo(mate.position())<26) habit.talk(s,s.sailors.getFirst().mob,mate,net.minecraft.world.InteractionHand.MAIN_HAND);
     }
     private static void towed() {
         at(200,l->{
@@ -219,14 +212,14 @@ final class FleetGallery {
             var map=new DeckMap(l);
             for(var at:BlockPos.betweenClosed(box.minX(),box.minY(),box.minZ(),box.maxX(),box.maxY()-4,box.minZ()+4))
                 if(l.isEmptyBlock(at) && l.getBlockState(at.below()).isSolid() && map.stands(at)) { l.setBlockAndUpdate(at.immutable(),com.toin.piratesableseas.navigation.Rig.BOLLARD.block.get().defaultBlockState()); break; }
-            hero(l).setRespawnPosition(l.dimension(),BlockPos.containing(sea.getX()+600,64,sea.getZ()),0,true,false);
+            mate.setRespawnPosition(l.dimension(),BlockPos.containing(sea.getX()+600,64,sea.getZ()),0,true,false);
             for(int z=box.minZ()+6;z<box.maxZ()-4;z+=4) com.toin.piratesableseas.hull.HullDamageManager.impact(l,new BlockPos(box.minX(),box.minY()+4,z),null,3,1);
             fleet.put("tug",launch(l,"tug",-44,30,-60));
         });
-        for(int t=202;t<3000;t++) { int tick=t; at(t,l->{ keep(l,tick); if(tick%40==0 && !of("tug").tow) ask(l,"tug"); }); }
+        for(int t=202;t<3000;t++) { int tick=t; at(t,l->{ ArmadaTrials.stand(mate,of("casa").ship,spot); if(tick%40==0 && !of("tug").tow) ask("tug"); }); }
         look(201,()->of("tug"),-17,9,-19,3,2,-4);
         for(int i=0;i<44;i++) shot(500+i*50,"a"+(char)('a'+i/26)+(char)('a'+i%26));
-        for(int i=0;i<24;i++) at(502+i*100,l->say("reboque "+of("tug").habits.values()+" a "+(int)of("tug").position().distanceTo(hero(l).position())+" "+ShipTrials.state(of("tug"))));
+        for(int i=0;i<24;i++) at(502+i*100,l->say("reboque "+of("tug").habits.values()+" a "+(int)of("tug").position().distanceTo(mate.position())+" "+ShipTrials.state(of("tug"))));
     }
     private static void race() {
         at(200,l->{
@@ -234,10 +227,10 @@ final class FleetGallery {
             home(l,"skiff",0,0);
             fleet.put("racer",launch(l,"racer",-40,34,-60));
         });
-        for(int t=202;t<1700;t++) { int tick=t; at(t,l->{ keep(l,tick); if(tick>700 && tick%40==0) ask(l,"racer"); }); }
+        for(int t=202;t<1700;t++) { int tick=t; at(t,l->{ ArmadaTrials.stand(mate,of("casa").ship,spot); if(tick>900 && tick%40==0) ask("racer"); }); }
         look(201,()->of("racer"),-15,7,-15,1,3,3);
         for(int i=0;i<40;i++) shot(420+i*30,"a"+(char)('a'+i/26)+(char)('a'+i%26));
-        for(int i=0;i<14;i++) at(422+i*80,l->say("regata "+Social.under(hero(l))+" "+of("racer").habits.values()+" a "+(int)of("racer").position().distanceTo(hero(l).position())+" "+ShipTrials.state(of("racer"))));
+        for(int i=0;i<14;i++) at(422+i*80,l->say("regata "+of("racer").habits.values()+" a "+(int)of("racer").position().distanceTo(mate.position())+" "+ShipTrials.state(of("racer"))));
     }
     /** The light at sea after sunset. */
     private static void night() {
