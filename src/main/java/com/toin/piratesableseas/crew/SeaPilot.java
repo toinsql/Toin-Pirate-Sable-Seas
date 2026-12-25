@@ -1,5 +1,6 @@
 package com.toin.piratesableseas.crew;
 
+import com.toin.piratesableseas.api.crew.CrewedShip;
 import com.toin.piratesableseas.navigation.CrewRig;
 import com.toin.piratesableseas.ocean.*;
 import com.toin.piratesableseas.water.LiveWater;
@@ -183,6 +184,8 @@ final class SeaPilot {
         if(mooring() || crew.anchored()) return want;
         var at=crew.position();
         double half=crew.length()*.5,far=half+30,tall=crew.length()<24?1.2:1.7;
+        // Next to a giant the water never rests. Guns that bear on it come before a wet deck.
+        if(crew.mood()==CrewedShip.Mood.ENGAGE) tall+=1.3;
         if(LiveWater.peak(crew.level,at.x-far,at.z-far,at.x+far,at.z+far)>=tall) {
             double top=tall,from=0;
             for(int i=0;i<16;i++) for(double d=half+4;d<=far;d+=8) {
