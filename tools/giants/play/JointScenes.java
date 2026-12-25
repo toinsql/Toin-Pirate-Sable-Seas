@@ -151,7 +151,7 @@ public final class JointScenes {
     private static void sail(ServerLevel l,String id,double x,double z,float heading) { fleet.add(crewed(l,id,new Vec3(sea.getX()+x,63,sea.getZ()+z),heading)); }
     private static double tilt(CrewedShip s) { return Math.toDegrees(Math.acos(Math.clamp(s.ship().logicalPose().transformNormal(new org.joml.Vector3d(0,1,0)).y,-1,1))); }
     private static void health(ServerLevel l,String when) {
-        for(var s:fleet) say(String.format(Locale.ROOT,"%s: %s %s, gente %d, a %.0f graus, agua %.2f, mar vivo %.2f",when,s.name().getString(),s.mood(),s.crew().size(),s.active()?tilt(s):-1,s.flooding(),com.toin.piratesableseas.water.LiveWater.height(l,s.position().x,s.position().z,l.getGameTime())));
+        for(var s:fleet) say(String.format(Locale.ROOT,"%s: %s %s, gente %d, a %.0f graus, agua %.2f, mar vivo %.2f",when,s.definition().map(ResourceLocation::getPath).orElse("?"),s.mood(),s.crew().size(),s.active()?tilt(s):-1,s.flooding(),com.toin.piratesableseas.water.LiveWater.height(l,s.position().x,s.position().z,l.getGameTime())));
     }
     /** Six kinds of ship, each with its crew, over the giant wave. */
     private static void armada() {
