@@ -48,12 +48,16 @@ r $here/ensaio/cliente/frota.txt
 N
 }" tools/leve/play/LeveBench.java
   grep -c 'case "frota"' tools/leve/play/LeveBench.java
+  sed -i 's/rm -rf build\/leve \&\&/rm -rf build\/leve \&\& { [ -z "${CALMARIA:-}" ] || { mkdir -p build\/leve\/config \&\& echo "perfil = \\"$CALMARIA\\"" > build\/leve\/config\/calmaria-client.toml; }; } \&\&/' tools/leve/bench.sh
+  grep -c 'calmaria-client.toml' tools/leve/bench.sh
   chmod +x gradlew tools/ship-test/*.sh tools/leve/*.sh
   for i in 1 2 3 4 5; do ./gradlew --console=plain classes > out/prepara.log 2>&1 && break; sleep $((i*15)); done
   export JANELA=${JANELA:-854x480} FOTOS=1
   for perfil in ${perfis//,/ }; do
     rm -f run/cannons/calmaria*.jar; tools/leve/bench.sh "$what" "sem:$perfil"
     cp "$here"/build/libs/calmaria*.jar run/cannons/; tools/leve/bench.sh "$what" "com:$perfil"
+    # O mesmo com o perfil LEVE do Calmaria, o de PC com pouca memória.
+    CALMARIA=LEVE tools/leve/bench.sh "$what" "comleve:$perfil"
   done
   cp -r out/* "$here/out/"; cd "$here"
   ! grep -qE 'FAIL|^exit|error:' out/com-*.txt; exit
