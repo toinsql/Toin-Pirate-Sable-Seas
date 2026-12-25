@@ -1,3 +1,39 @@
-FAILURE: Build failed with an exception.
-BUILD FAILED in 6s
-exit 1
+[00:10:09] [main/WARN] [mixin/]: Error loading class: rbasamoyai/createbigcannons/munitions/autocannon/AbstractAutocannonProjectile (java.lang.ClassNotFoundException: rbasamoyai.createbigcannons.munitions.autocannon.AbstractAutocannonProjectile)
+[00:10:09] [main/WARN] [mixin/]: Error loading class: rbasamoyai/createbigcannons/munitions/big_cannon/AbstractBigCannonProjectile (java.lang.ClassNotFoundException: rbasamoyai.createbigcannons.munitions.big_cannon.AbstractBigCannonProjectile)
+[00:10:09] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[00:10:09] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+java.nio.file.NoSuchFileException: server.properties
+[00:10:23] [main/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: [sableseas, minecraft]
+[00:10:27] [Server thread/INFO] [minecraft/GameTestServer]: Started game test server
+[00:10:28] [Server thread/INFO] [minecraft/GameTestServer]: 17 tests are now running at position 5251554, -59, -4552822!
+[00:10:28] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'defaultBatch:0' (17 tests)...
+[00:10:28] [Server thread/INFO] [minecraft/GameTestServer]: [                 ]
+[00:10:33] [Server thread/INFO] [minecraft/GameTestServer]: [+___+_++_+______+]
+[00:10:34] [Server thread/INFO] [minecraft/GameTestServer]: [+__++_++_++____++]
+[00:10:35] [Server thread/INFO] [minecraft/GameTestServer]: [+_+++_++_++____++]
+[00:10:36] [Server thread/INFO] [minecraft/GameTestServer]: [+++++_++_++____++]
+[00:10:37] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++_++__+_++]
+[00:10:38] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++__++++]
+[00:10:39] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++__++++]
+[00:10:39] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++__++++]
+[00:10:40] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++__++++]
+[00:10:41] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++_++++]
+[00:10:42] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++_++++]
+[00:10:42] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++_++++]
+[00:10:43] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++_++++]
+[00:10:43] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++_++++]
+[00:10:44] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++_++++]
+[00:10:45] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++_++++]
+[00:10:45] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++_++++]
+[00:10:46] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++_++++]
+[00:10:47] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++_++++]
+[00:10:47] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++_++++]
+[00:10:48] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++_++++]
+[00:10:49] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++_++++]
+[00:10:49] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++_++++]
+[00:10:50] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++_++++]
+[00:10:50] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++]
+[00:10:50] [Server thread/INFO] [minecraft/GameTestServer]: ========= 17 GAME TESTS COMPLETE IN 22.93 s ======================
+[00:10:50] [Server thread/INFO] [minecraft/GameTestServer]: All 17 required tests passed :)
+[00:10:50] [Server thread/INFO] [minecraft/GameTestServer]: ====================================================
+[00:10:53] [Server thread/INFO] [minecraft/GameTestServer]: Game test server shutting down
