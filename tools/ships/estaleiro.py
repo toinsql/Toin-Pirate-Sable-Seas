@@ -305,7 +305,16 @@ class Yard:
         self.put(x, y, z, RIG + kind, None if kind in quiet else {'id': RIG + 'rig'}, facing=facing, **props)
 
     def lantern(self, x, y, z, glass=0, facing='north'):
-        self.fit(x, y, z, 'ship_lantern', facing, style=glass, on=False)
+        """Pendurada pelo suporte na face de fora do casco, na altura desse ponto ou logo embaixo."""
+        dx, dz = {'north': (0, -1), 'south': (0, 1), 'east': (1, 0), 'west': (-1, 0)}[facing]
+        for h in range(y, y - 7, -1):
+            ends = [k for k in range(16) if (x + dx * k, h, z + dz * k) in self.blocks]
+            k = ends[-1] if ends else 0
+            wall = self.blocks.get((x + dx * k, h, z + dz * k), ('',))[0]
+            if wall.endswith(('planks', '_log', '_wood', '_wool', 'gold_block', 'bamboo_block', 'stained_glass')):
+                self.fit(x + dx * (k + 1), h, z + dz * (k + 1), 'ship_lantern', facing, style=glass, on=False)
+                return
+        raise ValueError(f'{self.name}: sem parede para a lanterna em {x} {y} {z}')
 
     def abreast(self, x, y, z, kind, **props):
         """Nos dois bordos, virado para fora."""
@@ -315,6 +324,19 @@ class Yard:
     def davit(self, x, y, z, boat='oak_boat'):
         for s in (1, -1):
             self.put(s * x, y, z, RIG + 'davit', {'id': RIG + 'rig', 'Stowed': {'id': MC + boat, 'count': 1}}, facing='east' if s > 0 else 'west')
+
+    def adrift(self):
+        """Lanternas de navio sem madeira atrás do suporte."""
+        back = {'north': (0, 1), 'south': (0, -1), 'east': (-1, 0), 'west': (1, 0)}
+        out = []
+        for (x, y, z), block in self.blocks.items():
+            if block[0].endswith('ship_lantern'):
+                facing = dict(block[1])['facing']
+                dx, dz = back[facing]
+                name = self.blocks.get((x + dx, y, z + dz), ('',))[0]
+                if not name or any(k in name for k in NOTHING + ('slab', 'sail', 'cleat', 'winch', 'rope')):
+                    out.append(((x, y, z), facing, name))
+        return out
 
     def clash(self):
         """Blocos sólidos no caminho das velas de proa a popa, com a retranca no meio e aberta para os dois lados."""

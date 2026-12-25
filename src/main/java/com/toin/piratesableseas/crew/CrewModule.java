@@ -27,6 +27,7 @@ public final class CrewModule {
             var r=event.registrar("sableseas_crew").versioned("1");
             r.playToClient(FixtureMotion.TYPE,FixtureMotion.CODEC,FixtureMotion::handle);
             r.playToClient(CrewPose.TYPE,CrewPose.CODEC,CrewPose::handle);
+            r.playToClient(BeaconCue.TYPE,BeaconCue.CODEC,BeaconCue::handle);
         });
         var bus=NeoForge.EVENT_BUS;
         bus.addListener((AddReloadListenerEvent event)->event.addListener(new ShipDefinitions()));

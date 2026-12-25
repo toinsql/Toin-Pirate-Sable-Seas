@@ -684,6 +684,8 @@ def main(fleet):
         print(text)
         for kind, found in y.clash().items():
             print('   ', kind, 'encosta em', len(found), found[:6])
+        for found in y.adrift():
+            print('    lanterna solta em', *found)
         if out:
             import vista
             vista.draw(y, os.path.join(out, name + '.png'), s['linha'])

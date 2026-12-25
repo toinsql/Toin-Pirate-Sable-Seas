@@ -37,7 +37,7 @@ Pra ver qualquer um: `/sableseas ship spawn sableseas:<nome>` olhando pro mar, o
 | `longship` | Drakkar dos saqueadores | Uma quadrada | Doze remos, sem canhão. Encosta, pula no seu convés, briga com quem achar e volta com o que valer a pena. Mais comum em mar frio |
 | `schooner` | Escuna corsária | Duas caranguejas, estai e bujarrona | Pirata. Quatro canhões. Anda perto do vento, onde o corsário grande não anda |
 | `dhow` | Dhow dos mergulhadores | Duas latinas | Para em água de até 34 blocos e manda gente pro fundo atrás de pérola. Fique por perto que às vezes sobra pra você |
-| `galleon` | Galeão do tesouro | Quadradas com cutelos, latina e bujarrona | O maior de todos: 1.724 blocos, oito canhões, vigia no cesto da gávea e quatro botes. Tem ouro na câmara do capitão e uma ou duas guarda-costeiras do lado. Não ataca, mas responde. Raro |
+| `galleon` | Galeão do tesouro | Quadradas com cutelos, latina e bujarrona | O maior de todos: 1.725 blocos, oito canhões, vigia no cesto da gávea e quatro botes. Tem ouro na câmara do capitão e uma ou duas guarda-costeiras do lado. Não ataca, mas responde. Raro |
 | `tug` | Rebocador | Pendão | Vem quando seu navio está fazendo água. Joga a mangueira da bomba no seu porão, tapa os furos e, se você falar com ele, te reboca pra perto da sua cama. Sem cabeço no navio? Ele te dá um |
 | `racer` | Catamarã da regata | Garra de caranguejo | Te desafia pra uma corrida até uma boia colorida. Fale com alguém a bordo pra topar. Quem ganha leva prêmio |
 | `solo` | Veleiro do lobo do mar | Bermuda e bujarrona | Uma pessoa só e um lobo. A bitácula segura o rumo enquanto ele mexe na vela. Te guia até um monumento ou tesouro enterrado |

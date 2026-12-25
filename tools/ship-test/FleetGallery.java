@@ -36,7 +36,7 @@ final class FleetGallery {
             case "esquadra" -> parade();
             case "ancorado" -> anchored();
             case "conserto" -> repairs();
-            case "esporao" -> clash("galley","merchant",66,16,0,-18,9,-14,0,2,-10,40,24);
+            case "esporao" -> clash("galley","merchant",66,16,0,-19,8,33,2,2,17,40,24);
             case "saque" -> clash("longship","trader",60,26,-60,-13,8,-15,2,2,3,60,20);
             case "mergulho" -> pearls();
             case "reboque" -> towed();
@@ -194,7 +194,7 @@ final class FleetGallery {
         var home=launch(l,id,dx,dz,-60);
         fleet.put("casa",home);
         for(var e:home.machines()) if(com.toin.piratesableseas.navigation.CrewRig.canvas(e)) com.toin.piratesableseas.navigation.CrewRig.set(e,0);
-        spot=roof(l,home);
+        spot=home.stations.stream().filter(x->x instanceof Station.Post || x instanceof Station.Wheel).findFirst().orElseThrow().stand;
         for(var man:List.copyOf(home.sailors)) man.mob.discard();
         home.disband();
         var p=hero(l);

@@ -376,8 +376,9 @@ def galleon():
     y.put(0, 5, 20, 'gold_block')
     y.lantern(0, 7, 20, 0, 'south')
     y.put(0, 6, 20, 'dark_oak_planks')
-    y.both(3, 6, 20, RIG + 'ship_lantern', {'id': RIG + 'rig'}, facing='south', style=0, on=False)
     y.both(3, 5, 20, 'dark_oak_planks')
+    for x in (3, -3):
+        y.lantern(x, 5, 20, 0, 'south')
     for z in (13, 16):
         y.both(5, 1, z, 'orange_stained_glass_pane')
     # Proa: roda, talha-mar, sereia, beque dos dois lados e o gurupés.
@@ -477,6 +478,7 @@ def tug():
     y.both(1, 2, 3, 'bamboo_planks')
     y.put(0, 2, 3, *slab('bamboo', 'top'))
     y.put(0, 3, 5, 'mangrove_planks')
+    y.put(0, 4, 5, 'mangrove_planks')
     y.lantern(0, 4, 5, 0, 'south')
     y.both(2, 4, 4, *lamp('soul_lantern'))
     y.pole(-3, 10, [dict(kind='lug', y=8, w=5, h=5, winch=(1, 0, -2), sheets=[(2, 0, 1)], color=0xD98A2B)])
@@ -567,7 +569,7 @@ def solo():
     y.put(-1, 0, -5, 'potted_cactus')
     y.lantern(3, 1, -2, 2, 'east')
     y.lantern(-3, 1, -2, 1, 'west')
-    y.fit(1, 1, 8, 'ship_lantern', 'south', style=3, on=False)
+    y.lantern(1, 1, 8, 3, 'south')
     y.keel(-4, -3, 0, 2)
     y.ballast(floor(y, -2), gm=1.2, most=60)
     y.post('lookout', 2, 0, 2)
@@ -598,7 +600,9 @@ def lightship():
             if (x, 10, z) not in y.blocks:
                 y.put(x, 10, z, *slab('birch'))
     y.put(0, 11, -3, 'stripped_birch_log', axis='y')
-    y.lantern(0, 12, -3, 3)
+    y.put(0, 11, -2, 'birch_fence')
+    y.put(0, 12, -2, 'birch_fence')
+    y.fit(0, 12, -3, 'ship_lantern', 'north', style=3, on=False)
     for x, z in ((1, -4), (1, -2)):
         for h in (11, 12):
             y.both(x, h, z, 'birch_fence')

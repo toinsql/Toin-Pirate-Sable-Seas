@@ -17,7 +17,8 @@ public final class CrewClient {
     static void init(IEventBus mod) {
         mod.addListener((EntityRenderersEvent.RegisterRenderers event)->
                 event.registerBlockEntityRenderer(Fixture.TYPE.get(),FixtureRenderer::new));
-        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event)->CrewPose.forget());
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event)->{ CrewPose.forget(); BeaconCue.forget(); });
+        NeoForge.EVENT_BUS.addListener(BeaconLight::render);
     }
 
     /** Runs right after the vanilla animation of every living model. */

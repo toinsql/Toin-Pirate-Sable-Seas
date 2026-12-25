@@ -7,7 +7,6 @@ import com.toin.piratesableseas.giants.Giants;
 import com.toin.piratesableseas.ocean.SeaSwell;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -83,22 +82,13 @@ final class Beacon implements ShipHabit {
         crew.say(Component.translatable("message.sableseas.beacon."+what,Goods.toward(crew.position(),where),Math.round(close)));
     }
 
-    /** One arm of light that goes round, from the lantern at the top of the mast. */
+    /** The light at the top of the tower goes round from dusk to dawn, as long as somebody tends it. */
     @Override public void tick(CrewedShip ship) {
         long now=crew.level.getGameTime();
-        if(now%2!=0 || !crew.level.isNight() && !crew.level.isThundering() || crew.resting() || crew.sailors.isEmpty()) return;
-        if(now%200==0 || lamp==null) lamp=lamp();
+        if(now%40!=0 || !crew.level.isNight() && !crew.level.isThundering() || crew.resting() || crew.sailors.isEmpty()) return;
+        lamp=lamp();
         if(lamp==null) return;
-        var from=Sailor.world(crew.ship,lamp.getCenter());
-        var glow=new DustParticleOptions(new org.joml.Vector3f(1,.93f,.7f),3.2f);
-        double turn=now*2.6;
-        for(var p:crew.level.players()) {
-            if(p.distanceToSqr(from)>260*260) continue;
-            for(int i=2;i<=13;i++) {
-                double far=i*3.4;
-                crew.level.sendParticles(p,glow,true,from.x+Seamanship.x(turn)*far,from.y-far*.05,from.z+Seamanship.z(turn)*far,1,.05*i*.6,.04*i,.05*i*.6,0);
-            }
-        }
+        for(var p:crew.level.players()) if(p.distanceToSqr(crew.position())<320*320) net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p,new BeaconCue(lamp));
     }
     private BlockPos lamp;
     /** The highest light aboard. */

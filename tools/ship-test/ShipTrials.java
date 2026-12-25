@@ -35,6 +35,9 @@ public final class ShipTrials {
         for(int x=-1;x<=WIDE>>4;x++) for(int z=-1;z<=DEEP>>4;z++) level.setChunkForced(x,z,true);
         if(flooded) return;
         flooded=true;
+        // A volcano under the wrong ship would decide the trial.
+        com.toin.piratesableseas.giants.GiantsConfig.events.set(false);
+        com.toin.piratesableseas.giants.GiantsConfig.natural.set(false);
         long start=System.nanoTime();
         var p=new BlockPos.MutableBlockPos();
         for(int x=0;x<WIDE;x++) for(int z=0;z<DEEP;z++) {
