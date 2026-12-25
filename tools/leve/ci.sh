@@ -6,9 +6,15 @@
 #   medir+puro:custo,tudo/antes,agora           só servidor: os ensaios de custo de tools/juncao, duas voltas cada
 #   volta:028684f4+mar+casco/oficio             tools/leve/volta.sh, para achar que mudança trouxe um problema
 #   calma+navios                                qualquer trabalho daqui ou de tools/ci.sh com o Calmaria 1.0.0 junto
+#   antes+monstros:x                            qualquer trabalho de tools/ci.sh com o mod como era na 0.13.0
+#   a+navios b+navios                           o mesmo trabalho mais de uma vez
 #   o resto vai para tools/ci.sh
 set -uo pipefail
 JOB=$1
+case "$JOB" in [abcd]+*) JOB=${JOB#?+} ;; esac  # a letra só separa as repetições
+case "$JOB" in antes+*)  # o mod da 0.13.0 na bancada de agora
+  JOB=${JOB#antes+}; git fetch -q --depth 1 origin "$(cat tools/leve/BASE)" && rm -rf src && git checkout -q FETCH_HEAD -- src gradle.properties || exit 1 ;;
+esac
 case "$JOB" in calma+*)  # o jar entregue do Calmaria ao lado, como na pasta mods de quem joga
   JOB=${JOB#calma+}; mkdir -p run/cannons
   git fetch -q --depth 1 origin calmaria-ci && git show FETCH_HEAD:compila/calmaria-1.0.0.jar > run/cannons/calmaria-1.0.0.jar || exit 1
