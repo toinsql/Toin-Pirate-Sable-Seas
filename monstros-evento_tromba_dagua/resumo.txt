@@ -1,41 +1,45 @@
-[18:57:40] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
-[18:57:40] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
-[18:57:40] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
-[18:57:40] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
-[18:57:40] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
-[18:57:40] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
-[18:57:40] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
-[18:57:40] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
-[18:57:40] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
-[18:57:40] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
-[18:57:40] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
-[18:57:41] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
-[18:57:54] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[01:59:48] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[01:59:48] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
+[01:59:48] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[01:59:49] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
+[01:59:49] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
+[01:59:49] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
+[01:59:49] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
+[01:59:49] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
+[01:59:49] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
+[01:59:49] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
+[01:59:49] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
+[01:59:49] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[02:00:06] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
 MONSTROS evento_tromba_dagua mar em BlockPos{x=1866, y=63, z=3}
+MONSTROS evento_tromba_dagua mar acordado em 499 tiques
 MONSTROS evento_tromba_dagua PASS começou (tromba_dagua)
-MONSTROS evento_tromba_dagua evento 8 a 93 blocos, custo 60us, tick 31.5ms, navio y 63.9 blocos 1307 água 0.00 mobs 0 jogador 1869, 76, 4
-MONSTROS evento_tromba_dagua evento 68 a 84 blocos, custo 135us, tick 24.3ms, navio y 64.0 blocos 1307 água 0.00 mobs 0 jogador 1870, 65, 5
-MONSTROS evento_tromba_dagua evento 128 a 72 blocos, custo 106us, tick 26.6ms, navio y 63.9 blocos 1307 água 0.00 mobs 0 jogador 1878, 65, 7
-MONSTROS evento_tromba_dagua foto dentro00_150 fps 3 vertices 0 desenho 0us, 470 soltos, 2 formas
-MONSTROS evento_tromba_dagua evento 188 a 58 blocos, custo 274us, tick 26.8ms, navio y 63.9 blocos 1307 água 0.00 mobs 0 jogador 1885, 65, 10
-MONSTROS evento_tromba_dagua evento 248 a 45 blocos, custo 278us, tick 26.2ms, navio y 63.8 blocos 1307 água 0.00 mobs 0 jogador 1892, 65, 13
-MONSTROS evento_tromba_dagua foto dentro01_260 fps 4 vertices 0 desenho 0us, 505 soltos, 2 formas
-MONSTROS evento_tromba_dagua evento 308 a 31 blocos, custo 236us, tick 28.7ms, navio y 64.0 blocos 1307 água 0.00 mobs 0 jogador 1900, 65, 16
-MONSTROS evento_tromba_dagua evento 368 a 28 blocos, custo 196us, tick 24.8ms, navio y 64.1 blocos 1307 água 0.00 mobs 0 jogador 1909, 65, 19
-MONSTROS evento_tromba_dagua foto dentro02_380 fps 7 vertices 0 desenho 0us, 435 soltos, 2 formas
-MONSTROS evento_tromba_dagua evento 428 a 25 blocos, custo 195us, tick 23.9ms, navio y 64.3 blocos 1307 água 0.00 mobs 0 jogador 1919, 65, 20
-MONSTROS evento_tromba_dagua evento 488 a 25 blocos, custo 197us, tick 27.2ms, navio y 64.3 blocos 1307 água 0.00 mobs 0 jogador 1926, 65, 20
-MONSTROS evento_tromba_dagua foto dentro03_500 fps 4 vertices 0 desenho 0us, 539 soltos, 2 formas
-MONSTROS evento_tromba_dagua evento 548 a 14 blocos, custo 165us, tick 22.2ms, navio y 64.5 blocos 1307 água 0.00 mobs 0 jogador 1925, 69, 19
-MONSTROS evento_tromba_dagua evento 608 a 23 blocos, custo 184us, tick 23.5ms, navio y 64.0 blocos 1306 água 0.00 mobs 0 jogador 1910, 84, 19
-MONSTROS evento_tromba_dagua foto dentro04_640 fps 5 vertices 0 desenho 0us, 616 soltos, 2 formas
-MONSTROS evento_tromba_dagua evento 668 a 49 blocos, custo 198us, tick 26.1ms, navio y 64.3 blocos 1302 água 0.00 mobs 0 jogador 1923, 110, 15
-MONSTROS evento_tromba_dagua evento 728 a 13 blocos, custo 359us, tick 25.2ms, navio y 64.1 blocos 1299 água 0.00 mobs 0 jogador 1901, 71, 34
-MONSTROS evento_tromba_dagua evento 788 a 6 blocos, custo 220us, tick 26.6ms, navio y 64.6 blocos 1297 água 0.00 mobs 0 jogador 1914, 65, 24
-MONSTROS evento_tromba_dagua foto dentro05_800 fps 6 vertices 0 desenho 0us, 555 soltos, 2 formas
-MONSTROS evento_tromba_dagua evento 848 a 41 blocos, custo 187us, tick 22.1ms, navio y 64.0 blocos 1297 água 0.00 mobs 0 jogador 1902, 102, 26
-MONSTROS evento_tromba_dagua evento 908 a 41 blocos, custo 101us, tick 20.3ms, navio y 64.5 blocos 1297 água 0.00 mobs 0 jogador 1891, 103, 10
-MONSTROS evento_tromba_dagua foto dentro06_960 fps 8 vertices 0 desenho 0us, 466 soltos, 2 formas
-MONSTROS evento_tromba_dagua foto fora0 fps 7 vertices 0 desenho 0us, 528 soltos, 2 formas
-MONSTROS evento_tromba_dagua no fim: blocos 1307 -> 1297, água 0.00 -> 0.00
-MONSTROS evento_tromba_dagua foto fora1 fps 7 vertices 0 desenho 0us, 496 soltos, 2 formas
+MONSTROS evento_tromba_dagua evento 8 a 93 blocos, custo 21us, tick 34.1ms, navio y 64.4 blocos 1308 água 0.00 mobs 0 jogador 1869, 84, 5
+MONSTROS evento_tromba_dagua evento 68 a 87 blocos, custo 97us, tick 30.1ms, navio y 63.9 blocos 1308 água 0.00 mobs 0 jogador 1869, 81, 6
+MONSTROS evento_tromba_dagua evento 128 a 88 blocos, custo 146us, tick 39.7ms, navio y 63.9 blocos 1308 água 0.00 mobs 0 jogador 1875, 81, 13
+MONSTROS evento_tromba_dagua foto dentro00_150 fps 2 vertices 0 desenho 0us, 526 soltos, 2 formas
+MONSTROS evento_tromba_dagua evento 188 a 85 blocos, custo 191us, tick 39.6ms, navio y 63.9 blocos 1308 água 0.00 mobs 0 jogador 1881, 81, 19
+MONSTROS evento_tromba_dagua evento 248 a 83 blocos, custo 130us, tick 39.0ms, navio y 63.8 blocos 1308 água 0.00 mobs 0 jogador 1887, 81, 25
+MONSTROS evento_tromba_dagua foto dentro01_260 fps 2 vertices 0 desenho 0us, 487 soltos, 2 formas
+MONSTROS evento_tromba_dagua evento 308 a 82 blocos, custo 86us, tick 41.0ms, navio y 63.8 blocos 1308 água 0.00 mobs 0 jogador 1894, 81, 30
+MONSTROS evento_tromba_dagua evento 368 a 82 blocos, custo 67us, tick 41.0ms, navio y 63.9 blocos 1308 água 0.00 mobs 0 jogador 1900, 81, 35
+MONSTROS evento_tromba_dagua foto dentro02_380 fps 2 vertices 0 desenho 0us, 519 soltos, 3 formas
+MONSTROS evento_tromba_dagua evento 428 a 78 blocos, custo 91us, tick 41.5ms, navio y 64.0 blocos 1308 água 0.00 mobs 0 jogador 1907, 81, 39
+MONSTROS evento_tromba_dagua evento 488 a 78 blocos, custo 52us, tick 40.4ms, navio y 63.8 blocos 1308 água 0.00 mobs 0 jogador 1914, 81, 43
+MONSTROS evento_tromba_dagua foto dentro03_500 fps 2 vertices 0 desenho 0us, 466 soltos, 1 formas
+MONSTROS evento_tromba_dagua evento 548 a 79 blocos, custo 107us, tick 39.6ms, navio y 63.7 blocos 1308 água 0.00 mobs 0 jogador 1922, 81, 45
+MONSTROS evento_tromba_dagua evento 608 a 79 blocos, custo 216us, tick 36.5ms, navio y 63.7 blocos 1308 água 0.00 mobs 0 jogador 1930, 81, 47
+MONSTROS evento_tromba_dagua foto dentro04_640 fps 4 vertices 0 desenho 0us, 504 soltos, 2 formas
+MONSTROS evento_tromba_dagua evento 668 a 77 blocos, custo 85us, tick 28.6ms, navio y 63.8 blocos 1308 água 0.00 mobs 0 jogador 1937, 81, 48
+MONSTROS evento_tromba_dagua evento 728 a 79 blocos, custo 77us, tick 30.4ms, navio y 64.1 blocos 1308 água 0.00 mobs 0 jogador 1945, 81, 50
+MONSTROS evento_tromba_dagua evento 788 a 78 blocos, custo 122us, tick 25.2ms, navio y 64.2 blocos 1308 água 0.00 mobs 0 jogador 1952, 81, 51
+MONSTROS evento_tromba_dagua foto dentro05_800 fps 4 vertices 0 desenho 0us, 518 soltos, 2 formas
+MONSTROS evento_tromba_dagua evento 848 a 76 blocos, custo 63us, tick 18.8ms, navio y 64.0 blocos 1308 água 0.00 mobs 0 jogador 1960, 81, 52
+MONSTROS evento_tromba_dagua evento 908 a 73 blocos, custo 61us, tick 14.8ms, navio y 64.0 blocos 1308 água 0.00 mobs 0 jogador 1967, 81, 53
+MONSTROS evento_tromba_dagua foto dentro06_960 fps 4 vertices 0 desenho 0us, 467 soltos, 2 formas
+MONSTROS evento_tromba_dagua foto fora0 fps 5 vertices 0 desenho 0us, 717 soltos, 3 formas
+MONSTROS evento_tromba_dagua no fim: blocos 1308 -> 0, água 0.00 -> 0.00
+MONSTROS evento_tromba_dagua foto fora1 fps 4 vertices 0 desenho 0us, 551 soltos, 2 formas
+[02:02:07] [Netty Server IO #2/ERROR] [minecraft/Connection]: Exception caught in connection
+java.nio.channels.ClosedChannelException: null
+[02:02:07] [Server thread/INFO] [minecraft/ServerGamePacketListenerImpl]: Dev lost connection: Internal Exception: java.nio.channels.ClosedChannelException
