@@ -29,6 +29,7 @@ gradle.beforeProject { project ->
             systemProperty('sableseas.leve.variante', project.findProperty('variante')?.toString() ?: 'agora')
             systemProperty('sableseas.leve.perfil', profile)
             systemProperty('sableseas.leve.fotos', project.hasProperty('fotos') ? 'true' : 'false')
+            if (project.hasProperty('foto_memoria')) systemProperty('sableseas.leve.heap', project.property('foto_memoria').toString())
             taskBefore(mods)
         }
     }

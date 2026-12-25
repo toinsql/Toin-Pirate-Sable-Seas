@@ -17,7 +17,6 @@ import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.ShaderInstance;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -29,8 +28,6 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.joml.FrustumIntersection;
 import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL11;
-import org.lwjgl.opengl.GL12;
-import org.lwjgl.opengl.GL30;
 
 /**
  * Draws the surf over the finished ocean: the skin of each crest joins the water, then come the foam,
@@ -41,7 +38,7 @@ final class SurfRenderer {
     private static final ResourceLocation SOURCE = ResourceLocation.fromNamespaceAndPath("sableseas", "textures/surf/foam.png");
     private static final ResourceLocation FOAM = ResourceLocation.fromNamespaceAndPath("sableseas", "dynamic/surf_foam");
     private static ShaderInstance foamShader, shoreShader;
-    private static DynamicTexture foamTexture;
+    private static CardTexture foamTexture;
     private static boolean broken;
 
     static final SurfTrain TRAIN = new SurfTrain();
@@ -117,14 +114,8 @@ final class SurfRenderer {
         if (broken) return false;
         var mc = Minecraft.getInstance();
         try (var stream = mc.getResourceManager().open(SOURCE)) {
-            var image = NativeImage.read(stream);
-            int levels = 31 - Integer.numberOfLeadingZeros(Math.max(image.getWidth(), image.getHeight()));
-            foamTexture = new DynamicTexture(image);
+            foamTexture = new CardTexture(NativeImage.read(stream), true);
             mc.getTextureManager().register(FOAM, foamTexture);
-            foamTexture.bind();
-            GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL12.GL_TEXTURE_MAX_LEVEL, levels);
-            GL30.glGenerateMipmap(GL11.GL_TEXTURE_2D);
-            foamTexture.setFilter(true, true);
             return true;
         } catch (IOException e) {
             com.mojang.logging.LogUtils.getLogger().error("No surf foam texture", e);

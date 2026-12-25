@@ -39,6 +39,7 @@ public final class ShipWindowViewRenderer {
         if (mc.level == null || mc.level.dimension() != Level.OVERWORLD || !handlesCamera(camera.y)) {
             captured = false; visibleViews = java.util.List.of(); return;
         }
+        if (!Quality.now().windows()) { if (scene != null) release(); return; }
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         RenderTarget main = mc.getMainRenderTarget();
         if (stage == RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES) {

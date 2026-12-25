@@ -30,7 +30,7 @@ public final class WaterSpray {
         var mc=Minecraft.getInstance();
         if(mc.level==null || mc.isPaused() || !WaterConfig.spray()) return;
         var cam=mc.gameRenderer.getMainCamera().getPosition();
-        left=MOST;
+        left=(int)(MOST*com.toin.piratesableseas.client.Quality.now().drops());
         loud=0;
         LiveWater.crests(mc.level,cam.x,cam.z,72,R::nextInt,(x,z,h,sx,sz,u,v,steep)->{
             double near=h*(1-Math.min(.9,Math.hypot(x-cam.x,z-cam.z)/80));

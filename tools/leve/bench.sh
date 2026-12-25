@@ -7,6 +7,7 @@ cenas=$1; shift
 [ $# -eq 0 ] && set -- antes agora:BONITO agora:FRACO
 here=$PWD; mkdir -p out/fotos
 opts=(); [ -n "${JANELA:-}" ] && opts+=("-Pjanela=$JANELA"); [ -n "${FOTOS:-}" ] && opts+=(-Pfotos)
+[ -n "${MEMORIA:-}" ] && mkdir -p "$here/heap" && opts+=("-Pfoto_memoria=$here/heap")
 for v in "$@"; do
   code=${v%%:*} perfil=; case "$v" in *:*) perfil=${v#*:} ;; esac
   dir=$here
@@ -26,6 +27,7 @@ for v in "$@"; do
   cp "$dir"/build/leve/crash-reports/*.txt out/ 2>/dev/null
   grep -hE '^LEVE |error:|^exit |Caused by|FAIL' "out/$name.log" | cut -c1-6000 > "out/$name.txt"
   gzip -f "out/$name.log"
+  for h in heap/*.hprof; do [ -f "$h" ] && java -Xmx6g tools/leve/Heap.java "$h" > "out/memoria-$(basename "$h" .hprof).txt" 2>&1; rm -f "$h"; done
 done
 cat out/*.txt | grep -E 'medida|memoria|texturas|FAIL|exit|error:' | cut -c1-1500
 ! grep -qE 'FAIL|^exit|error:' out/*.txt

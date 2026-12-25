@@ -11,7 +11,6 @@ import com.toin.piratesableseas.ocean.OceanConfig;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.resources.ResourceLocation;
@@ -36,7 +35,7 @@ public final class OceanFoamRenderType extends RenderType {
     private static ShaderInstance foamShader;
     private static final ResourceLocation SHADER_TEXTURE =
             ResourceLocation.fromNamespaceAndPath("sableseas", "dynamic/shader_foam");
-    private static DynamicTexture shaderTexture;
+    private static CardTexture shaderTexture;
     private static net.minecraft.client.renderer.texture.AbstractTexture exactSource;
     private static double shaderContrast = Double.NaN;
     private static boolean shaderTextureFailed;
@@ -113,7 +112,7 @@ public final class OceanFoamRenderType extends RenderType {
         if (shaderTextureFailed) return false;
         Minecraft mc = Minecraft.getInstance();
         try (var stream = mc.getResourceManager().open(FOAM_TEXTURE)) {
-            NativeImage image = NativeImage.read(stream);
+            NativeImage image = CardTexture.fit(NativeImage.read(stream));
             try {
                 int[] palette = new int[256];
                 for (int i = 0; i < palette.length; i++) palette[i] = ShaderFoamMath.texturePixel(i, contrast);
@@ -121,14 +120,9 @@ public final class OceanFoamRenderType extends RenderType {
                     image.setPixelRGBA(x, y, palette[image.getPixelRGBA(x, y) & 255]);
                 }
                 if (shaderTexture != null) mc.getTextureManager().release(SHADER_TEXTURE);
-                shaderTexture = new DynamicTexture(image);
-                image = null; // DynamicTexture owns this image until the next reload.
+                shaderTexture = new CardTexture(image, true);
+                image = null; // The texture has closed it.
                 mc.getTextureManager().register(SHADER_TEXTURE, shaderTexture);
-                shaderTexture.bind();
-                int levels = 31 - Integer.numberOfLeadingZeros(Math.max(shaderTexture.getPixels().getWidth(), shaderTexture.getPixels().getHeight()));
-                GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL12.GL_TEXTURE_MAX_LEVEL, levels);
-                GL30.glGenerateMipmap(GL11.GL_TEXTURE_2D);
-                shaderTexture.setFilter(true, true);
                 shaderContrast = contrast;
                 return true;
             } finally { if (image != null) image.close(); }

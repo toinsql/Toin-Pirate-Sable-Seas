@@ -43,7 +43,11 @@ public final class RigRenderer implements BlockEntityRenderer<RigEntity> {
     }
 
     @Override public void render(RigEntity r,float partial,PoseStack pose,MultiBufferSource source,int light,int overlay) {
-        if (r.kind.fitting() && !r.kind.carrier()) { FittingRenderer.draw(this,r,partial,pose,source,light,overlay); return; }
+        if (r.kind.fitting() && !r.kind.carrier()) {
+            if (eye(r,pose,.5,.5,.5)>Quality.now().small() && r.kind!=Rig.BOLLARD) return;
+            FittingRenderer.draw(this,r,partial,pose,source,light,overlay);
+            return;
+        }
         if (!r.hasSail && r.offset==null && r.kind!=Rig.WIND_CHICKEN && r.kind!=Rig.HELM
                 && r.kind!=Rig.PULLEY && r.kind!=Rig.YARD && r.kind!=Rig.RUDDER && r.kind!=Rig.SWEEP) return;
         var vc=source.getBuffer(FABRIC);

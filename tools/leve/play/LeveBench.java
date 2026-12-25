@@ -322,7 +322,15 @@ public final class LeveBench {
                     new WorldOptions(771L,false,false),WorldPresets::createNormalWorldDimensions,mc.screen);
         }
         var when=remember;
-        if(when!=null) { memory(when); textures(); remember=null; }
+        if(when!=null) {
+            memory(when); textures(); remember=null;
+            var heap=System.getProperty("sableseas.leve.heap","");
+            if(!heap.isEmpty()) try {
+                var file=Path.of(heap,VARIANT+"-"+when.replace(' ','-')+".hprof");
+                Files.deleteIfExists(file);
+                ManagementFactory.getPlatformMXBean(com.sun.management.HotSpotDiagnosticMXBean.class).dumpHeap(file.toString(),true);
+            } catch(java.io.IOException broken) { say("sem foto da memoria "+broken); }
+        }
         var name=photo;
         if(name!=null) { photo=null; Screenshot.grab(mc.gameDirectory,VARIANT+"-"+name+".png",mc.getMainRenderTarget(),c->{}); }
         if(over) mc.stop();
@@ -458,6 +466,9 @@ public final class LeveBench {
                 @SuppressWarnings("unchecked") var players=(List<ServerPlayer>)list.get(l.getServer().getPlayerList());
                 players.add(body);
             } catch(ReflectiveOperationException e) { throw new IllegalStateException(e); }
+            // Mods ask the connection what the other side understands. Nobody is there, but the line has to exist.
+            var line=body.connection.getConnection();
+            if(line.channel()==null) new io.netty.channel.embedded.EmbeddedChannel(line);
             l.addNewPlayer(body);
         }
         void move(ServerLevel l) {

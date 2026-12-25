@@ -13,7 +13,6 @@ import java.util.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.*;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -71,7 +70,7 @@ public final class WaveImpactRenderer {
         try {
             for (int i = 0; i < MASKS.length; i++) {
                 try (var stream = mc.getResourceManager().open(MASKS[i])) {
-                    NativeImage image = NativeImage.read(stream);
+                    NativeImage image = CardTexture.fit(NativeImage.read(stream));
                     if (i == 2) {
                         try (image) {
                             register(mc, TEXTURES[2], streamTexture(image));
@@ -109,9 +108,7 @@ public final class WaveImpactRenderer {
         }
     }
     private static void register(Minecraft mc, ResourceLocation id, NativeImage image) {
-        DynamicTexture texture = new DynamicTexture(image);
-        mc.getTextureManager().register(id, texture);
-        texture.setFilter(true, false);
+        mc.getTextureManager().register(id, new CardTexture(image, false));
     }
     private static NativeImage streamTexture(NativeImage source) {
         int size = 128;

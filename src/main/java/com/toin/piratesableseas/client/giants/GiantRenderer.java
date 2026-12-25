@@ -2,7 +2,7 @@ package com.toin.piratesableseas.client.giants;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
-import com.toin.piratesableseas.client.IrisCompat;
+import com.toin.piratesableseas.client.*;
 import com.toin.piratesableseas.giants.*;
 import com.toin.piratesableseas.giants.body.*;
 import java.util.*;
@@ -49,7 +49,12 @@ public final class GiantRenderer extends EntityRenderer<Giant> {
     private static final class Skin extends SimpleTexture {
         Skin(ResourceLocation at) { super(at); }
         @Override public void load(ResourceManager manager) throws java.io.IOException {
-            super.load(manager);
+            if(Quality.now().looks()<=1) super.load(manager);
+            else try(var stream=manager.open(location)) {
+                var small=CardTexture.fit(com.mojang.blaze3d.platform.NativeImage.read(stream));
+                Runnable send=()->{ try(small) { com.mojang.blaze3d.platform.TextureUtil.prepareImage(getId(),small.getWidth(),small.getHeight()); small.upload(0,0,0,false); } };
+                if(RenderSystem.isOnRenderThreadOrInit()) send.run(); else RenderSystem.recordRenderCall(send::run);
+            }
             Runnable shrink=()->{
                 bind();
                 GL11.glTexParameteri(GL11.GL_TEXTURE_2D,GL12.GL_TEXTURE_MAX_LEVEL,3);

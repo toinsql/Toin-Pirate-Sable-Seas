@@ -25,7 +25,7 @@ public final class FixtureRenderer implements BlockEntityRenderer<FixtureEntity>
     private static final RandomSource RANDOM=RandomSource.create(42);
     public FixtureRenderer(BlockEntityRendererProvider.Context context) {}
 
-    @Override public int getViewDistance() { return 256; }
+    @Override public int getViewDistance() { return Quality.now().small(); }
     @Override public AABB getRenderBoundingBox(FixtureEntity core) {
         var box=new AABB(core.getBlockPos());
         for(var cell:core.cells()) box=box.minmax(new AABB(core.getBlockPos().offset(cell)));

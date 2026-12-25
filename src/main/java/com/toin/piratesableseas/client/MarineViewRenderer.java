@@ -70,6 +70,7 @@ public final class MarineViewRenderer {
         Minecraft mc = Minecraft.getInstance();
         if (sampledLevel != null && sampledLevel != mc.level) release();
         if (mc.level == null || shader == null || mc.level.dimension() != Level.OVERWORLD) return;
+        if (!Quality.now().windows()) { if (scene != null) release(); return; }
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         var camera = event.getCamera().getPosition();
         if (ShipWindowViewRenderer.handlesCamera(camera.y)) { captured = false; return; }
@@ -196,22 +197,36 @@ public final class MarineViewRenderer {
                 var chunk = holder.getChunk();
                 if (chunk == null) continue;
                 var cp = chunk.getPos();
-                for (int y = map.minY(); y <= map.maxY(); y++)
-                    for (int z = Math.max(map.minZ(), cp.getMinBlockZ()); z <= Math.min(map.maxZ(), cp.getMaxBlockZ()); z++)
-                        for (int x = Math.max(map.minX(), cp.getMinBlockX()); x <= Math.min(map.maxX(), cp.getMaxBlockX()); x++) {
-                            var state = chunk.getBlockState(pos.set(x, y, z));
-                            if (!state.is(net.neoforged.neoforge.common.Tags.Blocks.GLASS_BLOCKS)
-                                    && !state.is(net.neoforged.neoforge.common.Tags.Blocks.GLASS_PANES)) continue;
-                            for (var box : state.getShape(chunk, pos).toAabbs())
-                                glass.add(new HullInteriorMap.Box(x + box.minX, y + box.minY, z + box.minZ,
-                                        x + box.maxX, y + box.maxY, z + box.maxZ));
-                        }
+                for (int section = map.minY() >> 4; section <= map.maxY() >> 4; section++) {
+                    int index = chunk.getSectionIndexFromSectionY(section);
+                    // Most of a hull has no window at all, and the list of block kinds in a section says so at once.
+                    if (index < 0 || index >= chunk.getSectionsCount() || !chunk.getSection(index).maybeHas(MarineViewRenderer::isGlass)) continue;
+                    for (int y = Math.max(map.minY(), section << 4); y <= Math.min(map.maxY(), (section << 4) + 15); y++)
+                        for (int z = Math.max(map.minZ(), cp.getMinBlockZ()); z <= Math.min(map.maxZ(), cp.getMaxBlockZ()); z++)
+                            for (int x = Math.max(map.minX(), cp.getMinBlockX()); x <= Math.min(map.maxX(), cp.getMaxBlockX()); x++) {
+                                var state = chunk.getBlockState(pos.set(x, y, z));
+                                if (!isGlass(state)) continue;
+                                for (var box : state.getShape(chunk, pos).toAabbs())
+                                    glass.add(new HullInteriorMap.Box(x + box.minX, y + box.minY, z + box.minZ,
+                                            x + box.maxX, y + box.maxY, z + box.maxZ));
+                            }
+                }
             }
+        }
+        // An edit somewhere else on the ship leaves the windows, and the texture made from them, as they were.
+        if (cached != null && cached.boxes.equals(glass)) {
+            glassCache.put(plot, new GlassShapes(revision, chunks, map.minX(), map.minY(), map.minZ(),
+                    map.maxX(), map.maxY(), map.maxZ(), cached.boxes));
+            return cached.boxes;
         }
         var result = java.util.List.copyOf(glass);
         glassCache.put(plot, new GlassShapes(revision, chunks, map.minX(), map.minY(), map.minZ(),
                 map.maxX(), map.maxY(), map.maxZ(), result));
         return result;
+    }
+
+    private static boolean isGlass(net.minecraft.world.level.block.state.BlockState state) {
+        return state.is(net.neoforged.neoforge.common.Tags.Blocks.GLASS_BLOCKS) || state.is(net.neoforged.neoforge.common.Tags.Blocks.GLASS_PANES);
     }
 
     private static void uploadBoxes(HullInteriorMap map, java.util.List<HullInteriorMap.Box> glass) {

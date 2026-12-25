@@ -28,8 +28,8 @@ public final class Quality {
     public record Profile(GraphicsPreset sea, int seaTicks, int ropeMotion, int ropeRound, int cloth, int surf, double drops, int looks,
                           boolean windows, int small) {}
 
-    static final Profile WEAK = new Profile(GraphicsPreset.LOW, 2, 10, 4, 12, 64, .4, 4, false, 48);
-    static final Profile MIDDLE = new Profile(GraphicsPreset.MEDIUM, 1, 20, 8, 16, 96, .7, 2, true, 96);
+    static final Profile WEAK = new Profile(GraphicsPreset.LOW, 2, 10, 4, 12, 64, .4, 2, false, 48);
+    static final Profile MIDDLE = new Profile(GraphicsPreset.MEDIUM, 1, 20, 8, 16, 96, .7, 1, true, 96);
     static final Profile PRETTY = new Profile(GraphicsPreset.HIGH, 1, 40, 14, 24, 160, 1, 1, true, 256);
     static final Profile BEST = new Profile(GraphicsPreset.ULTRA, 1, 64, 24, 24, 160, 1, 1, true, 256);
 

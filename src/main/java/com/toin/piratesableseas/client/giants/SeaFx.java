@@ -53,7 +53,12 @@ public final class SeaFx {
         PIECES.add(p);
         return p;
     }
-    private static Piece add(int kind,Vec3 at,Vec3 way,double size,int life,int color) { return (Piece)bit(kind,at,way,(float)size,life,color); }
+    private static Piece add(int kind,Vec3 at,Vec3 way,double size,int life,int color) {
+        // Water is made of so many of these that part of them can stay away. The rest means something.
+        double share=(kind==DROP || kind==PUFF)?com.toin.piratesableseas.client.Quality.now().drops():1;
+        if(share<1 && (R.nextDouble()>=share || PIECES.size()>5200*share)) return new Piece();
+        return (Piece)bit(kind,at,way,(float)size,life,color);
+    }
     private static Vec3 any(double k) { return new Vec3(R.nextGaussian()*k,R.nextGaussian()*k,R.nextGaussian()*k); }
 
     /** Puffs, bubbles and glints a creature leaves by itself. */

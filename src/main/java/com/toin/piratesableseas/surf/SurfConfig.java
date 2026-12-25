@@ -37,9 +37,12 @@ public final class SurfConfig {
     public static boolean physics() { return on() && (!SERVER.isLoaded() || physics.get()); }
     public static double current() { return SERVER.isLoaded() ? current.get() : 1; }
     public static boolean capsize() { return !SERVER.isLoaded() || capsize.get(); }
-    public static int distance() { return CLIENT.isLoaded() ? distance.get() : 128; }
+    /** The profile of the machine can bring this closer, never further. */
+    public static int distance() {
+        return Math.min(CLIENT.isLoaded() ? distance.get() : 128, com.toin.piratesableseas.client.Quality.now().surf());
+    }
     public static boolean wetGround() { return !CLIENT.isLoaded() || wetGround.get(); }
-    public static boolean spray() { return !CLIENT.isLoaded() || spray.get(); }
+    public static boolean spray() { return (!CLIENT.isLoaded() || spray.get()) && com.toin.piratesableseas.client.Quality.now().drops() > 0; }
     public static boolean glow() { return !CLIENT.isLoaded() || glow.get(); }
     public static double volume() { return CLIENT.isLoaded() ? volume.get() : 1; }
 }
