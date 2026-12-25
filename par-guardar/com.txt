@@ -1,0 +1,12 @@
+[03:44:23] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[03:44:23] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[03:44:24] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+java.nio.file.NoSuchFileException: server.properties
+	at java.base/sun.nio.fs.UnixException.translateToIOException(UnixException.java:92) ~[?:?] {}
+	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:106) ~[?:?] {}
+	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:111) ~[?:?] {}
+CALMA guardar: tudo de uma vez 95.2 ms, salvamento automatico 14.8 ms no tique dele e mais 8 tiques, o pior com 29.7 ms no total
+CALMA guardar: sai do mundo STILL com 317 blocos
+CALMA guardar 960: voltou AWAKE (acabou de aparecer), a 0.09 blocos de onde saiu, 0.04 acima do mar
+CALMA guardar 1690: voltou STILL (dormindo), a 0.08 blocos de onde saiu, 0.16 acima do mar
+[03:45:17] [Server thread/INFO] [minecraft/GameTestServer]: All 55 required tests passed :)
