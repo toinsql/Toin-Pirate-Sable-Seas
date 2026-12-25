@@ -1,767 +1,759 @@
-[23:10:07] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
-[23:10:08] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
-[23:10:08] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
-[23:10:08] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
-[23:10:08] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
-[23:10:08] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
-[23:10:08] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
-[23:10:08] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
-[23:10:08] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
-[23:10:08] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
-[23:10:08] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
-[23:10:08] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
-[23:10:19] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[00:10:25] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[00:10:25] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
+[00:10:25] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[00:10:25] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
+[00:10:25] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
+[00:10:25] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
+[00:10:25] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
+[00:10:25] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
+[00:10:25] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
+[00:10:25] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
+[00:10:25] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
+[00:10:26] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[00:10:39] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
 NAVIOS mar em BlockPos{x=1866, y=63, z=3}
 NAVIOS rede aberta true
-NAVIOS 200 pos 1866.0 63.55 3.0 rumo -60 vel 0.00 prumo 1.000 calado 63.02 fundo 23 agua 0.00 gente 15 postos 16 simulados 0 humor MANUAL alvo - custo 9
-REDE dono t=240 27c2366e pos 1866.81 63.70 3.49 prumo 1.000 agua 0.00 onda 63.43
-REDE dono t=260 27c2366e pos 1867.43 63.75 3.85 prumo 1.000 agua 0.00 onda 63.29
-REDE dono t=280 27c2366e pos 1868.27 63.74 4.37 prumo 1.000 agua 0.00 onda 62.94
-REDE dono t=300 27c2366e pos 1869.36 63.74 5.05 prumo 1.000 agua 0.00 onda 63.03
-NAVIOS 300 pos 1870.2 63.84 5.6 rumo -60 vel 1.22 prumo 1.000 calado 6.14 fundo 23 agua 0.00 gente 15 postos 16 simulados 10 humor MANUAL alvo - custo 2591
-REDE dono t=320 27c2366e pos 1870.42 63.86 5.70 prumo 1.000 agua 0.00 onda 63.32
-REDE dono t=340 27c2366e pos 1871.57 63.79 6.44 prumo 1.000 agua 0.00 onda 63.50
-REDE dono t=360 27c2366e pos 1872.74 63.73 7.23 prumo 1.000 agua 0.00 onda 62.97
-REDE dono t=380 27c2366e pos 1873.93 63.79 7.94 prumo 1.000 agua 0.00 onda 63.12
-REDE dono t=400 27c2366e pos 1875.16 63.92 8.68 prumo 1.000 agua 0.00 onda 64.10
-NAVIOS 400 pos 1876.2 63.84 9.3 rumo -60 vel 1.54 prumo 1.000 calado 6.16 fundo 23 agua 0.00 gente 15 postos 16 simulados 7 humor MANUAL alvo - custo 2674
-REDE dono t=420 27c2366e pos 1876.47 63.81 9.50 prumo 0.999 agua 0.00 onda 62.91
+NAVIOS 200 pos 1866.0 63.56 3.0 rumo -60 vel 0.00 prumo 1.000 calado 63.03 fundo 23 agua 0.00 gente 15 postos 16 simulados 0 humor MANUAL alvo - custo 6
+REDE dono t=240 4af3bce3 pos 1866.74 63.69 3.45 prumo 1.000 agua 0.00 onda 63.41
+REDE dono t=260 4af3bce3 pos 1867.32 63.75 3.80 prumo 1.000 agua 0.00 onda 63.29
+REDE dono t=280 4af3bce3 pos 1868.14 63.75 4.31 prumo 1.000 agua 0.00 onda 62.94
+REDE dono t=300 4af3bce3 pos 1869.26 63.74 5.00 prumo 1.000 agua 0.00 onda 63.04
+NAVIOS 300 pos 1870.3 63.84 5.6 rumo -60 vel 1.41 prumo 1.000 calado 6.15 fundo 23 agua 0.00 gente 15 postos 16 simulados 9 humor MANUAL alvo - custo 3154
+REDE dono t=320 4af3bce3 pos 1870.45 63.86 5.73 prumo 1.000 agua 0.00 onda 63.32
+REDE dono t=340 4af3bce3 pos 1871.74 63.78 6.54 prumo 1.000 agua 0.00 onda 63.44
+REDE dono t=360 4af3bce3 pos 1872.95 63.73 7.35 prumo 1.000 agua 0.00 onda 62.96
+REDE dono t=380 4af3bce3 pos 1874.16 63.80 8.08 prumo 1.000 agua 0.00 onda 63.21
+REDE dono t=400 4af3bce3 pos 1875.40 63.92 8.83 prumo 1.000 agua 0.00 onda 64.06
+NAVIOS 400 pos 1876.5 63.83 9.5 rumo -60 vel 1.55 prumo 1.000 calado 6.09 fundo 23 agua 0.00 gente 15 postos 16 simulados 7 humor MANUAL alvo - custo 1817
+REDE dono t=420 4af3bce3 pos 1876.73 63.80 9.66 prumo 1.000 agua 0.00 onda 62.92
+REDE dono t=440 4af3bce3 pos 1878.03 63.73 10.46 prumo 1.000 agua 0.00 onda 63.06
 NAVIOS foto donoa fps 4 shader false
-REDE dono t=440 27c2366e pos 1877.77 63.74 10.31 prumo 1.000 agua 0.00 onda 63.09
-REDE dono t=460 27c2366e pos 1879.01 63.98 11.03 prumo 1.000 agua 0.00 onda 62.92
-REDE dono t=480 27c2366e pos 1880.37 64.00 11.85 prumo 1.000 agua 0.00 onda 64.19
-REDE dono t=500 27c2366e pos 1881.73 63.81 12.75 prumo 0.999 agua 0.00 onda 62.90
-NAVIOS 500 pos 1882.8 63.77 13.4 rumo -60 vel 1.47 prumo 1.000 calado 6.85 fundo 23 agua 0.00 gente 15 postos 16 simulados 7 humor MANUAL alvo - custo 2023
-REDE dono t=520 27c2366e pos 1883.04 63.81 13.61 prumo 1.000 agua 0.00 onda 63.79
-REDE dono t=540 27c2366e pos 1884.30 64.10 14.39 prumo 1.000 agua 0.00 onda 63.18
-REDE dono t=560 27c2366e pos 1885.70 63.99 15.32 prumo 0.999 agua 0.00 onda 63.98
-REDE dono t=580 27c2366e pos 1887.08 63.75 16.27 prumo 1.000 agua 0.00 onda 62.90
-REDE dono t=600 27c2366e pos 1888.36 63.89 17.12 prumo 1.000 agua 0.00 onda 64.14
-NAVIOS 600 pos 1889.4 64.10 17.8 rumo -60 vel 1.60 prumo 1.000 calado 6.01 fundo 25 agua 0.00 gente 15 postos 16 simulados 2 humor MANUAL alvo - custo 1539
-REDE dono t=620 27c2366e pos 1889.70 64.12 17.97 prumo 1.000 agua 0.00 onda 63.33
-NAVIOS foto donob fps 3 shader false
-REDE dono t=640 27c2366e pos 1891.15 63.91 18.93 prumo 0.999 agua 0.00 onda 63.32
-REDE dono t=660 27c2366e pos 1892.51 63.78 19.85 prumo 1.000 agua 0.00 onda 62.90
-REDE dono t=680 27c2366e pos 1893.78 63.98 20.67 prumo 1.000 agua 0.00 onda 64.16
-REDE dono t=700 27c2366e pos 1895.17 64.02 21.59 prumo 1.000 agua 0.00 onda 62.96
-NAVIOS quadro: 195 em 35 s, mod 30.07 ms por quadro
-NAVIOS quadro   3.815 ms CanvasMesh.solve
-NAVIOS quadro   1.392 ms OceanEnvironment.computeChunkFactors
-NAVIOS quadro   1.257 ms OceanRenderer.renderOcean
-NAVIOS quadro   1.167 ms GerstnerOcean.solveRestCoordinates
-NAVIOS quadro   1.077 ms LinePhysics$Span.solve
-NAVIOS quadro   0.943 ms RigRenderer.vertex
-NAVIOS quadro   0.718 ms RigRenderer.render
-NAVIOS quadro   0.628 ms OceanRenderer.sampleWaterLight
-NAVIOS quadro   0.494 ms CanvasMesh.integrate
-NAVIOS quadro   0.494 ms ClientLevel.~filterAmbientWater
-NAVIOS quadro   0.494 ms HullInteriorQuery.isDryInterior
-NAVIOS quadro   0.449 ms MarineViewRenderer.glassBoxes
-NAVIOS quadro   0.404 ms FixtureRenderer.model
-NAVIOS quadro   0.404 ms GerstnerOcean.computeAmbientFoam
-NAVIOS quadro   9.606 ms OceanRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
-NAVIOS quadro   8.798 ms RigRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
-NAVIOS quadro   2.065 ms SableSeasClient.onClientTick <- ConsumerEventHandler.invoke
-NAVIOS quadro   1.392 ms Level.getFluidState <- ClientLevel.mixinextras$bridge$getFluidState$133
-NAVIOS quadro   0.898 ms SurfClient.lambda$init$1 <- ConsumerEventHandler.invoke
-NAVIOS quadro   0.853 ms FixtureRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
-NAVIOS quadro   0.763 ms FloodRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
-NAVIOS quadro   0.584 ms ShipWindowViewRenderer.lambda$render$0 <- ReferencePipeline$2$1.accept
-NAVIOS quadro   0.539 ms ClientLevel.~filterAmbientWater <- ClientLevel.doAnimateTick
-NAVIOS quadro   0.494 ms HullClippedQuadConsumer.setUv2 <- VertexConsumer.setLight
-NAVIOS quadro   0.314 ms ClientLevel.~filterWaterBlockEffects <- ClientLevel.doAnimateTick
-NAVIOS quadro   0.314 ms LivingEntity.~injectWaveHydrodynamics <- LivingEntity.travel
-NAVIOS quadro   0.269 ms Camera.~injectWaveFluidInCamera <- Camera.getFluidInCamera
-NAVIOS quadro   0.269 ms Level.getFluidState <- Entity.updateFluidHeightAndDoFluidPushing
-NAVIOS 700 pos 1896.3 63.82 22.4 rumo -60 vel 1.67 prumo 0.999 calado 6.61 fundo 25 agua 0.00 gente 15 postos 16 simulados 3 humor MANUAL alvo - custo 793
-REDE dono t=720 27c2366e pos 1896.58 63.77 22.56 prumo 0.999 agua 0.00 onda 62.93
-REDE dono t=740 27c2366e pos 1897.90 63.78 23.43 prumo 1.000 agua 0.00 onda 62.94
-REDE dono t=760 27c2366e pos 1899.22 63.98 24.26 prumo 1.000 agua 0.00 onda 63.86
-REDE dono t=780 27c2366e pos 1900.64 63.92 25.20 prumo 0.999 agua 0.00 onda 63.11
-REDE dono t=800 27c2366e pos 1902.01 63.74 26.16 prumo 1.000 agua 0.00 onda 62.92
-NAVIOS 800 pos 1903.1 63.77 26.8 rumo -60 vel 1.53 prumo 1.000 calado 6.44 fundo 25 agua 0.00 gente 15 postos 16 simulados 1 humor MANUAL alvo - custo 571
-REDE dono t=820 27c2366e pos 1903.33 63.79 27.00 prumo 1.000 agua 0.00 onda 63.92
-REDE dono t=840 27c2366e pos 1904.69 63.94 27.89 prumo 1.000 agua 0.00 onda 63.34
-NAVIOS foto donoc fps 8 shader false
-REDE dono t=860 27c2366e pos 1906.10 63.81 28.85 prumo 1.000 agua 0.00 onda 63.11
-REDE dono t=880 27c2366e pos 1907.43 63.75 29.75 prumo 1.000 agua 0.00 onda 63.16
-REDE dono t=900 27c2366e pos 1908.76 63.81 30.66 prumo 1.000 agua 0.00 onda 63.20
-NAVIOS 900 pos 1909.9 63.84 31.4 rumo -60 vel 1.61 prumo 1.000 calado 6.44 fundo 25 agua 0.00 gente 15 postos 16 simulados 1 humor MANUAL alvo - custo 399
-REDE dono t=920 27c2366e pos 1910.13 63.84 31.58 prumo 1.000 agua 0.00 onda 63.35
-REDE dono t=940 27c2366e pos 1911.50 63.83 32.50 prumo 1.000 agua 0.00 onda 62.91
-REDE dono t=960 27c2366e pos 1912.85 63.82 33.42 prumo 1.000 agua 0.00 onda 63.77
-REDE dono t=980 27c2366e pos 1914.20 63.87 34.36 prumo 1.000 agua 0.00 onda 62.91
-REDE dono t=1000 27c2366e pos 1915.54 63.90 35.32 prumo 1.000 agua 0.00 onda 63.31
-NAVIOS 1000 pos 1916.6 63.96 36.0 rumo -60 vel 1.58 prumo 1.000 calado 5.63 fundo 25 agua 0.00 gente 15 postos 16 simulados 1 humor MANUAL alvo - custo 646
-REDE dono t=1020 27c2366e pos 1916.85 63.95 36.23 prumo 1.000 agua 0.00 onda 62.95
-REDE dono t=1040 27c2366e pos 1918.22 63.87 37.23 prumo 1.000 agua 0.00 onda 63.25
-NAVIOS foto donod fps 6 shader false
-REDE dono t=1060 27c2366e pos 1919.54 63.85 38.22 prumo 1.000 agua 0.00 onda 62.92
-REDE dono t=1080 27c2366e pos 1920.84 63.91 39.14 prumo 1.000 agua 0.00 onda 63.62
-REDE dono t=1100 27c2366e pos 1922.17 63.94 40.08 prumo 1.000 agua 0.00 onda 63.63
+REDE dono t=460 4af3bce3 pos 1879.27 63.98 11.19 prumo 1.000 agua 0.00 onda 62.93
+REDE dono t=480 4af3bce3 pos 1880.64 63.98 12.04 prumo 1.000 agua 0.00 onda 63.96
+REDE dono t=500 4af3bce3 pos 1882.02 63.82 12.96 prumo 1.000 agua 0.00 onda 62.90
+NAVIOS 500 pos 1883.2 63.79 13.7 rumo -60 vel 1.45 prumo 1.000 calado 6.73 fundo 23 agua 0.00 gente 15 postos 16 simulados 7 humor MANUAL alvo - custo 1686
+REDE dono t=520 4af3bce3 pos 1883.34 63.83 13.81 prumo 1.000 agua 0.00 onda 63.63
+REDE dono t=540 4af3bce3 pos 1884.61 64.10 14.59 prumo 1.000 agua 0.00 onda 63.28
+REDE dono t=560 4af3bce3 pos 1886.03 64.00 15.52 prumo 0.999 agua 0.00 onda 63.72
+REDE dono t=580 4af3bce3 pos 1887.41 63.75 16.47 prumo 1.000 agua 0.00 onda 62.90
+REDE dono t=600 4af3bce3 pos 1888.68 63.90 17.31 prumo 1.000 agua 0.00 onda 64.23
+NAVIOS 600 pos 1889.8 64.08 18.0 rumo -60 vel 1.61 prumo 1.000 calado 5.91 fundo 25 agua 0.00 gente 15 postos 16 simulados 3 humor MANUAL alvo - custo 1450
+REDE dono t=620 4af3bce3 pos 1890.00 64.09 18.18 prumo 1.000 agua 0.00 onda 63.35
+REDE dono t=640 4af3bce3 pos 1891.44 63.88 19.15 prumo 0.999 agua 0.00 onda 63.33
+NAVIOS foto donob fps 2 shader false
+REDE dono t=660 4af3bce3 pos 1892.79 63.76 20.06 prumo 1.000 agua 0.00 onda 62.90
+REDE dono t=680 4af3bce3 pos 1894.07 63.98 20.88 prumo 1.000 agua 0.00 onda 64.26
+NAVIOS quadro: 213 em 35 s, mod 30.80 ms por quadro
+NAVIOS quadro   2.849 ms CanvasMesh.solve
+NAVIOS quadro   2.023 ms GerstnerOcean.solveRestCoordinates
+NAVIOS quadro   1.858 ms OceanEnvironment.computeChunkFactors
+NAVIOS quadro   1.280 ms OceanRenderer.renderOcean
+NAVIOS quadro   0.908 ms HullInteriorQuery$RenderHulls.clip
+NAVIOS quadro   0.826 ms CanvasMesh.integrate
+NAVIOS quadro   0.785 ms MarineViewRenderer.glassBoxes
+NAVIOS quadro   0.785 ms RigRenderer.vertex
+NAVIOS quadro   0.743 ms LinePhysics$Span.solve
+NAVIOS quadro   0.661 ms OceanRenderer.sampleWaterLight
+NAVIOS quadro   0.619 ms OceanEnvironment.getWaveFactor
+NAVIOS quadro   0.495 ms ClientLevel.~filterAmbientWater
+NAVIOS quadro   0.454 ms FixtureRenderer.model
+NAVIOS quadro   0.454 ms FloodIngressRenderer.solid
+NAVIOS quadro   11.685 ms OceanRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   7.267 ms RigRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
+NAVIOS quadro   2.023 ms SableSeasClient.onClientTick <- ConsumerEventHandler.invoke
+NAVIOS quadro   1.775 ms Level.getFluidState <- ClientLevel.mixinextras$bridge$getFluidState$133
+NAVIOS quadro   1.197 ms FloodRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   1.156 ms HullClippedQuadConsumer.setUv2 <- VertexConsumer.setLight
+NAVIOS quadro   0.826 ms ShipWindowViewRenderer.lambda$render$0 <- ReferencePipeline$2$1.accept
+NAVIOS quadro   0.785 ms SurfClient.lambda$init$1 <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.578 ms FixtureRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
+NAVIOS quadro   0.537 ms ClientLevel.~filterAmbientWater <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.372 ms Entity.~injectDynamicOceanFluidPhysics <- Entity.updateFluidHeightAndDoFluidPushing
+NAVIOS quadro   0.330 ms ClientLevel.~skipEmptyBiomeAmbience <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.289 ms ClientLevel.~filterWaterBlockEffects <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.248 ms Camera.~injectWaveFluidInCamera <- Camera.getFluidInCamera
+REDE dono t=700 4af3bce3 pos 1895.46 64.01 21.80 prumo 1.000 agua 0.00 onda 62.95
+NAVIOS 700 pos 1896.7 63.80 22.6 rumo -60 vel 1.66 prumo 0.999 calado 6.61 fundo 25 agua 0.00 gente 15 postos 16 simulados 1 humor MANUAL alvo - custo 871
+REDE dono t=720 4af3bce3 pos 1896.88 63.76 22.77 prumo 0.999 agua 0.00 onda 62.93
+REDE dono t=740 4af3bce3 pos 1898.21 63.79 23.63 prumo 1.000 agua 0.00 onda 62.94
+REDE dono t=760 4af3bce3 pos 1899.54 63.98 24.46 prumo 1.000 agua 0.00 onda 63.79
+REDE dono t=780 4af3bce3 pos 1900.96 63.89 25.41 prumo 0.999 agua 0.00 onda 63.03
+REDE dono t=800 4af3bce3 pos 1902.32 63.73 26.36 prumo 1.000 agua 0.00 onda 62.92
+NAVIOS 800 pos 1903.4 63.78 27.1 rumo -60 vel 1.55 prumo 1.000 calado 6.76 fundo 25 agua 0.00 gente 15 postos 16 simulados 1 humor MANUAL alvo - custo 719
+REDE dono t=820 4af3bce3 pos 1903.65 63.80 27.20 prumo 1.000 agua 0.00 onda 63.94
+REDE dono t=840 4af3bce3 pos 1905.03 63.95 28.10 prumo 1.000 agua 0.00 onda 63.29
+NAVIOS foto donoc fps 6 shader false
+REDE dono t=860 4af3bce3 pos 1906.44 63.81 29.05 prumo 1.000 agua 0.00 onda 63.15
+REDE dono t=880 4af3bce3 pos 1907.77 63.78 29.95 prumo 1.000 agua 0.00 onda 63.17
+REDE dono t=900 4af3bce3 pos 1909.10 63.82 30.86 prumo 1.000 agua 0.00 onda 63.33
+NAVIOS 900 pos 1910.3 63.85 31.6 rumo -60 vel 1.60 prumo 1.000 calado 6.36 fundo 25 agua 0.00 gente 15 postos 16 simulados 1 humor MANUAL alvo - custo 560
+REDE dono t=920 4af3bce3 pos 1910.47 63.85 31.78 prumo 1.000 agua 0.00 onda 63.25
+REDE dono t=940 4af3bce3 pos 1911.83 63.82 32.72 prumo 1.000 agua 0.00 onda 62.92
+REDE dono t=960 4af3bce3 pos 1913.17 63.81 33.64 prumo 1.000 agua 0.00 onda 63.59
+REDE dono t=980 4af3bce3 pos 1914.52 63.87 34.57 prumo 1.000 agua 0.00 onda 62.91
+REDE dono t=1000 4af3bce3 pos 1915.85 63.91 35.53 prumo 1.000 agua 0.00 onda 63.09
+NAVIOS 1000 pos 1917.0 63.96 36.3 rumo -60 vel 1.61 prumo 1.000 calado 5.52 fundo 25 agua 0.00 gente 15 postos 16 simulados 1 humor MANUAL alvo - custo 634
+REDE dono t=1020 4af3bce3 pos 1917.16 63.95 36.46 prumo 1.000 agua 0.00 onda 63.04
+REDE dono t=1040 4af3bce3 pos 1918.53 63.86 37.46 prumo 0.999 agua 0.00 onda 63.00
+NAVIOS foto donod fps 5 shader false
+REDE dono t=1060 4af3bce3 pos 1919.85 63.84 38.44 prumo 0.999 agua 0.00 onda 62.94
+REDE dono t=1080 4af3bce3 pos 1921.14 63.92 39.36 prumo 1.000 agua 0.00 onda 63.45
+REDE dono t=1100 4af3bce3 pos 1922.47 63.93 40.30 prumo 1.000 agua 0.00 onda 63.67
+NAVIOS 1100 pos 1923.6 63.77 41.2 rumo -60 vel 1.65 prumo 0.999 calado 6.59 fundo 25 agua 0.00 gente 15 postos 16 simulados 1 humor MANUAL alvo - custo 524
+REDE dono t=1120 4af3bce3 pos 1923.85 63.75 41.30 prumo 1.000 agua 0.00 onda 63.04
+REDE dono t=1140 4af3bce3 pos 1925.14 63.75 42.21 prumo 1.000 agua 0.00 onda 62.96
+REDE dono t=1160 4af3bce3 pos 1926.43 63.96 43.10 prumo 1.000 agua 0.00 onda 64.33
+REDE dono t=1180 4af3bce3 pos 1927.83 63.89 44.07 prumo 1.000 agua 0.00 onda 62.92
+REDE dono t=1200 4af3bce3 pos 1929.17 63.74 45.07 prumo 1.000 agua 0.00 onda 63.05
+NAVIOS 1200 pos 1930.2 63.87 45.8 rumo -60 vel 1.46 prumo 1.000 calado 5.96 fundo 25 agua 0.00 gente 15 postos 16 simulados 1 humor MANUAL alvo - custo 445
+REDE dono t=1220 4af3bce3 pos 1930.41 63.92 45.95 prumo 1.000 agua 0.00 onda 62.93
+REDE dono t=1240 4af3bce3 pos 1931.72 64.00 46.90 prumo 1.000 agua 0.00 onda 64.26
+REDE dono t=1260 4af3bce3 pos 1933.12 63.80 47.94 prumo 0.999 agua 0.00 onda 62.91
+REDE dono t=1280 4af3bce3 pos 1934.40 63.75 48.90 prumo 1.000 agua 0.00 onda 62.94
 NAVIOS rede convidado chegou
-NAVIOS 1100 pos 1923.3 63.81 40.9 rumo -60 vel 1.66 prumo 0.999 calado 6.58 fundo 25 agua 0.00 gente 15 postos 16 simulados 1 humor MANUAL alvo - custo 547
-REDE dono t=1120 27c2366e pos 1923.55 63.78 41.07 prumo 0.999 agua 0.00 onda 63.07
-REDE dono t=1140 27c2366e pos 1924.85 63.77 41.98 prumo 1.000 agua 0.00 onda 62.95
-REDE dono t=1160 27c2366e pos 1926.14 63.94 42.88 prumo 1.000 agua 0.00 onda 64.17
-REDE dono t=1160 8f89fcaf pos 1958.23 63.80 22.45 prumo 0.991 agua 0.00 onda 63.92
-REDE dono t=1160 76ee7dad pos 1928.22 64.50 76.24 prumo 0.993 agua 0.00 onda 65.02
-REDE dono t=1180 27c2366e pos 1927.50 63.87 43.86 prumo 1.000 agua 0.00 onda 62.93
-REDE dono t=1180 8f89fcaf pos 1957.29 64.08 22.35 prumo 0.995 agua 0.00 onda 63.62
-REDE dono t=1180 76ee7dad pos 1927.50 64.35 76.20 prumo 0.994 agua 0.00 onda 63.06
-REDE dono t=1200 27c2366e pos 1928.84 63.73 44.86 prumo 1.000 agua 0.00 onda 62.98
-REDE dono t=1200 8f89fcaf pos 1956.60 63.48 22.35 prumo 0.997 agua 0.00 onda 62.91
-REDE dono t=1200 76ee7dad pos 1926.90 63.82 76.33 prumo 0.999 agua 0.00 onda 62.90
+REDE dono t=1300 4af3bce3 pos 1935.66 63.97 49.77 prumo 1.000 agua 0.00 onda 63.84
+NAVIOS 1300 pos 1936.8 64.01 50.6 rumo -60 vel 1.67 prumo 1.000 calado 6.25 fundo 25 agua 0.00 gente 15 postos 16 simulados 1 humor MANUAL alvo - custo 692
+REDE dono t=1320 4af3bce3 pos 1937.02 64.00 50.74 prumo 0.999 agua 0.00 onda 62.93
+REDE dono t=1340 4af3bce3 pos 1938.40 63.78 51.76 prumo 1.000 agua 0.00 onda 63.10
+REDE dono t=1340 6ff9b00f pos 1971.50 64.46 31.50 prumo 1.000 agua 0.00 onda 62.97
+REDE dono t=1340 3369ee82 pos 1941.50 64.97 85.29 prumo 1.000 agua 0.00 onda 62.92
+REDE dono t=1360 4af3bce3 pos 1939.63 63.91 52.66 prumo 1.000 agua 0.00 onda 62.91
+REDE dono t=1360 6ff9b00f pos 1971.01 63.68 31.34 prumo 0.997 agua 0.00 onda 62.92
+REDE dono t=1360 3369ee82 pos 1940.97 63.70 85.17 prumo 0.996 agua 0.00 onda 62.97
+NAVIOS quadro: 163 em 34 s, mod 40.58 ms por quadro
+NAVIOS quadro   6.911 ms CanvasMesh.solve
+NAVIOS quadro   2.650 ms LinePhysics$Span.solve
+NAVIOS quadro   2.546 ms HullInteriorQuery$RenderHulls.clip
+NAVIOS quadro   2.390 ms GerstnerOcean.solveRestCoordinates
+NAVIOS quadro   2.130 ms RigRenderer.vertex
+NAVIOS quadro   2.027 ms OceanEnvironment.computeChunkFactors
+NAVIOS quadro   1.871 ms CanvasMesh.integrate
+NAVIOS quadro   0.727 ms OceanEnvironment.getWaveFactor
+NAVIOS quadro   0.727 ms OceanRenderer.renderOcean
+NAVIOS quadro   0.676 ms GerstnerOcean.computeAmbientFoam
+NAVIOS quadro   0.624 ms OceanRenderer.sampleWaterLight
+NAVIOS quadro   0.572 ms HullQuadClip.clip
+NAVIOS quadro   0.520 ms OceanRenderer.sampleWhitecap
+NAVIOS quadro   0.520 ms TrailField.dab
+NAVIOS quadro   15.589 ms RigRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
+NAVIOS quadro   12.159 ms OceanRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   2.286 ms Level.getFluidState <- ClientLevel.mixinextras$bridge$getFluidState$133
+NAVIOS quadro   2.027 ms HullClippedQuadConsumer.setUv2 <- VertexConsumer.setLight
+NAVIOS quadro   1.819 ms SableSeasClient.onClientTick <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.727 ms SurfClient.lambda$init$1 <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.676 ms FloodRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.624 ms ClientLevel.~filterAmbientWater <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.572 ms OceanTrails.lambda$tick$0 <- Collection.removeIf
+NAVIOS quadro   0.468 ms ClientLevel.~filterWaterBlockEffects <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.468 ms FixtureRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
+NAVIOS quadro   0.312 ms ShipWindowViewRenderer.lambda$render$0 <- ReferencePipeline$2$1.accept
+NAVIOS quadro   0.260 ms AnchorRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
+NAVIOS quadro   0.260 ms Camera.~injectWaveFluidInCamera <- Camera.getFluidInCamera
+REDE dono t=1380 4af3bce3 pos 1940.93 64.04 53.59 prumo 1.000 agua 0.00 onda 65.30
+REDE dono t=1380 6ff9b00f pos 1969.97 64.29 31.11 prumo 0.986 agua 0.00 onda 64.26
+REDE dono t=1380 3369ee82 pos 1939.82 64.52 84.88 prumo 0.984 agua 0.00 onda 63.72
 NAVIOS rede ancora Anchor connected below the capstan
-NAVIOS 1200 pos 1929.8 63.84 45.6 rumo -60 vel 1.46 prumo 1.000 calado 5.96 fundo 25 agua 0.00 gente 15 postos 16 simulados 1 humor MANUAL alvo - custo 517
-REDE dono t=1220 27c2366e pos 1930.08 63.90 45.74 prumo 1.000 agua 0.00 onda 62.93
-REDE dono t=1220 8f89fcaf pos 1955.89 63.59 22.21 prumo 0.994 agua 0.00 onda 62.91
-REDE dono t=1220 76ee7dad pos 1925.97 63.90 76.21 prumo 0.993 agua 0.00 onda 63.18
-REDE dono t=1220 02523258 pos 1926.24 63.61 65.34 prumo 0.999 agua 0.00 onda 62.93
-REDE dono t=1240 27c2366e pos 1931.41 64.02 46.68 prumo 1.000 agua 0.00 onda 64.29
-REDE dono t=1240 8f89fcaf pos 1954.83 64.42 21.85 prumo 0.963 agua 0.00 onda 63.93
-REDE dono t=1240 76ee7dad pos 1924.99 64.45 75.97 prumo 0.993 agua 0.00 onda 63.64
-REDE dono t=1240 02523258 pos 1924.92 58.89 64.93 prumo 0.877 agua 0.00 onda 62.93
-REDE dono t=1260 27c2366e pos 1932.81 63.82 47.72 prumo 0.999 agua 0.00 onda 62.91
-REDE dono t=1260 8f89fcaf pos 1953.72 64.43 21.44 prumo 0.999 agua 45.00 onda 64.19
-REDE dono t=1260 76ee7dad pos 1924.22 64.56 75.68 prumo 0.999 agua 0.00 onda 63.37
-REDE dono t=1260 02523258 pos 1924.39 49.76 64.78 prumo 0.981 agua 0.00 onda 62.97
-REDE dono t=1280 27c2366e pos 1934.09 63.75 48.68 prumo 1.000 agua 0.00 onda 62.95
-REDE dono t=1280 8f89fcaf pos 1953.37 63.26 21.50 prumo 0.978 agua 45.00 onda 62.93
-REDE dono t=1280 76ee7dad pos 1923.54 64.08 75.72 prumo 0.999 agua 0.00 onda 63.36
-REDE dono t=1280 02523258 pos 1924.20 39.04 64.72 prumo 0.990 agua 0.00 onda 63.97
-REDE dono t=1300 27c2366e pos 1935.34 63.95 49.55 prumo 1.000 agua 0.00 onda 63.74
-REDE dono t=1300 8f89fcaf pos 1952.82 63.21 21.46 prumo 0.994 agua 45.00 onda 62.91
-REDE dono t=1300 76ee7dad pos 1922.85 63.89 75.78 prumo 0.998 agua 0.00 onda 63.03
-REDE dono t=1300 02523258 pos 1923.56 38.33 64.68 prumo 0.988 agua 0.00 onda 63.19
-NAVIOS 1300 pos 1936.4 64.02 50.3 rumo -60 vel 1.67 prumo 1.000 calado 6.67 fundo 25 agua 0.00 gente 15 postos 16 simulados 1 humor MANUAL alvo - custo 1104
-REDE dono t=1320 27c2366e pos 1936.70 64.00 50.51 prumo 1.000 agua 0.00 onda 62.98
-REDE dono t=1320 8f89fcaf pos 1951.98 63.75 21.21 prumo 0.991 agua 45.00 onda 63.39
-REDE dono t=1320 76ee7dad pos 1922.38 63.60 75.77 prumo 0.994 agua 0.00 onda 62.90
-REDE dono t=1320 02523258 pos 1923.37 38.33 64.55 prumo 0.988 agua 0.00 onda 63.16
-REDE dono t=1340 27c2366e pos 1938.08 63.77 51.53 prumo 1.000 agua 0.00 onda 63.05
-REDE dono t=1340 8f89fcaf pos 1951.47 63.79 21.02 prumo 0.991 agua 45.00 onda 63.89
-REDE dono t=1340 76ee7dad pos 1921.72 64.14 75.63 prumo 0.968 agua 0.00 onda 63.78
-REDE dono t=1340 02523258 pos 1922.98 38.33 64.46 prumo 0.988 agua 0.00 onda 62.94
-REDE dono t=1360 27c2366e pos 1939.32 63.89 52.44 prumo 1.000 agua 0.00 onda 62.92
-REDE dono t=1360 8f89fcaf pos 1950.96 63.68 20.97 prumo 0.999 agua 45.00 onda 62.99
-REDE dono t=1360 76ee7dad pos 1920.90 64.95 75.38 prumo 0.959 agua 0.00 onda 64.05
-REDE dono t=1360 02523258 pos 1922.66 38.33 64.38 prumo 0.988 agua 0.00 onda 62.91
-REDE dono t=1380 27c2366e pos 1940.62 64.06 53.35 prumo 1.000 agua 0.00 onda 65.18
-REDE dono t=1380 8f89fcaf pos 1950.13 63.53 21.04 prumo 0.996 agua 45.00 onda 63.54
-REDE dono t=1380 76ee7dad pos 1920.37 64.02 75.37 prumo 0.999 agua 0.00 onda 62.96
-REDE dono t=1380 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 65.30
-NAVIOS quadro: 186 em 34 s, mod 32.67 ms por quadro
-NAVIOS quadro   5.714 ms CanvasMesh.solve
-NAVIOS quadro   2.028 ms RigRenderer.vertex
-NAVIOS quadro   1.797 ms LinePhysics$Span.solve
-NAVIOS quadro   1.751 ms GerstnerOcean.solveRestCoordinates
-NAVIOS quadro   1.705 ms HullInteriorQuery$RenderHulls.clip
-NAVIOS quadro   1.106 ms OceanEnvironment.computeChunkFactors
-NAVIOS quadro   1.014 ms CanvasMesh.integrate
-NAVIOS quadro   0.691 ms AnchorRenderer.render
-NAVIOS quadro   0.691 ms OceanRenderer.renderOcean
-NAVIOS quadro   0.599 ms OceanRenderer.sampleWaterLight
-NAVIOS quadro   0.553 ms GerstnerOcean.computeAmbientFoam
-NAVIOS quadro   0.553 ms HullQuadClip.clip
-NAVIOS quadro   0.369 ms GerstnerOcean.sampleForwardMesh
-NAVIOS quadro   0.369 ms HullInteriorQuery.isDryInterior
-NAVIOS quadro   12.627 ms RigRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
-NAVIOS quadro   8.848 ms OceanRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
-NAVIOS quadro   1.751 ms HullClippedQuadConsumer.setUv2 <- VertexConsumer.setLight
-NAVIOS quadro   1.659 ms Level.getFluidState <- ClientLevel.mixinextras$bridge$getFluidState$133
-NAVIOS quadro   1.290 ms SableSeasClient.onClientTick <- ConsumerEventHandler.invoke
-NAVIOS quadro   0.829 ms SurfClient.lambda$init$1 <- ConsumerEventHandler.invoke
-NAVIOS quadro   0.691 ms AnchorRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
-NAVIOS quadro   0.599 ms FloodRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
-NAVIOS quadro   0.553 ms FixtureRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
-NAVIOS quadro   0.553 ms OceanTrails.lambda$tick$0 <- Collection.removeIf
-NAVIOS quadro   0.369 ms ShipWindowViewRenderer.lambda$render$0 <- ReferencePipeline$2$1.accept
-NAVIOS quadro   0.276 ms ClientLevel.~filterWaterBlockEffects <- ClientLevel.doAnimateTick
-NAVIOS quadro   0.230 ms ClientLevel.~filterAmbientWater <- ClientLevel.doAnimateTick
-NAVIOS quadro   0.138 ms Entity.~sableSeas$dryBodyFluidType <- Entity.updateFluidHeightAndDoFluidPushing
-REDE dono t=1400 27c2366e pos 1942.00 63.95 54.39 prumo 0.999 agua 0.00 onda 62.90
-REDE dono t=1400 8f89fcaf pos 1949.66 63.11 21.11 prumo 0.994 agua 45.00 onda 62.93
-REDE dono t=1400 76ee7dad pos 1920.00 63.47 75.49 prumo 0.998 agua 0.00 onda 62.91
-REDE dono t=1400 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 62.92
-NAVIOS 1400 pos 1943.1 63.80 55.2 rumo -60 vel 1.57 prumo 1.000 calado 6.15 fundo 25 agua 0.00 gente 15 postos 16 simulados 1 humor MANUAL alvo - custo 641
-REDE dono t=1420 27c2366e pos 1943.32 63.80 55.41 prumo 1.000 agua 0.00 onda 63.64
-REDE dono t=1420 8f89fcaf pos 1949.11 63.26 20.98 prumo 0.992 agua 45.00 onda 62.90
-REDE dono t=1420 76ee7dad pos 1919.11 64.07 75.27 prumo 0.976 agua 0.00 onda 62.92
-REDE dono t=1420 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 62.90
-REDE dono t=1440 27c2366e pos 1944.55 63.98 56.32 prumo 1.000 agua 0.00 onda 62.96
-REDE dono t=1440 8f89fcaf pos 1947.92 64.33 20.52 prumo 0.923 agua 45.00 onda 64.05
-REDE dono t=1440 76ee7dad pos 1917.97 64.80 74.86 prumo 0.964 agua 0.00 onda 64.71
-REDE dono t=1440 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 64.14
-REDE dono t=1460 27c2366e pos 1945.90 64.04 57.32 prumo 1.000 agua 0.00 onda 64.33
-REDE dono t=1460 8f89fcaf pos 1946.59 64.60 20.10 prumo 0.982 agua 45.00 onda 64.95
-REDE dono t=1460 76ee7dad pos 1917.09 64.39 74.61 prumo 0.995 agua 0.00 onda 63.16
-REDE dono t=1460 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.01
-REDE dono t=1480 27c2366e pos 1947.28 63.83 58.35 prumo 0.999 agua 0.00 onda 62.90
-REDE dono t=1480 8f89fcaf pos 1946.13 63.14 20.22 prumo 0.972 agua 45.00 onda 62.90
-REDE dono t=1480 76ee7dad pos 1916.55 63.63 74.75 prumo 0.999 agua 0.00 onda 62.93
-REDE dono t=1480 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.45
-REDE dono t=1500 27c2366e pos 1948.54 63.81 59.32 prumo 1.000 agua 0.00 onda 63.17
-REDE dono t=1500 8f89fcaf pos 1945.72 63.07 20.24 prumo 0.999 agua 45.00 onda 62.91
-REDE dono t=1500 76ee7dad pos 1915.77 63.71 74.72 prumo 0.997 agua 0.00 onda 63.10
-REDE dono t=1500 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.49
-NAVIOS 1500 pos 1949.5 63.93 60.1 rumo -60 vel 1.56 prumo 1.000 calado 6.46 fundo 25 agua 0.00 gente 15 postos 16 simulados 2 humor MANUAL alvo - custo 486
-REDE dono t=1520 27c2366e pos 1949.80 63.96 60.26 prumo 1.000 agua 0.00 onda 63.35
-REDE dono t=1520 8f89fcaf pos 1944.95 63.89 20.00 prumo 0.982 agua 45.00 onda 63.91
-REDE dono t=1520 76ee7dad pos 1915.05 63.91 74.59 prumo 0.992 agua 0.00 onda 62.96
-REDE dono t=1520 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 62.90
-REDE dono t=1540 27c2366e pos 1951.14 63.93 61.26 prumo 0.999 agua 0.00 onda 63.00
-REDE dono t=1540 8f89fcaf pos 1944.27 64.34 19.68 prumo 0.997 agua 45.00 onda 63.68
-REDE dono t=1540 76ee7dad pos 1914.26 64.30 74.33 prumo 0.985 agua 0.00 onda 63.68
-REDE dono t=1540 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.99
-REDE dono t=1560 27c2366e pos 1952.44 63.83 62.24 prumo 1.000 agua 0.00 onda 62.93
-REDE dono t=1560 8f89fcaf pos 1944.05 63.34 19.80 prumo 0.986 agua 45.00 onda 63.13
-REDE dono t=1560 76ee7dad pos 1913.36 64.15 74.26 prumo 0.996 agua 0.00 onda 63.30
-REDE dono t=1560 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.58
-REDE dono t=1580 27c2366e pos 1953.69 63.84 63.19 prumo 1.000 agua 0.00 onda 63.16
-REDE dono t=1580 8f89fcaf pos 1943.38 63.23 19.78 prumo 0.999 agua 45.00 onda 62.96
-REDE dono t=1580 76ee7dad pos 1912.66 63.85 74.38 prumo 1.000 agua 0.00 onda 63.19
-REDE dono t=1580 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 62.93
-REDE dono t=1600 27c2366e pos 1955.00 63.90 64.15 prumo 1.000 agua 0.00 onda 63.46
-REDE dono t=1600 8f89fcaf pos 1942.79 63.17 19.77 prumo 0.999 agua 45.00 onda 62.93
-REDE dono t=1600 76ee7dad pos 1912.11 63.56 74.43 prumo 0.997 agua 0.00 onda 62.91
-REDE dono t=1600 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.26
-REDE dono t=1620 27c2366e pos 1956.61 63.83 65.36 prumo 0.999 agua 0.00 onda 62.95
-REDE dono t=1620 8f89fcaf pos 1942.21 63.53 19.57 prumo 0.991 agua 45.00 onda 63.29
-REDE dono t=1620 76ee7dad pos 1911.28 64.12 74.15 prumo 0.978 agua 0.00 onda 63.38
-REDE dono t=1620 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 62.91
-REDE dono t=1640 27c2366e pos 1958.59 63.83 66.76 prumo 0.999 agua 0.00 onda 62.97
-REDE dono t=1640 8f89fcaf pos 1941.38 64.14 19.23 prumo 0.986 agua 45.00 onda 63.69
-REDE dono t=1640 76ee7dad pos 1910.30 64.54 73.82 prumo 0.993 agua 0.00 onda 63.82
-REDE dono t=1640 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 64.03
-REDE dono t=1660 27c2366e pos 1960.58 63.86 68.12 prumo 0.999 agua 0.00 onda 63.58
-REDE dono t=1660 8f89fcaf pos 1940.65 63.65 19.28 prumo 0.997 agua 45.00 onda 63.63
-REDE dono t=1660 76ee7dad pos 1909.64 63.96 73.91 prumo 0.998 agua 0.00 onda 63.01
-REDE dono t=1660 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.06
-REDE dono t=1680 27c2366e pos 1962.59 63.83 69.47 prumo 0.999 agua 0.00 onda 62.91
-REDE dono t=1680 8f89fcaf pos 1940.27 63.06 19.40 prumo 0.995 agua 45.00 onda 62.91
-REDE dono t=1680 76ee7dad pos 1909.07 63.72 73.86 prumo 0.996 agua 0.00 onda 63.06
-REDE dono t=1680 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 62.95
-REDE dono t=1700 27c2366e pos 1964.69 63.84 70.81 prumo 0.999 agua 0.00 onda 63.13
-REDE dono t=1700 8f89fcaf pos 1939.73 63.13 19.34 prumo 0.998 agua 45.00 onda 62.91
-REDE dono t=1700 76ee7dad pos 1908.38 63.64 73.77 prumo 0.996 agua 0.00 onda 62.93
-REDE dono t=1700 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.13
-REDE dono t=1720 27c2366e pos 1966.75 63.79 72.04 prumo 0.998 agua 0.00 onda 63.30
-REDE dono t=1720 8f89fcaf pos 1938.78 64.00 19.02 prumo 0.965 agua 45.00 onda 63.85
-REDE dono t=1720 76ee7dad pos 1907.40 64.20 73.47 prumo 0.980 agua 0.00 onda 63.59
-REDE dono t=1720 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.10
-REDE dono t=1740 27c2366e pos 1968.89 63.77 73.23 prumo 0.999 agua 0.00 onda 62.91
-REDE dono t=1740 8f89fcaf pos 1937.83 64.16 18.75 prumo 0.999 agua 45.00 onda 63.95
-REDE dono t=1740 76ee7dad pos 1906.48 64.31 73.14 prumo 0.981 agua 0.00 onda 63.44
-REDE dono t=1740 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.57
-NAVIOS rede convidado a bordo true rumo -64
-REDE dono t=1760 27c2366e pos 1971.15 63.87 74.35 prumo 1.000 agua 0.00 onda 63.71
-REDE dono t=1760 8f89fcaf pos 1937.59 63.16 18.91 prumo 0.987 agua 45.00 onda 62.93
-REDE dono t=1760 76ee7dad pos 1905.84 63.85 73.02 prumo 0.993 agua 0.00 onda 63.10
-REDE dono t=1760 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 62.97
-NAVIOS rede leme: timao na mao true rolamento false/0.0/- rumo -65 a bordo true vel 2.576437836311263
-REDE dono t=1780 27c2366e pos 1973.39 63.84 75.53 prumo 0.999 agua 0.00 onda 63.41
-REDE dono t=1780 8f89fcaf pos 1937.03 63.16 18.90 prumo 0.999 agua 45.00 onda 62.91
-REDE dono t=1780 76ee7dad pos 1905.15 63.70 73.05 prumo 0.997 agua 0.00 onda 62.91
-REDE dono t=1780 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 62.94
-REDE dono t=1800 27c2366e pos 1975.68 63.74 76.71 prumo 0.999 agua 0.00 onda 62.91
-REDE dono t=1800 8f89fcaf pos 1936.26 63.64 18.68 prumo 0.993 agua 45.00 onda 63.75
-REDE dono t=1800 76ee7dad pos 1904.33 64.11 72.76 prumo 0.975 agua 0.00 onda 63.71
-REDE dono t=1800 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.87
-REDE dono t=1820 27c2366e pos 1978.04 63.89 77.80 prumo 1.000 agua 0.00 onda 64.01
-REDE dono t=1820 8f89fcaf pos 1935.79 63.70 18.56 prumo 0.995 agua 45.00 onda 63.38
-REDE dono t=1820 76ee7dad pos 1903.64 64.37 72.32 prumo 0.980 agua 0.00 onda 63.72
-REDE dono t=1820 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 62.92
-NAVIOS rede leme: timao na mao true rolamento true/2.5/4 rumo -65 a bordo true vel 2.57606027773019
-REDE dono t=1840 27c2366e pos 1980.26 63.91 78.92 prumo 0.999 agua 0.00 onda 63.38
-REDE dono t=1840 8f89fcaf pos 1935.37 63.38 18.60 prumo 1.000 agua 45.00 onda 62.96
-REDE dono t=1840 76ee7dad pos 1903.04 63.77 72.22 prumo 0.992 agua 0.00 onda 62.90
-REDE dono t=1840 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.59
-REDE dono t=1860 27c2366e pos 1982.33 63.76 80.25 prumo 0.998 agua 0.00 onda 62.98
-REDE dono t=1860 8f89fcaf pos 1934.58 63.51 18.51 prumo 0.997 agua 45.00 onda 63.80
-REDE dono t=1860 76ee7dad pos 1902.44 63.95 71.89 prumo 0.985 agua 0.00 onda 64.20
-REDE dono t=1860 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 62.97
-REDE dono t=1880 27c2366e pos 1984.33 63.83 81.87 prumo 0.999 agua 0.00 onda 62.95
-REDE dono t=1880 8f89fcaf pos 1934.07 63.19 18.57 prumo 0.998 agua 45.00 onda 62.91
-REDE dono t=1880 76ee7dad pos 1902.01 63.90 71.59 prumo 0.981 agua 0.00 onda 63.09
-REDE dono t=1880 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 62.97
-NAVIOS rede leme: timao na mao true rolamento true/0.0/4 rumo -51 a bordo true vel 2.582740156876367
-REDE dono t=1900 27c2366e pos 1986.12 63.94 83.74 prumo 0.999 agua 0.00 onda 64.50
-REDE dono t=1900 8f89fcaf pos 1933.45 63.50 18.33 prumo 0.988 agua 45.00 onda 62.99
-REDE dono t=1900 76ee7dad pos 1901.43 63.83 71.39 prumo 0.984 agua 0.00 onda 62.91
-REDE dono t=1900 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 64.12
-REDE dono t=1920 27c2366e pos 1987.54 63.86 85.81 prumo 0.997 agua 0.00 onda 62.90
-REDE dono t=1920 8f89fcaf pos 1932.57 63.87 18.09 prumo 0.989 agua 45.00 onda 63.89
-REDE dono t=1920 76ee7dad pos 1901.15 64.00 70.84 prumo 0.972 agua 0.00 onda 64.25
-REDE dono t=1920 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 62.91
-REDE dono t=1940 27c2366e pos 1988.71 63.88 88.26 prumo 0.998 agua 0.00 onda 63.56
-REDE dono t=1940 8f89fcaf pos 1931.94 63.52 18.16 prumo 0.999 agua 45.00 onda 63.14
-REDE dono t=1940 76ee7dad pos 1900.82 63.68 70.67 prumo 0.980 agua 0.00 onda 63.00
-REDE dono t=1940 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.28
-NAVIOS rede leme: timao na mao true rolamento true/0.0/4 rumo -28 a bordo true vel 2.759636087483855
-REDE dono t=1960 27c2366e pos 1989.46 64.02 91.01 prumo 0.996 agua 0.00 onda 63.90
-REDE dono t=1960 8f89fcaf pos 1931.56 63.23 18.17 prumo 1.000 agua 45.00 onda 62.93
-REDE dono t=1960 76ee7dad pos 1900.31 63.68 70.55 prumo 0.981 agua 0.00 onda 62.91
-REDE dono t=1960 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.51
-REDE dono t=1980 27c2366e pos 1989.76 63.86 93.90 prumo 0.993 agua 0.00 onda 62.91
-REDE dono t=1980 8f89fcaf pos 1930.94 63.31 18.08 prumo 0.998 agua 45.00 onda 63.38
-REDE dono t=1980 76ee7dad pos 1900.13 63.97 70.05 prumo 0.967 agua 0.00 onda 63.87
-REDE dono t=1980 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.22
-REDE dono t=2000 27c2366e pos 1989.56 63.77 97.11 prumo 0.990 agua 0.00 onda 62.99
-REDE dono t=2000 8f89fcaf pos 1930.18 63.70 17.95 prumo 0.996 agua 45.00 onda 63.41
-REDE dono t=2000 76ee7dad pos 1900.00 64.06 69.79 prumo 0.971 agua 0.00 onda 63.53
-REDE dono t=2000 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.02
-NAVIOS rede leme: timao na mao true rolamento true/0.0/4 rumo -2 a bordo true vel 3.3285822411886583
-REDE dono t=2020 27c2366e pos 1988.63 64.13 100.39 prumo 0.983 agua 0.00 onda 63.95
-REDE dono t=2020 8f89fcaf pos 1929.69 63.41 17.95 prumo 0.999 agua 45.00 onda 62.98
-REDE dono t=2020 76ee7dad pos 1899.65 63.67 69.80 prumo 0.975 agua 0.00 onda 62.91
-REDE dono t=2020 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 62.94
-REDE dono t=2040 27c2366e pos 1987.30 64.11 103.66 prumo 0.982 agua 0.00 onda 63.17
-REDE dono t=2040 8f89fcaf pos 1929.19 63.27 17.95 prumo 1.000 agua 45.00 onda 63.38
-REDE dono t=2040 76ee7dad pos 1899.44 63.68 69.53 prumo 0.976 agua 0.00 onda 63.44
-REDE dono t=2040 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.50
-NAVIOS quadro: 158 em 33 s, mod 29.23 ms por quadro
-NAVIOS quadro   5.053 ms CanvasMesh.solve
-NAVIOS quadro   2.657 ms LinePhysics$Span.solve
-NAVIOS quadro   1.615 ms GerstnerOcean.solveRestCoordinates
-NAVIOS quadro   1.459 ms HullInteriorQuery$RenderHulls.clip
-NAVIOS quadro   1.094 ms OceanEnvironment.computeChunkFactors
-NAVIOS quadro   1.042 ms OceanRenderer.renderOcean
-NAVIOS quadro   0.990 ms MarineViewRenderer.glassBoxes
-NAVIOS quadro   0.886 ms TrailField.dab
-NAVIOS quadro   0.834 ms ClientLevel.~filterAmbientWater
-NAVIOS quadro   0.781 ms RigRenderer.vertex
-NAVIOS quadro   0.521 ms CanvasMesh.integrate
-NAVIOS quadro   0.521 ms GerstnerOcean.computeAmbientFoam
-NAVIOS quadro   0.469 ms GerstnerOcean.getHeightAtRest
-NAVIOS quadro   0.469 ms OceanRenderer.sampleWaterLight
-NAVIOS quadro   10.159 ms RigRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
-NAVIOS quadro   7.866 ms OceanRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
-NAVIOS quadro   1.719 ms Level.getFluidState <- ClientLevel.mixinextras$bridge$getFluidState$133
-NAVIOS quadro   1.511 ms SableSeasClient.onClientTick <- ConsumerEventHandler.invoke
-NAVIOS quadro   1.302 ms HullClippedQuadConsumer.setUv2 <- VertexConsumer.setLight
-NAVIOS quadro   0.990 ms ShipWindowViewRenderer.lambda$render$0 <- ReferencePipeline$2$1.accept
-NAVIOS quadro   0.886 ms ClientLevel.~filterAmbientWater <- ClientLevel.doAnimateTick
-NAVIOS quadro   0.781 ms OceanTrails.lambda$tick$0 <- Collection.removeIf
-NAVIOS quadro   0.521 ms FloodRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
-NAVIOS quadro   0.469 ms SurfClient.lambda$init$1 <- ConsumerEventHandler.invoke
-NAVIOS quadro   0.365 ms ClientLevel.~filterWaterBlockEffects <- ClientLevel.doAnimateTick
-NAVIOS quadro   0.313 ms AnchorRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
-NAVIOS quadro   0.313 ms DeckWheelRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
-NAVIOS quadro   0.260 ms ClientLevel.~skipEmptyBiomeAmbience <- ClientLevel.doAnimateTick
-REDE dono t=2060 27c2366e pos 1985.52 63.56 107.06 prumo 0.986 agua 0.00 onda 62.91
-REDE dono t=2060 8f89fcaf pos 1928.51 63.40 17.91 prumo 0.998 agua 45.00 onda 62.91
-REDE dono t=2060 76ee7dad pos 1899.29 63.67 69.36 prumo 0.971 agua 0.00 onda 63.05
-REDE dono t=2060 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.38
-NAVIOS rede leme: timao na mao true rolamento true/0.0/4 rumo 27 a bordo true vel 4.071036560416035
-REDE dono t=2080 27c2366e pos 1982.72 63.77 110.17 prumo 0.974 agua 0.00 onda 62.94
-REDE dono t=2080 8f89fcaf pos 1927.71 63.66 17.73 prumo 0.991 agua 45.00 onda 63.89
-REDE dono t=2080 76ee7dad pos 1899.05 63.94 68.84 prumo 0.960 agua 0.00 onda 63.19
-REDE dono t=2080 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.00
-REDE dono t=2100 27c2366e pos 1979.04 64.43 112.65 prumo 0.956 agua 0.00 onda 63.22
-REDE dono t=2100 8f89fcaf pos 1927.03 63.61 17.58 prumo 1.000 agua 45.00 onda 63.38
-REDE dono t=2100 76ee7dad pos 1898.96 64.06 68.27 prumo 0.961 agua 0.00 onda 63.72
-REDE dono t=2100 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.29
-REDE dono t=2120 27c2366e pos 1975.04 64.10 115.07 prumo 0.963 agua 0.00 onda 64.09
-REDE dono t=2120 8f89fcaf pos 1926.57 63.18 17.71 prumo 0.999 agua 45.00 onda 62.91
-REDE dono t=2120 76ee7dad pos 1898.67 63.27 68.31 prumo 0.974 agua 0.00 onda 62.92
-REDE dono t=2120 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 62.90
-NAVIOS rede leme: timao na mao true rolamento true/0.0/4 rumo 59 a bordo true vel 4.839328552369846
-REDE dono t=2140 27c2366e pos 1970.66 63.53 117.16 prumo 0.971 agua 0.12 onda 63.72
-REDE dono t=2140 8f89fcaf pos 1925.76 63.49 17.57 prumo 0.989 agua 45.00 onda 63.89
-REDE dono t=2140 76ee7dad pos 1898.48 63.47 68.03 prumo 0.969 agua 0.00 onda 62.96
-REDE dono t=2140 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 64.77
-REDE dono t=2160 27c2366e pos 1965.94 63.49 118.40 prumo 0.968 agua 0.48 onda 63.29
-REDE dono t=2160 8f89fcaf pos 1925.00 63.65 17.35 prumo 0.998 agua 45.00 onda 63.12
-REDE dono t=2160 76ee7dad pos 1898.50 63.84 67.60 prumo 0.964 agua 0.00 onda 63.16
-REDE dono t=2160 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.11
-REDE dono t=2180 27c2366e pos 1960.99 63.92 118.56 prumo 0.955 agua 0.79 onda 63.47
-REDE dono t=2180 8f89fcaf pos 1924.54 63.49 17.26 prumo 0.999 agua 45.00 onda 63.18
-REDE dono t=2180 76ee7dad pos 1898.62 64.04 67.22 prumo 0.955 agua 0.00 onda 64.10
-REDE dono t=2180 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 62.90
-NAVIOS rede leme: timao na mao true rolamento true/0.0/4 rumo 92 a bordo true vel 5.102649605388656
-REDE dono t=2200 27c2366e pos 1955.84 64.27 117.76 prumo 0.948 agua 0.98 onda 64.17
-REDE dono t=2200 8f89fcaf pos 1923.89 63.31 17.28 prumo 0.997 agua 45.00 onda 63.15
-REDE dono t=2200 76ee7dad pos 1898.40 63.68 67.00 prumo 0.962 agua 0.00 onda 63.03
-REDE dono t=2200 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 64.31
-REDE dono t=2220 27c2366e pos 1950.59 64.29 116.23 prumo 0.956 agua 0.98 onda 64.11
-REDE dono t=2220 8f89fcaf pos 1923.12 63.42 17.14 prumo 0.997 agua 45.00 onda 63.04
-REDE dono t=2220 76ee7dad pos 1898.16 63.36 66.78 prumo 0.971 agua 0.00 onda 62.90
-REDE dono t=2220 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 62.95
-REDE dono t=2240 27c2366e pos 1945.55 64.16 113.99 prumo 0.971 agua 0.98 onda 63.60
-REDE dono t=2240 8f89fcaf pos 1922.62 63.27 17.06 prumo 0.999 agua 45.00 onda 63.02
-REDE dono t=2240 76ee7dad pos 1898.12 63.59 66.33 prumo 0.959 agua 0.00 onda 63.39
-REDE dono t=2240 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.58
-NAVIOS rede leme: timao na mao true rolamento true/0.0/4 rumo 124 a bordo true vel 5.457375040553718
-REDE dono t=2260 27c2366e pos 1941.06 64.01 111.11 prumo 0.985 agua 0.98 onda 63.24
-REDE dono t=2260 8f89fcaf pos 1921.87 63.53 16.94 prumo 0.988 agua 45.00 onda 63.12
-REDE dono t=2260 76ee7dad pos 1898.16 64.01 65.73 prumo 0.942 agua 0.00 onda 63.90
-REDE dono t=2260 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.59
-REDE dono t=2280 27c2366e pos 1937.33 63.91 107.70 prumo 0.994 agua 0.98 onda 63.09
-REDE dono t=2280 8f89fcaf pos 1920.66 64.14 16.63 prumo 0.962 agua 45.00 onda 64.16
-REDE dono t=2280 76ee7dad pos 1898.14 64.14 65.39 prumo 0.948 agua 0.00 onda 62.99
-REDE dono t=2280 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 62.90
-REDE dono t=2300 27c2366e pos 1934.45 63.80 103.98 prumo 0.998 agua 0.98 onda 63.07
-REDE dono t=2300 8f89fcaf pos 1919.87 63.33 16.65 prumo 0.993 agua 45.00 onda 62.95
-REDE dono t=2300 76ee7dad pos 1897.88 63.33 65.43 prumo 0.965 agua 0.00 onda 63.52
-REDE dono t=2300 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.26
-NAVIOS rede leme: timao na mao true rolamento true/0.0/4 rumo 157 a bordo true vel 4.514510327854189
-REDE dono t=2320 27c2366e pos 1932.44 63.71 100.15 prumo 0.999 agua 0.98 onda 63.24
-REDE dono t=2320 8f89fcaf pos 1919.42 63.00 16.69 prumo 1.000 agua 45.00 onda 62.91
-REDE dono t=2320 76ee7dad pos 1897.65 63.29 65.25 prumo 0.966 agua 0.00 onda 62.92
-REDE dono t=2320 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 64.51
-REDE dono t=2340 27c2366e pos 1931.15 63.65 96.41 prumo 0.999 agua 0.98 onda 63.64
-REDE dono t=2340 8f89fcaf pos 1918.43 63.65 16.47 prumo 0.965 agua 45.00 onda 62.99
-REDE dono t=2340 76ee7dad pos 1897.80 63.77 64.80 prumo 0.949 agua 0.00 onda 62.91
-REDE dono t=2340 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 62.92
+REDE dono t=1400 4af3bce3 pos 1942.29 63.93 54.62 prumo 0.999 agua 0.00 onda 62.90
+REDE dono t=1400 6ff9b00f pos 1968.74 64.19 31.05 prumo 0.989 agua 0.00 onda 63.84
+REDE dono t=1400 3369ee82 pos 1938.67 64.54 84.71 prumo 0.997 agua 0.00 onda 63.63
+REDE dono t=1400 7c233cd2 pos 1939.53 65.78 73.92 prumo 0.980 agua 0.00 onda 64.18
+NAVIOS 1400 pos 1943.4 63.77 55.5 rumo -60 vel 1.54 prumo 1.000 calado 6.41 fundo 25 agua 0.00 gente 15 postos 16 simulados 1 humor MANUAL alvo - custo 465
+REDE dono t=1420 4af3bce3 pos 1943.60 63.78 55.63 prumo 1.000 agua 0.00 onda 63.81
+REDE dono t=1420 6ff9b00f pos 1967.88 63.58 31.14 prumo 0.995 agua 0.00 onda 62.91
+REDE dono t=1420 3369ee82 pos 1937.97 63.84 84.79 prumo 0.998 agua 0.00 onda 63.08
+REDE dono t=1420 7c233cd2 pos 1939.01 63.50 74.17 prumo 0.986 agua 0.00 onda 63.19
+REDE dono t=1440 4af3bce3 pos 1944.83 63.99 56.54 prumo 1.000 agua 0.00 onda 62.97
+REDE dono t=1440 6ff9b00f pos 1967.25 63.32 31.12 prumo 0.999 agua 45.00 onda 62.91
+REDE dono t=1440 3369ee82 pos 1937.23 63.71 84.75 prumo 0.999 agua 0.00 onda 62.90
+REDE dono t=1440 7c233cd2 pos 1938.46 55.10 74.41 prumo 0.992 agua 0.00 onda 63.17
+REDE dono t=1460 4af3bce3 pos 1946.19 64.05 57.54 prumo 1.000 agua 0.00 onda 64.39
+REDE dono t=1460 6ff9b00f pos 1966.27 63.92 30.85 prumo 0.967 agua 45.00 onda 63.50
+REDE dono t=1460 3369ee82 pos 1936.16 64.29 84.45 prumo 0.971 agua 0.00 onda 63.20
+REDE dono t=1460 7c233cd2 pos 1938.27 44.63 74.49 prumo 0.997 agua 0.00 onda 62.93
+REDE dono t=1480 4af3bce3 pos 1947.57 63.80 58.58 prumo 0.999 agua 0.00 onda 62.90
+REDE dono t=1480 6ff9b00f pos 1965.14 64.39 30.64 prumo 0.984 agua 45.00 onda 64.57
+REDE dono t=1480 3369ee82 pos 1935.03 64.63 84.08 prumo 0.973 agua 0.00 onda 64.30
+REDE dono t=1480 7c233cd2 pos 1937.93 38.96 74.23 prumo 0.668 agua 0.00 onda 62.95
+REDE dono t=1500 4af3bce3 pos 1948.83 63.80 59.54 prumo 1.000 agua 0.00 onda 63.30
+REDE dono t=1500 6ff9b00f pos 1964.70 63.41 30.78 prumo 0.984 agua 45.00 onda 62.93
+REDE dono t=1500 3369ee82 pos 1934.24 63.94 84.00 prumo 0.998 agua 0.00 onda 62.97
+REDE dono t=1500 7c233cd2 pos 1936.89 38.77 73.45 prumo 0.065 agua 0.00 onda 63.69
+NAVIOS 1500 pos 1949.9 63.93 60.3 rumo -60 vel 1.55 prumo 1.000 calado 6.27 fundo 25 agua 0.00 gente 15 postos 16 simulados 3 humor MANUAL alvo - custo 488
+REDE dono t=1520 4af3bce3 pos 1950.07 63.95 60.48 prumo 1.000 agua 0.00 onda 63.31
+REDE dono t=1520 6ff9b00f pos 1964.30 63.06 30.83 prumo 1.000 agua 45.00 onda 62.92
+REDE dono t=1520 3369ee82 pos 1933.64 63.67 84.12 prumo 0.999 agua 0.00 onda 62.93
+REDE dono t=1520 7c233cd2 pos 1936.51 38.21 72.96 prumo 0.288 agua 0.00 onda 63.37
+REDE dono t=1540 4af3bce3 pos 1951.41 63.92 61.48 prumo 0.999 agua 0.00 onda 63.02
+REDE dono t=1540 6ff9b00f pos 1963.49 63.49 30.65 prumo 0.994 agua 45.00 onda 63.20
+REDE dono t=1540 3369ee82 pos 1932.68 63.94 83.98 prumo 0.985 agua 0.00 onda 63.38
+REDE dono t=1540 7c233cd2 pos 1936.70 37.91 72.79 prumo 0.409 agua 0.00 onda 63.23
+REDE dono t=1560 4af3bce3 pos 1952.70 63.81 62.46 prumo 1.000 agua 0.00 onda 62.92
+REDE dono t=1560 6ff9b00f pos 1962.88 63.78 30.41 prumo 0.996 agua 45.00 onda 63.52
+REDE dono t=1560 3369ee82 pos 1931.90 64.15 83.71 prumo 0.986 agua 0.00 onda 63.13
+REDE dono t=1560 7c233cd2 pos 1937.49 37.32 73.01 prumo 0.571 agua 0.00 onda 62.94
+REDE dono t=1580 4af3bce3 pos 1953.96 63.83 63.40 prumo 1.000 agua 0.00 onda 63.23
+REDE dono t=1580 6ff9b00f pos 1962.46 63.53 30.36 prumo 0.999 agua 45.00 onda 63.32
+REDE dono t=1580 3369ee82 pos 1931.25 63.94 83.54 prumo 0.993 agua 0.00 onda 63.24
+REDE dono t=1580 7c233cd2 pos 1937.09 37.46 72.83 prumo 0.996 agua 0.00 onda 63.03
+REDE dono t=1600 4af3bce3 pos 1955.27 63.90 64.37 prumo 1.000 agua 0.00 onda 63.24
+REDE dono t=1600 6ff9b00f pos 1961.74 63.41 30.39 prumo 0.997 agua 45.00 onda 63.13
+REDE dono t=1600 3369ee82 pos 1930.30 63.99 83.48 prumo 0.987 agua 0.00 onda 63.18
+REDE dono t=1600 7c233cd2 pos 1936.47 37.93 72.81 prumo 0.999 agua 0.00 onda 63.96
+NAVIOS 1600 pos 1956.4 63.83 65.2 rumo -60 vel 1.62 prumo 1.000 calado 6.07 fundo 25 agua 0.00 gente 15 postos 16 simulados 1 humor MANUAL alvo - custo 724
+REDE dono t=1620 4af3bce3 pos 1956.58 63.82 65.39 prumo 1.000 agua 0.00 onda 62.95
+REDE dono t=1620 6ff9b00f pos 1961.09 63.22 30.42 prumo 1.000 agua 45.00 onda 62.96
+REDE dono t=1620 3369ee82 pos 1929.31 64.19 83.28 prumo 0.989 agua 0.00 onda 63.23
+REDE dono t=1620 7c233cd2 pos 1936.50 37.69 72.82 prumo 0.998 agua 0.00 onda 63.08
+REDE dono t=1640 4af3bce3 pos 1957.88 63.83 66.36 prumo 1.000 agua 0.00 onda 63.26
+REDE dono t=1640 6ff9b00f pos 1960.50 63.25 30.32 prumo 0.997 agua 45.00 onda 62.95
+REDE dono t=1640 3369ee82 pos 1928.70 63.65 83.28 prumo 0.992 agua 0.00 onda 62.99
+REDE dono t=1640 7c233cd2 pos 1936.34 37.34 72.83 prumo 0.993 agua 0.00 onda 62.92
+REDE dono t=1660 4af3bce3 pos 1959.19 63.84 67.33 prumo 1.000 agua 0.00 onda 63.35
+REDE dono t=1660 6ff9b00f pos 1959.65 63.75 30.07 prumo 0.987 agua 45.00 onda 63.59
+REDE dono t=1660 3369ee82 pos 1927.80 63.93 83.18 prumo 0.988 agua 0.00 onda 62.95
+REDE dono t=1660 7c233cd2 pos 1936.14 37.93 72.86 prumo 0.998 agua 0.00 onda 63.67
+REDE dono t=1680 4af3bce3 pos 1960.52 63.83 68.33 prumo 1.000 agua 0.00 onda 63.08
+REDE dono t=1680 6ff9b00f pos 1958.86 63.78 30.03 prumo 0.994 agua 45.00 onda 63.78
+REDE dono t=1680 3369ee82 pos 1926.61 64.36 82.96 prumo 0.972 agua 0.00 onda 63.71
+REDE dono t=1680 7c233cd2 pos 1936.28 38.55 73.42 prumo 0.996 agua 0.00 onda 63.19
+REDE dono t=1700 4af3bce3 pos 1961.81 63.84 69.30 prumo 1.000 agua 0.00 onda 63.50
+REDE dono t=1700 6ff9b00f pos 1958.41 63.27 30.13 prumo 0.998 agua 45.00 onda 62.93
+REDE dono t=1700 3369ee82 pos 1925.80 64.12 82.88 prumo 0.992 agua 0.00 onda 63.51
+REDE dono t=1700 7c233cd2 pos 1936.25 38.34 73.64 prumo 0.969 agua 0.00 onda 62.96
+NAVIOS 1700 pos 1962.9 63.80 70.1 rumo -60 vel 1.62 prumo 1.000 calado 6.26 fundo 25 agua 0.00 gente 15 postos 16 simulados 1 humor MANUAL alvo - custo 794
+REDE dono t=1720 4af3bce3 pos 1963.13 63.78 70.27 prumo 1.000 agua 0.00 onda 63.28
+REDE dono t=1720 6ff9b00f pos 1957.95 63.15 30.06 prumo 1.000 agua 45.00 onda 62.92
+REDE dono t=1720 3369ee82 pos 1925.30 63.61 82.94 prumo 0.994 agua 0.00 onda 62.90
+REDE dono t=1720 7c233cd2 pos 1936.18 38.32 73.63 prumo 0.994 agua 0.00 onda 63.59
+REDE dono t=1740 4af3bce3 pos 1964.44 63.78 71.24 prumo 1.000 agua 0.00 onda 63.36
+REDE dono t=1740 6ff9b00f pos 1957.19 63.55 29.90 prumo 0.994 agua 45.00 onda 63.73
+REDE dono t=1740 3369ee82 pos 1924.29 64.11 82.70 prumo 0.973 agua 0.00 onda 63.17
+REDE dono t=1740 7c233cd2 pos 1936.18 38.33 73.66 prumo 0.994 agua 0.00 onda 62.94
+REDE dono t=1760 4af3bce3 pos 1965.76 63.82 72.18 prumo 1.000 agua 0.00 onda 62.93
+REDE dono t=1760 6ff9b00f pos 1956.45 63.76 29.75 prumo 0.999 agua 45.00 onda 63.36
+REDE dono t=1760 3369ee82 pos 1923.11 64.81 82.17 prumo 0.973 agua 0.00 onda 64.78
+REDE dono t=1760 7c233cd2 pos 1936.03 38.75 74.42 prumo 0.960 agua 0.00 onda 63.39
+REDE dono t=1780 4af3bce3 pos 1967.07 63.88 73.10 prumo 1.000 agua 0.00 onda 63.95
+REDE dono t=1780 6ff9b00f pos 1956.06 63.39 29.69 prumo 0.998 agua 45.00 onda 63.04
+REDE dono t=1780 3369ee82 pos 1922.40 63.84 82.04 prumo 0.979 agua 0.00 onda 62.91
+REDE dono t=1780 7c233cd2 pos 1935.15 38.33 74.48 prumo 0.992 agua 0.00 onda 63.33
+REDE dono t=1800 4af3bce3 pos 1968.48 63.78 74.12 prumo 1.000 agua 0.00 onda 62.92
+REDE dono t=1800 6ff9b00f pos 1955.55 63.22 29.68 prumo 1.000 agua 45.00 onda 63.12
+REDE dono t=1800 3369ee82 pos 1921.71 63.76 82.00 prumo 0.997 agua 0.00 onda 62.93
+REDE dono t=1800 7c233cd2 pos 1935.15 38.38 74.48 prumo 0.999 agua 0.00 onda 63.01
+REDE dono t=1820 4af3bce3 pos 1970.33 63.77 75.41 prumo 1.000 agua 0.00 onda 62.93
+REDE dono t=1820 6ff9b00f pos 1954.71 63.57 29.46 prumo 0.992 agua 45.00 onda 62.96
+REDE dono t=1820 3369ee82 pos 1920.65 64.26 81.68 prumo 0.991 agua 0.00 onda 63.97
+REDE dono t=1820 7c233cd2 pos 1934.89 39.36 75.16 prumo 0.900 agua 0.00 onda 62.97
+REDE dono t=1840 4af3bce3 pos 1972.32 63.95 76.74 prumo 1.000 agua 0.00 onda 64.04
+REDE dono t=1840 6ff9b00f pos 1953.99 63.67 29.20 prumo 0.998 agua 45.00 onda 63.50
+REDE dono t=1840 3369ee82 pos 1920.02 64.32 81.55 prumo 0.997 agua 0.00 onda 63.12
+REDE dono t=1840 7c233cd2 pos 1934.63 39.36 75.35 prumo 0.900 agua 0.00 onda 64.02
+REDE dono t=1860 4af3bce3 pos 1974.20 63.89 78.03 prumo 0.999 agua 0.00 onda 62.92
+REDE dono t=1860 6ff9b00f pos 1953.47 63.31 29.18 prumo 1.000 agua 45.00 onda 63.26
+REDE dono t=1860 3369ee82 pos 1919.58 63.84 81.47 prumo 0.990 agua 0.00 onda 63.01
+REDE dono t=1860 7c233cd2 pos 1934.50 39.36 75.43 prumo 0.900 agua 0.00 onda 62.98
+REDE dono t=1880 4af3bce3 pos 1976.13 63.78 79.37 prumo 0.999 agua 0.00 onda 63.24
+REDE dono t=1880 6ff9b00f pos 1952.69 63.48 29.12 prumo 0.990 agua 45.00 onda 62.92
+REDE dono t=1880 3369ee82 pos 1918.99 63.73 81.45 prumo 0.998 agua 0.00 onda 63.00
+REDE dono t=1880 7c233cd2 pos 1934.12 39.36 75.32 prumo 0.900 agua 0.00 onda 62.91
+REDE dono t=1900 4af3bce3 pos 1978.11 63.95 80.68 prumo 0.999 agua 0.00 onda 63.03
+REDE dono t=1900 6ff9b00f pos 1951.89 63.58 29.01 prumo 0.997 agua 45.00 onda 63.55
+REDE dono t=1900 3369ee82 pos 1918.39 64.01 81.40 prumo 0.996 agua 0.00 onda 63.35
+REDE dono t=1900 7c233cd2 pos 1934.01 39.36 75.35 prumo 0.900 agua 0.00 onda 63.64
+REDE dono t=1920 4af3bce3 pos 1980.05 64.00 81.89 prumo 0.999 agua 0.00 onda 64.51
+REDE dono t=1920 6ff9b00f pos 1951.40 63.35 29.01 prumo 0.999 agua 45.00 onda 63.42
+REDE dono t=1920 3369ee82 pos 1917.84 63.91 81.27 prumo 0.994 agua 0.00 onda 63.04
+REDE dono t=1920 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 63.77
+NAVIOS rede convidado a bordo true rumo -62
+REDE dono t=1940 4af3bce3 pos 1982.01 63.82 83.09 prumo 0.998 agua 0.00 onda 62.90
+REDE dono t=1940 6ff9b00f pos 1950.80 63.42 29.00 prumo 0.998 agua 45.00 onda 62.91
+REDE dono t=1940 3369ee82 pos 1916.85 64.28 81.00 prumo 0.990 agua 0.00 onda 63.45
+REDE dono t=1940 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 62.91
+NAVIOS rede leme: timao na mao true rolamento true/2.5/4 rumo -63 a bordo true vel 1.1086587374420354
+REDE dono t=1960 4af3bce3 pos 1984.15 63.85 84.32 prumo 0.999 agua 0.00 onda 64.09
+REDE dono t=1960 6ff9b00f pos 1949.95 63.53 28.96 prumo 0.991 agua 45.00 onda 63.88
+REDE dono t=1960 3369ee82 pos 1915.88 64.06 80.97 prumo 0.999 agua 0.00 onda 63.43
+REDE dono t=1960 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 63.57
+REDE dono t=1980 4af3bce3 pos 1986.26 64.03 85.50 prumo 0.999 agua 0.00 onda 63.20
+REDE dono t=1980 6ff9b00f pos 1949.38 63.46 28.90 prumo 0.998 agua 45.00 onda 63.13
+REDE dono t=1980 3369ee82 pos 1915.19 63.64 81.03 prumo 0.996 agua 0.00 onda 62.93
+REDE dono t=1980 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 62.95
+REDE dono t=2000 4af3bce3 pos 1988.15 63.90 86.77 prumo 0.997 agua 0.00 onda 63.27
+REDE dono t=2000 6ff9b00f pos 1948.91 63.29 28.88 prumo 1.000 agua 45.00 onda 62.91
+REDE dono t=2000 3369ee82 pos 1914.42 63.77 80.83 prumo 0.995 agua 0.00 onda 62.94
+REDE dono t=2000 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 62.96
+NAVIOS rede leme: timao na mao true rolamento true/2.5/4 rumo -55 a bordo true vel 2.5759938774062765
+REDE dono t=2020 4af3bce3 pos 1990.14 63.81 88.36 prumo 0.998 agua 0.00 onda 62.91
+REDE dono t=2020 6ff9b00f pos 1947.81 63.84 28.63 prumo 0.959 agua 45.00 onda 64.13
+REDE dono t=2020 3369ee82 pos 1913.38 64.21 80.51 prumo 0.987 agua 0.00 onda 63.29
+REDE dono t=2020 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 64.74
+REDE dono t=2040 4af3bce3 pos 1991.91 63.98 90.17 prumo 0.997 agua 0.00 onda 63.68
+REDE dono t=2040 6ff9b00f pos 1946.70 63.92 28.43 prumo 0.996 agua 45.00 onda 63.61
+REDE dono t=2040 3369ee82 pos 1912.26 64.72 80.11 prumo 0.986 agua 0.00 onda 64.46
+REDE dono t=2040 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 62.90
+NAVIOS quadro: 112 em 34 s, mod 49.81 ms por quadro
+NAVIOS quadro   6.236 ms CanvasMesh.solve
+NAVIOS quadro   3.727 ms OceanEnvironment.computeChunkFactors
+NAVIOS quadro   3.270 ms GerstnerOcean.solveRestCoordinates
+NAVIOS quadro   2.662 ms LinePhysics$Span.solve
+NAVIOS quadro   2.510 ms RigRenderer.vertex
+NAVIOS quadro   2.282 ms HullInteriorQuery$RenderHulls.clip
+NAVIOS quadro   1.749 ms HullQuadClip.clip
+NAVIOS quadro   1.597 ms CanvasMesh.integrate
+NAVIOS quadro   1.217 ms OceanEnvironment.getWaveFactor
+NAVIOS quadro   1.141 ms ClientLevel.~filterAmbientWater
+NAVIOS quadro   0.989 ms AnchorRenderer.render
+NAVIOS quadro   0.989 ms Level.~oceanWaveFluidState
+NAVIOS quadro   0.989 ms OceanRenderer.sampleWaterLight
+NAVIOS quadro   0.989 ms TrailField.dab
+NAVIOS quadro   16.199 ms OceanRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   14.982 ms RigRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
+NAVIOS quadro   3.574 ms Level.getFluidState <- ClientLevel.mixinextras$bridge$getFluidState$133
+NAVIOS quadro   2.586 ms SableSeasClient.onClientTick <- ConsumerEventHandler.invoke
+NAVIOS quadro   2.358 ms HullClippedQuadConsumer.setUv2 <- VertexConsumer.setLight
+NAVIOS quadro   1.217 ms ClientLevel.~filterAmbientWater <- ClientLevel.doAnimateTick
+NAVIOS quadro   1.217 ms FloodRenderer.onRenderLevelStage <- ConsumerEventHandler.invoke
+NAVIOS quadro   0.989 ms AnchorRenderer.render <- BlockEntityRenderDispatcher.setupAndRender
+NAVIOS quadro   0.989 ms OceanTrails.lambda$tick$0 <- Collection.removeIf
+NAVIOS quadro   0.837 ms ClientLevel.~filterWaterBlockEffects <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.761 ms ClientLevel.~skipEmptyBiomeAmbience <- ClientLevel.doAnimateTick
+NAVIOS quadro   0.456 ms ShipWindowViewRenderer.lambda$render$0 <- ReferencePipeline$2$1.accept
+NAVIOS quadro   0.304 ms AnchorBlockEntity.tick <- LevelChunk$BoundTickingBlockEntity.tick
+NAVIOS quadro   0.304 ms Camera.~injectWaveFluidInCamera <- Camera.getFluidInCamera
+REDE dono t=2060 4af3bce3 pos 1993.27 63.97 92.09 prumo 0.995 agua 0.00 onda 63.43
+REDE dono t=2060 6ff9b00f pos 1946.30 63.11 28.56 prumo 0.994 agua 45.00 onda 62.91
+REDE dono t=2060 3369ee82 pos 1911.57 63.78 80.09 prumo 0.990 agua 0.00 onda 62.92
+REDE dono t=2060 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 62.92
+NAVIOS rede leme: timao na mao true rolamento true/0.0/4 rumo -35 a bordo true vel 2.6259294894373295
+REDE dono t=2080 4af3bce3 pos 1994.43 63.79 94.37 prumo 0.994 agua 0.00 onda 62.90
+REDE dono t=2080 6ff9b00f pos 1945.60 63.35 28.47 prumo 0.989 agua 45.00 onda 62.97
+REDE dono t=2080 3369ee82 pos 1910.87 63.61 80.03 prumo 0.997 agua 0.00 onda 62.91
+REDE dono t=2080 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 64.14
+REDE dono t=2100 4af3bce3 pos 1995.29 63.91 96.98 prumo 0.992 agua 0.00 onda 63.67
+REDE dono t=2100 6ff9b00f pos 1944.45 64.11 28.14 prumo 0.957 agua 45.00 onda 64.11
+REDE dono t=2100 3369ee82 pos 1909.83 64.13 79.74 prumo 0.987 agua 0.00 onda 63.13
+REDE dono t=2100 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 63.16
+REDE dono t=2120 4af3bce3 pos 1995.77 63.96 99.75 prumo 0.990 agua 0.00 onda 64.10
+REDE dono t=2120 6ff9b00f pos 1943.61 63.92 27.94 prumo 0.991 agua 45.00 onda 63.56
+REDE dono t=2120 3369ee82 pos 1908.93 64.63 79.32 prumo 0.975 agua 0.00 onda 64.42
+REDE dono t=2120 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 63.24
+NAVIOS rede leme: timao na mao true rolamento true/0.0/4 rumo -12 a bordo true vel 2.968058431064468
+REDE dono t=2140 4af3bce3 pos 1995.87 63.82 102.68 prumo 0.986 agua 0.00 onda 62.90
+REDE dono t=2140 6ff9b00f pos 1943.36 63.04 28.09 prumo 0.992 agua 45.00 onda 62.91
+REDE dono t=2140 3369ee82 pos 1908.22 64.44 79.02 prumo 0.984 agua 0.00 onda 63.00
+REDE dono t=2140 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 62.93
+REDE dono t=2160 4af3bce3 pos 1995.39 63.98 105.81 prumo 0.982 agua 0.00 onda 63.83
+REDE dono t=2160 6ff9b00f pos 1942.53 63.38 27.97 prumo 0.994 agua 45.00 onda 63.01
+REDE dono t=2160 3369ee82 pos 1907.38 63.62 79.07 prumo 0.994 agua 0.00 onda 62.91
+REDE dono t=2160 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 62.91
+REDE dono t=2180 4af3bce3 pos 1994.47 64.08 109.08 prumo 0.982 agua 0.00 onda 63.56
+REDE dono t=2180 6ff9b00f pos 1941.74 63.68 27.81 prumo 0.999 agua 45.00 onda 63.56
+REDE dono t=2180 3369ee82 pos 1906.44 63.81 78.90 prumo 0.996 agua 0.00 onda 64.01
+REDE dono t=2180 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 64.59
+NAVIOS rede leme: timao na mao true rolamento true/0.0/4 rumo 15 a bordo true vel 3.63984462508282
+REDE dono t=2200 4af3bce3 pos 1993.13 63.72 112.42 prumo 0.982 agua 0.00 onda 62.91
+REDE dono t=2200 6ff9b00f pos 1941.31 63.62 27.69 prumo 0.998 agua 45.00 onda 63.28
+REDE dono t=2200 3369ee82 pos 1905.63 63.90 78.76 prumo 0.995 agua 0.00 onda 62.91
+REDE dono t=2200 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 63.01
+REDE dono t=2220 4af3bce3 pos 1990.74 63.87 115.66 prumo 0.969 agua 0.00 onda 63.04
+REDE dono t=2220 6ff9b00f pos 1940.59 63.59 27.64 prumo 0.996 agua 45.00 onda 63.30
+REDE dono t=2220 3369ee82 pos 1904.55 64.47 78.36 prumo 0.986 agua 0.00 onda 63.17
+REDE dono t=2220 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 62.91
+REDE dono t=2240 4af3bce3 pos 1987.48 64.25 118.72 prumo 0.964 agua 0.00 onda 64.28
+REDE dono t=2240 6ff9b00f pos 1939.78 63.37 27.68 prumo 0.999 agua 45.00 onda 63.17
+REDE dono t=2240 3369ee82 pos 1903.40 64.72 77.91 prumo 0.995 agua 0.00 onda 64.41
+REDE dono t=2240 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 62.97
+NAVIOS rede leme: timao na mao true rolamento true/0.0/4 rumo 48 a bordo true vel 4.947750540765792
+REDE dono t=2260 4af3bce3 pos 1983.63 64.01 121.78 prumo 0.975 agua 0.00 onda 63.53
+REDE dono t=2260 6ff9b00f pos 1939.25 63.17 27.65 prumo 0.998 agua 45.00 onda 62.92
+REDE dono t=2260 3369ee82 pos 1902.69 63.63 78.05 prumo 0.986 agua 0.00 onda 62.92
+REDE dono t=2260 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 63.48
+REDE dono t=2280 4af3bce3 pos 1978.94 63.72 124.23 prumo 0.979 agua 0.00 onda 63.03
+REDE dono t=2280 6ff9b00f pos 1938.60 63.30 27.52 prumo 0.995 agua 45.00 onda 62.99
+REDE dono t=2280 3369ee82 pos 1901.99 63.62 78.01 prumo 0.997 agua 0.00 onda 62.90
+REDE dono t=2280 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 63.77
+REDE dono t=2300 4af3bce3 pos 1973.73 63.66 125.68 prumo 0.980 agua 0.00 onda 62.94
+REDE dono t=2300 6ff9b00f pos 1937.37 64.23 27.07 prumo 0.946 agua 45.00 onda 63.85
+REDE dono t=2300 3369ee82 pos 1901.00 64.20 77.68 prumo 0.994 agua 0.00 onda 63.44
+REDE dono t=2300 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 62.99
+NAVIOS rede leme: timao na mao true rolamento true/0.0/4 rumo 88 a bordo true vel 5.375371419488925
+REDE dono t=2320 4af3bce3 pos 1968.37 63.86 125.94 prumo 0.980 agua 0.00 onda 62.95
+REDE dono t=2320 6ff9b00f pos 1936.16 64.16 26.74 prumo 0.997 agua 45.00 onda 64.09
+REDE dono t=2320 3369ee82 pos 1900.05 64.75 77.42 prumo 0.999 agua 0.00 onda 64.45
+REDE dono t=2320 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 62.92
+REDE dono t=2340 4af3bce3 pos 1963.02 63.96 125.22 prumo 0.983 agua 0.00 onda 63.06
+REDE dono t=2340 6ff9b00f pos 1935.72 62.94 26.92 prumo 0.990 agua 45.00 onda 62.91
+REDE dono t=2340 3369ee82 pos 1899.38 64.24 77.42 prumo 0.985 agua 0.00 onda 62.97
+REDE dono t=2340 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 62.94
+REDE dono t=2360 4af3bce3 pos 1957.89 63.93 123.54 prumo 0.986 agua 0.00 onda 63.38
+REDE dono t=2360 6ff9b00f pos 1934.99 63.22 26.82 prumo 0.994 agua 45.00 onda 62.90
+REDE dono t=2360 3369ee82 pos 1898.80 63.54 77.47 prumo 0.987 agua 0.00 onda 62.94
+REDE dono t=2360 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 64.59
+NAVIOS rede leme: timao na mao true rolamento true/0.0/4 rumo 122 a bordo true vel 5.287444605467411
+REDE dono t=2380 4af3bce3 pos 1953.20 63.90 121.11 prumo 0.992 agua 0.00 onda 63.66
+REDE dono t=2380 6ff9b00f pos 1933.93 64.03 26.49 prumo 0.962 agua 45.00 onda 64.01
+REDE dono t=2380 3369ee82 pos 1897.94 63.55 77.35 prumo 0.996 agua 0.00 onda 62.91
+REDE dono t=2380 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 62.97
+REDE dono t=2400 4af3bce3 pos 1949.10 63.89 118.10 prumo 0.997 agua 0.00 onda 63.90
+REDE dono t=2400 6ff9b00f pos 1932.91 64.40 26.14 prumo 0.999 agua 45.00 onda 64.37
+REDE dono t=2400 3369ee82 pos 1897.06 64.13 76.84 prumo 0.987 agua 0.00 onda 63.56
+REDE dono t=2400 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 62.91
+REDE dono t=2420 4af3bce3 pos 1945.72 63.87 114.59 prumo 1.000 agua 0.00 onda 64.13
+REDE dono t=2420 6ff9b00f pos 1932.52 63.26 26.27 prumo 0.975 agua 45.00 onda 62.91
+REDE dono t=2420 3369ee82 pos 1896.13 64.79 76.28 prumo 0.990 agua 0.00 onda 64.04
+REDE dono t=2420 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 63.30
+NAVIOS rede leme: timao na mao true rolamento true/0.0/4 rumo 155 a bordo true vel 4.630453028864599
+REDE dono t=2440 4af3bce3 pos 1943.09 63.83 110.78 prumo 0.999 agua 0.00 onda 64.39
+REDE dono t=2440 6ff9b00f pos 1931.78 63.17 26.25 prumo 0.999 agua 45.00 onda 62.99
+REDE dono t=2440 3369ee82 pos 1895.53 64.08 76.21 prumo 0.982 agua 0.00 onda 63.02
+REDE dono t=2440 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 63.47
+REDE dono t=2460 4af3bce3 pos 1941.22 63.80 106.83 prumo 0.997 agua 0.00 onda 64.44
+REDE dono t=2460 6ff9b00f pos 1930.96 63.41 26.10 prumo 1.000 agua 45.00 onda 63.34
+REDE dono t=2460 3369ee82 pos 1895.08 63.45 76.18 prumo 0.990 agua 0.00 onda 62.96
+REDE dono t=2460 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 63.28
+REDE dono t=2480 4af3bce3 pos 1940.13 63.77 102.90 prumo 0.995 agua 0.00 onda 63.50
+REDE dono t=2480 6ff9b00f pos 1930.31 63.59 25.87 prumo 0.996 agua 45.00 onda 62.94
+REDE dono t=2480 3369ee82 pos 1894.43 63.55 76.01 prumo 0.994 agua 0.00 onda 62.92
+REDE dono t=2480 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 63.54
+NAVIOS rede leme: timao na mao true rolamento true/0.0/4 rumo -175 a bordo true vel 3.8642435634238015
+REDE dono t=2500 4af3bce3 pos 1939.74 63.68 99.05 prumo 0.993 agua 0.00 onda 62.93
+REDE dono t=2500 6ff9b00f pos 1929.35 64.14 25.42 prumo 0.980 agua 45.00 onda 64.23
+REDE dono t=2500 3369ee82 pos 1893.81 64.09 75.63 prumo 0.992 agua 0.00 onda 63.51
+REDE dono t=2500 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 62.90
+REDE dono t=2520 4af3bce3 pos 1939.80 63.69 95.32 prumo 0.982 agua 0.00 onda 62.91
+REDE dono t=2520 6ff9b00f pos 1928.36 63.62 25.36 prumo 0.993 agua 45.00 onda 63.19
+REDE dono t=2520 3369ee82 pos 1893.02 64.68 75.04 prumo 0.993 agua 0.00 onda 63.86
+REDE dono t=2520 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 63.51
 NAVIOS rede fim
-[23:10:50] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
-[23:10:51] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
-[23:10:52] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
-[23:10:52] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
-[23:10:52] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
-[23:10:52] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
-[23:10:52] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
-[23:10:52] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
-[23:10:52] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
-[23:10:52] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
-[23:10:52] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
-[23:10:53] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
-[23:11:21] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
-REDE convidado entrou em 1120
-REDE convidado t=1120 27c2366e pos 1924.72 63.76 41.90 prumo 1.000 agua 0.00 onda 62.95
-REDE convidado t=1180 27c2366e pos 1928.12 63.79 44.32 prumo 0.999 agua 0.00 onda 62.92
-REDE convidado t=1180 8f89fcaf pos 1956.94 63.81 22.35 prumo 0.996 agua 0.00 onda 63.77
-REDE convidado t=1180 76ee7dad pos 1927.25 64.08 76.29 prumo 0.993 agua 0.00 onda 63.08
-REDE convidado t=1200 27c2366e pos 1929.10 63.73 45.04 prumo 1.000 agua 0.00 onda 63.03
-REDE convidado t=1200 8f89fcaf pos 1956.48 63.42 22.33 prumo 0.999 agua 0.00 onda 62.91
-REDE convidado t=1200 76ee7dad pos 1926.74 63.78 76.32 prumo 1.000 agua 0.00 onda 62.90
-REDE convidado t=1200 02523258 pos 1926.93 64.30 65.58 prumo 1.000 agua 0.00 onda 63.36
-REDE convidado t=1220 27c2366e pos 1930.66 64.01 46.15 prumo 1.000 agua 0.00 onda 62.93
-REDE convidado t=1220 8f89fcaf pos 1955.45 63.92 22.07 prumo 0.978 agua 0.00 onda 62.91
-REDE convidado t=1220 76ee7dad pos 1925.51 64.13 76.12 prumo 0.990 agua 0.00 onda 63.02
-REDE convidado t=1220 02523258 pos 1925.54 62.41 65.12 prumo 0.946 agua 0.00 onda 62.93
-REDE convidado t=1240 27c2366e pos 1931.48 64.02 46.73 prumo 1.000 agua 0.00 onda 64.29
-REDE convidado t=1240 8f89fcaf pos 1954.77 64.46 21.82 prumo 0.963 agua 45.00 onda 63.89
-REDE convidado t=1240 76ee7dad pos 1924.94 64.47 75.95 prumo 0.994 agua 0.00 onda 63.66
-REDE convidado t=1240 02523258 pos 1924.87 58.50 64.92 prumo 0.883 agua 0.00 onda 62.93
-REDE convidado t=1260 27c2366e pos 1932.48 63.88 47.48 prumo 0.999 agua 0.00 onda 62.91
-REDE convidado t=1260 8f89fcaf pos 1953.95 64.57 21.52 prumo 0.990 agua 45.00 onda 64.10
-REDE convidado t=1260 76ee7dad pos 1924.39 64.61 75.73 prumo 0.998 agua 0.00 onda 63.38
-REDE convidado t=1260 02523258 pos 1924.47 52.11 64.80 prumo 0.998 agua 0.00 onda 62.96
-REDE convidado t=1260 27c2366e pos 1932.87 63.81 47.78 prumo 0.999 agua 0.00 onda 62.91
-REDE convidado t=1260 8f89fcaf pos 1953.68 64.38 21.43 prumo 1.000 agua 45.00 onda 64.21
-REDE convidado t=1260 76ee7dad pos 1924.19 64.54 75.67 prumo 0.999 agua 0.00 onda 63.37
-REDE convidado t=1260 02523258 pos 1924.38 49.25 64.77 prumo 0.978 agua 0.00 onda 62.97
-REDE convidado t=1280 27c2366e pos 1934.20 63.76 48.76 prumo 1.000 agua 0.00 onda 62.94
-REDE convidado t=1280 8f89fcaf pos 1953.36 63.17 21.52 prumo 0.982 agua 45.00 onda 62.93
-REDE convidado t=1280 76ee7dad pos 1923.46 64.04 75.73 prumo 0.999 agua 0.00 onda 63.35
-REDE convidado t=1280 02523258 pos 1924.19 38.29 64.71 prumo 0.988 agua 0.00 onda 63.97
-REDE convidado t=1280 27c2366e pos 1934.83 63.88 49.20 prumo 1.000 agua 0.00 onda 62.93
-REDE convidado t=1280 8f89fcaf pos 1953.14 63.02 21.53 prumo 1.000 agua 45.00 onda 62.93
-REDE convidado t=1280 76ee7dad pos 1923.09 63.93 75.78 prumo 0.998 agua 0.00 onda 63.33
-REDE convidado t=1280 02523258 pos 1923.82 38.33 64.71 prumo 0.988 agua 0.00 onda 63.91
-REDE convidado t=1300 27c2366e pos 1935.21 63.94 49.46 prumo 1.000 agua 0.00 onda 63.71
-REDE convidado t=1300 8f89fcaf pos 1952.91 63.15 21.49 prumo 0.997 agua 45.01 onda 62.91
-REDE convidado t=1300 76ee7dad pos 1922.91 63.90 75.78 prumo 0.998 agua 0.00 onda 63.02
-REDE convidado t=1300 02523258 pos 1923.60 38.33 64.68 prumo 0.988 agua 0.00 onda 63.19
-REDE convidado t=1320 27c2366e pos 1936.50 64.02 50.37 prumo 1.000 agua 0.00 onda 63.07
-REDE convidado t=1320 8f89fcaf pos 1952.08 63.71 21.25 prumo 0.988 agua 44.98 onda 63.40
-REDE convidado t=1320 76ee7dad pos 1922.45 63.60 75.77 prumo 0.995 agua 0.00 onda 62.90
-REDE convidado t=1320 02523258 pos 1923.41 38.33 64.55 prumo 0.988 agua 0.00 onda 63.16
-REDE convidado t=1320 27c2366e pos 1936.91 63.98 50.67 prumo 0.999 agua 0.00 onda 62.94
-REDE convidado t=1320 8f89fcaf pos 1951.88 63.79 21.18 prumo 0.995 agua 45.02 onda 63.38
-REDE convidado t=1320 76ee7dad pos 1922.31 63.61 75.76 prumo 0.993 agua 0.00 onda 62.90
-REDE convidado t=1320 02523258 pos 1923.34 38.33 64.54 prumo 0.988 agua 0.00 onda 63.16
-REDE convidado t=1340 27c2366e pos 1937.88 63.80 51.39 prumo 0.999 agua 0.00 onda 63.02
-REDE convidado t=1340 8f89fcaf pos 1951.52 63.80 21.04 prumo 0.991 agua 45.01 onda 63.88
-REDE convidado t=1340 76ee7dad pos 1921.84 63.99 75.66 prumo 0.975 agua 0.00 onda 63.82
-REDE convidado t=1340 02523258 pos 1923.04 38.33 64.47 prumo 0.988 agua 0.00 onda 62.93
-REDE convidado t=1360 27c2366e pos 1939.28 63.89 52.41 prumo 1.000 agua 0.00 onda 62.92
-REDE convidado t=1360 8f89fcaf pos 1950.99 63.68 20.97 prumo 0.999 agua 44.99 onda 62.99
-REDE convidado t=1360 76ee7dad pos 1920.92 64.94 75.38 prumo 0.958 agua 0.00 onda 64.05
-REDE convidado t=1360 02523258 pos 1922.68 38.33 64.38 prumo 0.988 agua 0.00 onda 62.91
-REDE convidado t=1380 27c2366e pos 1940.53 64.05 53.29 prumo 1.000 agua 0.00 onda 65.13
-REDE convidado t=1380 8f89fcaf pos 1950.17 63.55 21.03 prumo 0.995 agua 45.00 onda 63.55
-REDE convidado t=1380 76ee7dad pos 1920.39 64.11 75.35 prumo 0.999 agua 0.00 onda 62.96
-REDE convidado t=1380 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 65.30
-REDE convidado t=1400 27c2366e pos 1941.86 63.98 54.28 prumo 0.999 agua 0.00 onda 62.90
-REDE convidado t=1400 8f89fcaf pos 1949.70 63.14 21.10 prumo 0.995 agua 45.01 onda 62.93
-REDE convidado t=1400 76ee7dad pos 1920.06 63.46 75.49 prumo 0.999 agua 0.00 onda 62.91
-REDE convidado t=1400 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 62.92
-REDE convidado t=1420 27c2366e pos 1943.14 63.80 55.26 prumo 1.000 agua 0.00 onda 63.49
-REDE convidado t=1420 8f89fcaf pos 1949.23 63.16 21.03 prumo 0.997 agua 45.00 onda 62.90
-REDE convidado t=1420 76ee7dad pos 1919.27 63.95 75.32 prumo 0.982 agua 0.00 onda 62.92
-REDE convidado t=1420 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 62.90
-REDE convidado t=1420 27c2366e pos 1943.27 63.80 55.37 prumo 1.000 agua 0.00 onda 63.60
-REDE convidado t=1420 8f89fcaf pos 1949.14 63.23 21.00 prumo 0.994 agua 44.99 onda 62.90
-REDE convidado t=1420 76ee7dad pos 1919.15 64.04 75.28 prumo 0.978 agua 0.00 onda 62.92
-REDE convidado t=1420 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 62.90
-REDE convidado t=1440 27c2366e pos 1944.36 63.95 56.18 prumo 1.000 agua 0.00 onda 62.96
-REDE convidado t=1440 8f89fcaf pos 1948.13 64.16 20.60 prumo 0.934 agua 44.99 onda 64.24
-REDE convidado t=1440 76ee7dad pos 1918.14 64.72 74.93 prumo 0.961 agua 0.00 onda 64.72
-REDE convidado t=1440 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 64.14
-REDE convidado t=1440 27c2366e pos 1944.47 63.97 56.26 prumo 1.000 agua 0.00 onda 62.96
-REDE convidado t=1440 8f89fcaf pos 1948.01 64.26 20.56 prumo 0.927 agua 45.00 onda 64.13
-REDE convidado t=1440 76ee7dad pos 1918.04 64.77 74.89 prumo 0.962 agua 0.00 onda 64.71
-REDE convidado t=1440 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 64.14
-REDE convidado t=1460 27c2366e pos 1945.90 64.04 57.32 prumo 1.000 agua 0.00 onda 64.33
-REDE convidado t=1460 8f89fcaf pos 1946.59 64.60 20.10 prumo 0.982 agua 44.99 onda 64.95
-REDE convidado t=1460 76ee7dad pos 1917.09 64.39 74.61 prumo 0.995 agua 0.00 onda 63.16
-REDE convidado t=1460 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.01
-REDE convidado t=1460 27c2366e pos 1946.11 64.02 57.48 prumo 0.999 agua 0.00 onda 64.38
-REDE convidado t=1460 8f89fcaf pos 1946.44 64.41 20.07 prumo 0.995 agua 45.00 onda 65.03
-REDE convidado t=1460 76ee7dad pos 1917.01 64.18 74.62 prumo 0.994 agua 0.00 onda 63.17
-REDE convidado t=1460 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.01
-REDE convidado t=1480 27c2366e pos 1947.35 63.82 58.41 prumo 0.999 agua 0.00 onda 62.90
-REDE convidado t=1480 8f89fcaf pos 1946.13 63.10 20.23 prumo 0.974 agua 45.00 onda 62.90
-REDE convidado t=1480 76ee7dad pos 1916.51 63.62 74.75 prumo 0.999 agua 0.00 onda 62.93
-REDE convidado t=1480 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.45
-REDE convidado t=1500 27c2366e pos 1948.45 63.80 59.25 prumo 1.000 agua 0.00 onda 63.14
-REDE convidado t=1500 8f89fcaf pos 1945.77 63.03 20.25 prumo 1.000 agua 44.99 onda 62.91
-REDE convidado t=1500 76ee7dad pos 1915.83 63.70 74.72 prumo 0.998 agua 0.00 onda 63.11
-REDE convidado t=1500 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.49
-REDE convidado t=1520 27c2366e pos 1949.74 63.95 60.21 prumo 1.000 agua 0.00 onda 63.37
-REDE convidado t=1520 8f89fcaf pos 1944.99 63.85 20.01 prumo 0.983 agua 45.02 onda 63.92
-REDE convidado t=1520 76ee7dad pos 1915.09 63.90 74.60 prumo 0.993 agua 0.00 onda 62.96
-REDE convidado t=1520 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 62.90
-REDE convidado t=1520 27c2366e pos 1949.82 63.96 60.28 prumo 1.000 agua 0.00 onda 63.35
-REDE convidado t=1520 8f89fcaf pos 1944.94 63.91 19.99 prumo 0.982 agua 45.02 onda 63.90
-REDE convidado t=1520 76ee7dad pos 1915.04 63.92 74.58 prumo 0.992 agua 0.00 onda 62.96
-REDE convidado t=1520 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 62.90
-REDE convidado t=1540 27c2366e pos 1951.14 63.93 61.26 prumo 0.999 agua 0.00 onda 63.00
-REDE convidado t=1540 8f89fcaf pos 1944.27 64.34 19.68 prumo 0.997 agua 45.00 onda 63.68
-REDE convidado t=1540 76ee7dad pos 1914.26 64.30 74.33 prumo 0.985 agua 0.00 onda 63.68
-REDE convidado t=1540 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.99
-REDE convidado t=1560 27c2366e pos 1952.38 63.83 62.20 prumo 1.000 agua 0.00 onda 62.94
-REDE convidado t=1560 8f89fcaf pos 1944.07 63.38 19.79 prumo 0.984 agua 45.01 onda 63.13
-REDE convidado t=1560 76ee7dad pos 1913.40 64.16 74.25 prumo 0.996 agua 0.00 onda 63.30
-REDE convidado t=1560 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.58
-REDE convidado t=1560 27c2366e pos 1952.46 63.83 62.26 prumo 1.000 agua 0.00 onda 62.93
-REDE convidado t=1560 8f89fcaf pos 1944.04 63.33 19.80 prumo 0.987 agua 44.99 onda 63.13
-REDE convidado t=1560 76ee7dad pos 1913.35 64.14 74.26 prumo 0.996 agua 0.00 onda 63.30
-REDE convidado t=1560 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.58
-REDE convidado t=1580 27c2366e pos 1953.63 63.84 63.14 prumo 1.000 agua 0.00 onda 63.14
-REDE convidado t=1580 8f89fcaf pos 1943.41 63.22 19.78 prumo 0.999 agua 45.00 onda 62.96
-REDE convidado t=1580 76ee7dad pos 1912.68 63.87 74.37 prumo 1.000 agua 0.00 onda 63.18
-REDE convidado t=1580 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 62.93
-REDE convidado t=1600 27c2366e pos 1954.81 63.90 64.01 prumo 1.000 agua 0.00 onda 63.61
-REDE convidado t=1600 8f89fcaf pos 1942.86 63.19 19.77 prumo 0.999 agua 45.01 onda 62.93
-REDE convidado t=1600 76ee7dad pos 1912.20 63.56 74.44 prumo 0.998 agua 0.00 onda 62.91
-REDE convidado t=1600 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.26
-REDE convidado t=1620 27c2366e pos 1957.78 63.83 66.20 prumo 0.999 agua 0.00 onda 63.23
-REDE convidado t=1620 8f89fcaf pos 1941.73 64.01 19.34 prumo 0.981 agua 45.01 onda 63.12
-REDE convidado t=1620 76ee7dad pos 1910.68 64.53 73.92 prumo 0.982 agua 0.00 onda 63.24
-REDE convidado t=1620 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 62.91
-REDE convidado t=1640 27c2366e pos 1958.40 63.83 66.63 prumo 0.999 agua 0.00 onda 63.01
-REDE convidado t=1640 8f89fcaf pos 1941.46 64.13 19.25 prumo 0.984 agua 45.00 onda 63.68
-REDE convidado t=1640 76ee7dad pos 1910.39 64.56 73.83 prumo 0.990 agua 0.00 onda 63.82
-REDE convidado t=1640 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 64.03
-REDE convidado t=1660 27c2366e pos 1960.12 63.84 67.81 prumo 0.999 agua 0.00 onda 63.56
-REDE convidado t=1660 8f89fcaf pos 1940.80 63.81 19.24 prumo 0.995 agua 44.97 onda 63.64
-REDE convidado t=1660 76ee7dad pos 1909.77 64.07 73.88 prumo 0.998 agua 0.00 onda 63.01
-REDE convidado t=1660 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.06
-REDE convidado t=1660 27c2366e pos 1960.68 63.86 68.19 prumo 0.999 agua 0.00 onda 63.58
-REDE convidado t=1660 8f89fcaf pos 1940.63 63.62 19.29 prumo 0.997 agua 45.00 onda 63.63
-REDE convidado t=1660 76ee7dad pos 1909.61 63.94 73.91 prumo 0.998 agua 0.00 onda 63.01
-REDE convidado t=1660 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.06
-REDE convidado t=1680 27c2366e pos 1962.48 63.83 69.40 prumo 0.999 agua 0.00 onda 62.91
-REDE convidado t=1680 8f89fcaf pos 1940.28 63.08 19.40 prumo 0.995 agua 45.01 onda 62.91
-REDE convidado t=1680 76ee7dad pos 1909.10 63.73 73.86 prumo 0.997 agua 0.00 onda 63.06
-REDE convidado t=1680 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 62.95
-REDE convidado t=1680 27c2366e pos 1962.70 63.83 69.54 prumo 0.999 agua 0.00 onda 62.91
-REDE convidado t=1680 8f89fcaf pos 1940.25 63.04 19.40 prumo 0.995 agua 45.01 onda 62.91
-REDE convidado t=1680 76ee7dad pos 1909.04 63.71 73.85 prumo 0.996 agua 0.00 onda 63.06
-REDE convidado t=1680 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 62.95
-REDE convidado t=1700 27c2366e pos 1964.50 63.84 70.69 prumo 0.999 agua 0.00 onda 63.18
-REDE convidado t=1700 8f89fcaf pos 1939.80 63.07 19.35 prumo 0.999 agua 44.99 onda 62.91
-REDE convidado t=1700 76ee7dad pos 1908.45 63.62 73.78 prumo 0.996 agua 0.00 onda 62.93
-REDE convidado t=1700 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.13
-REDE convidado t=1720 27c2366e pos 1966.55 63.79 71.92 prumo 0.998 agua 0.00 onda 63.26
-REDE convidado t=1720 8f89fcaf pos 1938.88 63.90 19.06 prumo 0.969 agua 44.99 onda 63.91
-REDE convidado t=1720 76ee7dad pos 1907.51 64.13 73.51 prumo 0.982 agua 0.00 onda 63.61
-REDE convidado t=1720 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.10
-REDE convidado t=1720 27c2366e pos 1966.66 63.79 71.99 prumo 0.998 agua 0.00 onda 63.28
-REDE convidado t=1720 8f89fcaf pos 1938.83 63.95 19.04 prumo 0.967 agua 45.00 onda 63.88
-REDE convidado t=1720 76ee7dad pos 1907.45 64.17 73.49 prumo 0.981 agua 0.00 onda 63.60
-REDE convidado t=1720 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.10
-REDE convidado t=1740 27c2366e pos 1968.89 63.77 73.23 prumo 0.999 agua 0.00 onda 62.91
-REDE convidado t=1740 8f89fcaf pos 1937.83 64.16 18.75 prumo 0.999 agua 45.00 onda 63.95
-REDE convidado t=1740 76ee7dad pos 1906.48 64.31 73.14 prumo 0.981 agua 0.00 onda 63.44
-REDE convidado t=1740 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.57
-REDE convidado t=1740 27c2366e pos 1969.02 63.77 73.29 prumo 0.999 agua 0.00 onda 62.91
-REDE convidado t=1740 8f89fcaf pos 1937.80 64.11 18.75 prumo 1.000 agua 45.02 onda 63.96
-REDE convidado t=1740 76ee7dad pos 1906.44 64.29 73.13 prumo 0.982 agua 0.00 onda 63.44
-REDE convidado t=1740 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.57
+[00:11:17] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[00:11:18] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
+[00:11:18] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[00:11:18] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
+[00:11:18] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
+[00:11:18] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
+[00:11:18] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
+[00:11:18] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
+[00:11:18] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
+[00:11:18] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
+[00:11:18] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
+[00:11:19] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[00:11:53] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+REDE convidado entrou em 1320
+REDE convidado t=1320 4af3bce3 pos 1937.30 63.96 50.95 prumo 0.999 agua 0.00 onda 62.92
+REDE convidado t=1400 4af3bce3 pos 1942.50 63.89 54.78 prumo 0.999 agua 0.00 onda 62.90
+REDE convidado t=1400 6ff9b00f pos 1968.58 64.11 31.06 prumo 0.991 agua 0.00 onda 63.85
+REDE convidado t=1400 3369ee82 pos 1938.53 64.45 84.72 prumo 0.999 agua 0.00 onda 63.65
+REDE convidado t=1400 7c233cd2 pos 1939.55 65.48 73.92 prumo 0.967 agua 0.00 onda 64.18
+REDE convidado t=1420 4af3bce3 pos 1944.27 63.88 56.14 prumo 1.000 agua 0.00 onda 63.95
+REDE convidado t=1420 6ff9b00f pos 1967.54 63.40 31.16 prumo 0.999 agua 45.00 onda 62.91
+REDE convidado t=1420 3369ee82 pos 1937.60 63.65 84.80 prumo 1.000 agua 0.00 onda 63.11
+REDE convidado t=1420 7c233cd2 pos 1938.65 59.28 74.33 prumo 0.961 agua 0.00 onda 63.32
+REDE convidado t=1440 4af3bce3 pos 1945.63 64.08 57.13 prumo 1.000 agua 0.00 onda 63.03
+REDE convidado t=1440 6ff9b00f pos 1966.71 63.56 30.97 prumo 0.982 agua 44.97 onda 62.91
+REDE convidado t=1440 3369ee82 pos 1936.61 64.02 84.59 prumo 0.984 agua 0.00 onda 62.91
+REDE convidado t=1440 7c233cd2 pos 1938.32 48.96 74.47 prumo 0.992 agua 0.00 onda 63.15
+REDE convidado t=1460 4af3bce3 pos 1946.54 64.00 57.80 prumo 0.999 agua 0.00 onda 64.40
+REDE convidado t=1460 6ff9b00f pos 1965.97 64.14 30.78 prumo 0.962 agua 45.00 onda 63.39
+REDE convidado t=1460 3369ee82 pos 1935.88 64.46 84.35 prumo 0.966 agua 0.00 onda 63.06
+REDE convidado t=1460 7c233cd2 pos 1938.25 41.87 74.50 prumo 0.999 agua 0.00 onda 62.93
+REDE convidado t=1480 4af3bce3 pos 1947.83 63.77 58.78 prumo 1.000 agua 0.00 onda 62.90
+REDE convidado t=1480 6ff9b00f pos 1964.97 64.26 30.63 prumo 0.994 agua 45.00 onda 64.63
+REDE convidado t=1480 3369ee82 pos 1934.83 64.61 84.02 prumo 0.982 agua 0.00 onda 64.36
+REDE convidado t=1480 7c233cd2 pos 1937.74 38.99 74.06 prumo 0.380 agua 0.00 onda 62.95
+REDE convidado t=1500 4af3bce3 pos 1949.76 63.92 60.24 prumo 1.000 agua 0.00 onda 63.75
+REDE convidado t=1500 6ff9b00f pos 1964.47 63.03 30.85 prumo 0.999 agua 45.00 onda 62.93
+REDE convidado t=1500 3369ee82 pos 1933.83 63.66 84.12 prumo 0.999 agua 0.00 onda 62.98
+REDE convidado t=1500 7c233cd2 pos 1936.46 38.28 73.04 prumo 0.457 agua 0.00 onda 63.45
+REDE convidado t=1520 4af3bce3 pos 1950.53 63.99 60.82 prumo 1.000 agua 0.00 onda 63.28
+REDE convidado t=1520 6ff9b00f pos 1964.03 63.19 30.78 prumo 0.998 agua 44.98 onda 62.92
+REDE convidado t=1520 3369ee82 pos 1933.31 63.74 84.10 prumo 0.994 agua 0.00 onda 62.93
+REDE convidado t=1520 7c233cd2 pos 1936.54 38.19 72.89 prumo 0.194 agua 0.00 onda 63.38
+REDE convidado t=1540 4af3bce3 pos 1951.41 63.92 61.48 prumo 0.999 agua 0.00 onda 63.02
+REDE convidado t=1540 6ff9b00f pos 1963.49 63.49 30.65 prumo 0.994 agua 45.00 onda 63.20
+REDE convidado t=1540 3369ee82 pos 1932.68 63.94 83.98 prumo 0.985 agua 0.00 onda 63.38
+REDE convidado t=1540 7c233cd2 pos 1936.70 37.91 72.79 prumo 0.409 agua 0.00 onda 63.23
+REDE convidado t=1560 4af3bce3 pos 1952.46 63.81 62.27 prumo 1.000 agua 0.00 onda 62.93
+REDE convidado t=1560 6ff9b00f pos 1962.97 63.77 30.45 prumo 0.997 agua 45.00 onda 63.51
+REDE convidado t=1560 3369ee82 pos 1932.04 64.13 83.77 prumo 0.986 agua 0.00 onda 63.14
+REDE convidado t=1560 7c233cd2 pos 1937.55 37.34 73.03 prumo 0.671 agua 0.00 onda 62.94
+REDE convidado t=1560 4af3bce3 pos 1952.76 63.81 62.50 prumo 1.000 agua 0.00 onda 62.92
+REDE convidado t=1560 6ff9b00f pos 1962.86 63.78 30.40 prumo 0.996 agua 44.98 onda 63.53
+REDE convidado t=1560 3369ee82 pos 1931.87 64.16 83.70 prumo 0.986 agua 0.00 onda 63.13
+REDE convidado t=1560 7c233cd2 pos 1937.47 37.32 73.01 prumo 0.558 agua 0.00 onda 62.94
+REDE convidado t=1580 4af3bce3 pos 1953.76 63.83 63.25 prumo 1.000 agua 0.00 onda 63.18
+REDE convidado t=1580 6ff9b00f pos 1962.53 63.57 30.35 prumo 0.999 agua 45.01 onda 63.32
+REDE convidado t=1580 3369ee82 pos 1931.35 64.00 83.55 prumo 0.992 agua 0.00 onda 63.23
+REDE convidado t=1580 7c233cd2 pos 1937.22 37.38 72.92 prumo 0.969 agua 0.00 onda 63.03
+REDE convidado t=1600 4af3bce3 pos 1955.07 63.90 64.22 prumo 1.000 agua 0.00 onda 63.39
+REDE convidado t=1600 6ff9b00f pos 1961.85 63.42 30.39 prumo 0.997 agua 44.99 onda 63.16
+REDE convidado t=1600 3369ee82 pos 1930.47 63.93 83.50 prumo 0.991 agua 0.00 onda 63.25
+REDE convidado t=1600 7c233cd2 pos 1936.51 37.91 72.77 prumo 0.998 agua 0.00 onda 63.97
+REDE convidado t=1600 4af3bce3 pos 1955.20 63.90 64.32 prumo 1.000 agua 0.00 onda 63.29
+REDE convidado t=1600 6ff9b00f pos 1961.78 63.41 30.39 prumo 0.997 agua 45.01 onda 63.14
+REDE convidado t=1600 3369ee82 pos 1930.35 63.97 83.48 prumo 0.988 agua 0.00 onda 63.20
+REDE convidado t=1600 7c233cd2 pos 1936.48 37.93 72.80 prumo 0.998 agua 0.00 onda 63.96
+REDE convidado t=1620 4af3bce3 pos 1956.45 63.83 65.29 prumo 1.000 agua 0.00 onda 62.94
+REDE convidado t=1620 6ff9b00f pos 1961.14 63.24 30.41 prumo 1.000 agua 45.00 onda 62.95
+REDE convidado t=1620 3369ee82 pos 1929.39 64.21 83.29 prumo 0.987 agua 0.00 onda 63.22
+REDE convidado t=1620 7c233cd2 pos 1936.50 37.75 72.81 prumo 0.998 agua 0.00 onda 63.08
+REDE convidado t=1640 4af3bce3 pos 1957.70 63.83 66.23 prumo 1.000 agua 0.00 onda 63.37
+REDE convidado t=1640 6ff9b00f pos 1960.59 63.21 30.35 prumo 0.998 agua 45.00 onda 62.96
+REDE convidado t=1640 3369ee82 pos 1928.78 63.70 83.27 prumo 0.991 agua 0.00 onda 62.99
+REDE convidado t=1640 7c233cd2 pos 1936.35 37.33 72.83 prumo 0.988 agua 0.00 onda 62.92
+REDE convidado t=1640 4af3bce3 pos 1957.96 63.83 66.42 prumo 1.000 agua 0.00 onda 63.21
+REDE convidado t=1640 6ff9b00f pos 1960.45 63.27 30.31 prumo 0.996 agua 45.01 onda 62.95
+REDE convidado t=1640 3369ee82 pos 1928.66 63.63 83.28 prumo 0.992 agua 0.00 onda 63.00
+REDE convidado t=1640 7c233cd2 pos 1936.32 37.34 72.83 prumo 0.994 agua 0.00 onda 62.92
+REDE convidado t=1660 4af3bce3 pos 1958.79 63.82 67.03 prumo 1.000 agua 0.00 onda 63.22
+REDE convidado t=1660 6ff9b00f pos 1959.92 63.59 30.14 prumo 0.987 agua 45.00 onda 63.60
+REDE convidado t=1660 3369ee82 pos 1928.14 63.75 83.24 prumo 0.994 agua 0.00 onda 62.96
+REDE convidado t=1660 7c233cd2 pos 1936.14 37.52 72.85 prumo 0.999 agua 0.00 onda 63.67
+REDE convidado t=1660 4af3bce3 pos 1959.13 63.83 67.28 prumo 1.000 agua 0.00 onda 63.33
+REDE convidado t=1660 6ff9b00f pos 1959.70 63.73 30.08 prumo 0.987 agua 45.01 onda 63.59
+REDE convidado t=1660 3369ee82 pos 1927.86 63.90 83.19 prumo 0.990 agua 0.00 onda 62.95
+REDE convidado t=1660 7c233cd2 pos 1936.14 37.85 72.86 prumo 0.999 agua 0.00 onda 63.67
+REDE convidado t=1680 4af3bce3 pos 1960.12 63.86 68.02 prumo 1.000 agua 0.00 onda 63.23
+REDE convidado t=1680 6ff9b00f pos 1959.07 63.87 30.00 prumo 0.990 agua 45.01 onda 63.78
+REDE convidado t=1680 3369ee82 pos 1926.95 64.30 83.01 prumo 0.971 agua 0.00 onda 63.82
+REDE convidado t=1680 7c233cd2 pos 1936.23 38.59 73.17 prumo 0.988 agua 0.00 onda 63.22
+REDE convidado t=1680 4af3bce3 pos 1960.91 63.82 68.63 prumo 1.000 agua 0.00 onda 62.97
+REDE convidado t=1680 6ff9b00f pos 1958.69 63.64 30.06 prumo 0.997 agua 45.01 onda 63.77
+REDE convidado t=1680 3369ee82 pos 1926.31 64.35 82.92 prumo 0.980 agua 0.00 onda 63.58
+REDE convidado t=1680 7c233cd2 pos 1936.26 38.33 73.62 prumo 0.970 agua 0.00 onda 63.17
+REDE convidado t=1700 4af3bce3 pos 1962.07 63.84 69.49 prumo 1.000 agua 0.00 onda 63.56
+REDE convidado t=1700 6ff9b00f pos 1958.34 63.20 30.13 prumo 0.998 agua 45.00 onda 62.93
+REDE convidado t=1700 3369ee82 pos 1925.70 64.02 82.88 prumo 0.991 agua 0.00 onda 63.54
+REDE convidado t=1700 7c233cd2 pos 1936.25 38.34 73.64 prumo 0.971 agua 0.00 onda 62.96
+REDE convidado t=1720 4af3bce3 pos 1963.26 63.78 70.37 prumo 1.000 agua 0.00 onda 63.28
+REDE convidado t=1720 6ff9b00f pos 1957.88 63.17 30.05 prumo 1.000 agua 45.00 onda 62.92
+REDE convidado t=1720 3369ee82 pos 1925.23 63.60 82.94 prumo 0.996 agua 0.00 onda 62.90
+REDE convidado t=1720 7c233cd2 pos 1936.18 38.32 73.63 prumo 0.994 agua 0.00 onda 63.59
+REDE convidado t=1740 4af3bce3 pos 1964.38 63.78 71.20 prumo 1.000 agua 0.00 onda 63.37
+REDE convidado t=1740 6ff9b00f pos 1957.23 63.52 29.91 prumo 0.994 agua 45.00 onda 63.74
+REDE convidado t=1740 3369ee82 pos 1924.35 64.06 82.73 prumo 0.976 agua 0.00 onda 63.21
+REDE convidado t=1740 7c233cd2 pos 1936.18 38.33 73.65 prumo 0.995 agua 0.00 onda 62.94
+REDE convidado t=1760 4af3bce3 pos 1965.56 63.81 72.04 prumo 1.000 agua 0.00 onda 62.92
+REDE convidado t=1760 6ff9b00f pos 1956.55 63.76 29.77 prumo 0.997 agua 45.00 onda 63.32
+REDE convidado t=1760 3369ee82 pos 1923.27 64.79 82.24 prumo 0.963 agua 0.00 onda 64.70
+REDE convidado t=1760 7c233cd2 pos 1936.09 38.70 74.29 prumo 0.992 agua 0.00 onda 63.40
+REDE convidado t=1760 4af3bce3 pos 1965.64 63.82 72.09 prumo 1.000 agua 0.00 onda 62.92
+REDE convidado t=1760 6ff9b00f pos 1956.51 63.76 29.76 prumo 0.998 agua 44.99 onda 63.34
+REDE convidado t=1760 3369ee82 pos 1923.21 64.80 82.21 prumo 0.966 agua 0.00 onda 64.73
+REDE convidado t=1760 7c233cd2 pos 1936.07 38.72 74.34 prumo 0.983 agua 0.00 onda 63.40
+REDE convidado t=1780 4af3bce3 pos 1966.74 63.87 72.87 prumo 1.000 agua 0.00 onda 64.04
+REDE convidado t=1780 6ff9b00f pos 1956.14 63.51 29.69 prumo 0.998 agua 45.01 onda 63.05
+REDE convidado t=1780 3369ee82 pos 1922.51 64.14 82.01 prumo 0.987 agua 0.00 onda 62.91
+REDE convidado t=1780 7c233cd2 pos 1935.13 38.37 74.51 prumo 0.992 agua 0.00 onda 63.33
+REDE convidado t=1780 4af3bce3 pos 1966.93 63.88 73.01 prumo 1.000 agua 0.00 onda 63.99
+REDE convidado t=1780 6ff9b00f pos 1956.09 63.44 29.69 prumo 0.998 agua 45.00 onda 63.04
+REDE convidado t=1780 3369ee82 pos 1922.44 63.95 82.03 prumo 0.982 agua 0.00 onda 62.91
+REDE convidado t=1780 7c233cd2 pos 1935.14 38.33 74.48 prumo 0.992 agua 0.00 onda 63.33
+REDE convidado t=1800 4af3bce3 pos 1968.32 63.80 74.00 prumo 1.000 agua 0.00 onda 62.91
+REDE convidado t=1800 6ff9b00f pos 1955.62 63.20 29.69 prumo 1.000 agua 45.00 onda 63.11
+REDE convidado t=1800 3369ee82 pos 1921.82 63.70 82.03 prumo 0.997 agua 0.00 onda 62.94
+REDE convidado t=1800 7c233cd2 pos 1935.14 38.34 74.49 prumo 0.994 agua 0.00 onda 63.01
+REDE convidado t=1820 4af3bce3 pos 1970.73 63.80 75.68 prumo 1.000 agua 0.00 onda 62.92
+REDE convidado t=1820 6ff9b00f pos 1954.55 63.63 29.40 prumo 0.992 agua 45.02 onda 62.96
+REDE convidado t=1820 3369ee82 pos 1920.49 64.32 81.64 prumo 0.994 agua 0.00 onda 63.92
+REDE convidado t=1820 7c233cd2 pos 1934.79 39.36 75.17 prumo 0.900 agua 0.00 onda 62.97
+REDE convidado t=1840 4af3bce3 pos 1972.12 63.94 76.61 prumo 1.000 agua 0.00 onda 63.85
+REDE convidado t=1840 6ff9b00f pos 1954.05 63.69 29.22 prumo 0.997 agua 44.99 onda 63.52
+REDE convidado t=1840 3369ee82 pos 1920.06 64.34 81.56 prumo 0.998 agua 0.00 onda 63.10
+REDE convidado t=1840 7c233cd2 pos 1934.64 39.36 75.31 prumo 0.900 agua 0.00 onda 64.02
+REDE convidado t=1860 4af3bce3 pos 1974.11 63.90 77.97 prumo 0.999 agua 0.00 onda 62.93
+REDE convidado t=1860 6ff9b00f pos 1953.49 63.32 29.18 prumo 1.000 agua 45.00 onda 63.25
+REDE convidado t=1860 3369ee82 pos 1919.60 63.86 81.47 prumo 0.990 agua 0.00 onda 63.02
+REDE convidado t=1860 7c233cd2 pos 1934.53 39.36 75.44 prumo 0.900 agua 0.00 onda 62.98
+REDE convidado t=1880 4af3bce3 pos 1975.63 63.79 79.02 prumo 0.998 agua 0.00 onda 63.08
+REDE convidado t=1880 6ff9b00f pos 1952.92 63.40 29.15 prumo 0.995 agua 45.00 onda 62.92
+REDE convidado t=1880 3369ee82 pos 1919.14 63.67 81.45 prumo 0.998 agua 0.00 onda 63.02
+REDE convidado t=1880 7c233cd2 pos 1934.22 39.36 75.34 prumo 0.900 agua 0.00 onda 62.91
+REDE convidado t=1880 4af3bce3 pos 1976.08 63.78 79.33 prumo 0.999 agua 0.00 onda 63.22
+REDE convidado t=1880 6ff9b00f pos 1952.72 63.47 29.12 prumo 0.991 agua 45.01 onda 62.92
+REDE convidado t=1880 3369ee82 pos 1919.00 63.73 81.45 prumo 0.998 agua 0.00 onda 63.00
+REDE convidado t=1880 7c233cd2 pos 1934.15 39.36 75.33 prumo 0.900 agua 0.00 onda 62.91
+REDE convidado t=1900 4af3bce3 pos 1978.08 63.94 80.66 prumo 0.999 agua 0.00 onda 63.02
+REDE convidado t=1900 6ff9b00f pos 1951.90 63.59 29.01 prumo 0.996 agua 44.99 onda 63.55
+REDE convidado t=1900 3369ee82 pos 1918.40 64.01 81.40 prumo 0.996 agua 0.00 onda 63.34
+REDE convidado t=1900 7c233cd2 pos 1934.01 39.36 75.35 prumo 0.900 agua 0.00 onda 63.64
+REDE convidado t=1920 4af3bce3 pos 1980.04 64.00 81.88 prumo 0.999 agua 0.00 onda 64.51
+REDE convidado t=1920 6ff9b00f pos 1951.40 63.35 29.01 prumo 0.999 agua 44.99 onda 63.41
+REDE convidado t=1920 3369ee82 pos 1917.84 63.91 81.27 prumo 0.994 agua 0.00 onda 63.04
+REDE convidado t=1920 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 63.77
+REDE convidado t=1920 4af3bce3 pos 1980.16 63.99 81.96 prumo 0.999 agua 0.00 onda 64.51
+REDE convidado t=1920 6ff9b00f pos 1951.38 63.34 29.01 prumo 0.999 agua 45.01 onda 63.42
+REDE convidado t=1920 3369ee82 pos 1917.80 63.92 81.26 prumo 0.994 agua 0.00 onda 63.04
+REDE convidado t=1920 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 63.77
 REDE convidado pega o timao Block{sableseas:deck_wheel}[facing=south,on_floor=true,waterlogged=false]
-REDE convidado t=1760 27c2366e pos 1971.04 63.87 74.29 prumo 1.000 agua 0.00 onda 63.72
-REDE convidado t=1760 8f89fcaf pos 1937.60 63.19 18.91 prumo 0.985 agua 44.98 onda 62.93
-REDE convidado t=1760 76ee7dad pos 1905.86 63.86 73.03 prumo 0.992 agua 0.00 onda 63.09
-REDE convidado t=1760 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 62.97
-REDE convidado t=1780 27c2366e pos 1973.21 63.85 75.43 prumo 0.999 agua 0.00 onda 63.32
-REDE convidado t=1780 8f89fcaf pos 1937.09 63.12 18.91 prumo 1.000 agua 45.00 onda 62.91
-REDE convidado t=1780 76ee7dad pos 1905.21 63.70 73.05 prumo 0.997 agua 0.00 onda 62.91
-REDE convidado t=1780 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 62.94
-REDE convidado t=1800 27c2366e pos 1975.45 63.74 76.59 prumo 0.999 agua 0.00 onda 62.92
-REDE convidado t=1800 8f89fcaf pos 1936.32 63.59 18.71 prumo 0.992 agua 45.00 onda 63.76
-REDE convidado t=1800 76ee7dad pos 1904.41 64.04 72.81 prumo 0.978 agua 0.00 onda 63.73
-REDE convidado t=1800 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.87
-REDE convidado t=1800 27c2366e pos 1975.70 63.74 76.71 prumo 0.999 agua 0.00 onda 62.91
-REDE convidado t=1800 8f89fcaf pos 1936.25 63.64 18.68 prumo 0.993 agua 45.01 onda 63.75
-REDE convidado t=1800 76ee7dad pos 1904.32 64.11 72.76 prumo 0.975 agua 0.00 onda 63.71
-REDE convidado t=1800 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.87
-REDE convidado t=1820 27c2366e pos 1977.80 63.87 77.69 prumo 1.000 agua 0.00 onda 63.95
-REDE convidado t=1820 8f89fcaf pos 1935.82 63.74 18.56 prumo 0.996 agua 45.00 onda 63.37
-REDE convidado t=1820 76ee7dad pos 1903.69 64.40 72.36 prumo 0.979 agua 0.00 onda 63.68
-REDE convidado t=1820 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 62.92
-REDE convidado t=1840 27c2366e pos 1979.63 63.94 78.57 prumo 0.999 agua 0.00 onda 63.48
-REDE convidado t=1840 8f89fcaf pos 1935.56 63.39 18.61 prumo 0.998 agua 45.04 onda 62.97
-REDE convidado t=1840 76ee7dad pos 1903.24 63.93 72.23 prumo 0.986 agua 0.00 onda 62.90
-REDE convidado t=1840 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.59
-REDE convidado t=1840 27c2366e pos 1980.27 63.91 78.93 prumo 0.999 agua 0.00 onda 63.38
-REDE convidado t=1840 8f89fcaf pos 1935.37 63.38 18.60 prumo 1.000 agua 45.00 onda 62.96
-REDE convidado t=1840 76ee7dad pos 1903.04 63.77 72.22 prumo 0.992 agua 0.00 onda 62.90
-REDE convidado t=1840 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.59
-REDE convidado t=1860 27c2366e pos 1981.97 63.78 79.99 prumo 0.998 agua 0.00 onda 63.03
-REDE convidado t=1860 8f89fcaf pos 1934.70 63.52 18.51 prumo 0.996 agua 45.02 onda 63.83
-REDE convidado t=1860 76ee7dad pos 1902.53 63.87 71.97 prumo 0.987 agua 0.00 onda 64.26
-REDE convidado t=1860 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 62.97
-REDE convidado t=1860 27c2366e pos 1982.10 63.77 80.09 prumo 0.998 agua 0.00 onda 63.01
-REDE convidado t=1860 8f89fcaf pos 1934.65 63.52 18.51 prumo 0.997 agua 45.00 onda 63.82
-REDE convidado t=1860 76ee7dad pos 1902.49 63.90 71.94 prumo 0.986 agua 0.00 onda 64.24
-REDE convidado t=1860 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 62.97
-REDE convidado t=1880 27c2366e pos 1984.23 63.82 81.79 prumo 0.999 agua 0.00 onda 62.96
-REDE convidado t=1880 8f89fcaf pos 1934.09 63.20 18.57 prumo 0.998 agua 45.00 onda 62.91
-REDE convidado t=1880 76ee7dad pos 1902.03 63.92 71.59 prumo 0.981 agua 0.00 onda 63.08
-REDE convidado t=1880 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 62.97
-REDE convidado t=1900 27c2366e pos 1985.97 63.94 83.56 prumo 0.999 agua 0.00 onda 64.57
-REDE convidado t=1900 8f89fcaf pos 1933.53 63.44 18.37 prumo 0.990 agua 44.98 onda 63.01
-REDE convidado t=1900 76ee7dad pos 1901.49 63.82 71.42 prumo 0.985 agua 0.00 onda 62.91
-REDE convidado t=1900 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 64.12
-REDE convidado t=1900 27c2366e pos 1986.15 63.94 83.77 prumo 0.999 agua 0.00 onda 64.48
-REDE convidado t=1900 8f89fcaf pos 1933.43 63.51 18.33 prumo 0.987 agua 45.00 onda 62.99
-REDE convidado t=1900 76ee7dad pos 1901.42 63.83 71.38 prumo 0.984 agua 0.00 onda 62.91
-REDE convidado t=1900 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 64.12
-REDE convidado t=1920 27c2366e pos 1987.41 63.87 85.60 prumo 0.997 agua 0.00 onda 62.90
-REDE convidado t=1920 8f89fcaf pos 1932.64 63.88 18.10 prumo 0.987 agua 44.99 onda 63.90
-REDE convidado t=1920 76ee7dad pos 1901.17 64.00 70.89 prumo 0.972 agua 0.00 onda 64.28
-REDE convidado t=1920 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 62.91
-REDE convidado t=1940 27c2366e pos 1988.58 63.86 87.90 prumo 0.998 agua 0.00 onda 63.70
-REDE convidado t=1940 8f89fcaf pos 1932.00 63.56 18.15 prumo 0.999 agua 45.00 onda 63.12
-REDE convidado t=1940 76ee7dad pos 1900.88 63.73 70.67 prumo 0.979 agua 0.00 onda 62.99
-REDE convidado t=1940 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.28
-REDE convidado t=1960 27c2366e pos 1989.36 64.02 90.52 prumo 0.996 agua 0.00 onda 63.68
-REDE convidado t=1960 8f89fcaf pos 1931.64 63.27 18.18 prumo 0.999 agua 45.01 onda 62.93
-REDE convidado t=1960 76ee7dad pos 1900.39 63.64 70.61 prumo 0.983 agua 0.00 onda 62.91
-REDE convidado t=1960 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.51
-REDE convidado t=1960 27c2366e pos 1989.42 64.02 90.82 prumo 0.996 agua 0.00 onda 63.81
-REDE convidado t=1960 8f89fcaf pos 1931.59 63.25 18.17 prumo 0.999 agua 45.00 onda 62.93
-REDE convidado t=1960 76ee7dad pos 1900.34 63.66 70.58 prumo 0.982 agua 0.00 onda 62.91
-REDE convidado t=1960 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.51
-REDE convidado t=1980 27c2366e pos 1989.75 63.87 93.72 prumo 0.994 agua 0.00 onda 62.92
-REDE convidado t=1980 8f89fcaf pos 1930.99 63.29 18.09 prumo 0.998 agua 45.00 onda 63.38
-REDE convidado t=1980 76ee7dad pos 1900.13 63.95 70.07 prumo 0.967 agua 0.00 onda 63.89
-REDE convidado t=1980 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.22
-REDE convidado t=2000 27c2366e pos 1989.64 63.75 96.62 prumo 0.991 agua 0.00 onda 62.97
-REDE convidado t=2000 8f89fcaf pos 1930.28 63.67 17.97 prumo 0.996 agua 45.01 onda 63.41
-REDE convidado t=2000 76ee7dad pos 1900.03 64.09 69.81 prumo 0.971 agua 0.00 onda 63.51
-REDE convidado t=2000 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.02
-REDE convidado t=2000 27c2366e pos 1989.53 63.78 97.29 prumo 0.990 agua 0.00 onda 62.99
-REDE convidado t=2000 8f89fcaf pos 1930.14 63.71 17.94 prumo 0.997 agua 45.00 onda 63.41
-REDE convidado t=2000 76ee7dad pos 1899.98 64.04 69.79 prumo 0.971 agua 0.00 onda 63.54
-REDE convidado t=2000 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.02
-REDE convidado t=2020 27c2366e pos 1988.56 64.16 100.59 prumo 0.982 agua 0.00 onda 63.97
-REDE convidado t=2020 8f89fcaf pos 1929.67 63.38 17.95 prumo 0.999 agua 44.98 onda 62.98
-REDE convidado t=2020 76ee7dad pos 1899.62 63.66 69.80 prumo 0.976 agua 0.00 onda 62.91
-REDE convidado t=2020 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 62.94
-REDE convidado t=2040 27c2366e pos 1987.24 64.10 103.79 prumo 0.982 agua 0.00 onda 63.18
-REDE convidado t=2040 8f89fcaf pos 1929.17 63.27 17.95 prumo 1.000 agua 45.00 onda 63.38
-REDE convidado t=2040 76ee7dad pos 1899.44 63.68 69.52 prumo 0.975 agua 0.00 onda 63.44
-REDE convidado t=2040 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.50
-REDE convidado t=2060 27c2366e pos 1985.51 63.56 107.08 prumo 0.986 agua 0.00 onda 62.91
-REDE convidado t=2060 8f89fcaf pos 1928.50 63.40 17.91 prumo 0.998 agua 44.99 onda 62.91
-REDE convidado t=2060 76ee7dad pos 1899.29 63.67 69.36 prumo 0.971 agua 0.00 onda 63.05
-REDE convidado t=2060 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.38
-REDE convidado t=2080 27c2366e pos 1982.87 63.74 110.04 prumo 0.975 agua 0.00 onda 62.94
-REDE convidado t=2080 8f89fcaf pos 1927.75 63.65 17.74 prumo 0.991 agua 45.01 onda 63.90
-REDE convidado t=2080 76ee7dad pos 1899.05 63.91 68.88 prumo 0.962 agua 0.00 onda 63.20
-REDE convidado t=2080 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.00
-REDE convidado t=2100 27c2366e pos 1979.19 64.42 112.56 prumo 0.956 agua 0.00 onda 63.26
-REDE convidado t=2100 8f89fcaf pos 1927.04 63.63 17.58 prumo 1.000 agua 44.99 onda 63.37
-REDE convidado t=2100 76ee7dad pos 1898.97 64.08 68.28 prumo 0.961 agua 0.00 onda 63.72
-REDE convidado t=2100 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.29
-REDE convidado t=2120 27c2366e pos 1975.24 64.14 114.95 prumo 0.963 agua 0.00 onda 64.19
-REDE convidado t=2120 8f89fcaf pos 1926.60 63.18 17.70 prumo 0.999 agua 45.02 onda 62.91
-REDE convidado t=2120 76ee7dad pos 1898.69 63.28 68.31 prumo 0.974 agua 0.00 onda 62.92
-REDE convidado t=2120 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 62.90
-REDE convidado t=2120 27c2366e pos 1975.03 64.10 115.07 prumo 0.963 agua 0.00 onda 64.09
-REDE convidado t=2120 8f89fcaf pos 1926.57 63.18 17.71 prumo 0.999 agua 45.00 onda 62.91
-REDE convidado t=2120 76ee7dad pos 1898.67 63.27 68.31 prumo 0.974 agua 0.00 onda 62.92
-REDE convidado t=2120 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 62.90
-REDE convidado t=2140 27c2366e pos 1970.86 63.54 117.08 prumo 0.971 agua 0.12 onda 63.73
-REDE convidado t=2140 8f89fcaf pos 1925.80 63.47 17.58 prumo 0.989 agua 45.00 onda 63.90
-REDE convidado t=2140 76ee7dad pos 1898.48 63.45 68.04 prumo 0.970 agua 0.00 onda 62.96
-REDE convidado t=2140 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 64.77
-REDE convidado t=2160 27c2366e pos 1965.94 63.49 118.40 prumo 0.968 agua 0.49 onda 63.29
-REDE convidado t=2160 8f89fcaf pos 1925.00 63.65 17.35 prumo 0.998 agua 45.01 onda 63.12
-REDE convidado t=2160 76ee7dad pos 1898.50 63.84 67.60 prumo 0.964 agua 0.00 onda 63.16
-REDE convidado t=2160 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.11
-REDE convidado t=2180 27c2366e pos 1961.24 63.89 118.58 prumo 0.955 agua 0.76 onda 63.59
-REDE convidado t=2180 8f89fcaf pos 1924.56 63.50 17.26 prumo 0.999 agua 45.00 onda 63.18
-REDE convidado t=2180 76ee7dad pos 1898.62 64.04 67.24 prumo 0.956 agua 0.00 onda 64.10
-REDE convidado t=2180 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 62.90
-REDE convidado t=2180 27c2366e pos 1960.95 63.92 118.56 prumo 0.954 agua 0.79 onda 63.45
-REDE convidado t=2180 8f89fcaf pos 1924.54 63.49 17.26 prumo 0.999 agua 44.99 onda 63.18
-REDE convidado t=2180 76ee7dad pos 1898.62 64.04 67.22 prumo 0.955 agua 0.00 onda 64.10
-REDE convidado t=2180 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 62.90
-REDE convidado t=2200 27c2366e pos 1955.96 64.27 117.79 prumo 0.948 agua 0.98 onda 64.28
-REDE convidado t=2200 8f89fcaf pos 1923.91 63.31 17.28 prumo 0.997 agua 45.02 onda 63.16
-REDE convidado t=2200 76ee7dad pos 1898.41 63.69 67.01 prumo 0.962 agua 0.00 onda 63.03
-REDE convidado t=2200 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 64.31
-REDE convidado t=2220 27c2366e pos 1951.07 64.30 116.40 prumo 0.954 agua 0.98 onda 64.46
-REDE convidado t=2220 8f89fcaf pos 1923.18 63.42 17.15 prumo 0.996 agua 45.00 onda 63.03
-REDE convidado t=2220 76ee7dad pos 1898.16 63.36 66.80 prumo 0.971 agua 0.00 onda 62.90
-REDE convidado t=2220 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 62.95
-REDE convidado t=2220 27c2366e pos 1950.29 64.29 116.12 prumo 0.956 agua 0.99 onda 63.90
-REDE convidado t=2220 8f89fcaf pos 1923.08 63.43 17.13 prumo 0.997 agua 44.99 onda 63.04
-REDE convidado t=2220 76ee7dad pos 1898.16 63.36 66.76 prumo 0.971 agua 0.00 onda 62.90
-REDE convidado t=2220 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 62.95
-REDE convidado t=2240 27c2366e pos 1945.73 64.17 114.09 prumo 0.970 agua 0.98 onda 63.64
-REDE convidado t=2240 8f89fcaf pos 1922.64 63.27 17.06 prumo 0.999 agua 45.00 onda 63.02
-REDE convidado t=2240 76ee7dad pos 1898.12 63.57 66.35 prumo 0.959 agua 0.00 onda 63.40
-REDE convidado t=2240 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.58
-REDE convidado t=2260 27c2366e pos 1941.23 64.02 111.24 prumo 0.985 agua 0.98 onda 63.21
-REDE convidado t=2260 8f89fcaf pos 1921.92 63.50 16.95 prumo 0.990 agua 45.00 onda 63.13
-REDE convidado t=2260 76ee7dad pos 1898.15 63.99 65.76 prumo 0.942 agua 0.00 onda 63.90
-REDE convidado t=2260 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.59
-REDE convidado t=2280 27c2366e pos 1937.63 63.91 108.03 prumo 0.993 agua 0.98 onda 63.01
-REDE convidado t=2280 8f89fcaf pos 1920.76 64.13 16.65 prumo 0.957 agua 45.00 onda 64.17
-REDE convidado t=2280 76ee7dad pos 1898.16 64.18 65.39 prumo 0.947 agua 0.00 onda 62.99
-REDE convidado t=2280 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 62.90
-REDE convidado t=2280 27c2366e pos 1937.45 63.91 107.83 prumo 0.994 agua 0.98 onda 63.05
-REDE convidado t=2280 8f89fcaf pos 1920.70 64.14 16.64 prumo 0.960 agua 45.00 onda 64.17
-REDE convidado t=2280 76ee7dad pos 1898.15 64.16 65.39 prumo 0.948 agua 0.00 onda 62.99
-REDE convidado t=2280 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 62.90
-REDE convidado t=2300 27c2366e pos 1934.51 63.80 104.07 prumo 0.998 agua 0.99 onda 63.05
-REDE convidado t=2300 8f89fcaf pos 1919.88 63.36 16.65 prumo 0.993 agua 45.00 onda 62.95
-REDE convidado t=2300 76ee7dad pos 1897.89 63.34 65.43 prumo 0.965 agua 0.00 onda 63.52
-REDE convidado t=2300 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 63.26
-REDE convidado t=2320 27c2366e pos 1932.49 63.71 100.27 prumo 0.999 agua 0.98 onda 63.23
-REDE convidado t=2320 8f89fcaf pos 1919.44 62.99 16.69 prumo 1.000 agua 45.00 onda 62.91
-REDE convidado t=2320 76ee7dad pos 1897.65 63.28 65.26 prumo 0.966 agua 0.00 onda 62.92
-REDE convidado t=2320 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 64.51
-REDE convidado t=2320 27c2366e pos 1932.40 63.71 100.06 prumo 0.999 agua 0.96 onda 63.26
-REDE convidado t=2320 8f89fcaf pos 1919.40 63.01 16.69 prumo 1.000 agua 45.00 onda 62.91
-REDE convidado t=2320 76ee7dad pos 1897.65 63.29 65.24 prumo 0.966 agua 0.00 onda 62.92
-REDE convidado t=2320 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 64.51
-REDE convidado t=2340 27c2366e pos 1931.15 63.65 96.41 prumo 0.999 agua 0.97 onda 63.64
-REDE convidado t=2340 8f89fcaf pos 1918.43 63.65 16.47 prumo 0.965 agua 44.99 onda 62.99
-REDE convidado t=2340 76ee7dad pos 1897.80 63.77 64.80 prumo 0.949 agua 0.00 onda 62.91
-REDE convidado t=2340 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 62.92
-REDE convidado t=2340 27c2366e pos 1931.09 63.64 96.22 prumo 0.999 agua 1.00 onda 63.69
-REDE convidado t=2340 8f89fcaf pos 1918.36 63.69 16.45 prumo 0.962 agua 44.99 onda 62.98
-REDE convidado t=2340 76ee7dad pos 1897.82 63.81 64.76 prumo 0.947 agua 0.00 onda 62.91
-REDE convidado t=2340 02523258 pos 1922.61 38.33 64.41 prumo 0.988 agua 0.00 onda 62.92
+REDE convidado t=1940 4af3bce3 pos 1981.90 63.83 83.03 prumo 0.998 agua 0.00 onda 62.90
+REDE convidado t=1940 6ff9b00f pos 1950.84 63.41 29.00 prumo 0.999 agua 45.00 onda 62.91
+REDE convidado t=1940 3369ee82 pos 1916.91 64.26 81.01 prumo 0.990 agua 0.00 onda 63.45
+REDE convidado t=1940 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 62.91
+REDE convidado t=1960 4af3bce3 pos 1984.90 63.94 84.71 prumo 0.999 agua 0.00 onda 64.07
+REDE convidado t=1960 6ff9b00f pos 1949.71 63.54 28.94 prumo 0.997 agua 45.00 onda 63.78
+REDE convidado t=1960 3369ee82 pos 1915.63 63.82 81.03 prumo 0.998 agua 0.00 onda 63.40
+REDE convidado t=1960 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 63.57
+REDE convidado t=1980 4af3bce3 pos 1986.15 64.03 85.44 prumo 0.999 agua 0.00 onda 63.19
+REDE convidado t=1980 6ff9b00f pos 1949.40 63.48 28.90 prumo 0.999 agua 44.98 onda 63.13
+REDE convidado t=1980 3369ee82 pos 1915.22 63.64 81.04 prumo 0.996 agua 0.00 onda 62.93
+REDE convidado t=1980 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 62.95
+REDE convidado t=2000 4af3bce3 pos 1987.98 63.93 86.65 prumo 0.997 agua 0.00 onda 63.43
+REDE convidado t=2000 6ff9b00f pos 1948.97 63.27 28.89 prumo 1.000 agua 45.01 onda 62.91
+REDE convidado t=2000 3369ee82 pos 1914.49 63.75 80.85 prumo 0.995 agua 0.00 onda 62.94
+REDE convidado t=2000 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 62.96
+REDE convidado t=2020 4af3bce3 pos 1990.14 63.81 88.36 prumo 0.998 agua 0.00 onda 62.91
+REDE convidado t=2020 6ff9b00f pos 1947.81 63.84 28.63 prumo 0.959 agua 45.02 onda 64.13
+REDE convidado t=2020 3369ee82 pos 1913.38 64.21 80.51 prumo 0.987 agua 0.00 onda 63.29
+REDE convidado t=2020 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 64.74
+REDE convidado t=2020 4af3bce3 pos 1990.29 63.82 88.49 prumo 0.998 agua 0.00 onda 62.91
+REDE convidado t=2020 6ff9b00f pos 1947.70 63.89 28.61 prumo 0.956 agua 44.98 onda 64.05
+REDE convidado t=2020 3369ee82 pos 1913.28 64.27 80.47 prumo 0.985 agua 0.00 onda 63.26
+REDE convidado t=2020 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 64.74
+REDE convidado t=2040 4af3bce3 pos 1991.95 63.98 90.22 prumo 0.997 agua 0.00 onda 63.64
+REDE convidado t=2040 6ff9b00f pos 1946.68 63.90 28.43 prumo 0.997 agua 45.01 onda 63.62
+REDE convidado t=2040 3369ee82 pos 1912.23 64.72 80.10 prumo 0.987 agua 0.00 onda 64.46
+REDE convidado t=2040 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 62.90
+REDE convidado t=2060 4af3bce3 pos 1993.21 63.98 91.99 prumo 0.996 agua 0.00 onda 63.44
+REDE convidado t=2060 6ff9b00f pos 1946.32 63.14 28.55 prumo 0.993 agua 45.02 onda 62.91
+REDE convidado t=2060 3369ee82 pos 1911.59 63.83 80.08 prumo 0.991 agua 0.00 onda 62.92
+REDE convidado t=2060 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 62.92
+REDE convidado t=2060 4af3bce3 pos 1993.29 63.97 92.13 prumo 0.995 agua 0.00 onda 63.43
+REDE convidado t=2060 6ff9b00f pos 1946.29 63.11 28.56 prumo 0.994 agua 44.99 onda 62.91
+REDE convidado t=2060 3369ee82 pos 1911.56 63.76 80.09 prumo 0.990 agua 0.00 onda 62.92
+REDE convidado t=2060 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 62.92
+REDE convidado t=2080 4af3bce3 pos 1994.43 63.79 94.37 prumo 0.994 agua 0.00 onda 62.90
+REDE convidado t=2080 6ff9b00f pos 1945.60 63.35 28.47 prumo 0.989 agua 44.99 onda 62.97
+REDE convidado t=2080 3369ee82 pos 1910.87 63.61 80.03 prumo 0.997 agua 0.00 onda 62.91
+REDE convidado t=2080 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 64.14
+REDE convidado t=2100 4af3bce3 pos 1995.25 63.91 96.84 prumo 0.992 agua 0.00 onda 63.71
+REDE convidado t=2100 6ff9b00f pos 1944.51 64.08 28.16 prumo 0.955 agua 45.01 onda 64.13
+REDE convidado t=2100 3369ee82 pos 1909.88 64.10 79.75 prumo 0.988 agua 0.00 onda 63.16
+REDE convidado t=2100 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 63.16
+REDE convidado t=2100 4af3bce3 pos 1995.31 63.92 97.05 prumo 0.992 agua 0.00 onda 63.65
+REDE convidado t=2100 6ff9b00f pos 1944.43 64.12 28.13 prumo 0.958 agua 44.99 onda 64.11
+REDE convidado t=2100 3369ee82 pos 1909.81 64.14 79.73 prumo 0.987 agua 0.00 onda 63.12
+REDE convidado t=2100 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 63.16
+REDE convidado t=2120 4af3bce3 pos 1995.76 63.96 99.62 prumo 0.990 agua 0.00 onda 64.11
+REDE convidado t=2120 6ff9b00f pos 1943.63 63.96 27.94 prumo 0.994 agua 45.02 onda 63.55
+REDE convidado t=2120 3369ee82 pos 1908.97 64.62 79.35 prumo 0.975 agua 0.00 onda 64.40
+REDE convidado t=2120 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 63.24
+REDE convidado t=2140 4af3bce3 pos 1995.88 63.83 102.37 prumo 0.987 agua 0.00 onda 62.90
+REDE convidado t=2140 6ff9b00f pos 1943.41 63.08 28.08 prumo 0.988 agua 45.00 onda 62.91
+REDE convidado t=2140 3369ee82 pos 1908.29 64.53 79.04 prumo 0.984 agua 0.00 onda 62.99
+REDE convidado t=2140 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 62.93
+REDE convidado t=2140 4af3bce3 pos 1995.87 63.82 102.68 prumo 0.986 agua 0.00 onda 62.90
+REDE convidado t=2140 6ff9b00f pos 1943.36 63.04 28.09 prumo 0.992 agua 44.98 onda 62.91
+REDE convidado t=2140 3369ee82 pos 1908.22 64.44 79.02 prumo 0.984 agua 0.00 onda 63.00
+REDE convidado t=2140 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 62.93
+REDE convidado t=2160 4af3bce3 pos 1995.48 63.95 105.39 prumo 0.983 agua 0.00 onda 63.85
+REDE convidado t=2160 6ff9b00f pos 1942.65 63.31 27.99 prumo 0.995 agua 45.02 onda 63.03
+REDE convidado t=2160 3369ee82 pos 1907.51 63.66 79.07 prumo 0.992 agua 0.00 onda 62.91
+REDE convidado t=2160 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 62.91
+REDE convidado t=2180 4af3bce3 pos 1994.57 64.09 108.75 prumo 0.982 agua 0.00 onda 63.56
+REDE convidado t=2180 6ff9b00f pos 1941.80 63.68 27.83 prumo 0.999 agua 44.99 onda 63.53
+REDE convidado t=2180 3369ee82 pos 1906.52 63.78 78.92 prumo 0.997 agua 0.00 onda 64.01
+REDE convidado t=2180 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 64.59
+REDE convidado t=2180 4af3bce3 pos 1994.52 64.09 108.92 prumo 0.982 agua 0.00 onda 63.56
+REDE convidado t=2180 6ff9b00f pos 1941.77 63.68 27.82 prumo 0.999 agua 45.00 onda 63.55
+REDE convidado t=2180 3369ee82 pos 1906.48 63.79 78.91 prumo 0.997 agua 0.00 onda 64.01
+REDE convidado t=2180 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 64.59
+REDE convidado t=2200 4af3bce3 pos 1993.04 63.70 112.59 prumo 0.982 agua 0.00 onda 62.91
+REDE convidado t=2200 6ff9b00f pos 1941.28 63.63 27.68 prumo 0.998 agua 45.01 onda 63.27
+REDE convidado t=2200 3369ee82 pos 1905.58 63.91 78.75 prumo 0.995 agua 0.00 onda 62.91
+REDE convidado t=2200 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 63.01
+REDE convidado t=2220 4af3bce3 pos 1991.03 63.83 115.35 prumo 0.971 agua 0.00 onda 63.08
+REDE convidado t=2220 6ff9b00f pos 1940.68 63.61 27.64 prumo 0.997 agua 44.99 onda 63.30
+REDE convidado t=2220 3369ee82 pos 1904.67 64.40 78.41 prumo 0.988 agua 0.00 onda 63.23
+REDE convidado t=2220 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 62.91
+REDE convidado t=2220 4af3bce3 pos 1990.87 63.85 115.51 prumo 0.970 agua 0.00 onda 63.06
+REDE convidado t=2220 6ff9b00f pos 1940.63 63.60 27.64 prumo 0.997 agua 45.00 onda 63.30
+REDE convidado t=2220 3369ee82 pos 1904.61 64.44 78.38 prumo 0.987 agua 0.00 onda 63.19
+REDE convidado t=2220 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 62.91
+REDE convidado t=2240 4af3bce3 pos 1987.66 64.25 118.57 prumo 0.964 agua 0.00 onda 64.30
+REDE convidado t=2240 6ff9b00f pos 1939.81 63.38 27.68 prumo 0.998 agua 45.00 onda 63.17
+REDE convidado t=2240 3369ee82 pos 1903.45 64.75 77.92 prumo 0.993 agua 0.00 onda 64.42
+REDE convidado t=2240 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 62.97
+REDE convidado t=2240 4af3bce3 pos 1987.47 64.25 118.74 prumo 0.964 agua 0.00 onda 64.28
+REDE convidado t=2240 6ff9b00f pos 1939.77 63.37 27.68 prumo 0.999 agua 45.01 onda 63.17
+REDE convidado t=2240 3369ee82 pos 1903.39 64.72 77.91 prumo 0.995 agua 0.00 onda 64.41
+REDE convidado t=2240 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 62.97
+REDE convidado t=2260 4af3bce3 pos 1983.83 64.03 121.64 prumo 0.974 agua 0.00 onda 63.47
+REDE convidado t=2260 6ff9b00f pos 1939.28 63.18 27.65 prumo 0.998 agua 45.00 onda 62.92
+REDE convidado t=2260 3369ee82 pos 1902.71 63.67 78.04 prumo 0.986 agua 0.00 onda 62.92
+REDE convidado t=2260 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 63.48
+REDE convidado t=2280 4af3bce3 pos 1979.42 63.74 124.03 prumo 0.978 agua 0.00 onda 62.98
+REDE convidado t=2280 6ff9b00f pos 1938.68 63.24 27.55 prumo 0.997 agua 44.99 onda 62.99
+REDE convidado t=2280 3369ee82 pos 1902.07 63.57 78.04 prumo 0.997 agua 0.00 onda 62.90
+REDE convidado t=2280 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 63.77
+REDE convidado t=2300 4af3bce3 pos 1973.73 63.66 125.68 prumo 0.980 agua 0.00 onda 62.94
+REDE convidado t=2300 6ff9b00f pos 1937.37 64.23 27.07 prumo 0.946 agua 44.99 onda 63.85
+REDE convidado t=2300 3369ee82 pos 1901.00 64.20 77.68 prumo 0.994 agua 0.00 onda 63.44
+REDE convidado t=2300 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 62.99
+REDE convidado t=2300 4af3bce3 pos 1973.40 63.67 125.72 prumo 0.980 agua 0.00 onda 62.95
+REDE convidado t=2300 6ff9b00f pos 1937.29 64.28 27.04 prumo 0.945 agua 44.99 onda 63.81
+REDE convidado t=2300 3369ee82 pos 1900.94 64.23 77.66 prumo 0.994 agua 0.00 onda 63.42
+REDE convidado t=2300 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 62.99
+REDE convidado t=2320 4af3bce3 pos 1968.90 63.84 125.96 prumo 0.980 agua 0.00 onda 62.94
+REDE convidado t=2320 6ff9b00f pos 1936.26 64.29 26.74 prumo 0.993 agua 45.00 onda 64.04
+REDE convidado t=2320 3369ee82 pos 1900.14 64.72 77.44 prumo 0.999 agua 0.00 onda 64.45
+REDE convidado t=2320 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 62.92
+REDE convidado t=2340 4af3bce3 pos 1964.83 63.95 125.57 prumo 0.982 agua 0.00 onda 63.10
+REDE convidado t=2340 6ff9b00f pos 1935.83 63.22 26.86 prumo 0.982 agua 44.98 onda 62.91
+REDE convidado t=2340 3369ee82 pos 1899.57 64.55 77.39 prumo 0.992 agua 0.00 onda 62.96
+REDE convidado t=2340 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 62.94
+REDE convidado t=2340 4af3bce3 pos 1963.16 63.96 125.25 prumo 0.983 agua 0.00 onda 63.07
+REDE convidado t=2340 6ff9b00f pos 1935.73 62.96 26.92 prumo 0.990 agua 45.01 onda 62.91
+REDE convidado t=2340 3369ee82 pos 1899.40 64.27 77.42 prumo 0.985 agua 0.00 onda 62.97
+REDE convidado t=2340 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 62.94
+REDE convidado t=2360 4af3bce3 pos 1958.56 63.94 123.82 prumo 0.985 agua 0.00 onda 63.43
+REDE convidado t=2360 6ff9b00f pos 1935.11 63.12 26.85 prumo 0.997 agua 45.00 onda 62.90
+REDE convidado t=2360 3369ee82 pos 1898.90 63.59 77.47 prumo 0.986 agua 0.00 onda 62.94
+REDE convidado t=2360 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 64.59
+REDE convidado t=2380 4af3bce3 pos 1953.78 63.90 121.46 prumo 0.991 agua 0.00 onda 63.62
+REDE convidado t=2380 6ff9b00f pos 1934.08 63.92 26.54 prumo 0.965 agua 45.00 onda 64.13
+REDE convidado t=2380 3369ee82 pos 1898.06 63.52 77.38 prumo 0.995 agua 0.00 onda 62.91
+REDE convidado t=2380 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 62.97
+REDE convidado t=2400 4af3bce3 pos 1949.67 63.88 118.58 prumo 0.996 agua 0.00 onda 63.77
+REDE convidado t=2400 6ff9b00f pos 1933.03 64.45 26.18 prumo 0.996 agua 45.01 onda 64.29
+REDE convidado t=2400 3369ee82 pos 1897.20 64.01 76.94 prumo 0.990 agua 0.00 onda 63.59
+REDE convidado t=2400 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 62.91
+REDE convidado t=2400 4af3bce3 pos 1949.23 63.89 118.21 prumo 0.997 agua 0.00 onda 63.88
+REDE convidado t=2400 6ff9b00f pos 1932.93 64.41 26.15 prumo 0.999 agua 45.00 onda 64.36
+REDE convidado t=2400 3369ee82 pos 1897.09 64.10 76.86 prumo 0.988 agua 0.00 onda 63.57
+REDE convidado t=2400 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 62.91
+REDE convidado t=2420 4af3bce3 pos 1945.88 63.87 114.78 prumo 0.999 agua 0.00 onda 64.11
+REDE convidado t=2420 6ff9b00f pos 1932.53 63.30 26.26 prumo 0.973 agua 44.99 onda 62.91
+REDE convidado t=2420 3369ee82 pos 1896.18 64.78 76.30 prumo 0.989 agua 0.00 onda 64.04
+REDE convidado t=2420 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 63.30
+REDE convidado t=2420 4af3bce3 pos 1945.71 63.87 114.57 prumo 1.000 agua 0.00 onda 64.14
+REDE convidado t=2420 6ff9b00f pos 1932.51 63.25 26.27 prumo 0.975 agua 45.00 onda 62.91
+REDE convidado t=2420 3369ee82 pos 1896.13 64.79 76.28 prumo 0.991 agua 0.00 onda 64.04
+REDE convidado t=2420 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 63.30
+REDE convidado t=2440 4af3bce3 pos 1943.08 63.83 110.76 prumo 0.999 agua 0.00 onda 64.39
+REDE convidado t=2440 6ff9b00f pos 1931.78 63.17 26.25 prumo 0.999 agua 45.00 onda 62.99
+REDE convidado t=2440 3369ee82 pos 1895.53 64.08 76.21 prumo 0.982 agua 0.00 onda 63.02
+REDE convidado t=2440 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 63.47
+REDE convidado t=2460 4af3bce3 pos 1941.28 63.80 107.00 prumo 0.998 agua 0.00 onda 64.39
+REDE convidado t=2460 6ff9b00f pos 1930.99 63.40 26.11 prumo 1.000 agua 45.00 onda 63.33
+REDE convidado t=2460 3369ee82 pos 1895.10 63.46 76.18 prumo 0.990 agua 0.00 onda 62.96
+REDE convidado t=2460 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 63.28
+REDE convidado t=2480 4af3bce3 pos 1940.16 63.77 103.07 prumo 0.995 agua 0.00 onda 63.44
+REDE convidado t=2480 6ff9b00f pos 1930.34 63.57 25.89 prumo 0.997 agua 45.00 onda 62.94
+REDE convidado t=2480 3369ee82 pos 1894.46 63.54 76.02 prumo 0.993 agua 0.00 onda 62.92
+REDE convidado t=2480 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 63.54
+REDE convidado t=2500 4af3bce3 pos 1939.74 63.68 99.24 prumo 0.993 agua 0.00 onda 62.92
+REDE convidado t=2500 6ff9b00f pos 1929.41 64.13 25.44 prumo 0.980 agua 45.00 onda 64.23
+REDE convidado t=2500 3369ee82 pos 1893.85 64.05 75.66 prumo 0.992 agua 0.00 onda 63.52
+REDE convidado t=2500 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 62.90
+REDE convidado t=2500 4af3bce3 pos 1939.74 63.68 99.03 prumo 0.993 agua 0.00 onda 62.93
+REDE convidado t=2500 6ff9b00f pos 1929.35 64.14 25.42 prumo 0.980 agua 45.00 onda 64.23
+REDE convidado t=2500 3369ee82 pos 1893.81 64.10 75.63 prumo 0.992 agua 0.00 onda 63.51
+REDE convidado t=2500 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 62.90
+REDE convidado t=2520 4af3bce3 pos 1939.80 63.70 95.28 prumo 0.982 agua 0.00 onda 62.91
+REDE convidado t=2520 6ff9b00f pos 1928.35 63.61 25.36 prumo 0.993 agua 44.99 onda 63.18
+REDE convidado t=2520 3369ee82 pos 1893.01 64.68 75.04 prumo 0.994 agua 0.00 onda 63.86
+REDE convidado t=2520 7c233cd2 pos 1933.99 39.36 75.35 prumo 0.900 agua 0.00 onda 63.51
 REDE convidado saiu: Connection Lost
 REDE convidado saiu: Connection Lost
 REDE convidado saiu: Connection Lost
