@@ -1,8 +1,27 @@
-[03:48:15] [main/WARN] [mixin/]: Error loading class: com/toin/piratesableseas/hull/NavalPhysics (java.lang.ClassNotFoundException: com.toin.piratesableseas.hull.NavalPhysics)
-[03:48:15] [main/WARN] [mixin/]: Error loading class: com/toin/piratesableseas/flood/ShipFloodManager (java.lang.ClassNotFoundException: com.toin.piratesableseas.flood.ShipFloodManager)
-[03:48:15] [main/WARN] [mixin/]: Error loading class: com/toin/piratesableseas/navigation/Moorings (java.lang.ClassNotFoundException: com.toin.piratesableseas.navigation.Moorings)
+[03:51:12] [main/WARN] [mixin/]: Error loading class: com/toin/piratesableseas/hull/NavalPhysics (java.lang.ClassNotFoundException: com.toin.piratesableseas.hull.NavalPhysics)
+[03:51:12] [main/WARN] [mixin/]: Error loading class: com/toin/piratesableseas/flood/ShipFloodManager (java.lang.ClassNotFoundException: com.toin.piratesableseas.flood.ShipFloodManager)
+[03:51:12] [main/WARN] [mixin/]: Error loading class: com/toin/piratesableseas/navigation/Moorings (java.lang.ClassNotFoundException: com.toin.piratesableseas.navigation.Moorings)
 java.nio.file.NoSuchFileException: server.properties
 	at java.base/sun.nio.fs.UnixException.translateToIOException(UnixException.java:92) ~[?:?] {}
 	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:106) ~[?:?] {}
 	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:111) ~[?:?] {}
-java.lang.IllegalArgumentException: No test functions were given!
+CALMA sozinho: 200: 1.54 ms por tique, []
+CALMA sozinho: 400: 0.83 ms por tique, []
+CALMA sozinho: altura do 0 no tique 400: 40.6098
+CALMA sozinho: altura do 1 no tique 400: 40.6098
+CALMA sozinho: altura do 2 no tique 400: 40.6098
+CALMA sozinho: altura do 3 no tique 400: 40.2680
+CALMA sozinho: 600: 0.44 ms por tique, []
+CALMA sozinho: comandos sem erro 
+CALMA sozinho: 800: 0.71 ms por tique, []
+CALMA sozinho: 1000: 0.46 ms por tique, []
+CALMA sozinho: 1200: 0.45 ms por tique, []
+CALMA sozinho: sai do mundo AWAKE
+CALMA sozinho: FAIL no tique 1300: java.lang.NullPointerException: Cannot invoke "dev.ryanhcode.sable.sublevel.storage.holding.GlobalSavedSubLevelPointer.chunkPos()" because the return value of "dev.ryanhcode.sable.sublevel.ServerSubLevel.getLastSerializationPointer()" is null
+java.lang.NullPointerException: Cannot invoke "dev.ryanhcode.sable.sublevel.storage.holding.GlobalSavedSubLevelPointer.chunkPos()" because the return value of "dev.ryanhcode.sable.sublevel.ServerSubLevel.getLastSerializationPointer()" is null
+[03:51:28] [Server thread/ERROR] [minecraft/LogTestReporter]: tanque failed at 12590235, -60, -12371922! Cannot invoke "dev.ryanhcode.sable.sublevel.storage.holding.GlobalSavedSubLevelPointer.chunkPos()" because the return value of "dev.ryanhcode.sable.sublevel.ServerSubLevel.getLastSerializationPointer()" is null
+[03:51:28] [Server thread/INFO] [minecraft/GameTestServer]: 1 required tests failed :(
+> Task :runSozinho FAILED
+FAILURE: Build failed with an exception.
+BUILD FAILED in 30s
+exit 1
