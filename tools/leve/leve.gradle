@@ -1,0 +1,35 @@
+// Bancada de desempenho: o mesmo roteiro no código de antes e no de agora, na mesma máquina.
+//   tools/leve/bench.sh mar,praia,navios,tudo
+//   ./gradlew -I tools/leve/leve.gradle runLeve -Pcenas=mar -Pperfil=FRACO --no-daemon
+gradle.beforeProject { project ->
+    project.pluginManager.withPlugin('net.neoforged.moddev') {
+        project.sourceSets.main.java.srcDirs('tools/leve/play')
+        def dir = project.layout.buildDirectory.dir('leve')
+        def profile = project.findProperty('perfil')?.toString() ?: ''
+        def mods = project.tasks.register('prepareLeve', Copy) {
+            from('run/mods') { include 'create*.jar', 'sable*.jar', 'player-animation*.jar', 'sodium*.jar' }
+            from('run/cannons') { include '*.jar' }
+            into(dir.map { it.dir('mods') })
+            doLast {
+                def game = dir.get()
+                game.dir('config').asFile.mkdirs()
+                game.dir('defaultconfigs').asFile.mkdirs()
+                game.file('defaultconfigs/sableseas-giants.toml').asFile.text = '[spawning]\nnatural = false\n[events]\nnatural = false\n'
+                game.file('config/fml.toml').asFile.text = 'earlyWindowControl = false\n'
+                game.file('options.txt').asFile.text = 'tutorialStep:none\nonboardAccessibility:false\npauseOnLostFocus:false\nrenderDistance:8\nsimulationDistance:8\nguiScale:1\nmaxFps:260\nenableVsync:false\nlang:pt_br\nparticles:0\n'
+            }
+        }
+        project.neoForge.runs.create('leve') {
+            client()
+            gameDirectory.set(dir)
+            def size = (project.findProperty('janela')?.toString() ?: '480x270').split('x')
+            programArguments.addAll('--width', size[0], '--height', size[1])
+            jvmArguments.addAll('-Xms1G', '-Xmx' + (project.findProperty('memoria') ?: '3G'), '-XX:FlightRecorderOptions=stackdepth=160', '-XX:+UseG1GC', '-XX:+UnlockDiagnosticVMOptions', '-XX:+DebugNonSafepoints')
+            systemProperty('sableseas.leve', project.findProperty('cenas')?.toString() ?: 'mar')
+            systemProperty('sableseas.leve.variante', project.findProperty('variante')?.toString() ?: 'agora')
+            systemProperty('sableseas.leve.perfil', profile)
+            systemProperty('sableseas.leve.fotos', project.hasProperty('fotos') ? 'true' : 'false')
+            taskBefore(mods)
+        }
+    }
+}

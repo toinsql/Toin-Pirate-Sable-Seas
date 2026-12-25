@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Mede as mesmas cenas no código de antes (tools/leve/BASE) e no de agora, uma vez cada, na mesma máquina.
+#   tools/leve/bench.sh <cenas> [variantes]
+#   variantes: antes, agora, agora:FRACO ... (padrão: antes agora agora:FRACO)
+set -uo pipefail
+cenas=$1; shift
+[ $# -eq 0 ] && set -- antes agora agora:FRACO
+here=$PWD; mkdir -p out/fotos
+opts=(); [ -n "${JANELA:-}" ] && opts+=("-Pjanela=$JANELA"); [ -n "${FOTOS:-}" ] && opts+=(-Pfotos)
+for v in "$@"; do
+  code=${v%%:*} perfil=; case "$v" in *:*) perfil=${v#*:} ;; esac
+  dir=$here
+  if [ "$code" = antes ]; then
+    dir=$here/../leve-antes
+    if [ ! -d "$dir" ]; then
+      git fetch -q --depth 1 origin "$(cat tools/leve/BASE)" && git worktree add -q --detach "$dir" "$(cat tools/leve/BASE)" || exit 1
+      mkdir -p "$dir/run/cannons"; cp run/cannons/*.jar "$dir/run/cannons/"
+    fi
+    rm -rf "$dir/tools/leve"; cp -r tools/leve "$dir/tools/leve"
+  fi
+  name=$(printf '%s' "$v" | tr ':' '-')
+  echo "==== $name"
+  (cd "$dir" && rm -rf build/leve && chmod +x gradlew && timeout -k 20 "${TEMPO:-1500}" xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew --console=plain -I tools/leve/leve.gradle runLeve \
+     "-Pcenas=$cenas" "-Pvariante=$name" "-Pperfil=$perfil" "${opts[@]}") > "out/$name.log" 2>&1 || echo "exit $?" >> "out/$name.log"
+  cp "$dir"/build/leve/screenshots/*.png out/fotos/ 2>/dev/null
+  cp "$dir"/build/leve/crash-reports/*.txt out/ 2>/dev/null
+  grep -hE '^LEVE |error:|^exit |Caused by|FAIL' "out/$name.log" | cut -c1-6000 > "out/$name.txt"
+  gzip -f "out/$name.log"
+done
+cat out/*.txt | grep -E 'medida|memoria|texturas|FAIL|exit|error:' | cut -c1-1500
+! grep -qE 'FAIL|^exit|error:' out/*.txt
