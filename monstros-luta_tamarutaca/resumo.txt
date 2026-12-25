@@ -1,115 +1,110 @@
-[18:56:12] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
-[18:56:12] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
-[18:56:12] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
-[18:56:12] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
-[18:56:12] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
-[18:56:12] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
-[18:56:12] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
-[18:56:12] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
-[18:56:12] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
-[18:56:12] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
-[18:56:12] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
-[18:56:13] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
-[18:56:24] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[01:58:43] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[01:58:43] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
+[01:58:44] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[01:58:44] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
+[01:58:44] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
+[01:58:44] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
+[01:58:44] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
+[01:58:44] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
+[01:58:44] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
+[01:58:44] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
+[01:58:44] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
+[01:58:44] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[01:59:01] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
 MONSTROS luta_tamarutaca mar em BlockPos{x=1866, y=63, z=3}
-MONSTROS luta_tamarutaca 200 tamarutaca ato 0 vida 420/420 y 54 mar 63 custo 1us tick 39.2ms jogador 1869, 86, 5 vida 20
-MONSTROS luta_tamarutaca ato -1 -> 0 a 55 blocos, vida dele 420
-MONSTROS luta_tamarutaca 300 tamarutaca ato 0 vida 420/420 y 54 mar 63 custo 1us tick 43.1ms jogador 1871, 65, 5 vida 20
-MONSTROS luta_tamarutaca foto 00 fps 8 vertices 10132 desenho 22266us, 0 soltos, 0 formas
-MONSTROS luta_tamarutaca 400 tamarutaca ato 0 vida 420/420 y 60 mar 63 custo 80us tick 43.8ms jogador 1866, 65, 2 vida 20
-MONSTROS luta_tamarutaca foto 01 fps 4 vertices 10132 desenho 33674us, 21 soltos, 0 formas
-MONSTROS luta_tamarutaca foto 02 fps 7 vertices 10132 desenho 25347us, 0 soltos, 0 formas
-MONSTROS luta_tamarutaca 500 tamarutaca ato 0 vida 420/420 y 60 mar 64 custo 53us tick 27.3ms jogador 1839, 67, -19 vida 20
-MONSTROS luta_tamarutaca foto 03 fps 5 vertices 10132 desenho 1619us, 0 soltos, 0 formas
-MONSTROS luta_tamarutaca ato 0 -> 1 a 28 blocos, vida dele 420
-MONSTROS luta_tamarutaca 600 tamarutaca ato 1 vida 420/420 y 60 mar 63 custo 97us tick 22.9ms jogador 1819, 67, -28 vida 20
-MONSTROS luta_tamarutaca ato 1 -> 2 a 30 blocos, vida dele 420
-MONSTROS luta_tamarutaca foto 04 fps 4 vertices 10132 desenho 4559us, 21 soltos, 0 formas
-MONSTROS luta_tamarutaca ato 2 -> 0 a 25 blocos, vida dele 415
-MONSTROS luta_tamarutaca ato 0 -> 1 a 24 blocos, vida dele 415
-MONSTROS luta_tamarutaca foto 05 fps 2 vertices 10132 desenho 2548us, 33 soltos, 0 formas
-MONSTROS luta_tamarutaca 700 tamarutaca ato 1 vida 415/420 y 60 mar 64 custo 46us tick 25.3ms jogador 1815, 62, -26 vida 20
-MONSTROS luta_tamarutaca ato 1 -> 3 a 25 blocos, vida dele 415
-MONSTROS luta_tamarutaca foto 06 fps 3 vertices 10132 desenho 1567us, 38 soltos, 4 formas
-MONSTROS luta_tamarutaca jogador levou 9.408001 no ato 3
-MONSTROS luta_tamarutaca ato 3 -> 0 a 34 blocos, vida dele 409
-MONSTROS luta_tamarutaca 800 tamarutaca ato 0 vida 409/420 y 59 mar 64 custo 21us tick 26.0ms jogador 1811, 64, -24 vida 13
-MONSTROS luta_tamarutaca foto 07 fps 3 vertices 10132 desenho 1310us, 8 soltos, 0 formas
-MONSTROS luta_tamarutaca foto 08 fps 13 vertices 10132 desenho 4292us, 15 soltos, 0 formas
-MONSTROS luta_tamarutaca 900 tamarutaca ato 0 vida 409/420 y 59 mar 63 custo 109us tick 19.9ms jogador 1819, 65, -28 vida 14
-MONSTROS luta_tamarutaca foto 09 fps 8 vertices 10132 desenho 14549us, 34 soltos, 0 formas
-MONSTROS luta_tamarutaca ato 0 -> 1 a 26 blocos, vida dele 409
-MONSTROS luta_tamarutaca ato 1 -> 7 a 29 blocos, vida dele 397
-MONSTROS luta_tamarutaca 1000 tamarutaca ato 7 vida 397/420 y 60 mar 64 custo 175us tick 17.2ms jogador 1823, 76, -8 vida 15
-MONSTROS luta_tamarutaca jogador levou 2.0 no ato 7
-MONSTROS luta_tamarutaca foto 10 fps 9 vertices 10132 desenho 1508us, 397 soltos, 2 formas
-MONSTROS luta_tamarutaca ato 7 -> 0 a 34 blocos, vida dele 389
-MONSTROS luta_tamarutaca 1100 tamarutaca ato 0 vida 389/420 y 59 mar 63 custo 103us tick 13.3ms jogador 1811, 60, 4 vida 14
-MONSTROS luta_tamarutaca foto 11 fps 8 vertices 10132 desenho 1320us, 0 soltos, 0 formas
-MONSTROS luta_tamarutaca foto 12 fps 6 vertices 10132 desenho 1312us, 0 soltos, 0 formas
-MONSTROS luta_tamarutaca ato 0 -> 1 a 21 blocos, vida dele 386
-MONSTROS luta_tamarutaca 1200 tamarutaca ato 1 vida 386/420 y 59 mar 63 custo 138us tick 13.0ms jogador 1805, 68, -3 vida 20
-MONSTROS luta_tamarutaca ato 1 -> 3 a 18 blocos, vida dele 379
-MONSTROS luta_tamarutaca foto 13 fps 16 vertices 10132 desenho 7076us, 31 soltos, 6 formas
-MONSTROS luta_tamarutaca jogador levou 7.109911 no ato 3
-MONSTROS luta_tamarutaca ato 3 -> 0 a 21 blocos, vida dele 371
-MONSTROS luta_tamarutaca 1300 tamarutaca ato 0 vida 350/420 y 59 mar 63 custo 61us tick 10.4ms jogador 1800, 62, -6 vida 13
-MONSTROS luta_tamarutaca foto 14 fps 10 vertices 10132 desenho 1130us, 39 soltos, 0 formas
-MONSTROS luta_tamarutaca ato 0 -> 5 a 24 blocos, vida dele 350
-MONSTROS luta_tamarutaca foto 15 fps 7 vertices 10132 desenho 1297us, 0 soltos, 0 formas
-MONSTROS luta_tamarutaca 1400 tamarutaca ato 5 vida 350/420 y 60 mar 63 custo 207us tick 10.2ms jogador 1800, 62, -9 vida 14
-MONSTROS luta_tamarutaca ato 5 -> 0 a 21 blocos, vida dele 347
-MONSTROS luta_tamarutaca foto 16 fps 10 vertices 10132 desenho 6806us, 86 soltos, 0 formas
-MONSTROS luta_tamarutaca ato 0 -> 1 a 15 blocos, vida dele 344
-MONSTROS luta_tamarutaca ato 1 -> 2 a 16 blocos, vida dele 332
-MONSTROS luta_tamarutaca 1500 tamarutaca ato 2 vida 332/420 y 60 mar 64 custo 83us tick 11.0ms jogador 1800, 63, -12 vida 15
-MONSTROS luta_tamarutaca jogador levou 2.9853745 no ato 2
-MONSTROS luta_tamarutaca foto 17 fps 14 vertices 10132 desenho 1100us, 91 soltos, 3 formas
-MONSTROS luta_tamarutaca ato 2 -> 0 a 19 blocos, vida dele 332
-MONSTROS luta_tamarutaca ato 0 -> 1 a 15 blocos, vida dele 325
-MONSTROS luta_tamarutaca foto 18 fps 13 vertices 10132 desenho 1287us, 33 soltos, 0 formas
-MONSTROS luta_tamarutaca ato 1 -> 3 a 18 blocos, vida dele 275
-MONSTROS luta_tamarutaca 1600 tamarutaca ato 3 vida 275/420 y 60 mar 64 custo 72us tick 10.2ms jogador 1796, 73, -24 vida 12
-MONSTROS luta_tamarutaca jogador levou 6.1570854 no ato 3
-MONSTROS luta_tamarutaca ato 3 -> 0 a 19 blocos, vida dele 182
-MONSTROS luta_tamarutaca foto 19 fps 12 vertices 10132 desenho 944us, 80 soltos, 1 formas
-MONSTROS luta_tamarutaca ato 0 -> 1 a 13 blocos, vida dele 180
-MONSTROS luta_tamarutaca 1700 tamarutaca ato 1 vida 180/420 y 60 mar 63 custo 44us tick 7.9ms jogador 1809, 63, -24 vida 20
-MONSTROS luta_tamarutaca ato 1 -> 2 a 12 blocos, vida dele 177
-MONSTROS luta_tamarutaca ato 2 -> 6 a 11 blocos, vida dele 127
-MONSTROS luta_tamarutaca foto 20 fps 16 vertices 10132 desenho 792us, 93 soltos, 2 formas
-MONSTROS luta_tamarutaca 1800 tamarutaca ato 6 vida 80/420 y 61 mar 63 custo 114us tick 9.0ms jogador 1806, 62, -27 vida 20
-MONSTROS luta_tamarutaca foto 21 fps 15 vertices 10132 desenho 1042us, 44 soltos, 0 formas
-MONSTROS luta_tamarutaca ato 6 -> 0 a 13 blocos, vida dele 80
-MONSTROS luta_tamarutaca ato 0 -> 1 a 12 blocos, vida dele 78
-MONSTROS luta_tamarutaca ato 1 -> 7 a 11 blocos, vida dele 54
-MONSTROS luta_tamarutaca foto 22 fps 9 vertices 10132 desenho 1402us, 62 soltos, 0 formas
-MONSTROS luta_tamarutaca 1900 tamarutaca ato 7 vida 36/420 y 60 mar 63 custo 53us tick 8.5ms jogador 1797, 65, -31 vida 20
-MONSTROS luta_tamarutaca ato 7 -> 0 a 13 blocos, vida dele 36
-MONSTROS luta_tamarutaca ato 0 -> 1 a 8 blocos, vida dele 32
-MONSTROS luta_tamarutaca foto 23 fps 12 vertices 10132 desenho 1080us, 50 soltos, 0 formas
-MONSTROS luta_tamarutaca ato 1 -> 2 a 9 blocos, vida dele 30
-MONSTROS luta_tamarutaca jogador levou 1.6619911 no ato 2
-MONSTROS luta_tamarutaca ato 2 -> 0 a 10 blocos, vida dele 19
-MONSTROS luta_tamarutaca 2000 tamarutaca ato 0 vida 17/420 y 60 mar 63 custo 127us tick 8.4ms jogador 1804, 59, -24 vida 18
-MONSTROS luta_tamarutaca ato 0 -> 1 a 8 blocos, vida dele 17
-MONSTROS luta_tamarutaca foto 24 fps 13 vertices 10132 desenho 911us, 41 soltos, 1 formas
-MONSTROS luta_tamarutaca ato 1 -> 3 a 10 blocos, vida dele 13
-MONSTROS luta_tamarutaca ato 3 -> 9 a 11 blocos, vida dele 1
-MONSTROS luta_tamarutaca foto 25 fps 8 vertices 10132 desenho 1011us, 97 soltos, 0 formas
-MONSTROS luta_tamarutaca 2100 tamarutaca ato 9 vida 1/420 y 60 mar 63 custo 26us tick 10.5ms jogador 1784, 61, -21 vida 18
-MONSTROS luta_tamarutaca foto 26 fps 15 vertices 10488 desenho 3889us, 52 soltos, 0 formas
-MONSTROS luta_tamarutaca 2200 tamarutaca ato 9 vida 1/420 y 60 mar 63 custo 18us tick 9.8ms jogador 1784, 62, -22 vida 18
-MONSTROS luta_tamarutaca foto 27 fps 8 vertices 10488 desenho 1518us, 43 soltos, 0 formas
-MONSTROS luta_tamarutaca foto 28 fps 10 vertices 9904 desenho 1429us, 36 soltos, 0 formas
-MONSTROS luta_tamarutaca 2300 tamarutaca ato 9 vida 1/420 y 60 mar 64 custo 15us tick 8.4ms jogador 1785, 62, -22 vida 18
-MONSTROS luta_tamarutaca foto 29 fps 10 vertices 8864 desenho 1247us, 39 soltos, 0 formas
-MONSTROS luta_tamarutaca 2400 tamarutaca ato 9 vida 1/420 y 60 mar 65 custo 12us tick 10.5ms jogador 1785, 63, -23 vida 18
-MONSTROS luta_tamarutaca foto 30 fps 10 vertices 8672 desenho 1252us, 27 soltos, 0 formas
-MONSTROS luta_tamarutaca 2500 tamarutaca ato 9 vida 1/420 y 60 mar 63 custo 39us tick 9.8ms jogador 1786, 63, -23 vida 18
-MONSTROS luta_tamarutaca foto 31 fps 9 vertices 8672 desenho 1256us, 23 soltos, 0 formas
-MONSTROS luta_tamarutaca foto 32 fps 11 vertices 8672 desenho 1307us, 47 soltos, 0 formas
-MONSTROS luta_tamarutaca 2600 tamarutaca ato 9 vida 1/420 y 60 mar 63 custo 55us tick 10.0ms jogador 1787, 63, -23 vida 18
-MONSTROS luta_tamarutaca foto 33 fps 11 vertices 7608 desenho 1052us, 47 soltos, 0 formas
-MONSTROS luta_tamarutaca 2700 tamarutaca ato 9 vida 1/420 y 60 mar 64 custo 21us tick 9.4ms jogador 1788, 62, -23 vida 18
-MONSTROS luta_tamarutaca fim da luta: vida 1.0 golpes 53 flechas certeiras 52 danos no jogador 29.322363 mortes 0 quedas no mar 1
+MONSTROS luta_tamarutaca mar acordado em 489 tiques
+MONSTROS luta_tamarutaca 200 tamarutaca ato 0 vida 420/420 y 54 mar 63 custo 1us tick 42.7ms jogador 1870, 86, 5 vida 20
+MONSTROS luta_tamarutaca ato -1 -> 5 a 17 blocos, vida dele 419
+MONSTROS luta_tamarutaca 300 tamarutaca ato 5 vida 419/420 y 61 mar 65 custo 331us tick 34.8ms jogador 1870, 78, 5 vida 20
+MONSTROS luta_tamarutaca ato 5 -> 0 a 4 blocos, vida dele 413
+MONSTROS luta_tamarutaca foto 00 fps 1 vertices 10132 desenho 25387us, 1152 soltos, 0 formas
+MONSTROS luta_tamarutaca ato 0 -> 1 a 6 blocos, vida dele 411
+MONSTROS luta_tamarutaca ato 1 -> 2 a 4 blocos, vida dele 411
+MONSTROS luta_tamarutaca jogador levou 3.3767624 no ato 2
+MONSTROS luta_tamarutaca 400 tamarutaca ato 2 vida 406/420 y 61 mar 63 custo 232us tick 31.8ms jogador 1852, 66, -5 vida 17
+MONSTROS luta_tamarutaca foto 01 fps 2 vertices 10132 desenho 3881us, 289 soltos, 0 formas
+MONSTROS luta_tamarutaca ato 2 -> 0 a 5 blocos, vida dele 403
+MONSTROS luta_tamarutaca ato 0 -> 1 a 6 blocos, vida dele 399
+MONSTROS luta_tamarutaca foto 02 fps 2 vertices 10132 desenho 38025us, 742 soltos, 0 formas
+MONSTROS luta_tamarutaca ato 1 -> 3 a 5 blocos, vida dele 397
+MONSTROS luta_tamarutaca 500 tamarutaca ato 3 vida 392/420 y 61 mar 63 custo 15us tick 32.6ms jogador 1854, 66, 1 vida 20
+MONSTROS luta_tamarutaca jogador levou 9.124624 no ato 3
+MONSTROS luta_tamarutaca ato 3 -> 0 a 9 blocos, vida dele 385
+MONSTROS luta_tamarutaca foto 03 fps 3 vertices 10132 desenho 62548us, 773 soltos, 3 formas
+MONSTROS luta_tamarutaca ato 0 -> 1 a 8 blocos, vida dele 379
+MONSTROS luta_tamarutaca 600 tamarutaca ato 1 vida 379/420 y 58 mar 62 custo 125us tick 30.6ms jogador 1847, 63, 7 vida 12
+MONSTROS luta_tamarutaca ato 1 -> 2 a 7 blocos, vida dele 378
+MONSTROS luta_tamarutaca foto 04 fps 2 vertices 10132 desenho 19526us, 900 soltos, 0 formas
+MONSTROS luta_tamarutaca jogador levou 2.5948086 no ato 2
+MONSTROS luta_tamarutaca ato 2 -> 0 a 7 blocos, vida dele 376
+MONSTROS luta_tamarutaca ato 0 -> 1 a 5 blocos, vida dele 372
+MONSTROS luta_tamarutaca foto 05 fps 1 vertices 10132 desenho 26591us, 637 soltos, 0 formas
+MONSTROS luta_tamarutaca 700 tamarutaca ato 1 vida 372/420 y 59 mar 64 custo 86us tick 30.3ms jogador 1846, 63, 6 vida 10
+MONSTROS luta_tamarutaca ato 1 -> 2 a 5 blocos, vida dele 372
+MONSTROS luta_tamarutaca jogador levou 2.781433 no ato 2
+MONSTROS luta_tamarutaca foto 06 fps 3 vertices 10132 desenho 14501us, 535 soltos, 2 formas
+MONSTROS luta_tamarutaca ato 2 -> 0 a 6 blocos, vida dele 363
+MONSTROS luta_tamarutaca ato 0 -> 1 a 4 blocos, vida dele 360
+MONSTROS luta_tamarutaca 800 tamarutaca ato 1 vida 360/420 y 59 mar 63 custo 10us tick 25.4ms jogador 1838, 63, 7 vida 20
+MONSTROS luta_tamarutaca ato 1 -> 3 a 4 blocos, vida dele 357
+MONSTROS luta_tamarutaca foto 07 fps 4 vertices 10132 desenho 15563us, 421 soltos, 0 formas
+MONSTROS luta_tamarutaca jogador levou 8.443964 no ato 3
+MONSTROS luta_tamarutaca ato 3 -> 0 a 5 blocos, vida dele 344
+MONSTROS luta_tamarutaca foto 08 fps 5 vertices 10132 desenho 14328us, 520 soltos, 1 formas
+MONSTROS luta_tamarutaca 900 tamarutaca ato 0 vida 342/420 y 58 mar 63 custo 12us tick 18.9ms jogador 1841, 63, 11 vida 12
+MONSTROS luta_tamarutaca ato 0 -> 1 a 12 blocos, vida dele 337
+MONSTROS luta_tamarutaca ato 1 -> 3 a 8 blocos, vida dele 337
+MONSTROS luta_tamarutaca foto 09 fps 4 vertices 10132 desenho 7975us, 465 soltos, 0 formas
+MONSTROS luta_tamarutaca 1000 tamarutaca ato 3 vida 325/420 y 60 mar 64 custo 2us tick 22.3ms jogador 1848, 65, 17 vida 12
+MONSTROS luta_tamarutaca jogador levou 6.441431 no ato 3
+MONSTROS luta_tamarutaca ato 3 -> 0 a 14 blocos, vida dele 311
+MONSTROS luta_tamarutaca foto 10 fps 7 vertices 10132 desenho 38951us, 698 soltos, 2 formas
+MONSTROS luta_tamarutaca ato 0 -> 1 a 11 blocos, vida dele 298
+MONSTROS luta_tamarutaca ato 1 -> 7 a 12 blocos, vida dele 295
+MONSTROS luta_tamarutaca 1100 tamarutaca ato 7 vida 295/420 y 61 mar 63 custo 6us tick 17.9ms jogador 1855, 58, 14 vida 20
+MONSTROS luta_tamarutaca foto 11 fps 8 vertices 10132 desenho 5402us, 543 soltos, 0 formas
+MONSTROS luta_tamarutaca ato 7 -> 0 a 96 blocos, vida dele 295
+MONSTROS luta_tamarutaca foto 12 fps 3 vertices 10132 desenho 9973us, 193 soltos, 1 formas
+MONSTROS luta_tamarutaca jogador levou 4.0 no ato 0
+MONSTROS luta_tamarutaca 1200 tamarutaca ato 0 vida 295/420 y 59 mar 64 custo 66us tick 25.4ms jogador 1781, 64, 64 vida 16
+MONSTROS luta_tamarutaca foto 13 fps 4 vertices 10132 desenho 1696us, 889 soltos, 0 formas
+MONSTROS luta_tamarutaca 1300 tamarutaca ato 0 vida 295/420 y 59 mar 63 custo 86us tick 27.2ms jogador 1780, 65, 63 vida 17
+MONSTROS luta_tamarutaca foto 14 fps 3 vertices 10132 desenho 2045us, 659 soltos, 0 formas
+MONSTROS luta_tamarutaca foto 15 fps 5 vertices 10132 desenho 1572us, 998 soltos, 0 formas
+MONSTROS luta_tamarutaca 1400 tamarutaca ato 0 vida 295/420 y 59 mar 65 custo 21us tick 15.5ms jogador 1777, 66, 61 vida 18
+MONSTROS luta_tamarutaca foto 16 fps 5 vertices 10132 desenho 1646us, 972 soltos, 0 formas
+MONSTROS luta_tamarutaca 1500 tamarutaca ato 0 vida 295/420 y 59 mar 65 custo 4us tick 17.5ms jogador 1776, 66, 61 vida 18
+MONSTROS luta_tamarutaca foto 17 fps 5 vertices 10132 desenho 1683us, 882 soltos, 0 formas
+MONSTROS luta_tamarutaca foto 18 fps 3 vertices 10132 desenho 1451us, 785 soltos, 0 formas
+MONSTROS luta_tamarutaca 1600 tamarutaca ato 0 vida 295/420 y 58 mar 63 custo 17us tick 18.7ms jogador 1774, 67, 61 vida 18
+MONSTROS luta_tamarutaca foto 19 fps 8 vertices 10132 desenho 1466us, 539 soltos, 0 formas
+MONSTROS luta_tamarutaca 1700 tamarutaca ato 0 vida 295/420 y 58 mar 64 custo 5us tick 12.4ms jogador 1773, 66, 60 vida 18
+MONSTROS luta_tamarutaca foto 20 fps 7 vertices 10132 desenho 1793us, 907 soltos, 0 formas
+MONSTROS luta_tamarutaca 1800 tamarutaca ato 0 vida 295/420 y 59 mar 62 custo 7us tick 10.4ms jogador 1770, 66, 59 vida 18
+MONSTROS luta_tamarutaca foto 21 fps 7 vertices 10132 desenho 1610us, 916 soltos, 0 formas
+MONSTROS luta_tamarutaca foto 22 fps 7 vertices 10132 desenho 1617us, 816 soltos, 0 formas
+MONSTROS luta_tamarutaca 1900 tamarutaca ato 0 vida 295/420 y 59 mar 65 custo 8us tick 10.3ms jogador 1768, 65, 59 vida 18
+MONSTROS luta_tamarutaca ato 0 -> 5 a 49 blocos, vida dele 295
+MONSTROS luta_tamarutaca foto 23 fps 7 vertices 10132 desenho 1583us, 1314 soltos, 0 formas
+MONSTROS luta_tamarutaca ato 5 -> 0 a 87 blocos, vida dele 295
+MONSTROS luta_tamarutaca 2000 tamarutaca ato 0 vida 295/420 y 59 mar 65 custo 2us tick 11.5ms jogador 1764, 65, 59 vida 18
+MONSTROS luta_tamarutaca foto 24 fps 8 vertices 10132 desenho 1594us, 844 soltos, 0 formas
+MONSTROS luta_tamarutaca foto 25 fps 7 vertices 10132 desenho 1619us, 957 soltos, 0 formas
+MONSTROS luta_tamarutaca 2100 tamarutaca ato 0 vida 295/420 y 60 mar 63 custo 4us tick 10.7ms jogador 1763, 65, 59 vida 18
+MONSTROS luta_tamarutaca foto 26 fps 7 vertices 10132 desenho 2112us, 788 soltos, 0 formas
+MONSTROS luta_tamarutaca 2200 tamarutaca ato 0 vida 295/420 y 58 mar 59 custo 4us tick 10.5ms jogador 1760, 65, 59 vida 18
+MONSTROS luta_tamarutaca foto 27 fps 6 vertices 10132 desenho 1593us, 286 soltos, 0 formas
+MONSTROS luta_tamarutaca foto 28 fps 7 vertices 10132 desenho 1681us, 904 soltos, 0 formas
+MONSTROS luta_tamarutaca 2300 tamarutaca ato 0 vida 295/420 y 60 mar 61 custo 5us tick 11.0ms jogador 1760, 65, 59 vida 18
+MONSTROS luta_tamarutaca ato 0 -> 5 a 38 blocos, vida dele 295
+MONSTROS luta_tamarutaca foto 29 fps 3 vertices 10132 desenho 1664us, 934 soltos, 0 formas
+MONSTROS luta_tamarutaca ato 5 -> 0 a 49 blocos, vida dele 295
+MONSTROS luta_tamarutaca 2400 tamarutaca ato 0 vida 295/420 y 63 mar 62 custo 3us tick 16.4ms jogador 1758, 65, 59 vida 18
+MONSTROS luta_tamarutaca foto 30 fps 7 vertices 10132 desenho 1683us, 906 soltos, 0 formas
+MONSTROS luta_tamarutaca 2500 tamarutaca ato 0 vida 295/420 y 59 mar 64 custo 2us tick 11.4ms jogador 1758, 65, 58 vida 18
+MONSTROS luta_tamarutaca foto 31 fps 8 vertices 10132 desenho 1573us, 789 soltos, 0 formas
+MONSTROS luta_tamarutaca foto 32 fps 8 vertices 10132 desenho 1576us, 1012 soltos, 0 formas
+MONSTROS luta_tamarutaca 2600 tamarutaca ato 0 vida 295/420 y 60 mar 64 custo 4us tick 9.8ms jogador 1758, 65, 58 vida 18
+MONSTROS luta_tamarutaca foto 33 fps 8 vertices 10132 desenho 1436us, 703 soltos, 0 formas
+MONSTROS luta_tamarutaca 2700 tamarutaca ato 0 vida 295/420 y 60 mar 62 custo 3us tick 9.5ms jogador 1757, 65, 58 vida 18
+MONSTROS luta_tamarutaca fim da luta: vida 295.19437 golpes 45 flechas certeiras 47 danos no jogador 36.763023 mortes 0 quedas no mar 1
