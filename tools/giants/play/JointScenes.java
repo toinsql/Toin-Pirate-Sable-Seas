@@ -168,7 +168,7 @@ public final class JointScenes {
     /** Its arms come down among the small ones, and the water takes them along. */
     private static void arms() {
         at(140,l->{ launch(l,"krakhul",0,0,0); g.puppet=true; sail(l,"longship",42,-4,180); sail(l,"fisher",36,34,180); sail(l,"skiff",66,18,180); });
-        look(141,()->new Vec3(sea.getX()+30,sea.getY()+17,sea.getZ()+80),()->new Vec3(sea.getX()+28,sea.getY()+2,sea.getZ()));
+        look(141,()->new Vec3(sea.getX()+16,sea.getY()+15,sea.getZ()-66),()->new Vec3(sea.getX()+30,sea.getY()+4,sea.getZ()+8));
         at(300,l->g.act(1));
         for(int i=0;i<3;i++) at(360+i*62L,l->{ var p=fleet.getFirst().position(); g.aim(p.add(-16,0,0)); g.act(2); });
         for(int t=360;t<640;t+=40) at(t,l->health(l,"braco"));
@@ -181,7 +181,7 @@ public final class JointScenes {
         at(140,l->{ launch(l,"baleia",0,0,0); g.puppet=true; });
         look(141,()->new Vec3(sea.getX()-70,sea.getY()+22,sea.getZ()-30),()->new Vec3(sea.getX(),sea.getY(),sea.getZ()));
         at(320,l->{ var p=g.position().subtract(Vec3.atLowerCornerOf(sea)); sail(l,"galleon",p.x+46,p.z+40,0); sail(l,"canoe",p.x+30,p.z+4,0); sail(l,"dhow",p.x-34,p.z+52,0); });
-        look(330,()->new Vec3(g.getX()+88,sea.getY()+17,g.getZ()-26),()->new Vec3(g.getX()+10,sea.getY()+4,g.getZ()+22));
+        look(330,()->new Vec3(g.getX()+74,sea.getY()+11,g.getZ()-22),()->new Vec3(g.getX()+12,sea.getY()+6,g.getZ()+20));
         at(440,l->{ g.puppet=false; try { var f=g.getClass().getDeclaredField("play"); f.setAccessible(true); f.setInt(g,0); } catch(ReflectiveOperationException e) { say("FAIL "+e); } });
         long[] start={-1};
         every(441,1100,1,l->{

@@ -76,8 +76,12 @@ final class DeckMap {
         var base=BlockPos.containing(at.x,at.y+.05,at.z);
         BlockPos best=null;
         double close=9;
+        // Nearly everybody stands in the cell they are asked about.
+        if(stands(base)) { close=point(base).distanceToSqr(at); if(close<9) best=base; else close=9; }
         for(var pos:BlockPos.betweenClosed(base.offset(-2,-2,-2),base.offset(2,1,2))) {
-            if(!stands(pos)) continue;
+            // Most cells are too far already across the deck, whatever height they have.
+            double dx=pos.getX()+.5-at.x,dz=pos.getZ()+.5-at.z;
+            if(dx*dx+dz*dz>=close || !stands(pos)) continue;
             double d=point(pos).distanceToSqr(at);
             if(d<close) { close=d; best=pos.immutable(); }
         }
