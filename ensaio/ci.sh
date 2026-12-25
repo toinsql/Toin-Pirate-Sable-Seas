@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Um trabalho de .github/workflows/calmaria.yml. O Sable Seas fica em ../mar, com os jars do Sable e do Create.
+#   compila                    só o jar
+#   par:navios                 o ensaio sem o Calmaria e depois com ele, na mesma máquina
+#   com:rota,terreno           só com o Calmaria
+#   ajuste/nada:navios         com ensaio/ajustes/nada.toml
+#   sem:rota                   só sem o Calmaria
+set -uo pipefail
+JOB=$1 kind=${1%%:*} what=
+case "$JOB" in *:*) what=${JOB#*:} ;; esac
+here=$PWD mar=$(cd mar && pwd)
+rm -rf out; mkdir -p out
+chmod +x gradlew mar/gradlew mar/tools/ship-test/*.sh
+G="./gradlew --console=plain"
+tenta() { for i in 1 2 3 4 5; do "$@" > out/prepara.log 2>&1 && return 0; grep -q 'error:\|warning: \[.*\] error' out/prepara.log && break; sleep $((i*15)); done; grep -A4 -E 'error:|FAILURE|went wrong' out/prepara.log | head -120; return 1; }
+(cd mar && for i in 1 2 3 4 5; do $G classes > ../out/mar.log 2>&1 && exit 0; sleep $((i*15)); done; tail -30 ../out/mar.log; exit 1) || exit 1
+tenta $G build -Psable_seas="$mar" || exit 1
+grep -E 'warning:' out/prepara.log | head -20
+cp build/libs/*.jar out/
+[ "$kind" = compila ] && exit 0
+for i in 1 2 3 4; do (cd mar && tools/ship-test/fetch-cannons.sh run/cannons) > out/cannons.txt && break; sleep $((i*15)); done
+
+roda() { # nome, opções
+  local name=$1; shift
+  for try in 1 2 3; do
+    (cd mar && timeout -k 20 1700 $G -I "$here/ensaio/mar.gradle" runCalmaria "-Pcalmaria=$here" "-Ptests=$what" "$@") > "out/$name.log" 2>&1 && break
+    echo "exit $?" >> "out/$name.log"
+    grep -qE 'was not found in any of the following sources|Could not (GET|HEAD|resolve|download)' "out/$name.log" || break
+    sleep $((try*20))
+  done
+  grep -hE 'CALMA|FAIL|error:|^exit|Exception|Caused by|at com.toin.calmaria|tests? (passed|failed)' "out/$name.log" | cut -c1-3000 > "out/$name.txt"
+  find mar/build/calmaria -path '*crash-reports*' -name '*.txt' -exec cp {} out/ \; 2>/dev/null
+}
+case "$kind" in
+  par) roda sem -Pjar=nao; roda com ;;
+  com) roda com ;;
+  sem) roda sem -Pjar=nao ;;
+  ajuste/*) roda "${kind#*/}" "-Pajustes=$here/ensaio/ajustes/${kind#*/}.toml" ;;
+  *) echo "trabalho desconhecido: $JOB"; exit 1 ;;
+esac
+for f in out/*.txt; do echo "==== $f"; grep -E 'medida|parte|contas|conta|terreno|FAIL|error:|^exit|passed|failed|Exception|Caused|at com.toin.calmaria' "$f" | cut -c1-400 | head -150; done
+! grep -qE 'FAIL|required tests failed|^exit [0-9]|error:' out/*.txt

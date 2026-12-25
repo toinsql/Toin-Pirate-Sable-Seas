@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.toin.calmaria.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "Rapier3DInvoker",
+    "Rapier3DMixin",
+    "RapierPipelineMixin",
+    "PhysicsSystemMixin",
+    "TrackingMixin",
+    "ServerContainerMixin"
+  ],
+  "injectors": { "defaultRequire": 1 },
+  "mixinextras": { "minVersion": "0.4.0" }
+}

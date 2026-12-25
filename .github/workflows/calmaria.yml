@@ -1,0 +1,49 @@
+# Compila e ensaia o Calmaria. O texto do commit diz o que rodar, uma máquina por palavra:   [ensaios: compila par:navios com:rota,terreno]
+# A lista está em ensaio/ci.sh. Os resultados vão para a branch calmaria-ci, uma pasta por trabalho.
+name: calmaria
+on:
+  push:
+    branches: [calmaria]
+permissions:
+  contents: write
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      jobs: ${{ steps.plan.outputs.jobs }}
+    steps:
+      - id: plan
+        env:
+          MSG: ${{ github.event.head_commit.message }}
+        run: |
+          list=$(printf '%s' "$MSG" | tr '\n' ' ' | grep -o '\[ensaios:[^]]*\]' | sed 's/^\[ensaios://;s/\]$//' | tr -s ' ' '\n' | grep -E '^[A-Za-z0-9_.,:+/$-]+$' || true)
+          printf '%s\n' "${list:-compila}" | sort -u | jq -R . | jq -sc . | sed 's/^/jobs=/' >> "$GITHUB_OUTPUT"
+  run:
+    needs: plan
+    name: ${{ matrix.job }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJson(needs.plan.outputs.jobs) }}
+    env:
+      JOB: ${{ matrix.job }}
+    steps:
+      - uses: actions/checkout@v4
+      # O Sable Seas na versão que ensaio/MAR diz.
+      - run: echo "ref=$(cat ensaio/MAR)" >> "$GITHUB_OUTPUT"
+        id: mar
+      - uses: actions/checkout@v4
+        with: { ref: '${{ steps.mar.outputs.ref }}', path: mar }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { cache-read-only: false }
+      - name: Roda
+        run: bash ensaio/ci.sh "$JOB"
+      - name: Entrega
+        if: ${{ !cancelled() }}
+        env:
+          TOKEN: ${{ github.token }}
+        run: bash ensaio/entrega.sh "$JOB"

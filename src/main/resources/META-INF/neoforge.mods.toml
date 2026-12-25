@@ -1,0 +1,44 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "calmaria"
+version = "${version}"
+displayName = "Calmaria"
+authors = "Toin"
+description = '''
+Deixa o Sable leve: a conta da água sai do motor de física, navio parado dorme e balança com a onda,
+e o cliente desenha só o que aparece. Funciona com o Sable sozinho e segue o mar do Toin Pirate Sable Seas quando ele está instalado.
+'''
+
+[[mixins]]
+config = "calmaria.mixins.json"
+
+[[dependencies.calmaria]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.calmaria]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1]"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.calmaria]]
+modId = "sable"
+type = "required"
+versionRange = "[2.0.5,2.1)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.calmaria]]
+modId = "sableseas"
+type = "optional"
+versionRange = "[0.10.0,)"
+ordering = "AFTER"
+side = "BOTH"

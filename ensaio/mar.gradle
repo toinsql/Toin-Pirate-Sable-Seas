@@ -1,0 +1,30 @@
+// Ensaios do Calmaria dentro do projeto do Toin Pirate Sable Seas, de onde saem os navios e o mar aberto.
+//   cd <Sable Seas> && ./gradlew -I <calmaria>/ensaio/mar.gradle runCalmaria -Pcalmaria=<calmaria> -Ptests=navios [-Pjar=nao] [-Pextra=<pasta de mods>]
+gradle.beforeProject { project ->
+    project.pluginManager.withPlugin('net.neoforged.moddev') {
+        def home = new File(project.property('calmaria').toString())
+        def jar = project.fileTree(new File(home, 'build/libs')) { include 'calmaria-*.jar' }
+        project.sourceSets.main.java.srcDirs('tools/ship-test', new File(home, 'ensaio/java'))
+        project.dependencies.add('compileOnly', jar)
+        def dir = project.layout.buildDirectory.dir("calmaria/${System.currentTimeMillis()}")
+        def mods = project.tasks.register('prepareCalmaria', Copy) {
+            from('run/mods') { include 'create*.jar', 'sable*.jar', 'player-animation*.jar' }
+            from('run/cannons') { include '*.jar' }
+            if(project.findProperty('jar') != 'nao') from(jar)
+            if(project.hasProperty('extra')) from(project.property('extra')) { include '*.jar' }
+            into(dir.map { it.dir('mods') })
+            doLast {
+                def config = dir.get().dir('config').asFile; config.mkdirs()
+                if(project.hasProperty('ajustes')) new File(config, 'calmaria-server.toml').text = new File(project.property('ajustes').toString()).text
+            }
+        }
+        project.neoForge.runs.create('calmaria') {
+            type = 'gameTestServer'
+            gameDirectory.set(dir)
+            systemProperty('neoforge.enabledGameTestNamespaces', 'calmaria,minecraft')
+            systemProperty('calmaria.trials', project.findProperty('tests')?.toString() ?: '')
+            systemProperty('sableseas.shipTests', 'nenhum')
+            taskBefore(mods)
+        }
+    }
+}
