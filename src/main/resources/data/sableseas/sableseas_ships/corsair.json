@@ -146,9 +146,6 @@
   ],
   "allegiance": {
     "faction": "pirates",
-    "hostile_to": [
-      "players",
-      "merchants"
-    ]
+    "hostile_to": ["players", "merchants", "folk", "navy"]
   }
 }

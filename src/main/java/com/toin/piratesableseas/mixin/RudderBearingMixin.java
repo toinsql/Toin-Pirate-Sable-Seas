@@ -10,7 +10,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(value=MechanicalBearingBlockEntity.class, remap=false)
 abstract class RudderBearingMixin {
     @org.spongepowered.asm.mixin.Shadow protected double sequencedAngleLimit;
+    @org.spongepowered.asm.mixin.Shadow protected float angle;
     @org.spongepowered.asm.mixin.Unique private boolean sableseas$sequence;
+
+    @Inject(method="isNearInitialAngle",at=@At("HEAD"),cancellable=true)
+    private void sableseas$home(org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Boolean> ci) {
+        var home=RudderDrive.home((MechanicalBearingBlockEntity)(Object)this,angle);
+        if(home!=null) ci.setReturnValue(home);
+    }
 
     @Inject(method="onSpeedChanged",at=@At("TAIL"))
     private void sableseas$sequence(float previous,CallbackInfo ci) {
@@ -30,6 +37,6 @@ abstract class RudderBearingMixin {
 
     @Inject(method="tick", at=@At("TAIL"))
     private void sableseas$steer(CallbackInfo ci) {
-        RudderDrive.tick((MechanicalBearingBlockEntity)(Object)this);
+        RudderDrive.tick((MechanicalBearingBlockEntity)(Object)this,angle);
     }
 }

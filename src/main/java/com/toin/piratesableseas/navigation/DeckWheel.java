@@ -44,6 +44,9 @@ public final class DeckWheel extends SteeringWheelBlock {
         private WeakReference<ServerPlayer> pilot;
         int operator=-1;
         private float output,previous,step;
+        final CourseKeeper.Feel feel=new CourseKeeper.Feel();
+        /** Degrees that the shaft under the wheel turns in this tick. */
+        float step() { return getSpeed()==0?0:step; }
 
         @Override public float getAngle() { return output; }
         @Override public float getInteractionAngle(float partial) {
@@ -78,7 +81,9 @@ public final class DeckWheel extends SteeringWheelBlock {
             if(clientPacket) operator=tag.contains("DeckOperator")?tag.getInt("DeckOperator"):-1;
         }
         private int turn,age;
-        private boolean docked;
+        private long nextOrder;
+        private Footing feet;
+        private boolean docked() { return feet!=null && feet.arrived; }
         private long last;
         Drive(BlockPos pos,BlockState state) { super(Rig.DRIVE.get(),pos,state); }
 
@@ -88,6 +93,16 @@ public final class DeckWheel extends SteeringWheelBlock {
             angleInput.value=45;
         }
 
+        boolean manned() { return pilot!=null || operator>=0; }
+        /** Turns the unmanned wheel toward a rudder angle, positive to starboard, no faster than two hands would. */
+        void steer(double right) {
+            if(pilot!=null) return;
+            float goal=(float)Math.clamp(right,-45,45)*shaftSign(getBlockState().getValue(FACING));
+            float step=Math.clamp(goal-targetAngleToUpdate,-SailingMath.OUTPUT_STEP,SailingMath.OUTPUT_STEP);
+            // Small corrections wait, so that the wheel does not hunt.
+            if(goal!=0 && Math.abs(goal-targetAngleToUpdate)<2) return;
+            targetAngleToUpdate+=step;
+        }
         private void board(ServerPlayer p) {
             if(!valid(p)) return;
             var existing=STATIONS.get(p);
@@ -101,8 +116,7 @@ public final class DeckWheel extends SteeringWheelBlock {
             pilot=new WeakReference<>(p);
             last=level.getGameTime();
             turn=age=0;
-            docked=false;
-            RigEntity.tell(p,"A / D • girar    Shift • soltar    Saída ±45°");
+            feet=new Footing(p,worldPosition);
         }
         private boolean valid(ServerPlayer p) {
             return p!=null && p.level()==level && p.isAlive() && !p.isSpectator() && !p.isPassenger()
@@ -110,9 +124,20 @@ public final class DeckWheel extends SteeringWheelBlock {
         }
         void input(ServerPlayer p,int value) {
             if (pilot==null || pilot.get()!=p) return;
-            if(value < -1 || value > 1) { release(p); return; }
+            int order=value+1>>3;
+            value-=order*8;
+            if(value < -1 || value > 1 || order<0 || order>2) { release(p); return; }
             last=level.getGameTime();
             turn=value;
+            if(order==0 || !docked() || last<nextOrder) return;
+            // The captain calls for it from the wheel and every sail of the ship answers.
+            nextOrder=last+10;
+            int sails=Navigation.order(level,worldPosition,order==WheelControl.ASTERN);
+            if(sails==0) RigEntity.tell(p,"Nenhuma vela para dar a ordem");
+            else {
+                RigSounds.play(this,net.minecraft.sounds.SoundEvents.BELL_BLOCK,.5f,order==WheelControl.ASTERN?.8f:1.2f);
+                RigEntity.tell(p,order==WheelControl.ASTERN?"Pano por davante • o navio freia e dá ré":"Pano cheio • avante");
+            }
         }
         private void release(ServerPlayer p) {
             if(held && !isRemoved()) RigSounds.play(this,net.minecraft.sounds.SoundEvents.WOODEN_BUTTON_CLICK_OFF,.4f,.78f);
@@ -135,13 +160,13 @@ public final class DeckWheel extends SteeringWheelBlock {
             if(step!=0 && getSpeed()!=0) output=Math.clamp(output+step,-45f,45f);
             if(!level.isClientSide && previous!=output) {
                 int cue=SailingMath.wheelCue(previous,output);
-                if(cue!=0) RigSounds.play(this,
+                if(cue!=0 && manned()) RigSounds.play(this,
                         cue==2?net.minecraft.sounds.SoundEvents.BELL_BLOCK:net.minecraft.sounds.SoundEvents.TRIPWIRE_CLICK_ON,
                         cue==2?.35f:.72f,cue==2?1.65f:.72f);
             }
             if(!level.isClientSide && pilot!=null) {
                 var p=pilot.get();
-                if(valid(p) && docked && !p.isShiftKeyDown()) {
+                if(valid(p) && docked() && !p.isShiftKeyDown()) {
                     int input=level.getGameTime()-last>6?0:turn;
                     float next=SailingMath.wheel(targetAngleToUpdate,input*shaftSign(getBlockState().getValue(FACING)));
                     targetAngleToUpdate=next;
@@ -153,20 +178,12 @@ public final class DeckWheel extends SteeringWheelBlock {
             if(pilot==null || !(level instanceof net.minecraft.server.level.ServerLevel server)) return;
             var p=pilot.get();
             long elapsed=level.getGameTime()-last;
-            if(!valid(p) || STATIONS.get(p)!=this || elapsed>30 || p.isShiftKeyDown()) {release(p);return;}
+            if(!valid(p) || STATIONS.get(p)!=this || elapsed>60 || p.isShiftKeyDown()) {release(p);return;}
             var face=getBlockState().getValue(FACING);
             var station=Vec3.atBottomCenterOf(worldPosition).relative(face,1.12);
-            var projected=localToWorld(level,station);
-            var target=projected==null?station:new Vec3(projected.x,projected.y,projected.z);
-            var delta=target.subtract(p.position());
-            if(delta.lengthSqr()>(docked?2.25:36) || !docked && ++age>40) {release(p);return;}
-            boolean approach=!docked;
-            if(approach && delta.length()>.2) delta=delta.normalize().scale(.19);
-            else docked=true;
-            if(!server.noCollision(p,p.getBoundingBox().move(delta))) {release(p);return;}
-            p.setPos(p.position().add(delta));
-            var local=approach ? worldToLocal(level,p.position(),worldPosition) : null;
-            var position=!approach ? station : local==null?p.position():new Vec3(local.x,local.y,local.z);
+            if(feet.lost(p) || !docked() && ++age>60 || !feet.step(p,station)) {release(p);return;}
+            boolean approach=!docked();
+            var position=feet.here();
             float yaw=WheelControl.heading(p,worldPosition,face);
             if(approach) p.setYRot(yaw);
             if(!p.isFakePlayer() && (approach || !held || level.getGameTime()%10==0))

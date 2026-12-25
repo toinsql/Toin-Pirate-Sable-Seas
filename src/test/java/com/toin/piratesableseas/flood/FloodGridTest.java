@@ -225,4 +225,15 @@ class FloodGridTest {
         assertEquals(moment, fast.contents()[1], 1e-4);
     }
     private static double i0(int y) { return y <= OY + 1 ? 1 : 0; }
+    @Test void bailingTakesWhatIsThereAndNoMore() {
+        FloodGrid grid = hull();
+        grid.set(OX + 5, OY + 1, OZ + 4, 0.8f);
+        grid.set(OX + 7, OY + 1, OZ + 4, 0.5f);
+        assertEquals(1, grid.bail(1), 0.000001f);
+        assertEquals(0.3f, grid.totalVolume(), 0.000001f);
+        assertEquals(0.3f, grid.bail(5), 0.000001f);
+        assertEquals(0, grid.bail(5));
+        assertEquals(0, grid.bail(-1));
+        assertEquals(0, grid.bail(Float.NaN));
+    }
 }

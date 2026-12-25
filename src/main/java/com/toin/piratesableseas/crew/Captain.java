@@ -17,7 +17,7 @@ final class Captain implements CaptainBrain {
     private CrewShip crew;
     private Vec3 waypoint;
     private int side=1;
-    private long turned,volley,fled,nearestAt,begun;
+    private long turned,volley,fled,nearestAt,begun,braked;
     private double nearest;
     private final Map<Object,Long> bored=new HashMap<>();
 
@@ -25,7 +25,6 @@ final class Captain implements CaptainBrain {
         if(!(ship instanceof CrewShip own)) return;
         crew=own;
         long now=crew.level.getGameTime();
-        watch(now);
         var q=crew.quarry;
         if(q==null) { peace(now); return; }
         double range=q.range(),reach=crew.reach();
@@ -50,7 +49,14 @@ final class Captain implements CaptainBrain {
         double wanted=wanted(q);
         boolean close=range<(crew.mood()==Mood.ENGAGE?Math.max(wanted*1.9,58):Math.max(wanted*1.5,46));
         crew.mood(close?Mood.ENGAGE:Mood.CHASE);
-        if(close) engage(q,range,wanted,now); else chase(q,range,reach,now);
+        if(crew.chaser()) charge(q,range,wanted,now);
+        else if(close) engage(q,range,wanted,now);
+        else chase(q,range,reach,now);
+    }
+    @Override public void look(CrewedShip ship) {
+        if(!(ship instanceof CrewShip own)) return;
+        crew=own;
+        watch(crew.level.getGameTime());
     }
     private static Object key(Quarry q) { return q.ship!=null?q.ship.getUniqueId():q.body.getUUID(); }
 
@@ -163,8 +169,24 @@ final class Captain implements CaptainBrain {
         return threat<=0 || range<30?heading:heading+17*threat*Math.sin((now-begun)*.045);
     }
 
+    /** Guns over the bow: run straight at them while loaded, then show the stern and circle until the next round is in. */
+    private void charge(Quarry q,double range,double wanted,long now) {
+        double t=Math.min(range/70,1.2);
+        double heading=Seamanship.heading(q.at.x+q.way.x*t-crew.position().x,q.at.z+q.way.z*t-crew.position().z);
+        nearestAt=range<wanted*2.4?now:nearestAt;
+        if(crew.loaded()>0) { crew.course(range>wanted*2.4?weave(q,heading,range,now):heading,range<wanted*.7?.25:1,true); return; }
+        if(now-turned>200) { turned=now; side=crew.level.random.nextBoolean()?1:-1; }
+        crew.course(heading+side*Math.clamp(150-range*1.6,55,130),1,true);
+    }
     private void engage(Quarry q,double range,double wanted,long now) {
         double bearing=q.bearing();
+        // Right under their bows: canvas aback until there is room to turn.
+        if(now<braked || now>braked+260 && range<crew.length()*.6+12 && crew.speed()>2 && Math.abs(Seamanship.wrap(bearing-crew.heading()))<48) {
+            if(now>=braked) { braked=now+90; crew.shout("astern"); }
+            crew.course(crew.heading(),-.5,true);
+            nearestAt=now;
+            return;
+        }
         double best=Double.NEGATIVE_INFINITY;
         int choice=side;
         for(int s=-1;s<=1;s+=2) {
@@ -219,9 +241,43 @@ final class Captain implements CaptainBrain {
     private void peace(long now) {
         boolean broken=crew.flooding()>.03 || crew.rigging()<.8;
         crew.mood(broken?Mood.REPAIR:Mood.PATROL);
+        if(convoy()) return;
+        if(!broken && sleepy()) { crew.course(crew.heading(),0,true); return; }
         if(waypoint==null || crew.pilot.arrived() || crew.pilot.blocked) waypoint=next();
         crew.sailTo(waypoint,broken?.25:.55);
     }
+    /** With an anchor on board nobody sails through the night if the bottom is close enough. */
+    private boolean sleepy() {
+        if(!crew.level.isNight()) return false;
+        double depth=crew.fleet.chart.depth(crew.position().x,crew.position().z);
+        return depth>crew.draft()+1.5 && depth<36 && crew.stations.stream().anyMatch(s->s instanceof Station.Capstan);
+    }
+    /** Keeps the place in the wake of the leader, one to each side. */
+    private boolean convoy() {
+        var first=crew.leader==null?null:crew.fleet.ship(crew.leader);
+        if(first==null || !first.active() || first.resting()) return false;
+        if(first.quarry!=null && crew.quarry==null && crew.behavior().stance()==Stance.AGGRESSIVE && first.quarry.ship!=crew.ship) {
+            crew.quarry=new Quarry(crew,first.quarry.ship,first.quarry.body);
+            nearest=crew.quarry.range();
+            nearestAt=begun=crew.level.getGameTime();
+            return true;
+        }
+        // Two that would have to cross each other's bows trade places instead.
+        for(var mate:crew.fleet.ships()) if(mate!=crew && crew.leader.equals(mate.leader) && mate.berth!=crew.berth) {
+            Vec3 mine=place(first,crew.berth),theirs=place(first,mate.berth);
+            if(flat(crew,theirs)+flat(mate,mine)+4<flat(crew,mine)+flat(mate,theirs)) { int swap=mate.berth; mate.berth=crew.berth; crew.berth=swap; }
+        }
+        var at=place(first,crew.berth);
+        crew.home=first.home;
+        if(flat(crew,at)>34 || !open(at)) crew.sailTo(at,1);
+        else crew.pilot.moor(at,first.velocity().scale(20),first.heading(),null);
+        return true;
+    }
+    private static Vec3 place(CrewShip first,int berth) {
+        double h=first.heading(),wide=(berth%2==0?1:-1)*(16+first.length()*.4),back=(berth/2+1)*(14+first.length()*.5);
+        return first.position().add(-Seamanship.x(h)*back-Seamanship.z(h)*wide,0,-Seamanship.z(h)*back+Seamanship.x(h)*wide);
+    }
+    private static double flat(CrewShip ship,Vec3 to) { return Math.hypot(to.x-ship.position().x,to.z-ship.position().z); }
     /** A point of deep water within the patrol, not straight back where we came from. */
     private Vec3 next() {
         var random=crew.level.random;

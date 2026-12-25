@@ -1,0 +1,134 @@
+{
+  "name": {
+    "translate": "ship.sableseas.skiff"
+  },
+  "model": {
+    "structure": "sableseas:ships/skiff",
+    "bow": "north",
+    "waterline": 3.39,
+    "glue": [
+      [
+        [
+          3,
+          1,
+          9
+        ],
+        [
+          3,
+          2,
+          9
+        ]
+      ]
+    ]
+  },
+  "handling": {
+    "speed": 8.4,
+    "acceleration": 1.6,
+    "turn_rate": 26,
+    "draft": 4,
+    "wind_influence": 0.15
+  },
+  "behavior": {
+    "stance": "evasive",
+    "sight": 88,
+    "preferred_range": 16,
+    "courage": 0.3,
+    "patrol_radius": 420
+  },
+  "crew": [
+    {
+      "role": "captain",
+      "entity": "minecraft:pillager",
+      "equipment": {
+        "mainhand": "minecraft:tripwire_hook",
+        "head": "minecraft:black_carpet"
+      },
+      "names": [
+        "Zé Mão-Leve",
+        "Cisco",
+        "Trinca",
+        "Dedinho"
+      ]
+    },
+    {
+      "role": "marine",
+      "entity": "minecraft:vindicator",
+      "count": 2,
+      "equipment": {
+        "mainhand": "minecraft:tripwire_hook",
+        "head": "minecraft:black_carpet"
+      }
+    },
+    {
+      "role": "helmsman",
+      "entity": "minecraft:pillager",
+      "equipment": {
+        "mainhand": "minecraft:tripwire_hook",
+        "head": "minecraft:gray_carpet"
+      }
+    }
+  ],
+  "posts": [
+    {
+      "role": "captain",
+      "pos": [
+        3,
+        4,
+        2
+      ]
+    },
+    {
+      "role": "marine",
+      "pos": [
+        4,
+        4,
+        7
+      ]
+    },
+    {
+      "role": "marine",
+      "pos": [
+        2,
+        4,
+        7
+      ]
+    }
+  ],
+  "habits": [
+    {
+      "type": "sableseas:rob",
+      "victims": [
+        "players",
+        "merchants",
+        "folk"
+      ],
+      "thieves": 2,
+      "max_stacks": 3,
+      "search_ticks": 50,
+      "sight": 88
+    }
+  ],
+  "spawns": [
+    {
+      "type": "sea",
+      "weight": 5,
+      "biomes": [
+        "#minecraft:is_ocean"
+      ]
+    },
+    {
+      "type": "sea",
+      "weight": 6,
+      "biomes": [
+        "#minecraft:is_ocean"
+      ],
+      "night_only": true
+    }
+  ],
+  "allegiance": {
+    "faction": "thieves",
+    "hostile_to": [
+      "players"
+    ]
+  }
+}

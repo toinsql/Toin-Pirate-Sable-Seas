@@ -107,6 +107,8 @@ for y in range(-5, -1):
     put(0, y, -2, 'stripped_spruce_log', axis='y')
 for y in range(-5, 0):
     put(0, y, -3, 'ladder', facing='north', waterlogged=False)
+# Escotilha: quem desce abre e fecha.
+put(0, 0, -3, 'spruce_trapdoor', facing='north', half='bottom', open=False, powered=False, waterlogged=False)
 for z in (-11, 4):
     for y in range(-5, -1):
         put(0, y, z, 'stripped_spruce_log', axis='y')

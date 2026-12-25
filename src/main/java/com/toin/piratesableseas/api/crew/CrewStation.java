@@ -11,7 +11,7 @@ import net.minecraft.world.phys.Vec3;
  * the blocks are stand-ins that move, load and fire on their own. Left alone, they become real again.
  */
 public interface CrewStation {
-    enum Kind { HELM, CANNON, SAIL, POST }
+    enum Kind { HELM, CANNON, SAIL, CAPSTAN, SWEEP, PUMP, POST }
 
     Kind kind();
     ServerSubLevel ship();
@@ -39,6 +39,26 @@ public interface CrewStation {
         boolean laid();
         /** Fires if loaded. The gunner reloads by himself. */
         boolean fire();
+    }
+
+    interface Capstan extends CrewStation {
+        /** Home, with the ship free to go. */
+        boolean raised();
+        /** Lets it go. False without an anchor on the rope, or when it is already down. */
+        boolean drop();
+        /** One tick of pushing at the handles. Called by itself while a crew member works here and the ship wants to leave. */
+        void weigh();
+    }
+
+    /** A thwart with the sweeps on both sides of it. */
+    interface Sweep extends CrewStation {
+        /** One tick of rowing: ahead 1, 0 or -1, turn 1 to starboard or -1 to port. Only the look while {@link CrewedShip#course} moves the ship. */
+        void row(int ahead,int turn);
+    }
+
+    interface Pump extends CrewStation {
+        /** One tick at the brake. Returns the cells of water thrown out. A crew with water in the hold does it by itself. */
+        double pump();
     }
 
     interface Sail extends CrewStation {

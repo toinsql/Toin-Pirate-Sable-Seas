@@ -13,9 +13,10 @@ import org.joml.Vector3d;
 import static com.toin.piratesableseas.compat.aeronautics.SableSubLevelHandler.*;
 
 public final class RigRenderer implements BlockEntityRenderer<RigEntity> {
-    private static final RenderType FABRIC = RenderType.entityCutoutNoCull(
+    static final RenderType FABRIC = RenderType.entityCutoutNoCull(
             ResourceLocation.withDefaultNamespace("textures/block/white_wool.png"));
     private final WeakHashMap<RigEntity,LinePhysics.Span[]> clewlines=new WeakHashMap<>();
+    private final WeakHashMap<RigEntity,ForeSail> alongship=new WeakHashMap<>();
     private final WeakHashMap<RigEntity,CanvasMesh> meshes = new WeakHashMap<>();
     private final WeakHashMap<RigEntity,RigMotion> motions=new WeakHashMap<>();
     private final WeakHashMap<RigEntity,LinePhysics.Span[]> lines=new WeakHashMap<>();
@@ -31,7 +32,8 @@ public final class RigRenderer implements BlockEntityRenderer<RigEntity> {
             for(var guide:r.rigging.guides) box=box.minmax(new AABB(r.getBlockPos().offset(guide)));
             return box.minmax(new AABB(r.getBlockPos().offset(r.offset))).inflate(8);
         }
-        return r.hasSail || r.kind==Rig.PULLEY ? box.inflate(17) : box.inflate(1);
+        if (r.kind.fitting() && !r.hasSail) return box.inflate(r.moor!=null ? Moorings.LONGEST+Moorings.BREAKING : r.kind==Rig.DAVIT ? 3 : 1);
+        return r.hasSail || r.kind==Rig.PULLEY ? box.inflate(17) : box.inflate(r.kind==Rig.SWEEP?7:1);
     }
     @Override public int getViewDistance() { return 192; }
 
@@ -42,8 +44,9 @@ public final class RigRenderer implements BlockEntityRenderer<RigEntity> {
     }
 
     @Override public void render(RigEntity r,float partial,PoseStack pose,MultiBufferSource source,int light,int overlay) {
+        if (r.kind.fitting() && !r.kind.carrier()) { FittingRenderer.draw(this,r,partial,pose,source,light,overlay); return; }
         if (!r.hasSail && r.offset==null && r.kind!=Rig.WIND_CHICKEN && r.kind!=Rig.HELM
-                && r.kind!=Rig.PULLEY && r.kind!=Rig.YARD && r.kind!=Rig.RUDDER) return;
+                && r.kind!=Rig.PULLEY && r.kind!=Rig.YARD && r.kind!=Rig.RUDDER && r.kind!=Rig.SWEEP) return;
         var vc=source.getBuffer(FABRIC);
         double now=(r.getLevel().getGameTime()+partial)/20.;
         pose.pushPose();
@@ -52,7 +55,7 @@ public final class RigRenderer implements BlockEntityRenderer<RigEntity> {
             rope(r,now,pose,vc,light);
             if(r.kind==Rig.SAIL_WINCH && SheetTool.endpoint(r) !=null) {
                 var sail=SheetTool.endpoint(r);
-                double a=surface(sail,now,motion(sail,now)).opening*6*Math.PI;
+                double a=(sail.foreAft()?sail.opening/60.:surface(sail,now,motion(sail,now)).opening)*6*Math.PI;
                 pose.pushPose();
                 pose.mulPose(Axis.YP.rotationDegrees(-r.facing().toYRot()));
                 double x=.22*Math.cos(a),y=.22*Math.sin(a);
@@ -105,7 +108,8 @@ public final class RigRenderer implements BlockEntityRenderer<RigEntity> {
                     box(vc,pose.last(),light,0,0,sign*.22,.28,.26,.08,0xd29c52);
                 }
             }
-            if (r.kind == Rig.HELM) {
+            if (r.kind == Rig.SWEEP) sweep(r,now,pose,vc,light);
+            else if (r.kind == Rig.HELM) {
                 pose.translate(0,.18,-.25);
                 pose.mulPose(Axis.ZP.rotationDegrees(-r.angle*3));
                 for (int i=0;i<12;i++) {
@@ -116,18 +120,39 @@ public final class RigRenderer implements BlockEntityRenderer<RigEntity> {
                 box(vc,pose.last(),light,0,0,0,.15,.15,.12,0xe9b552);
             } else if (r.kind==Rig.RUDDER) {
                 blade(vc,pose.last(),light);
+            } else if (r.foreAft()) {
+                alongship.computeIfAbsent(r,k->new ForeSail()).draw(this,r,motion(r,now),now,pose,source,vc,light);
             } else if (r.hasSail) {
                 var m=motion(r,now);
                 pose.mulPose(Axis.YP.rotationDegrees((float)-m.angle));
                 int span=r.measured ? r.visualLayout().span() : r.width;
                 spar(vc,pose.last(),light,span);
                 cloth(r,now,pose,source,light,m);
+                if (r.stud>0) StudSail.draw(this,r,now,m.aboard ? r.pressure : 5,pose,source,light);
                 WindTrails.sail(r,now,pose.last(),m);
             } else if (r.kind==Rig.YARD && !r.visualLayout().occupied()) {
                 spar(vc,pose.last(),light,1);
             }
         }
         pose.popPose();
+    }
+
+    /** Drawn with the block's own origin in the middle and z pointing out over the water. */
+    private void sweep(RigEntity r,double now,PoseStack pose,VertexConsumer vc,int light) {
+        var world=localToWorld(r.getLevel(),r.getBlockPos().getCenter());
+        double drop=Math.clamp((world==null?r.getBlockPos().getY()+.5:world.y)-r.getLevel().getSeaLevel()+.35,.4,4.8);
+        // x points to the left of somebody who looks out over the oar. A blade in the water travels away from the bow.
+        int way=r.stroke*(r.supportFacing().getCounterClockWise()==net.minecraft.core.Direction.from2DDataValue(r.angle)?1:-1);
+        double a=2*Math.PI*((now*20)%Oars.STROKE)/Oars.STROKE;
+        double reach=r.stroke==0?0:.62*Math.cos(a)*way,lift=r.stroke==0?.9:Math.max(-.1,-.55*Math.sin(a));
+        double length=4.6,x=Math.sin(reach)*length,z=Math.cos(reach)*length,y=-drop+lift*1.3;
+        // At rest the oar is tossed, out of the way of piers and of other ships.
+        if(r.stroke==0) { z=1.5; y=4.3; }
+        double in=-.34;
+        segment(pose,vc,light,x*in,.12+Math.max(-.7,y*in*.6),z*in,x,y,z,.13,0x8f6338);
+        segment(pose,vc,light,x*.8,y*.8+.02,z*.8,x,y,z,.24,0x9b6c3e);
+        box(vc,pose.last(),light,x*.93,y*.93,z*.93,.09,.44,.6,0xa87848);
+        box(vc,pose.last(),light,0,.06,0,.2,.3,.2,0x453833);
     }
 
     private void spar(VertexConsumer vc,PoseStack.Pose pose,int light,double span) {
@@ -156,7 +181,7 @@ public final class RigRenderer implements BlockEntityRenderer<RigEntity> {
         var spans=lines.computeIfAbsent(r,k->new LinePhysics.Span[RunningRigging.MAX_GUIDES+1]);
         var start=RunningRigging.start(r);
         var tip=RunningRigging.attachment(r,end,motion(end,now).angle);
-        if (r.rigging.sheet && end.hasSail) {
+        if (r.rigging.sheet && end.hasSail && !end.foreAft()) {
             var mesh=surface(end,now,motion(end,now));
             int k=mesh.corner(r.rigging.arm);
             tip=RunningRigging.tip(r,mesh.p.x[k],-mesh.p.y[k]-.07,.41+mesh.p.z[k],
@@ -183,7 +208,7 @@ public final class RigRenderer implements BlockEntityRenderer<RigEntity> {
         }
     }
 
-    private void segment(PoseStack pose,VertexConsumer vc,int light,double x,double y,double z,
+    void segment(PoseStack pose,VertexConsumer vc,int light,double x,double y,double z,
                          double bx,double by,double bz,double diameter,int color) {
         double dx=bx-x,dy=by-y,dz=bz-z;
         double length=Math.sqrt(dx*dx+dy*dy+dz*dz);
@@ -211,6 +236,7 @@ public final class RigRenderer implements BlockEntityRenderer<RigEntity> {
         var wind=new Vector3d(m.wind).rotateY(theta);
         var g=new Vector3d(m.gravity).rotateY(theta);
         double pressure=m.aboard ? r.pressure : wind.z;
+        mesh.aback(r.aback/(double)RigEntity.ABACK);
         mesh.port=r.portSheet;
         mesh.starboard=r.starboardSheet;
         mesh.simulate(now,n,r.opening/60.,pressure,wind.x,r.width,r.height,1+.25*r.material,r.cut,r.profile,

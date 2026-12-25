@@ -23,9 +23,9 @@ public final class ShipTrials {
     private static boolean flooded;
 
     static void say(String text) { System.out.println("NAVIOS "+text); }
-    private static boolean skip(GameTestHelper test,String name) {
+    static boolean skip(GameTestHelper test,String name) {
         var chosen=System.getProperty("sableseas.shipTests","");
-        if(chosen.isEmpty() && !Boolean.getBoolean("sableseas.seaSuite") || List.of(chosen.split(",")).contains(name)) return false;
+        if(chosen.isEmpty() && !Boolean.getBoolean("sableseas.seaSuite") && System.getProperty("sableseas.maneuvers")==null || List.of(chosen.split(",")).contains(name)) return false;
         test.succeed();
         return true;
     }
@@ -35,12 +35,15 @@ public final class ShipTrials {
         for(int x=-1;x<=WIDE>>4;x++) for(int z=-1;z<=DEEP>>4;z++) level.setChunkForced(x,z,true);
         if(flooded) return;
         flooded=true;
+        // A volcano under the wrong ship would decide the trial.
+        com.toin.piratesableseas.giants.GiantsConfig.events.set(false);
+        com.toin.piratesableseas.giants.GiantsConfig.natural.set(false);
         long start=System.nanoTime();
         var p=new BlockPos.MutableBlockPos();
         for(int x=0;x<WIDE;x++) for(int z=0;z<DEEP;z++) {
             boolean edge=x==0 || z==0 || x==WIDE-1 || z==DEEP-1;
             for(int y=48;y<SEA;y++)
-                level.setBlock(p.set(x,y,z),(edge || y==48?Blocks.STONE:Blocks.WATER).defaultBlockState(),2|16);
+                level.setBlock(p.set(x,y,z),(edge?Blocks.STONE:y==48?Blocks.CLAY:Blocks.WATER).defaultBlockState(),2|16);
         }
         say("mar pronto em "+(System.nanoTime()-start)/1_000_000+" ms, nivel do mar "+level.getSeaLevel());
     }
@@ -48,6 +51,12 @@ public final class ShipTrials {
         var ship=ShipLauncher.launch(test.getLevel(),ResourceLocation.parse("sableseas:"+id),new Vec3(x,SEA,z),heading,CrewedShipEvent.Spawning.Reason.API);
         test.assertTrue(ship.isPresent(),"o navio "+id+" nao foi lancado");
         return ship.get();
+    }
+    /** Out of the way for the next test. A mob that is still on her deck would trip over a hull the physics has already dropped. */
+    static void retire(dev.ryanhcode.sable.sublevel.ServerSubLevel ship) {
+        for(var m:ship.getLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class,new net.minecraft.world.phys.AABB(BlockPos.containing(ship.logicalPose().position().x(),SEA,ship.logicalPose().position().z())).inflate(34,24,34))) m.discard();
+        // Through Sable's own door. With the body gone first, a cannonball stuck in the wood takes the server down.
+        if(!ship.isRemoved()) dev.ryanhcode.sable.api.sublevel.SubLevelContainer.getContainer(ship.getLevel()).removeSubLevel(ship,dev.ryanhcode.sable.sublevel.storage.SubLevelRemovalReason.REMOVED);
     }
     static double upright(CrewShip s) { return s.ship.logicalPose().transformNormal(new Vector3d(0,1,0)).y; }
     static String state(CrewShip s) {
@@ -79,7 +88,7 @@ public final class ShipTrials {
             test.assertTrue(Math.abs(Seamanship.wrap(s.heading()+90))<12,"rumo "+s.heading());
             test.assertTrue(s.speed()>3,"parado "+s.speed());
             s.disband();
-            test.runAfterDelay(5,()->{ s.ship.markRemoved(); test.succeed(); });
+            test.runAfterDelay(5,()->{ retire(s.ship); test.succeed(); });
         });
     }
 
@@ -106,7 +115,7 @@ public final class ShipTrials {
             say("bateria acertou depois de "+(test.getLevel().getGameTime()-begun)+" ticks e "+shots[0]+" tiros");
             net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(count);
             a.disband(); b.disband();
-            a.ship.markRemoved(); b.ship.markRemoved();
+            retire(a.ship); retire(b.ship);
         });
     }
 
@@ -186,7 +195,7 @@ public final class ShipTrials {
                 test.runAfterDelay(80,()->{
                     test.assertTrue(back.wheel()!=null && back.wheel().manned(),"timao vazio na volta");
                     back.disband();
-                    s.ship.markRemoved();
+                    retire(s.ship);
                     test.succeed();
                 });
             });
@@ -272,7 +281,7 @@ public final class ShipTrials {
             var gm=java.util.regex.Pattern.compile("GM (-?[0-9.]+)").matcher(report.summary());
             test.assertTrue(gm.find() && Double.parseDouble(gm.group(1))>.8,"casco instavel: "+report.summary());
             test.assertTrue(least[0]>.8 && upright(s)>.96,"adernou: pior "+least[0]+", agora "+upright(s));
-            s.ship.markRemoved();
+            retire(s.ship);
             test.succeed();
         });
     }
@@ -306,7 +315,7 @@ public final class ShipTrials {
                     double back=Seamanship.wrap(course(s)-seen[0]);
                     say("timao virou "+seen[1]+" e voltou "+back);
                     test.assertTrue(Math.abs(seen[1])>12 && Math.abs(back)>12 && seen[1]*back<0,"o leme de verdade nao governa: "+seen[1]+", "+back);
-                    s.ship.markRemoved();
+                    retire(s.ship);
                     test.succeed();
                 }
             });

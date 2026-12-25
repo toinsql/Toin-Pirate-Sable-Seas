@@ -1,0 +1,266 @@
+{
+  "name": {
+    "translate": "ship.sableseas.smuggler"
+  },
+  "model": {
+    "structure": "sableseas:ships/thief",
+    "bow": "north",
+    "waterline": 4.61,
+    "glue": [
+      [
+        [
+          5,
+          2,
+          20
+        ],
+        [
+          5,
+          3,
+          20
+        ]
+      ]
+    ],
+    "replace": {
+      "minecraft:dark_oak_planks": "minecraft:mangrove_planks",
+      "minecraft:dark_oak_slab": "minecraft:mangrove_slab",
+      "minecraft:dark_oak_log": "minecraft:mangrove_log",
+      "minecraft:stripped_dark_oak_log": "minecraft:stripped_mangrove_log",
+      "minecraft:spruce_planks": "minecraft:dark_oak_planks"
+    },
+    "sails": {
+      "color": "#4a3b52",
+      "fabric": 0
+    }
+  },
+  "handling": {
+    "speed": 7.8,
+    "acceleration": 1.1,
+    "turn_rate": 17,
+    "draft": 5,
+    "wind_influence": 0.25
+  },
+  "behavior": {
+    "stance": "evasive",
+    "sight": 104,
+    "preferred_range": 20,
+    "courage": 0.4,
+    "patrol_radius": 600
+  },
+  "crew": [
+    {
+      "role": "captain",
+      "entity": "minecraft:wandering_trader",
+      "equipment": {
+        "head": "minecraft:black_carpet"
+      },
+      "names": [
+        "Não Pergunte",
+        "Fulano de Tal",
+        "Ninguém Viu",
+        "Meia-Noite"
+      ]
+    },
+    {
+      "role": "helmsman",
+      "entity": "minecraft:pillager",
+      "equipment": {
+        "head": "minecraft:gray_carpet"
+      }
+    },
+    {
+      "role": "sailor",
+      "entity": "minecraft:pillager",
+      "count": 2
+    },
+    {
+      "role": "marine",
+      "entity": "minecraft:vindicator",
+      "count": 2,
+      "equipment": {
+        "mainhand": "minecraft:iron_axe"
+      }
+    },
+    {
+      "role": "lookout",
+      "entity": "minecraft:pillager",
+      "equipment": {
+        "head": "minecraft:gray_carpet"
+      }
+    }
+  ],
+  "posts": [
+    {
+      "role": "captain",
+      "pos": [
+        5,
+        5,
+        7
+      ]
+    },
+    {
+      "role": "lookout",
+      "pos": [
+        5,
+        5,
+        5
+      ]
+    },
+    {
+      "role": "marine",
+      "pos": [
+        7,
+        5,
+        15
+      ]
+    },
+    {
+      "role": "marine",
+      "pos": [
+        3,
+        5,
+        15
+      ]
+    }
+  ],
+  "habits": [
+    {
+      "type": "sableseas:trade",
+      "range": 64,
+      "stay_ticks": 1500,
+      "cooldown_ticks": 18000,
+      "shout": {
+        "translate": "message.sableseas.crew.order.contraband"
+      },
+      "trades": [
+        {
+          "buy": {
+            "id": "minecraft:emerald",
+            "count": 10
+          },
+          "sell": {
+            "id": "minecraft:ender_pearl",
+            "count": 2
+          },
+          "maxUses": 4
+        },
+        {
+          "buy": {
+            "id": "minecraft:emerald",
+            "count": 5
+          },
+          "sell": {
+            "id": "minecraft:gunpowder",
+            "count": 8
+          },
+          "maxUses": 8
+        },
+        {
+          "buy": {
+            "id": "minecraft:emerald",
+            "count": 14
+          },
+          "sell": {
+            "id": "minecraft:golden_apple",
+            "count": 1
+          },
+          "maxUses": 3
+        },
+        {
+          "buy": {
+            "id": "minecraft:emerald",
+            "count": 8
+          },
+          "sell": {
+            "id": "minecraft:tnt",
+            "count": 2
+          },
+          "maxUses": 4
+        },
+        {
+          "buy": {
+            "id": "minecraft:emerald",
+            "count": 22
+          },
+          "sell": {
+            "id": "minecraft:totem_of_undying",
+            "count": 1
+          },
+          "maxUses": 1,
+          "buyB": {
+            "id": "minecraft:gold_ingot",
+            "count": 16
+          }
+        },
+        {
+          "buy": {
+            "id": "minecraft:emerald",
+            "count": 6
+          },
+          "sell": {
+            "id": "minecraft:phantom_membrane",
+            "count": 2
+          },
+          "maxUses": 4
+        },
+        {
+          "buy": {
+            "id": "minecraft:emerald",
+            "count": 4
+          },
+          "sell": {
+            "id": "minecraft:obsidian",
+            "count": 4
+          },
+          "maxUses": 6
+        },
+        {
+          "buy": {
+            "id": "minecraft:emerald",
+            "count": 12
+          },
+          "sell": {
+            "id": "minecraft:echo_shard",
+            "count": 1
+          },
+          "maxUses": 2
+        },
+        {
+          "buy": {
+            "id": "minecraft:gold_ingot",
+            "count": 6
+          },
+          "sell": {
+            "id": "minecraft:emerald",
+            "count": 2
+          },
+          "maxUses": 12
+        },
+        {
+          "buy": {
+            "id": "minecraft:diamond",
+            "count": 1
+          },
+          "sell": {
+            "id": "minecraft:emerald",
+            "count": 5
+          },
+          "maxUses": 6
+        }
+      ]
+    }
+  ],
+  "spawns": [
+    {
+      "type": "sea",
+      "weight": 6,
+      "biomes": [
+        "#minecraft:is_ocean"
+      ],
+      "night_only": true
+    }
+  ],
+  "allegiance": {
+    "faction": "smugglers",
+    "hostile_to": []
+  }
+}

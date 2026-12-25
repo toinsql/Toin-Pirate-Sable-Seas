@@ -1,0 +1,152 @@
+{
+  "name": {
+    "translate": "ship.sableseas.racer"
+  },
+  "model": {
+    "structure": "sableseas:ships/racer",
+    "bow": "north",
+    "waterline": 2.59,
+    "glue": [
+      [
+        [
+          5,
+          0,
+          14
+        ],
+        [
+          5,
+          1,
+          14
+        ]
+      ]
+    ]
+  },
+  "handling": {
+    "speed": 10.4,
+    "acceleration": 2.2,
+    "turn_rate": 24,
+    "draft": 3,
+    "wind_influence": 0.3
+  },
+  "behavior": {
+    "stance": "evasive",
+    "sight": 96,
+    "preferred_range": 14,
+    "courage": 0.2,
+    "patrol_radius": 500
+  },
+  "crew": [
+    {
+      "role": "captain",
+      "entity": "minecraft:villager",
+      "equipment": {
+        "head": "minecraft:orange_carpet"
+      },
+      "names": [
+        "Vento Lateral",
+        "Maré Alta",
+        "Rainha da Boia",
+        "Tubarão de Regata"
+      ],
+      "nbt": {
+        "VillagerData": {
+          "profession": "minecraft:leatherworker",
+          "level": 4,
+          "type": "minecraft:savanna"
+        }
+      }
+    },
+    {
+      "role": "helmsman",
+      "entity": "minecraft:villager",
+      "equipment": {
+        "head": "minecraft:white_carpet"
+      },
+      "nbt": {
+        "VillagerData": {
+          "profession": "minecraft:fletcher",
+          "level": 2,
+          "type": "minecraft:savanna"
+        }
+      }
+    },
+    {
+      "role": "sailor",
+      "entity": "minecraft:villager",
+      "equipment": {
+        "head": "minecraft:orange_carpet"
+      },
+      "nbt": {
+        "VillagerData": {
+          "profession": "minecraft:fletcher",
+          "level": 2,
+          "type": "minecraft:savanna"
+        }
+      }
+    },
+    {
+      "role": "marine",
+      "entity": "minecraft:villager",
+      "count": 2,
+      "equipment": {
+        "head": "minecraft:white_carpet"
+      },
+      "nbt": {
+        "VillagerData": {
+          "profession": "minecraft:nitwit",
+          "level": 2,
+          "type": "minecraft:savanna"
+        }
+      }
+    }
+  ],
+  "posts": [
+    {
+      "role": "captain",
+      "pos": [
+        6,
+        3,
+        10
+      ]
+    },
+    {
+      "role": "marine",
+      "pos": [
+        7,
+        3,
+        9
+      ]
+    },
+    {
+      "role": "marine",
+      "pos": [
+        3,
+        3,
+        9
+      ]
+    }
+  ],
+  "habits": [
+    {
+      "type": "sableseas:race",
+      "range": 90,
+      "cooldown_ticks": 12000,
+      "distance": 190,
+      "mercy": 0.5,
+      "prize": "sableseas:chests/regatta_prize"
+    }
+  ],
+  "spawns": [
+    {
+      "type": "sea",
+      "weight": 7,
+      "biomes": [
+        "#minecraft:is_ocean"
+      ]
+    }
+  ],
+  "allegiance": {
+    "faction": "folk",
+    "hostile_to": []
+  }
+}

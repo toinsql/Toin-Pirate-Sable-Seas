@@ -14,7 +14,9 @@ Use a 0.7.0 ou mais nova em servidor. O 0.6.0 fecha o jogo de quem entra no mund
 
 Outros comandos: `ship strike` faz a tripulação mais próxima se render, `ship disband` transforma o navio em comum na hora e `ship hire` contrata os mobs em volta de você pro navio em que você está.
 
-Os três prontos são `sableseas:corsair` (corsário), `sableseas:merchant` (mercador) e `sableseas:ghost` (**Navio amaldiçoado**, só de noite). O Navio fantasma translúcido é outra coisa: é um [evento](MONSTROS_E_EVENTOS.md#os-eventos) e não dá pra tomar. Um não surge sozinho enquanto o outro está por perto.
+Desde a 0.12.0 há mais 24 navios, da canoa ao galeão do tesouro: pesca, correio, mercearia, hospital, regata, reboque, farol, guarda-costeira, ladrões, corsários e outros. [Quem é quem, e como ligar os ladrões ao seu sistema de roubo](FROTA_NPC.md).
+
+Os três primeiros são `sableseas:corsair` (corsário), `sableseas:merchant` (mercador) e `sableseas:ghost` (**Navio amaldiçoado**, só de noite). O Navio fantasma translúcido é outra coisa: é um [evento](MONSTROS_E_EVENTOS.md#os-eventos) e não dá pra tomar. Um não surge sozinho enquanto o outro está por perto.
 
 Desde a 0.10.0 o capitão põe a proa ou a popa na onda gigante, foge de redemoinho e erupção e atira em monstro mergulhado mirando na parte que está fora d'água.
 
@@ -72,9 +74,12 @@ Ponha lastro no fundo do porão. Com tripulação o piloto ajuda a manter o navi
 | `behavior.brain` | Capitão usado. O padrão é `sableseas:captain` |
 | `gunnery.charge` | Velocidade na boca do canhão. Cada carga de pólvora do CBC vale 2 |
 | `gunnery.round`, `close_round` | Entidade do projétil, de longe e de perto. Serve qualquer uma do CBC ou de um addon |
-| `crew.role` | `captain`, `helmsman`, `gunner`, `sailor`, `lookout`, `marine` |
+| `crew.role` | `captain`, `helmsman`, `gunner`, `sailor`, `lookout`, `marine`. Só com `captain` também funciona: ponha uma bitácula perto do timão, que ela segura o rumo enquanto ele mexe nas velas |
 | `crew.entity` | Qualquer mob, de qualquer mod |
 | `spawns.type` | `sea`, `structure` ou `position` |
+| `spawns.months` | Meses do ano em que esse surgimento vale, de 1 a 12 |
+| `habits` | O que ele faz além de navegar e lutar. [Lista](FROTA_NPC.md#criar-navios-com-hábitos) |
+| `escorts` | Navios que surgem junto e andam em formação |
 
 `/reload` relê tudo. Um arquivo com o mesmo id de um navio do mod substitui o do mod.
 
@@ -93,6 +98,7 @@ navio.hire(meuNpc, CrewedShip.Role.GUNNER);
 navio.hire(outroNpc, CrewedShip.Role.HELMSMAN);
 navio.target(inimigo);          // os artilheiros miram, atiram e recarregam sozinhos
 navio.course(90, 1, true);      // rumo, acelerador, desviar de terra e de outros navios
+navio.course(90, -0.4, true);   // de ré, com a proa nesse rumo
 
 // Escolher o posto à mão
 for (CrewStation posto : navio.stations())
@@ -100,6 +106,9 @@ for (CrewStation posto : navio.stations())
         navio.assign(meuNpc, canhao);
         if (canhao.aim(alvo, velocidade) && canhao.laid()) canhao.fire();
     } else if (posto instanceof CrewStation.Sail vela) vela.canvas(0.5);
+    else if (posto instanceof CrewStation.Capstan ancora) ancora.drop();
+    else if (posto instanceof CrewStation.Sweep remos) remos.row(1, 0);
+    else if (posto instanceof CrewStation.Pump bomba) bomba.pump();
 
 navio.release(meuNpc);          // devolve a vontade própria do NPC, e o posto vira bloco de verdade
 ```

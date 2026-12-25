@@ -17,7 +17,8 @@ public final class CrewClient {
     static void init(IEventBus mod) {
         mod.addListener((EntityRenderersEvent.RegisterRenderers event)->
                 event.registerBlockEntityRenderer(Fixture.TYPE.get(),FixtureRenderer::new));
-        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event)->CrewPose.forget());
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event)->{ CrewPose.forget(); BeaconCue.forget(); });
+        NeoForge.EVENT_BUS.addListener(BeaconLight::render);
     }
 
     /** Runs right after the vanilla animation of every living model. */
@@ -40,7 +41,15 @@ public final class CrewClient {
                 case HAMMER -> -.9f+.4f*Mth.sin(age*.7f);
                 case CARRY, LAY -> -.98f;
                 case POINT, SPY -> -1.3f;
-                case YIELD -> -2.4f;
+                case YIELD, CHEER -> -2.4f+.25f*Mth.sin(age*.6f);
+                case FISH -> -1.15f+.06f*Mth.sin(age*.1f);
+                case WAVE -> -2f+.45f*Mth.sin(age*.5f);
+                case THROW -> -2.2f+1.2f*Math.abs(Mth.sin(age*.2f));
+                case PLAY -> -1.05f+.16f*Mth.sin(age*.63f);
+                case LOOT -> -.55f+.2f*Mth.sin(age*.8f);
+                case ROW -> -.95f+.5f*stroke(entity,age);
+                case PUMP -> -.95f+.55f*Mth.sin(age*.37f);
+                case SWIM -> -2.7f+.3f*Mth.sin(age*.25f);
                 case NONE -> arms.xRot;
             };
         }
@@ -71,8 +80,27 @@ public final class CrewClient {
                 set(right,-2.9f+shake,0,.28f);
                 set(left,-2.9f-shake,0,-.28f);
             }
+            case FISH -> { set(right,-1.05f+.05f*Mth.sin(age*.1f),-.25f,0); set(left,-1.15f+.05f*Mth.sin(age*.1f),.45f,0); }
+            case WAVE -> { set(right,-2.75f,0,.35f+.35f*Mth.sin(age*.45f)); set(left,-.1f,0,-.1f); }
+            case CHEER -> {
+                float beat=Mth.sin(age*.63f+entity.getId());
+                set(right,-2.6f+.35f*beat,0,.45f+.2f*beat);
+                set(left,-2.6f-.35f*beat,0,-.45f+.2f*beat);
+            }
+            case THROW -> { set(right,-2.7f+1.9f*Math.abs(Mth.sin(age*.2f)),0,0); set(left,-.5f,.2f,0); }
+            case PLAY -> { set(right,-1.15f+.12f*Mth.sin(age*.63f),-.75f,0); set(left,-1.25f,.35f,.1f*Mth.sin(age*.31f)); }
+            case LOOT -> { set(right,-.75f+.3f*Mth.sin(age*.8f),-.15f,0); set(left,-.75f-.3f*Mth.sin(age*.8f),.15f,0); }
+            case ROW -> {
+                float pull=.62f*stroke(entity,age);
+                set(right,-1.2f+pull,.12f,0);
+                set(left,-1.2f+pull,-.12f,0);
+            }
+            case PUMP -> { float push=.6f*Mth.sin(age*.37f); set(right,-1.15f+push,-.2f,0); set(left,-1.15f+push,.2f,0); }
+            case SWIM -> { float kick=.35f*Mth.sin(age*.25f); set(right,-2.9f,0,-.15f+kick*.3f); set(left,-2.9f,0,.15f-kick*.3f); }
             case NONE -> {}
         }
     }
+    /** The handles go the other way from the blades, which all keep the time of the world. */
+    private static float stroke(LivingEntity entity,float age) { return Mth.cos((entity.level().getGameTime()%34+age-Mth.floor(age))*Mth.TWO_PI/34); }
     private static void set(ModelPart part,float x,float y,float z) { part.xRot=x; part.yRot=y; part.zRot=z; }
 }

@@ -1146,12 +1146,16 @@ public final class SableSubLevelHandler {
         Object handle = getRigidBodyHandle(subLevel, level);
         double mass = getMass(subLevel);
         Vector3d center = worldCenterOfMass(level, localBlock, subLevel);
-        Quaterniond orientation = getOrientationFromPose(getPose(subLevel));
+        Quaterniond orientation = orientation(subLevel);
         if (handle == null || !isHandleValid(handle) || !Double.isFinite(mass) || mass <= 0.0
                 || center == null || !center.isFinite() || orientation == null) return;
         try {
-            Object tracker = subLevel.getClass().getMethod("getMassTracker").invoke(subLevel);
-            Object inverse = tracker.getClass().getMethod("getInverseInertiaTensor").invoke(tracker);
+            Object inverse;
+            if (subLevel instanceof dev.ryanhcode.sable.sublevel.ServerSubLevel body) inverse = body.getMassTracker().getInverseInertiaTensor();
+            else {
+                Object tracker = subLevel.getClass().getMethod("getMassTracker").invoke(subLevel);
+                inverse = tracker.getClass().getMethod("getInverseInertiaTensor").invoke(tracker);
+            }
             if (!(inverse instanceof Matrix3dc inverseInertia)) return;
             Vector3d impulse = force.mul(dt);
             Vector3d torqueImpulse = sail ? sailTorque(point,center,impulse)
@@ -1485,12 +1489,10 @@ public final class SableSubLevelHandler {
      * Reflection & Geometric Extraction Helpers
      * ========================================================================= */
 
+    // Sails, keels, ropes and oars come through here many times a tick, so the known classes are called directly.
     private static Object containingSubLevel(Level level, BlockPos localBlock) {
         try {
-            Class<?> sable = Class.forName("dev.ryanhcode.sable.Sable");
-            Object helper = sable.getField("HELPER").get(null);
-            Method method = helper.getClass().getMethod("getContaining", Level.class, net.minecraft.core.Vec3i.class);
-            return method.invoke(helper, level, localBlock);
+            return dev.ryanhcode.sable.Sable.HELPER.getContaining(level, localBlock);
         } catch (Throwable ignored) {
             return null;
         }
@@ -1500,6 +1502,11 @@ public final class SableSubLevelHandler {
         try {
             Object subLevel = containingSubLevel(level, localBlock);
             if (subLevel == null) return null;
+            if (subLevel instanceof dev.ryanhcode.sable.sublevel.SubLevel body) {
+                var known = body.logicalPose();
+                Vec3 moved = inverse ? known.transformPositionInverse(position) : known.transformPosition(position);
+                return new Vector3d(moved.x, moved.y, moved.z);
+            }
             Object pose = getPose(subLevel);
             if (pose == null) return null;
             Method transform = pose.getClass().getMethod(inverse ? "transformPositionInverse" : "transformPosition", Vec3.class);
@@ -1520,7 +1527,11 @@ public final class SableSubLevelHandler {
 
     public static Quaterniond getOrientationFor(Level level, BlockPos localBlock) {
         Object subLevel = containingSubLevel(level, localBlock);
-        return subLevel == null ? null : getOrientationFromPose(getPose(subLevel));
+        return subLevel == null ? null : orientation(subLevel);
+    }
+    private static Quaterniond orientation(Object subLevel) {
+        return subLevel instanceof dev.ryanhcode.sable.sublevel.SubLevel body ? new Quaterniond(body.logicalPose().orientation())
+                : getOrientationFromPose(getPose(subLevel));
     }
 
     /** Converts a world point into this sublevel's plot coordinates, including its pose pivot. */
@@ -1708,6 +1719,10 @@ public final class SableSubLevelHandler {
     }
 
     private static double getMass(Object subLevel) {
+        if (subLevel instanceof dev.ryanhcode.sable.sublevel.ServerSubLevel body && body.getMassTracker() != null) {
+            double known = body.getMassTracker().getMass();
+            if (known > 5.0) return known;
+        }
         if (subLevel != null) {
             // 1. Try getMassTracker() (pure read-only inspection)
             try {
@@ -1781,6 +1796,10 @@ public final class SableSubLevelHandler {
     }
 
     private static Vector3d getCenterOfMass(Object subLevel) {
+        if (subLevel instanceof dev.ryanhcode.sable.sublevel.ServerSubLevel body && body.getMassTracker() != null) {
+            var known = body.getMassTracker().getCenterOfMass();
+            return known == null ? null : new Vector3d(known);
+        }
         if (subLevel != null) {
             try {
                 Method m = subLevel.getClass().getMethod("getMassTracker");

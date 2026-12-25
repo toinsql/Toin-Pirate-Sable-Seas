@@ -1,0 +1,147 @@
+{
+  "name": {
+    "translate": "ship.sableseas.galley"
+  },
+  "model": {
+    "structure": "sableseas:ships/galley",
+    "bow": "north",
+    "waterline": 3.17,
+    "glue": [
+      [
+        [
+          3,
+          1,
+          30
+        ],
+        [
+          3,
+          2,
+          30
+        ]
+      ]
+    ]
+  },
+  "handling": {
+    "speed": 7,
+    "acceleration": 1.3,
+    "turn_rate": 17,
+    "draft": 4,
+    "wind_influence": 0.45
+  },
+  "behavior": {
+    "stance": "aggressive",
+    "sight": 120,
+    "preferred_range": 8,
+    "courage": 0.75,
+    "patrol_radius": 520
+  },
+  "crew": [
+    {
+      "role": "captain",
+      "entity": "minecraft:vindicator",
+      "equipment": {
+        "mainhand": "minecraft:diamond_axe",
+        "head": "minecraft:golden_helmet"
+      },
+      "health": 44,
+      "names": [
+        "Aríete Ruivo",
+        "Capitã Esporão",
+        "Nero das Ondas",
+        "Bruta de Ferro"
+      ]
+    },
+    {
+      "role": "helmsman",
+      "entity": "minecraft:pillager",
+      "equipment": {
+        "head": "minecraft:red_carpet"
+      }
+    },
+    {
+      "role": "marine",
+      "entity": "minecraft:vindicator",
+      "count": 3,
+      "equipment": {
+        "mainhand": "minecraft:iron_axe",
+        "head": "minecraft:red_carpet"
+      }
+    },
+    {
+      "role": "sailor",
+      "entity": "minecraft:pillager",
+      "count": 5,
+      "equipment": {
+        "mainhand": "minecraft:crossbow",
+        "head": "minecraft:brown_carpet"
+      }
+    },
+    {
+      "role": "lookout",
+      "entity": "minecraft:pillager",
+      "equipment": {
+        "mainhand": "minecraft:spyglass",
+        "head": "minecraft:red_carpet"
+      }
+    }
+  ],
+  "posts": [
+    {
+      "role": "captain",
+      "pos": [
+        4,
+        4,
+        29
+      ]
+    },
+    {
+      "role": "lookout",
+      "pos": [
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "role": "marine",
+      "pos": [
+        4,
+        4,
+        7
+      ]
+    },
+    {
+      "role": "marine",
+      "pos": [
+        2,
+        4,
+        7
+      ]
+    }
+  ],
+  "habits": [
+    {
+      "type": "sableseas:spur",
+      "back_ticks": 130,
+      "run_up": 34
+    }
+  ],
+  "spawns": [
+    {
+      "type": "sea",
+      "weight": 7,
+      "biomes": [
+        "#minecraft:is_ocean"
+      ]
+    }
+  ],
+  "allegiance": {
+    "faction": "pirates",
+    "hostile_to": [
+      "players",
+      "merchants",
+      "folk",
+      "navy"
+    ]
+  }
+}

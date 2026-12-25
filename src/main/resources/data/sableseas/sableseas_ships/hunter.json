@@ -1,0 +1,198 @@
+{
+  "required_mods": [
+    "createbigcannons"
+  ],
+  "name": {
+    "translate": "ship.sableseas.hunter"
+  },
+  "model": {
+    "structure": "sableseas:ships/hunter",
+    "bow": "north",
+    "waterline": 4.43,
+    "glue": [
+      [
+        [
+          5,
+          2,
+          25
+        ],
+        [
+          5,
+          3,
+          25
+        ]
+      ]
+    ]
+  },
+  "handling": {
+    "speed": 7.4,
+    "acceleration": 0.95,
+    "turn_rate": 13,
+    "draft": 5,
+    "wind_influence": 0.4
+  },
+  "behavior": {
+    "stance": "defensive",
+    "sight": 160,
+    "preferred_range": 40,
+    "courage": 0.9,
+    "patrol_radius": 900
+  },
+  "gunnery": {
+    "round": "createbigcannons:shot",
+    "close_round": "createbigcannons:bag_of_grapeshot",
+    "close_range": 20,
+    "charge": 4,
+    "spread": 0.7,
+    "accuracy": 0.68,
+    "reload_ticks": 180
+  },
+  "crew": [
+    {
+      "role": "captain",
+      "entity": "minecraft:piglin_brute",
+      "equipment": {
+        "mainhand": "minecraft:trident"
+      },
+      "health": 60,
+      "names": [
+        "Capitã Arpão",
+        "Capitão Quilha",
+        "Velha Barbatana",
+        "Mão de Osso"
+      ],
+      "nbt": {
+        "IsImmuneToZombification": true
+      }
+    },
+    {
+      "role": "helmsman",
+      "entity": "minecraft:piglin",
+      "nbt": {
+        "IsImmuneToZombification": true
+      }
+    },
+    {
+      "role": "gunner",
+      "entity": "minecraft:piglin",
+      "count": 5,
+      "equipment": {
+        "mainhand": "minecraft:crossbow"
+      },
+      "nbt": {
+        "IsImmuneToZombification": true
+      }
+    },
+    {
+      "role": "sailor",
+      "entity": "minecraft:piglin",
+      "count": 3,
+      "equipment": {
+        "mainhand": "minecraft:golden_sword"
+      },
+      "nbt": {
+        "IsImmuneToZombification": true
+      }
+    },
+    {
+      "role": "lookout",
+      "entity": "minecraft:piglin",
+      "equipment": {
+        "mainhand": "minecraft:spyglass"
+      },
+      "nbt": {
+        "IsImmuneToZombification": true
+      }
+    },
+    {
+      "role": "marine",
+      "entity": "minecraft:piglin",
+      "count": 3,
+      "equipment": {
+        "mainhand": "minecraft:crossbow"
+      },
+      "nbt": {
+        "IsImmuneToZombification": true
+      }
+    },
+    {
+      "role": "marine",
+      "entity": "minecraft:piglin_brute",
+      "equipment": {
+        "mainhand": "minecraft:trident"
+      },
+      "nbt": {
+        "IsImmuneToZombification": true
+      }
+    }
+  ],
+  "posts": [
+    {
+      "role": "captain",
+      "pos": [
+        6,
+        5,
+        25
+      ]
+    },
+    {
+      "role": "lookout",
+      "pos": [
+        5,
+        5,
+        5
+      ]
+    },
+    {
+      "role": "marine",
+      "pos": [
+        7,
+        5,
+        6
+      ]
+    },
+    {
+      "role": "marine",
+      "pos": [
+        3,
+        5,
+        6
+      ]
+    },
+    {
+      "role": "marine",
+      "pos": [
+        7,
+        5,
+        15
+      ]
+    },
+    {
+      "role": "marine",
+      "pos": [
+        3,
+        5,
+        14
+      ]
+    }
+  ],
+  "habits": [
+    {
+      "type": "sableseas:hunt",
+      "range": 190
+    }
+  ],
+  "spawns": [
+    {
+      "type": "sea",
+      "weight": 6,
+      "biomes": [
+        "#minecraft:is_deep_ocean"
+      ]
+    }
+  ],
+  "allegiance": {
+    "faction": "hunters",
+    "hostile_to": []
+  }
+}

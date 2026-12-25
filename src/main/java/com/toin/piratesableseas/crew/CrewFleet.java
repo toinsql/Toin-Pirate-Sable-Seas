@@ -6,12 +6,14 @@ import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.sublevel.*;
 import dev.ryanhcode.sable.sublevel.*;
 import dev.ryanhcode.sable.sublevel.storage.SubLevelRemovalReason;
+import com.toin.piratesableseas.navigation.CrewRig;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.*;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.*;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.*;
@@ -43,9 +45,70 @@ public final class CrewFleet {
 
     public Collection<CrewShip> ships() { return List.copyOf(ships.values()); }
     CrewShip at(SubLevel ship) { return ships.get(ship.getUniqueId()); }
+    CrewShip ship(UUID id) { return ships.get(id); }
+
+    /** Somebody lawful is under attack. foe is the ship or the player that did it. */
+    record Call(Vec3 at,long time,UUID foe) {}
+    Call call;
+    private long flare;
+    /** Red over the horizon. The guard comes when it is near enough to see it. */
+    void distress(CrewShip victim,Entity by) {
+        long now=level.getGameTime();
+        if(by==null || !CrewConfig.lawful(victim.faction())) return;
+        var foe=crewOf(by) instanceof CrewShip c?c.ship.getUniqueId():by.getUUID();
+        if(foe.equals(victim.ship.getUniqueId())) return;
+        call=new Call(victim.position(),now,foe);
+        if(now-flare<500 && now>=flare || victim.mark()==null && !victim.underFire()) return;
+        flare=now;
+        victim.shout("help");
+        Fireworks.flare(level,victim.position().add(0,6,0),0xff3020);
+    }
+    // ------------------------------------------------------------ combat mode
+    /** Hulls in a fight with a crew, and when it was last seen going on. */
+    private final Map<UUID,Long> fights=new HashMap<>();
+    private static final int CALM=200;
+    void fighting(SubLevel hull) {
+        CrewRig.engage(level,hull);
+        if(fights.put(hull.getUniqueId(),level.getGameTime())==null) call(hull,"begin",SoundEvents.BELL_BLOCK,.7f);
+    }
+    /** Once nobody has fought for a while the repairs may start, without the wait that a duel between players has. */
+    private void peace(SubLevelContainer container) {
+        long now=level.getGameTime();
+        for(var it=fights.entrySet().iterator();it.hasNext();) {
+            var fight=it.next();
+            if(now-fight.getValue()<CALM) continue;
+            it.remove();
+            if(container.getSubLevel(fight.getKey()) instanceof SubLevel hull && CrewRig.settle(level,hull)) call(hull,"end",SoundEvents.PLAYER_LEVELUP,.8f);
+        }
+    }
+    private void call(SubLevel hull,String word,net.minecraft.sounds.SoundEvent sound,float pitch) {
+        for(var player:level.players()) {
+            if(Sable.HELPER.getTrackingOrVehicleSubLevel(player)!=hull) continue;
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.sableseas.battle."+word),true);
+            player.playNotifySound(sound,net.minecraft.sounds.SoundSource.PLAYERS,.7f,pitch);
+        }
+    }
+    /** The hull under whoever attacked, when it is not the victim's own. */
+    private void battle(CrewShip crew,Entity by) {
+        if(!(by instanceof ServerPlayer player) || player.isCreative() || player.isSpectator() || crew.resting()) return;
+        fighting(crew.ship);
+        var under=Sable.HELPER.getTrackingOrVehicleSubLevel(player);
+        if(under!=null && under!=crew.ship) fighting(under);
+    }
+    /** Whether a blow on that block came from a crew. Grapeshot and shells may not tell whose they are, and then the fight that is going on does. */
+    public static boolean blow(ServerLevel level,BlockPos pos,Entity by) {
+        if(by!=null) return by.getPersistentData().contains(Sailor.TAG);
+        var fleet=FLEETS.get(level);
+        var hull=fleet==null || fleet.fights.isEmpty()?null:Sable.HELPER.getContaining(level,pos);
+        return hull!=null && fleet.fights.containsKey(hull.getUniqueId());
+    }
+
     public static CrewedShip crew(SubLevel ship) {
         return ship.getLevel() instanceof ServerLevel level && FLEETS.containsKey(level)?of(level).at(ship):null;
     }
+    public static void registerRobbery(ResourceLocation id,Robbery robbery) { Thieves.register(id,robbery); }
+    public static double wanted(ServerPlayer player) { return SeaLedger.points(player.serverLevel(),player.getUUID()); }
+    public static void accuse(ServerPlayer player,double points) { SeaLedger.crime(player,points); }
     public static void registerBrain(ResourceLocation id,CaptainBrain.Factory brain) { BRAINS.put(id,brain); }
     public static boolean command(CrewedShip ship,ResourceLocation id) {
         if(!(ship instanceof CrewShip crew)) return false;
@@ -92,6 +155,7 @@ public final class CrewFleet {
         if(level.getGameTime()%10==0) fleet.adopt(container);
         if(!fleet.ships.isEmpty()) fleet.chart.tick();
         for(var crew:fleet.ships()) if(crew.active()) crew.tick();
+        if(level.getGameTime()%20==0) fleet.peace(container);
         ShipTraffic.tick(fleet);
         fleet.cost+=((System.nanoTime()-begun)/1000.-fleet.cost)*.02;
     }
@@ -148,6 +212,10 @@ public final class CrewFleet {
         if(crew==null) return;
         var by=event.getSource().getEntity();
         crew.provoke(by);
+        crew.fleet.battle(crew,by);
+        if(by instanceof ServerPlayer player && CrewConfig.lawful(crew.faction())) SeaLedger.crime(player,event.getEntity().isDeadOrDying()?4:.5);
+        // One pirate less at sea makes up for something.
+        else if(by instanceof ServerPlayer player && crew.def!=null && event.getEntity().isDeadOrDying()) SeaLedger.crime(player,-1);
         if(by instanceof LivingEntity foe && crewOf(foe)==null && foe.distanceToSqr(event.getEntity())<64) crew.defend(foe);
     }
     static void impact(ProjectileImpactEvent event) {
@@ -157,9 +225,37 @@ public final class CrewFleet {
     /** Something hit a block. Big cannon rounds come here on their own road, without the vanilla event. */
     public static void struck(ServerLevel level,BlockPos pos,Entity shot) {
         var fleet=FLEETS.get(level);
-        if(fleet==null || fleet.ships.isEmpty()) return;
+        if(fleet==null || fleet.ships.isEmpty() || shot instanceof net.minecraft.world.entity.projectile.ThrownPotion bottle && kind(bottle)) return;
         var ship=Sable.HELPER.getContaining(level,pos);
         var crew=ship==null?null:fleet.at(ship);
-        if(crew!=null) crew.provoke(shot instanceof net.minecraft.world.entity.projectile.Projectile p?p.getOwner():shot);
+        if(crew==null) return;
+        var by=shot instanceof net.minecraft.world.entity.projectile.Projectile p?p.getOwner():shot;
+        crew.provoke(by);
+        fleet.battle(crew,by);
+        if(by instanceof ServerPlayer player && CrewConfig.lawful(crew.faction())) SeaLedger.crime(player,.5);
+    }
+    private static boolean kind(net.minecraft.world.entity.projectile.ThrownPotion bottle) {
+        var potion=bottle.getItem().getOrDefault(net.minecraft.core.component.DataComponents.POTION_CONTENTS,net.minecraft.world.item.alchemy.PotionContents.EMPTY);
+        for(var effect:potion.getAllEffects()) if(!effect.getEffect().value().isBeneficial()) return false;
+        return true;
+    }
+    /** Somebody used a crew member. Whoever has nothing to say about it leaves the vanilla answer alone. */
+    static void talked(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract event) {
+        var crew=event.getLevel().isClientSide()?null:crewOf(event.getTarget());
+        if(crew==null || !(event.getTarget() instanceof Mob mob) || crew.resting()) return;
+        for(var h:crew.habits.values()) if(h.talk(crew,mob,event.getEntity(),event.getHand())) {
+            event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+            event.setCanceled(true);
+            return;
+        }
+    }
+    /** Hands in somebody else's chest while they look on. */
+    static void opened(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
+        if(!(event.getLevel() instanceof ServerLevel level) || !(event.getEntity() instanceof ServerPlayer player) || player.isCreative()) return;
+        var ship=Sable.HELPER.getContaining(level,event.getPos());
+        var crew=ship==null?null:crew(ship) instanceof CrewShip c?c:null;
+        if(crew==null || crew.def==null || crew.resting() || !CrewConfig.lawful(crew.faction()) || Goods.of(level,event.getPos())==null) return;
+        crew.shout("mine");
+        SeaLedger.crime(player,1);
     }
 }

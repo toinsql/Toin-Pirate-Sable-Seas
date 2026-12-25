@@ -66,6 +66,11 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
     private double groundLocalX, groundLocalY, groundLocalZ;
     private final Map<UUID, Operator> operators = new LinkedHashMap<>();
     private double reelDelta;
+    /** Push of hands that do not belong to a player, collected until the next tick. */
+    private double crewWork;
+    /** A crew walks the chain in without its physics: only the drum turns, and this head comes back under the outlet. */
+    private AnchorHeadBlock hauled;
+    private int slackTicks;
     private double visualRopeLength;
     private double previousVisualRopeLength;
     private boolean visualLengthInitialized;
@@ -167,6 +172,81 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
         return lowering;
     }
 
+    /** For a ship's crew: lets a raised anchor go. */
+    public boolean drop() {
+        if (state != State.RAISED || !hasRope() || guideRouteBlocked) return false;
+        toggle();
+        return true;
+    }
+    /** For a ship's crew: one tick of somebody leaning on a handle. */
+    public void lean(double share) {
+        if (hauled == null && (state == State.RAISED || !hasRope() || !(level instanceof ServerLevel server) || !stow(server))) return;
+        crewWork += CapstanMath.WORK_PER_TICK * share;
+    }
+    public boolean hauling() { return hauled != null; }
+    /** Heaving a light ship short over a held anchor drags her bow under the next wave, so nothing pulls on her any more. */
+    private boolean stow(ServerLevel server) {
+        ServerRopeStrand strand = ropeHolder.getOwnedStrand();
+        RopeAttachment end = strand == null ? null : strand.getAttachment(RopeAttachmentPoint.END);
+        if (end == null || !(server.getBlockState(end.blockAttachment()).getBlock() instanceof AnchorHeadBlock head)
+                || !(Sable.HELPER.getContaining(server, end.blockAttachment()) instanceof ServerSubLevel body)) return false;
+        double length = ropeLength;
+        releaseGroundConstraint();
+        releaseOperators();
+        headGroundLocked = false;
+        hasGroundLocalContact = false;
+        ropeHolder.destroyRope(null, null, false);
+        // Between ticks and in one piece: whoever stands on the head would meet a body the physics no longer has.
+        var host = server.getServer();
+        host.tell(new net.minecraft.server.TickTask(host.getTickCount(), () -> {
+            var container = dev.ryanhcode.sable.api.sublevel.SubLevelContainer.getContainer(server);
+            if (container != null && !body.isRemoved() && container.getSubLevel(body.getUniqueId()) == body)
+                container.removeSubLevel(body, dev.ryanhcode.sable.sublevel.storage.SubLevelRemovalReason.REMOVED);
+        }));
+        hauled = head;
+        slackTicks = 0;
+        ropeLength = length;
+        state = State.RAISING;
+        sync();
+        return true;
+    }
+    private void haul(ServerLevel server) {
+        double previous = ropeLength;
+        // Whoever was at it is gone: do not leave the ship without an anchor.
+        slackTicks = crewWork > 0 ? 0 : slackTicks + 1;
+        ropeLength = slackTicks > 100 ? getMinimumRopeLength()
+                : Math.max(getMinimumRopeLength(), ropeLength - CapstanMath.ropeReeledForWork(crewWork));
+        crewWork = 0;
+        reelDelta = ropeLength - previous;
+        int clicks = soundProgress.reel(previous, ropeLength);
+        for (int i = 0; i < clicks; i++) playAnchorSound(com.toin.piratesableseas.registry.ModSounds.CLICK_SUBINDO.get(), false);
+        if (ropeLength <= getMinimumRopeLength() + 1.0e-6) {
+            AnchorHeadBlock head = hauled;
+            hauled = null;
+            state = State.RAISED;
+            reelDelta = 0;
+            soundProgress.reset();
+            AnchorAutoConnection.rig(server, this, head);
+            sync();
+        } else if (ropeLength != previous) sync();
+    }
+    /** For a ship's crew: hangs the first anchor that can hold her under a capstan that has none. */
+    public boolean rig(ServerLevel server, AnchorHeadBlock... heads) {
+        if (hasRope()) return true;
+        SubLevel ship = Sable.HELPER.getContaining(server, worldPosition);
+        for (AnchorHeadBlock head : heads) {
+            int limit = head.getAnchorSize().shipBlockLimit();
+            if (ship != null && !head.getAnchorSize().canHoldShip(AnchorShipBlockCounter.countUpTo(ship, limit))) continue;
+            return AnchorAutoConnection.rig(server, this, head);
+        }
+        return false;
+    }
+    /** Where the person on that handle walks, in the ship's own grid. */
+    public Vec3 handle(int slot, double radius) {
+        double angle = CapstanMath.operatorAngle(ropeLength, slot);
+        return new Vec3(worldPosition.getX() + 0.5 + Math.cos(angle) * radius, worldPosition.getY(), worldPosition.getZ() + 0.5 + Math.sin(angle) * radius);
+    }
+
     public void updatePower(boolean power) {
         if (power && !powered) toggle();
         if (powered != power) { powered = power; sync(); }
@@ -199,6 +279,7 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
     public String interact(ServerPlayer player) {
         refreshGuideRoute();
         if (guideRouteBlocked) return "Align the guide openings; if the rope is too short, remove the new guides and lower the anchor first";
+        if (hauled != null) return "The crew is bringing the anchor in";
         if (!hasRope()) return "Connect the anchor head with Steel Rope first";
         if (state == State.RAISED) {
             state = State.LOWERING;
@@ -782,6 +863,7 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
                     Math.abs(anchor.visualRopeLength - anchor.previousVisualRopeLength));
             return;
         }
+        if (anchor.hauled != null && level instanceof ServerLevel server) { anchor.haul(server); return; }
         if (!anchor.hasRope()) {
             anchor.releaseGroundConstraint();
             anchor.headGroundLocked = false;

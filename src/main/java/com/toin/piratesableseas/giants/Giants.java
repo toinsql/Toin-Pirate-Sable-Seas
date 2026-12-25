@@ -50,6 +50,8 @@ public final class Giants {
                 int minutes=GiantsConfig.get(monster==1?GiantsConfig.monsterMinutes:GiantsConfig.animalMinutes);
                 if(level.random.nextDouble()>100./(minutes*1200.)) continue;
                 boolean m=monster==1;
+                // A carranca at the bow scowls three out of five of them away.
+                if(m && level.random.nextInt(5)<3 && com.toin.piratesableseas.navigation.Fittings.scares(level,p)) continue;
                 if(m && all.stream().anyMatch(g->g.kind.monster() && !g.carcass() && g.distanceToSqr(p)<300*300)) continue;
                 summon(level,p,m);
             }

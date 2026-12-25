@@ -1,0 +1,196 @@
+{
+  "required_mods": [
+    "createbigcannons"
+  ],
+  "name": {
+    "translate": "ship.sableseas.cutter"
+  },
+  "model": {
+    "structure": "sableseas:ships/cutter",
+    "bow": "north",
+    "waterline": 4.65,
+    "glue": [
+      [
+        [
+          5,
+          2,
+          23
+        ],
+        [
+          5,
+          3,
+          23
+        ]
+      ]
+    ]
+  },
+  "handling": {
+    "speed": 8.2,
+    "acceleration": 1.1,
+    "turn_rate": 15,
+    "draft": 5,
+    "wind_influence": 0.4
+  },
+  "behavior": {
+    "stance": "aggressive",
+    "sight": 144,
+    "preferred_range": 36,
+    "courage": 0.8,
+    "patrol_radius": 700
+  },
+  "gunnery": {
+    "round": "createbigcannons:shot",
+    "close_round": "createbigcannons:bag_of_grapeshot",
+    "close_range": 18,
+    "charge": 4,
+    "spread": 0.7,
+    "accuracy": 0.62,
+    "reload_ticks": 190
+  },
+  "crew": [
+    {
+      "role": "captain",
+      "entity": "minecraft:villager",
+      "equipment": {
+        "head": "minecraft:blue_carpet"
+      },
+      "health": 40,
+      "names": [
+        "Comandante Farol",
+        "Comandante Boia",
+        "Comandante Norte",
+        "Comandante Quebra-Mar"
+      ],
+      "nbt": {
+        "VillagerData": {
+          "profession": "minecraft:armorer",
+          "level": 5,
+          "type": "minecraft:plains"
+        }
+      }
+    },
+    {
+      "role": "helmsman",
+      "entity": "minecraft:villager",
+      "equipment": {
+        "head": "minecraft:light_blue_carpet"
+      },
+      "nbt": {
+        "VillagerData": {
+          "profession": "minecraft:toolsmith",
+          "level": 2,
+          "type": "minecraft:plains"
+        }
+      }
+    },
+    {
+      "role": "gunner",
+      "entity": "minecraft:villager",
+      "count": 4,
+      "equipment": {
+        "head": "minecraft:light_blue_carpet"
+      },
+      "nbt": {
+        "VillagerData": {
+          "profession": "minecraft:weaponsmith",
+          "level": 2,
+          "type": "minecraft:plains"
+        }
+      }
+    },
+    {
+      "role": "sailor",
+      "entity": "minecraft:villager",
+      "count": 3,
+      "equipment": {
+        "head": "minecraft:light_blue_carpet"
+      },
+      "nbt": {
+        "VillagerData": {
+          "profession": "minecraft:toolsmith",
+          "level": 2,
+          "type": "minecraft:plains"
+        }
+      }
+    },
+    {
+      "role": "lookout",
+      "entity": "minecraft:villager",
+      "equipment": {
+        "head": "minecraft:light_blue_carpet"
+      },
+      "nbt": {
+        "VillagerData": {
+          "profession": "minecraft:toolsmith",
+          "level": 2,
+          "type": "minecraft:plains"
+        }
+      }
+    },
+    {
+      "role": "marine",
+      "entity": "minecraft:iron_golem",
+      "count": 2
+    }
+  ],
+  "posts": [
+    {
+      "role": "captain",
+      "pos": [
+        6,
+        5,
+        23
+      ]
+    },
+    {
+      "role": "lookout",
+      "pos": [
+        5,
+        5,
+        6
+      ]
+    },
+    {
+      "role": "marine",
+      "pos": [
+        6,
+        5,
+        6
+      ]
+    },
+    {
+      "role": "marine",
+      "pos": [
+        4,
+        5,
+        6
+      ]
+    }
+  ],
+  "habits": [
+    {
+      "type": "sableseas:guard",
+      "range": 420
+    }
+  ],
+  "spawns": [
+    {
+      "type": "sea",
+      "weight": 7,
+      "biomes": [
+        "#minecraft:is_ocean"
+      ]
+    }
+  ],
+  "allegiance": {
+    "faction": "navy",
+    "hostile_to": [
+      "pirates",
+      "thieves",
+      "smugglers",
+      "ghosts",
+      "raiders",
+      "outlaws"
+    ]
+  }
+}

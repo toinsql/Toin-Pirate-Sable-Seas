@@ -22,8 +22,9 @@ abstract class CannonImpactMixin {
     private boolean sableseas$recordImpact(Level level,BlockPos pos,Operation<Boolean> original) {
         boolean allowed=original.call(level,pos);
         if (allowed && level instanceof ServerLevel server) {
-            NavalCombat.cannonImpact(server,pos);
-            com.toin.piratesableseas.crew.CrewFleet.struck(server,pos,(net.minecraft.world.entity.Entity)(Object)this);
+            var shot=(net.minecraft.world.entity.Entity)(Object)this;
+            NavalCombat.cannonImpact(server,pos,shot);
+            com.toin.piratesableseas.crew.CrewFleet.struck(server,pos,shot);
         }
         return allowed;
     }

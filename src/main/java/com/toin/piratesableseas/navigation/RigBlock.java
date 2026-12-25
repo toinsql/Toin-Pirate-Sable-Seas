@@ -17,17 +17,27 @@ public final class RigBlock extends Block implements EntityBlock {
     final Rig kind;
     private final RigPlacement placement;
 
-    RigBlock(Rig kind, Properties properties) {
+    /** The block states are asked for before any field of the block is set. */
+    private static Rig making;
+    static RigBlock make(Rig kind, Properties properties) {
+        making=kind;
+        try { return new RigBlock(kind,properties); } finally { making=null; }
+    }
+
+    private RigBlock(Rig kind, Properties properties) {
         super(properties);
         this.kind = kind;
         placement=new RigPlacement(this);
         if (placement.axis(Direction.NORTH)!=null)
             net.createmod.catnip.placement.PlacementHelpers.register(placement);
-        registerDefaultState(defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
+        var state=defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH);
+        registerDefaultState(kind.switched() ? state.setValue(Fittings.ON,false) : state);
     }
 
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(BlockStateProperties.HORIZONTAL_FACING);
+        if (making.styled()) builder.add(Fittings.STYLE);
+        if (making.switched()) builder.add(Fittings.ON);
     }
     @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
         if (kind==Rig.YARD) {
@@ -38,7 +48,16 @@ public final class RigBlock extends Block implements EntityBlock {
             if (from.is(this) && face.getAxis().isHorizontal()
                     && face.getAxis()!=from.getValue(BlockStateProperties.HORIZONTAL_FACING).getAxis()) return from;
         }
+        if (kind.fitting()) return Fittings.placed(this,context);
         return defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, context.getHorizontalDirection());
+    }
+    @Override protected BlockState updateShape(BlockState state,Direction side,BlockState next,LevelAccessor level,BlockPos pos,BlockPos from) {
+        // Only the last length of the spar carries the cap.
+        return kind==Rig.BOWSPRIT && side==state.getValue(BlockStateProperties.HORIZONTAL_FACING) ? state.setValue(Fittings.ON,!next.is(this)) : state;
+    }
+    @Override protected boolean isSignalSource(BlockState state) { return kind==Rig.SHIP_BELL; }
+    @Override protected int getSignal(BlockState state,BlockGetter level,BlockPos pos,Direction side) {
+        return kind==Rig.SHIP_BELL && state.getValue(Fittings.ON) ? 15 : 0;
     }
     @Override public BlockState rotate(BlockState state, Rotation rotation) {
         return state.setValue(BlockStateProperties.HORIZONTAL_FACING, rotation.rotate(state.getValue(BlockStateProperties.HORIZONTAL_FACING)));
@@ -68,14 +87,25 @@ public final class RigBlock extends Block implements EntityBlock {
             case STAY, BOOM -> north ? box(0,5,5,16,11,11) : box(5,5,0,11,11,16);
             case RUDDER, KEEL -> north ? box(6,0,0,10,16,16) : box(0,0,6,16,16,10);
             case CLEAT -> box(1,0,4,15,6,12);
+            case SWEEP -> box(4,0,4,12,10,12);
             case PULLEY -> box(3,2,3,13,15,13);
-            default -> box(1,0,1,15,16,15);
+            default -> kind.fitting() ? Fittings.shape(kind,state.getValue(BlockStateProperties.HORIZONTAL_FACING)) : box(1,0,1,15,16,15);
         };
     }
     @Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (kind.mast()) {
+            // A sail set along the ship is worked from any part of its own mast.
+            var sail=RigFit.above(level,pos);
+            if (sail!=null) {
+                if (player instanceof net.minecraft.server.level.ServerPlayer server && !WinchControl.board(server,pos,sail,sail,WinchControl.HAND))
+                    sail.interact(player,ItemStack.EMPTY,hit);
+                return InteractionResult.sidedSuccess(level.isClientSide);
+            }
+        }
         if (!(level.getBlockEntity(pos) instanceof RigEntity rig)) return InteractionResult.PASS;
         if (rig.kind == Rig.SAIL_LOFT) {
-            if (level.isClientSide) LoftScreen.open(rig);
+            // Walk up to the bench first. The screen opens when the player stands before the pattern.
+            if (player instanceof net.minecraft.server.level.ServerPlayer server) WinchControl.board(server,rig,null,WinchControl.LOFT);
         } else if (!level.isClientSide) rig.interact(player, ItemStack.EMPTY, hit);
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
@@ -94,7 +124,12 @@ public final class RigBlock extends Block implements EntityBlock {
     }
     @Override public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof RigEntity rig
-                && rig.hasSail) popResource(level, pos, rig.pack());
+                && !rig.stowed.isEmpty()) popResource(level,pos,rig.stowed);
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof RigEntity rig
+                && rig.hasSail) {
+            popResource(level, pos, rig.pack());
+            if (rig.stud > 0) popResource(level, pos, rig.packStud());
+        }
         return super.playerWillDestroy(level,pos,state,player);
     }
 }

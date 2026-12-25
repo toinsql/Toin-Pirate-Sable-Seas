@@ -1,0 +1,131 @@
+{
+  "name": {
+    "translate": "ship.sableseas.tug"
+  },
+  "model": {
+    "structure": "sableseas:ships/tug",
+    "bow": "north",
+    "waterline": 4.64,
+    "glue": [
+      [
+        [
+          4,
+          2,
+          14
+        ],
+        [
+          4,
+          3,
+          14
+        ]
+      ]
+    ]
+  },
+  "handling": {
+    "speed": 5.4,
+    "acceleration": 1.4,
+    "turn_rate": 22,
+    "draft": 5,
+    "wind_influence": 0.2
+  },
+  "behavior": {
+    "stance": "evasive",
+    "sight": 120,
+    "preferred_range": 16,
+    "courage": 0.5,
+    "patrol_radius": 420
+  },
+  "crew": [
+    {
+      "role": "captain",
+      "entity": "minecraft:villager",
+      "equipment": {
+        "head": "minecraft:orange_carpet"
+      },
+      "names": [
+        "Zé do Cabo",
+        "Dona Defensa",
+        "Tião Reboque",
+        "Marta Maquinista"
+      ],
+      "nbt": {
+        "VillagerData": {
+          "profession": "minecraft:toolsmith",
+          "level": 4,
+          "type": "minecraft:taiga"
+        }
+      }
+    },
+    {
+      "role": "helmsman",
+      "entity": "minecraft:villager",
+      "equipment": {
+        "head": "minecraft:black_carpet"
+      },
+      "nbt": {
+        "VillagerData": {
+          "profession": "minecraft:fisherman",
+          "level": 2,
+          "type": "minecraft:taiga"
+        }
+      }
+    },
+    {
+      "role": "sailor",
+      "entity": "minecraft:villager",
+      "count": 4,
+      "equipment": {
+        "head": "minecraft:orange_carpet"
+      },
+      "nbt": {
+        "VillagerData": {
+          "profession": "minecraft:mason",
+          "level": 2,
+          "type": "minecraft:taiga"
+        }
+      }
+    }
+  ],
+  "posts": [
+    {
+      "role": "captain",
+      "pos": [
+        5,
+        5,
+        6
+      ]
+    },
+    {
+      "role": "sailor",
+      "pos": [
+        3,
+        5,
+        9
+      ]
+    }
+  ],
+  "habits": [
+    {
+      "type": "sableseas:salvage",
+      "range": 150,
+      "cooldown_ticks": 3000,
+      "towing_speed": 0.7,
+      "shout": {
+        "translate": "message.sableseas.crew.order.salvage"
+      }
+    }
+  ],
+  "spawns": [
+    {
+      "type": "sea",
+      "weight": 8,
+      "biomes": [
+        "#minecraft:is_ocean"
+      ]
+    }
+  ],
+  "allegiance": {
+    "faction": "folk",
+    "hostile_to": []
+  }
+}

@@ -14,6 +14,9 @@ public record WheelControl(BlockPos pos,int command,Vec3 station) implements Cus
     public static final Type<WheelControl> TYPE=new Type<>(ResourceLocation.fromNamespaceAndPath("sableseas","deck_wheel"));
     public static final StreamCodec<FriendlyByteBuf,WheelControl> CODEC=CustomPacketPayload.codec(WheelControl::write,WheelControl::new);
     public static WheelControl client;
+    /** Orders to the sails that ride along with the steering, eight to a step. */
+    public static final int ASTERN=1,AHEAD=2;
+    public static int command(int steer,int order) { return steer+8*order; }
     private static final java.util.Map<Player,java.lang.ref.WeakReference<DeckWheel.Drive>> operators=new java.util.WeakHashMap<>();
     static void track(Player player,DeckWheel.Drive drive) {
         var old=operators.get(player);

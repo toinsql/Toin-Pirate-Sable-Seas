@@ -17,6 +17,9 @@ final class CanvasMesh {
         mastX=Math.sin(trim);
         mastLimit=inFront ? Math.max(0,Math.cos(trim)-.41-.325) : Double.POSITIVE_INFINITY;
     }
+    private double aback;
+    /** From 0, filled toward the bow, to 1, pressed flat against the mast. */
+    void aback(double share) { aback=share; }
     int resolution() { return cells; }
     double port,starboard;
     int corner(int side) { return cells*stride+(side>0 ? cells:0); }
@@ -51,7 +54,7 @@ final class CanvasMesh {
             if (prev!=opening) rest();
             normals();
             integrate(normalWind,across,mass,wet,gx,gy,gz);
-            for(int pass=0;pass<(n>12?5:3);pass++) solve(pass,Math.clamp(-normalWind/3,0,1)*opening*.12);
+            for(int pass=0;pass<(n>12?5:3);pass++) solve(pass,aback>.3?-9:Math.clamp(-normalWind/3,0,1)*opening*.12);
         }
         if (now-last>.1) last=now;
         normals();
@@ -105,6 +108,8 @@ final class CanvasMesh {
                 // Weak restoring pressure gives different frame rates the same equilibrium camber.
                 double camber=.21*Math.min(width,height*opening)*Math.min(1,Math.max(0,wind)/6)
                         *Math.sin(Math.PI*u)*Math.sin(Math.PI*v);
+                if (aback>0) camber=camber*Math.max(0,1-2*aback)
+                        -.22*Math.min(width,height*opening)*Math.max(0,2*aback-1)*Math.sin(Math.PI*u)*Math.sin(Math.PI*v);
                 double recovery=opening*(camber-p.z[i])*32;
                 double edge=Math.pow(Math.abs(u*2-1),4)+v*v*v;
                 double flutter=flow*edge*Math.sin(time*13-v*8+u*6)*(.42+.7*Math.abs(across)/(flow+1));
@@ -147,7 +152,9 @@ final class CanvasMesh {
             if(opening==0) p.place(i,rx[i],ry[i],rz[i]);
             double u=(i%stride)/(double)cells, v=(i/stride)/(double)cells;
             double belly=minimum*(4*u*(1-u))*(4*v*(1-v));
-            if (p.z[i]<belly) p.z[i]=p.pz[i]=belly;
+            if (minimum>=0 && p.z[i]<belly) p.z[i]=p.pz[i]=belly;
+            // Laid aback the canvas wraps the mast behind it and goes no further.
+            if (minimum<0 && Math.abs(p.x[i])<.45 && p.z[i]<-1.02) p.z[i]=p.pz[i]=-1.02;
             if (Math.abs(p.x[i]-mastX)<.32 && p.z[i]>mastLimit) p.z[i]=p.pz[i]=mastLimit;
             p.y[i]=Math.max(.01,p.y[i]);
         }

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "SHS",
+    " S "
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:string"
+    },
+    "H": {
+      "tag": "minecraft:wool"
+    }
+  },
+  "result": {
+    "id": "sableseas:fender",
+    "count": 2
+  }
+}

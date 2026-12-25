@@ -1,5 +1,6 @@
 package com.toin.piratesableseas.crew;
 
+import com.toin.piratesableseas.navigation.CrewRig;
 import it.unimi.dsi.fastutil.longs.*;
 import java.util.*;
 import net.minecraft.core.*;
@@ -31,13 +32,20 @@ final class DeckMap {
     private static boolean soft(BlockState state) {
         return state.getBlock() instanceof DoorBlock || state.getBlock() instanceof FenceGateBlock || state.is(BlockTags.CLIMBABLE);
     }
+    /** A trapdoor over a ladder is a way through, open or not. */
+    private boolean hatch(BlockPos pos) {
+        var state=level.getBlockState(pos);
+        return state.getBlock() instanceof TrapDoorBlock && !state.is(Blocks.IRON_TRAPDOOR) && level.getBlockState(pos.below()).is(BlockTags.CLIMBABLE);
+    }
     private double top(BlockPos pos) {
         var state=level.getBlockState(pos);
-        if(soft(state)) return 0;
+        if(soft(state) || hatch(pos)) return 0;
+        // Inside the railing of the crow's nest, not on top of it.
+        if(CrewRig.nest(state)) return .125;
         var shape=state.getCollisionShape(level,pos);
         return shape.isEmpty()?0:shape.max(Direction.Axis.Y);
     }
-    boolean ladder(BlockPos pos) { return level.getBlockState(pos).is(BlockTags.CLIMBABLE); }
+    boolean ladder(BlockPos pos) { return level.getBlockState(pos).is(BlockTags.CLIMBABLE) || hatch(pos); }
 
     /** Height of the feet inside that cell, 0 to 1, or NaN when nobody can stand there. */
     float foot(BlockPos pos) {
@@ -48,6 +56,7 @@ final class DeckMap {
         return value;
     }
     private float read(BlockPos pos) {
+        if(level.getBlockState(pos).is(BlockTags.FIRE)) return NONE;
         double here=top(pos);
         if(here>.6) return NONE;
         if(top(pos.above())>0) return NONE;
@@ -55,6 +64,7 @@ final class DeckMap {
         if(ladder(pos)) return 0;
         if(here>0) return (float)here;
         if(ladder(pos.below())) return 0;
+        if(CrewRig.outboard(level.getBlockState(pos.below()))) return NONE;
         double below=top(pos.below());
         return below>.8 && below<=1.01?(float)(below-1):NONE;
     }
@@ -69,6 +79,24 @@ final class DeckMap {
         for(var pos:BlockPos.betweenClosed(base.offset(-2,-2,-2),base.offset(2,1,2))) {
             if(!stands(pos)) continue;
             double d=point(pos).distanceToSqr(at);
+            if(d<close) { close=d; best=pos.immutable(); }
+        }
+        return best;
+    }
+
+    /**
+     * The footing among those cells from which somebody gets their hands on that block. Small hulls have no way below,
+     * so for a hole under the deck a board comes up and the work is done from above.
+     */
+    BlockPos reach(BlockPos at,LongSet cells) { return reach(at,cells,3); }
+    BlockPos reach(BlockPos at,LongSet cells,int down) {
+        var near=settle(Vec3.atBottomCenterOf(at));
+        if(near!=null && !near.equals(at) && cells.contains(near.asLong())) return near;
+        BlockPos best=null;
+        double close=Double.MAX_VALUE;
+        for(var pos:BlockPos.betweenClosed(at.offset(-3,-down,-3),at.offset(3,7,3))) {
+            if(pos.equals(at) || pos.equals(at.below()) || !cells.contains(pos.asLong()) || !stands(pos)) continue;
+            double dx=pos.getX()-at.getX(),dy=pos.getY()-at.getY(),dz=pos.getZ()-at.getZ(),d=dx*dx+dz*dz+dy*dy*.3;
             if(d<close) { close=d; best=pos.immutable(); }
         }
         return best;
@@ -103,6 +131,20 @@ final class DeckMap {
             }
         }
         return List.of();
+    }
+    /** Every cell somebody can get to from there without leaving the ship. */
+    LongOpenHashSet region(BlockPos from) {
+        var seen=new LongOpenHashSet();
+        var queue=new ArrayDeque<BlockPos>();
+        seen.add(from.asLong());
+        queue.add(from);
+        var next=new ArrayList<BlockPos>(12);
+        while(!queue.isEmpty() && seen.size()<1600) {
+            next.clear();
+            neighbours(queue.poll(),next);
+            for(var n:next) if(seen.add(n.asLong())) queue.add(n);
+        }
+        return seen;
     }
     private void neighbours(BlockPos here,List<BlockPos> out) {
         double height=here.getY()+foot(here);

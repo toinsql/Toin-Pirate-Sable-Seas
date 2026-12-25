@@ -31,19 +31,19 @@ public final class ShipGallery {
     private static int stuck;
     private static volatile String wanted;
     private static long begun=-1,done=Long.MAX_VALUE,ready;
-    private static BlockPos sea;
+    static BlockPos sea;
     private static CrewShip a,b;
     /** Camera: ship, offset in metres (starboard, up, ahead) and the same for the point it looks at. */
-    private static CrewShip subject;
-    private static Vec3 eye=Vec3.ZERO,aim=Vec3.ZERO;
-    private static Supplier<Vec3> focus;
+    static CrewShip subject;
+    static Vec3 eye=Vec3.ZERO,aim=Vec3.ZERO;
+    static Supplier<Vec3> focus;
     private static final TreeMap<Long,List<Consumer<ServerLevel>>> script=new TreeMap<>();
 
     private static final Map<CrewShip,Long> hits=new IdentityHashMap<>();
     static void say(String text) { System.out.println("NAVIOS "+text); }
-    private static void at(long tick,Consumer<ServerLevel> act) { script.computeIfAbsent(tick,k->new ArrayList<>()).add(act); }
-    private static void shot(long tick,String name) { at(tick,l->wanted=name); }
-    private static void look(long tick,Supplier<CrewShip> ship,double ex,double ey,double ez,double ax,double ay,double az) {
+    static void at(long tick,Consumer<ServerLevel> act) { script.computeIfAbsent(tick,k->new ArrayList<>()).add(act); }
+    static void shot(long tick,String name) { at(tick,l->wanted=name); }
+    static void look(long tick,Supplier<CrewShip> ship,double ex,double ey,double ez,double ax,double ay,double az) {
         at(tick,l->{ subject=ship.get(); eye=new Vec3(ex,ey,ez); aim=new Vec3(ax,ay,az); focus=null; });
     }
 
@@ -178,7 +178,7 @@ public final class ShipGallery {
         double fx=Seamanship.x(h),fz=Seamanship.z(h);
         return new Vec3(p.x()+fx*off.z-fz*off.x,63+off.y,p.z()+fz*off.z+fx*off.x);
     }
-    private static CrewShip launch(ServerLevel l,String id,double dx,double dz,float heading) {
+    static CrewShip launch(ServerLevel l,String id,double dx,double dz,float heading) {
         return ShipLauncher.launch(l,ResourceLocation.parse("sableseas:"+id),new Vec3(sea.getX()+dx,63,sea.getZ()+dz),heading,CrewedShipEvent.Spawning.Reason.API)
                 .orElseThrow(()->new IllegalStateException("sem navio "+id));
     }
@@ -197,7 +197,7 @@ public final class ShipGallery {
             case "aguas" -> waters();
             case "berco" -> birth();
             case "vitrine" -> showcase();
-            default -> say("cena desconhecida "+SCENE);
+            default -> { if(!FleetGallery.scene(SCENE)) say("cena desconhecida "+SCENE); }
         }
     }
     private static void portrait(String id) {
@@ -379,7 +379,7 @@ public final class ShipGallery {
         hands=6;
     }
     private static volatile int hands;
-    private static ServerPlayer hero(ServerLevel l) { return l.getServer().getPlayerList().getPlayers().getFirst(); }
+    static ServerPlayer hero(ServerLevel l) { return l.getServer().getPlayerList().getPlayers().getFirst(); }
     /** Shipyard coordinates, the ones in tools/ships/corsair.py. */
     private static void stand(ServerPlayer p,CrewShip on,Vec3 yard) {
         var corner=on.anchor.offset(-13/2,-28/2,-36/2);

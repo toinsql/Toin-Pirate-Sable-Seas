@@ -3,7 +3,9 @@ package com.toin.piratesableseas.crew;
 import com.simibubi.create.content.contraptions.bearing.MechanicalBearingBlockEntity;
 import com.toin.piratesableseas.api.crew.*;
 import com.toin.piratesableseas.crew.CrewPose.Act;
+import com.toin.piratesableseas.anchor.AnchorBlockEntity;
 import com.toin.piratesableseas.navigation.*;
+import com.toin.piratesableseas.registry.ModBlocks;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import java.util.*;
 import net.minecraft.core.*;
@@ -11,7 +13,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.*;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.*;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -145,7 +147,14 @@ abstract class Station implements CrewStation {
             if(before<0 && angle>=0 || before>0 && angle<=0) sound(SoundEvents.TRIPWIRE_CLICK_ON,.5f,.7f);
             if(watched) machine.show(angle,0,0,0,0);
         }
-        @Override void idle() { angle=Mth.approach(angle,0,.4f); }
+        @Override void idle() {
+            var machine=crew.selfSteering()?core():null;
+            if(machine==null) { angle=Mth.approach(angle,0,.4f); return; }
+            // The binnacle holds the course, and the spokes turn with nobody near.
+            machine.man();
+            angle=Mth.approach(angle,(float)wanted,.8f);
+            machine.show(angle,0,0,0,0);
+        }
     }
 
     // ================================================================ gun
@@ -340,7 +349,7 @@ abstract class Station implements CrewStation {
     }
 
     // ================================================================ sail
-    static final class Winch extends Station implements CrewStation.Sail {
+    static class Winch extends Station implements CrewStation.Sail {
         private long hauling;
         private double share=-1,brace;
         private int mending;
@@ -348,9 +357,10 @@ abstract class Station implements CrewStation {
         void order(double share,double brace) { this.share=share; this.brace=brace; }
         /** How far the sail is from what was ordered. The sailors go where it is largest. */
         double pending() {
-            var sail=sail();
-            if(sail==null || share<0) return 0;
-            return Math.abs(CrewRig.opening(sail)-share)+Math.abs(CrewRig.angle(sail)-brace)/60+CrewRig.damage(sail)*.4;
+            double most=0;
+            if(share>=0) for(var sail:sails())
+                most=Math.max(most,Math.abs(CrewRig.opening(sail)-share)+CrewRig.slack(sail,brace)/60+CrewRig.damage(sail)*.4);
+            return most;
         }
         Winch(CrewShip crew,BlockPos pos) {
             super(crew,pos);
@@ -358,39 +368,123 @@ abstract class Station implements CrewStation {
             var aft=Vec3.atLowerCornerOf(crew.bow.getOpposite().getNormal());
             stand=footing(center.add(aft));
         }
-        private net.minecraft.world.level.block.entity.BlockEntity sail() { return CrewRig.sail(crew.level.getBlockEntity(pos)); }
+        /** What this post commands: the sail at the other end of the line. */
+        List<net.minecraft.world.level.block.entity.BlockEntity> sails() {
+            var sail=CrewRig.sail(crew.level.getBlockEntity(pos));
+            return sail==null?List.of():List.of(sail);
+        }
         @Override public Kind kind() { return Kind.SAIL; }
         @Override public boolean simulated() { return manned(); }
-        @Override boolean present() { return sail()!=null; }
+        @Override boolean present() { return !sails().isEmpty(); }
         @Override public void canvas(double share) {
-            var sail=sail();
-            if(sail==null) return;
-            if(Math.abs(CrewRig.opening(sail)-share)>.05) hauling=crew.level.getGameTime()+50;
-            CrewRig.set(sail,share);
+            for(var sail:sails()) {
+                if(Math.abs(CrewRig.opening(sail)-share)>.05) hauling=crew.level.getGameTime()+50;
+                CrewRig.set(sail,share);
+            }
         }
-        @Override public double canvas() { var sail=sail(); return sail==null?0:CrewRig.opening(sail); }
-        @Override public void brace(double degrees) { var sail=sail(); if(sail!=null) CrewRig.brace(sail,degrees); }
-        @Override public double condition() { var sail=sail(); return sail==null?0:CrewRig.condition(sail); }
-        double area() { var sail=sail(); return sail==null?0:CrewRig.area(sail); }
+        @Override public double canvas() { return sails().stream().mapToDouble(CrewRig::opening).average().orElse(0); }
+        @Override public void brace(double degrees) { for(var sail:sails()) CrewRig.brace(sail,degrees); }
+        @Override public double condition() { return sails().stream().mapToDouble(CrewRig::condition).average().orElse(0); }
+        double area() { return sails().stream().mapToDouble(CrewRig::area).sum(); }
         @Override void work(boolean watched) {
             worker.face(pos.getCenter());
-            var sail=sail();
-            if(share>=0 && sail!=null) {
-                if(Math.abs(CrewRig.opening(sail)-share)>.12) canvas(share);
-                if(Math.abs(CrewRig.angle(sail)-brace)>7) { brace(brace); hauling=Math.max(hauling,crew.level.getGameTime()+25); }
-                if(CrewRig.damage(sail)>0 && !crew.underFire() && ++mending>160) { mending=0; CrewRig.mend(sail); }
+            var sails=sails();
+            if(share>=0) {
+                if(sails.stream().anyMatch(s->Math.abs(CrewRig.opening(s)-share)>.12)) canvas(share);
+                if(sails.stream().anyMatch(s->CrewRig.slack(s,brace)>7)) { brace(brace); hauling=Math.max(hauling,crew.level.getGameTime()+25); }
+                var torn=sails.stream().filter(s->CrewRig.damage(s)>0).findFirst().orElse(null);
+                if(torn!=null && !crew.underFire() && ++mending>160) { mending=0; CrewRig.mend(torn); }
             }
             boolean busy=crew.level.getGameTime()<hauling;
             worker.show(busy?Act.HAUL:Act.NONE,busy?pos:BlockPos.ZERO);
+        }
+    }
+    /** The gratings at the head of the ship. One hand out there minds every jib that has no winch of its own. */
+    static final class Heads extends Winch {
+        private List<net.minecraft.world.level.block.entity.BlockEntity> found=List.of();
+        private long looked=Long.MIN_VALUE;
+        Heads(CrewShip crew,BlockPos pos) { super(crew,pos); stand=footing(Vec3.atBottomCenterOf(pos.above())); }
+        @Override List<net.minecraft.world.level.block.entity.BlockEntity> sails() {
+            long now=crew.level.getGameTime();
+            if(looked!=Long.MIN_VALUE && now-looked<40 && now>=looked) { if(found.stream().noneMatch(net.minecraft.world.level.block.entity.BlockEntity::isRemoved)) return found; }
+            looked=now;
+            var led=new HashSet<>();
+            for(var s:crew.stations) if(s instanceof Winch w && !(w instanceof Heads)) led.addAll(w.sails());
+            return found=crew.machines().stream().filter(e->CrewRig.jib(e) && !led.contains(e)).toList();
+        }
+        @Override boolean present() { return CrewRig.part(crew.level.getBlockEntity(pos))==CrewRig.Part.BEAKHEAD && super.present(); }
+    }
+
+    // ================================================================ sweeps and pump
+    /** A thwart between two sweeps, one over each rail. Rowers sit with their backs to the bow. */
+    static final class Bench extends Station implements CrewStation.Sweep {
+        final List<BlockPos> sweeps=new ArrayList<>();
+        Bench(CrewShip crew,BlockPos pos) { super(crew,pos); add(pos); }
+        void add(BlockPos sweep) {
+            sweeps.add(sweep.immutable());
+            double x=0,z=0;
+            for(var p:sweeps) { x+=p.getX()+.5; z+=p.getZ()+.5; }
+            var middle=new Vec3(x/sweeps.size(),pos.getY(),z/sweeps.size());
+            // Alone at the rail, the hand sits a step inboard of the sweep.
+            if(sweeps.size()==1 && CrewRig.part(crew.level.getBlockEntity(sweep))!=null)
+                middle=middle.subtract(Vec3.atLowerCornerOf(CrewRig.outward(crew.level.getBlockEntity(sweep)).getNormal()).scale(1.2));
+            stand=footing(middle);
+        }
+        /** Blocks from the plot's origin toward the bow. Sweeps abreast share a thwart. */
+        static int row(CrewShip crew,BlockPos at) { return at.getX()*crew.bow.getStepX()+at.getZ()*crew.bow.getStepZ(); }
+        @Override public Kind kind() { return Kind.SWEEP; }
+        @Override public boolean simulated() { return manned(); }
+        @Override boolean present() {
+            sweeps.removeIf(p->CrewRig.part(crew.level.getBlockEntity(p))!=CrewRig.Part.SWEEP);
+            return !sweeps.isEmpty();
+        }
+        @Override public void row(int ahead,int turn) { for(var p:sweeps) CrewRig.row(crew.level,p,crew.bow,Integer.signum(ahead),Integer.signum(turn)); }
+        @Override void work(boolean watched) {
+            worker.face(worker.local.subtract(Vec3.atLowerCornerOf(crew.bow.getNormal())));
+            boolean pulls=crew.pilot.stroke!=0 || crew.pilot.pull!=0;
+            worker.show(pulls?Act.ROW:Act.NONE,pulls?pos:BlockPos.ZERO);
+            if(pulls) row(crew.pilot.stroke,crew.pilot.pull);
+        }
+    }
+    static final class Pump extends Station implements CrewStation.Pump {
+        /** Another hull that the hose hangs in, for a crew that helps out. */
+        ServerSubLevel hose;
+        Pump(CrewShip crew,BlockPos pos) {
+            super(crew,pos);
+            stand=footing(Vec3.atBottomCenterOf(pos).subtract(Vec3.atLowerCornerOf(CrewRig.outward(crew.level.getBlockEntity(pos)).getNormal())));
+        }
+        @Override public Kind kind() { return Kind.PUMP; }
+        @Override public boolean simulated() { return false; }
+        @Override boolean present() { return CrewRig.part(crew.level.getBlockEntity(pos))==CrewRig.Part.PUMP; }
+        @Override public double pump() { return CrewRig.pump(crew.level,pos,hose!=null && !hose.isRemoved()?hose:crew.ship); }
+        boolean wanted() { return hose!=null || crew.flooding()>(worker==null?.003:.0004); }
+        @Override void work(boolean watched) {
+            if(!wanted()) { worker.show(Act.NONE,BlockPos.ZERO); return; }
+            worker.face(pos.getCenter());
+            worker.show(Act.PUMP,pos);
+            pump();
         }
     }
 
     // ================================================================ lookout and rail
     static final class Post extends Station {
         final CrewedShip.Role role;
+        /** What a habit wants done here, if anything. */
+        private Act act=Act.NONE;
+        private ItemStack tool=ItemStack.EMPTY;
+        private Vec3 toward;
+        void duty(Act act,ItemStack tool,Vec3 toward) { this.act=act; this.tool=tool; this.toward=toward; }
+        void rest() {
+            if(act==Act.NONE) return;
+            duty(Act.NONE,ItemStack.EMPTY,null);
+            if(worker!=null) { worker.show(Act.NONE,BlockPos.ZERO); worker.rearm(); }
+        }
+        /** Up in the crow's nest, where one sees farther. */
+        final boolean aloft;
         Post(CrewShip crew,BlockPos pos,CrewedShip.Role role) {
             super(crew,pos);
             this.role=role;
+            aloft=CrewRig.nest(crew.level.getBlockState(pos));
             stand=footing(Vec3.atBottomCenterOf(pos));
         }
         @Override public Kind kind() { return Kind.POST; }
@@ -398,6 +492,12 @@ abstract class Station implements CrewStation {
         @Override boolean present() { return crew.deck.settle(stand)!=null; }
         @Override void work(boolean watched) {
             var mark=crew.mark();
+            if(act!=Act.NONE) {
+                if(toward!=null) worker.face(toward);
+                worker.show(act,BlockPos.ZERO);
+                if(!tool.isEmpty()) worker.carry(tool);
+                return;
+            }
             if(role==CrewedShip.Role.LOOKOUT) {
                 worker.look=mark;
                 if(mark==null && crew.level.getGameTime()%90==0) worker.facing=crew.level.random.nextInt(360);
@@ -408,10 +508,72 @@ abstract class Station implements CrewStation {
         }
     }
 
+    // ================================================================ anchor
+    /** One handle of an anchor capstan. Whoever holds it lets the anchor go or walks it home, round and round. */
+    static final class Capstan extends Station implements CrewStation.Capstan {
+        private static final double REACH=1.3;
+        final int slot;
+        private long tried=-10_000;
+        Capstan(CrewShip crew,BlockPos pos,int slot) {
+            super(crew,pos);
+            this.slot=slot;
+            stand=footing(Vec3.atBottomCenterOf(pos).add(slot==0?1.2:-1.2,0,0));
+        }
+        private AnchorBlockEntity drum() { return crew.level.getBlockEntity(pos) instanceof AnchorBlockEntity a?a:null; }
+        @Override public Kind kind() { return Kind.CAPSTAN; }
+        @Override public boolean simulated() { return false; }
+        @Override boolean present() { return drum()!=null; }
+        @Override public boolean raised() { var d=drum(); return d==null || !d.hauling() && (!d.hasRope() || d.getAnchorState()==AnchorBlockEntity.State.RAISED); }
+        /** Off the bottom: she can go while the last of the chain comes in. */
+        boolean free() { var d=drum(); return raised() || d.hauling(); }
+        @Override public boolean drop() { var d=drum(); return d!=null && d.drop(); }
+        @Override public void weigh() { var d=drum(); if(d!=null) d.lean(crew.alarmed()?2.2:1.5); }
+        boolean wanted() {
+            var d=drum();
+            if(d==null) return false;
+            if(!raised()) return d.hauling() || !crew.pilot.riding();
+            return slot==0 && crew.pilot.riding() && (d.hasRope() || crew.def!=null && crew.level.getGameTime()-tried>1200);
+        }
+        /** Room to walk all the way around. */
+        private boolean circle() {
+            for(int x=-1;x<=1;x++) for(int z=-1;z<=1;z++) if((x!=0 || z!=0) && !crew.deck.stands(pos.offset(x,0,z))) return false;
+            return true;
+        }
+        @Override void tick(boolean watched) {
+            // On the handles the feet follow the drum, not a path over the deck.
+            if(worker!=null && worker.ready() && !raised() && wanted() && worker.local.distanceToSqr(Vec3.atBottomCenterOf(pos))<2.4*2.4 && worker.arrived()) { work(watched); return; }
+            super.tick(watched);
+        }
+        @Override void work(boolean watched) {
+            var d=drum();
+            if(d==null || !wanted()) return;
+            if(raised()) {
+                worker.face(pos.getCenter());
+                if(!d.hasRope()) { tried=crew.level.getGameTime(); d.rig(crew.level,ModBlocks.ANCHOR_HEAD_SMALL.get(),ModBlocks.ANCHOR_HEAD.get()); }
+                if(d.drop()) { worker.swing(); crew.shout("anchor"); }
+                worker.leave();
+                return;
+            }
+            if(d.getAnchorState()!=AnchorBlockEntity.State.RAISING) crew.shout("weigh");
+            weigh();
+            worker.show(Act.HAUL,pos);
+            if(circle()) {
+                var at=d.handle(slot,REACH);
+                worker.local=worker.local.lerp(new Vec3(at.x,pos.getY()+crew.deck.foot(BlockPos.containing(at)),at.z),.35);
+                var ahead=d.handle(slot,REACH).subtract(pos.getCenter());
+                worker.facing=(float)Seamanship.heading(ahead.z,-ahead.x);
+                stand=worker.local;
+            } else worker.face(pos.getCenter());
+        }
+    }
+
     // ================================================================ odd jobs
-    /** Work that ends: a leak, a lost plank, water in the hold. */
+    /** Work that ends: a leak, a lost plank, water in the hold, a fire, a lamp. */
     static final class Errand extends Station {
-        enum Job { PLUG, PLANK, BAIL }
+        enum Job { PLUG, PLANK, BAIL, REBUILD, DOUSE, RING, LIGHT, MEND, TIE, UNTIE;
+            /** Ticks it takes. */
+            int time() { return switch(this) { case BAIL -> 14; case DOUSE -> 16; case RING -> 12; case LIGHT -> 20; case TIE,UNTIE -> 30; case REBUILD -> 46; default -> 70; }; }
+        }
         final Job job;
         private int done;
         boolean over;
@@ -421,13 +583,20 @@ abstract class Station implements CrewStation {
         @Override boolean present() { return !over && crew.needed(this); }
         @Override void work(boolean watched) {
             worker.face(pos.getCenter());
-            worker.show(Act.HAMMER,pos);
-            if(++done%14==1) {
+            switch(job) {
+                case BAIL,DOUSE -> { worker.show(Act.THROW,pos); worker.carry(new ItemStack(done%14<7?Items.WATER_BUCKET:Items.BUCKET)); }
+                case RING,TIE,UNTIE -> worker.show(Act.HAUL,pos);
+                case LIGHT -> { worker.show(Act.POINT,pos); worker.carry(new ItemStack(Items.FLINT_AND_STEEL)); }
+                // Spars and sails go up on a line.
+                default -> worker.show(pos.getY()-stand.y>4?Act.HAUL:Act.HAMMER,pos);
+            }
+            if(++done%14==1 || job==Job.RING && done%4==0) {
                 worker.swing();
                 if(job==Job.BAIL) sound(SoundEvents.BUCKET_FILL,.5f,.9f);
-                else sound(SoundEvents.WOOD_HIT,.9f,.8f);
+                else if(job==Job.PLUG || job==Job.PLANK || job==Job.REBUILD || job==Job.MEND) sound(SoundEvents.WOOD_HIT,.9f,.8f);
             }
-            if(job==Job.BAIL?done%14==0:done>=70) crew.finished(this);
+            if(job==Job.BAIL?done%14==0:done>=job.time()) crew.finished(this);
         }
+        @Override public String toString() { return job+(manned()?"+":worker==null?"?":"-")+" "+pos.subtract(crew.anchor).toShortString(); }
     }
 }

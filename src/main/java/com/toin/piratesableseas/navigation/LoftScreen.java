@@ -19,10 +19,12 @@ public final class LoftScreen extends Screen {
     private boolean back,symmetry=true,corners;
     private int handle=-1;
     private String message="Arraste PNG ou JPEG aqui";
-    private static final String[] SHAPES={"Retangular","Triangular","Buja","Trapézio","Livre"};
+    private static final String[] SHAPES={"Retangular","Triangular","Buja","Trapézio","Livre","Cutelo"};
     private static final String[] FABRICS={"Algodão","Lona","Lona reforçada"};
     private final RigRenderer previewRenderer=new RigRenderer(null);
-    private final RigEntity preview;
+    private final RigEntity preview,previewAlong;
+    /** The page of sails that lie along the ship. */
+    private boolean along;
 
     public static void open(RigEntity rig) { Minecraft.getInstance().setScreen(new LoftScreen(rig)); }
     private LoftScreen(RigEntity rig) {
@@ -40,6 +42,11 @@ public final class LoftScreen extends Screen {
         preview=new RigEntity(rig.getBlockPos(),Rig.YARD.block.get().defaultBlockState());
         preview.setLevel(Minecraft.getInstance().level);
         preview.hasSail=true;
+        previewAlong=new RigEntity(rig.getBlockPos(),Rig.MAST_HOOP.block.get().defaultBlockState());
+        previewAlong.setLevel(Minecraft.getInstance().level);
+        previewAlong.hasSail=true;
+        previewAlong.angle=14;
+        along=ForeAft.is(cut);
     }
     private record Key(int x,int y,int w,String label,boolean active,Runnable action) {}
     private final java.util.ArrayList<Key> keys=new java.util.ArrayList<>();
@@ -71,15 +78,24 @@ public final class LoftScreen extends Screen {
             int j=i;
             key(8+i*46,8,45,new String[]{"Molde","Pintar","3D"}[i],tab==i,()->page(j));
         }
-        if(tab!=1) for(int i=0;i<5;i++) {
-            int j=i;
-            key(9,35+i*20,86,SHAPES[i],cut==i,()->{
+        if(tab!=1) key(9,206,86,along?"‹ Redondas":"De lado ›",false,()->{along=!along;init();});
+        if(tab!=1 && along) for(var sail:ForeAft.values())
+            key(9,31+sail.ordinal()*19,86,sail==ForeAft.CLAW?"Garra":sail.title,cut==sail.cut(),()->{cut=sail.cut();init();});
+        else if(tab!=1) for(int i=0;i<SHAPES.length;i++) {
+            int j=i<5?i:SailingMath.STUD;
+            key(9,35+i*18,86,SHAPES[i],cut==j,()->{
                 cut=j;
+                if(j==SailingMath.STUD) w=Math.min(w,4);
                 if(j==4 && !corners) {profile=new byte[]{16,16,16,16};corners=true;}
                 page(0);
             });
         }
-        if(tab==0) {
+        if(tab==0 && along) {
+            for(int i=0;i<3;i++) {
+                int j=i;
+                key(319,45+i*20,92,FABRICS[i],fabric==i,()->{fabric=j;init();});
+            }
+        } else if(tab==0) {
             key(9,146,86,"Quatro cantos",corners && cut==4,()->{
                 if(!corners) profile=new byte[]{profile[0],profile[16],profile[profile.length-17],profile[profile.length-1]};
                 cut=4; corners=true; init();
@@ -205,7 +221,71 @@ public final class LoftScreen extends Screen {
         setArt(pixels);
         message="Bandeira copiada";
     }
+    /** The scissor of the game knows nothing of the scale that this window is drawn at. */
+    private void clip(GuiGraphics g,int x0,int y0,int x1,int y1) {
+        g.enableScissor(left+Math.round(x0*scale),top+Math.round(y0*scale),left+Math.round(x1*scale),top+Math.round(y1*scale));
+    }
+    private double[] outline() {
+        var sail=ForeAft.of(cut);
+        var p=new org.joml.Vector3d();
+        double s0=0,s1=.5,y0=-.5,y1=.5;
+        for(int j=0;j<=8;j++) for(int i=0;i<=8;i++) {
+            sail.point(w,h,sail.stay?.6:0,0,1,i/8.,j/8.,p);
+            s0=Math.min(s0,-p.z);s1=Math.max(s1,-p.z);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y);
+        }
+        double unit=Math.min(186/(s1-s0),140/(y1-y0));
+        return new double[]{207-unit*(s0+s1)/2,120+unit*(y0+y1)/2,unit};
+    }
+    private static void quad(com.mojang.blaze3d.vertex.VertexConsumer vc,org.joml.Matrix4f mat,int color,double... c) {
+        for(int i=0;i<8;i+=2) vc.addVertex(mat,(float)c[i],(float)c[i+1],0).setColor(color);
+    }
+    /** The sail seen from the side of the ship, bow to the left. */
+    private void showAlong(GuiGraphics g) {
+        var sail=ForeAft.of(cut);
+        double rake=sail.stay?.6:0;
+        var o=outline();
+        double ox=o[0],oy=o[1],k=o[2];
+        g.flush();
+        var vc=g.bufferSource().getBuffer(net.minecraft.client.renderer.RenderType.gui());
+        var mat=g.pose().last().pose();
+        double top=sail.stay?h+.4:Math.max(.6,.25*w),low=sail.stay?0:-h-.4,run=rake;
+        // Leave the line of text above the drawing free.
+        top=Math.min(top,(oy-44)/k);
+        quad(vc,mat,0xff7a4a2b,ox+k*(run*top-.1),oy-k*top,ox+k*(run*low-.1),oy-k*low,ox+k*(run*low+.1),oy-k*low,ox+k*(run*top+.1),oy-k*top);
+        final int n=16;
+        var p=new org.joml.Vector3d[(n+1)*(n+1)];
+        for(int j=0;j<=n;j++) for(int i=0;i<=n;i++) p[j*(n+1)+i]=sail.point(w,h,rake,0,1,i/(double)n,j/(double)n,new org.joml.Vector3d());
+        var pixels=current();
+        for(int j=0;j<n;j++) for(int i=0;i<n;i++) {
+            var a=p[j*(n+1)+i];var b=p[(j+1)*(n+1)+i];var c=p[(j+1)*(n+1)+i+1];var d=p[j*(n+1)+i+1];
+            int color=pixels.length==0?source.color:rgb(pixels,(j*2+1)*SIZE/(2*n)*SIZE+(i*2+1)*SIZE/(2*n));
+            double shade=i%2==0?1:.93;
+            int tone=0xff000000|(int)((color>>16&255)*shade)<<16|(int)((color>>8&255)*shade)<<8|(int)((color&255)*shade);
+            quad(vc,mat,tone,ox-k*a.z,oy-k*a.y,ox-k*b.z,oy-k*b.y,ox-k*c.z,oy-k*c.y,ox-k*d.z,oy-k*d.y);
+        }
+        for(int q=0;q<2;q++) {
+            var s=sail.spar(q,w,h,rake,1);
+            if(s==null) continue;
+            double dx=s[2]-s[0],dy=s[3]-s[1],len=Math.hypot(dx,dy),ex=-dy/len*.1,ey=dx/len*.1;
+            quad(vc,mat,0xff5a3218,ox+k*(s[0]+ex),oy-k*(s[1]+ey),ox+k*(s[0]-ex),oy-k*(s[1]-ey),ox+k*(s[2]-ex),oy-k*(s[3]-ey),ox+k*(s[2]+ex),oy-k*(s[3]+ey));
+        }
+        g.flush();
+    }
+    private static String use(ForeAft sail) {
+        return switch(sail) {
+            case GAFF -> "Força de sobra com vento de lado";
+            case BERMUDA -> "A que mais sobe contra o vento";
+            case LATEEN -> "Rápida com vento fraco";
+            case LUG -> "Simples, boa em qualquer rumo";
+            case JUNK -> "Talas de bambu, difícil de rasgar";
+            case SPRIT -> "Pra bote, recolhe rente ao mastro";
+            case CLAW -> "A mais rápida com vento de través";
+            case JIB -> "Na proa, ajuda a subir no vento";
+            case STAYSAIL -> "Entre mastros, com retranca";
+        };
+    }
     private void showSail(GuiGraphics g,float tick) {
+        var preview=ForeAft.is(cut)?previewAlong:this.preview;
         preview.cut=cut;
         preview.profile=profile;
         preview.width=w;
@@ -217,12 +297,18 @@ public final class LoftScreen extends Screen {
         if(!java.util.Arrays.equals(preview.reverse,reverse)) preview.reverse=reverse.clone();
         var pose=g.pose();
         g.flush();
-        g.enableScissor(104,31,310,200);
+        clip(g,104,31,310,200);
         pose.pushPose();
-        pose.translate(207,48,140);
+        boolean side=ForeAft.is(cut);
+        preview.rake=.6f;
         float scale=137f/Math.max(w,h);
+        if(side) {
+            var o=outline();
+            scale=(float)o[2]*.92f;
+            pose.translate(207+(back?-1:1)*(o[0]-207)*.92,120+(o[1]-120)*.92,140);
+        } else pose.translate(207,48,140);
         pose.scale(scale,-scale,scale);
-        pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees((back?0:180)+
+        pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees((side?back?270:90:back?0:180)+
                 (float)Math.sin(minecraft.level.getGameTime()*.033)*26));
         pose.translate(-.5,-.5,-.5);
         com.mojang.blaze3d.platform.Lighting.setupForFlatItems();
@@ -306,7 +392,7 @@ public final class LoftScreen extends Screen {
         for(int i=104;i<312;i+=8)g.fill(i,31,i+1,201,0x57fff4ce);
         for(int j=32;j<201;j+=8)g.fill(103,j,312,j+1,0x57fff4ce);
         for(int x:new int[]{1,412}) for(int y:new int[]{1,222}) box(g,x,y,7,7,0xffdda245);
-        text(g,tab==0?"Arraste os cantos para ajustar a vela":tab==1?"Esq pinta • Dir apaga • Alt + clique pega cor":"Prévia da vela",153,13);
+        text(g,tab==0?ForeAft.is(cut)?"Vela de lado, vista de bombordo":"Arraste os cantos para ajustar a vela":tab==1?"Esq pinta • Dir apaga • Alt + clique pega cor":"Prévia da vela",153,13);
         for(var k:keys) {
             boolean hover=px>=k.x && px<k.x+k.w && py>=k.y && py<k.y+17;
             box(g,k.x,k.y,k.w,17,hover?0xffffcc70:k.active?0xffdaa24a:0xffd6be98);
@@ -315,10 +401,12 @@ public final class LoftScreen extends Screen {
         bounds();
         if(tab==2) showSail(g,tick);
         else {
-            g.enableScissor(103,31,311,200);
+            clip(g,103,31,311,200);
             var image=current();
-            if(image.length!=0) paintImage(g,image);
-            if(image.length==0 || tab==0) for(int j=0;j<SIZE;j++) {
+            boolean flat=tab==0 && ForeAft.is(cut);
+            if(flat) showAlong(g);
+            else if(image.length!=0) paintImage(g,image);
+            if(!flat && (image.length==0 || tab==0)) for(int j=0;j<SIZE;j++) {
                 double v=(j+.5)/SIZE;
                 int x0=edge(false,v),x1=edge(true,v),y0=fy+j*fh/SIZE,y1=fy+(j+1)*fh/SIZE;
                 if(y1<31 || y0>=200 || y1<=y0) continue;
@@ -328,13 +416,17 @@ public final class LoftScreen extends Screen {
                 }
             }
             g.disableScissor();
-            if(tab==0) {
+            if(flat) {
+                text(g,use(ForeAft.of(cut)),111,33);
+                text(g,(ForeAft.of(cut).stay?"Vai num estai":"Vai num aro de mastro")+" • arraste o pano",104,209);
+                text(g,"Tecido",320,33);
+            } else if(tab==0) {
                 box(g,fx-1,fy-3,fw+2,6,0xff946132);
                 for(int i=0;i<4;i++) box(g,edge(i>=2,i%2)-4,fy+fh*(i%2)-4,9,9,0xffefae37);
                 text(g,w+" m",199,fy+fh+6);
                 text(g,h+" m",105,115);
                 text(g,"Tecido",320,33);
-                text(g,"Direito nos cantos muda o tamanho",111,209);
+                text(g,cut==SailingMath.STUD?"Par para as pontas da verga, até 4 m":"Direito nos cantos muda o tamanho",104,209);
             } else {
                 for(var dye:net.minecraft.world.item.DyeColor.values()) {
                     int i=dye.getId(),x=318+i%8*12,y=139+i/8*13,rgb=dye.getTextureDiffuseColor()&0xffffff;
@@ -387,6 +479,9 @@ public final class LoftScreen extends Screen {
             return true;
         }
         bounds();
+        if(tab==0 && ForeAft.is(cut) && inCanvas(mx,my)) {
+            handle=3;dragX=mx;dragY=my;dragW=w;dragH=h;return true;
+        }
         if(tab==0) for(int i=0;i<4;i++) if(Math.abs(mx-edge(i>=2,i%2))<=6 && Math.abs(my-fy-fh*(i%2))<=6) {
             handle=i;dragX=mx;dragY=my;dragW=w;dragH=h;return true;
         }
@@ -414,7 +509,7 @@ public final class LoftScreen extends Screen {
         }
         if(handle>=0) {
             if(b==0 && corners && cut==4) SailingMath.moveCorner(profile,handle,(mx-fx)/fw);
-            else w=Math.clamp(Math.round(dragW+(mx-dragX)*(handle<2?-1:1)/9),2,12);
+            else w=Math.clamp(Math.round(dragW+(mx-dragX)*(handle<2?-1:1)/9),2,cut==SailingMath.STUD?4:12);
             h=Math.clamp(Math.round(dragH+(my-dragY)*(handle%2==0?-1:1)/9),2,12);
             return true;
         }

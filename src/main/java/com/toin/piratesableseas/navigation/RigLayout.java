@@ -120,13 +120,15 @@ record RigLayout(int port,int starboard,int clearance,int height,RigEntity band,
 
     static void check(RigEntity r) {
         var layout=inspect(r);
+        boolean was=r.blocked;
         r.blocked=layout.clearance<r.height || layout.capacity()<r.width
                 || !fits(r,r.width,r.height,r.cut,r.profile);
         if (r.blocked) {
-            if (r.target!=0) { r.target=0; r.sync(); }
+            if (r.target!=0 || !was) { r.target=0; r.sync(); }
             r.mastHeight=0;
             return;
         }
+        if (was) r.sync();
         r.mastHeight=layout.height;
         if (layout.band!=null) {
             double area=r.area();

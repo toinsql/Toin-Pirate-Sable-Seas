@@ -102,7 +102,7 @@ public final class SheetTool extends Item {
             w.rigging.arm=delta.getX()*side.getStepX()+delta.getZ()*side.getStepZ()<0 ? -1 : 1;
             w.sync();
             RigSounds.tie(rig);
-            RigEntity.tell(p,"Cabo conectado");
+            RigEntity.tell(p,rig.hasSail && w.kind==Rig.CLEAT?"Cabo conectado • clique no cunho para girar a vela":"Cabo conectado");
         }
     }
 
@@ -133,7 +133,7 @@ public final class SheetTool extends Item {
         else end.adjust(p,w.kind == Rig.CLEAT);
     }
 
-    private static void haul(RigEntity w,Player p,int amount) {
+    static void haul(RigEntity w,Player p,int amount) {
         if(amount!=w.rigging.trim)
             RigSounds.play(w,com.toin.piratesableseas.registry.ModSounds.HAUL.get(),.48f,1.05f);
         w.rigging.trim=amount;
