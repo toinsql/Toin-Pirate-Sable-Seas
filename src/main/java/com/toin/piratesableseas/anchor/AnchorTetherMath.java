@@ -79,4 +79,14 @@ public final class AnchorTetherMath {
         double required = distance + Math.max(0.0, outwardSpeed) / 20.0 + 0.35;
         return Math.min(Math.max(0.0, max), Math.max(current, required));
     }
+
+    /**
+     * The same for a chain that may be caught on the planks on its way down. Then it is longer than the straight line it is
+     * measured by, goes taut with slack left on paper, and a ship that follows her anchor down never looks further away from
+     * it. So as much chain runs out as the head falls, whatever the ship does.
+     */
+    public static double runOut(double current, double max, double distance, double outwardSpeed, double headSpeed) {
+        return Math.max(freeFallLength(current, max, distance, outwardSpeed),
+                Math.min(Math.max(0.0, max), current + Math.max(0.0, headSpeed) / 20.0));
+    }
 }

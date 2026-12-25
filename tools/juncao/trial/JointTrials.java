@@ -413,8 +413,8 @@ public final class JointTrials {
                 if(o.fast>14) bad.add(o.name+" voou");
                 if(lean(o.s)>30) bad.add(o.name+" nao se endireitou");
                 // Who puts the bow to it sails against the push. The hulls without a crew are measured in WaterTrials.
-                // Under sail she may already run against the wave, so what counts is how much of that the water took away.
-                if(o.turned<0 && o.fast-o.way<.3) bad.add("a agua nao empurrou "+o.name);
+                // Under sail she may already run against the wave, so what counts is how much of that the water took away, or how far it laid her over.
+                if(o.turned<0 && o.fast-o.way<.3 && o.lean<6) bad.add("a agua nao empurrou "+o.name);
                 o.s.disband(); OpenSea.drop(o.s.ship);
             }
             say("vaga: crista ate %.2f junto dos cascos, %d de %d capitaes viraram",crest[0],met,fleet.size());

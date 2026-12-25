@@ -75,6 +75,23 @@ class AnchorTetherMathTest {
         assertEquals(48.0, rope, 1e-9);
     }
 
+    /** Caught on the planks, the chain takes one block more than the straight line. The ship used to go down with her anchor. */
+    @Test
+    void aCaughtChainNeverTiesTheShipToTheFallingHead() {
+        double head = 0.0, speed = 1.5, rope = 3.0, caught = 1.9;
+        for (int tick = 0; tick < 60; tick++) {
+            rope = AnchorTetherMath.runOut(rope, 48.0, 1.1 + head, 0.0, speed);
+            speed = Math.min(10.0, speed + 9.81 / 20.0);
+            head += speed / 20.0;
+            assertTrue(rope + speed / 20.0 >= 1.1 + head + caught - 1.0);
+        }
+        // Where the ship goes makes no difference: the head alone decides.
+        assertEquals(5.5, AnchorTetherMath.runOut(5.0, 48.0, 2.0, 0.0, 10.0), 1e-9);
+        assertEquals(5.0, AnchorTetherMath.runOut(5.0, 48.0, 2.0, 0.0, 0.0), 1e-9);
+        assertEquals(48.0, AnchorTetherMath.runOut(47.9, 48.0, 2.0, 0.0, 10.0), 1e-9);
+        assertEquals(5.85, AnchorTetherMath.runOut(3.0, 48.0, 5.0, 10.0, 0.0), 1e-9);
+    }
+
     private static void assertArrayEquals(double[] expected, double[] actual) {
         assertEquals(expected.length, actual.length);
         for (int i = 0; i < expected.length; i++) {

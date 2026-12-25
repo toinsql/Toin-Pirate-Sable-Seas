@@ -909,8 +909,9 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
                 outwardSpeed = relative.dot(difference) / distance;
             }
             if (!anchor.groundHeadForShip(server, headPos, body)) {
-                double wanted = anchor.guidedLength + AnchorTetherMath.freeFallLength(anchor.ropeLength - anchor.guidedLength,
-                        anchor.maxRopeLength - anchor.guidedLength, distance, outwardSpeed);
+                double wanted = anchor.guidedLength + AnchorTetherMath.runOut(anchor.ropeLength - anchor.guidedLength,
+                        anchor.maxRopeLength - anchor.guidedLength, distance, outwardSpeed,
+                        headVelocity == null ? 0.0 : headVelocity.length());
                 if (wanted > anchor.ropeLength) anchor.moveRope(strand, wanted - anchor.ropeLength);
             }
             if (anchor.state == State.LOWERING && anchor.ropeLength >= anchor.maxRopeLength
