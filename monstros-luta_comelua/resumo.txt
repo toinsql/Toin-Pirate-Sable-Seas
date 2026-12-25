@@ -1,114 +1,119 @@
-[18:59:46] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
-[18:59:46] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
-[18:59:46] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
-[18:59:46] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
-[18:59:46] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
-[18:59:46] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
-[18:59:46] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
-[18:59:46] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
-[18:59:46] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
-[18:59:46] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
-[18:59:46] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
-[18:59:47] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
-[18:59:58] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[02:03:29] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[02:03:30] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
+[02:03:30] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[02:03:30] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
+[02:03:30] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
+[02:03:30] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
+[02:03:30] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
+[02:03:30] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
+[02:03:30] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
+[02:03:30] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
+[02:03:30] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
+[02:03:31] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[02:03:46] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
 MONSTROS luta_comelua mar em BlockPos{x=1866, y=63, z=3}
-MONSTROS luta_comelua 200 comelua ato 0 vida 1000/1000 y 57 mar 63 custo 0us tick 39.1ms jogador 1870, 86, 5 vida 20
-MONSTROS luta_comelua ato -1 -> 0 a 53 blocos, vida dele 1000
-MONSTROS luta_comelua 300 comelua ato 0 vida 1000/1000 y 57 mar 63 custo 1us tick 43.5ms jogador 1872, 65, 6 vida 20
-MONSTROS luta_comelua foto 00 fps 6 vertices 10000 desenho 1380us, 0 soltos, 0 formas
-MONSTROS luta_comelua 400 comelua ato 0 vida 1000/1000 y 60 mar 63 custo 104us tick 43.1ms jogador 1868, 65, 4 vida 20
-MONSTROS luta_comelua foto 01 fps 6 vertices 10000 desenho 1294us, 21 soltos, 0 formas
-MONSTROS luta_comelua ato 0 -> 1 a 26 blocos, vida dele 1000
-MONSTROS luta_comelua ato 1 -> 2 a 26 blocos, vida dele 1000
-MONSTROS luta_comelua foto 02 fps 4 vertices 10000 desenho 1340us, 87 soltos, 3 formas
-MONSTROS luta_comelua 500 comelua ato 2 vida 998/1000 y 60 mar 63 custo 49us tick 43.5ms jogador 1867, 65, 4 vida 20
+MONSTROS luta_comelua mar acordado em 328 tiques
+MONSTROS luta_comelua 200 comelua ato 0 vida 1000/1000 y 57 mar 63 custo 0us tick 28.0ms jogador 1869, 86, 4 vida 20
+MONSTROS luta_comelua ato -1 -> 0 a 18 blocos, vida dele 997
+MONSTROS luta_comelua 300 comelua ato 0 vida 997/1000 y 62 mar 67 custo 318us tick 35.8ms jogador 1870, 74, 4 vida 20
+MONSTROS luta_comelua ato 0 -> 1 a 12 blocos, vida dele 997
+MONSTROS luta_comelua foto 00 fps 1 vertices 10000 desenho 2304us, 1048 soltos, 2 formas
+MONSTROS luta_comelua ato 1 -> 2 a 13 blocos, vida dele 999
+MONSTROS luta_comelua 400 comelua ato 2 vida 998/1000 y 61 mar 64 custo 55us tick 28.0ms jogador 1868, 63, 5 vida 20
+MONSTROS luta_comelua foto 01 fps 3 vertices 10000 desenho 9281us, 191 soltos, 1 formas
 MONSTROS luta_comelua jogador levou 1.487999 no ato 2
-MONSTROS luta_comelua ato 2 -> 4 a 17 blocos, vida dele 998
-MONSTROS luta_comelua foto 03 fps 6 vertices 10000 desenho 1377us, 52 soltos, 1 formas
-MONSTROS luta_comelua 600 comelua ato 4 vida 963/1000 y 60 mar 65 custo 10us tick 42.7ms jogador 1871, 64, 8 vida 20
-MONSTROS luta_comelua foto 04 fps 4 vertices 10000 desenho 7255us, 76 soltos, 6 formas
-MONSTROS luta_comelua ato 4 -> 0 a 14 blocos, vida dele 942
-MONSTROS luta_comelua foto 05 fps 3 vertices 10000 desenho 1121us, 41 soltos, 6 formas
-MONSTROS luta_comelua 700 comelua ato 0 vida 913/1000 y 61 mar 65 custo 18us tick 44.1ms jogador 1861, 65, 26 vida 20
-MONSTROS luta_comelua foto 06 fps 3 vertices 10000 desenho 1143us, 21 soltos, 7 formas
-MONSTROS luta_comelua 800 comelua ato 0 vida 913/1000 y 60 mar 63 custo 27us tick 44.9ms jogador 1870, 66, 48 vida 20
-MONSTROS luta_comelua foto 07 fps 6 vertices 10000 desenho 1254us, 21 soltos, 9 formas
-MONSTROS luta_comelua ato 0 -> 1 a 33 blocos, vida dele 913
-MONSTROS luta_comelua ato 1 -> 5 a 36 blocos, vida dele 913
-MONSTROS luta_comelua foto 08 fps 5 vertices 10000 desenho 1047us, 105 soltos, 11 formas
-MONSTROS luta_comelua 900 comelua ato 5 vida 913/1000 y 60 mar 63 custo 59us tick 24.5ms jogador 1880, 65, 72 vida 20
-MONSTROS luta_comelua ato 5 -> 0 a 48 blocos, vida dele 913
-MONSTROS luta_comelua foto 09 fps 5 vertices 10000 desenho 1094us, 33 soltos, 10 formas
-MONSTROS luta_comelua ato 0 -> 1 a 27 blocos, vida dele 913
-MONSTROS luta_comelua 1000 comelua ato 1 vida 913/1000 y 60 mar 63 custo 28us tick 22.0ms jogador 1894, 65, 82 vida 20
-MONSTROS luta_comelua ato 1 -> 5 a 32 blocos, vida dele 913
-MONSTROS luta_comelua foto 10 fps 5 vertices 10000 desenho 1043us, 63 soltos, 8 formas
-MONSTROS luta_comelua ato 5 -> 0 a 41 blocos, vida dele 913
-MONSTROS luta_comelua 1100 comelua ato 0 vida 913/1000 y 60 mar 63 custo 11us tick 18.3ms jogador 1909, 65, 88 vida 20
-MONSTROS luta_comelua foto 11 fps 8 vertices 10000 desenho 1181us, 35 soltos, 9 formas
-MONSTROS luta_comelua ato 0 -> 1 a 31 blocos, vida dele 913
-MONSTROS luta_comelua ato 1 -> 5 a 32 blocos, vida dele 913
-MONSTROS luta_comelua foto 12 fps 6 vertices 10000 desenho 7091us, 155 soltos, 11 formas
-MONSTROS luta_comelua 1200 comelua ato 5 vida 913/1000 y 61 mar 64 custo 18us tick 16.1ms jogador 1931, 66, 82 vida 20
-MONSTROS luta_comelua ato 5 -> 0 a 33 blocos, vida dele 913
-MONSTROS luta_comelua foto 13 fps 10 vertices 10000 desenho 1079us, 45 soltos, 6 formas
-MONSTROS luta_comelua ato 0 -> 1 a 28 blocos, vida dele 913
-MONSTROS luta_comelua ato 1 -> 5 a 30 blocos, vida dele 913
-MONSTROS luta_comelua 1300 comelua ato 5 vida 913/1000 y 60 mar 63 custo 5us tick 14.8ms jogador 1941, 66, 61 vida 20
-MONSTROS luta_comelua foto 14 fps 8 vertices 10000 desenho 1135us, 20 soltos, 10 formas
-MONSTROS luta_comelua ato 5 -> 0 a 33 blocos, vida dele 913
-MONSTROS luta_comelua foto 15 fps 9 vertices 10000 desenho 1102us, 21 soltos, 6 formas
-MONSTROS luta_comelua ato 0 -> 1 a 26 blocos, vida dele 913
-MONSTROS luta_comelua 1400 comelua ato 1 vida 913/1000 y 60 mar 63 custo 20us tick 10.8ms jogador 1938, 66, 39 vida 20
-MONSTROS luta_comelua ato 1 -> 5 a 29 blocos, vida dele 913
-MONSTROS luta_comelua foto 16 fps 12 vertices 10000 desenho 1180us, 6 soltos, 7 formas
-MONSTROS luta_comelua ato 5 -> 0 a 36 blocos, vida dele 913
-MONSTROS luta_comelua 1500 comelua ato 0 vida 913/1000 y 61 mar 63 custo 17us tick 11.9ms jogador 1928, 65, 23 vida 20
-MONSTROS luta_comelua foto 17 fps 11 vertices 10000 desenho 1248us, 21 soltos, 7 formas
-MONSTROS luta_comelua foto 18 fps 10 vertices 10000 desenho 1105us, 46 soltos, 6 formas
-MONSTROS luta_comelua 1600 comelua ato 0 vida 913/1000 y 61 mar 63 custo 14us tick 13.1ms jogador 1900, 63, -8 vida 20
-MONSTROS luta_comelua foto 19 fps 6 vertices 10000 desenho 1045us, 250 soltos, 3 formas
-MONSTROS luta_comelua 1700 comelua ato 0 vida 918/1000 y 60 mar 63 custo 15us tick 16.9ms jogador 1874, 61, -40 vida 20
-MONSTROS luta_comelua foto 20 fps 4 vertices 10000 desenho 2804us, 78 soltos, 1 formas
-MONSTROS luta_comelua ato 0 -> 4 a 38 blocos, vida dele 922
-MONSTROS luta_comelua 1800 comelua ato 4 vida 925/1000 y 60 mar 63 custo 5us tick 19.4ms jogador 1872, 61, -67 vida 20
-MONSTROS luta_comelua foto 21 fps 10 vertices 10000 desenho 1215us, 4 soltos, 4 formas
-MONSTROS luta_comelua ato 4 -> 0 a 54 blocos, vida dele 925
-MONSTROS luta_comelua foto 22 fps 7 vertices 10000 desenho 1203us, 0 soltos, 6 formas
-MONSTROS luta_comelua 1900 comelua ato 0 vida 925/1000 y 60 mar 64 custo 6us tick 11.8ms jogador 1886, 63, -76 vida 20
-MONSTROS luta_comelua foto 23 fps 10 vertices 10000 desenho 988us, 21 soltos, 9 formas
-MONSTROS luta_comelua ato 0 -> 1 a 27 blocos, vida dele 925
-MONSTROS luta_comelua ato 1 -> 5 a 29 blocos, vida dele 925
-MONSTROS luta_comelua 2000 comelua ato 5 vida 925/1000 y 60 mar 63 custo 49us tick 12.8ms jogador 1892, 63, -71 vida 20
-MONSTROS luta_comelua foto 24 fps 8 vertices 10000 desenho 1215us, 134 soltos, 11 formas
-MONSTROS luta_comelua ato 5 -> 0 a 37 blocos, vida dele 925
-MONSTROS luta_comelua foto 25 fps 12 vertices 10000 desenho 1186us, 40 soltos, 6 formas
-MONSTROS luta_comelua 2100 comelua ato 0 vida 900/1000 y 60 mar 63 custo 14us tick 12.6ms jogador 1897, 62, -68 vida 20
-MONSTROS luta_comelua ato 0 -> 1 a 11 blocos, vida dele 900
-MONSTROS luta_comelua ato 1 -> 5 a 14 blocos, vida dele 884
+MONSTROS luta_comelua jogador levou 1.4880009 no ato 2
+MONSTROS luta_comelua jogador levou 1.4880009 no ato 2
+MONSTROS luta_comelua jogador levou 1.487999 no ato 2
+MONSTROS luta_comelua jogador levou 1.4879999 no ato 2
+MONSTROS luta_comelua foto 02 fps 2 vertices 10000 desenho 7138us, 205 soltos, 2 formas
+MONSTROS luta_comelua ato 2 -> 0 a 10 blocos, vida dele 998
+MONSTROS luta_comelua 500 comelua ato 0 vida 997/1000 y 61 mar 63 custo 19us tick 31.9ms jogador 1870, 64, 12 vida 16
+MONSTROS luta_comelua ato 0 -> 4 a 7 blocos, vida dele 998
+MONSTROS luta_comelua foto 03 fps 2 vertices 10000 desenho 6626us, 899 soltos, 0 formas
+MONSTROS luta_comelua 600 comelua ato 4 vida 976/1000 y 60 mar 62 custo 7us tick 33.7ms jogador 1908, 88, 7 vida 17
+MONSTROS luta_comelua foto 04 fps 4 vertices 10000 desenho 1660us, 844 soltos, 7 formas
+MONSTROS luta_comelua ato 4 -> 0 a 53 blocos, vida dele 946
+MONSTROS luta_comelua jogador levou 17.72667 no ato 0
+MONSTROS luta_comelua foto 05 fps 2 vertices 10000 desenho 1364us, 937 soltos, 3 formas
+MONSTROS luta_comelua 700 comelua ato 0 vida 921/1000 y 60 mar 64 custo 11us tick 34.5ms jogador 1848, 86, 3 vida 20
+MONSTROS luta_comelua foto 06 fps 3 vertices 10000 desenho 7625us, 953 soltos, 1 formas
+MONSTROS luta_comelua 800 comelua ato 0 vida 923/1000 y 62 mar 64 custo 94us tick 36.0ms jogador 1848, 61, 2 vida 20
+MONSTROS luta_comelua foto 07 fps 3 vertices 10000 desenho 1703us, 1008 soltos, 1 formas
+MONSTROS luta_comelua ato 0 -> 4 a 20 blocos, vida dele 926
+MONSTROS luta_comelua foto 08 fps 4 vertices 10000 desenho 4721us, 613 soltos, 6 formas
+MONSTROS luta_comelua 900 comelua ato 4 vida 926/1000 y 60 mar 63 custo 16us tick 29.7ms jogador 1837, 58, 19 vida 20
+MONSTROS luta_comelua ato 4 -> 0 a 32 blocos, vida dele 926
+MONSTROS luta_comelua ato 0 -> 1 a 29 blocos, vida dele 926
+MONSTROS luta_comelua foto 09 fps 3 vertices 10000 desenho 1535us, 1097 soltos, 8 formas
+MONSTROS luta_comelua ato 1 -> 5 a 29 blocos, vida dele 902
 MONSTROS luta_comelua jogador levou 4.799999 no ato 5
-MONSTROS luta_comelua foto 26 fps 7 vertices 10000 desenho 768us, 66 soltos, 10 formas
-MONSTROS luta_comelua ato 5 -> 0 a 34 blocos, vida dele 832
-MONSTROS luta_comelua jogador levou 15.200001 no ato 0
-MONSTROS luta_comelua 2200 comelua ato 0 vida 832/1000 y 60 mar 64 custo 2us tick 20.9ms jogador 1913, 86, -36 vida 20
-MONSTROS luta_comelua foto 27 fps 7 vertices 10000 desenho 1002us, 0 soltos, 9 formas
-MONSTROS luta_comelua foto 28 fps 14 vertices 10000 desenho 976us, 0 soltos, 6 formas
-MONSTROS luta_comelua 2300 comelua ato 0 vida 806/1000 y 60 mar 63 custo 6us tick 13.6ms jogador 1914, 69, -31 vida 20
-MONSTROS luta_comelua ato 0 -> 1 a 19 blocos, vida dele 806
-MONSTROS luta_comelua foto 29 fps 12 vertices 10000 desenho 912us, 143 soltos, 11 formas
-MONSTROS luta_comelua ato 1 -> 5 a 23 blocos, vida dele 806
-MONSTROS luta_comelua 2400 comelua ato 5 vida 782/1000 y 60 mar 63 custo 10us tick 9.9ms jogador 1907, 69, -11 vida 20
-MONSTROS luta_comelua ato 5 -> 0 a 37 blocos, vida dele 782
-MONSTROS luta_comelua foto 30 fps 13 vertices 10000 desenho 2985us, 22 soltos, 10 formas
-MONSTROS luta_comelua ato 0 -> 1 a 20 blocos, vida dele 770
-MONSTROS luta_comelua 2500 comelua ato 1 vida 770/1000 y 60 mar 64 custo 13us tick 10.9ms jogador 1907, 70, 8 vida 20
-MONSTROS luta_comelua ato 1 -> 5 a 24 blocos, vida dele 770
-MONSTROS luta_comelua foto 31 fps 13 vertices 10000 desenho 1191us, 143 soltos, 8 formas
-MONSTROS luta_comelua ato 5 -> 0 a 37 blocos, vida dele 752
-MONSTROS luta_comelua foto 32 fps 8 vertices 10000 desenho 1112us, 51 soltos, 6 formas
-MONSTROS luta_comelua 2600 comelua ato 0 vida 752/1000 y 61 mar 63 custo 9us tick 9.9ms jogador 1907, 70, 32 vida 20
-MONSTROS luta_comelua ato 0 -> 1 a 30 blocos, vida dele 752
-MONSTROS luta_comelua foto 33 fps 9 vertices 10000 desenho 1137us, 206 soltos, 11 formas
-MONSTROS luta_comelua ato 1 -> 5 a 33 blocos, vida dele 752
-MONSTROS luta_comelua 2700 comelua ato 5 vida 752/1000 y 60 mar 63 custo 25us tick 11.6ms jogador 1926, 67, 52 vida 20
-MONSTROS luta_comelua fim da luta: vida 752.02454 golpes 4 flechas certeiras 16 danos no jogador 21.487999 mortes 2 quedas no mar 0
+MONSTROS luta_comelua 1000 comelua ato 5 vida 888/1000 y 60 mar 62 custo 17us tick 30.2ms jogador 1842, 98, -2 vida 16
+MONSTROS luta_comelua ato 5 -> 0 a 44 blocos, vida dele 888
+MONSTROS luta_comelua foto 10 fps 4 vertices 10000 desenho 1446us, 756 soltos, 6 formas
+MONSTROS luta_comelua ato 0 -> 1 a 11 blocos, vida dele 858
+MONSTROS luta_comelua ato 1 -> 5 a 26 blocos, vida dele 842
+MONSTROS luta_comelua jogador levou 4.799999 no ato 5
+MONSTROS luta_comelua 1100 comelua ato 5 vida 826/1000 y 60 mar 63 custo 25us tick 26.0ms jogador 1835, 79, -16 vida 14
+MONSTROS luta_comelua foto 11 fps 4 vertices 10000 desenho 3043us, 875 soltos, 8 formas
+MONSTROS luta_comelua ato 5 -> 0 a 20 blocos, vida dele 826
+MONSTROS luta_comelua jogador levou 13.733334 no ato 0
+MONSTROS luta_comelua ato 0 -> 1 a 30 blocos, vida dele 826
+MONSTROS luta_comelua ato 1 -> 5 a 28 blocos, vida dele 819
+MONSTROS luta_comelua foto 12 fps 4 vertices 10000 desenho 7368us, 682 soltos, 7 formas
+MONSTROS luta_comelua ato 5 -> 0 a 9 blocos, vida dele 790
+MONSTROS luta_comelua 1200 comelua ato 0 vida 790/1000 y 60 mar 63 custo 133us tick 29.9ms jogador 1849, 67, 3 vida 20
+MONSTROS luta_comelua ato 0 -> 1 a 4 blocos, vida dele 790
+MONSTROS luta_comelua ato 1 -> 5 a 9 blocos, vida dele 790
+MONSTROS luta_comelua foto 13 fps 6 vertices 10000 desenho 1568us, 935 soltos, 8 formas
+MONSTROS luta_comelua ato 5 -> 0 a 8 blocos, vida dele 768
+MONSTROS luta_comelua ato 0 -> 1 a 7 blocos, vida dele 768
+MONSTROS luta_comelua 1300 comelua ato 1 vida 768/1000 y 59 mar 62 custo 11us tick 22.0ms jogador 1852, 71, 8 vida 20
+MONSTROS luta_comelua ato 1 -> 5 a 21 blocos, vida dele 752
+MONSTROS luta_comelua foto 14 fps 8 vertices 10000 desenho 1954us, 1109 soltos, 9 formas
+MONSTROS luta_comelua ato 5 -> 0 a 25 blocos, vida dele 752
+MONSTROS luta_comelua foto 15 fps 8 vertices 10000 desenho 1408us, 882 soltos, 7 formas
+MONSTROS luta_comelua ato 0 -> 1 a 11 blocos, vida dele 752
+MONSTROS luta_comelua 1400 comelua ato 1 vida 752/1000 y 61 mar 58 custo 10us tick 19.6ms jogador 1855, 64, 28 vida 20
+MONSTROS luta_comelua ato 1 -> 5 a 17 blocos, vida dele 738
+MONSTROS luta_comelua jogador levou 4.799999 no ato 5
+MONSTROS luta_comelua foto 16 fps 5 vertices 10000 desenho 1901us, 873 soltos, 7 formas
+MONSTROS luta_comelua ato 5 -> 0 a 41 blocos, vida dele 707
+MONSTROS luta_comelua 1500 comelua ato 0 vida 707/1000 y 60 mar 66 custo 19us tick 20.4ms jogador 1824, 58, 43 vida 18
+MONSTROS luta_comelua foto 17 fps 9 vertices 10000 desenho 1487us, 971 soltos, 7 formas
+MONSTROS luta_comelua foto 18 fps 9 vertices 10000 desenho 1429us, 903 soltos, 7 formas
+MONSTROS luta_comelua 1600 comelua ato 0 vida 707/1000 y 61 mar 66 custo 65us tick 17.7ms jogador 1820, 63, 45 vida 19
+MONSTROS luta_comelua foto 19 fps 8 vertices 10000 desenho 1831us, 941 soltos, 6 formas
+MONSTROS luta_comelua 1700 comelua ato 0 vida 686/1000 y 62 mar 65 custo 30us tick 14.8ms jogador 1819, 62, 43 vida 20
+MONSTROS luta_comelua foto 20 fps 7 vertices 10000 desenho 1407us, 1046 soltos, 6 formas
+MONSTROS luta_comelua 1800 comelua ato 0 vida 640/1000 y 62 mar 66 custo 81us tick 15.9ms jogador 1813, 65, 47 vida 20
+MONSTROS luta_comelua foto 21 fps 9 vertices 10000 desenho 1545us, 952 soltos, 7 formas
+MONSTROS luta_comelua foto 22 fps 5 vertices 10000 desenho 1509us, 960 soltos, 6 formas
+MONSTROS luta_comelua 1900 comelua ato 0 vida 585/1000 y 61 mar 69 custo 56us tick 19.4ms jogador 1816, 62, 59 vida 20
+MONSTROS luta_comelua foto 23 fps 8 vertices 10000 desenho 1433us, 1150 soltos, 3 formas
+MONSTROS luta_comelua 2000 comelua ato 0 vida 588/1000 y 61 mar 65 custo 117us tick 14.3ms jogador 1814, 64, 58 vida 20
+MONSTROS luta_comelua foto 24 fps 12 vertices 10000 desenho 1385us, 960 soltos, 1 formas
+MONSTROS luta_comelua ato 0 -> 4 a 38 blocos, vida dele 591
+MONSTROS luta_comelua foto 25 fps 9 vertices 10000 desenho 1466us, 833 soltos, 10 formas
+MONSTROS luta_comelua 2100 comelua ato 4 vida 579/1000 y 61 mar 63 custo 63us tick 16.8ms jogador 1812, 64, 59 vida 20
+MONSTROS luta_comelua ato 4 -> 0 a 37 blocos, vida dele 579
+MONSTROS luta_comelua foto 26 fps 6 vertices 10000 desenho 10742us, 923 soltos, 6 formas
+MONSTROS luta_comelua 2200 comelua ato 0 vida 524/1000 y 62 mar 63 custo 73us tick 18.6ms jogador 1816, 62, 63 vida 20
+MONSTROS luta_comelua foto 27 fps 8 vertices 10000 desenho 1244us, 960 soltos, 7 formas
+MONSTROS luta_comelua foto 28 fps 3 vertices 10000 desenho 1357us, 928 soltos, 9 formas
+MONSTROS luta_comelua 2300 comelua ato 0 vida 524/1000 y 62 mar 64 custo 68us tick 17.3ms jogador 1814, 62, 66 vida 20
+MONSTROS luta_comelua foto 29 fps 8 vertices 10000 desenho 1897us, 946 soltos, 7 formas
+MONSTROS luta_comelua 2400 comelua ato 0 vida 524/1000 y 61 mar 65 custo 54us tick 14.3ms jogador 1815, 62, 66 vida 20
+MONSTROS luta_comelua foto 30 fps 7 vertices 10000 desenho 6298us, 1107 soltos, 7 formas
+MONSTROS luta_comelua 2500 comelua ato 0 vida 522/1000 y 63 mar 64 custo 81us tick 14.4ms jogador 1848, 72, 4 vida 20
+MONSTROS luta_comelua foto 31 fps 8 vertices 10000 desenho 1377us, 918 soltos, 6 formas
+MONSTROS luta_comelua foto 32 fps 9 vertices 10000 desenho 1922us, 1039 soltos, 6 formas
+MONSTROS luta_comelua ato 0 -> 1 a 12 blocos, vida dele 486
+MONSTROS luta_comelua 2600 comelua ato 1 vida 480/1000 y 62 mar 62 custo 183us tick 12.7ms jogador 1847, 68, 4 vida 20
+MONSTROS luta_comelua ato 1 -> 5 a 12 blocos, vida dele 480
+MONSTROS luta_comelua foto 33 fps 16 vertices 10000 desenho 1154us, 743 soltos, 10 formas
+MONSTROS luta_comelua ato 5 -> 0 a 6 blocos, vida dele 480
+MONSTROS luta_comelua ato 0 -> 1 a 4 blocos, vida dele 480
+MONSTROS luta_comelua ato 1 -> 5 a 6 blocos, vida dele 466
+MONSTROS luta_comelua 2700 comelua ato 5 vida 441/1000 y 60 mar 64 custo 63us tick 15.4ms jogador 1840, 67, 16 vida 20
+MONSTROS luta_comelua fim da luta: vida 439.9926 golpes 27 flechas certeiras 49 danos no jogador 53.3 mortes 9 quedas no mar 2
