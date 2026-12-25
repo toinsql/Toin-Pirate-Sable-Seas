@@ -1,86 +1,87 @@
-[18:55:52] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
-[18:55:53] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
-[18:55:53] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
-[18:55:53] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
-[18:55:53] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
-[18:55:53] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
-[18:55:53] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
-[18:55:53] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
-[18:55:53] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
-[18:55:53] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
-[18:55:53] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
-[18:55:53] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
-[18:56:06] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[02:00:10] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[02:00:10] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
+[02:00:10] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[02:00:10] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
+[02:00:10] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
+[02:00:10] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
+[02:00:10] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
+[02:00:10] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
+[02:00:10] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
+[02:00:10] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
+[02:00:10] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
+[02:00:11] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[02:00:27] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
 MONSTROS tripulado_krakhul mar em BlockPos{x=1866, y=63, z=3}
-MONSTROS tripulado_krakhul 200 krakhul ato 0 vida 640/640 y 37 mar 63 custo 0us tick 31.7ms jogador 1829, 79, 7 vida 20
-MONSTROS tripulado_krakhul pirata ENGAGE alvo player gente 15 água 0.00 | mercador EVADE gente 12 | krakhul ato 0 vida 640 acertos 0 dano 0 a 1601 tick 40.0
-MONSTROS tripulado_krakhul pirata ENGAGE alvo krakhul gente 15 água 0.00 | mercador EVADE gente 12 | krakhul ato 0 vida 640 acertos 0 dano 0 a 1623 tick 31.1
-MONSTROS tripulado_krakhul 300 krakhul ato 0 vida 640/640 y 42 mar 63 custo 50us tick 31.1ms jogador 1821, 79, 30 vida 20
-MONSTROS tripulado_krakhul foto alto00 fps 5 vertices 7612 desenho 9868us, 136 soltos, 0 formas
-MONSTROS tripulado_krakhul pirata ENGAGE alvo krakhul gente 15 água 0.00 | mercador EVADE gente 12 | krakhul ato 0 vida 640 acertos 0 dano 0 a 1388 tick 34.6
-MONSTROS tripulado_krakhul 400 krakhul ato 0 vida 640/640 y 50 mar 63 custo 11us tick 36.9ms jogador 1809, 80, 59 vida 20
-MONSTROS tripulado_krakhul foto alto01 fps 2 vertices 7612 desenho 2343us, 136 soltos, 0 formas
-MONSTROS tripulado_krakhul pirata ENGAGE alvo krakhul gente 15 água 0.00 | mercador EVADE gente 12 | krakhul ato 0 vida 622 acertos 1 dano 18 a 2008 tick 46.3
-MONSTROS tripulado_krakhul foto alto02 fps 4 vertices 7612 desenho 13597us, 152 soltos, 0 formas
-MONSTROS tripulado_krakhul pirata ENGAGE alvo krakhul gente 15 água 0.00 | mercador EVADE gente 12 | krakhul ato 0 vida 604 acertos 2 dano 36 a 2281 tick 55.8
-MONSTROS tripulado_krakhul 500 krakhul ato 0 vida 604/640 y 43 mar 64 custo 6us tick 51.1ms jogador 1822, 79, 86 vida 20
-MONSTROS tripulado_krakhul pirata ENGAGE alvo krakhul gente 15 água 0.00 | mercador EVADE gente 12 | krakhul ato 0 vida 604 acertos 2 dano 36 a 1524 tick 40.6
-MONSTROS tripulado_krakhul foto alto03 fps 4 vertices 7612 desenho 1243us, 140 soltos, 0 formas
-MONSTROS tripulado_krakhul pirata ENGAGE alvo krakhul gente 15 água 0.00 | mercador EVADE gente 12 | krakhul ato 2 vida 604 acertos 2 dano 36 a 1329 tick 54.7
-MONSTROS tripulado_krakhul 600 krakhul ato 2 vida 604/640 y 41 mar 64 custo 40us tick 54.7ms jogador 1836, 79, 113 vida 20
-MONSTROS tripulado_krakhul foto alto04 fps 4 vertices 7612 desenho 1481us, 0 soltos, 0 formas
-MONSTROS tripulado_krakhul pirata ENGAGE alvo krakhul gente 15 água 0.00 | mercador EVADE gente 12 | krakhul ato 1 vida 573 acertos 4 dano 68 a 1493 tick 70.0
-MONSTROS tripulado_krakhul foto alto05 fps 4 vertices 7612 desenho 6403us, 42 soltos, 0 formas
-MONSTROS tripulado_krakhul 700 krakhul ato 3 vida 573/640 y 41 mar 63 custo 28us tick 48.4ms jogador 1841, 81, 141 vida 20
-MONSTROS tripulado_krakhul pirata ENGAGE alvo krakhul gente 15 água 0.00 | mercador EVADE gente 12 | krakhul ato 3 vida 573 acertos 4 dano 68 a 1720 tick 49.3
-MONSTROS tripulado_krakhul foto alto06 fps 4 vertices 7612 desenho 1079us, 91 soltos, 0 formas
-MONSTROS tripulado_krakhul pirata ENGAGE alvo krakhul gente 15 água 0.01 | mercador EVADE gente 12 | krakhul ato 1 vida 555 acertos 5 dano 86 a 2064 tick 36.4
-MONSTROS tripulado_krakhul 800 krakhul ato 2 vida 555/640 y 41 mar 63 custo 9us tick 45.7ms jogador 1864, 79, 157 vida 20
-MONSTROS tripulado_krakhul foto alto07 fps 5 vertices 7612 desenho 1418us, 0 soltos, 0 formas
-MONSTROS tripulado_krakhul pirata ENGAGE alvo krakhul gente 15 água 0.01 | mercador EVADE gente 12 | krakhul ato 2 vida 555 acertos 5 dano 86 a 3992 tick 46.1
-MONSTROS tripulado_krakhul foto alto08 fps 7 vertices 7612 desenho 4757us, 0 soltos, 0 formas
-MONSTROS tripulado_krakhul pirata CHASE alvo krakhul gente 15 água 0.01 | mercador EVADE gente 12 | krakhul ato 2 vida 555 acertos 5 dano 86 a 4286 tick 21.5
-MONSTROS tripulado_krakhul 900 krakhul ato 2 vida 555/640 y 41 mar 64 custo 2us tick 21.5ms jogador 1890, 80, 155 vida 20
-MONSTROS tripulado_krakhul pirata ENGAGE alvo krakhul gente 15 água 0.02 | mercador EVADE gente 12 | krakhul ato 2 vida 555 acertos 5 dano 86 a 1303 tick 24.1
-MONSTROS tripulado_krakhul foto alto09 fps 6 vertices 7612 desenho 1325us, 21 soltos, 0 formas
-MONSTROS tripulado_krakhul 1000 krakhul ato 1 vida 555/640 y 41 mar 63 custo 24us tick 24.3ms jogador 1915, 80, 153 vida 20
-MONSTROS tripulado_krakhul pirata ENGAGE alvo krakhul gente 15 água 0.02 | mercador EVADE gente 12 | krakhul ato 1 vida 555 acertos 5 dano 86 a 876 tick 24.1
-MONSTROS tripulado_krakhul foto alto10 fps 6 vertices 7612 desenho 1376us, 91 soltos, 0 formas
-MONSTROS tripulado_krakhul pirata ENGAGE alvo krakhul gente 15 água 0.03 | mercador EVADE gente 12 | krakhul ato 2 vida 537 acertos 6 dano 104 a 1101 tick 27.4
-MONSTROS tripulado_krakhul 1100 krakhul ato 2 vida 537/640 y 41 mar 63 custo 28us tick 26.3ms jogador 1911, 79, 160 vida 20
-MONSTROS tripulado_krakhul foto alto11 fps 6 vertices 7612 desenho 1400us, 44 soltos, 0 formas
-MONSTROS tripulado_krakhul pirata ENGAGE alvo krakhul gente 14 água 0.04 | mercador EVADE gente 12 | krakhul ato 1 vida 519 acertos 7 dano 122 a 1140 tick 24.0
-MONSTROS tripulado_krakhul foto alto12 fps 9 vertices 7612 desenho 1371us, 75 soltos, 0 formas
-MONSTROS tripulado_krakhul pirata ENGAGE alvo krakhul gente 14 água 0.05 | mercador EVADE gente 12 | krakhul ato 5 vida 501 acertos 8 dano 140 a 886 tick 20.9
-MONSTROS tripulado_krakhul 1200 krakhul ato 5 vida 501/640 y 47 mar 63 custo 10us tick 20.9ms jogador 1922, 79, 180 vida 20
-MONSTROS tripulado_krakhul foto alto13 fps 2 vertices 7612 desenho 1556us, 277 soltos, 0 formas
-MONSTROS tripulado_krakhul pirata ENGAGE alvo krakhul gente 14 água 0.05 | mercador EVADE gente 12 | krakhul ato 0 vida 483 acertos 9 dano 158 a 1165 tick 29.5
-MONSTROS tripulado_krakhul 1300 krakhul ato 0 vida 483/640 y 41 mar 63 custo 8us tick 27.3ms jogador 1945, 79, 181 vida 20
-MONSTROS tripulado_krakhul pirata ENGAGE alvo krakhul gente 14 água 0.06 | mercador EVADE gente 12 | krakhul ato 0 vida 483 acertos 9 dano 158 a 1137 tick 23.6
-MONSTROS tripulado_krakhul pirata ENGAGE alvo krakhul gente 14 água 0.07 | mercador EVADE gente 12 | krakhul ato 1 vida 483 acertos 9 dano 158 a 1224 tick 18.3
-MONSTROS tripulado_krakhul 1400 krakhul ato 3 vida 483/640 y 41 mar 64 custo 26us tick 19.1ms jogador 1973, 78, 176 vida 20
-MONSTROS tripulado_krakhul pirata ENGAGE alvo krakhul gente 14 água 0.08 | mercador EVADE gente 12 | krakhul ato 1 vida 483 acertos 9 dano 158 a 1485 tick 25.6
-MONSTROS tripulado_krakhul foto lado00 fps 6 vertices 7612 desenho 7227us, 49 soltos, 0 formas
-MONSTROS tripulado_krakhul pirata ENGAGE alvo krakhul gente 14 água 0.08 | mercador EVADE gente 12 | krakhul ato 2 vida 483 acertos 9 dano 158 a 1209 tick 29.7
-MONSTROS tripulado_krakhul 1500 krakhul ato 2 vida 483/640 y 41 mar 63 custo 16us tick 29.7ms jogador 2018, 59, 202 vida 20
-MONSTROS tripulado_krakhul foto lado01 fps 5 vertices 7612 desenho 4225us, 129 soltos, 3 formas
-MONSTROS tripulado_krakhul pirata ENGAGE alvo krakhul gente 14 água 0.09 | mercador EVADE gente 12 | krakhul ato 1 vida 483 acertos 9 dano 158 a 992 tick 31.6
-MONSTROS tripulado_krakhul foto lado02 fps 5 vertices 7612 desenho 1138us, 43 soltos, 1 formas
-MONSTROS tripulado_krakhul 1600 krakhul ato 2 vida 483/640 y 41 mar 63 custo 38us tick 36.1ms jogador 2054, 59, 195 vida 20
-MONSTROS tripulado_krakhul pirata ENGAGE alvo krakhul gente 13 água 0.10 | mercador EVADE gente 12 | krakhul ato 2 vida 483 acertos 9 dano 158 a 1520 tick 33.6
-MONSTROS tripulado_krakhul foto lado03 fps 14 vertices 7612 desenho 1227us, 77 soltos, 3 formas
-MONSTROS tripulado_krakhul pirata ENGAGE alvo krakhul gente 13 água 0.11 | mercador EVADE gente 12 | krakhul ato 1 vida 483 acertos 9 dano 158 a 4467 tick 24.0
-MONSTROS tripulado_krakhul 1700 krakhul ato 1 vida 483/640 y 42 mar 64 custo 2us tick 21.3ms jogador 2097, 60, 193 vida 20
-MONSTROS tripulado_krakhul foto lado04 fps 10 vertices 7612 desenho 1312us, 0 soltos, 0 formas
-MONSTROS tripulado_krakhul pirata CHASE alvo krakhul gente 13 água 0.11 | mercador EVADE gente 12 | krakhul ato 3 vida 483 acertos 9 dano 158 a 11863 tick 24.3
-MONSTROS tripulado_krakhul foto lado05 fps 15 vertices 7612 desenho 5242us, 0 soltos, 0 formas
-MONSTROS tripulado_krakhul pirata CHASE alvo krakhul gente 13 água 0.11 | mercador EVADE gente 12 | krakhul ato 2 vida 483 acertos 9 dano 158 a 16584 tick 23.1
-MONSTROS tripulado_krakhul 1800 krakhul ato 2 vida 483/640 y 42 mar 63 custo 2us tick 23.1ms jogador 2141, 60, 178 vida 20
-MONSTROS tripulado_krakhul pirata CHASE alvo krakhul gente 13 água 0.11 | mercador EVADE gente 12 | krakhul ato 0 vida 483 acertos 9 dano 158 a 18162 tick 19.2
-MONSTROS tripulado_krakhul foto lado06 fps 13 vertices 7612 desenho 1097us, 12 soltos, 2 formas
-MONSTROS tripulado_krakhul 1900 krakhul ato 0 vida 483/640 y 41 mar 65 custo 1us tick 15.2ms jogador 2138, 58, 139 vida 20
-MONSTROS tripulado_krakhul pirata CHASE alvo krakhul gente 13 água 0.11 | mercador EVADE gente 12 | krakhul ato 0 vida 483 acertos 9 dano 158 a 12283 tick 12.8
-MONSTROS tripulado_krakhul foto lado07 fps 17 vertices 7612 desenho 1144us, 0 soltos, 0 formas
-MONSTROS tripulado_krakhul pirata CHASE alvo krakhul gente 13 água 0.11 | mercador EVADE gente 12 | krakhul ato 0 vida 483 acertos 9 dano 158 a 11079 tick 14.9
-MONSTROS tripulado_krakhul 2000 krakhul ato 0 vida 483/640 y 41 mar 64 custo 1us tick 13.6ms jogador 2126, 58, 173 vida 20
-MONSTROS tripulado_krakhul PASS tripulação acertou o monstro (10 tiros, 9 acertos, 157.5 de dano; blocos do pirata 1307 -> 0, vivos a bordo 13)
+MONSTROS tripulado_krakhul mar acordado em 402 tiques
+MONSTROS tripulado_krakhul 200 krakhul ato 0 vida 640/640 y 37 mar 64 custo 1us tick 47.0ms jogador 1829, 79, 7 vida 20
+MONSTROS tripulado_krakhul pirata ENGAGE alvo player gente 15 água 0.00 | mercador EVADE gente 12 | krakhul ato 0 vida 640 acertos 0 dano 0 a 1562 tick 55.3
+MONSTROS tripulado_krakhul pirata ENGAGE alvo krakhul gente 15 água 0.00 | mercador EVADE gente 12 | krakhul ato 1 vida 640 acertos 0 dano 0 a 1285 tick 42.8
+MONSTROS tripulado_krakhul 300 krakhul ato 1 vida 640/640 y 42 mar 63 custo 127us tick 42.8ms jogador 1829, 80, 29 vida 20
+MONSTROS tripulado_krakhul foto alto00 fps 1 vertices 7612 desenho 2130us, 1159 soltos, 16 formas
+MONSTROS tripulado_krakhul pirata ENGAGE alvo krakhul gente 15 água 0.00 | mercador EVADE gente 12 | krakhul ato 2 vida 640 acertos 0 dano 0 a 1150 tick 39.3
+MONSTROS tripulado_krakhul 400 krakhul ato 2 vida 640/640 y 47 mar 66 custo 180us tick 38.2ms jogador 1833, 79, 63 vida 20
+MONSTROS tripulado_krakhul foto alto01 fps 2 vertices 7612 desenho 4207us, 937 soltos, 0 formas
+MONSTROS tripulado_krakhul pirata ENGAGE alvo krakhul gente 15 água 0.00 | mercador EVADE gente 12 | krakhul ato 1 vida 640 acertos 0 dano 0 a 2112 tick 39.1
+MONSTROS tripulado_krakhul foto alto02 fps 2 vertices 7612 desenho 4711us, 978 soltos, 0 formas
+MONSTROS tripulado_krakhul pirata ENGAGE alvo krakhul gente 15 água 0.00 | mercador EVADE gente 12 | krakhul ato 3 vida 640 acertos 0 dano 0 a 2501 tick 40.6
+MONSTROS tripulado_krakhul 500 krakhul ato 1 vida 640/640 y 43 mar 66 custo 22us tick 43.8ms jogador 1821, 79, 92 vida 20
+MONSTROS tripulado_krakhul pirata ENGAGE alvo krakhul gente 15 água 0.00 | mercador EVADE gente 12 | krakhul ato 2 vida 640 acertos 0 dano 0 a 2754 tick 45.5
+MONSTROS tripulado_krakhul foto alto03 fps 2 vertices 7612 desenho 16362us, 869 soltos, 0 formas
+MONSTROS tripulado_krakhul pirata ENGAGE alvo krakhul gente 15 água 0.00 | mercador EVADE gente 12 | krakhul ato 2 vida 640 acertos 0 dano 0 a 4416 tick 38.3
+MONSTROS tripulado_krakhul 600 krakhul ato 2 vida 640/640 y 44 mar 65 custo 20us tick 38.3ms jogador 1811, 79, 123 vida 20
+MONSTROS tripulado_krakhul foto alto04 fps 2 vertices 7612 desenho 2332us, 928 soltos, 0 formas
+MONSTROS tripulado_krakhul pirata CHASE alvo krakhul gente 15 água 0.00 | mercador EVADE gente 12 | krakhul ato 2 vida 586 acertos 3 dano 54 a 9438 tick 40.8
+MONSTROS tripulado_krakhul foto alto05 fps 1 vertices 7612 desenho 2338us, 391 soltos, 0 formas
+MONSTROS tripulado_krakhul 700 krakhul ato 2 vida 586/640 y 43 mar 65 custo 7us tick 41.7ms jogador 1809, 79, 150 vida 20
+MONSTROS tripulado_krakhul pirata CHASE alvo krakhul gente 15 água 0.00 | mercador EVADE gente 12 | krakhul ato 1 vida 586 acertos 3 dano 54 a 15224 tick 39.7
+MONSTROS tripulado_krakhul foto alto06 fps 3 vertices 7612 desenho 1626us, 8 soltos, 0 formas
+MONSTROS tripulado_krakhul pirata CHASE alvo krakhul gente 15 água 0.00 | mercador EVADE gente 12 | krakhul ato 3 vida 586 acertos 3 dano 54 a 13267 tick 39.9
+MONSTROS tripulado_krakhul 800 krakhul ato 3 vida 586/640 y 43 mar 64 custo 41us tick 38.7ms jogador 1815, 80, 166 vida 20
+MONSTROS tripulado_krakhul foto alto07 fps 2 vertices 7612 desenho 24706us, 315 soltos, 0 formas
+MONSTROS tripulado_krakhul pirata ENGAGE alvo player gente 15 água 0.00 | mercador EVADE gente 12 | krakhul ato 1 vida 586 acertos 3 dano 54 a 8281 tick 41.3
+MONSTROS tripulado_krakhul foto alto08 fps 3 vertices 7612 desenho 1828us, 922 soltos, 0 formas
+MONSTROS tripulado_krakhul pirata CHASE alvo krakhul gente 15 água 0.00 | mercador EVADE gente 12 | krakhul ato 2 vida 586 acertos 3 dano 54 a 3997 tick 45.4
+MONSTROS tripulado_krakhul 900 krakhul ato 2 vida 586/640 y 44 mar 69 custo 23us tick 45.4ms jogador 1837, 79, 161 vida 20
+MONSTROS tripulado_krakhul pirata ENGAGE alvo krakhul gente 15 água 0.00 | mercador EVADE gente 12 | krakhul ato 5 vida 586 acertos 3 dano 54 a 1632 tick 42.5
+MONSTROS tripulado_krakhul foto alto09 fps 2 vertices 7612 desenho 3990us, 889 soltos, 0 formas
+MONSTROS tripulado_krakhul 1000 krakhul ato 5 vida 586/640 y 49 mar 65 custo 34us tick 41.6ms jogador 1863, 79, 143 vida 20
+MONSTROS tripulado_krakhul pirata ENGAGE alvo krakhul gente 15 água 0.00 | mercador EVADE gente 12 | krakhul ato 5 vida 586 acertos 3 dano 54 a 733 tick 40.7
+MONSTROS tripulado_krakhul foto alto10 fps 2 vertices 7612 desenho 1866us, 555 soltos, 0 formas
+MONSTROS tripulado_krakhul pirata ENGAGE alvo krakhul gente 15 água 0.00 | mercador EVADE gente 12 | krakhul ato 0 vida 586 acertos 3 dano 54 a 824 tick 43.3
+MONSTROS tripulado_krakhul 1100 krakhul ato 0 vida 586/640 y 44 mar 64 custo 23us tick 43.3ms jogador 1884, 79, 142 vida 20
+MONSTROS tripulado_krakhul foto alto11 fps 2 vertices 7612 desenho 5898us, 459 soltos, 0 formas
+MONSTROS tripulado_krakhul pirata ENGAGE alvo krakhul gente 15 água 0.00 | mercador EVADE gente 12 | krakhul ato 1 vida 586 acertos 3 dano 54 a 1075 tick 45.4
+MONSTROS tripulado_krakhul foto alto12 fps 3 vertices 7612 desenho 1900us, 877 soltos, 8 formas
+MONSTROS tripulado_krakhul pirata ENGAGE alvo krakhul gente 15 água 0.00 | mercador EVADE gente 12 | krakhul ato 3 vida 585 acertos 4 dano 55 a 1413 tick 40.2
+MONSTROS tripulado_krakhul 1200 krakhul ato 3 vida 585/640 y 42 mar 64 custo 64us tick 40.2ms jogador 1911, 79, 137 vida 20
+MONSTROS tripulado_krakhul foto alto13 fps 2 vertices 7612 desenho 7071us, 874 soltos, 0 formas
+MONSTROS tripulado_krakhul pirata ENGAGE alvo krakhul gente 15 água 0.00 | mercador EVADE gente 12 | krakhul ato 1 vida 585 acertos 4 dano 55 a 1425 tick 35.1
+MONSTROS tripulado_krakhul 1300 krakhul ato 2 vida 585/640 y 44 mar 65 custo 23us tick 35.2ms jogador 1942, 79, 135 vida 20
+MONSTROS tripulado_krakhul pirata ENGAGE alvo krakhul gente 15 água 0.00 | mercador EVADE gente 12 | krakhul ato 2 vida 585 acertos 4 dano 55 a 1546 tick 37.3
+MONSTROS tripulado_krakhul pirata ENGAGE alvo krakhul gente 15 água 0.01 | mercador EVADE gente 12 | krakhul ato 2 vida 585 acertos 4 dano 55 a 1403 tick 39.5
+MONSTROS tripulado_krakhul 1400 krakhul ato 2 vida 585/640 y 43 mar 68 custo 24us tick 37.8ms jogador 1968, 80, 131 vida 20
+MONSTROS tripulado_krakhul pirata ENGAGE alvo krakhul gente 14 água 0.01 | mercador EVADE gente 12 | krakhul ato 2 vida 585 acertos 4 dano 55 a 1668 tick 37.4
+MONSTROS tripulado_krakhul foto lado00 fps 3 vertices 7612 desenho 2013us, 992 soltos, 0 formas
+MONSTROS tripulado_krakhul pirata ENGAGE alvo krakhul gente 14 água 0.01 | mercador EVADE gente 12 | krakhul ato 3 vida 585 acertos 4 dano 55 a 1520 tick 38.7
+MONSTROS tripulado_krakhul 1500 krakhul ato 3 vida 585/640 y 44 mar 65 custo 46us tick 38.7ms jogador 2018, 62, 184 vida 20
+MONSTROS tripulado_krakhul foto lado01 fps 3 vertices 7612 desenho 13386us, 916 soltos, 0 formas
+MONSTROS tripulado_krakhul pirata ENGAGE alvo krakhul gente 14 água 0.01 | mercador EVADE gente 12 | krakhul ato 1 vida 585 acertos 4 dano 55 a 1867 tick 38.2
+MONSTROS tripulado_krakhul foto lado02 fps 5 vertices 7612 desenho 1965us, 965 soltos, 0 formas
+MONSTROS tripulado_krakhul 1600 krakhul ato 2 vida 585/640 y 43 mar 61 custo 3us tick 37.1ms jogador 2067, 61, 191 vida 20
+MONSTROS tripulado_krakhul pirata ENGAGE alvo krakhul gente 14 água 0.01 | mercador EVADE gente 12 | krakhul ato 2 vida 585 acertos 4 dano 55 a 2947 tick 37.0
+MONSTROS tripulado_krakhul foto lado03 fps 2 vertices 7612 desenho 8341us, 932 soltos, 2 formas
+MONSTROS tripulado_krakhul pirata CHASE alvo krakhul gente 14 água 0.01 | mercador EVADE gente 12 | krakhul ato 1 vida 585 acertos 4 dano 55 a 6040 tick 39.5
+MONSTROS tripulado_krakhul 1700 krakhul ato 2 vida 585/640 y 43 mar 64 custo 3us tick 38.0ms jogador 2117, 61, 192 vida 20
+MONSTROS tripulado_krakhul foto lado04 fps 5 vertices 7612 desenho 8270us, 1119 soltos, 3 formas
+MONSTROS tripulado_krakhul pirata CHASE alvo krakhul gente 14 água 0.01 | mercador EVADE gente 12 | krakhul ato 2 vida 558 acertos 6 dano 82 a 7497 tick 37.5
+MONSTROS tripulado_krakhul foto lado05 fps 6 vertices 7612 desenho 1914us, 981 soltos, 0 formas
+MONSTROS tripulado_krakhul pirata CHASE alvo krakhul gente 14 água 0.01 | mercador EVADE gente 12 | krakhul ato 0 vida 545 acertos 7 dano 95 a 5269 tick 34.9
+MONSTROS tripulado_krakhul 1800 krakhul ato 0 vida 545/640 y 42 mar 64 custo 4us tick 34.9ms jogador 2154, 60, 161 vida 20
+MONSTROS tripulado_krakhul pirata ENGAGE alvo krakhul gente 14 água 0.01 | mercador EVADE gente 12 | krakhul ato 0 vida 545 acertos 7 dano 95 a 1920 tick 32.6
+MONSTROS tripulado_krakhul foto lado06 fps 5 vertices 7612 desenho 1951us, 855 soltos, 0 formas
+MONSTROS tripulado_krakhul 1900 krakhul ato 0 vida 545/640 y 42 mar 66 custo 2us tick 32.8ms jogador 2121, 59, 147 vida 20
+MONSTROS tripulado_krakhul pirata ENGAGE alvo krakhul gente 14 água 0.01 | mercador EVADE gente 12 | krakhul ato 0 vida 545 acertos 7 dano 95 a 3633 tick 31.1
+MONSTROS tripulado_krakhul foto lado07 fps 7 vertices 7612 desenho 4087us, 978 soltos, 0 formas
+MONSTROS tripulado_krakhul pirata CHASE alvo krakhul gente 14 água 0.01 | mercador EVADE gente 12 | krakhul ato 0 vida 545 acertos 7 dano 95 a 3706 tick 27.4
+MONSTROS tripulado_krakhul 2000 krakhul ato 0 vida 545/640 y 42 mar 66 custo 3us tick 26.8ms jogador 2147, 59, 171 vida 20
+MONSTROS tripulado_krakhul PASS tripulação acertou o monstro (9 tiros, 7 acertos, 95.29999 de dano; blocos do pirata 1308 -> 1308, vivos a bordo 14)
