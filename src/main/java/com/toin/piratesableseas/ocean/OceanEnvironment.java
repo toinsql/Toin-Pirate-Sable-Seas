@@ -606,6 +606,8 @@ public final class OceanEnvironment {
         return getClientLakeAmplitude(chunkX, chunkZ);
     }
 
+    private static final ThreadLocal<float[]> CORNERS = ThreadLocal.withInitial(() -> new float[4]);
+
     /**
      * Evaluates the macro water body enclosure factor at world coordinates (x, z)
      * using bilinear interpolation across the 4 surrounding chunk centers.
@@ -621,6 +623,11 @@ public final class OceanEnvironment {
         tx = Math.clamp(tx, 0.0f, 1.0f);
         tz = Math.clamp(tz, 0.0f, 1.0f);
 
+        if (getLevel(level) instanceof ServerLevel server) {
+            float[] near = CORNERS.get();
+            LakeEnclosureScheduler.corners(server, c0x, c0z, near);
+            return EnclosureMath.interpolateBilinear(near[0], near[1], near[2], near[3], tx, tz);
+        }
         float c00 = getLakeAmplitude(level, c0x, c0z);
         float c10 = getLakeAmplitude(level, c0x + 1, c0z);
         float c01 = getLakeAmplitude(level, c0x, c0z + 1);

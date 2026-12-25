@@ -55,23 +55,75 @@ public final class LakeEnclosureScheduler {
         final long[] resolved = new long[CHUNKS_PER_TICK];
         final byte[] amplitudes = new byte[CHUNKS_PER_TICK];
 
+        // Every water sample asks for the same four chunks as its neighbours. Read again once a second, so that chunks in use stay
+        // the last ones to be dropped from the cache behind it.
+        static final int FRONT = 512, FRESH = 20;
+        final long[] frontKey = new long[FRONT], frontUntil = new long[FRONT];
+        final float[] front = new float[FRONT * 4];
+
         State() {
             cache.defaultReturnValue(Float.NaN);
+            Arrays.fill(frontUntil, Long.MIN_VALUE);
         }
     }
 
+    /** The last level somebody asked about, which is nearly always the overworld. */
+    private static volatile Last last;
+    private record Last(java.lang.ref.WeakReference<ServerLevel> level, State state) {}
+
     private LakeEnclosureScheduler() {}
 
-    private static synchronized State state(ServerLevel level) {
-        return LEVELS.computeIfAbsent(level, ignored -> new State());
+    private static State state(ServerLevel level) {
+        Last known = last;
+        if (known != null && known.level.get() == level) return known.state;
+        synchronized (LakeEnclosureScheduler.class) {
+            State state = LEVELS.computeIfAbsent(level, ignored -> new State());
+            last = new Last(new java.lang.ref.WeakReference<>(level), state);
+            return state;
+        }
     }
 
     static synchronized void clear() {
         LEVELS.clear();
+        last = null;
     }
 
     public static synchronized void unload(ServerLevel level) {
         LEVELS.remove(level);
+        last = null;
+    }
+
+    /** Amplitudes of the chunk and of its neighbours to the east, to the south and to the south-east. */
+    static void corners(ServerLevel level, int x, int z, float[] out) {
+        if (level == null || level.dimension() != Level.OVERWORLD) {
+            Arrays.fill(out, 0, 4, 1.0f);
+            return;
+        }
+        State state = state(level);
+        long key = ChunkPos.asLong(x, z), now = level.getGameTime();
+        int slot = (x * 31 + z) & State.FRONT - 1;
+        synchronized (state) {
+            if (state.frontKey[slot] == key && now < state.frontUntil[slot] && state.frontUntil[slot] - now <= State.FRESH) {
+                System.arraycopy(state.front, slot * 4, out, 0, 4);
+                return;
+            }
+            boolean whole = true;
+            for (int i = 0; i < 4; i++) {
+                long chunk = ChunkPos.asLong(x + (i & 1), z + (i >> 1));
+                float amp = state.cache.getAndMoveToLast(chunk);
+                if (Float.isNaN(amp)) {
+                    state.pending.add(chunk, true);
+                    amp = 1.0f;
+                    whole = false;
+                }
+                out[i] = amp;
+            }
+            state.frontUntil[slot] = Long.MIN_VALUE;
+            if (!whole) return;
+            state.frontKey[slot] = key;
+            state.frontUntil[slot] = now + State.FRESH;
+            System.arraycopy(out, 0, state.front, slot * 4, 4);
+        }
     }
 
     static float amplitude(ServerLevel level, int x, int z) {
@@ -125,6 +177,7 @@ public final class LakeEnclosureScheduler {
             if (Float.isNaN(amp)) continue;
             synchronized (state) {
                 state.cache.putAndMoveToLast(key, amp);
+                Arrays.fill(state.frontUntil, Long.MIN_VALUE);
                 if (state.cache.size() > MAX_CACHED) state.cache.removeFirstFloat();
             }
             state.resolved[size] = key;
