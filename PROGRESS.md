@@ -1,5 +1,17 @@
 # Sable Seas - Progress
 
+## 25/12/2026 — Frota, manobras e água viva no mesmo jar na 0.13.0
+
+Em `navios-tripulados`, com o merge de `frota-npc` (`0f7008b`, que já trazia `manobras-e-velas` `2af41d9`) e de `agua-viva` (`137e293`). [Como as partes reagem, medidas e limites](docs/notes/JUNCAO.md#013-0-frota-manobras-e-água-viva).
+
+- Capitão de NPC põe a proa ou a popa na vaga que a pancada de um monstro ou de uma explosão levanta (`SeaPilot.slap`), com ordem própria nos dois idiomas. Não vale ancorado nem amarrando.
+- Casco pequeno salta menos da crista da onda gigante: `NavalPhysics.spray` freia mais quem já saiu inteiro da água. Atrás da crista o mar cai mais rápido que o navio, então ainda há saltos de até 8 blocos.
+- Com muito navio perto, os que mexem a água são os 16 mais próximos de algum jogador, e não os primeiros da lista.
+- Casco com água no porão e fora do mar dividia por zero na conta do empurrão da água viva.
+- `DeckMap.settle` olha primeiro a própria célula do marinheiro e descarta as longe demais antes de ler blocos.
+- Ensaios `junto:frota`, `vaga`, `amarrados` e `tudo`, cenas `encontro_armada_onda`, `encontro_krakhul_onda` e `encontro_baleia_onda`, e `navios+agua`, `casco+agua` e `manobras+agua`, que repetem os ensaios com a água se movendo no mar inteiro.
+- Os workflows `frota.yml`, `manobras.yml` e `agua.yml` saíram. Fica `testes.yml`.
+
 ## 24/12/2026 — Segunda leva da frota e modo combate com NPC na 0.12.0-frota
 
 Em `frota-npc`, a partir de `70b9bbf` (0.11.0-frota) com o merge de `manobras-e-velas` (`2af41d9`). [Guia](docs/FROTA_NPC.md) e [notas pra juntar](docs/notes/FROTA.md).

@@ -149,14 +149,20 @@ public final class JointScenes {
     // ------------------------------------------------------------ the new ships on the water that moves
     private static final List<CrewedShip> fleet=new ArrayList<>();
     private static void sail(ServerLevel l,String id,double x,double z,float heading) { fleet.add(crewed(l,id,new Vec3(sea.getX()+x,63,sea.getZ()+z),heading)); }
+    private static Vec3 middle() {
+        double x=0,z=0; int n=0;
+        for(var s:fleet) if(s.active()) { x+=s.position().x; z+=s.position().z; n++; }
+        return n==0?Vec3.atLowerCornerOf(sea):new Vec3(x/n,63,z/n);
+    }
     private static double tilt(CrewedShip s) { return Math.toDegrees(Math.acos(Math.clamp(s.ship().logicalPose().transformNormal(new org.joml.Vector3d(0,1,0)).y,-1,1))); }
     private static void health(ServerLevel l,String when) {
         for(var s:fleet) say(String.format(Locale.ROOT,"%s: %s %s, gente %d, a %.0f graus, agua %.2f, mar vivo %.2f",when,s.definition().map(ResourceLocation::getPath).orElse("?"),s.mood(),s.crew().size(),s.active()?tilt(s):-1,s.flooding(),com.toin.piratesableseas.water.LiveWater.height(l,s.position().x,s.position().z,l.getGameTime())));
     }
     /** Six kinds of ship, each with its crew, over the giant wave. */
     private static void armada() {
-        at(140,l->{ sail(l,"galleon",0,0,90); sail(l,"longship",34,-30,90); sail(l,"junk",30,34,90); sail(l,"canoe",58,-6,90); sail(l,"thief",70,-44,90); sail(l,"lightship",72,30,90); });
-        look(141,()->new Vec3(sea.getX()+96,sea.getY()+16,sea.getZ()-70),()->new Vec3(sea.getX()+34,sea.getY()+7,sea.getZ()));
+        at(140,l->{ sail(l,"galleon",0,8,90); sail(l,"longship",4,-26,90); sail(l,"junk",-6,44,90); sail(l,"canoe",30,-8,90); sail(l,"tug",34,24,90); sail(l,"dhow",44,-34,90); });
+        // They make for the wave, and the camera keeps up. Beyond the edge of what is drawn a ship has no water under it.
+        look(141,()->middle().add(34,21,-58),()->middle().add(0,6,0));
         shot(340,"antes");
         at(350,l->wall(l,new Vec3(sea.getX()-190,63,sea.getZ()),new Vec3(1,0,0)));
         for(int t=480;t<800;t+=80) at(t,l->health(l,"armada"));

@@ -1,4 +1,31 @@
-# Casco, navios, ondas e monstros no mesmo jar
+# Tudo no mesmo jar
+
+## 0.13.0: frota, manobras e água viva
+
+A 0.13.0, em `navios-tripulados`, traz `frota-npc` (`0f7008b`, com `manobras-e-velas` `2af41d9` dentro) e `agua-viva` (`137e293`) pra cima da 0.10.0. Guias: [frota](../FROTA_NPC.md), [manobras e velas](../MANOBRAS_E_VELAS.md), [água viva](../AGUA_VIVA.md). O código Java juntou sozinho. O que mudou depois foi pra uma parte reagir à outra:
+
+- **Capitão e água viva.** `SeaPilot.weather` só conhecia a onda gigante e o redemoinho. `slap` olha a água viva em volta do navio, a cada passo do piloto e só quando ela passa de 1,2 bloco (1,7 em navio de 24 blocos ou mais), acha de onde vem a crista e vira a ponta mais próxima pra ela. Quem está ancorado, encostando ou amarrado não larga o que faz.
+- **Navio pequeno e onda gigante.** Os cascos novos são leves e saltavam até 10 blocos da crista. `spray` tira até 23% da subida por tique de quem já está todo fora da água. Quem ainda toca nela continua com 14%.
+- **Quem mexe a água.** `WaterBodies` aceita 16 cascos. Com mais que isso valem os mais perto de algum jogador.
+- **Casco furado no ar.** Navio com água no porão e sem tocar o mar dividia zero por zero no bloco da água viva em `NavalPhysics`.
+- **Amarrado com o mar batendo.** Um cabo entre dois cascos passa por uma vaga de lado, uma pancada entre os dois e a onda gigante sem soltar.
+- **Modo combate.** Briga com navio de NPC continua ligando o modo e abrindo o conserto com a água viva empurrando os dois cascos (`navios+agua:combate`).
+
+### Medidas da 0.13.0
+
+GitHub Actions, 4 núcleos, sem placa de vídeo. Ensaio `junto:tudo`: dez navios, oito com tripulação (do bote ao galeão), seis gigantes batendo, onda gigante e redemoinho.
+
+@@MEDIDAS@@
+
+### Ensaios novos
+
+- `junto:frota`: dez navios pequenos e médios, com tripulação, na onda gigante. `junto:vaga`: a pancada de lado e a reação do capitão. `junto:amarrados`: dois cascos com cabo. `junto:tudo`: o custo de tudo ao mesmo tempo, com e sem a água viva.
+- `navios+agua`, `casco+agua` e `manobras+agua` repetem os ensaios de cada parte com `sableseas.waterEverywhere`, que mexe a água do mar inteiro mesmo sem jogador perto.
+- `encontro:encontro_armada_onda`, `encontro_krakhul_onda` e `encontro_baleia_onda`, em cliente.
+
+@@RODADA@@
+
+# A primeira junção: casco, navios, ondas e monstros
 
 A 0.10.0, em `navios-tripulados`, junta `navios-tripulados` (`9ee54e0`), `ondas-e-praias` (`6934ac3`) e `monstros-e-eventos` (`e6597b5`). Cada parte continua com o seu guia: [navios](../NAVIOS_TRIPULADOS.md), [casco](CASCO.md), [ondas](ONDAS.md), [monstros e eventos](../MONSTROS_E_EVENTOS.md). Aqui fica só o que existe por causa da junção.
 

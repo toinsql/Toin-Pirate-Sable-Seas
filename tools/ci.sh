@@ -125,8 +125,8 @@ case "$kind" in
   encontro|encontro+pacote)
     extra=()
     # As cenas filmadas guardam um quadro por tick: o jogo tem que esperar o desenho.
-    case "$what" in *praia*|*onda) extra=(-Prate=4) ;; esac
-    if [ "$kind" = encontro+pacote ]; then python3 tools/giants/shader-profile.py "${what%%/*}" build/joint-gallery | tee out/pacote.txt; what=${what#*/}; extra=(-Pshaders -Prate=5); fi
+    case "$what" in *praia*|*onda) extra=(-Prate=3) ;; esac
+    if [ "$kind" = encontro+pacote ]; then python3 tools/giants/shader-profile.py "${what%%/*}" build/joint-gallery | tee out/pacote.txt; what=${what#*/}; extra=(-Pshaders -Prate=5); case "$what" in *_onda) extra=(-Pshaders -Prate=2) ;; esac; fi
     run 2700 tools/juncao/verify-junto.gradle runJointGallery "-Pscene=$what" "${extra[@]}"; shots=build/joint-gallery/screenshots ;;
   *) echo "trabalho desconhecido: $JOB"; exit 1 ;;
 esac

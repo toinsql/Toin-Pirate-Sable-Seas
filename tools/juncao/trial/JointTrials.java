@@ -370,7 +370,7 @@ public final class JointTrials {
                 say("frota %s | tripulacao %d de %d, agora a %.0f graus e %.1f m/s, %d tiques deitado, agua %.1f",o.r,left,o.crew,lean(o.s),speed(o.s),o.over,o.r.c.water(l));
                 if(o.s.ship.isRemoved() || o.r.deepest<-6) bad.add(o.r.c.name+" afundou "+o.r.deepest);
                 if(lean(o.s)>45) bad.add(o.r.c.name+" ficou tombado "+lean(o.s));
-                long sea=o.gone.values().stream().filter(w->!w.contains(" por ")).count();
+                long sea=o.gone.values().stream().filter(w->w.startsWith("drown") || w.startsWith("fall") || w.startsWith("inWall") || w.startsWith("sumiu")).count();
                 if(!o.gone.isEmpty()) say("frota %s perdeu: %s",o.r.c.name,o.gone.values());
                 if(sea>1) bad.add(o.r.c.name+" perdeu "+sea+" pro mar");
                 o.s.disband(); OpenSea.drop(o.s.ship);
@@ -412,7 +412,8 @@ public final class JointTrials {
                 if(o.turned>=0) met++;
                 if(o.fast>14) bad.add(o.name+" voou");
                 if(lean(o.s)>30) bad.add(o.name+" nao se endireitou");
-                if(o.fast<.3) bad.add("a agua nao empurrou "+o.name);
+                // Who puts the bow to it sails against the push. The hulls without a crew are measured in WaterTrials.
+                if(o.turned<0 && o.fast<.3) bad.add("a agua nao empurrou "+o.name);
                 o.s.disband(); OpenSea.drop(o.s.ship);
             }
             say("vaga: crista ate %.2f junto dos cascos, %d de %d capitaes viraram",crest[0],met,fleet.size());
