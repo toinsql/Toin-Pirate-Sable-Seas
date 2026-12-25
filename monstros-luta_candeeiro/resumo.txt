@@ -1,95 +1,108 @@
-[18:59:49] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
-[18:59:50] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
-[18:59:50] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
-[18:59:50] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
-[18:59:50] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
-[18:59:50] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
-[18:59:50] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
-[18:59:50] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
-[18:59:50] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
-[18:59:50] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
-[18:59:50] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
-[18:59:50] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
-[19:00:03] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[01:55:37] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[01:55:38] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
+[01:55:38] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[01:55:38] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
+[01:55:38] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
+[01:55:38] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
+[01:55:38] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
+[01:55:38] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
+[01:55:38] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
+[01:55:38] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
+[01:55:38] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
+[01:55:39] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[01:55:55] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
 MONSTROS luta_candeeiro mar em BlockPos{x=1866, y=63, z=3}
-MONSTROS luta_candeeiro 200 candeeiro ato 1 vida 480/480 y 49 mar 63 custo 1us tick 22.1ms jogador 1869, 86, 5 vida 20
+MONSTROS luta_candeeiro mar acordado em 422 tiques
+MONSTROS luta_candeeiro 200 candeeiro ato 1 vida 480/480 y 49 mar 63 custo 1us tick 50.8ms jogador 1869, 86, 5 vida 20
 MONSTROS luta_candeeiro ato -1 -> 1 a 55 blocos, vida dele 480
-MONSTROS luta_candeeiro 300 candeeiro ato 1 vida 480/480 y 49 mar 63 custo 3us tick 22.8ms jogador 1871, 65, 6 vida 19
-MONSTROS luta_candeeiro foto 00 fps 6 vertices 5624 desenho 1038us, 0 soltos, 2 formas
-MONSTROS luta_candeeiro 400 candeeiro ato 1 vida 480/480 y 49 mar 63 custo 33us tick 21.2ms jogador 1881, 65, 15 vida 20
-MONSTROS luta_candeeiro foto 01 fps 6 vertices 5624 desenho 6782us, 0 soltos, 1 formas
-MONSTROS luta_candeeiro ato 1 -> 2 a 34 blocos, vida dele 480
+MONSTROS luta_candeeiro 300 candeeiro ato 1 vida 480/480 y 50 mar 63 custo 127us tick 41.0ms jogador 1870, 71, 5 vida 20
+MONSTROS luta_candeeiro jogador levou 10.0 no ato 1
+MONSTROS luta_candeeiro foto 00 fps 2 vertices 5624 desenho 39551us, 3 soltos, 1 formas
+MONSTROS luta_candeeiro ato 1 -> 2 a 38 blocos, vida dele 480
+MONSTROS luta_candeeiro 400 candeeiro ato 2 vida 480/480 y 48 mar 65 custo 236us tick 38.6ms jogador 1885, 66, 8 vida 14
+MONSTROS luta_candeeiro foto 01 fps 2 vertices 5624 desenho 45338us, 124 soltos, 0 formas
+MONSTROS luta_candeeiro ato 2 -> 0 a 43 blocos, vida dele 479
+MONSTROS luta_candeeiro foto 02 fps 0 vertices 5624 desenho 42541us, 734 soltos, 3 formas
+MONSTROS luta_candeeiro 500 candeeiro ato 0 vida 479/480 y 57 mar 69 custo 9us tick 43.5ms jogador 1857, 59, -19 vida 15
+MONSTROS luta_candeeiro foto 03 fps 0 vertices 5624 desenho 53328us, 929 soltos, 2 formas
+MONSTROS luta_candeeiro 600 candeeiro ato 0 vida 479/480 y 60 mar 63 custo 202us tick 39.7ms jogador 1852, 57, -20 vida 16
+MONSTROS luta_candeeiro foto 04 fps 3 vertices 5624 desenho 13698us, 1026 soltos, 0 formas
+MONSTROS luta_candeeiro ato 0 -> 3 a 11 blocos, vida dele 446
+MONSTROS luta_candeeiro foto 05 fps 2 vertices 5624 desenho 14842us, 930 soltos, 0 formas
+MONSTROS luta_candeeiro jogador levou 6.1920013 no ato 3
+MONSTROS luta_candeeiro 700 candeeiro ato 3 vida 433/480 y 58 mar 63 custo 245us tick 35.9ms jogador 1852, 55, -33 vida 9
+MONSTROS luta_candeeiro ato 3 -> 0 a 12 blocos, vida dele 426
+MONSTROS luta_candeeiro foto 06 fps 3 vertices 5624 desenho 3083us, 897 soltos, 0 formas
+MONSTROS luta_candeeiro ato 0 -> 3 a 19 blocos, vida dele 403
+MONSTROS luta_candeeiro 800 candeeiro ato 3 vida 403/480 y 59 mar 66 custo 481us tick 29.4ms jogador 1865, 70, -50 vida 20
+MONSTROS luta_candeeiro jogador levou 6.1920013 no ato 3
+MONSTROS luta_candeeiro foto 07 fps 3 vertices 5624 desenho 14852us, 865 soltos, 0 formas
+MONSTROS luta_candeeiro ato 3 -> 0 a 17 blocos, vida dele 396
+MONSTROS luta_candeeiro foto 08 fps 3 vertices 5624 desenho 13105us, 1069 soltos, 1 formas
+MONSTROS luta_candeeiro 900 candeeiro ato 0 vida 383/480 y 57 mar 64 custo 288us tick 32.4ms jogador 1866, 64, -44 vida 15
+MONSTROS luta_candeeiro foto 09 fps 3 vertices 5624 desenho 27103us, 1025 soltos, 0 formas
+MONSTROS luta_candeeiro ato 0 -> 4 a 13 blocos, vida dele 367
+MONSTROS luta_candeeiro 1000 candeeiro ato 4 vida 346/480 y 59 mar 64 custo 196us tick 21.2ms jogador 1866, 66, -52 vida 16
+MONSTROS luta_candeeiro ato 4 -> 3 a 14 blocos, vida dele 330
+MONSTROS luta_candeeiro foto 10 fps 3 vertices 5624 desenho 31276us, 743 soltos, 0 formas
+MONSTROS luta_candeeiro jogador levou 6.1920013 no ato 3
+MONSTROS luta_candeeiro ato 3 -> 0 a 12 blocos, vida dele 302
+MONSTROS luta_candeeiro 1100 candeeiro ato 0 vida 285/480 y 57 mar 62 custo 234us tick 29.2ms jogador 1897, 65, -69 vida 10
+MONSTROS luta_candeeiro ato 0 -> 3 a 12 blocos, vida dele 285
+MONSTROS luta_candeeiro foto 11 fps 7 vertices 5624 desenho 3385us, 813 soltos, 0 formas
+MONSTROS luta_candeeiro jogador levou 6.1920013 no ato 3
+MONSTROS luta_candeeiro ato 3 -> 0 a 23 blocos, vida dele 257
+MONSTROS luta_candeeiro foto 12 fps 4 vertices 5624 desenho 4758us, 873 soltos, 0 formas
+MONSTROS luta_candeeiro 1200 candeeiro ato 0 vida 257/480 y 58 mar 65 custo 227us tick 26.7ms jogador 1900, 62, -69 vida 20
+MONSTROS luta_candeeiro foto 13 fps 8 vertices 5624 desenho 6909us, 805 soltos, 0 formas
+MONSTROS luta_candeeiro 1300 candeeiro ato 0 vida 256/480 y 60 mar 63 custo 104us tick 19.3ms jogador 1907, 65, -74 vida 20
+MONSTROS luta_candeeiro foto 14 fps 7 vertices 5624 desenho 12531us, 1054 soltos, 0 formas
+MONSTROS luta_candeeiro foto 15 fps 6 vertices 5624 desenho 21602us, 1091 soltos, 0 formas
+MONSTROS luta_candeeiro 1400 candeeiro ato 0 vida 247/480 y 60 mar 67 custo 234us tick 18.3ms jogador 1910, 67, -76 vida 20
+MONSTROS luta_candeeiro ato 0 -> 4 a 12 blocos, vida dele 247
+MONSTROS luta_candeeiro ato 4 -> 3 a 15 blocos, vida dele 225
+MONSTROS luta_candeeiro foto 16 fps 5 vertices 5624 desenho 16254us, 424 soltos, 0 formas
+MONSTROS luta_candeeiro jogador levou 6.1920013 no ato 3
+MONSTROS luta_candeeiro ato 3 -> 0 a 14 blocos, vida dele 197
+MONSTROS luta_candeeiro 1500 candeeiro ato 0 vida 197/480 y 61 mar 66 custo 157us tick 20.5ms jogador 1885, 68, -94 vida 14
+MONSTROS luta_candeeiro ato 0 -> 2 a 12 blocos, vida dele 189
+MONSTROS luta_candeeiro foto 17 fps 8 vertices 5624 desenho 10082us, 980 soltos, 0 formas
 MONSTROS luta_candeeiro jogador levou 7.200001 no ato 2
-MONSTROS luta_candeeiro foto 02 fps 4 vertices 5624 desenho 11558us, 205 soltos, 2 formas
-MONSTROS luta_candeeiro ato 2 -> 0 a 31 blocos, vida dele 480
-MONSTROS luta_candeeiro 500 candeeiro ato 0 vida 480/480 y 58 mar 63 custo 35us tick 24.3ms jogador 1882, 79, 35 vida 14
-MONSTROS luta_candeeiro foto 03 fps 2 vertices 5624 desenho 1061us, 51 soltos, 0 formas
-MONSTROS luta_candeeiro ato 0 -> 3 a 30 blocos, vida dele 480
-MONSTROS luta_candeeiro ato 3 -> 0 a 26 blocos, vida dele 480
-MONSTROS luta_candeeiro 600 candeeiro ato 0 vida 480/480 y 59 mar 63 custo 61us tick 25.3ms jogador 1863, 66, 63 vida 15
-MONSTROS luta_candeeiro foto 04 fps 4 vertices 5624 desenho 7059us, 37 soltos, 0 formas
-MONSTROS luta_candeeiro ato 0 -> 3 a 18 blocos, vida dele 480
-MONSTROS luta_candeeiro jogador levou 6.1920013 no ato 3
-MONSTROS luta_candeeiro foto 05 fps 5 vertices 5624 desenho 804us, 42 soltos, 0 formas
-MONSTROS luta_candeeiro ato 3 -> 0 a 21 blocos, vida dele 480
-MONSTROS luta_candeeiro 700 candeeiro ato 0 vida 471/480 y 59 mar 65 custo 44us tick 26.1ms jogador 1842, 67, 47 vida 10
-MONSTROS luta_candeeiro ato 0 -> 4 a 27 blocos, vida dele 471
-MONSTROS luta_candeeiro foto 06 fps 6 vertices 5624 desenho 8990us, 35 soltos, 1 formas
-MONSTROS luta_candeeiro ato 4 -> 3 a 29 blocos, vida dele 470
-MONSTROS luta_candeeiro jogador levou 6.1920013 no ato 3
-MONSTROS luta_candeeiro 800 candeeiro ato 3 vida 456/480 y 58 mar 63 custo 84us tick 15.9ms jogador 1838, 63, 28 vida 20
-MONSTROS luta_candeeiro ato 3 -> 0 a 19 blocos, vida dele 456
-MONSTROS luta_candeeiro foto 07 fps 5 vertices 5624 desenho 847us, 4 soltos, 0 formas
-MONSTROS luta_candeeiro foto 08 fps 5 vertices 5624 desenho 4706us, 7 soltos, 0 formas
-MONSTROS luta_candeeiro 900 candeeiro ato 0 vida 453/480 y 57 mar 63 custo 92us tick 13.4ms jogador 1828, 66, 8 vida 20
-MONSTROS luta_candeeiro foto 09 fps 8 vertices 5624 desenho 905us, 8 soltos, 0 formas
-MONSTROS luta_candeeiro ato 0 -> 3 a 18 blocos, vida dele 429
-MONSTROS luta_candeeiro 1000 candeeiro ato 3 vida 418/480 y 58 mar 63 custo 594us tick 13.2ms jogador 1812, 64, -2 vida 20
-MONSTROS luta_candeeiro jogador levou 6.1920013 no ato 3
-MONSTROS luta_candeeiro foto 10 fps 11 vertices 5624 desenho 1120us, 74 soltos, 0 formas
-MONSTROS luta_candeeiro ato 3 -> 0 a 19 blocos, vida dele 418
-MONSTROS luta_candeeiro ato 0 -> 4 a 19 blocos, vida dele 418
-MONSTROS luta_candeeiro 1100 candeeiro ato 4 vida 418/480 y 55 mar 64 custo 49us tick 11.3ms jogador 1801, 69, 17 vida 14
-MONSTROS luta_candeeiro foto 11 fps 11 vertices 5624 desenho 10962us, 63 soltos, 1 formas
-MONSTROS luta_candeeiro ato 4 -> 3 a 21 blocos, vida dele 418
-MONSTROS luta_candeeiro jogador levou 6.1920013 no ato 3
-MONSTROS luta_candeeiro ato 3 -> 0 a 31 blocos, vida dele 418
-MONSTROS luta_candeeiro foto 12 fps 10 vertices 5624 desenho 771us, 40 soltos, 0 formas
-MONSTROS luta_candeeiro 1200 candeeiro ato 0 vida 404/480 y 57 mar 64 custo 10us tick 8.6ms jogador 1791, 57, 0 vida 20
-MONSTROS luta_candeeiro foto 13 fps 11 vertices 5624 desenho 912us, 36 soltos, 0 formas
-MONSTROS luta_candeeiro 1300 candeeiro ato 0 vida 400/480 y 58 mar 64 custo 21us tick 10.0ms jogador 1788, 62, 1 vida 20
-MONSTROS luta_candeeiro foto 14 fps 13 vertices 5624 desenho 970us, 0 soltos, 0 formas
-MONSTROS luta_candeeiro foto 15 fps 9 vertices 5624 desenho 3997us, 0 soltos, 0 formas
-MONSTROS luta_candeeiro 1400 candeeiro ato 0 vida 392/480 y 57 mar 63 custo 47us tick 10.4ms jogador 1788, 62, -1 vida 20
-MONSTROS luta_candeeiro foto 16 fps 10 vertices 5624 desenho 902us, 7 soltos, 0 formas
-MONSTROS luta_candeeiro 1500 candeeiro ato 0 vida 381/480 y 58 mar 63 custo 294us tick 9.1ms jogador 1788, 63, 1 vida 20
-MONSTROS luta_candeeiro foto 17 fps 11 vertices 5624 desenho 4918us, 28 soltos, 0 formas
-MONSTROS luta_candeeiro foto 18 fps 12 vertices 5624 desenho 850us, 7 soltos, 0 formas
-MONSTROS luta_candeeiro 1600 candeeiro ato 0 vida 346/480 y 57 mar 63 custo 125us tick 9.5ms jogador 1786, 63, 0 vida 20
-MONSTROS luta_candeeiro foto 19 fps 8 vertices 5624 desenho 874us, 0 soltos, 0 formas
-MONSTROS luta_candeeiro 1700 candeeiro ato 0 vida 332/480 y 57 mar 63 custo 139us tick 9.1ms jogador 1787, 62, -1 vida 20
-MONSTROS luta_candeeiro foto 20 fps 8 vertices 5624 desenho 835us, 25 soltos, 0 formas
-MONSTROS luta_candeeiro 1800 candeeiro ato 0 vida 296/480 y 58 mar 64 custo 178us tick 8.3ms jogador 1785, 63, -1 vida 20
-MONSTROS luta_candeeiro foto 21 fps 11 vertices 5624 desenho 921us, 8 soltos, 0 formas
-MONSTROS luta_candeeiro foto 22 fps 10 vertices 5624 desenho 994us, 0 soltos, 0 formas
-MONSTROS luta_candeeiro 1900 candeeiro ato 0 vida 286/480 y 57 mar 63 custo 162us tick 8.3ms jogador 1777, 62, -8 vida 20
-MONSTROS luta_candeeiro foto 23 fps 10 vertices 5624 desenho 920us, 0 soltos, 0 formas
-MONSTROS luta_candeeiro 2000 candeeiro ato 0 vida 286/480 y 57 mar 63 custo 160us tick 11.2ms jogador 1777, 63, -10 vida 20
-MONSTROS luta_candeeiro foto 24 fps 11 vertices 5624 desenho 1026us, 0 soltos, 0 formas
-MONSTROS luta_candeeiro foto 25 fps 8 vertices 5624 desenho 892us, 11 soltos, 0 formas
-MONSTROS luta_candeeiro 2100 candeeiro ato 0 vida 260/480 y 57 mar 63 custo 344us tick 10.8ms jogador 1773, 62, -14 vida 20
-MONSTROS luta_candeeiro foto 26 fps 11 vertices 5624 desenho 819us, 27 soltos, 0 formas
-MONSTROS luta_candeeiro 2200 candeeiro ato 0 vida 225/480 y 57 mar 63 custo 356us tick 10.0ms jogador 1772, 62, -12 vida 20
-MONSTROS luta_candeeiro foto 27 fps 11 vertices 5624 desenho 893us, 7 soltos, 0 formas
-MONSTROS luta_candeeiro foto 28 fps 13 vertices 5624 desenho 827us, 0 soltos, 0 formas
-MONSTROS luta_candeeiro 2300 candeeiro ato 0 vida 211/480 y 58 mar 63 custo 264us tick 9.7ms jogador 1770, 62, -14 vida 20
-MONSTROS luta_candeeiro foto 29 fps 11 vertices 5624 desenho 1003us, 0 soltos, 0 formas
-MONSTROS luta_candeeiro 2400 candeeiro ato 0 vida 204/480 y 57 mar 64 custo 320us tick 8.6ms jogador 1771, 62, -14 vida 20
-MONSTROS luta_candeeiro foto 30 fps 11 vertices 5624 desenho 992us, 22 soltos, 0 formas
-MONSTROS luta_candeeiro 2500 candeeiro ato 0 vida 178/480 y 57 mar 64 custo 358us tick 9.8ms jogador 1768, 63, -13 vida 20
-MONSTROS luta_candeeiro foto 31 fps 12 vertices 5624 desenho 1047us, 6 soltos, 0 formas
-MONSTROS luta_candeeiro foto 32 fps 9 vertices 5624 desenho 992us, 9 soltos, 0 formas
-MONSTROS luta_candeeiro 2600 candeeiro ato 0 vida 157/480 y 57 mar 63 custo 304us tick 10.1ms jogador 1768, 63, -15 vida 20
-MONSTROS luta_candeeiro foto 33 fps 14 vertices 5624 desenho 853us, 0 soltos, 0 formas
-MONSTROS luta_candeeiro 2700 candeeiro ato 0 vida 157/480 y 57 mar 63 custo 536us tick 10.2ms jogador 1767, 63, -17 vida 20
-MONSTROS luta_candeeiro fim da luta: vida 156.60002 golpes 0 flechas certeiras 44 danos no jogador 31.968006 mortes 0 quedas no mar 0
+MONSTROS luta_candeeiro ato 2 -> 0 a 15 blocos, vida dele 167
+MONSTROS luta_candeeiro foto 18 fps 10 vertices 5624 desenho 5650us, 603 soltos, 1 formas
+MONSTROS luta_candeeiro 1600 candeeiro ato 0 vida 151/480 y 56 mar 64 custo 124us tick 16.9ms jogador 1863, 67, -87 vida 20
+MONSTROS luta_candeeiro ato 0 -> 4 a 13 blocos, vida dele 144
+MONSTROS luta_candeeiro ato 4 -> 3 a 12 blocos, vida dele 119
+MONSTROS luta_candeeiro foto 19 fps 8 vertices 5624 desenho 12276us, 883 soltos, 0 formas
+MONSTROS luta_candeeiro 1700 candeeiro ato 3 vida 97/480 y 60 mar 62 custo 120us tick 17.1ms jogador 1851, 67, -92 vida 20
+MONSTROS luta_candeeiro ato 3 -> 0 a 12 blocos, vida dele 90
+MONSTROS luta_candeeiro ato 0 -> 3 a 14 blocos, vida dele 83
+MONSTROS luta_candeeiro foto 20 fps 12 vertices 5624 desenho 21749us, 900 soltos, 0 formas
+MONSTROS luta_candeeiro ato 3 -> 0 a 26 blocos, vida dele 65
+MONSTROS luta_candeeiro 1800 candeeiro ato 0 vida 65/480 y 58 mar 61 custo 113us tick 17.4ms jogador 1853, 63, -99 vida 20
+MONSTROS luta_candeeiro foto 21 fps 6 vertices 5624 desenho 8879us, 1029 soltos, 0 formas
+MONSTROS luta_candeeiro foto 22 fps 7 vertices 5624 desenho 14074us, 1050 soltos, 0 formas
+MONSTROS luta_candeeiro 1900 candeeiro ato 0 vida 50/480 y 59 mar 65 custo 139us tick 14.0ms jogador 1853, 64, -101 vida 20
+MONSTROS luta_candeeiro foto 23 fps 7 vertices 5624 desenho 8079us, 892 soltos, 0 formas
+MONSTROS luta_candeeiro ato 0 -> 4 a 12 blocos, vida dele 29
+MONSTROS luta_candeeiro ato 4 -> 3 a 13 blocos, vida dele 7
+MONSTROS luta_candeeiro ato 3 -> 9 a 14 blocos, vida dele 1
+MONSTROS luta_candeeiro 2000 candeeiro ato 9 vida 1/480 y 59 mar 64 custo 182us tick 16.6ms jogador 1854, 59, -101 vida 20
+MONSTROS luta_candeeiro foto 24 fps 9 vertices 5624 desenho 3235us, 595 soltos, 0 formas
+MONSTROS luta_candeeiro foto 25 fps 9 vertices 3424 desenho 11866us, 113 soltos, 0 formas
+MONSTROS luta_candeeiro 2100 candeeiro ato 9 vida 1/480 y 60 mar 63 custo 135us tick 16.1ms jogador 1851, 62, -99 vida 20
+MONSTROS luta_candeeiro foto 26 fps 8 vertices 3424 desenho 28949us, 51 soltos, 0 formas
+MONSTROS luta_candeeiro 2200 candeeiro ato 9 vida 1/480 y 61 mar 64 custo 31us tick 14.3ms jogador 1847, 63, -102 vida 20
+MONSTROS luta_candeeiro foto 27 fps 5 vertices 3248 desenho 20048us, 32 soltos, 0 formas
+MONSTROS luta_candeeiro foto 28 fps 6 vertices 3248 desenho 5164us, 52 soltos, 0 formas
+MONSTROS luta_candeeiro 2300 candeeiro ato 9 vida 1/480 y 60 mar 63 custo 34us tick 10.3ms jogador 1845, 63, -104 vida 20
+MONSTROS luta_candeeiro foto 29 fps 6 vertices 2896 desenho 22624us, 66 soltos, 0 formas
+MONSTROS luta_candeeiro 2400 candeeiro ato 9 vida 1/480 y 60 mar 63 custo 76us tick 10.7ms jogador 1843, 62, -106 vida 20
+MONSTROS luta_candeeiro foto 30 fps 8 vertices 2896 desenho 16881us, 49 soltos, 0 formas
+MONSTROS luta_candeeiro 2500 candeeiro ato 9 vida 1/480 y 60 mar 62 custo 45us tick 11.3ms jogador 1842, 62, -108 vida 20
+MONSTROS luta_candeeiro foto 31 fps 7 vertices 2368 desenho 10642us, 46 soltos, 0 formas
+MONSTROS luta_candeeiro foto 32 fps 10 vertices 1840 desenho 18715us, 58 soltos, 0 formas
+MONSTROS luta_candeeiro 2600 candeeiro ato 9 vida 1/480 y 60 mar 63 custo 4us tick 10.2ms jogador 1842, 62, -109 vida 20
+MONSTROS luta_candeeiro foto 33 fps 11 vertices 1840 desenho 11255us, 36 soltos, 0 formas
+MONSTROS luta_candeeiro 2700 candeeiro ato 9 vida 1/480 y 61 mar 63 custo 3us tick 9.6ms jogador 1842, 63, -109 vida 20
+MONSTROS luta_candeeiro fim da luta: vida 1.0 golpes 58 flechas certeiras 66 danos no jogador 48.160007 mortes 0 quedas no mar 1
