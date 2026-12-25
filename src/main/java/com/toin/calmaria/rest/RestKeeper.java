@@ -191,7 +191,8 @@ public final class RestKeeper {
                 var busy=Sea.get().busy(level,ship);
                 if(busy!=null) { wake(ship,busy); continue; }
                 // Nobody sees what a wave does to a ship far out, so she sleeps through it.
-                if(b.rest==ShipRest.AFLOAT && Sea.get().rough(level,ship.boundingBox())) { wake(ship,"mar grosso"); continue; }
+                var rough=b.rest==ShipRest.AFLOAT?Sea.get().rough(level,ship.boundingBox()):null;
+                if(rough!=null) { wake(ship,rough); continue; }
             }
         }
         for(var mover:ships) {
@@ -257,8 +258,8 @@ public final class RestKeeper {
         if(Math.abs(b.watch.sink)>.6) return no(b,"subindo ou descendo");
         var busy=Sea.get().busy(level,ship);
         if(busy!=null) return no(b,busy);
-        if(Tide.near(level,ship,Settings.swayDistance()) && Sea.get().rough(level,ship.boundingBox())) return no(b,"mar grosso");
-        return true;
+        var rough=Tide.near(level,ship,Settings.swayDistance())?Sea.get().rough(level,ship.boundingBox()):null;
+        return rough==null || no(b,rough);
     }
     private static boolean no(Berth b,String why) { b.why=why; return false; }
     private void consider(Berth b,PhysicsPipeline pipeline,long now) {

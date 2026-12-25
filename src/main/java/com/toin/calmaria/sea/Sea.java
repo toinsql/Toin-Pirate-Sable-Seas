@@ -13,8 +13,8 @@ public interface Sea {
     double height(ServerLevel level,double x,double z);
     /** Why this ship has to stay awake whatever it does, or null. */
     String busy(ServerLevel level,ServerSubLevel ship);
-    /** Whether something is going on in the water around here that a resting ship could not follow. */
-    boolean rough(ServerLevel level,BoundingBox3dc box);
+    /** What is going on in the water around here that a resting ship could not follow, or null. */
+    String rough(ServerLevel level,BoundingBox3dc box);
 
     /** Ships on the other end of ropes that only this sea knows. */
     default List<ServerSubLevel> tied(ServerSubLevel ship) { return List.of(); }
@@ -22,7 +22,7 @@ public interface Sea {
     Sea FLAT=new Sea() {
         @Override public double height(ServerLevel level,double x,double z) { return Double.NaN; }
         @Override public String busy(ServerLevel level,ServerSubLevel ship) { return null; }
-        @Override public boolean rough(ServerLevel level,BoundingBox3dc box) { return false; }
+        @Override public String rough(ServerLevel level,BoundingBox3dc box) { return null; }
     };
     final class Holder {
         private static Sea sea;
@@ -38,6 +38,6 @@ public interface Sea {
     final class Closed implements Sea {
         @Override public double height(ServerLevel level,double x,double z) { return Double.NaN; }
         @Override public String busy(ServerLevel level,ServerSubLevel ship) { return "Sable Seas diferente"; }
-        @Override public boolean rough(ServerLevel level,BoundingBox3dc box) { return true; }
+        @Override public String rough(ServerLevel level,BoundingBox3dc box) { return "Sable Seas diferente"; }
     }
 }
