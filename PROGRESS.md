@@ -4,8 +4,9 @@
 
 Em `navios-tripulados`, com o merge de `frota-npc` (`0f7008b`, que já trazia `manobras-e-velas` `2af41d9`) e de `agua-viva` (`137e293`). [Como as partes reagem, medidas e limites](docs/notes/JUNCAO.md#013-0-frota-manobras-e-água-viva).
 
-- Capitão de NPC põe a proa ou a popa na vaga que a pancada de um monstro ou de uma explosão levanta (`SeaPilot.slap`), com ordem própria nos dois idiomas. Não vale ancorado nem amarrando.
+- Capitão de NPC põe a proa ou a popa na vaga que a pancada de um monstro ou de uma explosão levanta (`SeaPilot.slap`), com ordem própria nos dois idiomas. Não vale ancorado nem amarrando, e quem está atirando só larga a bordada por vaga grande.
 - Casco pequeno salta menos da crista da onda gigante: `NavalPhysics.spray` freia mais quem já saiu inteiro da água. Atrás da crista o mar cai mais rápido que o navio, então ainda há saltos de até 8 blocos.
+- A onda gigante é desenhada inteira até 12 blocos da borda da distância de visão. Antes baixava 32 blocos antes, e navio longe parecia no ar.
 - Com muito navio perto, os que mexem a água são os 16 mais próximos de algum jogador, e não os primeiros da lista.
 - Casco com água no porão e fora do mar dividia por zero na conta do empurrão da água viva.
 - `DeckMap.settle` olha primeiro a própria célula do marinheiro e descarta as longe demais antes de ler blocos.
