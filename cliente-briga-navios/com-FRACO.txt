@@ -1,0 +1,610 @@
+Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
+LEVE com-FRACO menu em 11342 ms desde a primeira classe
+LEVE com-FRACO perfil FRACO
+LEVE com-FRACO memoria no menu heap 808.1 MB, fora 263.7 MB, buffers 10.8 MB, processo 2340 MB
+LEVE com-FRACO memoria no menu objetos do mod 61K; maiores [[B 238764K, [Ljava.lang.Object; 83861K, [I 52470K, java.lang.String 21754K, java.util.HashMap$Node 17851K, com.google.common.collect.ImmutableMapEntry 15803K, net.minecraft.client.renderer.block.model.multipart.KeyValueCondition$$Lambda/0x00007f0a11a24900 15791K, net.minecraft.world.phys.shapes.SubShape 15698K, net.minecraft.client.renderer.block.model.BakedQuad 13686K, [Ljdk.internal.vm.FillerElement; 13010K, [D 12649K, java.util.ArrayList 12496K, it.unimi.dsi.fastutil.longs.Long2ObjectArrayMap 12421K, [F 12189K]
+LEVE com-FRACO texturas do mod 0.0 MB de 57.8 MB; []
+LEVE pedacos de navio pedidos 16, desenhados 16, refeitos 39, adiados 145
+LEVE pedacos de navio pedidos 20, desenhados 9, refeitos 43, adiados 149
+LEVE pedacos de navio pedidos 11, desenhados 11, refeitos 47, adiados 170
+LEVE pedacos de navio pedidos 11, desenhados 11, refeitos 50, adiados 264
+LEVE pedacos de navio pedidos 11, desenhados 11, refeitos 58, adiados 385
+LEVE pedacos de navio pedidos 11, desenhados 5, refeitos 63, adiados 539
+LEVE com-FRACO medida briga.cercado {"fios_ms_por_s":{"Chunk Render Task Executor N":53.949,"Download-N":4.897,"Flywheel Task Executor N":5.807,"IO-Worker-N":23.046,"JFR Recorder Thread":1.178,"Netty Local Client IO N":11.482,"Netty Server IO N":22.56,"Render thread":421.063,"Sable Seas ocean prefetch":12.007,"Sable Seas ocean sampler":5.5,"Sable Seas rigging":3.293,"Sable Seas surf":5.467,"Sable Seas water":106.535,"Server thread":368.757,"Sound engine":19.483,"Worker-Main-N":528.61,"sableseas-hull-interior":16.921},"gc_ms_por_s":12.021,"pixels_mil":2122.057,"processo_nucleos":3.804,"quadro_cpu_med":65.031,"quadro_cpu_media":70.401,"quadro_cpu_p95":119.93,"quadro_kb":1323.495,"quadro_tela_med":228.679,"quadro_tela_p95":823.145,"quadros":110,"segundo_a_60fps_ms":4466.543,"segundos":38.766,"servidor_kb":2820.004,"servidor_max":1134.554,"servidor_med":39.759,"servidor_p95":104.327,"servidor_tiques":600,"tique_cpu_med":9.518,"tique_cpu_media":12.125,"tique_cpu_p95":25.42,"tique_kb":2662.877,"tiques":645,"vertices_mil":947.332}
+LEVE com-FRACO parte briga.cercado quadro amostras 346, do mod 38.4% = 27.062 ms
+LEVE com-FRACO perfil briga.cercado quadro de_quem 49.1% 34.590 driver
+LEVE com-FRACO perfil briga.cercado quadro de_quem 30.9% 21.771 sableseas
+LEVE com-FRACO perfil briga.cercado quadro de_quem 10.1% 7.121 minecraft
+LEVE com-FRACO perfil briga.cercado quadro de_quem 3.8% 2.645 net.caffeinemc.mods
+LEVE com-FRACO perfil briga.cercado quadro de_quem 1.7% 1.221 dev.ryanhcode.sable
+LEVE com-FRACO perfil briga.cercado quadro de_quem 1.2% 0.814 foundry.veil.api
+LEVE com-FRACO perfil briga.cercado quadro de_quem 0.6% 0.407 org.spongepowered.asm
+LEVE com-FRACO perfil briga.cercado quadro de_quem 0.6% 0.407 net.neoforged.bus
+LEVE com-FRACO perfil briga.cercado quadro de_quem 0.6% 0.407 foundry.veil.impl
+LEVE com-FRACO perfil briga.cercado quadro de_quem 0.6% 0.407 cpw.mods.niofs
+LEVE com-FRACO perfil briga.cercado quadro de_quem 0.3% 0.203 io.netty.buffer
+LEVE com-FRACO perfil briga.cercado quadro de_quem 0.3% 0.203 org.objectweb.asm
+LEVE com-FRACO perfil briga.cercado quadro entrada 27.5% 19.330 0x00007f0a1144d940.accept
+LEVE com-FRACO perfil briga.cercado quadro entrada 5.2% 3.662 RigRenderer.render
+LEVE com-FRACO perfil briga.cercado quadro entrada 1.7% 1.221 0x00007f0a1145af78.accept
+LEVE com-FRACO perfil briga.cercado quadro entrada 1.2% 0.814 AnchorRenderer.render
+LEVE com-FRACO perfil briga.cercado quadro entrada 1.2% 0.814 FixtureRenderer.render
+LEVE com-FRACO perfil briga.cercado quadro entrada 0.6% 0.407 RigEntity.loadAdditional
+LEVE com-FRACO perfil briga.cercado quadro entrada 0.3% 0.203 0x00007f0a1130c370.accept
+LEVE com-FRACO perfil briga.cercado quadro entrada 0.3% 0.203 ~Camera.injectWaveFluidInCamera
+LEVE com-FRACO perfil briga.cercado quadro entrada 0.3% 0.203 0x00007f0a11405a68.accept
+LEVE com-FRACO perfil briga.cercado quadro entrada 0.3% 0.203 0x00007f0a11466b28.accept
+LEVE com-FRACO perfil briga.cercado quadro metodo 2.9% 2.035 HullWaveContact.stamp
+LEVE com-FRACO perfil briga.cercado quadro metodo 2.0% 1.424 HullWaveContact.contactDistance
+LEVE com-FRACO perfil briga.cercado quadro metodo 1.7% 1.221 HullQuadClip.clip
+LEVE com-FRACO perfil briga.cercado quadro metodo 1.4% 1.017 HullQuadClip.subtractPlanes
+LEVE com-FRACO perfil briga.cercado quadro metodo 1.4% 1.017 GerstnerOcean.solveRestCoordinates
+LEVE com-FRACO perfil briga.cercado quadro metodo 1.4% 1.017 RenderedOceanSurface.rawHeightAt
+LEVE com-FRACO perfil briga.cercado quadro metodo 1.2% 0.814 HullQuadClip.distance
+LEVE com-FRACO perfil briga.cercado quadro metodo 1.2% 0.814 HullTransformMath.worldToLocal
+LEVE com-FRACO perfil briga.cercado quadro metodo 1.2% 0.814 AnchorRenderer.render
+LEVE com-FRACO perfil briga.cercado quadro metodo 1.2% 0.814 OceanRenderer.renderOcean
+LEVE com-FRACO perfil briga.cercado quadro metodo 0.9% 0.610 HullWaveContact.stampViews
+LEVE com-FRACO perfil briga.cercado quadro metodo 0.9% 0.610 RigRenderer.render
+LEVE com-FRACO perfil briga.cercado quadro metodo 0.6% 0.407 RigLayout.yard
+LEVE com-FRACO perfil briga.cercado quadro metodo 0.6% 0.407 FloodIngressRenderer.openings
+LEVE com-FRACO perfil briga.cercado quadro metodo 0.6% 0.407 HullClippedQuadConsumer.emitVertex
+LEVE com-FRACO perfil briga.cercado quadro metodo 0.6% 0.407 DeckWheelRenderer.draw
+LEVE com-FRACO perfil briga.cercado quadro metodo 0.6% 0.407 GerstnerOcean.computeAmbientFoam
+LEVE com-FRACO perfil briga.cercado quadro metodo 0.6% 0.407 RenderedOceanSurface.highest
+LEVE com-FRACO perfil briga.cercado quadro metodo 0.6% 0.407 HullSurfaceMask.interpolate
+LEVE com-FRACO perfil briga.cercado quadro metodo 0.6% 0.407 RigBrush.seen
+LEVE com-FRACO perfil briga.cercado quadro metodo 0.6% 0.407 HullTransformMath.localToWorld
+LEVE com-FRACO perfil briga.cercado quadro metodo 0.3% 0.203 OceanRenderer.sampleSea
+LEVE com-FRACO perfil briga.cercado quadro metodo 0.3% 0.203 RigMotion.update
+LEVE com-FRACO perfil briga.cercado quadro metodo 0.3% 0.203 RigBrush.inverse
+LEVE com-FRACO perfil briga.cercado quadro metodo 0.3% 0.203 HullInteriorMap$BoxGrid.column
+LEVE com-FRACO perfil briga.cercado quadro metodo 0.3% 0.203 HullWaveContact.reachable
+LEVE com-FRACO perfil briga.cercado quadro metodo 0.3% 0.203 RigEntity.loadAdditional
+LEVE com-FRACO perfil briga.cercado quadro metodo 0.3% 0.203 RigEntity.foreAft
+LEVE com-FRACO perfil briga.cercado quadro metodo 0.3% 0.203 StudSail.draw
+LEVE com-FRACO perfil briga.cercado quadro metodo 0.3% 0.203 HullWaveContact.bounds
+LEVE com-FRACO perfil briga.cercado quadro metodo 0.3% 0.203 OceanRenderer.stormFoam
+LEVE com-FRACO perfil briga.cercado quadro metodo 0.3% 0.203 GerstnerOcean.getWarpedX
+LEVE com-FRACO perfil briga.cercado quadro metodo 0.3% 0.203 FoamField.sampleGrid
+LEVE com-FRACO perfil briga.cercado quadro metodo 0.3% 0.203 FittingRenderer.draw
+LEVE com-FRACO perfil briga.cercado quadro ponta 22.3% 15.667 GL32C.nglMultiDrawElementsBaseVertex
+LEVE com-FRACO perfil briga.cercado quadro ponta 9.2% 6.511 GL44C.nglClearTexImage
+LEVE com-FRACO perfil briga.cercado quadro ponta 6.6% 4.680 GL11C.glDrawArrays
+LEVE com-FRACO perfil briga.cercado quadro ponta 4.0% 2.849 GL11C.nglDrawElements
+LEVE com-FRACO perfil briga.cercado quadro ponta 4.0% 2.849 GL30C.glBlitFramebuffer
+LEVE com-FRACO perfil briga.cercado quadro ponta 2.6% 1.831 HullWaveContact.stamp
+LEVE com-FRACO perfil briga.cercado quadro ponta 2.0% 1.424 HullWaveContact.contactDistance
+LEVE com-FRACO perfil briga.cercado quadro ponta 1.7% 1.221 HullQuadClip.clip
+LEVE com-FRACO perfil briga.cercado quadro ponta 1.4% 1.017 HullQuadClip.subtractPlanes
+LEVE com-FRACO perfil briga.cercado quadro ponta 1.2% 0.814 ParticleEngine.render
+LEVE com-FRACO perfil briga.cercado quadro ponta 1.2% 0.814 HullTransformMath.worldToLocal
+LEVE com-FRACO perfil briga.cercado quadro ponta 1.2% 0.814 HullQuadClip.distance
+LEVE com-FRACO perfil briga.cercado quadro ponta 1.2% 0.814 GerstnerOcean.solveRestCoordinates
+LEVE com-FRACO perfil briga.cercado quadro ponta 1.2% 0.814 RenderedOceanSurface.rawHeightAt
+LEVE com-FRACO parte briga.cercado sableseas-hull-interior amostras 36, do mod 100.0% = 0.000 ms
+LEVE com-FRACO perfil briga.cercado sableseas-hull-interior de_quem 100.0% 0.000 sableseas
+LEVE com-FRACO perfil briga.cercado sableseas-hull-interior entrada 100.0% 0.000 0x00007f0a120ec850.run
+LEVE com-FRACO perfil briga.cercado sableseas-hull-interior metodo 27.8% 0.000 HullInteriorMap.compute
+LEVE com-FRACO perfil briga.cercado sableseas-hull-interior metodo 25.0% 0.000 HullInteriorManager.lambda$compute$2
+LEVE com-FRACO perfil briga.cercado sableseas-hull-interior metodo 11.1% 0.000 HullInteriorMap.<init>
+LEVE com-FRACO perfil briga.cercado sableseas-hull-interior metodo 11.1% 0.000 HullCavities.resolve
+LEVE com-FRACO perfil briga.cercado sableseas-hull-interior metodo 8.3% 0.000 HullInteriorMap.mergeShapeBoxes
+LEVE com-FRACO perfil briga.cercado sableseas-hull-interior metodo 5.6% 0.000 0x00007f0a120ecc80.isSolid
+LEVE com-FRACO perfil briga.cercado sableseas-hull-interior metodo 2.8% 0.000 HullInteriorMap.buildRenderBoxes
+LEVE com-FRACO perfil briga.cercado sableseas-hull-interior metodo 2.8% 0.000 HullCavities$Cell.<init>
+LEVE com-FRACO perfil briga.cercado sableseas-hull-interior metodo 2.8% 0.000 HullInteriorMap.enqueueOpen
+LEVE com-FRACO perfil briga.cercado sableseas-hull-interior metodo 2.8% 0.000 HullInteriorMap.includeSealedCells
+LEVE com-FRACO perfil briga.cercado sableseas-hull-interior ponta 27.8% 0.000 HullInteriorMap.compute
+LEVE com-FRACO perfil briga.cercado sableseas-hull-interior ponta 11.1% 0.000 HullInteriorManager.lambda$compute$2
+LEVE com-FRACO perfil briga.cercado sableseas-hull-interior ponta 11.1% 0.000 HullInteriorMap.<init>
+LEVE com-FRACO perfil briga.cercado sableseas-hull-interior ponta 11.1% 0.000 BitSet.get
+LEVE com-FRACO perfil briga.cercado sableseas-hull-interior ponta 5.6% 0.000 0x00007f0a120ecc80.isSolid
+LEVE com-FRACO perfil briga.cercado sableseas-hull-interior ponta 5.6% 0.000 HullCavities.resolve
+LEVE com-FRACO perfil briga.cercado sableseas-hull-interior ponta 2.8% 0.000 0x00007f0a104f92b0.compare
+LEVE com-FRACO perfil briga.cercado sableseas-hull-interior ponta 2.8% 0.000 HullInteriorMap.buildRenderBoxes
+LEVE com-FRACO perfil briga.cercado sableseas-hull-interior ponta 2.8% 0.000 Comparator.lambda$comparingDouble$8dcf42ea$1
+LEVE com-FRACO perfil briga.cercado sableseas-hull-interior ponta 2.8% 0.000 BitSet.set
+LEVE com-FRACO perfil briga.cercado sableseas-hull-interior ponta 2.8% 0.000 ImmutableCollections$MapN.probe
+LEVE com-FRACO perfil briga.cercado sableseas-hull-interior ponta 2.8% 0.000 HashMap.getNode
+LEVE com-FRACO perfil briga.cercado sableseas-hull-interior ponta 2.8% 0.000 Comparator.comparingDouble
+LEVE com-FRACO perfil briga.cercado sableseas-hull-interior ponta 2.8% 0.000 ImmutableCollections$ListN.get
+LEVE com-FRACO parte briga.cercado servidor amostras 521, do mod 55.1% = 28.278 ms
+LEVE com-FRACO perfil briga.cercado servidor de_quem 43.0% 22.071 minecraft
+LEVE com-FRACO perfil briga.cercado servidor de_quem 35.9% 18.425 sableseas
+LEVE com-FRACO perfil briga.cercado servidor de_quem 16.5% 8.474 dev.ryanhcode.sable
+LEVE com-FRACO perfil briga.cercado servidor de_quem 1.7% 0.887 io.netty.channel
+LEVE com-FRACO perfil briga.cercado servidor de_quem 1.2% 0.591 net.neoforged.neoforge
+LEVE com-FRACO perfil briga.cercado servidor de_quem 0.4% 0.197 rbasamoyai.createbigcannons.munitions
+LEVE com-FRACO perfil briga.cercado servidor de_quem 0.4% 0.197 com.simibubi.create
+LEVE com-FRACO perfil briga.cercado servidor de_quem 0.2% 0.099 org.apache.commons
+LEVE com-FRACO perfil briga.cercado servidor de_quem 0.2% 0.099 net.neoforged.bus
+LEVE com-FRACO perfil briga.cercado servidor de_quem 0.2% 0.099 driver
+LEVE com-FRACO perfil briga.cercado servidor de_quem 0.2% 0.099 org.spongepowered.asm
+LEVE com-FRACO perfil briga.cercado servidor de_quem 0.2% 0.099 rbasamoyai.ritchiesprojectilelib.chunkloading
+LEVE com-FRACO perfil briga.cercado servidor entrada 23.6% 12.119 0x00007f0a1146fa78.accept
+LEVE com-FRACO perfil briga.cercado servidor entrada 13.2% 6.799 0x00007f0a112f86b0.accept
+LEVE com-FRACO perfil briga.cercado servidor entrada 8.6% 4.434 0x00007f0a1148af78.accept
+LEVE com-FRACO perfil briga.cercado servidor entrada 3.1% 1.576 0x00007f0a113cdea0.accept
+LEVE com-FRACO perfil briga.cercado servidor entrada 2.7% 1.379 ~Entity.injectDynamicOceanFluidPhysics
+LEVE com-FRACO perfil briga.cercado servidor entrada 0.6% 0.296 0x00007f0a113ce300.accept
+LEVE com-FRACO perfil briga.cercado servidor entrada 0.6% 0.296 0x00007f0a1130a7a0.accept
+LEVE com-FRACO perfil briga.cercado servidor entrada 0.6% 0.296 0x00007f0a114889d8.accept
+LEVE com-FRACO perfil briga.cercado servidor entrada 0.4% 0.197 0x00007f0a120d2f58.tick
+LEVE com-FRACO perfil briga.cercado servidor entrada 0.4% 0.197 ~Entity.injectDynamicOceanIsEyeInFluid
+LEVE com-FRACO perfil briga.cercado servidor entrada 0.4% 0.197 ~LivingEntity.injectWaveHydrodynamics
+LEVE com-FRACO perfil briga.cercado servidor entrada 0.2% 0.099 ~LivingEntity.injectCaptureAirborneState
+LEVE com-FRACO perfil briga.cercado servidor entrada 0.2% 0.099 ~Entity.injectDynamicOceanIsInWater
+LEVE com-FRACO perfil briga.cercado servidor entrada 0.2% 0.099 RigEntity.getUpdatePacket
+LEVE com-FRACO perfil briga.cercado servidor entrada 0.2% 0.099 ~LivingEntity.trackWaterEntry
+LEVE com-FRACO perfil briga.cercado servidor entrada 0.2% 0.099 ~ServerLevel.beachChanged
+LEVE com-FRACO perfil briga.cercado servidor metodo 3.8% 1.971 CoastalWaveField$State.flags
+LEVE com-FRACO perfil briga.cercado servidor metodo 3.5% 1.774 Navigation.tick
+LEVE com-FRACO perfil briga.cercado servidor metodo 3.3% 1.675 Hydrostatics.project
+LEVE com-FRACO perfil briga.cercado servidor metodo 2.3% 1.182 ShipFloodManager$ShipFlood.lambda$new$0
+LEVE com-FRACO perfil briga.cercado servidor metodo 1.7% 0.887 ~Entity.injectDynamicOceanFluidPhysics
+LEVE com-FRACO perfil briga.cercado servidor metodo 1.7% 0.887 DeckMap.foot
+LEVE com-FRACO perfil briga.cercado servidor metodo 1.7% 0.887 LiveWater.bed
+LEVE com-FRACO perfil briga.cercado servidor metodo 1.5% 0.788 CoastalWaveField.scanBlocks
+LEVE com-FRACO perfil briga.cercado servidor metodo 1.2% 0.591 ShipFloodManager.syncNearby
+LEVE com-FRACO perfil briga.cercado servidor metodo 1.2% 0.591 SeaField.at
+LEVE com-FRACO perfil briga.cercado servidor metodo 1.2% 0.591 HullShape.<init>
+LEVE com-FRACO perfil briga.cercado servidor metodo 1.2% 0.591 Sailor.hold
+LEVE com-FRACO perfil briga.cercado servidor metodo 1.2% 0.591 FloodGrid.step
+LEVE com-FRACO perfil briga.cercado servidor metodo 1.0% 0.493 FixtureMotion.broadcast
+LEVE com-FRACO perfil briga.cercado servidor metodo 1.0% 0.493 Hydrostatics.bricks
+LEVE com-FRACO perfil briga.cercado servidor metodo 1.0% 0.493 WaterGrid.spread
+LEVE com-FRACO perfil briga.cercado servidor metodo 1.0% 0.493 CoastalWaveField.dependencies
+LEVE com-FRACO perfil briga.cercado servidor metodo 1.0% 0.493 NavalPhysics.tick
+LEVE com-FRACO perfil briga.cercado servidor metodo 0.8% 0.394 SeaField.mix
+LEVE com-FRACO perfil briga.cercado servidor metodo 0.8% 0.394 Ballistics.fly
+LEVE com-FRACO perfil briga.cercado servidor metodo 0.6% 0.296 OceanEnvironment.isLoaded
+LEVE com-FRACO perfil briga.cercado servidor metodo 0.6% 0.296 DeckMap.hatch
+LEVE com-FRACO perfil briga.cercado servidor metodo 0.6% 0.296 CoastalWaveField.build
+LEVE com-FRACO perfil briga.cercado servidor metodo 0.6% 0.296 Navigation.projectileFlight
+LEVE com-FRACO perfil briga.cercado servidor metodo 0.6% 0.296 SheetTool.anchor
+LEVE com-FRACO perfil briga.cercado servidor metodo 0.6% 0.296 Gangway.ledges
+LEVE com-FRACO perfil briga.cercado servidor metodo 0.6% 0.296 FloodGrid.tilt
+LEVE com-FRACO perfil briga.cercado servidor metodo 0.4% 0.197 SableSubLevelHandler.refreshInteriorQuery
+LEVE com-FRACO perfil briga.cercado servidor metodo 0.4% 0.197 OceanEnvironment.scan
+LEVE com-FRACO perfil briga.cercado servidor metodo 0.4% 0.197 HullInteriorMap.minX
+LEVE com-FRACO perfil briga.cercado servidor metodo 0.4% 0.197 SeaField.wave
+LEVE com-FRACO perfil briga.cercado servidor metodo 0.4% 0.197 WaterGrid.find
+LEVE com-FRACO perfil briga.cercado servidor metodo 0.4% 0.197 HullInteriorManager.snapshot
+LEVE com-FRACO perfil briga.cercado servidor metodo 0.4% 0.197 SurfServer.read
+LEVE com-FRACO perfil briga.cercado servidor ponta 8.4% 4.335 Rapier3D.step
+LEVE com-FRACO perfil briga.cercado servidor ponta 4.0% 2.069 ServerChunkCache.tickChunks
+LEVE com-FRACO perfil briga.cercado servidor ponta 1.7% 0.887 Navigation.tick
+LEVE com-FRACO perfil briga.cercado servidor ponta 1.7% 0.887 EventFD.set0
+LEVE com-FRACO perfil briga.cercado servidor ponta 1.5% 0.788 DistanceManager.purgeStaleTickets
+LEVE com-FRACO perfil briga.cercado servidor ponta 1.5% 0.788 Long2ObjectLinkedOpenHashMap.get
+LEVE com-FRACO perfil briga.cercado servidor ponta 1.5% 0.788 ArrayList$Itr.hasNext
+LEVE com-FRACO perfil briga.cercado servidor ponta 1.3% 0.690 ChunkPos.asLong
+LEVE com-FRACO perfil briga.cercado servidor ponta 1.3% 0.690 CoastalWaveField$State.flags
+LEVE com-FRACO perfil briga.cercado servidor ponta 1.3% 0.690 Long2FloatOpenHashMap.containsKey
+LEVE com-FRACO perfil briga.cercado servidor ponta 1.2% 0.591 Hydrostatics.project
+LEVE com-FRACO perfil briga.cercado servidor ponta 1.2% 0.591 Level.dimensionType
+LEVE com-FRACO perfil briga.cercado servidor ponta 1.2% 0.591 FloodGrid.step
+LEVE com-FRACO perfil briga.cercado servidor ponta 1.0% 0.493 PalettedContainer.get
+LEVE com-FRACO parte briga.cercado tique amostras 320, do mod 52.2% = 6.328 ms
+LEVE com-FRACO perfil briga.cercado tique de_quem 50.0% 6.062 minecraft
+LEVE com-FRACO perfil briga.cercado tique de_quem 35.9% 4.357 sableseas
+LEVE com-FRACO perfil briga.cercado tique de_quem 8.4% 1.023 dev.ryanhcode.sable
+LEVE com-FRACO perfil briga.cercado tique de_quem 0.9% 0.114 net.neoforged.bus
+LEVE com-FRACO perfil briga.cercado tique de_quem 0.9% 0.114 net.createmod.catnip
+LEVE com-FRACO perfil briga.cercado tique de_quem 0.6% 0.076 dev.engine_room.flywheel
+LEVE com-FRACO perfil briga.cercado tique de_quem 0.3% 0.038 org.apache.commons
+LEVE com-FRACO perfil briga.cercado tique de_quem 0.3% 0.038 rbasamoyai.createbigcannons.CBCClientNeoForge
+LEVE com-FRACO perfil briga.cercado tique de_quem 0.3% 0.038 rbasamoyai.createbigcannons.effects
+LEVE com-FRACO perfil briga.cercado tique de_quem 0.3% 0.038 rbasamoyai.ritchiesprojectilelib.effects
+LEVE com-FRACO perfil briga.cercado tique de_quem 0.3% 0.038 org.spongepowered.asm
+LEVE com-FRACO perfil briga.cercado tique de_quem 0.3% 0.038 com.tterrag.registrate
+LEVE com-FRACO perfil briga.cercado tique entrada 27.5% 3.334 0x00007f0a114698b8.accept
+LEVE com-FRACO perfil briga.cercado tique entrada 9.7% 1.175 ~ClientLevel.plainWater
+LEVE com-FRACO perfil briga.cercado tique entrada 4.7% 0.568 ~Entity.injectDynamicOceanFluidPhysics
+LEVE com-FRACO perfil briga.cercado tique entrada 2.8% 0.341 0x00007f0a113d1d40.accept
+LEVE com-FRACO perfil briga.cercado tique entrada 1.9% 0.227 0x00007f0a113d1880.accept
+LEVE com-FRACO perfil briga.cercado tique entrada 1.6% 0.189 ~Level.oceanWaveFluidState
+LEVE com-FRACO perfil briga.cercado tique entrada 1.3% 0.152 0x00007f0a1130c140.accept
+LEVE com-FRACO perfil briga.cercado tique entrada 0.6% 0.076 ~Entity.injectDynamicOceanIsInWater
+LEVE com-FRACO perfil briga.cercado tique entrada 0.6% 0.076 0x00007f0a1146fa78.accept
+LEVE com-FRACO perfil briga.cercado tique entrada 0.6% 0.076 ~LivingEntity.injectWaveHydrodynamics
+LEVE com-FRACO perfil briga.cercado tique entrada 0.3% 0.038 0x00007f0a120d2f58.tick
+LEVE com-FRACO perfil briga.cercado tique entrada 0.3% 0.038 ~Level.restingShips
+LEVE com-FRACO perfil briga.cercado tique entrada 0.3% 0.038 ~LivingEntity.trackWaterEntry
+LEVE com-FRACO perfil briga.cercado tique metodo 11.9% 1.440 WaterGrid.foam
+LEVE com-FRACO perfil briga.cercado tique metodo 7.2% 0.871 ~ClientLevel.plainWater
+LEVE com-FRACO perfil briga.cercado tique metodo 6.9% 0.834 TrailField.dab
+LEVE com-FRACO perfil briga.cercado tique metodo 1.9% 0.227 TrailField.cell
+LEVE com-FRACO perfil briga.cercado tique metodo 1.6% 0.189 ~Entity.injectDynamicOceanFluidPhysics
+LEVE com-FRACO perfil briga.cercado tique metodo 1.6% 0.189 LiveWater.bed
+LEVE com-FRACO perfil briga.cercado tique metodo 1.3% 0.152 MarineAudio.mix
+LEVE com-FRACO perfil briga.cercado tique metodo 1.3% 0.152 WaterGrid.crests
+LEVE com-FRACO perfil briga.cercado tique metodo 0.9% 0.114 ~Level.oceanWaveFluidState
+LEVE com-FRACO perfil briga.cercado tique metodo 0.9% 0.114 WaterBodies.keel
+LEVE com-FRACO perfil briga.cercado tique metodo 0.9% 0.114 HullInteriorManager.snapshot
+LEVE com-FRACO perfil briga.cercado tique metodo 0.9% 0.114 SurfColumns.window
+LEVE com-FRACO perfil briga.cercado tique metodo 0.9% 0.114 OceanEnvironment.isLoaded
+LEVE com-FRACO perfil briga.cercado tique metodo 0.9% 0.114 ~ClientLevel.skipEmptyBiomeAmbience
+LEVE com-FRACO perfil briga.cercado tique metodo 0.9% 0.114 ~ClientLevel.filterAmbientWater
+LEVE com-FRACO perfil briga.cercado tique metodo 0.6% 0.076 ClientFloodCache.get
+LEVE com-FRACO perfil briga.cercado tique metodo 0.6% 0.076 HullCrestMask.protects
+LEVE com-FRACO perfil briga.cercado tique metodo 0.6% 0.076 TrailField$Track.draw
+LEVE com-FRACO perfil briga.cercado tique metodo 0.6% 0.076 HullInteriorQuery.isDryInterior
+LEVE com-FRACO perfil briga.cercado tique metodo 0.6% 0.076 HullInteriorMap.excludesWater
+LEVE com-FRACO perfil briga.cercado tique metodo 0.6% 0.076 OceanEnvironment.scan
+LEVE com-FRACO perfil briga.cercado tique metodo 0.6% 0.076 0x00007f0a11fe9bc8.applyAsInt
+LEVE com-FRACO perfil briga.cercado tique metodo 0.3% 0.038 HullCrestMask.<init>
+LEVE com-FRACO perfil briga.cercado tique metodo 0.3% 0.038 GerstnerOcean.smoothSwell
+LEVE com-FRACO perfil briga.cercado tique metodo 0.3% 0.038 WaterBodies.gather
+LEVE com-FRACO perfil briga.cercado tique metodo 0.3% 0.038 HullInteriorQuery.floodIn
+LEVE com-FRACO perfil briga.cercado tique metodo 0.3% 0.038 HullInteriorQuery.floodAt
+LEVE com-FRACO perfil briga.cercado tique metodo 0.3% 0.038 DeckCinema.tick
+LEVE com-FRACO perfil briga.cercado tique metodo 0.3% 0.038 HullTransformMath.worldToLocal
+LEVE com-FRACO perfil briga.cercado tique metodo 0.3% 0.038 GerstnerOcean.getWaveHeightNoAlloc
+LEVE com-FRACO perfil briga.cercado tique metodo 0.3% 0.038 OceanEnvironment.getLevel
+LEVE com-FRACO perfil briga.cercado tique metodo 0.3% 0.038 LiveWater.ready
+LEVE com-FRACO perfil briga.cercado tique metodo 0.3% 0.038 OceanEnvironment.columns
+LEVE com-FRACO perfil briga.cercado tique metodo 0.3% 0.038 CalmHullWater.tick
+LEVE com-FRACO perfil briga.cercado tique ponta 11.6% 1.402 WaterGrid.foam
+LEVE com-FRACO perfil briga.cercado tique ponta 6.9% 0.834 TrailField.dab
+LEVE com-FRACO perfil briga.cercado tique ponta 2.8% 0.341 ParticleEngine.tickParticleList
+LEVE com-FRACO perfil briga.cercado tique ponta 2.5% 0.303 Particle.wrapMethod$bnp000$sable$moveWithSubLevels
+LEVE com-FRACO perfil briga.cercado tique ponta 2.5% 0.303 BlockCollisions.computeNext
+LEVE com-FRACO perfil briga.cercado tique ponta 2.2% 0.265 LevelChunk.getBlockState
+LEVE com-FRACO perfil briga.cercado tique ponta 1.9% 0.227 TrailField.cell
+LEVE com-FRACO perfil briga.cercado tique ponta 1.6% 0.189 PalettedContainer.get
+LEVE com-FRACO perfil briga.cercado tique ponta 1.3% 0.152 String.equals
+LEVE com-FRACO perfil briga.cercado tique ponta 1.3% 0.152 BoundingBox3d.<init>
+LEVE com-FRACO perfil briga.cercado tique ponta 1.3% 0.152 WaterGrid.crests
+LEVE com-FRACO perfil briga.cercado tique ponta 1.3% 0.152 Cursor3D.<init>
+LEVE com-FRACO perfil briga.cercado tique ponta 1.3% 0.152 Cursor3D.advance
+LEVE com-FRACO perfil briga.cercado tique ponta 1.3% 0.152 BlockBehaviour$BlockStateBase.getBlock
+LEVE com-FRACO parte briga.cercado Sable_Seas_water amostras 310, do mod 99.7% = 0.000 ms
+LEVE com-FRACO perfil briga.cercado Sable_Seas_water de_quem 99.7% 0.000 sableseas
+LEVE com-FRACO perfil briga.cercado Sable_Seas_water de_quem 0.3% 0.000 ?
+LEVE com-FRACO perfil briga.cercado Sable_Seas_water entrada 99.7% 0.000 0x00007f0a12116c40.run
+LEVE com-FRACO perfil briga.cercado Sable_Seas_water metodo 45.5% 0.000 WaterGrid.fill
+LEVE com-FRACO perfil briga.cercado Sable_Seas_water metodo 9.4% 0.000 WaterGrid.run
+LEVE com-FRACO perfil briga.cercado Sable_Seas_water metodo 6.1% 0.000 WaterGrid.soften
+LEVE com-FRACO perfil briga.cercado Sable_Seas_water metodo 5.2% 0.000 WaterGrid.flux
+LEVE com-FRACO perfil briga.cercado Sable_Seas_water metodo 4.8% 0.000 WaterBodies.draught
+LEVE com-FRACO perfil briga.cercado Sable_Seas_water metodo 4.8% 0.000 WaterGrid.faster
+LEVE com-FRACO perfil briga.cercado Sable_Seas_water metodo 4.5% 0.000 WaterGrid.clamp
+LEVE com-FRACO perfil briga.cercado Sable_Seas_water metodo 4.2% 0.000 WaterGrid.most
+LEVE com-FRACO perfil briga.cercado Sable_Seas_water metodo 2.6% 0.000 WaterBodies.one
+LEVE com-FRACO perfil briga.cercado Sable_Seas_water metodo 2.6% 0.000 WaterGrid.advance
+LEVE com-FRACO perfil briga.cercado Sable_Seas_water metodo 2.6% 0.000 WaterBodies.part
+LEVE com-FRACO perfil briga.cercado Sable_Seas_water metodo 2.3% 0.000 WaterGrid.above
+LEVE com-FRACO perfil briga.cercado Sable_Seas_water metodo 1.3% 0.000 WaterGrid.white
+LEVE com-FRACO perfil briga.cercado Sable_Seas_water metodo 1.0% 0.000 WaterGrid.edges
+LEVE com-FRACO perfil briga.cercado Sable_Seas_water metodo 0.6% 0.000 WaterGrid.find
+LEVE com-FRACO perfil briga.cercado Sable_Seas_water metodo 0.6% 0.000 WaterGrid.press
+LEVE com-FRACO perfil briga.cercado Sable_Seas_water metodo 0.3% 0.000 WaterGrid.leave
+LEVE com-FRACO perfil briga.cercado Sable_Seas_water metodo 0.3% 0.000 WaterBodies.lambda$hull$4
+LEVE com-FRACO perfil briga.cercado Sable_Seas_water metodo 0.3% 0.000 WaterGrid.whiten
+LEVE com-FRACO perfil briga.cercado Sable_Seas_water metodo 0.3% 0.000 WaterGrid.drag
+LEVE com-FRACO perfil briga.cercado Sable_Seas_water metodo 0.3% 0.000 WaterGrid.add
+LEVE com-FRACO perfil briga.cercado Sable_Seas_water ponta 45.2% 0.000 WaterGrid.fill
+LEVE com-FRACO perfil briga.cercado Sable_Seas_water ponta 9.4% 0.000 WaterGrid.run
+LEVE com-FRACO perfil briga.cercado Sable_Seas_water ponta 6.1% 0.000 WaterGrid.soften
+LEVE com-FRACO perfil briga.cercado Sable_Seas_water ponta 5.2% 0.000 WaterGrid.flux
+LEVE com-FRACO perfil briga.cercado Sable_Seas_water ponta 4.8% 0.000 WaterBodies.draught
+LEVE com-FRACO perfil briga.cercado Sable_Seas_water ponta 4.8% 0.000 Math.abs
+LEVE com-FRACO perfil briga.cercado Sable_Seas_water ponta 4.8% 0.000 WaterGrid.faster
+LEVE com-FRACO perfil briga.cercado Sable_Seas_water ponta 4.2% 0.000 WaterGrid.most
+LEVE com-FRACO perfil briga.cercado Sable_Seas_water ponta 2.6% 0.000 WaterBodies.one
+LEVE com-FRACO perfil briga.cercado Sable_Seas_water ponta 2.6% 0.000 WaterBodies.part
+LEVE com-FRACO perfil briga.cercado Sable_Seas_water ponta 1.9% 0.000 WaterGrid.advance
+LEVE com-FRACO perfil briga.cercado Sable_Seas_water ponta 1.6% 0.000 WaterGrid.clamp
+LEVE com-FRACO perfil briga.cercado Sable_Seas_water ponta 1.3% 0.000 WaterGrid.white
+LEVE com-FRACO perfil briga.cercado Sable_Seas_water ponta 1.0% 0.000 WaterGrid.edges
+LEVE com-FRACO bytes briga.cercado Render_thread 1.94 MB/s ~ClientLevel.plainWater
+LEVE com-FRACO bytes briga.cercado Render_thread 1.71 MB/s ~Entity.injectDynamicOceanFluidPhysics
+LEVE com-FRACO bytes briga.cercado Render_thread 1.04 MB/s ~ClientLevel.filterAmbientWater
+LEVE com-FRACO bytes briga.cercado Render_thread 0.52 MB/s RigBlock.getShape
+LEVE com-FRACO bytes briga.cercado Render_thread 0.50 MB/s ~Level.oceanWaveFluidState
+LEVE com-FRACO bytes briga.cercado Render_thread 0.47 MB/s ~ClientLevel.filterWaterBlockEffects
+LEVE com-FRACO bytes briga.cercado Render_thread 0.36 MB/s ~Entity.sableSeas$dryBodyFluidType
+LEVE com-FRACO bytes briga.cercado Render_thread 0.32 MB/s RigRenderer.render
+LEVE com-FRACO bytes briga.cercado Render_thread 0.28 MB/s Navigation.wind
+LEVE com-FRACO bytes briga.cercado Render_thread 0.28 MB/s RigLayout.column
+LEVE com-FRACO bytes briga.cercado Render_thread 0.28 MB/s SableSubLevelHandler.orientation
+LEVE com-FRACO bytes briga.cercado Render_thread 0.26 MB/s WaterBodies.keel
+LEVE com-FRACO bytes briga.cercado Server_thread 7.21 MB/s OceanEnvironment.stored
+LEVE com-FRACO bytes briga.cercado Server_thread 1.34 MB/s ~Entity.injectDynamicOceanFluidPhysics
+LEVE com-FRACO bytes briga.cercado Server_thread 1.16 MB/s SeaField.<init>
+LEVE com-FRACO bytes briga.cercado Server_thread 1.04 MB/s HullShape.<init>
+LEVE com-FRACO bytes briga.cercado Server_thread 0.81 MB/s GerstnerOcean.sampleRest
+LEVE com-FRACO bytes briga.cercado Server_thread 0.73 MB/s RigBlock.getShape
+LEVE com-FRACO bytes briga.cercado Server_thread 0.70 MB/s Navigation.tick
+LEVE com-FRACO bytes briga.cercado Server_thread 0.61 MB/s ShipFloodManager$ShipFlood.lambda$new$0
+LEVE com-FRACO bytes briga.cercado Server_thread 0.53 MB/s Sailor.hold
+LEVE com-FRACO bytes briga.cercado Server_thread 0.52 MB/s Hydrostatics.bricks
+LEVE com-FRACO bytes briga.cercado Server_thread 0.42 MB/s DeckMap.read
+LEVE com-FRACO bytes briga.cercado Server_thread 0.41 MB/s SeaSwell.live
+LEVE com-FRACO memoria briga heap 1004.3 MB, fora 316.2 MB, buffers 11.7 MB, processo 3186 MB
+LEVE com-FRACO memoria briga objetos do mod 2455K; maiores [[B 253391K, [Ljava.lang.Object; 91931K, [I 58372K, [J 42422K, [F 29743K, [D 28788K, java.util.HashMap$Node 23787K, java.lang.String 23101K, [Ljdk.internal.vm.FillerElement; 15967K, com.google.common.collect.ImmutableMapEntry 15888K, net.minecraft.client.renderer.block.model.multipart.KeyValueCondition$$Lambda/0x00007f0a11a24900 15791K, net.minecraft.world.phys.shapes.SubShape 15726K, net.minecraft.client.renderer.block.model.BakedQuad 13686K, java.util.ArrayList 12934K]
+LEVE com-FRACO texturas do mod 10.6 MB de 69.8 MB; [textures/ocean/foam.png 4096K, dynamic/wave_runoff 1535K, dynamic/surf_foam 1365K, dynamic/wave_mist_cards+dynamic/wave_wet_cards 1024K, textures/environment/rim_foam.png+textures/environment/rim_sheet.png 768K, dynamic/hull_leak_stream 64K, minecraft:dynamic/sableseas_canvas_12 22K, minecraft:dynamic/sableseas_canvas_9 19K, minecraft:dynamic/sableseas_canvas_14+minecraft:dynamic/sableseas_canvas_15 18K, minecraft:dynamic/sableseas_canvas_7+minecraft:dynamic/sableseas_canvas_3 16K, minecraft:dynamic/sableseas_canvas_10+minecraft:dynamic/sableseas_canvas_13 13K, minecraft:dynamic/sableseas_canvas_1+minecraft:dynamic/sableseas_canvas_5 11K, minecraft:dynamic/sableseas_canvas_8+minecraft:dynamic/sableseas_canvas_4 9K, minecraft:dynamic/sableseas_canvas_11 8K, minecraft:dynamic/sableseas_canvas_6+minecraft:dynamic/sableseas_canvas_2 5K]
+LEVE com-FRACO medida navios.quatro {"fios_ms_por_s":{"Chunk Render Task Executor N":53.093,"Flywheel Task Executor N":3.055,"IO-Worker-N":31.473,"JFR Recorder Thread":1.338,"Netty Local Client IO N":6.72,"Netty Server IO N":12.037,"Render thread":462.849,"Sable Seas ocean prefetch":27.448,"Sable Seas ocean sampler":12.399,"Sable Seas rigging":9.305,"Sable Seas surf":5.939,"Sable Seas water":83.772,"Server thread":330.613,"Sound engine":4.753,"sableseas-hull-interior":6.301,"wgen_fill_noise":536.854},"gc_ms_por_s":12.043,"pixels_mil":2059.775,"processo_nucleos":3.595,"quadro_cpu_med":45.068,"quadro_cpu_media":47.794,"quadro_cpu_p95":68.176,"quadro_kb":821.154,"quadro_tela_med":118.065,"quadro_tela_p95":230.534,"quadros":229,"segundo_a_60fps_ms":2955.312,"segundos":29.977,"servidor_kb":2876.579,"servidor_max":105.295,"servidor_med":24.475,"servidor_p95":55.829,"servidor_tiques":600,"tique_cpu_med":4.393,"tique_cpu_media":4.385,"tique_cpu_p95":6.283,"tique_kb":885.638,"tiques":599,"vertices_mil":792.214}
+LEVE com-FRACO parte navios.quatro quadro amostras 449, do mod 39.0% = 18.628 ms
+LEVE com-FRACO perfil navios.quatro quadro de_quem 55.5% 26.505 driver
+LEVE com-FRACO perfil navios.quatro quadro de_quem 30.1% 14.370 sableseas
+LEVE com-FRACO perfil navios.quatro quadro de_quem 11.1% 5.322 minecraft
+LEVE com-FRACO perfil navios.quatro quadro de_quem 2.7% 1.277 net.caffeinemc.mods
+LEVE com-FRACO perfil navios.quatro quadro de_quem 0.4% 0.213 dev.ryanhcode.sable
+LEVE com-FRACO perfil navios.quatro quadro de_quem 0.2% 0.106 foundry.veil.impl
+LEVE com-FRACO perfil navios.quatro quadro entrada 32.5% 15.541 0x00007f0a1144d940.accept
+LEVE com-FRACO perfil navios.quatro quadro entrada 4.0% 1.916 RigRenderer.render
+LEVE com-FRACO perfil navios.quatro quadro entrada 1.3% 0.639 0x00007f0a1145af78.accept
+LEVE com-FRACO perfil navios.quatro quadro entrada 0.7% 0.319 FixtureRenderer.render
+LEVE com-FRACO perfil navios.quatro quadro entrada 0.2% 0.106 ~Camera.injectWaveFluidInCamera
+LEVE com-FRACO perfil navios.quatro quadro entrada 0.2% 0.106 RigEntity.loadAdditional
+LEVE com-FRACO perfil navios.quatro quadro metodo 3.8% 1.810 HullQuadClip.clip
+LEVE com-FRACO perfil navios.quatro quadro metodo 3.6% 1.703 HullWaveContact.stamp
+LEVE com-FRACO perfil navios.quatro quadro metodo 2.4% 1.171 HullWaveContact.contactDistance
+LEVE com-FRACO perfil navios.quatro quadro metodo 2.0% 0.958 HullQuadClip.subtractPlanes
+LEVE com-FRACO perfil navios.quatro quadro metodo 2.0% 0.958 RigRenderer.render
+LEVE com-FRACO perfil navios.quatro quadro metodo 1.3% 0.639 GerstnerOcean.solveRestCoordinates
+LEVE com-FRACO perfil navios.quatro quadro metodo 1.1% 0.532 HullClippedQuadConsumer.emitVertex
+LEVE com-FRACO perfil navios.quatro quadro metodo 1.1% 0.532 HullInteriorQuery$RenderHulls.clip
+LEVE com-FRACO perfil navios.quatro quadro metodo 1.1% 0.532 OceanRenderer.renderOcean
+LEVE com-FRACO perfil navios.quatro quadro metodo 0.9% 0.426 OceanRenderer.sampleSea
+LEVE com-FRACO perfil navios.quatro quadro metodo 0.9% 0.426 OceanRenderer$WaterColumns.read
+LEVE com-FRACO perfil navios.quatro quadro metodo 0.9% 0.426 HullQuadClip.distance
+LEVE com-FRACO perfil navios.quatro quadro metodo 0.9% 0.426 WaterGrid.cell
+LEVE com-FRACO perfil navios.quatro quadro metodo 0.9% 0.426 HullQuadClip.area
+LEVE com-FRACO perfil navios.quatro quadro metodo 0.9% 0.426 GerstnerOcean.computeAmbientFoam
+LEVE com-FRACO perfil navios.quatro quadro metodo 0.9% 0.426 WaveImpactRenderer.render
+LEVE com-FRACO perfil navios.quatro quadro metodo 0.7% 0.319 HullQuadClip$Polygons.add
+LEVE com-FRACO perfil navios.quatro quadro metodo 0.7% 0.319 OceanRenderer.sampleWaterLight
+LEVE com-FRACO perfil navios.quatro quadro metodo 0.7% 0.319 OceanNoise.noise2D
+LEVE com-FRACO perfil navios.quatro quadro metodo 0.7% 0.319 FloodRenderer.renderShip
+LEVE com-FRACO perfil navios.quatro quadro metodo 0.4% 0.213 HullInteriorQuery$RenderHulls.overlaps
+LEVE com-FRACO perfil navios.quatro quadro metodo 0.4% 0.213 HullSurfaceMask.cellHeight
+LEVE com-FRACO perfil navios.quatro quadro metodo 0.4% 0.213 FixtureRenderer.model
+LEVE com-FRACO perfil navios.quatro quadro metodo 0.4% 0.213 HullInteriorMap.isInterior
+LEVE com-FRACO perfil navios.quatro quadro metodo 0.4% 0.213 RigBrush.side
+LEVE com-FRACO perfil navios.quatro quadro metodo 0.4% 0.213 OceanMeshMath.sampleFaceHeight
+LEVE com-FRACO perfil navios.quatro quadro metodo 0.4% 0.213 RigRenderer.cloth
+LEVE com-FRACO perfil navios.quatro quadro metodo 0.4% 0.213 HullInteriorManager.blockShape
+LEVE com-FRACO perfil navios.quatro quadro metodo 0.4% 0.213 RenderedOceanSurface.highest
+LEVE com-FRACO perfil navios.quatro quadro metodo 0.4% 0.213 RenderedOceanSurface.rawHeightAt
+LEVE com-FRACO perfil navios.quatro quadro metodo 0.2% 0.106 HullSurfaceMask.includeRaisedSurface
+LEVE com-FRACO perfil navios.quatro quadro metodo 0.2% 0.106 OceanEnvironment.getClientLakeAmplitude
+LEVE com-FRACO perfil navios.quatro quadro metodo 0.2% 0.106 ClientFloodCache.get
+LEVE com-FRACO perfil navios.quatro quadro metodo 0.2% 0.106 HullWaveContact.reachable
+LEVE com-FRACO perfil navios.quatro quadro ponta 21.4% 10.219 GL32C.nglMultiDrawElementsBaseVertex
+LEVE com-FRACO perfil navios.quatro quadro ponta 10.5% 5.003 GL11C.nglDrawElements
+LEVE com-FRACO perfil navios.quatro quadro ponta 9.6% 4.577 GL11C.glDrawArrays
+LEVE com-FRACO perfil navios.quatro quadro ponta 6.5% 3.087 GL30C.glBlitFramebuffer
+LEVE com-FRACO perfil navios.quatro quadro ponta 4.0% 1.916 GL44C.nglClearTexImage
+LEVE com-FRACO perfil navios.quatro quadro ponta 3.8% 1.810 HullQuadClip.clip
+LEVE com-FRACO perfil navios.quatro quadro ponta 2.7% 1.277 HullWaveContact.stamp
+LEVE com-FRACO perfil navios.quatro quadro ponta 2.4% 1.171 HullWaveContact.contactDistance
+LEVE com-FRACO perfil navios.quatro quadro ponta 2.0% 0.958 HullQuadClip.subtractPlanes
+LEVE com-FRACO perfil navios.quatro quadro ponta 1.3% 0.639 JNI.invokePV
+LEVE com-FRACO perfil navios.quatro quadro ponta 1.1% 0.532 GerstnerOcean.solveRestCoordinates
+LEVE com-FRACO perfil navios.quatro quadro ponta 1.1% 0.532 HullInteriorQuery$RenderHulls.clip
+LEVE com-FRACO perfil navios.quatro quadro ponta 0.9% 0.426 OceanRenderer.sampleSea
+LEVE com-FRACO perfil navios.quatro quadro ponta 0.9% 0.426 PalettedContainer.get
+LEVE com-FRACO parte navios.quatro Sable_Seas_ocean_prefetch amostras 29, do mod 100.0% = 0.000 ms
+LEVE com-FRACO perfil navios.quatro Sable_Seas_ocean_prefetch de_quem 100.0% 0.000 sableseas
+LEVE com-FRACO perfil navios.quatro Sable_Seas_ocean_prefetch entrada 96.6% 0.000 0x00007f0a120755b8.run
+LEVE com-FRACO perfil navios.quatro Sable_Seas_ocean_prefetch entrada 3.4% 0.000 0x00007f0a1203a9c8.run
+LEVE com-FRACO perfil navios.quatro Sable_Seas_ocean_prefetch metodo 44.8% 0.000 GerstnerOcean.solveRestCoordinates
+LEVE com-FRACO perfil navios.quatro Sable_Seas_ocean_prefetch metodo 20.7% 0.000 GerstnerOcean.computeAmbientFoam
+LEVE com-FRACO perfil navios.quatro Sable_Seas_ocean_prefetch metodo 17.2% 0.000 OceanNoise.noise2D
+LEVE com-FRACO perfil navios.quatro Sable_Seas_ocean_prefetch metodo 6.9% 0.000 GerstnerOcean$FoamGridSource.fillRows
+LEVE com-FRACO perfil navios.quatro Sable_Seas_ocean_prefetch metodo 3.4% 0.000 RegionalSea.snapshot
+LEVE com-FRACO perfil navios.quatro Sable_Seas_ocean_prefetch metodo 3.4% 0.000 GerstnerOcean.crestFoamFactor
+LEVE com-FRACO perfil navios.quatro Sable_Seas_ocean_prefetch metodo 3.4% 0.000 OceanNoise.fastFloor
+LEVE com-FRACO perfil navios.quatro Sable_Seas_ocean_prefetch ponta 44.8% 0.000 GerstnerOcean.solveRestCoordinates
+LEVE com-FRACO perfil navios.quatro Sable_Seas_ocean_prefetch ponta 20.7% 0.000 GerstnerOcean.computeAmbientFoam
+LEVE com-FRACO perfil navios.quatro Sable_Seas_ocean_prefetch ponta 17.2% 0.000 OceanNoise.noise2D
+LEVE com-FRACO perfil navios.quatro Sable_Seas_ocean_prefetch ponta 6.9% 0.000 GerstnerOcean$FoamGridSource.fillRows
+LEVE com-FRACO perfil navios.quatro Sable_Seas_ocean_prefetch ponta 3.4% 0.000 RegionalSea.snapshot
+LEVE com-FRACO perfil navios.quatro Sable_Seas_ocean_prefetch ponta 3.4% 0.000 GerstnerOcean.crestFoamFactor
+LEVE com-FRACO perfil navios.quatro Sable_Seas_ocean_prefetch ponta 3.4% 0.000 OceanNoise.fastFloor
+LEVE com-FRACO parte navios.quatro servidor amostras 517, do mod 38.1% = 10.611 ms
+LEVE com-FRACO perfil navios.quatro servidor de_quem 52.0% 14.489 minecraft
+LEVE com-FRACO perfil navios.quatro servidor de_quem 28.2% 7.864 sableseas
+LEVE com-FRACO perfil navios.quatro servidor de_quem 15.9% 4.417 dev.ryanhcode.sable
+LEVE com-FRACO perfil navios.quatro servidor de_quem 1.2% 0.323 net.neoforged.neoforge
+LEVE com-FRACO perfil navios.quatro servidor de_quem 1.0% 0.269 net.neoforged.bus
+LEVE com-FRACO perfil navios.quatro servidor de_quem 0.8% 0.215 io.netty.channel
+LEVE com-FRACO perfil navios.quatro servidor de_quem 0.4% 0.108 com.simibubi.create
+LEVE com-FRACO perfil navios.quatro servidor de_quem 0.2% 0.054 org.spongepowered.asm
+LEVE com-FRACO perfil navios.quatro servidor de_quem 0.2% 0.054 rbasamoyai.ritchiesprojectilelib.chunkloading
+LEVE com-FRACO perfil navios.quatro servidor de_quem 0.2% 0.054 rbasamoyai.createbigcannons.munitions
+LEVE com-FRACO perfil navios.quatro servidor entrada 12.2% 3.393 0x00007f0a1146fa78.accept
+LEVE com-FRACO perfil navios.quatro servidor entrada 6.8% 1.885 0x00007f0a112f86b0.accept
+LEVE com-FRACO perfil navios.quatro servidor entrada 5.8% 1.616 0x00007f0a1148af78.accept
+LEVE com-FRACO perfil navios.quatro servidor entrada 4.6% 1.293 ~Entity.injectDynamicOceanFluidPhysics
+LEVE com-FRACO perfil navios.quatro servidor entrada 3.1% 0.862 ~LivingEntity.injectWaveHydrodynamics
+LEVE com-FRACO perfil navios.quatro servidor entrada 1.5% 0.431 0x00007f0a113cdea0.accept
+LEVE com-FRACO perfil navios.quatro servidor entrada 1.0% 0.269 0x00007f0a113ce300.accept
+LEVE com-FRACO perfil navios.quatro servidor entrada 0.8% 0.215 ~Entity.injectDynamicOceanIsInWater
+LEVE com-FRACO perfil navios.quatro servidor entrada 0.8% 0.215 ~Entity.injectDynamicOceanIsEyeInFluid
+LEVE com-FRACO perfil navios.quatro servidor entrada 0.4% 0.108 ~Entity.bodies
+LEVE com-FRACO perfil navios.quatro servidor entrada 0.2% 0.054 0x00007f0a120d2f58.tick
+LEVE com-FRACO perfil navios.quatro servidor entrada 0.2% 0.054 0x00007f0a1130a7a0.accept
+LEVE com-FRACO perfil navios.quatro servidor entrada 0.2% 0.054 0x00007f0a114889d8.accept
+LEVE com-FRACO perfil navios.quatro servidor entrada 0.2% 0.054 ~Entity.returnCurrent
+LEVE com-FRACO perfil navios.quatro servidor entrada 0.2% 0.054 ~Entity.injectDynamicOceanFluidHeight
+LEVE com-FRACO perfil navios.quatro servidor entrada 0.2% 0.054 ~LivingEntity.trackWaterEntry
+LEVE com-FRACO perfil navios.quatro servidor metodo 2.5% 0.700 CoastalWaveField.shared
+LEVE com-FRACO perfil navios.quatro servidor metodo 2.5% 0.700 Navigation.tick
+LEVE com-FRACO perfil navios.quatro servidor metodo 2.1% 0.592 ~Entity.injectDynamicOceanFluidPhysics
+LEVE com-FRACO perfil navios.quatro servidor metodo 1.4% 0.377 HullShape.<init>
+LEVE com-FRACO perfil navios.quatro servidor metodo 1.2% 0.323 LakeEnclosureScheduler.state
+LEVE com-FRACO perfil navios.quatro servidor metodo 1.2% 0.323 Sailor.hold
+LEVE com-FRACO perfil navios.quatro servidor metodo 1.2% 0.323 OceanEnvironment.lambda$findNearestLand$0
+LEVE com-FRACO perfil navios.quatro servidor metodo 1.2% 0.323 LiveWater.bed
+LEVE com-FRACO perfil navios.quatro servidor metodo 1.2% 0.323 NavalPhysics.tick
+LEVE com-FRACO perfil navios.quatro servidor metodo 1.0% 0.269 Gangway.ledges
+LEVE com-FRACO perfil navios.quatro servidor metodo 1.0% 0.269 LakeEnclosureScheduler.amplitude
+LEVE com-FRACO perfil navios.quatro servidor metodo 0.8% 0.215 ShipFloodManager$ShipFlood.lambda$new$0
+LEVE com-FRACO perfil navios.quatro servidor metodo 0.8% 0.215 CoastalWaveField$State.flags
+LEVE com-FRACO perfil navios.quatro servidor metodo 0.8% 0.215 GerstnerOcean.sampleRest
+LEVE com-FRACO perfil navios.quatro servidor metodo 0.6% 0.162 SeaPilot.support
+LEVE com-FRACO perfil navios.quatro servidor metodo 0.6% 0.162 GerstnerOcean.solveRestCoordinates
+LEVE com-FRACO perfil navios.quatro servidor metodo 0.4% 0.108 WaterTouch.touch
+LEVE com-FRACO perfil navios.quatro servidor metodo 0.4% 0.108 WaterGrid.sample
+LEVE com-FRACO perfil navios.quatro servidor metodo 0.4% 0.108 CoastalWaveField.dependencies
+LEVE com-FRACO perfil navios.quatro servidor metodo 0.4% 0.108 LiveWater.ready
+LEVE com-FRACO perfil navios.quatro servidor metodo 0.4% 0.108 FixtureMotion.broadcast
+LEVE com-FRACO perfil navios.quatro servidor metodo 0.4% 0.108 OceanEnvironment.getMacroEnclosureFactor
+LEVE com-FRACO perfil navios.quatro servidor metodo 0.4% 0.108 SeaField.backed
+LEVE com-FRACO perfil navios.quatro servidor metodo 0.4% 0.108 CoastalWaveField.scanBlocks
+LEVE com-FRACO perfil navios.quatro servidor metodo 0.4% 0.108 HullInteriorQuery.isDryInterior
+LEVE com-FRACO perfil navios.quatro servidor metodo 0.4% 0.108 RigBlock.getShape
+LEVE com-FRACO perfil navios.quatro servidor metodo 0.4% 0.108 SeaField.wave
+LEVE com-FRACO perfil navios.quatro servidor metodo 0.4% 0.108 Hydrostatics.fraction
+LEVE com-FRACO perfil navios.quatro servidor metodo 0.4% 0.108 WaterGrid.find
+LEVE com-FRACO perfil navios.quatro servidor metodo 0.4% 0.108 HullInteriorQuery.contains
+LEVE com-FRACO perfil navios.quatro servidor metodo 0.4% 0.108 OceanEnvironment.isLoaded
+LEVE com-FRACO perfil navios.quatro servidor metodo 0.4% 0.108 ShipFloodManager.hasShip
+LEVE com-FRACO perfil navios.quatro servidor metodo 0.4% 0.108 OceanEnvironment.getChunkFactors
+LEVE com-FRACO perfil navios.quatro servidor metodo 0.4% 0.108 OceanNoise.noise2D
+LEVE com-FRACO perfil navios.quatro servidor ponta 10.4% 2.909 Rapier3D.step
+LEVE com-FRACO perfil navios.quatro servidor ponta 3.1% 0.862 ServerChunkCache.tickChunks
+LEVE com-FRACO perfil navios.quatro servidor ponta 2.7% 0.754 Long2ObjectOpenHashMap.get
+LEVE com-FRACO perfil navios.quatro servidor ponta 2.5% 0.700 PalettedContainer.get
+LEVE com-FRACO perfil navios.quatro servidor ponta 2.5% 0.700 CoastalWaveField.shared
+LEVE com-FRACO perfil navios.quatro servidor ponta 1.7% 0.485 Navigation.tick
+LEVE com-FRACO perfil navios.quatro servidor ponta 1.5% 0.431 PalettedContainer.swapPalette
+LEVE com-FRACO perfil navios.quatro servidor ponta 1.4% 0.377 Object2ObjectOpenHashMap.get
+LEVE com-FRACO perfil navios.quatro servidor ponta 1.4% 0.377 LevelChunk.getBlockState
+LEVE com-FRACO perfil navios.quatro servidor ponta 1.2% 0.323 HullShape.<init>
+LEVE com-FRACO perfil navios.quatro servidor ponta 1.2% 0.323 BlockPos$4.computeNext
+LEVE com-FRACO perfil navios.quatro servidor ponta 1.2% 0.323 NavalPhysics.tick
+LEVE com-FRACO perfil navios.quatro servidor ponta 1.2% 0.323 Level.dimensionType
+LEVE com-FRACO perfil navios.quatro servidor ponta 1.2% 0.323 Long2ObjectLinkedOpenHashMap.get
+LEVE com-FRACO parte navios.quatro tique amostras 131, do mod 67.2% = 2.946 ms
+LEVE com-FRACO perfil navios.quatro tique de_quem 57.3% 2.510 minecraft
+LEVE com-FRACO perfil navios.quatro tique de_quem 35.1% 1.540 sableseas
+LEVE com-FRACO perfil navios.quatro tique de_quem 3.1% 0.134 dev.ryanhcode.sable
+LEVE com-FRACO perfil navios.quatro tique de_quem 1.5% 0.067 net.neoforged.neoforge
+LEVE com-FRACO perfil navios.quatro tique de_quem 0.8% 0.033 net.neoforged.bus
+LEVE com-FRACO perfil navios.quatro tique de_quem 0.8% 0.033 dev.engine_room.flywheel
+LEVE com-FRACO perfil navios.quatro tique de_quem 0.8% 0.033 net.createmod.catnip
+LEVE com-FRACO perfil navios.quatro tique de_quem 0.8% 0.033 com.simibubi.create
+LEVE com-FRACO perfil navios.quatro tique entrada 23.7% 1.038 0x00007f0a114698b8.accept
+LEVE com-FRACO perfil navios.quatro tique entrada 19.8% 0.870 ~ClientLevel.plainWater
+LEVE com-FRACO perfil navios.quatro tique entrada 9.2% 0.402 ~Entity.injectDynamicOceanFluidPhysics
+LEVE com-FRACO perfil navios.quatro tique entrada 2.3% 0.100 0x00007f0a113d1880.accept
+LEVE com-FRACO perfil navios.quatro tique entrada 2.3% 0.100 0x00007f0a113d1d40.accept
+LEVE com-FRACO perfil navios.quatro tique entrada 2.3% 0.100 ~Level.oceanWaveFluidState
+LEVE com-FRACO perfil navios.quatro tique entrada 2.3% 0.100 0x00007f0a1130c140.accept
+LEVE com-FRACO perfil navios.quatro tique entrada 1.5% 0.067 ~LivingEntity.injectWaveHydrodynamics
+LEVE com-FRACO perfil navios.quatro tique entrada 1.5% 0.067 ~LivingEntity.injectCaptureAirborneState
+LEVE com-FRACO perfil navios.quatro tique entrada 0.8% 0.033 ~Entity.injectDynamicOceanIsEyeInFluid
+LEVE com-FRACO perfil navios.quatro tique entrada 0.8% 0.033 0x00007f0a113ce300.accept
+LEVE com-FRACO perfil navios.quatro tique entrada 0.8% 0.033 ~LivingEntity.trackWaterEntry
+LEVE com-FRACO perfil navios.quatro tique metodo 17.6% 0.770 ~ClientLevel.plainWater
+LEVE com-FRACO perfil navios.quatro tique metodo 7.6% 0.335 WaterGrid.foam
+LEVE com-FRACO perfil navios.quatro tique metodo 4.6% 0.201 OceanEnvironment.isLoaded
+LEVE com-FRACO perfil navios.quatro tique metodo 3.8% 0.167 TrailField.dab
+LEVE com-FRACO perfil navios.quatro tique metodo 3.8% 0.167 TrailField.cell
+LEVE com-FRACO perfil navios.quatro tique metodo 2.3% 0.100 ClientFloodCache.get
+LEVE com-FRACO perfil navios.quatro tique metodo 2.3% 0.100 WaterGrid.crests
+LEVE com-FRACO perfil navios.quatro tique metodo 2.3% 0.100 ~ClientLevel.skipEmptyBiomeAmbience
+LEVE com-FRACO perfil navios.quatro tique metodo 2.3% 0.100 LiveWater.bed
+LEVE com-FRACO perfil navios.quatro tique metodo 1.5% 0.067 ~LivingEntity.injectCaptureAirborneState
+LEVE com-FRACO perfil navios.quatro tique metodo 1.5% 0.067 ~Entity.injectDynamicOceanFluidPhysics
+LEVE com-FRACO perfil navios.quatro tique metodo 1.5% 0.067 GerstnerOcean.getWarpedX
+LEVE com-FRACO perfil navios.quatro tique metodo 1.5% 0.067 OceanNoise.noise2D
+LEVE com-FRACO perfil navios.quatro tique metodo 1.5% 0.067 SurfWorld.read
+LEVE com-FRACO perfil navios.quatro tique metodo 0.8% 0.033 ClientFloodCache.levelAt
+LEVE com-FRACO perfil navios.quatro tique metodo 0.8% 0.033 OceanEnvironment.getClientLakeAmplitude
+LEVE com-FRACO perfil navios.quatro tique metodo 0.8% 0.033 HullInteriorQuery.floodIn
+LEVE com-FRACO perfil navios.quatro tique metodo 0.8% 0.033 SurfColumns.water
+LEVE com-FRACO perfil navios.quatro tique metodo 0.8% 0.033 ~Level.oceanWaveFluidState
+LEVE com-FRACO perfil navios.quatro tique metodo 0.8% 0.033 RigLoom.flush
+LEVE com-FRACO perfil navios.quatro tique metodo 0.8% 0.033 HullInteriorQuery.candidate
+LEVE com-FRACO perfil navios.quatro tique metodo 0.8% 0.033 MarineAudio.coast
+LEVE com-FRACO perfil navios.quatro tique metodo 0.8% 0.033 HullInteriorManager.blockShape
+LEVE com-FRACO perfil navios.quatro tique metodo 0.8% 0.033 HullInteriorMap.excludesWater
+LEVE com-FRACO perfil navios.quatro tique metodo 0.8% 0.033 ~Entity.sableSeas$dryBodyFluidType
+LEVE com-FRACO perfil navios.quatro tique metodo 0.8% 0.033 HullCrestMask.addColumn
+LEVE com-FRACO perfil navios.quatro tique metodo 0.8% 0.033 OceanEnvironment.scan
+LEVE com-FRACO perfil navios.quatro tique metodo 0.8% 0.033 OceanEnvironment.clearance
+LEVE com-FRACO perfil navios.quatro tique metodo 0.8% 0.033 OceanEnvironment.getBiomeSafely
+LEVE com-FRACO perfil navios.quatro tique metodo 0.8% 0.033 OceanTrails.tick
+LEVE com-FRACO perfil navios.quatro tique metodo 0.8% 0.033 HullTransformMath.localToWorld
+LEVE com-FRACO perfil navios.quatro tique ponta 7.6% 0.335 WaterGrid.foam
+LEVE com-FRACO perfil navios.quatro tique ponta 5.3% 0.234 Math.floorMod
+LEVE com-FRACO perfil navios.quatro tique ponta 3.8% 0.167 PalettedContainer.get
+LEVE com-FRACO perfil navios.quatro tique ponta 3.8% 0.167 TrailField.dab
+LEVE com-FRACO perfil navios.quatro tique ponta 3.8% 0.167 TrailField.cell
+LEVE com-FRACO perfil navios.quatro tique ponta 3.1% 0.134 LinearCongruentialGenerator.next
+LEVE com-FRACO perfil navios.quatro tique ponta 3.1% 0.134 ArrayDeque.inc
+LEVE com-FRACO perfil navios.quatro tique ponta 3.1% 0.134 Particle.wrapMethod$bnp000$sable$moveWithSubLevels
+LEVE com-FRACO perfil navios.quatro tique ponta 3.1% 0.134 OceanEnvironment.isLoaded
+LEVE com-FRACO perfil navios.quatro tique ponta 2.3% 0.100 BiomeManager.getBiome
+LEVE com-FRACO perfil navios.quatro tique ponta 2.3% 0.100 WaterGrid.crests
+LEVE com-FRACO perfil navios.quatro tique ponta 2.3% 0.100 LevelChunk.getBlockState
+LEVE com-FRACO perfil navios.quatro tique ponta 2.3% 0.100 Level.tickBlockEntities
+LEVE com-FRACO perfil navios.quatro tique ponta 1.5% 0.067 String.equals
+LEVE com-FRACO parte navios.quatro Sable_Seas_water amostras 191, do mod 99.5% = 0.000 ms
+LEVE com-FRACO perfil navios.quatro Sable_Seas_water de_quem 99.5% 0.000 sableseas
+LEVE com-FRACO perfil navios.quatro Sable_Seas_water de_quem 0.5% 0.000 ?
+LEVE com-FRACO perfil navios.quatro Sable_Seas_water entrada 99.5% 0.000 0x00007f0a12116c40.run
+LEVE com-FRACO perfil navios.quatro Sable_Seas_water metodo 49.2% 0.000 WaterGrid.fill
+LEVE com-FRACO perfil navios.quatro Sable_Seas_water metodo 9.9% 0.000 WaterGrid.run
+LEVE com-FRACO perfil navios.quatro Sable_Seas_water metodo 7.3% 0.000 WaterGrid.most
+LEVE com-FRACO perfil navios.quatro Sable_Seas_water metodo 6.8% 0.000 WaterGrid.soften
+LEVE com-FRACO perfil navios.quatro Sable_Seas_water metodo 5.8% 0.000 WaterGrid.flux
+LEVE com-FRACO perfil navios.quatro Sable_Seas_water metodo 4.2% 0.000 WaterGrid.white
+LEVE com-FRACO perfil navios.quatro Sable_Seas_water metodo 3.7% 0.000 WaterBodies.one
+LEVE com-FRACO perfil navios.quatro Sable_Seas_water metodo 3.1% 0.000 WaterGrid.edges
+LEVE com-FRACO perfil navios.quatro Sable_Seas_water metodo 2.6% 0.000 WaterBodies.draught
+LEVE com-FRACO perfil navios.quatro Sable_Seas_water metodo 1.6% 0.000 WaterGrid.advance
+LEVE com-FRACO perfil navios.quatro Sable_Seas_water metodo 1.6% 0.000 WaterBodies.part
+LEVE com-FRACO perfil navios.quatro Sable_Seas_water metodo 1.6% 0.000 WaterGrid.faster
+LEVE com-FRACO perfil navios.quatro Sable_Seas_water metodo 0.5% 0.000 WaterGrid.whiten
+LEVE com-FRACO perfil navios.quatro Sable_Seas_water metodo 0.5% 0.000 WaterGrid.find
+LEVE com-FRACO perfil navios.quatro Sable_Seas_water metodo 0.5% 0.000 WaterGrid.press
+LEVE com-FRACO perfil navios.quatro Sable_Seas_water metodo 0.5% 0.000 WaterGrid.shift
+LEVE com-FRACO perfil navios.quatro Sable_Seas_water ponta 49.2% 0.000 WaterGrid.fill
+LEVE com-FRACO perfil navios.quatro Sable_Seas_water ponta 9.9% 0.000 WaterGrid.run
+LEVE com-FRACO perfil navios.quatro Sable_Seas_water ponta 7.3% 0.000 WaterGrid.most
+LEVE com-FRACO perfil navios.quatro Sable_Seas_water ponta 6.8% 0.000 WaterGrid.soften
+LEVE com-FRACO perfil navios.quatro Sable_Seas_water ponta 5.8% 0.000 WaterGrid.flux
+LEVE com-FRACO perfil navios.quatro Sable_Seas_water ponta 4.2% 0.000 WaterGrid.white
+LEVE com-FRACO perfil navios.quatro Sable_Seas_water ponta 3.7% 0.000 WaterBodies.one
+LEVE com-FRACO perfil navios.quatro Sable_Seas_water ponta 3.1% 0.000 WaterGrid.edges
+LEVE com-FRACO perfil navios.quatro Sable_Seas_water ponta 2.6% 0.000 WaterBodies.draught
+LEVE com-FRACO perfil navios.quatro Sable_Seas_water ponta 1.6% 0.000 WaterBodies.part
+LEVE com-FRACO perfil navios.quatro Sable_Seas_water ponta 1.6% 0.000 WaterGrid.faster
+LEVE com-FRACO perfil navios.quatro Sable_Seas_water ponta 1.0% 0.000 WaterGrid.advance
+LEVE com-FRACO perfil navios.quatro Sable_Seas_water ponta 0.5% 0.000 Objects.checkIndex
+LEVE com-FRACO perfil navios.quatro Sable_Seas_water ponta 0.5% 0.000 FutureTask.run
+LEVE com-FRACO bytes navios.quatro Render_thread 1.41 MB/s ~Entity.injectDynamicOceanFluidPhysics
+LEVE com-FRACO bytes navios.quatro Render_thread 0.72 MB/s ~ClientLevel.plainWater
+LEVE com-FRACO bytes navios.quatro Render_thread 0.60 MB/s ~ClientLevel.filterAmbientWater
+LEVE com-FRACO bytes navios.quatro Render_thread 0.54 MB/s RigRenderer.render
+LEVE com-FRACO bytes navios.quatro Render_thread 0.47 MB/s RigBlock.getShape
+LEVE com-FRACO bytes navios.quatro Render_thread 0.42 MB/s ~Level.oceanWaveFluidState
+LEVE com-FRACO bytes navios.quatro Render_thread 0.36 MB/s ClientFloodCache.accept
+LEVE com-FRACO bytes navios.quatro Render_thread 0.24 MB/s SableSubLevelHandler.transformPosition
+LEVE com-FRACO bytes navios.quatro Render_thread 0.18 MB/s FoamField.shiftGrid
+LEVE com-FRACO bytes navios.quatro Render_thread 0.17 MB/s ForeAft.corner
+LEVE com-FRACO bytes navios.quatro Render_thread 0.14 MB/s OceanEnvironment.scan
+LEVE com-FRACO bytes navios.quatro Render_thread 0.14 MB/s ShipDetail.bounds
+LEVE com-FRACO bytes navios.quatro Server_thread 2.43 MB/s ~Entity.injectDynamicOceanFluidPhysics
+LEVE com-FRACO bytes navios.quatro Server_thread 2.42 MB/s SeaSwell.live
+LEVE com-FRACO bytes navios.quatro Server_thread 1.37 MB/s WaveVec3.normalize
+LEVE com-FRACO bytes navios.quatro Server_thread 0.95 MB/s HullShape.<init>
+LEVE com-FRACO bytes navios.quatro Server_thread 0.86 MB/s SeaField.<init>
+LEVE com-FRACO bytes navios.quatro Server_thread 0.75 MB/s RigBlock.getShape
+LEVE com-FRACO bytes navios.quatro Server_thread 0.64 MB/s GerstnerOcean.sampleRest
+LEVE com-FRACO bytes navios.quatro Server_thread 0.46 MB/s Station$Winch.condition
+LEVE com-FRACO bytes navios.quatro Server_thread 0.45 MB/s Sailor.hold
+LEVE com-FRACO bytes navios.quatro Server_thread 0.41 MB/s RunningRigging.attachment
+LEVE com-FRACO bytes navios.quatro Server_thread 0.38 MB/s GerstnerOcean.dampSample
+LEVE com-FRACO bytes navios.quatro Server_thread 0.36 MB/s SeaField.at
+LEVE com-FRACO memoria navios heap 1072.6 MB, fora 326.6 MB, buffers 11.4 MB, processo 3497 MB
+LEVE com-FRACO memoria navios objetos do mod 1737K; maiores [[B 257148K, [Ljava.lang.Object; 93046K, [I 58216K, [J 49298K, [F 29410K, [D 27053K, java.util.HashMap$Node 23831K, java.lang.String 23220K, [Ljdk.internal.vm.FillerElement; 16347K, com.google.common.collect.ImmutableMapEntry 15904K, net.minecraft.client.renderer.block.model.multipart.KeyValueCondition$$Lambda/0x00007f0a11a24900 15791K, net.minecraft.world.phys.shapes.SubShape 15726K, net.minecraft.client.renderer.block.model.BakedQuad 13686K, java.util.ArrayList 12955K]
+LEVE com-FRACO texturas do mod 10.6 MB de 69.8 MB; [textures/ocean/foam.png 4096K, dynamic/wave_runoff 1535K, dynamic/surf_foam 1365K, dynamic/wave_mist_cards+dynamic/wave_wet_cards 1024K, textures/environment/rim_foam.png+textures/environment/rim_sheet.png 768K, dynamic/hull_leak_stream 64K, minecraft:dynamic/sableseas_canvas_12 22K, minecraft:dynamic/sableseas_canvas_9 19K, minecraft:dynamic/sableseas_canvas_14+minecraft:dynamic/sableseas_canvas_15 18K, minecraft:dynamic/sableseas_canvas_7+minecraft:dynamic/sableseas_canvas_3 16K, minecraft:dynamic/sableseas_canvas_10+minecraft:dynamic/sableseas_canvas_13 13K, minecraft:dynamic/sableseas_canvas_1+minecraft:dynamic/sableseas_canvas_5 11K, minecraft:dynamic/sableseas_canvas_8+minecraft:dynamic/sableseas_canvas_4 9K, minecraft:dynamic/sableseas_canvas_11 8K, minecraft:dynamic/sableseas_canvas_6+minecraft:dynamic/sableseas_canvas_2 5K]
