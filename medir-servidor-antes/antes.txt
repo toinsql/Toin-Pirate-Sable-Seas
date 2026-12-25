@@ -1,161 +1,951 @@
 Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
-LEVE antes menu em 13230 ms desde a primeira classe
-LEVE antes memoria no menu heap 804.3 MB, fora 260.0 MB, buffers 12.1 MB, processo 2375 MB
-LEVE antes memoria no menu objetos do mod 61K; maiores [[B 238537K, [Ljava.lang.Object; 83785K, [I 52296K, java.lang.String 21651K, java.util.HashMap$Node 17798K, net.minecraft.client.renderer.block.model.multipart.KeyValueCondition$$Lambda/0x00007f6e79a7a608 15791K, net.minecraft.world.phys.shapes.SubShape 15698K, com.google.common.collect.ImmutableMapEntry 15479K, net.minecraft.client.renderer.block.model.BakedQuad 13686K, [Ljdk.internal.vm.FillerElement; 13181K, [D 12641K, java.util.ArrayList 12445K, it.unimi.dsi.fastutil.longs.Long2ObjectArrayMap 12421K, [F 11588K]
+LEVE antes menu em 13529 ms desde a primeira classe
+LEVE antes memoria no menu heap 806.3 MB, fora 260.9 MB, buffers 11.8 MB, processo 2391 MB
+LEVE antes memoria no menu objetos do mod 61K; maiores [[B 238570K, [Ljava.lang.Object; 83790K, [I 52297K, java.lang.String 21660K, java.util.HashMap$Node 17801K, net.minecraft.client.renderer.block.model.multipart.KeyValueCondition$$Lambda/0x00007f9a35a966d8 15791K, net.minecraft.world.phys.shapes.SubShape 15698K, com.google.common.collect.ImmutableMapEntry 15425K, net.minecraft.client.renderer.block.model.BakedQuad 13686K, [Ljdk.internal.vm.FillerElement; 13143K, [D 12641K, java.util.ArrayList 12446K, it.unimi.dsi.fastutil.longs.Long2ObjectArrayMap 12421K, [F 11572K]
 LEVE antes texturas do mod 0.0 MB de 57.8 MB; []
-LEVE antes medida servidor.um_jogador {"fios_ms_por_s":{"Chunk Render Task Executor N":79.919,"Download-N":1.453,"Flywheel Task Executor N":8.4,"IO-Worker-N":18.456,"JFR Recorder Thread":1.342,"Netty Local Client IO N":8.545,"Netty Server IO N":16.304,"Render thread":448.015,"Sable Seas ocean prefetch":22.695,"Sable Seas ocean sampler":9.864,"Sable Seas surf":7.899,"Server thread":295.56,"Sound engine":26.024,"Worker-Main-N":560.919,"worldgen":277.011},"gc_ms_por_s":8.198,"pixels_mil":843.829,"processo_nucleos":3.826,"quadro_cpu_med":98.371,"quadro_cpu_media":124.571,"quadro_cpu_p95":385.402,"quadro_kb":474.709,"quadro_tela_med":263.472,"quadro_tela_p95":903.575,"quadros":41,"segundo_a_60fps_ms":7571.279,"segundos":15.004,"servidor_kb":547.75,"servidor_max":172.846,"servidor_med":22.251,"servidor_p95":69.235,"servidor_tiques":300,"tique_cpu_med":3.247,"tique_cpu_media":4.852,"tique_cpu_p95":13.695,"tique_kb":197.785,"tiques":239,"vertices_mil":936.652}
-LEVE antes parte servidor.um_jogador quadro amostras 191, do mod 53.4% = 66.525 ms
-LEVE antes perfil servidor.um_jogador quadro de_quem 44.5% 55.437 driver
-LEVE antes perfil servidor.um_jogador quadro de_quem 36.1% 45.002 minecraft
-LEVE antes perfil servidor.um_jogador quadro de_quem 15.7% 19.566 sableseas
-LEVE antes perfil servidor.um_jogador quadro de_quem 1.0% 1.304 org.apache.commons
-LEVE antes perfil servidor.um_jogador quadro de_quem 1.0% 1.304 net.caffeinemc.mods
-LEVE antes perfil servidor.um_jogador quadro de_quem 0.5% 0.652 foundry.veil.api
-LEVE antes perfil servidor.um_jogador quadro de_quem 0.5% 0.652 dev.ryanhcode.sable
-LEVE antes perfil servidor.um_jogador quadro de_quem 0.5% 0.652 net.neoforged.neoforge
-LEVE antes perfil servidor.um_jogador quadro entrada 53.4% 66.525 0x00007f6e79453918.accept
-LEVE antes perfil servidor.um_jogador quadro metodo 24.6% 30.654 OceanEnvironment.computeChunkFactors
-LEVE antes perfil servidor.um_jogador quadro metodo 6.3% 7.826 OceanEnvironment.clearance
-LEVE antes perfil servidor.um_jogador quadro metodo 4.2% 5.218 OceanRenderer.renderOcean
-LEVE antes perfil servidor.um_jogador quadro metodo 3.1% 3.913 OceanRenderer.renderRing0Quad
-LEVE antes perfil servidor.um_jogador quadro metodo 1.0% 1.304 RegionalSea.at
-LEVE antes perfil servidor.um_jogador quadro metodo 1.0% 1.304 StormFoamMath.smoothstep
-LEVE antes perfil servidor.um_jogador quadro metodo 1.0% 1.304 OceanRenderer.sampleWaterLight
-LEVE antes perfil servidor.um_jogador quadro metodo 1.0% 1.304 GerstnerOcean.computeAmbientFoam
-LEVE antes perfil servidor.um_jogador quadro metodo 1.0% 1.304 OceanRenderer.renderFoamQuad
-LEVE antes perfil servidor.um_jogador quadro metodo 0.5% 0.652 OceanEnvironment.stored
-LEVE antes perfil servidor.um_jogador quadro metodo 0.5% 0.652 OceanRenderer$WaterColumns.read
-LEVE antes perfil servidor.um_jogador quadro metodo 0.5% 0.652 OceanRenderer.onRenderLevelStage
-LEVE antes perfil servidor.um_jogador quadro metodo 0.5% 0.652 ShoreFoamStabilizer.sample
-LEVE antes perfil servidor.um_jogador quadro metodo 0.5% 0.652 EnclosureMath.interpolateBilinear
-LEVE antes perfil servidor.um_jogador quadro metodo 0.5% 0.652 OceanConfig.speedScale
-LEVE antes perfil servidor.um_jogador quadro metodo 0.5% 0.652 OceanNoise.noise2D
-LEVE antes perfil servidor.um_jogador quadro metodo 0.5% 0.652 OceanEnvironment.getChunkFactors
-LEVE antes perfil servidor.um_jogador quadro metodo 0.5% 0.652 OceanRenderer.renderQuadTop
-LEVE antes perfil servidor.um_jogador quadro metodo 0.5% 0.652 OceanFoamMath$WhitecapCells.sample
-LEVE antes perfil servidor.um_jogador quadro metodo 0.5% 0.652 OceanEnvironment.fillClientWaveFactors
-LEVE antes perfil servidor.um_jogador quadro metodo 0.5% 0.652 OceanRenderer$NearMaterials.shadeMid
-LEVE antes perfil servidor.um_jogador quadro metodo 0.5% 0.652 OceanRenderer.renderStormFoamQuad
-LEVE antes perfil servidor.um_jogador quadro metodo 0.5% 0.652 FoamField.advectAndMix
-LEVE antes perfil servidor.um_jogador quadro metodo 0.5% 0.652 BiomeWaterColorGrid.fillMissing
-LEVE antes perfil servidor.um_jogador quadro metodo 0.5% 0.652 OceanEnvironment.getBiomeSafely
-LEVE antes perfil servidor.um_jogador quadro metodo 0.5% 0.652 CoastalWaveField$State.coastalWaterType
-LEVE antes perfil servidor.um_jogador quadro metodo 0.5% 0.652 OceanRenderer.sampleMeshWaveFactor
-LEVE antes perfil servidor.um_jogador quadro metodo 0.5% 0.652 GerstnerOcean$FoamGridSource.prepare
-LEVE antes perfil servidor.um_jogador quadro ponta 28.3% 35.219 GL32C.nglMultiDrawElementsBaseVertex
-LEVE antes perfil servidor.um_jogador quadro ponta 9.9% 12.392 GL44C.nglClearTexImage
-LEVE antes perfil servidor.um_jogador quadro ponta 5.2% 6.522 MethodHandleImpl.profileBoolean
-LEVE antes perfil servidor.um_jogador quadro ponta 3.1% 3.913 EnumMap.get
-LEVE antes perfil servidor.um_jogador quadro ponta 2.6% 3.261 GL11C.nglDrawElements
-LEVE antes perfil servidor.um_jogador quadro ponta 2.1% 2.609 String.equals
-LEVE antes perfil servidor.um_jogador quadro ponta 2.1% 2.609 OceanEnvironment.computeChunkFactors
-LEVE antes perfil servidor.um_jogador quadro ponta 1.6% 1.957 BufferBuilder.beginElement
-LEVE antes perfil servidor.um_jogador quadro ponta 1.6% 1.957 LevelReader.getMinBuildHeight
-LEVE antes perfil servidor.um_jogador quadro ponta 1.6% 1.957 Level.dimensionType
-LEVE antes perfil servidor.um_jogador quadro ponta 1.6% 1.957 FluidState.getType
-LEVE antes perfil servidor.um_jogador quadro ponta 1.0% 1.304 DelegatingMethodHandle$Holder.delegate
-LEVE antes perfil servidor.um_jogador quadro ponta 1.0% 1.304 GL11C.glClear
-LEVE antes perfil servidor.um_jogador quadro ponta 1.0% 1.304 BlockBehaviour$BlockStateBase.getBlock
-LEVE antes parte servidor.um_jogador servidor amostras 143, do mod 39.2% = 10.678 ms
-LEVE antes perfil servidor.um_jogador servidor de_quem 49.7% 13.538 minecraft
-LEVE antes perfil servidor.um_jogador servidor de_quem 28.7% 7.818 dev.ryanhcode.sable
-LEVE antes perfil servidor.um_jogador servidor de_quem 14.7% 4.004 sableseas
-LEVE antes perfil servidor.um_jogador servidor de_quem 1.4% 0.381 net.neoforged.bus
-LEVE antes perfil servidor.um_jogador servidor de_quem 1.4% 0.381 net.neoforged.neoforge
-LEVE antes perfil servidor.um_jogador servidor de_quem 0.7% 0.191 org.apache.commons
-LEVE antes perfil servidor.um_jogador servidor de_quem 0.7% 0.191 io.netty.buffer
-LEVE antes perfil servidor.um_jogador servidor de_quem 0.7% 0.191 driver
-LEVE antes perfil servidor.um_jogador servidor de_quem 0.7% 0.191 org.spongepowered.asm
-LEVE antes perfil servidor.um_jogador servidor de_quem 0.7% 0.191 io.netty.channel
-LEVE antes perfil servidor.um_jogador servidor de_quem 0.7% 0.191 cpw.mods.niofs
-LEVE antes perfil servidor.um_jogador servidor entrada 37.1% 10.106 0x00007f6e79481460.accept
-LEVE antes perfil servidor.um_jogador servidor entrada 1.4% 0.381 0x00007f6e793451d8.accept
-LEVE antes perfil servidor.um_jogador servidor entrada 0.7% 0.191 0x00007f6e7946e688.accept
-LEVE antes perfil servidor.um_jogador servidor metodo 16.8% 4.576 CoastalWaveField.scanChunk
-LEVE antes perfil servidor.um_jogador servidor metodo 7.7% 2.097 CoastalWaveField$State.flags
-LEVE antes perfil servidor.um_jogador servidor metodo 4.2% 1.144 CoastalWaveField.build
-LEVE antes perfil servidor.um_jogador servidor metodo 1.4% 0.381 CoastalWaveMath.pack
-LEVE antes perfil servidor.um_jogador servidor metodo 1.4% 0.381 CoastalWaveField$State.lambda$new$2
-LEVE antes perfil servidor.um_jogador servidor metodo 1.4% 0.381 CoastalCoverageMath.missingCouldBeCloser
-LEVE antes perfil servidor.um_jogador servidor metodo 1.4% 0.381 SurfColumns.water
-LEVE antes perfil servidor.um_jogador servidor metodo 1.4% 0.381 CoastalWaveField.send
-LEVE antes perfil servidor.um_jogador servidor metodo 0.7% 0.191 SableSubLevelHandler.refreshInteriorQuery
-LEVE antes perfil servidor.um_jogador servidor metodo 0.7% 0.191 WaterEnclosureDetector$ServerLandQuery.read
-LEVE antes perfil servidor.um_jogador servidor metodo 0.7% 0.191 CoastalWaveField.putBounded
-LEVE antes perfil servidor.um_jogador servidor metodo 0.7% 0.191 CoastalWaveField.dependencies
-LEVE antes perfil servidor.um_jogador servidor metodo 0.7% 0.191 CoastalWaveField.tick
-LEVE antes perfil servidor.um_jogador servidor ponta 26.6% 7.246 Rapier3D.step
-LEVE antes perfil servidor.um_jogador servidor ponta 4.9% 1.335 ChunkPos.asLong
-LEVE antes perfil servidor.um_jogador servidor ponta 4.2% 1.144 Level.dimensionType
-LEVE antes perfil servidor.um_jogador servidor ponta 3.5% 0.953 CoastalWaveField.build
-LEVE antes perfil servidor.um_jogador servidor ponta 2.8% 0.763 ServerChunkCache.tickChunks
-LEVE antes perfil servidor.um_jogador servidor ponta 2.1% 0.572 PalettedContainer.swapPalette
-LEVE antes perfil servidor.um_jogador servidor ponta 2.1% 0.572 CoastalWaveField.scanChunk
-LEVE antes perfil servidor.um_jogador servidor ponta 2.1% 0.572 Arrays.fill
-LEVE antes perfil servidor.um_jogador servidor ponta 2.1% 0.572 Long2ObjectLinkedOpenHashMap.get
-LEVE antes perfil servidor.um_jogador servidor ponta 1.4% 0.381 CoastalWaveField$State.lambda$new$2
-LEVE antes perfil servidor.um_jogador servidor ponta 1.4% 0.381 BlockPos$MutableBlockPos.setZ
-LEVE antes perfil servidor.um_jogador servidor ponta 1.4% 0.381 Vec3i.setX
-LEVE antes perfil servidor.um_jogador servidor ponta 1.4% 0.381 Long2ObjectLinkedOpenHashMap$MapIterator.nextEntry
-LEVE antes perfil servidor.um_jogador servidor ponta 1.4% 0.381 RegularImmutableMap.get
-LEVE antes parte servidor.um_jogador tique amostras 49, do mod 40.8% = 1.980 ms
-LEVE antes perfil servidor.um_jogador tique de_quem 59.2% 2.871 minecraft
-LEVE antes perfil servidor.um_jogador tique de_quem 20.4% 0.990 sableseas
-LEVE antes perfil servidor.um_jogador tique de_quem 4.1% 0.198 net.neoforged.bus
-LEVE antes perfil servidor.um_jogador tique de_quem 4.1% 0.198 driver
-LEVE antes perfil servidor.um_jogador tique de_quem 2.0% 0.099 dev.simulated_team.simulated
-LEVE antes perfil servidor.um_jogador tique de_quem 2.0% 0.099 rbasamoyai.ritchiesprojectilelib.effects
-LEVE antes perfil servidor.um_jogador tique de_quem 2.0% 0.099 org.spongepowered.asm
-LEVE antes perfil servidor.um_jogador tique de_quem 2.0% 0.099 com.tterrag.registrate
-LEVE antes perfil servidor.um_jogador tique de_quem 2.0% 0.099 net.createmod.catnip
-LEVE antes perfil servidor.um_jogador tique de_quem 2.0% 0.099 com.simibubi.create
-LEVE antes perfil servidor.um_jogador tique entrada 24.5% 1.188 ~ClientLevel.filterAmbientWater
-LEVE antes perfil servidor.um_jogador tique entrada 12.2% 0.594 0x00007f6e79469378.accept
-LEVE antes perfil servidor.um_jogador tique entrada 4.1% 0.198 0x00007f6e79349c98.accept
-LEVE antes perfil servidor.um_jogador tique metodo 8.2% 0.396 ~ClientLevel.filterAmbientWater
-LEVE antes perfil servidor.um_jogador tique metodo 6.1% 0.297 OceanEnvironment.clearance
-LEVE antes perfil servidor.um_jogador tique metodo 4.1% 0.198 OceanEnvironment.getChunkFactors
-LEVE antes perfil servidor.um_jogador tique metodo 4.1% 0.198 OceanEnvironment.computeChunkFactors
-LEVE antes perfil servidor.um_jogador tique metodo 4.1% 0.198 OceanEnvironment.isOpenOceanWaterSurface
-LEVE antes perfil servidor.um_jogador tique metodo 2.0% 0.099 GerstnerOcean.getSeaLevel
-LEVE antes perfil servidor.um_jogador tique metodo 2.0% 0.099 MarineAudio.mix
-LEVE antes perfil servidor.um_jogador tique metodo 2.0% 0.099 SurfColumns.window
-LEVE antes perfil servidor.um_jogador tique metodo 2.0% 0.099 SurfWorld.read
-LEVE antes perfil servidor.um_jogador tique metodo 2.0% 0.099 ~Level.oceanWaveFluidState
-LEVE antes perfil servidor.um_jogador tique metodo 2.0% 0.099 LiveWater.peak
-LEVE antes perfil servidor.um_jogador tique metodo 2.0% 0.099 StillSeaTops.disagrees
-LEVE antes perfil servidor.um_jogador tique ponta 6.1% 0.297 LevelReader.getMinBuildHeight
-LEVE antes perfil servidor.um_jogador tique ponta 4.1% 0.198 EnumMap.get
-LEVE antes perfil servidor.um_jogador tique ponta 4.1% 0.198 Level.dimensionType
-LEVE antes perfil servidor.um_jogador tique ponta 4.1% 0.198 ClientLevel.doAnimateTick
-LEVE antes perfil servidor.um_jogador tique ponta 2.0% 0.099 StreamOpFlag.isKnown
-LEVE antes perfil servidor.um_jogador tique ponta 2.0% 0.099 ClientChunkCache.sable$getPlotContainer
-LEVE antes perfil servidor.um_jogador tique ponta 2.0% 0.099 BiomeManager.getFiddledDistance
-LEVE antes perfil servidor.um_jogador tique ponta 2.0% 0.099 LinearCongruentialGenerator.next
-LEVE antes perfil servidor.um_jogador tique ponta 2.0% 0.099 Iterators.unmodifiableIterator
-LEVE antes perfil servidor.um_jogador tique ponta 2.0% 0.099 Integer.numberOfTrailingZeros
-LEVE antes perfil servidor.um_jogador tique ponta 2.0% 0.099 Math.floorMod
-LEVE antes perfil servidor.um_jogador tique ponta 2.0% 0.099 MemoryStack.callocInt
-LEVE antes perfil servidor.um_jogador tique ponta 2.0% 0.099 Camera.handler$bng000$sable$getFluidInCamera
-LEVE antes perfil servidor.um_jogador tique ponta 2.0% 0.099 SurfColumns.window
-LEVE antes bytes servidor.um_jogador Render_thread 378.10 MB/s ~ClientLevel.filterAmbientWater
-LEVE antes bytes servidor.um_jogador Render_thread 0.46 MB/s ~ClientLevel.filterWaterBlockEffects
-LEVE antes bytes servidor.um_jogador Render_thread 0.22 MB/s OceanEnvironment.computeChunkFactors
-LEVE antes bytes servidor.um_jogador Render_thread 0.14 MB/s OceanEnvironment.isLoaded
-LEVE antes bytes servidor.um_jogador Render_thread 0.08 MB/s ~ClientLevel.skipEmptyBiomeAmbience
+LEVE antes medida servidor.um_jogador {"fios_ms_por_s":{"Chunk Render Task Executor N":66.143,"Flywheel Task Executor N":8.826,"IO-Worker-N":17.036,"JFR Recorder Thread":1.032,"Netty Local Client IO N":8.005,"Netty Server IO N":15.004,"Render thread":446.122,"Sable Seas ocean prefetch":24.714,"Sable Seas ocean sampler":10.438,"Sable Seas surf":6.375,"Server thread":285.088,"Sound engine":14.639,"wgen_fill_noise":879.554},"gc_ms_por_s":8.753,"pixels_mil":843.449,"processo_nucleos":3.829,"quadro_cpu_med":96.913,"quadro_cpu_media":106.917,"quadro_cpu_p95":130.981,"quadro_kb":476.27,"quadro_tela_med":243.045,"quadro_tela_p95":447.269,"quadros":51,"segundo_a_60fps_ms":6500.502,"segundos":17.023,"servidor_kb":607.21,"servidor_max":198.201,"servidor_med":23.538,"servidor_p95":81.442,"servidor_tiques":300,"tique_cpu_med":3.372,"tique_cpu_media":4.274,"tique_cpu_p95":10.727,"tique_kb":190.331,"tiques":284,"vertices_mil":909.4}
+LEVE antes parte servidor.um_jogador quadro amostras 247, do mod 55.1% = 58.869 ms
+LEVE antes perfil servidor.um_jogador quadro de_quem 39.7% 42.420 driver
+LEVE antes perfil servidor.um_jogador quadro de_quem 36.0% 38.525 minecraft
+LEVE antes perfil servidor.um_jogador quadro de_quem 19.0% 20.345 sableseas
+LEVE antes perfil servidor.um_jogador quadro de_quem 1.6% 1.731 net.caffeinemc.mods
+LEVE antes perfil servidor.um_jogador quadro de_quem 0.8% 0.866 io.netty.buffer
+LEVE antes perfil servidor.um_jogador quadro de_quem 0.8% 0.866 dev.engine_room.flywheel
+LEVE antes perfil servidor.um_jogador quadro de_quem 0.4% 0.433 org.apache.commons
+LEVE antes perfil servidor.um_jogador quadro de_quem 0.4% 0.433 rbasamoyai.createbigcannons.equipment
+LEVE antes perfil servidor.um_jogador quadro de_quem 0.4% 0.433 net.neoforged.bus
+LEVE antes perfil servidor.um_jogador quadro de_quem 0.4% 0.433 foundry.veil.impl
+LEVE antes perfil servidor.um_jogador quadro de_quem 0.4% 0.433 net.neoforged.neoforge
+LEVE antes perfil servidor.um_jogador quadro entrada 54.7% 58.436 0x00007f9a354616c0.accept
+LEVE antes perfil servidor.um_jogador quadro entrada 0.4% 0.433 0x00007f9a354267f0.accept
+LEVE antes perfil servidor.um_jogador quadro metodo 25.9% 27.703 OceanEnvironment.computeChunkFactors
+LEVE antes perfil servidor.um_jogador quadro metodo 4.0% 4.329 OceanRenderer.renderOcean
+LEVE antes perfil servidor.um_jogador quadro metodo 3.6% 3.896 OceanRenderer.sampleWaterLight
+LEVE antes perfil servidor.um_jogador quadro metodo 3.6% 3.896 OceanEnvironment.clearance
+LEVE antes perfil servidor.um_jogador quadro metodo 2.0% 2.164 GerstnerOcean.solveRestCoordinates
+LEVE antes perfil servidor.um_jogador quadro metodo 1.2% 1.299 OceanRenderer$WaterColumns.read
+LEVE antes perfil servidor.um_jogador quadro metodo 1.2% 1.299 OceanRenderer.renderRing0Quad
+LEVE antes perfil servidor.um_jogador quadro metodo 1.2% 1.299 OceanRenderer.renderQuadTop
+LEVE antes perfil servidor.um_jogador quadro metodo 1.2% 1.299 GerstnerOcean.computeAmbientFoam
+LEVE antes perfil servidor.um_jogador quadro metodo 1.2% 1.299 OceanMeshMath.computeFresnelAlpha
+LEVE antes perfil servidor.um_jogador quadro metodo 0.8% 0.866 OceanMeshMath.sampleFaceHeight
+LEVE antes perfil servidor.um_jogador quadro metodo 0.8% 0.866 TrailField.wash
+LEVE antes perfil servidor.um_jogador quadro metodo 0.8% 0.866 OceanRenderer$NearMaterials.shadeMid
+LEVE antes perfil servidor.um_jogador quadro metodo 0.8% 0.866 FoamField.advectAndMix
+LEVE antes perfil servidor.um_jogador quadro metodo 0.4% 0.433 GerstnerOcean.smoothSwell
+LEVE antes perfil servidor.um_jogador quadro metodo 0.4% 0.433 OceanRenderer.prepareNearSamples
+LEVE antes perfil servidor.um_jogador quadro metodo 0.4% 0.433 OceanEnvironment.isOceanBiome
+LEVE antes perfil servidor.um_jogador quadro metodo 0.4% 0.433 FoamField.cell
+LEVE antes perfil servidor.um_jogador quadro metodo 0.4% 0.433 OceanConfig.speedScale
+LEVE antes perfil servidor.um_jogador quadro metodo 0.4% 0.433 OceanMeshMath.balanceWaterColor
+LEVE antes perfil servidor.um_jogador quadro metodo 0.4% 0.433 OceanNoise.noise2D
+LEVE antes perfil servidor.um_jogador quadro metodo 0.4% 0.433 OceanRenderer.renderRing1Quad
+LEVE antes perfil servidor.um_jogador quadro metodo 0.4% 0.433 GerstnerOcean.sampleAmbientFoamSnapshot
+LEVE antes perfil servidor.um_jogador quadro metodo 0.4% 0.433 SeaMoods.light
+LEVE antes perfil servidor.um_jogador quadro metodo 0.4% 0.433 OceanEnvironment.blendClientWaveFactor
+LEVE antes perfil servidor.um_jogador quadro metodo 0.4% 0.433 BiomeWaterColorGrid.sample
+LEVE antes perfil servidor.um_jogador quadro metodo 0.4% 0.433 OceanRenderer.renderStormFoamQuad
+LEVE antes perfil servidor.um_jogador quadro metodo 0.4% 0.433 CoastalWaveField.sampleShore
+LEVE antes perfil servidor.um_jogador quadro metodo 0.4% 0.433 OceanEnvironment.getBiomeSafely
+LEVE antes perfil servidor.um_jogador quadro metodo 0.4% 0.433 SeaMoods.fog
+LEVE antes perfil servidor.um_jogador quadro ponta 23.9% 25.539 GL32C.nglMultiDrawElementsBaseVertex
+LEVE antes perfil servidor.um_jogador quadro ponta 10.5% 11.254 GL44C.nglClearTexImage
+LEVE antes perfil servidor.um_jogador quadro ponta 4.5% 4.761 String.equals
+LEVE antes perfil servidor.um_jogador quadro ponta 3.6% 3.896 OceanEnvironment.computeChunkFactors
+LEVE antes perfil servidor.um_jogador quadro ponta 2.8% 3.030 GL11C.nglDrawElements
+LEVE antes perfil servidor.um_jogador quadro ponta 2.4% 2.597 Objects.equals
+LEVE antes perfil servidor.um_jogador quadro ponta 2.0% 2.164 DelegatingMethodHandle$Holder.delegate
+LEVE antes perfil servidor.um_jogador quadro ponta 1.6% 1.731 BlockBehaviour$BlockStateBase.getBlock
+LEVE antes perfil servidor.um_jogador quadro ponta 1.6% 1.731 LevelReader.getMinBuildHeight
+LEVE antes perfil servidor.um_jogador quadro ponta 1.6% 1.731 Math.floorMod
+LEVE antes perfil servidor.um_jogador quadro ponta 1.6% 1.731 Level.dimensionType
+LEVE antes perfil servidor.um_jogador quadro ponta 1.6% 1.731 GerstnerOcean.solveRestCoordinates
+LEVE antes perfil servidor.um_jogador quadro ponta 1.2% 1.299 EnumMap.get
+LEVE antes perfil servidor.um_jogador quadro ponta 1.2% 1.299 Vec3i.setX
+LEVE antes parte servidor.um_jogador servidor amostras 154, do mod 39.6% = 11.788 ms
+LEVE antes perfil servidor.um_jogador servidor de_quem 47.4% 14.107 minecraft
+LEVE antes perfil servidor.um_jogador servidor de_quem 25.3% 7.537 dev.ryanhcode.sable
+LEVE antes perfil servidor.um_jogador servidor de_quem 22.1% 6.570 sableseas
+LEVE antes perfil servidor.um_jogador servidor de_quem 1.3% 0.386 net.neoforged.neoforge
+LEVE antes perfil servidor.um_jogador servidor de_quem 0.6% 0.193 io.netty.buffer
+LEVE antes perfil servidor.um_jogador servidor de_quem 0.6% 0.193 dev.simulated_team.simulated
+LEVE antes perfil servidor.um_jogador servidor de_quem 0.6% 0.193 org.spongepowered.asm
+LEVE antes perfil servidor.um_jogador servidor de_quem 0.6% 0.193 io.netty.util
+LEVE antes perfil servidor.um_jogador servidor de_quem 0.6% 0.193 io.netty.channel
+LEVE antes perfil servidor.um_jogador servidor de_quem 0.6% 0.193 com.simibubi.create
+LEVE antes perfil servidor.um_jogador servidor entrada 37.7% 11.208 0x00007f9a3549db58.accept
+LEVE antes perfil servidor.um_jogador servidor entrada 1.3% 0.386 0x00007f9a35320000.accept
+LEVE antes perfil servidor.um_jogador servidor entrada 0.6% 0.193 0x00007f9a353cc528.accept
+LEVE antes perfil servidor.um_jogador servidor metodo 15.6% 4.638 CoastalWaveField.scanChunk
+LEVE antes perfil servidor.um_jogador servidor metodo 9.7% 2.899 CoastalWaveField$State.flags
+LEVE antes perfil servidor.um_jogador servidor metodo 3.9% 1.159 CoastalWaveField.build
+LEVE antes perfil servidor.um_jogador servidor metodo 2.6% 0.773 CoastalWaveField.dependencies
+LEVE antes perfil servidor.um_jogador servidor metodo 1.3% 0.386 CoastalWaveField$State.lambda$new$2
+LEVE antes perfil servidor.um_jogador servidor metodo 1.3% 0.386 EnclosureMath$ClusterSearch.contains
+LEVE antes perfil servidor.um_jogador servidor metodo 0.6% 0.193 CoastalCoverageMath.missingCouldBeCloser
+LEVE antes perfil servidor.um_jogador servidor metodo 0.6% 0.193 SurfColumns.water
+LEVE antes perfil servidor.um_jogador servidor metodo 0.6% 0.193 CoastalWaveField.send
+LEVE antes perfil servidor.um_jogador servidor metodo 0.6% 0.193 SurfServer.read
+LEVE antes perfil servidor.um_jogador servidor metodo 0.6% 0.193 0x00007f9a35de9b10.isSolid
+LEVE antes perfil servidor.um_jogador servidor metodo 0.6% 0.193 SeaEvents.tick
+LEVE antes perfil servidor.um_jogador servidor metodo 0.6% 0.193 SableSeasMod.lambda$new$6
+LEVE antes perfil servidor.um_jogador servidor metodo 0.6% 0.193 0x00007f9a35de9d38.isSolid
+LEVE antes perfil servidor.um_jogador servidor ponta 25.3% 7.537 Rapier3D.step
+LEVE antes perfil servidor.um_jogador servidor ponta 7.1% 2.126 Long2ObjectLinkedOpenHashMap.get
+LEVE antes perfil servidor.um_jogador servidor ponta 5.2% 1.546 ServerChunkCache.tickChunks
+LEVE antes perfil servidor.um_jogador servidor ponta 3.9% 1.159 CoastalWaveField.build
+LEVE antes perfil servidor.um_jogador servidor ponta 3.9% 1.159 PalettedContainer.swapPalette
+LEVE antes perfil servidor.um_jogador servidor ponta 3.2% 0.966 CoastalWaveField.scanChunk
+LEVE antes perfil servidor.um_jogador servidor ponta 1.9% 0.580 String.equals
+LEVE antes perfil servidor.um_jogador servidor ponta 1.9% 0.580 BlockBehaviour$BlockStateBase.getBlock
+LEVE antes perfil servidor.um_jogador servidor ponta 1.9% 0.580 BlockPos$MutableBlockPos.set
+LEVE antes perfil servidor.um_jogador servidor ponta 1.9% 0.580 ChunkPos.asLong
+LEVE antes perfil servidor.um_jogador servidor ponta 1.3% 0.386 CoastalWaveField$State.lambda$new$2
+LEVE antes perfil servidor.um_jogador servidor ponta 1.3% 0.386 Vec3i.setY
+LEVE antes perfil servidor.um_jogador servidor ponta 1.3% 0.386 ChunkAccess.getPos
+LEVE antes perfil servidor.um_jogador servidor ponta 1.3% 0.386 Long2ObjectLinkedOpenHashMap$MapIterator.nextEntry
+LEVE antes parte servidor.um_jogador tique amostras 41, do mod 36.6% = 1.564 ms
+LEVE antes perfil servidor.um_jogador tique de_quem 65.9% 2.815 minecraft
+LEVE antes perfil servidor.um_jogador tique de_quem 17.1% 0.730 sableseas
+LEVE antes perfil servidor.um_jogador tique de_quem 4.9% 0.208 com.simibubi.create
+LEVE antes perfil servidor.um_jogador tique de_quem 2.4% 0.104 org.apache.commons
+LEVE antes perfil servidor.um_jogador tique de_quem 2.4% 0.104 net.neoforged.bus
+LEVE antes perfil servidor.um_jogador tique de_quem 2.4% 0.104 dev.engine_room.flywheel
+LEVE antes perfil servidor.um_jogador tique de_quem 2.4% 0.104 foundry.veil.impl
+LEVE antes perfil servidor.um_jogador tique de_quem 2.4% 0.104 dev.eriksonn.aeronautics
+LEVE antes perfil servidor.um_jogador tique entrada 12.2% 0.521 0x00007f9a354748b0.accept
+LEVE antes perfil servidor.um_jogador tique entrada 12.2% 0.521 ~ClientLevel.filterAmbientWater
+LEVE antes perfil servidor.um_jogador tique entrada 7.3% 0.313 0x00007f9a35324d00.accept
+LEVE antes perfil servidor.um_jogador tique entrada 2.4% 0.104 ~ClientLevel.filterWaterBlockEffects
+LEVE antes perfil servidor.um_jogador tique entrada 2.4% 0.104 ~ClientLevel.skipEmptyBiomeAmbience
+LEVE antes perfil servidor.um_jogador tique metodo 4.9% 0.208 SurfColumns.window
+LEVE antes perfil servidor.um_jogador tique metodo 4.9% 0.208 OceanEnvironment.clearance
+LEVE antes perfil servidor.um_jogador tique metodo 2.4% 0.104 SurfColumns.read
+LEVE antes perfil servidor.um_jogador tique metodo 2.4% 0.104 MarineAudio.coast
+LEVE antes perfil servidor.um_jogador tique metodo 2.4% 0.104 MarineAudio.mix
+LEVE antes perfil servidor.um_jogador tique metodo 2.4% 0.104 OceanEnvironment.computeChunkFactors
+LEVE antes perfil servidor.um_jogador tique metodo 2.4% 0.104 ~ClientLevel.filterWaterBlockEffects
+LEVE antes perfil servidor.um_jogador tique metodo 2.4% 0.104 ~ClientLevel.skipEmptyBiomeAmbience
+LEVE antes perfil servidor.um_jogador tique metodo 2.4% 0.104 OceanEnvironment.getLakeAmplitude
+LEVE antes perfil servidor.um_jogador tique metodo 2.4% 0.104 ~Level.oceanWaveFluidState
+LEVE antes perfil servidor.um_jogador tique metodo 2.4% 0.104 ~ClientLevel.filterAmbientWater
+LEVE antes perfil servidor.um_jogador tique metodo 2.4% 0.104 OceanEnvironment.isOpenOceanWaterSurface
+LEVE antes perfil servidor.um_jogador tique metodo 2.4% 0.104 OceanEnvironment.isLoaded
+LEVE antes perfil servidor.um_jogador tique ponta 4.9% 0.208 BiomeManager.getFiddledDistance
+LEVE antes perfil servidor.um_jogador tique ponta 4.9% 0.208 Arrays.fill
+LEVE antes perfil servidor.um_jogador tique ponta 4.9% 0.208 BiomeManager.getFiddle
+LEVE antes perfil servidor.um_jogador tique ponta 2.4% 0.104 EnumMap.get
+LEVE antes perfil servidor.um_jogador tique ponta 2.4% 0.104 LevelReader.getMinBuildHeight
+LEVE antes perfil servidor.um_jogador tique ponta 2.4% 0.104 BarrierPlan.execute
+LEVE antes perfil servidor.um_jogador tique ponta 2.4% 0.104 OceanEnvironment.getLakeAmplitude
+LEVE antes perfil servidor.um_jogador tique ponta 2.4% 0.104 ThreadLocal$ThreadLocalMap.getEntry
+LEVE antes perfil servidor.um_jogador tique ponta 2.4% 0.104 Entity.isPassenger
+LEVE antes perfil servidor.um_jogador tique ponta 2.4% 0.104 LinearCongruentialGenerator.next
+LEVE antes perfil servidor.um_jogador tique ponta 2.4% 0.104 Math.abs
+LEVE antes perfil servidor.um_jogador tique ponta 2.4% 0.104 LocalPlayer.aiStep
+LEVE antes perfil servidor.um_jogador tique ponta 2.4% 0.104 SimpleBitStorage.get
+LEVE antes perfil servidor.um_jogador tique ponta 2.4% 0.104 BitRandomSource.nextInt
+LEVE antes bytes servidor.um_jogador Render_thread 317.71 MB/s ~ClientLevel.filterAmbientWater
+LEVE antes bytes servidor.um_jogador Render_thread 0.54 MB/s ~ClientLevel.filterWaterBlockEffects
+LEVE antes bytes servidor.um_jogador Render_thread 0.19 MB/s OceanEnvironment.computeChunkFactors
+LEVE antes bytes servidor.um_jogador Render_thread 0.15 MB/s OceanEnvironment.isLoaded
+LEVE antes bytes servidor.um_jogador Render_thread 0.13 MB/s SeaMoods.fog
+LEVE antes bytes servidor.um_jogador Render_thread 0.12 MB/s ~ClientLevel.skipEmptyBiomeAmbience
 LEVE antes bytes servidor.um_jogador Render_thread 0.07 MB/s OceanEnvironment.stored
-LEVE antes bytes servidor.um_jogador Render_thread 0.06 MB/s ~Level.oceanWaveFluidState
-LEVE antes bytes servidor.um_jogador Render_thread 0.03 MB/s OceanTrails.tick
-LEVE antes bytes servidor.um_jogador Render_thread 0.03 MB/s ~Entity.injectDynamicOceanIsInWater
-LEVE antes bytes servidor.um_jogador Render_thread 0.03 MB/s OceanTileVisibility.visible
-LEVE antes bytes servidor.um_jogador Render_thread 0.03 MB/s OceanEnvironment.getBiomeSafely
-LEVE antes bytes servidor.um_jogador Render_thread 0.02 MB/s MarineAudio.coast
-LEVE antes bytes servidor.um_jogador Server_thread 0.24 MB/s CoastalWaveField.dependencies
-LEVE antes bytes servidor.um_jogador Server_thread 0.09 MB/s CoastalWaveField.lambda$tick$0
-LEVE antes bytes servidor.um_jogador Server_thread 0.09 MB/s WaterBodies.hulls
-LEVE antes bytes servidor.um_jogador Server_thread 0.09 MB/s CoastalWaveField.scanChunk
+LEVE antes bytes servidor.um_jogador Render_thread 0.06 MB/s OceanEnvironment.getChunkFactors
+LEVE antes bytes servidor.um_jogador Render_thread 0.06 MB/s WindZones.factor
+LEVE antes bytes servidor.um_jogador Render_thread 0.01 MB/s OceanRenderer.renderOcean
+LEVE antes bytes servidor.um_jogador Render_thread 0.00 MB/s SurfWorld.read
+LEVE antes bytes servidor.um_jogador Render_thread 0.00 MB/s SableSeasClient.onRenderFog
+LEVE antes bytes servidor.um_jogador Server_thread 0.22 MB/s CoastalWaveField.dependencies
+LEVE antes bytes servidor.um_jogador Server_thread 0.15 MB/s CoastalWaveField.tick
+LEVE antes bytes servidor.um_jogador Server_thread 0.15 MB/s CoastalWaveField.build
+LEVE antes bytes servidor.um_jogador Server_thread 0.15 MB/s CoastalWaveField.scanChunk
+LEVE antes bytes servidor.um_jogador Server_thread 0.07 MB/s SableSubLevelHandler.refreshInteriorQuery
+LEVE antes bytes servidor.um_jogador Server_thread 0.04 MB/s WaterEnclosureDetector.evaluateLoaded
 LEVE antes servidor com 9 jogadores
-> Task :runLeve FAILED
-FAILURE: Build failed with an exception.
-BUILD FAILED in 2m 19s
-exit 1
+LEVE antes medida servidor.oito_sem_navio {"fios_ms_por_s":{"Flywheel Task Executor N":1.3,"IO-Worker-N":64.666,"JFR Recorder Thread":1.144,"Netty Local Client IO N":2.675,"Netty Server IO N":3.603,"Render thread":470.578,"Sable Seas ocean prefetch":48.955,"Sable Seas ocean sampler":19.791,"Server thread":303.004,"Sound engine":3.556,"Worker-Main-N":957.799,"worldgen":478.245},"gc_ms_por_s":20.634,"pixels_mil":851.79,"processo_nucleos":3.643,"quadro_cpu_med":59.747,"quadro_cpu_media":59.953,"quadro_cpu_p95":72.214,"quadro_kb":131.364,"quadro_tela_med":130.106,"quadro_tela_p95":206.021,"quadros":145,"segundo_a_60fps_ms":3624.004,"segundos":19.919,"servidor_kb":2975.148,"servidor_max":99.801,"servidor_med":17.225,"servidor_p95":48.429,"servidor_tiques":400,"tique_cpu_med":1.205,"tique_cpu_media":1.342,"tique_cpu_p95":1.901,"tique_kb":78.809,"tiques":399,"vertices_mil":1065.178}
+LEVE antes parte servidor.oito_sem_navio quadro amostras 261, do mod 30.7% = 18.376 ms
+LEVE antes perfil servidor.oito_sem_navio quadro de_quem 67.8% 40.657 driver
+LEVE antes perfil servidor.oito_sem_navio quadro de_quem 18.4% 11.026 minecraft
+LEVE antes perfil servidor.oito_sem_navio quadro de_quem 11.9% 7.121 sableseas
+LEVE antes perfil servidor.oito_sem_navio quadro de_quem 0.8% 0.459 net.caffeinemc.mods
+LEVE antes perfil servidor.oito_sem_navio quadro de_quem 0.4% 0.230 foundry.veil.impl
+LEVE antes perfil servidor.oito_sem_navio quadro de_quem 0.4% 0.230 foundry.veil.api
+LEVE antes perfil servidor.oito_sem_navio quadro de_quem 0.4% 0.230 net.neoforged.neoforge
+LEVE antes perfil servidor.oito_sem_navio quadro entrada 30.3% 18.147 0x00007f9a354616c0.accept
+LEVE antes perfil servidor.oito_sem_navio quadro entrada 0.4% 0.230 0x00007f9a35426ee8.accept
+LEVE antes perfil servidor.oito_sem_navio quadro metodo 8.4% 5.053 OceanEnvironment.computeChunkFactors
+LEVE antes perfil servidor.oito_sem_navio quadro metodo 3.1% 1.838 OceanRenderer.renderOcean
+LEVE antes perfil servidor.oito_sem_navio quadro metodo 2.3% 1.378 OceanRenderer.sampleWaterLight
+LEVE antes perfil servidor.oito_sem_navio quadro metodo 1.5% 0.919 OceanRenderer$WaterColumns.read
+LEVE antes perfil servidor.oito_sem_navio quadro metodo 1.5% 0.919 GerstnerOcean.computeAmbientFoam
+LEVE antes perfil servidor.oito_sem_navio quadro metodo 1.5% 0.919 GerstnerOcean.solveRestCoordinates
+LEVE antes perfil servidor.oito_sem_navio quadro metodo 1.5% 0.919 OceanEnvironment.getBiomeSafely
+LEVE antes perfil servidor.oito_sem_navio quadro metodo 1.1% 0.689 OceanFoamMath$WhitecapCells.sample
+LEVE antes perfil servidor.oito_sem_navio quadro metodo 0.8% 0.459 OceanRenderer.renderRing0Quad
+LEVE antes perfil servidor.oito_sem_navio quadro metodo 0.8% 0.459 OceanNoise.noise2D
+LEVE antes perfil servidor.oito_sem_navio quadro metodo 0.8% 0.459 WaveProfileMath.peakedCos
+LEVE antes perfil servidor.oito_sem_navio quadro metodo 0.8% 0.459 OceanRenderer.renderQuadTop
+LEVE antes perfil servidor.oito_sem_navio quadro metodo 0.8% 0.459 OceanMeshMath.computeFresnelAlpha
+LEVE antes perfil servidor.oito_sem_navio quadro metodo 0.8% 0.459 BiomeWaterColorGrid.sample
+LEVE antes perfil servidor.oito_sem_navio quadro metodo 0.8% 0.459 OceanRenderer.readBiomeWaterColor
+LEVE antes perfil servidor.oito_sem_navio quadro metodo 0.4% 0.230 OceanMeshMath.interpolateFace
+LEVE antes perfil servidor.oito_sem_navio quadro metodo 0.4% 0.230 OceanEnvironment.getLakeAmplitude
+LEVE antes perfil servidor.oito_sem_navio quadro metodo 0.4% 0.230 GerstnerOcean.crestFoamFactor
+LEVE antes perfil servidor.oito_sem_navio quadro metodo 0.4% 0.230 StormFoamMath.smoothstep
+LEVE antes perfil servidor.oito_sem_navio quadro metodo 0.4% 0.230 OceanTileVisibility.hidden
+LEVE antes perfil servidor.oito_sem_navio quadro metodo 0.4% 0.230 OceanRenderer.onRenderLevelStage
+LEVE antes perfil servidor.oito_sem_navio quadro metodo 0.4% 0.230 WaterRenderVisibility.inView
+LEVE antes perfil servidor.oito_sem_navio quadro metodo 0.4% 0.230 SeaMoods.tone
+LEVE antes perfil servidor.oito_sem_navio quadro metodo 0.4% 0.230 OceanEnvironment.isLoaded
+LEVE antes perfil servidor.oito_sem_navio quadro metodo 0.4% 0.230 OceanEnvironment.fillClientWaveFactors
+LEVE antes perfil servidor.oito_sem_navio quadro metodo 0.4% 0.230 OceanEnvironment.clearance
+LEVE antes perfil servidor.oito_sem_navio quadro ponta 42.9% 25.727 GL32C.nglMultiDrawElementsBaseVertex
+LEVE antes perfil servidor.oito_sem_navio quadro ponta 19.2% 11.485 GL44C.nglClearTexImage
+LEVE antes perfil servidor.oito_sem_navio quadro ponta 2.7% 1.608 GL11C.nglDrawElements
+LEVE antes perfil servidor.oito_sem_navio quadro ponta 2.3% 1.378 PalettedContainer.get
+LEVE antes perfil servidor.oito_sem_navio quadro ponta 1.9% 1.149 LevelChunk.getFluidState
+LEVE antes perfil servidor.oito_sem_navio quadro ponta 1.5% 0.919 GerstnerOcean.computeAmbientFoam
+LEVE antes perfil servidor.oito_sem_navio quadro ponta 1.5% 0.919 GerstnerOcean.solveRestCoordinates
+LEVE antes perfil servidor.oito_sem_navio quadro ponta 1.5% 0.919 GL30C.glBlitFramebuffer
+LEVE antes perfil servidor.oito_sem_navio quadro ponta 1.1% 0.689 OceanFoamMath$WhitecapCells.sample
+LEVE antes perfil servidor.oito_sem_navio quadro ponta 1.1% 0.689 FdLibm$Hypot.compute
+LEVE antes perfil servidor.oito_sem_navio quadro ponta 1.1% 0.689 LevelChunk.getBlockState
+LEVE antes perfil servidor.oito_sem_navio quadro ponta 0.8% 0.459 ClientChunkCache$Storage.getChunk
+LEVE antes perfil servidor.oito_sem_navio quadro ponta 0.8% 0.459 BiomeManager.getBiome
+LEVE antes perfil servidor.oito_sem_navio quadro ponta 0.8% 0.459 OcclusionCuller.visitNode
+LEVE antes parte servidor.oito_sem_navio Sable_Seas_ocean_prefetch amostras 20, do mod 100.0% = 0.000 ms
+LEVE antes perfil servidor.oito_sem_navio Sable_Seas_ocean_prefetch de_quem 100.0% 0.000 sableseas
+LEVE antes perfil servidor.oito_sem_navio Sable_Seas_ocean_prefetch entrada 65.0% 0.000 0x00007f9a3603fac8.run
+LEVE antes perfil servidor.oito_sem_navio Sable_Seas_ocean_prefetch entrada 35.0% 0.000 0x00007f9a36044450.run
+LEVE antes perfil servidor.oito_sem_navio Sable_Seas_ocean_prefetch metodo 55.0% 0.000 GerstnerOcean.solveRestCoordinates
+LEVE antes perfil servidor.oito_sem_navio Sable_Seas_ocean_prefetch metodo 20.0% 0.000 GerstnerOcean.computeAmbientFoam
+LEVE antes perfil servidor.oito_sem_navio Sable_Seas_ocean_prefetch metodo 10.0% 0.000 GerstnerOcean.getHeightAtRest
+LEVE antes perfil servidor.oito_sem_navio Sable_Seas_ocean_prefetch metodo 5.0% 0.000 OceanNoise.noise2D
+LEVE antes perfil servidor.oito_sem_navio Sable_Seas_ocean_prefetch metodo 5.0% 0.000 WaveProfileMath.peakedCos
+LEVE antes perfil servidor.oito_sem_navio Sable_Seas_ocean_prefetch metodo 5.0% 0.000 GerstnerOcean$FoamGridSource.fillRows
+LEVE antes perfil servidor.oito_sem_navio Sable_Seas_ocean_prefetch ponta 50.0% 0.000 GerstnerOcean.solveRestCoordinates
+LEVE antes perfil servidor.oito_sem_navio Sable_Seas_ocean_prefetch ponta 20.0% 0.000 GerstnerOcean.computeAmbientFoam
+LEVE antes perfil servidor.oito_sem_navio Sable_Seas_ocean_prefetch ponta 10.0% 0.000 GerstnerOcean.getHeightAtRest
+LEVE antes perfil servidor.oito_sem_navio Sable_Seas_ocean_prefetch ponta 5.0% 0.000 OceanNoise.noise2D
+LEVE antes perfil servidor.oito_sem_navio Sable_Seas_ocean_prefetch ponta 5.0% 0.000 WaveProfileMath.peakedCos
+LEVE antes perfil servidor.oito_sem_navio Sable_Seas_ocean_prefetch ponta 5.0% 0.000 GerstnerOcean$FoamGridSource.fillRows
+LEVE antes perfil servidor.oito_sem_navio Sable_Seas_ocean_prefetch ponta 5.0% 0.000 ThreadLocal$ThreadLocalMap.getEntry
+LEVE antes parte servidor.oito_sem_navio servidor amostras 208, do mod 20.2% = 4.313 ms
+LEVE antes perfil servidor.oito_sem_navio servidor de_quem 73.1% 15.608 minecraft
+LEVE antes perfil servidor.oito_sem_navio servidor de_quem 17.8% 3.799 dev.ryanhcode.sable
+LEVE antes perfil servidor.oito_sem_navio servidor de_quem 6.3% 1.335 sableseas
+LEVE antes perfil servidor.oito_sem_navio servidor de_quem 1.9% 0.411 driver
+LEVE antes perfil servidor.oito_sem_navio servidor de_quem 1.0% 0.205 net.neoforged.bus
+LEVE antes perfil servidor.oito_sem_navio servidor entrada 18.3% 3.902 0x00007f9a3549db58.accept
+LEVE antes perfil servidor.oito_sem_navio servidor entrada 1.0% 0.205 ~Entity.injectDynamicOceanFluidPhysics
+LEVE antes perfil servidor.oito_sem_navio servidor entrada 0.5% 0.103 ~Entity.returnCurrent
+LEVE antes perfil servidor.oito_sem_navio servidor entrada 0.5% 0.103 0x00007f9a35320000.accept
+LEVE antes perfil servidor.oito_sem_navio servidor metodo 12.0% 2.567 CoastalWaveField.scanChunk
+LEVE antes perfil servidor.oito_sem_navio servidor metodo 2.4% 0.513 CoastalWaveField.dependencies
+LEVE antes perfil servidor.oito_sem_navio servidor metodo 1.0% 0.205 CoastalWaveField.request
+LEVE antes perfil servidor.oito_sem_navio servidor metodo 1.0% 0.205 CoastalWaveField$State.flags
+LEVE antes perfil servidor.oito_sem_navio servidor metodo 1.0% 0.205 CoastalWaveField.tick
+LEVE antes perfil servidor.oito_sem_navio servidor metodo 0.5% 0.103 OceanNoise.noise2D
+LEVE antes perfil servidor.oito_sem_navio servidor metodo 0.5% 0.103 OceanEnvironment.getChunkFactors
+LEVE antes perfil servidor.oito_sem_navio servidor metodo 0.5% 0.103 GerstnerOcean.solveRestCoordinates
+LEVE antes perfil servidor.oito_sem_navio servidor metodo 0.5% 0.103 CoastalShoreCandidates.find
+LEVE antes perfil servidor.oito_sem_navio servidor metodo 0.5% 0.103 CoastalCoverageMath.missingCouldBeCloser
+LEVE antes perfil servidor.oito_sem_navio servidor metodo 0.5% 0.103 SurfServer.read
+LEVE antes perfil servidor.oito_sem_navio servidor ponta 17.3% 3.697 Rapier3D.step
+LEVE antes perfil servidor.oito_sem_navio servidor ponta 13.0% 2.772 Iterators$5.computeNext
+LEVE antes perfil servidor.oito_sem_navio servidor ponta 10.6% 2.259 Object2IntOpenHashMap.computeInt
+LEVE antes perfil servidor.oito_sem_navio servidor ponta 6.7% 1.438 ChunkMap.processUnloads
+LEVE antes perfil servidor.oito_sem_navio servidor ponta 4.8% 1.027 PalettedContainer.get
+LEVE antes perfil servidor.oito_sem_navio servidor ponta 2.4% 0.513 BlockBehaviour$BlockStateBase.getBlock
+LEVE antes perfil servidor.oito_sem_navio servidor ponta 1.9% 0.411 JNI.invokeD
+LEVE antes perfil servidor.oito_sem_navio servidor ponta 1.9% 0.411 ChunkPos.toLong
+LEVE antes perfil servidor.oito_sem_navio servidor ponta 1.4% 0.308 DistanceManager.purgeStaleTickets
+LEVE antes perfil servidor.oito_sem_navio servidor ponta 1.4% 0.308 ChunkHolder.isReadyForSaving
+LEVE antes perfil servidor.oito_sem_navio servidor ponta 1.4% 0.308 ChunkMap.getVisibleChunkIfPresent
+LEVE antes perfil servidor.oito_sem_navio servidor ponta 1.4% 0.308 Long2ObjectLinkedOpenHashMap.get
+LEVE antes perfil servidor.oito_sem_navio servidor ponta 1.0% 0.205 GenerationChunkHolder.getChunkIfPresentUnchecked
+LEVE antes perfil servidor.oito_sem_navio servidor ponta 1.0% 0.205 PalettedContainer.pack
+LEVE antes parte servidor.oito_sem_navio tique amostras 23, do mod 26.1% = 0.350 ms
+LEVE antes perfil servidor.oito_sem_navio tique de_quem 78.3% 1.051 minecraft
+LEVE antes perfil servidor.oito_sem_navio tique de_quem 21.7% 0.292 sableseas
+LEVE antes perfil servidor.oito_sem_navio tique entrada 13.0% 0.175 ~ClientLevel.filterAmbientWater
+LEVE antes perfil servidor.oito_sem_navio tique entrada 8.7% 0.117 0x00007f9a354748b0.accept
+LEVE antes perfil servidor.oito_sem_navio tique entrada 4.3% 0.058 ~GameRenderer.body
+LEVE antes perfil servidor.oito_sem_navio tique metodo 4.3% 0.058 GerstnerOcean.solveRestCoordinates
+LEVE antes perfil servidor.oito_sem_navio tique metodo 4.3% 0.058 OceanEnvironment.getLevel
+LEVE antes perfil servidor.oito_sem_navio tique metodo 4.3% 0.058 Strike.first
+LEVE antes perfil servidor.oito_sem_navio tique metodo 4.3% 0.058 OceanEnvironment.getClientLakeAmplitude
+LEVE antes perfil servidor.oito_sem_navio tique metodo 4.3% 0.058 GerstnerOcean.getWarpedZ
+LEVE antes perfil servidor.oito_sem_navio tique metodo 4.3% 0.058 ~ClientLevel.filterAmbientWater
+LEVE antes perfil servidor.oito_sem_navio tique ponta 13.0% 0.175 LinearCongruentialGenerator.next
+LEVE antes perfil servidor.oito_sem_navio tique ponta 8.7% 0.117 AtomicLong.compareAndSet
+LEVE antes perfil servidor.oito_sem_navio tique ponta 8.7% 0.117 BiomeManager.getFiddledDistance
+LEVE antes perfil servidor.oito_sem_navio tique ponta 8.7% 0.117 BiomeManager.getFiddle
+LEVE antes perfil servidor.oito_sem_navio tique ponta 8.7% 0.117 ClientChunkCache$Storage.getChunk
+LEVE antes perfil servidor.oito_sem_navio tique ponta 8.7% 0.117 BiomeManager.getBiome
+LEVE antes perfil servidor.oito_sem_navio tique ponta 4.3% 0.058 MethodHandle.asTypeCached
+LEVE antes perfil servidor.oito_sem_navio tique ponta 4.3% 0.058 Long2FloatOpenHashMap.get
+LEVE antes perfil servidor.oito_sem_navio tique ponta 4.3% 0.058 CopyOnWriteArrayList$COWIterator.hasNext
+LEVE antes perfil servidor.oito_sem_navio tique ponta 4.3% 0.058 GerstnerOcean.solveRestCoordinates
+LEVE antes perfil servidor.oito_sem_navio tique ponta 4.3% 0.058 Math.floorMod
+LEVE antes perfil servidor.oito_sem_navio tique ponta 4.3% 0.058 Vec3i.setZ
+LEVE antes perfil servidor.oito_sem_navio tique ponta 4.3% 0.058 GerstnerOcean.getWarpedZ
+LEVE antes perfil servidor.oito_sem_navio tique ponta 4.3% 0.058 Block.defaultBlockState
+LEVE antes bytes servidor.oito_sem_navio Render_thread 241.40 MB/s OceanEnvironment.computeChunkFactors
+LEVE antes bytes servidor.oito_sem_navio Render_thread 0.55 MB/s ~ClientLevel.filterAmbientWater
+LEVE antes bytes servidor.oito_sem_navio Render_thread 0.12 MB/s OceanTileVisibility.visible
+LEVE antes bytes servidor.oito_sem_navio Render_thread 0.05 MB/s WindTrails.draw
+LEVE antes bytes servidor.oito_sem_navio Render_thread 0.05 MB/s OceanRenderer.renderOcean
+LEVE antes bytes servidor.oito_sem_navio Render_thread 0.03 MB/s OceanEnvironment.getBiomeSafely
+LEVE antes bytes servidor.oito_sem_navio Render_thread 0.03 MB/s SableSeasClient.onRenderFog
+LEVE antes bytes servidor.oito_sem_navio Render_thread 0.02 MB/s ShipWindowViewRenderer.render
+LEVE antes bytes servidor.oito_sem_navio Render_thread 0.02 MB/s RigPlacement.getItemPredicate
+LEVE antes bytes servidor.oito_sem_navio Render_thread 0.02 MB/s SeaMoods.fog
+LEVE antes bytes servidor.oito_sem_navio Render_thread 0.01 MB/s MarineAudio.mix
+LEVE antes bytes servidor.oito_sem_navio Render_thread 0.01 MB/s OceanEnvironment.getChunkFactors
+LEVE antes bytes servidor.oito_sem_navio Server_thread 1.55 MB/s CoastalWaveField.tick
+LEVE antes bytes servidor.oito_sem_navio Server_thread 0.63 MB/s GerstnerOcean.sampleRest
+LEVE antes bytes servidor.oito_sem_navio Server_thread 0.21 MB/s CoastalWaveField.scanChunk
+LEVE antes bytes servidor.oito_sem_navio Server_thread 0.05 MB/s ~Entity.returnCurrent
+LEVE antes bytes servidor.oito_sem_navio Server_thread 0.05 MB/s HullDamageManager.lambda$tick$1
+LEVE antes bytes servidor.oito_sem_navio Server_thread 0.05 MB/s WaveVec3.normalize
+LEVE antes bytes servidor.oito_sem_navio Server_thread 0.05 MB/s GerstnerOcean.dampSample
+LEVE antes bytes servidor.oito_sem_navio Server_thread 0.05 MB/s CoastalWaveField.build
+LEVE antes bytes servidor.oito_sem_navio Server_thread 0.05 MB/s ~Entity.injectDynamicOceanFluidPhysics
+LEVE antes medida servidor.oito_navios {"fios_ms_por_s":{"Flywheel Task Executor N":1.312,"Netty Local Client IO N":1.369,"Netty Server IO N":1.326,"Render thread":516.241,"Sable Seas ocean prefetch":56.818,"Sable Seas ocean sampler":23.328,"Sable Seas surf":14.474,"Sable Seas water":9.87,"Server thread":513.335,"Sound engine":3.466,"Worker-Main-N":790.001},"gc_ms_por_s":11.2,"pixels_mil":852.186,"processo_nucleos":3.497,"quadro_cpu_med":58.731,"quadro_cpu_media":58.026,"quadro_cpu_p95":68.376,"quadro_kb":118.253,"quadro_tela_med":113.655,"quadro_tela_p95":169.344,"quadros":551,"segundo_a_60fps_ms":3506.607,"segundos":65.716,"servidor_kb":8242.903,"servidor_max":1997.105,"servidor_med":86.22,"servidor_p95":196.965,"servidor_tiques":500,"tique_cpu_med":1.134,"tique_cpu_media":1.253,"tique_cpu_p95":1.722,"tique_kb":77.878,"tiques":1313,"vertices_mil":1062.892}
+LEVE antes parte servidor.oito_navios Sable_Seas_ocean_sampler amostras 31, do mod 100.0% = 0.000 ms
+LEVE antes perfil servidor.oito_navios Sable_Seas_ocean_sampler de_quem 100.0% 0.000 sableseas
+LEVE antes perfil servidor.oito_navios Sable_Seas_ocean_sampler entrada 87.1% 0.000 0x00007f9a3603f460.run
+LEVE antes perfil servidor.oito_navios Sable_Seas_ocean_sampler entrada 12.9% 0.000 0x00007f9a3604b968.run
+LEVE antes perfil servidor.oito_navios Sable_Seas_ocean_sampler metodo 45.2% 0.000 GerstnerOcean.solveRestCoordinates
+LEVE antes perfil servidor.oito_navios Sable_Seas_ocean_sampler metodo 32.3% 0.000 GerstnerOcean.computeAmbientFoam
+LEVE antes perfil servidor.oito_navios Sable_Seas_ocean_sampler metodo 9.7% 0.000 OceanNoise.noise2D
+LEVE antes perfil servidor.oito_navios Sable_Seas_ocean_sampler metodo 3.2% 0.000 GerstnerOcean.sampleAmbientFoamSnapshot
+LEVE antes perfil servidor.oito_navios Sable_Seas_ocean_sampler metodo 3.2% 0.000 GerstnerOcean.sampleForwardMesh
+LEVE antes perfil servidor.oito_navios Sable_Seas_ocean_sampler metodo 3.2% 0.000 GerstnerOcean.smoothstep
+LEVE antes perfil servidor.oito_navios Sable_Seas_ocean_sampler metodo 3.2% 0.000 GerstnerOcean$FoamGridSource.cacheIndex
+LEVE antes perfil servidor.oito_navios Sable_Seas_ocean_sampler ponta 45.2% 0.000 GerstnerOcean.solveRestCoordinates
+LEVE antes perfil servidor.oito_navios Sable_Seas_ocean_sampler ponta 32.3% 0.000 GerstnerOcean.computeAmbientFoam
+LEVE antes perfil servidor.oito_navios Sable_Seas_ocean_sampler ponta 9.7% 0.000 OceanNoise.noise2D
+LEVE antes perfil servidor.oito_navios Sable_Seas_ocean_sampler ponta 3.2% 0.000 GerstnerOcean.sampleAmbientFoamSnapshot
+LEVE antes perfil servidor.oito_navios Sable_Seas_ocean_sampler ponta 3.2% 0.000 GerstnerOcean.sampleForwardMesh
+LEVE antes perfil servidor.oito_navios Sable_Seas_ocean_sampler ponta 3.2% 0.000 GerstnerOcean.smoothstep
+LEVE antes perfil servidor.oito_navios Sable_Seas_ocean_sampler ponta 3.2% 0.000 GerstnerOcean$FoamGridSource.cacheIndex
+LEVE antes parte servidor.oito_navios quadro amostras 974, do mod 31.8% = 18.468 ms
+LEVE antes perfil servidor.oito_navios quadro de_quem 67.2% 39.021 driver
+LEVE antes perfil servidor.oito_navios quadro de_quem 15.3% 8.877 sableseas
+LEVE antes perfil servidor.oito_navios quadro de_quem 14.6% 8.460 minecraft
+LEVE antes perfil servidor.oito_navios quadro de_quem 0.8% 0.477 net.caffeinemc.mods
+LEVE antes perfil servidor.oito_navios quadro de_quem 0.4% 0.238 org.apache.commons
+LEVE antes perfil servidor.oito_navios quadro de_quem 0.4% 0.238 foundry.veil.api
+LEVE antes perfil servidor.oito_navios quadro de_quem 0.3% 0.179 foundry.veil.impl
+LEVE antes perfil servidor.oito_navios quadro de_quem 0.3% 0.179 net.neoforged.neoforge
+LEVE antes perfil servidor.oito_navios quadro de_quem 0.2% 0.119 dev.ryanhcode.sable
+LEVE antes perfil servidor.oito_navios quadro de_quem 0.1% 0.060 org.spongepowered.asm
+LEVE antes perfil servidor.oito_navios quadro de_quem 0.1% 0.060 dev.engine_room.flywheel
+LEVE antes perfil servidor.oito_navios quadro de_quem 0.1% 0.060 rbasamoyai.createbigcannons.CBCClientNeoForge$$Lambda
+LEVE antes perfil servidor.oito_navios quadro entrada 31.2% 18.111 0x00007f9a354616c0.accept
+LEVE antes perfil servidor.oito_navios quadro entrada 0.3% 0.179 0x00007f9a35324f30.accept
+LEVE antes perfil servidor.oito_navios quadro entrada 0.1% 0.060 0x00007f9a3546e0b0.accept
+LEVE antes perfil servidor.oito_navios quadro entrada 0.1% 0.060 ~Camera.injectWaveFluidInCamera
+LEVE antes perfil servidor.oito_navios quadro entrada 0.1% 0.060 0x00007f9a3545e3b8.accept
+LEVE antes perfil servidor.oito_navios quadro metodo 7.0% 4.051 OceanEnvironment.computeChunkFactors
+LEVE antes perfil servidor.oito_navios quadro metodo 3.1% 1.787 GerstnerOcean.solveRestCoordinates
+LEVE antes perfil servidor.oito_navios quadro metodo 3.0% 1.728 OceanRenderer$WaterColumns.read
+LEVE antes perfil servidor.oito_navios quadro metodo 2.4% 1.370 OceanRenderer.sampleWaterLight
+LEVE antes perfil servidor.oito_navios quadro metodo 1.6% 0.953 OceanRenderer.renderOcean
+LEVE antes perfil servidor.oito_navios quadro metodo 1.1% 0.655 OceanFoamMath$WhitecapCells.sample
+LEVE antes perfil servidor.oito_navios quadro metodo 0.9% 0.536 OceanEnvironment.getBiomeSafely
+LEVE antes perfil servidor.oito_navios quadro metodo 0.9% 0.536 OceanRenderer.renderQuadTop
+LEVE antes perfil servidor.oito_navios quadro metodo 0.8% 0.477 OceanRenderer.renderRing0Quad
+LEVE antes perfil servidor.oito_navios quadro metodo 0.8% 0.477 OceanNoise.noise2D
+LEVE antes perfil servidor.oito_navios quadro metodo 0.7% 0.417 OceanEnvironment.clearance
+LEVE antes perfil servidor.oito_navios quadro metodo 0.6% 0.357 OceanEnvironment.isLoaded
+LEVE antes perfil servidor.oito_navios quadro metodo 0.5% 0.298 FoamField.update
+LEVE antes perfil servidor.oito_navios quadro metodo 0.4% 0.238 BiomeWaterColorGrid.sample
+LEVE antes perfil servidor.oito_navios quadro metodo 0.4% 0.238 OceanMeshMath.balanceWaterColor
+LEVE antes perfil servidor.oito_navios quadro metodo 0.4% 0.238 GerstnerOcean.sampleForwardMesh
+LEVE antes perfil servidor.oito_navios quadro metodo 0.4% 0.238 GerstnerOcean.computeAmbientFoam
+LEVE antes perfil servidor.oito_navios quadro metodo 0.3% 0.179 OceanEnvironment.getClientLakeAmplitude
+LEVE antes perfil servidor.oito_navios quadro metodo 0.3% 0.179 GerstnerOcean.toVisualSurfaceHeight
+LEVE antes perfil servidor.oito_navios quadro metodo 0.3% 0.179 GerstnerOcean.getWarpedX
+LEVE antes perfil servidor.oito_navios quadro metodo 0.3% 0.179 OceanMeshMath.computeFresnelAlpha
+LEVE antes perfil servidor.oito_navios quadro metodo 0.2% 0.119 SurfRenderer.render
+LEVE antes perfil servidor.oito_navios quadro metodo 0.2% 0.119 WaterColorBlend.lerpRgb
+LEVE antes perfil servidor.oito_navios quadro metodo 0.2% 0.119 ShoreFoamStabilizer.sample
+LEVE antes perfil servidor.oito_navios quadro metodo 0.2% 0.119 OceanRenderer$NearMaterials.shadeMid
+LEVE antes perfil servidor.oito_navios quadro metodo 0.2% 0.119 FoamField.getFoam
+LEVE antes perfil servidor.oito_navios quadro metodo 0.2% 0.119 RegionalSea.snapshot
+LEVE antes perfil servidor.oito_navios quadro metodo 0.2% 0.119 StormFoamMath.smoothstep
+LEVE antes perfil servidor.oito_navios quadro metodo 0.2% 0.119 GerstnerOcean$FoamGridSource.fillRows
+LEVE antes perfil servidor.oito_navios quadro metodo 0.2% 0.119 OceanMeshMath.sampleFaceHeight
+LEVE antes perfil servidor.oito_navios quadro metodo 0.2% 0.119 OceanEnvironment.getChunkFactors
+LEVE antes perfil servidor.oito_navios quadro metodo 0.2% 0.119 OceanVisibility.outside
+LEVE antes perfil servidor.oito_navios quadro metodo 0.2% 0.119 WaveProfileMath.peakedCos
+LEVE antes perfil servidor.oito_navios quadro metodo 0.2% 0.119 CoastalWaveField.state
+LEVE antes perfil servidor.oito_navios quadro ponta 40.5% 23.472 GL32C.nglMultiDrawElementsBaseVertex
+LEVE antes perfil servidor.oito_navios quadro ponta 17.8% 10.306 GL44C.nglClearTexImage
+LEVE antes perfil servidor.oito_navios quadro ponta 3.5% 2.026 JNI.invokeV
+LEVE antes perfil servidor.oito_navios quadro ponta 3.1% 1.787 GerstnerOcean.solveRestCoordinates
+LEVE antes perfil servidor.oito_navios quadro ponta 2.4% 1.370 PalettedContainer.get
+LEVE antes perfil servidor.oito_navios quadro ponta 2.0% 1.132 GL30C.glBlitFramebuffer
+LEVE antes perfil servidor.oito_navios quadro ponta 1.3% 0.774 GL11C.nglDrawElements
+LEVE antes perfil servidor.oito_navios quadro ponta 1.1% 0.655 OceanFoamMath$WhitecapCells.sample
+LEVE antes perfil servidor.oito_navios quadro ponta 1.0% 0.596 LevelChunk.getFluidState
+LEVE antes perfil servidor.oito_navios quadro ponta 0.9% 0.536 GL11C.glDrawArrays
+LEVE antes perfil servidor.oito_navios quadro ponta 0.9% 0.536 Math.floorMod
+LEVE antes perfil servidor.oito_navios quadro ponta 0.9% 0.536 Level.dimensionType
+LEVE antes perfil servidor.oito_navios quadro ponta 0.8% 0.477 OceanNoise.noise2D
+LEVE antes perfil servidor.oito_navios quadro ponta 0.7% 0.417 ClientChunkCache$Storage.getChunk
+LEVE antes parte servidor.oito_navios Sable_Seas_ocean_prefetch amostras 150, do mod 100.0% = 0.000 ms
+LEVE antes perfil servidor.oito_navios Sable_Seas_ocean_prefetch de_quem 100.0% 0.000 sableseas
+LEVE antes perfil servidor.oito_navios Sable_Seas_ocean_prefetch entrada 72.0% 0.000 0x00007f9a3603fac8.run
+LEVE antes perfil servidor.oito_navios Sable_Seas_ocean_prefetch entrada 28.0% 0.000 0x00007f9a36044450.run
+LEVE antes perfil servidor.oito_navios Sable_Seas_ocean_prefetch metodo 57.3% 0.000 GerstnerOcean.solveRestCoordinates
+LEVE antes perfil servidor.oito_navios Sable_Seas_ocean_prefetch metodo 16.7% 0.000 OceanNoise.noise2D
+LEVE antes perfil servidor.oito_navios Sable_Seas_ocean_prefetch metodo 12.7% 0.000 GerstnerOcean.computeAmbientFoam
+LEVE antes perfil servidor.oito_navios Sable_Seas_ocean_prefetch metodo 2.7% 0.000 WaveProfileMath.peakedCos
+LEVE antes perfil servidor.oito_navios Sable_Seas_ocean_prefetch metodo 2.7% 0.000 GerstnerOcean$FoamGridSource.fillRows
+LEVE antes perfil servidor.oito_navios Sable_Seas_ocean_prefetch metodo 2.0% 0.000 OceanNoise.fastFloor
+LEVE antes perfil servidor.oito_navios Sable_Seas_ocean_prefetch metodo 1.3% 0.000 GerstnerOcean.getHeightAtRest
+LEVE antes perfil servidor.oito_navios Sable_Seas_ocean_prefetch metodo 0.7% 0.000 GerstnerOcean$MeshSpectrum.sample
+LEVE antes perfil servidor.oito_navios Sable_Seas_ocean_prefetch metodo 0.7% 0.000 GerstnerOcean.sampleAmbientFoamSnapshot
+LEVE antes perfil servidor.oito_navios Sable_Seas_ocean_prefetch metodo 0.7% 0.000 NearWavePrepass.fill
+LEVE antes perfil servidor.oito_navios Sable_Seas_ocean_prefetch metodo 0.7% 0.000 GerstnerOcean$NewtonResidualBound.forOctaves
+LEVE antes perfil servidor.oito_navios Sable_Seas_ocean_prefetch metodo 0.7% 0.000 GerstnerOcean.getWarpedZ
+LEVE antes perfil servidor.oito_navios Sable_Seas_ocean_prefetch metodo 0.7% 0.000 GerstnerOcean.getWarpedX
+LEVE antes perfil servidor.oito_navios Sable_Seas_ocean_prefetch metodo 0.7% 0.000 GerstnerOcean$FoamGridSource.cacheIndex
+LEVE antes perfil servidor.oito_navios Sable_Seas_ocean_prefetch ponta 55.3% 0.000 GerstnerOcean.solveRestCoordinates
+LEVE antes perfil servidor.oito_navios Sable_Seas_ocean_prefetch ponta 16.7% 0.000 OceanNoise.noise2D
+LEVE antes perfil servidor.oito_navios Sable_Seas_ocean_prefetch ponta 12.7% 0.000 GerstnerOcean.computeAmbientFoam
+LEVE antes perfil servidor.oito_navios Sable_Seas_ocean_prefetch ponta 2.7% 0.000 WaveProfileMath.peakedCos
+LEVE antes perfil servidor.oito_navios Sable_Seas_ocean_prefetch ponta 2.7% 0.000 GerstnerOcean$FoamGridSource.fillRows
+LEVE antes perfil servidor.oito_navios Sable_Seas_ocean_prefetch ponta 2.0% 0.000 ThreadLocal$ThreadLocalMap.getEntry
+LEVE antes perfil servidor.oito_navios Sable_Seas_ocean_prefetch ponta 2.0% 0.000 OceanNoise.fastFloor
+LEVE antes perfil servidor.oito_navios Sable_Seas_ocean_prefetch ponta 1.3% 0.000 GerstnerOcean.getHeightAtRest
+LEVE antes perfil servidor.oito_navios Sable_Seas_ocean_prefetch ponta 0.7% 0.000 ThreadLocal.get
+LEVE antes perfil servidor.oito_navios Sable_Seas_ocean_prefetch ponta 0.7% 0.000 GerstnerOcean$MeshSpectrum.sample
+LEVE antes perfil servidor.oito_navios Sable_Seas_ocean_prefetch ponta 0.7% 0.000 NearWavePrepass.fill
+LEVE antes perfil servidor.oito_navios Sable_Seas_ocean_prefetch ponta 0.7% 0.000 GerstnerOcean$NewtonResidualBound.forOctaves
+LEVE antes perfil servidor.oito_navios Sable_Seas_ocean_prefetch ponta 0.7% 0.000 GerstnerOcean.getWarpedZ
+LEVE antes perfil servidor.oito_navios Sable_Seas_ocean_prefetch ponta 0.7% 0.000 GerstnerOcean.getWarpedX
+LEVE antes parte servidor.oito_navios servidor amostras 2040, do mod 13.7% = 16.663 ms
+LEVE antes perfil servidor.oito_navios servidor de_quem 52.9% 64.442 dev.ryanhcode.sable
+LEVE antes perfil servidor.oito_navios servidor de_quem 38.7% 47.122 minecraft
+LEVE antes perfil servidor.oito_navios servidor de_quem 7.7% 9.436 sableseas
+LEVE antes perfil servidor.oito_navios servidor de_quem 0.2% 0.239 org.spongepowered.asm
+LEVE antes perfil servidor.oito_navios servidor de_quem 0.1% 0.179 net.neoforged.bus
+LEVE antes perfil servidor.oito_navios servidor de_quem 0.1% 0.179 net.neoforged.neoforge
+LEVE antes perfil servidor.oito_navios servidor de_quem 0.1% 0.119 com.simibubi.create
+LEVE antes perfil servidor.oito_navios servidor de_quem 0.0% 0.060 org.apache.commons
+LEVE antes perfil servidor.oito_navios servidor de_quem 0.0% 0.060 io.netty.channel
+LEVE antes perfil servidor.oito_navios servidor entrada 5.8% 7.107 0x00007f9a35482998.accept
+LEVE antes perfil servidor.oito_navios servidor entrada 2.9% 3.583 0x00007f9a3549db58.accept
+LEVE antes perfil servidor.oito_navios servidor entrada 1.5% 1.851 ~Entity.injectDynamicOceanFluidPhysics
+LEVE antes perfil servidor.oito_navios servidor entrada 1.1% 1.314 0x00007f9a353eea38.accept
+LEVE antes perfil servidor.oito_navios servidor entrada 1.0% 1.254 ~LivingEntity.injectWaveHydrodynamics
+LEVE antes perfil servidor.oito_navios servidor entrada 0.4% 0.478 ~Entity.injectDynamicOceanIsInWater
+LEVE antes perfil servidor.oito_navios servidor entrada 0.3% 0.418 0x00007f9a35320000.accept
+LEVE antes perfil servidor.oito_navios servidor entrada 0.1% 0.179 ~Entity.injectDynamicOceanIsEyeInFluid
+LEVE antes perfil servidor.oito_navios servidor entrada 0.1% 0.179 ~LivingEntity.trackWaterEntry
+LEVE antes perfil servidor.oito_navios servidor entrada 0.1% 0.119 0x00007f9a353ef4f8.accept
+LEVE antes perfil servidor.oito_navios servidor entrada 0.0% 0.060 ~Entity.injectDynamicOceanFluidHeight
+LEVE antes perfil servidor.oito_navios servidor entrada 0.0% 0.060 0x00007f9a360b6268.tick
+LEVE antes perfil servidor.oito_navios servidor entrada 0.0% 0.060 ~Entity.sableSeas$skipDrySplash
+LEVE antes perfil servidor.oito_navios servidor metodo 1.9% 2.269 CoastalWaveField.scanChunk
+LEVE antes perfil servidor.oito_navios servidor metodo 0.8% 1.015 SeaField.at
+LEVE antes perfil servidor.oito_navios servidor metodo 0.8% 0.956 LiveWater.bed
+LEVE antes perfil servidor.oito_navios servidor metodo 0.7% 0.896 Navigation.tick
+LEVE antes perfil servidor.oito_navios servidor metodo 0.7% 0.836 LakeEnclosureScheduler.amplitude
+LEVE antes perfil servidor.oito_navios servidor metodo 0.6% 0.776 CoastalWaveField.dependencies
+LEVE antes perfil servidor.oito_navios servidor metodo 0.5% 0.657 OceanEnvironment.computeChunkFactors
+LEVE antes perfil servidor.oito_navios servidor metodo 0.5% 0.597 ~Entity.injectDynamicOceanFluidPhysics
+LEVE antes perfil servidor.oito_navios servidor metodo 0.3% 0.418 GerstnerOcean.sampleRest
+LEVE antes perfil servidor.oito_navios servidor metodo 0.3% 0.358 ~Entity.sableSeas$dryBodyFluidType
+LEVE antes perfil servidor.oito_navios servidor metodo 0.3% 0.358 CoastalWaveField.tick
+LEVE antes perfil servidor.oito_navios servidor metodo 0.2% 0.299 LakeEnclosureScheduler.state
+LEVE antes perfil servidor.oito_navios servidor metodo 0.2% 0.299 OceanEnvironment.lambda$findNearestLand$0
+LEVE antes perfil servidor.oito_navios servidor metodo 0.2% 0.239 SurfColumns.water
+LEVE antes perfil servidor.oito_navios servidor metodo 0.2% 0.239 OceanEnvironment.getMacroEnclosureFactor
+LEVE antes perfil servidor.oito_navios servidor metodo 0.2% 0.239 NavalPhysics.tick
+LEVE antes perfil servidor.oito_navios servidor metodo 0.2% 0.239 GerstnerOcean.solveRestCoordinates
+LEVE antes perfil servidor.oito_navios servidor metodo 0.1% 0.179 NavalPhysics.transform
+LEVE antes perfil servidor.oito_navios servidor metodo 0.1% 0.179 SurfGrid.at
+LEVE antes perfil servidor.oito_navios servidor metodo 0.1% 0.179 WaterGrid.sample
+LEVE antes perfil servidor.oito_navios servidor metodo 0.1% 0.179 CoastalWaveField.addBounded
+LEVE antes perfil servidor.oito_navios servidor metodo 0.1% 0.179 SurfGrid.node
+LEVE antes perfil servidor.oito_navios servidor metodo 0.1% 0.179 ~Level.oceanWaveFluidState
+LEVE antes perfil servidor.oito_navios servidor metodo 0.1% 0.179 WaterGrid.find
+LEVE antes perfil servidor.oito_navios servidor metodo 0.1% 0.179 OceanNoise.noise2D
+LEVE antes perfil servidor.oito_navios servidor metodo 0.1% 0.179 SurfServer.read
+LEVE antes perfil servidor.oito_navios servidor metodo 0.1% 0.119 SeaField.mix
+LEVE antes perfil servidor.oito_navios servidor metodo 0.1% 0.119 WaterGrid.busy
+LEVE antes perfil servidor.oito_navios servidor metodo 0.1% 0.119 SurfTile.dry
+LEVE antes perfil servidor.oito_navios servidor metodo 0.1% 0.119 HullInteriorQuery.isDryInterior
+LEVE antes perfil servidor.oito_navios servidor metodo 0.1% 0.119 RigEntity.guidePivot
+LEVE antes perfil servidor.oito_navios servidor metodo 0.1% 0.119 ~Entity.injectDynamicOceanIsInWater
+LEVE antes perfil servidor.oito_navios servidor metodo 0.1% 0.119 RegionalSea.snapshot
+LEVE antes perfil servidor.oito_navios servidor metodo 0.1% 0.119 HullInteriorQuery.contains
+LEVE antes perfil servidor.oito_navios servidor ponta 9.5% 11.527 OrientedBoundingBox3d.checkSeparation
+LEVE antes perfil servidor.oito_navios servidor ponta 6.7% 8.122 Rapier3D.tick
+LEVE antes perfil servidor.oito_navios servidor ponta 4.7% 5.733 Rapier3D.step
+LEVE antes perfil servidor.oito_navios servidor ponta 4.4% 5.315 Math.fma
+LEVE antes perfil servidor.oito_navios servidor ponta 4.0% 4.897 FastVoxelShapeIterator.findNext
+LEVE antes perfil servidor.oito_navios servidor ponta 4.0% 4.838 Object2IntOpenHashMap.computeInt
+LEVE antes perfil servidor.oito_navios servidor ponta 4.0% 4.838 PalettedContainer.get
+LEVE antes perfil servidor.oito_navios servidor ponta 2.5% 2.986 Quaterniond.transform
+LEVE antes perfil servidor.oito_navios servidor ponta 2.4% 2.926 Vector3d.dot
+LEVE antes perfil servidor.oito_navios servidor ponta 1.5% 1.851 Vector3d.normalize
+LEVE antes perfil servidor.oito_navios servidor ponta 1.5% 1.792 Math.invsqrt
+LEVE antes perfil servidor.oito_navios servidor ponta 1.4% 1.672 Vector3d.cross
+LEVE antes perfil servidor.oito_navios servidor ponta 1.4% 1.672 Long2ObjectOpenHashMap.get
+LEVE antes perfil servidor.oito_navios servidor ponta 1.3% 1.553 OrientedBoundingBox3d.sat
+LEVE antes parte servidor.oito_navios Sable_Seas_surf amostras 88, do mod 100.0% = 0.000 ms
+LEVE antes perfil servidor.oito_navios Sable_Seas_surf de_quem 100.0% 0.000 sableseas
+LEVE antes perfil servidor.oito_navios Sable_Seas_surf entrada 100.0% 0.000 0x00007f9a3601db70.run
+LEVE antes perfil servidor.oito_navios Sable_Seas_surf metodo 27.3% 0.000 SurfSolver.ease
+LEVE antes perfil servidor.oito_navios Sable_Seas_surf metodo 18.2% 0.000 SurfSolver$Heap.pop
+LEVE antes perfil servidor.oito_navios Sable_Seas_surf metodo 12.5% 0.000 SurfSolver.breaking
+LEVE antes perfil servidor.oito_navios Sable_Seas_surf metodo 9.1% 0.000 SurfSolver.relax
+LEVE antes perfil servidor.oito_navios Sable_Seas_surf metodo 5.7% 0.000 SurfSolver.march
+LEVE antes perfil servidor.oito_navios Sable_Seas_surf metodo 4.5% 0.000 SurfSolver.blur
+LEVE antes perfil servidor.oito_navios Sable_Seas_surf metodo 3.4% 0.000 SurfSolver.beside
+LEVE antes perfil servidor.oito_navios Sable_Seas_surf metodo 3.4% 0.000 SurfTile.finish
+LEVE antes perfil servidor.oito_navios Sable_Seas_surf metodo 3.4% 0.000 SurfSolver.side
+LEVE antes perfil servidor.oito_navios Sable_Seas_surf metodo 2.3% 0.000 SurfSolver.corners
+LEVE antes perfil servidor.oito_navios Sable_Seas_surf metodo 2.3% 0.000 SurfSolver.approach
+LEVE antes perfil servidor.oito_navios Sable_Seas_surf metodo 2.3% 0.000 SurfSolver.felt
+LEVE antes perfil servidor.oito_navios Sable_Seas_surf metodo 1.1% 0.000 SurfSolver.solve
+LEVE antes perfil servidor.oito_navios Sable_Seas_surf metodo 1.1% 0.000 SurfTile.breaking
+LEVE antes perfil servidor.oito_navios Sable_Seas_surf metodo 1.1% 0.000 SurfSolver.cliffs
+LEVE antes perfil servidor.oito_navios Sable_Seas_surf metodo 1.1% 0.000 SurfMath.growth
+LEVE antes perfil servidor.oito_navios Sable_Seas_surf metodo 1.1% 0.000 SurfMath.smooth
+LEVE antes perfil servidor.oito_navios Sable_Seas_surf ponta 27.3% 0.000 SurfSolver.ease
+LEVE antes perfil servidor.oito_navios Sable_Seas_surf ponta 18.2% 0.000 SurfSolver$Heap.pop
+LEVE antes perfil servidor.oito_navios Sable_Seas_surf ponta 12.5% 0.000 SurfSolver.breaking
+LEVE antes perfil servidor.oito_navios Sable_Seas_surf ponta 9.1% 0.000 SurfSolver.relax
+LEVE antes perfil servidor.oito_navios Sable_Seas_surf ponta 5.7% 0.000 SurfSolver.march
+LEVE antes perfil servidor.oito_navios Sable_Seas_surf ponta 4.5% 0.000 SurfSolver.blur
+LEVE antes perfil servidor.oito_navios Sable_Seas_surf ponta 3.4% 0.000 SurfSolver.beside
+LEVE antes perfil servidor.oito_navios Sable_Seas_surf ponta 3.4% 0.000 SurfTile.finish
+LEVE antes perfil servidor.oito_navios Sable_Seas_surf ponta 3.4% 0.000 SurfSolver.side
+LEVE antes perfil servidor.oito_navios Sable_Seas_surf ponta 2.3% 0.000 SurfSolver.corners
+LEVE antes perfil servidor.oito_navios Sable_Seas_surf ponta 2.3% 0.000 SurfSolver.approach
+LEVE antes perfil servidor.oito_navios Sable_Seas_surf ponta 2.3% 0.000 Math.clamp
+LEVE antes perfil servidor.oito_navios Sable_Seas_surf ponta 2.3% 0.000 SurfSolver.felt
+LEVE antes perfil servidor.oito_navios Sable_Seas_surf ponta 1.1% 0.000 SurfTile.breaking
+LEVE antes parte servidor.oito_navios tique amostras 95, do mod 28.4% = 0.356 ms
+LEVE antes perfil servidor.oito_navios tique de_quem 76.8% 0.963 minecraft
+LEVE antes perfil servidor.oito_navios tique de_quem 15.8% 0.198 sableseas
+LEVE antes perfil servidor.oito_navios tique de_quem 2.1% 0.026 com.simibubi.create
+LEVE antes perfil servidor.oito_navios tique de_quem 1.1% 0.013 dev.simulated_team.simulated
+LEVE antes perfil servidor.oito_navios tique de_quem 1.1% 0.013 com.tterrag.registrate
+LEVE antes perfil servidor.oito_navios tique de_quem 1.1% 0.013 dev.ryanhcode.offroad
+LEVE antes perfil servidor.oito_navios tique de_quem 1.1% 0.013 net.createmod.catnip
+LEVE antes perfil servidor.oito_navios tique de_quem 1.1% 0.013 dev.ryanhcode.sable
+LEVE antes perfil servidor.oito_navios tique entrada 16.8% 0.211 ~ClientLevel.filterAmbientWater
+LEVE antes perfil servidor.oito_navios tique entrada 7.4% 0.092 0x00007f9a354748b0.accept
+LEVE antes perfil servidor.oito_navios tique entrada 1.1% 0.013 0x00007f9a35324d00.accept
+LEVE antes perfil servidor.oito_navios tique entrada 1.1% 0.013 0x00007f9a353f0ea0.accept
+LEVE antes perfil servidor.oito_navios tique entrada 1.1% 0.013 ~Entity.injectDynamicOceanIsEyeInFluid
+LEVE antes perfil servidor.oito_navios tique entrada 1.1% 0.013 ~ClientLevel.skipEmptyBiomeAmbience
+LEVE antes perfil servidor.oito_navios tique metodo 6.3% 0.079 ~Level.oceanWaveFluidState
+LEVE antes perfil servidor.oito_navios tique metodo 4.2% 0.053 ~ClientLevel.filterAmbientWater
+LEVE antes perfil servidor.oito_navios tique metodo 2.1% 0.026 MarineAudio.coast
+LEVE antes perfil servidor.oito_navios tique metodo 2.1% 0.026 OceanEnvironment.getClientLakeAmplitude
+LEVE antes perfil servidor.oito_navios tique metodo 2.1% 0.026 OceanEnvironment.computeChunkFactors
+LEVE antes perfil servidor.oito_navios tique metodo 1.1% 0.013 OceanEnvironment.getChunkFactors
+LEVE antes perfil servidor.oito_navios tique metodo 1.1% 0.013 ~ClientLevel.lambda$static$0$1
+LEVE antes perfil servidor.oito_navios tique metodo 1.1% 0.013 SurfWorld.read
+LEVE antes perfil servidor.oito_navios tique metodo 1.1% 0.013 OceanEnvironment.isOpenOceanWaterSurface
+LEVE antes perfil servidor.oito_navios tique metodo 1.1% 0.013 GerstnerOcean.solveRestCoordinates
+LEVE antes perfil servidor.oito_navios tique metodo 1.1% 0.013 0x00007f9a353f0ea0.accept
+LEVE antes perfil servidor.oito_navios tique metodo 1.1% 0.013 HullInteriorQuery.update
+LEVE antes perfil servidor.oito_navios tique metodo 1.1% 0.013 LiveWater.ready
+LEVE antes perfil servidor.oito_navios tique metodo 1.1% 0.013 LiveWater.peak
+LEVE antes perfil servidor.oito_navios tique metodo 1.1% 0.013 EnclosureMath.interpolateBilinear
+LEVE antes perfil servidor.oito_navios tique metodo 1.1% 0.013 OceanEnvironment.isLoaded
+LEVE antes perfil servidor.oito_navios tique ponta 10.5% 0.132 BiomeManager.getFiddledDistance
+LEVE antes perfil servidor.oito_navios tique ponta 8.4% 0.106 Math.floorMod
+LEVE antes perfil servidor.oito_navios tique ponta 7.4% 0.092 LinearCongruentialGenerator.next
+LEVE antes perfil servidor.oito_navios tique ponta 6.3% 0.079 BiomeManager.getBiome
+LEVE antes perfil servidor.oito_navios tique ponta 5.3% 0.066 BitRandomSource.nextInt
+LEVE antes perfil servidor.oito_navios tique ponta 4.2% 0.053 PalettedContainer.get
+LEVE antes perfil servidor.oito_navios tique ponta 3.2% 0.040 LevelChunk.getBlockState
+LEVE antes perfil servidor.oito_navios tique ponta 3.2% 0.040 LevelChunkSection.getNoiseBiome
+LEVE antes perfil servidor.oito_navios tique ponta 2.1% 0.026 BiomeManager.getFiddle
+LEVE antes perfil servidor.oito_navios tique ponta 2.1% 0.026 ClientChunkCache$Storage.getChunk
+LEVE antes perfil servidor.oito_navios tique ponta 2.1% 0.026 BlockBehaviour$BlockStateBase.getBlock
+LEVE antes perfil servidor.oito_navios tique ponta 2.1% 0.026 LevelChunk.getFluidState
+LEVE antes perfil servidor.oito_navios tique ponta 2.1% 0.026 Holder$Reference.is
+LEVE antes perfil servidor.oito_navios tique ponta 2.1% 0.026 Long2FloatOpenHashMap.get
+LEVE antes parte servidor.oito_navios Sable_Seas_water amostras 48, do mod 100.0% = 0.000 ms
+LEVE antes perfil servidor.oito_navios Sable_Seas_water de_quem 100.0% 0.000 sableseas
+LEVE antes perfil servidor.oito_navios Sable_Seas_water entrada 100.0% 0.000 0x00007f9a3610ba38.run
+LEVE antes perfil servidor.oito_navios Sable_Seas_water metodo 22.9% 0.000 WaterGrid.fill
+LEVE antes perfil servidor.oito_navios Sable_Seas_water metodo 16.7% 0.000 WaterGrid.most
+LEVE antes perfil servidor.oito_navios Sable_Seas_water metodo 12.5% 0.000 WaterGrid.advance
+LEVE antes perfil servidor.oito_navios Sable_Seas_water metodo 12.5% 0.000 WaterGrid.run
+LEVE antes perfil servidor.oito_navios Sable_Seas_water metodo 8.3% 0.000 WaterBodies.draught
+LEVE antes perfil servidor.oito_navios Sable_Seas_water metodo 8.3% 0.000 WaterGrid.soften
+LEVE antes perfil servidor.oito_navios Sable_Seas_water metodo 6.3% 0.000 WaterGrid.edges
+LEVE antes perfil servidor.oito_navios Sable_Seas_water metodo 6.3% 0.000 WaterBodies.part
+LEVE antes perfil servidor.oito_navios Sable_Seas_water metodo 4.2% 0.000 WaterBodies.one
+LEVE antes perfil servidor.oito_navios Sable_Seas_water metodo 2.1% 0.000 WaterGrid.leave
+LEVE antes perfil servidor.oito_navios Sable_Seas_water ponta 22.9% 0.000 WaterGrid.fill
+LEVE antes perfil servidor.oito_navios Sable_Seas_water ponta 16.7% 0.000 WaterGrid.most
+LEVE antes perfil servidor.oito_navios Sable_Seas_water ponta 12.5% 0.000 WaterGrid.advance
+LEVE antes perfil servidor.oito_navios Sable_Seas_water ponta 12.5% 0.000 WaterGrid.run
+LEVE antes perfil servidor.oito_navios Sable_Seas_water ponta 8.3% 0.000 WaterBodies.draught
+LEVE antes perfil servidor.oito_navios Sable_Seas_water ponta 8.3% 0.000 WaterGrid.soften
+LEVE antes perfil servidor.oito_navios Sable_Seas_water ponta 6.3% 0.000 WaterGrid.edges
+LEVE antes perfil servidor.oito_navios Sable_Seas_water ponta 6.3% 0.000 WaterBodies.part
+LEVE antes perfil servidor.oito_navios Sable_Seas_water ponta 4.2% 0.000 WaterBodies.one
+LEVE antes perfil servidor.oito_navios Sable_Seas_water ponta 2.1% 0.000 WaterGrid.leave
+LEVE antes bytes servidor.oito_navios Render_thread 76.98 MB/s OceanTileVisibility.visible
+LEVE antes bytes servidor.oito_navios Render_thread 0.62 MB/s ~ClientLevel.filterAmbientWater
+LEVE antes bytes servidor.oito_navios Render_thread 0.20 MB/s OceanEnvironment.computeChunkFactors
+LEVE antes bytes servidor.oito_navios Render_thread 0.06 MB/s WindTrails.draw
+LEVE antes bytes servidor.oito_navios Render_thread 0.04 MB/s OceanRenderer.renderOcean
+LEVE antes bytes servidor.oito_navios Render_thread 0.03 MB/s SeaMoods.fog
+LEVE antes bytes servidor.oito_navios Render_thread 0.03 MB/s SableSeasClient.onRenderFog
+LEVE antes bytes servidor.oito_navios Render_thread 0.02 MB/s ~Level.oceanWaveFluidState
+LEVE antes bytes servidor.oito_navios Render_thread 0.02 MB/s OceanEnvironment.getBiomeSafely
+LEVE antes bytes servidor.oito_navios Render_thread 0.01 MB/s MarineAudio.mix
+LEVE antes bytes servidor.oito_navios Render_thread 0.01 MB/s ShipDetail.tick
+LEVE antes bytes servidor.oito_navios Render_thread 0.01 MB/s HullInteriorQuery.clientHullBounds
+LEVE antes bytes servidor.oito_navios Server_thread 2.11 MB/s OceanEnvironment.stored
+LEVE antes bytes servidor.oito_navios Server_thread 1.01 MB/s ~Entity.injectDynamicOceanFluidPhysics
+LEVE antes bytes servidor.oito_navios Server_thread 0.95 MB/s CoastalWaveField.tick
+LEVE antes bytes servidor.oito_navios Server_thread 0.91 MB/s SeaSwell.live
+LEVE antes bytes servidor.oito_navios Server_thread 0.67 MB/s GerstnerOcean.sampleRest
+LEVE antes bytes servidor.oito_navios Server_thread 0.57 MB/s GerstnerOcean.dampSample
+LEVE antes bytes servidor.oito_navios Server_thread 0.42 MB/s OceanEnvironment.lambda$findNearestLand$0
+LEVE antes bytes servidor.oito_navios Server_thread 0.38 MB/s WaveVec3.normalize
+LEVE antes bytes servidor.oito_navios Server_thread 0.33 MB/s ~Entity.sableSeas$dryBodyFluidType
+LEVE antes bytes servidor.oito_navios Server_thread 0.20 MB/s WaveVec3.scale
+LEVE antes bytes servidor.oito_navios Server_thread 0.17 MB/s ~Entity.injectDynamicOceanIsInWater
+LEVE antes bytes servidor.oito_navios Server_thread 0.13 MB/s SeaField.<init>
+LEVE antes medida servidor.mais_oito_npc {"fios_ms_por_s":{"Flywheel Task Executor N":1.206,"JFR Recorder Thread":1.018,"Netty Local Client IO N":1.391,"Netty Server IO N":1.334,"Render thread":522.258,"Sable Seas ocean prefetch":58.681,"Sable Seas ocean sampler":24.477,"Sable Seas surf":14.94,"Sable Seas water":12.528,"Server thread":546.054,"Sound engine":3.302,"Worker-Main-N":440.014,"sableseas-hull-interior":1.352,"worldgen":220.035},"gc_ms_por_s":11.788,"pixels_mil":849.804,"processo_nucleos":3.364,"quadro_cpu_med":57.217,"quadro_cpu_media":56.619,"quadro_cpu_p95":70.081,"quadro_kb":112.866,"quadro_tela_med":109.177,"quadro_tela_p95":159.081,"quadros":528,"segundo_a_60fps_ms":3420.969,"segundos":60.485,"servidor_kb":7086.393,"servidor_max":2685.437,"servidor_med":84.395,"servidor_p95":163.938,"servidor_tiques":500,"tique_cpu_med":1.085,"tique_cpu_media":1.19,"tique_cpu_p95":1.628,"tique_kb":76.47,"tiques":1210,"vertices_mil":1063.336}
+LEVE antes parte servidor.mais_oito_npc Sable_Seas_ocean_sampler amostras 38, do mod 100.0% = 0.000 ms
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_sampler de_quem 100.0% 0.000 sableseas
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_sampler entrada 68.4% 0.000 0x00007f9a3603f460.run
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_sampler entrada 31.6% 0.000 0x00007f9a3604b968.run
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_sampler metodo 50.0% 0.000 GerstnerOcean.solveRestCoordinates
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_sampler metodo 15.8% 0.000 GerstnerOcean.sampleForwardMesh
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_sampler metodo 7.9% 0.000 OceanNoise.noise2D
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_sampler metodo 7.9% 0.000 GerstnerOcean.computeAmbientFoam
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_sampler metodo 5.3% 0.000 WaveProfileMath.peakedCos
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_sampler metodo 2.6% 0.000 GerstnerOcean$MeshSpectrum.sampleOuter
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_sampler metodo 2.6% 0.000 OceanNoise.fastFloor
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_sampler metodo 2.6% 0.000 OceanRenderer$OuterMeshPrepass.fill
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_sampler metodo 2.6% 0.000 GerstnerOcean.getWarpedZ
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_sampler metodo 2.6% 0.000 GerstnerOcean.smoothstep
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_sampler ponta 47.4% 0.000 GerstnerOcean.solveRestCoordinates
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_sampler ponta 15.8% 0.000 GerstnerOcean.sampleForwardMesh
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_sampler ponta 7.9% 0.000 OceanNoise.noise2D
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_sampler ponta 7.9% 0.000 GerstnerOcean.computeAmbientFoam
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_sampler ponta 5.3% 0.000 WaveProfileMath.peakedCos
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_sampler ponta 2.6% 0.000 GerstnerOcean$MeshSpectrum.sampleOuter
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_sampler ponta 2.6% 0.000 OceanNoise.fastFloor
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_sampler ponta 2.6% 0.000 OceanRenderer$OuterMeshPrepass.fill
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_sampler ponta 2.6% 0.000 GerstnerOcean.getWarpedZ
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_sampler ponta 2.6% 0.000 ThreadLocal$ThreadLocalMap.getEntry
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_sampler ponta 2.6% 0.000 GerstnerOcean.smoothstep
+LEVE antes parte servidor.mais_oito_npc quadro amostras 933, do mod 32.4% = 18.327 ms
+LEVE antes perfil servidor.mais_oito_npc quadro de_quem 67.5% 38.232 driver
+LEVE antes perfil servidor.mais_oito_npc quadro de_quem 17.8% 10.074 sableseas
+LEVE antes perfil servidor.mais_oito_npc quadro de_quem 13.1% 7.404 minecraft
+LEVE antes perfil servidor.mais_oito_npc quadro de_quem 1.0% 0.546 net.caffeinemc.mods
+LEVE antes perfil servidor.mais_oito_npc quadro de_quem 0.2% 0.121 org.apache.commons
+LEVE antes perfil servidor.mais_oito_npc quadro de_quem 0.1% 0.061 dev.engine_room.flywheel
+LEVE antes perfil servidor.mais_oito_npc quadro de_quem 0.1% 0.061 foundry.veil.impl
+LEVE antes perfil servidor.mais_oito_npc quadro de_quem 0.1% 0.061 dev.ryanhcode.sable
+LEVE antes perfil servidor.mais_oito_npc quadro de_quem 0.1% 0.061 net.neoforged.neoforge
+LEVE antes perfil servidor.mais_oito_npc quadro entrada 31.9% 18.084 0x00007f9a354616c0.accept
+LEVE antes perfil servidor.mais_oito_npc quadro entrada 0.3% 0.182 0x00007f9a3546e0b0.accept
+LEVE antes perfil servidor.mais_oito_npc quadro entrada 0.1% 0.061 ~Level.oceanWaveFluidState
+LEVE antes perfil servidor.mais_oito_npc quadro metodo 5.8% 3.277 OceanEnvironment.computeChunkFactors
+LEVE antes perfil servidor.mais_oito_npc quadro metodo 3.5% 2.003 GerstnerOcean.solveRestCoordinates
+LEVE antes perfil servidor.mais_oito_npc quadro metodo 2.7% 1.517 OceanRenderer.sampleWaterLight
+LEVE antes perfil servidor.mais_oito_npc quadro metodo 2.6% 1.456 OceanRenderer.renderOcean
+LEVE antes perfil servidor.mais_oito_npc quadro metodo 1.2% 0.668 OceanRenderer.renderRing0Quad
+LEVE antes perfil servidor.mais_oito_npc quadro metodo 1.2% 0.668 GerstnerOcean.computeAmbientFoam
+LEVE antes perfil servidor.mais_oito_npc quadro metodo 1.1% 0.607 OceanFoamMath$WhitecapCells.sample
+LEVE antes perfil servidor.mais_oito_npc quadro metodo 1.1% 0.607 OceanNoise.noise2D
+LEVE antes perfil servidor.mais_oito_npc quadro metodo 0.9% 0.485 OceanRenderer$WaterColumns.read
+LEVE antes perfil servidor.mais_oito_npc quadro metodo 0.9% 0.485 OceanEnvironment.getBiomeSafely
+LEVE antes perfil servidor.mais_oito_npc quadro metodo 0.9% 0.485 OceanRenderer.renderQuadTop
+LEVE antes perfil servidor.mais_oito_npc quadro metodo 0.6% 0.364 OceanEnvironment.clearance
+LEVE antes perfil servidor.mais_oito_npc quadro metodo 0.4% 0.243 ShoreFoamStabilizer.sample
+LEVE antes perfil servidor.mais_oito_npc quadro metodo 0.4% 0.243 BiomeWaterColorGrid.sample
+LEVE antes perfil servidor.mais_oito_npc quadro metodo 0.4% 0.243 OceanEnvironment.isLoaded
+LEVE antes perfil servidor.mais_oito_npc quadro metodo 0.4% 0.243 WaveProfileMath.peakedCos
+LEVE antes perfil servidor.mais_oito_npc quadro metodo 0.4% 0.243 CoastalWaveField$State.coastalWaterType
+LEVE antes perfil servidor.mais_oito_npc quadro metodo 0.4% 0.243 OceanRenderer.readBiomeWaterColor
+LEVE antes perfil servidor.mais_oito_npc quadro metodo 0.3% 0.182 OceanMeshMath.computeFresnelAlpha
+LEVE antes perfil servidor.mais_oito_npc quadro metodo 0.3% 0.182 FoamField.update
+LEVE antes perfil servidor.mais_oito_npc quadro metodo 0.3% 0.182 OceanEnvironment.getChunkFactors
+LEVE antes perfil servidor.mais_oito_npc quadro metodo 0.3% 0.182 OceanRenderer.renderStormFoamQuad
+LEVE antes perfil servidor.mais_oito_npc quadro metodo 0.2% 0.121 OceanRenderer.prepareNearSamples
+LEVE antes perfil servidor.mais_oito_npc quadro metodo 0.2% 0.121 GerstnerOcean.toVisualSurfaceHeight
+LEVE antes perfil servidor.mais_oito_npc quadro metodo 0.2% 0.121 WaterColorBlend.lerpRgb
+LEVE antes perfil servidor.mais_oito_npc quadro metodo 0.2% 0.121 FoamField.cell
+LEVE antes perfil servidor.mais_oito_npc quadro metodo 0.2% 0.121 OceanSeam.setColor
+LEVE antes perfil servidor.mais_oito_npc quadro metodo 0.2% 0.121 OceanRenderer$NearMaterials.shadeMid
+LEVE antes perfil servidor.mais_oito_npc quadro metodo 0.2% 0.121 FoamField.getFoam
+LEVE antes perfil servidor.mais_oito_npc quadro metodo 0.2% 0.121 FoamField.advectAndMix
+LEVE antes perfil servidor.mais_oito_npc quadro metodo 0.2% 0.121 WindTrails.ribbon
+LEVE antes perfil servidor.mais_oito_npc quadro metodo 0.2% 0.121 OceanRenderer$NearMaterials.shade
+LEVE antes perfil servidor.mais_oito_npc quadro metodo 0.2% 0.121 OceanMeshMath.balanceWaterColor
+LEVE antes perfil servidor.mais_oito_npc quadro metodo 0.2% 0.121 GerstnerOcean$FoamGridSource.cacheIndex
+LEVE antes perfil servidor.mais_oito_npc quadro ponta 40.1% 22.696 GL32C.nglMultiDrawElementsBaseVertex
+LEVE antes perfil servidor.mais_oito_npc quadro ponta 16.1% 9.103 GL44C.nglClearTexImage
+LEVE antes perfil servidor.mais_oito_npc quadro ponta 6.2% 3.520 JNI.invokeV
+LEVE antes perfil servidor.mais_oito_npc quadro ponta 3.5% 2.003 GerstnerOcean.solveRestCoordinates
+LEVE antes perfil servidor.mais_oito_npc quadro ponta 1.7% 0.971 GL11C.nglDrawElements
+LEVE antes perfil servidor.mais_oito_npc quadro ponta 1.3% 0.728 PalettedContainer.get
+LEVE antes perfil servidor.mais_oito_npc quadro ponta 1.2% 0.668 GerstnerOcean.computeAmbientFoam
+LEVE antes perfil servidor.mais_oito_npc quadro ponta 1.1% 0.607 OceanFoamMath$WhitecapCells.sample
+LEVE antes perfil servidor.mais_oito_npc quadro ponta 1.1% 0.607 OceanNoise.noise2D
+LEVE antes perfil servidor.mais_oito_npc quadro ponta 1.1% 0.607 GL30C.glBlitFramebuffer
+LEVE antes perfil servidor.mais_oito_npc quadro ponta 1.0% 0.546 GL11C.glDrawArrays
+LEVE antes perfil servidor.mais_oito_npc quadro ponta 0.9% 0.485 LevelChunk.getBlockState
+LEVE antes perfil servidor.mais_oito_npc quadro ponta 0.6% 0.364 String.equals
+LEVE antes perfil servidor.mais_oito_npc quadro ponta 0.6% 0.364 OceanRenderer.renderOcean
+LEVE antes parte servidor.mais_oito_npc Sable_Seas_ocean_prefetch amostras 126, do mod 99.2% = 0.000 ms
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_prefetch de_quem 99.2% 0.000 sableseas
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_prefetch de_quem 0.8% 0.000 ?
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_prefetch entrada 67.5% 0.000 0x00007f9a3603fac8.run
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_prefetch entrada 31.7% 0.000 0x00007f9a36044450.run
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_prefetch metodo 53.2% 0.000 GerstnerOcean.solveRestCoordinates
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_prefetch metodo 19.8% 0.000 OceanNoise.noise2D
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_prefetch metodo 14.3% 0.000 GerstnerOcean.computeAmbientFoam
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_prefetch metodo 2.4% 0.000 OceanNoise.fastFloor
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_prefetch metodo 1.6% 0.000 WaveProfileMath.peakedCos
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_prefetch metodo 1.6% 0.000 GerstnerOcean$FoamGridSource.fillRows
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_prefetch metodo 1.6% 0.000 GerstnerOcean.sampleAmbientFoamSnapshot
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_prefetch metodo 1.6% 0.000 GerstnerOcean.getHeightAtRest
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_prefetch metodo 0.8% 0.000 NearWavePrepass.fill
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_prefetch metodo 0.8% 0.000 GerstnerOcean.crestFoamFactor
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_prefetch metodo 0.8% 0.000 GerstnerOcean$MeshSpectrum.sample
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_prefetch metodo 0.8% 0.000 GerstnerOcean.getWarpedZ
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_prefetch ponta 51.6% 0.000 GerstnerOcean.solveRestCoordinates
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_prefetch ponta 19.8% 0.000 OceanNoise.noise2D
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_prefetch ponta 14.3% 0.000 GerstnerOcean.computeAmbientFoam
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_prefetch ponta 2.4% 0.000 OceanNoise.fastFloor
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_prefetch ponta 1.6% 0.000 WaveProfileMath.peakedCos
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_prefetch ponta 1.6% 0.000 GerstnerOcean.sampleAmbientFoamSnapshot
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_prefetch ponta 1.6% 0.000 GerstnerOcean.getHeightAtRest
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_prefetch ponta 1.6% 0.000 GerstnerOcean$FoamGridSource.fillRows
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_prefetch ponta 0.8% 0.000 ThreadLocal.get
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_prefetch ponta 0.8% 0.000 GerstnerOcean$MeshSpectrum.sample
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_prefetch ponta 0.8% 0.000 AbstractQueuedSynchronizer$ConditionObject.enableWait
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_prefetch ponta 0.8% 0.000 ThreadLocal$ThreadLocalMap.getEntry
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_prefetch ponta 0.8% 0.000 NearWavePrepass.fill
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_ocean_prefetch ponta 0.8% 0.000 GerstnerOcean.crestFoamFactor
+LEVE antes parte servidor.mais_oito_npc servidor amostras 2085, do mod 20.9% = 23.442 ms
+LEVE antes perfil servidor.mais_oito_npc servidor de_quem 43.9% 49.362 dev.ryanhcode.sable
+LEVE antes perfil servidor.mais_oito_npc servidor de_quem 43.0% 48.339 minecraft
+LEVE antes perfil servidor.mais_oito_npc servidor de_quem 12.3% 13.849 sableseas
+LEVE antes perfil servidor.mais_oito_npc servidor de_quem 0.2% 0.269 net.neoforged.bus
+LEVE antes perfil servidor.mais_oito_npc servidor de_quem 0.2% 0.269 net.neoforged.neoforge
+LEVE antes perfil servidor.mais_oito_npc servidor de_quem 0.0% 0.054 org.spongepowered.asm
+LEVE antes perfil servidor.mais_oito_npc servidor de_quem 0.0% 0.054 dev.engine_room.flywheel
+LEVE antes perfil servidor.mais_oito_npc servidor de_quem 0.0% 0.054 rbasamoyai.ritchiesprojectilelib.chunkloading
+LEVE antes perfil servidor.mais_oito_npc servidor de_quem 0.0% 0.054 rbasamoyai.createbigcannons.munitions
+LEVE antes perfil servidor.mais_oito_npc servidor de_quem 0.0% 0.054 com.simibubi.create
+LEVE antes perfil servidor.mais_oito_npc servidor entrada 9.2% 10.293 0x00007f9a35482998.accept
+LEVE antes perfil servidor.mais_oito_npc servidor entrada 3.0% 3.395 0x00007f9a3549db58.accept
+LEVE antes perfil servidor.mais_oito_npc servidor entrada 2.5% 2.802 ~Entity.injectDynamicOceanFluidPhysics
+LEVE antes perfil servidor.mais_oito_npc servidor entrada 1.6% 1.778 0x00007f9a35318d38.accept
+LEVE antes perfil servidor.mais_oito_npc servidor entrada 1.1% 1.186 ~LivingEntity.injectWaveHydrodynamics
+LEVE antes perfil servidor.mais_oito_npc servidor entrada 0.8% 0.862 ~Entity.injectDynamicOceanIsInWater
+LEVE antes perfil servidor.mais_oito_npc servidor entrada 0.6% 0.647 0x00007f9a353eea38.accept
+LEVE antes perfil servidor.mais_oito_npc servidor entrada 0.5% 0.593 ~LivingEntity.trackWaterEntry
+LEVE antes perfil servidor.mais_oito_npc servidor entrada 0.4% 0.431 0x00007f9a353ef4f8.accept
+LEVE antes perfil servidor.mais_oito_npc servidor entrada 0.4% 0.431 ~Entity.injectDynamicOceanIsEyeInFluid
+LEVE antes perfil servidor.mais_oito_npc servidor entrada 0.4% 0.431 0x00007f9a35320000.accept
+LEVE antes perfil servidor.mais_oito_npc servidor entrada 0.1% 0.162 0x00007f9a360b6268.tick
+LEVE antes perfil servidor.mais_oito_npc servidor entrada 0.1% 0.162 0x00007f9a3549c9d0.accept
+LEVE antes perfil servidor.mais_oito_npc servidor entrada 0.0% 0.054 ~Level.oceanWaveFluidState
+LEVE antes perfil servidor.mais_oito_npc servidor entrada 0.0% 0.054 ~Entity.returnCurrent
+LEVE antes perfil servidor.mais_oito_npc servidor entrada 0.0% 0.054 ~Entity.sableSeas$skipDrySplash
+LEVE antes perfil servidor.mais_oito_npc servidor entrada 0.0% 0.054 0x00007f9a3618dce8.tick
+LEVE antes perfil servidor.mais_oito_npc servidor entrada 0.0% 0.054 ~RapierPhysicsPipeline.section
+LEVE antes perfil servidor.mais_oito_npc servidor metodo 1.9% 2.156 CoastalWaveField.scanChunk
+LEVE antes perfil servidor.mais_oito_npc servidor metodo 1.3% 1.455 SeaField.at
+LEVE antes perfil servidor.mais_oito_npc servidor metodo 1.3% 1.455 Navigation.tick
+LEVE antes perfil servidor.mais_oito_npc servidor metodo 1.0% 1.132 ~Entity.injectDynamicOceanFluidPhysics
+LEVE antes perfil servidor.mais_oito_npc servidor metodo 0.7% 0.754 CoastalWaveField.dependencies
+LEVE antes perfil servidor.mais_oito_npc servidor metodo 0.7% 0.754 LakeEnclosureScheduler.amplitude
+LEVE antes perfil servidor.mais_oito_npc servidor metodo 0.7% 0.754 OceanEnvironment.computeChunkFactors
+LEVE antes perfil servidor.mais_oito_npc servidor metodo 0.6% 0.647 GerstnerOcean.solveRestCoordinates
+LEVE antes perfil servidor.mais_oito_npc servidor metodo 0.5% 0.593 LakeEnclosureScheduler.state
+LEVE antes perfil servidor.mais_oito_npc servidor metodo 0.4% 0.431 OceanEnvironment.getMacroEnclosureFactor
+LEVE antes perfil servidor.mais_oito_npc servidor metodo 0.4% 0.431 CoastalWaveField.tick
+LEVE antes perfil servidor.mais_oito_npc servidor metodo 0.4% 0.431 FloodGrid.step
+LEVE antes perfil servidor.mais_oito_npc servidor metodo 0.3% 0.377 HullInteriorQuery.floodAt
+LEVE antes perfil servidor.mais_oito_npc servidor metodo 0.3% 0.323 DeckMap.settle
+LEVE antes perfil servidor.mais_oito_npc servidor metodo 0.3% 0.323 WaterGrid.find
+LEVE antes perfil servidor.mais_oito_npc servidor metodo 0.3% 0.323 OceanEnvironment.isLoaded
+LEVE antes perfil servidor.mais_oito_npc servidor metodo 0.3% 0.323 OceanEnvironment.lambda$findNearestLand$0
+LEVE antes perfil servidor.mais_oito_npc servidor metodo 0.3% 0.323 LiveWater.bed
+LEVE antes perfil servidor.mais_oito_npc servidor metodo 0.3% 0.323 ShipFloodManager.hasShip
+LEVE antes perfil servidor.mais_oito_npc servidor metodo 0.2% 0.269 HullInteriorQuery.isDryInterior
+LEVE antes perfil servidor.mais_oito_npc servidor metodo 0.2% 0.269 WaterGrid.sample
+LEVE antes perfil servidor.mais_oito_npc servidor metodo 0.2% 0.269 Sailor.hold
+LEVE antes perfil servidor.mais_oito_npc servidor metodo 0.2% 0.269 HullInteriorQuery.floodIn
+LEVE antes perfil servidor.mais_oito_npc servidor metodo 0.2% 0.269 NavalPhysics.tick
+LEVE antes perfil servidor.mais_oito_npc servidor metodo 0.2% 0.269 OceanNoise.noise2D
+LEVE antes perfil servidor.mais_oito_npc servidor metodo 0.2% 0.216 ~Entity.sableSeas$clearDryWaterType
+LEVE antes perfil servidor.mais_oito_npc servidor metodo 0.2% 0.216 SurfServer.read
+LEVE antes perfil servidor.mais_oito_npc servidor metodo 0.2% 0.216 GerstnerOcean.sampleRest
+LEVE antes perfil servidor.mais_oito_npc servidor metodo 0.2% 0.216 SurfGrid.at
+LEVE antes perfil servidor.mais_oito_npc servidor metodo 0.2% 0.216 SurfColumns.water
+LEVE antes perfil servidor.mais_oito_npc servidor metodo 0.1% 0.162 LiveWater.ready
+LEVE antes perfil servidor.mais_oito_npc servidor metodo 0.1% 0.162 HullInteriorMap.excludesWater
+LEVE antes perfil servidor.mais_oito_npc servidor metodo 0.1% 0.162 ShipFloodManager$ShipFlood.lambda$new$0
+LEVE antes perfil servidor.mais_oito_npc servidor metodo 0.1% 0.162 RigEntity.guidePivot
+LEVE antes perfil servidor.mais_oito_npc servidor ponta 7.0% 7.814 Rapier3D.tick
+LEVE antes perfil servidor.mais_oito_npc servidor ponta 6.2% 6.952 OrientedBoundingBox3d.checkSeparation
+LEVE antes perfil servidor.mais_oito_npc servidor ponta 5.9% 6.574 PalettedContainer.get
+LEVE antes perfil servidor.mais_oito_npc servidor ponta 5.5% 6.143 Object2IntOpenHashMap.computeInt
+LEVE antes perfil servidor.mais_oito_npc servidor ponta 4.1% 4.581 Rapier3D.step
+LEVE antes perfil servidor.mais_oito_npc servidor ponta 3.5% 3.988 Math.fma
+LEVE antes perfil servidor.mais_oito_npc servidor ponta 3.3% 3.718 FastVoxelShapeIterator.findNext
+LEVE antes perfil servidor.mais_oito_npc servidor ponta 1.9% 2.156 Quaterniond.transform
+LEVE antes perfil servidor.mais_oito_npc servidor ponta 1.7% 1.940 PalettedContainer$Strategy.getIndex
+LEVE antes perfil servidor.mais_oito_npc servidor ponta 1.6% 1.778 Vector3d.set
+LEVE antes perfil servidor.mais_oito_npc servidor ponta 1.3% 1.455 Vector3d.normalize
+LEVE antes perfil servidor.mais_oito_npc servidor ponta 1.2% 1.401 Long2ObjectOpenHashMap.get
+LEVE antes perfil servidor.mais_oito_npc servidor ponta 1.2% 1.347 Vector3d.dot
+LEVE antes perfil servidor.mais_oito_npc servidor ponta 1.1% 1.186 Math.invsqrt
+LEVE antes parte servidor.mais_oito_npc tique amostras 79, do mod 24.1% = 0.286 ms
+LEVE antes perfil servidor.mais_oito_npc tique de_quem 81.0% 0.964 minecraft
+LEVE antes perfil servidor.mais_oito_npc tique de_quem 11.4% 0.136 sableseas
+LEVE antes perfil servidor.mais_oito_npc tique de_quem 2.5% 0.030 net.createmod.catnip
+LEVE antes perfil servidor.mais_oito_npc tique de_quem 2.5% 0.030 dev.ryanhcode.sable
+LEVE antes perfil servidor.mais_oito_npc tique de_quem 1.3% 0.015 driver
+LEVE antes perfil servidor.mais_oito_npc tique de_quem 1.3% 0.015 com.tterrag.registrate
+LEVE antes perfil servidor.mais_oito_npc tique entrada 8.9% 0.105 ~ClientLevel.filterAmbientWater
+LEVE antes perfil servidor.mais_oito_npc tique entrada 5.1% 0.060 0x00007f9a354748b0.accept
+LEVE antes perfil servidor.mais_oito_npc tique entrada 5.1% 0.060 ~ClientLevel.skipEmptyBiomeAmbience
+LEVE antes perfil servidor.mais_oito_npc tique entrada 2.5% 0.030 0x00007f9a35324d00.accept
+LEVE antes perfil servidor.mais_oito_npc tique entrada 1.3% 0.015 ~Entity.injectDynamicOceanIsInWater
+LEVE antes perfil servidor.mais_oito_npc tique entrada 1.3% 0.015 ~Entity.injectDynamicOceanFluidPhysics
+LEVE antes perfil servidor.mais_oito_npc tique metodo 5.1% 0.060 ~ClientLevel.skipEmptyBiomeAmbience
+LEVE antes perfil servidor.mais_oito_npc tique metodo 3.8% 0.045 ~ClientLevel.filterAmbientWater
+LEVE antes perfil servidor.mais_oito_npc tique metodo 2.5% 0.030 OceanEnvironment.computeChunkFactors
+LEVE antes perfil servidor.mais_oito_npc tique metodo 2.5% 0.030 ~Level.oceanWaveFluidState
+LEVE antes perfil servidor.mais_oito_npc tique metodo 1.3% 0.015 OceanEnvironment.getWaveFactor
+LEVE antes perfil servidor.mais_oito_npc tique metodo 1.3% 0.015 SurfWorld.schedule
+LEVE antes perfil servidor.mais_oito_npc tique metodo 1.3% 0.015 OceanEnvironment.getChunkFactors
+LEVE antes perfil servidor.mais_oito_npc tique metodo 1.3% 0.015 OceanEnvironment.getClientLakeAmplitude
+LEVE antes perfil servidor.mais_oito_npc tique metodo 1.3% 0.015 GerstnerOcean.getWarpedZ
+LEVE antes perfil servidor.mais_oito_npc tique metodo 1.3% 0.015 LiveWater.ready
+LEVE antes perfil servidor.mais_oito_npc tique metodo 1.3% 0.015 SurfWorld.read
+LEVE antes perfil servidor.mais_oito_npc tique metodo 1.3% 0.015 StillSeaTops.sweep
+LEVE antes perfil servidor.mais_oito_npc tique ponta 15.2% 0.181 BiomeManager.getFiddledDistance
+LEVE antes perfil servidor.mais_oito_npc tique ponta 7.6% 0.090 BiomeManager.getBiome
+LEVE antes perfil servidor.mais_oito_npc tique ponta 3.8% 0.045 LinearCongruentialGenerator.next
+LEVE antes perfil servidor.mais_oito_npc tique ponta 3.8% 0.045 BiomeManager.getFiddle
+LEVE antes perfil servidor.mais_oito_npc tique ponta 3.8% 0.045 Math.floorMod
+LEVE antes perfil servidor.mais_oito_npc tique ponta 3.8% 0.045 Level.dimensionType
+LEVE antes perfil servidor.mais_oito_npc tique ponta 3.8% 0.045 LevelChunk.getBlockState
+LEVE antes perfil servidor.mais_oito_npc tique ponta 2.5% 0.030 ThreadLocal$ThreadLocalMap.getEntry
+LEVE antes perfil servidor.mais_oito_npc tique ponta 2.5% 0.030 ClientChunkCache$Storage.getChunk
+LEVE antes perfil servidor.mais_oito_npc tique ponta 2.5% 0.030 PalettedContainer.get
+LEVE antes perfil servidor.mais_oito_npc tique ponta 2.5% 0.030 LegacyRandomSource.next
+LEVE antes perfil servidor.mais_oito_npc tique ponta 2.5% 0.030 ClientChunkCache.isValidChunk
+LEVE antes perfil servidor.mais_oito_npc tique ponta 2.5% 0.030 Level.getChunk
+LEVE antes perfil servidor.mais_oito_npc tique ponta 2.5% 0.030 FluidState.getType
+LEVE antes parte servidor.mais_oito_npc Sable_Seas_surf amostras 75, do mod 100.0% = 0.000 ms
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_surf de_quem 100.0% 0.000 sableseas
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_surf entrada 100.0% 0.000 0x00007f9a3601db70.run
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_surf metodo 25.3% 0.000 SurfSolver.ease
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_surf metodo 18.7% 0.000 SurfSolver.breaking
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_surf metodo 16.0% 0.000 SurfSolver.relax
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_surf metodo 13.3% 0.000 SurfSolver$Heap.pop
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_surf metodo 5.3% 0.000 SurfSolver.blur
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_surf metodo 4.0% 0.000 SurfSolver.march
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_surf metodo 4.0% 0.000 SurfSolver.corners
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_surf metodo 4.0% 0.000 SurfSolver.felt
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_surf metodo 2.7% 0.000 SurfSolver.approach
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_surf metodo 1.3% 0.000 SurfSolver.swash
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_surf metodo 1.3% 0.000 SurfSolver.beside
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_surf metodo 1.3% 0.000 SurfTile.finish
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_surf metodo 1.3% 0.000 SurfMath.smooth
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_surf metodo 1.3% 0.000 SurfSolver.side
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_surf ponta 25.3% 0.000 SurfSolver.ease
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_surf ponta 18.7% 0.000 SurfSolver.breaking
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_surf ponta 16.0% 0.000 SurfSolver.relax
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_surf ponta 13.3% 0.000 SurfSolver$Heap.pop
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_surf ponta 5.3% 0.000 SurfSolver.blur
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_surf ponta 4.0% 0.000 SurfSolver.march
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_surf ponta 4.0% 0.000 SurfSolver.corners
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_surf ponta 4.0% 0.000 SurfSolver.felt
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_surf ponta 2.7% 0.000 SurfSolver.approach
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_surf ponta 1.3% 0.000 Arrays.fill
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_surf ponta 1.3% 0.000 Math.clamp
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_surf ponta 1.3% 0.000 SurfSolver.beside
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_surf ponta 1.3% 0.000 SurfTile.finish
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_surf ponta 1.3% 0.000 SurfSolver.side
+LEVE antes parte servidor.mais_oito_npc Sable_Seas_water amostras 59, do mod 100.0% = 0.000 ms
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_water de_quem 100.0% 0.000 sableseas
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_water entrada 100.0% 0.000 0x00007f9a3610ba38.run
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_water metodo 16.9% 0.000 WaterBodies.draught
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_water metodo 16.9% 0.000 WaterGrid.run
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_water metodo 16.9% 0.000 WaterGrid.fill
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_water metodo 15.3% 0.000 WaterGrid.soften
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_water metodo 6.8% 0.000 WaterGrid.advance
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_water metodo 6.8% 0.000 WaterGrid.edges
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_water metodo 6.8% 0.000 WaterBodies.one
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_water metodo 5.1% 0.000 WaterBodies.part
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_water metodo 3.4% 0.000 WaterGrid.faster
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_water metodo 1.7% 0.000 WaterGrid.flux
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_water metodo 1.7% 0.000 WaterGrid.at
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_water metodo 1.7% 0.000 WaterGrid.press
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_water ponta 16.9% 0.000 WaterGrid.fill
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_water ponta 16.9% 0.000 WaterBodies.draught
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_water ponta 15.3% 0.000 WaterGrid.run
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_water ponta 15.3% 0.000 WaterGrid.soften
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_water ponta 6.8% 0.000 WaterGrid.edges
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_water ponta 6.8% 0.000 WaterBodies.one
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_water ponta 6.8% 0.000 WaterGrid.advance
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_water ponta 5.1% 0.000 WaterBodies.part
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_water ponta 3.4% 0.000 WaterGrid.faster
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_water ponta 1.7% 0.000 WaterGrid.flux
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_water ponta 1.7% 0.000 WaterGrid.at
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_water ponta 1.7% 0.000 Arrays.fill
+LEVE antes perfil servidor.mais_oito_npc Sable_Seas_water ponta 1.7% 0.000 WaterGrid.press
+LEVE antes bytes servidor.mais_oito_npc Render_thread 88.62 MB/s ~ClientLevel.filterAmbientWater
+LEVE antes bytes servidor.mais_oito_npc Render_thread 0.19 MB/s OceanEnvironment.computeChunkFactors
+LEVE antes bytes servidor.mais_oito_npc Render_thread 0.15 MB/s OceanTileVisibility.visible
+LEVE antes bytes servidor.mais_oito_npc Render_thread 0.07 MB/s WindTrails.draw
+LEVE antes bytes servidor.mais_oito_npc Render_thread 0.04 MB/s OceanRenderer.renderOcean
+LEVE antes bytes servidor.mais_oito_npc Render_thread 0.03 MB/s OceanEnvironment.getBiomeSafely
+LEVE antes bytes servidor.mais_oito_npc Render_thread 0.03 MB/s SeaMoods.fog
+LEVE antes bytes servidor.mais_oito_npc Render_thread 0.01 MB/s ~Level.oceanWaveFluidState
+LEVE antes bytes servidor.mais_oito_npc Render_thread 0.01 MB/s OceanEnvironment.getChunkFactors
+LEVE antes bytes servidor.mais_oito_npc Render_thread 0.01 MB/s SableSeasClient.onRenderFog
+LEVE antes bytes servidor.mais_oito_npc Render_thread 0.01 MB/s CalmHullWater.tick
+LEVE antes bytes servidor.mais_oito_npc Render_thread 0.01 MB/s HullInteriorQuery.clientHullBounds
+LEVE antes bytes servidor.mais_oito_npc Server_thread 1.25 MB/s ~Entity.injectDynamicOceanFluidPhysics
+LEVE antes bytes servidor.mais_oito_npc Server_thread 1.19 MB/s GerstnerOcean.sampleRest
+LEVE antes bytes servidor.mais_oito_npc Server_thread 1.19 MB/s CoastalWaveField.tick
+LEVE antes bytes servidor.mais_oito_npc Server_thread 0.98 MB/s OceanEnvironment.stored
+LEVE antes bytes servidor.mais_oito_npc Server_thread 0.97 MB/s SeaSwell.live
+LEVE antes bytes servidor.mais_oito_npc Server_thread 0.81 MB/s GerstnerOcean.dampSample
+LEVE antes bytes servidor.mais_oito_npc Server_thread 0.61 MB/s WaveVec3.scale
+LEVE antes bytes servidor.mais_oito_npc Server_thread 0.55 MB/s Sailor.hold
+LEVE antes bytes servidor.mais_oito_npc Server_thread 0.55 MB/s WaveVec3.normalize
+LEVE antes bytes servidor.mais_oito_npc Server_thread 0.32 MB/s HullShape.<init>
+LEVE antes bytes servidor.mais_oito_npc Server_thread 0.30 MB/s ~Entity.sableSeas$dryBodyFluidType
+LEVE antes bytes servidor.mais_oito_npc Server_thread 0.27 MB/s ShipFloodManager.syncNearby
+LEVE antes navios vivos 4 e 5
+LEVE antes memoria servidor cheio heap 1760.5 MB, fora 302.0 MB, buffers 12.1 MB, processo 4988 MB
+LEVE antes memoria servidor cheio objetos do mod 3412K; maiores [[B 297561K, [J 189927K, [Ljava.lang.Object; 126517K, [D 122772K, [I 61311K, java.util.HashMap$Node 60737K, [S 43291K, [Ljdk.internal.vm.FillerElement; 30797K, [F 30677K, java.util.concurrent.locks.ReentrantLock$NonfairSync 29746K, java.util.concurrent.Semaphore$NonfairSync 29707K, net.minecraft.util.ThreadingDetector 29707K, net.minecraft.world.level.chunk.PalettedContainer 29707K, java.lang.String 23992K]
+LEVE antes texturas do mod 13.4 MB de 72.2 MB; [dynamic/wave_runoff 6142K, textures/ocean/foam.png 4096K, dynamic/surf_foam 1365K, dynamic/wave_mist_cards+dynamic/wave_wet_cards 1024K, dynamic/hull_leak_stream 64K]
