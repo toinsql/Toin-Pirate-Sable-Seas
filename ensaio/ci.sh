@@ -71,7 +71,7 @@ case "$kind" in
   par) roda sem -Pjar=nao; roda com ;;
   com) roda com ;;
   sem) roda sem -Pjar=nao ;;
-  junto) mkdir -p "$here/vizinhos"; while read -r url; do curl -fsSL --retry 5 -o "$here/vizinhos/$(basename "$url")" "$url" || exit 1; done < ensaio/VIZINHOS; roda sem -Pjar=nao "-Pextra=$here/vizinhos"; roda com "-Pextra=$here/vizinhos" ;;
+  junto) mkdir -p "$here/vizinhos"; while read -r url; do curl -fsSL --retry 5 -o "$here/vizinhos/$(basename "$url")" "$url" || exit 1; done < ensaio/VIZINHOS; roda nada -Pjar=nao; roda vizinhos -Pjar=nao "-Pextra=$here/vizinhos"; roda com; roda juntos "-Pextra=$here/vizinhos" ;;
   novo) curl -fsSL --retry 5 -o "$here/out/sable-novo.jar" "$(cat ensaio/SABLE)" && mkdir -p "$here/novo" && mv "$here/out/sable-novo.jar" "$here/novo/sable-neoforge-novo.jar" && roda sem -Pjar=nao "-Psable=$here/novo/sable-neoforge-novo.jar" && roda com "-Psable=$here/novo/sable-neoforge-novo.jar" ;;
   ajuste/*) roda "${kind#*/}" "-Pajustes=$here/ensaio/ajustes/${kind#*/}.toml" ;;
   *) echo "trabalho desconhecido: $JOB"; exit 1 ;;

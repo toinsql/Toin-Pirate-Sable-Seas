@@ -17,6 +17,7 @@ import org.joml.Vector3d;
 /** Calmaria with nothing but Sable: still water, no waves, no other mod. */
 @GameTestHolder("calmaria") @PrefixGameTestTemplate(false)
 public final class Sozinho {
+    private static final BlockPos[] stove=new BlockPos[1];
     private static void say(String f,Object... a) { System.out.println("CALMA sozinho: "+String.format(Locale.ROOT,f,a)); }
 
     @GameTest(templateNamespace="minecraft",template="igloo/top",timeoutTicks=2400)
@@ -52,6 +53,15 @@ public final class Sozinho {
         // With everything switched off this only shows what plain Sable does.
         boolean on=!Boolean.getBoolean("calmaria.nada");
         if(on && t==600) for(var s:fleet) if(Calmaria.rest(s)==ShipRest.AWAKE) bad.add("nao dormiu: "+RestKeeper.why(s));
+        // What works on board goes on working in her sleep: a furnace that smelts and a hopper that carries it off.
+        if(t==650 || t==1000) say("a fornalha trabalha com o navio %s",Calmaria.rest(fleet.get(3)));
+        if(t==300) {
+            var p=fleet.get(3).getPlot().getBoundingBox(); var at=new BlockPos((p.minX()+p.maxX())/2,p.minY()+1,(p.minZ()+p.maxZ())/2);
+            l.setBlock(at,Blocks.CHEST.defaultBlockState(),3); l.setBlock(at.above(),Blocks.HOPPER.defaultBlockState(),3); l.setBlock(at.above(2),Blocks.FURNACE.defaultBlockState(),3);
+            stove[0]=at;
+        }
+        if(t==590 && l.getBlockEntity(stove[0].above(2)) instanceof net.minecraft.world.level.block.entity.FurnaceBlockEntity f) { f.setItem(0,new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.RAW_IRON,3)); f.setItem(1,new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COAL)); }
+        if(t==1290) { int iron=l.getBlockEntity(stove[0]) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c?c.countItem(net.minecraft.world.item.Items.IRON_INGOT):-1; say("no bau do navio %s: %d lingotes",Calmaria.rest(fleet.get(3)),iron); if(iron!=3) bad.add("a fornalha parou: "+iron); }
         if(t==610) for(int k=0;k<4;k++) if(Math.abs(fleet.get(k).logicalPose().position().y-high[k])>.3) bad.add("dormindo saiu do lugar");
         if(t==620) {
             dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle.of(fleet.get(0)).addLinearAndAngularVelocity(new Vector3d(3,0,0),new Vector3d());
@@ -59,9 +69,9 @@ public final class Sozinho {
         }
         if(t==625 && fleet.get(0).latestLinearVelocity.x<1) bad.add("o empurrao sumiu: "+fleet.get(0).latestLinearVelocity.x);
         if(t==630) { l.setBlock(fleet.get(1).getPlot().getCenterBlock(),Blocks.AIR.defaultBlockState(),3); Calmaria.wake(fleet.get(2),"ensaio"); if(Calmaria.rest(fleet.get(2))!=ShipRest.AWAKE) bad.add("nao acordou a pedido"); }
-        if(t==700) { var out=new StringBuilder(); for(var c:List.of("calmaria","calmaria navios","calmaria acordar")) l.getServer().getCommands().performPrefixedCommand(l.getServer().createCommandSourceStack().withPermission(4),c); say("comandos sem erro %s",out); }
+        if(t==1295) { var out=new StringBuilder(); for(var c:List.of("calmaria","calmaria navios","calmaria acordar")) l.getServer().getCommands().performPrefixedCommand(l.getServer().createCommandSourceStack().withPermission(4),c); say("comandos sem erro %s",out); }
         if(t==1300) { l.getServer().saveEverything(true,true,true); var s=fleet.get(3); away[0]=s.getUniqueId(); say("sai do mundo %s",Calmaria.rest(s)); SubLevelContainer.getContainer(l).getHoldingChunkMap().moveToUnloaded(s,s.getLastSerializationPointer().chunkPos()); }
-        if(t==1340) { var back=(ServerSubLevel)SubLevelContainer.getContainer(l).getSubLevel(away[0]); if(back==null) bad.add("nao voltou"); else { say("voltou a %.3f de altura",back.logicalPose().position().y); fleet.set(3,back); } }
+        if(t==1340) { var back=(ServerSubLevel)SubLevelContainer.getContainer(l).getSubLevel(away[0]); if(back==null) bad.add("nao voltou"); else { if(!(l.getBlockEntity(stove[0]) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c) || c.countItem(net.minecraft.world.item.Items.IRON_INGOT)!=3) bad.add("o bau voltou vazio"); say("voltou a %.3f de altura",back.logicalPose().position().y); fleet.set(3,back); } }
         if(t<1500) return;
         for(var s:fleet) if(!s.isRemoved()) SubLevelContainer.getContainer(l).removeSubLevel(s,SubLevelRemovalReason.REMOVED);
         test.assertTrue(bad.isEmpty(),"sozinho: "+bad);
