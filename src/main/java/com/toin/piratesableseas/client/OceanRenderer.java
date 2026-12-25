@@ -817,11 +817,13 @@ public class OceanRenderer {
                     } else {
                         fogFade = 1.0;
                     }
+                    // Ships ride the giant wave as far out as they are drawn, so it only comes down at the very edge.
+                    double swellFade = Math.clamp((r2 - dist) / 12.0, 0.0, 1.0);
 
                     if (outerSpectrum == null || !outerSpectrum.isCurrent(totalOctaves) || !FAR_PREPASS.read(i, idx, meshSample)) {
                         GerstnerOcean.sampleOuterMesh(wx, wz, timeSec, farOctaves, totalOctaves, meshSample);
                     }
-                    vertY2[idx] = GerstnerOcean.toVisualSurfaceHeight(meshSample.height(), factor * fogFade) + 0.015f + (float) (SeaSwell.height(level, wx, wz, coastalTick) * factor * fogFade);
+                    vertY2[idx] = GerstnerOcean.toVisualSurfaceHeight(meshSample.height(), factor * fogFade) + 0.015f + (float) (SeaSwell.height(level, wx, wz, coastalTick) * factor * swellFade);
                     foamVal2[idx] = Math.max(meshSample.crestFoam() * factor, shoreFoam);
 
                     stormFoam2[idx] = stormFoam(vertY2[idx] - baseWaterLevel, weather, timeSec, wx, wz, stormThreshold) * factor;
