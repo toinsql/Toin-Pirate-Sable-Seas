@@ -96,14 +96,16 @@ public final class CalmariaTrials {
         OpenSea.sea(l);
         var all=new ArrayList<OpenSea.Craft>();
         double[] worst={0,0};
+        int[] checked={0};
         run(test,900,t->{
-            if(t==0) { l.getServer().getWorldData().overworldData().setGameTime(10_000); int i=0; for(var kind:List.of("jangada","tabua","bote","aberto","lajes","escadas","catamara","vidro","forro","pesado")) { all.add(OpenSea.launch(l,kind,new BlockPos(120+(i%5)*85,SEA+1,80+(i/5)*140),OpenSea.hull(kind))); i++; } }
+            if(t==0) { say("rota: comeca no tique %d",l.getGameTime()); int i=0; for(var kind:List.of("jangada","tabua","bote","aberto","lajes","escadas","catamara","vidro","forro","pesado")) { all.add(OpenSea.launch(l,kind,new BlockPos(120+(i%5)*85,SEA+1,80+(i/5)*140),OpenSea.hull(kind))); i++; } }
             if(t==200) for(var c:all) dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle.of(c.ship).addLinearAndAngularVelocity(new Vector3d(4,0,-3),new Vector3d(0,.6,0));
             if(t>0 && t%20==0) for(var c:all) { var p=c.at(); say("rota;%s;%d;%.4f;%.4f;%.4f;%.4f",c.name,t,p.x,p.y,p.z,c.up()); }
-            if(CALM && t>20 && t%25==0) for(var c:all) { var g=Probe.gap(l,c.ship); if(g==null) continue; worst[0]=Math.max(worst[0],g[0]); worst[1]=Math.max(worst[1],g[1]); if(g[0]>.02 || g[1]>.02) say("conta;%s;%d;%s",c.name,t,Arrays.toString(g)); }
+            if(CALM && t>20 && t%25==0) for(var c:all) { var g=Probe.gap(l,c.ship); if(g==null) continue; checked[0]++; worst[0]=Math.max(worst[0],g[0]); worst[1]=Math.max(worst[1],g[1]); if(g[0]>.02 || g[1]>.02) say("conta;%s;%d;%s",c.name,t,Arrays.toString(g)); }
             if(t<900) return;
-            if(CALM) say("conta: a forca difere ate %.5f e o momento ate %.5f da soma bloco a bloco",worst[0],worst[1]);
+            if(CALM) say("conta: a forca difere ate %.5f e o momento ate %.5f da soma bloco a bloco, em %d contas",worst[0],worst[1],checked[0]);
             for(var c:all) OpenSea.drop(c.ship);
+            test.assertTrue(!CALM || checked[0]>50,"poucas contas: "+checked[0]);
             test.assertTrue(worst[0]<.03 && worst[1]<.03,"a agua nao bate com a soma bloco a bloco");
             test.succeed();
         });

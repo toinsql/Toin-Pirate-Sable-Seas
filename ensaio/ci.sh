@@ -28,7 +28,7 @@ roda() { # nome, opções
     grep -qE 'was not found in any of the following sources|Could not (GET|HEAD|resolve|download)' "out/$name.log" || break
     sleep $((try*20))
   done
-  grep -hE 'CALMA|FAIL|error:|^exit|Exception|Caused by|at com.toin.calmaria|tests? (passed|failed)' "out/$name.log" | cut -c1-3000 > "out/$name.txt"
+  grep -hE 'CALMA|FAIL|LogTestReporter|error:|^exit|Exception|Caused by|at com.toin.calmaria|tests? (passed|failed)' "out/$name.log" | cut -c1-3000 > "out/$name.txt"
   find mar/build/calmaria -path '*crash-reports*' -name '*.txt' -exec cp {} out/ \; 2>/dev/null
 }
 case "$kind" in
@@ -38,5 +38,5 @@ case "$kind" in
   ajuste/*) roda "${kind#*/}" "-Pajustes=$here/ensaio/ajustes/${kind#*/}.toml" ;;
   *) echo "trabalho desconhecido: $JOB"; exit 1 ;;
 esac
-for f in out/*.txt; do echo "==== $f"; grep -E 'medida|parte|contas|conta|terreno|FAIL|error:|^exit|passed|failed|Exception|Caused|at com.toin.calmaria' "$f" | cut -c1-400 | head -150; done
+for f in out/*.txt; do echo "==== $f"; grep -E 'medida|parte|contas|conta|terreno|LogTestReporter|FAIL|error:|^exit|passed|failed|Exception|Caused|at com.toin.calmaria' "$f" | cut -c1-400 | head -150; done
 ! grep -qE 'FAIL|required tests failed|^exit [0-9]|error:' out/*.txt
