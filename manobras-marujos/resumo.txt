@@ -1,297 +1,304 @@
-[01:18:44] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
-[01:18:44] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
-[01:18:45] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[01:48:42] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[01:48:42] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[01:48:42] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
 java.nio.file.NoSuchFileException: server.properties
-[01:18:58] [main/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: [minecraft, sableseas_manobras]
-[01:19:02] [Server thread/INFO] [minecraft/GameTestServer]: Started game test server
-[01:19:03] [Server thread/INFO] [minecraft/GameTestServer]: 61 tests are now running at position -6202620, -59, 7604589!
-[01:19:03] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'manobra8:0' (1 tests)...
-[01:19:03] [Server thread/INFO] [minecraft/GameTestServer]: [                                                             ]
-[01:19:03] [Server thread/INFO] [minecraft/GameTestServer]: [                                                             ]
-[01:19:03] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'manobra9:0' (1 tests)...
-[01:19:03] [Server thread/INFO] [minecraft/GameTestServer]: [+                                                            ]
-[01:19:03] [Server thread/INFO] [minecraft/GameTestServer]: [+                                                            ]
-[01:19:03] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'manobra4:0' (1 tests)...
-[01:19:03] [Server thread/INFO] [minecraft/GameTestServer]: [++                                                           ]
-[01:19:03] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'manobra5:0' (1 tests)...
-[01:19:04] [Server thread/INFO] [minecraft/GameTestServer]: [+++                                                          ]
-[01:19:04] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'manobra6:0' (1 tests)...
-[01:19:04] [Server thread/INFO] [minecraft/GameTestServer]: [++++                                                         ]
-[01:19:04] [Server thread/INFO] [minecraft/GameTestServer]: [++++                                                         ]
-[01:19:04] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'manobra7:0' (1 tests)...
-[01:19:04] [Server thread/INFO] [minecraft/GameTestServer]: [+++++                                                        ]
-[01:19:04] [Server thread/INFO] [minecraft/GameTestServer]: [+++++                                                        ]
-[01:19:04] [Server thread/INFO] [minecraft/GameTestServer]: [+++++                                                        ]
-[01:19:04] [Server thread/INFO] [minecraft/GameTestServer]: [+++++                                                        ]
-[01:19:04] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio4:0' (1 tests)...
-[01:19:04] [Server thread/INFO] [minecraft/GameTestServer]: [++++++                                                       ]
-[01:19:04] [Server thread/INFO] [minecraft/GameTestServer]: [++++++                                                       ]
-[01:19:04] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio3:0' (1 tests)...
-[01:19:04] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++                                                      ]
-[01:19:04] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'manobra1:0' (1 tests)...
-[01:19:04] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++                                                     ]
-[01:19:04] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++                                                     ]
-[01:19:04] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++                                                     ]
-[01:19:04] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'manobra2:0' (1 tests)...
-[01:19:04] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++                                                    ]
-[01:19:04] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio2:0' (1 tests)...
-[01:19:04] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++                                                   ]
-[01:19:04] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++                                                   ]
-[01:19:04] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'manobra3:0' (1 tests)...
-[01:19:04] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++                                                  ]
-[01:19:04] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio1:0' (1 tests)...
-[01:19:04] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++                                                 ]
-[01:19:04] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio7:0' (1 tests)...
-[01:19:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++                                                ]
-[01:19:05] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio6:0' (1 tests)...
-[01:19:05] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++                                               ]
-[01:19:05] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio5:0' (1 tests)...
-[01:19:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++                                              ]
-[01:19:05] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar1:0' (1 tests)...
-[01:19:05] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++                                             ]
-[01:19:05] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++                                             ]
-[01:19:05] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar5:0' (1 tests)...
-[01:19:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++                                            ]
-[01:19:05] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar4:0' (1 tests)...
-[01:19:05] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++                                           ]
-[01:19:05] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++                                           ]
-[01:19:05] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar3:0' (1 tests)...
-[01:19:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++                                          ]
-[01:19:05] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar2:0' (1 tests)...
-[01:19:05] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++                                         ]
-[01:19:05] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar9:0' (1 tests)...
-[01:19:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++                                        ]
-[01:19:05] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar8:0' (1 tests)...
-[01:19:05] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++                                       ]
-[01:19:05] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar7:0' (1 tests)...
-[01:19:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++                                      ]
-[01:19:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++                                      ]
-[01:19:05] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar6:0' (1 tests)...
-[01:19:05] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++                                     ]
-[01:19:05] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar14:0' (1 tests)...
-[01:19:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++                                    ]
-[01:19:05] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar13:0' (1 tests)...
-[01:19:05] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++                                   ]
-[01:19:05] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'armada11:0' (1 tests)...
-[01:19:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++                                  ]
-[01:19:05] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'armada12:0' (1 tests)...
-[01:19:05] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++                                 ]
-[01:19:05] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'armada10:0' (1 tests)...
-[01:19:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++                                ]
-[01:19:05] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'armada4:0' (1 tests)...
-[01:19:05] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++                               ]
-[01:19:05] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'armada5:0' (1 tests)...
-[01:19:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++                              ]
-[01:19:05] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'armada2:0' (1 tests)...
-[01:19:05] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++                             ]
-[01:19:05] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++                             ]
-[01:19:05] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'armada3:0' (1 tests)...
-[01:19:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++                            ]
-[01:19:05] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'armada8:0' (1 tests)...
-[01:19:05] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++                           ]
-[01:19:05] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++                           ]
-[01:19:05] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'armada9:0' (1 tests)...
-[01:19:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++                          ]
-[01:19:05] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'armada6:0' (1 tests)...
-[01:19:06] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++                         ]
-[01:19:06] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'armada7:0' (1 tests)...
-[01:19:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++++                        ]
-[01:19:06] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar10:0' (1 tests)...
-[01:19:06] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++                       ]
-[01:19:06] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++                       ]
-[01:19:06] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar12:0' (1 tests)...
-[01:19:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++++++                      ]
-[01:19:06] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar11:0' (1 tests)...
-[01:19:06] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++                     ]
-[01:19:06] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++                     ]
-[01:19:06] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'manobra13:0' (1 tests)...
-[01:19:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++++++++                    ]
-[01:19:06] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'manobra11:0' (1 tests)...
-[01:19:06] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++                   ]
-MAR pronto em 635 ms
-[01:19:08] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:08] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:08] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:48:52] [main/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: [sableseas_manobras, minecraft]
+[01:48:55] [Server thread/INFO] [minecraft/GameTestServer]: Started game test server
+[01:48:55] [Server thread/INFO] [minecraft/GameTestServer]: 61 tests are now running at position -14436371, -59, -10898375!
+[01:48:55] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'manobra8:0' (1 tests)...
+[01:48:55] [Server thread/INFO] [minecraft/GameTestServer]: [                                                             ]
+[01:48:55] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'manobra9:0' (1 tests)...
+[01:48:55] [Server thread/INFO] [minecraft/GameTestServer]: [+                                                            ]
+[01:48:55] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'manobra4:0' (1 tests)...
+[01:48:56] [Server thread/INFO] [minecraft/GameTestServer]: [++                                                           ]
+[01:48:56] [Server thread/INFO] [minecraft/GameTestServer]: [++                                                           ]
+[01:48:56] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'manobra5:0' (1 tests)...
+[01:48:56] [Server thread/INFO] [minecraft/GameTestServer]: [+++                                                          ]
+[01:48:56] [Server thread/INFO] [minecraft/GameTestServer]: [+++                                                          ]
+[01:48:56] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'manobra6:0' (1 tests)...
+[01:48:56] [Server thread/INFO] [minecraft/GameTestServer]: [++++                                                         ]
+[01:48:56] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'manobra7:0' (1 tests)...
+[01:48:56] [Server thread/INFO] [minecraft/GameTestServer]: [+++++                                                        ]
+[01:48:56] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio4:0' (1 tests)...
+[01:48:56] [Server thread/INFO] [minecraft/GameTestServer]: [++++++                                                       ]
+[01:48:56] [Server thread/INFO] [minecraft/GameTestServer]: [++++++                                                       ]
+[01:48:56] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio3:0' (1 tests)...
+[01:48:56] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++                                                      ]
+[01:48:56] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'manobra1:0' (1 tests)...
+[01:48:56] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++                                                     ]
+[01:48:56] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++                                                     ]
+[01:48:56] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'manobra2:0' (1 tests)...
+[01:48:56] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++                                                    ]
+[01:48:56] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio2:0' (1 tests)...
+[01:48:56] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++                                                   ]
+[01:48:56] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'manobra3:0' (1 tests)...
+[01:48:56] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++                                                  ]
+[01:48:56] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio1:0' (1 tests)...
+[01:48:56] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++                                                 ]
+[01:48:56] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio7:0' (1 tests)...
+[01:48:56] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++                                                ]
+[01:48:56] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio6:0' (1 tests)...
+[01:48:56] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++                                               ]
+[01:48:56] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio5:0' (1 tests)...
+[01:48:56] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++                                              ]
+[01:48:56] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar1:0' (1 tests)...
+[01:48:56] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++                                             ]
+[01:48:56] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++                                             ]
+[01:48:56] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar5:0' (1 tests)...
+[01:48:56] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++                                            ]
+[01:48:56] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar4:0' (1 tests)...
+[01:48:56] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++                                           ]
+[01:48:56] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++                                           ]
+[01:48:56] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar3:0' (1 tests)...
+[01:48:56] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++                                          ]
+[01:48:56] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar2:0' (1 tests)...
+[01:48:56] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++                                         ]
+[01:48:57] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar9:0' (1 tests)...
+[01:48:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++                                        ]
+[01:48:57] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar8:0' (1 tests)...
+[01:48:57] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++                                       ]
+[01:48:57] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++                                       ]
+[01:48:57] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar7:0' (1 tests)...
+[01:48:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++                                      ]
+[01:48:57] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar6:0' (1 tests)...
+[01:48:57] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++                                     ]
+[01:48:57] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++                                     ]
+[01:48:57] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++                                     ]
+[01:48:57] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar14:0' (1 tests)...
+[01:48:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++                                    ]
+[01:48:57] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar13:0' (1 tests)...
+[01:48:57] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++                                   ]
+[01:48:57] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'armada11:0' (1 tests)...
+[01:48:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++                                  ]
+[01:48:57] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'armada12:0' (1 tests)...
+[01:48:57] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++                                 ]
+[01:48:57] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++                                 ]
+[01:48:57] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'armada10:0' (1 tests)...
+[01:48:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++                                ]
+[01:48:57] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'armada4:0' (1 tests)...
+[01:48:57] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++                               ]
+[01:48:57] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'armada5:0' (1 tests)...
+[01:48:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++                              ]
+[01:48:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++                              ]
+[01:48:57] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'armada2:0' (1 tests)...
+[01:48:57] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++                             ]
+[01:48:57] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'armada3:0' (1 tests)...
+[01:48:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++                            ]
+[01:48:57] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'armada8:0' (1 tests)...
+[01:48:57] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++                           ]
+[01:48:57] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++                           ]
+[01:48:57] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'armada9:0' (1 tests)...
+[01:48:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++                          ]
+[01:48:57] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'armada6:0' (1 tests)...
+[01:48:57] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++                         ]
+[01:48:57] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'armada7:0' (1 tests)...
+[01:48:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++++                        ]
+[01:48:57] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar10:0' (1 tests)...
+[01:48:57] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++                       ]
+[01:48:57] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++                       ]
+[01:48:57] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar12:0' (1 tests)...
+[01:48:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++++++                      ]
+[01:48:57] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar11:0' (1 tests)...
+[01:48:57] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++                     ]
+[01:48:57] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++                     ]
+[01:48:57] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'manobra13:0' (1 tests)...
+[01:48:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++++++++                    ]
+[01:48:57] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'manobra11:0' (1 tests)...
+[01:48:57] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++                   ]
+MAR pronto em 489 ms
+[01:48:59] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:48:59] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:48:59] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
 MANOBRA marujos: velas do barco [Sail[pos=BlockPos{x=20481032, y=133, z=20481029}, name=Bujarrona, along=true, head=true, width=5, height=6, open=0.06666666666666667, angle=12.0, aback=false, condition=1.0], Sail[pos=BlockPos{x=20481032, y=141, z=20481038}, name=Carangueja, along=true, head=false, width=6, height=8, open=0.06666666666666667, angle=12.0, aback=false, condition=1.0]]
-[01:19:09] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:09] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-MANOBRA marujos: vento de 120, proa em 2, rumo 20
-[01:19:10] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:10] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:10] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:10] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:10] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:10] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:10] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:11] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:11] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:11] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:11] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:11] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:11] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:11] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:11] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:12] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:12] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:12] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:12] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:12] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:12] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:12] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:12] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:13] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:13] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:13] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:13] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:13] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:13] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:13] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:13] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:13] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:13] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:14] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:14] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:14] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:14] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:14] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:14] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:14] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:14] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:14] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:14] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:15] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:15] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:15] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:15] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:15] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:15] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:15] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:15] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:15] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:15] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:15] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:15] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:15] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:16] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:16] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:16] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:16] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:16] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:16] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:16] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:16] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:16] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:16] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:16] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:16] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:17] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:17] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:17] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:17] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:17] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:17] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:17] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:17] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:17] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:17] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:17] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:17] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:17] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:18] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:18] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:18] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:18] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:18] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:18] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:18] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:18] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:18] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:18] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:18] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:18] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:18] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:19] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:19] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:19] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:19] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:19] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:19] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:19] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:19] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:19] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:19] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:19] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:19] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:19] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:19] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:19] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:19] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:19] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:20] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:20] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:20] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:20] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:20] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:20] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:20] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:20] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:20] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:20] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:20] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:20] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:20] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:20] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:20] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:20] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:21] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:21] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:21] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:21] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-[01:19:21] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
-MANOBRA marujos: rumo com erro 2.3 a 0.55 m/s, re -1.74 m/s, remando 1.14 m/s, bomba tirou 24.0 de agua, alagado 0.20
-[01:19:21] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'manobra12:0' (1 tests)...
-[01:19:21] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++++++++++                  ]
-[01:19:21] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'armada1:0' (1 tests)...
-[01:19:22] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++++                 ]
-[01:19:22] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++++                 ]
-[01:19:22] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'manobra10:0' (1 tests)...
-[01:19:22] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++++++++++++                ]
-[01:19:22] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota8:0' (1 tests)...
-[01:19:22] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++++++               ]
-[01:19:22] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota9:0' (1 tests)...
-[01:19:22] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++++++++++++++              ]
-[01:19:22] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota15:0' (1 tests)...
-[01:19:22] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++++++++             ]
-[01:19:22] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++++++++             ]
-[01:19:22] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota13:0' (1 tests)...
-[01:19:22] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++++++++++++++++            ]
-[01:19:22] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota14:0' (1 tests)...
-[01:19:22] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++++++++++           ]
-[01:19:22] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++++++++++           ]
-[01:19:22] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota11:0' (1 tests)...
-[01:19:22] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++++++++++++++++++          ]
-[01:19:22] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota12:0' (1 tests)...
-[01:19:22] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++++++++++++         ]
-[01:19:22] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota1:0' (1 tests)...
-[01:19:22] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++++++++++++++++++++        ]
-[01:19:22] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota2:0' (1 tests)...
-[01:19:22] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++++++++++++++       ]
-[01:19:22] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota3:0' (1 tests)...
-[01:19:22] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++++++++++++++++++++++      ]
-[01:19:22] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++++++++++++++++++++++      ]
-[01:19:22] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota4:0' (1 tests)...
-[01:19:22] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++++++++++++++++     ]
-[01:19:22] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota5:0' (1 tests)...
-[01:19:22] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++++++++++++++++++++++++    ]
-[01:19:22] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota6:0' (1 tests)...
-[01:19:22] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++++++++++++++++++   ]
-[01:19:22] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++++++++++++++++++   ]
-[01:19:22] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota7:0' (1 tests)...
-[01:19:22] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++  ]
-[01:19:22] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota10:0' (1 tests)...
-[01:19:22] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ ]
-[01:19:22] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++]
-[01:19:22] [Server thread/INFO] [minecraft/GameTestServer]: ========= 61 GAME TESTS COMPLETE IN 19.67 s ======================
-[01:19:22] [Server thread/INFO] [minecraft/GameTestServer]: All 61 required tests passed :)
-[01:19:22] [Server thread/INFO] [minecraft/GameTestServer]: ====================================================
-[01:19:23] [Server thread/INFO] [minecraft/GameTestServer]: Game test server shutting down
+[01:49:00] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:00] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+MANOBRA marujos: vento de 120, proa em 4, rumo 20
+[01:49:00] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:00] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:00] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:01] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:01] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:01] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:01] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:01] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:01] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:01] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:01] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:01] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:01] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:01] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:01] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:01] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:02] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:02] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:02] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:02] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:02] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:02] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:02] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:02] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:02] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:02] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:02] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:02] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:02] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:02] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:02] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:02] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:02] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:02] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:03] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:03] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:03] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:03] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:03] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:03] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:03] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:03] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:03] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:03] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:03] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:04] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:04] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:04] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:04] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:04] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:04] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:04] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:04] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:04] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:04] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:04] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:04] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:04] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:04] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:04] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:04] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:04] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:05] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:05] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:05] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:05] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:05] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:05] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:05] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:05] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:05] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:05] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:05] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:05] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:05] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:05] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:05] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:05] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:05] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:05] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:06] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:06] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:06] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:06] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:06] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:06] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:06] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:06] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:06] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:06] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:06] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:06] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:06] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:06] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:06] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:06] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:06] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:06] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:06] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:07] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:07] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:07] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:07] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:07] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:07] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:07] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:07] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:07] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:07] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:07] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:07] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:07] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:07] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:07] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:07] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:07] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:07] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:07] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:07] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:07] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:08] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:08] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:08] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:08] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:08] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:08] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:08] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:08] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:08] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:08] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:08] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:49:08] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++_                  ]
+MANOBRA marujos: rumo com erro 4.4 a 0.55 m/s, re -1.83 m/s, remando 1.13 m/s, bomba tirou 24.0 de agua, alagado 0.21
+[01:49:08] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'manobra12:0' (1 tests)...
+[01:49:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++++++++++                  ]
+[01:49:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++++++++++                  ]
+[01:49:09] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'armada1:0' (1 tests)...
+[01:49:09] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++++                 ]
+[01:49:09] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'manobra10:0' (1 tests)...
+[01:49:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++++++++++++                ]
+[01:49:09] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota8:0' (1 tests)...
+[01:49:09] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++++++               ]
+[01:49:09] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++++++               ]
+[01:49:09] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota9:0' (1 tests)...
+[01:49:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++++++++++++++              ]
+[01:49:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++++++++++++++              ]
+[01:49:09] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota15:0' (1 tests)...
+[01:49:09] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++++++++             ]
+[01:49:09] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++++++++             ]
+[01:49:09] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota13:0' (1 tests)...
+[01:49:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++++++++++++++++            ]
+[01:49:09] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota14:0' (1 tests)...
+[01:49:09] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++++++++++           ]
+[01:49:09] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++++++++++           ]
+[01:49:09] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota11:0' (1 tests)...
+[01:49:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++++++++++++++++++          ]
+[01:49:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++++++++++++++++++          ]
+[01:49:09] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota12:0' (1 tests)...
+[01:49:09] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++++++++++++         ]
+[01:49:09] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota1:0' (1 tests)...
+[01:49:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++++++++++++++++++++        ]
+[01:49:09] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota2:0' (1 tests)...
+[01:49:09] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++++++++++++++       ]
+[01:49:09] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota3:0' (1 tests)...
+[01:49:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++++++++++++++++++++++      ]
+[01:49:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++++++++++++++++++++++      ]
+[01:49:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++++++++++++++++++++++      ]
+[01:49:09] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota4:0' (1 tests)...
+[01:49:09] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++++++++++++++++     ]
+[01:49:09] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++++++++++++++++     ]
+[01:49:09] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++++++++++++++++     ]
+[01:49:09] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++++++++++++++++     ]
+[01:49:09] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++++++++++++++++     ]
+[01:49:09] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++++++++++++++++     ]
+[01:49:09] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota5:0' (1 tests)...
+[01:49:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++++++++++++++++++++++++    ]
+[01:49:09] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota6:0' (1 tests)...
+[01:49:09] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++++++++++++++++++   ]
+[01:49:09] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota7:0' (1 tests)...
+[01:49:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++  ]
+[01:49:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++  ]
+[01:49:09] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota10:0' (1 tests)...
+[01:49:09] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ ]
+[01:49:09] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ ]
+[01:49:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++]
+[01:49:09] [Server thread/INFO] [minecraft/GameTestServer]: ========= 61 GAME TESTS COMPLETE IN 14.33 s ======================
+[01:49:09] [Server thread/INFO] [minecraft/GameTestServer]: All 61 required tests passed :)
+[01:49:09] [Server thread/INFO] [minecraft/GameTestServer]: ====================================================
+[01:49:10] [Server thread/INFO] [minecraft/GameTestServer]: Game test server shutting down
