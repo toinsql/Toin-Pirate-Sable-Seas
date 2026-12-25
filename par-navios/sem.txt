@@ -1,0 +1,15 @@
+[02:50:17] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[02:50:18] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[02:50:18] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+java.nio.file.NoSuchFileException: server.properties
+	at java.base/sun.nio.fs.UnixException.translateToIOException(UnixException.java:92) ~[?:?] {}
+	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:106) ~[?:?] {}
+	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:111) ~[?:?] {}
+[02:50:43] [Server thread/ERROR] [ne.ne.bu.EventBus/EVENTBUS]: Exception caught during firing event: Payload simulated:end_sea may not be sent to the client!
+java.lang.UnsupportedOperationException: Payload simulated:end_sea may not be sent to the client!
+[02:50:43] [Server thread/ERROR] [minecraft/LogTestReporter]: navios failed at 12844142, -60, 1689509! Payload simulated:end_sea may not be sent to the client!
+[02:50:44] [Server thread/INFO] [minecraft/GameTestServer]: 1 required tests failed :(
+> Task :runCalmaria FAILED
+FAILURE: Build failed with an exception.
+BUILD FAILED in 48s
+exit 1
