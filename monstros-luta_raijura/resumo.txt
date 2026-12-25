@@ -1,135 +1,108 @@
-[18:58:59] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
-[18:58:59] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
-[18:59:00] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
-[18:59:00] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
-[18:59:00] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
-[18:59:00] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
-[18:59:00] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
-[18:59:00] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
-[18:59:00] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
-[18:59:00] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
-[18:59:00] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
-[18:59:00] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
-[18:59:14] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[01:57:10] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[01:57:10] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
+[01:57:10] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[01:57:10] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
+[01:57:10] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
+[01:57:10] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
+[01:57:10] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
+[01:57:10] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
+[01:57:10] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
+[01:57:10] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
+[01:57:10] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
+[01:57:11] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[01:57:22] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
 MONSTROS luta_raijura mar em BlockPos{x=1866, y=63, z=3}
-MONSTROS luta_raijura 200 raijura ato 0 vida 400/400 y 56 mar 63 custo 1us tick 38.0ms jogador 1869, 86, 5 vida 20
-MONSTROS luta_raijura ato -1 -> 0 a 56 blocos, vida dele 400
-MONSTROS luta_raijura 300 raijura ato 0 vida 400/400 y 56 mar 63 custo 2us tick 40.5ms jogador 1869, 66, 5 vida 20
-MONSTROS luta_raijura jogador levou 6.0 no ato 0
-MONSTROS luta_raijura foto 00 fps 3 vertices 6920 desenho 13477us, 0 soltos, 0 formas
-MONSTROS luta_raijura ato 0 -> 2 a 41 blocos, vida dele 400
-MONSTROS luta_raijura 400 raijura ato 2 vida 392/400 y 84 mar 63 custo 157us tick 39.7ms jogador 1881, 64, 7 vida 17
-MONSTROS luta_raijura foto 01 fps 2 vertices 6920 desenho 2380us, 67 soltos, 4 formas
-MONSTROS luta_raijura ato 2 -> 0 a 38 blocos, vida dele 376
-MONSTROS luta_raijura foto 02 fps 1 vertices 6920 desenho 1221us, 164 soltos, 2 formas
-MONSTROS luta_raijura 500 raijura ato 0 vida 366/400 y 62 mar 63 custo 41us tick 44.5ms jogador 1890, 55, 9 vida 18
-MONSTROS luta_raijura ato 0 -> 2 a 50 blocos, vida dele 366
-MONSTROS luta_raijura foto 03 fps 3 vertices 6920 desenho 1125us, 81 soltos, 4 formas
-MONSTROS luta_raijura ato 2 -> 0 a 44 blocos, vida dele 366
-MONSTROS luta_raijura 600 raijura ato 0 vida 366/400 y 53 mar 64 custo 23us tick 45.0ms jogador 1893, 57, 10 vida 19
-MONSTROS luta_raijura foto 04 fps 3 vertices 6920 desenho 902us, 95 soltos, 2 formas
-MONSTROS luta_raijura ato 0 -> 4 a 68 blocos, vida dele 366
-MONSTROS luta_raijura jogador levou 2.1119995 no ato 4
-MONSTROS luta_raijura foto 05 fps 2 vertices 6920 desenho 1165us, 2 soltos, 0 formas
-MONSTROS luta_raijura 700 raijura ato 4 vida 366/400 y 62 mar 63 custo 17us tick 42.0ms jogador 1896, 61, 15 vida 17
-MONSTROS luta_raijura jogador levou 2.1119995 no ato 4
-MONSTROS luta_raijura foto 06 fps 3 vertices 6920 desenho 825us, 0 soltos, 0 formas
-MONSTROS luta_raijura 800 raijura ato 4 vida 366/400 y 63 mar 66 custo 16us tick 31.8ms jogador 1899, 65, 12 vida 15
-MONSTROS luta_raijura foto 07 fps 3 vertices 6920 desenho 826us, 0 soltos, 0 formas
-MONSTROS luta_raijura ato 4 -> 0 a 35 blocos, vida dele 366
-MONSTROS luta_raijura ato 0 -> 2 a 39 blocos, vida dele 366
-MONSTROS luta_raijura foto 08 fps 4 vertices 6920 desenho 1038us, 101 soltos, 4 formas
-MONSTROS luta_raijura 900 raijura ato 2 vida 360/400 y 84 mar 64 custo 29us tick 30.7ms jogador 1905, 65, 8 vida 15
-MONSTROS luta_raijura ato 2 -> 0 a 42 blocos, vida dele 357
-MONSTROS luta_raijura foto 09 fps 4 vertices 6920 desenho 3686us, 203 soltos, 2 formas
-MONSTROS luta_raijura 1000 raijura ato 0 vida 357/400 y 61 mar 64 custo 27us tick 27.7ms jogador 1906, 64, -8 vida 15
-MONSTROS luta_raijura foto 10 fps 2 vertices 6920 desenho 872us, 6 soltos, 0 formas
-MONSTROS luta_raijura ato 0 -> 2 a 52 blocos, vida dele 357
-MONSTROS luta_raijura 1100 raijura ato 2 vida 357/400 y 85 mar 63 custo 20us tick 22.5ms jogador 1910, 64, -9 vida 15
-MONSTROS luta_raijura foto 11 fps 9 vertices 6920 desenho 813us, 12 soltos, 3 formas
-MONSTROS luta_raijura ato 2 -> 0 a 45 blocos, vida dele 346
+MONSTROS luta_raijura mar acordado em 358 tiques
+MONSTROS luta_raijura 200 raijura ato 0 vida 400/400 y 56 mar 63 custo 0us tick 34.7ms jogador 1869, 87, 5 vida 20
+MONSTROS luta_raijura ato -1 -> 2 a 16 blocos, vida dele 393
+MONSTROS luta_raijura 300 raijura ato 2 vida 393/400 y 69 mar 63 custo 257us tick 34.1ms jogador 1859, 66, 7 vida 20
+MONSTROS luta_raijura jogador levou 6.0 no ato 2
+MONSTROS luta_raijura ato 2 -> 0 a 28 blocos, vida dele 393
+MONSTROS luta_raijura foto 00 fps 2 vertices 6920 desenho 3403us, 637 soltos, 2 formas
+MONSTROS luta_raijura ato 0 -> 2 a 45 blocos, vida dele 393
+MONSTROS luta_raijura 400 raijura ato 2 vida 393/400 y 87 mar 65 custo 23us tick 25.5ms jogador 1871, 60, 17 vida 16
+MONSTROS luta_raijura foto 01 fps 3 vertices 6920 desenho 2677us, 936 soltos, 5 formas
+MONSTROS luta_raijura ato 2 -> 0 a 37 blocos, vida dele 388
+MONSTROS luta_raijura foto 02 fps 3 vertices 6920 desenho 726us, 569 soltos, 2 formas
 MONSTROS luta_raijura jogador levou 0.9279995 no ato 0
-MONSTROS luta_raijura foto 12 fps 9 vertices 6920 desenho 934us, 67 soltos, 3 formas
-MONSTROS luta_raijura jogador levou 0.9279995 no ato 0
-MONSTROS luta_raijura ato 0 -> 4 a 63 blocos, vida dele 335
-MONSTROS luta_raijura jogador levou 0.9279995 no ato 4
-MONSTROS luta_raijura 1200 raijura ato 4 vida 330/400 y 61 mar 63 custo 21us tick 14.4ms jogador 1911, 62, -13 vida 12
-MONSTROS luta_raijura jogador levou 0.9279995 no ato 4
-MONSTROS luta_raijura jogador levou 0.9279995 no ato 4
-MONSTROS luta_raijura foto 13 fps 5 vertices 6920 desenho 3592us, 8 soltos, 0 formas
-MONSTROS luta_raijura 1300 raijura ato 4 vida 307/400 y 62 mar 63 custo 5us tick 27.0ms jogador 1898, 64, -26 vida 11
+MONSTROS luta_raijura ato 0 -> 4 a 46 blocos, vida dele 382
+MONSTROS luta_raijura 500 raijura ato 4 vida 382/400 y 62 mar 63 custo 130us tick 33.8ms jogador 1881, 51, 16 vida 17
+MONSTROS luta_raijura foto 03 fps 4 vertices 6920 desenho 1013us, 430 soltos, 2 formas
 MONSTROS luta_raijura jogador levou 2.1119995 no ato 4
-MONSTROS luta_raijura foto 14 fps 4 vertices 6920 desenho 760us, 6 soltos, 2 formas
-MONSTROS luta_raijura jogador levou 2.112 no ato 4
+MONSTROS luta_raijura 600 raijura ato 4 vida 382/400 y 64 mar 64 custo 10us tick 28.8ms jogador 1885, 54, 13 vida 15
+MONSTROS luta_raijura foto 04 fps 5 vertices 6920 desenho 858us, 973 soltos, 2 formas
+MONSTROS luta_raijura foto 05 fps 6 vertices 6920 desenho 928us, 1046 soltos, 2 formas
+MONSTROS luta_raijura ato 4 -> 0 a 34 blocos, vida dele 382
+MONSTROS luta_raijura 700 raijura ato 0 vida 382/400 y 63 mar 65 custo 5us tick 16.6ms jogador 1890, 62, 14 vida 15
+MONSTROS luta_raijura foto 06 fps 8 vertices 6920 desenho 915us, 961 soltos, 0 formas
+MONSTROS luta_raijura 800 raijura ato 0 vida 382/400 y 65 mar 64 custo 2us tick 15.7ms jogador 1905, 61, 9 vida 15
+MONSTROS luta_raijura ato 0 -> 2 a 41 blocos, vida dele 382
+MONSTROS luta_raijura foto 07 fps 7 vertices 6920 desenho 1521us, 1045 soltos, 0 formas
+MONSTROS luta_raijura foto 08 fps 9 vertices 6920 desenho 2013us, 249 soltos, 2 formas
+MONSTROS luta_raijura ato 2 -> 0 a 56 blocos, vida dele 382
+MONSTROS luta_raijura 900 raijura ato 0 vida 382/400 y 54 mar 65 custo 10us tick 12.6ms jogador 1916, 62, 3 vida 15
+MONSTROS luta_raijura foto 09 fps 7 vertices 6920 desenho 860us, 553 soltos, 1 formas
+MONSTROS luta_raijura ato 0 -> 2 a 52 blocos, vida dele 382
+MONSTROS luta_raijura 1000 raijura ato 2 vida 382/400 y 85 mar 67 custo 3us tick 13.9ms jogador 1924, 59, 3 vida 15
+MONSTROS luta_raijura foto 10 fps 7 vertices 6920 desenho 683us, 708 soltos, 3 formas
+MONSTROS luta_raijura ato 2 -> 0 a 47 blocos, vida dele 382
+MONSTROS luta_raijura 1100 raijura ato 0 vida 382/400 y 63 mar 64 custo 13us tick 14.0ms jogador 1933, 53, -1 vida 15
+MONSTROS luta_raijura foto 11 fps 4 vertices 6920 desenho 7050us, 760 soltos, 1 formas
+MONSTROS luta_raijura ato 0 -> 4 a 71 blocos, vida dele 382
 MONSTROS luta_raijura jogador levou 2.1119995 no ato 4
+MONSTROS luta_raijura foto 12 fps 7 vertices 6920 desenho 534us, 1043 soltos, 0 formas
 MONSTROS luta_raijura jogador levou 2.1119995 no ato 4
-MONSTROS luta_raijura ato 4 -> 0 a 30 blocos, vida dele 307
-MONSTROS luta_raijura foto 15 fps 6 vertices 6920 desenho 762us, 21 soltos, 0 formas
-MONSTROS luta_raijura 1400 raijura ato 0 vida 302/400 y 62 mar 63 custo 49us tick 14.0ms jogador 1894, 62, -31 vida 16
-MONSTROS luta_raijura ato 0 -> 2 a 21 blocos, vida dele 302
-MONSTROS luta_raijura foto 16 fps 7 vertices 6920 desenho 790us, 52 soltos, 4 formas
-MONSTROS luta_raijura ato 2 -> 0 a 14 blocos, vida dele 289
-MONSTROS luta_raijura 1500 raijura ato 0 vida 289/400 y 57 mar 63 custo 44us tick 18.2ms jogador 1885, 61, -31 vida 16
-MONSTROS luta_raijura foto 17 fps 3 vertices 6920 desenho 1003us, 75 soltos, 1 formas
-MONSTROS luta_raijura ato 0 -> 2 a 29 blocos, vida dele 289
-MONSTROS luta_raijura jogador levou 1.7919998 no ato 2
-MONSTROS luta_raijura foto 18 fps 13 vertices 6920 desenho 758us, 185 soltos, 5 formas
-MONSTROS luta_raijura ato 2 -> 0 a 29 blocos, vida dele 282
-MONSTROS luta_raijura 1600 raijura ato 0 vida 275/400 y 57 mar 63 custo 35us tick 14.7ms jogador 1880, 63, -29 vida 14
-MONSTROS luta_raijura jogador levou 0.9279995 no ato 0
-MONSTROS luta_raijura jogador levou 0.9279995 no ato 0
-MONSTROS luta_raijura jogador levou 0.9279995 no ato 0
-MONSTROS luta_raijura ato 0 -> 4 a 44 blocos, vida dele 259
-MONSTROS luta_raijura jogador levou 0.9279995 no ato 4
-MONSTROS luta_raijura foto 19 fps 7 vertices 6920 desenho 825us, 36 soltos, 1 formas
+MONSTROS luta_raijura 1200 raijura ato 4 vida 382/400 y 64 mar 65 custo 3us tick 12.5ms jogador 1938, 60, 0 vida 11
+MONSTROS luta_raijura foto 13 fps 10 vertices 6920 desenho 643us, 1031 soltos, 0 formas
+MONSTROS luta_raijura ato 4 -> 0 a 37 blocos, vida dele 382
+MONSTROS luta_raijura 1300 raijura ato 0 vida 382/400 y 64 mar 68 custo 4us tick 7.8ms jogador 1946, 61, 5 vida 11
+MONSTROS luta_raijura foto 14 fps 10 vertices 6920 desenho 699us, 1068 soltos, 0 formas
+MONSTROS luta_raijura foto 15 fps 5 vertices 6920 desenho 757us, 968 soltos, 0 formas
+MONSTROS luta_raijura 1400 raijura ato 0 vida 382/400 y 64 mar 66 custo 2us tick 10.2ms jogador 1956, 60, 12 vida 11
+MONSTROS luta_raijura ato 0 -> 2 a 41 blocos, vida dele 382
+MONSTROS luta_raijura foto 16 fps 8 vertices 6920 desenho 3876us, 1161 soltos, 2 formas
+MONSTROS luta_raijura 1500 raijura ato 2 vida 382/400 y 71 mar 63 custo 110us tick 12.5ms jogador 1969, 60, 18 vida 11
+MONSTROS luta_raijura ato 2 -> 0 a 44 blocos, vida dele 382
+MONSTROS luta_raijura foto 17 fps 5 vertices 6920 desenho 720us, 640 soltos, 2 formas
+MONSTROS luta_raijura foto 18 fps 9 vertices 6920 desenho 6961us, 645 soltos, 0 formas
+MONSTROS luta_raijura ato 0 -> 2 a 60 blocos, vida dele 382
+MONSTROS luta_raijura 1600 raijura ato 2 vida 382/400 y 66 mar 64 custo 13us tick 13.5ms jogador 1966, 53, 10 vida 11
+MONSTROS luta_raijura foto 19 fps 11 vertices 6920 desenho 686us, 781 soltos, 3 formas
+MONSTROS luta_raijura ato 2 -> 0 a 40 blocos, vida dele 382
+MONSTROS luta_raijura 1700 raijura ato 0 vida 382/400 y 61 mar 65 custo 18us tick 10.6ms jogador 1965, 56, 13 vida 11
+MONSTROS luta_raijura ato 0 -> 4 a 65 blocos, vida dele 382
+MONSTROS luta_raijura foto 20 fps 8 vertices 6920 desenho 800us, 823 soltos, 1 formas
+MONSTROS luta_raijura 1800 raijura ato 4 vida 382/400 y 63 mar 64 custo 4us tick 10.3ms jogador 1967, 61, 14 vida 11
+MONSTROS luta_raijura foto 21 fps 7 vertices 6920 desenho 799us, 950 soltos, 0 formas
+MONSTROS luta_raijura foto 22 fps 9 vertices 6920 desenho 750us, 936 soltos, 0 formas
+MONSTROS luta_raijura 1900 raijura ato 4 vida 382/400 y 64 mar 67 custo 44us tick 8.6ms jogador 1976, 63, 16 vida 11
+MONSTROS luta_raijura ato 4 -> 0 a 27 blocos, vida dele 382
+MONSTROS luta_raijura foto 23 fps 9 vertices 6920 desenho 838us, 1100 soltos, 0 formas
+MONSTROS luta_raijura ato 0 -> 2 a 42 blocos, vida dele 382
+MONSTROS luta_raijura 2000 raijura ato 2 vida 382/400 y 87 mar 63 custo 48us tick 9.4ms jogador 1976, 61, 12 vida 11
+MONSTROS luta_raijura foto 24 fps 14 vertices 6920 desenho 1685us, 597 soltos, 3 formas
+MONSTROS luta_raijura ato 2 -> 0 a 62 blocos, vida dele 382
+MONSTROS luta_raijura foto 25 fps 9 vertices 6920 desenho 791us, 460 soltos, 1 formas
+MONSTROS luta_raijura 2100 raijura ato 0 vida 382/400 y 62 mar 64 custo 21us tick 10.4ms jogador 1980, 56, 11 vida 11
+MONSTROS luta_raijura foto 26 fps 9 vertices 6920 desenho 882us, 686 soltos, 0 formas
+MONSTROS luta_raijura ato 0 -> 2 a 35 blocos, vida dele 382
+MONSTROS luta_raijura 2200 raijura ato 2 vida 382/400 y 88 mar 64 custo 8us tick 10.1ms jogador 1979, 61, 8 vida 11
+MONSTROS luta_raijura foto 27 fps 10 vertices 6920 desenho 631us, 797 soltos, 3 formas
+MONSTROS luta_raijura ato 2 -> 0 a 47 blocos, vida dele 382
+MONSTROS luta_raijura foto 28 fps 9 vertices 6920 desenho 813us, 617 soltos, 1 formas
+MONSTROS luta_raijura 2300 raijura ato 0 vida 382/400 y 62 mar 64 custo 15us tick 9.9ms jogador 1973, 60, 3 vida 11
+MONSTROS luta_raijura ato 0 -> 4 a 61 blocos, vida dele 382
+MONSTROS luta_raijura foto 29 fps 9 vertices 6920 desenho 889us, 459 soltos, 2 formas
+MONSTROS luta_raijura 2400 raijura ato 4 vida 382/400 y 63 mar 65 custo 5us tick 10.5ms jogador 1965, 58, -2 vida 11
+MONSTROS luta_raijura foto 30 fps 8 vertices 6920 desenho 754us, 1044 soltos, 2 formas
 MONSTROS luta_raijura jogador levou 2.1119995 no ato 4
-MONSTROS luta_raijura 1700 raijura ato 4 vida 254/400 y 62 mar 63 custo 10us tick 11.0ms jogador 1874, 63, -29 vida 8
-MONSTROS luta_raijura jogador levou 2.112 no ato 4
-MONSTROS luta_raijura foto 20 fps 10 vertices 6920 desenho 809us, 0 soltos, 0 formas
-MONSTROS luta_raijura jogador levou 2.1119995 no ato 4
-MONSTROS luta_raijura jogador levou 2.1119995 no ato 4
-MONSTROS luta_raijura jogador levou 2.1119995 no ato 4
-MONSTROS luta_raijura 1800 raijura ato 4 vida 254/400 y 63 mar 64 custo 46us tick 14.5ms jogador 1859, 64, -32 vida 14
-MONSTROS luta_raijura foto 21 fps 4 vertices 6920 desenho 748us, 21 soltos, 0 formas
-MONSTROS luta_raijura jogador levou 2.1119995 no ato 4
-MONSTROS luta_raijura ato 4 -> 0 a 31 blocos, vida dele 254
-MONSTROS luta_raijura foto 22 fps 4 vertices 6920 desenho 776us, 0 soltos, 0 formas
-MONSTROS luta_raijura ato 0 -> 2 a 26 blocos, vida dele 254
-MONSTROS luta_raijura 1900 raijura ato 2 vida 254/400 y 77 mar 63 custo 82us tick 13.2ms jogador 1852, 64, -38 vida 12
-MONSTROS luta_raijura ato 2 -> 0 a 22 blocos, vida dele 239
-MONSTROS luta_raijura foto 23 fps 13 vertices 6920 desenho 823us, 169 soltos, 7 formas
-MONSTROS luta_raijura 2000 raijura ato 0 vida 239/400 y 62 mar 64 custo 18us tick 13.2ms jogador 1838, 62, -44 vida 12
-MONSTROS luta_raijura foto 24 fps 7 vertices 6920 desenho 904us, 0 soltos, 1 formas
-MONSTROS luta_raijura ato 0 -> 2 a 32 blocos, vida dele 239
-MONSTROS luta_raijura jogador levou 1.7919998 no ato 2
-MONSTROS luta_raijura foto 25 fps 5 vertices 6920 desenho 710us, 145 soltos, 5 formas
-MONSTROS luta_raijura ato 2 -> 0 a 52 blocos, vida dele 223
-MONSTROS luta_raijura 2100 raijura ato 0 vida 223/400 y 55 mar 63 custo 15us tick 14.0ms jogador 1825, 62, -49 vida 10
-MONSTROS luta_raijura jogador levou 0.9279995 no ato 0
-MONSTROS luta_raijura jogador levou 0.928 no ato 0
-MONSTROS luta_raijura ato 0 -> 4 a 73 blocos, vida dele 212
-MONSTROS luta_raijura foto 26 fps 5 vertices 6920 desenho 954us, 6 soltos, 1 formas
-MONSTROS luta_raijura 2200 raijura ato 4 vida 212/400 y 62 mar 64 custo 4us tick 13.2ms jogador 1811, 64, -57 vida 20
-MONSTROS luta_raijura foto 27 fps 10 vertices 6920 desenho 723us, 0 soltos, 2 formas
-MONSTROS luta_raijura jogador levou 2.1119995 no ato 4
-MONSTROS luta_raijura jogador levou 2.1119995 no ato 4
-MONSTROS luta_raijura foto 28 fps 14 vertices 6920 desenho 794us, 0 soltos, 2 formas
-MONSTROS luta_raijura 2300 raijura ato 4 vida 205/400 y 62 mar 65 custo 7us tick 12.7ms jogador 1804, 65, -63 vida 16
-MONSTROS luta_raijura jogador levou 2.1119995 no ato 4
-MONSTROS luta_raijura ato 4 -> 0 a 30 blocos, vida dele 205
-MONSTROS luta_raijura foto 29 fps 6 vertices 6920 desenho 742us, 0 soltos, 0 formas
-MONSTROS luta_raijura ato 0 -> 2 a 32 blocos, vida dele 205
-MONSTROS luta_raijura 2400 raijura ato 2 vida 205/400 y 76 mar 66 custo 7us tick 15.7ms jogador 1794, 62, -66 vida 14
-MONSTROS luta_raijura foto 30 fps 18 vertices 6920 desenho 749us, 12 soltos, 3 formas
-MONSTROS luta_raijura ato 2 -> 0 a 33 blocos, vida dele 198
-MONSTROS luta_raijura 2500 raijura ato 0 vida 198/400 y 61 mar 64 custo 6us tick 12.1ms jogador 1778, 63, -78 vida 14
-MONSTROS luta_raijura foto 31 fps 10 vertices 6920 desenho 812us, 7 soltos, 1 formas
-MONSTROS luta_raijura ato 0 -> 2 a 32 blocos, vida dele 198
-MONSTROS luta_raijura foto 32 fps 11 vertices 6920 desenho 796us, 99 soltos, 4 formas
-MONSTROS luta_raijura 2600 raijura ato 2 vida 194/400 y 68 mar 65 custo 42us tick 15.6ms jogador 1768, 64, -86 vida 14
-MONSTROS luta_raijura ato 2 -> 0 a 41 blocos, vida dele 194
-MONSTROS luta_raijura foto 33 fps 8 vertices 6920 desenho 827us, 40 soltos, 2 formas
-MONSTROS luta_raijura ato 0 -> 4 a 73 blocos, vida dele 194
-MONSTROS luta_raijura jogador levou 2.1119995 no ato 4
-MONSTROS luta_raijura 2700 raijura ato 4 vida 192/400 y 61 mar 64 custo 25us tick 11.1ms jogador 1760, 65, -91 vida 12
-MONSTROS luta_raijura fim da luta: vida 192.25 golpes 11 flechas certeiras 40 danos no jogador 53.583992 mortes 0 quedas no mar 0
+MONSTROS luta_raijura ato 4 -> 0 a 40 blocos, vida dele 382
+MONSTROS luta_raijura 2500 raijura ato 0 vida 382/400 y 61 mar 63 custo 23us tick 9.0ms jogador 1971, 63, 9 vida 9
+MONSTROS luta_raijura foto 31 fps 8 vertices 6920 desenho 702us, 928 soltos, 0 formas
+MONSTROS luta_raijura ato 0 -> 2 a 50 blocos, vida dele 382
+MONSTROS luta_raijura foto 32 fps 12 vertices 6920 desenho 770us, 930 soltos, 4 formas
+MONSTROS luta_raijura 2600 raijura ato 2 vida 382/400 y 64 mar 64 custo 52us tick 9.5ms jogador 1973, 62, 15 vida 9
+MONSTROS luta_raijura ato 2 -> 0 a 41 blocos, vida dele 382
+MONSTROS luta_raijura foto 33 fps 8 vertices 6920 desenho 818us, 666 soltos, 1 formas
+MONSTROS luta_raijura 2700 raijura ato 0 vida 382/400 y 64 mar 66 custo 3us tick 10.8ms jogador 1970, 60, 16 vida 9
+MONSTROS luta_raijura fim da luta: vida 382.25 golpes 2 flechas certeiras 2 danos no jogador 15.375998 mortes 0 quedas no mar 0
