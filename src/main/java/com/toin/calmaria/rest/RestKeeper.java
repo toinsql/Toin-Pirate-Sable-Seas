@@ -59,6 +59,10 @@ public final class RestKeeper {
     /** Bodies that a joint holds together: ropes are not among them. */
     private final List<Joint> joints=new ArrayList<>();
     private record Joint(ServerSubLevel a,ServerSubLevel b,PhysicsConstraintHandle handle) {}
+    /** Ships that woke a moment ago. */
+    private final List<Ease> waking=new ArrayList<>();
+    /** The ship that is being struck right now. A blow shows at once. */
+    private ServerSubLevel struck;
     private int resting;
     private boolean own;
     private static boolean foreign;
@@ -81,7 +85,12 @@ public final class RestKeeper {
     private static boolean inside(PhysicsPipelineBody body) { var k=ALL.get(((ServerSubLevel)body).getLevel()); return k!=null && k.own; }
     /** Somebody pushes a resting ship. True when the push is too small to matter and may be dropped. */
     public static boolean swallows(PhysicsPipelineBody body,double kick) {
-        if(raft(body)==null || inside(body)) return false;
+        if(raft(body)==null) {
+            // Struck in the moment she wakes: that is no hop to smooth out.
+            if(kick>=.8 && body instanceof ServerSubLevel ship) { var k=ALL.get(ship.getLevel()); if(k!=null && !k.own && !k.waking.isEmpty()) k.waking.removeIf(e->e.ship==ship); }
+            return false;
+        }
+        if(inside(body)) return false;
         var b=berth((ServerSubLevel)body);
         long now=b.ship.getLevel().getGameTime();
         b.pushed=b.pushed*Math.pow(.9,Math.max(0,now-b.pushedAt))+kick;
@@ -89,7 +98,10 @@ public final class RestKeeper {
         // Her own anchor tugs at her in every swell. That is no reason to get up.
         double loose=Ropes.any(b.ship)?2.5:1;
         if(kick<NUDGE*loose && b.pushed<NUDGES*loose) return true;
+        var k=ALL.get(b.ship.getLevel());
+        if(kick>=.5) k.struck=b.ship;
         wake(b.ship,"empurrão de "+Math.round(kick*100)/100.+" m/s");
+        k.struck=null;
         return false;
     }
     public static void disturb(PhysicsPipelineBody body,String why) { if(raft(body)!=null && !inside(body)) wake((ServerSubLevel)body,why); }
@@ -103,6 +115,7 @@ public final class RestKeeper {
         if(k==null) return;
         var b=k.berths.remove(ship);
         if(b!=null && b.raft!=null) { k.resting--; sleepers--; }
+        k.waking.removeIf(e->e.ship==ship);
         k.joints.removeIf(j->j.a==ship || j.b==ship);
     }
 
@@ -328,6 +341,22 @@ public final class RestKeeper {
             pipeline.addLinearAndAngularVelocity(ship,raft.speed.sub(pipeline.getLinearVelocity(ship,new Vector3d()),new Vector3d()),raft.spin.sub(pipeline.getAngularVelocity(ship,new Vector3d()),new Vector3d()));
             pipeline.wakeUp(ship);
         } finally { own=false; }
+        waking.removeIf(e->e.ship==ship);
+        if(ship!=struck) waking.add(new Ease(ship,raft.speed,raft.spin,now+Ease.TICKS));
+    }
+    /** Around every step of the engine. */
+    public static void before(ServerLevel level,PhysicsPipeline engine) {
+        var k=ALL.get(level);
+        if(k==null || k.waking.isEmpty()) return;
+        long now=level.getGameTime();
+        k.waking.removeIf(e->e.until<now || e.ship.isRemoved() || asleep(e.ship) || e.ship instanceof Body b && b.calmaria$out());
+        for(var e:k.waking) e.before(engine);
+    }
+    public static void after(ServerLevel level,PhysicsPipeline engine,double step) {
+        var k=ALL.get(level);
+        if(k==null || k.waking.isEmpty()) return;
+        k.own=true;
+        try { for(var e:k.waking) e.after(engine,step); } finally { k.own=false; }
     }
     public int resting() { return resting; }
     public List<String> report() {

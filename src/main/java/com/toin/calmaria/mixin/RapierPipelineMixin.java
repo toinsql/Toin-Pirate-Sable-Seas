@@ -102,7 +102,9 @@ public abstract class RapierPipelineMixin implements SeaPipeline {
             Meter.add(Meter.Phase.WATER,Meter.since(begin));
             begin=System.nanoTime();
         }
+        RestKeeper.before(level,(RapierPhysicsPipeline)(Object)this);
         original.call(scene,step);
+        RestKeeper.after(level,(RapierPhysicsPipeline)(Object)this,step);
         Meter.add(Meter.Phase.NATIVE_STEP,Meter.since(begin));
     }
 

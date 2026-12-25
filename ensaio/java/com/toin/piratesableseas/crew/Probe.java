@@ -77,6 +77,7 @@ final class Probe {
         return String.format(Locale.ROOT,"%d pedacos, %d blocos diferentes %s, %.3f ms contra %.3f ms cada",read,bad,first,fast/1e6/Math.max(1,read),slow/1e6/Math.max(1,read));
     }
     static boolean saving(ServerLevel l) { return ((com.toin.calmaria.Slices.Queue)(Object)SubLevelContainer.getContainer(l).getHoldingChunkMap()).calmaria$waiting(); }
+    static void wake(ServerSubLevel ship) { com.toin.calmaria.api.Calmaria.wake(ship,"ensaio"); }
     static String rest(ServerSubLevel ship) { return com.toin.calmaria.api.Calmaria.rest(ship).name(); }
     static String why(ServerSubLevel ship) { return com.toin.calmaria.rest.RestKeeper.why(ship); }
     static List<String> report(ServerLevel l) { return com.toin.calmaria.rest.RestKeeper.of(l).report(); }

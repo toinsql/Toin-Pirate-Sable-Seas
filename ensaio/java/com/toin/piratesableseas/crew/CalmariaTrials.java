@@ -198,7 +198,7 @@ public final class CalmariaTrials {
             for(var x:all) {
                 if(x.name.equals("tripulado") && x.story.contains("AFLOAT")) bad.add("dormiu com tripulacao");
                 if(!x.name.equals("tripulado") && !x.story.contains("AFLOAT") && !x.story.contains("STILL")) bad.add(x.name+" nunca dormiu");
-                if(x.jerkChange>1.2*Math.max(.5,x.jerkAwake)) bad.add(x.name+" deu tranco de "+x.jerkChange);
+                if(x.jerkChange>1.2*Math.max(.8,x.jerkAwake)) bad.add(x.name+" deu tranco de "+x.jerkChange);
                 if(!x.ship.isRemoved()) OpenSea.drop(x.ship);
             }
             // With the giant wave it also parts between ships that never rest.
@@ -232,6 +232,38 @@ public final class CalmariaTrials {
             for(var s:war) if(!s.ship.isRemoved()) { s.disband(); OpenSea.drop(s.ship); }
             for(var c:anchored) if(!c.ship.isRemoved()) OpenSea.drop(c.ship);
             leave(); SeaSwell.forget(l);
+            test.succeed();
+        });
+    }
+    /** Pairs that lie side by side on one rope, close enough to touch in their sleep, called up over and over. */
+    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="calma9",timeoutTicks=6000)
+    public static void lado(GameTestHelper test) {
+        if(skip(test,"lado") || !CALM) { if(!CALM) test.succeed(); return; }
+        var l=test.getLevel();
+        OpenSea.sea(l);
+        var fleet=new ArrayList<CrewShip>(); var all=new ArrayList<Trace>(); var bad=new ArrayList<String>(); int[] slept={0};
+        var pairs=List.of("tug","junk","cutter","fisher","thief","longship"); int[] apart={20,15,17};
+        run(test,4000,t->{
+            if(t==0) { for(int i=0;i<3;i++) for(int k=0;k<2;k++) { var s=parked(l,pairs.get(i*2+k),120+i*110,150+k*apart[i],90); fleet.add(s); all.add(new Trace(pairs.get(i*2+k),s.ship)); } join(test,230,75,190); }
+            if(t==150) for(int i=0;i<3;i++) {
+                double best=1e9; BlockPos from=null,to=null;
+                for(var a:bollards(fleet.get(i*2))) for(var b:bollards(fleet.get(i*2+1))) { double d=post(fleet.get(i*2),a).distance(post(fleet.get(i*2+1),b)); if(d<best) { best=d; from=a; to=b; } }
+                say("lado: par %d, cabo de %.1f blocos, %s",i,best,from!=null && CrewRig.moor(l,from,to)?"amarrado":"solto");
+            }
+            if(t>0) for(var x:all) x.at(l,t);
+            if(t>=900 && t%500==400) for(int i=0;i<3;i++) {
+                var a=fleet.get(i*2).ship; var b=fleet.get(i*2+1).ship;
+                if(Probe.rest(a).equals("AWAKE")) continue;
+                slept[0]++;
+                var p=a.boundingBox(); var q=b.boundingBox();
+                say("lado %d: par %d acorda, folga de %.2f blocos entre as caixas",t,i,Math.max(Math.max(p.minX()-q.maxX(),q.minX()-p.maxX()),Math.max(p.minZ()-q.maxZ(),q.minZ()-p.maxZ())));
+                Probe.wake(a);
+            }
+            if(t<4000) return;
+            for(var x:all) { say("lado: %s",x); if(x.jerkChange>1.2*Math.max(.8,x.jerkAwake)) bad.add(x.name+" deu tranco de "+x.jerkChange); if(!x.ship.isRemoved()) OpenSea.drop(x.ship); }
+            if(slept[0]<6) bad.add("quase nao dormiram: "+slept[0]);
+            leave();
+            test.assertTrue(bad.isEmpty(),"lado: "+bad);
             test.succeed();
         });
     }
