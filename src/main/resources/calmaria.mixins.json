@@ -13,7 +13,9 @@
     "ServerSubLevelMixin",
     "RopeMixin",
     "BoxMixin",
-    "ContactMixin"
+    "ContactMixin",
+    "ServerSaveMixin",
+    "ShipStoreMixin"
   ],
   "client": [
     "client.HullPiecesMixin",

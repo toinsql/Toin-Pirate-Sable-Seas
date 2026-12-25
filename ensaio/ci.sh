@@ -61,5 +61,5 @@ case "$kind" in
   ajuste/*) roda "${kind#*/}" "-Pajustes=$here/ensaio/ajustes/${kind#*/}.toml" ;;
   *) echo "trabalho desconhecido: $JOB"; exit 1 ;;
 esac
-for f in out/*.txt; do echo "==== $f"; grep -E 'medida|salvar|seres|caixas|parte|contas|conta|terreno|LogTestReporter|FAIL|error:|^exit|passed|failed|Exception|Caused|at com.toin.calmaria' "$f" | cut -c1-400 | head -150; done
+for f in out/*.txt; do echo "==== $f"; grep -E 'medida|salvar|guardar|seres|caixas|parte|contas|conta|terreno|LogTestReporter|FAIL|error:|^exit|passed|failed|Exception|Caused|at com.toin.calmaria' "$f" | cut -c1-400 | head -150; done
 ! grep -qE 'FAIL|required tests failed|^exit [0-9]|error:' out/*.txt

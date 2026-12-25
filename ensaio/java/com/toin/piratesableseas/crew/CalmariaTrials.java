@@ -238,6 +238,59 @@ public final class CalmariaTrials {
             test.succeed();
         });
     }
+    /** The server's own save, and a ship that leaves the world asleep and comes back. */
+    @GameTest(templateNamespace="minecraft",template="igloo/top",batch="calma7",timeoutTicks=4000)
+    public static void guardar(GameTestHelper test) {
+        if(skip(test,"guardar")) return;
+        var l=test.getLevel();
+        OpenSea.sea(l);
+        var fleet=new ArrayList<CrewShip>();
+        var map=dev.ryanhcode.sable.api.sublevel.SubLevelContainer.getContainer(l).getHoldingChunkMap();
+        double[] ms=new double[4]; int[] turns={0}; long[] last={0}; boolean[] done={false};
+        UUID[] away=new UUID[1]; Vector3d from=new Vector3d();
+        var bad=new ArrayList<String>();
+        run(test,1700,t->{
+            if(t==0) { for(int i=0;i<12;i++) fleet.add(parked(l,KINDS.get(i%10),60+(i%4)*110,45+(i/4)*75,90)); join(test,300,75,320); }
+            if(t==600) { long begin=System.nanoTime(); l.getServer().saveEverything(true,true,true); ms[0]=(System.nanoTime()-begin)/1e6; }
+            if(t==640) { long begin=System.nanoTime(); l.getServer().saveEverything(true,true,true); ms[0]=(System.nanoTime()-begin)/1e6; }
+            if(t==700) { long begin=System.nanoTime(); l.getServer().saveEverything(true,false,false); ms[1]=(System.nanoTime()-begin)/1e6; }
+            if(t>700 && !done[0]) {
+                double step=(System.nanoTime()-last[0])/1e6; if(t>701) ms[2]=Math.max(ms[2],step);
+                if(!CALM || !Probe.saving(l)) done[0]=true; else turns[0]++;
+            }
+            last[0]=System.nanoTime();
+            if(t==800) {
+                say("guardar: tudo de uma vez %.1f ms, salvamento automatico %.1f ms no tique dele e mais %d tiques, o pior com %.1f ms no total",ms[0],ms[1],turns[0],ms[2]);
+                if(!done[0]) bad.add("nao terminou de salvar em 100 tiques");
+                for(var s:fleet) {
+                    var at=s.ship.getLastSerializationPointer();
+                    if(at==null) { bad.add("navio sem lugar no disco"); continue; }
+                    var data=map.getStorage().attemptLoadSubLevel(at.chunkPos(),at.local());
+                    if(data==null || !data.uuid().equals(s.ship.getUniqueId())) bad.add("o disco tem outro navio no lugar");
+                    var index=map.getStorage().attemptLoadHoldingChunk(at.chunkPos());
+                    if(index==null || !index.getSubLevelPointers().contains(at.local())) bad.add("o navio nao esta na lista do chunk");
+                }
+            }
+            if(t==900) {
+                var s=fleet.get(4).ship; away[0]=s.getUniqueId(); from.set(s.logicalPose().position());
+                say("guardar: sai do mundo %s com %d blocos",CALM?Probe.rest(s):"acordado",blocks(fleet.get(4)));
+                map.moveToUnloaded(s,s.getLastSerializationPointer().chunkPos());
+            }
+            if(t==960 || t==1690) {
+                var back=(dev.ryanhcode.sable.sublevel.ServerSubLevel)dev.ryanhcode.sable.api.sublevel.SubLevelContainer.getContainer(l).getSubLevel(away[0]);
+                if(back==null) { bad.add("o navio nao voltou"); return; }
+                var p=back.logicalPose().position();
+                say("guardar %d: voltou %s, a %.2f blocos de onde saiu, %.2f acima do mar",t,CALM?Probe.rest(back)+" ("+Probe.why(back)+")":"",p.distance(from),p.y-OpenSea.height(l,p.x,p.z));
+                if(p.distance(from)>6) bad.add("voltou longe");
+                if(t==1690) OpenSea.drop(back);
+            }
+            if(t<1700) return;
+            for(var s:fleet) if(!s.ship.isRemoved() && !s.ship.getUniqueId().equals(away[0])) OpenSea.drop(s.ship);
+            leave();
+            test.assertTrue(bad.isEmpty(),"guardar: "+bad);
+            test.succeed();
+        });
+    }
     /** The quick reading of terrain against Sable's own rule. */
     @GameTest(templateNamespace="minecraft",template="igloo/top",batch="calma4",timeoutTicks=400)
     public static void terreno(GameTestHelper test) {
