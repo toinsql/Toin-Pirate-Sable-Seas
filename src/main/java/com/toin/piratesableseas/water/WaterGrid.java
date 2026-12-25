@@ -464,9 +464,10 @@ public final class WaterGrid {
     }
     /** Visits every cell that looks different: white, or lifted so far that light shines through. */
     @FunctionalInterface public interface Paint { void cell(int x,int z,float foam,float glow); }
-    public void foam(Paint out) {
+    public void foam(Paint out,int x0,int z0,int x1,int z1) {
         for(int k=0,n=live.size();k<n;k++) {
             var t=live.get(k);
+            if(t.x*SIZE>x1 || t.z*SIZE>z1 || t.x*SIZE+SIZE<=x0 || t.z*SIZE+SIZE<=z0) continue;
             for(int z=0;z<SIZE;z++) for(int x=0,i=(z+1)*W+1;x<SIZE;x++,i++) {
                 float glow=Math.min(.55f,(t.h[i]-.12f)*.42f);
                 if(t.foam[i]>.04f || glow>.02f) out.cell(t.x*SIZE+x,t.z*SIZE+z,t.foam[i],Math.max(0,glow));

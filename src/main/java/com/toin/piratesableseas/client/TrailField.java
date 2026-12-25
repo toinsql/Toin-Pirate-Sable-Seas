@@ -6,10 +6,16 @@ import java.util.Arrays;
 final class TrailField {
     private static final int SIZE = 256, MASK = SIZE - 1;
     private final float[] white = new float[SIZE * SIZE], air = new float[SIZE * SIZE];
-    private int originX, originZ;
+    private int originX, originZ, low, high = MASK;
     private boolean active;
 
-    void begin(int cameraX, int cameraZ) {
+    void begin(int cameraX, int cameraZ) { begin(cameraX, cameraZ, SIZE / 2); }
+
+    /** @param reach how far from the camera anybody will ask. Nothing is painted beyond it */
+    void begin(int cameraX, int cameraZ, int reach) {
+        reach = Math.clamp(reach, 16, SIZE / 2);
+        low = SIZE / 2 - reach;
+        high = Math.min(MASK, SIZE / 2 + reach);
         if (active) {
             Arrays.fill(white, 0);
             Arrays.fill(air, 0);
@@ -44,10 +50,11 @@ final class TrailField {
     }
 
     private void dab(double x, double z, double radius, float foam, float tint) {
-        int x0 = Math.max(0, (int)Math.ceil(x - originX - radius));
-        int x1 = Math.min(MASK, (int)Math.floor(x - originX + radius));
-        int z0 = Math.max(0, (int)Math.ceil(z - originZ - radius));
-        int z1 = Math.min(MASK, (int)Math.floor(z - originZ + radius));
+        int x0 = Math.max(low, (int)Math.ceil(x - originX - radius));
+        int x1 = Math.min(high, (int)Math.floor(x - originX + radius));
+        int z0 = Math.max(low, (int)Math.ceil(z - originZ - radius));
+        int z1 = Math.min(high, (int)Math.floor(z - originZ + radius));
+        if (x0 > x1 || z0 > z1) return;
         double inv = 1 / (radius * radius);
         for (int j = z0; j <= z1; j++) {
             double dz = j + originZ - z;

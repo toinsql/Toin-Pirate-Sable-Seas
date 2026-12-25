@@ -39,7 +39,11 @@ final class OceanTrails {
         previous = now;
         simulationTick++;
         Vec3 camera = mc.gameRenderer.getMainCamera().getPosition();
-        FIELD.begin((int)Math.floor(camera.x),(int)Math.floor(camera.z));
+        // The sea reads this picture once per full reading, and never further out than its two finer meshes and the foam go.
+        boolean paint = simulationTick % Quality.now().seaTicks() == 0;
+        int reach = Math.max(com.toin.piratesableseas.SableSeasConfig.Resolved.midRadius(),com.toin.piratesableseas.SableSeasConfig.Resolved.foamDistance())+24;
+        int eyeX = (int)Math.floor(camera.x), eyeZ = (int)Math.floor(camera.z);
+        if (paint) FIELD.begin(eyeX,eyeZ,reach);
         for (Object raw : ships) {
             if (!(raw instanceof ClientSubLevel ship) || SableSubLevelHandler.isRemoved(ship)) continue;
             var pose = ship.logicalPose();
@@ -66,7 +70,9 @@ final class OceanTrails {
             if (track == null) continue;
             MarineAudio.vessel(camera,ship.getUniqueId(),x,y,z,beam,track,true);
             float strength = track.contactStrength();
-            if (strength <= 0) continue;
+            if (strength <= 0 || !paint) continue;
+            double half = Math.max(box.maxX()-box.minX(),box.maxZ()-box.minZ());
+            if (Math.abs(camera.x-x) > reach+half || Math.abs(camera.z-z) > reach+half) continue;
             // Project the already extracted outer rim to the waterline, not the deck or the yards.
             var rims = map.crestMask().rims();
             int stride = Math.max(1,(rims.size()+255)/256);
@@ -90,8 +96,9 @@ final class OceanTrails {
             var track=move(entity.getUUID(),simulationTick,x,z,boat?.72:.3,boat?.88:.42);
             if (boat && track!=null) MarineAudio.vessel(camera,entity.getUUID(),x,sea,z,.72,track,false);
         }
+        if (!paint) return;
         tracks.values().removeIf(track -> !track.draw(FIELD,simulationTick));
-        com.toin.piratesableseas.water.LiveWater.foam(level,FIELD::cell);
+        com.toin.piratesableseas.water.LiveWater.foam(level,FIELD::cell,eyeX-reach,eyeZ-reach,eyeX+reach,eyeZ+reach);
     }
 
     private static boolean near(Vec3 camera, double x, double z) {

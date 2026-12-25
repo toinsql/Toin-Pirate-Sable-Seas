@@ -390,7 +390,7 @@ public final class JointTrials {
         OpenSea.sea(l);
         OceanCurrents.setEnabled(false);
         var kinds=List.of("canoe","skiff","fisher","thief","tug","longship","galleon");
-        class One { final CrewShip s; final String name; double lean,fast,far; Vector3d from; int turned=-1; double least=180; One(CrewShip s,String n) { this.s=s; name=n; } }
+        class One { final CrewShip s; final String name; double lean,fast=-99,far,way; Vector3d from; int turned=-1; double least=180; One(CrewShip s,String n) { this.s=s; name=n; } }
         var fleet=new ArrayList<One>();
         double[] crest={0};
         run(test,900,t->{
@@ -398,7 +398,7 @@ public final class JointTrials {
             for(var o:fleet) {
                 if(o.s.ship.isRemoved()) continue;
                 var p=o.s.position();
-                if(t==240) { o.from=new Vector3d(p.x,p.y,p.z); double b=o.s.length(); WaterCue.send(l,new WaterCue(p.x-26-b/2,p.z,1,0,10,3.4f)); }
+                if(t==240) { o.from=new Vector3d(p.x,p.y,p.z); o.way=RigidBodyHandle.of(o.s.ship).getLinearVelocity(new Vector3d()).x; double b=o.s.length(); WaterCue.send(l,new WaterCue(p.x-26-b/2,p.z,1,0,10,3.4f)); }
                 if(t<=240) continue;
                 o.lean=Math.max(o.lean,lean(o.s)); o.fast=Math.max(o.fast,RigidBodyHandle.of(o.s.ship).getLinearVelocity(new Vector3d()).x); o.far=Math.max(o.far,p.x-o.from.x);
                 crest[0]=Math.max(crest[0],LiveWater.height(l,p.x,p.z,l.getGameTime()));
@@ -408,12 +408,13 @@ public final class JointTrials {
             var bad=new ArrayList<String>();
             int met=0;
             for(var o:fleet) {
-                say("vaga %s: levado %.1f blocos, ate %.1f m/s pro lado da onda, inclinou %.0f, no fim %.0f graus, capitao virou no tique %d, tripulacao %d",o.name,o.far,o.fast,o.lean,lean(o.s),o.turned,o.s.sailors.size());
+                say("vaga %s: levado %.1f blocos, ia a %.1f e foi ate %.1f m/s pro lado da onda, inclinou %.0f, no fim %.0f graus, capitao virou no tique %d, tripulacao %d",o.name,o.far,o.way,o.fast,o.lean,lean(o.s),o.turned,o.s.sailors.size());
                 if(o.turned>=0) met++;
                 if(o.fast>14) bad.add(o.name+" voou");
                 if(lean(o.s)>30) bad.add(o.name+" nao se endireitou");
                 // Who puts the bow to it sails against the push. The hulls without a crew are measured in WaterTrials.
-                if(o.turned<0 && o.fast<.3) bad.add("a agua nao empurrou "+o.name);
+                // Under sail she may already run against the wave, so what counts is how much of that the water took away.
+                if(o.turned<0 && o.fast-o.way<.3) bad.add("a agua nao empurrou "+o.name);
                 o.s.disband(); OpenSea.drop(o.s.ship);
             }
             say("vaga: crista ate %.2f junto dos cascos, %d de %d capitaes viraram",crest[0],met,fleet.size());

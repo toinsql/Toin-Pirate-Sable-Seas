@@ -787,8 +787,9 @@ public final class WaveCommands {
         LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("sableseas");
         root.then(Commands.literal("coastclient").executes(ctx -> showClientCoastalStatus(ctx.getSource())));
         root.then(Commands.literal("quality")
+                .executes(ctx -> showQuality(ctx.getSource()))
                 .then(Commands.argument("preset", StringArgumentType.word())
-                        .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(new String[]{"low", "medium", "high", "ultra"}, builder))
+                        .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(new String[]{"auto", "fraco", "medio", "bonito", "ultra", "personalizado"}, builder))
                         .executes(ctx -> setQuality(ctx.getSource(), StringArgumentType.getString(ctx, "preset")))));
 
         LiteralArgumentBuilder<CommandSourceStack> clientFoam = Commands.literal("foam");
@@ -839,30 +840,35 @@ public final class WaveCommands {
 
     @net.neoforged.api.distmarker.OnlyIn(net.neoforged.api.distmarker.Dist.CLIENT)
     private static int setQuality(CommandSourceStack src, String name) {
-        GraphicsPreset preset;
+        // The names of the older presets still work.
+        var choice = switch (name.toUpperCase(Locale.ROOT)) {
+            case "LOW" -> "FRACO";
+            case "MEDIUM" -> "MEDIO";
+            case "HIGH" -> "BONITO";
+            case "CUSTOM" -> "PERSONALIZADO";
+            default -> name.toUpperCase(Locale.ROOT);
+        };
+        com.toin.piratesableseas.client.Quality.Choice picked;
         try {
-            preset = GraphicsPreset.valueOf(name.toUpperCase(Locale.ROOT));
-            if (preset == GraphicsPreset.CUSTOM) {
-                src.sendFailure(Component.literal("§c[SableSeas] Use low, medium, high, or ultra for quality preset."));
-                return 0;
-            }
+            picked = com.toin.piratesableseas.client.Quality.Choice.valueOf(choice);
         } catch (IllegalArgumentException e) {
-            src.sendFailure(Component.literal("§c[SableSeas] Unknown quality preset: " + name + ". Available: low, medium, high, ultra."));
+            src.sendFailure(Component.literal("§c[Sable Seas] Não conheço o perfil " + name + ". Use auto, fraco, medio, bonito, ultra ou personalizado."));
             return 0;
         }
-
         SableSeasConfig.preset.set(GraphicsPreset.HIGH);
         try {
             SableSeasConfig.CLIENT_SPEC.save();
         } catch (Throwable ignored) {}
-        com.toin.piratesableseas.client.Quality.choose(switch (preset) {
-            case LOW -> com.toin.piratesableseas.client.Quality.Choice.FRACO;
-            case MEDIUM -> com.toin.piratesableseas.client.Quality.Choice.MEDIO;
-            case ULTRA -> com.toin.piratesableseas.client.Quality.Choice.ULTRA;
-            default -> com.toin.piratesableseas.client.Quality.Choice.BONITO;
-        });
+        com.toin.piratesableseas.client.Quality.choose(picked);
+        return showQuality(src);
+    }
 
-        src.sendSuccess(() -> Component.literal("§a[SableSeas] Graphics quality preset set to §e" + preset.name()), false);
+    @net.neoforged.api.distmarker.OnlyIn(net.neoforged.api.distmarker.Dist.CLIENT)
+    private static int showQuality(CommandSourceStack src) {
+        var now = com.toin.piratesableseas.client.Quality.picked();
+        String why = com.toin.piratesableseas.client.Quality.reason();
+        src.sendSuccess(() -> Component.literal("§a[Sable Seas] Perfil em uso: §e" + now
+                + (why.isEmpty() ? "" : "§7 (" + why + ")") + "§7. As texturas mudam depois do F3+T."), false);
         return 1;
     }
 }

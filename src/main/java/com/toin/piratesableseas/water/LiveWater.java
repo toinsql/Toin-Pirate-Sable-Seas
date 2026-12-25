@@ -161,9 +161,9 @@ public final class LiveWater {
         var w=ready(level);
         return w==null?0:w.grid.foam(x,z);
     }
-    public static void foam(Level level,WaterGrid.Paint out) {
+    public static void foam(Level level,WaterGrid.Paint out,int x0,int z0,int x1,int z1) {
         var w=moving(level);
-        if(w!=null) w.grid.foam(out);
+        if(w!=null) w.grid.foam(out,x0,z0,x1,z1);
     }
     public static void crests(Level level,double x,double z,double far,java.util.function.IntUnaryOperator dice,WaterGrid.Crest out) {
         var w=moving(level);
