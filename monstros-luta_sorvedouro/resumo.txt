@@ -1,81 +1,84 @@
-[18:59:06] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
-[18:59:06] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
-[18:59:06] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
-[18:59:07] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
-[18:59:07] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
-[18:59:07] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
-[18:59:07] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
-[18:59:07] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
-[18:59:07] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
-[18:59:07] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
-[18:59:07] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
-[18:59:07] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
-[18:59:21] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[02:03:34] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[02:03:35] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
+[02:03:35] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[02:03:35] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
+[02:03:35] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
+[02:03:35] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
+[02:03:35] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
+[02:03:35] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
+[02:03:35] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
+[02:03:35] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
+[02:03:35] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
+[02:03:36] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[02:03:52] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
 MONSTROS luta_sorvedouro mar em BlockPos{x=1866, y=63, z=3}
-MONSTROS luta_sorvedouro 200 sorvedouro ato 0 vida 560/560 y 39 mar 63 custo 1us tick 38.3ms jogador 1870, 86, 5 vida 20
-MONSTROS luta_sorvedouro ato -1 -> 0 a 60 blocos, vida dele 560
-MONSTROS luta_sorvedouro 300 sorvedouro ato 0 vida 560/560 y 39 mar 63 custo 2us tick 36.8ms jogador 1871, 65, 5 vida 16
-MONSTROS luta_sorvedouro foto 00 fps 4 vertices 10988 desenho 8418us, 0 soltos, 0 formas
-MONSTROS luta_sorvedouro 400 sorvedouro ato 0 vida 560/560 y 40 mar 63 custo 37us tick 41.0ms jogador 1883, 65, 11 vida 19
-MONSTROS luta_sorvedouro foto 01 fps 3 vertices 10988 desenho 1826us, 256 soltos, 0 formas
-MONSTROS luta_sorvedouro foto 02 fps 6 vertices 10988 desenho 11025us, 618 soltos, 3 formas
-MONSTROS luta_sorvedouro ato 0 -> 1 a 22 blocos, vida dele 560
-MONSTROS luta_sorvedouro 500 sorvedouro ato 1 vida 560/560 y 44 mar 61 custo 15us tick 41.7ms jogador 1896, 64, 17 vida 20
-MONSTROS luta_sorvedouro foto 03 fps 4 vertices 10988 desenho 1829us, 468 soltos, 5 formas
-MONSTROS luta_sorvedouro 600 sorvedouro ato 1 vida 560/560 y 40 mar 55 custo 10us tick 41.7ms jogador 1897, 60, 22 vida 20
-MONSTROS luta_sorvedouro foto 04 fps 3 vertices 10988 desenho 1765us, 346 soltos, 5 formas
-MONSTROS luta_sorvedouro foto 05 fps 3 vertices 10988 desenho 3445us, 264 soltos, 5 formas
-MONSTROS luta_sorvedouro 700 sorvedouro ato 1 vida 560/560 y 40 mar 54 custo 8us tick 42.8ms jogador 1896, 60, 21 vida 20
-MONSTROS luta_sorvedouro foto 06 fps 3 vertices 10988 desenho 4983us, 389 soltos, 5 formas
-MONSTROS luta_sorvedouro ato 1 -> 0 a 23 blocos, vida dele 560
-MONSTROS luta_sorvedouro 800 sorvedouro ato 0 vida 560/560 y 43 mar 63 custo 7us tick 41.8ms jogador 1897, 64, 21 vida 20
-MONSTROS luta_sorvedouro foto 07 fps 6 vertices 10988 desenho 1736us, 0 soltos, 0 formas
-MONSTROS luta_sorvedouro ato 0 -> 3 a 22 blocos, vida dele 560
-MONSTROS luta_sorvedouro foto 08 fps 3 vertices 10988 desenho 37606us, 126 soltos, 18 formas
-MONSTROS luta_sorvedouro 900 sorvedouro ato 3 vida 560/560 y 43 mar 63 custo 20us tick 33.2ms jogador 1901, 65, 22 vida 20
-MONSTROS luta_sorvedouro ato 3 -> 0 a 22 blocos, vida dele 560
-MONSTROS luta_sorvedouro foto 09 fps 4 vertices 10988 desenho 9038us, 129 soltos, 0 formas
-MONSTROS luta_sorvedouro ato 0 -> 2 a 25 blocos, vida dele 560
-MONSTROS luta_sorvedouro 1000 sorvedouro ato 2 vida 560/560 y 43 mar 63 custo 47us tick 26.9ms jogador 1920, 68, 6 vida 20
-MONSTROS luta_sorvedouro foto 10 fps 6 vertices 10988 desenho 10900us, 19 soltos, 0 formas
-MONSTROS luta_sorvedouro 1100 sorvedouro ato 2 vida 548/560 y 44 mar 63 custo 31us tick 30.8ms jogador 1938, 65, -15 vida 20
-MONSTROS luta_sorvedouro foto 11 fps 3 vertices 10988 desenho 13793us, 0 soltos, 0 formas
-MONSTROS luta_sorvedouro foto 12 fps 7 vertices 10988 desenho 1616us, 0 soltos, 0 formas
-MONSTROS luta_sorvedouro 1200 sorvedouro ato 2 vida 548/560 y 43 mar 63 custo 2us tick 17.8ms jogador 1941, 66, -22 vida 20
-MONSTROS luta_sorvedouro foto 13 fps 7 vertices 10988 desenho 1618us, 0 soltos, 0 formas
-MONSTROS luta_sorvedouro 1300 sorvedouro ato 2 vida 548/560 y 43 mar 64 custo 2us tick 13.3ms jogador 1952, 66, -34 vida 20
-MONSTROS luta_sorvedouro foto 14 fps 3 vertices 10988 desenho 1628us, 0 soltos, 0 formas
-MONSTROS luta_sorvedouro foto 15 fps 8 vertices 10988 desenho 1558us, 0 soltos, 0 formas
-MONSTROS luta_sorvedouro 1400 sorvedouro ato 2 vida 548/560 y 43 mar 63 custo 2us tick 17.3ms jogador 1965, 65, -41 vida 20
-MONSTROS luta_sorvedouro foto 16 fps 6 vertices 10988 desenho 1550us, 0 soltos, 0 formas
-MONSTROS luta_sorvedouro 1500 sorvedouro ato 2 vida 548/560 y 43 mar 63 custo 2us tick 11.4ms jogador 1975, 67, -45 vida 20
-MONSTROS luta_sorvedouro foto 17 fps 8 vertices 10988 desenho 1457us, 0 soltos, 0 formas
-MONSTROS luta_sorvedouro foto 18 fps 7 vertices 10988 desenho 1150us, 0 soltos, 0 formas
-MONSTROS luta_sorvedouro 1600 sorvedouro ato 2 vida 548/560 y 43 mar 65 custo 2us tick 12.4ms jogador 1975, 67, -45 vida 20
-MONSTROS luta_sorvedouro foto 19 fps 8 vertices 10988 desenho 1519us, 0 soltos, 0 formas
-MONSTROS luta_sorvedouro 1700 sorvedouro ato 2 vida 548/560 y 44 mar 64 custo 2us tick 12.3ms jogador 1975, 67, -45 vida 20
-MONSTROS luta_sorvedouro foto 20 fps 8 vertices 10988 desenho 1565us, 0 soltos, 0 formas
-MONSTROS luta_sorvedouro 1800 sorvedouro ato 2 vida 548/560 y 44 mar 63 custo 2us tick 10.8ms jogador 1974, 66, -45 vida 20
-MONSTROS luta_sorvedouro foto 21 fps 8 vertices 10988 desenho 1498us, 0 soltos, 0 formas
-MONSTROS luta_sorvedouro foto 22 fps 9 vertices 10988 desenho 1528us, 0 soltos, 0 formas
-MONSTROS luta_sorvedouro 1900 sorvedouro ato 2 vida 548/560 y 43 mar 63 custo 2us tick 9.5ms jogador 1974, 66, -45 vida 20
-MONSTROS luta_sorvedouro foto 23 fps 9 vertices 10988 desenho 1493us, 0 soltos, 0 formas
-MONSTROS luta_sorvedouro 2000 sorvedouro ato 2 vida 548/560 y 43 mar 63 custo 2us tick 9.9ms jogador 1975, 66, -45 vida 20
-MONSTROS luta_sorvedouro foto 24 fps 8 vertices 10988 desenho 1547us, 0 soltos, 0 formas
-MONSTROS luta_sorvedouro foto 25 fps 9 vertices 10988 desenho 1551us, 0 soltos, 0 formas
-MONSTROS luta_sorvedouro 2100 sorvedouro ato 2 vida 548/560 y 43 mar 63 custo 2us tick 9.9ms jogador 1975, 66, -45 vida 20
-MONSTROS luta_sorvedouro foto 26 fps 9 vertices 10988 desenho 1413us, 0 soltos, 0 formas
-MONSTROS luta_sorvedouro 2200 sorvedouro ato 2 vida 548/560 y 44 mar 64 custo 2us tick 9.6ms jogador 1975, 66, -44 vida 20
-MONSTROS luta_sorvedouro foto 27 fps 8 vertices 10988 desenho 1499us, 0 soltos, 0 formas
-MONSTROS luta_sorvedouro foto 28 fps 8 vertices 10988 desenho 1530us, 0 soltos, 0 formas
-MONSTROS luta_sorvedouro 2300 sorvedouro ato 2 vida 548/560 y 43 mar 64 custo 1us tick 9.6ms jogador 1974, 66, -44 vida 20
-MONSTROS luta_sorvedouro foto 29 fps 9 vertices 10988 desenho 1549us, 0 soltos, 0 formas
-MONSTROS luta_sorvedouro 2400 sorvedouro ato 2 vida 548/560 y 43 mar 63 custo 1us tick 9.3ms jogador 1974, 66, -44 vida 20
-MONSTROS luta_sorvedouro foto 30 fps 8 vertices 10988 desenho 1497us, 0 soltos, 0 formas
-MONSTROS luta_sorvedouro 2500 sorvedouro ato 2 vida 548/560 y 43 mar 63 custo 1us tick 8.9ms jogador 1974, 66, -44 vida 20
-MONSTROS luta_sorvedouro foto 31 fps 9 vertices 10988 desenho 1501us, 0 soltos, 0 formas
-MONSTROS luta_sorvedouro foto 32 fps 8 vertices 10988 desenho 1529us, 0 soltos, 0 formas
-MONSTROS luta_sorvedouro 2600 sorvedouro ato 2 vida 548/560 y 43 mar 63 custo 1us tick 9.6ms jogador 1975, 66, -44 vida 20
-MONSTROS luta_sorvedouro foto 33 fps 9 vertices 10988 desenho 1530us, 0 soltos, 0 formas
-MONSTROS luta_sorvedouro 2700 sorvedouro ato 2 vida 548/560 y 43 mar 63 custo 1us tick 8.8ms jogador 1975, 67, -45 vida 20
-MONSTROS luta_sorvedouro fim da luta: vida 548.2652 golpes 2 flechas certeiras 2 danos no jogador 0.0 mortes 0 quedas no mar 0
+MONSTROS luta_sorvedouro mar acordado em 463 tiques
+MONSTROS luta_sorvedouro 200 sorvedouro ato 0 vida 560/560 y 39 mar 63 custo 0us tick 43.6ms jogador 1869, 86, 5 vida 20
+MONSTROS luta_sorvedouro ato -1 -> 0 a 42 blocos, vida dele 560
+MONSTROS luta_sorvedouro 300 sorvedouro ato 0 vida 560/560 y 43 mar 63 custo 168us tick 27.8ms jogador 1870, 85, 5 vida 20
+MONSTROS luta_sorvedouro jogador levou 1.0 no ato 0
+MONSTROS luta_sorvedouro ato 0 -> 1 a 38 blocos, vida dele 560
+MONSTROS luta_sorvedouro foto 00 fps 2 vertices 10988 desenho 21180us, 1196 soltos, 4 formas
+MONSTROS luta_sorvedouro 400 sorvedouro ato 1 vida 560/560 y 42 mar 54 custo 31us tick 31.8ms jogador 1877, 76, 2 vida 20
+MONSTROS luta_sorvedouro foto 01 fps 2 vertices 10988 desenho 2416us, 318 soltos, 4 formas
+MONSTROS luta_sorvedouro foto 02 fps 2 vertices 10988 desenho 2533us, 301 soltos, 5 formas
+MONSTROS luta_sorvedouro ato 1 -> 0 a 33 blocos, vida dele 460
+MONSTROS luta_sorvedouro 500 sorvedouro ato 0 vida 460/560 y 42 mar 54 custo 208us tick 36.5ms jogador 1877, 74, -8 vida 20
+MONSTROS luta_sorvedouro ato 0 -> 3 a 34 blocos, vida dele 460
+MONSTROS luta_sorvedouro foto 03 fps 3 vertices 10988 desenho 2465us, 769 soltos, 10 formas
+MONSTROS luta_sorvedouro jogador levou 9.0 no ato 3
+MONSTROS luta_sorvedouro ato 3 -> 0 a 22 blocos, vida dele 460
+MONSTROS luta_sorvedouro 600 sorvedouro ato 0 vida 460/560 y 42 mar 58 custo 74us tick 37.3ms jogador 1878, 63, -6 vida 12
+MONSTROS luta_sorvedouro foto 04 fps 1 vertices 10988 desenho 5135us, 394 soltos, 7 formas
+MONSTROS luta_sorvedouro ato 0 -> 2 a 26 blocos, vida dele 460
+MONSTROS luta_sorvedouro foto 05 fps 4 vertices 10988 desenho 4821us, 219 soltos, 0 formas
+MONSTROS luta_sorvedouro 700 sorvedouro ato 2 vida 447/560 y 43 mar 63 custo 34us tick 29.9ms jogador 1909, 78, 36 vida 13
+MONSTROS luta_sorvedouro foto 06 fps 2 vertices 10988 desenho 8055us, 474 soltos, 0 formas
+MONSTROS luta_sorvedouro 800 sorvedouro ato 2 vida 447/560 y 43 mar 63 custo 30us tick 33.0ms jogador 1916, 60, 51 vida 15
+MONSTROS luta_sorvedouro foto 07 fps 3 vertices 10988 desenho 7097us, 56 soltos, 0 formas
+MONSTROS luta_sorvedouro foto 08 fps 2 vertices 10988 desenho 7155us, 43 soltos, 0 formas
+MONSTROS luta_sorvedouro 900 sorvedouro ato 2 vida 447/560 y 43 mar 63 custo 42us tick 30.3ms jogador 1912, 62, 51 vida 15
+MONSTROS luta_sorvedouro foto 09 fps 4 vertices 10988 desenho 12351us, 41 soltos, 0 formas
+MONSTROS luta_sorvedouro 1000 sorvedouro ato 2 vida 447/560 y 43 mar 63 custo 23us tick 21.0ms jogador 1902, 64, 34 vida 15
+MONSTROS luta_sorvedouro foto 10 fps 5 vertices 10988 desenho 5249us, 30 soltos, 0 formas
+MONSTROS luta_sorvedouro 1100 sorvedouro ato 2 vida 447/560 y 43 mar 63 custo 72us tick 23.4ms jogador 1888, 61, 16 vida 15
+MONSTROS luta_sorvedouro foto 11 fps 4 vertices 10988 desenho 11437us, 85 soltos, 0 formas
+MONSTROS luta_sorvedouro foto 12 fps 4 vertices 10988 desenho 1995us, 66 soltos, 0 formas
+MONSTROS luta_sorvedouro 1200 sorvedouro ato 2 vida 447/560 y 43 mar 63 custo 127us tick 26.6ms jogador 1896, 62, 12 vida 20
+MONSTROS luta_sorvedouro foto 13 fps 7 vertices 10988 desenho 10726us, 69 soltos, 0 formas
+MONSTROS luta_sorvedouro 1300 sorvedouro ato 2 vida 435/560 y 43 mar 63 custo 267us tick 19.6ms jogador 1920, 83, 31 vida 20
+MONSTROS luta_sorvedouro foto 14 fps 3 vertices 10988 desenho 1896us, 40 soltos, 0 formas
+MONSTROS luta_sorvedouro foto 15 fps 6 vertices 10988 desenho 2286us, 75 soltos, 0 formas
+MONSTROS luta_sorvedouro 1400 sorvedouro ato 2 vida 435/560 y 43 mar 63 custo 166us tick 19.5ms jogador 1897, 61, 16 vida 20
+MONSTROS luta_sorvedouro foto 16 fps 8 vertices 10988 desenho 2243us, 28 soltos, 0 formas
+MONSTROS luta_sorvedouro 1500 sorvedouro ato 2 vida 435/560 y 44 mar 63 custo 173us tick 14.7ms jogador 1912, 80, 47 vida 20
+MONSTROS luta_sorvedouro foto 17 fps 6 vertices 10988 desenho 1774us, 60 soltos, 0 formas
+MONSTROS luta_sorvedouro foto 18 fps 7 vertices 10988 desenho 2194us, 56 soltos, 0 formas
+MONSTROS luta_sorvedouro 1600 sorvedouro ato 2 vida 435/560 y 43 mar 63 custo 256us tick 16.1ms jogador 1893, 61, 24 vida 20
+MONSTROS luta_sorvedouro foto 19 fps 7 vertices 10988 desenho 10499us, 75 soltos, 0 formas
+MONSTROS luta_sorvedouro 1700 sorvedouro ato 2 vida 430/560 y 43 mar 63 custo 475us tick 20.9ms jogador 1909, 81, 65 vida 20
+MONSTROS luta_sorvedouro foto 20 fps 5 vertices 10988 desenho 8033us, 51 soltos, 0 formas
+MONSTROS luta_sorvedouro 1800 sorvedouro ato 2 vida 430/560 y 43 mar 63 custo 301us tick 17.3ms jogador 1893, 61, 37 vida 20
+MONSTROS luta_sorvedouro foto 21 fps 7 vertices 10988 desenho 1967us, 45 soltos, 0 formas
+MONSTROS luta_sorvedouro foto 22 fps 7 vertices 10988 desenho 5052us, 16 soltos, 0 formas
+MONSTROS luta_sorvedouro 1900 sorvedouro ato 2 vida 430/560 y 43 mar 64 custo 344us tick 16.0ms jogador 1914, 79, 68 vida 20
+MONSTROS luta_sorvedouro foto 23 fps 6 vertices 10988 desenho 1848us, 28 soltos, 0 formas
+MONSTROS luta_sorvedouro 2000 sorvedouro ato 2 vida 430/560 y 43 mar 63 custo 374us tick 16.1ms jogador 1897, 62, 41 vida 20
+MONSTROS luta_sorvedouro foto 24 fps 8 vertices 10988 desenho 2116us, 71 soltos, 0 formas
+MONSTROS luta_sorvedouro foto 25 fps 7 vertices 10988 desenho 6064us, 31 soltos, 0 formas
+MONSTROS luta_sorvedouro 2100 sorvedouro ato 2 vida 430/560 y 44 mar 63 custo 373us tick 17.6ms jogador 1919, 80, 60 vida 20
+MONSTROS luta_sorvedouro foto 26 fps 8 vertices 10988 desenho 1903us, 43 soltos, 0 formas
+MONSTROS luta_sorvedouro 2200 sorvedouro ato 2 vida 430/560 y 44 mar 63 custo 347us tick 15.0ms jogador 1899, 63, 35 vida 20
+MONSTROS luta_sorvedouro foto 27 fps 7 vertices 10988 desenho 2176us, 83 soltos, 0 formas
+MONSTROS luta_sorvedouro foto 28 fps 6 vertices 10988 desenho 1762us, 21 soltos, 0 formas
+MONSTROS luta_sorvedouro 2300 sorvedouro ato 2 vida 424/560 y 43 mar 63 custo 425us tick 16.0ms jogador 1924, 80, 50 vida 20
+MONSTROS luta_sorvedouro foto 29 fps 6 vertices 10988 desenho 1907us, 39 soltos, 0 formas
+MONSTROS luta_sorvedouro 2400 sorvedouro ato 2 vida 424/560 y 43 mar 63 custo 332us tick 17.3ms jogador 1902, 61, 29 vida 20
+MONSTROS luta_sorvedouro foto 30 fps 9 vertices 10988 desenho 2196us, 55 soltos, 0 formas
+MONSTROS luta_sorvedouro 2500 sorvedouro ato 2 vida 419/560 y 43 mar 63 custo 354us tick 15.8ms jogador 1930, 79, 49 vida 20
+MONSTROS luta_sorvedouro foto 31 fps 5 vertices 10988 desenho 1759us, 39 soltos, 0 formas
+MONSTROS luta_sorvedouro foto 32 fps 8 vertices 10988 desenho 1903us, 37 soltos, 0 formas
+MONSTROS luta_sorvedouro 2600 sorvedouro ato 2 vida 419/560 y 44 mar 65 custo 314us tick 14.0ms jogador 1906, 61, 29 vida 20
+MONSTROS luta_sorvedouro foto 33 fps 7 vertices 10988 desenho 5274us, 59 soltos, 0 formas
+MONSTROS luta_sorvedouro 2700 sorvedouro ato 2 vida 419/560 y 43 mar 64 custo 384us tick 16.6ms jogador 1934, 80, 54 vida 20
+MONSTROS luta_sorvedouro fim da luta: vida 419.1415 golpes 5 flechas certeiras 7 danos no jogador 10.0 mortes 0 quedas no mar 9
