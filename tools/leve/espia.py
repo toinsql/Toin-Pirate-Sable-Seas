@@ -25,12 +25,14 @@ troca("anchor/AnchorBlockEntity.java", [
                 double wanted"""),
     ("    private Vector3d tether(", "    public static final java.util.Map<java.util.UUID, Long> SPY = new java.util.concurrent.ConcurrentHashMap<>();\n    private Vector3d tether("),
 ])
-SAY = f'if({SPY}.SPY.getOrDefault(ship.getUniqueId(),-1L)>=l.getGameTime())System.out.println('
+SAY = "if(espia(l,ship))System.out.println("
+FAR = "SeaField.far(l,ship)" if "static boolean far(" in open(f"{raiz}/hull/SeaField.java", encoding="utf-8").read() else "false"
 troca("hull/NavalPhysics.java", [
+    ("    public static boolean tick(ServerLevel l,ServerSubLevel ship){\n", f"    private static boolean espia(ServerLevel l,ServerSubLevel ship){{return {SPY}.SPY.getOrDefault(ship.getUniqueId(),-1L)>=l.getGameTime();}}\n    public static boolean tick(ServerLevel l,ServerSubLevel ship){{\n"),
     ("        if(map==null)return hold(l,ship);\n", f"        if(map==null){{{SAY}\"NAVIOS boia \"+l.getGameTime()+\" sem mapa\");return hold(l,ship);}}\n"),
     ("getInteriorTransform(ship,t))return false;\n        var shape", f"getInteriorTransform(ship,t)){{{SAY}\"NAVIOS boia \"+l.getGameTime()+\" sem corpo \"+h);return false;}}\n        var shape"),
     ("        if(total<=0 && load[0]==0){\n", f"""        {SAY}String.format(java.util.Locale.ROOT,"NAVIOS boia %d y %.2f v %.2f massa %.1f carga %.1f agua %.1f segura %.2f forca %.1f peso %.1f mar %.2f parado %.2f longe %s mapa %s %d caixa %.1f a %.1f",
-                l.getGameTime(),com.y,v.y,mass,load[0],total,held,water.f.y,gravity*mass,sea.y,sea.still,SeaField.far(l,ship),Integer.toHexString(System.identityHashCode(map)),shape.bricks.size(),ship.boundingBox().minY(),ship.boundingBox().maxY()));
+                l.getGameTime(),com.y,v.y,mass,load[0],total,held,water.f.y,gravity*mass,sea.y,sea.still,{FAR},Integer.toHexString(System.identityHashCode(map)),shape.bricks.size(),ship.boundingBox().minY(),ship.boundingBox().maxY()));
         if(total<=0 && load[0]==0){{
 """),
 ])

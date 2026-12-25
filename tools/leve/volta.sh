@@ -11,7 +11,6 @@ mkdir -p "$dir/run/cannons"; tools/ship-test/fetch-cannons.sh "$dir/run/cannons"
 cd "$dir" && chmod +x gradlew
 for p in ${partes//+/ }; do case $p in
   nada) ;;
-  sono) sed -i 's/^            if (anchor.level != level || anchor.minded == now) continue;/&\n            System.out.println("NAVIOS vigia "+now+" "+anchor.state+" cabo "+anchor.ropeLength+" bloqueado "+anchor.guideRouteBlocked+" visto "+anchor.minded+" chunk "+level.shouldTickBlocksAt(anchor.worldPosition));/' $S/anchor/AnchorBlockEntity.java ;;
   espia) python3 "$here/tools/leve/espia.py" $S || exit 1 ;;
   casco) git checkout -q "$antes" -- $S/compat $S/hull/HullInteriorQuery.java ;;
   agua) git checkout -q "$antes" -- $S/flood/FloodGrid.java $S/flood/ShipFloodManager.java ;;

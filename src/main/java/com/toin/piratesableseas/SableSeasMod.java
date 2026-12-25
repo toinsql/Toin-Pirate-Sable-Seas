@@ -303,7 +303,6 @@ public class SableSeasMod {
         }
 
         if (level instanceof ServerLevel serverLevel) {
-            com.toin.piratesableseas.anchor.AnchorBlockEntity.mind(serverLevel);
             SableSubLevelHandler.onServerLevelTick(serverLevel);
             com.toin.piratesableseas.navigation.Navigation.tick(serverLevel);
             com.toin.piratesableseas.hull.HullDamageManager.tick(serverLevel);

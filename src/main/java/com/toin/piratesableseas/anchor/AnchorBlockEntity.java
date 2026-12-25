@@ -314,7 +314,6 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
 
     private void startDrop() {
         if (!(level instanceof ServerLevel server) || ropeHolder == null) return;
-        RUNNING.add(this);
         ServerRopeStrand strand = ropeHolder.getOwnedStrand();
         if (strand == null) return;
         // Give the head room to fall before the rope's first constraint can catch it.
@@ -850,29 +849,7 @@ public class AnchorBlockEntity extends SmartBlockEntity implements RopeStrandHol
         return true;
     }
 
-    /**
-     * Chains on their way down. The blocks of a ship sleep while nobody is near, but its physics goes on, and a chain that
-     * stops running out drags the hull under with the anchor.
-     */
-    private static final java.util.Set<AnchorBlockEntity> RUNNING = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
-    private long minded = Long.MIN_VALUE;
-
-    /** Runs after the blocks of the level had their turn. */
-    public static void mind(ServerLevel level) {
-        if (RUNNING.isEmpty()) return;
-        long now = level.getGameTime();
-        for (AnchorBlockEntity anchor : java.util.List.copyOf(RUNNING)) {
-            if (anchor.isRemoved() || anchor.state != State.LOWERING && anchor.state != State.DRAGGING) { RUNNING.remove(anchor); continue; }
-            if (anchor.level != level || anchor.minded == now) continue;
-            tick(level, anchor.worldPosition, anchor.getBlockState(), anchor);
-        }
-    }
-
     public static void tick(Level level, BlockPos pos, BlockState blockState, AnchorBlockEntity anchor) {
-        if (!level.isClientSide) {
-            anchor.minded = level.getGameTime();
-            if (anchor.state == State.LOWERING || anchor.state == State.DRAGGING) RUNNING.add(anchor);
-        }
         anchor.refreshGuideRoute();
         anchor.tick();
         if (level.isClientSide) {
