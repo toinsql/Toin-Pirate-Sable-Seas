@@ -1,50 +1,49 @@
-[18:49:08] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
-[18:49:08] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
-[18:49:08] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
-[18:49:08] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
-[18:49:08] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
-[18:49:08] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
-[18:49:08] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
-[18:49:08] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
-[18:49:08] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
-[18:49:08] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
-[18:49:08] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
-[18:49:09] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
-[18:49:21] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[02:02:48] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[02:02:48] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
+[02:02:49] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[02:02:49] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
+[02:02:49] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
+[02:02:49] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
+[02:02:49] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
+[02:02:49] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
+[02:02:49] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
+[02:02:49] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
+[02:02:49] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
+[02:02:49] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[02:03:05] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
 MONSTROS barriga mar em BlockPos{x=1866, y=63, z=3}
-MONSTROS barriga 200 baleia ato 0 vida 700/700 y 50 mar 63 custo 27us tick 18.1ms jogador 1912, 57, 29 vida 20
-MONSTROS barriga foto caindo fps 18 vertices 19592 desenho 126827us, 0 soltos, 0 formas
-MONSTROS barriga PASS está lá dentro (sableseas:belly (8.685071818514821, 100.70883891281461, 30.058976230744623))
-MONSTROS barriga dentro: jogador (8.695416853942799, 100.65950761077937, 30.072095424448797) vida 20.0 ato 0 luzes 1000010000 cutucadas 0 itens 1
-MONSTROS barriga 300 baleia ato 0 vida 700/700 y 50 mar 64 custo 6us tick 27.9ms jogador 8, 100, 30 vida 20
-MONSTROS barriga foto nave fps 19 vertices 19592 desenho 2214us, 0 soltos, 0 formas
-MONSTROS barriga foto dentro00 fps 31 vertices 19592 desenho 1479us, 20 soltos, 0 formas
-MONSTROS barriga foto dentro01 fps 28 vertices 19592 desenho 1766us, 1 soltos, 0 formas
-MONSTROS barriga dentro: jogador (-5.364332139131096, 101.94644289734708, -10.949999988079071) vida 20.0 ato 1 luzes 1000101000 cutucadas 3 itens 1
-MONSTROS barriga 400 baleia ato 0 vida 700/700 y 50 mar 64 custo 5us tick 11.4ms jogador -6, 101, -11 vida 20
-MONSTROS barriga foto dentro02 fps 35 vertices 19592 desenho 1874us, 18 soltos, 0 formas
-MONSTROS barriga foto dentro03 fps 49 vertices 19592 desenho 1872us, 5 soltos, 0 formas
-MONSTROS barriga dentro: jogador (-9.875354195306938, 93.69826132919731, 6.246779315542438) vida 20.0 ato 1 luzes 1000010001 cutucadas 6 itens 1
-MONSTROS barriga 500 baleia ato 0 vida 700/700 y 50 mar 63 custo 3us tick 8.9ms jogador -10, 93, 6 vida 20
-MONSTROS barriga foto dentro04 fps 45 vertices 19592 desenho 1029us, 0 soltos, 0 formas
-MONSTROS barriga foto dentro05 fps 46 vertices 19592 desenho 1940us, 2 soltos, 0 formas
-MONSTROS barriga dentro: jogador (-3.050000011920929, 100.28311143735286, 14.759939776287629) vida 20.0 ato 1 luzes 1000000001 cutucadas 10 itens 1
-MONSTROS barriga 600 baleia ato 0 vida 700/700 y 56 mar 65 custo 2us tick 6.6ms jogador -4, 100, 14 vida 20
-MONSTROS barriga foto dentro06 fps 53 vertices 19592 desenho 1206us, 18 soltos, 0 formas
-MONSTROS barriga foto dentro07 fps 42 vertices 19592 desenho 2204us, 847 soltos, 0 formas
-MONSTROS barriga PASS cuspido pro alto no tick 670 em (1998.76808847703, 64.5, 123.26913633320507) veloz (0.48015848413124845, 1.0486000204086303, 0.9195905828810191) baleia (1972.8582246151245, 57.47785902548013, 69.73108388260292) cutucadas 12
-MONSTROS barriga foto cuspido6 fps 48 vertices 19592 desenho 1175us, 0 soltos, 0 formas
-MONSTROS barriga foto cuspido14 fps 48 vertices 0 desenho 39us, 0 soltos, 0 formas
-MONSTROS barriga foto cuspido22 fps 6 vertices 0 desenho 7us, 0 soltos, 0 formas
-MONSTROS barriga 700 baleia ato 4 vida 700/700 y 57 mar 63 custo 2us tick 10.9ms jogador 2003, 69, 132 vida 20
-MONSTROS barriga foto cuspido30 fps 6 vertices 0 desenho 3us, 0 soltos, 0 formas
-MONSTROS barriga foto cuspido38 fps 6 vertices 0 desenho 3us, 0 soltos, 0 formas
-MONSTROS barriga foto cuspido46 fps 16 vertices 0 desenho 4us, 0 soltos, 0 formas
-MONSTROS barriga foto cuspido54 fps 16 vertices 0 desenho 4us, 0 soltos, 0 formas
-MONSTROS barriga foto cuspido62 fps 12 vertices 0 desenho 3us, 0 soltos, 0 formas
-MONSTROS barriga foto cuspido70 fps 12 vertices 0 desenho 4us, 0 soltos, 0 formas
-MONSTROS barriga foto cuspido78 fps 5 vertices 0 desenho 4us, 0 soltos, 1 formas
-MONSTROS barriga foto cuspido86 fps 5 vertices 0 desenho 6us, 0 soltos, 1 formas
-MONSTROS barriga foto cuspido94 fps 5 vertices 0 desenho 3us, 0 soltos, 1 formas
-MONSTROS barriga foto dentro10 fps 16 vertices 0 desenho 4us, 1 soltos, 1 formas
-MONSTROS barriga 800 baleia ato 3 vida 700/700 y 55 mar 64 custo 2us tick 17.4ms jogador 1998, 61, 131 vida 20
+MONSTROS barriga mar acordado em 386 tiques
+MONSTROS barriga 200 baleia ato 0 vida 700/700 y 51 mar 63 custo 5us tick 30.8ms jogador 1912, 59, 29 vida 20
+MONSTROS barriga foto caindo fps 4 vertices 5552 desenho 725us, 0 soltos, 0 formas
+MONSTROS barriga PASS está lá dentro (sableseas:belly (7.413260056822889, 100.65059576341677, 30.06394154676553))
+MONSTROS barriga dentro: jogador (7.399737123775776, 100.57365938882384, 30.057542752849315) vida 20.0 ato 0 luzes 100000010 cutucadas 0 itens 1
+MONSTROS barriga 300 baleia ato 0 vida 700/700 y 51 mar 63 custo 7us tick 17.5ms jogador 7, 100, 30 vida 20
+MONSTROS barriga foto nave fps 28 vertices 19592 desenho 2662us, 0 soltos, 0 formas
+MONSTROS barriga foto dentro00 fps 34 vertices 19592 desenho 1954us, 15 soltos, 0 formas
+MONSTROS barriga foto dentro01 fps 32 vertices 19592 desenho 2180us, 1 soltos, 0 formas
+MONSTROS barriga dentro: jogador (-8.482734275307045, 99.2917916937534, -10.987750859859888) vida 20.0 ato 1 luzes 110100000 cutucadas 3 itens 1
+MONSTROS barriga 400 baleia ato 0 vida 700/700 y 50 mar 63 custo 4us tick 10.8ms jogador -9, 99, -11 vida 20
+MONSTROS barriga foto dentro02 fps 42 vertices 19592 desenho 2970us, 14 soltos, 0 formas
+MONSTROS barriga foto dentro03 fps 19 vertices 19592 desenho 3065us, 0 soltos, 0 formas
+MONSTROS barriga dentro: jogador (19.43039563404539, 98.20866852690293, 9.016119263314005) vida 20.0 ato 1 luzes 100000110 cutucadas 6 itens 1
+MONSTROS barriga 500 baleia ato 0 vida 700/700 y 50 mar 64 custo 5us tick 10.2ms jogador 19, 98, 9 vida 20
+MONSTROS barriga foto dentro04 fps 45 vertices 19592 desenho 2622us, 19 soltos, 0 formas
+MONSTROS barriga foto dentro05 fps 35 vertices 19592 desenho 2045us, 0 soltos, 0 formas
+MONSTROS barriga dentro: jogador (21.981813042654764, 101.17102934833078, -4.334855504485039) vida 20.0 ato 4 luzes 100000100 cutucadas 10 itens 1
+MONSTROS barriga 600 baleia ato 4 vida 700/700 y 58 mar 63 custo 9us tick 8.4ms jogador 21, 101, -5 vida 20
+MONSTROS barriga PASS cuspido pro alto no tick 608 em (2016.6894227586502, 66.01606750488281, 74.71502692262078) veloz (0.8709323582170078, 1.0486000204086303, 0.5636273923588461) baleia (1967.477395240252, 57.65621731421373, 42.08785982118543) cutucadas 10
+MONSTROS barriga foto cuspido4 fps 45 vertices 19592 desenho 1347us, 0 soltos, 0 formas
+MONSTROS barriga foto cuspido12 fps 45 vertices 0 desenho 0us, 85 soltos, 0 formas
+MONSTROS barriga foto cuspido20 fps 4 vertices 0 desenho 65us, 105 soltos, 0 formas
+MONSTROS barriga foto cuspido28 fps 4 vertices 0 desenho 12us, 57 soltos, 0 formas
+MONSTROS barriga foto cuspido36 fps 4 vertices 0 desenho 11us, 34 soltos, 0 formas
+MONSTROS barriga foto cuspido44 fps 14 vertices 0 desenho 3us, 14 soltos, 0 formas
+MONSTROS barriga foto dentro07 fps 14 vertices 0 desenho 5us, 14 soltos, 0 formas
+MONSTROS barriga foto cuspido52 fps 14 vertices 0 desenho 7us, 5 soltos, 0 formas
+MONSTROS barriga foto cuspido60 fps 14 vertices 0 desenho 5us, 2 soltos, 0 formas
+MONSTROS barriga foto cuspido68 fps 9 vertices 0 desenho 4us, 1 soltos, 0 formas
+MONSTROS barriga foto cuspido76 fps 9 vertices 0 desenho 5us, 10 soltos, 0 formas
+MONSTROS barriga foto cuspido84 fps 9 vertices 0 desenho 4us, 20 soltos, 0 formas
+MONSTROS barriga 700 baleia ato 0 vida 700/700 y 56 mar 63 custo 5us tick 19.6ms jogador 2025, 61, 80 vida 20
+MONSTROS barriga foto cuspido92 fps 9 vertices 0 desenho 5us, 49 soltos, 0 formas
+MONSTROS barriga foto dentro09 fps 15 vertices 5552 desenho 537us, 48 soltos, 1 formas
