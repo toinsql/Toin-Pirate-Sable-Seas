@@ -1,105 +1,143 @@
-[18:57:39] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
-[18:57:40] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
-[18:57:40] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
-[18:57:40] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
-[18:57:40] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
-[18:57:40] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
-[18:57:40] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
-[18:57:40] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
-[18:57:40] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
-[18:57:40] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
-[18:57:40] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
-[18:57:40] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
-[18:57:53] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[02:07:03] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[02:07:03] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
+[02:07:04] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[02:07:04] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
+[02:07:04] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
+[02:07:04] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
+[02:07:04] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
+[02:07:04] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
+[02:07:04] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
+[02:07:04] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
+[02:07:04] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
+[02:07:04] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[02:07:21] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
 MONSTROS luta_krakhul mar em BlockPos{x=1866, y=63, z=3}
-MONSTROS luta_krakhul 200 krakhul ato 0 vida 640/640 y 37 mar 63 custo 0us tick 28.3ms jogador 1870, 86, 5 vida 20
-MONSTROS luta_krakhul ato -1 -> 0 a 57 blocos, vida dele 640
-MONSTROS luta_krakhul 300 krakhul ato 0 vida 640/640 y 39 mar 63 custo 4us tick 25.0ms jogador 1872, 65, 6 vida 19
-MONSTROS luta_krakhul ato 0 -> 1 a 44 blocos, vida dele 640
-MONSTROS luta_krakhul foto 00 fps 1 vertices 7612 desenho 1508us, 136 soltos, 0 formas
-MONSTROS luta_krakhul ato 1 -> 2 a 36 blocos, vida dele 640
-MONSTROS luta_krakhul 400 krakhul ato 2 vida 640/640 y 42 mar 63 custo 31us tick 25.2ms jogador 1886, 65, 12 vida 20
-MONSTROS luta_krakhul foto 01 fps 3 vertices 7612 desenho 2265us, 5 soltos, 0 formas
-MONSTROS luta_krakhul jogador levou 1.4969635 no ato 2
+MONSTROS luta_krakhul mar acordado em 500 tiques
+MONSTROS luta_krakhul 200 krakhul ato 0 vida 640/640 y 37 mar 63 custo 0us tick 38.1ms jogador 1869, 86, 5 vida 20
+MONSTROS luta_krakhul ato -1 -> 1 a 46 blocos, vida dele 640
+MONSTROS luta_krakhul 300 krakhul ato 1 vida 640/640 y 41 mar 65 custo 31us tick 35.3ms jogador 1869, 80, 5 vida 20
+MONSTROS luta_krakhul jogador levou 16.0 no ato 1
+MONSTROS luta_krakhul ato 1 -> 2 a 35 blocos, vida dele 640
+MONSTROS luta_krakhul foto 00 fps 2 vertices 7612 desenho 9900us, 869 soltos, 8 formas
+MONSTROS luta_krakhul jogador levou 4.799999 no ato 2
 MONSTROS luta_krakhul ato 2 -> 1 a 40 blocos, vida dele 640
-MONSTROS luta_krakhul foto 02 fps 5 vertices 7612 desenho 1579us, 27 soltos, 1 formas
-MONSTROS luta_krakhul ato 1 -> 3 a 36 blocos, vida dele 640
-MONSTROS luta_krakhul 500 krakhul ato 3 vida 640/640 y 42 mar 63 custo 12us tick 25.2ms jogador 1885, 65, 9 vida 20
+MONSTROS luta_krakhul 400 krakhul ato 1 vida 640/640 y 41 mar 62 custo 78us tick 41.1ms jogador 1858, 64, 8 vida 18
+MONSTROS luta_krakhul foto 01 fps 0 vertices 7612 desenho 12711us, 1104 soltos, 3 formas
+MONSTROS luta_krakhul ato 1 -> 3 a 41 blocos, vida dele 640
+MONSTROS luta_krakhul foto 02 fps 3 vertices 7612 desenho 6316us, 472 soltos, 0 formas
+MONSTROS luta_krakhul jogador levou 0.79800034 no ato 3
+MONSTROS luta_krakhul jogador levou 4.0 no ato 3
+MONSTROS luta_krakhul 500 krakhul ato 3 vida 637/640 y 42 mar 65 custo 139us tick 42.5ms jogador 1856, 84, 7 vida 14
+MONSTROS luta_krakhul jogador levou 0.79800034 no ato 3
+MONSTROS luta_krakhul jogador levou 1.0 no ato 3
+MONSTROS luta_krakhul jogador levou 0.5500002 no ato 3
+MONSTROS luta_krakhul ato 3 -> 1 a 52 blocos, vida dele 629
+MONSTROS luta_krakhul foto 03 fps 3 vertices 7612 desenho 1725us, 914 soltos, 0 formas
+MONSTROS luta_krakhul ato 1 -> 2 a 41 blocos, vida dele 629
+MONSTROS luta_krakhul 600 krakhul ato 2 vida 629/640 y 43 mar 65 custo 78us tick 36.8ms jogador 1827, 58, -5 vida 12
+MONSTROS luta_krakhul foto 04 fps 2 vertices 7612 desenho 10953us, 974 soltos, 0 formas
+MONSTROS luta_krakhul jogador levou 4.799999 no ato 2
+MONSTROS luta_krakhul ato 2 -> 1 a 33 blocos, vida dele 627
+MONSTROS luta_krakhul foto 05 fps 3 vertices 7612 desenho 1669us, 851 soltos, 1 formas
+MONSTROS luta_krakhul 700 krakhul ato 1 vida 627/640 y 43 mar 64 custo 100us tick 34.8ms jogador 1822, 64, -7 vida 9
+MONSTROS luta_krakhul ato 1 -> 2 a 32 blocos, vida dele 627
+MONSTROS luta_krakhul jogador levou 4.799999 no ato 2
+MONSTROS luta_krakhul foto 06 fps 2 vertices 7612 desenho 988us, 1023 soltos, 3 formas
+MONSTROS luta_krakhul ato 2 -> 0 a 30 blocos, vida dele 626
+MONSTROS luta_krakhul 800 krakhul ato 0 vida 626/640 y 41 mar 63 custo 256us tick 30.7ms jogador 1821, 64, -2 vida 20
+MONSTROS luta_krakhul foto 07 fps 2 vertices 7612 desenho 1757us, 504 soltos, 0 formas
+MONSTROS luta_krakhul ato 0 -> 1 a 33 blocos, vida dele 625
+MONSTROS luta_krakhul ato 1 -> 3 a 31 blocos, vida dele 625
+MONSTROS luta_krakhul foto 08 fps 5 vertices 7612 desenho 1824us, 437 soltos, 8 formas
+MONSTROS luta_krakhul 900 krakhul ato 3 vida 624/640 y 42 mar 63 custo 29us tick 23.2ms jogador 1819, 63, -3 vida 20
 MONSTROS luta_krakhul jogador levou 0.79800034 no ato 3
 MONSTROS luta_krakhul jogador levou 0.79800034 no ato 3
-MONSTROS luta_krakhul foto 03 fps 3 vertices 7612 desenho 13395us, 19 soltos, 0 formas
+MONSTROS luta_krakhul jogador levou 0.79800034 no ato 3
+MONSTROS luta_krakhul foto 09 fps 6 vertices 7612 desenho 17805us, 112 soltos, 0 formas
+MONSTROS luta_krakhul ato 3 -> 1 a 47 blocos, vida dele 597
+MONSTROS luta_krakhul 1000 krakhul ato 1 vida 597/640 y 42 mar 64 custo 17us tick 21.8ms jogador 1821, 54, -3 vida 18
+MONSTROS luta_krakhul ato 1 -> 2 a 26 blocos, vida dele 597
+MONSTROS luta_krakhul foto 10 fps 7 vertices 7612 desenho 1524us, 132 soltos, 0 formas
+MONSTROS luta_krakhul jogador levou 4.799999 no ato 2
+MONSTROS luta_krakhul ato 2 -> 0 a 31 blocos, vida dele 597
+MONSTROS luta_krakhul 1100 krakhul ato 0 vida 597/640 y 42 mar 63 custo 47us tick 17.7ms jogador 1818, 61, -2 vida 13
+MONSTROS luta_krakhul foto 11 fps 8 vertices 7612 desenho 4555us, 528 soltos, 1 formas
+MONSTROS luta_krakhul ato 0 -> 1 a 33 blocos, vida dele 597
+MONSTROS luta_krakhul foto 12 fps 7 vertices 7612 desenho 6028us, 1114 soltos, 14 formas
+MONSTROS luta_krakhul ato 1 -> 5 a 31 blocos, vida dele 597
+MONSTROS luta_krakhul 1200 krakhul ato 5 vida 597/640 y 42 mar 63 custo 112us tick 18.4ms jogador 1815, 62, -5 vida 13
+MONSTROS luta_krakhul foto 13 fps 7 vertices 7612 desenho 1553us, 592 soltos, 0 formas
+MONSTROS luta_krakhul ato 5 -> 0 a 28 blocos, vida dele 597
+MONSTROS luta_krakhul 1300 krakhul ato 0 vida 597/640 y 42 mar 62 custo 121us tick 17.7ms jogador 1815, 64, -8 vida 13
+MONSTROS luta_krakhul foto 14 fps 4 vertices 7612 desenho 4521us, 542 soltos, 0 formas
+MONSTROS luta_krakhul ato 0 -> 1 a 32 blocos, vida dele 597
+MONSTROS luta_krakhul foto 15 fps 4 vertices 7612 desenho 1661us, 834 soltos, 14 formas
+MONSTROS luta_krakhul 1400 krakhul ato 1 vida 597/640 y 42 mar 64 custo 124us tick 18.4ms jogador 1815, 64, -9 vida 13
+MONSTROS luta_krakhul ato 1 -> 3 a 31 blocos, vida dele 597
+MONSTROS luta_krakhul foto 16 fps 6 vertices 7612 desenho 1891us, 168 soltos, 0 formas
 MONSTROS luta_krakhul jogador levou 0.79800034 no ato 3
 MONSTROS luta_krakhul jogador levou 0.79800034 no ato 3
-MONSTROS luta_krakhul ato 3 -> 1 a 49 blocos, vida dele 614
-MONSTROS luta_krakhul 600 krakhul ato 1 vida 614/640 y 41 mar 63 custo 15us tick 28.5ms jogador 1878, 88, 4 vida 18
-MONSTROS luta_krakhul foto 04 fps 3 vertices 7612 desenho 1319us, 23 soltos, 0 formas
-MONSTROS luta_krakhul ato 1 -> 2 a 52 blocos, vida dele 614
-MONSTROS luta_krakhul ato 2 -> 0 a 46 blocos, vida dele 614
-MONSTROS luta_krakhul jogador levou 18.605999 no ato 0
-MONSTROS luta_krakhul foto 05 fps 4 vertices 7612 desenho 1207us, 802 soltos, 16 formas
-MONSTROS luta_krakhul 700 krakhul ato 0 vida 614/640 y 41 mar 63 custo 24us tick 29.7ms jogador 1878, 85, 0 vida 20
-MONSTROS luta_krakhul jogador levou 8.0 no ato 0
-MONSTROS luta_krakhul jogador levou 1.7919998 no ato 0
-MONSTROS luta_krakhul foto 06 fps 3 vertices 7612 desenho 1677us, 64 soltos, 0 formas
-MONSTROS luta_krakhul 800 krakhul ato 0 vida 614/640 y 41 mar 63 custo 23us tick 30.7ms jogador 1858, 60, 9 vida 13
-MONSTROS luta_krakhul foto 07 fps 4 vertices 7612 desenho 1517us, 172 soltos, 0 formas
-MONSTROS luta_krakhul foto 08 fps 3 vertices 7612 desenho 4522us, 206 soltos, 8 formas
-MONSTROS luta_krakhul 900 krakhul ato 0 vida 614/640 y 41 mar 63 custo 175us tick 24.6ms jogador 1853, 62, 5 vida 14
-MONSTROS luta_krakhul foto 09 fps 10 vertices 7612 desenho 4287us, 86 soltos, 0 formas
-MONSTROS luta_krakhul 1000 krakhul ato 0 vida 614/640 y 41 mar 63 custo 191us tick 13.5ms jogador 1856, 62, 6 vida 16
-MONSTROS luta_krakhul jogador levou 4.799999 no ato 0
-MONSTROS luta_krakhul foto 10 fps 7 vertices 7612 desenho 1449us, 151 soltos, 3 formas
-MONSTROS luta_krakhul 1100 krakhul ato 0 vida 614/640 y 41 mar 63 custo 114us tick 12.5ms jogador 1850, 62, 7 vida 11
-MONSTROS luta_krakhul foto 11 fps 7 vertices 7612 desenho 1387us, 0 soltos, 0 formas
-MONSTROS luta_krakhul jogador levou 4.799999 no ato 0
-MONSTROS luta_krakhul foto 12 fps 7 vertices 7612 desenho 1282us, 11 soltos, 2 formas
-MONSTROS luta_krakhul 1200 krakhul ato 0 vida 614/640 y 41 mar 64 custo 111us tick 10.4ms jogador 1846, 63, 9 vida 20
-MONSTROS luta_krakhul foto 13 fps 7 vertices 7612 desenho 1347us, 718 soltos, 14 formas
-MONSTROS luta_krakhul 1300 krakhul ato 0 vida 614/640 y 41 mar 63 custo 239us tick 12.3ms jogador 1848, 62, 9 vida 20
-MONSTROS luta_krakhul foto 14 fps 7 vertices 7612 desenho 674us, 0 soltos, 0 formas
-MONSTROS luta_krakhul jogador levou 0.79800034 no ato 0
-MONSTROS luta_krakhul jogador levou 0.79800034 no ato 0
-MONSTROS luta_krakhul jogador levou 0.79800034 no ato 0
-MONSTROS luta_krakhul jogador levou 0.79800034 no ato 0
-MONSTROS luta_krakhul foto 15 fps 11 vertices 7612 desenho 1198us, 18 soltos, 0 formas
-MONSTROS luta_krakhul 1400 krakhul ato 0 vida 614/640 y 41 mar 63 custo 235us tick 12.2ms jogador 1841, 90, 9 vida 17
-MONSTROS luta_krakhul foto 16 fps 8 vertices 7612 desenho 1336us, 741 soltos, 14 formas
-MONSTROS luta_krakhul 1500 krakhul ato 0 vida 614/640 y 41 mar 63 custo 253us tick 9.4ms jogador 1841, 62, 9 vida 17
-MONSTROS luta_krakhul foto 17 fps 8 vertices 7612 desenho 1359us, 4 soltos, 0 formas
-MONSTROS luta_krakhul jogador levou 4.799999 no ato 0
-MONSTROS luta_krakhul foto 18 fps 5 vertices 7612 desenho 1402us, 4 soltos, 1 formas
-MONSTROS luta_krakhul 1600 krakhul ato 0 vida 614/640 y 41 mar 63 custo 311us tick 14.5ms jogador 1838, 62, 10 vida 12
-MONSTROS luta_krakhul foto 19 fps 6 vertices 7612 desenho 1388us, 232 soltos, 0 formas
-MONSTROS luta_krakhul 1700 krakhul ato 0 vida 614/640 y 41 mar 63 custo 387us tick 13.2ms jogador 1839, 63, 10 vida 12
-MONSTROS luta_krakhul foto 20 fps 6 vertices 7612 desenho 1336us, 328 soltos, 0 formas
-MONSTROS luta_krakhul 1800 krakhul ato 0 vida 614/640 y 41 mar 63 custo 208us tick 13.3ms jogador 1841, 63, 10 vida 12
-MONSTROS luta_krakhul foto 21 fps 7 vertices 7612 desenho 1276us, 641 soltos, 14 formas
-MONSTROS luta_krakhul foto 22 fps 9 vertices 7612 desenho 1603us, 70 soltos, 0 formas
-MONSTROS luta_krakhul 1900 krakhul ato 0 vida 614/640 y 41 mar 64 custo 256us tick 10.3ms jogador 1844, 59, 9 vida 12
-MONSTROS luta_krakhul jogador levou 4.799999 no ato 0
-MONSTROS luta_krakhul foto 23 fps 10 vertices 7612 desenho 1288us, 122 soltos, 3 formas
-MONSTROS luta_krakhul 2000 krakhul ato 0 vida 614/640 y 41 mar 63 custo 170us tick 7.2ms jogador 1842, 63, 12 vida 20
-MONSTROS luta_krakhul foto 24 fps 9 vertices 7612 desenho 1367us, 0 soltos, 0 formas
-MONSTROS luta_krakhul jogador levou 4.799999 no ato 0
-MONSTROS luta_krakhul foto 25 fps 8 vertices 7612 desenho 1318us, 84 soltos, 3 formas
-MONSTROS luta_krakhul 2100 krakhul ato 0 vida 614/640 y 41 mar 63 custo 228us tick 8.0ms jogador 1839, 63, 8 vida 15
-MONSTROS luta_krakhul foto 26 fps 9 vertices 7612 desenho 1325us, 0 soltos, 0 formas
-MONSTROS luta_krakhul jogador levou 0.79800034 no ato 0
-MONSTROS luta_krakhul jogador levou 0.79800034 no ato 0
-MONSTROS luta_krakhul 2200 krakhul ato 0 vida 614/640 y 41 mar 63 custo 270us tick 7.8ms jogador 1842, 81, 9 vida 14
-MONSTROS luta_krakhul jogador levou 0.79800034 no ato 0
-MONSTROS luta_krakhul foto 27 fps 11 vertices 7612 desenho 1459us, 37 soltos, 0 formas
-MONSTROS luta_krakhul foto 28 fps 10 vertices 7612 desenho 1354us, 0 soltos, 0 formas
-MONSTROS luta_krakhul jogador levou 4.799999 no ato 0
-MONSTROS luta_krakhul 2300 krakhul ato 0 vida 614/640 y 41 mar 63 custo 193us tick 8.3ms jogador 1842, 63, 10 vida 8
-MONSTROS luta_krakhul foto 29 fps 8 vertices 7612 desenho 1344us, 5 soltos, 1 formas
-MONSTROS luta_krakhul 2400 krakhul ato 0 vida 614/640 y 41 mar 63 custo 221us tick 8.3ms jogador 1841, 62, 10 vida 8
-MONSTROS luta_krakhul jogador levou 4.799999 no ato 0
-MONSTROS luta_krakhul foto 30 fps 10 vertices 7612 desenho 1363us, 134 soltos, 3 formas
-MONSTROS luta_krakhul 2500 krakhul ato 0 vida 614/640 y 41 mar 63 custo 251us tick 8.5ms jogador 1835, 64, 11 vida 20
-MONSTROS luta_krakhul foto 31 fps 11 vertices 7612 desenho 1453us, 36 soltos, 0 formas
-MONSTROS luta_krakhul foto 32 fps 6 vertices 7612 desenho 1574us, 240 soltos, 0 formas
-MONSTROS luta_krakhul 2600 krakhul ato 0 vida 614/640 y 41 mar 63 custo 666us tick 12.1ms jogador 1832, 62, 9 vida 20
-MONSTROS luta_krakhul foto 33 fps 7 vertices 7612 desenho 1440us, 253 soltos, 0 formas
-MONSTROS luta_krakhul 2700 krakhul ato 0 vida 614/640 y 41 mar 63 custo 310us tick 11.0ms jogador 1832, 62, 8 vida 20
-MONSTROS luta_krakhul fim da luta: vida 613.8197 golpes 18 flechas certeiras 4 danos no jogador 72.272964 mortes 3 quedas no mar 0
+MONSTROS luta_krakhul 1500 krakhul ato 3 vida 585/640 y 42 mar 63 custo 178us tick 19.0ms jogador 1817, 80, -9 vida 11
+MONSTROS luta_krakhul jogador levou 0.79800034 no ato 3
+MONSTROS luta_krakhul ato 3 -> 1 a 42 blocos, vida dele 576
+MONSTROS luta_krakhul foto 17 fps 7 vertices 7612 desenho 1558us, 242 soltos, 0 formas
+MONSTROS luta_krakhul ato 1 -> 2 a 27 blocos, vida dele 576
+MONSTROS luta_krakhul jogador levou 4.799999 no ato 2
+MONSTROS luta_krakhul foto 18 fps 7 vertices 7612 desenho 1578us, 589 soltos, 3 formas
+MONSTROS luta_krakhul 1600 krakhul ato 2 vida 566/640 y 42 mar 64 custo 149us tick 15.7ms jogador 1809, 69, -13 vida 20
+MONSTROS luta_krakhul ato 2 -> 1 a 30 blocos, vida dele 565
+MONSTROS luta_krakhul ato 1 -> 2 a 32 blocos, vida dele 563
+MONSTROS luta_krakhul foto 19 fps 5 vertices 7612 desenho 1660us, 506 soltos, 0 formas
+MONSTROS luta_krakhul jogador levou 4.799999 no ato 2
+MONSTROS luta_krakhul 1700 krakhul ato 2 vida 563/640 y 41 mar 64 custo 797us tick 17.3ms jogador 1806, 64, -19 vida 15
+MONSTROS luta_krakhul ato 2 -> 1 a 29 blocos, vida dele 560
+MONSTROS luta_krakhul foto 20 fps 2 vertices 7612 desenho 3676us, 694 soltos, 2 formas
+MONSTROS luta_krakhul ato 1 -> 3 a 32 blocos, vida dele 560
+MONSTROS luta_krakhul 1800 krakhul ato 3 vida 560/640 y 41 mar 63 custo 512us tick 24.0ms jogador 1805, 63, -19 vida 15
+MONSTROS luta_krakhul foto 21 fps 6 vertices 7612 desenho 1520us, 292 soltos, 0 formas
+MONSTROS luta_krakhul jogador levou 0.79800034 no ato 3
+MONSTROS luta_krakhul jogador levou 0.79800034 no ato 3
+MONSTROS luta_krakhul ato 3 -> 1 a 44 blocos, vida dele 541
+MONSTROS luta_krakhul foto 22 fps 6 vertices 7612 desenho 1693us, 242 soltos, 0 formas
+MONSTROS luta_krakhul ato 1 -> 2 a 26 blocos, vida dele 541
+MONSTROS luta_krakhul 1900 krakhul ato 2 vida 541/640 y 41 mar 63 custo 494us tick 16.1ms jogador 1808, 59, -19 vida 14
+MONSTROS luta_krakhul jogador levou 4.799999 no ato 2
+MONSTROS luta_krakhul foto 23 fps 7 vertices 7612 desenho 1622us, 575 soltos, 3 formas
+MONSTROS luta_krakhul ato 2 -> 1 a 31 blocos, vida dele 539
+MONSTROS luta_krakhul ato 1 -> 2 a 33 blocos, vida dele 539
+MONSTROS luta_krakhul 2000 krakhul ato 2 vida 539/640 y 42 mar 64 custo 561us tick 17.3ms jogador 1805, 63, -22 vida 9
+MONSTROS luta_krakhul foto 24 fps 5 vertices 7612 desenho 1592us, 180 soltos, 0 formas
+MONSTROS luta_krakhul jogador levou 4.799999 no ato 2
+MONSTROS luta_krakhul ato 2 -> 1 a 31 blocos, vida dele 539
+MONSTROS luta_krakhul foto 25 fps 7 vertices 7612 desenho 1548us, 431 soltos, 1 formas
+MONSTROS luta_krakhul 2100 krakhul ato 1 vida 539/640 y 41 mar 63 custo 960us tick 17.8ms jogador 1803, 63, -27 vida 20
+MONSTROS luta_krakhul ato 1 -> 5 a 33 blocos, vida dele 539
+MONSTROS luta_krakhul foto 26 fps 5 vertices 7612 desenho 1718us, 805 soltos, 0 formas
+MONSTROS luta_krakhul ato 5 -> 0 a 28 blocos, vida dele 538
+MONSTROS luta_krakhul 2200 krakhul ato 0 vida 538/640 y 41 mar 63 custo 801us tick 19.5ms jogador 1801, 62, -28 vida 20
+MONSTROS luta_krakhul foto 27 fps 3 vertices 7612 desenho 1299us, 481 soltos, 0 formas
+MONSTROS luta_krakhul ato 0 -> 1 a 34 blocos, vida dele 520
+MONSTROS luta_krakhul foto 28 fps 5 vertices 7612 desenho 1561us, 873 soltos, 10 formas
+MONSTROS luta_krakhul 2300 krakhul ato 1 vida 520/640 y 40 mar 63 custo 684us tick 19.6ms jogador 1796, 63, -31 vida 20
+MONSTROS luta_krakhul ato 1 -> 2 a 32 blocos, vida dele 520
+MONSTROS luta_krakhul jogador levou 4.799999 no ato 2
+MONSTROS luta_krakhul foto 29 fps 6 vertices 7612 desenho 1464us, 566 soltos, 3 formas
+MONSTROS luta_krakhul ato 2 -> 1 a 31 blocos, vida dele 519
+MONSTROS luta_krakhul 2400 krakhul ato 1 vida 519/640 y 42 mar 64 custo 1164us tick 22.6ms jogador 1793, 61, -38 vida 15
+MONSTROS luta_krakhul foto 30 fps 5 vertices 7612 desenho 1547us, 354 soltos, 0 formas
+MONSTROS luta_krakhul ato 1 -> 2 a 34 blocos, vida dele 519
+MONSTROS luta_krakhul jogador levou 4.799999 no ato 2
+MONSTROS luta_krakhul 2500 krakhul ato 2 vida 514/640 y 42 mar 64 custo 1180us tick 23.9ms jogador 1789, 62, -44 vida 10
+MONSTROS luta_krakhul ato 2 -> 1 a 31 blocos, vida dele 514
+MONSTROS luta_krakhul foto 31 fps 3 vertices 7612 desenho 1611us, 803 soltos, 2 formas
+MONSTROS luta_krakhul ato 1 -> 3 a 34 blocos, vida dele 511
+MONSTROS luta_krakhul foto 32 fps 5 vertices 7612 desenho 1583us, 491 soltos, 0 formas
+MONSTROS luta_krakhul jogador levou 0.79800034 no ato 3
+MONSTROS luta_krakhul 2600 krakhul ato 3 vida 504/640 y 42 mar 63 custo 1289us tick 18.3ms jogador 1788, 83, -45 vida 10
+MONSTROS luta_krakhul jogador levou 0.79800034 no ato 3
+MONSTROS luta_krakhul ato 3 -> 1 a 44 blocos, vida dele 496
+MONSTROS luta_krakhul ato 1 -> 2 a 28 blocos, vida dele 496
+MONSTROS luta_krakhul foto 33 fps 5 vertices 7612 desenho 1567us, 517 soltos, 0 formas
+MONSTROS luta_krakhul jogador levou 4.799999 no ato 2
+MONSTROS luta_krakhul 2700 krakhul ato 2 vida 489/640 y 42 mar 64 custo 1068us tick 19.7ms jogador 1787, 62, -47 vida 20
+MONSTROS luta_krakhul fim da luta: vida 489.34134 golpes 22 flechas certeiras 52 danos no jogador 83.92601 mortes 0 quedas no mar 0
