@@ -346,7 +346,8 @@ public final class FleetTrials {
                     }
                     say("visita furos "+leaks(level,home));
                 }
-                now.ship=launch(test,now.id,96,60,-90);
+                // The scouts only notice somebody within 64 blocks. From farther out their first waypoint would decide the trial.
+                now.ship=launch(test,now.id,now.id.equals("canoe")?122:96,60,-90);
                 return;
             }
             var s=now.ship;
@@ -373,7 +374,7 @@ public final class FleetTrials {
                 s.ship.markRemoved();
                 now.ship=null;
                 now.gifts.clear();
-            } else if(age>=1450) { over[0]=true; test.fail(now.id+" nao fez a visita: a "+far+" blocos, "+state(s)); }
+            } else if(age>=1450) { over[0]=true; s.disband(); retire(s.ship); retire(home.ship); level.removePlayerImmediately(player,net.minecraft.world.entity.Entity.RemovalReason.DISCARDED); test.fail(now.id+" nao fez a visita: a "+far+" blocos, "+state(s)); }
         });
     }
     private static long leaks(ServerLevel level,CrewShip s) {
