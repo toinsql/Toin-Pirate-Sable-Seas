@@ -8,10 +8,14 @@
 #   novo:navios                com o Calmaria e o Sable de ensaio/SABLE no lugar do 2.0.5
 #   sozinho                    só com o Sable: com o Calmaria inteiro e com tudo desligado
 #   junto:navios               sem o Calmaria e com ele, os dois ao lado dos mods de ensaio/VIZINHOS
+#   leve:navios                par, com o Sable Seas de ensaio/LEVE (branch leve) no lugar do de ensaio/MAR
 #   cliente:frota[/FRACO]      a bancada de cliente do Sable Seas (branch leve, versão de ensaio/CLIENTE), sem o Calmaria e com ele
 set -uo pipefail
 JOB=$1 kind=${1%%:*} what=
 case "$JOB" in *:*) what=${JOB#*:} ;; esac
+if [ "$kind" = leve ]; then
+  sha=$(cat ensaio/LEVE); rm -rf mar; git fetch -q --depth 1 origin "$sha" && git worktree add -q --detach mar "$sha" || exit 1
+fi
 here=$PWD mar=$(cd mar && pwd)
 rm -rf out; mkdir -p out
 chmod +x gradlew mar/gradlew mar/tools/ship-test/*.sh
@@ -70,6 +74,7 @@ roda() { # nome, opções
 case "$kind" in
   par) roda sem -Pjar=nao; roda com ;;
   com) roda com ;;
+  leve) roda sem -Pjar=nao; roda com ;;
   sem) roda sem -Pjar=nao ;;
   junto) mkdir -p "$here/vizinhos"; while read -r url; do curl -fsSL --retry 5 -o "$here/vizinhos/$(basename "$url")" "$url" || exit 1; done < ensaio/VIZINHOS; roda nada -Pjar=nao; roda vizinhos -Pjar=nao "-Pextra=$here/vizinhos"; roda com; roda juntos "-Pextra=$here/vizinhos" ;;
   novo) curl -fsSL --retry 5 -o "$here/out/sable-novo.jar" "$(cat ensaio/SABLE)" && mkdir -p "$here/novo" && mv "$here/out/sable-novo.jar" "$here/novo/sable-neoforge-novo.jar" && roda sem -Pjar=nao "-Psable=$here/novo/sable-neoforge-novo.jar" && roda com "-Psable=$here/novo/sable-neoforge-novo.jar" ;;
