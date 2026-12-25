@@ -88,5 +88,50 @@ public abstract class EspiaSystemMixin {
     j = json.load(open(p))
     j["mixins"] += ["EspiaPipelineMixin", "EspiaSystemMixin"]
     json.dump(j, open(p, "w"), indent=2)
+
+elif parte == "compara":  # a água que cada pedaço de casco sente, pela conta da 0.13.0 e pela de agora, no mesmo ponto e no mesmo tique
+    velho = open(f"{raiz}/../SeaFieldAntes.txt").read()
+    velho = velho.replace("SeaField", "SeaFieldAntes").replace("age==0 || age>0 && age<3 && ", "age==0 || false && ")
+    open(f"{J}/hull/SeaFieldAntes.java", "w").write(velho)
+    p = f"{J}/hull/SeaField.java"
+    novo = open(p).read()
+    assert "int keep=alone?3:field.wild?1:2;" in novo
+    open(p, "w").write(novo.replace("int keep=alone?3:field.wild?1:2;", "int keep=1;"))
+    open(f"{J}/hull/Compara.java", "w").write('''package com.toin.piratesableseas.hull;
+
+import dev.ryanhcode.sable.sublevel.ServerSubLevel;
+import java.util.*;
+import net.minecraft.server.level.ServerLevel;
+import org.joml.Vector3d;
+
+final class Compara {
+    private static final String[] WHAT = {"altura", "subida", "vx", "vz", "ladeira x", "ladeira z", "arrebentacao"};
+    private static final double[] sum = new double[7], most = new double[7];
+    private static final String[] where = new String[7];
+    private static long n, wetOnly, dryOnly, still, told;
+    static void see(ServerLevel l, ServerSubLevel ship, Vector3d r, double half, SeaField now, boolean clear) {
+        var was = SeaFieldAntes.of(l, ship);
+        boolean a = was.at(r.x, r.y, r.z) && was.y - r.y > -half, b = !clear && now.at(r.x, r.y, r.z) && now.y - r.y > -half;
+        n++;
+        if (a != b) { if (a) wetOnly++; else dryOnly++; if ((wetOnly + dryOnly) % 500 == 1) System.out.println("NAVIOS compara so um molha, antes " + a + " agora " + b + " folga " + clear + " antes " + was.y + " agora " + now.y + " em " + r); }
+        if (a && b) {
+            double[] d = {now.y - was.y, now.vy - was.vy, now.vx - was.vx, now.vz - was.vz, now.slopeX - was.slopeX, now.slopeZ - was.slopeZ, now.surf == was.surf ? 0 : 1};
+            if (now.still != was.still) still++;
+            for (int i = 0; i < 7; i++) { double v = Math.abs(d[i]); sum[i] += v; if (v > most[i]) { most[i] = v; where[i] = String.format(Locale.ROOT, "%.0f %.0f", r.x, r.z); } }
+        }
+        if (l.getGameTime() - told > 1200) {
+            told = l.getGameTime();
+            var s = new StringBuilder("NAVIOS compara pontos " + n + " so antes molhado " + wetOnly + " so agora " + dryOnly + " parada diferente " + still);
+            for (int i = 0; i < 7; i++) s.append(String.format(Locale.ROOT, ", %s media %.6f pior %.4f em %s", WHAT[i], sum[i] / Math.max(1, n), most[i], where[i]));
+            System.out.println(s);
+        }
+    }
+}
+''')
+    p = f"{J}/hull/NavalPhysics.java"
+    fis = open(p).read()
+    a = "            if(sea.clear(r.x,r.y-(ux*c.dx+uy*c.dy+uz*c.dz)*.5,r.z))continue;\n"
+    assert fis.count(a) == 1
+    open(p, "w").write(fis.replace(a, "            Compara.see(l,ship,r,(ux*c.dx+uy*c.dy+uz*c.dz)*.5,sea,sea.clear(r.x,r.y-(ux*c.dx+uy*c.dy+uz*c.dz)*.5,r.z));\n" + a))
 else:
     raise SystemExit("parte desconhecida: " + parte)

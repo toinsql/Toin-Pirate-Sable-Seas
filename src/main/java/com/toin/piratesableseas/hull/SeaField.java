@@ -95,12 +95,14 @@ public final class SeaField {
         if(field.asked!=level.getGameTime()){field.asked=level.getGameTime();field.round++;field.near=null;}
         var b=ship.boundingBox();
         long age=level.getGameTime()-field.tick;
-        // Between two solutions the water rises as fast as it was seen to rise. Near somebody, giant waves and moving water are worked out every tick.
+        // Near somebody the water goes on rising between two solutions, and giant waves and moving water are worked out every tick.
+        // Elsewhere height and speed wait together: water that rises while its speed stands still makes an open boat roll and ship more of it.
         field.ahead=0;
         if(age==0)return field;
-        int keep=level.players().isEmpty()?3:far(level,ship)?field.wild?3:5:field.wild?1:2;
+        boolean alone=level.players().isEmpty() || far(level,ship);
+        int keep=alone?3:field.wild?1:2;
         if(age>0 && age<keep && field.covers(b.minX(),b.minZ(),b.maxX(),b.maxZ())){
-            field.ahead=field.wild?0:age*.05;
+            field.ahead=alone || field.wild?0:age*.05;
             return field;
         }
         field.solve(b.minX(),b.minY(),b.minZ(),b.maxX(),b.maxY(),b.maxZ());
@@ -168,7 +170,7 @@ public final class SeaField {
     }
     /** Whether the sea cannot reach that height here and nothing else wet hangs in the air. Most of a ship stands above the water. */
     boolean clear(double x,double low,double z){
-        if(!(low>top))return false;
+        if(!(low>top+ahead*6))return false;
         int cx=(int)Math.floor(x)>>4,cz=(int)Math.floor(z)>>4;
         var chunk=near;
         if(chunk==null || nearX!=cx || nearZ!=cz){
