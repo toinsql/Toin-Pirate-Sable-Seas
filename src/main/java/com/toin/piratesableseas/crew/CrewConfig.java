@@ -57,5 +57,6 @@ public final class CrewConfig {
     private CrewConfig() {}
     static boolean lawful(String faction) { return SPEC.isLoaded()?lawful.get().contains(faction):faction.equals("folk"); }
     static boolean on() { return !SPEC.isLoaded() || enabled.get(); }
+    static boolean spareFar() { return com.toin.piratesableseas.SableSeasConfig.farCrews.get(); }
     static int releaseDelay() { return SPEC.isLoaded()?release.get():60; }
 }

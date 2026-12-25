@@ -87,6 +87,8 @@ final class SeaPilot {
     dev.ryanhcode.sable.sublevel.ServerSubLevel beside() { return mooring() && flat(spot)<4 && friend instanceof dev.ryanhcode.sable.sublevel.ServerSubLevel s && !s.isRemoved()?s:null; }
     /** Canvas aback and sweeps backing water. */
     boolean astern() { return backing>0 || hurry<0 && !mooring() && throttle<-.05; }
+    /** Something about the sea or another ship asks for a quick hand on the wheel. */
+    boolean pressed() { return hurry>=0 || backing>0 || stuck>40 || mooring(); }
     private boolean mooring() { return spot!=null && crew.level.getGameTime()-moored<20; }
     private double flat(Vec3 to) { var p=crew.position(); return Math.hypot(to.x-p.x,to.z-p.z); }
 

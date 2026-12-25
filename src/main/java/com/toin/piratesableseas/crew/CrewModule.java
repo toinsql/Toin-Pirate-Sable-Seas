@@ -34,6 +34,7 @@ public final class CrewModule {
         bus.addListener((LevelTickEvent.Post event)->{ if(event.getLevel() instanceof ServerLevel level) CrewFleet.tick(level); });
         bus.addListener((LevelEvent.Unload event)->{ if(event.getLevel() instanceof ServerLevel level) CrewFleet.unload(level); });
         bus.addListener(ShipCommand::register);
+        bus.addListener((net.neoforged.neoforge.event.tick.EntityTickEvent.Pre event)->{ if(!event.getEntity().level().isClientSide && CrewShip.drowsy(event.getEntity())) event.setCanceled(true); });
         bus.addListener(CrewFleet::joined);
         bus.addListener(CrewFleet::seen);
         bus.addListener(CrewFleet::hurt);

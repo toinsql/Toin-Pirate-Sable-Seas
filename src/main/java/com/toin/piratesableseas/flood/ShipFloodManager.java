@@ -243,7 +243,10 @@ public final class ShipFloodManager {
                 }
                 it.remove();
             }
-            if (gameTime % 2 == 0) {
+            // A dry hold far from everybody is looked at twice a second until something gets in.
+            boolean rests = ship.grid.totalVolume() == 0 && ship.pours.isEmpty() && ship.submergedFaces == 0
+                    && com.toin.piratesableseas.hull.SeaField.far(level, body);
+            if (gameTime % (rests ? 10 : 2) == 0) {
                 current.submergedFaces=0;
                 double[] world = new double[3];
                 double[] opening = new double[3];

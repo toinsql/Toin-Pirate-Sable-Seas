@@ -24,6 +24,10 @@ final class HullShape {
     static final int ELEMENTS=384;
     /** Same volume and first moment as cells, in a bounded number of force elements. */
     final List<Brick> bricks;
+    /** The same hull again in a handful of large elements, for ships that nobody sees from close by. */
+    private List<Brick> few;
+    List<Brick> few(){return few!=null?few:(few=bricks.size()<=FEW?bricks:Hydrostatics.bricks(cells,filled,FEW));}
+    private static final int FEW=48;
     private final List<Double> filled=new ArrayList<>();
     final List<BlockPos> containers=new ArrayList<>(),screws=new ArrayList<>();
     final double length,beam,rim,entry;

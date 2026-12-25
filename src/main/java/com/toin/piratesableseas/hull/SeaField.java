@@ -59,11 +59,39 @@ public final class SeaField {
         rounds[slot]=round;columns[slot]=key;
         return backing[slot]=found;
     }
+    /** Nothing of the sea around this hull stands higher than this. */
+    private double top=Double.POSITIVE_INFINITY;
+    private boolean far;
+    private long judged=Long.MIN_VALUE;
     private SeaField(ServerLevel level){this.level=level;}
-
-    public static SeaField of(ServerLevel level,ServerSubLevel ship){
+    private static SeaField field(ServerLevel level,ServerSubLevel ship){
         var field=fields.get(ship);
         if(field==null || field.level!=level)fields.put(ship,field=new SeaField(level));
+        return field;
+    }
+    /** Nobody is near enough to tell a rough sum from a fine one. Without players there is nobody to spare anything for. */
+    public static boolean far(ServerLevel level,ServerSubLevel ship){
+        var field=field(level,ship);
+        long now=level.getGameTime();
+        if(now-field.judged<10 && now>=field.judged)return field.far;
+        field.judged=now;
+        int range=com.toin.piratesableseas.SableSeasConfig.farShips.get();
+        field.far=range>0 && !level.players().isEmpty();
+        var b=ship.boundingBox();
+        if(field.far)for(var player:level.players()){
+            if(player.isSpectator())continue;
+            var at=dev.ryanhcode.sable.Sable.HELPER.projectOutOfSubLevel(level,player.position());
+            double dx=Math.max(0,Math.max(b.minX()-at.x,at.x-b.maxX())),dy=Math.max(0,Math.max(b.minY()-at.y,at.y-b.maxY())),dz=Math.max(0,Math.max(b.minZ()-at.z,at.z-b.maxZ()));
+            // A little further out than in, or a ship on the line would change her mind all the time.
+            double limit=field.far && field.wasFar?range:range+8;
+            if(dx*dx+dy*dy+dz*dz<limit*limit){field.far=false;break;}
+        }
+        return field.wasFar=field.far;
+    }
+    private boolean wasFar;
+
+    public static SeaField of(ServerLevel level,ServerSubLevel ship){
+        var field=field(level,ship);
         if(field.asked!=level.getGameTime()){field.asked=level.getGameTime();field.round++;field.near=null;}
         var b=ship.boundingBox();
         long age=level.getGameTime()-field.tick;
@@ -78,6 +106,7 @@ public final class SeaField {
     private void solve(double x0,double y0,double z0,double x1,double y1,double z1){
         tick=level.getGameTime();
         beach=false;
+        top=Double.POSITIVE_INFINITY;
         int sea=level.getSeaLevel();
         reach=REACH+SeaSwell.peak(level,x0,z0,x1,z1);
         ocean=level.dimension()==Level.OVERWORLD && y0<sea+reach && y1>sea-16 && x1-x0<1024 && z1-z0<1024;
@@ -103,6 +132,23 @@ public final class SeaField {
             }
         }
         beach=breakers.solve(level,x0,z0,x1,z1,tick);
+        if(!beach){
+            top=sea+1;
+            for(int i=0;i<nx*nz*4;i+=4)top=Math.max(top,nodes[i]);
+        }
+    }
+    /** Whether the sea cannot reach that height here and nothing else wet hangs in the air. Most of a ship stands above the water. */
+    boolean clear(double x,double low,double z){
+        if(!(low>top))return false;
+        int cx=(int)Math.floor(x)>>4,cz=(int)Math.floor(z)>>4;
+        var chunk=near;
+        if(chunk==null || nearX!=cx || nearZ!=cz){
+            chunk=level.getChunkSource().getChunkNow(nearX=cx,nearZ=cz);
+            near=chunk;
+            if(chunk==null)return true;
+        }
+        int section=chunk.getSectionIndex((int)Math.floor(low));
+        return section<0 || section>=chunk.getSectionsCount() || chunk.getSection(section).hasOnlyAir();
     }
     private void wave(double x,double z){
         double a=(x-ox)/step,b=(z-oz)/step;

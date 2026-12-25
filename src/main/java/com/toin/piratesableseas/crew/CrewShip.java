@@ -56,6 +56,8 @@ public final class CrewShip implements CrewedShip {
     Vec3 home;
     private Mood mood=Mood.PATROL;
     private boolean active=true,watched=true,rigged;
+    /** Far from everybody and at peace: she keeps her course and the hands move on every fifth tick. */
+    private boolean distant,held,engaged;
     private int strength;
     private Vec3 position=Vec3.ZERO,velocity=Vec3.ZERO;
     private double heading,flood,wet=1,length=16,sails=1,reach=-1;
@@ -282,12 +284,39 @@ public final class CrewShip implements CrewedShip {
     double steering() { var w=wheel(); return w==null || w.manned()?1:selfSteering()?.6:0; }
 
     // ------------------------------------------------------------ the ship's day
+    /** The mobs of such crews. The world leaves them out of four ticks in five. */
+    private static final Set<Entity> DROWSY=Collections.newSetFromMap(new WeakHashMap<>());
+    static boolean drowsy(Entity entity) {
+        return !DROWSY.isEmpty() && (entity.level().getGameTime()+entity.getId())%5!=0 && DROWSY.contains(entity);
+    }
+    private void distant(boolean now) {
+        if(now) for(var s:sailors) { if(s.mob!=null) DROWSY.add(s.mob); }
+        else if(distant) for(var s:sailors) DROWSY.remove(s.mob);
+        distant=now;
+    }
+    boolean distant() { return distant; }
+    private boolean remote() {
+        if(def==null || brain==null || engaged || quarry!=null || !boarders.isEmpty() || alarmed() || underFire() || resting() || flood>.02 || pilot.pressed()
+                || !CrewConfig.spareFar() || !com.toin.piratesableseas.hull.SeaField.far(level,ship)) return false;
+        for(var s:sailors) if(s.visiting() || s.free() || s.lent) return false;
+        return true;
+    }
+
     void tick() {
-        long now=level.getGameTime();
+        long now=level.getGameTime(),beat=now+ship.getRuntimeId();
         measure();
-        watched=!ship.getTrackingPlayers().isEmpty();
+        if(beat%5==0) distant(remote());
+        else if(distant) {
+            if(!underFire() && !alarmed()) {
+                if(held) pilot.steer();
+                if(flood<.45) pilot.support();
+                return;
+            }
+            distant(false);
+        }
+        watched=distant || !ship.getTrackingPlayers().isEmpty();
         deck.refresh();
-        if(now%20==ship.getRuntimeId()%20) sound();
+        if(distant?beat%20==0:now%20==ship.getRuntimeId()%20) sound();
         if(now-scanned>200 || now<scanned) scan();
         for(var it=List.copyOf(sailors).iterator();it.hasNext();) {
             var s=it.next();
@@ -317,6 +346,7 @@ public final class CrewShip implements CrewedShip {
                 brain.look(this);
                 boolean busy=false;
                 for(var h:habits.values()) if(busy=h.think(this)) break;
+                engaged=busy;
                 if(!busy) brain.think(this);
             }
             pilot.look();
@@ -325,11 +355,12 @@ public final class CrewShip implements CrewedShip {
         if(brain!=null && !resting()) for(var h:habits.values()) h.tick(this);
         for(var s:List.copyOf(stations)) s.tick(watched);
         stations.removeIf(s->s instanceof Station.Errand e && e.over && e.worker==null);
-        boolean held=!resting() && (rigged?wheel()!=null && wheel().simulated():!sailors.isEmpty() && def!=null);
+        held=!resting() && (rigged?wheel()!=null && wheel().simulated():!sailors.isEmpty() && def!=null);
         CrewRig.pilot(ship,held);
         if(def!=null && !resting() && flood<.45) pilot.support();
         var w=wheel();
-        if(held && (w==null || w.manned() || selfSteering())) {
+        held&=w==null || w.manned() || selfSteering();
+        if(held) {
             pilot.steer();
             if(w!=null) w.rudder(pilot.rudder);
         } else {
@@ -435,6 +466,7 @@ public final class CrewShip implements CrewedShip {
         if(!active) return;
         habits.values().forEach(h->h.end(this));
         active=false;
+        distant(false);
         for(var s:List.copyOf(sailors)) s.discharge();
         handOver();
         CrewRig.pilot(ship,false);
@@ -453,6 +485,7 @@ public final class CrewShip implements CrewedShip {
     /** The chunk goes to sleep. The mobs travel in the ship's own save. */
     void unload() {
         active=false;
+        distant(false);
         CrewRig.pilot(ship,false);
         for(var s:sailors) if(s.mob!=null && !s.mob.isRemoved()) s.mob.discard();
     }

@@ -187,7 +187,7 @@ public final class LeveBench {
     }
     private static void read(Path file,String what,Window w) throws java.io.IOException {
         record Key(String thread,boolean tick) {}
-        Map<Key,Map<String,Integer>> root=new HashMap<>(),leaf=new HashMap<>(),whose=new HashMap<>(),top=new HashMap<>();
+        Map<Key,Map<String,Integer>> root=new HashMap<>(),leaf=new HashMap<>(),whose=new HashMap<>(),top=new HashMap<>(),through=new HashMap<>();
         Map<Key,Integer> all=new HashMap<>(),mine=new HashMap<>();
         Map<String,Map<String,Long>> bytes=new HashMap<>();
         try(var in=new RecordingFile(file)) {
@@ -209,9 +209,11 @@ public final class LeveBench {
                 var t=thread.getJavaName().replaceAll("[0-9#]+","N");
                 if(!t.equals("Render thread") && !t.equals("Server thread") && !t.contains("Sable Seas") && !t.contains("sableseas")) continue;
                 boolean tick=false,rest=false; String outer=null,inner=null,lib=null;
+                var passed=new HashSet<String>();
                 for(var f:stack.getFrames()) {
                     var m=f.getMethod(); var c=m.getType().getName();
                     if(c.contains(".leve.")) rest=true;
+                    if(!c.startsWith("java.") && !c.startsWith("jdk.") && !c.startsWith("it.unimi") && !c.startsWith("org.joml")) passed.add(name(m));
                     if(t.equals("Render thread") && c.equals("net.minecraft.client.Minecraft") && m.getName().equals("tick")) tick=true;
                     if(t.equals("Server thread") && (m.getName().equals("waitUntilNextTick") || m.getName().equals("managedBlock"))) rest=true;
                     if(ours(c) || m.getName().contains("sableseas$")) { if(inner==null) inner=name(m); outer=name(m); }
@@ -220,6 +222,7 @@ public final class LeveBench {
                 if(rest) continue;
                 var key=new Key(t,tick);
                 all.merge(key,1,Integer::sum);
+                for(var p:passed) through.computeIfAbsent(key,k->new HashMap<>()).merge(p,1,Integer::sum);
                 if(inner!=null) { mine.merge(key,1,Integer::sum); root.computeIfAbsent(key,k->new HashMap<>()).merge(outer,1,Integer::sum); leaf.computeIfAbsent(key,k->new HashMap<>()).merge(inner,1,Integer::sum); }
                 whose.computeIfAbsent(key,k->new HashMap<>()).merge(lib==null?"?":lib,1,Integer::sum);
                 var tip=stack.getFrames().getFirst().getMethod();
@@ -240,6 +243,7 @@ public final class LeveBench {
             tell(where+" entrada",root.get(key),n,ms,26);
             tell(where+" metodo",leaf.get(key),n,ms,34);
             tell(where+" ponta",top.get(key),n,ms,14);
+            tell(where+" passa_por",through.get(key),n,ms,key.thread.equals("Server thread")?90:50);
         }
         double seconds=(double)Math.max(1,w.tickCpu.n)/20;
         bytes.forEach((t,map)->{ if(t.equals("Render thread") || t.equals("Server thread")) map.entrySet().stream().sorted(Map.Entry.<String,Long>comparingByValue().reversed()).limit(12)
@@ -500,15 +504,18 @@ public final class LeveBench {
             say("servidor com "+(1+crowd.size())+" jogadores");
         });
         measure(1900,400,"oito_sem_navio");
-        at(2310,l->{ int i=0; for(var g:crowd) { g.ship=sail(l,kinds.get(i%8),new Vec3(g.at.x,63,g.at.z),45*i++); g.ship.disband(); } });
+        at(2310,l->{ int i=0; for(var g:crowd) { g.ship=sail(l,kinds.get(i%8),new Vec3(g.at.x,63,g.at.z),45*i++); var hands=g.ship.crew(); g.ship.disband(); hands.forEach(net.minecraft.world.entity.Entity::discard); } });
         measure(2700,500,"oito_navios");
         at(3210,l->{ int i=0; for(var g:crowd) if(!g.ship.ship().isRemoved()) { var p=g.ship.position(); fleet.add(sail(l,kinds.get((i+3)%8),new Vec3(p.x+60,63,p.z+20),45*i++)); } });
         measure(3500,500,"mais_oito_npc");
-        at(4010,l->{
+        // The same eight crews, but out where nobody can make out a face.
+        at(4005,l->{ drop(l,fleet); int i=0; for(var g:crowd) if(!g.ship.ship().isRemoved()) { var p=g.ship.position(); fleet.add(sail(l,kinds.get((i+3)%8),new Vec3(p.x+118,63,p.z+20),45*i++)); } });
+        measure(4300,500,"oito_npc_longe");
+        at(4810,l->{
             say("navios vivos "+crowd.stream().filter(g->!g.ship.ship().isRemoved()).count()+" e "+fleet.stream().filter(CrewedShip::active).count());
             remember="servidor cheio";
         });
-        at(4020,l->{ for(var g:crowd) { quit(l,g.body); l.removePlayerImmediately(g.body,net.minecraft.world.entity.Entity.RemovalReason.DISCARDED); } crowd.clear(); });
-        at(4040,l->{});
+        at(4820,l->{ for(var g:crowd) { quit(l,g.body); l.removePlayerImmediately(g.body,net.minecraft.world.entity.Entity.RemovalReason.DISCARDED); } crowd.clear(); });
+        at(4840,l->{});
     }
 }

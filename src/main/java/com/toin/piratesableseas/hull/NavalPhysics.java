@@ -207,8 +207,9 @@ public final class NavalPhysics {
         var sea=SeaField.of(l,ship);
         double scale=Math.abs(t[7]*t[8]*t[9]);
         double ux=Math.abs(up.x*t[7]),uy=Math.abs(up.y*t[8]),uz=Math.abs(up.z*t[9]);
-        for(var c:shape.bricks) {
+        for(var c:SeaField.far(l,ship)?shape.few():shape.bricks) {
             transform(t,c.x,c.y,c.z,r,q);
+            if(sea.clear(r.x,r.y-(ux*c.dx+uy*c.dy+uz*c.dz)*.5,r.z))continue;
             if(!sea.at(r.x,r.y,r.z))continue;
             if(c.solid>0)solid+=c.solid*scale*fraction(sea.still-r.y,ux*c.dx,uy*c.dy,uz*c.dz);
             double fraction=fraction(sea.y-r.y,ux*c.dx,uy*c.dy,uz*c.dz);

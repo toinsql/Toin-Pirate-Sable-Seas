@@ -16,6 +16,8 @@ public class SableSeasConfig {
     public static final ModConfigSpec.ConfigValue<String> calmZones;
     public static final ModConfigSpec.BooleanValue displacement;
     public static final ModConfigSpec.DoubleValue hullAssist, balanceAssist;
+    public static final ModConfigSpec.IntValue farShips;
+    public static final ModConfigSpec.BooleanValue farCrews;
     public static final ModConfigSpec.BooleanValue sailImages;
     public static final ModConfigSpec.BooleanValue floodingEnabled;
     public static final ModConfigSpec.DoubleValue floodRate;
@@ -143,6 +145,13 @@ public class SableSeasConfig {
                 .defineInRange("hullAssist",0.6,0.0,1.0);
         balanceAssist=serverBuilder.comment("Hidden ballast for hulls with tall masts and high cabins. 0 is fully realistic and lets top-heavy ships capsize.")
                 .defineInRange("balanceAssist",1.0,0.0,1.0);
+        serverBuilder.push("performance");
+        farShips=serverBuilder.comment("Distância em blocos do jogador mais perto a partir da qual um navio é calculado por alto: o casco vira poucos pedaços grandes",
+                        "com o mesmo volume e o mesmo peso, e porão seco é olhado duas vezes por segundo. 0 desliga e tudo fica na conta cheia.")
+                .defineInRange("far_ships",96,0,1024);
+        farCrews=serverBuilder.comment("Tripulação de NPC tão longe assim, em paz, mantém o rumo e pensa quatro vezes por segundo. Tiro, abordagem ou alguém por perto acordam na hora.")
+                .define("far_crews",true);
+        serverBuilder.pop();
         serverBuilder.push("flooding");
         floodingEnabled = serverBuilder.define("enabled", true);
         floodRate = serverBuilder.defineInRange("rate", 0.3, 0.0, 10.0);
