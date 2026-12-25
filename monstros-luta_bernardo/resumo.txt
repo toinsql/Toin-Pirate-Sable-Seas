@@ -1,105 +1,121 @@
-[19:00:16] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
-[19:00:16] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
-[19:00:17] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
-[19:00:17] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
-[19:00:17] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
-[19:00:17] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
-[19:00:17] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
-[19:00:17] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
-[19:00:17] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
-[19:00:17] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
-[19:00:17] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
-[19:00:17] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
-[19:00:30] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[02:03:48] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[02:03:49] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
+[02:03:49] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[02:03:49] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
+[02:03:49] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
+[02:03:49] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
+[02:03:49] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
+[02:03:49] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
+[02:03:49] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
+[02:03:49] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
+[02:03:49] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
+[02:03:49] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[02:04:06] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
 MONSTROS luta_bernardo mar em BlockPos{x=1866, y=63, z=3}
-MONSTROS luta_bernardo 200 bernardo ato 0 vida 520/520 y 62 mar 63 custo 0us tick 37.3ms jogador 1869, 86, 4 vida 20
-MONSTROS luta_bernardo ato -1 -> 0 a 54 blocos, vida dele 520
-MONSTROS luta_bernardo 300 bernardo ato 0 vida 520/520 y 62 mar 63 custo 1us tick 42.3ms jogador 1871, 65, 5 vida 20
-MONSTROS luta_bernardo foto 00 fps 5 vertices 7176 desenho 5243us, 0 soltos, 0 formas
-MONSTROS luta_bernardo ato 0 -> 1 a 41 blocos, vida dele 520
-MONSTROS luta_bernardo 400 bernardo ato 1 vida 520/520 y 63 mar 63 custo 152us tick 40.3ms jogador 1887, 63, 1 vida 20
-MONSTROS luta_bernardo foto 01 fps 2 vertices 7176 desenho 4788us, 213 soltos, 6 formas
-MONSTROS luta_bernardo jogador levou 1.3197327 no ato 1
-MONSTROS luta_bernardo jogador levou 1.4742508 no ato 1
-MONSTROS luta_bernardo jogador levou 1.9742603 no ato 1
-MONSTROS luta_bernardo ato 1 -> 0 a 37 blocos, vida dele 517
-MONSTROS luta_bernardo foto 02 fps 2 vertices 7176 desenho 1321us, 515 soltos, 9 formas
-MONSTROS luta_bernardo 500 bernardo ato 0 vida 512/520 y 63 mar 63 custo 18us tick 43.3ms jogador 1894, 64, -1 vida 17
-MONSTROS luta_bernardo ato 0 -> 1 a 40 blocos, vida dele 512
-MONSTROS luta_bernardo foto 03 fps 6 vertices 7176 desenho 1319us, 5 soltos, 0 formas
-MONSTROS luta_bernardo jogador levou 2.983162 no ato 1
-MONSTROS luta_bernardo jogador levou 2.621418 no ato 1
-MONSTROS luta_bernardo 600 bernardo ato 1 vida 512/520 y 63 mar 64 custo 14us tick 42.3ms jogador 1907, 65, 5 vida 12
-MONSTROS luta_bernardo jogador levou 2.0575771 no ato 1
-MONSTROS luta_bernardo foto 04 fps 3 vertices 7176 desenho 3604us, 592 soltos, 6 formas
-MONSTROS luta_bernardo ato 1 -> 0 a 31 blocos, vida dele 512
-MONSTROS luta_bernardo foto 05 fps 3 vertices 7176 desenho 1355us, 39 soltos, 0 formas
-MONSTROS luta_bernardo 700 bernardo ato 0 vida 512/520 y 63 mar 63 custo 34us tick 41.2ms jogador 1915, 64, 11 vida 11
-MONSTROS luta_bernardo foto 06 fps 4 vertices 7176 desenho 5033us, 7 soltos, 0 formas
-MONSTROS luta_bernardo 800 bernardo ato 0 vida 496/520 y 63 mar 64 custo 40us tick 42.6ms jogador 1925, 66, 21 vida 11
-MONSTROS luta_bernardo foto 07 fps 5 vertices 7176 desenho 1367us, 42 soltos, 0 formas
-MONSTROS luta_bernardo ato 0 -> 2 a 47 blocos, vida dele 496
-MONSTROS luta_bernardo foto 08 fps 2 vertices 7176 desenho 1178us, 87 soltos, 2 formas
-MONSTROS luta_bernardo 900 bernardo ato 2 vida 496/520 y 63 mar 63 custo 6us tick 40.7ms jogador 1908, 63, 59 vida 11
-MONSTROS luta_bernardo ato 2 -> 0 a 64 blocos, vida dele 496
-MONSTROS luta_bernardo ato 0 -> 2 a 56 blocos, vida dele 496
-MONSTROS luta_bernardo foto 09 fps 5 vertices 7176 desenho 1087us, 0 soltos, 0 formas
-MONSTROS luta_bernardo 1000 bernardo ato 2 vida 496/520 y 63 mar 63 custo 38us tick 43.5ms jogador 1906, 65, 58 vida 11
-MONSTROS luta_bernardo ato 2 -> 0 a 55 blocos, vida dele 496
-MONSTROS luta_bernardo foto 10 fps 5 vertices 7176 desenho 1322us, 12 soltos, 1 formas
-MONSTROS luta_bernardo ato 0 -> 1 a 49 blocos, vida dele 496
-MONSTROS luta_bernardo 1100 bernardo ato 1 vida 496/520 y 63 mar 63 custo 5us tick 42.2ms jogador 1901, 66, 47 vida 11
-MONSTROS luta_bernardo foto 11 fps 6 vertices 7176 desenho 1289us, 222 soltos, 7 formas
-MONSTROS luta_bernardo jogador levou 2.6327324 no ato 1
-MONSTROS luta_bernardo jogador levou 2.4938602 no ato 1
-MONSTROS luta_bernardo jogador levou 2.1599693 no ato 1
-MONSTROS luta_bernardo ato 1 -> 0 a 41 blocos, vida dele 496
-MONSTROS luta_bernardo foto 12 fps 5 vertices 7176 desenho 1271us, 135 soltos, 2 formas
-MONSTROS luta_bernardo 1200 bernardo ato 0 vida 490/520 y 64 mar 64 custo 21us tick 22.7ms jogador 1899, 66, 35 vida 18
-MONSTROS luta_bernardo ato 0 -> 1 a 40 blocos, vida dele 481
-MONSTROS luta_bernardo foto 13 fps 9 vertices 7176 desenho 1261us, 136 soltos, 3 formas
-MONSTROS luta_bernardo 1300 bernardo ato 1 vida 481/520 y 64 mar 63 custo 13us tick 15.5ms jogador 1864, 64, 57 vida 18
-MONSTROS luta_bernardo ato 1 -> 0 a 76 blocos, vida dele 481
-MONSTROS luta_bernardo foto 14 fps 3 vertices 7176 desenho 3433us, 551 soltos, 11 formas
-MONSTROS luta_bernardo foto 15 fps 7 vertices 7176 desenho 1018us, 22 soltos, 0 formas
-MONSTROS luta_bernardo 1400 bernardo ato 0 vida 481/520 y 63 mar 64 custo 7us tick 15.4ms jogador 1842, 65, 63 vida 18
-MONSTROS luta_bernardo foto 16 fps 4 vertices 7176 desenho 7399us, 0 soltos, 0 formas
-MONSTROS luta_bernardo 1500 bernardo ato 0 vida 481/520 y 63 mar 64 custo 5us tick 17.3ms jogador 1824, 65, 74 vida 18
-MONSTROS luta_bernardo foto 17 fps 7 vertices 7176 desenho 976us, 0 soltos, 0 formas
-MONSTROS luta_bernardo foto 18 fps 10 vertices 7176 desenho 1205us, 0 soltos, 0 formas
-MONSTROS luta_bernardo 1600 bernardo ato 0 vida 481/520 y 63 mar 63 custo 5us tick 15.9ms jogador 1814, 64, 88 vida 18
-MONSTROS luta_bernardo foto 19 fps 8 vertices 7176 desenho 516us, 42 soltos, 0 formas
-MONSTROS luta_bernardo 1700 bernardo ato 0 vida 477/520 y 63 mar 64 custo 7us tick 14.5ms jogador 1797, 63, 78 vida 18
-MONSTROS luta_bernardo foto 20 fps 8 vertices 7176 desenho 1220us, 7 soltos, 0 formas
-MONSTROS luta_bernardo 1800 bernardo ato 0 vida 477/520 y 63 mar 63 custo 2us tick 11.7ms jogador 1801, 62, 85 vida 18
-MONSTROS luta_bernardo foto 21 fps 9 vertices 7176 desenho 1019us, 0 soltos, 0 formas
-MONSTROS luta_bernardo foto 22 fps 11 vertices 7176 desenho 1066us, 0 soltos, 0 formas
-MONSTROS luta_bernardo 1900 bernardo ato 0 vida 477/520 y 63 mar 63 custo 14us tick 9.3ms jogador 1808, 58, 81 vida 18
-MONSTROS luta_bernardo foto 23 fps 9 vertices 7176 desenho 1200us, 78 soltos, 0 formas
-MONSTROS luta_bernardo 2000 bernardo ato 0 vida 477/520 y 63 mar 63 custo 6us tick 11.7ms jogador 1809, 60, 72 vida 18
-MONSTROS luta_bernardo foto 24 fps 6 vertices 7176 desenho 1207us, 0 soltos, 0 formas
-MONSTROS luta_bernardo foto 25 fps 10 vertices 7176 desenho 1226us, 65 soltos, 0 formas
-MONSTROS luta_bernardo 2100 bernardo ato 0 vida 473/520 y 63 mar 63 custo 19us tick 10.9ms jogador 1806, 58, 82 vida 18
-MONSTROS luta_bernardo ato 0 -> 6 a 32 blocos, vida dele 473
-MONSTROS luta_bernardo ato 6 -> 0 a 36 blocos, vida dele 469
-MONSTROS luta_bernardo foto 26 fps 8 vertices 7176 desenho 2065us, 65 soltos, 0 formas
-MONSTROS luta_bernardo ato 0 -> 1 a 35 blocos, vida dele 465
-MONSTROS luta_bernardo 2200 bernardo ato 1 vida 465/520 y 63 mar 63 custo 7us tick 10.4ms jogador 1799, 60, 80 vida 18
-MONSTROS luta_bernardo foto 27 fps 9 vertices 7176 desenho 1137us, 704 soltos, 13 formas
-MONSTROS luta_bernardo jogador levou 2.479622 no ato 1
-MONSTROS luta_bernardo ato 1 -> 0 a 39 blocos, vida dele 465
-MONSTROS luta_bernardo foto 28 fps 8 vertices 7176 desenho 2729us, 152 soltos, 3 formas
-MONSTROS luta_bernardo 2300 bernardo ato 0 vida 465/520 y 63 mar 64 custo 6us tick 10.9ms jogador 1799, 62, 80 vida 15
-MONSTROS luta_bernardo foto 29 fps 9 vertices 7176 desenho 1134us, 0 soltos, 0 formas
-MONSTROS luta_bernardo 2400 bernardo ato 0 vida 465/520 y 63 mar 64 custo 3us tick 9.6ms jogador 1805, 61, 79 vida 15
-MONSTROS luta_bernardo foto 30 fps 10 vertices 7176 desenho 997us, 0 soltos, 0 formas
-MONSTROS luta_bernardo 2500 bernardo ato 0 vida 465/520 y 63 mar 63 custo 8us tick 8.4ms jogador 1811, 61, 81 vida 15
-MONSTROS luta_bernardo foto 31 fps 10 vertices 7176 desenho 1264us, 21 soltos, 0 formas
-MONSTROS luta_bernardo ato 0 -> 1 a 39 blocos, vida dele 465
-MONSTROS luta_bernardo foto 32 fps 7 vertices 7176 desenho 1218us, 95 soltos, 3 formas
-MONSTROS luta_bernardo jogador levou 2.3897839 no ato 1
-MONSTROS luta_bernardo 2600 bernardo ato 1 vida 465/520 y 63 mar 63 custo 6us tick 10.4ms jogador 1809, 60, 84 vida 13
-MONSTROS luta_bernardo ato 1 -> 0 a 39 blocos, vida dele 465
-MONSTROS luta_bernardo foto 33 fps 8 vertices 7176 desenho 1244us, 522 soltos, 10 formas
-MONSTROS luta_bernardo 2700 bernardo ato 0 vida 459/520 y 63 mar 63 custo 8us tick 9.0ms jogador 1813, 85, 81 vida 20
-MONSTROS luta_bernardo fim da luta: vida 459.3641 golpes 5 flechas certeiras 12 danos no jogador 24.586369 mortes 0 quedas no mar 1
+MONSTROS luta_bernardo mar acordado em 492 tiques
+MONSTROS luta_bernardo 200 bernardo ato 0 vida 520/520 y 62 mar 63 custo 0us tick 44.8ms jogador 1870, 87, 5 vida 20
+MONSTROS luta_bernardo ato -1 -> 1 a 38 blocos, vida dele 520
+MONSTROS luta_bernardo 300 bernardo ato 1 vida 520/520 y 63 mar 63 custo 101us tick 32.0ms jogador 1870, 69, 5 vida 20
+MONSTROS luta_bernardo foto 00 fps 2 vertices 7176 desenho 11928us, 1231 soltos, 4 formas
+MONSTROS luta_bernardo jogador levou 2.8525658 no ato 1
+MONSTROS luta_bernardo jogador levou 1.1450386 no ato 1
+MONSTROS luta_bernardo ato 1 -> 0 a 36 blocos, vida dele 512
+MONSTROS luta_bernardo 400 bernardo ato 0 vida 512/520 y 63 mar 63 custo 32us tick 41.2ms jogador 1870, 62, 3 vida 19
+MONSTROS luta_bernardo foto 01 fps 1 vertices 7176 desenho 18804us, 1051 soltos, 6 formas
+MONSTROS luta_bernardo ato 0 -> 1 a 32 blocos, vida dele 508
+MONSTROS luta_bernardo foto 02 fps 4 vertices 7176 desenho 36451us, 1054 soltos, 3 formas
+MONSTROS luta_bernardo 500 bernardo ato 1 vida 482/520 y 63 mar 63 custo 20us tick 39.4ms jogador 1901, 67, 35 vida 19
+MONSTROS luta_bernardo ato 1 -> 0 a 32 blocos, vida dele 477
+MONSTROS luta_bernardo foto 03 fps 2 vertices 7176 desenho 6604us, 977 soltos, 0 formas
+MONSTROS luta_bernardo 600 bernardo ato 0 vida 465/520 y 64 mar 62 custo 6us tick 40.0ms jogador 1933, 74, 20 vida 20
+MONSTROS luta_bernardo ato 0 -> 2 a 21 blocos, vida dele 465
+MONSTROS luta_bernardo foto 04 fps 4 vertices 7176 desenho 5806us, 938 soltos, 0 formas
+MONSTROS luta_bernardo jogador levou 6.1920013 no ato 2
+MONSTROS luta_bernardo jogador levou 8.0 no ato 2
+MONSTROS luta_bernardo ato 2 -> 0 a 16 blocos, vida dele 463
+MONSTROS luta_bernardo foto 05 fps 5 vertices 7176 desenho 4281us, 739 soltos, 1 formas
+MONSTROS luta_bernardo 700 bernardo ato 0 vida 444/520 y 63 mar 63 custo 13us tick 41.9ms jogador 1934, 65, 24 vida 20
+MONSTROS luta_bernardo ato 0 -> 1 a 12 blocos, vida dele 441
+MONSTROS luta_bernardo foto 06 fps 3 vertices 7176 desenho 39697us, 1057 soltos, 3 formas
+MONSTROS luta_bernardo jogador levou 3.184185 no ato 1
+MONSTROS luta_bernardo jogador levou 1.7109823 no ato 1
+MONSTROS luta_bernardo 800 bernardo ato 1 vida 407/520 y 64 mar 65 custo 5us tick 36.7ms jogador 1916, 69, 18 vida 15
+MONSTROS luta_bernardo ato 1 -> 0 a 12 blocos, vida dele 405
+MONSTROS luta_bernardo foto 07 fps 4 vertices 7176 desenho 28803us, 1004 soltos, 0 formas
+MONSTROS luta_bernardo ato 0 -> 2 a 11 blocos, vida dele 385
+MONSTROS luta_bernardo foto 08 fps 7 vertices 7176 desenho 22522us, 1005 soltos, 0 formas
+MONSTROS luta_bernardo 900 bernardo ato 2 vida 378/520 y 64 mar 64 custo 2us tick 24.9ms jogador 1908, 69, 37 vida 16
+MONSTROS luta_bernardo ato 2 -> 0 a 12 blocos, vida dele 364
+MONSTROS luta_bernardo foto 09 fps 7 vertices 7176 desenho 41709us, 931 soltos, 1 formas
+MONSTROS luta_bernardo ato 0 -> 6 a 11 blocos, vida dele 354
+MONSTROS luta_bernardo 1000 bernardo ato 6 vida 345/520 y 63 mar 64 custo 2us tick 21.3ms jogador 1935, 67, 33 vida 16
+MONSTROS luta_bernardo ato 6 -> 0 a 12 blocos, vida dele 342
+MONSTROS luta_bernardo foto 10 fps 11 vertices 7176 desenho 9955us, 968 soltos, 0 formas
+MONSTROS luta_bernardo ato 0 -> 6 a 10 blocos, vida dele 337
+MONSTROS luta_bernardo ato 6 -> 0 a 12 blocos, vida dele 325
+MONSTROS luta_bernardo ato 0 -> 2 a 11 blocos, vida dele 318
+MONSTROS luta_bernardo 1100 bernardo ato 2 vida 318/520 y 63 mar 65 custo 2us tick 21.5ms jogador 1935, 68, 48 vida 16
+MONSTROS luta_bernardo foto 11 fps 11 vertices 7176 desenho 13507us, 919 soltos, 0 formas
+MONSTROS luta_bernardo ato 2 -> 0 a 12 blocos, vida dele 300
+MONSTROS luta_bernardo foto 12 fps 10 vertices 7176 desenho 13625us, 915 soltos, 1 formas
+MONSTROS luta_bernardo 1200 bernardo ato 0 vida 289/520 y 63 mar 64 custo 1us tick 15.8ms jogador 1947, 68, 53 vida 16
+MONSTROS luta_bernardo ato 0 -> 2 a 11 blocos, vida dele 289
+MONSTROS luta_bernardo foto 13 fps 5 vertices 7176 desenho 44012us, 1046 soltos, 2 formas
+MONSTROS luta_bernardo ato 2 -> 0 a 12 blocos, vida dele 271
+MONSTROS luta_bernardo 1300 bernardo ato 0 vida 260/520 y 63 mar 64 custo 2us tick 18.2ms jogador 1958, 67, 56 vida 16
+MONSTROS luta_bernardo ato 0 -> 6 a 11 blocos, vida dele 257
+MONSTROS luta_bernardo foto 14 fps 11 vertices 7176 desenho 10749us, 949 soltos, 0 formas
+MONSTROS luta_bernardo ato 6 -> 0 a 12 blocos, vida dele 245
+MONSTROS luta_bernardo ato 0 -> 2 a 11 blocos, vida dele 232
+MONSTROS luta_bernardo foto 15 fps 8 vertices 7176 desenho 26451us, 887 soltos, 0 formas
+MONSTROS luta_bernardo 1400 bernardo ato 2 vida 225/520 y 63 mar 64 custo 1us tick 20.0ms jogador 1965, 68, 66 vida 16
+MONSTROS luta_bernardo ato 2 -> 0 a 12 blocos, vida dele 212
+MONSTROS luta_bernardo foto 16 fps 7 vertices 7176 desenho 19869us, 925 soltos, 1 formas
+MONSTROS luta_bernardo ato 0 -> 6 a 11 blocos, vida dele 201
+MONSTROS luta_bernardo 1500 bernardo ato 6 vida 187/520 y 63 mar 63 custo 2us tick 19.8ms jogador 1978, 67, 66 vida 16
+MONSTROS luta_bernardo ato 6 -> 0 a 12 blocos, vida dele 182
+MONSTROS luta_bernardo foto 17 fps 10 vertices 7176 desenho 17108us, 956 soltos, 0 formas
+MONSTROS luta_bernardo ato 0 -> 2 a 11 blocos, vida dele 174
+MONSTROS luta_bernardo foto 18 fps 6 vertices 7176 desenho 17604us, 978 soltos, 2 formas
+MONSTROS luta_bernardo ato 2 -> 0 a 12 blocos, vida dele 157
+MONSTROS luta_bernardo 1600 bernardo ato 0 vida 157/520 y 63 mar 63 custo 2us tick 20.5ms jogador 1980, 67, 55 vida 16
+MONSTROS luta_bernardo ato 0 -> 6 a 11 blocos, vida dele 145
+MONSTROS luta_bernardo foto 19 fps 9 vertices 7176 desenho 14287us, 926 soltos, 0 formas
+MONSTROS luta_bernardo ato 6 -> 0 a 12 blocos, vida dele 131
+MONSTROS luta_bernardo ato 0 -> 2 a 10 blocos, vida dele 127
+MONSTROS luta_bernardo 1700 bernardo ato 2 vida 124/520 y 63 mar 65 custo 1us tick 13.4ms jogador 1999, 68, 57 vida 16
+MONSTROS luta_bernardo foto 20 fps 5 vertices 7176 desenho 13175us, 1102 soltos, 2 formas
+MONSTROS luta_bernardo ato 2 -> 0 a 12 blocos, vida dele 102
+MONSTROS luta_bernardo 1800 bernardo ato 0 vida 95/520 y 64 mar 65 custo 19us tick 15.5ms jogador 1997, 68, 41 vida 16
+MONSTROS luta_bernardo foto 21 fps 9 vertices 7176 desenho 14077us, 924 soltos, 0 formas
+MONSTROS luta_bernardo ato 0 -> 2 a 10 blocos, vida dele 91
+MONSTROS luta_bernardo foto 22 fps 8 vertices 7176 desenho 21182us, 1001 soltos, 2 formas
+MONSTROS luta_bernardo ato 2 -> 0 a 12 blocos, vida dele 70
+MONSTROS luta_bernardo 1900 bernardo ato 0 vida 63/520 y 64 mar 64 custo 19us tick 14.0ms jogador 1986, 69, 37 vida 16
+MONSTROS luta_bernardo ato 0 -> 6 a 11 blocos, vida dele 59
+MONSTROS luta_bernardo foto 23 fps 9 vertices 7176 desenho 13880us, 951 soltos, 0 formas
+MONSTROS luta_bernardo ato 6 -> 0 a 12 blocos, vida dele 47
+MONSTROS luta_bernardo ato 0 -> 6 a 10 blocos, vida dele 40
+MONSTROS luta_bernardo 2000 bernardo ato 6 vida 31/520 y 63 mar 63 custo 13us tick 13.3ms jogador 1975, 68, 27 vida 16
+MONSTROS luta_bernardo ato 6 -> 0 a 12 blocos, vida dele 31
+MONSTROS luta_bernardo foto 24 fps 10 vertices 7176 desenho 14034us, 810 soltos, 0 formas
+MONSTROS luta_bernardo ato 0 -> 2 a 11 blocos, vida dele 22
+MONSTROS luta_bernardo foto 25 fps 10 vertices 7176 desenho 13592us, 1022 soltos, 2 formas
+MONSTROS luta_bernardo ato 2 -> 0 a 12 blocos, vida dele 4
+MONSTROS luta_bernardo 2100 bernardo ato 0 vida 4/520 y 63 mar 63 custo 13us tick 12.0ms jogador 1967, 67, 36 vida 16
+MONSTROS luta_bernardo ato 0 -> 9 a 12 blocos, vida dele 1
+MONSTROS luta_bernardo foto 26 fps 8 vertices 8624 desenho 19350us, 964 soltos, 0 formas
+MONSTROS luta_bernardo 2200 bernardo ato 9 vida 1/520 y 62 mar 63 custo 65us tick 14.4ms jogador 1976, 63, 41 vida 16
+MONSTROS luta_bernardo foto 27 fps 5 vertices 8208 desenho 16340us, 467 soltos, 0 formas
+MONSTROS luta_bernardo foto 28 fps 8 vertices 7184 desenho 984us, 95 soltos, 0 formas
+MONSTROS luta_bernardo 2300 bernardo ato 9 vida 1/520 y 62 mar 63 custo 24us tick 13.5ms jogador 1976, 63, 40 vida 16
+MONSTROS luta_bernardo foto 29 fps 7 vertices 7184 desenho 1148us, 37 soltos, 0 formas
+MONSTROS luta_bernardo 2400 bernardo ato 9 vida 1/520 y 62 mar 63 custo 46us tick 12.5ms jogador 1975, 62, 37 vida 16
+MONSTROS luta_bernardo foto 30 fps 8 vertices 6944 desenho 962us, 81 soltos, 0 formas
+MONSTROS luta_bernardo 2500 bernardo ato 9 vida 1/520 y 62 mar 63 custo 32us tick 12.7ms jogador 1973, 61, 35 vida 16
+MONSTROS luta_bernardo foto 31 fps 7 vertices 6944 desenho 830us, 55 soltos, 0 formas
+MONSTROS luta_bernardo foto 32 fps 5 vertices 6432 desenho 1131us, 62 soltos, 0 formas
+MONSTROS luta_bernardo 2600 bernardo ato 9 vida 1/520 y 61 mar 62 custo 15us tick 14.8ms jogador 1970, 61, 35 vida 16
+MONSTROS luta_bernardo foto 33 fps 7 vertices 5248 desenho 814us, 34 soltos, 0 formas
+MONSTROS luta_bernardo 2700 bernardo ato 9 vida 1/520 y 62 mar 63 custo 24us tick 11.8ms jogador 1970, 62, 34 vida 16
+MONSTROS luta_bernardo fim da luta: vida 1.0 golpes 135 flechas certeiras 124 danos no jogador 23.084774 mortes 0 quedas no mar 0
