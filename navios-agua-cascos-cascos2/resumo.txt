@@ -1,661 +1,661 @@
-[05:22:23] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
-[05:22:23] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
-[05:22:23] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[05:45:14] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[05:45:14] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[05:45:15] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
 java.nio.file.NoSuchFileException: server.properties
-[05:22:32] [main/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: [sableseas_ships, minecraft]
-[05:22:35] [Server thread/INFO] [minecraft/GameTestServer]: Started game test server
-[05:22:35] [Server thread/INFO] [minecraft/GameTestServer]: 48 tests are now running at position 4620417, -59, -11659913!
-[05:22:35] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'armada4:0' (1 tests)...
-[05:22:35] [Server thread/INFO] [minecraft/GameTestServer]: [                                                ]
-[05:22:35] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'armada5:0' (1 tests)...
-[05:22:35] [Server thread/INFO] [minecraft/GameTestServer]: [+                                               ]
-[05:22:35] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'armada2:0' (1 tests)...
-[05:22:35] [Server thread/INFO] [minecraft/GameTestServer]: [++                                              ]
-[05:22:36] [Server thread/INFO] [minecraft/GameTestServer]: [++                                              ]
-[05:22:36] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'armada3:0' (1 tests)...
-[05:22:36] [Server thread/INFO] [minecraft/GameTestServer]: [+++                                             ]
-[05:22:36] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'armada8:0' (1 tests)...
-[05:22:36] [Server thread/INFO] [minecraft/GameTestServer]: [++++                                            ]
-[05:22:36] [Server thread/INFO] [minecraft/GameTestServer]: [++++                                            ]
-[05:22:36] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'armada9:0' (1 tests)...
-[05:22:36] [Server thread/INFO] [minecraft/GameTestServer]: [+++++                                           ]
-[05:22:36] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'armada6:0' (1 tests)...
-[05:22:36] [Server thread/INFO] [minecraft/GameTestServer]: [++++++                                          ]
-[05:22:36] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'armada7:0' (1 tests)...
-[05:22:36] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++                                         ]
-[05:22:36] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++                                         ]
-[05:22:36] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++                                         ]
-[05:22:36] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio4:0' (1 tests)...
-[05:22:36] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++                                        ]
-[05:22:36] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++                                        ]
-[05:22:36] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio3:0' (1 tests)...
-[05:22:36] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++                                       ]
-[05:22:36] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++                                       ]
-[05:22:36] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio2:0' (1 tests)...
-[05:22:36] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++                                      ]
-[05:22:36] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio1:0' (1 tests)...
-[05:22:36] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++                                     ]
-[05:22:36] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio7:0' (1 tests)...
-[05:22:36] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++                                    ]
-[05:22:36] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio6:0' (1 tests)...
-[05:22:36] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++                                   ]
-[05:22:36] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio5:0' (1 tests)...
-[05:22:36] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++                                  ]
-[05:22:36] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar10:0' (1 tests)...
-[05:22:36] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++                                 ]
-[05:22:36] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++                                 ]
-[05:22:36] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar12:0' (1 tests)...
-[05:22:36] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++                                ]
-[05:22:36] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar11:0' (1 tests)...
-[05:22:36] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++                               ]
-[05:22:36] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'armada1:0' (1 tests)...
-[05:22:36] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++                              ]
-[05:22:36] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar1:0' (1 tests)...
-[05:22:36] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++                             ]
-[05:22:36] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota8:0' (1 tests)...
-[05:22:36] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++                            ]
-[05:22:36] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++                            ]
-[05:22:36] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota9:0' (1 tests)...
-[05:22:37] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++                           ]
-[05:22:37] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota15:0' (1 tests)...
-[05:22:37] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++                          ]
-[05:22:37] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar5:0' (1 tests)...
-[05:22:37] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++                         ]
-[05:22:37] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++                         ]
-[05:22:37] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota13:0' (1 tests)...
-[05:22:37] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++                        ]
-[05:22:37] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++                        ]
-[05:22:37] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar4:0' (1 tests)...
-[05:22:37] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++                       ]
-[05:22:37] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++                       ]
-[05:22:37] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota14:0' (1 tests)...
-[05:22:37] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++                      ]
-NAVIOS mar pronto em 1922 ms, nivel do mar 63
-[05:22:42] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
-[05:22:44] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
-[05:22:45] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
-[05:22:46] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
-NAVIOS frota junk pos 33.9 63.38 52.0 rumo 0 vel 0.02 prumo 1.000 calado 3.97 fundo 14 agua 0.00 gente 8 postos 10 simulados 3 humor MANUAL postos [CAPSTAN-, CAPSTAN-, SAIL+, SAIL+, PUMP-, SAIL+, HELM+, POST+, POST+, POST+]
-NAVIOS frota galley pos 80.9 63.32 51.0 rumo 0 vel 0.02 prumo 1.000 calado 3.06 fundo 14 agua 0.00 gente 11 postos 14 simulados 3 humor MANUAL postos [PUMP-, SAIL+, SWEEP-, SWEEP-, SWEEP-, SWEEP-, SWEEP-, SAIL+, HELM+, POST+, POST+, POST+, POST+, POST+]
-NAVIOS frota longship pos 128.0 63.04 51.1 rumo 0 vel 0.03 prumo 1.000 calado 3.37 fundo 14 agua 0.00 gente 9 postos 13 simulados 2 humor MANUAL postos [SWEEP-, SWEEP-, SWEEP-, SAIL+, SWEEP-, SWEEP-, SWEEP-, HELM+, POST+, POST+, POST+, POST+, POST+]
-NAVIOS frota schooner pos 174.8 62.08 51.2 rumo 0 vel 0.01 prumo 1.000 calado 4.57 fundo 14 agua 0.00 gente 12 postos 16 simulados 9 humor MANUAL postos [CAPSTAN-, CAPSTAN-, SAIL+, CANNON+, CANNON+, CANNON+, CANNON+, SAIL+, SAIL+, PUMP-, SAIL+, HELM+, POST+, POST+, POST-, POST+]
-NAVIOS frota dhow pos 221.9 63.31 51.1 rumo 0 vel 0.01 prumo 1.000 calado 3.23 fundo 14 agua 0.00 gente 6 postos 12 simulados 3 humor MANUAL postos [CAPSTAN-, CAPSTAN-, PUMP-, SAIL+, SAIL+, HELM+, POST+, POST+, POST-, POST-, POST-, POST+]
-NAVIOS frota galleon pos 268.9 63.23 51.2 rumo 0 vel 0.01 prumo 1.000 calado 5.26 fundo 14 agua 0.00 gente 20 postos 24 simulados 11 humor MANUAL postos [SAIL+, CAPSTAN-, CAPSTAN-, SAIL+, CANNON+, CANNON+, SAIL+, SAIL+, CANNON+, CANNON+, PUMP-, CANNON+, CANNON+, CANNON+, POST+, CANNON+, HELM+, SAIL+, SAIL+, POST+, POST+, POST-, POST+, POST+]
-NAVIOS frota tug pos 315.8 62.09 50.6 rumo 0 vel 0.01 prumo 1.000 calado 4.56 fundo 14 agua 0.00 gente 6 postos 9 simulados 2 humor MANUAL postos [SWEEP-, HELM+, SWEEP-, PUMP-, SAIL+, POST+, POST+, POST+, POST+]
-NAVIOS frota racer pos 33.9 63.11 142.9 rumo 0 vel 0.02 prumo 1.000 calado 2.75 fundo 14 agua 0.00 gente 5 postos 5 simulados 2 humor MANUAL postos [HELM+, SAIL+, POST+, POST+, POST+]
-NAVIOS frota solo pos 81.0 63.40 142.7 rumo 0 vel 0.03 prumo 1.000 calado 3.13 fundo 14 agua 0.00 gente 2 postos 5 simulados 1 humor MANUAL postos [SAIL+, PUMP-, SAIL-, HELM-, POST+]
-NAVIOS frota lightship pos 127.7 63.58 145.0 rumo 0 vel 0.02 prumo 1.000 calado 3.97 fundo 14 agua 0.00 gente 5 postos 7 simulados 2 humor MANUAL postos [CAPSTAN-, CAPSTAN-, PUMP-, SAIL+, HELM+, POST+, POST+]
-[05:22:46] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
-[05:22:46] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
-[05:22:47] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
-[05:22:47] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
-[05:22:47] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
-[05:22:47] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
-[05:22:48] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
-[05:22:48] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
-[05:22:48] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
-NAVIOS frota junk prumo 0.9998638210137889 Água • massa 432.49 • carga extra 1.17 • calado 4.01 • borda 2.99 • reserva 686.58 GM 2.12 • banda -0.2° • trim 0.2° • arrasto 26.2 • Boa margem inicial Porão 0.00 • aberturas 138
-NAVIOS frota galley prumo 0.9999942643649281 Água • massa 302.93 • carga extra 0.15 • calado 3.15 • borda 1.85 • reserva 350.07 GM 1.03 • banda 0.2° • trim -0.0° • arrasto 0.0 • Boa margem inicial Porão 0.00 • aberturas 143
-NAVIOS frota longship prumo 0.999604322072342 Água • massa 257.15 • carga extra 0.13 • calado 3.30 • borda 1.70 • reserva 268.35 GM 1.02 • banda 1.8° • trim 0.2° • arrasto 0.0 • Boa margem inicial Porão 0.00 • aberturas 115
-NAVIOS frota schooner prumo 0.9999960281731545 Água • massa 409.88 • carga extra 0.08 • calado 4.63 • borda 2.37 • reserva 402.10 GM 1.09 • banda -0.2° • trim -0.0° • arrasto 0.0 • Boa margem inicial Porão 0.00 • aberturas 104
-NAVIOS frota dhow prumo 0.9995205263415896 Água • massa 201.37 • carga extra 0.07 • calado 3.22 • borda 1.78 • reserva 230.63 GM 1.13 • banda 1.9° • trim 0.3° • arrasto 0.0 • Boa margem inicial Porão 0.00 • aberturas 130
-NAVIOS frota galleon prumo 0.9996302265979513 Água • massa 1113.25 • carga extra 1.50 • calado 5.40 • borda 2.60 • reserva 1045.85 GM 1.54 • banda 0.1° • trim -0.0° • arrasto 125.2 • Boa margem inicial Porão 0.58 • aberturas 373
-NAVIOS frota tug prumo 0.9997809335945119 Água • massa 258.22 • carga extra 0.22 • calado 4.59 • borda 1.41 • reserva 152.78 GM 1.42 • banda 1.0° • trim 0.0° • arrasto 0.0 • Boa margem inicial Porão 0.00 • aberturas 81
-NAVIOS frota racer prumo 0.9999830880792021 Água • massa 74.22 • carga extra 0.04 • calado 2.72 • borda 1.28 • reserva 122.78 GM 11.18 • banda 0.1° • trim 0.1° • arrasto 0.0 • Boa margem inicial Porão 0.00 • aberturas 89
-NAVIOS frota solo prumo 0.9963713389036791 Água • massa 126.82 • carga extra 0.03 • calado 3.15 • borda 1.85 • reserva 180.18 GM 1.10 • banda -0.1° • trim -0.4° • arrasto 41.4 • Boa margem inicial Porão 0.00 • aberturas 49
-NAVIOS frota lightship prumo 0.9999847522380724 Água • massa 287.26 • carga extra 0.31 • calado 3.99 • borda 3.01 • reserva 502.24 GM 1.18 • banda 0.6° • trim 0.1° • arrasto 0.0 • Boa margem inicial Porão 0.00 • aberturas 138
-[05:22:48] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
-[05:22:48] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
-[05:22:48] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
-[05:22:49] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
-[05:22:49] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
-[05:22:49] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
-[05:22:49] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
-[05:22:49] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
-[05:22:49] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
-[05:22:49] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
-[05:22:50] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
-[05:22:50] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
-[05:22:50] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
-[05:22:50] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
-[05:22:50] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
-[05:22:50] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
-[05:22:50] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
-[05:22:50] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
-[05:22:50] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
-[05:22:50] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
-[05:22:51] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
-[05:22:51] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
-[05:22:51] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
-[05:22:51] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
-[05:22:51] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
-[05:22:51] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
-[05:22:51] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
-[05:22:51] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
-[05:22:51] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
-[05:22:52] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
-[05:22:52] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
-[05:22:52] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
-[05:22:52] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
-NAVIOS frota junk pior prumo 0.989 agora 1.000 GM 2.12 calado 4.01 arquivo 4.00 banda -0.2 trim 0.2
-NAVIOS frota galley pior prumo 0.990 agora 1.000 GM 1.03 calado 3.15 arquivo 3.17 banda 0.2 trim -0.0
-NAVIOS frota longship pior prumo 0.984 agora 1.000 GM 1.02 calado 3.30 arquivo 3.29 banda 1.8 trim 0.2
-NAVIOS frota schooner pior prumo 0.990 agora 1.000 GM 1.09 calado 4.63 arquivo 4.64 banda -0.2 trim -0.0
-NAVIOS frota dhow pior prumo 0.985 agora 0.999 GM 1.13 calado 3.22 arquivo 3.22 banda 1.9 trim 0.3
+[05:45:24] [main/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: [minecraft, sableseas_ships]
+[05:45:28] [Server thread/INFO] [minecraft/GameTestServer]: Started game test server
+[05:45:28] [Server thread/INFO] [minecraft/GameTestServer]: 48 tests are now running at position 364697, -59, -338497!
+[05:45:28] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'armada4:0' (1 tests)...
+[05:45:28] [Server thread/INFO] [minecraft/GameTestServer]: [                                                ]
+[05:45:28] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'armada5:0' (1 tests)...
+[05:45:28] [Server thread/INFO] [minecraft/GameTestServer]: [+                                               ]
+[05:45:28] [Server thread/INFO] [minecraft/GameTestServer]: [+                                               ]
+[05:45:28] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'armada2:0' (1 tests)...
+[05:45:28] [Server thread/INFO] [minecraft/GameTestServer]: [++                                              ]
+[05:45:28] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'armada3:0' (1 tests)...
+[05:45:28] [Server thread/INFO] [minecraft/GameTestServer]: [+++                                             ]
+[05:45:28] [Server thread/INFO] [minecraft/GameTestServer]: [+++                                             ]
+[05:45:28] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'armada8:0' (1 tests)...
+[05:45:28] [Server thread/INFO] [minecraft/GameTestServer]: [++++                                            ]
+[05:45:28] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'armada9:0' (1 tests)...
+[05:45:28] [Server thread/INFO] [minecraft/GameTestServer]: [+++++                                           ]
+[05:45:29] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'armada6:0' (1 tests)...
+[05:45:29] [Server thread/INFO] [minecraft/GameTestServer]: [++++++                                          ]
+[05:45:29] [Server thread/INFO] [minecraft/GameTestServer]: [++++++                                          ]
+[05:45:29] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'armada7:0' (1 tests)...
+[05:45:29] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++                                         ]
+[05:45:29] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++                                         ]
+[05:45:29] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio4:0' (1 tests)...
+[05:45:29] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++                                        ]
+[05:45:29] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++                                        ]
+[05:45:29] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio3:0' (1 tests)...
+[05:45:29] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++                                       ]
+[05:45:29] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio2:0' (1 tests)...
+[05:45:29] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++                                      ]
+[05:45:29] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++                                      ]
+[05:45:29] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio1:0' (1 tests)...
+[05:45:29] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++                                     ]
+[05:45:29] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio7:0' (1 tests)...
+[05:45:29] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++                                    ]
+[05:45:29] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio6:0' (1 tests)...
+[05:45:29] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++                                   ]
+[05:45:29] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++                                   ]
+[05:45:29] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'navio5:0' (1 tests)...
+[05:45:29] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++                                  ]
+[05:45:29] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar10:0' (1 tests)...
+[05:45:29] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++                                 ]
+[05:45:29] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++                                 ]
+[05:45:29] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar12:0' (1 tests)...
+[05:45:29] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++                                ]
+[05:45:29] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar11:0' (1 tests)...
+[05:45:29] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++                               ]
+[05:45:29] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++                               ]
+[05:45:29] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'armada1:0' (1 tests)...
+[05:45:29] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++                              ]
+[05:45:29] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar1:0' (1 tests)...
+[05:45:29] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++                             ]
+[05:45:29] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota8:0' (1 tests)...
+[05:45:29] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++                            ]
+[05:45:30] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota9:0' (1 tests)...
+[05:45:30] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++                           ]
+[05:45:30] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++                           ]
+[05:45:30] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota15:0' (1 tests)...
+[05:45:30] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++                          ]
+[05:45:30] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++                          ]
+[05:45:30] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar5:0' (1 tests)...
+[05:45:30] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++                         ]
+[05:45:30] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota13:0' (1 tests)...
+[05:45:30] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++                        ]
+[05:45:30] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++                        ]
+[05:45:30] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++                        ]
+[05:45:30] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar4:0' (1 tests)...
+[05:45:30] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++                       ]
+[05:45:30] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota14:0' (1 tests)...
+[05:45:30] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++                      ]
+NAVIOS mar pronto em 2206 ms, nivel do mar 63
+[05:45:36] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
+[05:45:38] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
+[05:45:38] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
+[05:45:39] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
+NAVIOS frota junk pos 33.9 63.37 50.9 rumo -0 vel 0.02 prumo 1.000 calado 3.92 fundo 14 agua 0.00 gente 8 postos 10 simulados 4 humor MANUAL postos [CAPSTAN-, CAPSTAN-, SAIL+, SAIL+, PUMP-, SAIL+, HELM+, POST+, POST+, POST+]
+NAVIOS frota galley pos 80.8 63.32 54.2 rumo 0 vel 0.02 prumo 1.000 calado 3.07 fundo 14 agua 0.00 gente 11 postos 15 simulados 3 humor MANUAL postos [PUMP-, SAIL+, SWEEP-, SWEEP-, SWEEP-, SWEEP-, SWEEP-, SAIL+, HELM+, POST+, POST+, POST+, POST+, POST+, POST+]
+NAVIOS frota longship pos 127.8 63.03 53.5 rumo -0 vel 0.01 prumo 1.000 calado 3.27 fundo 14 agua 0.00 gente 9 postos 13 simulados 2 humor MANUAL postos [SWEEP-, SWEEP-, SWEEP-, SAIL+, SWEEP-, SWEEP-, SWEEP-, HELM+, POST+, POST+, POST+, POST+, POST+]
+NAVIOS frota schooner pos 175.0 62.09 51.8 rumo 0 vel 0.02 prumo 1.000 calado 4.57 fundo 14 agua 0.00 gente 12 postos 16 simulados 7 humor MANUAL postos [CAPSTAN-, CAPSTAN-, SAIL+, CANNON+, CANNON+, CANNON+, CANNON+, SAIL+, SAIL+, PUMP-, SAIL+, HELM+, POST+, POST+, POST-, POST+]
+NAVIOS frota dhow pos 221.9 63.35 50.7 rumo 0 vel 0.04 prumo 1.000 calado 3.37 fundo 14 agua 0.00 gente 6 postos 12 simulados 3 humor MANUAL postos [CAPSTAN-, CAPSTAN-, PUMP-, SAIL+, SAIL+, HELM+, POST+, POST+, POST-, POST-, POST-, POST+]
+NAVIOS frota galleon pos 268.9 63.23 52.6 rumo -0 vel 0.01 prumo 1.000 calado 5.27 fundo 14 agua 0.00 gente 20 postos 24 simulados 12 humor MANUAL postos [SAIL+, CAPSTAN-, CAPSTAN-, SAIL+, CANNON+, CANNON+, SAIL+, SAIL+, CANNON+, CANNON+, PUMP-, CANNON+, CANNON+, CANNON+, POST+, CANNON+, HELM+, SAIL+, SAIL+, POST+, POST+, POST-, POST+, POST+]
+NAVIOS frota tug pos 315.9 62.07 51.4 rumo -0 vel 0.02 prumo 1.000 calado 4.57 fundo 14 agua 0.00 gente 6 postos 9 simulados 2 humor MANUAL postos [SWEEP-, HELM+, SWEEP-, PUMP-, SAIL+, POST+, POST+, POST+, POST+]
+NAVIOS frota racer pos 33.8 63.09 143.7 rumo 0 vel 0.01 prumo 1.000 calado 2.72 fundo 14 agua 0.00 gente 5 postos 5 simulados 2 humor MANUAL postos [HELM+, SAIL+, POST+, POST+, POST+]
+NAVIOS frota solo pos 80.9 63.44 143.3 rumo 0 vel 0.00 prumo 1.000 calado 3.18 fundo 14 agua 0.00 gente 2 postos 5 simulados 1 humor MANUAL postos [SAIL+, PUMP-, SAIL-, HELM-, POST+]
+NAVIOS frota lightship pos 128.0 63.60 143.0 rumo -0 vel 0.04 prumo 1.000 calado 3.98 fundo 14 agua 0.00 gente 5 postos 7 simulados 2 humor MANUAL postos [CAPSTAN-, CAPSTAN-, PUMP-, SAIL+, HELM+, POST+, POST+]
+[05:45:39] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
+[05:45:40] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
+[05:45:40] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
+[05:45:40] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
+[05:45:40] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
+[05:45:41] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
+[05:45:41] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
+[05:45:41] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
+[05:45:42] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
+NAVIOS frota junk prumo 0.999982682180978 Água • massa 432.32 • carga extra 1.00 • calado 4.01 • borda 2.99 • reserva 686.75 GM 2.12 • banda -0.1° • trim 0.2° • arrasto 0.0 • Boa margem inicial Porão 0.00 • aberturas 138
+NAVIOS frota galley prumo 0.9999961479071401 Água • massa 302.87 • carga extra 0.09 • calado 3.15 • borda 1.85 • reserva 350.13 GM 1.03 • banda 0.2° • trim -0.0° • arrasto 0.0 • Boa margem inicial Porão 0.00 • aberturas 143
+NAVIOS frota longship prumo 0.9996730120421151 Água • massa 257.16 • carga extra 0.14 • calado 3.30 • borda 1.70 • reserva 268.34 GM 1.02 • banda 1.8° • trim 0.2° • arrasto 0.0 • Boa margem inicial Porão 0.00 • aberturas 115
+NAVIOS frota schooner prumo 0.9999295480846067 Água • massa 410.00 • carga extra 0.20 • calado 4.63 • borda 2.37 • reserva 401.98 GM 1.09 • banda -0.2° • trim -0.1° • arrasto 44.5 • Boa margem inicial Porão 0.10 • aberturas 104
+NAVIOS frota dhow prumo 0.9992103257240418 Água • massa 201.55 • carga extra 0.25 • calado 3.23 • borda 1.77 • reserva 230.46 GM 1.12 • banda 2.0° • trim 0.3° • arrasto 0.0 • Boa margem inicial Porão 0.00 • aberturas 130
+NAVIOS frota galleon prumo 0.9995871592321246 Água • massa 1112.88 • carga extra 1.13 • calado 5.40 • borda 2.60 • reserva 1046.22 GM 1.54 • banda 0.1° • trim -0.0° • arrasto 129.5 • Boa margem inicial Porão 0.25 • aberturas 373
+NAVIOS frota tug prumo 0.9998315582818483 Água • massa 258.21 • carga extra 0.21 • calado 4.59 • borda 1.41 • reserva 152.79 GM 1.42 • banda 1.0° • trim 0.0° • arrasto 0.0 • Boa margem inicial Porão 0.00 • aberturas 81
+NAVIOS frota racer prumo 0.9999979463230579 Água • massa 74.27 • carga extra 0.09 • calado 2.72 • borda 1.28 • reserva 122.73 GM 11.17 • banda 0.1° • trim 0.1° • arrasto 0.0 • Boa margem inicial Porão 0.00 • aberturas 89
+NAVIOS frota solo prumo 0.9963359015972443 Água • massa 126.82 • carga extra 0.03 • calado 3.15 • borda 1.85 • reserva 180.18 GM 1.10 • banda -0.1° • trim -0.4° • arrasto 41.2 • Boa margem inicial Porão 0.00 • aberturas 49
+NAVIOS frota lightship prumo 0.9999790994713634 Água • massa 287.34 • carga extra 0.39 • calado 3.99 • borda 3.01 • reserva 502.16 GM 1.18 • banda 0.6° • trim 0.1° • arrasto 0.0 • Boa margem inicial Porão 0.00 • aberturas 138
+[05:45:42] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
+[05:45:42] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
+[05:45:42] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
+[05:45:42] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
+[05:45:43] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
+[05:45:43] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
+[05:45:43] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
+[05:45:43] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
+[05:45:43] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
+[05:45:44] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
+[05:45:44] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
+[05:45:44] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
+[05:45:44] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
+[05:45:44] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
+[05:45:44] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
+[05:45:44] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
+[05:45:45] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
+[05:45:45] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
+[05:45:45] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
+[05:45:45] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
+[05:45:45] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
+[05:45:45] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
+[05:45:45] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
+[05:45:46] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
+[05:45:46] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
+[05:45:46] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
+[05:45:46] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
+[05:45:46] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
+[05:45:46] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
+[05:45:46] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
+[05:45:46] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
+[05:45:47] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                     ]
+NAVIOS frota junk pior prumo 0.990 agora 1.000 GM 2.12 calado 4.01 arquivo 4.00 banda -0.1 trim 0.2
+NAVIOS frota galley pior prumo 0.989 agora 1.000 GM 1.03 calado 3.15 arquivo 3.17 banda 0.2 trim -0.0
+NAVIOS frota longship pior prumo 0.985 agora 1.000 GM 1.02 calado 3.30 arquivo 3.29 banda 1.8 trim 0.2
+NAVIOS frota schooner pior prumo 0.988 agora 0.999 GM 1.09 calado 4.63 arquivo 4.64 banda -0.2 trim -0.1
+NAVIOS frota dhow pior prumo 0.985 agora 0.999 GM 1.12 calado 3.23 arquivo 3.22 banda 2.0 trim 0.3
 NAVIOS frota galleon pior prumo 0.980 agora 1.000 GM 1.54 calado 5.40 arquivo 5.40 banda 0.1 trim -0.0
-NAVIOS frota tug pior prumo 0.991 agora 1.000 GM 1.42 calado 4.59 arquivo 4.64 banda 1.0 trim 0.0
-NAVIOS frota racer pior prumo 0.997 agora 1.000 GM 11.18 calado 2.72 arquivo 2.59 banda 0.1 trim 0.1
-NAVIOS frota solo pior prumo 0.981 agora 0.997 GM 1.10 calado 3.15 arquivo 3.17 banda -0.1 trim -0.4
-NAVIOS frota lightship pior prumo 0.986 agora 1.000 GM 1.18 calado 3.99 arquivo 4.01 banda 0.6 trim 0.1
-[05:22:52] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar3:0' (1 tests)...
-[05:22:52] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++                     ]
-[05:22:52] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota11:0' (1 tests)...
-[05:22:52] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++                    ]
-[05:22:52] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar2:0' (1 tests)...
-[05:22:52] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++                   ]
-MAR pronto em 384 ms
-[05:22:54] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:54] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:54] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:54] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:54] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:55] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:55] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:55] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:55] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:55] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:55] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:55] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:55] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:56] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:56] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:56] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:56] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:56] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:56] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:56] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:56] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:56] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:56] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:56] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:56] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:56] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:58] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:58] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:58] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:58] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:58] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:58] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:58] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:58] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:58] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:58] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:58] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:58] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:58] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:58] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:58] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:59] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:59] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:59] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:59] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:59] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-MAR cascos 60 s jangada: quilha -0.89, prumo 0.998, agua 0.00 de 0
-MAR cascos 60 s tabua: quilha -0.52, prumo 1.000, agua 0.00 de 0
-MAR cascos 60 s bote: quilha -1.52, prumo 0.997, agua 1.21 de 42
-MAR cascos 60 s aberto: quilha -1.45, prumo 0.997, agua 0.00 de 225
-MAR cascos 60 s lajes: quilha -1.53, prumo 0.983, agua 0.00 de 220
-MAR cascos 60 s escadas: quilha -0.65, prumo 0.999, agua 0.00 de 273
-MAR cascos 60 s catamara: quilha -1.91, prumo 0.997, agua 2.33 de 6
-MAR cascos 60 s vidro: quilha -2.42, prumo 0.969, agua 0.00 de 220
-MAR cascos 60 s forro: quilha -1.86, prumo 0.990, agua 0.00 de 420
-MAR cascos 60 s pesado: quilha -3.76, prumo 1.000, agua 0.00 de 3549
-[05:22:59] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:59] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:59] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:59] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:59] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:59] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:59] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:59] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:59] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:59] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:22:59] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:00] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:00] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:00] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:00] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:00] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:00] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:00] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:00] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:00] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:00] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:00] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:00] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:00] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:00] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:00] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:00] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:01] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:01] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:01] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:01] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:01] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:01] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:01] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:01] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:01] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:01] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:01] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:01] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:01] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:01] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:01] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:02] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:02] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:02] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:02] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:02] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:02] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:02] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:02] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:02] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:02] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:02] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:02] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:02] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:02] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:02] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:03] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:03] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:03] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-MAR cascos 120 s jangada: quilha -0.99, prumo 0.988, agua 0.00 de 0
-MAR cascos 120 s tabua: quilha -0.40, prumo 1.000, agua 0.00 de 0
-MAR cascos 120 s bote: quilha -1.63, prumo 0.956, agua 1.89 de 42
-MAR cascos 120 s aberto: quilha -1.39, prumo 0.998, agua 0.01 de 225
-MAR cascos 120 s lajes: quilha -1.21, prumo 0.988, agua 0.00 de 220
-MAR cascos 120 s escadas: quilha -2.46, prumo 0.959, agua 0.00 de 273
-MAR cascos 120 s catamara: quilha -1.50, prumo 0.984, agua 3.35 de 6
-MAR cascos 120 s vidro: quilha -1.97, prumo 0.998, agua 0.00 de 220
-MAR cascos 120 s forro: quilha -2.01, prumo 0.991, agua 0.00 de 420
-MAR cascos 120 s pesado: quilha -4.33, prumo 1.000, agua 0.00 de 3549
-[05:23:03] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:03] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:03] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:03] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:03] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:03] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:03] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:03] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:03] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:03] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:03] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:03] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:03] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:04] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:04] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:04] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:04] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:04] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:04] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:04] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:04] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:04] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:04] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:04] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:04] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:04] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-MAR cascos 180 s jangada: quilha -0.45, prumo 0.994, agua 0.00 de 0
-MAR cascos 180 s tabua: quilha -0.95, prumo 0.996, agua 0.00 de 0
-MAR cascos 180 s bote: quilha -0.98, prumo 1.000, agua 2.54 de 42
-MAR cascos 180 s aberto: quilha -1.64, prumo 0.996, agua 0.08 de 225
-MAR cascos 180 s lajes: quilha -1.22, prumo 0.995, agua 0.00 de 220
-MAR cascos 180 s escadas: quilha -2.22, prumo 0.986, agua 0.00 de 273
-MAR cascos 180 s catamara: quilha -1.96, prumo 0.999, agua 2.96 de 6
-MAR cascos 180 s vidro: quilha -3.36, prumo 0.948, agua 0.00 de 220
-MAR cascos 180 s forro: quilha -1.07, prumo 0.998, agua 0.00 de 420
-MAR cascos 180 s pesado: quilha -4.48, prumo 1.000, agua 0.00 de 3549
-[05:23:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-MAR cascos 240 s jangada: quilha -0.62, prumo 0.987, agua 0.00 de 0
-MAR cascos 240 s tabua: quilha -1.28, prumo 0.978, agua 0.00 de 0
-MAR cascos 240 s bote: quilha -2.25, prumo 0.976, agua 3.26 de 42
-MAR cascos 240 s aberto: quilha -2.19, prumo 0.984, agua 0.08 de 225
-MAR cascos 240 s lajes: quilha -1.99, prumo 0.944, agua 0.00 de 220
-MAR cascos 240 s escadas: quilha -0.93, prumo 0.998, agua 0.00 de 273
-MAR cascos 240 s catamara: quilha -2.15, prumo 0.985, agua 2.81 de 6
-MAR cascos 240 s vidro: quilha -1.73, prumo 0.987, agua 0.07 de 220
-MAR cascos 240 s forro: quilha -1.18, prumo 0.998, agua 0.00 de 420
-MAR cascos 240 s pesado: quilha -3.63, prumo 1.000, agua 0.00 de 3549
-[05:23:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:12] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:12] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:12] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:12] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:12] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:12] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:12] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:12] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:12] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:12] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:12] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:12] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:12] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:12] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:12] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:12] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-MAR cascos 300 s jangada: quilha -0.62, prumo 0.990, agua 0.00 de 0
-MAR cascos 300 s tabua: quilha -1.14, prumo 0.987, agua 0.00 de 0
-MAR cascos 300 s bote: quilha -1.14, prumo 0.999, agua 4.40 de 42
-MAR cascos 300 s aberto: quilha -1.58, prumo 0.994, agua 0.09 de 225
-MAR cascos 300 s lajes: quilha -1.52, prumo 0.990, agua 0.00 de 220
-MAR cascos 300 s escadas: quilha -0.93, prumo 1.000, agua 0.00 de 273
-MAR cascos 300 s catamara: quilha -0.90, prumo 0.993, agua 2.14 de 6
-MAR cascos 300 s vidro: quilha -1.98, prumo 0.996, agua 0.07 de 220
-MAR cascos 300 s forro: quilha -1.00, prumo 0.999, agua 0.00 de 420
-MAR cascos 300 s pesado: quilha -3.87, prumo 1.000, agua 0.00 de 3549
-[05:23:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:15] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:15] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:15] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:15] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:15] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:15] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:15] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:15] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-[05:23:15] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
-MAR cascos fim jangada: y 62.17 a 65.69, inclina ate 47.6, agua maxima 0.00, agora 0.00 Água • massa 7.50 • carga extra 0.00 • calado 0.50 • borda 0.50 • reserva 7.50 GM 1.25 • banda -0.0° • trim -0.0° • arrasto 0.0 • Eleve a borda ou alivie a carga Porão 0.00 • aberturas 0
-MAR cascos fim tabua: y 62.68 a 64.64, inclina ate 21.6, agua maxima 0.00, agora 0.00 Água • massa 40.50 • carga extra 0.00 • calado 0.50 • borda 0.50 • reserva 40.50 GM 13.25 • banda -0.0° • trim -0.0° • arrasto 0.0 • Eleve a borda ou alivie a carga Porão 0.00 • aberturas 0
-MAR cascos fim bote: y 62.57 a 66.00, inclina ate 37.5, agua maxima 4.63, agora 4.63 Água • massa 51.13 • carga extra 4.63 • calado 1.14 • borda 1.86 • reserva 83.87 GM 1.11 • banda -3.2° • trim 1.2° • arrasto 0.1 • Boa margem inicial Porão 4.63 • aberturas 21
-MAR cascos fim aberto: y 63.18 a 65.55, inclina ate 24.2, agua maxima 0.09, agora 0.09 Água • massa 125.59 • carga extra 0.09 • calado 1.06 • borda 2.94 • reserva 350.41 GM 2.84 • banda -0.0° • trim -0.0° • arrasto 0.0 • Boa margem inicial Porão 0.09 • aberturas 75
-MAR cascos fim lajes: y 63.89 a 66.43, inclina ate 24.3, agua maxima 0.00, agora 0.00 Água • massa 58.75 • carga extra 0.00 • calado 0.65 • borda 4.35 • reserva 378.25 GM 4.71 • banda -0.0° • trim -0.0° • arrasto 0.0 • Boa margem inicial Porão 0.00 • aberturas 55
-MAR cascos fim escadas: y 63.19 a 65.15, inclina ate 20.7, agua maxima 0.00, agora 0.00 Água • massa 111.00 • carga extra 0.00 • calado 0.82 • borda 3.18 • reserva 429.00 GM 7.34 • banda 0.0° • trim -0.0° • arrasto 0.0 • Boa margem inicial Porão 0.00 • aberturas 91
-MAR cascos fim catamara: y 62.61 a 64.41, inclina ate 14.5, agua maxima 5.27, agora 4.10 Água • massa 91.60 • carga extra 4.10 • calado 1.48 • borda 1.02 • reserva 89.40 GM 10.47 • banda -0.2° • trim 0.0° • arrasto 0.0 • Boa margem inicial Porão 4.10 • aberturas 16
-MAR cascos fim vidro: y 63.16 a 65.71, inclina ate 27.5, agua maxima 0.07, agora 0.07 Água • massa 135.57 • carga extra 0.07 • calado 1.49 • borda 3.51 • reserva 319.43 GM 1.52 • banda -0.0° • trim -0.0° • arrasto 0.0 • Boa margem inicial Porão 0.07 • aberturas 55
-MAR cascos fim forro: y 63.39 a 64.95, inclina ate 16.6, agua maxima 0.00, agora 0.00 Água • massa 123.22 • carga extra 0.00 • calado 0.81 • borda 4.19 • reserva 641.78 GM 7.34 • banda 0.0° • trim 0.0° • arrasto 0.0 • Boa margem inicial Porão 0.00 • aberturas 105
-MAR cascos fim pesado: y 61.66 a 62.04, inclina ate 1.5, agua maxima 0.00, agora 0.00 Água • massa 2742.00 • carga extra 0.00 • calado 4.46 • borda 3.54 • reserva 2178.00 GM 3.73 • banda -0.0° • trim -0.0° • arrasto 0.1 • Boa margem inicial Porão 0.00 • aberturas 507
-[05:23:15] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota12:0' (1 tests)...
-[05:23:15] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++                  ]
-[05:23:15] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar9:0' (1 tests)...
-[05:23:15] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++                 ]
-[05:23:15] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota1:0' (1 tests)...
-[05:23:16] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++                ]
-[05:23:16] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++                ]
-[05:23:16] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++                ]
-[05:23:17] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
-[05:23:17] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
-[05:23:17] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
-[05:23:17] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
-NAVIOS frota canoe pos 33.9 63.29 50.6 rumo 0 vel 0.01 prumo 1.000 calado 3.09 fundo 9 agua 0.00 gente 2 postos 3 simulados 1 humor MANUAL postos [HELM+, SAIL-, POST+]
-NAVIOS frota skiff pos 80.9 62.99 51.8 rumo 1 vel 0.03 prumo 1.000 calado 3.34 fundo 9 agua 0.00 gente 4 postos 5 simulados 2 humor MANUAL postos [HELM+, SAIL+, POST+, POST+, POST-]
-NAVIOS frota fisher pos 126.6 63.67 50.3 rumo 1 vel 0.60 prumo 0.991 calado 3.68 fundo 20 agua 0.00 gente 5 postos 8 simulados 2 humor MANUAL postos [CAPSTAN-, CAPSTAN-, SAIL+, HELM+, POST+, POST+, POST+, POST-]
-NAVIOS frota thief pos 174.0 62.50 49.6 rumo 0 vel 0.48 prumo 1.000 calado 4.66 fundo 20 agua 0.00 gente 9 postos 7 simulados 3 humor MANUAL postos [SAIL+, SAIL+, HELM+, POST+, POST+, POST+, POST+]
-NAVIOS frota courier pos 221.0 63.25 49.9 rumo 2 vel 0.48 prumo 1.000 calado 3.49 fundo 36 agua 0.00 gente 6 postos 9 simulados 3 humor MANUAL postos [SAIL+, HELM+, CAPSTAN-, CAPSTAN-, SAIL+, POST+, POST-, POST+, POST-]
-NAVIOS frota trader pos 268.4 62.34 50.9 rumo 0 vel 0.17 prumo 0.999 calado 4.85 fundo 36 agua 0.00 gente 6 postos 5 simulados 2 humor MANUAL postos [SAIL+, HELM+, POST+, POST+, POST+]
-NAVIOS frota cutter pos 315.0 63.14 50.8 rumo 1 vel 0.16 prumo 0.996 calado 5.52 fundo 36 agua 0.00 gente 12 postos 14 simulados 7 humor MANUAL postos [CAPSTAN-, CAPSTAN-, CANNON+, CANNON+, SAIL+, SAIL+, CANNON+, SAIL+, CANNON+, HELM+, POST+, POST+, POST+, POST+]
-NAVIOS frota healer pos 33.9 62.52 143.3 rumo -0 vel 0.02 prumo 1.000 calado 4.61 fundo 9 agua 0.00 gente 7 postos 7 simulados 2 humor MANUAL postos [HELM+, CAPSTAN-, CAPSTAN-, SAIL+, POST+, POST+, POST+]
-NAVIOS frota gunboat pos 81.0 62.69 142.7 rumo -0 vel 0.02 prumo 1.000 calado 3.64 fundo 9 agua 0.00 gente 5 postos 4 simulados 3 humor MANUAL postos [CANNON+, HELM+, SAIL+, POST+]
-NAVIOS frota fireship pos 127.1 62.22 142.0 rumo 1 vel 0.44 prumo 0.998 calado 3.97 fundo 20 agua 0.00 gente 6 postos 6 simulados 2 humor MANUAL postos [SAIL+, HELM+, POST+, POST+, POST+, POST+]
-NAVIOS frota hunter pos 174.1 63.35 142.1 rumo 0 vel 0.46 prumo 1.000 calado 4.45 fundo 20 agua 0.00 gente 15 postos 14 simulados 8 humor MANUAL postos [CANNON+, CANNON+, SAIL+, CANNON+, SAIL+, CANNON+, SAIL+, HELM+, POST+, POST+, POST+, POST+, POST+, POST+]
-NAVIOS frota bards pos 221.0 62.93 142.5 rumo 2 vel 0.44 prumo 0.997 calado 4.90 fundo 36 agua 0.00 gente 6 postos 12 simulados 2 humor MANUAL postos [CAPSTAN-, CAPSTAN-, SAIL+, HELM+, POST+, POST-, POST-, POST-, POST-, POST+, POST+, POST+]
-NAVIOS frota noel pos 267.9 64.13 141.1 rumo -0 vel 0.45 prumo 0.998 calado 4.00 fundo 36 agua 0.00 gente 8 postos 11 simulados 2 humor MANUAL postos [HELM+, SAIL+, POST+, POST+, POST+, POST-, POST-, POST+, POST+, POST+, POST-]
-NAVIOS frota smuggler pos 314.8 63.24 143.7 rumo -1 vel 0.36 prumo 0.996 calado 5.29 fundo 36 agua 0.00 gente 7 postos 7 simulados 3 humor MANUAL postos [SAIL+, SAIL+, HELM+, POST+, POST+, POST+, POST+]
-[05:23:18] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
-[05:23:18] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
-[05:23:18] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
-[05:23:18] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
-[05:23:18] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
-[05:23:18] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
-[05:23:18] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
-[05:23:18] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
-[05:23:18] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
-NAVIOS frota canoe prumo 0.9963706056063145 Água • massa 46.47 • carga extra 0.01 • calado 2.99 • borda 1.01 • reserva 37.03 GM 4.94 • banda 0.9° • trim -1.6° • arrasto 6.7 • Boa margem inicial Porão 0.00 • aberturas 6
-NAVIOS frota skiff prumo 0.9998732405656715 Água • massa 88.34 • carga extra 0.10 • calado 3.36 • borda 1.64 • reserva 99.24 GM 0.86 • banda 0.5° • trim -0.9° • arrasto 0.0 • Boa margem inicial Porão 0.00 • aberturas 31
-NAVIOS frota fisher prumo 0.9921818861401771 Água • massa 160.52 • carga extra 0.50 • calado 2.65 • borda 1.35 • reserva 125.48 GM 0.96 • banda 2.0° • trim -0.3° • arrasto 0.0 • Boa margem inicial Porão 0.19 • aberturas 46
-NAVIOS frota thief prumo 0.999820121195221 Água • massa 231.82 • carga extra 0.37 • calado 4.59 • borda 1.41 • reserva 160.26 GM 1.00 • banda 0.0° • trim -0.4° • arrasto 0.0 • Boa margem inicial Porão 0.12 • aberturas 81
-NAVIOS frota courier prumo 0.9968513779449397 Água • massa 180.99 • carga extra 0.48 • calado 3.61 • borda 2.39 • reserva 224.49 GM 0.87 • banda -0.4° • trim -0.2° • arrasto 0.1 • Boa margem inicial Porão 0.43 • aberturas 58
-NAVIOS frota trader prumo 0.9957624485380725 Água • massa 308.95 • carga extra 0.92 • calado 4.62 • borda 1.38 • reserva 170.05 GM 0.85 • banda 2.5° • trim -0.6° • arrasto 0.2 • Boa margem inicial Porão 0.61 • aberturas 156
-NAVIOS frota cutter prumo 0.9958061101467746 Água • massa 310.30 • carga extra 0.19 • calado 4.65 • borda 2.35 • reserva 315.77 GM 0.77 • banda 0.3° • trim -0.3° • arrasto 17.4 • Boa margem inicial Porão 0.13 • aberturas 79
-NAVIOS frota healer prumo 0.9999787565992926 Água • massa 226.14 • carga extra 0.08 • calado 4.65 • borda 1.35 • reserva 148.69 GM 0.98 • banda -0.1° • trim -0.4° • arrasto 0.0 • Boa margem inicial Porão 0.00 • aberturas 88
-NAVIOS frota gunboat prumo 0.9999899842167491 Água • massa 108.00 • carga extra 0.04 • calado 3.64 • borda 1.36 • reserva 79.14 GM 0.77 • banda 0.2° • trim -0.2° • arrasto 0.0 • Boa margem inicial Ajuda do mar 0% • lastro oculto 0.4 Porão 0.00 • aberturas 35
-NAVIOS frota fireship prumo 0.9912663408357355 Água • massa 139.83 • carga extra 2.09 • calado 3.58 • borda 1.42 • reserva 96.44 GM 0.41 • banda 0.6° • trim 0.7° • arrasto 0.4 • Boa margem inicial Porão 2.09 • aberturas 28
-NAVIOS frota hunter prumo 0.9996605506351798 Água • massa 419.71 • carga extra 0.12 • calado 4.39 • borda 2.61 • reserva 509.52 GM 1.77 • banda 0.0° • trim 0.1° • arrasto 0.0 • Boa margem inicial Porão 0.01 • aberturas 125
-NAVIOS frota bards prumo 0.9952481464967197 Água • massa 240.27 • carga extra 0.20 • calado 4.44 • borda 1.56 • reserva 187.50 GM 1.11 • banda -1.8° • trim -0.3° • arrasto 0.1 • Boa margem inicial Porão 0.03 • aberturas 104
-NAVIOS frota noel prumo 0.9997187845574168 Água • massa 182.00 • carga extra 0.19 • calado 3.96 • borda 3.04 • reserva 400.08 GM 0.63 • banda 0.3° • trim -0.1° • arrasto 0.0 • Boa margem inicial Ajuda do mar 0% • lastro oculto 0.4 Porão 0.05 • aberturas 63
-NAVIOS frota smuggler prumo 0.9964937029865834 Água • massa 232.39 • carga extra 0.94 • calado 4.60 • borda 1.40 • reserva 159.68 GM 0.99 • banda 0.3° • trim -0.3° • arrasto 0.0 • Boa margem inicial Porão 0.77 • aberturas 81
-[05:23:18] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
-[05:23:19] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
-[05:23:19] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
-[05:23:19] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
-[05:23:19] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
-[05:23:19] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
-[05:23:19] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
-[05:23:19] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
-[05:23:19] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
-[05:23:19] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
-[05:23:19] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
-[05:23:20] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
-[05:23:20] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
-[05:23:20] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
-[05:23:20] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
-[05:23:20] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
-[05:23:20] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
-[05:23:20] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
-[05:23:20] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
-[05:23:20] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
-[05:23:20] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
-[05:23:20] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
-[05:23:21] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
-[05:23:21] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
-[05:23:21] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
-[05:23:21] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
-[05:23:21] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
-[05:23:21] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
-[05:23:21] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
-[05:23:21] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
-[05:23:21] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
-[05:23:21] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
+NAVIOS frota tug pior prumo 0.990 agora 1.000 GM 1.42 calado 4.59 arquivo 4.64 banda 1.0 trim 0.0
+NAVIOS frota racer pior prumo 0.998 agora 1.000 GM 11.17 calado 2.72 arquivo 2.59 banda 0.1 trim 0.1
+NAVIOS frota solo pior prumo 0.980 agora 0.997 GM 1.10 calado 3.15 arquivo 3.17 banda -0.1 trim -0.4
+NAVIOS frota lightship pior prumo 0.985 agora 1.000 GM 1.18 calado 3.99 arquivo 4.01 banda 0.6 trim 0.1
+[05:45:47] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar3:0' (1 tests)...
+[05:45:47] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++                     ]
+[05:45:47] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++                     ]
+[05:45:47] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota11:0' (1 tests)...
+[05:45:47] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++                    ]
+[05:45:47] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar2:0' (1 tests)...
+[05:45:47] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++                   ]
+MAR pronto em 529 ms
+[05:45:49] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:49] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:49] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:50] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:50] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:50] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:50] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:50] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:50] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:50] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:50] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:51] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:51] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:51] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:51] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:51] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:51] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:51] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:51] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:51] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:51] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:52] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:52] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:52] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:52] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:52] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:52] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:52] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:52] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:52] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:52] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:52] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:52] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:53] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:53] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:53] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:53] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:53] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:53] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:53] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:53] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:53] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:53] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:54] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:54] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:54] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:54] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:54] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:54] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:54] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:54] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:54] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:54] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:54] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:54] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:55] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:55] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:55] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:55] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:55] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+MAR cascos 60 s jangada: quilha -1.70, prumo 0.919, agua 0.00 de 0
+MAR cascos 60 s tabua: quilha -1.31, prumo 0.995, agua 0.00 de 0
+MAR cascos 60 s bote: quilha -1.11, prumo 1.000, agua 0.71 de 42
+MAR cascos 60 s aberto: quilha -1.01, prumo 0.998, agua 0.00 de 225
+MAR cascos 60 s lajes: quilha -1.05, prumo 0.997, agua 0.00 de 220
+MAR cascos 60 s escadas: quilha -1.20, prumo 0.978, agua 0.00 de 273
+MAR cascos 60 s catamara: quilha -1.60, prumo 0.994, agua 3.01 de 6
+MAR cascos 60 s vidro: quilha -1.56, prumo 0.999, agua 0.00 de 220
+MAR cascos 60 s forro: quilha -1.00, prumo 0.999, agua 0.00 de 420
+MAR cascos 60 s pesado: quilha -3.81, prumo 1.000, agua 0.00 de 3549
+[05:45:55] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:55] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:55] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:55] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:55] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:55] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:55] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:56] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:56] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:56] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:56] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:56] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:56] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:56] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:56] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:56] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:56] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:56] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:57] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:58] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:58] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:58] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:58] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:58] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:58] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:58] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:58] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:58] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:58] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:58] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:59] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:59] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:59] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:59] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:59] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:59] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:59] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:59] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:59] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:59] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:59] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:45:59] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:00] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:00] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:00] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:00] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:00] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:00] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:00] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:00] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+MAR cascos 120 s jangada: quilha -0.87, prumo 0.976, agua 0.00 de 0
+MAR cascos 120 s tabua: quilha -1.07, prumo 0.988, agua 0.00 de 0
+MAR cascos 120 s bote: quilha -1.20, prumo 0.995, agua 1.39 de 42
+MAR cascos 120 s aberto: quilha -1.19, prumo 1.000, agua 0.00 de 225
+MAR cascos 120 s lajes: quilha -1.44, prumo 0.993, agua 0.00 de 220
+MAR cascos 120 s escadas: quilha -0.78, prumo 1.000, agua 0.00 de 273
+MAR cascos 120 s catamara: quilha -2.82, prumo 0.997, agua 2.86 de 6
+MAR cascos 120 s vidro: quilha -1.91, prumo 0.997, agua 0.00 de 220
+MAR cascos 120 s forro: quilha -1.13, prumo 1.000, agua 0.00 de 420
+MAR cascos 120 s pesado: quilha -3.82, prumo 1.000, agua 0.00 de 3549
+[05:46:00] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:00] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:00] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:00] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:01] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:01] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:01] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:01] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:01] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:01] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:01] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:01] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:01] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:01] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:01] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:01] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:02] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:02] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:02] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:02] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:02] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:02] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:02] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:02] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:02] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:02] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:02] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:02] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:02] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:03] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:03] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:03] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:03] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:03] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:03] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:03] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:03] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:03] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:03] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:03] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:04] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:04] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:04] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:04] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:04] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:04] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:04] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:04] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:04] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:04] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:04] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:04] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:04] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+MAR cascos 180 s jangada: quilha -1.19, prumo 0.976, agua 0.00 de 0
+MAR cascos 180 s tabua: quilha -1.34, prumo 0.993, agua 0.00 de 0
+MAR cascos 180 s bote: quilha -1.28, prumo 0.997, agua 2.32 de 42
+MAR cascos 180 s aberto: quilha -1.28, prumo 0.999, agua 0.00 de 225
+MAR cascos 180 s lajes: quilha -2.22, prumo 0.962, agua 0.00 de 220
+MAR cascos 180 s escadas: quilha -1.22, prumo 0.999, agua 0.00 de 273
+MAR cascos 180 s catamara: quilha -1.47, prumo 0.999, agua 2.10 de 6
+MAR cascos 180 s vidro: quilha -2.59, prumo 0.989, agua 0.00 de 220
+MAR cascos 180 s forro: quilha -1.57, prumo 0.998, agua 0.00 de 420
+MAR cascos 180 s pesado: quilha -3.72, prumo 1.000, agua 0.00 de 3549
+[05:46:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:08] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:09] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+MAR cascos 240 s jangada: quilha -0.96, prumo 0.998, agua 0.00 de 0
+MAR cascos 240 s tabua: quilha -0.77, prumo 0.991, agua 0.00 de 0
+MAR cascos 240 s bote: quilha -1.35, prumo 0.998, agua 2.94 de 42
+MAR cascos 240 s aberto: quilha -1.92, prumo 0.993, agua 0.00 de 225
+MAR cascos 240 s lajes: quilha -0.74, prumo 1.000, agua 0.00 de 220
+MAR cascos 240 s escadas: quilha -1.33, prumo 0.991, agua 0.00 de 273
+MAR cascos 240 s catamara: quilha -1.62, prumo 0.998, agua 2.33 de 6
+MAR cascos 240 s vidro: quilha -1.58, prumo 0.988, agua 0.01 de 220
+MAR cascos 240 s forro: quilha -0.54, prumo 0.997, agua 0.00 de 420
+MAR cascos 240 s pesado: quilha -4.85, prumo 1.000, agua 0.00 de 3549
+[05:46:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:11] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:12] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:12] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:12] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:12] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:12] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:12] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:12] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:12] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:12] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:12] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:12] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:12] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:15] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:15] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:15] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:15] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:15] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:15] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:15] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:15] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:15] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+MAR cascos 300 s jangada: quilha -0.67, prumo 0.997, agua 0.00 de 0
+MAR cascos 300 s tabua: quilha -1.90, prumo 0.994, agua 0.00 de 0
+MAR cascos 300 s bote: quilha -1.96, prumo 0.947, agua 3.27 de 42
+MAR cascos 300 s aberto: quilha -1.94, prumo 0.991, agua 0.00 de 225
+MAR cascos 300 s lajes: quilha -0.61, prumo 0.999, agua 0.00 de 220
+MAR cascos 300 s escadas: quilha -1.48, prumo 0.996, agua 0.00 de 273
+MAR cascos 300 s catamara: quilha -1.74, prumo 0.999, agua 4.56 de 6
+MAR cascos 300 s vidro: quilha -1.99, prumo 0.991, agua 0.01 de 220
+MAR cascos 300 s forro: quilha -0.88, prumo 1.000, agua 0.00 de 420
+MAR cascos 300 s pesado: quilha -4.12, prumo 1.000, agua 0.00 de 3549
+[05:46:15] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:15] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:15] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:16] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:16] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:16] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:16] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:16] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:16] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:16] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+[05:46:16] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                  ]
+MAR cascos fim jangada: y 62.35 a 65.22, inclina ate 45.8, agua maxima 0.00, agora 0.00 Água • massa 7.50 • carga extra 0.00 • calado 0.50 • borda 0.50 • reserva 7.50 GM 1.25 • banda -0.0° • trim -0.0° • arrasto 0.0 • Eleve a borda ou alivie a carga Porão 0.00 • aberturas 0
+MAR cascos fim tabua: y 62.74 a 64.53, inclina ate 20.0, agua maxima 0.00, agora 0.00 Água • massa 40.50 • carga extra 0.00 • calado 0.50 • borda 0.50 • reserva 40.50 GM 13.25 • banda -0.0° • trim -0.0° • arrasto 0.0 • Eleve a borda ou alivie a carga Porão 0.00 • aberturas 0
+MAR cascos fim bote: y 62.76 a 65.63, inclina ate 32.8, agua maxima 3.43, agora 3.43 Água • massa 49.93 • carga extra 3.43 • calado 1.11 • borda 1.89 • reserva 85.07 GM 1.14 • banda 0.5° • trim -0.2° • arrasto 0.0 • Boa margem inicial Porão 3.43 • aberturas 21
+MAR cascos fim aberto: y 63.20 a 65.21, inclina ate 22.6, agua maxima 0.00, agora 0.00 Água • massa 125.50 • carga extra 0.00 • calado 1.05 • borda 2.95 • reserva 350.50 GM 2.85 • banda 0.0° • trim -0.0° • arrasto 0.0 • Boa margem inicial Porão 0.00 • aberturas 75
+MAR cascos fim lajes: y 63.96 a 66.40, inclina ate 22.9, agua maxima 0.00, agora 0.00 Água • massa 58.75 • carga extra 0.00 • calado 0.65 • borda 4.35 • reserva 378.25 GM 4.71 • banda -0.0° • trim -0.0° • arrasto 0.0 • Boa margem inicial Porão 0.00 • aberturas 55
+MAR cascos fim escadas: y 63.26 a 65.15, inclina ate 20.7, agua maxima 0.00, agora 0.00 Água • massa 111.00 • carga extra 0.00 • calado 0.82 • borda 3.18 • reserva 429.00 GM 7.34 • banda 0.0° • trim -0.0° • arrasto 0.1 • Boa margem inicial Porão 0.00 • aberturas 91
+MAR cascos fim catamara: y 62.66 a 64.27, inclina ate 13.9, agua maxima 5.17, agora 3.23 Água • massa 90.73 • carga extra 3.23 • calado 1.47 • borda 1.03 • reserva 90.27 GM 10.57 • banda 0.1° • trim -0.0° • arrasto 0.0 • Boa margem inicial Porão 3.23 • aberturas 16
+MAR cascos fim vidro: y 63.20 a 65.21, inclina ate 23.9, agua maxima 0.01, agora 0.01 Água • massa 135.51 • carga extra 0.01 • calado 1.49 • borda 3.51 • reserva 319.49 GM 1.53 • banda -0.0° • trim 0.0° • arrasto 0.0 • Boa margem inicial Porão 0.01 • aberturas 55
+MAR cascos fim forro: y 63.41 a 64.82, inclina ate 15.7, agua maxima 0.00, agora 0.00 Água • massa 123.22 • carga extra 0.00 • calado 0.81 • borda 4.19 • reserva 641.78 GM 7.34 • banda 0.0° • trim 0.0° • arrasto 0.0 • Boa margem inicial Porão 0.00 • aberturas 105
+MAR cascos fim pesado: y 61.66 a 62.03, inclina ate 1.4, agua maxima 0.00, agora 0.00 Água • massa 2742.00 • carga extra 0.00 • calado 4.46 • borda 3.54 • reserva 2178.00 GM 3.73 • banda -0.0° • trim -0.0° • arrasto 0.0 • Boa margem inicial Porão 0.00 • aberturas 507
+[05:46:16] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota12:0' (1 tests)...
+[05:46:17] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++                  ]
+[05:46:17] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar9:0' (1 tests)...
+[05:46:17] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++                 ]
+[05:46:17] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota1:0' (1 tests)...
+[05:46:17] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++                ]
+[05:46:17] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++                ]
+[05:46:18] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
+[05:46:18] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
+[05:46:18] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
+[05:46:19] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
+NAVIOS frota canoe pos 33.9 63.30 51.5 rumo 0 vel 0.01 prumo 1.000 calado 3.08 fundo 9 agua 0.00 gente 2 postos 3 simulados 1 humor MANUAL postos [HELM+, SAIL-, POST+]
+NAVIOS frota skiff pos 80.9 63.02 52.2 rumo 1 vel 0.00 prumo 1.000 calado 3.36 fundo 9 agua 0.00 gente 4 postos 5 simulados 2 humor MANUAL postos [HELM+, SAIL+, POST+, POST+, POST-]
+NAVIOS frota fisher pos 126.8 63.87 49.2 rumo 0 vel 0.37 prumo 1.000 calado 2.89 fundo 20 agua 0.00 gente 5 postos 8 simulados 2 humor MANUAL postos [CAPSTAN-, CAPSTAN-, SAIL+, HELM+, POST+, POST+, POST+, POST-]
+NAVIOS frota thief pos 173.9 63.15 50.8 rumo -0 vel 0.64 prumo 0.997 calado 5.49 fundo 20 agua 0.00 gente 9 postos 7 simulados 3 humor MANUAL postos [SAIL+, SAIL+, HELM+, POST+, POST+, POST+, POST+]
+NAVIOS frota courier pos 221.2 63.49 49.8 rumo 0 vel 0.52 prumo 0.999 calado 3.72 fundo 36 agua 0.00 gente 6 postos 9 simulados 2 humor MANUAL postos [SAIL+, HELM+, CAPSTAN-, CAPSTAN-, SAIL-, POST+, POST-, POST+, POST+]
+NAVIOS frota trader pos 268.5 62.12 50.0 rumo 0 vel 0.32 prumo 1.000 calado 4.75 fundo 36 agua 0.00 gente 6 postos 5 simulados 2 humor MANUAL postos [SAIL+, HELM+, POST+, POST+, POST+]
+NAVIOS frota cutter pos 315.2 62.93 49.7 rumo 1 vel 0.41 prumo 0.999 calado 4.46 fundo 36 agua 0.00 gente 12 postos 14 simulados 8 humor MANUAL postos [CAPSTAN-, CAPSTAN-, CANNON+, CANNON+, SAIL+, SAIL+, CANNON+, SAIL+, CANNON+, HELM+, POST+, POST+, POST+, POST+]
+NAVIOS frota healer pos 34.0 62.49 142.2 rumo 0 vel 0.01 prumo 1.000 calado 4.64 fundo 9 agua 0.00 gente 7 postos 7 simulados 2 humor MANUAL postos [HELM+, CAPSTAN-, CAPSTAN-, SAIL+, POST+, POST+, POST+]
+NAVIOS frota gunboat pos 81.0 62.69 143.1 rumo 1 vel 0.04 prumo 1.000 calado 3.64 fundo 9 agua 0.00 gente 5 postos 4 simulados 3 humor MANUAL postos [CANNON+, HELM+, SAIL+, POST+]
+NAVIOS frota fireship pos 126.9 62.80 142.9 rumo 2 vel 0.87 prumo 0.979 calado 4.56 fundo 20 agua 0.01 gente 6 postos 6 simulados 2 humor MANUAL postos [SAIL+, HELM+, POST+, POST+, POST+, POST+]
+NAVIOS frota hunter pos 174.2 63.22 142.4 rumo 0 vel 0.53 prumo 1.000 calado 4.55 fundo 20 agua 0.00 gente 15 postos 14 simulados 7 humor MANUAL postos [CANNON+, CANNON+, SAIL+, CANNON+, SAIL+, CANNON+, SAIL+, HELM+, POST+, POST+, POST+, POST+, POST+, POST+]
+NAVIOS frota bards pos 221.1 62.66 140.8 rumo 0 vel 0.50 prumo 0.999 calado 4.75 fundo 36 agua 0.00 gente 6 postos 12 simulados 2 humor MANUAL postos [CAPSTAN-, CAPSTAN-, SAIL+, HELM+, POST+, POST-, POST-, POST-, POST-, POST+, POST+, POST+]
+NAVIOS frota noel pos 267.9 64.05 142.4 rumo -0 vel 0.42 prumo 0.999 calado 4.25 fundo 36 agua 0.00 gente 8 postos 9 simulados 2 humor MANUAL postos [HELM+, SAIL+, POST+, POST+, POST+, POST+, POST-, POST+, POST+]
+NAVIOS frota smuggler pos 315.0 62.86 143.1 rumo 0 vel 0.20 prumo 0.998 calado 4.93 fundo 36 agua 0.00 gente 7 postos 7 simulados 3 humor MANUAL postos [SAIL+, SAIL+, HELM+, POST+, POST+, POST+, POST+]
+[05:46:19] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
+[05:46:19] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
+[05:46:19] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
+[05:46:19] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
+[05:46:19] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
+[05:46:20] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
+[05:46:20] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
+[05:46:20] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
+[05:46:20] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
+NAVIOS frota canoe prumo 0.9963727318719127 Água • massa 46.52 • carga extra 0.06 • calado 2.99 • borda 1.01 • reserva 36.98 GM 4.94 • banda 0.9° • trim -1.6° • arrasto 6.8 • Boa margem inicial Porão 0.00 • aberturas 6
+NAVIOS frota skiff prumo 0.9998589506026535 Água • massa 88.31 • carga extra 0.07 • calado 3.36 • borda 1.64 • reserva 99.27 GM 0.86 • banda 0.5° • trim -0.9° • arrasto 0.0 • Boa margem inicial Porão 0.00 • aberturas 31
+NAVIOS frota fisher prumo 0.969273408120869 Água • massa 160.54 • carga extra 0.52 • calado 2.65 • borda 1.35 • reserva 125.47 GM 0.96 • banda 2.0° • trim -0.3° • arrasto 0.2 • Boa margem inicial Porão 0.33 • aberturas 46
+NAVIOS frota thief prumo 0.9987202279131606 Água • massa 231.98 • carga extra 0.53 • calado 4.60 • borda 1.40 • reserva 160.09 GM 1.00 • banda 0.1° • trim -0.3° • arrasto 0.0 • Boa margem inicial Porão 0.24 • aberturas 81
+NAVIOS frota courier prumo 0.9899746149524344 Água • massa 180.62 • carga extra 0.11 • calado 3.61 • borda 2.39 • reserva 224.87 GM 0.87 • banda -0.5° • trim -0.1° • arrasto 13.8 • Boa margem inicial Porão 0.05 • aberturas 58
+NAVIOS frota trader prumo 0.9984987041899288 Água • massa 309.32 • carga extra 1.29 • calado 4.62 • borda 1.38 • reserva 169.68 GM 0.85 • banda 2.6° • trim -0.6° • arrasto 0.0 • Boa margem inicial Porão 1.03 • aberturas 156
+NAVIOS frota cutter prumo 0.9979735233261726 Água • massa 310.82 • carga extra 0.71 • calado 4.65 • borda 2.35 • reserva 315.24 GM 0.77 • banda 0.4° • trim -0.3° • arrasto 0.0 • Boa margem inicial Porão 0.68 • aberturas 79
+NAVIOS frota healer prumo 0.9999537706811946 Água • massa 226.15 • carga extra 0.09 • calado 4.65 • borda 1.35 • reserva 148.68 GM 0.98 • banda -0.1° • trim -0.4° • arrasto 0.0 • Boa margem inicial Porão 0.02 • aberturas 88
+NAVIOS frota gunboat prumo 0.9999793565033941 Água • massa 108.04 • carga extra 0.08 • calado 3.64 • borda 1.36 • reserva 79.10 GM 0.77 • banda 0.3° • trim -0.2° • arrasto 0.0 • Boa margem inicial Ajuda do mar 0% • lastro oculto 0.4 Porão 0.05 • aberturas 35
+NAVIOS frota fireship prumo 0.9979263437904206 Água • massa 139.11 • carga extra 1.37 • calado 3.57 • borda 1.43 • reserva 97.15 GM 0.41 • banda 0.0° • trim 0.7° • arrasto 0.2 • Boa margem inicial Porão 1.37 • aberturas 28
+NAVIOS frota hunter prumo 0.9994376089475252 Água • massa 419.68 • carga extra 0.09 • calado 4.39 • borda 2.61 • reserva 509.55 GM 1.77 • banda 0.1° • trim 0.1° • arrasto 33.3 • Boa margem inicial Porão 0.03 • aberturas 125
+NAVIOS frota bards prumo 0.9991844661894377 Água • massa 240.39 • carga extra 0.32 • calado 4.45 • borda 1.55 • reserva 187.38 GM 1.11 • banda -1.7° • trim -0.3° • arrasto 0.0 • Boa margem inicial Porão 0.23 • aberturas 104
+NAVIOS frota noel prumo 0.9990721516469564 Água • massa 182.43 • carga extra 0.12 • calado 3.96 • borda 3.04 • reserva 399.64 GM 0.63 • banda -0.3° • trim -0.1° • arrasto 0.0 • Boa margem inicial Ajuda do mar 0% • lastro oculto 0.4 Porão 0.00 • aberturas 63
+NAVIOS frota smuggler prumo 0.9953687327677819 Água • massa 232.33 • carga extra 0.88 • calado 4.60 • borda 1.40 • reserva 159.75 GM 0.99 • banda 0.2° • trim -0.4° • arrasto 0.3 • Boa margem inicial Porão 0.59 • aberturas 81
+[05:46:20] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
+[05:46:20] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
+[05:46:20] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
+[05:46:20] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
+[05:46:21] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
+[05:46:21] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
+[05:46:21] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
+[05:46:21] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
+[05:46:21] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
+[05:46:21] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
+[05:46:21] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
+[05:46:21] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
+[05:46:22] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
+[05:46:22] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
+[05:46:22] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
+[05:46:22] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
+[05:46:22] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
+[05:46:22] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
+[05:46:22] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
+[05:46:22] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
+[05:46:22] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
+[05:46:23] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
+[05:46:23] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
+[05:46:23] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
+[05:46:23] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
+[05:46:23] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
+[05:46:23] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
+[05:46:23] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
+[05:46:23] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
+[05:46:24] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
+[05:46:24] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
+[05:46:24] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++_               ]
 NAVIOS frota canoe pior prumo 0.991 agora 0.991 GM 4.94 calado 2.99 arquivo 2.96 banda 0.9 trim -1.6
 NAVIOS frota skiff pior prumo 0.990 agora 1.000 GM 0.86 calado 3.36 arquivo 3.39 banda 0.5 trim -0.9
-NAVIOS frota fisher pior prumo 0.920 agora 0.999 GM 0.95 calado 2.65 arquivo 2.64 banda 2.0 trim -0.4
-NAVIOS frota thief pior prumo 0.977 agora 0.998 GM 1.00 calado 4.60 arquivo 4.61 banda 0.1 trim -0.3
-NAVIOS frota courier pior prumo 0.978 agora 0.999 GM 0.87 calado 3.61 arquivo 3.64 banda -0.3 trim -0.2
-NAVIOS frota trader pior prumo 0.967 agora 0.999 GM 0.85 calado 4.62 arquivo 4.60 banda 2.7 trim -0.6
-NAVIOS frota cutter pior prumo 0.951 agora 0.999 GM 0.77 calado 4.65 arquivo 4.65 banda 0.3 trim -0.3
+NAVIOS frota fisher pior prumo 0.926 agora 0.991 GM 0.95 calado 2.65 arquivo 2.64 banda 2.2 trim -0.5
+NAVIOS frota thief pior prumo 0.966 agora 0.999 GM 0.99 calado 4.60 arquivo 4.61 banda 0.2 trim -0.3
+NAVIOS frota courier pior prumo 0.968 agora 0.996 GM 0.87 calado 3.61 arquivo 3.64 banda -0.5 trim -0.1
+NAVIOS frota trader pior prumo 0.961 agora 0.993 GM 0.85 calado 4.62 arquivo 4.60 banda 2.7 trim -0.6
+NAVIOS frota cutter pior prumo 0.963 agora 0.992 GM 0.77 calado 4.65 arquivo 4.65 banda 0.5 trim -0.3
 NAVIOS frota healer pior prumo 0.991 agora 1.000 GM 0.98 calado 4.65 arquivo 4.64 banda -0.1 trim -0.4
-NAVIOS frota gunboat pior prumo 0.992 agora 1.000 GM 0.77 calado 3.64 arquivo 3.66 banda 0.2 trim -0.2
-NAVIOS frota fireship pior prumo 0.920 agora 0.992 GM 0.33 calado 3.71 arquivo 3.64 banda 1.2 trim 1.1
-NAVIOS frota hunter pior prumo 0.984 agora 0.999 GM 1.77 calado 4.39 arquivo 4.43 banda 0.0 trim 0.1
-NAVIOS frota bards pior prumo 0.979 agora 0.997 GM 1.11 calado 4.45 arquivo 4.44 banda -1.8 trim -0.3
-NAVIOS frota noel pior prumo 0.975 agora 0.990 GM 0.63 calado 3.96 arquivo 4.00 banda 0.3 trim -0.1
-NAVIOS frota smuggler pior prumo 0.972 agora 0.999 GM 0.99 calado 4.61 arquivo 4.61 banda 0.4 trim -0.2
-[05:23:21] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar8:0' (1 tests)...
-[05:23:22] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++               ]
-[05:23:22] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota2:0' (1 tests)...
-[05:23:22] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++              ]
-[05:23:22] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++              ]
-[05:23:22] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar7:0' (1 tests)...
-[05:23:22] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++             ]
-[05:23:22] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota3:0' (1 tests)...
-[05:23:22] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++            ]
-[05:23:22] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar6:0' (1 tests)...
-[05:23:22] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++++           ]
-[05:23:22] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota4:0' (1 tests)...
-[05:23:22] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++          ]
-[05:23:22] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar14:0' (1 tests)...
-[05:23:22] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++++++         ]
-[05:23:22] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar13:0' (1 tests)...
-[05:23:22] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++        ]
-[05:23:22] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++        ]
-[05:23:22] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota5:0' (1 tests)...
-[05:23:22] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++++++++       ]
-[05:23:22] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++++++++       ]
-[05:23:22] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota6:0' (1 tests)...
-[05:23:22] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++      ]
-[05:23:22] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota7:0' (1 tests)...
-[05:23:22] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++++++++++     ]
-[05:23:22] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota10:0' (1 tests)...
-[05:23:22] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++++    ]
-[05:23:22] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'armada11:0' (1 tests)...
-[05:23:22] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++++++++++++   ]
-[05:23:22] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++++++++++++   ]
-[05:23:22] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'armada12:0' (1 tests)...
-[05:23:22] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++++++  ]
-[05:23:22] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'armada10:0' (1 tests)...
-[05:23:22] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++++++++++++++ ]
-[05:23:22] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++++++++]
-[05:23:22] [Server thread/INFO] [minecraft/GameTestServer]: ========= 48 GAME TESTS COMPLETE IN 46.90 s ======================
-[05:23:22] [Server thread/INFO] [minecraft/GameTestServer]: All 48 required tests passed :)
-[05:23:22] [Server thread/INFO] [minecraft/GameTestServer]: ====================================================
-[05:23:22] [Server thread/INFO] [minecraft/GameTestServer]: Game test server shutting down
+NAVIOS frota gunboat pior prumo 0.992 agora 1.000 GM 0.77 calado 3.64 arquivo 3.66 banda 0.3 trim -0.2
+NAVIOS frota fireship pior prumo 0.919 agora 0.996 GM 0.36 calado 3.66 arquivo 3.64 banda 0.5 trim 1.2
+NAVIOS frota hunter pior prumo 0.982 agora 1.000 GM 1.77 calado 4.39 arquivo 4.43 banda 0.1 trim 0.1
+NAVIOS frota bards pior prumo 0.988 agora 0.991 GM 1.11 calado 4.45 arquivo 4.44 banda -1.7 trim -0.3
+NAVIOS frota noel pior prumo 0.975 agora 1.000 GM 0.63 calado 3.96 arquivo 4.00 banda -0.3 trim -0.1
+NAVIOS frota smuggler pior prumo 0.980 agora 0.997 GM 0.99 calado 4.61 arquivo 4.61 banda 0.5 trim -0.3
+[05:46:24] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar8:0' (1 tests)...
+[05:46:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++               ]
+[05:46:24] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota2:0' (1 tests)...
+[05:46:24] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++              ]
+[05:46:24] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar7:0' (1 tests)...
+[05:46:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++             ]
+[05:46:24] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota3:0' (1 tests)...
+[05:46:24] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++            ]
+[05:46:24] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar6:0' (1 tests)...
+[05:46:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++++           ]
+[05:46:24] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota4:0' (1 tests)...
+[05:46:24] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++          ]
+[05:46:24] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar14:0' (1 tests)...
+[05:46:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++++++         ]
+[05:46:24] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'mar13:0' (1 tests)...
+[05:46:24] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++        ]
+[05:46:24] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++        ]
+[05:46:24] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++        ]
+[05:46:24] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota5:0' (1 tests)...
+[05:46:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++++++++       ]
+[05:46:24] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota6:0' (1 tests)...
+[05:46:24] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++      ]
+[05:46:24] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota7:0' (1 tests)...
+[05:46:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++++++++++     ]
+[05:46:24] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'frota10:0' (1 tests)...
+[05:46:24] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++++    ]
+[05:46:24] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'armada11:0' (1 tests)...
+[05:46:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++++++++++++   ]
+[05:46:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++++++++++++   ]
+[05:46:24] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'armada12:0' (1 tests)...
+[05:46:24] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++++++  ]
+[05:46:24] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'armada10:0' (1 tests)...
+[05:46:24] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++++++++++++++ ]
+[05:46:24] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++++++++]
+[05:46:24] [Server thread/INFO] [minecraft/GameTestServer]: ========= 48 GAME TESTS COMPLETE IN 56.45 s ======================
+[05:46:24] [Server thread/INFO] [minecraft/GameTestServer]: All 48 required tests passed :)
+[05:46:24] [Server thread/INFO] [minecraft/GameTestServer]: ====================================================
+[05:46:25] [Server thread/INFO] [minecraft/GameTestServer]: Game test server shutting down
