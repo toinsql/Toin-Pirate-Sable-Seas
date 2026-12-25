@@ -8,7 +8,11 @@ gradle.beforeProject { project ->
         project.dependencies.add('compileOnly', jar)
         def dir = project.layout.buildDirectory.dir("calmaria/${System.currentTimeMillis()}")
         def mods = project.tasks.register('prepareCalmaria', Copy) {
-            from('run/mods') { include 'create*.jar', 'sable*.jar', 'player-animation*.jar' }
+            from('run/mods') {
+                include 'create*.jar', 'sable*.jar', 'player-animation*.jar'
+                if(project.hasProperty('sable')) exclude 'sable-neoforge*.jar'
+            }
+            if(project.hasProperty('sable')) from(project.property('sable'))
             from('run/cannons') { include '*.jar' }
             if(project.findProperty('jar') != 'nao') from(jar)
             if(project.hasProperty('extra')) from(project.property('extra')) { include '*.jar' }
