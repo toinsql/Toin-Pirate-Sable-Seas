@@ -63,6 +63,8 @@ Só compare variantes do mesmo trabalho. As máquinas da nuvem variam até o dob
 
 O filtro `casco:cascos` roda dois testes com o mesmo nome: o de `OpenSea` e o de `FleetTrials`, que é feito para mar parado (`navios`) e reprova nas ondas altas do outro. Para o casco use `casco` sem filtro ou outros nomes.
 
+O teste `bomba` ficava em cima da linha: pedia mais de 20 tiques de bomba e 0,0040 de água no pior momento, e a tripulação costuma dar 20 a 50 tiques e chegar a 0,0040 a 0,0058. Falhava em cerca de 1 a cada 7 voltas, na 0.13.0 também (1 de 4). Agora pede 15 tiques e 0,0035.
+
 ## Resultado
 
 Média geométrica das rodadas em ms, `antes` (igual à 0.13.0) > Bonito > Fraco, sempre comparando dentro do mesmo trabalho. Processador de nuvem sem placa de vídeo.

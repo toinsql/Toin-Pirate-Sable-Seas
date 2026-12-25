@@ -126,7 +126,7 @@ public final class ArmadaTrials {
             wet[0]=Math.max(wet[0],s.flooding());
             var pump=s.pump();
             if(pump!=null && pump.manned() && pump.wanted()) strokes[0]+=5;
-            return leaks(level,s)==0 && wet[0]>.004 && s.flooding()<.003 && strokes[0]>20;
+            return leaks(level,s)==0 && wet[0]>.0035 && s.flooding()<.003 && strokes[0]>=15; // a bomba para sozinha perto de 0,003, às vezes no quarto ou quinto olhar
         },()->String.format(Locale.ROOT,"furos %d agua %.4f no pior %.4f bombeando ha %d ticks %s",leaks(level,s),s.flooding(),wet[0],strokes[0],state(s)),leave(test,s));
     }
     /** A lookout up the mast, a hand on the gratings for the jib, and boats for everybody when it is over. */
