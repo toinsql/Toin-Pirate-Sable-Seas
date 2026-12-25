@@ -58,7 +58,7 @@ Nas velas de lado, a força deixou de agir em cima da água, onde o mastro incli
 
 ## Ensaios
 
-`.github/workflows/manobras.yml` usa os trabalhos de `tools/ci.sh`:
+`.github/workflows/testes.yml` usa os trabalhos de `tools/ci.sh`, pela etiqueta `[testes: …]` no texto do commit:
 
 - `manobras:calado`, `re`, `velas`, `remos`, `postos`, `prontos`, `proa`, `porao`, `rumo`, `cais`, `marujos`, `estante` e `bordo` (nove postos com o barco correndo), em servidor. `manobras+toras:calado` repete com `#minecraft:logs` quebrada.
 - `cena:frota`, `re`, `postos`, `postos2`, `molde`, `cutelo`, `pecas`, `aba`, `aulas1` a `aulas3` e `filme`, em cliente.

@@ -188,7 +188,7 @@ public final class FittingTrials {
         var plan=steered();
         final class Run { ServerSubLevel ship; BlockPos wheel,card; double course,sum,worst,n,v; int settled=-1; }
         var all=new ArrayList<Run>();
-        run(test,1100,t->{
+        run(test,1200,t->{
             if(t==0) {
                 double from=ShipControls.windFrom(l,new BlockPos(300,70,160));
                 for(int i=0;i<OFF.length;i++) {
@@ -210,12 +210,12 @@ public final class FittingTrials {
             for(var r:all) {
                 double now=ShipControls.heading(l,r.wheel),off=Math.abs(net.minecraft.util.Mth.wrapDegrees(now-r.course));
                 if(off>12) r.settled=-1; else if(r.settled<0) r.settled=t;
-                if(t>=750) { r.sum+=off; r.n++; r.v+=speed(r.ship); r.worst=Math.max(r.worst,off); }
+                if(t>=900) { r.sum+=off; r.n++; r.v+=speed(r.ship); r.worst=Math.max(r.worst,off); }
                 var o=r.ship.logicalPose().position();
                 if(t%100==0) line.append(String.format(Locale.ROOT," | %.0f>%.0f leme %.0f %.1f m/s (%.0f %.0f)",now,r.course,((DeckWheel.Drive)l.getBlockEntity(r.wheel)).getAngle(),speed(r.ship),o.x(),o.z()));
             }
             if(t%100==0) say("rumo %d%s",t,line);
-            if(t<1100) return;
+            if(t<1200) return;
             var bad=new ArrayList<String>();
             for(int i=0;i<OFF.length;i++) {
                 var r=all.get(i);

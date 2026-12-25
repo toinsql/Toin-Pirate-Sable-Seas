@@ -18,6 +18,8 @@ gradle.beforeProject { project ->
                 gameDirectory.set(dir)
                 systemProperty('neoforge.enabledGameTestNamespaces', 'sableseas_junto,minecraft')
                 systemProperty('sableseas.jointTrials', project.findProperty('tests')?.toString() ?: '')
+                // Os ensaios dos navios moram na mesma pasta e já têm máquina própria.
+                systemProperty('sableseas.shipTests', 'nenhum')
                 systemProperty('sableseas.waterEverywhere', 'true')
                 taskBefore(mods)
             }

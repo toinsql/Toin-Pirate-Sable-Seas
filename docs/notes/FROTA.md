@@ -6,7 +6,7 @@ Guia de quem usa: [A frota](../FROTA_NPC.md). Feito em `frota-npc`, a partir de 
 
 1. Traga `frota-npc` primeiro. Com ela vem `manobras-e-velas` inteira, então não precisa juntar as duas de novo. `navios-tripulados` não andou desde `5b5957aa`, então entra sem conflito.
 2. Depois `agua-viva` (`f986412`). O único código que as duas mudaram é `hull/NavalPhysics.java`, e o Git junta sozinho. Sobra conflito em `PROGRESS.md`, `PROGRESSO_DOS_CHATS.md`, `gradle.properties` e nos dois scripts `tools/ci*.sh`.
-3. `.github/workflows/frota.yml` só roda em `frota-npc`. Pode apagar na junção. Quem vale lá é `testes.yml`, e `tools/ci.sh` é o mesmo.
+3. `frota.yml` só rodava em `frota-npc` e saiu na junção. Quem vale é `testes.yml`, e `tools/ci.sh` é o mesmo.
 
 O que conferir depois de juntar:
 
