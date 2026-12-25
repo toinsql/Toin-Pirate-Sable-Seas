@@ -61,7 +61,7 @@ public final class ArmadaTrials {
         var id=s.ship.getUniqueId().toString();
         return HullDamageData.get(level).damage.values().stream().filter(d->d.shipId().equals(id)).count();
     }
-    private static int holes(ServerLevel level,CrewShip s,int most) {
+    static int holes(ServerLevel level,CrewShip s,int most) {
         var box=s.ship.getPlot().getBoundingBox();
         int made=0;
         for(var pos:BlockPos.betweenClosed(box.minX(),box.minY()+2,box.minZ()+6,box.maxX(),box.minY()+4,box.maxZ()-6))

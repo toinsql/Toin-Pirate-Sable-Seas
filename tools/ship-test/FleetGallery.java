@@ -214,7 +214,7 @@ final class FleetGallery {
             for(var at:BlockPos.betweenClosed(box.minX(),box.minY(),box.minZ(),box.maxX(),box.maxY()-4,box.minZ()+4))
                 if(l.isEmptyBlock(at) && l.getBlockState(at.below()).isSolid() && map.stands(at)) { l.setBlockAndUpdate(at.immutable(),com.toin.piratesableseas.navigation.Rig.BOLLARD.block.get().defaultBlockState()); break; }
             mate.setRespawnPosition(l.dimension(),BlockPos.containing(sea.getX()+600,64,sea.getZ()),0,true,false);
-            for(int z=box.minZ()+6;z<box.maxZ()-4;z+=4) com.toin.piratesableseas.hull.HullDamageManager.impact(l,new BlockPos(box.minX(),box.minY()+4,z),null,3,1);
+            say("reboque furos "+ArmadaTrials.holes(l,home,4));
             fleet.put("tug",launch(l,"tug",-44,30,-60));
         });
         for(int t=202;t<3000;t++) { int tick=t; at(t,l->{ ArmadaTrials.stand(mate,of("casa").ship,spot); if(tick%40==0 && !of("tug").tow) ask("tug"); }); }
