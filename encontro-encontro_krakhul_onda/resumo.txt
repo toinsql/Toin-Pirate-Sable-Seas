@@ -1,236 +1,286 @@
-[01:53:45] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
-[01:53:45] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
-[01:53:45] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
-[01:53:45] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
-[01:53:45] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
-[01:53:45] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
-[01:53:45] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
-[01:53:45] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
-[01:53:45] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
-[01:53:45] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
-[01:53:45] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
-[01:53:45] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
-[01:53:56] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[02:17:52] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[02:17:52] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
+[02:17:52] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[02:17:52] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
+[02:17:52] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
+[02:17:52] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
+[02:17:52] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
+[02:17:52] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
+[02:17:52] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
+[02:17:52] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
+[02:17:52] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
+[02:17:53] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[02:18:08] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
 MONSTROS encontro_krakhul_onda mar em BlockPos{x=1866, y=63, z=3}
-MONSTROS encontro_krakhul_onda mar acordado em 43 tiques
-MONSTROS encontro_krakhul_onda 200 krakhul ato 0 vida 640/640 y 41 mar 64 custo 4us tick 36.1ms jogador 1882, 76, -63 vida 20
-MONSTROS encontro_krakhul_onda 300 krakhul ato 1 vida 640/640 y 41 mar 63 custo 15us tick 21.9ms jogador 1882, 76, -63 vida 20
-MONSTROS encontro_krakhul_onda foto q0000 fps 12 vertices 7612 desenho 910us, 276 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0001 fps 10 vertices 7612 desenho 973us, 264 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0003 fps 10 vertices 7612 desenho 943us, 246 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0004 fps 10 vertices 7612 desenho 998us, 238 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0005 fps 10 vertices 7612 desenho 941us, 222 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0006 fps 10 vertices 7612 desenho 907us, 190 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0007 fps 10 vertices 7612 desenho 906us, 176 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0009 fps 11 vertices 7612 desenho 1031us, 168 soltos, 0 formas
-MONSTROS encontro_krakhul_onda braco: longship ENGAGE, gente 9, a 3 graus, agua 0.00, mar vivo 0.22
-MONSTROS encontro_krakhul_onda braco: fisher EVADE, gente 5, a 8 graus, agua 0.01, mar vivo -0.15
-MONSTROS encontro_krakhul_onda braco: skiff PATROL, gente 4, a 17 graus, agua 0.00, mar vivo -0.09
-MONSTROS encontro_krakhul_onda foto q0011 fps 10 vertices 7612 desenho 942us, 143 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0012 fps 10 vertices 7612 desenho 841us, 138 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0013 fps 10 vertices 7612 desenho 937us, 129 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0015 fps 10 vertices 7612 desenho 903us, 118 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0016 fps 11 vertices 7612 desenho 975us, 106 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0017 fps 11 vertices 7612 desenho 939us, 114 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0019 fps 11 vertices 7612 desenho 966us, 118 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0020 fps 10 vertices 7612 desenho 784us, 135 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0021 fps 10 vertices 7612 desenho 906us, 145 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0023 fps 11 vertices 7612 desenho 855us, 163 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0024 fps 11 vertices 7612 desenho 1006us, 198 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0025 fps 9 vertices 7612 desenho 3835us, 206 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0026 fps 9 vertices 7612 desenho 1284us, 210 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0027 fps 9 vertices 7612 desenho 966us, 221 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0029 fps 7 vertices 7612 desenho 930us, 236 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0030 fps 7 vertices 7612 desenho 995us, 248 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0031 fps 10 vertices 7612 desenho 942us, 248 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0033 fps 10 vertices 7612 desenho 801us, 250 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0034 fps 11 vertices 7612 desenho 969us, 249 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0035 fps 11 vertices 7612 desenho 950us, 237 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0036 fps 11 vertices 7612 desenho 945us, 233 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0037 fps 10 vertices 7612 desenho 915us, 222 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0038 fps 10 vertices 7612 desenho 928us, 218 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0040 fps 10 vertices 7612 desenho 1044us, 205 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0041 fps 10 vertices 7612 desenho 915us, 176 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0042 fps 10 vertices 7612 desenho 994us, 162 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0044 fps 11 vertices 7612 desenho 824us, 151 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0045 fps 11 vertices 7612 desenho 3991us, 134 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0047 fps 11 vertices 7612 desenho 910us, 123 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0049 fps 11 vertices 7612 desenho 786us, 111 soltos, 0 formas
-MONSTROS encontro_krakhul_onda braco: longship ENGAGE, gente 9, a 1 graus, agua 0.00, mar vivo 0.06
-MONSTROS encontro_krakhul_onda braco: fisher EVADE, gente 5, a 3 graus, agua 0.01, mar vivo -0.27
-MONSTROS encontro_krakhul_onda braco: skiff PATROL, gente 4, a 14 graus, agua 0.00, mar vivo -0.08
-MONSTROS encontro_krakhul_onda 400 krakhul ato 2 vida 640/640 y 41 mar 63 custo 30us tick 21.5ms jogador 1882, 76, -63 vida 20
-MONSTROS encontro_krakhul_onda foto q0050 fps 11 vertices 7612 desenho 814us, 101 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0052 fps 11 vertices 7612 desenho 905us, 97 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0053 fps 10 vertices 7612 desenho 965us, 97 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0054 fps 10 vertices 7612 desenho 995us, 95 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0055 fps 11 vertices 7612 desenho 950us, 93 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0056 fps 11 vertices 7612 desenho 938us, 88 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0058 fps 11 vertices 7612 desenho 919us, 90 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0059 fps 10 vertices 7612 desenho 1002us, 91 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0060 fps 10 vertices 7612 desenho 961us, 88 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0061 fps 10 vertices 7612 desenho 712us, 84 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0062 fps 11 vertices 7612 desenho 962us, 81 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0064 fps 11 vertices 7612 desenho 948us, 78 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0065 fps 10 vertices 7612 desenho 946us, 83 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0066 fps 10 vertices 7612 desenho 957us, 79 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0068 fps 11 vertices 7612 desenho 969us, 82 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0069 fps 11 vertices 7612 desenho 933us, 92 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0071 fps 11 vertices 7612 desenho 936us, 91 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0073 fps 11 vertices 7612 desenho 1008us, 103 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0074 fps 10 vertices 7612 desenho 973us, 142 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0075 fps 10 vertices 7612 desenho 1060us, 162 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0076 fps 10 vertices 7612 desenho 949us, 175 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0078 fps 10 vertices 7612 desenho 818us, 195 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0079 fps 11 vertices 7612 desenho 934us, 266 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0080 fps 11 vertices 7612 desenho 863us, 290 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0081 fps 11 vertices 7612 desenho 1188us, 321 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0082 fps 11 vertices 7612 desenho 908us, 342 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0083 fps 10 vertices 7612 desenho 921us, 372 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0084 fps 10 vertices 7612 desenho 864us, 392 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0085 fps 10 vertices 7612 desenho 975us, 415 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0086 fps 10 vertices 7612 desenho 950us, 425 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0088 fps 10 vertices 7612 desenho 850us, 436 soltos, 0 formas
-MONSTROS encontro_krakhul_onda braco: longship ENGAGE, gente 9, a 10 graus, agua 0.00, mar vivo -0.08
-MONSTROS encontro_krakhul_onda braco: fisher EVADE, gente 5, a 8 graus, agua 0.01, mar vivo -0.23
-MONSTROS encontro_krakhul_onda braco: skiff PATROL, gente 4, a 4 graus, agua 0.00, mar vivo -0.28
-MONSTROS encontro_krakhul_onda foto q0089 fps 10 vertices 7612 desenho 921us, 454 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0090 fps 10 vertices 7612 desenho 949us, 464 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0092 fps 11 vertices 7612 desenho 920us, 473 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0093 fps 11 vertices 7612 desenho 918us, 457 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0095 fps 11 vertices 7612 desenho 948us, 450 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0096 fps 11 vertices 7612 desenho 1086us, 424 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0097 fps 11 vertices 7612 desenho 902us, 415 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0098 fps 10 vertices 7612 desenho 932us, 393 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0099 fps 10 vertices 7612 desenho 876us, 379 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0100 fps 10 vertices 7612 desenho 939us, 371 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0101 fps 11 vertices 7612 desenho 878us, 358 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0102 fps 11 vertices 7612 desenho 968us, 337 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0103 fps 9 vertices 7612 desenho 933us, 315 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0105 fps 9 vertices 7612 desenho 959us, 298 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0106 fps 9 vertices 7612 desenho 935us, 248 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0107 fps 11 vertices 7612 desenho 908us, 236 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0108 fps 11 vertices 7612 desenho 1000us, 220 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0109 fps 10 vertices 7612 desenho 989us, 202 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0110 fps 10 vertices 7612 desenho 954us, 192 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0111 fps 10 vertices 7612 desenho 940us, 178 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0112 fps 9 vertices 7612 desenho 896us, 176 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0113 fps 9 vertices 7612 desenho 941us, 162 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0115 fps 9 vertices 7612 desenho 1004us, 148 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0117 fps 10 vertices 7612 desenho 924us, 124 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0118 fps 10 vertices 7612 desenho 809us, 117 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0120 fps 9 vertices 7612 desenho 924us, 113 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0121 fps 10 vertices 7612 desenho 977us, 107 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0122 fps 10 vertices 7612 desenho 971us, 100 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0123 fps 10 vertices 7612 desenho 963us, 95 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0124 fps 10 vertices 7612 desenho 911us, 87 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0125 fps 10 vertices 7612 desenho 938us, 90 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0126 fps 10 vertices 7612 desenho 945us, 91 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0128 fps 11 vertices 7612 desenho 817us, 87 soltos, 0 formas
-MONSTROS encontro_krakhul_onda braco: longship ENGAGE, gente 9, a 4 graus, agua 0.00, mar vivo 0.60
-MONSTROS encontro_krakhul_onda braco: fisher EVADE, gente 5, a 6 graus, agua 0.01, mar vivo 0.04
-MONSTROS encontro_krakhul_onda braco: skiff PATROL, gente 4, a 6 graus, agua 0.00, mar vivo -0.02
-MONSTROS encontro_krakhul_onda foto q0130 fps 11 vertices 7612 desenho 946us, 90 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0131 fps 10 vertices 7612 desenho 923us, 90 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0133 fps 10 vertices 7612 desenho 922us, 92 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0134 fps 10 vertices 7612 desenho 950us, 109 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0135 fps 10 vertices 7612 desenho 898us, 111 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0136 fps 10 vertices 7612 desenho 968us, 137 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0138 fps 10 vertices 7612 desenho 952us, 155 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0139 fps 10 vertices 7612 desenho 833us, 209 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0141 fps 10 vertices 7612 desenho 901us, 224 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0142 fps 11 vertices 7612 desenho 901us, 298 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0144 fps 11 vertices 7612 desenho 925us, 322 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0145 fps 11 vertices 7612 desenho 891us, 345 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0146 fps 10 vertices 7612 desenho 942us, 412 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0147 fps 10 vertices 7612 desenho 947us, 439 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0148 fps 11 vertices 7612 desenho 882us, 456 soltos, 0 formas
-MONSTROS encontro_krakhul_onda 500 krakhul ato 2 vida 640/640 y 41 mar 63 custo 27us tick 20.6ms jogador 1882, 76, -63 vida 20
-MONSTROS encontro_krakhul_onda foto q0149 fps 11 vertices 7612 desenho 907us, 480 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0151 fps 11 vertices 7612 desenho 953us, 490 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0152 fps 10 vertices 7612 desenho 851us, 522 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0153 fps 10 vertices 7612 desenho 1217us, 528 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0155 fps 10 vertices 7612 desenho 943us, 538 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0156 fps 10 vertices 7612 desenho 901us, 537 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0157 fps 10 vertices 7612 desenho 927us, 533 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0158 fps 11 vertices 7612 desenho 937us, 528 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0159 fps 11 vertices 7612 desenho 896us, 524 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0160 fps 10 vertices 7612 desenho 936us, 510 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0161 fps 10 vertices 7612 desenho 949us, 510 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0162 fps 10 vertices 7612 desenho 1169us, 487 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0163 fps 11 vertices 7612 desenho 944us, 480 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0164 fps 11 vertices 7612 desenho 908us, 480 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0165 fps 11 vertices 7612 desenho 948us, 464 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0166 fps 11 vertices 7612 desenho 915us, 455 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0167 fps 11 vertices 7612 desenho 920us, 433 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0169 fps 11 vertices 7612 desenho 3952us, 407 soltos, 0 formas
-MONSTROS encontro_krakhul_onda braco: longship CHASE, gente 9, a 5 graus, agua 0.00, mar vivo 0.16
-MONSTROS encontro_krakhul_onda braco: fisher EVADE, gente 5, a 3 graus, agua 0.01, mar vivo -0.05
-MONSTROS encontro_krakhul_onda braco: skiff PATROL, gente 4, a 16 graus, agua 0.00, mar vivo -0.04
-MONSTROS encontro_krakhul_onda foto q0171 fps 9 vertices 7612 desenho 819us, 367 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0172 fps 11 vertices 7612 desenho 876us, 332 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0174 fps 11 vertices 7612 desenho 931us, 312 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0175 fps 10 vertices 7612 desenho 972us, 269 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0176 fps 10 vertices 7612 desenho 925us, 249 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0177 fps 10 vertices 7612 desenho 908us, 224 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0178 fps 11 vertices 7612 desenho 972us, 211 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0179 fps 11 vertices 7612 desenho 913us, 197 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0181 fps 11 vertices 7612 desenho 1051us, 185 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0183 fps 10 vertices 7612 desenho 920us, 162 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0185 fps 11 vertices 7612 desenho 937us, 148 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0186 fps 11 vertices 7612 desenho 991us, 146 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0187 fps 10 vertices 7612 desenho 863us, 144 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0188 fps 10 vertices 7612 desenho 937us, 141 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0189 fps 10 vertices 7612 desenho 951us, 131 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0190 fps 11 vertices 7612 desenho 943us, 135 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0191 fps 11 vertices 7612 desenho 879us, 134 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0192 fps 11 vertices 7612 desenho 787us, 136 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0194 fps 11 vertices 7612 desenho 902us, 138 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0196 fps 11 vertices 7612 desenho 997us, 129 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0197 fps 10 vertices 7612 desenho 942us, 137 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0199 fps 10 vertices 7612 desenho 790us, 140 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0200 fps 11 vertices 7612 desenho 908us, 146 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0202 fps 11 vertices 7612 desenho 955us, 144 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0203 fps 10 vertices 7612 desenho 1016us, 142 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0205 fps 10 vertices 7612 desenho 922us, 137 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0206 fps 10 vertices 7612 desenho 845us, 144 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0207 fps 10 vertices 7612 desenho 987us, 147 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0208 fps 10 vertices 7612 desenho 907us, 147 soltos, 0 formas
-MONSTROS encontro_krakhul_onda braco: longship ENGAGE, gente 9, a 2 graus, agua 0.00, mar vivo 0.10
-MONSTROS encontro_krakhul_onda braco: fisher EVADE, gente 5, a 6 graus, agua 0.01, mar vivo -0.11
-MONSTROS encontro_krakhul_onda braco: skiff PATROL, gente 4, a 23 graus, agua 0.00, mar vivo 0.07
-MONSTROS encontro_krakhul_onda foto q0209 fps 11 vertices 7612 desenho 976us, 149 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0210 fps 11 vertices 7612 desenho 884us, 145 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0211 fps 10 vertices 7612 desenho 954us, 139 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0212 fps 10 vertices 7612 desenho 940us, 132 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0214 fps 10 vertices 7612 desenho 2450us, 130 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0215 fps 11 vertices 7612 desenho 973us, 117 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0217 fps 11 vertices 7612 desenho 937us, 115 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0218 fps 10 vertices 7612 desenho 778us, 109 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0219 fps 10 vertices 7612 desenho 923us, 102 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0220 fps 10 vertices 7612 desenho 940us, 93 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0221 fps 11 vertices 7612 desenho 932us, 88 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0222 fps 11 vertices 7612 desenho 967us, 91 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0223 fps 10 vertices 7612 desenho 904us, 87 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0224 fps 10 vertices 7612 desenho 953us, 86 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0225 fps 10 vertices 7612 desenho 960us, 80 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0227 fps 10 vertices 7612 desenho 881us, 76 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0229 fps 10 vertices 7612 desenho 929us, 64 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0230 fps 11 vertices 7612 desenho 3940us, 57 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0231 fps 11 vertices 7612 desenho 949us, 60 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0232 fps 10 vertices 7612 desenho 949us, 60 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0233 fps 10 vertices 7612 desenho 921us, 66 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0234 fps 10 vertices 7612 desenho 899us, 64 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0235 fps 10 vertices 7612 desenho 930us, 66 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0237 fps 10 vertices 7612 desenho 940us, 71 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0238 fps 11 vertices 7612 desenho 929us, 75 soltos, 0 formas
-MONSTROS encontro_krakhul_onda foto q0239 fps 11 vertices 7612 desenho 822us, 80 soltos, 0 formas
-MONSTROS encontro_krakhul_onda braco: longship ENGAGE, gente 9, a 8 graus, agua 0.00, mar vivo 0.80
-MONSTROS encontro_krakhul_onda braco: fisher EVADE, gente 5, a 3 graus, agua 0.01, mar vivo -0.15
-MONSTROS encontro_krakhul_onda braco: skiff PATROL, gente 4, a 7 graus, agua 0.00, mar vivo -0.05
-MONSTROS encontro_krakhul_onda 600 krakhul ato 2 vida 640/640 y 41 mar 64 custo 3us tick 18.8ms jogador 1882, 76, -63 vida 20
-MONSTROS encontro_krakhul_onda depois: longship PATROL, gente 9, a 6 graus, agua 0.01, mar vivo 0.39
-MONSTROS encontro_krakhul_onda depois: fisher EVADE, gente 5, a -1 graus, agua 0.01, mar vivo 0.41
-MONSTROS encontro_krakhul_onda depois: skiff PATROL, gente 4, a 22 graus, agua 0.00, mar vivo 0.02
+MONSTROS encontro_krakhul_onda mar acordado em 47 tiques
+MONSTROS encontro_krakhul_onda 200 krakhul ato 0 vida 640/640 y 41 mar 64 custo 4us tick 40.1ms jogador 1882, 76, -63 vida 20
+MONSTROS encontro_krakhul_onda 300 krakhul ato 1 vida 640/640 y 41 mar 63 custo 10us tick 19.8ms jogador 1882, 76, -63 vida 20
+MONSTROS encontro_krakhul_onda foto q0000 fps 8 vertices 7612 desenho 1094us, 460 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0001 fps 8 vertices 7612 desenho 1079us, 441 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0002 fps 8 vertices 7612 desenho 1087us, 430 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0003 fps 8 vertices 7612 desenho 1091us, 411 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0004 fps 8 vertices 7612 desenho 1070us, 392 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0005 fps 8 vertices 7612 desenho 1869us, 375 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0006 fps 8 vertices 7612 desenho 1087us, 360 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0007 fps 9 vertices 7612 desenho 1114us, 345 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0008 fps 9 vertices 7612 desenho 995us, 338 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0009 fps 9 vertices 7612 desenho 1072us, 320 soltos, 0 formas
+MONSTROS encontro_krakhul_onda braco: longship ENGAGE, gente 9, a 9 graus, agua 0.00, mar vivo 0.24
+MONSTROS encontro_krakhul_onda braco: fisher EVADE, gente 5, a 6 graus, agua 0.01, mar vivo -0.19
+MONSTROS encontro_krakhul_onda braco: skiff PATROL, gente 4, a 8 graus, agua 0.00, mar vivo -0.05
+MONSTROS encontro_krakhul_onda foto q0010 fps 9 vertices 7612 desenho 1099us, 312 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0011 fps 9 vertices 7612 desenho 1082us, 294 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0012 fps 9 vertices 7612 desenho 1090us, 276 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0013 fps 9 vertices 7612 desenho 1076us, 259 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0014 fps 9 vertices 7612 desenho 1087us, 250 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0015 fps 9 vertices 7612 desenho 1070us, 235 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0016 fps 8 vertices 7612 desenho 1095us, 237 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0017 fps 8 vertices 7612 desenho 1053us, 230 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0018 fps 9 vertices 7612 desenho 1073us, 234 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0019 fps 9 vertices 7612 desenho 1069us, 233 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0020 fps 9 vertices 7612 desenho 1064us, 234 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0021 fps 9 vertices 7612 desenho 3850us, 244 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0022 fps 9 vertices 7612 desenho 1095us, 264 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0023 fps 9 vertices 7612 desenho 1086us, 284 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0024 fps 9 vertices 7612 desenho 1100us, 286 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0025 fps 8 vertices 7612 desenho 1093us, 281 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0026 fps 8 vertices 7612 desenho 1074us, 281 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0027 fps 7 vertices 7612 desenho 1131us, 289 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0028 fps 7 vertices 7612 desenho 1145us, 293 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0029 fps 7 vertices 7612 desenho 1073us, 294 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0030 fps 7 vertices 7612 desenho 1019us, 287 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0031 fps 9 vertices 7612 desenho 1110us, 285 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0032 fps 9 vertices 7612 desenho 1128us, 281 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0033 fps 8 vertices 7612 desenho 1181us, 278 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0034 fps 8 vertices 7612 desenho 1124us, 267 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0035 fps 8 vertices 7612 desenho 1125us, 259 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0036 fps 8 vertices 7612 desenho 4164us, 254 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0037 fps 9 vertices 7612 desenho 886us, 250 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0038 fps 9 vertices 7612 desenho 1105us, 241 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0039 fps 9 vertices 7612 desenho 1109us, 228 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0040 fps 9 vertices 7612 desenho 1133us, 224 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0041 fps 9 vertices 7612 desenho 1113us, 218 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0042 fps 9 vertices 7612 desenho 1102us, 210 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0043 fps 9 vertices 7612 desenho 1088us, 212 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0044 fps 9 vertices 7612 desenho 1036us, 201 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0045 fps 9 vertices 7612 desenho 1113us, 192 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0046 fps 7 vertices 7612 desenho 1111us, 192 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0047 fps 7 vertices 7612 desenho 1097us, 186 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0048 fps 7 vertices 7612 desenho 1124us, 177 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0049 fps 9 vertices 7612 desenho 1082us, 168 soltos, 0 formas
+MONSTROS encontro_krakhul_onda braco: longship CHASE, gente 9, a 10 graus, agua 0.00, mar vivo 0.11
+MONSTROS encontro_krakhul_onda braco: fisher EVADE, gente 5, a 5 graus, agua 0.01, mar vivo -0.22
+MONSTROS encontro_krakhul_onda braco: skiff PATROL, gente 4, a 7 graus, agua 0.00, mar vivo -0.13
+MONSTROS encontro_krakhul_onda 400 krakhul ato 2 vida 640/640 y 41 mar 63 custo 38us tick 18.1ms jogador 1882, 76, -63 vida 20
+MONSTROS encontro_krakhul_onda foto q0050 fps 9 vertices 7612 desenho 1128us, 167 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0051 fps 9 vertices 7612 desenho 1018us, 171 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0052 fps 8 vertices 7612 desenho 1149us, 165 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0053 fps 8 vertices 7612 desenho 4203us, 160 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0054 fps 8 vertices 7612 desenho 1094us, 149 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0055 fps 8 vertices 7612 desenho 1107us, 147 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0056 fps 8 vertices 7612 desenho 1096us, 146 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0057 fps 8 vertices 7612 desenho 1137us, 141 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0058 fps 9 vertices 7612 desenho 1116us, 140 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0059 fps 9 vertices 7612 desenho 4173us, 137 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0060 fps 7 vertices 7612 desenho 1184us, 137 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0061 fps 7 vertices 7612 desenho 1773us, 129 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0062 fps 7 vertices 7612 desenho 1082us, 125 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0063 fps 8 vertices 7612 desenho 4131us, 120 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0064 fps 8 vertices 7612 desenho 1099us, 117 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0065 fps 8 vertices 7612 desenho 986us, 117 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0066 fps 8 vertices 7612 desenho 1098us, 114 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0067 fps 9 vertices 7612 desenho 1089us, 112 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0068 fps 9 vertices 7612 desenho 1088us, 117 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0069 fps 9 vertices 7612 desenho 1080us, 124 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0070 fps 9 vertices 7612 desenho 1108us, 121 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0071 fps 9 vertices 7612 desenho 1090us, 121 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0072 fps 9 vertices 7612 desenho 1107us, 116 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0073 fps 7 vertices 7612 desenho 1140us, 116 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0074 fps 7 vertices 7612 desenho 1119us, 137 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0075 fps 7 vertices 7612 desenho 1119us, 159 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0076 fps 9 vertices 7612 desenho 1160us, 171 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0077 fps 9 vertices 7612 desenho 1145us, 189 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0078 fps 9 vertices 7612 desenho 1054us, 203 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0079 fps 9 vertices 7612 desenho 1018us, 229 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0080 fps 9 vertices 7612 desenho 4115us, 248 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0081 fps 9 vertices 7612 desenho 1067us, 278 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0082 fps 8 vertices 7612 desenho 1091us, 300 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0083 fps 8 vertices 7612 desenho 1075us, 322 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0084 fps 8 vertices 7612 desenho 1085us, 350 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0085 fps 8 vertices 7612 desenho 1077us, 371 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0086 fps 8 vertices 7612 desenho 1209us, 391 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0087 fps 8 vertices 7612 desenho 1095us, 412 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0088 fps 7 vertices 7612 desenho 1103us, 416 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0089 fps 7 vertices 7612 desenho 1111us, 425 soltos, 0 formas
+MONSTROS encontro_krakhul_onda braco: longship CHASE, gente 9, a 25 graus, agua 0.00, mar vivo 0.14
+MONSTROS encontro_krakhul_onda braco: fisher EVADE, gente 5, a 7 graus, agua 0.01, mar vivo -0.10
+MONSTROS encontro_krakhul_onda braco: skiff PATROL, gente 4, a 16 graus, agua 0.00, mar vivo -0.11
+MONSTROS encontro_krakhul_onda foto q0090 fps 8 vertices 7612 desenho 1091us, 425 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0091 fps 8 vertices 7612 desenho 1079us, 420 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0092 fps 8 vertices 7612 desenho 4132us, 416 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0093 fps 6 vertices 7612 desenho 1237us, 428 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0094 fps 6 vertices 7612 desenho 3853us, 422 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0095 fps 6 vertices 7612 desenho 1124us, 430 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0096 fps 8 vertices 7612 desenho 1143us, 429 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0097 fps 8 vertices 7612 desenho 1119us, 430 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0098 fps 8 vertices 7612 desenho 1130us, 412 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0099 fps 8 vertices 7612 desenho 1129us, 401 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0100 fps 9 vertices 7612 desenho 1152us, 389 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0101 fps 9 vertices 7612 desenho 1146us, 374 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0102 fps 9 vertices 7612 desenho 1088us, 355 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0103 fps 8 vertices 7612 desenho 1122us, 334 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0104 fps 8 vertices 7612 desenho 1140us, 311 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0105 fps 8 vertices 7612 desenho 1122us, 292 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0106 fps 8 vertices 7612 desenho 1644us, 275 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0107 fps 8 vertices 7612 desenho 1110us, 261 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0108 fps 8 vertices 7612 desenho 1229us, 245 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0109 fps 9 vertices 7612 desenho 1138us, 232 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0110 fps 9 vertices 7612 desenho 1138us, 220 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0111 fps 9 vertices 7612 desenho 1192us, 214 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0112 fps 7 vertices 7612 desenho 1154us, 199 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0113 fps 7 vertices 7612 desenho 1163us, 196 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0114 fps 7 vertices 7612 desenho 1162us, 193 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0115 fps 8 vertices 7612 desenho 1175us, 182 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0116 fps 8 vertices 7612 desenho 1151us, 167 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0117 fps 8 vertices 7612 desenho 1128us, 155 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0118 fps 9 vertices 7612 desenho 1192us, 153 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0119 fps 9 vertices 7612 desenho 1146us, 148 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0120 fps 9 vertices 7612 desenho 1163us, 142 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0121 fps 9 vertices 7612 desenho 1183us, 137 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0122 fps 9 vertices 7612 desenho 1384us, 128 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0123 fps 9 vertices 7612 desenho 1174us, 118 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0124 fps 9 vertices 7612 desenho 6608us, 116 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0125 fps 9 vertices 7612 desenho 3448us, 115 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0126 fps 9 vertices 7612 desenho 1086us, 115 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0127 fps 8 vertices 7612 desenho 1139us, 111 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0128 fps 8 vertices 7612 desenho 1104us, 106 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0129 fps 8 vertices 7612 desenho 1125us, 110 soltos, 0 formas
+MONSTROS encontro_krakhul_onda braco: longship CHASE, gente 9, a 8 graus, agua 0.00, mar vivo 0.26
+MONSTROS encontro_krakhul_onda braco: fisher EVADE, gente 5, a 3 graus, agua 0.01, mar vivo -0.49
+MONSTROS encontro_krakhul_onda braco: skiff PATROL, gente 4, a 5 graus, agua 0.00, mar vivo 0.48
+MONSTROS encontro_krakhul_onda foto q0130 fps 9 vertices 7612 desenho 1089us, 105 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0131 fps 9 vertices 7612 desenho 1128us, 110 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0132 fps 9 vertices 7612 desenho 1069us, 112 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0133 fps 9 vertices 7612 desenho 1087us, 116 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0134 fps 9 vertices 7612 desenho 1088us, 118 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0135 fps 9 vertices 7612 desenho 1079us, 123 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0136 fps 9 vertices 7612 desenho 1096us, 143 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0137 fps 9 vertices 7612 desenho 1150us, 162 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0138 fps 9 vertices 7612 desenho 1174us, 176 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0139 fps 9 vertices 7612 desenho 1081us, 197 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0140 fps 9 vertices 7612 desenho 1115us, 220 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0141 fps 9 vertices 7612 desenho 1039us, 246 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0142 fps 9 vertices 7612 desenho 1047us, 303 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0143 fps 9 vertices 7612 desenho 1067us, 324 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0144 fps 9 vertices 7612 desenho 1075us, 352 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0145 fps 9 vertices 7612 desenho 1078us, 381 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0146 fps 9 vertices 7612 desenho 1337us, 422 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0147 fps 9 vertices 7612 desenho 1089us, 442 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0148 fps 9 vertices 7612 desenho 1085us, 470 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0149 fps 9 vertices 7612 desenho 1114us, 490 soltos, 0 formas
+MONSTROS encontro_krakhul_onda 500 krakhul ato 2 vida 640/640 y 41 mar 63 custo 25us tick 19.0ms jogador 1882, 76, -63 vida 20
+MONSTROS encontro_krakhul_onda foto q0150 fps 8 vertices 7612 desenho 1086us, 513 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0151 fps 8 vertices 7612 desenho 1064us, 512 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0152 fps 8 vertices 7612 desenho 1149us, 515 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0153 fps 8 vertices 7612 desenho 1095us, 517 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0154 fps 9 vertices 7612 desenho 1113us, 509 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0155 fps 9 vertices 7612 desenho 1129us, 501 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0156 fps 9 vertices 7612 desenho 1099us, 504 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0157 fps 9 vertices 7612 desenho 1111us, 487 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0158 fps 9 vertices 7612 desenho 1141us, 476 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0159 fps 9 vertices 7612 desenho 1082us, 469 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0160 fps 9 vertices 7612 desenho 1106us, 459 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0161 fps 9 vertices 7612 desenho 1131us, 445 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0162 fps 9 vertices 7612 desenho 1118us, 429 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0163 fps 8 vertices 7612 desenho 1071us, 404 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0164 fps 8 vertices 7612 desenho 7200us, 397 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0165 fps 8 vertices 7612 desenho 1092us, 378 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0166 fps 9 vertices 7612 desenho 1108us, 357 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0167 fps 9 vertices 7612 desenho 1072us, 341 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0168 fps 9 vertices 7612 desenho 1073us, 333 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0169 fps 9 vertices 7612 desenho 1069us, 306 soltos, 0 formas
+MONSTROS encontro_krakhul_onda braco: longship CHASE, gente 9, a 1 graus, agua 0.00, mar vivo 0.35
+MONSTROS encontro_krakhul_onda braco: fisher EVADE, gente 5, a 3 graus, agua 0.01, mar vivo 0.08
+MONSTROS encontro_krakhul_onda braco: skiff PATROL, gente 4, a 9 graus, agua 0.00, mar vivo -0.20
+MONSTROS encontro_krakhul_onda foto q0170 fps 9 vertices 7612 desenho 1026us, 287 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0171 fps 9 vertices 7612 desenho 1084us, 269 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0172 fps 8 vertices 7612 desenho 1079us, 254 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0173 fps 8 vertices 7612 desenho 1295us, 244 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0174 fps 8 vertices 7612 desenho 1113us, 234 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0175 fps 8 vertices 7612 desenho 1113us, 221 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0176 fps 8 vertices 7612 desenho 1123us, 208 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0177 fps 8 vertices 7612 desenho 1121us, 195 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0178 fps 8 vertices 7612 desenho 1084us, 191 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0179 fps 8 vertices 7612 desenho 1122us, 191 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0180 fps 8 vertices 7612 desenho 1098us, 192 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0181 fps 9 vertices 7612 desenho 1063us, 184 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0182 fps 9 vertices 7612 desenho 1030us, 178 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0183 fps 9 vertices 7612 desenho 1088us, 180 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0184 fps 8 vertices 7612 desenho 1091us, 182 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0185 fps 8 vertices 7612 desenho 1098us, 175 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0186 fps 8 vertices 7612 desenho 1132us, 172 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0187 fps 9 vertices 7612 desenho 1092us, 170 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0188 fps 9 vertices 7612 desenho 1118us, 168 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0189 fps 9 vertices 7612 desenho 1135us, 163 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0190 fps 8 vertices 7612 desenho 6739us, 156 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0191 fps 8 vertices 7612 desenho 1088us, 155 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0192 fps 8 vertices 7612 desenho 1088us, 156 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0193 fps 9 vertices 7612 desenho 1175us, 162 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0194 fps 9 vertices 7612 desenho 1088us, 160 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0195 fps 9 vertices 7612 desenho 1118us, 161 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0196 fps 9 vertices 7612 desenho 1081us, 157 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0197 fps 9 vertices 7612 desenho 1094us, 153 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0198 fps 9 vertices 7612 desenho 1160us, 151 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0199 fps 8 vertices 7612 desenho 1165us, 146 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0200 fps 8 vertices 7612 desenho 1094us, 144 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0201 fps 8 vertices 7612 desenho 1148us, 141 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0202 fps 8 vertices 7612 desenho 1098us, 136 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0203 fps 8 vertices 7612 desenho 1100us, 137 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0204 fps 8 vertices 7612 desenho 1049us, 131 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0205 fps 9 vertices 7612 desenho 1102us, 126 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0206 fps 9 vertices 7612 desenho 1121us, 121 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0207 fps 9 vertices 7612 desenho 1084us, 119 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0208 fps 9 vertices 7612 desenho 1094us, 114 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0209 fps 9 vertices 7612 desenho 1152us, 119 soltos, 0 formas
+MONSTROS encontro_krakhul_onda braco: longship ENGAGE, gente 9, a 3 graus, agua 0.00, mar vivo 0.67
+MONSTROS encontro_krakhul_onda braco: fisher EVADE, gente 5, a 5 graus, agua 0.01, mar vivo -0.10
+MONSTROS encontro_krakhul_onda braco: skiff PATROL, gente 4, a 9 graus, agua 0.00, mar vivo -0.15
+MONSTROS encontro_krakhul_onda foto q0210 fps 9 vertices 7612 desenho 1111us, 112 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0211 fps 8 vertices 7612 desenho 1106us, 106 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0212 fps 8 vertices 7612 desenho 990us, 100 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0213 fps 8 vertices 7612 desenho 1117us, 94 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0214 fps 9 vertices 7612 desenho 1269us, 96 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0215 fps 9 vertices 7612 desenho 1124us, 93 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0216 fps 9 vertices 7612 desenho 1070us, 89 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0217 fps 9 vertices 7612 desenho 1091us, 87 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0218 fps 9 vertices 7612 desenho 1147us, 83 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0219 fps 9 vertices 7612 desenho 1076us, 80 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0220 fps 8 vertices 7612 desenho 1066us, 74 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0221 fps 8 vertices 7612 desenho 1090us, 77 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0222 fps 8 vertices 7612 desenho 1080us, 74 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0223 fps 8 vertices 7612 desenho 1090us, 76 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0224 fps 8 vertices 7612 desenho 1003us, 81 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0225 fps 8 vertices 7612 desenho 1099us, 80 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0226 fps 9 vertices 7612 desenho 1025us, 76 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0227 fps 9 vertices 7612 desenho 1066us, 77 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0228 fps 9 vertices 7612 desenho 1105us, 74 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0229 fps 9 vertices 7612 desenho 1081us, 74 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0230 fps 9 vertices 7612 desenho 1097us, 71 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0231 fps 9 vertices 7612 desenho 1100us, 72 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0232 fps 9 vertices 7612 desenho 1081us, 73 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0233 fps 9 vertices 7612 desenho 1078us, 76 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0234 fps 8 vertices 7612 desenho 4027us, 76 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0235 fps 8 vertices 7612 desenho 1131us, 79 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0236 fps 8 vertices 7612 desenho 1104us, 77 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0237 fps 8 vertices 7612 desenho 1088us, 74 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0238 fps 10 vertices 7612 desenho 1079us, 72 soltos, 0 formas
+MONSTROS encontro_krakhul_onda foto q0239 fps 10 vertices 7612 desenho 1080us, 69 soltos, 0 formas
+MONSTROS encontro_krakhul_onda braco: longship ENGAGE, gente 9, a 7 graus, agua 0.00, mar vivo 1.09
+MONSTROS encontro_krakhul_onda braco: fisher EVADE, gente 5, a 5 graus, agua 0.01, mar vivo -0.17
+MONSTROS encontro_krakhul_onda braco: skiff PATROL, gente 4, a 11 graus, agua 0.00, mar vivo -0.11
+MONSTROS encontro_krakhul_onda 600 krakhul ato 2 vida 640/640 y 41 mar 63 custo 13us tick 18.0ms jogador 1882, 76, -63 vida 20
+MONSTROS encontro_krakhul_onda depois: longship PATROL, gente 9, a 2 graus, agua 0.00, mar vivo 0.84
+MONSTROS encontro_krakhul_onda depois: fisher EVADE, gente 5, a -1 graus, agua 0.01, mar vivo 0.26
+MONSTROS encontro_krakhul_onda depois: skiff PATROL, gente 4, a 13 graus, agua 0.00, mar vivo -0.26
 MONSTROS encontro_krakhul_onda PASS os navios seguem inteiros ao lado do Krakhul ([PATROL, EVADE, PATROL])
-MONSTROS encontro_krakhul_onda 700 krakhul ato 2 vida 640/640 y 41 mar 64 custo 2us tick 15.6ms jogador 1882, 76, -63 vida 20
+MONSTROS encontro_krakhul_onda 700 krakhul ato 2 vida 640/640 y 41 mar 65 custo 14us tick 18.6ms jogador 1882, 76, -63 vida 20
