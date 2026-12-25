@@ -1,0 +1,116 @@
+[05:03:26] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
+[05:03:26] [main/WARN] [mixin/]: Error loading class: rbasamoyai/createbigcannons/munitions/autocannon/AbstractAutocannonProjectile (java.lang.ClassNotFoundException: rbasamoyai.createbigcannons.munitions.autocannon.AbstractAutocannonProjectile)
+[05:03:26] [main/WARN] [mixin/]: Error loading class: rbasamoyai/createbigcannons/munitions/big_cannon/AbstractBigCannonProjectile (java.lang.ClassNotFoundException: rbasamoyai.createbigcannons.munitions.big_cannon.AbstractBigCannonProjectile)
+[05:03:26] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[05:03:26] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
+[05:03:26] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
+[05:03:26] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
+[05:03:26] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
+[05:03:26] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
+[05:03:26] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
+[05:03:26] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
+[05:03:26] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
+[05:03:26] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[05:03:39] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+SEA_BERTHS [BlockPos{x=570, y=65, z=1}, BlockPos{x=426, y=65, z=-143}, BlockPos{x=378, y=65, z=-191}, BlockPos{x=426, y=65, z=-191}, BlockPos{x=474, y=65, z=-191}, BlockPos{x=330, y=65, z=-239}, BlockPos{x=330, y=65, z=-191}, BlockPos{x=330, y=65, z=-143}, BlockPos{x=330, y=65, z=-47}]
+SEA_LAUNCH raft blocks=15 mass=7.5
+SEA_LAUNCH anchored blocks=270 mass=135.5
+SEA_LAUNCH heavy blocks=1371 mass=2742.0
+SEA_LAUNCH slabs blocks=235 mass=58.75
+SEA_LAUNCH calm blocks=167 mass=41.75
+SEA_ANCHOR Anchor connected below the capstan
+SEA_ROPE t=80 RAISED rope=1.00 depth=65.5 horizontal=451.2 capstan=424 -156
+SEA_ROPE t=120 RAISED rope=1.00 depth=65.6 horizontal=450.9 capstan=423 -157
+SEA_ROPE t=160 DRAGGING rope=20.50 depth=13.8 horizontal=1.2 capstan=422 -158
+SEA_FPS t=188 fps=10
+SEA_ROPE t=200 DRAGGING rope=20.50 depth=13.5 horizontal=1.4 capstan=421 -159
+SEA_FPS t=216 fps=9
+SEA_ROPE t=240 DRAGGING rope=20.50 depth=14.5 horizontal=2.1 capstan=421 -160
+SEA_ROPE t=280 GROUNDED rope=20.50 depth=14.8 horizontal=3.2 capstan=419 -160
+SEA_FPS t=286 fps=6
+SEA_ROPE t=320 GROUNDED rope=20.50 depth=14.4 horizontal=4.7 capstan=418 -161
+SEA_ROPE t=360 GROUNDED rope=20.50 depth=14.5 horizontal=5.8 capstan=418 -162
+SEA_FPS t=362 fps=9
+SEA_PROBE t=362 flood=0.000 points=440 wet=0 drawn=0
+SEA_TOPS t=362 rebuilt=0 calm=2682
+SEA_FPS t=368 fps=8
+SEA_PROBE t=368 flood=0.000 points=440 wet=0 drawn=0
+SEA_TOPS t=368 rebuilt=0 calm=2622
+SEA_FPS t=374 fps=8
+SEA_PROBE t=374 flood=0.000 points=440 wet=0 drawn=0
+SEA_TOPS t=374 rebuilt=0 calm=2622
+SEA_FPS t=392 fps=9
+SEA_PROBE t=392 flood=0.000 points=440 wet=0 drawn=0
+SEA_TOPS t=392 rebuilt=0 calm=2622
+SEA_FPS t=398 fps=9
+SEA_PROBE t=398 flood=0.000 points=440 wet=0 drawn=0
+SEA_TOPS t=398 rebuilt=0 calm=2622
+SEA_ROPE t=400 GROUNDED rope=20.50 depth=15.2 horizontal=8.2 capstan=416 -164
+SEA_FPS t=404 fps=9
+SEA_PROBE t=404 flood=0.000 points=440 wet=0 drawn=0
+SEA_TOPS t=404 rebuilt=0 calm=2622
+SEA_FPS t=410 fps=11
+SEA_PROBE t=410 flood=0.000 points=440 wet=0 drawn=0
+SEA_TOPS t=410 rebuilt=0 calm=2622
+SEA_FPS t=416 fps=11
+SEA_PROBE t=416 flood=0.000 points=440 wet=0 drawn=0
+SEA_TOPS t=416 rebuilt=0 calm=2622
+SEA_FPS t=426 fps=11
+SEA_PROBE t=426 flood=0.000 points=440 wet=0 drawn=0
+SEA_TOPS t=426 rebuilt=0 calm=2625
+SEA_FPS t=432 fps=13
+SEA_PROBE t=432 flood=0.000 points=216 wet=0 drawn=0
+SEA_TOPS t=432 rebuilt=0 calm=2544
+SEA_FPS t=438 fps=13
+SEA_PROBE t=438 flood=0.000 points=216 wet=0 drawn=0
+SEA_TOPS t=438 rebuilt=0 calm=2544
+SEA_ROPE t=440 GROUNDED rope=20.50 depth=14.5 horizontal=8.7 capstan=416 -164
+SEA_FPS t=450 fps=12
+SEA_PROBE t=450 flood=0.000 points=216 wet=0 drawn=0
+SEA_TOPS t=450 rebuilt=1 calm=2544
+SEA_FPS t=456 fps=12
+SEA_PROBE t=456 flood=0.000 points=216 wet=0 drawn=0
+SEA_TOPS t=456 rebuilt=1 calm=2544
+SEA_FPS t=474 fps=12
+SEA_PROBE t=474 flood=0.000 points=216 wet=0 drawn=0
+SEA_TOPS t=474 rebuilt=1 calm=2687
+SEA_ROPE t=480 GROUNDED rope=20.50 depth=14.5 horizontal=10.3 capstan=414 -165
+SEA_FPS t=486 fps=12
+SEA_PROBE t=486 flood=0.000 points=216 wet=0 drawn=0
+SEA_TOPS t=486 rebuilt=1 calm=2856
+SEA_FPS t=496 fps=13
+SEA_PROBE t=496 flood=0.000 points=216 wet=0 drawn=0
+SEA_TOPS t=496 rebuilt=1 calm=2856
+SEA_ROPE t=520 GROUNDED rope=20.50 depth=14.6 horizontal=10.3 capstan=414 -165
+SEA_FPS t=538 fps=14
+SEA_ROPE t=560 GROUNDED rope=20.50 depth=14.6 horizontal=11.9 capstan=413 -166
+SEA_FPS t=566 fps=11
+SEA_ROPE t=600 GROUNDED rope=20.50 depth=15.2 horizontal=12.6 capstan=412 -166
+SEA_FPS t=608 fps=7
+SEA_FPS t=636 fps=14
+SEA_ROPE t=640 GROUNDED rope=20.50 depth=14.4 horizontal=13.4 capstan=411 -166
+SEA_FPS t=678 fps=19
+SEA_ROPE t=680 GROUNDED rope=20.50 depth=15.2 horizontal=15.0 capstan=410 -167
+SEA_FPS t=706 fps=21
+SEA_ROPE t=720 GROUNDED rope=20.50 depth=14.2 horizontal=14.7 capstan=410 -166
+SEA_FPS t=748 fps=20
+SEA_ROPE t=760 GROUNDED rope=20.50 depth=15.3 horizontal=15.6 capstan=409 -166
+SEA_FPS t=776 fps=20
+SEA_ROPE t=800 GROUNDED rope=20.50 depth=14.3 horizontal=15.4 capstan=408 -165
+SEA_RESULT raft blocks=15 mass=7.5 y=62.84..63.24 tilt=6.3 drift=0.15 current=0.18 flood=0.00
+SEA_OPENINGS raft {}
+SEA_COST raft median=0.004 p95=0.006 max=0.033
+SEA_RESULT anchored blocks=270 mass=135.5 y=63.57..64.48 tilt=12.4 drift=0.95 current=1.10 flood=0.00
+SEA_OPENINGS anchored {y=4 up=65}
+SEA_COST anchored median=0.052 p95=0.092 max=0.391
+SEA_RESULT heavy blocks=1371 mass=2742.0 y=61.66..61.87 tilt=2.5 drift=1.15 current=1.09 flood=0.00
+SEA_OPENINGS heavy {y=7 up=507}
+SEA_COST heavy median=0.181 p95=0.501 max=0.830
+SEA_RESULT slabs blocks=235 mass=58.8 y=64.01..65.68 tilt=21.2 drift=1.08 current=1.08 flood=0.00
+SEA_OPENINGS slabs {y=4 up=55}
+SEA_COST slabs median=0.009 p95=0.014 max=0.528
+SEA_RESULT calm blocks=167 mass=41.8 y=64.23..64.54 tilt=4.8 drift=0.02 current=0.00 flood=0.00
+SEA_OPENINGS calm {y=4 up=27}
+SEA_COST calm median=0.051 p95=0.066 max=0.509
+SEA_PIER under=63.369 floor=65 open=63.299
+SEA_TICK ms=13.77
