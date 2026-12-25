@@ -6,6 +6,7 @@
 #   ajuste/nada:navios         com ensaio/ajustes/nada.toml
 #   sem:rota                   só sem o Calmaria
 #   novo:navios                com o Calmaria e o Sable de ensaio/SABLE no lugar do 2.0.5
+#   junto:navios               sem o Calmaria e com ele, os dois ao lado dos mods de ensaio/VIZINHOS
 #   cliente:frota[/FRACO]      a bancada de cliente do Sable Seas (branch leve, versão de ensaio/CLIENTE), sem o Calmaria e com ele
 set -uo pipefail
 JOB=$1 kind=${1%%:*} what=
@@ -52,13 +53,14 @@ roda() { # nome, opções
     grep -qE 'was not found in any of the following sources|Could not (GET|HEAD|resolve|download)' "out/$name.log" || break
     sleep $((try*20))
   done
-  grep -hE 'CALMA|FAIL|LogTestReporter|error:|^exit|Exception|Caused by|at com.toin.calmaria|tests? (passed|failed)' "out/$name.log" | cut -c1-3000 > "out/$name.txt"
+  grep -hE 'CALMA|CalmariaMod|FAIL|LogTestReporter|error:|^exit|Exception|Caused by|at com.toin.calmaria|tests? (passed|failed)' "out/$name.log" | cut -c1-3000 > "out/$name.txt"
   find mar -maxdepth 6 \( -path '*crash-reports*.txt' -o -name 'hs_err*.log' \) -exec cp {} out/ \; 2>/dev/null
 }
 case "$kind" in
   par) roda sem -Pjar=nao; roda com ;;
   com) roda com ;;
   sem) roda sem -Pjar=nao ;;
+  junto) mkdir -p "$here/vizinhos"; while read -r url; do curl -fsSL --retry 5 -o "$here/vizinhos/$(basename "$url")" "$url" || exit 1; done < ensaio/VIZINHOS; roda sem -Pjar=nao "-Pextra=$here/vizinhos"; roda com "-Pextra=$here/vizinhos" ;;
   novo) curl -fsSL --retry 5 -o "$here/out/sable-novo.jar" "$(cat ensaio/SABLE)" && mkdir -p "$here/novo" && mv "$here/out/sable-novo.jar" "$here/novo/sable-neoforge-novo.jar" && roda sem -Pjar=nao "-Psable=$here/novo/sable-neoforge-novo.jar" && roda com "-Psable=$here/novo/sable-neoforge-novo.jar" ;;
   ajuste/*) roda "${kind#*/}" "-Pajustes=$here/ensaio/ajustes/${kind#*/}.toml" ;;
   *) echo "trabalho desconhecido: $JOB"; exit 1 ;;

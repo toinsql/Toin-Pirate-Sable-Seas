@@ -61,6 +61,7 @@ public final class RestKeeper {
     private record Joint(ServerSubLevel a,ServerSubLevel b,PhysicsConstraintHandle handle) {}
     private int resting;
     private boolean own;
+    private static boolean foreign;
     private final double[] sea=new double[3];
 
     private RestKeeper(ServerLevel level) { this.level=level; }
@@ -154,6 +155,11 @@ public final class RestKeeper {
 
     // ------------------------------------------------------------ once per tick, before Sable's physics
     public void tick(ServerSubLevelContainer container,PhysicsPipeline pipeline) {
+        if(!(pipeline instanceof SeaPipeline)) {
+            // World Engine and the like bring an engine of their own. Nobody there would know that a ship rests.
+            if(!foreign) { foreign=true; CalmariaMod.LOG.info("Outro mod trocou o motor de física do Sable ({}). Navio parado não dorme e a água fica com ele; o resto do Calmaria segue valendo.",pipeline.getClass().getSimpleName()); }
+            return;
+        }
         if(!Settings.rest()) { if(resting>0) for(var b:List.copyOf(berths.values())) rouse(b,"desligado"); return; }
         long now=level.getGameTime();
         if(now%40==0) joints.removeIf(j->j.a!=null && j.a.isRemoved() || j.b!=null && j.b.isRemoved() || !j.handle.isValid());
