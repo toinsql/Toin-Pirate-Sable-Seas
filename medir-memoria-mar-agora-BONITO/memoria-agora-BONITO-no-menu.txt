@@ -1,0 +1,198 @@
+CLASSES (maiores)
+   234824 KB   1076576 vetor tipo 8
+   143409 KB   1287784 [Ljava.lang.Object;
+    65215 KB    417016 vetor tipo 10
+    27080 KB    924358 java.lang.String
+    24476 KB    569624 java.util.HashMap$Node
+    21116 KB    317992 it.unimi.dsi.fastutil.longs.Long2ObjectArrayMap
+    21055 KB    673775 net.minecraft.client.renderer.block.model.multipart.KeyValueCondition$$Lambda+0x00007f28a5a6b888
+    20323 KB    650341 com.google.common.collect.ImmutableMapEntry
+    17677 KB    291970 net.minecraft.client.renderer.block.model.BakedQuad
+    17512 KB     60928 [Ljava.util.HashMap$Node;
+    16820 KB    287062 net.minecraft.world.phys.shapes.SubShape
+    16596 KB    531102 java.util.ArrayList
+    16293 KB    695197 java.util.Optional
+    15698 KB    287062 net.minecraft.world.phys.shapes.SliceShape
+    12713 KB    406841 org.apache.commons.lang3.tuple.ImmutablePair
+    12641 KB    109551 vetor tipo 7
+    12162 KB     32852 vetor tipo 6
+    11646 KB    134553 [Lcom.google.common.collect.ImmutableMapEntry;
+    10841 KB    185035 java.util.LinkedHashMap$Entry
+    10717 KB     67747 net.minecraft.world.level.block.state.BlockState
+    10483 KB    268381 com.google.common.collect.ImmutableMapEntry$NonTerminalImmutableMapEntry
+     9454 KB     49949 vetor tipo 11
+     8862 KB    133464 com.google.common.collect.RegularImmutableMap
+     8759 KB    132635 [Ljava.util.Map$Entry;
+     6614 KB    105838 java.util.HashMap
+     6134 KB    128194 jdk.nio.zipfs.ZipFileSystem$IndexNode
+     5791 KB     67392 com.google.common.collect.ArrayTable
+     5505 KB    113320 vetor tipo 9
+     4522 KB     68105 it.unimi.dsi.fastutil.objects.Reference2ObjectArrayMap
+     3999 KB     60222 it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap
+     3890 KB     48579 org.spongepowered.asm.mixin.transformer.ClassInfo$Method
+     3886 KB    124370 net.minecraft.client.gui.font.providers.UnihexProvider$Glyph
+     3867 KB     61723 [Lnet.minecraft.world.phys.shapes.VoxelShape;
+     3786 KB     67393 [[Ljava.lang.Object;
+     3579 KB     83310 java.util.concurrent.ConcurrentHashMap$Node
+     3505 KB    149576 com.google.common.collect.RegularImmutableList
+     3471 KB     40401 org.objectweb.asm.Label
+     3366 KB    107734 net.minecraft.resources.ResourceLocation
+     3303 KB    140929 net.minecraft.client.renderer.block.model.multipart.AndCondition$$Lambda+0x00007f28a5a6bd28
+     3242 KB     37310 it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap
+     3231 KB     37183 it.unimi.dsi.fastutil.objects.Reference2ReferenceOpenHashMap
+     3160 KB     67433 net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase$Cache
+     3085 KB     37169 net.minecraft.client.resources.model.MultiPartBakedModel
+     3055 KB     52149 org.objectweb.asm.tree.VarInsnNode
+     2648 KB    112982 net.minecraft.client.gui.font.providers.UnihexProvider$ShortContents
+DONOS dos vetores primitivos
+   139566 KB        49 jdk.nio.zipfs.ByteArrayChannel.buf
+    44161 KB    924358 java.lang.String.value
+    41058 KB    291970 net.minecraft.client.renderer.block.model.BakedQuad.vertices
+    13010 KB       154 jdk.nio.zipfs.ZipFileSystem.cen
+    10240 KB         1 net.minecraft.util.MemoryReserve.reserve (static)
+     9428 KB    128194 jdk.nio.zipfs.ZipFileSystem$IndexNode.name
+     8192 KB         2 io.netty.buffer.PoolChunk.memory
+     6370 KB        95 java.util.zip.ZipFile$Source.cen
+     6272 KB     19806 [[D
+     5296 KB    112982 net.minecraft.client.gui.font.providers.UnihexProvider$ShortContents.contents
+     4968 KB    317992 it.unimi.dsi.fastutil.longs.Long2ObjectArrayMap.key
+     4625 KB     89524 it.unimi.dsi.fastutil.doubles.DoubleArrayList.a
+     2832 KB      4576 net.minecraft.util.SimpleBitStorage.data
+     2238 KB     67433 net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase$Cache.faceSturdy
+     1871 KB       139 it.unimi.dsi.fastutil.ints.IntArrayList.a
+     1782 KB     37146 java.util.BitSet.words
+     1536 KB         3 com.toin.piratesableseas.client.ShoreFoamStabilizer.times
+     1536 KB         3 com.toin.piratesableseas.client.ShoreFoamStabilizer.keys
+     1406 KB         1 com.toin.piratesableseas.client.SurfRenderer.nearNormal (static)
+     1204 KB     44048 [[I
+     1042 KB     14714 org.objectweb.asm.Frame.inputLocals
+      987 KB     31586 net.minecraft.client.renderer.block.model.BlockFaceUV.uvs
+      939 KB       381 [[F
+      840 KB       417 net.minecraft.world.level.chunk.DataLayer.data
+      768 KB         3 com.toin.piratesableseas.client.ShoreFoamStabilizer.values
+      740 KB        95 java.util.zip.ZipFile$Source.entries
+      714 KB        36 java.nio.HeapByteBuffer.hb
+      693 KB     12621 org.objectweb.asm.Frame.outputStack
+      678 KB       258 it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap.value
+      609 KB       380 it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap.value
+      476 KB      4191 sun.nio.fs.UnixPath.path
+      468 KB         1 com.toin.piratesableseas.client.SurfRenderer.tint (static)
+      468 KB         1 com.toin.piratesableseas.surf.SurfMesher.glow
+      468 KB         1 com.toin.piratesableseas.surf.SurfMesher.alpha
+      468 KB         1 com.toin.piratesableseas.surf.SurfMesher.z
+      468 KB         1 com.toin.piratesableseas.surf.SurfMesher.y
+      468 KB         1 com.toin.piratesableseas.surf.SurfMesher.x
+      468 KB         1 com.toin.piratesableseas.surf.SurfMesher.v
+      468 KB         1 com.toin.piratesableseas.surf.SurfMesher.u
+      468 KB         1 com.toin.piratesableseas.client.SurfRenderer.coat (static)
+      468 KB         1 com.toin.piratesableseas.client.SurfRenderer.nearSlice (static)
+      468 KB         1 com.toin.piratesableseas.surf.SurfMesher.shade
+      468 KB         1 com.toin.piratesableseas.surf.SurfMesher.foam
+      467 KB      2300 net.caffeinemc.mods.sodium.client.render.immediate.model.ModelCuboid.textures
+      438 KB     14685 net.minecraft.util.CubicSpline$Multipoint.derivatives
+      438 KB     14685 net.minecraft.util.CubicSpline$Multipoint.locations
+      355 KB     11388 net.minecraft.client.gui.font.providers.UnihexProvider$ByteContents.contents
+      352 KB        11 net.minecraft.world.level.biome.Biome$1.key
+      352 KB        11 net.minecraft.world.level.biome.Biome$1.link
+      350 KB      4125 org.objectweb.asm.Frame.outputLocals
+      297 KB       120 net.minecraft.world.level.levelgen.Aquifer$NoiseBasedAquifer.aquiferLocationCache
+      265 KB       786 it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap.link
+      265 KB       786 it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap.key
+      256 KB         1 net.minecraft.util.Mth.SIN (static)
+      256 KB         1 com.toin.piratesableseas.client.TrailField.white
+      256 KB         1 com.toin.piratesableseas.client.TrailField.air
+      256 KB         1 net.minecraft.world.level.GrassColor.pixels (static)
+      256 KB         1 net.minecraft.world.level.FoliageColor.pixels (static)
+      251 KB      2300 net.caffeinemc.mods.sodium.client.render.immediate.model.ModelCuboid.positions
+      245 KB     14714 org.objectweb.asm.Frame.inputStack
+      220 KB       250 net.minecraft.client.renderer.GameRenderer$1$$Lambda+0x00007f28a5a2a238.arg$1
+      207 KB       298 it.unimi.dsi.fastutil.shorts.ShortArrayList.a
+      192 KB       130 it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap.key
+      192 KB         3 com.toin.piratesableseas.client.ShoreFoamStabilizer.occupied
+      176 KB        11 net.minecraft.world.level.biome.Biome$1.value
+      170 KB       640 net.minecraft.world.level.levelgen.synth.ImprovedNoise.p
+      153 KB       604 java.util.concurrent.ConcurrentHashMap$Node.val
+      143 KB       524 net.minecraft.world.level.lighting.LeveledPriorityQueue$1.key
+      143 KB       524 net.minecraft.world.level.lighting.LeveledPriorityQueue$1.link
+      131 KB       121 sun.security.x509.X509CertImpl.signedCert
+DO MOD
+        8 KB       124 com.toin.piratesableseas.crew.ShipDefinition$Hand
+        3 KB        31 com.toin.piratesableseas.navigation.RigBlock
+        3 KB        98 com.toin.piratesableseas.crew.ShipDefinition$Post
+        2 KB        27 com.toin.piratesableseas.crew.ShipDefinition
+        2 KB        32 com.toin.piratesableseas.crew.ShipDefinition$Spawn
+        2 KB        16 com.toin.piratesableseas.ocean.WaveOctave
+        1 KB        28 com.toin.piratesableseas.crew.ShipDefinition$Behavior
+        1 KB        80 com.toin.piratesableseas.navigation.NavigationPonder$$Lambda+0x00007f28a5aeef28
+        1 KB        27 com.toin.piratesableseas.crew.ShipDefinition$Model
+        1 KB        24 com.toin.piratesableseas.giants.Kind
+        1 KB        28 com.toin.piratesableseas.crew.ShipDefinition$Handling
+        1 KB        56 com.toin.piratesableseas.registry.ShipSection$$Lambda+0x00007f28a5409840
+        1 KB        31 com.toin.piratesableseas.navigation.Rig
+        1 KB        15 com.toin.piratesableseas.giants.Trophies$Trophy
+        0 KB        24 com.toin.piratesableseas.giants.Kind$$Lambda+0x00007f28a5375410
+        0 KB        24 com.toin.piratesableseas.client.giants.GiantRenderer
+        0 KB        28 com.toin.piratesableseas.crew.ShipDefinition$Allegiance
+        0 KB         9 com.toin.piratesableseas.crew.ShipDefinition$Gunnery
+        0 KB        24 com.toin.piratesableseas.giants.Kind$$Lambda+0x00007f28a56fd860
+        0 KB        27 com.toin.piratesableseas.crew.ShipDefinition$Variant
+        0 KB        31 com.toin.piratesableseas.navigation.RigPlacement
+        0 KB        31 com.toin.piratesableseas.navigation.Rig$$Lambda+0x00007f28a531d918
+        0 KB        31 com.toin.piratesableseas.navigation.Rig$$Lambda+0x00007f28a5317a60
+        0 KB        16 com.toin.piratesableseas.hull.HullQuadClip$Polygons
+        0 KB        15 com.toin.piratesableseas.giants.Trophies$$Lambda+0x00007f28a53df918
+        0 KB        28 com.toin.piratesableseas.giants.GiantSounds$$Lambda+0x00007f28a53e3658
+        0 KB        21 com.toin.piratesableseas.crew.Habits$Entry
+        0 KB        16 com.toin.piratesableseas.crew.Habits$Kind
+        0 KB        12 com.toin.piratesableseas.giants.event.SeaEvents$Type
+        0 KB        11 com.toin.piratesableseas.client.SurfLooks$Rule
+        0 KB         6 com.toin.piratesableseas.ocean.OceanConfig$Preset
+        0 KB        24 [Lcom.toin.piratesableseas.giants.Kind;
+        0 KB         8 com.toin.piratesableseas.hull.HullQuadClip
+        0 KB         2 [Lcom.toin.piratesableseas.navigation.Rig;
+        0 KB        21 com.toin.piratesableseas.registry.ModSounds$$Lambda+0x00007f28a5401470
+        0 KB         7 com.toin.piratesableseas.surf.SurfTrain
+        0 KB         4 com.toin.piratesableseas.hull.NavalParts$Panel
+        0 KB        17 com.toin.piratesableseas.water.WaterTouch$Touch
+        0 KB         1 com.toin.piratesableseas.surf.SurfMesher
+        0 KB        11 com.toin.piratesableseas.crew.Social$Manner
+     1536 KB         3 vetor de com.toin.piratesableseas.client.ShoreFoamStabilizer.times
+     1536 KB         3 vetor de com.toin.piratesableseas.client.ShoreFoamStabilizer.keys
+     1406 KB         1 vetor de com.toin.piratesableseas.client.SurfRenderer.nearNormal (static)
+      768 KB         3 vetor de com.toin.piratesableseas.client.ShoreFoamStabilizer.values
+      468 KB         1 vetor de com.toin.piratesableseas.client.SurfRenderer.tint (static)
+      468 KB         1 vetor de com.toin.piratesableseas.surf.SurfMesher.glow
+      468 KB         1 vetor de com.toin.piratesableseas.surf.SurfMesher.alpha
+      468 KB         1 vetor de com.toin.piratesableseas.surf.SurfMesher.z
+      468 KB         1 vetor de com.toin.piratesableseas.surf.SurfMesher.y
+      468 KB         1 vetor de com.toin.piratesableseas.surf.SurfMesher.x
+      468 KB         1 vetor de com.toin.piratesableseas.surf.SurfMesher.v
+      468 KB         1 vetor de com.toin.piratesableseas.surf.SurfMesher.u
+      468 KB         1 vetor de com.toin.piratesableseas.client.SurfRenderer.coat (static)
+      468 KB         1 vetor de com.toin.piratesableseas.client.SurfRenderer.nearSlice (static)
+      468 KB         1 vetor de com.toin.piratesableseas.surf.SurfMesher.shade
+      468 KB         1 vetor de com.toin.piratesableseas.surf.SurfMesher.foam
+      256 KB         1 vetor de com.toin.piratesableseas.client.TrailField.white
+      256 KB         1 vetor de com.toin.piratesableseas.client.TrailField.air
+      192 KB         3 vetor de com.toin.piratesableseas.client.ShoreFoamStabilizer.occupied
+      117 KB         1 vetor de com.toin.piratesableseas.client.SurfRenderer.nearPoint (static)
+      117 KB         1 vetor de com.toin.piratesableseas.surf.SurfMesher.veilX
+      117 KB         1 vetor de com.toin.piratesableseas.surf.SurfMesher.veilY
+      117 KB         1 vetor de com.toin.piratesableseas.surf.SurfMesher.veilZ
+      117 KB         1 vetor de com.toin.piratesableseas.surf.SurfMesher.veilU
+      117 KB         1 vetor de com.toin.piratesableseas.surf.SurfMesher.veilV
+      117 KB         1 vetor de com.toin.piratesableseas.surf.SurfMesher.veilA
+       93 KB         1 vetor de com.toin.piratesableseas.surf.SurfMesher.foamA
+       93 KB         1 vetor de com.toin.piratesableseas.surf.SurfMesher.foamZ
+       93 KB         1 vetor de com.toin.piratesableseas.surf.SurfMesher.foamU
+       93 KB         1 vetor de com.toin.piratesableseas.surf.SurfMesher.foamY
+       93 KB         1 vetor de com.toin.piratesableseas.surf.SurfMesher.foamX
+       93 KB         1 vetor de com.toin.piratesableseas.surf.SurfMesher.foamV
+       69 KB         3 vetor de com.toin.piratesableseas.client.OceanSeam.height
+       69 KB         3 vetor de com.toin.piratesableseas.client.OceanSeam.green
+       69 KB         3 vetor de com.toin.piratesableseas.client.OceanSeam.blue
+       69 KB         3 vetor de com.toin.piratesableseas.client.FoamSurfaceNormals.dz
+       69 KB         3 vetor de com.toin.piratesableseas.client.FoamSurfaceNormals.dx
+       69 KB         3 vetor de com.toin.piratesableseas.client.OceanSeam.foam
+       69 KB         3 vetor de com.toin.piratesableseas.client.OceanSeam.storm
+       69 KB         3 vetor de com.toin.piratesableseas.client.OceanSeam.red
