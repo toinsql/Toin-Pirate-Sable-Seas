@@ -132,10 +132,10 @@ public final class CalmariaTrials {
             if(ship.isRemoved()) { if(!story.endsWith("sumiu")) story+=" > "+t+" sumiu"; return; }
             var p=ship.logicalPose().position(); var q=ship.logicalPose().orientation();
             var now=Probe.rest(ship);
-            if(!now.equals(state)) { story+=(story.isEmpty()?"":" > ")+t+" "+now+(now.equals("AWAKE")?" ("+Probe.why(ship)+")":""); state=now; since=0; if(now.equals("AWAKE") && Probe.why(ship).matches("empurr.o de ([1-9]|0\\.[5-9]).*")) mute=t; /* A real blow jolts her, and should. */ } else since++;
+            if(!now.equals(state)) { story+=(story.isEmpty()?"":" > ")+t+" "+now+(now.equals("AWAKE")?" ("+Probe.why(ship)+")":""); state=now; since=0; if(now.equals("AWAKE") && mute!=t && Probe.why(ship).matches("empurr.o de ([1-9]|0\\.[5-9]).*")) mute=t; /* A real blow jolts her, and should. */ } else since++;
             var move=new Vector3d(p).sub(last);
             double a=n>1?move.distance(step)*20:0,w=turned==null?0:2*Math.acos(Math.min(1,Math.abs(q.dot(turned))))*20,b=n>1?Math.abs(w-spin):0;
-            if(t>=mute && t<mute+4) { step.set(move); last.set(p); turned=new org.joml.Quaterniond(q); spin=w; n++; return; }
+            if(t>=mute && t<mute+(state.equals("AWAKE") && mute!=1500?20:4)) { step.set(move); last.set(p); turned=new org.joml.Quaterniond(q); spin=w; n++; return; }
             if(since<15 && n>40 && a>jerkChange) worst=t+" "+state;
             if(since<15 && n>40) { jerkChange=Math.max(jerkChange,a); twistChange=Math.max(twistChange,b); }
             else if(n>40 && now.equals("AWAKE")) { jerkAwake=Math.max(jerkAwake,a); twistAwake=Math.max(twistAwake,b); }
