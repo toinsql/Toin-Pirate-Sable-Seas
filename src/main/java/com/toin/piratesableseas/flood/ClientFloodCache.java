@@ -12,6 +12,9 @@ public final class ClientFloodCache {
     private static final class Visual {
         float[] from, result;
         double start, sampledAt = Double.NaN;
+        /** The last blend ended on the levels as they were sent, so there is nothing left to move. */
+        boolean settled;
+        int version;
         Visual(float[] levels) { from = levels.clone(); result = levels.clone(); start = renderTime; }
     }
     private ClientFloodCache() {}
@@ -29,11 +32,20 @@ public final class ClientFloodCache {
         ClientFlood state = SHIPS.get(shipId);
         if (state == null) return null;
         Visual visual = VISUALS.computeIfAbsent(shipId, key -> new Visual(state.levels()));
-        if (visual.sampledAt == time) return visual.result;
+        if (visual.sampledAt == time || visual.settled) return visual.result;
         float alpha = (float) Math.max(0, Math.min(1, (time - visual.start) / 4.0));
-        for (int i = 0; i < visual.result.length; i++) visual.result[i] = visual.from[i] + (state.levels()[i] - visual.from[i]) * alpha;
+        visual.settled = alpha == 1;
+        visual.version++;
+        for (int i = 0; i < visual.result.length; i++) visual.result[i] = alpha == 1 ? state.levels()[i]
+                : visual.from[i] + (state.levels()[i] - visual.from[i]) * alpha;
         visual.sampledAt = time;
         return visual.result;
+    }
+
+    /** Changes whenever {@link #renderLevels} hands out other numbers than before. */
+    public static int version(String shipId) {
+        Visual visual = VISUALS.get(shipId);
+        return visual == null ? 0 : visual.version;
     }
 
     public static float levelAt(String shipId, int x, int y, int z) {
@@ -60,6 +72,7 @@ public final class ClientFloodCache {
             visual.from = renderLevels(payload.shipId(), renderTime).clone();
             visual.start = renderTime;
             visual.sampledAt = Double.NaN;
+            visual.settled = false;
             for (int i = 0; i < payload.indices().length; i++)
                 state.levels()[payload.indices()[i]] = (payload.values()[i] & 255) / 255.0f;
         }

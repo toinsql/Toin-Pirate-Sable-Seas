@@ -20,14 +20,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(Level.class)
 public abstract class LevelWaveMixin {
 
-    private static final ThreadLocal<Boolean> SABLESEAS$GUARD = ThreadLocal.withInitial(() -> Boolean.FALSE);
-
     @Inject(method = "getFluidState", at = @At("HEAD"), cancellable = true)
     private void sableseas$oceanWaveFluidState(BlockPos pos, CallbackInfoReturnable<FluidState> cir) {
-        if (SABLESEAS$GUARD.get()) {
-            return;
-        }
-
         Level self = (Level) (Object) this;
         if (!self.isClientSide() || self.dimension() != Level.OVERWORLD) {
             return;
@@ -36,6 +30,10 @@ public abstract class LevelWaveMixin {
         double seaLevel = GerstnerOcean.getSeaLevel();
         int py = pos.getY();
         if (py < seaLevel - 6 || py > seaLevel + 6 && py > seaLevel + 6 + com.toin.piratesableseas.ocean.SeaSwell.peak(self)) {
+            return;
+        }
+        boolean[] plain = com.toin.piratesableseas.ocean.PlainWater.here();
+        if (plain[0]) {
             return;
         }
 
@@ -53,7 +51,7 @@ public abstract class LevelWaveMixin {
             return;
         }
 
-        SABLESEAS$GUARD.set(Boolean.TRUE);
+        plain[0] = true;
         try {
             double x = pos.getX() + 0.5, z = pos.getZ() + 0.5;
             float factor = GerstnerOcean.getWaveFactor(self, x, z);
@@ -83,7 +81,7 @@ public abstract class LevelWaveMixin {
                 cir.setReturnValue(Fluids.EMPTY.defaultFluidState());
             }
         } finally {
-            SABLESEAS$GUARD.set(Boolean.FALSE);
+            plain[0] = false;
         }
     }
 }

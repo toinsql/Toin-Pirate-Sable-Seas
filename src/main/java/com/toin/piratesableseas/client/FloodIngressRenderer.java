@@ -19,9 +19,20 @@ final class FloodIngressRenderer {
         final boolean[] cells;
         final float[] vertices;
         int openings;
+        private boolean used;
+        private final boolean[] free;
+        private final int[] distance, queue;
         Surface(ClientFloodCache.ClientFlood f) {
             sx = f.sizeX(); sz = f.sizeZ(); cells = new boolean[f.levels().length];
             vertices = new float[(sx + 1) * (sz + 1) * f.sizeY()];
+            free = new boolean[sx * sz]; distance = new int[sx * sz]; queue = new int[sx * sz];
+        }
+        void reset() {
+            openings = 0;
+            if (!used) return;
+            java.util.Arrays.fill(cells, false);
+            java.util.Arrays.fill(vertices, 0);
+            used = false;
         }
         boolean flowing(int x, int y, int z) { return cells[(y * sz + z) * sx + x]; }
         float corner(float[] water, int x, int y, int z) {
@@ -35,9 +46,9 @@ final class FloodIngressRenderer {
     }
     private FloodIngressRenderer() {}
 
-    static Surface prepare(ClientLevel level, ClientSubLevel ship, ClientFloodCache.ClientFlood f, float[] water, boolean[] full, FloodIngressAnimation animation,
+    static Surface prepare(ClientLevel level, ClientSubLevel ship, ClientFloodCache.ClientFlood f, float[] water, boolean[] full, Surface result, FloodIngressAnimation animation,
             Long2ObjectOpenHashMap<LevelChunk> chunks, double[] pose, float partial) {
-        Surface result = new Surface(f);
+        result.reset();
         if (!SableSeasConfig.floodingEnabled.get() || SableSeasConfig.floodRate.get() <= 0) {
             animation.clear();
             return result;
@@ -49,8 +60,8 @@ final class FloodIngressRenderer {
         }
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         double[] world = new double[3];
-        boolean[] free = new boolean[f.sizeX() * f.sizeZ()];
-        int[] distance = new int[free.length], queue = new int[free.length];
+        boolean[] free = result.free;
+        int[] distance = result.distance, queue = result.queue;
         for (int packed : openings(level, map, f, chunks, pos)) {
             if (result.openings >= 32) break;
             int[] d = FACES[packed & 3];
@@ -76,6 +87,7 @@ final class FloodIngressRenderer {
             float centreInlet = FloodIngressMath.contactInlet(source, receiver, by, map.maxY() + 1);
             float rightInlet = FloodIngressMath.contactInlet(right, receiver, by, map.maxY() + 1);
             if (Math.max(centreInlet, Math.max(leftInlet, rightInlet)) <= receiver + 0.0001f) continue;
+            result.used = true;
             // Build a connected two-face-neighbour fan, without crossing walls/fixtures.
             for (int zz = 0; zz < f.sizeZ(); zz++) for (int xx = 0; xx < f.sizeX(); xx++) {
                 int px = f.minX() + xx, pz = f.minZ() + zz;
@@ -112,13 +124,15 @@ final class FloodIngressRenderer {
                 }
             result.openings++;
         }
-        animation.apply(result.cells, level.getGameTime() + partial);
+        animation.apply(result.cells, result.used, level.getGameTime() + partial);
+        result.used |= animation.last >= 0;
         return result;
     }
 
     /** Faces between the hold and the open air under a lintel. The scan covers the whole hull, so it is not done per frame. */
     private record Openings(ClientFloodCache.ClientFlood flood, long until, int[] faces) {}
-    private static final int SCAN_TICKS = 5;
+    /** A block that opens or closes makes a new map. This only catches chunks that came late. */
+    private static final int SCAN_TICKS = 60;
     private static final java.util.Map<HullInteriorMap, Openings> OPENINGS = new java.util.WeakHashMap<>();
 
     private static int[] openings(ClientLevel level, HullInteriorMap map, ClientFloodCache.ClientFlood f,

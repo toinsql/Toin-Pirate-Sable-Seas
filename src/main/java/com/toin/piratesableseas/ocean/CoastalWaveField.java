@@ -451,7 +451,7 @@ public final class CoastalWaveField {
         boolean water = block.getFluidState().is(FluidTags.WATER);
         boolean solid = block.blocksMotion() && !water && block.isCollisionShapeFullBlock(level, pos);
         kind = (water ? KIND_WATER : 0) | (solid ? KIND_SOLID : 0) | (block.getCollisionShape(level, pos).isEmpty() ? KIND_OPEN : 0);
-        KINDS.put(block, block.hasDynamicShape() || block.hasOffsetFunction() ? KIND_ASK : kind);
+        KINDS.put(block, block.getBlock().hasDynamicShape() || block.hasOffsetFunction() ? KIND_ASK : kind);
         return kind;
     }
 

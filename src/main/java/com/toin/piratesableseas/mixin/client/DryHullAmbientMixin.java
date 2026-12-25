@@ -1,6 +1,7 @@
 package com.toin.piratesableseas.mixin.client;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.toin.piratesableseas.client.IrisCompat;
@@ -42,6 +43,16 @@ public abstract class DryHullAmbientMixin {
     private void sableseas$selectAmbientPalette(int x, int y, int z, CallbackInfo ci) {
         ClientLevel level = (ClientLevel) (Object) this;
         sableseas$useAmbientPalette = !IrisCompat.isShaderPackActive(level.getGameTime());
+    }
+
+    /** Fourteen hundred blocks around the player are asked every tick. Bubbles and drips do not care how high the wave stands there. */
+    @WrapMethod(method = "animateTick")
+    private void sableseas$plainWater(int x, int y, int z, Operation<Void> original) {
+        boolean[] plain = com.toin.piratesableseas.ocean.PlainWater.here();
+        boolean before = plain[0];
+        plain[0] = true;
+        try { original.call(x, y, z); }
+        finally { plain[0] = before; }
     }
 
     @ModifyExpressionValue(method = "doAnimateTick", at = @At(value = "INVOKE",

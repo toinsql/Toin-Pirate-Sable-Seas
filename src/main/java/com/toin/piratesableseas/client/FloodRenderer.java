@@ -44,7 +44,25 @@ public final class FloodRenderer {
     private static MultiBufferSource.BufferSource BUFFERS = MultiBufferSource.immediate(STORAGE);
     private static final HullQuadClip CLIP = new HullQuadClip();
     private static boolean pending;
-    private record Visual(boolean[] full, FloodIngressAnimation ingress) {}
+    private static final class Visual {
+        final boolean[] full;
+        final FloodIngressAnimation ingress;
+        final FloodIngressRenderer.Surface surface;
+        int version = -1, first, last = -1;
+        Visual(ClientFloodCache.ClientFlood f) {
+            full = new boolean[f.levels().length];
+            ingress = new FloodIngressAnimation(f.sizeX(), f.sizeY(), f.sizeZ());
+            surface = new FloodIngressRenderer.Surface(f);
+        }
+        /** Reads the levels again only when they moved, and remembers between which cells there is water. */
+        void read(float[] levels, int now) {
+            if (now == version) return;
+            version = now;
+            FloodSurfaceMath.updateFullCells(levels, full);
+            first = levels.length; last = -1;
+            for (int i = 0; i < levels.length; i++) if (levels[i] > FloodSurfaceMath.VISIBLE) { first = Math.min(first, i); last = i; }
+        }
+    }
     private static final Map<ClientFloodCache.ClientFlood, Visual> VISUALS = new WeakHashMap<>();
 
     public static void flushShaderWater() {
@@ -118,16 +136,19 @@ public final class FloodRenderer {
                 try {
                     float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
                     float[] displayedLevels = ClientFloodCache.renderLevels(ship.getUniqueId().toString(), level.getGameTime() + partial);
-                    Visual visual = VISUALS.computeIfAbsent(flood, f -> new Visual(new boolean[f.levels().length],
-                            new FloodIngressAnimation(f.sizeX(), f.sizeY(), f.sizeZ())));
-                    boolean[] full = visual.full();
-                    FloodSurfaceMath.updateFullCells(displayedLevels, full);
+                    Visual visual = VISUALS.computeIfAbsent(flood, Visual::new);
+                    boolean[] full = visual.full;
+                    visual.read(displayedLevels, ClientFloodCache.version(ship.getUniqueId().toString()));
                     TextureAtlasSprite flow = mc.getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(FLOW);
-                    var ingress = FloodIngressRenderer.prepare(level, ship, flood, displayedLevels, full, visual.ingress(), chunks, pose, partial);
+                    var ingress = FloodIngressRenderer.prepare(level, ship, flood, displayedLevels, full, visual.surface, visual.ingress, chunks, pose, partial);
+                    int layer = flood.sizeX() * flood.sizeZ();
+                    int low = Math.min(visual.last < 0 ? Integer.MAX_VALUE : visual.first, visual.ingress.last < 0 ? Integer.MAX_VALUE : visual.ingress.first) / layer;
+                    int high = Math.max(visual.last, visual.ingress.last) / layer;
+                    if (visual.last < 0 && visual.ingress.last < 0) continue;
                     boolean lava=ClientFloodCache.lava(ship.getUniqueId().toString());
                     var still=lava?mc.getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(ResourceLocation.withDefaultNamespace("block/lava_still")):sprite;
                     if(lava)flow=mc.getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(ResourceLocation.withDefaultNamespace("block/lava_flow"));
-                    drawn |= renderShip(shaders,level, flood, displayedLevels, full, ingress, chunks, pose, stack.last(), consumer, still, flow);
+                    drawn |= renderShip(shaders,level, flood, low, high, displayedLevels, full, ingress, chunks, pose, stack.last(), consumer, still, flow);
                 }
                 finally {
                     if (iris != null) IrisCompat.endWaterBlock(iris);
@@ -140,7 +161,7 @@ public final class FloodRenderer {
         else buffers.endBatch(type);
     }
 
-    private static boolean renderShip(boolean shaders, ClientLevel level, ClientFloodCache.ClientFlood flood, float[] levels, boolean[] full, FloodIngressRenderer.Surface ingress,
+    private static boolean renderShip(boolean shaders, ClientLevel level, ClientFloodCache.ClientFlood flood, int low, int high, float[] levels, boolean[] full, FloodIngressRenderer.Surface ingress,
             Long2ObjectOpenHashMap<LevelChunk> chunks, double[] pose, PoseStack.Pose frame,
             VertexConsumer consumer, TextureAtlasSprite sprite, TextureAtlasSprite flow) {
         int sx = flood.sizeX(), sz = flood.sizeZ(), layer = sx * sz, count = 0;
@@ -151,7 +172,7 @@ public final class FloodRenderer {
         Matrix4f matrix = frame.pose();
         double[][] corners = new double[4][3];
         IdentityHashMap<VoxelShape, List<HullInteriorMap.Box>> shapes = new IdentityHashMap<>();
-        for (int y = 0; y < flood.sizeY() && count < MAX_QUADS; y++)
+        for (int y = low; y <= high && count < MAX_QUADS; y++)
             for (int z = 0; z < sz && count < MAX_QUADS; z++)
                 for (int x = 0; x < sx && count < MAX_QUADS; x++) {
                     int index = (y * sz + z) * sx + x;
