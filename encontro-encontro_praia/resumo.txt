@@ -1,229 +1,223 @@
-[01:53:40] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
-[01:53:40] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
-[01:53:40] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
-[01:53:40] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
-[01:53:40] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
-[01:53:40] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
-[01:53:40] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
-[01:53:40] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
-[01:53:40] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
-[01:53:40] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
-[01:53:40] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
-[01:53:41] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
-[01:53:56] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[02:12:05] [main/WARN] [mixin/]: Error loading class: xfacthd/framedblocks/common/blockentity/doubled/slab/FramedAdjustableDoubleBlockEntity (java.lang.ClassNotFoundException: xfacthd.framedblocks.common.blockentity.doubled.slab.FramedAdjustableDoubleBlockEntity)
+[02:12:06] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
+[02:12:06] [main/WARN] [mixin/]: Error loading class: com/maxenonyme/highseas/BoatBuoyancySystem (java.lang.ClassNotFoundException: com.maxenonyme.highseas.BoatBuoyancySystem)
+[02:12:06] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/shaderpack/include/IncludeProcessor (java.lang.ClassNotFoundException: net.irisshaders.iris.shaderpack.include.IncludeProcessor)
+[02:12:06] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/uniforms/CommonUniforms (java.lang.ClassNotFoundException: net.irisshaders.iris.uniforms.CommonUniforms)
+[02:12:06] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/samplers/IrisSamplers (java.lang.ClassNotFoundException: net.irisshaders.iris.samplers.IrisSamplers)
+[02:12:06] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/IrisRenderingPipeline (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.IrisRenderingPipeline)
+[02:12:06] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/programs/ExtendedShader (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.programs.ExtendedShader)
+[02:12:06] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/compile/pipeline/DefaultFluidRenderer (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.DefaultFluidRenderer)
+[02:12:06] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
+[02:12:06] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/render/chunk/RenderSection (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.render.chunk.RenderSection)
+[02:12:07] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[02:12:23] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
 MONSTROS encontro_praia mar em BlockPos{x=1866, y=63, z=3}
-MONSTROS encontro_praia mar acordado em 52 tiques
+MONSTROS encontro_praia mar acordado em 65 tiques
 MONSTROS encontro_praia praia em (-4293.5, 63.0, 1699.5), fundo a cada 12 blocos [3, 14, 15, 18, 15, 12, 10, 9, 5]
 MONSTROS encontro_praia foto antes fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto vem00 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto vem01 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto vem02 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto vem03 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto vem04 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto vem05 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto vem00 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto vem01 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto vem02 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto vem03 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto vem04 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto vem05 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia foto vem06 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto vem07 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto vem08 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto vem09 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0001 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0002 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0003 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0004 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0005 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0006 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0007 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0009 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0011 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0012 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto vem07 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto vem08 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto vem09 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0000 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0002 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0003 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0005 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0006 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0008 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0010 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0011 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0012 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia foto q0013 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0014 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0015 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0016 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0017 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0019 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0014 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0016 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0017 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0019 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia foto q0020 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0021 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0022 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0023 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0024 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0025 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0026 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0028 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0030 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0032 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0033 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0034 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0022 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0024 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0025 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0027 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0028 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0029 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0031 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0032 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0033 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0034 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia foto q0035 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia foto q0036 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0037 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0038 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0039 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0040 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0037 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0039 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0040 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia foto q0041 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia foto q0042 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia foto q0043 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0044 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0045 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0046 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0044 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0045 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0046 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0047 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia foto q0048 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia foto q0049 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0050 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0051 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0053 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0054 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0055 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0056 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0050 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0051 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0052 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0054 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0055 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia foto q0057 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0058 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia foto q0059 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0060 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia foto q0061 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0063 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0065 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0066 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0067 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0069 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0070 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0063 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0064 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0065 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0066 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0067 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0068 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0070 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia foto q0071 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia foto q0072 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0074 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0076 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0073 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0075 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0076 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0077 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia foto q0078 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia foto q0079 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0081 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0083 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0085 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0080 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0081 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0082 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0083 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0084 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia foto q0086 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia foto q0087 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0089 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0090 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0091 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0093 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0089 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0090 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0091 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0092 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0093 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia foto q0094 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0095 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0097 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0099 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0101 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0103 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0095 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0097 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0098 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0099 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0100 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0102 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0103 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia foto q0104 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia foto q0106 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0107 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0108 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0110 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0112 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0113 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0115 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0117 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0118 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0120 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0121 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0107 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0108 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0109 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0110 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0111 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0112 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0113 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0114 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0116 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0117 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0118 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0120 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0121 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia foto q0122 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia foto q0123 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0125 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0126 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0127 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0128 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0129 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0131 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0124 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0125 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0126 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0127 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0129 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0130 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia foto q0132 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0133 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia foto q0134 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0135 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0137 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0138 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0139 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0136 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0137 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0138 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia foto q0140 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia foto q0141 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0142 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia foto q0143 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0144 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0145 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia foto q0146 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0147 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia foto q0148 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0150 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0152 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0154 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0155 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0156 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0157 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0158 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0149 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0150 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0152 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0154 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0155 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0157 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia foto q0159 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0160 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia foto q0161 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0162 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia foto q0163 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0164 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0165 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0164 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia foto q0166 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0167 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia foto q0168 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia foto q0170 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0171 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia foto q0172 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0174 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0175 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0176 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0177 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0178 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0179 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0181 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0182 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0183 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0173 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0174 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0176 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0177 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0178 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0180 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0181 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0182 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0183 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia foto q0184 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0185 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia foto q0186 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0187 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia foto q0188 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia foto q0189 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0190 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0192 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0193 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0194 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0196 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0197 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0198 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0199 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0201 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0202 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0203 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0205 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0207 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0208 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0209 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0210 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0212 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0213 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0214 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0215 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0216 fps 12 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0191 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0192 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0194 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0196 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0198 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0200 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0201 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0202 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0203 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0204 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0205 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0206 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0207 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0209 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0210 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0211 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0212 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0214 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0215 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia foto q0217 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0219 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0220 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0221 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0222 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0224 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0225 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0226 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0227 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0229 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0230 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0231 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0232 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0218 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0220 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0221 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0222 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0224 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0225 fps 9 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0226 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0228 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0229 fps 8 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0230 fps 7 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0231 fps 7 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0232 fps 7 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia foto q0233 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0234 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0236 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0235 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
 MONSTROS encontro_praia foto q0237 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0238 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0239 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0240 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0241 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0242 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0244 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0245 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0246 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0247 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia foto q0249 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
-MONSTROS encontro_praia a 90 blocos da praia: mar ate 0.41 antes, ate 5.03 com a onda gigante
-MONSTROS encontro_praia a 60 blocos da praia: mar ate 2.23 antes, ate 14.21 com a onda gigante
-MONSTROS encontro_praia a 44 blocos da praia: mar ate 1.10 antes, ate 13.41 com a onda gigante
-MONSTROS encontro_praia a 24 blocos da praia: mar ate 1.12 antes, ate 13.43 com a onda gigante
-MONSTROS encontro_praia a 10 blocos da praia: mar ate 0.99 antes, ate 3.93 com a onda gigante
-MONSTROS encontro_praia PASS a onda gigante morre na praia e a rebentacao cresce (14.2 1.0 3.9)
+MONSTROS encontro_praia foto q0239 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0241 fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0243 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0244 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0246 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0247 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0248 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia foto q0249 fps 10 vertices 0 desenho 0us, 0 soltos, 0 formas
+MONSTROS encontro_praia a 90 blocos da praia: mar ate 0.49 antes, ate 5.06 com a onda gigante
+MONSTROS encontro_praia a 60 blocos da praia: mar ate 2.23 antes, ate 13.34 com a onda gigante
+MONSTROS encontro_praia a 44 blocos da praia: mar ate 1.10 antes, ate 14.11 com a onda gigante
+MONSTROS encontro_praia a 24 blocos da praia: mar ate 1.01 antes, ate 13.39 com a onda gigante
+MONSTROS encontro_praia a 10 blocos da praia: mar ate 1.04 antes, ate 3.83 com a onda gigante
+MONSTROS encontro_praia PASS a onda gigante morre na praia e a rebentacao cresce (14.1 1.0 3.8)
 MONSTROS encontro_praia foto depois fps 11 vertices 0 desenho 0us, 0 soltos, 0 formas
