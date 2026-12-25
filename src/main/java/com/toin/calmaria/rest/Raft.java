@@ -25,7 +25,7 @@ final class Raft {
     /** Where she settles in flat water, and how much of the swell she takes on. */
     private double level,mean,lift,listX,listZ,meanX,meanZ,lean;
     private double heaveRate=2.4,turnRate=2.2;
-    boolean moving;
+    private boolean moving;
     final Pose3d pose=new Pose3d();
     final Vector3d speed=new Vector3d(),spin=new Vector3d();
     private final Quaterniond tilt=new Quaterniond();
@@ -77,6 +77,8 @@ final class Raft {
     /** Whether the sea moves her at all. A ship on the beach or on a joint lies still. */
     boolean lifts() { return lift>.05 || lean>.05; }
     void freeze() { lift=lean=0; }
+    /** Whether she changed her place in this tick. */
+    boolean stirs() { return moving || speed.lengthSquared()+spin.lengthSquared()>0; }
     /** One tick of swell. */
     void swing(ServerLevel l) {
         moving=true;

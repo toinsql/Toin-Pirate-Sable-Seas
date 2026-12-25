@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** A ship only rests while her hold is dry, so nothing can run in or out. */
+/** Whatever water lies in the hold of a ship that rests stays as it is until she wakes. */
 @Pseudo
 @Mixin(targets="com.toin.piratesableseas.flood.ShipFloodManager",remap=false)
 public abstract class ShipFloodMixin {

@@ -24,7 +24,7 @@ public final class Settings {
         b.pop();
 
         b.comment("Bicho, tripulante e item em cima ou do lado do navio, batendo nos blocos dele.").push("contato");
-        lightTouch=b.comment("Descarta de cara os blocos que nem encostam na criatura. O resultado é o mesmo.").define("leve",true);
+        lightTouch=b.comment("Faz a conta de encostar por um caminho mais curto. O resultado é o mesmo.").define("leve",true);
         b.pop();
 
         b.comment("Navio parado sai do motor de física e volta na hora em que alguém precisa dele.",

@@ -35,18 +35,21 @@ public final class RestKeeper {
         final Watch watch=new Watch();
         ShipRest rest=ShipRest.AWAKE;
         Raft raft;
-        PhysicsConstraintHandle pin;
-        long awakeUntil,since,pushedAt;
+        GenericConstraintHandle pin;
+        long awakeUntil,since,pushedAt,rousedAt=Long.MIN_VALUE/2;
+        /** How often in a row her sleep was cut short. She stays up longer each time. */
+        int restless;
         double pushed;
         String why="acabou de aparecer";
         /** Where she was during the last seconds, to tell way from the to and fro of the waves. */
         private final double[] trailX=new double[8],trailZ=new double[8];
         private int trail;
-        double way;
+        double way,wayX,wayZ;
         void pace() {
             var p=ship.logicalPose().position();
             int at=trail%8;
-            way=trail<8?Math.hypot(ship.latestLinearVelocity.x,ship.latestLinearVelocity.z):Math.hypot(p.x-trailX[at],p.z-trailZ[at])/4;
+            wayX=trail<8?ship.latestLinearVelocity.x:(p.x-trailX[at])/4; wayZ=trail<8?ship.latestLinearVelocity.z:(p.z-trailZ[at])/4;
+            way=Math.hypot(wayX,wayZ);
             trailX[at]=p.x; trailZ[at]=p.z; trail++;
         }
         Berth(ServerSubLevel ship) { this.ship=ship; }
@@ -178,11 +181,13 @@ public final class RestKeeper {
             if(turn%10==0) {
                 var busy=Sea.get().busy(level,ship);
                 if(busy!=null) { wake(ship,busy); continue; }
-                if(b.raft.lifts() && Sea.get().rough(level,ship.boundingBox())) { wake(ship,"mar grosso"); continue; }
+                // Nobody sees what a wave does to a ship far out, so she sleeps through it.
+                if(b.rest==ShipRest.AFLOAT && Sea.get().rough(level,ship.boundingBox())) { wake(ship,"mar grosso"); continue; }
             }
             boolean seen=b.raft.lifts() && Tide.near(level,ship,view);
             b.rest=seen?ShipRest.AFLOAT:ShipRest.STILL;
             if(seen) b.raft.swing(level); else b.raft.hold();
+            follow(b,turn);
         }
         for(var mover:ships) {
             if(mover.isRemoved() || asleep(mover)) continue;
@@ -191,14 +196,30 @@ public final class RestKeeper {
             if(by==null || by.way<.5 && mover.latestLinearVelocity.lengthSquared()<9) continue;
             var m=mover.boundingBox();
             double ahead=3+Math.max(by.way,mover.latestLinearVelocity.length()-2)*2;
+            boolean fast=mover.latestLinearVelocity.lengthSquared()>=9;
+            double vx=fast?mover.latestLinearVelocity.x:by.wayX,vz=fast?mover.latestLinearVelocity.z:by.wayZ;
             for(var b:berths.values()) {
                 if(b.raft==null) continue;
                 var s=b.ship.boundingBox();
+                // Only what comes towards her matters.
+                double tx=s.minX()+s.maxX()-m.minX()-m.maxX(),tz=s.minZ()+s.maxZ()-m.minZ()-m.maxZ();
+                if(vx*tx+vz*tz<.3*Math.hypot(vx,vz)*Math.hypot(tx,tz)) continue;
                 if(m.maxX()+ahead<s.minX() || m.minX()-ahead>s.maxX() || m.maxZ()+ahead<s.minZ() || m.minZ()-ahead>s.maxZ() || m.maxY()+ahead<s.minY() || m.minY()-ahead>s.maxY()) continue;
                 wake(b.ship,"outro navio chegando");
                 break;
             }
         }
+    }
+    /** Keeps the body in the engine where everybody sees the ship, so that ropes and other hulls meet her there. */
+    private void follow(Berth b,long turn) {
+        if(!b.raft.stirs() || b.pin==null || !b.pin.isValid()) return;
+        if(turn%10!=0 && !Ropes.any(b.ship)) return;
+        var pose=b.raft.pose;
+        own=true;
+        try {
+            b.pin.setFrame1(pose.position(),pose.orientation());
+            SubLevelContainer.getContainer(level).physicsSystem().getPipeline().teleport(b.ship,pose.position(),pose.orientation());
+        } finally { own=false; }
     }
     private void observe(Berth b,long now) {
         var ship=b.ship;
@@ -223,7 +244,7 @@ public final class RestKeeper {
         if(Math.abs(b.watch.sink)>.6) return no(b,"subindo ou descendo");
         var busy=Sea.get().busy(level,ship);
         if(busy!=null) return no(b,busy);
-        if(Sea.get().rough(level,ship.boundingBox())) return no(b,"mar grosso");
+        if(Tide.near(level,ship,Settings.swayDistance()) && Sea.get().rough(level,ship.boundingBox())) return no(b,"mar grosso");
         return true;
     }
     private static boolean no(Berth b,String why) { b.why=why; return false; }
@@ -250,7 +271,7 @@ public final class RestKeeper {
         try {
             // Zero speed first, or the pin would have to stop her.
             pipeline.addLinearAndAngularVelocity(ship,v.negate(new Vector3d()),w.negate(new Vector3d()));
-            b.pin=pipeline.addConstraint(null,ship,new FixedConstraintConfiguration(new Vector3d(pose.position()),new Vector3d(pose.rotationPoint()),new Quaterniond(pose.orientation())));
+            b.pin=pipeline.addConstraint(null,ship,new GenericConstraintConfiguration(new Vector3d(pose.position()),new Vector3d(pose.rotationPoint()),new Quaterniond(pose.orientation()),new Quaterniond(),EnumSet.allOf(ConstraintJointAxis.class)));
         } finally { own=false; }
         if(b.pin==null) { b.awakeUntil=now+200; b.why="não coube no motor"; return; }
         b.raft=new Raft(ship,b.watch,v,w);
@@ -279,7 +300,9 @@ public final class RestKeeper {
         resting--; sleepers--;
         b.rest=ShipRest.AWAKE;
         b.why=why;
-        b.awakeUntil=now+Settings.awakeTicks();
+        b.restless=now-b.since<600 && now-b.rousedAt<2400?Math.min(5,b.restless+1):0;
+        b.rousedAt=now;
+        b.awakeUntil=now+Settings.awakeTicks()*(1L+b.restless);
         b.watch.clear();
         if(ship.isRemoved()) return;
         var pipeline=SubLevelContainer.getContainer(level).physicsSystem().getPipeline();

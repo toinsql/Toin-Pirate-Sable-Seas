@@ -79,32 +79,43 @@ final class Probe {
     static String rest(ServerSubLevel ship) { return com.toin.calmaria.api.Calmaria.rest(ship).name(); }
     static String why(ServerSubLevel ship) { return com.toin.calmaria.rest.RestKeeper.why(ship); }
     static List<String> report(ServerLevel l) { return com.toin.calmaria.rest.RestKeeper.of(l).report(); }
-    static String counters(ServerLevel l) { var w=water(l); return w==null?"agua no motor":"pedacos poupados "+w.kept+", mandados "+w.sent+", contas "+w.passes+", reaproveitadas "+w.reused+", caixas descartadas "+touch(); }
-    /** The quick look at two boxes against Sable's full check, which reaches the same "apart" by another road. */
+    static String counters(ServerLevel l) { var w=water(l); return w==null?"agua no motor":"pedacos poupados "+w.kept+", mandados "+w.sent+", contas "+w.passes+", reaproveitadas "+w.reused; }
+    /** The short road to the push between two boxes, against Sable's own. */
     static String boxes() {
         var sink=new dev.ryanhcode.sable.api.math.LevelReusedVectors();
         var r=new Random(3);
-        int wrong=0,quick=0,apart=0,n=200000;
+        int n=100000,apart=0,odd=0; double worst=0;
         var pairs=new ArrayList<dev.ryanhcode.sable.api.math.OrientedBoundingBox3d[]>();
+        for(int i=0;i<n;i++) pairs.add(new dev.ryanhcode.sable.api.math.OrientedBoundingBox3d[]{box(r,sink,1000+r.nextDouble()*2,1.9),box(r,sink,1000+r.nextDouble()*2,1)});
+        // Upright and square to each other, as most are.
+        for(int i=0;i<n/4;i++) { pairs.get(i)[0].getOrientation().identity(); if(i%2==0) pairs.get(i)[1].getOrientation().identity(); }
+        var full=new ArrayList<Vector3d>();
+        light(false);
+        for(var p:pairs) full.add(dev.ryanhcode.sable.api.math.OrientedBoundingBox3d.sat(p[0],p[1],new Vector3d()));
+        long slow=time(pairs);
+        light(true);
         for(int i=0;i<n;i++) {
-            var a=box(r,sink,1000+r.nextDouble()*2,1.9); var b=box(r,sink,1000+r.nextDouble()*2,1);
-            boolean clear=com.toin.calmaria.crowd.Boxes.apart(a.getPosition(),a.getDimensions(),a.getOrientation(),b.getPosition(),b.getDimensions(),b.getOrientation());
-            boolean full=dev.ryanhcode.sable.api.math.OrientedBoundingBox3d.satToleranced(a,b,0).lengthSquared()==0;
-            if(clear) quick++; if(full) apart++;
-            if(clear && !full) wrong++;
-            if(i<2000) pairs.add(new dev.ryanhcode.sable.api.math.OrientedBoundingBox3d[]{a,b});
+            var p=pairs.get(i); var a=full.get(i); var b=dev.ryanhcode.sable.api.math.OrientedBoundingBox3d.sat(p[0],p[1],new Vector3d());
+            if(a.lengthSquared()==0) apart++;
+            double gap=Math.abs(a.length()-b.length()); worst=Math.max(worst,gap);
+            // Two ways out of the same length are both right, so only the length has to agree.
+            if(a.distance(b)>1e-6) odd++;
         }
-        long slow=0,fast=0; double sum=0;
-        for(int k=0;k<60;k++) {
-            long t0=System.nanoTime(); for(var p:pairs) sum+=dev.ryanhcode.sable.api.math.OrientedBoundingBox3d.satToleranced(p[0],p[1],0).x();
-            long t1=System.nanoTime(); var out=new Vector3d(); for(var p:pairs) sum+=dev.ryanhcode.sable.api.math.OrientedBoundingBox3d.sat(p[0],p[1],out).x;
-            long t2=System.nanoTime(); if(k>=30) { slow+=t1-t0; fast+=t2-t1; }
-        }
-        return String.format(Locale.ROOT,"%s%d pares, %d separados, %d descartados de cara, %d errados; %.0f ns cheio, %.0f ns com o atalho (%.1f)",wrong>0?"ERRO ":"",n,apart,quick,wrong,slow/60000.,fast/60000.,sum*0);
+        long fast=time(pairs);
+        return String.format(Locale.ROOT,"%s%d pares, %d separados, tamanho difere ate %.9f, %d com outra saida igual; %.0f ns antes, %.0f ns agora",worst>1e-6?"ERRO ":"",n,apart,worst,odd,slow/1e5,fast/1e5);
+    }
+    private static long time(List<dev.ryanhcode.sable.api.math.OrientedBoundingBox3d[]> pairs) {
+        long best=Long.MAX_VALUE; var out=new Vector3d();
+        for(int k=0;k<12;k++) { long t=System.nanoTime(); for(var p:pairs) dev.ryanhcode.sable.api.math.OrientedBoundingBox3d.sat(p[0],p[1],out); best=Math.min(best,System.nanoTime()-t); }
+        return best;
+    }
+    /** Turns the short road on or off for one comparison. */
+    @SuppressWarnings("unchecked") private static void light(boolean on) {
+        try { var f=com.toin.calmaria.Settings.class.getDeclaredField("lightTouch"); f.setAccessible(true); ((net.neoforged.neoforge.common.ModConfigSpec.BooleanValue)f.get(null)).set(on); }
+        catch(ReflectiveOperationException e) { throw new IllegalStateException(e); }
     }
     private static dev.ryanhcode.sable.api.math.OrientedBoundingBox3d box(Random r,dev.ryanhcode.sable.api.math.LevelReusedVectors sink,double at,double size) {
         var q=new org.joml.Quaterniond().rotationXYZ(r.nextGaussian()*.3,r.nextDouble()*6,r.nextGaussian()*.3);
         return new dev.ryanhcode.sable.api.math.OrientedBoundingBox3d(at,64+r.nextDouble()*2,1000+r.nextDouble()*2,.1+r.nextDouble()*size,.1+r.nextDouble()*size,.1+r.nextDouble()*size,q,sink);
     }
-    static String touch() { return com.toin.calmaria.crowd.Boxes.spared+" de "+com.toin.calmaria.crowd.Boxes.asked; }
 }
