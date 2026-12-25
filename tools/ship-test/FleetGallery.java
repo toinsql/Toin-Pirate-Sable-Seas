@@ -37,7 +37,7 @@ final class FleetGallery {
             case "esquadra2" -> parade("galleon",22,42,4,"schooner","junk","galley","dhow","longship","galleon","lightship","racer","tug","solo");
             case "ancorado" -> anchored();
             case "conserto" -> repairs();
-            case "esporao" -> clash("galley","merchant",66,16,0,-19,8,33,2,2,17,40,24);
+            case "esporao" -> clash("galley","merchant",66,16,0,-30,10,8,4,2,14,40,14);
             case "saque" -> clash("longship","trader",60,26,-60,-13,8,-15,2,2,3,60,20);
             case "mergulho" -> pearls();
             case "reboque" -> towed();
