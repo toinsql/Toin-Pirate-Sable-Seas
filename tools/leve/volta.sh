@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Procura qual mudança trouxe um problema: pega um commit, devolve algumas partes ao que eram noutro, e repete os mesmos testes de navio.
-#   tools/leve/volta.sh <commit>+<parte>.../<testes>     parte: nada, casco, agua, mar, costa, leme (ver abaixo); três voltas
+#   tools/leve/volta.sh <commit>+<parte>.../<testes>     parte: nada, casco, agua, mar, costa, leme (ver abaixo); quatro voltas. Sem testes roda todos, e junto.nome vai para a junção
 set -uo pipefail
 what=$1 testes=${1#*/}; what=${what%%/*}; commit=${what%%+*} partes=${what#*+}
 antes=46c4939b2 S=src/main/java/com/toin/piratesableseas
@@ -19,8 +19,9 @@ esac; done
 git status --short > "$here/out/partes.txt"
 sed -i 's/if(age%100==0 || done) say("oficio/if(age%10==0 || done) say("oficio/' tools/ship-test/FleetTrials.java
 for volta in 1 2 3 4; do
-  timeout -k 20 900 ./gradlew --console=plain -I tools/verify-ships.gradle runShipTest "-Ptests=$testes" > "$here/out/volta-$volta.log" 2>&1 || echo "exit $?" >> "$here/out/volta-$volta.log"
-  grep -hE 'NAVIOS|FAIL|error:|^exit' "$here/out/volta-$volta.log" | cut -c1-500 | sed "s/^/$volta /" >> "$here/out/voltas.txt"
+  case $testes in junto.*) ensaio=(tools/juncao/verify-junto.gradle runJointTrial "-Ptests=${testes#junto.}") ;; *) ensaio=(tools/verify-ships.gradle runShipTest "-Ptests=$testes") ;; esac
+  timeout -k 20 900 ./gradlew --console=plain -I "${ensaio[@]}" > "$here/out/volta-$volta.log" 2>&1 || echo "exit $?" >> "$here/out/volta-$volta.log"
+  grep -hE 'NAVIOS|^JUNTO|FAIL|error:|^exit' "$here/out/volta-$volta.log" | cut -c1-500 | sed "s/^/$volta /" >> "$here/out/voltas.txt"
   gzip -f "$here/out/volta-$volta.log"
 done
 grep -E 'FAIL|exit|error:' "$here/out/voltas.txt" | head -40; true
