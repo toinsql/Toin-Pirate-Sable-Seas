@@ -193,10 +193,6 @@ public final class RestKeeper {
                 // Nobody sees what a wave does to a ship far out, so she sleeps through it.
                 if(b.rest==ShipRest.AFLOAT && Sea.get().rough(level,ship.boundingBox())) { wake(ship,"mar grosso"); continue; }
             }
-            boolean seen=b.raft.lifts() && Tide.near(level,ship,view);
-            b.rest=seen?ShipRest.AFLOAT:ShipRest.STILL;
-            if(seen) b.raft.swing(level); else b.raft.hold();
-            follow(b,turn);
         }
         for(var mover:ships) {
             if(mover.isRemoved() || asleep(mover)) continue;
@@ -217,6 +213,14 @@ public final class RestKeeper {
                 wake(b.ship,"outro navio chegando");
                 break;
             }
+        }
+        // Moved last. A ship that wakes this tick is carried on by the engine, and two steps in one tick would show as a jolt.
+        for(var b:berths.values()) {
+            if(b.raft==null || b.ship.isRemoved()) continue;
+            boolean seen=b.raft.lifts() && Tide.near(level,b.ship,view);
+            b.rest=seen?ShipRest.AFLOAT:ShipRest.STILL;
+            if(seen) b.raft.swing(level); else b.raft.hold();
+            follow(b,now+b.ship.getRuntimeId());
         }
     }
     /** Keeps the body in the engine where everybody sees the ship, so that ropes and other hulls meet her there. */
