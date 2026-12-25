@@ -18,6 +18,7 @@ gradle.beforeProject { project ->
                 gameDirectory.set(trialDir)
                 systemProperty('neoforge.enabledGameTestNamespaces', 'sableseas_surf,minecraft')
                 systemProperty('sableseas.surfTrials', project.findProperty('tests')?.toString() ?: '')
+                systemProperty('sableseas.shipTests', 'nenhum')
                 taskBefore(trialMods)
             }
             return
