@@ -22,8 +22,16 @@ public final class Sozinho {
     @GameTest(templateNamespace="minecraft",template="igloo/top",timeoutTicks=2400)
     public static void tanque(GameTestHelper test) {
         var l=test.getLevel();
-        for(int x=64;x<128;x++) for(int z=64;z<128;z++) for(int y=20;y<40;y++) l.setBlock(new BlockPos(x,y,z),(y==20 || x==64 || x==127 || z==64 || z==127?Blocks.STONE:Blocks.WATER).defaultBlockState(),2|16);
+        for(int x=0;x<12;x++) for(int z=0;z<12;z++) l.setChunkForced(x,z,true);
         var fleet=new ArrayList<ServerSubLevel>();
+        test.runAfterDelay(60,()->build(l,fleet));
+        var bad=new ArrayList<String>();
+        double[] high=new double[4];
+        UUID[] away=new UUID[1];
+        for(int now=1;now<=1500;now++) { int t=now; test.runAfterDelay(60+t,()->{ try { step(test,t,fleet,high,away,bad); } catch(RuntimeException e) { say("FAIL no tique %d: %s",t,e); e.printStackTrace(System.out); throw e; } }); }
+    }
+    private static void build(net.minecraft.server.level.ServerLevel l,List<ServerSubLevel> fleet) {
+        for(int x=64;x<128;x++) for(int z=64;z<128;z++) for(int y=20;y<40;y++) l.setBlock(new BlockPos(x,y,z),(y==20 || x==64 || x==127 || z==64 || z==127?Blocks.STONE:Blocks.WATER).defaultBlockState(),2|16);
         for(int k=0;k<4;k++) {
             var at=new BlockPos(80+(k%2)*28,39,80+(k/2)*28);
             var blocks=new ArrayList<BlockPos>();
@@ -35,14 +43,11 @@ public final class Sozinho {
             }
             fleet.add((ServerSubLevel)SubLevelAssemblyHelper.assembleBlocks(l,at,blocks,new BoundingBox3i(at.offset(-3,0,-5),at.offset(3,3,5))));
         }
-        var bad=new ArrayList<String>();
-        double[] high=new double[4];
-        UUID[] away=new UUID[1];
-        for(int now=1;now<=1500;now++) { int t=now; test.runAfterDelay(t,()->{ try { step(test,t,fleet,high,away,bad); } catch(RuntimeException e) { say("FAIL no tique %d: %s",t,e); e.printStackTrace(System.out); throw e; } }); }
     }
     private static void step(GameTestHelper test,int t,List<ServerSubLevel> fleet,double[] high,UUID[] away,List<String> bad) {
         var l=test.getLevel();
         if(t%200==0) say("%d: %.2f ms por tique, %s",t,l.getServer().getAverageTickTimeNanos()/1e6,RestKeeper.of(l).report());
+        if(t==100) for(var s:fleet) if(s.isRemoved() || SubLevelContainer.getContainer(l).getSubLevel(s.getUniqueId())!=s) bad.add("sumiu do mundo");
         if(t==400) for(int k=0;k<4;k++) { high[k]=fleet.get(k).logicalPose().position().y; say("altura do %d no tique 400: %.4f",k,high[k]); if(high[k]<37 || high[k]>43) bad.add("nao boia: "+high[k]); }
         // With everything switched off this only shows what plain Sable does.
         boolean on=!Boolean.getBoolean("calmaria.nada");

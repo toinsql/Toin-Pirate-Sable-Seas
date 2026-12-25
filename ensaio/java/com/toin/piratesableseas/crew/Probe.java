@@ -19,7 +19,7 @@ final class Probe {
         return out;
     }
     private static PhysicsPipeline pipeline(ServerLevel l) { return SubLevelContainer.getContainer(l).physicsSystem().getPipeline(); }
-    static WaterMirror water(ServerLevel l) { return ((SeaPipeline)pipeline(l)).calmaria$water(); }
+    static WaterMirror water(ServerLevel l) { return pipeline(l) instanceof SeaPipeline s?s.calmaria$water():null; }
 
     /** The push on a ship, block by block and with nothing left out, against the one that Calmaria made. Worst gap relative to the push. */
     static double[] gap(ServerLevel l,ServerSubLevel ship) {
