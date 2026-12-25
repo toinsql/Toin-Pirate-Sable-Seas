@@ -60,3 +60,34 @@ O registro do Sable mostra às vezes `Invalid position (NaN ...)` e `Attempting 
 - `volta:<commit>+<parte>/<testes>`: repete os ensaios de navio quatro vezes, com partes do código como eram antes.
 
 Só compare variantes do mesmo trabalho. As máquinas da nuvem variam até o dobro entre si. Navio de NPC que surge por acaso no meio da medida estraga a comparação, por isso a bancada desliga os surgimentos.
+
+O filtro `casco:cascos` roda dois testes com o mesmo nome: o de `OpenSea` e o de `FleetTrials`, que é feito para mar parado (`navios`) e reprova nas ondas altas do outro. Para o casco use `casco` sem filtro ou outros nomes.
+
+## Resultado
+
+Média geométrica das rodadas em ms, `antes` (igual à 0.13.0) > Bonito > Fraco, sempre comparando dentro do mesmo trabalho. Processador de nuvem sem placa de vídeo.
+
+| Cena (rodadas) | Mod por quadro | Quadro inteiro | p95 do quadro |
+| --- | --- | --- | --- |
+| mar.navegando (4) | 12,8 > 10,4 > 5,5 | 27,2 > 27,2 > 23,0 | 45,2 > 41,1 > 34,9 |
+| mar.parado (4) | 11,1 > 8,4 > 5,0 | 24,4 > 22,7 > 20,1 | 30,4 > 28,6 > 26,2 |
+| praia.rebentacao (3) | 11,3 > 9,3 > 4,4 | 23,4 > 22,5 > 19,5 | 27,1 > 26,5 > 23,1 |
+| navios.quatro (5) | 51,2 > 28,1 > 18,4 | 64,7 > 50,9 > 43,4 | 161,3 > 107,2 > 82,3 |
+| tudo.tudo (2) | 31,1 > 24,9 > 14,1 | 46,5 > 43,8 > 29,9 | 72,7 > 64,6 > 46,5 |
+
+Entre rodadas o quadro inteiro do Bonito em `mar` varia de -18% a +10%: ali não há ganho que se possa afirmar.
+
+| Servidor (mediana, p95 entre parênteses) | antes | agora |
+| --- | --- | --- |
+| 8 cascos na praia (4 voltas) | 0,49 (0,70) | 0,33 (0,48) |
+| 8 cascos, onda gigante e redemoinho (4) | 0,62 (1,15) | 0,43 (0,79) |
+| 8 tripulações (4) | 0,89 (1,50) | 0,72 (1,27) |
+| água viva no jogo (4) | 0,17 (0,23) | 0,10 (0,21) |
+| 6 gigantes (4) | 0,09 (0,15) | 0,12 (0,23) |
+| servidor inteiro, tudo ligado (4) | 12,7 (21,1) | 12,5 (20,5) |
+| 9 jogadores e 8 navios: parte do mod (2 rodadas) | 13,0 | 10,0 |
+| 9 jogadores e 8 navios: tique inteiro (2) | 31,7 (71,7) | 35,3 (81,8) |
+| 9 jogadores e 16 navios: parte do mod (2) | 21,3 | 16,9 |
+| 9 jogadores e 16 navios: tique inteiro (2) | 71,4 (123,6) | 61,8 (108,9) |
+
+O tique inteiro com jogadores é quase todo `Rapier3D.step` e `ServerChunkCache.tickChunks`, e varia de 14% a mais até 32% a menos de uma rodada para a outra.
