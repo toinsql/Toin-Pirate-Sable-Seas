@@ -225,13 +225,13 @@ O `CrewedShip` ganhou `alongside(navio, folga)` pra encostar, `cross(npc, navio)
 
 # Estaleiro
 
-Os cascos são desenhados por código em `tools/ships/frota.py` e `tools/ships/armada.py`. Mudou um, rode:
+Os cascos são desenhados por código em `tools/ships/frota.py` e `tools/ships/armada.py`. Mudou um, veja a prévia e depois grave:
 
 ```
-python3 tools/ships/frota.py thief --preview /tmp
 python3 tools/ships/armada.py galleon --preview /tmp
+python3 tools/ships/armada.py galleon
 ```
 
-As velas novas saem de `pole` (aro no mastro) e `jib` (estai ou gurupés), e as peças de `fit`, `abreast`, `davit` e `lantern`. O programa avisa se a vela encosta em algum bloco do convés.
+As velas novas saem de `pole` (aro no mastro) e `jib` (estai ou gurupés), e as peças de `fit`, `abreast`, `davit` e `lantern`. O programa avisa se a vela encosta em algum bloco do convés ou se uma lanterna ficou sem madeira atrás.
 
-Ele grava a estrutura, calcula calado, GM e lastro, atualiza `waterline`, `glue` e `posts` nos arquivos que usam aquele casco e desenha uma prévia. Os testes `navios:cascos` e `navios:cascos2` lançam os 24 no mar, tiram a tripulação, dão um empurrão de lado em cada um e conferem se voltou a ficar em pé.
+Com `--preview` ele só desenha. Sem isso, calcula calado, GM e lastro, grava a estrutura e atualiza `waterline`, `glue` e `posts` nos arquivos que usam aquele casco. Os testes `navios:cascos` e `navios:cascos2` lançam os 24 no mar, tiram a tripulação, dão um empurrão de lado em cada um e conferem se voltou a ficar em pé.
