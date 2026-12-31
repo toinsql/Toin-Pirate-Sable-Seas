@@ -30,6 +30,10 @@ public final class PackSurface {
         } else if(source.contains("#define GBUFFERS_WATER") && source.contains("WAVING_WATER_VERTEX")) {
             call="DoWave(position.xyz, mat);";
             anchor="void main(";
+        } else if(source.contains("#define gTERRAIN") && source.contains("waterVertexWavesEnabled")) {
+            // Kappa 5.3: only the moving sea and surf already have a displaced mesh.
+            call="if (mc_Entity.x == 10001) pos.y += waterVertexWaves(worldPos, 0.55);";
+            anchor="void main(";
         } else return source;
         int i=source.lastIndexOf(anchor,source.indexOf(call));
         if(i<0 || source.indexOf(call)!=source.lastIndexOf(call)) return source;

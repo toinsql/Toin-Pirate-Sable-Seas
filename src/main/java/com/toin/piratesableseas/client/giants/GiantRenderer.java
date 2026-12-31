@@ -79,9 +79,12 @@ public final class GiantRenderer extends EntityRenderer<Giant> {
         prepare(g,partial,0,0,0);
         if(g.ghost()>=1.99f) return;
         boolean ghost=g.ghost()>0;
-        emit(g,buffers.getBuffer(ghost?RenderType.entityTranslucent(skin):RenderType.entityCutoutNoCull(skin)),pose,false,ghost?(int)(150*(2-g.ghost()))<<24|0x9fffe8:0xffffffff,h->!h.soft());
-        if(has(g,h->h.soft())) emit(g,buffers.getBuffer(RenderType.entityTranslucent(skin)),pose,false,0xffffffff,h->h.soft());
-        if(!IrisCompat.isShadowPass() && g.glow()>.05f) emit(g,buffers.getBuffer(RenderType.eyes(texture(g.skin(),true))),pose,true,shade(g.glow()),h->true);
+        if (ghost && IrisCompat.isShadowPass()) return;
+        float visibility = Mth.clamp(2 - g.ghost(), 0, 1);
+        int tint = ghost ? (int)(150 * visibility) << 24 | 0x9fffe8 : 0xffffffff;
+        emit(g,buffers.getBuffer(ghost?RenderType.entityTranslucent(skin):RenderType.entityCutoutNoCull(skin)),pose,false,tint,h->!h.soft());
+        if(has(g,h->h.soft())) emit(g,buffers.getBuffer(RenderType.entityTranslucent(skin)),pose,false,tint,h->h.soft());
+        if(!IrisCompat.isShadowPass() && g.glow()>.05f) emit(g,buffers.getBuffer(RenderType.eyes(texture(g.skin(),true))),pose,true,shade(g.glow() * visibility),h->true);
     }
     private static int shade(float k) { int v=(int)(Mth.clamp(k,0,1)*255); return 0xff000000|v<<16|v<<8|v; }
 

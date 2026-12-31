@@ -507,12 +507,13 @@ public class OceanRenderer {
     }
 
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
+        if (IrisCompat.isShadowPass()) return;
         // Photon replaces the entity foam during water composition. Reuse the clipped
         // batch after its final pass, before the hand clears the world depth.
         if (lateFoamPending && event.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL) {
             lateFoamPending = false;
             var stack = com.mojang.blaze3d.systems.RenderSystem.getModelViewStack();
-            stack.pushMatrix().mul(event.getModelViewMatrix());
+            stack.pushMatrix().set(event.getModelViewMatrix());
             com.mojang.blaze3d.systems.RenderSystem.applyModelViewMatrix();
             try {
                 if (nativeFoam) {

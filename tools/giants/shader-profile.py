@@ -32,6 +32,7 @@ first = next(iter(profiles), None)
 config = game / 'config'
 config.mkdir(parents=True, exist_ok=True)
 chosen = options(first) if first else {}
+if slug == 'lLqFfGNs': chosen['SH_SKYLIGHT'] = 'false'  # Mesa shared-memory limit
 (pack.parent / f'{pack.name}.txt').write_text(''.join(f'{k}={v}\n' for k, v in chosen.items()))
 (config / 'iris.properties').write_text(f'enableShaders=true\nshaderPack={pack.name}\ndisableUpdateMessage=true\n')
 print(f'pacote {pack.name}: perfil {first}, {len(chosen)} opcoes, perfis {list(profiles)}')

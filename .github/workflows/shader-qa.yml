@@ -1,0 +1,41 @@
+name: Oceano e gigantes
+on:
+  push:
+    branches: [qa-shaders-floodborn]
+permissions:
+  contents: read
+jobs:
+  mar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 48
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {pack: LMIZZNxZ, boss: krakhul}
+          - {pack: kappa-shader, boss: boiuna}
+          - {pack: LTvf5Tji, boss: cipactra}
+          - {pack: lLqFfGNs, boss: raijura}
+          - {pack: complementary-unbound, boss: candeeiro}
+          - {pack: complementary-reimagined, boss: breu}
+          - {pack: junit, boss: build}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+      - env:
+          PACK: ${{ matrix.pack }}
+          BOSS: ${{ matrix.boss }}
+        run: |
+          if [ "$PACK" = junit ]; then bash tools/ci.sh build; cp build/libs/*.jar out/; exit; fi
+          bash tools/ci.sh "monstros+pacote:$PACK/retrato_$BOSS"
+          grep -i 'Using shaderpack:' out/run.log
+          test -n "$(find out/fotos -name '*.png' -print -quit)"
+          ! grep -Ei 'GL_INVALID|shader compilation failed|failed to load shaderpack' out/run.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: oceano-${{ matrix.pack }}
+          path: out/
+          retention-days: 5

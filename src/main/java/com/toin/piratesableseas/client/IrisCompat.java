@@ -25,8 +25,6 @@ public final class IrisCompat {
     private static Method endBlockMethod = null;
     private static Field isRenderingLevelField = null;
 
-    private static boolean cachedShaderPack = false;
-    private static long lastShaderCheckTick = -1;
     private static int cachedWaterBlockId = 11102;
     private static long lastBlockIdCheckTick = -1;
 
@@ -65,43 +63,31 @@ public final class IrisCompat {
         return irisPresent;
     }
 
-    public static boolean isShaderPackActive(long gameTime) {
-        if (!isIrisPresent()) return false;
-        if (lastShaderCheckTick < 0 || gameTime < lastShaderCheckTick || gameTime - lastShaderCheckTick > 40) {
-            lastShaderCheckTick = gameTime;
-            try {
-                Class<?> irisApiClass = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
-                Object instance = irisApiClass.getMethod("getInstance").invoke(null);
-                cachedShaderPack = (Boolean) irisApiClass.getMethod("isShaderPackInUse").invoke(instance);
-            } catch (Throwable t) {
-                cachedShaderPack = false;
-            }
-        }
-        return cachedShaderPack;
-    }
+    // Resolve the API once, but query the current pipeline even while game time is paused.
+    private static final class Api {
+        static final java.lang.invoke.MethodHandle ACTIVE = bind("isShaderPackInUse");
+        static final java.lang.invoke.MethodHandle SHADOW = bind("isRenderingShadowPass");
 
-    private static java.lang.invoke.MethodHandle shadowPass;
-    private static boolean shadowPassResolved;
-
-    /** True while Iris draws the scene from the sun. */
-    public static boolean isShadowPass() {
-        if (!shadowPassResolved) {
-            shadowPassResolved = true;
+        static java.lang.invoke.MethodHandle bind(String name) {
             try {
                 Class<?> api = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
-                Object instance = api.getMethod("getInstance").invoke(null);
-                shadowPass = java.lang.invoke.MethodHandles.publicLookup()
-                        .unreflect(api.getMethod("isRenderingShadowPass")).bindTo(instance);
-            } catch (Throwable ignored) {}
+                return java.lang.invoke.MethodHandles.publicLookup().unreflect(api.getMethod(name))
+                        .bindTo(api.getMethod("getInstance").invoke(null));
+            } catch (ReflectiveOperationException | LinkageError ignored) { return null; }
         }
-        if (shadowPass == null) return false;
-        try { return (boolean) shadowPass.invoke(); } catch (Throwable ignored) { return false; }
+
+        static boolean query(java.lang.invoke.MethodHandle method) {
+            if (method == null) return false;
+            try { return (boolean) method.invokeExact(); } catch (Throwable ignored) { return false; }
+        }
     }
 
+    public static boolean isShaderPackActive(long gameTime) { return Api.query(Api.ACTIVE); }
+    public static boolean isShadowPass() { return Api.query(Api.SHADOW); }
+
     public static void invalidateShaderPackCache() {
-        lastShaderCheckTick = lastBlockIdCheckTick = -1;
+        lastBlockIdCheckTick = -1;
         cachedWaterBlockId = 11102;
-        cachedShaderPack = false;
     }
 
     /**
@@ -144,7 +130,7 @@ public final class IrisCompat {
     public static int getWaterBlockId(long gameTime) {
         if (!isIrisPresent()) return 11102;
         if (lastBlockIdCheckTick < 0 || gameTime < lastBlockIdCheckTick || gameTime - lastBlockIdCheckTick > 40) {
-            lastBlockIdCheckTick = gameTime;
+            lastBlockIdCheckTick = -1;
             try {
                 Class<?> wrsClass = Class.forName("net.irisshaders.iris.shaderpack.materialmap.WorldRenderingSettings");
                 Object instance = wrsClass.getField("INSTANCE").get(null);
@@ -154,6 +140,7 @@ public final class IrisCompat {
                     if (mapObj instanceof Map<?, ?> map) {
                         Object val = map.get(Blocks.WATER.defaultBlockState());
                         if (val instanceof Number num && num.intValue() > 0) {
+                            lastBlockIdCheckTick = gameTime;
                             cachedWaterBlockId = num.intValue();
                         }
                     }
