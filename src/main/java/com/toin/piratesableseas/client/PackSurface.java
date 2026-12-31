@@ -3,7 +3,16 @@ package com.toin.piratesableseas.client;
 /** Preserve native ripple shading, skipping vertex displacement only on our already displaced water. */
 public final class PackSurface {
     private PackSurface() {}
+    // E-LITE 5.1.5 reads an uninitialized specular term on surfaces without gloss.
+    // Its value can vary between drivers and even between two identical renders.
+    static String light(String source) {
+        if (!source.contains("vec3 computeRealLight(") || !source.contains("1.0 + spec_energy")
+                || !source.contains("if(luma(material) > 0.0) spec_energy =")) return source;
+        return source.replace("vec3 spec_energy;", "vec3 spec_energy = vec3(0.0);");
+    }
+
     public static String patch(String path,String source) {
+        if (path.endsWith(".fsh")) return light(source);
         if(!path.equals("/world0/gbuffers_water.vsh") || source.contains("sableseasSurfacePass")) return source;
         String call,anchor;
         if(source.contains("#define PROGRAM_GBUFFERS_WATER") && source.contains("case MATERIAL_WATER:")) {

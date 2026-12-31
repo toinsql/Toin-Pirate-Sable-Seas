@@ -30,10 +30,11 @@ public abstract class IrisMarineSourceMixin {
     @Inject(method = "getIncludedFile", at = @At("RETURN"), cancellable = true, require = 0)
     private void sableseas$marine(AbsolutePackPath path, CallbackInfoReturnable<ImmutableList<String>> cir) {
         String name = path.getPathString();
-        if ((!name.equals("/world0/deferred1.fsh") && !name.equals("/world0/composite.fsh")
-                && !name.equals("/world0/gbuffers_water.fsh") && !name.equals("/world0/gbuffers_water.vsh")
-                && !name.equals("/world0/gbuffers_entities.fsh") && !name.equals("/world0/gbuffers_entities.vsh")
-                && !name.equals("/world0/gbuffers_block.fsh") && !name.equals("/world0/gbuffers_block.vsh")) || cir.getReturnValue() == null) return;
+        if (cir.getReturnValue() == null) return;
+        boolean lighting = name.contains("/gbuffers_") && name.endsWith(".fsh");
+        if (!lighting && !name.equals("/world0/deferred1.fsh") && !name.equals("/world0/composite.fsh")
+                && !name.equals("/world0/gbuffers_water.vsh") && !name.equals("/world0/gbuffers_entities.vsh")
+                && !name.equals("/world0/gbuffers_block.vsh")) return;
         String source = String.join("\n", cir.getReturnValue());
         String patched = SdvMarineShader.patch(name, source);
         if (patched.equals(source)) {

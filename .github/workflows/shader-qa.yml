@@ -2,7 +2,7 @@ name: Oceano e gigantes
 on:
   push:
     branches: [qa-shaders-floodborn]
-    paths-ignore: [".github/workflows/elite.yml", "**/*.md"]
+    paths-ignore: ["**/*.md"]
 permissions:
   contents: read
 jobs:

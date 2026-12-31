@@ -4,6 +4,15 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class PackSurfaceTest {
+    @Test void neutralSpecularWhenGlossIsOff() {
+        String path = "/world0/gbuffers_entities.fsh";
+        String code = "vec3 computeRealLight(vec3 material){vec3 spec_energy; if(luma(material) > 0.0) spec_energy = material; return material*(1.0 + spec_energy);}";
+        String fixed = PackSurface.patch(path, code);
+        assertTrue(fixed.contains("vec3 spec_energy = vec3(0.0);"));
+        assertEquals(fixed, PackSurface.patch(path, fixed));
+        assertEquals("vec3 spec_energy;", PackSurface.patch(path, "vec3 spec_energy;"));
+    }
+
     @Test void guardsOnlyKnownWaterVertices() {
         String path = "/world0/gbuffers_water.vsh";
         for (String source : new String[]{
