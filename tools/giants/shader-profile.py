@@ -9,7 +9,7 @@ def get(url):
 slug, game = sys.argv[1], Path(sys.argv[2])
 versions = json.loads(get(f'https://api.modrinth.com/v2/project/{slug}/version?game_versions=%5B%221.21.1%22%5D'))
 file = next(f for v in versions if 'iris' in v['loaders'] for f in v['files'] if f['primary'])
-pack = game / 'shaderpacks' / file['filename']
+pack = game / 'shaderpacks' / (slug + '.zip')
 pack.parent.mkdir(parents=True, exist_ok=True)
 pack.write_bytes(get(file['url']))
 assert hashlib.sha512(pack.read_bytes()).hexdigest() == file['hashes']['sha512'], 'pacote veio diferente'
@@ -33,6 +33,7 @@ config = game / 'config'
 config.mkdir(parents=True, exist_ok=True)
 chosen = options(first) if first else {}
 if slug == 'lLqFfGNs': chosen['SH_SKYLIGHT'] = 'false'  # Mesa shared-memory limit
+if slug == 'kappa-shader': chosen['ResolutionScale'] = '1.0'  # Depth-tested overlays need a full-size depth buffer.
 (pack.parent / f'{pack.name}.txt').write_text(''.join(f'{k}={v}\n' for k, v in chosen.items()))
 (config / 'iris.properties').write_text(f'enableShaders=true\nshaderPack={pack.name}\ndisableUpdateMessage=true\n')
 print(f'pacote {pack.name}: perfil {first}, {len(chosen)} opcoes, perfis {list(profiles)}')

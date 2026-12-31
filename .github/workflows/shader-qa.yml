@@ -30,9 +30,9 @@ jobs:
         run: |
           if [ "$PACK" = junit ]; then bash tools/ci.sh build; cp build/libs/*.jar out/; exit; fi
           bash tools/ci.sh "monstros+pacote:$PACK/retrato_$BOSS"
-          grep -i 'Using shaderpack:' out/run.log
+          grep -F "Using shaderpack: $PACK.zip" out/run.log
           test -n "$(find out/fotos -name '*.png' -print -quit)"
-          ! grep -Ei 'GL_INVALID|shader compilation failed|failed to load shaderpack' out/run.log
+          ! grep -Ei 'GL_INVALID|disabling shaders|ShaderCompileException|shader compilation failed|failed to load shaderpack' out/run.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
