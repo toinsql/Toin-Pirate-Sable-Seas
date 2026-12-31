@@ -49,9 +49,16 @@ public final class GiantRenderer extends EntityRenderer<Giant> {
     private static final class Skin extends SimpleTexture {
         Skin(ResourceLocation at) { super(at); }
         @Override public void load(ResourceManager manager) throws java.io.IOException {
-            if(Quality.now().looks()<=1) super.load(manager);
+            boolean glow=location.getPath().endsWith("_glow.png");
+            if(!glow && Quality.now().looks()<=1) super.load(manager);
             else try(var stream=manager.open(location)) {
                 var small=CardTexture.fit(com.mojang.blaze3d.platform.NativeImage.read(stream));
+                // Our additive maps store black, not transparency. E-LITE copies that
+                // alpha into the scene. Keep RGB intact for the native ocean pass.
+                if(glow) for(int y=0;y<small.getHeight();y++) for(int x=0;x<small.getWidth();x++) {
+                    int c=small.getPixelRGBA(x,y);
+                    if((c & 0xffffff)==0 && c!=0) small.setPixelRGBA(x,y,0);
+                }
                 Runnable send=()->{ try(small) { com.mojang.blaze3d.platform.TextureUtil.prepareImage(getId(),small.getWidth(),small.getHeight()); small.upload(0,0,0,false); } };
                 if(RenderSystem.isOnRenderThreadOrInit()) send.run(); else RenderSystem.recordRenderCall(send::run);
             }
