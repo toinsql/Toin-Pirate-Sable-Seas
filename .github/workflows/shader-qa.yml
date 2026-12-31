@@ -18,6 +18,17 @@ jobs:
           - {pack: lLqFfGNs, boss: raijura}
           - {pack: complementary-unbound, boss: candeeiro}
           - {pack: complementary-reimagined, boss: breu}
+          - {pack: LMIZZNxZ, boss: comelua}
+          - {pack: kappa-shader, boss: sorvedouro}
+          - {pack: LTvf5Tji, boss: bernardo}
+          - {pack: lLqFfGNs, boss: carranca}
+          - {pack: complementary-unbound, boss: tamarutaca}
+          - {pack: LMIZZNxZ, boss: agua_anel}
+          - {pack: kappa-shader, boss: agua_navio}
+          - {pack: LTvf5Tji, boss: agua_bombas}
+          - {pack: lLqFfGNs, boss: agua_mergulho}
+          - {pack: complementary-unbound, boss: agua_rastro}
+          - {pack: complementary-reimagined, boss: agua_krakhul}
           - {pack: junit, boss: build}
     steps:
       - uses: actions/checkout@v4
@@ -29,13 +40,19 @@ jobs:
           BOSS: ${{ matrix.boss }}
         run: |
           if [ "$PACK" = junit ]; then bash tools/ci.sh build; cp build/libs/*.jar out/; exit; fi
-          bash tools/ci.sh "monstros+pacote:$PACK/retrato_$BOSS"
+          if [[ "$BOSS" == agua_* ]]; then
+            bash tools/ci.sh "agua+pacote:$PACK/${BOSS#agua_}"
+            test -n "$(find out/fotos -name '*.mp4' -size +0 -print -quit)"
+          else
+            bash tools/ci.sh "monstros+pacote:$PACK/retrato_$BOSS"
+            for shot in nadando embaixo alto carcaca ossos; do test -s "out/fotos/retrato_$BOSS-$shot.png"; done
+            test -n "$(find out/fotos -name '*-ato*.png' -print -quit)"
+          fi
           grep -F "Using shaderpack: $PACK.zip" out/run.log
-          test -n "$(find out/fotos -name '*.png' -print -quit)"
           ! grep -Ei 'GL_INVALID|disabling shaders|ShaderCompileException|shader compilation failed|failed to load shaderpack' out/run.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: oceano-${{ matrix.pack }}
+          name: oceano-${{ matrix.pack }}-${{ matrix.boss }}
           path: out/
           retention-days: 5
