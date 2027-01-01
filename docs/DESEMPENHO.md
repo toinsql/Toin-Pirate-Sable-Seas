@@ -72,3 +72,7 @@ Pra 8 pessoas espalhadas, o que mais mexe no tique é o próprio Minecraft com o
 - `view-distance=8` a `10`.
 
 Quantos navios de NPC existem ao mesmo tempo fica em `config/sableseas-crew.toml`: `ship_limit` (8) e `spawn_chance` (0.2 por jogador, por minuto). Cada navio a mais custa principalmente no motor do Sable.
+
+## Alívio pedido por outro mod (0.15.0)
+
+`Quality.relief(nivel)` desenha menos por um tempo, de 0 (como a pessoa escolheu) a 3. Não grava nada e volta com `relief(0)`. No FLOODBORN, quem chama é o tpirateswg quando o jogo fica abaixo de 30 quadros. Sozinho, o Sable Seas nunca chama.

@@ -68,7 +68,8 @@ public final class Quality {
         SPEC = b.build();
     }
 
-    private static volatile Profile now = PRETTY;
+    private static volatile Profile now = PRETTY, chosen = PRETTY;
+    private static int relief;
     /** Test machines draw without a card, so they say which look they want here. */
     private static Choice found, forced = named(System.getenv("SABLESEAS_PERFIL"));
     private static String why = "";
@@ -76,6 +77,23 @@ public final class Quality {
     private Quality() {}
 
     public static Profile now() { return now; }
+    /** What the player asked for, before any relief. */
+    public static Profile chosen() { return chosen; }
+    /** Draws less for a while, from 0 (as chosen) to 3, without touching the settings. Another mod may call this when the machine cannot keep up. */
+    public static void relief(int level) {
+        level = Math.clamp(level, 0, 3);
+        if (level == relief) return;
+        relief = level;
+        refresh();
+    }
+    private static void take(Profile p) {
+        chosen = p;
+        int r = relief;
+        if (r > 0) p = new Profile(r == 1 || p.sea == GraphicsPreset.CUSTOM || p.sea == GraphicsPreset.LOW ? p.sea : r > 2 ? GraphicsPreset.LOW : GraphicsPreset.MEDIUM,
+                r > 1 ? Math.max(2, p.seaTicks) : p.seaTicks, Math.min(p.ropeMotion, r > 1 ? 5 : 10), Math.min(p.ropeRound, r > 1 ? 0 : 4),
+                p.cloth, Math.min(p.surf, r > 2 ? 32 : r > 1 ? 48 : 64), p.drops * (r > 1 ? .4 : .6), p.looks, p.windows && r < 3, Math.min(p.small, r > 1 ? 32 : 64));
+        now = p;
+    }
     /** What AUTO came to on this machine, and why. */
     public static String reason() { return why; }
     public static Choice picked() {
@@ -104,13 +122,13 @@ public final class Quality {
             case ULTRA -> BEST;
             default -> PRETTY;
         };
-        if (forced != null || !SPEC.isLoaded()) { now = base; return; }
+        if (forced != null || !SPEC.isLoaded()) { take(base); return; }
         // The older setting still counts for whoever changed it.
         var older = SableSeasConfig.CLIENT_SPEC.isLoaded() ? SableSeasConfig.preset.get() : GraphicsPreset.HIGH;
-        now = new Profile(sea.get() != GraphicsPreset.CUSTOM ? sea.get() : custom() || older != GraphicsPreset.HIGH ? older : base.sea,
+        take(new Profile(sea.get() != GraphicsPreset.CUSTOM ? sea.get() : custom() || older != GraphicsPreset.HIGH ? older : base.sea,
                 Math.max(1, or(seaTicks, base.seaTicks)), or(ropeMotion, base.ropeMotion), or(ropeRound, base.ropeRound),
                 cells(or(cloth, base.cloth)), Math.max(32, or(surf, base.surf)), or(drops, (int) (base.drops * 100)) / 100.,
-                texture(or(looks, base.looks)), or(windows, base.windows ? 1 : 0) != 0, or(small, base.small));
+                texture(or(looks, base.looks)), or(windows, base.windows ? 1 : 0) != 0, or(small, base.small)));
     }
     private static int or(ModConfigSpec.IntValue value, int otherwise) { return value.get() == OFF ? otherwise : value.get(); }
     static int cells(int n) { return n >= 24 ? 24 : n >= 16 ? 16 : n >= 12 ? 12 : 8; }

@@ -124,6 +124,63 @@ final class SurfRenderer {
         }
     }
 
+    /** A finished mesh left on the card, drawn again from where the eye is now. */
+    private static final class Kept {
+        private com.mojang.blaze3d.vertex.VertexBuffer buffer;
+        private RenderType type;
+        private final Matrix4f at = new Matrix4f();
+        boolean live;
+
+        void take(MultiBufferSource.BufferSource from, RenderType type) {
+            var open = from.startedBuilders.remove(type);
+            var mesh = open == null ? null : open.build();
+            this.type = type;
+            live = mesh != null;
+            if (!live) return;
+            if (buffer == null) buffer = new com.mojang.blaze3d.vertex.VertexBuffer(com.mojang.blaze3d.vertex.VertexBuffer.Usage.DYNAMIC);
+            buffer.bind();
+            buffer.upload(mesh);
+            draw(RenderSystem.getModelViewMatrix());
+        }
+
+        void draw(Matrix4f at) {
+            if (!live) return;
+            type.setupRenderState();
+            buffer.bind();
+            buffer.drawWithShader(at, RenderSystem.getProjectionMatrix(), RenderSystem.getShader());
+            com.mojang.blaze3d.vertex.VertexBuffer.unbind();
+            type.clearRenderState();
+        }
+    }
+    private static final Kept SKIN = new Kept(), FLAT = new Kept();
+    /** Building and sending the whole surf is a cost of every frame. Below some sixty frames a second one mesh serves two or three of them. */
+    private static final float TIRED = 17.6f;
+    private static boolean tired, keeping, again;
+    private static int repeats;
+    private static long lastFrame, builtAt;
+    private static float mean, yaw, pitch;
+    private static Object builtFor;
+
+    private static void pace() {
+        long now = System.nanoTime();
+        float ms = (now - lastFrame) / 1e6f;
+        lastFrame = now;
+        if (ms > 0 && ms < 400) mean += (ms - mean) * Math.min(0.4f, ms / 500);
+        tired = mean > (tired ? TIRED - 1.5f : TIRED);
+    }
+
+    private static boolean serves(net.minecraft.client.Camera camera) {
+        if (!tired || !keeping || builtFor != level || repeats > (mean > 30 ? 1 : 0)) return false;
+        double dx = camX - eyeX, dy = camY - eyeY, dz = camZ - eyeZ;
+        return dx * dx + dy * dy + dz * dz < 2.3 && (System.nanoTime() - builtAt) / 1e6f < Math.clamp(2.3f * mean, 60, 200)
+                && Math.abs(net.minecraft.util.Mth.wrapDegrees(camera.getYRot() - yaw)) < 6.5f && Math.abs(camera.getXRot() - pitch) < 6.5f;
+    }
+
+    private static void empty() {
+        MESHER.clear();
+        keeping = again = false;
+    }
+
     static void render(RenderLevelStageEvent event) {
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL) {
             flushSkin();
@@ -150,29 +207,55 @@ final class SurfRenderer {
         }
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES || IrisCompat.isShadowPass()) return;
         late = false;
-        MESHER.clear();
+        pace();
         level = SurfWorld.level();
         var mc = Minecraft.getInstance();
-        if (level == null || level != mc.level || SurfWorld.FIELD.tiles().isEmpty() || foamShader == null || shoreShader == null || !texture()) return;
+        if (level == null || level != mc.level || SurfWorld.FIELD.tiles().isEmpty() || foamShader == null || shoreShader == null || !texture()) { empty(); return; }
         var eye = event.getCamera().getPosition();
         int sea = SurfWorld.sea();
         // The limits of the ocean itself: with no sea drawn there is nothing to ride on.
-        if (eye.y < sea - 30 || eye.y > sea + 100 || WaterRenderVisibility.forStage(event, level).sealedBelowSea(sea - 1)) return;
+        if (eye.y < sea - 30 || eye.y > sea + 100 || WaterRenderVisibility.forStage(event, level).sealedBelowSea(sea - 1)) { empty(); return; }
         long gameTime = level.getGameTime();
         boolean pack = IrisCompat.isShaderPackActive(gameTime);
-        if (pack && !OceanRenderer.oceanBatchOpen()) return;
+        if (pack && !OceanRenderer.oceanBatchOpen()) { empty(); return; }
 
         long started = System.nanoTime(), sent = 0;
-        camX = eyeX = eye.x;
-        camY = eyeY = eye.y;
-        camZ = eyeZ = eye.z;
+        camX = eye.x;
+        camY = eye.y;
+        camZ = eye.z;
         rest = GerstnerOcean.getRestSurfaceHeight() + 0.015;
         float partial = mc.getTimer().getGameTimeDeltaPartialTick(false);
         view.set(event.getModelViewMatrix());
         projection.set(event.getProjectionMatrix());
-        frustum.set(clip.set(projection).mul(view));
         aim(gameTime + (double) partial);
         glow = SurfConfig.glow() ? nightGlow(level.getMoonPhase(), Math.cos(level.getTimeOfDay(partial) * 2 * Math.PI)) : 0;
+        var camera = event.getCamera();
+        if (!pack && serves(camera)) {
+            frustum.set(clip.set(projection).mul(view));
+            double dx = eyeX - camX, dy = eyeY - camY, dz = eyeZ - camZ;
+            var at = new Matrix4f(RenderSystem.getModelViewMatrix()).translate((float) dx, (float) dy, (float) dz);
+            SKIN.draw(at);
+            FLAT.at.set(at);
+            again = true;
+            repeats++;
+            overlays();
+            meshNanos = 0;
+            drawNanos = System.nanoTime() - started;
+            return;
+        }
+        eyeX = camX;
+        eyeY = camY;
+        eyeZ = camZ;
+        repeats = 0;
+        keeping = tired && !pack;
+        SKIN.live = FLAT.live = again = false;
+        builtFor = level;
+        builtAt = started;
+        yaw = camera.getYRot();
+        pitch = camera.getXRot();
+        // A mesh that will serve the next frames too needs a margin, or the edge of the picture opens as the eye turns.
+        clip.set(projection).mul(view);
+        frustum.set(keeping ? clip.scaleLocal(0.74f, 0.74f, 1) : clip);
         MESHER.build(SurfWorld.FIELD, TRAIN, camX, camY, camZ, SurfConfig.distance(), sea, SEA, HIDDEN);
 
         var hulls = HullInteriorQuery.renderHulls(level, partial);
@@ -194,7 +277,8 @@ final class SurfRenderer {
             } else {
                 skin(buffers().getBuffer(OceanWaterRenderType.get()), pose, hulls, -1);
                 long filled = System.nanoTime();
-                buffers().endBatch(OceanWaterRenderType.get());
+                if (keeping) SKIN.take(buffers(), OceanWaterRenderType.get());
+                else buffers().endBatch(OceanWaterRenderType.get());
                 sent = System.nanoTime() - filled;
             }
         }
@@ -457,7 +541,9 @@ final class SurfRenderer {
         float time = (float) (TRAIN.seconds % 1000);
         foamShader.safeGetUniform("SurfTime").set(time);
         foamShader.safeGetUniform("NightGlow").set(glow);
-        buffers().endBatch(Material.FOAM_ON_WATER);
+        if (again) FLAT.draw(FLAT.at);
+        else if (keeping) FLAT.take(buffers(), Material.FOAM_ON_WATER);
+        else buffers().endBatch(Material.FOAM_ON_WATER);
         if (SurfConfig.wetGround()) shore(time);
     }
 

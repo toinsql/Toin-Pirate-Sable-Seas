@@ -1,5 +1,11 @@
 # Sable Seas - Progress
 
+## 01/01/2027 — Rebentação repetida e alívio na 0.15.0
+
+- A rebentação era remontada no processador em todo quadro. Agora a malha fica num VertexBuffer e é repetida por 1 ou 2 quadros quando o quadro custa mais de 17,6 ms. Câmera que gira ou anda muito refaz na hora. Com shader, tudo como antes.
+- `Quality.relief(int)` baixa o desenho por um tempo, de 0 a 3, sem gravar nada. `Quality.chosen()` diz o que a pessoa escolheu. Nenhum dos dois muda altura do mar nem física.
+- `accesstransformer.cfg` novo, só para ler os buffers abertos da rebentação.
+
 ## 25/12/2026 — Cliente e servidor mais leves na 0.14.0
 
 Em `leve`, a partir da 0.13.0 (`345ae410`). [Guia de desempenho](docs/DESEMPENHO.md) e [notas](docs/notes/LEVE.md).
