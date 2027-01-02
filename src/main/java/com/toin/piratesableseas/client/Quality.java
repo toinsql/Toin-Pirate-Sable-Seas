@@ -59,7 +59,7 @@ public final class Quality {
                 .defineInRange("corda_volume", OFF, OFF, 64);
         cloth = b.comment("Quadrados no pano da vela de perto: 8, 12, 16 ou 24.").defineInRange("vela", OFF, OFF, 24);
         drops = b.comment("Quantidade de borrifo, névoa e respingo, em porcento.").defineInRange("borrifo", OFF, OFF, 100);
-        looks = b.comment("Texturas do mod: 1 inteiras, 2 pela metade, 4 um quarto. Vale depois de recarregar os recursos (F3+T).")
+        looks = b.comment("Texturas do mod: 1 inteiras, 2 pela metade, 4 um quarto. Vale na hora.")
                 .defineInRange("texturas", OFF, OFF, 4);
         windows = b.comment("Vista limpa através das janelas do navio debaixo da água: 1 liga, 0 desliga.").defineInRange("janelas", OFF, OFF, 1);
         small = b.comment("Até quantos blocos aparecem as peças pequenas do convés (canhão e leme de navio NPC, sino, bomba).")
@@ -70,6 +70,8 @@ public final class Quality {
 
     private static volatile Profile now = PRETTY, chosen = PRETTY;
     private static int relief;
+    /** The first full load of the game is over: from here on a new size of picture has to be read again on its own. */
+    private static boolean drawing;
     /** Test machines draw without a card, so they say which look they want here. */
     private static Choice found, forced = named(System.getenv("SABLESEAS_PERFIL"));
     private static String why = "";
@@ -77,6 +79,9 @@ public final class Quality {
     private Quality() {}
 
     public static Profile now() { return now; }
+    static void drawing() { drawing = true; }
+    /** Pictures change size by themselves, so whoever changes the settings has nothing to reload. */
+    public static boolean redraws() { return true; }
     /** What the player asked for, before any relief. */
     public static Profile chosen() { return chosen; }
     /** Draws less for a while, from 0 (as chosen) to 3, without touching the settings. Another mod may call this when the machine cannot keep up. */
@@ -87,12 +92,14 @@ public final class Quality {
         refresh();
     }
     private static void take(Profile p) {
+        int before = chosen.looks;
         chosen = p;
         int r = relief;
         if (r > 0) p = new Profile(r == 1 || p.sea == GraphicsPreset.CUSTOM || p.sea == GraphicsPreset.LOW ? p.sea : r > 2 ? GraphicsPreset.LOW : GraphicsPreset.MEDIUM,
                 r > 1 ? Math.max(2, p.seaTicks) : p.seaTicks, Math.min(p.ropeMotion, r > 1 ? 5 : 10), Math.min(p.ropeRound, r > 1 ? 0 : 4),
                 p.cloth, Math.min(p.surf, r > 2 ? 32 : r > 1 ? 48 : 64), p.drops * (r > 1 ? .4 : .6), p.looks, p.windows && r < 3, Math.min(p.small, r > 1 ? 32 : 64));
         now = p;
+        if (before != p.looks && drawing) SableSeasClient.redrawPictures();
     }
     /** What AUTO came to on this machine, and why. */
     public static String reason() { return why; }

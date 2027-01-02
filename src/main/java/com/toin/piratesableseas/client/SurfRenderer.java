@@ -153,8 +153,11 @@ final class SurfRenderer {
         }
     }
     private static final Kept SKIN = new Kept(), FLAT = new Kept();
-    /** Building and sending the whole surf is a cost of every frame. Below some sixty frames a second one mesh serves two or three of them. */
-    private static final float TIRED = 17.6f;
+    /**
+     * Building and sending the whole surf is a cost of every frame. Below some sixty frames a second one mesh serves two or three of them. The
+     * lighter profiles start at some ninety: a wave built thirty or more times a second and seen from the right place looks the same.
+     */
+    private static float tiredAt() { return Quality.chosen().surf() <= 96 ? 11 : 17.6f; }
     private static boolean tired, keeping, again;
     private static int repeats;
     private static long lastFrame, builtAt;
@@ -166,7 +169,7 @@ final class SurfRenderer {
         float ms = (now - lastFrame) / 1e6f;
         lastFrame = now;
         if (ms > 0 && ms < 400) mean += (ms - mean) * Math.min(0.4f, ms / 500);
-        tired = SurfConfig.plain() || mean > (tired ? TIRED - 1.5f : TIRED);
+        tired = SurfConfig.plain() || mean > (tired ? tiredAt() - 1.5f : tiredAt());
     }
 
     private static boolean serves(net.minecraft.client.Camera camera) {

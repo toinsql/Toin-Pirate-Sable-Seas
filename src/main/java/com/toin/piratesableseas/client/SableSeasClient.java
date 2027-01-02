@@ -110,6 +110,7 @@ public class SableSeasClient {
                     net.minecraft.client.Minecraft.getInstance().execute(com.toin.piratesableseas.navigation.RigRenderer::reload);
                     if (com.mojang.blaze3d.systems.RenderSystem.isOnRenderThread()) WaveImpactRenderer.releaseTextures();
                     else com.mojang.blaze3d.systems.RenderSystem.recordRenderCall(WaveImpactRenderer::releaseTextures);
+                    Quality.drawing();
                 }));
         NeoForge.EVENT_BUS.addListener(SableSeasClient::onComputeFogColor);
         NeoForge.EVENT_BUS.addListener(SableSeasClient::onAnchorImpactCamera);
@@ -131,6 +132,16 @@ public class SableSeasClient {
 
     private static void settings(net.neoforged.fml.event.config.ModConfigEvent event) {
         if (event.getConfig().getSpec() == Quality.SPEC || event.getConfig().getSpec() == com.toin.piratesableseas.SableSeasConfig.CLIENT_SPEC) Quality.refresh();
+    }
+
+    /** Only the pictures whose size follows the profile. A full reload of the game for these took longer than opening a world. */
+    static void redrawPictures() {
+        net.minecraft.client.Minecraft.getInstance().execute(() -> {
+            com.toin.piratesableseas.navigation.RigRenderer.reload();
+            OceanFoamRenderType.releaseShaderResources();
+            WaveImpactRenderer.releaseTextures();
+            com.toin.piratesableseas.client.giants.GiantClient.reloadPictures();
+        });
     }
 
     private static void clearFloodEffects() {

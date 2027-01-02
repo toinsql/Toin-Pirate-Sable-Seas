@@ -45,6 +45,8 @@ public final class GiantRenderer extends EntityRenderer<Giant> {
             return at;
         });
     }
+    /** They come back in the new size the next time a body is drawn. */
+    static void drop() { TEXTURES.values().forEach(Minecraft.getInstance().getTextureManager()::release); TEXTURES.clear(); }
     /** Pixel art up close, but with smaller copies for the distance, or a far body would crawl with noise. */
     private static final class Skin extends SimpleTexture {
         Skin(ResourceLocation at) { super(at); }

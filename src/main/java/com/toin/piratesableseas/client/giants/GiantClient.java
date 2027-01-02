@@ -15,6 +15,7 @@ import net.neoforged.neoforge.event.level.LevelEvent;
 public final class GiantClient {
     static ShaderInstance body,fx;
     private GiantClient() {}
+    public static void reloadPictures() { GiantRenderer.drop(); }
 
     public static void init(IEventBus mod) {
         GiantHooks.me=()->Minecraft.getInstance().player;

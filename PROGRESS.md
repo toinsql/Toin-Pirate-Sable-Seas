@@ -1,5 +1,10 @@
 # Sable Seas - Progress
 
+## 02/01/2027 — Trocar de perfil sem reler o jogo na 0.16.1
+
+- Mudar o tamanho das figuras (`texturas`) relê só as do mod: cordas, espuma, respingos e gigantes. Antes o pacote mandava o jogo inteiro recarregar. `Quality.redraws()` avisa os outros mods de que isso é possível.
+- Nos perfis Fraco e Médio a malha da rebentação já se repete por um quadro quando o quadro passa de 11 ms, em vez de 17,6 ms. Ela continua montada trinta ou mais vezes por segundo e desenhada no lugar certo. Bonito e Ultra seguem como antes.
+
 ## 01/01/2027 — Rebentação repetida e alívio na 0.15.0
 
 - A rebentação era remontada no processador em todo quadro. Agora a malha fica num VertexBuffer e é repetida por 1 ou 2 quadros quando o quadro custa mais de 17,6 ms. Câmera que gira ou anda muito refaz na hora. Com shader, tudo como antes.
