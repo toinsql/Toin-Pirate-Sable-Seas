@@ -41,7 +41,9 @@ public final class SurfConfig {
     public static int distance() {
         return Math.min(CLIENT.isLoaded() ? distance.get() : 128, com.toin.piratesableseas.client.Quality.now().surf());
     }
-    public static boolean wetGround() { return !CLIENT.isLoaded() || wetGround.get(); }
+    /** The closest setting is also the plainest one: coarse waves, redrawn a few times per second, and dry sand. */
+    public static boolean plain() { return distance() <= 32; }
+    public static boolean wetGround() { return !plain() && (!CLIENT.isLoaded() || wetGround.get()); }
     public static boolean spray() { return (!CLIENT.isLoaded() || spray.get()) && com.toin.piratesableseas.client.Quality.now().drops() > 0; }
     public static boolean glow() { return !CLIENT.isLoaded() || glow.get(); }
     public static double volume() { return CLIENT.isLoaded() ? volume.get() : 1; }

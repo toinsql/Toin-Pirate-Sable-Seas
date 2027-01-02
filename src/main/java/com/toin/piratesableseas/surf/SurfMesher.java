@@ -76,6 +76,9 @@ public final class SurfMesher {
         frames = slices = quads = cursor = sprays = 0;
     }
 
+    /** Lowest detail near the eye too, for machines that cannot spare the rest: 0 as far as it goes, 2 the coarsest. */
+    public int coarse;
+
     public void build(SurfField field, SurfTrain train, double camX, double camY, double camZ, double radius, double seaLevel,
                       Sea sea, Cull cull) {
         this.field = field;
@@ -99,7 +102,7 @@ public final class SurfMesher {
                 double wx = tile.x + bx * SurfTile.BIN, wz = tile.z + bz * SurfTile.BIN;
                 double near = gap(wx, wz, SurfTile.BIN), rx = wx - camX, rz = wz - camZ;
                 if (near > radius || cull.hidden(rx, low, rz, rx + SurfTile.BIN, high, rz + SurfTile.BIN)) continue;
-                lather(tile, bx * SurfTile.BIN, bz * SurfTile.BIN, near < FOAM_NEAR ? 0 : near < FOAM_MID ? 1 : 2);
+                lather(tile, bx * SurfTile.BIN, bz * SurfTile.BIN, Math.max(coarse, near < FOAM_NEAR ? 0 : near < FOAM_MID ? 1 : 2));
             }
             stamp += 3;
             for (int slot = 0; slot < SurfTrain.SLOTS; slot++) {
@@ -116,7 +119,7 @@ public final class SurfMesher {
                     double rx = wx - camX, rz = wz - camZ;
                     if (near > radius || cull.hidden(rx - 5, low, rz - 5, rx + SurfTile.BIN + 5, high, rz + SurfTile.BIN + 5)) continue;
                     crest(tile, slot, bx * SurfTile.BIN, bz * SurfTile.BIN,
-                            near < CREST_NEAR ? 0 : near < CREST_MID ? 1 : 2, Math.max(iso, SHORE), iso);
+                            Math.max(Math.min(coarse, 1), near < CREST_NEAR ? 0 : near < CREST_MID ? 1 : 2), Math.max(iso, SHORE), iso);
                 }
                 stamp += 3;
             }

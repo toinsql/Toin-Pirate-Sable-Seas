@@ -345,7 +345,7 @@ public final class CoastalWaveField {
             for (ServerPlayer player : level.players()) {
                 int pcx = player.chunkPosition().x;
                 int pcz = player.chunkPosition().z;
-                for (int i = 0; i < 16; i++) {
+                for (int i = 0; i < 6; i++) {
                     int index = Math.floorMod(state.sweep++, side * side);
                     request(state, ChunkPos.asLong(pcx + index % side - radius, pcz + index / side - radius), tick, false);
                 }

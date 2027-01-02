@@ -1,6 +1,7 @@
 package com.toin.piratesableseas.navigation;
 
 import com.mojang.blaze3d.vertex.*;
+import com.toin.piratesableseas.client.Quality;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.*;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -66,7 +67,8 @@ public final class WindTrails {
 
         var vc=gusts.getBuffer(INK);
         double cycle=ambient.advance(time,Math.clamp(speed/20,.25,.85));
-        for(int i=0;i<9;i++) {
+        int count=Quality.now().drops()<.25?4:9;
+        for(int i=0;i<count;i++) {
             double phase=cycle+i*.618;
             double side=(i%2==0?1:-1)*(2+i*.95+Math.sin(i+Math.floor(phase)));
             double y=eye.y-.9+(i*7%11)*.45;

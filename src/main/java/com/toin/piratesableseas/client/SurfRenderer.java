@@ -166,14 +166,17 @@ final class SurfRenderer {
         float ms = (now - lastFrame) / 1e6f;
         lastFrame = now;
         if (ms > 0 && ms < 400) mean += (ms - mean) * Math.min(0.4f, ms / 500);
-        tired = mean > (tired ? TIRED - 1.5f : TIRED);
+        tired = SurfConfig.plain() || mean > (tired ? TIRED - 1.5f : TIRED);
     }
 
     private static boolean serves(net.minecraft.client.Camera camera) {
-        if (!tired || !keeping || builtFor != level || repeats > (mean > 30 ? 1 : 0)) return false;
+        if (!tired || !keeping || builtFor != level) return false;
+        boolean plain = SurfConfig.plain();
+        if (!plain && repeats > (mean > 30 ? 1 : 0)) return false;
+        float turn = plain ? 15 : 6.5f;
         double dx = camX - eyeX, dy = camY - eyeY, dz = camZ - eyeZ;
-        return dx * dx + dy * dy + dz * dz < 2.3 && (System.nanoTime() - builtAt) / 1e6f < Math.clamp(2.3f * mean, 60, 200)
-                && Math.abs(net.minecraft.util.Mth.wrapDegrees(camera.getYRot() - yaw)) < 6.5f && Math.abs(camera.getXRot() - pitch) < 6.5f;
+        return dx * dx + dy * dy + dz * dz < 2.3 && (System.nanoTime() - builtAt) / 1e6f < (plain ? 125 : Math.clamp(2.3f * mean, 60, 200))
+                && Math.abs(net.minecraft.util.Mth.wrapDegrees(camera.getYRot() - yaw)) < turn && Math.abs(camera.getXRot() - pitch) < turn;
     }
 
     private static void empty() {
@@ -255,7 +258,10 @@ final class SurfRenderer {
         pitch = camera.getXRot();
         // A mesh that will serve the next frames too needs a margin, or the edge of the picture opens as the eye turns.
         clip.set(projection).mul(view);
-        frustum.set(keeping ? clip.scaleLocal(0.74f, 0.74f, 1) : clip);
+        boolean simple = SurfConfig.plain();
+        float margin = simple ? 0.55f : 0.74f;
+        frustum.set(keeping ? clip.scaleLocal(margin, margin, 1) : clip);
+        MESHER.coarse = simple ? 2 : 0;
         MESHER.build(SurfWorld.FIELD, TRAIN, camX, camY, camZ, SurfConfig.distance(), sea, SEA, HIDDEN);
 
         var hulls = HullInteriorQuery.renderHulls(level, partial);
